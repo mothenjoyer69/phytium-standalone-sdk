@@ -57,7 +57,7 @@ SDK Path is set as /home/ubuntu/ft_sdk/standalone-sdk-master
 $ source ~/.profile
 ```
 
-## 2.2 快速使用例程
+### 2.2 快速使用例程
 
 ### 2.2.1 使用FT2000-4开发板，快速体验SDK
 >ft_sdk/baremetal/example/aarch32/hello_world
@@ -89,7 +89,7 @@ $ make run
 
 ![run qemu](https://images.gitee.com/uploads/images/2021/0701/192204_eb73c296_8736513.png "run qemu.png")
 
-3. 新建Baremetal应用工程
+### 2.2.3 新建Baremetal应用工程
 
 - 复制例程hello_world
 - 在工程目录下添加源文件
@@ -112,7 +112,7 @@ $make info-flags         --> 查看编译过程中的flags
 ```
 - 通过'make'完成编译构建
 
-# 3. Standalone源码结构
+## 3. Standalone源码结构
 ```
 .
 ├── Kconfig                    --> 顶层配置选项定义
@@ -161,11 +161,11 @@ $make info-flags         --> 查看编译过程中的flags
     └── gcc-arm-none-eabi-10-2020-q4-major-x86_64-linux.tar.bz
 ```
 
-# 4. 驱动描述
+## 4. 驱动描述
 
-# 5. 硬件平台
+## 5. 硬件平台
 
-# 6. 参考资源
+## 6. 参考资源
 
 - ARM Architecture Reference Manual
 
@@ -175,7 +175,7 @@ $make info-flags         --> 查看编译过程中的flags
 
 ---
 
-# 7. 贡献方法
+## 7. 贡献方法
 
 请联系飞腾嵌入式软件部
 
@@ -185,6 +185,6 @@ zhugengyu@phytium.com.cn
 
 ---
 
-# 8. 许可协议
+## 8. 许可协议
 
  Apache-2.0
