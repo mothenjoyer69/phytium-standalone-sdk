@@ -1,0 +1,19 @@
+#
+# For a description of the syntax of this configuration file,
+# see tools/kconfiglib/kconfig-language.txt.
+#
+
+mainmenu "Phytium Baremetal Configuration"
+
+menu "Project Configuration"
+	menu "Qemu AARCH32 Baremetal Configuration"
+	
+		config TARGET_NAME
+			string "Build Target Name"
+			default "qemu_baremetal"
+			help
+				Build Target name for the demo
+	endmenu
+endmenu
+
+source "$(SDK_ROOT)/Kconfig"

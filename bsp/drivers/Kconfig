@@ -1,0 +1,47 @@
+menu "Components Configuration"
+
+config USE_SPI
+    bool
+    prompt "Use Spi"
+    default n
+    help
+        Include SPI modules and enable SPI
+
+    if USE_SPI
+        source "$(SDK_ROOT)/bsp/drivers/spi/Kconfig"
+    endif
+
+config USE_QSPI
+    bool
+    prompt "Use QSpi"
+    default n
+    help
+        Include QSPI modules and enable QSPI
+
+    if USE_QSPI
+        source "$(SDK_ROOT)/bsp/drivers/qspi/Kconfig"
+    endif
+
+config USE_GIC
+    bool
+    prompt "Use Gic"
+    default y
+    help
+        Include Generic Interrupt Controllor
+    
+    if USE_GIC
+        source "$(SDK_ROOT)/bsp/drivers/gic/Kconfig"
+    endif
+
+config USE_USART
+    bool
+    prompt "Use Usart"
+    default n
+    help
+        Include USART modules and enable USART
+    
+    if USE_USART
+        source "$(SDK_ROOT)/bsp/drivers/usart/Kconfig"
+    endif
+
+endmenu

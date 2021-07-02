@@ -1,0 +1,22 @@
+#ifndef BSP_ARCH_ARMV8_AARCH64_PLATFORM_FT2004_H
+#define BSP_ARCH_ARMV8_AARCH64_PLATFORM_FT2004_H
+
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+
+// timer
+#define GENERIC_TIMER_CLK_FREQ 48000000
+#define COUNTS_PER_SECOND GENERIC_TIMER_CLK_FREQ
+
+    // gicv3
+#define GICV3_BASEADDRESS 0x08000000
+#define GICV3_DISTRIBUTOR_BASEADDRESS (GICV3_BASEADDRESS + 0)
+#define GICV3_RD_BASEADDRESS (GICV3_BASEADDRESS + 0x10000)
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif // !
