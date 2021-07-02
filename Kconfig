@@ -1,7 +1,7 @@
 # entry of menuconfig
 # mainmenu "Phytium Standalone SDK Configuration"
 
-    menu "Build Target"
+    menu "Target Setting"
         choice BUILD_TARGET_ARCH_TYPE
             prompt "Arch"
             default TARGET_ARMV8_AARCH32
@@ -32,7 +32,7 @@
         endchoice # BUILD_TARGET_CHIP_TYPE
     endmenu
 
-    menu "General Setting"
+    menu "Building Option"
         choice SDK_ENVI_TYPE
             prompt "SDK Develope Platfrom"
             default ENVI_UBUNTU_20_04
