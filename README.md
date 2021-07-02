@@ -59,7 +59,7 @@ $ source ~/.profile
 
 ### 2.2 快速使用例程
 
-### 2.2.1 使用FT2000-4开发板，快速体验SDK
+#### 2.2.1 使用FT2000-4开发板，快速体验SDK
 >ft_sdk/baremetal/example/aarch32/hello_world
 - 编译例程hello_world
 
@@ -73,7 +73,7 @@ $ source ~/.profile
 
 ![boot os](https://images.gitee.com/uploads/images/2021/0701/192737_3bb24c8d_8736513.png "boot-os.PNG")
 
-### 2.2.2 没有开发板，可以通过模拟器体验一下SDK
+#### 2.2.2 没有开发板，可以通过模拟器体验一下SDK
 >ft_sdk/baremetal/example/aarch32/qemu_debug
 - 编译例程qemu_debug
 ```
@@ -89,7 +89,7 @@ $ make run
 
 ![run qemu](https://images.gitee.com/uploads/images/2021/0701/192204_eb73c296_8736513.png "run qemu.png")
 
-### 2.2.3 新建Baremetal应用工程
+#### 2.2.3 新建Baremetal应用工程
 
 - 复制例程hello_world
 - 在工程目录下添加源文件
