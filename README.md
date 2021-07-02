@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-07-01 18:12:33
- * @LastEditTime: 2021-07-01 19:40:51
+ * @LastEditTime: 2021-07-02 10:54:18
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -60,7 +60,7 @@ $ source ~/.profile
 ### 2.2 快速使用例程
 
 #### 2.2.1 使用FT2000-4开发板，快速体验SDK
->ft_sdk/baremetal/example/aarch32/hello_world
+>ft_sdk/baremetal/example/aarch32_hello_world
 - 编译例程hello_world
 
 ![compiling ft2004](https://images.gitee.com/uploads/images/2021/0701/192403_054be566_8736513.png "compiling ft2004.png")
