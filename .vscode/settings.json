@@ -1,0 +1,22 @@
+{
+    "files.associations": {
+        "irq_test.h": "c",
+        "parameters.h": "c",
+        "ft_gicv3.h": "c",
+        "ft_debug.h": "c",
+        "ft_types.h": "c",
+        "gicv3.h": "c",
+        "exception.h": "c",
+        "generic_timer.h": "c",
+        "freertos.h": "c",
+        "fsleep.h": "c",
+        "printf-stdarg.h": "c",
+        "ft_assert.h": "c",
+        "ft_os_uart.h": "c",
+        "event_groups.h": "c",
+        "pl011_uart.h": "c",
+        "early_uart.h": "c",
+        "message_buffer.h": "c",
+        "early_uart.h": "c"
+    }
+}

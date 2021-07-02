@@ -1,0 +1,17 @@
+#
+# For a description of the syntax of this configuration file,
+# see tools/kconfiglib/kconfig-language.txt.
+#
+
+source "$(SDK_ROOT)/Kconfig"
+
+menu "Project Configuration"
+	menu "Baremetal Configuration"
+	
+		config TARGET_NAME
+			string "Build Target Name"
+			default "uart_irq_send"
+			help
+				Build Target name for the demo
+	endmenu
+endmenu

@@ -1,0 +1,55 @@
+/*
+ * @ : Copyright (c) 2020 Phytium Information Technology, Inc. 
+ *  
+ * SPDX-License-Identifier: Apache-2.0.
+ * 
+ * @Date: 2021-05-31 18:50:49
+ * @LastEditTime: 2021-05-31 18:59:05
+ * @Description:  This files is for 
+ * 
+ * @Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
+ */
+
+#include <stdio.h>
+#include <sys/stat.h>
+#include <sys/errno.h>
+#include "ft_types.h"
+
+volatile unsigned int *const UART0DR = (unsigned int *)0x09000000;
+volatile unsigned int *const UART0FR = (unsigned int *)0x09000018;
+
+void OutByte(char c)
+{
+    while ((*UART0FR) & (1 << 5))
+    {
+    }
+    *UART0DR = c; /* Transmit char */
+}
+
+void _putc(const char c)
+{
+    // Wait for UART to become ready to transmit.
+    while ((*UART0FR) & (1 << 5))
+    {
+    }
+    *UART0DR = c; /* Transmit char */
+}
+
+void putc_polled(const char *s)
+{
+    for (int i = 0; s[i] != '\0'; i++)
+        _putc((unsigned char)s[i]);
+}
+
+char getchar_polled(void)
+{
+    return 0;
+}
+
+void UartInit(void)
+{
+    setvbuf(stdout, NULL, _IONBF, 0);
+    setvbuf(stdin, NULL, _IONBF, 0);
+}
