@@ -6,28 +6,24 @@
 #
 # Baremetal Configuration
 #
-CONFIG_TARGET_NAME="cache_test"
+CONFIG_TARGET_NAME="ft2004_baremetal"
 # end of Baremetal Configuration
 # end of Project Configuration
 
 #
-# Build Target
+# Target Setting
 #
 CONFIG_TARGET_ARMV8_AARCH32=y
 # CONFIG_TARGET_ARMV8_AARCH64 is not set
 # CONFIG_TARGET_ARMV7 is not set
-# CONFIG_TARGET_F2000_4 is not set
+CONFIG_TARGET_F2000_4=y
 # CONFIG_TARGET_AARCH32_QEMU is not set
 # CONFIG_TARGET_AARCH64_QEMU is not set
-CONFIG_TARGET_E2000=y
-CONFIG_TARGET_BARE_METAL=y
-# CONFIG_TARGET_FREE_RTOS is not set
-# CONFIG_TARGET_RT_THREAD is not set
-# CONFIG_TARGET_U_BOOT is not set
-# end of Build Target
+# CONFIG_TARGET_E2000 is not set
+# end of Target Setting
 
 #
-# General Setting
+# Building Option
 #
 CONFIG_ENVI_UBUNTU_20_04=y
 # CONFIG_ENVI_WINDOWS10_MINGW is not set
@@ -43,12 +39,11 @@ CONFIG_COMPILER_NO_STD_STARUP=y
 # GNU linker
 #
 CONFIG_E2000_FT2004_AARCH32_RAM_LD=y
-# CONFIG_E2000_FT2004_AARCH32_FLASH_LD is not set
 # CONFIG_E2000_FT20004_AARCH64_RAM_LD is not set
-# CONFIG_E2000_FT20004_AARCH64_FLASH_LD is not set
 # CONFIG_QEMU_AARCH32_RAM_LD is not set
+# CONFIG_USER_DEFINED_LD is not set
 # end of GNU linker
-# end of General Setting
+# end of Building Option
 
 #
 # Board Configuration

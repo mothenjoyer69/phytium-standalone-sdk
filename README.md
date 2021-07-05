@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-07-01 18:12:33
- * @LastEditTime: 2021-07-02 10:54:18
+ * @LastEditTime: 2021-07-05 15:17:27
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -25,7 +25,7 @@
 
 - 通过Gitee拉取源代码
 ```
-$ git clone https://gitee.com/zhugengyu/phytium-mangosteen-sdk.git ./ft_sdk
+$ git clone https://gitee.com/phytium_embedded/phytium-standalone-sdk.git ./ft_sdk
 $ cd ./ft_sdk
 ```
 
@@ -168,11 +168,15 @@ $make info-flags         --> 查看编译过程中的flags
 ## 6. 参考资源
 
 - ARM Architecture Reference Manual
-
+- ARM Cortex-A Series Programmer’s Guide
+- Programmer Guide for ARMv8-A
+- ARM System Developers Guide Designing and Optimizing System Software
 - FT-2000／4 软件编程手册-V1.4
-
-- Mastering the FreeRTOS Real Time Kernel-A Hands-On Tutorial Guide
-
+- Bare-metal programming for ARM —— A hands-on guide
+- Using the GNU Compiler Collection
+- Using ld, The GNU Linker
+- Using as, The GNU Assembler
+- Armv8-A memory model guide
 ---
 
 ## 7. 贡献方法

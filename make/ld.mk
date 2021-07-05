@@ -12,3 +12,7 @@ endif
 ifdef CONFIG_QEMU_AARCH32_RAM_LD
 LDSNAME ?= $(LD_DIR)/qemu_aarch32_ram.ld
 endif
+
+ifdef CONFIG_USER_DEFINED_LD
+LDSNAME ?= $(EXT_LDSNAME)
+endif

@@ -1,8 +1,12 @@
 #include "sdkconfig.h"
 
+.equ MODE_USR, 0x10
 .equ MODE_FIQ, 0x11
 .equ MODE_IRQ, 0x12
 .equ MODE_SVC, 0x13
+.equ MODE_ABT, 0x17
+.equ MODE_UND, 0x1B
+.equ MODE_SYS, 0x1f
 
 .section .text /* The code segment, RD, program’s executable code */
 /*******************************************************************************
@@ -138,16 +142,23 @@ overHyped: /* Get out of HYP mode */
 continue:
     cps MODE_SVC
 
+invalidate_caches_tlb:
+	mov	r0,#0				/* r0 = 0  */
+	mcr	p15, 0, r0, c8, c7, 0		/* invalidate TLBs */
+	mcr	p15, 0, r0, c7, c5, 0		/* invalidate icache */
+	mcr	p15, 0, r0, c7, c5, 6		/* Invalidate branch predictor array */
+	bl	invalidate_dcache		/* invalidate dcache */
+
 disable_cache_mmu:
     @ Disable MMU
-    MRC p15, 0, r1, c1, c0, 0 @ Read Control Register configuration data
-    BIC r1, r1, #0x1
-    MCR p15, 0, r1, c1, c0, 0 @ Write Control Register configuration data
+    mrc p15, 0, r1, c1, c0, 0 @ Read Control Register configuration data
+    bic r1, r1, #0x1
+    mcr p15, 0, r1, c1, c0, 0 @ Write Control Register configuration data
     @ Disable L1 Caches
-    MRC p15, 0, r1, c1, c0, 0 @ Read Control Register configuration data
-    BIC r1, r1, #(0x1 << 12) @ Disable I Cache
-    BIC r1, r1, #(0x1 << 2) @ Disable D Cache
-    MCR p15, 0, r1, c1, c0, 0 @ Write Control Register configuration data    
+    mrc p15, 0, r1, c1, c0, 0 @ Read Control Register configuration data
+    bic r1, r1, #(0x1 << 12) @ Disable I Cache
+    bic r1, r1, #(0x1 << 2) @ Disable D Cache
+    mcr p15, 0, r1, c1, c0, 0 @ Write Control Register configuration data    
 
     /* disable the data alignment check */
     mrc p15, 0, r1, c1, c0, 0
@@ -186,14 +197,24 @@ irq_loop:
 
     /* Supervisor mode */
     msr cpsr_c, MODE_SVC
-    ldr r1, =_stack_start
-    ldr sp, =_stack_end
+    ldr r1, =_svc_stack_start
+    ldr sp, =_svc_stack_end
 
 /* fill the supervisor mode stack */
-stack_loop:
+svc_loop:
     cmp r1, sp
     strlt r0, [r1], #4
-    blt stack_loop
+    blt svc_loop
+
+    /* System mode */
+    msr cpsr_c, MODE_SYS
+    ldr r1, =_sys_stack_start
+    ldr sp, =_sys_stack_end
+
+sys_loop:
+    cmp r1, sp
+    strlt r0, [r1], #4
+    blt sys_loop
 
     /* Start copying data */
     ldr r0, =_text_end /* section address has been defined in ld script */
@@ -229,7 +250,72 @@ init_cache_mmu:
     bl InitCache
 #endif    
 
+extra_init:
+    // Switch on the FP and NEON hardware.
+    mov r1, #(0x1 << 30)
+    vmsr FPEXC, r1
+
 start_up:
     cpsie   i                   /* enable irq */
     b	    c_startup			/* jump to C startup code */
 	b       Abort_Exception
+
+/*
+ *************************************************************************
+ *
+ * invalidate_dcache - invalidate the entire d-cache by set/way
+ *
+ * Note: for Cortex-A53, there is no cp instruction for invalidating
+ * the whole D-cache. Need to invalidate each line.
+ *
+ *************************************************************************
+ */
+invalidate_dcache:
+	mrc	p15, 1, r0, c0, c0, 1		/* read CLIDR */
+	ands	r3, r0, #0x7000000
+	mov	r3, r3, lsr #23			/* cache level value (naturally aligned) */
+	beq	finished
+	mov	r10, #0				/* start with level 0 */
+loop1:
+	add	r2, r10, r10, lsr #1		/* work out 3xcachelevel */
+	mov	r1, r0, lsr r2			/* bottom 3 bits are the Cache type for this level */
+	and	r1, r1, #7			/* get those 3 bits alone */
+	cmp	r1, #2
+	blt	skip				/* no cache or only instruction cache at this level */
+	mcr	p15, 2, r10, c0, c0, 0		/* write the Cache Size selection register */
+	isb					/* isb to sync the change to the CacheSizeID reg */
+	mrc	p15, 1, r1, c0, c0, 0		/* reads current Cache Size ID register */
+	and	r2, r1, #7			/* extract the line length field */
+	add	r2, r2, #4			/* add 4 for the line length offset (log2 16 bytes) */
+	ldr	r4, =0x3ff
+	ands	r4, r4, r1, lsr #3		/* r4 is the max number on the way size (right aligned) */
+	clz	r5, r4				/* r5 is the bit position of the way size increment */
+	ldr	r7, =0x7fff
+	ands	r7, r7, r1, lsr #13		/* r7 is the max number of the index size (right aligned) */
+loop2:
+	mov	r9, r4				/* r9 working copy of the max way size (right aligned) */
+loop3:
+	orr	r11, r10, r9, lsl r5		/* factor in the way number and cache number into r11 */
+	orr	r11, r11, r7, lsl r2		/* factor in the index number */
+	mcr	p15, 0, r11, c7, c6, 2		/* invalidate by set/way */
+	subs	r9, r9, #1			/* decrement the way number */
+	bge	loop3
+	subs	r7, r7, #1			/* decrement the index */
+	bge	loop2
+skip:
+	add	r10, r10, #2			/* increment the cache number */
+	cmp	r3, r10
+	bgt	loop1
+
+finished:
+	mov	r10, #0				/* switch back to cache level 0 */
+	mcr	p15, 2, r10, c0, c0, 0		/* select current cache level in cssr */
+	dsb
+	isb
+
+	bx	lr
+
+.end
+/**
+* @} End of "addtogroup a53_32_boot_code".
+*/

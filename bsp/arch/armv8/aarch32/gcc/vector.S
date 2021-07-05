@@ -13,7 +13,7 @@ system_vectors:
     b Databt_Handler  /* 0x10 Data Abort */
     b .               /* 0x14 Reserved */
     b IRQ_Handler     /* 0x18 IRQ */
-    b Fiq_Handler     /* 0x1C FIQ */    
+    b FIQ_Handler     /* 0x1C FIQ */    
 
 .global Abort_Exception
 Abort_Exception:
@@ -23,7 +23,7 @@ Abort_Exception:
 .arm
 .weak IRQ_Handler
 .type IRQ_Handler, %function
-.global IRQ_Handler
+@.global IRQ_Handler
 IRQ_Handler: /* 0x18 IRQ */
     push    {lr}                         /* Save return address+4                                */
     push    {r0-r3, r12}                 /* Push caller save registers                           */
@@ -57,9 +57,14 @@ IRQ_Handler: /* 0x18 IRQ */
     pop     {r0-r3, r12}
     pop     {lr}
     subs    pc, lr, #4    
+    .size IRQ_Handler, . - IRQ_Handler
 
-.global Fiq_Handler
-Fiq_Handler: /* 0x18 IRQ */
+.align 2
+.arm
+.weak FIQ_Handler
+.type FIQ_Handler, %function
+.global FIQ_Handler
+FIQ_Handler: /* 0x18 IRQ */
     b Abort_Exception
 
 .global Undef_Handler

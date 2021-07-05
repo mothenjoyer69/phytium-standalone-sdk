@@ -128,9 +128,8 @@ endif
 TARGET_ARCH = -march=$(ARCH)
 
 #mkdir 创建输出文件目录
-X_OUTPUT_DIRS :=	$(patsubst %, $(OUTPUT_DIR)/%, $(SRC_DIR))
-
 SRC_DIR   := $(SRC_DIR) $(USR_SRC_DIR)
+X_OUTPUT_DIRS :=	$(patsubst %, $(OUTPUT_DIR)/%, $(SRC_DIR))
 
 APP_C_SRC	:=	$(foreach dir, $(SRC_DIR), $(wildcard $(dir)/*.c))
 APP_S_SRC	:=	$(foreach dir, $(SRC_DIR), $(wildcard $(dir)/*.S))

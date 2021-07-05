@@ -22,6 +22,11 @@ menu  "GNU linker"
             help
                 Use linkscript booting AARCH32 Qemu from DDR 
 
+        config USER_DEFINED_LD
+            bool "Other link script"
+            help
+                Use other link script provided by User
+
     endchoice
     
 

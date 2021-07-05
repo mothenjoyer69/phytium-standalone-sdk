@@ -50,7 +50,6 @@ SECTIONS
     .bss : {
         _bss_start = .;
         *(.bss)
-        . = ALIGN(4096); /* align to page size */
         _bss_end = .;        
     } > RAM
 
@@ -61,19 +60,25 @@ SECTIONS
         PROVIDE(end = .);
         __HeapBase = .;
         . += HEAP_SIZE;
+        . = ALIGN(4096); /* align to page size */
         __HeapLimit = .;
         __heap_limit = .; /* Add for _sbrk */
     } > RAM
 
-    _fiq_stack_start = ADDR(.bss) + SIZEOF(.bss);
+    _fiq_stack_start = ADDR(.heap) + SIZEOF(.heap);
     _fiq_stack_end = _fiq_stack_start + 0x1000; /* 64 KB */
 
     _irq_stack_start = _fiq_stack_end;
     _irq_stack_end = _irq_stack_start + 0x1000; /* 64 KB */
 
-    _stack_start = _irq_stack_end;
-    _stack_end = _stack_start + 0x1000; /* 64 KB */
+    _svc_stack_start = _irq_stack_end;
+    _svc_stack_end = _svc_stack_start + 0x1000; /* 64 KB */
+
+    _sys_stack_start = _svc_stack_end;
+    _sys_stack_end  = _sys_stack_start + 0x1000; /* 64 KB */
 
     _irq_stack_size = _irq_stack_end - _irq_stack_start;
     _fiq_stack_size = _fiq_stack_end - _fiq_stack_start;
+    _svc_stack_size = _svc_stack_end - _svc_stack_start;
+    _sys_stack_size = _sys_stack_end - _sys_stack_start;
 }

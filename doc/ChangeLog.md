@@ -1,4 +1,28 @@
-# Phytium Standalone SDK v0.0.1 ChangeLog
+<!--
+ * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ *  
+ * SPDX-License-Identifier: Apache-2.0.
+ * 
+ * @Date: 2021-07-02 11:16:03
+ * @LastEditTime: 2021-07-05 14:57:17
+ * @Description:  This files is for 
+ * 
+ * @Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
+-->
+# Phytium Standalone SDK v0.0.2 ChangeLog
+
+Change Log sinc v0.0.1
+
+## BSP
+
+- support SYS Mode for Freertos
+- support OS defined Irq/Swi handler for FreeRTOS
+
+## Doc
+- add checklist for pre-release check
+- update Readme
 
 Change Log since init
 
