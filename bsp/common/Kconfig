@@ -12,19 +12,16 @@ choice DEBUG_LOG_LEVEL
 
     config LOG_VERBOS
         bool "VERBOS"
-        select LOG_LEVEL_VERBOS
     config LOG_DEBUG
         bool "DEBUG"
-        select LOG_LEVEL_DEBUG
     config LOG_INFO
         bool "INFO"
-        select LOG_LEVEL_INFO
     config LOG_WARN
         bool "WARN"
-        select LOG_LEVEL_WARN
     config LOG_ERROR
         bool "ERROR"
-        select LOG_LEVEL_ERROR
+    config LOG_NONE
+        bool "NONE"
 
 endchoice # DEBUG_LOG_LEVEL
 

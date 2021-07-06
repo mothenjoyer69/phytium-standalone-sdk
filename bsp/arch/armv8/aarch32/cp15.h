@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-06-17 14:51:38
- * @LastEditTime: 2021-06-22 15:23:59
+ * @LastEditTime: 2021-07-06 14:24:59
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -35,7 +35,6 @@ void cpu_dcache_enable();
 
 s32 cp15_get_cpu_id();
 void cp15_set_vector_base(unsigned int addr);
-s32 DisableInterrupt();
-void EnableInterrupt(s32 level);
+
 
 #endif /* BSP_ARCH_ARMV8_AARCH32_CP15 */

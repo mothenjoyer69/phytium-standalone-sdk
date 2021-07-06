@@ -113,8 +113,8 @@ el2_mode:
 el1_mode:
 #endif
 
-.global Reset_Handler
-Reset_Handler:
+.global RST_Handler
+RST_Handler:
     cpsid i						/* Mask interrupts */
 
     /* set VBAR to the system_vectors address in linker script */
@@ -130,7 +130,8 @@ Reset_Handler:
     beq overHyped
     b continue
 
-overHyped: /* Get out of HYP mode */
+/* Get out of HYP mode */
+overHyped: 
     adr r1, continue
     msr ELR_hyp, r1
     mrs r1, cpsr_all
@@ -143,10 +144,10 @@ continue:
     cps MODE_SVC
 
 invalidate_caches_tlb:
-	mov	r0,#0				/* r0 = 0  */
-	mcr	p15, 0, r0, c8, c7, 0		/* invalidate TLBs */
-	mcr	p15, 0, r0, c7, c5, 0		/* invalidate icache */
-	mcr	p15, 0, r0, c7, c5, 6		/* Invalidate branch predictor array */
+	mov	r0,#0				    /* r0 = 0  */
+	mcr	p15, 0, r0, c8, c7, 0   /* invalidate TLBs */
+	mcr	p15, 0, r0, c7, c5, 0	/* invalidate icache */
+	mcr	p15, 0, r0, c7, c5, 6	/* Invalidate branch predictor array */
 	bl	invalidate_dcache		/* invalidate dcache */
 
 disable_cache_mmu:
@@ -195,6 +196,17 @@ irq_loop:
     strlt r0, [r1], #4
     blt irq_loop
 
+    /* System mode */
+    msr cpsr_c, MODE_SYS
+    ldr r1, =_sys_stack_start
+    ldr sp, =_sys_stack_end
+
+sys_loop:
+    cmp r1, sp
+    strlt r0, [r1], #4
+    blt sys_loop
+
+/* PUT SVC IN THE END, START UP WITH SVC MODE!!! */
     /* Supervisor mode */
     msr cpsr_c, MODE_SVC
     ldr r1, =_svc_stack_start
@@ -205,16 +217,6 @@ svc_loop:
     cmp r1, sp
     strlt r0, [r1], #4
     blt svc_loop
-
-    /* System mode */
-    msr cpsr_c, MODE_SYS
-    ldr r1, =_sys_stack_start
-    ldr sp, =_sys_stack_end
-
-sys_loop:
-    cmp r1, sp
-    strlt r0, [r1], #4
-    blt sys_loop
 
     /* Start copying data */
     ldr r0, =_text_end /* section address has been defined in ld script */
@@ -241,6 +243,10 @@ bss_loop:
     strlt r0, [r1], #4
     blt bss_loop
 
+@ using fpu
+mov r4, #0xfffffff
+mcr p15, 0, r4, c1, c0, 2
+
 #ifdef CONFIG_USE_CACHE
 init_cache_mmu:
     ldr r0, =platform_mem_desc
@@ -248,7 +254,16 @@ init_cache_mmu:
     ldr r1, [r1]
     bl InitMMUTable
     bl InitCache
-#endif    
+#endif  
+
+extra_init:
+    @ Enable access to FP registers.
+    mov r1, #(0xF << 20)
+    mcr p15, 0, r1, c1, c0, 2 // CPACR full access to cp11 and cp10.
+    @ Enable Floating point and Neon unit.
+    mov r1, #(0x1 << 30)
+    vmsr FPEXC, r1
+    ISB @Ensure the enable operation takes effect.
 
 extra_init:
     // Switch on the FP and NEON hardware.

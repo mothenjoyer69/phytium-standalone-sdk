@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-06-23 18:47:28
- * @LastEditTime: 2021-06-23 18:48:31
+ * @LastEditTime: 2021-07-06 13:35:16
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -33,7 +33,8 @@ setenv ipaddr 192.168.4.20
 setenv serverip 192.168.4.50 
 setenv gatewayip 192.168.4.1 
 tftpboot 80100000 ft2004_baremetal.bin
-bootvx32
+icache off
+dcache off
 go 0x80100000
 ```
 

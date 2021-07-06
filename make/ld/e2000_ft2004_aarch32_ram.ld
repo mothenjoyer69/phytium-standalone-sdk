@@ -71,14 +71,15 @@ SECTIONS
     _irq_stack_start = _fiq_stack_end;
     _irq_stack_end = _irq_stack_start + 0x1000; /* 64 KB */
 
-    _svc_stack_start = _irq_stack_end;
-    _svc_stack_end = _svc_stack_start + 0x1000; /* 64 KB */
-
-    _sys_stack_start = _svc_stack_end;
+    _sys_stack_start = _irq_stack_end;
     _sys_stack_end  = _sys_stack_start + 0x1000; /* 64 KB */
+
+    /* put svc at end and start up with SVC mode */
+    _svc_stack_start = _sys_stack_end;
+    _svc_stack_end = _svc_stack_start + 0x1000; /* 64 KB */
 
     _irq_stack_size = _irq_stack_end - _irq_stack_start;
     _fiq_stack_size = _fiq_stack_end - _fiq_stack_start;
-    _svc_stack_size = _svc_stack_end - _svc_stack_start;
     _sys_stack_size = _sys_stack_end - _sys_stack_start;
+    _svc_stack_size = _svc_stack_end - _svc_stack_start;
 }

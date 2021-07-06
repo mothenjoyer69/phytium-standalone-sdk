@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-06-23 15:01:04
- * @LastEditTime: 2021-06-29 17:30:11
+ * @LastEditTime: 2021-07-06 14:09:53
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -61,6 +61,17 @@ extern "C"
     {
         /* MRC p15(coproc) 0(opcode1) CR14(n) CR2(m)  1(opcode2) */
         return __MRC(15, 0, 14, 2, 1);
+    }
+
+    /**
+     * @name: aarch32_cntp_tlb_get
+     * @msg: 
+     * @return {*}
+     * @param {__STATIC_INLINE u32} aarch32_cntp_ctl_get
+     */    
+    __attribute__((always_inline)) __STATIC_INLINE u32 aarch32_cntp_tlb_get(void)
+    {
+        return __MRC(15, 0, 0, 2, 0);
     }
 
     /**

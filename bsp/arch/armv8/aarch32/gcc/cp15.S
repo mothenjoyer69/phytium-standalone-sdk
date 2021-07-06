@@ -15,7 +15,7 @@ cpu_mmu_disable:
 .globl cpu_mmu_enable
 cpu_mmu_enable:
     mrc     p15, #0, r0, c1, c0, #0
-    orr     r0, r0, #0x001
+    orr     r0, r0, #0x001             @ bit 1, mmu enable
     mcr     p15, #0, r0, c1, c0, #0    @ set mmu enable bit
     dsb
     bx      lr

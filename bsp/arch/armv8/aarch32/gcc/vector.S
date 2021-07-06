@@ -6,11 +6,11 @@
 .balign 2048
 .global system_vectors
 system_vectors:
-    b Reset_Handler
-    b Undef_Handler   /* 0x4  Undefined Instruction */
+    b RST_Handler
+    b UDF_Handler     /* 0x4  Undefined Instruction */
     b SWI_Handler     /* 0x8  Software Interrupt */
-    b Pref_Handler    /* 0xC  Prefetch Abort */
-    b Databt_Handler  /* 0x10 Data Abort */
+    b PRF_Handler     /* 0xC  Prefetch Abort */
+    b DAT_Handler     /* 0x10 Data Abort */
     b .               /* 0x14 Reserved */
     b IRQ_Handler     /* 0x18 IRQ */
     b FIQ_Handler     /* 0x1C FIQ */    
@@ -65,11 +65,19 @@ IRQ_Handler: /* 0x18 IRQ */
 .type FIQ_Handler, %function
 .global FIQ_Handler
 FIQ_Handler: /* 0x18 IRQ */
-    b Abort_Exception
+    bl FiqDebug
+    b  Abort_Exception
+    .size FIQ_Handler, . - FIQ_Handler
 
-.global Undef_Handler
-Undef_Handler: /* 0x4  Undefined Instruction */
-    b Abort_Exception
+.align 2
+.arm
+.weak UDF_Handler
+.type UDF_Handler, %function
+.global UDF_Handler
+UDF_Handler: /* 0x4  Undefined Instruction */
+    bl UdfDebug
+    b  Abort_Exception
+    .size UDF_Handler, . - UDF_Handler
 
 .align 2
 .arm
@@ -77,12 +85,26 @@ Undef_Handler: /* 0x4  Undefined Instruction */
 .type SWI_Handler, %function
 .global SWI_Handler
 SWI_Handler: /* 0x8  Software Interrupt */
-    b Abort_Exception
+    bl SwiDebug
+    b  Abort_Exception
+    .size SWI_Handler, . - SWI_Handler
 
-.global Pref_Handler
-Pref_Handler:  /* 0xC  Prefetch Abort */
-    b Abort_Exception
+.align 2
+.arm
+.weak PRF_Handler
+.type PRF_Handler, %function
+.global PRF_Handler
+PRF_Handler:  /* 0xC  Prefetch Abort */
+    bl PrfDebug
+    b  Abort_Exception
+    .size PRF_Handler, . - PRF_Handler
 
-.global Databt_Handler
-Databt_Handler: /* 0x10 Data Abort */
-    b Abort_Exception
+.align 2
+.arm
+.weak DAT_Handler
+.type DAT_Handler, %function
+.global DAT_Handler
+DAT_Handler: /* 0x10 Data Abort */
+    bl DatDebug
+    b  Abort_Exception
+    .size DAT_Handler, . - DAT_Handler

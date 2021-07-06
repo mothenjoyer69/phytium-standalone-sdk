@@ -5,7 +5,7 @@
  # SPDX-License-Identifier: Apache-2.0.
  # 
  # @Date: 2021-06-30 17:24:45
- # @LastEditTime: 2021-07-01 19:03:48
+ # @LastEditTime: 2021-07-06 15:37:55
  # @Description:  This files is for 
  # 
  # @Modify History: 
@@ -66,11 +66,6 @@ if [ $OFFLINE_INSTALL -ne 1 ]; then
 # do not download if package exists
     [ ! -d $AARCH32_CROSS_PATH ] && [ ! -f $INSTALL_PATH/$AARCH32_CC_PACK ] && wget -P $INSTALL_PATH/ $AARCH32_URL
     [ ! -d $AARCH64_CROSS_PATH ] && [ ! -f $INSTALL_PATH/$AARCH64_CC_PACK ] && wget -P $INSTALL_PATH/ $AARCH64_URL
-fi
-
-if [ ! -f  $INSTALL_PATH/$AARCH32_CC_PACK ] || [ ! -f $INSTALL_PATH/$AARCH64_CC_PACK ]; then
-    echo "Gcc compiler package non found !!!"$INSTALL_PATH/$AARCH64_CC_PACK
-    exit 1
 fi
 
 ##################SET COMPILER PATH##############

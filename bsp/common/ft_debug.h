@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  *
  * @Date: 2021-04-07 09:53:07
- * @LastEditTime: 2021-06-25 15:01:19
+ * @LastEditTime: 2021-07-06 09:54:30
  * @Description:  This files is for debug functions
  *
  * @Modify History:
@@ -15,6 +15,7 @@
 #ifndef BSP_COMMON_FT_DEBUG_H
 #define BSP_COMMON_FT_DEBUG_H
 #include <stdio.h>
+#include "sdkconfig.h"
 #include "ft_types.h"
 
 typedef enum
@@ -43,8 +44,21 @@ typedef enum
 #define LOG_COLOR_D
 #define LOG_COLOR_V
 
-#ifndef LOG_LOCAL_LEVEL
-#define LOG_LOCAL_LEVEL FT_LOG_VERBOSE
+/* select debug log level */
+#ifdef CONFIG_LOG_ERROR 
+#define LOG_LOCAL_LEVEL FT_LOG_ERROR
+#endif
+
+#ifdef CONFIG_LOG_WARN
+#define LOG_LOCAL_LEVEL FT_LOG_WARN
+#endif
+
+#ifdef CONFIG_LOG_INFO
+#define LOG_LOCAL_LEVEL FT_LOG_INFO
+#endif
+
+#ifdef CONFIG_LOG_DEBUG
+#define LOG_LOCAL_LEVEL FT_LOG_DEBUG
 #endif
 
 #define LOG_FORMAT(letter, format) LOG_COLOR_##letter " %s: " format LOG_RESET_COLOR "\r\n"
@@ -65,11 +79,20 @@ typedef enum
 #define EARLY_LOGW(tag, format, ...) LOG_EARLY_IMPL(tag, format, FT_LOG_WARN, W, ##__VA_ARGS__)
 #define EARLY_LOGV(tag, format, ...) LOG_EARLY_IMPL(tag, format, FT_LOG_VERBOSE, W, ##__VA_ARGS__)
 
+/* do not compile log if define CONFIG_LOG_NONE */
+#ifndef CONFIG_LOG_NONE
 #define FT_DEBUG_PRINT_I(TAG, format, ...) EARLY_LOGI(TAG, format, ##__VA_ARGS__)
 #define FT_DEBUG_PRINT_E(TAG, format, ...) EARLY_LOGE(TAG, format, ##__VA_ARGS__)
 #define FT_DEBUG_PRINT_D(TAG, format, ...) EARLY_LOGD(TAG, format, ##__VA_ARGS__)
 #define FT_DEBUG_PRINT_W(TAG, format, ...) EARLY_LOGW(TAG, format, ##__VA_ARGS__)
 #define FT_DEBUG_PRINT_V(TAG, format, ...) EARLY_LOGV(TAG, format, ##__VA_ARGS__)
+#else
+#define FT_DEBUG_PRINT_I(TAG, format, ...)
+#define FT_DEBUG_PRINT_E(TAG, format, ...)
+#define FT_DEBUG_PRINT_D(TAG, format, ...)
+#define FT_DEBUG_PRINT_W(TAG, format, ...)
+#define FT_DEBUG_PRINT_V(TAG, format, ...)
+#endif
 
 #define FT_RAW_PRINTF(format, ...) PORT_KPRINTF(format, ##__VA_ARGS__)
 

@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-06-29 09:20:24
- * @LastEditTime: 2021-06-29 10:09:30
+ * @LastEditTime: 2021-07-06 15:10:49
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -12,10 +12,17 @@
  * ----- ------     --------    --------------------------------------
  */
 
+#include "sdkconfig.h"
 #include <stdio.h>
 #include "ft_types.h"
 #include "mmu.h"
 #include "cp15.h"
+#include "ft_debug.h"
+
+#define MMU_DEBUG_TAG "MMU"
+#define MMU_ERROR(format, ...)   FT_DEBUG_PRINT_E(MMU_DEBUG_TAG, format, ##__VA_ARGS__)
+#define MMU_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(MMU_DEBUG_TAG, format, ##__VA_ARGS__)
+#define MMU_DEBUG_D(format, ...) FT_DEBUG_PRINT_D(MMU_DEBUG_TAG, format, ##__VA_ARGS__)
 
 /* dump 2nd level page table */
 void  Dump2ndPageTable(u32 *ptb)
@@ -142,6 +149,7 @@ void SetMMUTable(u32 vaddrStart,
     }
 }
 
+/* DACR, Defines the access permission for each of the sixteen memory domains. */
 unsigned long SetDomainReg(unsigned long domain_val)
 {
     unsigned long old_domain;
@@ -167,8 +175,8 @@ void InitMMU(void)
 {
 #ifdef CONFIG_USE_MMU
     cpu_mmu_disable();
-    /*rt_hw_cpu_dump_page_table(MMUTable);*/
-    SetDomainReg(0x55555555);
+    //SetDomainReg(0x55555555); //refer to DACR
+    SetDomainReg(0xffffffff);
     cpu_tlb_set(MMUTable);
     cpu_mmu_enable();
 #endif
