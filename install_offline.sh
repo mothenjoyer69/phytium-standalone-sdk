@@ -18,5 +18,3 @@ make setup -s
 make a32cc_offline -s 
 make a32cc_register -s
 make a64cc_offline -s 
-make a64cc_register -s
-make register -s

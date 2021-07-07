@@ -78,7 +78,11 @@ a64cc_online:
 
 .PHONY: install_offline install_online
 install_offline: 
+	@chmod +x ./install_offline.sh ./register.sh
 	./install_offline.sh
+	./register.sh
 
 install_online: 
+	@chmod +x ./install_online.sh ./register.sh
 	./install_online.sh
+	./register.sh
