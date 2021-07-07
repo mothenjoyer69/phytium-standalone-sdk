@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-06-29 09:20:24
- * @LastEditTime: 2021-07-06 15:10:49
+ * @LastEditTime: 2021-07-06 19:22:13
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -175,8 +175,8 @@ void InitMMU(void)
 {
 #ifdef CONFIG_USE_MMU
     cpu_mmu_disable();
-    //SetDomainReg(0x55555555); //refer to DACR
-    SetDomainReg(0xffffffff);
+    SetDomainReg(0x55555555); //refer to DACR
+    //SetDomainReg(0xffffffff);
     cpu_tlb_set(MMUTable);
     cpu_mmu_enable();
 #endif
