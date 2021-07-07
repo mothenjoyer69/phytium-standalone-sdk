@@ -117,6 +117,11 @@ el1_mode:
 RST_Handler:
     cpsid i						/* Mask interrupts */
 
+    mrc  p15, 0, r0, c1, c0, 0
+    ldr  r0, =#0x0
+    mcr  p15, 0, r0, c1, c0, 0  /* reset control register */
+    isb
+
     /* set VBAR to the system_vectors address in linker script */
 	ldr	r0, =system_vectors
 	mcr	p15, 0, r0, c12, c0, 0
@@ -264,11 +269,6 @@ extra_init:
     mov r1, #(0x1 << 30)
     vmsr FPEXC, r1
     ISB @Ensure the enable operation takes effect.
-
-extra_init:
-    // Switch on the FP and NEON hardware.
-    mov r1, #(0x1 << 30)
-    vmsr FPEXC, r1
 
 start_up:
     cpsie   i                   /* enable irq */
