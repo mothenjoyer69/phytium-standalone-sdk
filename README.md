@@ -67,11 +67,7 @@ $ source ~/.profile
 
 - 通过TFTP服务器下载到开发板上
 
-![load-bin](https://images.gitee.com/uploads/images/2021/0701/192709_af8b1f88_8736513.png "load-bin.PNG")
-
 - 跳转启动例程
-
-![boot os](https://images.gitee.com/uploads/images/2021/0701/192737_3bb24c8d_8736513.png "boot-os.PNG")
 
 #### 2.2.2 没有开发板，可以通过模拟器体验一下SDK
 >ft_sdk/baremetal/example/aarch32/qemu_debug
