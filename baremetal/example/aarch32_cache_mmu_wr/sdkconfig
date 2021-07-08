@@ -16,10 +16,10 @@ CONFIG_TARGET_NAME="ft2004_baremetal"
 CONFIG_TARGET_ARMV8_AARCH32=y
 # CONFIG_TARGET_ARMV8_AARCH64 is not set
 # CONFIG_TARGET_ARMV7 is not set
-CONFIG_TARGET_F2000_4=y
+# CONFIG_TARGET_F2000_4 is not set
 # CONFIG_TARGET_AARCH32_QEMU is not set
 # CONFIG_TARGET_AARCH64_QEMU is not set
-# CONFIG_TARGET_E2000 is not set
+CONFIG_TARGET_E2000=y
 # end of Target Setting
 
 #
@@ -33,6 +33,8 @@ CONFIG_ENVI_UBUNTU_20_04=y
 #
 CONFIG_COMPILER_NO_STD_STARUP=y
 # CONFIG_USE_EXT_COMPILER is not set
+CONFIG_USE_SOFT_FLOAT=y
+# CONFIG_USE_HARD_FLOAT is not set
 # end of Cross-Compiler Setting
 
 #
@@ -88,6 +90,6 @@ CONFIG_USE_MMU=y
 #
 # Library Configuration
 #
-CONFIG_USE_NOSTD_LIBC=y
-# CONFIG_USE_LIBC is not set
+# CONFIG_USE_NOSTD_LIBC is not set
+CONFIG_USE_LIBC=y
 # end of Library Configuration

@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-06-30 16:51:57
- * @LastEditTime: 2021-07-01 11:24:10
+ * @LastEditTime: 2021-07-08 16:08:20
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -16,7 +16,7 @@
 #include "sdkconfig.h"
 #include "exception.h"
 
-#ifndef CONFIG_TARGET_ARMV8_AARCH32
+#ifdef CONFIG_TARGET_ARMV8_AARCH64
 void ShowRegister(exception_frame *regs);
 
 /**
@@ -28,6 +28,29 @@ void ShowRegister(exception_frame *regs);
  * @note never invoke this function in application
  */
 void SerrHandle(exception_frame *regs);
+#endif
+
+#ifdef CONFIG_TARGET_ARMV8_AARCH32
+struct ExceptionStack
+{
+    unsigned long r0;
+    unsigned long r1;
+    unsigned long r2;
+    unsigned long r3;
+    unsigned long r4;
+    unsigned long r5;
+    unsigned long r6;
+    unsigned long r7;
+    unsigned long r8;
+    unsigned long r9;
+    unsigned long r10;
+    unsigned long fp;
+    unsigned long ip;
+    unsigned long sp;
+    unsigned long lr;
+    unsigned long pc;
+    unsigned long cpsr;
+};
 #endif
 
 int InterruptGetIrq(void);

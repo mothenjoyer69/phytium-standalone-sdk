@@ -22,6 +22,7 @@ cpu_mmu_enable:
 
 .globl cpu_tlb_set
 cpu_tlb_set:
+    orr     r1, r0, #0x6a
     mcr     p15, #0, r0, c2, c0, #0
     dmb
     bx      lr

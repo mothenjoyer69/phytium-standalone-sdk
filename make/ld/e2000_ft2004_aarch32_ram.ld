@@ -48,9 +48,11 @@ SECTIONS
 
     /* unitialized data segment, variables explicitly initialized with zero to BSS */
     .bss : {
-        _bss_start = .;
+        __bss_start__ = .;
+        _bss_start = __bss_start__;        
         *(.bss)
-        _bss_end = .;        
+        __bss_end__ = .;
+        _bss_end = __bss_end__;                
     } > RAM
 
     .heap :

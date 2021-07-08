@@ -1,4 +1,5 @@
 #include "sdkconfig.h"
+.equ MODE_SVC, 0x13
 
 /* allocatable and executable */
 .section .vector_table, "ax"
@@ -18,6 +19,18 @@ system_vectors:
 .global Abort_Exception
 Abort_Exception:
     swi 0xFF
+
+.macro PushSVCRegisters
+    sub     sp, sp, #17 * 4         @/* Sizeof(struct rt_hw_exp_stack)  */
+    stmia   sp, {r0 - r12}          @/* Calling r0-r12                  */
+    mov     r0, sp
+    mrs     r6, spsr                @/* Save CPSR                       */
+    str     lr, [r0, #15*4]         @/* Push PC                         */
+    str     r6, [r0, #16*4]         @/* Push CPSR                       */
+    cps     #MODE_SVC
+    str     sp, [r0, #13*4]         @/* Save calling SP                 */
+    str     lr, [r0, #14*4]         @/* Save calling PC                 */
+.endm
 
 .align 4
 .arm
@@ -95,8 +108,9 @@ SWI_Handler: /* 0x8  Software Interrupt */
 .type PRF_Handler, %function
 .global PRF_Handler
 PRF_Handler:  /* 0xC  Prefetch Abort */
-    bl PrfDebug
-    b  Abort_Exception
+    PushSVCRegisters
+    bl  PrfTrap
+    b   Abort_Exception
     .size PRF_Handler, . - PRF_Handler
 
 .align 2

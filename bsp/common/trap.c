@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-06-25 14:31:02
- * @LastEditTime: 2021-07-01 11:24:51
+ * @LastEditTime: 2021-07-08 16:10:24
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -16,7 +16,7 @@
 #include "exception.h"
 #include <stdio.h>
 
-#ifndef CONFIG_TARGET_ARMV8_AARCH32
+#ifdef CONFIG_TARGET_ARMV8_AARCH64
 #define aarch64_read_sysreg(reg) (          \
     {                                       \
         uint64_t val;                       \
@@ -184,6 +184,38 @@ void SerrHandle(exception_frame *regs)
     {
         /* code */
     }
+}
+#endif
+
+#ifdef CONFIG_TARGET_ARMV8_AARCH32
+/**
+ * this function will show registers of CPU
+ *
+ * @param regs the registers point
+ */
+void ShowExceptionRegisters(struct ExceptionStack *regs)
+{
+    printf("Execption:\r\n");
+    printf("r00:0x%08x r01:0x%08x r02:0x%08x r03:0x%08x\r\n", regs->r0, regs->r1, regs->r2, regs->r3);
+    printf("r04:0x%08x r05:0x%08x r06:0x%08x r07:0x%08x\r\n", regs->r4, regs->r5, regs->r6, regs->r7);
+    printf("r08:0x%08x r09:0x%08x r10:0x%08x\r\n", regs->r8, regs->r9, regs->r10);
+    printf("fp :0x%08x ip :0x%08x\r\n", regs->fp, regs->ip);
+    printf("sp :0x%08x lr :0x%08x pc :0x%08x\r\n", regs->sp, regs->lr, regs->pc);
+    printf("cpsr:0x%08x\r\n", regs->cpsr);
+}
+
+/**
+ * An abort indicates that the current memory access cannot be completed,
+ * which occurs during an instruction prefetch.
+ *
+ * @param regs system registers
+ *
+ * @note never invoke this function in application
+ */
+void PrfTrap(struct ExceptionStack *regs)
+{
+    printf("prefetch abort:\r\n");
+    ShowExceptionRegisters(regs);
 }
 #endif
 
