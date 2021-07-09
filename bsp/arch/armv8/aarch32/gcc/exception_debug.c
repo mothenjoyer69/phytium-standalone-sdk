@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-07-06 08:08:20
- * @LastEditTime: 2021-07-06 19:58:00
+ * @LastEditTime: 2021-07-09 09:38:02
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -16,6 +16,7 @@
 #include "aarch32.h"
 
 //#define EXCEPTION_DEBUG_ON
+#define NO_PRINTF
 
 void FiqDebug()
 {
@@ -52,19 +53,32 @@ void DatDebug()
 #endif
 }
 
+extern void OutByte(s8 byte);
 void TraceDebug()
 {
+#ifdef NO_PRINTF
+    OutByte('0');
+#else
     printf("stub \r\n");
+#endif
 }
 
 void TraceDebug1()
 {
+#ifdef NO_PRINTF
+    OutByte('1');
+#else
     printf("stub 1\r\n");
+#endif
 }
 
 void TraceDebug2()
 {
+#ifdef NO_PRINTF
+    OutByte('2');
+#else
     printf("stub 1\r\n");
+#endif
 }
 
 void TraceSctrl()

@@ -93,3 +93,9 @@ CONFIG_USE_MMU=y
 # CONFIG_USE_NOSTD_LIBC is not set
 CONFIG_USE_LIBC=y
 # end of Library Configuration
+
+#
+# Standalone Third-Party Configuration
+#
+# CONFIG_USE_COREMARK is not set
+# end of Standalone Third-Party Configuration

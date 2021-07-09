@@ -1,3 +1,4 @@
+# define empty if user do not use
 export USR_SRC_DIR ?= $(PROJECT_DIR)
 export USR_INC_DIR ?= $(PROJECT_DIR)
 

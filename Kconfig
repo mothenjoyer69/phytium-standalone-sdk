@@ -86,3 +86,4 @@
 # add all kconfig source files, but specify their depends
 source "$(SDK_ROOT)/bsp/Kconfig"
 source "$(SDK_ROOT)/lib/Kconfig"
+source "$(SDK_ROOT)/third-party/Kconfig"

@@ -16,6 +16,10 @@
 info:
 	@echo "project path: " $(PROJECT_DIR)
 	@echo
+	@echo "usr src path: " $(USR_SRC_DIR)
+	@echo
+	@echo "usr inc path: " $(USR_INC_DIR)
+	@echo
 	@echo "sdk path: " $(SDK_ROOT)
 	@echo
 	@echo "output path: " $(OUTPUT_DIR) 
@@ -49,7 +53,11 @@ info-variables:
 
 info-flags:
 	@echo "target arch: "$(TARGET_ARCH)
+	@echo
 	@echo "link flags: "$(LDFLAGS)
+	@echo
 	@echo "cpp flags: "$(CPPFLAGS)
+	@echo
 	@echo "asemblely flags: "$(ASFLAGS)
+	@echo 
 	@echo "c flags: "$(CFLAGS) 

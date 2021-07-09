@@ -79,6 +79,7 @@ $(shell if [ ! -e $(OUTPUT_DIR) ];then mkdir -p $(OUTPUT_DIR); fi)
 # include componet makefile
 include $(SDK_ROOT)/bsp/bsp.mk
 include $(SDK_ROOT)/lib/lib.mk
+include $(SDK_ROOT)/third-party/third-party.mk
 include $(SDK_ROOT)/make/ld.mk
 
 INC_DIR		:= $(INC_DIR) $(USR_INC_DIR)
@@ -129,7 +130,7 @@ TARGET_ARCH = -march=$(ARCH)
 
 #mkdir 创建输出文件目录
 SRC_DIR   := $(SRC_DIR) $(USR_SRC_DIR)
-X_OUTPUT_DIRS :=	$(patsubst %, $(OUTPUT_DIR)/%, $(SRC_DIR))
+X_OUTPUT_DIRS := $(patsubst %, $(OUTPUT_DIR)/%, $(SRC_DIR))
 
 APP_C_SRC	:=	$(foreach dir, $(SRC_DIR), $(wildcard $(dir)/*.c))
 APP_S_SRC	:=	$(foreach dir, $(SRC_DIR), $(wildcard $(dir)/*.S))

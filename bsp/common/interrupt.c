@@ -1,12 +1,14 @@
 
-
 #include <string.h>
 #include "interrupt.h"
+#include "sdkconfig.h"
 
-#ifdef RT_USING_GIC_V2
-#include "gic.h"
-#else
+#ifdef CONFIG_USE_GIC
+#ifdef CONFIG_EBABLE_GICV3
 #include "gicv3.h"
+#else
+#include "gic.h"
+#endif
 #endif
 
 #define MAX_HANDLERS 160

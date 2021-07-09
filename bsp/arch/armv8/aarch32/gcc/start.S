@@ -116,6 +116,7 @@ el1_mode:
 .global RST_Handler
 RST_Handler:
     cpsid i						/* Mask interrupts */
+    bl   TraceDebug
 
     @mrc  p15, 0, r0, c1, c0, 0
     ldr  r0, =#0x0
@@ -259,6 +260,7 @@ enable_branch_pred:
     mcr p15, 0, r0, c1, c0, 0 
 
 init_cache_mmu:
+    bl  TraceDebug1
     ldr r0, =platform_mem_desc
     ldr r1, =platform_mem_desc_size
     ldr r1, [r1]
@@ -267,6 +269,7 @@ init_cache_mmu:
 #endif  
 
 extra_init:
+    bl  TraceDebug2
     @ Enable access to FP registers.
     mov r1, #(0xF << 20)
     mcr p15, 0, r1, c1, c0, 2 // CPACR full access to cp11 and cp10.
