@@ -117,7 +117,7 @@ el1_mode:
 RST_Handler:
     cpsid i						/* Mask interrupts */
 
-    mrc  p15, 0, r0, c1, c0, 0
+    @mrc  p15, 0, r0, c1, c0, 0
     ldr  r0, =#0x0
     mcr  p15, 0, r0, c1, c0, 0  /* reset control register */
     isb
@@ -253,6 +253,11 @@ mov r4, #0xfffffff
 mcr p15, 0, r4, c1, c0, 2
 
 #ifdef CONFIG_USE_CACHE
+enable_branch_pred:
+    mrc p15, 0, r0, c1, c0, 0
+    orr     r0, r0, #(1<<11)
+    mcr p15, 0, r0, c1, c0, 0 
+
 init_cache_mmu:
     ldr r0, =platform_mem_desc
     ldr r1, =platform_mem_desc_size

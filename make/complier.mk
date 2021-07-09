@@ -120,7 +120,7 @@ endif
 
 LDFLAGS = -T$(LDSNAME) -Wl,--build-id=none 
 ifdef CONFIG_USE_LIBC 
-# LDFLAGS += -lgcc  -L $(LIBPATH)
+LDFLAGS += -u _printf_float
 else
 LDFLAGS += -nostdlib -nostartfiles
 endif

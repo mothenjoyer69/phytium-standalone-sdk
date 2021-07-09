@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-06-29 08:06:52
- * @LastEditTime: 2021-06-29 13:26:51
+ * @LastEditTime: 2021-07-08 18:19:50
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -16,6 +16,7 @@
 
 extern void CacheTest();
 extern void MMUTest();
+extern void FloatTest();
 int main()
 {
     printf("cache & mmu test on qemu!!\r\n");

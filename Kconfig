@@ -63,6 +63,21 @@
                 string ""
                 default "arm-none-eabi-" if TARGET_ARMV8_AARCH32
                 default "aarch64-none-elf-" if TARGET_ARMV8_AARCH64 
+
+            choice USE_FLOAT 
+                prompt "Add Float Support"
+                depends on USE_LIBC
+                default USE_SOFT_FLOAT
+                help
+                    Select Soft/Hard Float.
+
+                config USE_SOFT_FLOAT
+                    bool
+                    prompt "Soft Float"
+                config USE_HARD_FLOAT
+                    bool
+                    prompt "Hard Float"
+            endchoice #USE_FLOAT
         endmenu    
 
         source "$(SDK_ROOT)/make/ld/Kconfig"

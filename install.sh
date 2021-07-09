@@ -5,7 +5,7 @@
  # SPDX-License-Identifier: Apache-2.0.
  # 
  # @Date: 2021-06-30 17:24:45
- # @LastEditTime: 2021-07-06 15:37:55
+ # @LastEditTime: 2021-07-08 17:22:10
  # @Description:  This files is for 
  # 
  # @Modify History: 
@@ -45,7 +45,7 @@ echo "export SDK_ROOT=$SDK_ROOT" >> $PROFILE_PATH
 chmod +x $SDK_ROOT/*.sh --silent
 chmod +x $SDK_ROOT/scripts/*.sh --silent
 chmod +x $SDK_ROOT/make/*.mk --silent
-chmod +x $SDK_ROOT/tools/Kconfiglib/*.py --silent
+chmod +x $SDK_ROOT/lib/Kconfiglib/*.py --silent
 
 # install gcc compiler
 if [ ! -d $SDK_ROOT ]; then
@@ -54,34 +54,47 @@ if [ ! -d $SDK_ROOT ]; then
 fi
 
 # if define offline install, put aarch32 & aarch64 compiler package under dir tools
-AARCH32_URL=https://developer.arm.com/-/media/Files/downloads/gnu-rm/10-2020q4/gcc-arm-none-eabi-10-2020-q4-major-x86_64-linux.tar.bz
-AARCH32_CC_PACK=gcc-arm-none-eabi-10-2020-q4-major-x86_64-linux.tar.bz
-AARCH64_URL=https://developer.arm.com/-/media/Files/downloads/gnu-a/10.2-2020.11/binrel/gcc-arm-10.2-2020.11-x86_64-aarch64-none-elf.tar.xz
-AARCH64_CC_PACK=gcc-arm-10.2-2020.11-x86_64-aarch64-none-elf.tar.xz
 INSTALL_PATH=$SDK_ROOT/tools
-export AARCH32_CROSS_PATH=$INSTALL_PATH/gcc-arm-none-eabi-10-2020-q4-major
-export AARCH64_CROSS_PATH=$INSTALL_PATH/gcc-arm-10.2-2020.11-x86_64-aarch64-none-elf
+if [ $(arch) == x86_64 ]; then
+    echo "X86_64"
+    AARCH32_URL=https://developer.arm.com/-/media/Files/downloads/gnu-rm/10-2020q4/gcc-arm-none-eabi-10-2020-q4-major-x86_64-linux.tar.bz
+    AARCH32_CC_PACK=gcc-arm-none-eabi-10-2020-q4-major-x86_64-linux.tar.bz
+    AARCH64_URL=https://developer.arm.com/-/media/Files/downloads/gnu-a/10.2-2020.11/binrel/gcc-arm-10.2-2020.11-x86_64-aarch64-none-elf.tar.xz
+    AARCH64_CC_PACK=gcc-arm-10.2-2020.11-x86_64-aarch64-none-elf.tar.xz
+    export AARCH32_CROSS_PATH=$INSTALL_PATH/gcc-arm-none-eabi-10-2020-q4-major
+    export AARCH64_CROSS_PATH=$INSTALL_PATH/gcc-arm-10.2-2020.11-x86_64-aarch64-none-elf
+fi
+
+if [ $(arch) == aarch64 ]; then
+    echo "AARCH64"
+    AARCH32_URL=https://developer.arm.com/-/media/Files/downloads/gnu-rm/10-2020q4/gcc-arm-none-eabi-10-2020-q4-major-aarch64-linux.tar.bz
+    AARCH64_URL=https://developer.arm.com/-/media/Files/downloads/gnu-a/10.2-2020.11/binrel/gcc-arm-10.2-2020.11-aarch64-arm-none-eabi.tar.xz
+    AARCH32_CC_PACK=gcc-arm-none-eabi-10-2020-q4-major-aarch64-linux.tar.bz
+    AARCH64_CC_PACK=gcc-arm-10.2-2020.11-aarch64-aarch64-none-elf.tar.xz
+    export AARCH32_CROSS_PATH=$INSTALL_PATH/gcc-arm-none-eabi-10-2020-q4-major
+    export AARCH64_CROSS_PATH=$INSTALL_PATH/gcc-arm-10.2-2020.11-aarch64-aarch64-none-elf
+fi
 
 if [ $OFFLINE_INSTALL -ne 1 ]; then
 # do not download if package exists
     [ ! -d $AARCH32_CROSS_PATH ] && [ ! -f $INSTALL_PATH/$AARCH32_CC_PACK ] && wget -P $INSTALL_PATH/ $AARCH32_URL
     [ ! -d $AARCH64_CROSS_PATH ] && [ ! -f $INSTALL_PATH/$AARCH64_CC_PACK ] && wget -P $INSTALL_PATH/ $AARCH64_URL
-fi
+fi 
 
 ##################SET COMPILER PATH##############
 ## AARCH32 CC
 [ ! -d $AARCH32_CROSS_PATH ] && sudo tar -C $INSTALL_PATH/ -jxvf $INSTALL_PATH/$AARCH32_CC_PACK
 sed -i '/export AARCH32_CROSS_PATH=/d' $PROFILE_PATH
-sed -i '/export PATH=\$PATH:\$AARCH32_CROSS_PATH/d' $PROFILE_PATH
+sed -i '/export PATH=\"\$PATH:\$AARCH32_CROSS_PATH/d' $PROFILE_PATH
 echo "export AARCH32_CROSS_PATH=$AARCH32_CROSS_PATH" >> $PROFILE_PATH
-echo "export PATH=\$PATH:\$AARCH32_CROSS_PATH/bin">> $PROFILE_PATH
+echo "export PATH=\"\$PATH:\$AARCH32_CROSS_PATH/bin\"">> $PROFILE_PATH
 
 ## AARCH64 CC
 [ ! -d $AARCH64_CROSS_PATH ] && sudo tar -C $INSTALL_PATH/ -vxf $INSTALL_PATH/$AARCH64_CC_PACK
 sed -i '/export AARCH64_CROSS_PATH=/d' $PROFILE_PATH
-sed -i '/export PATH=\$PATH:\$AARCH64_CROSS_PATH/d' $PROFILE_PATH
+sed -i '/export PATH=\"\$PATH:\$AARCH64_CROSS_PATH/d' $PROFILE_PATH
 echo "export AARCH64_CROSS_PATH=$AARCH64_CROSS_PATH" >> $PROFILE_PATH
-echo "export PATH=\$PATH:\$AARCH64_CROSS_PATH/bin">> $PROFILE_PATH
+echo "export PATH=\"\$PATH:\$AARCH64_CROSS_PATH/bin\"">> $PROFILE_PATH
 
 ##################Show msg, Make Environment Variables works#######
 source $PROFILE_PATH 
@@ -90,5 +103,4 @@ echo "Please type in 'source ./export.sh'"
 echo "Phytium Embedded SDK Setup Done!!"
 echo "Install AARCH32 Compiler at " $AARCH32_CROSS_PATH
 echo "Install AARCH64 Compiler at " $AARCH64_CROSS_PATH
-echo "Install AARCH32 Linux Compiler at " $AARCH32_LINUX_CROSS_PATH
 echo "SDK Path is set as "$SDK_ROOT
