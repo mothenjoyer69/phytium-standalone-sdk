@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  *
  * @Date: 2021-04-07 09:53:07
- * @LastEditTime: 2021-07-01 18:03:22
+ * @LastEditTime: 2021-07-07 17:55:12
  * @Description:  This files is for uart irq functions
  *
  * @Modify History:
@@ -185,8 +185,6 @@ static void Pl011ReceiveTimeoutHandler(Pl011 *uart_p)
 
 static void Pl011SendDataHandler(Pl011 *uart_p, u32 InterruptStatus)
 {
-    u32 RegValue;
-
     if (uart_p->send_buffer.remaining_bytes == (u32)0)
     {
         if (uart_p->handler)

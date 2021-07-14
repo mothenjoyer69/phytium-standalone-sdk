@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-06-29 15:13:47
- * @LastEditTime: 2021-06-29 15:14:59
+ * @LastEditTime: 2021-07-09 14:29:06
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -15,7 +15,7 @@
 #include "parameters.h"
 #include "mmu.h"
 
-#define DDR_MEM (SHARED | AP_RW | DOMAIN0 | MEMWT | DESC_SEC)
+#define DDR_MEM (SHARED | AP_RW | DOMAIN0 | MEMWBWA | DESC_SEC)
 
 struct mem_desc platform_mem_desc[] = {
     {0x80000000,

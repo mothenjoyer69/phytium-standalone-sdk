@@ -22,7 +22,6 @@
 #define putchar(c) OutByte(c)
 */
 #include <stdarg.h>
-// #include "sdkconfig.h"
 #include "early_uart.h"
 
 #define putchar(c) OutByte(c)
@@ -235,7 +234,7 @@ int sprintf(char *out, const char *format, ...)
 	return print(&out, format, args);
 }
 
-int snprintf(char *buf, unsigned int count, const char *format, ...)
+int snprintf(char *buf, long unsigned int count, const char *format, ...)
 {
 	va_list args;
 

@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-07-01 18:40:52
- * @LastEditTime: 2021-07-05 15:02:35
+ * @LastEditTime: 2021-07-09 17:58:46
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -22,13 +22,13 @@ u32 fsleep_seconds(u32 seconds)
 {
     u64 end_time;
     u64 cur_time;
-    Aarch32TimerStart();
-    cur_time = Aarch32TimerRead();
-    end_time = cur_time + ((u64)seconds * Aarch32TimerFrequecy());
-    //printf("%d \r\n", Aarch32TimerFrequecy());
+    GenericTimerStart();
+    cur_time = GenericTimerRead();
+    end_time = cur_time + ((u64)seconds * GenericTimerFrequecy());
+    // printf("%d \r\n", GenericTimerFrequecy());
     do
     {
-        cur_time = Aarch32TimerRead();
+        cur_time = GenericTimerRead();
     } while (cur_time < end_time);
 
     return 0;

@@ -6,7 +6,7 @@
 #
 # Baremetal Configuration
 #
-CONFIG_TARGET_NAME="ft2004_baremetal"
+CONFIG_TARGET_NAME="cache_test"
 # end of Baremetal Configuration
 # end of Project Configuration
 
@@ -16,10 +16,10 @@ CONFIG_TARGET_NAME="ft2004_baremetal"
 CONFIG_TARGET_ARMV8_AARCH32=y
 # CONFIG_TARGET_ARMV8_AARCH64 is not set
 # CONFIG_TARGET_ARMV7 is not set
-# CONFIG_TARGET_F2000_4 is not set
+CONFIG_TARGET_F2000_4=y
 # CONFIG_TARGET_AARCH32_QEMU is not set
 # CONFIG_TARGET_AARCH64_QEMU is not set
-CONFIG_TARGET_E2000=y
+# CONFIG_TARGET_E2000 is not set
 # end of Target Setting
 
 #
@@ -33,8 +33,6 @@ CONFIG_ENVI_UBUNTU_20_04=y
 #
 CONFIG_COMPILER_NO_STD_STARUP=y
 # CONFIG_USE_EXT_COMPILER is not set
-CONFIG_USE_SOFT_FLOAT=y
-# CONFIG_USE_HARD_FLOAT is not set
 # end of Cross-Compiler Setting
 
 #
@@ -43,7 +41,6 @@ CONFIG_USE_SOFT_FLOAT=y
 CONFIG_E2000_FT2004_AARCH32_RAM_LD=y
 # CONFIG_E2000_FT20004_AARCH64_RAM_LD is not set
 # CONFIG_QEMU_AARCH32_RAM_LD is not set
-# CONFIG_USER_DEFINED_LD is not set
 # end of GNU linker
 # end of Building Option
 
@@ -55,17 +52,24 @@ CONFIG_E2000_FT2004_AARCH32_RAM_LD=y
 # Common Configuration
 #
 # CONFIG_LOG_VERBOS is not set
-CONFIG_LOG_DEBUG=y
+# CONFIG_LOG_DEBUG is not set
 # CONFIG_LOG_INFO is not set
 # CONFIG_LOG_WARN is not set
-# CONFIG_LOG_ERROR is not set
-# CONFIG_LOG_NONE is not set
+CONFIG_LOG_ERROR=y
 # end of Common Configuration
 
 #
 # Components Configuration
 #
-# CONFIG_USE_SPI is not set
+CONFIG_USE_SPI=y
+
+#
+# SPI Configuration
+#
+CONFIG_SPI_POLLING_MODE=y
+# CONFIG_SPI_IRQ_MODE is not set
+# end of SPI Configuration
+
 # CONFIG_USE_QSPI is not set
 CONFIG_USE_GIC=y
 
@@ -90,12 +94,6 @@ CONFIG_USE_MMU=y
 #
 # Library Configuration
 #
-# CONFIG_USE_NOSTD_LIBC is not set
-CONFIG_USE_LIBC=y
+CONFIG_USE_NOSTD_LIBC=y
+# CONFIG_USE_LIBC is not set
 # end of Library Configuration
-
-#
-# Standalone Third-Party Configuration
-#
-# CONFIG_USE_COREMARK is not set
-# end of Standalone Third-Party Configuration

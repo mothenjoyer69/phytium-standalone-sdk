@@ -6,6 +6,11 @@ extern "C"
 {
 #endif
 
+#define CORE0_AFF 0x0
+#define CORE1_AFF 0x100
+#define CORE2_AFF 0x200
+#define CORE3_AFF 0x201
+
 /*  Device register address */
 #define FT_DEV_BASE_ADDR 0x28000000
 #define FT_DEV_END_ADDR 0x2FFFFFFF

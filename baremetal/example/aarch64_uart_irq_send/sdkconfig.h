@@ -11,5 +11,5 @@
 #define CONFIG_USE_CACHE 1
 #define CONFIG_USE_L3CACHE 1
 #define CONFIG_USE_MMU 1
-#define CONFIG_USE_NOSTD_LIBC 1
+#define CONFIG_USE_LIBC 1
 #define CONFIG_TARGET_NAME "uart_irq_send"

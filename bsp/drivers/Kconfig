@@ -44,4 +44,17 @@ config USE_USART
         source "$(SDK_ROOT)/bsp/drivers/usart/Kconfig"
     endif
 
+
+config USE_GPIO
+    bool
+    prompt "Use Gpio"
+    default n
+    help
+        Include GPIO modules and enable GPIO
+
+    if USE_GPIO
+        source "$(SDK_ROOT)/bsp/drivers/gpio/Kconfig"
+    endif
+
+
 endmenu

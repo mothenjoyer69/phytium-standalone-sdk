@@ -19,6 +19,7 @@
 #include "gicv3.h"
 #include "cp15.h"
 #include <stdio.h>
+#include "sdkconfig.h"
 #include "ft_debug.h"
 
 #ifndef RT_CPUS_NR
@@ -317,8 +318,8 @@ void ArmGicSetSystemRegisterEnableMask(u32 index, u32 value)
     value &= 0xFFUL;
     /* enable irq and fiq */
     __set_gicv3_reg(ICC_SRE, value);
-    __asm__ volatile ("isb 0xF"::
-                        :"memory");
+    __asm__ volatile("isb 0xF" ::
+                         : "memory");
 }
 
 u32 ArmGicGetSystemRegisterEnableMask(u32 index)
@@ -390,10 +391,10 @@ void ArmGicSendAffinitySgi(u32 index, int irq, u32 cpu_mask, u32 routing_mode)
         sgi_val = (1ULL << 40) | ((irq & 0x0FULL) << 24); //Interrupts routed to all PEs in the system, excluding "self".
         /*  Write the ICC_SGI1R registers */
         __asm__ volatile("dsb 0xF" ::
-                            : "memory");
+                             : "memory");
         __set_cp64(15, 0, sgi_val, 12);
         __asm__ volatile("isb 0xF" ::
-                            : "memory");
+                             : "memory");
     }
     else
     {
@@ -407,10 +408,10 @@ void ArmGicSendAffinitySgi(u32 index, int irq, u32 cpu_mask, u32 routing_mode)
                        ((cluster_id >> 24) & 0xFFull) << GIC_RSGI_AFF3_OFFSET);
 
             __asm__ volatile("dsb 0xF" ::
-                                : "memory");
+                                 : "memory");
             __set_cp64(15, 0, sgi_val, 12);
             __asm__ volatile("isb 0xF" ::
-                                : "memory");
+                                 : "memory");
         }
     }
 }
@@ -500,7 +501,7 @@ int ArmGicDistInit(u32 index, u32 dist_base, int irq_start)
     _gic_table[index].dist_hw_base = dist_base;
     _gic_table[index].offset = irq_start;
 
-    // printf("index: %d, offset: 0x%x, redist_hw_base: 0x%x, dist_hw_base: 0x%x, cpu_hw_base: 0x%x\r\n", 
+    // printf("index: %d, offset: 0x%x, redist_hw_base: 0x%x, dist_hw_base: 0x%x, cpu_hw_base: 0x%x\r\n",
     //         index,
     //         _gic_table[index].offset,
     //         _gic_table[index].redist_hw_base[0],
@@ -642,7 +643,7 @@ int ArmGicCpuInit(u32 index)
     value = ArmGicGetSystemRegisterEnableMask(index);
     value |= (1U << 0);
     ArmGicSetSystemRegisterEnableMask(index, value);
-    
+
     __set_gicv3_reg(ICC_CTLR, 0);
 
     ArmGicSetInterfacePriorMask(index, 0xFFU);
@@ -685,11 +686,11 @@ void ArmGicDumpType(u32 index)
 
     gic_type = GIC_DIST_TYPE(_gic_table[index].dist_hw_base);
     printf("GICv%d on %p, max IRQs: %d, %s security extension(%08x)\r\n",
-               (GIC_DIST_ICPIDR2(_gic_table[index].dist_hw_base) >> 4U) & 0xfUL,
-               _gic_table[index].dist_hw_base,
-               _gic_max_irq,
-               gic_type & (1U << 10U) ? "has" : "no",
-               gic_type);
+           (GIC_DIST_ICPIDR2(_gic_table[index].dist_hw_base) >> 4U) & 0xfUL,
+           _gic_table[index].dist_hw_base,
+           _gic_max_irq,
+           gic_type & (1U << 10U) ? "has" : "no",
+           gic_type);
 }
 
 void ArmGicDump(u32 index)
@@ -702,24 +703,24 @@ void ArmGicDump(u32 index)
     for (i = 0U; i < _gic_max_irq / 32U; i++)
     {
         printf("0x%08x, ",
-                   GIC_DIST_ENABLE_SET(_gic_table[index].dist_hw_base,
-                                       i * 32U));
+               GIC_DIST_ENABLE_SET(_gic_table[index].dist_hw_base,
+                                   i * 32U));
     }
 
     printf("\r\n--- hw pending ---\r\n");
     for (i = 0U; i < _gic_max_irq / 32U; i++)
     {
         printf("0x%08x, ",
-                   GIC_DIST_PENDING_SET(_gic_table[index].dist_hw_base,
-                                        i * 32U));
+               GIC_DIST_PENDING_SET(_gic_table[index].dist_hw_base,
+                                    i * 32U));
     }
-    
+
     printf("\r\n--- hw active ---\r\n");
     for (i = 0U; i < _gic_max_irq / 32U; i++)
     {
         printf("0x%08x, ",
-                   GIC_DIST_ACTIVE_SET(_gic_table[index].dist_hw_base,
-                                       i * 32U));
+               GIC_DIST_ACTIVE_SET(_gic_table[index].dist_hw_base,
+                                   i * 32U));
     }
 
     printf("\r\n");

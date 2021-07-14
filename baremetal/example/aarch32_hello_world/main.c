@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-07-01 17:12:55
- * @LastEditTime: 2021-07-01 17:13:03
+ * @LastEditTime: 2021-07-12 10:13:25
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -20,7 +20,7 @@ int main(void)
     while (1)
     {
         /* code */
-        printf("hello world \r\n ");
+        printf("hello world \r\n");
         fsleep_seconds(10);
     }
 }

@@ -5,7 +5,7 @@
  # SPDX-License-Identifier: Apache-2.0.
  # 
  # @Date: 2021-06-30 17:24:45
- # @LastEditTime: 2021-07-08 17:22:10
+ # @LastEditTime: 2021-07-13 14:08:11
  # @Description:  This files is for 
  # 
  # @Modify History: 
@@ -58,10 +58,10 @@ INSTALL_PATH=$SDK_ROOT/tools
 if [ $(arch) == x86_64 ]; then
     echo "X86_64"
     AARCH32_URL=https://developer.arm.com/-/media/Files/downloads/gnu-rm/10-2020q4/gcc-arm-none-eabi-10-2020-q4-major-x86_64-linux.tar.bz
-    AARCH32_CC_PACK=gcc-arm-none-eabi-10-2020-q4-major-x86_64-linux.tar.bz
+    AARCH32_CC_PACK=gcc-arm-none-eabi-phytium.xz
     AARCH64_URL=https://developer.arm.com/-/media/Files/downloads/gnu-a/10.2-2020.11/binrel/gcc-arm-10.2-2020.11-x86_64-aarch64-none-elf.tar.xz
     AARCH64_CC_PACK=gcc-arm-10.2-2020.11-x86_64-aarch64-none-elf.tar.xz
-    export AARCH32_CROSS_PATH=$INSTALL_PATH/gcc-arm-none-eabi-10-2020-q4-major
+    export AARCH32_CROSS_PATH=$INSTALL_PATH/gcc-arm-none-eabi-phytium-major
     export AARCH64_CROSS_PATH=$INSTALL_PATH/gcc-arm-10.2-2020.11-x86_64-aarch64-none-elf
 fi
 

@@ -211,10 +211,10 @@ char *strcpy(char *destination, const char *source)
 }
 
 /****************************************************************/
-int strlen(const char *str)
+long unsigned int strlen(const char *str)
 {
     char *s = (char *)str;
-    int len = 0;
+    long unsigned int len = 0;
 
     if (s == NULL)
         return 0;

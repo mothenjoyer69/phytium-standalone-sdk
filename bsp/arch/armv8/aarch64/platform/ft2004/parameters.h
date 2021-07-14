@@ -62,6 +62,24 @@ extern "C"
 
 #define FT_GICV3_VECTORTABLE_NUM GIC_INT_MAX_NUM
 
+    // gpio
+
+#define GPIO0_BASE (0X28004000)
+#define GPIO1_BASE (0X28005000)
+
+#define F_GPIO_TOTAL_LINE (16)
+#define F_GPIO_GROUP_NUM (2)
+
+#define F_GPIO_PORT_MAX_NUM (2)
+#define F_GPIO_PIN_MAX_NUM (16)
+
+#define F_GPIO0_INTR_IRQ (42) // gpio0 irq number
+#define F_GPIO1_INTR_IRQ (43) // gpio1 irq number
+
+    // spi
+#define F_SPI0_BASE 0x2800c000
+#define F_SPI1_BASE 0x28013000
+
 #ifdef __cplusplus
 }
 #endif

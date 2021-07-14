@@ -22,13 +22,13 @@ extern "C"
 
 #include "ft_types.h"
 
-    void Aarch32TimerStart(void);
-    void Aarch32TimerStop(void);
-    void Aarch32TimerInterruptEnable(void);
-    void Aarch32TimerInterruptDisable(void);
-    u32 Aarch32TimerFrequecy(void);
-    u64 Aarch32TimerRead(void);
-    void Aarch32TimerCompare(u32 interval);
+    void GenericTimerStart(void);
+    void GenericTimerStop(void);
+    void GenericTimerInterruptEnable(void);
+    void GenericTimerInterruptDisable(void);
+    u32 GenericTimerFrequecy(void);
+    u64 GenericTimerRead(void);
+    void GenericTimerCompare(u32 interval);
     void Aarch32Delay(u32 ms);
     void Aarch32Udelay(u32 us);
 

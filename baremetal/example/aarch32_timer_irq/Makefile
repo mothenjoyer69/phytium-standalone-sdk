@@ -9,4 +9,4 @@ rebuild:
 
 boot:
 	make
-	@cp ./$(CONFIG_TARGET_NAME).bin /mnt/d/tftboot/
+	@cp ./$(CONFIG_TARGET_NAME).bin /mnt/d/project/tftp/

@@ -41,7 +41,6 @@ CONFIG_COMPILER_NO_STD_STARUP=y
 CONFIG_E2000_FT2004_AARCH32_RAM_LD=y
 # CONFIG_E2000_FT20004_AARCH64_RAM_LD is not set
 # CONFIG_QEMU_AARCH32_RAM_LD is not set
-# CONFIG_USER_DEFINED_LD is not set
 # end of GNU linker
 # end of Building Option
 
@@ -57,6 +56,7 @@ CONFIG_E2000_FT2004_AARCH32_RAM_LD=y
 # CONFIG_LOG_INFO is not set
 # CONFIG_LOG_WARN is not set
 CONFIG_LOG_ERROR=y
+# CONFIG_LOG_NONE is not set
 # end of Common Configuration
 
 #
@@ -84,9 +84,7 @@ CONFIG_ENABLE_Pl011_UART=y
 #
 # Arch Configuration
 #
-CONFIG_USE_CACHE=y
-CONFIG_USE_L3CACHE=y
-CONFIG_USE_MMU=y
+# CONFIG_USE_CACHE is not set
 # end of Arch Configuration
 # end of Board Configuration
 
@@ -96,3 +94,8 @@ CONFIG_USE_MMU=y
 CONFIG_USE_NOSTD_LIBC=y
 # CONFIG_USE_LIBC is not set
 # end of Library Configuration
+
+#
+# Standalone Third-Party Configuration
+#
+# end of Standalone Third-Party Configuration

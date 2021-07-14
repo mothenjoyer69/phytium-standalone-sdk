@@ -7,7 +7,7 @@ extern "C"
 #endif
 
     // timer
-#define GENERIC_TIMER_NS_IRQ_NUM    30
+#define GENERIC_TIMER_NS_IRQ_NUM 30
 #define GENERIC_TIMER_NS_CLK_FREQ 2000000
 #define COUNTS_PER_SECOND GENERIC_TIMER_NS_CLK_FREQ
 

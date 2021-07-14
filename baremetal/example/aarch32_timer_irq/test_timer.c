@@ -25,7 +25,7 @@ const u32 irqID = 30;
 void TickHandler(s32 vector, void *param)
 {
     printf("irq ticked\r\n");
-    Aarch32TimerCompare(tickRateHz);
+    GenericTimerCompare(tickRateHz);
 }
 
 u32 PlatformGetGicDistBase(void)
@@ -35,12 +35,12 @@ u32 PlatformGetGicDistBase(void)
 
 void ArchTimerTest()
 {
-    Aarch32TimerCompare(tickRateHz); 
-    Aarch32TimerStart();
-    Aarch32TimerInterruptEnable();
+    GenericTimerCompare(tickRateHz);
+    GenericTimerStart();
+    GenericTimerInterruptEnable();
 
     printf("timer init done\r\n");
-    
+
     ArmGicRedistAddressSet(0, GICV3_RD_BASEADDRESS + 0, 0);
     InterruptInit();
     InterruptSetPriority(irqID, irqPriority);
@@ -50,6 +50,5 @@ void ArchTimerTest()
 
     while (1)
     {
-        
     }
 }

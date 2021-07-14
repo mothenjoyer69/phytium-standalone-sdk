@@ -1,16 +1,22 @@
-<!--
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
- *  
- * SPDX-License-Identifier: Apache-2.0.
- * 
- * @Date: 2021-07-02 11:16:03
- * @LastEditTime: 2021-07-05 14:57:17
- * @Description:  This files is for 
- * 
- * @Modify History: 
- *  Ver   Who        Date         Changes
- * ----- ------     --------    --------------------------------------
--->
+# Phytium Standalone SDK v0.0.4 ChangeLog
+
+Change Log sinc v0.0.2
+
+## BSP
+
+- support Rt-Thread 32 bit single and smp Mode
+- Support Rt-Thread 64 bit single Mode
+- 32bit , 64 bit baremetal support libc
+- 32bit , 64 bit support fpu
+
+## baremetal/example
+
+- aarch32_math_test
+
+## tools
+
+- add sdkconfig.h header
+
 # Phytium Standalone SDK v0.0.2 ChangeLog
 
 Change Log sinc v0.0.1
@@ -34,7 +40,7 @@ Change Log since init
 - aarch32_qemu_debug: hello world and step debug in qemu
 - aarch32_timer_irq: run with generic timer tick irq
 - aarch32_cache_mmu_wr: run with cache (L1/L2/L3) and mmu enabled
-- aarch32_uart_irq: run with uart tx and rx irq 
+- aarch32_uart_irq: run with uart tx and rx irq
 - aarch64_uart_irq_send: run with uart tx and rx irq in aarch64
 
 ## BSP
@@ -49,11 +55,13 @@ Change Log since init
 - support system error coding
 
 ## Lib
+
 - support c standard lib
 - support c no standard lib
 - add kconfiglib to support menuconfig
 
 ## Make
+
 - add basic compile scripts, 'complier.mk' 'ld.mk'
 - add compile info print script, 'buildinfo.mk'
 - add menuconfig setting script, 'preconfig.mk'

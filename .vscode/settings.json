@@ -17,6 +17,17 @@
         "pl011_uart.h": "c",
         "early_uart.h": "c",
         "message_buffer.h": "c",
-        "early_uart.h": "c"
+        "*.c_a64": "c",
+        "*.c_old": "c",
+        "*.h_s": "cpp",
+        "f_gpio_hw.h": "c",
+        "pl011_uart_hw.h": "c",
+        "f_gpio.h": "c",
+        "f_spi_hw.h": "c",
+        "f_spi.h": "c",
+        "filesystem": "c",
+        "regex": "c",
+        "*.tcc": "c",
+        "kernel.h": "c"
     }
 }

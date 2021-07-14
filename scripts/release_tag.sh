@@ -13,7 +13,7 @@
 ### 
 #!/bin/sh
 
-version=v0.0.2
+version=v0.0.4
 branch=master
 git add .
 git tag -a $version -m "Release $version"

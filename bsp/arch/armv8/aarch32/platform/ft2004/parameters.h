@@ -17,6 +17,11 @@
 
 #include "ft_types.h"
 
+#define CORE0_AFF 0x0
+#define CORE1_AFF 0x1
+#define CORE2_AFF 0x100
+#define CORE3_AFF 0x101
+
 /*  Device register address */
 #define FT_DEV_BASE_ADDR 0x28000000
 #define FT_DEV_END_ADDR 0x2FFFFFFF

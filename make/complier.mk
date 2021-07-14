@@ -107,12 +107,10 @@ ASFLAGS = $(CFLAGS)
 LIBC ?= 
 LIBPATH ?= 
 ifdef CONFIG_TARGET_ARMV8_AARCH32
-	LIBC     	+= $(CROSS_PATH)/arm-none-eabi/lib/libc_nano.a
-	LIBC        += $(CROSS_PATH)/arm-none-eabi/lib/libnosys.a
-	LIBPATH 	+= $(CROSS_PATH)/lib/gcc/arm-none-eabi/10.2.1
+	LIBPATH 	+= $(CROSS_PATH)/arm-none-eabi/lib/thumb/v7/nofp
 # support float and div, turn on by default for aarch64
-	ASFLAGS     := $(ASFLAGS) -mfpu=vfpv3-fp16  -ftree-vectorize -mfloat-abi=softfp -ffast-math -fsingle-precision-constant -march=armv8-a
-	CFLAGS      := $(CFLAGS) -mfpu=vfpv3-fp16 -mfloat-abi=softfp -march=armv8-a 
+	ASFLAGS     := $(ASFLAGS) -mfpu=vfpv3-fp16  -ftree-vectorize -mfloat-abi=soft -ffast-math -fsingle-precision-constant -march=$(ARCH)
+	CFLAGS      := $(CFLAGS) -mfpu=vfpv3-fp16 -mfloat-abi=soft -march=$(ARCH)
 endif
 
 ifdef CONFIG_TARGET_ARMV8_AARCH64
@@ -121,7 +119,9 @@ endif
 
 LDFLAGS = -T$(LDSNAME) -Wl,--build-id=none 
 ifdef CONFIG_USE_LIBC 
-LDFLAGS += -u _printf_float
+ifdef CONFIG_TARGET_ARMV8_AARCH32
+LDFLAGS += -lgcc  -L $(LIBPATH)
+endif
 else
 LDFLAGS += -nostdlib -nostartfiles
 endif
@@ -130,7 +130,9 @@ TARGET_ARCH = -march=$(ARCH)
 
 #mkdir 创建输出文件目录
 SRC_DIR   := $(SRC_DIR) $(USR_SRC_DIR)
-X_OUTPUT_DIRS := $(patsubst %, $(OUTPUT_DIR)/%, $(SRC_DIR))
+X_OUTPUT_DIRS :=	$(patsubst %, $(OUTPUT_DIR)/%, $(SRC_DIR))
+
+
 
 APP_C_SRC	:=	$(foreach dir, $(SRC_DIR), $(wildcard $(dir)/*.c))
 APP_S_SRC	:=	$(foreach dir, $(SRC_DIR), $(wildcard $(dir)/*.S))

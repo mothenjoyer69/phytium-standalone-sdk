@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  *
  * @Date: 2021-04-07 09:53:30
- * @LastEditTime: 2021-05-31 17:19:21
+ * @LastEditTime: 2021-07-12 22:31:39
  * @Description:  This files is for error code functions
  *
  * @Modify History:
@@ -40,6 +40,7 @@ typedef enum
     ErrBspRtc,
     ErrBspTimer,
     ErrBspUart,
+    ErrBspGpio,
     ErrBspModMaxMask = 255
 } FtErrCodeBspMask;
 
@@ -55,7 +56,7 @@ typedef enum
     (((code) << (offset)) & (mask))
 
 /* Assembly error code */
-#define FT_MAKE_ERRCODE(sys_mode, sub_mode, tail)                                              \
+#define FT_MAKE_ERRCODE(sys_mode, sub_mode, tail)                                                   \
     ((FT_ERRCODE_OFFSET((u32)sys_mode, FT_ERRCODE_SYS_MODULE_OFFSET, FT_ERRCODE_SYS_MODULE_MASK)) | \
      (FT_ERRCODE_OFFSET((u32)sub_mode, FT_ERRCODE_SUB_MODULE_OFFSET, FT_ERRCODE_SUB_MODULE_MASK)) | \
      ((u32)tail & FT_ERRCODE_TAIL_VALUE_MASK))

@@ -23,3 +23,8 @@ void PsciCpuOn(s32 cpu_id_mask, void *entry)
     cluster = GetCpuCluster(cpu_id_mask);
     arm_smccc_smc(0xc4000003, cluster, (u64)entry, 0, 0, 0, 0, 0, &res);
 }
+void PsciCpuReset(void)
+{
+    struct arm_smccc_res res;
+    arm_smccc_smc(0x84000009, 0, 0, 0, 0, 0, 0, 0, &res);
+}

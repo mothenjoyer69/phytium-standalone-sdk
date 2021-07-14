@@ -109,3 +109,11 @@ ifdef CONFIG_ENABLE_QEMU_UART
 	SRC_DIR += $(CUR_DIR)/drivers/usart/qemu_uart
 	INC_DIR += $(CUR_DIR)/drivers/usart/qemu_uart
 endif #CONFIG_ENABLE_QEMU_UART
+
+
+# gpio
+
+ifdef ENABLE_F_GPIO_UART
+	SRC_DIR += $(CUR_DIR)/drivers/gpio/f_gpio
+	INC_DIR += $(CUR_DIR)/drivers/gpio/f_gpio
+endif

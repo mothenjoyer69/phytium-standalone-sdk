@@ -34,9 +34,62 @@ SECTIONS
         *(.ARM.exidx* .gnu.linkonce.armexidx.*)
         /* This is used by the startup in order to initialize the .data secion */
     } > ROM
+    
+    .rodata :
+    {
+        *(.rodata .rodata.* .gnu.linkonce.r.*)
+    } > ROM
+
+     .init :
+    {
+        KEEP (*(SORT_NONE(.init)))
+    }> ROM
+
+    .fini :
+    {
+        KEEP (*(SORT_NONE(.fini)))
+    }> ROM
+
+    .eh_frame :
+    {
+        KEEP (*(.eh_frame))
+    }> ROM
+
+    .ARM.extab :
+    {
+        *(.ARM.extab* .gnu.linkonce.armextab.*)
+    }> ROM
+
+    .ARM.exidx :
+    {
+        __exidx_start = .;
+        *(.ARM.exidx* .gnu.linkonce.armexidx.*)
+        __exidx_end = .;
+    }> ROM
+
+    .fini_array :
+    {
+        PROVIDE_HIDDEN (__fini_array_start = .);
+        KEEP (*(SORT(.fini_array.*)))
+        KEEP (*(.fini_array ))
+        PROVIDE_HIDDEN (__fini_array_end = .);
+    }> ROM
+
+    .dtors :
+    {
+        KEEP (*crtbegin.o(.dtors))
+        KEEP (*crtbegin?.o(.dtors))
+        KEEP (*(EXCLUDE_FILE (*crtend.o *crtend?.o ) .dtors))
+        KEEP (*(SORT(.dtors.*)))
+        KEEP (*(.dtors))
+        . = ALIGN(16);
+        _rom_end = .;
+    }> ROM
+    
+    
     . = ALIGN(4096); /* align to page size */
     _text_end = .;
-
+    
     /* data segment, contains data that can be modified by the program at run-time,
        global and static variables that have a non-zero initial value will normally go here */
     .data : AT(_text_end){

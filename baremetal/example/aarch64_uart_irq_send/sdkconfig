@@ -1,6 +1,6 @@
 
 #
-# Build Target
+# Target Setting
 #
 # CONFIG_TARGET_ARMV8_AARCH32 is not set
 CONFIG_TARGET_ARMV8_AARCH64=y
@@ -9,10 +9,10 @@ CONFIG_TARGET_F2000_4=y
 # CONFIG_TARGET_AARCH32_QEMU is not set
 # CONFIG_TARGET_AARCH64_QEMU is not set
 # CONFIG_TARGET_E2000 is not set
-# end of Build Target
+# end of Target Setting
 
 #
-# General Setting
+# Building Option
 #
 CONFIG_ENVI_UBUNTU_20_04=y
 # CONFIG_ENVI_WINDOWS10_MINGW is not set
@@ -31,7 +31,7 @@ CONFIG_COMPILER_NO_STD_STARUP=y
 CONFIG_E2000_FT20004_AARCH64_RAM_LD=y
 # CONFIG_QEMU_AARCH32_RAM_LD is not set
 # end of GNU linker
-# end of General Setting
+# end of Building Option
 
 #
 # Board Configuration
@@ -81,8 +81,8 @@ CONFIG_USE_MMU=y
 #
 # Library Configuration
 #
-CONFIG_USE_NOSTD_LIBC=y
-# CONFIG_USE_LIBC is not set
+# CONFIG_USE_NOSTD_LIBC is not set
+CONFIG_USE_LIBC=y
 # end of Library Configuration
 
 #

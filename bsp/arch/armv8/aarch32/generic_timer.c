@@ -15,6 +15,7 @@
 #include "parameters.h"
 #include "generic_timer.h"
 #include "aarch32.h"
+#include "sdkconfig.h"
 #include "ft_debug.h"
 
 //#define ENABLE_A32GT_DEBUG
@@ -24,15 +25,15 @@
 #define A32GT_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(A32GT_DEBUG_TAG, format, ##__VA_ARGS__)
 #define A32GT_DEBUG_W(format, ...) FT_DEBUG_PRINT_W(A32GT_DEBUG_TAG, format, ##__VA_ARGS__)
 #else
-#define A32GT_ERROR(format, ...) 
-#define A32GT_DEBUG_I(format, ...) 
-#define A32GT_DEBUG_W(format, ...) 
+#define A32GT_ERROR(format, ...)
+#define A32GT_DEBUG_I(format, ...)
+#define A32GT_DEBUG_W(format, ...)
 #endif
 
-#define AARCH32_CNTP_CTL_ENABLE_MASK     (1ul << 0)  
-#define AARCH32_CNTP_CTL_INTERRUPT_MASK  (1ul << 1)
+#define AARCH32_CNTP_CTL_ENABLE_MASK (1ul << 0)
+#define AARCH32_CNTP_CTL_INTERRUPT_MASK (1ul << 1)
 
-void Aarch32TimerStart(void)
+void GenericTimerStart(void)
 {
     u32 ctrl = aarch32_cntp_ctl_get();
 
@@ -45,7 +46,7 @@ void Aarch32TimerStart(void)
     A32GT_DEBUG_I("ctrl: 0x%x", aarch32_cntp_ctl_get());
 }
 
-void Aarch32TimerStop(void)
+void GenericTimerStop(void)
 {
     u32 ctrl = aarch32_cntp_ctl_get();
     if ((ctrl & AARCH32_CNTP_CTL_ENABLE_MASK))
@@ -55,7 +56,7 @@ void Aarch32TimerStop(void)
     }
 }
 
-void Aarch32TimerInterruptEnable(void)
+void GenericTimerInterruptEnable(void)
 {
     u32 ctrl = aarch32_cntp_ctl_get();
     if (ctrl & AARCH32_CNTP_CTL_INTERRUPT_MASK)
@@ -66,7 +67,7 @@ void Aarch32TimerInterruptEnable(void)
     A32GT_DEBUG_I("i mask: 0x%x", aarch32_cntp_ctl_get());
 }
 
-void Aarch32TimerInterruptDisable(void)
+void GenericTimerInterruptDisable(void)
 {
     u64 ctrl = aarch32_cntp_ctl_get();
     if (!(ctrl & AARCH32_CNTP_CTL_INTERRUPT_MASK))
@@ -76,40 +77,40 @@ void Aarch32TimerInterruptDisable(void)
     }
 }
 
-u32 Aarch32TimerFrequecy(void)
+u32 GenericTimerFrequecy(void)
 {
     u32 rate = aarch32_cntfrq_get();
     return (rate != 0) ? rate : 1000000;
 }
 
-u64 Aarch32TimerRead(void)
+u64 GenericTimerRead(void)
 {
     return aarch32_cntpct_get();
 }
 
-void Aarch32TimerCompare(u32 interval)
+void GenericTimerCompare(u32 interval)
 {
     aarch32_cntp_tval_set(interval);
 }
 
 void Aarch32Delay(u32 ms)
 {
-    u64 current = Aarch32TimerRead();
+    u64 current = GenericTimerRead();
     u64 condition = current + GENERIC_TIMER_CLK_FREQ_KHZ * ms;
 
     while (condition > current)
     {
-        current = Aarch32TimerRead();
+        current = GenericTimerRead();
     }
 }
 
 void Aarch32Udelay(u32 us)
 {
-    u64 current = Aarch32TimerRead();
+    u64 current = GenericTimerRead();
     u64 condition = current + GENERIC_TIMER_CLK_FREQ_MHZ * us;
 
     while (condition > current)
     {
-        current = Aarch32TimerRead();
-    }    
+        current = GenericTimerRead();
+    }
 }

@@ -35,12 +35,79 @@ headers. Remember to export the variable to the environment.
 import argparse
 import os
 import sys
+import re
 
 import kconfiglib
 
 
 DEFAULT_SYNC_DEPS_PATH = "deps/"
 
+def is_pkg_special_config(config_str):
+    ''' judge if it's CONFIG_PKG_XX_PATH or CONFIG_PKG_XX_VER'''
+
+    if type(config_str) == type('a'):
+        if config_str.startswith("PKG_") and (config_str.endswith('_PATH') or config_str.endswith('_VER')):
+            return True
+    return False
+
+
+def mk_sdkconfig(filename):
+    try:
+        config = open(filename, 'r')
+    except:
+        print('open config:%s failed' % filename)
+        return
+
+    sdkconfig = open('sdkconfig.h', 'w')
+    sdkconfig.write('#ifndef SDK_CONFIG_H__\n')
+    sdkconfig.write('#define SDK_CONFIG_H__\n\n')
+
+    empty_line = 1
+
+    for line in config:
+        line = line.lstrip(' ').replace('\n', '').replace('\r', '')
+
+        if len(line) == 0:
+            continue
+
+        if line[0] == '#':
+            if len(line) == 1:
+                if empty_line:
+                    continue
+
+                sdkconfig.write('\n')
+                empty_line = 1
+                continue
+
+            # if line.startswith('# CONFIG_'):
+            #     line = ' ' + line[9:]
+            # else:
+            line = line[1:]
+            sdkconfig.write('/*%s */\n' % line)
+
+            empty_line = 0
+        else:
+            empty_line = 0
+            setting = line.split('=')
+            if len(setting) >= 2:
+                # if setting[0].startswith('CONFIG_'):
+                #     setting[0] = setting[0][7:]
+
+                # remove CONFIG_PKG_XX_PATH or CONFIG_PKG_XX_VER
+                if is_pkg_special_config(setting[0]):
+                    continue
+
+                if setting[1] == 'y':
+                    sdkconfig.write('#define %s\n' % setting[0])
+                else:
+                    sdkconfig.write('#define %s %s\n' % (setting[0], re.findall(r"^.*?=(.*)$",line)[0]))
+
+    if os.path.isfile('sdkconfig_project.h'):
+        sdkconfig.write('#include "sdkconfig_project.h"\n')
+
+    sdkconfig.write('\n')
+    sdkconfig.write('#endif\n')
+    sdkconfig.close()
 
 def main():
     parser = argparse.ArgumentParser(
@@ -139,7 +206,7 @@ only supported for backwards compatibility).
         with _open_write(args.env_list) as f:
             for env_var in kconf.env_vars:
                 f.write("{}={}\n".format(env_var, os.environ[env_var]))
-
+    mk_sdkconfig('sdkconfig')
 
 def _open_write(path):
     # Python 2/3 compatibility. io.open() is available on both, but makes
