@@ -3,14 +3,7 @@
 #include <string.h>
 #include "interrupt.h"
 #include "sdkconfig.h"
-
-#ifdef CONFIG_USE_GIC
-#ifdef CONFIG_EBABLE_GICV3
 #include "gicv3.h"
-#else
-#include "gic.h"
-#endif
-#endif
 
 #define MAX_HANDLERS 160
 
