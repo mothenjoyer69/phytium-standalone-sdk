@@ -1,17 +1,19 @@
-menu "SPI Configuration"
-depends on USE_SPI
+config ENABLE_FSPI_UART
+    bool
+    prompt "Use FSPI uart"
+    default n
 
+if ENABLE_FSPI_UART
+    choice
+        prompt "SPI Work Mode Selection"
+        optional
+        # default SPI_POLLING_MODE
+        # help
+        # Select SPI Work Mode as Polling or Interrupt
 
-choice SPI_WORK_MODE
-    prompt "SPI Work Mode Selection"
-    default SPI_POLLING_MODE
-    help
-        Select SPI Work Mode as Polling or Interrupt
-
-    config SPI_POLLING_MODE
-        bool "Polling"
-    config SPI_IRQ_MODE
-        bool "Interrupt"
-
-endchoice #SPI_WORK_MODE
-endmenu
+        config SPI_POLLING_MODE
+            bool "Polling"
+        config SPI_IRQ_MODE
+            bool "Interrupt"
+    endchoice
+endif

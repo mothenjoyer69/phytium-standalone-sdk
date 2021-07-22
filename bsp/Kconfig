@@ -1,7 +1,0 @@
-menu "Board Configuration"
-
-source "$(SDK_ROOT)/bsp/common/Kconfig"
-source "$(SDK_ROOT)/bsp/drivers/Kconfig"
-source "$(SDK_ROOT)/bsp/arch/Kconfig"
-
-endmenu

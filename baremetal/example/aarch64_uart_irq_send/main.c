@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-06-22 10:23:24
- * @LastEditTime: 2021-06-30 21:12:16
+ * @LastEditTime: 2021-07-16 14:19:50
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -38,21 +38,21 @@ void float_test()
     printf("a %f, b %f, c %f\n", a, b, c);
 }
 
-void common_trap_handler(exception_frame *exc)
-{
-    if ((exc->exc_type & 0xff) == AARCH64_EXC_SYNC_SPX)
-    {
-        // printf("AARCH64_EXC_SYNC_SPX)\r\n");
-        SerrHandle(exc);
-    }
+// void CommonTrapHandler(exception_frame *exc)
+// {
+//     if ((exc->exc_type & 0xff) == AARCH64_EXC_SYNC_SPX)
+//     {
+//         // printf("AARCH64_EXC_SYNC_SPX)\r\n");
+//         SerrHandle(exc);
+//     }
 
-    if ((exc->exc_type & 0xff) == AARCH64_EXC_IRQ_SPX)
-    {
-        // printf("AARCH64_EXC_IRQ_SPX)\r\n");
-        IrqHandleException(exc);
-    }
-    return;
-}
+//     if ((exc->exc_type & 0xff) == AARCH64_EXC_IRQ_SPX)
+//     {
+//         // printf("AARCH64_EXC_IRQ_SPX)\r\n");
+//         IrqHandleException(exc);
+//     }
+//     return;
+// }
 
 static void irq_timer(void *param)
 {

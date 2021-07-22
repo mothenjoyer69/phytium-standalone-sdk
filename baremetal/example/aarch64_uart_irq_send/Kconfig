@@ -3,9 +3,7 @@
 # see tools/kconfiglib/kconfig-language.txt.
 #
 
-source "$(SDK_ROOT)/Kconfig"
-
-menu "Project Configuration"
+mainmenu "Phytium Baremetal Configuration"
 	menu "Baremetal Configuration"
 	
 		config TARGET_NAME
@@ -14,4 +12,6 @@ menu "Project Configuration"
 			help
 				Build Target name for the demo
 	endmenu
-endmenu
+
+source "$(STANDALONE_SDK_ROOT)/Kconfig"
+

@@ -1,5 +1,18 @@
 menu "Arch Configuration"
 
+choice BUILD_TARGET_ARCH_TYPE
+    prompt "Select Target Arch"
+    default TARGET_ARMV8_AARCH32
+    help
+        Select arch for build
+    config TARGET_ARMV8_AARCH32
+        bool "Armv8 Aarch32"
+    config TARGET_ARMV8_AARCH64
+        bool "Armv8 Aarch64"
+    config TARGET_ARMV7
+        bool "Armv7"
+endchoice # BUILD_TARGET_ARCH_TYPE
+
 config USE_CACHE
     bool
     prompt "Use Cache"

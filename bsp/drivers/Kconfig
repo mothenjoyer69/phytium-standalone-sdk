@@ -1,5 +1,4 @@
 menu "Components Configuration"
-
 config USE_SPI
     bool
     prompt "Use Spi"
@@ -8,7 +7,7 @@ config USE_SPI
         Include SPI modules and enable SPI
 
     if USE_SPI
-        source "$(SDK_ROOT)/bsp/drivers/spi/Kconfig"
+        source "$(STANDALONE_DIR)/bsp/drivers/spi/Kconfig"
     endif
 
 config USE_QSPI
@@ -19,7 +18,7 @@ config USE_QSPI
         Include QSPI modules and enable QSPI
 
     if USE_QSPI
-        source "$(SDK_ROOT)/bsp/drivers/qspi/Kconfig"
+        source "$(STANDALONE_DIR)/bsp/drivers/qspi/Kconfig"
     endif
 
 config USE_GIC
@@ -30,7 +29,7 @@ config USE_GIC
         Include Generic Interrupt Controllor
     
     if USE_GIC
-        source "$(SDK_ROOT)/bsp/drivers/gic/Kconfig"
+        source "$(STANDALONE_DIR)/bsp/drivers/gic/Kconfig"
     endif
 
 config USE_USART
@@ -41,7 +40,7 @@ config USE_USART
         Include USART modules and enable USART
     
     if USE_USART
-        source "$(SDK_ROOT)/bsp/drivers/usart/Kconfig"
+        source "$(STANDALONE_DIR)/bsp/drivers/usart/Kconfig"
     endif
 
 
@@ -53,8 +52,18 @@ config USE_GPIO
         Include GPIO modules and enable GPIO
 
     if USE_GPIO
-        source "$(SDK_ROOT)/bsp/drivers/gpio/Kconfig"
+        source "$(STANDALONE_DIR)/bsp/drivers/gpio/Kconfig"
     endif
 
+config USE_IOMUX
+    bool
+    prompt "Use iomux"
+    default n
+    help
+        Include iomux modules and enable iomux
+
+    if USE_IOMUX
+        source "$(STANDALONE_DIR)/bsp/drivers/iomux/Kconfig"
+    endif
 
 endmenu

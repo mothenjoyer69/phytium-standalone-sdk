@@ -109,13 +109,8 @@ LIBPATH ?=
 ifdef CONFIG_TARGET_ARMV8_AARCH32
 	LIBPATH 	+= $(CROSS_PATH)/arm-none-eabi/lib/thumb/v7/nofp
 # support float and div, turn on by default for aarch64
-<<<<<<< HEAD
-	ASFLAGS     := $(ASFLAGS) -mfpu=vfpv3-fp16  -ftree-vectorize -mfloat-abi=soft -ffast-math -fsingle-precision-constant -march=$(ARCH)
-	CFLAGS      := $(CFLAGS) -mfpu=vfpv3-fp16 -mfloat-abi=soft -march=$(ARCH)
-=======
 	ASFLAGS     := $(ASFLAGS) -mfpu=vfpv3-fp16  -ftree-vectorize -mfloat-abi=softfp -ffast-math -fsingle-precision-constant -march=$(ARCH)
 	CFLAGS      := $(CFLAGS) -mfpu=vfpv3-fp16 -mfloat-abi=softfp -march=$(ARCH)
->>>>>>> 4776a074321a99ac83b64b98583272e23e73bd4d
 endif
 
 ifdef CONFIG_TARGET_ARMV8_AARCH64

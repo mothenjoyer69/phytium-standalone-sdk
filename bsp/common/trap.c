@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-06-25 14:31:02
- * @LastEditTime: 2021-07-01 11:24:51
+ * @LastEditTime: 2021-07-16 14:13:19
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -229,7 +229,6 @@ void SystemIrqHandler(int ir)
     void *param;
     IrqHandler isr_func;
     extern struct IrqDesc isr_table[];
-
     /* get interrupt service routine */
     isr_func = isr_table[ir].handler;
     if (isr_func)
@@ -257,7 +256,6 @@ void IrqHandleException(void *value)
         /* Spurious interrupt */
         return;
     }
-
     /* get interrupt service routine */
     isr_func = isr_table[ir].handler;
 
@@ -271,8 +269,4 @@ void IrqHandleException(void *value)
 
     /* end of interrupt */
     InterruptAck(ir);
-}
-
-void fiq_handle(void)
-{
 }

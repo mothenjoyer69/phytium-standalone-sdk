@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-06-29 18:29:20
- * @LastEditTime: 2021-07-01 17:59:49
+ * @LastEditTime: 2021-07-21 16:14:58
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -12,9 +12,9 @@
  * ----- ------     --------    --------------------------------------
  */
 #include "psci.h"
-#include "_cpu.h"
 #include "arm-smccc.h"
 #include "ft_types.h"
+#include "_cpu.h"
 
 void PsciCpuOn(s32 cpu_id_mask, void *entry)
 {

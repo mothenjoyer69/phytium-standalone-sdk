@@ -4,7 +4,7 @@
  *  SPDX-License-Identifier: Apache-2.0. 
  * 
  * @Date: 2021-07-12 17:20:40
- * @LastEditTime: 2021-07-13 10:31:15
+ * @LastEditTime: 2021-07-15 14:49:13
  * @Description:  Description of file
  * @Modify History: 
  * * * Ver   Who        Date         Changes
@@ -41,9 +41,9 @@ extern "C"
 
     /***************** Macros (Inline Functions) Definitions *********************/
 
-#define F_GPIO_READREG32(addr, reg_offset) FtIn32(addr + (u32)reg_offset)
+#define FGPIO_READREG32(addr, reg_offset) FtIn32(addr + (u32)reg_offset)
 
-#define F_GPIO_WRITEREG32(addr, reg_offset, reg_value) FtOut32(addr + (u32)reg_offset, (u32)reg_value)
+#define FGPIO_WRITEREG32(addr, reg_offset, reg_value) FtOut32(addr + (u32)reg_offset, (u32)reg_value)
 
 #ifdef __cplusplus
 }

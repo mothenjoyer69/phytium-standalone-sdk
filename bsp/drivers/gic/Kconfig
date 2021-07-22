@@ -1,6 +1,4 @@
-menu "Gic Configuration"
     config EBABLE_GICV3
         bool
         prompt "Use Generic Interrupt Controller v3"
         default y
-endmenu

@@ -12,14 +12,14 @@ void FGpioPinIrqMask(FGpio *instance_p, u32 pin)
     config_p = &instance_p->config;
 
     /* set irq mask */
-    val = F_GPIO_READREG32(config_p->base_address, GPIO_INTMASK_OFFSET);
+    val = FGPIO_READREG32(config_p->base_address, GPIO_INTMASK_OFFSET);
     val |= (1 << pin);
-    F_GPIO_WRITEREG32(config_p->base_address, GPIO_INTMASK_OFFSET, val);
+    FGPIO_WRITEREG32(config_p->base_address, GPIO_INTMASK_OFFSET, val);
 
     /* disable pin irq  */
-    val = F_GPIO_READREG32(config_p->base_address, GPIO_INTEN_OFFSET);
+    val = FGPIO_READREG32(config_p->base_address, GPIO_INTEN_OFFSET);
     val &= ~(1 << pin);
-    F_GPIO_WRITEREG32(config_p->base_address, GPIO_INTEN_OFFSET, val);
+    FGPIO_WRITEREG32(config_p->base_address, GPIO_INTEN_OFFSET, val);
 }
 
 void FGpioPinIrqUnmask(FGpio *instance_p, u32 pin)
@@ -32,14 +32,14 @@ void FGpioPinIrqUnmask(FGpio *instance_p, u32 pin)
     config_p = &instance_p->config;
 
     /* clear irq mask */
-    val = F_GPIO_READREG32(config_p->base_address, GPIO_INTMASK_OFFSET);
+    val = FGPIO_READREG32(config_p->base_address, GPIO_INTMASK_OFFSET);
     val &= ~(1 << pin);
-    F_GPIO_WRITEREG32(config_p->base_address, GPIO_INTMASK_OFFSET, val);
+    FGPIO_WRITEREG32(config_p->base_address, GPIO_INTMASK_OFFSET, val);
 
     /* enable pin irq  */
-    val = F_GPIO_READREG32(config_p->base_address, GPIO_INTEN_OFFSET);
+    val = FGPIO_READREG32(config_p->base_address, GPIO_INTEN_OFFSET);
     val |= (1 << pin);
-    F_GPIO_WRITEREG32(config_p->base_address, GPIO_INTEN_OFFSET, val);
+    FGPIO_WRITEREG32(config_p->base_address, GPIO_INTEN_OFFSET, val);
 }
 
 void FGpioPinIrqSetType(FGpio *instance_p, u32 pin, FGpioIrqType type)
@@ -52,8 +52,8 @@ void FGpioPinIrqSetType(FGpio *instance_p, u32 pin, FGpioIrqType type)
     config_p = &instance_p->config;
 
     // read trriger and polarity
-    level = F_GPIO_READREG32(config_p->base_address, GPIO_INTTYPE_LEVEL_OFFSET);
-    polarity = F_GPIO_READREG32(config_p->base_address, GPIO_INT_POLARITY_OFFSET);
+    level = FGPIO_READREG32(config_p->base_address, GPIO_INTTYPE_LEVEL_OFFSET);
+    polarity = FGPIO_READREG32(config_p->base_address, GPIO_INT_POLARITY_OFFSET);
 
     switch (type)
     {
@@ -77,8 +77,8 @@ void FGpioPinIrqSetType(FGpio *instance_p, u32 pin, FGpioIrqType type)
         return;
     }
 
-    F_GPIO_WRITEREG32(config_p->base_address, GPIO_INTTYPE_LEVEL_OFFSET, level);
-    F_GPIO_WRITEREG32(config_p->base_address, GPIO_INT_POLARITY_OFFSET, polarity);
+    FGPIO_WRITEREG32(config_p->base_address, GPIO_INTTYPE_LEVEL_OFFSET, level);
+    FGPIO_WRITEREG32(config_p->base_address, GPIO_INT_POLARITY_OFFSET, polarity);
 }
 
 void FGpioPinIrqAck(FGpio *instance_p, u32 pin)
@@ -89,15 +89,15 @@ void FGpioPinIrqAck(FGpio *instance_p, u32 pin)
     FGpioConfig *config_p;
     config_p = &instance_p->config;
 
-    F_GPIO_WRITEREG32(config_p->base_address, GPIO_PORTA_EOI_OFFSET, (1 << pin));
+    FGPIO_WRITEREG32(config_p->base_address, GPIO_PORTA_EOI_OFFSET, (1 << pin));
 }
 
 u32 FGpioPinIrqStatusGet(FGpio *instance_p)
 {
-    FT_ASSERTVOID(instance_p != NULL);
-    FT_ASSERTVOID(instance_p->is_ready == FT_COMPONENT_IS_READLY);
+    FT_ASSERTZERONUM(instance_p != NULL);
+    FT_ASSERTZERONUM(instance_p->is_ready == FT_COMPONENT_IS_READLY);
     FGpioConfig *config_p;
     config_p = &instance_p->config;
 
-    return F_GPIO_READREG32(config_p->base_address, GPIO_INTSTATUS_OFFSET);
+    return FGPIO_READREG32(config_p->base_address, GPIO_INTSTATUS_OFFSET);
 }

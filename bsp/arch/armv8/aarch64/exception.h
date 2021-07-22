@@ -101,6 +101,6 @@ typedef struct _exception_frame
 	uint64_t x30;
 } exception_frame;
 
-void common_trap_handler(exception_frame *_exc);
+void CommonTrapHandler(exception_frame *_exc);
 #endif /* !ASM_FILE */
 #endif /* _EXCEPTION_H */

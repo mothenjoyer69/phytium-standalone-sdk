@@ -4,7 +4,7 @@
  *  SPDX-License-Identifier: Apache-2.0. 
  * 
  * @Date: 2021-07-12 18:43:06
- * @LastEditTime: 2021-07-13 13:52:01
+ * @LastEditTime: 2021-07-15 10:45:39
  * @Description:  Description of file
  * @Modify History: 
  * * * Ver   Who        Date         Changes
@@ -84,6 +84,8 @@ extern "C"
     void FGpioSetValue(FGpio *instance_p, u32 pin, FGpioOutLevel Level);
     fsize_t FGpioGetValue(FGpio *instance_p, u32 pin);
 
+    FGpioConfig *FGpioLookupConfig(u32 instance_id);
+    ft_error_t FGpioCfgInitialize(FGpio *instance_p, FGpioConfig *config_p);
 #ifdef __cplusplus
 }
 #endif

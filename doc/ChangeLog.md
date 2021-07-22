@@ -1,3 +1,31 @@
+<!--
+ * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ *  
+ * SPDX-License-Identifier: Apache-2.0.
+ * 
+ * @Date: 2021-07-22 10:58:10
+ * @LastEditTime: 2021-07-22 14:59:48
+ * @Description:  This files is for 
+ * 
+ * @Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
+-->
+# Phytium Standalone SDK v0.0.5 ChangeLog
+
+Change Log sinc v0.0.4
+
+## BSP
+
+- add board to support platforms
+- support iomux, gpio and eth drivers
+
+## Scripts
+- update install.sh
+
+## Others
+- add git attr to fix cr/lr issue
+
 # Phytium Standalone SDK v0.0.4 ChangeLog
 
 Change Log sinc v0.0.2

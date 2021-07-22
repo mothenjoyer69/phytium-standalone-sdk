@@ -1,15 +1,13 @@
-menu "Library Configuration"
 
-    choice
-        prompt "Select use libc or nostdlib"
-        default USE_NOSTD_LIBC
+choice
+    prompt "StdLibC or NonStdLibC"
+    default USE_NOSTD_LIBC
 
-        config USE_NOSTD_LIBC
-            bool "Use C Non Standard Library"
+    config USE_NOSTD_LIBC
+        bool "Use C Non Standard Library"
 
-        config USE_LIBC
-            bool "Use C Standard Library"
+    config USE_LIBC
+        bool "Use C Standard Library"
 
-    endchoice
+endchoice
 
-endmenu

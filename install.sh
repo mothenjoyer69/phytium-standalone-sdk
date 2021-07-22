@@ -5,7 +5,7 @@
  # SPDX-License-Identifier: Apache-2.0.
  # 
  # @Date: 2021-06-30 17:24:45
- # @LastEditTime: 2021-07-13 14:08:11
+ # @LastEditTime: 2021-07-22 15:35:03
  # @Description:  This files is for 
  # 
  # @Modify History: 
@@ -21,86 +21,155 @@ else
     OFFLINE_INSTALL=1
 fi
 
-# setup u git
-git config core.ignorecase false
+# profile to save environment variables
+PROFILE_PATH=~/.profile
+chmod +x $PROFILE_PATH
+
+if [ $(arch) != x86_64 ] && [$(arch) != aarch64]; then
+    echo "[1]: Failed for Non Support Environment !!! "
+fi
+
+# get absoulte path of script
+SDK_ABS=$(readlink -f "$0")
+export STANDALONE_SDK_ROOT=$(dirname $SDK_ABS)
+echo "[1]: Standalone SDK at "$STANDALONE_SDK_ROOT
+
+INSTALL_PATH=$STANDALONE_SDK_ROOT/tools
 
 # make sure all src file ends with LF
 #find . -type f -exec dos2unix {} \;
-
-# update 
-##################SET ROOT PATH##############
-# profile to save environment variables
-PROFILE_PATH=~/.profile
-
-# get absoulte path of sdk
-export SDK_ROOT="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
-
-# delete SDK_ROOT if exists
-sed -i '/export SDK_ROOT=/d' $PROFILE_PATH
-# append SDK_ROOT environment
-echo "export SDK_ROOT=$SDK_ROOT" >> $PROFILE_PATH
-
-###################CHANGE FILE MODE##############
 # make sure sdk scripts are executable
-chmod +x $SDK_ROOT/*.sh --silent
-chmod +x $SDK_ROOT/scripts/*.sh --silent
-chmod +x $SDK_ROOT/make/*.mk --silent
-chmod +x $SDK_ROOT/lib/Kconfiglib/*.py --silent
-
-# install gcc compiler
-if [ ! -d $SDK_ROOT ]; then
-    echo "Please set the SDK Root Path first !!!"
-    exit 1
+chmod +x $STANDALONE_SDK_ROOT/*.sh --silent
+chmod +x $STANDALONE_SDK_ROOT/scripts/*.sh --silent
+chmod +x $STANDALONE_SDK_ROOT/make/*.mk --silent
+chmod +x $STANDALONE_SDK_ROOT/lib/Kconfiglib/*.py --silent
+if [ $? -ne 0 ]; then
+    echo "[3]: Failed when assign file premission !!!"
+    exit
 fi
 
-# if define offline install, put aarch32 & aarch64 compiler package under dir tools
-INSTALL_PATH=$SDK_ROOT/tools
+# remove environment variables
+sed -i '/export AARCH32_CROSS_PATH=/d' $PROFILE_PATH
+sed -i '/export PATH=\$PATH:\$AARCH32_CROSS_PATH/d' $PROFILE_PATH
+sed -i '/export AARCH64_CROSS_PATH=/d' $PROFILE_PATH
+sed -i '/export PATH=\$PATH:\$AARCH64_CROSS_PATH/d' $PROFILE_PATH
+sed -i '/export STANDALONE_SDK_ROOT=/d' $PROFILE_PATH
+echo "[2]: Reset Environment"
+
+#####################################Install GCC Tools##############################################
+
+# name of cc
 if [ $(arch) == x86_64 ]; then
-    echo "X86_64"
-    AARCH32_URL=https://developer.arm.com/-/media/Files/downloads/gnu-rm/10-2020q4/gcc-arm-none-eabi-10-2020-q4-major-x86_64-linux.tar.bz
-    AARCH32_CC_PACK=gcc-arm-none-eabi-phytium.xz
-    AARCH64_URL=https://developer.arm.com/-/media/Files/downloads/gnu-a/10.2-2020.11/binrel/gcc-arm-10.2-2020.11-x86_64-aarch64-none-elf.tar.xz
-    AARCH64_CC_PACK=gcc-arm-10.2-2020.11-x86_64-aarch64-none-elf.tar.xz
-    export AARCH32_CROSS_PATH=$INSTALL_PATH/gcc-arm-none-eabi-phytium-major
-    export AARCH64_CROSS_PATH=$INSTALL_PATH/gcc-arm-10.2-2020.11-x86_64-aarch64-none-elf
+    AARCH32_CC=gcc-arm-x86_64-none-eabi-10-2020-q4-major
+    AARCH64_CC=gcc-arm-x86_64-aarch64-none-elf-10.2-2020.11
 fi
 
 if [ $(arch) == aarch64 ]; then
-    echo "AARCH64"
-    AARCH32_URL=https://developer.arm.com/-/media/Files/downloads/gnu-rm/10-2020q4/gcc-arm-none-eabi-10-2020-q4-major-aarch64-linux.tar.bz
-    AARCH64_URL=https://developer.arm.com/-/media/Files/downloads/gnu-a/10.2-2020.11/binrel/gcc-arm-10.2-2020.11-aarch64-arm-none-eabi.tar.xz
-    AARCH32_CC_PACK=gcc-arm-none-eabi-10-2020-q4-major-aarch64-linux.tar.bz
-    AARCH64_CC_PACK=gcc-arm-10.2-2020.11-aarch64-aarch64-none-elf.tar.xz
-    export AARCH32_CROSS_PATH=$INSTALL_PATH/gcc-arm-none-eabi-10-2020-q4-major
-    export AARCH64_CROSS_PATH=$INSTALL_PATH/gcc-arm-10.2-2020.11-aarch64-aarch64-none-elf
+    AARCH32_CC=gcc-arm-aarch64-none-eabi-10-2020-q4-major
+    AARCH64_CC=gcc-arm-10.2-2020.11-aarch64-aarch64-none-elf
 fi
 
-if [ $OFFLINE_INSTALL -ne 1 ]; then
+# url of cc package
+if [ $(arch) == x86_64 ]; then
+    AARCH32_URL=https://gitee.com/phytium_embedded/phytium-standalone-sdk/attach_files/776847/download/gcc-arm-x86_64-none-eabi-10-2020-q4-major.tar.xz
+    AARCH64_URL=https://gitee.com/phytium_embedded/phytium-standalone-sdk/attach_files/776846/download/gcc-arm-x86_64-aarch64-none-elf-10.2-2020.11.tar.xz
+fi
+
+if [ $(arch) == aarch64 ]; then
+    echo "[4]: Failed AARCH64 Environment do not Support Online Install!!!"
+    exit 
+fi
+
+# cc package name
+AARCH32_CC_PACK=$AARCH32_CC.tar.xz
+AARCH64_CC_PACK=$AARCH64_CC.tar.xz
+
+# cc package name during download
+AARCH32_CC_DL=$AARCH32_CC.tmp.tar.xz
+AARCH64_CC_DL=$AARCH64_CC.tmp.tar.xz
+
+echo "[4]: Install CC...."
+
+# cc install path
+export AARCH32_CROSS_PATH=$INSTALL_PATH/$AARCH32_CC
+export AARCH64_CROSS_PATH=$INSTALL_PATH/$AARCH64_CC
+
+# remove tmp load package 
+[ -f $INSTALL_PATH/$AARCH32_CC_DL ] && rm $INSTALL_PATH/$AARCH32_CC_DL
+[ -f $INSTALL_PATH/$AARCH64_CC_DL ] && rm $INSTALL_PATH/$AARCH64_CC_DL
+
 # do not download if package exists
-    [ ! -d $AARCH32_CROSS_PATH ] && [ ! -f $INSTALL_PATH/$AARCH32_CC_PACK ] && wget -P $INSTALL_PATH/ $AARCH32_URL
-    [ ! -d $AARCH64_CROSS_PATH ] && [ ! -f $INSTALL_PATH/$AARCH64_CC_PACK ] && wget -P $INSTALL_PATH/ $AARCH64_URL
-fi 
+# do not download if compiler already installed
+if [ $OFFLINE_INSTALL -ne 1 ]; then
+    if [ ! -d $AARCH32_CROSS_PATH ] && [ ! -f $INSTALL_PATH/$AARCH32_CC_PACK ]; then
+        wget $AARCH32_URL -O $INSTALL_PATH/$AARCH32_CC_DL -c -t 0
+# rename downlaod cc package in case download process is intrrupted
+        if [ -f $INSTALL_PATH/$AARCH32_CC_DL ]; then
+            mv $INSTALL_PATH/$AARCH32_CC_DL $INSTALL_PATH/$AARCH32_CC_PACK
+            echo "[4]: Got CC "$INSTALL_PATH/$AARCH32_CC_PACK
+        fi
+    else
+        echo "[4]: AARCH32 CC Already Exists"
+    fi
+    
+    if [ ! -d $AARCH64_CROSS_PATH ] && [ ! -f $INSTALL_PATH/$AARCH64_CC_PACK ]; then 
+        wget $AARCH64_URL -O $INSTALL_PATH/$AARCH64_CC_DL -c -t 0
+        if [ -f $INSTALL_PATH/$AARCH64_CC_DL ]; then
+            mv $INSTALL_PATH/$AARCH64_CC_DL $INSTALL_PATH/$AARCH64_CC_PACK
+            echo "[4]: Got CC "$INSTALL_PATH/$AARCH64_CC_PACK
+        fi
+    else
+        echo "[4]: AARCH64 CC Already Exists"
+    fi
+fi
 
-##################SET COMPILER PATH##############
-## AARCH32 CC
-[ ! -d $AARCH32_CROSS_PATH ] && sudo tar -C $INSTALL_PATH/ -jxvf $INSTALL_PATH/$AARCH32_CC_PACK
-sed -i '/export AARCH32_CROSS_PATH=/d' $PROFILE_PATH
-sed -i '/export PATH=\"\$PATH:\$AARCH32_CROSS_PATH/d' $PROFILE_PATH
+if [ ! -f $INSTALL_PATH/$AARCH32_CC_PACK ]; then
+    echo "[4]: Failed, AARCH32 CC Package Non Found !!!"
+    exit
+fi
+if [ ! -f $INSTALL_PATH/$AARCH64_CC_PACK ]; then
+    echo "[4]: Failed, AARCH64 CC Package Non Found !!!"
+    exit    
+fi
+
+# untar aarch32 cc
+echo "[4]: Untar AARCH32 CC in process.."
+if [ ! -d $AARCH32_CROSS_PATH ]; then
+    tar -C $INSTALL_PATH/ -xvf $INSTALL_PATH/$AARCH32_CC_PACK
+    if [ $? -ne 0 ]; then
+        echo "[4]: Failed when Untar AARCH32 CC !!!"
+        exit
+    fi
+fi
+
+# write aarch32 cc path
+echo "[4]: AARCH32 CC Install Success at "$AARCH32_CROSS_PATH
+
+# untar aarch64 cc
+echo "[4]: Untar AARCH64 CC in process.."
+if [ ! -d $AARCH64_CROSS_PATH ]; then
+    tar -C $INSTALL_PATH/ -xvf $INSTALL_PATH/$AARCH64_CC_PACK
+    if [ $? -ne 0 ]; then
+        echo "[4]: Failed when Untar AARCH64 CC !!!"
+        exit
+    fi
+fi
+
+# write aarch64 cc path
+echo "[4]: AARCH64 CC Install Success at "$AARCH64_CROSS_PATH
+
+# write environment variables
 echo "export AARCH32_CROSS_PATH=$AARCH32_CROSS_PATH" >> $PROFILE_PATH
-echo "export PATH=\"\$PATH:\$AARCH32_CROSS_PATH/bin\"">> $PROFILE_PATH
-
-## AARCH64 CC
-[ ! -d $AARCH64_CROSS_PATH ] && sudo tar -C $INSTALL_PATH/ -vxf $INSTALL_PATH/$AARCH64_CC_PACK
-sed -i '/export AARCH64_CROSS_PATH=/d' $PROFILE_PATH
-sed -i '/export PATH=\"\$PATH:\$AARCH64_CROSS_PATH/d' $PROFILE_PATH
+echo "export PATH=\$PATH:\$AARCH32_CROSS_PATH/bin">> $PROFILE_PATH
 echo "export AARCH64_CROSS_PATH=$AARCH64_CROSS_PATH" >> $PROFILE_PATH
-echo "export PATH=\"\$PATH:\$AARCH64_CROSS_PATH/bin\"">> $PROFILE_PATH
+echo "export PATH=\$PATH:\$AARCH64_CROSS_PATH/bin">> $PROFILE_PATH
+echo "export STANDALONE_SDK_ROOT=$STANDALONE_SDK_ROOT" >> $PROFILE_PATH
 
-##################Show msg, Make Environment Variables works#######
-source $PROFILE_PATH 
+if [ $? -ne 0 ]; then
+    echo "[4]: Failed when Update Environment Variables !!!"
+    exit
+fi
 
-echo "Please type in 'source ./export.sh'"
-echo "Phytium Embedded SDK Setup Done!!"
-echo "Install AARCH32 Compiler at " $AARCH32_CROSS_PATH
-echo "Install AARCH64 Compiler at " $AARCH64_CROSS_PATH
-echo "SDK Path is set as "$SDK_ROOT
+# show success info
+echo "[5]: Success!!! Standalone SDK is Install at "$STANDALONE_SDK_ROOT
+echo "[5]: Phytium Standalone SDK Setup Done!!!"

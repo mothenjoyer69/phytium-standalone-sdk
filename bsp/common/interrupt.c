@@ -3,9 +3,16 @@
 #include <string.h>
 #include "interrupt.h"
 #include "sdkconfig.h"
-#include "gicv3.h"
 
-#define MAX_HANDLERS 160
+#ifdef CONFIG_USE_GIC
+#ifdef CONFIG_EBABLE_GICV3
+#include "gicv3.h"
+#else
+#include "gic.h"
+#endif
+#endif
+
+#define MAX_HANDLERS 1024
 
 /* exception and interrupt handler table */
 struct IrqDesc isr_table[MAX_HANDLERS];

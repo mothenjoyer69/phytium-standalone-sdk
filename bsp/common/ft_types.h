@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-05-27 13:30:03
- * @LastEditTime: 2021-06-25 15:33:16
+ * @LastEditTime: 2021-07-20 19:06:46
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -42,6 +42,12 @@ extern "C"
     typedef intptr_t intptr;
     typedef uintptr_t uintptr;
     typedef ptrdiff_t ptrdiff;
+
+/** @}*/
+#if !defined(LONG) || !defined(ULONG)
+    typedef long LONG;
+    typedef unsigned long ULONG;
+#endif
 
 #define ULONG64_HI_MASK 0xFFFFFFFF00000000U
 #define ULONG64_LO_MASK ~ULONG64_HI_MASK

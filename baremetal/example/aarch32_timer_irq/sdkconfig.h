@@ -14,10 +14,10 @@
 #define CONFIG_TARGET_ARMV8_AARCH32
 /* CONFIG_TARGET_ARMV8_AARCH64 is not set */
 /* CONFIG_TARGET_ARMV7 is not set */
-#define CONFIG_TARGET_F2000_4
+/* CONFIG_TARGET_F2000_4 is not set */
 /* CONFIG_TARGET_AARCH32_QEMU is not set */
 /* CONFIG_TARGET_AARCH64_QEMU is not set */
-/* CONFIG_TARGET_E2000 is not set */
+#define CONFIG_TARGET_E2000
 /* end of Target Setting */
 
 /* Building Option */
@@ -36,6 +36,7 @@
 #define CONFIG_E2000_FT2004_AARCH32_RAM_LD
 /* CONFIG_E2000_FT20004_AARCH64_RAM_LD is not set */
 /* CONFIG_QEMU_AARCH32_RAM_LD is not set */
+/* CONFIG_USER_DEFINED_LD is not set */
 /* end of GNU linker */
 /* end of Building Option */
 
@@ -67,6 +68,8 @@
 
 #define CONFIG_ENABLE_Pl011_UART
 /* end of Usart Configuration */
+/* CONFIG_USE_GPIO is not set */
+/* CONFIG_USE_IOMUX is not set */
 /* end of Components Configuration */
 
 /* Arch Configuration */

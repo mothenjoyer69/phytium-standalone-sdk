@@ -137,7 +137,7 @@
 
 .macro call_common_trap_handler
 	mov	x0, sp
-	bl common_trap_handler
+	bl CommonTrapHandler
 .endm
 
 .macro store_nested_sp

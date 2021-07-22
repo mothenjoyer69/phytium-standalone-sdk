@@ -9,7 +9,6 @@ void GenericTimerStart(void)
     {
         ctrl |= (1 << 0);
         AARCH64_WRITE_SYSREG(cntp_ctl_el0, ctrl);
-        // printf("GenericTimerStart \r\n");
     }
 }
 

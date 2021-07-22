@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  *
  * @Date: 2021-04-07 09:53:07
- * @LastEditTime: 2021-05-28 16:15:28
+ * @LastEditTime: 2021-07-15 21:36:23
  * @Description:  This files is for type definition
  *
  * @Modify History:
@@ -14,7 +14,7 @@
 
 #include "ft_types.h"
 #include "ft_assert.h"
-
+#include "stdio.h"
 /************* 全局变量 用于判断驱动是否出现断言 *****************/
 u32 ft_assert_status;
 
@@ -22,7 +22,13 @@ u32 ft_assert_status;
 s32 ft_assert_wait = 1;
 
 /* 当断言发生时，将会调用此函数 */
-static FtAssertCallback ft_assert_cb = NULL;
+
+_WEAK void _BspAssertCallback(const char *File, s32 Line)
+{
+    printf("Assert Error is %s : %d \r\n", File, Line);
+}
+
+static FtAssertCallback ft_assert_cb = (FtAssertCallback)_BspAssertCallback;
 
 /************************** Function Prototypes ******************************/
 void FtAssert(char *file, s32 Line)

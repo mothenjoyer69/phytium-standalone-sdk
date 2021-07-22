@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  *
  * @Date: 2021-04-07 09:53:07
- * @LastEditTime: 2021-05-28 16:18:54
+ * @LastEditTime: 2021-07-20 19:29:16
  * @Description:  This files is for assert function
  *
  * @Modify History:
@@ -78,7 +78,7 @@ extern "C"
         {                                        \
             FtAssert(__FILE__, __LINE__);        \
             ft_assert_status = FASSERT_OCCURRED; \
-            return FT_ASSERT_APPEAR;             \
+            return 0;                            \
         }                                        \
     }
 

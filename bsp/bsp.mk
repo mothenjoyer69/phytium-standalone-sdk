@@ -1,4 +1,4 @@
-CUR_DIR := $(SDK_ROOT)/bsp
+CUR_DIR := $(STANDALONE_DIR)/bsp
 
 SRC_DIR += $(CUR_DIR)/common \
 			$(CUR_DIR)/arch/common
@@ -16,43 +16,19 @@ endif
 ##########################arch####################################
 ifdef CONFIG_TARGET_ARMV8_AARCH64
 
-
-ifdef CONFIG_TARGET_AARCH64_QEMU
-SRC_DIR += $(CUR_DIR)/arch/armv8/aarch64/platform/qemu_aarch64
-INC_DIR += $(CUR_DIR)/arch/armv8/aarch64/platform/qemu_aarch64
-endif
-
-ifdef CONFIG_TARGET_F2000_4
-SRC_DIR += $(CUR_DIR)/arch/armv8/aarch64/platform/ft2004
-INC_DIR += $(CUR_DIR)/arch/armv8/aarch64/platform/ft2004
-endif
-
-ifdef CONFIG_TARGET_E2000
-SRC_DIR += $(CUR_DIR)/arch/armv8/aarch64/platform/e2000
-INC_DIR += $(CUR_DIR)/arch/armv8/aarch64/platform/e2000
-endif
-
-SRC_DIR += $(CUR_DIR)/arch/armv8/aarch64 \
-			$(CUR_DIR)/arch/armv8/aarch64/gcc
-INC_DIR += $(CUR_DIR)/arch/armv8/aarch64/gcc \
-			$(CUR_DIR)/arch/armv8/aarch64
+	SRC_DIR += $(CUR_DIR)/arch/armv8/aarch64 \
+				$(CUR_DIR)/arch/armv8/aarch64/gcc
+	INC_DIR += $(CUR_DIR)/arch/armv8/aarch64/gcc \
+				$(CUR_DIR)/arch/armv8/aarch64
 endif #CONFIG_TARGET_ARMV8_AARCH64
 
 ifdef CONFIG_TARGET_ARMV8_AARCH32
+
+
 	SRC_DIR += $(CUR_DIR)/arch/armv8/aarch32 \
 				$(CUR_DIR)/arch/armv8/aarch32/gcc
 	INC_DIR += $(CUR_DIR)/arch/armv8/aarch32/gcc \
 				$(CUR_DIR)/arch/armv8/aarch32
-
-	ifdef CONFIG_TARGET_F2000_4
-		SRC_DIR += $(CUR_DIR)/arch/armv8/aarch32/platform/ft2004
-		INC_DIR += $(CUR_DIR)/arch/armv8/aarch32/platform/ft2004
-	endif #CONFIG_TARGET_F2000_4
-
-	ifdef CONFIG_TARGET_E2000
-		SRC_DIR += $(CUR_DIR)/arch/armv8/aarch32/platform/e2000
-		INC_DIR += $(CUR_DIR)/arch/armv8/aarch32/platform/e2000
-	endif #CONFIG_TARGET_E2000
 
 	ifdef CONFIG_TARGET_AARCH32_QEMU
 		SRC_DIR += $(CUR_DIR)/arch/armv8/aarch32/platform/qemu
@@ -64,6 +40,20 @@ endif #CONFIG_TARGET_ARMV8_AARCH32
 ifdef CONFIG_TARGET_ARMV7
 	SRC_DIR += $(CUR_DIR)/arch/armv7/gcc
 endif #CONFIG_TARGET_ARMV7
+
+##########################board####################################
+SRC_DIR += $(CUR_DIR)/board/common
+INC_DIR += $(CUR_DIR)/board/common
+
+ifdef CONFIG_TARGET_F2000_4
+	SRC_DIR += $(CUR_DIR)/board/ft2004
+	INC_DIR += $(CUR_DIR)/board/ft2004
+endif
+
+ifdef CONFIG_TARGET_E2000
+	SRC_DIR += $(CUR_DIR)/board/e2000
+	INC_DIR += $(CUR_DIR)/board/e2000
+endif
 
 ##########################drivers####################################
 # gic
@@ -113,7 +103,19 @@ endif #CONFIG_ENABLE_QEMU_UART
 
 # gpio
 
-ifdef ENABLE_F_GPIO_UART
+ifdef CONFIG_ENABLE_F_GPIO_UART
 	SRC_DIR += $(CUR_DIR)/drivers/gpio/f_gpio
 	INC_DIR += $(CUR_DIR)/drivers/gpio/f_gpio
+endif
+
+# spi
+ifdef CONFIG_ENABLE_FSPI_UART
+	SRC_DIR += $(CUR_DIR)/drivers/spi/f_spi
+	INC_DIR += $(CUR_DIR)/drivers/spi/f_spi
+endif
+
+# iomux 
+ifdef CONFIG_ENABLE_FIOMUX
+	SRC_DIR += $(CUR_DIR)/drivers/iomux/f_iomux
+	INC_DIR += $(CUR_DIR)/drivers/iomux/f_iomux
 endif

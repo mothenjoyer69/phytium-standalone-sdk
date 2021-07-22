@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-06-29 10:36:06
- * @LastEditTime: 2021-07-12 14:33:56
+ * @LastEditTime: 2021-07-16 17:08:00
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -59,4 +59,9 @@ void CacheTest()
 
     DcacheOps(CACHE_INVALIDATE, (void *)Data, sizeof(Data));
     FtDumpHexWord(Data, DATA_LENGTH);
+
+    reg = aarch32_sctrl_get();
+    printf("sctrl : 0x%x \r\n", reg);
+    reg |= AARCH32_SCTRL_CACHE_BIT;
+    aarch32_sctrl_set(reg);
 }

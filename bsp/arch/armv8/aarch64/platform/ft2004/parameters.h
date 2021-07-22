@@ -6,6 +6,8 @@ extern "C"
 {
 #endif
 
+#include "ft_types.h"
+
     // timer
     // timer
 #define GENERIC_TIMER_NS_IRQ_NUM 30
@@ -77,9 +79,21 @@ extern "C"
 #define F_GPIO1_INTR_IRQ (43) // gpio1 irq number
 
     // spi
-#define F_SPI0_BASE 0x2800c000
-#define F_SPI1_BASE 0x28013000
+#define FSPI0_BASE 0x2800c000
+#define FSPI1_BASE 0x28013000
+#define FSPI_FREQ 48000000
+#define FSPI_DEVICE_NUM 2
+#define FSPI0_IRQ_NUM 50
+#define FSPI1_IRQ_NUM 51
+#define FSPI0_IOMUX_CSN0_OFFSET 19
+#define FSPI0_IOMUX_SCK_OFFSET 20
+#define FSPI0_IOMUX_SO_OFFSET 21
+#define FSPI0_IOMUX_SI_OFFSET 22
 
+    // iomux
+#define FIOMUX_REG_BASEADDR 0x28180200
+#define FIOMUX_REG_LENGTH (12)
+#define FIOMUX_REG_TYPE u32
 #ifdef __cplusplus
 }
 #endif
