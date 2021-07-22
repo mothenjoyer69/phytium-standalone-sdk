@@ -1,4 +1,4 @@
-THIRDP_CUR_DIR := $(SDK_ROOT)/third-party
+THIRDP_CUR_DIR := $(STANDALONE_DIR)/third-party
 
 ifdef CONFIG_USE_COREMARK 
 	SRC_DIR += $(THIRDP_CUR_DIR)/coremark

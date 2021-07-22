@@ -1,6 +1,10 @@
 
 
+<<<<<<< HEAD
 LIB_CUR_DIR := $(SDK_ROOT)/lib
+=======
+LIB_CUR_DIR := $(STANDALONE_DIR)/lib
+>>>>>>> 4776a074321a99ac83b64b98583272e23e73bd4d
 
 
 ifdef CONFIG_USE_LIBC

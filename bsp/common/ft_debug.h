@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  *
  * @Date: 2021-04-07 09:53:07
- * @LastEditTime: 2021-07-06 09:54:30
+ * @LastEditTime: 2021-07-15 16:48:41
  * @Description:  This files is for debug functions
  *
  * @Modify History:
@@ -45,7 +45,11 @@ typedef enum
 #define LOG_COLOR_V
 
 /* select debug log level */
-#ifdef CONFIG_LOG_ERROR 
+#ifdef CONFIG_LOG_VERBOS
+#define LOG_LOCAL_LEVEL FT_LOG_VERBOSE
+#endif // CONFIG_LOG_VERBOS
+
+#ifdef CONFIG_LOG_ERROR
 #define LOG_LOCAL_LEVEL FT_LOG_ERROR
 #endif
 

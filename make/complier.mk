@@ -11,7 +11,7 @@
 # OPT_LEVEL    0, 1, 2 or 3
 # DEFINES      -D MYDEFINE
 
-#include $(SDK_ROOT)/make/preconfig.mk
+#include $(STANDALONE_DIR)/make/preconfig.mk
 
 APP ?= $(CONFIG_TARGET_NAME)
 
@@ -36,8 +36,8 @@ DEBUG_FLAGS = -g
 
 CPPFLAGS_EXTRA :=
 
-ifndef SDK_ROOT
-$(error error, please set SDK_ROOT first!!)
+ifndef STANDALONE_DIR
+$(error error, please set STANDALONE_DIR first!!)
 endif
 
 ifeq ($(QUIET),@)
@@ -77,10 +77,10 @@ EXCL_SRC ?= # 在源文件目录中不编译
 $(shell if [ ! -e $(OUTPUT_DIR) ];then mkdir -p $(OUTPUT_DIR); fi)
 
 # include componet makefile
-include $(SDK_ROOT)/bsp/bsp.mk
-include $(SDK_ROOT)/lib/lib.mk
-include $(SDK_ROOT)/third-party/third-party.mk
-include $(SDK_ROOT)/make/ld.mk
+include $(STANDALONE_DIR)/bsp/bsp.mk
+include $(STANDALONE_DIR)/lib/lib.mk
+include $(STANDALONE_DIR)/third-party/third-party.mk
+include $(STANDALONE_DIR)/make/ld.mk
 
 INC_DIR		:= $(INC_DIR) $(USR_INC_DIR)
 INCLUDES	:= $(patsubst %, -I %, $(INC_DIR))
@@ -109,8 +109,13 @@ LIBPATH ?=
 ifdef CONFIG_TARGET_ARMV8_AARCH32
 	LIBPATH 	+= $(CROSS_PATH)/arm-none-eabi/lib/thumb/v7/nofp
 # support float and div, turn on by default for aarch64
+<<<<<<< HEAD
 	ASFLAGS     := $(ASFLAGS) -mfpu=vfpv3-fp16  -ftree-vectorize -mfloat-abi=soft -ffast-math -fsingle-precision-constant -march=$(ARCH)
 	CFLAGS      := $(CFLAGS) -mfpu=vfpv3-fp16 -mfloat-abi=soft -march=$(ARCH)
+=======
+	ASFLAGS     := $(ASFLAGS) -mfpu=vfpv3-fp16  -ftree-vectorize -mfloat-abi=softfp -ffast-math -fsingle-precision-constant -march=$(ARCH)
+	CFLAGS      := $(CFLAGS) -mfpu=vfpv3-fp16 -mfloat-abi=softfp -march=$(ARCH)
+>>>>>>> 4776a074321a99ac83b64b98583272e23e73bd4d
 endif
 
 ifdef CONFIG_TARGET_ARMV8_AARCH64

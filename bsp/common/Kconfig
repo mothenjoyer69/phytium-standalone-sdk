@@ -1,4 +1,33 @@
-menu "Common Configuration"
+
+
+choice SDK_ENVI_TYPE
+    prompt "SDK Develope Platfrom"
+    default ENVI_UBUNTU_20_04
+    help
+        SDK development host environment type.
+
+    config ENVI_UBUNTU_20_04
+        bool
+        prompt "Ubuntu 20.04 x85_64"
+endchoice # SDK_ENVI_TYPE
+
+menu "Cross-Compiler Setting"
+    config COMPILER_NO_STD_STARUP
+        bool "Non-Use GCC Provide Startup Files"
+        default y if TARGET_BARE_METAL
+        help
+            Select if do not want to gcc provide startup file
+
+    config USE_EXT_COMPILER
+        bool "Use User-Specified Compiler"
+        default n
+
+    config EXT_COMPILER_PREFIX
+        depends on USE_EXT_COMPILER
+        string ""
+        default "arm-none-eabi-" if TARGET_ARMV8_AARCH32
+        default "aarch64-none-elf-" if TARGET_ARMV8_AARCH64 
+endmenu
 
 choice DEBUG_LOG_LEVEL
     prompt "Debug Log Level"
@@ -25,4 +54,3 @@ choice DEBUG_LOG_LEVEL
 
 endchoice # DEBUG_LOG_LEVEL
 
-endmenu

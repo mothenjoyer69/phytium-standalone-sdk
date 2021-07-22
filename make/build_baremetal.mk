@@ -1,5 +1,7 @@
-include $(SDK_ROOT)/make/preconfig.mk
-include $(SDK_ROOT)/make/complier.mk
-include $(SDK_ROOT)/make/buildinfo.mk
-include $(SDK_ROOT)/make/packsource.mk
-include $(SDK_ROOT)/make/menuconfig.mk
+export STANDALONE_DIR=$(STANDALONE_SDK_ROOT)
+
+include $(STANDALONE_DIR)/make/preconfig.mk
+include $(STANDALONE_DIR)/make/complier.mk
+include $(STANDALONE_DIR)/make/buildinfo.mk
+include $(STANDALONE_DIR)/make/packsource.mk
+include $(STANDALONE_DIR)/make/menuconfig.mk

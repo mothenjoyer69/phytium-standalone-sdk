@@ -1,7 +1,7 @@
 export PROJECT_DIR ?= .
 
 # prepare output dir and start make
-include $(SDK_ROOT)/make/build_baremetal.mk
+include $(STANDALONE_SDK_ROOT)/make/build_baremetal.mk
 
 GDB ?= $(CONFIG_SDK_TOOL_PREFIX)gdb
 QEMU_EMULATOR ?= qemu-system-arm
@@ -22,7 +22,7 @@ step:
 		-serial stdio -kernel $(CONFIG_TARGET_NAME).elf -S -s
 
 quit:
-	$(SDK_ROOT)/scripts/kill_qemu_instance.sh 
+	$(STANDALONE_SDK_ROOT)/scripts/kill_qemu_instance.sh 
 
 attach:
 	$(GDB) $(CONFIG_TARGET_NAME).elf

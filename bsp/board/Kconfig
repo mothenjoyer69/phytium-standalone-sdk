@@ -1,0 +1,15 @@
+menu "Board Configuration"
+
+    choice BUILD_TARGET_CHIP_TYPE
+        prompt "Chip"
+        default TARGET_F2000_4
+        help
+            Select chip type for build
+
+        config TARGET_F2000_4
+            bool "FT2000-4"
+        config TARGET_E2000
+            bool "E2000"
+    endchoice # BUILD_TARGET_CHIP_TYPE
+
+endmenu

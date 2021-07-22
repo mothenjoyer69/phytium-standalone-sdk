@@ -20,7 +20,7 @@ info:
 	@echo
 	@echo "usr inc path: " $(USR_INC_DIR)
 	@echo
-	@echo "sdk path: " $(SDK_ROOT)
+	@echo "sdk path: " $(STANDALONE_SDK_ROOT)
 	@echo
 	@echo "output path: " $(OUTPUT_DIR) 
 	@echo 
@@ -38,7 +38,7 @@ info-objs:
 
 info-incs:
 	@echo "all include paths"
-	@echo $(patsubst $(SDK_ROOT)/%, %, $(INCLUDES))
+	@echo $(patsubst $(STANDALONE_DIR)/%, %, $(INCLUDES))
 
 info-srcs:
 	@echo "all src files"
@@ -46,7 +46,7 @@ info-srcs:
 
 info-libs:
 	@echo "all lib paths"
-	@echo $(patsubst $(SDK_ROOT)/%, %, $(INCLUDES))
+	@echo $(patsubst $(STANDALONE_DIR)/%, %, $(INCLUDES))
 
 info-variables:
 	@echo "sdkconfig: "$(PROJECT_DIR)/$(KCONFIG_CONFIG)

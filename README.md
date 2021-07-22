@@ -5,34 +5,39 @@
 
 ## 2. Ubuntu 20.04 x86_64环境下使用Standalone SDK
 
-### 2.1 获取SDK源代码
+### 2.1. 选择在线方式安装SDK
 
-- 将SDK源代码拉取/解压(e.g. ~/standalone-sdk)
+- 通过Gitee拉取Standalone SDK源代码
+```
+$ git clone https://gitee.com/phytium_embedded/phytium-standalobe-sdk.git ~/standalone_sdk
+$ cd ~/standalone_sdk
+```
 
-### 2.2 完成安装注册
+- 检查install.sh的执行权限, 如果没有执行权限`x`，需要利用`chmod +x ./install.sh`添加执行权限
+```
+$ ls ./install.sh  -l
+-rwxrwxrwx 1 usr usr 6353 Jul 21 10:13 ./install.sh
+```
 
-#### 2.2.1 选择在线方式安装SDK（需要联网）
-
-- 安装过程中会下载编译构建工具
+- 在线下载源代码和编译环境，完成FreeRTOS SDK安装
 ```
 $ ./install.sh -online
 ```
 
-![](https://images.gitee.com/uploads/images/2021/0709/144018_82e159a3_8736513.png "屏幕截图.png")
+- **安装完成后重启系统，生效FreeRTOS SDK环境**
+### 2.2. 选择离线方式安装SDK
+- 下载[Phytium Standalone SDK](https://gitee.com/phytium_embedded/phytium-standalone-sdk)源代码
+- 下载[AARCH32](https://gitee.com/phytium_embedded/phytium-standalone-sdk/attach_files/776847/download/gcc-arm-x86_64-none-eabi-10-2020-q4-major.tar.xz)编译器
+- 下载[AARCH64](https://gitee.com/phytium_embedded/phytium-standalone-sdk/attach_files/776846/download/gcc-arm-x86_64-aarch64-none-elf-10.2-2020.11.tar.xz)编译器
 
-#### 2.2.2 选择离线方式安装SDK
-
-- 下载[AARCH32](https://developer.arm.com/-/media/Files/downloads/gnu-rm/10-2020q4/gcc-arm-none-eabi-10-2020-q4-major-x86_64-linux.tar.bz)和[AARCH64](https://developer.arm.com/-/media/Files/downloads/gnu-a/10.2-2020.11/binrel/gcc-arm-10.2-2020.11-x86_64-aarch64-none-elf.tar.xz)编译器
-- 将下载的编译器安装包放置在`~/standalone-sdk/tools`路径下
+- 解压phytium_standalone_sdk.zip为`~/standalone_sdk`（路径名可以自定义）
+- 将AARCH32、AARCH64编译器压缩包放置在`~/standalone_sdk/tools`（必须放置在tools路径下）
+- 确保install.sh有执行权限，`~/standalone_sdk`Standalone SDK安装
 ```
 $ ./install.sh
 ```
 
-#### 2.2.3 完成SDK安装注册
-- 通过离线/在线方式完成安装后，重启系统或者运行以下命令，立即生效SDK环境变量
-```
-$ source ~/.profile
-```
+- **安装完成后重启系统，生效FreeRTOS SDK环境**
 
 ### 2.3 新建一个baremetal应用工程
 

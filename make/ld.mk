@@ -1,4 +1,4 @@
-LD_DIR := $(SDK_ROOT)/make/ld
+LD_DIR := $(STANDALONE_DIR)/make/ld
 
 
 ifdef CONFIG_E2000_FT20004_AARCH64_RAM_LD

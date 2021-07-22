@@ -11,4 +11,4 @@ menu "Project Configuration"
 	endmenu
 endmenu
 
-source "$(SDK_ROOT)/Kconfig"
+source "$(STANDALONE_SDK_ROOT)/Kconfig"
