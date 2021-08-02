@@ -26,7 +26,7 @@ SRC_PACK_PATH := $(filter-out $(EXCL_PATH), $(SRC_DIR))
 # add common dir for pack
 SRC_PACK_PATH += $(STANDALONE_DIR)	  \
 				$(STANDALONE_DIR)/make \
-				$(STANDALONE_DIR)/bsp  \
+				$(STANDALONE_DIR)/  \
 				$(STANDALONE_DIR)/lib  \
 				$(PWD)	
 # filter src files if you do not need

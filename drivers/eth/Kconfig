@@ -1,0 +1,8 @@
+
+menu "eth Configuration"
+    config ENABLE_F_XMAC
+        bool
+        prompt "Use F_XMAC"
+        default n
+        
+endmenu

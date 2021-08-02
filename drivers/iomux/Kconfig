@@ -1,0 +1,8 @@
+
+menu "IOMUX Configuration"
+    config ENABLE_FIOMUX
+        bool
+        prompt "Use FIOMUX"
+        default n
+        
+endmenu

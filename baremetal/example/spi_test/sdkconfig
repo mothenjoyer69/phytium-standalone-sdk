@@ -18,56 +18,26 @@ CONFIG_SPI_DEMO_IRQ=y
 # end of Project Configuration
 
 #
-# Target Setting
+# Board Setting
 #
-CONFIG_TARGET_ARMV8_AARCH32=y
-# CONFIG_TARGET_ARMV8_AARCH64 is not set
+
+#
+# Arch Configuration
+#
+# CONFIG_TARGET_ARMV8_AARCH32 is not set
+CONFIG_TARGET_ARMV8_AARCH64=y
 # CONFIG_TARGET_ARMV7 is not set
-CONFIG_TARGET_F2000_4=y
-# CONFIG_TARGET_AARCH32_QEMU is not set
-# CONFIG_TARGET_AARCH64_QEMU is not set
-# CONFIG_TARGET_E2000 is not set
-# end of Target Setting
-
-#
-# Building Option
-#
-CONFIG_ENVI_UBUNTU_20_04=y
-# CONFIG_ENVI_WINDOWS10_MINGW is not set
-
-#
-# Cross-Compiler Setting
-#
-CONFIG_COMPILER_NO_STD_STARUP=y
-# CONFIG_USE_EXT_COMPILER is not set
-CONFIG_USE_SOFT_FLOAT=y
-# CONFIG_USE_HARD_FLOAT is not set
-# end of Cross-Compiler Setting
-
-#
-# GNU linker
-#
-CONFIG_E2000_FT2004_AARCH32_RAM_LD=y
-# CONFIG_E2000_FT20004_AARCH64_RAM_LD is not set
-# CONFIG_QEMU_AARCH32_RAM_LD is not set
-# CONFIG_USER_DEFINED_LD is not set
-# end of GNU linker
-# end of Building Option
+CONFIG_USE_CACHE=y
+CONFIG_USE_L3CACHE=y
+CONFIG_USE_MMU=y
+# end of Arch Configuration
 
 #
 # Board Configuration
 #
-
-#
-# Common Configuration
-#
-CONFIG_LOG_VERBOS=y
-# CONFIG_LOG_DEBUG is not set
-# CONFIG_LOG_INFO is not set
-# CONFIG_LOG_WARN is not set
-# CONFIG_LOG_ERROR is not set
-# CONFIG_LOG_NONE is not set
-# end of Common Configuration
+CONFIG_TARGET_F2000_4=y
+# CONFIG_TARGET_E2000 is not set
+# end of Board Configuration
 
 #
 # Components Configuration
@@ -84,13 +54,7 @@ CONFIG_SPI_IRQ_MODE=y
 
 # CONFIG_USE_QSPI is not set
 CONFIG_USE_GIC=y
-
-#
-# Gic Configuration
-#
 CONFIG_EBABLE_GICV3=y
-# end of Gic Configuration
-
 CONFIG_USE_USART=y
 
 #
@@ -114,16 +78,40 @@ CONFIG_USE_IOMUX=y
 #
 CONFIG_ENABLE_FIOMUX=y
 # end of IOMUX Configuration
+
+# CONFIG_USE_ETH is not set
+# CONFIG_USE_CAN is not set
 # end of Components Configuration
+# end of Board Setting
 
 #
-# Arch Configuration
+# Building Option
 #
-CONFIG_USE_CACHE=y
-CONFIG_USE_L3CACHE=y
-CONFIG_USE_MMU=y
-# end of Arch Configuration
-# end of Board Configuration
+CONFIG_ENVI_UBUNTU_20_04=y
+
+#
+# Cross-Compiler Setting
+#
+CONFIG_COMPILER_NO_STD_STARUP=y
+# CONFIG_USE_EXT_COMPILER is not set
+# end of Cross-Compiler Setting
+
+CONFIG_LOG_VERBOS=y
+# CONFIG_LOG_DEBUG is not set
+# CONFIG_LOG_INFO is not set
+# CONFIG_LOG_WARN is not set
+# CONFIG_LOG_ERROR is not set
+# CONFIG_LOG_NONE is not set
+
+#
+# GNU linker
+#
+# CONFIG_E2000_FT2004_AARCH32_RAM_LD is not set
+CONFIG_E2000_FT20004_AARCH64_RAM_LD=y
+# CONFIG_QEMU_AARCH32_RAM_LD is not set
+# CONFIG_USER_DEFINED_LD is not set
+# end of GNU linker
+# end of Building Option
 
 #
 # Library Configuration
@@ -133,7 +121,7 @@ CONFIG_USE_LIBC=y
 # end of Library Configuration
 
 #
-# Standalone Third-Party Configuration
+# Third-Party Configuration
 #
 # CONFIG_USE_COREMARK is not set
-# end of Standalone Third-Party Configuration
+# end of Third-Party Configuration

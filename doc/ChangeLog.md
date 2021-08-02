@@ -1,16 +1,32 @@
 <!--
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
- *  
+ * @ : Copyright (c) 2021 Phytium Information Technology, Inc.
+ *
  * SPDX-License-Identifier: Apache-2.0.
- * 
+ *
  * @Date: 2021-07-22 10:58:10
- * @LastEditTime: 2021-07-22 14:59:48
- * @Description:  This files is for 
- * 
- * @Modify History: 
+ * @LastEditTime: 2021-08-02 10:30:01
+ * @Description:  This files is for
+ *
+ * @Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
 -->
+
+# Phytium Standalone SDK v0.0.6 ChangeLog
+
+Change Log sinc v0.0.5
+
+## driver
+
+- add canfd
+- xmac
+- spi
+
+## baremetal/example
+
+- add can_test
+- add spi_test
+
 # Phytium Standalone SDK v0.0.5 ChangeLog
 
 Change Log sinc v0.0.4
@@ -21,9 +37,11 @@ Change Log sinc v0.0.4
 - support iomux, gpio and eth drivers
 
 ## Scripts
+
 - update install.sh
 
 ## Others
+
 - add git attr to fix cr/lr issue
 
 # Phytium Standalone SDK v0.0.4 ChangeLog
@@ -55,6 +73,7 @@ Change Log sinc v0.0.1
 - support OS defined Irq/Swi handler for FreeRTOS
 
 ## Doc
+
 - add checklist for pre-release check
 - update Readme
 

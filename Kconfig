@@ -4,13 +4,13 @@
 STANDALONE_DIR := $(STANDALONE_SDK_ROOT)
 
 menu "Board Setting"
-    source "$(STANDALONE_DIR)/bsp/arch/Kconfig"
-    source "$(STANDALONE_DIR)/bsp/board/Kconfig"
-    source "$(STANDALONE_DIR)/bsp/drivers/Kconfig"
+    source "$(STANDALONE_DIR)/arch/Kconfig"
+    source "$(STANDALONE_DIR)/board/Kconfig"
+    source "$(STANDALONE_DIR)/drivers/Kconfig"
 endmenu
 
 menu "Building Option" 
-    source "$(STANDALONE_DIR)/bsp/common/Kconfig"
+    source "$(STANDALONE_DIR)/common/Kconfig"
     source "$(STANDALONE_DIR)/make/ld/Kconfig"
 endmenu
 

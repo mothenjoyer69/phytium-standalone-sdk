@@ -15,50 +15,23 @@
 /* end of Baremetal config */
 /* end of Project Configuration */
 
-/* Target Setting */
+/* Board Setting */
 
-#define CONFIG_TARGET_ARMV8_AARCH32
-/* CONFIG_TARGET_ARMV8_AARCH64 is not set */
+/* Arch Configuration */
+
+/* CONFIG_TARGET_ARMV8_AARCH32 is not set */
+#define CONFIG_TARGET_ARMV8_AARCH64
 /* CONFIG_TARGET_ARMV7 is not set */
-#define CONFIG_TARGET_F2000_4
-/* CONFIG_TARGET_AARCH32_QEMU is not set */
-/* CONFIG_TARGET_AARCH64_QEMU is not set */
-/* CONFIG_TARGET_E2000 is not set */
-/* end of Target Setting */
-
-/* Building Option */
-
-#define CONFIG_ENVI_UBUNTU_20_04
-/* CONFIG_ENVI_WINDOWS10_MINGW is not set */
-
-/* Cross-Compiler Setting */
-
-#define CONFIG_COMPILER_NO_STD_STARUP
-/* CONFIG_USE_EXT_COMPILER is not set */
-#define CONFIG_USE_SOFT_FLOAT
-/* CONFIG_USE_HARD_FLOAT is not set */
-/* end of Cross-Compiler Setting */
-
-/* GNU linker */
-
-#define CONFIG_E2000_FT2004_AARCH32_RAM_LD
-/* CONFIG_E2000_FT20004_AARCH64_RAM_LD is not set */
-/* CONFIG_QEMU_AARCH32_RAM_LD is not set */
-/* CONFIG_USER_DEFINED_LD is not set */
-/* end of GNU linker */
-/* end of Building Option */
+#define CONFIG_USE_CACHE
+#define CONFIG_USE_L3CACHE
+#define CONFIG_USE_MMU
+/* end of Arch Configuration */
 
 /* Board Configuration */
 
-/* Common Configuration */
-
-#define CONFIG_LOG_VERBOS
-/* CONFIG_LOG_DEBUG is not set */
-/* CONFIG_LOG_INFO is not set */
-/* CONFIG_LOG_WARN is not set */
-/* CONFIG_LOG_ERROR is not set */
-/* CONFIG_LOG_NONE is not set */
-/* end of Common Configuration */
+#define CONFIG_TARGET_F2000_4
+/* CONFIG_TARGET_E2000 is not set */
+/* end of Board Configuration */
 
 /* Components Configuration */
 
@@ -72,11 +45,7 @@
 /* end of SPI Configuration */
 /* CONFIG_USE_QSPI is not set */
 #define CONFIG_USE_GIC
-
-/* Gic Configuration */
-
 #define CONFIG_EBABLE_GICV3
-/* end of Gic Configuration */
 #define CONFIG_USE_USART
 
 /* Usart Configuration */
@@ -95,15 +64,35 @@
 
 #define CONFIG_ENABLE_FIOMUX
 /* end of IOMUX Configuration */
+/* CONFIG_USE_ETH is not set */
+/* CONFIG_USE_CAN is not set */
 /* end of Components Configuration */
+/* end of Board Setting */
 
-/* Arch Configuration */
+/* Building Option */
 
-#define CONFIG_USE_CACHE
-#define CONFIG_USE_L3CACHE
-#define CONFIG_USE_MMU
-/* end of Arch Configuration */
-/* end of Board Configuration */
+#define CONFIG_ENVI_UBUNTU_20_04
+
+/* Cross-Compiler Setting */
+
+#define CONFIG_COMPILER_NO_STD_STARUP
+/* CONFIG_USE_EXT_COMPILER is not set */
+/* end of Cross-Compiler Setting */
+#define CONFIG_LOG_VERBOS
+/* CONFIG_LOG_DEBUG is not set */
+/* CONFIG_LOG_INFO is not set */
+/* CONFIG_LOG_WARN is not set */
+/* CONFIG_LOG_ERROR is not set */
+/* CONFIG_LOG_NONE is not set */
+
+/* GNU linker */
+
+/* CONFIG_E2000_FT2004_AARCH32_RAM_LD is not set */
+#define CONFIG_E2000_FT20004_AARCH64_RAM_LD
+/* CONFIG_QEMU_AARCH32_RAM_LD is not set */
+/* CONFIG_USER_DEFINED_LD is not set */
+/* end of GNU linker */
+/* end of Building Option */
 
 /* Library Configuration */
 
@@ -111,9 +100,9 @@
 #define CONFIG_USE_LIBC
 /* end of Library Configuration */
 
-/* Standalone Third-Party Configuration */
+/* Third-Party Configuration */
 
 /* CONFIG_USE_COREMARK is not set */
-/* end of Standalone Third-Party Configuration */
+/* end of Third-Party Configuration */
 
 #endif

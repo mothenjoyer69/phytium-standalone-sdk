@@ -1,5 +1,0 @@
-
-config ENABLE_FIOMUX
-    bool
-    prompt "Use FIOMUX"
-    default n

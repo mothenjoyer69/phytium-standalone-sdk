@@ -77,7 +77,7 @@ EXCL_SRC ?= # 在源文件目录中不编译
 $(shell if [ ! -e $(OUTPUT_DIR) ];then mkdir -p $(OUTPUT_DIR); fi)
 
 # include componet makefile
-include $(STANDALONE_DIR)/bsp/bsp.mk
+include $(STANDALONE_DIR)/standalone.mk
 include $(STANDALONE_DIR)/lib/lib.mk
 include $(STANDALONE_DIR)/third-party/third-party.mk
 include $(STANDALONE_DIR)/make/ld.mk

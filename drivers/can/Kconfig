@@ -1,0 +1,8 @@
+
+menu "can Configuration"
+    config ENABLE_F_CAN
+        bool
+        prompt "Use F_CAN"
+        default n
+        
+endmenu

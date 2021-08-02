@@ -1,5 +1,0 @@
-
-config ENABLE_F_GPIO_UART
-    bool
-    prompt "Use F_GPIO"
-    default n

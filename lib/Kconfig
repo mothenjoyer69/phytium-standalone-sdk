@@ -1,11 +1,8 @@
 
 choice
     prompt "StdLibC or NonStdLibC"
-    default USE_NOSTD_LIBC
-
-    config USE_NOSTD_LIBC
-        bool "Use C Non Standard Library"
-
+    default USE_LIBC
+    
     config USE_LIBC
         bool "Use C Standard Library"
 

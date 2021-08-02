@@ -4,7 +4,7 @@
  *  SPDX-License-Identifier: Apache-2.0. 
  * 
  * @Date: 2021-07-15 10:14:37
- * @LastEditTime: 2021-07-16 16:14:54
+ * @LastEditTime: 2021-08-02 10:02:06
  * @Description:  Description of file
  * @Modify History: 
  * * * Ver   Who        Date         Changes
@@ -35,16 +35,11 @@ static void FSpiTestFinCallback(void *args)
     *(u32 *)args = 1;
 }
 
-u32 PlatformGetGicDistBase(void)
-{
-    return GICV3_BASEADDRESS;
-}
-
 void irq_test_init(void)
 {
     /* interrupt init */
     ArmGicRedistAddressSet(0, GICV3_RD_BASEADDRESS + 0, 0);
-    InterruptInit();
+    InterruptInit(GICV3_BASEADDRESS, 0);
 }
 
 void FSpiTestInit(void)
@@ -52,7 +47,6 @@ void FSpiTestInit(void)
     u32 pin_value = 0;
     u8 tx_cmd = 0x9f;
     u8 id_buf[3] = {0};
-    u64 timer_cnt;
     FIomuxSetFun(FSPI0_IOMUX_CSN0_OFFSET, FUN1);
     FGpioCfgInitialize(&gpio_port1, FGpioLookupConfig(1));
     FGpioSetDirection(&gpio_port1, F_GPIO_A_PIN5, F_GPIO_DIRECTION_OUTPUT);
@@ -64,11 +58,9 @@ void FSpiTestInit(void)
     FSpiSetOptions(&test_spi0, FSPI_OPTION_WORK_MODE, FSPI_INTR_TRANSACTION);
     irq_test_init();
     InterruptSetPriority(test_spi0.config.irq_num, 0);
-    InterruptInstall(test_spi0.config.irq_num, FSpiInterruptHandler, &test_spi0, "spi0");
+    InterruptInstall(test_spi0.config.irq_num, (IrqHandler)FSpiInterruptHandler, &test_spi0, "spi0");
     InterruptUmask(test_spi0.config.irq_num);
 #endif
-
-    timer_cnt = GenericTimerRead();
 
 #ifdef CONFIG_SPI_DEMO_POLL
     FGpioSetValue(&gpio_port1, F_GPIO_A_PIN5, 0);
@@ -89,6 +81,5 @@ void FSpiTestInit(void)
 
     FGpioSetValue(&gpio_port1, F_GPIO_A_PIN5, 1);
 #endif
-    SPI_TEST_DEBUG_I("time cnt spend %d ", GenericTimerRead() - timer_cnt);
-    SPI_TEST_DEBUG_I("Get id: %x %x %x", id_buf[0], id_buf[1], id_buf[2]);
+    SPI_TEST_DEBUG_I("Get id: %x %x %x ", id_buf[0], id_buf[1], id_buf[2]);
 }
