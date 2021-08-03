@@ -1,15 +1,81 @@
+#ifndef SDK_CONFIG_H__
+#define SDK_CONFIG_H__
+
+/* Project Configuration */
+
 #define CONFIG_TARGET_NAME "e2000_baremetal"
-#define CONFIG_TARGET_ARMV8_AARCH32 1
-#define CONFIG_TARGET_E2000 1
-#define CONFIG_ENVI_UBUNTU_20_04 1
-#define CONFIG_COMPILER_NO_STD_STARUP 1
-#define CONFIG_E2000_FT2004_AARCH32_RAM_LD 1
-#define CONFIG_LOG_INFO 1
-#define CONFIG_USE_GIC 1
-#define CONFIG_EBABLE_GICV3 1
-#define CONFIG_USE_HW_TIMER 1
-#define CONFIG_ENABLE_E2000_TIMER 1
-#define CONFIG_USE_CACHE 1
-#define CONFIG_USE_L3CACHE 1
-#define CONFIG_USE_MMU 1
-#define CONFIG_USE_NOSTD_LIBC 1
+/* end of Project Configuration */
+
+/* Board Setting */
+
+/* Arch Configuration */
+
+#define CONFIG_TARGET_ARMV8_AARCH32
+/* CONFIG_TARGET_ARMV8_AARCH64 is not set */
+/* CONFIG_TARGET_ARMV7 is not set */
+#define CONFIG_USE_CACHE
+#define CONFIG_USE_L3CACHE
+#define CONFIG_USE_MMU
+/* end of Arch Configuration */
+
+/* Board Configuration */
+
+/* CONFIG_TARGET_F2000_4 is not set */
+#define CONFIG_TARGET_E2000
+/* end of Board Configuration */
+
+/* Components Configuration */
+
+/* CONFIG_USE_SPI is not set */
+/* CONFIG_USE_QSPI is not set */
+#define CONFIG_USE_GIC
+#define CONFIG_EBABLE_GICV3
+/* CONFIG_USE_USART is not set */
+/* CONFIG_USE_GPIO is not set */
+/* CONFIG_USE_IOMUX is not set */
+/* CONFIG_USE_ETH is not set */
+/* CONFIG_USE_CAN is not set */
+/* CONFIG_USE_I2C is not set */
+#define CONFIG_USE_TIMER
+
+/* Hardware Timer Configuration */
+
+#define CONFIG_ENABLE_TIMER_TACHO
+/* end of Hardware Timer Configuration */
+/* end of Components Configuration */
+/* end of Board Setting */
+
+/* Building Option */
+
+#define CONFIG_ENVI_UBUNTU_20_04
+
+/* Cross-Compiler Setting */
+
+#define CONFIG_COMPILER_NO_STD_STARUP
+/* CONFIG_USE_EXT_COMPILER is not set */
+/* end of Cross-Compiler Setting */
+/* CONFIG_LOG_VERBOS is not set */
+/* CONFIG_LOG_DEBUG is not set */
+#define CONFIG_LOG_INFO
+/* CONFIG_LOG_WARN is not set */
+/* CONFIG_LOG_ERROR is not set */
+/* CONFIG_LOG_NONE is not set */
+
+/* GNU linker */
+
+#define CONFIG_E2000_FT2004_AARCH32_RAM_LD
+/* CONFIG_E2000_FT20004_AARCH64_RAM_LD is not set */
+/* CONFIG_QEMU_AARCH32_RAM_LD is not set */
+/* CONFIG_USER_DEFINED_LD is not set */
+/* end of GNU linker */
+/* end of Building Option */
+
+/* Library Configuration */
+
+#define CONFIG_USE_LIBC
+/* end of Library Configuration */
+
+/* Third-Party Configuration */
+
+
+#endif

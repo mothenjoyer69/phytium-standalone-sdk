@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-07-14 18:25:15
- * @LastEditTime: 2021-07-15 14:31:11
+ * @LastEditTime: 2021-08-03 18:43:06
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -12,7 +12,8 @@
  * ----- ------     --------    --------------------------------------
  */
 #include "ft_assert.h"
-#include "generic_timer.h"
+#include "kernel.h"
+#include "fsleep.h"
 #include "timer_tacho_hw.h"
 #include "timer_tacho.h"
 
@@ -129,7 +130,7 @@ u32 TachoGetFanRPM(TimerTachoCtrl *pCtrl)
         }
         else
         {
-            Aarch32Udelay(100);  //100ms          
+            fsleep_microsec(100);  //100ms          
         }
     }
 

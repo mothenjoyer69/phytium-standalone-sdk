@@ -104,6 +104,11 @@
 #define GENMASK(h, l) \
 	(((~0UL) << (l)) & (~0UL >> (BITS_PER_LONG - 1 - (h))))
 
+/* 64 bit */
+#define BITS_PER_LONG64 	64
+#define GENMASK64(h, l) \
+	(((~0ULL) - (1ULL << (l)) + 1) & (~0ULL >> (BITS_PER_LONG64 - 1 - (h))))
+
 #define SZ_1 0x00000001
 #define SZ_2 0x00000002
 #define SZ_4 0x00000004

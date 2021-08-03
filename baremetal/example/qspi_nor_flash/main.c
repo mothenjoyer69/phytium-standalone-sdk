@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-07-09 08:08:39
- * @LastEditTime: 2021-07-23 16:58:34
+ * @LastEditTime: 2021-08-03 18:28:14
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -25,8 +25,8 @@ extern void NorFlashReadMemTest();
 extern void NorFlashReadSrTest();
 int main()
 {
-    //NorFlashReadIDTest();
-    //NorFlashReadMemTest(FALSE);
+    NorFlashReadIDTest();
+    NorFlashReadMemTest(FALSE);
     NorFlashReadSrTest();
 
     printf("test finish\r\n");

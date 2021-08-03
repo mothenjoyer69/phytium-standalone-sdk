@@ -1,14 +1,11 @@
 mainmenu "Phytium Baremetal Configuration"
 
 menu "Project Configuration"
-	menu "Baremetal Configuration"
-	
-		config TARGET_NAME
-			string "Build Target Name"
-			default "e2000_baremetal"
-			help
-				Build Target name for the demo
-	endmenu
+	config TARGET_NAME
+		string "Build Target Name"
+		default "e2000_baremetal"
+		help
+			Build Target name for the demo
 endmenu
 
-source "$(SDK_ROOT)/Kconfig"
+source "$(STANDALONE_SDK_ROOT)/Kconfig"

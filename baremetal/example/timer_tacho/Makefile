@@ -10,7 +10,7 @@ export USR_INC_DIR  ?= . \
 USR_BOOT_DIR		?= /mnt/d/tftboot/
 
 # 指定编译baremetal项目使用的makefile
-include $(SDK_ROOT)/make/build_baremetal.mk
+include $(STANDALONE_SDK_ROOT)/make/build_baremetal.mk
 
 # 完成编译
 boot:

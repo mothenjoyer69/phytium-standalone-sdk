@@ -40,9 +40,7 @@ CONFIG_USE_SPI=y
 #
 # SPI Configuration
 #
-CONFIG_ENABLE_FSPI=y
-# CONFIG_SPI_POLLING_MODE is not set
-CONFIG_SPI_IRQ_MODE=y
+# CONFIG_ENABLE_FSPI_UART is not set
 # end of SPI Configuration
 
 # CONFIG_USE_QSPI is not set
@@ -61,7 +59,7 @@ CONFIG_USE_GPIO=y
 #
 # Gpio Configuration
 #
-CONFIG_ENABLE_F_GPIO=y
+# CONFIG_ENABLE_F_GPIO_UART is not set
 # end of Gpio Configuration
 
 CONFIG_USE_IOMUX=y
@@ -69,7 +67,7 @@ CONFIG_USE_IOMUX=y
 #
 # IOMUX Configuration
 #
-CONFIG_ENABLE_FIOMUX=y
+# CONFIG_ENABLE_FIOMUX is not set
 # end of IOMUX Configuration
 
 CONFIG_USE_ETH=y
@@ -81,6 +79,8 @@ CONFIG_ENABLE_F_XMAC=y
 # end of eth Configuration
 
 # CONFIG_USE_CAN is not set
+# CONFIG_USE_I2C is not set
+# CONFIG_USE_TIMER is not set
 # end of Components Configuration
 # end of Board Setting
 
@@ -116,12 +116,9 @@ CONFIG_E2000_FT20004_AARCH64_RAM_LD=y
 #
 # Library Configuration
 #
-# CONFIG_USE_NOSTD_LIBC is not set
 CONFIG_USE_LIBC=y
 # end of Library Configuration
 
 #
 # Third-Party Configuration
 #
-# CONFIG_USE_COREMARK is not set
-# end of Third-Party Configuration
