@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-07-28 15:33:35
- * @LastEditTime: 2021-08-03 09:56:25
+ * @LastEditTime: 2021-08-03 17:17:11
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -18,7 +18,7 @@
 #include "dw_i2c.h"
 #include "dw_i2c_hw.h"
 #include "eeprom.h"
-#include "generic_timer.h"
+#include "fsleep.h"
 
 #define EEPROM_LEN  128
 

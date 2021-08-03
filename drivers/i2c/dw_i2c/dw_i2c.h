@@ -4,12 +4,13 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-07-26 16:27:00
- * @LastEditTime: 2021-08-02 18:25:26
- * @Description:  This files is for 
+ * @LastEditTime: 2021-08-03 18:23:43
+ * @Description:  This files is for i2c ctrl function definition
  * 
  * @Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   Zhugengyu   2021/8/3   init
  */
 #ifndef BSP_DRIVERS_DW_I2C_H
 #define BSP_DRIVERS_DW_I2C_H

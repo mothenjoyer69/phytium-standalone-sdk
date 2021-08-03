@@ -13,8 +13,8 @@
 
 /* Arch Configuration */
 
-/* CONFIG_TARGET_ARMV8_AARCH32 is not set */
-#define CONFIG_TARGET_ARMV8_AARCH64
+#define CONFIG_TARGET_ARMV8_AARCH32
+/* CONFIG_TARGET_ARMV8_AARCH64 is not set */
 /* CONFIG_TARGET_ARMV7 is not set */
 #define CONFIG_USE_CACHE
 #define CONFIG_USE_L3CACHE
@@ -35,9 +35,17 @@
 #define CONFIG_USE_GIC
 #define CONFIG_EBABLE_GICV3
 #define CONFIG_USE_USART
+
+/* Usart Configuration */
+
 #define CONFIG_ENABLE_Pl011_UART
+/* end of Usart Configuration */
 /* CONFIG_USE_GPIO is not set */
 /* CONFIG_USE_IOMUX is not set */
+/* CONFIG_USE_ETH is not set */
+/* CONFIG_USE_CAN is not set */
+/* CONFIG_USE_I2C is not set */
+/* CONFIG_USE_TIMER is not set */
 /* end of Components Configuration */
 /* end of Board Setting */
 
@@ -59,8 +67,8 @@
 
 /* GNU linker */
 
-/* CONFIG_E2000_FT2004_AARCH32_RAM_LD is not set */
-#define CONFIG_E2000_FT20004_AARCH64_RAM_LD
+#define CONFIG_E2000_FT2004_AARCH32_RAM_LD
+/* CONFIG_E2000_FT20004_AARCH64_RAM_LD is not set */
 /* CONFIG_QEMU_AARCH32_RAM_LD is not set */
 /* CONFIG_USER_DEFINED_LD is not set */
 /* end of GNU linker */
@@ -68,12 +76,10 @@
 
 /* Library Configuration */
 
-#define CONFIG_USE_NOSTD_LIBC
-/* CONFIG_USE_LIBC is not set */
+#define CONFIG_USE_LIBC
 /* end of Library Configuration */
 
 /* Third-Party Configuration */
 
-/* end of Third-Party Configuration */
 
 #endif

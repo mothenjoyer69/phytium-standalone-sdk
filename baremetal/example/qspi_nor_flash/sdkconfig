@@ -17,8 +17,8 @@ CONFIG_TARGET_NAME="uart_irq_send"
 #
 # Arch Configuration
 #
-# CONFIG_TARGET_ARMV8_AARCH32 is not set
-CONFIG_TARGET_ARMV8_AARCH64=y
+CONFIG_TARGET_ARMV8_AARCH32=y
+# CONFIG_TARGET_ARMV8_AARCH64 is not set
 # CONFIG_TARGET_ARMV7 is not set
 CONFIG_USE_CACHE=y
 CONFIG_USE_L3CACHE=y
@@ -41,9 +41,19 @@ CONFIG_USE_NOR_QSPI=y
 CONFIG_USE_GIC=y
 CONFIG_EBABLE_GICV3=y
 CONFIG_USE_USART=y
+
+#
+# Usart Configuration
+#
 CONFIG_ENABLE_Pl011_UART=y
+# end of Usart Configuration
+
 # CONFIG_USE_GPIO is not set
 # CONFIG_USE_IOMUX is not set
+# CONFIG_USE_ETH is not set
+# CONFIG_USE_CAN is not set
+# CONFIG_USE_I2C is not set
+# CONFIG_USE_TIMER is not set
 # end of Components Configuration
 # end of Board Setting
 
@@ -69,8 +79,8 @@ CONFIG_LOG_ERROR=y
 #
 # GNU linker
 #
-# CONFIG_E2000_FT2004_AARCH32_RAM_LD is not set
-CONFIG_E2000_FT20004_AARCH64_RAM_LD=y
+CONFIG_E2000_FT2004_AARCH32_RAM_LD=y
+# CONFIG_E2000_FT20004_AARCH64_RAM_LD is not set
 # CONFIG_QEMU_AARCH32_RAM_LD is not set
 # CONFIG_USER_DEFINED_LD is not set
 # end of GNU linker
@@ -79,11 +89,9 @@ CONFIG_E2000_FT20004_AARCH64_RAM_LD=y
 #
 # Library Configuration
 #
-CONFIG_USE_NOSTD_LIBC=y
-# CONFIG_USE_LIBC is not set
+CONFIG_USE_LIBC=y
 # end of Library Configuration
 
 #
 # Third-Party Configuration
 #
-# end of Third-Party Configuration

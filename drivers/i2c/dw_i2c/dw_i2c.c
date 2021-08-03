@@ -4,12 +4,13 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-07-26 16:27:51
- * @LastEditTime: 2021-08-03 17:10:33
- * @Description:  This files is for 
+ * @LastEditTime: 2021-08-03 18:23:16
+ * @Description:  This files is for i2c ctrl function implementation
  * 
  * @Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   Zhugengyu   2021/8/3   init
  */
 #include <string.h>
 #include "kernel.h"
@@ -19,6 +20,8 @@
 #include "dw_i2c.h"
 #include "dw_i2c_hw.h"
 #include "fsleep.h"
+
+/* io mux definition for ft2000-4 */
 #ifdef CONFIG_TARGET_F2000_4
 #ifndef CONFIG_USE_IOMUX
     #error "please enable io mux module first!!"
@@ -45,6 +48,7 @@
 #define I2C_3_SDA_MUX       IOMUX_HDT_MB_FAIL_STATE_PAD
 #define I2C_3_SCL_FUN       FUN2
 #define I2C_3_SDA_FUN       FUN2
+
 #endif
 
 typedef struct
@@ -53,7 +57,7 @@ typedef struct
     u32 sclLcnt;
     u32 sclHcnt;
     u32 sdaHold;
-}I2cSpeedConfig;
+}I2cSpeedConfig; /* speed related configs */
 
 typedef struct
 {
@@ -62,8 +66,9 @@ typedef struct
 	u32 minSclLowtimeNs;
 	u32 defRisetimeNs;
 	u32 defFalltimeNs;    
-}I2cSpeedModeInfo;
+}I2cSpeedModeInfo; /* speed calculation related configs */
 
+/* info of i2c bus speed mode */
 static const I2cSpeedModeInfo speedModeInfo[I2C_SPEED_MODE_MAX] = {
 	[I2C_STANDARD_SPEED] = {
 		I2C_SPEED_STANDARD_RATE,
@@ -88,6 +93,13 @@ static const I2cSpeedModeInfo speedModeInfo[I2C_SPEED_MODE_MAX] = {
 	},
 };
 
+/**
+ * @name: I2cEnable
+ * @msg: enable or disable i2c ctrl
+ * @return {*}
+ * @param {I2cCtrl} *pCtrl
+ * @param {boolean} enable
+ */
 u32 I2cEnable(I2cCtrl *pCtrl, boolean enable)
 {
     FT_ASSERTZERONUM(pCtrl);
@@ -112,7 +124,7 @@ u32 I2cEnable(I2cCtrl *pCtrl, boolean enable)
  * I2cCalcCounts() - Convert a period to a number of IC clk cycles
  *
  * @icClk: Input clock in Hz
- * @period_ns: Period to represent, in ns
+ * @periodNs: Period to represent, in ns
  * @return calculated count
  */
 static uint32_t I2cCalcCounts(uint32_t busClk, uint32_t periodNs)
@@ -120,6 +132,14 @@ static uint32_t I2cCalcCounts(uint32_t busClk, uint32_t periodNs)
 	return DIV_ROUND_UP(busClk / 1000 * periodNs, NANO_TO_KILO);
 }
 
+/**
+ * @name: I2cCalcTiming
+ * @msg: calculate i2c bus speed parameters
+ * @return {*}
+ * @param {I2cSpeedConfig} *speedCfg
+ * @param {u32} icClk
+ * @param {u32} spkCnt
+ */
 static u32 I2cCalcTiming(I2cSpeedConfig *speedCfg, u32 icClk, u32 spkCnt)
 {
     FT_ASSERTZERONUM(speedCfg);
@@ -183,6 +203,15 @@ static u32 I2cCalcTiming(I2cSpeedConfig *speedCfg, u32 icClk, u32 spkCnt)
 	return I2C_SUCCESS;                
 }
 
+/**
+ * @name: I2cCalcBusSpeed
+ * @msg: calculate bus speed  
+ * @return {*}
+ * @param {I2cCtrl} *pCtrl
+ * @param {u32} speed
+ * @param {u32} busClk
+ * @param {I2cSpeedConfig} *speedCfg
+ */
 static u32 I2cCalcBusSpeed(I2cCtrl *pCtrl, u32 speed, u32 busClk, I2cSpeedConfig *speedCfg)
 {
     FT_ASSERTZERONUM(pCtrl && speedCfg);
@@ -214,6 +243,14 @@ static u32 I2cCalcBusSpeed(I2cCtrl *pCtrl, u32 speed, u32 busClk, I2cSpeedConfig
     return ret;
 }
 
+/**
+ * @name: I2cSetBusSpeed
+ * @msg: set i2c bus speed
+ * @return {*}
+ * @param {I2cCtrl} *pCtrl
+ * @param {u32} speed, speed mode
+ * @param {u32} busClk, bus clk
+ */
 static u32 I2cSetBusSpeed(I2cCtrl *pCtrl, u32 speed, u32 busClk)
 {
     FT_ASSERTZERONUM(pCtrl);
@@ -275,6 +312,12 @@ static u32 I2cSetBusSpeed(I2cCtrl *pCtrl, u32 speed, u32 busClk)
     return ret;
 }
 
+/**
+ * @name: I2cReset
+ * @msg: reset i2c reset
+ * @return {*}
+ * @param {I2cCtrl} *pCtrl
+ */
 u32 I2cReset(I2cCtrl *pCtrl)
 {
     FT_ASSERTZERONUM(pCtrl);
@@ -314,6 +357,12 @@ u32 I2cReset(I2cCtrl *pCtrl)
     return ret;
 }
 
+/**
+ * @name: I2cSetIoMux
+ * @msg: set io mux
+ * @return {*}
+ * @param {I2cCtrl} *pCtrl
+ */
 static void I2cSetIoMux(I2cCtrl *pCtrl)
 {
 /* set io mux for ft2000-4 */
@@ -358,6 +407,13 @@ static void I2cSetIoMux(I2cCtrl *pCtrl)
 }
 
 extern u32 I2cEnableIntr(I2cCtrl *pCtrl);
+/**
+ * @name: I2cInit
+ * @msg: init i2c ctrl in slave / master mode
+ * @return {*}
+ * @param {I2cCtrl} *pCtrl
+ * @param {const I2cConfig} *pConfig
+ */
 u32 I2cInit(I2cCtrl *pCtrl, const I2cConfig *pConfig)
 {
     FT_ASSERTZERONUM(pCtrl && pConfig);
@@ -382,6 +438,13 @@ u32 I2cInit(I2cCtrl *pCtrl, const I2cConfig *pConfig)
     return ret;
 }
 
+/**
+ * @name: I2cWaitStatus
+ * @msg: block wait stat occur
+ * @return {*}
+ * @param {I2cCtrl} *pCtrl
+ * @param {u32} statBit, stat to wait
+ */
 static u32 I2cWaitStatus(I2cCtrl *pCtrl, u32 statBit)
 {
     FT_ASSERTZERONUM(pCtrl);
@@ -396,6 +459,12 @@ static u32 I2cWaitStatus(I2cCtrl *pCtrl, u32 statBit)
     return (0 != timeout) ?I2C_SUCCESS: I2C_ERR_TIMEOUT;
 }
 
+/**
+ * @name: I2cWaitBusBusy
+ * @msg: block wait bus busy
+ * @return {*}
+ * @param {I2cCtrl} *pCtrl
+ */
 static u32 I2cWaitBusBusy(I2cCtrl *pCtrl)
 {
     FT_ASSERTZERONUM(pCtrl);
@@ -412,6 +481,13 @@ static u32 I2cWaitBusBusy(I2cCtrl *pCtrl)
     return ret;
 }
 
+/**
+ * @name: I2cSetAddr
+ * @msg: set slave addr for master i2c ctrl
+ * @return {*}
+ * @param {I2cCtrl} *pCtrl
+ * @param {u8} slaveAddr
+ */
 static void I2cSetAddr(I2cCtrl *pCtrl, u8 slaveAddr)
 {
     u32 regVal = 0;
@@ -431,6 +507,13 @@ static void I2cSetAddr(I2cCtrl *pCtrl, u8 slaveAddr)
     (void)I2cEnable(pCtrl, TRUE);
 }
 
+/**
+ * @name: I2cTransStart
+ * @msg: start i2c read/write transaction
+ * @return {*}
+ * @param {I2cCtrl} *pCtrl
+ * @param {const I2cTransPack} *pRead
+ */
 static u32 I2cTransStart(I2cCtrl *pCtrl, const I2cTransPack *pRead)
 {
     FT_ASSERTZERONUM(pCtrl && pRead);
@@ -464,6 +547,12 @@ static u32 I2cTransStart(I2cCtrl *pCtrl, const I2cTransPack *pRead)
     return ret;
 }
 
+/**
+ * @name: I2cFlushRxFifo
+ * @msg: flush rx fifo by read
+ * @return {*}
+ * @param {I2cCtrl} *pCtrl
+ */
 static void I2cFlushRxFifo(I2cCtrl *pCtrl)
 {
     FT_ASSERTVOID(pCtrl);
@@ -475,6 +564,12 @@ static void I2cFlushRxFifo(I2cCtrl *pCtrl)
     }
 }
 
+/**
+ * @name: I2cTransStop
+ * @msg: stop i2c read/write transaction
+ * @return {*}
+ * @param {I2cCtrl} *pCtrl
+ */
 static u32 I2cTransStop(I2cCtrl *pCtrl)
 {
     FT_ASSERTZERONUM(pCtrl);
@@ -507,6 +602,13 @@ static u32 I2cTransStop(I2cCtrl *pCtrl)
     return ret;
 }
 
+/**
+ * @name: I2cMasterRead
+ * @msg: trigger read transaction for master
+ * @return {*}
+ * @param {I2cCtrl} *pCtrl
+ * @param {I2cTransPack} *pRead, read buf and releated parameters
+ */
 u32 I2cMasterRead(I2cCtrl *pCtrl, I2cTransPack *pRead)
 {
     FT_ASSERTZERONUM(pCtrl && pRead);
@@ -635,6 +737,12 @@ u32 I2cMasterWrite(I2cCtrl *pCtrl, I2cTransPack *pWrite)
     return ret;    
 }
 
+/**
+ * @name: I2cDumpInfo
+ * @msg: dump i2c ctrl setting and status
+ * @return {*}
+ * @param {I2cCtrl} *pCtrl
+ */
 void I2cDumpInfo(I2cCtrl *pCtrl)
 {
     FT_ASSERTVOID(pCtrl);
