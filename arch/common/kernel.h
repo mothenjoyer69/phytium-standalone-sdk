@@ -140,6 +140,9 @@
 #define SZ_1G 0x40000000
 #define SZ_2G 0x80000000
 
+#define NANO_TO_MICRO		1000
+#define NANO_TO_KILO		1000000
+
 /**
  * upper_32_bits - return bits 32-63 of a number
  * @n: the number we're accessing

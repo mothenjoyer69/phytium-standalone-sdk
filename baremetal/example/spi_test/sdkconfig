@@ -47,7 +47,7 @@ CONFIG_USE_SPI=y
 #
 # SPI Configuration
 #
-CONFIG_ENABLE_FSPI_UART=y
+CONFIG_ENABLE_FSPI=y
 # CONFIG_SPI_POLLING_MODE is not set
 CONFIG_SPI_IRQ_MODE=y
 # end of SPI Configuration
@@ -68,7 +68,7 @@ CONFIG_USE_GPIO=y
 #
 # Gpio Configuration
 #
-CONFIG_ENABLE_F_GPIO_UART=y
+CONFIG_ENABLE_F_GPIO=y
 # end of Gpio Configuration
 
 CONFIG_USE_IOMUX=y

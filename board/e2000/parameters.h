@@ -15,7 +15,7 @@ extern "C"
 #define FT_DEV_BASE_ADDR 0x28000000
 #define FT_DEV_END_ADDR 0x2FFFFFFF
 
-/* PCI  */
+/*  PCI  */
 #define FT_PCI_CONFIG_BASEADDR 0x40000000
 #define FT_PCI_CONFIG_REG_LENGTH 0x10000000
 
@@ -25,17 +25,12 @@ extern "C"
 #define FT_PCI_MEM32_BASEADDR 0x58000000
 #define FT_PCI_MEM32_REG_LENGTH 0x27000000
 
-    // timer
-
-#define GENERIC_TIMER_CLK_FREQ 2000000
-#define GENERIC_TIMER_CLK_FREQ_KHZ 2000
-#define GENERIC_TIMER_CLK_FREQ_MHZ 48
+/* Generic Timer */
 #define GENERIC_TIMER_NS_IRQ_NUM 30
 #define GENERIC_TIMER_NS_CLK_FREQ 2000000
 #define COUNTS_PER_SECOND GENERIC_TIMER_NS_CLK_FREQ
 
-    // UART
-
+/* UART */
 #define FT_UART_NUM 4
 #define FT_UART_REG_LENGTH 0x18000
 
@@ -87,8 +82,7 @@ extern "C"
 
 #define FT_GICV3_VECTORTABLE_NUM GIC_INT_MAX_NUM
 
-    // gpio
-
+/* GPIO */
 #define GPIO0_BASE (0X28004000)
 #define GPIO1_BASE (0X28005000)
 
@@ -101,7 +95,7 @@ extern "C"
 #define F_GPIO0_INTR_IRQ (42) // gpio0 irq number
 #define F_GPIO1_INTR_IRQ (43) // gpio1 irq number
 
-    // spi
+/* SPI */
 #define FSPI0_BASE 0x2800c000
 #define FSPI1_BASE 0x28013000
 #define FSPI_FREQ 48000000
@@ -113,13 +107,7 @@ extern "C"
 #define FSPI0_IOMUX_SO_OFFSET 21
 #define FSPI0_IOMUX_SI_OFFSET 22
 
-    // iomux
-#define FIOMUX_REG_BASEADDR 0x28180200
-#define FIOMUX_REG_LENGTH (12)
-#define FIOMUX_REG_TYPE u32
-
-    // xmac
-
+/* XMAC */
 #define FT_XMAC_NUM 4
 
 #define FT_XMAC0_ID 0
@@ -163,8 +151,7 @@ extern "C"
 #define FT_XMAC3_QUEUE2_IRQ_NUM (72 + 30)
 #define FT_XMAC3_QUEUE3_IRQ_NUM (73 + 30)
 
-    // canfd
-
+/* CANFD */
 #define FCAN_REF_CLOCK 200000000
 
 #define FCAN_ARB_TSEG1_MIN 1
@@ -186,6 +173,25 @@ extern "C"
 #define FCAN_DATA_BRP_INC 1
 
 #define FT_CAN_USE_CANFD 1
+
+/* QSPI */
+#define QSPI_NUM            1U
+#define QSPI_INSTANCE       1
+#define QSPI_MAX_CS_NUM     4
+#define QSPI_BASEADDR       0x028008000
+
+#define QSPI_MEM_START_ADDR 0x0
+#define QSPI_MEM_END_ADDR   0x0FFFFFFF        /* 256MB */
+#define QSPI_MEM_START_ADDR_64 0x100000000
+#define QSPI_MEM_END_ADDR_64   0x17FFFFFFF    /* 2GB */
+
+/* hw timer and tacho */
+#define TIMER_TACHO_NUM          38
+#define TIMER_CLK_FREQ_HZ        50000000UL /* 50MHz */
+#define TIMER_TICK_PERIOD_NS     20 /* 20ns */        
+#define TIMER_TACHO_IRQ_ID(n)    (226 + (n))
+#define TIMER_TACHO_BASE_ADDR(n) (0x28054000 + 0x1000 * (n))
+
 
 #ifdef __cplusplus
 }

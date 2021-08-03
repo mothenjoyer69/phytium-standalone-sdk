@@ -4,9 +4,11 @@
 
 本项目发布了 Phytium 系列 CPU 的 BSP 源码，Baremetal 参考例程及其配置编译工具
 
-## 2. Ubuntu 20.04 x86_64 环境下使用 Standalone SDK
+## 2. 安装使用
 
-### 2.1. 选择在线方式安装 SDK
+### 2.1 Ubuntu 20.04 x86_64环境下使用Standalone SDK
+
+#### 2.1.1 选择在线方式安装SDK
 
 - 通过 Gitee 拉取 Standalone SDK 源代码
 
@@ -22,16 +24,14 @@ $ ls ./install.sh  -l
 -rwxrwxrwx 1 usr usr 6353 Jul 21 10:13 ./install.sh
 ```
 
-- 在线下载源代码和编译环境，完成 FreeRTOS SDK 安装
+- 在线下载源代码和编译环境，完成Standalone SDK安装
 
 ```
 $ ./install.sh -online
 ```
 
-- **安装完成后重启系统，生效 FreeRTOS SDK 环境**
-
-### 2.2. 选择离线方式安装 SDK
-
+- **安装完成后重启系统，生效Standalone SDK环境**
+#### 2.1.2 选择离线方式安装SDK
 - 下载[Phytium Standalone SDK](https://gitee.com/phytium_embedded/phytium-standalone-sdk)源代码
 - 下载[AARCH32](https://gitee.com/phytium_embedded/phytium-standalone-sdk/attach_files/776847/download/gcc-arm-x86_64-none-eabi-10-2020-q4-major.tar.xz)编译器
 - 下载[AARCH64](https://gitee.com/phytium_embedded/phytium-standalone-sdk/attach_files/776846/download/gcc-arm-x86_64-aarch64-none-elf-10.2-2020.11.tar.xz)编译器
@@ -44,18 +44,36 @@ $ ./install.sh -online
 $ ./install.sh
 ```
 
-- **安装完成后重启系统，生效 FreeRTOS SDK 环境**
+- **安装完成后重启系统，生效Standalone SDK环境**
 
-### 2.3 新建一个 baremetal 应用工程
+### 2.2 Kylin OS/Ubuntu 20.04 AARCH64环境下使用Standalone SDK
 
-- 复制`~/standalone-sdk/example/template`目录，作为 baremetal 应用工程
+#### 2.2.1 选择在线方式安装SDK
 
-> `*` 表示可选文件
+参考 2.1.1 选择在线方式安装SDK
 
+#### 2.2.2 选择离线方式安装SDK
+
+- 下载[Phytium Standalone SDK](https://gitee.com/phytium_embedded/phytium-standalone-sdk)源代码
+- 下载[AARCH32](https://gitee.com/phytium_embedded/phytium-standalone-sdk/attach_files/779742/download/gcc-arm-aarch64-none-eabi-10-2020-q4-major.tar.xz)编译器
+- 下载[AARCH64](https://gitee.com/phytium_embedded/phytium-standalone-sdk/attach_files/779743/download/gcc-arm-10.2-2020.11-aarch64-aarch64-none-elf.tar.xz)编译器
+
+- 解压phytium_standalone_sdk.zip为`~/standalone_sdk`（路径名可以自定义）
+- 将AARCH32、AARCH64编译器压缩包放置在`~/standalone_sdk/tools`（必须放置在tools路径下）
+- 确保install.sh有执行权限，`~/standalone_sdk`Standalone SDK安装
+```
+$ ./install.sh
+```
+
+### 2.3 新建一个baremetal应用工程
+
+- 复制`~/standalone-sdk/example/template`目录，作为baremetal应用工程
+
+>`*` 表示可选文件
 ```
 $ ls
 Kconfig       --> 应用工程配置menu文件
-Makefile      --> makefile
+Makefile      --> makefile            
 inc           --> 用户头文件*
 main.c        --> 包含main函数
 sdkconfig     --> 配置输出
@@ -63,8 +81,7 @@ sdkconfig.h   --> 配置输出
 src           --> 用户源文件*
 ```
 
-- 编译应用工程, 生成\*.bin 文件用于下载到开发板
-
+- 编译应用工程, 生成*.bin文件用于下载到开发板
 ```
 $ make
 $ ls
@@ -76,9 +93,10 @@ template.map   --> 内存布局文件
 
 ![输入图片说明](https://images.gitee.com/uploads/images/2021/0709/141655_f20b6d98_8736513.png "屏幕截图.png")
 
+
 ### 2.4 快速使用例程
 
-> ~/standalone-sdk/example/aarch32_hello_world
+>~/standalone-sdk/example/aarch32_hello_world
 
 ![输入图片说明](https://images.gitee.com/uploads/images/2021/0709/145025_398f6501_8736513.png "屏幕截图.png")
 
