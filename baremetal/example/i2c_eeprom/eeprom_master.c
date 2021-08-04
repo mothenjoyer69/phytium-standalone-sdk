@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-07-28 15:33:35
- * @LastEditTime: 2021-08-03 17:17:11
+ * @LastEditTime: 2021-08-04 08:30:32
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -118,8 +118,6 @@ u32 I2cEeMasterWrite(u32 slaveAddr, u8 offset, u8 *pBuf, u32 bufLen)
     u8 loop;
     pCtrl->prv = pEeprom;
 
-    I2C_INFO("master intr mask : 0x%x", I2cGetIntrruptMask(pCtrl));
-
     memset(&pack, 0, sizeof(pack));
     pack.slaveAddr = slaveAddr;
     pack.addrLen = 1; /* use u8 offset */
@@ -130,7 +128,6 @@ u32 I2cEeMasterWrite(u32 slaveAddr, u8 offset, u8 *pBuf, u32 bufLen)
         pack.bufLen = transSize;
         pack.inChipAddr = offset + loop * transSize;
         I2C_INFO("write %d buf 0x%x len 0x%x", loop, pack.transBuf, pack.bufLen);
-        //FtDumpHexByte(pack.transBuf, pack.bufLen);
         ret = I2cEeWriteRaw(pCtrl, &pack);
 
         if (I2C_SUCCESS != ret)
@@ -143,11 +140,9 @@ u32 I2cEeMasterWrite(u32 slaveAddr, u8 offset, u8 *pBuf, u32 bufLen)
         pack.bufLen = lastTransLen;
         pack.inChipAddr = offset + transTimes * transSize;
         I2C_INFO("write last buf 0x%x len 0x%x", pack.transBuf, pack.bufLen);
-        //FtDumpHexByte(pack.transBuf, pack.bufLen);
         ret = I2cEeWriteRaw(pCtrl, &pack);
     }
 
-    //I2C_INFO("write 0x%x len %d done!!", pBuf, bufLen);
     return ret;
 }
 

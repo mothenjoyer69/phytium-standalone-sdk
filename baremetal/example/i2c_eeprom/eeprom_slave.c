@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-07-26 16:27:32
- * @LastEditTime: 2021-08-03 09:09:37
+ * @LastEditTime: 2021-08-04 08:30:59
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -127,7 +127,6 @@ u32 I2cEeSlaveInit()
     I2cRegisterEvtCallback(pCtrl, I2C_EVT_SLAVE_WRITE_RECEIVED, I2cEeSlaveWriteReceivedCB);
     I2cRegisterEvtCallback(pCtrl, I2C_EVT_SLAVE_STOP, I2cEeSlaveStop);
 
-    I2C_INFO("slave init done, intr mask: 0x%x", I2C_READ_INTR_MASK(pCtrl));
     I2cDumpInfo(pCtrl);
 
     return ret;

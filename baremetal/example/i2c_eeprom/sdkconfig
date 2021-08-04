@@ -3,8 +3,8 @@
 # Project Configuration
 #
 CONFIG_TARGET_NAME="ft2004_baremetal"
-# CONFIG_I2C_MASTER_EEPROM is not set
-CONFIG_I2C_MASTER_SLAVE=y
+CONFIG_I2C_MASTER_EEPROM=y
+# CONFIG_I2C_MASTER_SLAVE is not set
 # end of Project Configuration
 
 #

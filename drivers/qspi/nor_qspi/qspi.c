@@ -200,7 +200,7 @@ static void NorFlashMemcpy(void *pDst, void *pSrc, size_t len)
 
 u32 NorFlashRead(QSpiCtrl *pCtrl, u32 opCode, u32 inChipAddr, u8 *pBuf, size_t len)
 {
-    QSPI_DEBUG_I("addr 0x%x, 0x%x", pCtrl, pBuf);
+    QSPI_INFO("addr 0x%x, 0x%x", pCtrl, pBuf);
     FT_ASSERTZERONUM(pCtrl && pBuf);
     u32 ret = QSPI_SUCCESS;
     u32 rdCfg = 0;
@@ -255,10 +255,10 @@ u32 NorFlashRead(QSpiCtrl *pCtrl, u32 opCode, u32 inChipAddr, u8 *pBuf, size_t l
         rdCfg |= QSPI_RD_CFG_DUMMY(0x7);
     }
 
-    QSPI_DEBUG_I("read cfg : 0x%x", rdCfg);
+    QSPI_INFO("read cfg : 0x%x", rdCfg);
     QSPI_RD_CFG_WRITE(pCtrl, rdCfg);
 
-    QSPI_DEBUG_I("copy from 0x%x to 0x%x, len 0x%x", 
+    QSPI_INFO("copy from 0x%x to 0x%x, len 0x%x", 
                 (void *)(pCtrl->config.memStart + addr),
                 pBuf,
                 len);

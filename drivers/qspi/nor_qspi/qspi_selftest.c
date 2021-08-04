@@ -26,7 +26,7 @@ void NorFlashTestInit(QSpiCtrl *pCtrl, QSpiConfig *pConfig)
     u32 ret = QSPI_SUCCESS;
 
     memset(pCtrl, 0, sizeof(QSpiCtrl));
-    QSPI_DEBUG_I("start test");
+    QSPI_INFO("start test");
     *pConfig = *NorFlashLookupConfig(id);
     ret = NorFlashInit(pCtrl, pConfig);
 }
@@ -44,37 +44,37 @@ void NorFlashReadIDTest()
 
     if (QSPI_SUCCESS != ret)
     {
-        QSPI_DEBUG_I("failed, test result 0x%x", ret);
+        QSPI_INFO("failed, test result 0x%x", ret);
     }
 
-    QSPI_DEBUG_I("Manufacturer ID: 0x%x", flashId[0]);
+    QSPI_INFO("Manufacturer ID: 0x%x", flashId[0]);
     if ((0x02 == flashId[1]) && (0x19 == flashId[2]))
     {
-        QSPI_DEBUG_I("Capcity: 256MB");
+        QSPI_INFO("Capcity: 256MB");
     }
     else if ((0x20 == flashId[1]) && (0x18 == flashId[2]))
     {
-        QSPI_DEBUG_I("Capcity: 128MB");
+        QSPI_INFO("Capcity: 128MB");
     }
     else
     {
-        QSPI_DEBUG_I("Capcity: Unkonwn");
+        QSPI_INFO("Capcity: Unkonwn");
     }
 
     if (0x00 == flashId[4])
     {
-        QSPI_DEBUG_I("Sector: 256KB");
+        QSPI_INFO("Sector: 256KB");
     }
     else if (0x01 == flashId[4])
     {
-        QSPI_DEBUG_I("Sector: 64KB");
+        QSPI_INFO("Sector: 64KB");
     }
     else
     {
-        QSPI_DEBUG_I("Sector: Unkonwn");
+        QSPI_INFO("Sector: Unkonwn");
     }
 
-    QSPI_DEBUG_I("Family Id: 0x%x", flashId[5]);     
+    QSPI_INFO("Family Id: 0x%x", flashId[5]);     
 }
 
 #define DAT_LENGTH  (256)
@@ -91,11 +91,11 @@ void NorFlashReadMemTest(boolean aligned)
 
     if (QSPI_SUCCESS != ret)
     {
-        QSPI_DEBUG_I("failed to read mem, test result 0x%x", ret);
+        QSPI_INFO("failed to read mem, test result 0x%x", ret);
         return;
     }
 
-    QSPI_DEBUG_I("read finished");
+    QSPI_INFO("read finished");
     FtDumpHexByte(rdBuf, DAT_LENGTH);
 }
 
@@ -118,11 +118,11 @@ void NorFlashReadSrTest()
     ret = NorFlashReadReg(pCtrl, QSPI_FLASH_CMD_RDSR1, &sr1Nv, sizeof(sr1Nv));
     if (QSPI_SUCCESS != ret)
     {
-        QSPI_DEBUG_I("failed to read mem, test result 0x%x", ret);
+        QSPI_INFO("failed to read mem, test result 0x%x", ret);
         return;
     }
 
-    QSPI_DEBUG_I("sr1 : 0x%x, wip: %d, blk protection: %x", 
+    QSPI_INFO("sr1 : 0x%x, wip: %d, blk protection: %x", 
                     sr1Nv,
                     (SR1NV_WIP_D & sr1Nv) ? 1 : 0,
                     (SR1NV_BP_NV & sr1Nv));
@@ -131,11 +131,11 @@ void NorFlashReadSrTest()
     ret |= NorFlashReadReg(pCtrl, QSPI_FLASH_CMD_RDSR1, &sr1Nv, sizeof(sr1Nv));
     if (QSPI_SUCCESS != ret)
     {
-        QSPI_DEBUG_I("failed to read mem, test result 0x%x", ret);
+        QSPI_INFO("failed to read mem, test result 0x%x", ret);
         return;
     }
 
-    QSPI_DEBUG_I("after disable write, sr1 : 0x%x, wip: %d, blk protection: %x", 
+    QSPI_INFO("after disable write, sr1 : 0x%x, wip: %d, blk protection: %x", 
                     sr1Nv,
                     (SR1NV_WIP_D & sr1Nv) ? 1 : 0,
                     (SR1NV_BP_NV & sr1Nv));
@@ -154,11 +154,11 @@ void NorFlashEnter4ByteMode()
     ret |= NorFlashReadReg(pCtrl, QSPI_FLASH_CMD_RDSR1, &sr1Nv, sizeof(sr1Nv));
     if (QSPI_SUCCESS != ret)
     {
-        QSPI_DEBUG_I("failed to read mem, test result 0x%x", ret);
+        QSPI_INFO("failed to read mem, test result 0x%x", ret);
         return;
     }
 
-    QSPI_DEBUG_I("sr1 : 0x%x, wip: %d, blk protection: %x", 
+    QSPI_INFO("sr1 : 0x%x, wip: %d, blk protection: %x", 
                     sr1Nv,
                     (SR1NV_WIP_D & sr1Nv) ? 1 : 0,
                     (SR1NV_BP_NV & sr1Nv));

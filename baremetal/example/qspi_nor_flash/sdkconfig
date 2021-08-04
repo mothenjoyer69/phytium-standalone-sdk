@@ -2,12 +2,7 @@
 #
 # Project Configuration
 #
-
-#
-# Template Configuration
-#
-CONFIG_TARGET_NAME="uart_irq_send"
-# end of Template Configuration
+CONFIG_TARGET_NAME="baremetal"
 # end of Project Configuration
 
 #
@@ -71,9 +66,9 @@ CONFIG_COMPILER_NO_STD_STARUP=y
 
 # CONFIG_LOG_VERBOS is not set
 # CONFIG_LOG_DEBUG is not set
-# CONFIG_LOG_INFO is not set
+CONFIG_LOG_INFO=y
 # CONFIG_LOG_WARN is not set
-CONFIG_LOG_ERROR=y
+# CONFIG_LOG_ERROR is not set
 # CONFIG_LOG_NONE is not set
 
 #

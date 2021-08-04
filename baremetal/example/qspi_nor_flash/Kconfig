@@ -1,14 +1,11 @@
 mainmenu "Phytium Baremetal Configuration"
 
 menu "Project Configuration"
-	menu "Template Configuration"
-	
 		config TARGET_NAME
 			string "Build Target Name"
-			default "baremetal_nor_flash"
+			default "baremetal"
 			help
 				Build Target name for the demo
-	endmenu
 endmenu
 
 source "$(STANDALONE_SDK_ROOT)/Kconfig"

@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-07-20 08:13:49
- * @LastEditTime: 2021-07-26 13:52:11
+ * @LastEditTime: 2021-08-04 08:38:05
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -35,8 +35,8 @@ extern "C"
 
 #define QSPI_DEBUG_TAG "QSPI"
 #define QSPI_ERROR(format, ...)   FT_DEBUG_PRINT_E(QSPI_DEBUG_TAG, format, ##__VA_ARGS__)
-#define QSPI_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(QSPI_DEBUG_TAG, format, ##__VA_ARGS__)
-#define QSPI_DEBUG_D(format, ...) FT_DEBUG_PRINT_D(QSPI_DEBUG_TAG, format, ##__VA_ARGS__)
+#define QSPI_INFO(format, ...) FT_DEBUG_PRINT_I(QSPI_DEBUG_TAG, format, ##__VA_ARGS__)
+#define QSPI_DEBUG(format, ...) FT_DEBUG_PRINT_D(QSPI_DEBUG_TAG, format, ##__VA_ARGS__)
 
 /* QSPI Trasnfer mode */
 typedef enum

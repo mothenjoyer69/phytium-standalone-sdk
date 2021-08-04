@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-07-26 16:27:51
- * @LastEditTime: 2021-08-03 18:23:16
+ * @LastEditTime: 2021-08-04 08:31:13
  * @Description:  This files is for i2c ctrl function implementation
  * 
  * @Modify History: 

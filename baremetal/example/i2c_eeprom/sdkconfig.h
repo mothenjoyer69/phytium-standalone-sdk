@@ -4,8 +4,8 @@
 /* Project Configuration */
 
 #define CONFIG_TARGET_NAME "ft2004_baremetal"
-/* CONFIG_I2C_MASTER_EEPROM is not set */
-#define CONFIG_I2C_MASTER_SLAVE
+#define CONFIG_I2C_MASTER_EEPROM
+/* CONFIG_I2C_MASTER_SLAVE is not set */
 /* end of Project Configuration */
 
 /* Board Setting */
