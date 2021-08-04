@@ -4,7 +4,7 @@
  # SPDX-License-Identifier: Apache-2.0.
  # 
  # @Date: 2021-07-02 10:54:34
- # @LastEditTime: 2021-07-22 15:21:23
+ # @LastEditTime: 2021-08-04 09:32:17
  # @Description:  This files is for 
  # 
  # @Modify History: 
@@ -13,7 +13,7 @@
 ### 
 #!/bin/sh
 
-version=v0.0.5
+version=v0.0.7
 branch=master
 git add .
 git tag -a $version -m "Release $version"

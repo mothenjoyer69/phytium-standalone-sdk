@@ -4,13 +4,42 @@
  * SPDX-License-Identifier: Apache-2.0.
  *
  * @Date: 2021-07-22 10:58:10
- * @LastEditTime: 2021-08-02 10:30:01
+ * @LastEditTime: 2021-08-04 09:35:23
  * @Description:  This files is for
  *
  * @Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
 -->
+
+# Phytium Standalone SDK v0.0.7 ChangeLog
+
+Change Log sinc v0.0.6
+
+## board
+
+- add ft2004 io mux parameters
+
+## common
+
+- support delay sleep by ms and us
+
+## configs
+
+- add default configs for supported platform 
+
+## drivers
+
+- add i2c drivers
+- add qspi drivers
+- add timer & tacho drivers
+
+## example
+
+- add i2c eeprom master example
+- add qspi nor flash example
+- add timer example for e2000
+
 
 # Phytium Standalone SDK v0.0.6 ChangeLog
 
