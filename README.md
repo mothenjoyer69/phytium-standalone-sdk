@@ -1,8 +1,11 @@
 # Phytium-Standalone-SDK
 
+---
 ## 1. 介绍
 
 本项目发布了 Phytium 系列 CPU 的 BSP 源码，Baremetal 参考例程及其配置编译工具
+
+---
 
 ## 2. 安装使用
 
@@ -103,6 +106,8 @@ template.map   --> 内存布局文件
 
 ![输入图片说明](https://images.gitee.com/uploads/images/2021/0709/145025_398f6501_8736513.png "屏幕截图.png")
 
+---
+
 ## 3. SDK 源代码结构
 
 ```
@@ -156,10 +161,49 @@ template.map   --> 内存布局文件
     ├── README.md
     ├── gcc-arm-10.2-2020.11-x86_64-aarch64-none-elf
 ```
+---
 
-## 4. 驱动描述
+## 4. 硬件平台
 
-## 5. 硬件平台
+### 4.1 FT2000-4
+
+FT-2000/4 是一款面向桌面应用的高性能通用 4 核处理器。每 2 个核构成 1
+个处理器核簇（Cluster），并共享 L2 Cache。主要技术特征如下：
+
+- 兼容 ARM v8 64 位指令系统，兼容 32 位指令
+- 支持单精度、双精度浮点运算指令
+- 支持 ASIMD 处理指令
+- 集成 2 个 DDR4 通道，可对 DDR 存储数据进行实时加密
+- 集成 34 Lane PCIE3.0 接口：2 个 X16（每个可拆分成 2 个 X8），2 个 X1
+- 集成 2 个 GMAC，RGMII 接口，支持 10/100/1000 自适应
+- 集成 1 个 SD 卡控制器，兼容 SD 2.0 规范
+- 集成 1 个 HDAudio，支持音频输出，可同时支持最多 4 个 Codec
+- 集成 SM2、SM3、SM4 模块
+- 集成 4 个 UART，1 个 LPC，32 个 GPIO，4 个 I2C，1 个 QSPI，2 个通
+  用 SPI，2 个 WDT，16 个外部中断（和 GPIO 共用 IO）
+- 集成温度传感器
+
+---
+
+## 5. 支持情况
+
+### 5.1 外设驱动支持情况
+
+| Hardware Interface   | Platform Supported | Platform Developing | Component |
+| -------- | -------- | ----- | ----- | ---------------------- |
+|  Generic Intrrupt Controller v3  | FT2000-4/E2000  |   | gic/gicv3  | 
+|  Generic Timer | FT2000-4/E2000  |   | generic_timer |
+|  UART (PrimeCell PL011) | FT2000-4/E2000  |   | usart/pl011_uart  | 
+|  10/100/1000MB-ETHERNET  |  FT2000-4  | E2000  |  eth/f_xmac  |
+|  CAN | FT2000-4 | E2000 | can/ft_can |
+|  GPIO |  FT2000-4/E2000 |  | gpio/f_gpio | 
+|  I2C  |  FT2000-4 | E2000  | i2c/dw_i2c  |
+|  IOMUX | FT2000-4/E2000  |   | iomux/f_iomux  | 
+|  QSPI (Nor Flash)  | FT2000-4  | E2000  | qspi/nor_qspi  |
+|  SPI | FT2000-4  | E2000 | spi/f_spi |
+|  TIMER & TACHO | E2000 |   | timer/hw_timer_tacho  |
+
+---
 
 ## 6. 参考资源
 
