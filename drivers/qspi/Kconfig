@@ -1,0 +1,4 @@
+config USE_NOR_QSPI
+    bool
+    prompt "Use Nor-Flash"
+    default n

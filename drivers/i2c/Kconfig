@@ -1,0 +1,4 @@
+config USE_DW_I2C
+    bool
+    prompt "Use DW I2C"
+    default n

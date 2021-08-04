@@ -27,6 +27,8 @@ chmod +x $PROFILE_PATH
 
 if [ $(arch) != x86_64 ] && [$(arch) != aarch64]; then
     echo "[1]: Failed for Non Support Environment !!! "
+else
+    echo "[1]: Platform "$(arch)
 fi
 
 # get absoulte path of script
@@ -76,8 +78,8 @@ if [ $(arch) == x86_64 ]; then
 fi
 
 if [ $(arch) == aarch64 ]; then
-    echo "[4]: Failed AARCH64 Environment do not Support Online Install!!!"
-    exit 
+    AARCH32_URL=https://gitee.com/phytium_embedded/phytium-standalone-sdk/attach_files/779742/download/gcc-arm-aarch64-none-eabi-10-2020-q4-major.tar.xz
+    AARCH64_URL=https://gitee.com/phytium_embedded/phytium-standalone-sdk/attach_files/779743/download/gcc-arm-10.2-2020.11-aarch64-aarch64-none-elf.tar.xz
 fi
 
 # cc package name

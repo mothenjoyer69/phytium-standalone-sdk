@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-06-21 14:10:59
- * @LastEditTime: 2021-06-24 13:26:56
+ * @LastEditTime: 2021-08-03 17:09:54
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -29,8 +29,6 @@ extern "C"
     u32 GenericTimerFrequecy(void);
     u64 GenericTimerRead(void);
     void GenericTimerCompare(u32 interval);
-    void Aarch32Delay(u32 ms);
-    void Aarch32Udelay(u32 us);
 
 #ifdef __cplusplus
 }

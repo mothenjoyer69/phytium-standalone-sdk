@@ -39,7 +39,7 @@
 
 /* SPI Configuration */
 
-#define CONFIG_ENABLE_FSPI_UART
+#define CONFIG_ENABLE_FSPI
 /* CONFIG_SPI_POLLING_MODE is not set */
 #define CONFIG_SPI_IRQ_MODE
 /* end of SPI Configuration */
@@ -56,7 +56,7 @@
 
 /* Gpio Configuration */
 
-#define CONFIG_ENABLE_F_GPIO_UART
+#define CONFIG_ENABLE_F_GPIO
 /* end of Gpio Configuration */
 #define CONFIG_USE_IOMUX
 

@@ -12,9 +12,12 @@
 # ----- ------     --------    --------------------------------------
 #
 
-.PHONY: menuconfig oldconfig alldefconfig savedefconfig lddefconfig
+.PHONY: menuconfig oldconfig alldefconfig savedefconfig lddefconfig genconfig
 menuconfig:
 	$(STANDALONE_DIR)/lib/Kconfiglib/menuconfig.py
+	$(STANDALONE_DIR)/lib/Kconfiglib/genconfig.py
+
+genconfig:
 	$(STANDALONE_DIR)/lib/Kconfiglib/genconfig.py
 
 # backup current configs

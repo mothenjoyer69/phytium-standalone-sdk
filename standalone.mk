@@ -15,7 +15,6 @@ endif
 
 ##########################arch####################################
 ifdef CONFIG_TARGET_ARMV8_AARCH64
-
 	SRC_DIR += $(CUR_DIR)/arch/armv8/aarch64 \
 				$(CUR_DIR)/arch/armv8/aarch64/gcc
 	INC_DIR += $(CUR_DIR)/arch/armv8/aarch64/gcc \
@@ -23,18 +22,10 @@ ifdef CONFIG_TARGET_ARMV8_AARCH64
 endif #CONFIG_TARGET_ARMV8_AARCH64
 
 ifdef CONFIG_TARGET_ARMV8_AARCH32
-
-
 	SRC_DIR += $(CUR_DIR)/arch/armv8/aarch32 \
 				$(CUR_DIR)/arch/armv8/aarch32/gcc
 	INC_DIR += $(CUR_DIR)/arch/armv8/aarch32/gcc \
 				$(CUR_DIR)/arch/armv8/aarch32
-
-	ifdef CONFIG_TARGET_AARCH32_QEMU
-		SRC_DIR += $(CUR_DIR)/arch/armv8/aarch32/platform/qemu
-		INC_DIR += $(CUR_DIR)/arch/armv8/aarch32/platform/qemu
-	endif #CONFIG_TARGET_AARCH32_QEMU
-
 endif #CONFIG_TARGET_ARMV8_AARCH32
 
 ifdef CONFIG_TARGET_ARMV7
@@ -57,59 +48,44 @@ endif
 
 ##########################drivers####################################
 # gic
-
 ifdef CONFIG_EBABLE_GICV3
+	ifdef CONFIG_TARGET_ARMV8_AARCH64
+		SRC_DIR += $(CUR_DIR)/drivers/gic/gicv3_arrch64
+		INC_DIR += $(CUR_DIR)/drivers/gic/gicv3_arrch64
+	endif 
 
-ifdef CONFIG_TARGET_ARMV8_AARCH64
-	SRC_DIR += $(CUR_DIR)/drivers/gic/gicv3_arrch64
-	INC_DIR += $(CUR_DIR)/drivers/gic/gicv3_arrch64
-endif 
-
-ifdef CONFIG_TARGET_ARMV8_AARCH32
-	SRC_DIR += $(CUR_DIR)/drivers/gic/gicv3_arrch32
-	INC_DIR += $(CUR_DIR)/drivers/gic/gicv3_arrch32
-endif #CONFIG_TARGET_ARMV8_AARCH32
-
+	ifdef CONFIG_TARGET_ARMV8_AARCH32
+		SRC_DIR += $(CUR_DIR)/drivers/gic/gicv3_arrch32
+		INC_DIR += $(CUR_DIR)/drivers/gic/gicv3_arrch32
+	endif #CONFIG_TARGET_ARMV8_AARCH32
 endif
 
 # timer
-INC_DIR += $(CUR_DIR)/drivers/timer
-ifdef CONFIG_ENABLE_QEMU_GTIMER
-SRC_DIR += $(CUR_DIR)/drivers/timer/qemu_gtimer
+ifdef CONFIG_ENABLE_TIMER_TACHO
+	SRC_DIR += $(CUR_DIR)/drivers/timer/hw_timer_tacho
+	INC_DIR += $(CUR_DIR)/drivers/timer/hw_timer_tacho
 endif
 
-# spi
-ifdef CONFIG_USE_SPI
-SRC_DIR += $(CUR_DIR)/drivers/spi
-endif #CONFIG_USE_SPI
-
 # qspi
-ifdef CONFIG_USE_QSPI
-SRC_DIR += $(CUR_DIR)/drivers/qspi
+ifdef CONFIG_USE_NOR_QSPI
+	SRC_DIR += $(CUR_DIR)/drivers/qspi/nor_qspi
+	INC_DIR += $(CUR_DIR)/drivers/qspi/nor_qspi
 endif #CONFIG_USE_QSPI
 
 # usart
-
 ifdef CONFIG_ENABLE_Pl011_UART
-SRC_DIR += $(CUR_DIR)/drivers/usart/pl011_uart
-INC_DIR += $(CUR_DIR)/drivers/usart/pl011_uart
+	SRC_DIR += $(CUR_DIR)/drivers/usart/pl011_uart
+	INC_DIR += $(CUR_DIR)/drivers/usart/pl011_uart
 endif #CONFIG_ENABLE_Pl011_UART
 
-ifdef CONFIG_ENABLE_QEMU_UART
-	SRC_DIR += $(CUR_DIR)/drivers/usart/qemu_uart
-	INC_DIR += $(CUR_DIR)/drivers/usart/qemu_uart
-endif #CONFIG_ENABLE_QEMU_UART
-
-
 # gpio
-
-ifdef CONFIG_ENABLE_F_GPIO_UART
+ifdef CONFIG_ENABLE_F_GPIO
 	SRC_DIR += $(CUR_DIR)/drivers/gpio/f_gpio
 	INC_DIR += $(CUR_DIR)/drivers/gpio/f_gpio
 endif
 
 # spi
-ifdef CONFIG_ENABLE_FSPI_UART
+ifdef CONFIG_ENABLE_FSPI
 	SRC_DIR += $(CUR_DIR)/drivers/spi/f_spi
 	INC_DIR += $(CUR_DIR)/drivers/spi/f_spi
 endif
@@ -121,7 +97,6 @@ ifdef CONFIG_ENABLE_FIOMUX
 endif
 
 # eth
-
 ifdef CONFIG_ENABLE_F_XMAC
 	SRC_DIR += $(CUR_DIR)/drivers/eth/f_xmac
 	INC_DIR += $(CUR_DIR)/drivers/eth/f_xmac
@@ -131,4 +106,10 @@ endif
 ifdef CONFIG_ENABLE_F_CAN
 	SRC_DIR += $(CUR_DIR)/drivers/can/ft_can
 	INC_DIR += $(CUR_DIR)/drivers/can/ft_can
+endif
+
+# i2c
+ifdef CONFIG_USE_DW_I2C
+	SRC_DIR += $(CUR_DIR)/drivers/i2c/dw_i2c
+	INC_DIR += $(CUR_DIR)/drivers/i2c/dw_i2c	
 endif

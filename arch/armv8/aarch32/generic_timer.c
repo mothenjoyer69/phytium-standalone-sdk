@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-06-21 14:11:09
- * @LastEditTime: 2021-06-24 13:41:24
+ * @LastEditTime: 2021-08-03 17:09:34
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -91,26 +91,4 @@ u64 GenericTimerRead(void)
 void GenericTimerCompare(u32 interval)
 {
     aarch32_cntp_tval_set(interval);
-}
-
-void Aarch32Delay(u32 ms)
-{
-    u64 current = GenericTimerRead();
-    u64 condition = current + GENERIC_TIMER_CLK_FREQ_KHZ * ms;
-
-    while (condition > current)
-    {
-        current = GenericTimerRead();
-    }
-}
-
-void Aarch32Udelay(u32 us)
-{
-    u64 current = GenericTimerRead();
-    u64 condition = current + GENERIC_TIMER_CLK_FREQ_MHZ * us;
-
-    while (condition > current)
-    {
-        current = GenericTimerRead();
-    }
 }

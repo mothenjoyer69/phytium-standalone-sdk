@@ -88,5 +88,26 @@ config USE_CAN
         source "$(STANDALONE_DIR)/drivers/can/Kconfig"
     endif
 
+config USE_I2C
+    bool
+    prompt "Use I2C"
+    default n
+    help
+        Include I2C modules and enable I2C
+
+    if USE_I2C
+        source "$(STANDALONE_DIR)/drivers/i2c/Kconfig"
+    endif
+
+config USE_TIMER
+    bool
+    prompt "Use Timer"
+    default n
+    help
+        Include Timer modules and enable Timer
+
+    if USE_TIMER
+        source "$(STANDALONE_DIR)/drivers/timer/Kconfig"
+    endif
 
 endmenu

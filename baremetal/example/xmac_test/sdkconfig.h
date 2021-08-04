@@ -33,9 +33,7 @@
 
 /* SPI Configuration */
 
-#define CONFIG_ENABLE_FSPI_UART
-/* CONFIG_SPI_POLLING_MODE is not set */
-#define CONFIG_SPI_IRQ_MODE
+/* CONFIG_ENABLE_FSPI_UART is not set */
 /* end of SPI Configuration */
 /* CONFIG_USE_QSPI is not set */
 #define CONFIG_USE_GIC
@@ -50,13 +48,13 @@
 
 /* Gpio Configuration */
 
-#define CONFIG_ENABLE_F_GPIO_UART
+/* CONFIG_ENABLE_F_GPIO_UART is not set */
 /* end of Gpio Configuration */
 #define CONFIG_USE_IOMUX
 
 /* IOMUX Configuration */
 
-#define CONFIG_ENABLE_FIOMUX
+/* CONFIG_ENABLE_FIOMUX is not set */
 /* end of IOMUX Configuration */
 #define CONFIG_USE_ETH
 
@@ -65,6 +63,8 @@
 #define CONFIG_ENABLE_F_XMAC
 /* end of eth Configuration */
 /* CONFIG_USE_CAN is not set */
+/* CONFIG_USE_I2C is not set */
+/* CONFIG_USE_TIMER is not set */
 /* end of Components Configuration */
 /* end of Board Setting */
 
@@ -95,13 +95,10 @@
 
 /* Library Configuration */
 
-/* CONFIG_USE_NOSTD_LIBC is not set */
 #define CONFIG_USE_LIBC
 /* end of Library Configuration */
 
 /* Third-Party Configuration */
 
-/* CONFIG_USE_COREMARK is not set */
-/* end of Third-Party Configuration */
 
 #endif
