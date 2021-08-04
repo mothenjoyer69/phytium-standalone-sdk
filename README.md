@@ -190,7 +190,7 @@ FT-2000/4 是一款面向桌面应用的高性能通用 4 核处理器。每 2 �
 ### 5.1 外设驱动支持情况
 
 | Hardware Interface   | Platform Supported | Platform Developing | Component |
-| -------- | -------- | ----- | ----- | ---------------------- |
+| -------- | -------- | ----- | ----- | 
 |  Generic Intrrupt Controller v3  | FT2000-4/E2000  |   | gic/gicv3  | 
 |  Generic Timer | FT2000-4/E2000  |   | generic_timer |
 |  UART (PrimeCell PL011) | FT2000-4/E2000  |   | usart/pl011_uart  | 
