@@ -29,6 +29,7 @@ $ ls ./install.sh  -l
 ```
 $ ./install.sh -online
 ```
+![输入图片说明](https://images.gitee.com/uploads/images/2021/0804/094253_5eb385be_8736513.png "屏幕截图.png")
 
 - **安装完成后重启系统，生效Standalone SDK环境**
 #### 2.1.2 选择离线方式安装SDK
@@ -43,6 +44,8 @@ $ ./install.sh -online
 ```
 $ ./install.sh
 ```
+
+![输入图片说明](https://images.gitee.com/uploads/images/2021/0804/094231_497c9ef2_8736513.png "屏幕截图.png")
 
 - **安装完成后重启系统，生效Standalone SDK环境**
 
