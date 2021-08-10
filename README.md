@@ -1,5 +1,7 @@
 # Phytium-Standalone-SDK
 
+ **v0.0.7** 
+ 
 ---
 ## 1. 介绍
 
@@ -191,16 +193,16 @@ FT-2000/4 是一款面向桌面应用的高性能通用 4 核处理器。每 2 �
 
 | Hardware Interface   | Platform Supported | Platform Developing | Component |
 | -------- | -------- | ----- | ----- | 
-|  Generic Intrrupt Controller v3  | FT2000-4/E2000  |   | gic/gicv3  | 
-|  Generic Timer | FT2000-4/E2000  |   | generic_timer |
-|  UART (PrimeCell PL011) | FT2000-4/E2000  |   | usart/pl011_uart  | 
-|  10/100/1000MB-ETHERNET  |  FT2000-4  | E2000  |  eth/f_xmac  |
-|  CAN | FT2000-4 | E2000 | can/ft_can |
-|  GPIO |  FT2000-4/E2000 |  | gpio/f_gpio | 
-|  I2C  |  FT2000-4 | E2000  | i2c/dw_i2c  |
-|  IOMUX | FT2000-4/E2000  |   | iomux/f_iomux  | 
-|  QSPI (Nor Flash)  | FT2000-4  | E2000  | qspi/nor_qspi  |
-|  SPI | FT2000-4  | E2000 | spi/f_spi |
+|  Generic Intrrupt Controller v3  | FT2000/4<br>E2000  |   | gic/gicv3  | 
+|  Generic Timer | FT2000/4<br>E2000  |   | generic_timer |
+|  UART (PrimeCell PL011) | FT2000/4<br>E2000  |   | usart/pl011_uart  | 
+|  10/100/1000MB-ETHERNET  |  FT2000/4  | E2000  |  eth/f_xmac  |
+|  CAN | FT2000/4 | E2000 | can/ft_can |
+|  GPIO |  FT2000/4<br>E2000 |  | gpio/f_gpio | 
+|  I2C  |  FT2000/4 | E2000  | i2c/dw_i2c  |
+|  IOMUX | FT2000/4<br>E2000  |   | iomux/f_iomux  | 
+|  QSPI (Nor Flash)  | FT2000/4  | E2000  | qspi/nor_qspi  |
+|  SPI | FT2000/4  | E2000 | spi/f_spi |
 |  TIMER & TACHO | E2000 |   | timer/hw_timer_tacho  |
 
 ---
@@ -212,6 +214,7 @@ FT-2000/4 是一款面向桌面应用的高性能通用 4 核处理器。每 2 �
 - Programmer Guide for ARMv8-A
 - ARM System Developers Guide Designing and Optimizing System Software
 - FT-2000／4 软件编程手册-V1.4
+- D2000 软件编程手册-V1.0
 - Bare-metal programming for ARM —— A hands-on guide
 - Using the GNU Compiler Collection
 - Using ld, The GNU Linker
