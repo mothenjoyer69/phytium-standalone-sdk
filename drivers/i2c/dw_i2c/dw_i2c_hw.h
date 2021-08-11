@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-07-26 16:27:42
- * @LastEditTime: 2021-08-03 17:18:22
+ * @LastEditTime: 2021-08-04 11:44:20
  * @Description:  This files is for low-level ctrl of i2c functions
  * 
  * @Modify History: 
@@ -181,7 +181,7 @@ extern "C"
  * @param {u32} reg_offset   定时器的寄存器的偏移
  * @return {u32} 寄存器参数
  */
-#define I2C_READ_REG32(pCtrl, reg_offset) FtIn32(I2C_BASE_ADDR(pCtrl) + (u32)reg_offset)
+#define I2C_READ_REG32(pCtrl, reg_offset) FtIn32(I2C_BASE_ADDR(pCtrl) + (u32)(reg_offset))
 
 /**
  * @name: I2C_WRITE_REG32
@@ -191,7 +191,7 @@ extern "C"
  * @param {u32} reg_value    写入寄存器参数
  * @return {void}
  */
-#define I2C_WRITE_REG32(pCtrl, reg_offset, reg_value) FtOut32(I2C_BASE_ADDR(pCtrl) + (u32)reg_offset, (u32)reg_value)
+#define I2C_WRITE_REG32(pCtrl, reg_offset, reg_value) FtOut32(I2C_BASE_ADDR(pCtrl) + (u32)(reg_offset), (u32)(reg_value))
 
 #define I2C_ENABLE(pCtrl, regVal) I2C_WRITE_REG32(pCtrl, I2C_ENABLE_OFFSET, (regVal))
 #define I2C_ENABLE_STAT(pCtrl)  I2C_READ_REG32(pCtrl, I2C_ENABLE_STATUS_OFFSET)

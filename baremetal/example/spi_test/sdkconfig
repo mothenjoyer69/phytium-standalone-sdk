@@ -37,6 +37,7 @@ CONFIG_USE_MMU=y
 #
 CONFIG_TARGET_F2000_4=y
 # CONFIG_TARGET_E2000 is not set
+# CONFIG_TARGET_D2000 is not set
 # end of Board Configuration
 
 #
@@ -48,8 +49,8 @@ CONFIG_USE_SPI=y
 # SPI Configuration
 #
 CONFIG_ENABLE_FSPI=y
-# CONFIG_SPI_POLLING_MODE is not set
-CONFIG_SPI_IRQ_MODE=y
+CONFIG_SPI_POLLING_MODE=y
+# CONFIG_SPI_IRQ_MODE is not set
 # end of SPI Configuration
 
 # CONFIG_USE_QSPI is not set
@@ -81,6 +82,9 @@ CONFIG_ENABLE_FIOMUX=y
 
 # CONFIG_USE_ETH is not set
 # CONFIG_USE_CAN is not set
+# CONFIG_USE_I2C is not set
+# CONFIG_USE_TIMER is not set
+# CONFIG_USE_SDMMC is not set
 # end of Components Configuration
 # end of Board Setting
 
@@ -106,8 +110,8 @@ CONFIG_LOG_VERBOS=y
 #
 # GNU linker
 #
-# CONFIG_E2000_FT2004_AARCH32_RAM_LD is not set
-CONFIG_E2000_FT20004_AARCH64_RAM_LD=y
+# CONFIG_AARCH32_RAM_LD is not set
+CONFIG_AARCH64_RAM_LD=y
 # CONFIG_QEMU_AARCH32_RAM_LD is not set
 # CONFIG_USER_DEFINED_LD is not set
 # end of GNU linker
@@ -116,12 +120,9 @@ CONFIG_E2000_FT20004_AARCH64_RAM_LD=y
 #
 # Library Configuration
 #
-# CONFIG_USE_NOSTD_LIBC is not set
 CONFIG_USE_LIBC=y
 # end of Library Configuration
 
 #
 # Third-Party Configuration
 #
-# CONFIG_USE_COREMARK is not set
-# end of Third-Party Configuration

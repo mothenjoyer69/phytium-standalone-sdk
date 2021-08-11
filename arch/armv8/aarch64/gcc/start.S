@@ -67,7 +67,7 @@ master_cpu:
 	/* configure stack */
 	adrp	x0, stack_top	// Address of 4KB page at a PC-relative offset
 magic_label:				// Why do we need this label to let GDB step continually?
-	mov	sp, x0				// sp = stack_top (align with 4KB page)
+    mov	sp, x0				// sp = stack_top (align with 4KB page)
 
     /* Start copying data */
     ldr x0, =_rom_end

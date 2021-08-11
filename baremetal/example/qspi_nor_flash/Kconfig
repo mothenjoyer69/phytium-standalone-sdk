@@ -1,11 +1,26 @@
 mainmenu "Phytium Baremetal Configuration"
 
 menu "Project Configuration"
-		config TARGET_NAME
-			string "Build Target Name"
-			default "baremetal"
-			help
-				Build Target name for the demo
+	config TARGET_NAME
+		string "Build Target Name"
+		default "baremetal"
+		help
+			Build Target name for the demo
+
+	choice QSPI_TEST_ITME
+		prompt "QSPI Test Item"
+		default QSPI_READ_ID
+
+		config QSPI_READ_ID
+			bool
+			prompt "Read Nor Flash ID"
+		config QSPI_READ_SR
+			bool
+			prompt "Read Nor Flash Status Register"
+		config QSPI_READ_MEM
+			bool
+			prompt "Read Nor Flash Memory"
+	endchoice # QSPI_TEST_ITME	
 endmenu
 
 source "$(STANDALONE_SDK_ROOT)/Kconfig"

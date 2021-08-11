@@ -1,6 +1,6 @@
 
 menu "Gpio Configuration"
-    config ENABLE_F_GPIO_UART
+    config ENABLE_F_GPIO
         bool
         prompt "Use F_GPIO"
         default n

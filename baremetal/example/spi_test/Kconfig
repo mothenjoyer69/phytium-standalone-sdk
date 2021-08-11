@@ -15,14 +15,14 @@ menu "Project Configuration"
 	endmenu
 
 	menu "Baremetal config"
-		choice
-		prompt "choice spi modle"
-		default SPI_DEMO_POLL
-		config SPI_DEMO_POLL
-			bool " spi use poll "
+		choice SPI_DEMO
+			prompt "choice spi modle"
+			default SPI_DEMO_POLL
+			config SPI_DEMO_POLL
+				bool "spi use poll"
 
-		config SPI_DEMO_IRQ
-			bool " spi use irq "
+			config SPI_DEMO_IRQ
+				bool "spi use irq"
 
 		endchoice
 	endmenu 

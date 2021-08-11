@@ -7,25 +7,11 @@ export USR_SRC_DIR  ?= . \
 export USR_INC_DIR  ?= . \
 					   ./inc
 
-# 定义不同平台的默认配置文件
-ifeq ($(MAKECMDGOALS),config_ft2004_aarch32)
-export DEF_KCONFIG=ft2004_aarch32_defconfig
-endif
-
-ifeq ($(MAKECMDGOALS),config_ft2004_aarch64)
-export DEF_KCONFIG=ft2004_aarch64_defconfig
-endif
-
-ifeq ($(MAKECMDGOALS),config_e2000_aarch32)
-export DEF_KCONFIG=e2000_aarch32_defconfig
-endif
-
-ifeq ($(MAKECMDGOALS),config_e2000_aarch64)
-export DEF_KCONFIG=e2000_aarch64_defconfig
-endif
-
 # 用户定义的编译目标文件上传路径 
-USR_BOOT_DIR		?= /mnt/d/tftboot/
+USR_BOOT_DIR  ?= /mnt/d/tftboot/
+
+# 设置启动镜像名
+BOOT_IMG_NAME ?= baremetal
 
 # 指定编译freertos项目使用的makefile
 include $(STANDALONE_SDK_ROOT)/make/build_baremetal.mk
@@ -33,10 +19,4 @@ include $(STANDALONE_SDK_ROOT)/make/build_baremetal.mk
 # 完成编译
 boot:
 	make
-	@cp ./$(CONFIG_TARGET_NAME).bin $(USR_BOOT_DIR)
-
-# 加载默认配置，然后生成sdkconfig.h文件，最后清空之前的编译输出
-config_ft2004_aarch32: lddefconfig genconfig clean
-config_ft2004_aarch64: lddefconfig genconfig clean
-config_e2000_aarch32: lddefconfig genconfig clean
-config_e2000_aarch64: lddefconfig genconfig clean
+	@cp ./$(CONFIG_TARGET_NAME).elf $(USR_BOOT_DIR)/$(BOOT_IMG_NAME).elf

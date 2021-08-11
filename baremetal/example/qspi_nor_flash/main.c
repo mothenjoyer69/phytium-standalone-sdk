@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-07-09 08:08:39
- * @LastEditTime: 2021-08-03 18:28:14
+ * @LastEditTime: 2021-08-11 08:51:51
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -20,14 +20,22 @@
 #error "Please include nor qspi componet first!!"
 #endif
 
-extern void NorFlashReadIDTest();
-extern void NorFlashReadMemTest();
-extern void NorFlashReadSrTest();
 int main()
 {
+#ifdef CONFIG_QSPI_READ_ID
+    extern void NorFlashReadIDTest();
     NorFlashReadIDTest();
-    NorFlashReadMemTest(FALSE);
+#endif
+
+#ifdef CONFIG_QSPI_READ_SR
+    extern void NorFlashReadSrTest();
     NorFlashReadSrTest();
+#endif
+
+#ifdef CONFIG_QSPI_READ_MEM
+    extern void NorFlashReadMemTest();
+    NorFlashReadMemTest(FALSE);
+#endif
 
     printf("test finish\r\n");
     return 0;

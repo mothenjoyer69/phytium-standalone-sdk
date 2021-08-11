@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-07-13 13:40:05
- * @LastEditTime: 2021-07-23 15:14:03
+ * @LastEditTime: 2021-08-09 15:17:50
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -16,7 +16,7 @@
 #include "timer_tacho.h"
 
 #define MAX_32_VAL GENMASK(31, 0)
-#define MAX_64_VAL GENMASK64(63, 0)
+#define MAX_64_VAL GENMASK_ULL(63, 0)
 
 typedef struct
 {
@@ -38,19 +38,19 @@ static const u32 timerId = 0;
 void CycCmpHandler(void *pPara)
 {
     TimerTachoCtrl *pCtrl = (TimerTachoCtrl *)pPara;
-    printf("cyc cmp intr, timer id: ", pCtrl->Config.Id);
+    printf("cyc cmp intr, timer id: %d", pCtrl->Config.Id);
 }
 
 void OnceCmpHandler(void *pPara)
 {
     TimerTachoCtrl *pCtrl = (TimerTachoCtrl *)pPara;
-    printf("once cmp intr, timer id: ", pCtrl->Config.Id);    
+    printf("once cmp intr, timer id: %d", pCtrl->Config.Id);    
 }
 
 void RolloverHandler(void *pPara)
 {
     TimerTachoCtrl *pCtrl = (TimerTachoCtrl *)pPara;
-    printf("roll over cmp intr, timer id: ", pCtrl->Config.Id);      
+    printf("roll over cmp intr, timer id: %d", pCtrl->Config.Id);      
 }
 
 void TimerFunctionTest(const TimerTestConfigs *pTest)

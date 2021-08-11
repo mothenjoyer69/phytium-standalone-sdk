@@ -54,8 +54,8 @@ extern "C"
 #define FT_UART3_IRQ_NUM (88 + 30)
 #define FT_UART3_CLK_FREQ_HZ 100000000
 
-#define FT_STDOUT_base_address FT_UART1_BASE_ADDR
-#define FT_STDIN_base_address FT_UART1_BASE_ADDR
+#define FT_STDOUT_BASE_ADDR FT_UART1_BASE_ADDR
+#define FT_STDIN_BASE_ADDR FT_UART1_BASE_ADDR
 
 /****** GIC v3  *****/
 #define FT_GICV3_INSTANCES_NUM 1U

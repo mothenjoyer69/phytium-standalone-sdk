@@ -3,7 +3,10 @@
 
 /* Project Configuration */
 
-#define CONFIG_TARGET_NAME "baremetal"
+#define CONFIG_TARGET_NAME "ft2004_baremetal_a32"
+#define CONFIG_QSPI_READ_ID
+/* CONFIG_QSPI_READ_SR is not set */
+/* CONFIG_QSPI_READ_MEM is not set */
 /* end of Project Configuration */
 
 /* Board Setting */
@@ -22,6 +25,7 @@
 
 #define CONFIG_TARGET_F2000_4
 /* CONFIG_TARGET_E2000 is not set */
+/* CONFIG_TARGET_D2000 is not set */
 /* end of Board Configuration */
 
 /* Components Configuration */
@@ -43,6 +47,7 @@
 /* CONFIG_USE_CAN is not set */
 /* CONFIG_USE_I2C is not set */
 /* CONFIG_USE_TIMER is not set */
+/* CONFIG_USE_SDMMC is not set */
 /* end of Components Configuration */
 /* end of Board Setting */
 
@@ -64,8 +69,8 @@
 
 /* GNU linker */
 
-#define CONFIG_E2000_FT2004_AARCH32_RAM_LD
-/* CONFIG_E2000_FT20004_AARCH64_RAM_LD is not set */
+#define CONFIG_AARCH32_RAM_LD
+/* CONFIG_AARCH64_RAM_LD is not set */
 /* CONFIG_QEMU_AARCH32_RAM_LD is not set */
 /* CONFIG_USER_DEFINED_LD is not set */
 /* end of GNU linker */

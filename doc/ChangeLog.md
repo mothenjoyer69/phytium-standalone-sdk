@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  *
  * @Date: 2021-07-22 10:58:10
- * @LastEditTime: 2021-08-04 09:35:23
+ * @LastEditTime: 2021-08-11 10:09:46
  * @Description:  This files is for
  *
  * @Modify History:
@@ -12,7 +12,24 @@
  * ----- ------     --------    --------------------------------------
 -->
 
-# Phytium Standalone SDK v0.0.7 ChangeLog
+# Phytium Standalone SDK v0.0.8 ChangeLog
+
+Change Log since v0.0.7
+
+## board
+
+- support D2000
+- add D2000 AARCH32/AARCH64 deconfigs
+
+## drivers
+
+- add sdci for D2000/FT2000-4
+- add mci for E2000 (to do)
+- fix timer & tacho review issues
+
+## make
+
+- support switch platform
 
 Change Log sinc v0.0.6
 

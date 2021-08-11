@@ -34,7 +34,6 @@
 .section .Startup_Aarch32, "a"
 .global Startup_Aarch32  
 Startup_Aarch32:
-#ifndef CONFIG_TARGET_AARCH32_QEMU
     .long 0xd5384240 	/* mrs	x0, currentel                      */
     .long 0xd342fc00 	/* lsr	x0, x0, #2                         */
     .long 0x92400400 	/* and	x0, x0, #0x3                       */
@@ -111,7 +110,6 @@ el2_mode:
     .long 0xd51c4020 	/* msr	elr_el2, x0                        */
     .long 0xd69f03e0 	/* eret                                    */
 el1_mode:
-#endif
 
 .global RST_Handler
 RST_Handler:

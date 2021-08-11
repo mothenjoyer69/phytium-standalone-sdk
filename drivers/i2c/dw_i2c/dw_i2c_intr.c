@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-07-26 16:27:59
- * @LastEditTime: 2021-08-03 17:29:20
+ * @LastEditTime: 2021-08-06 16:42:41
  * @Description:  This files is for intrrupt function of i2c ctrl
  * 
  * @Modify History: 
@@ -244,7 +244,7 @@ u32 I2cEnableIntr(I2cCtrl *pCtrl)
     /* disable all i2c irq */
     I2C_CLEAR_ALL_IRQ(pCtrl);
 
-    /* umask timer irq */
+    /* umask i2c irq */
     ArmGicRedistAddressSet(0, GICV3_RD_BASEADDRESS + 0, 0);
     InterruptInit(GICV3_BASEADDRESS, 0);
     InterruptSetPriority(pConfig->irqNum, pConfig->irqPrority);

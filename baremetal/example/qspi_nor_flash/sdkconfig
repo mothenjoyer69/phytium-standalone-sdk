@@ -2,7 +2,10 @@
 #
 # Project Configuration
 #
-CONFIG_TARGET_NAME="baremetal"
+CONFIG_TARGET_NAME="ft2004_baremetal_a32"
+CONFIG_QSPI_READ_ID=y
+# CONFIG_QSPI_READ_SR is not set
+# CONFIG_QSPI_READ_MEM is not set
 # end of Project Configuration
 
 #
@@ -25,6 +28,7 @@ CONFIG_USE_MMU=y
 #
 CONFIG_TARGET_F2000_4=y
 # CONFIG_TARGET_E2000 is not set
+# CONFIG_TARGET_D2000 is not set
 # end of Board Configuration
 
 #
@@ -49,6 +53,7 @@ CONFIG_ENABLE_Pl011_UART=y
 # CONFIG_USE_CAN is not set
 # CONFIG_USE_I2C is not set
 # CONFIG_USE_TIMER is not set
+# CONFIG_USE_SDMMC is not set
 # end of Components Configuration
 # end of Board Setting
 
@@ -74,8 +79,8 @@ CONFIG_LOG_INFO=y
 #
 # GNU linker
 #
-CONFIG_E2000_FT2004_AARCH32_RAM_LD=y
-# CONFIG_E2000_FT20004_AARCH64_RAM_LD is not set
+CONFIG_AARCH32_RAM_LD=y
+# CONFIG_AARCH64_RAM_LD is not set
 # CONFIG_QEMU_AARCH32_RAM_LD is not set
 # CONFIG_USER_DEFINED_LD is not set
 # end of GNU linker

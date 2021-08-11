@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  *
  * @Date: 2021-04-07 09:53:30
- * @LastEditTime: 2021-08-03 16:42:25
+ * @LastEditTime: 2021-08-09 18:22:18
  * @Description:  This files is for error code functions
  *
  * @Modify History:
@@ -47,6 +47,9 @@ typedef enum
     ErrCan,
     ErrBspQSpi,
     ErrBspI2c,    
+    ErrBspSdci,
+    ErrBspMci,
+
     ErrBspModMaxMask = 255
 } FtErrCodeBspMask;
 

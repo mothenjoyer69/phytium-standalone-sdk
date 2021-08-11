@@ -86,15 +86,23 @@
 
 #define DIV_ROUND_UP(n, d) (((n) + (d)-1) / (d))
 
-#define BIT(nr) (1UL << (nr))
-#define BIT_ULL(nr) (1ULL << (nr))
-#define BIT_MASK(nr) (1UL << ((nr) % BITS_PER_LONG))
-#define BIT_WORD(nr) ((nr) / BITS_PER_LONG)
-#define BIT_ULL_MASK(nr) (1ULL << ((nr) % BITS_PER_LONG_LONG))
-#define BIT_ULL_WORD(nr) ((nr) / BITS_PER_LONG_LONG)
-#define BITS_PER_BYTE 8
-#define BITS_TO_LONGS(nr) DIV_ROUND_UP(nr, BITS_PER_BYTE * sizeof(long))
-#define BITS_PER_LONG 32
+#if defined(__aarch64__)
+	#define BITS_PER_LONG 		64
+#else
+	#define BITS_PER_LONG 		32
+#endif
+
+#ifndef BITS_PER_LONG_LONG
+#define BITS_PER_LONG_LONG 		64
+#endif
+
+#define BIT(nr)			(1UL << (nr))
+#define BIT_ULL(nr)		(1ULL << (nr))
+#define BIT_MASK(nr)		(1UL << ((nr) % BITS_PER_LONG))
+#define BIT_WORD(nr)		((nr) / BITS_PER_LONG)
+#define BIT_ULL_MASK(nr)	(1ULL << ((nr) % BITS_PER_LONG_LONG))
+#define BIT_ULL_WORD(nr)	((nr) / BITS_PER_LONG_LONG)
+#define BITS_PER_BYTE		8
 
 /*
  * Create a contiguous bitmask starting at bit position @l and ending at
@@ -102,12 +110,11 @@
  * GENMASK_ULL(39, 21) gives us the 64bit vector 0x000000ffffe00000.
  */
 #define GENMASK(h, l) \
-	(((~0UL) << (l)) & (~0UL >> (BITS_PER_LONG - 1 - (h))))
+	(((~0UL) - (1UL << (l)) + 1) & (~0UL >> (BITS_PER_LONG - 1 - (h))))
 
-/* 64 bit */
-#define BITS_PER_LONG64 	64
-#define GENMASK64(h, l) \
-	(((~0ULL) - (1ULL << (l)) + 1) & (~0ULL >> (BITS_PER_LONG64 - 1 - (h))))
+#define GENMASK_ULL(h, l) \
+	(((~0ULL) - (1ULL << (l)) + 1) & \
+	 (~0ULL >> (BITS_PER_LONG_LONG - 1 - (h))))
 
 #define SZ_1 0x00000001
 #define SZ_2 0x00000002
@@ -149,20 +156,20 @@
 #define NANO_TO_KILO		1000000
 
 /**
- * upper_32_bits - return bits 32-63 of a number
+ * UPPER_32_BITS - return bits 32-63 of a number
  * @n: the number we're accessing
  *
  * A basic shift-right of a 64- or 32-bit quantity.  Use this to suppress
  * the "right shift count >= width of type" warning when that quantity is
  * 32-bits.
  */
-#define upper_32_bits(n) ((uint32_t)(((n) >> 16) >> 16))
+#define UPPER_32_BITS(n) ((uint32_t)(((n) >> 16) >> 16))
 
 /**
- * lower_32_bits - return bits 0-31 of a number
+ * LOWER_32_BITS - return bits 0-31 of a number
  * @n: the number we're accessing
  */
-#define lower_32_bits(n) ((uint32_t)((n)&0xffffffff))
+#define LOWER_32_BITS(n) ((uint32_t)((n)&0xffffffff))
 #define IS_ALIGNED(x, a) (((x) & ((typeof(x))(a)-1)) == 0)
 
 #ifndef __aligned

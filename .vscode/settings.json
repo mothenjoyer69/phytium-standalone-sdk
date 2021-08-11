@@ -56,6 +56,14 @@
         "swap.h": "c",
         "xiosbase": "c",
         "ft_can_hw.h": "c",
-        "ios": "c"
+        "ios": "c",
+        "sdci_hw.h": "c",
+        "sdci_host.h": "c",
+        "sdci_cmd.h": "c",
+        "vector": "c",
+        "rope": "c",
+        "limits": "c",
+        "ranges": "c",
+        "mci_hw.h": "c"
     }
 }

@@ -110,4 +110,15 @@ config USE_TIMER
         source "$(STANDALONE_DIR)/drivers/timer/Kconfig"
     endif
 
+config USE_SDMMC
+    bool
+    prompt "Use SD/MMC"
+    default n
+    help
+        Include SD/MMC modules and enable Timer
+
+    if USE_SDMMC
+        source "$(STANDALONE_DIR)/drivers/sdmmc/Kconfig"
+    endif
+
 endmenu

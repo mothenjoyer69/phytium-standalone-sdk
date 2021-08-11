@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-07-14 09:36:56
- * @LastEditTime: 2021-07-16 14:03:18
+ * @LastEditTime: 2021-08-09 15:17:54
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -68,7 +68,7 @@ void TimerStop(TimerTachoCtrl *pCtrl)
     else
     {
         /* for tacho mode and capture mode */
-        RegVal &= (~TIMER_REG_ENABLE) && (~TACHO_REG_CAP_IN_ENABLE);
+        RegVal &= (~TIMER_REG_ENABLE) & (~TACHO_REG_CAP_IN_ENABLE);
     }
     
     TIMER_CTRL_WRITE(pCtrl, RegVal);
@@ -109,8 +109,8 @@ u32 TimerSetPeriod64(TimerTachoCtrl *pCtrl, u64 ticks)
         return TIMER_INVALID_PARM;
     }    
 
-    lowCmp = (u32)(GENMASK64(31, 0) & ticks);
-    upCmp  = (u32)((GENMASK64(63, 32) & ticks) >> 32);
+    lowCmp = (u32)(GENMASK_ULL(31, 0) & ticks);
+    upCmp  = (u32)((GENMASK_ULL(63, 32) & ticks) >> 32);
 
     /* MUST write low 32 bit first !!! */
     TIMER_CMPL_WRITE(pCtrl, lowCmp);

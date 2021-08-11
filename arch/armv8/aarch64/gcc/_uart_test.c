@@ -1,3 +1,17 @@
+/*
+ * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ *  
+ * SPDX-License-Identifier: Apache-2.0.
+ * 
+ * @Date: 2021-08-06 08:05:34
+ * @LastEditTime: 2021-08-11 09:42:53
+ * @Description:  This files is for 
+ * 
+ * @Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
+ */
+#include "kernel.h"
 #include "ft_types.h"
 #include "ft_io.h"
 #include "aarch64.h"

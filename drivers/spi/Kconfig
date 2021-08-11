@@ -1,11 +1,11 @@
 
 menu "SPI Configuration"
-    config ENABLE_FSPI_UART
+    config ENABLE_FSPI
         bool
         prompt "Use FSPI uart"
         default n
 
-    if ENABLE_FSPI_UART
+    if ENABLE_FSPI
         choice
             prompt "SPI Work Mode Selection"
             optional

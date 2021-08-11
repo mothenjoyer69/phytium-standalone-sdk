@@ -46,6 +46,11 @@ ifdef CONFIG_TARGET_E2000
 	INC_DIR += $(CUR_DIR)/board/e2000
 endif
 
+ifdef CONFIG_TARGET_D2000
+	SRC_DIR += $(CUR_DIR)/board/d2000
+	INC_DIR += $(CUR_DIR)/board/d2000
+endif
+
 ##########################drivers####################################
 # gic
 ifdef CONFIG_EBABLE_GICV3
@@ -112,4 +117,16 @@ endif
 ifdef CONFIG_USE_DW_I2C
 	SRC_DIR += $(CUR_DIR)/drivers/i2c/dw_i2c
 	INC_DIR += $(CUR_DIR)/drivers/i2c/dw_i2c	
+endif
+
+# sdmmc
+ifdef CONFIG_USE_F_SDCI
+	SRC_DIR += $(CUR_DIR)/drivers/sdmmc/f_sdci
+	INC_DIR += $(CUR_DIR)/drivers/sdmmc/f_sdci
+endif
+
+# mci
+ifdef CONFIG_USE_F_MCI
+	SRC_DIR += $(CUR_DIR)/drivers/sdmmc/f_mci
+	INC_DIR += $(CUR_DIR)/drivers/sdmmc/f_mci
 endif

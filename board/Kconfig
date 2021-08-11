@@ -10,6 +10,8 @@ menu "Board Configuration"
             bool "FT2000-4"
         config TARGET_E2000
             bool "E2000"
+        config TARGET_D2000
+            bool "D2000"
     endchoice # BUILD_TARGET_CHIP_TYPE
 
 endmenu

@@ -86,8 +86,8 @@
 
 /* GNU linker */
 
-#define CONFIG_E2000_FT2004_AARCH32_RAM_LD
-/* CONFIG_E2000_FT20004_AARCH64_RAM_LD is not set */
+#define CONFIG_AARCH32_RAM_LD
+/* CONFIG_AARCH64_RAM_LD is not set */
 /* CONFIG_QEMU_AARCH32_RAM_LD is not set */
 /* CONFIG_USER_DEFINED_LD is not set */
 /* end of GNU linker */

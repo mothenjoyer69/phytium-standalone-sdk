@@ -1,0 +1,33 @@
+mainmenu "Phytium Baremetal Configuration"
+
+menu "Project Configuration"
+	config TARGET_NAME
+		string "Build Target Name"
+		default "baremetal"
+		help
+			Build Target name for the demo
+	
+	choice SDCI_TEST_ITME
+		prompt "SDCI Test Item"
+		default DISCOVER_SD_CARD
+
+		config DISCOVER_SD_CARD
+			bool
+			prompt "Discover Card"
+
+		config WRITE_READ_SD_CARD
+			bool
+			prompt "Write Card then Read Out"
+
+		config WRITE_READ_SD_CARD_IN_LOOP
+			bool
+			prompt "Write Card and Read Out in Loop"
+						
+		config SDCI_CARD_REMOVE_EVT
+			bool
+			prompt "Card Remove Intrrupt"
+
+	endchoice # SDCI_TEST_ITME	
+endmenu
+
+source "$(STANDALONE_SDK_ROOT)/Kconfig"

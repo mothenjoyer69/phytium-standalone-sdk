@@ -29,7 +29,6 @@ extern "C"
 
 /* Generic Timer */
 #define GENERIC_TIMER_NS_IRQ_NUM 30
-#define COUNTS_PER_SECOND GENERIC_TIMER_CLK_FREQ
 
 /* UART */
 #define FT_UART_NUM 4
@@ -55,8 +54,8 @@ extern "C"
 #define FT_UART3_IRQ_NUM 41
 #define FT_UART3_CLK_FREQ_HZ 48000000
 
-#define FT_STDOUT_base_address FT_UART1_BASE_ADDR
-#define FT_STDIN_base_address FT_UART1_BASE_ADDR
+#define FT_STDOUT_BASE_ADDR FT_UART1_BASE_ADDR
+#define FT_STDIN_BASE_ADDR FT_UART1_BASE_ADDR
 
 /* GIC v3 */
 #define ARM_GIC_NR_IRQS 1024
@@ -284,6 +283,25 @@ typedef enum
 #define I2C_3_INTR_IRQ      47   
 
 #define I2C_REF_CLK_HZ      48000000    /* 48MHz */
+
+/* SDCI */
+typedef enum
+{
+    SDCI_HOST_INSTANCE_0 = 0,
+
+    SDCI_HOST_INSTANCE_NUM
+}SdciHostInstance;
+
+#define SDCI_HOST_0_BASEADDR    0x28207C00
+
+#define SDCI_HOST_0_DMA_INTR_IRQ    52
+#define SDCI_HOST_0_CMD_INTR_IRQ    53
+#define SDCI_HOST_0_ERR_INTR_IRQ    54
+
+#define SDCI_CLK_FREQ_HZ            600000000 /* 600 MHz */
+#define SDCI_SEN_DEBNCE             10000000 /* 10 MHz */
+#define SDCI_CMD_TIMEOUT            10000000 /* 1s */
+#define SDCI_DATA_TIMEOUT           40000000 /* 4S */
 
 #ifdef __cplusplus
 }

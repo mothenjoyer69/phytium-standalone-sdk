@@ -37,3 +37,17 @@ savedefconfig:
 lddefconfig:
 	cp $(STANDALONE_DIR)/configs/$(DEF_KCONFIG) ./$(KCONFIG_CONFIG) -f
 	@echo "get default configs at " $(STANDALONE_DIR)/configs/$(DEF_KCONFIG)
+
+# load default configs，then generate sdkconfig.h, and clean build targets
+# support platform
+#	FT2000/4 AARCH32/AARCH64
+# 	D2000 AARCH32/AARCH64
+#	E2000 AARCH32/AARCH64
+.PHONY: config_ft2004_aarch32 config_ft2004_aarch64 config_e2000_aarch32 config_e2000_aarch64 config_d2000_aarch32 config_d2000_aarch64
+
+config_ft2004_aarch32: lddefconfig genconfig clean
+config_ft2004_aarch64: lddefconfig genconfig clean
+config_e2000_aarch32: lddefconfig genconfig clean
+config_e2000_aarch64: lddefconfig genconfig clean
+config_d2000_aarch32: lddefconfig genconfig clean
+config_d2000_aarch64: lddefconfig genconfig clean
