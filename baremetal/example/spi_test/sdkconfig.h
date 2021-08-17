@@ -10,8 +10,8 @@
 
 /* Baremetal config */
 
-/* CONFIG_SPI_DEMO_POLL is not set */
-#define CONFIG_SPI_DEMO_IRQ
+#define CONFIG_SPI_DEMO_POLL
+/* CONFIG_SPI_DEMO_IRQ is not set */
 /* end of Baremetal config */
 /* end of Project Configuration */
 
@@ -67,9 +67,7 @@
 /* end of IOMUX Configuration */
 /* CONFIG_USE_ETH is not set */
 /* CONFIG_USE_CAN is not set */
-/* CONFIG_USE_I2C is not set */
-/* CONFIG_USE_TIMER is not set */
-/* CONFIG_USE_SDMMC is not set */
+/* CONFIG_USE_PCIE is not set */
 /* end of Components Configuration */
 /* end of Board Setting */
 

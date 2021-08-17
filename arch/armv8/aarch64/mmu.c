@@ -162,6 +162,7 @@ static u64 *CalculatePteIndex(u64 addr, unsigned int level)
 
 static void SetPteTableDesc(u64 *pte, u64 *table, unsigned int level)
 {
+	(void)level;
 	/* Point pte to new table */
 	*pte = PTE_TABLE_DESC | (u64)table;
 }
@@ -328,7 +329,6 @@ static void SetupPageTables(void)
 
 static void EnableMmuEl1()
 {
-	u64 val;
 
 	/* Set MAIR, TCR and TBBR registers */
 	__asm__ volatile("msr mair_el1, %0"
@@ -359,7 +359,6 @@ static void EnableMmuEl1()
 int MmuInit()
 {
 	u64 val;
-	unsigned int idx, flags = 0;
 
 	/* Current MMU code supports only EL1 */
 	__asm__ volatile("mrs %0, CurrentEL"

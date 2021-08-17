@@ -1,8 +1,9 @@
 # Phytium-Standalone-SDK
 
- **v0.0.8** [ReleaseNote](./doc/ChangeLog.md)
+**v0.0.9** [ReleaseNote](./doc/ChangeLog.md)
 
 ---
+
 ## 1. 介绍
 
 本项目发布了 Phytium 系列 CPU 的 BSP 源码，Baremetal 参考例程及其配置编译工具
@@ -11,9 +12,9 @@
 
 ## 2. 安装使用
 
-### 2.1 Ubuntu 20.04 x86_64环境下使用Standalone SDK
+### 2.1 Ubuntu 20.04 x86_64 环境下使用 Standalone SDK
 
-#### 2.1.1 选择在线方式安装SDK
+#### 2.1.1 选择在线方式安装 SDK
 
 - 通过 Gitee 拉取 Standalone SDK 源代码
 
@@ -29,15 +30,18 @@ $ ls ./install.sh  -l
 -rwxrwxrwx 1 usr usr 6353 Jul 21 10:13 ./install.sh
 ```
 
-- 在线下载源代码和编译环境，完成Standalone SDK安装
+- 在线下载源代码和编译环境，完成 Standalone SDK 安装
 
 ```
 $ ./install.sh -online
 ```
+
 ![输入图片说明](https://images.gitee.com/uploads/images/2021/0804/094253_5eb385be_8736513.png "屏幕截图.png")
 
-- **安装完成后重启系统，生效Standalone SDK环境**
-#### 2.1.2 选择离线方式安装SDK
+- **安装完成后重启系统，生效 Standalone SDK 环境**
+
+#### 2.1.2 选择离线方式安装 SDK
+
 - 下载[Phytium Standalone SDK](https://gitee.com/phytium_embedded/phytium-standalone-sdk)源代码
 - 下载[AARCH32](https://gitee.com/phytium_embedded/phytium-standalone-sdk/attach_files/776847/download/gcc-arm-x86_64-none-eabi-10-2020-q4-major.tar.xz)编译器
 - 下载[AARCH64](https://gitee.com/phytium_embedded/phytium-standalone-sdk/attach_files/776846/download/gcc-arm-x86_64-aarch64-none-elf-10.2-2020.11.tar.xz)编译器
@@ -52,38 +56,40 @@ $ ./install.sh
 
 ![输入图片说明](https://images.gitee.com/uploads/images/2021/0804/094231_497c9ef2_8736513.png "屏幕截图.png")
 
-- **安装完成后重启系统，生效Standalone SDK环境**
+- **安装完成后重启系统，生效 Standalone SDK 环境**
 
-### 2.2 Kylin OS/Ubuntu 20.04 AARCH64环境下使用Standalone SDK
+### 2.2 Kylin OS/Ubuntu 20.04 AARCH64 环境下使用 Standalone SDK
 
-#### 2.2.1 选择在线方式安装SDK
+#### 2.2.1 选择在线方式安装 SDK
 
-参考 2.1.1 选择在线方式安装SDK
+参考 2.1.1 选择在线方式安装 SDK
 
-#### 2.2.2 选择离线方式安装SDK
+#### 2.2.2 选择离线方式安装 SDK
 
 - 下载[Phytium Standalone SDK](https://gitee.com/phytium_embedded/phytium-standalone-sdk)源代码
 - 下载[AARCH32](https://gitee.com/phytium_embedded/phytium-standalone-sdk/attach_files/779742/download/gcc-arm-aarch64-none-eabi-10-2020-q4-major.tar.xz)编译器
 - 下载[AARCH64](https://gitee.com/phytium_embedded/phytium-standalone-sdk/attach_files/779743/download/gcc-arm-10.2-2020.11-aarch64-aarch64-none-elf.tar.xz)编译器
 
-- 解压phytium_standalone_sdk.zip为`~/standalone_sdk`（路径名可以自定义）
-- 将AARCH32、AARCH64编译器压缩包放置在`~/standalone_sdk/tools`（必须放置在tools路径下）
-- 确保install.sh有执行权限，`~/standalone_sdk`Standalone SDK安装
+- 解压 phytium_standalone_sdk.zip 为`~/standalone_sdk`（路径名可以自定义）
+- 将 AARCH32、AARCH64 编译器压缩包放置在`~/standalone_sdk/tools`（必须放置在 tools 路径下）
+- 确保 install.sh 有执行权限，`~/standalone_sdk`Standalone SDK 安装
+
 ```
 $ ./install.sh
 ```
 
-### 2.3 新建一个baremetal应用工程
+### 2.3 新建一个 baremetal 应用工程
 
 #### 2.3.1 选择工程模板
 
-- 复制`~/standalone-sdk/example/template`目录，作为baremetal应用工程
+- 复制`~/standalone-sdk/example/template`目录，作为 baremetal 应用工程
 
->`*` 表示可选文件
+> `*` 表示可选文件
+
 ```
 $ ls
 Kconfig       --> 应用工程配置menu文件
-Makefile      --> makefile            
+Makefile      --> makefile
 inc           --> 用户头文件*
 main.c        --> 包含main函数
 sdkconfig     --> 配置输出
@@ -91,9 +97,10 @@ sdkconfig.h   --> 配置输出
 src           --> 用户源文件*
 ```
 
-#### 2.3.2 选择目标平台 
+#### 2.3.2 选择目标平台
 
 - 切换目标平台, e.g `FT2000/4 AARCH32`, 加载默认配置
+
 ```
 make config_ft2004_aarch32
 ```
@@ -103,6 +110,7 @@ make config_ft2004_aarch32
 > 使用`D2000`作为目标编译平台，通过`make config_d2000_aarch32`和`make config_d2000_aarch64`加载默认配置
 
 - 编译应用工程, 生成`*.bin`文件用于下载到开发板
+
 ```
 $ make
 $ ls
@@ -116,34 +124,36 @@ template.map   --> 内存布局文件
 
 ### 2.4 快速使用例程
 
->~/standalone-sdk/example/aarch32_hello_world
+> ~/standalone-sdk/example/aarch32_hello_world
 
 ![输入图片说明](https://images.gitee.com/uploads/images/2021/0709/145025_398f6501_8736513.png "屏幕截图.png")
 
 ### 2.5 下载镜像跳转启动
 
-#### 2.5.1 在host侧（Ubuntu 20.04）配置tftp服务
+#### 2.5.1 在 host 侧（Ubuntu 20.04）配置 tftp 服务
 
--  在开发环境`host`侧安装`tftp`服务
+- 在开发环境`host`侧安装`tftp`服务
+
 ```
 sudo apt-get install tftp-hpa tftpd-hpa
 sudo apt-get install xinetd
 ```
 
-- 新建tftboot目录, `/mnt/d/tftboot`, 确保tftboot目录有执行权限`chmod 777 /**/tftboot`
+- 新建 tftboot 目录, `/mnt/d/tftboot`, 确保 tftboot 目录有执行权限`chmod 777 /**/tftboot`
 
-- 配置主机tftpboot服务, 新建并配置文件`/etc/xinetd.d/tftp`
+- 配置主机 tftpboot 服务, 新建并配置文件`/etc/xinetd.d/tftp`
+
 ```
 # /etc/xinetd.d/tftp
 
 server tftp
-{ 
+{
   socket_type = dgram
   protocol = udp
   wait = yes
   user = root
   server =  /usr/sbin/in.tftpd
-  server_args = -s /mnt/d/tftboot 
+  server_args = -s /mnt/d/tftboot
   disable = no
   per_source = 11
   cps = 100 2
@@ -152,37 +162,43 @@ server tftp
 ```
 
 - 启动主机`tftp`服务，生成默认配置
+
 ```
 $ sudo service tftpd-hpa start
 ```
 
 - 修改主机`tftp`配置，指向`tftboot`目录
-修改/etc/default/tftpd-hpa
+  修改/etc/default/tftpd-hpa
+
 ```
 $ sudo nano /etc/default/tftpd-hpa
 # /etc/default/tftpd-hpa
 
 TFTP_USERNAME="tftp"
 TFTP_DIRECTORY="/mnt/d/tftboot"
-TFTP_ADDRESS=":69" 
+TFTP_ADDRESS=":69"
 TFTP_OPTIONS="-l -c -s"
 ```
 
 - 重启主机`tftp`服务
+
 ```
 $ sudo service tftpd-hpa restart
 ```
 
 - 测试主机`tftp`服务的可用性
-> 登录`tftp`服务，获取`tftboot`目录下的一个文件
+  > 登录`tftp`服务，获取`tftboot`目录下的一个文件
+
 ```
 $ tftp 192.168.4.50
 tftp> get test1234
 tftp> q
 ```
-#### 2.5.2 配置开发板ip，连通host下载启动镜像
+
+#### 2.5.2 配置开发板 ip，连通 host 下载启动镜像
 
 - 将`BIN`文件或者`ELF`文件复制到`tftpboot`目录
+
 ```
 $ cp ./baremetal.bin /mnt/d/tftboot
 ```
@@ -192,13 +208,14 @@ $ cp ./baremetal.elf /mnt/d/tftboot
 ```
 
 - 连通开发板串口，进入`u-boot`界面，配置开发板`ip`，`host`侧`ip`和网关地址
+
 ```
-# setenv ipaddr 192.168.4.20  
-# setenv serverip 192.168.4.50 
+# setenv ipaddr 192.168.4.20
+# setenv serverip 192.168.4.50
 # setenv gatewayip 192.168.4.1
 ```
 
->镜像启动的地址为`0x80100000`, 对于`BIN`文件，需要直接加载到`0x80100000`，对于`ELF`文件，启动地址会自动获取，需要加载到`DRAM`中一段可用的地址，这里选择`0x90100000`
+> 镜像启动的地址为`0x80100000`, 对于`BIN`文件，需要直接加载到`0x80100000`，对于`ELF`文件，启动地址会自动获取，需要加载到`DRAM`中一段可用的地址，这里选择`0x90100000`
 
 - 支持使用以下几种方式跳转启动
 - 1. `AARCH32/AARCH64`支持加载`BIN`文件到启动地址，刷新缓存后，通过`go`命令跳转启动
@@ -213,7 +230,7 @@ $ cp ./baremetal.elf /mnt/d/tftboot
 
 ```
 # tftpboot 0x90100000 baremetal.bin
-# bootelf -p 0x90100000 
+# bootelf -p 0x90100000
 ```
 
 ---
@@ -267,6 +284,7 @@ $ cp ./baremetal.elf /mnt/d/tftboot
     ├── README.md
     ├── gcc-arm-10.2-2020.11-x86_64-aarch64-none-elf
 ```
+
 ---
 
 ## 4. 硬件平台
@@ -300,7 +318,7 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 - 集成 1 个 SD 卡控制器，兼容 SD 2.0 规范
 - 集成 1 个 HDAudio，支持音频输出，可同时支持最多 4 个 Codec
 - 集成 SM2、SM3、SM4、SM9 模块
-- 集成 4 个 UART，1 个 LPC，32 个 GPIO，4 个 I2C，1 个 QSPI，2 个通用 SPI，2 个 WDT，16 个外部中断（和 GPIO 共用 IO） 
+- 集成 4 个 UART，1 个 LPC，32 个 GPIO，4 个 I2C，1 个 QSPI，2 个通用 SPI，2 个 WDT，16 个外部中断（和 GPIO 共用 IO）
 - 集成 2 个温度传感器
 
 ---
@@ -309,20 +327,21 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 
 ### 5.1 外设驱动支持情况
 
-| Hardware Interface   | Platform Supported | Platform Developing | Component |
-| -------- | -------- | ----- | ----- | 
-|  Generic Intrrupt Controller v3  | FT2000/4<br>E2000<br>D2000  |   | gic/gicv3  | 
-|  Generic Timer | FT2000/4<br>E2000<br>D2000  |   | generic_timer |
-|  UART (PrimeCell PL011) | FT2000/4<br>E2000<br>D2000  |   | usart/pl011_uart  | 
-|  10/100/1000MB-ETHERNET  |  FT2000/4  | E2000  |  eth/f_xmac  |
-|  CAN | FT2000/4 | E2000 | can/ft_can |
-|  GPIO |  FT2000/4<br>E2000<br>D2000 |  | gpio/f_gpio | 
-|  I2C  |  FT2000/4<br>D2000 | E2000  | i2c/dw_i2c  |
-|  IOMUX | FT2000/4<br>D2000  |   | iomux/f_iomux  | 
-|  QSPI (Nor Flash)  | FT2000/4<br>D2000  | E2000  | qspi/nor_qspi  |
-|  SPI | FT2000/4<br>D2000  | E2000 | spi/f_spi |
-|  TIMER & TACHO | E2000 |   | timer/hw_timer_tacho  |
-|  SDCI | FT2000/4<br>D2000 | E2000 | sdmmc/f_sdci  |
+| Hardware Interface             | Platform Supported         | Platform Developing | Component            |
+| ------------------------------ | -------------------------- | ------------------- | -------------------- |
+| Generic Intrrupt Controller v3 | FT2000/4<br>E2000<br>D2000 |                     | gic/gicv3            |
+| Generic Timer                  | FT2000/4<br>E2000<br>D2000 |                     | generic_timer        |
+| UART (PrimeCell PL011)         | FT2000/4<br>E2000<br>D2000 |                     | usart/pl011_uart     |
+| 10/100/1000MB-ETHERNET         | FT2000/4                   | E2000               | eth/f_xmac           |
+| CAN                            | FT2000/4                   | E2000               | can/ft_can           |
+| GPIO                           | FT2000/4<br>E2000<br>D2000 |                     | gpio/f_gpio          |
+| I2C                            | FT2000/4<br>D2000          | E2000               | i2c/dw_i2c           |
+| IOMUX                          | FT2000/4<br>D2000          |                     | iomux/f_iomux        |
+| QSPI (Nor Flash)               | FT2000/4<br>D2000          | E2000               | qspi/nor_qspi        |
+| SPI                            | FT2000/4<br>D2000          | E2000               | spi/f_spi            |
+| TIMER & TACHO                  | E2000                      |                     | timer/hw_timer_tacho |
+| SDCI                           | FT2000/4<br>D2000          | E2000               | sdmmc/f_sdci         |
+| PCIE                           | FT2000/4                   | E2000<br>D2000      | pcie/fpcie           |
 
 ---
 

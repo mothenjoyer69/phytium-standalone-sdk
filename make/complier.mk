@@ -158,7 +158,7 @@ all: $(APP)
 $(APP): $(OBJ_FILES) $(LDSNAME)
 	@echo Linking $@.elf
 	@echo Dumping $@.map
-	
+
 	$(DO_ECHO) $(QUIET) $(CC) $(TARGET_ARCH) $(LDFLAGS) --output $@.elf -Wl,-Map=$@.map $(OBJ_FILES) -lm
 	@echo Objcopying $@.bin
 	$(DO_ECHO) $(QUIET) $(OC) -v -O binary $@.elf $@.bin

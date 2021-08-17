@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-06-29 08:52:17
- * @LastEditTime: 2021-07-01 16:52:16
+ * @LastEditTime: 2021-08-17 09:22:50
  * @Description:  This files is for 
  * 
  * clean: 将cache中尚未写入到主存储器中的数据回写到主存储器中
@@ -16,6 +16,8 @@
 
 #include "ft_types.h"
 #include "cache.h"
+#include "aarch32.h"
+#include "cp15.h"
 
 /* FLUSH L3 CASHE */
 #ifdef CONFIG_USE_L3CACHE
@@ -91,7 +93,7 @@ static inline u32 GetDcacheLineSize(void)
     return 4 << ((ctr >> 16) & 0xF);
 }
 
-void IcacheInvalidate(void *addr, int size)
+static void IcacheRangeInvalidate(void *addr, int size)
 {
     u32 line_size = GetIcacheLineSize();
     u32 start_addr = (u32)addr;
@@ -110,7 +112,7 @@ void IcacheInvalidate(void *addr, int size)
                      : "memory");
 }
 
-void DcacheInvalidate(void *addr, int size)
+static void DcacheRangeInvalidate(intptr addr, intptr size)
 {
     u32 line_size = GetDcacheLineSize();
     u32 start_addr = (u32)addr;
@@ -131,7 +133,7 @@ void DcacheInvalidate(void *addr, int size)
     AsmInvaliDateL3dcache();
 }
 
-void DcacheClean(void *addr, int size)
+static void DcacheRangeClean(intptr addr, intptr size)
 {
     u32 line_size = GetDcacheLineSize();
     u32 start_addr = (u32)addr;
@@ -151,26 +153,58 @@ void DcacheClean(void *addr, int size)
     AsmFlushL3Dcache();
 }
 
-void IcacheOps(int ops, void *addr, int size)
+void IcacheInvalidate(void)
 {
-    if (ops == CACHE_INVALIDATE)
-        IcacheInvalidate(addr, size);
+    INTERRUPT_DISABLE();
+    cpu_icache_flush();
+    INTERRUPT_ENABLE();
 }
 
-void DcacheOps(int ops, void *addr, int size)
+void DcacheInvalidateRange(intptr adr, intptr len)
 {
-    if (ops == CACHE_CLEAN)
-        DcacheClean(addr, size);
-    else if (ops == CACHE_INVALIDATE)
-        DcacheInvalidate(addr, size);
+    INTERRUPT_DISABLE();
+    DcacheRangeInvalidate(adr, len);
+    INTERRUPT_ENABLE();
 }
 
-int GetCpuIcacheStatus(void)
+void DcacheFlush(void)
 {
-    return 0;
+    INTERRUPT_DISABLE();
+    cpu_dcache_clean_flush();
+    INTERRUPT_ENABLE();
 }
 
-int GetCpuDcacheStatus(void)
+void DcacheFlushRange(intptr adr, intptr len)
 {
-    return 0;
+    INTERRUPT_DISABLE();
+    DcacheRangeClean(adr, len);
+    INTERRUPT_ENABLE();
+}
+
+void DcacheInvalidate(void)
+{
+    INTERRUPT_DISABLE();
+    cpu_dcache_clean_flush();
+    AsmInvaliDateL3dcache();
+    INTERRUPT_ENABLE();
+}
+
+void IcacheEnable(void)
+{
+    cpu_icache_enable();
+}
+
+void IcacheDisable(void)
+{
+    cpu_icache_disable();
+}
+
+void DcacheEnable(void)
+{
+    cpu_dcache_enable();
+}
+
+void DcacheDisable(void)
+{
+    cpu_dcache_disable();
 }

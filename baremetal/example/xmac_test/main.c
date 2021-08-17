@@ -38,11 +38,6 @@
 #include <stdio.h>
 #include "sdkconfig.h"
 
-#ifndef CONFIG_TARGET_E2000
-#error This example can not use other chips
-#endif
-
 void main(void)
 {
-    // FSpiTestInit();
 }

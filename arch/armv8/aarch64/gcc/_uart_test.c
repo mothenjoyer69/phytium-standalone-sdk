@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-08-06 08:05:34
- * @LastEditTime: 2021-08-11 09:42:53
+ * @LastEditTime: 2021-08-16 15:22:28
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -42,7 +42,7 @@ void reg_check(void)
 
 void hcr_el2_printf(void)
 {
-    printf("hcr_el2 %x \r\n", get_hcr_el2());
+    printf("hcr_el2 %lx \r\n", get_hcr_el2());
     while (1)
     {
         /* code */
@@ -51,9 +51,9 @@ void hcr_el2_printf(void)
 
 void print_xregs(u64 x0, u64 x1, u64 x2)
 {
-    printf("x0 %x \r\n", x0);
-    printf("x1 %x \r\n", x1);
-    printf("x2 %x \r\n", x2);
+    printf("x0 %lx \r\n", x0);
+    printf("x1 %lx \r\n", x1);
+    printf("x2 %lx \r\n", x2);
 }
 
 void asm_pos_print(void)

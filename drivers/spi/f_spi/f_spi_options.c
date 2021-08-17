@@ -4,7 +4,7 @@
  *  SPDX-License-Identifier: Apache-2.0. 
  * 
  * @Date: 2021-07-14 18:29:25
- * @LastEditTime: 2021-07-15 21:38:19
+ * @LastEditTime: 2021-08-16 15:54:19
  * @Description:  Description of file
  * @Modify History: 
  * * * Ver   Who        Date         Changes
@@ -49,7 +49,7 @@ ft_error_t FSpiSetOptions(FSpi *instance_p, u32 options, u32 value)
         }
         else
         {
-            FSPI_OP_DEBUG_W(" FSPI_OPTION_N_BYTES value %x is not valid", value);
+            FSPI_OP_DEBUG_W(" FSPI_OPTION_N_BYTES value %lx is not valid", value);
             goto error_return;
         }
         break;
@@ -62,7 +62,7 @@ ft_error_t FSpiSetOptions(FSpi *instance_p, u32 options, u32 value)
         }
         else
         {
-            FSPI_OP_DEBUG_W(" FSPI_OPTION_TRANS_MODE value %x is not valid", value);
+            FSPI_OP_DEBUG_W(" FSPI_OPTION_TRANS_MODE value %lx is not valid", value);
             goto error_return;
         }
         break;
@@ -75,7 +75,7 @@ ft_error_t FSpiSetOptions(FSpi *instance_p, u32 options, u32 value)
         }
         else
         {
-            FSPI_OP_DEBUG_W(" FSPI_OPTION_WORK_MODE value %x is not valid", value);
+            FSPI_OP_DEBUG_W(" FSPI_OPTION_WORK_MODE value %lx is not valid", value);
             goto error_return;
         }
         break;

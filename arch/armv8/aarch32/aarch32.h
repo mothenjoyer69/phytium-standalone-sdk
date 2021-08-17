@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-06-23 15:01:04
- * @LastEditTime: 2021-06-29 17:30:11
+ * @LastEditTime: 2021-08-04 16:12:25
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -23,7 +23,7 @@ extern "C"
 #include "ft_types.h"
 
 #define __ASM __asm
-#define __STATIC_INLINE  static inline
+#define __STATIC_INLINE static inline
 #define __STRINGIFY(x) #x
 /* C语言实现MCR指令 */
 #define __MCR(coproc, opcode_1, src, CRn, CRm, opcode_2)                                                                                                   \
@@ -45,12 +45,13 @@ extern "C"
         })
 
 /* C语言实现MRRC指令 */
-#define __MRRC(coproc, opcode_1, dst_1, dst_2, CRm) (                                           \
-{                                                                                           \
-    __asm__ __volatile__(                                                                   \
-        "MRRC " __STRINGIFY(p##coproc) ", " __STRINGIFY(opcode_1) ", " "%0,%1," __STRINGIFY(c##CRm) \
-        : "=r"(dst_1), "=r"(dst_2));                                                                      \
-})
+#define __MRRC(coproc, opcode_1, dst_1, dst_2, CRm) (                                              \
+    {                                                                                              \
+        __asm__ __volatile__(                                                                      \
+            "MRRC " __STRINGIFY(p##coproc) ", " __STRINGIFY(opcode_1) ", "                         \
+                                                                      "%0,%1," __STRINGIFY(c##CRm) \
+            : "=r"(dst_1), "=r"(dst_2));                                                           \
+    })
 
     /**
      * @name: aarch32_cntp_ctl_get
@@ -68,7 +69,7 @@ extern "C"
      * @msg: 
      * @return {*}
      * @param {__STATIC_INLINE u32} aarch32_cntp_ctl_get
-     */    
+     */
     __attribute__((always_inline)) __STATIC_INLINE u32 aarch32_cntp_tlb_get(void)
     {
         return __MRC(15, 0, 0, 2, 0);
@@ -129,17 +130,17 @@ extern "C"
         return __MRC(15, 0, 1, 0, 0);
     }
 
-    /**
+/**
      * @name: aarch32_sctrl_set
      * @msg: read the register that control system
      */
-    #define AARCH32_SCTRL_CACHE_BIT      (1 << 2)  /* 1: enable, 0: disable */
+#define AARCH32_SCTRL_CACHE_BIT (1 << 2) /* 1: enable, 0: disable */
     __attribute__((always_inline)) __STATIC_INLINE void aarch32_sctrl_set(u32 RegVal)
     {
         __MCR(15, 0, RegVal, 1, 0, 0);
     }
 
-/**********************************************/
+    /**********************************************/
 
     __attribute__((always_inline)) __STATIC_INLINE u32 __get_VBAR(void)
     {
@@ -385,13 +386,13 @@ extern "C"
         return (((u64)hi) << 32) | low;
     }
 
-#define IRQ_DISABLE()               \
+#define INTERRUPT_DISABLE()         \
     __asm volatile("CPSID i" ::     \
                        : "memory"); \
     __asm volatile("DSB");          \
     __asm volatile("ISB");
 
-#define IRQ_ENABLE()                \
+#define INTERRUPT_ENABLE()          \
     __asm volatile("CPSIE i" ::     \
                        : "memory"); \
     __asm volatile("DSB");          \

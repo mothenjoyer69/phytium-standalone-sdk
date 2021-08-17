@@ -45,6 +45,7 @@ typedef enum
     ErrBspSpi,
     ErrBspEth,
     ErrCan,
+    ErrPcie,
     ErrBspQSpi,
     ErrBspI2c,    
     ErrBspSdci,

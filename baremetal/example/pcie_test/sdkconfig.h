@@ -5,8 +5,14 @@
 
 /*  Baremetal Configuration */
 
-#define CONFIG_TARGET_NAME "eth_test"
+#define CONFIG_TARGET_NAME "pcie_test"
 /* end of  Baremetal Configuration */
+
+/* Baremetal config */
+
+#define CONFIG_PCIE_DEMO_POLL
+/* CONFIG_PCIE_DEMO_IRQ is not set */
+/* end of Baremetal config */
 /* end of Project Configuration */
 
 /* Board Setting */
@@ -24,7 +30,8 @@
 /* Board Configuration */
 
 /* CONFIG_TARGET_F2000_4 is not set */
-#define CONFIG_TARGET_E2000
+/* CONFIG_TARGET_E2000 is not set */
+#define CONFIG_TARGET_D2000
 /* end of Board Configuration */
 
 /* Components Configuration */
@@ -33,9 +40,12 @@
 
 /* SPI Configuration */
 
-/* CONFIG_ENABLE_FSPI_UART is not set */
+#define CONFIG_ENABLE_FSPI
+#define CONFIG_SPI_POLLING_MODE
+/* CONFIG_SPI_IRQ_MODE is not set */
 /* end of SPI Configuration */
-/* CONFIG_USE_QSPI is not set */
+#define CONFIG_USE_QSPI
+#define CONFIG_USE_NOR_QSPI
 #define CONFIG_USE_GIC
 #define CONFIG_EBABLE_GICV3
 #define CONFIG_USE_USART
@@ -48,23 +58,25 @@
 
 /* Gpio Configuration */
 
-/* CONFIG_ENABLE_F_GPIO_UART is not set */
+/* CONFIG_ENABLE_F_GPIO is not set */
 /* end of Gpio Configuration */
 #define CONFIG_USE_IOMUX
 
 /* IOMUX Configuration */
 
-/* CONFIG_ENABLE_FIOMUX is not set */
+#define CONFIG_ENABLE_FIOMUX
 /* end of IOMUX Configuration */
-#define CONFIG_USE_ETH
-
-/* eth Configuration */
-
-#define CONFIG_ENABLE_F_XMAC
-/* end of eth Configuration */
+/* CONFIG_USE_ETH is not set */
 /* CONFIG_USE_CAN is not set */
 /* CONFIG_USE_I2C is not set */
 /* CONFIG_USE_TIMER is not set */
+/* CONFIG_USE_SDMMC is not set */
+#define CONFIG_USE_PCIE
+
+/* pcie Configuration */
+
+#define CONFIG_ENABLE_F_PCIE
+/* end of pcie Configuration */
 /* end of Components Configuration */
 /* end of Board Setting */
 

@@ -4,13 +4,30 @@
  * SPDX-License-Identifier: Apache-2.0.
  *
  * @Date: 2021-07-22 10:58:10
- * @LastEditTime: 2021-08-11 10:09:46
+ * @LastEditTime: 2021-08-17 08:59:10
  * @Description:  This files is for
  *
  * @Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
 -->
+
+# Phytium Standalone SDK v0.0.9 ChangeLog
+
+Change Log since v0.0.8
+
+## drivers
+
+- add pcie for FT200-4
+
+## board
+
+- merge D2000 board
+
+## baremetal/example
+
+- add pcie example for aarch32/aarch64
+- pcie example surpport dma and mmio
 
 # Phytium Standalone SDK v0.0.8 ChangeLog
 
@@ -43,7 +60,7 @@ Change Log sinc v0.0.6
 
 ## configs
 
-- add default configs for supported platform 
+- add default configs for supported platform
 
 ## drivers
 
@@ -56,7 +73,6 @@ Change Log sinc v0.0.6
 - add i2c eeprom master example
 - add qspi nor flash example
 - add timer example for e2000
-
 
 # Phytium Standalone SDK v0.0.6 ChangeLog
 

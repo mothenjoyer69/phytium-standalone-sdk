@@ -260,7 +260,7 @@ IrqHandler InterruptInstall(int vector, IrqHandler handler,
                             void *param, const char *name)
 {
     IrqHandler old_handler = NULL;
-
+    (void)name;
     if (vector < MAX_HANDLERS)
     {
         old_handler = isr_table[vector].handler;

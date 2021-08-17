@@ -6,6 +6,7 @@
 _WEAK void SerrHandle(exception_frame *exc)
 {
     FT_ASSERTVOID(0);
+    (void)exc;
     while (1)
     {
     }
@@ -14,6 +15,7 @@ _WEAK void SerrHandle(exception_frame *exc)
 _WEAK void IrqHandleException(void *value)
 {
     FT_ASSERTVOID(0);
+    (void)value;
     while (1)
     {
     }

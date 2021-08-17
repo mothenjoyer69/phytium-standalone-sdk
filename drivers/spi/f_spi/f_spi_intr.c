@@ -4,7 +4,7 @@
  *  SPDX-License-Identifier: Apache-2.0. 
  * 
  * @Date: 2021-07-14 09:10:12
- * @LastEditTime: 2021-08-02 09:57:40
+ * @LastEditTime: 2021-08-16 15:53:16
  * @Description:  Description of file
  * @Modify History: 
  * * * Ver   Who        Date         Changes
@@ -27,6 +27,7 @@ void FSpiInterruptHandler(s32 vector, FSpi *instance_p)
     FT_ASSERTVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
     FSpiConfig *config_p;
     u16 irq_status;
+    (void)vector;
     config_p = &instance_p->config;
     irq_status = FSPI_READREG32(config_p->base_address, FSPI_ISR_OFFSET) & 0x3f;
 
@@ -56,7 +57,7 @@ void FSpiIrqCallbackRegister(FSpi *instance_p, u32 select_index, FSpiIrqCallBack
         instance_p->recv_args = arg;
         break;
     default:
-        FSPI_IRQ_DEBUG_W("warning select index %d ", select_index);
+        FSPI_IRQ_DEBUG_W("warning select index %ld ", select_index);
         return;
     }
 }

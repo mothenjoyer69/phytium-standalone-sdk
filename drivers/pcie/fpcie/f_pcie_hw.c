@@ -3,24 +3,11 @@
  * 
  *  SPDX-License-Identifier: Apache-2.0. 
  * 
- * @Date: 2021-07-15 10:14:37
- * @LastEditTime: 2021-08-02 10:21:26
+ * @Date: 2021-08-03 13:34:59
+ * @LastEditTime: 2021-08-05 17:42:25
  * @Description:  Description of file
  * @Modify History: 
  * * * Ver   Who        Date         Changes
  * * ----- ------     --------    --------------------------------------
  */
-
-#include "f_xmac.h"
-
-/************************** Variable Definitions ****************************/
-
-FXmac xmac_test_instance;
-
-static void xmac_dma_init(fsize_t instance_id, FXmac *instance_p)
-{
-}
-
-void xmac_init(void)
-{
-}
+#include "f_pcie_hw.h"

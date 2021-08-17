@@ -12,8 +12,8 @@ CONFIG_TARGET_NAME="spi_test"
 #
 # Baremetal config
 #
-# CONFIG_SPI_DEMO_POLL is not set
-CONFIG_SPI_DEMO_IRQ=y
+CONFIG_SPI_DEMO_POLL=y
+# CONFIG_SPI_DEMO_IRQ is not set
 # end of Baremetal config
 # end of Project Configuration
 
@@ -82,9 +82,7 @@ CONFIG_ENABLE_FIOMUX=y
 
 # CONFIG_USE_ETH is not set
 # CONFIG_USE_CAN is not set
-# CONFIG_USE_I2C is not set
-# CONFIG_USE_TIMER is not set
-# CONFIG_USE_SDMMC is not set
+# CONFIG_USE_PCIE is not set
 # end of Components Configuration
 # end of Board Setting
 

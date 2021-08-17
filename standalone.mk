@@ -102,6 +102,7 @@ ifdef CONFIG_ENABLE_FIOMUX
 endif
 
 # eth
+
 ifdef CONFIG_ENABLE_F_XMAC
 	SRC_DIR += $(CUR_DIR)/drivers/eth/f_xmac
 	INC_DIR += $(CUR_DIR)/drivers/eth/f_xmac
@@ -111,6 +112,13 @@ endif
 ifdef CONFIG_ENABLE_F_CAN
 	SRC_DIR += $(CUR_DIR)/drivers/can/ft_can
 	INC_DIR += $(CUR_DIR)/drivers/can/ft_can
+endif
+
+# pcie
+
+ifdef CONFIG_ENABLE_F_PCIE
+	SRC_DIR += $(CUR_DIR)/drivers/pcie/fpcie
+	INC_DIR += $(CUR_DIR)/drivers/pcie/fpcie
 endif
 
 # i2c
@@ -130,3 +138,4 @@ ifdef CONFIG_USE_F_MCI
 	SRC_DIR += $(CUR_DIR)/drivers/sdmmc/f_mci
 	INC_DIR += $(CUR_DIR)/drivers/sdmmc/f_mci
 endif
+

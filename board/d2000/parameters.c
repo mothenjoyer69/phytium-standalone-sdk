@@ -78,8 +78,7 @@ struct mem_desc platform_mem_desc[] = {
     {FT_PCI_MEM32_BASEADDR,
      FT_PCI_MEM32_BASEADDR + FT_PCI_MEM32_REG_LENGTH,
      FT_PCI_MEM32_BASEADDR,
-     DEVICE_MEM},
-};
+     DEVICE_MEM}};
 
 const u32 platform_mem_desc_size = sizeof(platform_mem_desc) / sizeof(platform_mem_desc[0]);
 

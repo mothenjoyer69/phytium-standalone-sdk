@@ -99,6 +99,7 @@ config USE_I2C
         source "$(STANDALONE_DIR)/drivers/i2c/Kconfig"
     endif
 
+
 config USE_TIMER
     bool
     prompt "Use Timer"
@@ -119,6 +120,17 @@ config USE_SDMMC
 
     if USE_SDMMC
         source "$(STANDALONE_DIR)/drivers/sdmmc/Kconfig"
+    endif
+
+config USE_PCIE
+    bool
+    prompt "Use PCIE"
+    default n
+    help
+        Include PCIE
+
+    if USE_PCIE
+        source "$(STANDALONE_DIR)/drivers/pcie/Kconfig"
     endif
 
 endmenu

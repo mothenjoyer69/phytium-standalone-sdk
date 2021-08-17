@@ -4,7 +4,7 @@
  *  SPDX-License-Identifier: Apache-2.0. 
  * 
  * @Date: 2021-07-13 16:48:42
- * @LastEditTime: 2021-07-16 13:49:02
+ * @LastEditTime: 2021-08-16 15:28:33
  * @Description:  Description of file
  * @Modify History: 
  * * * Ver   Who        Date         Changes
@@ -217,4 +217,5 @@ ft_error_t FSpiCfgInitialize(FSpi *instance_p, FSpiConfig *config_p)
     FSpiHwInit(instance_p);
     instance_p->is_ready = FT_COMPONENT_IS_READY;
     FSpiSetOptions(instance_p, FSPI_OPTION_SPEED, instance_p->config.module_frequency);
+    return FT_SUCCESS;
 }

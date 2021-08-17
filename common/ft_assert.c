@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  *
  * @Date: 2021-04-07 09:53:07
- * @LastEditTime: 2021-07-15 21:36:23
+ * @LastEditTime: 2021-08-16 15:18:59
  * @Description:  This files is for type definition
  *
  * @Modify History:
@@ -25,7 +25,7 @@ s32 ft_assert_wait = 1;
 
 _WEAK void _BspAssertCallback(const char *File, s32 Line)
 {
-    printf("Assert Error is %s : %d \r\n", File, Line);
+    printf("Assert Error is %s : %ld \r\n", File, Line);
 }
 
 static FtAssertCallback ft_assert_cb = (FtAssertCallback)_BspAssertCallback;

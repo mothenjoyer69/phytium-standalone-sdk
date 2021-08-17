@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-07-06 08:08:20
- * @LastEditTime: 2021-07-06 19:58:00
+ * @LastEditTime: 2021-08-16 15:47:22
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -100,7 +100,7 @@ void TraceSctrl()
                     23 -- SPAN, Set Privileged Access Never
                     25 -- EE - Exception endianness
                     30 -- TE – Thumb exception enable */
-    printf("MRC: 0x%x\r\n", aarch32_sctrl_get());
+    printf("MRC: 0x%lx\r\n", aarch32_sctrl_get());
 }
 
 void TraceTLB()
@@ -108,15 +108,15 @@ void TraceTLB()
     /*
       TTBR0
     */
-    printf("TLB: 0x%x\r\n", aarch32_cntp_tlb_get());
+    printf("TLB: 0x%lx\r\n", aarch32_cntp_tlb_get());
 }
 
 void TraceR0(u32 r0)
 {
-    printf("r0: 0x%x \r\n", r0);
+    printf("r0: 0x%lx \r\n", r0);
 }
 
 void TraceR0R1(u32 r0, u32 r1)
 {
-    printf("r0: 0x%x r1: 0x%x\r\n", r0, r1);
+    printf("r0: 0x%lx r1: 0x%lx\r\n", r0, r1);
 }

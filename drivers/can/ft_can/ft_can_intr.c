@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  *
  * @Date: 2021-04-29 10:40:47
- * @LastEditTime: 2021-07-30 14:52:41
+ * @LastEditTime: 2021-08-16 15:31:51
  * @Description:  Description of file
  * @Modify History:
  * * * Ver   Who        Date         Changes
@@ -72,7 +72,7 @@ static void FCanErrorInterrupt(FCan *instance_p, u32 isr)
 
     if (instance_p->error_handler)
     {
-        instance_p->error_handler(instance_p->error_ref, isr, txerr, txerr);
+        instance_p->error_handler(instance_p->error_ref, isr, txerr, rxerr);
     }
 }
 

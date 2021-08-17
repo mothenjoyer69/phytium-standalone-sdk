@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  *
  * @Date: 2021-04-29 10:21:53
- * @LastEditTime: 2021-07-30 15:45:15
+ * @LastEditTime: 2021-08-16 15:28:20
  * @Description:  Description of file
  * @Modify History:
  * * * Ver   Who        Date         Changes
@@ -50,7 +50,6 @@ void FCanGetErrorCnt(FCan *instance_p, u32 *txerr, u32 *rxerr)
 
 u32 FCanRecv(FCan *instance_p, struct FCanFrame *frame_p)
 {
-    u32 fifocnt = 0;
     FCanConfig *config_p;
     u32 canid;
     u32 dlc;
@@ -160,7 +159,7 @@ u32 FCanSend(FCan *instance_p, struct FCanFrame *frame_p)
 
     if (frame_p->canid & CAN_EFF_FLAG)
     {
-        
+
         /* Extended CAN id format */
         id = ((frame_p->canid & CAN_EFF_MASK) << FCAN_IDR_ID2_SHIFT) &
              FCAN_IDR_ID2_MASK;

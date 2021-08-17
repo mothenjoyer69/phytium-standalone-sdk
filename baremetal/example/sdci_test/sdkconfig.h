@@ -45,6 +45,7 @@
 #define CONFIG_USE_SDMMC
 #define CONFIG_USE_F_SDCI
 /* CONFIG_USE_F_MCI is not set */
+/* CONFIG_USE_PCIE is not set */
 /* end of Components Configuration */
 /* end of Board Setting */
 

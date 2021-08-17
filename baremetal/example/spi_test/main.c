@@ -41,5 +41,6 @@ extern void FSpiTestInit(void);
 
 void main(void)
 {
+    printf("23333 \r\n");
     FSpiTestInit();
 }

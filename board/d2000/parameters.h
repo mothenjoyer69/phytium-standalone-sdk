@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-08-04 11:17:12
- * @LastEditTime: 2021-08-11 09:13:28
+ * @LastEditTime: 2021-08-16 18:46:59
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -41,16 +41,48 @@ extern "C"
 #define FT_PCI_MEM32_BASEADDR 0x58000000
 #define FT_PCI_MEM32_REG_LENGTH 0x27000000
 
-/* UART */
-enum
-{
-    FT_UART0_ID = 0,
-    FT_UART1_ID,
-    FT_UART2_ID,
-    FT_UART3_ID,
+    /* PCI  */
 
-    FT_UART_NUM
-};
+#define FT_PCIE_NUM 1
+#define FT_PCIE0_ID 0
+#define FT_PCIE0_MISC_IRQ_NUM 59
+
+#define FT_PCIE_CFG_MAX_NUM_OF_BUS 256
+#define FT_PCIE_CFG_MAX_NUM_OF_DEV 32
+#define FT_PCIE_CFG_MAX_NUM_OF_FUN 8
+
+#define FT_PCI_CONFIG_BASEADDR 0x40000000
+#define FT_PCI_CONFIG_REG_LENGTH 0x10000000
+
+#define FT_PCI_IO_CONFIG_BASEADDR 0x50000000
+#define FT_PCI_IO_CONFIG_REG_LENGTH 0x08000000
+
+#define FT_PCI_MEM32_BASEADDR 0x58000000
+#define FT_PCI_MEM32_REG_LENGTH 0x27000000
+
+#define FT_PCI_MEM64_BASEADDR 0x1000000000
+#define FT_PCI_MEM64_REG_LENGTH 0X1000000000
+
+#define FT_PCI_EU0_C0_CONTROL_BASEADDR 0x29900000
+#define FT_PCI_EU0_C1_CONTROL_BASEADDR 0x29910000
+#define FT_PCI_EU0_C2_CONTROL_BASEADDR 0x29920000
+#define FT_PCI_EU1_C0_CONTROL_BASEADDR 0x29930000
+#define FT_PCI_EU1_C1_CONTROL_BASEADDR 0x29940000
+#define FT_PCI_EU1_C2_CONTROL_BASEADDR 0x29950000
+
+#define FT_PCI_EU0_CONFIG_BASEADDR 0x29900000
+#define FT_PCI_EU1_CONFIG_BASEADDR 0x299A0000
+
+    /* UART */
+    enum
+    {
+        FT_UART0_ID = 0,
+        FT_UART1_ID,
+        FT_UART2_ID,
+        FT_UART3_ID,
+
+        FT_UART_NUM
+    };
 
 #define FT_UART0_IRQ_NUM 38
 #define FT_UART0_BASE_ADDR 0x28000000
@@ -71,23 +103,22 @@ enum
 #define FT_STDOUT_BASE_ADDR FT_UART1_BASE_ADDR
 #define FT_STDIN_BASE_ADDR FT_UART1_BASE_ADDR
 
-/* QSPI */
-enum
-{
-    QSPI_INSTANCE = 0,
-
-    QSPI_NUM
-};
-#define QSPI_MAX_CS_NUM     4
-#define QSPI_BASEADDR       0x28014000
+    /* QSPI */
+    enum
+    {
+        QSPI_INSTANCE = 0,
+        QSPI_NUM
+    };
+#define QSPI_MAX_CS_NUM 4
+#define QSPI_BASEADDR 0x28014000
 #define QSPI_MEM_START_ADDR 0x0
-#define QSPI_MEM_END_ADDR   0x1FFFFFFF
+#define QSPI_MEM_END_ADDR 0x1FFFFFFF
 
 /* GIC v3 */
 #define ARM_GIC_NR_IRQS 1024
 #define ARM_GIC_IRQ_START 0
 
-#define GICV3_BASEADDRESS  0x29a00000U
+#define GICV3_BASEADDRESS 0x29a00000U
 #define GICV3_DISTRIBUTOR_BASEADDRESS (GICV3_BASEADDRESS + 0)
 #define GICV3_RD_BASEADDRESS (GICV3_BASEADDRESS + 0x100000U)
 
@@ -106,8 +137,8 @@ enum
 #define GIC_INT_MAX_NUM 1020 /* GIC max interrupts count */
 
 /* GPIO */
-#define GPIO0_BASE      (0x28004000)
-#define GPIO1_BASE      (0x28005000)
+#define GPIO0_BASE (0x28004000)
+#define GPIO1_BASE (0x28005000)
 
 #define F_GPIO_GROUP_NUM (2)
 #define F_GPIO_PIN_MAX_NUM (16)
@@ -216,7 +247,7 @@ enum
 #define IOMUX_GMAC1_PHY_MDC_PAD (93)
 #define IOMUX_GMAC1_PHY_MDIO_PAD (94)
 #define IOMUX_RESERVED3 (95)
-#define IOMUX_PAD_NUM (96) 
+#define IOMUX_PAD_NUM (96)
 
 /* SPI */
 #define FSPI0_BASE 0x2800c000
@@ -231,47 +262,47 @@ enum
 #define FSPI0_IOMUX_SO_OFFSET 21
 #define FSPI0_IOMUX_SI_OFFSET 22
 
-/* I2C */
-typedef enum
-{
-    I2C_INSTANCE_0 = 0,
-    I2C_INSTANCE_1,
-    I2C_INSTANCE_2,
-    I2C_INSTANCE_3,
+    /* I2C */
+    typedef enum
+    {
+        I2C_INSTANCE_0 = 0,
+        I2C_INSTANCE_1,
+        I2C_INSTANCE_2,
+        I2C_INSTANCE_3,
 
-    I2C_INSTANCE_NUM
-}I2cInstance;
+        I2C_INSTANCE_NUM
+    } I2cInstance;
 
-#define I2C_0_BASEADDR      0x28006000
-#define I2C_1_BASEADDR      0x28007000
-#define I2C_2_BASEADDR      0x28008000
-#define I2C_3_BASEADDR      0x28009000
+#define I2C_0_BASEADDR 0x28006000
+#define I2C_1_BASEADDR 0x28007000
+#define I2C_2_BASEADDR 0x28008000
+#define I2C_3_BASEADDR 0x28009000
 
-#define I2C_0_INTR_IRQ      44
-#define I2C_1_INTR_IRQ      45
-#define I2C_2_INTR_IRQ      46
-#define I2C_3_INTR_IRQ      47   
+#define I2C_0_INTR_IRQ 44
+#define I2C_1_INTR_IRQ 45
+#define I2C_2_INTR_IRQ 46
+#define I2C_3_INTR_IRQ 47
 
-#define I2C_REF_CLK_HZ      48000000    /* 48MHz */
+#define I2C_REF_CLK_HZ 48000000 /* 48MHz */
 
-/* SDCI */
-enum
-{
-    SDCI_HOST_INSTANCE_0 = 0,
+    /* SDCI */
+    enum
+    {
+        SDCI_HOST_INSTANCE_0 = 0,
 
-    SDCI_HOST_INSTANCE_NUM
-};
+        SDCI_HOST_INSTANCE_NUM
+    };
 
-#define SDCI_HOST_0_BASEADDR    0x28207C00
+#define SDCI_HOST_0_BASEADDR 0x28207C00
 
-#define SDCI_HOST_0_DMA_INTR_IRQ    52
-#define SDCI_HOST_0_CMD_INTR_IRQ    53
-#define SDCI_HOST_0_ERR_INTR_IRQ    54
+#define SDCI_HOST_0_DMA_INTR_IRQ 52
+#define SDCI_HOST_0_CMD_INTR_IRQ 53
+#define SDCI_HOST_0_ERR_INTR_IRQ 54
 
-#define SDCI_CLK_FREQ_HZ            600000000 /* 600 MHz */
-#define SDCI_SEN_DEBNCE             10000000  /* 10 MHz */
-#define SDCI_CMD_TIMEOUT            10000000  /* 1s */
-#define SDCI_DATA_TIMEOUT           40000000  /* 4S */
+#define SDCI_CLK_FREQ_HZ 600000000 /* 600 MHz */
+#define SDCI_SEN_DEBNCE 10000000   /* 10 MHz */
+#define SDCI_CMD_TIMEOUT 10000000  /* 1s */
+#define SDCI_DATA_TIMEOUT 40000000 /* 4S */
 
 #ifdef __cplusplus
 }

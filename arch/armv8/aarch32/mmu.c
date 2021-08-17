@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-06-29 09:20:24
- * @LastEditTime: 2021-08-10 14:06:34
+ * @LastEditTime: 2021-08-16 15:48:09
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -47,17 +47,17 @@ void Dump2ndPageTable(u32 *ptb)
             fcnt = 0;
         }
 
-        printf("    %04x: %x: ", i, pte2);
+        printf("    %04x: %lx: ", i, pte2);
         if ((pte2 & 0x3) == 0x1)
         {
-            printf("L,ap:%x,xn:%d,texcb:%02x\n",
+            printf("L,ap:%lx,xn:%ld,texcb:%02lx\n",
                    ((pte2 >> 7) | (pte2 >> 4)) & 0xf,
                    (pte2 >> 15) & 0x1,
                    ((pte2 >> 10) | (pte2 >> 2)) & 0x1f);
         }
         else
         {
-            printf("S,ap:%x,xn:%d,texcb:%02x\n",
+            printf("S,ap:%lx,xn:%ld,texcb:%02lx\n",
                    ((pte2 >> 7) | (pte2 >> 4)) & 0xf, pte2 & 0x1,
                    ((pte2 >> 4) | (pte2 >> 2)) & 0x1f);
         }
@@ -90,14 +90,14 @@ void DumpPageTable(u32 *ptb)
             fcnt = 0;
         }
 
-        printf("%03x: %08x: ", i, pte1);
+        printf("%03x: %08lx: ", i, pte1);
         if ((pte1 & 0x3) == 0x3)
         {
             printf("LPAE\n");
         }
         else if ((pte1 & 0x3) == 0x1)
         {
-            printf("pte,ns:%d,domain:%d\n",
+            printf("pte,ns:%ld,domain:%ld\n",
                    (pte1 >> 3) & 0x1, (pte1 >> 5) & 0xf);
             /*
              *rt_hw_cpu_dump_page_table_2nd((void*)((pte1 & 0xfffffc000)
@@ -106,7 +106,7 @@ void DumpPageTable(u32 *ptb)
         }
         else if (pte1 & (1 << 18))
         {
-            printf("super section,ns:%d,ap:%x,xn:%d,texcb:%02x\n",
+            printf("super section,ns:%ld,ap:%lx,xn:%ld,texcb:%02lx\n",
                    (pte1 >> 19) & 0x1,
                    ((pte1 >> 13) | (pte1 >> 10)) & 0xf,
                    (pte1 >> 4) & 0x1,
@@ -114,8 +114,8 @@ void DumpPageTable(u32 *ptb)
         }
         else
         {
-            printf("section,ns:%d,ap:%x,"
-                   "xn:%d,texcb:%02x,domain:%d\n",
+            printf("section,ns:%ld,ap:%lx,"
+                   "xn:%ld,texcb:%02lx,domain:%ld\n",
                    (pte1 >> 19) & 0x1,
                    ((pte1 >> 13) | (pte1 >> 10)) & 0xf,
                    (pte1 >> 4) & 0x1,

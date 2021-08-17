@@ -36,7 +36,7 @@ extern "C"
     typedef int64_t s64;           // unsigned
     typedef float f32;             // 32-bit floating point
     typedef double f64;            // 64-bit double precision FP
-    typedef unsigned long boolean; // boolean (XTRUE or XFALSE)
+    typedef unsigned long boolean; // boolean
     typedef uint64_t _time_t;
     typedef size_t fsize_t;
 

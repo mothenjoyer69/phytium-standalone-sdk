@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-05-27 14:12:51
- * @LastEditTime: 2021-05-27 14:12:51
+ * @LastEditTime: 2021-08-16 15:24:21
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -48,6 +48,9 @@ static u32 _gic_max_irq;
  */
 _WEAK u32 ArmGicCpuMaskToAffval(u32 *cpu_mask, u32 *cluster_id, u32 *target_list)
 {
+    (void)cpu_mask;
+    (void)cluster_id;
+    (void)target_list;
     return 0;
 }
 
@@ -387,8 +390,7 @@ u32 ArmGicGetIrqStatus(u32 index, int irq)
 
 void ArmGicSendAffinitySgi(u32 index, int irq, u32 cpu_mask, u32 routing_mode)
 {
-    // u64 sgi_val;
-
+    (void)index;
     if (routing_mode)
     {
         // sgi_val = (1ULL << 40) | ((irq & 0x0FULL) << 24); //Interrupts routed to all PEs in the system, excluding "self".
@@ -678,7 +680,7 @@ void ArmGicDumpType(u32 index)
     u32 gic_type;
 
     gic_type = GIC_DIST_TYPE(_gic_table[index].dist_hw_base);
-    printf("GICv%d on %p, max IRQs: %d, %s security extension(%08x)\r\n",
+    printf("GICv%ld on %x, max IRQs: %d, %s security extension(%08x)\r\n",
            (GIC_DIST_ICPIDR2(_gic_table[index].dist_hw_base) >> 4U) & 0xfUL,
            _gic_table[index].dist_hw_base,
            _gic_max_irq,

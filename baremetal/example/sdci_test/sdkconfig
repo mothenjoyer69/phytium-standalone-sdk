@@ -49,6 +49,7 @@ CONFIG_EBABLE_GICV3=y
 CONFIG_USE_SDMMC=y
 CONFIG_USE_F_SDCI=y
 # CONFIG_USE_F_MCI is not set
+# CONFIG_USE_PCIE is not set
 # end of Components Configuration
 # end of Board Setting
 

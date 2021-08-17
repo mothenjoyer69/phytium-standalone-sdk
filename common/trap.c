@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-06-25 14:31:02
- * @LastEditTime: 2021-07-16 14:13:19
+ * @LastEditTime: 2021-08-16 15:42:49
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -144,19 +144,19 @@ static void print_EC_cause(uint64_t esr)
 void ShowRegister(exception_frame *regs)
 {
     printf("Execption:\n");
-    printf("r00:0x%x r01:0x%x r02:0x%x r03:0x%x\r\n", regs->x0, regs->x1, regs->x2, regs->x3);
-    printf("r04:0x%x r05:0x%x r06:0x%x r07:0x%x\r\n", regs->x4, regs->x5, regs->x6, regs->x7);
-    printf("r08:0x%x r09:0x%x r10:0x%x r11:0x%x\r\n", regs->x8, regs->x9, regs->x10, regs->x11);
-    printf("r12:0x%x r13:0x%x r14:0x%x r15:0x%x\r\n", regs->x12, regs->x13, regs->x14, regs->x15);
-    printf("r16:0x%x r17:0x%x r18:0x%x r19:0x%x\r\n", regs->x16, regs->x17, regs->x18, regs->x19);
-    printf("r20:0x%x r21:0x%x r22:0x%x r23:0x%x\r\n", regs->x20, regs->x21, regs->x22, regs->x23);
-    printf("r24:0x%x r25:0x%x r26:0x%x r27:0x%x\r\n", regs->x24, regs->x25, regs->x26, regs->x27);
-    printf("r28:0x%x r29:0x%x r30:0x%x\r\n", regs->x28, regs->x29, regs->x30);
-    printf("exc_type 0x%x\r\n", regs->exc_type);
-    printf("exc_esr 0x%x\r\n", regs->exc_esr);
-    printf("exc_sp 0x%x\r\n", regs->exc_sp);
-    printf("exc_spsr 0x%x\r\n", regs->exc_spsr);
-    printf("exc_elr 0x%x\r\n", regs->exc_elr);
+    printf("r00:0x%lx r01:0x%lx r02:0x%lx r03:0x%lx\r\n", regs->x0, regs->x1, regs->x2, regs->x3);
+    printf("r04:0x%lx r05:0x%lx r06:0x%lx r07:0x%lx\r\n", regs->x4, regs->x5, regs->x6, regs->x7);
+    printf("r08:0x%lx r09:0x%lx r10:0x%lx r11:0x%lx\r\n", regs->x8, regs->x9, regs->x10, regs->x11);
+    printf("r12:0x%lx r13:0x%lx r14:0x%lx r15:0x%lx\r\n", regs->x12, regs->x13, regs->x14, regs->x15);
+    printf("r16:0x%lx r17:0x%lx r18:0x%lx r19:0x%lx\r\n", regs->x16, regs->x17, regs->x18, regs->x19);
+    printf("r20:0x%lx r21:0x%lx r22:0x%lx r23:0x%lx\r\n", regs->x20, regs->x21, regs->x22, regs->x23);
+    printf("r24:0x%lx r25:0x%lx r26:0x%lx r27:0x%lx\r\n", regs->x24, regs->x25, regs->x26, regs->x27);
+    printf("r28:0x%lx r29:0x%lx r30:0x%lx\r\n", regs->x28, regs->x29, regs->x30);
+    printf("exc_type 0x%lx\r\n", regs->exc_type);
+    printf("exc_esr 0x%lx\r\n", regs->exc_esr);
+    printf("exc_sp 0x%lx\r\n", regs->exc_sp);
+    printf("exc_spsr 0x%lx\r\n", regs->exc_spsr);
+    printf("exc_elr 0x%lx\r\n", regs->exc_elr);
 }
 
 /**
@@ -177,7 +177,7 @@ void SerrHandle(exception_frame *regs)
     far = aarch64_read_sysreg(far_el1);
     ec = (esr >> 26) & 0x3f;
     iss = (esr >> 0) & 0x1ffffff;
-    printf("\nSError exception detected, ec:0x%x iss:0x%x far:0x%x\r\n", ec, iss, far);
+    printf("\nSError exception detected, ec:0x%lx iss:0x%lx far:0x%lx\r\n", ec, iss, far);
     print_EC_cause(esr);
     ShowRegister(regs);
     while (1)
@@ -196,12 +196,12 @@ void SerrHandle(exception_frame *regs)
 void ShowExceptionRegisters(struct ExceptionStack *regs)
 {
     printf("Execption:\r\n");
-    printf("r00:0x%08x r01:0x%08x r02:0x%08x r03:0x%08x\r\n", regs->r0, regs->r1, regs->r2, regs->r3);
-    printf("r04:0x%08x r05:0x%08x r06:0x%08x r07:0x%08x\r\n", regs->r4, regs->r5, regs->r6, regs->r7);
-    printf("r08:0x%08x r09:0x%08x r10:0x%08x\r\n", regs->r8, regs->r9, regs->r10);
-    printf("fp :0x%08x ip :0x%08x\r\n", regs->fp, regs->ip);
-    printf("sp :0x%08x lr :0x%08x pc :0x%08x\r\n", regs->sp, regs->lr, regs->pc);
-    printf("cpsr:0x%08x\r\n", regs->cpsr);
+    printf("r00:0x%08lx r01:0x%08lx r02:0x%08lx r03:0x%08lx\r\n", regs->r0, regs->r1, regs->r2, regs->r3);
+    printf("r04:0x%08lx r05:0x%08lx r06:0x%08lx r07:0x%08lx\r\n", regs->r4, regs->r5, regs->r6, regs->r7);
+    printf("r08:0x%08lx r09:0x%08lx r10:0x%08lx\r\n", regs->r8, regs->r9, regs->r10);
+    printf("fp :0x%08lx ip :0x%08lx\r\n", regs->fp, regs->ip);
+    printf("sp :0x%08lx lr :0x%08lx pc :0x%08lx\r\n", regs->sp, regs->lr, regs->pc);
+    printf("cpsr:0x%08lx\r\n", regs->cpsr);
 }
 
 /**
@@ -249,7 +249,7 @@ void IrqHandleException(void *value)
     int ir;
     IrqHandler isr_func;
     extern struct IrqDesc isr_table[];
-
+    (void)value;
     ir = InterruptGetIrq();
     if (ir == 1023)
     {
