@@ -4,13 +4,26 @@
  * SPDX-License-Identifier: Apache-2.0.
  *
  * @Date: 2021-07-22 10:58:10
- * @LastEditTime: 2021-08-17 08:59:10
+ * @LastEditTime: 2021-08-25 08:08:26
  * @Description:  This files is for
  *
  * @Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
 -->
+
+# Phytium Standalone SDK v0.0.10 ChangeLog
+
+Change Log since v0.0.9
+
+## drivers
+
+- add gdma for E2000
+
+## baremetal/example
+
+- add gdma example for aarch32/aarch64
+- gdma example surpport direct and bdl mode
 
 # Phytium Standalone SDK v0.0.9 ChangeLog
 

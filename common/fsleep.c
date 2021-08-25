@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-07-01 18:40:52
- * @LastEditTime: 2021-08-03 18:42:41
+ * @LastEditTime: 2021-08-17 11:34:21
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -33,7 +33,7 @@ static u32 fsleep_general(u32 ticks, u32 div)
         cur_time = GenericTimerRead();
     } while (cur_time < end_time);
 
-    return 0;    
+    return 0;
 }
 
 u32 fsleep_seconds(u32 seconds)

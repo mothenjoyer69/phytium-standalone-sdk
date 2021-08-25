@@ -1,6 +1,6 @@
 # Phytium-Standalone-SDK
 
-**v0.0.9** [ReleaseNote](./doc/ChangeLog.md)
+**v0.0.10** [ReleaseNote](./doc/ChangeLog.md)
 
 ---
 
@@ -342,6 +342,7 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 | TIMER & TACHO                  | E2000                      |                     | timer/hw_timer_tacho |
 | SDCI                           | FT2000/4<br>D2000          | E2000               | sdmmc/f_sdci         |
 | PCIE                           | FT2000/4                   | E2000<br>D2000      | pcie/fpcie           |
+| GDMA                           | E2000                      |                     | driver/gdma          |
 
 ---
 

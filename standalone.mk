@@ -139,3 +139,9 @@ ifdef CONFIG_USE_F_MCI
 	INC_DIR += $(CUR_DIR)/drivers/sdmmc/f_mci
 endif
 
+# dma
+
+ifdef CONFIG_ENABLE_F_GDMA 
+	SRC_DIR += $(CUR_DIR)/drivers/dma/gdma
+	INC_DIR += $(CUR_DIR)/drivers/dma/gdma
+endif

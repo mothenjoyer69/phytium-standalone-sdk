@@ -1,0 +1,8 @@
+
+menu "dma Configuration"
+    config ENABLE_F_GDMA
+        bool
+        prompt "Use F_GDMA"
+        default n
+        
+endmenu

@@ -87,22 +87,22 @@
 #define DIV_ROUND_UP(n, d) (((n) + (d)-1) / (d))
 
 #if defined(__aarch64__)
-	#define BITS_PER_LONG 		64
+#define BITS_PER_LONG 64
 #else
-	#define BITS_PER_LONG 		32
+#define BITS_PER_LONG 32
 #endif
 
 #ifndef BITS_PER_LONG_LONG
-#define BITS_PER_LONG_LONG 		64
+#define BITS_PER_LONG_LONG 64
 #endif
 
-#define BIT(nr)			(1UL << (nr))
-#define BIT_ULL(nr)		(1ULL << (nr))
-#define BIT_MASK(nr)		(1UL << ((nr) % BITS_PER_LONG))
-#define BIT_WORD(nr)		((nr) / BITS_PER_LONG)
-#define BIT_ULL_MASK(nr)	(1ULL << ((nr) % BITS_PER_LONG_LONG))
-#define BIT_ULL_WORD(nr)	((nr) / BITS_PER_LONG_LONG)
-#define BITS_PER_BYTE		8
+#define BIT(nr) (1UL << (nr))
+#define BIT_ULL(nr) (1ULL << (nr))
+#define BIT_MASK(nr) (1UL << ((nr) % BITS_PER_LONG))
+#define BIT_WORD(nr) ((nr) / BITS_PER_LONG)
+#define BIT_ULL_MASK(nr) (1ULL << ((nr) % BITS_PER_LONG_LONG))
+#define BIT_ULL_WORD(nr) ((nr) / BITS_PER_LONG_LONG)
+#define BITS_PER_BYTE 8
 
 /*
  * Create a contiguous bitmask starting at bit position @l and ending at
@@ -112,7 +112,7 @@
 #define GENMASK(h, l) \
 	(((~0UL) - (1UL << (l)) + 1) & (~0UL >> (BITS_PER_LONG - 1 - (h))))
 
-#define GENMASK_ULL(h, l) \
+#define GENMASK_ULL(h, l)            \
 	(((~0ULL) - (1ULL << (l)) + 1) & \
 	 (~0ULL >> (BITS_PER_LONG_LONG - 1 - (h))))
 
@@ -152,8 +152,8 @@
 #define SZ_1G 0x40000000
 #define SZ_2G 0x80000000
 
-#define NANO_TO_MICRO		1000
-#define NANO_TO_KILO		1000000
+#define NANO_TO_MICRO 1000
+#define NANO_TO_KILO 1000000
 
 /**
  * UPPER_32_BITS - return bits 32-63 of a number

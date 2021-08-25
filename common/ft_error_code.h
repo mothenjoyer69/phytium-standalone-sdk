@@ -47,9 +47,10 @@ typedef enum
     ErrCan,
     ErrPcie,
     ErrBspQSpi,
-    ErrBspI2c,    
+    ErrBspI2c,
     ErrBspSdci,
     ErrBspMci,
+    ErrGdma,
 
     ErrBspModMaxMask = 255
 } FtErrCodeBspMask;

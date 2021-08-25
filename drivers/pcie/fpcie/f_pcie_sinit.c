@@ -18,8 +18,8 @@ extern FPcieConfig FPcieConfigTable[FT_PCIE_NUM];
 
 /**
  * @name: Ft_Uart_LookupConfig
- * @msg:  获取串口的基本配置
- * @param {u16} instance_id FT_UARTX_ID
+ * @msg:  
+ * @param {u32} instance_id 
  * @return {*}
  */
 FPcieConfig *FPcieLookupConfig(u32 instance_id)

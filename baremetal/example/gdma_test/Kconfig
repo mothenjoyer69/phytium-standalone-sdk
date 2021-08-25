@@ -1,0 +1,34 @@
+#
+# For a description of the syntax of this configuration file,
+# see tools/kconfiglib/kconfig-language.txt.
+#
+
+mainmenu "Phytium Baremetal Configuration"
+
+menu "Project Configuration"
+	menu " Baremetal Configuration"
+		config TARGET_NAME
+			string "Build Target Name"
+			default "gdma test"
+			help
+				Build Target name for the demo
+	endmenu
+	
+	menu "Baremetal config"
+		choice
+		prompt "choice gdma send mode"
+		default GDMA_DIRECT_MODE
+		config GDMA_DIRECT_MODE
+			bool " gdma send by direct "
+
+		config GDMA_BDL_MODE
+			bool " gdma send by bdl "
+
+		endchoice
+	endmenu 
+
+
+
+endmenu
+
+source "$(STANDALONE_SDK_ROOT)/Kconfig"

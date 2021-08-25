@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  *
  * @Date: 2021-04-25 16:44:23
- * @LastEditTime: 2021-08-16 16:09:12
+ * @LastEditTime: 2021-08-23 14:13:50
  * @Description:  Description of file
  * @Modify History:
  * * * Ver   Who        Date         Changes
@@ -20,7 +20,7 @@ void FtDumpHexByte(const u8 *ptr, u32 buflen)
 
     for (i = 0; i < buflen; i += 16)
     {
-        printf("0x%p: ", ptr + i);
+        printf("%p: ", ptr + i);
 
         for (j = 0; j < 16; j++)
             if (i + j < buflen)
@@ -43,7 +43,7 @@ void FtDumpHexWord(const u32 *ptr, u32 buflen)
     buflen = buflen / 4;
     for (i = 0; i < buflen; i += 4)
     {
-        printf("0x%p: ", ptr + i);
+        printf("%p: ", ptr + i);
 
         for (j = 0; j < 4; j++)
         {

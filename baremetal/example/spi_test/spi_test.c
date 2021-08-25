@@ -35,7 +35,7 @@ static void FSpiTestFinCallback(void *args)
     *(u32 *)args = 1;
 }
 
-void irq_test_init(void)
+void IrqTestInit(void)
 {
     /* interrupt init */
     ArmGicRedistAddressSet(0, GICV3_RD_BASEADDRESS + 0, 0);
@@ -56,7 +56,7 @@ void FSpiTestInit(void)
 #ifdef CONFIG_SPI_DEMO_IRQ
     FSpiIrqCallbackRegister(&test_spi0, FSPI_IRQ_FIN_CALLBACK_REGISTER, FSpiTestFinCallback, &fin_flg);
     FSpiSetOptions(&test_spi0, FSPI_OPTION_WORK_MODE, FSPI_INTR_TRANSACTION);
-    irq_test_init();
+    IrqTestInit();
     InterruptSetPriority(test_spi0.config.irq_num, 0);
     InterruptInstall(test_spi0.config.irq_num, (IrqHandler)FSpiInterruptHandler, &test_spi0, "spi0");
     InterruptUmask(test_spi0.config.irq_num);

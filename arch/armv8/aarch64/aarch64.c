@@ -133,7 +133,6 @@ void disable_fiq(void)
 u32 raw_read_spsr_el1(void)
 {
 	u32 spsr_el1;
-
 	__asm__ __volatile__("mrs %0, SPSR_EL1\n\t"
 						 : "=r"(spsr_el1)
 						 :

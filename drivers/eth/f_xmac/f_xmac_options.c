@@ -4,7 +4,7 @@
  *  SPDX-License-Identifier: Apache-2.0. 
  * 
  * @Date: 2021-07-19 21:44:27
- * @LastEditTime: 2021-07-23 08:56:08
+ * @LastEditTime: 2021-08-25 09:45:44
  * @Description:  Description of file
  * @Modify History: 
  * * * Ver   Who        Date         Changes
@@ -88,7 +88,7 @@ void FXmacGetMacAddress(FXmac *instance_p, void *address_ptr, u8 index)
     u32 reg_value;
     u8 *ptr = (u8 *)address_ptr;
     FT_ASSERTVOID(instance_p != NULL);
-    FT_ASSERTVOID(address_ptr != NULL);
+    FT_ASSERTVOID(ptr != NULL);
     FT_ASSERTVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
     FT_ASSERTVOID((index < FXMAC_MAX_MAC_ADDR));
 

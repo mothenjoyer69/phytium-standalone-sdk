@@ -64,7 +64,7 @@ static void FPcieHwInit(void)
 
 #ifndef CONFIG_PCIE_DEMO_POLL
 
-static void irq_test_init(void)
+static void IrqTestInit(void)
 {
     /* interrupt init */
     ArmGicRedistAddressSet(0, GICV3_RD_BASEADDRESS + 0, 0);
@@ -93,7 +93,7 @@ void FPCieTest(void)
     FPcieHwInit();
 
 #ifndef CONFIG_PCIE_DEMO_POLL
-    irq_test_init();
+    IrqTestInit();
     FPcieMiscIrqSet(&pcie_obj, FPCIE_PEU0_C0);
     FPcieSetHandler(&pcie_obj, FPCIE_HANDLER_DMASEND, FPcieIrqTxTest, NULL);
     FPcieSetHandler(&pcie_obj, FPCIE_HANDLER_DMARECV, FPcieIrqRxTest, NULL);

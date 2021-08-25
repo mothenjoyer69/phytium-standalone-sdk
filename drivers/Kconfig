@@ -133,4 +133,15 @@ config USE_PCIE
         source "$(STANDALONE_DIR)/drivers/pcie/Kconfig"
     endif
 
+config USE_DMA
+    bool
+    prompt "Use DMA"
+    default n
+    help
+        Include DMA 
+
+    if USE_DMA
+        source "$(STANDALONE_DIR)/drivers/dma/Kconfig"
+    endif
+
 endmenu
