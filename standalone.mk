@@ -102,10 +102,21 @@ ifdef CONFIG_ENABLE_FIOMUX
 endif
 
 # eth
-
 ifdef CONFIG_ENABLE_F_XMAC
-	SRC_DIR += $(CUR_DIR)/drivers/eth/f_xmac
-	INC_DIR += $(CUR_DIR)/drivers/eth/f_xmac
+	SRC_DIR += $(CUR_DIR)/drivers/eth/f_xmac 
+	INC_DIR += $(CUR_DIR)/drivers/eth/f_xmac 
+endif
+
+ifdef CONFIG_ENABLE_F_GMAC
+	SRC_DIR += $(CUR_DIR)/drivers/eth/f_gmac \
+				$(CUR_DIR)/drivers/eth/f_gmac/phy
+	INC_DIR += $(CUR_DIR)/drivers/eth/f_gmac \
+				$(CUR_DIR)/drivers/eth/f_gmac/phy
+
+	ifdef CONFIG_F_GMAC_PHY_AR803X
+		SRC_DIR += $(CUR_DIR)/drivers/eth/f_gmac/phy/ar803x
+		INC_DIR += $(CUR_DIR)/drivers/eth/f_gmac/phy/ar803x
+	endif
 endif
 
 # can

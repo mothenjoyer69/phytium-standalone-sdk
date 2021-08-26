@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-06-21 14:11:09
- * @LastEditTime: 2021-08-03 17:09:34
+ * @LastEditTime: 2021-08-25 14:43:33
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -16,18 +16,17 @@
 #include "generic_timer.h"
 #include "aarch32.h"
 #include "sdkconfig.h"
-#include "ft_debug.h"
 
-//#define ENABLE_A32GT_DEBUG
-#define A32GT_DEBUG_TAG "A32GT"
-#ifdef ENABLE_A32GT_DEBUG
-#define A32GT_ERROR(format, ...) FT_DEBUG_PRINT_E(A32GT_DEBUG_TAG, format, ##__VA_ARGS__)
-#define A32GT_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(A32GT_DEBUG_TAG, format, ##__VA_ARGS__)
-#define A32GT_DEBUG_W(format, ...) FT_DEBUG_PRINT_W(A32GT_DEBUG_TAG, format, ##__VA_ARGS__)
-#else
-#define A32GT_ERROR(format, ...)
-#define A32GT_DEBUG_I(format, ...)
-#define A32GT_DEBUG_W(format, ...)
+#ifndef SDK_CONFIG_H__
+    #warning "Please include sdkconfig.h"
+#endif
+
+#ifdef CONFIG_USE_SYS_TICK
+#include "ft_assert.h"
+#include "interrupt.h"
+#include "gicv3.h"
+
+static volatile u32 genericTick;
 #endif
 
 #define AARCH32_CNTP_CTL_ENABLE_MASK (1ul << 0)
@@ -42,8 +41,6 @@ void GenericTimerStart(void)
         ctrl |= AARCH32_CNTP_CTL_ENABLE_MASK;
         aarch32_cntp_ctl_set(ctrl);
     }
-
-    A32GT_DEBUG_I("ctrl: 0x%x", aarch32_cntp_ctl_get());
 }
 
 void GenericTimerStop(void)
@@ -64,7 +61,6 @@ void GenericTimerInterruptEnable(void)
         ctrl &= ~AARCH32_CNTP_CTL_INTERRUPT_MASK;
         aarch32_cntp_ctl_set(ctrl);
     }
-    A32GT_DEBUG_I("i mask: 0x%x", aarch32_cntp_ctl_get());
 }
 
 void GenericTimerInterruptDisable(void)
@@ -91,4 +87,63 @@ u64 GenericTimerRead(void)
 void GenericTimerCompare(u32 interval)
 {
     aarch32_cntp_tval_set(interval);
+}
+
+#ifdef CONFIG_USE_SYS_TICK
+static void GenericTimerClearTickIntr(u32 tickRateHz)
+{
+    GenericTimerCompare(GenericTimerFrequecy() / tickRateHz);
+}
+
+static void GenericTimerTickIntrHandler(s32 vector, void *param)
+{
+    u32 tickRateHz = (u32)param;
+    (void)vector;
+    genericTick++; /* tick */
+    GenericTimerClearTickIntr(tickRateHz);  /* clear tick intrrupt */
+}
+#endif
+
+void GenericTimerSetupSystick(u32 tickRateHz, GenericTimerTickHandler tickHandler, u32 intrPrority)
+{
+#ifdef CONFIG_USE_SYS_TICK
+    u32 cntFrq;
+
+    /* disable timer and get system frequency */
+    GenericTimerStop();
+    cntFrq = GenericTimerFrequecy();
+
+    /* set tick rate */
+    GenericTimerCompare(cntFrq / tickRateHz);
+    GenericTimerInterruptEnable();
+
+    /* set generic timer intrrupt */
+    InterruptSetPriority(GENERIC_TIMER_NS_IRQ_NUM, intrPrority);
+
+    /* install tick handler */
+    if (NULL == tickHandler)
+    {
+        InterruptInstall(GENERIC_TIMER_NS_IRQ_NUM, GenericTimerTickIntrHandler,
+                        (void *)tickRateHz, "GenericTimerTick");
+    }
+    else
+    {
+        InterruptInstall(GENERIC_TIMER_NS_IRQ_NUM, tickHandler,
+                        (void *)tickRateHz, "GenericTimerTick");        
+    }
+
+
+    /* enable intrrupt */
+    InterruptUmask(GENERIC_TIMER_NS_IRQ_NUM);
+    GenericTimerStart();
+#endif
+}
+
+u32 GenericGetTick(void)
+{
+#ifdef CONFIG_USE_SYS_TICK
+    return genericTick;
+#else
+    return 0xffU;
+#endif
 }

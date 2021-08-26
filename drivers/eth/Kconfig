@@ -1,8 +1,16 @@
 
-menu "eth Configuration"
+menu "Eth Configuration"
     config ENABLE_F_XMAC
         bool
         prompt "Use F_XMAC"
         default n
         
+    config ENABLE_F_GMAC
+        bool
+        prompt "Use F_GMAC"
+        default n   
+
+    if  ENABLE_F_GMAC
+        source "$(STANDALONE_DIR)/drivers/eth/f_gmac/Kconfig"
+    endif
 endmenu

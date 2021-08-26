@@ -103,7 +103,7 @@ ic IALLU                //; Invalidate I cache to PoU
 #ifdef CONFIG_USE_MMU
 bl MmuInit
 #endif
-bl DcacheInvalidate
+bl FCacheDCacheInvalidate
 
 // Enable caches and the MMU.
 MRS X0, SCTLR_EL1

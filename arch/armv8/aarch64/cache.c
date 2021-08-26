@@ -82,7 +82,7 @@ int AsmInvaliDateL3dcache(void)
     return 0;
 }
 
-void DcacheEnable(void)
+void FCacheDCacheEnable(void)
 {
     uint64_t reg;
 
@@ -90,14 +90,14 @@ void DcacheEnable(void)
 
     if (!(reg & SCTLR_ELx_C))
     {
-        DcacheInvalidate();
+        FCacheDCacheInvalidate();
         __asm_invalidate_tlb_all();
         reg |= SCTLR_ELx_C;
         AARCH64_WRITE_SYSREG(sctlr_el1, reg);
     }
 }
 
-void DcacheDisable(void)
+void FCacheDCacheDisable(void)
 {
     uint64_t reg;
     reg = AARCH64_READ_SYSREG(sctlr_el1);
@@ -131,7 +131,7 @@ void DcacheDisable(void)
     INTERRUPT_ENABLE();
 }
 
-void DcacheInvalidate(void)
+void FCacheDCacheInvalidate(void)
 {
     INTERRUPT_DISABLE();
     __asm_invalidate_dcache_all();
@@ -139,14 +139,14 @@ void DcacheInvalidate(void)
     INTERRUPT_ENABLE();
 }
 
-void DcacheInvalidateRange(intptr adr, intptr len)
+void FCacheDCacheInvalidateRange(uintptr adr, u32 len)
 {
     INTERRUPT_DISABLE();
     __asm_invalidate_dcache_range(adr, adr + len);
     INTERRUPT_ENABLE();
 }
 
-void DcacheFlush(void)
+void FCacheDCacheFlush(void)
 {
     INTERRUPT_DISABLE();
     __asm_flush_dcache_all();
@@ -154,14 +154,14 @@ void DcacheFlush(void)
     INTERRUPT_ENABLE();
 }
 
-void DcacheFlushRange(intptr adr, intptr len)
+void FCacheDCacheFlushRange(uintptr adr, u32 len)
 {
     INTERRUPT_DISABLE();
     __asm_flush_dcache_range(adr, adr + len);
     INTERRUPT_ENABLE();
 }
 
-void IcacheEnable(void)
+void FCacheICacheEnable(void)
 {
     uint64_t reg;
 
@@ -169,13 +169,13 @@ void IcacheEnable(void)
 
     if (!(reg & SCTLR_ELx_I))
     {
-        IcacheInvalidate();
+        FCacheICacheInvalidate();
         reg |= SCTLR_ELx_I;
         AARCH64_WRITE_SYSREG(sctlr_el1, reg);
     }
 }
 
-void IcacheDisable(void)
+void FCacheICacheDisable(void)
 {
     uint64_t reg;
 
@@ -184,7 +184,7 @@ void IcacheDisable(void)
     AARCH64_WRITE_SYSREG(sctlr_el1, reg);
 }
 
-void IcacheInvalidate(void)
+void FCacheICacheInvalidate(void)
 {
     INTERRUPT_DISABLE();
     __asm_invalidate_icache_all();

@@ -326,6 +326,26 @@ extern "C"
 #define SDCI_CMD_TIMEOUT 10000000  /* 1s */
 #define SDCI_DATA_TIMEOUT 40000000 /* 4S */
 
+/* GMAC */
+#define GMAC_PUB_REG_BASE_ADDR      0x2820B000  /* 公共寄存器基地址 */
+
+enum
+{
+    GMAC_INSTANCE_0 = 0,
+    GMAC_INSTANCE_1,
+
+    GMAC_INSTANCE_NUM
+};
+
+#define GMAC_INSTANCE_0_BASE_ADDR   0x2820C000
+#define GMAC_INSTANCE_1_BASE_ADDR   0x28210000
+
+#define GMAC_INSTANC_0_IRQ          81
+#define GMAC_INSTANC_1_IRQ          82
+
+#define GMAC_DMA_MIN_ALIGN          128
+#define GMAC_MAX_PACKET_SIZE        1600
+
 #ifdef __cplusplus
 }
 #endif

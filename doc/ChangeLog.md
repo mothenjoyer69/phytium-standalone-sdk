@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  *
  * @Date: 2021-07-22 10:58:10
- * @LastEditTime: 2021-08-25 08:08:26
+ * @LastEditTime: 2021-08-25 18:07:35
  * @Description:  This files is for
  *
  * @Modify History:
@@ -12,7 +12,25 @@
  * ----- ------     --------    --------------------------------------
 -->
 
-# Phytium Standalone SDK v0.0.10 ChangeLog
+# Phytium Standalone SDK v0.0.11 ChangeLog
+
+Change Log since v0.0.10
+
+## drivers
+
+- add f_gmac for FT2000-4 and D2000
+- support generic timer tick
+- unify api interface for cache operation
+
+## baremetal/example
+
+- add gmac_test example to support gmac 'recv intrrupt'
+- add lwip_test example to support 'host ping'
+
+## third-party
+
+- port lwip 2.1.2 for FT2000-4 and D2000 with f_gmac
+
 
 Change Log since v0.0.9
 

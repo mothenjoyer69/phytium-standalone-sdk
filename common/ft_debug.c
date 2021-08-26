@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  *
  * @Date: 2021-04-25 16:44:23
- * @LastEditTime: 2021-08-23 14:13:50
+ * @LastEditTime: 2021-08-26 10:54:45
  * @Description:  Description of file
  * @Modify History:
  * * * Ver   Who        Date         Changes
@@ -49,7 +49,7 @@ void FtDumpHexWord(const u32 *ptr, u32 buflen)
         {
             if (i + j < buflen)
             {
-                printf("%08X ", buf[i + j]);
+                printf("%lx ", buf[i + j]);
             }
             else
             {

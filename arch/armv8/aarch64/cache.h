@@ -42,15 +42,15 @@
  * *************************************************************/
 
 /************************** Function Prototypes ******************************/
-void DcacheEnable(void);
-void DcacheDisable(void);
-void DcacheInvalidate(void);
-void DcacheInvalidateRange(intptr adr, intptr len);
-void DcacheFlush(void);
-void DcacheFlushRange(intptr adr, intptr len);
+void FCacheDCacheEnable(void);
+void FCacheDCacheDisable(void);
+void FCacheDCacheInvalidate(void);
+void FCacheDCacheInvalidateRange(uintptr adr, u32 len);
+void FCacheDCacheFlush(void);
+void FCacheDCacheFlushRange(uintptr adr, u32 len);
 
-void IcacheEnable(void);
-void IcacheDisable(void);
-void IcacheInvalidate(void);
+void FCacheICacheEnable(void);
+void FCacheICacheDisable(void);
+void FCacheICacheInvalidate(void);
 
 #endif

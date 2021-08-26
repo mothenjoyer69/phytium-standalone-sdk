@@ -1,6 +1,6 @@
 # Phytium-Standalone-SDK
 
-**v0.0.10** [ReleaseNote](./doc/ChangeLog.md)
+**v0.0.11** [ReleaseNote](./doc/ChangeLog.md)
 
 ---
 
@@ -229,7 +229,7 @@ $ cp ./baremetal.elf /mnt/d/tftboot
 - 2. `AARCH32/AARCH64`支持加载`ELF`文件到`DRAM`，通过`bootelf`解析跳转启动
 
 ```
-# tftpboot 0x90100000 baremetal.bin
+# tftpboot 0x90100000 baremetal.elf
 # bootelf -p 0x90100000
 ```
 
@@ -332,7 +332,7 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 | Generic Intrrupt Controller v3 | FT2000/4<br>E2000<br>D2000 |                     | gic/gicv3            |
 | Generic Timer                  | FT2000/4<br>E2000<br>D2000 |                     | generic_timer        |
 | UART (PrimeCell PL011)         | FT2000/4<br>E2000<br>D2000 |                     | usart/pl011_uart     |
-| 10/100/1000MB-ETHERNET         | FT2000/4                   | E2000               | eth/f_xmac           |
+| 10/100/1000MB-ETHERNET         | FT2000/4<br>D2000          | E2000               | eth/f_gmac           |
 | CAN                            | FT2000/4                   | E2000               | can/ft_can           |
 | GPIO                           | FT2000/4<br>E2000<br>D2000 |                     | gpio/f_gpio          |
 | I2C                            | FT2000/4<br>D2000          | E2000               | i2c/dw_i2c           |
@@ -344,6 +344,10 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 | PCIE                           | FT2000/4                   | E2000<br>D2000      | pcie/fpcie           |
 | GDMA                           | E2000                      |                     | driver/gdma          |
 
+
+| Third-Party                    | Platform Supported         | Platform Developing |   Component          |
+| ------------------------------ | -------------------------- | ------------------- | -------------------- |
+| LWIP 2.1.2                     | FT2000/4<br>D2000          |       E2000         |    lwip-2.1.2        |
 ---
 
 ## 6. 参考资源

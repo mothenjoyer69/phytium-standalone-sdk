@@ -47,7 +47,7 @@ chmod +x $STANDALONE_SDK_ROOT/make/*.mk --silent
 chmod +x $STANDALONE_SDK_ROOT/lib/Kconfiglib/*.py --silent
 if [ $? -ne 0 ]; then
     echo "[3]: Failed when assign file premission !!!"
-    exit
+#    exit
 fi
 
 # remove environment variables

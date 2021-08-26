@@ -36,5 +36,12 @@ config USE_CACHE
                 Include platform mmu setting
     endif
 
+config USE_SYS_TICK
+    bool
+    prompt "Use System Tick"
+    default n
+    help
+        Enable System Tick of Generic Timer
+
 endmenu
 

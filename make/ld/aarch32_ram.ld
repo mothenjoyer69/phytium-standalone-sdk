@@ -12,7 +12,7 @@ HEAP_SIZE   = DEFINED(__heap_size__)           ? __heap_size__          : 0x0400
 MEMORY
 {
     ROM (rx) : ORIGIN = 0x80100000, LENGTH = 1M
-    RAM (rwx): ORIGIN = 0x81000000, LENGTH = 32M
+    RAM (rwx): ORIGIN = 0x81000000, LENGTH = 64M
 }
 
 SECTIONS
