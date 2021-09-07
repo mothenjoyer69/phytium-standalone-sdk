@@ -1,7 +1,7 @@
 menu "F_GMAC Configuration"
     choice F_GMAC_PHY_TYPE
         prompt "Select Phy Type"
-        default TARGET_ARMV8_AARCH32
+        default F_GMAC_PHY_AR803X
         help
             Select Phy for F_GMAC
 

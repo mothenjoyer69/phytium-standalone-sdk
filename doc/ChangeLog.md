@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  *
  * @Date: 2021-07-22 10:58:10
- * @LastEditTime: 2021-08-25 18:07:35
+ * @LastEditTime: 2021-09-06 14:43:38
  * @Description:  This files is for
  *
  * @Modify History:
@@ -12,8 +12,33 @@
  * ----- ------     --------    --------------------------------------
 -->
 
-# Phytium Standalone SDK v0.0.11 ChangeLog
+# Phytium Standalone SDK v0.1.0 ChangeLog
 
+Change Log since v0.0.11
+
+## drivers
+
+- support gicv3 init with multiple cores
+
+## baremetal/example
+
+- add letter shell test to demo application of shell
+- add libmetal test to demo core0 - core1 commuication with libmetal support
+
+## third-party
+
+- add letter shell 3.1
+- add libmetal 1.0.0
+
+## tools
+
+- include elfio tools
+
+## script
+
+- support linkscript config with sdkconfig.h
+
+# Phytium Standalone SDK v0.0.11 ChangeLog
 Change Log since v0.0.10
 
 ## drivers
@@ -31,6 +56,7 @@ Change Log since v0.0.10
 
 - port lwip 2.1.2 for FT2000-4 and D2000 with f_gmac
 
+# Phytium Standalone SDK v0.0.10 ChangeLog
 
 Change Log since v0.0.9
 

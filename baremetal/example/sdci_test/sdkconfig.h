@@ -20,6 +20,7 @@
 #define CONFIG_USE_CACHE
 #define CONFIG_USE_L3CACHE
 #define CONFIG_USE_MMU
+/* CONFIG_USE_SYS_TICK is not set */
 /* end of Arch Configuration */
 
 /* Board Configuration */
@@ -46,6 +47,7 @@
 #define CONFIG_USE_F_SDCI
 /* CONFIG_USE_F_MCI is not set */
 /* CONFIG_USE_PCIE is not set */
+/* CONFIG_USE_DMA is not set */
 /* end of Components Configuration */
 /* end of Board Setting */
 
@@ -65,13 +67,21 @@
 /* CONFIG_LOG_ERROR is not set */
 /* CONFIG_LOG_NONE is not set */
 
-/* GNU linker */
+/* Linker Options */
 
 /* CONFIG_AARCH32_RAM_LD is not set */
 #define CONFIG_AARCH64_RAM_LD
 /* CONFIG_QEMU_AARCH32_RAM_LD is not set */
 /* CONFIG_USER_DEFINED_LD is not set */
-/* end of GNU linker */
+#define CONFIG_LINK_SCRIPT_ROM
+#define CONFIG_ROM_START_UP_ADDR 0x80100000
+#define CONFIG_ROM_SIZE_MB 1
+#define CONFIG_LINK_SCRIPT_RAM
+#define CONFIG_RAM_START_UP_ADDR 0x81000000
+#define CONFIG_RAM_SIZE_MB 64
+#define CONFIG_HEAP_SIZE 0x0400
+#define CONFIG_STACK_TOP_ADDR 0x82000000
+/* end of Linker Options */
 /* end of Building Option */
 
 /* Library Configuration */
@@ -81,5 +91,9 @@
 
 /* Third-Party Configuration */
 
+/* CONFIG_USE_LWIP is not set */
+/* CONFIG_USE_LETTER_SHELL is not set */
+/* CONFIG_USE_AMP is not set */
+/* end of Third-Party Configuration */
 
 #endif

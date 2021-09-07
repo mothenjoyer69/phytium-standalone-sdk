@@ -4,7 +4,7 @@
  *  SPDX-License-Identifier: Apache-2.0. 
  * 
  * @Date: 2021-08-06 08:06:56
- * @LastEditTime: 2021-08-16 18:41:59
+ * @LastEditTime: 2021-09-06 14:55:36
  * @Description:  Description of file
  * @Modify History: 
  * * * Ver   Who        Date         Changes
@@ -14,9 +14,9 @@
 #include "f_pcie.h"
 #include "parameters.h"
 #include "f_pcie_common.h"
-#include "interrupt.h"
+//#include "interrupt.h"
 #include "ft_io.h"
-#include "gicv3.h"
+//#include "gicv3.h"
 #include <string.h>
 #include "ft_debug.h"
 #define FPCIE_TEST_DEBUG_TAG "FPCIE_TEST"
@@ -67,8 +67,6 @@ static void FPcieHwInit(void)
 static void IrqTestInit(void)
 {
     /* interrupt init */
-    ArmGicRedistAddressSet(0, GICV3_RD_BASEADDRESS + 0, 0);
-    InterruptInit(GICV3_BASEADDRESS, 0);
 }
 
 static void FPcieIrqTxTest(void *args)

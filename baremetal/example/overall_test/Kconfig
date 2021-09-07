@@ -1,0 +1,19 @@
+mainmenu "Phytium Baremetal Configuration"
+
+menu "Project Configuration"
+	config TARGET_NAME
+		string "Build Target Name"
+		default "baremetal"
+		help
+			Build Target name for the demo
+
+	menu "Test Component"
+		config TEST_COMPONET_QSPI_NOR_FLASH
+			bool "Qspi Nor-Flash"
+			default n
+			select USE_QSPI
+			select USE_NOR_QSPI	
+	endmenu
+endmenu
+
+source "$(STANDALONE_SDK_ROOT)/Kconfig"

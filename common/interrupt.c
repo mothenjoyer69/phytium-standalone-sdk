@@ -3,7 +3,8 @@
 #include <string.h>
 #include "interrupt.h"
 #include "sdkconfig.h"
-
+#include "_cpu.h"
+#include "parameters.h"
 #ifdef CONFIG_USE_GIC
 #ifdef CONFIG_EBABLE_GICV3
 #include "gicv3.h"
@@ -17,12 +18,6 @@
 /* exception and interrupt handler table */
 struct IrqDesc isr_table[MAX_HANDLERS];
 
-#ifndef FT_USING_SMP
-/* Those varibles will be accessed in ISR, so we need to share them. */
-u32 rt_interrupt_from_thread = 0;
-u32 rt_interrupt_to_thread = 0;
-u32 rt_thread_switch_interrupt_flag = 0;
-#endif
 
 const unsigned int VECTOR_BASE = 0x00;
 
@@ -275,7 +270,7 @@ IrqHandler InterruptInstall(int vector, IrqHandler handler,
     return old_handler;
 }
 
-#ifdef FT_USING_SMP
+
 void IpiSend(int ipi_vector, unsigned int cpu_mask)
 {
 #ifdef RT_USING_GIC_V2
@@ -290,4 +285,17 @@ void IpiHandlerInstall(int ipi_vector, IrqHandler ipi_isr_handler)
     /* note: ipi_vector maybe different with irq_vector */
     InterruptInstall(ipi_vector, ipi_isr_handler, 0, "IPI_HANDLER");
 }
-#endif
+
+
+
+void InterruptEarlyInit(void){
+    u32 cpu_id ;
+    cpu_id = GetCpuId() ;
+    ArmGicRedistAddressSet(0, GICV3_RD_BASEADDRESS + cpu_id * GICV3_RD_OFFSET, cpu_id);
+    if(0 == cpu_id){
+		InterruptInit(GICV3_BASEADDRESS, 0);
+	}else{
+		ArmGicCpuInit(0);
+		ArmGicRedistInit(0);
+	}
+}

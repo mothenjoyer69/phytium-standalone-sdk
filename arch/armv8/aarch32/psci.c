@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  *
  * @Date: 2021-04-21 10:43:52
- * @LastEditTime: 2021-07-02 15:51:01
+ * @LastEditTime: 2021-09-03 23:49:01
  * @Description:  Description of file
  * @Modify History:
  * * * Ver   Who        Date         Changes
@@ -56,7 +56,6 @@ void PsciCpuOn(s32 CpuIdMask, u32 BootAddr)
         return;
     }
 
-    /*input.a2 = (u32)(BootAddr >> 32);*/
     Input.a2 = (u32)(BootAddr & 0xFFFFFFFF);
     FSmc_Call(&Input, &Output);
     __asm__ volatile("NOP");

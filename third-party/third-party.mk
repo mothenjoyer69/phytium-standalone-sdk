@@ -30,3 +30,46 @@ ifdef CONFIG_ENABLE_F_GMAC
 endif
 
 endif #CONFIG_USE_LWIP
+
+
+ifdef CONFIG_USE_LETTER_SHELL
+# src files
+INC_DIR +=  $(THIRDP_CUR_DIR)/letter-shell-3.1/port \
+			$(THIRDP_CUR_DIR)/letter-shell-3.1/src
+
+# inc files
+SRC_DIR +=  $(THIRDP_CUR_DIR)/letter-shell-3.1/port \
+			$(THIRDP_CUR_DIR)/letter-shell-3.1/port/cmd \
+			$(THIRDP_CUR_DIR)/letter-shell-3.1/src
+
+ifdef CONFIG_LS_PL011_UART
+	SRC_DIR += $(THIRDP_CUR_DIR)/letter-shell-3.1/port/pl011
+endif
+
+endif #CONFIG_USE_LETTER_SHELL
+
+
+
+ifdef CONFIG_USE_LIBMETAL
+
+$(shell export PATH=$(THIRDP_CUR_DIR)/libmetal:$PATH)
+
+	INC_DIR +=  $(THIRDP_CUR_DIR)/libmetal \
+				$(THIRDP_CUR_DIR)/libmetal/metal/compiler/gcc \
+				$(THIRDP_CUR_DIR)/libmetal/metal/system/generic/ft_platform
+
+	SRC_DIR +=  $(THIRDP_CUR_DIR)/libmetal/metal \
+				$(THIRDP_CUR_DIR)/libmetal/metal/system/generic/ft_platform
+
+
+ifdef CONFIG_TARGET_ARMV8_AARCH32
+	INC_DIR +=  $(THIRDP_CUR_DIR)/libmetal/metal/processor/arm 
+	SRC_DIR +=  $(THIRDP_CUR_DIR)/libmetal/metal/system/generic
+endif
+
+ifdef CONFIG_TARGET_ARMV8_AARCH64
+	INC_DIR +=  $(THIRDP_CUR_DIR)/libmetal/metal/processor/aarch64 
+	SRC_DIR +=  $(THIRDP_CUR_DIR)/libmetal/metal/system/generic
+endif
+
+endif #CONFIG_USE_LIBMETAL

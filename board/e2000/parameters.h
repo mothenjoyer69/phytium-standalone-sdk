@@ -79,6 +79,7 @@ extern "C"
 /****** GIC v3  *****/
 #define FT_GICV3_INSTANCES_NUM 1U
 #define GICV3_REG_LENGTH 0x00009000
+#define GICV3_RD_OFFSET (2U<<16)
 
 /*
  * The maximum priority value that can be used in the GIC.
@@ -367,6 +368,8 @@ extern "C"
 #define FCAN_DATA_BRP_INC 1
 
 #define FT_CAN_USE_CANFD 1
+
+#define FT_CPUS_NR 4
 
 #ifdef __cplusplus
 }

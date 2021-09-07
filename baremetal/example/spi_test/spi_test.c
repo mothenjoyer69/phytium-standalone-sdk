@@ -4,7 +4,7 @@
  *  SPDX-License-Identifier: Apache-2.0. 
  * 
  * @Date: 2021-07-15 10:14:37
- * @LastEditTime: 2021-08-02 10:02:06
+ * @LastEditTime: 2021-09-06 14:56:47
  * @Description:  Description of file
  * @Modify History: 
  * * * Ver   Who        Date         Changes
@@ -17,7 +17,7 @@
 #include "parameters.h"
 #include "ft_debug.h"
 #include "interrupt.h"
-#include "gicv3.h"
+// #include "gicv3.h"
 #include "generic_timer.h"
 #include "sdkconfig.h"
 
@@ -38,8 +38,6 @@ static void FSpiTestFinCallback(void *args)
 void IrqTestInit(void)
 {
     /* interrupt init */
-    ArmGicRedistAddressSet(0, GICV3_RD_BASEADDRESS + 0, 0);
-    InterruptInit(GICV3_BASEADDRESS, 0);
 }
 
 void FSpiTestInit(void)

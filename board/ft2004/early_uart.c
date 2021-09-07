@@ -1,20 +1,39 @@
+/*
+ * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ *  
+ * SPDX-License-Identifier: Apache-2.0.
+ * 
+ * @Date: 2021-08-25 17:18:31
+ * @LastEditTime: 2021-08-27 15:42:52
+ * @Description:  This files is for 
+ * 
+ * @Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
+ */
+#include "kernel.h"
+#include "ft_io.h"
+#include "parameters.h"
 #include "early_uart.h"
 
 void OutByte(s8 byte)
 {
-    // FtOut32(0x28001000, (u32)byte);
-    while ((FtIn32(0x28001018) & 0x20) == 0x20)
+    /* wait until tx fifo is not full */
+    while ((FtIn32(EARLY_UART_UARTFR) & EARLY_UART_TXFF) == EARLY_UART_TXFF)
     {
-        /* code */
+
     }
 
-    FtOut32(0x28001000, (u32)byte);
+    FtOut32(EARLY_UART_UARTDR, (((u32)byte) & EARLY_UART_DATA_MASK));
 }
 
 char GetByte(void)
 {
-    while ((FtIn32(0x28001018) & 0x10) == 0x10)
-        ;
+    /* wait until rx fifo is not empty */
+    while ((FtIn32(EARLY_UART_UARTFR) & EARLY_UART_RXFE) == EARLY_UART_RXFE)
+    {
+        
+    }
 
-    return (char)FtIn32(0x28001000);
+    return (char)(EARLY_UART_DATA_MASK & FtIn32(EARLY_UART_UARTDR));
 }

@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-08-04 10:56:01
- * @LastEditTime: 2021-08-09 15:02:09
+ * @LastEditTime: 2021-09-06 14:56:20
  * @Description:  This files is for sdci intrrupt related functions
  * 
  * @Modify History: 
@@ -16,7 +16,7 @@
 #include "parameters.h"
 #include "sdci_hw.h"
 #include "sdci.h"
-#include "gicv3.h"
+// #include "gicv3.h"
 #include "interrupt.h"
 
 #define SDCI_CALL_CMD_EVT_HANDLER(pHost, evt)    \
@@ -301,9 +301,6 @@ u32 SdciEnableIntr(SdciHostCtrl *pHost)
     SdciDisableIntr(pHost);
 
     /* umask sdci irq */
-    ArmGicRedistAddressSet(0, GICV3_RD_BASEADDRESS + 0, 0);
-    InterruptInit(GICV3_BASEADDRESS, 0);
-
     InterruptSetPriority(pConfig->cmdIrqNum, pConfig->cmdIrqPriority);
     InterruptInstall(pConfig->cmdIrqNum, SdciNormalIntrHandler, pHost, pConfig->cmdIrqName);
     

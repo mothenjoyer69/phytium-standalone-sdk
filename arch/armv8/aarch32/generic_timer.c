@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-06-21 14:11:09
- * @LastEditTime: 2021-08-25 14:43:33
+ * @LastEditTime: 2021-09-06 14:57:37
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -24,7 +24,7 @@
 #ifdef CONFIG_USE_SYS_TICK
 #include "ft_assert.h"
 #include "interrupt.h"
-#include "gicv3.h"
+//#include "gicv3.h"
 
 static volatile u32 genericTick;
 #endif

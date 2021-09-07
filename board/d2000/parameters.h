@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-08-04 11:17:12
- * @LastEditTime: 2021-08-23 16:37:20
+ * @LastEditTime: 2021-09-02 11:36:20
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -121,7 +121,7 @@ extern "C"
 #define GICV3_BASEADDRESS 0x29a00000U
 #define GICV3_DISTRIBUTOR_BASEADDRESS (GICV3_BASEADDRESS + 0)
 #define GICV3_RD_BASEADDRESS (GICV3_BASEADDRESS + 0x100000U)
-
+#define GICV3_RD_OFFSET (2U<<16)
 #define FT_GICV3_VECTORTABLE_NUM GIC_INT_MAX_NUM
 
 /*
@@ -323,6 +323,8 @@ enum
 
 #define GMAC_DMA_MIN_ALIGN          128
 #define GMAC_MAX_PACKET_SIZE        1600
+
+#define FT_CPUS_NR 8
 
 #ifdef __cplusplus
 }

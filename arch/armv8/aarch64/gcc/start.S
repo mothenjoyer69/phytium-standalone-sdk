@@ -10,6 +10,7 @@
 .global _boot
 .type _boot, "function"
 _boot:
+
     mrs	x0, CurrentEL
     cmp x0, 0xc
     b.eq    el3_entry
@@ -45,15 +46,13 @@ el2_entry:
     msr elr_el2, x0 // el1 code.
     eret
 el1_entry:
+
     adr	x0, _vector_table
     msr	vbar_el1, x0
+
 	mov	x0, #3 << 20
 	msr	cpacr_el1, x0			/* Enable FP/SIMD */
-	/* check CPU ID = 0x0, or jump to hang */
-	mrs	x0, mpidr_el1
-	and	x0, x0, #3
-	cmp	x0, #0
-	bne	hang
+
 
 master_cpu:
     mov	x1,#0x0
@@ -128,6 +127,8 @@ isb
     bl  initialise_monitor_handles
 #endif
 2:
+
+    bl InterruptEarlyInit
 	bl	main
 
 hang:

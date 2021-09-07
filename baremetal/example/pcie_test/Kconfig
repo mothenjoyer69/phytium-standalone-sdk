@@ -20,10 +20,10 @@ menu "Project Configuration"
 		prompt "choice PCIE Host modle"
 		default PCIE_DEMO_POLL
 		config PCIE_DEMO_POLL
-			bool " pcie host use poll "
+			bool "pcie host use poll"
 
 		config PCIE_DEMO_IRQ
-			bool " pcie host use irq "
+			bool "pcie host use irq"
 
 		endchoice
 	endmenu 

@@ -13,6 +13,10 @@
 
 #include $(STANDALONE_DIR)/make/preconfig.mk
 
+# define empty if user do not use
+export USR_SRC_DIR ?= $(PROJECT_DIR)
+export USR_INC_DIR ?= $(PROJECT_DIR)
+
 APP ?= $(CONFIG_TARGET_NAME)
 
 QUIET ?=@
@@ -76,14 +80,11 @@ EXCL_SRC ?= # 在源文件目录中不编译
 #OUTPUT_DIR ?= build # 输出目录
 $(shell if [ ! -e $(OUTPUT_DIR) ];then mkdir -p $(OUTPUT_DIR); fi)
 
-# include componet makefile
-include $(STANDALONE_DIR)/standalone.mk
-include $(STANDALONE_DIR)/lib/lib.mk
-include $(STANDALONE_DIR)/third-party/third-party.mk
-include $(STANDALONE_DIR)/make/ld.mk
-
 INC_DIR		:= $(INC_DIR) $(USR_INC_DIR)
 INCLUDES	:= $(patsubst %, -I %, $(INC_DIR))
+# 使用ld.o作为后缀，区分临时用的linkscript
+PROJ_LD		:= $(OUTPUT_DIR)/linkscript.ld.o
+TEMP_LD		:= $(OUTPUT_DIR)/linkscript.ld.c
 			
 define EOL =
 
@@ -117,7 +118,7 @@ ifdef CONFIG_TARGET_ARMV8_AARCH64
 	CROSS_PATH  := $(AARCH64_CROSS_PATH)
 endif
 
-LDFLAGS = -T$(LDSNAME) -Wl,--build-id=none 
+LDFLAGS = -Wl,--build-id=none 
 ifdef CONFIG_USE_LIBC 
 ifdef CONFIG_TARGET_ARMV8_AARCH32
 LDFLAGS += -lgcc  -L $(LIBPATH)
@@ -152,14 +153,24 @@ else
 	DO_ECHO = 
 endif
 
-.phony: all clean rebuild
+.phony: all linkscript clean rebuild
 all: $(APP)
 
-$(APP): $(OBJ_FILES) $(LDSNAME)
+linkscript:
+# 如果用户指定了linkscript，跳过使用用户指定的linkscript
+ifndef CONFIG_USER_DEFINED_LD
+	@cp $(LDSNAME) $(TEMP_LD) -f
+	$(DO_ECHO) $(QUIET) $(CC) -P -E $(TEMP_LD) -o $(PROJ_LD) -I $(PROJECT_DIR)
+	@rm $(TEMP_LD) -f
+else
+	PROJ_LD := $(EXT_LDSNAME) 
+endif
+
+$(APP): $(OBJ_FILES) linkscript
 	@echo Linking $@.elf
 	@echo Dumping $@.map
 
-	$(DO_ECHO) $(QUIET) $(CC) $(TARGET_ARCH) $(LDFLAGS) --output $@.elf -Wl,-Map=$@.map $(OBJ_FILES) -lm
+	$(DO_ECHO) $(QUIET) $(CC) $(TARGET_ARCH) $(LDFLAGS) -T $(PROJ_LD) --output $@.elf -Wl,-Map=$@.map $(OBJ_FILES) -lm
 	@echo Objcopying $@.bin
 	$(DO_ECHO) $(QUIET) $(OC) -v -O binary $@.elf $@.bin
 	$(DO_ECHO) $(QUIET) $(OD) -D $@.elf > $@.dis

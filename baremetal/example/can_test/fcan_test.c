@@ -4,7 +4,7 @@
  *  SPDX-License-Identifier: Apache-2.0. 
  * 
  * @Date: 2021-07-15 10:14:37
- * @LastEditTime: 2021-07-30 16:31:02
+ * @LastEditTime: 2021-09-06 14:54:53
  * @Description:  Description of file
  * @Modify History: 
  * * * Ver   Who        Date         Changes
@@ -15,7 +15,7 @@
 #include "f_iomux.h"
 #include "ft_can_hw.h"
 #include "interrupt.h"
-#include "gicv3.h"
+// #include "gicv3.h"
 #include "parameters.h"
 #include "ft_debug.h"
 #include <string.h>
@@ -269,10 +269,6 @@ int FCanIrqExample(void)
 
     FCanEnable(&can0);
     FCanEnable(&can1);
-
-    /* interrupt init */
-    ArmGicRedistAddressSet(0, GICV3_RD_BASEADDRESS + 0, 0);
-    InterruptInit(GICV3_BASEADDRESS, 0);
 
     InterruptSetPriority(can0.config.irq_num, 0);
     InterruptInstall(can0.config.irq_num, (IrqHandler)FCanIrqHandler, &can0, "can0");

@@ -1,6 +1,6 @@
 # Phytium-Standalone-SDK
 
-**v0.0.11** [ReleaseNote](./doc/ChangeLog.md)
+**v0.1.0** [ReleaseNote](./doc/ChangeLog.md)
 
 ---
 
@@ -348,6 +348,8 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 | Third-Party                    | Platform Supported         | Platform Developing |   Component          |
 | ------------------------------ | -------------------------- | ------------------- | -------------------- |
 | LWIP 2.1.2                     | FT2000/4<br>D2000          |       E2000         |    lwip-2.1.2        |
+| Letter shell 3.1               | FT2000/4<br>D2000          |       E2000         |    letter-shell-3.1  |
+| Libmetal 1.0.0                 | FT2000/4<br>D2000          |       E2000         |    libmetal-1.0.0    |
 ---
 
 ## 6. 参考资源

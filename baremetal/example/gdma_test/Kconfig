@@ -19,10 +19,10 @@ menu "Project Configuration"
 		prompt "choice gdma send mode"
 		default GDMA_DIRECT_MODE
 		config GDMA_DIRECT_MODE
-			bool " gdma send by direct "
+			bool "Gdma send by direct"
 
 		config GDMA_BDL_MODE
-			bool " gdma send by bdl "
+			bool "Gdma send by bdl"
 
 		endchoice
 	endmenu 

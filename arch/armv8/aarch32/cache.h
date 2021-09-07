@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-06-29 08:59:15
- * @LastEditTime: 2021-08-17 10:19:00
+ * @LastEditTime: 2021-08-30 21:56:25
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -20,7 +20,6 @@
 /*  Dcache */
 void FCacheDCacheEnable(void);
 void FCacheDCacheDisable(void);
-void FCacheDCacheFlush(void);
 void FCacheDCacheFlushLine(u32 adr);
 void FCacheDCacheInvalidate(void);
 void FCacheDCacheInvalidateRange(uintptr adr, u32 len);

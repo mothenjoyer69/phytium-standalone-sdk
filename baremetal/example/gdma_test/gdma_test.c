@@ -4,7 +4,7 @@
  *  SPDX-License-Identifier: Apache-2.0. 
  * 
  * @Date: 2021-08-18 16:07:09
- * @LastEditTime: 2021-08-25 16:45:48
+ * @LastEditTime: 2021-09-06 14:54:56
  * @Description:  Description of file
  * @Modify History: 
  * * * Ver   Who        Date         Changes
@@ -13,7 +13,7 @@
 
 #include "fgdma.h"
 #include "ft_types.h"
-#include "gicv3.h"
+// #include "gicv3.h"
 #include "interrupt.h"
 #include <string.h>
 #include "ft_debug.h"
@@ -40,8 +40,7 @@ struct FGdmaBdlDesc bdl_desc[BUFFER_BYTESIZE / BUFFER_PER_BYTESIZE] __attribute_
 static void IrqTestInit(void)
 {
     /* interrupt init */
-    ArmGicRedistAddressSet(0, GICV3_RD_BASEADDRESS + 0, 0);
-    InterruptInit(GICV3_BASEADDRESS, 0);
+
 }
 
 static void FGdmaTestHwInit(void)

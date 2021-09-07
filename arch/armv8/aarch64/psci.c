@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-06-29 18:29:20
- * @LastEditTime: 2021-07-21 16:14:58
+ * @LastEditTime: 2021-09-03 23:55:54
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -16,12 +16,12 @@
 #include "ft_types.h"
 #include "_cpu.h"
 
-void PsciCpuOn(s32 cpu_id_mask, void *entry)
+void PsciCpuOn(s32 cpu_id_mask, uintptr entry)
 {
     u64 cluster = 0;
     struct arm_smccc_res res;
     cluster = GetCpuCluster(cpu_id_mask);
-    arm_smccc_smc(0xc4000003, cluster, (u64)entry, 0, 0, 0, 0, 0, &res);
+    arm_smccc_smc(0xc4000003, cluster, (u64)entry, 0, 0, 0, 0, 0, 0);
 }
 void PsciCpuReset(void)
 {

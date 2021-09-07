@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-06-22 13:21:52
- * @LastEditTime: 2021-08-16 15:49:05
+ * @LastEditTime: 2021-09-06 18:38:21
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -21,18 +21,20 @@
 #include <stdio.h>
 #include "sdkconfig.h"
 #include "ft_debug.h"
+#include "_cpu.h"
 
-#ifndef RT_CPUS_NR
-#define RT_CPUS_NR 1
-#define GIC_MAX_NR RT_CPUS_NR
+#ifndef FT_CPUS_NR
+#define FT_CPUS_NR 4
 #endif
+
+#define GIC_MAX_NR FT_CPUS_NR
 
 struct ArmGicv3
 {
     u32 offset;                     /* the first interrupt index in the vector table */
-    u32 redist_hw_base[RT_CPUS_NR]; /* the pointer of the gic redistributor */
+    u32 redist_hw_base[FT_CPUS_NR]; /* the pointer of the gic redistributor */
     u32 dist_hw_base;               /* the base address of the gic distributor */
-    u32 cpu_hw_base[RT_CPUS_NR];    /* the base addrees of the gic cpu interface */
+    u32 cpu_hw_base[FT_CPUS_NR];    /* the base addrees of the gic cpu interface */
 };
 
 /* 'GIC_MAX_NR' is the number of cores */
@@ -95,8 +97,8 @@ void ArmGicMask(u32 index, int irq)
 
     if (irq < 32)
     {
-        s32 cpu_id = cp15_get_cpu_id();
-        FT_ASSERTVOID((cpu_id) < RT_CPUS_NR);
+        s32 cpu_id = GetCpuId();
+        FT_ASSERTVOID((cpu_id) < FT_CPUS_NR);
         GIC_RDISTSGI_ICENABLER0(_gic_table[index].redist_hw_base[cpu_id]) = mask;
     }
     else
@@ -116,8 +118,8 @@ void ArmGicUmask(u32 index, int irq)
 
     if (irq < 32)
     {
-        s32 cpu_id = cp15_get_cpu_id();
-        FT_ASSERTVOID((cpu_id) < RT_CPUS_NR);
+        s32 cpu_id = GetCpuId();
+        FT_ASSERTVOID((cpu_id) < FT_CPUS_NR);
         GIC_RDISTSGI_ISENABLER0(_gic_table[index].redist_hw_base[cpu_id]) = mask;
     }
     else
@@ -277,8 +279,8 @@ void ArmGicSetPriority(u32 index, int irq, u32 priority)
 
     if (irq < 32)
     {
-        s32 cpu_id = cp15_get_cpu_id();
-        FT_ASSERTVOID((cpu_id) < RT_CPUS_NR);
+        s32 cpu_id = GetCpuId();
+        FT_ASSERTVOID((cpu_id) < FT_CPUS_NR);
 
         mask = GIC_RDISTSGI_IPRIORITYR(_gic_table[index].redist_hw_base[cpu_id], irq);
         mask &= ~(0xFFUL << ((irq % 4U) * 8U));
@@ -303,9 +305,9 @@ u32 ArmGicGetPriority(u32 index, int irq)
 
     if (irq < 32)
     {
-        s32 cpu_id = cp15_get_cpu_id();
+        s32 cpu_id = GetCpuId();
 
-        FT_ASSERTZERONUM((cpu_id) < RT_CPUS_NR);
+        FT_ASSERTZERONUM((cpu_id) < FT_CPUS_NR);
         return (GIC_RDISTSGI_IPRIORITYR(_gic_table[index].redist_hw_base[cpu_id], irq) >> ((irq % 4U) * 8U)) & 0xFFUL;
     }
     else
@@ -474,9 +476,9 @@ static int arm_gicv3_wait_rwp(u32 index, u32 irq)
 
     if (irq < 32)
     {
-        s32 cpu_id = cp15_get_cpu_id();
+        s32 cpu_id = GetCpuId();
 
-        FT_ASSERTZERONUM((cpu_id) < RT_CPUS_NR);
+        FT_ASSERTZERONUM((cpu_id) < FT_CPUS_NR);
         base = _gic_table[index].redist_hw_base[cpu_id];
         rwp_bit = GICR_CTLR_RWP;
     }
@@ -583,7 +585,7 @@ int ArmGicDistInit(u32 index, u32 dist_base, int irq_start)
 int ArmGicRedistAddressSet(u32 index, u32 redist_addr, u32 cpu_id)
 {
     FT_ASSERTZERONUM(index < GIC_MAX_NR);
-    FT_ASSERTZERONUM((cpu_id) < RT_CPUS_NR);
+    FT_ASSERTZERONUM((cpu_id) < FT_CPUS_NR);
     _gic_table[index].redist_hw_base[cpu_id] = redist_addr;
 
     return 0;
@@ -592,7 +594,7 @@ int ArmGicRedistAddressSet(u32 index, u32 redist_addr, u32 cpu_id)
 int ArmGicCpuInterfaceAddressSet(u32 index, u32 interface_addr, u32 cpu_id)
 {
     FT_ASSERTZERONUM(index < GIC_MAX_NR);
-    FT_ASSERTZERONUM((cpu_id) < RT_CPUS_NR);
+    FT_ASSERTZERONUM((cpu_id) < FT_CPUS_NR);
     _gic_table[index].cpu_hw_base[cpu_id] = interface_addr;
 
     return 0;
@@ -602,10 +604,10 @@ int ArmGicRedistInit(u32 index)
 {
     unsigned int i;
     u32 base;
-    s32 cpu_id = cp15_get_cpu_id();
-
+    s32 cpu_id = GetCpuId();
+    
     FT_ASSERTZERONUM(index < GIC_MAX_NR);
-    FT_ASSERTZERONUM((cpu_id) < RT_CPUS_NR);
+    FT_ASSERTZERONUM((cpu_id) < FT_CPUS_NR);
 
     base = _gic_table[index].redist_hw_base[cpu_id];
     /* redistributor enable */

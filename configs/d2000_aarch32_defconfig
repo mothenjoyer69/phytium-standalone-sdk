@@ -3,10 +3,6 @@
 # Project Configuration
 #
 CONFIG_TARGET_NAME="d2000_baremetal_a32"
-CONFIG_DISCOVER_SD_CARD=y
-# CONFIG_WRITE_READ_SD_CARD is not set
-# CONFIG_WRITE_READ_SD_CARD_IN_LOOP is not set
-# CONFIG_SDCI_CARD_REMOVE_EVT is not set
 # end of Project Configuration
 
 #
@@ -22,6 +18,7 @@ CONFIG_TARGET_ARMV8_AARCH32=y
 CONFIG_USE_CACHE=y
 CONFIG_USE_L3CACHE=y
 CONFIG_USE_MMU=y
+# CONFIG_USE_SYS_TICK is not set
 # end of Arch Configuration
 
 #
@@ -47,6 +44,8 @@ CONFIG_EBABLE_GICV3=y
 # CONFIG_USE_I2C is not set
 # CONFIG_USE_TIMER is not set
 # CONFIG_USE_SDMMC is not set
+# CONFIG_USE_PCIE is not set
+# CONFIG_USE_DMA is not set
 # end of Components Configuration
 # end of Board Setting
 
@@ -88,3 +87,6 @@ CONFIG_USE_LIBC=y
 #
 # Third-Party Configuration
 #
+# CONFIG_USE_LWIP is not set
+# CONFIG_USE_LETTER_SHELL is not set
+# end of Third-Party Configuration

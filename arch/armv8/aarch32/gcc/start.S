@@ -31,9 +31,14 @@
 #include "sdkconfig.h"
 
 /* Qemu no need to switch from aarch64 to aarch32 */
+
 .section .Startup_Aarch32, "a"
 .global Startup_Aarch32  
+
+
 Startup_Aarch32:
+
+#ifdef CONFIG_USE_AARCH64_L1_TO_AARCH32
     .long 0xd5384240 	/* mrs	x0, currentel                      */
     .long 0xd342fc00 	/* lsr	x0, x0, #2                         */
     .long 0x92400400 	/* and	x0, x0, #0x3                       */
@@ -110,11 +115,13 @@ el2_mode:
     .long 0xd51c4020 	/* msr	elr_el2, x0                        */
     .long 0xd69f03e0 	/* eret                                    */
 el1_mode:
+#endif
 
 .global RST_Handler
 RST_Handler:
+    
     cpsid i						/* Mask interrupts */
-
+    
     @mrc  p15, 0, r0, c1, c0, 0
     ldr  r0, =#0x0
     mcr  p15, 0, r0, c1, c0, 0  /* reset control register */

@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  *
  * @Date: 2021-04-07 09:53:07
- * @LastEditTime: 2021-06-30 19:16:24
+ * @LastEditTime: 2021-09-02 18:36:03
  * @Description:  This files is for uart functions
  *
  * @Modify History:

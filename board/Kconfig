@@ -14,4 +14,6 @@ menu "Board Configuration"
             bool "D2000"
     endchoice # BUILD_TARGET_CHIP_TYPE
 
+
+
 endmenu

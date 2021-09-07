@@ -8,9 +8,28 @@
   .type GetAffinity, @function
 GetAffinity:
   MRS      x0, MPIDR_EL1
-  UBFX     x1, x0, #32, #8
-  BFI      w0, w1, #24, #8
   RET
+
+ 
+.global ArchSpinLock;
+.text;             
+ArchSpinLock:                      
+    mov     w2, #1
+    sevl
+1:
+    wfe
+    ldaxr   w1, [x0]
+    cbnz    w1, 1b
+    stxr    w1, w2, [x0]
+    cbnz    w1, 1b
+    ret
+
+
+.global ArchSpinUnlock;
+.text;           
+ArchSpinUnlock:
+    stlr    xzr, [x0]
+    ret
 
 #else
 

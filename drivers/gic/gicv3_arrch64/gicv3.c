@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-05-27 14:12:51
- * @LastEditTime: 2021-08-16 15:24:21
+ * @LastEditTime: 2021-09-04 22:56:46
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -19,18 +19,20 @@
 #include "_cpu.h"
 #include <stdio.h>
 
-#ifndef RT_CPUS_NR
-#define RT_CPUS_NR 1
-#define GIC_MAX_NR RT_CPUS_NR
-#define GIC_NR_IRQS 1500
+#ifndef FT_CPUS_NR
+#define FT_CPUS_NR 4
+
 #endif
+
+#define GIC_MAX_NR FT_CPUS_NR
+#define GIC_NR_IRQS 1500
 
 struct ArmGicv3
 {
     s32 offset;                     /* the first interrupt index in the vector table */
-    u32 redist_hw_base[RT_CPUS_NR]; /* the pointer of the gic redistributor */
+    u32 redist_hw_base[FT_CPUS_NR]; /* the pointer of the gic redistributor */
     u32 dist_hw_base;               /* the base address of the gic distributor */
-    u32 cpu_hw_base[RT_CPUS_NR];    /* the base addrees of the gic cpu interface */
+    u32 cpu_hw_base[FT_CPUS_NR];    /* the base addrees of the gic cpu interface */
 };
 
 /* 'GIC_MAX_NR' is the number of cores */
@@ -95,7 +97,7 @@ void ArmGicMask(u32 index, int irq)
     if (irq < 32)
     {
         u32 cpu_id = GetCpuId();
-        FT_ASSERTVOID((cpu_id) < RT_CPUS_NR);
+        FT_ASSERTVOID((cpu_id) < FT_CPUS_NR);
         GIC_RDISTSGI_ICENABLER0(_gic_table[index].redist_hw_base[cpu_id]) = mask;
     }
     else
@@ -116,7 +118,7 @@ void ArmGicUmask(u32 index, int irq)
     if (irq < 32)
     {
         u32 cpu_id = GetCpuId();
-        FT_ASSERTVOID((cpu_id) < RT_CPUS_NR);
+        FT_ASSERTVOID((cpu_id) < FT_CPUS_NR);
         GIC_RDISTSGI_ISENABLER0(_gic_table[index].redist_hw_base[cpu_id]) = mask;
     }
     else
@@ -277,7 +279,7 @@ void ArmGicSetPriority(u32 index, int irq, u32 priority)
     if (irq < 32)
     {
         u32 cpu_id = GetCpuId();
-        FT_ASSERTVOID((cpu_id) < RT_CPUS_NR);
+        FT_ASSERTVOID((cpu_id) < FT_CPUS_NR);
 
         mask = GIC_RDISTSGI_IPRIORITYR(_gic_table[index].redist_hw_base[cpu_id], irq);
         mask &= ~(0xFFUL << ((irq % 4U) * 8U));
@@ -304,7 +306,7 @@ u32 ArmGicGetPriority(u32 index, int irq)
     {
         u32 cpu_id = GetCpuId();
 
-        FT_ASSERTZERONUM((cpu_id) < RT_CPUS_NR);
+        FT_ASSERTZERONUM((cpu_id) < FT_CPUS_NR);
         return (GIC_RDISTSGI_IPRIORITYR(_gic_table[index].redist_hw_base[cpu_id], irq) >> ((irq % 4U) * 8U)) & 0xFFUL;
     }
     else
@@ -393,11 +395,9 @@ void ArmGicSendAffinitySgi(u32 index, int irq, u32 cpu_mask, u32 routing_mode)
     (void)index;
     if (routing_mode)
     {
-        // sgi_val = (1ULL << 40) | ((irq & 0x0FULL) << 24); //Interrupts routed to all PEs in the system, excluding "self".
         /*  Write the ICC_SGI1R registers */
         __asm__ volatile("dsb 0xF" ::
                              : "memory");
-        // __set_cp64(15, 0, sgi_val, 12);
 
         sendGroup1SGI((irq & 0x0FULL) << 24, 1ULL << 40, 0);
         __asm__ volatile("isb 0xF" ::
@@ -408,16 +408,10 @@ void ArmGicSendAffinitySgi(u32 index, int irq, u32 cpu_mask, u32 routing_mode)
         u32 cluster_id, target_list;
         while (ArmGicCpuMaskToAffval(&cpu_mask, &cluster_id, &target_list))
         {
-            // sgi_val = ((irq & 0x0FULL) << 24 |
-            //            target_list |
-            //            ((cluster_id >> 8) & 0xFFULL) << GIC_RSGI_AFF1_OFFSET |
-            //            ((cluster_id >> 16) & 0xFFULL) << GIC_RSGI_AFF2_OFFSET |
-            //            ((cluster_id >> 24) & 0xFFull) << GIC_RSGI_AFF3_OFFSET);
-
             __asm__ volatile("dsb 0xF" ::
                                  : "memory");
-            sendGroup1SGI((irq & 0x0FULL) << 24, 0, target_list | ((cluster_id >> 8) & 0xFFULL) << GIC_RSGI_AFF1_OFFSET | ((cluster_id >> 16) & 0xFFULL) << GIC_RSGI_AFF2_OFFSET | ((cluster_id >> 24) & 0xFFull) << GIC_RSGI_AFF3_OFFSET);
-            // __set_cp64(15, 0, sgi_val, 12);
+            sendGroup1SGI(((irq & 0x0FULL) << 24), ((((cluster_id >> 8) & 0xFFULL) << GIC_RSGI_AFF1_OFFSET) | (((cluster_id >> 16) & 0xFFULL) << GIC_RSGI_AFF2_OFFSET) | (((cluster_id >> 24) & 0xFFull) << GIC_RSGI_AFF3_OFFSET)), 
+                        target_list);
             __asm__ volatile("isb 0xF" ::
                                  : "memory");
         }
@@ -482,7 +476,7 @@ static int ArmGicWaitRwp(u32 index, u32 irq)
     {
         u32 cpu_id = GetCpuId();
 
-        FT_ASSERTZERONUM((cpu_id) < RT_CPUS_NR);
+        FT_ASSERTZERONUM((cpu_id) < FT_CPUS_NR);
         base = _gic_table[index].redist_hw_base[cpu_id];
         rwp_bit = GICR_CTLR_RWP;
     }
@@ -581,7 +575,7 @@ int ArmGicDistInit(u32 index, u32 dist_base, int irq_start)
 int ArmGicRedistAddressSet(u32 index, u32 redist_addr, u32 cpu_id)
 {
     FT_ASSERTZERONUM(index < GIC_MAX_NR);
-    FT_ASSERTZERONUM((cpu_id) < RT_CPUS_NR);
+    FT_ASSERTZERONUM((cpu_id) < FT_CPUS_NR);
     _gic_table[index].redist_hw_base[cpu_id] = redist_addr;
 
     return 0;
@@ -590,7 +584,7 @@ int ArmGicRedistAddressSet(u32 index, u32 redist_addr, u32 cpu_id)
 int ArmGicCpuInterfaceAddressSet(u32 index, u32 interface_addr, u32 cpu_id)
 {
     FT_ASSERTZERONUM(index < GIC_MAX_NR);
-    FT_ASSERTZERONUM((cpu_id) < RT_CPUS_NR);
+    FT_ASSERTZERONUM((cpu_id) < FT_CPUS_NR);
     _gic_table[index].cpu_hw_base[cpu_id] = interface_addr;
 
     return 0;
@@ -604,19 +598,25 @@ int ArmGicRedistInit(u32 index)
     u32 cpu_id = GetCpuId();
 
     FT_ASSERTZERONUM(index < GIC_MAX_NR);
-    FT_ASSERTZERONUM((cpu_id) < RT_CPUS_NR);
+    FT_ASSERTZERONUM((cpu_id) < FT_CPUS_NR);
 
     base = _gic_table[index].redist_hw_base[cpu_id];
     // printf("redist base %x \r\n", base);
     /* redistributor enable */
-    reg_value = GIC_RDIST_WAKER(base);
-    reg_value &= ~(1U << 1);
-    GIC_RDIST_WAKER(base) = reg_value;
+    // reg_value = GIC_RDIST_WAKER(base);
+    // reg_value &= ~(1U << 1);
+    // GIC_RDIST_WAKER(base) = reg_value;
 
-    do
+    // do
+    // {
+    //     reg_value = GIC_RDIST_WAKER(base);
+    // } while ((reg_value & 0x4) != 0);
+
+    GIC_RDIST_WAKER(base) &= ~(1U << 1);
+    while (GIC_RDIST_WAKER(base) & (1 << 2))
     {
-        reg_value = GIC_RDIST_WAKER(base);
-    } while ((reg_value & 0x4) != 0);
+        ;
+    }
 
     /* Disable all sgi and ppi interrupt */
     GIC_RDISTSGI_ICENABLER0(base) = 0xFFFFFFFF;
@@ -666,14 +666,6 @@ int ArmGicCpuInit(u32 index)
     return 0;
 }
 
-#ifdef FT_USING_SMP
-void ArmGicSecondaryCpuInit(void)
-{
-    ArmGicRedistInit(0);
-
-    ArmGicCpuInit(0);
-}
-#endif
 
 void ArmGicDumpType(u32 index)
 {

@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-06-29 18:29:41
- * @LastEditTime: 2021-06-29 18:31:01
+ * @LastEditTime: 2021-09-03 23:56:01
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -21,8 +21,8 @@ extern "C"
 
 #include "ft_types.h"
 
-    void PsciCpuOn(s32 cpu_id_mask, void *entry);
     void PsciCpuReset(void);
+    void PsciCpuOn(s32 cpu_id_mask, uintptr entry);
 
 #ifdef __cplusplus
 }

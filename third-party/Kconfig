@@ -8,10 +8,37 @@
 config USE_LWIP
     bool
     prompt "Use LWIP"
+    default n
     select USE_SYS_TICK
     help
         Include LWIP for Network Protocol
 
     if USE_LWIP
         source "$(STANDALONE_DIR)/third-party/lwip-2.1.2/Kconfig"
+    endif
+
+config USE_LETTER_SHELL
+    bool
+    prompt "Use Letter Shell"
+    default n
+    help
+        Include Litter Shell for User Interactive
+
+    if USE_LETTER_SHELL
+        source "$(STANDALONE_DIR)/third-party/letter-shell-3.1/Kconfig"
+    endif
+
+    config USE_AMP
+        bool
+        prompt "Use Asymmetric Multi-processing"
+        default n
+        help
+            Include OpenAMP framework
+
+    if USE_AMP
+        config USE_LIBMETAL
+            bool
+            prompt "Use Libmetal"
+            help
+                Include Libmetal
     endif

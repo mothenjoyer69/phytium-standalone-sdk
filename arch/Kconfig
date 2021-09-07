@@ -43,5 +43,14 @@ config USE_SYS_TICK
     help
         Enable System Tick of Generic Timer
 
+if TARGET_ARMV8_AARCH32
+
+config USE_AARCH64_L1_TO_AARCH32
+    bool
+    prompt "Use Aarch64 L1 to Aarch32 code"
+    default y
+    help
+        Use the Aarch64 to Aarch32 mode function
+endif
 endmenu
 

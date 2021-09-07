@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-06-25 14:31:02
- * @LastEditTime: 2021-07-29 15:48:57
+ * @LastEditTime: 2021-09-02 10:50:49
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -65,9 +65,10 @@ unsigned int InterruptGetPriorGroupBits(void);
 IrqHandler InterruptInstall(int vector, IrqHandler handler,
                             void *param, const char *name);
 
-#ifdef FT_USING_SMP
+
 void IpiSend(int ipi_vector, unsigned int cpu_mask);
 void IpiHandlerInstall(int ipi_vector, IrqHandler ipi_isr_handler);
-#endif
+
+void InterruptEarlyInit(void) ;
 
 #endif

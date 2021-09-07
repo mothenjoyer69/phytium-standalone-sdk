@@ -44,6 +44,7 @@ lddefconfig:
 # 	D2000 AARCH32/AARCH64
 #	E2000 AARCH32/AARCH64
 .PHONY: config_ft2004_aarch32 config_ft2004_aarch64 config_e2000_aarch32 config_e2000_aarch64 config_d2000_aarch32 config_d2000_aarch64
+		config_amp_master_core0_d2000_aarch32
 
 config_ft2004_aarch32: lddefconfig genconfig clean
 config_ft2004_aarch64: lddefconfig genconfig clean
@@ -51,3 +52,5 @@ config_e2000_aarch32: lddefconfig genconfig clean
 config_e2000_aarch64: lddefconfig genconfig clean
 config_d2000_aarch32: lddefconfig genconfig clean
 config_d2000_aarch64: lddefconfig genconfig clean
+config_amp_master_d2000_aarch32: lddefconfig genconfig clean
+config_amp_slave_d2000_aarch32:lddefconfig genconfig clean

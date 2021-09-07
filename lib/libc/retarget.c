@@ -16,6 +16,8 @@
 #include <sys/stat.h>
 #include <sys/errno.h>
 #include "early_uart.h"
+#include "smp.h"
+#include "sdkconfig.h"
 
 void initialise_monitor_handles()
 {
@@ -39,6 +41,10 @@ int _write(int file, char *ptr, int len)
 {
     int i;
     (void)file;
+
+#ifdef CONFIG_USE_AMP
+    SpinLock() ;
+#endif
     for (i = 0; i < len; ++i)
     {
         if (ptr[i] == '\n')
@@ -48,7 +54,9 @@ int _write(int file, char *ptr, int len)
 
         OutByte(ptr[i]);
     }
-
+#ifdef CONFIG_USE_AMP
+    SpinUnlock() ;
+#endif
     return len;
 }
 

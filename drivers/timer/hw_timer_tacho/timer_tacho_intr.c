@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-07-14 11:30:03
- * @LastEditTime: 2021-08-03 16:43:27
+ * @LastEditTime: 2021-09-06 14:56:24
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -14,7 +14,7 @@
 #include "ft_assert.h"
 #include "timer_tacho.h"
 #include "timer_tacho_hw.h"
-#include "gicv3.h"
+// #include "gicv3.h"
 #include "interrupt.h"
 
 u32 TimerGetInterruptMask(TimerTachoCtrl *pCtrl)
@@ -113,8 +113,6 @@ u32 TimerEnableIntr(TimerTachoCtrl *pCtrl)
     TIMER_INTR_M_WRITE(pCtrl, 0x0);
 
     /* umask timer irq */
-    ArmGicRedistAddressSet(0, GICV3_RD_BASEADDRESS + 0, 0);
-    InterruptInit(GICV3_BASEADDRESS, 0);
     InterruptSetPriority(irqID, pCtrl->Config.IrqPriority);
     InterruptInstall(irqID, TimerTachoIntrHandler, pCtrl, pCtrl->Config.Name); 
 
