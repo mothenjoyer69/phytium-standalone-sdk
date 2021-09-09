@@ -343,7 +343,7 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 | SDCI                           | FT2000/4<br>D2000          | E2000               | sdmmc/f_sdci         |
 | PCIE                           | FT2000/4                   | E2000<br>D2000      | pcie/fpcie           |
 | GDMA                           | E2000                      |                     | driver/gdma          |
-
+| WDT                            | FT2000/4<br>D2000<br>E2000 |                     | driver/watchdog      |
 
 | Third-Party                    | Platform Supported         | Platform Developing |   Component          |
 | ------------------------------ | -------------------------- | ------------------- | -------------------- |

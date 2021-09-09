@@ -79,7 +79,6 @@ extern "C"
 /****** GIC v3  *****/
 #define FT_GICV3_INSTANCES_NUM 1U
 #define GICV3_REG_LENGTH 0x00009000
-#define GICV3_RD_OFFSET (2U<<16)
 
 /*
  * The maximum priority value that can be used in the GIC.
@@ -370,6 +369,26 @@ extern "C"
 #define FT_CAN_USE_CANFD 1
 
 #define FT_CPUS_NR 4
+/* WDT */
+    typedef enum
+    {
+        WDT_INSTANCE_0 = 0,
+        WDT_INSTANCE_1,
+    
+        WDT_INSTANCE_NUM
+    } WdtInstance;
+
+
+#define WDT0_REFRESH_BASE 0x28040000
+#define WDT0_CONTROL_BASE 0x28041000
+#define WDT1_REFRESH_BASE 0x28042000
+#define WDT1_CONTROL_BASE 0x28043000
+
+#define WDT0_INTR_IRQ 196
+#define WDT1_INTR_IRQ 197
+
+#define WDT_CLK 48000000 /* 48MHz */
+
 
 #ifdef __cplusplus
 }

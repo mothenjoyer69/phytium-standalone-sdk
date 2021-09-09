@@ -11,6 +11,17 @@
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
 -->
+# Phytium Standalone SDK v0.1.1 ChangeLog
+
+Change Log since v0.1.0
+
+## drivers
+
+- support watchdog timer
+
+## baremetal/example
+
+- add wdt_test example
 
 # Phytium Standalone SDK v0.1.0 ChangeLog
 
@@ -19,6 +30,7 @@ Change Log since v0.0.11
 ## drivers
 
 - support gicv3 init with multiple cores
+- support watchdog timer
 
 ## baremetal/example
 

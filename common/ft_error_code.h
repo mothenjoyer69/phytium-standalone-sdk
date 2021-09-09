@@ -50,6 +50,8 @@ typedef enum
     ErrBspI2c,
     ErrBspSdci,
     ErrBspMci,
+    ErrBspWdt,
+    
     ErrGdma,
 
     ErrBspModMaxMask = 255

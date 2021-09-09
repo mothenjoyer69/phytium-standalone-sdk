@@ -285,6 +285,26 @@ extern "C"
 
 #define I2C_REF_CLK_HZ 48000000 /* 48MHz */
 
+/* WDT */
+    typedef enum
+    {
+        WDT_INSTANCE_0 = 0,
+        WDT_INSTANCE_1,
+    
+        WDT_INSTANCE_NUM
+    } WdtInstance;
+
+
+#define WDT0_REFRESH_BASE 0x2800a000
+#define WDT0_CONTROL_BASE 0x2800b000
+#define WDT1_REFRESH_BASE 0x28016000
+#define WDT1_CONTROL_BASE 0x28017000
+
+#define WDT0_INTR_IRQ 48
+#define WDT1_INTR_IRQ 49
+
+#define WDT_CLK 48000000 /* 48MHz */
+
     /* SDCI */
     enum
     {

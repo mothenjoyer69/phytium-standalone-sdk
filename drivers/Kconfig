@@ -133,6 +133,18 @@ config USE_PCIE
         source "$(STANDALONE_DIR)/drivers/pcie/Kconfig"
     endif
 
+config USE_WDT
+    bool
+    prompt "Use WDT"
+    default n
+    help
+        Include watchdog timer modules and enable watchdog timer
+
+    if USE_WDT
+        source "$(STANDALONE_DIR)/drivers/watchdog/Kconfig"
+    endif
+
+
 config USE_DMA
     bool
     prompt "Use DMA"

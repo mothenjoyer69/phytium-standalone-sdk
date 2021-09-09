@@ -1,0 +1,8 @@
+
+menu "FWDT Configuration"
+    config ENABLE_FWDT
+        bool
+        prompt "Use FWDT"
+        default n
+        
+endmenu

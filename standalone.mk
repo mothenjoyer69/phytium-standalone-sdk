@@ -150,6 +150,13 @@ ifdef CONFIG_USE_F_MCI
 	INC_DIR += $(CUR_DIR)/drivers/sdmmc/f_mci
 endif
 
+#wdt
+ifdef CONFIG_ENABLE_FWDT
+	SRC_DIR += $(CUR_DIR)/drivers/watchdog/fwdt
+	INC_DIR += $(CUR_DIR)/drivers/watchdog/fwdt
+endif
+
+
 # dma
 
 ifdef CONFIG_ENABLE_F_GDMA 
