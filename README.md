@@ -42,6 +42,8 @@ $ ./install.sh -online
 
 - **安装完成后重启系统，生效 Standalone SDK 环境**
 
+>请注意使用虚拟机进行开发时不要将sdk安装在挂载的共享文件夹下，否则交叉编译链的部分链接文件可能无法工作
+
 #### 2.1.2 选择离线方式安装 SDK
 
 - 下载[Phytium Standalone SDK](https://gitee.com/phytium_embedded/phytium-standalone-sdk)源代码
@@ -91,13 +93,15 @@ $ ./install.sh
 ```
 $ ls
 Kconfig       --> 应用工程配置menu文件
-Makefile      --> makefile
+makefile      --> makefile
 inc           --> 用户头文件*
 main.c        --> 包含main函数
 sdkconfig     --> 配置输出
 sdkconfig.h   --> 配置输出
 src           --> 用户源文件*
 ```
+
+>请注意使用小写makefile，使用Makefile在部分平台不能被识别
 
 #### 2.3.2 选择目标平台
 
