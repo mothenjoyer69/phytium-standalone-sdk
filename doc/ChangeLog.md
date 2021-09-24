@@ -4,13 +4,22 @@
  * SPDX-License-Identifier: Apache-2.0.
  *
  * @Date: 2021-07-22 10:58:10
- * @LastEditTime: 2021-09-06 14:43:38
+ * @LastEditTime: 2021-09-24 14:43:38
  * @Description:  This files is for
  *
  * @Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
 -->
+
+# Phytium Standalone SDK v0.1.2 ChangeLog
+
+Change Log since v0.1.1, 2021.9.24
+
+## drivers
+
+- modify gmac_dma driver adapting to freertos lwip
+
 # Phytium Standalone SDK v0.1.1 ChangeLog
 
 Change Log since v0.1.0

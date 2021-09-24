@@ -101,6 +101,7 @@ u32 GmacDmaRxFrame(GmacCtrl *pCtrl);
 u32 GmacDmaTransFrame(GmacCtrl *pCtrl, u32 frameLen);
 void GmacDmaResumeUnderflow(GmacCtrl *pCtrl);
 void GmacDmaProbe(GmacCtrl *pCtrl, boolean rx);
+u32 GmacRingGetReceivedFrameIT(GmacCtrl *Gmac);
 
 #ifdef __cplusplus
 }

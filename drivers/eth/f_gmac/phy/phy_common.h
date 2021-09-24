@@ -52,6 +52,10 @@ extern "C"
 #define PHY_MII_TPISTATUS_REG	            0x1b	/* TPI status for 10mbps       */
 #define PHY_MII_NCONFIG_REG		            0x1c	/* Network interface config    */
 
+/* Common PHY Registers (AR8035) */
+#define PHY_INTERRUPT_ENABLE_OFFSET ((u16)0x12)
+#define PHY_INTERRUPT_ENABLE_LINK_FAIL 0x00000800U              /* Link fail interrupt, 0  Interrupt disable , 1 Interrupt enable */
+
 /* Basic mode control register */
 #define PHY_MII_CR_RES                      GENMASK(5, 0) /* Unused...                   */
 #define PHY_MII_CR_SPEED_SEL_MSB            BIT(6) /* MSB of Speed (1000)         */

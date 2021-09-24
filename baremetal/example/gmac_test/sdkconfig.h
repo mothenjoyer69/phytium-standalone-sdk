@@ -54,6 +54,7 @@
 /* CONFIG_USE_TIMER is not set */
 /* CONFIG_USE_SDMMC is not set */
 /* CONFIG_USE_PCIE is not set */
+/* CONFIG_USE_WDT is not set */
 /* CONFIG_USE_DMA is not set */
 /* end of Components Configuration */
 /* end of Board Setting */

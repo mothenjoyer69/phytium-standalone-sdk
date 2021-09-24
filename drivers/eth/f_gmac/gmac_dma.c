@@ -181,6 +181,7 @@ u32 GmacDmaResumeRecv(GmacCtrl *pCtrl)
     return GMAC_SUCCESS;
 }
 
+
 /**
  * @name: GmacDmaResumeTran
  * @msg: start tx after setup DMA descriptor
@@ -190,9 +191,8 @@ u32 GmacDmaResumeRecv(GmacCtrl *pCtrl)
 u32 GmacDmaResumeTran(GmacCtrl *pCtrl)
 {
     FT_ASSERTZERONUM(pCtrl);
-
     if (GMAC_READ_REG(pCtrl, GMAC_DMA_STATUS_OFFSET) & GMAC_DMA_STATUS_TU)
-    {
+    {   
         GMAC_INFO("resume trans");
         /* Clear TBUS GMAC DMA flag */
         GMAC_W1C_BIT(pCtrl, GMAC_DMA_STATUS_OFFSET, GMAC_DMA_STATUS_TU);
@@ -260,6 +260,7 @@ u32 GmacDmaTransFrame(GmacCtrl *pCtrl, u32 frameLen)
     u32 size = 0U;
     u32 i = 0U;
     u32 bufCnt = 0U;
+    u32 ret = 0;
     volatile GmacDmaDesc *txDesc;
 
     if (0U == frameLen)
@@ -278,15 +279,16 @@ u32 GmacDmaTransFrame(GmacCtrl *pCtrl, u32 frameLen)
         bufCnt = 1U;
     }
 
-    GMAC_INFO("framelen: %ld, trans buf cnt: %ld, desc idx: %ld",
+    GMAC_DEBUG("framelen: %ld, trans buf cnt: %ld, desc idx: %ld",
               frameLen, bufCnt, pCtrl->txRing.descIdx);
+   
     if (1U == bufCnt)
     {
         txDesc = &pCtrl->txDesc[pCtrl->txRing.descIdx];
         
         /* Set LAST and FIRST segment */
         txDesc->ctrl |= (GMAC_DMA_TDES1_FIRST_SEGMENT | GMAC_DMA_TDES1_LAST_SEGMENT);
-
+        
         /* Set frame size */
         txDesc->ctrl &= ~(GMAC_DMA_TDES1_BUFFER1_SIZE_MASK);
         txDesc->ctrl |= (frameLen & GMAC_DMA_TDES1_BUFFER1_SIZE_MASK);
@@ -294,13 +296,14 @@ u32 GmacDmaTransFrame(GmacCtrl *pCtrl, u32 frameLen)
         /* Set Own bit of the Tx descriptor Status: gives the buffer back to ETHERNET DMA */
         txDesc->status |= GMAC_DMA_TDES0_OWN;
         GMAC_DMA_INC_DESC(pCtrl->txRing.descIdx, pCtrl->txRing.descMaxNum);
+        
     }
     else
     {
         for (i = 0U; i < bufCnt; i++)
         {
             txDesc = &pCtrl->txDesc[pCtrl->txRing.descIdx];
-
+            
             /* Clear FIRST and LAST segment bits */
             txDesc->ctrl &= ~(GMAC_DMA_TDES1_FIRST_SEGMENT | GMAC_DMA_TDES1_LAST_SEGMENT);
 
@@ -321,14 +324,18 @@ u32 GmacDmaTransFrame(GmacCtrl *pCtrl, u32 frameLen)
                 txDesc->ctrl &= ~(GMAC_DMA_TDES1_BUFFER1_SIZE_MASK);
                 txDesc->ctrl |= (size & GMAC_DMA_TDES1_BUFFER1_SIZE_MASK);
             }
-
+           
             /* Set Own bit of the Tx descriptor Status: gives the buffer back to ETHERNET DMA */
             txDesc->status |= GMAC_DMA_TDES0_OWN;
             GMAC_DMA_INC_DESC(pCtrl->txRing.descIdx, pCtrl->txRing.descMaxNum);
+            
         }
     }
 
-    return GmacDmaResumeTran(pCtrl);
+    ret = GmacDmaResumeTran(pCtrl);
+
+    return ret;
+
 }
 
 /**
@@ -439,4 +446,41 @@ void GmacDmaProbe(GmacCtrl *pCtrl, boolean rx)
 
     (void)regVal;
     return;
+}
+
+
+u32 GmacRingGetReceivedFrameIT(GmacCtrl *Gmac)
+{
+    u32 DescriptorsCounter = 0U;
+    volatile GmacDmaDesc *RxDesc;
+    RxDesc = &Gmac->rxDesc[Gmac->rxRing.descIdx];
+
+    while (((RxDesc->status & GMAC_DMA_RDES0_OWN) == 0) && DescriptorsCounter < Gmac->rxRing.descMaxNum)
+    {
+        DescriptorsCounter++;
+
+        /* Check if first segment in frame */
+        if ((RxDesc->status & (GMAC_DMA_RDES0_FIRST_DESCRIPTOR | GMAC_DMA_RDES0_LAST_DESCRIPTOR)) == (u32)GMAC_DMA_RDES0_FIRST_DESCRIPTOR)
+        {
+            Gmac->rxRing.descBufIdx = Gmac->rxRing.descIdx;
+            /* Point to next descriptor */
+            GMAC_DMA_INC_DESC(Gmac->rxRing.descIdx, Gmac->rxRing.descMaxNum);
+            RxDesc = &Gmac->rxDesc[Gmac->rxRing.descIdx];
+        } /* Check if intermediate segment */
+        else if ((RxDesc->status & (GMAC_DMA_RDES0_FIRST_DESCRIPTOR | GMAC_DMA_RDES0_LAST_DESCRIPTOR)) == 0)
+        {
+            
+            /* Point to next descriptor */
+            GMAC_DMA_INC_DESC(Gmac->rxRing.descIdx, Gmac->rxRing.descMaxNum);
+            RxDesc = &Gmac->rxDesc[Gmac->rxRing.descIdx];
+        } /* Should be last segment */
+        else
+        {
+            Gmac->rxRing.descBufIdx = Gmac->rxRing.descIdx;
+            GMAC_DMA_INC_DESC(Gmac->rxRing.descIdx, Gmac->rxRing.descMaxNum);
+            return GMAC_SUCCESS;
+        }
+    }
+    
+    return GMAC_ERR_TRANS_FAILED;
 }

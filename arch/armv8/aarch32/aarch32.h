@@ -8,8 +8,10 @@
  * @Description:  This files is for 
  * 
  * @Modify History: 
- *  Ver   Who        Date         Changes
+ *  Ver   Who        Date         Changes	
  * ----- ------     --------    --------------------------------------
+ * 1.0   Huanghe     2021/7/3     init
+ * 1.1   wxd   2021/9/24    modify sys_icc_bpr_set and sys_icc_bpr_get
  */
 
 #ifndef BSP_AARCH32_ASM_H
@@ -189,12 +191,12 @@ extern "C"
 
     __attribute__((always_inline)) __STATIC_INLINE void sys_icc_bpr_set(u32 value)
     {
-        __MCR(15, 0, value, 12, 8, 3);
+        __MCR(15, 0, value, 12, 12, 3);
     }
 
     __attribute__((always_inline)) __STATIC_INLINE u32 sys_icc_bpr_get(void)
     {
-        return __MRC(15, 0, 12, 8, 3);
+        return __MRC(15, 0, 12, 12, 3);
     }
 
     __attribute__((always_inline)) __STATIC_INLINE u32 sys_icc_hppir1_get(void)

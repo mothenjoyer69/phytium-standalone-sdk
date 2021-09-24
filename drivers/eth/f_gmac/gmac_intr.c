@@ -12,7 +12,6 @@
  * ----- ------     --------    --------------------------------------
  */
 #include "ft_assert.h"
-// #include "gicv3.h"
 #include "interrupt.h"
 #include "gmac.h"
 #include "gmac_hw.h"
@@ -301,7 +300,8 @@ u32 GmacIntrInit(GmacCtrl *pCtrl)
     GmacSetIntrMask(pCtrl, GMAC_CTRL_INTR, GENMASK(31, 0), FALSE);
     GmacSetIntrMask(pCtrl, GMAC_DMA_INTR, GENMASK(31, 0), FALSE);
 
-    InterruptSetPriority(pConfig->irqNum, pConfig->irqPrority);
+    /* cpu EL1 非安全模式下，设置优先级和运行优先级是非线性的 */
+    InterruptSetPriority(pConfig->irqNum, ((0x8 << 4) + 4 * 16));
     InterruptInstall(pConfig->irqNum, GmacIntrHandler, pCtrl, pConfig->irqName);
     
     /* register intr callback */

@@ -3,7 +3,7 @@
 
 /* Project Configuration */
 
-#define CONFIG_TARGET_NAME "d2000_baremetal_a64"
+#define CONFIG_TARGET_NAME "ft2004_baremetal_a32"
 #define CONFIG_LWIP_POLL_TEST
 /* CONFIG_LWIP_INTRRUPT_TEST is not set */
 /* end of Project Configuration */
@@ -24,9 +24,9 @@
 
 /* Board Configuration */
 
-/* CONFIG_TARGET_F2000_4 is not set */
+#define CONFIG_TARGET_F2000_4
 /* CONFIG_TARGET_E2000 is not set */
-#define CONFIG_TARGET_D2000
+/* CONFIG_TARGET_D2000 is not set */
 /* end of Board Configuration */
 
 /* Components Configuration */
@@ -35,7 +35,12 @@
 /* CONFIG_USE_QSPI is not set */
 #define CONFIG_USE_GIC
 #define CONFIG_EBABLE_GICV3
-/* CONFIG_USE_USART is not set */
+#define CONFIG_USE_USART
+
+/* Usart Configuration */
+
+#define CONFIG_ENABLE_Pl011_UART
+/* end of Usart Configuration */
 /* CONFIG_USE_GPIO is not set */
 /* CONFIG_USE_IOMUX is not set */
 #define CONFIG_USE_ETH
@@ -56,6 +61,7 @@
 /* CONFIG_USE_TIMER is not set */
 /* CONFIG_USE_SDMMC is not set */
 /* CONFIG_USE_PCIE is not set */
+/* CONFIG_USE_WDT is not set */
 /* CONFIG_USE_DMA is not set */
 /* end of Components Configuration */
 /* end of Board Setting */
@@ -71,9 +77,9 @@
 /* end of Cross-Compiler Setting */
 /* CONFIG_LOG_VERBOS is not set */
 /* CONFIG_LOG_DEBUG is not set */
-/* CONFIG_LOG_INFO is not set */
+#define CONFIG_LOG_INFO
 /* CONFIG_LOG_WARN is not set */
-#define CONFIG_LOG_ERROR
+/* CONFIG_LOG_ERROR is not set */
 /* CONFIG_LOG_NONE is not set */
 
 /* Linker Options */
