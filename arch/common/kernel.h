@@ -162,12 +162,14 @@
  * A basic shift-right of a 64- or 32-bit quantity.  Use this to suppress
  * the "right shift count >= width of type" warning when that quantity is
  * 32-bits.
+ * Note that do not input signed int 'n'
  */
 #define UPPER_32_BITS(n) ((uint32_t)(((n) >> 16) >> 16))
 
 /**
  * LOWER_32_BITS - return bits 0-31 of a number
  * @n: the number we're accessing
+ * Note that do not input signed int 'n'
  */
 #define LOWER_32_BITS(n) ((uint32_t)((n)&0xffffffff))
 #define IS_ALIGNED(x, a) (((x) & ((typeof(x))(a)-1)) == 0)

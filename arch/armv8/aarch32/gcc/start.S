@@ -119,10 +119,8 @@ el1_mode:
 
 .global RST_Handler
 RST_Handler:
-    
     cpsid i						/* Mask interrupts */
     
-    @mrc  p15, 0, r0, c1, c0, 0
     ldr  r0, =#0x0
     mcr  p15, 0, r0, c1, c0, 0  /* reset control register */
     isb

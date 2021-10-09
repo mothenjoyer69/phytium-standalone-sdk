@@ -1,5 +1,6 @@
 {
         "files.associations": {
+                "makefile": "makefile",
                 "irq_test.h": "c",
                 "parameters.h": "c",
                 "ft_gicv3.h": "c",
@@ -163,6 +164,19 @@
                 "alloc.h": "c",
                 "io.h": "c",
                 "sys.h": "c",
-                "unistd.h": "c"
+                "unistd.h": "c",
+                "fmci.h": "c",
+                "fmci_hw.h": "c",
+                "sdmmc_common.h": "c",
+                "sdmmc_types.h": "c",
+                "strto.h": "c",
+                "sdmmc_app.h": "c",
+                "sdmmc_defs.h": "c",
+                "port_sdmmc.h": "c",
+                "f_sdmmc.h": "c",
+                "sdmmc_cmd.h": "c",
+                "f_sdmmc_hw.h": "c",
+                "sdio_app.h": "c",
+                "f_sdio_hw.h": "c"
         }
 }

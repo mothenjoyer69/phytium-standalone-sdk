@@ -14,12 +14,20 @@ ifdef CONFIG_TEST_COMPONET_QSPI_NOR_FLASH
 	USR_SRC_DIR += ./cmd_qspi_nor_flash
 endif
 
-ifdef CONFIG_TEST_COMPONET_I2C_EEPROM
-	USR_SRC_DIR += ./cmd_i2c_eeprom
+ifdef CONFIG_TEST_COMPONET_SDMMC
+	USR_SRC_DIR += ./cmd_sdmmc
+endif
+
+ifdef CONFIG_TEST_COMPONET_SDIO
+	USR_SRC_DIR += ./cmd_sdio
+endif
+
+ifdef CONFIG_TEST_COMPONET_SDIO_POLL
+	USR_SRC_DIR += ./cmd_sdio_poll
 endif
 
 # 用户定义的编译目标文件上传路径 
-USR_BOOT_DIR		?= /mnt/d/tftboot/
+USR_BOOT_DIR   ?= /mnt/d/tftboot
 
 # 设置启动镜像名
 BOOT_IMG_NAME      ?= baremetal
@@ -29,5 +37,6 @@ include $(STANDALONE_SDK_ROOT)/make/build_baremetal.mk
 
 # 完成编译
 boot:
-	make
+	make -j
 	@cp ./$(CONFIG_TARGET_NAME).elf $(USR_BOOT_DIR)/$(BOOT_IMG_NAME).elf
+	@ls $(USR_BOOT_DIR)/$(BOOT_IMG_NAME).elf -l

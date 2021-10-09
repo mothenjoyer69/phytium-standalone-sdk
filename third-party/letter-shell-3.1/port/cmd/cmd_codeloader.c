@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2021-09-06 17:11:48
- * @LastEditTime: 2021-09-06 17:18:57
+ * @LastEditTime: 2021-09-22 16:36:51
  * @LastEditors: Please set LastEditors
  * @Description: In User Settings Edit
  * @FilePath: \phytium-standalone-sdk\third-party\letter-shell-3.1\port\cmd\cmd_codelode.c
@@ -17,7 +17,7 @@ static unsigned long image_load_addr = 0x80100000;
 static void LoadElfCmdUsage()
 {
 	printf("usage:\r\n");
-	printf("    LoadElf [-p|-s] [address] \r\n");
+	printf("    loadelf [-p|-s] [address] \r\n");
     printf("    load ELF image at [address] via program headers (-p)\r\n");
     printf("    or via section headers (-s)\r\n");
 }

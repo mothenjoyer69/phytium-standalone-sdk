@@ -342,8 +342,10 @@ typedef struct shell_def
     } status;
     signed char (*read)(char *);                                /**< shell读函数 */
     void (*write)(const char);                                  /**< shell写函数 */
+    int lastRet;                                                /**< 上一条cmd的返回值 */
+    //int lastResult;                                             /**< 上一条cmd的传回的值 */
+    unsigned char slient;                                       /**< 执行cmd时尽可能减少打印 */
 } Shell;
-
 
 /**
  * @brief shell command定义

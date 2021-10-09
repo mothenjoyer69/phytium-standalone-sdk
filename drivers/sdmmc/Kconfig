@@ -1,9 +1,0 @@
-config USE_F_SDCI
-    bool
-    prompt "Use Sdci"
-    default n
-
-config USE_F_MCI
-    bool
-    prompt "Use MMC/Sdci"
-    default n

@@ -1,0 +1,9 @@
+config USE_F_SDMMC
+    bool
+    prompt "Use Sdmmc"
+    default n
+
+config USE_F_SDIO
+    bool
+    prompt "Use Sdio"
+    default n

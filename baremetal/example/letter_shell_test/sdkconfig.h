@@ -3,7 +3,7 @@
 
 /* Project Configuration */
 
-#define CONFIG_TARGET_NAME "d2000_baremetal_a64"
+#define CONFIG_TARGET_NAME "ft2004_baremetal_a64"
 /* CONFIG_UART_DRIVER_TEST is not set */
 #define CONFIG_SHELL_START_UP_TEST
 /* end of Project Configuration */
@@ -12,21 +12,20 @@
 
 /* Arch Configuration */
 
-#define CONFIG_TARGET_ARMV8_AARCH32
-/* CONFIG_TARGET_ARMV8_AARCH64 is not set */
+/* CONFIG_TARGET_ARMV8_AARCH32 is not set */
+#define CONFIG_TARGET_ARMV8_AARCH64
 /* CONFIG_TARGET_ARMV7 is not set */
 #define CONFIG_USE_CACHE
 #define CONFIG_USE_L3CACHE
 #define CONFIG_USE_MMU
 /* CONFIG_USE_SYS_TICK is not set */
-/* CONFIG_USE_AARCH64_L1_TO_AARCH32 is not set */
 /* end of Arch Configuration */
 
 /* Board Configuration */
 
-/* CONFIG_TARGET_F2000_4 is not set */
+#define CONFIG_TARGET_F2000_4
 /* CONFIG_TARGET_E2000 is not set */
-#define CONFIG_TARGET_D2000
+/* CONFIG_TARGET_D2000 is not set */
 /* end of Board Configuration */
 
 /* Components Configuration */
@@ -71,18 +70,18 @@
 
 /* Linker Options */
 
-#define CONFIG_AARCH32_RAM_LD
-/* CONFIG_AARCH64_RAM_LD is not set */
+/* CONFIG_AARCH32_RAM_LD is not set */
+#define CONFIG_AARCH64_RAM_LD
 /* CONFIG_QEMU_AARCH32_RAM_LD is not set */
 /* CONFIG_USER_DEFINED_LD is not set */
 #define CONFIG_LINK_SCRIPT_ROM
-#define CONFIG_ROM_START_UP_ADDR 0xa0100000
+#define CONFIG_ROM_START_UP_ADDR 0x80100000
 #define CONFIG_ROM_SIZE_MB 1
 #define CONFIG_LINK_SCRIPT_RAM
-#define CONFIG_RAM_START_UP_ADDR 0xa0200000
+#define CONFIG_RAM_START_UP_ADDR 0x81000000
 #define CONFIG_RAM_SIZE_MB 64
 #define CONFIG_HEAP_SIZE 0x0400
-#define CONFIG_STACK_SIZE 0x1000
+#define CONFIG_STACK_TOP_ADDR 0x82000000
 /* end of Linker Options */
 /* end of Building Option */
 
@@ -101,6 +100,7 @@
 #define CONFIG_LS_PL011_UART
 /* end of Letter Shell Configuration */
 /* CONFIG_USE_AMP is not set */
+/* CONFIG_USE_SDMMC_CMD is not set */
 /* end of Third-Party Configuration */
 
 #endif

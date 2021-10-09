@@ -1,7 +1,6 @@
 /*
  * Branch according to exception level
  */
-#include "macro.h"
 #include "sdkconfig.h"
 
 .section StartUp, "ax"

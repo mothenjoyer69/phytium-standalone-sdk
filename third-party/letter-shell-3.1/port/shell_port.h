@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-08-27 16:10:29
- * @LastEditTime: 2021-08-30 09:55:08
+ * @LastEditTime: 2021-09-26 16:26:04
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -15,7 +15,20 @@
 #define __SHELL_PORT_H__
 
 #include "../src/shell.h"
+#include "ft_types.h"
 
 extern Shell shell;
 void LSUserShellLoop(void);
+void LSUserExec(const char *cmd);
+int LSUserGetLastRet();
+void LSUserSetResult(u32 result);
+u32 LSUserGetResult();
+void LSUserSlient(boolean slient);
+boolean LSUserIsSlient(void);
+#define LSUserPrintf(format, ... ) \
+    if (!LSUserIsSlient())         \
+    {                             \
+        printf(format, ##__VA_ARGS__);      \
+    }
+
 #endif

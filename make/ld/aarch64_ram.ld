@@ -30,6 +30,7 @@ SECTIONS
     {
         *(.rodata .rodata.* .gnu.linkonce.r.*)
 
+        . = ALIGN(8);
         _shell_command_start = .;
         KEEP (*(shellCommand))
         _shell_command_end = .;        

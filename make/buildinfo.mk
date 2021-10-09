@@ -22,9 +22,11 @@ info:
 	@echo
 	@echo "sdk path: " $(STANDALONE_SDK_ROOT)
 	@echo
-	@echo "output path: " $(OUTPUT_DIR) 
+	@echo "output path: " 
+	@echo $(OUTPUT_DIR) | tr ' ' '\n'
 	@echo 
-	@echo "x output path: "$(X_OUTPUT_DIRS)
+	@echo "x output path: "
+	@echo $(X_OUTPUT_DIRS) | tr ' ' '\n'
 	@echo
 	@echo "link script: "$(LDSNAME)
 	@echo
@@ -34,15 +36,18 @@ info:
 
 info-objs:
 	@echo "all objs files"
-	@echo $(notdir $(OBJ_FILES)) 
+#	@echo $(notdir $(OBJ_FILES)) 
+	@echo $(OBJ_FILES) | tr ' ' '\n'
 
 info-incs:
 	@echo "all include paths"
-	@echo $(patsubst $(STANDALONE_DIR)/%, %, $(INCLUDES))
+#	@echo $(patsubst $(STANDALONE_DIR)/%, %, $(INCLUDES))
+	@echo $(INCLUDES) | tr ' ' '\n'
 
 info-srcs:
 	@echo "all src files"
-	@echo $(notdir $(SRC_DIR))
+#	@echo $(notdir $(SRC_DIR))
+	@echo $(SRC_DIR) | tr ' ' '\n'
 
 info-libs:
 	@echo "all lib paths"

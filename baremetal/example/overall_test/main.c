@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-07-09 08:08:39
- * @LastEditTime: 2021-09-06 15:01:01
+ * @LastEditTime: 2021-09-18 16:04:10
  * @Description:  This files is for phytium baremetal hello world
  * 
  * @Modify History: 

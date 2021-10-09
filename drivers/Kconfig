@@ -119,7 +119,7 @@ config USE_SDMMC
         Include SD/MMC modules and enable Timer
 
     if USE_SDMMC
-        source "$(STANDALONE_DIR)/drivers/sdmmc/Kconfig"
+        source "$(STANDALONE_DIR)/drivers/mmc/Kconfig"
     endif
 
 config USE_PCIE

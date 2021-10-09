@@ -28,12 +28,12 @@ config USE_LETTER_SHELL
         source "$(STANDALONE_DIR)/third-party/letter-shell-3.1/Kconfig"
     endif
 
-    config USE_AMP
-        bool
-        prompt "Use Asymmetric Multi-processing"
-        default n
-        help
-            Include OpenAMP framework
+config USE_AMP
+    bool
+    prompt "Use Asymmetric Multi-processing"
+    default n
+    help
+        Include OpenAMP framework
 
     if USE_AMP
         config USE_LIBMETAL
@@ -41,4 +41,15 @@ config USE_LETTER_SHELL
             prompt "Use Libmetal"
             help
                 Include Libmetal
+    endif
+
+config USE_SDMMC_CMD
+    bool
+    prompt "Use Sd/MMC/SDIO/eMMc Cmd"
+    default n
+    help
+        Include Sd/MMC/SDIO/eMMc Command framework
+
+    if USE_SDMMC_CMD
+        source "$(STANDALONE_DIR)/third-party/sdmmc/Kconfig"
     endif

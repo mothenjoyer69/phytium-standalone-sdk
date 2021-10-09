@@ -1,16 +1,24 @@
-<!--
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc.
- *
- * SPDX-License-Identifier: Apache-2.0.
- *
- * @Date: 2021-07-22 10:58:10
- * @LastEditTime: 2021-09-24 14:43:38
- * @Description:  This files is for
- *
- * @Modify History:
- *  Ver   Who        Date         Changes
- * ----- ------     --------    --------------------------------------
--->
+# Phytium Standalone SDK v0.1.3 ChangeLog
+
+Change Log since v0.1.2, 2021.10.08
+
+## drivers
+
+- modify sdmmc drivers for FT2000/4 and D2000 to adopt sdmmc cmd component
+- add sdio driver for E2000
+
+## example
+
+- add mmc cmds for overall_test example
+
+## third-party
+
+- modify letter shell to get reture result
+- add sdmmc cmd component
+
+## script
+
+- add install.py as alternative install script
 
 # Phytium Standalone SDK v0.1.2 ChangeLog
 

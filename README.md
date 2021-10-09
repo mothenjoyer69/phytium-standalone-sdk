@@ -1,6 +1,6 @@
 # Phytium-Standalone-SDK
 
-**v0.1.2** [ReleaseNote](./doc/ChangeLog.md)
+**v0.1.3** [ReleaseNote](./doc/ChangeLog.md)
 
 ---
 
@@ -346,7 +346,7 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 | QSPI (Nor Flash)               | FT2000/4<br>D2000          | E2000               | qspi/nor_qspi        |
 | SPI                            | FT2000/4<br>D2000          | E2000               | spi/f_spi            |
 | TIMER & TACHO                  | E2000                      |                     | timer/hw_timer_tacho |
-| SDCI                           | FT2000/4<br>D2000          | E2000               | sdmmc/f_sdci         |
+| SDMMC                          | FT2000/4<br>D2000          |                     | mmc/f_sdmmc         |
 | PCIE                           | FT2000/4                   | E2000<br>D2000      | pcie/fpcie           |
 | GDMA                           | E2000                      |                     | dma/gdma             |
 | WDT                            | FT2000/4<br>D2000<br>E2000 |                     | watchdog/fwdt        |
@@ -356,6 +356,7 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 | LWIP 2.1.2                     | FT2000/4<br>D2000          |       E2000         |    lwip-2.1.2        |
 | Letter shell 3.1               | FT2000/4<br>D2000          |       E2000         |    letter-shell-3.1  |
 | Libmetal 1.0.0                 | FT2000/4<br>D2000          |       E2000         |    libmetal-1.0.0    |
+| Sdmmc                          | FT2000/4<br>D2000          |       E2000         |    sdmmc             |
 ---
 
 ## 6. 参考资源

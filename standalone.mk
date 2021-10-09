@@ -139,15 +139,15 @@ ifdef CONFIG_USE_DW_I2C
 endif
 
 # sdmmc
-ifdef CONFIG_USE_F_SDCI
-	SRC_DIR += $(CUR_DIR)/drivers/sdmmc/f_sdci
-	INC_DIR += $(CUR_DIR)/drivers/sdmmc/f_sdci
+ifdef CONFIG_USE_F_SDMMC
+	SRC_DIR += $(CUR_DIR)/drivers/mmc/f_sdmmc
+	INC_DIR += $(CUR_DIR)/drivers/mmc/f_sdmmc
 endif
 
-# mci
-ifdef CONFIG_USE_F_MCI
-	SRC_DIR += $(CUR_DIR)/drivers/sdmmc/f_mci
-	INC_DIR += $(CUR_DIR)/drivers/sdmmc/f_mci
+# sdio
+ifdef CONFIG_USE_F_SDIO
+	SRC_DIR += $(CUR_DIR)/drivers/mmc/f_sdio
+	INC_DIR += $(CUR_DIR)/drivers/mmc/f_sdio
 endif
 
 #wdt
@@ -158,7 +158,6 @@ endif
 
 
 # dma
-
 ifdef CONFIG_ENABLE_F_GDMA 
 	SRC_DIR += $(CUR_DIR)/drivers/dma/gdma
 	INC_DIR += $(CUR_DIR)/drivers/dma/gdma

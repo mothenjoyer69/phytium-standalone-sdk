@@ -28,8 +28,8 @@ CONFIG_USE_MMU=y
 #
 # Board Configuration
 #
-CONFIG_TARGET_F2000_4=y
-# CONFIG_TARGET_E2000 is not set
+# CONFIG_TARGET_F2000_4 is not set
+CONFIG_TARGET_E2000=y
 # end of Board Configuration
 
 #

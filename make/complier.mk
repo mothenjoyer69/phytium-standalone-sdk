@@ -159,9 +159,9 @@ all: $(APP)
 linkscript:
 # 如果用户指定了linkscript，跳过使用用户指定的linkscript
 ifndef CONFIG_USER_DEFINED_LD
-	@cp $(LDSNAME) $(TEMP_LD) -f
+	@cp -f $(LDSNAME) $(TEMP_LD)
 	$(DO_ECHO) $(QUIET) $(CC) -P -E $(TEMP_LD) -o $(PROJ_LD) -I $(PROJECT_DIR)
-	@rm $(TEMP_LD) -f
+	@rm -f $(TEMP_LD)
 else
 	PROJ_LD := $(EXT_LDSNAME) 
 endif

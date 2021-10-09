@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-08-31 13:48:33
- * @LastEditTime: 2021-08-31 13:49:35
+ * @LastEditTime: 2021-09-09 08:43:47
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -47,7 +47,8 @@ extern "C"
  *
  */
 int strict_strtoul(const char *cp, unsigned int base, unsigned long *res);
-
+unsigned long simple_strtoul(const char *cp, char **endp,
+                             unsigned int base);
 #ifdef __cplusplus
 }
 #endif

@@ -73,3 +73,28 @@ ifdef CONFIG_TARGET_ARMV8_AARCH64
 endif
 
 endif #CONFIG_USE_LIBMETAL
+
+ifdef CONFIG_USE_SDMMC_CMD
+
+$(shell export PATH=$(THIRDP_CUR_DIR)/sdmmc:$PATH)
+
+	INC_DIR +=  $(THIRDP_CUR_DIR)/sdmmc \
+				$(THIRDP_CUR_DIR)/sdmmc/include \
+				$(THIRDP_CUR_DIR)/sdmmc/ports
+	SRC_DIR +=  $(THIRDP_CUR_DIR)/sdmmc 
+
+	ifdef CONFIG_SDMMC_CMD_F_SDMMC
+		INC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/f_sdmmc
+		SRC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/f_sdmmc
+	endif #CONFIG_SDMMC_CMD_F_SDMMC
+
+	ifdef CONFIG_SDMMC_CMD_F_SDIO
+		INC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/f_sdio
+		SRC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/f_sdio
+	endif #CONFIG_SDMMC_CMD_F_SDIO
+
+	ifdef CONFIG_SDMMC_CMD_F_SDIO_POLL
+		INC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/f_sdio_poll
+		SRC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/f_sdio_poll
+	endif #CONFIG_SDMMC_CMD_F_SDIO_POLL
+endif #CONFIG_USE_SDMMC_CMD

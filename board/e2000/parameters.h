@@ -41,8 +41,6 @@ extern "C"
 
     // timer
 
-#define GENERIC_TIMER_CLK_FREQ 2000000
-#define GENERIC_TIMER_CLK_FREQ_KHZ 2000
 #define GENERIC_TIMER_CLK_FREQ_MHZ 48
 /* Generic Timer */
 #define GENERIC_TIMER_NS_IRQ_NUM 30
@@ -389,6 +387,23 @@ extern "C"
 
 #define WDT_CLK 48000000 /* 48MHz */
 
+
+/* SDIO */
+enum
+{
+    FSDIO_HOST_INSTANCE_0 = 0,
+    FSDIO_HOST_INSTANCE_1,
+
+    FSDIO_HOST_INSTANCE_NUM
+};
+
+#define FSDIO_HOST_0_BASE_ADDR   0x28000000
+#define FSDIO_HOST_1_BASE_ADDR   0x28001000
+
+#define FSDIO_HOST_0_IRQ_NUM     104
+#define FSDIO_HOST_1_IRQ_NUM     105
+
+#define FSDIO_CLK_RATE_HZ          (200000000UL) /* 200MHz */
 
 #ifdef __cplusplus
 }

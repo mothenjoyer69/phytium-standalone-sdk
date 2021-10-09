@@ -213,6 +213,9 @@ void shellInit(Shell *shell, char *buffer, unsigned short size)
     shell->history.record = 0;
     shell->info.user = NULL;
     shell->status.isChecked = 1;
+    shell->lastRet = 0;
+    //shell->lastResult = 0;
+    shell->slient = 0;
 
     shell->parser.buffer = buffer;
     shell->parser.bufferSize = size / (SHELL_HISTORY_MAX_NUMBER + 1);
@@ -1179,6 +1182,7 @@ static void shellRunCommand(Shell *shell, ShellCommand *command)
                                   command,
                                   shell->parser.paramCount,
                                   shell->parser.param);
+        shell->lastRet = returnValue; /* 记录上一条命令执行的返回值 */
         if (!command->attr.attrs.disableReturn)
         {
             shellWriteReturnValue(shell, returnValue);
@@ -1255,6 +1259,9 @@ static void shellSetUser(Shell *shell, const ShellCommand *user)
  */
 static void shellWriteReturnValue(Shell *shell, int value)
 {
+    if (shell->slient && (0 == value)) //skip returen value print if 'silent' and no error
+        return;
+
     char buffer[12] = "00000000000";
     shellWriteString(shell, "Return: ");
     shellWriteString(shell, &buffer[11 - shellToDec(value, buffer)]);
