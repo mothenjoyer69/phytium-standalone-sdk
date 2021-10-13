@@ -1,10 +1,10 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright (c) 2021 Phytium Information Technology, Inc. 
  *  
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-06-30 16:51:57
- * @LastEditTime: 2021-07-01 11:24:10
+ * @LastEditTime: 2021-10-09 16:00:52
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -59,5 +59,13 @@ void InterruptAck(int fiq_irq);
 void SystemIrqHandler(int ir);
 void IrqHandleException(void *value);
 void fiq_handle(void);
+
+#ifdef CONFIG_TARGET_ARMV8_AARCH32
+void HwTrapUndef(struct ExceptionStack *regs) ;
+void HwTrapSwi(struct ExceptionStack *regs) ;
+void HwTrapPabt(struct ExceptionStack *regs) ;
+void HwTrapDabt(struct ExceptionStack *regs) ;
+void HwTrapFiq(struct ExceptionStack *regs) ;
+#endif
 
 #endif // !

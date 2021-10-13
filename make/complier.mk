@@ -102,16 +102,16 @@ endif
 DEPEND_FLAGS = -MD -MF $@.d
 
 CPPFLAGS = $(DEFINES) $(INCLUDES) $(DEPEND_FLAGS) $(CPPFLAGS_EXTRA)
-CFLAGS =  $(DEBUG_FLAGS) -DGUEST  -ffreestanding  -Wextra -g -O$(OPT_LEVEL) #-Wall
+CFLAGS =  $(DEBUG_FLAGS) -DGUEST  -ffreestanding  -Wextra -g -O$(OPT_LEVEL) -lnosys #-Wall
 ASFLAGS = $(CFLAGS)
 
 LIBC ?= 
 LIBPATH ?= 
 ifdef CONFIG_TARGET_ARMV8_AARCH32
 	LIBPATH 	+= $(CROSS_PATH)/arm-none-eabi/lib/thumb/v7/nofp
-# support float and div, turn on by default for aarch64
-	ASFLAGS     := $(ASFLAGS) -mfpu=vfpv3-fp16  -ftree-vectorize -mfloat-abi=softfp -ffast-math -fsingle-precision-constant -march=$(ARCH)
-	CFLAGS      := $(CFLAGS) -mfpu=vfpv3-fp16 -mfloat-abi=softfp -march=$(ARCH)
+# support float and div, turn on by default for aarch64 -mfpu=crypto-neon-fp-armv8。
+	ASFLAGS     := $(ASFLAGS) -mfpu=crypto-neon-fp-armv8  -ftree-vectorize -mfloat-abi=softfp -ffast-math -fsingle-precision-constant -march=$(ARCH)
+	CFLAGS      := $(CFLAGS) -mfpu=crypto-neon-fp-armv8 -mfloat-abi=softfp -march=$(ARCH)
 endif
 
 ifdef CONFIG_TARGET_ARMV8_AARCH64
@@ -132,8 +132,6 @@ TARGET_ARCH = -march=$(ARCH)
 #mkdir 创建输出文件目录
 SRC_DIR   := $(SRC_DIR) $(USR_SRC_DIR)
 X_OUTPUT_DIRS :=	$(patsubst %, $(OUTPUT_DIR)/%, $(SRC_DIR))
-
-
 
 APP_C_SRC	:=	$(foreach dir, $(SRC_DIR), $(wildcard $(dir)/*.c))
 APP_S_SRC	:=	$(foreach dir, $(SRC_DIR), $(wildcard $(dir)/*.S))
@@ -176,6 +174,18 @@ $(APP): $(OBJ_FILES) linkscript
 	$(DO_ECHO) $(QUIET) $(OD) -D $@.elf > $@.dis
 	@echo Done.
 
+
+$(X_OUTPUT_DIRS):
+	@mkdir -p $@
+	
+$(OUTPUT_DIR)/%.o : %.S | $(X_OUTPUT_DIRS)
+	$(PROGRESS)
+	$(QUIET) $(CC) -c $(TARGET_ARCH) $(CPPFLAGS) $(ASFLAGS) -o $@ $<
+
+$(OUTPUT_DIR)/%.o : %.c | $(X_OUTPUT_DIRS)
+	$(PROGRESS)
+	$(QUIET) $(CC) -c $(TARGET_ARCH) $(CPPFLAGS) $(CFLAGS) -o $@ $<
+
 clean:
 	$(call RM_DIRS,$(OUTPUT_DIR))
 	$(call RM_FILES,*.elf)
@@ -184,16 +194,7 @@ clean:
 	$(call RM_FILES,*.map)
 	$(call RM_FILES,*.tar.gz)
 
-$(X_OUTPUT_DIRS):
-	@mkdir -p $@
 
-$(OUTPUT_DIR)/%.o : %.S | $(X_OUTPUT_DIRS)
-	$(PROGRESS)
-	$(QUIET) $(CC) -c $(TARGET_ARCH) $(CPPFLAGS) $(ASFLAGS) -o $@ $<
-
-$(OUTPUT_DIR)/%.o : %.c | $(X_OUTPUT_DIRS)
-	$(PROGRESS)
-	$(QUIET) $(CC) -c $(TARGET_ARCH) $(CPPFLAGS) $(CFLAGS) -o $@ $<
 
 
 # Make sure everything is rebuilt if this makefile is changed

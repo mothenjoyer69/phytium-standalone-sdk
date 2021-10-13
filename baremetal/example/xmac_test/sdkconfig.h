@@ -40,7 +40,7 @@
 /* CONFIG_USE_QSPI is not set */
 #define CONFIG_USE_GIC
 #define CONFIG_EBABLE_GICV3
-#define CONFIG_USE_USART
+#define CONFIG_USE_SERIAL
 
 /* Usart Configuration */
 

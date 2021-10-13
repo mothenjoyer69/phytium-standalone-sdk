@@ -5,7 +5,7 @@ export USR_SRC_DIR  ?= .
 export USR_INC_DIR  ?= . 
 
 # 用户定义的编译目标文件上传路径 
-USR_BOOT_DIR		?= /mnt/d/project/tftp/
+USR_BOOT_DIR		?= /mnt/d/tftboot/
 
 # 设置启动镜像名
 BOOT_IMG_NAME      ?= baremetal

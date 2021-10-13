@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-05-27 13:30:03
- * @LastEditTime: 2021-07-22 08:57:30
+ * @LastEditTime: 2021-09-09 11:40:08
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -31,7 +31,7 @@ extern "C"
     typedef uint16_t u16;          // unsigned 16-bit
     typedef short s16;             // signed 16-bit
     typedef uint32_t u32;          // unsigned 32-bit
-    typedef long s32;              // signed 32-bit
+    typedef int32_t s32;              // signed 32-bit
     typedef uint64_t u64;          // unsigned 64-bit
     typedef int64_t s64;           // unsigned
     typedef float f32;             // 32-bit floating point

@@ -49,7 +49,7 @@
 #define CONFIG_USE_NOR_QSPI
 #define CONFIG_USE_GIC
 #define CONFIG_EBABLE_GICV3
-#define CONFIG_USE_USART
+#define CONFIG_USE_SERIAL
 
 /* Usart Configuration */
 
@@ -79,6 +79,7 @@
 #define CONFIG_ENABLE_F_PCIE
 /* end of pcie Configuration */
 /* CONFIG_USE_DMA is not set */
+/* CONFIG_USE_NAND is not set */
 /* end of Components Configuration */
 /* end of Board Setting */
 
@@ -125,6 +126,7 @@
 /* CONFIG_USE_LWIP is not set */
 /* CONFIG_USE_LETTER_SHELL is not set */
 /* CONFIG_USE_AMP is not set */
+/* CONFIG_USE_YAFFS2 is not set */
 /* end of Third-Party Configuration */
 
 #endif

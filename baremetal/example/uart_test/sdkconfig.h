@@ -3,7 +3,7 @@
 
 /* Project Configuration */
 
-#define CONFIG_TARGET_NAME "ft2004_baremetal_a32"
+#define CONFIG_TARGET_NAME "baremetal"
 /* end of Project Configuration */
 
 /* Board Setting */
@@ -22,9 +22,9 @@
 
 /* Board Configuration */
 
-#define CONFIG_TARGET_F2000_4
+/* CONFIG_TARGET_F2000_4 is not set */
 /* CONFIG_TARGET_E2000 is not set */
-/* CONFIG_TARGET_D2000 is not set */
+#define CONFIG_TARGET_D2000
 /* end of Board Configuration */
 
 /* Components Configuration */
@@ -33,7 +33,7 @@
 /* CONFIG_USE_QSPI is not set */
 #define CONFIG_USE_GIC
 #define CONFIG_EBABLE_GICV3
-#define CONFIG_USE_USART
+#define CONFIG_USE_SERIAL
 
 /* Usart Configuration */
 
@@ -47,7 +47,9 @@
 /* CONFIG_USE_TIMER is not set */
 /* CONFIG_USE_SDMMC is not set */
 /* CONFIG_USE_PCIE is not set */
+/* CONFIG_USE_WDT is not set */
 /* CONFIG_USE_DMA is not set */
+/* CONFIG_USE_NAND is not set */
 /* end of Components Configuration */
 /* end of Board Setting */
 
@@ -94,6 +96,8 @@
 /* CONFIG_USE_LWIP is not set */
 /* CONFIG_USE_LETTER_SHELL is not set */
 /* CONFIG_USE_AMP is not set */
+/* CONFIG_USE_YAFFS2 is not set */
+/* CONFIG_USE_SDMMC_CMD is not set */
 /* end of Third-Party Configuration */
 
 #endif

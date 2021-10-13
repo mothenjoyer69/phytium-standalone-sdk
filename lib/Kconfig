@@ -3,8 +3,10 @@ choice
     prompt "StdLibC or NonStdLibC"
     default USE_LIBC
     
+
     config USE_LIBC
         bool "Use C Standard Library"
+        select USE_CACHE
 
 endchoice
 

@@ -86,9 +86,9 @@ void FGdmaIrqHandler(s32 vector, void *args)
     FGdmaIrqEnable(instance_p);
 }
 
-ft_error_t FGdmaIrqSetHandler(FGdma *instance_p, void *func_pointer, void *call_back_ref)
+FError FGdmaIrqSetHandler(FGdma *instance_p, void *func_pointer, void *call_back_ref)
 {
-    ft_error_t status;
+    FError status;
     FT_ASSERTNONVOID(instance_p != NULL);
     FT_ASSERTNONVOID(func_pointer != NULL);
     FT_ASSERTNONVOID(instance_p->is_ready == (u32)FT_COMPONENT_IS_READY);

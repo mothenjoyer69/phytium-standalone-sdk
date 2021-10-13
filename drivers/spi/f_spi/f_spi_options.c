@@ -20,7 +20,7 @@
 #define FSPI_OP_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(FSPI_OP_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FSPI_OP_DEBUG_W(format, ...) FT_DEBUG_PRINT_W(FSPI_OP_DEBUG_TAG, format, ##__VA_ARGS__)
 
-ft_error_t FSpiSetOptions(FSpi *instance_p, u32 options, u32 value)
+FError FSpiSetOptions(FSpi *instance_p, u32 options, u32 value)
 {
     FT_ASSERTNONVOID(instance_p != NULL);
     FT_ASSERTNONVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);

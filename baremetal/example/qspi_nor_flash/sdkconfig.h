@@ -36,7 +36,7 @@
 #define CONFIG_USE_NOR_QSPI
 #define CONFIG_USE_GIC
 #define CONFIG_EBABLE_GICV3
-/* CONFIG_USE_USART is not set */
+/* CONFIG_USE_SERIAL is not set */
 /* CONFIG_USE_GPIO is not set */
 /* CONFIG_USE_IOMUX is not set */
 /* CONFIG_USE_ETH is not set */
@@ -46,6 +46,7 @@
 /* CONFIG_USE_SDMMC is not set */
 /* CONFIG_USE_PCIE is not set */
 /* CONFIG_USE_DMA is not set */
+/* CONFIG_USE_NAND is not set */
 /* end of Components Configuration */
 /* end of Board Setting */
 
@@ -92,6 +93,7 @@
 /* CONFIG_USE_LWIP is not set */
 /* CONFIG_USE_LETTER_SHELL is not set */
 /* CONFIG_USE_AMP is not set */
+/* CONFIG_USE_YAFFS2 is not set */
 /* end of Third-Party Configuration */
 
 #endif

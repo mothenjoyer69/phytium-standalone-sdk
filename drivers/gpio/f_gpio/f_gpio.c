@@ -136,7 +136,7 @@ fsize_t FGpioGetValue(FGpio *instance_p, u32 pin)
     return (val >> (pin % 8)) & 0x01;
 }
 
-ft_error_t FGpioCfgInitialize(FGpio *instance_p, FGpioConfig *config_p)
+FError FGpioCfgInitialize(FGpio *instance_p, FGpioConfig *config_p)
 {
     FT_ASSERTNONVOID(instance_p != NULL);
     memset(instance_p, 0, sizeof(FGpio));

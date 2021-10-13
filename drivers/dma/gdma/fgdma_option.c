@@ -13,7 +13,7 @@
 #include "fgdma.h"
 #include "fgdma_hw.h"
 
-ft_error_t FGdmaSetOption(FGdma *instance_p, u32 options)
+FError FGdmaSetOption(FGdma *instance_p, u32 options)
 {
     u32 reg_value;
     FT_ASSERTNONVOID(instance_p != NULL);
@@ -38,7 +38,7 @@ ft_error_t FGdmaSetOption(FGdma *instance_p, u32 options)
     return FT_SUCCESS;
 }
 
-ft_error_t FGdmaClearOption(FGdma *instance_p, u32 options)
+FError FGdmaClearOption(FGdma *instance_p, u32 options)
 {
     u32 reg_value;
     FT_ASSERTNONVOID(instance_p != NULL);

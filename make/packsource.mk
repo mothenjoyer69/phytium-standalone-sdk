@@ -1,5 +1,5 @@
 #
-# @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+# Copyright (c) 2021 Phytium Information Technology, Inc. 
 #  
 # SPDX-License-Identifier: Apache-2.0.
 # 

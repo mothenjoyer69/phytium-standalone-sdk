@@ -108,7 +108,7 @@ static inline void FGdmaChSendConfig(FGdma *instance_p,
     }
 }
 
-ft_error_t FGdmaBdlTransfer(FGdma *instance_p, FGdmaChIndex index, u32 direction,
+FError FGdmaBdlTransfer(FGdma *instance_p, FGdmaChIndex index, u32 direction,
                             struct FGdmaBdlDesc *bdl_desc_p, u32 desc_num)
 {
     u32 xfer_cfg;
@@ -145,7 +145,7 @@ ft_error_t FGdmaBdlTransfer(FGdma *instance_p, FGdmaChIndex index, u32 direction
     return (FT_SUCCESS);
 }
 
-ft_error_t FGdmaTransfer(FGdma *instance_p, FGdmaChIndex index,
+FError FGdmaTransfer(FGdma *instance_p, FGdmaChIndex index,
                          FGdmaDataConfig *data_config_p)
 {
     u32 brust_width;
@@ -178,7 +178,7 @@ ft_error_t FGdmaTransfer(FGdma *instance_p, FGdmaChIndex index,
     return (FT_SUCCESS);
 }
 
-ft_error_t FGdmaCfgInitialize(FGdma *instance_p, FGdmaConfig *config_p)
+FError FGdmaCfgInitialize(FGdma *instance_p, FGdmaConfig *config_p)
 {
     fsize_t i;
 

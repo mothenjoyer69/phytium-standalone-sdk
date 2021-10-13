@@ -1,10 +1,10 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright (c) 2021 Phytium Information Technology, Inc. 
  *  
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-06-25 14:31:02
- * @LastEditTime: 2021-08-16 15:42:49
+ * @LastEditTime: 2021-10-13 09:15:07
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -14,7 +14,11 @@
 #include "trap.h"
 #include "interrupt.h"
 #include "exception.h"
+#include "f_printf.h"
 #include <stdio.h>
+
+
+#define debug_print ft_printf
 
 #ifdef CONFIG_TARGET_ARMV8_AARCH64
 #define aarch64_read_sysreg(reg) (          \
@@ -32,131 +36,131 @@ static void print_EC_cause(uint64_t esr)
     switch (EC)
     {
     case 0b000000:
-        printf("Unknown reason");
+        debug_print("Unknown reason");
         break;
     case 0b000001:
-        printf("Trapped WFI or WFE instruction execution");
+        debug_print("Trapped WFI or WFE instruction execution");
         break;
     case 0b000011:
-        printf("Trapped MCR or MRC access with (coproc==0b1111) that "
+        debug_print("Trapped MCR or MRC access with (coproc==0b1111) that "
                "is not reported using EC 0b000000");
         break;
     case 0b000100:
-        printf("Trapped MCRR or MRRC access with (coproc==0b1111) "
+        debug_print("Trapped MCRR or MRRC access with (coproc==0b1111) "
                "that is not reported using EC 0b000000");
         break;
     case 0b000101:
-        printf("Trapped MCR or MRC access with (coproc==0b1110)");
+        debug_print("Trapped MCR or MRC access with (coproc==0b1110)");
         break;
     case 0b000110:
-        printf("Trapped LDC or STC access");
+        debug_print("Trapped LDC or STC access");
         break;
     case 0b000111:
-        printf("Trapped access to SVE, Advanced SIMD, or "
+        debug_print("Trapped access to SVE, Advanced SIMD, or "
                "floating-point functionality");
         break;
     case 0b001100:
-        printf("Trapped MRRC access with (coproc==0b1110)");
+        debug_print("Trapped MRRC access with (coproc==0b1110)");
         break;
     case 0b001101:
-        printf("Branch Target Exception");
+        debug_print("Branch Target Exception");
         break;
     case 0b001110:
-        printf("Illegal Execution state");
+        debug_print("Illegal Execution state");
         break;
     case 0b010001:
-        printf("SVC instruction execution in AArch32 state");
+        debug_print("SVC instruction execution in AArch32 state");
         break;
     case 0b011000:
-        printf("Trapped MSR, MRS or System instruction execution in "
+        debug_print("Trapped MSR, MRS or System instruction execution in "
                "AArch64 state, that is not reported using EC "
                "0b000000, 0b000001 or 0b000111");
         break;
     case 0b011001:
-        printf("Trapped access to SVE functionality");
+        debug_print("Trapped access to SVE functionality");
         break;
     case 0b100000:
-        printf("Instruction Abort from a lower Exception level, that "
+        debug_print("Instruction Abort from a lower Exception level, that "
                "might be using AArch32 or AArch64");
         break;
     case 0b100001:
-        printf("Instruction Abort taken without a change in Exception "
+        debug_print("Instruction Abort taken without a change in Exception "
                "level.");
         break;
     case 0b100010:
-        printf("PC alignment fault exception.");
+        debug_print("PC alignment fault exception.");
         break;
     case 0b100100:
-        printf("Data Abort from a lower Exception level, that might "
+        debug_print("Data Abort from a lower Exception level, that might "
                "be using AArch32 or AArch64");
         break;
     case 0b100101:
-        printf("Data Abort taken without a change in Exception level");
+        debug_print("Data Abort taken without a change in Exception level");
         break;
     case 0b100110:
-        printf("SP alignment fault exception");
+        debug_print("SP alignment fault exception");
         break;
     case 0b101000:
-        printf("Trapped floating-point exception taken from AArch32 "
+        debug_print("Trapped floating-point exception taken from AArch32 "
                "state");
         break;
     case 0b101100:
-        printf("Trapped floating-point exception taken from AArch64 "
+        debug_print("Trapped floating-point exception taken from AArch64 "
                "state.");
         break;
     case 0b101111:
-        printf("SError interrupt");
+        debug_print("SError interrupt");
         break;
     case 0b110000:
-        printf("Breakpoint exception from a lower Exception level, "
+        debug_print("Breakpoint exception from a lower Exception level, "
                "that might be using AArch32 or AArch64");
         break;
     case 0b110001:
-        printf("Breakpoint exception taken without a change in "
+        debug_print("Breakpoint exception taken without a change in "
                "Exception level");
         break;
     case 0b110010:
-        printf("Software Step exception from a lower Exception level, "
+        debug_print("Software Step exception from a lower Exception level, "
                "that might be using AArch32 or AArch64");
         break;
     case 0b110011:
-        printf("Software Step exception taken without a change in "
+        debug_print("Software Step exception taken without a change in "
                "Exception level");
         break;
     case 0b110100:
-        printf("Watchpoint exception from a lower Exception level, "
+        debug_print("Watchpoint exception from a lower Exception level, "
                "that might be using AArch32 or AArch64");
         break;
     case 0b110101:
-        printf("Watchpoint exception taken without a change in "
+        debug_print("Watchpoint exception taken without a change in "
                "Exception level.");
         break;
     case 0b111000:
-        printf("BKPT instruction execution in AArch32 state");
+        debug_print("BKPT instruction execution in AArch32 state");
         break;
     case 0b111100:
-        printf("BRK instruction execution in AArch64 state.");
+        debug_print("BRK instruction execution in AArch64 state.");
         break;
     }
-    printf("\n");
+    debug_print("\n");
 }
 
 void ShowRegister(exception_frame *regs)
 {
-    printf("Execption:\n");
-    printf("r00:0x%lx r01:0x%lx r02:0x%lx r03:0x%lx\r\n", regs->x0, regs->x1, regs->x2, regs->x3);
-    printf("r04:0x%lx r05:0x%lx r06:0x%lx r07:0x%lx\r\n", regs->x4, regs->x5, regs->x6, regs->x7);
-    printf("r08:0x%lx r09:0x%lx r10:0x%lx r11:0x%lx\r\n", regs->x8, regs->x9, regs->x10, regs->x11);
-    printf("r12:0x%lx r13:0x%lx r14:0x%lx r15:0x%lx\r\n", regs->x12, regs->x13, regs->x14, regs->x15);
-    printf("r16:0x%lx r17:0x%lx r18:0x%lx r19:0x%lx\r\n", regs->x16, regs->x17, regs->x18, regs->x19);
-    printf("r20:0x%lx r21:0x%lx r22:0x%lx r23:0x%lx\r\n", regs->x20, regs->x21, regs->x22, regs->x23);
-    printf("r24:0x%lx r25:0x%lx r26:0x%lx r27:0x%lx\r\n", regs->x24, regs->x25, regs->x26, regs->x27);
-    printf("r28:0x%lx r29:0x%lx r30:0x%lx\r\n", regs->x28, regs->x29, regs->x30);
-    printf("exc_type 0x%lx\r\n", regs->exc_type);
-    printf("exc_esr 0x%lx\r\n", regs->exc_esr);
-    printf("exc_sp 0x%lx\r\n", regs->exc_sp);
-    printf("exc_spsr 0x%lx\r\n", regs->exc_spsr);
-    printf("exc_elr 0x%lx\r\n", regs->exc_elr);
+    debug_print("Execption:\n");
+    debug_print("x00:0x%x x01:0x%x x02:0x%x x03:0x%x\r\n", regs->x0, regs->x1, regs->x2, regs->x3);
+    debug_print("x04:0x%x x05:0x%x x06:0x%x x07:0x%x\r\n", regs->x4, regs->x5, regs->x6, regs->x7);
+    debug_print("x08:0x%x r09:0x%x x10:0x%x x11:0x%x\r\n", regs->x8, regs->x9, regs->x10, regs->x11);
+    debug_print("x12:0x%x x13:0x%x x14:0x%x x15:0x%x\r\n", regs->x12, regs->x13, regs->x14, regs->x15);
+    debug_print("x16:0x%x x17:0x%x x18:0x%x x19:0x%x\r\n", regs->x16, regs->x17, regs->x18, regs->x19);
+    debug_print("x20:0x%x x21:0x%x x22:0x%x x23:0x%x\r\n", regs->x20, regs->x21, regs->x22, regs->x23);
+    debug_print("x24:0x%x x25:0x%x x26:0x%x x27:0x%x\r\n", regs->x24, regs->x25, regs->x26, regs->x27);
+    debug_print("x28:0x%x x29:0x%x x30:0x%x\r\n", regs->x28, regs->x29, regs->x30);
+    debug_print("exc_type 0x%x\r\n", regs->exc_type);
+    debug_print("exc_esr 0x%x\r\n", regs->exc_esr);
+    debug_print("exc_sp 0x%x\r\n", regs->exc_sp);
+    debug_print("exc_spsr 0x%x\r\n", regs->exc_spsr);
+    debug_print("exc_elr 0x%x\r\n", regs->exc_elr);
 }
 
 /**
@@ -172,12 +176,12 @@ void SerrHandle(exception_frame *regs)
     uint64_t esr, far;
     uint64_t ec, iss;
 
-    printf("error exception:\n");
+    debug_print("error exception:\n");
     esr = aarch64_read_sysreg(esr_el1);
     far = aarch64_read_sysreg(far_el1);
     ec = (esr >> 26) & 0x3f;
     iss = (esr >> 0) & 0x1ffffff;
-    printf("\nSError exception detected, ec:0x%lx iss:0x%lx far:0x%lx\r\n", ec, iss, far);
+    debug_print("\n SError exception detected, ec:0x%x iss:0x%x far:0x%x\r\n", ec, iss, far);
     print_EC_cause(esr);
     ShowRegister(regs);
     while (1)
@@ -188,6 +192,9 @@ void SerrHandle(exception_frame *regs)
 #endif
 
 #ifdef CONFIG_TARGET_ARMV8_AARCH32
+
+
+
 /**
  * this function will show registers of CPU
  *
@@ -195,14 +202,78 @@ void SerrHandle(exception_frame *regs)
  */
 void ShowExceptionRegisters(struct ExceptionStack *regs)
 {
-    printf("Execption:\r\n");
-    printf("r00:0x%08lx r01:0x%08lx r02:0x%08lx r03:0x%08lx\r\n", regs->r0, regs->r1, regs->r2, regs->r3);
-    printf("r04:0x%08lx r05:0x%08lx r06:0x%08lx r07:0x%08lx\r\n", regs->r4, regs->r5, regs->r6, regs->r7);
-    printf("r08:0x%08lx r09:0x%08lx r10:0x%08lx\r\n", regs->r8, regs->r9, regs->r10);
-    printf("fp :0x%08lx ip :0x%08lx\r\n", regs->fp, regs->ip);
-    printf("sp :0x%08lx lr :0x%08lx pc :0x%08lx\r\n", regs->sp, regs->lr, regs->pc);
-    printf("cpsr:0x%08lx\r\n", regs->cpsr);
+    debug_print("Execption:\r\n");
+    debug_print("r00:0x%x r01:0x%x r02:0x%x r03:0x%x\r\n", regs->r0, regs->r1, regs->r2, regs->r3);
+    debug_print("r04:0x%x r05:0x%x r06:0x%x r07:0x%x\r\n", regs->r4, regs->r5, regs->r6, regs->r7);
+    debug_print("r08:0x%x r09:0x%x r10:0x%x\r\n", regs->r8, regs->r9, regs->r10);
+    debug_print("fp :0x%x ip :0x%x\r\n", regs->fp, regs->ip);
+    debug_print("sp :0x%x lr :0x%x pc :0x%x\r\n", regs->sp, regs->lr, regs->pc);
+    debug_print("cpsr:0x%x\r\n", regs->cpsr);
 }
+
+void HwTrapUndef(struct ExceptionStack *regs)
+{
+    {
+        u32 val;
+        u32 addr;
+
+        if (regs->cpsr & (1 << 5))
+        {
+            /* thumb mode */
+            addr = regs->pc - 2;
+        }
+        else
+        {
+            addr = regs->pc - 4;
+        }
+        asm volatile ("vmrs %0, fpexc" : "=r"(val)::"memory");
+
+        if (!(val & 0x40000000))
+        {
+            /* float ins */
+            val = (1U << 30);
+
+            asm volatile ("vmsr fpexc, %0"::"r"(val):"memory");
+            regs->pc = addr;
+            return;
+        }
+    }
+
+    debug_print("undefined instruction:\n");
+    ShowExceptionRegisters(regs);
+    while(1);
+}
+
+void HwTrapFiq(struct ExceptionStack *regs)
+{
+    debug_print("software interrupt:\n");
+    ShowExceptionRegisters(regs);
+    while(1);
+}
+
+
+void HwTrapSwi(struct ExceptionStack *regs)
+{
+    debug_print("software interrupt:\n");
+    ShowExceptionRegisters(regs);
+    while(1);
+}
+
+void HwTrapPabt(struct ExceptionStack *regs)
+{
+    debug_print("prefetch abort:\n");
+    ShowExceptionRegisters(regs);
+    while(1);
+}
+
+void HwTrapDabt(struct ExceptionStack *regs)
+{
+    debug_print("data abort:\n");
+    ShowExceptionRegisters(regs);
+    while(1);
+}
+
+
 
 /**
  * An abort indicates that the current memory access cannot be completed,
@@ -214,7 +285,7 @@ void ShowExceptionRegisters(struct ExceptionStack *regs)
  */
 void PrfTrap(struct ExceptionStack *regs)
 {
-    printf("prefetch abort:\r\n");
+    debug_print("prefetch abort:\r\n");
     ShowExceptionRegisters(regs);
 }
 #endif

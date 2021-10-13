@@ -1,5 +1,12 @@
-#include "sdkconfig.h"
-.equ MODE_SVC, 0x13
+
+.equ Mode_USR,        0x10
+.equ Mode_FIQ,        0x11
+.equ Mode_IRQ,        0x12
+.equ Mode_SVC,        0x13
+.equ Mode_ABT,        0x17
+.equ Mode_UND,        0x1B
+.equ Mode_SYS,        0x1F
+
 
 /* allocatable and executable */
 .section .vector_table, "ax"
@@ -14,23 +21,30 @@ system_vectors:
     b DAT_Handler     /* 0x10 Data Abort */
     b .               /* 0x14 Reserved */
     b IRQ_Handler     /* 0x18 IRQ */
-    b FIQ_Handler     /* 0x1C FIQ */    
+    b FIQ_Handler     /* 0x1C FIQ */   
 
-.global Abort_Exception
-Abort_Exception:
-    swi 0xFF
 
-.macro PushSVCRegisters
+.macro push_svc_reg
     sub     sp, sp, #17 * 4         @/* Sizeof(struct rt_hw_exp_stack)  */
     stmia   sp, {r0 - r12}          @/* Calling r0-r12                  */
     mov     r0, sp
     mrs     r6, spsr                @/* Save CPSR                       */
     str     lr, [r0, #15*4]         @/* Push PC                         */
     str     r6, [r0, #16*4]         @/* Push CPSR                       */
-    cps     #MODE_SVC
+    mrs     r5, cpsr                @/* Save CPSR                       */
+
+    and     r4, r6, #0x1F
+    cmp     r4, #Mode_USR
+    moveq   r6, #Mode_SYS
+
+    orr     r6, r6, #0x80           @/* Switch to previous mode, then save SP & PC */
+    msr     cpsr_c, r6
     str     sp, [r0, #13*4]         @/* Save calling SP                 */
     str     lr, [r0, #14*4]         @/* Save calling PC                 */
+
+    msr     cpsr_c, r5              @/* Switch back to current mode */
 .endm
+
 
 .align 4
 .arm
@@ -72,15 +86,22 @@ IRQ_Handler: /* 0x18 IRQ */
     subs    pc, lr, #4    
     .size IRQ_Handler, . - IRQ_Handler
 
+
+.global Abort_Exception
+Abort_Exception:
+    b .
+
 .align 2
 .arm
 .weak FIQ_Handler
 .type FIQ_Handler, %function
 .global FIQ_Handler
 FIQ_Handler: /* 0x18 IRQ */
-    bl FiqDebug
-    b  Abort_Exception
+    push_svc_reg
+    bl  HwTrapFiq
     .size FIQ_Handler, . - FIQ_Handler
+
+
 
 .align 2
 .arm
@@ -88,9 +109,11 @@ FIQ_Handler: /* 0x18 IRQ */
 .type UDF_Handler, %function
 .global UDF_Handler
 UDF_Handler: /* 0x4  Undefined Instruction */
-    bl UdfDebug
-    b  Abort_Exception
+    push_svc_reg
+    cps #Mode_UND
+    bl HwTrapUndef
     .size UDF_Handler, . - UDF_Handler
+
 
 .align 2
 .arm
@@ -98,9 +121,10 @@ UDF_Handler: /* 0x4  Undefined Instruction */
 .type SWI_Handler, %function
 .global SWI_Handler
 SWI_Handler: /* 0x8  Software Interrupt */
-    bl SwiDebug
-    b  Abort_Exception
+    push_svc_reg
+    bl  HwTrapSwi
     .size SWI_Handler, . - SWI_Handler
+
 
 .align 2
 .arm
@@ -108,10 +132,10 @@ SWI_Handler: /* 0x8  Software Interrupt */
 .type PRF_Handler, %function
 .global PRF_Handler
 PRF_Handler:  /* 0xC  Prefetch Abort */
-    PushSVCRegisters
-    bl  PrfTrap
-    b   Abort_Exception
+    push_svc_reg
+    bl   HwTrapPabt
     .size PRF_Handler, . - PRF_Handler
+
 
 .align 2
 .arm
@@ -119,6 +143,6 @@ PRF_Handler:  /* 0xC  Prefetch Abort */
 .type DAT_Handler, %function
 .global DAT_Handler
 DAT_Handler: /* 0x10 Data Abort */
-    bl DatDebug
-    b  Abort_Exception
+    push_svc_reg
+    bl  HwTrapDabt
     .size DAT_Handler, . - DAT_Handler

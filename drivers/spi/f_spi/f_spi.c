@@ -153,7 +153,7 @@ static void FSpiPollTransfer(FSpi *instance_p)
     } while (instance_p->recv_buffer_end_p > instance_p->recv_buffer_p);
 }
 
-ft_error_t FSpiTransfer(FSpi *instance_p, void *tx_buf, void *rx_buf, fsize_t length)
+FError FSpiTransfer(FSpi *instance_p, void *tx_buf, void *rx_buf, fsize_t length)
 {
     FT_ASSERTZERONUM(instance_p != NULL);
     FT_ASSERTZERONUM(instance_p->is_ready == FT_COMPONENT_IS_READY);
@@ -209,7 +209,7 @@ ft_error_t FSpiTransfer(FSpi *instance_p, void *tx_buf, void *rx_buf, fsize_t le
     return FT_SUCCESS;
 }
 
-ft_error_t FSpiCfgInitialize(FSpi *instance_p, FSpiConfig *config_p)
+FError FSpiCfgInitialize(FSpi *instance_p, FSpiConfig *config_p)
 {
     FT_ASSERTZERONUM(instance_p != NULL);
     memset(instance_p, 0, sizeof(FSpi));

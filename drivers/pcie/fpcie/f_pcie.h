@@ -4,7 +4,7 @@
  *  SPDX-License-Identifier: Apache-2.0. 
  * 
  * @Date: 2021-08-03 22:49:55
- * @LastEditTime: 2021-08-25 08:44:15
+ * @LastEditTime: 2021-09-09 11:43:52
  * @Description:  Description of file
  * @Modify History: 
  * * * Ver   Who        Date         Changes
@@ -45,7 +45,7 @@ extern "C"
 
 /** @name Callback identifiers
  *
- * These constants are used as parameters to FXMAC_SetHandler()
+ * These constants are used as parameters to FPcieSetHandler()
  * @{
  */
 #define FPCIE_HANDLER_DMASEND 1U
@@ -106,7 +106,7 @@ extern "C"
      * @param {FPcieConfig} *config_p  points to the FPcie device configuration structure.
      * @return {*}
      */
-    ft_error_t FPcieCfgInitialize(FPcie *instance_p, FPcieConfig *config_p);
+    FError FPcieCfgInitialize(FPcie *instance_p, FPcieConfig *config_p);
 
     /**
      * @name: FPcieDmaDescSet
@@ -118,7 +118,7 @@ extern "C"
      * @param {FPcieDmaDescriptor} *next_desc The next descriptor to send
      * @return {*}
      */
-    ft_error_t FPcieDmaDescSet(uintptr axi_addr,
+    FError FPcieDmaDescSet(uintptr axi_addr,
                                uintptr pcie_addr,
                                u32 length,
                                struct FPcieDmaDescriptor *desc,
@@ -147,7 +147,7 @@ extern "C"
      * @param {u32} wait_cnt 
      * @return {*}
      */
-    ft_error_t FPcieDmaPollDone(struct FPcieDmaDescriptor *desc, u32 wait_cnt);
+    FError FPcieDmaPollDone(struct FPcieDmaDescriptor *desc, u32 wait_cnt);
 
     int FPcieEpSetBar(FPcie *instance_p, u32 peu_num, u32 bar_num, u64 bar_mem_addr, u64 bar_mem_size, int flags);
     int FPcieEpCleanBar(FPcie *instance_p, u32 peu_num, u32 bar_num);

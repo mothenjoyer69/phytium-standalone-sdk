@@ -1,10 +1,10 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright (c) 2021 Phytium Information Technology, Inc. 
  *  
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-08-27 10:49:10
- * @LastEditTime: 2021-09-06 14:55:51
+ * @LastEditTime: 2021-09-17 10:32:07
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -15,6 +15,7 @@
 #include "pl011_uart.h"
 // #include "gicv3.h"
 #include "interrupt.h"
+#include <stdio.h>
 
 Pl011 pl011_obj;
 volatile u64 get_uart_rx_flg = 0;

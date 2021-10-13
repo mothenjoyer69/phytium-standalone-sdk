@@ -1,5 +1,5 @@
 <!--
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright (c) 2021 Phytium Information Technology, Inc. 
  *  
  * SPDX-License-Identifier: Apache-2.0.
  * 
@@ -26,3 +26,5 @@ setenv gatewayip 192.168.4.1
 tftpboot 0x90100000 baremetal.elf
 bootelf -p 0x90100000
 ```
+
+

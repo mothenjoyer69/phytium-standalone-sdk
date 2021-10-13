@@ -33,7 +33,7 @@
 /* CONFIG_USE_QSPI is not set */
 #define CONFIG_USE_GIC
 #define CONFIG_EBABLE_GICV3
-/* CONFIG_USE_USART is not set */
+/* CONFIG_USE_SERIAL is not set */
 /* CONFIG_USE_GPIO is not set */
 /* CONFIG_USE_IOMUX is not set */
 /* CONFIG_USE_ETH is not set */

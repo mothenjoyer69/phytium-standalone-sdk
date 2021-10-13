@@ -4,12 +4,10 @@
 /* Project Configuration */
 
 #define CONFIG_TARGET_NAME "d2000_baremetal_a32"
-#define CONFIG_SELECT_LETTER_SHELL
 
 /* Test Component */
 
-/* CONFIG_TEST_COMPONET_QSPI_NOR_FLASH is not set */
-#define CONFIG_TEST_COMPONET_SDMMC
+#define CONFIG_TEST_COMPONET_QSPI_NOR_FLASH
 /* end of Test Component */
 /* end of Project Configuration */
 
@@ -37,10 +35,11 @@
 /* Components Configuration */
 
 /* CONFIG_USE_SPI is not set */
-/* CONFIG_USE_QSPI is not set */
+#define CONFIG_USE_QSPI
+#define CONFIG_USE_NOR_QSPI
 #define CONFIG_USE_GIC
 #define CONFIG_EBABLE_GICV3
-#define CONFIG_USE_USART
+#define CONFIG_USE_SERIAL
 
 /* Usart Configuration */
 
@@ -50,14 +49,13 @@
 /* CONFIG_USE_IOMUX is not set */
 /* CONFIG_USE_ETH is not set */
 /* CONFIG_USE_CAN is not set */
-/* CONFIG_USE_I2C is not set */
+#define CONFIG_USE_I2C
+#define CONFIG_USE_DW_I2C
 /* CONFIG_USE_TIMER is not set */
-#define CONFIG_USE_SDMMC
-#define CONFIG_USE_F_SDMMC
-/* CONFIG_USE_F_SDIO is not set */
+/* CONFIG_USE_SDMMC is not set */
 /* CONFIG_USE_PCIE is not set */
-/* CONFIG_USE_WDT is not set */
 /* CONFIG_USE_DMA is not set */
+/* CONFIG_USE_NAND is not set */
 /* end of Components Configuration */
 /* end of Board Setting */
 
@@ -72,9 +70,9 @@
 /* end of Cross-Compiler Setting */
 /* CONFIG_LOG_VERBOS is not set */
 /* CONFIG_LOG_DEBUG is not set */
-/* CONFIG_LOG_INFO is not set */
+#define CONFIG_LOG_INFO
 /* CONFIG_LOG_WARN is not set */
-#define CONFIG_LOG_ERROR
+/* CONFIG_LOG_ERROR is not set */
 /* CONFIG_LOG_NONE is not set */
 
 /* Linker Options */
@@ -109,14 +107,7 @@
 #define CONFIG_LS_PL011_UART
 /* end of Letter Shell Configuration */
 /* CONFIG_USE_AMP is not set */
-#define CONFIG_USE_SDMMC_CMD
-
-/* SDMMC Configuration */
-
-#define CONFIG_SDMMC_CMD_F_SDMMC
-/* CONFIG_SDMMC_CMD_F_SDIO is not set */
-/* CONFIG_SDMMC_CMD_F_SDIO_POLL is not set */
-/* end of SDMMC Configuration */
+/* CONFIG_USE_YAFFS2 is not set */
 /* end of Third-Party Configuration */
 
 #endif

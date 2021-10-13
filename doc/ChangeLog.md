@@ -1,3 +1,24 @@
+# Phytium Standalone SDK v0.1.4 ChangeLog
+
+Change Log since v0.1.3, 2021.10.13
+
+## driver
+
+- add iomux for E2000 
+- add nandflash driver for E2000
+
+## third-party
+
+- add yaffs2 for ramsim
+
+## lib
+
+- Modify the standard system call implementation
+
+## common
+
+- add printf for trap functions
+
 # Phytium Standalone SDK v0.1.3 ChangeLog
 
 Change Log since v0.1.2, 2021.10.08

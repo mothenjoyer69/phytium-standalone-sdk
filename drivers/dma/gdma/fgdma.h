@@ -122,7 +122,7 @@ FGdmaConfig *FGdmaLookupConfig(u32 instance_id);
      * @param {FGdmaConfig} *config_p  points to the FGdma device configuration structure.
      * @return {*}
      */
-ft_error_t FGdmaCfgInitialize(FGdma *instance_p, FGdmaConfig *config_p);
+FError FGdmaCfgInitialize(FGdma *instance_p, FGdmaConfig *config_p);
 
 /**
  * @name: FGdmaTransfer
@@ -132,7 +132,7 @@ ft_error_t FGdmaCfgInitialize(FGdma *instance_p, FGdmaConfig *config_p);
  * @param {FGdmaDataConfig} * data_config_p  is a direct send mode data structure
  * @return {*}
  */
-ft_error_t FGdmaTransfer(FGdma *instance_p, FGdmaChIndex index,
+FError FGdmaTransfer(FGdma *instance_p, FGdmaChIndex index,
                          FGdmaDataConfig *data_config_p);
 
 /**
@@ -143,7 +143,7 @@ ft_error_t FGdmaTransfer(FGdma *instance_p, FGdmaChIndex index,
  * @param {u32} direction is the memory transfer direction , followed by FGDMA_MEM_TO_MEM
  * @return {*}
  */
-ft_error_t FGdmaBdlTransfer(FGdma *instance_p, FGdmaChIndex index,
+FError FGdmaBdlTransfer(FGdma *instance_p, FGdmaChIndex index,
                             u32 direction, struct FGdmaBdlDesc *bdl_desc_p,
                             u32 desc_num);
 
@@ -154,7 +154,7 @@ ft_error_t FGdmaBdlTransfer(FGdma *instance_p, FGdmaChIndex index,
  * @param {u32} options contains the specified options to be set.
  * @return {*}
  */
-ft_error_t FGdmaSetOption(FGdma *instance_p, u32 options);
+FError FGdmaSetOption(FGdma *instance_p, u32 options);
 
 /**
  * @name: FGdmaChEnable
@@ -186,5 +186,5 @@ void FGdmaChBdlIrqEnable(FGdma *instance_p, FGdmaChIndex index);
 void FGdmaIrqDisable(FGdma *instance_p);
 void FGdmaIrqEnable(FGdma *instance_p);
 void FGdmaIrqHandler(s32 vector, void *args);
-ft_error_t FGdmaIrqSetHandler(FGdma *instance_p, void *func_pointer, void *call_back_ref);
+FError FGdmaIrqSetHandler(FGdma *instance_p, void *func_pointer, void *call_back_ref);
 #endif // !

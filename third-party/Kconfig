@@ -43,6 +43,17 @@ config USE_AMP
                 Include Libmetal
     endif
 
+config USE_YAFFS2
+    bool
+    prompt "Use Yaffs2 file System"
+
+    if USE_YAFFS2
+        config USE_SIM
+            bool
+            prompt "Use SIM to test yaffs2"
+    endif
+
+
 config USE_SDMMC_CMD
     bool
     prompt "Use Sd/MMC/SDIO/eMMc Cmd"
@@ -53,3 +64,5 @@ config USE_SDMMC_CMD
     if USE_SDMMC_CMD
         source "$(STANDALONE_DIR)/third-party/sdmmc/Kconfig"
     endif
+
+

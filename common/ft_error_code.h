@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  *
  * @Date: 2021-04-07 09:53:30
- * @LastEditTime: 2021-10-09 09:32:24
+ * @LastEditTime: 2021-10-12 09:30:57
  * @Description:  This files is for error code functions
  *
  * @Modify History:
@@ -17,7 +17,7 @@
 
 #include "ft_types.h"
 
-typedef s32 ft_error_t;
+typedef s32 FError;
 
 #define FT_SUCCESS 0
 
@@ -52,7 +52,8 @@ typedef enum
     ErrBspWdt,
     
     ErrGdma,
-
+    ErrNand,
+    ErrIoMux,
     ErrBspModMaxMask = 255
 } FtErrCodeBspMask;
 

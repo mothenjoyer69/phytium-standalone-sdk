@@ -1,10 +1,10 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright (c) 2021 Phytium Information Technology, Inc. 
  *  
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-08-16 17:24:29
- * @LastEditTime: 2021-08-26 10:27:32
+ * @LastEditTime: 2021-10-08 16:08:25
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -173,6 +173,7 @@ void LwipRawTest()
         /* 当netif完全配置好时，必须调用该函数 */
         printf("link is up...\r\n");
         netif_set_up(&netIf);
+        printf("link is finish...\r\n");
     }
     else
     {

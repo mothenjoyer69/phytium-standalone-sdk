@@ -273,7 +273,7 @@ extra_init:
     @ Enable access to FP registers.
     mov r1, #(0xF << 20)
     mcr p15, 0, r1, c1, c0, 2 // CPACR full access to cp11 and cp10.
-    @ Enable Floating point and Neon unit.
+    @ @ Enable Floating point and Neon unit.
     mov r1, #(0x1 << 30)
     vmsr FPEXC, r1
     ISB @Ensure the enable operation takes effect.

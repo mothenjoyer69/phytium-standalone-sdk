@@ -6,7 +6,7 @@ menu "Letter Shell Configuration"
             Select Usart Driver for Letter Shell
 
         config LS_PL011_UART
-            select USE_USART
+            select USE_SERIAL
             select ENABLE_Pl011_UART
             bool "PL011"
 

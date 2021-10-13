@@ -85,7 +85,7 @@ extern "C"
     fsize_t FGpioGetValue(FGpio *instance_p, u32 pin);
 
     FGpioConfig *FGpioLookupConfig(u32 instance_id);
-    ft_error_t FGpioCfgInitialize(FGpio *instance_p, FGpioConfig *config_p);
+    FError FGpioCfgInitialize(FGpio *instance_p, FGpioConfig *config_p);
 #ifdef __cplusplus
 }
 #endif

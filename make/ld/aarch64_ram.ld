@@ -111,7 +111,11 @@ SECTIONS
         . = ALIGN(64);
         __end__ = .;
         PROVIDE(end = .);
+        HeapBase = .;
+        _heap_start = .;
         . = . + CONFIG_HEAP_SIZE;
+        _heap_end = .;
+        HeapLimit = .;
     } > RAM
 
 

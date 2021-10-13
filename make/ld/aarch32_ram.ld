@@ -120,11 +120,11 @@ SECTIONS
         . = ALIGN(8);
         __end__ = .;
         PROVIDE(end = .);
-        __HeapBase = .;
+        HeapBase = .;
+        _heap_start = .;
         . += HEAP_SIZE;
-        . = ALIGN(4096); /* align to page size */
-        __HeapLimit = .;
-        __heap_limit = .; /* Add for _sbrk */
+        _heap_end = .;
+        HeapLimit = .; /* Add for _sbrk */
     } > RAM
 
     _fiq_stack_start = ADDR(.heap) + SIZEOF(.heap);

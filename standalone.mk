@@ -54,15 +54,9 @@ endif
 ##########################drivers####################################
 # gic
 ifdef CONFIG_EBABLE_GICV3
-	ifdef CONFIG_TARGET_ARMV8_AARCH64
-		SRC_DIR += $(CUR_DIR)/drivers/gic/gicv3_arrch64
-		INC_DIR += $(CUR_DIR)/drivers/gic/gicv3_arrch64
-	endif 
+	SRC_DIR += $(CUR_DIR)/drivers/gic/gicv3
+	INC_DIR += $(CUR_DIR)/drivers/gic/gicv3
 
-	ifdef CONFIG_TARGET_ARMV8_AARCH32
-		SRC_DIR += $(CUR_DIR)/drivers/gic/gicv3_arrch32
-		INC_DIR += $(CUR_DIR)/drivers/gic/gicv3_arrch32
-	endif #CONFIG_TARGET_ARMV8_AARCH32
 endif
 
 # timer
@@ -79,8 +73,8 @@ endif #CONFIG_USE_QSPI
 
 # usart
 ifdef CONFIG_ENABLE_Pl011_UART
-	SRC_DIR += $(CUR_DIR)/drivers/usart/pl011_uart
-	INC_DIR += $(CUR_DIR)/drivers/usart/pl011_uart
+	SRC_DIR += $(CUR_DIR)/drivers/serial/pl011_uart
+	INC_DIR += $(CUR_DIR)/drivers/serial/pl011_uart
 endif #CONFIG_ENABLE_Pl011_UART
 
 # gpio
@@ -161,4 +155,12 @@ endif
 ifdef CONFIG_ENABLE_F_GDMA 
 	SRC_DIR += $(CUR_DIR)/drivers/dma/gdma
 	INC_DIR += $(CUR_DIR)/drivers/dma/gdma
+endif
+
+
+#nand
+
+ifdef CONFIG_ENABLE_FNAND
+	SRC_DIR += $(CUR_DIR)/drivers/nand/fnand
+	INC_DIR += $(CUR_DIR)/drivers/nand/fnand
 endif

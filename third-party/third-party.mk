@@ -74,6 +74,43 @@ endif
 
 endif #CONFIG_USE_LIBMETAL
 
+ifdef CONFIG_USE_YAFFS2
+
+	INC_DIR +=  $(THIRDP_CUR_DIR)/yaffs2
+	SRC_DIR +=  $(THIRDP_CUR_DIR)/yaffs2
+
+	EXCL_SRC += $(THIRDP_CUR_DIR)/yaffs2/yaffs_mtdif_single.c \
+			$(THIRDP_CUR_DIR)/yaffs2/yaffs_mtdif_multi.c \
+			$(THIRDP_CUR_DIR)/yaffs2/yaffs_vfs_multi.c \
+			$(THIRDP_CUR_DIR)/yaffs2/yaffs_vfs_single.c \
+			$(THIRDP_CUR_DIR)/yaffs2/direct/yaffs_attribs.c \
+			$(THIRDP_CUR_DIR)/yaffs2/direct/test-framework/yaffscfg2k.c \
+			$(THIRDP_CUR_DIR)/yaffs2/direct/test-framework/ynorsim.c \
+			$(THIRDP_CUR_DIR)/yaffs2/direct/test-framework/yaffs_nor_drv.c \
+			$(THIRDP_CUR_DIR)/yaffs2/direct/test-framework/yaffs_m18_drv.c \
+			$(THIRDP_CUR_DIR)/yaffs2/direct/test-framework/yaffs_flexible_file_sim.c \
+			$(THIRDP_CUR_DIR)/yaffs2/direct/test-framework/yaffs_fileem.c \
+			$(THIRDP_CUR_DIR)/yaffs2/direct/test-framework/yaffs_fileem2k.c
+			
+
+			
+ifdef CONFIG_USE_SIM
+	INC_DIR +=  $(THIRDP_CUR_DIR)/yaffs2/direct \
+				$(THIRDP_CUR_DIR)/yaffs2/direct/test-framework
+	
+	SRC_DIR +=  $(THIRDP_CUR_DIR)/yaffs2/direct \
+				$(THIRDP_CUR_DIR)/yaffs2/direct/test-framework
+				
+else
+
+
+
+
+endif
+
+
+endif
+
 ifdef CONFIG_USE_SDMMC_CMD
 
 $(shell export PATH=$(THIRDP_CUR_DIR)/sdmmc:$PATH)
@@ -98,3 +135,16 @@ $(shell export PATH=$(THIRDP_CUR_DIR)/sdmmc:$PATH)
 		SRC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/f_sdio_poll
 	endif #CONFIG_SDMMC_CMD_F_SDIO_POLL
 endif #CONFIG_USE_SDMMC_CMD
+
+
+
+
+
+
+
+
+
+
+
+
+

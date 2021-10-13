@@ -49,10 +49,8 @@ void InterruptInit(u32 gic_dist_base, u32 gic_irq_start)
  */
 void InterruptInit(u32 gic_dist_base, u32 gic_irq_start)
 {
-
     /* initialize exceptions table */
     memset(isr_table, 0x00, sizeof(isr_table));
-
     /* per cpu core need to run */
     ArmGicDistInit(0, gic_dist_base, gic_irq_start);
 

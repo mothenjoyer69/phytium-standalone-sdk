@@ -1,10 +1,10 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright (c) 2021 Phytium Information Technology, Inc. 
  *  
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-08-06 08:05:34
- * @LastEditTime: 2021-08-16 15:22:28
+ * @LastEditTime: 2021-10-08 14:34:28
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -56,10 +56,27 @@ void print_xregs(u64 x0, u64 x1, u64 x2)
     printf("x2 %lx \r\n", x2);
 }
 
+
+ static void ft_outer_disable_l3cache(void)
+{
+    int i, pstate;
+
+    for (i = 0; i < 8; i++)
+        // writeq(0x1, 0x3A200010 + i*0x10000);
+        FtOut32(0x3A200010 + i*0x10000,1) ;
+
+    for (i = 0; i < 8; i++) {
+        do {
+            pstate = FtIn32(0x3A200018 + i* 0x10000);
+        } while ((pstate & 0xf) != (0x1<< 2));
+    }
+}
+
 void asm_pos_print(void)
 {
+    ft_outer_disable_l3cache() ;
     OutByte('2');
-    OutByte('3');
+    OutByte('4');
     OutByte('3');
     OutByte('\n');
 }

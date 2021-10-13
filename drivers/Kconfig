@@ -32,15 +32,15 @@ config USE_GIC
         source "$(STANDALONE_DIR)/drivers/gic/Kconfig"
     endif
 
-config USE_USART
+config USE_SERIAL
     bool
-    prompt "Use Usart"
+    prompt "Use SERIAL"
     default n
     help
-        Include USART modules and enable USART
+        Include serial modules and enable serial
     
-    if USE_USART
-        source "$(STANDALONE_DIR)/drivers/usart/Kconfig"
+    if USE_SERIAL
+        source "$(STANDALONE_DIR)/drivers/serial/Kconfig"
     endif
 
 
@@ -155,5 +155,17 @@ config USE_DMA
     if USE_DMA
         source "$(STANDALONE_DIR)/drivers/dma/Kconfig"
     endif
+
+
+config USE_NAND
+    bool
+    prompt "Use NAND"
+    help
+        Include NAND
+    
+    if USE_NAND
+        source "$(STANDALONE_DIR)/drivers/nand/Kconfig"
+    endif
+
 
 endmenu

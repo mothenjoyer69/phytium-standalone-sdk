@@ -23,8 +23,8 @@ load_amp_d2000_aarch32_config:
 
 boot:
 	make -j
-	@cp ./$(CONFIG_TARGET_NAME).bin /mnt/d/project/tftp/
-	@cp ./$(CONFIG_TARGET_NAME).elf /mnt/d/project/tftp/
+	@cp ./$(CONFIG_TARGET_NAME).bin /mnt/d/tftboot/
+	@cp ./$(CONFIG_TARGET_NAME).elf /mnt/d/tftboot/
 	
 config_amp_d2000_aarch64: load_amp_d2000_aarch64_config genconfig clean
 config_amp_d2000_aarch32: load_amp_d2000_aarch32_config genconfig clean 

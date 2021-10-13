@@ -1,0 +1,128 @@
+/*
+ * @Author: your name
+ * @Date: 2021-09-26 08:30:08
+ * @LastEditTime: 2021-10-08 13:37:37
+ * @LastEditors: Please set LastEditors
+ * @Description: In User Settings Edit
+ * @FilePath: \phytium-standalone-sdk\drivers\nand\fnand\fnand_bbm.h
+ */
+
+
+#ifndef DRIVERS_NAND_FNAND_BBM_H
+#define DRIVERS_NAND_FNAND_BBM_H
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#include "ft_types.h"
+#include "fnand.h"
+
+/************************** Constant Definitions *****************************/
+/*
+ * Block definitions for RAM based Bad Block Table (BBT)
+ */
+#define FNAND_BLOCK_GOOD			0x0	/* Block is good */
+#define FNAND_BLOCK_BAD			0x1	/* Block is bad */
+#define FNAND_BLOCK_RESERVED			0x2	/* Reserved block */
+#define FNAND_BLOCK_FACTORY_BAD		0x3	/* Factory marked bad block */
+
+/*
+ * Block definitions for FLASH based Bad Block Table (BBT)
+ */
+#define FNAND_FLASH_BLOCK_GOOD		0x3	/* Block is good */
+#define FNAND_FLASH_BLOCK_BAD		0x2	/* Block is bad */
+#define FNAND_FLASH_BLOCK_RESERVED		0x1	/* Reserved block */
+#define FNAND_FLASH_BLOCK_FACTORY_BAD	0x0	/* Factory marked bad block */
+
+
+#define FNAND_BBT_SCAN_2ND_PAGE		0x00000001	/* Scan the
+								  second page
+								  for bad block
+								  information
+								  */
+#define FNAND_BBT_DESC_PAGE_OFFSET		0 	/* Page offset of Bad
+							  Block Table Desc */
+#define FNAND_BBT_DESC_SIG_OFFSET		8 	/* Bad Block Table
+							  signature offset */
+#define FNAND_BBT_DESC_VER_OFFSET		12	/* Bad block Table
+							  version offset */
+#define FNAND_BBT_DESC_SIG_LEN		4	/* Bad block Table
+							  signature length */
+#define FNAND_BBT_DESC_MAX_BLOCKS		4	/* Bad block Table
+							  max blocks */
+
+#define FNAND_BBT_BLOCK_SHIFT		2	/* Block shift value
+							  for a block in BBT */
+#define FNAND_BBT_ENTRY_NUM_BLOCKS		4	/* Num of blocks in
+							  one BBT entry */
+#define FNAND_BB_PATTERN_OFFSET_SMALL_PAGE	5	/* Bad block pattern
+							  offset in a page */
+#define FNAND_BB_PATTERN_LENGTH_SMALL_PAGE	1	/* Bad block pattern
+							  length */
+#define FNAND_BB_PATTERN_OFFSET_LARGE_PAGE	0	/* Bad block pattern
+							  offset in a large
+							  page */
+#define FNAND_BB_PATTERN_LENGTH_LARGE_PAGE	2	/* Bad block pattern
+							  length */
+#define FNAND_BB_PATTERN			0xFF	/* Bad block pattern
+							  to search in a page
+							  */
+#define FNAND_BLOCK_TYPE_MASK		0x03	/* Block type mask */
+#define FNAND_BLOCK_SHIFT_MASK		0x06	/* Block shift mask
+							  for a Bad Block Table
+							  entry byte */
+
+/**************************** Type Definitions *******************************/
+
+
+
+
+
+/***************** Macros (Inline Functions) Definitions *********************/
+
+/****************************************************************************/
+
+
+#define FNAND_BBTBLOCKSHIFT(block) \
+		((block * 2) & FNAND_BLOCK_SHIFT_MASK)
+
+
+/*****************************************************************************/
+/**
+*
+* This function checks whether a block is bad or not.
+*
+* @param	instance_p is the pointer to the XNandPs instance.
+*
+* @param	block is the block number.
+*
+* @return
+*		- FT_SUCCESS if successful.
+*		- FNAND_VALUE_FAILURE if fail.
+*
+******************************************************************************/
+int FNandIsBlockBad(FNand *instance_p, u32 block,u32 target_addr) ;
+
+
+/*****************************************************************************/
+/**
+* This function marks a block as bad in the RAM based Bad Block Table(BBT). It
+* also updates the Bad Block Table(BBT) in the flash.
+*
+* @param	instance_p is the pointer to the XNandPs instance.
+* @param	block is the block number.
+*
+* @return
+*		- FT_SUCCESS if successful.
+*
+******************************************************************************/
+int FNandMarkBlockBad(FNand *instance_p, u32 block,u32 target_addr) ;
+
+#ifdef __cplusplus
+}
+#endif
+
+
+#endif
+

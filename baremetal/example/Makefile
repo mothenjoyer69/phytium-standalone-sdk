@@ -8,10 +8,8 @@ SUBDIRS :=	can_test \
 			i2c_eeprom \
 			letter_shell_test \
 			lwip_test \
-			mci_test \
 			pcie_test \
 			qspi_nor_flash \
-			sdci_test \
 			spi_test
 
 

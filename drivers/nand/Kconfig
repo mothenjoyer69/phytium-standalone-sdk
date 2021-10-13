@@ -1,0 +1,7 @@
+
+menu "NAND Configuration"
+    config ENABLE_FNAND
+        bool
+        prompt "Use FNAND"
+        default n
+endmenu

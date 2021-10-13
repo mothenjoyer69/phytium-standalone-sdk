@@ -14,7 +14,7 @@ mainmenu "Phytium Baremetal Configuration"
 			default "libmetal_core0"
 			help
 				Build Target name for the demo
-
+	
 		config SHM_BASE_ADDR
 			hex "Share memory address set"
 			default 0xc0000000
@@ -44,6 +44,9 @@ mainmenu "Phytium Baremetal Configuration"
             hex "Wake up the function address from the core"
             default 0xa0100000
 		
+		select USE_AMP
+		select USE_LIBMETAL
+
 	endmenu
 endmenu
 

@@ -77,11 +77,11 @@ extern "C"
     } FSpi;
 
     void FSpiInterruptHandler(s32 vector, FSpi *instance_p);
-    ft_error_t FSpiSetOptions(FSpi *instance_p, u32 options, u32 value);
-    ft_error_t FSpiTransfer(FSpi *instance_p, void *tx_buf, void *rx_buf, fsize_t length);
+    FError FSpiSetOptions(FSpi *instance_p, u32 options, u32 value);
+    FError FSpiTransfer(FSpi *instance_p, void *tx_buf, void *rx_buf, fsize_t length);
     FSpiConfig *FspiLookupConfig(u32 instance_id);
     void FSpiIrqCallbackRegister(FSpi *instance_p, u32 select_index, FSpiIrqCallBack callback_fun, void *arg);
-    ft_error_t FSpiCfgInitialize(FSpi *instance_p, FSpiConfig *config_p);
+    FError FSpiCfgInitialize(FSpi *instance_p, FSpiConfig *config_p);
 #ifdef __cplusplus
 }
 #endif

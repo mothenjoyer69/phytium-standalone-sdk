@@ -76,7 +76,7 @@ static void FPcieWriteConfigSpace(FPcie *instance_p, u8 bus, u8 device, u8 funct
     } while (count--);
 }
 
-static ft_error_t FPcieSkipDevice(FPcie *instance_p, u8 bus, u8 device, u8 function)
+static FError FPcieSkipDevice(FPcie *instance_p, u8 bus, u8 device, u8 function)
 {
     u32 config_data;
     u32 pcie_header_type;
@@ -646,7 +646,7 @@ u64 FPcieFindBusDeviceBarAddress(FPcie *instance_p, FpcieId *check_id_p, u32 bus
     return 0ULL;
 }
 
-ft_error_t FPcieCfgInitialize(FPcie *instance_p, FPcieConfig *config_p)
+FError FPcieCfgInitialize(FPcie *instance_p, FPcieConfig *config_p)
 {
     fsize_t i;
 

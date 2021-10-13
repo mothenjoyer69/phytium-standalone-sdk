@@ -94,7 +94,7 @@ static s32 FCanUpdateSamplePoint(const FCanBittimingConst *btc,
     return best_sample_point;
 }
 
-ft_error_t FCanCalcBittiming(struct FCanBittiming *bt_p, u32 TimingTagetSelect)
+FError FCanCalcBittiming(struct FCanBittiming *bt_p, u32 TimingTagetSelect)
 {
     u32 bitrate;       /* current bitrate */
     u32 bitrate_error; /* difference between current and nominal value */

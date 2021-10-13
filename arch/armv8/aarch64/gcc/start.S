@@ -58,9 +58,10 @@ master_cpu:
     orr     x1, x1, #(1 << 18)      // ; Set WFE non trapping
     orr     x1, x1, #(1 << 17)      // ; Set WFI non trapping
     orr     x1, x1, #(1 << 5)       // ; Set CP15 barrier enabled
+    orr     x1, x1, #(1 << 14)       // ; This control does not cause any instructions to be trapped.
     msr     SCTLR_EL1, x1
     isb
-
+    
 	msr	DAIFclr, 0xF
 	/* configure stack */
 	adrp	x0, stack_top	// Address of 4KB page at a PC-relative offset
@@ -77,6 +78,7 @@ data_loop:
     ldp	x10, x11, [x0], #16	/* copy from source address [x1] */
 	stp	x10, x11, [x1], #16	/* copy to   target address [x0] */
     blt data_loop
+
 
 	/* clear bss. */
 	ldr	x1, =__bss_start__	/* A 64-bit general-purpose register named X0 to X30 */
@@ -123,12 +125,11 @@ isb
 
 #ifdef CONFIG_USE_LIBC
     // Set up the standard file handles
-    bl  initialise_monitor_handles
 #endif
 2:
-
+    
     bl InterruptEarlyInit
-	bl	main
+	bl main
 
 hang:
 	wfi

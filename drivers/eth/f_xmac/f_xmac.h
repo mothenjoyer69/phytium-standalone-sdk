@@ -4,7 +4,7 @@
  *  SPDX-License-Identifier: Apache-2.0. 
  * 
  * @Date: 2021-07-19 21:48:50
- * @LastEditTime: 2021-07-23 11:40:46
+ * @LastEditTime: 2021-09-28 09:37:51
  * @Description:  Description of file
  * @Modify History: 
  * * * Ver   Who        Date         Changes
@@ -211,7 +211,7 @@ typedef struct
     u32 tx_queue_id;   // 0 ~ FT_XMAC_QUEUE_MAX_NUM ,Index queue number
     u32 rx_queue_id;   // 0 ~ FT_XMAC_QUEUE_MAX_NUM ,Index queue number
     u32 hotplug_irq_num;
-    u32 queue_irq_num[FT_XMAC_QUEUE_MAX_NUM];
+    u32 queue_irq_num[FT_XMAC_QUEUE_MAX_NUM]; /* mac0 8个 ，其他的 4个 */
 
 } FXmacConfig;
 

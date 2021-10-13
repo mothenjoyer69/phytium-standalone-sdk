@@ -16,9 +16,9 @@
 #include "ft_assert.h"
 #include "ft_types.h"
 
-ft_error_t FCanSetHandler(FCan *instance_p, u32 handler_type, void *irq_callback_func, void *irq_callback_ref)
+FError FCanSetHandler(FCan *instance_p, u32 handler_type, void *irq_callback_func, void *irq_callback_ref)
 {
-    ft_error_t status = FCAN_SUCCESS;
+    FError status = FCAN_SUCCESS;
     FT_ASSERTNONVOID(instance_p != NULL);
     FT_ASSERTNONVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
     switch (handler_type)

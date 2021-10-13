@@ -1,5 +1,5 @@
 /*
- * @[H]:  Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright (c) 2021 Phytium Information Technology, Inc.
  * 
  *  SPDX-License-Identifier: Apache-2.0. 
  * 
@@ -15,7 +15,6 @@
 #include "f_iomux.h"
 #include "ft_can_hw.h"
 #include "interrupt.h"
-// #include "gicv3.h"
 #include "parameters.h"
 #include "ft_debug.h"
 #include <string.h>

@@ -14,6 +14,17 @@ menu "Board Configuration"
             bool "D2000"
     endchoice # BUILD_TARGET_CHIP_TYPE
 
-
+    # if TARGET_F2000_4
+    #     choice EARLY_UART_SELECT
+    #         prompt "Select eary uart"
+    #         default TARGET_EARY_UART0
+    #         help
+    #             Select eary uart
+    #         config TARGET_EARY_UART0
+    #             bool "Use uart0"
+    #         config TARGET_EARY_UART1
+    #             bool "Use uart1"
+    #     endchoice # EARLY_UART_SELECT
+    # endif
 
 endmenu

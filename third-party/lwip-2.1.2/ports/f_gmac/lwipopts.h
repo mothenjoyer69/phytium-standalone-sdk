@@ -160,7 +160,7 @@ a lot of data that needs to be copied, this should be set high. */
 #define PBUF_POOL_SIZE          400 /* pbuf tests need ~200KByte */ 
 
 /* PBUF_POOL_BUFSIZE: the size of each pbuf in the pbuf pool. */
-#define PBUF_POOL_BUFSIZE       500 //pbuf池中每个pbuf的大小 
+#define PBUF_POOL_BUFSIZE       1600 //pbuf池中每个pbuf的大小 
 
 /** SYS_LIGHTWEIGHT_PROT
  * define SYS_LIGHTWEIGHT_PROT in lwipopts.h if you want inter-task protection

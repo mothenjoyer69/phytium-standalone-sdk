@@ -1,17 +1,15 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright (c) 2021 Phytium Information Technology, Inc. 
  *  
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-07-01 18:40:52
- * @LastEditTime: 2021-08-17 11:34:21
+ * @LastEditTime: 2021-10-09 18:45:23
  * @Description:  This files is for 
  * 
  * @Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 1.0   Huanghe     2021/7/3     init
- * 1.1   Zhugengyu   2021/8/3     unify a32 and a64 timer api
  */
 
 #include "fsleep.h"

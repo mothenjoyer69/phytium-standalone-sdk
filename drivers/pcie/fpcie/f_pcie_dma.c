@@ -24,7 +24,7 @@
 #define FPCIE_DMA_DEBUG_W(format, ...) FT_DEBUG_PRINT_W(FPCIE_DMA_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FPCIE_DMA_DEBUG_E(format, ...) FT_DEBUG_PRINT_E(FPCIE_DMA_DEBUG_TAG, format, ##__VA_ARGS__)
 
-ft_error_t FPcieDmaDescSet(uintptr axi_addr,
+FError FPcieDmaDescSet(uintptr axi_addr,
                            uintptr pcie_addr,
                            u32 length,
                            struct FPcieDmaDescriptor *desc,
@@ -94,7 +94,7 @@ void FPcieDmaWrite(uintptr cintrol_address, struct FPcieDmaDescriptor *desc)
     FPCIE_WRITEREG(cintrol_address, FPCIE_REG_DMA_CH1_CTRL_OFFSET, FPCIE_CTRL_DMA_CH1_CTRL_GO_MASK | FPCIE_CTRL_DMA_CH1_CTRL_OBNOTIB_MASK);
 }
 
-ft_error_t FPcieDmaPollDone(struct FPcieDmaDescriptor *desc, u32 wait_cnt)
+FError FPcieDmaPollDone(struct FPcieDmaDescriptor *desc, u32 wait_cnt)
 {
     FPCIE_DMA_DEBUG_I("desc axi_bus_status :[0x%02x]", desc->axi_bus_status);
     FPCIE_DMA_DEBUG_I("desc pcie_bus_status:[0x%02x]", desc->pcie_bus_status);

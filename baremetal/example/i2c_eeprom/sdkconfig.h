@@ -12,13 +12,14 @@
 
 /* Arch Configuration */
 
-/* CONFIG_TARGET_ARMV8_AARCH32 is not set */
-#define CONFIG_TARGET_ARMV8_AARCH64
+#define CONFIG_TARGET_ARMV8_AARCH32
+/* CONFIG_TARGET_ARMV8_AARCH64 is not set */
 /* CONFIG_TARGET_ARMV7 is not set */
 #define CONFIG_USE_CACHE
 #define CONFIG_USE_L3CACHE
 #define CONFIG_USE_MMU
 /* CONFIG_USE_SYS_TICK is not set */
+#define CONFIG_USE_AARCH64_L1_TO_AARCH32
 /* end of Arch Configuration */
 
 /* Board Configuration */
@@ -34,7 +35,7 @@
 /* CONFIG_USE_QSPI is not set */
 #define CONFIG_USE_GIC
 #define CONFIG_EBABLE_GICV3
-/* CONFIG_USE_USART is not set */
+/* CONFIG_USE_SERIAL is not set */
 /* CONFIG_USE_GPIO is not set */
 /* CONFIG_USE_IOMUX is not set */
 /* CONFIG_USE_ETH is not set */
@@ -45,6 +46,7 @@
 /* CONFIG_USE_SDMMC is not set */
 /* CONFIG_USE_PCIE is not set */
 /* CONFIG_USE_DMA is not set */
+/* CONFIG_USE_NAND is not set */
 /* end of Components Configuration */
 /* end of Board Setting */
 
@@ -66,8 +68,8 @@
 
 /* Linker Options */
 
-/* CONFIG_AARCH32_RAM_LD is not set */
-#define CONFIG_AARCH64_RAM_LD
+#define CONFIG_AARCH32_RAM_LD
+/* CONFIG_AARCH64_RAM_LD is not set */
 /* CONFIG_QEMU_AARCH32_RAM_LD is not set */
 /* CONFIG_USER_DEFINED_LD is not set */
 #define CONFIG_LINK_SCRIPT_ROM
@@ -77,7 +79,7 @@
 #define CONFIG_RAM_START_UP_ADDR 0x81000000
 #define CONFIG_RAM_SIZE_MB 64
 #define CONFIG_HEAP_SIZE 0x0400
-#define CONFIG_STACK_TOP_ADDR 0x82000000
+#define CONFIG_STACK_SIZE 0x1000
 /* end of Linker Options */
 /* end of Building Option */
 
@@ -91,6 +93,7 @@
 /* CONFIG_USE_LWIP is not set */
 /* CONFIG_USE_LETTER_SHELL is not set */
 /* CONFIG_USE_AMP is not set */
+/* CONFIG_USE_YAFFS2 is not set */
 /* end of Third-Party Configuration */
 
 #endif

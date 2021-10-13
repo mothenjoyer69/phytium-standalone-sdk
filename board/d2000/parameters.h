@@ -1,5 +1,5 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright (c) 2021 Phytium Information Technology, Inc. 
  *  
  * SPDX-License-Identifier: Apache-2.0.
  * 
@@ -342,6 +342,9 @@ enum
 #define GMAC_MAX_PACKET_SIZE        1600
 
 #define FT_CPUS_NR 8
+
+
+
 
 #ifdef __cplusplus
 }

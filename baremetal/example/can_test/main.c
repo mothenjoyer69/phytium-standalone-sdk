@@ -1,4 +1,12 @@
 /*
+ * @Author: your name
+ * @Date: 2021-09-06 18:18:31
+ * @LastEditTime: 2021-10-09 20:20:08
+ * @LastEditors: your name
+ * @Description: In User Settings Edit
+ * @FilePath: \phytium-standalone-sdk\baremetal\example\can_test\main.c
+ */
+/*
  * @[H]: Copyright (C) 2014-2021 Phytium Technology.  All rights reserved.
  * 
  *  Permission is hereby granted, free of charge, to any person obtaining a copy

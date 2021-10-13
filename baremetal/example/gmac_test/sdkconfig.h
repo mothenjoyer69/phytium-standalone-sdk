@@ -22,9 +22,11 @@
 
 /* Board Configuration */
 
-/* CONFIG_TARGET_F2000_4 is not set */
+#define CONFIG_TARGET_F2000_4
 /* CONFIG_TARGET_E2000 is not set */
-#define CONFIG_TARGET_D2000
+/* CONFIG_TARGET_D2000 is not set */
+/* CONFIG_TARGET_EARY_UART0 is not set */
+#define CONFIG_TARGET_EARY_UART1
 /* end of Board Configuration */
 
 /* Components Configuration */
@@ -33,7 +35,7 @@
 /* CONFIG_USE_QSPI is not set */
 #define CONFIG_USE_GIC
 #define CONFIG_EBABLE_GICV3
-/* CONFIG_USE_USART is not set */
+/* CONFIG_USE_SERIAL is not set */
 /* CONFIG_USE_GPIO is not set */
 /* CONFIG_USE_IOMUX is not set */
 #define CONFIG_USE_ETH
@@ -56,6 +58,7 @@
 /* CONFIG_USE_PCIE is not set */
 /* CONFIG_USE_WDT is not set */
 /* CONFIG_USE_DMA is not set */
+/* CONFIG_USE_NAND is not set */
 /* end of Components Configuration */
 /* end of Board Setting */
 
@@ -102,6 +105,7 @@
 /* CONFIG_USE_LWIP is not set */
 /* CONFIG_USE_LETTER_SHELL is not set */
 /* CONFIG_USE_AMP is not set */
+/* CONFIG_USE_YAFFS2 is not set */
 /* end of Third-Party Configuration */
 
 #endif

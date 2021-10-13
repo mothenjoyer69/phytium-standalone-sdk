@@ -25,7 +25,7 @@
 #define FT_CAN_DEBUG_W(format, ...) FT_DEBUG_PRINT_W(FT_CAN_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FT_CAN_DEBUG_E(format, ...) FT_DEBUG_PRINT_E(FT_CAN_DEBUG_TAG, format, ##__VA_ARGS__)
 
-ft_error_t FCanCfgInitialize(FCan *instance_p, FCanConfig *config_p)
+FError FCanCfgInitialize(FCan *instance_p, FCanConfig *config_p)
 {
     FT_ASSERTNONVOID(instance_p != NULL);
     FT_ASSERTNONVOID(config_p != NULL);
@@ -255,7 +255,7 @@ u32 FCanSend(FCan *instance_p, struct FCanFrame *frame_p)
     return FCAN_SUCCESS;
 }
 
-ft_error_t FCanSetTiming(FCan *instance_p,
+FError FCanSetTiming(FCan *instance_p,
                          struct FCanBittiming *bittiming_arb_p,
                          struct FCanBittiming *bittiming_data_p)
 {
@@ -330,7 +330,7 @@ void FCanDisable(FCan *instance_p)
     FCAN_WRITEREG(config_p->base_address, FCAN_INTR_OFFSET, FCAN_INTR_BOIC_MASK | FCAN_INTR_PWIC_MASK | FCAN_INTR_PEIC_MASK | FCAN_INTR_RFIC_MASK | FCAN_INTR_TFIC_MASK | FCAN_INTR_REIC_MASK | FCAN_INTR_TEIC_MASK | FCAN_INTR_EIC_MASK);
 }
 
-ft_error_t FCanIdMaskFilterSet(FCan *instance_p, u32 filter_index, u32 frame_type, u32 id, u32 mask)
+FError FCanIdMaskFilterSet(FCan *instance_p, u32 filter_index, u32 frame_type, u32 id, u32 mask)
 {
     FCanConfig *config_p;
     u32 id_reg_offset, mask_reg_offset;

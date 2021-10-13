@@ -147,7 +147,7 @@ FCanConfig *FCanLookupConfig(u32 InstanceId);
  * @in param Config_p: Config_p points to the FCan device configuration structure.
  * @return {*}
  */
-ft_error_t FCanCfgInitialize(FCan *instance_p, FCanConfig *Config_p);
+FError FCanCfgInitialize(FCan *instance_p, FCanConfig *Config_p);
 
 /**
  * @name: FCanSetHandler
@@ -164,7 +164,7 @@ ft_error_t FCanCfgInitialize(FCan *instance_p, FCanConfig *Config_p);
  * @param {void} *IrqCallBackRef is a user data item that will be passed to the
  *		callback function when it is invoked.
  */
-ft_error_t FCanSetHandler(FCan *instance_p, u32 handler_type, void *irq_callback_func, void *irq_callback_ref);
+FError FCanSetHandler(FCan *instance_p, u32 handler_type, void *irq_callback_func, void *irq_callback_ref);
 
 /**
  * @name: FCan_SetTiming
@@ -174,7 +174,7 @@ ft_error_t FCanSetHandler(FCan *instance_p, u32 handler_type, void *irq_callback
  * @out param: 
  * @return {*}
  */
-ft_error_t FCanSetTiming(FCan *instance_p,
+FError FCanSetTiming(FCan *instance_p,
                          struct FCanBittiming *bittiming_arb_p,
                          struct FCanBittiming *bittiming_data_p);
 
@@ -193,7 +193,7 @@ void FCanIntrHandler(void *instance_ptr);
  * @param {u32} TimingTagetSelect specifies which target is to be selected. followed by FCAN_CALC_DATA_TIMING or FCAN_CALC_ARB_TIMING
  * @return {*}
  */
-ft_error_t FCanCalcBittiming(struct FCanBittiming *bt_p, u32 TimingTagetSelect);
+FError FCanCalcBittiming(struct FCanBittiming *bt_p, u32 TimingTagetSelect);
 
 /**
  * @name: FCanRecv
@@ -244,7 +244,7 @@ void FCanDisable(FCan *instance_p);
  */
 void FCanGetErrorCnt(FCan *instance_p, u32 *txerr, u32 *rxerr);
 
-ft_error_t FCanIdMaskFilterSet(FCan *instance_p, u32 filter_index, u32 frame_type, u32 id, u32 mask);
+FError FCanIdMaskFilterSet(FCan *instance_p, u32 filter_index, u32 frame_type, u32 id, u32 mask);
 void FCanIdMaskFilterEnable(FCan *instance_p);
 void FCanIdMaskFilterDisable(FCan *instance_p);
 #endif // !FT_CAN_H

@@ -1,7 +1,7 @@
 <!--
  * @Author: your name
  * @Date: 2021-09-06 08:43:35
- * @LastEditTime: 2021-09-07 08:39:46
+ * @LastEditTime: 2021-10-13 10:59:31
  * @LastEditors: Please set LastEditors
  * @Description: In User Settings Edit
  * @FilePath: \phytium-standalone-sdk\baremetal\example\libmetal_test\README.md
@@ -79,7 +79,8 @@
 #### core0 构建配置
 
 ![core0配置](./fig/core0配置.png)
-![core0配置](./fig/core0配置2.png)
+![core0配置2](./fig/core0配置2.png)
+
 
 
 #### core1 构建配置
@@ -108,9 +109,9 @@
 6. 执行make boot 将目标elf 放置到设置路径下
 7. 以下是调试命令窗口中载入代码的命令
 ```
-    setenv ipaddr 192.168.3.20            /* 设置开发板上ip */
-    setenv serverip 192.168.3.50          /* 设置目标tftp服务器ip */
-    setenv gatewayip 192.168.3.1          /* 设置网关ip */
+    setenv ipaddr 192.168.4.20            /* 设置开发板上ip */
+    setenv serverip 192.168.4.50          /* 设置目标tftp服务器ip */
+    setenv gatewayip 192.168.4.1          /* 设置网关ip */
     tftpboot f0000000 libmetal_core0.elf  /* 通过tftp通信,将例程中core0 elf 拷贝至内存中 */
     tftpboot f1000000 libmetal_core1.elf  /* 通过tftp通信,将例程中core1 elf 拷贝至内存中 */
     bootelf -p f0000000                   /* 加载core0 代码 */
@@ -140,3 +141,4 @@
 ><font size="1">记录例程的重大修改记录，标明修改发生的版本号 </font><br />
 
 - 2021-09-06 ：v0.1.0 初始化项目
+- 2021-10-13 : v0.1.1 增加config 配置中heap 大小
