@@ -27,7 +27,11 @@ ifdef CONFIG_TEST_COMPONET_SDIO_POLL
 endif
 
 # 用户定义的编译目标文件上传路径 
+ifeq ($(OS),Windows_NT)
+USR_BOOT_DIR   ?= $(subst \,/, $(PHYTIUM_DEV_PATH))/tftp
+else
 USR_BOOT_DIR   ?= /mnt/d/tftboot
+endif
 
 # 设置启动镜像名
 BOOT_IMG_NAME      ?= baremetal

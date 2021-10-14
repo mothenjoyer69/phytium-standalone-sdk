@@ -1,3 +1,18 @@
+# Phytium Standalone SDK v0.1.5 ChangeLog
+
+Change Log since v0.1.4, 2021.10.14
+
+## example
+
+- add project template to support Windows10 + mingw64 developing
+
+## script
+
+- modify install.py to support Windows10 + mingw64
+- add Windows10 cmd script to access mingw64 shell and Windows tftpd tool
+- modify compiler.mk to support Windows10 + mingw64
+- add uninstall.py to support uninstall sdk
+
 # Phytium Standalone SDK v0.1.4 ChangeLog
 
 Change Log since v0.1.3, 2021.10.13

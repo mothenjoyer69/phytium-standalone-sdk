@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-06-17 13:19:37
- * @LastEditTime: 2021-06-25 16:26:47
+ * @LastEditTime: 2021-10-14 15:41:16
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -24,6 +24,9 @@ extern "C"
 
 void OutByte(s8 byte);
 char GetByte(void);
+
+#define STDOUT_BASEADDRESS
+
 #ifdef __cplusplus
 }
 #endif

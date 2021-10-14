@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2021-09-08 13:29:22
- * @LastEditTime: 2021-09-27 08:40:51
+ * @LastEditTime: 2021-10-14 15:41:26
  * @LastEditors: Please set LastEditors
  * @Description: In User Settings Edit
  * @FilePath: \phytium-standalone-sdk\board\ft2004\early_uart.h
@@ -49,6 +49,9 @@ extern "C"
 
     void OutByte(s8 byte);
     char GetByte(void);
+
+#define STDOUT_BASEADDRESS
+
 #ifdef __cplusplus
 }
 #endif

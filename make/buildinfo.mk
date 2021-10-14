@@ -14,6 +14,8 @@
 
 .PHONY: info info-objs info-incs info-srcs info-libs info-variables
 info:
+	@echo "cc-tool"	$(CROSS_COMPILE)
+	@echo
 	@echo "project path: " $(PROJECT_DIR)
 	@echo
 	@echo "usr src path: " $(USR_SRC_DIR)

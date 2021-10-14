@@ -5,7 +5,7 @@
  # SPDX-License-Identifier: Apache-2.0.
  # 
  # @Date: 2021-06-30 17:24:45
- # @LastEditTime: 2021-09-22 18:08:51
+ # @LastEditTime: 2021-10-14 09:37:03
  # @Description:  This files is for 
  # 
  # @Modify History: 
@@ -20,6 +20,12 @@ if [ "$1" = "-online" ]; then
 else
     OFFLINE_INSTALL=1
 fi
+
+echo "======================================================="
+echo "install.sh is not support, Please turn to use install.py instead !!!!!"
+echo "======================================================="
+
+exit
 
 # check install envrionment
 PLATFORM_TAGS=("MacOS_i386" "Linux_x86_64" "Linux_aarch64")
