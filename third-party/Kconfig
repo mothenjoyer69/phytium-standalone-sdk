@@ -1,6 +1,6 @@
 # config USE_COREMARK
 #     bool
-#     depends on USE_LIBC
+#     depends on USE_G_LIBC
 #     prompt "Use Coremark"
 #     help
 #         Include Coremark for Benchmark

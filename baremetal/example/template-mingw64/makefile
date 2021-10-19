@@ -7,7 +7,11 @@ export USR_INC_DIR  ?= . \
 					   ./inc
 
 # 用户定义的编译目标文件上传路径 (建议放置在tftp工具目录下) 
-USR_BOOT_DIR		?= $(subst \,/, $(PHYTIUM_DEV_PATH))/tftp
+ifeq ($(OS),Windows_NT)
+	USR_BOOT_DIR		?= $(subst \,/, $(PHYTIUM_DEV_PATH))/tftp
+else
+	USR_BOOT_DIR		?= /mnt/d/phytium-dev/tftp
+endif
 
 # 设置启动镜像名
 BOOT_IMG_NAME      ?= baremetal

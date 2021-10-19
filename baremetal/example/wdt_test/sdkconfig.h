@@ -60,7 +60,7 @@
 
 /* Building Option */
 
-#define CONFIG_ENVI_UBUNTU_20_04
+#define CONFIG_ENVI_LINUX_X86_64
 
 /* Cross-Compiler Setting */
 
@@ -93,7 +93,7 @@
 
 /* Library Configuration */
 
-#define CONFIG_USE_LIBC
+#define CONFIG_USE_G_LIBC
 /* end of Library Configuration */
 
 /* Third-Party Configuration */

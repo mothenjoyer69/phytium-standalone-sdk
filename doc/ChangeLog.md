@@ -1,3 +1,19 @@
+# Phytium Standalone SDK v0.1.6 ChangeLog
+
+Change Log since v0.1.5, 2021.10.19
+
+## example
+
+- add project to demo usage of newlib
+
+## script
+
+- add `PHYTIUM_DEV_PATH` for all platforms
+- install cross tool to `PHYTIUM_DEV_PATH`
+- update GNU CC version to 10.3.1-2021.07
+- modify CC libc.a for printf issue
+- merge newlib to CC tool 
+
 # Phytium Standalone SDK v0.1.5 ChangeLog
 
 Change Log since v0.1.4, 2021.10.14

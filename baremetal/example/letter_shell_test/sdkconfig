@@ -62,7 +62,7 @@ CONFIG_ENABLE_Pl011_UART=y
 #
 # Building Option
 #
-CONFIG_ENVI_UBUNTU_20_04=y
+CONFIG_ENVI_LINUX=y
 
 #
 # Cross-Compiler Setting

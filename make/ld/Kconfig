@@ -82,7 +82,7 @@ menu  "Linker Options"
 
     config HEAP_SIZE
         hex "Heap Size"
-        default "0x0400"
+        default "0x04000"
         help
             Assign Heap size in Linkscript
 

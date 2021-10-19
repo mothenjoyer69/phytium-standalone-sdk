@@ -94,7 +94,7 @@ CONFIG_ENABLE_FIOMUX=y
 #
 # Building Option
 #
-CONFIG_ENVI_UBUNTU_20_04=y
+CONFIG_ENVI_LINUX_X86_64=y
 
 #
 # Cross-Compiler Setting
@@ -131,7 +131,7 @@ CONFIG_STACK_TOP_ADDR=0x82000000
 #
 # Library Configuration
 #
-CONFIG_USE_LIBC=y
+CONFIG_USE_G_LIBC=y
 # end of Library Configuration
 
 #

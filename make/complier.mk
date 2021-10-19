@@ -90,6 +90,12 @@ define EOL =
 
 endef
 
+ifdef CONFIG_DUMMY_COMPILE
+	DO_ECHO = @echo
+else
+	DO_ECHO = 
+endif
+
 RM_FILES = $(foreach file,$(1),rm -f $(file)$(EOL))
 RM_DIRS = $(foreach dir,$(1),rm -rf $(dir)$(EOL))
 
@@ -99,27 +105,7 @@ CPPFLAGS = $(DEFINES) $(INCLUDES) $(DEPEND_FLAGS) $(CPPFLAGS_EXTRA)
 CFLAGS =  $(DEBUG_FLAGS) -DGUEST  -ffreestanding  -Wextra -g -O$(OPT_LEVEL) -lnosys #-Wall
 ASFLAGS = $(CFLAGS)
 
-LIBC ?= 
-LIBPATH ?= 
-ifdef CONFIG_TARGET_ARMV8_AARCH32
-	LIBPATH 	+= $(CROSS_PATH)/arm-none-eabi/lib/thumb/v7/nofp
-# support float and div, turn on by default for aarch64 -mfpu=crypto-neon-fp-armv8。
-	ASFLAGS     := $(ASFLAGS) -mfpu=crypto-neon-fp-armv8  -ftree-vectorize -mfloat-abi=softfp -ffast-math -fsingle-precision-constant -march=$(ARCH)
-	CFLAGS      := $(CFLAGS) -mfpu=crypto-neon-fp-armv8 -mfloat-abi=softfp -march=$(ARCH)
-endif
-
-ifdef CONFIG_TARGET_ARMV8_AARCH64
-	CROSS_PATH  := $(AARCH64_CROSS_PATH)
-endif
-
-LDFLAGS = -Wl,--build-id=none 
-ifdef CONFIG_USE_LIBC 
-ifdef CONFIG_TARGET_ARMV8_AARCH32
-LDFLAGS += -lgcc  -L $(LIBPATH)
-endif
-else
-LDFLAGS += -nostdlib -nostartfiles
-endif
+#LIBC ?= 
 
 TARGET_ARCH = -march=$(ARCH)
 
@@ -135,14 +121,52 @@ OBJ_FILES	:=	$(patsubst %, $(OUTPUT_DIR)/%, $(APP_S_SRC:.S=.o)) \
 				
 EXCL_OBJS   ?= $(patsubst %, $(OUTPUT_DIR)/%, $(EXCL_SRC:.c=.o))
 OBJ_FILES   := $(filter-out $(EXCL_OBJS), $(OBJ_FILES))
-OBJ_FILES   += $(LIBC)
+#OBJ_FILES   += $(LIBC)
 
 DEP_FILES := $(OBJ_FILES:%=%.d)
 
-ifdef CONFIG_DUMMY_COMPILE
-	DO_ECHO = @echo
-else
-	DO_ECHO = 
+LIBPATH ?= 
+CC_VERSION = 10.3.1
+ifdef CONFIG_TARGET_ARMV8_AARCH32
+	# support float and div, turn on by default for aarch64 -mfpu=crypto-neon-fp-armv8。
+	ASFLAGS     := $(ASFLAGS) -mfpu=crypto-neon-fp-armv8  -ftree-vectorize -mfloat-abi=softfp -ffast-math -fsingle-precision-constant -march=$(ARCH)
+	CFLAGS      := $(CFLAGS) -mfpu=crypto-neon-fp-armv8 -mfloat-abi=softfp -march=$(ARCH)
+endif
+
+# 使用编译链自带的Glibc
+ifdef CONFIG_USE_G_LIBC 
+	ifdef CONFIG_TARGET_ARMV8_AARCH32
+		LIBPATH += $(CROSS_PATH)/arm-none-eabi/lib/thumb/v7/nofp
+		LDFLAGS += -lgcc  -L $(LIBPATH)
+		INC_DIR	:= $(INC_DIR)  $(CROSS_PATH)/arm-none-eabi/include
+		OBJ_FILES += $(CROSS_PATH)/arm-none-eabi/lib/thumb/v7/nofp/libc.a  \
+		 			 $(CROSS_PATH)/lib/gcc/arm-none-eabi/$(CC_VERSION)/libgcc.a					
+	endif
+endif
+
+# 使用外链的NewLibc
+ifdef CONFIG_USE_NEW_LIBC
+	ifdef CONFIG_TARGET_ARMV8_AARCH32
+		LIBPATH := $(CROSS_PATH)/newlib/arm-none-eabi/newlib
+		INC_DIR	:= $(INC_DIR)  $(CROSS_PATH)/newlib/newlib/libc/include
+		OBJ_FILES += $(CROSS_PATH)/newlib/arm-none-eabi/newlib/libc.a  \
+					 $(CROSS_PATH)/lib/gcc/arm-none-eabi/$(CC_VERSION)/libgcc.a	
+	endif
+
+	ifdef CONFIG_TARGET_ARMV8_AARCH64
+		LIBPATH := $(CROSS_PATH)/newlib/aarch64-none-elf/newlib
+		INC_DIR	:= $(INC_DIR)  $(CROSS_PATH)/newlib/newlib/libc/include
+		OBJ_FILES += $(CROSS_PATH)/newlib/aarch64-none-elf/newlib/libc.a  \
+					 $(CROSS_PATH)/lib/gcc/aarch64-none-elf/$(CC_VERSION)/libgcc.a			
+	endif
+
+	LDFLAGS += -nostdlib -nostartfiles
+	LDFLAGS += -lgcc  -L $(LIBPATH)	
+endif
+
+# 不使用Libc库
+ifdef CONFIG_USE_NOSTD_LIBC
+	LDFLAGS += -nostdlib -nostartfiles
 endif
 
 .phony: all linkscript clean rebuild
@@ -187,9 +211,6 @@ clean:
 	$(call RM_FILES,*.dis)
 	$(call RM_FILES,*.map)
 	$(call RM_FILES,*.tar.gz)
-
-
-
 
 # Make sure everything is rebuilt if this makefile is changed
 $(OBJ_FILES) $(APP): makefile

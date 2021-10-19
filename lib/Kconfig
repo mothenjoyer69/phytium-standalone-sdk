@@ -1,12 +1,17 @@
 
 choice
-    prompt "StdLibC or NonStdLibC"
-    default USE_LIBC
+    prompt "Select C Standard Library"
+    default USE_G_LIBC
     
-
-    config USE_LIBC
-        bool "Use C Standard Library"
+    config USE_G_LIBC
+        bool "Use GLibC"
         select USE_CACHE
+
+    config USE_NEW_LIBC
+        bool "Use NewLibC"
+
+    #config USE_NOSTD_LIBC
+    #    bool "Use NoStdLbC"
 
 endchoice
 

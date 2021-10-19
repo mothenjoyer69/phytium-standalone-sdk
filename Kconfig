@@ -3,7 +3,7 @@
 
 STANDALONE_DIR := $(STANDALONE_SDK_ROOT)
 
-menu "Board Setting"
+menu "Platform Setting"
     source "$(STANDALONE_DIR)/arch/Kconfig"
     source "$(STANDALONE_DIR)/board/Kconfig"
     source "$(STANDALONE_DIR)/drivers/Kconfig"
