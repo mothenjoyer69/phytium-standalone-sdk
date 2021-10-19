@@ -1,3 +1,9 @@
+# Phytium Standalone SDK v0.1.7 ChangeLog
+
+Change Log since v0.1.6, 2021.10.20
+
+- re-organize readme and docs
+
 # Phytium Standalone SDK v0.1.6 ChangeLog
 
 Change Log since v0.1.5, 2021.10.19

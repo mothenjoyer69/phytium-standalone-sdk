@@ -1,6 +1,6 @@
 <mxfile host="65bd71144e" scale="1.5" border="0" disableSvgWarning="true">
     <diagram id="BiUoWOzJMBxxvGTYzvqh" name="第 1 页">
-        <mxGraphModel dx="1040" dy="674" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" background="none" math="0" shadow="0">
+        <mxGraphModel dx="764" dy="674" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" background="none" math="0" shadow="0">
             <root>
                 <mxCell id="0"/>
                 <mxCell id="1" parent="0"/>
@@ -14,7 +14,7 @@
                     <mxGeometry x="40" y="130" width="250" height="70" as="geometry"/>
                 </mxCell>
                 <mxCell id="5" value="&lt;font color=&quot;#4d4d4d&quot; style=&quot;font-size: 18px&quot;&gt;框架层&lt;/font&gt;" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1" parent="1" vertex="1">
-                    <mxGeometry x="60" y="145" width="60" height="40" as="geometry"/>
+                    <mxGeometry x="60" y="137.65" width="60" height="40" as="geometry"/>
                 </mxCell>
                 <mxCell id="8" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d0cee2;labelBorderColor=#000000;strokeColor=none;" parent="1" vertex="1">
                     <mxGeometry x="40" y="210" width="640" height="240" as="geometry"/>
@@ -24,12 +24,6 @@
                 </mxCell>
                 <mxCell id="13" value="" style="rounded=1;whiteSpace=wrap;html=1;labelBorderColor=#000000;fillColor=#CCCCFF;strokeColor=none;" parent="1" vertex="1">
                     <mxGeometry x="300" y="130" width="380" height="70" as="geometry"/>
-                </mxCell>
-                <mxCell id="26" value="" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeColor=#B3FF66;shadow=1;sketch=1;opacity=40;gradientColor=#ffffff;gradientDirection=west;fillStyle=zigzag-line;" parent="1" vertex="1">
-                    <mxGeometry x="620" y="650" width="90" height="30" as="geometry"/>
-                </mxCell>
-                <mxCell id="29" value="&lt;font color=&quot;#000000&quot; style=&quot;font-size: 13px&quot;&gt;第三方模块&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;shadow=1;sketch=1;fontSize=18;opacity=40;" parent="1" vertex="1">
-                    <mxGeometry x="730" y="655" width="100" height="25" as="geometry"/>
                 </mxCell>
                 <mxCell id="38" value="" style="group" parent="1" vertex="1" connectable="0">
                     <mxGeometry x="40" y="460" width="760" height="170" as="geometry"/>
@@ -88,16 +82,16 @@
                 <mxCell id="20" value="&lt;font color=&quot;#4d4d4d&quot; style=&quot;font-weight: normal ; font-size: 14px&quot;&gt;中间件接口层&lt;/font&gt;" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1" parent="40" vertex="1">
                     <mxGeometry x="380" y="60" width="100" height="40" as="geometry"/>
                 </mxCell>
-                <mxCell id="120" value="&lt;font color=&quot;#4d4d4d&quot; style=&quot;font-size: 12px&quot;&gt;LWIP&lt;/font&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeColor=#B3FF66;shadow=1;sketch=1;opacity=40;gradientColor=#ffffff;gradientDirection=south;fillStyle=zigzag-line;fillColor=#CCFF99;strokeWidth=1;" parent="40" vertex="1">
+                <mxCell id="120" value="&lt;font color=&quot;#4d4d4d&quot; style=&quot;font-size: 12px&quot;&gt;LWIP&lt;/font&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeColor=#B3FF66;shadow=1;sketch=1;opacity=40;gradientColor=#ffffff;gradientDirection=south;fillStyle=auto;fillColor=#CCFF99;strokeWidth=1;" parent="40" vertex="1">
                     <mxGeometry x="110" y="5.001764705882351" width="90" height="32.64705882352943" as="geometry"/>
                 </mxCell>
-                <mxCell id="121" value="&lt;font color=&quot;#4d4d4d&quot; style=&quot;font-size: 12px&quot;&gt;Yaffs2&lt;/font&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeColor=#B3FF66;shadow=1;sketch=1;opacity=40;gradientColor=#ffffff;gradientDirection=south;fillStyle=zigzag-line;fillColor=#CCFF99;" parent="40" vertex="1">
+                <mxCell id="121" value="&lt;font color=&quot;#4d4d4d&quot; style=&quot;font-size: 12px&quot;&gt;Yaffs2&lt;/font&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeColor=#B3FF66;shadow=1;sketch=1;opacity=40;gradientColor=#ffffff;gradientDirection=south;fillStyle=auto;fillColor=#CCFF99;" parent="40" vertex="1">
                     <mxGeometry x="210" y="5.001764705882351" width="90" height="32.64705882352943" as="geometry"/>
                 </mxCell>
-                <mxCell id="122" value="&lt;font color=&quot;#4d4d4d&quot; style=&quot;font-size: 12px&quot;&gt;Shell&lt;/font&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeColor=#B3FF66;shadow=1;sketch=1;opacity=40;gradientColor=#ffffff;gradientDirection=south;fillStyle=zigzag-line;fillColor=#CCFF99;" parent="40" vertex="1">
+                <mxCell id="122" value="&lt;font color=&quot;#4d4d4d&quot; style=&quot;font-size: 12px&quot;&gt;Shell&lt;/font&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeColor=#B3FF66;shadow=1;sketch=1;opacity=40;gradientColor=#ffffff;gradientDirection=south;fillStyle=auto;fillColor=#CCFF99;" parent="40" vertex="1">
                     <mxGeometry x="310" y="5.001764705882339" width="90" height="32.64705882352943" as="geometry"/>
                 </mxCell>
-                <mxCell id="123" value="&lt;font color=&quot;#4d4d4d&quot; style=&quot;font-size: 12px&quot;&gt;OpenAMP&lt;/font&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeColor=#B3FF66;shadow=1;sketch=1;opacity=40;gradientColor=#ffffff;gradientDirection=south;fillStyle=zigzag-line;fillColor=#CCFF99;" parent="40" vertex="1">
+                <mxCell id="123" value="&lt;font color=&quot;#4d4d4d&quot; style=&quot;font-size: 12px&quot;&gt;OpenAMP&lt;/font&gt;" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;strokeColor=#B3FF66;shadow=1;sketch=1;opacity=40;gradientColor=#ffffff;gradientDirection=south;fillStyle=auto;fillColor=#CCFF99;" parent="40" vertex="1">
                     <mxGeometry x="410" y="5" width="90" height="35" as="geometry"/>
                 </mxCell>
                 <mxCell id="80" value="" style="group" parent="1" vertex="1" connectable="0">
@@ -208,10 +202,10 @@
                 <mxCell id="145" value="&lt;font color=&quot;#4d4d4d&quot;&gt;&lt;span style=&quot;font-size: 14px&quot;&gt;Component&lt;/span&gt;&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;shadow=1;sketch=1;fontSize=18;opacity=40;" parent="1" vertex="1">
                     <mxGeometry x="70" y="270" width="40" height="20" as="geometry"/>
                 </mxCell>
-                <mxCell id="149" value="&lt;font color=&quot;#4d4d4d&quot;&gt;&lt;span style=&quot;font-size: 14px ; font-weight: 400&quot;&gt;构建工具&lt;/span&gt;&lt;/font&gt;" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1" vertex="1" parent="1">
+                <mxCell id="149" value="&lt;font color=&quot;#4d4d4d&quot;&gt;&lt;span style=&quot;font-size: 14px ; font-weight: 400&quot;&gt;构建工具&lt;/span&gt;&lt;/font&gt;" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1" parent="1" vertex="1">
                     <mxGeometry x="285" y="167.65" width="95" height="40" as="geometry"/>
                 </mxCell>
-                <mxCell id="150" value="&lt;font color=&quot;#4d4d4d&quot;&gt;&lt;span style=&quot;font-size: 14px ; font-weight: 400&quot;&gt;通用接口&lt;/span&gt;&lt;/font&gt;" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1" vertex="1" parent="1">
+                <mxCell id="150" value="&lt;font color=&quot;#4d4d4d&quot;&gt;&lt;span style=&quot;font-size: 14px ; font-weight: 400&quot;&gt;通用接口&lt;/span&gt;&lt;/font&gt;" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1" parent="1" vertex="1">
                     <mxGeometry x="120" y="167.65" width="95" height="40" as="geometry"/>
                 </mxCell>
             </root>
