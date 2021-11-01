@@ -86,20 +86,18 @@ menu  "Linker Options"
         help
             Assign Heap size in Linkscript
 
-    if TARGET_ARMV8_AARCH32
-        config STACK_SIZE
-            hex "Stack Size"
-            default "0x1000"
-            help
-                Assign Stack size in Linkscript  
-    endif
+    config STACK_SIZE
+        hex "Stack Size"
+        depends on TARGET_ARMV8_AARCH32
+        default "0x1000"
+        help
+            Assign Stack size in Linkscript  
 
-    if TARGET_ARMV8_AARCH64
-        config STACK_TOP_ADDR
-            hex "Stack Top Address"
-            default "0x82000000"
-            help
-                Assign Stack top address in Linkscript              
-    endif
+    config STACK_TOP_ADDR
+        hex "Stack Top Address"
+        depends on TARGET_ARMV8_AARCH64
+        default "0x82000000"
+        help
+            Assign Stack top address in Linkscript              
 endmenu
 

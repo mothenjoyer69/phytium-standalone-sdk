@@ -1,6 +1,6 @@
 # Phytium-Standalone-SDK
 
-**v0.1.7** [ReleaseNote](./doc/ChangeLog.md)
+**v0.1.8** [ReleaseNote](./doc/ChangeLog.md)
 
 ---
 
@@ -18,7 +18,7 @@
 
 本项目的整体设计如下所示，自下而上可以分为平台层、组件层、框架层和应用层。
 
-![系统框架图](./doc/system.png)
+![系统框架图](./doc/design/system_2.png)
 
 - 平台层（Platform）在整个软件框架中位于最底层，提供了基本数据结构类型定义、驱动参数标定、硬件平台耦合的寄存器自检、板级启动、CPU 内存虚拟等功能
 
@@ -88,9 +88,10 @@
 ![windows](https://images.gitee.com/uploads/images/2021/1019/153036_3fab0761_8736513.png "windows.png =100x100")![linux](https://images.gitee.com/uploads/images/2021/1019/153045_651dfe45_8736513.png "linux.png")![输入图片说明](https://images.gitee.com/uploads/images/2021/1019/160938_5b34865e_8736513.png "屏幕截图.png")
 
 
-- 参考[Windows10 快速入门](./doc/install_windows.md), [Linux x86_64 快速入门](./doc/install_linux_x86_64.md)或[Linux arm aarch64 快速入门](./doc/install_linux_aarch64.md)搭建Phytium Standalone SDK的软件环境
+- 参考[Windows10 快速入门](./doc/reference/usr/install_windows.md), [Linux x86_64 快速入门](./doc/reference/usr/install_linux_x86_64.md)或[Linux arm aarch64 快速入门](./doc/reference/usr/install_linux_aarch64.md)搭建Phytium Standalone SDK的软件环境
 
-- 参考[使用说明](./doc/usage.md), 新建Phytium Standalone SDK的应用工程，与开发板建立连接
+- 参考[使用说明](./doc/reference/usr/usage.md), 新建Phytium Standalone SDK的应用工程，与开发板建立连接
+
 
 ---
 
@@ -138,7 +139,7 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 | 10/100/1000MB-ETHERNET         | FT2000/4<br>D2000          | E2000               | eth/f_gmac           |
 | CAN                            | FT2000/4                   | E2000               | can/ft_can           |
 | GPIO                           | FT2000/4<br>E2000<br>D2000 |                     | gpio/f_gpio          |
-| I2C                            | FT2000/4<br>D2000          | E2000               | i2c/dw_i2c           |
+| I2C                            | FT2000/4<br>D2000          | E2000               | i2c/fi2c           |
 | IOMUX                          | FT2000/4<br>D2000          |                     | iomux/f_iomux        |
 | QSPI (Nor Flash)               | FT2000/4<br>D2000          | E2000               | qspi/nor_qspi        |
 | SPI                            | FT2000/4<br>D2000          | E2000               | spi/f_spi            |
@@ -161,7 +162,7 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 
 ## 4. API指南
 
-
+### 4.1 [I2C](./doc/reference/driver/i2c.md)
 
 ---
 

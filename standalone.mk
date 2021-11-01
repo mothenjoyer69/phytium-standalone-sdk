@@ -127,9 +127,9 @@ ifdef CONFIG_ENABLE_F_PCIE
 endif
 
 # i2c
-ifdef CONFIG_USE_DW_I2C
-	SRC_DIR += $(CUR_DIR)/drivers/i2c/dw_i2c
-	INC_DIR += $(CUR_DIR)/drivers/i2c/dw_i2c	
+ifdef CONFIG_USE_FI2C
+	SRC_DIR += $(CUR_DIR)/drivers/i2c/fi2c
+	INC_DIR += $(CUR_DIR)/drivers/i2c/fi2c
 endif
 
 # sdmmc

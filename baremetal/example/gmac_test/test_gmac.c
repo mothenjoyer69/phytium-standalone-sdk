@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-08-23 17:30:57
- * @LastEditTime: 2021-08-25 15:58:02
+ * @LastEditTime: 2021-10-29 08:13:33
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -71,7 +71,7 @@ void EthLowLevelInput(GmacCtrl *pCtrl)
     printf("frame received\r\n");
     bufIdx = pCtrl->rxRing.descBufIdx;
     length = (pCtrl->rxDesc[bufIdx].status & GMAC_DMA_RDES0_FRAME_LEN_MASK) >> GMAC_DMA_RDES0_FRAME_LEN_SHIFT;
-    pRxBuf = (u8 *)pCtrl->rxDesc[bufIdx].buf1Addr;
+    pRxBuf = (u8 *)(uintptr)pCtrl->rxDesc[bufIdx].buf1Addr;
     FtDumpHexWord((u32 *)pRxBuf, length);
 
     /* give tx buf to DMA */

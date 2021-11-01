@@ -105,7 +105,7 @@ CONFIG_STACK_TOP_ADDR=0xa2000000
 #
 # Library Configuration
 #
-CONFIG_USE_LIBC=y
+CONFIG_USE_G_LIBC=y
 # end of Library Configuration
 
 #

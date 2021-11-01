@@ -7,7 +7,6 @@
 
 #define CONFIG_TARGET_NAME "libmetal_core0"
 #define CONFIG_SHM_BASE_ADDR 0xc0000000
-#define CONFIG_RPU_CORE_IPI_MASK 0x2
 /* end of  Baremetal Configuration */
 
 /* Amp Config */
@@ -20,7 +19,7 @@
 /* end of Amp Config */
 /* end of Project Configuration */
 
-/* Board Setting */
+/* Platform Setting */
 
 /* Arch Configuration */
 
@@ -60,24 +59,24 @@
 /* CONFIG_USE_TIMER is not set */
 /* CONFIG_USE_SDMMC is not set */
 /* CONFIG_USE_PCIE is not set */
+/* CONFIG_USE_WDT is not set */
 /* CONFIG_USE_DMA is not set */
+/* CONFIG_USE_NAND is not set */
 /* end of Components Configuration */
-/* end of Board Setting */
+/* end of Platform Setting */
 
 /* Building Option */
-
-#define CONFIG_ENVI_LINUX_X86_64
 
 /* Cross-Compiler Setting */
 
 #define CONFIG_COMPILER_NO_STD_STARUP
 /* CONFIG_USE_EXT_COMPILER is not set */
 /* end of Cross-Compiler Setting */
-#define CONFIG_LOG_VERBOS
+/* CONFIG_LOG_VERBOS is not set */
 /* CONFIG_LOG_DEBUG is not set */
 /* CONFIG_LOG_INFO is not set */
 /* CONFIG_LOG_WARN is not set */
-/* CONFIG_LOG_ERROR is not set */
+#define CONFIG_LOG_ERROR
 /* CONFIG_LOG_NONE is not set */
 
 /* Linker Options */
@@ -92,14 +91,15 @@
 #define CONFIG_LINK_SCRIPT_RAM
 #define CONFIG_RAM_START_UP_ADDR 0x80300000
 #define CONFIG_RAM_SIZE_MB 64
-#define CONFIG_HEAP_SIZE 0x40000
+#define CONFIG_HEAP_SIZE 0x400000
 #define CONFIG_STACK_TOP_ADDR 0x82000000
 /* end of Linker Options */
 /* end of Building Option */
 
 /* Library Configuration */
 
-#define CONFIG_USE_LIBC
+#define CONFIG_USE_G_LIBC
+/* CONFIG_USE_NEW_LIBC is not set */
 /* end of Library Configuration */
 
 /* Third-Party Configuration */
@@ -113,6 +113,8 @@
 /* end of Letter Shell Configuration */
 #define CONFIG_USE_AMP
 #define CONFIG_USE_LIBMETAL
+/* CONFIG_USE_YAFFS2 is not set */
+/* CONFIG_USE_SDMMC_CMD is not set */
 /* end of Third-Party Configuration */
 
 #endif

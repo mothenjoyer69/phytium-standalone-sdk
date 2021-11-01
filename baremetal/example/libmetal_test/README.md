@@ -1,20 +1,10 @@
 <!--
- * @Author: your name
- * @Date: 2021-09-06 08:43:35
- * @LastEditTime: 2021-10-13 10:59:31
- * @LastEditors: Please set LastEditors
- * @Description: In User Settings Edit
- * @FilePath: \phytium-standalone-sdk\baremetal\example\libmetal_test\README.md
--->
-
-
-<!--
  * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
  *  
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-08-27 10:37:27
- * @LastEditTime: 2021-09-03 14:19:17
+ * @LastEditTime: 2021-10-29 11:19:05
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -116,6 +106,16 @@
     tftpboot f1000000 libmetal_core1.elf  /* 通过tftp通信,将例程中core1 elf 拷贝至内存中 */
     bootelf -p f0000000                   /* 加载core0 代码 */
 ```
+```
+setenv ipaddr 192.168.4.20
+setenv serverip 192.168.4.50
+setenv gatewayip 192.168.4.1  
+tftpboot f0000000 libmetal_core0.elf
+tftpboot f1000000 libmetal_core1.elf
+bootelf -p f0000000
+```
+
+
 ![](./fig/代码载入.png)
 8. 程序内交互命令：
 

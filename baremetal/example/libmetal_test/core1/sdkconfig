@@ -8,7 +8,6 @@
 #
 CONFIG_TARGET_NAME="libmetal_core1"
 CONFIG_SHM_BASE_ADDR=0xc0000000
-CONFIG_APU_CORE_IPI_MASK=0x1
 # end of  Baremetal Configuration
 
 #
@@ -22,7 +21,7 @@ CONFIG_TARGET_CPU_ID=1
 # end of Project Configuration
 
 #
-# Board Setting
+# Platform Setting
 #
 
 #
@@ -61,27 +60,28 @@ CONFIG_EBABLE_GICV3=y
 # CONFIG_USE_TIMER is not set
 # CONFIG_USE_SDMMC is not set
 # CONFIG_USE_PCIE is not set
+# CONFIG_USE_WDT is not set
 # CONFIG_USE_DMA is not set
+# CONFIG_USE_NAND is not set
 # end of Components Configuration
-# end of Board Setting
+# end of Platform Setting
 
 #
 # Building Option
 #
-CONFIG_ENVI_LINUX_X86_64=y
 
 #
 # Cross-Compiler Setting
 #
-# CONFIG_COMPILER_NO_STD_STARUP is not set
+CONFIG_COMPILER_NO_STD_STARUP=y
 # CONFIG_USE_EXT_COMPILER is not set
 # end of Cross-Compiler Setting
 
-CONFIG_LOG_VERBOS=y
+# CONFIG_LOG_VERBOS is not set
 # CONFIG_LOG_DEBUG is not set
 # CONFIG_LOG_INFO is not set
 # CONFIG_LOG_WARN is not set
-# CONFIG_LOG_ERROR is not set
+CONFIG_LOG_ERROR=y
 # CONFIG_LOG_NONE is not set
 
 #
@@ -105,7 +105,8 @@ CONFIG_STACK_TOP_ADDR=0xa2000000
 #
 # Library Configuration
 #
-CONFIG_USE_LIBC=y
+CONFIG_USE_G_LIBC=y
+# CONFIG_USE_NEW_LIBC is not set
 # end of Library Configuration
 
 #
@@ -115,4 +116,6 @@ CONFIG_USE_LIBC=y
 # CONFIG_USE_LETTER_SHELL is not set
 CONFIG_USE_AMP=y
 CONFIG_USE_LIBMETAL=y
+# CONFIG_USE_YAFFS2 is not set
+# CONFIG_USE_SDMMC_CMD is not set
 # end of Third-Party Configuration

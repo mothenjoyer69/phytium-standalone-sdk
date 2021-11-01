@@ -1,0 +1,279 @@
+/*
+ * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ *  
+ * SPDX-License-Identifier: Apache-2.0.
+ * 
+ * @Date: 2021-10-20 22:29:50
+ * @LastEditTime: 2021-10-29 15:04:56
+ * @Description:  This files is for 
+ * 
+ * @Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
+ */
+
+/*
+    - 一些驱动模块，直接操作硬件的I/O接口，无法实现有意义的操作，此时需要针对中间件或者用户使用习惯设计此模块 （i2c,nand,eth）
+    - 部分场景适用, 分角色的 I/O 操作
+    - 此模块的函数原型，在fooxx.h 中声明一次，方便用户或者中间件层调用
+
+*/
+
+
+/***************************** Include Files *********************************/
+
+#include "ft_io.h"
+#include "fsleep.h"
+#include "ft_debug.h"
+#include "fi2c_hw.h"
+#include "fi2c.h"
+
+/************************** Constant Definitions *****************************/
+
+/**************************** Type Definitions *******************************/
+
+/***************** Macros (Inline Functions) Definitions *********************/
+#define FI2C_DEBUG_TAG "I2C_MASTER"
+#define FI2C_ERROR(format, ...)   FT_DEBUG_PRINT_E(FI2C_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FI2C_INFO(format, ...)    FT_DEBUG_PRINT_I(FI2C_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FI2C_DEBUG(format, ...)   FT_DEBUG_PRINT_D(FI2C_DEBUG_TAG, format, ##__VA_ARGS__)
+
+#define FI2C_TIMEOUT               500
+
+/************************** Function Prototypes ******************************/
+
+/************************** Variable Definitions *****************************/
+
+/*****************************************************************************/
+/**
+ * @name: FI2cMasterStartTrans
+ * @msg: I2C主机开始传输
+ * @return {*}
+ * @param {FI2c} *instance_p, I2C驱动实例数据
+ * @param {u32} inchip_addr, 从机的片内偏移
+ */
+static FError FI2cMasterStartTrans(FI2c *instance_p, u32 inchip_addr)
+{
+    FT_ASSERTZERONUM(instance_p);
+    uintptr base_addr = instance_p->config.base_addr;
+    FError ret = FI2C_SUCCESS;
+    u32 addr_len = instance_p->config.slave_addr_len;
+
+    ret = FI2cWaitBusBusy(base_addr);
+    if (FI2C_SUCCESS != ret)
+        return ret;
+
+    ret = FI2cSetTar(base_addr, instance_p->config.slave_addr);
+    if (FI2C_SUCCESS != ret)
+        return ret;  
+
+    while (addr_len)
+    {
+        ret = FI2cWaitStatus(base_addr, FI2C_STATUS_TFNF);
+        if (FI2C_SUCCESS != ret)
+            break; 
+
+        if (FI2C_GET_STATUS(base_addr) & FI2C_STATUS_TFNF) 
+        {
+            addr_len--;
+            FI2C_WRITE_REG32(base_addr,  FI2C_DATA_CMD_OFFSET, 
+                            (inchip_addr >> (addr_len * BITS_PER_BYTE)) & FI2C_DATA_MASK);
+        }
+    }
+
+    return ret;       
+}
+
+/**
+ * @name: FI2cMasterStopTrans
+ * @msg: I2C主机结束传输
+ * @return {*}
+ * @param {FI2c} *instance_p, I2C驱动实例数据
+ */
+static FError FI2cMasterStopTrans(FI2c *instance_p)
+{
+    FT_ASSERTZERONUM(instance_p);
+    FError ret = FI2C_SUCCESS;
+    uintptr base_addr = instance_p->config.base_addr;
+    u32 reg_val;
+    u32 timeout = 0;
+
+    FI2C_INFO("GET MASTER STOP, stat: 0x%x, 0x%x", FI2C_READ_INTR_STAT(base_addr), 
+                FI2C_READ_RAW_INTR_STAT(base_addr)); 
+
+    while (TRUE)
+    {
+        if (FI2C_READ_RAW_INTR_STAT(base_addr) & FI2C_INTR_STOP_DET)
+        {
+            reg_val = FI2C_READ_REG32(base_addr, FI2C_CLR_STOP_DET_OFFSET); /* read to clr intr status */
+            break;
+        }
+        else if (FI2C_TIMEOUT < ++timeout)
+        {
+            break; /* wait timeout, but no error code ret */
+        }        
+    }
+
+    ret = FI2cWaitBusBusy(base_addr);
+    if (FI2C_SUCCESS == ret)
+        ret = FI2cFlushRxFifo(base_addr);
+
+    return ret;
+}
+
+/**
+ * @name: FI2cMasterReadPoll
+ * @msg: I2C主机读，阻塞直到完成读操作或失败
+ * @return {FError *} 返回错误码
+ * @param {FI2c} *instance_p I2C驱动实例数据 
+ * @param {u32} inchip_addr 从机的内部偏移地址
+ * @param {u8} *buf_p 读目的缓冲区
+ * @param {int} buf_len 读目的缓冲区长度
+ */
+FError FI2cMasterReadPoll(FI2c *instance_p, u32 inchip_addr, u8 *buf_p, int buf_len)
+{
+    FT_ASSERTZERONUM(instance_p && buf_p);
+    FError ret = FI2C_SUCCESS;
+    int buf_idx = buf_len;
+    int trans = buf_len;
+    int rx_limit, tx_limit;
+    uintptr base_addr = instance_p->config.base_addr;
+    u32 reg_val;
+    u32 trans_timeout = 0;
+
+    if (FT_COMPONENT_IS_READY != instance_p->is_ready)
+    {
+        FI2C_ERROR("i2c driver not ready");
+        return FI2C_ERR_NOT_READY;
+    }
+
+    if (FI2C_MASTER != instance_p->config.work_mode)
+    {
+        FI2C_ERROR("i2c work mode shall be master");
+        return FI2C_ERR_INVAL_STATE;
+    }
+
+    ret = FI2cMasterStartTrans(instance_p, inchip_addr);
+    if (FI2C_SUCCESS != ret)
+        return ret;
+
+    while (buf_idx)
+    {
+		rx_limit = 8 - FI2C_READ_REG32(base_addr, FI2C_RXFLR_OFFSET);
+        tx_limit = 8 - FI2C_READ_REG32(base_addr, FI2C_TXFLR_OFFSET); 
+
+        if (rx_limit > 0 && tx_limit > 0 && trans > 0) /* trans one byte if fifo has room */
+        {
+			if(trans == 1)
+			{
+                reg_val = FI2C_DATA_CMD_READ | FI2C_DATA_CMD_STOP ;
+            }
+			else
+			{
+                reg_val = FI2C_DATA_CMD_READ;
+            }
+            FI2C_WRITE_REG32(base_addr, FI2C_DATA_CMD_OFFSET, reg_val);
+
+            trans--;
+			rx_limit--;            
+        }       
+    
+        if (FI2C_GET_STATUS(base_addr) & FI2C_STATUS_RFNE)
+        {
+            /* trans one byte */
+            *buf_p++ = FI2C_READ_DATA(base_addr);
+            buf_idx--;
+            trans_timeout = 0;
+        }
+        else if (FI2C_TIMEOUT < (++trans_timeout))
+        {
+            ret = FI2C_ERR_TIMEOUT;
+            FI2C_ERROR("timeout in i2c master read");
+            break;
+        }
+
+        fsleep_millisec(2); //wait 2 ms, critical  
+    }
+
+    if (FI2C_SUCCESS == ret)
+    {
+        ret = FI2cMasterStopTrans(instance_p);
+    }
+
+    return ret;
+}
+
+/**
+ * @name: FI2cMasterWritePoll
+ * @msg: I2C主机写，阻塞直到完成写操作或失败
+ * @return {FError *} 返回错误码
+ * @param {FI2c} *instance_p I2C驱动实例数据 
+ * @param {u32} inchip_addr 从机的内部偏移地址
+ * @param {u8} *buf_p 写源缓冲区
+ * @param {size_t} buf_len 写源缓冲区长度
+ */
+FError FI2cMasterWritePoll(FI2c *instance_p, u32 inchip_addr, const u8 *buf_p, size_t buf_len)
+{
+    FT_ASSERTZERONUM(instance_p && buf_p);
+    FError ret = FI2C_SUCCESS;
+    int buf_idx = buf_len;
+    int trans = buf_len;
+    uintptr base_addr = instance_p->config.base_addr;
+    u32 reg_val;
+    u32 trans_timeout = 0;
+
+    if (FT_COMPONENT_IS_READY != instance_p->is_ready)
+    {
+        FI2C_ERROR("i2c driver not ready");
+        return FI2C_ERR_NOT_READY;
+    }
+
+    if (FI2C_MASTER != instance_p->config.work_mode)
+    {
+        FI2C_ERROR("i2c work mode shall be master");
+        return FI2C_ERR_INVAL_STATE;
+    }
+
+    ret = FI2cMasterStartTrans(instance_p, inchip_addr);
+    if (FI2C_SUCCESS != ret)
+        return ret;
+
+    while (buf_idx)
+    {
+        if (FI2C_GET_STATUS(base_addr) & FI2C_STATUS_TFNF)
+        {
+            if (1 == buf_idx)
+            {
+                reg_val = (FI2C_DATA_MASK & *buf_p) | 
+                            FI2C_DATA_CMD_WRITE | 
+                            FI2C_DATA_CMD_STOP;
+                FI2C_INFO("Write Stop Singal");
+            }
+            else
+            {
+                reg_val = (FI2C_DATA_MASK & *buf_p) |
+                           FI2C_DATA_CMD_WRITE;                
+            }
+            buf_idx--;
+
+            FI2C_WRITE_REG32(base_addr, FI2C_DATA_CMD_OFFSET, reg_val);
+            buf_p++;
+            trans_timeout = 0;            
+        }
+        else if (FI2C_TIMEOUT < ++trans_timeout)
+        {
+            ret = FI2C_ERR_TIMEOUT;
+            FI2C_ERROR("timeout in i2c master write");
+            break;              
+        }
+
+        fsleep_millisec(2); //wait 2 ms
+    }
+
+    if (FI2C_SUCCESS == ret)
+    {
+        ret = FI2cMasterStopTrans(instance_p);
+    }
+
+    return ret;
+}

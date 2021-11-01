@@ -10,3 +10,4 @@ include $(STANDALONE_DIR)/make/complier.mk
 include $(STANDALONE_DIR)/make/buildinfo.mk
 include $(STANDALONE_DIR)/make/packsource.mk
 include $(STANDALONE_DIR)/make/menuconfig.mk
+include $(STANDALONE_DIR)/make/build_all.mk

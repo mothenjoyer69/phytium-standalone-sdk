@@ -84,6 +84,11 @@ def main():
                      "value '{}'. Check the symbol's dependencies, and make "
                      "sure that it has a prompt."
                      .format(name, value, sym.str_value))
+        
+        # add this to enable unset item
+        if value == "n" or value == "N":
+            print("unset symbol {}".format(name))
+            sym.set_value("n")
 
     print(kconf.write_config())
 

@@ -19,8 +19,19 @@ BOOT_IMG_NAME      ?= baremetal
 # 指定编译freertos项目使用的makefile
 include $(STANDALONE_SDK_ROOT)/make/build_baremetal.mk
 
+# 添加例程所需的配置（optional）
+USR_CONFIGS :=  USE_NEW_LIBC=y
+
 # 完成编译
 boot:
 	make
 	@cp ./$(CONFIG_TARGET_NAME).elf $(USR_BOOT_DIR)/$(BOOT_IMG_NAME).elf
 	@ls $(USR_BOOT_DIR)/$(BOOT_IMG_NAME).elf -l
+
+build_all:
+	make build_ft2004_aarch32
+	make build_ft2004_aarch64
+	make build_d2000_aarch32
+	make build_d2000_aarch64
+	make build_e2000_aarch32
+	make build_e2000_aarch64

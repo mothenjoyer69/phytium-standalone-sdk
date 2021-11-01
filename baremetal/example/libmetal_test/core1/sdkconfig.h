@@ -7,7 +7,6 @@
 
 #define CONFIG_TARGET_NAME "libmetal_core1"
 #define CONFIG_SHM_BASE_ADDR 0xc0000000
-#define CONFIG_APU_CORE_IPI_MASK 0x1
 /* end of  Baremetal Configuration */
 
 /* AMP Config */
@@ -19,7 +18,7 @@
 /* end of AMP Config */
 /* end of Project Configuration */
 
-/* Board Setting */
+/* Platform Setting */
 
 /* Arch Configuration */
 
@@ -54,24 +53,24 @@
 /* CONFIG_USE_TIMER is not set */
 /* CONFIG_USE_SDMMC is not set */
 /* CONFIG_USE_PCIE is not set */
+/* CONFIG_USE_WDT is not set */
 /* CONFIG_USE_DMA is not set */
+/* CONFIG_USE_NAND is not set */
 /* end of Components Configuration */
-/* end of Board Setting */
+/* end of Platform Setting */
 
 /* Building Option */
 
-#define CONFIG_ENVI_LINUX_X86_64
-
 /* Cross-Compiler Setting */
 
-/* CONFIG_COMPILER_NO_STD_STARUP is not set */
+#define CONFIG_COMPILER_NO_STD_STARUP
 /* CONFIG_USE_EXT_COMPILER is not set */
 /* end of Cross-Compiler Setting */
-#define CONFIG_LOG_VERBOS
+/* CONFIG_LOG_VERBOS is not set */
 /* CONFIG_LOG_DEBUG is not set */
 /* CONFIG_LOG_INFO is not set */
 /* CONFIG_LOG_WARN is not set */
-/* CONFIG_LOG_ERROR is not set */
+#define CONFIG_LOG_ERROR
 /* CONFIG_LOG_NONE is not set */
 
 /* Linker Options */
@@ -93,7 +92,8 @@
 
 /* Library Configuration */
 
-#define CONFIG_USE_LIBC
+#define CONFIG_USE_G_LIBC
+/* CONFIG_USE_NEW_LIBC is not set */
 /* end of Library Configuration */
 
 /* Third-Party Configuration */
@@ -102,6 +102,8 @@
 /* CONFIG_USE_LETTER_SHELL is not set */
 #define CONFIG_USE_AMP
 #define CONFIG_USE_LIBMETAL
+/* CONFIG_USE_YAFFS2 is not set */
+/* CONFIG_USE_SDMMC_CMD is not set */
 /* end of Third-Party Configuration */
 
 #endif

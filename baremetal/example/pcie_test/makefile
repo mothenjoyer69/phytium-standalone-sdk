@@ -1,12 +1,31 @@
 export PROJECT_DIR ?= .
 
-# prepare output dir and start make
+# 用户定义的编译目标文件上传路径 
+ifeq ($(OS),Windows_NT)
+	USR_BOOT_DIR		?= $(subst \,/, $(PHYTIUM_DEV_PATH))/tftp
+else
+	USR_BOOT_DIR		?= /mnt/d/phytium-dev/tftp
+endif
+
+# 设置启动镜像名
+BOOT_IMG_NAME      ?= baremetal
+
+# 指定编译freertos项目使用的makefile
 include $(STANDALONE_SDK_ROOT)/make/build_baremetal.mk
 
-rebuild:
-	make clean
-	make
+# 添加例程所需的配置（optional）
+USR_CONFIGS := PCIE_DEMO_POLL=y \
+			   USE_PCIE=y \
+			   ENABLE_F_PCIE=y
 
+# 完成编译
 boot:
-	make
-	@cp ./$(CONFIG_TARGET_NAME).elf /mnt/d/tftboot/
+	make -j
+	@cp ./$(CONFIG_TARGET_NAME).elf $(USR_BOOT_DIR)/$(BOOT_IMG_NAME).elf
+	@ls $(USR_BOOT_DIR)/$(BOOT_IMG_NAME).elf -l
+
+build_all:
+	make build_ft2004_aarch32
+	make build_ft2004_aarch64
+	make build_d2000_aarch32
+	make build_d2000_aarch64

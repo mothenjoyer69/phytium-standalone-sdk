@@ -106,7 +106,7 @@ CONFIG_STACK_SIZE=0x1000
 #
 # Library Configuration
 #
-CONFIG_USE_LIBC=y
+CONFIG_USE_G_LIBC=y
 # end of Library Configuration
 
 #

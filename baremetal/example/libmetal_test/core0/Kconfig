@@ -44,8 +44,8 @@ mainmenu "Phytium Baremetal Configuration"
             hex "Wake up the function address from the core"
             default 0xa0100000
 		
-		select USE_AMP
-		select USE_LIBMETAL
+		#select USE_AMP
+		#select USE_LIBMETAL
 
 	endmenu
 endmenu

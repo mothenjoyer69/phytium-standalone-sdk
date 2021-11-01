@@ -5,7 +5,7 @@
 
 /*  Baremetal Configuration */
 
-#define CONFIG_TARGET_NAME "spi_test"
+#define CONFIG_TARGET_NAME "d2000_baremetal_a64"
 /* end of  Baremetal Configuration */
 
 /* Baremetal config */
@@ -15,7 +15,7 @@
 /* end of Baremetal config */
 /* end of Project Configuration */
 
-/* Board Setting */
+/* Platform Setting */
 
 /* Arch Configuration */
 
@@ -30,9 +30,9 @@
 
 /* Board Configuration */
 
-#define CONFIG_TARGET_F2000_4
+/* CONFIG_TARGET_F2000_4 is not set */
 /* CONFIG_TARGET_E2000 is not set */
-/* CONFIG_TARGET_D2000 is not set */
+#define CONFIG_TARGET_D2000
 /* end of Board Configuration */
 
 /* Components Configuration */
@@ -48,12 +48,7 @@
 /* CONFIG_USE_QSPI is not set */
 #define CONFIG_USE_GIC
 #define CONFIG_EBABLE_GICV3
-#define CONFIG_USE_SERIAL
-
-/* Usart Configuration */
-
-#define CONFIG_ENABLE_Pl011_UART
-/* end of Usart Configuration */
+/* CONFIG_USE_SERIAL is not set */
 #define CONFIG_USE_GPIO
 
 /* Gpio Configuration */
@@ -61,35 +56,31 @@
 #define CONFIG_ENABLE_F_GPIO
 /* end of Gpio Configuration */
 #define CONFIG_USE_IOMUX
-
-/* IOMUX Configuration */
-
 #define CONFIG_ENABLE_FIOMUX
-/* end of IOMUX Configuration */
 /* CONFIG_USE_ETH is not set */
 /* CONFIG_USE_CAN is not set */
 /* CONFIG_USE_I2C is not set */
 /* CONFIG_USE_TIMER is not set */
 /* CONFIG_USE_SDMMC is not set */
 /* CONFIG_USE_PCIE is not set */
+/* CONFIG_USE_WDT is not set */
 /* CONFIG_USE_DMA is not set */
+/* CONFIG_USE_NAND is not set */
 /* end of Components Configuration */
-/* end of Board Setting */
+/* end of Platform Setting */
 
 /* Building Option */
-
-#define CONFIG_ENVI_LINUX_X86_64
 
 /* Cross-Compiler Setting */
 
 #define CONFIG_COMPILER_NO_STD_STARUP
 /* CONFIG_USE_EXT_COMPILER is not set */
 /* end of Cross-Compiler Setting */
-#define CONFIG_LOG_VERBOS
+/* CONFIG_LOG_VERBOS is not set */
 /* CONFIG_LOG_DEBUG is not set */
 /* CONFIG_LOG_INFO is not set */
 /* CONFIG_LOG_WARN is not set */
-/* CONFIG_LOG_ERROR is not set */
+#define CONFIG_LOG_ERROR
 /* CONFIG_LOG_NONE is not set */
 
 /* Linker Options */
@@ -104,7 +95,7 @@
 #define CONFIG_LINK_SCRIPT_RAM
 #define CONFIG_RAM_START_UP_ADDR 0x81000000
 #define CONFIG_RAM_SIZE_MB 64
-#define CONFIG_HEAP_SIZE 0x0400
+#define CONFIG_HEAP_SIZE 0x04000
 #define CONFIG_STACK_TOP_ADDR 0x82000000
 /* end of Linker Options */
 /* end of Building Option */
@@ -112,6 +103,7 @@
 /* Library Configuration */
 
 #define CONFIG_USE_G_LIBC
+/* CONFIG_USE_NEW_LIBC is not set */
 /* end of Library Configuration */
 
 /* Third-Party Configuration */
@@ -119,6 +111,8 @@
 /* CONFIG_USE_LWIP is not set */
 /* CONFIG_USE_LETTER_SHELL is not set */
 /* CONFIG_USE_AMP is not set */
+/* CONFIG_USE_YAFFS2 is not set */
+/* CONFIG_USE_SDMMC_CMD is not set */
 /* end of Third-Party Configuration */
 
 #endif

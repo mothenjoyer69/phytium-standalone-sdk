@@ -42,3 +42,11 @@ clean: clean_core0 clean_core1
 boot: boot_core0 boot_core1
 config_amp_d2000_aarch64: config_amp_d2000_aarch64_core0 config_amp_d2000_aarch64_core1
 config_amp_d2000_aarch32: config_amp_d2000_aarch32_core0 config_amp_d2000_aarch32_core1
+
+rebuild_all:
+	$(MAKE) -C ./core0 config_ft2004_aarch32
+	$(MAKE) -C ./core0 setup
+	$(MAKE) -C ./core0 boot
+	$(MAKE) -C ./core1 config_ft2004_aarch32
+	$(MAKE) -C ./core1 setup
+	$(MAKE) -C ./core1 boot	

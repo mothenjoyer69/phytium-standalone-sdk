@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-08-27 16:10:29
- * @LastEditTime: 2021-09-26 16:25:50
+ * @LastEditTime: 2021-10-29 15:11:53
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -54,7 +54,7 @@ void LSUserShellLoop(void)
  * @msg: 获取上一条命令的执行返回值
  * @return {*}
  */
-int LSUserGetLastRet()
+int LSUserGetLastRet(void)
 {
     return shell.lastRet;
 }

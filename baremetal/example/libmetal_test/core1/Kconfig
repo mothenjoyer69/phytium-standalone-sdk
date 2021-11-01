@@ -18,8 +18,7 @@ mainmenu "Phytium Baremetal Configuration"
 		config SHM_BASE_ADDR
 			hex "Share memory address set"
 			default 0xc0000000
-
-		
+					
 	endmenu
 
 

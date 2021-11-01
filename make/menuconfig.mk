@@ -12,9 +12,13 @@
 # ----- ------     --------    --------------------------------------
 #
 
-.PHONY: menuconfig oldconfig alldefconfig savedefconfig lddefconfig genconfig
+.PHONY: menuconfig oldconfig alldefconfig savedefconfig lddefconfig genconfig setconfig ldconfig
 menuconfig:
 	$(STANDALONE_DIR)/lib/Kconfiglib/menuconfig.py
+	$(STANDALONE_DIR)/lib/Kconfiglib/genconfig.py
+
+setconfig:
+	$(STANDALONE_DIR)/lib/Kconfiglib/setconfig.py $(SETCONFIG_ARG)
 	$(STANDALONE_DIR)/lib/Kconfiglib/genconfig.py
 
 genconfig:
@@ -37,6 +41,11 @@ savedefconfig:
 lddefconfig:
 	cp $(STANDALONE_DIR)/configs/$(DEF_KCONFIG) ./$(KCONFIG_CONFIG) -f
 	@echo "get default configs at " $(STANDALONE_DIR)/configs/$(DEF_KCONFIG)
+
+ldconfig:
+	cp $(LDCONFIG_ARG) ./$(KCONFIG_CONFIG) -f
+	@echo "get configs at " $(LDCONFIG_ARG)
+	$(STANDALONE_DIR)/lib/Kconfiglib/genconfig.py
 
 # load default configs，then generate sdkconfig.h, and clean build targets
 # support platform

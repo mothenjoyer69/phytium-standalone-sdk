@@ -3,13 +3,13 @@
 
 /* Project Configuration */
 
-#define CONFIG_TARGET_NAME "d2000_baremetal_a64"
+#define CONFIG_TARGET_NAME "e2000_baremetal_a64"
 #define CONFIG_QSPI_READ_ID
 /* CONFIG_QSPI_READ_SR is not set */
 /* CONFIG_QSPI_READ_MEM is not set */
 /* end of Project Configuration */
 
-/* Board Setting */
+/* Platform Setting */
 
 /* Arch Configuration */
 
@@ -25,8 +25,8 @@
 /* Board Configuration */
 
 /* CONFIG_TARGET_F2000_4 is not set */
-/* CONFIG_TARGET_E2000 is not set */
-#define CONFIG_TARGET_D2000
+#define CONFIG_TARGET_E2000
+/* CONFIG_TARGET_D2000 is not set */
 /* end of Board Configuration */
 
 /* Components Configuration */
@@ -45,14 +45,13 @@
 /* CONFIG_USE_TIMER is not set */
 /* CONFIG_USE_SDMMC is not set */
 /* CONFIG_USE_PCIE is not set */
+/* CONFIG_USE_WDT is not set */
 /* CONFIG_USE_DMA is not set */
 /* CONFIG_USE_NAND is not set */
 /* end of Components Configuration */
-/* end of Board Setting */
+/* end of Platform Setting */
 
 /* Building Option */
-
-#define CONFIG_ENVI_LINUX_X86_64
 
 /* Cross-Compiler Setting */
 
@@ -78,7 +77,7 @@
 #define CONFIG_LINK_SCRIPT_RAM
 #define CONFIG_RAM_START_UP_ADDR 0x81000000
 #define CONFIG_RAM_SIZE_MB 64
-#define CONFIG_HEAP_SIZE 0x0400
+#define CONFIG_HEAP_SIZE 0x04000
 #define CONFIG_STACK_TOP_ADDR 0x82000000
 /* end of Linker Options */
 /* end of Building Option */
@@ -86,6 +85,7 @@
 /* Library Configuration */
 
 #define CONFIG_USE_G_LIBC
+/* CONFIG_USE_NEW_LIBC is not set */
 /* end of Library Configuration */
 
 /* Third-Party Configuration */
@@ -94,6 +94,7 @@
 /* CONFIG_USE_LETTER_SHELL is not set */
 /* CONFIG_USE_AMP is not set */
 /* CONFIG_USE_YAFFS2 is not set */
+/* CONFIG_USE_SDMMC_CMD is not set */
 /* end of Third-Party Configuration */
 
 #endif

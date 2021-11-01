@@ -88,7 +88,7 @@ data_loop:
     sub   w2, w2, #1
     cbnz  w2, 1b
 
-#ifdef CONFIG_USE_LIBC
+#ifdef CONFIG_USE_G_LIBC
     // Set up _fini and fini_array to be called at exit
     ldr x0, =__libc_fini_array
     bl  atexit
@@ -123,7 +123,7 @@ isb
 
 #endif
 
-#ifdef CONFIG_USE_LIBC
+#ifdef CONFIG_USE_G_LIBC
     // Set up the standard file handles
 #endif
 2:

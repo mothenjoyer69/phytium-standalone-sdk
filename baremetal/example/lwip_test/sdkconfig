@@ -2,26 +2,25 @@
 #
 # Project Configuration
 #
-CONFIG_TARGET_NAME="baremetal"
+CONFIG_TARGET_NAME="d2000_baremetal_a64"
 CONFIG_LWIP_POLL_TEST=y
 # CONFIG_LWIP_INTRRUPT_TEST is not set
 # end of Project Configuration
 
 #
-# Board Setting
+# Platform Setting
 #
 
 #
 # Arch Configuration
 #
-CONFIG_TARGET_ARMV8_AARCH32=y
-# CONFIG_TARGET_ARMV8_AARCH64 is not set
+# CONFIG_TARGET_ARMV8_AARCH32 is not set
+CONFIG_TARGET_ARMV8_AARCH64=y
 # CONFIG_TARGET_ARMV7 is not set
 CONFIG_USE_CACHE=y
 CONFIG_USE_L3CACHE=y
 CONFIG_USE_MMU=y
 CONFIG_USE_SYS_TICK=y
-CONFIG_USE_AARCH64_L1_TO_AARCH32=y
 # end of Arch Configuration
 
 #
@@ -39,14 +38,7 @@ CONFIG_TARGET_D2000=y
 # CONFIG_USE_QSPI is not set
 CONFIG_USE_GIC=y
 CONFIG_EBABLE_GICV3=y
-CONFIG_USE_SERIAL=y
-
-#
-# Usart Configuration
-#
-CONFIG_ENABLE_Pl011_UART=y
-# end of Usart Configuration
-
+# CONFIG_USE_SERIAL is not set
 # CONFIG_USE_GPIO is not set
 # CONFIG_USE_IOMUX is not set
 CONFIG_USE_ETH=y
@@ -74,12 +66,11 @@ CONFIG_F_GMAC_PHY_AR803X=y
 # CONFIG_USE_DMA is not set
 # CONFIG_USE_NAND is not set
 # end of Components Configuration
-# end of Board Setting
+# end of Platform Setting
 
 #
 # Building Option
 #
-CONFIG_ENVI_LINUX_X86_64=y
 
 #
 # Cross-Compiler Setting
@@ -91,15 +82,15 @@ CONFIG_COMPILER_NO_STD_STARUP=y
 # CONFIG_LOG_VERBOS is not set
 # CONFIG_LOG_DEBUG is not set
 # CONFIG_LOG_INFO is not set
-CONFIG_LOG_WARN=y
-# CONFIG_LOG_ERROR is not set
+# CONFIG_LOG_WARN is not set
+CONFIG_LOG_ERROR=y
 # CONFIG_LOG_NONE is not set
 
 #
 # Linker Options
 #
-CONFIG_AARCH32_RAM_LD=y
-# CONFIG_AARCH64_RAM_LD is not set
+# CONFIG_AARCH32_RAM_LD is not set
+CONFIG_AARCH64_RAM_LD=y
 # CONFIG_QEMU_AARCH32_RAM_LD is not set
 # CONFIG_USER_DEFINED_LD is not set
 CONFIG_LINK_SCRIPT_ROM=y
@@ -108,8 +99,8 @@ CONFIG_ROM_SIZE_MB=1
 CONFIG_LINK_SCRIPT_RAM=y
 CONFIG_RAM_START_UP_ADDR=0x81000000
 CONFIG_RAM_SIZE_MB=64
-CONFIG_HEAP_SIZE=0x0400
-CONFIG_STACK_SIZE=0x1000
+CONFIG_HEAP_SIZE=0x04000
+CONFIG_STACK_TOP_ADDR=0x82000000
 # end of Linker Options
 # end of Building Option
 
@@ -117,6 +108,7 @@ CONFIG_STACK_SIZE=0x1000
 # Library Configuration
 #
 CONFIG_USE_G_LIBC=y
+# CONFIG_USE_NEW_LIBC is not set
 # end of Library Configuration
 
 #

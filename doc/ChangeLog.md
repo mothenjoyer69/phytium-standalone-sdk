@@ -1,3 +1,37 @@
+# Phytium Standalone SDK v0.1.8 ChangeLog
+
+Change Log since v0.1.7, 2021.11.1
+
+## example
+
+- add i2c eeprom example
+- add i2c slave example
+
+## driver
+
+- re-construct i2c drivers
+- support i2c slave
+
+## tools
+
+- add test utility to build example images for all supported platform
+
+## script
+
+- add build_all.mk to support test utility
+- support make ldconfig and make setconfig
+
+## doc
+
+- add i2c driver api refernce 
+- add i2c slave & i2c eeprom readme
+- add driver template
+- add more design figure *.dio
+
+## bug-fix
+
+- fix CONFIG_USE_LIBC bug, which is converted to CONFIG_USE_G_LIBC in all example
+
 # Phytium Standalone SDK v0.1.7 ChangeLog
 
 Change Log since v0.1.6, 2021.10.20

@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-08-27 10:37:27
- * @LastEditTime: 2021-09-07 08:39:52
+ * @LastEditTime: 2021-10-29 09:12:19
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -126,5 +126,6 @@ bootelf -p 0x90100000
 ><font size="1">记录例程的重大修改记录，标明修改发生的版本号 </font><br />
 
 - 2021-09-07 ：v0.1.0 添加example
+- 2021-10-29 : v0.1.8 修改makefile
 
 
