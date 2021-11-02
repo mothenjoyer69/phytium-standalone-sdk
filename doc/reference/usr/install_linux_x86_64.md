@@ -24,7 +24,7 @@ Linux x86_64安装包集成了，
 
 ## 1.1 获取SDK的开发环境
 
-- [Linux x86_64](https://pan.baidu.com/s/1uUrXUC90RA1PvGnSGAaMwA )
+- [Linux x86_64](https://pan.baidu.com/s/1KsGcHoqOJ8nv4G1G-L5gtQ  )
 
 >提取码：LX64
 

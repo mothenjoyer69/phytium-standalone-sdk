@@ -92,6 +92,7 @@
 
 - 参考[使用说明](./doc/reference/usr/usage.md), 新建Phytium Standalone SDK的应用工程，与开发板建立连接
 
+- 参考[例程](./baremetal/example)，开始使用SDK
 
 ---
 
@@ -162,8 +163,9 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 
 ## 4. API指南
 
-### 4.1 [I2C](./doc/reference/driver/i2c.md)
+### 4.1 [FI2C](./doc/reference/driver/fi2c.md)
 
+### 4.2 [FPL011](./doc/reference/driver/fpl011.md)
 ---
 
 ## 5. 贡献方法

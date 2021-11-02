@@ -25,7 +25,7 @@ Windows 10 SDK开发环境集成了，
 
 ## 1.1 获取SDK的开发环境
 
-- [Windows10](https://pan.baidu.com/s/1jWtM6EkOJUef6erTpbUajw ) 
+- [Windows10](https://pan.baidu.com/s/1V96isNcPq4F7nKi3_8GoGg) 
 >提取码：WX64
 
 - Windows环境下可以用通用的unzip工具解压，如7zip和winrar

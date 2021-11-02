@@ -25,7 +25,7 @@ Linux arm aarch64安装包集成了，
 
 ## 1.1 获取SDK的开发环境
 
-- [Linux arm aarch64](https://pan.baidu.com/s/1BvhvWhk3-jx8tAcwrK8Xdw )
+- [Linux arm aarch64](https://pan.baidu.com/s/1lQC4n8wRDSLAMTXvzPn98g)
 
 > 提取码：LA64
 
