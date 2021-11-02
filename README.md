@@ -1,6 +1,6 @@
 # Phytium-Standalone-SDK
 
-**v0.1.8** [ReleaseNote](./doc/ChangeLog.md)
+**v0.1.9** [ReleaseNote](./doc/ChangeLog.md)
 
 ---
 

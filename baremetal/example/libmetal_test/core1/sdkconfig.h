@@ -26,7 +26,7 @@
 #define CONFIG_TARGET_ARMV8_AARCH64
 /* CONFIG_TARGET_ARMV7 is not set */
 #define CONFIG_USE_CACHE
-#define CONFIG_USE_L3CACHE
+/* CONFIG_USE_L3CACHE is not set */
 #define CONFIG_USE_MMU
 /* CONFIG_USE_SYS_TICK is not set */
 /* end of Arch Configuration */
@@ -44,7 +44,12 @@
 /* CONFIG_USE_QSPI is not set */
 #define CONFIG_USE_GIC
 #define CONFIG_EBABLE_GICV3
-/* CONFIG_USE_SERIAL is not set */
+#define CONFIG_USE_SERIAL
+
+/* Usart Configuration */
+
+#define CONFIG_ENABLE_Pl011_UART
+/* end of Usart Configuration */
 /* CONFIG_USE_GPIO is not set */
 /* CONFIG_USE_IOMUX is not set */
 /* CONFIG_USE_ETH is not set */
@@ -63,14 +68,14 @@
 
 /* Cross-Compiler Setting */
 
-#define CONFIG_COMPILER_NO_STD_STARUP
+/* CONFIG_COMPILER_NO_STD_STARUP is not set */
 /* CONFIG_USE_EXT_COMPILER is not set */
 /* end of Cross-Compiler Setting */
-/* CONFIG_LOG_VERBOS is not set */
+#define CONFIG_LOG_VERBOS
 /* CONFIG_LOG_DEBUG is not set */
 /* CONFIG_LOG_INFO is not set */
 /* CONFIG_LOG_WARN is not set */
-#define CONFIG_LOG_ERROR
+/* CONFIG_LOG_ERROR is not set */
 /* CONFIG_LOG_NONE is not set */
 
 /* Linker Options */

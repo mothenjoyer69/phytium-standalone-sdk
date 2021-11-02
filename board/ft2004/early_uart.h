@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2021-09-08 13:29:22
- * @LastEditTime: 2021-10-14 15:41:26
+ * @LastEditTime: 2021-10-19 11:00:41
  * @LastEditors: Please set LastEditors
  * @Description: In User Settings Edit
  * @FilePath: \phytium-standalone-sdk\board\ft2004\early_uart.h
@@ -20,14 +20,8 @@ extern "C"
 #include "sdkconfig.h"
 #include "parameters.h"
 
-#ifdef CONFIG_TARGET_EARY_UART0
-#define EARLY_UART_BASE         FT_UART0_BASE_ADDR
-#define EARLY_UART_IRQ_NUM      FT_UART0_IRQ_NUMa
-#else
-#define EARLY_UART_BASE         FT_UART1_BASE_ADDR
-#define EARLY_UART_IRQ_NUM      FT_UART1_IRQ_NUM
-#endif // CONFIG_TARGET_EARY_UART1
-
+#define EARLY_UART_BASE         FUART1_BASE_ADDR
+#define EARLY_UART_IRQ_NUM      FUART1_IRQ_NUM
 
 #define EARLY_UART_UARTDR       (EARLY_UART_BASE + 0x0)  /* UART 数据寄存器地址 */
 #define EARLY_UART_UARTFR       (EARLY_UART_BASE + 0x18) /* UART 状态寄存器地址 */

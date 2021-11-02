@@ -30,7 +30,6 @@ void InterruptInit(u32 gic_dist_base, u32 gic_irq_start)
     u32 gic_irq_start;
 
     /* initialize vector table */
-    // rt_hw_vector_init();
 
     /* initialize exceptions table */
     memset(isr_table, 0x00, sizeof(isr_table));

@@ -8,7 +8,6 @@
 #
 CONFIG_TARGET_NAME="libmetal_core0"
 CONFIG_SHM_BASE_ADDR=0xc0000000
-CONFIG_RPU_CORE_IPI_MASK=0x2
 # end of  Baremetal Configuration
 
 #
@@ -23,7 +22,7 @@ CONFIG_TARGET_CPU_FUNCATION_ADDR=0xa0100000
 # end of Project Configuration
 
 #
-# Board Setting
+# Platform Setting
 #
 
 #
@@ -33,7 +32,7 @@ CONFIG_TARGET_ARMV8_AARCH32=y
 # CONFIG_TARGET_ARMV8_AARCH64 is not set
 # CONFIG_TARGET_ARMV7 is not set
 CONFIG_USE_CACHE=y
-CONFIG_USE_L3CACHE=y
+# CONFIG_USE_L3CACHE is not set
 CONFIG_USE_MMU=y
 # CONFIG_USE_SYS_TICK is not set
 CONFIG_USE_AARCH64_L1_TO_AARCH32=y
@@ -70,14 +69,15 @@ CONFIG_ENABLE_Pl011_UART=y
 # CONFIG_USE_TIMER is not set
 # CONFIG_USE_SDMMC is not set
 # CONFIG_USE_PCIE is not set
+# CONFIG_USE_WDT is not set
 # CONFIG_USE_DMA is not set
+# CONFIG_USE_NAND is not set
 # end of Components Configuration
-# end of Board Setting
+# end of Platform Setting
 
 #
 # Building Option
 #
-CONFIG_ENVI_LINUX_X86_64=y
 
 #
 # Cross-Compiler Setting
@@ -115,6 +115,7 @@ CONFIG_STACK_SIZE=0x100000
 # Library Configuration
 #
 CONFIG_USE_G_LIBC=y
+# CONFIG_USE_NEW_LIBC is not set
 # end of Library Configuration
 
 #
@@ -131,4 +132,6 @@ CONFIG_LS_PL011_UART=y
 
 CONFIG_USE_AMP=y
 CONFIG_USE_LIBMETAL=y
+# CONFIG_USE_YAFFS2 is not set
+# CONFIG_USE_SDMMC_CMD is not set
 # end of Third-Party Configuration

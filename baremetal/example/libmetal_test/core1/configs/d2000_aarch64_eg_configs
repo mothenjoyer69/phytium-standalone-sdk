@@ -31,7 +31,7 @@ CONFIG_TARGET_CPU_ID=1
 CONFIG_TARGET_ARMV8_AARCH64=y
 # CONFIG_TARGET_ARMV7 is not set
 CONFIG_USE_CACHE=y
-CONFIG_USE_L3CACHE=y
+# CONFIG_USE_L3CACHE is not set
 CONFIG_USE_MMU=y
 # CONFIG_USE_SYS_TICK is not set
 # end of Arch Configuration
@@ -51,7 +51,14 @@ CONFIG_TARGET_D2000=y
 # CONFIG_USE_QSPI is not set
 CONFIG_USE_GIC=y
 CONFIG_EBABLE_GICV3=y
-# CONFIG_USE_SERIAL is not set
+CONFIG_USE_SERIAL=y
+
+#
+# Usart Configuration
+#
+CONFIG_ENABLE_Pl011_UART=y
+# end of Usart Configuration
+
 # CONFIG_USE_GPIO is not set
 # CONFIG_USE_IOMUX is not set
 # CONFIG_USE_ETH is not set
@@ -73,15 +80,15 @@ CONFIG_EBABLE_GICV3=y
 #
 # Cross-Compiler Setting
 #
-CONFIG_COMPILER_NO_STD_STARUP=y
+# CONFIG_COMPILER_NO_STD_STARUP is not set
 # CONFIG_USE_EXT_COMPILER is not set
 # end of Cross-Compiler Setting
 
-# CONFIG_LOG_VERBOS is not set
+CONFIG_LOG_VERBOS=y
 # CONFIG_LOG_DEBUG is not set
 # CONFIG_LOG_INFO is not set
 # CONFIG_LOG_WARN is not set
-CONFIG_LOG_ERROR=y
+# CONFIG_LOG_ERROR is not set
 # CONFIG_LOG_NONE is not set
 
 #

@@ -178,10 +178,17 @@
                 "f_sdmmc_hw.h": "c",
                 "sdio_app.h": "c",
                 "f_sdio_hw.h": "c",
+                "time.h": "c",
+                "errno.h": "c",
+                "smp.h": "c",
+                "fpl011.h": "c",
+                "uart_test.h": "c",
+                "f_sdio_hw.h": "c",
                 "fi2c.h": "c",
                 "i2c_eeprom_example.h": "c",
                 "fi2c_hw.h": "c",
                 "fi2c_eeprom_example.h": "c",
                 "fi2c_slave_example.h": "c"
+                "aarch32.h": "c"
         }
 }

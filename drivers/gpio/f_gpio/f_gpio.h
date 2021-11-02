@@ -23,7 +23,7 @@ extern "C"
 #include "parameters.h"
 #include "ft_assert.h"
 
-    // #define ERR_INPUT_BAUD_NO_SUPPORT FT_CODE_ERR(ErrModBsp, ErrBspGpio, 0x1u)
+    // #define FPL011_ERROR_PARAM FT_CODE_ERR(ErrModBsp, ErrBspGpio, 0x1u)
 
 #define F_GPIO_DIRECTION_INPUT 0
 #define F_GPIO_DIRECTION_OUTPUT 1

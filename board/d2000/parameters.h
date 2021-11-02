@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-08-04 11:17:12
- * @LastEditTime: 2021-09-14 14:35:50
+ * @LastEditTime: 2021-10-26 14:44:32
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -18,6 +18,8 @@
 extern "C"
 {
 #endif
+
+#include "ft_types.h"
 
 #define CORE0_AFF 0x0 /* it's parameters from ft2000-4, @pending_to_comfirm */
 #define CORE1_AFF 0x1
@@ -76,32 +78,32 @@ extern "C"
     /* UART */
     enum
     {
-        FT_UART0_ID = 0,
-        FT_UART1_ID,
-        FT_UART2_ID,
-        FT_UART3_ID,
+        FUART0_ID = 0,
+        FUART1_ID,
+        FUART2_ID,
+        FUART3_ID,
 
-        FT_UART_NUM
+        FUART_NUM
     };
 
-#define FT_UART0_IRQ_NUM 38
-#define FT_UART0_BASE_ADDR 0x28000000
-#define FT_UART0_CLK_FREQ_HZ 48000000
+#define FUART0_IRQ_NUM 38
+#define FUART0_BASE_ADDR 0x28000000
+#define FUART0_CLK_FREQ_HZ 48000000
 
-#define FT_UART1_IRQ_NUM 39
-#define FT_UART1_BASE_ADDR 0x28001000
-#define FT_UART1_CLK_FREQ_HZ 48000000
+#define FUART1_IRQ_NUM 39
+#define FUART1_BASE_ADDR 0x28001000
+#define FUART1_CLK_FREQ_HZ 48000000
 
-#define FT_UART2_IRQ_NUM 40
-#define FT_UART2_BASE_ADDR 0x28002000
-#define FT_UART2_CLK_FREQ_HZ 48000000
+#define FUART2_IRQ_NUM 40
+#define FUART2_BASE_ADDR 0x28002000
+#define FUART2_CLK_FREQ_HZ 48000000
 
-#define FT_UART3_IRQ_NUM 41
-#define FT_UART3_BASE_ADDR 0x28003000
-#define FT_UART3_CLK_FREQ_HZ 48000000
+#define FUART3_IRQ_NUM 41
+#define FUART3_BASE_ADDR 0x28003000
+#define FUART3_CLK_FREQ_HZ 48000000
 
-#define FT_STDOUT_BASE_ADDR FT_UART1_BASE_ADDR
-#define FT_STDIN_BASE_ADDR FT_UART1_BASE_ADDR
+#define FT_STDOUT_BASE_ADDR FUART1_BASE_ADDR
+#define FT_STDIN_BASE_ADDR FUART1_BASE_ADDR
 
     /* QSPI */
     enum

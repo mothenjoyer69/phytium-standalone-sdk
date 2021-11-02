@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-08-06 08:07:52
- * @LastEditTime: 2021-10-15 17:19:40
+ * @LastEditTime: 2021-10-26 17:02:33
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -23,13 +23,10 @@ extern "C"
 #include "kernel.h"
 #include "parameters.h"
 
-#ifdef CONFIG_TARGET_EARY_UART0
-#define EARLY_UART_BASE         FT_UART0_BASE_ADDR 
-#define EARLY_UART_IRQ_NUM      FT_UART0_IRQ_NUMa
-#else
-#define EARLY_UART_BASE         FT_UART1_BASE_ADDR
-#define EARLY_UART_IRQ_NUM      FT_UART1_IRQ_NUM
-#endif // CONFIG_TARGET_EARY_UART1
+
+#define EARLY_UART_BASE         FUART1_BASE_ADDR
+#define EARLY_UART_IRQ_NUM      FUART1_IRQ_NUM
+
 
 #define EARLY_UART_UARTDR       (EARLY_UART_BASE + 0x0)  /* UART 数据寄存器地址 */
 #define EARLY_UART_UARTFR       (EARLY_UART_BASE + 0x18) /* UART 状态寄存器地址 */

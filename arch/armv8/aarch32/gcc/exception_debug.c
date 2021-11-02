@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-07-06 08:08:20
- * @LastEditTime: 2021-09-18 15:25:17
+ * @LastEditTime: 2021-10-26 10:25:36
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -18,67 +18,14 @@
 //#define EXCEPTION_DEBUG_ON
 #define NO_PRINTF
 
-void FiqDebug()
-{
-#ifdef EXCEPTION_DEBUG_ON
-    printf("fiq abort\r\n");
-#endif
-}
 
-void UdfDebug()
-{
-#ifdef EXCEPTION_DEBUG_ON
-    printf("undefine abort\r\n");
-#endif
-}
-
-void SwiDebug()
-{
-#ifdef EXCEPTION_DEBUG_ON
-    printf("software irq abort\r\n");
-#endif
-}
-
-void PrfDebug()
-{
-#ifdef EXCEPTION_DEBUG_ON
-    printf("prefetch abort\r\n");
-#endif
-}
-
-void DatDebug()
-{
-#ifdef EXCEPTION_DEBUG_ON
-    printf("data abort\r\n");
-#endif
-}
 
 extern void OutByte(s8 byte);
-void TraceDebug()
-{
-#ifdef NO_PRINTF
-    OutByte('0');
-#else
-    printf("stub \r\n");
-#endif
-}
 
-void TraceDebug1()
-{
-#ifdef NO_PRINTF
-    OutByte('1');
-#else
-    printf("stub 1\r\n");
-#endif
-}
 
-void TraceDebug2()
+void PrintLr(u32 lr)
 {
-#ifdef NO_PRINTF
-    OutByte('2');
-#else
-    printf("stub 1\r\n");
-#endif
+    printf("lr is %x \r\n",lr);
 }
 
 void TraceSctrl()

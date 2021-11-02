@@ -89,7 +89,7 @@
 #define CONFIG_LINK_SCRIPT_RAM
 #define CONFIG_RAM_START_UP_ADDR 0x81000000
 #define CONFIG_RAM_SIZE_MB 64
-#define CONFIG_HEAP_SIZE 0x0400
+#define CONFIG_HEAP_SIZE 0x04000
 #define CONFIG_STACK_SIZE 0x1000
 /* end of Linker Options */
 /* end of Building Option */

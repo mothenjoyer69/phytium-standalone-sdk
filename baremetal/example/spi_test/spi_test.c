@@ -1,4 +1,17 @@
 /*
+ * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ *  
+ * SPDX-License-Identifier: Apache-2.0.
+ * 
+ * @Date: 2021-10-14 19:30:11
+ * @LastEditTime: 2021-10-27 14:12:00
+ * @Description:  This files is for 
+ * 
+ * @Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
+ */
+/*
  * @[H]:  Copyright (c) 2021 Phytium Information Technology, Inc. 
  * 
  *  SPDX-License-Identifier: Apache-2.0. 
@@ -17,7 +30,6 @@
 #include "parameters.h"
 #include "ft_debug.h"
 #include "interrupt.h"
-// #include "gicv3.h"
 #include "generic_timer.h"
 #include "sdkconfig.h"
 

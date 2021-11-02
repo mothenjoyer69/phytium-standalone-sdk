@@ -1,3 +1,26 @@
+# Phytium Standalone SDK v0.1.9 ChangeLog
+
+Change Log since v0.1.8, 2021.11.1
+
+## example
+
+- add uart test example
+
+## driver
+
+- re-construct uart fpl011 drivers
+
+## doc
+
+- add fpl011 driver api refernce
+- add uart test readme
+
+## arch
+
+- add L3 cache disable
+- modify the savefloatRegister location
+- add 
+
 # Phytium Standalone SDK v0.1.8 ChangeLog
 
 Change Log since v0.1.7, 2021.11.1

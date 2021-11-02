@@ -19,3 +19,4 @@ include $(STANDALONE_SDK_ROOT)/make/build_baremetal.mk
 boot:
 	make
 	cp ./$(CONFIG_TARGET_NAME).elf $(USR_BOOT_DIR)/$(BOOT_IMG_NAME).elf
+	cp ./$(CONFIG_TARGET_NAME).bin $(USR_BOOT_DIR)/$(BOOT_IMG_NAME).bin

@@ -1,0 +1,56 @@
+mainmenu "Phytium Baremetal Configuration"
+
+menu "Project Configuration"
+	config TARGET_NAME
+		string "Build Target Name"
+		default "baremetal"
+		help
+			Build Target name for the demo
+	
+	choice TEST_UART_ID
+		prompt "Select UART driver to be initialized"
+		default TARGET_UART1_ID
+		help
+			Select target to be initialized
+		config TARGET_UART1_ID
+			bool "Uart1 id"
+		config TARGET_UART0_ID
+			bool "Uart0 id"
+	endchoice # BUILD_TARGET_ARCH_TYPE	
+
+	config TEST_UART_BAUDRATE
+		int "Uart baudrate select"
+		default "115200"
+		help
+			Assign uart baudrate in this example  
+
+	config TEST_UART_DATA_BIT_LENGTH
+		int "Number of data bits"
+		default "8"
+		help
+			Target data bits has to be between 8 and 5
+
+	choice TEST_UART_PARITY
+		prompt "Select UART parity to be initialized"
+		default TARGET_UART_NO_PARITY
+		help
+			Select target to be initialized
+		config TARGET_UART_NO_PARITY
+			bool "No parity"
+		config TARGET_UART_EVEN_PARITY
+			bool "Even parity"
+		config TARGET_UART_ODD_PARITY
+			bool "Odd parity"
+	endchoice # BUILD_TARGET_ARCH_TYPE	
+
+
+	config TEST_UART_STOP_BIT_LENGTH
+		int "Number of stop bits"
+		default "1"
+		help
+			Target stop bits has to be between 2 and 1
+
+
+endmenu
+
+source "$(STANDALONE_SDK_ROOT)/Kconfig"

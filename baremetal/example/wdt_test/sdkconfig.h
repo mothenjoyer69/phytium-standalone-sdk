@@ -102,6 +102,7 @@
 /* CONFIG_USE_LETTER_SHELL is not set */
 /* CONFIG_USE_AMP is not set */
 /* CONFIG_USE_YAFFS2 is not set */
+/* CONFIG_USE_SDMMC_CMD is not set */
 /* end of Third-Party Configuration */
 
 #endif

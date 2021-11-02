@@ -106,6 +106,7 @@
     tftpboot f1000000 libmetal_core1.elf  /* 通过tftp通信,将例程中core1 elf 拷贝至内存中 */
     bootelf -p f0000000                   /* 加载core0 代码 */
 ```
+
 ```
 setenv ipaddr 192.168.4.20
 setenv serverip 192.168.4.50

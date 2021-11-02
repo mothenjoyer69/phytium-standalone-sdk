@@ -73,8 +73,8 @@ endif #CONFIG_USE_QSPI
 
 # usart
 ifdef CONFIG_ENABLE_Pl011_UART
-	SRC_DIR += $(CUR_DIR)/drivers/serial/pl011_uart
-	INC_DIR += $(CUR_DIR)/drivers/serial/pl011_uart
+	SRC_DIR += $(CUR_DIR)/drivers/serial/fpl011
+	INC_DIR += $(CUR_DIR)/drivers/serial/fpl011
 endif #CONFIG_ENABLE_Pl011_UART
 
 # gpio

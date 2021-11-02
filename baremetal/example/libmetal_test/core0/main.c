@@ -4,7 +4,7 @@
  *  SPDX-License-Identifier: Apache-2.0. 
  * 
  * @Date: 2021-08-31 09:56:32
- * @LastEditTime: 2021-09-07 09:10:38
+ * @LastEditTime: 2021-10-29 09:42:45
  * @Description:  Description of file
  * @Modify History: 
  * * * Ver   Who        Date         Changes
@@ -40,11 +40,14 @@ static int LibmetalApu(int argc, char *argv[])
 SHELL_EXPORT_CMD(SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN), LibmetalApu, LibmetalApu, LibmetalApu);
 
 
+
+
+
 int main(void)
 {
     s32 ret ;
     ret = SysInit() ;
-    if(ret)
+    if (ret)
     {
         LIBMETAL_MAIN_DEBUG_E("Failed to initialize system.\n");
 		return ret;

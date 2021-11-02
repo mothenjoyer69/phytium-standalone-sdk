@@ -16,7 +16,7 @@
 #define CONFIG_TARGET_ARMV8_AARCH64
 /* CONFIG_TARGET_ARMV7 is not set */
 #define CONFIG_USE_CACHE
-#define CONFIG_USE_L3CACHE
+/* CONFIG_USE_L3CACHE is not set */
 #define CONFIG_USE_MMU
 #define CONFIG_USE_SYS_TICK
 /* end of Arch Configuration */

@@ -4,7 +4,7 @@
  *  SPDX-License-Identifier: Apache-2.0. 
  * 
  * @Date: 2021-07-22 17:48:18
- * @LastEditTime: 2021-07-22 17:50:25
+ * @LastEditTime: 2021-10-19 13:23:36
  * @Description:  Description of file
  * @Modify History: 
  * * * Ver   Who        Date         Changes
@@ -14,20 +14,15 @@
 #include "f_xmac.h"
 #include "parameters.h"
 
-extern FXmacConfig FXmacConfigTable[FT_UART_NUM];
+extern FXmacConfig FXmacConfigTable[FT_XMAC_NUM];
 
-/**
- * @name: Ft_Uart_LookupConfig
- * @msg:  
- * @param {u32} instance_id 
- * @return {*}
- */
+
 FXmacConfig *FXmacLookupConfig(u32 instance_id)
 {
     FXmacConfig *cfg_ptr = NULL;
     u32 index;
 
-    for (index = 0; index < (u32)FT_UART_NUM; index++)
+    for (index = 0; index < (u32)FT_XMAC_NUM; index++)
     {
         if (FXmacConfigTable[index].instance_id == instance_id)
         {

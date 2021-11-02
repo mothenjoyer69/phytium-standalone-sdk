@@ -16,12 +16,7 @@
 
 extern FGpioConfig f_gpio_config[F_GPIO_GROUP_NUM];
 
-/**
- * @name: Ft_Uart_LookupConfig
- * @msg:  
- * @param {u32} instance_id 
- * @return {*}
- */
+
 FGpioConfig *FGpioLookupConfig(u32 instance_id)
 {
     FGpioConfig *ptr = NULL;

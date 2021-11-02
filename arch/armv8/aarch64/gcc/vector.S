@@ -89,6 +89,9 @@
 .endm
 
 .macro build_trapframe exc_type
+
+	savefloatregister
+
 	/*
 	 * store generic registers from (x29,x30) pair to (x1,x2) pair.
 	 */
@@ -107,8 +110,6 @@
 	stp	x5, x6, [sp, #-16]!
 	stp	x3, x4, [sp, #-16]!
 	stp	x1, x2, [sp, #-16]!
-
-	savefloatregister
 
 	/*
 	 * Store (spsr, x0)
@@ -169,7 +170,7 @@
 	ldp	x21, x0, [sp], #16
 	msr	spsr_el1, x21
 
-	restorefloatregister
+
 
 	/*
 	 * Restore generic registers from (x29,x30) pair to (x1,x2) pair.
@@ -189,6 +190,8 @@
 	ldp	x25, x26, [sp], #16
 	ldp	x27, x28, [sp], #16
 	ldp	x29, x30, [sp], #16
+
+	restorefloatregister
 
 	eret
 .endm

@@ -16,12 +16,7 @@
 
 extern FPcieConfig FPcieConfigTable[FT_PCIE_NUM];
 
-/**
- * @name: Ft_Uart_LookupConfig
- * @msg:  
- * @param {u32} instance_id 
- * @return {*}
- */
+
 FPcieConfig *FPcieLookupConfig(u32 instance_id)
 {
     FPcieConfig *ptr = NULL;

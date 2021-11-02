@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-06-25 14:31:02
- * @LastEditTime: 2021-09-02 10:50:49
+ * @LastEditTime: 2021-10-21 09:33:31
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -33,8 +33,6 @@ struct IrqDesc
 
 #define IRQ_MODE_TRIG_LEVEL (0x00) /* Trigger: level triggered interrupt */
 #define IRQ_MODE_TRIG_EDGE (0x01)  /* Trigger: edge triggered interrupt */
-
-void rt_hw_vector_init(void);
 
 void InterruptInit(u32 gic_dist_base, u32 gic_irq_start);
 void InterruptMask(int vector);

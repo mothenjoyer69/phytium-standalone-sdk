@@ -16,12 +16,7 @@
 
 extern FGdmaConfig fgdma_configtable[FGDMA_NUM];
 
-/**
- * @name: Ft_Uart_LookupConfig
- * @msg:  
- * @param {u32} instance_id 
- * @return {*}
- */
+
 FGdmaConfig *FGdmaLookupConfig(u32 instance_id)
 {
     FGdmaConfig *ptr = NULL;

@@ -50,42 +50,46 @@ system_vectors:
 .arm
 .weak IRQ_Handler
 .type IRQ_Handler, %function
-@.global IRQ_Handler
+.global IRQ_Handler
 IRQ_Handler: /* 0x18 IRQ */
-    push    {lr}                         /* Save return address+4                                */
-    push    {r0-r3, r12}                 /* Push caller save registers                           */
+    stmdb	sp!,{r0-r3,r12,lr}		/* state save from compiled code*/
+    vpush {d0-d7}
+    vpush {d16-d31}
+    vmrs r1, FPSCR
+    push {r1}
+    vmrs r1, FPEXC
+    push {r1}
 
     mrs     r0, spsr                     /* Save SPRS to allow interrupt reentry                 */
     push    {r0}
     
-    /* Get GIC base address  MRC   P15, 4, r1, C15, C0, 0  */
     //<! get iar 
     mrc p15, 0, r0, c12, c12, 0
     isb
 
-    push    {r0, r1}
-
     cps     #0x13                        /* Change to Supervisor mode to allow interrupt reentry */
-    
     push    {lr}                         /* Save Supervisor lr                                   */
-   
-    ldr     r2, =SystemIrqHandler
-    blx     r2                           /*  b irq_debug Call SystemIrqHandler with param GCC                 */
+
+    bl SystemIrqHandler
 
     pop     {lr}
-
     cps     #0x12                        /* Back to IRQ mode                                     */
-
-    pop     {r0, r1}
 
     pop     {r0}
     msr     spsr_cxsf, r0
 
-    pop     {r0-r3, r12}
-    pop     {lr}
-    subs    pc, lr, #4    
-    .size IRQ_Handler, . - IRQ_Handler
+    pop 	{r1}
+	vmsr    FPEXC, r1
+	pop 	{r1}
+	vmsr    FPSCR, r1
+	vpop    {d16-d31}
+	vpop    {d0-d7}
 
+	ldmia	sp!,{r0-r3,r12,lr}		/* state restore from compiled code */
+
+	subs	pc, lr, #4			/* adjust return */
+
+    .size IRQ_Handler, . - IRQ_Handler
 
 .global Abort_Exception
 Abort_Exception:

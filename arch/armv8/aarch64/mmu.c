@@ -3,6 +3,7 @@
 #include "ft_assert.h"
 #include <kernel.h>
 #include "mmu.h"
+#include "sdkconfig.h"
 
 #define assert FT_ASSERTNONERETURN
 /******************************
@@ -347,6 +348,7 @@ static void EnableMmuEl1()
 	/* Ensure these changes are seen before MMU is enabled */
 	ISB();
 }
+
 
 /* ARM MMU Driver Initial Setup */
 

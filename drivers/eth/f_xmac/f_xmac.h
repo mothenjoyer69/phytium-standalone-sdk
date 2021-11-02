@@ -40,32 +40,32 @@
  */
 
 #define FXMAC_PROMISC_OPTION 0x00000001U
-/**< Accept all incoming packets.
+/* Accept all incoming packets.
  *   This option defaults to disabled (cleared) */
 
 #define FXMAC_FRAME1536_OPTION 0x00000002U
-/**< Frame larger than 1516 support for Tx & Rx.x
+/* Frame larger than 1516 support for Tx & Rx.x
  *   This option defaults to disabled (cleared) */
 
 #define FXMAC_VLAN_OPTION 0x00000004U
-/**< VLAN Rx & Tx frame support.
+/* VLAN Rx & Tx frame support.
  *   This option defaults to disabled (cleared) */
 
 #define FXMAC_FLOW_CONTROL_OPTION 0x00000010U
-/**< Enable recognition of flow control frames on Rx
+/* Enable recognition of flow control frames on Rx
  *   This option defaults to enabled (set) */
 
 #define FXMAC_FCS_STRIP_OPTION 0x00000020U
-/**< Strip FCS and PAD from incoming frames. Note: PAD from VLAN frames is not
+/* Strip FCS and PAD from incoming frames. Note: PAD from VLAN frames is not
  *   stripped.
  *   This option defaults to enabled (set) */
 
 #define FXMAC_FCS_INSERT_OPTION 0x00000040U
-/**< Generate FCS field and add PAD automatically for outgoing frames.
+/* Generate FCS field and add PAD automatically for outgoing frames.
  *   This option defaults to disabled (cleared) */
 
 #define FXMAC_LENTYPE_ERR_OPTION 0x00000080U
-/**< Enable Length/Type error checking for incoming frames. When this option is
+/* Enable Length/Type error checking for incoming frames. When this option is
  *   set, the MAC will filter frames that have a mismatched type/length field
  *   and if FXMAC_REPORT_RXERR_OPTION is set, the user is notified when these
  *   types of frames are encountered. When this option is cleared, the MAC will
@@ -74,27 +74,27 @@
  *   This option defaults to disabled (cleared) */
 
 #define FXMAC_TRANSMITTER_ENABLE_OPTION 0x00000100U
-/**< Enable the transmitter.
+/* Enable the transmitter.
  *   This option defaults to enabled (set) */
 
 #define FXMAC_RECEIVER_ENABLE_OPTION 0x00000200U
-/**< Enable the receiver
+/* Enable the receiver
  *   This option defaults to enabled (set) */
 
 #define FXMAC_BROADCAST_OPTION 0x00000400U
-/**< Allow reception of the broadcast address
+/* Allow reception of the broadcast address
  *   This option defaults to enabled (set) */
 
 #define FXMAC_MULTICAST_OPTION 0x00000800U
-/**< Allows reception of multicast addresses programmed into hash
+/* Allows reception of multicast addresses programmed into hash
  *   This option defaults to disabled (clear) */
 
 #define FXMAC_RX_CHKSUM_ENABLE_OPTION 0x00001000U
-/**< Enable the RX checksum offload
+/* Enable the RX checksum offload
  *   This option defaults to enabled (set) */
 
 #define FXMAC_TX_CHKSUM_ENABLE_OPTION 0x00002000U
-/**< Enable the TX checksum offload
+/* Enable the TX checksum offload
  *   This option defaults to enabled (set) */
 
 #define FXMAC_JUMBO_ENABLE_OPTION 0x00004000U

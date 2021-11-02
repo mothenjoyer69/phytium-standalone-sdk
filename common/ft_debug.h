@@ -20,12 +20,12 @@
 
 typedef enum
 {
-    FT_LOG_NONE,   /*!< No log output */
-    FT_LOG_ERROR,  /*!< Critical errors, software module can not recover on its own */
-    FT_LOG_WARN,   /*!< Error conditions from which recovery measures have been taken */
-    FT_LOG_INFO,   /*!< Information messages which describe normal flow of events */
-    FT_LOG_DEBUG,  /*!< Extra information which is not necessary for normal use (values, pointers, sizes, etc). */
-    FT_LOG_VERBOSE /*!< Bigger chunks of debugging information, or frequent messages which can potentially flood the output. */
+    FT_LOG_NONE,   /* No log output */
+    FT_LOG_ERROR,  /* Critical errors, software module can not recover on its own */
+    FT_LOG_WARN,   /* Error conditions from which recovery measures have been taken */
+    FT_LOG_INFO,   /* Information messages which describe normal flow of events */
+    FT_LOG_DEBUG,  /* Extra information which is not necessary for normal use (values, pointers, sizes, etc). */
+    FT_LOG_VERBOSE /* Bigger chunks of debugging information, or frequent messages which can potentially flood the output. */
 } ft_log_level_t;
 
 #define LOG_COLOR_BLACK "30"

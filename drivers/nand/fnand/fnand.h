@@ -153,7 +153,8 @@ typedef struct {
 /**
  * Bad block pattern
  */
-typedef struct {
+typedef struct 
+{
 	u32 options;		/**< Options to search the bad block pattern */
 	u32 offset;		/**< Offset to search for specified pattern */
 	u32 length;		/**< Number of bytes to check the pattern */
@@ -161,7 +162,8 @@ typedef struct {
 } FNandBadBlockPattern;
 
 
-typedef struct{
+typedef struct
+{
     u8 bbt[FNAND_MAX_BLOCKS >> 2] ; 
     FNandBbtDesc bbt_desc ;         /* Bad block table descriptor */
     FNandBbtDesc bbt_mirror_desc ;  /* Mirror BBT descriptor */

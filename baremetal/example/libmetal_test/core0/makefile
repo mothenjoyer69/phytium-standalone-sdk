@@ -1,15 +1,15 @@
-export PROJECT_DIR ?= .
+export PROJECT_DIR ?= $(shell pwd)
 
-export USR_SRC_DIR = . \
+export USR_SRC_DIR = $(PROJECT_DIR) \
 				$(PROJECT_DIR)/../common
-export USR_INC_DIR = . \
+export USR_INC_DIR = $(PROJECT_DIR) \
 				$(PROJECT_DIR)/../common
 
 # 用户定义的编译目标文件上传路径 
 ifeq ($(OS),Windows_NT)
 	USR_BOOT_DIR		?= $(subst \,/, $(PHYTIUM_DEV_PATH))/tftp
 else
-	USR_BOOT_DIR		?= /mnt/d/phytium-dev/tftp
+	USR_BOOT_DIR		?= /mnt/d/tftboot
 endif
 
 # 设置启动镜像名

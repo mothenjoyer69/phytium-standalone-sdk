@@ -37,6 +37,22 @@ extern void __asm_invalidate_tlb_all();
 #define HNF_STRIDE 0x10000
 #endif
 
+
+void FOuterDisableL3cache(void)
+{
+    int i, pstate;
+
+    for (i = 0; i < 8; i++)
+        FtOut32(0x3A200010 + i * 0x10000,1);
+
+    for (i = 0; i < 8; i++) {
+        do {
+            pstate = FtIn32(0x3A200018 + i* 0x10000);
+        } while ((pstate & 0xf) != (0x1<< 2));
+    }
+
+}
+
 int AsmFlushL3Dcache(void)
 {
 

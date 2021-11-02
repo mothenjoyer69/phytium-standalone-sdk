@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-05-27 14:12:51
- * @LastEditTime: 2021-09-17 10:16:48
+ * @LastEditTime: 2021-10-29 21:28:52
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -119,11 +119,11 @@ void ArmGicMask(u32 index, int irq)
 void ArmGicUmask(u32 index, int irq)
 {
     u32 mask = 1U << (irq % 32U);
+    // uintptr addr ;
+    // FT_ASSERTVOID(index < GIC_MAX_NR);
 
-    FT_ASSERTVOID(index < GIC_MAX_NR);
-
-    irq = (irq - _gic_table[index].offset);
-    FT_ASSERTVOID(irq >= 0);
+    // irq = (irq - _gic_table[index].offset);
+    // FT_ASSERTVOID(irq >= 0);
 
     if (irq < 32)
     {
@@ -133,7 +133,19 @@ void ArmGicUmask(u32 index, int irq)
     }
     else
     {
+        // addr = &GIC_DIST_ENABLE_SET(_gic_table[index].dist_hw_base, irq);
+        // // if(addr != 0x29a00104)
+        // // {
+        // //     printf("error %p \r\n", addr);
+        // // }
+        // printf("error %p \r\n", addr);
+        // *(u32 *)addr = mask;
+        // if(&GIC_DIST_ENABLE_SET(_gic_table[index].dist_hw_base, irq) != 0x29a00104  )
         GIC_DIST_ENABLE_SET(_gic_table[index].dist_hw_base, irq) = mask;
+        // *((u32 *)0xffffff40) = mask;
+        // printf("irq %x \r\n",mask);
+        // printf("DIST_ENABLE %p \r\n",&GIC_DIST_ENABLE_SET(_gic_table[index].dist_hw_base, irq));
+        // *((u32 *)0x29a00104) = mask;
     }
 }
 

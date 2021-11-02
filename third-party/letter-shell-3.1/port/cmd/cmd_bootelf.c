@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-08-31 13:39:34
- * @LastEditTime: 2021-09-06 17:16:31
+ * @LastEditTime: 2021-10-27 18:27:24
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -38,10 +38,11 @@ static int BootelfCmdEntry(int argc, char *argv[])
 		BootelfCmdUsage();
         return -1;
 	}
+
 	printf("argc is %d  \r\n",argc) ;
 	/* Consume 'bootelf' */
 	argc--; argv++;
-
+	
 	/* Check for flag. */
 	if (argc >= 1 && (argv[0][0] == '-' && (argv[0][1] == 'p' || argv[0][1] == 's'))) 
     {
@@ -53,7 +54,6 @@ static int BootelfCmdEntry(int argc, char *argv[])
 
 	if (argc >= 1 && (argv[0][0] == '-' && (argv[0][1] == 'l'))) 
     {
-
 		/* Consume flag. */
 		argc--; argv++;
 		load_flg = 1;
@@ -72,6 +72,7 @@ static int BootelfCmdEntry(int argc, char *argv[])
 
 	if (!ElfIsImageValid(addr))
 		return 1;
+
 
 	if (sload && sload[1] == 'p')
 		addr = ElfLoadElfImagePhdr(addr);

@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-06-25 14:31:02
- * @LastEditTime: 2021-10-13 09:15:07
+ * @LastEditTime: 2021-10-29 22:09:28
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -147,7 +147,7 @@ static void print_EC_cause(uint64_t esr)
 
 void ShowRegister(exception_frame *regs)
 {
-    debug_print("Execption:\n");
+    debug_print("Execption:\r\n");
     debug_print("x00:0x%x x01:0x%x x02:0x%x x03:0x%x\r\n", regs->x0, regs->x1, regs->x2, regs->x3);
     debug_print("x04:0x%x x05:0x%x x06:0x%x x07:0x%x\r\n", regs->x4, regs->x5, regs->x6, regs->x7);
     debug_print("x08:0x%x r09:0x%x x10:0x%x x11:0x%x\r\n", regs->x8, regs->x9, regs->x10, regs->x11);
@@ -176,12 +176,12 @@ void SerrHandle(exception_frame *regs)
     uint64_t esr, far;
     uint64_t ec, iss;
 
-    debug_print("error exception:\n");
+    debug_print("error exception:\r\n");
     esr = aarch64_read_sysreg(esr_el1);
     far = aarch64_read_sysreg(far_el1);
     ec = (esr >> 26) & 0x3f;
     iss = (esr >> 0) & 0x1ffffff;
-    debug_print("\n SError exception detected, ec:0x%x iss:0x%x far:0x%x\r\n", ec, iss, far);
+    debug_print("\r\n SError exception detected, ec:0x%x iss:0x%x far:0x%x\r\n", ec, iss, far);
     print_EC_cause(esr);
     ShowRegister(regs);
     while (1)
@@ -189,6 +189,9 @@ void SerrHandle(exception_frame *regs)
         /* code */
     }
 }
+
+
+
 #endif
 
 #ifdef CONFIG_TARGET_ARMV8_AARCH32
@@ -300,6 +303,7 @@ void SystemIrqHandler(int ir)
     void *param;
     IrqHandler isr_func;
     extern struct IrqDesc isr_table[];
+
     /* get interrupt service routine */
     isr_func = isr_table[ir].handler;
     if (isr_func)
@@ -309,7 +313,6 @@ void SystemIrqHandler(int ir)
         /* turn to interrupt service routine */
         isr_func(ir, param);
     }
-
     /* end of interrupt */
     InterruptAck(ir);
 }
@@ -327,9 +330,9 @@ void IrqHandleException(void *value)
         /* Spurious interrupt */
         return;
     }
+
     /* get interrupt service routine */
     isr_func = isr_table[ir].handler;
-
     if (isr_func)
     {
         /* Interrupt for myself. */
@@ -337,7 +340,7 @@ void IrqHandleException(void *value)
         /* turn to interrupt service routine */
         isr_func(ir, param);
     }
-
+    
     /* end of interrupt */
     InterruptAck(ir);
 }

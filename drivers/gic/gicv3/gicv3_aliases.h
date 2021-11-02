@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2021-09-16 09:41:14
- * @LastEditTime: 2021-09-17 10:41:31
+ * @LastEditTime: 2021-10-28 18:25:23
  * @LastEditors: Please set LastEditors
  * @Description: In User Settings Edit
  * @FilePath: \phytium-standalone-sdk\drivers\gic\gicv3\gicv3_aliases.h
