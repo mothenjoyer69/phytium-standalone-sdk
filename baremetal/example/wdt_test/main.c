@@ -14,34 +14,37 @@
 #include <stdio.h>
 #include <fsleep.h>
 #include <generic_timer.h>
-#include "interrupt.h"
-#include "gicv3.h"
+#include "ft_assert.h"
 #include "parameters.h"
 #include "fwdt.h"
 #include "fwdt_hw.h"
 
+#define FWDT_TIMEOUT 6
+
 FWdtCtrl wdt_ctrl;
 
 /* wdt num: 0 or 1 */
-u8 wdt_id = 0;
+u8 wdt_id = WDT_INSTANCE_0;
 
 /**
- * @name: WdtInterrupt
- * @msg:  This function handle wdt timeout interrupt, use it to refresh wdt.
+ * @name: FWdtHandler
+ * @msg:  This function handle wdt timeout interrupt, Commonly used in wdt refresh.
  * @return {void} 
  * @param  {s32} vector, the interrupt number
  * @param  {void} *param, pointer to a WdtCtrl structure that contains
   *                the configuration information for the specified wdt module.
  */
-void FWdtInterrupt(s32 vector, void *param)
+void FWdtHandler(s32 vector, void *param)
 {
+    FT_ASSERTVOID(param != NULL);
     FWdtRefresh((FWdtCtrl *)param);
     printf("wdt refresh.\n");
 }
 
+
 /**
  * @name: WdtRefreshTest
- * @msg:  Set wdt interrupt to refresh wdt, set timeout value, start wdt.
+ * @msg:  Set wdt interrupt by FWdtSetupInterrupt to refresh wdt, set timeout value, start wdt.
  * @return {void} 
  * @param {WdtCtrl} *pctrl, pointer to a WdtCtrl structure that contains
   *                the configuration information for the specified wdt module.
@@ -49,17 +52,14 @@ void FWdtInterrupt(s32 vector, void *param)
 
 void FWdtRefreshTest(FWdtCtrl *pctrl)
 {
+    FT_ASSERTVOID(pctrl != NULL);
     FWdtConfig *pconfig = &pctrl->config;
 
     /* interrupt init */
-    InterruptSetPriority(pconfig->irq_num, pconfig->irq_prority);
-    InterruptInstall(pconfig->irq_num, FWdtInterrupt, (void*)pctrl, pconfig->instance_name);
-    InterruptUmask(pconfig->irq_num);
+    FWdtSetupInterrupt(pctrl, FWdtHandler);
 
-    FWdtSetTimeout(pctrl, 6);
-
+    FWdtSetTimeout(pctrl, FWDT_TIMEOUT);
     FWdtStart(pctrl);
-   
 }
 
 /**
@@ -71,34 +71,28 @@ void FWdtRefreshTest(FWdtCtrl *pctrl)
  */
 void FWdtNoRefreshTest(FWdtCtrl *pctrl)
 {
+    FT_ASSERTVOID(pctrl != NULL);
     FWdtConfig *pconfig = &pctrl->config;
-
-    FWdtSetTimeout(pctrl, 6);
-
+    FWdtSetTimeout(pctrl, FWDT_TIMEOUT);
     FWdtStart(pctrl);
 }
 
-int main()
+int main(void)
 {
     u32 count = 0;
+    u64 cur_time = 0;
     printf("ft wdt test.\n");
 
-    
     FWdtCtrl *pctrl = &wdt_ctrl;
-   
     pctrl->config = *FWdtLookupConfig(wdt_id);
 
     FWdtRefreshTest(pctrl);
-    
-    while(1){
 
-        printf("wcvh=%#x, wcvl=%#x, tick=%#x, wor=%#x\n", FWdtReadWCVH(pctrl),\
-        FWdtReadWCVL(pctrl), GenericTimerRead(), FWdtReadWOR(pctrl));
-
-        printf("timeleft=%d, wcs=%#x, count=%d\n", FWdtGetTimeleft(pctrl), FWdtReadWCS(pctrl), count);
-        
-        fsleep_millisec(1000);
+    while (1)
+    {
+        printf("count=%d\n", count);
         count++;
-    };
+        fsleep_millisec(1000);
+    }
     return 0;
 }

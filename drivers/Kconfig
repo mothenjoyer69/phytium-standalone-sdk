@@ -155,7 +155,7 @@ config USE_DMA
     if USE_DMA
         source "$(STANDALONE_DIR)/drivers/dma/Kconfig"
     endif
-
+    
 
 config USE_NAND
     bool
@@ -167,5 +167,15 @@ config USE_NAND
         source "$(STANDALONE_DIR)/drivers/nand/Kconfig"
     endif
 
+config USE_RTC
+    bool
+    prompt "Use RTC"
+    default n
+    help
+        Include system rtc service
+
+    if USE_RTC
+        source "$(STANDALONE_DIR)/drivers/rtc/Kconfig"
+    endif   
 
 endmenu

@@ -158,9 +158,17 @@ ifdef CONFIG_ENABLE_F_GDMA
 endif
 
 
+
 #nand
 
 ifdef CONFIG_ENABLE_FNAND
 	SRC_DIR += $(CUR_DIR)/drivers/nand/fnand
 	INC_DIR += $(CUR_DIR)/drivers/nand/fnand
 endif
+
+#rtc
+ifdef CONFIG_ENABLE_FRTC
+	SRC_DIR += $(CUR_DIR)/drivers/rtc/frtc
+	INC_DIR += $(CUR_DIR)/drivers/rtc/frtc
+endif
+

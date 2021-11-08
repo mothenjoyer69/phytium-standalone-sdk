@@ -363,6 +363,9 @@ enum
 #define GMAC_DMA_MIN_ALIGN          128
 #define GMAC_MAX_PACKET_SIZE        1600
 
+/*RTC*/
+#define RTC_CONTROL_BASE 0x2800D000 
+
 #define FT_CPUS_NR 4
 
 #ifdef __cplusplus

@@ -1,3 +1,21 @@
+# Phytium Standalone SDK v0.1.10 ChangeLog
+
+Change Log since v0.1.9, 2021.11.5
+
+## example
+
+- add rtc driver and test example
+
+## driver
+
+- re-construct wdt drivers
+- add rtc driver
+
+## doc
+
+- add wdt driver api reference
+- add rtc driver api reference
+
 # Phytium Standalone SDK v0.1.9 ChangeLog
 
 Change Log since v0.1.8, 2021.11.1
@@ -12,7 +30,7 @@ Change Log since v0.1.8, 2021.11.1
 
 ## doc
 
-- add fpl011 driver api refernce
+- add fpl011 driver api reference
 - add uart test readme
 
 ## arch

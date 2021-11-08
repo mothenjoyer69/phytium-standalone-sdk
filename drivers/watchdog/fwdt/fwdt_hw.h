@@ -12,8 +12,8 @@
  * ----- ------     --------    --------------------------------------
  * 1.0   wangxiaodong 2021/8/25   init
  */
-#ifndef BSP_DRIVERS_FT_WDT_HW_H
-#define BSP_DRIVERS_FT_WDT_HW_H
+#ifndef BSP_DRIVERS_FWDT_HW_H
+#define BSP_DRIVERS_FWDT_HW_H
 
 #ifdef __cplusplus
 extern "C"
@@ -21,9 +21,7 @@ extern "C"
 #endif
 
 #include "kernel.h"
-#include "ft_types.h"
 #include "ft_io.h"
-
 
 /* SBSA Generic Watchdog register definitions */
 
@@ -51,9 +49,6 @@ extern "C"
 
 /***************** Macros (Inline Functions) Definitions *********************/
 
-/* WDT Register Operations */
-#define FWDT_REFRESH_ADDR(pctrl) ((pctrl)->config.refresh_baseAddr)
-#define FWDT_CONTROL_ADDR(pctrl) ((pctrl)->config.control_baseAddr)
 /**
  * @name: WDT_READ_REG32
  * @msg:  读取WDT寄存器
@@ -61,7 +56,7 @@ extern "C"
  * @param {u32} reg_offset   定时器的寄存器的偏移
  * @return {u32} 寄存器参数
  */
-#define FWDT_READ_REG32(addr, reg_offset) FtIn32(FWDT_CONTROL_ADDR(addr) + (u32)(reg_offset))
+#define FWDT_READ_REG32(addr, reg_offset) FtIn32((addr) + (u32)(reg_offset))
 
 /**
  * @name: WDT_READ_REG64
@@ -70,7 +65,7 @@ extern "C"
  * @param {u32} reg_offset   定时器的寄存器的偏移
  * @return {u64} 寄存器参数
  */
-#define FWDT_READ_REG64(addr, reg_offset) FtIn64(FWDT_CONTROL_ADDR(addr) + (u64)(reg_offset))
+#define FWDT_READ_REG64(addr, reg_offset) FtIn64((addr) + (u64)(reg_offset))
 
 /**
  * @name: WDT_WRITE_REG32
@@ -80,24 +75,65 @@ extern "C"
  * @param {u32} reg_value    写入寄存器参数
  * @return {void}
  */
-#define FWDT_WRITE_REG32(addr, reg_offset, reg_value) FtOut32(FWDT_CONTROL_ADDR(addr) + (u32)(reg_offset), (u32)(reg_value))
+#define FWDT_WRITE_REG32(addr, reg_offset, reg_value) FtOut32((addr) + (u32)(reg_offset), (u32)(reg_value))
 
+#define FWDT_START(addr, regVal)        FWDT_WRITE_REG32(addr, FWDT_SBSA_GWDT_WCS, (regVal))
+#define FWDT_STOP(addr, regVal)         FWDT_WRITE_REG32(addr, FWDT_SBSA_GWDT_WCS, (regVal))
 
-#define FWDT_WRITE_REFRESH_REG32(addr, reg_offset, reg_value) FtOut32(FWDT_REFRESH_ADDR(addr) + (u32)(reg_offset), (u32)(reg_value))
+#define FWDT_SET_TIMEOUT(addr, regVal)  FWDT_WRITE_REG32(addr, FWDT_SBSA_GWDT_WOR, (u32)((WDT_CLK) * (regVal)))
 
+#define FWDT_REFRESH(addr, regVal)      FWDT_WRITE_REG32(addr, FWDT_SBSA_GWDT_WRR, (regVal))
 
+#define FWDT_READ_WCS(addr)  FWDT_READ_REG32(addr, FWDT_SBSA_GWDT_WCS)
+#define FWDT_READ_WOR(addr)  FWDT_READ_REG32(addr, FWDT_SBSA_GWDT_WOR)
+#define FWDT_READ_WCV(addr)  FWDT_READ_REG64(addr, FWDT_SBSA_GWDT_WCVL)
 
-#define FWDT_START(pctrl, regVal)        FWDT_WRITE_REG32(pctrl, FWDT_SBSA_GWDT_WCS, (regVal))
-#define FWDT_STOP(pctrl, regVal)         FWDT_WRITE_REG32(pctrl, FWDT_SBSA_GWDT_WCS, (regVal))
-#define FWDT_REFRESH(pctrl, regVal)      FWDT_WRITE_REFRESH_REG32(pctrl, FWDT_SBSA_GWDT_WRR, (regVal))
+/**
+ * @name: FWdtReadWCVH
+ * @msg:  Read wdt wcvh register value. wcvl and wclh register stores the comparison value of the watchdog count. 
+ *          timeout value = comparison value - sys_cnt.
+ * @return {void} 
+ * @param {uintptr} addr,  pointer to a WdtCtrl base addr.
+ */
 
-#define FWDT_SET_TIMEOUT(pctrl, regVal)  FWDT_WRITE_REG32(pctrl, FWDT_SBSA_GWDT_WOR, (u32)((WDT_CLK) * (regVal)))
+static inline u32 FWdtReadWCVH(uintptr addr)
+{
+    return FWDT_READ_REG32(addr, FWDT_SBSA_GWDT_WCVH);
+}
 
-#define FWDT_READ_WCS(pctrl)  FWDT_READ_REG32(pctrl, FWDT_SBSA_GWDT_WCS)
-#define FWDT_READ_WOR(pctrl)  FWDT_READ_REG32(pctrl, FWDT_SBSA_GWDT_WOR)
-#define FWDT_READ_WCV(pctrl)  FWDT_READ_REG64(pctrl, FWDT_SBSA_GWDT_WCVL)
+/**
+ * @name: FWdtReadWCVL
+ * @msg:  Read wdt wcvl register value. wcvl and wclh register stores the comparison value of the watchdog count. 
+ *          timeout value = comparison value - sys_cnt.
+ * @return {void} 
+ * @param {uintptr} addr,  pointer to a WdtCtrl base addr.
+ */
+static inline u32 FWdtReadWCVL(uintptr addr)
+{
+    return FWDT_READ_REG32(addr, FWDT_SBSA_GWDT_WCVL);
+}
 
+/**
+ * @name: FWdtReadWOR
+ * @msg:  Read wdt wor register value. used to set timeout value, wor + sys_cnt = wcv.
+ * @return {void} 
+ * @param {uintptr} addr,  pointer to a WdtCtrl base addr.
+ */
+static inline u32 FWdtReadWOR(uintptr addr)
+{
+    return FWDT_READ_REG32(addr, FWDT_SBSA_GWDT_WOR);
+}
 
+/**
+ * @name: FWdtReadWCS
+ * @msg:  Read wdt wcs register value. wcs is control and state register. bit0 enable(1) or disable(0) wdt.
+ * @return {void} 
+ * @param {uintptr} addr,  pointer to a WdtCtrl base addr.
+ */
+static inline u32 FWdtReadWCS(uintptr addr)
+{
+    return FWDT_READ_REG32(addr, FWDT_SBSA_GWDT_WCS);
+}
 
 #ifdef __cplusplus
 }

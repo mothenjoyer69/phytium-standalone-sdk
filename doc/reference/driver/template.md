@@ -31,6 +31,6 @@
 
 `XX驱动的example使用`
 
-## 4. API参考
+## 5. API参考
 
 `XX驱动用户API说明`

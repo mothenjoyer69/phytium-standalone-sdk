@@ -53,9 +53,9 @@
 #### 2.3.1 构建过程
 
 - 在host侧完成配置
->配置成D2000，对于其它平台，使用对于的默认配置，如FT2000-4 `make config_ft2004_configs`
+>配置成ft2004，对于其它平台，使用对于的默认配置，如D2000 `make config_d2000_aarch32`
 ```
-$ make config_d2000_configs 
+$ make config_ft2004_aarch32
 $ make menuconfig
 ```
 
@@ -105,4 +105,5 @@ A: FWdtSetTimeout设置的时间为看门狗定时器的超时时间，两次超
 ## 4. 修改历史记录
 
 v0.1.1  初次合入watchdog timer
+v0.1.10  re-construct watchdog timer
 

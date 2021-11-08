@@ -1,6 +1,6 @@
 # Phytium-Standalone-SDK
 
-**v0.1.9** [ReleaseNote](./doc/ChangeLog.md)
+**v0.1.10** [ReleaseNote](./doc/ChangeLog.md)
 
 ---
 
@@ -140,16 +140,17 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 | 10/100/1000MB-ETHERNET         | FT2000/4<br>D2000          | E2000               | eth/f_gmac           |
 | CAN                            | FT2000/4                   | E2000               | can/ft_can           |
 | GPIO                           | FT2000/4<br>E2000<br>D2000 |                     | gpio/f_gpio          |
-| I2C                            | FT2000/4<br>D2000          | E2000               | i2c/fi2c           |
+| I2C                            | FT2000/4<br>D2000          | E2000               | i2c/fi2c             |
 | IOMUX                          | FT2000/4<br>D2000          |                     | iomux/f_iomux        |
 | QSPI (Nor Flash)               | FT2000/4<br>D2000          | E2000               | qspi/nor_qspi        |
 | SPI                            | FT2000/4<br>D2000          | E2000               | spi/f_spi            |
 | TIMER & TACHO                  | E2000                      |                     | timer/hw_timer_tacho |
-| SDMMC                          | FT2000/4<br>D2000          |                     | mmc/f_sdmmc         |
+| SDMMC                          | FT2000/4<br>D2000          |                     | mmc/f_sdmmc          |
 | PCIE                           | FT2000/4                   | E2000<br>D2000      | pcie/fpcie           |
 | GDMA                           | E2000                      |                     | dma/gdma             |
 | WDT                            | FT2000/4<br>D2000<br>E2000 |                     | watchdog/fwdt        |
-| NAND                           |                            |       E2000         |  nand/fnand          |
+| NAND                           |                            |       E2000         | nand/fnand           |
+| RTC                            | FT2000/4<br>D2000          |       E2000         | rtc/frtc             |
 
 | Third-Party                    | Platform Supported         | Platform Developing |   Component          |
 | ------------------------------ | -------------------------- | ------------------- | -------------------- |
@@ -166,6 +167,11 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 ### 4.1 [FI2C](./doc/reference/driver/fi2c.md)
 
 ### 4.2 [FPL011](./doc/reference/driver/fpl011.md)
+
+### 4.3 [FRTC](./doc/reference/driver/frtc.md)
+
+### 4.4 [FWDT](./doc/reference/driver/fwdt.md)
+
 ---
 
 ## 5. 贡献方法
