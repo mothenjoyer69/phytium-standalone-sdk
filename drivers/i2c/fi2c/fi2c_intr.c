@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-10-29 14:31:03
- * @LastEditTime: 2021-10-29 15:02:18
+ * @LastEditTime: 2021-11-03 18:13:33
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -142,7 +142,7 @@ FError FI2cMasterSetupIntrrupt(FI2c *instance_p)
 {
 	FT_ASSERTZERONUM(instance_p);
     FI2cConfig *config_p = &instance_p->config;
-    uintptr base_addr =config_p->base_addr;
+    uintptr base_addr = config_p->base_addr;
     u32 evt;
     u32 mask;
 

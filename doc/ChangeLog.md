@@ -1,3 +1,24 @@
+# Phytium Standalone SDK v0.1.11 ChangeLog
+
+Change Log since v0.1.10, 2021.11.9
+
+## example 
+
+- add fspi nor flash example
+
+## driver
+
+- re-construct fspim driver
+
+## script
+
+- add flash_boot.mk, support make flash monitor
+
+## doc
+
+- add fspim driver api reference
+- add sfud reference
+
 # Phytium Standalone SDK v0.1.10 ChangeLog
 
 Change Log since v0.1.9, 2021.11.5

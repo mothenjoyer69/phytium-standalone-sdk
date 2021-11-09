@@ -1,6 +1,6 @@
 # Phytium-Standalone-SDK
 
-**v0.1.10** [ReleaseNote](./doc/ChangeLog.md)
+**v0.1.11** [ReleaseNote](./doc/ChangeLog.md)
 
 ---
 
@@ -143,7 +143,7 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 | I2C                            | FT2000/4<br>D2000          | E2000               | i2c/fi2c             |
 | IOMUX                          | FT2000/4<br>D2000          |                     | iomux/f_iomux        |
 | QSPI (Nor Flash)               | FT2000/4<br>D2000          | E2000               | qspi/nor_qspi        |
-| SPI                            | FT2000/4<br>D2000          | E2000               | spi/f_spi            |
+| SPI                            | FT2000/4<br>D2000          | E2000               | spi/fspim            |
 | TIMER & TACHO                  | E2000                      |                     | timer/hw_timer_tacho |
 | SDMMC                          | FT2000/4<br>D2000          |                     | mmc/f_sdmmc          |
 | PCIE                           | FT2000/4                   | E2000<br>D2000      | pcie/fpcie           |
@@ -159,6 +159,7 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 | Libmetal 1.0.0                 | FT2000/4<br>D2000          |       E2000         |    libmetal-1.0.0    |
 | Sdmmc                          | FT2000/4<br>D2000          |       E2000         |    sdmmc             |
 | Yaffs2                         |                            |       E2000         |                      |
+| Sfud 1.1.0                     | FT2000/4<br>D2000          |                     |                      |
 
 ---
 
@@ -171,6 +172,8 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 ### 4.3 [FRTC](./doc/reference/driver/frtc.md)
 
 ### 4.4 [FWDT](./doc/reference/driver/fwdt.md)
+
+### 4.5 [FSPIM](./doc/reference/driver/fspim.md)
 
 ---
 

@@ -84,9 +84,9 @@ ifdef CONFIG_ENABLE_F_GPIO
 endif
 
 # spi
-ifdef CONFIG_ENABLE_FSPI
-	SRC_DIR += $(CUR_DIR)/drivers/spi/f_spi
-	INC_DIR += $(CUR_DIR)/drivers/spi/f_spi
+ifdef CONFIG_USE_FSPIM
+	SRC_DIR += $(CUR_DIR)/drivers/spi/fspim
+	INC_DIR += $(CUR_DIR)/drivers/spi/fspim
 endif
 
 # iomux 

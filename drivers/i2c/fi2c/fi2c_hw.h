@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-10-20 22:05:43
- * @LastEditTime: 2021-10-29 15:02:32
+ * @LastEditTime: 2021-11-09 08:12:46
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -109,7 +109,7 @@ extern "C"
 #define FI2C_CON_RESTART_EN       (0x1 << 5)
 #define FI2C_CON_SLAVE_DISABLE    (0x1 << 6)
 
-/** @name FI2C_IC_TAR_OFFSET Register 
+/** @name FI2C_TAR_OFFSET Register 
  */
 #define FI2C_IC_TAR_MASK         GENMASK(9, 0)
 #define FI2C_GC_OR_START         (0x1 << 10)
@@ -117,15 +117,15 @@ extern "C"
 #define FI2C_TAR_ADR_7BIT        (0x0 << 12)
 #define FI2C_TAR_ADR_10BIT       (0x1 << 12)
 
-/** @name FI2C_IC_SAR_OFFSET Register 
+/** @name FI2C_SAR_OFFSET Register 
  */
 #define FI2C_IC_SAR_MASK         GENMASK(9, 0) //Slave addr when in slave mode
 
-/** @name FI2C_IC_HS_MADDR_OFFSET Register 
+/** @name FI2C_HS_MADDR_OFFSET Register 
  */
 #define FI2C_IC_HS_MAR           GENMASK(2, 0) //I2C High Speed模式主机编码
 
-/** @name FI2C_IC_DATA_CMD_OFFSET Register 
+/** @name FI2C_DATA_CMD_OFFSET Register 
  */
 #define FI2C_DATA_MASK           GENMASK(7, 0)
 #define FI2C_DATA_CMD_READ       (0x1 << 8)
@@ -133,9 +133,9 @@ extern "C"
 #define FI2C_DATA_CMD_STOP       (0x1 << 9)
 #define FI2C_DATA_CMD_RESTART    (0x1 << 10)
 
-/** @name FI2C_IC_INTR_MASK_OFFSET Register 
- *  @name FI2C_IC_INTR_STAT_OFFSET Register
- *  @name FI2C_IC_RAW_INTR_STAT_OFFSET Register  
+/** @name FI2C_INTR_STAT_OFFSET Register 
+ *  @name FI2C_INTR_MASK_OFFSET Register
+ *  @name FI2C_RAW_INTR_STAT_OFFSET Register  
  */
 #define FI2C_INTR_RX_UNDER (0x1 << 0)   /* 接收缓冲区为空 */
 #define FI2C_INTR_RX_OVER (0x1 << 1)    /* 接收缓冲区大小达到 IC_RX_BUFFER_DEPTH ，且还继续从外部接收数据 */
@@ -158,11 +158,11 @@ extern "C"
                                      FI2C_INTR_RX_UNDER | FI2C_INTR_TX_ABRT | \
                                      FI2C_INTR_START_DET )
 
-/** @name FI2C_IC_RX_TL_OFFSET Register 
+/** @name FI2C_RX_TL_OFFSET Register 
  */
 #define FI2C_RX_TL_MASK     GENMASK(7, 0)
 
-/** @name FI2C_IC_TX_TL_OFFSET Register 
+/** @name FI2C_TX_TL_OFFSET Register 
  */
 #define FI2C_TX_TL_MASK     GENMASK(7, 0)
 
@@ -171,7 +171,7 @@ extern "C"
 #define FI2C_ENABLE_CONTROLLER       (0x1 << 0)
 #define FI2C_DISABLE_CONTROLLER      (0x0 << 0)
 
-/** @name FI2C_IC_STATUS_OFFSET Register 
+/** @name FI2C_STATUS_OFFSET Register 
  */
 #define FI2C_STATUS_ACTIVITY             (0x1 << 0)
 #define FI2C_STATUS_TFNF                 (0x1 << 1)
@@ -181,7 +181,7 @@ extern "C"
 #define FI2C_STATUS_MST_ACTIVITY         (0x1 << 5)
 #define FI2C_STATUS_SLV_ACTIVITY         (0x1 << 6)
 
-/** @name FI2C_IC_ENABLE_STATUS_OFFSET Register 
+/** @name FI2C_ENABLE_OFFSET Register 
  */
 #define FI2C_IC_ENABLE                   (0x1 << 0)
 #define FI2C_IC_DISABLE                  (0x0 << 0)

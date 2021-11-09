@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-10-20 18:22:37
- * @LastEditTime: 2021-10-29 14:41:31
+ * @LastEditTime: 2021-11-09 08:06:26
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -86,33 +86,33 @@ enum
 
 typedef struct
 {
-    u32         instance_id; /**< Device instance id */
-    uintptr     base_addr;   /**< Device base address */
-    u32         irq_num;     /**< Device intrrupt id */
-    u32         irq_prority;  /**< Device intrrupt priority */
-    u32         ref_clk_hz;   /**< Input reference clock frequency in Hz */
-    u32         work_mode;   /**< Device work mode Slave or Master */
-    u32         slave_addr;      /**< Slave Address writing/reading to/from */
-    u32         slave_addr_len;  /**< Slave Address Bytes */    
-    boolean     use_7bit_addr;  /**< Slave in-chip address offset in 7bit or 10bit */
+    u32         instance_id; /* Device instance id */
+    uintptr     base_addr;   /* Device base address */
+    u32         irq_num;     /* Device intrrupt id */
+    u32         irq_prority;  /* Device intrrupt priority */
+    u32         ref_clk_hz;   /* Input reference clock frequency in Hz */
+    u32         work_mode;   /* Device work mode Slave or Master */
+    u32         slave_addr;      /* Slave Address writing/reading to/from */
+    u32         slave_addr_len;  /* Slave Address Bytes */    
+    boolean     use_7bit_addr;  /* Slave in-chip address offset in 7bit or 10bit */
     u32         speed_rate;  /* I2C speed rate */
-} FI2cConfig; /**< Device configure setting */
+} FI2cConfig; /* Device configure setting */
 
 typedef void (*FI2cEvtHandler)(void *instance_p, void *param);
 
 typedef struct
 {
-    FI2cConfig  config;             /**< Current active configs */
-    u32         is_ready;           /**< Device is initialized and ready */
+    FI2cConfig  config;             /* Current active configs */
+    u32         is_ready;           /* Device is initialized and ready */
     /** only apply to master device **/
-    /**< Master intrrupt handler */
+    /* Master intrrupt handler */
     FI2cEvtHandler master_evt_handlers[FI2C_MASTER_INTR_EVT_NUM];  
 
     /** only apply to slave device **/
-    /**< Slave intrrupt handler */
+    /* Slave intrrupt handler */
     FI2cEvtHandler slave_evt_handlers[FI2C_SLAVE_INTR_EVT_NUM];
 
-} FI2c; /**< Device instance */
+} FI2c; /* Device instance */
 
 /************************** Variable Definitions *****************************/
 

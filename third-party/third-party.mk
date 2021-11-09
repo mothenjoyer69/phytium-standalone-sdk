@@ -91,24 +91,17 @@ ifdef CONFIG_USE_YAFFS2
 			$(THIRDP_CUR_DIR)/yaffs2/direct/test-framework/yaffs_flexible_file_sim.c \
 			$(THIRDP_CUR_DIR)/yaffs2/direct/test-framework/yaffs_fileem.c \
 			$(THIRDP_CUR_DIR)/yaffs2/direct/test-framework/yaffs_fileem2k.c
-			
+						
+	ifdef CONFIG_USE_SIM
+		INC_DIR +=  $(THIRDP_CUR_DIR)/yaffs2/direct \
+					$(THIRDP_CUR_DIR)/yaffs2/direct/test-framework
+		
+		SRC_DIR +=  $(THIRDP_CUR_DIR)/yaffs2/direct \
+					$(THIRDP_CUR_DIR)/yaffs2/direct/test-framework
+					
+	else
 
-			
-ifdef CONFIG_USE_SIM
-	INC_DIR +=  $(THIRDP_CUR_DIR)/yaffs2/direct \
-				$(THIRDP_CUR_DIR)/yaffs2/direct/test-framework
-	
-	SRC_DIR +=  $(THIRDP_CUR_DIR)/yaffs2/direct \
-				$(THIRDP_CUR_DIR)/yaffs2/direct/test-framework
-				
-else
-
-
-
-
-endif
-
-
+	endif
 endif
 
 ifdef CONFIG_USE_SDMMC_CMD
@@ -134,8 +127,24 @@ $(shell export PATH=$(THIRDP_CUR_DIR)/sdmmc:$PATH)
 		INC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/f_sdio_poll
 		SRC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/f_sdio_poll
 	endif #CONFIG_SDMMC_CMD_F_SDIO_POLL
+
 endif #CONFIG_USE_SDMMC_CMD
 
+ifdef CONFIG_USE_SFUD
+
+$(shell export PATH=$(THIRDP_CUR_DIR)/sfud:$PATH)
+
+	INC_DIR +=  $(THIRDP_CUR_DIR)/sfud-1.1.0 \
+				$(THIRDP_CUR_DIR)/sfud-1.1.0/inc
+	SRC_DIR +=  $(THIRDP_CUR_DIR)/sfud-1.1.0 \
+				$(THIRDP_CUR_DIR)/sfud-1.1.0/src
+
+	ifdef CONFIG_SFUD_CTRL_F_SPIM
+		INC_DIR += $(THIRDP_CUR_DIR)/sfud-1.1.0/ports/f_spim
+		SRC_DIR += $(THIRDP_CUR_DIR)/sfud-1.1.0/ports/f_spim		
+	endif
+
+endif #CONFIG_USE_SFUD
 
 
 

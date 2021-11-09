@@ -65,4 +65,14 @@ config USE_SDMMC_CMD
         source "$(STANDALONE_DIR)/third-party/sdmmc/Kconfig"
     endif
 
+config USE_SFUD
+    bool
+    prompt "Use SFUD(Spi Flash Library)"
+    default n
+    help
+        Include JEDEC's SFDP standard serial (SPI) flash universal driver library
+
+    if USE_SFUD
+        source "$(STANDALONE_DIR)/third-party/sfud-1.1.0/Kconfig"
+    endif
 

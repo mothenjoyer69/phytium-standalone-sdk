@@ -92,3 +92,8 @@ boolean LSUserIsSlient(void)
 {
     return (1 == shell.slient);
 }
+
+void LSUShowVersion(void)
+{
+    shellWriteVersion(&shell);
+}

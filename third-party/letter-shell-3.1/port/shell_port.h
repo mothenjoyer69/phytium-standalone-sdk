@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-08-27 16:10:29
- * @LastEditTime: 2021-10-29 15:12:00
+ * @LastEditTime: 2021-11-08 10:43:23
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -25,10 +25,11 @@ void LSUserSetResult(u32 result);
 u32 LSUserGetResult(void);
 void LSUserSlient(boolean slient);
 boolean LSUserIsSlient(void);
-#define LSUserPrintf(format, ... ) \
-    if (!LSUserIsSlient())         \
-    {                             \
-        printf(format, ##__VA_ARGS__);      \
+void LSUShowVersion(void);
+#define LSUserPrintf(format, ...)      \
+    if (!LSUserIsSlient())             \
+    {                                  \
+        printf(format, ##__VA_ARGS__); \
     }
 
 #endif

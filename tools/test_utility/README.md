@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-10-28 15:23:35
- * @LastEditTime: 2021-11-01 09:57:14
+ * @LastEditTime: 2021-11-09 10:02:29
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -155,15 +155,30 @@ tftpboot 0x90100000 fi2c_slave_d2000_baremetal_a64.elf
 
 - ft2004
 ```
-tftpboot 0x90100000 fi2c_eeprom_ft2004_baremetal_a32.elf
-tftpboot 0x90100000 fi2c_eeprom_ft2004_baremetal_a64.elf
+make flash monitor USER_BOOT_IMAGE=ft2004_aarch32_fi2c_eeprom
+make flash monitor USER_BOOT_IMAGE=ft2004_aarch64_fi2c_eeprom
 ```
 
 - d2000
 ```
-tftpboot 0x90100000 fi2c_eeprom_d2000_baremetal_a32.elf
-tftpboot 0x90100000 fi2c_eeprom_d2000_baremetal_a64.elf
+make flash monitor USER_BOOT_IMAGE=d2000_aarch32_fi2c_eeprom
+make flash monitor USER_BOOT_IMAGE=d2000_aarch64_fi2c_eeprom
 ```
+
+## fspim_nor_flash
+
+- ft2004
+```
+make flash monitor USER_BOOT_IMAGE=ft2004_aarch32_fspim_nor_flash
+make flash monitor USER_BOOT_IMAGE=ft2004_aarch64_fspim_nor_flash
+```
+
+- d2000
+```
+make flash monitor USER_BOOT_IMAGE=d2000_aarch32_fspim_nor_flash
+make flash monitor USER_BOOT_IMAGE=d2000_aarch64_fspim_nor_flash
+```
+
 
 # 生成例程的默认配置
 

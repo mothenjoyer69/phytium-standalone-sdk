@@ -1,0 +1,29 @@
+menu "SFUD Configuration"
+    choice SPI_CTRL_TYPE
+        prompt "SPI Type"
+        help
+            Select SPI Driver
+
+        config SFUD_CTRL_F_SPIM        
+            bool "f_spim"
+            select USE_SPI
+            select USE_FSPIM
+    endchoice #SPI_CTRL_TYPE
+
+    choice SFUD_TRANS_MODE
+        prompt "Trans Mode"
+        default SFUD_TRANS_MODE_POLL_FIFO
+        help
+            Select Transfer Mode as Poll or Intrrupt
+
+        config SFUD_TRANS_MODE_POLL_BYTE
+            bool "Poll (Trans by Byte)"
+
+        config SFUD_TRANS_MODE_POLL_FIFO
+            bool "Poll (Trans by Fifo)"
+
+        config SFUD_TRANS_MODE_INTRRUPT
+            bool "Intrrupt (Trans by Fifo)"
+
+    endchoice #SFUD_TRANS_MODE
+endmenu

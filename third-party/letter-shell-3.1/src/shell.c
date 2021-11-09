@@ -384,6 +384,10 @@ static void shellWriteCommandLine(Shell *shell, unsigned char newline)
     }
 }
 
+void shellWriteVersion(Shell *shell)
+{
+    shellWriteString(shell, shellText[SHELL_TEXT_INFO]);
+}
 
 #if SHELL_PRINT_BUFFER > 0
 /**

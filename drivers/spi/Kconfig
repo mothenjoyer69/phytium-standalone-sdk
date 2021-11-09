@@ -1,20 +1,27 @@
 
-menu "SPI Configuration"
-    config ENABLE_FSPI
-        bool
-        prompt "Use FSPI"
-        default n
 
-    choice FSPI_WORKMODE
-        prompt "SPI Work Mode Selection"
-        default SPI_POLLING_MODE
-        help
-            Select SPI Work Mode as Polling or Interrupt
+config ENABLE_FSPI
+    bool
+    prompt "Use FSPI"
+    default n
 
-        config SPI_POLLING_MODE
-            bool "Polling"
-        config SPI_IRQ_MODE
-            bool "Interrupt"
-    endchoice
+choice FSPI_WORKMODE
+    prompt "SPI Work Mode Selection"
+    default SPI_POLLING_MODE
+    help
+        Select SPI Work Mode as Polling or Interrupt
 
-endmenu
+    config SPI_POLLING_MODE
+        bool "Polling"
+    config SPI_IRQ_MODE
+        bool "Interrupt"
+endchoice
+
+config USE_FSPIM
+    bool
+    prompt "Use FSPIM"
+    default n
+    depends on USE_SPI
+    depends on TARGET_F2000_4 || TARGET_D2000 || TARGET_E2000
+    help
+        Select FSPIM driver component

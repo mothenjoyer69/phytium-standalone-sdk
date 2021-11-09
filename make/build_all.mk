@@ -104,42 +104,42 @@ build_ft2004_aarch32:
 	@echo "========Building for FT2000/4 AARCH32 Start============="
 	@mkdir $(BUILD_ALL_OUTPUT_DIR) -p
 	make ldconfig LDCONFIG_ARG=$(EG_CONFIGS_DIR)/ft2004_aarch32_eg_configs
-	make clean && make -j && mv ./*.elf $(BUILD_ALL_OUTPUT_DIR)/ft2004_$(CUR_EG)_aarch32.elf -f
+	make clean && make -j && mv ./*.elf $(BUILD_ALL_OUTPUT_DIR)/ft2004_aarch32_$(CUR_EG).elf -f
 	@echo "==============FT2000/4 AARCH32======================="
 
 build_ft2004_aarch64:
 	@echo "=======Building for FT2000/4 AARCH64 Start==============="
 	@mkdir $(BUILD_ALL_OUTPUT_DIR) -p
 	make ldconfig LDCONFIG_ARG=$(EG_CONFIGS_DIR)/ft2004_aarch64_eg_configs
-	make clean && make -j && mv ./*.elf $(BUILD_ALL_OUTPUT_DIR)/ft2004_$(CUR_EG)_aarch64.elf -f
+	make clean && make -j && mv ./*.elf $(BUILD_ALL_OUTPUT_DIR)/ft2004_aarch64_$(CUR_EG).elf -f
 	@echo "==============FT2000/4 AARCH64======================="
 
 build_d2000_aarch32:
 	@echo "=======Building for D2000 AARCH32===================="
 	@mkdir $(BUILD_ALL_OUTPUT_DIR) -p
 	make ldconfig LDCONFIG_ARG=$(EG_CONFIGS_DIR)/d2000_aarch32_eg_configs
-	make clean && make -j && mv ./*.elf $(BUILD_ALL_OUTPUT_DIR)/d2000_$(CUR_EG)_aarch32.elf -f
+	make clean && make -j && mv ./*.elf $(BUILD_ALL_OUTPUT_DIR)/d2000_aarch32_$(CUR_EG).elf -f
 	@echo "==============D2000 AARCH32======================="
 
 build_d2000_aarch64:
 	@echo "========Building for D2000 AARCH64==================="
 	@mkdir $(BUILD_ALL_OUTPUT_DIR) -p
 	make ldconfig LDCONFIG_ARG=$(EG_CONFIGS_DIR)/d2000_aarch64_eg_configs
-	make clean && make -j && mv ./*.elf $(BUILD_ALL_OUTPUT_DIR)/d2000_$(CUR_EG)_aarch64.elf -f
+	make clean && make -j && mv ./*.elf $(BUILD_ALL_OUTPUT_DIR)/d2000_aarch64_$(CUR_EG).elf -f
 	@echo "==============D2000 AARCH64========================="
 
 build_e2000_aarch32:
 	@echo "=======Building for E2000 AARCH32===================="
 	@mkdir $(BUILD_ALL_OUTPUT_DIR) -p
 	make ldconfig LDCONFIG_ARG=$(EG_CONFIGS_DIR)/e2000_aarch32_eg_configs
-	make clean && make -j && mv ./*.elf $(BUILD_ALL_OUTPUT_DIR)/e2000_$(CUR_EG)_aarch32.elf -f
+	make clean && make -j && mv ./*.elf $(BUILD_ALL_OUTPUT_DIR)/e2000_aarch32_$(CUR_EG).elf -f
 	@echo "==============E2000 AARCH32======================="
 
 build_e2000_aarch64:
 	@echo "========Building for E2000 AARCH64==================="
 	@mkdir $(BUILD_ALL_OUTPUT_DIR) -p
 	make ldconfig LDCONFIG_ARG=$(EG_CONFIGS_DIR)/e2000_aarch64_eg_configs
-	make clean && make -j && mv ./*.elf $(BUILD_ALL_OUTPUT_DIR)/e2000_$(CUR_EG)_aarch64.elf -f
+	make clean && make -j && mv ./*.elf $(BUILD_ALL_OUTPUT_DIR)/e2000_aarch64_$(CUR_EG).elf -f
 	@echo "==============E2000 AARCH64========================="
 
 
