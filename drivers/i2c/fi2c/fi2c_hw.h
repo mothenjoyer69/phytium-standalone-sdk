@@ -12,8 +12,8 @@
  * ----- ------     --------    --------------------------------------
  */
 
-#ifndef  DRIVERS_I2C_FI2C_HW_H
-#define  DRIVERS_I2C_FI2C_HW_H
+#ifndef DRIVERS_I2C_FI2C_HW_H
+#define DRIVERS_I2C_FI2C_HW_H
 
 /* - 传入模块基地址，不能复杂结构体
 - hardware interface of device || low-level driver function prototypes
@@ -28,7 +28,7 @@
 extern "C"
 {
 #endif
-/***************************** Include Files *********************************/
+    /***************************** Include Files *********************************/
 
 #include "parameters.h"
 #include "ft_io.h"
@@ -90,48 +90,48 @@ extern "C"
 
 /** @name FI2C_CON_OFFSET Register 
  */
-#define FI2C_CON_MASTER_MODE      (0x1 << 0)
-#define FI2C_CON_SLAVE_MODE       (0x0 << 0)
+#define FI2C_CON_MASTER_MODE (0x1 << 0)
+#define FI2C_CON_SLAVE_MODE (0x0 << 0)
 
-#define FI2C_CON_SPEED_MASK       GENMASK(2, 1)
-#define FI2C_CON_STD_SPEED        (0x1 << 1)
-#define FI2C_CON_FAST_SPEED       (0x2 << 1)
-#define FI2C_CON_HIGH_SPEED       (0x3 << 1)
+#define FI2C_CON_SPEED_MASK GENMASK(2, 1)
+#define FI2C_CON_STD_SPEED (0x1 << 1)
+#define FI2C_CON_FAST_SPEED (0x2 << 1)
+#define FI2C_CON_HIGH_SPEED (0x3 << 1)
 
 /* for slave mode */
-#define FI2C_CON_SLAVE_ADR_7BIT  (0x0 << 3)
+#define FI2C_CON_SLAVE_ADR_7BIT (0x0 << 3)
 #define FI2C_CON_SLAVE_ADR_10BIT (0x1 << 3)
 
 /* for master mode */
-#define FI2C_CON_MASTER_ADR_7BIT  (0x0 << 4)
+#define FI2C_CON_MASTER_ADR_7BIT (0x0 << 4)
 #define FI2C_CON_MASTER_ADR_10BIT (0x1 << 4)
 
-#define FI2C_CON_RESTART_EN       (0x1 << 5)
-#define FI2C_CON_SLAVE_DISABLE    (0x1 << 6)
+#define FI2C_CON_RESTART_EN (0x1 << 5)
+#define FI2C_CON_SLAVE_DISABLE (0x1 << 6)
 
 /** @name FI2C_TAR_OFFSET Register 
  */
-#define FI2C_IC_TAR_MASK         GENMASK(9, 0)
-#define FI2C_GC_OR_START         (0x1 << 10)
-#define FI2C_SPECIAL             (0x1 << 11)
-#define FI2C_TAR_ADR_7BIT        (0x0 << 12)
-#define FI2C_TAR_ADR_10BIT       (0x1 << 12)
+#define FI2C_IC_TAR_MASK GENMASK(9, 0)
+#define FI2C_GC_OR_START (0x1 << 10)
+#define FI2C_SPECIAL (0x1 << 11)
+#define FI2C_TAR_ADR_7BIT (0x0 << 12)
+#define FI2C_TAR_ADR_10BIT (0x1 << 12)
 
 /** @name FI2C_SAR_OFFSET Register 
  */
-#define FI2C_IC_SAR_MASK         GENMASK(9, 0) //Slave addr when in slave mode
+#define FI2C_IC_SAR_MASK GENMASK(9, 0) //Slave addr when in slave mode
 
 /** @name FI2C_HS_MADDR_OFFSET Register 
  */
-#define FI2C_IC_HS_MAR           GENMASK(2, 0) //I2C High Speed模式主机编码
+#define FI2C_IC_HS_MAR GENMASK(2, 0) //I2C High Speed模式主机编码
 
 /** @name FI2C_DATA_CMD_OFFSET Register 
  */
-#define FI2C_DATA_MASK           GENMASK(7, 0)
-#define FI2C_DATA_CMD_READ       (0x1 << 8)
-#define FI2C_DATA_CMD_WRITE      (0x0 << 8)
-#define FI2C_DATA_CMD_STOP       (0x1 << 9)
-#define FI2C_DATA_CMD_RESTART    (0x1 << 10)
+#define FI2C_DATA_MASK GENMASK(7, 0)
+#define FI2C_DATA_CMD_READ (0x1 << 8)
+#define FI2C_DATA_CMD_WRITE (0x0 << 8)
+#define FI2C_DATA_CMD_STOP (0x1 << 9)
+#define FI2C_DATA_CMD_RESTART (0x1 << 10)
 
 /** @name FI2C_INTR_STAT_OFFSET Register 
  *  @name FI2C_INTR_MASK_OFFSET Register
@@ -150,56 +150,56 @@ extern "C"
 #define FI2C_INTR_START_DET (0x1 << 10) /* I2C 总线接口上是否产生了 START 或 RESTART */
 #define FI2C_INTR_GEN_CALL (0x1 << 11)  /* I2C 总线接口上接收并识别到General Call格式 */
 
-#define FI2C_INTR_ALL_MASK           0x8FF
-#define FI2C_INTR_MASTER_DEF_MASK    (I2C_INTR_RX_FULL | FI2C_INTR_TX_ABRT |\
-                                     FI2C_INTR_STOP_DET)
-#define FI2C_INTR_SLAVE_DEF_MASK     (I2C_INTR_RX_FULL | FI2C_INTR_STOP_DET | \
-                                     FI2C_INTR_RD_REQ  | FI2C_INTR_RX_DONE  | \
-                                     FI2C_INTR_RX_UNDER | FI2C_INTR_TX_ABRT | \
-                                     FI2C_INTR_START_DET )
+#define FI2C_INTR_ALL_MASK 0x8FF
+#define FI2C_INTR_MASTER_DEF_MASK (I2C_INTR_RX_FULL | FI2C_INTR_TX_ABRT | \
+                                   FI2C_INTR_STOP_DET)
+#define FI2C_INTR_SLAVE_DEF_MASK (I2C_INTR_RX_FULL | FI2C_INTR_STOP_DET |  \
+                                  FI2C_INTR_RD_REQ | FI2C_INTR_RX_DONE |   \
+                                  FI2C_INTR_RX_UNDER | FI2C_INTR_TX_ABRT | \
+                                  FI2C_INTR_START_DET)
 
 /** @name FI2C_RX_TL_OFFSET Register 
  */
-#define FI2C_RX_TL_MASK     GENMASK(7, 0)
+#define FI2C_RX_TL_MASK GENMASK(7, 0)
 
 /** @name FI2C_TX_TL_OFFSET Register 
  */
-#define FI2C_TX_TL_MASK     GENMASK(7, 0)
+#define FI2C_TX_TL_MASK GENMASK(7, 0)
 
 /** @name FI2C_IC_ENABLE_OFFSET Register 
  */
-#define FI2C_ENABLE_CONTROLLER       (0x1 << 0)
-#define FI2C_DISABLE_CONTROLLER      (0x0 << 0)
+#define FI2C_ENABLE_CONTROLLER (0x1 << 0)
+#define FI2C_DISABLE_CONTROLLER (0x0 << 0)
 
 /** @name FI2C_STATUS_OFFSET Register 
  */
-#define FI2C_STATUS_ACTIVITY             (0x1 << 0)
-#define FI2C_STATUS_TFNF                 (0x1 << 1)
-#define FI2C_STATUS_TFE                  (0x1 << 2)
-#define FI2C_STATUS_RFNE                 (0x1 << 3)
-#define FI2C_STATUS_RFF                  (0x1 << 4)
-#define FI2C_STATUS_MST_ACTIVITY         (0x1 << 5)
-#define FI2C_STATUS_SLV_ACTIVITY         (0x1 << 6)
+#define FI2C_STATUS_ACTIVITY (0x1 << 0)
+#define FI2C_STATUS_TFNF (0x1 << 1)
+#define FI2C_STATUS_TFE (0x1 << 2)
+#define FI2C_STATUS_RFNE (0x1 << 3)
+#define FI2C_STATUS_RFF (0x1 << 4)
+#define FI2C_STATUS_MST_ACTIVITY (0x1 << 5)
+#define FI2C_STATUS_SLV_ACTIVITY (0x1 << 6)
 
 /** @name FI2C_ENABLE_OFFSET Register 
  */
-#define FI2C_IC_ENABLE                   (0x1 << 0)
-#define FI2C_IC_DISABLE                  (0x0 << 0)
-#define FI2C_IC_ENABLE_MASK              (0x1 << 0)
+#define FI2C_IC_ENABLE (0x1 << 0)
+#define FI2C_IC_DISABLE (0x0 << 0)
+#define FI2C_IC_ENABLE_MASK (0x1 << 0)
 
-#define FI2C_SLV_DISABLED_WHILE_BUSY     (0x1 << 1)
-#define FI2C_SLV_RX_DATA_LOST            (0x1 << 2)
+#define FI2C_SLV_DISABLED_WHILE_BUSY (0x1 << 1)
+#define FI2C_SLV_RX_DATA_LOST (0x1 << 2)
 
 /* High and low times in different speed modes (in ns) */
-#define FI2C_MIN_SS_SCL_HIGHTIME	4000
-#define FI2C_MIN_SS_SCL_LOWTIME	    4700
-#define FI2C_MIN_FS_SCL_HIGHTIME	600
-#define FI2C_MIN_FS_SCL_LOWTIME	    1300
-#define FI2C_MIN_FP_SCL_HIGHTIME	500
-#define FI2C_MIN_FP_SCL_LOWTIME	    500
-#define FI2C_MIN_HS_SCL_HIGHTIME	60
-#define FI2C_MIN_HS_SCL_LOWTIME	    160
-#define FI2C_DEFAULT_SDA_HOLD_TIME  300
+#define FI2C_MIN_SS_SCL_HIGHTIME 4000
+#define FI2C_MIN_SS_SCL_LOWTIME 4700
+#define FI2C_MIN_FS_SCL_HIGHTIME 600
+#define FI2C_MIN_FS_SCL_LOWTIME 1300
+#define FI2C_MIN_FP_SCL_HIGHTIME 500
+#define FI2C_MIN_FP_SCL_LOWTIME 500
+#define FI2C_MIN_HS_SCL_HIGHTIME 60
+#define FI2C_MIN_HS_SCL_LOWTIME 160
+#define FI2C_DEFAULT_SDA_HOLD_TIME 300
 
 #define FI2C_READ_REG32(addr, reg_offset) FtIn32((addr) + (u32)(reg_offset))
 #define FI2C_WRITE_REG32(addr, reg_offset, reg_value) FtOut32((addr) + (u32)(reg_offset), (u32)(reg_value))
@@ -215,30 +215,30 @@ extern "C"
 
 #define FI2C_CLEAR_INTR_STATUS(addr) FI2C_READ_REG32((addr), FI2C_CLR_INTR_OFFSET)
 
-#define FI2C_GET_STATUS(addr)  FI2C_READ_REG32((addr), FI2C_STATUS_OFFSET)
+#define FI2C_GET_STATUS(addr) FI2C_READ_REG32((addr), FI2C_STATUS_OFFSET)
 
-#define FI2C_READ_DATA(addr)  (u8)(FI2C_DATA_MASK & FI2C_READ_REG32(addr, FI2C_DATA_CMD_OFFSET)) 
+#define FI2C_READ_DATA(addr) (u8)(FI2C_DATA_MASK & FI2C_READ_REG32(addr, FI2C_DATA_CMD_OFFSET))
 
 #define FI2C_WRITE_DATA(addr, dat) FI2C_WRITE_REG32((addr), FI2C_DATA_CMD_OFFSET, (dat))
 
-#define FI2C_READ_INTR_STAT(addr)  FI2C_READ_REG32((addr), FI2C_INTR_STAT_OFFSET)
+#define FI2C_READ_INTR_STAT(addr) FI2C_READ_REG32((addr), FI2C_INTR_STAT_OFFSET)
 
 #define FI2C_READ_RAW_INTR_STAT(addr) FI2C_READ_REG32((addr), FI2C_RAW_INTR_STAT_OFFSET)
 
-inline static u32 FI2cGetEnable(uintptr addr)
-{
-    return FI2C_READ_REG32(addr, FI2C_ENABLE_STATUS_OFFSET);
-}
+    inline static u32 FI2cGetEnable(uintptr addr)
+    {
+        return FI2C_READ_REG32(addr, FI2C_ENABLE_STATUS_OFFSET);
+    }
 
-/************************** Function Prototypes ******************************/
-FError FI2cSetEnable(uintptr addr, boolean enable);
-FError FI2cSetSpeed(uintptr addr, u32 speed_rate);
-FError FI2cWaitStatus(uintptr addr, u32 stat_bit);
-FError FI2cWaitBusBusy(uintptr addr);
-FError FI2cSetTar(uintptr addr, u32 tar_addr);
-FError FI2cSetSar(uintptr addr, u32 sar_addr);
-FError FI2cFlushRxFifo(uintptr addr);
-u32 FI2cClearIntrBits(uintptr addr, u32 *last_err_p);
+    /************************** Function Prototypes ******************************/
+    FError FI2cSetEnable(uintptr addr, boolean enable);
+    FError FI2cSetSpeed(uintptr addr, u32 speed_rate);
+    FError FI2cWaitStatus(uintptr addr, u32 stat_bit);
+    FError FI2cWaitBusBusy(uintptr addr);
+    FError FI2cSetTar(uintptr addr, u32 tar_addr);
+    FError FI2cSetSar(uintptr addr, u32 sar_addr);
+    FError FI2cFlushRxFifo(uintptr addr);
+    u32 FI2cClearIntrBits(uintptr addr, u32 *last_err_p);
 
 #ifdef __cplusplus
 }

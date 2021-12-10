@@ -21,15 +21,13 @@
 #define MB (1024 * 1024UL)
 #define GB (1024 * 1024 * 1024UL)
 
-
-
-#define _DISABLE_INTERRUPTS()        \
+#define _DISABLE_INTERRUPTS()           \
 	__asm volatile("MSR DAIFSET, #2" :: \
 					   : "memory");     \
 	__asm volatile("DSB SY");           \
 	__asm volatile("ISB SY");
 
-#define _ENABLE_INTERRUPTS()         \
+#define _ENABLE_INTERRUPTS()            \
 	__asm volatile("MSR DAIFCLR, #2" :: \
 					   : "memory");     \
 	__asm volatile("DSB SY");           \
@@ -37,23 +35,23 @@
 
 void sys_irq_restore_enable(unsigned int flags)
 {
-	#ifdef __aarch64__
-	_ENABLE_INTERRUPTS() ;
-	#else
+#ifdef __aarch64__
+	_ENABLE_INTERRUPTS();
+#else
 	MTCPSR(flags);
-	#endif
+#endif
 }
 
 unsigned int sys_irq_save_disable(void)
 {
 	unsigned int state = 0;
 
-	#ifdef __aarch64__
-	_DISABLE_INTERRUPTS() ;
-	#else
+#ifdef __aarch64__
+	_DISABLE_INTERRUPTS();
+#else
 	state = MFCPSR();
 	MTCPSR(state | 0xc0);
-	#endif
+#endif
 
 	return state;
 }
@@ -83,7 +81,7 @@ void metal_weak metal_generic_default_poll(void)
 }
 
 void *metal_machine_io_mem_map(void *va, metal_phys_addr_t pa,
-			       size_t size, unsigned int flags)
+							   size_t size, unsigned int flags)
 {
 	return va;
 }

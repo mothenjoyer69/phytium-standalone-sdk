@@ -42,25 +42,23 @@
 #include "yaffs_flashif.h"
 #include "yaffs_guts.h"
 
-#define SPARE_BYTES_PER_CHUNK	16
-#define M18_SKIP		16
-#define PROG_REGION_SIZE	1024
-#define BLOCK_SIZE_IN_BYTES 	(256*1024)
-#define CHUNKS_PER_BLOCK	248
-#define SPARE_AREA_OFFSET	(CHUNKS_PER_BLOCK * PROG_REGION_SIZE)
+#define SPARE_BYTES_PER_CHUNK 16
+#define M18_SKIP 16
+#define PROG_REGION_SIZE 1024
+#define BLOCK_SIZE_IN_BYTES (256 * 1024)
+#define CHUNKS_PER_BLOCK 248
+#define SPARE_AREA_OFFSET (CHUNKS_PER_BLOCK * PROG_REGION_SIZE)
 
-#define FORMAT_OFFSET		(SPARE_AREA_OFFSET + CHUNKS_PER_BLOCK * \
-				(SPARE_BYTES_PER_CHUNK + M18_SKIP))
+#define FORMAT_OFFSET (SPARE_AREA_OFFSET + CHUNKS_PER_BLOCK * \
+											   (SPARE_BYTES_PER_CHUNK + M18_SKIP))
 
-#define FORMAT_VALUE		0x1234
+#define FORMAT_VALUE 0x1234
 
-#define DATA_BYTES_PER_CHUNK	1024
-#define BLOCKS_IN_DEVICE        (8*1024/256)
+#define DATA_BYTES_PER_CHUNK 1024
+#define BLOCKS_IN_DEVICE (8 * 1024 / 256)
 
-
-#define YNOR_PREMARKER          (0xF6)
-#define YNOR_POSTMARKER         (0xF0)
-
+#define YNOR_PREMARKER (0xF6)
+#define YNOR_POSTMARKER (0xF0)
 
 #if 1
 
@@ -69,218 +67,223 @@
 
 static struct nor_sim *nor_sim;
 
-#define m18_drv_FlashInit() do {nor_sim = ynorsim_initialise("emfile-m18", BLOCKS_IN_DEVICE, BLOCK_SIZE_IN_BYTES); } while(0)
+#define m18_drv_FlashInit()                                                                \
+	do                                                                                     \
+	{                                                                                      \
+		nor_sim = ynorsim_initialise("emfile-m18", BLOCKS_IN_DEVICE, BLOCK_SIZE_IN_BYTES); \
+	} while (0)
 #define m18_drv_FlashDeinit() ynorsim_shutdown(nor_sim)
-#define m18_drv_FlashWrite32(addr,buf,nwords) ynorsim_wr32(nor_sim,addr,buf,nwords)
-#define m18_drv_FlashRead32(addr,buf,nwords) ynorsim_rd32(nor_sim,addr,buf,nwords)
-#define m18_drv_FlashEraseBlock(addr) ynorsim_erase(nor_sim,addr)
-#define DEVICE_BASE     ynorsim_get_base(nor_sim)
+#define m18_drv_FlashWrite32(addr, buf, nwords) ynorsim_wr32(nor_sim, addr, buf, nwords)
+#define m18_drv_FlashRead32(addr, buf, nwords) ynorsim_rd32(nor_sim, addr, buf, nwords)
+#define m18_drv_FlashEraseBlock(addr) ynorsim_erase(nor_sim, addr)
+#define DEVICE_BASE ynorsim_get_base(nor_sim)
 
 #else
 
 /* Compile this to hook up to read hardware */
 #include "../blob/yflashrw.h"
-#define m18_drv_FlashInit()  do{} while(0)
-#define m18_drv_FlashDeinit() do {} while(0)
-#define m18_drv_FlashWrite32(addr,buf,nwords) Y_FlashWrite(addr,buf,nwords)
-#define m18_drv_FlashRead32(addr,buf,nwords)  Y_FlashRead(addr,buf,nwords)
-#define m18_drv_FlashEraseBlock(addr)         Y_FlashErase(addr,BLOCK_SIZE_IN_BYTES)
-#define DEVICE_BASE     (32 * 1024 * 1024)
+#define m18_drv_FlashInit() \
+	do                      \
+	{                       \
+	} while (0)
+#define m18_drv_FlashDeinit() \
+	do                        \
+	{                         \
+	} while (0)
+#define m18_drv_FlashWrite32(addr, buf, nwords) Y_FlashWrite(addr, buf, nwords)
+#define m18_drv_FlashRead32(addr, buf, nwords) Y_FlashRead(addr, buf, nwords)
+#define m18_drv_FlashEraseBlock(addr) Y_FlashErase(addr, BLOCK_SIZE_IN_BYTES)
+#define DEVICE_BASE (32 * 1024 * 1024)
 #endif
-
 
 static u32 *Block2Addr(struct yaffs_dev *dev, int blockNumber)
 {
 	u8 *addr;
-	dev=dev;
+	dev = dev;
 
-	addr = (u8*) DEVICE_BASE;
+	addr = (u8 *)DEVICE_BASE;
 	addr += blockNumber * BLOCK_SIZE_IN_BYTES;
 
-	return (u32 *) addr;
+	return (u32 *)addr;
 }
 
-static u32 *Block2FormatAddr(struct yaffs_dev *dev,int blockNumber)
+static u32 *Block2FormatAddr(struct yaffs_dev *dev, int blockNumber)
 {
 	u8 *addr;
 
-	addr = (u8*) Block2Addr(dev,blockNumber);
+	addr = (u8 *)Block2Addr(dev, blockNumber);
 	addr += FORMAT_OFFSET;
 
 	return (u32 *)addr;
 }
 
-static u32 *Chunk2DataAddr(struct yaffs_dev *dev,int chunk_id)
+static u32 *Chunk2DataAddr(struct yaffs_dev *dev, int chunk_id)
 {
 	unsigned block;
 	unsigned chunkInBlock;
 	u8 *addr;
 
-	block = chunk_id/dev->param.chunks_per_block;
+	block = chunk_id / dev->param.chunks_per_block;
 	chunkInBlock = chunk_id % dev->param.chunks_per_block;
 
-	addr = (u8*) Block2Addr(dev,block);
+	addr = (u8 *)Block2Addr(dev, block);
 	addr += chunkInBlock * DATA_BYTES_PER_CHUNK;
 
 	return (u32 *)addr;
 }
 
-static u32 *Chunk2SpareAddr(struct yaffs_dev *dev,int chunk_id)
+static u32 *Chunk2SpareAddr(struct yaffs_dev *dev, int chunk_id)
 {
 	unsigned block;
 	unsigned chunkInBlock;
 	u8 *addr;
 
-	block = chunk_id/dev->param.chunks_per_block;
+	block = chunk_id / dev->param.chunks_per_block;
 	chunkInBlock = chunk_id % dev->param.chunks_per_block;
 
-	addr = (u8*) Block2Addr(dev,block);
+	addr = (u8 *)Block2Addr(dev, block);
 	addr += SPARE_AREA_OFFSET;
 	addr += chunkInBlock * (SPARE_BYTES_PER_CHUNK + M18_SKIP);
 	return (u32 *)addr;
 }
 
-
-static void m18_drv_AndBytes(u8*target, const u8   *src, int nbytes)
+static void m18_drv_AndBytes(u8 *target, const u8 *src, int nbytes)
 {
-        while(nbytes > 0){
-                *target &= *src;
-                target++;
-                src++;
-                nbytes--;
-        }
+	while (nbytes > 0)
+	{
+		*target &= *src;
+		target++;
+		src++;
+		nbytes--;
+	}
 }
 
-static int m18_drv_WriteChunkToNAND(struct yaffs_dev *dev,int nand_chunk,
-				    const u8 *data, int data_len,
-				    const u8 *oob, int oob_len)
+static int m18_drv_WriteChunkToNAND(struct yaffs_dev *dev, int nand_chunk,
+									const u8 *data, int data_len,
+									const u8 *oob, int oob_len)
 {
-        u32 *dataAddr = Chunk2DataAddr(dev,nand_chunk);
-        u32 *spareAddr = Chunk2SpareAddr(dev,nand_chunk);
+	u32 *dataAddr = Chunk2DataAddr(dev, nand_chunk);
+	u32 *spareAddr = Chunk2SpareAddr(dev, nand_chunk);
 
 	struct yaffs_spare *spare = (struct yaffs_spare *)oob;
-        struct yaffs_spare tmpSpare;
+	struct yaffs_spare tmpSpare;
 
-	(void) oob_len;
+	(void)oob_len;
 
-        /* We should only be getting called for one of 3 reasons:
+	/* We should only be getting called for one of 3 reasons:
          * Writing a chunk: data and spare will not be NULL
          * Writing a deletion marker: data will be NULL, spare not NULL
          * Writing a bad block marker: data will be NULL, spare not NULL
          */
 
-        if(sizeof(struct yaffs_spare) != 16)
-                BUG();
+	if (sizeof(struct yaffs_spare) != 16)
+		BUG();
 
-        if(data && oob)
-        {
-                if(spare->page_status != 0xff)
-                        BUG();
-                /* Write a pre-marker */
-                memset(&tmpSpare,0xff,sizeof(tmpSpare));
-                tmpSpare.page_status = YNOR_PREMARKER;
-                m18_drv_FlashWrite32(spareAddr,(u32 *)&tmpSpare,sizeof(struct yaffs_spare)/4);
+	if (data && oob)
+	{
+		if (spare->page_status != 0xff)
+			BUG();
+		/* Write a pre-marker */
+		memset(&tmpSpare, 0xff, sizeof(tmpSpare));
+		tmpSpare.page_status = YNOR_PREMARKER;
+		m18_drv_FlashWrite32(spareAddr, (u32 *)&tmpSpare, sizeof(struct yaffs_spare) / 4);
 
-                /* Write the data */
-                m18_drv_FlashWrite32(dataAddr,(u32 *)data, data_len/ 4);
+		/* Write the data */
+		m18_drv_FlashWrite32(dataAddr, (u32 *)data, data_len / 4);
 
+		memcpy(&tmpSpare, spare, sizeof(struct yaffs_spare));
 
-                memcpy(&tmpSpare,spare,sizeof(struct yaffs_spare));
+		/* Write the real tags, but override the premarker*/
+		tmpSpare.page_status = YNOR_PREMARKER;
+		m18_drv_FlashWrite32(spareAddr, (u32 *)&tmpSpare, sizeof(struct yaffs_spare) / 4);
 
-                /* Write the real tags, but override the premarker*/
-                tmpSpare.page_status = YNOR_PREMARKER;
-                m18_drv_FlashWrite32(spareAddr,(u32 *)&tmpSpare,sizeof(struct yaffs_spare)/4);
+		/* Write a post-marker */
+		tmpSpare.page_status = YNOR_POSTMARKER;
+		m18_drv_FlashWrite32(spareAddr, (u32 *)&tmpSpare, sizeof(tmpSpare) / 4);
+	}
+	else if (spare)
+	{
+		/* This has to be a read-modify-write operation to handle NOR-ness */
 
-                /* Write a post-marker */
-                tmpSpare.page_status = YNOR_POSTMARKER;
-                m18_drv_FlashWrite32(spareAddr,(u32 *)&tmpSpare,sizeof(tmpSpare)/4);
+		m18_drv_FlashRead32(spareAddr, (u32 *)&tmpSpare, 16 / 4);
 
-        } else if(spare){
-                /* This has to be a read-modify-write operation to handle NOR-ness */
+		m18_drv_AndBytes((u8 *)&tmpSpare, (u8 *)spare, sizeof(struct yaffs_spare));
 
-                m18_drv_FlashRead32(spareAddr,(u32 *)&tmpSpare,16/ 4);
-
-                m18_drv_AndBytes((u8 *)&tmpSpare,(u8 *)spare,sizeof(struct yaffs_spare));
-
-                m18_drv_FlashWrite32(spareAddr,(u32 *)&tmpSpare,16/ 4);
-        }
-        else {
-                BUG();
-        }
-
+		m18_drv_FlashWrite32(spareAddr, (u32 *)&tmpSpare, 16 / 4);
+	}
+	else
+	{
+		BUG();
+	}
 
 	return YAFFS_OK;
-
 }
 
-static int m18_drv_ReadChunkFromNAND(struct yaffs_dev *dev,int nand_chunk,
-					u8 *data, int data_len,
-					u8 *oob, int oob_len,
-					enum yaffs_ecc_result *ecc_result)
+static int m18_drv_ReadChunkFromNAND(struct yaffs_dev *dev, int nand_chunk,
+									 u8 *data, int data_len,
+									 u8 *oob, int oob_len,
+									 enum yaffs_ecc_result *ecc_result)
 {
 	struct yaffs_spare *spare = (struct yaffs_spare *)oob;
 
-	u32 *dataAddr = Chunk2DataAddr(dev,nand_chunk);
-	u32 *spareAddr = Chunk2SpareAddr(dev,nand_chunk);
+	u32 *dataAddr = Chunk2DataAddr(dev, nand_chunk);
+	u32 *spareAddr = Chunk2SpareAddr(dev, nand_chunk);
 
-	(void) data_len;
+	(void)data_len;
 
-	if(data)
+	if (data)
 	{
-		m18_drv_FlashRead32(dataAddr,(u32 *)data,dev->param.total_bytes_per_chunk / 4);
+		m18_drv_FlashRead32(dataAddr, (u32 *)data, dev->param.total_bytes_per_chunk / 4);
 	}
 
-        if(oob)
-        {
-                m18_drv_FlashRead32(spareAddr,(u32 *)spare, oob_len/ 4);
+	if (oob)
+	{
+		m18_drv_FlashRead32(spareAddr, (u32 *)spare, oob_len / 4);
 
-                /* If the page status is YNOR_POSTMARKER then it was written properly
+		/* If the page status is YNOR_POSTMARKER then it was written properly
                  * so change that to 0xFF so that the rest of yaffs is happy.
                  */
-                if(spare->page_status == YNOR_POSTMARKER)
-                        spare->page_status = 0xFF;
-		else if(spare->page_status != 0xff &&
-			(spare->page_status | YNOR_PREMARKER) != 0xff)
+		if (spare->page_status == YNOR_POSTMARKER)
+			spare->page_status = 0xFF;
+		else if (spare->page_status != 0xff &&
+				 (spare->page_status | YNOR_PREMARKER) != 0xff)
 			spare->page_status = YNOR_PREMARKER;
-        }
+	}
 
-	if(ecc_result)
+	if (ecc_result)
 		*ecc_result = YAFFS_ECC_RESULT_NO_ERROR;
 
 	return YAFFS_OK;
-
 }
-
 
 static int m18_drv_FormatBlock(struct yaffs_dev *dev, int blockNumber)
 {
-	u32 *blockAddr = Block2Addr(dev,blockNumber);
-	u32 *formatAddr = Block2FormatAddr(dev,blockNumber);
+	u32 *blockAddr = Block2Addr(dev, blockNumber);
+	u32 *formatAddr = Block2FormatAddr(dev, blockNumber);
 	u32 formatValue = FORMAT_VALUE;
 
 	m18_drv_FlashEraseBlock(blockAddr);
-	m18_drv_FlashWrite32(formatAddr,&formatValue,1);
+	m18_drv_FlashWrite32(formatAddr, &formatValue, 1);
 
 	return YAFFS_OK;
 }
 
 static int m18_drv_UnformatBlock(struct yaffs_dev *dev, int blockNumber)
 {
-	u32 *formatAddr = Block2FormatAddr(dev,blockNumber);
+	u32 *formatAddr = Block2FormatAddr(dev, blockNumber);
 	u32 formatValue = 0;
 
-	m18_drv_FlashWrite32(formatAddr,&formatValue,1);
+	m18_drv_FlashWrite32(formatAddr, &formatValue, 1);
 
 	return YAFFS_OK;
 }
 
 static int m18_drv_IsBlockFormatted(struct yaffs_dev *dev, int blockNumber)
 {
-	u32 *formatAddr = Block2FormatAddr(dev,blockNumber);
+	u32 *formatAddr = Block2FormatAddr(dev, blockNumber);
 	u32 formatValue;
 
-
-	m18_drv_FlashRead32(formatAddr,&formatValue,1);
+	m18_drv_FlashRead32(formatAddr, &formatValue, 1);
 
 	return (formatValue == FORMAT_VALUE);
 }
@@ -288,20 +291,19 @@ static int m18_drv_IsBlockFormatted(struct yaffs_dev *dev, int blockNumber)
 static int m18_drv_EraseBlockInNAND(struct yaffs_dev *dev, int blockNumber)
 {
 
-	if(blockNumber < 0 || blockNumber >= BLOCKS_IN_DEVICE)
+	if (blockNumber < 0 || blockNumber >= BLOCKS_IN_DEVICE)
 	{
 		yaffs_trace(YAFFS_TRACE_ALWAYS,
-			"Attempt to erase non-existant block %d\n",
-			blockNumber);
+					"Attempt to erase non-existant block %d\n",
+					blockNumber);
 		return YAFFS_FAIL;
 	}
 	else
 	{
-		m18_drv_UnformatBlock(dev,blockNumber);
-		m18_drv_FormatBlock(dev,blockNumber);
+		m18_drv_UnformatBlock(dev, blockNumber);
+		m18_drv_FormatBlock(dev, blockNumber);
 		return YAFFS_OK;
 	}
-
 }
 
 static int m18_drv_InitialiseNAND(struct yaffs_dev *dev)
@@ -310,9 +312,11 @@ static int m18_drv_InitialiseNAND(struct yaffs_dev *dev)
 
 	m18_drv_FlashInit();
 	/* Go through the blocks formatting them if they are not formatted */
-	for(i = dev->param.start_block; i <= dev->param.end_block; i++){
-		if(!m18_drv_IsBlockFormatted(dev,i)){
-			m18_drv_FormatBlock(dev,i);
+	for (i = dev->param.start_block; i <= dev->param.end_block; i++)
+	{
+		if (!m18_drv_IsBlockFormatted(dev, i))
+		{
+			m18_drv_FormatBlock(dev, i);
 		}
 	}
 	return YAFFS_OK;
@@ -320,13 +324,12 @@ static int m18_drv_InitialiseNAND(struct yaffs_dev *dev)
 
 static int m18_drv_Deinitialise_flash_fn(struct yaffs_dev *dev)
 {
-	dev=dev;
+	dev = dev;
 
 	m18_drv_FlashDeinit();
 
 	return YAFFS_OK;
 }
-
 
 struct yaffs_dev *yaffs_m18_install_drv(const char *name)
 {
@@ -336,8 +339,8 @@ struct yaffs_dev *yaffs_m18_install_drv(const char *name)
 	struct yaffs_param *param;
 	struct yaffs_driver *drv;
 
-
-	if(!dev || !name_copy) {
+	if (!dev || !name_copy)
+	{
 		free(name_copy);
 		free(dev);
 		return NULL;
@@ -351,10 +354,10 @@ struct yaffs_dev *yaffs_m18_install_drv(const char *name)
 	param->name = name_copy;
 
 	param->total_bytes_per_chunk = 1024;
-	param->chunks_per_block =248;
+	param->chunks_per_block = 248;
 	param->n_reserved_blocks = 2;
-	param->start_block = 0; // Can use block 0
-	param->end_block = 31; // Last block
+	param->start_block = 0;	 // Can use block 0
+	param->end_block = 31;	 // Last block
 	param->use_nand_ecc = 0; // use YAFFS's ECC
 
 	drv->drv_write_chunk_fn = m18_drv_WriteChunkToNAND;
@@ -366,7 +369,7 @@ struct yaffs_dev *yaffs_m18_install_drv(const char *name)
 	param->n_caches = 10;
 	param->disable_soft_del = 1;
 
-	dev->driver_context = (void *) 1;	// Used to identify the device in fstat.
+	dev->driver_context = (void *)1; // Used to identify the device in fstat.
 
 	yaffs_add_device(dev);
 

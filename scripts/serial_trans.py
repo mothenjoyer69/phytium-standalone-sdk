@@ -22,18 +22,24 @@ class SerialCtrl:
             timeout=1
         )
 
-    def send_cmd(self, tx, rx, wait, wait_time=1):
+    def send_cmd(self, tx, rx, wait, retries=1, wait_time=1):
+        ret = False
         self.console.write(tx)
-        self.console.write(b'\r\r\r\r\r')
-        if wait:
-            time.sleep(wait_time)
-        info = self.console.read(100000)
-        if self.is_title_of(info, rx):
-            print("{} success".format(tx))
-            return True
-        else:
+
+        for loop in range(retries):
+            self.console.write(b'\r')
+            if wait:
+                time.sleep(wait_time)        
+            info = self.console.read(100000)
+            if self.is_title_of(info, rx):
+                print("{} success".format(tx))
+                ret = True
+                break
+            
+        if not ret:
             print("{} failed".format(tx))
-            return False
+
+        return ret
 
     def is_title_of(self, info, titles):
         for t in titles:
@@ -122,7 +128,7 @@ if __name__ == '__main__':
     no_elf_bootup_rx = [b'ft2004#', b'FT2004#', b'd2000#', b'D2000#', b'e2000#', b'E2000#'] 
     elf_bootup_rx = [b'phytium:/$']
 
-    print('Reboot board and load image ....')
+    print('reboot board and load image ....')
 
     tx = ''
     ret = True
@@ -130,13 +136,10 @@ if __name__ == '__main__':
     cur_shell = ser_ctrl.get_cur_sh(no_elf_bootup_rx, elf_bootup_rx)
 
     if "no_elf_bootup" == cur_shell:    
-        # reset u-boot, wait 10 seconds
-        ret = ser_ctrl.send_cmd(b'reset', no_elf_bootup_rx, True, 10)
-        if True != ret:
-            exit(1)
+        pass
     elif "elf_bootup" == cur_shell:
         # reset elf, wait 10 seconds
-        ret = ser_ctrl.send_cmd(b'reboot', no_elf_bootup_rx, True, 10)
+        ret = ser_ctrl.send_cmd(b'reboot', no_elf_bootup_rx, True, 2, 10)
         if True != ret:
             exit(6)
     else:
@@ -145,25 +148,25 @@ if __name__ == '__main__':
 
     # set ip addr of board
     tx = 'setenv ipaddr {}'.format(args.boardip)
-    ret = ser_ctrl.send_cmd(bytes(tx, encoding="utf8"), no_elf_bootup_rx, False)
+    ret = ser_ctrl.send_cmd(bytes(tx, encoding="utf8"), no_elf_bootup_rx, False, 2)
     if True != ret:
         exit(2)
 
     # set ip addr of server host
     tx = 'setenv serverip {}'.format(args.hostip)
-    ret = ser_ctrl.send_cmd(bytes(tx, encoding="utf8"), no_elf_bootup_rx, False)
+    ret = ser_ctrl.send_cmd(bytes(tx, encoding="utf8"), no_elf_bootup_rx, False, 2)
     if True != ret:
         exit(3)
 
     # set ip gateway
     tx = 'setenv gatewayip {}'.format(args.gatewayip)
-    ret = ser_ctrl.send_cmd(bytes(tx, encoding="utf8"), no_elf_bootup_rx, False)
+    ret = ser_ctrl.send_cmd(bytes(tx, encoding="utf8"), no_elf_bootup_rx, False, 2)
     if True != ret:
         exit(4)
 
     # boot elf image
     tx = 'tftpboot {} {}'.format(args.bootaddr, os.path.basename(args.elffile.name))
-    ret = ser_ctrl.send_cmd(bytes(tx, encoding="utf8"), no_elf_bootup_rx, True)
+    ret = ser_ctrl.send_cmd(bytes(tx, encoding="utf8"), no_elf_bootup_rx, True, 2, 5)
     if True != ret:
         exit(5)
 

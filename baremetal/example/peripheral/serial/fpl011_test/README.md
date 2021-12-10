@@ -1,0 +1,109 @@
+<!--
+ * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ *  
+ * SPDX-License-Identifier: Apache-2.0.
+ * 
+ * @Date: 2021-08-27 10:37:27
+ * @LastEditTime: 2021-11-17 16:18:25
+ * @Description:  This files is for 
+ * 
+ * @Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
+-->
+# uart 测试
+
+## 1. 例程介绍
+
+><font size="1">介绍例程的用途，使用场景，相关基本概念，描述用户可以使用例程完成哪些工作</font><br />
+
+1. 基于 串口驱动
+
+2. 基于loopback模式对 串口0 驱动的轮询与中断接收发送模式进行测试
+
+
+## 2. 如何使用例程
+
+><font size="1">描述开发平台准备，使用例程配置，构建和下载镜像的过程</font><br />
+
+
+### 2.1 硬件配置方法
+
+><font size="1">哪些硬件平台是支持的，需要哪些外设，例程与开发板哪些IO口相关等（建议附录开发板照片，展示哪些IO口被引出）</font><br />
+
+1. 准备一块ft2000/4 或者d2000 开发板
+2. 将串口连接好电脑，波特率设为 115200-8-1-N
+
+### 2.2 SDK配置方法
+
+><font size="1">依赖哪些驱动、库和第三方组件，如何完成配置（列出需要使能的关键配置项）</font><br />
+
+- 本例子已经提供好具体的编译指令，以下进行介绍：
+    1. make 将目录下的工程进行编译
+    2. make clean  将目录下的工程进行清理
+    3. make boot   将目录下的工程进行编译，并将生成的elf 复制到目标地址
+    4. make load_d2000_aarch64  将预设64bit d2000 下的配置加载至工程中
+    5. make load_d2000_aarch32  将预设32bit d2000 下的配置加载至工程中
+    6. make load_ft2004_aarch64  将预设64bit ft2004 下的配置加载至工程中
+    7. make load_ft2004_aarch32  将预设32bit ft2004 下的配置加载至工程中
+    8. make menuconfig   配置目录下的参数变量
+    9. make build_all    编译目录下的项目工程
+    10. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
+
+- 具体使用方法为：
+    - 在当前目录下
+    - 执行以上指令
+
+
+### 2.3 构建和下载
+
+><font size="1">描述构建、烧录下载镜像的过程，列出相关的命令</font><br />
+
+#### 编译操作步骤
+
+- 在host侧完成配置
+>配置成FT2004，对于其它平台，使用对于的默认配置，如D2000 `make load_d2000_aarch32`
+```
+$ make load_ft2004_aarch32 
+```
+
+- 在host侧完成构建
+```
+$ make boot
+```
+
+#### 开发板载入步骤
+```
+    setenv ipaddr 192.168.4.20            /* 设置开发板上ip */
+    setenv serverip 192.168.4.50          /* 设置目标tftp服务器ip */
+    setenv gatewayip 192.168.4.1          /* 设置网关ip */
+    tftpboot f0000000 baremetal.elf        /* 通过tftp通信,将例程中 elf 拷贝至内存中 */
+    bootelf -p f0000000                   /* 加载代码 */
+```
+
+### 2.4 输出与实验现象
+
+><font size="1">描述输入输出情况，列出存在哪些输入，对应的输出是什么（建议附录相关现象图片）</font><br />
+
+- 运行结果如下：
+
+![](./figs/实验结果图.png)
+
+- Select UART driver to be initialized 可以选择那个串口驱动进行实例，并且用它进行实验
+- Uart baudrate select 填入串口驱动的目标波特率
+- Number of data bits  位域长度
+- Select UART parity to be initialized 校验方式选择
+- Number of stop bits  停止域的位数
+
+## 3. 如何解决问题 (Q&A)
+
+><font size="1">主要记录使用例程中可能会遇到的问题，给出相应的解决方案</font><br />
+
+## 4. api 指南
+[pl011](../../../doc/reference/driver/fpl011.md)
+
+## 5. 修改历史记录
+
+><font size="1">记录例程的重大修改记录，标明修改发生的版本号 </font><br />
+
+- 2021-10-16 : v0.1.1 增加中断与轮询两种实现

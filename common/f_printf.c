@@ -201,15 +201,13 @@ static int print(char **out, const char *format, va_list args)
 	return pc;
 }
 
-int ft_printf(const char *format, ...)
+int f_printf(const char *format, ...)
 {
 	va_list args;
 
 	va_start(args, format);
 	return print(0, format, args);
 }
-
-
 
 #ifdef TEST_PRINTF
 int test_printf(void)
@@ -222,38 +220,36 @@ int test_printf(void)
 	char buf[80];
 
 	mi = (1 << (bs - 1)) + 1;
-	ft_printf("%s\n", ptr);
-	ft_printf("printf test\n");
-	ft_printf("%s is null pointer\n", np);
-	ft_printf("%d = 5\n", i);
-	ft_printf("%d = - max int\n", mi);
-	ft_printf("char %c = 'a'\n", 'a');
-	ft_printf("hex %x = ff\n", 0xff);
-	ft_printf("hex %02x = 00\n", 0);
-	ft_printf("signed %d = unsigned %u = hex %x\n", -3, -3, -3);
-	ft_printf("%d %s(s)%", 0, "message");
-	ft_printf("\n");
-	ft_printf("%d %s(s) with %%\n", 0, "message");
+	f_printf("%s\n", ptr);
+	f_printf("printf test\n");
+	f_printf("%s is null pointer\n", np);
+	f_printf("%d = 5\n", i);
+	f_printf("%d = - max int\n", mi);
+	f_printf("char %c = 'a'\n", 'a');
+	f_printf("hex %x = ff\n", 0xff);
+	f_printf("hex %02x = 00\n", 0);
+	f_printf("signed %d = unsigned %u = hex %x\n", -3, -3, -3);
+	f_printf("%d %s(s)%", 0, "message");
+	f_printf("\n");
+	f_printf("%d %s(s) with %%\n", 0, "message");
 	sprintf(buf, "justif: \"%-10s\"\n", "left");
-	ft_printf("%s", buf);
+	f_printf("%s", buf);
 	sprintf(buf, "justif: \"%10s\"\n", "right");
-	ft_printf("%s", buf);
+	f_printf("%s", buf);
 	sprintf(buf, " 3: %04d zero padded\n", 3);
-	ft_printf("%s", buf);
+	f_printf("%s", buf);
 	sprintf(buf, " 3: %-4d left justif.\n", 3);
-	ft_printf("%s", buf);
+	f_printf("%s", buf);
 	sprintf(buf, " 3: %4d right justif.\n", 3);
-	ft_printf("%s", buf);
+	f_printf("%s", buf);
 	sprintf(buf, "-3: %04d zero padded\n", -3);
-	ft_printf("%s", buf);
+	f_printf("%s", buf);
 	sprintf(buf, "-3: %-4d left justif.\n", -3);
-	ft_printf("%s", buf);
+	f_printf("%s", buf);
 	sprintf(buf, "-3: %4d right justif.\n", -3);
-	ft_printf("%s", buf);
+	f_printf("%s", buf);
 
 	return 0;
 }
-
-
 
 #endif

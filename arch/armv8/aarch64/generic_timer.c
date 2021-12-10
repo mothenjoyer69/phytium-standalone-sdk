@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-08-23 16:20:51
- * @LastEditTime: 2021-09-06 14:57:36
+ * @LastEditTime: 2021-11-18 09:40:39
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -17,7 +17,7 @@
 #include "sdkconfig.h"
 
 #ifndef SDK_CONFIG_H__
-    #warning "Please include sdkconfig.h"
+#warning "Please include sdkconfig.h"
 #endif
 
 #ifdef CONFIG_USE_SYS_TICK
@@ -36,6 +36,8 @@ void GenericTimerStart(void)
     {
         ctrl |= (1 << 0);
         AARCH64_WRITE_SYSREG(cntp_ctl_el0, ctrl);
+        DSB();
+        ISB();
     }
 }
 
@@ -46,17 +48,21 @@ void GenericTimerStop(void)
     {
         ctrl &= ~(1 << 0);
         AARCH64_WRITE_SYSREG(cntp_ctl_el0, ctrl);
+        DSB();
+        ISB();
     }
 }
 
 void GenericTimerInterruptEnable(void)
 {
     u64 ctrl = AARCH64_READ_SYSREG(cntp_ctl_el0);
-    // printf(" TimerInterruptEnable ctrl is %x  \r\n", ctrl);
+
     if (ctrl & (1 << 1))
     {
         ctrl &= ~(1 << 1);
         AARCH64_WRITE_SYSREG(cntp_ctl_el0, ctrl);
+        DSB();
+        ISB();
     }
 }
 
@@ -67,6 +73,8 @@ void GenericTimerInterruptDisable(void)
     {
         ctrl |= (1 << 1);
         AARCH64_WRITE_SYSREG(cntp_ctl_el0, ctrl);
+        DSB();
+        ISB();
     }
 }
 
@@ -84,6 +92,8 @@ u64 GenericTimerRead(void)
 void GenericTimerCompare(u64 interval)
 {
     AARCH64_WRITE_SYSREG(cntp_tval_el0, interval);
+    DSB();
+    ISB();
 }
 
 #ifdef CONFIG_USE_SYS_TICK
@@ -96,8 +106,8 @@ static void GenericTimerTickIntrHandler(s32 vector, void *param)
 {
     u64 tickRateHz = (u64)param;
     (void)vector;
-    genericTick++; /* tick */
-    GenericTimerClearTickIntr(tickRateHz);  /* clear tick intrrupt */
+    genericTick++;                         /* tick */
+    GenericTimerClearTickIntr(tickRateHz); /* clear tick intrrupt */
 }
 #endif
 
@@ -121,14 +131,13 @@ void GenericTimerSetupSystick(u64 tickRateHz, GenericTimerTickHandler tickHandle
     if (NULL == tickHandler)
     {
         InterruptInstall(GENERIC_TIMER_NS_IRQ_NUM, GenericTimerTickIntrHandler,
-                        (void *)tickRateHz, "GenericTimerTick");
+                         (void *)tickRateHz, "GenericTimerTick");
     }
     else
     {
         InterruptInstall(GENERIC_TIMER_NS_IRQ_NUM, tickHandler,
-                        (void *)tickRateHz, "GenericTimerTick");        
+                         (void *)tickRateHz, "GenericTimerTick");
     }
-
 
     /* enable intrrupt */
     InterruptUmask(GENERIC_TIMER_NS_IRQ_NUM);

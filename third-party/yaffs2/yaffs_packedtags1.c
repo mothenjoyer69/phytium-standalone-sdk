@@ -18,11 +18,10 @@ static const u8 all_ff[20] = {
 	0xff, 0xff, 0xff, 0xff,
 	0xff, 0xff, 0xff, 0xff,
 	0xff, 0xff, 0xff, 0xff,
-	0xff, 0xff, 0xff, 0xff
-};
+	0xff, 0xff, 0xff, 0xff};
 
 void yaffs_pack_tags1(struct yaffs_packed_tags1 *pt,
-		      const struct yaffs_ext_tags *t)
+					  const struct yaffs_ext_tags *t)
 {
 	pt->chunk_id = t->chunk_id;
 	pt->serial_number = t->serial_number;
@@ -35,9 +34,10 @@ void yaffs_pack_tags1(struct yaffs_packed_tags1 *pt,
 }
 
 void yaffs_unpack_tags1(struct yaffs_ext_tags *t,
-			const struct yaffs_packed_tags1 *pt)
+						const struct yaffs_packed_tags1 *pt)
 {
-	if (memcmp(all_ff, pt, sizeof(struct yaffs_packed_tags1))) {
+	if (memcmp(all_ff, pt, sizeof(struct yaffs_packed_tags1)))
+	{
 		t->block_bad = 0;
 		if (pt->should_be_ff != 0xffffffff)
 			t->block_bad = 1;
@@ -48,7 +48,9 @@ void yaffs_unpack_tags1(struct yaffs_ext_tags *t,
 		t->ecc_result = YAFFS_ECC_RESULT_NO_ERROR;
 		t->is_deleted = (pt->deleted) ? 0 : 1;
 		t->serial_number = pt->serial_number;
-	} else {
+	}
+	else
+	{
 		memset(t, 0, sizeof(struct yaffs_ext_tags));
 	}
 }

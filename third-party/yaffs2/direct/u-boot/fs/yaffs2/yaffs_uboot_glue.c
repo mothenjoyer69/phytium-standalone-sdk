@@ -38,7 +38,6 @@
 unsigned yaffs_trace_mask = 0x0; /* Disable logging */
 static int yaffs_errno;
 
-
 void yaffs_bug_fn(const char *fn, int n)
 {
 	printf("yaffs bug at %s:%d\n", fn, n);
@@ -63,7 +62,6 @@ int yaffsfs_GetLastError(void)
 {
 	return yaffs_errno;
 }
-
 
 int yaffsfs_GetError(void)
 {
@@ -98,14 +96,18 @@ void yaffsfs_LocalInitialisation(void)
 	/* No locking used */
 }
 
-
 static const char *yaffs_file_type_str(struct yaffs_stat *stat)
 {
-	switch (stat->st_mode & S_IFMT) {
-	case S_IFREG: return "regular file";
-	case S_IFDIR: return "directory";
-	case S_IFLNK: return "symlink";
-	default: return "unknown";
+	switch (stat->st_mode & S_IFMT)
+	{
+	case S_IFREG:
+		return "regular file";
+	case S_IFDIR:
+		return "directory";
+	case S_IFLNK:
+		return "symlink";
+	default:
+		return "unknown";
 	}
 }
 
@@ -116,28 +118,50 @@ static const char *yaffs_error_str(void)
 	if (error < 0)
 		error = -error;
 
-	switch (error) {
-	case EBUSY: return "Busy";
-	case ENODEV: return "No such device";
-	case EINVAL: return "Invalid parameter";
-	case ENFILE: return "Too many open files";
-	case EBADF:  return "Bad handle";
-	case EACCES: return "Wrong permissions";
-	case EXDEV:  return "Not on same device";
-	case ENOENT: return "No such entry";
-	case ENOSPC: return "Device full";
-	case EROFS:  return "Read only file system";
-	case ERANGE: return "Range error";
-	case ENOTEMPTY: return "Not empty";
-	case ENAMETOOLONG: return "Name too long";
-	case ENOMEM: return "Out of memory";
-	case EFAULT: return "Fault";
-	case EEXIST: return "Name exists";
-	case ENOTDIR: return "Not a directory";
-	case EISDIR: return "Not permitted on a directory";
-	case ELOOP:  return "Symlink loop";
-	case 0: return "No error";
-	default: return "Unknown error";
+	switch (error)
+	{
+	case EBUSY:
+		return "Busy";
+	case ENODEV:
+		return "No such device";
+	case EINVAL:
+		return "Invalid parameter";
+	case ENFILE:
+		return "Too many open files";
+	case EBADF:
+		return "Bad handle";
+	case EACCES:
+		return "Wrong permissions";
+	case EXDEV:
+		return "Not on same device";
+	case ENOENT:
+		return "No such entry";
+	case ENOSPC:
+		return "Device full";
+	case EROFS:
+		return "Read only file system";
+	case ERANGE:
+		return "Range error";
+	case ENOTEMPTY:
+		return "Not empty";
+	case ENAMETOOLONG:
+		return "Name too long";
+	case ENOMEM:
+		return "Out of memory";
+	case EFAULT:
+		return "Fault";
+	case EEXIST:
+		return "Name exists";
+	case ENOTDIR:
+		return "Not a directory";
+	case EISDIR:
+		return "Not permitted on a directory";
+	case ELOOP:
+		return "Symlink loop";
+	case 0:
+		return "No error";
+	default:
+		return "Unknown error";
 	}
 }
 
@@ -154,14 +178,14 @@ int cmd_yaffs_tracemask(unsigned set, unsigned mask)
 
 static int yaffs_regions_overlap(int a, int b, int x, int y)
 {
-	return	(a <= x && x <= b) ||
-		(a <= y && y <= b) ||
-		(x <= a && a <= y) ||
-		(x <= b && b <= y);
+	return (a <= x && x <= b) ||
+		   (a <= y && y <= b) ||
+		   (x <= a && a <= y) ||
+		   (x <= b && b <= y);
 }
 
 int cmd_yaffs_devconfig(char *_mp, int flash_dev,
-			int start_block, int end_block)
+						int start_block, int end_block)
 {
 	struct mtd_info *mtd = NULL;
 	struct yaffs_dev *dev = NULL;
@@ -174,13 +198,15 @@ int cmd_yaffs_devconfig(char *_mp, int flash_dev,
 
 	mtd = &nand_info[flash_dev];
 
-	if (!dev || !mp) {
+	if (!dev || !mp)
+	{
 		/* Alloc error */
 		printf("Failed to allocate memory\n");
 		goto err;
 	}
 
-	if (flash_dev >= CONFIG_SYS_MAX_NAND_DEVICE) {
+	if (flash_dev >= CONFIG_SYS_MAX_NAND_DEVICE)
+	{
 		printf("Flash device invalid\n");
 		goto err;
 	}
@@ -188,32 +214,35 @@ int cmd_yaffs_devconfig(char *_mp, int flash_dev,
 	if (end_block == 0)
 		end_block = mtd->size / mtd->erasesize - 1;
 
-	if (end_block < start_block) {
+	if (end_block < start_block)
+	{
 		printf("Bad start/end\n");
 		goto err;
 	}
 
-	chip =  mtd->priv;
+	chip = mtd->priv;
 
 	/* Check for any conflicts */
 	yaffs_dev_rewind();
-	while (1) {
+	while (1)
+	{
 		chk = yaffs_next_dev();
 		if (!chk)
 			break;
-		if (strcmp(chk->param.name, mp) == 0) {
+		if (strcmp(chk->param.name, mp) == 0)
+		{
 			printf("Mount point name already used\n");
 			goto err;
 		}
 		if (chk->driver_context == mtd &&
 			yaffs_regions_overlap(
 				chk->param.start_block, chk->param.end_block,
-				start_block, end_block)) {
+				start_block, end_block))
+		{
 			printf("Region overlaps with partition %s\n",
-				chk->param.name);
+				   chk->param.name);
 			goto err;
 		}
-
 	}
 
 	/* Seems sane, so configure */
@@ -240,8 +269,8 @@ int cmd_yaffs_devconfig(char *_mp, int flash_dev,
 	yaffs_add_device(dev);
 
 	printf("Configures yaffs mount %s: dev %d start block %d, end block %d %s\n",
-		mp, flash_dev, start_block, end_block,
-		dev->param.inband_tags ? "using inband tags" : "");
+		   mp, flash_dev, start_block, end_block,
+		   dev->param.inband_tags ? "using inband tags" : "");
 	return 0;
 
 err:
@@ -258,24 +287,24 @@ int cmd_yaffs_dev_ls(void)
 
 	yaffs_dev_rewind();
 
-	while (1) {
+	while (1)
+	{
 		dev = yaffs_next_dev();
 		if (!dev)
 			break;
 		flash_dev =
-			((unsigned) dev->driver_context - (unsigned) nand_info)/
-				sizeof(nand_info[0]);
+			((unsigned)dev->driver_context - (unsigned)nand_info) /
+			sizeof(nand_info[0]);
 		printf("%-10s %5d 0x%05x 0x%05x %s",
-			dev->param.name, flash_dev,
-			dev->param.start_block, dev->param.end_block,
-			dev->param.inband_tags ? "using inband tags, " : "");
+			   dev->param.name, flash_dev,
+			   dev->param.start_block, dev->param.end_block,
+			   dev->param.inband_tags ? "using inband tags, " : "");
 
 		free_space = yaffs_freespace(dev->param.name);
 		if (free_space < 0)
 			printf("not mounted\n");
 		else
 			printf("free 0x%x\n", free_space);
-
 	}
 
 	return 0;
@@ -289,9 +318,10 @@ int make_a_file(char *yaffsName, char bval, int sizeOfFile)
 	unsigned char buffer[100];
 
 	outh = yaffs_open(yaffsName,
-				O_CREAT | O_RDWR | O_TRUNC,
-				S_IREAD | S_IWRITE);
-	if (outh < 0) {
+					  O_CREAT | O_RDWR | O_TRUNC,
+					  S_IREAD | S_IWRITE);
+	if (outh < 0)
+	{
 		printf("Error opening file: %d. %s\n", outh, yaffs_error_str());
 		return -1;
 	}
@@ -299,7 +329,8 @@ int make_a_file(char *yaffsName, char bval, int sizeOfFile)
 	memset(buffer, bval, 100);
 
 	written = 0;
-	while (written < sizeOfFile) {
+	while (written < sizeOfFile)
+	{
 		i = sizeOfFile - written;
 		if (i > 100)
 			i = 100;
@@ -321,17 +352,21 @@ int read_a_file(char *fn)
 	unsigned char b;
 
 	h = yaffs_open(fn, O_RDWR, 0);
-	if (h < 0) {
+	if (h < 0)
+	{
 		printf("File not found\n");
 		return -1;
 	}
 
-	while (yaffs_read(h, &b, 1) > 0) {
+	while (yaffs_read(h, &b, 1) > 0)
+	{
 		printf("%02x ", b);
 		i++;
-		if (i > 32) {
+		if (i > 32)
+		{
 			printf("\n");
-			i = 0;;
+			i = 0;
+			;
 		}
 	}
 	printf("\n");
@@ -345,10 +380,9 @@ int cmd_yaffs_mount(char *mp)
 	int retval = yaffs_mount(mp);
 	if (retval < 0)
 		printf("Error mounting %s, return value: %d, %s\n", mp,
-			yaffsfs_GetError(), yaffs_error_str());
+			   yaffsfs_GetError(), yaffs_error_str());
 	return retval;
 }
-
 
 int cmd_yaffs_umount(char *mp)
 {
@@ -356,7 +390,7 @@ int cmd_yaffs_umount(char *mp)
 
 	if (retval < 0)
 		printf("Error umounting %s, return value: %d, %s\n", mp,
-			yaffsfs_GetError(), yaffs_error_str());
+			   yaffsfs_GetError(), yaffs_error_str());
 	return retval;
 }
 
@@ -365,12 +399,10 @@ int cmd_yaffs_write_file(char *yaffsName, char bval, int sizeOfFile)
 	return make_a_file(yaffsName, bval, sizeOfFile);
 }
 
-
 int cmd_yaffs_read_file(char *fn)
 {
 	return read_a_file(fn);
 }
-
 
 int cmd_yaffs_mread_file(char *fn, char *addr)
 {
@@ -384,23 +416,25 @@ int cmd_yaffs_mread_file(char *fn, char *addr)
 
 	printf("Copy %s to 0x%p... ", fn, addr);
 	h = yaffs_open(fn, O_RDWR, 0);
-	if (h < 0) {
+	if (h < 0)
+	{
 		printf("File not found\n");
 		retval = -1;
 		read_size = 0;
-	} else {
-		read_size = (int) s.st_size;
+	}
+	else
+	{
+		read_size = (int)s.st_size;
 		yaffs_read(h, addr, read_size);
 		printf("\t[DONE]\n");
 
 		yaffs_close(h);
 	}
-	sprintf(buf,"%x", read_size);
+	sprintf(buf, "%x", read_size);
 	setenv("filesize", buf);
 
 	return retval;
 }
-
 
 int cmd_yaffs_mwrite_file(char *fn, char *addr, int size)
 {
@@ -408,7 +442,8 @@ int cmd_yaffs_mwrite_file(char *fn, char *addr, int size)
 	int wrote;
 
 	outh = yaffs_open(fn, O_CREAT | O_RDWR | O_TRUNC, S_IREAD | S_IWRITE);
-	if (outh < 0) {
+	if (outh < 0)
+	{
 		printf("Error opening file: %d, %s\n", outh, yaffs_error_str());
 		return -1;
 	}
@@ -416,15 +451,13 @@ int cmd_yaffs_mwrite_file(char *fn, char *addr, int size)
 	wrote = yaffs_write(outh, addr, size);
 	yaffs_close(outh);
 
-	if(wrote != size) {
+	if (wrote != size)
+	{
 		printf("only wrote %d (0x%x) bytes\n", wrote, wrote);
 		return -1;
 	}
 	return 0;
-
-
 }
-
 
 int cmd_yaffs_ls(const char *mountpt, int longlist)
 {
@@ -436,22 +469,27 @@ int cmd_yaffs_ls(const char *mountpt, int longlist)
 
 	d = yaffs_opendir(mountpt);
 
-	if (!d) {
+	if (!d)
+	{
 		printf("opendir failed, %s\n", yaffs_error_str());
 		return -1;
 	}
 
-	for (i = 0; (de = yaffs_readdir(d)) != NULL; i++) {
-		if (longlist) {
+	for (i = 0; (de = yaffs_readdir(d)) != NULL; i++)
+	{
+		if (longlist)
+		{
 			sprintf(tempstr, "%s/%s", mountpt, de->d_name);
 			yaffs_lstat(tempstr, &stat);
 			printf("%-25s\t%7ld",
-					de->d_name,
-					(long)stat.st_size);
+				   de->d_name,
+				   (long)stat.st_size);
 			printf(" %5d %s\n",
-					stat.st_ino,
-					yaffs_file_type_str(&stat));
-		} else {
+				   stat.st_ino,
+				   yaffs_file_type_str(&stat));
+		}
+		else
+		{
 			printf("%s\n", de->d_name);
 		}
 	}
@@ -468,7 +506,8 @@ int cmd_yaffs_check(const char *fname, const char *type)
 	struct yaffs_stat stat;
 
 	ret = yaffs_stat(fname, &stat);
-	if (ret < 0) {
+	if (ret < 0)
+	{
 		printf("%s not found\n", fname);
 		return -1;
 	}
@@ -476,11 +515,11 @@ int cmd_yaffs_check(const char *fname, const char *type)
 	printf("%s is a %s\n", fname, yaffs_file_type_str(&stat));
 
 	if (strcmp(type, "REG") == 0 &&
-	    (stat.st_mode & S_IFMT) != S_IFREG)
+		(stat.st_mode & S_IFMT) != S_IFREG)
 		retval = -1;
 
 	if (strcmp(type, "DIR") == 0 &&
-	    (stat.st_mode & S_IFMT) != S_IFDIR)
+		(stat.st_mode & S_IFMT) != S_IFDIR)
 		retval = -1;
 
 	if (retval == 0)
@@ -491,14 +530,14 @@ int cmd_yaffs_check(const char *fname, const char *type)
 	return retval;
 }
 
-
 int cmd_yaffs_mkdir(const char *dir)
 {
 	int retval = yaffs_mkdir(dir, 0);
 
-	if (retval < 0) {
+	if (retval < 0)
+	{
 		printf("yaffs_mkdir returning error: %d, %s\n",
-			retval, yaffs_error_str());
+			   retval, yaffs_error_str());
 		return -1;
 	}
 	return 0;
@@ -508,9 +547,10 @@ int cmd_yaffs_rmdir(const char *dir)
 {
 	int retval = yaffs_rmdir(dir);
 
-	if (retval < 0) {
+	if (retval < 0)
+	{
 		printf("yaffs_rmdir returning error: %d, %s\n",
-			retval, yaffs_error_str());
+			   retval, yaffs_error_str());
 		return -1;
 	}
 	return 0;
@@ -520,9 +560,10 @@ int cmd_yaffs_rm(const char *path)
 {
 	int retval = yaffs_unlink(path);
 
-	if (retval < 0) {
+	if (retval < 0)
+	{
 		printf("yaffs_unlink returning error: %d, %s\n",
-			retval, yaffs_error_str());
+			   retval, yaffs_error_str());
 		return -1;
 	}
 
@@ -533,9 +574,10 @@ int cmd_yaffs_mv(const char *oldPath, const char *newPath)
 {
 	int retval = yaffs_rename(newPath, oldPath);
 
-	if (retval < 0) {
+	if (retval < 0)
+	{
 		printf("yaffs_unlink returning error: %d, %s\n",
-			retval, yaffs_error_str());
+			   retval, yaffs_error_str());
 		return -1;
 	}
 

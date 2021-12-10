@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
- /*****************************************************************************
+/*****************************************************************************
  * atomic_shmem_demod.c - Shared memory atomic operation demo
  * This task will:
  *  1. Get the shared memory device I/O region.
@@ -30,7 +30,7 @@
 static atomic_int remote_nkicked; /* is remote kicked, 0 - kicked,
 				       1 - not-kicked */
 
-static int ipi_irq_handler (int vect_id, void *priv)
+static int ipi_irq_handler(int vect_id, void *priv)
 {
 	(void)vect_id;
 	struct metal_io_region *ipi_io = (struct metal_io_region *)priv;
@@ -40,7 +40,8 @@ static int ipi_irq_handler (int vect_id, void *priv)
 	if (!ipi_io)
 		return METAL_IRQ_NOT_HANDLED;
 	val = metal_io_read32(ipi_io, IPI_ISR_OFFSET);
-	if (val & ipi_mask) {
+	if (val & ipi_mask)
+	{
 		metal_io_write32(ipi_io, IPI_ISR_OFFSET, ipi_mask);
 		atomic_flag_clear(&remote_nkicked);
 		return METAL_IRQ_HANDLED;
@@ -64,7 +65,7 @@ static int ipi_irq_handler (int vect_id, void *priv)
  *          return 0 on success.
  */
 int atomic_add_shmemd(struct metal_io_region *ipi_io,
-		struct metal_io_region *shm_io)
+					  struct metal_io_region *shm_io)
 {
 	atomic_int *shm_int;
 	uint32_t ipi_mask = IPI_MASK;
@@ -72,7 +73,7 @@ int atomic_add_shmemd(struct metal_io_region *ipi_io,
 
 	LPRINTF("Starting atomic add on shared memory demo.\n");
 	shm_int = (atomic_int *)metal_io_virt(shm_io,
-					ATOMIC_INT_OFFSET);
+										  ATOMIC_INT_OFFSET);
 
 	/* Wait for notification from the remote to start the demo */
 	wait_for_notified(&remote_nkicked);
@@ -98,24 +99,28 @@ int atomic_shmem_demod()
 	print_demo("atomic operation over shared memory");
 
 	/* Get shared memory device IO region */
-	if (!shm_dev) {
+	if (!shm_dev)
+	{
 		ret = -ENODEV;
 		goto out;
 	}
 	shm_io = metal_device_io_region(shm_dev, 0);
-	if (!shm_io) {
+	if (!shm_io)
+	{
 		LPERROR("Failed to map io region for %s.\n", shm_dev->name);
 		ret = -ENODEV;
 		goto out;
 	}
 
 	/* Get IPI device IO region */
-	if (!ipi_dev) {
+	if (!ipi_dev)
+	{
 		ret = -ENODEV;
 		goto out;
 	}
 	ipi_io = metal_device_io_region(ipi_dev, 0);
-	if (!ipi_io) {
+	if (!ipi_io)
+	{
 		LPERROR("Failed to map io region for %s.\n", ipi_dev->name);
 		ret = -ENODEV;
 		goto out;
@@ -147,6 +152,4 @@ int atomic_shmem_demod()
 
 out:
 	return ret;
-
 }
-

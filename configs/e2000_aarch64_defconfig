@@ -33,18 +33,10 @@ CONFIG_TARGET_E2000=y
 # Components Configuration
 #
 # CONFIG_USE_SPI is not set
-# CONFIG_USE_QSPI=y
-# CONFIG_USE_NOR_QSPI=y
+# CONFIG_USE_QSPI is not set
 CONFIG_USE_GIC=y
-CONFIG_EBABLE_GICV3=y
-# CONFIG_USE_SERIAL=y
-
-#
-# Usart Configuration
-#
-# CONFIG_ENABLE_Pl011_UART=y
-# end of Usart Configuration
-
+CONFIG_ENABLE_GICV3=y
+# CONFIG_USE_SERIAL is not set
 # CONFIG_USE_GPIO is not set
 # CONFIG_USE_IOMUX is not set
 # CONFIG_USE_ETH is not set
@@ -56,6 +48,7 @@ CONFIG_EBABLE_GICV3=y
 # CONFIG_USE_WDT is not set
 # CONFIG_USE_DMA is not set
 # CONFIG_USE_NAND is not set
+# CONFIG_USE_RTC is not set
 # end of Components Configuration
 # end of Platform Setting
 
@@ -67,6 +60,7 @@ CONFIG_EBABLE_GICV3=y
 # Cross-Compiler Setting
 #
 CONFIG_COMPILER_NO_STD_STARUP=y
+CONFIG_GCC_OPTIMIZE_LEVEL=0
 # CONFIG_USE_EXT_COMPILER is not set
 # end of Cross-Compiler Setting
 
@@ -74,7 +68,7 @@ CONFIG_COMPILER_NO_STD_STARUP=y
 # CONFIG_LOG_DEBUG is not set
 # CONFIG_LOG_INFO is not set
 # CONFIG_LOG_WARN is not set
-# CONFIG_LOG_ERROR=y
+CONFIG_LOG_ERROR=y
 # CONFIG_LOG_NONE is not set
 
 #
@@ -82,7 +76,6 @@ CONFIG_COMPILER_NO_STD_STARUP=y
 #
 # CONFIG_AARCH32_RAM_LD is not set
 CONFIG_AARCH64_RAM_LD=y
-# CONFIG_QEMU_AARCH32_RAM_LD is not set
 # CONFIG_USER_DEFINED_LD is not set
 CONFIG_LINK_SCRIPT_ROM=y
 CONFIG_ROM_START_UP_ADDR=0x80100000
@@ -90,8 +83,8 @@ CONFIG_ROM_SIZE_MB=1
 CONFIG_LINK_SCRIPT_RAM=y
 CONFIG_RAM_START_UP_ADDR=0x81000000
 CONFIG_RAM_SIZE_MB=64
-CONFIG_HEAP_SIZE=0x04000
-CONFIG_STACK_TOP_ADDR=0x82000000
+CONFIG_HEAP_SIZE=2
+CONFIG_STACK_SIZE=0x400
 # end of Linker Options
 # end of Building Option
 
@@ -105,9 +98,17 @@ CONFIG_USE_G_LIBC=y
 #
 # Third-Party Configuration
 #
+# CONFIG_USE_COREMARK is not set
 # CONFIG_USE_LWIP is not set
 # CONFIG_USE_LETTER_SHELL is not set
 # CONFIG_USE_AMP is not set
 # CONFIG_USE_YAFFS2 is not set
 # CONFIG_USE_SDMMC_CMD is not set
+# CONFIG_USE_SFUD is not set
+CONFIG_USE_BACKTRACE=y
+# CONFIG_USE_FATFS is not set
+# CONFIG_USE_UNITY is not set
+# CONFIG_USE_LLCBENCH is not set
+# CONFIG_USE_MEMPREF is not set
+CONFIG_USE_TLSF=y
 # end of Third-Party Configuration

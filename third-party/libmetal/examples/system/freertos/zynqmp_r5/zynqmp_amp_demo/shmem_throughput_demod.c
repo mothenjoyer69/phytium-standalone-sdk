@@ -62,12 +62,13 @@
 #define PKG_SIZE_MIN 16
 #define TOTAL_DATA_SIZE (1024 * 4096)
 
-struct channel_s {
+struct channel_s
+{
 	struct metal_io_region *ipi_io; /* IPI metal i/o region */
 	struct metal_io_region *shm_io; /* Shared memory metal i/o region */
 	struct metal_io_region *ttc_io; /* TTC metal i/o region */
-	uint32_t ipi_mask; /* RPU IPI mask */
-	atomic_int remote_nkicked; /* 0 - kicked from remote */
+	uint32_t ipi_mask;				/* RPU IPI mask */
+	atomic_int remote_nkicked;		/* 0 - kicked from remote */
 };
 
 /**
@@ -78,11 +79,11 @@ struct channel_s {
  * @param[in] cnt_id - counter id
  */
 static inline void reset_timer(struct metal_io_region *ttc_io,
-			unsigned long cnt_id)
+							   unsigned long cnt_id)
 {
 	uint32_t val;
 	unsigned long offset = XTTCPS_CNT_CNTRL_OFFSET +
-				XTTCPS_CNT_OFFSET(cnt_id);
+						   XTTCPS_CNT_OFFSET(cnt_id);
 
 	val = XTTCPS_CNT_CNTRL_RST_MASK;
 	metal_io_write32(ttc_io, offset, val);
@@ -96,11 +97,11 @@ static inline void reset_timer(struct metal_io_region *ttc_io,
  * @param[in] cnt_id - counter id
  */
 static inline void stop_timer(struct metal_io_region *ttc_io,
-			unsigned long cnt_id)
+							  unsigned long cnt_id)
 {
 	uint32_t val;
 	unsigned long offset = XTTCPS_CNT_CNTRL_OFFSET +
-				XTTCPS_CNT_OFFSET(cnt_id);
+						   XTTCPS_CNT_OFFSET(cnt_id);
 
 	val = XTTCPS_CNT_CNTRL_DIS_MASK;
 	metal_io_write32(ttc_io, offset, val);
@@ -120,18 +121,20 @@ static inline void stop_timer(struct metal_io_region *ttc_io,
  *           not the interrupt it expected.
  *
  */
-static int ipi_irq_handler (int vect_id, void *priv)
+static int ipi_irq_handler(int vect_id, void *priv)
 {
 	struct channel_s *ch = (struct channel_s *)priv;
 	uint32_t val;
 
 	(void)vect_id;
 
-	if (ch) {
+	if (ch)
+	{
 		val = metal_io_read32(ch->ipi_io, IPI_ISR_OFFSET);
-		if (val & ch->ipi_mask) {
+		if (val & ch->ipi_mask)
+		{
 			metal_io_write32(ch->ipi_io, IPI_ISR_OFFSET,
-					ch->ipi_mask);
+							 ch->ipi_mask);
 			atomic_flag_clear(&ch->remote_nkicked);
 			return METAL_IRQ_HANDLED;
 		}
@@ -170,7 +173,8 @@ static int measure_shmem_throughputd(struct channel_s *ch)
 
 	/* allocate memory for receiving data */
 	lbuf = metal_allocate_memory(BUF_SIZE_MAX);
-	if (!lbuf) {
+	if (!lbuf)
+	{
 		LPERROR("Failed to allocate memory.\r\n");
 		return -1;
 	}
@@ -182,42 +186,46 @@ static int measure_shmem_throughputd(struct channel_s *ch)
 	LPRINTF("Starting shared mem throughput demo\n");
 
 	/* for each data size, measure block receive throughput */
-	for (s = PKG_SIZE_MIN; s <= PKG_SIZE_MAX; s <<= 1) {
+	for (s = PKG_SIZE_MIN; s <= PKG_SIZE_MAX; s <<= 1)
+	{
 		rx_count = 0;
 		iterations = TOTAL_DATA_SIZE / s;
 		/* Set rx buffer address offset */
 		rx_avail_offset = SHM_DESC_OFFSET_RX + SHM_DESC_AVAIL_OFFSET;
 		rx_addr_offset = SHM_DESC_OFFSET_RX +
-				SHM_DESC_ADDR_ARRAY_OFFSET;
+						 SHM_DESC_ADDR_ARRAY_OFFSET;
 		rx_data_offset = SHM_DESC_OFFSET_RX + SHM_BUFF_OFFSET_RX;
 		wait_for_notified(&ch->remote_nkicked);
 		/* Data has arrived, seasure start. Reset RPU TTC counter */
 		reset_timer(ch->ttc_io, TTC_CNT_RPU_TO_APU);
-		while (1) {
+		while (1)
+		{
 			rx_avail = metal_io_read32(ch->shm_io, rx_avail_offset);
 
-			while(rx_count != rx_avail) {
+			while (rx_count != rx_avail)
+			{
 				/* Get the buffer location from the shared
 				 * memory rx address array.
 			         */
 				buf_phy_addr_32 = metal_io_read32(ch->shm_io,
-							rx_addr_offset);
+												  rx_addr_offset);
 				rx_data_offset = metal_io_phys_to_offset(
 					ch->shm_io,
 					(metal_phys_addr_t)buf_phy_addr_32);
-				if (rx_data_offset == METAL_BAD_OFFSET) {
+				if (rx_data_offset == METAL_BAD_OFFSET)
+				{
 					LPERROR(
-					"[%u]failed to get rx offset: 0x%x, 0x%lx.\n",
-					rx_count, buf_phy_addr_32,
-					metal_io_phys(ch->shm_io,
-						rx_addr_offset));
+						"[%u]failed to get rx offset: 0x%x, 0x%lx.\n",
+						rx_count, buf_phy_addr_32,
+						metal_io_phys(ch->shm_io,
+									  rx_addr_offset));
 					ret = -EINVAL;
 					goto out;
 				}
 				rx_addr_offset += sizeof(buf_phy_addr_32);
 				/* Read data from shared memory */
 				metal_io_block_read(ch->shm_io, rx_data_offset,
-						lbuf, s);
+									lbuf, s);
 				rx_count++;
 			}
 			if (rx_count < iterations)
@@ -235,31 +243,33 @@ static int measure_shmem_throughputd(struct channel_s *ch)
 	}
 
 	/* for each data size, measure send throughput */
-	for (s = PKG_SIZE_MIN; s <= PKG_SIZE_MAX; s <<= 1) {
+	for (s = PKG_SIZE_MIN; s <= PKG_SIZE_MAX; s <<= 1)
+	{
 		tx_count = 0;
 		iterations = TOTAL_DATA_SIZE / s;
 
 		/* Set tx buffer address offset */
 		tx_avail_offset = SHM_DESC_OFFSET_TX + SHM_DESC_AVAIL_OFFSET;
 		tx_addr_offset = SHM_DESC_OFFSET_TX +
-				SHM_DESC_ADDR_ARRAY_OFFSET;
+						 SHM_DESC_ADDR_ARRAY_OFFSET;
 		tx_data_offset = SHM_DESC_OFFSET_TX + SHM_BUFF_OFFSET_TX;
 		/* Wait for APU to signal it is ready for the measurement */
 		wait_for_notified(&ch->remote_nkicked);
 		/* Data has arrived, seasure start. Reset RPU TTC counter */
 		reset_timer(ch->ttc_io, TTC_CNT_RPU_TO_APU);
-		while (tx_count < iterations) {
+		while (tx_count < iterations)
+		{
 			/* Write data to the shared memory*/
 			metal_io_block_write(ch->shm_io, tx_data_offset,
-					lbuf, s);
+								 lbuf, s);
 
 			/* Write to the address array to tell the other end
 			 * the buffer address.
 			 */
 			buf_phy_addr_32 = (uint32_t)metal_io_phys(ch->shm_io,
-						tx_data_offset);
+													  tx_data_offset);
 			metal_io_write32(ch->shm_io, tx_addr_offset,
-					buf_phy_addr_32);
+							 buf_phy_addr_32);
 			tx_data_offset += s;
 			tx_addr_offset += sizeof(buf_phy_addr_32);
 
@@ -269,7 +279,7 @@ static int measure_shmem_throughputd(struct channel_s *ch)
 			/* Kick IPI to notify remote data is ready in the
 			 * shared memory */
 			metal_io_write32(ch->ipi_io, IPI_TRIG_OFFSET,
-					ch->ipi_mask);
+							 ch->ipi_mask);
 		}
 		/* Stop RPU TTC counter */
 		stop_timer(ch->ttc_io, TTC_CNT_RPU_TO_APU);
@@ -296,12 +306,14 @@ int shmem_throughput_demod()
 	memset(&ch, 0, sizeof(ch));
 
 	/* Get shared memory device IO region */
-	if (!shm_dev) {
+	if (!shm_dev)
+	{
 		ret = -ENODEV;
 		goto out;
 	}
 	ch.shm_io = metal_device_io_region(shm_dev, 0);
-	if (!ch.shm_io) {
+	if (!ch.shm_io)
+	{
 		LPERROR("Failed to map io region for %s.\n", shm_dev->name);
 		ret = -ENODEV;
 		goto out;
@@ -309,7 +321,8 @@ int shmem_throughput_demod()
 
 	/* Get TTC IO region */
 	ch.ttc_io = metal_device_io_region(ttc_dev, 0);
-	if (!ch.ttc_io) {
+	if (!ch.ttc_io)
+	{
 		LPERROR("Failed to map io region for %s.\n", ttc_dev->name);
 		ret = -ENODEV;
 		goto out;
@@ -317,7 +330,8 @@ int shmem_throughput_demod()
 
 	/* Get IPI device IO region */
 	ch.ipi_io = metal_device_io_region(ipi_dev, 0);
-	if (!ch.ipi_io) {
+	if (!ch.ipi_io)
+	{
 		LPERROR("Failed to map io region for %s.\n", ipi_dev->name);
 		ret = -ENODEV;
 		goto out;
@@ -352,6 +366,4 @@ int shmem_throughput_demod()
 
 out:
 	return ret;
-
 }
-

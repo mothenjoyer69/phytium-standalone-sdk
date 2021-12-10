@@ -12,8 +12,8 @@
  * ----- ------     --------    --------------------------------------
  */
 
-#ifndef Ft_assert_H
-#define Ft_assert_H
+#ifndef FT_ASSERT_H
+#define FT_ASSERT_H
 
 #include "ft_types.h"
 #include "ft_error_code.h"
@@ -33,6 +33,20 @@ extern "C"
     extern void FtAssert(char *file, s32 Line);
 
     typedef void (*FtAssertCallback)(char *File, s32 Line);
+
+#define FT_ASSERT(expression, fmt, ...)          \
+    {                                            \
+        if (expression)                          \
+        {                                        \
+            ft_assert_status = FASSERT_NONE;     \
+        }                                        \
+        else                                     \
+        {                                        \
+            f_printk(fmt, ##__VA_ARGS__);        \
+            FtAssert(__FILE__, __LINE__);        \
+            ft_assert_status = FASSERT_OCCURRED; \
+        }                                        \
+    }
 
 #define FT_ASSERTVOID(expression)                \
     {                                            \

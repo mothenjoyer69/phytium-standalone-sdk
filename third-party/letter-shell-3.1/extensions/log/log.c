@@ -14,10 +14,11 @@
 #include "shell.h"
 
 #if LOG_USING_COLOR == 1
-#define memPrintHead CSI(31) \
-    "    Offset: 00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F" \
-    CSI(39)
-#define memPrintAddr CSI(31)"0x%08x: "CSI(39)
+#define memPrintHead \
+    CSI(31)          \
+    "    Offset: 00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F" CSI(39)
+#define memPrintAddr CSI(31) \
+"0x%08x: " CSI(39)
 #else
 #define memPrintHead "    Offset: 00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F"
 #define memPrintAddr "0x%08x: "
@@ -50,7 +51,6 @@ void logRegister(Log *log, Shell *shell)
     }
 }
 
-
 /**
  * @brief 注销log对象
  * 
@@ -68,7 +68,6 @@ void logUnRegister(Log *log)
     }
 }
 
-
 /**
  * @brief 设置log日志级别
  * 
@@ -77,12 +76,11 @@ void logUnRegister(Log *log)
  */
 void logSetLevel(Log *log, LogLevel level)
 {
-    logAssert(log, return);
+    logAssert(log, return );
     log->level = level;
 }
-SHELL_EXPORT_CMD(SHELL_CMD_PERMISSION(0)|SHELL_CMD_TYPE(SHELL_TYPE_CMD_FUNC),
-logSetLevel, logSetLevel, set log level);
-
+SHELL_EXPORT_CMD(SHELL_CMD_PERMISSION(0) | SHELL_CMD_TYPE(SHELL_TYPE_CMD_FUNC),
+                 logSetLevel, logSetLevel, set log level);
 
 /**
  * @brief log写buffer
@@ -98,9 +96,7 @@ void logWriteBuffer(Log *log, LogLevel level, char *buffer, short len)
     {
         for (short i = 0; i < LOG_MAX_NUMBER; i++)
         {
-            if (logList[i] 
-                && logList[i]->active
-                && logList[i]->level >= level)
+            if (logList[i] && logList[i]->active && logList[i]->level >= level)
             {
                 logList[i]->write(logBuffer, len);
             }
@@ -132,7 +128,6 @@ void logWrite(Log *log, LogLevel level, char *fmt, ...)
     logWriteBuffer(log, level, logBuffer, len);
 }
 
-
 /**
  * @brief 16进制输出
  * 
@@ -152,38 +147,36 @@ void logHexDump(Log *log, void *base, unsigned int length)
     }
 
     logWrite(log, LOG_NONE, "memory of 0x%08x, size: %d:\r\n", (unsigned int)base, length);
-    
+
     address = (unsigned char *)((unsigned int)base & (~0x0000000F));
     length += (unsigned int)base - (unsigned int)address;
     length = (length + 15) & (~0x0000000F);
 
-    logWrite(log, LOG_NONE, memPrintHead"\r\n");
+    logWrite(log, LOG_NONE, memPrintHead "\r\n");
 
     while (length)
     {
         printLen += sprintf(logBuffer + printLen, memPrintAddr, (unsigned int)address);
         for (int i = 0; i < 16; i++)
         {
-            if ((unsigned int)(address + i) < (unsigned int)base
-                || (unsigned int)(address + i) >= (unsigned int)base + len)
+            if ((unsigned int)(address + i) < (unsigned int)base || (unsigned int)(address + i) >= (unsigned int)base + len)
             {
-                logBuffer[printLen ++] = ' ';
-                logBuffer[printLen ++] = ' ';
-                logBuffer[printLen ++] = ' ';
+                logBuffer[printLen++] = ' ';
+                logBuffer[printLen++] = ' ';
+                logBuffer[printLen++] = ' ';
             }
             else
             {
                 printLen += sprintf(logBuffer + printLen, "%02x ", *(address + i));
             }
         }
-        logBuffer[printLen ++] = '|';
-        logBuffer[printLen ++] = ' ';
+        logBuffer[printLen++] = '|';
+        logBuffer[printLen++] = ' ';
         for (int i = 0; i < 16; i++)
         {
-            if ((unsigned int)(address + i) < (unsigned int)base
-                || (unsigned int)(address + i) >= (unsigned int)base + len)
+            if ((unsigned int)(address + i) < (unsigned int)base || (unsigned int)(address + i) >= (unsigned int)base + len)
             {
-                logBuffer[printLen ++] = ' ';
+                logBuffer[printLen++] = ' ';
             }
             else
             {
@@ -193,27 +186,27 @@ void logHexDump(Log *log, void *base, unsigned int length)
                 }
                 else
                 {
-                    logBuffer[printLen ++] = '.';
+                    logBuffer[printLen++] = '.';
                 }
             }
         }
-        logBuffer[printLen ++] = '|';
-        logBuffer[printLen ++] = '\r';
-        logBuffer[printLen ++] = '\n';
+        logBuffer[printLen++] = '|';
+        logBuffer[printLen++] = '\r';
+        logBuffer[printLen++] = '\n';
         logWriteBuffer(log, LOG_NONE, logBuffer, printLen);
         address += 16;
         length -= 16;
         printLen = 0;
     }
 }
-SHELL_EXPORT_CMD(SHELL_CMD_PERMISSION(0)|SHELL_CMD_TYPE(SHELL_TYPE_CMD_FUNC),
-hexdump, logHexDump, hex dump\r\n hexdump [log] [base] [len]);
+SHELL_EXPORT_CMD(SHELL_CMD_PERMISSION(0) | SHELL_CMD_TYPE(SHELL_TYPE_CMD_FUNC),
+                 hexdump, logHexDump, hex dump\r\n hexdump[log][base][len]);
 
 #if SHELL_USING_COMPANION == 1
 void logSwitchLevel(Shell *shell)
 {
     Log *log = shellCompanionGet(shell, SHELL_COMPANION_ID_LOG);
-    SHELL_ASSERT(log, return);
+    SHELL_ASSERT(log, return );
     log->level = (LogLevel)(log->level >= LOG_ALL ? LOG_NONE : (log->level + 1));
     logPrintln("set log level: %d", log->level);
 }

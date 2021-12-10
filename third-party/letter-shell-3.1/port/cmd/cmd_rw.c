@@ -35,7 +35,7 @@ static int RwWriteRegister(u32 reg_addr, u32 reg_val, u32 bit_width)
 	return 0;
 }
 
-static int RwReadRegister(u32 reg_addr, u32* reg_val_p, u32 bit_width, u32 len)
+static int RwReadRegister(u32 reg_addr, u32 *reg_val_p, u32 bit_width, u32 len)
 {
 	if ((bit_width > 4) || (NULL == reg_val_p))
 		return -1;
@@ -45,7 +45,7 @@ static int RwReadRegister(u32 reg_addr, u32* reg_val_p, u32 bit_width, u32 len)
 	else if (2 == bit_width)
 		*reg_val_p = FtIn16(reg_addr);
 	else if (1 == bit_width)
-		*reg_val_p = FtIn8(reg_addr);		
+		*reg_val_p = FtIn8(reg_addr);
 
 	if (1 < len)
 	{
@@ -59,7 +59,7 @@ static void RwCmdUsage()
 {
 	printf("usage:\r\n");
 	printf("    rw [-w|-r] address register_val \r\n");
-    printf("    rw -w [bit width] [address] [value]: write bits to address with value\r\n");
+	printf("    rw -w [bit width] [address] [value]: write bits to address with value\r\n");
 	printf("	rw -r [bit width] [address] [cnt=1]: read bits from address and print, by default read 1 bits\r\n");
 }
 
@@ -71,23 +71,23 @@ static int RwCmdEntry(int argc, char *argv[])
 	u32 bit_width = 0;
 	u32 read_cnt = 1;
 
-	if(argc < 4)
+	if (argc < 4)
 	{
 		RwCmdUsage();
-        return -1;
+		return -1;
 	}
 
-	if(!strcmp(argv[1], "-w"))
+	if (!strcmp(argv[1], "-w"))
 	{
 		if (argc < 5)
 		{
 			RwCmdUsage();
-			return -2;			
+			return -2;
 		}
 
 		bit_width = strtoul(argv[2], NULL, 0);
-		reg_addr  = strtoul(argv[3], NULL, 0);
-		reg_val   = strtoul(argv[4], NULL, 0);
+		reg_addr = strtoul(argv[3], NULL, 0);
+		reg_val = strtoul(argv[4], NULL, 0);
 		ret = RwWriteRegister(reg_addr, reg_val, bit_width);
 
 		if (0 != ret)
@@ -99,16 +99,16 @@ static int RwCmdEntry(int argc, char *argv[])
 			LSUserPrintf("set 0x%x = 0x%x\r\n", reg_addr, reg_val);
 		}
 	}
-	else if(!strcmp(argv[1], "-r"))
+	else if (!strcmp(argv[1], "-r"))
 	{
 		if (argc < 4)
 		{
 			RwCmdUsage();
-			return -3;			
+			return -3;
 		}
 
 		bit_width = strtoul(argv[2], NULL, 0);
-		reg_addr  = strtoul(argv[3], NULL, 0);
+		reg_addr = strtoul(argv[3], NULL, 0);
 		reg_val = 0;
 
 		if (argc = 4)

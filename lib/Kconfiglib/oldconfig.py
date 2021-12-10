@@ -114,7 +114,7 @@ def oldconfig(node):
             # Automatically add a "0x" prefix for hex symbols, like the
             # menuconfig interface does. This isn't done when loading .config
             # files, hence why set_value() doesn't do it automatically.
-            if sym.type == HEX and not val.startswith(("0x", "0X")):
+            if sym.type == HEX and not val.startswith(("0x", "0x")):
                 val = "0x" + val
 
             old_str_val = sym.str_value

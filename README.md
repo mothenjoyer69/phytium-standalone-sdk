@@ -1,6 +1,6 @@
 # Phytium-Standalone-SDK
 
-**v0.1.11** [ReleaseNote](./doc/ChangeLog.md)
+**v0.1.15** [ReleaseNote](./doc/ChangeLog.md)
 
 ---
 
@@ -10,7 +10,7 @@
 
 本项目发布了 Phytium 系列 CPU 的 嵌入式软件开发工具包，包括板级支持包、第三方开源中间件、交叉编译构建工具、及其 Baremetal 参考例程，在支持多平台裸机应用开发的基础上，能够为多种RTOS提供外设驱动和配置构建工具。
 
-![title](https://images.gitee.com/uploads/images/2021/0909/152057_87411a53_8736513.png "屏幕截图.png")
+![LetterShell](./doc/fig/letter_shell.png)
 
 
 ### 1.2 系统架构
@@ -18,7 +18,7 @@
 
 本项目的整体设计如下所示，自下而上可以分为平台层、组件层、框架层和应用层。
 
-![系统框架图](./doc/design/system_2.png)
+![Framework](./doc/design/system_2.png)
 
 - 平台层（Platform）在整个软件框架中位于最底层，提供了基本数据结构类型定义、驱动参数标定、硬件平台耦合的寄存器自检、板级启动、CPU 内存虚拟等功能
 
@@ -85,7 +85,7 @@
 
 - 目前支持在Windows和Linux上使用SDK，支持在x86_64和arm aarch64设备上完成交叉编译
 
-![windows](https://images.gitee.com/uploads/images/2021/1019/153036_3fab0761_8736513.png "windows.png =100x100")![linux](https://images.gitee.com/uploads/images/2021/1019/153045_651dfe45_8736513.png "linux.png")![输入图片说明](https://images.gitee.com/uploads/images/2021/1019/160938_5b34865e_8736513.png "屏幕截图.png")
+![windows](./doc/fig/windows.png)![linux](./doc/fig/linux.png)![输入图片说明](./doc/fig/kylin.png)
 
 
 - 参考[Windows10 快速入门](./doc/reference/usr/install_windows.md), [Linux x86_64 快速入门](./doc/reference/usr/install_linux_x86_64.md)或[Linux arm aarch64 快速入门](./doc/reference/usr/install_linux_aarch64.md)搭建Phytium Standalone SDK的软件环境
@@ -142,7 +142,7 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 | GPIO                           | FT2000/4<br>E2000<br>D2000 |                     | gpio/f_gpio          |
 | I2C                            | FT2000/4<br>D2000          | E2000               | i2c/fi2c             |
 | IOMUX                          | FT2000/4<br>D2000          |                     | iomux/f_iomux        |
-| QSPI (Nor Flash)               | FT2000/4<br>D2000          | E2000               | qspi/nor_qspi        |
+| QSPI (Nor Flash)               | FT2000/4<br>D2000          | E2000               | qspi/fqspi           |
 | SPI                            | FT2000/4<br>D2000          | E2000               | spi/fspim            |
 | TIMER & TACHO                  | E2000                      |                     | timer/hw_timer_tacho |
 | SDMMC                          | FT2000/4<br>D2000          |                     | mmc/f_sdmmc          |
@@ -160,7 +160,14 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 | Sdmmc                          | FT2000/4<br>D2000          |       E2000         |    sdmmc             |
 | Yaffs2                         |                            |       E2000         |                      |
 | Sfud 1.1.0                     | FT2000/4<br>D2000          |                     |                      |
-
+| Backtrace                      | FT2000/4<br>D2000          |                     |    backtrace         |
+| LLCBench                       | FT2000/4<br>D2000          |                     |    llcbench          |
+| Memperf                        | FT2000/4<br>D2000          |                     |    memperf           |
+| Coremark                       | FT2000/4<br>D2000          |                     |    coremark-1.0.1    |
+| Tlsf                           | FT2000/4<br>D2000          |                     |    tlsf-3.1.0        |
+| Fatfs (RAM/Sd)                 | FT2000/4<br>D2000          |                     |    fatfs-0.1.3       |
+| Cunit                          | FT2000/4<br>D2000          |                     |    cunit-2.1-3       |
+| Ymodem                         | FT2000/4<br>D2000          |                     |                      |
 ---
 
 ## 4. API指南
@@ -174,6 +181,14 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 ### 4.4 [FWDT](./doc/reference/driver/fwdt.md)
 
 ### 4.5 [FSPIM](./doc/reference/driver/fspim.md)
+
+### 4.6 [FQSPI](./doc/reference/driver/fqspi.md)
+
+### 4.7 [FSDMMC](./doc/reference/driver/fsdmmc.md)
+
+### 4.8 [FMEMORY_POOL](./doc/reference/sdk/fmemory_pool.md)
+
+### 4.9 [CUNIT](./doc/reference/driver/cunit.md)
 
 ---
 

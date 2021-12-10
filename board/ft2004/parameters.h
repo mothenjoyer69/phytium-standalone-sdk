@@ -13,6 +13,12 @@ extern "C"
 #define CORE2_AFF 0x100
 #define CORE3_AFF 0x101
 
+
+/* cache */
+#define CACHE_LINE_ADDR_MASK 0x3F
+#define CACHE_LINE 64U
+
+
 /*  Device register address */
 #define FT_DEV_BASE_ADDR 0x28000000
 #define FT_DEV_END_ADDR 0x2FFFFFFF
@@ -37,7 +43,7 @@ extern "C"
 #define FT_PCI_MEM32_REG_LENGTH 0x27ffffff
 
 #define FT_PCI_MEM64_BASEADDR 0x1000000000
-#define FT_PCI_MEM64_REG_LENGTH 0X1000000000
+#define FT_PCI_MEM64_REG_LENGTH 0x1000000000
 
 #define FT_PCI_EU0_C0_CONTROL_BASEADDR 0x29000000
 #define FT_PCI_EU0_C1_CONTROL_BASEADDR 0x29010000
@@ -98,12 +104,12 @@ extern "C"
 #define GICV3_BASEADDRESS 0x29900000U
 #define GICV3_DISTRIBUTOR_BASEADDRESS (GICV3_BASEADDRESS + 0)
 #define GICV3_RD_BASEADDRESS (GICV3_BASEADDRESS + 0x80000U)
-#define GICV3_RD_OFFSET (2U<<16)
+#define GICV3_RD_OFFSET (2U << 16)
 #define FT_GICV3_VECTORTABLE_NUM GIC_INT_MAX_NUM
 
 // gpio
-#define GPIO0_BASE (0X28004000)
-#define GPIO1_BASE (0X28005000)
+#define GPIO0_BASE (0x28004000)
+#define GPIO1_BASE (0x28005000)
 
 #define F_GPIO_TOTAL_LINE (16)
 #define F_GPIO_GROUP_NUM (2)
@@ -306,12 +312,12 @@ extern "C"
 
 #define I2C_REF_CLK_HZ 48000000 /* 48MHz */
 
-/* WDT */
+    /* WDT */
     typedef enum
     {
         WDT_INSTANCE_0 = 0,
         WDT_INSTANCE_1,
-    
+
         WDT_INSTANCE_NUM
     } WdtInstance;
 
@@ -339,29 +345,29 @@ extern "C"
 #define FSDMMC_HOST_0_ERR_INTR_IRQ 54
 
 #define FSDMMC_CLK_FREQ_HZ 600000000 /* 600 MHz */
-#define SDCI_SEN_DEBNCE 10000000   /* 10 MHz */
-#define SDCI_CMD_TIMEOUT 10000000  /* 1s */
-#define SDCI_DATA_TIMEOUT 40000000 /* 4S */
+#define SDCI_SEN_DEBNCE 10000000     /* 10 MHz */
+#define SDCI_CMD_TIMEOUT 10000000    /* 1s */
+#define SDCI_DATA_TIMEOUT 40000000   /* 4S */
 
 /* GMAC */
-#define GMAC_PUB_REG_BASE_ADDR      0x2820B000  /* 公共寄存器基地址 */
+#define GMAC_PUB_REG_BASE_ADDR 0x2820B000 /* 公共寄存器基地址 */
 
-enum
-{
-    GMAC_INSTANCE_0 = 0,
-    GMAC_INSTANCE_1,
+    enum
+    {
+        GMAC_INSTANCE_0 = 0,
+        GMAC_INSTANCE_1,
 
-    GMAC_INSTANCE_NUM
-};
+        GMAC_INSTANCE_NUM
+    };
 
-#define GMAC_INSTANCE_0_BASE_ADDR   0x2820C000
-#define GMAC_INSTANCE_1_BASE_ADDR   0x28210000
+#define GMAC_INSTANCE_0_BASE_ADDR 0x2820C000
+#define GMAC_INSTANCE_1_BASE_ADDR 0x28210000
 
-#define GMAC_INSTANC_0_IRQ          81
-#define GMAC_INSTANC_1_IRQ          82
+#define GMAC_INSTANC_0_IRQ 81
+#define GMAC_INSTANC_1_IRQ 82
 
-#define GMAC_DMA_MIN_ALIGN          128
-#define GMAC_MAX_PACKET_SIZE        1600
+#define GMAC_DMA_MIN_ALIGN 128
+#define GMAC_MAX_PACKET_SIZE 1600
 
 /*RTC*/
 #define RTC_CONTROL_BASE 0x2800D000 

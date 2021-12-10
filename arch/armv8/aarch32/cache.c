@@ -34,7 +34,7 @@ void FCacheDCacheEnable(void)
 
     ctrl_reg = MFCP(FREG_CP15_SYS_CONTROL);
     /* enable caches only if they are disabled */
-    if ((ctrl_reg & FREG_CONTROL_DCACHE_BIT) == 0X00000000U)
+    if ((ctrl_reg & FREG_CONTROL_DCACHE_BIT) == 0x00000000U)
     {
 
         /* invalidate the Data cache */
@@ -81,6 +81,9 @@ void FCacheDCacheFlushLine(u32 adr)
     MTCPSR(currmask);
 }
 
+extern s32 _supervisor_stack_end ;
+extern s32 __undef_stack ;
+
 void FCacheDCacheInvalidate(void)
 {
     register u32 csid_reg;
@@ -100,8 +103,8 @@ void FCacheDCacheInvalidate(void)
     u32 stack_end;
     u32 stack_size;
 
-    stack_end = (u32)&_svc_stack_end;
-    stack_start = (u32)&_fiq_stack_start;
+    stack_end = (u32)&_supervisor_stack_end;
+    stack_start = (u32)&__undef_stack;
     stack_size = stack_start - stack_end;
 
     /*Flush stack memory to save return address */
@@ -127,11 +130,11 @@ void FCacheDCacheInvalidate(void)
 
         /* Number of ways */
         num_ways = (csid_reg & 0x00001FFFU) >> 3U;
-        num_ways += 0X00000001U;
+        num_ways += 0x00000001U;
 
         /*Number of set */
         num_set = (csid_reg >> 13U) & 0x00007FFFU;
-        num_set += 0X00000001U;
+        num_set += 0x00000001U;
 
         way = 0U;
         set = 0U;
@@ -240,11 +243,11 @@ void FCacheDCacheFlush(void)
 
         /* Number of ways */
         num_ways = (csid_reg & 0x00001FFFU) >> 3U;
-        num_ways += 0X00000001U;
+        num_ways += 0x00000001U;
 
         /*Number of set*/
         num_set = (csid_reg >> 13U) & 0x00007FFFU;
-        num_set += 0X00000001U;
+        num_set += 0x00000001U;
 
         way = 0U;
         set = 0U;

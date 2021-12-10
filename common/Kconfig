@@ -6,6 +6,12 @@ menu "Cross-Compiler Setting"
         help
             Select if do not want to gcc provide startup file
 
+    config GCC_OPTIMIZE_LEVEL
+        int "Set Optimize Level"
+        default 0
+        help 
+            Set Optimize level for GCC
+
     config USE_EXT_COMPILER
         bool "Use User-Specified Compiler"
         default n

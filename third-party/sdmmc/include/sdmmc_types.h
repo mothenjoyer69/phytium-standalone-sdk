@@ -40,6 +40,7 @@
 #define SDMMC_ERR_INVALID_VERSION     0x10A   /* Version was invalid */
 #define SDMMC_ERR_INVALID_MAC         0x10B   /* MAC address was invalid */
 #define SDMMC_ERR_SEND_CMD_FAILED     0x10C   /* Send command failed */
+#define SDMMC_ERR_NOT_READY           0x10D   /* Host not ready */
 
 /**
  * Decoded values from SD card Card Specific Data register
@@ -142,8 +143,6 @@ typedef struct {
  * of SD/MMC host which can be used by upper layers.
  */
 typedef struct {
-    void *ctrl;                             /* sdmmc driver ctrl block */
-    void *card;                             /* sdmmc card ctrl block */
     uint32_t flags;                         /* flags defining host properties */
 #define SDMMC_HOST_FLAG_1BIT    BIT(0)      /* host supports 1-line SD and MMC protocol */
 #define SDMMC_HOST_FLAG_4BIT    BIT(1)      /* host supports 4-line SD and MMC protocol */

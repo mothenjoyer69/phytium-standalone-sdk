@@ -1,4 +1,4 @@
-.PHONY: flash monitor
+.PHONY: flash monitor lookupaddr
 
 # 镜像烧录相关的默认配置
 USER_SERIAL_PORT ?= /dev/ttyS4
@@ -7,7 +7,7 @@ USER_BOOT_IMAGE	 ?= baremetal
 USER_BOARD_IP    ?= 192.168.4.20
 USER_HOST_IP	 ?= 192.168.4.50
 USER_GATEWAY_IP	 ?= 192.168.4.1
-USER_BOOT_ADDR	 ?= 0x90100000 
+USER_BOOT_ADDR	 ?= 0x90100000
 
 SERIAL_TRANS_PY := $(STANDALONE_DIR)/scripts/serial_trans.py
 SERIAL_MONITOR_PY := $(STANDALONE_DIR)/scripts/sdk_monitor.py
@@ -28,7 +28,6 @@ flash:
 	else\
 		@echo "failed!!! target image" $(TARGET_BOOT_IMAGE) "no found";\
 	fi
-	
 monitor:
 	@echo "connecting board through serial port "$(USER_SERIAL_PORT)
 	@echo "current elf image is in "$(TARGET_BOOT_IMAGE)
@@ -40,3 +39,10 @@ monitor:
 	else\
 		@echo "failed!!! target image" $(TARGET_BOOT_IMAGE) "no found";\
 	fi
+
+# loopup address in elf file
+ADDR_LINE = addr2line
+USER_ADDR ?= 0x80100000
+
+lookupaddr:
+	@$(CROSS_COMPILE)$(ADDR_LINE) -e $(TARGET_BOOT_IMAGE) $(USER_ADDR)

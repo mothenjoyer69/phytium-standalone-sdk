@@ -14,7 +14,6 @@
  * NAND Simulator for testing YAFFS
  */
 
-
 #include "yaffs_flexible_file_sim.h"
 
 #include "yaffs_guts.h"
@@ -24,8 +23,8 @@
 #include <sys/types.h>
 #include <fcntl.h>
 
-
-struct sim_data {
+struct sim_data
+{
 	char *file_name;
 	int handle;
 	uint32_t n_blocks;
@@ -41,7 +40,6 @@ static struct sim_data *dev_to_sim(struct yaffs_dev *dev)
 {
 	return (struct sim_data *)(dev->driver_context);
 }
-
 
 static int yflex_erase_internal(struct sim_data *sim, uint32_t block_id)
 {
@@ -71,39 +69,39 @@ static int yflex_read_internal(struct sim_data *sim,
 
 #endif
 
-
 static int yflex_initialise(struct yaffs_dev *dev)
 {
-	(void) dev;
+	(void)dev;
 
 	return YAFFS_OK;
 }
-
 
 static int yflex_deinitialise(struct yaffs_dev *dev)
 {
-	(void) dev;
+	(void)dev;
 	return YAFFS_OK;
 }
 
-static int yflex_rd_chunk (struct yaffs_dev *dev, int page_id,
-					  u8 *data, int data_length,
-					  u8 *spare, int spare_length,
-					  enum yaffs_ecc_result *ecc_result)
+static int yflex_rd_chunk(struct yaffs_dev *dev, int page_id,
+						  u8 *data, int data_length,
+						  u8 *spare, int spare_length,
+						  enum yaffs_ecc_result *ecc_result)
 {
 	struct sim_data *sim = dev_to_sim(dev);
 	uint32_t page_start;
 
 	page_start = page_id * sim->total_chunk_size;
 
-	if(data) {
+	if (data)
+	{
 		lseek(sim->handle, page_start, SEEK_SET);
-		read(sim->handle, data,data_length);
+		read(sim->handle, data, data_length);
 	}
 
-	if(spare) {
+	if (spare)
+	{
 		lseek(sim->handle, page_start + sim->chunk_size, SEEK_SET);
-		read(sim->handle, spare,spare_length);
+		read(sim->handle, spare, spare_length);
 	}
 
 	if (ecc_result)
@@ -112,28 +110,29 @@ static int yflex_rd_chunk (struct yaffs_dev *dev, int page_id,
 	return YAFFS_OK;
 }
 
-static int yflex_wr_chunk (struct yaffs_dev *dev, int page_id,
-			     const u8 *data, int data_length,
-			     const u8 *spare, int spare_length)
+static int yflex_wr_chunk(struct yaffs_dev *dev, int page_id,
+						  const u8 *data, int data_length,
+						  const u8 *spare, int spare_length)
 {
 	struct sim_data *sim = dev_to_sim(dev);
 	uint32_t page_start;
 
 	page_start = page_id * sim->total_chunk_size;
 
-	if(data) {
+	if (data)
+	{
 		lseek(sim->handle, page_start, SEEK_SET);
-		write(sim->handle, data,data_length);
+		write(sim->handle, data, data_length);
 	}
 
-	if(spare) {
+	if (spare)
+	{
 		lseek(sim->handle, page_start + sim->chunk_size, SEEK_SET);
 		write(sim->handle, spare, spare_length);
 	}
 
 	return YAFFS_OK;
 }
-
 
 static int yflex_erase(struct yaffs_dev *dev, int block_id)
 {
@@ -144,16 +143,16 @@ static int yflex_erase(struct yaffs_dev *dev, int block_id)
 
 static int yflex_check_block_bad(struct yaffs_dev *dev, int block_id)
 {
-	(void) dev;
-	(void) block_id;
+	(void)dev;
+	(void)block_id;
 
 	return YAFFS_OK;
 }
 
 static int yflex_mark_block_bad(struct yaffs_dev *dev, int block_id)
 {
-	(void) dev;
-	(void) block_id;
+	(void)dev;
+	(void)block_id;
 
 	return YAFFS_OK;
 }
@@ -170,12 +169,14 @@ static int yflex_sim_init(struct sim_data *sim)
 	sim->buffer = malloc(sim->total_bytes_per_block);
 
 	h = open(sim->file_name, O_RDWR);
-	if (h >= 0) {
+	if (h >= 0)
+	{
 		fsize = lseek(h, 0, SEEK_END);
 		lseek(h, 0, SEEK_SET);
 	}
 
-	if (fsize != sim->total_bytes_per_block * sim->n_blocks) {
+	if (fsize != sim->total_bytes_per_block * sim->n_blocks)
+	{
 		/* Need to create the file. */
 		close(h);
 		unlink(sim->file_name);
@@ -184,22 +185,23 @@ static int yflex_sim_init(struct sim_data *sim)
 
 		for (i = 0; i < sim->n_blocks; i++)
 			yflex_erase_internal(sim, i);
-	} else {
+	}
+	else
+	{
 		sim->handle = h;
 	}
 
 	return YAFFS_OK;
 }
 
-
 struct yaffs_dev *yaffs_flexible_file_sim_create(
-				const char *name,
-				const char *sim_file_name,
-				uint32_t n_blocks,
-				uint32_t start_block, uint32_t end_block,
-				uint32_t chunks_per_block,
-				uint32_t bytes_per_chunk,
-				uint32_t bytes_per_spare)
+	const char *name,
+	const char *sim_file_name,
+	uint32_t n_blocks,
+	uint32_t start_block, uint32_t end_block,
+	uint32_t chunks_per_block,
+	uint32_t bytes_per_chunk,
+	uint32_t bytes_per_spare)
 {
 	struct sim_data *sim;
 	struct yaffs_dev *dev;
@@ -209,7 +211,8 @@ struct yaffs_dev *yaffs_flexible_file_sim_create(
 	sim = malloc(sizeof(*sim));
 	dev = malloc(sizeof(*dev));
 
-	if(!sim || !dev){
+	if (!sim || !dev)
+	{
 		free(sim);
 		free(dev);
 		return NULL;
@@ -224,15 +227,13 @@ struct yaffs_dev *yaffs_flexible_file_sim_create(
 	sim->spare_size = bytes_per_spare;
 	sim->n_blocks = n_blocks;
 
-	dev->driver_context= (void *)sim;
+	dev->driver_context = (void *)sim;
 
 	yflex_sim_init(sim);
 
-
-
-	if(start_block >= sim->n_blocks)
+	if (start_block >= sim->n_blocks)
 		start_block = 0;
-	if(end_block == 0 || end_block >= sim->n_blocks)
+	if (end_block == 0 || end_block >= sim->n_blocks)
 		end_block = sim->n_blocks - 1;
 
 	p = &dev->param;
@@ -248,7 +249,7 @@ struct yaffs_dev *yaffs_flexible_file_sim_create(
 	p->is_yaffs2 = 1;
 	p->n_caches = 10;
 
-	d= &dev->drv;
+	d = &dev->drv;
 	d->drv_initialise_fn = yflex_initialise;
 	d->drv_deinitialise_fn = yflex_deinitialise;
 	d->drv_read_chunk_fn = yflex_rd_chunk;

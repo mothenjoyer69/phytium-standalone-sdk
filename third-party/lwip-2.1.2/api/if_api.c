@@ -61,13 +61,15 @@ char *
 lwip_if_indextoname(unsigned int ifindex, char *ifname)
 {
 #if LWIP_NETIF_API
-  if (ifindex <= 0xff) {
+  if (ifindex <= 0xff)
+  {
     err_t err = netifapi_netif_index_to_name((u8_t)ifindex, ifname);
-    if (!err && ifname[0] != '\0') {
+    if (!err && ifname[0] != '\0')
+    {
       return ifname;
     }
   }
-#else /* LWIP_NETIF_API */
+#else  /* LWIP_NETIF_API */
   LWIP_UNUSED_ARG(ifindex);
   LWIP_UNUSED_ARG(ifname);
 #endif /* LWIP_NETIF_API */
@@ -90,12 +92,13 @@ lwip_if_nametoindex(const char *ifname)
   u8_t idx;
 
   err = netifapi_netif_name_to_index(ifname, &idx);
-  if (!err) {
+  if (!err)
+  {
     return idx;
   }
-#else /* LWIP_NETIF_API */
+#else       /* LWIP_NETIF_API */
   LWIP_UNUSED_ARG(ifname);
-#endif /* LWIP_NETIF_API */
+#endif      /* LWIP_NETIF_API */
   return 0; /* invalid index */
 }
 

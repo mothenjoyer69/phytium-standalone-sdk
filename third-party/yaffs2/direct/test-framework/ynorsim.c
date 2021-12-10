@@ -34,18 +34,19 @@
  * This stuff is x32.
  */
 
-#define YNORSIM_BLOCK_SIZE_U32  (256*1024/4)
-#define YNORSIM_DEV_SIZE_U32	(32*1024 * 1024/4)
+#define YNORSIM_BLOCK_SIZE_U32 (256 * 1024 / 4)
+#define YNORSIM_DEV_SIZE_U32 (32 * 1024 * 1024 / 4)
 #else
 /* Simulate 8MB of flash in 256k byte blocks.
  * This stuff is x32.
  */
 
-#define YNORSIM_BLOCK_SIZE_U32  (256*1024/4)
-#define YNORSIM_DEV_SIZE_U32	(8*1024 * 1024/4)
+#define YNORSIM_BLOCK_SIZE_U32 (256 * 1024 / 4)
+#define YNORSIM_DEV_SIZE_U32 (8 * 1024 * 1024 / 4)
 #endif
 
-struct nor_sim {
+struct nor_sim
+{
 	int n_blocks;
 	int block_size_bytes;
 	int file_size;
@@ -63,7 +64,8 @@ extern int simulate_power_failure;
 static void NorError(struct nor_sim *sim)
 {
 	printf("Nor error on device %s\n", sim->fname);
-	while (1) {
+	while (1)
+	{
 	}
 }
 
@@ -96,9 +98,10 @@ static void ynorsim_maybe_power_fail(struct nor_sim *sim)
 {
 	sim->nops_so_far++;
 	sim->remaining_ops--;
-	if (simulate_power_failure && sim->remaining_ops < 1) {
+	if (simulate_power_failure && sim->remaining_ops < 1)
+	{
 		printf("Simulated power failure after %d operations\n",
-		       sim->nops_so_far);
+			   sim->nops_so_far);
 		ynorsim_power_fail(sim);
 	}
 }
@@ -110,17 +113,18 @@ static void ynorsim_ready(struct nor_sim *sim)
 	srand(random_seed);
 	sim->remaining_ops = 1000000000;
 	sim->remaining_ops =
-	    (rand() % 10000) * ops_multiplier * YNORSIM_BIT_CHANGES;
+		(rand() % 10000) * ops_multiplier * YNORSIM_BIT_CHANGES;
 	ynorsim_restore_image(sim);
 	sim->initialised = 1;
 }
 
 /* Public functions. */
 
-void ynorsim_rd32(struct nor_sim *sim, u32 * addr, u32 * buf, int nwords)
+void ynorsim_rd32(struct nor_sim *sim, u32 *addr, u32 *buf, int nwords)
 {
 	sim = sim;
-	while (nwords > 0) {
+	while (nwords > 0)
+	{
 		*buf = *addr;
 		buf++;
 		addr++;
@@ -128,36 +132,39 @@ void ynorsim_rd32(struct nor_sim *sim, u32 * addr, u32 * buf, int nwords)
 	}
 }
 
-void ynorsim_wr_one_word32(struct nor_sim *sim, u32 * addr, u32 val)
+void ynorsim_wr_one_word32(struct nor_sim *sim, u32 *addr, u32 val)
 {
 	u32 tmp;
 	u32 m;
 	int i;
 
 	tmp = *addr;
-	if (val & ~tmp) {
+	if (val & ~tmp)
+	{
 		/* Fail due to trying to change a zero into a 1 */
 		printf("attempt to set a zero to one (%x)->(%x)\n", tmp, val);
 		NorError(sim);
 	}
 
-	for (i = 0; i < YNORSIM_BIT_CHANGES; i++) {
+	for (i = 0; i < YNORSIM_BIT_CHANGES; i++)
+	{
 		m = 1 << (rand() & 31);
-		if (!(m & val)) {
+		if (!(m & val))
+		{
 			tmp &= ~m;
 			*addr = tmp;
 			ynorsim_maybe_power_fail(sim);
 		}
-
 	}
 
 	*addr = tmp & val;
 	ynorsim_maybe_power_fail(sim);
 }
 
-void ynorsim_wr32(struct nor_sim *sim, u32 * addr, u32 * buf, int nwords)
+void ynorsim_wr32(struct nor_sim *sim, u32 *addr, u32 *buf, int nwords)
 {
-	while (nwords > 0) {
+	while (nwords > 0)
+	{
 		ynorsim_wr_one_word32(sim, addr, *buf);
 		addr++;
 		buf++;
@@ -165,14 +172,14 @@ void ynorsim_wr32(struct nor_sim *sim, u32 * addr, u32 * buf, int nwords)
 	}
 }
 
-void ynorsim_erase(struct nor_sim *sim, u32 * addr)
+void ynorsim_erase(struct nor_sim *sim, u32 *addr)
 {
 	/* Todo... bit flipping */
 	memset(addr, 0xFF, sim->block_size_bytes);
 }
 
 struct nor_sim *ynorsim_initialise(char *name, int n_blocks,
-				   int block_size_bytes)
+								   int block_size_bytes)
 {
 	struct nor_sim *sim;
 
@@ -187,7 +194,7 @@ struct nor_sim *ynorsim_initialise(char *name, int n_blocks,
 	sim->word = malloc(sim->file_size);
 	sim->fname = strdup(name);
 
-	if(!sim->word)
+	if (!sim->word)
 		return NULL;
 
 	ynorsim_ready(sim);

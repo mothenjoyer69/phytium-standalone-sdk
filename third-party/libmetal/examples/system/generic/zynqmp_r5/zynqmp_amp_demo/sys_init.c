@@ -22,18 +22,18 @@
 #include "common.h"
 
 #ifdef STDOUT_IS_16550
- #include <xuartns550_l.h>
+#include <xuartns550_l.h>
 
- #define UART_BAUD 9600
+#define UART_BAUD 9600
 #endif
 
-#define INTC_DEVICE_ID		XPAR_SCUGIC_0_DEVICE_ID
+#define INTC_DEVICE_ID XPAR_SCUGIC_0_DEVICE_ID
 
-#define IPI_IRQ_VECT_ID         65
+#define IPI_IRQ_VECT_ID 65
 
-#define SHM_BASE_ADDR   0x3ED80000
-#define TTC0_BASE_ADDR  0xFF110000
-#define IPI_BASE_ADDR   0xFF310000
+#define SHM_BASE_ADDR 0x3ED80000
+#define TTC0_BASE_ADDR 0xFF110000
+#define IPI_BASE_ADDR 0xFF310000
 
 /* Default generic I/O region page shift */
 /* Each I/O region can contain multiple pages.
@@ -42,13 +42,13 @@
  * We can assume there is only one page in the whole baremetal system.
  */
 #define DEFAULT_PAGE_SHIFT (-1UL)
-#define DEFAULT_PAGE_MASK  (-1UL)
+#define DEFAULT_PAGE_MASK (-1UL)
 
 static XScuGic xInterruptController;
 
 const metal_phys_addr_t metal_phys[] = {
-	IPI_BASE_ADDR, /**< base IPI address */
-	SHM_BASE_ADDR, /**< shared memory base address */
+	IPI_BASE_ADDR,	/**< base IPI address */
+	SHM_BASE_ADDR,	/**< shared memory base address */
 	TTC0_BASE_ADDR, /**< base TTC0 address */
 };
 
@@ -79,8 +79,7 @@ static struct metal_device metal_dev_table[] = {
 				.page_mask = DEFAULT_PAGE_MASK,
 				.mem_flags = DEVICE_NONSHARED | PRIV_RW_USER_RW,
 				.ops = {NULL},
-			}
-		},
+			}},
 		.node = {NULL},
 		.irq_num = 1,
 		.irq_info = (void *)IPI_IRQ_VECT_ID,
@@ -90,18 +89,15 @@ static struct metal_device metal_dev_table[] = {
 		.name = SHM_DEV_NAME,
 		.bus = NULL,
 		.num_regions = 1,
-		.regions = {
-			{
-				.virt = (void *)SHM_BASE_ADDR,
-				.physmap = &metal_phys[1],
-				.size = 0x1000000,
-				.page_shift = DEFAULT_PAGE_SHIFT,
-				.page_mask = DEFAULT_PAGE_MASK,
-				.mem_flags = NORM_SHARED_NCACHE |
-						PRIV_RW_USER_RW,
-				.ops = {NULL},
-			}
-		},
+		.regions = {{
+			.virt = (void *)SHM_BASE_ADDR,
+			.physmap = &metal_phys[1],
+			.size = 0x1000000,
+			.page_shift = DEFAULT_PAGE_SHIFT,
+			.page_mask = DEFAULT_PAGE_MASK,
+			.mem_flags = NORM_SHARED_NCACHE | PRIV_RW_USER_RW,
+			.ops = {NULL},
+		}},
 		.node = {NULL},
 		.irq_num = 0,
 		.irq_info = NULL,
@@ -111,17 +107,15 @@ static struct metal_device metal_dev_table[] = {
 		.name = TTC_DEV_NAME,
 		.bus = NULL,
 		.num_regions = 1,
-		.regions = {
-			{
-				.virt = (void *)TTC0_BASE_ADDR ,
-				.physmap = &metal_phys[2],
-				.size = 0x1000,
-				.page_shift = DEFAULT_PAGE_SHIFT,
-				.page_mask = DEFAULT_PAGE_MASK,
-				.mem_flags = DEVICE_NONSHARED | PRIV_RW_USER_RW,
-				.ops = {NULL},
-			}
-		},
+		.regions = {{
+			.virt = (void *)TTC0_BASE_ADDR,
+			.physmap = &metal_phys[2],
+			.size = 0x1000,
+			.page_shift = DEFAULT_PAGE_SHIFT,
+			.page_mask = DEFAULT_PAGE_MASK,
+			.mem_flags = DEVICE_NONSHARED | PRIV_RW_USER_RW,
+			.ops = {NULL},
+		}},
 		.node = {NULL},
 		.irq_num = 0,
 		.irq_info = NULL,
@@ -166,7 +160,7 @@ void init_uart()
 {
 #ifdef STDOUT_IS_16550
 	XUartNs550_SetBaud(STDOUT_BASEADDR, XPAR_XUARTNS550_CLOCK_HZ,
-			   UART_BAUD);
+					   UART_BAUD);
 	XUartNs550_SetLineControlReg(STDOUT_BASEADDR, XUN_LCR_8_DATA_BITS);
 #endif
 	/* Bootrom/BSP configures PS7/PSU UART to 115200 bps */
@@ -182,7 +176,7 @@ void init_uart()
 int init_irq()
 {
 	int ret = 0;
-	XScuGic_Config *IntcConfig;	/* The configuration parameters of
+	XScuGic_Config *IntcConfig; /* The configuration parameters of
 					 * the interrupt controller */
 
 	Xil_ExceptionDisable();
@@ -190,13 +184,15 @@ int init_irq()
 	 * Initialize the interrupt controller driver
 	 */
 	IntcConfig = XScuGic_LookupConfig(INTC_DEVICE_ID);
-	if (NULL == IntcConfig) {
+	if (NULL == IntcConfig)
+	{
 		return (int)XST_FAILURE;
 	}
 
 	ret = XScuGic_CfgInitialize(&xInterruptController, IntcConfig,
-				       IntcConfig->CpuBaseAddress);
-	if (ret != XST_SUCCESS) {
+								IntcConfig->CpuBaseAddress);
+	if (ret != XST_SUCCESS)
+	{
 		return (int)XST_FAILURE;
 	}
 
@@ -205,14 +201,14 @@ int init_irq()
 	 * logic in the ARM processor.
 	 */
 	Xil_ExceptionRegisterHandler(XIL_EXCEPTION_ID_IRQ_INT,
-			(Xil_ExceptionHandler)XScuGic_InterruptHandler,
-			&xInterruptController);
+								 (Xil_ExceptionHandler)XScuGic_InterruptHandler,
+								 &xInterruptController);
 
 	Xil_ExceptionEnable();
 	/* Connect IPI Interrupt ID with libmetal ISR */
 	XScuGic_Connect(&xInterruptController, IPI_IRQ_VECT_ID,
-			   (Xil_ExceptionHandler)metal_xlnx_irq_isr,
-			   (void *)IPI_IRQ_VECT_ID);
+					(Xil_ExceptionHandler)metal_xlnx_irq_isr,
+					(void *)IPI_IRQ_VECT_ID);
 
 	XScuGic_Enable(&xInterruptController, IPI_IRQ_VECT_ID);
 
@@ -238,8 +234,9 @@ int platform_register_metal_device(void)
 	int ret;
 	struct metal_device *dev;
 
-	for (i = 0; i < sizeof(metal_dev_table)/sizeof(struct metal_device);
-	     i++) {
+	for (i = 0; i < sizeof(metal_dev_table) / sizeof(struct metal_device);
+		 i++)
+	{
 		dev = &metal_dev_table[i];
 		xil_printf("registering: %d, name=%s\n", i, dev->name);
 		ret = metal_register_generic_device(dev);
@@ -261,21 +258,24 @@ int open_metal_devices(void)
 
 	/* Open shared memory device */
 	ret = metal_device_open(BUS_NAME, SHM_DEV_NAME, &shm_dev);
-	if (ret) {
+	if (ret)
+	{
 		LPERROR("Failed to open device %s.\n", SHM_DEV_NAME);
 		goto out;
 	}
 
 	/* Open IPI device */
 	ret = metal_device_open(BUS_NAME, IPI_DEV_NAME, &ipi_dev);
-	if (ret) {
+	if (ret)
+	{
 		LPERROR("Failed to open device %s.\n", IPI_DEV_NAME);
 		goto out;
 	}
 
 	/* Open TTC device */
 	ret = metal_device_open(BUS_NAME, TTC_DEV_NAME, &ttc_dev);
-	if (ret) {
+	if (ret)
+	{
 		LPERROR("Failed to open device %s.\n", TTC_DEV_NAME);
 		goto out;
 	}
@@ -320,7 +320,8 @@ int sys_init()
 
 	enable_caches();
 	init_uart();
-	if (init_irq()) {
+	if (init_irq())
+	{
 		LPERROR("Failed to initialize interrupt\n");
 	}
 
@@ -328,21 +329,24 @@ int sys_init()
 	metal_init(&metal_param);
 	/* Initialize metal Xilinx IRQ controller */
 	ret = metal_xlnx_irq_init();
-	if (ret) {
+	if (ret)
+	{
 		LPERROR("%s: Xilinx metal IRQ controller init failed.\n",
-			__func__);
+				__func__);
 		return ret;
 	}
 	/* Register libmetal devices */
 	ret = platform_register_metal_device();
-	if (ret) {
+	if (ret)
+	{
 		LPERROR("%s: failed to register devices: %d\n", __func__, ret);
 		return ret;
 	}
 
 	/* Open libmetal devices which have been registered */
 	ret = open_metal_devices();
-	if (ret) {
+	if (ret)
+	{
 		LPERROR("%s: failed to open devices: %d\n", __func__, ret);
 		return ret;
 	}
@@ -364,4 +368,3 @@ void sys_cleanup()
 	metal_finish();
 	disable_caches();
 }
-

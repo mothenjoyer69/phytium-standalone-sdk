@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-11-05 13:21:49
- * @LastEditTime: 2021-11-05 16:18:29
+ * @LastEditTime: 2021-11-22 15:48:54
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -69,9 +69,15 @@ frtc
 ```c
 typedef struct
 {
-    u32 control_baseAddr;/* rtc控制寄存器基地址 */
-    const char *instance_name;/* rtc模块名称 */
-}FRtcConfig;/* rtc配置 */
+	uintptr control_base_addr; /* rtc控制寄存器基地址 */
+	const char *instance_name; /* instance name */
+} FRtcConfig;				   /* rtc配置 */
+
+typedef struct
+{
+	FRtcConfig config; 	/* rtc配置 */
+	u32 is_ready;		/* rtc初始化完成标志 */
+} FRtcCtrl;
 ```
 
 - RTC时间实例配置
@@ -79,29 +85,20 @@ typedef struct
 ```c
 typedef struct
 {
-  u8 hour;      /*Specifies the RTC Time Hour.
-                This parameter must be a number between Min_Data = 0 and Max_Data = 23 */
-  u8 minute;    /*Specifies the RTC Time Minute.
-                This parameter must be a number between Min_Data = 0 and Max_Data = 59 */
-  u8 second;    /*Specifies the RTC Time Second.
-                This parameter must be a number between Min_Data = 0 and Max_Data = 59 */
-}FRtcTime;
-
+	u16 year;  /*Specifies the RTC Date Year.
+				This parameter must be a number between Min_Data = 2000 and Max_Data = 2099 */
+	u8 month;  /*Specifies the RTC Date Month.
+				This parameter must be a number between Min_Data = 1 and Max_Data = 12 */
+	u8 mday;   /*Specifies the RTC day of Month.
+				This parameter must be a number between Min_Data = 1 and Max_Data = 31 */
+	u8 hour;   /*Specifies the RTC Time Hour.
+				This parameter must be a number between Min_Data = 0 and Max_Data = 23 */
+	u8 minute; /*Specifies the RTC Time Minute.
+				This parameter must be a number between Min_Data = 0 and Max_Data = 59 */
+	u8 second; /*Specifies the RTC Time Second.
+				This parameter must be a number between Min_Data = 0 and Max_Data = 59 */
+} FRtcDateTime;
 ```
-
-```c
-typedef struct
-{
-  u16 year;     /*Specifies the RTC Date Year.
-                This parameter must be a number between Min_Data = 2000 and Max_Data = 2099 */
-  u8 month;    /*Specifies the RTC Date Month 
-                This parameter must be a number between Min_Data = 1 and Max_Data = 12 */
-  u8 mday;     /*Specifies the RTC day of Month.
-                This parameter must be a number between Min_Data = 1 and Max_Data = 31 */
-}FRtcDate;
-
-```
-
 ### 5.2  错误码定义
 
 - 模块错误码编号 `0x1020000`
@@ -122,7 +119,7 @@ const FRtcConfig *FRtcLookupConfig(void);
 ```
 
     Note:
-    
+
     - 用户需要修改配置参数时，可以通过修改返回的FRtcConfig副本，作为后续使用函数的入参，
 
     Input:
@@ -134,10 +131,28 @@ const FRtcConfig *FRtcLookupConfig(void);
     - const FRTCConfig *, 返回驱动默认参数， NULL表示失败
 
 
+- 初始化RTC驱动
+```c
+FError FRtcCfgInitialize(FRtcCtrl *instance_p, const FRtcConfig *config_p);
+```
+
+    Note:
+
+    - 用户需要修改配置参数时，可以通过修改返回的FRtcConfig副本，作为后续使用函数的入参，
+
+    Input:
+
+    - FRtcCtrl *instance_p, RTC驱动控制块 
+    - const FRtcConfig *config_p, RTC驱动配置数据
+
+    Return:
+
+    - 返回初始化错误码，FRTC_SUCCESS表示初始化成功
+
 - 设置RTC时间
 
 ```c
-u32 FRtcSetTime(FRtcCtrl *pctrl, FRtcDate *date, FRtcTime *time);
+FError FRtcSetDateTime(FRtcCtrl *pctrl, const FRtcDateTime *date_time);
 ```
 
     Note:
@@ -148,19 +163,36 @@ u32 FRtcSetTime(FRtcCtrl *pctrl, FRtcDate *date, FRtcTime *time);
 
     - FRtcCtrl *pctrl, RTC驱动实例数据 
     
-    - FRtcDate *date, 设置的RTC时间年月日
-
-    - FRtcTime *time, 设置的RTC时间时分秒
+    - const FRtcDateTime *date, 设置的RTC时间年月日时分秒
 
     Return:
 
     - u32, 参考5.2章错误码定义
 
-
 - 读取RTC时间
 
 ```c
-time_t FRtcReadTime(FRtcCtrl *pctrl);
+FError FRtcGetDateTime(FRtcCtrl *pctrl, FRtcDateTime *date_time);
+```
+
+    Note:
+
+    - 此函数会获取当前的RTC时间
+
+    Input:
+
+    - FRtcCtrl *pctrl, RTC驱动实例数据 
+    
+    - FRtcDateTime *date, 获取的RTC时间年月日时分秒
+
+    Return:
+
+    - u32, 参考5.2章错误码定义
+
+- 读取RTC时间戳
+
+```c
+time_t FRtcReadTimeStamp(FRtcCtrl *pctrl, time_t *sec, time_t *msec);
 ```
 
     Note:
@@ -169,7 +201,11 @@ time_t FRtcReadTime(FRtcCtrl *pctrl);
 
     Input:
 
-    - FRtcCtrl *pctrl, RTC驱动实例数据 
+    - FRtcCtrl *pctrl, RTC驱动实例数据
+
+    - time_t *sec, 获取的秒时间戳，传入NULL表示不需要获取
+    
+    - time_t *msec, 获取的毫秒时间戳，传入NULL表示不需要获取
 
     Return:
 

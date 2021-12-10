@@ -178,4 +178,11 @@
 #define __aligned(x) __attribute__((__aligned__(x)))
 #endif
 
+/**
+ * CONTAINER_OF - return the member address of ptr, if the type of ptr is the
+ * struct type.
+ */
+#define CONTAINER_OF(ptr, type, member) \
+    ((type *)((char *)(ptr) - (unsigned long)(&((type *)0)->member)))
+
 #endif

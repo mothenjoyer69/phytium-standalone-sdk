@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-10-19 15:01:34
- * @LastEditTime: 2021-11-01 09:17:15
+ * @LastEditTime: 2021-11-15 13:27:35
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -34,11 +34,11 @@ Windows 10 SDK开发环境集成了，
 
 - (1). 添加Windows环境变量，`PHYTIUM_DEV_PATH`(环境变量名**不能自定义**)，例如，指向文件夹`E:\phytium-dev-windows-nt`（可以自定义）
 
-![配置环境变量](https://images.gitee.com/uploads/images/2021/1019/105259_18e64169_8736513.png "配置环境变量.png")
+![配置环境变量](../../fig/add_path_for_win.png)
 
 - (2). 进入DEV目录，双击脚本`run_msys2.cmd`, 进入msys2控制台, 运行`./setup_dev.py`，注册开发环境
 
-![安装开发环境](https://images.gitee.com/uploads/images/2021/1101/100223_9fae70d0_8736513.png "安装开发环境.png")
+![安装开发环境](../../fig/install_for_mingw.png)
 
 -（3). DEV目录注册完成后，通过git拉取Phytium Standalone SDK的代码，如
 
@@ -53,7 +53,7 @@ cd ./phytium-standalone-sdk
 ./install.py
 ```
 
-![开发环境安装完成](https://images.gitee.com/uploads/images/2021/1019/110311_eeb15589_8736513.png "开发环境安装完成.png")
+![开发环境安装完成](../../fig/setup_win.png)
 
 - (5). 安装完成后重启系统
 
@@ -62,7 +62,7 @@ cd ./phytium-standalone-sdk
 - 在执行第（2）步前，需要手动下载Phytium Standalone SDK，放置在DEV目录下
 - https://gitee.com/phytium_embedded/phytium-standalone-sdk
 
-![手动下载SDK](https://images.gitee.com/uploads/images/2021/1019/164835_ea30db09_8736513.png "手动下载.png")
+![手动下载SDK](../../fig/git_url.png)
 
 ## 1.3 检查安装是否成功
 
@@ -96,17 +96,17 @@ echo $PHYTIUM_DEV_PATH $STANDALONE_SDK_ROOT $AARCH32_CROSS_PATH $AARCH64_CROSS_P
 
 > DEV目录中不要留空格
 
-![输入图片说明](https://images.gitee.com/uploads/images/2021/1013/192453_4e609b79_8736513.png "配置环境变量.png")
+![输入图片说明](../../fig/add_path_for_win.png)
 
 - (3). 保存DEV环境变量后，打开一个控制台，输入`echo %PHYTIUM_DEV_PATH%`，检查环境变量是否设置成功，
 
-![输入图片说明](https://images.gitee.com/uploads/images/2021/1013/164646_3fbc5df8_8736513.png "检查环境变量.png")
+![输入图片说明](../../fig/check_env_for_win.png)
 
 - (4). 双击`msys2-x86_64-20210725.exe`，设置`Msys2`的安装路径在DEV路径下，其余设置按默认安装，注意安装完成后不要马上启动，最后一步取消勾选“马上启动Msys2”
 
-![输入图片说明](https://images.gitee.com/uploads/images/2021/1013/164805_4169d4d2_8736513.png "安装Msys2.png")
+![输入图片说明](../../fig/install_msys2.png)
 
-![Msys2安装过程](https://images.gitee.com/uploads/images/2021/1013/135101_c8fc0454_8736513.png "Msys2安装过程.png")
+![Msys2安装过程](../../fig/installing_msys2.png)
 
 - (5). `Msys2`安装完成后，需要添加国内软件源，否则下载速度会很慢，进入`D:\phytium-dev\msys64\etc\pacman.d`目录下，找到以下三个文件，在文件末尾分别添加对应的软件源
 
@@ -137,7 +137,7 @@ $ pacman -S  mingw-w64-x86_64-toolchain
 $ pacman -S  base-devel git python3 python3-pip
 ```
 
-![更新Msys2软件源](https://images.gitee.com/uploads/images/2021/1013/140545_6cda8ecc_8736513.png "更新Msys2软件源.png")
+![更新Msys2软件源](../../fig/update_packman.png)
 
 - (7). 运行以下命令，检查组件是否安装完全
 ```

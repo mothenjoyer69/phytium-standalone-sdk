@@ -515,3 +515,8 @@ __attribute__((weak)) s32 _write(s32 fd, char *buf, s32 nbytes)
 #endif
 #endif
 }
+
+int _gettimeofday(void)
+{
+    return 0;  
+} 

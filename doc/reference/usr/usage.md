@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-10-19 15:04:30
- * @LastEditTime: 2021-10-19 15:10:23
+ * @LastEditTime: 2021-11-15 13:30:00
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -58,13 +58,13 @@ template.elf   --> ELF文件
 template.map   --> 内存布局文件
 ```
 
-![输入图片说明](https://images.gitee.com/uploads/images/2021/0709/141655_f20b6d98_8736513.png "屏幕截图.png")
+![输入图片说明](../../fig/compiling.png)
 
 ## 1.2 快速使用例程
 
 > ~/standalone-sdk/example/aarch32_hello_world
 
-![输入图片说明](https://images.gitee.com/uploads/images/2021/0709/145025_398f6501_8736513.png "屏幕截图.png")
+![输入图片说明](../../fig/load_image.png)
 
 ## 1.3 下载镜像跳转启动
 
@@ -77,7 +77,7 @@ sudo apt-get install tftp-hpa tftpd-hpa
 sudo apt-get install xinetd
 ```
 
-- 新建 tftboot 目录, `/mnt/d/tftboot`, 确保 tftboot 目录有执行权限`chmod 777 /**/tftboot`
+- 新建 tftboot 目录, `/mnt/d/tftboot`, 此目录应与项目编译脚本makefile中的USR_BOOT_DIR一致, 并确保 tftboot 目录有执行权限`chmod 777 /**/tftboot`
 
 - 配置主机 tftpboot 服务, 新建并配置文件`/etc/xinetd.d/tftp`
 
@@ -138,17 +138,16 @@ tftp> q
 - 将2.1.1章下载的`tftp.zip`解压到开发环境，如`D:\phytium-dev\tftp`
 - 以**管理员权限**打开Windows cmd，进入`D:\phytium-dev\tftp`，运行`.\reinstall.cmd`完成Tftpd服务安装
 
-![输入图片说明](https://images.gitee.com/uploads/images/2021/1013/193051_97e9949e_8736513.png "管理员权限打开.png")
+![输入图片说明](../../fig/admin_rights.png)
 
-![输入图片说明](https://images.gitee.com/uploads/images/2021/1014/111121_2be64492_8736513.png "屏幕截图.png")
+![输入图片说明](../../fig/tftp32_srv.png)
 
 - 之后每次使用前，进入Windows服务，手动将一下服务打开
 
-![输入图片说明](https://images.gitee.com/uploads/images/2021/1013/152422_b398ef37_8736513.png "启动tftpd服务.png")
+![输入图片说明](../../fig/config_tftp32.png)
 
 - 进入SDK，双击`D:\phytium-dev\phytium-standalone-sdk`目录下的`run_tftd.cmd`，启动tftp工具，设置tftp目录和ip
 
-![输入图片说明](https://images.gitee.com/uploads/images/2021/1013/152524_2db6cb31_8736513.png "tftpd配置工具.png")
 
 - 将镜像文件放置在上图所示的`%PHYTIUM_IDE_PATH%\tftp`目录下，开发板即可通过`tftpboot`加载镜像
 

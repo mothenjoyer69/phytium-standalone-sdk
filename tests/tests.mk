@@ -1,0 +1,6 @@
+TEST_CUR_DIR := $(STANDALONE_DIR)/tests
+
+ifdef CONFIG_USE_RTC_CUNIT
+	INC_DIR += $(TEST_CUR_DIR)/drivers/rtc
+	SRC_DIR += $(TEST_CUR_DIR)/drivers/rtc
+endif #CONFIG_USE_RTC_CUNIT

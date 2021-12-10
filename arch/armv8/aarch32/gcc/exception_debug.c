@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-07-06 08:08:20
- * @LastEditTime: 2021-10-26 10:25:36
+ * @LastEditTime: 2021-11-23 19:13:33
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -15,13 +15,15 @@
 #include <stdio.h>
 #include "aarch32.h"
 
-//#define EXCEPTION_DEBUG_ON
 #define NO_PRINTF
-
-
 
 extern void OutByte(s8 byte);
 
+void TracePos(void)
+{
+    OutByte('h') ;
+    while (1) ;
+}
 
 void PrintLr(u32 lr)
 {

@@ -1,14 +1,29 @@
 menu "LWIP Configuration"
     choice LWIP_GMAC_CTRL_TYPE
         prompt "Gmac Drivers"
-        default LWIP_F_GMAC
+        default LWIP_FGMAC
         help
             Select Gmac Driver for Lwip
 
-        config LWIP_F_GMAC
+        config LWIP_FGMAC
             select USE_ETH
-            select ENABLE_F_GMAC
-            bool "F_GMAC"
+            select ENABLE_FGMAC
+            bool "FGMAC"    
 
     endchoice # LWIP_GMAC_CTRL_TYPE
+
+    config USE_LWIP_APP_TFTP
+        bool
+        prompt "Use TFTP"
+        default n
+        help
+            Use LWIP Application TFTP Server/Client 
+
+    config USE_LWIP_APP_PING
+        bool
+        prompt "Use PING"
+        default n
+        help
+            Use LWIP Application Ping 
+
 endmenu

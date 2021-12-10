@@ -50,7 +50,8 @@
 #include <stdlib.h> /* atoi */
 
 /** helper struct for gethostbyname_r to access the char* buffer */
-struct gethostbyname_r_helper {
+struct gethostbyname_r_helper
+{
   ip_addr_t *addr_list[2];
   ip_addr_t addr;
   char *aliases;
@@ -98,7 +99,8 @@ lwip_gethostbyname(const char *name)
 
   /* query host IP address */
   err = netconn_gethostbyname(name, &addr);
-  if (err != ERR_OK) {
+  if (err != ERR_OK)
+  {
     LWIP_DEBUGF(DNS_DEBUG, ("lwip_gethostbyname(%s) failed, err=%d\n", name, err));
     h_errno = HOST_NOT_FOUND;
     return NULL;
@@ -125,9 +127,11 @@ lwip_gethostbyname(const char *name)
   LWIP_DEBUGF(DNS_DEBUG, ("hostent.h_addrtype       == %d\n", s_hostent.h_addrtype));
   LWIP_DEBUGF(DNS_DEBUG, ("hostent.h_length         == %d\n", s_hostent.h_length));
   LWIP_DEBUGF(DNS_DEBUG, ("hostent.h_addr_list      == %p\n", (void *)s_hostent.h_addr_list));
-  if (s_hostent.h_addr_list != NULL) {
+  if (s_hostent.h_addr_list != NULL)
+  {
     u8_t idx;
-    for (idx = 0; s_hostent.h_addr_list[idx]; idx++) {
+    for (idx = 0; s_hostent.h_addr_list[idx]; idx++)
+    {
       LWIP_DEBUGF(DNS_DEBUG, ("hostent.h_addr_list[%i]   == %p\n", idx, s_hostent.h_addr_list[idx]));
       LWIP_DEBUGF(DNS_DEBUG, ("hostent.h_addr_list[%i]-> == %s\n", idx, ipaddr_ntoa((ip_addr_t *)s_hostent.h_addr_list[idx])));
     }
@@ -158,9 +162,8 @@ lwip_gethostbyname(const char *name)
  * @return 0 on success, non-zero on error, additional error information
  *         is stored in *h_errnop instead of h_errno to be thread-safe
  */
-int
-lwip_gethostbyname_r(const char *name, struct hostent *ret, char *buf,
-                     size_t buflen, struct hostent **result, int *h_errnop)
+int lwip_gethostbyname_r(const char *name, struct hostent *ret, char *buf,
+                         size_t buflen, struct hostent **result, int *h_errnop)
 {
   err_t err;
   struct gethostbyname_r_helper *h;
@@ -168,26 +171,30 @@ lwip_gethostbyname_r(const char *name, struct hostent *ret, char *buf,
   size_t namelen;
   int lh_errno;
 
-  if (h_errnop == NULL) {
+  if (h_errnop == NULL)
+  {
     /* ensure h_errnop is never NULL */
     h_errnop = &lh_errno;
   }
 
-  if (result == NULL) {
+  if (result == NULL)
+  {
     /* not all arguments given */
     *h_errnop = EINVAL;
     return -1;
   }
   /* first thing to do: set *result to nothing */
   *result = NULL;
-  if ((name == NULL) || (ret == NULL) || (buf == NULL)) {
+  if ((name == NULL) || (ret == NULL) || (buf == NULL))
+  {
     /* not all arguments given */
     *h_errnop = EINVAL;
     return -1;
   }
 
   namelen = strlen(name);
-  if (buflen < (sizeof(struct gethostbyname_r_helper) + LWIP_MEM_ALIGN_BUFFER(namelen + 1))) {
+  if (buflen < (sizeof(struct gethostbyname_r_helper) + LWIP_MEM_ALIGN_BUFFER(namelen + 1)))
+  {
     /* buf can't hold the data needed + a copy of name */
     *h_errnop = ERANGE;
     return -1;
@@ -198,7 +205,8 @@ lwip_gethostbyname_r(const char *name, struct hostent *ret, char *buf,
 
   /* query host IP address */
   err = netconn_gethostbyname(name, &h->addr);
-  if (err != ERR_OK) {
+  if (err != ERR_OK)
+  {
     LWIP_DEBUGF(DNS_DEBUG, ("lwip_gethostbyname(%s) failed, err=%d\n", name, err));
     *h_errnop = HOST_NOT_FOUND;
     return -1;
@@ -232,12 +240,12 @@ lwip_gethostbyname_r(const char *name, struct hostent *ret, char *buf,
  *
  * @param ai struct addrinfo to free
  */
-void
-lwip_freeaddrinfo(struct addrinfo *ai)
+void lwip_freeaddrinfo(struct addrinfo *ai)
 {
   struct addrinfo *next;
 
-  while (ai != NULL) {
+  while (ai != NULL)
+  {
     next = ai->ai_next;
     memp_free(MEMP_NETDB, ai);
     ai = next;
@@ -265,9 +273,8 @@ lwip_freeaddrinfo(struct addrinfo *ai)
  *
  * @todo: implement AI_V4MAPPED, AI_ADDRCONFIG
  */
-int
-lwip_getaddrinfo(const char *nodename, const char *servname,
-                 const struct addrinfo *hints, struct addrinfo **res)
+int lwip_getaddrinfo(const char *nodename, const char *servname,
+                     const struct addrinfo *hints, struct addrinfo **res)
 {
   err_t err;
   ip_addr_t addr;
@@ -278,15 +285,18 @@ lwip_getaddrinfo(const char *nodename, const char *servname,
   size_t namelen = 0;
   int ai_family;
 
-  if (res == NULL) {
+  if (res == NULL)
+  {
     return EAI_FAIL;
   }
   *res = NULL;
-  if ((nodename == NULL) && (servname == NULL)) {
+  if ((nodename == NULL) && (servname == NULL))
+  {
     return EAI_NONAME;
   }
 
-  if (hints != NULL) {
+  if (hints != NULL)
+  {
     ai_family = hints->ai_family;
     if ((ai_family != AF_UNSPEC)
 #if LWIP_IPV4
@@ -295,63 +305,85 @@ lwip_getaddrinfo(const char *nodename, const char *servname,
 #if LWIP_IPV6
         && (ai_family != AF_INET6)
 #endif /* LWIP_IPV6 */
-       ) {
+    )
+    {
       return EAI_FAMILY;
     }
-  } else {
+  }
+  else
+  {
     ai_family = AF_UNSPEC;
   }
 
-  if (servname != NULL) {
+  if (servname != NULL)
+  {
     /* service name specified: convert to port number
      * @todo?: currently, only ASCII integers (port numbers) are supported (AI_NUMERICSERV)! */
     port_nr = atoi(servname);
-    if ((port_nr <= 0) || (port_nr > 0xffff)) {
+    if ((port_nr <= 0) || (port_nr > 0xffff))
+    {
       return EAI_SERVICE;
     }
   }
 
-  if (nodename != NULL) {
+  if (nodename != NULL)
+  {
     /* service location specified, try to resolve */
-    if ((hints != NULL) && (hints->ai_flags & AI_NUMERICHOST)) {
+    if ((hints != NULL) && (hints->ai_flags & AI_NUMERICHOST))
+    {
       /* no DNS lookup, just parse for an address string */
-      if (!ipaddr_aton(nodename, &addr)) {
+      if (!ipaddr_aton(nodename, &addr))
+      {
         return EAI_NONAME;
       }
 #if LWIP_IPV4 && LWIP_IPV6
       if ((IP_IS_V6_VAL(addr) && ai_family == AF_INET) ||
-          (IP_IS_V4_VAL(addr) && ai_family == AF_INET6)) {
+          (IP_IS_V4_VAL(addr) && ai_family == AF_INET6))
+      {
         return EAI_NONAME;
       }
 #endif /* LWIP_IPV4 && LWIP_IPV6 */
-    } else {
+    }
+    else
+    {
 #if LWIP_IPV4 && LWIP_IPV6
       /* AF_UNSPEC: prefer IPv4 */
       u8_t type = NETCONN_DNS_IPV4_IPV6;
-      if (ai_family == AF_INET) {
+      if (ai_family == AF_INET)
+      {
         type = NETCONN_DNS_IPV4;
-      } else if (ai_family == AF_INET6) {
+      }
+      else if (ai_family == AF_INET6)
+      {
         type = NETCONN_DNS_IPV6;
       }
 #endif /* LWIP_IPV4 && LWIP_IPV6 */
       err = netconn_gethostbyname_addrtype(nodename, &addr, type);
-      if (err != ERR_OK) {
+      if (err != ERR_OK)
+      {
         return EAI_FAIL;
       }
     }
-  } else {
+  }
+  else
+  {
     /* service location specified, use loopback address */
-    if ((hints != NULL) && (hints->ai_flags & AI_PASSIVE)) {
+    if ((hints != NULL) && (hints->ai_flags & AI_PASSIVE))
+    {
       ip_addr_set_any_val(ai_family == AF_INET6, addr);
-    } else {
+    }
+    else
+    {
       ip_addr_set_loopback_val(ai_family == AF_INET6, addr);
     }
   }
 
   total_size = sizeof(struct addrinfo) + sizeof(struct sockaddr_storage);
-  if (nodename != NULL) {
+  if (nodename != NULL)
+  {
     namelen = strlen(nodename);
-    if (namelen > DNS_MAX_NAME_LENGTH) {
+    if (namelen > DNS_MAX_NAME_LENGTH)
+    {
       /* invalid name length */
       return EAI_FAIL;
     }
@@ -362,13 +394,15 @@ lwip_getaddrinfo(const char *nodename, const char *servname,
   LWIP_ASSERT("total_size <= NETDB_ELEM_SIZE: please report this!",
               total_size <= NETDB_ELEM_SIZE);
   ai = (struct addrinfo *)memp_malloc(MEMP_NETDB);
-  if (ai == NULL) {
+  if (ai == NULL)
+  {
     return EAI_MEMORY;
   }
   memset(ai, 0, total_size);
   /* cast through void* to get rid of alignment warnings */
   sa = (struct sockaddr_storage *)(void *)((u8_t *)ai + sizeof(struct addrinfo));
-  if (IP_IS_V6_VAL(addr)) {
+  if (IP_IS_V6_VAL(addr))
+  {
 #if LWIP_IPV6
     struct sockaddr_in6 *sa6 = (struct sockaddr_in6 *)sa;
     /* set up sockaddr */
@@ -379,7 +413,9 @@ lwip_getaddrinfo(const char *nodename, const char *servname,
     sa6->sin6_scope_id = ip6_addr_zone(ip_2_ip6(&addr));
     ai->ai_family = AF_INET6;
 #endif /* LWIP_IPV6 */
-  } else {
+  }
+  else
+  {
 #if LWIP_IPV4
     struct sockaddr_in *sa4 = (struct sockaddr_in *)sa;
     /* set up sockaddr */
@@ -392,12 +428,14 @@ lwip_getaddrinfo(const char *nodename, const char *servname,
   }
 
   /* set up addrinfo */
-  if (hints != NULL) {
+  if (hints != NULL)
+  {
     /* copy socktype & protocol from hints if specified */
     ai->ai_socktype = hints->ai_socktype;
     ai->ai_protocol = hints->ai_protocol;
   }
-  if (nodename != NULL) {
+  if (nodename != NULL)
+  {
     /* copy nodename to canonname if specified */
     ai->ai_canonname = ((char *)ai + sizeof(struct addrinfo) + sizeof(struct sockaddr_storage));
     MEMCPY(ai->ai_canonname, nodename, namelen);

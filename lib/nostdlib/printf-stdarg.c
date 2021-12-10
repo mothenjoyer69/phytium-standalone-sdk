@@ -210,7 +210,7 @@ static int print(char **out, const char *format, va_list args)
 	return pc;
 }
 
-int ft_printf(const char *format, ...)
+int f_printf(const char *format, ...)
 {
 	va_list args;
 

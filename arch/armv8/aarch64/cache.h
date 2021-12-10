@@ -1,70 +1,44 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * @[H]: Copyright (c) 2021 Phytium Information Technology, Inc. 
  *  
  * SPDX-License-Identifier: Apache-2.0.
  * 
- * @Date: 2021-10-14 19:30:09
- * @LastEditTime: 2021-10-28 13:36:00
- * @Description:  This files is for 
- * 
+ * @Date: 2021-11-16 16:34:20
+ * @LastEditTime: 2021-11-17 09:55:38
+ * @Description:  Description of file
  * @Modify History: 
- *  Ver   Who        Date         Changes
- * ----- ------     --------    --------------------------------------
+ * * * Ver   Who        Date         Changes
+ * * ----- ------     --------    --------------------------------------
  */
-#ifndef BSP_ARCH_AARCH64_CACHE_H
-#define BSP_ARCH_AARCH64_CACHE_H
 
+#ifndef ARM_ARMV8_AARCH64_CACHE_H
+#define ARM_ARMV8_AARCH64_CACHE_H
+
+
+    /***************************** Include Files *********************************/
 #include "ft_types.h"
+    /************************** Constant Definitions *****************************/
 
-/**************************************************************
- *
- * 		MMU Define
- *
- * *************************************************************/
+    /**************************** Type Definitions *******************************/
 
-/* Memory type */
-#define NORM_NONCACHE 0x401  /* normal non-cacheable */
-#define STRONG_ORDERED 0x409 /* stronly ordered (Device-nGnRnE) */
-#define DEVICE_MEMORY 0x40D  /* device memory (Device-nGnRE) */
-#define RESERVED 0X00        /* reserved memory */
+    /************************** Variable Definitions *****************************/
 
-/* normal write-through cacheable inner shareable */
-#define NORM_WT_CACHE 0x711
+    /***************** Macros (Inline Functions) Definitions *********************/
 
-/* normal write back cacheable inner-shareable */
-#define NORM_WB_CACHE 0x705
 
-/*
- *  shareability arrtibute only applicable to
- *  normal cacheable memory
- */
-#define INNER_SHAREABLE (0x3 << 8)
-#define OUTER_SHAREABLE (0x2 << 8)
-#define NON_SHAREABLE (~(0x3 << 8))
+    /************************** Function Prototypes ******************************/
+    void FCacheDCacheEnable(void);
+    void FCacheDCacheDisable(void);
+    void FCacheDCacheInvalidate(void);
+    void FCacheDCacheInvalidateLine(intptr adr);
+    void FCacheDCacheInvalidateRange(intptr adr, intptr len);
+    void FCacheDCacheFlush(void);
+    void FCacheDCacheFlushLine(intptr adr);
+    void FCacheDCacheFlushRange(intptr adr, intptr len);
 
-/* execution type */
-#define EXECUTE_NEVER ((0x1 << 53) | (0x1 << 54))
-
-/* secure type */
-#define NON_SECURE (0x1 << 5)
-
-/**************************************************************
- *
- * 		Cache Define
- *
- * *************************************************************/
-
-/************************** Function Prototypes ******************************/
-void FCacheDCacheEnable(void);
-void FCacheDCacheDisable(void);
-void FCacheDCacheInvalidate(void);
-void FCacheDCacheInvalidateRange(uintptr adr, u32 len);
-void FCacheDCacheFlush(void);
-void FCacheDCacheFlushRange(uintptr adr, u32 len);
-
-void FCacheICacheEnable(void);
-void FCacheICacheDisable(void);
-void FCacheICacheInvalidate(void);
+    void FCacheICacheEnable(void);
+    void FCacheICacheDisable(void);
+    void FCacheICacheInvalidate(void);
 
 
 #endif

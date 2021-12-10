@@ -11,6 +11,7 @@
  * * ----- ------     --------    --------------------------------------
  */
 #include "ft_debug.h"
+#include "f_printf.h"
 
 #define __is_print(ch) ((unsigned int)((ch) - ' ') < 127u - ' ')
 void FtDumpHexByte(const u8 *ptr, u32 buflen)
@@ -35,6 +36,30 @@ void FtDumpHexByte(const u8 *ptr, u32 buflen)
         printf("\r\n");
     }
 }
+
+void FtDumpHexByteDebug(const u8 *ptr, u32 buflen)
+{
+    u8 *buf = (u8 *)ptr;
+    fsize_t i, j;
+
+    for (i = 0; i < buflen; i += 16)
+    {
+        f_printf("%x: ", ptr + i);
+
+        for (j = 0; j < 16; j++)
+            if (i + j < buflen)
+                f_printf("%x ", buf[i + j]);
+            else
+                f_printf("   ");
+        f_printf(" ");
+
+        for (j = 0; j < 16; j++)
+            if (i + j < buflen)
+                f_printf("%c", (char)(__is_print(buf[i + j]) ? buf[i + j] : '.'));
+        f_printf("\r\n");
+    }
+}
+
 
 void FtDumpHexWord(const u32 *ptr, u32 buflen)
 {

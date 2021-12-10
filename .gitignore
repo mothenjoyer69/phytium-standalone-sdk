@@ -39,7 +39,6 @@
 *.hex
 *.bin
 *.dis
-app*
 
 # Debug files
 *.dSYM/
@@ -63,3 +62,7 @@ dkms.conf
 # Download gcc compiler
 /tools/gcc-*/*
 /tools/gcc-*
+
+#pyc files
+*.pyc
+.vscode

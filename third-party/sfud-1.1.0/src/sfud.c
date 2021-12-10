@@ -98,7 +98,7 @@ sfud_err sfud_device_init(sfud_flash *flash) {
         SFUD_INFO("%s flash device is initialize success.", flash->name);
     } else {
         flash->init_ok = false;
-        SFUD_INFO("Error: %s flash device is initialize fail.", flash->name);
+        SFUD_INFO("Warning: %s flash device is initialize fail.", flash->name);
     }
 
     return result;
@@ -121,7 +121,7 @@ sfud_err sfud_init(void) {
         flash_table[i].index = i;
         cur_flash_result = sfud_device_init(&flash_table[i]);
 
-        if (cur_flash_result != SFUD_SUCCESS) {
+        if (cur_flash_result == SFUD_SUCCESS) {
             all_flash_result = cur_flash_result;
         }
     }
@@ -419,7 +419,7 @@ sfud_err sfud_read(const sfud_flash *flash, uint32_t addr, size_t size, uint8_t 
 
     if (result == SFUD_SUCCESS) {
 #ifdef SFUD_USING_QSPI
-        if (flash->read_cmd_format.instruction != SFUD_CMD_READ_DATA) {
+        if (spi->qspi_read) {
             result = spi->qspi_read(spi, addr, (sfud_qspi_read_cmd_format *)&flash->read_cmd_format, data, size);
         } else
 #endif

@@ -4,26 +4,14 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-10-27 15:00:11
- * @LastEditTime: 2021-10-29 20:06:42
+ * @LastEditTime: 2021-11-17 15:08:32
  * @Description:  This files is for 
  * 
  * @Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
-/*
- * Copyright (c) 2021 Phytium Information Technology, Inc. 
- *  
- * SPDX-License-Identifier: Apache-2.0.
- * 
- * @Date: 2021-08-30 09:00:59
- * @LastEditTime: 2021-10-27 14:47:12
- * @Description:  This files is for 
- * 
- * @Modify History: 
- *  Ver   Who        Date         Changes
- * ----- ------     --------    --------------------------------------
- */
+
 #include <string.h>
 #include "ft_assert.h"
 #include "parameters.h"
@@ -32,7 +20,7 @@
 #include "fpl011.h"
 
 static FPl011 serial;
-
+extern Shell shell_object;
 
 /**
  * @brief 用户shell写
@@ -85,13 +73,13 @@ void LSSerialConfig(void)
     return;
 }
 
+
 void LSSerialWaitLoop(void)
 {
     char data;
     while (TRUE)
     {
         data = FPl011BlockReceive(&serial);
-        shellHandler(&shell, data);
-        // InterruptUmask(38);
+        shellHandler(&shell_object, data);
     }
 }

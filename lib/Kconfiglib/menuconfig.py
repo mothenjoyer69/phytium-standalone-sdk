@@ -1592,7 +1592,7 @@ def _change_node(node):
 
                 # 'make menuconfig' does this too. Hex values not starting with
                 # '0x' are accepted when loading .config files though.
-                if sc.orig_type == HEX and not s.startswith(("0x", "0X")):
+                if sc.orig_type == HEX and not s.startswith(("0x", "0x")):
                     s = "0x" + s
 
             if _check_valid(sc, s):
@@ -3124,7 +3124,7 @@ def _is_num(name):
     try:
         int(name)
     except ValueError:
-        if not name.startswith(("0x", "0X")):
+        if not name.startswith(("0x", "0x")):
             return False
 
         try:

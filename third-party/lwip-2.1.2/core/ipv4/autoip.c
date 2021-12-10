@@ -73,11 +73,11 @@
 /** Pseudo random macro based on netif informations.
  * You could use "rand()" from the C Library if you define LWIP_AUTOIP_RAND in lwipopts.h */
 #ifndef LWIP_AUTOIP_RAND
-#define LWIP_AUTOIP_RAND(netif) ( (((u32_t)((netif->hwaddr[5]) & 0xff) << 24) | \
-                                   ((u32_t)((netif->hwaddr[3]) & 0xff) << 16) | \
-                                   ((u32_t)((netif->hwaddr[2]) & 0xff) << 8) | \
-                                   ((u32_t)((netif->hwaddr[4]) & 0xff))) + \
-                                   (netif_autoip_data(netif)? netif_autoip_data(netif)->tried_llipaddr : 0))
+#define LWIP_AUTOIP_RAND(netif) ((((u32_t)((netif->hwaddr[5]) & 0xff) << 24) | \
+                                  ((u32_t)((netif->hwaddr[3]) & 0xff) << 16) | \
+                                  ((u32_t)((netif->hwaddr[2]) & 0xff) << 8) |  \
+                                  ((u32_t)((netif->hwaddr[4]) & 0xff))) +      \
+                                 (netif_autoip_data(netif) ? netif_autoip_data(netif)->tried_llipaddr : 0))
 #endif /* LWIP_AUTOIP_RAND */
 
 /**
@@ -85,9 +85,9 @@
  * If you want to override this, define it to something else in lwipopts.h.
  */
 #ifndef LWIP_AUTOIP_CREATE_SEED_ADDR
-#define LWIP_AUTOIP_CREATE_SEED_ADDR(netif) \
+#define LWIP_AUTOIP_CREATE_SEED_ADDR(netif)                             \
   lwip_htonl(AUTOIP_RANGE_START + ((u32_t)(((u8_t)(netif->hwaddr[4])) | \
-                 ((u32_t)((u8_t)(netif->hwaddr[5]))) << 8)))
+                                           ((u32_t)((u8_t)(netif->hwaddr[5]))) << 8)))
 #endif /* LWIP_AUTOIP_CREATE_SEED_ADDR */
 
 /* static functions */
@@ -102,8 +102,7 @@ static void autoip_start_probing(struct netif *netif);
  * @param netif the netif for which to set the struct autoip
  * @param autoip (uninitialised) autoip struct allocated by the application
  */
-void
-autoip_set_struct(struct netif *netif, struct autoip *autoip)
+void autoip_set_struct(struct netif *netif, struct autoip *autoip)
 {
   LWIP_ASSERT_CORE_LOCKED();
   LWIP_ASSERT("netif != NULL", netif != NULL);
@@ -144,14 +143,17 @@ autoip_handle_arp_conflict(struct netif *netif)
      We use option b) since it helps to improve the chance that one of the two
      conflicting hosts may be able to retain its address. */
 
-  if (autoip->lastconflict > 0) {
+  if (autoip->lastconflict > 0)
+  {
     /* retreat, there was a conflicting ARP in the last DEFEND_INTERVAL seconds */
     LWIP_DEBUGF(AUTOIP_DEBUG | LWIP_DBG_TRACE | LWIP_DBG_STATE,
                 ("autoip_handle_arp_conflict(): we are defending, but in DEFEND_INTERVAL, retreating\n"));
 
     /* Active TCP sessions are aborted when removing the ip addresss */
     autoip_restart(netif);
-  } else {
+  }
+  else
+  {
     LWIP_DEBUGF(AUTOIP_DEBUG | LWIP_DBG_TRACE | LWIP_DBG_STATE,
                 ("autoip_handle_arp_conflict(): we are defend, send ARP Announce\n"));
     autoip_arp_announce(netif);
@@ -179,18 +181,20 @@ autoip_create_addr(struct netif *netif, ip4_addr_t *ipaddr)
   addr = AUTOIP_NET | (addr & 0xffff);
   /* Now, 169.254.0.0 <= addr <= 169.254.255.255 */
 
-  if (addr < AUTOIP_RANGE_START) {
+  if (addr < AUTOIP_RANGE_START)
+  {
     addr += AUTOIP_RANGE_END - AUTOIP_RANGE_START + 1;
   }
-  if (addr > AUTOIP_RANGE_END) {
+  if (addr > AUTOIP_RANGE_END)
+  {
     addr -= AUTOIP_RANGE_END - AUTOIP_RANGE_START + 1;
   }
   LWIP_ASSERT("AUTOIP address not in range", (addr >= AUTOIP_RANGE_START) &&
-              (addr <= AUTOIP_RANGE_END));
+                                                 (addr <= AUTOIP_RANGE_END));
   ip4_addr_set_u32(ipaddr, lwip_htonl(addr));
 
   LWIP_DEBUGF(AUTOIP_DEBUG | LWIP_DBG_TRACE | LWIP_DBG_STATE,
-              ("autoip_create_addr(): tried_llipaddr=%"U16_F", %"U16_F".%"U16_F".%"U16_F".%"U16_F"\n",
+              ("autoip_create_addr(): tried_llipaddr=%" U16_F ", %" U16_F ".%" U16_F ".%" U16_F ".%" U16_F "\n",
                (u16_t)(autoip->tried_llipaddr), ip4_addr1_16(ipaddr), ip4_addr2_16(ipaddr),
                ip4_addr3_16(ipaddr), ip4_addr4_16(ipaddr)));
 }
@@ -231,7 +235,7 @@ autoip_bind(struct netif *netif)
   ip4_addr_t sn_mask, gw_addr;
 
   LWIP_DEBUGF(AUTOIP_DEBUG | LWIP_DBG_TRACE,
-              ("autoip_bind(netif=%p) %c%c%"U16_F" %"U16_F".%"U16_F".%"U16_F".%"U16_F"\n",
+              ("autoip_bind(netif=%p) %c%c%" U16_F " %" U16_F ".%" U16_F ".%" U16_F ".%" U16_F "\n",
                (void *)netif, netif->name[0], netif->name[1], (u16_t)netif->num,
                ip4_addr1_16(&autoip->llipaddr), ip4_addr2_16(&autoip->llipaddr),
                ip4_addr3_16(&autoip->llipaddr), ip4_addr4_16(&autoip->llipaddr)));
@@ -251,8 +255,7 @@ autoip_bind(struct netif *netif)
  *
  * @param netif network interface on which start the AutoIP client
  */
-err_t
-autoip_start(struct netif *netif)
+err_t autoip_start(struct netif *netif)
 {
   struct autoip *autoip = netif_autoip_data(netif);
   err_t result = ERR_OK;
@@ -266,14 +269,16 @@ autoip_start(struct netif *netif)
   netif_set_addr(netif, IP4_ADDR_ANY4, IP4_ADDR_ANY4, IP4_ADDR_ANY4);
 
   LWIP_DEBUGF(AUTOIP_DEBUG | LWIP_DBG_TRACE | LWIP_DBG_STATE,
-              ("autoip_start(netif=%p) %c%c%"U16_F"\n", (void *)netif, netif->name[0],
+              ("autoip_start(netif=%p) %c%c%" U16_F "\n", (void *)netif, netif->name[0],
                netif->name[1], (u16_t)netif->num));
-  if (autoip == NULL) {
+  if (autoip == NULL)
+  {
     /* no AutoIP client attached yet? */
     LWIP_DEBUGF(AUTOIP_DEBUG | LWIP_DBG_TRACE,
                 ("autoip_start(): starting new AUTOIP client\n"));
     autoip = (struct autoip *)mem_calloc(1, sizeof(struct autoip));
-    if (autoip == NULL) {
+    if (autoip == NULL)
+    {
       LWIP_DEBUGF(AUTOIP_DEBUG | LWIP_DBG_TRACE,
                   ("autoip_start(): could not allocate autoip\n"));
       return ERR_MEM;
@@ -281,7 +286,9 @@ autoip_start(struct netif *netif)
     /* store this AutoIP client in the netif */
     netif_set_client_data(netif, LWIP_NETIF_CLIENT_DATA_INDEX_AUTOIP, autoip);
     LWIP_DEBUGF(AUTOIP_DEBUG | LWIP_DBG_TRACE, ("autoip_start(): allocated autoip"));
-  } else {
+  }
+  else
+  {
     autoip->state = AUTOIP_STATE_OFF;
     autoip->ttw = 0;
     autoip->sent_num = 0;
@@ -303,7 +310,7 @@ autoip_start_probing(struct netif *netif)
   autoip->state = AUTOIP_STATE_PROBING;
   autoip->sent_num = 0;
   LWIP_DEBUGF(AUTOIP_DEBUG | LWIP_DBG_TRACE | LWIP_DBG_STATE,
-              ("autoip_start_probing(): changing state to PROBING: %"U16_F".%"U16_F".%"U16_F".%"U16_F"\n",
+              ("autoip_start_probing(): changing state to PROBING: %" U16_F ".%" U16_F ".%" U16_F ".%" U16_F "\n",
                ip4_addr1_16(&autoip->llipaddr), ip4_addr2_16(&autoip->llipaddr),
                ip4_addr3_16(&autoip->llipaddr), ip4_addr4_16(&autoip->llipaddr)));
 
@@ -318,7 +325,8 @@ autoip_start_probing(struct netif *netif)
    * acquiring and probing address
    * compliant to RFC 3927 Section 2.2.1
    */
-  if (autoip->tried_llipaddr > MAX_CONFLICTS) {
+  if (autoip->tried_llipaddr > MAX_CONFLICTS)
+  {
     autoip->ttw = RATE_LIMIT_INTERVAL * AUTOIP_TICKS_PER_SECOND;
   }
 }
@@ -329,12 +337,12 @@ autoip_start_probing(struct netif *netif)
  * If there is an AutoIP address configured, take the interface down
  * and begin probing with the same address.
  */
-void
-autoip_network_changed(struct netif *netif)
+void autoip_network_changed(struct netif *netif)
 {
   struct autoip *autoip = netif_autoip_data(netif);
 
-  if (autoip && (autoip->state != AUTOIP_STATE_OFF)) {
+  if (autoip && (autoip->state != AUTOIP_STATE_OFF))
+  {
     autoip_start_probing(netif);
   }
 }
@@ -345,15 +353,16 @@ autoip_network_changed(struct netif *netif)
  *
  * @param netif network interface on which stop the AutoIP client
  */
-err_t
-autoip_stop(struct netif *netif)
+err_t autoip_stop(struct netif *netif)
 {
   struct autoip *autoip = netif_autoip_data(netif);
 
   LWIP_ASSERT_CORE_LOCKED();
-  if (autoip != NULL) {
+  if (autoip != NULL)
+  {
     autoip->state = AUTOIP_STATE_OFF;
-    if (ip4_addr_islinklocal(netif_ip4_addr(netif))) {
+    if (ip4_addr_islinklocal(netif_ip4_addr(netif)))
+    {
       netif_set_addr(netif, IP4_ADDR_ANY4, IP4_ADDR_ANY4, IP4_ADDR_ANY4);
     }
   }
@@ -363,81 +372,94 @@ autoip_stop(struct netif *netif)
 /**
  * Has to be called in loop every AUTOIP_TMR_INTERVAL milliseconds
  */
-void
-autoip_tmr(void)
+void autoip_tmr(void)
 {
   struct netif *netif;
   /* loop through netif's */
-  NETIF_FOREACH(netif) {
+  NETIF_FOREACH(netif)
+  {
     struct autoip *autoip = netif_autoip_data(netif);
     /* only act on AutoIP configured interfaces */
-    if (autoip != NULL) {
-      if (autoip->lastconflict > 0) {
+    if (autoip != NULL)
+    {
+      if (autoip->lastconflict > 0)
+      {
         autoip->lastconflict--;
       }
 
       LWIP_DEBUGF(AUTOIP_DEBUG | LWIP_DBG_TRACE,
-                  ("autoip_tmr() AutoIP-State: %"U16_F", ttw=%"U16_F"\n",
+                  ("autoip_tmr() AutoIP-State: %" U16_F ", ttw=%" U16_F "\n",
                    (u16_t)(autoip->state), autoip->ttw));
 
-      if (autoip->ttw > 0) {
+      if (autoip->ttw > 0)
+      {
         autoip->ttw--;
       }
 
-      switch (autoip->state) {
-        case AUTOIP_STATE_PROBING:
-          if (autoip->ttw == 0) {
-            if (autoip->sent_num >= PROBE_NUM) {
-              /* Switch to ANNOUNCING: now we can bind to an IP address and use it */
-              autoip->state = AUTOIP_STATE_ANNOUNCING;
-              autoip_bind(netif);
-              /* autoip_bind() calls netif_set_addr(): this triggers a gratuitous ARP
+      switch (autoip->state)
+      {
+      case AUTOIP_STATE_PROBING:
+        if (autoip->ttw == 0)
+        {
+          if (autoip->sent_num >= PROBE_NUM)
+          {
+            /* Switch to ANNOUNCING: now we can bind to an IP address and use it */
+            autoip->state = AUTOIP_STATE_ANNOUNCING;
+            autoip_bind(netif);
+            /* autoip_bind() calls netif_set_addr(): this triggers a gratuitous ARP
                  which counts as an announcement */
-              autoip->sent_num = 1;
-              autoip->ttw = ANNOUNCE_WAIT * AUTOIP_TICKS_PER_SECOND;
-              LWIP_DEBUGF(AUTOIP_DEBUG | LWIP_DBG_TRACE | LWIP_DBG_STATE,
-                          ("autoip_tmr(): changing state to ANNOUNCING: %"U16_F".%"U16_F".%"U16_F".%"U16_F"\n",
-                           ip4_addr1_16(&autoip->llipaddr), ip4_addr2_16(&autoip->llipaddr),
-                           ip4_addr3_16(&autoip->llipaddr), ip4_addr4_16(&autoip->llipaddr)));
-            } else {
-              autoip_arp_probe(netif);
-              LWIP_DEBUGF(AUTOIP_DEBUG | LWIP_DBG_TRACE, ("autoip_tmr() PROBING Sent Probe\n"));
-              autoip->sent_num++;
-              if (autoip->sent_num == PROBE_NUM) {
-                /* calculate time to wait to for announce */
-                autoip->ttw = ANNOUNCE_WAIT * AUTOIP_TICKS_PER_SECOND;
-              } else {
-                /* calculate time to wait to next probe */
-                autoip->ttw = (u16_t)((LWIP_AUTOIP_RAND(netif) %
-                                       ((PROBE_MAX - PROBE_MIN) * AUTOIP_TICKS_PER_SECOND) ) +
-                                      PROBE_MIN * AUTOIP_TICKS_PER_SECOND);
-              }
-            }
+            autoip->sent_num = 1;
+            autoip->ttw = ANNOUNCE_WAIT * AUTOIP_TICKS_PER_SECOND;
+            LWIP_DEBUGF(AUTOIP_DEBUG | LWIP_DBG_TRACE | LWIP_DBG_STATE,
+                        ("autoip_tmr(): changing state to ANNOUNCING: %" U16_F ".%" U16_F ".%" U16_F ".%" U16_F "\n",
+                         ip4_addr1_16(&autoip->llipaddr), ip4_addr2_16(&autoip->llipaddr),
+                         ip4_addr3_16(&autoip->llipaddr), ip4_addr4_16(&autoip->llipaddr)));
           }
-          break;
-
-        case AUTOIP_STATE_ANNOUNCING:
-          if (autoip->ttw == 0) {
-            autoip_arp_announce(netif);
-            LWIP_DEBUGF(AUTOIP_DEBUG | LWIP_DBG_TRACE, ("autoip_tmr() ANNOUNCING Sent Announce\n"));
-            autoip->ttw = ANNOUNCE_INTERVAL * AUTOIP_TICKS_PER_SECOND;
+          else
+          {
+            autoip_arp_probe(netif);
+            LWIP_DEBUGF(AUTOIP_DEBUG | LWIP_DBG_TRACE, ("autoip_tmr() PROBING Sent Probe\n"));
             autoip->sent_num++;
-
-            if (autoip->sent_num >= ANNOUNCE_NUM) {
-              autoip->state = AUTOIP_STATE_BOUND;
-              autoip->sent_num = 0;
-              autoip->ttw = 0;
-              LWIP_DEBUGF(AUTOIP_DEBUG | LWIP_DBG_TRACE | LWIP_DBG_STATE,
-                          ("autoip_tmr(): changing state to BOUND: %"U16_F".%"U16_F".%"U16_F".%"U16_F"\n",
-                           ip4_addr1_16(&autoip->llipaddr), ip4_addr2_16(&autoip->llipaddr),
-                           ip4_addr3_16(&autoip->llipaddr), ip4_addr4_16(&autoip->llipaddr)));
+            if (autoip->sent_num == PROBE_NUM)
+            {
+              /* calculate time to wait to for announce */
+              autoip->ttw = ANNOUNCE_WAIT * AUTOIP_TICKS_PER_SECOND;
+            }
+            else
+            {
+              /* calculate time to wait to next probe */
+              autoip->ttw = (u16_t)((LWIP_AUTOIP_RAND(netif) %
+                                     ((PROBE_MAX - PROBE_MIN) * AUTOIP_TICKS_PER_SECOND)) +
+                                    PROBE_MIN * AUTOIP_TICKS_PER_SECOND);
             }
           }
-          break;
+        }
+        break;
 
-        default:
-          /* nothing to do in other states */
-          break;
+      case AUTOIP_STATE_ANNOUNCING:
+        if (autoip->ttw == 0)
+        {
+          autoip_arp_announce(netif);
+          LWIP_DEBUGF(AUTOIP_DEBUG | LWIP_DBG_TRACE, ("autoip_tmr() ANNOUNCING Sent Announce\n"));
+          autoip->ttw = ANNOUNCE_INTERVAL * AUTOIP_TICKS_PER_SECOND;
+          autoip->sent_num++;
+
+          if (autoip->sent_num >= ANNOUNCE_NUM)
+          {
+            autoip->state = AUTOIP_STATE_BOUND;
+            autoip->sent_num = 0;
+            autoip->ttw = 0;
+            LWIP_DEBUGF(AUTOIP_DEBUG | LWIP_DBG_TRACE | LWIP_DBG_STATE,
+                        ("autoip_tmr(): changing state to BOUND: %" U16_F ".%" U16_F ".%" U16_F ".%" U16_F "\n",
+                         ip4_addr1_16(&autoip->llipaddr), ip4_addr2_16(&autoip->llipaddr),
+                         ip4_addr3_16(&autoip->llipaddr), ip4_addr4_16(&autoip->llipaddr)));
+          }
+        }
+        break;
+
+      default:
+        /* nothing to do in other states */
+        break;
       }
     }
   }
@@ -449,13 +471,13 @@ autoip_tmr(void)
  * @param netif network interface to use for autoip processing
  * @param hdr Incoming ARP packet
  */
-void
-autoip_arp_reply(struct netif *netif, struct etharp_hdr *hdr)
+void autoip_arp_reply(struct netif *netif, struct etharp_hdr *hdr)
 {
   struct autoip *autoip = netif_autoip_data(netif);
 
   LWIP_DEBUGF(AUTOIP_DEBUG | LWIP_DBG_TRACE, ("autoip_arp_reply()\n"));
-  if ((autoip != NULL) && (autoip->state != AUTOIP_STATE_OFF)) {
+  if ((autoip != NULL) && (autoip->state != AUTOIP_STATE_OFF))
+  {
     /* when ip.src == llipaddr && hw.src != netif->hwaddr
      *
      * when probing  ip.dst == llipaddr && hw.src != netif->hwaddr
@@ -471,7 +493,8 @@ autoip_arp_reply(struct netif *netif, struct etharp_hdr *hdr)
     IPADDR_WORDALIGNED_COPY_TO_IP4_ADDR_T(&sipaddr, &hdr->sipaddr);
     IPADDR_WORDALIGNED_COPY_TO_IP4_ADDR_T(&dipaddr, &hdr->dipaddr);
 
-    if (autoip->state == AUTOIP_STATE_PROBING) {
+    if (autoip->state == AUTOIP_STATE_PROBING)
+    {
       /* RFC 3927 Section 2.2.1:
        * from beginning to after ANNOUNCE_WAIT
        * seconds we have a conflict if
@@ -481,18 +504,22 @@ autoip_arp_reply(struct netif *netif, struct etharp_hdr *hdr)
       if ((ip4_addr_cmp(&sipaddr, &autoip->llipaddr)) ||
           (ip4_addr_isany_val(sipaddr) &&
            ip4_addr_cmp(&dipaddr, &autoip->llipaddr) &&
-           !eth_addr_cmp(&netifaddr, &hdr->shwaddr))) {
+           !eth_addr_cmp(&netifaddr, &hdr->shwaddr)))
+      {
         LWIP_DEBUGF(AUTOIP_DEBUG | LWIP_DBG_TRACE | LWIP_DBG_STATE | LWIP_DBG_LEVEL_WARNING,
                     ("autoip_arp_reply(): Probe Conflict detected\n"));
         autoip_restart(netif);
       }
-    } else {
+    }
+    else
+    {
       /* RFC 3927 Section 2.5:
        * in any state we have a conflict if
        * ip.src == llipaddr && hw.src != own hwaddr
        */
       if (ip4_addr_cmp(&sipaddr, &autoip->llipaddr) &&
-          !eth_addr_cmp(&netifaddr, &hdr->shwaddr)) {
+          !eth_addr_cmp(&netifaddr, &hdr->shwaddr))
+      {
         LWIP_DEBUGF(AUTOIP_DEBUG | LWIP_DBG_TRACE | LWIP_DBG_STATE | LWIP_DBG_LEVEL_WARNING,
                     ("autoip_arp_reply(): Conflicting ARP-Packet detected\n"));
         autoip_handle_arp_conflict(netif);
@@ -507,18 +534,17 @@ autoip_arp_reply(struct netif *netif, struct etharp_hdr *hdr)
  * @return 1 if AutoIP supplied netif->ip_addr (state BOUND or ANNOUNCING),
  *         0 otherwise
  */
-u8_t
-autoip_supplied_address(const struct netif *netif)
+u8_t autoip_supplied_address(const struct netif *netif)
 {
-  if ((netif != NULL) && (netif_autoip_data(netif) != NULL)) {
+  if ((netif != NULL) && (netif_autoip_data(netif) != NULL))
+  {
     struct autoip *autoip = netif_autoip_data(netif);
     return (autoip->state == AUTOIP_STATE_BOUND) || (autoip->state == AUTOIP_STATE_ANNOUNCING);
   }
   return 0;
 }
 
-u8_t
-autoip_accept_packet(struct netif *netif, const ip4_addr_t *addr)
+u8_t autoip_accept_packet(struct netif *netif, const ip4_addr_t *addr)
 {
   struct autoip *autoip = netif_autoip_data(netif);
   return (autoip != NULL) && ip4_addr_cmp(addr, &(autoip->llipaddr));

@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-06-29 09:20:24
- * @LastEditTime: 2021-08-16 15:48:09
+ * @LastEditTime: 2021-11-29 16:01:15
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -13,7 +13,7 @@
  */
 
 #include "sdkconfig.h"
-#include <stdio.h>
+#include "f_printk.h"
 #include "ft_types.h"
 #include "mmu.h"
 #include "cp15.h"
@@ -31,33 +31,33 @@ void Dump2ndPageTable(u32 *ptb)
         if ((pte2 & 0x3) == 0)
         {
             if (fcnt == 0)
-                printf("    ");
-            printf("%04x: ", i);
+                f_printk("    ");
+            f_printk("%04x: ", i);
             fcnt++;
             if (fcnt == 16)
             {
-                printf("fault\n");
+                f_printk("fault\r\n");
                 fcnt = 0;
             }
             continue;
         }
         if (fcnt != 0)
         {
-            printf("fault\n");
+            f_printk("fault\r\n");
             fcnt = 0;
         }
 
-        printf("    %04x: %lx: ", i, pte2);
+        f_printk("    %04x: %lx: ", i, pte2);
         if ((pte2 & 0x3) == 0x1)
         {
-            printf("L,ap:%lx,xn:%ld,texcb:%02lx\n",
+            f_printk("L,ap:%lx,xn:%ld,texcb:%02lx\r\n",
                    ((pte2 >> 7) | (pte2 >> 4)) & 0xf,
                    (pte2 >> 15) & 0x1,
                    ((pte2 >> 10) | (pte2 >> 2)) & 0x1f);
         }
         else
         {
-            printf("S,ap:%lx,xn:%ld,texcb:%02lx\n",
+            f_printk("S,ap:%lx,xn:%ld,texcb:%02lx\r\n",
                    ((pte2 >> 7) | (pte2 >> 4)) & 0xf, pte2 & 0x1,
                    ((pte2 >> 4) | (pte2 >> 2)) & 0x1f);
         }
@@ -69,35 +69,35 @@ void DumpPageTable(u32 *ptb)
     int i;
     int fcnt = 0;
 
-    printf("page table@%p\n", ptb);
+    f_printk("page table@%p\r\n", ptb);
     for (i = 0; i < 1024 * 4; i++)
     {
         u32 pte1 = ptb[i];
         if ((pte1 & 0x3) == 0)
         {
-            printf("%03x: ", i);
+            f_printk("%03x: ", i);
             fcnt++;
             if (fcnt == 16)
             {
-                printf("fault\n");
+                f_printk("fault\r\n");
                 fcnt = 0;
             }
             continue;
         }
         if (fcnt != 0)
         {
-            printf("fault\n");
+            f_printk("fault\r\n");
             fcnt = 0;
         }
 
-        printf("%03x: %08lx: ", i, pte1);
+        f_printk("%03x: %08lx: ", i, pte1);
         if ((pte1 & 0x3) == 0x3)
         {
-            printf("LPAE\n");
+            f_printk("LPAE\r\n");
         }
         else if ((pte1 & 0x3) == 0x1)
         {
-            printf("pte,ns:%ld,domain:%ld\n",
+            f_printk("pte,ns:%ld,domain:%ld\r\n",
                    (pte1 >> 3) & 0x1, (pte1 >> 5) & 0xf);
             /*
              *rt_hw_cpu_dump_page_table_2nd((void*)((pte1 & 0xfffffc000)
@@ -106,7 +106,7 @@ void DumpPageTable(u32 *ptb)
         }
         else if (pte1 & (1 << 18))
         {
-            printf("super section,ns:%ld,ap:%lx,xn:%ld,texcb:%02lx\n",
+            f_printk("super section,ns:%ld,ap:%lx,xn:%ld,texcb:%02lx\r\n",
                    (pte1 >> 19) & 0x1,
                    ((pte1 >> 13) | (pte1 >> 10)) & 0xf,
                    (pte1 >> 4) & 0x1,
@@ -114,8 +114,8 @@ void DumpPageTable(u32 *ptb)
         }
         else
         {
-            printf("section,ns:%ld,ap:%lx,"
-                   "xn:%ld,texcb:%02lx,domain:%ld\n",
+            f_printk("section,ns:%ld,ap:%lx,"
+                   "xn:%ld,texcb:%02lx,domain:%ld\r\n",
                    (pte1 >> 19) & 0x1,
                    ((pte1 >> 13) | (pte1 >> 10)) & 0xf,
                    (pte1 >> 4) & 0x1,
@@ -150,9 +150,9 @@ unsigned long SetDomainReg(unsigned long domain_val)
 {
     unsigned long old_domain;
 
-    asm volatile("mrc p15, 0, %0, c3, c0\n"
+    asm volatile("mrc p15, 0, %0, c3, c0\r\n"
                  : "=r"(old_domain));
-    asm volatile("mcr p15, 0, %0, c3, c0\n"
+    asm volatile("mcr p15, 0, %0, c3, c0\r\n"
                  :
                  : "r"(domain_val)
                  : "memory");
@@ -160,35 +160,54 @@ unsigned long SetDomainReg(unsigned long domain_val)
     return old_domain;
 }
 
-void InitMMUTable(struct mem_desc *mdesc, u32 size)
+
+void InitMMUTable(void)
 {
-    /* set page table */
+    
+extern struct mem_desc platform_mem_desc[] ;
+extern const u32 platform_mem_desc_size ;
+
+    struct mem_desc *mdesc ; 
+    u32 size ;
+
+    mdesc = platform_mem_desc;
+    size =  platform_mem_desc_size;
     for (; size > 0; size--)
     {
+
         SetMMUTable(mdesc->vaddr_start, mdesc->vaddr_end,
                     mdesc->paddr_start, mdesc->attr);
         mdesc++;
     }
+    
 }
+
 
 void InitMMU(void)
 {
 #ifdef CONFIG_USE_MMU
-    cpu_mmu_disable();
-    SetDomainReg(0x55555555); //refer to DACR
-    //SetDomainReg(0xffffffff);
-    cpu_tlb_set(MMUTable);
-    cpu_mmu_enable();
+    CpuMmuDisable();
+    SetDomainReg(0x55555555); /* refer to DACR */
+    CpuTlbSet(MMUTable);
+    CpuMmuEnable();
 #endif
 }
 
+
+/**
+ * @name: InitCache
+ * @msg:  Enable MMU for processor in 32bit mode. This function
+ *			invalidates the instruction and data caches before enabling MMU.
+ * @return {*}
+ * @note: 
+ */
 void InitCache(void)
 {
-    cpu_dcache_clean_flush();
-    cpu_icache_flush();
-    cpu_dcache_disable();
-    cpu_icache_disable();
+    CpuDcacheCleanFlush();
+    CpuIcacheFlush();
+    CpuDcacheDisable();
+    CpuIcacheDisable();
     InitMMU();
-    cpu_icache_enable();
-    cpu_dcache_enable();
+    CpuIcacheEnable();
+    CpuDcacheEnable();
 }

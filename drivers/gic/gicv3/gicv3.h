@@ -22,6 +22,7 @@ extern "C"
 
 #include "ft_types.h"
 #include "ft_io.h"
+#include "gicv3_aliases.h"
 
 #define ROUTED_TO_ALL (1)
 #define ROUTED_TO_SPEC (0)
@@ -131,7 +132,7 @@ extern "C"
     void ArmGicClearActive(u32 index, int irq);
 
     void ArmGicSetCpu(u32 index, int irq, u32 cpumask);
-    
+
     u32 ArmGicGetTargetCpu(u32 index, int irq);
 
     void ArmGicSetPriority(u32 index, int irq, u32 priority);

@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
- /*****************************************************************************
+/*****************************************************************************
   * shmem_demo.c
   * This demo demonstrates the use of shared mem. between the APU and RPU.
   * This demo does so via the following steps:
@@ -44,20 +44,21 @@
 #include "common.h"
 
 /* Shared memory offsets */
-#define SHM_DEMO_CNTRL_OFFSET      0x0
-#define SHM_TX_AVAIL_OFFSET        0x04
-#define SHM_RX_AVAIL_OFFSET        0x0C
-#define SHM_TX_BUFFER_OFFSET       0x14
-#define SHM_RX_BUFFER_OFFSET       0x800
+#define SHM_DEMO_CNTRL_OFFSET 0x0
+#define SHM_TX_AVAIL_OFFSET 0x04
+#define SHM_RX_AVAIL_OFFSET 0x0C
+#define SHM_TX_BUFFER_OFFSET 0x14
+#define SHM_RX_BUFFER_OFFSET 0x800
 
-#define SHM_BUFFER_SIZE          0x400
+#define SHM_BUFFER_SIZE 0x400
 
-#define DEMO_STATUS_IDLE         0x0
-#define DEMO_STATUS_START        0x1 /* Status value to indicate demo start */
+#define DEMO_STATUS_IDLE 0x0
+#define DEMO_STATUS_START 0x1 /* Status value to indicate demo start */
 
 #define TEST_MSG "Hello World - libmetal shared memory demo"
 
-struct msg_hdr_s {
+struct msg_hdr_s
+{
 	uint32_t index;
 	uint32_t len;
 };
@@ -99,7 +100,8 @@ int shmem_echo(struct metal_io_region *shm_io)
 	/* preparing data to send */
 	data_len = sizeof(struct msg_hdr_s) + strlen(TEST_MSG) + 1;
 	tx_data = metal_allocate_memory(data_len);
-	if (!tx_data) {
+	if (!tx_data)
+	{
 		LPERROR("Failed to allocate memory.\n");
 		ret = -1;
 		goto out;
@@ -109,12 +111,13 @@ int shmem_echo(struct metal_io_region *shm_io)
 	msg_hdr->len = strlen(TEST_MSG) + 1;
 	sprintf(tx_data + sizeof(*msg_hdr), TEST_MSG);
 	LPRINTF("Sending message: %s\n",
-		(char *)(tx_data + sizeof(*msg_hdr)));
+			(char *)(tx_data + sizeof(*msg_hdr)));
 
 	/* write data to the shared memory*/
 	ret = metal_io_block_write(shm_io, SHM_TX_BUFFER_OFFSET,
-		tx_data, data_len);
-	if (ret < 0){
+							   tx_data, data_len);
+	if (ret < 0)
+	{
 		LPERROR("Unable to metal_io_block_write()\n");
 		goto out;
 	}
@@ -123,33 +126,39 @@ int shmem_echo(struct metal_io_region *shm_io)
 	metal_io_write32(shm_io, SHM_TX_AVAIL_OFFSET, tx_count);
 
 	/* wait for remote to echo back the data */
-	while (metal_io_read32(shm_io, SHM_RX_AVAIL_OFFSET) == rx_count);
+	while (metal_io_read32(shm_io, SHM_RX_AVAIL_OFFSET) == rx_count)
+		;
 	rx_count++;
 	/* New RX data is available, allocate buffer to received data */
 	rx_data = metal_allocate_memory(data_len);
-	if (!rx_data) {
+	if (!rx_data)
+	{
 		LPERROR("Failed to allocate memory\n");
 		ret = -1;
 		goto out;
 	}
 	/* read data from the shared memory*/
 	metal_io_block_read(shm_io, SHM_RX_BUFFER_OFFSET,
-		 rx_data, data_len);
-	if (ret < 0){
+						rx_data, data_len);
+	if (ret < 0)
+	{
 		LPERROR("Unable to metal_io_block_read()\n");
 		goto out;
 	}
 	/* verify the received data */
 	ret = memcmp(tx_data, rx_data, data_len);
-	if (ret) {
+	if (ret)
+	{
 		LPERROR("Received data verification failed.\n");
 		LPRINTF("Expected:");
 		dump_buffer(tx_data, data_len);
 		LPRINTF("Actual:");
 		dump_buffer(rx_data, data_len);
-	} else {
+	}
+	else
+	{
 		LPRINTF("Message Received: %s\n",
-			(char *)(rx_data + sizeof(*msg_hdr)));
+				(char *)(rx_data + sizeof(*msg_hdr)));
 	}
 	/* Notify the remote the demo has finished. */
 	metal_io_write32(shm_io, SHM_DEMO_CNTRL_OFFSET, DEMO_STATUS_IDLE);
@@ -159,7 +168,7 @@ out:
 		metal_free_memory(tx_data);
 	if (rx_data)
 		metal_free_memory(rx_data);
-	LPRINTF("Shared memory demo: %s.\n", ret ? "Failed": "Passed" );
+	LPRINTF("Shared memory demo: %s.\n", ret ? "Failed" : "Passed");
 	return ret;
 }
 
@@ -173,14 +182,16 @@ int shmem_demo()
 
 	/* Open the shared memory device */
 	ret = metal_device_open(BUS_NAME, SHM_DEV_NAME, &device);
-	if (ret) {
+	if (ret)
+	{
 		LPERROR("Failed to open device %s.\n", SHM_DEV_NAME);
 		return ret;
 	}
 
 	/* get shared memory device IO region */
 	io = metal_device_io_region(device, 0);
-	if (!io) {
+	if (!io)
+	{
 		LPERROR("Failed to get io region for %s.\n", device->name);
 		ret = -ENODEV;
 		goto out;

@@ -21,55 +21,55 @@
 static void MwUsage()
 {
 	printf("usage:\r\n");
-	printf("    mw [-b|-w|-l|-q] address value [-c count]\r\n");    
+	printf("    mw [-b|-w|-l|-q] address value [-c count]\r\n");
 }
 
-static int MwCmdEntry(int argc, char ** argv)
+static int MwCmdEntry(int argc, char **argv)
 {
-    uintptr addr = 0;
+	uintptr addr = 0;
 	u64 value = 0;
 	int size = 1, n = 1;
 	int index = 0;
 	int i;
 
-	if(argc < 3)
+	if (argc < 3)
 	{
 		MwUsage();
 		return -1;
 	}
 
-	for(i = 1; i < argc; i++)
+	for (i = 1; i < argc; i++)
 	{
-		if(!strcmp(argv[i], "-b"))
+		if (!strcmp(argv[i], "-b"))
 			size = 1;
-		else if(!strcmp(argv[i], "-w"))
+		else if (!strcmp(argv[i], "-w"))
 			size = 2;
-		else if(!strcmp(argv[i], "-l"))
+		else if (!strcmp(argv[i], "-l"))
 			size = 4;
-		else if(!strcmp(argv[i], "-q"))
+		else if (!strcmp(argv[i], "-q"))
 			size = 8;
-		else if(!strcmp(argv[i], "-c") && (argc > i + 1))
+		else if (!strcmp(argv[i], "-c") && (argc > i + 1))
 		{
 			n = strtoul(argv[i + 1], NULL, 0);
-			if(n == 0)
+			if (n == 0)
 			{
 				printf("mw: the writing count is zero by '-c %s'", argv[i + 1]);
 				return -1;
 			}
 			i++;
 		}
-		else if(*argv[i] == '-')
+		else if (*argv[i] == '-')
 		{
 			MwUsage();
 			return -1;
 		}
-		else if(*argv[i] != '-' && strcmp(argv[i], "-") != 0)
+		else if (*argv[i] != '-' && strcmp(argv[i], "-") != 0)
 		{
-			if(index == 0)
+			if (index == 0)
 				addr = strtoul(argv[i], NULL, 0);
-			else if(index == 1)
+			else if (index == 1)
 				value = strtoull(argv[i], NULL, 0);
-			else if(index >= 2)
+			else if (index >= 2)
 			{
 				printf("mw: invalid paramter '%s'\r\n", argv[i]);
 				printf("try 'help mw' for more information.\r\n");
@@ -79,33 +79,33 @@ static int MwCmdEntry(int argc, char ** argv)
 		}
 	}
 
-	if(size == 1)
+	if (size == 1)
 	{
 		addr &= ~((uintptr)0x0);
 	}
-	else if(size == 2)
+	else if (size == 2)
 	{
 		addr &= ~((uintptr)0x1);
 	}
-	else if(size == 4)
+	else if (size == 4)
 	{
 		addr &= ~((uintptr)0x3);
 	}
-	else if(size == 8)
+	else if (size == 8)
 	{
 		addr &= ~((uintptr)0x7);
 	}
 	n = n * size;
 
-	for(i = 0; i < n; i += size)
+	for (i = 0; i < n; i += size)
 	{
-		if(size == 1)
+		if (size == 1)
 			FtOut8((uintptr)(addr + i), (u8)value);
-		else if(size == 2)
+		else if (size == 2)
 			FtOut16((uintptr)(addr + i), (u16)value);
-		else if(size == 4)
+		else if (size == 4)
 			FtOut32((uintptr)(addr + i), (u32)value);
-		else if(size == 8)
+		else if (size == 8)
 			FtOut64((uintptr)(addr + i), (u64)value);
 	}
 	printf("write done.\r\n");

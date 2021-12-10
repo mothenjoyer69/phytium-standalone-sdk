@@ -1,9 +1,17 @@
-config USE_F_SDMMC
+config ENABLE_FSDMMC
     bool
-    prompt "Use Sdmmc"
+    prompt "Use FSdmmc"
     default n
+    depends on USE_SDMMC
+    depends on TARGET_F2000_4 || TARGET_D2000
+    help
+        Select FSdmmc driver component
 
-config USE_F_SDIO
+config ENABLE_FSDIO
     bool
-    prompt "Use Sdio"
+    prompt "Use FSdio"
     default n
+    depends on USE_SDMMC
+    depends on TARGET_E2000
+    help
+        Select FSdio driver component

@@ -1,13 +1,11 @@
-/* SPDX-License-Identifier: GPL-2.0+ */
-/*
- * include/asm-arm/macro.h
- *
- * Copyright (C) 2009 Jean-Christophe PLAGNIOL-VILLARD <plagnioj@jcrosoft.com>
- */
+
 
 #ifndef __ASM_ARM_MACRO_H__
 #define __ASM_ARM_MACRO_H__
 
+/*
+ * Branch according to exception level
+ */
 /*
  * Branch according to exception level
  */

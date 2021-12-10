@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-05-27 14:12:51
- * @LastEditTime: 2021-10-29 21:28:52
+ * @LastEditTime: 2021-11-23 11:34:38
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -71,11 +71,11 @@ int ArmGicGetActiveIrq(u32 index)
     int irq;
 
     FT_ASSERTZERONUM(index < GIC_MAX_NR);
-    #ifdef __aarch64__
+#ifdef __aarch64__
     irq = readIARGrp1();
-    #else
+#else
     __get_gicv3_reg(ICC_IAR1, irq);
-    #endif
+#endif
     irq = (irq & 0x1FFFFFF) + _gic_table[index].offset;
     return irq;
 }
@@ -92,7 +92,6 @@ void ArmGicAck(u32 index, int irq)
 #else
     __set_gicv3_reg(ICC_EOIR1, irq);
 #endif
-    // __SET_GICV3_REG(ICC_EOIR1, irq);
 }
 
 void ArmGicMask(u32 index, int irq)
@@ -119,7 +118,6 @@ void ArmGicMask(u32 index, int irq)
 void ArmGicUmask(u32 index, int irq)
 {
     u32 mask = 1U << (irq % 32U);
-    uintptr addr ;
     FT_ASSERTVOID(index < GIC_MAX_NR);
 
     irq = (irq - _gic_table[index].offset);
@@ -331,11 +329,11 @@ void ArmGicSetSystemRegisterEnableMask(u32 index, u32 value)
 
     value &= 0xFFUL;
 
-    #ifdef __aarch64__
+#ifdef __aarch64__
     setICC_SRE_EL1(value);
-    #else
+#else
     __set_gicv3_reg(ICC_SRE, value);
-    #endif
+#endif
     // __SET_GICV3_REG(ICC_SRE, value);
     __asm__ volatile("isb 0xF" ::
                          : "memory");
@@ -345,11 +343,11 @@ u32 ArmGicGetSystemRegisterEnableMask(u32 index)
 {
     FT_ASSERTZERONUM(index < GIC_MAX_NR);
     u32 value;
-    #ifdef __aarch64__
+#ifdef __aarch64__
     value = getICC_SRE_EL1();
-    #else
+#else
     __get_gicv3_reg(ICC_SRE, value);
-    #endif
+#endif
 
     return value;
 }
@@ -365,8 +363,6 @@ void ArmGicSetInterfacePriorMask(u32 index, u32 priority)
 #else
     __set_gicv3_reg(ICC_PMR, priority);
 #endif
-
-
 }
 
 u32 ArmGicGetInterfacePriorMask(u32 index)
@@ -387,11 +383,11 @@ void ArmGicSetBinaryPoint(u32 index, u32 binary_point)
 {
     index = index;
     binary_point &= 0x7U;
-    #ifdef __aarch64__
+#ifdef __aarch64__
     setBPR1(binary_point);
-    #else
+#else
     __set_gicv3_reg(ICC_BPR1, binary_point);
-    #endif
+#endif
     // __SET_GICV3_REG(ICC_BPR1, binary_point);
 }
 
@@ -400,12 +396,12 @@ u32 ArmGicGetBinaryPoint(u32 index)
     u32 binary_point;
 
     index = index;
-    // __GET_GICV3_REG(ICC_BPR1, binary_point);
-    #ifdef __aarch64__
+// __GET_GICV3_REG(ICC_BPR1, binary_point);
+#ifdef __aarch64__
     binary_point = getBPR1();
-    #else
+#else
     __get_gicv3_reg(ICC_BPR1, binary_point);
-    #endif
+#endif
     return binary_point;
 }
 
@@ -439,7 +435,7 @@ void ArmGicSendAffinitySgi(u32 index, int irq, u32 cpu_mask, u32 routing_mode)
 #else
 
         sgi_val = (1ULL << 40) | ((irq & 0x0FULL) << 24); //Interrupts routed to all PEs in the system, excluding "self".
-        __set_cp64(15, 0, sgi_val, 12);
+        SETCP64(15, 0, sgi_val, 12);
 #endif
 
         __asm__ volatile("isb 0xF" ::
@@ -447,20 +443,20 @@ void ArmGicSendAffinitySgi(u32 index, int irq, u32 cpu_mask, u32 routing_mode)
     }
     else
     {
-        #ifdef __aarch64__
-            u32 cluster_id, target_list;
-            while (ArmGicCpuMaskToAffval(&cpu_mask, &cluster_id, &target_list))
-            {
-                __asm__ volatile("dsb 0xF" ::
-                                    : "memory");
-                sendGroup1SGI(((irq & 0x0FULL) << 24), ((((cluster_id >> 8) & 0xFFULL) << GIC_RSGI_AFF1_OFFSET) | (((cluster_id >> 16) & 0xFFULL) << GIC_RSGI_AFF2_OFFSET) | (((cluster_id >> 24) & 0xFFull) << GIC_RSGI_AFF3_OFFSET)), 
-                            target_list);
-                __asm__ volatile("isb 0xF" ::
-                                    : "memory");
-            }
-        #else
+#ifdef __aarch64__
+        u32 cluster_id, target_list;
+        while (ArmGicCpuMaskToAffval(&cpu_mask, &cluster_id, &target_list))
+        {
+            __asm__ volatile("dsb 0xF" ::
+                                 : "memory");
+            sendGroup1SGI(((irq & 0x0FULL) << 24), ((((cluster_id >> 8) & 0xFFULL) << GIC_RSGI_AFF1_OFFSET) | (((cluster_id >> 16) & 0xFFULL) << GIC_RSGI_AFF2_OFFSET) | (((cluster_id >> 24) & 0xFFull) << GIC_RSGI_AFF3_OFFSET)),
+                          target_list);
+            __asm__ volatile("isb 0xF" ::
+                                 : "memory");
+        }
+#else
 
-            u32 cluster_id, target_list;
+        u32 cluster_id, target_list;
         while (ArmGicCpuMaskToAffval(&cpu_mask, &cluster_id, &target_list))
         {
             sgi_val = ((irq & 0x0FULL) << 24 |
@@ -471,12 +467,12 @@ void ArmGicSendAffinitySgi(u32 index, int irq, u32 cpu_mask, u32 routing_mode)
 
             __asm__ volatile("dsb 0xF" ::
                                  : "memory");
-            __set_cp64(15, 0, sgi_val, 12);
+            SETCP64(15, 0, sgi_val, 12);
             __asm__ volatile("isb 0xF" ::
                                  : "memory");
         }
 
-        #endif
+#endif
     }
 }
 
@@ -716,21 +712,21 @@ int ArmGicCpuInit(u32 index)
     value = ArmGicGetSystemRegisterEnableMask(index);
     value |= (1U << 0);
     ArmGicSetSystemRegisterEnableMask(index, value);
-    #ifdef __aarch64__
+#ifdef __aarch64__
     setICC_CTLR_EL1(0);
-    #else
+#else
     __set_gicv3_reg(ICC_CTLR, 0);
-    #endif
+#endif
     // __SET_GICV3_REG(ICC_CTLR, 0);
     ArmGicSetInterfacePriorMask(index, 0xFFU);
 
-    #ifdef __aarch64__
+#ifdef __aarch64__
     /* Enable group1 interrupt */
     enableGroup1Ints();
-    #else
+#else
     value = 0x1U;
     __set_gicv3_reg(ICC_IGRPEN1, value);
-    #endif
+#endif
     // __SET_GICV3_REG(ICC_IGRPEN1, value);
     ArmGicSetBinaryPoint(0, 0);
 
@@ -738,16 +734,15 @@ int ArmGicCpuInit(u32 index)
        Group 0 and Group 1 interrupts.
        */
     value = 0x1U;
-    #ifdef __aarch64__
+#ifdef __aarch64__
     setICC_CTLR_EL1(value);
-    #else
+#else
     __set_gicv3_reg(ICC_CTLR, value);
-    #endif
+#endif
     // __SET_GICV3_REG(ICC_CTLR, value);
 
     return 0;
 }
-
 
 void ArmGicDumpType(u32 index)
 {

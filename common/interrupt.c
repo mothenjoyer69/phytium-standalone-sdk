@@ -6,18 +6,18 @@
 #include "_cpu.h"
 #include "parameters.h"
 #ifdef CONFIG_USE_GIC
-#ifdef CONFIG_EBABLE_GICV3
+#ifdef CONFIG_ENABLE_GICV3
 #include "gicv3.h"
 #else
 #include "gic.h"
 #endif
 #endif
+#include <stdio.h>
 
 #define MAX_HANDLERS 1024
 
 /* exception and interrupt handler table */
 struct IrqDesc isr_table[MAX_HANDLERS];
-
 
 const unsigned int VECTOR_BASE = 0x00;
 
@@ -267,7 +267,6 @@ IrqHandler InterruptInstall(int vector, IrqHandler handler,
     return old_handler;
 }
 
-
 void IpiSend(int ipi_vector, unsigned int cpu_mask)
 {
 #ifdef RT_USING_GIC_V2
@@ -283,16 +282,18 @@ void IpiHandlerInstall(int ipi_vector, IrqHandler ipi_isr_handler)
     InterruptInstall(ipi_vector, ipi_isr_handler, 0, "IPI_HANDLER");
 }
 
-
-
-void InterruptEarlyInit(void){
-    u32 cpu_id ;
-    cpu_id = GetCpuId() ;
+void InterruptEarlyInit(void)
+{
+    u32 cpu_id;
+    cpu_id = GetCpuId();
     ArmGicRedistAddressSet(0, GICV3_RD_BASEADDRESS + cpu_id * GICV3_RD_OFFSET, cpu_id);
-    if(0 == cpu_id){
-		InterruptInit(GICV3_BASEADDRESS, 0);
-	}else{
-		ArmGicCpuInit(0);
-		ArmGicRedistInit(0);
-	}
+    if (0 == cpu_id)
+    {
+        InterruptInit(GICV3_BASEADDRESS, 0);
+    }
+    else
+    {
+        ArmGicCpuInit(0);
+        ArmGicRedistInit(0);
+    }
 }

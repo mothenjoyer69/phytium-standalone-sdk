@@ -23,19 +23,17 @@ u32 TimerGetInterruptMask(TimerTachoCtrl *pCtrl)
     return TIMER_INTR_M_READ(pCtrl);
 }
 
-static const u32 g_intrBits[MAX_TIMER_TACHO_EVENT] = 
-{
-    TACHO_OVER_INTR_EN, TACHO_UNDER_INTR_EN,
-    TIMER_ROLLOVER_INTR_EN, TIMER_ONCECMP_INTR_EN, TIMER_CYCCMP_INTR_EN,
-    TACHO_CAPTURE_INTR_EN
-};
-static const u32 g_intrStats[MAX_TIMER_TACHO_EVENT] = 
-{
-    TACHO_OVER_INTR_STATUS, TACHO_UNDER_INTR_STATUS, 
-    TIMER_ROLLOVER_INTR_STATUS, TIMER_ONCECMP_INTR_STATUS, TIMER_CYCCMP_INTR_STATUS, 
-    TACHO_CAPTURE_INTR_STATUS
-};
-static void TimerSetInterruptMask(TimerTachoCtrl *pCtrl, 
+static const u32 g_intrBits[MAX_TIMER_TACHO_EVENT] =
+    {
+        TACHO_OVER_INTR_EN, TACHO_UNDER_INTR_EN,
+        TIMER_ROLLOVER_INTR_EN, TIMER_ONCECMP_INTR_EN, TIMER_CYCCMP_INTR_EN,
+        TACHO_CAPTURE_INTR_EN};
+static const u32 g_intrStats[MAX_TIMER_TACHO_EVENT] =
+    {
+        TACHO_OVER_INTR_STATUS, TACHO_UNDER_INTR_STATUS,
+        TIMER_ROLLOVER_INTR_STATUS, TIMER_ONCECMP_INTR_STATUS, TIMER_CYCCMP_INTR_STATUS,
+        TACHO_CAPTURE_INTR_STATUS};
+static void TimerSetInterruptMask(TimerTachoCtrl *pCtrl,
                                   TimerTachoEventType intrType,
                                   boolean enable)
 {
@@ -69,7 +67,7 @@ static void TimerTachoIntrHandler(s32 vector, void *param)
     for (loop = 0; loop < MAX_TIMER_TACHO_EVENT; loop++)
     {
         evtHandler = pCtrl->EvtHandlers[loop];
-        
+
         if ((g_intrStats[loop] & IntrStatus) && (NULL != evtHandler))
         {
             evtHandler((void *)pCtrl);
@@ -84,12 +82,12 @@ void TimerDefaultEvtCallback(void *pPara)
     FT_ASSERTVOID(pPara);
     TimerTachoCtrl *pCtrl = (TimerTachoCtrl *)pPara;
     const u32 IntrStatus = TIMER_INTR_S_READ(pCtrl);
-    
+
     TIMER_DEBUG_I("timer id: 0x%x, intr cause: 0x%x", IntrStatus);
 }
 
-void TimerRegisterEvtCallback(TimerTachoCtrl *pCtrl, 
-                              TimerTachoEventType EvtType, 
+void TimerRegisterEvtCallback(TimerTachoCtrl *pCtrl,
+                              TimerTachoEventType EvtType,
                               TimerEventHandler Callback)
 {
     FT_ASSERTVOID(pCtrl && EvtType < MAX_TIMER_TACHO_EVENT);
@@ -99,7 +97,7 @@ void TimerRegisterEvtCallback(TimerTachoCtrl *pCtrl,
 void TimerDisableIntr(TimerTachoCtrl *pCtrl)
 {
     u32 irqID = TIMER_TACHO_IRQ_ID(pCtrl->Config.Id);
-    
+
     InterruptMask(irqID);
 }
 
@@ -114,7 +112,7 @@ u32 TimerEnableIntr(TimerTachoCtrl *pCtrl)
 
     /* umask timer irq */
     InterruptSetPriority(irqID, pCtrl->Config.IrqPriority);
-    InterruptInstall(irqID, TimerTachoIntrHandler, pCtrl, pCtrl->Config.Name); 
+    InterruptInstall(irqID, TimerTachoIntrHandler, pCtrl, pCtrl->Config.Name);
 
     /* enable irq */
     InterruptUmask(irqID);
@@ -123,7 +121,7 @@ u32 TimerEnableIntr(TimerTachoCtrl *pCtrl)
     {
         if (TIMER_ONCE_CMP == pCtrl->Config.CmpType)
         {
-            TimerSetInterruptMask(pCtrl, TIMER_EVENT_ONCE_CMP, TRUE); 
+            TimerSetInterruptMask(pCtrl, TIMER_EVENT_ONCE_CMP, TRUE);
             TimerRegisterEvtCallback(pCtrl, TIMER_EVENT_ONCE_CMP, TimerDefaultEvtCallback);
         }
         else
@@ -131,8 +129,8 @@ u32 TimerEnableIntr(TimerTachoCtrl *pCtrl)
             TimerSetInterruptMask(pCtrl, TIMER_EVENT_CYC_CMP, TRUE);
             TimerRegisterEvtCallback(pCtrl, TIMER_EVENT_CYC_CMP, TimerDefaultEvtCallback);
         }
-        
-        TimerSetInterruptMask(pCtrl, TIMER_EVENT_ROLL_OVER, TRUE);        
+
+        TimerSetInterruptMask(pCtrl, TIMER_EVENT_ROLL_OVER, TRUE);
         TimerRegisterEvtCallback(pCtrl, TIMER_EVENT_ROLL_OVER, TimerDefaultEvtCallback);
     }
     else if (TIMER_WORK_MODE_TACHO == pCtrl->Config.WorkMode)

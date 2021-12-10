@@ -133,7 +133,7 @@ FError FGdmaCfgInitialize(FGdma *instance_p, FGdmaConfig *config_p);
  * @return {*}
  */
 FError FGdmaTransfer(FGdma *instance_p, FGdmaChIndex index,
-                         FGdmaDataConfig *data_config_p);
+                     FGdmaDataConfig *data_config_p);
 
 /**
  * @name: FGdmaBdlTransfer
@@ -144,8 +144,8 @@ FError FGdmaTransfer(FGdma *instance_p, FGdmaChIndex index,
  * @return {*}
  */
 FError FGdmaBdlTransfer(FGdma *instance_p, FGdmaChIndex index,
-                            u32 direction, struct FGdmaBdlDesc *bdl_desc_p,
-                            u32 desc_num);
+                        u32 direction, struct FGdmaBdlDesc *bdl_desc_p,
+                        u32 desc_num);
 
 /**
  * @name: FGdmaSetOption

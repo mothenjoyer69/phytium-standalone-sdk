@@ -119,10 +119,10 @@ extern "C"
      * @return {*}
      */
     FError FPcieDmaDescSet(uintptr axi_addr,
-                               uintptr pcie_addr,
-                               u32 length,
-                               struct FPcieDmaDescriptor *desc,
-                               struct FPcieDmaDescriptor *next_desc);
+                           uintptr pcie_addr,
+                           u32 length,
+                           struct FPcieDmaDescriptor *desc,
+                           struct FPcieDmaDescriptor *next_desc);
 
     /**
      * @name: FPcieDmaRead

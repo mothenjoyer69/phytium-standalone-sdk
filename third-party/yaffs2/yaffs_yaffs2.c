@@ -52,18 +52,21 @@ void yaffs_calc_oldest_dirty_seq(struct yaffs_dev *dev)
 	/* Find the oldest dirty sequence number. */
 	seq = dev->seq_number + 1;
 	b = dev->block_info;
-	for (i = dev->internal_start_block; i <= dev->internal_end_block; i++) {
+	for (i = dev->internal_start_block; i <= dev->internal_end_block; i++)
+	{
 		if (b->block_state == YAFFS_BLOCK_STATE_FULL &&
-		    (u32)(b->pages_in_use - b->soft_del_pages) <
-		    dev->param.chunks_per_block &&
-		    b->seq_number < seq) {
+			(u32)(b->pages_in_use - b->soft_del_pages) <
+				dev->param.chunks_per_block &&
+			b->seq_number < seq)
+		{
 			seq = b->seq_number;
 			block_no = i;
 		}
 		b++;
 	}
 
-	if (block_no) {
+	if (block_no)
+	{
 		dev->oldest_dirty_seq = seq;
 		dev->oldest_dirty_block = block_no;
 	}
@@ -85,13 +88,14 @@ void yaffs2_find_oldest_dirty_seq(struct yaffs_dev *dev)
  * dev->oldest_dirty_seq to force its recomputation.
  */
 void yaffs2_clear_oldest_dirty_seq(struct yaffs_dev *dev,
-				   struct yaffs_block_info *bi)
+								   struct yaffs_block_info *bi)
 {
 
 	if (!dev->param.is_yaffs2)
 		return;
 
-	if (!bi || bi->seq_number == dev->oldest_dirty_seq) {
+	if (!bi || bi->seq_number == dev->oldest_dirty_seq)
+	{
 		dev->oldest_dirty_seq = 0;
 		dev->oldest_dirty_block = 0;
 	}
@@ -103,13 +107,15 @@ void yaffs2_clear_oldest_dirty_seq(struct yaffs_dev *dev,
  * Only do this if the oldest_dirty_seq is actually being tracked.
  */
 void yaffs2_update_oldest_dirty_seq(struct yaffs_dev *dev, unsigned block_no,
-				    struct yaffs_block_info *bi)
+									struct yaffs_block_info *bi)
 {
 	if (!dev->param.is_yaffs2)
 		return;
 
-	if (dev->oldest_dirty_seq) {
-		if (dev->oldest_dirty_seq > bi->seq_number) {
+	if (dev->oldest_dirty_seq)
+	{
+		if (dev->oldest_dirty_seq > bi->seq_number)
+		{
 			dev->oldest_dirty_seq = bi->seq_number;
 			dev->oldest_dirty_block = block_no;
 		}
@@ -120,10 +126,10 @@ int yaffs_block_ok_for_gc(struct yaffs_dev *dev, struct yaffs_block_info *bi)
 {
 
 	if (!dev->param.is_yaffs2)
-		return 1;	/* disqualification only applies to yaffs2. */
+		return 1; /* disqualification only applies to yaffs2. */
 
 	if (!bi->has_shrink_hdr)
-		return 1;	/* can gc */
+		return 1; /* can gc */
 
 	yaffs2_find_oldest_dirty_seq(dev);
 
@@ -171,11 +177,14 @@ u32 yaffs2_find_refresh_block(struct yaffs_dev *dev)
 	dev->refresh_skip = dev->param.refresh_period;
 	dev->refresh_count++;
 	bi = dev->block_info;
-	for (b = dev->internal_start_block; b <= dev->internal_end_block; b++) {
+	for (b = dev->internal_start_block; b <= dev->internal_end_block; b++)
+	{
 
-		if (bi->block_state == YAFFS_BLOCK_STATE_FULL) {
+		if (bi->block_state == YAFFS_BLOCK_STATE_FULL)
+		{
 
-			if (oldest < 1 || bi->seq_number < oldest_seq) {
+			if (oldest < 1 || bi->seq_number < oldest_seq)
+			{
 				oldest = b;
 				oldest_seq = bi->seq_number;
 			}
@@ -183,10 +192,11 @@ u32 yaffs2_find_refresh_block(struct yaffs_dev *dev)
 		bi++;
 	}
 
-	if (oldest > 0) {
+	if (oldest > 0)
+	{
 		yaffs_trace(YAFFS_TRACE_GC,
-			"GC refresh count %d selected block %d with seq_number %d",
-			dev->refresh_count, oldest, oldest_seq);
+					"GC refresh count %d selected block %d with seq_number %d",
+					dev->refresh_count, oldest, oldest_seq);
 	}
 
 	return oldest;
@@ -202,7 +212,7 @@ int yaffs2_checkpt_required(struct yaffs_dev *dev)
 	nblocks = dev->internal_end_block - dev->internal_start_block + 1;
 
 	return !dev->param.skip_checkpt_wr &&
-	    !dev->read_only && (nblocks >= YAFFS_CHECKPOINT_MIN_BLOCKS);
+		   !dev->read_only && (nblocks >= YAFFS_CHECKPOINT_MIN_BLOCKS);
 }
 
 int yaffs_calc_checkpt_blocks_required(struct yaffs_dev *dev)
@@ -215,7 +225,8 @@ int yaffs_calc_checkpt_blocks_required(struct yaffs_dev *dev)
 	if (!dev->param.is_yaffs2)
 		return 0;
 
-	if (!dev->checkpoint_blocks_required && yaffs2_checkpt_required(dev)) {
+	if (!dev->checkpoint_blocks_required && yaffs2_checkpt_required(dev))
+	{
 		/* Not a valid value so recalculate */
 		dev_blocks = dev->param.end_block - dev->param.start_block + 1;
 		n_bytes += sizeof(struct yaffs_checkpt_validity);
@@ -223,19 +234,20 @@ int yaffs_calc_checkpt_blocks_required(struct yaffs_dev *dev)
 		n_bytes += dev_blocks * sizeof(struct yaffs_block_info);
 		n_bytes += dev_blocks * dev->chunk_bit_stride;
 		n_bytes +=
-		    (sizeof(struct yaffs_checkpt_obj) + sizeof(u32)) *
-		    dev->n_obj;
+			(sizeof(struct yaffs_checkpt_obj) + sizeof(u32)) *
+			dev->n_obj;
 		n_bytes += (dev->tnode_size + sizeof(u32)) * dev->n_tnodes;
 		n_bytes += sizeof(struct yaffs_checkpt_validity);
-		n_bytes += sizeof(u32);	/* checksum */
+		n_bytes += sizeof(u32); /* checksum */
 
 		/* Round up and add 2 blocks to allow for some bad blocks,
 		 * so add 3 */
 
 		n_blocks =
-		    (n_bytes /
-		     (dev->data_bytes_per_chunk *
-		      dev->param.chunks_per_block)) + 3;
+			(n_bytes /
+			 (dev->data_bytes_per_chunk *
+			  dev->param.chunks_per_block)) +
+			3;
 
 		dev->checkpoint_blocks_required = n_blocks;
 	}
@@ -249,7 +261,7 @@ int yaffs_calc_checkpt_blocks_required(struct yaffs_dev *dev)
 /*--------------------- Checkpointing --------------------*/
 
 static void yaffs2_do_endian_validity_marker(struct yaffs_dev *dev,
-					     struct yaffs_checkpt_validity *v)
+											 struct yaffs_checkpt_validity *v)
 {
 
 	if (!dev->swap_endian)
@@ -286,14 +298,14 @@ static int yaffs2_rd_checkpt_validity_marker(struct yaffs_dev *dev, int head)
 
 	if (ok)
 		ok = (cp.struct_type == sizeof(cp)) &&
-		    (cp.magic == YAFFS_MAGIC) &&
-		    (cp.version == YAFFS_CHECKPOINT_VERSION) &&
-		    (cp.head == ((head) ? 1 : 0));
+			 (cp.magic == YAFFS_MAGIC) &&
+			 (cp.version == YAFFS_CHECKPOINT_VERSION) &&
+			 (cp.head == ((head) ? 1 : 0));
 	return ok ? 1 : 0;
 }
 
 static void yaffs2_dev_to_checkpt_dev(struct yaffs_checkpt_dev *cp,
-				      struct yaffs_dev *dev)
+									  struct yaffs_dev *dev)
 {
 	cp->struct_type = sizeof(*cp);
 
@@ -306,11 +318,10 @@ static void yaffs2_dev_to_checkpt_dev(struct yaffs_checkpt_dev *cp,
 	cp->n_unlinked_files = dev->n_unlinked_files;
 	cp->n_bg_deletions = dev->n_bg_deletions;
 	cp->seq_number = dev->seq_number;
-
 }
 
 static void yaffs_checkpt_dev_to_dev(struct yaffs_dev *dev,
-				     struct yaffs_checkpt_dev *cp)
+									 struct yaffs_checkpt_dev *cp)
 {
 	dev->n_erased_blocks = cp->n_erased_blocks;
 	dev->alloc_block = cp->alloc_block;
@@ -324,7 +335,7 @@ static void yaffs_checkpt_dev_to_dev(struct yaffs_dev *dev,
 }
 
 static void yaffs2_do_endian_checkpt_dev(struct yaffs_dev *dev,
-				     struct yaffs_checkpt_dev *cp)
+										 struct yaffs_checkpt_dev *cp)
 {
 	if (!dev->swap_endian)
 		return;
@@ -356,17 +367,21 @@ static int yaffs2_wr_checkpt_dev(struct yaffs_dev *dev)
 		return 0;
 
 	/* Write block info. */
-	if (!dev->swap_endian) {
+	if (!dev->swap_endian)
+	{
 		n_bytes = n_blocks * sizeof(struct yaffs_block_info);
 		ok = (yaffs2_checkpt_wr(dev, dev->block_info, n_bytes) ==
-			(int)n_bytes);
-	} else {
+			  (int)n_bytes);
+	}
+	else
+	{
 		/*
 		 * Need to swap the endianisms. We can't do this in place
 		 * since that would damage live data,
 		 * so write one block info at a time using a copy.
 		 */
-		for (i = 0; i < n_blocks && ok; i++) {
+		for (i = 0; i < n_blocks && ok; i++)
+		{
 			bu.bi = dev->block_info[i];
 			bu.as_u32[0] = swap_u32(bu.as_u32[0]);
 			bu.as_u32[1] = swap_u32(bu.as_u32[1]);
@@ -383,7 +398,7 @@ static int yaffs2_wr_checkpt_dev(struct yaffs_dev *dev)
 	 */
 	n_bytes = n_blocks * dev->chunk_bit_stride;
 	ok = (yaffs2_checkpt_wr(dev, dev->chunk_bits, n_bytes) ==
-		(int)n_bytes);
+		  (int)n_bytes);
 
 	return ok ? 1 : 0;
 }
@@ -393,7 +408,7 @@ static int yaffs2_rd_checkpt_dev(struct yaffs_dev *dev)
 	struct yaffs_checkpt_dev cp;
 	u32 n_bytes;
 	u32 n_blocks =
-	    (dev->internal_end_block - dev->internal_start_block + 1);
+		(dev->internal_end_block - dev->internal_start_block + 1);
 	int ok;
 
 	ok = (yaffs2_checkpt_rd(dev, &cp, sizeof(cp)) == sizeof(cp));
@@ -409,57 +424,56 @@ static int yaffs2_rd_checkpt_dev(struct yaffs_dev *dev)
 	n_bytes = n_blocks * sizeof(struct yaffs_block_info);
 
 	ok = (yaffs2_checkpt_rd(dev, dev->block_info, n_bytes) ==
-		(int)n_bytes);
+		  (int)n_bytes);
 
 	if (!ok)
 		return 0;
 
-	if (dev->swap_endian) {
+	if (dev->swap_endian)
+	{
 		/* The block info can just be handled as a list of u32s. */
-		u32 *as_u32 = (u32 *) dev->block_info;
-		u32 n_u32s = n_bytes/sizeof(u32);
+		u32 *as_u32 = (u32 *)dev->block_info;
+		u32 n_u32s = n_bytes / sizeof(u32);
 		u32 i;
 
-		for (i=0; i < n_u32s; i++)
+		for (i = 0; i < n_u32s; i++)
 			as_u32[i] = swap_u32(as_u32[i]);
 	}
 
 	n_bytes = n_blocks * dev->chunk_bit_stride;
 
 	ok = (yaffs2_checkpt_rd(dev, dev->chunk_bits, n_bytes) ==
-		(int)n_bytes);
-
+		  (int)n_bytes);
 
 	return ok ? 1 : 0;
 }
 
-
 static void yaffs2_checkpt_obj_bit_assign(struct yaffs_checkpt_obj *cp,
-					  int bit_offset,
-					  int bit_width,
-					  u32 value)
+										  int bit_offset,
+										  int bit_width,
+										  u32 value)
 {
 	u32 and_mask;
 
-	and_mask = ((1<<bit_width)-1) << bit_offset;
+	and_mask = ((1 << bit_width) - 1) << bit_offset;
 
 	cp->bit_field &= ~and_mask;
 	cp->bit_field |= ((value << bit_offset) & and_mask);
 }
 
 static u32 yaffs2_checkpt_obj_bit_get(struct yaffs_checkpt_obj *cp,
-				      int bit_offset,
-				      int bit_width)
+									  int bit_offset,
+									  int bit_width)
 {
 	u32 and_mask;
 
-	and_mask = ((1<<bit_width)-1);
+	and_mask = ((1 << bit_width) - 1);
 
 	return (cp->bit_field >> bit_offset) & and_mask;
 }
 
 static void yaffs2_obj_checkpt_obj(struct yaffs_checkpt_obj *cp,
-				   struct yaffs_obj *obj)
+								   struct yaffs_obj *obj)
 {
 	cp->obj_id = obj->obj_id;
 	cp->parent_id = (obj->parent) ? obj->parent->obj_id : 0;
@@ -483,16 +497,17 @@ static void yaffs2_obj_checkpt_obj(struct yaffs_checkpt_obj *cp,
 }
 
 static int yaffs2_checkpt_obj_to_obj(struct yaffs_obj *obj,
-				     struct yaffs_checkpt_obj *cp)
+									 struct yaffs_checkpt_obj *cp)
 {
 	struct yaffs_obj *parent;
 	u32 cp_variant_type = yaffs2_checkpt_obj_bit_get(cp, CHECKPOINT_VARIANT_BITS);
 
-	if (obj->variant_type != cp_variant_type) {
+	if (obj->variant_type != cp_variant_type)
+	{
 		yaffs_trace(YAFFS_TRACE_ERROR,
-			"Checkpoint read object %d type %d chunk %d does not match existing object type %d",
-			cp->obj_id, cp_variant_type, cp->hdr_chunk,
-			obj->variant_type);
+					"Checkpoint read object %d type %d chunk %d does not match existing object type %d",
+					cp->obj_id, cp_variant_type, cp->hdr_chunk,
+					obj->variant_type);
 		return 0;
 	}
 
@@ -500,18 +515,20 @@ static int yaffs2_checkpt_obj_to_obj(struct yaffs_obj *obj,
 
 	if (cp->parent_id)
 		parent = yaffs_find_or_create_by_number(obj->my_dev,
-						cp->parent_id,
-						YAFFS_OBJECT_TYPE_DIRECTORY);
+												cp->parent_id,
+												YAFFS_OBJECT_TYPE_DIRECTORY);
 	else
 		parent = NULL;
 
-	if (parent) {
-		if (parent->variant_type != YAFFS_OBJECT_TYPE_DIRECTORY) {
+	if (parent)
+	{
+		if (parent->variant_type != YAFFS_OBJECT_TYPE_DIRECTORY)
+		{
 			yaffs_trace(YAFFS_TRACE_ALWAYS,
-				"Checkpoint read object %d parent %d type %d chunk %d Parent type, %d, not directory",
-				cp->obj_id, cp->parent_id,
-				cp_variant_type, cp->hdr_chunk,
-				parent->variant_type);
+						"Checkpoint read object %d parent %d type %d chunk %d Parent type, %d, not directory",
+						cp->obj_id, cp->parent_id,
+						cp_variant_type, cp->hdr_chunk,
+						parent->variant_type);
 			return 0;
 		}
 		yaffs_add_obj_to_dir(parent, obj);
@@ -530,10 +547,13 @@ static int yaffs2_checkpt_obj_to_obj(struct yaffs_obj *obj,
 
 	obj->n_data_chunks = cp->n_data_chunks;
 
-	if (obj->variant_type == YAFFS_OBJECT_TYPE_FILE) {
+	if (obj->variant_type == YAFFS_OBJECT_TYPE_FILE)
+	{
 		obj->variant.file_variant.file_size = cp->size_or_equiv_obj;
 		obj->variant.file_variant.stored_size = cp->size_or_equiv_obj;
-	} else if (obj->variant_type == YAFFS_OBJECT_TYPE_HARDLINK) {
+	}
+	else if (obj->variant_type == YAFFS_OBJECT_TYPE_HARDLINK)
+	{
 		obj->variant.hardlink_variant.equiv_id = cp->size_or_equiv_obj;
 	}
 	if (obj->hdr_chunk > 0)
@@ -550,12 +570,12 @@ static void yaffs2_do_endian_tnode(struct yaffs_dev *dev, struct yaffs_tnode *tn
 	if (!dev->swap_endian)
 		return;
 	/* Swap all the tnode data as u32s to fix endianisms. */
-	for (i = 0; i<tnode_size_u32; i++)
+	for (i = 0; i < tnode_size_u32; i++)
 		as_u32[i] = swap_u32(as_u32[i]);
 }
 
 struct yaffs_tnode *yaffs2_do_endian_tnode_copy(struct yaffs_dev *dev,
-					       struct yaffs_tnode *tn)
+												struct yaffs_tnode *tn)
 {
 	if (!dev->swap_endian)
 		return tn;
@@ -569,8 +589,8 @@ struct yaffs_tnode *yaffs2_do_endian_tnode_copy(struct yaffs_dev *dev,
 }
 
 static int yaffs2_checkpt_tnode_worker(struct yaffs_obj *in,
-				       struct yaffs_tnode *tn, u32 level,
-				       int chunk_offset)
+									   struct yaffs_tnode *tn, u32 level,
+									   int chunk_offset)
 {
 	int i;
 	struct yaffs_dev *dev = in->my_dev;
@@ -580,15 +600,16 @@ static int yaffs2_checkpt_tnode_worker(struct yaffs_obj *in,
 	if (!tn)
 		return 1;
 
-	if (level > 0) {
-		for (i = 0; i < YAFFS_NTNODES_INTERNAL && ok; i++) {
+	if (level > 0)
+	{
+		for (i = 0; i < YAFFS_NTNODES_INTERNAL && ok; i++)
+		{
 			if (!tn->internal[i])
 				continue;
 			ok = yaffs2_checkpt_tnode_worker(in,
-				 tn->internal[i],
-				 level - 1,
-				 (chunk_offset <<
-				  YAFFS_TNODES_INTERNAL_BITS) + i);
+											 tn->internal[i],
+											 level - 1,
+											 (chunk_offset << YAFFS_TNODES_INTERNAL_BITS) + i);
 		}
 		return ok;
 	}
@@ -598,8 +619,9 @@ static int yaffs2_checkpt_tnode_worker(struct yaffs_obj *in,
 	yaffs_do_endian_u32(dev, &base_offset);
 
 	ok = (yaffs2_checkpt_wr(dev, &base_offset, sizeof(base_offset)) ==
-			sizeof(base_offset));
-	if (ok) {
+		  sizeof(base_offset));
+	if (ok)
+	{
 		/*
 		 * NB Can't do an in-place endian swizzle since that would
 		 * damage current tnode data.
@@ -607,7 +629,7 @@ static int yaffs2_checkpt_tnode_worker(struct yaffs_obj *in,
 		 */
 		tn = yaffs2_do_endian_tnode_copy(dev, tn);
 		ok = (yaffs2_checkpt_wr(dev, tn, dev->tnode_size) ==
-			(int)dev->tnode_size);
+			  (int)dev->tnode_size);
 	}
 	return ok;
 }
@@ -621,12 +643,11 @@ static int yaffs2_wr_checkpt_tnodes(struct yaffs_obj *obj)
 		return ok;
 
 	ok = yaffs2_checkpt_tnode_worker(obj,
-					 obj->variant.file_variant.top,
-					 obj->variant.file_variant.
-					 top_level, 0);
+									 obj->variant.file_variant.top,
+									 obj->variant.file_variant.top_level, 0);
 	if (ok)
 		ok = (yaffs2_checkpt_wr(obj->my_dev, &end_marker,
-				sizeof(end_marker)) == sizeof(end_marker));
+								sizeof(end_marker)) == sizeof(end_marker));
 
 	return ok ? 1 : 0;
 }
@@ -641,18 +662,20 @@ static int yaffs2_rd_checkpt_tnodes(struct yaffs_obj *obj)
 	int nread = 0;
 
 	ok = (yaffs2_checkpt_rd(dev, &base_chunk, sizeof(base_chunk)) ==
-	      sizeof(base_chunk));
+		  sizeof(base_chunk));
 
 	yaffs_do_endian_u32(dev, &base_chunk);
 
-	while (ok && (~base_chunk)) {
+	while (ok && (~base_chunk))
+	{
 		nread++;
 		/* Read level 0 tnode */
 
 		tn = yaffs_get_tnode(dev);
-		if (tn) {
+		if (tn)
+		{
 			ok = (yaffs2_checkpt_rd(dev, tn, dev->tnode_size) ==
-				(int)dev->tnode_size);
+				  (int)dev->tnode_size);
 			yaffs2_do_endian_tnode(dev, tn);
 		}
 		else
@@ -660,28 +683,28 @@ static int yaffs2_rd_checkpt_tnodes(struct yaffs_obj *obj)
 
 		if (tn && ok)
 			ok = yaffs_add_find_tnode_0(dev,
-						    file_stuct_ptr,
-						    base_chunk, tn) ? 1 : 0;
+										file_stuct_ptr,
+										base_chunk, tn)
+					 ? 1
+					 : 0;
 
-		if (ok) {
-			ok = (yaffs2_checkpt_rd
-			      (dev, &base_chunk,
-			       sizeof(base_chunk)) == sizeof(base_chunk));
+		if (ok)
+		{
+			ok = (yaffs2_checkpt_rd(dev, &base_chunk,
+									sizeof(base_chunk)) == sizeof(base_chunk));
 			yaffs_do_endian_u32(dev, &base_chunk);
 		}
-
 	}
 
 	yaffs_trace(YAFFS_TRACE_CHECKPOINT,
-		"Checkpoint read tnodes %d records, last %d. ok %d",
-		nread, base_chunk, ok);
+				"Checkpoint read tnodes %d records, last %d. ok %d",
+				nread, base_chunk, ok);
 
 	return ok ? 1 : 0;
 }
 
-
 static void yaffs2_do_endian_checkpt_obj(struct yaffs_dev *dev,
-					 struct yaffs_checkpt_obj *cp)
+										 struct yaffs_checkpt_obj *cp)
 {
 	if (!dev->swap_endian)
 		return;
@@ -707,28 +730,31 @@ static int yaffs2_wr_checkpt_objs(struct yaffs_dev *dev)
 	 * dumping them to the checkpointing stream.
 	 */
 
-	(void) cp_variant_type;
+	(void)cp_variant_type;
 
-	for (i = 0; ok && i < YAFFS_NOBJECT_BUCKETS; i++) {
-		list_for_each(lh, &dev->obj_bucket[i].list) {
+	for (i = 0; ok && i < YAFFS_NOBJECT_BUCKETS; i++)
+	{
+		list_for_each(lh, &dev->obj_bucket[i].list)
+		{
 			obj = list_entry(lh, struct yaffs_obj, hash_link);
-			if (!obj->defered_free) {
+			if (!obj->defered_free)
+			{
 				yaffs2_obj_checkpt_obj(&cp, obj);
 				cp.struct_type = sizeof(cp);
 				cp_variant_type = yaffs2_checkpt_obj_bit_get(
-						&cp, CHECKPOINT_VARIANT_BITS);
+					&cp, CHECKPOINT_VARIANT_BITS);
 				yaffs_trace(YAFFS_TRACE_CHECKPOINT,
-					"Checkpoint write object %d parent %d type %d chunk %d obj addr %p",
-					cp.obj_id, cp.parent_id,
-					cp_variant_type, cp.hdr_chunk, obj);
+							"Checkpoint write object %d parent %d type %d chunk %d obj addr %p",
+							cp.obj_id, cp.parent_id,
+							cp_variant_type, cp.hdr_chunk, obj);
 
-				yaffs2_do_endian_checkpt_obj (dev, &cp);
+				yaffs2_do_endian_checkpt_obj(dev, &cp);
 				ok = (yaffs2_checkpt_wr(dev, &cp,
-						sizeof(cp)) == sizeof(cp));
+										sizeof(cp)) == sizeof(cp));
 
 				if (ok &&
 					obj->variant_type ==
-					YAFFS_OBJECT_TYPE_FILE)
+						YAFFS_OBJECT_TYPE_FILE)
 					ok = yaffs2_wr_checkpt_tnodes(obj);
 			}
 		}
@@ -737,7 +763,7 @@ static int yaffs2_wr_checkpt_objs(struct yaffs_dev *dev)
 	/* Dump end of list */
 	memset(&cp, 0xff, sizeof(struct yaffs_checkpt_obj));
 	cp.struct_type = sizeof(cp);
-	yaffs2_do_endian_checkpt_obj (dev, &cp);
+	yaffs2_do_endian_checkpt_obj(dev, &cp);
 
 	if (ok)
 		ok = (yaffs2_checkpt_wr(dev, &cp, sizeof(cp)) == sizeof(cp));
@@ -754,43 +780,53 @@ static int yaffs2_rd_checkpt_objs(struct yaffs_dev *dev)
 	u32 cp_variant_type;
 	LIST_HEAD(hard_list);
 
-
-	while (ok && !done) {
+	while (ok && !done)
+	{
 		ok = (yaffs2_checkpt_rd(dev, &cp, sizeof(cp)) == sizeof(cp));
-		yaffs2_do_endian_checkpt_obj (dev, &cp);
+		yaffs2_do_endian_checkpt_obj(dev, &cp);
 
-		if (cp.struct_type != sizeof(cp)) {
+		if (cp.struct_type != sizeof(cp))
+		{
 			yaffs_trace(YAFFS_TRACE_CHECKPOINT,
-				"struct size %d instead of %d ok %d",
-				cp.struct_type, (int)sizeof(cp), ok);
+						"struct size %d instead of %d ok %d",
+						cp.struct_type, (int)sizeof(cp), ok);
 			ok = 0;
 		}
 
 		cp_variant_type = yaffs2_checkpt_obj_bit_get(
-						&cp, CHECKPOINT_VARIANT_BITS);
+			&cp, CHECKPOINT_VARIANT_BITS);
 		yaffs_trace(YAFFS_TRACE_CHECKPOINT,
-			"Checkpoint read object %d parent %d type %d chunk %d ",
-			cp.obj_id, cp.parent_id, cp_variant_type,
-			cp.hdr_chunk);
+					"Checkpoint read object %d parent %d type %d chunk %d ",
+					cp.obj_id, cp.parent_id, cp_variant_type,
+					cp.hdr_chunk);
 
-		if (ok && cp.obj_id == (u32)(~0)) {
+		if (ok && cp.obj_id == (u32)(~0))
+		{
 			done = 1;
-		} else if (ok) {
+		}
+		else if (ok)
+		{
 			obj =
-			    yaffs_find_or_create_by_number(dev, cp.obj_id,
-							   cp_variant_type);
-			if (obj) {
+				yaffs_find_or_create_by_number(dev, cp.obj_id,
+											   cp_variant_type);
+			if (obj)
+			{
 				ok = yaffs2_checkpt_obj_to_obj(obj, &cp);
 				if (!ok)
 					break;
 				if (obj->variant_type ==
-					YAFFS_OBJECT_TYPE_FILE) {
+					YAFFS_OBJECT_TYPE_FILE)
+				{
 					ok = yaffs2_rd_checkpt_tnodes(obj);
-				} else if (obj->variant_type ==
-					YAFFS_OBJECT_TYPE_HARDLINK) {
+				}
+				else if (obj->variant_type ==
+						 YAFFS_OBJECT_TYPE_HARDLINK)
+				{
 					list_add(&obj->hard_links, &hard_list);
 				}
-			} else {
+			}
+			else
+			{
 				ok = 0;
 			}
 		}
@@ -812,7 +848,7 @@ static int yaffs2_wr_checkpt_sum(struct yaffs_dev *dev)
 	yaffs_do_endian_u32(dev, &checkpt_sum);
 
 	ok = (yaffs2_checkpt_wr(dev, &checkpt_sum, sizeof(checkpt_sum)) ==
-		sizeof(checkpt_sum));
+		  sizeof(checkpt_sum));
 
 	if (!ok)
 		return 0;
@@ -829,7 +865,7 @@ static int yaffs2_rd_checkpt_sum(struct yaffs_dev *dev)
 	yaffs2_get_checkpt_sum(dev, &checkpt_sum0);
 
 	ok = (yaffs2_checkpt_rd(dev, &checkpt_sum1, sizeof(checkpt_sum1)) ==
-		sizeof(checkpt_sum1));
+		  sizeof(checkpt_sum1));
 
 	if (!ok)
 		return 0;
@@ -845,33 +881,38 @@ static int yaffs2_wr_checkpt_data(struct yaffs_dev *dev)
 {
 	int ok = 1;
 
-	if (!yaffs2_checkpt_required(dev)) {
+	if (!yaffs2_checkpt_required(dev))
+	{
 		yaffs_trace(YAFFS_TRACE_CHECKPOINT,
-			"skipping checkpoint write");
+					"skipping checkpoint write");
 		ok = 0;
 	}
 
 	if (ok)
 		ok = yaffs2_checkpt_open(dev, 1);
 
-	if (ok) {
+	if (ok)
+	{
 		yaffs_trace(YAFFS_TRACE_CHECKPOINT,
-			"write checkpoint validity");
+					"write checkpoint validity");
 		ok = yaffs2_wr_checkpt_validity_marker(dev, 1);
 	}
-	if (ok) {
+	if (ok)
+	{
 		yaffs_trace(YAFFS_TRACE_CHECKPOINT,
-			"write checkpoint device");
+					"write checkpoint device");
 		ok = yaffs2_wr_checkpt_dev(dev);
 	}
-	if (ok) {
+	if (ok)
+	{
 		yaffs_trace(YAFFS_TRACE_CHECKPOINT,
-			"write checkpoint objects");
+					"write checkpoint objects");
 		ok = yaffs2_wr_checkpt_objs(dev);
 	}
-	if (ok) {
+	if (ok)
+	{
 		yaffs_trace(YAFFS_TRACE_CHECKPOINT,
-			"write checkpoint validity");
+					"write checkpoint validity");
 		ok = yaffs2_wr_checkpt_validity_marker(dev, 0);
 	}
 
@@ -896,40 +937,46 @@ static int yaffs2_rd_checkpt_data(struct yaffs_dev *dev)
 	if (!dev->param.is_yaffs2)
 		ok = 0;
 
-	if (ok && dev->param.skip_checkpt_rd) {
+	if (ok && dev->param.skip_checkpt_rd)
+	{
 		yaffs_trace(YAFFS_TRACE_CHECKPOINT,
-			"skipping checkpoint read");
+					"skipping checkpoint read");
 		ok = 0;
 	}
 
 	if (ok)
 		ok = yaffs2_checkpt_open(dev, 0); /* open for read */
 
-	if (ok) {
+	if (ok)
+	{
 		yaffs_trace(YAFFS_TRACE_CHECKPOINT,
-			"read checkpoint validity");
+					"read checkpoint validity");
 		ok = yaffs2_rd_checkpt_validity_marker(dev, 1);
 	}
-	if (ok) {
+	if (ok)
+	{
 		yaffs_trace(YAFFS_TRACE_CHECKPOINT,
-			"read checkpoint device");
+					"read checkpoint device");
 		ok = yaffs2_rd_checkpt_dev(dev);
 	}
-	if (ok) {
+	if (ok)
+	{
 		yaffs_trace(YAFFS_TRACE_CHECKPOINT,
-			"read checkpoint objects");
+					"read checkpoint objects");
 		ok = yaffs2_rd_checkpt_objs(dev);
 	}
-	if (ok) {
+	if (ok)
+	{
 		yaffs_trace(YAFFS_TRACE_CHECKPOINT,
-			"read checkpoint validity");
+					"read checkpoint validity");
 		ok = yaffs2_rd_checkpt_validity_marker(dev, 0);
 	}
 
-	if (ok) {
+	if (ok)
+	{
 		ok = yaffs2_rd_checkpt_sum(dev);
 		yaffs_trace(YAFFS_TRACE_CHECKPOINT,
-			"read checkpoint checksum %d", ok);
+					"read checkpoint checksum %d", ok);
 	}
 
 	if (!yaffs_checkpt_close(dev))
@@ -945,7 +992,8 @@ static int yaffs2_rd_checkpt_data(struct yaffs_dev *dev)
 
 void yaffs2_checkpt_invalidate(struct yaffs_dev *dev)
 {
-	if (dev->is_checkpointed || dev->blocks_in_checkpt > 0) {
+	if (dev->is_checkpointed || dev->blocks_in_checkpt > 0)
+	{
 		dev->is_checkpointed = 0;
 		yaffs2_checkpt_invalidate_stream(dev);
 	}
@@ -956,21 +1004,22 @@ void yaffs2_checkpt_invalidate(struct yaffs_dev *dev)
 int yaffs_checkpoint_save(struct yaffs_dev *dev)
 {
 	yaffs_trace(YAFFS_TRACE_CHECKPOINT,
-		"save entry: is_checkpointed %d",
-		dev->is_checkpointed);
+				"save entry: is_checkpointed %d",
+				dev->is_checkpointed);
 
 	yaffs_verify_objects(dev);
 	yaffs_verify_blocks(dev);
 	yaffs_verify_free_chunks(dev);
 
-	if (!dev->is_checkpointed) {
+	if (!dev->is_checkpointed)
+	{
 		yaffs2_checkpt_invalidate(dev);
 		yaffs2_wr_checkpt_data(dev);
 	}
 
 	yaffs_trace(YAFFS_TRACE_CHECKPOINT | YAFFS_TRACE_MOUNT,
-		"save exit: is_checkpointed %d",
-		dev->is_checkpointed);
+				"save exit: is_checkpointed %d",
+				dev->is_checkpointed);
 
 	return dev->is_checkpointed;
 }
@@ -980,20 +1029,21 @@ int yaffs2_checkpt_restore(struct yaffs_dev *dev)
 	int retval;
 
 	yaffs_trace(YAFFS_TRACE_CHECKPOINT,
-		"restore entry: is_checkpointed %d",
-		dev->is_checkpointed);
+				"restore entry: is_checkpointed %d",
+				dev->is_checkpointed);
 
 	retval = yaffs2_rd_checkpt_data(dev);
 
-	if (dev->is_checkpointed) {
+	if (dev->is_checkpointed)
+	{
 		yaffs_verify_objects(dev);
 		yaffs_verify_blocks(dev);
 		yaffs_verify_free_chunks(dev);
 	}
 
 	yaffs_trace(YAFFS_TRACE_CHECKPOINT,
-		"restore exit: is_checkpointed %d",
-		dev->is_checkpointed);
+				"restore exit: is_checkpointed %d",
+				dev->is_checkpointed);
 
 	return retval;
 }
@@ -1037,7 +1087,7 @@ int yaffs2_handle_hole(struct yaffs_obj *obj, loff_t new_size)
 	increase = new_size - old_file_size;
 
 	if (increase < YAFFS_SMALL_HOLE_THRESHOLD * dev->data_bytes_per_chunk &&
-	    yaffs_check_alloc_available(dev, YAFFS_SMALL_HOLE_THRESHOLD + 1))
+		yaffs_check_alloc_available(dev, YAFFS_SMALL_HOLE_THRESHOLD + 1))
 		small_hole = 1;
 	else
 		small_hole = 0;
@@ -1045,7 +1095,8 @@ int yaffs2_handle_hole(struct yaffs_obj *obj, loff_t new_size)
 	if (small_hole)
 		local_buffer = yaffs_get_temp_buffer(dev);
 
-	if (local_buffer) {
+	if (local_buffer)
+	{
 		/* fill hole with zero bytes */
 		loff_t pos = old_file_size;
 		int this_write;
@@ -1053,17 +1104,21 @@ int yaffs2_handle_hole(struct yaffs_obj *obj, loff_t new_size)
 		memset(local_buffer, 0, dev->data_bytes_per_chunk);
 		small_increase_ok = 1;
 
-		while (increase > 0 && small_increase_ok) {
+		while (increase > 0 && small_increase_ok)
+		{
 			this_write = increase;
 			if (this_write > (int)dev->data_bytes_per_chunk)
 				this_write = dev->data_bytes_per_chunk;
 			written =
-			    yaffs_do_file_wr(obj, local_buffer, pos, this_write,
-					     0);
-			if (written == this_write) {
+				yaffs_do_file_wr(obj, local_buffer, pos, this_write,
+								 0);
+			if (written == this_write)
+			{
 				pos += this_write;
 				increase -= this_write;
-			} else {
+			}
+			else
+			{
 				small_increase_ok = 0;
 			}
 		}
@@ -1076,9 +1131,10 @@ int yaffs2_handle_hole(struct yaffs_obj *obj, loff_t new_size)
 	}
 
 	if (!small_increase_ok &&
-	    obj->parent &&
-	    obj->parent->obj_id != YAFFS_OBJECTID_UNLINKED &&
-	    obj->parent->obj_id != YAFFS_OBJECTID_DELETED) {
+		obj->parent &&
+		obj->parent->obj_id != YAFFS_OBJECTID_UNLINKED &&
+		obj->parent->obj_id != YAFFS_OBJECTID_DELETED)
+	{
 		/* Write a hole start header with the old file size */
 		yaffs_update_oh(obj, NULL, 0, 1, 0, NULL);
 	}
@@ -1088,7 +1144,8 @@ int yaffs2_handle_hole(struct yaffs_obj *obj, loff_t new_size)
 
 /* Yaffs2 scanning */
 
-struct yaffs_block_index {
+struct yaffs_block_index
+{
 	int seq;
 	int block;
 };
@@ -1107,12 +1164,12 @@ static int yaffs2_ybicmp(const void *a, const void *b)
 }
 
 static inline int yaffs2_scan_chunk(struct yaffs_dev *dev,
-		struct yaffs_block_info *bi,
-		int blk, int chunk_in_block,
-		int *found_chunks,
-		u8 *chunk_data,
-		struct list_head *hard_list,
-		int summary_available)
+									struct yaffs_block_info *bi,
+									int blk, int chunk_in_block,
+									int *found_chunks,
+									u8 *chunk_data,
+									struct list_head *hard_list,
+									int summary_available)
 {
 	struct yaffs_obj_hdr *oh;
 	struct yaffs_obj *in;
@@ -1129,24 +1186,29 @@ static inline int yaffs2_scan_chunk(struct yaffs_dev *dev,
 	struct yaffs_hardlink_var *hl_var;
 	struct yaffs_symlink_var *sl_var;
 
-	if (summary_available) {
+	if (summary_available)
+	{
 		result = yaffs_summary_fetch(dev, &tags, chunk_in_block);
 		tags.seq_number = bi->seq_number;
 	}
 
-	if (!summary_available || tags.obj_id == 0) {
+	if (!summary_available || tags.obj_id == 0)
+	{
 		result = yaffs_rd_chunk_tags_nand(dev, chunk, NULL, &tags);
 		dev->tags_used++;
-	} else {
+	}
+	else
+	{
 		dev->summary_used++;
 	}
 
 	if (result == YAFFS_FAIL)
 		yaffs_trace(YAFFS_TRACE_SCAN,
-				"Could not get tags for chunk %d\n", chunk);
+					"Could not get tags for chunk %d\n", chunk);
 	/* Let's have a good look at this chunk... */
 
-	if (!tags.chunk_used) {
+	if (!tags.chunk_used)
+	{
 		/* An unassigned chunk in the block.
 		 * If there are used chunks after this one, then
 		 * it is a chunk that was skipped due to failing
@@ -1158,64 +1220,78 @@ static inline int yaffs2_scan_chunk(struct yaffs_dev *dev,
 		 * being allocated from
 		 */
 
-		if (*found_chunks) {
+		if (*found_chunks)
+		{
 			/* This is a chunk that was skipped due
 			 * to failing the erased check */
-		} else if (chunk_in_block == 0) {
+		}
+		else if (chunk_in_block == 0)
+		{
 			/* We're looking at the first chunk in
 			 * the block so the block is unused */
 			bi->block_state = YAFFS_BLOCK_STATE_EMPTY;
 			dev->n_erased_blocks++;
-		} else {
+		}
+		else
+		{
 			if (bi->block_state == YAFFS_BLOCK_STATE_NEEDS_SCAN ||
-			    bi->block_state == YAFFS_BLOCK_STATE_ALLOCATING) {
-				if (dev->seq_number == bi->seq_number) {
+				bi->block_state == YAFFS_BLOCK_STATE_ALLOCATING)
+			{
+				if (dev->seq_number == bi->seq_number)
+				{
 					/* Allocating from this block*/
 					yaffs_trace(YAFFS_TRACE_SCAN,
-					    " Allocating from %d %d",
-					    blk, chunk_in_block);
+								" Allocating from %d %d",
+								blk, chunk_in_block);
 
 					bi->block_state =
 						YAFFS_BLOCK_STATE_ALLOCATING;
 					dev->alloc_block = blk;
 					dev->alloc_page = chunk_in_block;
 					dev->alloc_block_finder = blk;
-				} else {
+				}
+				else
+				{
 					/* This is a partially written block
 					 * that is not the current
 					 * allocation block.
 					 */
 					yaffs_trace(YAFFS_TRACE_SCAN,
-						"Partially written block %d detected. gc will fix this.",
-						blk);
+								"Partially written block %d detected. gc will fix this.",
+								blk);
 				}
 			}
 		}
 
 		dev->n_free_chunks++;
-
-	} else if (tags.ecc_result ==
-		YAFFS_ECC_RESULT_UNFIXED) {
+	}
+	else if (tags.ecc_result ==
+			 YAFFS_ECC_RESULT_UNFIXED)
+	{
 		yaffs_trace(YAFFS_TRACE_SCAN,
-			" Unfixed ECC in chunk(%d:%d), chunk ignored",
-			blk, chunk_in_block);
-			dev->n_free_chunks++;
-	} else if (tags.obj_id > YAFFS_MAX_OBJECT_ID ||
-		   tags.chunk_id > YAFFS_MAX_CHUNK_ID ||
-		   tags.obj_id == YAFFS_OBJECTID_SUMMARY ||
-		   (tags.chunk_id > 0 &&
-		     tags.n_bytes > dev->data_bytes_per_chunk) ||
-		   tags.seq_number != bi->seq_number) {
-		yaffs_trace(YAFFS_TRACE_SCAN,
-			"Chunk (%d:%d) with bad tags:obj = %d, chunk_id = %d, n_bytes = %d, ignored",
-			blk, chunk_in_block, tags.obj_id,
-			tags.chunk_id, tags.n_bytes);
+					" Unfixed ECC in chunk(%d:%d), chunk ignored",
+					blk, chunk_in_block);
 		dev->n_free_chunks++;
-	} else if (tags.chunk_id > 0) {
+	}
+	else if (tags.obj_id > YAFFS_MAX_OBJECT_ID ||
+			 tags.chunk_id > YAFFS_MAX_CHUNK_ID ||
+			 tags.obj_id == YAFFS_OBJECTID_SUMMARY ||
+			 (tags.chunk_id > 0 &&
+			  tags.n_bytes > dev->data_bytes_per_chunk) ||
+			 tags.seq_number != bi->seq_number)
+	{
+		yaffs_trace(YAFFS_TRACE_SCAN,
+					"Chunk (%d:%d) with bad tags:obj = %d, chunk_id = %d, n_bytes = %d, ignored",
+					blk, chunk_in_block, tags.obj_id,
+					tags.chunk_id, tags.n_bytes);
+		dev->n_free_chunks++;
+	}
+	else if (tags.chunk_id > 0)
+	{
 		/* chunk_id > 0 so it is a data chunk... */
 		loff_t endpos;
 		loff_t chunk_base = (tags.chunk_id - 1) *
-					dev->data_bytes_per_chunk;
+							dev->data_bytes_per_chunk;
 
 		*found_chunks = 1;
 
@@ -1223,19 +1299,20 @@ static inline int yaffs2_scan_chunk(struct yaffs_dev *dev,
 		bi->pages_in_use++;
 
 		in = yaffs_find_or_create_by_number(dev,
-					tags.obj_id,
-					YAFFS_OBJECT_TYPE_FILE);
+											tags.obj_id,
+											YAFFS_OBJECT_TYPE_FILE);
 		if (!in)
 			/* Out of memory */
 			alloc_failed = 1;
 
 		if (in &&
-		    in->variant_type == YAFFS_OBJECT_TYPE_FILE &&
-		    chunk_base < in->variant.file_variant.shrink_size) {
+			in->variant_type == YAFFS_OBJECT_TYPE_FILE &&
+			chunk_base < in->variant.file_variant.shrink_size)
+		{
 			/* This has not been invalidated by
 			 * a resize */
 			if (!yaffs_put_chunk_in_file(in, tags.chunk_id,
-								chunk, -1))
+										 chunk, -1))
 				alloc_failed = 1;
 
 			/* File size is calculated by looking at
@@ -1247,19 +1324,22 @@ static inline int yaffs2_scan_chunk(struct yaffs_dev *dev,
 			endpos = chunk_base + tags.n_bytes;
 
 			if (!in->valid &&
-			    in->variant.file_variant.stored_size < endpos) {
-				in->variant.file_variant.
-				    stored_size = endpos;
-				in->variant.file_variant.
-				    file_size = endpos;
+				in->variant.file_variant.stored_size < endpos)
+			{
+				in->variant.file_variant.stored_size = endpos;
+				in->variant.file_variant.file_size = endpos;
 			}
-		} else if (in) {
+		}
+		else if (in)
+		{
 			/* This chunk has been invalidated by a
 			 * resize, or a past file deletion
 			 * so delete the chunk*/
 			yaffs_chunk_del(dev, chunk, 1, __LINE__);
 		}
-	} else {
+	}
+	else
+	{
 		/* chunk_id == 0, so it is an ObjectHeader.
 		 * Thus, we read in the object header and make
 		 * the object
@@ -1272,19 +1352,21 @@ static inline int yaffs2_scan_chunk(struct yaffs_dev *dev,
 		oh = NULL;
 		in = NULL;
 
-		if (tags.extra_available) {
+		if (tags.extra_available)
+		{
 			in = yaffs_find_or_create_by_number(dev,
-					tags.obj_id,
-					tags.extra_obj_type);
+												tags.obj_id,
+												tags.extra_obj_type);
 			if (!in)
 				alloc_failed = 1;
 		}
 
 		if (!in ||
-		    (!in->valid && dev->param.disable_lazy_load) ||
-		    tags.extra_shadows ||
-		    (!in->valid && (tags.obj_id == YAFFS_OBJECTID_ROOT ||
-				 tags.obj_id == YAFFS_OBJECTID_LOSTNFOUND))) {
+			(!in->valid && dev->param.disable_lazy_load) ||
+			tags.extra_shadows ||
+			(!in->valid && (tags.obj_id == YAFFS_OBJECTID_ROOT ||
+							tags.obj_id == YAFFS_OBJECTID_LOSTNFOUND)))
+		{
 
 			/* If we don't have  valid info then we
 			 * need to read the chunk
@@ -1294,40 +1376,44 @@ static inline int yaffs2_scan_chunk(struct yaffs_dev *dev,
 			 */
 
 			result = yaffs_rd_chunk_tags_nand(dev,
-						  chunk,
-						  chunk_data,
-						  NULL);
+											  chunk,
+											  chunk_data,
+											  NULL);
 
 			oh = (struct yaffs_obj_hdr *)chunk_data;
 
 			yaffs_do_endian_oh(dev, oh);
 
-			if (dev->param.inband_tags) {
+			if (dev->param.inband_tags)
+			{
 				/* Fix up the header if they got
 				 * corrupted by inband tags */
 				oh->shadows_obj =
-				    oh->inband_shadowed_obj_id;
+					oh->inband_shadowed_obj_id;
 				oh->is_shrink =
-				    oh->inband_is_shrink;
+					oh->inband_is_shrink;
 			}
 
-			if (!in) {
+			if (!in)
+			{
 				in = yaffs_find_or_create_by_number(dev,
-							tags.obj_id, oh->type);
+													tags.obj_id, oh->type);
 				if (!in)
 					alloc_failed = 1;
 			}
 		}
 
-		if (!in) {
+		if (!in)
+		{
 			/* TODO Hoosterman we have a problem! */
 			yaffs_trace(YAFFS_TRACE_ERROR,
-				"yaffs tragedy: Could not make object for object  %d at chunk %d during scan",
-				tags.obj_id, chunk);
+						"yaffs tragedy: Could not make object for object  %d at chunk %d during scan",
+						tags.obj_id, chunk);
 			return YAFFS_FAIL;
 		}
 
-		if (in->valid) {
+		if (in->valid)
+		{
 			/* We have already filled this one.
 			 * We have a duplicate that will be
 			 * discarded, but we first have to suck
@@ -1336,18 +1422,12 @@ static inline int yaffs2_scan_chunk(struct yaffs_dev *dev,
 			if ((in->variant_type == YAFFS_OBJECT_TYPE_FILE) &&
 				((oh && oh->type == YAFFS_OBJECT_TYPE_FILE) ||
 				 (tags.extra_available &&
-				  tags.extra_obj_type == YAFFS_OBJECT_TYPE_FILE)
-				)) {
-				loff_t this_size = (oh) ?
-					yaffs_oh_to_size(dev, oh, 0) :
-					tags.extra_file_size;
-				u32 parent_obj_id = (oh) ?
-					(u32)oh->parent_obj_id :
-					tags.extra_parent_id;
+				  tags.extra_obj_type == YAFFS_OBJECT_TYPE_FILE)))
+			{
+				loff_t this_size = (oh) ? yaffs_oh_to_size(dev, oh, 0) : tags.extra_file_size;
+				u32 parent_obj_id = (oh) ? (u32)oh->parent_obj_id : tags.extra_parent_id;
 
-				is_shrink = (oh) ?
-					oh->is_shrink :
-					tags.extra_is_shrink;
+				is_shrink = (oh) ? oh->is_shrink : tags.extra_is_shrink;
 
 				/* If it is deleted (unlinked
 				 * at start also means deleted)
@@ -1355,16 +1435,17 @@ static inline int yaffs2_scan_chunk(struct yaffs_dev *dev,
 				 * being zeroed at this point.
 				 */
 				if (parent_obj_id == YAFFS_OBJECTID_DELETED ||
-				    parent_obj_id == YAFFS_OBJECTID_UNLINKED) {
+					parent_obj_id == YAFFS_OBJECTID_UNLINKED)
+				{
 					this_size = 0;
 					is_shrink = 1;
 				}
 
 				if (is_shrink &&
-				    in->variant.file_variant.shrink_size >
-				    this_size)
+					in->variant.file_variant.shrink_size >
+						this_size)
 					in->variant.file_variant.shrink_size =
-					this_size;
+						this_size;
 
 				if (is_shrink)
 					bi->has_shrink_hdr = 1;
@@ -1374,56 +1455,65 @@ static inline int yaffs2_scan_chunk(struct yaffs_dev *dev,
 		}
 
 		if (!in->valid && in->variant_type !=
-		    (oh ? oh->type : tags.extra_obj_type)) {
+							  (oh ? oh->type : tags.extra_obj_type))
+		{
 			yaffs_trace(YAFFS_TRACE_ERROR,
-				"yaffs tragedy: Bad type, %d != %d, for object %d at chunk %d during scan",
-				oh ? oh->type : tags.extra_obj_type,
-				in->variant_type, tags.obj_id,
-				chunk);
+						"yaffs tragedy: Bad type, %d != %d, for object %d at chunk %d during scan",
+						oh ? oh->type : tags.extra_obj_type,
+						in->variant_type, tags.obj_id,
+						chunk);
 			in = yaffs_retype_obj(in, oh ? oh->type : tags.extra_obj_type);
 		}
 
 		if (!in->valid &&
-		    (tags.obj_id == YAFFS_OBJECTID_ROOT ||
-		     tags.obj_id == YAFFS_OBJECTID_LOSTNFOUND)) {
+			(tags.obj_id == YAFFS_OBJECTID_ROOT ||
+			 tags.obj_id == YAFFS_OBJECTID_LOSTNFOUND))
+		{
 			/* We only load some info, don't fiddle
 			 * with directory structure */
 			in->valid = 1;
 
-			if (oh) {
+			if (oh)
+			{
 				in->yst_mode = oh->yst_mode;
 				yaffs_load_attribs(in, oh);
 				in->lazy_loaded = 0;
-			} else {
+			}
+			else
+			{
 				in->lazy_loaded = 1;
 			}
 			in->hdr_chunk = chunk;
-
-		} else if (!in->valid) {
+		}
+		else if (!in->valid)
+		{
 			/* we need to load this info */
 			in->valid = 1;
 			in->hdr_chunk = chunk;
-			if (oh) {
+			if (oh)
+			{
 				in->variant_type = oh->type;
 				in->yst_mode = oh->yst_mode;
 				yaffs_load_attribs(in, oh);
 
 				if (oh->shadows_obj > 0)
 					yaffs_handle_shadowed_obj(dev,
-					     oh->shadows_obj, 1);
+											  oh->shadows_obj, 1);
 
 				yaffs_set_obj_name_from_oh(in, oh);
 				parent = yaffs_find_or_create_by_number(dev,
-						oh->parent_obj_id,
-						YAFFS_OBJECT_TYPE_DIRECTORY);
+														oh->parent_obj_id,
+														YAFFS_OBJECT_TYPE_DIRECTORY);
 				file_size = yaffs_oh_to_size(dev, oh, 0);
 				is_shrink = oh->is_shrink;
 				equiv_id = oh->equiv_id;
-			} else {
+			}
+			else
+			{
 				in->variant_type = tags.extra_obj_type;
 				parent = yaffs_find_or_create_by_number(dev,
-						tags.extra_parent_id,
-						YAFFS_OBJECT_TYPE_DIRECTORY);
+														tags.extra_parent_id,
+														YAFFS_OBJECT_TYPE_DIRECTORY);
 				file_size = tags.extra_file_size;
 				is_shrink = tags.extra_is_shrink;
 				equiv_id = tags.extra_equiv_id;
@@ -1439,28 +1529,29 @@ static inline int yaffs2_scan_chunk(struct yaffs_dev *dev,
 			 */
 
 			if (parent &&
-			    parent->variant_type == YAFFS_OBJECT_TYPE_UNKNOWN) {
+				parent->variant_type == YAFFS_OBJECT_TYPE_UNKNOWN)
+			{
 				/* Set up as a directory */
 				parent->variant_type =
 					YAFFS_OBJECT_TYPE_DIRECTORY;
-				INIT_LIST_HEAD(&parent->
-						variant.dir_variant.children);
-			} else if (!parent ||
-				   parent->variant_type !=
-					YAFFS_OBJECT_TYPE_DIRECTORY) {
+				INIT_LIST_HEAD(&parent->variant.dir_variant.children);
+			}
+			else if (!parent ||
+					 parent->variant_type !=
+						 YAFFS_OBJECT_TYPE_DIRECTORY)
+			{
 				/* Hoosterman, another problem....
 				 * Trying to use a non-directory as a directory
 				 */
 
 				yaffs_trace(YAFFS_TRACE_ERROR,
-					"yaffs tragedy: attempting to use non-directory as a directory in scan. Put in lost+found."
-					);
+							"yaffs tragedy: attempting to use non-directory as a directory in scan. Put in lost+found.");
 				parent = dev->lost_n_found;
 			}
 			yaffs_add_obj_to_dir(parent, in);
 
 			is_unlinked = (parent == dev->del_dir) ||
-					(parent == dev->unlinked_dir);
+						  (parent == dev->unlinked_dir);
 
 			if (is_shrink)
 				/* Mark the block */
@@ -1474,13 +1565,15 @@ static inline int yaffs2_scan_chunk(struct yaffs_dev *dev,
 			 * the chains.
 			 */
 
-			switch (in->variant_type) {
+			switch (in->variant_type)
+			{
 			case YAFFS_OBJECT_TYPE_UNKNOWN:
 				/* Todo got a problem */
 				break;
 			case YAFFS_OBJECT_TYPE_FILE:
 				file_var = &in->variant.file_variant;
-				if (file_var->stored_size < file_size) {
+				if (file_var->stored_size < file_size)
+				{
 					/* This covers the case where the file
 					 * size is greater than the data held.
 					 * This will happen if the file is
@@ -1497,7 +1590,8 @@ static inline int yaffs2_scan_chunk(struct yaffs_dev *dev,
 				break;
 			case YAFFS_OBJECT_TYPE_HARDLINK:
 				hl_var = &in->variant.hardlink_variant;
-				if (!is_unlinked) {
+				if (!is_unlinked)
+				{
 					hl_var->equiv_id = equiv_id;
 					list_add(&in->hard_links, hard_list);
 				}
@@ -1510,9 +1604,10 @@ static inline int yaffs2_scan_chunk(struct yaffs_dev *dev,
 				break;
 			case YAFFS_OBJECT_TYPE_SYMLINK:
 				sl_var = &in->variant.symlink_variant;
-				if (oh) {
+				if (oh)
+				{
 					sl_var->alias =
-					    yaffs_clone_str(oh->alias);
+						yaffs_clone_str(oh->alias);
 					if (!sl_var->alias)
 						alloc_failed = 1;
 				}
@@ -1544,24 +1639,25 @@ int yaffs2_scan_backwards(struct yaffs_dev *dev)
 	int summary_available;
 
 	yaffs_trace(YAFFS_TRACE_SCAN,
-		"yaffs2_scan_backwards starts  intstartblk %d intendblk %d...",
-		dev->internal_start_block, dev->internal_end_block);
+				"yaffs2_scan_backwards starts  intstartblk %d intendblk %d...",
+				dev->internal_start_block, dev->internal_end_block);
 
 	dev->seq_number = YAFFS_LOWEST_SEQUENCE_NUMBER;
 
 	block_index =
 		kmalloc(n_blocks * sizeof(struct yaffs_block_index), GFP_NOFS);
 
-	if (!block_index) {
+	if (!block_index)
+	{
 		block_index =
-		    vmalloc(n_blocks * sizeof(struct yaffs_block_index));
+			vmalloc(n_blocks * sizeof(struct yaffs_block_index));
 		alt_block_index = 1;
 	}
 
-	if (!block_index) {
+	if (!block_index)
+	{
 		yaffs_trace(YAFFS_TRACE_SCAN,
-			"yaffs2_scan_backwards() could not allocate block index!"
-			);
+					"yaffs2_scan_backwards() could not allocate block index!");
 		return YAFFS_FAIL;
 	}
 
@@ -1572,7 +1668,8 @@ int yaffs2_scan_backwards(struct yaffs_dev *dev)
 	/* Scan all the blocks to determine their state */
 	bi = dev->block_info;
 	for (blk = dev->internal_start_block; blk <= dev->internal_end_block;
-	     blk++) {
+		 blk++)
+	{
 		yaffs_clear_chunk_bits(dev, blk);
 		bi->pages_in_use = 0;
 		bi->soft_del_pages = 0;
@@ -1588,34 +1685,43 @@ int yaffs2_scan_backwards(struct yaffs_dev *dev)
 			bi->block_state = YAFFS_BLOCK_STATE_DEAD;
 
 		yaffs_trace(YAFFS_TRACE_SCAN_DEBUG,
-			"Block scanning block %d state %d seq %d",
-			blk, bi->block_state, seq_number);
+					"Block scanning block %d state %d seq %d",
+					blk, bi->block_state, seq_number);
 
-		if (bi->block_state == YAFFS_BLOCK_STATE_CHECKPOINT) {
+		if (bi->block_state == YAFFS_BLOCK_STATE_CHECKPOINT)
+		{
 			dev->blocks_in_checkpt++;
-
-		} else if (bi->block_state == YAFFS_BLOCK_STATE_DEAD) {
+		}
+		else if (bi->block_state == YAFFS_BLOCK_STATE_DEAD)
+		{
 			yaffs_trace(YAFFS_TRACE_BAD_BLOCKS,
-				"block %d is bad", blk);
-		} else if (bi->block_state == YAFFS_BLOCK_STATE_EMPTY) {
+						"block %d is bad", blk);
+		}
+		else if (bi->block_state == YAFFS_BLOCK_STATE_EMPTY)
+		{
 			yaffs_trace(YAFFS_TRACE_SCAN_DEBUG, "Block empty ");
 			dev->n_erased_blocks++;
 			dev->n_free_chunks += dev->param.chunks_per_block;
-		} else if (bi->block_state ==
-				YAFFS_BLOCK_STATE_NEEDS_SCAN) {
+		}
+		else if (bi->block_state ==
+				 YAFFS_BLOCK_STATE_NEEDS_SCAN)
+		{
 			/* Determine the highest sequence number */
 			if (seq_number >= YAFFS_LOWEST_SEQUENCE_NUMBER &&
-			    seq_number < YAFFS_HIGHEST_SEQUENCE_NUMBER) {
+				seq_number < YAFFS_HIGHEST_SEQUENCE_NUMBER)
+			{
 				block_index[n_to_scan].seq = seq_number;
 				block_index[n_to_scan].block = blk;
 				n_to_scan++;
 				if (seq_number >= dev->seq_number)
 					dev->seq_number = seq_number;
-			} else {
+			}
+			else
+			{
 				/* TODO: Nasty sequence number! */
 				yaffs_trace(YAFFS_TRACE_SCAN,
-					"Block scanning block %d has bad sequence number %d",
-					blk, seq_number);
+							"Block scanning block %d has bad sequence number %d",
+							blk, seq_number);
 			}
 		}
 		bi++;
@@ -1627,7 +1733,7 @@ int yaffs2_scan_backwards(struct yaffs_dev *dev)
 
 	/* Sort the blocks by sequence number */
 	sort(block_index, n_to_scan, sizeof(struct yaffs_block_index),
-		   yaffs2_ybicmp, NULL);
+		 yaffs2_ybicmp, NULL);
 
 	cond_resched();
 
@@ -1640,8 +1746,9 @@ int yaffs2_scan_backwards(struct yaffs_dev *dev)
 
 	/* For each block.... backwards */
 	for (block_iter = end_iter;
-	     !alloc_failed && block_iter >= start_iter;
-	     block_iter--) {
+		 !alloc_failed && block_iter >= start_iter;
+		 block_iter--)
+	{
 		/* Cooperative multitasking! This loop can run for so
 		   long that watchdog timers expire. */
 		cond_resched();
@@ -1660,21 +1767,23 @@ int yaffs2_scan_backwards(struct yaffs_dev *dev)
 			c = dev->param.chunks_per_block - 1;
 
 		for (/* c is already initialised */;
-		     !alloc_failed && c >= 0 &&
-		     (bi->block_state == YAFFS_BLOCK_STATE_NEEDS_SCAN ||
-		      bi->block_state == YAFFS_BLOCK_STATE_ALLOCATING);
-		      c--) {
+			 !alloc_failed && c >= 0 &&
+			 (bi->block_state == YAFFS_BLOCK_STATE_NEEDS_SCAN ||
+			  bi->block_state == YAFFS_BLOCK_STATE_ALLOCATING);
+			 c--)
+		{
 			/* Scan backwards...
 			 * Read the tags and decide what to do
 			 */
 			if (yaffs2_scan_chunk(dev, bi, blk, c,
-					&found_chunks, chunk_data,
-					&hard_list, summary_available) ==
-					YAFFS_FAIL)
+								  &found_chunks, chunk_data,
+								  &hard_list, summary_available) ==
+				YAFFS_FAIL)
 				alloc_failed = 1;
 		}
 
-		if (bi->block_state == YAFFS_BLOCK_STATE_NEEDS_SCAN) {
+		if (bi->block_state == YAFFS_BLOCK_STATE_NEEDS_SCAN)
+		{
 			/* If we got this far while scanning, then the block
 			 * is fully allocated. */
 			bi->block_state = YAFFS_BLOCK_STATE_FULL;
@@ -1682,8 +1791,9 @@ int yaffs2_scan_backwards(struct yaffs_dev *dev)
 
 		/* Now let's see if it was dirty */
 		if (bi->pages_in_use == 0 &&
-		    !bi->has_shrink_hdr &&
-		    bi->block_state == YAFFS_BLOCK_STATE_FULL) {
+			!bi->has_shrink_hdr &&
+			bi->block_state == YAFFS_BLOCK_STATE_FULL)
+		{
 			yaffs_block_became_dirty(dev, blk);
 		}
 	}

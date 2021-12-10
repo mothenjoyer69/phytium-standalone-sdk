@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-05-27 13:30:03
- * @LastEditTime: 2021-09-09 11:40:08
+ * @LastEditTime: 2021-11-16 18:58:40
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -26,21 +26,21 @@ extern "C"
 #define FT_COMPONENT_IS_READY 0x11111111U
 #define FT_COMPONENT_IS_STARTED 0x22222222U
 
-    typedef uint8_t u8;            // unsigned 8-bit
-    typedef char s8;               // signed 8-bit
-    typedef uint16_t u16;          // unsigned 16-bit
-    typedef short s16;             // signed 16-bit
-    typedef uint32_t u32;          // unsigned 32-bit
-    typedef int32_t s32;              // signed 32-bit
-    typedef uint64_t u64;          // unsigned 64-bit
-    typedef int64_t s64;           // unsigned
-    typedef float f32;             // 32-bit floating point
-    typedef double f64;            // 64-bit double precision FP
-    typedef unsigned long boolean; // boolean
+    typedef uint8_t u8;            /* unsigned 8-bit */
+    typedef char s8;               /* signed 8-bit */
+    typedef uint16_t u16;          /* unsigned 16-bit */
+    typedef short s16;             /* signed 16-bit */
+    typedef uint32_t u32;          /* unsigned 32-bit */
+    typedef int32_t s32;           /* signed 32-bit */
+    typedef uint64_t u64;          /* unsigned 64-bit */
+    typedef int64_t s64;           /* unsigned */
+    typedef float f32;             /* 32-bit floating point */
+    typedef double f64;            /* 64-bit double precision FP */
+    typedef unsigned long boolean; /* boolean */
     typedef uint64_t _time_t;
     typedef size_t fsize_t;
 
-    typedef intptr_t intptr;
+    typedef intptr_t intptr; /* intptr_t是为了跨平台，其长度总是所在平台的位数，所以用来存放地址。 */
     typedef uintptr_t uintptr;
     typedef ptrdiff_t ptrdiff;
 

@@ -19,7 +19,6 @@
 
 */
 
-
 /***************************** Include Files *********************************/
 
 #include "ft_io.h"
@@ -34,11 +33,11 @@
 
 /***************** Macros (Inline Functions) Definitions *********************/
 #define FI2C_DEBUG_TAG "I2C_MASTER"
-#define FI2C_ERROR(format, ...)   FT_DEBUG_PRINT_E(FI2C_DEBUG_TAG, format, ##__VA_ARGS__)
-#define FI2C_INFO(format, ...)    FT_DEBUG_PRINT_I(FI2C_DEBUG_TAG, format, ##__VA_ARGS__)
-#define FI2C_DEBUG(format, ...)   FT_DEBUG_PRINT_D(FI2C_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FI2C_ERROR(format, ...) FT_DEBUG_PRINT_E(FI2C_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FI2C_INFO(format, ...) FT_DEBUG_PRINT_I(FI2C_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FI2C_DEBUG(format, ...) FT_DEBUG_PRINT_D(FI2C_DEBUG_TAG, format, ##__VA_ARGS__)
 
-#define FI2C_TIMEOUT               500
+#define FI2C_TIMEOUT 500
 
 /************************** Function Prototypes ******************************/
 
@@ -65,23 +64,23 @@ static FError FI2cMasterStartTrans(FI2c *instance_p, u32 inchip_addr)
 
     ret = FI2cSetTar(base_addr, instance_p->config.slave_addr);
     if (FI2C_SUCCESS != ret)
-        return ret;  
+        return ret;
 
     while (addr_len)
     {
         ret = FI2cWaitStatus(base_addr, FI2C_STATUS_TFNF);
         if (FI2C_SUCCESS != ret)
-            break; 
+            break;
 
-        if (FI2C_GET_STATUS(base_addr) & FI2C_STATUS_TFNF) 
+        if (FI2C_GET_STATUS(base_addr) & FI2C_STATUS_TFNF)
         {
             addr_len--;
-            FI2C_WRITE_REG32(base_addr,  FI2C_DATA_CMD_OFFSET, 
-                            (inchip_addr >> (addr_len * BITS_PER_BYTE)) & FI2C_DATA_MASK);
+            FI2C_WRITE_REG32(base_addr, FI2C_DATA_CMD_OFFSET,
+                             (inchip_addr >> (addr_len * BITS_PER_BYTE)) & FI2C_DATA_MASK);
         }
     }
 
-    return ret;       
+    return ret;
 }
 
 /**
@@ -98,8 +97,8 @@ static FError FI2cMasterStopTrans(FI2c *instance_p)
     u32 reg_val;
     u32 timeout = 0;
 
-    FI2C_INFO("GET MASTER STOP, stat: 0x%x, 0x%x", FI2C_READ_INTR_STAT(base_addr), 
-                FI2C_READ_RAW_INTR_STAT(base_addr)); 
+    FI2C_INFO("GET MASTER STOP, stat: 0x%x, 0x%x", FI2C_READ_INTR_STAT(base_addr),
+              FI2C_READ_RAW_INTR_STAT(base_addr));
 
     while (TRUE)
     {
@@ -111,7 +110,7 @@ static FError FI2cMasterStopTrans(FI2c *instance_p)
         else if (FI2C_TIMEOUT < ++timeout)
         {
             break; /* wait timeout, but no error code ret */
-        }        
+        }
     }
 
     ret = FI2cWaitBusBusy(base_addr);
@@ -159,25 +158,25 @@ FError FI2cMasterReadPoll(FI2c *instance_p, u32 inchip_addr, u8 *buf_p, int buf_
 
     while (buf_idx)
     {
-		rx_limit = 8 - FI2C_READ_REG32(base_addr, FI2C_RXFLR_OFFSET);
-        tx_limit = 8 - FI2C_READ_REG32(base_addr, FI2C_TXFLR_OFFSET); 
+        rx_limit = 8 - FI2C_READ_REG32(base_addr, FI2C_RXFLR_OFFSET);
+        tx_limit = 8 - FI2C_READ_REG32(base_addr, FI2C_TXFLR_OFFSET);
 
         if (rx_limit > 0 && tx_limit > 0 && trans > 0) /* trans one byte if fifo has room */
         {
-			if(trans == 1)
-			{
-                reg_val = FI2C_DATA_CMD_READ | FI2C_DATA_CMD_STOP ;
+            if (trans == 1)
+            {
+                reg_val = FI2C_DATA_CMD_READ | FI2C_DATA_CMD_STOP;
             }
-			else
-			{
+            else
+            {
                 reg_val = FI2C_DATA_CMD_READ;
             }
             FI2C_WRITE_REG32(base_addr, FI2C_DATA_CMD_OFFSET, reg_val);
 
             trans--;
-			rx_limit--;            
-        }       
-    
+            rx_limit--;
+        }
+
         if (FI2C_GET_STATUS(base_addr) & FI2C_STATUS_RFNE)
         {
             /* trans one byte */
@@ -192,7 +191,7 @@ FError FI2cMasterReadPoll(FI2c *instance_p, u32 inchip_addr, u8 *buf_p, int buf_
             break;
         }
 
-        fsleep_millisec(2); //wait 2 ms, critical  
+        fsleep_millisec(2); /*wait 2 ms, critical*/
     }
 
     if (FI2C_SUCCESS == ret)
@@ -244,27 +243,27 @@ FError FI2cMasterWritePoll(FI2c *instance_p, u32 inchip_addr, const u8 *buf_p, s
         {
             if (1 == buf_idx)
             {
-                reg_val = (FI2C_DATA_MASK & *buf_p) | 
-                            FI2C_DATA_CMD_WRITE | 
-                            FI2C_DATA_CMD_STOP;
+                reg_val = (FI2C_DATA_MASK & *buf_p) |
+                          FI2C_DATA_CMD_WRITE |
+                          FI2C_DATA_CMD_STOP;
                 FI2C_INFO("Write Stop Singal");
             }
             else
             {
                 reg_val = (FI2C_DATA_MASK & *buf_p) |
-                           FI2C_DATA_CMD_WRITE;                
+                          FI2C_DATA_CMD_WRITE;
             }
             buf_idx--;
 
             FI2C_WRITE_REG32(base_addr, FI2C_DATA_CMD_OFFSET, reg_val);
             buf_p++;
-            trans_timeout = 0;            
+            trans_timeout = 0;
         }
         else if (FI2C_TIMEOUT < ++trans_timeout)
         {
             ret = FI2C_ERR_TIMEOUT;
             FI2C_ERROR("timeout in i2c master write");
-            break;              
+            break;
         }
 
         fsleep_millisec(2); //wait 2 ms

@@ -158,5 +158,6 @@ static inline uint32_t get_host_ocr(float voltage)
 }
 
 void sdmmc_flip_byte_order(uint32_t* response, size_t size);
+void sdmmc_reverse(uint32_t *a, size_t length);
 
-sdmmc_err_t sdmmc_fix_host_flags(sdmmc_card_t* card);
+sdmmc_err_t sdmmc_fix_host_flags(sdmmc_card_t *card);

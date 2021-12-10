@@ -13,10 +13,10 @@
 #include <metal/cpu.h>
 #include <stdio.h>
 
-#define BUS_NAME        "platform"
-#define IPI_DEV_NAME    "ff340000.ipi"
-#define SHM_DEV_NAME    "3ed80000.shm"
-#define TTC_DEV_NAME    "ff110000.timer"
+#define BUS_NAME "platform"
+#define IPI_DEV_NAME "ff340000.ipi"
+#define SHM_DEV_NAME "3ed80000.shm"
+#define TTC_DEV_NAME "ff110000.timer"
 
 /* Apply this snippet to the device tree in an overlay so that
  * Linux userspace can see and use TTC0:
@@ -26,30 +26,29 @@
  * };
  */
 
-
 /* IPI registers offset */
-#define IPI_TRIG_OFFSET 0x0  /* IPI trigger reg offset */
-#define IPI_OBS_OFFSET  0x4  /* IPI observation reg offset */
-#define IPI_ISR_OFFSET  0x10 /* IPI interrupt status reg offset */
-#define IPI_IMR_OFFSET  0x14 /* IPI interrupt mask reg offset */
-#define IPI_IER_OFFSET  0x18 /* IPI interrupt enable reg offset */
-#define IPI_IDR_OFFSET  0x1C /* IPI interrup disable reg offset */
+#define IPI_TRIG_OFFSET 0x0 /* IPI trigger reg offset */
+#define IPI_OBS_OFFSET 0x4	/* IPI observation reg offset */
+#define IPI_ISR_OFFSET 0x10 /* IPI interrupt status reg offset */
+#define IPI_IMR_OFFSET 0x14 /* IPI interrupt mask reg offset */
+#define IPI_IER_OFFSET 0x18 /* IPI interrupt enable reg offset */
+#define IPI_IDR_OFFSET 0x1C /* IPI interrup disable reg offset */
 
-#define IPI_MASK        0x100 /* IPI mask for kick from RPU. */
+#define IPI_MASK 0x100 /* IPI mask for kick from RPU. */
 
 /* TTC counter offsets */
-#define XTTCPS_CLK_CNTRL_OFFSET 0x0  /* TTC counter clock control reg offset */
-#define XTTCPS_CNT_CNTRL_OFFSET 0xC  /* TTC counter control reg offset */
-#define XTTCPS_CNT_VAL_OFFSET   0x18 /* TTC counter val reg offset */
-#define XTTCPS_CNT_OFFSET(ID) ((ID) == 1 ? 0 : 1 << (ID)) /* TTC counter offset
-							     ID is from 1 to 3 */
+#define XTTCPS_CLK_CNTRL_OFFSET 0x0						  /* TTC counter clock control reg offset */
+#define XTTCPS_CNT_CNTRL_OFFSET 0xC						  /* TTC counter control reg offset */
+#define XTTCPS_CNT_VAL_OFFSET 0x18						  /* TTC counter val reg offset */
+#define XTTCPS_CNT_OFFSET(ID) ((ID) == 1 ? 0 : 1 << (ID)) /* TTC counter offset \
+								 ID is from 1 to 3 */
 
 /* TTC counter control masks */
-#define XTTCPS_CNT_CNTRL_RST_MASK  0x10U /* TTC counter control reset mask */
-#define XTTCPS_CNT_CNTRL_DIS_MASK  0x01U /* TTC counter control disable mask */
+#define XTTCPS_CNT_CNTRL_RST_MASK 0x10U /* TTC counter control reset mask */
+#define XTTCPS_CNT_CNTRL_DIS_MASK 0x01U /* TTC counter control disable mask */
 
 #define LPRINTF(format, ...) \
-  printf("CLIENT> " format, ##__VA_ARGS__)
+	printf("CLIENT> " format, ##__VA_ARGS__)
 
 #define LPERROR(format, ...) LPRINTF("ERROR: " format, ##__VA_ARGS__)
 
@@ -150,20 +149,22 @@ int shmem_throughput_demo();
  *
  * @param[in] notified - pointer to the notified variable
  */
-static inline void  wait_for_notified(atomic_int *notified)
+static inline void wait_for_notified(atomic_int *notified)
 {
 	unsigned int flags;
 
-	do {
+	do
+	{
 
 		flags = metal_irq_save_disable();
-		if (!atomic_flag_test_and_set(notified)) {
+		if (!atomic_flag_test_and_set(notified))
+		{
 			metal_irq_restore_enable(flags);
 			break;
 		}
 		metal_cpu_yield();
 		metal_irq_restore_enable(flags);
-	} while(1);
+	} while (1);
 }
 
 /**
@@ -177,7 +178,8 @@ static inline void dump_buffer(void *buf, unsigned int len)
 	unsigned int i;
 	unsigned char *tmp = (unsigned char *)buf;
 
-	for (i = 0; i < len; i++) {
+	for (i = 0; i < len; i++)
+	{
 		printf(" %02x", *(tmp++));
 		if (!(i % 20))
 			printf("\n");

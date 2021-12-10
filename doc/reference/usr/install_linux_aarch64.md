@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-10-19 15:42:42
- * @LastEditTime: 2021-11-01 10:20:17
+ * @LastEditTime: 2021-11-15 11:41:47
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -16,7 +16,7 @@
 
 Linux arm aarch64下通过通过下载SDK开发工具包完成安装，运行脚本`source ./update_sdk_dev.sh`完成安装，安装前请先确认当前设备属于`Linux arm aarch64`
 
-![linux-aarch64](https://images.gitee.com/uploads/images/2021/1019/171438_af96408a_8736513.png "linux-aarch64.png")
+![linux-aarch64](../../fig/is_aarch64.png)
 
 Linux arm aarch64安装包集成了，
 - `gcc-arm-10.3-2021.07-aarch64-aarch64-none-elf.tar.xz`和`gcc-arm-10.3-2021.07-aarch64-arm-none-eabi.tar.xz`,aarch64交叉编译链，SDK安装过程中会被解压到DEV目录的`cross_tool`目录下
@@ -38,7 +38,7 @@ Linux arm aarch64安装包集成了，
 
 - (2). 进入DEV目录，运行`./setup_dev.py`，安装开发环境
 
-![安装开发环境](https://images.gitee.com/uploads/images/2021/1101/100708_6eafde33_8736513.png "安装开发环境.png")
+![安装开发环境](../../fig/setup_aarch64_dev.png)
 
 - (3). 通过git拉取Phytium Standalone SDK的代码，如
 
@@ -53,7 +53,7 @@ cd ./phytium-standalone-sdk
 ./install.py
 ```
 
-![输入图片说明](https://images.gitee.com/uploads/images/2021/1019/173245_586eba17_8736513.png "安装完成.png")
+![输入图片说明](../../fig/install_for_aarch64.png)
 
 - (5). 安装完成后重启系统
 
@@ -79,7 +79,7 @@ echo $STANDALONE_SDK_ROOT
 echo $AARCH32_CROSS_PATH 
 echo $AARCH64_CROSS_PATH 
 ```
-![检查环境变量](https://images.gitee.com/uploads/images/2021/1019/181052_1ceab431_8736513.png "检查环境变量.png")
+![检查环境变量](../../fig/check_env_for_aarch64.png)
 
 - 环境变量打印正确无误，表示**安装成功**
 ## 1.4 卸载开发环境

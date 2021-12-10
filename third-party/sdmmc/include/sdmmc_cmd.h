@@ -269,6 +269,8 @@ sdmmc_err_t sdmmc_io_print_cis_info(uint8_t* buffer, size_t buffer_size, FILE* f
 
 sdmmc_err_t sdmmc_send_cmd_switch(sdmmc_card_t *card);
 
+sdmmc_err_t sdmmc_send_stop_transmission(sdmmc_card_t *card);
+
 #ifdef __cplusplus
 }
 #endif

@@ -23,7 +23,6 @@
 #include "yaffs_fileem2k.h"
 #include "yaffs_packedtags2.h"
 
-
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <fcntl.h>
@@ -35,24 +34,24 @@
 /* #define SIZE_IN_MB 128 */
 
 #define PAGE_DATA_SIZE (2048)
-#define PAGE_SPARE_SIZE  (64)
-#define PAGE_SIZE  (PAGE_DATA_SIZE + PAGE_SPARE_SIZE)
+#define PAGE_SPARE_SIZE (64)
+#define PAGE_SIZE (PAGE_DATA_SIZE + PAGE_SPARE_SIZE)
 #define PAGES_PER_BLOCK (64)
 #define BLOCK_DATA_SIZE (PAGE_DATA_SIZE * PAGES_PER_BLOCK)
 #define BLOCK_SIZE (PAGES_PER_BLOCK * (PAGE_SIZE))
-#define BLOCKS_PER_MB ((1024*1024)/BLOCK_DATA_SIZE)
+#define BLOCKS_PER_MB ((1024 * 1024) / BLOCK_DATA_SIZE)
 #define SIZE_IN_BLOCKS (BLOCKS_PER_MB * SIZE_IN_MB)
 
 #else
 
 #define SIZE_IN_MB 128
 #define PAGE_DATA_SIZE (512)
-#define SPARE_SIZE  (16)
-#define PAGE_SIZE  (PAGE_DATA_SIZE + SPARE_SIZE)
+#define SPARE_SIZE (16)
+#define PAGE_SIZE (PAGE_DATA_SIZE + SPARE_SIZE)
 #define PAGES_PER_BLOCK (32)
 #define BLOCK_DATA_SIZE (PAGE_SIZE * PAGES_PER_BLOCK)
 #define BLOCK_SIZE (PAGES_PER_BLOCK * (PAGE_SIZE))
-#define BLOCKS_PER_MB ((1024*1024)/BLOCK_DATA_SIZE)
+#define BLOCKS_PER_MB ((1024 * 1024) / BLOCK_DATA_SIZE)
 #define SIZE_IN_BLOCKS (BLOCKS_PER_MB * SIZE_IN_MB)
 
 #endif
@@ -70,10 +69,8 @@ typedef struct
 
 } yflash_Block;
 
-
-
 #define MAX_HANDLES 20
-#define BLOCKS_PER_HANDLE (32*8)
+#define BLOCKS_PER_HANDLE (32 * 8)
 
 typedef struct
 {
@@ -95,22 +92,22 @@ int ops_multiplier;
 static void yflash2_MaybePowerFail(unsigned int nand_chunk, int failPoint)
 {
 
-   nops_so_far++;
+	nops_so_far++;
 
-
-   remaining_ops--;
-   if(simulate_power_failure &&
-      remaining_ops < 1){
-       printf("Simulated power failure after %d operations\n",nops_so_far);
-       printf("  power failed on nand_chunk %d, at fail point %d\n",
-       			nand_chunk, failPoint);
-    	exit(0);
-  }
+	remaining_ops--;
+	if (simulate_power_failure &&
+		remaining_ops < 1)
+	{
+		printf("Simulated power failure after %d operations\n", nops_so_far);
+		printf("  power failed on nand_chunk %d, at fail point %d\n",
+			   nand_chunk, failPoint);
+		exit(0);
+	}
 }
 
-static char *NToName(char *buf,int n)
+static char *NToName(char *buf, int n)
 {
-	sprintf(buf,"emfile-2k-%d",n);
+	sprintf(buf, "emfile-2k-%d", n);
 	return buf;
 }
 
@@ -122,60 +119,54 @@ static int GetBlockFileHandle(int n)
 	int requiredSize;
 
 	char name[40];
-	NToName(name,n);
+	NToName(name, n);
 	int fSize;
 	int i;
 
-	h =  open(name, O_RDWR | O_CREAT, S_IREAD | S_IWRITE);
-	if(h >= 0){
-		fSize = lseek(h,0,SEEK_END);
+	h = open(name, O_RDWR | O_CREAT, S_IREAD | S_IWRITE);
+	if (h >= 0)
+	{
+		fSize = lseek(h, 0, SEEK_END);
 		requiredSize = BLOCKS_PER_HANDLE * BLOCK_SIZE;
-		if(fSize < requiredSize){
-		   for(i = 0; i < BLOCKS_PER_HANDLE; i++)
-		   	if(write(h,dummyBuffer,BLOCK_SIZE) != BLOCK_SIZE)
-				return -1;
-
+		if (fSize < requiredSize)
+		{
+			for (i = 0; i < BLOCKS_PER_HANDLE; i++)
+				if (write(h, dummyBuffer, BLOCK_SIZE) != BLOCK_SIZE)
+					return -1;
 		}
 	}
 
 	return h;
-
 }
 
-static int  CheckInit(void)
+static int CheckInit(void)
 {
 	static int initialised = 0;
 	int i;
 
 	int blk;
 
-
-	if(initialised)
+	if (initialised)
 	{
 		return YAFFS_OK;
 	}
 
 	initialised = 1;
 
-
 	srand(random_seed);
 	remaining_ops = (rand() % 1000) * 5;
-  	memset(dummyBuffer,0xff,sizeof(dummyBuffer));
-
-
+	memset(dummyBuffer, 0xff, sizeof(dummyBuffer));
 
 	filedisk.nBlocks = SIZE_IN_MB * BLOCKS_PER_MB;
 
-	for(i = 0; i <  MAX_HANDLES; i++)
+	for (i = 0; i < MAX_HANDLES; i++)
 		filedisk.handle[i] = -1;
 
-	for(i = 0,blk = 0; blk < filedisk.nBlocks; blk+=BLOCKS_PER_HANDLE,i++)
+	for (i = 0, blk = 0; blk < filedisk.nBlocks; blk += BLOCKS_PER_HANDLE, i++)
 		filedisk.handle[i] = GetBlockFileHandle(i);
-
 
 	return 1;
 }
-
 
 int yflash2_GetNumberOfBlocks(void)
 {
@@ -184,80 +175,83 @@ int yflash2_GetNumberOfBlocks(void)
 	return filedisk.nBlocks;
 }
 
-
 int yaffs_check_all_ff(const u8 *ptr, int n)
 {
-	while(n)
+	while (n)
 	{
 		n--;
-		if(*ptr!=0xFF) return 0;
+		if (*ptr != 0xFF)
+			return 0;
 		ptr++;
 	}
 	return 1;
 }
 
-
 static int yflash2_WriteChunk(struct yaffs_dev *dev, int nand_chunk,
-				   const u8 *data, int data_len,
-				   const u8 *oob, int oob_len)
+							  const u8 *data, int data_len,
+							  const u8 *oob, int oob_len)
 {
 	int retval = YAFFS_OK;
 	int pos;
 	int h;
 	int nwritten;
 
-	(void) dev;
+	(void)dev;
 
-	if (data && data_len) {
+	if (data && data_len)
+	{
 		pos = (nand_chunk % (PAGES_PER_BLOCK * BLOCKS_PER_HANDLE)) * PAGE_SIZE;
 		h = filedisk.handle[(nand_chunk / (PAGES_PER_BLOCK * BLOCKS_PER_HANDLE))];
-		lseek(h,pos,SEEK_SET);
-		nwritten = write(h,data,data_len);
-		if(nwritten != data_len)
+		lseek(h, pos, SEEK_SET);
+		nwritten = write(h, data, data_len);
+		if (nwritten != data_len)
 			retval = YAFFS_FAIL;
 	}
 
-	if (oob && oob_len) {
+	if (oob && oob_len)
+	{
 		pos = (nand_chunk % (PAGES_PER_BLOCK * BLOCKS_PER_HANDLE)) * PAGE_SIZE + PAGE_DATA_SIZE;
 		h = filedisk.handle[(nand_chunk / (PAGES_PER_BLOCK * BLOCKS_PER_HANDLE))];
-		lseek(h,pos,SEEK_SET);
-		nwritten = write(h,oob,oob_len);
-		if(nwritten != oob_len)
+		lseek(h, pos, SEEK_SET);
+		nwritten = write(h, oob, oob_len);
+		if (nwritten != oob_len)
 			retval = YAFFS_FAIL;
 	}
 
-	yflash2_MaybePowerFail(nand_chunk,3);
+	yflash2_MaybePowerFail(nand_chunk, 3);
 
 	return retval;
 }
 
 static int yflash2_ReadChunk(struct yaffs_dev *dev, int nand_chunk,
-				   u8 *data, int data_len,
-				   u8 *oob, int oob_len,
-				   enum yaffs_ecc_result *ecc_result)
+							 u8 *data, int data_len,
+							 u8 *oob, int oob_len,
+							 enum yaffs_ecc_result *ecc_result)
 {
 	int retval = YAFFS_OK;
 	int pos;
 	int h;
 	int nread;
 
-	(void) dev;
+	(void)dev;
 
-	if (data && data_len) {
+	if (data && data_len)
+	{
 		pos = (nand_chunk % (PAGES_PER_BLOCK * BLOCKS_PER_HANDLE)) * PAGE_SIZE;
 		h = filedisk.handle[(nand_chunk / (PAGES_PER_BLOCK * BLOCKS_PER_HANDLE))];
-		lseek(h,pos,SEEK_SET);
-		nread = read(h,data,data_len);
-		if(nread != data_len)
+		lseek(h, pos, SEEK_SET);
+		nread = read(h, data, data_len);
+		if (nread != data_len)
 			retval = YAFFS_FAIL;
 	}
 
-	if (oob && oob_len) {
+	if (oob && oob_len)
+	{
 		pos = (nand_chunk % (PAGES_PER_BLOCK * BLOCKS_PER_HANDLE)) * PAGE_SIZE + PAGE_DATA_SIZE;
 		h = filedisk.handle[(nand_chunk / (PAGES_PER_BLOCK * BLOCKS_PER_HANDLE))];
-		lseek(h,pos,SEEK_SET);
-		nread = read(h,oob,oob_len);
-		if(nread != oob_len)
+		lseek(h, pos, SEEK_SET);
+		nread = read(h, oob, oob_len);
+		if (nread != oob_len)
 			retval = YAFFS_FAIL;
 	}
 
@@ -274,9 +268,9 @@ static int yflash2_EraseBlock(struct yaffs_dev *dev, int block_no)
 
 	CheckInit();
 
-	if(block_no < 0 || block_no >= filedisk.nBlocks)
+	if (block_no < 0 || block_no >= filedisk.nBlocks)
 	{
-		yaffs_trace(YAFFS_TRACE_ALWAYS,"Attempt to erase non-existant block %d",block_no);
+		yaffs_trace(YAFFS_TRACE_ALWAYS, "Attempt to erase non-existant block %d", block_no);
 		return YAFFS_FAIL;
 	}
 	else
@@ -285,14 +279,13 @@ static int yflash2_EraseBlock(struct yaffs_dev *dev, int block_no)
 		u8 pg[PAGE_SIZE];
 		int syz = PAGE_SIZE;
 
-		memset(pg,0xff,syz);
+		memset(pg, 0xff, syz);
 
-
-		h = filedisk.handle[(block_no / ( BLOCKS_PER_HANDLE))];
-		lseek(h,((block_no % BLOCKS_PER_HANDLE) * dev->param.chunks_per_block) * PAGE_SIZE,SEEK_SET);
-		for(i = 0; i < dev->param.chunks_per_block; i++)
+		h = filedisk.handle[(block_no / (BLOCKS_PER_HANDLE))];
+		lseek(h, ((block_no % BLOCKS_PER_HANDLE) * dev->param.chunks_per_block) * PAGE_SIZE, SEEK_SET);
+		for (i = 0; i < dev->param.chunks_per_block; i++)
 		{
-			write(h,pg,PAGE_SIZE);
+			write(h, pg, PAGE_SIZE);
 		}
 
 		return YAFFS_OK;
@@ -308,29 +301,28 @@ static int yflash2_MarkBad(struct yaffs_dev *dev, int block_no)
 
 	CheckInit();
 
-	memset(&pt,0,sizeof(pt));
-	h = filedisk.handle[(block_no / ( BLOCKS_PER_HANDLE))];
-	lseek(h,((block_no % BLOCKS_PER_HANDLE) * dev->param.chunks_per_block) * PAGE_SIZE + PAGE_DATA_SIZE,SEEK_SET);
-	written = write(h,&pt,sizeof(pt));
+	memset(&pt, 0, sizeof(pt));
+	h = filedisk.handle[(block_no / (BLOCKS_PER_HANDLE))];
+	lseek(h, ((block_no % BLOCKS_PER_HANDLE) * dev->param.chunks_per_block) * PAGE_SIZE + PAGE_DATA_SIZE, SEEK_SET);
+	written = write(h, &pt, sizeof(pt));
 
-	if(written != sizeof(pt))
+	if (written != sizeof(pt))
 		return YAFFS_FAIL;
 
 	return YAFFS_OK;
-
 }
 
 static int yflash2_CheckBad(struct yaffs_dev *dev, int block_no)
 {
-	(void) dev;
-	(void) block_no;
+	(void)dev;
+	(void)block_no;
 
 	return YAFFS_OK;
 }
 
 static int yflash2_Initialise(struct yaffs_dev *dev)
 {
-	(void) dev;
+	(void)dev;
 
 	CheckInit();
 
@@ -345,14 +337,15 @@ struct yaffs_dev *yflash2_install_drv(const char *name)
 
 	dev = malloc(sizeof(*dev));
 
-	if(!dev)
+	if (!dev)
 		return NULL;
 
 	memset(dev, 0, sizeof(*dev));
 
 	dev->param.name = strdup(name);
 
-	if(!dev->param.name) {
+	if (!dev->param.name)
+	{
 		free(dev);
 		return NULL;
 	}
@@ -371,12 +364,12 @@ struct yaffs_dev *yflash2_install_drv(const char *name)
 	param->total_bytes_per_chunk = 2048;
 	param->chunks_per_block = 64;
 	param->start_block = 0;
-	param->end_block = yflash2_GetNumberOfBlocks()-1;
+	param->end_block = yflash2_GetNumberOfBlocks() - 1;
 	param->is_yaffs2 = 1;
-	param->use_nand_ecc=1;
+	param->use_nand_ecc = 1;
 
 	param->n_reserved_blocks = 5;
-	param->wide_tnodes_disabled=0;
+	param->wide_tnodes_disabled = 0;
 	param->refresh_period = 1000;
 	param->n_caches = 10; // Use caches
 

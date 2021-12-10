@@ -55,40 +55,41 @@
 #include "netif/ppp/lcp.h"
 #include "netif/ppp/tdb.h"
 
-bool endpoint_specified;	/* user gave explicit endpoint discriminator */
-char *bundle_id;		/* identifier for our bundle */
-char *blinks_id;		/* key for the list of links */
-bool doing_multilink;		/* multilink was enabled and agreed to */
-bool multilink_master;		/* we own the multilink bundle */
+bool endpoint_specified; /* user gave explicit endpoint discriminator */
+char *bundle_id;		 /* identifier for our bundle */
+char *blinks_id;		 /* key for the list of links */
+bool doing_multilink;	 /* multilink was enabled and agreed to */
+bool multilink_master;	 /* we own the multilink bundle */
 
 extern TDB_CONTEXT *pppdb;
 extern char db_key[];
 
-static void make_bundle_links (int append);
-static void remove_bundle_link (void);
-static void iterate_bundle_links (void (*func) (char *));
+static void make_bundle_links(int append);
+static void remove_bundle_link(void);
+static void iterate_bundle_links(void (*func)(char *));
 
-static int get_default_epdisc (struct epdisc *);
-static int parse_num (char *str, const char *key, int *valp);
-static int owns_unit (TDB_DATA pid, int unit);
+static int get_default_epdisc(struct epdisc *);
+static int parse_num(char *str, const char *key, int *valp);
+static int owns_unit(TDB_DATA pid, int unit);
 
-#define set_ip_epdisc(ep, addr) do {	\
-	ep->length = 4;			\
-	ep->value[0] = addr >> 24;	\
-	ep->value[1] = addr >> 16;	\
-	ep->value[2] = addr >> 8;	\
-	ep->value[3] = addr;		\
-} while (0)
+#define set_ip_epdisc(ep, addr)    \
+	do                             \
+	{                              \
+		ep->length = 4;            \
+		ep->value[0] = addr >> 24; \
+		ep->value[1] = addr >> 16; \
+		ep->value[2] = addr >> 8;  \
+		ep->value[3] = addr;       \
+	} while (0)
 
-#define LOCAL_IP_ADDR(addr)						  \
-	(((addr) & 0xff000000) == 0x0a000000		/* 10.x.x.x */	  \
-	 || ((addr) & 0xfff00000) == 0xac100000		/* 172.16.x.x */  \
-	 || ((addr) & 0xffff0000) == 0xc0a80000)	/* 192.168.x.x */
+#define LOCAL_IP_ADDR(addr)                                 \
+	(((addr)&0xff000000) == 0x0a000000	   /* 10.x.x.x */   \
+	 || ((addr)&0xfff00000) == 0xac100000  /* 172.16.x.x */ \
+	 || ((addr)&0xffff0000) == 0xc0a80000) /* 192.168.x.x */
 
-#define process_exists(n)	(kill((n), 0) == 0 || errno != ESRCH)
+#define process_exists(n) (kill((n), 0) == 0 || errno != ESRCH)
 
-void
-mp_check_options()
+void mp_check_options()
 {
 	lcp_options *wo = &lcp_wantoptions[0];
 	lcp_options *ao = &lcp_allowoptions[0];
@@ -97,7 +98,8 @@ mp_check_options()
 	if (!multilink)
 		return;
 	/* if we're doing multilink, we have to negotiate MRRU */
-	if (!wo->neg_mrru) {
+	if (!wo->neg_mrru)
+	{
 		/* mrru not specified, default to mru */
 		wo->mrru = wo->mru;
 		wo->neg_mrru = 1;
@@ -105,7 +107,8 @@ mp_check_options()
 	ao->mrru = ao->mru;
 	ao->neg_mrru = 1;
 
-	if (!wo->neg_endpoint && !noendpoint) {
+	if (!wo->neg_endpoint && !noendpoint)
+	{
 		/* get a default endpoint value */
 		wo->neg_endpoint = get_default_epdisc(&wo->endpoint);
 	}
@@ -115,8 +118,7 @@ mp_check_options()
  * Make a new bundle or join us to an existing bundle
  * if we are doing multilink.
  */
-int
-mp_join_bundle()
+int mp_join_bundle()
 {
 	lcp_options *go = &lcp_gotoptions[0];
 	lcp_options *ho = &lcp_hisoptions[0];
@@ -126,9 +128,11 @@ mp_join_bundle()
 	char *p;
 	TDB_DATA key, pid, rec;
 
-	if (doing_multilink) {
+	if (doing_multilink)
+	{
 		/* have previously joined a bundle */
-		if (!go->neg_mrru || !ho->neg_mrru) {
+		if (!go->neg_mrru || !ho->neg_mrru)
+		{
 			notice("oops, didn't get multilink on renegotiation");
 			lcp_close(pcb, "multilink required");
 			return 0;
@@ -138,14 +142,16 @@ mp_join_bundle()
 		return 0;
 	}
 
-	if (!go->neg_mrru || !ho->neg_mrru) {
+	if (!go->neg_mrru || !ho->neg_mrru)
+	{
 		/* not doing multilink */
 		if (go->neg_mrru)
 			notice("oops, multilink negotiated only for receive");
-		mtu = ho->neg_mru? ho->mru: PPP_MRU;
+		mtu = ho->neg_mru ? ho->mru : PPP_MRU;
 		if (mtu > ao->mru)
 			mtu = ao->mru;
-		if (demand) {
+		if (demand)
+		{
 			/* already have a bundle */
 			cfg_bundle(0, 0, 0, 0);
 			netif_set_mtu(pcb, mtu);
@@ -175,14 +181,14 @@ mp_join_bundle()
 		novm("bundle identifier");
 
 	p = bundle_id;
-	p += slprintf(p, l-1, "BUNDLE=\"%q\"", peer_authname);
+	p += slprintf(p, l - 1, "BUNDLE=\"%q\"", peer_authname);
 	if (ho->neg_endpoint || bundle_name)
 		*p++ = '/';
 	if (ho->neg_endpoint)
-		p += slprintf(p, bundle_id+l-p, "%s",
-			      epdisc_to_str(&ho->endpoint));
+		p += slprintf(p, bundle_id + l - p, "%s",
+					  epdisc_to_str(&ho->endpoint));
 	if (bundle_name)
-		p += slprintf(p, bundle_id+l-p, "/%v", bundle_name);
+		p += slprintf(p, bundle_id + l - p, "/%v", bundle_name);
 
 	/* Make the key for the list of links belonging to the bundle */
 	l = p - bundle_id;
@@ -196,7 +202,8 @@ mp_join_bundle()
 	 * and attach the link.
 	 */
 	mtu = LWIP_MIN(ho->mrru, ao->mru);
-	if (demand) {
+	if (demand)
+	{
 		cfg_bundle(go->mrru, ho->mrru, go->neg_ssnhf, ho->neg_ssnhf);
 		netif_set_mtu(pcb, mtu);
 		script_setenv("BUNDLE", bundle_id + 7, 1);
@@ -211,27 +218,29 @@ mp_join_bundle()
 	key.dptr = bundle_id;
 	key.dsize = p - bundle_id;
 	pid = tdb_fetch(pppdb, key);
-	if (pid.dptr != NULL) {
+	if (pid.dptr != NULL)
+	{
 		/* bundle ID exists, see if the pppd record exists */
 		rec = tdb_fetch(pppdb, pid);
-		if (rec.dptr != NULL && rec.dsize > 0) {
+		if (rec.dptr != NULL && rec.dsize > 0)
+		{
 			/* make sure the string is null-terminated */
-			rec.dptr[rec.dsize-1] = 0;
+			rec.dptr[rec.dsize - 1] = 0;
 			/* parse the interface number */
 			parse_num(rec.dptr, "IFNAME=ppp", &unit);
 			/* check the pid value */
-			if (!parse_num(rec.dptr, "PPPD_PID=", &pppd_pid)
-			    || !process_exists(pppd_pid)
-			    || !owns_unit(pid, unit))
+			if (!parse_num(rec.dptr, "PPPD_PID=", &pppd_pid) || !process_exists(pppd_pid) || !owns_unit(pid, unit))
 				unit = -1;
 			free(rec.dptr);
 		}
 		free(pid.dptr);
 	}
 
-	if (unit >= 0) {
+	if (unit >= 0)
+	{
 		/* attach to existing unit */
-		if (bundle_attach(unit)) {
+		if (bundle_attach(unit))
+		{
 			set_ifunit(0);
 			script_setenv("BUNDLE", bundle_id + 7, 0);
 			make_bundle_links(1);
@@ -265,7 +274,8 @@ static void sendhup(char *str)
 {
 	int pid;
 
-	if (parse_num(str, "PPPD_PID=", &pid) && pid != getpid()) {
+	if (parse_num(str, "PPPD_PID=", &pid) && pid != getpid())
+	{
 		if (debug)
 			dbglog("sending SIGHUP to process %d", pid);
 		kill(pid, SIGHUP);
@@ -282,7 +292,8 @@ void mp_bundle_terminated()
 #if PPP_STATS_SUPPORT
 	print_link_stats();
 #endif /* PPP_STATS_SUPPORT */
-	if (!demand) {
+	if (!demand)
+	{
 		remove_pidfiles();
 		script_unsetenv("IFNAME");
 	}
@@ -312,11 +323,14 @@ static void make_bundle_links(int append)
 	key.dsize = strlen(blinks_id);
 	slprintf(entry, sizeof(entry), "%s;", db_key);
 	p = entry;
-	if (append) {
+	if (append)
+	{
 		rec = tdb_fetch(pppdb, key);
-		if (rec.dptr != NULL && rec.dsize > 0) {
-			rec.dptr[rec.dsize-1] = 0;
-			if (strstr(rec.dptr, db_key) != NULL) {
+		if (rec.dptr != NULL && rec.dsize > 0)
+		{
+			rec.dptr[rec.dsize - 1] = 0;
+			if (strstr(rec.dptr, db_key) != NULL)
+			{
 				/* already in there? strange */
 				warn("link entry already exists in tdb");
 				return;
@@ -326,7 +340,9 @@ static void make_bundle_links(int append)
 			if (p == NULL)
 				novm("bundle link list");
 			slprintf(p, l, "%s%s", rec.dptr, entry);
-		} else {
+		}
+		else
+		{
 			warn("bundle link list not found");
 		}
 		if (rec.dptr != NULL)
@@ -336,7 +352,7 @@ static void make_bundle_links(int append)
 	rec.dsize = strlen(p) + 1;
 	if (tdb_store(pppdb, key, rec, TDB_REPLACE))
 		error("couldn't %s bundle link list",
-		      append? "update": "create");
+			  append ? "update" : "create");
 	if (p != entry)
 		free(p);
 }
@@ -353,14 +369,16 @@ static void remove_bundle_link()
 	slprintf(entry, sizeof(entry), "%s;", db_key);
 
 	rec = tdb_fetch(pppdb, key);
-	if (rec.dptr == NULL || rec.dsize <= 0) {
+	if (rec.dptr == NULL || rec.dsize <= 0)
+	{
 		if (rec.dptr != NULL)
 			free(rec.dptr);
 		return;
 	}
-	rec.dptr[rec.dsize-1] = 0;
+	rec.dptr[rec.dsize - 1] = 0;
 	p = strstr(rec.dptr, entry);
-	if (p != NULL) {
+	if (p != NULL)
+	{
 		q = p + strlen(entry);
 		l = strlen(q) + 1;
 		memmove(p, q, l);
@@ -379,21 +397,24 @@ static void iterate_bundle_links(void (*func)(char *))
 	key.dptr = blinks_id;
 	key.dsize = strlen(blinks_id);
 	rec = tdb_fetch(pppdb, key);
-	if (rec.dptr == NULL || rec.dsize <= 0) {
+	if (rec.dptr == NULL || rec.dsize <= 0)
+	{
 		error("bundle link list not found (iterating list)");
 		if (rec.dptr != NULL)
 			free(rec.dptr);
 		return;
 	}
 	p = rec.dptr;
-	p[rec.dsize-1] = 0;
-	while ((q = strchr(p, ';')) != NULL) {
+	p[rec.dsize - 1] = 0;
+	while ((q = strchr(p, ';')) != NULL)
+	{
 		*q = 0;
 		key.dptr = p;
 		key.dsize = q - p;
 		pp = tdb_fetch(pppdb, key);
-		if (pp.dptr != NULL && pp.dsize > 0) {
-			pp.dptr[pp.dsize-1] = 0;
+		if (pp.dptr != NULL && pp.dsize > 0)
+		{
+			pp.dptr[pp.dsize - 1] = 0;
 			func(pp.dptr);
 		}
 		if (pp.dptr != NULL)
@@ -404,19 +425,20 @@ static void iterate_bundle_links(void (*func)(char *))
 }
 
 static int
-parse_num(str, key, valp)
-     char *str;
-     const char *key;
-     int *valp;
+	parse_num(str, key, valp) char *str;
+const char *key;
+int *valp;
 {
 	char *p, *endp;
 	int i;
 
 	p = strstr(str, key);
-	if (p != 0) {
+	if (p != 0)
+	{
 		p += strlen(key);
 		i = strtol(p, &endp, 10);
-		if (endp != p && (*endp == 0 || *endp == ';')) {
+		if (endp != p && (*endp == 0 || *endp == ';'))
+		{
 			*valp = i;
 			return 1;
 		}
@@ -428,9 +450,9 @@ parse_num(str, key, valp)
  * Check whether the pppd identified by `key' still owns ppp unit `unit'.
  */
 static int
-owns_unit(key, unit)
-     TDB_DATA key;
-     int unit;
+	owns_unit(key, unit)
+		TDB_DATA key;
+int unit;
 {
 	char ifkey[32];
 	TDB_DATA kd, vd;
@@ -440,17 +462,16 @@ owns_unit(key, unit)
 	kd.dptr = ifkey;
 	kd.dsize = strlen(ifkey);
 	vd = tdb_fetch(pppdb, kd);
-	if (vd.dptr != NULL) {
-		ret = vd.dsize == key.dsize
-			&& memcmp(vd.dptr, key.dptr, vd.dsize) == 0;
+	if (vd.dptr != NULL)
+	{
+		ret = vd.dsize == key.dsize && memcmp(vd.dptr, key.dptr, vd.dsize) == 0;
 		free(vd.dptr);
 	}
 	return ret;
 }
 
 static int
-get_default_epdisc(ep)
-     struct epdisc *ep;
+	get_default_epdisc(ep) struct epdisc *ep;
 {
 	char *p;
 	struct hostent *hp;
@@ -458,7 +479,8 @@ get_default_epdisc(ep)
 
 	/* First try for an ethernet MAC address */
 	p = get_first_ethernet();
-	if (p != 0 && get_if_hwaddr(ep->value, p) >= 0) {
+	if (p != 0 && get_if_hwaddr(ep->value, p) >= 0)
+	{
 		ep->class = EPD_MAC;
 		ep->length = 6;
 		return 1;
@@ -466,11 +488,14 @@ get_default_epdisc(ep)
 
 	/* see if our hostname corresponds to a reasonable IP address */
 	hp = gethostbyname(hostname);
-	if (hp != NULL) {
+	if (hp != NULL)
+	{
 		addr = *(u32_t *)hp->h_addr;
-		if (!bad_ip_adrs(addr)) {
+		if (!bad_ip_adrs(addr))
+		{
 			addr = lwip_ntohl(addr);
-			if (!LOCAL_IP_ADDR(addr)) {
+			if (!LOCAL_IP_ADDR(addr))
+			{
 				ep->class = EPD_IP;
 				set_ip_epdisc(ep, addr);
 				return 1;
@@ -486,21 +511,20 @@ get_default_epdisc(ep)
  */
 
 static char *endp_class_names[] = {
-    "null", "local", "IP", "MAC", "magic", "phone"
-};
+	"null", "local", "IP", "MAC", "magic", "phone"};
 
 char *
-epdisc_to_str(ep)
-     struct epdisc *ep;
+	epdisc_to_str(ep) struct epdisc *ep;
 {
-	static char str[MAX_ENDP_LEN*3+8];
+	static char str[MAX_ENDP_LEN * 3 + 8];
 	u_char *p = ep->value;
 	int i, mask = 0;
 	char *q, c, c2;
 
 	if (ep->class == EPD_NULL && ep->length == 0)
 		return "null";
-	if (ep->class == EPD_IP && ep->length == 4) {
+	if (ep->class == EPD_IP && ep->length == 4)
+	{
 		u32_t addr;
 
 		GETLONG(addr, p);
@@ -516,13 +540,15 @@ epdisc_to_str(ep)
 		mask = 3;
 	q = str;
 	if (ep->class <= EPD_PHONENUM)
-		q += slprintf(q, sizeof(str)-1, "%s",
-			      endp_class_names[ep->class]);
+		q += slprintf(q, sizeof(str) - 1, "%s",
+					  endp_class_names[ep->class]);
 	else
-		q += slprintf(q, sizeof(str)-1, "%d", ep->class);
+		q += slprintf(q, sizeof(str) - 1, "%d", ep->class);
 	c = ':';
-	for (i = 0; i < ep->length && i < MAX_ENDP_LEN; ++i) {
-		if ((i & mask) == 0) {
+	for (i = 0; i < ep->length && i < MAX_ENDP_LEN; ++i)
+	{
+		if ((i & mask) == 0)
+		{
 			*q++ = c;
 			c = c2;
 		}
@@ -541,29 +567,32 @@ static int hexc_val(int c)
 }
 
 int
-str_to_epdisc(ep, str)
-     struct epdisc *ep;
-     char *str;
+	str_to_epdisc(ep, str) struct epdisc *ep;
+char *str;
 {
 	int i, l;
 	char *p, *endp;
 
-	for (i = EPD_NULL; i <= EPD_PHONENUM; ++i) {
+	for (i = EPD_NULL; i <= EPD_PHONENUM; ++i)
+	{
 		int sl = strlen(endp_class_names[i]);
-		if (strncasecmp(str, endp_class_names[i], sl) == 0) {
+		if (strncasecmp(str, endp_class_names[i], sl) == 0)
+		{
 			str += sl;
 			break;
 		}
 	}
-	if (i > EPD_PHONENUM) {
+	if (i > EPD_PHONENUM)
+	{
 		/* not a class name, try a decimal class number */
 		i = strtol(str, &endp, 10);
 		if (endp == str)
-			return 0;	/* can't parse class number */
+			return 0; /* can't parse class number */
 		str = endp;
 	}
 	ep->class = i;
-	if (*str == 0) {
+	if (*str == 0)
+	{
 		ep->length = 0;
 		return 1;
 	}
@@ -571,7 +600,8 @@ str_to_epdisc(ep, str)
 		return 0;
 	++str;
 
-	if (i == EPD_IP) {
+	if (i == EPD_IP)
+	{
 		u32_t addr;
 		i = parse_dotted_ip(str, &addr);
 		if (i == 0 || str[i] != 0)
@@ -579,13 +609,15 @@ str_to_epdisc(ep, str)
 		set_ip_epdisc(ep, addr);
 		return 1;
 	}
-	if (i == EPD_MAC && get_if_hwaddr(ep->value, str) >= 0) {
+	if (i == EPD_MAC && get_if_hwaddr(ep->value, str) >= 0)
+	{
 		ep->length = 6;
 		return 1;
 	}
 
 	p = str;
-	for (l = 0; l < MAX_ENDP_LEN; ++l) {
+	for (l = 0; l < MAX_ENDP_LEN; ++l)
+	{
 		if (*str == 0)
 			break;
 		if (p <= str)

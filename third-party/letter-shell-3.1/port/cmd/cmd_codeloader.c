@@ -18,44 +18,47 @@ static void LoadElfCmdUsage()
 {
 	printf("usage:\r\n");
 	printf("    loadelf [-p|-s] [address] \r\n");
-    printf("    load ELF image at [address] via program headers (-p)\r\n");
-    printf("    or via section headers (-s)\r\n");
+	printf("    load ELF image at [address] via program headers (-p)\r\n");
+	printf("    or via section headers (-s)\r\n");
 }
 
 static int LoadElfCmdEntry(int argc, char *argv[])
 {
-    unsigned long addr; /* Address of the ELF image */
-	unsigned long rc; /* Return value from user code */
-    unsigned long load_flg = 0;
+	unsigned long addr; /* Address of the ELF image */
+	unsigned long rc;	/* Return value from user code */
+	unsigned long load_flg = 0;
 	char *sload = NULL;
 
-    if(argc < 2)
+	if (argc < 2)
 	{
 		LoadElfCmdUsage();
-        return -1;
+		return -1;
 	}
-	printf("argc is %d  \r\n",argc) ;
+	printf("argc is %d  \r\n", argc);
 	/* Consume 'LoadElf' */
-	argc--; argv++;
+	argc--;
+	argv++;
 
 	/* Check for flag. */
-	if (argc >= 1 && (argv[0][0] == '-' && (argv[0][1] == 'p' || argv[0][1] == 's'))) 
-    {
+	if (argc >= 1 && (argv[0][0] == '-' && (argv[0][1] == 'p' || argv[0][1] == 's')))
+	{
 		sload = argv[0];
 		/* Consume flag. */
-		argc--; argv++;
+		argc--;
+		argv++;
 	}
 
 	/* Check for address. */
-	if (argc >= 1 && strict_strtoul(argv[0], 16, &addr) == 0) 
-    {
+	if (argc >= 1 && strict_strtoul(argv[0], 16, &addr) == 0)
+	{
 		/* Consume address */
-		argc--; argv++;
-	} 
-    else
-    {
-		addr = image_load_addr; 
-    }
+		argc--;
+		argv++;
+	}
+	else
+	{
+		addr = image_load_addr;
+	}
 
 	if (!ElfIsImageValid(addr))
 		return 1;
@@ -65,16 +68,14 @@ static int LoadElfCmdEntry(int argc, char *argv[])
 	else
 		addr = ElfLoadElfImageShdr(addr);
 
-
-	
 	/*
 	 * pass address parameter as argv[0] (aka command name),
 	 * and all remaining args
 	 */
-    printf("## Load application at 0x%08lx ...\n", addr);
+	printf("## Load application at 0x%08lx ...\n", addr);
 
-    return 0;
+	return 0;
 }
 
-SHELL_EXPORT_CMD(SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN), 
-                 loadelf, LoadElfCmdEntry, Load from an ELF image in memory);
+SHELL_EXPORT_CMD(SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN),
+				 loadelf, LoadElfCmdEntry, Load from an ELF image in memory);

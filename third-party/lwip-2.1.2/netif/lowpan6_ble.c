@@ -36,7 +36,6 @@
  * Based on the original 6lowpan implementation of lwIP ( @see 6lowpan.c)
  */
 
-
 /**
  * @defgroup rfc7668if 6LoWPAN over BLE (RFC7668)
  * @ingroup netifs
@@ -64,7 +63,6 @@
  * - support multicast
  * - support neighbor discovery
  */
-
 
 #include "netif/lowpan6_ble.h"
 
@@ -106,8 +104,7 @@ static struct lowpan6_link_addr rfc7668_peer_addr;
  * 
  * @see LWIP_RFC7668_LINUX_WORKAROUND_PUBLIC_ADDRESS
  */
-void
-ble_addr_to_eui64(uint8_t *dst, const uint8_t *src, int public_addr)
+void ble_addr_to_eui64(uint8_t *dst, const uint8_t *src, int public_addr)
 {
   /* according to RFC7668 ch 3.2.2. */
   memcpy(dst, src, 3);
@@ -115,9 +112,12 @@ ble_addr_to_eui64(uint8_t *dst, const uint8_t *src, int public_addr)
   dst[4] = 0xFE;
   memcpy(&dst[5], &src[3], 3);
 #if LWIP_RFC7668_LINUX_WORKAROUND_PUBLIC_ADDRESS
-  if(public_addr) {
+  if (public_addr)
+  {
     dst[0] &= ~0x02;
-  } else {
+  }
+  else
+  {
     dst[0] |= 0x02;
   }
 #else
@@ -135,12 +135,11 @@ ble_addr_to_eui64(uint8_t *dst, const uint8_t *src, int public_addr)
  * @param src IPv6 source
  * 
  */
-void
-eui64_to_ble_addr(uint8_t *dst, const uint8_t *src)
+void eui64_to_ble_addr(uint8_t *dst, const uint8_t *src)
 {
   /* according to RFC7668 ch 3.2.2. */
-  memcpy(dst,src,3);
-  memcpy(&dst[3],&src[5],3);
+  memcpy(dst, src, 3);
+  memcpy(&dst[3], &src[5], 3);
 }
 
 /** Set an address used for stateful compression.
@@ -149,17 +148,23 @@ eui64_to_ble_addr(uint8_t *dst, const uint8_t *src)
 static err_t
 rfc7668_set_addr(struct lowpan6_link_addr *addr, const u8_t *in_addr, size_t in_addr_len, int is_mac_48, int is_public_addr)
 {
-  if ((in_addr == NULL) || (addr == NULL)) {
+  if ((in_addr == NULL) || (addr == NULL))
+  {
     return ERR_VAL;
   }
-  if (is_mac_48) {
-    if (in_addr_len != 6) {
+  if (is_mac_48)
+  {
+    if (in_addr_len != 6)
+    {
       return ERR_VAL;
     }
     addr->addr_len = 8;
     ble_addr_to_eui64(addr->addr, in_addr, is_public_addr);
-  } else {
-    if (in_addr_len != 8) {
+  }
+  else
+  {
+    if (in_addr_len != 8)
+    {
       return ERR_VAL;
     }
     addr->addr_len = 8;
@@ -168,12 +173,10 @@ rfc7668_set_addr(struct lowpan6_link_addr *addr, const u8_t *in_addr, size_t in_
   return ERR_OK;
 }
 
-
 /** Set the local address used for stateful compression.
  * This expects an address of 8 bytes.
  */
-err_t
-rfc7668_set_local_addr_eui64(struct netif *netif, const u8_t *local_addr, size_t local_addr_len)
+err_t rfc7668_set_local_addr_eui64(struct netif *netif, const u8_t *local_addr, size_t local_addr_len)
 {
   /* netif not used for now, the address is stored globally... */
   LWIP_UNUSED_ARG(netif);
@@ -183,8 +186,7 @@ rfc7668_set_local_addr_eui64(struct netif *netif, const u8_t *local_addr, size_t
 /** Set the local address used for stateful compression.
  * This expects an address of 6 bytes.
  */
-err_t
-rfc7668_set_local_addr_mac48(struct netif *netif, const u8_t *local_addr, size_t local_addr_len, int is_public_addr)
+err_t rfc7668_set_local_addr_mac48(struct netif *netif, const u8_t *local_addr, size_t local_addr_len, int is_public_addr)
 {
   /* netif not used for now, the address is stored globally... */
   LWIP_UNUSED_ARG(netif);
@@ -194,8 +196,7 @@ rfc7668_set_local_addr_mac48(struct netif *netif, const u8_t *local_addr, size_t
 /** Set the peer address used for stateful compression.
  * This expects an address of 8 bytes.
  */
-err_t
-rfc7668_set_peer_addr_eui64(struct netif *netif, const u8_t *peer_addr, size_t peer_addr_len)
+err_t rfc7668_set_peer_addr_eui64(struct netif *netif, const u8_t *peer_addr, size_t peer_addr_len)
 {
   /* netif not used for now, the address is stored globally... */
   LWIP_UNUSED_ARG(netif);
@@ -205,8 +206,7 @@ rfc7668_set_peer_addr_eui64(struct netif *netif, const u8_t *peer_addr, size_t p
 /** Set the peer address used for stateful compression.
  * This expects an address of 6 bytes.
  */
-err_t
-rfc7668_set_peer_addr_mac48(struct netif *netif, const u8_t *peer_addr, size_t peer_addr_len, int is_public_addr)
+err_t rfc7668_set_peer_addr_mac48(struct netif *netif, const u8_t *peer_addr, size_t peer_addr_len, int is_public_addr)
 {
   /* netif not used for now, the address is stored globally... */
   LWIP_UNUSED_ARG(netif);
@@ -244,18 +244,20 @@ rfc7668_compress(struct netif *netif, struct pbuf *p)
    * We'll over-allocate it by the bytes saved for header compression.
    */
   p_frag = pbuf_alloc(PBUF_RAW, p->tot_len, PBUF_RAM);
-  if (p_frag == NULL) {
+  if (p_frag == NULL)
+  {
     MIB2_STATS_NETIF_INC(netif, ifoutdiscards);
     return ERR_MEM;
   }
   LWIP_ASSERT("this needs a pbuf in one piece", p_frag->len == p_frag->tot_len);
 
   /* Write IP6 header (with IPHC). */
-  buffer = (u8_t*)p_frag->payload;
+  buffer = (u8_t *)p_frag->payload;
 
   err = lowpan6_compress_headers(netif, (u8_t *)p->payload, p->len, buffer, p_frag->len,
-    &lowpan6_header_len, &hidden_header_len, rfc7668_context, &rfc7668_local_addr, &rfc7668_peer_addr);
-  if (err != ERR_OK) {
+                                 &lowpan6_header_len, &hidden_header_len, rfc7668_context, &rfc7668_local_addr, &rfc7668_peer_addr);
+  if (err != ERR_OK)
+  {
     MIB2_STATS_NETIF_INC(netif, ifoutdiscards);
     pbuf_free(p_frag);
     return err;
@@ -273,16 +275,16 @@ rfc7668_compress(struct netif *netif, struct pbuf *p)
 
   /* send the packet */
   MIB2_STATS_NETIF_ADD(netif, ifoutoctets, p_frag->tot_len);
-  LWIP_DEBUGF(LWIP_LOWPAN6_DEBUG|LWIP_DBG_TRACE, ("rfc7668_output: sending packet %p\n", (void *)p));
+  LWIP_DEBUGF(LWIP_LOWPAN6_DEBUG | LWIP_DBG_TRACE, ("rfc7668_output: sending packet %p\n", (void *)p));
   err = netif->linkoutput(netif, p_frag);
 
   pbuf_free(p_frag);
 
   return err;
-#else /* LWIP_6LOWPAN_IPHC */
+#else  /* LWIP_6LOWPAN_IPHC */
   /* 6LoWPAN over BLE requires IPHC! */
   return ERR_IF;
-#endif/* LWIP_6LOWPAN_IPHC */
+#endif /* LWIP_6LOWPAN_IPHC */
 }
 
 /**
@@ -296,12 +298,12 @@ rfc7668_compress(struct netif *netif, struct pbuf *p)
  *
  * @return ERR_OK (if everything is fine), ERR_ARG (if the context id is out of range), ERR_VAL (if contexts disabled)
  */
-err_t
-rfc7668_set_context(u8_t idx, const ip6_addr_t *context)
+err_t rfc7668_set_context(u8_t idx, const ip6_addr_t *context)
 {
 #if LWIP_6LOWPAN_NUM_CONTEXTS > 0
   /* check if the ID is possible */
-  if (idx >= LWIP_6LOWPAN_NUM_CONTEXTS) {
+  if (idx >= LWIP_6LOWPAN_NUM_CONTEXTS)
+  {
     return ERR_ARG;
   }
   /* copy IPv6 address to context storage */
@@ -324,8 +326,7 @@ rfc7668_set_context(u8_t idx, const ip6_addr_t *context)
  *
  * @return See rfc7668_compress
  */
-err_t
-rfc7668_output(struct netif *netif, struct pbuf *q, const ip6_addr_t *ip6addr)
+err_t rfc7668_output(struct netif *netif, struct pbuf *q, const ip6_addr_t *ip6addr)
 {
   /* dst ip6addr is not used here, we only have one peer */
   LWIP_UNUSED_ARG(ip6addr);
@@ -343,33 +344,38 @@ rfc7668_output(struct netif *netif, struct pbuf *q, const ip6_addr_t *ip6addr)
  * 
  * @return ERR_OK if everything was fine
  */
-err_t
-rfc7668_input(struct pbuf * p, struct netif *netif)
+err_t rfc7668_input(struct pbuf *p, struct netif *netif)
 {
-  u8_t * puc;
+  u8_t *puc;
 
   MIB2_STATS_NETIF_ADD(netif, ifinoctets, p->tot_len);
 
   /* Load first header byte */
-  puc = (u8_t*)p->payload;
-  
+  puc = (u8_t *)p->payload;
+
   /* no IP header compression */
-  if (*puc == 0x41) {
+  if (*puc == 0x41)
+  {
     LWIP_DEBUGF(LWIP_LOWPAN6_DECOMPRESSION_DEBUG, ("Completed packet, removing dispatch: 0x%2x \n", *puc));
     /* This is a complete IPv6 packet, just skip header byte. */
     pbuf_remove_header(p, 1);
-  /* IPHC header compression */
-  } else if ((*puc & 0xe0 )== 0x60) {
+    /* IPHC header compression */
+  }
+  else if ((*puc & 0xe0) == 0x60)
+  {
     LWIP_DEBUGF(LWIP_LOWPAN6_DECOMPRESSION_DEBUG, ("Completed packet, decompress dispatch: 0x%2x \n", *puc));
     /* IPv6 headers are compressed using IPHC. */
     p = lowpan6_decompress(p, 0, rfc7668_context, &rfc7668_peer_addr, &rfc7668_local_addr);
     /* if no pbuf is returned, handle as discarded packet */
-    if (p == NULL) {
+    if (p == NULL)
+    {
       MIB2_STATS_NETIF_INC(netif, ifindiscards);
       return ERR_OK;
     }
-  /* invalid header byte, discard */
-  } else {
+    /* invalid header byte, discard */
+  }
+  else
+  {
     LWIP_DEBUGF(LWIP_LOWPAN6_DECOMPRESSION_DEBUG, ("Completed packet, discarding: 0x%2x \n", *puc));
     MIB2_STATS_NETIF_INC(netif, ifindiscards);
     pbuf_free(p);
@@ -382,11 +388,13 @@ rfc7668_input(struct pbuf * p, struct netif *netif)
   {
     u16_t i;
     LWIP_DEBUGF(LWIP_RFC7668_IP_UNCOMPRESSED_DEBUG, ("IPv6 payload:\n"));
-    for (i = 0; i < p->len; i++) {
-      if ((i%4)==0) {
+    for (i = 0; i < p->len; i++)
+    {
+      if ((i % 4) == 0)
+      {
         LWIP_DEBUGF(LWIP_RFC7668_IP_UNCOMPRESSED_DEBUG, ("\n"));
       }
-      LWIP_DEBUGF(LWIP_RFC7668_IP_UNCOMPRESSED_DEBUG, ("%2X ", *((uint8_t *)p->payload+i)));
+      LWIP_DEBUGF(LWIP_RFC7668_IP_UNCOMPRESSED_DEBUG, ("%2X ", *((uint8_t *)p->payload + i)));
     }
     LWIP_DEBUGF(LWIP_RFC7668_IP_UNCOMPRESSED_DEBUG, ("\np->len: %d\n", p->len));
   }
@@ -406,8 +414,7 @@ rfc7668_input(struct pbuf * p, struct netif *netif)
  * 
  * @return ERR_OK if everything went fine
  */
-err_t
-rfc7668_if_init(struct netif *netif)
+err_t rfc7668_if_init(struct netif *netif)
 {
   netif->name[0] = 'b';
   netif->name[1] = 't';
@@ -436,8 +443,7 @@ rfc7668_if_init(struct netif *netif)
  * 
  * @return see @ref tcpip_inpkt, same return values
  */
-err_t
-tcpip_rfc7668_input(struct pbuf *p, struct netif *inp)
+err_t tcpip_rfc7668_input(struct pbuf *p, struct netif *inp)
 {
   /* send data to upper layer, return the result */
   return tcpip_inpkt(p, inp, rfc7668_input);

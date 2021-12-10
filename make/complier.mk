@@ -20,7 +20,7 @@ export USR_INC_DIR ?= $(PROJECT_DIR)
 APP ?= $(CONFIG_TARGET_NAME)
 
 QUIET ?=@
-OPT_LEVEL ?= 0
+OPT_LEVEL ?=  $(CONFIG_GCC_OPTIMIZE_LEVEL)
 
 # Other switches the user should not normally need to change:
 ifdef CONFIG_TARGET_ARMV8_AARCH32 
@@ -140,6 +140,7 @@ ifdef CONFIG_USE_G_LIBC
 		LDFLAGS += -lgcc  -L $(LIBPATH)
 		INC_DIR	:= $(INC_DIR)  $(CROSS_PATH)/arm-none-eabi/include
 		OBJ_FILES += $(CROSS_PATH)/arm-none-eabi/lib/thumb/v7/nofp/libc.a  \
+					 $(CROSS_PATH)/arm-none-eabi/lib/thumb/v7/nofp/libm.a  \
 		 			 $(CROSS_PATH)/lib/gcc/arm-none-eabi/$(CC_VERSION)/libgcc.a					
 	endif
 endif
@@ -150,6 +151,7 @@ ifdef CONFIG_USE_NEW_LIBC
 		LIBPATH := $(CROSS_PATH)/newlib/arm-none-eabi/newlib
 		INC_DIR	:= $(INC_DIR)  $(CROSS_PATH)/newlib/newlib/libc/include
 		OBJ_FILES += $(CROSS_PATH)/newlib/arm-none-eabi/newlib/libc.a  \
+					 $(CROSS_PATH)/newlib/arm-none-eabi/newlib/libm.a  \
 					 $(CROSS_PATH)/lib/gcc/arm-none-eabi/$(CC_VERSION)/libgcc.a	
 	endif
 
@@ -157,6 +159,7 @@ ifdef CONFIG_USE_NEW_LIBC
 		LIBPATH := $(CROSS_PATH)/newlib/aarch64-none-elf/newlib
 		INC_DIR	:= $(INC_DIR)  $(CROSS_PATH)/newlib/newlib/libc/include
 		OBJ_FILES += $(CROSS_PATH)/newlib/aarch64-none-elf/newlib/libc.a  \
+				     $(CROSS_PATH)/newlib/aarch64-none-elf/newlib/libm.a  \
 					 $(CROSS_PATH)/lib/gcc/aarch64-none-elf/$(CC_VERSION)/libgcc.a			
 	endif
 
@@ -185,7 +188,6 @@ endif
 $(APP): $(OBJ_FILES) linkscript
 	@echo Linking $@.elf
 	@echo Dumping $@.map
-
 	$(DO_ECHO) $(QUIET) $(CC) $(TARGET_ARCH) $(LDFLAGS) -T $(PROJ_LD) --output $@.elf -Wl,-Map=$@.map $(OBJ_FILES) -lm
 	@echo Objcopying $@.bin
 	$(DO_ECHO) $(QUIET) $(OC) -v -O binary $@.elf $@.bin

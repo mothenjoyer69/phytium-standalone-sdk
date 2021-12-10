@@ -5,10 +5,9 @@
 
 #ifdef CONFIG_TARGET_ARMV8_AARCH64
 
-
-const struct arm_mmu_region mmu_regions[] = {
+const struct ArmMmuRegion mmu_regions[] = {
     MMU_REGION_FLAT_ENTRY("DEVICE_REGION",
-                          0X00, 0x40000000,
+                          0x00, 0x40000000,
                           MT_DEVICE_nGnRE | MT_RW | MT_NS),
 
     MMU_REGION_FLAT_ENTRY("PCIE_CONFIG_REGION",
@@ -19,22 +18,30 @@ const struct arm_mmu_region mmu_regions[] = {
                           0x50000000, 0x30000000,
                           MT_DEVICE_nGnRE | MT_RW | MT_NS),
 
-    MMU_REGION_FLAT_ENTRY("DDR_REGION",
-                          0x80000000, 0x80000000,
-                          MT_NORMAL | MT_RW | MT_NS),
+    MMU_REGION_FLAT_ENTRY("DDR_RAM1_REGION",
+                        0x80000000, CONFIG_ROM_START_UP_ADDR - 0x80000000,
+                        MT_NORMAL | MT_RW | MT_NS),
+
+    MMU_REGION_FLAT_ENTRY("DDR_ROM_REGION",
+                        CONFIG_ROM_START_UP_ADDR, CONFIG_ROM_SIZE_MB * 1024 * 1024,
+                        MT_NORMAL | MT_RO | MT_NS),
+
+    MMU_REGION_FLAT_ENTRY("DDR_RAM2_REGION",
+                        CONFIG_ROM_START_UP_ADDR + CONFIG_ROM_SIZE_MB * 1024 * 1024, 0x80000000 * 2 - (CONFIG_ROM_START_UP_ADDR + CONFIG_ROM_SIZE_MB * 1024 * 1024),
+                        MT_NORMAL | MT_RW | MT_NS),
 
     MMU_REGION_FLAT_ENTRY("PCIE_REGION",
-                          0X1000000000, 0X1000000000,
+                          0x1000000000, 0x1000000000,
                           MT_DEVICE_nGnRE | MT_RW | MT_NS),
 
     MMU_REGION_FLAT_ENTRY("DDR_REGION",
-                          0X2000000000, 0X2000000000,
+                          0x2000000000, 0x2000000000,
                           MT_NORMAL | MT_RW | MT_NS),
 };
 
 const uint32_t mmu_regions_size = ARRAY_SIZE(mmu_regions);
 
-const struct arm_mmu_config mmu_config = {
+const struct ArmMmuConfig mmu_config = {
     .num_regions = mmu_regions_size,
     .mmu_regions = mmu_regions,
 };
@@ -83,11 +90,7 @@ struct mem_desc platform_mem_desc[] = {
 
 const u32 platform_mem_desc_size = sizeof(platform_mem_desc) / sizeof(platform_mem_desc[0]);
 
-
-
-
 #endif
-
 
 u32 ArmGicCpuMaskToAffval(u32 *cpu_mask, u32 *cluster_id, u32 *target_list)
 {
@@ -139,7 +142,6 @@ u32 ArmGicCpuMaskToAffval(u32 *cpu_mask, u32 *cluster_id, u32 *target_list)
     }
 
     return 1;
-
 }
 
 u64 GetMainCpuAffval(void)

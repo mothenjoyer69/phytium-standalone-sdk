@@ -109,7 +109,7 @@ static inline void FGdmaChSendConfig(FGdma *instance_p,
 }
 
 FError FGdmaBdlTransfer(FGdma *instance_p, FGdmaChIndex index, u32 direction,
-                            struct FGdmaBdlDesc *bdl_desc_p, u32 desc_num)
+                        struct FGdmaBdlDesc *bdl_desc_p, u32 desc_num)
 {
     u32 xfer_cfg;
     u32 dma_mode = 0;
@@ -146,7 +146,7 @@ FError FGdmaBdlTransfer(FGdma *instance_p, FGdmaChIndex index, u32 direction,
 }
 
 FError FGdmaTransfer(FGdma *instance_p, FGdmaChIndex index,
-                         FGdmaDataConfig *data_config_p)
+                     FGdmaDataConfig *data_config_p)
 {
     u32 brust_width;
     u32 xfer_cfg;

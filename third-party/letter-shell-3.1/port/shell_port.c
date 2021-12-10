@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-08-27 16:10:29
- * @LastEditTime: 2021-10-27 14:43:52
+ * @LastEditTime: 2021-11-17 15:25:50
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -23,7 +23,7 @@
 #include "fpl011_hw.h"
 #include "shell_port.h"
 
-Shell shell;
+Shell shell_object;
 u32 shell_last_result = 0;
 char shell_buffer[4096];
 extern void LSUserShellWrite(char data);
@@ -42,9 +42,9 @@ void LSUserShellLoop(void)
 
     LSSerialConfig();
 
-    shell.write = LSUserShellWrite;
-    shell.read = LSUserShellRead;
-    shellInit(&shell, shell_buffer, 4096);
+    shell_object.write = LSUserShellWrite;
+    shell_object.read = LSUserShellRead;
+    shellInit(&shell_object, shell_buffer, 4096);
 
     LSSerialWaitLoop();
 }
@@ -56,7 +56,7 @@ void LSUserShellLoop(void)
  */
 int LSUserGetLastRet(void)
 {
-    return shell.lastRet;
+    return shell_object.lastRet;
 }
 
 /**
@@ -68,7 +68,7 @@ int LSUserGetLastRet(void)
 void LSUserExec(const char *cmd)
 {
     LSUserPrintf("exec: '%s'==========\r\n", cmd);
-    shellRun(&shell, cmd);
+    shellRun(&shell_object, cmd);
     LSUserPrintf("================\r\n");
     return;
 }
@@ -85,15 +85,15 @@ u32 LSUserGetResult()
 
 void LSUserSlient(boolean slient)
 {
-    shell.slient = slient ? 1 : 0;
+    shell_object.slient = slient ? 1 : 0;
 }
 
 boolean LSUserIsSlient(void)
 {
-    return (1 == shell.slient);
+    return (1 == shell_object.slient);
 }
 
 void LSUShowVersion(void)
 {
-    shellWriteVersion(&shell);
+    shellWriteVersion(&shell_object);
 }

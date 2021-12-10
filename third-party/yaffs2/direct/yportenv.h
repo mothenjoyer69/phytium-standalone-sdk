@@ -21,12 +21,10 @@
  * Note: Only YAFFS headers are LGPL, YAFFS C code is covered by GPL.
  */
 
-
 #ifndef __YPORTENV_H__
 #define __YPORTENV_H__
 
 #include "ft_types.h"
-
 
 #define CONFIG_YAFFS_DEFINES_TYPES
 #define CONFIG_YAFFS_DIRECT
@@ -42,38 +40,37 @@ typedef unsigned short u16;
 // typedef signed int s32;
 #endif
 
-#define DT_UNKNOWN      0x00
-#define DT_REG          0x01
-#define DT_DIR          0x02
+#define DT_UNKNOWN 0x00
+#define DT_REG 0x01
+#define DT_DIR 0x02
 
 #ifdef CONFIG_YAFFS_PROVIDE_DEFS
 /* File types */
 
-
 //#define DT_UNKNOWN	0
-#define DT_FIFO		1
-#define DT_CHR		2
+#define DT_FIFO 1
+#define DT_CHR 2
 //#define DT_DIR		4
-#define DT_BLK		6
+#define DT_BLK 6
 //#define DT_REG		8
-#define DT_LNK		10
-#define DT_SOCK		12
-#define DT_WHT		14
-
+#define DT_LNK 10
+#define DT_SOCK 12
+#define DT_WHT 14
 
 /*
  * Attribute flags.
  * These are or-ed together to select what has been changed.
  */
-#define ATTR_MODE	1
-#define ATTR_UID	2
-#define ATTR_GID	4
-#define ATTR_SIZE	8
-#define ATTR_ATIME	16
-#define ATTR_MTIME	32
-#define ATTR_CTIME	64
+#define ATTR_MODE 1
+#define ATTR_UID 2
+#define ATTR_GID 4
+#define ATTR_SIZE 8
+#define ATTR_ATIME 16
+#define ATTR_MTIME 32
+#define ATTR_CTIME 64
 
-struct iattr {
+struct iattr
+{
 	unsigned int ia_valid;
 	unsigned ia_mode;
 	unsigned ia_uid;
@@ -87,12 +84,9 @@ struct iattr {
 
 #endif
 
-
-
 #if defined CONFIG_YAFFS_WINCE
 
 #include "ywinceenv.h"
-
 
 #elif defined CONFIG_YAFFS_DIRECT
 
@@ -114,83 +108,83 @@ struct iattr {
 #ifdef CONFIG_YAFFSFS_PROVIDE_VALUES
 
 #ifndef O_RDONLY
-#define O_RDONLY	00
+#define O_RDONLY 00
 #endif
 
 #ifndef O_WRONLY
-#define O_WRONLY	01
+#define O_WRONLY 01
 #endif
 
 #ifndef O_RDWR
-#define O_RDWR		02
+#define O_RDWR 02
 #endif
 
 #ifndef O_CREAT
-#define O_CREAT		0100
+#define O_CREAT 0100
 #endif
 
 #ifndef O_EXCL
-#define O_EXCL		0200
+#define O_EXCL 0200
 #endif
 
 #ifndef O_TRUNC
-#define O_TRUNC		01000
+#define O_TRUNC 01000
 #endif
 
 #ifndef O_APPEND
-#define O_APPEND	02000
+#define O_APPEND 02000
 #endif
 
 #ifndef SEEK_SET
-#define SEEK_SET	0
+#define SEEK_SET 0
 #endif
 
 #ifndef SEEK_CUR
-#define SEEK_CUR	1
+#define SEEK_CUR 1
 #endif
 
 #ifndef SEEK_END
-#define SEEK_END	2
+#define SEEK_END 2
 #endif
 
 #ifndef EBUSY
-#define EBUSY	16
+#define EBUSY 16
 #endif
 
 #ifndef ENODEV
-#define ENODEV	19
+#define ENODEV 19
 #endif
 
 #ifndef EINVAL
-#define EINVAL	22
+#define EINVAL 22
 #endif
 
 #ifndef ENFILE
-#define ENFILE	23
+#define ENFILE 23
 #endif
 
 #ifndef EBADF
-#define EBADF	9
+#define EBADF 9
 #endif
 
 #ifndef EACCES
-#define EACCES	13
+#define EACCES 13
 #endif
 
 #ifndef EXDEV
-#define EXDEV	18
+#define EXDEV 18
 #endif
 
 #ifndef ENOENT
-#define ENOENT	2
+#define ENOENT 2
 #endif
 
 #ifndef ENOSPC
-#define ENOSPC	28
+#define ENOSPC 28
 #endif
 
 #ifndef EROFS
-#define EROFS	30
+#define EROFS 30
 #endif
 
 #ifndef ERANGE
@@ -230,91 +224,88 @@ struct iattr {
 #endif
 
 #ifndef ELOOP
-#define ELOOP	40
+#define ELOOP 40
 #endif
-
 
 /* Mode flags */
 
 #ifndef S_IFMT
-#define S_IFMT		0170000
+#define S_IFMT 0170000
 #endif
 
 #ifndef S_IFSOCK
-#define S_IFSOCK	0140000
+#define S_IFSOCK 0140000
 #endif
 
 #ifndef S_IFIFO
-#define S_IFIFO		0010000
+#define S_IFIFO 0010000
 #endif
 
 #ifndef S_IFCHR
-#define S_IFCHR		0020000
+#define S_IFCHR 0020000
 #endif
 
 #ifndef S_IFBLK
-#define S_IFBLK		0060000
+#define S_IFBLK 0060000
 #endif
 
 #ifndef S_IFLNK
-#define S_IFLNK		0120000
+#define S_IFLNK 0120000
 #endif
 
 #ifndef S_IFDIR
-#define S_IFDIR		0040000
+#define S_IFDIR 0040000
 #endif
 
 #ifndef S_IFREG
-#define S_IFREG		0100000
+#define S_IFREG 0100000
 #endif
 
 #ifndef S_ISSOCK
-#define S_ISSOCK(m)	(((m) & S_IFMT) == S_IFSOCK)
+#define S_ISSOCK(m) (((m)&S_IFMT) == S_IFSOCK)
 #endif
 #ifndef S_ISLNK
-#define S_ISLNK(m)	(((m) & S_IFMT) == S_IFLNK)
+#define S_ISLNK(m) (((m)&S_IFMT) == S_IFLNK)
 #endif
 #ifndef S_ISDIR
-#define S_ISDIR(m)	(((m) & S_IFMT) == S_IFDIR)
+#define S_ISDIR(m) (((m)&S_IFMT) == S_IFDIR)
 #endif
 #ifndef S_ISREG
-#define S_ISREG(m)	(((m) & S_IFMT) == S_IFREG)
+#define S_ISREG(m) (((m)&S_IFMT) == S_IFREG)
 #endif
 #ifndef S_ISBLK
-#define S_ISBLK(m)	(((m) & S_IFMT) == S_IFBLK)
+#define S_ISBLK(m) (((m)&S_IFMT) == S_IFBLK)
 #endif
 #ifndef S_ISCHR
-#define S_ISCHR(m)	(((m) & S_IFMT) == S_IFCHR)
+#define S_ISCHR(m) (((m)&S_IFMT) == S_IFCHR)
 #endif
 #ifndef S_ISFIFO
-#define S_ISFIFO(m)	(((m) & S_IFMT) == S_IFIFO)
+#define S_ISFIFO(m) (((m)&S_IFMT) == S_IFIFO)
 #endif
 
-
 #ifndef S_IRUSR
-#define S_IRUSR		0000400
+#define S_IRUSR 0000400
 #endif
 
 #ifndef S_IWUSR
-#define	S_IWUSR		0000200
+#define S_IWUSR 0000200
 #endif
 
 #ifndef S_IXUSR
-#define	S_IXUSR		0000100
+#define S_IXUSR 0000100
 #endif
 
 #ifndef S_IREAD
-#define S_IREAD		0000400
+#define S_IREAD 0000400
 #endif
 
 #ifndef S_IWRITE
-#define	S_IWRITE	0000200
+#define S_IWRITE 0000200
 #endif
 
 #ifndef S_IEXEC
-#define	S_IEXEC	0000100
+#define S_IEXEC 0000100
 #endif
-
 
 #else
 #include <errno.h>
@@ -334,27 +325,32 @@ struct iattr {
 #endif
 
 #ifndef R_OK
-#define R_OK	4
-#define W_OK	2
-#define X_OK	1
-#define F_OK	0
+#define R_OK 4
+#define W_OK 2
+#define X_OK 1
+#define F_OK 0
 #endif
 
 #ifndef S_ISSOCK
-#define S_ISSOCK(m)	(((m) & S_IFMT) == S_IFSOCK)
+#define S_ISSOCK(m) (((m)&S_IFMT) == S_IFSOCK)
 #endif
 
 #ifndef Y_DUMP_STACK
-#define Y_DUMP_STACK() do { } while (0)
+#define Y_DUMP_STACK() \
+	do                 \
+	{                  \
+	} while (0)
 #endif
 
 #ifndef BUG
-#define BUG() do {\
-	yaffs_trace(YAFFS_TRACE_BUG,\
-		"==>> yaffs bug: " __FILE__ " %d",\
-		__LINE__);\
-	Y_DUMP_STACK();\
-} while (0)
+#define BUG()                                          \
+	do                                                 \
+	{                                                  \
+		yaffs_trace(YAFFS_TRACE_BUG,                   \
+					"==>> yaffs bug: " __FILE__ " %d", \
+					__LINE__);                         \
+		Y_DUMP_STACK();                                \
+	} while (0)
 #endif
 
 #endif

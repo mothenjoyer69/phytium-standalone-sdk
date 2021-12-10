@@ -114,7 +114,7 @@ static u16_t dns_txid;
 
 /** DNS resource record max. TTL (one week as default) */
 #ifndef DNS_MAX_TTL
-#define DNS_MAX_TTL               604800
+#define DNS_MAX_TTL 604800
 #elif DNS_MAX_TTL > 0x7FFFFFFF
 #error DNS_MAX_TTL must be a positive 32-bit value
 #endif
@@ -132,7 +132,7 @@ static u16_t dns_txid;
  */
 #if ((LWIP_DNS_SECURE & LWIP_DNS_SECURE_NO_MULTIPLE_OUTSTANDING) != 0)
 #ifndef DNS_MAX_REQUESTS
-#define DNS_MAX_REQUESTS          DNS_TABLE_SIZE
+#define DNS_MAX_REQUESTS DNS_TABLE_SIZE
 #else
 #if DNS_MAX_REQUESTS > 255
 #error DNS_MAX_REQUESTS must fit into an u8_t
@@ -141,13 +141,13 @@ static u16_t dns_txid;
 #else
 /* In this configuration, both arrays have to have the same size and are used
  * like one entry (used/free) */
-#define DNS_MAX_REQUESTS          DNS_TABLE_SIZE
+#define DNS_MAX_REQUESTS DNS_TABLE_SIZE
 #endif
 
 /* The number of UDP source ports used in parallel */
 #if ((LWIP_DNS_SECURE & LWIP_DNS_SECURE_RAND_SRC_PORT) != 0)
 #ifndef DNS_MAX_SOURCE_PORTS
-#define DNS_MAX_SOURCE_PORTS      DNS_MAX_REQUESTS
+#define DNS_MAX_SOURCE_PORTS DNS_MAX_REQUESTS
 #else
 #if DNS_MAX_SOURCE_PORTS > 255
 #error DNS_MAX_SOURCE_PORTS must fit into an u8_t
@@ -157,7 +157,7 @@ static u16_t dns_txid;
 #ifdef DNS_MAX_SOURCE_PORTS
 #undef DNS_MAX_SOURCE_PORTS
 #endif
-#define DNS_MAX_SOURCE_PORTS      1
+#define DNS_MAX_SOURCE_PORTS 1
 #endif
 
 #if LWIP_IPV4 && LWIP_IPV6
@@ -165,7 +165,11 @@ static u16_t dns_txid;
 #define LWIP_DNS_ADDRTYPE_MATCH_IP(t, ip) (IP_IS_V6_VAL(ip) ? LWIP_DNS_ADDRTYPE_IS_IPV6(t) : (!LWIP_DNS_ADDRTYPE_IS_IPV6(t)))
 #define LWIP_DNS_ADDRTYPE_ARG(x) , x
 #define LWIP_DNS_ADDRTYPE_ARG_OR_ZERO(x) x
-#define LWIP_DNS_SET_ADDRTYPE(x, y) do { x = y; } while(0)
+#define LWIP_DNS_SET_ADDRTYPE(x, y) \
+  do                                \
+  {                                 \
+    x = y;                          \
+  } while (0)
 #else
 #if LWIP_IPV6
 #define LWIP_DNS_ADDRTYPE_IS_IPV6(t) 1
@@ -186,7 +190,8 @@ static u16_t dns_txid;
 
 /** DNS query message structure.
     No packing needed: only used locally on the stack. */
-struct dns_query {
+struct dns_query
+{
   /* DNS query record starts with either a domain name or a pointer
      to a name already present somewhere in the packet. */
   u16_t type;
@@ -196,7 +201,8 @@ struct dns_query {
 
 /** DNS answer message structure.
     No packing needed: only used locally on the stack. */
-struct dns_answer {
+struct dns_answer
+{
   /* DNS answer record starts with either a domain name or a pointer
      to a name already present somewhere in the packet. */
   u16_t type;
@@ -209,23 +215,25 @@ struct dns_answer {
 #define SIZEOF_DNS_ANSWER_ASSERT 12
 
 /* DNS table entry states */
-typedef enum {
-  DNS_STATE_UNUSED           = 0,
-  DNS_STATE_NEW              = 1,
-  DNS_STATE_ASKING           = 2,
-  DNS_STATE_DONE             = 3
+typedef enum
+{
+  DNS_STATE_UNUSED = 0,
+  DNS_STATE_NEW = 1,
+  DNS_STATE_ASKING = 2,
+  DNS_STATE_DONE = 3
 } dns_state_enum_t;
 
 /** DNS table entry */
-struct dns_table_entry {
+struct dns_table_entry
+{
   u32_t ttl;
   ip_addr_t ipaddr;
   u16_t txid;
-  u8_t  state;
-  u8_t  server_idx;
-  u8_t  tmr;
-  u8_t  retries;
-  u8_t  seqno;
+  u8_t state;
+  u8_t server_idx;
+  u8_t tmr;
+  u8_t retries;
+  u8_t seqno;
 #if ((LWIP_DNS_SECURE & LWIP_DNS_SECURE_RAND_SRC_PORT) != 0)
   u8_t pcb_idx;
 #endif
@@ -240,7 +248,8 @@ struct dns_table_entry {
 
 /** DNS request table entry: used when dns_gehostbyname cannot answer the
  * request from the DNS table */
-struct dns_req_entry {
+struct dns_req_entry
+{
   /* pointer to callback on DNS query done */
   dns_found_callback found;
   /* argument passed to the callback function */
@@ -271,15 +280,13 @@ static struct local_hostlist_entry *local_hostlist_dynamic;
 #ifndef DNS_LOCAL_HOSTLIST_STORAGE_POST
 #define DNS_LOCAL_HOSTLIST_STORAGE_POST
 #endif /* DNS_LOCAL_HOSTLIST_STORAGE_POST */
-DNS_LOCAL_HOSTLIST_STORAGE_PRE struct local_hostlist_entry local_hostlist_static[]
-  DNS_LOCAL_HOSTLIST_STORAGE_POST = DNS_LOCAL_HOSTLIST_INIT;
+DNS_LOCAL_HOSTLIST_STORAGE_PRE struct local_hostlist_entry local_hostlist_static[] DNS_LOCAL_HOSTLIST_STORAGE_POST = DNS_LOCAL_HOSTLIST_INIT;
 
 #endif /* DNS_LOCAL_HOSTLIST_IS_DYNAMIC */
 
 static void dns_init_local(void);
 static err_t dns_lookup_local(const char *hostname, ip_addr_t *addr LWIP_DNS_ADDRTYPE_ARG(u8_t dns_addrtype));
 #endif /* DNS_LOCAL_HOSTLIST */
-
 
 /* forward declarations */
 static void dns_recv(void *s, struct udp_pcb *pcb, struct pbuf *p, const ip_addr_t *addr, u16_t port);
@@ -291,14 +298,14 @@ static void dns_call_found(u8_t idx, ip_addr_t *addr);
  *----------------------------------------------------------------------------*/
 
 /* DNS variables */
-static struct udp_pcb        *dns_pcbs[DNS_MAX_SOURCE_PORTS];
+static struct udp_pcb *dns_pcbs[DNS_MAX_SOURCE_PORTS];
 #if ((LWIP_DNS_SECURE & LWIP_DNS_SECURE_RAND_SRC_PORT) != 0)
-static u8_t                   dns_last_pcb_idx;
+static u8_t dns_last_pcb_idx;
 #endif
-static u8_t                   dns_seqno;
+static u8_t dns_seqno;
 static struct dns_table_entry dns_table[DNS_TABLE_SIZE];
-static struct dns_req_entry   dns_requests[DNS_MAX_REQUESTS];
-static ip_addr_t              dns_servers[DNS_MAX_SERVERS];
+static struct dns_req_entry dns_requests[DNS_MAX_REQUESTS];
+static ip_addr_t dns_servers[DNS_MAX_SERVERS];
 
 #if LWIP_IPV4
 const ip_addr_t dns_mquery_v4group = DNS_MQUERY_IPV4_GROUP_INIT;
@@ -311,8 +318,7 @@ const ip_addr_t dns_mquery_v6group = DNS_MQUERY_IPV6_GROUP_INIT;
  * Initialize the resolver: set up the UDP pcb and configure the default server
  * (if DNS_SERVER_ADDRESS is set).
  */
-void
-dns_init(void)
+void dns_init(void)
 {
 #ifdef DNS_SERVER_ADDRESS
   /* initialize default DNS server address */
@@ -330,7 +336,8 @@ dns_init(void)
 
   /* if dns client not yet initialized... */
 #if ((LWIP_DNS_SECURE & LWIP_DNS_SECURE_RAND_SRC_PORT) == 0)
-  if (dns_pcbs[0] == NULL) {
+  if (dns_pcbs[0] == NULL)
+  {
     dns_pcbs[0] = udp_new_ip_type(IPADDR_TYPE_ANY);
     LWIP_ASSERT("dns_pcbs[0] != NULL", dns_pcbs[0] != NULL);
 
@@ -357,13 +364,16 @@ dns_init(void)
  * @param numdns the index of the DNS server to set must be < DNS_MAX_SERVERS
  * @param dnsserver IP address of the DNS server to set
  */
-void
-dns_setserver(u8_t numdns, const ip_addr_t *dnsserver)
+void dns_setserver(u8_t numdns, const ip_addr_t *dnsserver)
 {
-  if (numdns < DNS_MAX_SERVERS) {
-    if (dnsserver != NULL) {
+  if (numdns < DNS_MAX_SERVERS)
+  {
+    if (dnsserver != NULL)
+    {
       dns_servers[numdns] = (*dnsserver);
-    } else {
+    }
+    else
+    {
       dns_servers[numdns] = *IP_ADDR_ANY;
     }
   }
@@ -380,9 +390,12 @@ dns_setserver(u8_t numdns, const ip_addr_t *dnsserver)
 const ip_addr_t *
 dns_getserver(u8_t numdns)
 {
-  if (numdns < DNS_MAX_SERVERS) {
+  if (numdns < DNS_MAX_SERVERS)
+  {
     return &dns_servers[numdns];
-  } else {
+  }
+  else
+  {
     return IP_ADDR_ANY;
   }
 }
@@ -391,8 +404,7 @@ dns_getserver(u8_t numdns)
  * The DNS resolver client timer - handle retries and timeouts and should
  * be called every DNS_TMR_INTERVAL milliseconds (every second by default).
  */
-void
-dns_tmr(void)
+void dns_tmr(void)
 {
   LWIP_DEBUGF(DNS_DEBUG, ("dns_tmr: dns_check_entries\n"));
   dns_check_entries();
@@ -408,14 +420,16 @@ dns_init_local(void)
   /* Dynamic: copy entries from DNS_LOCAL_HOSTLIST_INIT to list */
   struct local_hostlist_entry local_hostlist_init[] = DNS_LOCAL_HOSTLIST_INIT;
   size_t namelen;
-  for (i = 0; i < LWIP_ARRAYSIZE(local_hostlist_init); i++) {
+  for (i = 0; i < LWIP_ARRAYSIZE(local_hostlist_init); i++)
+  {
     struct local_hostlist_entry *init_entry = &local_hostlist_init[i];
     LWIP_ASSERT("invalid host name (NULL)", init_entry->name != NULL);
     namelen = strlen(init_entry->name);
     LWIP_ASSERT("namelen <= DNS_LOCAL_HOSTLIST_MAX_NAMELEN", namelen <= DNS_LOCAL_HOSTLIST_MAX_NAMELEN);
     entry = (struct local_hostlist_entry *)memp_malloc(MEMP_LOCALHOSTLIST);
     LWIP_ASSERT("mem-error in dns_init_local", entry != NULL);
-    if (entry != NULL) {
+    if (entry != NULL)
+    {
       char *entry_name = (char *)entry + sizeof(struct local_hostlist_entry);
       MEMCPY(entry_name, init_entry->name, namelen);
       entry_name[namelen] = 0;
@@ -443,16 +457,20 @@ dns_local_iterate(dns_found_callback iterator_fn, void *iterator_arg)
 #if DNS_LOCAL_HOSTLIST_IS_DYNAMIC
   struct local_hostlist_entry *entry = local_hostlist_dynamic;
   i = 0;
-  while (entry != NULL) {
-    if (iterator_fn != NULL) {
+  while (entry != NULL)
+  {
+    if (iterator_fn != NULL)
+    {
       iterator_fn(entry->name, &entry->addr, iterator_arg);
     }
     i++;
     entry = entry->next;
   }
-#else /* DNS_LOCAL_HOSTLIST_IS_DYNAMIC */
-  for (i = 0; i < LWIP_ARRAYSIZE(local_hostlist_static); i++) {
-    if (iterator_fn != NULL) {
+#else  /* DNS_LOCAL_HOSTLIST_IS_DYNAMIC */
+  for (i = 0; i < LWIP_ARRAYSIZE(local_hostlist_static); i++)
+  {
+    if (iterator_fn != NULL)
+    {
       iterator_fn(local_hostlist_static[i].name, &local_hostlist_static[i].addr, iterator_arg);
     }
   }
@@ -473,8 +491,7 @@ dns_local_iterate(dns_found_callback iterator_fn, void *iterator_arg)
  *                     - LWIP_DNS_ADDRTYPE_IPV6: try to resolve IPv6 only
  * @return ERR_OK if found, ERR_ARG if not found
  */
-err_t
-dns_local_lookup(const char *hostname, ip_addr_t *addr, u8_t dns_addrtype)
+err_t dns_local_lookup(const char *hostname, ip_addr_t *addr, u8_t dns_addrtype)
 {
   LWIP_UNUSED_ARG(dns_addrtype);
   return dns_lookup_local(hostname, addr LWIP_DNS_ADDRTYPE_ARG(dns_addrtype));
@@ -486,22 +503,28 @@ dns_lookup_local(const char *hostname, ip_addr_t *addr LWIP_DNS_ADDRTYPE_ARG(u8_
 {
 #if DNS_LOCAL_HOSTLIST_IS_DYNAMIC
   struct local_hostlist_entry *entry = local_hostlist_dynamic;
-  while (entry != NULL) {
+  while (entry != NULL)
+  {
     if ((lwip_stricmp(entry->name, hostname) == 0) &&
-        LWIP_DNS_ADDRTYPE_MATCH_IP(dns_addrtype, entry->addr)) {
-      if (addr) {
+        LWIP_DNS_ADDRTYPE_MATCH_IP(dns_addrtype, entry->addr))
+    {
+      if (addr)
+      {
         ip_addr_copy(*addr, entry->addr);
       }
       return ERR_OK;
     }
     entry = entry->next;
   }
-#else /* DNS_LOCAL_HOSTLIST_IS_DYNAMIC */
+#else  /* DNS_LOCAL_HOSTLIST_IS_DYNAMIC */
   size_t i;
-  for (i = 0; i < LWIP_ARRAYSIZE(local_hostlist_static); i++) {
+  for (i = 0; i < LWIP_ARRAYSIZE(local_hostlist_static); i++)
+  {
     if ((lwip_stricmp(local_hostlist_static[i].name, hostname) == 0) &&
-        LWIP_DNS_ADDRTYPE_MATCH_IP(dns_addrtype, local_hostlist_static[i].addr)) {
-      if (addr) {
+        LWIP_DNS_ADDRTYPE_MATCH_IP(dns_addrtype, local_hostlist_static[i].addr))
+    {
+      if (addr)
+      {
         ip_addr_copy(*addr, local_hostlist_static[i].addr);
       }
       return ERR_OK;
@@ -522,26 +545,32 @@ dns_lookup_local(const char *hostname, ip_addr_t *addr LWIP_DNS_ADDRTYPE_ARG(u8_
  * @param addr address for which entries shall be removed from the local host-list
  * @return the number of removed entries
  */
-int
-dns_local_removehost(const char *hostname, const ip_addr_t *addr)
+int dns_local_removehost(const char *hostname, const ip_addr_t *addr)
 {
   int removed = 0;
   struct local_hostlist_entry *entry = local_hostlist_dynamic;
   struct local_hostlist_entry *last_entry = NULL;
-  while (entry != NULL) {
+  while (entry != NULL)
+  {
     if (((hostname == NULL) || !lwip_stricmp(entry->name, hostname)) &&
-        ((addr == NULL) || ip_addr_cmp(&entry->addr, addr))) {
+        ((addr == NULL) || ip_addr_cmp(&entry->addr, addr)))
+    {
       struct local_hostlist_entry *free_entry;
-      if (last_entry != NULL) {
+      if (last_entry != NULL)
+      {
         last_entry->next = entry->next;
-      } else {
+      }
+      else
+      {
         local_hostlist_dynamic = entry->next;
       }
       free_entry = entry;
       entry = entry->next;
       memp_free(MEMP_LOCALHOSTLIST, free_entry);
       removed++;
-    } else {
+    }
+    else
+    {
       last_entry = entry;
       entry = entry->next;
     }
@@ -558,8 +587,7 @@ dns_local_removehost(const char *hostname, const ip_addr_t *addr)
  * @param addr IP address of the new entry
  * @return ERR_OK if succeeded or ERR_MEM on memory error
  */
-err_t
-dns_local_addhost(const char *hostname, const ip_addr_t *addr)
+err_t dns_local_addhost(const char *hostname, const ip_addr_t *addr)
 {
   struct local_hostlist_entry *entry;
   size_t namelen;
@@ -568,7 +596,8 @@ dns_local_addhost(const char *hostname, const ip_addr_t *addr)
   namelen = strlen(hostname);
   LWIP_ASSERT("namelen <= DNS_LOCAL_HOSTLIST_MAX_NAMELEN", namelen <= DNS_LOCAL_HOSTLIST_MAX_NAMELEN);
   entry = (struct local_hostlist_entry *)memp_malloc(MEMP_LOCALHOSTLIST);
-  if (entry == NULL) {
+  if (entry == NULL)
+  {
     return ERR_MEM;
   }
   entry_name = (char *)entry + sizeof(struct local_hostlist_entry);
@@ -603,25 +632,30 @@ dns_lookup(const char *name, ip_addr_t *addr LWIP_DNS_ADDRTYPE_ARG(u8_t dns_addr
 {
   u8_t i;
 #if DNS_LOCAL_HOSTLIST
-  if (dns_lookup_local(name, addr LWIP_DNS_ADDRTYPE_ARG(dns_addrtype)) == ERR_OK) {
+  if (dns_lookup_local(name, addr LWIP_DNS_ADDRTYPE_ARG(dns_addrtype)) == ERR_OK)
+  {
     return ERR_OK;
   }
 #endif /* DNS_LOCAL_HOSTLIST */
 #ifdef DNS_LOOKUP_LOCAL_EXTERN
-  if (DNS_LOOKUP_LOCAL_EXTERN(name, addr, LWIP_DNS_ADDRTYPE_ARG_OR_ZERO(dns_addrtype)) == ERR_OK) {
+  if (DNS_LOOKUP_LOCAL_EXTERN(name, addr, LWIP_DNS_ADDRTYPE_ARG_OR_ZERO(dns_addrtype)) == ERR_OK)
+  {
     return ERR_OK;
   }
 #endif /* DNS_LOOKUP_LOCAL_EXTERN */
 
   /* Walk through name list, return entry if found. If not, return NULL. */
-  for (i = 0; i < DNS_TABLE_SIZE; ++i) {
+  for (i = 0; i < DNS_TABLE_SIZE; ++i)
+  {
     if ((dns_table[i].state == DNS_STATE_DONE) &&
         (lwip_strnicmp(name, dns_table[i].name, sizeof(dns_table[i].name)) == 0) &&
-        LWIP_DNS_ADDRTYPE_MATCH_IP(dns_addrtype, dns_table[i].ipaddr)) {
+        LWIP_DNS_ADDRTYPE_MATCH_IP(dns_addrtype, dns_table[i].ipaddr))
+    {
       LWIP_DEBUGF(DNS_DEBUG, ("dns_lookup: \"%s\": found = ", name));
       ip_addr_debug_print_val(DNS_DEBUG, dns_table[i].ipaddr);
       LWIP_DEBUGF(DNS_DEBUG, ("\n"));
-      if (addr) {
+      if (addr)
+      {
         ip_addr_copy(*addr, dns_table[i].ipaddr);
       }
       return ERR_OK;
@@ -653,28 +687,37 @@ dns_compare_name(const char *query, struct pbuf *p, u16_t start_offset)
   int n;
   u16_t response_offset = start_offset;
 
-  do {
+  do
+  {
     n = pbuf_try_get_at(p, response_offset);
-    if ((n < 0) || (response_offset == 0xFFFF)) {
+    if ((n < 0) || (response_offset == 0xFFFF))
+    {
       /* error or overflow */
       return 0xFFFF;
     }
     response_offset++;
     /** @see RFC 1035 - 4.1.4. Message compression */
-    if ((n & 0xc0) == 0xc0) {
+    if ((n & 0xc0) == 0xc0)
+    {
       /* Compressed name: cannot be equal since we don't send them */
       return 0xFFFF;
-    } else {
+    }
+    else
+    {
       /* Not compressed name */
-      while (n > 0) {
+      while (n > 0)
+      {
         int c = pbuf_try_get_at(p, response_offset);
-        if (c < 0) {
+        if (c < 0)
+        {
           return 0xFFFF;
         }
-        if (lwip_tolower((*query)) != lwip_tolower((u8_t)c)) {
+        if (lwip_tolower((*query)) != lwip_tolower((u8_t)c))
+        {
           return 0xFFFF;
         }
-        if (response_offset == 0xFFFF) {
+        if (response_offset == 0xFFFF)
+        {
           /* would overflow */
           return 0xFFFF;
         }
@@ -685,12 +728,14 @@ dns_compare_name(const char *query, struct pbuf *p, u16_t start_offset)
       ++query;
     }
     n = pbuf_try_get_at(p, response_offset);
-    if (n < 0) {
+    if (n < 0)
+    {
       return 0xFFFF;
     }
   } while (n != 0);
 
-  if (response_offset == 0xFFFF) {
+  if (response_offset == 0xFFFF)
+  {
     /* would overflow */
     return 0xFFFF;
   }
@@ -710,29 +755,37 @@ dns_skip_name(struct pbuf *p, u16_t query_idx)
   int n;
   u16_t offset = query_idx;
 
-  do {
+  do
+  {
     n = pbuf_try_get_at(p, offset++);
-    if ((n < 0) || (offset == 0)) {
+    if ((n < 0) || (offset == 0))
+    {
       return 0xFFFF;
     }
     /** @see RFC 1035 - 4.1.4. Message compression */
-    if ((n & 0xc0) == 0xc0) {
+    if ((n & 0xc0) == 0xc0)
+    {
       /* Compressed name: since we only want to skip it (not check it), stop here */
       break;
-    } else {
+    }
+    else
+    {
       /* Not compressed name */
-      if (offset + n >= p->tot_len) {
+      if (offset + n >= p->tot_len)
+      {
         return 0xFFFF;
       }
       offset = (u16_t)(offset + n);
     }
     n = pbuf_try_get_at(p, offset);
-    if (n < 0) {
+    if (n < 0)
+    {
       return 0xFFFF;
     }
   } while (n != 0);
 
-  if (offset == 0xFFFF) {
+  if (offset == 0xFFFF)
+  {
     return 0xFFFF;
   }
   return (u16_t)(offset + 1);
@@ -757,14 +810,15 @@ dns_send(u8_t idx)
   u8_t pcb_idx;
   struct dns_table_entry *entry = &dns_table[idx];
 
-  LWIP_DEBUGF(DNS_DEBUG, ("dns_send: dns_servers[%"U16_F"] \"%s\": request\n",
+  LWIP_DEBUGF(DNS_DEBUG, ("dns_send: dns_servers[%" U16_F "] \"%s\": request\n",
                           (u16_t)(entry->server_idx), entry->name));
   LWIP_ASSERT("dns server out of array", entry->server_idx < DNS_MAX_SERVERS);
   if (ip_addr_isany_val(dns_servers[entry->server_idx])
 #if LWIP_DNS_SUPPORT_MDNS_QUERIES
       && !entry->is_mdns
 #endif
-     ) {
+  )
+  {
     /* DNS server not valid anymore, e.g. PPP netif has been shut down */
     /* call specified callback function if provided */
     dns_call_found(idx, NULL);
@@ -774,9 +828,9 @@ dns_send(u8_t idx)
   }
 
   /* if here, we have either a new query or a retry on a previous query to process */
-  p = pbuf_alloc(PBUF_TRANSPORT, (u16_t)(SIZEOF_DNS_HDR + strlen(entry->name) + 2 +
-                                         SIZEOF_DNS_QUERY), PBUF_RAM);
-  if (p != NULL) {
+  p = pbuf_alloc(PBUF_TRANSPORT, (u16_t)(SIZEOF_DNS_HDR + strlen(entry->name) + 2 + SIZEOF_DNS_QUERY), PBUF_RAM);
+  if (p != NULL)
+  {
     const ip_addr_t *dst;
     u16_t dst_port;
     /* fill dns header */
@@ -790,14 +844,17 @@ dns_send(u8_t idx)
 
     /* convert hostname into suitable query format. */
     query_idx = SIZEOF_DNS_HDR;
-    do {
+    do
+    {
       ++hostname;
       hostname_part = hostname;
-      for (n = 0; *hostname != '.' && *hostname != 0; ++hostname) {
+      for (n = 0; *hostname != '.' && *hostname != 0; ++hostname)
+      {
         ++n;
       }
       copy_len = (u16_t)(hostname - hostname_part);
-      if (query_idx + n + 1 > 0xFFFF) {
+      if (query_idx + n + 1 > 0xFFFF)
+      {
         /* u16_t overflow */
         goto overflow_return;
       }
@@ -809,9 +866,12 @@ dns_send(u8_t idx)
     query_idx++;
 
     /* fill dns query */
-    if (LWIP_DNS_ADDRTYPE_IS_IPV6(entry->reqaddrtype)) {
+    if (LWIP_DNS_ADDRTYPE_IS_IPV6(entry->reqaddrtype))
+    {
       qry.type = PP_HTONS(DNS_RRTYPE_AAAA);
-    } else {
+    }
+    else
+    {
       qry.type = PP_HTONS(DNS_RRTYPE_A);
     }
     qry.cls = PP_HTONS(DNS_RRCLASS_IN);
@@ -826,10 +886,12 @@ dns_send(u8_t idx)
     LWIP_DEBUGF(DNS_DEBUG, ("sending DNS request ID %d for name \"%s\" to server %d\r\n",
                             entry->txid, entry->name, entry->server_idx));
 #if LWIP_DNS_SUPPORT_MDNS_QUERIES
-    if (entry->is_mdns) {
+    if (entry->is_mdns)
+    {
       dst_port = DNS_MQUERY_PORT;
 #if LWIP_IPV6
-      if (LWIP_DNS_ADDRTYPE_IS_IPV6(entry->reqaddrtype)) {
+      if (LWIP_DNS_ADDRTYPE_IS_IPV6(entry->reqaddrtype))
+      {
         dst = &dns_mquery_v6group;
       }
 #endif
@@ -841,7 +903,8 @@ dns_send(u8_t idx)
         dst = &dns_mquery_v4group;
       }
 #endif
-    } else
+    }
+    else
 #endif /* LWIP_DNS_SUPPORT_MDNS_QUERIES */
     {
       dst_port = DNS_SERVER_PORT;
@@ -851,7 +914,9 @@ dns_send(u8_t idx)
 
     /* free pbuf */
     pbuf_free(p);
-  } else {
+  }
+  else
+  {
     err = ERR_MEM;
   }
 
@@ -869,20 +934,26 @@ dns_alloc_random_port(void)
   struct udp_pcb *pcb;
 
   pcb = udp_new_ip_type(IPADDR_TYPE_ANY);
-  if (pcb == NULL) {
+  if (pcb == NULL)
+  {
     /* out of memory, have to reuse an existing pcb */
     return NULL;
   }
-  do {
+  do
+  {
     u16_t port = (u16_t)DNS_RAND_TXID();
-    if (DNS_PORT_ALLOWED(port)) {
+    if (DNS_PORT_ALLOWED(port))
+    {
       err = udp_bind(pcb, IP_ANY_TYPE, port);
-    } else {
+    }
+    else
+    {
       /* this port is not allowed, try again */
       err = ERR_USE;
     }
   } while (err == ERR_USE);
-  if (err != ERR_OK) {
+  if (err != ERR_OK)
+  {
     udp_remove(pcb);
     return NULL;
   }
@@ -902,14 +973,18 @@ dns_alloc_pcb(void)
   u8_t i;
   u8_t idx;
 
-  for (i = 0; i < DNS_MAX_SOURCE_PORTS; i++) {
-    if (dns_pcbs[i] == NULL) {
+  for (i = 0; i < DNS_MAX_SOURCE_PORTS; i++)
+  {
+    if (dns_pcbs[i] == NULL)
+    {
       break;
     }
   }
-  if (i < DNS_MAX_SOURCE_PORTS) {
+  if (i < DNS_MAX_SOURCE_PORTS)
+  {
     dns_pcbs[i] = dns_alloc_random_port();
-    if (dns_pcbs[i] != NULL) {
+    if (dns_pcbs[i] != NULL)
+    {
       /* succeeded */
       dns_last_pcb_idx = i;
       return i;
@@ -917,11 +992,14 @@ dns_alloc_pcb(void)
   }
   /* if we come here, creating a new UDP pcb failed, so we have to use
      an already existing one (so overflow is no issue) */
-  for (i = 0, idx = (u8_t)(dns_last_pcb_idx + 1); i < DNS_MAX_SOURCE_PORTS; i++, idx++) {
-    if (idx >= DNS_MAX_SOURCE_PORTS) {
+  for (i = 0, idx = (u8_t)(dns_last_pcb_idx + 1); i < DNS_MAX_SOURCE_PORTS; i++, idx++)
+  {
+    if (idx >= DNS_MAX_SOURCE_PORTS)
+    {
       idx = 0;
     }
-    if (dns_pcbs[idx] != NULL) {
+    if (dns_pcbs[idx] != NULL)
+    {
       dns_last_pcb_idx = idx;
       return idx;
     }
@@ -946,12 +1024,16 @@ dns_call_found(u8_t idx, ip_addr_t *addr)
 #endif
 
 #if LWIP_IPV4 && LWIP_IPV6
-  if (addr != NULL) {
+  if (addr != NULL)
+  {
     /* check that address type matches the request and adapt the table entry */
-    if (IP_IS_V6_VAL(*addr)) {
+    if (IP_IS_V6_VAL(*addr))
+    {
       LWIP_ASSERT("invalid response", LWIP_DNS_ADDRTYPE_IS_IPV6(dns_table[idx].reqaddrtype));
       dns_table[idx].reqaddrtype = LWIP_DNS_ADDRTYPE_IPV6;
-    } else {
+    }
+    else
+    {
       LWIP_ASSERT("invalid response", !LWIP_DNS_ADDRTYPE_IS_IPV6(dns_table[idx].reqaddrtype));
       dns_table[idx].reqaddrtype = LWIP_DNS_ADDRTYPE_IPV4;
     }
@@ -959,34 +1041,42 @@ dns_call_found(u8_t idx, ip_addr_t *addr)
 #endif /* LWIP_IPV4 && LWIP_IPV6 */
 
 #if ((LWIP_DNS_SECURE & LWIP_DNS_SECURE_NO_MULTIPLE_OUTSTANDING) != 0)
-  for (i = 0; i < DNS_MAX_REQUESTS; i++) {
-    if (dns_requests[i].found && (dns_requests[i].dns_table_idx == idx)) {
+  for (i = 0; i < DNS_MAX_REQUESTS; i++)
+  {
+    if (dns_requests[i].found && (dns_requests[i].dns_table_idx == idx))
+    {
       (*dns_requests[i].found)(dns_table[idx].name, addr, dns_requests[i].arg);
       /* flush this entry */
       dns_requests[i].found = NULL;
     }
   }
 #else
-  if (dns_requests[idx].found) {
+  if (dns_requests[idx].found)
+  {
     (*dns_requests[idx].found)(dns_table[idx].name, addr, dns_requests[idx].arg);
   }
   dns_requests[idx].found = NULL;
 #endif
 #if ((LWIP_DNS_SECURE & LWIP_DNS_SECURE_RAND_SRC_PORT) != 0)
   /* close the pcb used unless other request are using it */
-  for (i = 0; i < DNS_MAX_REQUESTS; i++) {
-    if (i == idx) {
+  for (i = 0; i < DNS_MAX_REQUESTS; i++)
+  {
+    if (i == idx)
+    {
       continue; /* only check other requests */
     }
-    if (dns_table[i].state == DNS_STATE_ASKING) {
-      if (dns_table[i].pcb_idx == dns_table[idx].pcb_idx) {
+    if (dns_table[i].state == DNS_STATE_ASKING)
+    {
+      if (dns_table[i].pcb_idx == dns_table[idx].pcb_idx)
+      {
         /* another request is still using the same pcb */
         dns_table[idx].pcb_idx = DNS_MAX_SOURCE_PORTS;
         break;
       }
     }
   }
-  if (dns_table[idx].pcb_idx < DNS_MAX_SOURCE_PORTS) {
+  if (dns_table[idx].pcb_idx < DNS_MAX_SOURCE_PORTS)
+  {
     /* if we come here, the pcb is not used any more and can be removed */
     udp_remove(dns_pcbs[dns_table[idx].pcb_idx]);
     dns_pcbs[dns_table[idx].pcb_idx] = NULL;
@@ -1006,9 +1096,11 @@ again:
   txid = (u16_t)DNS_RAND_TXID();
 
   /* check whether the ID is unique */
-  for (i = 0; i < DNS_TABLE_SIZE; i++) {
+  for (i = 0; i < DNS_TABLE_SIZE; i++)
+  {
     if ((dns_table[i].state == DNS_STATE_ASKING) &&
-        (dns_table[i].txid == txid)) {
+        (dns_table[i].txid == txid))
+    {
       /* ID already used by another pending query */
       goto again;
     }
@@ -1025,8 +1117,10 @@ dns_backupserver_available(struct dns_table_entry *pentry)
 {
   u8_t ret = 0;
 
-  if (pentry) {
-    if ((pentry->server_idx + 1 < DNS_MAX_SERVERS) && !ip_addr_isany_val(dns_servers[pentry->server_idx + 1])) {
+  if (pentry)
+  {
+    if ((pentry->server_idx + 1 < DNS_MAX_SERVERS) && !ip_addr_isany_val(dns_servers[pentry->server_idx + 1]))
+    {
       ret = 1;
     }
   }
@@ -1051,69 +1145,80 @@ dns_check_entry(u8_t i)
 
   LWIP_ASSERT("array index out of bounds", i < DNS_TABLE_SIZE);
 
-  switch (entry->state) {
-    case DNS_STATE_NEW:
-      /* initialize new entry */
-      entry->txid = dns_create_txid();
-      entry->state = DNS_STATE_ASKING;
-      entry->server_idx = 0;
-      entry->tmr = 1;
-      entry->retries = 0;
+  switch (entry->state)
+  {
+  case DNS_STATE_NEW:
+    /* initialize new entry */
+    entry->txid = dns_create_txid();
+    entry->state = DNS_STATE_ASKING;
+    entry->server_idx = 0;
+    entry->tmr = 1;
+    entry->retries = 0;
+
+    /* send DNS packet for this entry */
+    err = dns_send(i);
+    if (err != ERR_OK)
+    {
+      LWIP_DEBUGF(DNS_DEBUG | LWIP_DBG_LEVEL_WARNING,
+                  ("dns_send returned error: %s\n", lwip_strerr(err)));
+    }
+    break;
+  case DNS_STATE_ASKING:
+    if (--entry->tmr == 0)
+    {
+      if (++entry->retries == DNS_MAX_RETRIES)
+      {
+        if (dns_backupserver_available(entry)
+#if LWIP_DNS_SUPPORT_MDNS_QUERIES
+            && !entry->is_mdns
+#endif /* LWIP_DNS_SUPPORT_MDNS_QUERIES */
+        )
+        {
+          /* change of server */
+          entry->server_idx++;
+          entry->tmr = 1;
+          entry->retries = 0;
+        }
+        else
+        {
+          LWIP_DEBUGF(DNS_DEBUG, ("dns_check_entry: \"%s\": timeout\n", entry->name));
+          /* call specified callback function if provided */
+          dns_call_found(i, NULL);
+          /* flush this entry */
+          entry->state = DNS_STATE_UNUSED;
+          break;
+        }
+      }
+      else
+      {
+        /* wait longer for the next retry */
+        entry->tmr = entry->retries;
+      }
 
       /* send DNS packet for this entry */
       err = dns_send(i);
-      if (err != ERR_OK) {
+      if (err != ERR_OK)
+      {
         LWIP_DEBUGF(DNS_DEBUG | LWIP_DBG_LEVEL_WARNING,
                     ("dns_send returned error: %s\n", lwip_strerr(err)));
       }
-      break;
-    case DNS_STATE_ASKING:
-      if (--entry->tmr == 0) {
-        if (++entry->retries == DNS_MAX_RETRIES) {
-          if (dns_backupserver_available(entry)
-#if LWIP_DNS_SUPPORT_MDNS_QUERIES
-              && !entry->is_mdns
-#endif /* LWIP_DNS_SUPPORT_MDNS_QUERIES */
-             ) {
-            /* change of server */
-            entry->server_idx++;
-            entry->tmr = 1;
-            entry->retries = 0;
-          } else {
-            LWIP_DEBUGF(DNS_DEBUG, ("dns_check_entry: \"%s\": timeout\n", entry->name));
-            /* call specified callback function if provided */
-            dns_call_found(i, NULL);
-            /* flush this entry */
-            entry->state = DNS_STATE_UNUSED;
-            break;
-          }
-        } else {
-          /* wait longer for the next retry */
-          entry->tmr = entry->retries;
-        }
-
-        /* send DNS packet for this entry */
-        err = dns_send(i);
-        if (err != ERR_OK) {
-          LWIP_DEBUGF(DNS_DEBUG | LWIP_DBG_LEVEL_WARNING,
-                      ("dns_send returned error: %s\n", lwip_strerr(err)));
-        }
-      }
-      break;
-    case DNS_STATE_DONE:
-      /* if the time to live is nul */
-      if ((entry->ttl == 0) || (--entry->ttl == 0)) {
-        LWIP_DEBUGF(DNS_DEBUG, ("dns_check_entry: \"%s\": flush\n", entry->name));
-        /* flush this entry, there cannot be any related pending entries in this state */
-        entry->state = DNS_STATE_UNUSED;
-      }
-      break;
-    case DNS_STATE_UNUSED:
-      /* nothing to do */
-      break;
-    default:
-      LWIP_ASSERT("unknown dns_table entry state:", 0);
-      break;
+    }
+    break;
+  case DNS_STATE_DONE:
+    /* if the time to live is nul */
+    if ((entry->ttl == 0) || (--entry->ttl == 0))
+    {
+      LWIP_DEBUGF(DNS_DEBUG, ("dns_check_entry: \"%s\": flush\n", entry->name));
+      /* flush this entry, there cannot be any related pending entries in this state */
+      entry->state = DNS_STATE_UNUSED;
+    }
+    break;
+  case DNS_STATE_UNUSED:
+    /* nothing to do */
+    break;
+  default:
+    LWIP_ASSERT("unknown dns_table entry state:", 0);
+    break;
   }
 }
 
@@ -1125,7 +1230,8 @@ dns_check_entries(void)
 {
   u8_t i;
 
-  for (i = 0; i < DNS_TABLE_SIZE; ++i) {
+  for (i = 0; i < DNS_TABLE_SIZE; ++i)
+  {
     dns_check_entry(i);
   }
 }
@@ -1146,18 +1252,21 @@ dns_correct_response(u8_t idx, u32_t ttl)
 
   /* read the answer resource record's TTL, and maximize it if needed */
   entry->ttl = ttl;
-  if (entry->ttl > DNS_MAX_TTL) {
+  if (entry->ttl > DNS_MAX_TTL)
+  {
     entry->ttl = DNS_MAX_TTL;
   }
   dns_call_found(idx, &entry->ipaddr);
 
-  if (entry->ttl == 0) {
+  if (entry->ttl == 0)
+  {
     /* RFC 883, page 29: "Zero values are
        interpreted to mean that the RR can only be used for the
        transaction in progress, and should not be cached."
        -> flush this entry now */
     /* entry reused during callback? */
-    if (entry->state == DNS_STATE_DONE) {
+    if (entry->state == DNS_STATE_DONE)
+    {
       entry->state = DNS_STATE_UNUSED;
     }
   }
@@ -1182,32 +1291,38 @@ dns_recv(void *arg, struct udp_pcb *pcb, struct pbuf *p, const ip_addr_t *addr, 
   LWIP_UNUSED_ARG(port);
 
   /* is the dns message big enough ? */
-  if (p->tot_len < (SIZEOF_DNS_HDR + SIZEOF_DNS_QUERY)) {
+  if (p->tot_len < (SIZEOF_DNS_HDR + SIZEOF_DNS_QUERY))
+  {
     LWIP_DEBUGF(DNS_DEBUG, ("dns_recv: pbuf too small\n"));
     /* free pbuf and return */
     goto ignore_packet;
   }
 
   /* copy dns payload inside static buffer for processing */
-  if (pbuf_copy_partial(p, &hdr, SIZEOF_DNS_HDR, 0) == SIZEOF_DNS_HDR) {
+  if (pbuf_copy_partial(p, &hdr, SIZEOF_DNS_HDR, 0) == SIZEOF_DNS_HDR)
+  {
     /* Match the ID in the DNS header with the name table. */
     txid = lwip_htons(hdr.id);
-    for (i = 0; i < DNS_TABLE_SIZE; i++) {
+    for (i = 0; i < DNS_TABLE_SIZE; i++)
+    {
       struct dns_table_entry *entry = &dns_table[i];
       if ((entry->state == DNS_STATE_ASKING) &&
-          (entry->txid == txid)) {
+          (entry->txid == txid))
+      {
 
         /* We only care about the question(s) and the answers. The authrr
            and the extrarr are simply discarded. */
         nquestions = lwip_htons(hdr.numquestions);
-        nanswers   = lwip_htons(hdr.numanswers);
+        nanswers = lwip_htons(hdr.numanswers);
 
         /* Check for correct response. */
-        if ((hdr.flags1 & DNS_FLAG1_RESPONSE) == 0) {
+        if ((hdr.flags1 & DNS_FLAG1_RESPONSE) == 0)
+        {
           LWIP_DEBUGF(DNS_DEBUG, ("dns_recv: \"%s\": not a response\n", entry->name));
           goto ignore_packet; /* ignore this packet */
         }
-        if (nquestions != 1) {
+        if (nquestions != 1)
+        {
           LWIP_DEBUGF(DNS_DEBUG, ("dns_recv: \"%s\": response not match to query\n", entry->name));
           goto ignore_packet; /* ignore this packet */
         }
@@ -1218,7 +1333,8 @@ dns_recv(void *arg, struct udp_pcb *pcb, struct pbuf *p, const ip_addr_t *addr, 
         {
           /* Check whether response comes from the same network address to which the
              question was sent. (RFC 5452) */
-          if (!ip_addr_cmp(addr, &dns_servers[entry->server_idx])) {
+          if (!ip_addr_cmp(addr, &dns_servers[entry->server_idx]))
+          {
             goto ignore_packet; /* ignore this packet */
           }
         }
@@ -1226,71 +1342,86 @@ dns_recv(void *arg, struct udp_pcb *pcb, struct pbuf *p, const ip_addr_t *addr, 
         /* Check if the name in the "question" part match with the name in the entry and
            skip it if equal. */
         res_idx = dns_compare_name(entry->name, p, SIZEOF_DNS_HDR);
-        if (res_idx == 0xFFFF) {
+        if (res_idx == 0xFFFF)
+        {
           LWIP_DEBUGF(DNS_DEBUG, ("dns_recv: \"%s\": response not match to query\n", entry->name));
           goto ignore_packet; /* ignore this packet */
         }
 
         /* check if "question" part matches the request */
-        if (pbuf_copy_partial(p, &qry, SIZEOF_DNS_QUERY, res_idx) != SIZEOF_DNS_QUERY) {
+        if (pbuf_copy_partial(p, &qry, SIZEOF_DNS_QUERY, res_idx) != SIZEOF_DNS_QUERY)
+        {
           goto ignore_packet; /* ignore this packet */
         }
         if ((qry.cls != PP_HTONS(DNS_RRCLASS_IN)) ||
             (LWIP_DNS_ADDRTYPE_IS_IPV6(entry->reqaddrtype) && (qry.type != PP_HTONS(DNS_RRTYPE_AAAA))) ||
-            (!LWIP_DNS_ADDRTYPE_IS_IPV6(entry->reqaddrtype) && (qry.type != PP_HTONS(DNS_RRTYPE_A)))) {
+            (!LWIP_DNS_ADDRTYPE_IS_IPV6(entry->reqaddrtype) && (qry.type != PP_HTONS(DNS_RRTYPE_A))))
+        {
           LWIP_DEBUGF(DNS_DEBUG, ("dns_recv: \"%s\": response not match to query\n", entry->name));
           goto ignore_packet; /* ignore this packet */
         }
         /* skip the rest of the "question" part */
-        if (res_idx + SIZEOF_DNS_QUERY > 0xFFFF) {
+        if (res_idx + SIZEOF_DNS_QUERY > 0xFFFF)
+        {
           goto ignore_packet;
         }
         res_idx = (u16_t)(res_idx + SIZEOF_DNS_QUERY);
 
         /* Check for error. If so, call callback to inform. */
-        if (hdr.flags2 & DNS_FLAG2_ERR_MASK) {
+        if (hdr.flags2 & DNS_FLAG2_ERR_MASK)
+        {
           LWIP_DEBUGF(DNS_DEBUG, ("dns_recv: \"%s\": error in flags\n", entry->name));
 
           /* if there is another backup DNS server to try
            * then don't stop the DNS request
            */
-          if (dns_backupserver_available(entry)) {
+          if (dns_backupserver_available(entry))
+          {
             /* avoid retrying the same server */
-            entry->retries = DNS_MAX_RETRIES-1;
-            entry->tmr     = 1;
+            entry->retries = DNS_MAX_RETRIES - 1;
+            entry->tmr = 1;
 
             /* contact next available server for this entry */
             dns_check_entry(i);
 
             goto ignore_packet;
           }
-        } else {
-          while ((nanswers > 0) && (res_idx < p->tot_len)) {
+        }
+        else
+        {
+          while ((nanswers > 0) && (res_idx < p->tot_len))
+          {
             /* skip answer resource record's host name */
             res_idx = dns_skip_name(p, res_idx);
-            if (res_idx == 0xFFFF) {
+            if (res_idx == 0xFFFF)
+            {
               goto ignore_packet; /* ignore this packet */
             }
 
             /* Check for IP address type and Internet class. Others are discarded. */
-            if (pbuf_copy_partial(p, &ans, SIZEOF_DNS_ANSWER, res_idx) != SIZEOF_DNS_ANSWER) {
+            if (pbuf_copy_partial(p, &ans, SIZEOF_DNS_ANSWER, res_idx) != SIZEOF_DNS_ANSWER)
+            {
               goto ignore_packet; /* ignore this packet */
             }
-            if (res_idx + SIZEOF_DNS_ANSWER > 0xFFFF) {
+            if (res_idx + SIZEOF_DNS_ANSWER > 0xFFFF)
+            {
               goto ignore_packet;
             }
             res_idx = (u16_t)(res_idx + SIZEOF_DNS_ANSWER);
 
-            if (ans.cls == PP_HTONS(DNS_RRCLASS_IN)) {
+            if (ans.cls == PP_HTONS(DNS_RRCLASS_IN))
+            {
 #if LWIP_IPV4
-              if ((ans.type == PP_HTONS(DNS_RRTYPE_A)) && (ans.len == PP_HTONS(sizeof(ip4_addr_t)))) {
+              if ((ans.type == PP_HTONS(DNS_RRTYPE_A)) && (ans.len == PP_HTONS(sizeof(ip4_addr_t))))
+              {
 #if LWIP_IPV4 && LWIP_IPV6
                 if (!LWIP_DNS_ADDRTYPE_IS_IPV6(entry->reqaddrtype))
 #endif /* LWIP_IPV4 && LWIP_IPV6 */
                 {
                   ip4_addr_t ip4addr;
                   /* read the IP address after answer resource record's header */
-                  if (pbuf_copy_partial(p, &ip4addr, sizeof(ip4_addr_t), res_idx) != sizeof(ip4_addr_t)) {
+                  if (pbuf_copy_partial(p, &ip4addr, sizeof(ip4_addr_t), res_idx) != sizeof(ip4_addr_t))
+                  {
                     goto ignore_packet; /* ignore this packet */
                   }
                   ip_addr_copy_from_ip4(dns_table[i].ipaddr, ip4addr);
@@ -1302,14 +1433,16 @@ dns_recv(void *arg, struct udp_pcb *pcb, struct pbuf *p, const ip_addr_t *addr, 
               }
 #endif /* LWIP_IPV4 */
 #if LWIP_IPV6
-              if ((ans.type == PP_HTONS(DNS_RRTYPE_AAAA)) && (ans.len == PP_HTONS(sizeof(ip6_addr_p_t)))) {
+              if ((ans.type == PP_HTONS(DNS_RRTYPE_AAAA)) && (ans.len == PP_HTONS(sizeof(ip6_addr_p_t))))
+              {
 #if LWIP_IPV4 && LWIP_IPV6
                 if (LWIP_DNS_ADDRTYPE_IS_IPV6(entry->reqaddrtype))
 #endif /* LWIP_IPV4 && LWIP_IPV6 */
                 {
                   ip6_addr_p_t ip6addr;
                   /* read the IP address after answer resource record's header */
-                  if (pbuf_copy_partial(p, &ip6addr, sizeof(ip6_addr_p_t), res_idx) != sizeof(ip6_addr_p_t)) {
+                  if (pbuf_copy_partial(p, &ip6addr, sizeof(ip6_addr_p_t), res_idx) != sizeof(ip6_addr_p_t))
+                  {
                     goto ignore_packet; /* ignore this packet */
                   }
                   /* @todo: scope ip6addr? Might be required for link-local addresses at least? */
@@ -1323,7 +1456,8 @@ dns_recv(void *arg, struct udp_pcb *pcb, struct pbuf *p, const ip_addr_t *addr, 
 #endif /* LWIP_IPV6 */
             }
             /* skip this answer */
-            if ((int)(res_idx + lwip_htons(ans.len)) > 0xFFFF) {
+            if ((int)(res_idx + lwip_htons(ans.len)) > 0xFFFF)
+            {
               goto ignore_packet; /* ignore this packet */
             }
             res_idx = (u16_t)(res_idx + lwip_htons(ans.len));
@@ -1331,11 +1465,15 @@ dns_recv(void *arg, struct udp_pcb *pcb, struct pbuf *p, const ip_addr_t *addr, 
           }
 #if LWIP_IPV4 && LWIP_IPV6
           if ((entry->reqaddrtype == LWIP_DNS_ADDRTYPE_IPV4_IPV6) ||
-              (entry->reqaddrtype == LWIP_DNS_ADDRTYPE_IPV6_IPV4)) {
-            if (entry->reqaddrtype == LWIP_DNS_ADDRTYPE_IPV4_IPV6) {
+              (entry->reqaddrtype == LWIP_DNS_ADDRTYPE_IPV6_IPV4))
+          {
+            if (entry->reqaddrtype == LWIP_DNS_ADDRTYPE_IPV4_IPV6)
+            {
               /* IPv4 failed, try IPv6 */
               dns_table[i].reqaddrtype = LWIP_DNS_ADDRTYPE_IPV6;
-            } else {
+            }
+            else
+            {
               /* IPv6 failed, try IPv4 */
               dns_table[i].reqaddrtype = LWIP_DNS_ADDRTYPE_IPV4;
             }
@@ -1384,11 +1522,14 @@ dns_enqueue(const char *name, size_t hostnamelen, dns_found_callback found,
 #if ((LWIP_DNS_SECURE & LWIP_DNS_SECURE_NO_MULTIPLE_OUTSTANDING) != 0)
   u8_t r;
   /* check for duplicate entries */
-  for (i = 0; i < DNS_TABLE_SIZE; i++) {
+  for (i = 0; i < DNS_TABLE_SIZE; i++)
+  {
     if ((dns_table[i].state == DNS_STATE_ASKING) &&
-        (lwip_strnicmp(name, dns_table[i].name, sizeof(dns_table[i].name)) == 0)) {
+        (lwip_strnicmp(name, dns_table[i].name, sizeof(dns_table[i].name)) == 0))
+    {
 #if LWIP_IPV4 && LWIP_IPV6
-      if (dns_table[i].reqaddrtype != dns_addrtype) {
+      if (dns_table[i].reqaddrtype != dns_addrtype)
+      {
         /* requested address types don't match
            this can lead to 2 concurrent requests, but mixing the address types
            for the same host should not be that common */
@@ -1396,8 +1537,10 @@ dns_enqueue(const char *name, size_t hostnamelen, dns_found_callback found,
       }
 #endif /* LWIP_IPV4 && LWIP_IPV6 */
       /* this is a duplicate entry, find a free request entry */
-      for (r = 0; r < DNS_MAX_REQUESTS; r++) {
-        if (dns_requests[r].found == 0) {
+      for (r = 0; r < DNS_MAX_REQUESTS; r++)
+      {
+        if (dns_requests[r].found == 0)
+        {
           dns_requests[r].found = found;
           dns_requests[r].arg = callback_arg;
           dns_requests[r].dns_table_idx = i;
@@ -1414,16 +1557,20 @@ dns_enqueue(const char *name, size_t hostnamelen, dns_found_callback found,
   /* search an unused entry, or the oldest one */
   lseq = 0;
   lseqi = DNS_TABLE_SIZE;
-  for (i = 0; i < DNS_TABLE_SIZE; ++i) {
+  for (i = 0; i < DNS_TABLE_SIZE; ++i)
+  {
     entry = &dns_table[i];
     /* is it an unused entry ? */
-    if (entry->state == DNS_STATE_UNUSED) {
+    if (entry->state == DNS_STATE_UNUSED)
+    {
       break;
     }
     /* check if this is the oldest completed entry */
-    if (entry->state == DNS_STATE_DONE) {
+    if (entry->state == DNS_STATE_DONE)
+    {
       u8_t age = (u8_t)(dns_seqno - entry->seqno);
-      if (age > lseq) {
+      if (age > lseq)
+      {
         lseq = age;
         lseqi = i;
       }
@@ -1431,12 +1578,16 @@ dns_enqueue(const char *name, size_t hostnamelen, dns_found_callback found,
   }
 
   /* if we don't have found an unused entry, use the oldest completed one */
-  if (i == DNS_TABLE_SIZE) {
-    if ((lseqi >= DNS_TABLE_SIZE) || (dns_table[lseqi].state != DNS_STATE_DONE)) {
+  if (i == DNS_TABLE_SIZE)
+  {
+    if ((lseqi >= DNS_TABLE_SIZE) || (dns_table[lseqi].state != DNS_STATE_DONE))
+    {
       /* no entry can be used now, table is full */
       LWIP_DEBUGF(DNS_DEBUG, ("dns_enqueue: \"%s\": DNS entries table is full\n", name));
       return ERR_MEM;
-    } else {
+    }
+    else
+    {
       /* use the oldest completed one */
       i = lseqi;
       entry = &dns_table[i];
@@ -1446,13 +1597,16 @@ dns_enqueue(const char *name, size_t hostnamelen, dns_found_callback found,
 #if ((LWIP_DNS_SECURE & LWIP_DNS_SECURE_NO_MULTIPLE_OUTSTANDING) != 0)
   /* find a free request entry */
   req = NULL;
-  for (r = 0; r < DNS_MAX_REQUESTS; r++) {
-    if (dns_requests[r].found == NULL) {
+  for (r = 0; r < DNS_MAX_REQUESTS; r++)
+  {
+    if (dns_requests[r].found == NULL)
+    {
       req = &dns_requests[r];
       break;
     }
   }
-  if (req == NULL) {
+  if (req == NULL)
+  {
     /* no request entry can be used now, table is full */
     LWIP_DEBUGF(DNS_DEBUG, ("dns_enqueue: \"%s\": DNS request entries table is full\n", name));
     return ERR_MEM;
@@ -1464,7 +1618,7 @@ dns_enqueue(const char *name, size_t hostnamelen, dns_found_callback found,
 #endif
 
   /* use this entry */
-  LWIP_DEBUGF(DNS_DEBUG, ("dns_enqueue: \"%s\": use DNS entry %"U16_F"\n", name, (u16_t)(i)));
+  LWIP_DEBUGF(DNS_DEBUG, ("dns_enqueue: \"%s\": use DNS entry %" U16_F "\n", name, (u16_t)(i)));
 
   /* fill the entry */
   entry->state = DNS_STATE_NEW;
@@ -1472,21 +1626,22 @@ dns_enqueue(const char *name, size_t hostnamelen, dns_found_callback found,
   LWIP_DNS_SET_ADDRTYPE(entry->reqaddrtype, dns_addrtype);
   LWIP_DNS_SET_ADDRTYPE(req->reqaddrtype, dns_addrtype);
   req->found = found;
-  req->arg   = callback_arg;
+  req->arg = callback_arg;
   namelen = LWIP_MIN(hostnamelen, DNS_MAX_NAME_LENGTH - 1);
   MEMCPY(entry->name, name, namelen);
   entry->name[namelen] = 0;
 
 #if ((LWIP_DNS_SECURE & LWIP_DNS_SECURE_RAND_SRC_PORT) != 0)
   entry->pcb_idx = dns_alloc_pcb();
-  if (entry->pcb_idx >= DNS_MAX_SOURCE_PORTS) {
+  if (entry->pcb_idx >= DNS_MAX_SOURCE_PORTS)
+  {
     /* failed to get a UDP pcb */
     LWIP_DEBUGF(DNS_DEBUG, ("dns_enqueue: \"%s\": failed to allocate a pcb\n", name));
     entry->state = DNS_STATE_UNUSED;
     req->found = NULL;
     return ERR_MEM;
   }
-  LWIP_DEBUGF(DNS_DEBUG, ("dns_enqueue: \"%s\": use DNS pcb %"U16_F"\n", name, (u16_t)(entry->pcb_idx)));
+  LWIP_DEBUGF(DNS_DEBUG, ("dns_enqueue: \"%s\": use DNS pcb %" U16_F "\n", name, (u16_t)(entry->pcb_idx)));
 #endif
 
 #if LWIP_DNS_SUPPORT_MDNS_QUERIES
@@ -1522,9 +1677,8 @@ dns_enqueue(const char *name, size_t hostnamelen, dns_found_callback found,
  * @param callback_arg argument to pass to the callback function
  * @return a err_t return code.
  */
-err_t
-dns_gethostbyname(const char *hostname, ip_addr_t *addr, dns_found_callback found,
-                  void *callback_arg)
+err_t dns_gethostbyname(const char *hostname, ip_addr_t *addr, dns_found_callback found,
+                        void *callback_arg)
 {
   return dns_gethostbyname_addrtype(hostname, addr, found, callback_arg, LWIP_DNS_ADDRTYPE_DEFAULT);
 }
@@ -1543,9 +1697,8 @@ dns_gethostbyname(const char *hostname, ip_addr_t *addr, dns_found_callback foun
  *                     - LWIP_DNS_ADDRTYPE_IPV4: try to resolve IPv4 only
  *                     - LWIP_DNS_ADDRTYPE_IPV6: try to resolve IPv6 only
  */
-err_t
-dns_gethostbyname_addrtype(const char *hostname, ip_addr_t *addr, dns_found_callback found,
-                           void *callback_arg, u8_t dns_addrtype)
+err_t dns_gethostbyname_addrtype(const char *hostname, ip_addr_t *addr, dns_found_callback found,
+                                 void *callback_arg, u8_t dns_addrtype)
 {
   size_t hostnamelen;
 #if LWIP_DNS_SUPPORT_MDNS_QUERIES
@@ -1554,30 +1707,34 @@ dns_gethostbyname_addrtype(const char *hostname, ip_addr_t *addr, dns_found_call
   /* not initialized or no valid server yet, or invalid addr pointer
    * or invalid hostname or invalid hostname length */
   if ((addr == NULL) ||
-      (!hostname) || (!hostname[0])) {
+      (!hostname) || (!hostname[0]))
+  {
     return ERR_ARG;
   }
 #if ((LWIP_DNS_SECURE & LWIP_DNS_SECURE_RAND_SRC_PORT) == 0)
-  if (dns_pcbs[0] == NULL) {
+  if (dns_pcbs[0] == NULL)
+  {
     return ERR_ARG;
   }
 #endif
   hostnamelen = strlen(hostname);
-  if (hostnamelen >= DNS_MAX_NAME_LENGTH) {
+  if (hostnamelen >= DNS_MAX_NAME_LENGTH)
+  {
     LWIP_DEBUGF(DNS_DEBUG, ("dns_gethostbyname: name too long to resolve"));
     return ERR_ARG;
   }
 
-
 #if LWIP_HAVE_LOOPIF
-  if (strcmp(hostname, "localhost") == 0) {
+  if (strcmp(hostname, "localhost") == 0)
+  {
     ip_addr_set_loopback(LWIP_DNS_ADDRTYPE_IS_IPV6(dns_addrtype), addr);
     return ERR_OK;
   }
 #endif /* LWIP_HAVE_LOOPIF */
 
   /* host name already in octet notation? set ip addr and return ERR_OK */
-  if (ipaddr_aton(hostname, addr)) {
+  if (ipaddr_aton(hostname, addr))
+  {
 #if LWIP_IPV4 && LWIP_IPV6
     if ((IP_IS_V6(addr) && (dns_addrtype != LWIP_DNS_ADDRTYPE_IPV4)) ||
         (IP_IS_V4(addr) && (dns_addrtype != LWIP_DNS_ADDRTYPE_IPV6)))
@@ -1587,30 +1744,39 @@ dns_gethostbyname_addrtype(const char *hostname, ip_addr_t *addr, dns_found_call
     }
   }
   /* already have this address cached? */
-  if (dns_lookup(hostname, addr LWIP_DNS_ADDRTYPE_ARG(dns_addrtype)) == ERR_OK) {
+  if (dns_lookup(hostname, addr LWIP_DNS_ADDRTYPE_ARG(dns_addrtype)) == ERR_OK)
+  {
     return ERR_OK;
   }
 #if LWIP_IPV4 && LWIP_IPV6
-  if ((dns_addrtype == LWIP_DNS_ADDRTYPE_IPV4_IPV6) || (dns_addrtype == LWIP_DNS_ADDRTYPE_IPV6_IPV4)) {
+  if ((dns_addrtype == LWIP_DNS_ADDRTYPE_IPV4_IPV6) || (dns_addrtype == LWIP_DNS_ADDRTYPE_IPV6_IPV4))
+  {
     /* fallback to 2nd IP type and try again to lookup */
     u8_t fallback;
-    if (dns_addrtype == LWIP_DNS_ADDRTYPE_IPV4_IPV6) {
+    if (dns_addrtype == LWIP_DNS_ADDRTYPE_IPV4_IPV6)
+    {
       fallback = LWIP_DNS_ADDRTYPE_IPV6;
-    } else {
+    }
+    else
+    {
       fallback = LWIP_DNS_ADDRTYPE_IPV4;
     }
-    if (dns_lookup(hostname, addr LWIP_DNS_ADDRTYPE_ARG(fallback)) == ERR_OK) {
+    if (dns_lookup(hostname, addr LWIP_DNS_ADDRTYPE_ARG(fallback)) == ERR_OK)
+    {
       return ERR_OK;
     }
   }
-#else /* LWIP_IPV4 && LWIP_IPV6 */
+#else  /* LWIP_IPV4 && LWIP_IPV6 */
   LWIP_UNUSED_ARG(dns_addrtype);
 #endif /* LWIP_IPV4 && LWIP_IPV6 */
 
 #if LWIP_DNS_SUPPORT_MDNS_QUERIES
-  if (strstr(hostname, ".local") == &hostname[hostnamelen] - 6) {
+  if (strstr(hostname, ".local") == &hostname[hostnamelen] - 6)
+  {
     is_mdns = 1;
-  } else {
+  }
+  else
+  {
     is_mdns = 0;
   }
 
@@ -1618,14 +1784,14 @@ dns_gethostbyname_addrtype(const char *hostname, ip_addr_t *addr, dns_found_call
 #endif /* LWIP_DNS_SUPPORT_MDNS_QUERIES */
   {
     /* prevent calling found callback if no server is set, return error instead */
-    if (ip_addr_isany_val(dns_servers[0])) {
+    if (ip_addr_isany_val(dns_servers[0]))
+    {
       return ERR_VAL;
     }
   }
 
   /* queue query with specified callback */
-  return dns_enqueue(hostname, hostnamelen, found, callback_arg LWIP_DNS_ADDRTYPE_ARG(dns_addrtype)
-                     LWIP_DNS_ISMDNS_ARG(is_mdns));
+  return dns_enqueue(hostname, hostnamelen, found, callback_arg LWIP_DNS_ADDRTYPE_ARG(dns_addrtype) LWIP_DNS_ISMDNS_ARG(is_mdns));
 }
 
 #endif /* LWIP_DNS */

@@ -1,25 +1,18 @@
 menu "SDMMC Configuration"
     choice SDMMC_CMD_CTRL_TYPE
         prompt "MMC/SD Type"
-        default SDMMC_CMD_F_SDMMC if TARGET_F2000_4 || TARGET_D2000
-        default SDMMC_CMD_F_SDIO_POLL if TARGET_E2000
         help
             Select MMC/SD Driver
 
-        config SDMMC_CMD_F_SDMMC        
-            bool "f_sdmmc"
+        config SDMMC_CMD_FSDMMC_POLL        
+            bool "FSdmmc(poll)"
             select USE_SDMMC
-            select USE_F_SDMMC
+            select ENABLE_FSDMMC
 
-        config SDMMC_CMD_F_SDIO
-            bool "f_sdio"
+        config SDMMC_CMD_FSDMMC_IRQ        
+            bool "FSdmmc(irq)"
             select USE_SDMMC
-            select USE_F_SDIO
-
-        config SDMMC_CMD_F_SDIO_POLL
-            bool "f_sdio(poll)"
-            select USE_SDMMC
-            select USE_F_SDIO
+            select ENABLE_FSDMMC
 
     endchoice #SDMMC_CMD_CTRL_TYPE
 endmenu

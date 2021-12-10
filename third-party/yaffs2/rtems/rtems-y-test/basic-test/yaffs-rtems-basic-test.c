@@ -16,7 +16,8 @@
 
 void set_uint8_t_buffer(uint8_t *buf, uint32_t n, uint8_t start, uint8_t inc)
 {
-	while (n) {
+	while (n)
+	{
 		*buf = start;
 		buf++;
 		start += inc;
@@ -28,10 +29,10 @@ void make_test_file_name(char *out, int out_size, char *root_path, char *dir, ch
 {
 	if (index >= 0)
 		snprintf(out, out_size, "%s/%s/%s-%d",
-					root_path, dir, file, index);
+				 root_path, dir, file, index);
 	else
 		snprintf(out, out_size, "%s/%s/%s",
-					root_path, dir, file);
+				 root_path, dir, file);
 }
 
 void make_test_dir_name(char *out, int out_size, char *root_path, char *dir)
@@ -39,7 +40,7 @@ void make_test_dir_name(char *out, int out_size, char *root_path, char *dir)
 	snprintf(out, out_size, "%s/%s", root_path, dir);
 }
 
-void dump_directory_tree_worker(const char *dname,int recursive)
+void dump_directory_tree_worker(const char *dname, int recursive)
 {
 	DIR *d;
 	struct dirent *de;
@@ -48,32 +49,44 @@ void dump_directory_tree_worker(const char *dname,int recursive)
 
 	d = opendir(dname);
 
-	if(!d) {
+	if (!d)
+	{
 		printf("opendir failed\n");
-	} else {
-		while((de = readdir(d)) != NULL) {
-			sprintf(str,"%s/%s",dname,de->d_name);
+	}
+	else
+	{
+		while ((de = readdir(d)) != NULL)
+		{
+			sprintf(str, "%s/%s", dname, de->d_name);
 
-			lstat(str,&s);
+			lstat(str, &s);
 
 			printf("%s inode %d length %d mode 0%o ",
-				str, (int)s.st_ino, (int)s.st_size, s.st_mode);
-			switch(s.st_mode & S_IFMT) {
-				case S_IFREG: printf("data file"); break;
-				case S_IFDIR: printf("directory"); break;
-				case S_IFLNK: printf("symlink -->");
-							  if(readlink(str,str,100) < 0)
-								printf("no alias");
-							  else
-								printf("\"%s\"",str);
-							  break;
-				default: printf("unknown mode"); break;
+				   str, (int)s.st_ino, (int)s.st_size, s.st_mode);
+			switch (s.st_mode & S_IFMT)
+			{
+			case S_IFREG:
+				printf("data file");
+				break;
+			case S_IFDIR:
+				printf("directory");
+				break;
+			case S_IFLNK:
+				printf("symlink -->");
+				if (readlink(str, str, 100) < 0)
+					printf("no alias");
+				else
+					printf("\"%s\"", str);
+				break;
+			default:
+				printf("unknown mode");
+				break;
 			}
 
 			printf("\n");
 
-			if((s.st_mode & S_IFMT) == S_IFDIR && recursive)
-				dump_directory_tree_worker(str,1);
+			if ((s.st_mode & S_IFMT) == S_IFDIR && recursive)
+				dump_directory_tree_worker(str, 1);
 		}
 		closedir(d);
 	}
@@ -82,9 +95,8 @@ void dump_directory_tree_worker(const char *dname,int recursive)
 static void dump_directory_tree(const char *dname)
 {
 	printf("Directory tree of %s\n", dname);
-	dump_directory_tree_worker(dname,1);
+	dump_directory_tree_worker(dname, 1);
 }
-
 
 void recursively_delete(char *objname)
 {
@@ -93,42 +105,44 @@ void recursively_delete(char *objname)
 	struct dirent *de;
 	char str[500];
 
-
 	//printf("deleting %s\n", objname);
 	lstat(objname, &s);
 
-	switch(s.st_mode & S_IFMT) {
-		case S_IFREG:
-			printf("delete data file %s returns %d\n",
-				objname, unlink(objname));
+	switch (s.st_mode & S_IFMT)
+	{
+	case S_IFREG:
+		printf("delete data file %s returns %d\n",
+			   objname, unlink(objname));
 		break;
-		case S_IFLNK:
-			printf("delete symlink %s returns %d\n",
-				objname, unlink(objname));
+	case S_IFLNK:
+		printf("delete symlink %s returns %d\n",
+			   objname, unlink(objname));
 		break;
-		case S_IFDIR:
-			d = opendir(objname);
-			if(!d) {
-				printf("opendir failed\n");
-			} else {
-				while((de = readdir(d)) != NULL) {
-					snprintf(str, sizeof(str), "%s/%s",
-						objname, de->d_name);
-					recursively_delete(str);
-				}
-				closedir(d);
+	case S_IFDIR:
+		d = opendir(objname);
+		if (!d)
+		{
+			printf("opendir failed\n");
+		}
+		else
+		{
+			while ((de = readdir(d)) != NULL)
+			{
+				snprintf(str, sizeof(str), "%s/%s",
+						 objname, de->d_name);
+				recursively_delete(str);
 			}
-			printf("delete directory %s returns %d\n",
-				objname, rmdir(objname));
+			closedir(d);
+		}
+		printf("delete directory %s returns %d\n",
+			   objname, rmdir(objname));
 		break;
 	}
 }
 
-
-
 void dumpDir(const char *dname)
 {
-	dump_directory_tree_worker(dname,0);
+	dump_directory_tree_worker(dname, 0);
 }
 
 int basic_file_test(char *root_path, char *test_path)
@@ -145,14 +159,16 @@ int basic_file_test(char *root_path, char *test_path)
 
 	ret = mkdir(dname, 0777);
 
-	if (ret < 0) {
+	if (ret < 0)
+	{
 		perror("mkdir");
 		return ret;
 	}
 
 	fd = open(fname, O_RDWR | O_CREAT | O_TRUNC, 0777);
 	printf("open %s  = %d\n", fname, fd);
-	if (fd < 0) {
+	if (fd < 0)
+	{
 		perror("opening test file");
 		return fd;
 	}
@@ -163,14 +179,16 @@ int basic_file_test(char *root_path, char *test_path)
 
 	printf("write returned %d\n", ret);
 
-	if (ret < 0) {
+	if (ret < 0)
+	{
 		perror("writing file");
 		return ret;
 	}
 
 	ret = fdatasync(fd);
 
-	if (ret < 0) {
+	if (ret < 0)
+	{
 		perror("fdatasync problem");
 		return ret;
 	}
@@ -186,24 +204,27 @@ int basic_file_test(char *root_path, char *test_path)
 
 	printf("reading file ret = %d\n", ret);
 
-	if (ret < 0) {
+	if (ret < 0)
+	{
 		perror("reading file");
 		return ret;
 	}
 
 	dump_directory_tree(root_path);
 
-	if (memcmp(buf, buf2, sizeof(buf)) == 0) {
+	if (memcmp(buf, buf2, sizeof(buf)) == 0)
+	{
 		printf("buffers match\n");
 		return 0;
-	} else {
+	}
+	else
+	{
 		printf("buffers do not match\n");
 		return -1;
 	}
 
 	return ret;
 }
-
 
 int create_delete_files_pass(char *root_path, char *test_path, int n_files, int del_when_done)
 {
@@ -216,9 +237,10 @@ int create_delete_files_pass(char *root_path, char *test_path, int n_files, int 
 	uint8_t buf[100];
 	uint8_t buf2[100];
 
-	fds = malloc(n_files * sizeof (int));
+	fds = malloc(n_files * sizeof(int));
 
-	if (!fds) {
+	if (!fds)
+	{
 		printf("Failed to malloc\n");
 		ret = -1;
 		goto err;
@@ -231,7 +253,8 @@ int create_delete_files_pass(char *root_path, char *test_path, int n_files, int 
 	ret = access(dname, F_OK);
 	printf("access of non-existing expects -1 returned %d\n", ret);
 
-	if (ret != -1) {
+	if (ret != -1)
+	{
 		printf("access should have been -1, was %d\n", ret);
 		ret = -1;
 		goto err;
@@ -239,7 +262,8 @@ int create_delete_files_pass(char *root_path, char *test_path, int n_files, int 
 
 	ret = mkdir(dname, 0777);
 
-	if (ret < 0) {
+	if (ret < 0)
+	{
 		perror("mkdir");
 		goto err;
 	}
@@ -247,12 +271,14 @@ int create_delete_files_pass(char *root_path, char *test_path, int n_files, int 
 	ret = access(dname, F_OK);
 	printf("access of existing returned %d\n", ret);
 
-	if (ret < 0) {
+	if (ret < 0)
+	{
 		perror("access of existing directory");
 		goto err;
 	}
 
-	for (i = 0; i < n_files; i++) {
+	for (i = 0; i < n_files; i++)
+	{
 		int link_fd;
 
 		make_test_file_name(fname, sizeof(fname), root_path, test_path, "file-", i);
@@ -260,7 +286,8 @@ int create_delete_files_pass(char *root_path, char *test_path, int n_files, int 
 
 		ret = symlink(fname, lname);
 
-		if (ret < 0) {
+		if (ret < 0)
+		{
 			perror("creating symlink");
 			goto err;
 		}
@@ -268,38 +295,41 @@ int create_delete_files_pass(char *root_path, char *test_path, int n_files, int 
 		fds[i] = open(fname, O_RDWR | O_CREAT | O_TRUNC, 0777);
 		printf("open %s  = %d\n", fname, fds[i]);
 
-		if (fds[i] < 0) {
+		if (fds[i] < 0)
+		{
 			perror("opening test file");
 			ret = fds[i];
 			goto err;
 		}
 
-
 		link_fd = open(lname, O_RDWR, 0777);
 		printf("opening link %s  = %d\n", lname, link_fd);
 
-		if (link_fd < 0) {
+		if (link_fd < 0)
+		{
 			perror("opening symlink file");
 			ret = link_fd;
 			goto err;
 		}
 		close(link_fd);
-
 	}
 
 	set_uint8_t_buffer(buf, sizeof(buf), 0xAA, 1);
 
-	for(i = 0; i < n_files; i++) {
+	for (i = 0; i < n_files; i++)
+	{
 		ret = write(fds[i], buf, sizeof(buf));
 		printf("write returned %d\n", ret);
-		if (ret < 0) {
+		if (ret < 0)
+		{
 			perror("writing file");
 			goto err;
 		}
 	}
 
-	for(i = 0; i < n_files; i++) {
-		int trunc_size = sizeof(buf2)/2;
+	for (i = 0; i < n_files; i++)
+	{
+		int trunc_size = sizeof(buf2) / 2;
 
 		ret = lseek(fds[i], 0, SEEK_END);
 
@@ -311,31 +341,34 @@ int create_delete_files_pass(char *root_path, char *test_path, int n_files, int 
 		ret = read(fds[i], buf2, sizeof(buf2));
 
 		printf("reading file ret = %d\n", ret);
-		if (ret < 0) {
+		if (ret < 0)
+		{
 			perror("reading file");
 			goto err;
 		}
 		ret = ftruncate(fds[i], trunc_size);
 
-		if (ret < 0) {
+		if (ret < 0)
+		{
 			perror("ftruncate");
 			goto err;
 		}
 
 		ret = lseek(fds[i], 0, SEEK_END);
-		if (ret != trunc_size) {
+		if (ret != trunc_size)
+		{
 			printf("truncated size is %d but lseek returned %d\n",
-				trunc_size, ret);
+				   trunc_size, ret);
 			ret = -1;
 			goto err;
 		}
-
-
 	}
 
-	for(i = 0; i < n_files; i++) {
+	for (i = 0; i < n_files; i++)
+	{
 		ret = close(fds[i]);
-		if (ret < 0) {
+		if (ret < 0)
+		{
 			perror("closing file");
 			goto err;
 		}
@@ -343,10 +376,13 @@ int create_delete_files_pass(char *root_path, char *test_path, int n_files, int 
 
 	dump_directory_tree(root_path);
 
-	if (memcmp(buf, buf2, sizeof(buf)) == 0) {
+	if (memcmp(buf, buf2, sizeof(buf)) == 0)
+	{
 		printf("buffers match\n");
 		ret = 0;
-	} else {
+	}
+	else
+	{
 		printf("buffers do not match\n");
 		ret = -1;
 	}
@@ -363,7 +399,8 @@ int create_delete_files(char *root_path, char *test_path, int n_files, int n_pas
 {
 	int i;
 	int ret;
-	for (i = 0; i < n_passes; i++) {
+	for (i = 0; i < n_passes; i++)
+	{
 		printf("\nCreate and Delete Files Pass %d\n", i);
 		ret = create_delete_files_pass(root_path, test_path, n_files, 1);
 		if (ret < 0)
@@ -373,8 +410,8 @@ int create_delete_files(char *root_path, char *test_path, int n_files, int n_pas
 }
 
 #define YPATH "/yaffs_mount_pt"
-#define FNAME YPATH"/test"
-#define DIRNAME YPATH"/dirtest"
+#define FNAME YPATH "/test"
+#define DIRNAME YPATH "/dirtest"
 
 void check_fail(int ret)
 {

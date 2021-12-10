@@ -1,0 +1,157 @@
+/*
+ * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ *  
+ * SPDX-License-Identifier: Apache-2.0.
+ * 
+ * @Date: 2021-11-22 14:06:48
+ * @LastEditTime: 2021-11-22 15:54:22
+ * @Description:  This files is for 
+ * 
+ * @Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
+ */
+#include <string.h>
+#include <stdio.h>
+#include "strto.h"
+#include "ft_types.h"
+#include "ft_debug.h"
+#include "fsleep.h"
+
+#include "../src/shell.h"
+
+#include "frtc.h"
+#include "frtc_hw.h"
+
+static FRtcCtrl rtc_ctrl;
+
+static void RtcTickUsage(void)
+{
+    printf("usage:\r\n");
+    printf("    rtctick set <year> <month> <day> <minute> <second>\r\n");
+    printf("        -- start rtc tick from input <year> <month> <day> <minute> <second>\r\n");
+    printf("    rtctick get \r\n");
+    printf("        -- get rtc tick \r\n");
+}
+
+static int RtcTickSet(int argc, char *argv[])
+{
+    FRtcDateTime date_time = {2021, 11, 22, 15, 10, 5};
+    int exit_time = 10;
+    FRtcCtrl *pctrl = &rtc_ctrl;
+    FError err = FRTC_SUCCESS;
+    time_t sec, msec;
+
+    if (argc == 8)
+    {
+        date_time.year = (int)simple_strtoul(argv[2], NULL, 10);
+        date_time.month = (int)simple_strtoul(argv[3], NULL, 10);
+        date_time.mday = (int)simple_strtoul(argv[4], NULL, 10);
+        date_time.hour = (int)simple_strtoul(argv[5], NULL, 10);
+        date_time.minute = (int)simple_strtoul(argv[6], NULL, 10);
+        date_time.second = (int)simple_strtoul(argv[7], NULL, 10);
+        printf("year: %d, month: %d, day: %d, hour: %d, minute: %d, second: %d\r\n", 
+            date_time.year,
+            date_time.month,
+            date_time.mday,
+            date_time.hour,
+            date_time.minute,
+            date_time.second);
+    }
+    else if (argc < 8)
+    {
+        RtcTickUsage();
+        return -1;        
+    }
+
+    pctrl->config = *FRtcLookupConfig();
+
+    err = FRtcSetDateTime(pctrl, &date_time);  
+    if (FRTC_SUCCESS != err)
+    {
+        printf("set date time failed 0x%x\r\n", err);
+        return -2;
+    }    
+
+    while (exit_time-- > 0)
+    {
+        sec = 0;
+        msec = 0;
+        err = FRtcGetDateTime(pctrl, &date_time);
+        if (FRTC_SUCCESS != err)
+        {
+            printf("get date time failed 0x%x\r\n", err);
+            break;
+        }
+        FRtcReadTimeStamp(pctrl, &sec, &msec);
+
+        printf("time_stamp: %s\r\n", ctime(&sec)); /* 从时间戳获取当前时间 */
+        printf("date_time: %d-%d-%d %d:%d:%d\r\n", 
+                date_time.year,
+                date_time.month,
+                date_time.mday, 
+                date_time.hour,
+                date_time.minute,
+                date_time.second); /* 从FRtcGetDateTime获取当前时间 */
+        fsleep_millisec(1000);
+    }
+
+    return 0;
+}
+
+
+static int RtcTickGet(void)
+{
+    FRtcDateTime date_time;
+    int exit_time = 10;
+    FRtcCtrl *pctrl = &rtc_ctrl;
+    FError err = FRTC_SUCCESS;
+    time_t sec, msec;
+
+    pctrl->config = *FRtcLookupConfig();
+
+    while (exit_time-- > 0)
+    {
+        sec = 0;
+        msec = 0;
+        err = FRtcGetDateTime(pctrl, &date_time);
+        if (FRTC_SUCCESS != err)
+        {
+            printf("get date time failed 0x%x\r\n", err);
+            break;
+        }
+        FRtcReadTimeStamp(pctrl, &sec, &msec);
+
+        printf("time_stamp: %s\r\n", ctime(&sec)); /* 从时间戳获取当前时间 */
+        printf("date_time: %d-%d-%d %d:%d:%d\r\n", 
+                date_time.year,
+                date_time.month,
+                date_time.mday, 
+                date_time.hour,
+                date_time.minute,
+                date_time.second); /* 从FRtcGetDateTime获取当前时间 */
+        fsleep_millisec(1000);
+    }
+
+    return 0;
+}
+
+
+
+static int RtcTickCmdEntry(int argc, char *argv[])
+{
+    if (!strcmp(argv[1], "set"))
+    {
+        RtcTickSet(argc, argv);
+    }
+    else if (!strcmp(argv[1], "get"))
+    {
+        RtcTickGet();
+    }
+    else
+    {
+        RtcTickUsage();
+    }
+}
+
+SHELL_EXPORT_CMD(SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN), rtctick, RtcTickCmdEntry, frtc driver test);

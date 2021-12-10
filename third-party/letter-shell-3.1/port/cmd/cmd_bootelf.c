@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-08-31 13:39:34
- * @LastEditTime: 2021-10-27 18:27:24
+ * @LastEditTime: 2021-11-19 13:54:33
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -29,7 +29,7 @@ static void BootelfCmdUsage()
 static int BootelfCmdEntry(int argc, char *argv[])
 {
     unsigned long addr; /* Address of the ELF image */
-	unsigned long rc; /* Return value from user code */
+	unsigned long rc = 0; /* Return value from user code */
     unsigned long load_flg = 0;
 	char *sload = NULL;
 
@@ -98,7 +98,7 @@ static int BootelfCmdEntry(int argc, char *argv[])
 
 
     printf("## Application terminated, rc = 0x%lx\n", rc);
-    return rc;
+    return (int)rc;
 }
 
 SHELL_EXPORT_CMD(SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN), 

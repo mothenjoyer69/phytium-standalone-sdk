@@ -1,0 +1,12 @@
+menu "LLCBench Configuration"
+    config USE_LLCBENCH_CACHE_BENCH
+        bool
+        prompt "Use Cache Bench"
+        default n
+        select USE_WDT
+        select ENABLE_FWDT
+        select USE_RTC
+        select ENABLE_FRTC
+        help
+            Include LLCBench Cache Bench Test
+endmenu

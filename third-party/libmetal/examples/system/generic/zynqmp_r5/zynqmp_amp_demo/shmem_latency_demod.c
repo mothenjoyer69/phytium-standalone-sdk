@@ -33,27 +33,29 @@
 #define TTC_CNT_APU_TO_RPU 2 /* APU to RPU TTC counter ID */
 #define TTC_CNT_RPU_TO_APU 3 /* RPU to APU TTC counter ID */
 
-#define TTC_CLK_FREQ_HZ	100000000
+#define TTC_CLK_FREQ_HZ 100000000
 
 /* Shared memory offset */
 #define SHM_DEMO_CNTRL_OFFSET 0x0 /* Shared memory for the demo status */
 #define SHM_BUFF_OFFSET_RX 0x1000 /* Shared memory RX buffer start offset */
 #define SHM_BUFF_OFFSET_TX 0x2000 /* Shared memory TX buffer start offset */
 
-#define DEMO_STATUS_IDLE         0x0
-#define DEMO_STATUS_START        0x1 /* Status value to indicate demo start */
+#define DEMO_STATUS_IDLE 0x0
+#define DEMO_STATUS_START 0x1 /* Status value to indicate demo start */
 
 #define BUF_SIZE_MAX 4096
 
-struct channel_s {
+struct channel_s
+{
 	struct metal_io_region *ipi_io; /* IPI metal i/o region */
 	struct metal_io_region *shm_io; /* Shared memory metal i/o region */
 	struct metal_io_region *ttc_io; /* TTC metal i/o region */
-	uint32_t ipi_mask; /* RPU IPI mask */
-	atomic_int remote_nkicked; /* 0 - kicked from remote */
+	uint32_t ipi_mask;				/* RPU IPI mask */
+	atomic_int remote_nkicked;		/* 0 - kicked from remote */
 };
 
-struct msg_hdr_s {
+struct msg_hdr_s
+{
 	uint32_t index;
 	uint32_t len;
 };
@@ -66,11 +68,11 @@ struct msg_hdr_s {
  * @param[in] cnt_id - counter id
  */
 static inline void reset_timer(struct metal_io_region *ttc_io,
-			unsigned long cnt_id)
+							   unsigned long cnt_id)
 {
 	uint32_t val;
 	unsigned long offset = XTTCPS_CNT_CNTRL_OFFSET +
-				XTTCPS_CNT_OFFSET(cnt_id);
+						   XTTCPS_CNT_OFFSET(cnt_id);
 
 	val = XTTCPS_CNT_CNTRL_RST_MASK;
 	metal_io_write32(ttc_io, offset, val);
@@ -84,11 +86,11 @@ static inline void reset_timer(struct metal_io_region *ttc_io,
  * @param[in] cnt_id - counter id
  */
 static inline void stop_timer(struct metal_io_region *ttc_io,
-			unsigned long cnt_id)
+							  unsigned long cnt_id)
 {
 	uint32_t val;
 	unsigned long offset = XTTCPS_CNT_CNTRL_OFFSET +
-				XTTCPS_CNT_OFFSET(cnt_id);
+						   XTTCPS_CNT_OFFSET(cnt_id);
 
 	val = XTTCPS_CNT_CNTRL_DIS_MASK;
 	metal_io_write32(ttc_io, offset, val);
@@ -108,25 +110,26 @@ static inline void stop_timer(struct metal_io_region *ttc_io,
  *           not the interrupt it expected.
  *
  */
-static int ipi_irq_handler (int vect_id, void *priv)
+static int ipi_irq_handler(int vect_id, void *priv)
 {
 	struct channel_s *ch = (struct channel_s *)priv;
 	uint32_t val;
 
 	(void)vect_id;
 
-	if (ch) {
+	if (ch)
+	{
 		val = metal_io_read32(ch->ipi_io, IPI_ISR_OFFSET);
-		if (val & ch->ipi_mask) {
+		if (val & ch->ipi_mask)
+		{
 			metal_io_write32(ch->ipi_io, IPI_ISR_OFFSET,
-					ch->ipi_mask);
+							 ch->ipi_mask);
 			atomic_flag_clear(&ch->remote_nkicked);
 			return METAL_IRQ_HANDLED;
 		}
 	}
 	return METAL_IRQ_NOT_HANDLED;
 }
-
 
 /**
  * @brief measure_shmem_latencyd() - measure shmem latency with libmetal
@@ -146,33 +149,37 @@ static int measure_shmem_latencyd(struct channel_s *ch)
 
 	/* allocate memory for receiving data */
 	lbuf = metal_allocate_memory(BUF_SIZE_MAX);
-	if (!lbuf) {
+	if (!lbuf)
+	{
 		LPERROR("Failed to allocate memory.\r\n");
 		return -1;
 	}
 
 	LPRINTF("Starting IPI latency demo\r\n");
-	while(1) {
+	while (1)
+	{
 		wait_for_notified(&ch->remote_nkicked);
 		if (metal_io_read32(ch->shm_io, SHM_DEMO_CNTRL_OFFSET) ==
-			DEMO_STATUS_START) {
+			DEMO_STATUS_START)
+		{
 			/* Read message header from shared memory */
 			metal_io_block_read(ch->shm_io, SHM_BUFF_OFFSET_RX,
-				lbuf, sizeof(struct msg_hdr_s));
+								lbuf, sizeof(struct msg_hdr_s));
 			msg_hdr = (struct msg_hdr_s *)lbuf;
 
 			/* Check if the message header is valid */
-			if (msg_hdr->len > (BUF_SIZE_MAX - sizeof(*msg_hdr))) {
+			if (msg_hdr->len > (BUF_SIZE_MAX - sizeof(*msg_hdr)))
+			{
 				LPERROR("wrong msg: length invalid: %u, %u.\n",
-					BUF_SIZE_MAX - sizeof(*msg_hdr),
-					msg_hdr->len);
+						BUF_SIZE_MAX - sizeof(*msg_hdr),
+						msg_hdr->len);
 				ret = -EINVAL;
 				goto out;
 			}
 			/* Read message */
 			metal_io_block_read(ch->shm_io,
-					SHM_BUFF_OFFSET_RX + sizeof(*msg_hdr),
-					lbuf + sizeof(*msg_hdr), msg_hdr->len);
+								SHM_BUFF_OFFSET_RX + sizeof(*msg_hdr),
+								lbuf + sizeof(*msg_hdr), msg_hdr->len);
 			/* Stop APU to RPU TTC counter */
 			stop_timer(ch->ttc_io, TTC_CNT_APU_TO_RPU);
 
@@ -180,13 +187,15 @@ static int measure_shmem_latencyd(struct channel_s *ch)
 			reset_timer(ch->ttc_io, TTC_CNT_RPU_TO_APU);
 			/* Copy the message back to the other end */
 			metal_io_block_write(ch->shm_io, SHM_BUFF_OFFSET_TX,
-					msg_hdr,
-					sizeof(*msg_hdr) + msg_hdr->len);
+								 msg_hdr,
+								 sizeof(*msg_hdr) + msg_hdr->len);
 
 			/* Kick IPI to notify the remote */
 			metal_io_write32(ch->ipi_io, IPI_TRIG_OFFSET,
-					ch->ipi_mask);
-		} else {
+							 ch->ipi_mask);
+		}
+		else
+		{
 			break;
 		}
 	}
@@ -206,12 +215,14 @@ int shmem_latency_demod()
 	memset(&ch, 0, sizeof(ch));
 
 	/* Get shared memory device IO region */
-	if (!shm_dev) {
+	if (!shm_dev)
+	{
 		ret = -ENODEV;
 		goto out;
 	}
 	ch.shm_io = metal_device_io_region(shm_dev, 0);
-	if (!ch.shm_io) {
+	if (!ch.shm_io)
+	{
 		LPERROR("Failed to map io region for %s.\n", shm_dev->name);
 		ret = -ENODEV;
 		goto out;
@@ -219,7 +230,8 @@ int shmem_latency_demod()
 
 	/* Get TTC IO region */
 	ch.ttc_io = metal_device_io_region(ttc_dev, 0);
-	if (!ch.ttc_io) {
+	if (!ch.ttc_io)
+	{
 		LPERROR("Failed to map io region for %s.\n", ttc_dev->name);
 		ret = -ENODEV;
 		goto out;
@@ -227,7 +239,8 @@ int shmem_latency_demod()
 
 	/* Get IPI device IO region */
 	ch.ipi_io = metal_device_io_region(ipi_dev, 0);
-	if (!ch.ipi_io) {
+	if (!ch.ipi_io)
+	{
 		LPERROR("Failed to map io region for %s.\n", ipi_dev->name);
 		ret = -ENODEV;
 		goto out;
@@ -262,6 +275,4 @@ int shmem_latency_demod()
 
 out:
 	return ret;
-
 }
-

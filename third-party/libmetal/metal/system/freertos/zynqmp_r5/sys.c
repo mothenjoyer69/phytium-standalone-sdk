@@ -31,7 +31,8 @@ unsigned int sys_irq_save_disable(void)
 {
 	unsigned int state = mfcpsr() & XIL_EXCEPTION_ALL;
 
-	if (state != XIL_EXCEPTION_ALL) {
+	if (state != XIL_EXCEPTION_ALL)
+	{
 		Xil_ExceptionDisableMask(XIL_EXCEPTION_ALL);
 	}
 	return state;
@@ -62,20 +63,25 @@ void metal_weak metal_generic_default_poll(void)
 }
 
 void *metal_machine_io_mem_map(void *va, metal_phys_addr_t pa,
-			       size_t size, unsigned int flags)
+							   size_t size, unsigned int flags)
 {
 	size_t rsize = MPU_REGION_SIZE_MIN;
 	metal_phys_addr_t base_pa;
 
 	if (!flags)
 		return va;
-	while (1) {
-		if (rsize < size) {
+	while (1)
+	{
+		if (rsize < size)
+		{
 			rsize <<= 1;
 			continue;
-		} else {
+		}
+		else
+		{
 			base_pa = pa & ~(rsize - 1);
-			if ((base_pa + rsize) < (pa + size)) {
+			if ((base_pa + rsize) < (pa + size))
+			{
 				rsize <<= 1;
 				continue;
 			}

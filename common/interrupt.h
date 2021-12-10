@@ -63,10 +63,9 @@ unsigned int InterruptGetPriorGroupBits(void);
 IrqHandler InterruptInstall(int vector, IrqHandler handler,
                             void *param, const char *name);
 
-
 void IpiSend(int ipi_vector, unsigned int cpu_mask);
 void IpiHandlerInstall(int ipi_vector, IrqHandler ipi_isr_handler);
 
-void InterruptEarlyInit(void) ;
+void InterruptEarlyInit(void);
 
 #endif

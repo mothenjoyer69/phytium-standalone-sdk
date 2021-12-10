@@ -20,19 +20,19 @@
 
 typedef struct
 {
-    boolean     Bits32; //otherwise 64 bit
-    boolean     RestartMode; //otherwise free-run
-    boolean     CycCmp; //otherwise once cmp
-    boolean     ClearCnt; //otherwise not clear
-    boolean     ForceLoad; //otherwise not force-load
-    boolean     StopTimer;
-    u32         StartCnt;
-    u32         CmpTick32;
-    u64         CmpTick64;
-    u32         StopCnt;
-}TimerTestConfigs;
+    boolean Bits32;      //otherwise 64 bit
+    boolean RestartMode; //otherwise free-run
+    boolean CycCmp;      //otherwise once cmp
+    boolean ClearCnt;    //otherwise not clear
+    boolean ForceLoad;   //otherwise not force-load
+    boolean StopTimer;
+    u32 StartCnt;
+    u32 CmpTick32;
+    u64 CmpTick64;
+    u32 StopCnt;
+} TimerTestConfigs;
 
-static TimerTachoCtrl timer; 
+static TimerTachoCtrl timer;
 static const u32 timerId = 0;
 
 void CycCmpHandler(void *pPara)
@@ -44,13 +44,13 @@ void CycCmpHandler(void *pPara)
 void OnceCmpHandler(void *pPara)
 {
     TimerTachoCtrl *pCtrl = (TimerTachoCtrl *)pPara;
-    printf("once cmp intr, timer id: %d", pCtrl->Config.Id);    
+    printf("once cmp intr, timer id: %d", pCtrl->Config.Id);
 }
 
 void RolloverHandler(void *pPara)
 {
     TimerTachoCtrl *pCtrl = (TimerTachoCtrl *)pPara;
-    printf("roll over cmp intr, timer id: %d", pCtrl->Config.Id);      
+    printf("roll over cmp intr, timer id: %d", pCtrl->Config.Id);
 }
 
 void TimerFunctionTest(const TimerTestConfigs *pTest)
@@ -80,22 +80,22 @@ void TimerFunctionTest(const TimerTestConfigs *pTest)
     }
     else
     {
-        pConfig->CmpType = TIMER_ONCE_CMP; 
+        pConfig->CmpType = TIMER_ONCE_CMP;
         TimerRegisterEvtCallback(&timer, TIMER_EVENT_ONCE_CMP, OnceCmpHandler);
     }
 
     TimerRegisterEvtCallback(&timer, TIMER_EVENT_ROLL_OVER, RolloverHandler);
 
     pConfig->ClearCnt = pTest->ClearCnt;
-    pConfig->ForceLoad = pTest->ForceLoad; 
+    pConfig->ForceLoad = pTest->ForceLoad;
 
-    Ret  = TimerInit(&timer, pConfig);
+    Ret = TimerInit(&timer, pConfig);
 
     if (pTest->Bits32)
         Ret |= TimerSetPeriod32(&timer, CmpTick);
     else
         Ret |= TimerSetPeriod64(&timer, CmpTick64);
-        
+
     TimerSetStartVal(&timer, StartTick);
 
     if (TIMER_SUCCESS == Ret)
@@ -103,37 +103,37 @@ void TimerFunctionTest(const TimerTestConfigs *pTest)
         TimerStart(&timer);
     }
 
-    TimeSettingDump(&timer); 
+    TimeSettingDump(&timer);
 
     if (pTest->Bits32)
     {
         while (1)
         {
             printf("cur 32cnt: 0x%x", TimerGetCurCnt32(&timer));
-        }          
-    } 
+        }
+    }
     else
     {
         while (1)
         {
             printf("cur 64cnt: 0x%x", TimerGetCurCnt64(&timer));
-        }         
-    } 
+        }
+    }
 }
 
-#define TEST_CASE_1 \
-{\
-    .Bits32 = TRUE,\
-    .RestartMode = TRUE,\
-    .CycCmp = TRUE,\
-    .ClearCnt = TRUE,\
-    .ForceLoad = TRUE,\
-    .StopTimer = FALSE,\
-    .StartCnt = MAX_32_VAL - 0x2ffff,\
-    .CmpTick32 = MAX_32_VAL - (u32)0x1ffff,\
-    .CmpTick64 = MAX_64_VAL - (u64)0x1ffff,\
-    .StopCnt = 0,   \
-}
+#define TEST_CASE_1                             \
+    {                                           \
+        .Bits32 = TRUE,                         \
+        .RestartMode = TRUE,                    \
+        .CycCmp = TRUE,                         \
+        .ClearCnt = TRUE,                       \
+        .ForceLoad = TRUE,                      \
+        .StopTimer = FALSE,                     \
+        .StartCnt = MAX_32_VAL - 0x2ffff,       \
+        .CmpTick32 = MAX_32_VAL - (u32)0x1ffff, \
+        .CmpTick64 = MAX_64_VAL - (u64)0x1ffff, \
+        .StopCnt = 0,                           \
+    }
 
 void TimerFunctionTestCases()
 {

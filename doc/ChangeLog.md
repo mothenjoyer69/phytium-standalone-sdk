@@ -1,3 +1,171 @@
+# Phytium Standalone SDK 2021-12-10 v0.1.15 ChangeLog
+
+Change Log since 2021-12-07
+
+## third-party
+
+- fix get ocr timeout in ft2004
+- rename assert and delay macro
+- rename ymodem
+
+## example
+
+- unify example makefile setting
+
+# Phytium Standalone SDK 2021-12-07 ChangeLog
+
+Change Log since 2021-12-6
+
+## third-party
+
+- add cunit test framework
+- add ymodem transfer
+
+## example
+
+- cunit_test
+- add rtc module cunit test function
+
+# Phytium Standalone SDK 2021-12-6 ChangeLog
+
+Change Log since 2021-11-29
+
+## drivers
+
+1. re-construct fsdio and fsdmmc
+
+## example
+
+1. add memory test example
+2. add fsdio probe example
+3. add fsdmmc probe example
+4. add fsdmmc cmd example
+5. add fsdmmc fatfs example
+
+## common
+
+1. add slink fslink_list.c
+2. add memory pool fmemory_pool.c
+
+## configs
+
+1. update default configs for all platform
+
+## third-party
+
+1. re-construct sdmmc port in poll and irq
+2. add tlfs to support fmemory_pool.c
+
+## script
+
+1. modify serial_trans.py to improve cmd-trans in D2000
+
+# Phytium Standalone SDK 2021-11-29 ChangeLog
+
+Change Log since 2021-11-25
+
+## arch
+
+1. Add stack initialization  
+2. Locate the final mode in SVC mode
+3. Initialize the BSS and SBSS segments  
+4. Copy data to the RAM  
+5. Enable the FPU function  
+6. Fpu is pushed when irq is abnormal  
+7. Other exceptions are treated as error exceptions  
+
+## ld
+
+1. Add stack parameter Settings for different exceptions  
+2. Rename variables in different sections  
+
+## example
+
+1. Letter_shell test modifies the makefile
+
+
+# Phytium Standalone SDK 2021-11-25 ChangeLog
+
+Change Log since v0.1.14
+
+## third-party
+
+- add sfud qspi test 
+- restruct sfud_port.c, add spi and qspi probe
+
+## drivers
+
+- restruct qspi norflash driver
+
+## example
+
+- re-organize example of qspi test
+- make spi and qspi compatible in sfud
+
+# Phytium Standalone SDK 2021-11-23 ChangeLog
+
+Change Log since v0.1.13
+
+## third-party
+
+- add coremark 1.01 for core performace test
+- add llcbench for cache performance test
+- add memperf for memory performace test
+- add unity-2.5.2 to support unit test
+
+## drivers
+
+- rename fxmac according to name convention
+- update user interface of frtc
+
+## example
+
+- re-organize example with category, e.g. benchmark, eth
+- add catche_bench、cormark_bench and memperf_bench
+
+## tools
+
+- add intergrate_test_app and unit_test_app to demo usage of two
+
+# Phytium Standalone SDK 2021-11-17 ChangeLog
+
+Change Log since v0.1.12
+
+## aarch64/gcc
+
+- remodify boot.S
+- remodify crt0.S
+- remodify vector.S
+
+## aarch64
+
+- remodify exception.c
+- remodify mmu.c
+- add l3cache.c
+
+## board
+
+- remodify parameters.c
+
+# Phytium Standalone SDK v0.1.12 ChangeLog
+
+Change Log since v0.1.11, 2021.11.15
+
+## example
+
+- add fgmac link example
+- add fgmac lwip echo-ping example
+- add fgmac lwip tftp example
+
+## driver
+
+- re-construct fgmac driver
+
+## third-party
+
+- modify port of fgmac lwip
+- add fatfs, port for ramdisk
+
 # Phytium Standalone SDK v0.1.11 ChangeLog
 
 Change Log since v0.1.10, 2021.11.9

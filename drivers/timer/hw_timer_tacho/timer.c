@@ -28,7 +28,7 @@ void TimerSoftwareReset(TimerTachoCtrl *pCtrl)
     {
         RegVal = TIMER_CTRL_READ(pCtrl);
         Timeout++;
-    }while((RegVal & TIMER_REG_TACHO_RESET) && (Timeout < TIMER_TIMEOUT));
+    } while ((RegVal & TIMER_REG_TACHO_RESET) && (Timeout < TIMER_TIMEOUT));
 
     if (Timeout >= TIMER_TIMEOUT)
     {
@@ -70,7 +70,7 @@ void TimerStop(TimerTachoCtrl *pCtrl)
         /* for tacho mode and capture mode */
         RegVal &= (~TIMER_REG_ENABLE) & (~TACHO_REG_CAP_IN_ENABLE);
     }
-    
+
     TIMER_CTRL_WRITE(pCtrl, RegVal);
 }
 
@@ -107,15 +107,15 @@ u32 TimerSetPeriod64(TimerTachoCtrl *pCtrl, u64 ticks)
     if (TIMER_REG_CNT_SERIES_32BIT == pCtrl->Config.TimerBits)
     {
         return TIMER_INVALID_PARM;
-    }    
+    }
 
     lowCmp = (u32)(GENMASK_ULL(31, 0) & ticks);
-    upCmp  = (u32)((GENMASK_ULL(63, 32) & ticks) >> 32);
+    upCmp = (u32)((GENMASK_ULL(63, 32) & ticks) >> 32);
 
     /* MUST write low 32 bit first !!! */
     TIMER_CMPL_WRITE(pCtrl, lowCmp);
     TIMER_CMPU_WRITE(pCtrl, upCmp);
-    
+
     return TIMER_SUCCESS;
 }
 
@@ -124,7 +124,7 @@ inline void TimerSetStartVal(TimerTachoCtrl *pCtrl, u32 cnt)
     TIMER_STAR_WRITE(pCtrl, cnt);
     /* set force_load=1，invalid previous cmp val, 
        otherwise the previous cmp val still work */
-    TimerForceLoad(pCtrl);    
+    TimerForceLoad(pCtrl);
     TIMER_DEBUG_I("set start val 0x%x", TIMER_STAR_READ(pCtrl));
 }
 
@@ -152,7 +152,7 @@ u32 TimerInit(TimerTachoCtrl *pCtrl, const TimerTachoConfig *pConfig)
     u32 RegVal = 0;
     u32 Ret = TIMER_SUCCESS;
 
-    if ((TIMER_ONCE_CMP == pConfig->CmpType) && 
+    if ((TIMER_ONCE_CMP == pConfig->CmpType) &&
         (TIMER_FREE_RUN != pConfig->TimerMode))
     {
         TIMER_ERROR("time mode shall be free-run when use once timer!!");
@@ -167,12 +167,12 @@ u32 TimerInit(TimerTachoCtrl *pCtrl, const TimerTachoConfig *pConfig)
     {
         RegVal |= TIMER_REG_TACHO_MODE_TIMER;
     }
-    else 
+    else
     {
         TIMER_ERROR("not support");
         return TIMER_INVALID_PARM;
     }
-        
+
     if (TIMER_FREE_RUN == pConfig->TimerMode)
     {
         RegVal |= TIMER_REG_CNT_FREERUN;
@@ -186,7 +186,7 @@ u32 TimerInit(TimerTachoCtrl *pCtrl, const TimerTachoConfig *pConfig)
         TIMER_ERROR("invalid input");
         return TIMER_INVALID_PARM;
     }
-    
+
     if (TIMER_32_BITS == pConfig->TimerBits)
     {
         RegVal |= TIMER_REG_CNT_SERIES_32BIT;
@@ -199,7 +199,7 @@ u32 TimerInit(TimerTachoCtrl *pCtrl, const TimerTachoConfig *pConfig)
     {
         TIMER_ERROR("invalid input");
         return TIMER_INVALID_PARM;
-    }    
+    }
 
     if (TIMER_ONCE_CMP == pConfig->CmpType)
     {
@@ -213,8 +213,8 @@ u32 TimerInit(TimerTachoCtrl *pCtrl, const TimerTachoConfig *pConfig)
     {
         TIMER_ERROR("invalid input");
         return TIMER_INVALID_PARM;
-    }       
-    
+    }
+
     if (TRUE == pConfig->ForceLoad)
     {
         RegVal |= TIMER_REG_TACHO_FORCE_LOAD;
@@ -224,7 +224,7 @@ u32 TimerInit(TimerTachoCtrl *pCtrl, const TimerTachoConfig *pConfig)
     {
         RegVal |= TIMER_REG_CNT_CLR;
     }
-    
+
     TIMER_CTRL_WRITE(pCtrl, RegVal);
 
     if (TIMER_SUCCESS == Ret)
@@ -236,7 +236,7 @@ u32 TimerInit(TimerTachoCtrl *pCtrl, const TimerTachoConfig *pConfig)
         }
 
         pCtrl->IsReady = TRUE;
-        TimerEnableIntr(pCtrl);   
+        TimerEnableIntr(pCtrl);
     }
 
     return Ret;
@@ -249,16 +249,16 @@ void TimeSettingDump(const TimerTachoCtrl *pCtrl)
     boolean is64Bit = ((CtrlReg & TIMER_REG_CNT_SERIES_64BIT) != 0);
 
     printf("ctrl: \r\n");
-    printf("===%d-bit timer\r\n", is64Bit?64:32);
-    printf("===timer enabled: %d\r\n", (CtrlReg & TIMER_REG_ENABLE)?1:0);
-    printf("===timer mode: %d\r\n", (CtrlReg & TIMER_REG_TACHO_MODE_TIMER)?1:0);
-    printf("===once timer: %d\r\n", (CtrlReg & TIMER_REG_MODE_ONCE)?1:0);
-    printf("===restart mode: %d\r\n", (CtrlReg & TIMER_REG_CNT_RESTART)?1:0);
-    printf("===in reset: %d\r\n", (CtrlReg & TIMER_REG_TACHO_RESET)?1:0);
-    printf("===force load: %d\r\n", (CtrlReg & TIMER_REG_TACHO_FORCE_LOAD)?1:0);
-    printf("===clear cnt: %d\r\n", (CtrlReg & TIMER_REG_CNT_CLR)?1:0);
+    printf("===%d-bit timer\r\n", is64Bit ? 64 : 32);
+    printf("===timer enabled: %d\r\n", (CtrlReg & TIMER_REG_ENABLE) ? 1 : 0);
+    printf("===timer mode: %d\r\n", (CtrlReg & TIMER_REG_TACHO_MODE_TIMER) ? 1 : 0);
+    printf("===once timer: %d\r\n", (CtrlReg & TIMER_REG_MODE_ONCE) ? 1 : 0);
+    printf("===restart mode: %d\r\n", (CtrlReg & TIMER_REG_CNT_RESTART) ? 1 : 0);
+    printf("===in reset: %d\r\n", (CtrlReg & TIMER_REG_TACHO_RESET) ? 1 : 0);
+    printf("===force load: %d\r\n", (CtrlReg & TIMER_REG_TACHO_FORCE_LOAD) ? 1 : 0);
+    printf("===clear cnt: %d\r\n", (CtrlReg & TIMER_REG_CNT_CLR) ? 1 : 0);
 
-    printf("start cnt: 0x%08x\r\n",  TIMER_STAR_READ(pCtrl));
+    printf("start cnt: 0x%08x\r\n", TIMER_STAR_READ(pCtrl));
     if (is64Bit)
     {
         printf("cmp low: 0x%08x", TIMER_CMPL_READ(pCtrl));

@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  *
  * @Date: 2021-04-07 09:53:30
- * @LastEditTime: 2021-10-21 13:53:41
+ * @LastEditTime: 2021-12-02 14:26:42
  * @Description:  This files is for error code functions
  *
  * @Modify History:
@@ -33,6 +33,13 @@ typedef enum
 
 } FtErrorCodeModuleMask;
 
+/* COMMON组件的错误码子模块定义 */
+typedef enum
+{
+    ErrCommGeneral = 0,
+    ErrCommMemp,
+} FtErrCodeCommMask;
+
 /* BSP模块的错误子模块定义 */
 typedef enum
 {
@@ -50,7 +57,7 @@ typedef enum
     ErrBspI2c,
     ErrBspMmc,
     ErrBspWdt,
-    
+
     ErrGdma,
     ErrNand,
     ErrIoMux,

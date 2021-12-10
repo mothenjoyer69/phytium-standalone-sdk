@@ -156,7 +156,6 @@ config USE_DMA
         source "$(STANDALONE_DIR)/drivers/dma/Kconfig"
     endif
     
-
 config USE_NAND
     bool
     prompt "Use NAND"

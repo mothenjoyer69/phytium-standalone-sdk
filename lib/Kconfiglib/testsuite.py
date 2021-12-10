@@ -341,13 +341,13 @@ def run_selftests():
     verify_eval('FOO_BAR_STRING != "foo bar baz"', 2)
     verify_eval('INT_37 = 37', 2)
     verify_eval("INT_37 = '37'", 2)
-    verify_eval('HEX_0X37 = 0x37', 2)
-    verify_eval("HEX_0X37 = '0x37'", 2)
+    verify_eval('HEX_0x37 = 0x37', 2)
+    verify_eval("HEX_0x37 = '0x37'", 2)
 
     # These should also hold after 31847b67 (kconfig: allow use of relations
     # other than (in)equality)
-    verify_eval("HEX_0X37 = '0x037'", 2)
-    verify_eval("HEX_0X37 = '0x0037'", 2)
+    verify_eval("HEX_0x37 = '0x037'", 2)
+    verify_eval("HEX_0x37 = '0x0037'", 2)
 
     # Constant symbol comparisons
     verify_eval('"foo" != "bar"', 2)
@@ -384,9 +384,9 @@ def run_selftests():
     verify_eval("INT_37 < 0x26", 2) # 38
     verify_eval("INT_37 < 0x25", 0) # 37
     verify_eval("INT_37 < 0x24", 0) # 36
-    verify_eval("HEX_0X37 < 56", 2) # 0x38
-    verify_eval("HEX_0X37 < 55", 0) # 0x37
-    verify_eval("HEX_0X37 < 54", 0) # 0x36
+    verify_eval("HEX_0x37 < 56", 2) # 0x38
+    verify_eval("HEX_0x37 < 55", 0) # 0x37
+    verify_eval("HEX_0x37 < 54", 0) # 0x36
 
     # Other int comparisons
     verify_eval("INT_37 <= 38", 2)
@@ -400,15 +400,15 @@ def run_selftests():
     verify_eval("INT_37 >= 36", 2)
 
     # Other hex comparisons
-    verify_eval("HEX_0X37 <= 0x38", 2)
-    verify_eval("HEX_0X37 <= 0x37", 2)
-    verify_eval("HEX_0X37 <= 0x36", 0)
-    verify_eval("HEX_0X37 >  0x38", 0)
-    verify_eval("HEX_0X37 >  0x37", 0)
-    verify_eval("HEX_0X37 >  0x36", 2)
-    verify_eval("HEX_0X37 >= 0x38", 0)
-    verify_eval("HEX_0X37 >= 0x37", 2)
-    verify_eval("HEX_0X37 >= 0x36", 2)
+    verify_eval("HEX_0x37 <= 0x38", 2)
+    verify_eval("HEX_0x37 <= 0x37", 2)
+    verify_eval("HEX_0x37 <= 0x36", 0)
+    verify_eval("HEX_0x37 >  0x38", 0)
+    verify_eval("HEX_0x37 >  0x37", 0)
+    verify_eval("HEX_0x37 >  0x36", 2)
+    verify_eval("HEX_0x37 >= 0x38", 0)
+    verify_eval("HEX_0x37 >= 0x37", 2)
+    verify_eval("HEX_0x37 >= 0x36", 2)
 
     # A hex holding a value without a "0x" prefix should still be treated as
     # hexadecimal
@@ -417,10 +417,10 @@ def run_selftests():
     verify_eval("HEX_37 < 0x36", 0)
 
     # Symbol comparisons
-    verify_eval("INT_37   <  HEX_0X37", 2)
-    verify_eval("INT_37   >  HEX_0X37", 0)
-    verify_eval("HEX_0X37 <  INT_37  ", 0)
-    verify_eval("HEX_0X37 >  INT_37  ", 2)
+    verify_eval("INT_37   <  HEX_0x37", 2)
+    verify_eval("INT_37   >  HEX_0x37", 0)
+    verify_eval("HEX_0x37 <  INT_37  ", 0)
+    verify_eval("HEX_0x37 >  INT_37  ", 2)
     verify_eval("INT_37   <  INT_37  ", 0)
     verify_eval("INT_37   <= INT_37  ", 2)
     verify_eval("INT_37   >  INT_37  ", 0)

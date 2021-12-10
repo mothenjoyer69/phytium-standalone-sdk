@@ -19,7 +19,7 @@ extern "C"
 {
 #endif
 
-int ft_printf(const char *format, ...) ;
+int f_printf(const char *format, ...) ;
 
 #ifdef __cplusplus
 }

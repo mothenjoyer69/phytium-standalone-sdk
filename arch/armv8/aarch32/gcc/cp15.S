@@ -1,10 +1,12 @@
-.globl cpu_get_smp_id
-cpu_get_smp_id:
+
+
+.globl CpuGetSmpId
+CpuGetSmpId:
     mrc     p15, #0, r0, c0, c0, #5
     bx      lr
 
-.globl cpu_mmu_disable
-cpu_mmu_disable:
+.globl CpuMmuDisable
+CpuMmuDisable:
     mcr     p15, #0, r0, c8, c7, #0    @ invalidate tlb
     mrc     p15, #0, r0, c1, c0, #0
     bic     r0, r0, #1
@@ -12,16 +14,16 @@ cpu_mmu_disable:
     dsb
     bx      lr
 
-.globl cpu_mmu_enable
-cpu_mmu_enable:
+.globl CpuMmuEnable
+CpuMmuEnable:
     mrc     p15, #0, r0, c1, c0, #0
     orr     r0, r0, #0x001             @ bit 1, mmu enable
     mcr     p15, #0, r0, c1, c0, #0    @ set mmu enable bit
     dsb
     bx      lr
 
-.globl cpu_tlb_set
-cpu_tlb_set:
+.globl CpuTlbSet
+CpuTlbSet:
     orr     r1, r0, #0x6a
     mcr     p15, #0, r0, c2, c0, #0
     dmb
@@ -32,8 +34,8 @@ _FLD_MAX_WAY:
 _FLD_MAX_IDX:
    .word  0x7fff
 
-.globl cpu_dcache_clean_flush
-cpu_dcache_clean_flush:
+.globl CpuDcacheCleanFlush
+CpuDcacheCleanFlush:
     push    {r4-r11}
     dmb
     mrc     p15, #1, r0, c0, c0, #1  @ read clid register
@@ -78,16 +80,16 @@ finished:
     pop     {r4-r11}
     bx      lr
 
-.globl cpu_icache_flush
-cpu_icache_flush:
+.globl CpuIcacheFlush
+CpuIcacheFlush:
     mov r0, #0
     mcr p15, 0, r0, c7, c5, 0       @ I+BTB cache invalidate
     dsb
     isb
     bx      lr
 
-.globl cpu_vector_set_base
-cpu_vector_set_base:
+.globl CpuVectorSetBase
+CpuVectorSetBase:
     /* clear SCTRL.V to customize the vector address */
     mrc     p15, #0, r1, c1, c0, #0
     bic     r1, #(1 << 13)
@@ -97,46 +99,46 @@ cpu_vector_set_base:
     dsb
     bx      lr
 
-.globl cpu_dcache_disable
-cpu_dcache_disable:
+.globl CpuDcacheDisable
+CpuDcacheDisable:
     push    {r4-r11, lr}
-    bl      cpu_dcache_clean_flush
+    bl      CpuDcacheCleanFlush
     mrc     p15, #0, r0, c1, c0, #0  // Read SCTLR.
     bic     r0,  r0, #(0x1 << 2)     // Disable D Cache.
     mcr     p15, #0, r0, c1, c0, #0 // Write SCTLR.
     pop     {r4-r11, lr}
     bx      lr
 
-.globl cpu_icache_disable
-cpu_icache_disable:
+.globl CpuIcacheDisable
+CpuIcacheDisable:
     mrc     p15, #0, r0, c1, c0, #0
     bic     r0,  r0, #0x00001000
     mcr     p15, #0, r0, c1, c0, #0
     bx      lr
 
-.globl cpu_icache_enable
-cpu_icache_enable:
+.globl CpuIcacheEnable
+CpuIcacheEnable:
     mrc     p15, #0, r0, c1, c0, #0
     orr     r0,  r0, #0x00001000
     mcr     p15, #0, r0, c1, c0, #0
     bx      lr
 
-.globl cpu_dcache_enable
-cpu_dcache_enable:
+.globl CpuDcacheEnable
+CpuDcacheEnable:
     mrc     p15, #0, r0, c1, c0, #0
     orr     r0,  r0, #0x00000004
     mcr     p15, #0, r0, c1, c0, #0
     bx      lr
 
-.globl cp15_get_cpu_id
-cp15_get_cpu_id:
+.globl Cp15GetCpuId
+Cp15GetCpuId:
     mrc     p15, #0, r0, c0, c0, #5         @ read multiprocessor affinity register
     ldr     r1, =0xFFFF03                   @ Affinity mask off, leaving CPU ID field, [0:1]CPU ID, [8:15]Cluster ID Aff1, [16:23]Cluster ID Aff2
     and     r0, r0, r1
     bx      lr
 
-.globl cp15_set_vector_base
-cp15_set_vector_base:
+.globl Cp15SetVectorBase
+Cp15SetVectorBase:
     mcr     p15, #0, r0, c12, c0, #0
     dsb
     bx      lr

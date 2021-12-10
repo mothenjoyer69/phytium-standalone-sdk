@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-10-19 15:42:42
- * @LastEditTime: 2021-11-01 09:16:11
+ * @LastEditTime: 2021-11-15 13:22:46
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -16,7 +16,7 @@
 
 Linux x86_64下通过通过下载SDK开发工具包完成安装，运行脚本`source ./update_sdk_dev.sh`完成安装，安装前请先确认当前设备属于`Linux x86_64`
 
-![linux-x86_64](https://images.gitee.com/uploads/images/2021/1019/095533_a960e2a6_8736513.png "linux-x86_64.png")
+![linux-x86_64](../../fig/is_x86_64.png)
 
 Linux x86_64安装包集成了，
 - `gcc-arm-10.3-2021.07-x86_64-aarch64-none-elf.tar.xz`和`gcc-arm-10.3-2021.07-x86_64-arm-none-eabi.tar.xz`,aarch64交叉编译链，SDK安装过程中会被解压到DEV目录的`cross_tool`目录下
@@ -35,11 +35,11 @@ Linux x86_64安装包集成了，
 
 - (1). 解压开发环境压缩包，形成DEV目录
 
-![解压DEV](https://images.gitee.com/uploads/images/2021/1019/110732_609695c3_8736513.png "解压DEV.png")
+![解压DEV](../../fig/uncompress_for_x86.png)
 
 - (2). 进入DEV目录，运行`./setup_dev.py`，安装开发环境
 
-![安装开发环境](https://images.gitee.com/uploads/images/2021/1101/100750_0dd3d6be_8736513.png "安装开发环境.png")
+![安装开发环境](../../fig/setup_x86_dev.png)
 
 -（3). 通过git拉取Phytium Standalone SDK的代码，如
 
@@ -53,7 +53,7 @@ git clone https://gitee.com/phytium_embedded/phytium-standalone-sdk.git ./phytiu
 cd ./phytium-standalone-sdk
 ./install.py
 ```
-![安装完成](https://images.gitee.com/uploads/images/2021/1019/111228_e0c5ea48_8736513.png "安装完成.png")
+![安装完成](../../fig/install_for_x86.png)
 
 - (3). 安装完成后重启系统
 
@@ -76,7 +76,7 @@ cd ./phytium-standalone-sdk
 ```
 echo $PHYTIUM_DEV_PATH $STANDALONE_SDK_ROOT $AARCH32_CROSS_PATH $AARCH64_CROSS_PATH 
 ```
-![检查环境变量](https://images.gitee.com/uploads/images/2021/1019/111414_f7639144_8736513.png "检查环境变量.png")
+![检查环境变量](../../fig/check_env_for_x86.png)
 
 - 环境变量打印正确无误，表示**安装成功**
 ## 1.4 卸载开发环境

@@ -13,6 +13,10 @@ ifndef CONFIG_USE_MMU
 	EXCL_SRC += $(CUR_DIR)/common/mmu.c
 endif
 
+ifndef CONFIG_USE_TLSF
+	EXCL_SRC += $(CUR_DIR)/common/ft_memory_pool.c
+endif
+
 ##########################arch####################################
 ifdef CONFIG_TARGET_ARMV8_AARCH64
 	SRC_DIR += $(CUR_DIR)/arch/armv8/aarch64 \
@@ -53,10 +57,9 @@ endif
 
 ##########################drivers####################################
 # gic
-ifdef CONFIG_EBABLE_GICV3
+ifdef CONFIG_ENABLE_GICV3
 	SRC_DIR += $(CUR_DIR)/drivers/gic/gicv3
 	INC_DIR += $(CUR_DIR)/drivers/gic/gicv3
-
 endif
 
 # timer
@@ -67,9 +70,9 @@ endif
 
 # qspi
 ifdef CONFIG_USE_NOR_QSPI
-	SRC_DIR += $(CUR_DIR)/drivers/qspi/nor_qspi
-	INC_DIR += $(CUR_DIR)/drivers/qspi/nor_qspi
-endif #CONFIG_USE_QSPI
+	SRC_DIR += $(CUR_DIR)/drivers/qspi/fqspi
+	INC_DIR += $(CUR_DIR)/drivers/qspi/fqspi
+endif #CONFIG_USE_NOR_QSPI
 
 # usart
 ifdef CONFIG_ENABLE_Pl011_UART
@@ -96,22 +99,22 @@ ifdef CONFIG_ENABLE_FIOMUX
 endif
 
 # eth
-ifdef CONFIG_ENABLE_F_XMAC
-	SRC_DIR += $(CUR_DIR)/drivers/eth/f_xmac 
-	INC_DIR += $(CUR_DIR)/drivers/eth/f_xmac 
+ifdef CONFIG_ENABLE_FXMAC
+	SRC_DIR += $(CUR_DIR)/drivers/eth/fxmac 
+	INC_DIR += $(CUR_DIR)/drivers/eth/fxmac 
 endif
 
-ifdef CONFIG_ENABLE_F_GMAC
-	SRC_DIR += $(CUR_DIR)/drivers/eth/f_gmac \
-				$(CUR_DIR)/drivers/eth/f_gmac/phy
-	INC_DIR += $(CUR_DIR)/drivers/eth/f_gmac \
-				$(CUR_DIR)/drivers/eth/f_gmac/phy
+ifdef CONFIG_ENABLE_FGMAC
+	SRC_DIR += $(CUR_DIR)/drivers/eth/fgmac \
+				$(CUR_DIR)/drivers/eth/fgmac/phy
+	INC_DIR += $(CUR_DIR)/drivers/eth/fgmac \
+				$(CUR_DIR)/drivers/eth/fgmac/phy
 
-	ifdef CONFIG_F_GMAC_PHY_AR803X
-		SRC_DIR += $(CUR_DIR)/drivers/eth/f_gmac/phy/ar803x
-		INC_DIR += $(CUR_DIR)/drivers/eth/f_gmac/phy/ar803x
-	endif
-endif
+	ifdef CONFIG_FGMAC_PHY_AR803X
+		SRC_DIR += $(CUR_DIR)/drivers/eth/fgmac/phy/ar803x
+		INC_DIR += $(CUR_DIR)/drivers/eth/fgmac/phy/ar803x
+	endif #CONFIG_FGMAC_PHY_AR803X	
+endif #CONFIG_ENABLE_FGMAC
 
 # can
 ifdef CONFIG_ENABLE_F_CAN
@@ -120,7 +123,6 @@ ifdef CONFIG_ENABLE_F_CAN
 endif
 
 # pcie
-
 ifdef CONFIG_ENABLE_F_PCIE
 	SRC_DIR += $(CUR_DIR)/drivers/pcie/fpcie
 	INC_DIR += $(CUR_DIR)/drivers/pcie/fpcie
@@ -132,16 +134,16 @@ ifdef CONFIG_USE_FI2C
 	INC_DIR += $(CUR_DIR)/drivers/i2c/fi2c
 endif
 
-# sdmmc
-ifdef CONFIG_USE_F_SDMMC
-	SRC_DIR += $(CUR_DIR)/drivers/mmc/f_sdmmc
-	INC_DIR += $(CUR_DIR)/drivers/mmc/f_sdmmc
+# fsdio
+ifdef CONFIG_ENABLE_FSDIO
+	SRC_DIR += $(CUR_DIR)/drivers/mmc/fsdio
+	INC_DIR += $(CUR_DIR)/drivers/mmc/fsdio
 endif
 
-# sdio
-ifdef CONFIG_USE_F_SDIO
-	SRC_DIR += $(CUR_DIR)/drivers/mmc/f_sdio
-	INC_DIR += $(CUR_DIR)/drivers/mmc/f_sdio
+# fsdmmc
+ifdef CONFIG_ENABLE_FSDMMC
+	SRC_DIR += $(CUR_DIR)/drivers/mmc/fsdmmc
+	INC_DIR += $(CUR_DIR)/drivers/mmc/fsdmmc
 endif
 
 #wdt
@@ -150,17 +152,13 @@ ifdef CONFIG_ENABLE_FWDT
 	INC_DIR += $(CUR_DIR)/drivers/watchdog/fwdt
 endif
 
-
 # dma
 ifdef CONFIG_ENABLE_F_GDMA 
 	SRC_DIR += $(CUR_DIR)/drivers/dma/gdma
 	INC_DIR += $(CUR_DIR)/drivers/dma/gdma
 endif
 
-
-
 #nand
-
 ifdef CONFIG_ENABLE_FNAND
 	SRC_DIR += $(CUR_DIR)/drivers/nand/fnand
 	INC_DIR += $(CUR_DIR)/drivers/nand/fnand

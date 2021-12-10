@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-11-05 11:20:51
- * @LastEditTime: 2021-11-05 14:30:13
+ * @LastEditTime: 2021-11-22 15:42:25
  * @Description:  This files is for rtc ctrl function implementation
  * 
  * @Modify History: 
@@ -12,102 +12,96 @@
  * ----- ------     --------    --------------------------------------
  * 1.0   Wangxiaodong   2021/11/5   init
  */
+#include <string.h>
 #include <generic_timer.h>
-#include <time.h>
 #include "ft_types.h"
 #include "ft_assert.h"
-#include "frtc.h"
-#include "frtc_hw.h"
+
+#include "ft_debug.h"
 #include "fsleep.h"
 
-/* 月份天数表 */
-static u8 FRTC_DAYS_OF_MONTH[12] =
-    {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+#include "frtc.h"
+#include "frtc_hw.h"
+
+
+#define FRTC_DEBUG_TAG "RTC"
+#define FRTC_ERROR(format, ...)     FT_DEBUG_PRINT_E(FRTC_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FRTC_INFO(format, ...)      FT_DEBUG_PRINT_I(FRTC_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FRTC_DEBUG(format, ...)     FT_DEBUG_PRINT_D(FRTC_DEBUG_TAG, format, ##__VA_ARGS__)
+
+#define FRTC_IS_LEAP_YEAR(year)     ((((year) % 4 == 0 ) && ((year) %100 != 0))||( (year) % 400 == 0))
 
 /**
- * @name: FRtcCheckDate
- * @msg: check if the date year, month and day is valid
+ * @name: FRtcCheckDateTime
+ * @msg: check if the date year, month, day, hour, ... is valid
  * @return {u32} whether the date is valid
  * @param  {FRtcDate} *date, pointer to a FRtcDate structure that contains year, month and day
  */
-static u32 FRtcCheckDate(FRtcDate *date)
-{               
-    FT_ASSERTNONVOID(date != NULL); 
-    u8 w_year = date->year;
-    u8 w_month = date->month;
-    u8 w_date = date->mday;
+static FError FRtcCheckDateTime(const FRtcDateTime *date_time)
+{
+    FT_ASSERTNONVOID(date_time != NULL);           
+    u8 w_hour = date_time->hour;
+    u8 w_minute = date_time->minute;
+    u8 w_second = date_time->second;
+    u8 w_year = date_time->year;
+    u8 w_month = date_time->month;
+    u8 w_day = date_time->mday;
+    u8 days_of_month[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31}; /* 月份天数表 */
 
     /* 闰年2月+1天 */
-    if (w_month==2)                                                            
-        (((w_year%4==0)&&(w_year%100!=0))||(w_year%400==0))?FRTC_DAYS_OF_MONTH[1]+=1:FRTC_DAYS_OF_MONTH[1];
- 
-    /* 判断月份日期是否合法 */
-    if ((w_month>12) ||(w_month<1) || (w_date>FRTC_DAYS_OF_MONTH[w_month-1]) || (w_date<1))           
-        return FRTC_ERR_DATE_INVALID;
- 
-    return FRTC_SUCCESS;
-}
+    if ((w_month == 2) && (FRTC_IS_LEAP_YEAR(w_year)))
+        days_of_month[w_month - 1] += 1;
 
-/**
- * @name: FRtcCheckTime
- * @msg: check if the time hour, minute and second is valid
- * @return {u32} whether the time is valid
- * @param  {FRtcTime} *time, pointer to a FRtcTime structure that contains hour, minute and second
- */
-static u32 FRtcCheckTime(FRtcTime *time)
-{      
-    FT_ASSERTNONVOID(time != NULL);           
-    u8 w_hour = time->hour;
-    u8 w_minute = time->minute;
-    u8 w_second = time->second;
+    /* 判断月份日期是否合法 */
+    if ((w_month > 12) ||(w_month < 1) || (w_day > days_of_month[w_month-1]) || (w_day < 1))
+    {
+        FRTC_ERROR("invalid input date: month: %d, day: %d", w_month, w_day);
+        return FRTC_ERR_DATE_INVALID;
+    }           
 
     /* 判断时分秒是否合法 */
-    if ( (w_hour>23) || (w_minute>59) || (w_second>59) )    
-    {       
+    if ((w_hour > 23) || (w_minute > 59) || (w_second > 59))    
+    {
+        FRTC_ERROR("invalid input time: hour: %d, minute: %d, second: %d", 
+                    w_hour, w_minute, w_second);
         return FRTC_ERR_TIME_INVALID;
     }
+
     return FRTC_SUCCESS;
 }
 
 /**
- * @name: FRtcSetTime
- * @msg: Set current time in FRtcDate and FRtcTime
+ * @name: FRtcSetDateTime
+ * @msg: Set current time in FRtcDateTime
  * @return {u32} whether the time setting is successful
  * @param {FRtcCtrl} *pctrl, pointer to a FRtcCtrl structure that contains
   *                the configuration information for the specified rtc module.
  * @param {FRtcDate} *date, pointer to a FRtcDate structure that contains year, month and day
  * @param {FRtcTime} *time, pointer to a FRtcTime structure that contains hour, minute and second
  */
-u32 FRtcSetTime(FRtcCtrl *pctrl, FRtcDate *date, FRtcTime *time)
+FError FRtcSetDateTime(FRtcCtrl *pctrl, const FRtcDateTime *date_time)
 {
     FT_ASSERTNONVOID(pctrl != NULL);
-    FT_ASSERTNONVOID(date != NULL); 
-    FT_ASSERTNONVOID(time != NULL);
+    FT_ASSERTNONVOID(date_time != NULL);
     uintptr base_addr = pctrl->config.control_base_addr; 
 	struct tm tm;
 	time_t t;
     u32 ret = 0;
-    
-    ret = FRtcCheckTime(time);
+
+    ret = FRtcCheckDateTime(date_time);
     if (ret != FRTC_SUCCESS)
     {
         return ret;
     }
 
-    ret = FRtcCheckDate(date);
-    if (ret != FRTC_SUCCESS)
-    {
-        return ret;
-    }
-
-    tm.tm_sec = time->second;
-    tm.tm_min = time->minute;
-    tm.tm_hour = time->hour;
+    tm.tm_sec = date_time->second;
+    tm.tm_min = date_time->minute;
+    tm.tm_hour = date_time->hour;
     /* 	tm->tm_wday  */
-    tm.tm_mday = date->mday;
-    tm.tm_mon  = (date->month-1);
-    tm.tm_year = (date->year-1900);
-	
+    tm.tm_mday = date_time->mday;
+    tm.tm_mon  = (date_time->month - 1);
+    tm.tm_year = (date_time->year - 1900);
+
 	t = mktime(&tm);
 
     FRTC_WRITE_AES_SEL(base_addr, FRTC_AES_SEL_COUNTER);
@@ -118,20 +112,47 @@ u32 FRtcSetTime(FRtcCtrl *pctrl, FRtcDate *date, FRtcTime *time)
     /* write low 32 bit next */
     FRTC_WRITE_CLR(base_addr, t);
 
-	return FT_SUCCESS;
-
+	return FT_SUCCESS;    
 }
 
 /**
- * @name: FRtcReadTime
- * @msg: Get current time in time_t
- * @return {u32} current time, in time_t
- * @param {FRtcCtrl} *pctrl, pointer to a FRtcCtrl structure that contains
-  *                the configuration information for the specified rtc module.
+ * @name: FRtcGetDateTime
+ * @msg: Get current time in FRtcDateTime
+ * @return {*}
+ * @param {FRtcCtrl} *pctrl
+ * @param {FRtcDateTime} *date_time
  */
-time_t FRtcReadTime(FRtcCtrl *pctrl)
+FError FRtcGetDateTime(FRtcCtrl *pctrl, FRtcDateTime *date_time)
 {
-    FT_ASSERTNONVOID(pctrl != NULL); 
+    FT_ASSERTNONVOID(pctrl != NULL);
+    FT_ASSERTNONVOID(date_time != NULL);
+    time_t seconds = 0;
+    struct tm *time_p;
+
+    FRtcReadTimeStamp(pctrl, &seconds, NULL);
+    time_p = localtime(&seconds);
+
+    date_time->year = time_p->tm_year + 1900;
+    date_time->month = time_p->tm_mon + 1;
+    date_time->mday = time_p->tm_mday;
+    date_time->hour = time_p->tm_hour;
+    date_time->minute = time_p->tm_min;
+    date_time->second = time_p->tm_sec;
+
+    return FRTC_SUCCESS;
+}
+
+/**
+ * @name: FRtcReadTimeStamp
+ * @msg: Read time stamp in seconds and milliseconds
+ * @return {*} none
+ * @param {FRtcCtrl} *pctrl
+ * @param {time_t} *sec_p
+ * @param {time_t} *msec_p
+ */
+void FRtcReadTimeStamp(FRtcCtrl *pctrl, time_t *sec_p, time_t *msec_p)
+{
+    FT_ASSERTVOID(pctrl != NULL);
     time_t sec = 0;
     u32 msec = 0;
     u32 tick = 0;
@@ -156,5 +177,45 @@ time_t FRtcReadTime(FRtcCtrl *pctrl)
     /* convert 15 bits tick to milliseconds, count by 32.768k */
     msec = ((tick * 1000) >> FRTC_COUNTER_HB_OFFSET);
 
-    return sec;
+    if (sec_p)
+        *sec_p = sec;
+
+    if (msec_p)
+        *msec_p = msec;
+
+    return;    
+}
+
+/**
+ * @name: FRtcCfgInitialize
+ * @msg: Initialize RTC ctrl
+ * @return {*}
+ * @param {FRtcCtrl} *instance_p
+ * @param {FRtcConfig} *input_config_p
+ */
+FError FRtcCfgInitialize(FRtcCtrl *instance_p, const FRtcConfig *input_config_p)
+{
+    FT_ASSERTZERONUM(instance_p && input_config_p);
+    uintptr base_addr = instance_p->config.control_base_addr;
+
+    instance_p->config = *input_config_p;
+    instance_p->is_ready = FT_COMPONENT_IS_READY;
+
+    return FRTC_SUCCESS;
+}
+
+/**
+ * @name: FRtcCfgDeInitialize
+ * @msg: DeInitialization function for the device instance
+ * @param {FRtcCtrl} *instance_p FRTC驱动控制数据
+ * @return {*}
+ */
+void FRtcCfgDeInitialize(FRtcCtrl *pctrl)
+{
+	FT_ASSERTNONERETURN(pctrl);
+
+	pctrl->is_ready = 0;
+	memset(pctrl, 0, sizeof(*pctrl));
+
+	return;
 }

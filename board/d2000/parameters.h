@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-08-04 11:17:12
- * @LastEditTime: 2021-10-26 14:44:32
+ * @LastEditTime: 2021-12-10 14:00:22
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -25,6 +25,10 @@ extern "C"
 #define CORE1_AFF 0x1
 #define CORE2_AFF 0x100
 #define CORE3_AFF 0x101
+
+/* cache */
+#define CACHE_LINE_ADDR_MASK 0x3F
+#define CACHE_LINE 64U
 
 /*  Device register address */
 #define FT_DEV_BASE_ADDR 0x28000000
@@ -63,7 +67,7 @@ extern "C"
 #define FT_PCI_MEM32_REG_LENGTH 0x27000000
 
 #define FT_PCI_MEM64_BASEADDR 0x1000000000
-#define FT_PCI_MEM64_REG_LENGTH 0X1000000000
+#define FT_PCI_MEM64_REG_LENGTH 0x1000000000
 
 #define FT_PCI_EU0_C0_CONTROL_BASEADDR 0x29900000
 #define FT_PCI_EU0_C1_CONTROL_BASEADDR 0x29910000
@@ -123,7 +127,7 @@ extern "C"
 #define GICV3_BASEADDRESS 0x29a00000U
 #define GICV3_DISTRIBUTOR_BASEADDRESS (GICV3_BASEADDRESS + 0)
 #define GICV3_RD_BASEADDRESS (GICV3_BASEADDRESS + 0x100000U)
-#define GICV3_RD_OFFSET (2U<<16)
+#define GICV3_RD_OFFSET (2U << 16)
 #define FT_GICV3_VECTORTABLE_NUM GIC_INT_MAX_NUM
 
 /*
@@ -287,15 +291,14 @@ extern "C"
 
 #define I2C_REF_CLK_HZ 48000000 /* 48MHz */
 
-/* WDT */
+    /* WDT */
     typedef enum
     {
         WDT_INSTANCE_0 = 0,
         WDT_INSTANCE_1,
-    
+
         WDT_INSTANCE_NUM
     } WdtInstance;
-
 
 #define WDT0_REFRESH_BASE 0x2800a000
 #define WDT0_CONTROL_BASE 0x2800b000
@@ -324,30 +327,74 @@ extern "C"
 #define FSDMMC_CLK_FREQ_HZ 600000000 /* 600 MHz */
 
 /* GMAC */
-#define GMAC_PUB_REG_BASE_ADDR      0x2820B000  /* 公共寄存器基地址 */
+#define GMAC_PUB_REG_BASE_ADDR 0x2820B000 /* 公共寄存器基地址 */
 
-enum
-{
-    GMAC_INSTANCE_0 = 0,
-    GMAC_INSTANCE_1,
+    enum
+    {
+        GMAC_INSTANCE_0 = 0,
+        GMAC_INSTANCE_1,
 
-    GMAC_INSTANCE_NUM
-};
+        GMAC_INSTANCE_NUM
+    };
 
-#define GMAC_INSTANCE_0_BASE_ADDR   0x2820C000
-#define GMAC_INSTANCE_1_BASE_ADDR   0x28210000
+#define GMAC_INSTANCE_0_BASE_ADDR 0x2820C000
+#define GMAC_INSTANCE_1_BASE_ADDR 0x28210000
 
-#define GMAC_INSTANC_0_IRQ          81
-#define GMAC_INSTANC_1_IRQ          82
+#define GMAC_INSTANC_0_IRQ 81
+#define GMAC_INSTANC_1_IRQ 82
 
-#define GMAC_DMA_MIN_ALIGN          128
-#define GMAC_MAX_PACKET_SIZE        1600
+#define GMAC_DMA_MIN_ALIGN 128
+#define GMAC_MAX_PACKET_SIZE 1600
 
 /* rtc base address */
 #define RTC_CONTROL_BASE 0x2800D000
 
 #define FT_CPUS_NR 8
 
+
+
+// can
+#define FCAN_REF_CLOCK 600000000
+
+#define FCAN_ARB_TSEG1_MIN 1
+#define FCAN_ARB_TSEG1_MAX 8
+#define FCAN_ARB_TSEG2_MIN 1
+#define FCAN_ARB_TSEG2_MAX 8
+#define FCAN_ARB_SJW_MAX 4
+#define FCAN_ARB_BRP_MIN 1
+#define FCAN_ARB_BRP_MAX 512
+#define FCAN_ARB_BRP_INC 1
+
+#define FCAN_DATA_TSEG1_MIN 1
+#define FCAN_DATA_TSEG1_MAX 8
+#define FCAN_DATA_TSEG2_MIN 1
+#define FCAN_DATA_TSEG2_MAX 8
+#define FCAN_DATA_SJW_MAX 4
+#define FCAN_DATA_BRP_MIN 1
+#define FCAN_DATA_BRP_MAX 512
+#define FCAN_DATA_BRP_INC 1
+
+#define FT_CAN_USE_CANFD 0
+
+#define FT_CAN_NUM 3
+#define FT_CAN_REG_LENGTH 0x1000
+#define FT_CAN0_BASEADDR 0x28207000
+#define FT_CAN1_BASEADDR 0x28207400
+#define FT_CAN2_BASEADDR 0x28207800
+#define FT_CAN0_IRQNUM 119
+#define FT_CAN1_IRQNUM 123
+#define FT_CAN2_IRQNUM 124
+
+#define FT_CAN0_INSTANCE_ID 0
+#define FT_CAN1_INSTANCE_ID 1
+#define FT_CAN2_INSTANCE_ID 2
+
+#define FCAN_IOMUX_CAN0_TX_OFFSET 9
+#define FCAN_IOMUX_CAN0_RX_OFFSET 12
+#define FCAN_IOMUX_CAN1_TX_OFFSET 10
+#define FCAN_IOMUX_CAN1_RX_OFFSET 13
+#define FCAN_IOMUX_CAN2_TX_OFFSET 11
+#define FCAN_IOMUX_CAN2_RX_OFFSET 15
 
 #ifdef __cplusplus
 }

@@ -25,10 +25,10 @@
 #define FPCIE_DMA_DEBUG_E(format, ...) FT_DEBUG_PRINT_E(FPCIE_DMA_DEBUG_TAG, format, ##__VA_ARGS__)
 
 FError FPcieDmaDescSet(uintptr axi_addr,
-                           uintptr pcie_addr,
-                           u32 length,
-                           struct FPcieDmaDescriptor *desc,
-                           struct FPcieDmaDescriptor *next_desc)
+                       uintptr pcie_addr,
+                       u32 length,
+                       struct FPcieDmaDescriptor *desc,
+                       struct FPcieDmaDescriptor *next_desc)
 {
     /* 设置内存地址 */
     desc->axi_base_address = axi_addr;

@@ -15,14 +15,12 @@
 
 #include "yportenv.h"
 
-
 #include "yaffs_mtdif.h"
 
 #include "linux/mtd/mtd.h"
 #include "linux/types.h"
 #include "linux/time.h"
 #include "linux/mtd/nand.h"
-
 
 static inline void translate_spare2oob(const struct yaffs_spare *spare, u8 *oob)
 {
@@ -57,26 +55,29 @@ static inline void translate_oob2spare(struct yaffs_spare *spare, u8 *oob)
 	nspare->eccres1 = nspare->eccres2 = 0; /* FIXME */
 }
 
-
 int nandmtd_WriteChunkToNAND(struct yaffs_dev *dev, int chunkInNAND,
-			     const u8 *data, const struct yaffs_spare *spare)
+							 const u8 *data, const struct yaffs_spare *spare)
 {
 	struct mtd_info *mtd = (struct mtd_info *)(dev->driver_context);
 	struct mtd_oob_ops ops;
 	size_t dummy;
 	int retval = 0;
-	loff_t addr = ((loff_t) chunkInNAND) * dev->param.total_bytes_per_chunk;
+	loff_t addr = ((loff_t)chunkInNAND) * dev->param.total_bytes_per_chunk;
 	u8 spareAsBytes[8]; /* OOB */
 
 	if (data && !spare)
 		retval = mtd->write(mtd, addr, dev->data_bytes_per_chunk,
-				&dummy, data);
-	else if (spare) {
-		if (dev->param.use_nand_ecc) {
+							&dummy, data);
+	else if (spare)
+	{
+		if (dev->param.use_nand_ecc)
+		{
 			translate_spare2oob(spare, spareAsBytes);
 			ops.mode = MTD_OOB_AUTO;
 			ops.ooblen = 8; /* temp hack */
-		} else {
+		}
+		else
+		{
 			ops.mode = MTD_OOB_RAW;
 			ops.ooblen = YAFFS_BYTES_PER_SPARE;
 		}
@@ -94,24 +95,28 @@ int nandmtd_WriteChunkToNAND(struct yaffs_dev *dev, int chunkInNAND,
 }
 
 int nandmtd_ReadChunkFromNAND(struct yaffs_dev *dev, int chunkInNAND, u8 *data,
-			      struct yaffs_spare *spare)
+							  struct yaffs_spare *spare)
 {
 	struct mtd_info *mtd = (struct mtd_info *)(dev->driver_context);
 	struct mtd_oob_ops ops;
 	size_t dummy;
 	int retval = 0;
 
-	loff_t addr = ((loff_t) chunkInNAND) * dev->param.total_bytes_per_chunk;
+	loff_t addr = ((loff_t)chunkInNAND) * dev->param.total_bytes_per_chunk;
 	u8 spareAsBytes[8]; /* OOB */
 
 	if (data && !spare)
 		retval = mtd->read(mtd, addr, dev->data_bytes_per_chunk,
-				&dummy, data);
-	else if (spare) {
-		if (dev->param.use_nand_ecc) {
+						   &dummy, data);
+	else if (spare)
+	{
+		if (dev->param.use_nand_ecc)
+		{
 			ops.mode = MTD_OOB_AUTO;
 			ops.ooblen = 8; /* temp hack */
-		} else {
+		}
+		else
+		{
 			ops.mode = MTD_OOB_RAW;
 			ops.ooblen = YAFFS_BYTES_PER_SPARE;
 		}
@@ -134,8 +139,7 @@ int nandmtd_EraseBlockInNAND(struct yaffs_dev *dev, int blockNumber)
 {
 	struct mtd_info *mtd = (struct mtd_info *)(dev->driver_context);
 	__u32 addr =
-	    ((loff_t) blockNumber) * dev->param.total_bytes_per_chunk
-		* dev->param.chunks_per_block;
+		((loff_t)blockNumber) * dev->param.total_bytes_per_chunk * dev->param.chunks_per_block;
 	struct erase_info ei;
 	int retval = 0;
 
@@ -145,10 +149,9 @@ int nandmtd_EraseBlockInNAND(struct yaffs_dev *dev, int blockNumber)
 	ei.time = 1000;
 	ei.retries = 2;
 	ei.callback = NULL;
-	ei.priv = (u_long) dev;
+	ei.priv = (u_long)dev;
 
 	/* Todo finish off the ei if required */
-
 
 	retval = mtd->erase(mtd, &ei);
 

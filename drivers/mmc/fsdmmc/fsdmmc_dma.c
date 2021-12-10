@@ -1,0 +1,134 @@
+/*
+ * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ *  
+ * SPDX-License-Identifier: Apache-2.0.
+ * 
+ * @Date: 2021-10-20 22:29:50
+ * @LastEditTime: 2021-12-03 11:19:51
+ * @Description:  This files is for 
+ * 
+ * @Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
+ *  1.0   zhugengyu  2021/12/2    init
+ */
+
+
+/***************************** Include Files *********************************/
+#include "ft_assert.h"
+#include "ft_io.h"
+#include "ft_debug.h"
+
+#include "fsdmmc_hw.h"
+#include "fsdmmc.h"
+#include "fsdmmc_dma.h"
+
+/************************** Constant Definitions *****************************/
+
+/**************************** Type Definitions *******************************/
+
+/***************** Macros (Inline Functions) Definitions *********************/
+#define FSDMMC_DEBUG_TAG "FSDMMC-DMA"
+#define FSDMMC_ERROR(format, ...)   FT_DEBUG_PRINT_E(FSDMMC_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FSDMMC_WARN(format, ...)    FT_DEBUG_PRINT_W(FSDMMC_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FSDMMC_INFO(format, ...)    FT_DEBUG_PRINT_I(FSDMMC_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FSDMMC_DEBUG(format, ...)   FT_DEBUG_PRINT_D(FSDMMC_DEBUG_TAG, format, ##__VA_ARGS__)
+
+/************************** Function Prototypes ******************************/
+
+/************************** Variable Definitions *****************************/
+
+/*****************************************************************************/
+/**
+ * @name: FSdmmcSetReadDMA
+ * @msg: 设置读数据DMA配置
+ * @return {*}
+ * @param {uintptr} base_addr FSDMMC 控制器基地址
+ * @param {uintptr} card_addr 读卡地址
+ * @param {u32} blk_cnt 读卡的block数
+ * @param {void} *buf_p 读卡的目的地址
+ */
+void FSdmmcSetReadDMA(uintptr base_addr, uintptr card_addr, u32 blk_cnt, void *buf_p)
+{
+    FT_ASSERTVOID(buf_p);
+
+    u32 dsth = UPPER_32_BITS((uintptr)buf_p); /* DMA传输目的地址--> sd read buf */
+    u32 dstl = LOWER_32_BITS((uintptr)buf_p);
+    u32 srch = UPPER_32_BITS((uintptr)card_addr); /* DMA传输源地址 --> sd card */
+    u32 srcl = LOWER_32_BITS((uintptr)card_addr);
+
+    FSDMMC_INFO("sd card: 0x%x:0x%x ==> mem space: 0x%x:0x%x",
+                srch, srcl, dsth, dstl);
+
+    FSDMMC_INFO("read %d blks from 0x%x", blk_cnt, card_addr);
+
+    /* DMA 复位 */
+    FSDMMC_SET_BIT(base_addr, FSDMMC_SOFTWARE_RESET_REG_OFFSET, FSDMMC_SOFTWARE_RESET_BDRST);
+    FSDMMC_CLR_BIT(base_addr, FSDMMC_SOFTWARE_RESET_REG_OFFSET, FSDMMC_SOFTWARE_RESET_BDRST);
+
+    /* 设置传输块数目 */
+    FSDMMC_WRITE_REG(base_addr, FSDMMC_BLK_CNT_REG_OFFSET, blk_cnt);
+
+    /* 清除状态寄存器 */
+    FSdmmcClearErrorInterruptStatus(base_addr);
+    FSdmmcClearBDInterruptStatus(base_addr);
+    FSdmmcClearNormalInterruptStatus(base_addr);
+
+    FSDMMC_INFO("base addr: 0x%x buf_p: %p", base_addr, buf_p);
+
+    /* DMA 读卡地址配置：4 个 cycle
+    系统低 4B-系统高 4B-SD 低 4B- SD 高 4B */
+    FSDMMC_WRITE_REG(base_addr, FSDMMC_DAT_IN_M_RX_BD_REG_OFFSET, dstl);
+    FSDMMC_WRITE_REG(base_addr, FSDMMC_DAT_IN_M_RX_BD_REG_OFFSET, dsth);
+    FSDMMC_WRITE_REG(base_addr, FSDMMC_DAT_IN_M_RX_BD_REG_OFFSET, srcl);
+    FSDMMC_WRITE_REG(base_addr, FSDMMC_DAT_IN_M_RX_BD_REG_OFFSET, srch);
+
+
+    FSDMMC_INFO("DMA READ START!");
+    return;
+}
+
+/**
+ * @name: FSdmmcSetWriteDMA
+ * @msg: 设置写数据DMA配置
+ * @return {*}
+ * @param {uintptr} base_addr FSDMMC 控制器基地址
+ * @param {uintptr} card_addr 写卡地址
+ * @param {u32} blk_cnt 写卡的block数
+ * @param {void} *buf_p 写卡的源地址
+ */
+void FSdmmcSetWriteDMA(uintptr base_addr, uintptr card_addr, u32 blk_cnt, const void *buf_p)
+{
+    FT_ASSERTVOID(buf_p);
+    u32 srch = UPPER_32_BITS((uintptr)buf_p); /* DMA传输源地址--> sd read buf */
+    u32 srcl = LOWER_32_BITS((uintptr)buf_p);
+    u32 dsth = UPPER_32_BITS((uintptr)card_addr); /* DMA传输目的地址 --> sd card */
+    u32 dstl = LOWER_32_BITS((uintptr)card_addr);
+
+    FSDMMC_INFO("mem space: 0x%x:0x%x ==> sd card: 0x%x:0x%x",
+                 srch, srcl, dsth, dstl);
+
+    FSDMMC_INFO("write %d blks from 0x%x", blk_cnt, card_addr);
+
+    /* DMA 复位 */
+    FSDMMC_SET_BIT(base_addr, FSDMMC_SOFTWARE_RESET_REG_OFFSET, FSDMMC_SOFTWARE_RESET_BDRST);
+    FSDMMC_CLR_BIT(base_addr, FSDMMC_SOFTWARE_RESET_REG_OFFSET, FSDMMC_SOFTWARE_RESET_BDRST);
+
+    /* 设置传输块数目 */
+    FSDMMC_WRITE_REG(base_addr, FSDMMC_BLK_CNT_REG_OFFSET, blk_cnt);
+
+    /* 清除状态寄存器 */
+    FSdmmcClearErrorInterruptStatus(base_addr);
+    FSdmmcClearBDInterruptStatus(base_addr);
+    FSdmmcClearNormalInterruptStatus(base_addr);
+
+    /* DMA 写卡地址配置：4 个 cycle
+    系统低 4B-系统高 4B-SD 低 4B- SD 高 4B */
+    FSDMMC_WRITE_REG(base_addr, FSDMMC_DAT_IN_M_TX_BD_REG_OFFSET, srcl);
+    FSDMMC_WRITE_REG(base_addr, FSDMMC_DAT_IN_M_TX_BD_REG_OFFSET, srch);
+    FSDMMC_WRITE_REG(base_addr, FSDMMC_DAT_IN_M_TX_BD_REG_OFFSET, dstl);
+    FSDMMC_WRITE_REG(base_addr, FSDMMC_DAT_IN_M_TX_BD_REG_OFFSET, dsth);
+
+    FSDMMC_INFO("DMA WRITE START!");
+    return;
+}

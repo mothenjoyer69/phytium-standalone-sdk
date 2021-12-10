@@ -18,7 +18,7 @@
 #include "sdkconfig.h"
 
 #ifndef SDK_CONFIG_H__
-    #warning "Please include sdkconfig.h"
+#warning "Please include sdkconfig.h"
 #endif
 
 #ifdef CONFIG_USE_SYS_TICK
@@ -99,8 +99,8 @@ static void GenericTimerTickIntrHandler(s32 vector, void *param)
 {
     u32 tickRateHz = (u32)param;
     (void)vector;
-    genericTick++; /* tick */
-    GenericTimerClearTickIntr(tickRateHz);  /* clear tick intrrupt */
+    genericTick++;                         /* tick */
+    GenericTimerClearTickIntr(tickRateHz); /* clear tick intrrupt */
 }
 #endif
 
@@ -124,14 +124,13 @@ void GenericTimerSetupSystick(u32 tickRateHz, GenericTimerTickHandler tickHandle
     if (NULL == tickHandler)
     {
         InterruptInstall(GENERIC_TIMER_NS_IRQ_NUM, GenericTimerTickIntrHandler,
-                        (void *)tickRateHz, "GenericTimerTick");
+                         (void *)tickRateHz, "GenericTimerTick");
     }
     else
     {
         InterruptInstall(GENERIC_TIMER_NS_IRQ_NUM, tickHandler,
-                        (void *)tickRateHz, "GenericTimerTick");        
+                         (void *)tickRateHz, "GenericTimerTick");
     }
-
 
     /* enable intrrupt */
     InterruptUmask(GENERIC_TIMER_NS_IRQ_NUM);

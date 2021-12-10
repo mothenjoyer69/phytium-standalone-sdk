@@ -35,26 +35,28 @@ extern int simulate_power_failure;
 static int remaining_ops;
 static int nops_so_far;
 
-struct nandstore_file_private {
+struct nandstore_file_private
+{
 	char backing_file[500];
 	int handle;
-	unsigned char * buffer;
+	unsigned char *buffer;
 	int buff_size;
 };
 
 static void maybe_power_fail(unsigned int nand_chunk, int fail_point)
 {
 
-   nops_so_far++;
+	nops_so_far++;
 
-   remaining_ops--;
-   if(simulate_power_failure &&
-      remaining_ops < 1){
-       printf("Simulated power failure after %d operations\n",nops_so_far);
-       printf("  power failed on nand_chunk %d, at fail point %d\n",
-       			nand_chunk, fail_point);
-    	exit(0);
-  }
+	remaining_ops--;
+	if (simulate_power_failure &&
+		remaining_ops < 1)
+	{
+		printf("Simulated power failure after %d operations\n", nops_so_far);
+		printf("  power failed on nand_chunk %d, at fail point %d\n",
+			   nand_chunk, fail_point);
+		exit(0);
+	}
 }
 
 static void power_fail_init(void)
@@ -63,7 +65,7 @@ static void power_fail_init(void)
 }
 
 static int nandstore_file_store(struct nand_store *this, int page,
-				const unsigned char * buffer)
+								const unsigned char *buffer)
 {
 	struct nandstore_file_private *nsfp =
 		(struct nandstore_file_private *)this->private_data;
@@ -74,7 +76,7 @@ static int nandstore_file_store(struct nand_store *this, int page,
 
 	lseek(nsfp->handle, pos, SEEK_SET);
 	read(nsfp->handle, nsfp->buffer, nsfp->buff_size);
-	for(i = 0; i < nsfp->buff_size; i++)
+	for (i = 0; i < nsfp->buff_size; i++)
 		nsfp->buffer[i] &= buffer[i];
 	lseek(nsfp->handle, pos, SEEK_SET);
 	write(nsfp->handle, nsfp->buffer, nsfp->buff_size);
@@ -85,7 +87,7 @@ static int nandstore_file_store(struct nand_store *this, int page,
 }
 
 static int nandstore_file_retrieve(struct nand_store *this, int page,
-				unsigned char * buffer)
+								   unsigned char *buffer)
 {
 	struct nandstore_file_private *nsfp =
 		(struct nandstore_file_private *)this->private_data;
@@ -104,9 +106,9 @@ static int nandstore_file_erase(struct nand_store *this, int page)
 	maybe_power_fail(page, __LINE__);
 
 	lseek(nsfp->handle,
-		block * nsfp->buff_size * this->pages_per_block, SEEK_SET);
+		  block * nsfp->buff_size * this->pages_per_block, SEEK_SET);
 	memset(nsfp->buffer, 0xff, nsfp->buff_size);
-	for(i = 0; i < this->pages_per_block; i++)
+	for (i = 0; i < this->pages_per_block; i++)
 		write(nsfp->handle, nsfp->buffer, nsfp->buff_size);
 	return 0;
 }
@@ -122,10 +124,10 @@ static int nandstore_file_shutdown(struct nand_store *this)
 
 struct nand_store *
 nandstore_file_init(const char *fname,
-				int blocks,
-				int pages_per_block,
-				int data_bytes_per_page,
-				int spare_bytes_per_page)
+					int blocks,
+					int pages_per_block,
+					int data_bytes_per_page,
+					int spare_bytes_per_page)
 {
 	int fsize;
 	int nbytes;
@@ -139,8 +141,8 @@ nandstore_file_init(const char *fname,
 	nsfp = malloc(sizeof(struct nandstore_file_private));
 	buffer = malloc(buff_size);
 
-
-	if (!ns || !nsfp || !buffer) {
+	if (!ns || !nsfp || !buffer)
+	{
 		free(ns);
 		free(nsfp);
 		free(buffer);
@@ -182,7 +184,4 @@ nandstore_file_init(const char *fname,
 	power_fail_init();
 
 	return ns;
-
-
 }
-

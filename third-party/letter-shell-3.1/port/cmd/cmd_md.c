@@ -26,102 +26,105 @@ static void MdCmdUsage()
 
 static int MdCmdEntry(int argc, char *argv[])
 {
-    uintptr addr = 0;
-    char buf[16];
-    int n = 64, size = 1;
-    int i, len;
-    u8 b; u16 w; u32 l; u64 q;
+	uintptr addr = 0;
+	char buf[16];
+	int n = 64, size = 1;
+	int i, len;
+	u8 b;
+	u16 w;
+	u32 l;
+	u64 q;
 
-    if(argc < 2)
+	if (argc < 2)
 	{
 		MdCmdUsage();
-        return -1;
+		return -1;
 	}
 
-	for(i = 1; i < argc; i++)
+	for (i = 1; i < argc; i++)
 	{
-		if(!strcmp(argv[i], "-b"))
+		if (!strcmp(argv[i], "-b"))
 			size = 1;
-		else if(!strcmp(argv[i], "-w"))
+		else if (!strcmp(argv[i], "-w"))
 			size = 2;
-		else if(!strcmp(argv[i], "-l"))
+		else if (!strcmp(argv[i], "-l"))
 			size = 4;
-		else if(!strcmp(argv[i], "-q"))
+		else if (!strcmp(argv[i], "-q"))
 			size = 8;
-		else if(!strcmp(argv[i], "-c") && (argc > i + 1))
+		else if (!strcmp(argv[i], "-c") && (argc > i + 1))
 		{
 			n = strtoul(argv[i + 1], NULL, 0);
 			i++;
 		}
-		else if(*argv[i] == '-')
+		else if (*argv[i] == '-')
 		{
 			MdCmdUsage();
 			return (-1);
 		}
-		else if(*argv[i] != '-' && strcmp(argv[i], "-") != 0)
+		else if (*argv[i] != '-' && strcmp(argv[i], "-") != 0)
 		{
 			addr = strtoul(argv[i], NULL, 0);
 		}
 	}
 
-	if(size == 1)
+	if (size == 1)
 	{
 		addr &= ~((uintptr)0x0);
 	}
-	else if(size == 2)
+	else if (size == 2)
 	{
 		addr &= ~((uintptr)0x1);
 	}
-	else if(size == 4)
+	else if (size == 4)
 	{
 		addr &= ~((uintptr)0x3);
 	}
-	else if(size == 8)
+	else if (size == 8)
 	{
 		addr &= ~((uintptr)0x7);
 	}
 	n = n * size;
 
-	while(n > 0)
+	while (n > 0)
 	{
 		len = (n > 16) ? 16 : n;
 		printf("%08lx: ", addr);
-		if(size == 1)
+		if (size == 1)
 		{
-			for(i = 0; i < len; i += size)
+			for (i = 0; i < len; i += size)
 			{
 				FtOut8((uintptr)(&buf[i]), (b = FtIn8(addr + i)));
 				printf(" %02lx", b);
 			}
 		}
-		else if(size == 2)
+		else if (size == 2)
 		{
-			for(i = 0; i < len; i += size)
+			for (i = 0; i < len; i += size)
 			{
 				FtOut16((uintptr)(&buf[i]), (w = FtIn16(addr + i)));
 				printf(" %04lx", w);
 			}
 		}
-		else if(size == 4)
+		else if (size == 4)
 		{
-			for(i = 0; i < len; i += size)
+			for (i = 0; i < len; i += size)
 			{
 				FtOut32((uintptr)(&buf[i]), (l = FtIn32(addr + i)));
 				printf(" %08lx", l);
 			}
 		}
-		else if(size == 8)
+		else if (size == 8)
 		{
-			for(i = 0; i < len; i += size)
+			for (i = 0; i < len; i += size)
 			{
 				FtOut64((uintptr)(&buf[i]), (q = FtIn64(addr + i)));
 				printf(" %016llx", q);
 			}
 		}
 		printf("%*s", (16 - len) * 2 + (16 - len) / size + 4, "");
-		for(i = 0; i < len; i++)
+		for (i = 0; i < len; i++)
 		{
-			if((buf[i] < 0x20) || (buf[i] > 0x7e))
+			if ((buf[i] < 0x20) || (buf[i] > 0x7e))
 				printf(".");
 			else
 				printf("%c", buf[i]);

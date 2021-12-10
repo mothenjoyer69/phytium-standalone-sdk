@@ -95,28 +95,31 @@
 #define IFNAME1 'r'
 
 struct bridgeif_private_s;
-typedef struct bridgeif_port_private_s {
+typedef struct bridgeif_port_private_s
+{
   struct bridgeif_private_s *bridge;
   struct netif *port_netif;
   u8_t port_num;
 } bridgeif_port_t;
 
-typedef struct bridgeif_fdb_static_entry_s {
+typedef struct bridgeif_fdb_static_entry_s
+{
   u8_t used;
   bridgeif_portmask_t dst_ports;
   struct eth_addr addr;
 } bridgeif_fdb_static_entry_t;
 
-typedef struct bridgeif_private_s {
-  struct netif     *netif;
-  struct eth_addr   ethaddr;
-  u8_t              max_ports;
-  u8_t              num_ports;
-  bridgeif_port_t  *ports;
-  u16_t             max_fdbs_entries;
+typedef struct bridgeif_private_s
+{
+  struct netif *netif;
+  struct eth_addr ethaddr;
+  u8_t max_ports;
+  u8_t num_ports;
+  bridgeif_port_t *ports;
+  u16_t max_fdbs_entries;
   bridgeif_fdb_static_entry_t *fdbs;
-  u16_t             max_fdbd_entries;
-  void             *fdbd;
+  u16_t max_fdbd_entries;
+  void *fdbd;
 } bridgeif_private_t;
 
 /* netif data index to get the bridge on input */
@@ -131,8 +134,7 @@ u8_t bridgeif_netif_client_id = 0xff;
  * bit [BRIDGEIF_MAX_PORTS]: cpu port
  * 0: drop
  */
-err_t
-bridgeif_fdb_add(struct netif *bridgeif, const struct eth_addr *addr, bridgeif_portmask_t ports)
+err_t bridgeif_fdb_add(struct netif *bridgeif, const struct eth_addr *addr, bridgeif_portmask_t ports)
 {
   int i;
   bridgeif_private_t *br;
@@ -142,10 +144,13 @@ bridgeif_fdb_add(struct netif *bridgeif, const struct eth_addr *addr, bridgeif_p
   LWIP_ASSERT("invalid state", br != NULL);
 
   BRIDGEIF_READ_PROTECT(lev);
-  for (i = 0; i < br->max_fdbs_entries; i++) {
-    if (!br->fdbs[i].used) {
+  for (i = 0; i < br->max_fdbs_entries; i++)
+  {
+    if (!br->fdbs[i].used)
+    {
       BRIDGEIF_WRITE_PROTECT(lev);
-      if (!br->fdbs[i].used) {
+      if (!br->fdbs[i].used)
+      {
         br->fdbs[i].used = 1;
         br->fdbs[i].dst_ports = ports;
         memcpy(&br->fdbs[i].addr, addr, sizeof(struct eth_addr));
@@ -164,8 +169,7 @@ bridgeif_fdb_add(struct netif *bridgeif, const struct eth_addr *addr, bridgeif_p
  * @ingroup bridgeif
  * Remove a static entry from the forwarding database
  */
-err_t
-bridgeif_fdb_remove(struct netif *bridgeif, const struct eth_addr *addr)
+err_t bridgeif_fdb_remove(struct netif *bridgeif, const struct eth_addr *addr)
 {
   int i;
   bridgeif_private_t *br;
@@ -175,10 +179,13 @@ bridgeif_fdb_remove(struct netif *bridgeif, const struct eth_addr *addr)
   LWIP_ASSERT("invalid state", br != NULL);
 
   BRIDGEIF_READ_PROTECT(lev);
-  for (i = 0; i < br->max_fdbs_entries; i++) {
-    if (br->fdbs[i].used && !memcmp(&br->fdbs[i].addr, addr, sizeof(struct eth_addr))) {
+  for (i = 0; i < br->max_fdbs_entries; i++)
+  {
+    if (br->fdbs[i].used && !memcmp(&br->fdbs[i].addr, addr, sizeof(struct eth_addr)))
+    {
       BRIDGEIF_WRITE_PROTECT(lev);
-      if (br->fdbs[i].used && !memcmp(&br->fdbs[i].addr, addr, sizeof(struct eth_addr))) {
+      if (br->fdbs[i].used && !memcmp(&br->fdbs[i].addr, addr, sizeof(struct eth_addr)))
+      {
         memset(&br->fdbs[i], 0, sizeof(bridgeif_fdb_static_entry_t));
         BRIDGEIF_WRITE_UNPROTECT(lev);
         BRIDGEIF_READ_UNPROTECT(lev);
@@ -199,16 +206,20 @@ bridgeif_find_dst_ports(bridgeif_private_t *br, struct eth_addr *dst_addr)
   BRIDGEIF_DECL_PROTECT(lev);
   BRIDGEIF_READ_PROTECT(lev);
   /* first check for static entries */
-  for (i = 0; i < br->max_fdbs_entries; i++) {
-    if (br->fdbs[i].used) {
-      if (!memcmp(&br->fdbs[i].addr, dst_addr, sizeof(struct eth_addr))) {
+  for (i = 0; i < br->max_fdbs_entries; i++)
+  {
+    if (br->fdbs[i].used)
+    {
+      if (!memcmp(&br->fdbs[i].addr, dst_addr, sizeof(struct eth_addr)))
+      {
         bridgeif_portmask_t ret = br->fdbs[i].dst_ports;
         BRIDGEIF_READ_UNPROTECT(lev);
         return ret;
       }
     }
   }
-  if (dst_addr->addr[0] & 1) {
+  if (dst_addr->addr[0] & 1)
+  {
     /* no match found: flood remaining group address */
     BRIDGEIF_READ_UNPROTECT(lev);
     return BR_FLOOD;
@@ -227,14 +238,18 @@ bridgeif_is_local_mac(bridgeif_private_t *br, struct eth_addr *addr)
 {
   int i;
   BRIDGEIF_DECL_PROTECT(lev);
-  if (!memcmp(br->netif->hwaddr, addr, sizeof(struct eth_addr))) {
+  if (!memcmp(br->netif->hwaddr, addr, sizeof(struct eth_addr)))
+  {
     return 1;
   }
   BRIDGEIF_READ_PROTECT(lev);
-  for (i = 0; i < br->num_ports; i++) {
+  for (i = 0; i < br->num_ports; i++)
+  {
     struct netif *portif = br->ports[i].port_netif;
-    if (portif != NULL) {
-      if (!memcmp(portif->hwaddr, addr, sizeof(struct eth_addr))) {
+    if (portif != NULL)
+    {
+      if (!memcmp(portif->hwaddr, addr, sizeof(struct eth_addr)))
+      {
         BRIDGEIF_READ_UNPROTECT(lev);
         return 1;
       }
@@ -248,21 +263,28 @@ bridgeif_is_local_mac(bridgeif_private_t *br, struct eth_addr *addr)
 static err_t
 bridgeif_send_to_port(bridgeif_private_t *br, struct pbuf *p, u8_t dstport_idx)
 {
-  if (dstport_idx < BRIDGEIF_MAX_PORTS) {
+  if (dstport_idx < BRIDGEIF_MAX_PORTS)
+  {
     /* possibly an external port */
-    if (dstport_idx < br->max_ports) {
+    if (dstport_idx < br->max_ports)
+    {
       struct netif *portif = br->ports[dstport_idx].port_netif;
-      if ((portif != NULL) && (portif->linkoutput != NULL)) {
+      if ((portif != NULL) && (portif->linkoutput != NULL))
+      {
         /* prevent sending out to rx port */
-        if (netif_get_index(portif) != p->if_idx) {
-          if (netif_is_link_up(portif)) {
+        if (netif_get_index(portif) != p->if_idx)
+        {
+          if (netif_is_link_up(portif))
+          {
             LWIP_DEBUGF(BRIDGEIF_FW_DEBUG, ("br -> flood(%p:%d) -> %d\n", (void *)p, p->if_idx, netif_get_index(portif)));
             return portif->linkoutput(portif, p);
           }
         }
       }
     }
-  } else {
+  }
+  else
+  {
     LWIP_ASSERT("invalid port index", dstport_idx == BRIDGEIF_MAX_PORTS);
   }
   return ERR_OK;
@@ -278,10 +300,13 @@ bridgeif_send_to_ports(bridgeif_private_t *br, struct pbuf *p, bridgeif_portmask
   bridgeif_portmask_t mask = 1;
   BRIDGEIF_DECL_PROTECT(lev);
   BRIDGEIF_READ_PROTECT(lev);
-  for (i = 0; i < BRIDGEIF_MAX_PORTS; i++, mask = (bridgeif_portmask_t)(mask << 1)) {
-    if (dstports & mask) {
+  for (i = 0; i < BRIDGEIF_MAX_PORTS; i++, mask = (bridgeif_portmask_t)(mask << 1))
+  {
+    if (dstports & mask)
+    {
       err = bridgeif_send_to_port(br, p, i);
-      if (err != ERR_OK) {
+      if (err != ERR_OK)
+      {
         ret_err = err;
       }
     }
@@ -305,10 +330,13 @@ bridgeif_output(struct netif *netif, struct pbuf *p)
   err = bridgeif_send_to_ports(br, p, dstports);
 
   MIB2_STATS_NETIF_ADD(netif, ifoutoctets, p->tot_len);
-  if (((u8_t *)p->payload)[0] & 1) {
+  if (((u8_t *)p->payload)[0] & 1)
+  {
     /* broadcast or multicast packet*/
     MIB2_STATS_NETIF_INC(netif, ifoutnucastpkts);
-  } else {
+  }
+  else
+  {
     /* unicast packet */
     MIB2_STATS_NETIF_INC(netif, ifoutucastpkts);
   }
@@ -330,12 +358,14 @@ bridgeif_input(struct pbuf *p, struct netif *netif)
   struct eth_addr *src, *dst;
   bridgeif_private_t *br;
   bridgeif_port_t *port;
-  if (p == NULL || netif == NULL) {
+  if (p == NULL || netif == NULL)
+  {
     return ERR_VAL;
   }
   port = (bridgeif_port_t *)netif_get_client_data(netif, bridgeif_netif_client_id);
   LWIP_ASSERT("port data not set", port != NULL);
-  if (port == NULL || port->bridge == NULL) {
+  if (port == NULL || port->bridge == NULL)
+  {
     return ERR_VAL;
   }
   br = (bridgeif_private_t *)port->bridge;
@@ -346,30 +376,39 @@ bridgeif_input(struct pbuf *p, struct netif *netif)
   dst = (struct eth_addr *)p->payload;
   src = (struct eth_addr *)(((u8_t *)p->payload) + sizeof(struct eth_addr));
 
-  if ((src->addr[0] & 1) == 0) {
+  if ((src->addr[0] & 1) == 0)
+  {
     /* update src for all non-group addresses */
     bridgeif_fdb_update_src(br->fdbd, src, port->port_num);
   }
 
-  if (dst->addr[0] & 1) {
+  if (dst->addr[0] & 1)
+  {
     /* group address -> flood + cpu? */
     dstports = bridgeif_find_dst_ports(br, dst);
     bridgeif_send_to_ports(br, p, dstports);
-    if (dstports & (1 << BRIDGEIF_MAX_PORTS)) {
+    if (dstports & (1 << BRIDGEIF_MAX_PORTS))
+    {
       /* we pass the reference to ->input or have to free it */
       LWIP_DEBUGF(BRIDGEIF_FW_DEBUG, ("br -> input(%p)\n", (void *)p));
-      if (br->netif->input(p, br->netif) != ERR_OK) {
+      if (br->netif->input(p, br->netif) != ERR_OK)
+      {
         pbuf_free(p);
       }
-    } else {
+    }
+    else
+    {
       /* all references done */
       pbuf_free(p);
     }
     /* always return ERR_OK here to prevent the caller freeing the pbuf */
     return ERR_OK;
-  } else {
+  }
+  else
+  {
     /* is this for one of the local ports? */
-    if (bridgeif_is_local_mac(br, dst)) {
+    if (bridgeif_is_local_mac(br, dst))
+    {
       /* yes, send to cpu port only */
       LWIP_DEBUGF(BRIDGEIF_FW_DEBUG, ("br -> input(%p)\n", (void *)p));
       return br->netif->input(p, br->netif);
@@ -409,8 +448,7 @@ bridgeif_tcpip_input(struct pbuf *p, struct netif *netif)
  *         ERR_MEM if private data couldn't be allocated
  *         any other err_t on error
  */
-err_t
-bridgeif_init(struct netif *netif)
+err_t bridgeif_init(struct netif *netif)
 {
   bridgeif_initdata_t *init_data;
   bridgeif_private_t *br;
@@ -420,12 +458,14 @@ bridgeif_init(struct netif *netif)
   LWIP_ASSERT("netif != NULL", (netif != NULL));
   LWIP_ASSERT("bridgeif needs an input callback", (netif->input != NULL));
 #if !BRIDGEIF_PORT_NETIFS_OUTPUT_DIRECT
-  if (netif->input == tcpip_input) {
+  if (netif->input == tcpip_input)
+  {
     LWIP_DEBUGF(BRIDGEIF_DEBUG | LWIP_DBG_ON, ("bridgeif does not need tcpip_input, use netif_input/ethernet_input instead"));
   }
 #endif
 
-  if (bridgeif_netif_client_id == 0xFF) {
+  if (bridgeif_netif_client_id == 0xFF)
+  {
     bridgeif_netif_client_id = netif_alloc_client_data_id();
   }
 
@@ -439,7 +479,8 @@ bridgeif_init(struct netif *netif)
   LWIP_ASSERT("alloc_len == alloc_len_sizet", alloc_len == alloc_len_sizet);
   LWIP_DEBUGF(BRIDGEIF_DEBUG, ("bridgeif_init: allocating %d bytes for private data\n", (int)alloc_len));
   br = (bridgeif_private_t *)mem_calloc(1, alloc_len);
-  if (br == NULL) {
+  if (br == NULL)
+  {
     LWIP_DEBUGF(NETIF_DEBUG, ("bridgeif_init: out of memory\n"));
     return ERR_MEM;
   }
@@ -454,7 +495,8 @@ bridgeif_init(struct netif *netif)
 
   br->max_fdbd_entries = init_data->max_fdb_dynamic_entries;
   br->fdbd = bridgeif_fdb_init(init_data->max_fdb_dynamic_entries);
-  if (br->fdbd == NULL) {
+  if (br->fdbd == NULL)
+  {
     LWIP_DEBUGF(NETIF_DEBUG, ("bridgeif_init: out of memory in fdb_init\n"));
     mem_free(br);
     return ERR_MEM;
@@ -506,7 +548,8 @@ bridgeif_init(struct netif *netif)
    * All-nodes link-local is handled by default, so we must let the hardware know
    * to allow multicast packets in.
    * Should set mld_mac_filter previously. */
-  if (netif->mld_mac_filter != NULL) {
+  if (netif->mld_mac_filter != NULL)
+  {
     ip6_addr_t ip6_allnodes_ll;
     ip6_addr_set_allnodes_linklocal(&ip6_allnodes_ll);
     netif->mld_mac_filter(netif, &ip6_allnodes_ll, NETIF_ADD_MAC_FILTER);
@@ -520,8 +563,7 @@ bridgeif_init(struct netif *netif)
  * @ingroup bridgeif
  * Add a port to the bridge
  */
-err_t
-bridgeif_add_port(struct netif *bridgeif, struct netif *portif)
+err_t bridgeif_add_port(struct netif *bridgeif, struct netif *portif)
 {
   bridgeif_private_t *br;
   bridgeif_port_t *port;
@@ -530,14 +572,16 @@ bridgeif_add_port(struct netif *bridgeif, struct netif *portif)
   LWIP_ASSERT("bridgeif->state != NULL", bridgeif->state != NULL);
   LWIP_ASSERT("portif != NULL", portif != NULL);
 
-  if (!(portif->flags & NETIF_FLAG_ETHARP) || !(portif->flags & NETIF_FLAG_ETHERNET)) {
+  if (!(portif->flags & NETIF_FLAG_ETHARP) || !(portif->flags & NETIF_FLAG_ETHERNET))
+  {
     /* can only add ETHERNET/ETHARP interfaces */
     return ERR_VAL;
   }
 
   br = (bridgeif_private_t *)bridgeif->state;
 
-  if (br->num_ports >= br->max_ports) {
+  if (br->num_ports >= br->max_ports)
+  {
     return ERR_VAL;
   }
   port = &br->ports[br->num_ports];

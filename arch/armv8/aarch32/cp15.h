@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0.
  * 
  * @Date: 2021-06-17 14:51:38
- * @LastEditTime: 2021-08-13 13:06:41
+ * @LastEditTime: 2021-11-25 08:54:11
  * @Description:  This files is for 
  * 
  * @Modify History: 
@@ -17,19 +17,19 @@
 
 #include "ft_types.h"
 
-#define __get_cp(cp, op1, Rt, CRn, CRm, op2) __asm__ volatile("MRC p" #cp ", " #op1 ", %0, c" #CRn ", c" #CRm ", " #op2 \
+#define GETCP(cp, op1, Rt, CRn, CRm, op2) __asm__ volatile("MRC p" #cp ", " #op1 ", %0, c" #CRn ", c" #CRm ", " #op2 \
                                                               : "=r"(Rt)                                                \
                                                               :                                                         \
                                                               : "memory")
-#define __set_cp(cp, op1, Rt, CRn, CRm, op2) __asm__ volatile("MCR p" #cp ", " #op1 ", %0, c" #CRn ", c" #CRm ", " #op2 \
+#define SETCP(cp, op1, Rt, CRn, CRm, op2) __asm__ volatile("MCR p" #cp ", " #op1 ", %0, c" #CRn ", c" #CRm ", " #op2 \
                                                               :                                                         \
                                                               : "r"(Rt)                                                 \
                                                               : "memory")
-#define __get_cp64(cp, op1, Rt, CRm) __asm__ volatile("MRRC p" #cp ", " #op1 ", %Q0, %R0, c" #CRm \
+#define GETCP64(cp, op1, Rt, CRm) __asm__ volatile("MRRC p" #cp ", " #op1 ", %Q0, %R0, c" #CRm \
                                                       : "=r"(Rt)                                  \
                                                       :                                           \
                                                       : "memory")
-#define __set_cp64(cp, op1, Rt, CRm) __asm__ volatile("MCRR p" #cp ", " #op1 ", %Q0, %R0, c" #CRm \
+#define SETCP64(cp, op1, Rt, CRm) __asm__ volatile("MCRR p" #cp ", " #op1 ", %Q0, %R0, c" #CRm \
                                                       :                                           \
                                                       : "r"(Rt)                                   \
                                                       : "memory")
@@ -58,21 +58,23 @@
     :                                     \
     : "r"(v));
 
-#define MFCP(rn) ({       \
-    u32 rval = 0U;        \
-    __asm__ __volatile__( \
-        "mrc " rn "\n"    \
-        : "=r"(rval));    \
-    rval;                 \
-})
+#define MFCP(rn) (            \
+    {                         \
+        u32 rval = 0U;        \
+        __asm__ __volatile__( \
+            "mrc " rn "\n"    \
+            : "=r"(rval));    \
+        rval;                 \
+    })
 
-#define MFCPSR() ({       \
-    u32 rval = 0U;        \
-    __asm__ __volatile__( \
-        "mrs	%0, cpsr\n"  \
-        : "=r"(rval));    \
-    rval;                 \
-})
+#define MFCPSR() (            \
+    {                         \
+        u32 rval = 0U;        \
+        __asm__ __volatile__( \
+            "mrs	%0, cpsr\n"  \
+            : "=r"(rval));    \
+        rval;                 \
+    })
 
 #define MTCPSR(v) __asm__ __volatile__( \
     "msr	cpsr,%0\n"                     \
@@ -163,25 +165,49 @@
 #define FREG_CP15_INVAL_IC_POU "p15, 0, %0,  c7,  c5, 0"
 #define FREG_CP15_INVAL_IC_LINE_MVA_POU "p15, 0, %0,  c7,  c5, 1"
 
-#define FREG_CONTROL_DCACHE_BIT (0X00000001U << 2U)
-#define FREG_CONTROL_ICACHE_BIT (0X00000001U << 12U)
+#define FREG_CONTROL_DCACHE_BIT (0x00000001U << 2U)
+#define FREG_CONTROL_ICACHE_BIT (0x00000001U << 12U)
 
-unsigned long cpu_get_smp_id(void);
-void cpu_mmu_disable(void);
-void cpu_mmu_enable(void);
-void cpu_tlb_set(volatile unsigned long *);
-void cpu_dcache_clean_flush(void);
-void cpu_icache_flush(void);
-void cpu_vector_set_base(unsigned int addr);
 
-void cpu_dcache_disable();
-void cpu_icache_disable();
-void cpu_icache_enable();
-void cpu_dcache_enable();
 
-s32 cp15_get_cpu_id();
-void cp15_set_vector_base(unsigned int addr);
-s32 DisableInterrupt();
-void EnableInterrupt(s32 level);
+/* DBGDSCR Register Definitions */
+#define DBGDSCR_MOE_Pos			(2U)
+#define DBGDSCR_MOE_Msk			(0xFUL << DBGDSCR_MOE_Pos)
+
+#define DBGDSCR_MOE_HALT_REQUEST	(0)
+#define DBGDSCR_MOE_BREAKPOINT		(1)
+#define DBGDSCR_MOE_ASYNC_WATCHPOINT	(2)
+#define DBGDSCR_MOE_BKPT_INSTRUCTION	(3)
+#define DBGDSCR_MOE_EXT_DEBUG_REQUEST	(4)
+#define DBGDSCR_MOE_VECTOR_CATCH	(5)
+#define DBGDSCR_MOE_OS_UNLOCK_CATCH	(8)
+#define DBGDSCR_MOE_SYNC_WATCHPOINT	(10)
+
+/* FSR Register Definitions */
+#define FSR_FS_BACKGROUND_FAULT		(0)
+#define FSR_FS_ALIGNMENT_FAULT		(1)
+#define FSR_FS_DEBUG_EVENT		(2)
+#define FSR_FS_SYNC_EXTERNAL_ABORT	(8)
+#define FSR_FS_PERMISSION_FAULT		(13)
+#define FSR_FS_ASYNC_EXTERNAL_ABORT	(22)
+#define FSR_FS_ASYNC_PARITY_ERROR	(24)
+#define FSR_FS_SYNC_PARITY_ERROR	(25)
+
+unsigned long CpuGetSmpId(void);
+void CpuMmuDisable(void);
+void CpuMmuEnable(void);
+void CpuTlbSet(volatile unsigned long *);
+void CpuDcacheCleanFlush(void);
+void CpuIcacheFlush(void);
+void CpuVectorSetBase(unsigned int addr);
+
+void CpuDcacheDisable();
+void CpuIcacheDisable();
+void CpuIcacheEnable();
+void CpuDcacheEnable();
+
+s32 Cp15GetCpuId();
+void Cp15SetVectorBase(unsigned int addr);
+
 
 #endif /* BSP_ARCH_ARMV8_AARCH32_CP15 */

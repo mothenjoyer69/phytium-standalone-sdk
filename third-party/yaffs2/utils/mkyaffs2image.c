@@ -36,7 +36,7 @@
 
 #include "yaffs_packedtags2.h"
 
-unsigned yaffs_trace_mask=0;
+unsigned yaffs_trace_mask = 0;
 
 #define MAX_OBJECTS 10000
 
@@ -45,17 +45,14 @@ unsigned yaffs_trace_mask=0;
 #define spareSize 64
 #define pagesPerBlock 64
 
-
-
 typedef struct
 {
 	dev_t dev;
 	ino_t ino;
-	int   obj;
+	int obj;
 } objItem;
 
 struct yaffs_dev dummy_dev = {.swap_endian = 0};
-
 
 static objItem obj_list[MAX_OBJECTS];
 static int obj_id = YAFFS_NOBJECT_BUCKETS + 1;
@@ -71,7 +68,7 @@ static int convert_endian = 0;
 
 /* Provide our own endian swap that does nothing. */
 void yaffs_do_endian_packed_tags2(struct yaffs_dev *dev,
-				struct yaffs_packed_tags2_tags_only *ptt)
+								  struct yaffs_packed_tags2_tags_only *ptt)
 {
 #if 0
 	if (!dev->swap_endian)
@@ -98,41 +95,42 @@ static int warn(const char *fn)
 	return error;
 }
 
-static int obj_compare(const void *a, const void * b)
+static int obj_compare(const void *a, const void *b)
 {
-  objItem *oa, *ob;
+	objItem *oa, *ob;
 
-  oa = (objItem *)a;
-  ob = (objItem *)b;
+	oa = (objItem *)a;
+	ob = (objItem *)b;
 
-  if(oa->dev < ob->dev) return -1;
-  if(oa->dev > ob->dev) return 1;
-  if(oa->ino < ob->ino) return -1;
-  if(oa->ino > ob->ino) return 1;
+	if (oa->dev < ob->dev)
+		return -1;
+	if (oa->dev > ob->dev)
+		return 1;
+	if (oa->ino < ob->ino)
+		return -1;
+	if (oa->ino > ob->ino)
+		return 1;
 
-  return 0;
+	return 0;
 }
-
 
 static void add_obj_to_list(dev_t dev, ino_t ino, int obj)
 {
-	if(n_obj < MAX_OBJECTS)
+	if (n_obj < MAX_OBJECTS)
 	{
 		obj_list[n_obj].dev = dev;
 		obj_list[n_obj].ino = ino;
 		obj_list[n_obj].obj = obj;
 		n_obj++;
-		qsort(obj_list,n_obj,sizeof(objItem),obj_compare);
-
+		qsort(obj_list, n_obj, sizeof(objItem), obj_compare);
 	}
 	else
 	{
 		// oops! not enough space in the object array
-		fprintf(stderr,"Not enough space in object array\n");
+		fprintf(stderr, "Not enough space in object array\n");
 		exit(1);
 	}
 }
-
 
 static int find_obj_in_list(dev_t dev, ino_t ino)
 {
@@ -142,12 +140,12 @@ static int find_obj_in_list(dev_t dev, ino_t ino)
 	test.dev = dev;
 	test.ino = ino;
 
-	if(n_obj > 0)
+	if (n_obj > 0)
 	{
-		i = bsearch(&test,obj_list,n_obj,sizeof(objItem),obj_compare);
+		i = bsearch(&test, obj_list, n_obj, sizeof(objItem), obj_compare);
 	}
 
-	if(i)
+	if (i)
 	{
 		return i->obj;
 	}
@@ -200,151 +198,147 @@ static int write_chunk(u8 *data, u32 id, u32 chunk_id, u32 n_bytes)
 	struct yaffs_packed_tags2 pt;
 	char spareData[spareSize];
 
-	if (write(outFile,data,chunkSize) != chunkSize)
+	if (write(outFile, data, chunkSize) != chunkSize)
 		fatal("write");
 
 	memset(&t, 0, sizeof(t));
 
 	t.chunk_id = chunk_id;
-//	t.serial_number = 0;
-	t.serial_number = 1;	// **CHECK**
+	//	t.serial_number = 0;
+	t.serial_number = 1; // **CHECK**
 	t.n_bytes = n_bytes;
 	t.obj_id = id;
 
 	t.seq_number = YAFFS_LOWEST_SEQUENCE_NUMBER;
 
-// added NCB **CHECK**
+	// added NCB **CHECK**
 	t.chunk_used = 1;
 
 	if (convert_endian)
 	{
-    	    little_to_big_endian(&t);
+		little_to_big_endian(&t);
 	}
 
 	nPages++;
 
 	memset(&pt, 0, sizeof(pt));
-	yaffs_pack_tags2(&dummy_dev, &pt,&t,1);
+	yaffs_pack_tags2(&dummy_dev, &pt, &t, 1);
 
 	memset(spareData, 0xff, sizeof(spareData));
 	shuffle_oob(spareData, &pt);
 
-	if (write(outFile,spareData,sizeof(spareData)) != sizeof(spareData))
+	if (write(outFile, spareData, sizeof(spareData)) != sizeof(spareData))
 		fatal("write");
 	return 0;
 }
 
-#define SWAP32(x)   ((((x) & 0x000000FF) << 24) | \
-                     (((x) & 0x0000FF00) << 8 ) | \
-                     (((x) & 0x00FF0000) >> 8 ) | \
-                     (((x) & 0xFF000000) >> 24))
+#define SWAP32(x) ((((x)&0x000000FF) << 24) | \
+				   (((x)&0x0000FF00) << 8) |  \
+				   (((x)&0x00FF0000) >> 8) |  \
+				   (((x)&0xFF000000) >> 24))
 
-#define SWAP16(x)   ((((x) & 0x00FF) << 8) | \
-                     (((x) & 0xFF00) >> 8))
+#define SWAP16(x) ((((x)&0x00FF) << 8) | \
+				   (((x)&0xFF00) >> 8))
 
 // This one is easier, since the types are more standard. No funky shifts here.
-static void object_header_little_to_big_endian(struct yaffs_obj_hdr* oh)
+static void object_header_little_to_big_endian(struct yaffs_obj_hdr *oh)
 {
-    oh->type = SWAP32(oh->type); // GCC makes enums 32 bits.
-    oh->parent_obj_id = SWAP32(oh->parent_obj_id); // int
-    oh->sum_no_longer_used = SWAP16(oh->sum_no_longer_used); // u16 - Not used, but done for completeness.
-    // name = skip. Char array. Not swapped.
-    oh->yst_mode = SWAP32(oh->yst_mode);
+	oh->type = SWAP32(oh->type);							 // GCC makes enums 32 bits.
+	oh->parent_obj_id = SWAP32(oh->parent_obj_id);			 // int
+	oh->sum_no_longer_used = SWAP16(oh->sum_no_longer_used); // u16 - Not used, but done for completeness.
+	// name = skip. Char array. Not swapped.
+	oh->yst_mode = SWAP32(oh->yst_mode);
 
-    // Regular POSIX.
-    oh->yst_uid = SWAP32(oh->yst_uid);
-    oh->yst_gid = SWAP32(oh->yst_gid);
-    oh->yst_atime = SWAP32(oh->yst_atime);
-    oh->yst_mtime = SWAP32(oh->yst_mtime);
-    oh->yst_ctime = SWAP32(oh->yst_ctime);
+	// Regular POSIX.
+	oh->yst_uid = SWAP32(oh->yst_uid);
+	oh->yst_gid = SWAP32(oh->yst_gid);
+	oh->yst_atime = SWAP32(oh->yst_atime);
+	oh->yst_mtime = SWAP32(oh->yst_mtime);
+	oh->yst_ctime = SWAP32(oh->yst_ctime);
 
-    oh->file_size_low = SWAP32(oh->file_size_low); // Aiee. An int... signed, at that!
-    oh->file_size_high = SWAP32(oh->file_size_high); // Aiee. An int... signed, at that!
-    oh->equiv_id = SWAP32(oh->equiv_id);
-    // alias  - char array.
-    oh->yst_rdev = SWAP32(oh->yst_rdev);
+	oh->file_size_low = SWAP32(oh->file_size_low);	 // Aiee. An int... signed, at that!
+	oh->file_size_high = SWAP32(oh->file_size_high); // Aiee. An int... signed, at that!
+	oh->equiv_id = SWAP32(oh->equiv_id);
+	// alias  - char array.
+	oh->yst_rdev = SWAP32(oh->yst_rdev);
 
-    oh->win_ctime[0] = SWAP32(oh->win_ctime[0]);
-    oh->win_ctime[1] = SWAP32(oh->win_ctime[1]);
-    oh->win_atime[0] = SWAP32(oh->win_atime[0]);
-    oh->win_atime[1] = SWAP32(oh->win_atime[1]);
-    oh->win_mtime[0] = SWAP32(oh->win_mtime[0]);
-    oh->win_mtime[1] = SWAP32(oh->win_mtime[1]);
+	oh->win_ctime[0] = SWAP32(oh->win_ctime[0]);
+	oh->win_ctime[1] = SWAP32(oh->win_ctime[1]);
+	oh->win_atime[0] = SWAP32(oh->win_atime[0]);
+	oh->win_atime[1] = SWAP32(oh->win_atime[1]);
+	oh->win_mtime[0] = SWAP32(oh->win_mtime[0]);
+	oh->win_mtime[1] = SWAP32(oh->win_mtime[1]);
 
-    oh->reserved[0] = SWAP32(oh->reserved[0]);
+	oh->reserved[0] = SWAP32(oh->reserved[0]);
 #if 0
     oh->reserved[1] = SWAP32(oh->reserved[1]);
 #endif
-    oh->inband_shadowed_obj_id = SWAP32(oh->inband_shadowed_obj_id);
-    oh->inband_is_shrink = SWAP32(oh->inband_is_shrink);
-    oh->shadows_obj = SWAP32(oh->shadows_obj);
-    oh->is_shrink = SWAP32(oh->is_shrink);
+	oh->inband_shadowed_obj_id = SWAP32(oh->inband_shadowed_obj_id);
+	oh->inband_is_shrink = SWAP32(oh->inband_is_shrink);
+	oh->shadows_obj = SWAP32(oh->shadows_obj);
+	oh->is_shrink = SWAP32(oh->is_shrink);
 }
 
-
-static int write_object_header(int id, enum yaffs_obj_type t, struct stat *s, int parent, const char *name, int equivalentObj, const char * alias)
+static int write_object_header(int id, enum yaffs_obj_type t, struct stat *s, int parent, const char *name, int equivalentObj, const char *alias)
 {
 	u8 bytes[chunkSize];
 
-
 	struct yaffs_obj_hdr *oh = (struct yaffs_obj_hdr *)bytes;
 
-	memset(bytes,0xff,sizeof(bytes));
+	memset(bytes, 0xff, sizeof(bytes));
 
 	oh->type = t;
 
 	oh->parent_obj_id = parent;
 
-	if (strlen(name)+1 > sizeof(oh->name))
+	if (strlen(name) + 1 > sizeof(oh->name))
 	{
 		errno = ENAMETOOLONG;
 		return warn("object name");
 	}
-	memset(oh->name,0,sizeof(oh->name));
-	strcpy(oh->name,name);
+	memset(oh->name, 0, sizeof(oh->name));
+	strcpy(oh->name, name);
 
-
-	if(t != YAFFS_OBJECT_TYPE_HARDLINK)
+	if (t != YAFFS_OBJECT_TYPE_HARDLINK)
 	{
 		oh->yst_mode = s->st_mode;
 		oh->yst_uid = s->st_uid;
-// NCB 12/9/02		oh->yst_gid = s->yst_uid;
+		// NCB 12/9/02		oh->yst_gid = s->yst_uid;
 		oh->yst_gid = s->st_gid;
 		oh->yst_atime = s->st_atime;
 		oh->yst_mtime = s->st_mtime;
 		oh->yst_ctime = s->st_ctime;
-		oh->yst_rdev  = s->st_rdev;
+		oh->yst_rdev = s->st_rdev;
 	}
 
-	if(t == YAFFS_OBJECT_TYPE_FILE)
+	if (t == YAFFS_OBJECT_TYPE_FILE)
 	{
 		oh->file_size_low = s->st_size;
 		oh->file_size_high = (s->st_size >> 32);
 	}
 
-	if(t == YAFFS_OBJECT_TYPE_HARDLINK)
+	if (t == YAFFS_OBJECT_TYPE_HARDLINK)
 	{
 		oh->equiv_id = equivalentObj;
 	}
 
-	if(t == YAFFS_OBJECT_TYPE_SYMLINK)
+	if (t == YAFFS_OBJECT_TYPE_SYMLINK)
 	{
-		if (strlen(alias)+1 > sizeof(oh->alias))
+		if (strlen(alias) + 1 > sizeof(oh->alias))
 		{
 			errno = ENAMETOOLONG;
 			return warn("object alias");
 		}
-		memset(oh->alias,0,sizeof(oh->alias));
-		strcpy(oh->alias,alias);
+		memset(oh->alias, 0, sizeof(oh->alias));
+		strcpy(oh->alias, alias);
 	}
 
 	if (convert_endian)
 	{
-    		object_header_little_to_big_endian(oh);
+		object_header_little_to_big_endian(oh);
 	}
 
-	return write_chunk(bytes,id,0,0xffff);
-
+	return write_chunk(bytes, id, 0, 0xffff);
 }
 
 static void pad_image(void)
@@ -355,7 +349,7 @@ static void pad_image(void)
 	if (padPages)
 	{
 		memset(data, 0xff, sizeof(data));
-		for (padPages = pagesPerBlock-padPages; padPages; padPages--)
+		for (padPages = pagesPerBlock - padPages; padPages; padPages--)
 		{
 			if (write(outFile, data, sizeof(data)) != sizeof(data))
 				fatal("write");
@@ -372,138 +366,136 @@ static int process_directory(int parent, const char *path)
 	nDirectories++;
 
 	dir = opendir(path);
-	if(!dir)
+	if (!dir)
 	{
 		warn("opendir");
 	}
 	else
 	{
-		while((entry = readdir(dir)) != NULL)
+		while ((entry = readdir(dir)) != NULL)
 		{
 
 			/* Ignore . and .. */
-			if(strcmp(entry->d_name,".") &&
-			   strcmp(entry->d_name,".."))
- 			{
- 				char full_name[500];
+			if (strcmp(entry->d_name, ".") &&
+				strcmp(entry->d_name, ".."))
+			{
+				char full_name[500];
 				struct stat stats;
 				int equivalentObj;
 				int newObj;
 
-				if (snprintf(full_name,sizeof(full_name),"%s/%s",path,entry->d_name) >= (int)sizeof(full_name))
+				if (snprintf(full_name, sizeof(full_name), "%s/%s", path, entry->d_name) >= (int)sizeof(full_name))
 				{
 					error = -1;
 					continue;
 				}
 
-				if (lstat(full_name,&stats) < 0)
+				if (lstat(full_name, &stats) < 0)
 				{
 					warn("lstat");
 					continue;
 				}
 
-				if(S_ISLNK(stats.st_mode) ||
-				    S_ISREG(stats.st_mode) ||
-				    S_ISDIR(stats.st_mode) ||
-				    S_ISFIFO(stats.st_mode) ||
-				    S_ISBLK(stats.st_mode) ||
-				    S_ISCHR(stats.st_mode) ||
-				    S_ISSOCK(stats.st_mode))
+				if (S_ISLNK(stats.st_mode) ||
+					S_ISREG(stats.st_mode) ||
+					S_ISDIR(stats.st_mode) ||
+					S_ISFIFO(stats.st_mode) ||
+					S_ISBLK(stats.st_mode) ||
+					S_ISCHR(stats.st_mode) ||
+					S_ISSOCK(stats.st_mode))
 				{
 
 					newObj = obj_id++;
 					n_obj++;
 
-					printf("Object %d, %s is a ",newObj,full_name);
+					printf("Object %d, %s is a ", newObj, full_name);
 
 					/* We're going to create an object for it */
-					if((equivalentObj = find_obj_in_list(stats.st_dev, stats.st_ino)) > 0)
+					if ((equivalentObj = find_obj_in_list(stats.st_dev, stats.st_ino)) > 0)
 					{
-					 	/* we need to make a hard link */
-					 	printf("hard link to object %d\n",equivalentObj);
+						/* we need to make a hard link */
+						printf("hard link to object %d\n", equivalentObj);
 						write_object_header(newObj, YAFFS_OBJECT_TYPE_HARDLINK, &stats, parent, entry->d_name, equivalentObj, NULL);
 					}
 					else
 					{
 
-						add_obj_to_list(stats.st_dev,stats.st_ino,newObj);
+						add_obj_to_list(stats.st_dev, stats.st_ino, newObj);
 
-						if(S_ISLNK(stats.st_mode))
+						if (S_ISLNK(stats.st_mode))
 						{
 
 							char symname[500];
 
-							memset(symname,0, sizeof(symname));
+							memset(symname, 0, sizeof(symname));
 
-							if (readlink(full_name,symname,sizeof(symname) -1) < 0)
+							if (readlink(full_name, symname, sizeof(symname) - 1) < 0)
 							{
 								warn("readlink");
 							}
 							else
 							{
-								printf("symlink to \"%s\"\n",symname);
+								printf("symlink to \"%s\"\n", symname);
 								write_object_header(newObj, YAFFS_OBJECT_TYPE_SYMLINK, &stats, parent, entry->d_name, -1, symname);
 							}
 						}
-						else if(S_ISREG(stats.st_mode))
+						else if (S_ISREG(stats.st_mode))
 						{
 							printf("file, ");
-							if(write_object_header(newObj, YAFFS_OBJECT_TYPE_FILE, &stats, parent, entry->d_name, -1, NULL) == 0)
+							if (write_object_header(newObj, YAFFS_OBJECT_TYPE_FILE, &stats, parent, entry->d_name, -1, NULL) == 0)
 							{
 								int h;
 								u8 bytes[chunkSize];
 								int n_bytes;
 								int chunk = 0;
 
-								h = open(full_name,O_RDONLY);
-								if(h >= 0)
+								h = open(full_name, O_RDONLY);
+								if (h >= 0)
 								{
-									memset(bytes,0xff,sizeof(bytes));
-									while((n_bytes = read(h,bytes,sizeof(bytes))) > 0)
+									memset(bytes, 0xff, sizeof(bytes));
+									while ((n_bytes = read(h, bytes, sizeof(bytes))) > 0)
 									{
 										chunk++;
-										write_chunk(bytes,newObj,chunk,n_bytes);
-										memset(bytes,0xff,sizeof(bytes));
+										write_chunk(bytes, newObj, chunk, n_bytes);
+										memset(bytes, 0xff, sizeof(bytes));
 									}
-									if(n_bytes < 0)
-									   warn("read");
+									if (n_bytes < 0)
+										warn("read");
 
-									printf("%d data chunks written\n",chunk);
+									printf("%d data chunks written\n", chunk);
 									close(h);
 								}
 								else
 								{
 									warn("open");
 								}
-
 							}
-
 						}
-						else if(S_ISSOCK(stats.st_mode))
+						else if (S_ISSOCK(stats.st_mode))
 						{
 							printf("socket\n");
 							write_object_header(newObj, YAFFS_OBJECT_TYPE_SPECIAL, &stats, parent, entry->d_name, -1, NULL);
 						}
-						else if(S_ISFIFO(stats.st_mode))
+						else if (S_ISFIFO(stats.st_mode))
 						{
 							printf("fifo\n");
 							write_object_header(newObj, YAFFS_OBJECT_TYPE_SPECIAL, &stats, parent, entry->d_name, -1, NULL);
 						}
-						else if(S_ISCHR(stats.st_mode))
+						else if (S_ISCHR(stats.st_mode))
 						{
 							printf("character device\n");
 							write_object_header(newObj, YAFFS_OBJECT_TYPE_SPECIAL, &stats, parent, entry->d_name, -1, NULL);
 						}
-						else if(S_ISBLK(stats.st_mode))
+						else if (S_ISBLK(stats.st_mode))
 						{
 							printf("block device\n");
 							write_object_header(newObj, YAFFS_OBJECT_TYPE_SPECIAL, &stats, parent, entry->d_name, -1, NULL);
 						}
-						else if(S_ISDIR(stats.st_mode))
+						else if (S_ISDIR(stats.st_mode))
 						{
 							printf("directory\n");
 							if (write_object_header(newObj, YAFFS_OBJECT_TYPE_DIRECTORY, &stats, parent, entry->d_name, -1, NULL) == 0)
-								process_directory(newObj,full_name);
+								process_directory(newObj, full_name);
 						}
 					}
 				}
@@ -519,59 +511,57 @@ static int process_directory(int parent, const char *path)
 	}
 
 	return 0;
-
 }
-
 
 int main(int argc, char *argv[])
 {
 	struct stat stats;
 
-	printf("mkyaffs2image: image building tool for YAFFS2 built "__DATE__"\n");
+	printf("mkyaffs2image: image building tool for YAFFS2 built "__DATE__
+		   "\n");
 
-	if(argc < 3)
+	if (argc < 3)
 	{
 		printf("usage: mkyaffs2image dir image_file [convert]\n");
 		printf("           dir        the directory tree to be converted\n");
 		printf("           image_file the output file to hold the image\n");
-        printf("           'convert'  produce a big-endian image from a little-endian machine\n");
+		printf("           'convert'  produce a big-endian image from a little-endian machine\n");
 		exit(1);
 	}
 
-    if ((argc == 4) && (!strncmp(argv[3], "convert", strlen("convert"))))
-    {
-        convert_endian = 1;
-    }
-
-	if(stat(argv[1],&stats) < 0)
+	if ((argc == 4) && (!strncmp(argv[3], "convert", strlen("convert"))))
 	{
-		printf("Could not stat %s\n",argv[1]);
-		exit(1);
+		convert_endian = 1;
 	}
 
-	if(!S_ISDIR(stats.st_mode))
+	if (stat(argv[1], &stats) < 0)
 	{
-		printf(" %s is not a directory\n",argv[1]);
+		printf("Could not stat %s\n", argv[1]);
 		exit(1);
 	}
 
-	outFile = open(argv[2],O_CREAT | O_TRUNC | O_WRONLY, S_IREAD | S_IWRITE);
-
-
-	if(outFile < 0)
+	if (!S_ISDIR(stats.st_mode))
 	{
-		printf("Could not open output file %s\n",argv[2]);
+		printf(" %s is not a directory\n", argv[1]);
 		exit(1);
 	}
 
-	printf("Processing directory %s into image file %s\n",argv[1],argv[2]);
-	process_directory(YAFFS_OBJECTID_ROOT,argv[1]);
+	outFile = open(argv[2], O_CREAT | O_TRUNC | O_WRONLY, S_IREAD | S_IWRITE);
+
+	if (outFile < 0)
+	{
+		printf("Could not open output file %s\n", argv[2]);
+		exit(1);
+	}
+
+	printf("Processing directory %s into image file %s\n", argv[1], argv[2]);
+	process_directory(YAFFS_OBJECTID_ROOT, argv[1]);
 
 	pad_image();
 
 	close(outFile);
 
-	if(error)
+	if (error)
 	{
 		errno = savedErrno;
 		perror("operation incomplete");
@@ -579,10 +569,10 @@ int main(int argc, char *argv[])
 	else
 	{
 		printf("Operation complete.\n"
-		       "%d objects in %d directories\n"
-		       "%d NAND pages\n",n_obj, nDirectories, nPages);
+			   "%d objects in %d directories\n"
+			   "%d NAND pages\n",
+			   n_obj, nDirectories, nPages);
 	}
 
 	exit(error);
 }
-

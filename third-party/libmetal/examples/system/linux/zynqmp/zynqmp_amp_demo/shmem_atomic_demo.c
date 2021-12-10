@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
- /*****************************************************************************
+/*****************************************************************************
  * atomic_shmem_demod.c - Shared memory atomic operation demo
  * This demo will:
  *
@@ -38,7 +38,7 @@
 static atomic_int remote_nkicked; /* is remote kicked, 0 - kicked,
 				       1 - not-kicked */
 
-static int ipi_irq_handler (int vect_id, void *priv)
+static int ipi_irq_handler(int vect_id, void *priv)
 {
 	(void)vect_id;
 	struct metal_io_region *ipi_io = (struct metal_io_region *)priv;
@@ -48,7 +48,8 @@ static int ipi_irq_handler (int vect_id, void *priv)
 	if (!ipi_io)
 		return METAL_IRQ_NOT_HANDLED;
 	val = metal_io_read32(ipi_io, IPI_ISR_OFFSET);
-	if (val & ipi_mask) {
+	if (val & ipi_mask)
+	{
 		metal_io_write32(ipi_io, IPI_ISR_OFFSET, ipi_mask);
 		atomic_flag_clear(&remote_nkicked);
 		return METAL_IRQ_HANDLED;
@@ -74,7 +75,7 @@ static int ipi_irq_handler (int vect_id, void *priv)
  *          return 0 on success.
  */
 static int atomic_add_shmem(struct metal_io_region *ipi_io,
-		struct metal_io_region *shm_io)
+							struct metal_io_region *shm_io)
 {
 	int i, ret;
 	atomic_int *shm_int;
@@ -84,26 +85,30 @@ static int atomic_add_shmem(struct metal_io_region *ipi_io,
 
 	/* Initialize the shared memory on which we run the atomic add */
 	shm_int = (atomic_int *)metal_io_virt(shm_io,
-					ATOMIC_INT_OFFSET);
+										  ATOMIC_INT_OFFSET);
 	atomic_store(shm_int, 0);
 
 	/* Kick the remote to notify demo starts. */
 	metal_io_write32(ipi_io, IPI_TRIG_OFFSET, ipi_mask);
 
 	/* Do atomic add over the shared memory */
-	for (i = 0; i < ITERATIONS; i++) {
+	for (i = 0; i < ITERATIONS; i++)
+	{
 		atomic_fetch_add(shm_int, 1);
 	}
 
 	/* Wait for kick from RPU to know when RPU finishes the demo */
 	wait_for_notified(&remote_nkicked);
 
-	if (atomic_load(shm_int) == (ITERATIONS << 1 )) {
+	if (atomic_load(shm_int) == (ITERATIONS << 1))
+	{
 		LPRINTF("shm atomic demo PASSED!\n");
 		ret = 0;
-	} else {
+	}
+	else
+	{
 		LPRINTF("shm atomic demo FAILED. expected: %u, actual: %u\n",
-			(unsigned int)(ITERATIONS << 1), atomic_load(shm_int));
+				(unsigned int)(ITERATIONS << 1), atomic_load(shm_int));
 		ret = -1;
 	}
 
@@ -121,14 +126,16 @@ int atomic_shmem_demo()
 
 	/* Open shared memory device */
 	ret = metal_device_open(BUS_NAME, SHM_DEV_NAME, &shm_dev);
-	if (ret) {
+	if (ret)
+	{
 		LPERROR("Failed to open device %s.\n", SHM_DEV_NAME);
 		goto out;
 	}
 
 	/* Get shared memory device IO region */
 	shm_io = metal_device_io_region(shm_dev, 0);
-	if (!shm_io) {
+	if (!shm_io)
+	{
 		LPERROR("Failed to map io region for %s.\n", shm_dev->name);
 		ret = -ENODEV;
 		goto out;
@@ -136,14 +143,16 @@ int atomic_shmem_demo()
 
 	/* Open IPI device */
 	ret = metal_device_open(BUS_NAME, IPI_DEV_NAME, &ipi_dev);
-	if (ret) {
+	if (ret)
+	{
 		LPERROR("Failed to open device %s.\n", IPI_DEV_NAME);
 		goto out;
 	}
 
 	/* Get IPI device IO region */
 	ipi_io = metal_device_io_region(ipi_dev, 0);
-	if (!ipi_io) {
+	if (!ipi_io)
+	{
 		LPERROR("Failed to map io region for %s.\n", ipi_dev->name);
 		ret = -ENODEV;
 		goto out;
@@ -179,5 +188,4 @@ out:
 	if (ipi_dev)
 		metal_device_close(ipi_dev);
 	return ret;
-
 }

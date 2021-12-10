@@ -29,21 +29,32 @@
 #ifndef _SFUD_CFG_H_
 #define _SFUD_CFG_H_
 
+
+#include "sdkconfig.h"
+#ifndef SDK_CONFIG_H__
+    #warning "Please include sdkconfig.h"
+#endif
+
 #define SFUD_DEBUG_MODE
 
 /* #define SFUD_USING_SFDP */
 
 #define SFUD_USING_FLASH_INFO_TABLE
 
+#ifdef CONFIG_SFUD_CTRL_FQSPI
+#define SFUD_USING_QSPI
+#endif
+
 enum {
     SFUD_GD25B_DEVICE_INDEX = 0,
+    SFUD_S25FS256S_DEVICE_INDEX = 1,
+    SFUF_DEVICE_INDEX
 };
 
 #define SFUD_FLASH_DEVICE_TABLE                                                \
 {                                                                              \
-    [SFUD_GD25B_DEVICE_INDEX] = {.name = "GD25B257D", .spi.name = "SPI0"},           \
+    [SFUD_GD25B_DEVICE_INDEX] = {.name = "GD25QL256D", .spi.name = "FSPIM0"},    \
+    [SFUD_S25FS256S_DEVICE_INDEX] = {.name = "S25FS256S", .spi.name = "FQSPI0"}  \
 }
-
-#define SFUD_USING_QSPI
 
 #endif /* _SFUD_CFG_H_ */

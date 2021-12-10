@@ -68,8 +68,8 @@
 #ifndef UDP_LOCAL_PORT_RANGE_START
 /* From http://www.iana.org/assignments/port-numbers:
    "The Dynamic and/or Private Ports are those from 49152 through 65535" */
-#define UDP_LOCAL_PORT_RANGE_START  0xc000
-#define UDP_LOCAL_PORT_RANGE_END    0xffff
+#define UDP_LOCAL_PORT_RANGE_START 0xc000
+#define UDP_LOCAL_PORT_RANGE_END 0xffff
 #define UDP_ENSURE_LOCAL_PORT_RANGE(port) ((u16_t)(((port) & (u16_t)~UDP_LOCAL_PORT_RANGE_START) + UDP_LOCAL_PORT_RANGE_START))
 #endif
 
@@ -83,8 +83,7 @@ struct udp_pcb *udp_pcbs;
 /**
  * Initialize this module.
  */
-void
-udp_init(void)
+void udp_init(void)
 {
 #ifdef LWIP_RAND
   udp_port = UDP_ENSURE_LOCAL_PORT_RANGE(LWIP_RAND());
@@ -103,13 +102,17 @@ udp_new_port(void)
   struct udp_pcb *pcb;
 
 again:
-  if (udp_port++ == UDP_LOCAL_PORT_RANGE_END) {
+  if (udp_port++ == UDP_LOCAL_PORT_RANGE_END)
+  {
     udp_port = UDP_LOCAL_PORT_RANGE_START;
   }
   /* Check all PCBs. */
-  for (pcb = udp_pcbs; pcb != NULL; pcb = pcb->next) {
-    if (pcb->local_port == udp_port) {
-      if (++n > (UDP_LOCAL_PORT_RANGE_END - UDP_LOCAL_PORT_RANGE_START)) {
+  for (pcb = udp_pcbs; pcb != NULL; pcb = pcb->next)
+  {
+    if (pcb->local_port == udp_port)
+    {
+      if (++n > (UDP_LOCAL_PORT_RANGE_END - UDP_LOCAL_PORT_RANGE_START))
+      {
         return 0;
       }
       goto again;
@@ -137,14 +140,17 @@ udp_input_local_match(struct udp_pcb *pcb, struct netif *inp, u8_t broadcast)
 
   /* check if PCB is bound to specific netif */
   if ((pcb->netif_idx != NETIF_NO_INDEX) &&
-      (pcb->netif_idx != netif_get_index(ip_data.current_input_netif))) {
+      (pcb->netif_idx != netif_get_index(ip_data.current_input_netif)))
+  {
     return 0;
   }
 
   /* Dual-stack: PCBs listening to any IP type also listen to any IP address */
-  if (IP_IS_ANY_TYPE_VAL(pcb->local_ip)) {
+  if (IP_IS_ANY_TYPE_VAL(pcb->local_ip))
+  {
 #if LWIP_IPV4 && IP_SOF_BROADCAST_RECV
-    if ((broadcast != 0) && !ip_get_option(pcb, SOF_BROADCAST)) {
+    if ((broadcast != 0) && !ip_get_option(pcb, SOF_BROADCAST))
+    {
       return 0;
     }
 #endif /* LWIP_IPV4 && IP_SOF_BROADCAST_RECV */
@@ -152,27 +158,32 @@ udp_input_local_match(struct udp_pcb *pcb, struct netif *inp, u8_t broadcast)
   }
 
   /* Only need to check PCB if incoming IP version matches PCB IP version */
-  if (IP_ADDR_PCB_VERSION_MATCH_EXACT(pcb, ip_current_dest_addr())) {
+  if (IP_ADDR_PCB_VERSION_MATCH_EXACT(pcb, ip_current_dest_addr()))
+  {
 #if LWIP_IPV4
     /* Special case: IPv4 broadcast: all or broadcasts in my subnet
      * Note: broadcast variable can only be 1 if it is an IPv4 broadcast */
-    if (broadcast != 0) {
+    if (broadcast != 0)
+    {
 #if IP_SOF_BROADCAST_RECV
       if (ip_get_option(pcb, SOF_BROADCAST))
 #endif /* IP_SOF_BROADCAST_RECV */
       {
         if (ip4_addr_isany(ip_2_ip4(&pcb->local_ip)) ||
             ((ip4_current_dest_addr()->addr == IPADDR_BROADCAST)) ||
-            ip4_addr_netcmp(ip_2_ip4(&pcb->local_ip), ip4_current_dest_addr(), netif_ip4_netmask(inp))) {
+            ip4_addr_netcmp(ip_2_ip4(&pcb->local_ip), ip4_current_dest_addr(), netif_ip4_netmask(inp)))
+        {
           return 1;
         }
       }
-    } else
+    }
+    else
 #endif /* LWIP_IPV4 */
-      /* Handle IPv4 and IPv6: all or exact match */
-      if (ip_addr_isany(&pcb->local_ip) || ip_addr_cmp(&pcb->local_ip, ip_current_dest_addr())) {
-        return 1;
-      }
+        /* Handle IPv4 and IPv6: all or exact match */
+        if (ip_addr_isany(&pcb->local_ip) || ip_addr_cmp(&pcb->local_ip, ip_current_dest_addr()))
+    {
+      return 1;
+    }
   }
 
   return 0;
@@ -190,8 +201,7 @@ udp_input_local_match(struct udp_pcb *pcb, struct netif *inp, u8_t broadcast)
  * @param inp network interface on which the datagram was received.
  *
  */
-void
-udp_input(struct pbuf *p, struct netif *inp)
+void udp_input(struct pbuf *p, struct netif *inp)
 {
   struct udp_hdr *udphdr;
   struct udp_pcb *pcb, *prev;
@@ -212,10 +222,11 @@ udp_input(struct pbuf *p, struct netif *inp)
   UDP_STATS_INC(udp.recv);
 
   /* Check minimum length (UDP header) */
-  if (p->len < UDP_HLEN) {
+  if (p->len < UDP_HLEN)
+  {
     /* drop short packets */
     LWIP_DEBUGF(UDP_DEBUG,
-                ("udp_input: short UDP datagram (%"U16_F" bytes) discarded\n", p->tot_len));
+                ("udp_input: short UDP datagram (%" U16_F " bytes) discarded\n", p->tot_len));
     UDP_STATS_INC(udp.lenerr);
     UDP_STATS_INC(udp.drop);
     MIB2_STATS_INC(mib2.udpinerrors);
@@ -228,7 +239,7 @@ udp_input(struct pbuf *p, struct netif *inp)
   /* is broadcast packet ? */
   broadcast = ip_addr_isbroadcast(ip_current_dest_addr(), ip_current_netif());
 
-  LWIP_DEBUGF(UDP_DEBUG, ("udp_input: received datagram of length %"U16_F"\n", p->tot_len));
+  LWIP_DEBUGF(UDP_DEBUG, ("udp_input: received datagram of length %" U16_F "\n", p->tot_len));
 
   /* convert src and dest ports to host byte order */
   src = lwip_ntohs(udphdr->src);
@@ -239,9 +250,9 @@ udp_input(struct pbuf *p, struct netif *inp)
   /* print the UDP source and destination */
   LWIP_DEBUGF(UDP_DEBUG, ("udp ("));
   ip_addr_debug_print_val(UDP_DEBUG, *ip_current_dest_addr());
-  LWIP_DEBUGF(UDP_DEBUG, (", %"U16_F") <-- (", lwip_ntohs(udphdr->dest)));
+  LWIP_DEBUGF(UDP_DEBUG, (", %" U16_F ") <-- (", lwip_ntohs(udphdr->dest)));
   ip_addr_debug_print_val(UDP_DEBUG, *ip_current_src_addr());
-  LWIP_DEBUGF(UDP_DEBUG, (", %"U16_F")\n", lwip_ntohs(udphdr->src)));
+  LWIP_DEBUGF(UDP_DEBUG, (", %" U16_F ")\n", lwip_ntohs(udphdr->src)));
 
   pcb = NULL;
   prev = NULL;
@@ -250,27 +261,35 @@ udp_input(struct pbuf *p, struct netif *inp)
    * 'Perfect match' pcbs (connected to the remote port & ip address) are
    * preferred. If no perfect match is found, the first unconnected pcb that
    * matches the local port and ip address gets the datagram. */
-  for (pcb = udp_pcbs; pcb != NULL; pcb = pcb->next) {
+  for (pcb = udp_pcbs; pcb != NULL; pcb = pcb->next)
+  {
     /* print the PCB local and remote address */
     LWIP_DEBUGF(UDP_DEBUG, ("pcb ("));
     ip_addr_debug_print_val(UDP_DEBUG, pcb->local_ip);
-    LWIP_DEBUGF(UDP_DEBUG, (", %"U16_F") <-- (", pcb->local_port));
+    LWIP_DEBUGF(UDP_DEBUG, (", %" U16_F ") <-- (", pcb->local_port));
     ip_addr_debug_print_val(UDP_DEBUG, pcb->remote_ip);
-    LWIP_DEBUGF(UDP_DEBUG, (", %"U16_F")\n", pcb->remote_port));
+    LWIP_DEBUGF(UDP_DEBUG, (", %" U16_F ")\n", pcb->remote_port));
 
     /* compare PCB local addr+port to UDP destination addr+port */
     if ((pcb->local_port == dest) &&
-        (udp_input_local_match(pcb, inp, broadcast) != 0)) {
-      if ((pcb->flags & UDP_FLAGS_CONNECTED) == 0) {
-        if (uncon_pcb == NULL) {
+        (udp_input_local_match(pcb, inp, broadcast) != 0))
+    {
+      if ((pcb->flags & UDP_FLAGS_CONNECTED) == 0)
+      {
+        if (uncon_pcb == NULL)
+        {
           /* the first unconnected matching PCB */
           uncon_pcb = pcb;
 #if LWIP_IPV4
-        } else if (broadcast && ip4_current_dest_addr()->addr == IPADDR_BROADCAST) {
+        }
+        else if (broadcast && ip4_current_dest_addr()->addr == IPADDR_BROADCAST)
+        {
           /* global broadcast address (only valid for IPv4; match was checked before) */
-          if (!IP_IS_V4_VAL(uncon_pcb->local_ip) || !ip4_addr_cmp(ip_2_ip4(&uncon_pcb->local_ip), netif_ip4_addr(inp))) {
+          if (!IP_IS_V4_VAL(uncon_pcb->local_ip) || !ip4_addr_cmp(ip_2_ip4(&uncon_pcb->local_ip), netif_ip4_addr(inp)))
+          {
             /* uncon_pcb does not match the input netif, check this pcb */
-            if (IP_IS_V4_VAL(pcb->local_ip) && ip4_addr_cmp(ip_2_ip4(&pcb->local_ip), netif_ip4_addr(inp))) {
+            if (IP_IS_V4_VAL(pcb->local_ip) && ip4_addr_cmp(ip_2_ip4(&pcb->local_ip), netif_ip4_addr(inp)))
+            {
               /* better match */
               uncon_pcb = pcb;
             }
@@ -278,7 +297,8 @@ udp_input(struct pbuf *p, struct netif *inp)
 #endif /* LWIP_IPV4 */
         }
 #if SO_REUSE
-        else if (!ip_addr_isany(&pcb->local_ip)) {
+        else if (!ip_addr_isany(&pcb->local_ip))
+        {
           /* prefer specific IPs over catch-all */
           uncon_pcb = pcb;
         }
@@ -288,15 +308,19 @@ udp_input(struct pbuf *p, struct netif *inp)
       /* compare PCB remote addr+port to UDP source addr+port */
       if ((pcb->remote_port == src) &&
           (ip_addr_isany_val(pcb->remote_ip) ||
-           ip_addr_cmp(&pcb->remote_ip, ip_current_src_addr()))) {
+           ip_addr_cmp(&pcb->remote_ip, ip_current_src_addr())))
+      {
         /* the first fully matching PCB */
-        if (prev != NULL) {
+        if (prev != NULL)
+        {
           /* move the pcb to the front of udp_pcbs so that is
              found faster next time */
           prev->next = pcb->next;
           pcb->next = udp_pcbs;
           udp_pcbs = pcb;
-        } else {
+        }
+        else
+        {
           UDP_STATS_INC(udp.cachehit);
         }
         break;
@@ -306,40 +330,53 @@ udp_input(struct pbuf *p, struct netif *inp)
     prev = pcb;
   }
   /* no fully matching pcb found? then look for an unconnected pcb */
-  if (pcb == NULL) {
+  if (pcb == NULL)
+  {
     pcb = uncon_pcb;
   }
 
   /* Check checksum if this is a match or if it was directed at us. */
-  if (pcb != NULL) {
+  if (pcb != NULL)
+  {
     for_us = 1;
-  } else {
+  }
+  else
+  {
 #if LWIP_IPV6
-    if (ip_current_is_v6()) {
+    if (ip_current_is_v6())
+    {
       for_us = netif_get_ip6_addr_match(inp, ip6_current_dest_addr()) >= 0;
     }
 #endif /* LWIP_IPV6 */
 #if LWIP_IPV4
-    if (!ip_current_is_v6()) {
+    if (!ip_current_is_v6())
+    {
       for_us = ip4_addr_cmp(netif_ip4_addr(inp), ip4_current_dest_addr());
     }
 #endif /* LWIP_IPV4 */
   }
 
-  if (for_us) {
+  if (for_us)
+  {
     LWIP_DEBUGF(UDP_DEBUG | LWIP_DBG_TRACE, ("udp_input: calculating checksum\n"));
 #if CHECKSUM_CHECK_UDP
-    IF__NETIF_CHECKSUM_ENABLED(inp, NETIF_CHECKSUM_CHECK_UDP) {
+    IF__NETIF_CHECKSUM_ENABLED(inp, NETIF_CHECKSUM_CHECK_UDP)
+    {
 #if LWIP_UDPLITE
-      if (ip_current_header_proto() == IP_PROTO_UDPLITE) {
+      if (ip_current_header_proto() == IP_PROTO_UDPLITE)
+      {
         /* Do the UDP Lite checksum */
         u16_t chklen = lwip_ntohs(udphdr->len);
-        if (chklen < sizeof(struct udp_hdr)) {
-          if (chklen == 0) {
+        if (chklen < sizeof(struct udp_hdr))
+        {
+          if (chklen == 0)
+          {
             /* For UDP-Lite, checksum length of 0 means checksum
                over the complete packet (See RFC 3828 chap. 3.1) */
             chklen = p->tot_len;
-          } else {
+          }
+          else
+          {
             /* At least the UDP-Lite header must be covered by the
                checksum! (Again, see RFC 3828 chap. 3.1) */
             goto chkerr;
@@ -347,23 +384,28 @@ udp_input(struct pbuf *p, struct netif *inp)
         }
         if (ip_chksum_pseudo_partial(p, IP_PROTO_UDPLITE,
                                      p->tot_len, chklen,
-                                     ip_current_src_addr(), ip_current_dest_addr()) != 0) {
+                                     ip_current_src_addr(), ip_current_dest_addr()) != 0)
+        {
           goto chkerr;
         }
-      } else
+      }
+      else
 #endif /* LWIP_UDPLITE */
       {
-        if (udphdr->chksum != 0) {
+        if (udphdr->chksum != 0)
+        {
           if (ip_chksum_pseudo(p, IP_PROTO_UDP, p->tot_len,
                                ip_current_src_addr(),
-                               ip_current_dest_addr()) != 0) {
+                               ip_current_dest_addr()) != 0)
+          {
             goto chkerr;
           }
         }
       }
     }
 #endif /* CHECKSUM_CHECK_UDP */
-    if (pbuf_remove_header(p, UDP_HLEN)) {
+    if (pbuf_remove_header(p, UDP_HLEN))
+    {
       /* Can we cope with this failing? Just assert for now */
       LWIP_ASSERT("pbuf_remove_header failed\n", 0);
       UDP_STATS_INC(udp.drop);
@@ -372,24 +414,31 @@ udp_input(struct pbuf *p, struct netif *inp)
       goto end;
     }
 
-    if (pcb != NULL) {
+    if (pcb != NULL)
+    {
       MIB2_STATS_INC(mib2.udpindatagrams);
 #if SO_REUSE && SO_REUSE_RXTOALL
       if (ip_get_option(pcb, SOF_REUSEADDR) &&
-          (broadcast || ip_addr_ismulticast(ip_current_dest_addr()))) {
+          (broadcast || ip_addr_ismulticast(ip_current_dest_addr())))
+      {
         /* pass broadcast- or multicast packets to all multicast pcbs
            if SOF_REUSEADDR is set on the first match */
         struct udp_pcb *mpcb;
-        for (mpcb = udp_pcbs; mpcb != NULL; mpcb = mpcb->next) {
-          if (mpcb != pcb) {
+        for (mpcb = udp_pcbs; mpcb != NULL; mpcb = mpcb->next)
+        {
+          if (mpcb != pcb)
+          {
             /* compare PCB local addr+port to UDP destination addr+port */
             if ((mpcb->local_port == dest) &&
-                (udp_input_local_match(mpcb, inp, broadcast) != 0)) {
+                (udp_input_local_match(mpcb, inp, broadcast) != 0))
+            {
               /* pass a copy of the packet to all local matches */
-              if (mpcb->recv != NULL) {
+              if (mpcb->recv != NULL)
+              {
                 struct pbuf *q;
                 q = pbuf_clone(PBUF_RAW, PBUF_POOL, p);
-                if (q != NULL) {
+                if (q != NULL)
+                {
                   mpcb->recv(mpcb->recv_arg, mpcb, q, ip_current_src_addr(), src);
                 }
               }
@@ -399,21 +448,27 @@ udp_input(struct pbuf *p, struct netif *inp)
       }
 #endif /* SO_REUSE && SO_REUSE_RXTOALL */
       /* callback */
-      if (pcb->recv != NULL) {
+      if (pcb->recv != NULL)
+      {
         /* now the recv function is responsible for freeing p */
         pcb->recv(pcb->recv_arg, pcb, p, ip_current_src_addr(), src);
-      } else {
+      }
+      else
+      {
         /* no recv function registered? then we have to free the pbuf! */
         pbuf_free(p);
         goto end;
       }
-    } else {
+    }
+    else
+    {
       LWIP_DEBUGF(UDP_DEBUG | LWIP_DBG_TRACE, ("udp_input: not for us.\n"));
 
 #if LWIP_ICMP || LWIP_ICMP6
       /* No match was found, send ICMP destination port unreachable unless
          destination address was broadcast/multicast. */
-      if (!broadcast && !ip_addr_ismulticast(ip_current_dest_addr())) {
+      if (!broadcast && !ip_addr_ismulticast(ip_current_dest_addr()))
+      {
         /* move payload pointer back to ip header */
         pbuf_header_force(p, (s16_t)(ip_current_header_tot_len() + UDP_HLEN));
         icmp_port_unreach(ip_current_is_v6(), p);
@@ -424,7 +479,9 @@ udp_input(struct pbuf *p, struct netif *inp)
       MIB2_STATS_INC(mib2.udpnoports);
       pbuf_free(p);
     }
-  } else {
+  }
+  else
+  {
     pbuf_free(p);
   }
 end:
@@ -463,13 +520,13 @@ chkerr:
  *
  * @see udp_disconnect() udp_sendto()
  */
-err_t
-udp_send(struct udp_pcb *pcb, struct pbuf *p)
+err_t udp_send(struct udp_pcb *pcb, struct pbuf *p)
 {
   LWIP_ERROR("udp_send: invalid pcb", pcb != NULL, return ERR_ARG);
   LWIP_ERROR("udp_send: invalid pbuf", p != NULL, return ERR_ARG);
 
-  if (IP_IS_ANY_TYPE_VAL(pcb->remote_ip)) {
+  if (IP_IS_ANY_TYPE_VAL(pcb->remote_ip))
+  {
     return ERR_VAL;
   }
 
@@ -481,14 +538,14 @@ udp_send(struct udp_pcb *pcb, struct pbuf *p)
 /** @ingroup udp_raw
  * Same as udp_send() but with checksum
  */
-err_t
-udp_send_chksum(struct udp_pcb *pcb, struct pbuf *p,
-                u8_t have_chksum, u16_t chksum)
+err_t udp_send_chksum(struct udp_pcb *pcb, struct pbuf *p,
+                      u8_t have_chksum, u16_t chksum)
 {
   LWIP_ERROR("udp_send_chksum: invalid pcb", pcb != NULL, return ERR_ARG);
   LWIP_ERROR("udp_send_chksum: invalid pbuf", p != NULL, return ERR_ARG);
 
-  if (IP_IS_ANY_TYPE_VAL(pcb->remote_ip)) {
+  if (IP_IS_ANY_TYPE_VAL(pcb->remote_ip))
+  {
     return ERR_VAL;
   }
 
@@ -516,9 +573,8 @@ udp_send_chksum(struct udp_pcb *pcb, struct pbuf *p,
  *
  * @see udp_disconnect() udp_send()
  */
-err_t
-udp_sendto(struct udp_pcb *pcb, struct pbuf *p,
-           const ip_addr_t *dst_ip, u16_t dst_port)
+err_t udp_sendto(struct udp_pcb *pcb, struct pbuf *p,
+                 const ip_addr_t *dst_ip, u16_t dst_port)
 {
 #if LWIP_CHECKSUM_ON_COPY && CHECKSUM_GEN_UDP
   return udp_sendto_chksum(pcb, p, dst_ip, dst_port, 0, 0);
@@ -526,9 +582,8 @@ udp_sendto(struct udp_pcb *pcb, struct pbuf *p,
 
 /** @ingroup udp_raw
  * Same as udp_sendto(), but with checksum */
-err_t
-udp_sendto_chksum(struct udp_pcb *pcb, struct pbuf *p, const ip_addr_t *dst_ip,
-                  u16_t dst_port, u8_t have_chksum, u16_t chksum)
+err_t udp_sendto_chksum(struct udp_pcb *pcb, struct pbuf *p, const ip_addr_t *dst_ip,
+                        u16_t dst_port, u8_t have_chksum, u16_t chksum)
 {
 #endif /* LWIP_CHECKSUM_ON_COPY && CHECKSUM_GEN_UDP */
   struct netif *netif;
@@ -537,43 +592,50 @@ udp_sendto_chksum(struct udp_pcb *pcb, struct pbuf *p, const ip_addr_t *dst_ip,
   LWIP_ERROR("udp_sendto: invalid pbuf", p != NULL, return ERR_ARG);
   LWIP_ERROR("udp_sendto: invalid dst_ip", dst_ip != NULL, return ERR_ARG);
 
-  if (!IP_ADDR_PCB_VERSION_MATCH(pcb, dst_ip)) {
+  if (!IP_ADDR_PCB_VERSION_MATCH(pcb, dst_ip))
+  {
     return ERR_VAL;
   }
 
   LWIP_DEBUGF(UDP_DEBUG | LWIP_DBG_TRACE, ("udp_send\n"));
 
-  if (pcb->netif_idx != NETIF_NO_INDEX) {
+  if (pcb->netif_idx != NETIF_NO_INDEX)
+  {
     netif = netif_get_by_index(pcb->netif_idx);
-  } else {
+  }
+  else
+  {
 #if LWIP_MULTICAST_TX_OPTIONS
     netif = NULL;
-    if (ip_addr_ismulticast(dst_ip)) {
+    if (ip_addr_ismulticast(dst_ip))
+    {
       /* For IPv6, the interface to use for packets with a multicast destination
        * is specified using an interface index. The same approach may be used for
        * IPv4 as well, in which case it overrides the IPv4 multicast override
        * address below. Here we have to look up the netif by going through the
        * list, but by doing so we skip a route lookup. If the interface index has
        * gone stale, we fall through and do the regular route lookup after all. */
-      if (pcb->mcast_ifindex != NETIF_NO_INDEX) {
+      if (pcb->mcast_ifindex != NETIF_NO_INDEX)
+      {
         netif = netif_get_by_index(pcb->mcast_ifindex);
       }
 #if LWIP_IPV4
       else
 #if LWIP_IPV6
-        if (IP_IS_V4(dst_ip))
+          if (IP_IS_V4(dst_ip))
 #endif /* LWIP_IPV6 */
-        {
-          /* IPv4 does not use source-based routing by default, so we use an
+      {
+        /* IPv4 does not use source-based routing by default, so we use an
              administratively selected interface for multicast by default.
              However, this can be overridden by setting an interface address
              in pcb->mcast_ip4 that is used for routing. If this routing lookup
              fails, we try regular routing as though no override was set. */
-          if (!ip4_addr_isany_val(pcb->mcast_ip4) &&
-              !ip4_addr_cmp(&pcb->mcast_ip4, IP4_ADDR_BROADCAST)) {
-            netif = ip4_route_src(ip_2_ip4(&pcb->local_ip), &pcb->mcast_ip4);
-          }
+        if (!ip4_addr_isany_val(pcb->mcast_ip4) &&
+            !ip4_addr_cmp(&pcb->mcast_ip4, IP4_ADDR_BROADCAST))
+        {
+          netif = ip4_route_src(ip_2_ip4(&pcb->local_ip), &pcb->mcast_ip4);
         }
+      }
 #endif /* LWIP_IPV4 */
     }
 
@@ -586,7 +648,8 @@ udp_sendto_chksum(struct udp_pcb *pcb, struct pbuf *p, const ip_addr_t *dst_ip,
   }
 
   /* no outgoing network interface could be found? */
-  if (netif == NULL) {
+  if (netif == NULL)
+  {
     LWIP_DEBUGF(UDP_DEBUG | LWIP_DBG_LEVEL_SERIOUS, ("udp_send: No route to "));
     ip_addr_debug_print(UDP_DEBUG | LWIP_DBG_LEVEL_SERIOUS, dst_ip);
     LWIP_DEBUGF(UDP_DEBUG, ("\n"));
@@ -595,7 +658,7 @@ udp_sendto_chksum(struct udp_pcb *pcb, struct pbuf *p, const ip_addr_t *dst_ip,
   }
 #if LWIP_CHECKSUM_ON_COPY && CHECKSUM_GEN_UDP
   return udp_sendto_if_chksum(pcb, p, dst_ip, dst_port, netif, have_chksum, chksum);
-#else /* LWIP_CHECKSUM_ON_COPY && CHECKSUM_GEN_UDP */
+#else  /* LWIP_CHECKSUM_ON_COPY && CHECKSUM_GEN_UDP */
   return udp_sendto_if(pcb, p, dst_ip, dst_port, netif);
 #endif /* LWIP_CHECKSUM_ON_COPY && CHECKSUM_GEN_UDP */
 }
@@ -620,19 +683,17 @@ udp_sendto_chksum(struct udp_pcb *pcb, struct pbuf *p, const ip_addr_t *dst_ip,
  *
  * @see udp_disconnect() udp_send()
  */
-err_t
-udp_sendto_if(struct udp_pcb *pcb, struct pbuf *p,
-              const ip_addr_t *dst_ip, u16_t dst_port, struct netif *netif)
+err_t udp_sendto_if(struct udp_pcb *pcb, struct pbuf *p,
+                    const ip_addr_t *dst_ip, u16_t dst_port, struct netif *netif)
 {
 #if LWIP_CHECKSUM_ON_COPY && CHECKSUM_GEN_UDP
   return udp_sendto_if_chksum(pcb, p, dst_ip, dst_port, netif, 0, 0);
 }
 
 /** Same as udp_sendto_if(), but with checksum */
-err_t
-udp_sendto_if_chksum(struct udp_pcb *pcb, struct pbuf *p, const ip_addr_t *dst_ip,
-                     u16_t dst_port, struct netif *netif, u8_t have_chksum,
-                     u16_t chksum)
+err_t udp_sendto_if_chksum(struct udp_pcb *pcb, struct pbuf *p, const ip_addr_t *dst_ip,
+                           u16_t dst_port, struct netif *netif, u8_t have_chksum,
+                           u16_t chksum)
 {
 #endif /* LWIP_CHECKSUM_ON_COPY && CHECKSUM_GEN_UDP */
   const ip_addr_t *src_ip;
@@ -642,23 +703,30 @@ udp_sendto_if_chksum(struct udp_pcb *pcb, struct pbuf *p, const ip_addr_t *dst_i
   LWIP_ERROR("udp_sendto_if: invalid dst_ip", dst_ip != NULL, return ERR_ARG);
   LWIP_ERROR("udp_sendto_if: invalid netif", netif != NULL, return ERR_ARG);
 
-  if (!IP_ADDR_PCB_VERSION_MATCH(pcb, dst_ip)) {
+  if (!IP_ADDR_PCB_VERSION_MATCH(pcb, dst_ip))
+  {
     return ERR_VAL;
   }
 
   /* PCB local address is IP_ANY_ADDR or multicast? */
 #if LWIP_IPV6
-  if (IP_IS_V6(dst_ip)) {
+  if (IP_IS_V6(dst_ip))
+  {
     if (ip6_addr_isany(ip_2_ip6(&pcb->local_ip)) ||
-        ip6_addr_ismulticast(ip_2_ip6(&pcb->local_ip))) {
+        ip6_addr_ismulticast(ip_2_ip6(&pcb->local_ip)))
+    {
       src_ip = ip6_select_source_address(netif, ip_2_ip6(dst_ip));
-      if (src_ip == NULL) {
+      if (src_ip == NULL)
+      {
         /* No suitable source address was found. */
         return ERR_RTE;
       }
-    } else {
+    }
+    else
+    {
       /* use UDP PCB local IPv6 address as source address, if still valid. */
-      if (netif_get_ip6_addr_match(netif, ip_2_ip6(&pcb->local_ip)) < 0) {
+      if (netif_get_ip6_addr_match(netif, ip_2_ip6(&pcb->local_ip)) < 0)
+      {
         /* Address isn't valid anymore. */
         return ERR_RTE;
       }
@@ -670,44 +738,46 @@ udp_sendto_if_chksum(struct udp_pcb *pcb, struct pbuf *p, const ip_addr_t *dst_i
   else
 #endif /* LWIP_IPV4 && LWIP_IPV6 */
 #if LWIP_IPV4
-    if (ip4_addr_isany(ip_2_ip4(&pcb->local_ip)) ||
-        ip4_addr_ismulticast(ip_2_ip4(&pcb->local_ip))) {
-      /* if the local_ip is any or multicast
+      if (ip4_addr_isany(ip_2_ip4(&pcb->local_ip)) ||
+          ip4_addr_ismulticast(ip_2_ip4(&pcb->local_ip)))
+  {
+    /* if the local_ip is any or multicast
        * use the outgoing network interface IP address as source address */
-      src_ip = netif_ip_addr4(netif);
-    } else {
-      /* check if UDP PCB local IP address is correct
+    src_ip = netif_ip_addr4(netif);
+  }
+  else
+  {
+    /* check if UDP PCB local IP address is correct
        * this could be an old address if netif->ip_addr has changed */
-      if (!ip4_addr_cmp(ip_2_ip4(&(pcb->local_ip)), netif_ip4_addr(netif))) {
-        /* local_ip doesn't match, drop the packet */
-        return ERR_RTE;
-      }
-      /* use UDP PCB local IP address as source address */
-      src_ip = &pcb->local_ip;
+    if (!ip4_addr_cmp(ip_2_ip4(&(pcb->local_ip)), netif_ip4_addr(netif)))
+    {
+      /* local_ip doesn't match, drop the packet */
+      return ERR_RTE;
     }
+    /* use UDP PCB local IP address as source address */
+    src_ip = &pcb->local_ip;
+  }
 #endif /* LWIP_IPV4 */
 #if LWIP_CHECKSUM_ON_COPY && CHECKSUM_GEN_UDP
   return udp_sendto_if_src_chksum(pcb, p, dst_ip, dst_port, netif, have_chksum, chksum, src_ip);
-#else /* LWIP_CHECKSUM_ON_COPY && CHECKSUM_GEN_UDP */
+#else  /* LWIP_CHECKSUM_ON_COPY && CHECKSUM_GEN_UDP */
   return udp_sendto_if_src(pcb, p, dst_ip, dst_port, netif, src_ip);
 #endif /* LWIP_CHECKSUM_ON_COPY && CHECKSUM_GEN_UDP */
 }
 
 /** @ingroup udp_raw
  * Same as @ref udp_sendto_if, but with source address */
-err_t
-udp_sendto_if_src(struct udp_pcb *pcb, struct pbuf *p,
-                  const ip_addr_t *dst_ip, u16_t dst_port, struct netif *netif, const ip_addr_t *src_ip)
+err_t udp_sendto_if_src(struct udp_pcb *pcb, struct pbuf *p,
+                        const ip_addr_t *dst_ip, u16_t dst_port, struct netif *netif, const ip_addr_t *src_ip)
 {
 #if LWIP_CHECKSUM_ON_COPY && CHECKSUM_GEN_UDP
   return udp_sendto_if_src_chksum(pcb, p, dst_ip, dst_port, netif, 0, 0, src_ip);
 }
 
 /** Same as udp_sendto_if_src(), but with checksum */
-err_t
-udp_sendto_if_src_chksum(struct udp_pcb *pcb, struct pbuf *p, const ip_addr_t *dst_ip,
-                         u16_t dst_port, struct netif *netif, u8_t have_chksum,
-                         u16_t chksum, const ip_addr_t *src_ip)
+err_t udp_sendto_if_src_chksum(struct udp_pcb *pcb, struct pbuf *p, const ip_addr_t *dst_ip,
+                               u16_t dst_port, struct netif *netif, u8_t have_chksum,
+                               u16_t chksum, const ip_addr_t *src_ip)
 {
 #endif /* LWIP_CHECKSUM_ON_COPY && CHECKSUM_GEN_UDP */
   struct udp_hdr *udphdr;
@@ -725,7 +795,8 @@ udp_sendto_if_src_chksum(struct udp_pcb *pcb, struct pbuf *p, const ip_addr_t *d
   LWIP_ERROR("udp_sendto_if_src: invalid netif", netif != NULL, return ERR_ARG);
 
   if (!IP_ADDR_PCB_VERSION_MATCH(pcb, src_ip) ||
-      !IP_ADDR_PCB_VERSION_MATCH(pcb, dst_ip)) {
+      !IP_ADDR_PCB_VERSION_MATCH(pcb, dst_ip))
+  {
     return ERR_VAL;
   }
 
@@ -735,7 +806,8 @@ udp_sendto_if_src_chksum(struct udp_pcb *pcb, struct pbuf *p, const ip_addr_t *d
 #if LWIP_IPV6
       IP_IS_V4(dst_ip) &&
 #endif /* LWIP_IPV6 */
-      ip_addr_isbroadcast(dst_ip, netif)) {
+      ip_addr_isbroadcast(dst_ip, netif))
+  {
     LWIP_DEBUGF(UDP_DEBUG | LWIP_DBG_LEVEL_SERIOUS,
                 ("udp_sendto_if: SOF_BROADCAST not enabled on pcb %p\n", (void *)pcb));
     return ERR_VAL;
@@ -743,36 +815,44 @@ udp_sendto_if_src_chksum(struct udp_pcb *pcb, struct pbuf *p, const ip_addr_t *d
 #endif /* LWIP_IPV4 && IP_SOF_BROADCAST */
 
   /* if the PCB is not yet bound to a port, bind it here */
-  if (pcb->local_port == 0) {
+  if (pcb->local_port == 0)
+  {
     LWIP_DEBUGF(UDP_DEBUG | LWIP_DBG_TRACE, ("udp_send: not yet bound to a port, binding now\n"));
     err = udp_bind(pcb, &pcb->local_ip, pcb->local_port);
-    if (err != ERR_OK) {
+    if (err != ERR_OK)
+    {
       LWIP_DEBUGF(UDP_DEBUG | LWIP_DBG_TRACE | LWIP_DBG_LEVEL_SERIOUS, ("udp_send: forced port bind failed\n"));
       return err;
     }
   }
 
   /* packet too large to add a UDP header without causing an overflow? */
-  if ((u16_t)(p->tot_len + UDP_HLEN) < p->tot_len) {
+  if ((u16_t)(p->tot_len + UDP_HLEN) < p->tot_len)
+  {
     return ERR_MEM;
   }
   /* not enough space to add an UDP header to first pbuf in given p chain? */
-  if (pbuf_add_header(p, UDP_HLEN)) {
+  if (pbuf_add_header(p, UDP_HLEN))
+  {
     /* allocate header in a separate new pbuf */
     q = pbuf_alloc(PBUF_IP, UDP_HLEN, PBUF_RAM);
     /* new header pbuf could not be allocated? */
-    if (q == NULL) {
+    if (q == NULL)
+    {
       LWIP_DEBUGF(UDP_DEBUG | LWIP_DBG_TRACE | LWIP_DBG_LEVEL_SERIOUS, ("udp_send: could not allocate header\n"));
       return ERR_MEM;
     }
-    if (p->tot_len != 0) {
+    if (p->tot_len != 0)
+    {
       /* chain header q in front of given pbuf p (only if p contains data) */
       pbuf_chain(q, p);
     }
     /* first pbuf q points to header pbuf */
     LWIP_DEBUGF(UDP_DEBUG,
                 ("udp_send: added header pbuf %p before given pbuf %p\n", (void *)q, (void *)p));
-  } else {
+  }
+  else
+  {
     /* adding space for header within p succeeded */
     /* first pbuf q equals given pbuf */
     q = p;
@@ -789,23 +869,27 @@ udp_sendto_if_src_chksum(struct udp_pcb *pcb, struct pbuf *p, const ip_addr_t *d
 
   /* Multicast Loop? */
 #if LWIP_MULTICAST_TX_OPTIONS
-  if (((pcb->flags & UDP_FLAGS_MULTICAST_LOOP) != 0) && ip_addr_ismulticast(dst_ip)) {
+  if (((pcb->flags & UDP_FLAGS_MULTICAST_LOOP) != 0) && ip_addr_ismulticast(dst_ip))
+  {
     q->flags |= PBUF_FLAG_MCASTLOOP;
   }
 #endif /* LWIP_MULTICAST_TX_OPTIONS */
 
-  LWIP_DEBUGF(UDP_DEBUG, ("udp_send: sending datagram of length %"U16_F"\n", q->tot_len));
+  LWIP_DEBUGF(UDP_DEBUG, ("udp_send: sending datagram of length %" U16_F "\n", q->tot_len));
 
 #if LWIP_UDPLITE
   /* UDP Lite protocol? */
-  if (pcb->flags & UDP_FLAGS_UDPLITE) {
+  if (pcb->flags & UDP_FLAGS_UDPLITE)
+  {
     u16_t chklen, chklen_hdr;
-    LWIP_DEBUGF(UDP_DEBUG, ("udp_send: UDP LITE packet length %"U16_F"\n", q->tot_len));
+    LWIP_DEBUGF(UDP_DEBUG, ("udp_send: UDP LITE packet length %" U16_F "\n", q->tot_len));
     /* set UDP message length in UDP header */
     chklen_hdr = chklen = pcb->chksum_len_tx;
-    if ((chklen < sizeof(struct udp_hdr)) || (chklen > q->tot_len)) {
-      if (chklen != 0) {
-        LWIP_DEBUGF(UDP_DEBUG, ("udp_send: UDP LITE pcb->chksum_len is illegal: %"U16_F"\n", chklen));
+    if ((chklen < sizeof(struct udp_hdr)) || (chklen > q->tot_len))
+    {
+      if (chklen != 0)
+      {
+        LWIP_DEBUGF(UDP_DEBUG, ("udp_send: UDP LITE pcb->chksum_len is illegal: %" U16_F "\n", chklen));
       }
       /* For UDP-Lite, checksum length of 0 means checksum
          over the complete packet. (See RFC 3828 chap. 3.1)
@@ -819,49 +903,58 @@ udp_sendto_if_src_chksum(struct udp_pcb *pcb, struct pbuf *p, const ip_addr_t *d
     udphdr->len = lwip_htons(chklen_hdr);
     /* calculate checksum */
 #if CHECKSUM_GEN_UDP
-    IF__NETIF_CHECKSUM_ENABLED(netif, NETIF_CHECKSUM_GEN_UDP) {
+    IF__NETIF_CHECKSUM_ENABLED(netif, NETIF_CHECKSUM_GEN_UDP)
+    {
 #if LWIP_CHECKSUM_ON_COPY
-      if (have_chksum) {
+      if (have_chksum)
+      {
         chklen = UDP_HLEN;
       }
 #endif /* LWIP_CHECKSUM_ON_COPY */
       udphdr->chksum = ip_chksum_pseudo_partial(q, IP_PROTO_UDPLITE,
-                       q->tot_len, chklen, src_ip, dst_ip);
+                                                q->tot_len, chklen, src_ip, dst_ip);
 #if LWIP_CHECKSUM_ON_COPY
-      if (have_chksum) {
+      if (have_chksum)
+      {
         u32_t acc;
-        acc = udphdr->chksum + (u16_t)~(chksum);
+        acc = udphdr->chksum + (u16_t) ~(chksum);
         udphdr->chksum = FOLD_U32T(acc);
       }
 #endif /* LWIP_CHECKSUM_ON_COPY */
 
       /* chksum zero must become 0xffff, as zero means 'no checksum' */
-      if (udphdr->chksum == 0x0000) {
+      if (udphdr->chksum == 0x0000)
+      {
         udphdr->chksum = 0xffff;
       }
     }
 #endif /* CHECKSUM_GEN_UDP */
 
     ip_proto = IP_PROTO_UDPLITE;
-  } else
+  }
+  else
 #endif /* LWIP_UDPLITE */
-  {      /* UDP */
-    LWIP_DEBUGF(UDP_DEBUG, ("udp_send: UDP packet length %"U16_F"\n", q->tot_len));
+  {    /* UDP */
+    LWIP_DEBUGF(UDP_DEBUG, ("udp_send: UDP packet length %" U16_F "\n", q->tot_len));
     udphdr->len = lwip_htons(q->tot_len);
     /* calculate checksum */
 #if CHECKSUM_GEN_UDP
-    IF__NETIF_CHECKSUM_ENABLED(netif, NETIF_CHECKSUM_GEN_UDP) {
+    IF__NETIF_CHECKSUM_ENABLED(netif, NETIF_CHECKSUM_GEN_UDP)
+    {
       /* Checksum is mandatory over IPv6. */
-      if (IP_IS_V6(dst_ip) || (pcb->flags & UDP_FLAGS_NOCHKSUM) == 0) {
+      if (IP_IS_V6(dst_ip) || (pcb->flags & UDP_FLAGS_NOCHKSUM) == 0)
+      {
         u16_t udpchksum;
 #if LWIP_CHECKSUM_ON_COPY
-        if (have_chksum) {
+        if (have_chksum)
+        {
           u32_t acc;
           udpchksum = ip_chksum_pseudo_partial(q, IP_PROTO_UDP,
                                                q->tot_len, UDP_HLEN, src_ip, dst_ip);
-          acc = udpchksum + (u16_t)~(chksum);
+          acc = udpchksum + (u16_t) ~(chksum);
           udpchksum = FOLD_U32T(acc);
-        } else
+        }
+        else
 #endif /* LWIP_CHECKSUM_ON_COPY */
         {
           udpchksum = ip_chksum_pseudo(q, IP_PROTO_UDP, q->tot_len,
@@ -869,7 +962,8 @@ udp_sendto_if_src_chksum(struct udp_pcb *pcb, struct pbuf *p, const ip_addr_t *d
         }
 
         /* chksum zero must become 0xffff, as zero means 'no checksum' */
-        if (udpchksum == 0x0000) {
+        if (udpchksum == 0x0000)
+        {
           udpchksum = 0xffff;
         }
         udphdr->chksum = udpchksum;
@@ -882,12 +976,12 @@ udp_sendto_if_src_chksum(struct udp_pcb *pcb, struct pbuf *p, const ip_addr_t *d
   /* Determine TTL to use */
 #if LWIP_MULTICAST_TX_OPTIONS
   ttl = (ip_addr_ismulticast(dst_ip) ? udp_get_multicast_ttl(pcb) : pcb->ttl);
-#else /* LWIP_MULTICAST_TX_OPTIONS */
+#else  /* LWIP_MULTICAST_TX_OPTIONS */
   ttl = pcb->ttl;
 #endif /* LWIP_MULTICAST_TX_OPTIONS */
 
-  LWIP_DEBUGF(UDP_DEBUG, ("udp_send: UDP checksum 0x%04"X16_F"\n", udphdr->chksum));
-  LWIP_DEBUGF(UDP_DEBUG, ("udp_send: ip_output_if (,,,,0x%02"X16_F",)\n", (u16_t)ip_proto));
+  LWIP_DEBUGF(UDP_DEBUG, ("udp_send: UDP checksum 0x%04" X16_F "\n", udphdr->chksum));
+  LWIP_DEBUGF(UDP_DEBUG, ("udp_send: ip_output_if (,,,,0x%02" X16_F ",)\n", (u16_t)ip_proto));
   /* output to IP */
   NETIF_SET_HINTS(netif, &(pcb->netif_hints));
   err = ip_output_if_src(q, src_ip, dst_ip, ttl, pcb->tos, ip_proto, netif);
@@ -897,7 +991,8 @@ udp_sendto_if_src_chksum(struct udp_pcb *pcb, struct pbuf *p, const ip_addr_t *d
   MIB2_STATS_INC(mib2.udpoutdatagrams);
 
   /* did we chain a separate header pbuf earlier? */
-  if (q != p) {
+  if (q != p)
+  {
     /* free the header pbuf */
     pbuf_free(q);
     q = NULL;
@@ -928,8 +1023,7 @@ udp_sendto_if_src_chksum(struct udp_pcb *pcb, struct pbuf *p, const ip_addr_t *d
  *
  * @see udp_disconnect()
  */
-err_t
-udp_bind(struct udp_pcb *pcb, const ip_addr_t *ipaddr, u16_t port)
+err_t udp_bind(struct udp_pcb *pcb, const ip_addr_t *ipaddr, u16_t port)
 {
   struct udp_pcb *ipcb;
   u8_t rebind;
@@ -941,10 +1035,11 @@ udp_bind(struct udp_pcb *pcb, const ip_addr_t *ipaddr, u16_t port)
 
 #if LWIP_IPV4
   /* Don't propagate NULL pointer (IPv4 ANY) to subsequent functions */
-  if (ipaddr == NULL) {
+  if (ipaddr == NULL)
+  {
     ipaddr = IP4_ADDR_ANY;
   }
-#else /* LWIP_IPV4 */
+#else  /* LWIP_IPV4 */
   LWIP_ERROR("udp_bind: invalid ipaddr", ipaddr != NULL, return ERR_ARG);
 #endif /* LWIP_IPV4 */
 
@@ -952,13 +1047,15 @@ udp_bind(struct udp_pcb *pcb, const ip_addr_t *ipaddr, u16_t port)
 
   LWIP_DEBUGF(UDP_DEBUG | LWIP_DBG_TRACE, ("udp_bind(ipaddr = "));
   ip_addr_debug_print(UDP_DEBUG | LWIP_DBG_TRACE, ipaddr);
-  LWIP_DEBUGF(UDP_DEBUG | LWIP_DBG_TRACE, (", port = %"U16_F")\n", port));
+  LWIP_DEBUGF(UDP_DEBUG | LWIP_DBG_TRACE, (", port = %" U16_F ")\n", port));
 
   rebind = 0;
   /* Check for double bind and rebind of the same pcb */
-  for (ipcb = udp_pcbs; ipcb != NULL; ipcb = ipcb->next) {
+  for (ipcb = udp_pcbs; ipcb != NULL; ipcb = ipcb->next)
+  {
     /* is this UDP PCB already on active list? */
-    if (pcb == ipcb) {
+    if (pcb == ipcb)
+    {
       rebind = 1;
       break;
     }
@@ -969,7 +1066,8 @@ udp_bind(struct udp_pcb *pcb, const ip_addr_t *ipaddr, u16_t port)
    * This is legacy support: scope-aware callers should always provide properly
    * zoned source addresses. Do the zone selection before the address-in-use
    * check below; as such we have to make a temporary copy of the address. */
-  if (IP_IS_V6(ipaddr) && ip6_addr_lacks_zone(ip_2_ip6(ipaddr), IP6_UNKNOWN)) {
+  if (IP_IS_V6(ipaddr) && ip6_addr_lacks_zone(ip_2_ip6(ipaddr), IP6_UNKNOWN))
+  {
     ip_addr_copy(zoned_ipaddr, *ipaddr);
     ip6_addr_select_zone(ip_2_ip6(&zoned_ipaddr), ip_2_ip6(&zoned_ipaddr));
     ipaddr = &zoned_ipaddr;
@@ -977,16 +1075,22 @@ udp_bind(struct udp_pcb *pcb, const ip_addr_t *ipaddr, u16_t port)
 #endif /* LWIP_IPV6 && LWIP_IPV6_SCOPES */
 
   /* no port specified? */
-  if (port == 0) {
+  if (port == 0)
+  {
     port = udp_new_port();
-    if (port == 0) {
+    if (port == 0)
+    {
       /* no more ports available in local range */
       LWIP_DEBUGF(UDP_DEBUG, ("udp_bind: out of free UDP ports\n"));
       return ERR_USE;
     }
-  } else {
-    for (ipcb = udp_pcbs; ipcb != NULL; ipcb = ipcb->next) {
-      if (pcb != ipcb) {
+  }
+  else
+  {
+    for (ipcb = udp_pcbs; ipcb != NULL; ipcb = ipcb->next)
+    {
+      if (pcb != ipcb)
+      {
         /* By default, we don't allow to bind to a port that any other udp
            PCB is already bound to, unless *all* PCBs with that port have tha
            REUSEADDR flag set. */
@@ -999,10 +1103,11 @@ udp_bind(struct udp_pcb *pcb, const ip_addr_t *ipaddr, u16_t port)
           if ((ipcb->local_port == port) &&
               /* IP address matches or any IP used? */
               (ip_addr_cmp(&ipcb->local_ip, ipaddr) || ip_addr_isany(ipaddr) ||
-              ip_addr_isany(&ipcb->local_ip))) {
+               ip_addr_isany(&ipcb->local_ip)))
+          {
             /* other PCB already binds to this local IP and port */
             LWIP_DEBUGF(UDP_DEBUG,
-                        ("udp_bind: local port %"U16_F" already bound by another pcb\n", port));
+                        ("udp_bind: local port %" U16_F " already bound by another pcb\n", port));
             return ERR_USE;
           }
         }
@@ -1015,14 +1120,15 @@ udp_bind(struct udp_pcb *pcb, const ip_addr_t *ipaddr, u16_t port)
   pcb->local_port = port;
   mib2_udp_bind(pcb);
   /* pcb not active yet? */
-  if (rebind == 0) {
+  if (rebind == 0)
+  {
     /* place the PCB on the active list if not already there */
     pcb->next = udp_pcbs;
     udp_pcbs = pcb;
   }
   LWIP_DEBUGF(UDP_DEBUG | LWIP_DBG_TRACE | LWIP_DBG_STATE, ("udp_bind: bound to "));
   ip_addr_debug_print_val(UDP_DEBUG | LWIP_DBG_TRACE | LWIP_DBG_STATE, pcb->local_ip);
-  LWIP_DEBUGF(UDP_DEBUG | LWIP_DBG_TRACE | LWIP_DBG_STATE, (", port %"U16_F")\n", pcb->local_port));
+  LWIP_DEBUGF(UDP_DEBUG | LWIP_DBG_TRACE | LWIP_DBG_STATE, (", port %" U16_F ")\n", pcb->local_port));
   return ERR_OK;
 }
 
@@ -1038,14 +1144,16 @@ udp_bind(struct udp_pcb *pcb, const ip_addr_t *ipaddr, u16_t port)
  *
  * @see udp_disconnect()
  */
-void
-udp_bind_netif(struct udp_pcb *pcb, const struct netif *netif)
+void udp_bind_netif(struct udp_pcb *pcb, const struct netif *netif)
 {
   LWIP_ASSERT_CORE_LOCKED();
 
-  if (netif != NULL) {
+  if (netif != NULL)
+  {
     pcb->netif_idx = netif_get_index(netif);
-  } else {
+  }
+  else
+  {
     pcb->netif_idx = NETIF_NO_INDEX;
   }
 }
@@ -1067,8 +1175,7 @@ udp_bind_netif(struct udp_pcb *pcb, const struct netif *netif)
  *
  * @see udp_disconnect()
  */
-err_t
-udp_connect(struct udp_pcb *pcb, const ip_addr_t *ipaddr, u16_t port)
+err_t udp_connect(struct udp_pcb *pcb, const ip_addr_t *ipaddr, u16_t port)
 {
   struct udp_pcb *ipcb;
 
@@ -1077,9 +1184,11 @@ udp_connect(struct udp_pcb *pcb, const ip_addr_t *ipaddr, u16_t port)
   LWIP_ERROR("udp_connect: invalid pcb", pcb != NULL, return ERR_ARG);
   LWIP_ERROR("udp_connect: invalid ipaddr", ipaddr != NULL, return ERR_ARG);
 
-  if (pcb->local_port == 0) {
+  if (pcb->local_port == 0)
+  {
     err_t err = udp_bind(pcb, &pcb->local_ip, pcb->local_port);
-    if (err != ERR_OK) {
+    if (err != ERR_OK)
+    {
       return err;
     }
   }
@@ -1089,7 +1198,8 @@ udp_connect(struct udp_pcb *pcb, const ip_addr_t *ipaddr, u16_t port)
   /* If the given IP address should have a zone but doesn't, assign one now,
    * using the bound address to make a more informed decision when possible. */
   if (IP_IS_V6(&pcb->remote_ip) &&
-      ip6_addr_lacks_zone(ip_2_ip6(&pcb->remote_ip), IP6_UNKNOWN)) {
+      ip6_addr_lacks_zone(ip_2_ip6(&pcb->remote_ip), IP6_UNKNOWN))
+  {
     ip6_addr_select_zone(ip_2_ip6(&pcb->remote_ip), ip_2_ip6(&pcb->local_ip));
   }
 #endif /* LWIP_IPV6 && LWIP_IPV6_SCOPES */
@@ -1100,11 +1210,13 @@ udp_connect(struct udp_pcb *pcb, const ip_addr_t *ipaddr, u16_t port)
   LWIP_DEBUGF(UDP_DEBUG | LWIP_DBG_TRACE | LWIP_DBG_STATE, ("udp_connect: connected to "));
   ip_addr_debug_print_val(UDP_DEBUG | LWIP_DBG_TRACE | LWIP_DBG_STATE,
                           pcb->remote_ip);
-  LWIP_DEBUGF(UDP_DEBUG | LWIP_DBG_TRACE | LWIP_DBG_STATE, (", port %"U16_F")\n", pcb->remote_port));
+  LWIP_DEBUGF(UDP_DEBUG | LWIP_DBG_TRACE | LWIP_DBG_STATE, (", port %" U16_F ")\n", pcb->remote_port));
 
   /* Insert UDP PCB into the list of active UDP PCBs. */
-  for (ipcb = udp_pcbs; ipcb != NULL; ipcb = ipcb->next) {
-    if (pcb == ipcb) {
+  for (ipcb = udp_pcbs; ipcb != NULL; ipcb = ipcb->next)
+  {
+    if (pcb == ipcb)
+    {
       /* already on the list, just return */
       return ERR_OK;
     }
@@ -1122,18 +1234,20 @@ udp_connect(struct udp_pcb *pcb, const ip_addr_t *ipaddr, u16_t port)
  *
  * @param pcb the udp pcb to disconnect.
  */
-void
-udp_disconnect(struct udp_pcb *pcb)
+void udp_disconnect(struct udp_pcb *pcb)
 {
   LWIP_ASSERT_CORE_LOCKED();
 
-  LWIP_ERROR("udp_disconnect: invalid pcb", pcb != NULL, return);
+  LWIP_ERROR("udp_disconnect: invalid pcb", pcb != NULL, return );
 
   /* reset remote address association */
 #if LWIP_IPV4 && LWIP_IPV6
-  if (IP_IS_ANY_TYPE_VAL(pcb->local_ip)) {
+  if (IP_IS_ANY_TYPE_VAL(pcb->local_ip))
+  {
     ip_addr_copy(pcb->remote_ip, *IP_ANY_TYPE);
-  } else {
+  }
+  else
+  {
 #endif
     ip_addr_set_any(IP_IS_V6_VAL(pcb->remote_ip), &pcb->remote_ip);
 #if LWIP_IPV4 && LWIP_IPV6
@@ -1154,12 +1268,11 @@ udp_disconnect(struct udp_pcb *pcb)
  * @param recv function pointer of the callback function
  * @param recv_arg additional argument to pass to the callback function
  */
-void
-udp_recv(struct udp_pcb *pcb, udp_recv_fn recv, void *recv_arg)
+void udp_recv(struct udp_pcb *pcb, udp_recv_fn recv, void *recv_arg)
 {
   LWIP_ASSERT_CORE_LOCKED();
 
-  LWIP_ERROR("udp_recv: invalid pcb", pcb != NULL, return);
+  LWIP_ERROR("udp_recv: invalid pcb", pcb != NULL, return );
 
   /* remember recv() callback and user data */
   pcb->recv = recv;
@@ -1175,25 +1288,29 @@ udp_recv(struct udp_pcb *pcb, udp_recv_fn recv, void *recv_arg)
  *
  * @see udp_new()
  */
-void
-udp_remove(struct udp_pcb *pcb)
+void udp_remove(struct udp_pcb *pcb)
 {
   struct udp_pcb *pcb2;
 
   LWIP_ASSERT_CORE_LOCKED();
 
-  LWIP_ERROR("udp_remove: invalid pcb", pcb != NULL, return);
+  LWIP_ERROR("udp_remove: invalid pcb", pcb != NULL, return );
 
   mib2_udp_unbind(pcb);
   /* pcb to be removed is first in list? */
-  if (udp_pcbs == pcb) {
+  if (udp_pcbs == pcb)
+  {
     /* make list start at 2nd pcb */
     udp_pcbs = udp_pcbs->next;
     /* pcb not 1st in list */
-  } else {
-    for (pcb2 = udp_pcbs; pcb2 != NULL; pcb2 = pcb2->next) {
+  }
+  else
+  {
+    for (pcb2 = udp_pcbs; pcb2 != NULL; pcb2 = pcb2->next)
+    {
       /* find pcb in udp_pcbs list */
-      if (pcb2->next != NULL && pcb2->next == pcb) {
+      if (pcb2->next != NULL && pcb2->next == pcb)
+      {
         /* remove pcb from list */
         pcb2->next = pcb->next;
         break;
@@ -1223,7 +1340,8 @@ udp_new(void)
 
   pcb = (struct udp_pcb *)memp_malloc(MEMP_UDP_PCB);
   /* could allocate UDP PCB? */
-  if (pcb != NULL) {
+  if (pcb != NULL)
+  {
     /* UDP Lite: by initializing to all zeroes, chksum_len is set to 0
      * which means checksum is generated over the whole datagram per default
      * (recommended as default by RFC 3828). */
@@ -1260,8 +1378,9 @@ udp_new_ip_type(u8_t type)
 
   pcb = udp_new();
 #if LWIP_IPV4 && LWIP_IPV6
-  if (pcb != NULL) {
-    IP_SET_TYPE_VAL(pcb->local_ip,  type);
+  if (pcb != NULL)
+  {
+    IP_SET_TYPE_VAL(pcb->local_ip, type);
     IP_SET_TYPE_VAL(pcb->remote_ip, type);
   }
 #else
@@ -1279,10 +1398,13 @@ void udp_netif_ip_addr_changed(const ip_addr_t *old_addr, const ip_addr_t *new_a
 {
   struct udp_pcb *upcb;
 
-  if (!ip_addr_isany(old_addr) && !ip_addr_isany(new_addr)) {
-    for (upcb = udp_pcbs; upcb != NULL; upcb = upcb->next) {
+  if (!ip_addr_isany(old_addr) && !ip_addr_isany(new_addr))
+  {
+    for (upcb = udp_pcbs; upcb != NULL; upcb = upcb->next)
+    {
       /* PCB bound to current local interface address? */
-      if (ip_addr_cmp(&upcb->local_ip, old_addr)) {
+      if (ip_addr_cmp(&upcb->local_ip, old_addr))
+      {
         /* The PCB is bound to the old ipaddr and
          * is set to bound to the new one instead */
         ip_addr_copy(upcb->local_ip, *new_addr);
@@ -1297,15 +1419,14 @@ void udp_netif_ip_addr_changed(const ip_addr_t *old_addr, const ip_addr_t *new_a
  *
  * @param udphdr pointer to the udp header in memory.
  */
-void
-udp_debug_print(struct udp_hdr *udphdr)
+void udp_debug_print(struct udp_hdr *udphdr)
 {
   LWIP_DEBUGF(UDP_DEBUG, ("UDP header:\n"));
   LWIP_DEBUGF(UDP_DEBUG, ("+-------------------------------+\n"));
-  LWIP_DEBUGF(UDP_DEBUG, ("|     %5"U16_F"     |     %5"U16_F"     | (src port, dest port)\n",
+  LWIP_DEBUGF(UDP_DEBUG, ("|     %5" U16_F "     |     %5" U16_F "     | (src port, dest port)\n",
                           lwip_ntohs(udphdr->src), lwip_ntohs(udphdr->dest)));
   LWIP_DEBUGF(UDP_DEBUG, ("+-------------------------------+\n"));
-  LWIP_DEBUGF(UDP_DEBUG, ("|     %5"U16_F"     |     0x%04"X16_F"    | (len, chksum)\n",
+  LWIP_DEBUGF(UDP_DEBUG, ("|     %5" U16_F "     |     0x%04" X16_F "    | (len, chksum)\n",
                           lwip_ntohs(udphdr->len), lwip_ntohs(udphdr->chksum)));
   LWIP_DEBUGF(UDP_DEBUG, ("+-------------------------------+\n"));
 }

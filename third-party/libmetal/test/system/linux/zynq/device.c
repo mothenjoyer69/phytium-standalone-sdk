@@ -21,7 +21,8 @@ static int device(void)
 		return error;
 
 	io = metal_device_io_region(device, 0);
-	if (!io) {
+	if (!io)
+	{
 		metal_device_close(device);
 		return -ENODEV;
 	}

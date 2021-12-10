@@ -27,9 +27,9 @@
 #define CNTV_CTL_IMASK (1 << 1)	  /* Timer interrupt mask bit */
 #define CNTV_CTL_ISTATUS (1 << 2) /* The status of the timer interrupt. This bit is read-only */
 
-//
-// AArch64 SPSR
-//
+/*
+ * AArch64 SPSR
+*/
 #define AARCH64_SPSR_EL3h 0b1101
 #define AARCH64_SPSR_EL3t 0b1100
 #define AARCH64_SPSR_EL2h 0b1001
@@ -49,9 +49,9 @@
 #define AARCH64_SPSR_Z (1 << 30)
 #define AARCH64_SPSR_N (1 << 31)
 
-//
-// Multiprocessor Affinity Register
-//
+/*
+* Multiprocessor Affinity Register
+*/
 #define MPIDR_EL1_AFF3_LSB 32
 #define MPIDR_EL1_U (1 << 30)
 #define MPIDR_EL1_MT (1 << 24)
@@ -60,17 +60,17 @@
 #define MPIDR_EL1_AFF0_LSB 0
 #define MPIDR_EL1_AFF_WIDTH 8
 
-//
-// Data Cache Zero ID Register
-//
+/*
+* Data Cache Zero ID Register
+*/
 #define DCZID_EL0_BS_LSB 0
 #define DCZID_EL0_BS_WIDTH 4
 #define DCZID_EL0_DZP_LSB 5
 #define DCZID_EL0_DZP (1 << 5)
 
-//
-// System Control Register
-//
+/*
+* System Control Register
+*/
 #define SCTLR_EL1_UCI (1 << 26)
 #define SCTLR_ELx_EE (1 << 25)
 #define SCTLR_EL1_E0E (1 << 24)
@@ -91,22 +91,22 @@
 #define SCTLR_ELx_A (1 << 1)
 #define SCTLR_ELx_M (1 << 0)
 
-//
-// Architectural Feature Access Control Register
-//
+/*
+* Architectural Feature Access Control Register
+*/
 #define CPACR_EL1_TTA (1 << 28)
 #define CPACR_EL1_FPEN (3 << 20)
 
-//
-// Architectural Feature Trap Register
-//
+/*
+* Architectural Feature Trap Register
+*/
 #define CPTR_ELx_TCPAC (1 << 31)
 #define CPTR_ELx_TTA (1 << 20)
 #define CPTR_ELx_TFP (1 << 10)
 
-//
-// Secure Configuration Register
-//
+/*
+* Secure Configuration Register
+*/
 #define SCR_EL3_TWE (1 << 13)
 #define SCR_EL3_TWI (1 << 12)
 #define SCR_EL3_ST (1 << 11)
@@ -119,9 +119,9 @@
 #define SCR_EL3_IRQ (1 << 1)
 #define SCR_EL3_NS (1 << 0)
 
-//
-// Hypervisor Configuration Register
-//
+/*
+* Hypervisor Configuration Register
+*/
 #define HCR_EL2_ID (1 << 33)
 #define HCR_EL2_CD (1 << 32)
 #define HCR_EL2_RW (1 << 31)
@@ -145,16 +145,50 @@
 
 #define GET_EL(_mode) (((_mode) >> MODE_EL_SHIFT) & MODE_EL_MASK)
 
+/* pseudo assembler instructions */
+#define MFCPSR() (            \
+	{                         \
+		u32 rval = 0U;        \
+		__asm__ __volatile__( \
+			"mrs	%0, DAIF\n"  \
+			: "=r"(rval));    \
+		rval;                 \
+	})
+
+#define MTCPSR(v) __asm__ __volatile__( \
+	"msr	DAIF,%0\n"                     \
+	:                                   \
+	: "r"(v)                            \
+	: "cc")
+
+#define CPSIEI() __asm__ __volatile__("cpsie	i\n")
+#define CPSIDI() __asm__ __volatile__("cpsid	i\n")
+
+#define CPSIEF() __asm__ __volatile__("cpsie	f\n")
+#define CPSIDF() __asm__ __volatile__("cpsid	f\n")
+
 /* memory synchronization operations */
 
 /* Instruction Synchronization Barrier */
-#define ISB() __asm__ __volatile__("isb sy")
+#define ISB_SY() __asm__ __volatile__("isb sy")
+#define ISB() __asm__ __volatile__("isb" \
+								   :     \
+								   :     \
+								   : "memory")
 
 /* Data Synchronization Barrier */
-#define DSB() __asm__ __volatile__("dsb sy")
+#define DSB_SY() __asm__ __volatile__("dsb sy")
+#define DSB() __asm__ __volatile__("dsb sy" \
+								   :     \
+								   :     \
+								   : "memory")
 
 /* Data Memory Barrier */
-#define DMB() __asm__ __volatile__("dmb sy")
+#define DMB_SY() __asm__ __volatile__("dmb sy")
+#define DMB() __asm__ __volatile__("dmb" \
+								   :     \
+								   :     \
+								   : "memory")
 
 /* Wait For Interrupt */
 #define wfi() asm volatile("wfi" \
@@ -163,7 +197,7 @@
 						   : "memory")
 
 /* Count leading zeroes (clz) */
-#define clz(arg) (            \
+#define CLZ(arg) (            \
 	{                         \
 		uint32_t rval;        \
 		__asm__ __volatile__( \
@@ -193,7 +227,15 @@
 							 : "=r"(val));  \
 		val;                                \
 	})
-#define AARCH64_WRITE_SYSREG(reg, val) __asm__ __volatile__("msr " #reg ", %0\n\tdsb sy\n\tisb" ::"r"(val));
+
+
+#define AARCH64_WRITE_SYSREG(reg, val) __asm__ __volatile__("msr " #reg ",%0" \
+											:                 \
+											: "r"(val))
+
+
+#define AARCH64_ZERO_SYSREG(reg) __asm__ volatile("msr " #reg " ,xzr" :: \
+													  : "memory")
 
 /* PSTATE and special purpose register access functions */
 uint32_t raw_read_current_el(void);

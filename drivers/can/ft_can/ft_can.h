@@ -175,8 +175,8 @@ FError FCanSetHandler(FCan *instance_p, u32 handler_type, void *irq_callback_fun
  * @return {*}
  */
 FError FCanSetTiming(FCan *instance_p,
-                         struct FCanBittiming *bittiming_arb_p,
-                         struct FCanBittiming *bittiming_data_p);
+                     struct FCanBittiming *bittiming_arb_p,
+                     struct FCanBittiming *bittiming_data_p);
 
 /**
  * @name:   FCanIntrHandler

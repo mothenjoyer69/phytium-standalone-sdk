@@ -17,42 +17,38 @@
 
 #include "sdmmc_common.h"
 
-static const char* TAG = "sdmmc_init";
+static const char *TAG = "sdmmc_init";
 
-#define SDMMC_INIT_STEP(condition, function) \
-    do { \
-        if ((condition)) { \
-            sdmmc_err_t err = (function)(card); \
-            if (err != SDMMC_OK) { \
+#define SDMMC_INIT_STEP(condition, function)                                       \
+    do                                                                             \
+    {                                                                              \
+        if ((condition))                                                           \
+        {                                                                          \
+            sdmmc_err_t err = (function)(card);                                    \
+            if (err != SDMMC_OK)                                                   \
+            {                                                                      \
                 SDMMC_LOGD(TAG, "%s: %s returned 0x%x", __func__, #function, err); \
-                return err; \
-            } \
-        } \
-    } while(0);
+                return err;                                                        \
+            }                                                                      \
+        }                                                                          \
+    } while (0);
 
-
-sdmmc_err_t sdmmc_card_init(const sdmmc_host_t* config, sdmmc_card_t* card)
+sdmmc_err_t sdmmc_card_init(const sdmmc_host_t *config, sdmmc_card_t *card)
 {
     memset(card, 0, sizeof(*card));
     memcpy(&card->host, config, sizeof(*config));
     const bool is_spi = host_is_spi(card);
     const bool always = true;
-    const bool io_supported = host_support_sdio(card); //true;  
+    const bool io_supported = host_support_sdio(card); //true;
 
     /* Check if host flags are compatible with slot configuration. */
     SDMMC_INIT_STEP(!is_spi, sdmmc_fix_host_flags);
 
-    SDMMC_LOGI(TAG, "io reset");
-
     /* Reset SDIO (CMD52, RES) before re-initializing IO (CMD5). */
     SDMMC_INIT_STEP(io_supported, sdmmc_io_reset);
 
-    SDMMC_LOGI(TAG, "go idle");
-
     /* GO_IDLE_STATE (CMD0) command resets the card */
     SDMMC_INIT_STEP(always, sdmmc_send_cmd_go_idle_state);
-
-    SDMMC_LOGI(TAG, "if cond");
 
     /* SEND_IF_COND (CMD8) command is used to identify SDHC/SDXC cards. */
     SDMMC_INIT_STEP(always, sdmmc_init_sd_if_cond);
@@ -64,7 +60,7 @@ sdmmc_err_t sdmmc_card_init(const sdmmc_host_t* config, sdmmc_card_t* card)
        assert card as memory */
     const bool is_mem = io_supported ? card->is_mem : true;
     /* if not support io, assert sdio not support */
-    const bool is_sdio = io_supported ? !is_mem : false; 
+    const bool is_sdio = io_supported ? !is_mem : false;
 
     if (!io_supported)
         card->is_mem = 1; /* assert card as memory card when io not support */
@@ -79,7 +75,8 @@ sdmmc_err_t sdmmc_card_init(const sdmmc_host_t* config, sdmmc_card_t* card)
     const bool is_sdmem = is_mem && !is_mmc;
 
     SDMMC_LOGD(TAG, "%s: card type is %s", __func__,
-            is_sdio ? "SDIO" : is_mmc ? "MMC" : "SD");
+               is_sdio ? "SDIO" : is_mmc ? "MMC"
+                                         : "SD");
 
     /* Read the contents of CID register*/
     SDMMC_INIT_STEP(is_mem, sdmmc_init_cid);
@@ -121,20 +118,20 @@ sdmmc_err_t sdmmc_card_init(const sdmmc_host_t* config, sdmmc_card_t* card)
     SDMMC_INIT_STEP(always, sdmmc_init_card_hs_mode);
 
     /* Set bus width. One call for every kind of card, then one for the host */
-    // if (!is_spi) {
-    //     SDMMC_INIT_STEP(is_sdmem, sdmmc_init_sd_bus_width);
-    //     SDMMC_INIT_STEP(is_sdio, sdmmc_init_io_bus_width);
-    //     SDMMC_INIT_STEP(is_mmc, sdmmc_init_mmc_bus_width);
-    //     SDMMC_INIT_STEP(always, sdmmc_init_host_bus_width);
-    // }
+    if (!is_spi) {
+        SDMMC_INIT_STEP(is_sdmem, sdmmc_init_sd_bus_width);
+        SDMMC_INIT_STEP(is_sdio, sdmmc_init_io_bus_width);
+        SDMMC_INIT_STEP(is_mmc, sdmmc_init_mmc_bus_width);
+        SDMMC_INIT_STEP(always, sdmmc_init_host_bus_width);
+    }
 
-    // /* Switch to the host to use card->max_freq_khz frequency. */
-    // SDMMC_INIT_STEP(always, sdmmc_init_host_frequency);
+    /* Switch to the host to use card->max_freq_khz frequency. */
+    SDMMC_INIT_STEP(always, sdmmc_init_host_frequency);
 
-    // /* Sanity check after switching the bus mode and frequency */
-    // SDMMC_INIT_STEP(is_sdmem, sdmmc_check_scr);
-    // /* TODO: this is CMD line only, add data checks for eMMC */
-    // SDMMC_INIT_STEP(is_mmc, sdmmc_init_mmc_check_csd);
+    /* Sanity check after switching the bus mode and frequency */
+    //SDMMC_INIT_STEP(is_sdmem, sdmmc_check_scr);
+    /* TODO: this is CMD line only, add data checks for eMMC */
+    SDMMC_INIT_STEP(is_mmc, sdmmc_init_mmc_check_csd);
     /* TODO: add similar checks for SDIO */
 
     return SDMMC_OK;

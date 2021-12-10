@@ -436,7 +436,7 @@ Some optional warnings can be controlled via environment variables:
 
   - KCONFIG_WARN_UNDEF: If set to 'y', warnings will be generated for all
     references to undefined symbols within Kconfig files. The only gotcha is
-    that all hex literals must be prefixed with "0x" or "0X", to make it
+    that all hex literals must be prefixed with "0x" or "0x", to make it
     possible to distinguish them from symbol references.
 
     Some projects (e.g. the Linux kernel) use multiple Kconfig trees with many
@@ -1492,7 +1492,7 @@ class Kconfig(object):
 
             else:  # sym.orig_type in _INT_HEX:
                 if sym.orig_type is HEX and \
-                   not val.startswith(("0x", "0X")):
+                   not val.startswith(("0x", "0x")):
                     val = "0x" + val
 
                 add("#define {}{} {}\n"
@@ -3931,14 +3931,14 @@ class Kconfig(object):
             # Internally, all operands in Kconfig are symbols, only undefined symbols
             # (which numbers usually are) get their name as their value.
             #
-            # Only hex numbers that start with 0x/0X are classified as numbers.
+            # Only hex numbers that start with 0x/0x are classified as numbers.
             # Otherwise, symbols whose names happen to contain only the letters A-F
             # would trigger false positives.
 
             try:
                 int(s)
             except ValueError:
-                if not s.startswith(("0x", "0X")):
+                if not s.startswith(("0x", "0x")):
                     return False
 
                 try:

@@ -4,10 +4,26 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  */
-#ifndef MMU_H_
-#define MMU_H_
 
+#ifndef ARMV8_MMU_H
+#define ARMV8_MMU_H
+
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+	/***************************** Include Files *********************************/
+
+#include "f_printk.h"
 #include "ft_types.h"
+
+/************************** Constant Definitions *****************************/
+
+/************************** Variable Definitions *****************************/
+
+/***************** Macros (Inline Functions) Definitions *********************/
+
+/* 对外提供接口 */
 
 /* Following Memory types supported through MAIR encodings can be passed
  * by user through "attrs"(attributes) field of specified memory region.
@@ -21,12 +37,14 @@
 #define MT_DEVICE_GRE 2U
 #define MT_NORMAL_NC 3U
 #define MT_NORMAL 4U
+#define MT_NORMAL_WT 5U
 
 #define MEMORY_ATTRIBUTES ((0x00 << (MT_DEVICE_nGnRnE * 8)) | \
 						   (0x04 << (MT_DEVICE_nGnRE * 8)) |  \
 						   (0x0c << (MT_DEVICE_GRE * 8)) |    \
 						   (0x44 << (MT_NORMAL_NC * 8)) |     \
-						   (0xffUL << (MT_NORMAL * 8)))
+						   (0xffUL << (MT_NORMAL * 8)) |      \
+						   (0xbbUL << (MT_NORMAL_WT * 8)))
 
 /* More flags from user's perpective are supported using remaining bits
  * of "attrs" field, i.e. attrs[31:3], underlying code will take care
@@ -35,25 +53,44 @@
  * current usage of attrs[31:3] is:
  * attrs[3] : Access Permissions
  * attrs[4] : Memory access from secure/ns state
- * attrs[5] : Execute Permissions
+ * attrs[5] : Execute Permissions privileged mode (PXN)
+ * attrs[6] : Execute Permissions unprivileged mode (UXN)
+ * attrs[7] : Mirror RO/RW permissions to EL0
+ * attrs[8] : Overwrite existing mapping if any
  *
  */
 #define MT_PERM_SHIFT 3U
 #define MT_SEC_SHIFT 4U
-#define MT_EXECUTE_SHIFT 5U
+#define MT_P_EXECUTE_SHIFT 5U
+#define MT_U_EXECUTE_SHIFT 6U
+#define MT_RW_AP_SHIFT 7U
+#define MT_NO_OVERWRITE_SHIFT 8U
 
 #define MT_RO (0U << MT_PERM_SHIFT)
 #define MT_RW (1U << MT_PERM_SHIFT)
 
+#define MT_RW_AP_ELX (1U << MT_RW_AP_SHIFT)
+#define MT_RW_AP_EL_HIGHER (0U << MT_RW_AP_SHIFT)
+
 #define MT_SECURE (0U << MT_SEC_SHIFT)
 #define MT_NS (1U << MT_SEC_SHIFT)
 
-#define MT_EXECUTE (0U << MT_EXECUTE_SHIFT)
-#define MT_EXECUTE_NEVER (1U << MT_EXECUTE_SHIFT)
+#define MT_P_EXECUTE (0U << MT_P_EXECUTE_SHIFT)
+#define MT_P_EXECUTE_NEVER (1U << MT_P_EXECUTE_SHIFT)
 
-/* Some compound attributes for most common usages */
-#define MT_CODE (MT_NORMAL | MT_RO | MT_EXECUTE)
-#define MT_RODATA (MT_NORMAL | MT_RO | MT_EXECUTE_NEVER)
+#define MT_U_EXECUTE (0U << MT_U_EXECUTE_SHIFT)
+#define MT_U_EXECUTE_NEVER (1U << MT_U_EXECUTE_SHIFT)
+
+#define MT_NO_OVERWRITE (1U << MT_NO_OVERWRITE_SHIFT)
+
+#define MT_P_RW_U_RW (MT_RW | MT_RW_AP_ELX | MT_P_EXECUTE_NEVER | MT_U_EXECUTE_NEVER)
+#define MT_P_RW_U_NA (MT_RW | MT_RW_AP_EL_HIGHER | MT_P_EXECUTE_NEVER | MT_U_EXECUTE_NEVER)
+#define MT_P_RO_U_RO (MT_RO | MT_RW_AP_ELX | MT_P_EXECUTE_NEVER | MT_U_EXECUTE_NEVER)
+#define MT_P_RO_U_NA (MT_RO | MT_RW_AP_EL_HIGHER | MT_P_EXECUTE_NEVER | MT_U_EXECUTE_NEVER)
+#define MT_P_RO_U_RX (MT_RO | MT_RW_AP_ELX | MT_P_EXECUTE_NEVER | MT_U_EXECUTE)
+#define MT_P_RX_U_RX (MT_RO | MT_RW_AP_ELX | MT_P_EXECUTE | MT_U_EXECUTE)
+#define MT_P_RX_U_NA (MT_RO | MT_RW_AP_EL_HIGHER | MT_P_EXECUTE | MT_U_EXECUTE_NEVER)
+
 
 /*
  * PTE descriptor can be Block descriptor or Table descriptor
@@ -70,6 +107,8 @@
  */
 #define PTE_BLOCK_DESC_MEMTYPE(x) (x << 2)
 #define PTE_BLOCK_DESC_NS (1ULL << 5)
+#define PTE_BLOCK_DESC_AP_ELx (1ULL << 6)
+#define PTE_BLOCK_DESC_AP_EL_HIGHER (0ULL << 6)
 #define PTE_BLOCK_DESC_AP_RO (1ULL << 7)
 #define PTE_BLOCK_DESC_AP_RW (0ULL << 7)
 #define PTE_BLOCK_DESC_NON_SHARE (0ULL << 8)
@@ -80,66 +119,7 @@
 #define PTE_BLOCK_DESC_PXN (1ULL << 53)
 #define PTE_BLOCK_DESC_UXN (1ULL << 54)
 
-/*
- * TCR definitions.
- */
-#define TCR_EL1_IPS_SHIFT 32U
-#define TCR_EL2_PS_SHIFT 16U
-#define TCR_EL3_PS_SHIFT 16U
-
-#define TCR_T0SZ_SHIFT 0U
-#define TCR_T0SZ(x) ((64 - (x)) << TCR_T0SZ_SHIFT)
-
-#define TCR_IRGN_NC (0ULL << 8)
-#define TCR_IRGN_WBWA (1ULL << 8)
-#define TCR_IRGN_WT (2ULL << 8)
-#define TCR_IRGN_WBNWA (3ULL << 8)
-#define TCR_IRGN_MASK (3ULL << 8)
-#define TCR_ORGN_NC (0ULL << 10)
-#define TCR_ORGN_WBWA (1ULL << 10)
-#define TCR_ORGN_WT (2ULL << 10)
-#define TCR_ORGN_WBNWA (3ULL << 10)
-#define TCR_ORGN_MASK (3ULL << 10)
-#define TCR_SHARED_NON (0ULL << 12)
-#define TCR_SHARED_OUTER (2ULL << 12)
-#define TCR_SHARED_INNER (3ULL << 12)
-#define TCR_TG0_4K (0ULL << 14)
-#define TCR_TG0_64K (1ULL << 14)
-#define TCR_TG0_16K (2ULL << 14)
-#define TCR_EPD1_DISABLE (1ULL << 23)
-
-#define TCR_PS_BITS_4GB 0x0ULL
-#define TCR_PS_BITS_64GB 0x1ULL
-#define TCR_PS_BITS_1TB 0x2ULL
-#define TCR_PS_BITS_4TB 0x3ULL
-#define TCR_PS_BITS_16TB 0x4ULL
-#define TCR_PS_BITS_256TB 0x5ULL
-
-/* Region definition data structure */
-struct arm_mmu_region
-{
-	/* Region Base Physical Address */
-	u64 base_pa;
-	/* Region Base Virtual Address */
-	u64 base_va;
-	/* Region size */
-	u64 size;
-	/* Region Name */
-	const char *name;
-	/* Region Attributes */
-	unsigned int attrs;
-};
-
-/* MMU configuration data structure */
-struct arm_mmu_config
-{
-	/* Number of regions */
-	uint32_t num_regions;
-	/* Regions */
-	const struct arm_mmu_region *mmu_regions;
-};
-
-/* Convenience macros to represent the ARMv8-A-specific
+	/* Convenience macros to represent the ARMv8-A-specific
  * configuration for memory access permission and
  * cache-ability attribution.
  */
@@ -156,6 +136,20 @@ struct arm_mmu_config
 #define MMU_REGION_FLAT_ENTRY(name, adr, sz, attrs) \
 	MMU_REGION_ENTRY(name, adr, adr, sz, attrs)
 
+/*  模块内配置 */
+#define CONFIG_MMU_PAGE_SIZE 0x1000
+
+/* Set below flag to get debug prints */
+#define MMU_DEBUG_PRINTS 0
+
+#if MMU_DEBUG_PRINTS
+/* To dump page table entries while filling them, set DUMP_PTE macro */
+#define DUMP_PTE 1
+#define MMU_DEBUG(fmt, ...) f_printk(fmt, ##__VA_ARGS__)
+#else
+#define MMU_DEBUG(...)
+#endif
+
 #define ARRAY_SIZE(array) \
 	((long)((sizeof(array) / sizeof((array)[0]))))
 
@@ -164,13 +158,45 @@ struct arm_mmu_config
 #define MB(x) (KB(x) << 10)
 #define GB(x) (MB(x) << 10)
 
-/* Reference to the MMU configuration.
+	/**************************** Type Definitions *******************************/
+
+	/* Region definition data structure */
+	struct ArmMmuRegion
+	{
+		/* Region Base Physical Address */
+		uintptr_t base_pa;
+		/* Region Base Virtual Address */
+		uintptr_t base_va;
+		/* Region size */
+		size_t size;
+		/* Region Name */
+		const char *name;
+		/* Region Attributes */
+		uint32_t attrs;
+	};
+
+	/* MMU configuration data structure */
+	struct ArmMmuConfig
+	{
+		/* Number of regions */
+		unsigned int num_regions;
+		/* Regions */
+		const struct ArmMmuRegion *mmu_regions;
+	};
+
+	struct ArmMmuPtables
+	{
+		uint64_t *base_xlat_table;
+	};
+
+	/* Reference to the MMU configuration.
  *
  * This struct is defined and populated for each SoC (in the SoC definition),
  * and holds the build-time configuration information for the fixed MMU
  * regions enabled during kernel initialization.
  */
+	extern const struct ArmMmuConfig mmu_config;
 
-int MmuInit();
+	void MmuInit(void);
 
-#endif /* MMU_H_ */
+#endif

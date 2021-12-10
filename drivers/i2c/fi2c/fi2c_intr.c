@@ -27,9 +27,9 @@
 
 /***************** Macros (Inline Functions) Definitions *********************/
 #define FI2C_DEBUG_TAG "I2C"
-#define FI2C_ERROR(format, ...)   FT_DEBUG_PRINT_E(FI2C_DEBUG_TAG, format, ##__VA_ARGS__)
-#define FI2C_INFO(format, ...)    FT_DEBUG_PRINT_I(FI2C_DEBUG_TAG, format, ##__VA_ARGS__)
-#define FI2C_DEBUG(format, ...)   FT_DEBUG_PRINT_D(FI2C_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FI2C_ERROR(format, ...) FT_DEBUG_PRINT_E(FI2C_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FI2C_INFO(format, ...) FT_DEBUG_PRINT_I(FI2C_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FI2C_DEBUG(format, ...) FT_DEBUG_PRINT_D(FI2C_DEBUG_TAG, format, ##__VA_ARGS__)
 
 /************************** Function Prototypes ******************************/
 static inline void FI2cMasterCallEvtHandler(FI2c *instance_p, u32 evt, void *para)
@@ -60,13 +60,13 @@ static inline void FI2cSlaveCallEvtHandler(FI2c *instance_p, u32 evt, void *para
 /*****************************************************************************/
 static void FI2cStubHandler(void *instance_p, void *param)
 {
-	FT_ASSERTVOID(instance_p);
-	FI2c *instance = (FI2c *)(instance_p);
-	uintptr base_addr = instance->config.base_addr;
+    FT_ASSERTVOID(instance_p);
+    FI2c *instance = (FI2c *)(instance_p);
+    uintptr base_addr = instance->config.base_addr;
 
-	FI2C_INFO("id: %d ,intr cause: 0x%x", 
-				instance->config.instance_id,
-				FI2C_READ_INTR_STAT(base_addr));
+    FI2C_INFO("id: %d ,intr cause: 0x%x",
+              instance->config.instance_id,
+              FI2C_READ_INTR_STAT(base_addr));
 }
 
 /**
@@ -115,7 +115,7 @@ static void FI2cMasterIntrHandler(s32 vector, void *param)
         return;
     }
 
-    return;    
+    return;
 }
 
 /**
@@ -140,7 +140,7 @@ void FI2cMasterRegisterIntrruptHandler(FI2c *instance_p, u32 evt, FI2cEvtHandler
  */
 FError FI2cMasterSetupIntrrupt(FI2c *instance_p)
 {
-	FT_ASSERTZERONUM(instance_p);
+    FT_ASSERTZERONUM(instance_p);
     FI2cConfig *config_p = &instance_p->config;
     uintptr base_addr = config_p->base_addr;
     u32 evt;
@@ -159,15 +159,15 @@ FError FI2cMasterSetupIntrrupt(FI2c *instance_p)
     }
 
     /* disable all i2c irq */
-	FI2C_CLEAR_INTR_STATUS(base_addr);
+    FI2C_CLEAR_INTR_STATUS(base_addr);
 
-	/* umask i2c irq */
+    /* umask i2c irq */
     InterruptSetPriority(config_p->irq_num, config_p->irq_prority);
 
     /* register intr callback */
-    InterruptInstall(config_p->irq_num, 
-                     FI2cMasterIntrHandler, 
-                     instance_p, 
+    InterruptInstall(config_p->irq_num,
+                     FI2cMasterIntrHandler,
+                     instance_p,
                      NULL);
 
     for (evt = FI2C_EVT_MASTER_TRANS_ABORTED; evt < FI2C_MASTER_INTR_EVT_NUM; evt++)
@@ -217,7 +217,7 @@ static void FI2cSlaveIntrHandler(s32 vector, void *param)
     {
         FI2cSlaveCallEvtHandler(instance_p, FI2C_EVT_SLAVE_WRITE_REQUESTED, &val);
     }
-    
+
     if (stat & FI2C_INTR_RD_REQ)
     {
         if (slave_active)
@@ -225,7 +225,7 @@ static void FI2cSlaveIntrHandler(s32 vector, void *param)
             if (stat & FI2C_INTR_RX_FULL)
             {
                 val = FI2C_READ_DATA(base_addr);
-                FI2cSlaveCallEvtHandler(instance_p, 
+                FI2cSlaveCallEvtHandler(instance_p,
                                         FI2C_EVT_SLAVE_WRITE_RECEIVED,
                                         &val);
                 FI2C_READ_REG32(base_addr, FI2C_CLR_RD_REQ_OFFSET);
@@ -235,12 +235,12 @@ static void FI2cSlaveIntrHandler(s32 vector, void *param)
             {
                 FI2C_READ_REG32(base_addr, FI2C_CLR_RD_REQ_OFFSET);
                 FI2C_READ_REG32(base_addr, FI2C_CLR_RX_UNDER_OFFSET);
-                stat = FI2cClearIntrBits(base_addr, &last_err);               
+                stat = FI2cClearIntrBits(base_addr, &last_err);
             }
 
             FI2cSlaveCallEvtHandler(instance_p, FI2C_EVT_SLAVE_READ_REQUESTED, &val);
             reg_val = val;
-            FI2C_WRITE_DATA(base_addr, reg_val);                     
+            FI2C_WRITE_DATA(base_addr, reg_val);
         }
     }
 
@@ -260,7 +260,7 @@ static void FI2cSlaveIntrHandler(s32 vector, void *param)
     else
     {
         FI2cSlaveCallEvtHandler(instance_p, FI2C_EVT_SLAVE_STOP, &val);
-        stat = FI2cClearIntrBits(base_addr, &last_err);  
+        stat = FI2cClearIntrBits(base_addr, &last_err);
     }
 
     return;
@@ -288,9 +288,9 @@ void FI2cSlaveRegisterIntrruptHandler(FI2c *instance_p, u32 evt, FI2cEvtHandler 
  */
 FError FI2cSlaveSetupIntrrupt(FI2c *instance_p)
 {
-	FT_ASSERTZERONUM(instance_p);
+    FT_ASSERTZERONUM(instance_p);
     FI2cConfig *config_p = &instance_p->config;
-    uintptr base_addr =config_p->base_addr;
+    uintptr base_addr = config_p->base_addr;
     u32 evt;
     u32 mask;
 
@@ -307,16 +307,16 @@ FError FI2cSlaveSetupIntrrupt(FI2c *instance_p)
     }
 
     /* disable all i2c irq */
-	FI2C_CLEAR_INTR_STATUS(base_addr);
+    FI2C_CLEAR_INTR_STATUS(base_addr);
 
-	/* umask i2c irq */
+    /* umask i2c irq */
     InterruptSetPriority(config_p->irq_num, config_p->irq_prority);
 
     /* register intr callback */
-    InterruptInstall(config_p->irq_num, 
-                     FI2cSlaveIntrHandler, 
-                     instance_p, 
-                     NULL);  
+    InterruptInstall(config_p->irq_num,
+                     FI2cSlaveIntrHandler,
+                     instance_p,
+                     NULL);
 
     for (evt = FI2C_EVT_SLAVE_READ_REQUESTED; evt < FI2C_SLAVE_INTR_EVT_NUM; evt++)
     {
@@ -325,9 +325,9 @@ FError FI2cSlaveSetupIntrrupt(FI2c *instance_p)
 
     mask = FI2C_GET_INTRRUPT_MASK(base_addr);
     mask |= (FI2C_INTR_RX_FULL | FI2C_INTR_STOP_DET |
-             FI2C_INTR_RD_REQ  | FI2C_INTR_RX_DONE  |
+             FI2C_INTR_RD_REQ | FI2C_INTR_RX_DONE |
              FI2C_INTR_RX_UNDER | FI2C_INTR_TX_ABRT |
-             FI2C_INTR_START_DET );
+             FI2C_INTR_START_DET);
     FI2C_SET_INTRRUPT_MASK(base_addr, mask);
 
     /* enable irq */

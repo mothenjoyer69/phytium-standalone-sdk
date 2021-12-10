@@ -1,16 +1,16 @@
 
 menu "Eth Configuration"
-    config ENABLE_F_XMAC
+    config ENABLE_FXMAC
         bool
-        prompt "Use F_XMAC"
+        prompt "Use FXMAC"
         default n
-        
-    config ENABLE_F_GMAC
+    
+    config ENABLE_FGMAC
         bool
-        prompt "Use F_GMAC"
+        prompt "Use FGMAC"
         default n   
 
-    if  ENABLE_F_GMAC
-        source "$(STANDALONE_DIR)/drivers/eth/f_gmac/Kconfig"
+    if  ENABLE_FGMAC
+        source "$(STANDALONE_DIR)/drivers/eth/fgmac/Kconfig"
     endif
 endmenu

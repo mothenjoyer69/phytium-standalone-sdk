@@ -21,3 +21,11 @@ endmenu
 menu "Third-Party Configuration"
     source "$(STANDALONE_DIR)/third-party/Kconfig"
 endmenu
+
+menu "PC Console Configuration"
+source "$(STANDALONE_DIR)/tools/console/Kconfig"
+endmenu
+
+menu "Tests Configuration"
+source "$(STANDALONE_DIR)/tests/Kconfig"
+endmenu

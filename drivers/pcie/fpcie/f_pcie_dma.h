@@ -21,7 +21,7 @@ extern "C"
 
 #define DMA_XFER_START (0x01 << 0)
 #define DMA_READ (0x00 << 1)
-#define DMA_WRITE (0X01 << 1)
+#define DMA_WRITE (0x01 << 1)
 
 #define DMA_CHANNEL_READ_DONE (0x01 << 0)
 #define DMA_CHANNEL_WRITE_DONE (0x01 << 1)

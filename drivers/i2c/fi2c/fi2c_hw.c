@@ -27,54 +27,54 @@
 
 typedef struct
 {
-    u32 speed_mode;    
+    u32 speed_mode;
     u32 scl_lcnt;
     u32 scl_hcnt;
     u32 sda_hold;
-}FI2cSpeedCfg; /* speed related configs */
+} FI2cSpeedCfg; /* speed related configs */
 
 typedef struct
 {
-	u32 speed;
-	u32 min_scl_hightime_ns;
-	u32 min_scl_lowtime_ns;
-	u32 def_risetime_ns;
-	u32 def_falltime_ns;    
-}FI2cSpeedModeInfo; /* speed calculation related configs */
+    u32 speed;
+    u32 min_scl_hightime_ns;
+    u32 min_scl_lowtime_ns;
+    u32 def_risetime_ns;
+    u32 def_falltime_ns;
+} FI2cSpeedModeInfo; /* speed calculation related configs */
 
 /************************** Variable Definitions *****************************/
-static const FI2cSpeedModeInfo I2C_SPEED_CFG[FI2C_SPEED_MODE_MAX] = 
-{
-	[FI2C_STANDARD_SPEED] = {
-		FI2C_SPEED_STANDARD_RATE,
-		4000,
-		4700,
-		1000,
-		300,
-	},
-	[FI2C_FAST_SPEED] = {
-		FI2C_SPEED_FAST_RATE,
-		600,
-		1300,
-		300,
-		300,
-	},
-	[FI2C_HIGH_SPEED] = {
-		FI2C_SPEED_HIGH_RATE,
-		60,
-		160,
-		120,
-		120,
-	},
+static const FI2cSpeedModeInfo I2C_SPEED_CFG[FI2C_SPEED_MODE_MAX] =
+    {
+        [FI2C_STANDARD_SPEED] = {
+            FI2C_SPEED_STANDARD_RATE,
+            4000,
+            4700,
+            1000,
+            300,
+        },
+        [FI2C_FAST_SPEED] = {
+            FI2C_SPEED_FAST_RATE,
+            600,
+            1300,
+            300,
+            300,
+        },
+        [FI2C_HIGH_SPEED] = {
+            FI2C_SPEED_HIGH_RATE,
+            60,
+            160,
+            120,
+            120,
+        },
 };
 
 /***************** Macros (Inline Functions) Definitions *********************/
 #define FI2C_DEBUG_TAG "I2C_HW"
-#define FI2C_ERROR(format, ...)   FT_DEBUG_PRINT_E(FI2C_DEBUG_TAG, format, ##__VA_ARGS__)
-#define FI2C_INFO(format, ...)    FT_DEBUG_PRINT_I(FI2C_DEBUG_TAG, format, ##__VA_ARGS__)
-#define FI2C_DEBUG(format, ...)   FT_DEBUG_PRINT_D(FI2C_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FI2C_ERROR(format, ...) FT_DEBUG_PRINT_E(FI2C_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FI2C_INFO(format, ...) FT_DEBUG_PRINT_I(FI2C_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FI2C_DEBUG(format, ...) FT_DEBUG_PRINT_D(FI2C_DEBUG_TAG, format, ##__VA_ARGS__)
 
-#define FI2C_TIMEOUT               500
+#define FI2C_TIMEOUT 500
 
 /************************** Function Prototypes ******************************/
 /**
@@ -100,7 +100,7 @@ FError FI2cSetEnable(uintptr addr, boolean enable)
     } while (0 != timeout--);
 
     FI2C_ERROR("timeout in %sabling I2C ctrl", enable ? "en" : "dis");
-    return FI2C_ERR_TIMEOUT;    
+    return FI2C_ERR_TIMEOUT;
 }
 
 /**
@@ -116,13 +116,13 @@ static FError FI2cCalcTiming(u32 bus_clk_hz, u32 spk_cnt, FI2cSpeedCfg *speed_cf
     FT_ASSERTZERONUM(speed_cfg_p);
     u32 speed_mode = speed_cfg_p->speed_mode;
     const FI2cSpeedModeInfo *info_p = &I2C_SPEED_CFG[speed_mode];
-	int fall_cnt, rise_cnt, min_t_low_cnt, min_t_high_cnt;
-	int hcnt, lcnt, period_cnt, diff, tot;
-	int sda_hold_time_ns, scl_rise_time_ns, scl_fall_time_ns;
+    int fall_cnt, rise_cnt, min_t_low_cnt, min_t_high_cnt;
+    int hcnt, lcnt, period_cnt, diff, tot;
+    int sda_hold_time_ns, scl_rise_time_ns, scl_fall_time_ns;
 
-	period_cnt = bus_clk_hz / info_p->speed;
-	scl_rise_time_ns = info_p->def_risetime_ns;
-	scl_fall_time_ns = info_p->def_falltime_ns;
+    period_cnt = bus_clk_hz / info_p->speed;
+    scl_rise_time_ns = info_p->def_risetime_ns;
+    scl_fall_time_ns = info_p->def_falltime_ns;
 
     /* convert a period to a number of IC clk cycles */
     rise_cnt = DIV_ROUND_UP(bus_clk_hz / 1000 * scl_rise_time_ns, NANO_TO_KILO);
@@ -130,47 +130,47 @@ static FError FI2cCalcTiming(u32 bus_clk_hz, u32 spk_cnt, FI2cSpeedCfg *speed_cf
     min_t_low_cnt = DIV_ROUND_UP(bus_clk_hz / 1000 * info_p->min_scl_lowtime_ns, NANO_TO_KILO);
     min_t_high_cnt = DIV_ROUND_UP(bus_clk_hz / 1000 * info_p->min_scl_hightime_ns, NANO_TO_KILO);
 
-	FI2C_INFO("i2c: mode %d, bus_clk %d, speed %d, period %d rise %d fall %d tlow %d thigh %d spk %d\n",
-                speed_mode, bus_clk_hz, info_p->speed, period_cnt, rise_cnt, fall_cnt,
-                min_t_low_cnt, min_t_high_cnt, spk_cnt);
+    FI2C_INFO("i2c: mode %d, bus_clk %d, speed %d, period %d rise %d fall %d tlow %d thigh %d spk %d\n",
+              speed_mode, bus_clk_hz, info_p->speed, period_cnt, rise_cnt, fall_cnt,
+              min_t_low_cnt, min_t_high_cnt, spk_cnt);
 
-	/*
+    /*
 	 * Back-solve for hcnt and lcnt according to the following equations:
 	 * SCL_High_time = [(HCNT + IC_*_SPKLEN + 7) * icClk] + SCL_Fall_time
 	 * SCL_Low_time = [(LCNT + 1) * icClk] - SCL_Fall_time + SCL_Rise_time
-	 */    
-	hcnt = min_t_high_cnt - fall_cnt - 7 - spk_cnt;
-	lcnt = min_t_low_cnt - rise_cnt + fall_cnt - 1;
+	 */
+    hcnt = min_t_high_cnt - fall_cnt - 7 - spk_cnt;
+    lcnt = min_t_low_cnt - rise_cnt + fall_cnt - 1;
 
-	if (hcnt < 0 || lcnt < 0) 
+    if (hcnt < 0 || lcnt < 0)
     {
-		FI2C_ERROR("i2c: bad counts. hcnt = %d lcnt = %d\n", hcnt, lcnt);
-		return FI2C_ERR_INVAL_PARM;
-	}
+        FI2C_ERROR("i2c: bad counts. hcnt = %d lcnt = %d\n", hcnt, lcnt);
+        return FI2C_ERR_INVAL_PARM;
+    }
 
-	/*
+    /*
 	 * Now add things back up to ensure the period is hit. If it is off,
 	 * split the difference and bias to lcnt for remainder
 	 */
     tot = hcnt + lcnt + 7 + spk_cnt + rise_cnt + 1;
 
-	if (tot < period_cnt) 
+    if (tot < period_cnt)
     {
-		diff = (period_cnt - tot) / 2;
-		hcnt += diff;
-		lcnt += diff;
-		tot = hcnt + lcnt + 7 + spk_cnt + rise_cnt + 1;
-		lcnt += period_cnt - tot;
-	}
+        diff = (period_cnt - tot) / 2;
+        hcnt += diff;
+        lcnt += diff;
+        tot = hcnt + lcnt + 7 + spk_cnt + rise_cnt + 1;
+        lcnt += period_cnt - tot;
+    }
 
     speed_cfg_p->scl_lcnt = lcnt;
     speed_cfg_p->scl_hcnt = hcnt;
     speed_cfg_p->sda_hold = DIV_ROUND_UP(bus_clk_hz / 1000 * 300, NANO_TO_KILO); /* Use internal default unless other value is specified */
 
-	FI2C_INFO("i2c: hcnt = %d lcnt = %d sda hold = %d\n", 
-              speed_cfg_p->scl_hcnt, 
+    FI2C_INFO("i2c: hcnt = %d lcnt = %d sda hold = %d\n",
+              speed_cfg_p->scl_hcnt,
               speed_cfg_p->scl_lcnt,
-	          speed_cfg_p->sda_hold);
+              speed_cfg_p->sda_hold);
 
     return FI2C_SUCCESS;
 }
@@ -198,9 +198,7 @@ static FError FI2cCalcSpeedCfg(uintptr addr, u32 speed, u32 bus_clk_hz, FI2cSpee
     else
         return FI2C_ERR_INVAL_PARM;
 
-    spk_cnt = (FI2C_HIGH_SPEED == speed_cfg_p->speed_mode) ? 
-                FI2C_READ_REG32(addr, FI2C_HS_SPKLEN_OFFSET) :
-                FI2C_READ_REG32(addr, FI2C_FS_SPKLEN_OFFSET);
+    spk_cnt = (FI2C_HIGH_SPEED == speed_cfg_p->speed_mode) ? FI2C_READ_REG32(addr, FI2C_HS_SPKLEN_OFFSET) : FI2C_READ_REG32(addr, FI2C_FS_SPKLEN_OFFSET);
 
     return FI2cCalcTiming(bus_clk_hz, spk_cnt, speed_cfg_p);
 }
@@ -228,27 +226,27 @@ FError FI2cSetSpeed(uintptr addr, u32 speed_rate)
     enable_status = FI2cGetEnable(addr);
 
     /* reset speed mode bits */
-    reg_val = ((FI2C_READ_REG32(addr, FI2C_CON_OFFSET))& (~FI2C_CON_SPEED_MASK));
+    reg_val = ((FI2C_READ_REG32(addr, FI2C_CON_OFFSET)) & (~FI2C_CON_SPEED_MASK));
     switch (speed_cfg.speed_mode)
     {
-        case FI2C_STANDARD_SPEED:
-            reg_val |= FI2C_CON_STD_SPEED;
-            FI2C_WRITE_REG32(addr, FI2C_SS_SCL_HCNT_OFFSET, speed_cfg.scl_hcnt);
-            FI2C_WRITE_REG32(addr, FI2C_SS_SCL_LCNT_OFFSET, speed_cfg.scl_lcnt);            
-            break;
-        case FI2C_FAST_SPEED:
-            reg_val |= FI2C_CON_FAST_SPEED;
-            FI2C_WRITE_REG32(addr, FI2C_FS_SCL_HCNT_OFFSET, speed_cfg.scl_hcnt);
-            FI2C_WRITE_REG32(addr, FI2C_FS_SCL_LCNT_OFFSET, speed_cfg.scl_lcnt);            
-            break;
-        case FI2C_HIGH_SPEED:
-            reg_val |= FI2C_CON_HIGH_SPEED;
-            FI2C_WRITE_REG32(addr, FI2C_HS_SCL_HCNT_OFFSET, speed_cfg.scl_hcnt);
-            FI2C_WRITE_REG32(addr, FI2C_HS_SCL_LCNT_OFFSET, speed_cfg.scl_lcnt);
-            break;    
-        default:
-            ret |= FI2C_ERR_INVAL_PARM;
-            break;
+    case FI2C_STANDARD_SPEED:
+        reg_val |= FI2C_CON_STD_SPEED;
+        FI2C_WRITE_REG32(addr, FI2C_SS_SCL_HCNT_OFFSET, speed_cfg.scl_hcnt);
+        FI2C_WRITE_REG32(addr, FI2C_SS_SCL_LCNT_OFFSET, speed_cfg.scl_lcnt);
+        break;
+    case FI2C_FAST_SPEED:
+        reg_val |= FI2C_CON_FAST_SPEED;
+        FI2C_WRITE_REG32(addr, FI2C_FS_SCL_HCNT_OFFSET, speed_cfg.scl_hcnt);
+        FI2C_WRITE_REG32(addr, FI2C_FS_SCL_LCNT_OFFSET, speed_cfg.scl_lcnt);
+        break;
+    case FI2C_HIGH_SPEED:
+        reg_val |= FI2C_CON_HIGH_SPEED;
+        FI2C_WRITE_REG32(addr, FI2C_HS_SCL_HCNT_OFFSET, speed_cfg.scl_hcnt);
+        FI2C_WRITE_REG32(addr, FI2C_HS_SCL_LCNT_OFFSET, speed_cfg.scl_lcnt);
+        break;
+    default:
+        ret |= FI2C_ERR_INVAL_PARM;
+        break;
     }
 
     FI2C_WRITE_REG32(addr, FI2C_CON_OFFSET, reg_val);
@@ -261,7 +259,7 @@ FError FI2cSetSpeed(uintptr addr, u32 speed_rate)
     if (FI2C_IC_ENABLE == enable_status)
     {
         ret |= FI2cSetEnable(addr, TRUE);
-    }    
+    }
 
     return ret;
 }
@@ -275,12 +273,12 @@ FError FI2cSetSpeed(uintptr addr, u32 speed_rate)
  */
 FError FI2cWaitStatus(uintptr addr, u32 stat_bit)
 {
-    u32 timeout = 0;  
+    u32 timeout = 0;
 
     /* wait until statbit was set or timeout */
     do
     {
-        fsleep_millisec(2); //wait 2 ms
+        fsleep_millisec(2); /*wait 2 ms*/
     } while (!((FI2C_READ_REG32(addr, FI2C_STATUS_OFFSET)) & stat_bit) && (FI2C_TIMEOUT > ++timeout));
 
     if (FI2C_TIMEOUT <= timeout)
@@ -289,7 +287,7 @@ FError FI2cWaitStatus(uintptr addr, u32 stat_bit)
         return FI2C_ERR_TIMEOUT;
     }
 
-    return FI2C_SUCCESS;    
+    return FI2C_SUCCESS;
 }
 
 /**
@@ -303,14 +301,14 @@ FError FI2cWaitBusBusy(uintptr addr)
     u32 timeout = FI2C_TIMEOUT;
     u32 ret = FI2C_SUCCESS;
 
-    if (((FI2C_READ_REG32(addr, FI2C_STATUS_OFFSET)) & FI2C_STATUS_MST_ACTIVITY) && 
+    if (((FI2C_READ_REG32(addr, FI2C_STATUS_OFFSET)) & FI2C_STATUS_MST_ACTIVITY) &&
         (FI2C_SUCCESS != FI2cWaitStatus(addr, FI2C_STATUS_TFE)))
     {
         ret = FI2C_ERR_TIMEOUT;
-        FI2C_ERROR("timeout when wait i2c bus busy");        
+        FI2C_ERROR("timeout when wait i2c bus busy");
     }
 
-    return ret;    
+    return ret;
 }
 
 /**
@@ -410,7 +408,7 @@ u32 FI2cClearIntrBits(uintptr addr, u32 *last_err_p)
         *last_err_p = FI2C_READ_REG32(addr, FI2C_TX_ABRT_SOURCE_OFFSET); /* read out abort sources */
         FI2C_READ_REG32(addr, FI2C_CLR_TX_ABRT_OFFSET);
     }
-        
+
     if (stat & FI2C_INTR_RX_UNDER)
         FI2C_READ_REG32(addr, FI2C_CLR_RX_UNDER_OFFSET);
 
@@ -435,5 +433,5 @@ u32 FI2cClearIntrBits(uintptr addr, u32 *last_err_p)
     if (stat & FI2C_INTR_GEN_CALL)
         FI2C_READ_REG32(addr, FI2C_CLR_GEN_CALL_OFFSET);
 
-    return stat;    
+    return stat;
 }
