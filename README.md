@@ -83,7 +83,7 @@
 
 ## 2. 快速入门
 
-- 目前支持在Windows和Linux上使用SDK，支持在x86_64和arm aarch64设备上完成交叉编译
+- 目前支持在Windows和Linux上使用SDK，支持在x86_64和ARM AARCH64设备上完成交叉编译
 
 ![windows](./doc/fig/windows.png)![linux](./doc/fig/linux.png)![输入图片说明](./doc/fig/kylin.png)
 
@@ -202,6 +202,7 @@ zhugengyu@phytium.com.cn
 
 wangxiaodong1030@phytium.com.cn
 
+liushengming1118@phytium.com.cn
 ---
 
 ## 6. 相关资源

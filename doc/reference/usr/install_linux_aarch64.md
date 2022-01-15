@@ -14,7 +14,7 @@
 
 # 1. Linux arm aarch64 SDK安装方法
 
-Linux arm aarch64下通过通过下载SDK开发工具包完成安装，运行脚本`source ./update_sdk_dev.sh`完成安装，安装前请先确认当前设备属于`Linux arm aarch64`
+Linux arm aarch64下通过通过下载SDK开发工具包完成安装，运行脚本`./setup_dev.py`完成安装，安装前请先确认当前设备属于`Linux arm aarch64`
 
 ![linux-aarch64](../../fig/is_aarch64.png)
 

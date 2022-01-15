@@ -14,7 +14,7 @@
 
 # 1. Linux x86_64 SDK安装方法
 
-Linux x86_64下通过通过下载SDK开发工具包完成安装，运行脚本`source ./update_sdk_dev.sh`完成安装，安装前请先确认当前设备属于`Linux x86_64`
+Linux x86_64下通过通过下载SDK开发工具包完成安装，运行脚本`./setup_dev.py`完成安装，安装前请先确认当前设备属于`Linux x86_64`
 
 ![linux-x86_64](../../fig/is_x86_64.png)
 
