@@ -4,8 +4,6 @@
 /* Project Configuration */
 
 #define CONFIG_TARGET_NAME "ft2004_baremetal_a32"
-#define CONFIG_WDT_FRESH
-/* CONFIG_WDT_NOFRESH is not set */
 /* end of Project Configuration */
 
 /* Platform Setting */
@@ -24,10 +22,8 @@
 /* Board Configuration */
 
 /* CONFIG_TARGET_F2000_4 is not set */
-#define CONFIG_TARGET_D2000
 /* CONFIG_TARGET_E2000Q is not set */
-/* CONFIG_TARGET_E2000D is not set */
-/* CONFIG_TARGET_E2000S is not set */
+#define CONFIG_TARGET_D2000
 /* end of Board Configuration */
 
 /* Components Configuration */
@@ -54,8 +50,6 @@
 /* CONFIG_USE_DMA is not set */
 /* CONFIG_USE_NAND is not set */
 /* CONFIG_USE_RTC is not set */
-/* CONFIG_USE_SATA is not set */
-/* CONFIG_USE_USB is not set */
 /* end of Components Configuration */
 /* end of Platform Setting */
 
@@ -97,14 +91,18 @@
 
 /* Third-Party Configuration */
 
+/* CONFIG_USE_COREMARK is not set */
 /* CONFIG_USE_LWIP is not set */
 /* CONFIG_USE_LETTER_SHELL is not set */
 /* CONFIG_USE_AMP is not set */
+/* CONFIG_USE_YAFFS2 is not set */
 /* CONFIG_USE_SDMMC_CMD is not set */
 /* CONFIG_USE_YMODEM is not set */
 /* CONFIG_USE_SFUD is not set */
 #define CONFIG_USE_BACKTRACE
 /* CONFIG_USE_FATFS is not set */
+/* CONFIG_USE_LLCBENCH is not set */
+/* CONFIG_USE_MEMPREF is not set */
 #define CONFIG_USE_TLSF
 /* end of Third-Party Configuration */
 
@@ -128,5 +126,9 @@
 #define CONFIG_UBOOT_ELF_BOOT_ADDR "0xf0000000"
 /* end of TFTP flash config */
 /* end of PC Console Configuration */
+
+/* Tests Configuration */
+
+/* end of Tests Configuration */
 
 #endif
