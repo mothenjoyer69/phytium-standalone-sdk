@@ -1,55 +1,132 @@
 /*
- * @Author: your name
- * @Date: 2021-09-03 08:52:18
- * @LastEditTime: 2021-09-03 23:39:11
- * @LastEditors: your name
- * @Description: In User Settings Edit
- * @FilePath: \phytium-standalone-sdk\board\common\_cpu.c
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
+ * 
+ * FilePath: _cpu.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-17 17:58:03
+ * Description:  This files is for 
+ * 
+ * Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
  */
+
 #include "_cpu.h"
+#include "ft_error_code.h"
 #include "parameters.h"
 
-u32 GetCpuId(void)
+FError GetCpuId(u32 *cpu_id_p)
 {
     u32 affinity = GetAffinity();
-
+    FError ret = ERR_SUCCESS ;
     switch (affinity & 0xfff)
     {
+#ifdef CORE0_AFF
     case CORE0_AFF:
-        return 0;
+        *cpu_id_p = 0 ;
+        break;
+#endif
+#ifdef CORE1_AFF
     case CORE1_AFF:
-        return 1;
+        *cpu_id_p = 1 ;
+        break;
+#endif
+#ifdef CORE2_AFF
     case CORE2_AFF:
-        return 2;
+        *cpu_id_p = 2;
+        break;
+#endif
+#ifdef CORE3_AFF
     case CORE3_AFF:
-        return 3;
+        *cpu_id_p = 3 ;
+        break;
+#endif
+#ifdef CORE4_AFF
+    case CORE4_AFF:
+        *cpu_id_p = 4 ;
+        break;
+#endif
+#ifdef CORE5_AFF
+    case CORE5_AFF:
+        *cpu_id_p = 5 ;
+        break;
+#endif
+#ifdef CORE6_AFF
+    case CORE6_AFF:
+        *cpu_id_p = 6 ;
+        break;
+#endif
+#ifdef CORE7_AFF
+    case CORE7_AFF:
+        *cpu_id_p = 7 ;
+        break;
+#endif
     default:
-        return 0;
+        ret = ERR_GENERAL ;
+        break;
     }
-    return 0;
+    return ret;
 }
 
-unsigned long GetCpuCluster(u32 cpu_id)
+
+FError GetCpuCluster(u32 cpu_id,u64 *get_value_p)
 {
+    FError ret = ERR_SUCCESS ;
     switch (cpu_id)
     {
+#ifdef CORE0_AFF
     case (1 << 0):
-        return CORE0_AFF;
+        *get_value_p =CORE0_AFF;
+        break ;
+#endif
+#ifdef CORE1_AFF
     case (1 << 1):
-        return CORE1_AFF;
+        *get_value_p = CORE1_AFF;
+        break ;
+#endif
+#ifdef CORE2_AFF
     case (1 << 2):
-        return CORE2_AFF;
+        *get_value_p = CORE2_AFF;
+        break ;
+#endif
+#ifdef CORE3_AFF
     case (1 << 3):
-        return CORE3_AFF;
+        *get_value_p = CORE3_AFF;
+        break ;
+#endif
+#ifdef CORE4_AFF
     case (1 << 4):
-        return 0x200;
+        *get_value_p = CORE4_AFF;
+        break ;
+#endif
+#ifdef CORE5_AFF
     case (1 << 5):
-        return 0x201;
+        *get_value_p = CORE5_AFF;
+        break ;
+#endif
+#ifdef CORE6_AFF
     case (1 << 6):
-        return 0x300;
+        *get_value_p = CORE6_AFF;
+        break ;
+#endif
+#ifdef CORE7_AFF
     case (1 << 7):
-        return 0x301;
+        *get_value_p = CORE7_AFF;
+        break ;
+#endif
     default:
-        return 0;
+        ret = ERR_GENERAL;
+        break;
     }
+    return ret;
 }

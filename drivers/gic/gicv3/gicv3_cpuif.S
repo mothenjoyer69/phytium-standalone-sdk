@@ -1,22 +1,25 @@
-// ------------------------------------------------------------
-// ARMv8-A AArch64 - GICv3 CPU interface functions
-//
-// Copyright (C) Arm Limited, 2019 All rights reserved.
-//
-// The example code is provided to you as an aid to learning when working
-// with Arm-based technology, including but not limited to programming tutorials.
-// Arm hereby grants to you, subject to the terms and conditions of this Licence,
-// a non-exclusive, non-transferable, non-sub-licensable, free-of-charge licence,
-// to use and copy the Software solely for the purpose of demonstration and
-// evaluation.
-//
-// You accept that the Software has not been tested by Arm therefore the Software
-// is provided 閿熺禈s is閿燂拷, without warranty of any kind, express or implied. In no
-// event shall the authors or copyright holders be liable for any claim, damages
-// or other liability, whether in action or contract, tort or otherwise, arising
-// from, out of or in connection with the Software or the use of Software.
-//
-// ------------------------------------------------------------
+/*
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
+ * 
+ * FilePath: gicv3_cpuif.S
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 08:33:38
+ * Description:  This files is for AArch64 - GICv3 CPU interface functions
+ * 
+ * Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
+ */
 
 #include "gicv3_aliases.h"
  

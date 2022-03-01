@@ -1,17 +1,3 @@
-# /*
-#  * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
-#  *  
-#  * SPDX-License-Identifier: Apache-2.0.
-#  * 
-#  * @Date: 2021-10-28 14:51:27
-#  * @LastEditTime: 2021-10-28 15:04:55
-#  * @Description:  This files is for build images for all platform
-#  * 
-#  * @Modify History: 
-#  *  Ver   Who        Date         Changes
-#  * ----- ------     --------    --------------------------------------
-#  */
-
 BUILD_ALL_DIR := $(STANDALONE_DIR)/tools/build_all_app/output
 CUR_EG = $(notdir $(shell pwd))
 BUILD_ALL_OUTPUT_DIR := $(BUILD_ALL_DIR)

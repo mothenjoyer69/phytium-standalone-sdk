@@ -25,7 +25,7 @@ CONFIG_USE_MMU=y
 # Board Configuration
 #
 CONFIG_TARGET_F2000_4=y
-# CONFIG_TARGET_E2000 is not set
+# CONFIG_TARGET_E2000Q is not set
 # CONFIG_TARGET_D2000 is not set
 # end of Board Configuration
 
@@ -100,8 +100,7 @@ CONFIG_STACK_SIZE=0x400
 #
 # Library Configuration
 #
-CONFIG_USE_G_LIBC=y
-# CONFIG_USE_NEW_LIBC is not set
+CONFIG_USE_NEW_LIBC=y
 # end of Library Configuration
 
 #
@@ -120,7 +119,6 @@ CONFIG_LS_PL011_UART=y
 # CONFIG_USE_AMP is not set
 # CONFIG_USE_YAFFS2 is not set
 # CONFIG_USE_SDMMC_CMD is not set
-# CONFIG_USE_CUNIT is not set
 # CONFIG_USE_YMODEM is not set
 # CONFIG_USE_SFUD is not set
 CONFIG_USE_BACKTRACE=y
@@ -156,5 +154,4 @@ CONFIG_UBOOT_ELF_BOOT_ADDR="0xf0000000"
 #
 # Tests Configuration
 #
-# CONFIG_USE_RTC_CUNIT is not set
 # end of Tests Configuration

@@ -279,7 +279,7 @@ class ConsoleParser(object):
             'LF': lambda c: c.replace('\r', '\n'),
         }[eol]
         self.menu_key = CTRL_T
-        self.exit_key = CTRL_X # CTRL_RBRACKET
+        self.exit_key = CTRL_RBRACKET
         self._pressed_menu_key = False
 
     def parse(self, key):

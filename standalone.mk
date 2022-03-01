@@ -45,9 +45,19 @@ ifdef CONFIG_TARGET_F2000_4
 	INC_DIR += $(CUR_DIR)/board/ft2004
 endif
 
-ifdef CONFIG_TARGET_E2000
-	SRC_DIR += $(CUR_DIR)/board/e2000
-	INC_DIR += $(CUR_DIR)/board/e2000
+ifdef CONFIG_TARGET_E2000Q
+	SRC_DIR += $(CUR_DIR)/board/e2000q
+	INC_DIR += $(CUR_DIR)/board/e2000q
+endif
+
+ifdef CONFIG_TARGET_E2000D
+	SRC_DIR += $(CUR_DIR)/board/e2000d
+	INC_DIR += $(CUR_DIR)/board/e2000d
+endif
+
+ifdef CONFIG_TARGET_E2000S
+	SRC_DIR += $(CUR_DIR)/board/e2000s
+	INC_DIR += $(CUR_DIR)/board/e2000s
 endif
 
 ifdef CONFIG_TARGET_D2000
@@ -170,3 +180,19 @@ ifdef CONFIG_ENABLE_FRTC
 	INC_DIR += $(CUR_DIR)/drivers/rtc/frtc
 endif
 
+#sata
+ifdef CONFIG_ENABLE_FSATA
+	SRC_DIR += $(CUR_DIR)/drivers/sata/fsata
+	INC_DIR += $(CUR_DIR)/drivers/sata/fsata
+endif
+#usb
+ifdef CONFIG_USE_USB
+
+SRC_DIR += $(CUR_DIR)/drivers/usb
+INC_DIR += $(CUR_DIR)/drivers/usb
+
+ifdef CONFIG_ENABLE_USB_FXHCI
+	SRC_DIR += $(CUR_DIR)/drivers/usb/fxhci
+	INC_DIR += $(CUR_DIR)/drivers/usb/fxhci
+endif
+endif

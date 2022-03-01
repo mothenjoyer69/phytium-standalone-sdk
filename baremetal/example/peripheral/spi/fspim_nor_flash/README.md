@@ -1,16 +1,4 @@
-<!--
- * Copyright (c) 2021 Phytium Information Technology, Inc. 
- *  
- * SPDX-License-Identifier: Apache-2.0.
- * 
- * @Date: 2021-08-27 10:37:27
- * @LastEditTime: 2021-11-09 10:14:53
- * @Description:  This files is for 
- * 
- * @Modify History: 
- *  Ver   Who        Date         Changes
- * ----- ------     --------    --------------------------------------
--->
+
 # SPI Master Nor-Flash 读写操作
 
 ## 1. 例程介绍
@@ -61,6 +49,7 @@ make config_ft2004_aarch64
 - CONFIG_ENABLE_F_GPIO，选择FGPIO驱动
 - CONFIG_USE_SFUD，选择SFUD协议框架
 - CONFIG_SFUD_CTRL_F_SPIM，关联SFUD框架和FSPIM驱动
+- CONFIG_USE_SYS_TICK，提供系统计时功能
 
 从以下三个配置中选择一个作为SFUD的运行模式
 

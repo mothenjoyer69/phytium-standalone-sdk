@@ -1,8 +1,6 @@
 # Phytium-Standalone-SDK
 
-**v0.1.15** [ReleaseNote](./doc/ChangeLog.md)
-
----
+**v0.1.16** [ReleaseNote](./doc/ChangeLog.md)
 
 ## 1. 项目概要
 
@@ -146,27 +144,24 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 | SPI                            | FT2000/4<br>D2000          | E2000               | spi/fspim            |
 | TIMER & TACHO                  | E2000                      |                     | timer/hw_timer_tacho |
 | SDMMC                          | FT2000/4<br>D2000          |                     | mmc/f_sdmmc          |
-| PCIE                           | FT2000/4                   | E2000<br>D2000      | pcie/fpcie           |
+| PCIE                           | FT2000/4<br>D2000          | E2000               | pcie/fpcie           |
 | GDMA                           | E2000                      |                     | dma/gdma             |
 | WDT                            | FT2000/4<br>D2000<br>E2000 |                     | watchdog/fwdt        |
-| NAND                           |                            |       E2000         | nand/fnand           |
-| RTC                            | FT2000/4<br>D2000          |       E2000         | rtc/frtc             |
+| NAND                           |                            | E2000               | nand/fnand           |
+| RTC                            | FT2000/4<br>D2000          | E2000               | rtc/frtc             |
+| SATA                           | FT2000/4<br>D2000          | E2000               | sata/fsata           |
+| USB-PCI                        | FT2000/4                   | E2000               | usb/fxhci            |
 
 | Third-Party                    | Platform Supported         | Platform Developing |   Component          |
 | ------------------------------ | -------------------------- | ------------------- | -------------------- |
-| LWIP 2.1.2                     | FT2000/4<br>D2000          |       E2000         |    lwip-2.1.2        |
-| Letter shell 3.1               | FT2000/4<br>D2000          |       E2000         |    letter-shell-3.1  |
-| Libmetal 1.0.0                 | FT2000/4<br>D2000          |       E2000         |    libmetal-1.0.0    |
-| Sdmmc                          | FT2000/4<br>D2000          |       E2000         |    sdmmc             |
-| Yaffs2                         |                            |       E2000         |                      |
+| LWIP 2.1.2                     | FT2000/4<br>D2000          | E2000               | lwip-2.1.2           |
+| Letter shell 3.1               | FT2000/4<br>D2000          | E2000               | letter-shell-3.1     |
+| Libmetal 1.0.0                 | FT2000/4<br>D2000          | E2000               | libmetal-1.0.0       |
+| Sdmmc                          | FT2000/4<br>D2000          | E2000               | sdmmc                |
 | Sfud 1.1.0                     | FT2000/4<br>D2000          |                     |                      |
-| Backtrace                      | FT2000/4<br>D2000          |                     |    backtrace         |
-| LLCBench                       | FT2000/4<br>D2000          |                     |    llcbench          |
-| Memperf                        | FT2000/4<br>D2000          |                     |    memperf           |
-| Coremark                       | FT2000/4<br>D2000          |                     |    coremark-1.0.1    |
-| Tlsf                           | FT2000/4<br>D2000          |                     |    tlsf-3.1.0        |
-| Fatfs (RAM/Sd)                 | FT2000/4<br>D2000          |                     |    fatfs-0.1.3       |
-| Cunit                          | FT2000/4<br>D2000          |                     |    cunit-2.1-3       |
+| Backtrace                      | FT2000/4<br>D2000          |                     | backtrace            |
+| Tlsf                           | FT2000/4<br>D2000          |                     | tlsf-3.1.0           |
+| Fatfs (RAM/Sd)                 | FT2000/4<br>D2000          |                     | fatfs-0.1.3          |
 | Ymodem                         | FT2000/4<br>D2000          |                     |                      |
 ---
 
@@ -188,8 +183,11 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 
 ### 4.8 [FMEMORY_POOL](./doc/reference/sdk/fmemory_pool.md)
 
-### 4.9 [CUNIT](./doc/reference/driver/cunit.md)
+### 4.9 [FSATA](./doc/reference/driver/fsata.md)
 
+### 4.10 [FPCIE](./doc/reference/driver/fpcie.md)
+
+### 4.11 [FUSB](./doc/reference/driver/fusb.md)
 ---
 
 ## 5. 贡献方法
@@ -203,6 +201,8 @@ zhugengyu@phytium.com.cn
 wangxiaodong1030@phytium.com.cn
 
 liushengming1118@phytium.com.cn
+
+
 ---
 
 ## 6. 相关资源
@@ -224,4 +224,4 @@ liushengming1118@phytium.com.cn
 
 ## 7. 许可协议
 
-Apache-2.0
+Phytium Public License 1.0 (PPL-1.0)

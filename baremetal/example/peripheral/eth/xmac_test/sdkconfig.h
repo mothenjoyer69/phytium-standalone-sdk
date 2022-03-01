@@ -109,7 +109,7 @@
 
 /* Library Configuration */
 
-#define CONFIG_USE_G_LIBC
+#define CONFIG_USE_NEW_LIBC
 /* end of Library Configuration */
 
 /* Third-Party Configuration */

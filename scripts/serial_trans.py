@@ -139,7 +139,7 @@ if __name__ == '__main__':
         pass
     elif "elf_bootup" == cur_shell:
         # reset elf, wait 10 seconds
-        ret = ser_ctrl.send_cmd(b'reboot', no_elf_bootup_rx, True, 2, 10)
+        ret = ser_ctrl.send_cmd(b'reboot', no_elf_bootup_rx, True, 2, 20)
         if True != ret:
             exit(6)
     else:

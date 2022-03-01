@@ -1,19 +1,29 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-10-20 16:33:37
- * @LastEditTime: 2021-10-26 11:31:46
- * @Description:  This files is for 
+ * FilePath: uart_intr.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-17 17:47:21
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
 
-#include "Fpl011.h"
-#include "Fpl011_hw.h"
+
+#include "fpl011.h"
+#include "fpl011_hw.h"
 #include "interrupt.h"
 #include "ft_error_code.h"
 #include "ft_debug.h"
@@ -30,7 +40,7 @@
 
 /*
  * The following constant controls the length of the buffers to be sent
- * and received with the UART,
+ * and received with the UART,This parameter should be guaranteed to trigger an interrupt
  */
 #define TEST_BUFFER_SIZE	60
 
@@ -129,7 +139,7 @@ FError UartIntr(FPl011 *uart_p)
 	}
 
     FPl011Receive(uart_p,recv_buffer,TEST_BUFFER_SIZE);
-	FPl011Send(uart_p, send_buffer, TEST_BUFFER_SIZE);
+	total_sent_count = FPl011Send(uart_p, send_buffer, TEST_BUFFER_SIZE);
 
 	while ((total_error_count == 0) && ((total_sent_count != TEST_BUFFER_SIZE)|| (total_received_count != TEST_BUFFER_SIZE)))
 		;

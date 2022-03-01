@@ -1,74 +1,73 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc.
- *
- * SPDX-License-Identifier: Apache-2.0.
- *
- * @Date: 2021-04-21 10:43:52
- * @LastEditTime: 2021-09-03 23:49:01
- * @Description:  Description of file
- * @Modify History:
- * * * Ver   Who        Date         Changes
- * * ----- ------     --------    --------------------------------------
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
+ * 
+ * FilePath: psci.c
+ * Date: 2022-02-10 14:53:41
+ * LastEditTime: 2022-02-17 17:30:35
+ * Description:  This files is for 
+ * 
+ * Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
  */
+
 
 #include "psci.h"
 #include "smc.h"
+#include "_cpu.h"
+#include "ft_error_code.h"
 #include "parameters.h"
+#include "ft_types.h"
 
 #define PSCI_CPUON_NUM 0x84000003
 #define PSCI_RESET_NUM 0x84000009
-const u32 SoftAffiTable[4] = {CORE0_AFF, CORE1_AFF, CORE2_AFF, CORE3_AFF};
+
 /**
  * @name: FPsci_CpuOn
  * @msg:  Power up a core
- * @in param CpuList:  Bits[24:31]: Must be zero.
- *                     Bits[16:23] Aff2: Match Aff2 of target core MPIDR
- *                     Bits[8:15] Aff1: Match Aff1 of target core MPIDR
- *                     Bits[0:7] Aff0: Match Aff0 of target core MPIDR
- * @in param BootAddr:  a 32-bit entry point physical address (or IPA).
- * @return {None}
+ * @in param cpu_id_mask: cpu id mask
+ * @in param bootaddr:  a 32-bit entry point physical address (or IPA).
+ * @return FError
  */
-void PsciCpuOn(s32 CpuIdMask, u32 BootAddr)
+FError PsciCpuOn(s32 cpu_id_mask, uintptr bootaddr)
 {
-
-    FSmc_Data_t Input = {0};
-    FSmc_Data_t Output = {0};
-    Input.FunctionIdentifier = PSCI_CPUON_NUM;
-
-    if ((1 << 0) == CpuIdMask)
+    FError ret ;
+    u64 cluster = 0;
+    FSmc_Data_t input = {0};
+    FSmc_Data_t output = {0};
+    input.function_identifier = PSCI_CPUON_NUM;
+    ret = GetCpuCluster(cpu_id_mask,&cluster);
+    if(ret != ERR_SUCCESS)
     {
-        Input.a1 = SoftAffiTable[0];
-    }
-    else if ((1 << 1) == CpuIdMask)
-    {
-        Input.a1 = SoftAffiTable[1];
-    }
-    else if ((1 << 2) == CpuIdMask)
-    {
-        Input.a1 = SoftAffiTable[2];
-    }
-    else if ((1 << 3) == CpuIdMask)
-    {
-        Input.a1 = SoftAffiTable[3];
-    }
-    else
-    {
-        return;
+        return ret;
     }
 
-    Input.a2 = (u32)(BootAddr & 0xFFFFFFFF);
-    FSmc_Call(&Input, &Output);
+    input.a1 = cluster;
+
+    input.a2 = (u32)(bootaddr & 0xFFFFFFFF);
+    FSmcCall(&input, &output);
     __asm__ volatile("NOP");
+    return ERR_SUCCESS;
 }
 
 void PsciCpuReset(void)
 {
 
-    FSmc_Data_t Input = {0};
-    FSmc_Data_t Output = {0};
+    FSmc_Data_t input = {0};
+    FSmc_Data_t output = {0};
 
-    Input.FunctionIdentifier = PSCI_RESET_NUM;
-    FSmc_Call(&Input, &Output);
+    input.function_identifier = PSCI_RESET_NUM;
+    FSmcCall(&input, &output);
 
     __asm__ volatile("NOP");
     while (1)

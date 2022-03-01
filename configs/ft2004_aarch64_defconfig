@@ -25,7 +25,7 @@ CONFIG_USE_MMU=y
 # Board Configuration
 #
 CONFIG_TARGET_F2000_4=y
-# CONFIG_TARGET_E2000 is not set
+# CONFIG_TARGET_E2000Q is not set
 # CONFIG_TARGET_D2000 is not set
 # end of Board Configuration
 
@@ -91,8 +91,7 @@ CONFIG_STACK_SIZE=0x400
 #
 # Library Configuration
 #
-CONFIG_USE_G_LIBC=y
-# CONFIG_USE_NEW_LIBC is not set
+CONFIG_USE_NEW_LIBC=y
 # end of Library Configuration
 
 #

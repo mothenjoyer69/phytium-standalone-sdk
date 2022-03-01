@@ -1,3 +1,25 @@
+/*
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
+ * 
+ * FilePath: sdkconfig.h
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-25 11:43:44
+ * Description:  This files is for 
+ * 
+ * Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
+ */
 #ifndef SDK_CONFIG_H__
 #define SDK_CONFIG_H__
 
@@ -83,8 +105,7 @@
 
 /* Library Configuration */
 
-#define CONFIG_USE_G_LIBC
-/* CONFIG_USE_NEW_LIBC is not set */
+#define CONFIG_USE_NEW_LIBC 
 /* end of Library Configuration */
 
 /* Third-Party Configuration */

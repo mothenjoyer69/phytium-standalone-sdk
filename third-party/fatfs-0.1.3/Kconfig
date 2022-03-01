@@ -12,5 +12,13 @@ menu "FATFS Configuration"
             bool "Sd Card(FSdmmc)"
             select USE_SDMMC_CMD
 
+        config SELECT_FATFS_FSATA
+            bool "Sata"
+
+        config SELECT_FATFS_USB
+            bool "Usb Disk"
+            select USE_USB
+            select ENABLE_USB_FXHCI
+
     endchoice # LETTER_SHELL_USART_TYPE
 endmenu

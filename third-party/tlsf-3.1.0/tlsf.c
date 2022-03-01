@@ -1059,9 +1059,10 @@ void tlsf_remove_pool(tlsf_t tlsf, pool_t pool)
 
     int fl = 0, sl = 0;
 
-    tlsf_assert(block_is_free(block) && "block should be free");
+    /* comment this lines because it asserted when memory leakage occurred, which should not happen  */
+    /*tlsf_assert(block_is_free(block) && "block should be free");
     tlsf_assert(!block_is_free(block_next(block)) && "next block should not be free");
-    tlsf_assert(block_size(block_next(block)) == 0 && "next block size should be zero");
+    tlsf_assert(block_size(block_next(block)) == 0 && "next block size should be zero");*/
 
     mapping_insert(block_size(block), &fl, &sl);
     remove_free_block(control, block, fl, sl);

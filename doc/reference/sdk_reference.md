@@ -1,17 +1,3 @@
-<!--
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
- *  
- * SPDX-License-Identifier: Apache-2.0.
- * 
- * @Date: 2021-10-21 09:07:38
- * @LastEditTime: 2021-10-27 10:35:06
- * @Description:  This files is for 
- * 
- * @Modify History: 
- *  Ver   Who        Date         Changes
- * ----- ------     --------    --------------------------------------
--->
-
 # SDK参考手册
 
 `SDK参考手册模板`

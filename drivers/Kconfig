@@ -175,6 +175,28 @@ config USE_RTC
 
     if USE_RTC
         source "$(STANDALONE_DIR)/drivers/rtc/Kconfig"
+    endif
+
+config USE_SATA
+    bool
+    prompt "Use SATA"
+    default n
+    help
+        Include system sata service
+
+    if USE_SATA
+        source "$(STANDALONE_DIR)/drivers/sata/Kconfig"
+    endif
+       
+config USE_USB
+    bool
+    prompt "Use USB"
+    default n
+    help
+        Include USB Subsystem
+
+    if USE_USB
+        source "$(STANDALONE_DIR)/drivers/usb/Kconfig"
     endif   
 
 endmenu

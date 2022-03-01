@@ -1,3 +1,27 @@
+/*
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
+ * 
+ * FilePath: kernel.h
+ * Date: 2022-02-10 14:53:41
+ * LastEditTime: 2022-02-17 17:35:07
+ * Description:  This files is for 
+ * 
+ * Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
+ */
+
+
 #ifndef KERNEL_H
 #define KERNEL_H
 
@@ -151,6 +175,9 @@
 
 #define SZ_1G 0x40000000
 #define SZ_2G 0x80000000
+#define SZ_3G 0xC0000000
+#define SZ_4G 0x100000000ULL
+#define SZ_8G 0x200000000ULL
 
 #define NANO_TO_MICRO 1000
 #define NANO_TO_KILO 1000000
@@ -184,5 +211,9 @@
  */
 #define CONTAINER_OF(ptr, type, member) \
     ((type *)((char *)(ptr) - (unsigned long)(&((type *)0)->member)))
+
+#ifndef ARRAY_SIZE
+#define ARRAY_SIZE(a) (sizeof(a) / sizeof((a)[0]))
+#endif
 
 #endif

@@ -22,7 +22,7 @@
 /* Board Configuration */
 
 /* CONFIG_TARGET_F2000_4 is not set */
-/* CONFIG_TARGET_E2000 is not set */
+/* CONFIG_TARGET_E2000Q is not set */
 #define CONFIG_TARGET_D2000
 /* end of Board Configuration */
 
@@ -88,8 +88,7 @@
 
 /* Library Configuration */
 
-#define CONFIG_USE_G_LIBC
-/* CONFIG_USE_NEW_LIBC is not set */
+#define CONFIG_USE_NEW_LIBC
 /* end of Library Configuration */
 
 /* Third-Party Configuration */
@@ -105,7 +104,6 @@
 /* CONFIG_USE_AMP is not set */
 /* CONFIG_USE_YAFFS2 is not set */
 /* CONFIG_USE_SDMMC_CMD is not set */
-/* CONFIG_USE_CUNIT is not set */
 /* CONFIG_USE_YMODEM is not set */
 /* CONFIG_USE_SFUD is not set */
 #define CONFIG_USE_BACKTRACE
@@ -138,7 +136,6 @@
 
 /* Tests Configuration */
 
-/* CONFIG_USE_RTC_CUNIT is not set */
 /* end of Tests Configuration */
 
 #endif

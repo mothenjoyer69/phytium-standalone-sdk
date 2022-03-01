@@ -1,17 +1,3 @@
-<!--
- * Copyright (c) 2021 Phytium Information Technology, Inc. 
- *  
- * SPDX-License-Identifier: Apache-2.0.
- * 
- * @Date: 2021-07-08 13:48:03
- * @LastEditTime: 2021-07-08 13:53:26
- * @Description:  This files is for 
- * 
- * @Modify History: 
- *  Ver   Who        Date         Changes
- * ----- ------     --------    --------------------------------------
--->
-
 # diffdir
 此脚本利用 `vimdiff` 在命令行下对文件夹下的文件进行递归式的对比。
 ---

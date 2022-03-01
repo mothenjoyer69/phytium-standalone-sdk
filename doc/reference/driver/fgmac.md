@@ -1,17 +1,3 @@
-<!--
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
- *  
- * SPDX-License-Identifier: Apache-2.0.
- * 
- * @Date: 2021-11-15 08:58:14
- * @LastEditTime: 2021-11-15 14:21:42
- * @Description:  This files is for 
- * 
- * @Modify History: 
- *  Ver   Who        Date         Changes
- * ----- ------     --------    --------------------------------------
--->
-
 # FGMAC 驱动程序
 
 ## 1. 概述

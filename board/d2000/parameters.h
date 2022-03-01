@@ -1,16 +1,26 @@
 /*
- * Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-08-04 11:17:12
- * @LastEditTime: 2021-12-10 14:00:22
- * @Description:  This files is for 
+ * FilePath: parameters.h
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-17 17:58:51
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 #ifndef BSP_BOARD_D2000_PARAMETERS_H
 #define BSP_BOARD_D2000_PARAMETERS_H
 
@@ -21,10 +31,15 @@ extern "C"
 
 #include "ft_types.h"
 
-#define CORE0_AFF 0x0 /* it's parameters from ft2000-4, @pending_to_comfirm */
+#define CORE_NUM    8
+#define CORE0_AFF 0x0 
 #define CORE1_AFF 0x1
 #define CORE2_AFF 0x100
 #define CORE3_AFF 0x101
+#define CORE4_AFF 0x200 
+#define CORE5_AFF 0x201
+#define CORE6_AFF 0x300
+#define CORE7_AFF 0x301
 
 /* cache */
 #define CACHE_LINE_ADDR_MASK 0x3F
@@ -78,6 +93,28 @@ extern "C"
 
 #define FT_PCI_EU0_CONFIG_BASEADDR 0x29900000
 #define FT_PCI_EU1_CONFIG_BASEADDR 0x299A0000
+
+
+#define FT_PCI_INTA_IRQ_NUM     60
+#define FT_PCI_INTB_IRQ_NUM     61
+#define FT_PCI_INTC_IRQ_NUM     62
+#define FT_PCI_INTD_IRQ_NUM     63
+
+#define FT_PCI_NEED_SKIP        0
+
+#define FT_PCI_INTX_EOI
+#define FT_PCI_INTX_PEU0_STAT   0x29100000 
+#define FT_PCI_INTX_PEU1_STAT   0x29101000 
+
+#define FT_PCI_INTX_EU0_C0_CONTROL  0x29000184
+#define FT_PCI_INTX_EU0_C1_CONTROL  0x29010184
+#define FT_PCI_INTX_EU0_C2_CONTROL  0x29020184
+#define FT_PCI_INTX_EU1_C0_CONTROL  0x29030184
+#define FT_PCI_INTX_EU1_C1_CONTROL  0x29040184
+#define FT_PCI_INTX_EU1_C2_CONTROL  0x29050184
+
+#define FT_PCI_INTX_CONTROL_NUM 6 /* Total number of controllers */
+#define FT_PCI_INTX_SATA_NUM 2 /* Total number of controllers */
 
     /* UART */
     enum
@@ -349,7 +386,7 @@ extern "C"
 /* rtc base address */
 #define RTC_CONTROL_BASE 0x2800D000
 
-#define FT_CPUS_NR 8
+#define FT_CPUS_NR CORE_NUM
 
 
 

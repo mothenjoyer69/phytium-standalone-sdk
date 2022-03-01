@@ -1,16 +1,3 @@
-<!--
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
- *  
- * SPDX-License-Identifier: Apache-2.0.
- * 
- * @Date: 2021-12-03 11:42:41
- * @LastEditTime: 2021-12-03 13:58:17
- * @Description:  This files is for 
- * 
- * @Modify History: 
- *  Ver   Who        Date         Changes
- * ----- ------     --------    --------------------------------------
--->
 
 # Memory pool
 

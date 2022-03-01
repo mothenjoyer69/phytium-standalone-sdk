@@ -1,13 +1,22 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc.
- *
- * SPDX-License-Identifier: Apache-2.0.
- *
- * @Date: 2021-04-07 09:53:07
- * @LastEditTime: 2021-10-26 11:39:46
- * @Description:  This files is for uart irq functions
- *
- * @Modify History:
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
+ * 
+ * FilePath: fpl011_intr.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 09:06:30
+ * Description:  This files is for uart irq functions
+ * 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -214,7 +223,7 @@ static void FPl011ReceiveTimeoutHandler(FPl011 *uart_p)
 
 static void FPl011SendDataHandler(FPl011 *uart_p, u32 InterruptStatus)
 {
-
+    FPl011SendBuffer(uart_p);
     if (uart_p->send_buffer.remaining_bytes == (u32)0)
     {
         if (uart_p->handler)
@@ -222,6 +231,4 @@ static void FPl011SendDataHandler(FPl011 *uart_p, u32 InterruptStatus)
             uart_p->handler(uart_p->args, FPL011_EVENT_SENT_DATA, uart_p->send_buffer.requested_bytes);
         }
     }
-    
-    FPl011SendBuffer(uart_p);
 }

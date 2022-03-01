@@ -96,33 +96,28 @@ else
 	DO_ECHO = 
 endif
 
-RM_FILES = $(foreach file,$(1),rm -f $(file)$(EOL))
-RM_DIRS = $(foreach dir,$(1),rm -rf $(dir)$(EOL))
+RM_FILES = $(foreach file,$(1),	rm -f $(file)$(EOL))
+RM_DIRS = $(foreach dir,$(1), rm -rf $(dir)$(EOL))
 
-DEPEND_FLAGS = -MD -MF $@.d
-
-CPPFLAGS = $(DEFINES) $(INCLUDES) $(DEPEND_FLAGS) $(CPPFLAGS_EXTRA)
-CFLAGS =  $(DEBUG_FLAGS) -DGUEST  -ffreestanding  -Wextra -g -O$(OPT_LEVEL) -lnosys #-Wall
-ASFLAGS = $(CFLAGS)
-
-#LIBC ?= 
+CFLAGS = $(DEFINES) $(INCLUDES) -DGUEST  -ffreestanding  -Wextra -Wno-implicit-fallthrough -std=gnu99 -g -O$(OPT_LEVEL) -lnosys #-Wall
+CPPFLAGS = $(DEFINES) $(INCLUDES) $(CPPFLAGS_EXTRA) -DGUEST -fno-threadsafe-statics -ffreestanding  -Wextra -g -O$(OPT_LEVEL) -lnosys #-Wall
+ASFLAGS = $(DEFINES) $(INCLUDES) $(DEBUG_FLAGS) -DGUEST  -ffreestanding  -Wextra -g -O$(OPT_LEVEL) -lnosys #-Wall
 
 TARGET_ARCH = -march=$(ARCH)
 
 #mkdir 创建输出文件目录
-SRC_DIR   := $(SRC_DIR) $(USR_SRC_DIR)
-X_OUTPUT_DIRS :=	$(patsubst %, $(OUTPUT_DIR)/%, $(SRC_DIR))
+SRC_DIR   	  := $(SRC_DIR) $(USR_SRC_DIR)
+X_OUTPUT_DIRS := $(patsubst %, $(OUTPUT_DIR)/%, $(SRC_DIR))
 
 APP_C_SRC	:=	$(foreach dir, $(SRC_DIR), $(wildcard $(dir)/*.c))
 APP_S_SRC	:=	$(foreach dir, $(SRC_DIR), $(wildcard $(dir)/*.S))
 
 OBJ_FILES	:=	$(patsubst %, $(OUTPUT_DIR)/%, $(APP_S_SRC:.S=.o)) \
 				$(patsubst %, $(OUTPUT_DIR)/%, $(APP_C_SRC:.c=.o))
-				
-EXCL_OBJS   ?= $(patsubst %, $(OUTPUT_DIR)/%, $(EXCL_SRC:.c=.o))
-OBJ_FILES   := $(filter-out $(EXCL_OBJS), $(OBJ_FILES))
-#OBJ_FILES   += $(LIBC)
 
+EXCL_OBJS   ?= $(patsubst %, $(OUTPUT_DIR)/%, $(EXCL_SRC:.c=.o))
+
+OBJ_FILES   := $(filter-out $(EXCL_OBJS), $(OBJ_FILES))
 DEP_FILES := $(OBJ_FILES:%=%.d)
 
 LIBPATH ?= 
@@ -131,18 +126,6 @@ ifdef CONFIG_TARGET_ARMV8_AARCH32
 	# support float and div, turn on by default for aarch64 -mfpu=crypto-neon-fp-armv8。
 	ASFLAGS     := $(ASFLAGS) -mfpu=crypto-neon-fp-armv8  -ftree-vectorize -mfloat-abi=softfp -ffast-math -fsingle-precision-constant -march=$(ARCH)
 	CFLAGS      := $(CFLAGS) -mfpu=crypto-neon-fp-armv8 -mfloat-abi=softfp -march=$(ARCH)
-endif
-
-# 使用编译链自带的Glibc
-ifdef CONFIG_USE_G_LIBC 
-	ifdef CONFIG_TARGET_ARMV8_AARCH32
-		LIBPATH += $(CROSS_PATH)/arm-none-eabi/lib/thumb/v7/nofp
-		LDFLAGS += -lgcc  -L $(LIBPATH)
-		INC_DIR	:= $(INC_DIR)  $(CROSS_PATH)/arm-none-eabi/include
-		OBJ_FILES += $(CROSS_PATH)/arm-none-eabi/lib/thumb/v7/nofp/libc.a  \
-					 $(CROSS_PATH)/arm-none-eabi/lib/thumb/v7/nofp/libm.a  \
-		 			 $(CROSS_PATH)/lib/gcc/arm-none-eabi/$(CC_VERSION)/libgcc.a					
-	endif
 endif
 
 # 使用外链的NewLibc
@@ -186,25 +169,25 @@ else
 endif
 
 $(APP): $(OBJ_FILES) linkscript
-	@echo Linking $@.elf
-	@echo Dumping $@.map
+	@echo "  LINK	$@.elf"
+	@echo "  DUMP	$@.map"
 	$(DO_ECHO) $(QUIET) $(CC) $(TARGET_ARCH) $(LDFLAGS) -T $(PROJ_LD) --output $@.elf -Wl,-Map=$@.map $(OBJ_FILES) -lm
-	@echo Objcopying $@.bin
-	$(DO_ECHO) $(QUIET) $(OC) -v -O binary $@.elf $@.bin
+	@echo "  COPY	$@.bin"
+	$(DO_ECHO) $(QUIET) $(OC) -O binary $@.elf $@.bin 
 	$(DO_ECHO) $(QUIET) $(OD) -D $@.elf > $@.dis
-	@echo Done.
+	@echo "  SUCCESS !!!"
 
 
 $(X_OUTPUT_DIRS):
 	@mkdir -p $@
 	
 $(OUTPUT_DIR)/%.o : %.S | $(X_OUTPUT_DIRS)
-	$(PROGRESS)
-	$(QUIET) $(CC) -c $(TARGET_ARCH) $(CPPFLAGS) $(ASFLAGS) -o $@ $<
+	@echo "  AS    $@"
+	$(QUIET) $(CC) -c $(TARGET_ARCH) $(ASFLAGS) -o $@ $<
 
 $(OUTPUT_DIR)/%.o : %.c | $(X_OUTPUT_DIRS)
-	$(PROGRESS)
-	$(QUIET) $(CC) -c $(TARGET_ARCH) $(CPPFLAGS) $(CFLAGS) -o $@ $<
+	@echo "  CC    $@"
+	$(QUIET) $(CC) -c $(TARGET_ARCH) $(CFLAGS) -c -o $@ $<
 
 clean:
 	$(call RM_DIRS,$(OUTPUT_DIR))

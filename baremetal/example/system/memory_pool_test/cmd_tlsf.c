@@ -1,16 +1,28 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-11-25 13:28:44
- * @LastEditTime: 2021-12-06 13:36:54
- * @Description:  This files is for 
+ * FilePath: cmd_tlsf.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-17 17:56:58
+ * Description:  This files is for memory pool test shell command
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  zhugengyu   2022-1-17    init commit
+ * 1.1  zhugengyu   2022-2-28    support memroy tag trace
  */
+
 
 #include <string.h>
 #include <stdio.h>
@@ -68,6 +80,7 @@ int MemoryPoolTest()
     FMemp memp;
     u8 *dummy4;
     u16 *dummy5;
+    void *dummy6;
     u32 alignment;
     FError result = FMEMP_SUCCESS;
 
@@ -85,7 +98,7 @@ int MemoryPoolTest()
 
     /* allocate by different alignment */
     alignment = 4;
-    dummy = FMempMallocAlign(&memp, sizeof(Dummy), 4);
+    dummy = FMEMP_MALLOC_ALIGN(&memp, sizeof(Dummy), 4);
     if (NULL == dummy)
     {
         printf("allocate failed (align by %d)\r\n", alignment);
@@ -101,7 +114,7 @@ int MemoryPoolTest()
     MemoryPoolUsage(&memp);
 
     alignment = 4;
-    dummy2 = FMempMallocAlign(&memp, 8, alignment);
+    dummy2 = FMEMP_MALLOC_ALIGN(&memp, 8, alignment);
     if (NULL == dummy2)
     {
         printf("allocate failed (align by %d)\r\n", alignment);
@@ -115,7 +128,7 @@ int MemoryPoolTest()
     }
 
     alignment = 32;
-    dummy3 = FMempMallocAlign(&memp, sizeof(u64) * 5, alignment);
+    dummy3 = FMEMP_MALLOC_ALIGN(&memp, sizeof(u64) * 5, alignment);
     if (NULL == dummy3)
     {
         printf("allocate failed (align by %d)\r\n", alignment);
@@ -130,7 +143,7 @@ int MemoryPoolTest()
 
     /* continue allocate */
     alignment = 1;
-    dummy4 = FMempMallocAlign(&memp, sizeof(u8) * 7, alignment);
+    dummy4 = FMEMP_MALLOC_ALIGN(&memp, sizeof(u8) * 7, alignment);
     if (NULL == dummy4)
     {
         printf("allocate failed (align by %d)\r\n", alignment);
@@ -144,7 +157,7 @@ int MemoryPoolTest()
     }
 
     /* reallocate */
-    dummy4 = FMempRealloc(&memp, dummy4, sizeof(u8) * 8);
+    dummy4 =  FMEMP_REALLOC(&memp, dummy4, sizeof(u8) * 8);
     if (NULL == dummy4)
     {
         printf("reallocate failed\r\n");
@@ -152,7 +165,7 @@ int MemoryPoolTest()
     } 
 
     /* allocate zero array */
-    dummy5 = FMempCalloc(&memp, 4, sizeof(u16));
+    dummy5 = FMEMP_CALLOC(&memp, 4, sizeof(u16));
     if (NULL == dummy5)
     {
         printf("allocate failed (align by %d)\r\n", alignment);
@@ -162,16 +175,18 @@ int MemoryPoolTest()
     {
         printf("-- %d %d %d %d\r\n", dummy5[0], dummy5[1], dummy5[2], dummy5[3]);
         printf("allocate: %p (align by %d)\r\n", dummy5, alignment);
-    }    
+    }
 
     FMemListAll(&memp);
 
     /* free all memroy */
-    FMempFree(&memp, dummy);
-    FMempFree(&memp, dummy2);
-    FMempFree(&memp, dummy3);
-    FMempFree(&memp, dummy4);
-    FMempFree(&memp, dummy5);
+    FMEMP_FREE(&memp, dummy);
+    FMEMP_FREE(&memp, dummy2);
+    FMEMP_FREE(&memp, dummy3);
+    FMEMP_FREE(&memp, dummy4);
+    FMEMP_FREE(&memp, dummy5);
+
+    FMemListAll(&memp);
 
 err_ret:
 

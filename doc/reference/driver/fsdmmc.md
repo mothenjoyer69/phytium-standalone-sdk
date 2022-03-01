@@ -1,17 +1,3 @@
-<!--
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
- *  
- * SPDX-License-Identifier: Apache-2.0.
- * 
- * @Date: 2021-10-21 10:19:01
- * @LastEditTime: 2021-12-03 14:41:45
- * @Description:  This files is for 
- * 
- * @Modify History: 
- *  Ver   Who        Date         Changes
- * ----- ------     --------    --------------------------------------
--->
-
 # FSDMMC 驱动程序
 
 ## 1. 概述

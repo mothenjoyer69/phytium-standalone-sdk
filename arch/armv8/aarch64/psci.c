@@ -1,27 +1,45 @@
 /*
- * @ : Copyright (c) 2020 Phytium Information Technology, Inc. 
- *  
- * SPDX-License-Identifier: Apache-2.0.
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-06-29 18:29:20
- * @LastEditTime: 2021-09-03 23:55:54
- * @Description:  This files is for 
+ * FilePath: psci.c
+ * Date: 2022-02-10 14:53:41
+ * LastEditTime: 2022-02-17 17:33:51
+ * Description:  This files is for 
  * 
- * @Modify History: 
- *  Ver   Who        Date         Changes
+ * Modify History: 
+ *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 #include "psci.h"
 #include "arm-smccc.h"
 #include "ft_types.h"
 #include "_cpu.h"
+#include "ft_error_code.h"
 
-void PsciCpuOn(s32 cpu_id_mask, uintptr entry)
+FError PsciCpuOn(s32 cpu_id_mask, uintptr bootaddr)
 {
+    FError ret ;
     u64 cluster = 0;
     struct arm_smccc_res res;
-    cluster = GetCpuCluster(cpu_id_mask);
-    arm_smccc_smc(0xc4000003, cluster, (u64)entry, 0, 0, 0, 0, 0, 0);
+    ret = GetCpuCluster(cpu_id_mask,&cluster);
+    if(ret != ERR_SUCCESS)
+    {
+        printf("GetCpuCluster is failed \r\n") ;
+        return ret ;
+    }
+    arm_smccc_smc(0xc4000003, cluster, bootaddr, 0, 0, 0, 0, 0, 0);
+    return ERR_SUCCESS ;
 }
 void PsciCpuReset(void)
 {

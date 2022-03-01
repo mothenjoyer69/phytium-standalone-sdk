@@ -321,6 +321,8 @@ static void low_level_init(struct netif *netif)
 	/* set MAC hardware address */
 	memset(mac_addr, 0, sizeof(mac_addr));
 	FGmacGetMacAddr(base_addr, mac_addr);
+	for(int i = 0; i<6; i++)
+		printf("base_addr = %p, mac_addr[%d]=%d\n", base_addr, i , mac_addr[i]);
 	netif->hwaddr[0] = mac_addr[0];
 	netif->hwaddr[1] = mac_addr[1];
 	netif->hwaddr[2] = mac_addr[2];

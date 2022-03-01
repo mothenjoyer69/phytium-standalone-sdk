@@ -1,16 +1,26 @@
 /*
- * @ : Copyright (c) 2020 Phytium Information Technology, Inc. 
- *  
- * SPDX-License-Identifier: Apache-2.0.
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-05-27 13:30:03
- * @LastEditTime: 2021-11-16 18:58:40
- * @Description:  This files is for 
+ * FilePath: ft_types.h
+ * Date: 2021-05-27 13:30:03
+ * LastEditTime: 2022-02-18 08:24:15
+ * Description:  This files is for 
  * 
- * @Modify History: 
- *  Ver   Who        Date         Changes
+ * Modify History: 
+ *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 
 #ifndef _BSP_COMMON_FT_TYPE_H
 #define _BSP_COMMON_FT_TYPE_H
@@ -43,6 +53,12 @@ extern "C"
     typedef intptr_t intptr; /* intptr_t是为了跨平台，其长度总是所在平台的位数，所以用来存放地址。 */
     typedef uintptr_t uintptr;
     typedef ptrdiff_t ptrdiff;
+
+#ifdef __aarch64__
+    typedef u64 tick_t;
+#else
+    typedef u32 tick_t;
+#endif
 
 /** @}*/
 #if !defined(LONG) || !defined(ULONG)

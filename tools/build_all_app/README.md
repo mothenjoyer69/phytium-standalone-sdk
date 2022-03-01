@@ -1,17 +1,3 @@
-<!--
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
- *  
- * SPDX-License-Identifier: Apache-2.0.
- * 
- * @Date: 2021-10-28 15:23:35
- * @LastEditTime: 2021-12-06 13:32:55
- * @Description:  This files is for 
- * 
- * @Modify History: 
- *  Ver   Who        Date         Changes
- * ----- ------     --------    --------------------------------------
--->
-
 # 批量构建工具
 
 ## 1. 工具介绍
@@ -55,7 +41,7 @@
 SDK的配置由各个测试例程完成，测试前需要完成以下工作
 - 在例程测试基本功能通过后，为所有支持的平台准备一份配置文件，放置在指定位置
 - 在例程makefile新增`build_all`编译目标，编译`build_all.mk`中的一个或多个目标
-- 将例程的目录添加到 test_utility 的 makefile 中
+- 将例程的目录添加到 build_all_app 的 makefile 中
 - 将测试中用到的脚本和命令备注在本文最后一章“目前支持的测试例程”中，方便后续测试
 - 使用镜像完成集中测试工作
 
@@ -106,7 +92,7 @@ build_all:
 
 #### 2.3.4 在build_all_app中加入例程
 
-- 在test_utiltiy的makefile中将例程的目录加入
+- 在build_all_app的makefile中将例程的目录加入
 - 如下图所示，加入`baremetal/example/fi2c_slave`的目录，用相对路径和绝对路径都可以
 
 ![输入图片说明](https://images.gitee.com/uploads/images/2021/1028/164654_13c440c3_8736513.png "屏幕截图.png")
@@ -120,27 +106,27 @@ build_all:
 
 清理掉全平台编译结果
 
-- cd 到 `tools/test_utility` 目录
+- cd 到 `tools/build_all_app` 目录
 ```
 make clean_all
 ```
-![输入图片说明](https://images.gitee.com/uploads/images/2021/1028/165104_1c881912_8736513.png "屏幕截图.png")
+![clean](./fig/clean.png)
 
 编译所有例程的全平台镜像
 ```
 make build_all
 ```
-![输入图片说明](https://images.gitee.com/uploads/images/2021/1028/165128_1ddcc60d_8736513.png "屏幕截图.png")
+![build](./fig/build.png)
 
 #### 2.4.2 make boot_all
 
-- 编译完成后，获得所有平台的镜像，编译过程中发生错误，编译会立即停止，如下图所示
+- 编译过程中发生错误，编译会立即停止，方便排查问题，如下图所示
 
-![输入图片说明](https://images.gitee.com/uploads/images/2021/1028/170644_ea04db92_8736513.png "屏幕截图.png")
+![error](./fig/error.png)
 
-- 编译错误后立即停止，方便排查问题
+- 编译完成后，获得所有平台的镜像
 
-![输入图片说明](https://images.gitee.com/uploads/images/2021/1028/170924_875f3fc8_8736513.png "屏幕截图.png")
+![lself](./fig/lself.png)
 
 #### 2.4.3 下载镜像完成测试
 
@@ -336,6 +322,67 @@ make flash monitor USER_BOOT_IMAGE=d2000_aarch32_memory_pool_test
 make flash monitor USER_BOOT_IMAGE=d2000_aarch64_memory_pool_test
 ```
 
+## pcie
+
+- ft2004
+```
+make flash monitor USER_BOOT_IMAGE=ft2004_aarch32_fpcie_probe
+make flash monitor USER_BOOT_IMAGE=ft2004_aarch64_fpcie_probe
+```
+
+- d2000
+```
+make flash monitor USER_BOOT_IMAGE=d2000_aarch32_fpcie_probe
+make flash monitor USER_BOOT_IMAGE=d2000_aarch64_fpcie_probe
+```
+
+## rtc
+
+- ft2004
+```
+make flash monitor USER_BOOT_IMAGE=ft2004_aarch32_rtc_tick
+make flash monitor USER_BOOT_IMAGE=ft2004_aarch64_rtc_tick
+```
+
+- d2004
+```
+make flash monitor USER_BOOT_IMAGE=d2000_aarch32_rtc_tick
+make flash monitor USER_BOOT_IMAGE=d2000_aarch64_rtc_tick
+```
+
+## pl011
+
+```
+make flash monitor USER_BOOT_IMAGE=ft2004_aarch32_fpl011_test
+make flash monitor USER_BOOT_IMAGE=ft2004_aarch64_fpl011_test
+```
+
+## wdt
+- ft2004
+```
+make flash monitor USER_BOOT_IMAGE=ft2004_aarch32_wdt_test
+make flash monitor USER_BOOT_IMAGE=ft2004_aarch64_wdt_test
+```
+
+- d2004
+```
+make flash monitor USER_BOOT_IMAGE=d2000_aarch32_wdt_test
+make flash monitor USER_BOOT_IMAGE=d2000_aarch64_wdt_test
+```
+
+## xhci
+
+```
+make flash monitor USER_BOOT_IMAGE=ft2004_aarch32_fxhci_host_pcie
+make flash monitor USER_BOOT_IMAGE=ft2004_aarch64_fxhci_host_pcie
+```
+
+## usbdisk
+
+```
+make flash monitor USER_BOOT_IMAGE=ft2004_aarch32_fusb_fatfs
+make flash monitor USER_BOOT_IMAGE=ft2004_aarch64_fusb_fatfs
+```
 
 ## 3. 如何解决问题
 

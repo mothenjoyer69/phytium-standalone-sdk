@@ -5,7 +5,6 @@ include $(STANDALONE_DIR)/make/preconfig.mk
 include $(STANDALONE_DIR)/standalone.mk
 include $(STANDALONE_DIR)/lib/lib.mk
 include $(STANDALONE_DIR)/third-party/third-party.mk
-include $(STANDALONE_DIR)/tests/tests.mk
 include $(STANDALONE_DIR)/make/ld.mk
 include $(STANDALONE_DIR)/make/complier.mk
 include $(STANDALONE_DIR)/make/buildinfo.mk

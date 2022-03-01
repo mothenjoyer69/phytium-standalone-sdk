@@ -8,6 +8,22 @@ menu "Project Configuration"
 		default "baremetal"
 		help
 			Build Target name for the demo
+
+	choice
+		prompt "Choice Whether Fresh Watch Dog"
+		default WDT_FRESH
+		config WDT_FRESH
+			bool "auto refresh watch dog"
+
+		config WDT_NOFRESH
+			bool "not refresh watch dog"
+
+	endchoice
+
+
+
 endmenu
+
+
 
 source "$(STANDALONE_SDK_ROOT)/Kconfig"

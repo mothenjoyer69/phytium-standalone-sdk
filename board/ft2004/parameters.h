@@ -1,3 +1,26 @@
+/*
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
+ * 
+ * FilePath: parameters.h
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-17 18:01:11
+ * Description:  This files is for 
+ * 
+ * Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
+ */
+
 #ifndef BSP_ARCH_ARMV8_AARCH64_PLATFORM_FT2004_H
 #define BSP_ARCH_ARMV8_AARCH64_PLATFORM_FT2004_H
 
@@ -8,6 +31,7 @@ extern "C"
 
 #include "ft_types.h"
 
+#define CORE_NUM    4
 #define CORE0_AFF 0x0
 #define CORE1_AFF 0x1
 #define CORE2_AFF 0x100
@@ -54,6 +78,13 @@ extern "C"
 
 #define FT_PCI_EU0_CONFIG_BASEADDR 0x29100000
 #define FT_PCI_EU1_CONFIG_BASEADDR 0x29101000
+
+#define FT_PCI_INTA_IRQ_NUM     60
+#define FT_PCI_INTB_IRQ_NUM     61
+#define FT_PCI_INTC_IRQ_NUM     62
+#define FT_PCI_INTD_IRQ_NUM     63
+
+#define FT_PCI_NEED_SKIP        1
 
     // timer
 #define GENERIC_TIMER_NS_IRQ_NUM 30
@@ -372,7 +403,7 @@ extern "C"
 /*RTC*/
 #define RTC_CONTROL_BASE 0x2800D000 
 
-#define FT_CPUS_NR 4
+#define FT_CPUS_NR CORE_NUM
 
 #ifdef __cplusplus
 }

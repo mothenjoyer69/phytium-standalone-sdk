@@ -1,16 +1,3 @@
-<!--
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
- *  
- * SPDX-License-Identifier: Apache-2.0.
- * 
- * @Date: 2021-09-06 10:37:27
- * @LastEditTime: 2021-09-06 14:34:57
- * @Description:  This files is for 
- * 
- * @Modify History: 
- *  Ver   Who        Date         Changes
- * ----- ------     --------    --------------------------------------
--->
 # watchdog timer
 
 ## 1. 例程介绍
@@ -98,6 +85,8 @@ bootelf -p 0x90100000
 ### 2.4 输出与实验现象
 
 - 启动进入wdt测试，分为定时器喂狗和不喂狗。
+
+![喂狗配置](./pic/fresh_config.png "fresh_config.png")
 
 #### 2.4.1 启用定时器喂狗
 

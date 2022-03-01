@@ -22,7 +22,7 @@
 /* Board Configuration */
 
 /* CONFIG_TARGET_F2000_4 is not set */
-#define CONFIG_TARGET_E2000
+#define CONFIG_TARGET_E2000Q
 /* CONFIG_TARGET_D2000 is not set */
 /* end of Board Configuration */
 
@@ -87,8 +87,7 @@
 
 /* Library Configuration */
 
-#define CONFIG_USE_G_LIBC
-/* CONFIG_USE_NEW_LIBC is not set */
+#define CONFIG_USE_NEW_LIBC
 /* end of Library Configuration */
 
 /* Third-Party Configuration */

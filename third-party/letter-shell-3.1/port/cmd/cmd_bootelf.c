@@ -1,16 +1,26 @@
 /*
- * Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-08-31 13:39:34
- * @LastEditTime: 2021-11-19 13:54:33
- * @Description:  This files is for 
+ * FilePath: cmd_bootelf.c
+ * Date: 2022-02-10 14:53:43
+ * LastEditTime: 2022-02-25 11:47:13
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 #include <stdio.h>
 #include "../src/shell.h"
 #include "strto.h"
@@ -39,7 +49,6 @@ static int BootelfCmdEntry(int argc, char *argv[])
         return -1;
 	}
 
-	printf("argc is %d  \r\n",argc) ;
 	/* Consume 'bootelf' */
 	argc--; argv++;
 	

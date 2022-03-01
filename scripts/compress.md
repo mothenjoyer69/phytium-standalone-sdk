@@ -1,17 +1,3 @@
-<!--
- * Copyright (c) 2021 Phytium Information Technology, Inc. 
- *  
- * SPDX-License-Identifier: Apache-2.0.
- * 
- * @Date: 2021-07-22 11:46:04
- * @LastEditTime: 2021-10-18 15:36:46
- * @Description:  This files is for 
- * 
- * @Modify History: 
- *  Ver   Who        Date         Changes
- * ----- ------     --------    --------------------------------------
--->
-
 # tar.xz
 - 将文件夹xxx压缩成tar.xz格式
 ```shell

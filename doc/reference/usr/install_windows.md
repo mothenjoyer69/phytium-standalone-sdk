@@ -1,16 +1,3 @@
-<!--
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
- *  
- * SPDX-License-Identifier: Apache-2.0.
- * 
- * @Date: 2021-10-19 15:01:34
- * @LastEditTime: 2021-11-15 13:27:35
- * @Description:  This files is for 
- * 
- * @Modify History: 
- *  Ver   Who        Date         Changes
- * ----- ------     --------    --------------------------------------
--->
 # 1. Windows10 SDK安装方法
 
 Windows 10 SDK开发环境集成了，

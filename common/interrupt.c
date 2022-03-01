@@ -1,3 +1,25 @@
+/*
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
+ * 
+ * FilePath: interrupt.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 08:24:20
+ * Description:  This files is for 
+ * 
+ * Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
+ */
 
 
 #include <string.h>
@@ -5,6 +27,8 @@
 #include "sdkconfig.h"
 #include "_cpu.h"
 #include "parameters.h"
+#include "ft_assert.h"
+#include "f_printk.h"
 #ifdef CONFIG_USE_GIC
 #ifdef CONFIG_ENABLE_GICV3
 #include "gicv3.h"
@@ -13,6 +37,15 @@
 #endif
 #endif
 #include <stdio.h>
+
+#include "ft_debug.h"
+
+#define INT_DEBUG_TAG "INT"
+#define INT_ERROR(format, ...) FT_DEBUG_PRINT_E(INT_DEBUG_TAG, format, ##__VA_ARGS__)
+#define INT_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(INT_DEBUG_TAG, format, ##__VA_ARGS__)
+#define INT_DEBUG_W(format, ...) FT_DEBUG_PRINT_W(INT_DEBUG_TAG, format, ##__VA_ARGS__)
+#define INT_DEBUG_E(format, ...) FT_DEBUG_PRINT_E(INT_DEBUG_TAG, format, ##__VA_ARGS__)
+
 
 #define MAX_HANDLERS 1024
 
@@ -285,7 +318,13 @@ void IpiHandlerInstall(int ipi_vector, IrqHandler ipi_isr_handler)
 void InterruptEarlyInit(void)
 {
     u32 cpu_id;
-    cpu_id = GetCpuId();
+    
+    if(GetCpuId(&cpu_id) != ERR_SUCCESS)
+    {
+        INT_DEBUG_E("%s, GetCpuId is fail \r\n",__func__) ;
+        FT_ASSERTVOID(0) ;
+    }
+
     ArmGicRedistAddressSet(0, GICV3_RD_BASEADDRESS + cpu_id * GICV3_RD_OFFSET, cpu_id);
     if (0 == cpu_id)
     {

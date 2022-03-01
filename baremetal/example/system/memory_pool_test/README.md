@@ -1,16 +1,3 @@
-<!--
- * Copyright (c) 2021 Phytium Information Technology, Inc. 
- *  
- * SPDX-License-Identifier: Apache-2.0.
- * 
- * @Date: 2021-08-27 10:37:27
- * @LastEditTime: 2021-12-06 10:49:48
- * @Description:  This files is for 
- * 
- * @Modify History: 
- *  Ver   Who        Date         Changes
- * ----- ------     --------    --------------------------------------
--->
 # 基于TLFS的内存池测试
 
 ## 1. 例程介绍
@@ -104,4 +91,5 @@ $  memorypool test
 ><font size="1">记录例程的重大修改记录，标明修改发生的版本号 </font><br />
 
 v0.1.4 首次合入
+v0.1.6 增加memory tag trace支持
 

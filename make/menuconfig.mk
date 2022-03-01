@@ -1,17 +1,3 @@
-#
-# Copyright (c) 2021 Phytium Information Technology, Inc. 
-#  
-# SPDX-License-Identifier: Apache-2.0.
-# 
-# @Date: 2021-05-31 16:54:49
-# @LastEditTime: 2021-05-31 16:55:15
-# @Description:  This files is for baremetal build config
-# 
-# @Modify History: 
-#  Ver   Who        Date         Changes
-# ----- ------     --------    --------------------------------------
-#
-
 .PHONY: menuconfig oldconfig alldefconfig savedefconfig lddefconfig genconfig setconfig ldconfig
 menuconfig:
 	$(STANDALONE_DIR)/lib/Kconfiglib/menuconfig.py

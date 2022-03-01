@@ -1,16 +1,26 @@
 /*
- * @ : Copyright (c) 2020 Phytium Information Technology, Inc. 
- *  
- * SPDX-License-Identifier: Apache-2.0.
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-05-27 14:12:51
- * @LastEditTime: 2021-11-23 11:34:38
- * @Description:  This files is for 
+ * FilePath: gicv3.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 08:34:02
+ * Description:  This files is for 
  * 
- * @Modify History: 
- *  Ver   Who        Date         Changes
+ * Modify History: 
+ *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 
 #include "gicv3.h"
 #include "gicv3_cpuif.h"
@@ -19,6 +29,8 @@
 #include "ft_assert.h"
 #include "_cpu.h"
 #include <stdio.h>
+#include "parameters.h"
+#include "ft_assert.h"
 
 #ifndef __aarch64__
 #include "cp15.h"
@@ -26,7 +38,6 @@
 
 #ifndef FT_CPUS_NR
 #define FT_CPUS_NR 4
-
 #endif
 
 #define GIC_MAX_NR FT_CPUS_NR
@@ -105,7 +116,9 @@ void ArmGicMask(u32 index, int irq)
 
     if (irq < 32)
     {
-        u32 cpu_id = GetCpuId();
+        u32 cpu_id ; 
+        FT_ASSERTVOID(GetCpuId(&cpu_id)==ERR_SUCCESS);
+
         FT_ASSERTVOID((cpu_id) < FT_CPUS_NR);
         GIC_RDISTSGI_ICENABLER0(_gic_table[index].redist_hw_base[cpu_id]) = mask;
     }
@@ -125,7 +138,8 @@ void ArmGicUmask(u32 index, int irq)
 
     if (irq < 32)
     {
-        u32 cpu_id = GetCpuId();
+        u32 cpu_id ; 
+        FT_ASSERTVOID(GetCpuId(&cpu_id)==ERR_SUCCESS);
         FT_ASSERTVOID((cpu_id) < FT_CPUS_NR);
         GIC_RDISTSGI_ISENABLER0(_gic_table[index].redist_hw_base[cpu_id]) = mask;
     }
@@ -286,7 +300,8 @@ void ArmGicSetPriority(u32 index, int irq, u32 priority)
 
     if (irq < 32)
     {
-        u32 cpu_id = GetCpuId();
+        u32 cpu_id ; 
+        FT_ASSERTVOID(GetCpuId(&cpu_id)==ERR_SUCCESS);
         FT_ASSERTVOID((cpu_id) < FT_CPUS_NR);
 
         mask = GIC_RDISTSGI_IPRIORITYR(_gic_table[index].redist_hw_base[cpu_id], irq);
@@ -312,7 +327,8 @@ u32 ArmGicGetPriority(u32 index, int irq)
 
     if (irq < 32)
     {
-        u32 cpu_id = GetCpuId();
+        u32 cpu_id ; 
+        FT_ASSERTZERONUM(GetCpuId(&cpu_id)==ERR_SUCCESS);
 
         FT_ASSERTZERONUM((cpu_id) < FT_CPUS_NR);
         return (GIC_RDISTSGI_IPRIORITYR(_gic_table[index].redist_hw_base[cpu_id], irq) >> ((irq % 4U) * 8U)) & 0xFFUL;
@@ -536,7 +552,8 @@ static int ArmGicWaitRwp(u32 index, u32 irq)
 
     if (irq < 32)
     {
-        u32 cpu_id = GetCpuId();
+        u32 cpu_id ; 
+        FT_ASSERTZERONUM(GetCpuId(&cpu_id)==ERR_SUCCESS);
 
         FT_ASSERTZERONUM((cpu_id) < FT_CPUS_NR);
         base = _gic_table[index].redist_hw_base[cpu_id];
@@ -660,7 +677,8 @@ int ArmGicRedistInit(u32 index)
     u32 i;
     u32 base;
     u32 reg_value;
-    u32 cpu_id = GetCpuId();
+    u32 cpu_id ; 
+    FT_ASSERTZERONUM(GetCpuId(&cpu_id)==ERR_SUCCESS);
 
     FT_ASSERTZERONUM(index < GIC_MAX_NR);
     FT_ASSERTZERONUM((cpu_id) < FT_CPUS_NR);

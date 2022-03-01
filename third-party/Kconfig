@@ -1,10 +1,3 @@
-config USE_COREMARK
-    bool
-    depends on USE_G_LIBC
-    prompt "Use Coremark"
-    help
-        Include Coremark for Benchmark
-
 config USE_LWIP
     bool
     prompt "Use LWIP"
@@ -43,16 +36,6 @@ config USE_AMP
                 Include Libmetal
     endif
 
-config USE_YAFFS2
-    bool
-    prompt "Use Yaffs2 file System"
-
-    if USE_YAFFS2
-        config USE_SIM
-            bool
-            prompt "Use SIM to test yaffs2"
-    endif
-
 
 config USE_SDMMC_CMD
     bool
@@ -64,13 +47,6 @@ config USE_SDMMC_CMD
     if USE_SDMMC_CMD
         source "$(STANDALONE_DIR)/third-party/sdmmc/Kconfig"
     endif
-    
-config USE_CUNIT
-    bool
-    prompt "Use Cunit"
-    default n
-    help
-        Include Cunit
 
 config USE_YMODEM
     bool
@@ -107,23 +83,6 @@ config USE_FATFS
         source "$(STANDALONE_DIR)/third-party/fatfs-0.1.3/Kconfig"
     endif
 
-config USE_LLCBENCH
-    bool
-    prompt "Use LLCBench"
-    default n
-    help
-        Include LLCBench
-
-    if USE_LLCBENCH
-        source "$(STANDALONE_DIR)/third-party/llcbench/Kconfig"
-    endif
-
-config USE_MEMPREF
-    bool
-    prompt "Use Mempref"
-    default n
-    help
-        Include Mempref for Benchmark
 
 config USE_TLSF
     bool

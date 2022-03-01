@@ -1,3 +1,65 @@
+# Phytium Standalone SDK 2022-2-18 v0.1.16 ChangeLog
+
+Change Log since 2022-2-15
+
+- replace LICENSE with Phytium Public License 1.0 (PPL-1.0)
+- update file COPYRIGHT declaration with PPL-1.0
+
+# Phytium Standalone SDK 2022-2-15 ChangeLog
+
+Change Log since 2022-2-7
+
+# drivers
+
+- add fusb driver
+- add fxhci driver
+
+## example
+
+- add fxhci-pcie-usb example to support usb device discovery
+- add fusbdisk example to port fatfs for usb mass storage device
+
+# Phytium Standalone SDK 2022-2-10 ChangeLog
+
+Change Log since 2021-02-7
+
+## arch
+
+- Modifying Some variable definitions in cache
+
+## common
+
+- Modify the function interface in the _cpu.c document to change the core content not to respond when the work core does not support it  
+
+- Fixing interrupt.c initialization problems  
+
+## gicv3
+
+- Modifying cpu interface processing of multi-core interfaces in gicv3 
+
+##  example
+
+- Modifying the handling of multi-core function interfaces in Libmetal
+
+## board
+
+- Add a new cpu directory
+
+# Phytium Standalone SDK 2022-2-07 ChangeLog
+
+Change Log since 2021-12-10
+
+## drivers
+
+- add sata driver
+- add fpcie driver
+
+## example
+
+- add sata test example
+- add sata fatfs test example
+- add pcie probe test example
+
 # Phytium Standalone SDK 2021-12-10 v0.1.15 ChangeLog
 
 Change Log since 2021-12-07
@@ -18,13 +80,11 @@ Change Log since 2021-12-6
 
 ## third-party
 
-- add cunit test framework
 - add ymodem transfer
 
 ## example
 
-- cunit_test
-- add rtc module cunit test function
+- add rtc module test function
 
 # Phytium Standalone SDK 2021-12-6 ChangeLog
 

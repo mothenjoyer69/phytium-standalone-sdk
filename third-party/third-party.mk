@@ -1,12 +1,5 @@
 THIRDP_CUR_DIR := $(STANDALONE_DIR)/third-party
 
-ifdef CONFIG_USE_COREMARK 
-	SRC_DIR += $(THIRDP_CUR_DIR)/coremark-1.01 \
-			   $(THIRDP_CUR_DIR)/coremark-1.01/barebones
-	INC_DIR += $(THIRDP_CUR_DIR)/coremark-1.01 \
-			   $(THIRDP_CUR_DIR)/coremark-1.01/barebones
-endif #CONFIG_USE_COREMARK
-
 ifdef CONFIG_USE_LWIP
 
 $(shell export PATH=$(THIRDP_CUR_DIR)/lwip-2.1.2:$PATH)
@@ -89,36 +82,6 @@ endif
 
 endif #CONFIG_USE_LIBMETAL
 
-ifdef CONFIG_USE_YAFFS2
-
-	INC_DIR +=  $(THIRDP_CUR_DIR)/yaffs2
-	SRC_DIR +=  $(THIRDP_CUR_DIR)/yaffs2
-
-	EXCL_SRC += $(THIRDP_CUR_DIR)/yaffs2/yaffs_mtdif_single.c \
-			$(THIRDP_CUR_DIR)/yaffs2/yaffs_mtdif_multi.c \
-			$(THIRDP_CUR_DIR)/yaffs2/yaffs_vfs_multi.c \
-			$(THIRDP_CUR_DIR)/yaffs2/yaffs_vfs_single.c \
-			$(THIRDP_CUR_DIR)/yaffs2/direct/yaffs_attribs.c \
-			$(THIRDP_CUR_DIR)/yaffs2/direct/test-framework/yaffscfg2k.c \
-			$(THIRDP_CUR_DIR)/yaffs2/direct/test-framework/ynorsim.c \
-			$(THIRDP_CUR_DIR)/yaffs2/direct/test-framework/yaffs_nor_drv.c \
-			$(THIRDP_CUR_DIR)/yaffs2/direct/test-framework/yaffs_m18_drv.c \
-			$(THIRDP_CUR_DIR)/yaffs2/direct/test-framework/yaffs_flexible_file_sim.c \
-			$(THIRDP_CUR_DIR)/yaffs2/direct/test-framework/yaffs_fileem.c \
-			$(THIRDP_CUR_DIR)/yaffs2/direct/test-framework/yaffs_fileem2k.c
-						
-	ifdef CONFIG_USE_SIM
-		INC_DIR +=  $(THIRDP_CUR_DIR)/yaffs2/direct \
-					$(THIRDP_CUR_DIR)/yaffs2/direct/test-framework
-		
-		SRC_DIR +=  $(THIRDP_CUR_DIR)/yaffs2/direct \
-					$(THIRDP_CUR_DIR)/yaffs2/direct/test-framework
-					
-	else
-
-	endif
-endif
-
 ifdef CONFIG_USE_SDMMC_CMD
 
 $(shell export PATH=$(THIRDP_CUR_DIR)/sdmmc:$PATH)
@@ -186,37 +149,31 @@ ifdef CONFIG_USE_FATFS
 		INC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fsdmmc
 		SRC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fsdmmc
 	endif
+
+	ifdef CONFIG_SELECT_FATFS_FSATA
+		INC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fsata_pcie
+		SRC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fsata_pcie
+	endif
+	
+
+	ifdef CONFIG_SELECT_FATFS_USB
+		INC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fusb_pcie
+		SRC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fusb_pcie
+	endif
 endif #CONFIG_USE_FATFS
-
-ifdef CONFIG_USE_LLCBENCH
-
-	INC_DIR += $(THIRDP_CUR_DIR)/llcbench
-	SRC_DIR += $(THIRDP_CUR_DIR)/llcbench
-
-	ifdef CONFIG_USE_LLCBENCH_CACHE_BENCH
-		INC_DIR += $(THIRDP_CUR_DIR)/llcbench/cachebench
-		SRC_DIR += $(THIRDP_CUR_DIR)/llcbench/cachebench
-	endif #CONFIG_USE_LLCBENCH_CACHE_BENCH
-endif #CONFIG_USE_LLCBENCH
-
-ifdef CONFIG_USE_MEMPREF
-
-	INC_DIR += $(THIRDP_CUR_DIR)/memperf
-	SRC_DIR += $(THIRDP_CUR_DIR)/memperf
-
-endif #CONFIG_USE_MEMPREF
 
 ifdef CONFIG_USE_TLSF
 	INC_DIR += $(THIRDP_CUR_DIR)/tlsf-3.1.0
 	SRC_DIR += $(THIRDP_CUR_DIR)/tlsf-3.1.0
 endif
 
-ifdef CONFIG_USE_CUNIT
-	INC_DIR += $(THIRDP_CUR_DIR)/cunit/include
-	SRC_DIR += $(THIRDP_CUR_DIR)/cunit/src
-endif #CONFIG_USE_CUNIT
-
 ifdef CONFIG_USE_YMODEM
 	INC_DIR += $(THIRDP_CUR_DIR)/ymodem
 	SRC_DIR += $(THIRDP_CUR_DIR)/ymodem
 endif #CONFIG_USE_YMODEM
+
+EX_CUR_DIR := $(STANDALONE_DIR)/baremetal/example
+ifdef CONFIG_ENABLE_USB_DEVICE_DRIVER
+	INC_DIR += $(EX_CUR_DIR)/peripheral/usb/fusb_dev
+	SRC_DIR += $(EX_CUR_DIR)/peripheral/usb/fusb_dev
+endif #CONFIG_ENABLE_USB_DEVICE_DRIVER

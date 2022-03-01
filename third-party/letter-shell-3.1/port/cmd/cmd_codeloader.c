@@ -1,7 +1,7 @@
 /*
  * @Author: your name
  * @Date: 2021-09-06 17:11:48
- * @LastEditTime: 2021-10-27 19:26:15
+ * @LastEditTime: 2022-02-10 15:01:05
  * @LastEditors: Please set LastEditors
  * @Description: In User Settings Edit
  * @FilePath: \phytium-standalone-sdk\third-party\letter-shell-3.1\port\cmd\cmd_codelode.c
@@ -34,7 +34,6 @@ static int LoadElfCmdEntry(int argc, char *argv[])
 		LoadElfCmdUsage();
 		return -1;
 	}
-	printf("argc is %d  \r\n", argc);
 	/* Consume 'LoadElf' */
 	argc--;
 	argv++;

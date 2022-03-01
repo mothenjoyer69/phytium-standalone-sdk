@@ -1,16 +1,3 @@
-<!--
- * Copyright (c) 2021 Phytium Information Technology, Inc. 
- *  
- * SPDX-License-Identifier: Apache-2.0.
- * 
- * @Date: 2021-08-27 10:37:27
- * @LastEditTime: 2021-12-10 14:32:24
- * @Description:  This files is for 
- * 
- * @Modify History: 
- *  Ver   Who        Date         Changes
- * ----- ------     --------    --------------------------------------
--->
 # FGMAC 联网测试
 
 ## 1. 例程介绍
@@ -85,9 +72,6 @@ make boot
 ```
 
 - 烧录镜像并进入开发板shell界面
-```
-make flash monitor
-```
 
 ### 2.4 输出与实验现象
 

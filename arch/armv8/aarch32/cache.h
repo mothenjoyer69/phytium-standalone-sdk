@@ -1,16 +1,26 @@
 /*
- * Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-06-29 08:59:15
- * @LastEditTime: 2021-08-30 21:56:25
- * @Description:  This files is for 
+ * FilePath: cache.h
+ * Date: 2022-02-10 14:53:41
+ * LastEditTime: 2022-02-17 17:29:29
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 
 #ifndef BSP_ARCH_AARCH32_CACHE_H
 #define BSP_ARCH_AARCH32_CACHE_H
@@ -22,15 +32,15 @@ void FCacheDCacheEnable(void);
 void FCacheDCacheDisable(void);
 void FCacheDCacheFlushLine(u32 adr);
 void FCacheDCacheInvalidate(void);
-void FCacheDCacheInvalidateRange(uintptr adr, u32 len);
+void FCacheDCacheInvalidateRange(intptr adr, intptr len);
 void FCacheDCacheFlush(void);
-void FCacheDCacheFlushRange(uintptr adr, u32 len);
+void FCacheDCacheFlushRange(intptr adr, intptr len);
 
 /*  Icache */
 void FCacheICacheEnable(void);
 void FCacheICacheDisable(void);
 void FCacheICacheInvalidate(void);
 void FCacheICacheInvalidateLine(u32 adr);
-void FCacheICacheInvalidateRange(uintptr adr, u32 len);
+void FCacheICacheInvalidateRange(intptr adr, u32 len);
 
 #endif

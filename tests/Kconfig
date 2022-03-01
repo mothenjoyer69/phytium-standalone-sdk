@@ -1,9 +1,0 @@
-
-config USE_RTC_CUNIT
-    bool
-    prompt "Use Rtc Cunit"
-    select USE_RTC
-    select ENABLE_FRTC
-    default n
-    help
-        Include Rtc Cunit
