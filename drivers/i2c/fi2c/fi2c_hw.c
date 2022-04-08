@@ -1,13 +1,22 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-10-20 22:05:37
- * @LastEditTime: 2021-11-09 11:06:48
- * @Description:  This files is for 
+ * FilePath: fi2c_hw.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 08:36:22
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -54,18 +63,11 @@ static const FI2cSpeedModeInfo I2C_SPEED_CFG[FI2C_SPEED_MODE_MAX] =
         },
         [FI2C_FAST_SPEED] = {
             FI2C_SPEED_FAST_RATE,
-            600,
+            1000,
             1300,
             300,
             300,
-        },
-        [FI2C_HIGH_SPEED] = {
-            FI2C_SPEED_HIGH_RATE,
-            60,
-            160,
-            120,
-            120,
-        },
+        }
 };
 
 /***************** Macros (Inline Functions) Definitions *********************/
@@ -113,7 +115,7 @@ FError FI2cSetEnable(uintptr addr, boolean enable)
  */
 static FError FI2cCalcTiming(u32 bus_clk_hz, u32 spk_cnt, FI2cSpeedCfg *speed_cfg_p)
 {
-    FT_ASSERTZERONUM(speed_cfg_p);
+    FASSERT(speed_cfg_p);
     u32 speed_mode = speed_cfg_p->speed_mode;
     const FI2cSpeedModeInfo *info_p = &I2C_SPEED_CFG[speed_mode];
     int fall_cnt, rise_cnt, min_t_low_cnt, min_t_high_cnt;
@@ -186,20 +188,17 @@ static FError FI2cCalcTiming(u32 bus_clk_hz, u32 spk_cnt, FI2cSpeedCfg *speed_cf
  */
 static FError FI2cCalcSpeedCfg(uintptr addr, u32 speed, u32 bus_clk_hz, FI2cSpeedCfg *speed_cfg_p)
 {
-    FT_ASSERTZERONUM(speed_cfg_p);
+    FASSERT(speed_cfg_p);
     u32 spk_cnt = 0;
 
-    if (FI2C_SPEED_HIGH_RATE <= speed)
-        speed_cfg_p->speed_mode = FI2C_HIGH_SPEED;
-    else if (FI2C_SPEED_FAST_RATE <= speed)
+    if (FI2C_SPEED_FAST_RATE <= speed)
         speed_cfg_p->speed_mode = FI2C_FAST_SPEED;
     else if (FI2C_SPEED_STANDARD_RATE <= speed)
         speed_cfg_p->speed_mode = FI2C_STANDARD_SPEED;
     else
         return FI2C_ERR_INVAL_PARM;
 
-    spk_cnt = (FI2C_HIGH_SPEED == speed_cfg_p->speed_mode) ? FI2C_READ_REG32(addr, FI2C_HS_SPKLEN_OFFSET) : FI2C_READ_REG32(addr, FI2C_FS_SPKLEN_OFFSET);
-
+    spk_cnt = FI2C_READ_REG32(addr, FI2C_FS_SPKLEN_OFFSET);
     return FI2cCalcTiming(bus_clk_hz, spk_cnt, speed_cfg_p);
 }
 
@@ -238,11 +237,6 @@ FError FI2cSetSpeed(uintptr addr, u32 speed_rate)
         reg_val |= FI2C_CON_FAST_SPEED;
         FI2C_WRITE_REG32(addr, FI2C_FS_SCL_HCNT_OFFSET, speed_cfg.scl_hcnt);
         FI2C_WRITE_REG32(addr, FI2C_FS_SCL_LCNT_OFFSET, speed_cfg.scl_lcnt);
-        break;
-    case FI2C_HIGH_SPEED:
-        reg_val |= FI2C_CON_HIGH_SPEED;
-        FI2C_WRITE_REG32(addr, FI2C_HS_SCL_HCNT_OFFSET, speed_cfg.scl_hcnt);
-        FI2C_WRITE_REG32(addr, FI2C_HS_SCL_LCNT_OFFSET, speed_cfg.scl_lcnt);
         break;
     default:
         ret |= FI2C_ERR_INVAL_PARM;
@@ -398,7 +392,7 @@ FError FI2cFlushRxFifo(uintptr addr)
  */
 u32 FI2cClearIntrBits(uintptr addr, u32 *last_err_p)
 {
-    FT_ASSERTZERONUM(last_err_p);
+    FASSERT(last_err_p);
 
     const u32 stat = FI2C_READ_INTR_STAT(addr);
 

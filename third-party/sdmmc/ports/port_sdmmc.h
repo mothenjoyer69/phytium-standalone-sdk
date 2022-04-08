@@ -1,16 +1,26 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-09-15 19:47:31
- * @LastEditTime: 2021-12-06 11:58:23
- * @Description:  This files is for 
+ * FilePath: port_sdmmc.h
+ * Date: 2022-02-10 14:53:44
+ * LastEditTime: 2022-02-25 11:46:22
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 #ifndef THIRD_PARTY_SDMMC_F_PORT_H
 #define THIRD_PARTY_SDMMC_F_PORT_H
 
@@ -30,7 +40,7 @@ boolean sdmmmc_host_is_aligned_memory(const void *buf_p);
 void sdmmc_deinit_memory_pool(void);
 
 #define SDMMC_DELAY(m) fsleep_microsec(m)
-#define SDMMC_ASSERT(a)   FT_ASSERTNONERETURN(a)
+#define SDMMC_ASSERT(a)   FASSERT(a)
 #define WORD_ALIGNED_ATTR __attribute__((aligned(4)))
 #define SDMMC_PTR_DMA_CAP(a) sdmmmc_host_is_aligned_memory(a)
 

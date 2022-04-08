@@ -1,18 +1,26 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-10-20 22:29:50
- * @LastEditTime: 2021-12-03 11:19:51
- * @Description:  This files is for 
+ * FilePath: fsdmmc_dma.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 08:49:31
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- *  1.0   zhugengyu  2021/12/2    init
+ * 1.0   zhugengyu  2021/12/2    init
  */
-
 
 /***************************** Include Files *********************************/
 #include "ft_assert.h"
@@ -50,7 +58,7 @@
  */
 void FSdmmcSetReadDMA(uintptr base_addr, uintptr card_addr, u32 blk_cnt, void *buf_p)
 {
-    FT_ASSERTVOID(buf_p);
+    FASSERT(buf_p);
 
     u32 dsth = UPPER_32_BITS((uintptr)buf_p); /* DMA传输目的地址--> sd read buf */
     u32 dstl = LOWER_32_BITS((uintptr)buf_p);
@@ -99,7 +107,7 @@ void FSdmmcSetReadDMA(uintptr base_addr, uintptr card_addr, u32 blk_cnt, void *b
  */
 void FSdmmcSetWriteDMA(uintptr base_addr, uintptr card_addr, u32 blk_cnt, const void *buf_p)
 {
-    FT_ASSERTVOID(buf_p);
+    FASSERT(buf_p);
     u32 srch = UPPER_32_BITS((uintptr)buf_p); /* DMA传输源地址--> sd read buf */
     u32 srcl = LOWER_32_BITS((uintptr)buf_p);
     u32 dsth = UPPER_32_BITS((uintptr)card_addr); /* DMA传输目的地址 --> sd card */

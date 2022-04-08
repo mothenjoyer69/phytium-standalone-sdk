@@ -1,31 +1,46 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-10-22 10:31:26
- * @LastEditTime: 2021-10-28 10:56:09
- * @Description:  This files is for 
+ * FilePath: fi2c_eeprom_example.c
+ * Date: 2022-02-10 14:53:41
+ * LastEditTime: 2022-02-17 17:40:48
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 #include <string.h>
 #include <stdio.h>
 #include "parameters.h"
 #include "kernel.h"
 #include "ft_types.h"
 #include "ft_debug.h"
+#include "fpinctrl.h"
 #include "fsleep.h"
 #include "fi2c_eeprom_example.h"
 #include "fi2c.h"
-#include "f_iomux.h"
 
 static FI2c device;
 #define IO_BUF_LEN 64
 static u8 write_buf[IO_BUF_LEN] __attribute__((aligned(4)));
 static u8 read_buf[IO_BUF_LEN] __attribute__((aligned(4)));
+
+#define FI2C_DEBUG_TAG "EEPROM"
+#define FI2C_ERROR(format, ...)   FT_DEBUG_PRINT_E(FI2C_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FI2C_INFO(format, ...)    FT_DEBUG_PRINT_I(FI2C_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FI2C_DEBUG(format, ...)   FT_DEBUG_PRINT_D(FI2C_DEBUG_TAG, format, ##__VA_ARGS__)
 
 static FError FI2cEepromWritePoll(FI2c *instance_p, u8 inchip_addr, const u8 *buf_p, size_t buf_len)
 {
@@ -43,15 +58,15 @@ static FError FI2cEepromWritePoll(FI2c *instance_p, u8 inchip_addr, const u8 *bu
                                      trans_size);
         if (FI2C_SUCCESS != status)
         {
-            printf("failed in loop %d buf %p ret 0x%x\r\n",
-                   loop,
-                   buf_p + loop * trans_size,
-                   status);
+            FI2C_ERROR("failed in loop %d buf %p ret 0x%x",
+                        loop,
+                        buf_p + loop * trans_size,
+                        status);
             break;
         }
         else
         {
-            printf("write loop %d buf %p\r\n", loop, buf_p + loop * trans_size);
+            FI2C_INFO("write loop %d buf %p", loop, buf_p + loop * trans_size);
         }
     }
 
@@ -67,13 +82,13 @@ static FError FI2cEepromWritePoll(FI2c *instance_p, u8 inchip_addr, const u8 *bu
 
         if (FI2C_SUCCESS != status)
         {
-            printf("failed in last trans buf 0x%x, len %d\r\n",
-                   buf_p + trans_times * trans_size,
-                   last_trans_len);
+            FI2C_ERROR("failed in last trans buf 0x%x, len %d",
+                        buf_p + trans_times * trans_size,
+                        last_trans_len);
         }
         else
         {
-            printf("write final loop buf %p\r\n", buf_p + trans_times * trans_size);
+            FI2C_INFO("write final loop buf %p", buf_p + trans_times * trans_size);
         }
     }
 
@@ -96,15 +111,15 @@ static FError FI2cEepromReadPoll(FI2c *instance_p, u8 inchip_addr, u8 *buf_p, si
                                     trans_size);
         if (FI2C_SUCCESS != status)
         {
-            printf("failed in loop %d buf 0x%x ret 0x%x\r\n",
-                   loop,
-                   buf_p + loop * trans_size,
-                   status);
+            FI2C_ERROR("failed in loop %d buf 0x%x ret 0x%x",
+                        loop,
+                        buf_p + loop * trans_size,
+                        status);
             return status;
         }
         else
         {
-            printf("read loop %d buf %p\r\n", loop, buf_p + loop * trans_size);
+            FI2C_INFO("read loop %d buf %p", loop, buf_p + loop * trans_size);
         }
     }
 
@@ -120,15 +135,15 @@ static FError FI2cEepromReadPoll(FI2c *instance_p, u8 inchip_addr, u8 *buf_p, si
 
         if (FI2C_SUCCESS != status)
         {
-            printf("failed in last trans buf 0x%x, len %d\r\n",
-                   buf_p + trans_times * trans_size,
-                   last_trans_len);
+            FI2C_ERROR("failed in last trans buf 0x%x, len %d",
+                        buf_p + trans_times * trans_size,
+                        last_trans_len);
 
             return status;
         }
         else
         {
-            printf("read final loop buf %p\r\n", buf_p + trans_times * trans_size);
+            FI2C_INFO("read final loop buf %p", buf_p + trans_times * trans_size);
         }
     }
 
@@ -137,66 +152,45 @@ static FError FI2cEepromReadPoll(FI2c *instance_p, u8 inchip_addr, u8 *buf_p, si
 
 static void FI2cEepromSetIoMux(u32 instance_id)
 {
-/* i2c io mux */
-#define I2C_0_SCL_MUX IOMUX_I2C_0_SCL_PAD
-#define I2C_0_SDA_MUX IOMUX_I2C_0_SDA_PAD
-#define I2C_0_SCL_FUN FUN0
-#define I2C_0_SDA_FUN FUN0
-
-#define I2C_1_SCL_MUX IOMUX_ALL_PLL_LOCK_PAD
-#define I2C_1_SDA_MUX IOMUX_ALL_PLL_LOCK_PAD
-#define I2C_1_SCL_FUN FUN2
-#define I2C_1_SDA_FUN FUN2
-
-#define I2C_2_SCL_MUX IOMUX_SWDO_SWJ_PAD
-#define I2C_2_SDA_MUX IOMUX_TDO_SWJ_PAD
-#define I2C_2_SCL_FUN FUN2
-#define I2C_2_SDA_FUN FUN2
-
-#define I2C_3_SCL_MUX IOMUX_HDT_MB_DONE_STATE_PAD
-#define I2C_3_SDA_MUX IOMUX_HDT_MB_FAIL_STATE_PAD
-#define I2C_3_SCL_FUN FUN2
-#define I2C_3_SDA_FUN FUN2
-
-    int sclpad_off, sdapad_off;
-    PadFun scl_fun, sda_fun;
+    FPinIndex sclpad_off, sdapad_off;
+    FPinFunc scl_fun, sda_fun;
 
     switch (instance_id)
     {
-    case I2C_INSTANCE_0:
-        sclpad_off = I2C_0_SCL_MUX;
-        sdapad_off = I2C_0_SDA_MUX;
-        scl_fun = I2C_0_SCL_FUN;
-        sda_fun = I2C_0_SDA_FUN;
+    case I2C_INSTANCE_0: 
+        sclpad_off = FIOCTRL_I2C0_SCL_PAD; /* i2c0-scl: func 0 */
+        sdapad_off = FIOCTRL_I2C0_SDA_PAD; /* i2c0-sda: func 0 */
+        scl_fun = FPIN_FUNC0;
+        sda_fun = FPIN_FUNC0;
         break;
     case I2C_INSTANCE_1:
-        sclpad_off = I2C_1_SCL_MUX;
-        sdapad_off = I2C_1_SDA_MUX;
-        scl_fun = I2C_1_SCL_FUN;
-        sda_fun = I2C_1_SDA_FUN;
+        sclpad_off = FIOCTRL_ALL_PLL_LOCK_PAD; /* i2c1-scl: func 2 */
+        sdapad_off = FIOCTRL_CRU_CLK_OBV_PAD; /* i2c1-sda: func 2 */
+        scl_fun = FPIN_FUNC2;
+        sda_fun = FPIN_FUNC2;
         break;
     case I2C_INSTANCE_2:
-        sclpad_off = I2C_2_SCL_MUX;
-        sdapad_off = I2C_2_SDA_MUX;
-        scl_fun = I2C_2_SCL_FUN;
-        sda_fun = I2C_2_SDA_FUN;
+        sclpad_off = FIOCTRL_SWDO_SWJ_PAD; /* i2c2-scl: func 2 */
+        sdapad_off = FIOCTRL_TDO_SWJ_IN_PAD; /* i2c2-sda: func 2 */
+        scl_fun = FPIN_FUNC2;
+        sda_fun = FPIN_FUNC2;
         break;
     case I2C_INSTANCE_3:
-        sclpad_off = I2C_3_SCL_MUX;
-        sdapad_off = I2C_3_SDA_MUX;
-        scl_fun = I2C_3_SCL_FUN;
-        sda_fun = I2C_3_SDA_FUN;
+        sclpad_off = FIOCTRL_HDT_MB_DONE_STATE_PAD; /* i2c3-scl: func 2 */
+        sdapad_off = FIOCTRL_HDT_MB_FAIL_STATE_PAD; /* i2c3-sda: func 2 */
+        scl_fun = FPIN_FUNC2;
+        sda_fun = FPIN_FUNC2;
         break;
     default:
-        FT_ASSERTVOID(0);
+        FASSERT(0);
         break;
     }
 
-    FIomuxSetFun(sclpad_off, scl_fun);
-    FIomuxSetFun(sdapad_off, sda_fun);
+    FPinSetFunc(sclpad_off, scl_fun);
+    FPinSetFunc(sdapad_off, sda_fun);
 }
 
-int FI2cEepromInit(u32 instance_id)
+int FI2cEepromInit(u32 instance_id, int speed_rate)
 {
     FI2cConfig input_cfg;
     const FI2cConfig *config_p = NULL;
@@ -209,7 +203,7 @@ int FI2cEepromInit(u32 instance_id)
     config_p = FI2cLookupConfig(instance_id);
     if (NULL == config_p)
     {
-        printf("config of i2c instance %d non found\r\n", instance_id);
+        FI2C_ERROR("config of i2c instance %d non found", instance_id);
         return -1;
     }
 
@@ -217,7 +211,7 @@ int FI2cEepromInit(u32 instance_id)
     input_cfg = *config_p;
     input_cfg.slave_addr = AT24C02_ADDR | AT24C02_CHIP_SEL;
     input_cfg.slave_addr_len = 1;
-    input_cfg.speed_rate = FI2C_SPEED_STANDARD_RATE;
+    input_cfg.speed_rate = speed_rate;
 
     /* Setup iomux */
     FI2cEepromSetIoMux(instance_id);
@@ -226,11 +220,20 @@ int FI2cEepromInit(u32 instance_id)
     status = FI2cCfgInitialize(instance_p, &input_cfg);
     if (FI2C_SUCCESS != status)
     {
-        printf("init i2c master failed, ret: 0x%x\r\n", status);
+        FI2C_ERROR("init i2c master failed, ret: 0x%x", status);
         return -2;
     }
 
     printf("eeprom detected at 0x%x with i2c-%d\r\n", input_cfg.slave_addr, instance_id);
+    return 0;
+}
+
+int FI2cEepromDeinit(void)
+{
+    FI2c *instance_p = &device;
+
+    FI2cDeInitialize(instance_p);
+
     return 0;
 }
 
@@ -245,7 +248,7 @@ int FI2cEepromWrite(const u8 *buf_p, u32 buf_len, u8 inchip_offset)
     status = FI2cEepromWritePoll(instance_p, inchip_offset, buf_p, buf_len);
     if (FI2C_SUCCESS != status)
     {
-        printf("write to eeprom failed, ret: 0x%x\r\n", status);
+        FI2C_ERROR("write to eeprom failed, ret: 0x%x", status);
         return -3;
     }
 
@@ -264,7 +267,7 @@ int FI2cEepromRead(u8 *buf_p, u32 buf_len, u8 inchip_offset)
     status = FI2cEepromReadPoll(instance_p, inchip_offset, buf_p, buf_len);
     if (FI2C_SUCCESS != status)
     {
-        printf("read eeprom failed, ret: 0x%x\r\n", status);
+        FI2C_ERROR("read eeprom failed, ret: 0x%x", status);
         return -4;
     }
 

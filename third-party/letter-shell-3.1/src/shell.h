@@ -121,7 +121,56 @@
                 .attr.value = _attr,                   \
                 .data.cmd.name = shellCmd##_name,      \
                 .data.cmd.function = (int (*)())_func, \
-                .data.cmd.desc = shellDesc##_name}
+                .data.cmd.desc = shellDesc##_name,     \
+                .data.cmd.exit_info = NULL}
+
+
+/* exit code used in application */
+typedef struct
+{
+    int exit_code;
+    const char *exit_msg;
+} ShellExitCode; /* shell 命令返回项 */
+
+typedef struct
+{
+#define SHELL_EXIT_CODE_MAGIC_NUM      0xBEEFFEED
+    unsigned int magic_num;
+    unsigned int exit_code_num;
+    const ShellExitCode *exit_codes;
+} ShellExitInfo; /* shell 命令返回项集合 */
+
+/**
+ * @brief shell 命令返回值信息定义
+ * 
+ * @param _name 命令名
+ */
+#define SHELL_EXPORT_EXIT_MSG(_name) \
+    const ShellExitCode shellExitCodes##_name[]
+
+/**
+ * @brief shell 命令定义 (带返回值信息)
+ * 
+ * @param _attr 命令属性
+ * @param _name 命令名
+ * @param _func 命令函数
+ * @param _desc 命令描述
+ */
+#define SHELL_EXPORT_CMD_MSG(_attr, _name, _func, _desc)                                   \
+    const char shellCmd##_name[] = #_name;                                                 \
+    const char shellDesc##_name[] = #_desc;                                                \
+    const ShellExitInfo shellExit##_name = {                                               \
+        .magic_num = SHELL_EXIT_CODE_MAGIC_NUM,                                            \
+        .exit_code_num = sizeof(shellExitCodes##_name) / sizeof(shellExitCodes##_name[0]), \
+        .exit_codes = shellExitCodes##_name};                                              \
+    const ShellCommand                                                                     \
+        shellCommand##_name SECTION("shellCommand") =                                      \
+            {                                                                              \
+                .attr.value = _attr,                                                       \
+                .data.cmd.name = shellCmd##_name,                                          \
+                .data.cmd.function = (int (*)())_func,                                     \
+                .data.cmd.desc = shellDesc##_name,                                         \
+                .data.cmd.exit_info = &shellExit##_name}
 
 /**
      * @brief shell 代理命令定义
@@ -370,24 +419,28 @@ typedef struct shell_command
             const char *name;  /**< 命令名 */
             int (*function)(); /**< 命令执行函数 */
             const char *desc;  /**< 命令描述 */
-        } cmd;                 /**< 命令定义 */
+            const ShellExitInfo *exit_info; /**< 返回值信息 */
+        } cmd;                /**< 命令定义 */
         struct
         {
             const char *name; /**< 变量名 */
             void *value;      /**< 变量值 */
             const char *desc; /**< 变量描述 */
+            const void *reserved; /**< 保留 */
         } var;                /**< 变量定义 */
         struct
         {
             const char *name;     /**< 用户名 */
             const char *password; /**< 用户密码 */
             const char *desc;     /**< 用户描述 */
+            const void *reserved; /**< 保留 */
         } user;                   /**< 用户定义 */
         struct
         {
             int value;                 /**< 按键键值 */
             void (*function)(Shell *); /**< 按键执行函数 */
             const char *desc;          /**< 按键描述 */
+            const void *reserved;      /**< 保留 */
         } key;                         /**< 按键定义 */
     } data;
 } ShellCommand;

@@ -68,13 +68,13 @@ void FUsbNopDevInit (FUsbDev *dev)
 
 static inline boolean FUsbParserIsValid(const FUsbConfigParser *parser)
 {
-    FT_ASSERTNONERETURN(parser);
+    FASSERT(parser);
     return parser->is_valid;
 }
 
 static FError FUsbParserDescriptor(FUsbConfigParser *parser)
 {
-    FT_ASSERTNONERETURN(parser && parser->buf);
+    FASSERT(parser && parser->buf);
     const FUsbDescriptor *cur_pos = parser->buf;
     const FUsbDescriptor *desc_end;
     FUsbDescriptorType last_desc_type = FUSB_DESC_TYPE_NONE;
@@ -175,7 +175,7 @@ err_handle:
  */
 FError FUsbSetupConfigParser(FUsbDev *dev, const void *buf, u32 buf_len)
 {
-	FT_ASSERTNONERETURN(dev && buf && (buf_len > 0));
+	FASSERT(dev && buf && (buf_len > 0));
 	const FUsbConfigurationDescriptor *config_desc;
 	FUsbConfigParser *parser = &dev->config_parser;
 
@@ -222,7 +222,7 @@ FError FUsbSetupConfigParser(FUsbDev *dev, const void *buf, u32 buf_len)
  */
 void FUsbRevokeConfigParser(FUsbDev *dev)
 {
-    FT_ASSERTNONERETURN(dev);
+    FASSERT(dev);
     memset(&dev->config_parser, 0, sizeof(dev->config_parser));
     return;
 }
@@ -236,7 +236,7 @@ void FUsbRevokeConfigParser(FUsbDev *dev)
  */
 const FUsbDescriptor *FUsbGetDescriptorFromParser(FUsbConfigParser *parser, FUsbDescriptorType type)
 {
-    FT_ASSERTNONERETURN(parser);
+    FASSERT(parser);
     if (!FUsbParserIsValid(parser))
     {
         FUSB_ERROR("Config parse is not valid !!!");
@@ -290,7 +290,7 @@ const FUsbDescriptor *FUsbGetDescriptorFromParser(FUsbConfigParser *parser, FUsb
  */
 void FUsbSetupStringParser(FUsbDev *dev)
 {
-    FT_ASSERTNONERETURN(dev);
+    FASSERT(dev);
 	FUsbStringParser *parser = &dev->string_parser;
 
 	if (NULL != parser->usb_str)
@@ -312,9 +312,9 @@ void FUsbSetupStringParser(FUsbDev *dev)
  */
 void FUsbRevokeStringParser(FUsbDev *dev)
 {
-    FT_ASSERTNONERETURN(dev);
+    FASSERT(dev);
 	FUsbStringParser *parser = &dev->string_parser;
-    FT_ASSERTNONERETURN(dev->controller && dev->controller->usb);
+    FASSERT(dev->controller && dev->controller->usb);
     FUsb *instance = dev->controller->usb;
 
     if (NULL != parser->usb_str)
@@ -336,7 +336,7 @@ void FUsbRevokeStringParser(FUsbDev *dev)
  */
 FError FUsbSearchStringDescriptor(FUsb *instance, FUsbDev *dev, u8 id)
 {
-    FT_ASSERTNONERETURN(instance && dev);
+    FASSERT(instance && dev);
 	FUsbStringParser *parser = &dev->string_parser;
 	const FUsbStringDescriptor *usb_str = NULL;
 	u8 total_len;
@@ -377,7 +377,7 @@ FError FUsbSearchStringDescriptor(FUsb *instance, FUsbDev *dev, u8 id)
 		return FUSB_SUCCESS;
 
 	/* re-malloc usb string desc buffer with full length */
-	FT_ASSERTNONERETURN(parser->usb_str);
+	FASSERT(parser->usb_str);
 	FUSB_FREE(instance, parser->usb_str);
 	parser->usb_str = NULL;
 
@@ -434,6 +434,6 @@ FError FUsbSearchStringDescriptor(FUsb *instance, FUsbDev *dev, u8 id)
  */
 const char *FUsbGetString(const FUsbDev *const dev)
 {
-	FT_ASSERTNONERETURN(dev);
+	FASSERT(dev);
 	return (const char *)dev->string_parser.str_buf;
 }

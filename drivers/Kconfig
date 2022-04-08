@@ -52,18 +52,7 @@ config USE_GPIO
         Include GPIO modules and enable GPIO
 
     if USE_GPIO
-        source "$(STANDALONE_DIR)/drivers/gpio/Kconfig"
-    endif
-
-config USE_IOMUX
-    bool
-    prompt "Use iomux"
-    default n
-    help
-        Include iomux modules and enable iomux
-
-    if USE_IOMUX
-        source "$(STANDALONE_DIR)/drivers/iomux/Kconfig"
+        source "$(STANDALONE_DIR)/drivers/pin/fgpio/Kconfig"
     endif
 
 config USE_ETH

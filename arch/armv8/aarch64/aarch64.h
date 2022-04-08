@@ -48,6 +48,10 @@
 #define CNTV_CTL_IMASK (1 << 1)	  /* Timer interrupt mask bit */
 #define CNTV_CTL_ISTATUS (1 << 2) /* The status of the timer interrupt. This bit is read-only */
 
+/* AArch64 Memory Model Feature Register 0  */
+
+#define ID_AA64MMFR0_EL1_4K_NO_SURPOORT (0xFULL << 28)
+
 /*
  * AArch64 SPSR
 */

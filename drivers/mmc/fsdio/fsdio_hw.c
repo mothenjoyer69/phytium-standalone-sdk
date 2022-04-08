@@ -1,16 +1,25 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-10-20 22:05:37
- * @LastEditTime: 2021-11-23 16:35:49
- * @Description:  This files is for 
+ * FilePath: fsdio_hw.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 08:38:03
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- *  1.0   zhugengyu  2021/12/2    init
+ * 1.0   zhugengyu  2021/12/2    init
  */
 
 #include "ft_assert.h"
@@ -47,7 +56,7 @@
  */
 FError FSdioWaitClkReady(uintptr base_addr, int retries)
 {
-    FT_ASSERTZERONUM(retries > 1);
+    FASSERT(retries > 1);
     u32 reg_val = 0;
 
     do
@@ -69,7 +78,7 @@ FError FSdioWaitClkReady(uintptr base_addr, int retries)
 
 FError FSdioWaitCardBusy(uintptr base_addr, int retries)
 {
-    FT_ASSERTZERONUM(retries > 1);
+    FASSERT(retries > 1);
     u32 reg_val = 0;
 
     do
@@ -90,7 +99,7 @@ FError FSdioWaitCardBusy(uintptr base_addr, int retries)
 
 FError FSdioWaitCmdSend(uintptr base_addr, int retries)
 {
-    FT_ASSERTZERONUM(retries > 1);
+    FASSERT(retries > 1);
     u32 reg_val = 0;
 
     do
@@ -111,7 +120,7 @@ FError FSdioWaitCmdSend(uintptr base_addr, int retries)
 
 FError FSdioWaitStatus(uintptr base_addr, int retries)
 {
-    FT_ASSERTZERONUM(retries > 1);
+    FASSERT(retries > 1);
     u32 reg_val = 0;
 
  	do
@@ -135,7 +144,7 @@ FError FSdioWaitStatus(uintptr base_addr, int retries)
 
 FError FSdioWaitDMAStatus(uintptr base_addr, int retries)
 {
-    FT_ASSERTZERONUM(retries > 1);
+    FASSERT(retries > 1);
     u32 reg_val = 0;
 
     do
@@ -159,7 +168,7 @@ FError FSdioWaitDMAStatus(uintptr base_addr, int retries)
 
 FError FSdioResetIDma(uintptr base_addr, int retries)
 {
-    FT_ASSERTZERONUM(retries > 1);
+    FASSERT(retries > 1);
     u32 reg_val = 0;
 
     FSDIO_WRITE_REG(base_addr, FSDIO_REG_BUS_MODE_OFFSET, 0x0);
@@ -184,7 +193,7 @@ FError FSdioResetIDma(uintptr base_addr, int retries)
 
 FError FSdioResetCtrl(uintptr base_addr, u32 reset_bits, int retries)
 {
-    FT_ASSERTZERONUM(retries > 1);
+    FASSERT(retries > 1);
     static const u32 all_reset_bits = FSDIO_CNTRL_DMA_RESET | FSDIO_CNTRL_FIFO_RESET | 
                                       FSDIO_CNTRL_CONTROLLER_RESET;
     u32 reg_val = 0;

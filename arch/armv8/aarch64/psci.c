@@ -24,7 +24,7 @@
 #include "psci.h"
 #include "arm-smccc.h"
 #include "ft_types.h"
-#include "_cpu.h"
+#include "cpu_info.h"
 #include "ft_error_code.h"
 
 FError PsciCpuOn(s32 cpu_id_mask, uintptr bootaddr)

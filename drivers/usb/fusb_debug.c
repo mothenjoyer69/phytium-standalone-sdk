@@ -52,7 +52,7 @@ void FUsbDumpAllDescriptors(FUsbDev *dev)
 	const FUsbDeviceDescriptor *dev_desc = NULL;
 	const FUsbConfigurationDescriptor *config_desc = NULL;
 	const FUsbInterfaceDescriptor *if_desc = NULL;
-	FT_ASSERTNONERETURN(dev->controller && dev->controller->usb);
+	FASSERT(dev->controller && dev->controller->usb);
 	FUsb *instance = dev->controller->usb;
 	u8 if_num = 0;
 	u8 func_id = 0;

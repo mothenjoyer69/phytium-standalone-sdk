@@ -1,21 +1,29 @@
 /*
- * Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-07-19 11:13:54
- * @LastEditTime: 2021-11-12 09:37:25
- * @Description:  This files is for 
+ * FilePath: fqspi_hw.h
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 09:00:23
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 
  * 1.1    wangxiaodong  2021.11.12  re-construct
  */
 
-#ifndef BSP_DRIVERS_NOR_FQSPI_HW_H
-#define BSP_DRIVERS_NOR_FQSPI_HW_H
+#ifndef BSP_DRIVERS_FQSPI_HW_H
+#define BSP_DRIVERS_FQSPI_HW_H
 
 #ifdef __cplusplus
 extern "C"
@@ -126,49 +134,29 @@ typedef enum
 
 /**
  * @name: FQSPI_READ_REG32
- * @msg:  读取FQSPI寄存器
- * @param {u32} addr 定时器的基地址
- * @param {u32} reg_offset   定时器的寄存器的偏移
- * @return {u32} 寄存器参数
+ * @msg:  read FQSPI register
+ * @param {u32} addr, base address of FQSPI
+ * @param {u32} reg_offset, offset of register
+ * @return {u32} register value
  */
 #define FQSPI_READ_REG32(addr, reg_offset) FtIn32((addr) + (u32)(reg_offset))
 
 /**
  * @name: FQSPI_WRITE_REG32
- * @msg:  写入FQSPI寄存器
- * @param {u32} addr 定时器的基地址
- * @param {u32} reg_offset   定时器的寄存器的偏移
- * @param {u32} reg_value    写入寄存器参数
+ * @msg:  write FQSPI register
+ * @param {u32} addr, base address of FQSPI
+ * @param {u32} reg_offset, offset of register
+ * @param {u32} reg_value, set register value
  * @return {void}
  */
 #define FQSPI_WRITE_REG32(addr, reg_offset, reg_value) FtOut32(addr + (u32)reg_offset, (u32)reg_value)
 
-
-/* FQSPI Register Operations */
-#define FQSPI_CAP_WRITE(addr, reg_val)          FQSPI_WRITE_REG32(addr, FQSPI_REG_CAP_OFFSET, reg_val)
-#define FQSPI_CAP_READ(addr)                    FQSPI_READ_REG32(addr, FQSPI_REG_CAP_OFFSET)
-#define FQSPI_CMD_WRITE(addr, reg_val)          FQSPI_WRITE_REG32(addr, FQSPI_REG_CMD_PORT_OFFSET, reg_val) 
-#define FQSPI_CMD_READ(addr)                   FQSPI_READ_REG32(addr, FQSPI_REG_CMD_PORT_OFFSET)
-#define FQSPI_LD_WRITE(addr, reg_val)          FQSPI_WRITE_REG32(addr, FQSPI_REG_LD_PORT_OFFSET, reg_val)  
-#define FQSPI_LD_READ(addr)                    FQSPI_READ_REG32(addr, FQSPI_REG_LD_PORT_OFFSET)
-#define FQSPI_RD_CFG_WRITE(addr, reg_val)      FQSPI_WRITE_REG32(addr, FQSPI_REG_RD_CFG_OFFSET, reg_val)  
-#define FQSPI_RD_CFG_READ(addr)                FQSPI_READ_REG32(addr, FQSPI_REG_RD_CFG_OFFSET)
-#define FQSPI_WR_CFG_WRITE(addr, reg_val)      FQSPI_WRITE_REG32(addr, FQSPI_REG_WR_CFG_OFFSET, reg_val)
-#define FQSPI_WR_CFG_READ(addr)                FQSPI_READ_REG32(addr, FQSPI_REG_WR_CFG_OFFSET)
-
-#define FQSPI_FLUSH(addr)                      FQSPI_WRITE_REG32(addr, FQSPI_REG_FLUSH_OFFSET, 0x1)
-#define FQSPI_CMD_ADDR_WRITE(addr, reg_val)    FQSPI_WRITE_REG32(addr, FQSPI_REG_ADDR_PORT_OFFSET, reg_val)
-#define FQSPI_CMD_ADDR_READ(addr)              FQSPI_READ_REG32(addr, FQSPI_REG_ADDR_PORT_OFFSET)
-
-#define FQSPI_MODE_CFG_WRITE(addr, reg_val)       FQSPI_WRITE_REG32(addr, FQSPI_REG_MODE_OFFSET, reg_val)
-#define FQSPI_MODE_CFG_READ(addr)               FQSPI_READ_REG32(addr, FQSPI_REG_MODE_OFFSET)
-#define FQSPI_WIP_CFG_READ(addr)                FQSPI_READ_REG32(addr, FQSPI_REG_WIP_RD_OFFSET)
-
+/* FQSPI Data Operations */
 #define FQSPI_DAT_WRITE(addr, dat)              FtOut32((addr), (u32)(dat))
 
-/* Lowlayer API */
-FError FQspiGetLdPortData(uintptr addr, u8 *buf, size_t len);
-FError FQspiSetLdPortData(uintptr addr, const u8 *buf, size_t len);
+void FQspiWriteReg(uintptr addr, u32 reg, u32 value);
+
+u32 FQspiReadReg(uintptr addr, u32 reg);
 
 #ifdef __cplusplus
 }

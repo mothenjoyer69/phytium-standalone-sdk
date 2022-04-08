@@ -114,7 +114,7 @@ FRESULT FatfsUsbMscListFile(char *path)
 
 int FatfsUsbMscSetup(const char *mount_point)
 {
-    FT_ASSERTZERONUM(mount_point);
+    FASSERT(mount_point);
     FRESULT res;
     UINT fnum;
     FIL file_handler;
@@ -157,7 +157,7 @@ int FatfsUsbMscSetup(const char *mount_point)
 
 int FatfsUsbMscWriteFile(const char *file_name, const char *input_str, boolean create, size_t off)
 {
-    FT_ASSERTZERONUM(file_name);
+    FASSERT(file_name);
 	FRESULT res;
 	UINT fnum;
     FIL file_handler;
@@ -223,7 +223,7 @@ err_handle:
 
 int FatfsUsbMscReadFile(const char *file_name, size_t len)
 {
-    FT_ASSERTZERONUM(file_name);
+    FASSERT(file_name);
     FRESULT res;
     UINT fnum;
     FIL file_handler;

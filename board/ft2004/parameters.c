@@ -1,3 +1,26 @@
+/*
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
+ * 
+ * FilePath: parameters.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-17 18:01:06
+ * Description:  This files is for 
+ * 
+ * Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
+ */
+
 #include "mmu.h"
 #include "ft_types.h"
 #include "sdkconfig.h"
@@ -8,15 +31,15 @@
 const struct ArmMmuRegion mmu_regions[] = {
     MMU_REGION_FLAT_ENTRY("DEVICE_REGION",
                           0x00, 0x40000000,
-                          MT_DEVICE_nGnRE | MT_RW | MT_NS),
+                          MT_DEVICE_NGNRE | MT_RW | MT_NS),
 
     MMU_REGION_FLAT_ENTRY("PCIE_CONFIG_REGION",
                           0x40000000, 0x10000000,
-                          MT_DEVICE_nGnRnE | MT_RW | MT_NS),
+                          MT_DEVICE_NGNRNE | MT_RW | MT_NS),
 
     MMU_REGION_FLAT_ENTRY("PCIE_REGION",
                           0x50000000, 0x30000000,
-                          MT_DEVICE_nGnRE | MT_RW | MT_NS),
+                          MT_DEVICE_NGNRE | MT_RW | MT_NS),
 
     MMU_REGION_FLAT_ENTRY("DDR_RAM1_REGION",
                         0x80000000, CONFIG_ROM_START_UP_ADDR - 0x80000000,
@@ -32,7 +55,7 @@ const struct ArmMmuRegion mmu_regions[] = {
 
     MMU_REGION_FLAT_ENTRY("PCIE_REGION",
                           0x1000000000, 0x1000000000,
-                          MT_DEVICE_nGnRE | MT_RW | MT_NS),
+                          MT_DEVICE_NGNRE | MT_RW | MT_NS),
 
     MMU_REGION_FLAT_ENTRY("DDR_REGION",
                           0x2000000000, 0x2000000000,
@@ -48,11 +71,11 @@ const struct ArmMmuConfig mmu_config = {
 
 #else
 
-#define DDR_MEM (SHARED | AP_RW | DOMAIN0 | MEMWBWA | DESC_SEC)
+#define DDR_MEM NORMAL_MEM
 
 struct mem_desc platform_mem_desc[] = {
     {0x80000000,
-     0x80000000 + 0x7f000000,
+     0xFFFFFFFF,
      0x80000000,
      DDR_MEM},
     {0, //< QSPI

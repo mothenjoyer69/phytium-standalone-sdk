@@ -24,7 +24,7 @@
 
 #include "psci.h"
 #include "smc.h"
-#include "_cpu.h"
+#include "cpu_info.h"
 #include "ft_error_code.h"
 #include "parameters.h"
 #include "ft_types.h"

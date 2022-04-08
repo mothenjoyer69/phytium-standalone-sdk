@@ -1,15 +1,26 @@
 /*
- * @[H]:  Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- *  SPDX-License-Identifier: Apache-2.0. 
+ * FilePath: fgdma.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 08:30:58
+ * Description:  This files is for 
  * 
- * @Date: 2021-08-17 10:54:12
- * @LastEditTime: 2021-08-25 16:48:16
- * @Description:  Description of file
- * @Modify History: 
- * * * Ver   Who        Date         Changes
- * * ----- ------     --------    --------------------------------------
+ * Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
  */
+
 #include "fgdma.h"
 #include "fgdma_hw.h"
 #include "fgdma_bdl.h"
@@ -114,10 +125,10 @@ FError FGdmaBdlTransfer(FGdma *instance_p, FGdmaChIndex index, u32 direction,
     u32 xfer_cfg;
     u32 dma_mode = 0;
     u32 i = 0;
-    FT_ASSERTNONVOID(instance_p != NULL);
-    FT_ASSERTNONVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
-    FT_ASSERTNONVOID(index < FGDMA_CHANNEL_MAX_NUM);
-    FT_ASSERTNONVOID(direction <= FGDMA_DEV_TO_MEM);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(index < FGDMA_CHANNEL_MAX_NUM);
+    FASSERT(direction <= FGDMA_DEV_TO_MEM);
 
     FGdmaChSendConfig(instance_p, index, direction, &xfer_cfg, &dma_mode);
     dma_mode |= DMA_CX_BDL; // Use bdl mode
@@ -151,10 +162,10 @@ FError FGdmaTransfer(FGdma *instance_p, FGdmaChIndex index,
     u32 brust_width;
     u32 xfer_cfg;
     u32 dma_ctl, dma_mode = 0;
-    FT_ASSERTNONVOID(instance_p != NULL);
-    FT_ASSERTNONVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
-    FT_ASSERTNONVOID(index < FGDMA_CHANNEL_MAX_NUM);
-    FT_ASSERTNONVOID(data_config_p->direction <= FGDMA_DEV_TO_MEM);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(index < FGDMA_CHANNEL_MAX_NUM);
+    FASSERT(data_config_p->direction <= FGDMA_DEV_TO_MEM);
 
     FGdmaChSendConfig(instance_p, index, data_config_p->direction, &xfer_cfg, &dma_mode);
     dma_mode &= ~DMA_CX_BDL; // Use direct mode
@@ -183,8 +194,8 @@ FError FGdmaCfgInitialize(FGdma *instance_p, FGdmaConfig *config_p)
     fsize_t i;
 
     /* Assert arguments */
-    FT_ASSERTNONVOID(instance_p != NULL);
-    FT_ASSERTNONVOID(config_p != NULL);
+    FASSERT(instance_p != NULL);
+    FASSERT(config_p != NULL);
 
     /* Clear instance memory and make copy of configuration */
     memset(instance_p, 0, sizeof(FGdma));

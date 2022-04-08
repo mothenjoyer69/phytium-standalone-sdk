@@ -93,7 +93,7 @@ static FGmacDmaDesc rx_desc[GMAC_RX_DESCNUM] __aligned(GMAC_DMA_MIN_ALIGN);
 
 static void eth_ctrl_phy_status_checker(void *param)
 {
-    FT_ASSERTVOID(param != NULL);
+    FASSERT(param != NULL);
     FGmac *instance_p = (FGmac *)param;
     uintptr base_addr = instance_p->config.base_addr;
 
@@ -113,7 +113,7 @@ static void eth_ctrl_phy_status_checker(void *param)
 
 static void eth_ctrl_dma_err_checker(void *param)
 {
-    FT_ASSERTVOID(param != NULL);
+    FASSERT(param != NULL);
     FGmac *instance_p = (FGmac *)param;
     uintptr base_addr = instance_p->config.base_addr;
 
@@ -175,7 +175,7 @@ static void eth_ctrl_dma_err_checker(void *param)
 
 void eth_ctrl_status_checker(void *param)
 {
-    FT_ASSERTVOID(param);
+    FASSERT(param);
     FGmac *instance_p = (FGmac *)param;
     uintptr base_addr = instance_p->config.base_addr;
     u32 status = FGMAC_READ_REG32(base_addr, FGMAC_MAC_PHY_STATUS);

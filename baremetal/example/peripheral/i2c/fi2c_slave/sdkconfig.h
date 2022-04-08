@@ -3,7 +3,7 @@
 
 /* Project Configuration */
 
-#define CONFIG_TARGET_NAME "ft2004_baremetal_a64"
+#define CONFIG_TARGET_NAME "d2000_baremetal_a64"
 /* end of Project Configuration */
 
 /* Platform Setting */
@@ -17,13 +17,16 @@
 /* CONFIG_USE_L3CACHE is not set */
 #define CONFIG_USE_MMU
 /* CONFIG_USE_SYS_TICK is not set */
+/* CONFIG_MMU_DEBUG_PRINTS is not set */
 /* end of Arch Configuration */
 
 /* Board Configuration */
 
 /* CONFIG_TARGET_F2000_4 is not set */
-/* CONFIG_TARGET_E2000Q is not set */
 #define CONFIG_TARGET_D2000
+/* CONFIG_TARGET_E2000Q is not set */
+/* CONFIG_TARGET_E2000D is not set */
+/* CONFIG_TARGET_E2000S is not set */
 /* end of Board Configuration */
 
 /* Components Configuration */
@@ -39,8 +42,6 @@
 #define CONFIG_ENABLE_Pl011_UART
 /* end of Usart Configuration */
 /* CONFIG_USE_GPIO is not set */
-#define CONFIG_USE_IOMUX
-#define CONFIG_ENABLE_FIOMUX
 /* CONFIG_USE_ETH is not set */
 /* CONFIG_USE_CAN is not set */
 #define CONFIG_USE_I2C
@@ -52,17 +53,14 @@
 /* CONFIG_USE_DMA is not set */
 /* CONFIG_USE_NAND is not set */
 /* CONFIG_USE_RTC is not set */
+/* CONFIG_USE_SATA is not set */
+/* CONFIG_USE_USB is not set */
+#define CONFIG_USE_IOCTRL
 /* end of Components Configuration */
 /* end of Platform Setting */
 
 /* Building Option */
 
-/* Cross-Compiler Setting */
-
-#define CONFIG_COMPILER_NO_STD_STARUP
-#define CONFIG_GCC_OPTIMIZE_LEVEL 0
-/* CONFIG_USE_EXT_COMPILER is not set */
-/* end of Cross-Compiler Setting */
 /* CONFIG_LOG_VERBOS is not set */
 /* CONFIG_LOG_DEBUG is not set */
 /* CONFIG_LOG_INFO is not set */
@@ -84,6 +82,15 @@
 #define CONFIG_HEAP_SIZE 2
 #define CONFIG_STACK_SIZE 0x400
 /* end of Linker Options */
+
+/* Compiler Options */
+
+/* Cross-Compiler Setting */
+
+#define CONFIG_GCC_OPTIMIZE_LEVEL 0
+/* CONFIG_USE_EXT_COMPILER is not set */
+/* end of Cross-Compiler Setting */
+/* end of Compiler Options */
 /* end of Building Option */
 
 /* Library Configuration */
@@ -93,7 +100,6 @@
 
 /* Third-Party Configuration */
 
-/* CONFIG_USE_COREMARK is not set */
 /* CONFIG_USE_LWIP is not set */
 #define CONFIG_USE_LETTER_SHELL
 
@@ -102,14 +108,11 @@
 #define CONFIG_LS_PL011_UART
 /* end of Letter Shell Configuration */
 /* CONFIG_USE_AMP is not set */
-/* CONFIG_USE_YAFFS2 is not set */
 /* CONFIG_USE_SDMMC_CMD is not set */
 /* CONFIG_USE_YMODEM is not set */
 /* CONFIG_USE_SFUD is not set */
 #define CONFIG_USE_BACKTRACE
 /* CONFIG_USE_FATFS is not set */
-/* CONFIG_USE_LLCBENCH is not set */
-/* CONFIG_USE_MEMPREF is not set */
 #define CONFIG_USE_TLSF
 /* end of Third-Party Configuration */
 
@@ -133,9 +136,5 @@
 #define CONFIG_UBOOT_ELF_BOOT_ADDR "0xf0000000"
 /* end of TFTP flash config */
 /* end of PC Console Configuration */
-
-/* Tests Configuration */
-
-/* end of Tests Configuration */
 
 #endif

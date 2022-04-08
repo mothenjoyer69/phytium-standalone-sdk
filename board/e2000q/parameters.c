@@ -30,15 +30,15 @@
 const struct ArmMmuRegion mmu_regions[] = {
     MMU_REGION_FLAT_ENTRY("DEVICE_REGION",
                           0x00, 0x40000000,
-                          MT_DEVICE_nGnRE | MT_RW | MT_NS),
+                          MT_DEVICE_NGNRE | MT_RW | MT_NS),
 
     MMU_REGION_FLAT_ENTRY("PCIE_CONFIG_REGION",
                           0x40000000, 0x10000000,
-                          MT_DEVICE_nGnRnE | MT_RW | MT_NS),
+                          MT_DEVICE_NGNRNE | MT_RW | MT_NS),
 
     MMU_REGION_FLAT_ENTRY("PCIE_REGION",
                           0x50000000, 0x30000000,
-                          MT_DEVICE_nGnRE | MT_RW | MT_NS),
+                          MT_DEVICE_NGNRE | MT_RW | MT_NS),
 
     MMU_REGION_FLAT_ENTRY("DDR_RAM1_REGION",
                         0x80000000, CONFIG_ROM_START_UP_ADDR - 0x80000000,
@@ -54,7 +54,7 @@ const struct ArmMmuRegion mmu_regions[] = {
 
     MMU_REGION_FLAT_ENTRY("PCIE_REGION",
                           0x1000000000, 0x1000000000,
-                          MT_DEVICE_nGnRE | MT_RW | MT_NS),
+                          MT_DEVICE_NGNRE | MT_RW | MT_NS),
 
     MMU_REGION_FLAT_ENTRY("DDR_REGION",
                           0x2000000000, 0x2000000000,
@@ -70,7 +70,7 @@ const struct ArmMmuConfig mmu_config = {
 
 #else
 
-#define DDR_MEM (SHARED | AP_RW | DOMAIN0 | MEMWBWA | DESC_SEC)
+#define DDR_MEM NORMAL_MEM
 
 struct mem_desc platform_mem_desc[] = {
     {0x00U,

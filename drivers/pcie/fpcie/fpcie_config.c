@@ -47,9 +47,9 @@ void FPcieMiscIrqEnable(FPcie *instance_p, fsize_t peu_num)
 {
     u64 config_address;
     u32 reg_value;
-    FT_ASSERTVOID(instance_p != NULL);
-    FT_ASSERTVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
-    FT_ASSERTVOID(peu_num <= FPCIE_PEU1_C2);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(peu_num <= FPCIE_PEU1_C2);
 
     if (peu_num < FPCIE_PEU1_C0)
     {
@@ -77,9 +77,9 @@ void FPcieMiscIrqDisable(FPcie *instance_p, fsize_t peu_num)
 {
     uintptr_t config_address;
     u32 reg_value;
-    FT_ASSERTVOID(instance_p != NULL);
-    FT_ASSERTVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
-    FT_ASSERTVOID(peu_num <= FPCIE_PEU1_C2);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(peu_num <= FPCIE_PEU1_C2);
 
     if (peu_num < FPCIE_PEU1_C0)
     {

@@ -1,11 +1,26 @@
 /*
- * @Author: your name
- * @Date: 2021-09-09 09:25:38
- * @LastEditTime: 2021-09-17 15:41:34
- * @LastEditors: Please set LastEditors
- * @Description: In User Settings Edit
- * @FilePath: \phytium-standalone-sdk\drivers\nand\fnand\fnand_intr.c
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
+ * 
+ * FilePath: fnand_intr.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 08:56:46
+ * Description:  This files is for 
+ * 
+ * Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
  */
+
 
 #include "fnand.h"
 #include "fnand_hw.h"
@@ -21,8 +36,8 @@
 void FNandIrqEnable(FNand *instance_p, u32 int_mask)
 {
     u32 reg_value;
-    FT_ASSERTVOID(instance_p != NULL);
-    FT_ASSERTVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     FNandConfig *config_p;
     config_p = &instance_p->config;
 
@@ -32,8 +47,8 @@ void FNandIrqEnable(FNand *instance_p, u32 int_mask)
 void FNandIrqDisable(FNand *instance_p, u32 int_mask)
 {
     u32 reg_value;
-    FT_ASSERTVOID(instance_p != NULL);
-    FT_ASSERTVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     FNandConfig *config_p;
     config_p = &instance_p->config;
 
@@ -44,9 +59,9 @@ FError FNandSetHandler(FNand *instance_p, u32 handler_type,
                        void *func_pointer, void *call_back_ref)
 {
     FError status;
-    FT_ASSERTNONVOID(instance_p != NULL);
-    FT_ASSERTNONVOID(func_pointer != NULL);
-    FT_ASSERTNONVOID(instance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
+    FASSERT(instance_p != NULL);
+    FASSERT(func_pointer != NULL);
+    FASSERT(instance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
 
     switch (handler_type)
     {
@@ -84,8 +99,8 @@ void FNandIrqHandler(s32 vector, void *param)
     u32 status;
     u32 en_irq;
     (void)vector;
-    FT_ASSERTVOID(instance_p != NULL);
-    FT_ASSERTVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     config_p = &instance_p->config;
 
     status = FNAND_READREG(config_p->base_address, FNAND_INTR_OFFSET);

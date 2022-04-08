@@ -1,11 +1,26 @@
 /*
- * @Author: your name
- * @Date: 2021-09-26 08:30:02
- * @LastEditTime: 2021-10-08 13:54:25
- * @LastEditors: Please set LastEditors
- * @Description: In User Settings Edit
- * @FilePath: \phytium-standalone-sdk\drivers\nand\fnand\fnand_bbm.c
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
+ * 
+ * FilePath: fnand_bbm.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 08:56:12
+ * Description:  This files is for 
+ * 
+ * Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
  */
+
 
 #include "fnand_bbm.h"
 #include "fnand.h"
@@ -27,8 +42,8 @@ void FNandInitBbtDesc(FNand *instance_p)
 {
 	int i;
 	int index;
-	FT_ASSERTVOID(instance_p != NULL);
-	FT_ASSERTVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
+	FASSERT(instance_p != NULL);
+	FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
 
 	for (i = 0; i < FNAND_CONNECT_MAX_NUM; i++)
 	{
@@ -626,8 +641,8 @@ FError FNandReadBbt(FNand *instance_p, u32 target_addr)
 FError FNandScanBbt(FNand *instance_p, u32 target_addr)
 {
 	FError ret;
-	FT_ASSERTNONVOID(instance_p != NULL);
-	FT_ASSERTNONVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
+	FASSERT(instance_p != NULL);
+	FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
 
 	if (FNandReadBbt(instance_p, target_addr) != FT_SUCCESS)
 	{
@@ -675,9 +690,9 @@ int FNandIsBlockBad(FNand *instance_p, u32 block, u32 target_addr)
 	u8 BlockType;
 	u32 BlockOffset;
 
-	FT_ASSERTNONVOID(instance_p != NULL);
-	FT_ASSERTNONVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
-	FT_ASSERTNONVOID(block < instance_p->nand_geometry[target_addr].num_blocks);
+	FASSERT(instance_p != NULL);
+	FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+	FASSERT(block < instance_p->nand_geometry[target_addr].num_blocks);
 
 	BlockOffset = block >> FNAND_BBT_BLOCK_SHIFT;
 	block_shift = FNAND_BBTBLOCKSHIFT(block);
@@ -699,9 +714,9 @@ int FNandMarkBlockBad(FNand *instance_p, u32 block, u32 target_addr)
 	u8 newval;
 	u32 Status;
 
-	FT_ASSERTNONVOID(instance_p != NULL);
-	FT_ASSERTNONVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
-	FT_ASSERTNONVOID(block < instance_p->nand_geometry[target_addr].num_blocks);
+	FASSERT(instance_p != NULL);
+	FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+	FASSERT(block < instance_p->nand_geometry[target_addr].num_blocks);
 
 	block_offset = block >> FNAND_BBT_BLOCK_SHIFT;
 	block_shift = FNAND_BBTBLOCKSHIFT(block);

@@ -1,13 +1,22 @@
 /*
- * Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-06-29 09:20:24
- * @LastEditTime: 2021-11-29 16:01:15
- * @Description:  This files is for 
+ * FilePath: mmu.c
+ * Date: 2022-02-10 14:53:41
+ * LastEditTime: 2022-02-17 17:30:19
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -16,8 +25,12 @@
 #include "f_printk.h"
 #include "ft_types.h"
 #include "mmu.h"
+#include "cache.h"
 #include "cp15.h"
 #include "sdkconfig.h"
+#include "l3cache.h"
+
+#define DESC_SEC (0x2)          /* Section table select */
 
 /* dump 2nd level page table */
 void Dump2ndPageTable(u32 *ptb)
@@ -140,7 +153,7 @@ void SetMMUTable(u32 vaddrStart,
     nSec = (vaddrEnd >> 20) - (vaddrStart >> 20);
     for (i = 0; i <= nSec; i++)
     {
-        *pTT = attr | (((paddrStart >> 20) + i) << 20);
+        *pTT = DESC_SEC | attr | (((paddrStart >> 20) + i) << 20);
         pTT++;
     }
 }
@@ -205,9 +218,45 @@ void InitCache(void)
 {
     CpuDcacheCleanFlush();
     CpuIcacheFlush();
+    FCacheL3CacheInvalidate();
     CpuDcacheDisable();
     CpuIcacheDisable();
+    FCacheL3CacheDisable();
     InitMMU();
     CpuIcacheEnable();
     CpuDcacheEnable();
 }
+
+/**
+ * @name: FSetTlbAttributes
+ * @msg:  This function sets the memory attributes for a section 
+ * @param {uintptr} addr is 32-bit address for which the attributes need to be set.
+ * @param {fsize_t} size of the mapped memory region in bytes 
+ * @param {u32} attrib or the specified memory region.
+ * @return {*}
+ */
+void FSetTlbAttributes(uintptr addr,fsize_t size,u32 attrib)
+{
+    volatile u32 *ptt;
+    volatile int i, nsec;
+    ptt = (u32 *)MMUTable + (addr >> 20);
+    nsec = size>>20;
+
+    for (i = 0; i <= nsec; i++)
+    {
+        *ptt = DESC_SEC | attrib | (((addr >> 20) + i) << 20) ;
+        ptt++;
+    }
+
+    FCacheDCacheFlush();
+    /* Invalidate all cached copies of translation table entries from TLBs that are from any level of the translation table walk. */
+    MTCP(FREG_CP15_TLBIALL,0U) ;
+    /* Invalidate all entries from branch predictors. */
+    MTCP(FREG_CP15_BPIALL,0U) ;
+
+    DSB();
+    ISB();
+}
+
+
+

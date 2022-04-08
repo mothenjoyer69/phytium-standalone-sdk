@@ -49,9 +49,9 @@ FError FPcieMiscSetHandler(FPcie *instance_p, u32 handler_type,
                      void *func_pointer, void *call_back_ref)
 {
     FError status;
-    FT_ASSERTNONVOID(instance_p != NULL);
-    FT_ASSERTNONVOID(func_pointer != NULL);
-    FT_ASSERTNONVOID(instance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
+    FASSERT(instance_p != NULL);
+    FASSERT(func_pointer != NULL);
+    FASSERT(instance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
 
     switch (handler_type)
     {
@@ -88,7 +88,7 @@ void FPcieMiscIrq(s32 vector, void *args)
     uintptr_t control_address;
     u32 reg_value;
     (void)vector;
-    FT_ASSERTVOID(instance_p != NULL);
+    FASSERT(instance_p != NULL);
 
     if (FPCIE_READREG(instance_p->config.peu0_config_address, FPCIE_REG_MISC_INT_STATE_OFFSET) & FPCIE_MISC_STATE_C0_DMA_INT_MASK)
     {

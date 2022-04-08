@@ -67,8 +67,8 @@ FError FPcieIntxRegiterIrqHandler(FPcie *instance_p,
     u32 bdf ;
     u8 interrupt_pin, interrupt_line;
     u8 header_type;
-    FT_ASSERTNONVOID(instance_p != NULL);
-    FT_ASSERTNONVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
 
 
     /* 通过ecm 直接访问 控制寄存器 */
@@ -173,7 +173,7 @@ static void FPcieIntxIrqEoi(FPcie *instance_p,u32 intx_idx)
 void FPcieIntxIrqHandler(s32 vector, void *args)
 {
     FPcie *instance_p = (FPcie *)args;
-    FT_ASSERTVOID(instance_p != NULL);
+    FASSERT(instance_p != NULL);
     u32 *reg_data = 0;
 
     switch (vector)

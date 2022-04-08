@@ -1,172 +1,96 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc.
- *
- * SPDX-License-Identifier: Apache-2.0.
- *
- * @Date: 2021-04-07 09:53:07
- * @LastEditTime: 2021-08-06 08:25:48
- * @Description:  This files is for assert function
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
+ * All Rights Reserved.
  *
- * @Modify History:
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details.
+ *
+ *
+ * FilePath: ft_assert.h
+ * Date: 2021-04-07 09:53:07
+ * LastEditTime: 2022-02-17 18:04:35
+ * Description:  This files is for assertion defintion
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe    2021.4       init commit
+ * 1.1   zhugengyu  2022.3       re-define assert macro
  */
 
 #ifndef FT_ASSERT_H
 #define FT_ASSERT_H
-
-#include "ft_types.h"
-#include "ft_error_code.h"
 
 #ifdef __cplusplus
 extern "C"
 {
 #endif
 
-#define FASSERT_NONE 0U
-#define FASSERT_OCCURRED 1U
-#define FT_ASSERT_APPEAR_BYTE 0xffU
-#define FT_ASSERT_APPEAR FT_MAKE_ERRCODE(ErrModAssert, ErrBspGeneral, 1)
+/***************************** Include Files *********************************/
+#include "f_printk.h"
+#include "ft_error_code.h"
+#include "ft_types.h"
 
-    extern u32 ft_assert_status;
-    extern s32 ft_assert_wait;
-    extern void FtAssert(char *file, s32 Line);
+/************************** Constant Definitions *****************************/
 
-    typedef void (*FtAssertCallback)(char *File, s32 Line);
+/**************************** Type Definitions *******************************/
+typedef enum
+{
+    FASSERT_NONE = 0,
+    FASSERT_OCCURRED
+} FAssertStatus; /* 断言状态 */
 
-#define FT_ASSERT(expression, fmt, ...)          \
-    {                                            \
-        if (expression)                          \
-        {                                        \
-            ft_assert_status = FASSERT_NONE;     \
-        }                                        \
-        else                                     \
-        {                                        \
-            f_printk(fmt, ##__VA_ARGS__);        \
-            FtAssert(__FILE__, __LINE__);        \
-            ft_assert_status = FASSERT_OCCURRED; \
-        }                                        \
+/* 断言处理回调函数 */
+typedef void (*FAssertCB)(const char *file, s32 line, int ret);
+
+/************************** Variable Definitions *****************************/
+
+/***************** Macros (Inline Functions) Definitions *********************/
+#define FASSERT_MSG(expression, fmt, ...)       \
+    {                                           \
+        if (expression)                         \
+        {                                       \
+            FAssertSetStatus(FASSERT_NONE);     \
+        }                                       \
+        else                                    \
+        {                                       \
+            FAssertSetStatus(FASSERT_OCCURRED); \
+            f_printk(fmt, ##__VA_ARGS__);       \
+            FAssert(__FILE__, __LINE__, 0xff);  \
+        }                                       \
     }
 
-#define FT_ASSERTVOID(expression)                \
-    {                                            \
-        if (expression)                          \
-        {                                        \
-            ft_assert_status = FASSERT_NONE;     \
-        }                                        \
-        else                                     \
-        {                                        \
-            FtAssert(__FILE__, __LINE__);        \
-            ft_assert_status = FASSERT_OCCURRED; \
-            return;                              \
-        }                                        \
+#define FASSERT(expression)\
+    {                                           \
+        if (expression)                         \
+        {                                       \
+            FAssertSetStatus(FASSERT_NONE);     \
+        }                                       \
+        else                                    \
+        {                                       \
+            FAssertSetStatus(FASSERT_OCCURRED); \
+            FAssert(__FILE__, __LINE__, 0xff);  \
+        }                                       \
     }
 
-#define FT_ASSERTBOOL(expression)                \
-    {                                            \
-        if (expression)                          \
-        {                                        \
-            ft_assert_status = FASSERT_NONE;     \
-        }                                        \
-        else                                     \
-        {                                        \
-            FtAssert(__FILE__, __LINE__);        \
-            ft_assert_status = FASSERT_OCCURRED; \
-            return FALSE;                        \
-        }                                        \
-    }
+/************************** Function Prototypes ******************************/
+/* 设置断言状态 */
+void FAssertSetStatus(FAssertStatus status);
 
-/**
- * @name: Ft_assertZeroNum
- * @msg:  断言函数带返回值0
- * @param {*}
- * @return {*}
- */
-#define FT_ASSERTZERONUM(expression)             \
-    {                                            \
-        if (expression)                          \
-        {                                        \
-            ft_assert_status = FASSERT_NONE;     \
-        }                                        \
-        else                                     \
-        {                                        \
-            FtAssert(__FILE__, __LINE__);        \
-            ft_assert_status = FASSERT_OCCURRED; \
-            return 0;                            \
-        }                                        \
-    }
+/* 获取当前断言状态 */
+FAssertStatus FAssertGetStatus(void);
 
-/**
- * @name: FT_ASSERTNONVOID
- * @msg:  断言函数带返回值FT_ASSERT_APPEAR
- * @param {*}
- * @return {*}
- */
-#define FT_ASSERTNONVOID(expression)             \
-    {                                            \
-        if (expression)                          \
-        {                                        \
-            ft_assert_status = FASSERT_NONE;     \
-        }                                        \
-        else                                     \
-        {                                        \
-            FtAssert(__FILE__, __LINE__);        \
-            ft_assert_status = FASSERT_OCCURRED; \
-            return FT_ASSERT_APPEAR;             \
-        }                                        \
-    }
+/* 设置断言回调函数 */
+void FAssertSetCB(FAssertCB cb);
 
-#define FT_ASSERTBYTE(expression)                \
-    {                                            \
-        if (expression)                          \
-        {                                        \
-            ft_assert_status = FASSERT_NONE;     \
-        }                                        \
-        else                                     \
-        {                                        \
-            FtAssert(__FILE__, __LINE__);        \
-            ft_assert_status = FASSERT_OCCURRED; \
-            return FT_ASSERT_APPEAR_BYTE;        \
-        }                                        \
-    }
+/* 断言实现 */
+void FAssert(const char *file, s32 line, int code);
 
-/**
- * @name: Ft_assertNoneReturn
- * @msg:  断言函数不返回
- * @param {*}
- * @return {*}
- */
-#define FT_ASSERTNONERETURN(expression)          \
-    {                                            \
-        if (expression)                          \
-        {                                        \
-            ft_assert_status = FASSERT_NONE;     \
-        }                                        \
-        else                                     \
-        {                                        \
-            FtAssert(__FILE__, __LINE__);        \
-            ft_assert_status = FASSERT_OCCURRED; \
-            while (1)                            \
-            {                                    \
-            }                                    \
-        }                                        \
-    }
-
-#define FT_ASSERTVOIDALWAYS()                \
-    {                                        \
-        FtAssert(__FILE__, __LINE__);        \
-        ft_assert_status = FASSERT_OCCURRED; \
-        return;                              \
-    }
-
-#define FT_ASSERTNONVOIDALWAYS()             \
-    {                                        \
-        FtAssert(__FILE__, __LINE__);        \
-        ft_assert_status = FASSERT_OCCURRED; \
-        return FT_ASSERT_APPEAR;             \
-    }
-
-    void FtAssertSetCb(FtAssertCallback routine);
 #ifdef __cplusplus
 }
 #endif

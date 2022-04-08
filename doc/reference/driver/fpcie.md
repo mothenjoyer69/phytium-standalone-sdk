@@ -49,8 +49,7 @@
 
 ## 4. 应用示例
 
-
-
+"/baremetal/example/peripheral/fpcie_probe "
 
 ## 5. API参考
 

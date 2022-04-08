@@ -115,7 +115,7 @@ FRESULT FatfsSataListFile(char *path)
 
 int FatfsSataSetup(const char *mount_point)
 {
-    FT_ASSERTZERONUM(mount_point);
+    FASSERT(mount_point);
     FRESULT res;
     UINT fnum;
     FIL file_handler;
@@ -158,7 +158,7 @@ int FatfsSataSetup(const char *mount_point)
 
 int FatfsSataWriteFile(const char *file_name, const char *input_str, boolean create, size_t off)
 {
-    FT_ASSERTZERONUM(file_name);
+    FASSERT(file_name);
 	FRESULT res;
 	UINT fnum;
     FIL file_handler;
@@ -224,7 +224,7 @@ err_handle:
 
 int FatfsSataReadFile(const char *file_name, size_t len)
 {
-    FT_ASSERTZERONUM(file_name);
+    FASSERT(file_name);
     FRESULT res;
     UINT fnum;
     FIL file_handler;

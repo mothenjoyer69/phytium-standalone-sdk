@@ -238,18 +238,28 @@ MY_MACRO_THAT_SCARES_SMALL_CHILDREN.
 - 开源版本
 
 ```
- * @ : Copyright (c) 2020 Phytium Information Technology, Inc. 
+<!--
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-05-24 13:51:46
- * @LastEditTime: 2021-05-24 14:00:36
- * @Description:  This files is for 
+ * FilePath: code_convention.md
+ * Date: 2022-03-08 19:37:19
+ * LastEditTime: 2022-03-10 10:12:05
+ * Description:  This file is for 
  * 
- * @Modify History: 
- *  Ver   Who        Date         Changes
- * ----- ------     --------    --------------------------------------
-
+ * Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
+-->
 ```
 
 ### 4.3 函数注释

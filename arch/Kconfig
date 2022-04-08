@@ -52,5 +52,17 @@ config USE_AARCH64_L1_TO_AARCH32
     help
         Use the Aarch64 to Aarch32 mode function
 endif
+
+
+if TARGET_ARMV8_AARCH64
+
+config MMU_DEBUG_PRINTS
+    bool
+    prompt "MMU debug"
+    default n
+    help
+        Enable MMU debug printing 
+endif
+
 endmenu
 

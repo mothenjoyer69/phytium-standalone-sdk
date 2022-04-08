@@ -9,21 +9,11 @@ menu "Project Configuration"
 		help
 			Build Target name for the demo
 
-	choice
-		prompt "Choice Whether Fresh Watch Dog"
-		default WDT_FRESH
-		config WDT_FRESH
-			bool "auto refresh watch dog"
-
-		config WDT_NOFRESH
-			bool "not refresh watch dog"
-
-	endchoice
-
-
+	config WDT_FRESH
+        bool "auto refresh watchdog"
+        prompt "Whether Fresh WatchDog When Timeout"
+        default y
 
 endmenu
-
-
 
 source "$(STANDALONE_SDK_ROOT)/Kconfig"

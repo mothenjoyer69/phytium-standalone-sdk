@@ -1,16 +1,26 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-10-20 18:03:25
- * @LastEditTime: 2021-11-15 10:58:37
- * @Description:  This files is for 
+ * FilePath: fgmac_phy.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 08:31:25
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 
 /***************************** Include Files *********************************/
 
@@ -109,7 +119,7 @@ static FError FGmacWaitPhyAutoNegotiationEnd(FGmacPhy *instance_p, int timeout)
 
 static FError FGmacPhyAutoNegotiation(FGmacPhy *instance_p)
 {
-    FT_ASSERTZERONUM(instance_p);
+    FASSERT(instance_p);
     u32 reg_val;
     FError ret = FGMAC_SUCCESS;
 
@@ -146,7 +156,7 @@ static FError FGmacPhyAutoNegotiation(FGmacPhy *instance_p)
 
 static FError FGmacPhyNoneNegotiation(FGmacPhy *instance_p)
 {
-    FT_ASSERTZERONUM(instance_p);
+    FASSERT(instance_p);
     u32 reg_val;
     FError ret = FGMAC_SUCCESS;
 
@@ -166,7 +176,7 @@ static FError FGmacPhyNoneNegotiation(FGmacPhy *instance_p)
         }
         else
         {
-            FT_ASSERTZERONUM(0);
+            FASSERT(0);
         }
     }
     else
@@ -185,7 +195,7 @@ static FError FGmacPhyNoneNegotiation(FGmacPhy *instance_p)
         }
         else
         {
-            FT_ASSERTZERONUM(0);
+            FASSERT(0);
         }        
     }
 
@@ -209,7 +219,7 @@ static FError FGmacPhyNoneNegotiation(FGmacPhy *instance_p)
  */
 FError FGmacPhyCfgInitialize(FGmacPhy *instance_p)
 {
-    FT_ASSERTZERONUM(instance_p);
+    FASSERT(instance_p);
     uintptr base_addr = instance_p->base_addr;
     FError ret = FGMAC_SUCCESS;
 
@@ -275,7 +285,7 @@ static FError FGmacPhyWaitBusBusy(uintptr base_addr, int timeout)
 
 FError FGmacWritePhyReg(FGmacPhy *instance_p, u16 phy_reg, u32 phy_reg_val)
 {
-    FT_ASSERTZERONUM(instance_p);
+    FASSERT(instance_p);
     u32 cmd_reg_val;
     uintptr base_addr = instance_p->base_addr;
     FError ret = FGMAC_SUCCESS;
@@ -295,7 +305,7 @@ FError FGmacWritePhyReg(FGmacPhy *instance_p, u16 phy_reg, u32 phy_reg_val)
 
 FError FGmacReadPhyReg(FGmacPhy *instance_p, u16 phy_reg, u32 *phy_reg_val_p)
 {
-    FT_ASSERTZERONUM(instance_p && phy_reg_val_p);
+    FASSERT(instance_p && phy_reg_val_p);
     u32 cmd_reg_val;
     uintptr base_addr = instance_p->base_addr;
     FError ret = FGMAC_SUCCESS;
@@ -322,7 +332,7 @@ FError FGmacReadPhyReg(FGmacPhy *instance_p, u16 phy_reg, u32 *phy_reg_val_p)
 
 u32 FGmacGetPhyAddr(FGmacPhy *instance_p)
 {
-    FT_ASSERTZERONUM(instance_p);
+    FASSERT(instance_p);
     u32 i;
     u32 phy_id1 = 0, phy_id2 = 0;
     u32 ret = FGMAC_ERR_PHY_NOT_SUPPORT; 

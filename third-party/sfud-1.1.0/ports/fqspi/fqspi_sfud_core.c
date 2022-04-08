@@ -1,19 +1,30 @@
 /*
- * @[H]: Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-11-24 10:23:49
- * @LastEditTime: 2021-11-24 11:38:01
- * @Description:  Description of file
- * @Modify History: 
- * * * Ver   Who        Date         Changes
- * * ----- ------     --------    --------------------------------------
+ * FilePath: fqspi_sfud_core.c
+ * Date: 2022-02-10 14:53:44
+ * LastEditTime: 2022-02-25 11:47:57
+ * Description:  This files is for 
+ * 
+ * Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
  */
+
 
 #include "parameters.h"
 #include "fqspi_sfud_core.h"
-#include "fqspi_norflash.h"
+#include "fqspi_flash.h"
 #include "sdkconfig.h"
 #ifndef SDK_CONFIG_H__
     #warning "Please include sdkconfig.h"
@@ -57,13 +68,100 @@ static sfud_err FQspiFastRead(const sfud_spi *spi, uint32_t addr, sfud_qspi_read
     /**
      * add your qspi read flash data code
      */
-
-    result = FQspiNorFlashRead(qspi_p, qspi_read_cmd_format->instruction, addr, read_buf, read_size);
+    result = FQspiFlashReadDataConfig(qspi_p, qspi_read_cmd_format->instruction);
+    FQspiFlashReadData(qspi_p, addr, read_buf, read_size);
     return result;
 }
 
 #endif /* SFUD_USING_QSPI */
 
+
+
+static sfud_err FQspiFlashTransfer(const sfud_spi *spi, const u8 *write_buf, 
+                                    size_t write_size, u8 *read_buf, size_t read_size)
+{
+    SFUD_ASSERT(spi);
+    sfud_err ret = SFUD_SUCCESS;
+    u8 command = 0;
+    u32 addr = 0;
+    u8 i = 0;
+    FQspiCtrl *qspi_p = (FQspiCtrl *)spi->user_data;
+
+    if(write_size && read_size)
+    {
+        command = write_buf[0];
+        switch(command)
+        {
+            case FQSPI_FLASH_CMD_RDID:
+                FQspiFlashSpecialInstruction(qspi_p, command, read_buf, read_size);
+                if (SFUD_SUCCESS != ret)
+                {
+                    printf("failed read id, test result 0x%x\r\n", ret);
+                    return ret;
+                }
+                break;
+            case FQSPI_FLASH_CMD_RDSR1:
+                ret = FQspiFlashSpecialInstruction(qspi_p, command, read_buf, 1);
+    
+                if (SFUD_SUCCESS != ret)
+                {
+                    printf("failed read sr1, test result 0x%x\r\n", ret);
+                    return ret;
+                }
+
+                break;
+            default:
+                break;
+        }
+    }
+    else if(write_size)
+    {
+        command = write_buf[0];
+        switch(command)
+        {
+            case FQSPI_CMD_ENABLE_RESET:
+            case FQSPI_CMD_RESET:
+                FQspiFlashWriteReg(qspi_p, command, NULL, 0);
+                break; 
+            case FQSPI_FLASH_CMD_WREN:
+                FQspiFlashEnableWrite(qspi_p);
+                break;
+            case FQSPI_FLASH_CMD_WRDI:
+                FQspiFlashDisableWrite(qspi_p);
+                break;
+            case FQSPI_FLASH_CMD_WRR:
+                FQspiFlashWriteReg(qspi_p, command, NULL, 0);
+                break;
+           
+            case FQSPI_FLASH_CMD_SE:                
+            case FQSPI_FLASH_CMD_4SE:
+             SFUD_ASSERT(write_size >= 5);
+                for (i = 1; i < 5; i++)
+                {
+                    addr = ((addr << 8)|(write_buf[i]));
+                }
+                FQspiFlashErase(qspi_p, command, addr);
+                break;   
+            case FQSPI_FLASH_CMD_PP:
+                /* write Flash data */
+                SFUD_ASSERT(write_size > 5);
+                for (i = 1; i < 5; i++)
+                {
+                    addr = ((addr << 8)|(write_buf[i]));
+                }
+                ret = FQspiFlashWriteData(qspi_p, command, addr, &write_buf[5], write_size-5);
+                break;
+            default:
+                break;
+        }
+    }
+    else
+    {
+        SFUD_ASSERT(0);
+    }
+    return ret;
+
+}
 
 /**
  * SPI write data then read data
@@ -73,7 +171,7 @@ static sfud_err FQspiWriteRead(const sfud_spi *spi, const uint8_t *write_buf,
                                 size_t read_size) {
     sfud_err result = SFUD_SUCCESS;
     uint8_t send_data, read_data;
-    FQspiCtrl *qspi_p = (FQspiCtrl *)spi->user_data ;
+    // FQspiCtrl *qspi_p = (FQspiCtrl *)spi->user_data;
     
     if (write_size) 
     {
@@ -85,7 +183,7 @@ static sfud_err FQspiWriteRead(const sfud_spi *spi, const uint8_t *write_buf,
         SFUD_ASSERT(read_buf);
     }
 
-    FQspiTransfer(qspi_p, write_buf, write_size, read_buf, read_size);       
+    FQspiFlashTransfer(spi, write_buf, write_size, read_buf, read_size);       
 
     return result;
 }

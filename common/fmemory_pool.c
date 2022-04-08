@@ -51,7 +51,7 @@ static const char *status_info[] = {"allocated", "freed"};
  */
 static void FMempRemoveTagList(FMemp *memp)
 {
-    FT_ASSERTNONERETURN(memp != NULL);
+    FASSERT(memp != NULL);
     FMempTag *cur_tag = memp->tags_list;
     FMempTag *nxt_tag;
 
@@ -73,7 +73,7 @@ static void FMempRemoveTagList(FMemp *memp)
  */
 static void FMempDumpTagList(FMemp *memp)
 {
-    FT_ASSERTNONERETURN(memp != NULL);
+    FASSERT(memp != NULL);
     FMempTag *cur_tag = memp->tags_list;
     FMempTag *nxt_tag;
 
@@ -108,7 +108,7 @@ static void FMempDumpTagList(FMemp *memp)
  */
 static boolean FMempTagIfExists(FMemp *memp, uintptr mem_addr, FMempTagStatus new_status, fsize_t new_size, const char *new_msg)
 {
-    FT_ASSERTNONERETURN(memp != NULL);
+    FASSERT(memp != NULL);
     FMempTag *cur_tag = memp->tags_list;
     FMempTag *nxt_tag;
     boolean found = FALSE;
@@ -164,7 +164,7 @@ static boolean FMempTagIfExists(FMemp *memp, uintptr mem_addr, FMempTagStatus ne
  */
 static void FMempDoTag(FMemp *memp, void *mem_addr, FMempTagStatus status, fsize_t size, const char *msg)
 {
-    FT_ASSERTNONERETURN(memp != NULL);
+    FASSERT(memp != NULL);
     if (NULL == mem_addr)
     {
         /* NULL memory, allocate could be failed */
@@ -224,7 +224,7 @@ static void FMempDoTag(FMemp *memp, void *mem_addr, FMempTagStatus status, fsize
  */
 void *FMempMallocTag(FMemp *memp, fsize_t size, const char *file, unsigned long line, const char *msg)
 {
-    FT_ASSERTNONERETURN(memp);
+    FASSERT(memp);
     char msg_buf[FMEMP_TAG_MSG_LEN] = {0};
     void *ptr = FMempMalloc(memp, size);
     snprintf(msg_buf, FMEMP_TAG_MSG_LEN, "%s_%d: %s", file, line, msg);
@@ -245,7 +245,7 @@ void *FMempMallocTag(FMemp *memp, fsize_t size, const char *file, unsigned long 
  */
 void *FMempMallocAlignTag(FMemp *memp, fsize_t size, fsize_t align, const char *file, unsigned long line, const char *msg)
 {
-    FT_ASSERTNONERETURN(memp);
+    FASSERT(memp);
     char msg_buf[FMEMP_TAG_MSG_LEN] = {0};
     void *ptr = FMempMallocAlign(memp, size, align);
     snprintf(msg_buf, FMEMP_TAG_MSG_LEN, "%s_%d: %s", file, line, msg);
@@ -266,7 +266,7 @@ void *FMempMallocAlignTag(FMemp *memp, fsize_t size, fsize_t align, const char *
  */
 void *FMempCallocTag(FMemp *memp, fsize_t count, fsize_t size, const char *file, unsigned long line, const char *msg)
 {
-    FT_ASSERTNONERETURN(memp);
+    FASSERT(memp);
     char msg_buf[FMEMP_TAG_MSG_LEN] = {0};
     void *ptr = FMempCalloc(memp, count, size);
     snprintf(msg_buf, FMEMP_TAG_MSG_LEN, "%s_%d: %s", file, line, msg);
@@ -287,7 +287,7 @@ void *FMempCallocTag(FMemp *memp, fsize_t count, fsize_t size, const char *file,
  */
 void *FMempReallocTag(FMemp *memp, void *ptr, fsize_t size, const char *file, unsigned long line, const char *msg)
 {
-    FT_ASSERTNONERETURN(memp);
+    FASSERT(memp);
     char msg_buf[FMEMP_TAG_MSG_LEN] = {0};
     FMempDoTag(memp, ptr, FMEMP_TAG_FREEED, 0, NULL);
     ptr = FMempRealloc(memp, ptr, size);
@@ -305,7 +305,7 @@ void *FMempReallocTag(FMemp *memp, void *ptr, fsize_t size, const char *file, un
  */
 void FMempFreeTag(FMemp *memp, void *ptr)
 {
-    FT_ASSERTNONERETURN(memp);
+    FASSERT(memp);
     if (memp->tlsf_ptr)
     {
         FMempFree(memp, ptr);
@@ -397,7 +397,7 @@ err_ret:
  */
 void FMempRemove(FMemp *memp)
 {
-    FT_ASSERTNONERETURN(memp != NULL);
+    FASSERT(memp != NULL);
 
     FMempPoolList * pool_node = (FMempPoolList *)memp->pools_list;
     pool_t tlsf_ptr = pool_node->pool_addr;

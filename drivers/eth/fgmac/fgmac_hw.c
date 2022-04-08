@@ -1,13 +1,22 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-10-20 22:05:37
- * @LastEditTime: 2021-11-15 14:41:08
- * @Description:  This files is for 
+ * FilePath: fgmac_hw.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 08:31:51
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -89,7 +98,7 @@ void FGmacSetMacAddr(uintptr base_addr, const FGmacMacAddr mac_addr)
  */
 FError FGmacSoftwareReset(uintptr base_addr, int timeout)
 {
-    FT_ASSERTZERONUM(timeout > 1); /* 至少等待一个周期 */
+    FASSERT(timeout > 1); /* 至少等待一个周期 */
     u32 reg_val;
 
     FGMAC_SET_REG32(base_addr, FGMAC_DMA_BUS_MODE_OFFSET, FGMAC_DMA_BUS_SWR);
@@ -109,7 +118,7 @@ FError FGmacSoftwareReset(uintptr base_addr, int timeout)
 
 FError FGmacFlushTxFifo(uintptr base_addr, int timeout)
 {
-    FT_ASSERTZERONUM(timeout > 1); /* 至少等待一个周期 */
+    FASSERT(timeout > 1); /* 至少等待一个周期 */
     u32 reg_val;
 
     FGMAC_SET_REG32(base_addr, FGMAC_DMA_OP_OFFSET, FGMAC_DMA_OP_FTF);

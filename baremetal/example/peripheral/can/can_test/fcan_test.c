@@ -1,18 +1,29 @@
 /*
- * Copyright (c) 2021 Phytium Information Technology, Inc.
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- *  SPDX-License-Identifier: Apache-2.0. 
+ * FilePath: fcan_test.c
+ * Date: 2022-02-10 14:53:41
+ * LastEditTime: 2022-02-17 17:39:27
+ * Description:  This files is for 
  * 
- * @Date: 2021-07-15 10:14:37
- * @LastEditTime: 2021-12-10 14:14:44
- * @Description:  Description of file
- * @Modify History: 
- * * * Ver   Who        Date         Changes
- * * ----- ------     --------    --------------------------------------
+ * Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
  */
 
+
 #include "ft_can.h"
-#include "f_iomux.h"
+#include "fpinctrl.h"
 #include "ft_can_hw.h"
 #include "interrupt.h"
 #include "parameters.h"
@@ -50,10 +61,10 @@ static int FCanHwInit(void)
     struct FCanBittiming data_bittiming;
     u32 frame_type;
 
-    FIomuxSetFun(FCAN_IOMUX_CAN0_TX_OFFSET, FUN1);
-    FIomuxSetFun(FCAN_IOMUX_CAN0_RX_OFFSET, FUN1);
-    FIomuxSetFun(FCAN_IOMUX_CAN1_TX_OFFSET, FUN1);
-    FIomuxSetFun(FCAN_IOMUX_CAN1_RX_OFFSET, FUN1);
+    FPinSetFunc(FIOCTRL_TJTAG_TDI_PAD, FPIN_FUNC1); /* can0-tx: func 1 */
+    FPinSetFunc(FIOCTRL_SWDITMS_SWJ_PAD, FPIN_FUNC1); /* can0-rx: func 1 */
+    FPinSetFunc(FIOCTRL_NTRST_SWJ_PAD, FPIN_FUNC1); /* can1-tx: func 1 */
+    FPinSetFunc(FIOCTRL_SWDO_SWJ_PAD, FPIN_FUNC1); /* can1-rx: func 1 */
 
     status = FCanCfgInitialize(&can0, FCanLookupConfig(0));
     if (status != FCAN_SUCCESS)

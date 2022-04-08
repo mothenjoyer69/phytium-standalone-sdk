@@ -27,7 +27,7 @@
 #include "gicv3_aliases.h"
 #include "ft_types.h"
 #include "ft_assert.h"
-#include "_cpu.h"
+#include "cpu_info.h"
 #include <stdio.h>
 #include "parameters.h"
 #include "ft_assert.h"
@@ -81,7 +81,7 @@ int ArmGicGetActiveIrq(u32 index)
 {
     int irq;
 
-    FT_ASSERTZERONUM(index < GIC_MAX_NR);
+    FASSERT(index < GIC_MAX_NR);
 #ifdef __aarch64__
     irq = readIARGrp1();
 #else
@@ -93,8 +93,8 @@ int ArmGicGetActiveIrq(u32 index)
 
 void ArmGicAck(u32 index, int irq)
 {
-    FT_ASSERTVOID(index < GIC_MAX_NR);
-    FT_ASSERTVOID(irq >= 0);
+    FASSERT(index < GIC_MAX_NR);
+    FASSERT(irq >= 0);
 
     __asm__ volatile("dsb 0xF" ::
                          : "memory");
@@ -109,17 +109,17 @@ void ArmGicMask(u32 index, int irq)
 {
     u32 mask = 1U << (irq % 32U);
 
-    FT_ASSERTVOID(index < GIC_MAX_NR);
+    FASSERT(index < GIC_MAX_NR);
 
     irq = (irq - _gic_table[index].offset);
-    FT_ASSERTVOID(irq >= 0);
+    FASSERT(irq >= 0);
 
     if (irq < 32)
     {
         u32 cpu_id ; 
-        FT_ASSERTVOID(GetCpuId(&cpu_id)==ERR_SUCCESS);
+        FASSERT(GetCpuId(&cpu_id)==ERR_SUCCESS);
 
-        FT_ASSERTVOID((cpu_id) < FT_CPUS_NR);
+        FASSERT((cpu_id) < FT_CPUS_NR);
         GIC_RDISTSGI_ICENABLER0(_gic_table[index].redist_hw_base[cpu_id]) = mask;
     }
     else
@@ -131,16 +131,16 @@ void ArmGicMask(u32 index, int irq)
 void ArmGicUmask(u32 index, int irq)
 {
     u32 mask = 1U << (irq % 32U);
-    FT_ASSERTVOID(index < GIC_MAX_NR);
+    FASSERT(index < GIC_MAX_NR);
 
     irq = (irq - _gic_table[index].offset);
-    FT_ASSERTVOID(irq >= 0);
+    FASSERT(irq >= 0);
 
     if (irq < 32)
     {
         u32 cpu_id ; 
-        FT_ASSERTVOID(GetCpuId(&cpu_id)==ERR_SUCCESS);
-        FT_ASSERTVOID((cpu_id) < FT_CPUS_NR);
+        FASSERT(GetCpuId(&cpu_id)==ERR_SUCCESS);
+        FASSERT((cpu_id) < FT_CPUS_NR);
         GIC_RDISTSGI_ISENABLER0(_gic_table[index].redist_hw_base[cpu_id]) = mask;
     }
     else
@@ -153,10 +153,10 @@ u32 ArmGicGetPendingIrq(u32 index, int irq)
 {
     u32 pend;
 
-    FT_ASSERTZERONUM(index < GIC_MAX_NR);
+    FASSERT(index < GIC_MAX_NR);
 
     irq = (irq - _gic_table[index].offset);
-    FT_ASSERTZERONUM(irq >= 0);
+    FASSERT(irq >= 0);
 
     if (irq >= 16)
     {
@@ -182,10 +182,10 @@ u32 ArmGicGetPendingIrq(u32 index, int irq)
 
 void ArmGicSetPendingIrq(u32 index, int irq)
 {
-    FT_ASSERTVOID(index < GIC_MAX_NR);
+    FASSERT(index < GIC_MAX_NR);
 
     irq = (irq - _gic_table[index].offset);
-    FT_ASSERTVOID(irq >= 0);
+    FASSERT(irq >= 0);
 
     if (irq >= 16)
     {
@@ -203,10 +203,10 @@ void ArmGicClearPendingIrq(u32 index, int irq)
 {
     u32 mask;
 
-    FT_ASSERTVOID(index < GIC_MAX_NR);
+    FASSERT(index < GIC_MAX_NR);
 
     irq = (irq - _gic_table[index].offset);
-    FT_ASSERTVOID(irq >= 0);
+    FASSERT(irq >= 0);
 
     if (irq >= 16)
     {
@@ -225,10 +225,10 @@ void ArmGicSetConfiguration(u32 index, int irq, u32 config)
     u32 icfgr;
     u32 shift;
 
-    FT_ASSERTVOID(index < GIC_MAX_NR);
+    FASSERT(index < GIC_MAX_NR);
 
     irq = (irq - _gic_table[index].offset);
-    FT_ASSERTVOID(irq >= 0);
+    FASSERT(irq >= 0);
 
     icfgr = GIC_DIST_CONFIG(_gic_table[index].dist_hw_base, irq);
     shift = (irq % 16U) << 1U;
@@ -241,10 +241,10 @@ void ArmGicSetConfiguration(u32 index, int irq, u32 config)
 
 u32 ArmGicGetConfiguration(u32 index, int irq)
 {
-    FT_ASSERTZERONUM(index < GIC_MAX_NR);
+    FASSERT(index < GIC_MAX_NR);
 
     irq = (irq - _gic_table[index].offset);
-    FT_ASSERTZERONUM(irq >= 0);
+    FASSERT(irq >= 0);
 
     return (GIC_DIST_CONFIG(_gic_table[index].dist_hw_base, irq) >> ((irq % 16U) >> 1U));
 }
@@ -253,10 +253,10 @@ void ArmGicClearActive(u32 index, int irq)
 {
     u32 mask = 1U << (irq % 32U);
 
-    FT_ASSERTVOID(index < GIC_MAX_NR);
+    FASSERT(index < GIC_MAX_NR);
 
     irq = (irq - _gic_table[index].offset);
-    FT_ASSERTVOID(irq >= 0);
+    FASSERT(irq >= 0);
 
     GIC_DIST_ACTIVE_CLEAR(_gic_table[index].dist_hw_base, irq) = mask;
 }
@@ -266,10 +266,10 @@ void ArmGicSetCpu(u32 index, int irq, u32 cpumask)
 {
     u32 old_tgt;
 
-    FT_ASSERTVOID(index < GIC_MAX_NR);
+    FASSERT(index < GIC_MAX_NR);
 
     irq = (irq - _gic_table[index].offset);
-    FT_ASSERTVOID(irq >= 0);
+    FASSERT(irq >= 0);
 
     old_tgt = GIC_DIST_TARGET(_gic_table[index].dist_hw_base, irq);
 
@@ -281,10 +281,10 @@ void ArmGicSetCpu(u32 index, int irq, u32 cpumask)
 
 u32 ArmGicGetTargetCpu(u32 index, int irq)
 {
-    FT_ASSERTZERONUM(index < GIC_MAX_NR);
+    FASSERT(index < GIC_MAX_NR);
 
     irq = (irq - _gic_table[index].offset);
-    FT_ASSERTZERONUM(irq >= 0);
+    FASSERT(irq >= 0);
 
     return (GIC_DIST_TARGET(_gic_table[index].dist_hw_base, irq) >> ((irq % 4U) * 8U)) & 0xFFUL;
 }
@@ -293,16 +293,16 @@ void ArmGicSetPriority(u32 index, int irq, u32 priority)
 {
     u32 mask;
 
-    FT_ASSERTVOID(index < GIC_MAX_NR);
+    FASSERT(index < GIC_MAX_NR);
 
     irq = (irq - _gic_table[index].offset);
-    FT_ASSERTVOID(irq >= 0);
+    FASSERT(irq >= 0);
 
     if (irq < 32)
     {
         u32 cpu_id ; 
-        FT_ASSERTVOID(GetCpuId(&cpu_id)==ERR_SUCCESS);
-        FT_ASSERTVOID((cpu_id) < FT_CPUS_NR);
+        FASSERT(GetCpuId(&cpu_id)==ERR_SUCCESS);
+        FASSERT((cpu_id) < FT_CPUS_NR);
 
         mask = GIC_RDISTSGI_IPRIORITYR(_gic_table[index].redist_hw_base[cpu_id], irq);
         mask &= ~(0xFFUL << ((irq % 4U) * 8U));
@@ -320,17 +320,17 @@ void ArmGicSetPriority(u32 index, int irq, u32 priority)
 
 u32 ArmGicGetPriority(u32 index, int irq)
 {
-    FT_ASSERTZERONUM(index < GIC_MAX_NR);
+    FASSERT(index < GIC_MAX_NR);
 
     irq = (irq - _gic_table[index].offset);
-    FT_ASSERTZERONUM(irq >= 0);
+    FASSERT(irq >= 0);
 
     if (irq < 32)
     {
         u32 cpu_id ; 
-        FT_ASSERTZERONUM(GetCpuId(&cpu_id)==ERR_SUCCESS);
+        FASSERT(GetCpuId(&cpu_id)==ERR_SUCCESS);
 
-        FT_ASSERTZERONUM((cpu_id) < FT_CPUS_NR);
+        FASSERT((cpu_id) < FT_CPUS_NR);
         return (GIC_RDISTSGI_IPRIORITYR(_gic_table[index].redist_hw_base[cpu_id], irq) >> ((irq % 4U) * 8U)) & 0xFFUL;
     }
     else
@@ -341,7 +341,7 @@ u32 ArmGicGetPriority(u32 index, int irq)
 
 void ArmGicSetSystemRegisterEnableMask(u32 index, u32 value)
 {
-    FT_ASSERTVOID(index < GIC_MAX_NR);
+    FASSERT(index < GIC_MAX_NR);
 
     value &= 0xFFUL;
 
@@ -357,7 +357,7 @@ void ArmGicSetSystemRegisterEnableMask(u32 index, u32 value)
 
 u32 ArmGicGetSystemRegisterEnableMask(u32 index)
 {
-    FT_ASSERTZERONUM(index < GIC_MAX_NR);
+    FASSERT(index < GIC_MAX_NR);
     u32 value;
 #ifdef __aarch64__
     value = getICC_SRE_EL1();
@@ -370,7 +370,7 @@ u32 ArmGicGetSystemRegisterEnableMask(u32 index)
 
 void ArmGicSetInterfacePriorMask(u32 index, u32 priority)
 {
-    FT_ASSERTVOID(index < GIC_MAX_NR);
+    FASSERT(index < GIC_MAX_NR);
 
     priority &= 0xFFUL;
     /* set priority mask */
@@ -383,7 +383,7 @@ void ArmGicSetInterfacePriorMask(u32 index, u32 priority)
 
 u32 ArmGicGetInterfacePriorMask(u32 index)
 {
-    FT_ASSERTZERONUM(index < GIC_MAX_NR);
+    FASSERT(index < GIC_MAX_NR);
     u32 priority;
 
 #ifdef __aarch64__
@@ -426,10 +426,10 @@ u32 ArmGicGetIrqStatus(u32 index, int irq)
     u32 pending;
     u32 active;
 
-    FT_ASSERTZERONUM(index < GIC_MAX_NR);
+    FASSERT(index < GIC_MAX_NR);
 
     irq = (irq - _gic_table[index].offset);
-    FT_ASSERTZERONUM(irq >= 0);
+    FASSERT(irq >= 0);
 
     active = (GIC_DIST_ACTIVE_SET(_gic_table[index].dist_hw_base, irq) >> (irq % 32U)) & 0x1UL;
     pending = (GIC_DIST_PENDING_SET(_gic_table[index].dist_hw_base, irq) >> (irq % 32U)) & 0x1UL;
@@ -479,7 +479,7 @@ void ArmGicSendAffinitySgi(u32 index, int irq, u32 cpu_mask, u32 routing_mode)
                        target_list |
                        ((cluster_id >> 8) & 0xFFULL) << GIC_RSGI_AFF1_OFFSET |
                        ((cluster_id >> 16) & 0xFFULL) << GIC_RSGI_AFF2_OFFSET |
-                       ((cluster_id >> 24) & 0xFFull) << GIC_RSGI_AFF3_OFFSET);
+                       ((cluster_id >> 24) & 0xFFULL) << GIC_RSGI_AFF3_OFFSET);
 
             __asm__ volatile("dsb 0xF" ::
                                  : "memory");
@@ -495,7 +495,7 @@ void ArmGicSendAffinitySgi(u32 index, int irq, u32 cpu_mask, u32 routing_mode)
 u32 ArmGicGetHighPendingIrq(u32 index)
 {
     u32 irq;
-    FT_ASSERTZERONUM(index < GIC_MAX_NR);
+    FASSERT(index < GIC_MAX_NR);
 
     index = index;
 #ifdef __aarch64__
@@ -509,7 +509,7 @@ u32 ArmGicGetHighPendingIrq(u32 index)
 
 u32 ArmGicGetInterfaceId(u32 index)
 {
-    FT_ASSERTZERONUM(index < GIC_MAX_NR);
+    FASSERT(index < GIC_MAX_NR);
 
     return GIC_CPU_IIDR(_gic_table[index].cpu_hw_base);
 }
@@ -519,11 +519,11 @@ void ArmGicSetGroup(u32 index, int irq, u32 group)
     u32 igroupr;
     u32 shift;
 
-    FT_ASSERTVOID(index < GIC_MAX_NR);
-    FT_ASSERTVOID(group <= 1U);
+    FASSERT(index < GIC_MAX_NR);
+    FASSERT(group <= 1U);
 
     irq = (irq - _gic_table[index].offset);
-    FT_ASSERTVOID(irq >= 0);
+    FASSERT(irq >= 0);
 
     igroupr = GIC_DIST_IGROUP(_gic_table[index].dist_hw_base, irq);
     shift = (irq % 32U);
@@ -535,10 +535,10 @@ void ArmGicSetGroup(u32 index, int irq, u32 group)
 
 u32 ArmGicGetGroup(u32 index, int irq)
 {
-    FT_ASSERTZERONUM(index < GIC_MAX_NR);
+    FASSERT(index < GIC_MAX_NR);
 
     irq = (irq - _gic_table[index].offset);
-    FT_ASSERTZERONUM(irq >= 0);
+    FASSERT(irq >= 0);
 
     return (GIC_DIST_IGROUP(_gic_table[index].dist_hw_base, irq) >> (irq % 32U)) & 0x1UL;
 }
@@ -548,14 +548,14 @@ static int ArmGicWaitRwp(u32 index, u32 irq)
     u32 rwp_bit;
     u32 base;
 
-    FT_ASSERTZERONUM(index < GIC_MAX_NR);
+    FASSERT(index < GIC_MAX_NR);
 
     if (irq < 32)
     {
         u32 cpu_id ; 
-        FT_ASSERTZERONUM(GetCpuId(&cpu_id)==ERR_SUCCESS);
+        FASSERT(GetCpuId(&cpu_id)==ERR_SUCCESS);
 
-        FT_ASSERTZERONUM((cpu_id) < FT_CPUS_NR);
+        FASSERT((cpu_id) < FT_CPUS_NR);
         base = _gic_table[index].redist_hw_base[cpu_id];
         rwp_bit = GICR_CTLR_RWP;
     }
@@ -578,7 +578,7 @@ int ArmGicDistInit(u32 index, u32 dist_base, int irq_start)
     u64 cpu0_affval;
     u32 gic_type, i;
 
-    FT_ASSERTZERONUM(index < GIC_MAX_NR);
+    FASSERT(index < GIC_MAX_NR);
     _gic_table[index].dist_hw_base = dist_base;
     _gic_table[index].offset = irq_start;
 
@@ -656,8 +656,8 @@ int ArmGicDistInit(u32 index, u32 dist_base, int irq_start)
 
 int ArmGicRedistAddressSet(u32 index, u32 redist_addr, u32 cpu_id)
 {
-    FT_ASSERTZERONUM(index < GIC_MAX_NR);
-    FT_ASSERTZERONUM((cpu_id) < FT_CPUS_NR);
+    FASSERT(index < GIC_MAX_NR);
+    FASSERT((cpu_id) < FT_CPUS_NR);
     _gic_table[index].redist_hw_base[cpu_id] = redist_addr;
 
     return 0;
@@ -665,8 +665,8 @@ int ArmGicRedistAddressSet(u32 index, u32 redist_addr, u32 cpu_id)
 
 int ArmGicCpuInterfaceAddressSet(u32 index, u32 interface_addr, u32 cpu_id)
 {
-    FT_ASSERTZERONUM(index < GIC_MAX_NR);
-    FT_ASSERTZERONUM((cpu_id) < FT_CPUS_NR);
+    FASSERT(index < GIC_MAX_NR);
+    FASSERT((cpu_id) < FT_CPUS_NR);
     _gic_table[index].cpu_hw_base[cpu_id] = interface_addr;
 
     return 0;
@@ -678,10 +678,10 @@ int ArmGicRedistInit(u32 index)
     u32 base;
     u32 reg_value;
     u32 cpu_id ; 
-    FT_ASSERTZERONUM(GetCpuId(&cpu_id)==ERR_SUCCESS);
+    FASSERT(GetCpuId(&cpu_id)==ERR_SUCCESS);
 
-    FT_ASSERTZERONUM(index < GIC_MAX_NR);
-    FT_ASSERTZERONUM((cpu_id) < FT_CPUS_NR);
+    FASSERT(index < GIC_MAX_NR);
+    FASSERT((cpu_id) < FT_CPUS_NR);
 
     base = _gic_table[index].redist_hw_base[cpu_id];
     // printf("redist base %x \r\n", base);
@@ -726,7 +726,7 @@ int ArmGicRedistInit(u32 index)
 int ArmGicCpuInit(u32 index)
 {
     u32 value;
-    FT_ASSERTZERONUM(index < GIC_MAX_NR);
+    FASSERT(index < GIC_MAX_NR);
     value = ArmGicGetSystemRegisterEnableMask(index);
     value |= (1U << 0);
     ArmGicSetSystemRegisterEnableMask(index, value);

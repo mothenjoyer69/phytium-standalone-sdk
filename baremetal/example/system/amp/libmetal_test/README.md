@@ -1,16 +1,26 @@
 <!--
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-08-27 10:37:27
- * @LastEditTime: 2021-10-29 11:19:05
- * @Description:  This files is for 
+ * FilePath: README.md
+ * Date: 2022-03-08 19:37:19
+ * LastEditTime: 2022-03-09 13:38:45
+ * Description:  This file is for 
  * 
- * @Modify History: 
- *  Ver   Who        Date         Changes
- * ----- ------     --------    --------------------------------------
+ * Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
 -->
+
 # LIBMETAL 测试
 
 ## 1. 例程介绍
@@ -47,10 +57,10 @@
     4. make clean_core1  将./core1 目录下的工程进行清理
     5. make boot_core0   将./core0 目录下的编译后的elf 复制到目标地址
     6. make boot_core1   将./core1 目录下的编译后的elf 复制到目标地址
-    7. make config_amp_d2000_aarch64_core0  将预设64bit d2000 下的配置加载至./core0工程中
-    8. make config_amp_d2000_aarch64_core1  将预设64bit d2000 下的配置加载至./core1工程中
-    9. make config_amp_d2000_aarch32_core0  将预设32bit d2000 下的配置加载至./core0工程中
-    10. make config_amp_d2000_aarch32_core1 将预设32bit d2000 下的配置加载至./core1工程中
+    7. make config_amp_ft2004_aarch64_core0  将预设64bit ft2004 下的配置加载至./core0工程中
+    8. make config_amp_ft2004_aarch64_core1  将预设64bit ft2004 下的配置加载至./core1工程中
+    9. make config_amp_ft2004_aarch32_core0  将预设32bit ft2004 下的配置加载至./core0工程中
+    10. make config_amp_ft2004_aarch32_core1 将预设32bit ft2004 下的配置加载至./core1工程中
     11. make menuconfig_core0   配置./core0 目录下的配置变量
     12. make menuconfig_core1   配置./core1 目录下的配置变量
     13. make all                编译./core0 ./core1 下的项目工程
@@ -58,6 +68,8 @@
     15. make boot               将 ./core0 ./core1 下的目标elf 复制到目标路径下
     16. make config_amp_d2000_aarch64 将预设64bit d2000 下的配置分别加载至 ./core0 ./core1
     17. make config_amp_d2000_aarch32 将预设32bit d2000 下的配置分别加载至 ./core0 ./core1
+    18. make config_amp_ft2004_aarch64 将预设64bit ft2004 下的配置分别加载至 ./core0 ./core1
+    19. make config_amp_ft2004_aarch32 将预设32bit ft2004 下的配置分别加载至 ./core0 ./core1
 
 - 具体使用方法为：
     - 在baremetal/example/libmetal_test/ 下

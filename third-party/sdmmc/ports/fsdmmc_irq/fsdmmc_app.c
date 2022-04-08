@@ -1,16 +1,26 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-09-14 10:54:57
- * @LastEditTime: 2021-12-06 11:57:09
- * @Description:  This files is for 
+ * FilePath: fsdmmc_app.c
+ * Date: 2022-02-10 14:53:44
+ * LastEditTime: 2022-02-25 11:47:48
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 #include <string.h>
 
 #include "parameters.h"
@@ -40,7 +50,7 @@ static void sdmmc_set_instance_ptr(sdmmc_instance_t *instance_p)
 
 static sdmmc_instance_t * sdmmc_get_instance_ptr()
 {
-    FT_ASSERTZERONUM(_instance_p);
+    FASSERT(_instance_p);
     return _instance_p;
 }
 
@@ -57,20 +67,20 @@ static sdmmc_err_t sdmmc_host_set_bus_width(int slot, size_t width)
 
 static sdmmc_err_t sdmmc_host_set_bus_ddr_mode(int slot, bool ddr_enabled)
 {
-    FT_ASSERTZERONUM(slot < FSDMMC_HOST_INSTANCE_NUM);
+    FASSERT(slot < FSDMMC_HOST_INSTANCE_NUM);
     /* 不支持DDR模式 */
     return SDMMC_OK;
 }
 
 static size_t sdmmc_host_get_slot_width(int slot)
 {
-    FT_ASSERTZERONUM(slot < FSDMMC_HOST_INSTANCE_NUM);
+    FASSERT(slot < FSDMMC_HOST_INSTANCE_NUM);
     return 4; /* 只支持4-bit传输，不支持修改bus width */
 }
 
 static sdmmc_err_t sdmmc_host_set_card_clk(int slot, uint32_t freq_khz)
 {
-    FT_ASSERTZERONUM(slot < FSDMMC_HOST_INSTANCE_NUM);
+    FASSERT(slot < FSDMMC_HOST_INSTANCE_NUM);
     FSdmmc *ctrl_p = &(sdmmc_get_instance_ptr()->ctrl);
     u32 ret = FSdmmcSetCardClk(ctrl_p->config.base_addr, freq_khz * 1000);
     return (FSDMMC_SUCCESS == ret) ? SDMMC_OK : SDMMC_FAIL;
@@ -78,7 +88,7 @@ static sdmmc_err_t sdmmc_host_set_card_clk(int slot, uint32_t freq_khz)
 
 static void sdmmc_host_set_cmd_flag(const sdmmc_command_t *cmdinfo, FSdmmcCmd *cmd_p, FSdmmcData *data_p)
 {
-    FT_ASSERTNONERETURN(cmdinfo && cmd_p);
+    FASSERT(cmdinfo && cmd_p);
     cmd_p->flag = 0;
 
     if (cmdinfo->flags & SCF_CMD_ADTC)
@@ -151,7 +161,7 @@ static void sdmmc_host_get_cmd_resp(uintptr base_addr, FSdmmcCmd *cmd_p, sdmmc_c
 
 static sdmmc_err_t sdmmc_host_do_transaction(int slot, sdmmc_command_t *cmdinfo)
 {
-    FT_ASSERTZERONUM(slot < FSDMMC_HOST_INSTANCE_NUM);
+    FASSERT(slot < FSDMMC_HOST_INSTANCE_NUM);
     FSdmmc *ctrl_p = &(sdmmc_get_instance_ptr()->ctrl);
     uintptr base_addr = ctrl_p->config.base_addr;
     FSdmmcCmd cmd;
@@ -261,7 +271,7 @@ static sdmmc_err_t sdmmc_host_io_int_wait(int slot, TickType_t timeout_ticks)
 
 static void sdmmc_host_card_remove_cb(void *para)
 {
-    FT_ASSERTNONERETURN(para);
+    FASSERT(para);
     FSdmmc *instance_p = (FSdmmc *)para;
 
     printf("card removed !!!\r\n");
@@ -269,7 +279,7 @@ static void sdmmc_host_card_remove_cb(void *para)
 
 static void sdmmc_host_cmd_done_cb(void *para)
 {
-    FT_ASSERTNONERETURN(para);
+    FASSERT(para);
     FSdmmc *instance_p = (FSdmmc *)para;
 
     cmd_done = TRUE;
@@ -277,7 +287,7 @@ static void sdmmc_host_cmd_done_cb(void *para)
 
 static void sdmmc_host_cmd_error_cb(void *para)
 {
-    FT_ASSERTNONERETURN(para);
+    FASSERT(para);
     FSdmmc *instance_p = (FSdmmc *)para;
 
     cmd_done = TRUE;
@@ -286,7 +296,7 @@ static void sdmmc_host_cmd_error_cb(void *para)
 
 static void sdmmc_host_data_done_cb(void *para)
 {
-    FT_ASSERTNONERETURN(para);
+    FASSERT(para);
     FSdmmc *instance_p = (FSdmmc *)para;
 
     data_done = TRUE;
@@ -294,7 +304,7 @@ static void sdmmc_host_data_done_cb(void *para)
 
 static void sdmmc_host_data_error_cb(void *para)
 {
-    FT_ASSERTNONERETURN(para);
+    FASSERT(para);
     FSdmmc *instance_p = (FSdmmc *)para;
 
     data_done = TRUE;
@@ -303,7 +313,7 @@ static void sdmmc_host_data_error_cb(void *para)
 
 static sdmmc_err_t sdmmc_host_setup_interrupt(FSdmmc *instance_p)
 {
-    FT_ASSERTZERONUM(instance_p);
+    FASSERT(instance_p);
     FSdmmcConfig *config_p = &instance_p->config;
     uintptr base_addr = config_p->base_addr;
     u32 reg_val;
@@ -366,7 +376,7 @@ sdmmc_err_t sdmmc_host_config(sdmmc_instance_t *instance_p, u32 instance_id)
     }
 
     memset(&input_cfg, 0, sizeof(input_cfg));
-    FT_ASSERTZERONUM(NULL != FSdmmcLookupConfig(instance_id));
+    FASSERT(NULL != FSdmmcLookupConfig(instance_id));
     input_cfg = *FSdmmcLookupConfig(instance_id);
 
     /* init sdmmc ctrl */
@@ -459,7 +469,7 @@ sdmmc_err_t sdmmc_host_init()
 
 sdmmc_err_t sdmmc_host_read_sectors(sdmmc_instance_t *instance_p, u32 start_sector, u32 sector_num, u8 *buf_p)
 {
-    FT_ASSERTZERONUM(instance_p && buf_p);
+    FASSERT(instance_p && buf_p);
     if (FT_COMPONENT_IS_READY != instance_p->is_ready)
     {
         return SDMMC_ERR_NOT_READY;
@@ -470,7 +480,7 @@ sdmmc_err_t sdmmc_host_read_sectors(sdmmc_instance_t *instance_p, u32 start_sect
 
 sdmmc_err_t sdmmc_host_write_sectors(sdmmc_instance_t *instance_p, u32 start_sector, u32 sector_num, const u8 *buf_p)
 {
-    FT_ASSERTZERONUM(instance_p && buf_p);
+    FASSERT(instance_p && buf_p);
     if (FT_COMPONENT_IS_READY != instance_p->is_ready)
     {
         return SDMMC_ERR_NOT_READY;

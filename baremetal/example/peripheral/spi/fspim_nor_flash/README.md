@@ -104,8 +104,8 @@ $ sf probe
 
 - 从0x25位置写一列字符串，然后读取
 ```
-$ sf write 0x25 "write whatever u like to 0x25"
-$ sf read 0x25 20
+$ sf write 0x25 "qwertyuiop"
+$ sf read 0x25 10
 ```
 
 ![读写](./fig/write_and_read.png)
@@ -120,7 +120,7 @@ $ sf read 0x25 20
 $ sf bench yes
 ```
 
-![IO测试](./fig/boot_flash.png)
+![IO测试](./fig/bench.png)
 
 - 芯片手册给出的数据是
 ```
@@ -131,6 +131,8 @@ $ sf bench yes
 ## 3. 如何解决问题
 
 ><font size="1">主要记录使用例程中可能会遇到的问题，给出相应的解决方案</font><br />
+- Q: 出现probe失败，或者数据读写异常
+- A: 需确认norflash的型号是否为32MB的GD25QL256D，device manufacturer ID：0xC8, memory type ID：0x60, capacity ID：0x19；
 
 ## 4. 修改历史记录
 

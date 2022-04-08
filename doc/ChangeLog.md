@@ -1,3 +1,95 @@
+# Phytium Standalone SDK 2022-4-8 v0.1.17 ChangeLog
+
+Change Log since 2022-2-18
+
+- update openamp function
+- update assert method
+- re-construct fgpio, support gpio interrupt
+- re-construct qspi norflash and watchdog driver
+
+# Phytium Standalone SDK 2022-3-31 ChangeLog
+
+## drivers
+
+- Restruct watch dog driver, add some additional functions
+
+## example
+
+- Restruct example of wdt test
+- Improve manual documentation
+
+
+# Phytium Standalone SDK 2022-3-28 ChangeLog
+
+## drivers
+
+- Restruct qspi norflash driver, add some additional functions
+- Adapt to different norflash manufacturers
+
+## example
+
+- re-organize example of qspi test, broken down into peripheral and storage
+
+
+# Phytium Standalone SDK 2022-3-25 ChangeLog
+
+Chang Log since 2022-3-18
+
+## driver
+
+- re-construct fgpio, support gpio interrupt
+- re-construct fioctrl and fiopad
+
+## example
+
+- add fgpio-irq to demo usage of gpio interrupt
+- add fgpio-softpwm to demo generate pwm with gpio
+- add fioctrl-test to demo usage of ioctrl
+- add fiopad-test to demo usage of iopad
+
+## common
+
+- add e2000 s/d/q default configs
+- support print source file and source code line in FT_DEBUG
+- convert config item DON_T_BINARY_OUTPUT to OUTPUT_BINARY
+
+# Phytium Standalone SDK 2022-3-18 ChangeLog
+
+Chang Log since 2022-2-18
+
+## script
+
+- Support SDK version
+- Move uninstall.py to unsetup.py
+
+## common
+
+- Unify assert api with FASSERT and FASSERT_MSG
+
+## third-party
+
+- Letter-shell: add SHELL_EXPORT_EXIT_MSG and SHELL_EXPORT_EXIT_MSG to support exit msg print when return from cmd rountine
+
+## tools
+
+- Remove build_all_app and intergrate_test_app
+
+# Phytium Standalone SDK 2022-3-09 ChangeLog
+
+Change Log since 2022-2-18
+
+## arch 
+
+- Modified some parameters in the MMU and added FSetTlbAttributes interfaces
+
+## third-party
+
+- Add OpenAMP library
+
+## example
+
+- Add OpenAMP example
+
 # Phytium Standalone SDK 2022-2-18 v0.1.16 ChangeLog
 
 Change Log since 2022-2-15
@@ -9,7 +101,7 @@ Change Log since 2022-2-15
 
 Change Log since 2022-2-7
 
-# drivers
+## drivers
 
 - add fusb driver
 - add fxhci driver

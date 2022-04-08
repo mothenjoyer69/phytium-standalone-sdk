@@ -1,16 +1,25 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-10-20 18:03:25
- * @LastEditTime: 2021-12-03 14:29:12
- * @Description:  This files is for 
+ * FilePath: fsdmmc.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 08:55:23
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- *  1.0   zhugengyu  2021/12/2    init
+ * 1.0   zhugengyu  2021/12/2    init
  */
 
 /***************************** Include Files *********************************/
@@ -62,7 +71,7 @@
  */
 FError FSdmmcCfgInitialize(FSdmmc *instance_p, const FSdmmcConfig *input_config_p)
 {
-	FT_ASSERTZERONUM(instance_p && input_config_p);
+	FASSERT(instance_p && input_config_p);
 	uintptr base_addr;
 	FError ret = FSDMMC_SUCCESS;
 
@@ -114,7 +123,7 @@ FError FSdmmcCfgInitialize(FSdmmc *instance_p, const FSdmmcConfig *input_config_
  */
 void FSdmmcDeInitialize(FSdmmc *instance_p)
 {
-	FT_ASSERTNONERETURN(instance_p);
+	FASSERT(instance_p);
 	
 	instance_p->is_ready = 0;
 	memset(instance_p, 0, sizeof(*instance_p));
@@ -130,7 +139,7 @@ void FSdmmcDeInitialize(FSdmmc *instance_p)
  */
 u32 FSdmmcMakeRawCmd(FSdmmcCmd *cmd_p)
 {
-	FT_ASSERTZERONUM(cmd_p);
+	FASSERT(cmd_p);
 	u32 raw_cmd = 0;
 		
 	/*
@@ -161,7 +170,7 @@ u32 FSdmmcMakeRawCmd(FSdmmcCmd *cmd_p)
  */
 static FError FSdmmcWaitCmdEnd(uintptr base_addr, FSdmmcCmd *cmd_p)
 {
-	FT_ASSERTZERONUM(cmd_p);
+	FASSERT(cmd_p);
 	FError ret = FSDMMC_SUCCESS;
 
 	ret = FSdmmcWaitStatus(base_addr, FSDMMC_TIMEOUT);
@@ -204,7 +213,7 @@ static FError FSdmmcWaitCmdEnd(uintptr base_addr, FSdmmcCmd *cmd_p)
  */
 void FSdmmcSendCmd(uintptr base_addr, FSdmmcCmd *cmd_p)
 {
-	FT_ASSERTNONERETURN(cmd_p);
+	FASSERT(cmd_p);
 	u32 raw_cmd = FSdmmcMakeRawCmd(cmd_p);
 
 	FSdmmcSendPrivateCmd(base_addr, raw_cmd, cmd_p->cmdarg);
@@ -219,7 +228,7 @@ void FSdmmcSendCmd(uintptr base_addr, FSdmmcCmd *cmd_p)
  */
 static FError FSdmmcTransferCmdPoll(uintptr base_addr, FSdmmcCmd *cmd_p)
 {
-	FT_ASSERTZERONUM(cmd_p);
+	FASSERT(cmd_p);
 	FSdmmcSendCmd(base_addr, cmd_p);
 	return FSdmmcWaitCmdEnd(base_addr, cmd_p);
 }
@@ -233,7 +242,7 @@ static FError FSdmmcTransferCmdPoll(uintptr base_addr, FSdmmcCmd *cmd_p)
  */
 static void FSdmmcSendAdtcCmd(uintptr base_addr, FSdmmcCmd *cmd_p)
 {
-	FT_ASSERTNONERETURN(cmd_p);
+	FASSERT(cmd_p);
 	u32 raw_cmd = FSdmmcMakeRawCmd(cmd_p);
 
 	FSdmmcClearNormalInterruptStatus(base_addr);
@@ -252,7 +261,7 @@ static void FSdmmcSendAdtcCmd(uintptr base_addr, FSdmmcCmd *cmd_p)
  */
 FError FSdmmcSendData(uintptr base_addr, boolean read, FSdmmcCmd *cmd_p)
 {
-	FT_ASSERTZERONUM(cmd_p);
+	FASSERT(cmd_p);
 	FSdmmcData *dat_p = cmd_p->data_p;
     u32 card_addr;
     u32 blk_cnt;
@@ -308,7 +317,7 @@ FError FSdmmcSendData(uintptr base_addr, boolean read, FSdmmcCmd *cmd_p)
  */
 static FError FSdmmcTransferDataPoll(uintptr base_addr, FSdmmcCmd *cmd_p)
 {
-	FT_ASSERTZERONUM(cmd_p);
+	FASSERT(cmd_p);
 	FError ret = FSDMMC_SUCCESS;
 	FSdmmcData *dat_p = cmd_p->data_p;
 	const boolean read = (FSDMMC_CMD_FLAG_READ_DATA == (cmd_p->flag & FSDMMC_CMD_FLAG_READ_DATA));
@@ -339,7 +348,7 @@ static FError FSdmmcTransferDataPoll(uintptr base_addr, FSdmmcCmd *cmd_p)
  */
 FError FSdmmcPollTransfer(FSdmmc *instance_p, FSdmmcCmd *cmd_data_p)
 {
-	FT_ASSERTZERONUM(instance_p && cmd_data_p);
+	FASSERT(instance_p && cmd_data_p);
 	uintptr base_addr = instance_p->config.base_addr;
 	FError ret = FSDMMC_SUCCESS;
 	

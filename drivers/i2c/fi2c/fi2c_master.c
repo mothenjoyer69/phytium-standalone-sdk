@@ -1,16 +1,26 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-10-20 22:29:50
- * @LastEditTime: 2021-10-29 15:04:56
- * @Description:  This files is for 
+ * FilePath: fi2c_master.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 08:36:46
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 
 /*
     - 一些驱动模块，直接操作硬件的I/O接口，无法实现有意义的操作，此时需要针对中间件或者用户使用习惯设计此模块 （i2c,nand,eth）
@@ -53,7 +63,7 @@
  */
 static FError FI2cMasterStartTrans(FI2c *instance_p, u32 inchip_addr)
 {
-    FT_ASSERTZERONUM(instance_p);
+    FASSERT(instance_p);
     uintptr base_addr = instance_p->config.base_addr;
     FError ret = FI2C_SUCCESS;
     u32 addr_len = instance_p->config.slave_addr_len;
@@ -91,7 +101,7 @@ static FError FI2cMasterStartTrans(FI2c *instance_p, u32 inchip_addr)
  */
 static FError FI2cMasterStopTrans(FI2c *instance_p)
 {
-    FT_ASSERTZERONUM(instance_p);
+    FASSERT(instance_p);
     FError ret = FI2C_SUCCESS;
     uintptr base_addr = instance_p->config.base_addr;
     u32 reg_val;
@@ -131,7 +141,7 @@ static FError FI2cMasterStopTrans(FI2c *instance_p)
  */
 FError FI2cMasterReadPoll(FI2c *instance_p, u32 inchip_addr, u8 *buf_p, int buf_len)
 {
-    FT_ASSERTZERONUM(instance_p && buf_p);
+    FASSERT(instance_p && buf_p);
     FError ret = FI2C_SUCCESS;
     int buf_idx = buf_len;
     int trans = buf_len;
@@ -213,7 +223,7 @@ FError FI2cMasterReadPoll(FI2c *instance_p, u32 inchip_addr, u8 *buf_p, int buf_
  */
 FError FI2cMasterWritePoll(FI2c *instance_p, u32 inchip_addr, const u8 *buf_p, size_t buf_len)
 {
-    FT_ASSERTZERONUM(instance_p && buf_p);
+    FASSERT(instance_p && buf_p);
     FError ret = FI2C_SUCCESS;
     int buf_idx = buf_len;
     int trans = buf_len;

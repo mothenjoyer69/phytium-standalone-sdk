@@ -1,16 +1,26 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-10-20 18:03:25
- * @LastEditTime: 2021-11-15 14:42:36
- * @Description:  This files is for 
+ * FilePath: fgmac.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 08:32:11
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 
 /***************************** Include Files *********************************/
 #include <string.h>
@@ -63,7 +73,7 @@ static FError FGmacResetDma(FGmac *instance_p);
  */
 FError FGmacCfgInitialize(FGmac *instance_p, const FGmacConfig *input_config_p)
 {
-	FT_ASSERTZERONUM(instance_p && input_config_p);
+	FASSERT(instance_p && input_config_p);
     FError ret = FGMAC_SUCCESS; 
 
    	/* indicating device is started */
@@ -100,7 +110,7 @@ FError FGmacCfgInitialize(FGmac *instance_p, const FGmacConfig *input_config_p)
  */
 FError FGmacDeInitialize(FGmac *instance_p)
 {
-	FT_ASSERTNONERETURN(instance_p);
+	FASSERT(instance_p);
     FError ret = FGMAC_SUCCESS;
 
     instance_p->is_ready = 0;
@@ -117,7 +127,7 @@ FError FGmacDeInitialize(FGmac *instance_p)
  */
 static FError FGmacReset(FGmac *instance_p)
 {
-	FT_ASSERTNONERETURN(instance_p);
+	FASSERT(instance_p);
 	FGmacMacAddr mac_addr;
 	uintptr base_addr = instance_p->config.base_addr;
 	FError ret = FGMAC_SUCCESS;
@@ -240,7 +250,7 @@ static FError FGmacReset(FGmac *instance_p)
 
 static FError FGmacResetDma(FGmac *instance_p)
 {
-	FT_ASSERTZERONUM(instance_p);
+	FASSERT(instance_p);
 	u32 reg_val;
 	FError ret = FGMAC_SUCCESS;
 	uintptr base_addr = instance_p->config.base_addr;

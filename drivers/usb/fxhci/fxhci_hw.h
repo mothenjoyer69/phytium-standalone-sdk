@@ -403,7 +403,7 @@ typedef struct
 /***************** Macros (Inline Functions) Definitions *********************/
 static inline FXhciPortCompatible FUsb3CheckPortCompatible(FXhciMMIO *mmio, u8 port_id)
 {
-	FT_ASSERTNONERETURN(mmio);
+	FASSERT(mmio);
 	if ((port_id >= mmio->usb3_ports.port_beg) && (port_id <= mmio->usb3_ports.port_end))
 	{
 		return FXHCI_USB3_COMPATIBLE_PORT;
@@ -413,50 +413,50 @@ static inline FXhciPortCompatible FUsb3CheckPortCompatible(FXhciMMIO *mmio, u8 p
 		return FXHCI_USB2_COMPATIBLE_PORT;
 	}
 	
-	FT_ASSERTNONERETURN(0); /* must not reach there */
+	FASSERT(0); /* must not reach there */
 	return FXHCI_NONE_COMPATIBLE_PORT;
 }
 
 static inline u8 FXhciReadCaplen(const FXhciMMIO *mmio)
 {
-	FT_ASSERTNONERETURN(mmio);
-    FT_ASSERTNONERETURN(mmio->base != 0);
+	FASSERT(mmio);
+    FASSERT(mmio->base != 0);
 
 	return FtIn8(mmio->base + FXHCI_REG_CAP_CAPLENGTH);
 }
 
 static inline u16 FXhciReadHcVersion(const FXhciMMIO *mmio)
 {
-    FT_ASSERTNONERETURN(mmio);
-    FT_ASSERTNONERETURN(mmio->base != 0);
+    FASSERT(mmio);
+    FASSERT(mmio->base != 0);
 
 	return FtIn16(mmio->base + FXHCI_REG_CAP_HCIVERSION);
 }
 
 static inline u32 FXhciReadCap32(const FXhciMMIO *mmio, u32 offset)
 {
-    FT_ASSERTNONERETURN(mmio);
-    FT_ASSERTNONERETURN(mmio->base != 0);
+    FASSERT(mmio);
+    FASSERT(mmio->base != 0);
 
  	offset -= FXHCI_REG_CAP_HCSPARAMS1;
 	offset /= 4;
     
-    FT_ASSERTNONERETURN(offset < 4);
+    FASSERT(offset < 4);
     return mmio->hcx_params[offset]; /* read caps from cache */
 }
 
 static inline u32 FXhciReadOper32(const FXhciMMIO *mmio, u32 offset)
 {
-    FT_ASSERTNONERETURN(mmio);
-    FT_ASSERTNONERETURN(mmio->base != 0);
+    FASSERT(mmio);
+    FASSERT(mmio->base != 0);
 
     return FtIn32(mmio->oper_base + offset);
 }
 
 static inline u64 FXhciReadOper64(const FXhciMMIO *mmio, u32 offset)
 {
-    FT_ASSERTNONERETURN(mmio);
-    FT_ASSERTNONERETURN(mmio->base != 0);
+    FASSERT(mmio);
+    FASSERT(mmio->base != 0);
 
     uintptr addr = mmio->oper_base + offset;
 
@@ -468,16 +468,16 @@ static inline u64 FXhciReadOper64(const FXhciMMIO *mmio, u32 offset)
 
 static inline void FXhciWriteOper32(const FXhciMMIO *mmio, u32 offset, u32 val)
 {
-    FT_ASSERTNONERETURN(mmio);
-    FT_ASSERTNONERETURN(mmio->base != 0);
+    FASSERT(mmio);
+    FASSERT(mmio->base != 0);
 
     FtOut32(mmio->oper_base + offset, val);
 }
 
 static inline void FXhciWriteOper64(const FXhciMMIO *mmio, u32 offset, u64 val)
 {
-    FT_ASSERTNONERETURN(mmio);
-    FT_ASSERTNONERETURN(mmio->base != 0);
+    FASSERT(mmio);
+    FASSERT(mmio->base != 0);
 
 	FXhciWriteOper32(mmio, offset, LOWER_32_BITS(val));
 	FXhciWriteOper32(mmio, offset + 4, UPPER_32_BITS(val));
@@ -485,8 +485,8 @@ static inline void FXhciWriteOper64(const FXhciMMIO *mmio, u32 offset, u64 val)
 
 static inline u32 FXhciReadPort32(const FXhciMMIO *mmio, u32 port, u32 offset)
 {
-    FT_ASSERTNONERETURN(mmio);
-    FT_ASSERTNONERETURN(mmio->base != 0);
+    FASSERT(mmio);
+    FASSERT(mmio->base != 0);
 
     /* Operational Base + (400h + (10h * (n–1))) */
     return FtIn32(mmio->port_base + port * FXHCI_REG_OP_PORTS_SIZE + offset);
@@ -494,16 +494,16 @@ static inline u32 FXhciReadPort32(const FXhciMMIO *mmio, u32 port, u32 offset)
 
 static inline void FXhciWritePort32(const FXhciMMIO *mmio, u32 port, u32 offset, u32 val)
 {
-    FT_ASSERTNONERETURN(mmio);
-    FT_ASSERTNONERETURN(mmio->base != 0);
+    FASSERT(mmio);
+    FASSERT(mmio->base != 0);
 
 	FtOut32(mmio->port_base + port * FXHCI_REG_OP_PORTS_SIZE + offset, val);
 }
 
 static inline u32 FXhciReadRt32(const FXhciMMIO *mmio, u32 interrupt, u32 offset)
 {
-    FT_ASSERTNONERETURN(mmio);
-    FT_ASSERTNONERETURN(mmio->base != 0);
+    FASSERT(mmio);
+    FASSERT(mmio->base != 0);
 
     /* Runtime Base + 020h + (32 * Interrupter) */
     return FtIn32(mmio->runtime_base + FXHCI_REG_RT_IR0 + interrupt * FXHCI_REG_RT_IR_SIZE + offset);
@@ -511,8 +511,8 @@ static inline u32 FXhciReadRt32(const FXhciMMIO *mmio, u32 interrupt, u32 offset
 
 static inline u64 FXhciReadRt64(const FXhciMMIO *mmio, u32 interrupt, u32 offset)
 {
-    FT_ASSERTNONERETURN(mmio);
-    FT_ASSERTNONERETURN(mmio->base != 0);
+    FASSERT(mmio);
+    FASSERT(mmio->base != 0);
 
     uintptr addr = mmio->runtime_base + FXHCI_REG_RT_IR0 + interrupt * FXHCI_REG_RT_IR_SIZE + offset;
     u64 reg_val = FtIn32(addr);
@@ -523,16 +523,16 @@ static inline u64 FXhciReadRt64(const FXhciMMIO *mmio, u32 interrupt, u32 offset
 
 static inline void FXhciWriteRt32(const FXhciMMIO *mmio, u32 interrupt, u32 offset, u32 val)
 {
-    FT_ASSERTNONERETURN(mmio);
-    FT_ASSERTNONERETURN(mmio->base != 0);
+    FASSERT(mmio);
+    FASSERT(mmio->base != 0);
 
     FtOut32(mmio->runtime_base + FXHCI_REG_RT_IR0 + interrupt * FXHCI_REG_RT_IR_SIZE + offset, val);
 }
 
 static inline void FXhciWriteRt64(const FXhciMMIO *mmio, u32 interrupt, u32 offset, u64 val)
 {
-    FT_ASSERTNONERETURN(mmio);
-    FT_ASSERTNONERETURN(mmio->base != 0);
+    FASSERT(mmio);
+    FASSERT(mmio->base != 0);
 
     FXhciWriteRt32(mmio, interrupt, offset, (u32)val);
     FXhciWriteRt32(mmio, interrupt, offset + 4, (u32)(val >> 32));
@@ -540,25 +540,25 @@ static inline void FXhciWriteRt64(const FXhciMMIO *mmio, u32 interrupt, u32 offs
 
 static inline u32 FXhciReadExtCap32(const FXhciMMIO *mmio, u32 offset)
 {
-    FT_ASSERTNONERETURN(mmio);
-    FT_ASSERTNONERETURN(mmio->base != 0);
-    FT_ASSERTNONERETURN(mmio->xecp_base != 0);
+    FASSERT(mmio);
+    FASSERT(mmio->base != 0);
+    FASSERT(mmio->xecp_base != 0);
 
     return FtIn32(mmio->xecp_base + offset);
 }
 
 static inline void FXhciWriteDb32(const FXhciMMIO *mmio, u32 slot, u32 val)
 {
-    FT_ASSERTNONERETURN(mmio);
-    FT_ASSERTNONERETURN(mmio->base != 0);
+    FASSERT(mmio);
+    FASSERT(mmio->base != 0);
 
     FtOut32(mmio->doorbell_base + slot * FXHCI_REG_DB_SIZE, val);
 }
 
 static inline int FXhciGetCtxSize(const FXhciMMIO *mmio)
 {
-    FT_ASSERTNONERETURN(mmio);
-    FT_ASSERTNONERETURN(mmio->base != 0);
+    FASSERT(mmio);
+    FASSERT(mmio->base != 0);
 
 	u32 reg_val = FXhciReadCap32(mmio, FXHCI_REG_CAP_HCCPARAMS);
 	return ((reg_val & FXHCI_REG_CAP_HCCPARAMS_CSZ) == FXHCI_REG_CAP_HCCPARAMS_CSZ) ? 64 : 32;

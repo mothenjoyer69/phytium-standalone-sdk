@@ -1,15 +1,26 @@
 /*
- * @[H]:  Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- *  SPDX-License-Identifier: Apache-2.0. 
+ * FilePath: fxmac_options.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 08:32:58
+ * Description:  This files is for 
  * 
- * @Date: 2021-07-19 21:44:27
- * @LastEditTime: 2021-11-17 14:42:41
- * @Description:  Description of file
- * @Modify History: 
- * * * Ver   Who        Date         Changes
- * * ----- ------     --------    --------------------------------------
+ * Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
  */
+
 
 #include "fxmac_hw.h"
 #include "fxmac.h"
@@ -35,10 +46,10 @@ FError FXmacSetMacAddress(FXmac *instance_p, void *address_ptr, u8 index)
     u8 *aptr = (u8 *)(void *)address_ptr;
     u8 index_loc = index;
     FError status;
-    FT_ASSERTNONVOID(instance_p != NULL);
-    FT_ASSERTNONVOID(aptr != NULL);
-    FT_ASSERTNONVOID(instance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
-    FT_ASSERTNONVOID((index_loc < (u8)FXMAC_MAX_MAC_ADDR));
+    FASSERT(instance_p != NULL);
+    FASSERT(aptr != NULL);
+    FASSERT(instance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
+    FASSERT((index_loc < (u8)FXMAC_MAX_MAC_ADDR));
 
     /* Be sure device has been stopped */
     if (instance_p->is_started == (u32)FT_COMPONENT_IS_STARTED)
@@ -87,10 +98,10 @@ void FXmacGetMacAddress(FXmac *instance_p, void *address_ptr, u8 index)
 {
     u32 reg_value;
     u8 *ptr = (u8 *)address_ptr;
-    FT_ASSERTVOID(instance_p != NULL);
-    FT_ASSERTVOID(ptr != NULL);
-    FT_ASSERTVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
-    FT_ASSERTVOID((index < FXMAC_MAX_MAC_ADDR));
+    FASSERT(instance_p != NULL);
+    FASSERT(ptr != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT((index < FXMAC_MAX_MAC_ADDR));
 
     reg_value = FXMAC_READREG32(instance_p->config.base_address, FXMAC_GEM_SA1B + ((u32)index * (u32)8));
     *ptr = (u8)reg_value;
@@ -122,9 +133,9 @@ FError FXmacSetTypeIdCheck(FXmac *instance_p, u32 id_check, u8 Index)
 {
     u8 index_loc = Index;
     FError status;
-    FT_ASSERTNONVOID(instance_p != NULL);
-    FT_ASSERTNONVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
-    FT_ASSERTNONVOID((index_loc < (u8)FXMAC_MAX_TYPE_ID));
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT((index_loc < (u8)FXMAC_MAX_TYPE_ID));
 
     /* Be sure device has been stopped */
     if (instance_p->is_started == (u32)FT_COMPONENT_IS_STARTED)
@@ -149,9 +160,9 @@ void FXmacSetOperatingSpeed(FXmac *instance_p, u32 speed)
 {
     u32 reg_value;
 
-    FT_ASSERTVOID(instance_p != NULL);
-    FT_ASSERTVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
-    FT_ASSERTVOID((speed == FXMAC_SPEED_100) || (speed == FXMAC_SPEED_1000) || (speed == FXMAC_SPEED_2500) || (speed == FXMAC_SPEED_10000));
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT((speed == FXMAC_SPEED_100) || (speed == FXMAC_SPEED_1000) || (speed == FXMAC_SPEED_2500) || (speed == FXMAC_SPEED_10000));
 
     if ((instance_p->config.interface == FXMAC_PHY_INTERFACE_MODE_USXGMII) || (instance_p->config.interface == FXMAC_PHY_INTERFACE_MODE_XGMII))
     {
@@ -304,8 +315,8 @@ FError FXmacSetOptions(FXmac *instance_p, u32 options)
     u32 reg_netcfg;     /* Reflects original contents of NET_CONFIG */
     u32 reg_new_netcfg; /* Reflects new contents of NET_CONFIG */
     FError status;
-    FT_ASSERTNONVOID(instance_p != NULL);
-    FT_ASSERTNONVOID(instance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
 
     /* Be sure device has been stopped */
     if (instance_p->is_started == (u32)FT_COMPONENT_IS_STARTED)
@@ -488,8 +499,8 @@ FError FXmacClearOptions(FXmac *instance_p, u32 options)
     u32 reg_net_cfg;     /* Reflects original contents of NET_CONFIG */
     u32 reg_new_net_cfg; /* Reflects new contents of NET_CONFIG */
     FError status;
-    FT_ASSERTNONVOID(instance_p != NULL);
-    FT_ASSERTNONVOID(instance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
 
     /* Be sure device has been stopped */
     if (instance_p->is_started == (u32)FT_COMPONENT_IS_STARTED)
@@ -656,8 +667,8 @@ FError FXmacClearOptions(FXmac *instance_p, u32 options)
  *****************************************************************************/
 void FXmacClearHash(FXmac *instance_p)
 {
-    FT_ASSERTVOID(instance_p != NULL);
-    FT_ASSERTVOID(instance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
 
     FXMAC_WRITEREG32(instance_p->config.base_address,
                      FXMAC_HASHL_OFFSET, 0x0U);
@@ -715,7 +726,7 @@ FError FXmacPhyWrite(FXmac *instance_p, u32 phy_address,
     u32 ip_write_temp;
     FError status;
 
-    FT_ASSERTNONVOID(instance_p != NULL);
+    FASSERT(instance_p != NULL);
 
     /* Make sure no other PHY operation is currently in progress */
     if ((!(FXMAC_READREG32(instance_p->config.base_address,
@@ -792,7 +803,7 @@ FError FXmacPhyRead(FXmac *instance_p, u32 phy_address,
     u32 IpReadTemp;
     FError status;
 
-    FT_ASSERTNONVOID(instance_p != NULL);
+    FASSERT(instance_p != NULL);
 
     /* Make sure no other PHY operation is currently in progress */
     if ((!(FXMAC_READREG32(instance_p->config.base_address,

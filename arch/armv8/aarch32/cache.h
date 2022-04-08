@@ -30,10 +30,11 @@
 /*  Dcache */
 void FCacheDCacheEnable(void);
 void FCacheDCacheDisable(void);
-void FCacheDCacheFlushLine(u32 adr);
 void FCacheDCacheInvalidate(void);
+void FCacheDCacheInvalidateLine(intptr adr);
 void FCacheDCacheInvalidateRange(intptr adr, intptr len);
 void FCacheDCacheFlush(void);
+void FCacheDCacheFlushLine(intptr adr);
 void FCacheDCacheFlushRange(intptr adr, intptr len);
 
 /*  Icache */

@@ -53,20 +53,13 @@ static inline u32 FCacheDcacheLineSize(void)
 
 void FCacheDCacheEnable(void)
 {
-
     u32 ctrl_reg;
-
     ctrl_reg = MFCP(FREG_CP15_SYS_CONTROL);
-    /* enable caches only if they are disabled */
     if ((ctrl_reg & FREG_CONTROL_DCACHE_BIT) == 0x00000000U)
     {
-
-        /* invalidate the Data cache */
         FCacheDCacheInvalidate();
 
         ctrl_reg |= FREG_CONTROL_DCACHE_BIT;
-
-        /* enable the Data cache */
         MTCP(FREG_CP15_SYS_CONTROL, ctrl_reg);
     }
 }
@@ -74,32 +67,34 @@ void FCacheDCacheEnable(void)
 void FCacheDCacheDisable(void)
 {
     u32 ctrl_reg;
-    /* clean and invalidate the Data cache */
     FCacheDCacheFlush();
     ctrl_reg = MFCP(FREG_CP15_SYS_CONTROL);
 
     ctrl_reg &= ~(FREG_CONTROL_DCACHE_BIT);
-    /* disable the Data cache */
     MTCP(FREG_CP15_SYS_CONTROL, ctrl_reg);
 }
 
-void FCacheDCacheFlushLine(u32 adr)
+void FCacheDCacheFlushLine(intptr adr)
 {
     u32 currmask;
 
     currmask = MFCPSR();
     MTCPSR(currmask | IRQ_FIQ_MASK);
 
-    /* Select cache level 0 and D cache in CSSR */
-    MTCP(FREG_CP15_CACHE_SIZE_SEL, 0x0);
-    ISB();
-    MTCP(FREG_CP15_CLEAN_INVAL_DC_LINE_MVA_POC, (adr & (~0x3F)));
+    MTCP(FREG_CP15_CLEAN_DC_LINE_MVA_POC, (adr & (~0x3F))); /* Clean data or unified cache line by virtual address to PoC. */
     /* Wait for invalidate to complete */
     DSB();
-    /* Select cache level 1 and D cache in CSSR */
-    MTCP(FREG_CP15_CACHE_SIZE_SEL, 0x2);
-    ISB();
-    MTCP(FREG_CP15_CLEAN_INVAL_DC_LINE_MVA_POC, (adr & (~0x3F)));
+    MTCPSR(currmask);
+}
+
+void FCacheDCacheInvalidateLine(intptr adr)
+{
+    u32 currmask;
+
+    currmask = MFCPSR();
+    MTCPSR(currmask | IRQ_FIQ_MASK);
+
+    MTCP(FREG_CP15_INVAL_DC_LINE_MVA_POC, (adr & (~0x3F))); /* Invalidate data or unified cache line by virtual address to PoC. */
     /* Wait for invalidate to complete */
     DSB();
     MTCPSR(currmask);
@@ -200,13 +195,13 @@ void FCacheDCacheInvalidateRange(intptr adr, intptr len)
         if ((tempadr & (cacheline - 1U)) != 0U)
         {
             tempadr &= (~(cacheline - 1U));
-            FCacheDCacheFlushLine(tempadr);
+            FCacheDCacheInvalidateLine(tempadr);
             tempadr += cacheline;
         }
         if ((tempend & (cacheline - 1U)) != 0U)
         {
             tempend &= (~(cacheline - 1U));
-            FCacheDCacheFlushLine(tempend);
+            FCacheDCacheInvalidateLine(tempend);
         }
 
         while (tempadr < tempend)
@@ -324,17 +319,8 @@ void FCacheDCacheFlushRange(intptr adr, intptr len)
 
         while (tempadr < tempend)
         {
-            /* Select cache level 0 and D cache in CSSR */
-            MTCP(FREG_CP15_CACHE_SIZE_SEL, 0x0);
-            /* Invalidate Data cache line */
-            MTCP(FREG_CP15_CLEAN_INVAL_DC_LINE_MVA_POC,
-                 (tempadr & (~0x3F)));
-            /* Wait for invalidate to complete */
-            DSB();
-            /* Select cache level 0 and D cache in CSSR */
-            MTCP(FREG_CP15_CACHE_SIZE_SEL, 0x2);
-            /* Invalidate Data cache line */
-            MTCP(FREG_CP15_CLEAN_INVAL_DC_LINE_MVA_POC,
+            /* Clean Data cache line */
+            MTCP(FREG_CP15_CLEAN_DC_LINE_MVA_POC,
                  (tempadr & (~0x3F)));
             /* Wait for invalidate to complete */
             DSB();
@@ -380,7 +366,8 @@ void FCacheICacheInvalidate(void)
 
     currmask = MFCPSR();
     MTCPSR(currmask | IRQ_FIQ_MASK);
-    MTCP(FREG_CP15_CACHE_SIZE_SEL, 0x1);
+    MTCP(FREG_CP15_CACHE_SIZE_SEL, 0x1); /* select Instruction cache. */
+    ISB();
     DSB();
     /* invalidate the instruction cache */
     MTCP(FREG_CP15_INVAL_IC_POU, 0x0);
@@ -423,6 +410,7 @@ void FCacheICacheInvalidateRange(intptr adr, u32 len)
 
         /* Select cache Level 0 I-cache in CSSR */
         MTCP(FREG_CP15_CACHE_SIZE_SEL, 0x1);
+        ISB();
         while (tempadr < tempend)
         {
             /*Invalidate I Cache line*/

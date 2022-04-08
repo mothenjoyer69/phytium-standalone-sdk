@@ -1,17 +1,27 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-12-02 13:18:02
- * @LastEditTime: 2021-12-02 14:02:39
- * @Description:  This files is for 
+ * FilePath: fslink_list.h
+ * Date: 2021-12-02 13:18:02
+ * LastEditTime: 2022-02-17 18:02:59
+ * Description:  This files is for singal link list definition
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- *  1.0   zhugengyu  2021/12/2    init
+ * 1.0   zhugengyu  2021/12/2    init
  */
+
 #ifndef _FT_SLINK_LIST_H_
 #define _FT_SLINK_LIST_H_
 

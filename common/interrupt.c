@@ -25,7 +25,7 @@
 #include <string.h>
 #include "interrupt.h"
 #include "sdkconfig.h"
-#include "_cpu.h"
+#include "cpu_info.h"
 #include "parameters.h"
 #include "ft_assert.h"
 #include "f_printk.h"
@@ -322,7 +322,7 @@ void InterruptEarlyInit(void)
     if(GetCpuId(&cpu_id) != ERR_SUCCESS)
     {
         INT_DEBUG_E("%s, GetCpuId is fail \r\n",__func__) ;
-        FT_ASSERTVOID(0) ;
+        FASSERT(0) ;
     }
 
     ArmGicRedistAddressSet(0, GICV3_RD_BASEADDRESS + cpu_id * GICV3_RD_OFFSET, cpu_id);

@@ -1,16 +1,25 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-10-20 18:03:25
- * @LastEditTime: 2021-11-25 10:09:55
- * @Description:  This files is for 
+ * FilePath: fsdio.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 08:48:59
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- *  1.0   zhugengyu  2021/12/2    init
+ * 1.0   zhugengyu  2021/12/2    init
  */
 
 /***************************** Include Files *********************************/
@@ -64,7 +73,7 @@ static FError FSdioTransferData(FSdio *instance_p, FSdioCmd *cmd_p);
  */
 FError FSdioCfgInitialize(FSdio *instance_p, const FSdioConfig *input_config_p)
 {
-	FT_ASSERTZERONUM(instance_p && input_config_p);
+	FASSERT(instance_p && input_config_p);
 	FError ret = FSDIO_SUCCESS;
 
 	if (FT_COMPONENT_IS_READY == instance_p->is_ready)
@@ -94,7 +103,7 @@ FError FSdioCfgInitialize(FSdio *instance_p, const FSdioConfig *input_config_p)
  */
 void FSdioDeInitialize(FSdio *instance_p)
 {
-	FT_ASSERTNONERETURN(instance_p);
+	FASSERT(instance_p);
 	instance_p->is_ready = 0;
 }
 
@@ -106,7 +115,7 @@ void FSdioDeInitialize(FSdio *instance_p)
  */
 static FError FSdioSetup(FSdio *instance_p)
 {
-	FT_ASSERTZERONUM(instance_p);
+	FASSERT(instance_p);
 	uintptr base_addr = instance_p->config.base_addr;
 	u32 reg_val;
 	FError ret = FSDIO_SUCCESS;
@@ -149,7 +158,7 @@ static FError FSdioSetup(FSdio *instance_p)
 
 static u32 FSdioMakeRawCmd(FSdioCmd *cmd_p)
 {
-	FT_ASSERTZERONUM(cmd_p);
+	FASSERT(cmd_p);
 	u32 raw_cmd = 0;
 
 	raw_cmd |= FSDIO_CMD_INDX(cmd_p->cmdidx); /* append cmd opcode */
@@ -190,7 +199,7 @@ static u32 FSdioMakeRawCmd(FSdioCmd *cmd_p)
 			raw_cmd |= FSDIO_CMD_DAT_WR; /* write data, otherwise read data */
 		}
 
-		FT_ASSERTZERONUM(cmd_p->data_p); /* expect no-NULL data buffer */
+		FASSERT(cmd_p->data_p); /* expect no-NULL data buffer */
 
 		if (cmd_p->flag & FSDIO_CMD_FLAG_NEED_AUTO_STOP)
 		{
@@ -203,7 +212,7 @@ static u32 FSdioMakeRawCmd(FSdioCmd *cmd_p)
 
 static FError FSdioWaitCmdEnd(uintptr base_addr, FSdioCmd *cmd_p)
 {
-	FT_ASSERTZERONUM(cmd_p);
+	FASSERT(cmd_p);
 	u32 reg_val = 0x0;
 
 	FError ret = FSdioWaitStatus(base_addr, FSDIO_TIMEOUT);
@@ -239,7 +248,7 @@ static FError FSdioWaitCmdEnd(uintptr base_addr, FSdioCmd *cmd_p)
 
 static FError FSdioWaitDatEnd(uintptr base_addr, FSdioCmd *cmd_p)
 {
-	FT_ASSERTZERONUM(cmd_p);
+	FASSERT(cmd_p);
 	const boolean read = (FSDIO_CMD_FLAG_READ_DATA == (cmd_p->flag | FSDIO_CMD_FLAG_READ_DATA));
 	u32 reg_val = 0;
 	FError ret = FSDIO_SUCCESS;
@@ -257,7 +266,7 @@ static FError FSdioWaitDatEnd(uintptr base_addr, FSdioCmd *cmd_p)
 
 static FError FSdioTransferCmd(uintptr base_addr, FSdioCmd *cmd_p)
 {
-	FT_ASSERTZERONUM(cmd_p);
+	FASSERT(cmd_p);
 	u32 raw_cmd = FSdioMakeRawCmd(cmd_p);
 
     /* 清除状态寄存器 */
@@ -278,7 +287,7 @@ static FError FSdioTransferCmd(uintptr base_addr, FSdioCmd *cmd_p)
 
 static FError FSdioTransferData(FSdio *instance_p, FSdioCmd *cmd_p)
 {
-	FT_ASSERTZERONUM(instance_p && cmd_p && cmd_p->data_p);
+	FASSERT(instance_p && cmd_p && cmd_p->data_p);
 	const boolean read = (FSDIO_CMD_FLAG_READ_DATA == (cmd_p->flag & FSDIO_CMD_FLAG_READ_DATA));
 	uintptr base_addr = instance_p->config.base_addr;
 	FSdioData *dat_p = cmd_p->data_p;
@@ -343,7 +352,7 @@ err_handle:
 
 FError FSdioTransfer(FSdio *instance_p, FSdioCmd *cmd_data_p)
 {
-	FT_ASSERTZERONUM(instance_p && cmd_data_p);
+	FASSERT(instance_p && cmd_data_p);
 	uintptr base_addr = instance_p->config.base_addr;
 	FError ret = FSDIO_SUCCESS;
 

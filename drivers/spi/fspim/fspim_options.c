@@ -1,16 +1,26 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-10-21 08:12:42
- * @LastEditTime: 2021-11-09 11:07:34
- * @Description:  This files is for 
+ * FilePath: fspim_options.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 09:08:19
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 
 /*
     - The implementation of the options functions for the driver.
@@ -57,7 +67,7 @@
  */
 FError FSpimSetOptions(FSpim *instance_p, u32 options, void *data, size_t data_sz)
 {
-    FT_ASSERTZERONUM(instance_p);
+    FASSERT(instance_p);
     FError ret = FSPIM_SUCCESS;
     uintptr base_addr = instance_p->config.base_addr;
 
@@ -70,7 +80,7 @@ FError FSpimSetOptions(FSpim *instance_p, u32 options, void *data, size_t data_s
     switch (options)
     {
         case FSPIM_SET_OPTION_SPEED:
-            FT_ASSERTZERONUM(sizeof(u32) == data_sz);
+            FASSERT(sizeof(u32) == data_sz);
             u32 speed = (u32)(uintptr)data;
             if (instance_p->config.max_freq_hz < speed)
             {
@@ -83,7 +93,7 @@ FError FSpimSetOptions(FSpim *instance_p, u32 options, void *data, size_t data_s
             }
             break;
         case FSPIM_SET_OPTION_N_BYTES:
-            FT_ASSERTZERONUM(sizeof(u32) == data_sz);
+            FASSERT(sizeof(u32) == data_sz);
             u32 n_bytes = (u32)(uintptr)data;
             if (FSPIM_MAX_BYTES_NUM <= n_bytes)
             {
@@ -96,7 +106,7 @@ FError FSpimSetOptions(FSpim *instance_p, u32 options, void *data, size_t data_s
             }
             break;
         case FSPIM_SET_OPTION_TRANS_MODE:
-            FT_ASSERTZERONUM(sizeof(u32) == data_sz);
+            FASSERT(sizeof(u32) == data_sz);
             u32 trans_mode = (u32)(uintptr)data;
             if (FSPIM_TRANS_MODE_MAX <= trans_mode)
             {
@@ -110,7 +120,7 @@ FError FSpimSetOptions(FSpim *instance_p, u32 options, void *data, size_t data_s
             }
             break;
         case FSPIM_SET_OPTION_SELECT_SLAVE:
-            FT_ASSERTZERONUM(sizeof(u32) == data_sz);
+            FASSERT(sizeof(u32) == data_sz);
             u32 slave_dev_id = (u32)(uintptr)data;
             if (FSPIM_NUM_OF_SLAVE_DEV <= slave_dev_id)
             {

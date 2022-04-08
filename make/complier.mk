@@ -100,6 +100,12 @@ RM_FILES = $(foreach file,$(1),	rm -f $(file)$(EOL))
 RM_DIRS = $(foreach dir,$(1), rm -rf $(dir)$(EOL))
 
 CFLAGS = $(DEFINES) $(INCLUDES) -DGUEST  -ffreestanding  -Wextra -Wno-implicit-fallthrough -std=gnu99 -g -O$(OPT_LEVEL) -lnosys #-Wall
+
+ifdef CONFIG_LOG_EXTRA_INFO
+# create a new macro for file-name in logging, __FILE__ may inlcide dir name
+CFLAGS += -D__FILENAME__='"$(subst $(dir $<),,$<)"'
+endif
+
 CPPFLAGS = $(DEFINES) $(INCLUDES) $(CPPFLAGS_EXTRA) -DGUEST -fno-threadsafe-statics -ffreestanding  -Wextra -g -O$(OPT_LEVEL) -lnosys #-Wall
 ASFLAGS = $(DEFINES) $(INCLUDES) $(DEBUG_FLAGS) -DGUEST  -ffreestanding  -Wextra -g -O$(OPT_LEVEL) -lnosys #-Wall
 
@@ -162,7 +168,7 @@ linkscript:
 # 如果用户指定了linkscript，跳过使用用户指定的linkscript
 ifndef CONFIG_USER_DEFINED_LD
 	@cp -f $(LDSNAME) $(TEMP_LD)
-	$(DO_ECHO) $(QUIET) $(CC) -P -E $(TEMP_LD) -o $(PROJ_LD) -I $(PROJECT_DIR)
+	$(DO_ECHO) $(QUIET) $(CC) -P -E $(TEMP_LD) -o $(PROJ_LD) -I $(PROJECT_DIR) $(INCLUDES)
 	@rm -f $(TEMP_LD)
 else
 	PROJ_LD := $(EXT_LDSNAME) 
@@ -172,8 +178,11 @@ $(APP): $(OBJ_FILES) linkscript
 	@echo "  LINK	$@.elf"
 	@echo "  DUMP	$@.map"
 	$(DO_ECHO) $(QUIET) $(CC) $(TARGET_ARCH) $(LDFLAGS) -T $(PROJ_LD) --output $@.elf -Wl,-Map=$@.map $(OBJ_FILES) -lm
+
+ifdef CONFIG_OUTPUT_BINARY
 	@echo "  COPY	$@.bin"
 	$(DO_ECHO) $(QUIET) $(OC) -O binary $@.elf $@.bin 
+endif	
 	$(DO_ECHO) $(QUIET) $(OD) -D $@.elf > $@.dis
 	@echo "  SUCCESS !!!"
 

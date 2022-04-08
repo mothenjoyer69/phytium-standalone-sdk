@@ -20,13 +20,11 @@ USER_BOOT_IMAGE      ?= baremetal
 USR_CONFIGS :=  USE_LETTER_SHELL=y \
 				USE_SPI=y \
 				USE_FSPIM=y \
-				USE_IOMUX=y \
-				ENABLE_FIOMUX=y \
 				USE_GPIO=y \
-				ENABLE_F_GPIO=y \
+				ENABLE_FGPIO=y \
 				USE_SYS_TICK=y \
 				USE_SFUD=y \
-				SFUD_CTRL_F_SPIM=y \
+				SFUD_CTRL_FSPIM=y \
 				SFUD_TRANS_MODE_POLL_FIFO=y
 
 # 指定编译项目使用的makefile

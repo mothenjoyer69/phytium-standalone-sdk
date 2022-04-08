@@ -1,55 +1,34 @@
 /*
- * Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-07-09 08:08:39
- * @LastEditTime: 2021-10-26 15:43:57
- * @Description:  This files is for 
+ * FilePath: main.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-17 17:47:04
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
 
 #include <stdio.h>
-#include "uart_test.h"
 #include "ft_error_code.h"
 #include "ft_debug.h"
-#define UART_TEST_TEST_DEBUG_TAG "UART_TEST_TEST"
-
-#define UART_TEST_TEST_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(UART_TEST_TEST_DEBUG_TAG, format, ##__VA_ARGS__)
-#define UART_TEST_TEST_DEBUG_W(format, ...) FT_DEBUG_PRINT_W(UART_TEST_TEST_DEBUG_TAG, format, ##__VA_ARGS__)
-#define UART_TEST_TEST_DEBUG_E(format, ...) FT_DEBUG_PRINT_E(UART_TEST_TEST_DEBUG_TAG, format, ##__VA_ARGS__)
-
+#include "shell_port.h"
 
 
 int main()
 {
-    FError ret;
-    ret = TestUartInit();
-
-    if(ret != FT_SUCCESS)
-    {
-        UART_TEST_TEST_DEBUG_E("TestUartInit is error");
-        return 0;
-    }
-
-    UartHelloWorld(&uart_p);
-    ret = UartPolled(&uart_p);
-    if(ret != FT_SUCCESS)
-    {
-        UART_TEST_TEST_DEBUG_E("UartPolled is error");
-        return 0;
-    }
-
-    ret = UartIntr(&uart_p);
-    if(ret != FT_SUCCESS)
-    {
-        UART_TEST_TEST_DEBUG_E("UartIntr is error");
-        return 0;
-    }
-
-    printf("test is finished \r\n");
+    LSUserShellLoop();
     return 0;
 }

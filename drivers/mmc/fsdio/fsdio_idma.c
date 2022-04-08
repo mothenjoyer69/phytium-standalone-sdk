@@ -1,16 +1,25 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-10-20 22:29:50
- * @LastEditTime: 2021-11-23 16:38:50
- * @Description:  This files is for 
+ * FilePath: fsdio_idma.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 08:43:30
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- *  1.0   zhugengyu  2021/12/2    init
+ * 1.0   zhugengyu  2021/12/2    init
  */
 
 /***************************** Include Files *********************************/
@@ -44,7 +53,7 @@
 /*****************************************************************************/
 FError FSdioResetIDmaTable(FSdio *instance_p, void *buf_p, u32 blk_sz, u32 blk_cnt)
 {
-    FT_ASSERTZERONUM(instance_p && buf_p);
+    FASSERT(instance_p && buf_p);
     FSdioIDmaChan *idma_chan = &instance_p->desc_chan;
     volatile FSdioIDmaDesc *desc_p = idma_chan->desc;
     u32 loop;
@@ -87,7 +96,7 @@ FError FSdioResetIDmaTable(FSdio *instance_p, void *buf_p, u32 blk_sz, u32 blk_c
 
 FError FSdioInitIDmaTable(FSdio *instance_p, const FSdioIDmaChan *input_idma_chan)
 {
-    FT_ASSERTZERONUM(instance_p && input_idma_chan);
+    FASSERT(instance_p && input_idma_chan);
     FSdioIDmaChan *idma_chan = &instance_p->desc_chan;
     uintptr base_addr = instance_p->config.base_addr;
     volatile FSdioIDmaDesc *desc_p;
@@ -105,7 +114,7 @@ FError FSdioInitIDmaTable(FSdio *instance_p, const FSdioIDmaChan *input_idma_cha
 
 FError FSdioStopIDma(FSdio *instance_p)
 {
-    FT_ASSERTZERONUM(instance_p);
+    FASSERT(instance_p);
     uintptr base_addr = instance_p->config.base_addr;
     FError ret = FSDIO_SUCCESS;
 

@@ -1,23 +1,33 @@
 /*
- * Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-07-14 09:36:56
- * @LastEditTime: 2021-08-09 15:17:54
- * @Description:  This files is for 
+ * FilePath: timer.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 09:09:49
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 #include "ft_assert.h"
 #include "timer_tacho_hw.h"
 #include "timer_tacho.h"
 
 void TimerSoftwareReset(TimerTachoCtrl *pCtrl)
 {
-    FT_ASSERTVOID(pCtrl);
+    FASSERT(pCtrl);
 
     u32 RegVal = TIMER_CTRL_READ(pCtrl);
     u32 Timeout = 0;
@@ -38,7 +48,7 @@ void TimerSoftwareReset(TimerTachoCtrl *pCtrl)
 
 void TimerStart(TimerTachoCtrl *pCtrl)
 {
-    FT_ASSERTVOID(pCtrl);
+    FASSERT(pCtrl);
     u32 RegVal;
 
     RegVal = TIMER_CTRL_READ(pCtrl);
@@ -57,7 +67,7 @@ void TimerStart(TimerTachoCtrl *pCtrl)
 
 void TimerStop(TimerTachoCtrl *pCtrl)
 {
-    FT_ASSERTVOID(pCtrl);
+    FASSERT(pCtrl);
 
     u32 RegVal = TIMER_CTRL_READ(pCtrl);
 
@@ -85,7 +95,7 @@ static void TimerForceLoad(TimerTachoCtrl *pCtrl)
 
 u32 TimerSetPeriod32(TimerTachoCtrl *pCtrl, u32 NewCmpL)
 {
-    FT_ASSERTZERONUM(pCtrl);
+    FASSERT(pCtrl);
 
     if (TIMER_REG_CNT_SERIES_64BIT == pCtrl->Config.TimerBits)
     {
@@ -102,7 +112,7 @@ u32 TimerSetPeriod64(TimerTachoCtrl *pCtrl, u64 ticks)
 {
     u32 lowCmp;
     u32 upCmp;
-    FT_ASSERTZERONUM(pCtrl);
+    FASSERT(pCtrl);
 
     if (TIMER_REG_CNT_SERIES_32BIT == pCtrl->Config.TimerBits)
     {
@@ -147,7 +157,7 @@ extern void TimerEnableIntr(TimerTachoCtrl *pCtrl);
 extern void TimerDisableIntr(TimerTachoCtrl *pCtrl);
 u32 TimerInit(TimerTachoCtrl *pCtrl, const TimerTachoConfig *pConfig)
 {
-    FT_ASSERTZERONUM(pCtrl && pConfig);
+    FASSERT(pCtrl && pConfig);
 
     u32 RegVal = 0;
     u32 Ret = TIMER_SUCCESS;
@@ -244,7 +254,7 @@ u32 TimerInit(TimerTachoCtrl *pCtrl, const TimerTachoConfig *pConfig)
 
 void TimeSettingDump(const TimerTachoCtrl *pCtrl)
 {
-    FT_ASSERTVOID(pCtrl);
+    FASSERT(pCtrl);
     u32 CtrlReg = TIMER_CTRL_READ(pCtrl);
     boolean is64Bit = ((CtrlReg & TIMER_REG_CNT_SERIES_64BIT) != 0);
 

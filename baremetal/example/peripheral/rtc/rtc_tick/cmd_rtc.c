@@ -1,16 +1,26 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-11-22 14:06:48
- * @LastEditTime: 2021-11-22 15:54:22
- * @Description:  This files is for 
+ * FilePath: cmd_rtc.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-17 17:46:37
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 #include <string.h>
 #include <stdio.h>
 #include "strto.h"
@@ -28,8 +38,8 @@ static FRtcCtrl rtc_ctrl;
 static void RtcTickUsage(void)
 {
     printf("usage:\r\n");
-    printf("    rtctick set <year> <month> <day> <minute> <second>\r\n");
-    printf("        -- start rtc tick from input <year> <month> <day> <minute> <second>\r\n");
+    printf("    rtctick set <year> <month> <day> <hour> <minute> <second>\r\n");
+    printf("        -- start rtc tick from input <year> <month> <day> <hour> <minute> <second>\r\n");
     printf("    rtctick get \r\n");
     printf("        -- get rtc tick \r\n");
 }

@@ -256,7 +256,7 @@ typedef struct _FUsb
 /***************** Macros (Inline Functions) Definitions *********************/
 static FUsbDev *FUsbGetDevEntry(FUsbHc *controller, int dev_address)
 {
-	FT_ASSERTNONERETURN(controller && controller->devices);
+	FASSERT(controller && controller->devices);
 	FUsbDev *result = NULL;
 	u32 loop;
 

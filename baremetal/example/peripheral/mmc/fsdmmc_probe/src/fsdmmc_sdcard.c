@@ -1,16 +1,26 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc.
- *
- * SPDX-License-Identifier: Apache-2.0.
- *
- * @Date: 2021-11-23 16:54:45
- * @LastEditTime: 2021-12-06 13:48:23
- * @Description:  This files is for
- *
- * @Modify History:
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
+ * 
+ * FilePath: fsdmmc_sdcard.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-17 17:42:46
+ * Description:  This files is for 
+ * 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -64,7 +74,7 @@ static const unsigned char tran_speed_time[] = {
 
 static void FSdmmcSetCmdFlag(FSdmmcCmd *cmd)
 {
-    FT_ASSERTNONERETURN(cmd);
+    FASSERT(cmd);
 
     switch (cmd->resptype)
     {

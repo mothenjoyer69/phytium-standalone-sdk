@@ -78,7 +78,7 @@ static inline u32 FUsbGetPcieClassCode(u32 pi, u32 scc, u32 basec)
 /*****************************************************************************/
 static void FXhciSwitchPowerPorts(FUsb *instance, u32 pcie_dev)
 {
-    FT_ASSERTNONERETURN(instance);
+    FASSERT(instance);
     u32 reg_val;
 
     return;
@@ -86,7 +86,7 @@ static void FXhciSwitchPowerPorts(FUsb *instance, u32 pcie_dev)
 
 FUsbHc *FXhciPcieCreate(FUsb *instance, u32 pcie_dev)
 {
-    FT_ASSERTNONERETURN(instance);
+    FASSERT(instance);
     FUsbHc *host = NULL;
     u32 reg_addr;
 
@@ -112,7 +112,7 @@ FUsbHc *FXhciPcieCreate(FUsb *instance, u32 pcie_dev)
 
 FError FUsbEnumPcieDevice(FUsb *instance)
 {
-    FT_ASSERTNONERETURN(instance);
+    FASSERT(instance);
     FError ret = FUSB_SUCCESS;
     u32 vendor_id = 0x1912;
     u32 device_id = 0x0014;
@@ -154,7 +154,7 @@ FError FUsbEnumPcieDevice(FUsb *instance)
 
 FError FUsbScanPcieBus(FUsb *instance)
 {
-    FT_ASSERTNONERETURN(instance);
+    FASSERT(instance);
     FError ret = FUSB_SUCCESS;
     const u32 class_code = FUSB_XHCI_CLASS_CODE;
     const u32 bus_id = FUSB_XHCI_PCIE_BUS_ID;
@@ -232,13 +232,13 @@ FError FUsbScanPcieBus(FUsb *instance)
 
 u8 FUsbPcieReadConfig8(FUsb *instance, u32 pcie_dev_num, u16 reg)
 {
-    FT_ASSERTNONERETURN(instance && instance->pcie_instance);
+    FASSERT(instance && instance->pcie_instance);
     FPcie *pcie = instance->pcie_instance;
     FUsbPcieInfo *pcie_info = (FUsbPcieInfo *)instance->pcie_info[pcie_dev_num];
     if (FALSE == pcie_info->dev_found)
     {
         FUSB_ERROR("Device need to be enmurated first !!!");
-        FT_ASSERTNONERETURN(0);
+        FASSERT(0);
     }
 
     u32 pcie_bdf = FPCIE_BDF(FUSB_XHCI_PCIE_BUS_ID, 
@@ -253,13 +253,13 @@ u8 FUsbPcieReadConfig8(FUsb *instance, u32 pcie_dev_num, u16 reg)
 
 u16 FUsbPcieReadConfig16(FUsb *instance, u32 pcie_dev_num, u16 reg)
 {
-    FT_ASSERTNONERETURN(instance && instance->pcie_instance);
+    FASSERT(instance && instance->pcie_instance);
     FPcie *pcie = instance->pcie_instance;
     FUsbPcieInfo *pcie_info = (FUsbPcieInfo *)instance->pcie_info[pcie_dev_num];
     if (FALSE == pcie_info->dev_found)
     {
         FUSB_ERROR("Device need to be enmurated first !!!");
-        FT_ASSERTNONERETURN(0);
+        FASSERT(0);
     }
     u32 pcie_bdf = FPCIE_BDF(FUSB_XHCI_PCIE_BUS_ID, 
                             pcie_info->device,
@@ -273,13 +273,13 @@ u16 FUsbPcieReadConfig16(FUsb *instance, u32 pcie_dev_num, u16 reg)
 
 u32 FUsbPcieReadConfig32(FUsb *instance, u32 pcie_dev_num, u16 reg)
 {
-    FT_ASSERTNONERETURN(instance && instance->pcie_instance);
+    FASSERT(instance && instance->pcie_instance);
     FPcie *pcie = instance->pcie_instance;
     FUsbPcieInfo *pcie_info = (FUsbPcieInfo *)instance->pcie_info[pcie_dev_num];
     if (FALSE == pcie_info->dev_found)
     {
         FUSB_ERROR("Device need to be enmurated first !!!");
-        FT_ASSERTNONERETURN(0);
+        FASSERT(0);
     }
     u32 pcie_bdf = FPCIE_BDF(FUSB_XHCI_PCIE_BUS_ID, 
                             pcie_info->device,
@@ -293,13 +293,13 @@ u32 FUsbPcieReadConfig32(FUsb *instance, u32 pcie_dev_num, u16 reg)
 
 void FUsbPcieWriteConfig8(FUsb *instance, u32 pcie_dev_num, u16 reg, u8 val)
 {
-    FT_ASSERTNONERETURN(instance && instance->pcie_instance);
+    FASSERT(instance && instance->pcie_instance);
     FPcie *pcie = instance->pcie_instance;
     FUsbPcieInfo *pcie_info = (FUsbPcieInfo *)instance->pcie_info[pcie_dev_num];
     if (FALSE == pcie_info->dev_found)
     {
         FUSB_ERROR("Device need to be enmurated first !!!");
-        FT_ASSERTNONERETURN(0);
+        FASSERT(0);
     }
     u32 pcie_bdf = FPCIE_BDF(FUSB_XHCI_PCIE_BUS_ID, 
                             pcie_info->device,
@@ -309,13 +309,13 @@ void FUsbPcieWriteConfig8(FUsb *instance, u32 pcie_dev_num, u16 reg, u8 val)
 
 void FUsbPcieWriteConfig16(FUsb *instance, u32 pcie_dev_num, u16 reg, u16 val)
 {
-    FT_ASSERTNONERETURN(instance && instance->pcie_instance);
+    FASSERT(instance && instance->pcie_instance);
     FPcie *pcie = instance->pcie_instance;
     FUsbPcieInfo *pcie_info = (FUsbPcieInfo *)instance->pcie_info[pcie_dev_num];
     if (FALSE == pcie_info->dev_found)
     {
         FUSB_ERROR("Device need to be enmurated first !!!");
-        FT_ASSERTNONERETURN(0);
+        FASSERT(0);
     }
     u32 pcie_bdf = FPCIE_BDF(FUSB_XHCI_PCIE_BUS_ID, 
                             pcie_info->device,
@@ -325,13 +325,13 @@ void FUsbPcieWriteConfig16(FUsb *instance, u32 pcie_dev_num, u16 reg, u16 val)
 
 void FUsbPcieWriteConfig32(FUsb *instance, u32 pcie_dev_num, u16 reg, u32 val)
 {
-    FT_ASSERTNONERETURN(instance && instance->pcie_instance);
+    FASSERT(instance && instance->pcie_instance);
     FPcie *pcie = instance->pcie_instance;
     FUsbPcieInfo *pcie_info = (FUsbPcieInfo *)instance->pcie_info[pcie_dev_num];
     if (FALSE == pcie_info->dev_found)
     {
         FUSB_ERROR("Device need to be enmurated first !!!");
-        FT_ASSERTNONERETURN(0);
+        FASSERT(0);
     }
     u32 pcie_bdf = FPCIE_BDF(FUSB_XHCI_PCIE_BUS_ID, 
                              pcie_info->device,

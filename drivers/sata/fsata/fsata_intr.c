@@ -58,8 +58,8 @@
 void FSataIrqEnable(FSataCtrl *instance_p, u32 int_mask)
 {
     u32 reg_value;
-    FT_ASSERTVOID(instance_p != NULL);
-    FT_ASSERTVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     u32 port = instance_p->private_data;
     u32 i;
     for (i = 0; i < instance_p->n_ports; i++)
@@ -82,8 +82,8 @@ void FSataIrqEnable(FSataCtrl *instance_p, u32 int_mask)
 void FSataIrqDisable(FSataCtrl *instance_p, u32 int_mask)
 {
     u32 reg_value;
-    FT_ASSERTVOID(instance_p != NULL);
-    FT_ASSERTVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     u32 port = instance_p->private_data;
     u32 i;
     for (i = 0; i < instance_p->n_ports; i++)
@@ -110,9 +110,9 @@ FError FSataSetHandler(FSataCtrl *instance_p, u32 irq_type,
                        void *func_pointer, void *call_back_ref)
 {
     FError status = FT_SUCCESS;
-    FT_ASSERTNONVOID(instance_p != NULL);
-    FT_ASSERTNONVOID(func_pointer != NULL);
-    FT_ASSERTNONVOID(instance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
+    FASSERT(instance_p != NULL);
+    FASSERT(func_pointer != NULL);
+    FASSERT(instance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
 
     switch (irq_type)
     {
@@ -156,8 +156,8 @@ void FSataIrqHandler(void *param)
     u32 status1;
     u32 status;
    
-    FT_ASSERTVOID(instance_p != NULL);
-    FT_ASSERTVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
 
     u32 port = instance_p->private_data;
     

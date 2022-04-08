@@ -3,7 +3,7 @@
 
 /* Project Configuration */
 
-#define CONFIG_TARGET_NAME "e2000_baremetal_a64"
+#define CONFIG_TARGET_NAME "d2000_baremetal_a32"
 /* end of Project Configuration */
 
 /* Platform Setting */
@@ -22,8 +22,8 @@
 /* Board Configuration */
 
 /* CONFIG_TARGET_F2000_4 is not set */
-#define CONFIG_TARGET_E2000Q
-/* CONFIG_TARGET_D2000 is not set */
+/* CONFIG_TARGET_E2000Q is not set */
+#define CONFIG_TARGET_D2000
 /* end of Board Configuration */
 
 /* Components Configuration */
@@ -102,13 +102,38 @@
 /* CONFIG_USE_AMP is not set */
 /* CONFIG_USE_YAFFS2 is not set */
 /* CONFIG_USE_SDMMC_CMD is not set */
+/* CONFIG_USE_YMODEM is not set */
 /* CONFIG_USE_SFUD is not set */
 #define CONFIG_USE_BACKTRACE
 /* CONFIG_USE_FATFS is not set */
-/* CONFIG_USE_UNITY is not set */
 /* CONFIG_USE_LLCBENCH is not set */
 /* CONFIG_USE_MEMPREF is not set */
 #define CONFIG_USE_TLSF
 /* end of Third-Party Configuration */
+
+/* PC Console Configuration */
+
+#define CONFIG_CONSOLE_PORT "/dev/ttyS3"
+#define CONFIG_CONSOLE_YMODEM_RECV_DEST "./"
+#define CONFIG_CONSOLE_BAUD_115200B
+/* CONFIG_CONSOLE_BAUD_230400B is not set */
+/* CONFIG_CONSOLE_BAUD_921600B is not set */
+/* CONFIG_CONSOLE_BAUD_2MB is not set */
+/* CONFIG_CONSOLE_BAUD_OTHER is not set */
+#define CONFIG_CONSOLE_BAUD_OTHER_VAL 115200
+#define CONFIG_CONSOLE_BAUD 115200
+
+/* TFTP flash config */
+
+#define CONFIG_UBOOT_BOARD_IP "192.168.4.20"
+#define CONFIG_UBOOT_HOST_IP "192.168.4.51"
+#define CONFIG_UBOOT_GATEWAY_IP "192.168.4.51"
+#define CONFIG_UBOOT_ELF_BOOT_ADDR "0xf0000000"
+/* end of TFTP flash config */
+/* end of PC Console Configuration */
+
+/* Tests Configuration */
+
+/* end of Tests Configuration */
 
 #endif

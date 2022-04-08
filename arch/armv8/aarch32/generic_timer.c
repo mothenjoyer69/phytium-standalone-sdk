@@ -1,16 +1,26 @@
 /*
- * Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-06-21 14:11:09
- * @LastEditTime: 2021-10-14 18:42:37
- * @Description:  This files is for 
+ * FilePath: generic_timer.c
+ * Date: 2022-02-10 14:53:41
+ * LastEditTime: 2022-02-17 17:30:07
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 
 #include "parameters.h"
 #include "generic_timer.h"
@@ -24,7 +34,6 @@
 #ifdef CONFIG_USE_SYS_TICK
 #include "ft_assert.h"
 #include "interrupt.h"
-//#include "gicv3.h"
 
 static volatile u32 genericTick;
 #endif

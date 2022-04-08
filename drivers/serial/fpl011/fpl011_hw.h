@@ -1,13 +1,23 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc.
- *
- * SPDX-License-Identifier: Apache-2.0.
- *
- * @Date: 2021-03-31 14:59:20
- * @LastEditTime: 2021-10-26 11:21:25
- * @Description:  This files is for definition of uart register
- *
- * @Modify History: * * Ver   Who        Date         Changes
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
+ * 
+ * FilePath: fpl011_hw.h
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 09:06:10
+ * Description:  This files is for definition of uart register
+ * 
+ * Modify History: 
+ *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
 
@@ -23,7 +33,7 @@ extern "C"
 #include "ft_assert.h"
 #include "ft_io.h"
 
-    /************************** Constant Definitions *****************************/
+/************************** Constant Definitions *****************************/
 
 /**************************** Type Definitions *******************************/
 

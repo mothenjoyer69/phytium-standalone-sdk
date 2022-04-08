@@ -1,13 +1,22 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-10-21 08:12:42
- * @LastEditTime: 2021-11-15 10:50:33
- * @Description:  This files is for 
+ * FilePath: fgmac_dma.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 08:31:40
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -57,7 +66,7 @@
 FError FGmacSetupRxDescRing(FGmac *instance_p, volatile FGmacDmaDesc *rx_desc_tbl, 
                             u8 *rx_buf, const fsize_t rx_pre_buf_len, const fsize_t rx_buf_num)
 {
-    FT_ASSERTZERONUM(instance_p && rx_desc_tbl && rx_buf);
+    FASSERT(instance_p && rx_desc_tbl && rx_buf);
     u32 i;
     volatile FGmacDmaDesc *cur_rx_desc;
     FGmacRingDescData *rx_ring_p = &instance_p->rx_ring;
@@ -120,7 +129,7 @@ FError FGmacSetupRxDescRing(FGmac *instance_p, volatile FGmacDmaDesc *rx_desc_tb
 FError FGmacSetupTxDescRing(FGmac *instance_p, volatile FGmacDmaDesc *tx_desc_tbl, 
                             u8 *tx_buf, const fsize_t tx_pre_buf_len, const fsize_t tx_buf_num)
 {
-    FT_ASSERTZERONUM(instance_p && tx_desc_tbl && tx_buf);
+    FASSERT(instance_p && tx_desc_tbl && tx_buf);
     u32 i;
     volatile FGmacDmaDesc *cur_tx_desc;
     FGmacRingDescData *tx_ring_p = &instance_p->tx_ring;
@@ -172,7 +181,7 @@ FError FGmacSetupTxDescRing(FGmac *instance_p, volatile FGmacDmaDesc *tx_desc_tb
  */
 FError FGmacStartTrans(FGmac *instance_p)
 {
-    FT_ASSERTZERONUM(instance_p);
+    FASSERT(instance_p);
 	if (FT_COMPONENT_IS_READY != instance_p->is_ready)
 	{
 		FGMAC_ERROR("device is already initialized!!!");
@@ -192,7 +201,7 @@ FError FGmacStartTrans(FGmac *instance_p)
  */
 FError FGmacStopTrans(FGmac *instance_p)
 {
-    FT_ASSERTZERONUM(instance_p);
+    FASSERT(instance_p);
 	if (FT_COMPONENT_IS_READY != instance_p->is_ready)
 	{
 		FGMAC_ERROR("device is already initialized!!!");
@@ -212,7 +221,7 @@ FError FGmacStopTrans(FGmac *instance_p)
  */
 FError FGmacRecvFrame(FGmac *instance_p)
 {
-    FT_ASSERTZERONUM(instance_p);
+    FASSERT(instance_p);
     FGmacRingDescData *rx_ring = &instance_p->rx_ring;
     volatile FGmacDmaDesc *cur_rx_desc = &instance_p->rx_desc[rx_ring->desc_idx];
     u32 desc_cnt = 0;
@@ -255,7 +264,7 @@ FError FGmacRecvFrame(FGmac *instance_p)
  */
 FError FGmacSendFrame(FGmac *instance_p, u32 frame_len)
 {
-    FT_ASSERTZERONUM(instance_p);
+    FASSERT(instance_p);
     u32 size = 0U;
     u32 i = 0U;
     u32 buf_cnt = 0U;

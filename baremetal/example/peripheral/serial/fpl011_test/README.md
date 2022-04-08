@@ -1,16 +1,3 @@
-<!--
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
- *  
- * SPDX-License-Identifier: Apache-2.0.
- * 
- * @Date: 2021-08-27 10:37:27
- * @LastEditTime: 2021-11-17 16:18:25
- * @Description:  This files is for 
- * 
- * @Modify History: 
- *  Ver   Who        Date         Changes
- * ----- ------     --------    --------------------------------------
--->
 # uart 测试
 
 ## 1. 例程介绍
@@ -19,7 +6,7 @@
 
 1. 基于 串口驱动
 
-2. 基于loopback模式对 串口0 驱动的轮询与中断接收发送模式进行测试
+2. 基于loopback模式对 串口0 2 3 驱动的轮询与中断接收发送模式进行测试
 
 
 ## 2. 如何使用例程
@@ -69,7 +56,7 @@ $ make load_ft2004_aarch32
 
 - 在host侧完成构建
 ```
-$ make boot
+$ make clean boot
 ```
 
 #### 开发板载入步骤
@@ -85,25 +72,52 @@ $ make boot
 
 ><font size="1">描述输入输出情况，列出存在哪些输入，对应的输出是什么（建议附录相关现象图片）</font><br />
 
-- 运行结果如下：
+- 输入uart后运行结果如下：
 
-![](./figs/实验结果图.png)
+![](./figs/Experimental-results.png)
 
-- Select UART driver to be initialized 可以选择那个串口驱动进行实例，并且用它进行实验
-- Uart baudrate select 填入串口驱动的目标波特率
-- Number of data bits  位域长度
-- Select UART parity to be initialized 校验方式选择
-- Number of stop bits  停止域的位数
+详细用法
+- uart init 可以选择那个串口驱动进行初始化配置测试，并且用它进行实验
+- - [num] 填入串口号，目前串口一为交互串口，支持测试串口0、串口2、串口3
+- - [baudrate] 填入串口驱动的目标波特率
+- - [data_bits] Number of data bits  位域长度
+- - [parity] Select UART parity to be initialized 校验方式选择
+- - [stopbits]Number of stop bits  停止域的位数
+```
+uart init 0 115200 8 0 1
+```
+![](./figs/uart-init.png)
+
+```
+uart test
+```
+![](./figs/uart-test.png)
+
+```
+uart poll
+```
+![](./figs/uart-poll.png)
+
+```
+uart intr
+```
+![](./figs/uart-intr.png)
+
+```
+uart deinit 0
+```
+![](./figs/uart-deinit.png)
 
 ## 3. 如何解决问题 (Q&A)
 
 ><font size="1">主要记录使用例程中可能会遇到的问题，给出相应的解决方案</font><br />
 
 ## 4. api 指南
-[pl011](../../../doc/reference/driver/fpl011.md)
+[pl011](../../../../../doc/reference/driver/fpl011.md)
 
 ## 5. 修改历史记录
 
 ><font size="1">记录例程的重大修改记录，标明修改发生的版本号 </font><br />
 
 - 2021-10-16 : v0.1.1 增加中断与轮询两种实现
+- 2022-04-06 : v0.1.16 将静态配置修改串口参数，改为可以动态配置，增加灵活度

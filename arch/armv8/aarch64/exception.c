@@ -1,16 +1,27 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-10-14 19:30:09
- * @LastEditTime: 2021-11-05 15:26:22
- * @Description:  This files is for 
+ * FilePath: exception.c
+ * Date: 2022-02-10 14:53:41
+ * LastEditTime: 2022-02-17 17:32:48
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
+
 #include "exception.h"
 #include "ft_types.h"
 #include "ft_assert.h"
@@ -25,7 +36,7 @@
 
 _WEAK void SerrHandle(ExceptionFrame *exc)
 {
-    FT_ASSERTVOID(0);
+    FASSERT(0);
     (void)exc;
     while (1)
     {
@@ -34,7 +45,7 @@ _WEAK void SerrHandle(ExceptionFrame *exc)
 
 _WEAK void IrqHandleException(void *value)
 {
-    FT_ASSERTVOID(0);
+    FASSERT(0);
     (void)value;
     while (1)
     {
@@ -43,7 +54,7 @@ _WEAK void IrqHandleException(void *value)
 
 _WEAK void FIQInterrupt(void *value)
 {
-    FT_ASSERTVOID(0);
+    FASSERT(0);
     (void)value;
     while (1)
     {

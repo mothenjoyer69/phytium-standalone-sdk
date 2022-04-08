@@ -1,16 +1,26 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-11-03 18:09:20
- * @LastEditTime: 2021-11-09 08:40:57
- * @Description:  This files is for 
+ * FilePath: fspim_intr.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 09:08:10
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 /***************************** Include Files *********************************/
 #include <string.h>
 #include "ft_io.h"
@@ -52,7 +62,7 @@ extern void FSpimFifoRx(FSpim *instance_p);
  */
 FError FSpimTransferIntrrupt(FSpim *instance_p, const void *tx_buf, void *rx_buf, fsize_t len)
 {
-	FT_ASSERTZERONUM(instance_p);
+	FASSERT(instance_p);
 	u32 reg_val;
 	uintptr base_addr = instance_p->config.base_addr;
 	u32 data_width = instance_p->config.n_bytes;
@@ -116,7 +126,7 @@ FError FSpimTransferIntrrupt(FSpim *instance_p, const void *tx_buf, void *rx_buf
  */
 void FSpimRegisterIntrruptHandler(FSpim *instance_p, u32 evt, FSpimEvtHandler handler, void *param)
 {
-	FT_ASSERTNONERETURN(instance_p && evt < FSPIM_INTR_EVT_NUM);
+	FASSERT(instance_p && evt < FSPIM_INTR_EVT_NUM);
 	instance_p->evt_handler[evt] = handler;
 	instance_p->evt_param[evt] = param;
 }

@@ -1,17 +1,27 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-11-05 11:20:51
- * @LastEditTime: 2021-11-22 15:42:25
- * @Description:  This files is for rtc ctrl function implementation
+ * FilePath: frtc.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 09:02:33
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  * 1.0   Wangxiaodong   2021/11/5   init
  */
+
 #include <string.h>
 #include <generic_timer.h>
 #include "ft_types.h"
@@ -39,7 +49,7 @@
  */
 static FError FRtcCheckDateTime(const FRtcDateTime *date_time)
 {
-    FT_ASSERTNONVOID(date_time != NULL);           
+    FASSERT(date_time != NULL);           
     u8 w_hour = date_time->hour;
     u8 w_minute = date_time->minute;
     u8 w_second = date_time->second;
@@ -81,8 +91,8 @@ static FError FRtcCheckDateTime(const FRtcDateTime *date_time)
  */
 FError FRtcSetDateTime(FRtcCtrl *pctrl, const FRtcDateTime *date_time)
 {
-    FT_ASSERTNONVOID(pctrl != NULL);
-    FT_ASSERTNONVOID(date_time != NULL);
+    FASSERT(pctrl != NULL);
+    FASSERT(date_time != NULL);
     uintptr base_addr = pctrl->config.control_base_addr; 
 	struct tm tm;
 	time_t t;
@@ -124,8 +134,8 @@ FError FRtcSetDateTime(FRtcCtrl *pctrl, const FRtcDateTime *date_time)
  */
 FError FRtcGetDateTime(FRtcCtrl *pctrl, FRtcDateTime *date_time)
 {
-    FT_ASSERTNONVOID(pctrl != NULL);
-    FT_ASSERTNONVOID(date_time != NULL);
+    FASSERT(pctrl != NULL);
+    FASSERT(date_time != NULL);
     time_t seconds = 0;
     struct tm *time_p;
 
@@ -152,7 +162,7 @@ FError FRtcGetDateTime(FRtcCtrl *pctrl, FRtcDateTime *date_time)
  */
 void FRtcReadTimeStamp(FRtcCtrl *pctrl, time_t *sec_p, time_t *msec_p)
 {
-    FT_ASSERTVOID(pctrl != NULL);
+    FASSERT(pctrl != NULL);
     time_t sec = 0;
     u32 msec = 0;
     u32 tick = 0;
@@ -195,7 +205,7 @@ void FRtcReadTimeStamp(FRtcCtrl *pctrl, time_t *sec_p, time_t *msec_p)
  */
 FError FRtcCfgInitialize(FRtcCtrl *instance_p, const FRtcConfig *input_config_p)
 {
-    FT_ASSERTZERONUM(instance_p && input_config_p);
+    FASSERT(instance_p && input_config_p);
     uintptr base_addr = instance_p->config.control_base_addr;
 
     instance_p->config = *input_config_p;
@@ -212,7 +222,7 @@ FError FRtcCfgInitialize(FRtcCtrl *instance_p, const FRtcConfig *input_config_p)
  */
 void FRtcCfgDeInitialize(FRtcCtrl *pctrl)
 {
-	FT_ASSERTNONERETURN(pctrl);
+	FASSERT(pctrl);
 
 	pctrl->is_ready = 0;
 	memset(pctrl, 0, sizeof(*pctrl));

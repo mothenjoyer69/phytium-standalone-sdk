@@ -3,14 +3,6 @@
 # Project Configuration
 #
 CONFIG_TARGET_NAME="ft2004_baremetal_a32"
-# CONFIG_TARGET_UART1_ID is not set
-CONFIG_TARGET_UART0_ID=y
-CONFIG_TEST_UART_BAUDRATE=115200
-CONFIG_TEST_UART_DATA_BIT_LENGTH=8
-CONFIG_TARGET_UART_NO_PARITY=y
-# CONFIG_TARGET_UART_EVEN_PARITY is not set
-# CONFIG_TARGET_UART_ODD_PARITY is not set
-CONFIG_TEST_UART_STOP_BIT_LENGTH=1
 # end of Project Configuration
 
 #
@@ -34,8 +26,10 @@ CONFIG_USE_AARCH64_L1_TO_AARCH32=y
 # Board Configuration
 #
 CONFIG_TARGET_F2000_4=y
-# CONFIG_TARGET_E2000Q is not set
 # CONFIG_TARGET_D2000 is not set
+# CONFIG_TARGET_E2000Q is not set
+# CONFIG_TARGET_E2000D is not set
+# CONFIG_TARGET_E2000S is not set
 # end of Board Configuration
 
 #
@@ -54,7 +48,6 @@ CONFIG_ENABLE_Pl011_UART=y
 # end of Usart Configuration
 
 # CONFIG_USE_GPIO is not set
-# CONFIG_USE_IOMUX is not set
 # CONFIG_USE_ETH is not set
 # CONFIG_USE_CAN is not set
 # CONFIG_USE_I2C is not set
@@ -65,27 +58,21 @@ CONFIG_ENABLE_Pl011_UART=y
 # CONFIG_USE_DMA is not set
 # CONFIG_USE_NAND is not set
 # CONFIG_USE_RTC is not set
+# CONFIG_USE_SATA is not set
+# CONFIG_USE_USB is not set
 # end of Components Configuration
 # end of Platform Setting
 
 #
 # Building Option
 #
-
-#
-# Cross-Compiler Setting
-#
-CONFIG_COMPILER_NO_STD_STARUP=y
-CONFIG_GCC_OPTIMIZE_LEVEL=0
-# CONFIG_USE_EXT_COMPILER is not set
-# end of Cross-Compiler Setting
-
 CONFIG_LOG_VERBOS=y
 # CONFIG_LOG_DEBUG is not set
 # CONFIG_LOG_INFO is not set
 # CONFIG_LOG_WARN is not set
 # CONFIG_LOG_ERROR is not set
 # CONFIG_LOG_NONE is not set
+# CONFIG_LOG_EXTRA_INFO is not set
 
 #
 # Linker Options
@@ -107,6 +94,20 @@ CONFIG_ABORT_STACK_SIZE=0x1000
 CONFIG_FIQ_STACK_SIZE=0x1000
 CONFIG_UNDEF_STACK_SIZE=0x1000
 # end of Linker Options
+
+#
+# Compiler Options
+#
+
+#
+# Cross-Compiler Setting
+#
+CONFIG_GCC_OPTIMIZE_LEVEL=0
+# CONFIG_USE_EXT_COMPILER is not set
+# end of Cross-Compiler Setting
+
+CONFIG_OUTPUT_BINARY=y
+# end of Compiler Options
 # end of Building Option
 
 #
@@ -119,17 +120,20 @@ CONFIG_USE_NEW_LIBC=y
 # Third-Party Configuration
 #
 # CONFIG_USE_LWIP is not set
-# CONFIG_USE_LETTER_SHELL is not set
+CONFIG_USE_LETTER_SHELL=y
+
+#
+# Letter Shell Configuration
+#
+CONFIG_LS_PL011_UART=y
+# end of Letter Shell Configuration
+
 # CONFIG_USE_AMP is not set
-# CONFIG_USE_YAFFS2 is not set
 # CONFIG_USE_SDMMC_CMD is not set
 # CONFIG_USE_YMODEM is not set
 # CONFIG_USE_SFUD is not set
 CONFIG_USE_BACKTRACE=y
 # CONFIG_USE_FATFS is not set
-# CONFIG_USE_UNITY is not set
-# CONFIG_USE_LLCBENCH is not set
-# CONFIG_USE_MEMPREF is not set
 CONFIG_USE_TLSF=y
 # end of Third-Party Configuration
 
@@ -150,13 +154,8 @@ CONFIG_CONSOLE_BAUD=115200
 # TFTP flash config
 #
 CONFIG_UBOOT_BOARD_IP="192.168.4.20"
-CONFIG_UBOOT_HOST_IP="192.168.4.51"
-CONFIG_UBOOT_GATEWAY_IP="192.168.4.51"
+CONFIG_UBOOT_HOST_IP="192.168.4.50"
+CONFIG_UBOOT_GATEWAY_IP="192.168.4.1"
 CONFIG_UBOOT_ELF_BOOT_ADDR="0xf0000000"
 # end of TFTP flash config
 # end of PC Console Configuration
-
-#
-# Tests Configuration
-#
-# end of Tests Configuration

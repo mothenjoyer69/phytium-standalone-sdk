@@ -101,7 +101,7 @@ typedef struct
  */
 static inline u32 FUsbMscGetCapcityMB(FUsbDev *dev)
 {
-	FT_ASSERTNONERETURN(dev);
+	FASSERT(dev);
 	return (u32)(MSC_INST(dev)->numblocks > 1000000
 			   ? (MSC_INST(dev)->numblocks / 1024) * MSC_INST(dev)->blocksize / 1024
 			   : MSC_INST(dev)->numblocks * MSC_INST(dev)->blocksize / 1024 / 1024);
@@ -115,7 +115,7 @@ static inline u32 FUsbMscGetCapcityMB(FUsbDev *dev)
  */
 static inline u32 FUsbMscGetBlkSize(FUsbDev *dev)
 {
-	FT_ASSERTNONERETURN(dev);
+	FASSERT(dev);
 	return (u32)MSC_INST(dev)->blocksize;
 }
 
@@ -127,7 +127,7 @@ static inline u32 FUsbMscGetBlkSize(FUsbDev *dev)
  */
 static inline u32 FUsbMscGetBlkNum(FUsbDev *dev)
 {
-	FT_ASSERTNONERETURN(dev);
+	FASSERT(dev);
 	return (u32)MSC_INST(dev)->numblocks;
 }
 

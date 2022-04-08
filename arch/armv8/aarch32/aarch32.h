@@ -1,17 +1,26 @@
 /*
- * Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-06-23 15:01:04
- * @LastEditTime: 2021-08-04 16:12:25
- * @Description:  This files is for 
+ * FilePath: aarch32.h
+ * Date: 2022-02-10 14:53:41
+ * LastEditTime: 2022-02-17 17:28:37
+ * Description:  This files is for 
  * 
- * @Modify History: 
- *  Ver   Who        Date         Changes	
+ * Modify History: 
+ *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  * 1.0   Huanghe     2021/7/3     init
- * 1.1   wxd   2021/9/24    modify sys_icc_bpr_set and sys_icc_bpr_get
+ * 1.1   Wangxiaodong  2021/9/24    modify sys_icc_bpr_set and sys_icc_bpr_get
  */
 
 #ifndef BSP_AARCH32_ASM_H

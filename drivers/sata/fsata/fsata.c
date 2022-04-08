@@ -134,8 +134,8 @@ static FError FSataAhciLinkUp(FSataCtrl *instance_p, u8 port)
  */
 static FError FSataAhciInquiry(FSataCtrl *instance_p, u8 port)
 {
-    FT_ASSERTNONVOID(instance_p != NULL);
-    FT_ASSERTNONVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
 	uintptr base_addr = instance_p->config.base_addr;
 	FError ret = FSATA_SUCCESS;
 	u16 *idbuf;
@@ -178,9 +178,9 @@ static FError FSataAhciInquiry(FSataCtrl *instance_p, u8 port)
 static void FSataIdentityCopy(unsigned char *dest, unsigned char *src,
 			   unsigned int len)
 {
-	FT_ASSERTVOID(dest != NULL);
-	FT_ASSERTVOID(src != NULL);
-	FT_ASSERTVOID(len != 0);
+	FASSERT(dest != NULL);
+	FASSERT(src != NULL);
+	FASSERT(len != 0);
 
 	unsigned int start, end;
 
@@ -311,8 +311,8 @@ void FSataInfoPrint(FSataInfo *dev_desc)
 static FError FSataAhciReadCapacity(FSataCtrl *instance_p, u8 port, 
 									unsigned long *capacity, unsigned long *blksz)
 {
-    FT_ASSERTNONVOID(instance_p != NULL);
-    FT_ASSERTNONVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
 	uintptr base_addr = instance_p->config.base_addr;
 	FError ret = FSATA_SUCCESS;
 
@@ -356,8 +356,8 @@ static FError FSataAhciReadCapacity(FSataCtrl *instance_p, u8 port,
  */
 FError FSataAhciReadInfo(FSataCtrl *instance_p, u8 port)
 {
-    FT_ASSERTNONVOID(instance_p != NULL);
-    FT_ASSERTNONVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
 	uintptr base_addr = instance_p->config.base_addr;
 	FError ret = FSATA_SUCCESS;
 
@@ -426,8 +426,8 @@ FError FSataAhciReadInfo(FSataCtrl *instance_p, u8 port)
  */
 static FError FSataAhciReset(FSataCtrl *instance_p)
 {
-	FT_ASSERTNONVOID(instance_p != NULL);
-    FT_ASSERTNONVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
+	FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
 	int i = 1000;
 	uintptr base_addr = instance_p->config.base_addr;
 
@@ -463,8 +463,8 @@ static FError FSataAhciReset(FSataCtrl *instance_p)
  */
 static FError FSataAhciInit(FSataCtrl *instance_p)
 {
-	FT_ASSERTNONVOID(instance_p != NULL);
-    FT_ASSERTNONVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
+	FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
 	uintptr base_addr = instance_p->config.base_addr;
 	u32 cap_val = 0;
 	FError ret = FSATA_SUCCESS;
@@ -603,8 +603,8 @@ static FError FSataAhciInit(FSataCtrl *instance_p)
  */
 static FError FSataAhciPortStart(FSataCtrl *instance_p, u8 port, uintptr mem)
 {
-	FT_ASSERTNONVOID(instance_p != NULL);
-    FT_ASSERTNONVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
+	FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
 	uintptr base_addr = instance_p->config.base_addr;
 	
 	FError ret = FSATA_SUCCESS;
@@ -689,8 +689,8 @@ static FError FSataAhciPortStart(FSataCtrl *instance_p, u8 port, uintptr mem)
 FError FSataAhciStart(FSataCtrl *instance_p, u8 port, uintptr mem)
 {
 
-	FT_ASSERTNONVOID(instance_p != NULL);
-    FT_ASSERTNONVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
+	FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
 
 	FError ret = FSATA_SUCCESS;
 	ret = FSataAhciInit(instance_p);
@@ -722,8 +722,8 @@ FError FSataAhciStart(FSataCtrl *instance_p, u8 port, uintptr mem)
 static int FSataAhciFillCmdTablePrdt(FSataCtrl *instance_p, u8 port,
 			unsigned char *buf, int buf_len)
 {
-	FT_ASSERTNONVOID(instance_p != NULL);
-    FT_ASSERTNONVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
+	FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
 
 	FSataAhciIoPorts *port_info = &(instance_p->port[port]);
 	FSataAhciCommandTablePrdt *command_table_prdt = port_info->cmd_tbl_prdt;
@@ -759,7 +759,7 @@ static int FSataAhciFillCmdTablePrdt(FSataCtrl *instance_p, u8 port,
  */
 static void FSataAhciFillCmdList(FSataAhciIoPorts *port_info, u32 prdtl_flags_cfl)
 {
-	FT_ASSERTVOID(port_info != NULL);
+	FASSERT(port_info != NULL);
 
 	port_info->cmd_list->prdtl_flags_cfl = prdtl_flags_cfl;
 	port_info->cmd_list->status = 0;
@@ -781,9 +781,9 @@ static void FSataAhciFillCmdList(FSataAhciIoPorts *port_info, u32 prdtl_flags_cf
 static FError FSataAhciDataIO(FSataCtrl *instance_p, u8 port, u8 *fis,
 			       int fis_len, u8 *buf, int buf_len, u8 is_write)
 {
-	FT_ASSERTNONVOID(instance_p != NULL);
-    FT_ASSERTNONVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
-	FT_ASSERTNONVOID(fis != NULL);
+	FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+	FASSERT(fis != NULL);
 
 	FSataAhciIoPorts *port_info = &(instance_p->port[port]);
 
@@ -840,8 +840,8 @@ static FError FSataAhciDataIO(FSataCtrl *instance_p, u8 port, u8 *fis,
 FError FSataReadWrite(FSataCtrl *instance_p, u8 port, u32 start, 
 								u16 blk_cnt, u8 *buffer, u8 is_write)
 {
-	FT_ASSERTNONVOID(instance_p != NULL);
-    FT_ASSERTNONVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
+	FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
 	uintptr base_addr = instance_p->config.base_addr;
 	FError ret = FSATA_SUCCESS;
 
@@ -907,9 +907,9 @@ FError FSataReadWrite(FSataCtrl *instance_p, u8 port, u32 start,
 static FError FSataAhciFPDmaDataIO(FSataCtrl *instance_p, u8 port, u8 *fis,
 			       int fis_len, u8 *buf, int buf_len, u8 is_write)
 {
-	FT_ASSERTNONVOID(instance_p != NULL);
-    FT_ASSERTNONVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
-	FT_ASSERTNONVOID(fis != NULL);
+	FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+	FASSERT(fis != NULL);
 
 	FSataAhciIoPorts *port_info = &(instance_p->port[port]);
 
@@ -966,8 +966,8 @@ static FError FSataAhciFPDmaDataIO(FSataCtrl *instance_p, u8 port, u8 *fis,
  */
 FError FSataFPDmaReadWrite(FSataCtrl *instance_p, u8 port, u32 start, u16 blk_cnt, u8 *buffer, u8 is_write)
 {
-	FT_ASSERTNONVOID(instance_p != NULL);
-    FT_ASSERTNONVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
+	FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
 	uintptr base_addr = instance_p->config.base_addr;
 	FError ret = FSATA_SUCCESS;
 	
@@ -1020,7 +1020,7 @@ FError FSataFPDmaReadWrite(FSataCtrl *instance_p, u8 port, u32 start, u16 blk_cn
  */
 FError FSataCfgInitialize(FSataCtrl *instance_p, const FSataConfig *input_config_p)
 {
-    FT_ASSERTZERONUM(instance_p && input_config_p);
+    FASSERT(instance_p && input_config_p);
     uintptr base_addr = instance_p->config.base_addr;
 
     instance_p->config = *input_config_p;
@@ -1037,7 +1037,7 @@ FError FSataCfgInitialize(FSataCtrl *instance_p, const FSataConfig *input_config
  */
 void FSataCfgDeInitialize(FSataCtrl *pctrl)
 {
-	FT_ASSERTNONERETURN(pctrl);
+	FASSERT(pctrl);
 
 	pctrl->is_ready = 0;
 	memset(pctrl, 0, sizeof(*pctrl));

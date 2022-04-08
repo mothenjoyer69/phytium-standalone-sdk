@@ -1,13 +1,22 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc.
- *
- * SPDX-License-Identifier: Apache-2.0.
- *
- * @Date: 2021-04-07 09:53:07
- * @LastEditTime: 2021-10-27 13:57:40
- * @Description:  This files is for uart functions
- *
- * @Modify History:
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
+ * 
+ * FilePath: fpl011.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 09:07:24
+ * Description:  This files is for uart functions
+ * 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -38,8 +47,8 @@ FError FPl011CfgInitialize(FPl011 *uart_p, FPl011Config *config)
 {
     u32 reg_value = 0;
     FError ret ;
-    FT_ASSERTNONVOID(uart_p != NULL);
-    FT_ASSERTNONVOID(config != NULL);
+    FASSERT(uart_p != NULL);
+    FASSERT(config != NULL);
 
     uart_p->config.instance_id = config->instance_id;
     uart_p->config.base_address = config->base_address;
@@ -102,9 +111,9 @@ u32 FPl011Send(FPl011 *uart_p, u8 *byte_p, u32 length)
 {
     u32 reg_value = 0;
     u32 sent_count = 0;
-    FT_ASSERTNONVOID(uart_p != NULL);
-    FT_ASSERTNONVOID(byte_p != NULL);
-    FT_ASSERTNONVOID(uart_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(uart_p != NULL);
+    FASSERT(byte_p != NULL);
+    FASSERT(uart_p->is_ready == FT_COMPONENT_IS_READY);
 
     uart_p->send_buffer.byte_p = byte_p;
     uart_p->send_buffer.requested_bytes = length;
@@ -122,7 +131,7 @@ static void FPl011StubHandler(void *args, u32 event,
     (void)event;
     (void)byte_count;
 
-    FT_ASSERTVOIDALWAYS();
+    FASSERT(0);
 }
 
 /**
@@ -173,9 +182,9 @@ u32 FPl011Receive(FPl011 *uart_p, u8 *byte_p, u32 length)
     u32 received;
     u32 back_reg_value;
 
-    FT_ASSERTNONVOID(uart_p != NULL);
-    FT_ASSERTNONVOID(byte_p != NULL);
-    FT_ASSERTNONVOID(uart_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(uart_p != NULL);
+    FASSERT(byte_p != NULL);
+    FASSERT(uart_p->is_ready == FT_COMPONENT_IS_READY);
 
     uart_p->receive_buffer.byte_p          = byte_p;
     uart_p->receive_buffer.requested_bytes = length;
@@ -239,9 +248,9 @@ void FPl011BlockSend(FPl011 *uart_p, u8 *byte_p, u32 length)
 {
     u32 index;
 
-    FT_ASSERTVOID(uart_p != NULL);
-    FT_ASSERTVOID(byte_p != NULL);
-    FT_ASSERTVOID(uart_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(uart_p != NULL);
+    FASSERT(byte_p != NULL);
+    FASSERT(uart_p->is_ready == FT_COMPONENT_IS_READY);
 
     for (index = 0; index < length; index++)
     {
@@ -257,8 +266,8 @@ void FPl011BlockSend(FPl011 *uart_p, u8 *byte_p, u32 length)
  */
 u8 FPl011BlockReceive(FPl011 *uart_p)
 {
-    FT_ASSERTBYTE(uart_p != NULL);
-    FT_ASSERTBYTE(uart_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(uart_p != NULL);
+    FASSERT(uart_p->is_ready == FT_COMPONENT_IS_READY);
     return FPl011RecvByte(uart_p->config.base_address);
 }
 
@@ -279,7 +288,7 @@ FError FPl011SetBaudRate(FPl011 *uart_p, u32 baudrate)
     u32 remainder;
     u32 fraction;
 
-    FT_ASSERTNONVOID(NULL != uart_p);
+    FASSERT(NULL != uart_p);
     if ((baudrate * 2) > uart_p->config.ref_clock_hz)
     {
         return FPL011_ERROR_PARAM;
@@ -335,8 +344,8 @@ void FPl011ProgramCtlReg(FPl011 *uart_p,u32 ctrl_reg)
     u32 temp_ctrl_reg;
     u32 isbusy;
     FPl011Config *config_p;
-    FT_ASSERTVOID(uart_p != NULL);
-    FT_ASSERTVOID(uart_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(uart_p != NULL);
+    FASSERT(uart_p->is_ready == FT_COMPONENT_IS_READY);
     config_p = &uart_p->config;
     /*
     * Check is TX completed. If Uart is disabled in the middle, cannot

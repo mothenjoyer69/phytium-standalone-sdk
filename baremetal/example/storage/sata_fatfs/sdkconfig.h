@@ -17,13 +17,16 @@
 /* CONFIG_USE_L3CACHE is not set */
 #define CONFIG_USE_MMU
 /* CONFIG_USE_SYS_TICK is not set */
+/* CONFIG_MMU_DEBUG_PRINTS is not set */
 /* end of Arch Configuration */
 
 /* Board Configuration */
 
 /* CONFIG_TARGET_F2000_4 is not set */
-/* CONFIG_TARGET_E2000Q is not set */
 #define CONFIG_TARGET_D2000
+/* CONFIG_TARGET_E2000Q is not set */
+/* CONFIG_TARGET_E2000D is not set */
+/* CONFIG_TARGET_E2000S is not set */
 /* end of Board Configuration */
 
 /* Components Configuration */
@@ -39,7 +42,6 @@
 #define CONFIG_ENABLE_Pl011_UART
 /* end of Usart Configuration */
 /* CONFIG_USE_GPIO is not set */
-/* CONFIG_USE_IOMUX is not set */
 /* CONFIG_USE_ETH is not set */
 /* CONFIG_USE_CAN is not set */
 /* CONFIG_USE_I2C is not set */
@@ -61,23 +63,19 @@
 
 #define CONFIG_ENABLE_FSATA
 /* end of FSATA Configuration */
+/* CONFIG_USE_USB is not set */
 /* end of Components Configuration */
 /* end of Platform Setting */
 
 /* Building Option */
 
-/* Cross-Compiler Setting */
-
-#define CONFIG_COMPILER_NO_STD_STARUP
-#define CONFIG_GCC_OPTIMIZE_LEVEL 0
-/* CONFIG_USE_EXT_COMPILER is not set */
-/* end of Cross-Compiler Setting */
 /* CONFIG_LOG_VERBOS is not set */
 /* CONFIG_LOG_DEBUG is not set */
 /* CONFIG_LOG_INFO is not set */
 /* CONFIG_LOG_WARN is not set */
 #define CONFIG_LOG_ERROR
 /* CONFIG_LOG_NONE is not set */
+/* CONFIG_LOG_EXTRA_INFO is not set */
 
 /* Linker Options */
 
@@ -93,6 +91,16 @@
 #define CONFIG_HEAP_SIZE 2
 #define CONFIG_STACK_SIZE 0x400
 /* end of Linker Options */
+
+/* Compiler Options */
+
+/* Cross-Compiler Setting */
+
+#define CONFIG_GCC_OPTIMIZE_LEVEL 0
+/* CONFIG_USE_EXT_COMPILER is not set */
+/* end of Cross-Compiler Setting */
+/* CONFIG_OUTPUT_BINARY is not set */
+/* end of Compiler Options */
 /* end of Building Option */
 
 /* Library Configuration */
@@ -102,7 +110,6 @@
 
 /* Third-Party Configuration */
 
-/* CONFIG_USE_COREMARK is not set */
 /* CONFIG_USE_LWIP is not set */
 #define CONFIG_USE_LETTER_SHELL
 
@@ -122,6 +129,7 @@
 /* CONFIG_SELECT_FATFS_RAM_DISK is not set */
 /* CONFIG_SELECT_FATFS_FSDMMC is not set */
 #define CONFIG_SELECT_FATFS_FSATA
+/* CONFIG_SELECT_FATFS_USB is not set */
 /* end of FATFS Configuration */
 #define CONFIG_USE_TLSF
 /* end of Third-Party Configuration */

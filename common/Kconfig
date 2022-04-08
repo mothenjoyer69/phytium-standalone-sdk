@@ -1,27 +1,5 @@
 
-menu "Cross-Compiler Setting"
-    config COMPILER_NO_STD_STARUP
-        bool "Non-Use GCC Provide Startup Files"
-        default y if TARGET_BARE_METAL
-        help
-            Select if do not want to gcc provide startup file
 
-    config GCC_OPTIMIZE_LEVEL
-        int "Set Optimize Level"
-        default 0
-        help 
-            Set Optimize level for GCC
-
-    config USE_EXT_COMPILER
-        bool "Use User-Specified Compiler"
-        default n
-
-    config EXT_COMPILER_PREFIX
-        depends on USE_EXT_COMPILER
-        string ""
-        default "arm-none-eabi-" if TARGET_ARMV8_AARCH32
-        default "aarch64-none-elf-" if TARGET_ARMV8_AARCH64 
-endmenu
 
 choice DEBUG_LOG_LEVEL
     prompt "Debug Log Level"
@@ -48,3 +26,8 @@ choice DEBUG_LOG_LEVEL
 
 endchoice # DEBUG_LOG_LEVEL
 
+config LOG_EXTRA_INFO
+    bool "Debug Log with Extra Info"
+    default n
+    help
+        Print debug information with source file name and source code line num.

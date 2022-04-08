@@ -191,6 +191,7 @@ static Shell *shellList[SHELL_MAX_NUMBER] = {NULL};
 
 static void shellAdd(Shell *shell);
 static void shellWriteCommandLine(Shell *shell, unsigned char newline);
+static void shellWriteExitInfo(Shell *shell, ShellCommand *command, int value);
 static void shellWriteReturnValue(Shell *shell, int value);
 static int shellShowVar(Shell *shell, ShellCommand *command);
 static void shellSetUser(Shell *shell, const ShellCommand *user);
@@ -1175,9 +1176,12 @@ static void shellRunCommand(Shell *shell, ShellCommand *command)
         shellRemoveParamQuotes(shell);
         returnValue = command->data.cmd.function(shell->parser.paramCount,
                                                  shell->parser.param);
+        
         if (!command->attr.attrs.disableReturn)
         {
-            shellWriteReturnValue(shell, returnValue);
+            /* 只支持main类型的command打印返回信息 */
+            shellWriteExitInfo(shell, command, returnValue);
+            /* shellWriteReturnValue(shell, returnValue); */
         }
     }
     else if (command->attr.attrs.type == SHELL_TYPE_CMD_FUNC)
@@ -1279,6 +1283,56 @@ static void shellWriteReturnValue(Shell *shell, int value)
     shellWriteString(shell, "\r\n");
 }
 
+/**
+ * @brief shell写退出信息
+ *
+ * @param shell shell对象
+ * @param ShellCommand command对象
+ * @param value 返回值
+ */
+static void shellWriteExitInfo(Shell *shell, ShellCommand *command, int value)
+{
+    if ((NULL == shell) || (command == NULL))
+        return;
+
+    if (shell->slient && (0 == value)) //skip returen value print if 'silent' and no error
+        return;
+
+    const ShellExitInfo *exit_info = command->data.cmd.exit_info;
+    if ((NULL == exit_info) || (SHELL_EXIT_CODE_MAGIC_NUM != exit_info->magic_num))
+        return;
+
+    unsigned int loop;
+    const char *exit_msg = NULL;
+    const ShellExitCode *exit_codes = exit_info->exit_codes;
+    for (loop = 0; loop < exit_info->exit_code_num; loop++)
+    {
+        if (exit_codes[loop].exit_code == value)
+        {
+            exit_msg = exit_codes[loop].exit_msg;
+        }
+    }
+
+    char buffer[12] = "00000000000";
+    shellWriteString(shell, "Return: ");
+    shellWriteString(shell, &buffer[11 - shellToDec(value, buffer)]);
+    shellWriteString(shell, ", 0x");
+    for (short i = 0; i < 11; i++)
+    {
+        buffer[i] = '0';
+    }
+
+    shellToHex(value, buffer);
+    shellWriteString(shell, buffer);
+
+    shellWriteString(shell, " [");
+    if (NULL != exit_msg)
+    {
+        shellWriteString(shell, exit_msg);
+    }
+    shellWriteString(shell, "] ");
+    shellWriteString(shell, "\r\n");
+}
 
 /**
  * @brief shell历史记录添加

@@ -12,6 +12,7 @@ endmenu
 menu "Building Option" 
     source "$(STANDALONE_DIR)/common/Kconfig"
     source "$(STANDALONE_DIR)/make/ld/Kconfig"
+    source "$(STANDALONE_DIR)/make/Kconfig"
 endmenu
 
 menu "Library Configuration"

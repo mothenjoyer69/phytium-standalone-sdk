@@ -1,18 +1,25 @@
 #!/usr/bin/env python3
-# 
-#  : Copyright (c) 2021 Phytium Information Technology, Inc. 
- 
-# SPDX-License-Identifier: Apache-2.0.
 
+# Copyright : (C) 2022 Phytium Information Technology, Inc. 
+# All Rights Reserved.
+ 
+# This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+# under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+# either version 1.0 of the License, or (at your option) any later version. 
+ 
+# This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+# without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+# See the Phytium Public License for more details. 
+ 
+# FilePath: install.py
 # Date: 2021-10-14 08:19:30
-# LastEditTime: 2021-10-14 08:59:24
+# LastEditTime: 2022-02-18 09:26:24
 # Description:  This files is for install phytiunm standalone sdk
 
 # Modify History: 
 #  Ver   Who        Date         Changes
 # ----- ------     --------    --------------------------------------
 # 1.0   Zhu Gengyu  2021/9/30   init
-# 
 
 # Before run this script, Run 'pip download -r requirment.txt' to make sure all depended module exists
 #   Run 'pip freeze' to output requirment.txt
@@ -28,6 +35,7 @@ import shutil
 
 ### environment constant
 sdk_profile_path = "/etc/profile.d/phytium_dev.sh"
+sdk_version = "v0.1.17"
 
 ### functions
 def rm_line(str, file_path):
@@ -72,6 +80,7 @@ if (curr_path != install_path):
 # get absolute path of sdk install dir
 standalone_sdk_path = install_path
 print("[1]: Standalone SDK at {}".format(standalone_sdk_path))
+print("[1]: SDK version is {}".format(sdk_version))
 
 # make sure sdk scripts are executable
 os.system("chmod +x ./*.sh --silent ")
@@ -83,17 +92,21 @@ os.system("chmod +x ./lib/Kconfiglib/*.py --silent ")
 # remove environment variables
 rm_line('### PHYTIUM STANDALONE SDK SETTING START', sdk_profile_path)
 rm_line('export STANDALONE_SDK_ROOT=', sdk_profile_path)
+rm_line('export STANDALONE_SDK_VERSION=', sdk_profile_path)
 rm_line('### PHYTIUM STANDALONE SDK SETTING END', sdk_profile_path)
 
 print("[2]: Reset environment")
 
 ## STEP 3: write environment variables
 os.environ['STANDALONE_SDK_ROOT'] = standalone_sdk_path
+os.environ['STANDALONE_SDK_VERSION'] = sdk_version
+
 ap_line('### PHYTIUM STANDALONE SDK SETTING START', sdk_profile_path)
 ap_line('export STANDALONE_SDK_ROOT={}'.format(standalone_sdk_path), sdk_profile_path)
+ap_line('export STANDALONE_SDK_VERSION={}'.format(sdk_version), sdk_profile_path)
 ap_line('### PHYTIUM STANDALONE SDK SETTING END', sdk_profile_path)
 
 ## STEP 5: display success message and enable environment
-print("[5]: Success!!! Standalone SDK is Install at {}".format(standalone_sdk_path))
+print("[5]: Success!!! Standalone SDK {} is Install at {}".format(sdk_version, standalone_sdk_path))
 print("[5]: SDK Environment Variables is in {}".format(sdk_profile_path))
 print("[5]: Input 'source {}' or Reboot System to Active SDK".format(sdk_profile_path))

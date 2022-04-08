@@ -1,24 +1,34 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-11-02 10:18:51
- * @LastEditTime: 2021-11-09 10:15:52
- * @Description:  This files is for 
+ * FilePath: fspim_nor_flash_example.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-17 17:48:02
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 #include <stdio.h>
 #include <string.h>
 #include "ft_debug.h"
 #include "fsleep.h"
 #include "fspim.h"
 #include "fspim_hw.h" /* include low-level header file for internal probe */
-#include "f_iomux.h"
-#include "f_gpio.h"
+#include "fpinctrl.h"
+#include "fgpio.h"
 #include "interrupt.h"
 #include "fsleep.h"
 #include "fspim_nor_flash_example.h"
@@ -43,7 +53,12 @@
 
 static FSpim spim;
 static FGpio gpio;
-boolean rx_done = FALSE;
+static boolean rx_done = FALSE;
+static const FGpioPinIndex cs_pin =
+{
+    .port = FGPIO_PORT_A,
+    .pin = FGPIO_PIN_5
+};
 
 void FSpimInternalProbe(uintptr base_addr)
 {
@@ -100,16 +115,15 @@ void FSpimInternalProbe(uintptr base_addr)
 
 static int FSpimNorFlashSetupCs()
 {
-    FGpioConfig input_cfg = *FGpioLookupConfig(1);
+    FGpioConfig input_cfg = *FGpioLookupConfig(FGPIO_ID_1);
     FGpio *gpio_p = &gpio;
     FError ret = FSPIM_SUCCESS;
 
     memset(gpio_p, 0, sizeof(*gpio_p));
 
-    FIomuxSetFun(FSPI0_IOMUX_CSN0_OFFSET, FUN1);
+    FPinSetFunc(FIOCTRL_SPI0_CSN0_PAD, FPIN_FUNC1);  /* spi0-csn0: func 1, work as gpio to ctrl cs */
     (void)FGpioCfgInitialize(gpio_p, &input_cfg);
-    FGpioSetDirection(gpio_p, F_GPIO_A_PIN5, F_GPIO_DIRECTION_OUTPUT);
-
+    FGpioSetDirection(gpio_p, cs_pin, FGPIO_DIR_OUTPUT);
     return 0;
 }
 
@@ -118,16 +132,16 @@ static void FSpimNorflashSetCs(boolean on)
     FGpio *gpio_p = &gpio;
 
     if (on)
-        FGpioSetValue(gpio_p, F_GPIO_A_PIN5, F_GPIO_OUTPUT_LOW);
+        FGpioSetOutputValue(gpio_p, cs_pin, FGPIO_PIN_LOW);
     else
-        FGpioSetValue(gpio_p, F_GPIO_A_PIN5, F_GPIO_OUTPUT_HIGH);
+        FGpioSetOutputValue(gpio_p, cs_pin, FGPIO_PIN_HIGH);
 
     fsleep_microsec(10);
 }
 
 static void FSpimSendRxDoneEvent(void *instance_p, void *param)
 {
-    FT_ASSERTNONERETURN(instance_p && param);
+    FASSERT(instance_p && param);
     FSpim *spim_p = (FSpim *)instance_p;
     boolean *done_flag = (boolean *)param;
 
@@ -156,7 +170,7 @@ static int FSpimWaitRxDone(int timeout)
 
 FError FSpimSetupInterrupt(FSpim *instance_p)
 {
-	FT_ASSERTZERONUM(instance_p);
+	FASSERT(instance_p);
     FSpimConfig *config_p = &instance_p->config;
     uintptr base_addr = config_p->base_addr;
     u32 evt;

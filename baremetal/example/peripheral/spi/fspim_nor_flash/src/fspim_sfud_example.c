@@ -1,16 +1,26 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-11-03 11:05:48
- * @LastEditTime: 2021-11-09 10:13:21
- * @Description:  This files is for 
+ * FilePath: fspim_sfud_example.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-17 17:48:07
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -71,7 +81,7 @@ int FSpimSfudInit()
 
 int FSpimSfudReadStatus(u8 *status_p)
 {
-    FT_ASSERTZERONUM(status_p);
+    FASSERT(status_p);
     sfud_err result = SFUD_SUCCESS;
     const sfud_flash *flash = NULL;
 

@@ -1,15 +1,26 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc.
- *
- * SPDX-License-Identifier: Apache-2.0.
- *
- * @Date: 2021-04-29 10:21:53
- * @LastEditTime: 2021-08-16 15:28:20
- * @Description:  Description of file
- * @Modify History:
- * * * Ver   Who        Date         Changes
- * * ----- ------     --------    --------------------------------------
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
+ * 
+ * FilePath: ft_can.c
+ * Date: 2021-04-29 10:21:53
+ * LastEditTime: 2022-02-18 08:29:20
+ * Description:  This files is for 
+ * 
+ * Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
  */
+
 
 #include "ft_can.h"
 #include "ft_can_hw.h"
@@ -27,8 +38,8 @@
 
 FError FCanCfgInitialize(FCan *instance_p, FCanConfig *config_p)
 {
-    FT_ASSERTNONVOID(instance_p != NULL);
-    FT_ASSERTNONVOID(config_p != NULL);
+    FASSERT(instance_p != NULL);
+    FASSERT(config_p != NULL);
     instance_p->config = *config_p;
     instance_p->is_ready = FT_COMPONENT_IS_READY;
     instance_p->use_canfd = FT_CAN_USE_CANFD;
@@ -40,8 +51,8 @@ FError FCanCfgInitialize(FCan *instance_p, FCanConfig *config_p)
 void FCanGetErrorCnt(FCan *instance_p, u32 *txerr, u32 *rxerr)
 {
     FCanConfig *config_p;
-    FT_ASSERTVOID(instance_p != NULL);
-    FT_ASSERTVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     config_p = &instance_p->config;
 
     *rxerr = FCAN_READREG(config_p->base_address, FCAN_ERR_CNT_OFFSET) & FCAN_ERR_CNT_RFN_MASK;
@@ -55,9 +66,9 @@ u32 FCanRecv(FCan *instance_p, struct FCanFrame *frame_p)
     u32 dlc;
 
     int i = 0, j = 0;
-    FT_ASSERTZERONUM(instance_p != NULL);
-    FT_ASSERTZERONUM(instance_p->is_ready == FT_COMPONENT_IS_READY);
-    FT_ASSERTZERONUM(frame_p != NULL);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(frame_p != NULL);
     config_p = &instance_p->config;
 
     /* Read a frame from Phytium CAN */
@@ -153,8 +164,8 @@ u32 FCanSend(FCan *instance_p, struct FCanFrame *frame_p)
     u32 id, dlc;
     FCanConfig *config_p;
     int i = 0, j = 0;
-    FT_ASSERTNONVOID(instance_p != NULL);
-    FT_ASSERTNONVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     config_p = &instance_p->config;
 
     if (frame_p->canid & CAN_EFF_FLAG)
@@ -262,14 +273,14 @@ FError FCanSetTiming(FCan *instance_p,
     u32 btr = 0, dbtr = 0;
     FCanConfig *config_p;
     u32 IsConfigMode;
-    FT_ASSERTNONVOID(instance_p != NULL);
-    FT_ASSERTNONVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     config_p = &instance_p->config;
 
-    FT_ASSERTNONVOID(bittiming_arb_p->brp != 0);
-    FT_ASSERTNONVOID(bittiming_arb_p->prop_seg != 0);
-    FT_ASSERTNONVOID(bittiming_arb_p->phase_seg1 != 0);
-    FT_ASSERTNONVOID(bittiming_arb_p->phase_seg2 != 0);
+    FASSERT(bittiming_arb_p->brp != 0);
+    FASSERT(bittiming_arb_p->prop_seg != 0);
+    FASSERT(bittiming_arb_p->phase_seg1 != 0);
+    FASSERT(bittiming_arb_p->phase_seg2 != 0);
 
     /* Setting Baud Rate prescalar value in BRPR Register */
     btr = (bittiming_arb_p->brp - 1) << 16;
@@ -312,8 +323,8 @@ FError FCanSetTiming(FCan *instance_p,
 void FCanEnable(FCan *instance_p)
 {
     FCanConfig *config_p;
-    FT_ASSERTVOID(instance_p != NULL);
-    FT_ASSERTVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     config_p = &instance_p->config;
 
     FCAN_SETBIT(config_p->base_address, FCAN_CTRL_OFFSET, FCAN_CTRL_XFER_MASK);
@@ -322,8 +333,8 @@ void FCanEnable(FCan *instance_p)
 void FCanDisable(FCan *instance_p)
 {
     FCanConfig *config_p;
-    FT_ASSERTVOID(instance_p != NULL);
-    FT_ASSERTVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     config_p = &instance_p->config;
 
     FCAN_CLEARBIT(config_p->base_address, FCAN_CTRL_OFFSET, FCAN_CTRL_XFER_MASK | FCAN_CTRL_TXREQ_MASK | FCAN_CTRL_AIME_MASK);
@@ -334,9 +345,9 @@ FError FCanIdMaskFilterSet(FCan *instance_p, u32 filter_index, u32 frame_type, u
 {
     FCanConfig *config_p;
     u32 id_reg_offset, mask_reg_offset;
-    FT_ASSERTNONVOID(instance_p != NULL);
-    FT_ASSERTNONVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
-    FT_ASSERTNONVOID(filter_index <= 4);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(filter_index <= 4);
     config_p = &instance_p->config;
 
     FCAN_WRITEREG(config_p->base_address, FCAN_CTRL_OFFSET, FCAN_CTRL_RST_MASK);
@@ -380,8 +391,8 @@ FError FCanIdMaskFilterSet(FCan *instance_p, u32 filter_index, u32 frame_type, u
 void FCanIdMaskFilterEnable(FCan *instance_p)
 {
     FCanConfig *config_p;
-    FT_ASSERTVOID(instance_p != NULL);
-    FT_ASSERTVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     config_p = &instance_p->config;
     FCAN_SETBIT(config_p->base_address, FCAN_CTRL_OFFSET, FCAN_CTRL_AIME_MASK);
 }
@@ -389,8 +400,8 @@ void FCanIdMaskFilterEnable(FCan *instance_p)
 void FCanIdMaskFilterDisable(FCan *instance_p)
 {
     FCanConfig *config_p;
-    FT_ASSERTVOID(instance_p != NULL);
-    FT_ASSERTVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     config_p = &instance_p->config;
     FCAN_CLEARBIT(config_p->base_address, FCAN_CTRL_OFFSET, FCAN_CTRL_AIME_MASK);
 }

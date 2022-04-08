@@ -1,80 +1,42 @@
 /*
- * Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-07-20 08:14:03
- * @LastEditTime: 2021-11-12 16:42:18
- * @Description:  This files is for 
+ * FilePath: fqspi_hw.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 09:00:41
+ * Description:  
+ * This file is for 
  * 
- * @Modify History: 
+ * 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * * 1.1    wangxiaodong  2021.11.12  re-construct
+ * 1.1   wangxiaodong  2021.11.12  re-construct
+ * 1.2   wangxiaodong  2022.3.27   re-construct
  */
-#include <string.h>
-#include "ft_assert.h"
-#include "parameters.h"
-#include "generic_timer.h"
+
 #include "fqspi_hw.h"
-#include "fqspi_norflash.h"
 
-/* read ld port data */
-FError FQspiGetLdPortData(uintptr addr, u8 *buf, size_t len)
+void FQspiWriteReg(uintptr addr, u32 reg, u32 value)
 {
-    FT_ASSERTZERONUM(buf);
-    u32 loop = 0;
-    u32 reg_val = 0;
-
-    for (loop = 0; loop < len; loop++)
-    {
-        /* read 4 bytes one time */
-        if (0 == loop % 4)
-        {
-            reg_val = FQSPI_LD_READ(addr);
-        }
-
-        /* assign buf byte by byte */
-        buf[loop] = (u8)((reg_val >> (loop % 4) * 8) & 0xFF);
-    }
-
-    return FQSPI_SUCCESS;
+    /*write to register */
+    FQSPI_WRITE_REG32(addr, reg, value);
 }
 
-/* set ld port register data*/
-FError FQspiSetLdPortData(uintptr addr, const u8 *buf, size_t len)
+u32 FQspiReadReg(uintptr addr, u32 reg)
 {
-    FT_ASSERTZERONUM(buf);
-    FT_ASSERTZERONUM((len < 5)&&(len));
-    u32 reg_val = 0;
-
-	if (1 == len) 
-    {
-		reg_val = buf[0];
-	} 
-    else if (2 == len) 
-    {
-		reg_val = buf[1];
-		reg_val = (reg_val << 8) + buf[0];
-	} else if (3 == len) 
-    {
-		reg_val = buf[2];
-		reg_val = (reg_val << 8) + buf[1];
-		reg_val = (reg_val << 8) + buf[0];
-	} else if (4 == len) 
-    {
-		reg_val = buf[3];
-		reg_val = (reg_val << 8) + buf[2];
-		reg_val = (reg_val << 8) + buf[1];
-		reg_val = (reg_val << 8) + buf[0];
-	}
-    else
-    {
-        return FQSPI_INVAL_PARAM;
-    }
-
-    /*write value to low bit port register 0x1c, make command valid */
-    FQSPI_LD_WRITE(addr, reg_val);
-
-    return FQSPI_SUCCESS;
+    u32 value = 0;
+    /*read register */
+    value = FQSPI_READ_REG32(addr, reg);
+    return value;
 }

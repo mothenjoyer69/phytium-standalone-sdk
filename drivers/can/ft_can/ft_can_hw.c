@@ -1,15 +1,26 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc.
- *
- * SPDX-License-Identifier: Apache-2.0.
- *
- * @Date: 2021-04-27 13:52:41
- * @LastEditTime: 2021-07-30 14:45:40
- * @Description:  Description of file
- * @Modify History:
- * * * Ver   Who        Date         Changes
- * * ----- ------     --------    --------------------------------------
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
+ * 
+ * FilePath: ft_can_hw.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 08:28:50
+ * Description:  This files is for 
+ * 
+ * Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
  */
+
 
 #include "ft_can_hw.h"
 #include "ft_can.h"
@@ -27,15 +38,15 @@ void FCanReset(FCan *instance_p)
 {
     u32 reg_value;
     FCanConfig *config_p;
-    FT_ASSERTVOID(instance_p != NULL);
-    FT_ASSERTVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     config_p = &instance_p->config;
 
     reg_value = FCAN_READREG(config_p->base_address, FCAN_CTRL_OFFSET);
     if (reg_value & FCAN_CTRL_XFER_MASK)
     {
         CAN_HW_DEBUG_E("FT can is not in configration mode\n");
-        FT_ASSERTVOID(0);
+        FASSERT(0);
         return;
     }
 

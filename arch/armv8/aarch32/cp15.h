@@ -104,8 +104,9 @@
 
 #define FREG_CP15_NOP2 "p15, 0, %0,  c7, c13, 1"
 
-#define FREG_CP15_CLEAN_INVAL_DC_LINE_MVA_POC "p15, 0, %0,  c7, c14, 1"
+#define FREG_CP15_CLEAN_INVAL_DC_LINE_MVA_POC "p15, 0, %0,  c7, c14, 1" /* DCCIMVAC */
 #define FREG_CP15_CLEAN_INVAL_DC_LINE_SW "p15, 0, %0,  c7, c14, 2"
+
 
 /* The CP15 register access below has been deprecated in favor of the new
  * isb instruction in Cortex A53.
@@ -113,8 +114,8 @@
 #define FREG_CP15_INST_SYNC_BARRIER "p15, 0, %0,  c7,  c5, 4"
 #define FREG_CP15_INVAL_BRANCH_ARRAY "p15, 0, %0,  c7,  c5, 6"
 
-#define FREG_CP15_INVAL_DC_LINE_MVA_POC "p15, 0, %0,  c7,  c6, 1"
-#define FREG_CP15_INVAL_DC_LINE_SW "p15, 0, %0,  c7,  c6, 2"
+#define FREG_CP15_INVAL_DC_LINE_MVA_POC "p15, 0, %0,  c7,  c6, 1" /* DCIMVAC ---  DC IVAC. Invalidate data or unified cache line by virtual address to PoC*/
+#define FREG_CP15_INVAL_DC_LINE_SW "p15, 0, %0,  c7,  c6, 2"      /* DCISW */
 
 #define FREG_CP15_VA_TO_PA_CURRENT_0 "p15, 0, %0,  c7,  c8, 0"
 #define FREG_CP15_VA_TO_PA_CURRENT_1 "p15, 0, %0,  c7,  c8, 1"
@@ -126,7 +127,7 @@
 #define FREG_CP15_VA_TO_PA_OTHER_2 "p15, 0, %0,  c7,  c8, 6"
 #define FREG_CP15_VA_TO_PA_OTHER_3 "p15, 0, %0,  c7,  c8, 7"
 
-#define FREG_CP15_CLEAN_DC_LINE_MVA_POC "p15, 0, %0,  c7, c10, 1"
+#define FREG_CP15_CLEAN_DC_LINE_MVA_POC "p15, 0, %0,  c7, c10, 1" /* DCCMVAC --- DC CVAC. Clean data or unified cache line by virtual address to PoC */
 #define FREG_CP15_CLEAN_DC_LINE_SW "p15, 0, %0,  c7, c10, 2"
 
 /* C0 Register defines */
@@ -154,7 +155,8 @@
 #define FREG_CP15_CACHE_LEVEL_ID "p15, 1, %0,  c0,  c0, 1"
 #define FREG_CP15_AUXILARY_ID "p15, 1, %0,  c0,  c0, 7"
 
-#define FREG_CP15_CACHE_SIZE_SEL "p15, 2, %0,  c0,  c0, 0"
+#define FREG_CP15_CACHE_SIZE_SEL "p15, 2, %0,  c0,  c0, 0" /* CSSELR Selects the current Cache Size ID Register, CCSIDR, by specifying the required cache level and the 
+cache type (either instruction or data cache). */
 
 /* C1 Register Defines */
 #define FREG_CP15_SYS_CONTROL "p15, 0, %0,  c1,  c0, 0"
@@ -167,19 +169,22 @@
 #define FREG_CP15_VIRTUAL_CONTROL "p15, 0, %0,  c1,  c1, 3"
 
 /* C7 Register Defines */
-#define XREG_CP15_NOP "p15, 0, %0,  c7,  c0, 4"
 
+#define FREG_CP15_BPIALL          "p15, 0, %0,  c7,  c5, 6"
 #define FREG_CP15_INVAL_IC_POU_IS "p15, 0, %0,  c7,  c1, 0"
 #define FREG_CP15_INVAL_BRANCH_ARRAY_IS "p15, 0, %0,  c7,  c1, 6"
 
 #define FREG_CP15_PHYS_ADDR "p15, 0, %0,  c7,  c4, 0"
 
 #define FREG_CP15_INVAL_IC_POU "p15, 0, %0,  c7,  c5, 0"
-#define FREG_CP15_INVAL_IC_LINE_MVA_POU "p15, 0, %0,  c7,  c5, 1"
+#define FREG_CP15_INVAL_IC_LINE_MVA_POU "p15, 0, %0,  c7,  c5, 1" /* ICIMVAU --- IC IVAU. --- Invalidate instruction cache line by virtual address to PoU  */
 
 #define FREG_CONTROL_DCACHE_BIT (0x00000001U << 2U)
 #define FREG_CONTROL_ICACHE_BIT (0x00000001U << 12U)
 
+
+/* C8 Register Defines */
+#define FREG_CP15_TLBIALL   "p15, 0, %0,  c8,  c7, 0"  
 
 
 /* DBGDSCR Register Definitions */

@@ -598,8 +598,8 @@ FError FPcieFetchDeviceInBus(FPcie *instance_p, u32 bus_num)
 		.parent_bus =  bus_num
 	};
 
-	FT_ASSERTNONVOID(instance_p != NULL);
-	FT_ASSERTNONVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
+	FASSERT(instance_p != NULL);
+	FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
 
 	found_multi = 0;
 
@@ -690,9 +690,9 @@ FError FPcieGetBusDeviceBarInfo(FPcie *instance_p,u32 bus,u32 vendor_id,u32 devi
 	FError ret;
 	u32 bar_response = 0,bar_response_1 = 0;
 
-	FT_ASSERTNONVOID(instance_p != NULL);
-	FT_ASSERTNONVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
-	FT_ASSERTNONVOID((device_p!= NULL) && (function_p !=NULL) && (bar_addr_p != NULL)) ;
+	FASSERT(instance_p != NULL);
+	FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+	FASSERT((device_p!= NULL) && (function_p !=NULL) && (bar_addr_p != NULL)) ;
 
 
 	found_multi = 0;
@@ -810,8 +810,8 @@ u32  FPcieFindDeviceNum(FPcie *instance_p, u32 bus_num,u32 vendor_id,u32 device_
 	FError ret;
 	u32 device_num = 0;
 
-	FT_ASSERTNONVOID(instance_p != NULL);
-	FT_ASSERTNONVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
+	FASSERT(instance_p != NULL);
+	FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
 
 	found_multi = 0;
 
@@ -887,8 +887,8 @@ FError FPcieCfgInitialize(FPcie *instance_p, FPcieConfig *config_p)
 	struct FPcieRegion io_region = {0} ;
 
 	/* Assert arguments */
-	FT_ASSERTNONVOID(instance_p != NULL);
-	FT_ASSERTNONVOID(config_p != NULL);
+	FASSERT(instance_p != NULL);
+	FASSERT(config_p != NULL);
 
 	/* Clear instance memory and make copy of configuration */
 	memset(instance_p, 0, sizeof(FPcie));
@@ -965,9 +965,9 @@ u32 FPcieSearchFunByClass(FPcie *instance_p,u32 class_code,FPcieSearchFunNode *n
 	FError ret;
     u32 bar_response = 0,bar_response_1 = 0,class;
     u32 node_index = 0;
-    FT_ASSERTNONVOID(instance_p != NULL);
-    FT_ASSERTNONVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
-    FT_ASSERTNONVOID(node_p != NULL);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(node_p != NULL);
 
     found_multi = 0;
 

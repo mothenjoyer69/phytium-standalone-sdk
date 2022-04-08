@@ -1,23 +1,32 @@
 /*
- * Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-07-09 08:08:39
- * @LastEditTime: 2021-08-11 08:51:51
- * @Description:  This files is for 
+ * FilePath: main.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-17 17:46:30
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
 
+
 #include <stdio.h>
 #include "sdkconfig.h"
 #include "ft_types.h"
-#ifdef CONFIG_QSPI_SFUD
 #include "shell_port.h"
-#endif
+
 
 #ifndef CONFIG_USE_NOR_QSPI
 #error "Please include nor qspi componet first!!"
@@ -25,24 +34,6 @@
 
 int main()
 {
-#ifdef CONFIG_QSPI_READ_ID
-    extern void NorFlashReadIDTest();
-    NorFlashReadIDTest();
-#endif
-
-#ifdef CONFIG_QSPI_READ_SR
-    extern void NorFlashReadSrTest();
-    NorFlashReadSrTest();
-#endif
-
-#ifdef CONFIG_QSPI_READ_MEM
-    extern void NorFlashReadMemTest();
-    NorFlashReadMemTest(FALSE);
-#endif
-
-#ifdef CONFIG_QSPI_SFUD
-    LSUserShellLoop();
-#endif 
-
+    LSUserShellLoop(); 
     return 0;
 }

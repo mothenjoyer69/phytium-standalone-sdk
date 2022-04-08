@@ -25,12 +25,12 @@
 #include <macro.h>
 
 /*
- * void __asm_invalidate_tlb_all(void)
+ * void AsmInvalidateTlbAll(void)
  *
  * invalidate all tlb entries.
 */
-.pushsection .text.__asm_invalidate_tlb_all, "ax"
-ENTRY(__asm_invalidate_tlb_all)
+.pushsection .text.AsmInvalidateTlbAll, "ax"
+ENTRY(AsmInvalidateTlbAll)
 	switch_el x9, 3f, 2f, 1f
 3:	tlbi	alle3
 	dsb	sy
@@ -45,5 +45,5 @@ ENTRY(__asm_invalidate_tlb_all)
 	isb
 0:
 	ret
-ENDPROC(__asm_invalidate_tlb_all)
+ENDPROC(AsmInvalidateTlbAll)
 .popsection

@@ -281,7 +281,7 @@ enum tlsf_private
 #define tlsf_min(a, b)      ((a) < (b) ? (a) : (b))
 #define tlsf_max(a, b)      ((a) > (b) ? (a) : (b))
 
-#define tlsf_assert FT_ASSERTNONERETURN
+#define tlsf_assert FASSERT
 /*
 ** Set assert macro, if it has not been provided by the user.
 */

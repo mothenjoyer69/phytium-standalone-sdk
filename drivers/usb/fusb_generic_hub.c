@@ -256,7 +256,7 @@ int FUsbGenericHubInit(FUsbDev *const dev, const int num_ports,
 
 	dev->destroy = FUsbGenericHubDestory;
 	dev->poll = FUsbGenericHubPoll;
-	FT_ASSERTNONERETURN(NULL == dev->data);
+	FASSERT(NULL == dev->data);
 	dev->data = FUSB_ALLOCATE(instance, sizeof(FUsbGenericHub), FUSB_DEFAULT_ALIGN);
 	if (NULL == dev->data)
 	{
@@ -266,7 +266,7 @@ int FUsbGenericHubInit(FUsbDev *const dev, const int num_ports,
 
 	FUsbGenericHub *const hub = FUSB_GEN_HUB_GET(dev);
 	hub->num_ports = num_ports;
-	FT_ASSERTNONERETURN(NULL == hub->ports);
+	FASSERT(NULL == hub->ports);
 	hub->ports = FUSB_ALLOCATE(instance, sizeof(*hub->ports) * (num_ports + 1), FUSB_DEFAULT_ALIGN);
 	hub->ops = ops;
 	if (NULL == hub->ports)

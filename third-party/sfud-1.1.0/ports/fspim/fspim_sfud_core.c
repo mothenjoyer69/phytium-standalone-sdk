@@ -1,15 +1,26 @@
 /*
- * @[H]: Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-11-24 11:26:31
- * @LastEditTime: 2021-11-24 11:43:20
- * @Description:  Description of file
- * @Modify History: 
- * * * Ver   Who        Date         Changes
- * * ----- ------     --------    --------------------------------------
+ * FilePath: fspim_sfud_core.c
+ * Date: 2022-02-10 14:53:44
+ * LastEditTime: 2022-03-01 09:01:56
+ * Description:  This files is for 
+ * 
+ * Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
  */
+
 #include "fspim_sfud_core.h"
 #include "parameters.h"
 #include "sfud_def.h"
@@ -36,17 +47,21 @@ typedef struct
 
 static u32 device_select_mask ; /* 每一位用于指示那个设备被选择，如0x3 ,则 fspim0 ，fspim1 被选择 */
 FSpimCore fspim[FSPI_DEVICE_NUM] = {0} ;
-
+static const FGpioPinIndex cs_pin =
+{
+    .port = FGPIO_PORT_A,
+    .pin = FGPIO_PIN_5
+};
 
 static int SfudSpiPortSetupCs(FSpimCore *core_p)
 {
-    FGpioConfig input_cfg = *FGpioLookupConfig(1);
+    FGpioConfig input_cfg = *FGpioLookupConfig(FGPIO_ID_1);
     FGpio *gpio_p = &core_p->gpio;
     FError ret = FSPIM_SUCCESS;
 
-    FIomuxSetFun(FSPI0_IOMUX_CSN0_OFFSET, FUN1);
+    FPinSetFunc(FIOCTRL_SPI0_CSN0_PAD, FPIN_FUNC1); /* work as gpio */
     (void)FGpioCfgInitialize(gpio_p, &input_cfg);
-    FGpioSetDirection(gpio_p, F_GPIO_A_PIN5, F_GPIO_DIRECTION_OUTPUT);
+    FGpioSetDirection(gpio_p, cs_pin, FGPIO_DIR_OUTPUT);
 
     return SFUD_SUCCESS;
 }
@@ -56,9 +71,9 @@ static void SfudSpiPortCsOnOff(FSpimCore *core_p, boolean on)
     FGpio *gpio_p = &core_p->gpio;
 
     if (on)
-        FGpioSetValue(gpio_p, F_GPIO_A_PIN5, F_GPIO_OUTPUT_LOW);
+        FGpioSetOutputValue(gpio_p, cs_pin, FGPIO_PIN_LOW);
     else
-        FGpioSetValue(gpio_p, F_GPIO_A_PIN5, F_GPIO_OUTPUT_HIGH);
+        FGpioSetOutputValue(gpio_p, cs_pin, FGPIO_PIN_HIGH);
 }
 
 
@@ -109,7 +124,7 @@ err_ret:
 boolean sfud_spi_rx_done = FALSE;
 static void SfudSpiRxDoneHandler(void *instance_p, void *param)
 {
-    FT_ASSERTNONERETURN(instance_p && param);
+    FASSERT(instance_p && param);
     FSpim *spim_p = (FSpim *)instance_p;
     boolean *done_flag = (boolean *)param;
 
@@ -119,7 +134,7 @@ static void SfudSpiRxDoneHandler(void *instance_p, void *param)
 
 static FError SfudSpiSetupInterrupt(FSpim *instance_p)
 {
-	FT_ASSERTZERONUM(instance_p);
+	FASSERT(instance_p);
     FSpimConfig *config_p = &instance_p->config;
     uintptr base_addr = config_p->base_addr;
     u32 evt;

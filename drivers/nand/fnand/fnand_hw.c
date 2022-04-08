@@ -1,11 +1,26 @@
 /*
- * @Author: your name
- * @Date: 2021-09-08 17:28:25
- * @LastEditTime: 2021-10-08 13:55:05
- * @LastEditors: Please set LastEditors
- * @Description: In User Settings Edit
- * @FilePath: \phytium-standalone-sdk\drivers\nand\fnand_hw.c
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
+ * 
+ * FilePath: fnand_hw.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 08:56:36
+ * Description:  This files is for 
+ * 
+ * Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
  */
+
 #include "fnand_hw.h"
 #include "fnand.h"
 
@@ -27,7 +42,7 @@ const u16 fnand_timing_tog_ddr_mode0[FNAND_TIMING_TOG_NUM] = {0x14, 0x0a, 0x08, 
 void FNandHwReset(FNand *instance_p)
 {
     FNandConfig *config_p;
-    FT_ASSERTVOID(instance_p != NULL);
+    FASSERT(instance_p != NULL);
     config_p = &instance_p->config;
     FNAND_WRITEREG(config_p->base_address, FNAND_INTRMASK_OFFSET, FNAND_INTRMASK_ALL_INT_MASK);
     FNAND_WRITEREG(config_p->base_address, FNAND_STATE_OFFSET, FNAND_INTRMASK_ALL_INT_MASK);
@@ -39,7 +54,7 @@ void FNandHwReset(FNand *instance_p)
 void FNandEnable(FNand *instance_p)
 {
     FNandConfig *config_p;
-    FT_ASSERTVOID(instance_p != NULL);
+    FASSERT(instance_p != NULL);
     config_p = &instance_p->config;
 
     FNAND_SETBIT(config_p->base_address, FNAND_CTRL0_OFFSET, FNAND_CTRL0_EN_MASK);
@@ -48,7 +63,7 @@ void FNandEnable(FNand *instance_p)
 void FNandHwInit(FNand *instance_p)
 {
     FNandConfig *config_p;
-    FT_ASSERTVOID(instance_p != NULL);
+    FASSERT(instance_p != NULL);
     config_p = &instance_p->config;
 
     FNAND_SETBIT(config_p->base_address, FNAND_CTRL1_OFFSET, FNAND_CTRL1_SAMPL_PHASE_MAKE(1UL));

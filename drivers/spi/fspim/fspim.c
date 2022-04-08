@@ -1,16 +1,26 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-10-20 18:03:25
- * @LastEditTime: 2021-11-09 11:09:38
- * @Description:  This files is for 
+ * FilePath: fspim.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 09:08:32
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 
 /***************************** Include Files *********************************/
 
@@ -71,7 +81,7 @@ static const char *FSPIM_ERROR_CODE_MSG[FSPIM_NUM_OF_ERR_CODE] =
  */
 FError FSpimCfgInitialize(FSpim *instance_p, const FSpimConfig *input_config_p)
 {
-	FT_ASSERTZERONUM(instance_p && input_config_p);
+	FASSERT(instance_p && input_config_p);
 	uintptr base_addr = instance_p->config.base_addr;
 
 	FError ret = FSPIM_SUCCESS;
@@ -114,7 +124,7 @@ FError FSpimCfgInitialize(FSpim *instance_p, const FSpimConfig *input_config_p)
  */
 void FSpimDeInitialize(FSpim *instance_p)
 {
-	FT_ASSERTNONERETURN(instance_p);
+	FASSERT(instance_p);
 
 	instance_p->is_ready = 0;
 	memset(instance_p, 0, sizeof(*instance_p));
@@ -130,7 +140,7 @@ void FSpimDeInitialize(FSpim *instance_p)
  */
 static FError FSpimReset(FSpim *instance_p)
 {
-	FT_ASSERTNONERETURN(instance_p);
+	FASSERT(instance_p);
 	uintptr base_addr = instance_p->config.base_addr;
 	FError ret = FSPIM_SUCCESS;
 	u32 reg_val;
@@ -279,7 +289,7 @@ static FError FSpimPollTransByByte(FSpim *instance_p)
 FError FSpimTransferPollByte(FSpim *instance_p, const void *tx_buf, fsize_t tx_size, 
                              void *rx_buf, fsize_t rx_size)
 {
-	FT_ASSERTZERONUM(instance_p);
+	FASSERT(instance_p);
 	FError ret = FSPIM_SUCCESS;
 
 	if ((tx_size > 0) && tx_buf)
@@ -336,7 +346,7 @@ static fsize_t FSpimGetTxRound(FSpim *instance_p)
  */
 void FSpimFifoTx(FSpim *instance_p)
 {
-	FT_ASSERTNONERETURN(instance_p);
+	FASSERT(instance_p);
 	fsize_t tx_round = FSpimGetTxRound(instance_p);
 	uintptr base_addr = instance_p->config.base_addr;
 	u32 data_width = instance_p->config.n_bytes;
@@ -362,7 +372,7 @@ void FSpimFifoTx(FSpim *instance_p)
 			}
 			else
 			{
-				FT_ASSERTNONERETURN(0);
+				FASSERT(0);
 			}			
 		}
 
@@ -396,7 +406,7 @@ static fsize_t FSpimGetRxRound(FSpim *instance_p)
  */
 void FSpimFifoRx(FSpim *instance_p)
 {
-	FT_ASSERTNONERETURN(instance_p);
+	FASSERT(instance_p);
 	fsize_t rx_round = FSpimGetRxRound(instance_p);
 	uintptr base_addr = instance_p->config.base_addr;
 	u32 data_width = instance_p->config.n_bytes;
@@ -423,7 +433,7 @@ void FSpimFifoRx(FSpim *instance_p)
 			}
 			else
 			{
-				FT_ASSERTNONERETURN(0);
+				FASSERT(0);
 			}
 
 		}
@@ -446,7 +456,7 @@ void FSpimFifoRx(FSpim *instance_p)
  */
 FError FSpimTransferPollFifo(FSpim *instance_p, const void *tx_buf, void *rx_buf, fsize_t len)
 {
-	FT_ASSERTZERONUM(instance_p);
+	FASSERT(instance_p);
 	u32 reg_val;
 	uintptr base_addr = instance_p->config.base_addr;
 	u32 data_width = instance_p->config.n_bytes;
@@ -536,7 +546,7 @@ const char *FSpimErrorToMessage(FError error)
  */
 void FSpimInterruptHandler(s32 vector, void *param)
 {
-    FT_ASSERTVOID(param);
+    FASSERT(param);
     FSpim *instance_p = (FSpim *)param;
     uintptr base_addr = instance_p->config.base_addr;
     u32 intr_status = FSPIM_RIS_R_ALL_BITS & FSPIM_READ_REG32(base_addr, FSPIM_RIS_R_OFFSET);

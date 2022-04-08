@@ -54,3 +54,9 @@ info-flags:
 	@echo "asemblely flags: "$(ASFLAGS)
 	@echo 
 	@echo "c flags: "$(CFLAGS) 
+	
+# loopup address in elf file
+ADDR_LINE = addr2line
+ADDR ?= 0x80100000
+lookupaddr:
+	@$(CROSS_COMPILE)$(ADDR_LINE) -e $(TARGET_BOOT_IMAGE) $(ADDR)

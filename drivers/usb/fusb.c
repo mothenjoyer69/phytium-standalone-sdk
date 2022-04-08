@@ -56,7 +56,7 @@
  */
 FError FUsbCfgInitialize(FUsb *instance, const FUsbConfig *input_config)
 {
-	FT_ASSERTNONERETURN(instance && input_config);
+	FASSERT(instance && input_config);
 	FError ret = FUSB_SUCCESS;
 
 	if (input_config != &instance->config)
@@ -93,7 +93,7 @@ FError FUsbCfgInitialize(FUsb *instance, const FUsbConfig *input_config)
  */
 void FUsbDeInitialize(FUsb *instance)
 {
-	FT_ASSERTNONERETURN(instance);
+	FASSERT(instance);
 
 	if (FT_COMPONENT_IS_READY != instance->is_ready)
 	{
@@ -116,7 +116,7 @@ void FUsbDeInitialize(FUsb *instance)
  */
 void FUsbPoll(FUsb *instance)
 {
-	FT_ASSERTNONERETURN(instance);
+	FASSERT(instance);
 	
 	if (FT_COMPONENT_IS_READY != instance->is_ready)
 	{
@@ -152,7 +152,7 @@ void FUsbPoll(FUsb *instance)
  */
 void FUsbExit(FUsb *instance)
 {
-	FT_ASSERTNONERETURN(instance);
+	FASSERT(instance);
 	
 	if (FT_COMPONENT_IS_READY != instance->is_ready)
 	{
@@ -166,7 +166,7 @@ void FUsbExit(FUsb *instance)
 	FUsbHc *controller = instance->hc;
 	if (controller != NULL)
 	{
-		FT_ASSERTNONERETURN(controller->shutdown);
+		FASSERT(controller->shutdown);
 		controller->shutdown(controller);
 		FUSB_FREE(instance, instance->hc);
 		instance->hc = NULL;
@@ -186,7 +186,7 @@ void FUsbExit(FUsb *instance)
  */
 void *FUsbMempAllocate(FUsb *instance, size_t size, size_t align)
 {
-	FT_ASSERTNONERETURN(instance);
+	FASSERT(instance);
 	void *result = NULL;
 	FMemp *memp = &instance->memp;
 
@@ -215,7 +215,7 @@ void *FUsbMempAllocate(FUsb *instance, size_t size, size_t align)
  */
 void FUsbMempFree(FUsb *instance, void *ptr)
 {
-	FT_ASSERTNONERETURN(instance);
+	FASSERT(instance);
 	if (NULL != ptr)
 		FMempFree(&instance->memp, ptr);
 
@@ -225,7 +225,7 @@ void FUsbMempFree(FUsb *instance, void *ptr)
 #ifdef FMEMP_TAG_DEBUG
 void *FUsbMempAllocateTag(FUsb *instance, size_t size, size_t align, const char *file, unsigned long line, const char *msg)
 {
-	FT_ASSERTNONERETURN(instance);
+	FASSERT(instance);
 	void *result = NULL;
 	FMemp *memp = &instance->memp;
 
@@ -247,7 +247,7 @@ void *FUsbMempAllocateTag(FUsb *instance, size_t size, size_t align, const char 
 
 void FUsbMempFreeTag(FUsb *instance, void *ptr)
 {
-	FT_ASSERTNONERETURN(instance);
+	FASSERT(instance);
 	if (NULL != ptr)
 		FMempFreeTag(&instance->memp, ptr);
 
@@ -263,7 +263,7 @@ void FUsbMempFreeTag(FUsb *instance, void *ptr)
  */
 FUsbHc *FUsbAllocateHc(FUsb *instance)
 {
-	FT_ASSERTNONERETURN(instance);
+	FASSERT(instance);
 	FUsbHc *controller = FUSB_ALLOCATE(instance, sizeof(FUsbHc), FUSB_DEFAULT_ALIGN);
 	instance->hc = controller;
 	
@@ -297,7 +297,7 @@ void FUsbDetachHc(FUsbHc *controller)
  */
 static FUsbDevInitHandler FUsbFindValidInitFunc(FUsb *instance, const FUsbDevIndex *index)
 {
-	FT_ASSERTNONERETURN(instance);
+	FASSERT(instance);
 	u32 loop;
 	FUsbDevInitFunc *func;
 	FUsbDevInitHandler handler = NULL;
@@ -327,7 +327,7 @@ static FUsbDevInitHandler FUsbFindValidInitFunc(FUsb *instance, const FUsbDevInd
  */
 FError FUsbAssignDevInitFunc(FUsb *instance, const FUsbDevIndex *index, FUsbDevInitHandler handler)
 {
-	FT_ASSERTNONERETURN(instance && index && handler);
+	FASSERT(instance && index && handler);
 	if (FUSB_MAX_DEV_TYPE_NUM == instance->dev_init_num)
 		return FUSB_ERR_INVALID_PARA;
 
@@ -352,8 +352,8 @@ FError FUsbAssignDevInitFunc(FUsb *instance, const FUsbDevIndex *index, FUsbDevI
  */
 FUsbDev *FUsbInitDevEntry(FUsbHc *controller, int slot_id)
 {
-	FT_ASSERTNONERETURN(controller && controller->usb);
-	FT_ASSERTNONERETURN(FUSB_SLOT_ID_VALID(slot_id));
+	FASSERT(controller && controller->usb);
+	FASSERT(FUSB_SLOT_ID_VALID(slot_id));
 
 	FUsb *instace = controller->usb;
 	FUsbDev *dev = FUSB_ALLOCATE(instace, sizeof(FUsbDev), FUSB_DEFAULT_ALIGN);
@@ -390,7 +390,7 @@ FUsbDev *FUsbInitDevEntry(FUsbHc *controller, int slot_id)
  */
 size_t FUsbGetAllDevEntries(FUsbHc *controller, FUsbDev *devs[], size_t max_dev_num)
 {
-	FT_ASSERTNONERETURN(controller && devs && max_dev_num > 0);
+	FASSERT(controller && devs && max_dev_num > 0);
 	size_t loop;
 	size_t num = 0;
 
@@ -473,7 +473,7 @@ int FUsbDecodeMaxPacketSz0(FUsbSpeed speed, u8 bMaxPacketSize0)
  */
 FUsbTransCode FUsbSetFeature(FUsbDev *dev, int endp, int feature, int rtype)
 {
-	FT_ASSERTNONERETURN(dev && dev->controller && dev->controller->control);
+	FASSERT(dev && dev->controller && dev->controller->control);
 	FUsbDevReq dr;
 
 	dr.bmRequestType = rtype;
@@ -498,7 +498,7 @@ FUsbTransCode FUsbSetFeature(FUsbDev *dev, int endp, int feature, int rtype)
  */
 FUsbTransCode FUsbGetStatus(FUsbDev *dev, int intf, int rtype, int len, void *data)
 {
-	FT_ASSERTNONERETURN(dev && dev->controller && dev->controller->control);
+	FASSERT(dev && dev->controller && dev->controller->control);
 	FUsbDevReq dr;
 
 	dr.bmRequestType = rtype;
@@ -525,7 +525,7 @@ FUsbTransCode FUsbGetStatus(FUsbDev *dev, int intf, int rtype, int len, void *da
 FUsbTransCode FUsbGetDescriptor(FUsbDev *dev, int rtype, FUsbDescriptorType desc_type, int desc_idx, void *data, 
 					  			size_t len)
 {
-	FT_ASSERTNONERETURN(dev && dev->controller && dev->controller->control);
+	FASSERT(dev && dev->controller && dev->controller->control);
 	FUsbDevReq dr;
 	int fail_tries = 0;
 	FUsbTransCode ret = FUSB_CC_ZERO_BYTES;
@@ -564,7 +564,7 @@ FUsbTransCode FUsbGetDescriptor(FUsbDev *dev, int rtype, FUsbDescriptorType desc
  */
 FUsbTransCode FUsbGetStringDescriptor(FUsbDev *dev, int rtype, FUsbDescriptorType desc_type, int desc_idx, int lang_id, void *data, size_t len)
 {
-	FT_ASSERTNONERETURN(dev && dev->controller && dev->controller->control);
+	FASSERT(dev && dev->controller && dev->controller->control);
 	FUsbDevReq dr;
 	int fail_tries = 0;
 	FUsbTransCode ret = FUSB_CC_ZERO_BYTES;
@@ -595,7 +595,7 @@ FUsbTransCode FUsbGetStringDescriptor(FUsbDev *dev, int rtype, FUsbDescriptorTyp
  */
 FUsbTransCode FUsbSetConfiguration(FUsbDev *dev)
 {
-	FT_ASSERTNONERETURN(dev && dev->controller && dev->controller->control);
+	FASSERT(dev && dev->controller && dev->controller->control);
 	FUsbDevReq dr;
 
 	dr.bmRequestType = 0;
@@ -618,7 +618,7 @@ FUsbTransCode FUsbSetConfiguration(FUsbDev *dev)
  */
 FUsbTransCode FUsbClearFeature(FUsbDev *dev, int endp, int feature, int rtype)
 {
-	FT_ASSERTNONERETURN(dev && dev->controller && dev->controller->control);
+	FASSERT(dev && dev->controller && dev->controller->control);
 	FUsbDevReq dr;
 
 	dr.bmRequestType = rtype;
@@ -724,21 +724,21 @@ static int FUsbDecodeInterval(FUsbSpeed speed, const FUsbEpType type, const unsi
  */
 static FUsbDevAddr FUsbSetAddress(FUsbHc *controller, FUsbSpeed speed, int hubport, int hubaddr)
 {
-	FT_ASSERTNONERETURN(controller);
+	FASSERT(controller);
 	FUsbDev *dev = controller->set_address(controller, speed,
 										   hubport, hubaddr);
 	FUsbDevIndex index;
 	FUsbDevInitHandler init_handler = NULL;
 
 	FUsb *instace = controller->usb;
-	FT_ASSERTNONERETURN(instace);
+	FASSERT(instace);
 	if (NULL == dev)
 	{
 		FUSB_INFO("set_address failed ");
 		return FUSB_NO_DEV_ADDR;
 	}
 
-	FT_ASSERTNONERETURN(NULL == dev->descriptor);
+	FASSERT(NULL == dev->descriptor);
 	dev->descriptor = FUSB_ALLOCATE(instace, sizeof(*dev->descriptor), FUSB_DEFAULT_ALIGN);
 	if ((NULL == dev->descriptor) || FUsbGetDescriptor(dev, FUSB_DR_DESC, FUSB_DESC_TYPE_DEVICE, 0,
 										   dev->descriptor, sizeof(*dev->descriptor)) != sizeof(*dev->descriptor))
@@ -774,7 +774,7 @@ static FUsbDevAddr FUsbSetAddress(FUsbHc *controller, FUsbSpeed speed, int hubpo
 	/* workaround for some USB devices: wait until they're ready, or
 	 * they send a NAK when they're not allowed to do. 1ms is enough */
 	fsleep_millisec(1);
-	FT_ASSERTNONERETURN(NULL == dev->configuration);
+	FASSERT(NULL == dev->configuration);
 	dev->configuration = FUSB_ALLOCATE(instace, buf[1], FUSB_DEFAULT_ALIGN);
 	if (NULL == dev->configuration)
 	{

@@ -49,6 +49,8 @@
 
 ### [fqspi_nor_flash](../../../baremetal/example/peripheral/qspi/qspi_nor_flash/README.md)
 
+### [qspi_sfud](../../../baremetal/example/storage/qspi_sfud/README.md)
+
 ## 4. API参考
 
 ### 4.1 用户数据结构
@@ -60,14 +62,9 @@ typedef struct
     u32 instance_id;  /* Id of device */
     uintptr base_addr; /* Base address of qspi */
     uintptr mem_start; /* Start address of qspi memory */
-    u32 trans_protocol;   /* Transfer protocol */
     u32 capacity;    /* Flash capacity */
-    u32 addr_mode;    /* Addr mode: 3 byte/4 byte */
-    u32 clk_div;      /* Clock div */
     u32 dev_num;      /* Qspi device number */
     u32 channel;     /* channel number */
-    u32 bit_width;    /* Transfer unit width */
-    FQspiReadState flash_state;  /* read state of FQSPI flash */
 } FQspiConfig;
 ```
 
@@ -76,7 +73,10 @@ typedef struct
 typedef struct
 {
     FQspiConfig config;
-    u32 is_ready;         /**< Device is initialized and ready */
+    FQspiRdCfgDef rd_cfg;
+    FQspiWrCfgDef wr_cfg;
+    FQspiCommandPortDef cmd_def;
+    u32 is_ready;    /**< Device is initialized and ready */
     u32 flash_size;  /* size of QSPI flash */
 } FQspiCtrl;
 ```
@@ -138,13 +138,13 @@ typedef enum
 - [0x0] FQSPI_SUCCESS : fqspi success
 - [0x1060001] FQSPI_INVAL_PARAM : fqspi invalid input parameters
 - [0x1060002] FQSPI_NOT_READY : fqspi driver not ready
-- [0x1060004] FQSPI_NOT_ALLIGN : fqspi not alligned
+- [0x1060004] FQSPI_NOT_ALLIGN : fqspi address not alligned
 - [0x1060008] FQSPI_NOT_SUPPORT : fqspi not support operation
 - [0x1060010] FQSPI_TIMEOUT : fqspi wait timeout
 
 ### 4.3 用户API接口
 
-#### FQSpiLookupConfig
+#### FQspiLookupConfig
 
 - 获取FQSPI驱动的默认配置参数
 
@@ -187,6 +187,7 @@ Return:
 
 - FError, 错误码信息，FQSPI_SUCCESS 表示初始化成功，其它返回值表示初始化失败
 
+
 #### FQspiDeInitialize
 
 - 完成FQSPI驱动实例去初始化，之后不能使用
@@ -207,23 +208,92 @@ Return:
 
 无
 
-#### FQspiReadReg
-- 读FQSPI寄存器的值
+
+#### FQspiCommandPortConfig
+- 配置FQSPI命令端口寄存器的值
 
 ```c
-FError FQspiReadReg(FQspiCtrl *pctrl, u8 command, u8 *buf, size_t len);
+FError FQspiCommandPortConfig(FQspiCtrl *pctrl)
 ```
 
 Note:
 
 - 使用此函数前需要确保FQSPI驱动初始化成功
-- 读取寄存器的值，也可用于读取flash id和state寄存器
+- 配置FQSPI命令端口寄存器
 
 Input:
  
 - FQspiCtrl *pctrl, FQSPI驱动控制数据
 
-- u8 command, 读寄存器的指令
+Return:
+
+- FError, 错误码信息，FQSPI_SUCCESS 表示数据读取成功，其它返回值表示读取失败
+
+
+#### FQspiRdCfgConfig
+
+- 配置FQSPI地址访问读配置寄存器的值
+
+```c
+FError FQspiRdCfgConfig(FQspiCtrl *pctrl)
+```
+
+Note:
+
+- 使用此函数前需要确保FQSPI驱动初始化成功
+- 配置QSPI地址访问读配置寄存器
+
+Input:
+ 
+- FQspiCtrl *pctrl, FQSPI驱动控制数据
+
+Return:
+
+- FError, 错误码信息，FQSPI_SUCCESS 表示数据读取成功，其它返回值表示读取失败
+
+
+#### FQspiSetLdPortData
+
+- 写FQSPI低位数据端口寄存器的值
+
+```c
+FError FQspiSetLdPortData(FQspiCtrl *pctrl, const u8 *buf, size_t len)
+```
+
+Note:
+
+- 使用此函数前需要确保FQSPI驱动初始化成功
+- 设置寄存器的值，可用于向flash传送数据
+
+Input:
+ 
+- FQspiCtrl *pctrl, FQSPI驱动控制数据
+
+- const u8 *buf, 写缓存，存储要写入的数据
+
+- size_t len, 要读取的buf长度
+
+Return:
+
+- FError, 错误码信息，FQSPI_SUCCESS 表示数据写入成功，其它返回值表示写入失败
+
+#### FQspiFlashSpecialInstruction
+- 读flash某些状态寄存器的值，此函数适配的flash型号为S25FS256S NorFlash芯片
+
+```c
+FError FQspiFlashSpecialInstruction(FQspiCtrl *pctrl, u8 cmd, u8 *buf, size_t len);
+```
+
+Note:
+
+- 使用此函数前需要确保FQSPI驱动初始化成功
+- 读取flash寄存器的值，主要支持RDID, RDSR1, RDSR2, RDCR指令
+
+Input:
+ 
+- FQspiCtrl *pctrl, FQSPI驱动控制数据
+
+- u8 cmd, 读寄存器状态的指令，具体参见flash芯片手册
 
 - u8 *buf, 读缓存，存储读到的寄存器值
 
@@ -233,11 +303,11 @@ Return:
 
 - FError, 错误码信息，FQSPI_SUCCESS 表示数据读取成功，其它返回值表示读取失败
 
-#### FQspiWriteReg
-- 写FQSPI寄存器的值
+#### FQspiFlashWriteReg
+- 写flash寄存器的值
 
 ```c
-FError FQspiWriteReg(FQspiCtrl *pctrl, u8 command, const u8 *buf, size_t len);
+FError FQspiFlashWriteReg(FQspiCtrl *pctrl, u8 command, const u8 *buf, size_t len)
 ```
 
 Note:
@@ -250,7 +320,7 @@ Input:
 
 - u8 command, 写寄存器的指令
 
-- u8 *buf, 写缓存，存储写入的寄存器值
+- const u8 *buf, 写缓存，存储写入的寄存器值
 
 - size_t len, 要写入的buf长度
 
@@ -258,24 +328,45 @@ Return:
 
 - FError, 错误码信息，FQSPI_SUCCESS 表示数据写入成功，其它返回值表示写入失败
 
-#### FQspiNorFlashRead
+#### FQspiFlashReadDataConfig
 
-- 读取norflash的数据
+- 读flash配置
 
 ```c
-FError FQspiNorFlashRead(FQspiCtrl *pctrl, u8 command, u32 chip_addr, u8 *buf, size_t len);
+FError FQspiFlashReadDataConfig(FQspiCtrl *pctrl, u8 command)
 ```
 
 Note:
 
 - 使用此函数前需要确保FQSPI驱动初始化成功
-- 需确认采用何种方式读数据，read、fast read、quad read
+- 配置采用何种方式读flash中的数据，read、fast read、quad read
 
 Input:
 
 - FQspiCtrl *pctrl, FQSPI驱动控制数据
 
-- u8 command 读flash数据的指令，具体参见flash手册
+- u8 command 读flash数据的指令，具体参见flash芯片手册
+
+Return:
+
+- FError, 错误码信息，FQSPI_SUCCESS 表示读配置成功，其它返回值表示读配置失败
+
+#### FQspiFlashReadData
+
+- 读取norflash的数据
+
+```c
+size_t FQspiFlashReadData(FQspiCtrl *pctrl, u32 chip_addr, u8 *buf, size_t len)
+```
+
+Note:
+
+- 使用此函数前需要确保FQSPI驱动初始化成功
+- 使用此函数前需要使用FQspiFlashReadDataConfig函数配置读方式
+
+Input:
+
+- FQspiCtrl *pctrl, FQSPI驱动控制数据
 
 - u32 chip_addr, 读数据的起始地址
 
@@ -287,13 +378,12 @@ Return:
 
 - FError, 错误码信息，FQSPI_SUCCESS 表示数据读取成功，其它返回值表示读取失败
 
-
 #### FQspiNorFlashWrite
 
 - 写norflash数据函数 
 
 ```c
-FError FQspiNorFlashWrite(FQspiCtrl *pctrl, u8 command, u32 chip_addr, const u8 *buf, size_t len);
+FError FQspiFlashWriteData(FQspiCtrl *pctrl, u8 command, u32 chip_addr, const u8 *buf, size_t len)
 ```
 
 Note:
@@ -315,31 +405,3 @@ Input:
 Return:
 
 - FError, 错误码信息，FQSPI_SUCCESS 表示数据写入成功，其它返回值表示写入失败
-
-
-#### FQspiNorFlashMemcpy
-
-- 拷贝NorFlash数据
-
-```c
-size_t FQspiNorFlashMemcpy(FQspiCtrl *pctrl, void *dst, void *src, size_t len);
-```
-
-Note:
-
-- 此函数与FQspiNorFlashRead使用，在读的模式配置完成后，直接拷贝NorFlash的数据
-
-Input:
-
-- FQspiCtrl *pctrl, FQSPI驱动控制数据
-
-- void *dst, 目的缓存
-
-- void *src, 源缓存，一般为FQSPI驱动控制器的内存映射地址+需要读取的数据偏移
-
-- size_t len, 需要拷贝的数据长度
-
-Return:
-
-- size_t, 拷贝的数据长度
-

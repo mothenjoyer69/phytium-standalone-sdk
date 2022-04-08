@@ -91,21 +91,17 @@ ifdef CONFIG_ENABLE_Pl011_UART
 endif #CONFIG_ENABLE_Pl011_UART
 
 # gpio
-ifdef CONFIG_ENABLE_F_GPIO
-	SRC_DIR += $(CUR_DIR)/drivers/gpio/f_gpio
-	INC_DIR += $(CUR_DIR)/drivers/gpio/f_gpio
+ifdef CONFIG_USE_GPIO
+	ifdef CONFIG_ENABLE_FGPIO
+		SRC_DIR += $(CUR_DIR)/drivers/pin/fgpio
+		INC_DIR += $(CUR_DIR)/drivers/pin/fgpio
+	endif
 endif
 
 # spi
 ifdef CONFIG_USE_FSPIM
 	SRC_DIR += $(CUR_DIR)/drivers/spi/fspim
 	INC_DIR += $(CUR_DIR)/drivers/spi/fspim
-endif
-
-# iomux 
-ifdef CONFIG_ENABLE_FIOMUX
-	SRC_DIR += $(CUR_DIR)/drivers/iomux/f_iomux
-	INC_DIR += $(CUR_DIR)/drivers/iomux/f_iomux
 endif
 
 # eth
@@ -185,6 +181,7 @@ ifdef CONFIG_ENABLE_FSATA
 	SRC_DIR += $(CUR_DIR)/drivers/sata/fsata
 	INC_DIR += $(CUR_DIR)/drivers/sata/fsata
 endif
+
 #usb
 ifdef CONFIG_USE_USB
 
@@ -196,3 +193,4 @@ ifdef CONFIG_ENABLE_USB_FXHCI
 	INC_DIR += $(CUR_DIR)/drivers/usb/fxhci
 endif
 endif
+

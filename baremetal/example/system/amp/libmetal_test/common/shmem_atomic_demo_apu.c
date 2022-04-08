@@ -1,15 +1,26 @@
 /*
- * @[H]:  Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- *  SPDX-License-Identifier: Apache-2.0. 
+ * FilePath: shmem_atomic_demo_apu.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-17 17:55:40
+ * Description:  This files is for 
  * 
- * @Date: 2021-09-01 16:46:35
- * @LastEditTime: 2021-09-06 17:11:02
- * @Description:  Description of file
- * @Modify History: 
- * * * Ver   Who        Date         Changes
- * * ----- ------     --------    --------------------------------------
+ * Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
  */
+
 
 /*****************************************************************************
  * atomic_shmem_demod.c - Shared memory atomic operation demo
@@ -41,7 +52,7 @@
 #include "sdkconfig.h"
 #include "interrupt.h"
 #include "ft_debug.h"
-#include "_cpu.h"
+#include "cpu_info.h"
 #include "fsleep.h"
 #define LIBMETAL_ATSH_APU_DEBUG_TAG "LIBMETAL_ATSH_APU"
 #define LIBMETAL_ATSH_APU_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(LIBMETAL_ATSH_APU_DEBUG_TAG, format, ##__VA_ARGS__)

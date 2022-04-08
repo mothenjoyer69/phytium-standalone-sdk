@@ -1,16 +1,26 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-10-27 15:00:11
- * @LastEditTime: 2021-11-17 15:08:32
- * @Description:  This files is for 
+ * FilePath: fpl011_port.c
+ * Date: 2022-02-10 14:53:43
+ * LastEditTime: 2022-02-25 11:47:23
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 
 #include <string.h>
 #include "ft_assert.h"
@@ -68,7 +78,7 @@ void LSSerialConfig(void)
     memcpy(&config_value,config_p,sizeof(FPl011Config)); 
     /* 初始化PL011 */
     ret = FPl011CfgInitialize(&serial, &config_value);
-    FT_ASSERTVOID(FT_SUCCESS == ret);
+    FASSERT(FT_SUCCESS == ret);
     FPl011SetOptions(&serial, FPL011_OPTION_UARTEN | FPL011_OPTION_RXEN | FPL011_OPTION_TXEN | FPL011_OPTION_FIFOEN );
     return;
 }

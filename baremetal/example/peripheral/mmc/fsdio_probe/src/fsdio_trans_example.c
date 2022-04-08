@@ -1,16 +1,26 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-11-23 10:12:21
- * @LastEditTime: 2021-11-23 17:55:31
- * @Description:  This files is for 
+ * FilePath: fsdio_trans_example.c
+ * Date: 2022-02-10 14:53:41
+ * LastEditTime: 2022-02-17 17:42:09
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 #include <stdio.h>
 #include <string.h>
 
@@ -37,7 +47,7 @@ static const u32 instance_id = FSDIO_HOST_INSTANCE_0;
 
 FError FSdioSetupInterrupt(FSdio *instance_p)
 {
-    FT_ASSERTZERONUM(instance_p);
+    FASSERT(instance_p);
     FSdioConfig *config_p = &instance_p->config;
     uintptr base_addr = config_p->base_addr;
     u32 reg_val;

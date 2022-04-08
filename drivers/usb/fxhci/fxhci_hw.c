@@ -69,7 +69,7 @@ static inline boolean FXhciTimeout(tick_t start_tick, tick_t timeout_tick)
 /*****************************************************************************/
 FError FXhciSetupMMIO(FXhciMMIO *mmio, uintptr base_addr)
 {
-	FT_ASSERTNONERETURN(mmio);
+	FASSERT(mmio);
 	u32 reg_val;
 
     mmio->base = base_addr;
@@ -93,8 +93,8 @@ FError FXhciSetupMMIO(FXhciMMIO *mmio, uintptr base_addr)
 
 static void FXhciParseExtCap(FXhciMMIO *mmio, const uintptr offset, const u32 cap_id)
 {
-    FT_ASSERTNONERETURN(mmio);
-    FT_ASSERTNONERETURN(mmio->base != 0);
+    FASSERT(mmio);
+    FASSERT(mmio->base != 0);
     u32 reg_val;
     u32 major_ver, minor_ver;
     u32 psic; /* Protocol Speed ID (PSI) */
@@ -179,8 +179,8 @@ static void FXhciParseExtCap(FXhciMMIO *mmio, const uintptr offset, const u32 ca
 
 void FXhciListExtCap(FXhciMMIO *mmio)
 {
-    FT_ASSERTNONERETURN(mmio);
-    FT_ASSERTNONERETURN(mmio->base != 0);
+    FASSERT(mmio);
+    FASSERT(mmio->base != 0);
 
     uintptr next_ext_cap_offset = 0;
     uintptr ext_cap_offset = 0;
@@ -205,8 +205,8 @@ void FXhciListExtCap(FXhciMMIO *mmio)
 
 FError FXhciWaitOper32(FXhciMMIO *mmio, u32 offset, u32 mask, u32 exp_val, u32 timeout_tick)
 {
-    FT_ASSERTNONERETURN(mmio);
-    FT_ASSERTNONERETURN(mmio->base != 0);
+    FASSERT(mmio);
+    FASSERT(mmio->base != 0);
     FError ret = FUSB_ERR_WAIT_TIMEOUT;
     tick_t start_tick = FXhciStartTick();
 

@@ -1,13 +1,22 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc.
- *
- * SPDX-License-Identifier: Apache-2.0.
- *
- * @Date: 2021-04-07 09:53:07
- * @LastEditTime: 2021-07-15 16:48:41
- * @Description:  This files is for debug functions
- *
- * @Modify History:
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
+ * 
+ * FilePath: ft_debug.h
+ * Date: 2021-04-07 09:53:07
+ * LastEditTime: 2022-02-17 18:04:58
+ * Description:  This files is for debug functions
+ * 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -47,7 +56,7 @@ typedef enum
 /* select debug log level */
 #ifdef CONFIG_LOG_VERBOS
 #define LOG_LOCAL_LEVEL FT_LOG_VERBOSE
-#endif // CONFIG_LOG_VERBOS
+#endif
 
 #ifdef CONFIG_LOG_ERROR
 #define LOG_LOCAL_LEVEL FT_LOG_ERROR
@@ -69,6 +78,7 @@ typedef enum
 
 #define PORT_KPRINTF printf
 
+#ifndef CONFIG_LOG_EXTRA_INFO
 #define LOG_EARLY_IMPL(tag, format, log_level, log_tag_letter, ...)           \
     do                                                                        \
     {                                                                         \
@@ -76,6 +86,16 @@ typedef enum
             break;                                                            \
         PORT_KPRINTF(LOG_FORMAT(log_tag_letter, format), tag, ##__VA_ARGS__); \
     } while (0)
+#else
+/* print debug information with source file name and source code line num. */
+#define LOG_EARLY_IMPL(tag, format, log_level, log_tag_letter, ...)           \
+    do                                                                        \
+    {                                                                         \
+        if (LOG_LOCAL_LEVEL < log_level)                                      \
+            break;                                                            \
+        PORT_KPRINTF(LOG_FORMAT(log_tag_letter, format" @%s:%d"), tag, ##__VA_ARGS__, __FILENAME__, __LINE__); \
+    } while (0)
+#endif
 
 #define EARLY_LOGE(tag, format, ...) LOG_EARLY_IMPL(tag, format, FT_LOG_ERROR, E, ##__VA_ARGS__)
 #define EARLY_LOGI(tag, format, ...) LOG_EARLY_IMPL(tag, format, FT_LOG_INFO, I, ##__VA_ARGS__)

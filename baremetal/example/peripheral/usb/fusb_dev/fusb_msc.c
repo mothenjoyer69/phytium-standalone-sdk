@@ -94,7 +94,7 @@ static const char *FUsbMscProtocolStrings[0x51] =
  */
 static void FUsbMscCreateDisk(FUsbDev *dev)
 {
-	FT_ASSERTNONERETURN(dev);
+	FASSERT(dev);
 
 	if (FUsbDiskCreate)
 	{
@@ -113,7 +113,7 @@ static void FUsbMscCreateDisk(FUsbDev *dev)
  */
 static void FUsbMscRemoveDisk(FUsbDev *dev)
 {
-	FT_ASSERTNONERETURN(dev);
+	FASSERT(dev);
 
 	if (MSC_INST(dev)->usbdisk_created && FUsbDiskRemove)
 		FUsbDiskRemove(dev);
@@ -129,9 +129,9 @@ static void FUsbMscRemoveDisk(FUsbDev *dev)
  */
 static void FUsbMscDestory(FUsbDev *dev)
 {
-	FT_ASSERTNONERETURN(dev && dev->controller);
+	FASSERT(dev && dev->controller);
 	FUsb *instance = dev->controller->usb;
-	FT_ASSERTNONERETURN(instance);
+	FASSERT(instance);
 
 	if (NULL != dev->data)
 	{
@@ -199,7 +199,7 @@ static void FUsbMscPoll(FUsbDev *dev);
 
 static int FUsbClearStall(FUsbEndpoint *ep)
 {
-	FT_ASSERTNONERETURN(ep);
+	FASSERT(ep);
 	int ret = FUsbClearFeature(ep->dev, ep->endpoint, FUSB_ENDPOINT_HALT,
 							   FUsbGenerateReqType(FUSB_REQ_HOST_TO_DEVICE, FUSB_REQ_TYPE_STANDARD, FUSB_REQ_RECP_EP));
 
@@ -711,13 +711,13 @@ static int FUsbMscWaitReady(FUsbDev *dev)
  */
 void FUsbMassStorageInit(FUsbDev *dev)
 {
-	FT_ASSERTNONERETURN(dev && dev->configuration);
+	FASSERT(dev && dev->configuration);
 	FUsbConfigurationDescriptor *cd =
 		(FUsbConfigurationDescriptor *)dev->configuration;
-	FT_ASSERTNONERETURN(FUSB_DESC_TYPE_CONFIG == cd->bDescriptorType);
+	FASSERT(FUSB_DESC_TYPE_CONFIG == cd->bDescriptorType);
 	FUsbInterfaceDescriptor *interface =
 		(FUsbInterfaceDescriptor *)(((char *)cd) + cd->bLength);
-	FT_ASSERTNONERETURN(FUSB_DESC_TYPE_INTERFACE == interface->bDescriptorType);
+	FASSERT(FUSB_DESC_TYPE_INTERFACE == interface->bDescriptorType);
 
 	if (FUSB_MASS_STORAGE_DEVICE != interface->bInterfaceClass)
 	{
@@ -755,22 +755,22 @@ void FUsbMassStorageInit(FUsbDev *dev)
    It must still have a bulk endpoint pair and respond to MSC commands. */
 static void FUsbMassStorageForceInit(FUsbDev *dev, u32 quirks)
 {
-	FT_ASSERTNONERETURN(dev && dev->controller);
+	FASSERT(dev && dev->controller);
 	int i;
 	FUsb *instance = dev->controller->usb;
-	FT_ASSERTNONERETURN(instance);
+	FASSERT(instance);
 
 	/* init .data before setting .destroy */
 	dev->data = NULL;
 	dev->destroy = FUsbMscDestory;
 	dev->poll = FUsbMscPoll;
 
-	FT_ASSERTNONERETURN(NULL == dev->data);
+	FASSERT(NULL == dev->data);
 	dev->data = FUSB_ALLOCATE(instance, sizeof(FUsbMassStorage), FUSB_DEFAULT_ALIGN);
 	if (NULL == dev->data)
 	{
 		FUSB_ERROR("Not enough memory for USB MSC device. ");
-		FT_ASSERTNONERETURN(0);
+		FASSERT(0);
 	}
 
 	MSC_INST(dev)->bulk_in = NULL;

@@ -37,7 +37,7 @@
 
 static u32 FXhciGenRounte(FXhci *const xhci, const int hubport, const int hubaddr)
 {
-	FT_ASSERTNONERETURN(xhci);
+	FASSERT(xhci);
 	if (!hubaddr)
 		return 0;
 
@@ -58,7 +58,7 @@ static u32 FXhciGenRounte(FXhci *const xhci, const int hubport, const int hubadd
 
 static int FXhciGetRoothubPort(FXhci *const xhci, const int hubport, const int hubaddr)
 {
-	FT_ASSERTNONERETURN(xhci);
+	FASSERT(xhci);
 	if (!hubaddr)
 		return hubport;
 
@@ -69,7 +69,7 @@ static int FXhciGetTT(FXhci *const xhci, const FUsbSpeed speed,
 					  const int hubport, const int hubaddr,
 					  int *const tt, int *const tt_port)
 {
-	FT_ASSERTNONERETURN(xhci);
+	FASSERT(xhci);
 	if (!hubaddr)
 		return 0;
 
@@ -91,7 +91,7 @@ static int FXhciGetTT(FXhci *const xhci, const FUsbSpeed speed,
 
 static void FXhciReapSlots(FXhci *const xhci, int skip_slot)
 {
-	FT_ASSERTNONERETURN(xhci);
+	FASSERT(xhci);
 	int i;
 	FUsb *instance = xhci->usb;
 
@@ -155,7 +155,7 @@ static FXhciInputCtx *FXhciMakeInputCtx(FXhci *xhci, const size_t ctxsize)
 FUsbDev *FXhciSetAddress(FUsbHc *controller, FUsbSpeed speed, int hubport, int hubaddr)
 {
 	FXhci *const xhci = FXHCI_INST_GET(controller);
-	FT_ASSERTNONERETURN(xhci);
+	FASSERT(xhci);
 	const size_t ctxsize = FXhciGetCtxSize(&xhci->mmio);
 	FXhciDevInfo *di = NULL;
 	FUsbDev *dev = NULL;
@@ -167,7 +167,7 @@ FUsbDev *FXhciSetAddress(FUsbHc *controller, FUsbSpeed speed, int hubport, int h
 
 	if (NULL != tr)
 	{
-		FT_ASSERTNONERETURN(NULL == tr->ring);
+		FASSERT(NULL == tr->ring);
 		tr->ring = FXHCI_ALIGN(xhci, 16, FXHCI_TRANSFER_RING_SIZE * sizeof(FXhciTrb));
 	}
 	
@@ -376,7 +376,7 @@ static size_t FXhciBoundInterval(const FUsbEndpoint *const ep)
 static int FXhciFinishEpConfig(const FUsbEndpoint *const ep, FXhciInputCtx *const ic)
 {
 	FXhci *const xhci = FXHCI_INST_GET(ep->dev->controller);
-	FT_ASSERTNONERETURN(xhci);
+	FASSERT(xhci);
 	FUsb *instance = xhci->usb;
 	const int ep_id = FXhciEpId(ep);
 	FUSB_INFO("ep_id: %d ", ep_id);
@@ -387,7 +387,7 @@ static int FXhciFinishEpConfig(const FUsbEndpoint *const ep, FXhciInputCtx *cons
 	FXhciTransRing *const tr = FUSB_ALLOCATE(instance, sizeof(*tr), FUSB_DEFAULT_ALIGN);
 	if (NULL != tr)
 	{
-		FT_ASSERTNONERETURN(NULL == tr->ring);
+		FASSERT(NULL == tr->ring);
 		tr->ring = FXHCI_ALIGN(xhci, 16, FXHCI_TRANSFER_RING_SIZE * sizeof(FXhciTrb));
 	}
 	
@@ -446,7 +446,7 @@ static int FXhciFinishEpConfig(const FUsbEndpoint *const ep, FXhciInputCtx *cons
 FXhciTransCode FXhciFinishDevConfig(FUsbDev *const dev)
 {
 	FXhci *const xhci = FXHCI_INST_GET(dev->controller);
-	FT_ASSERTNONERETURN(xhci);
+	FASSERT(xhci);
 	FUsb *instance = xhci->usb;
 	int slot_id = dev->address;
 	FXhciDevInfo *const di = &xhci->dev[slot_id];
@@ -536,7 +536,7 @@ _free_return:
 void FXhciDestoryDev(FUsbHc *const controller, const int slot_id)
 {
 	FXhci *const xhci = FXHCI_INST_GET(controller);
-	FT_ASSERTNONERETURN(xhci);
+	FASSERT(xhci);
 	FUsb *instance = xhci->usb;
 
 	if (slot_id <= 0 || slot_id > xhci->max_slots_en)

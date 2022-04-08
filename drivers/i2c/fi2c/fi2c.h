@@ -1,16 +1,26 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-10-20 18:22:37
- * @LastEditTime: 2021-11-09 08:06:26
- * @Description:  This files is for 
+ * FilePath: fi2c.h
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 08:37:04
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 
 
 #ifndef  DRIVERS_I2C_FOOXX_H
@@ -50,16 +60,14 @@ enum
 {
     FI2C_STANDARD_SPEED = 0,
     FI2C_FAST_SPEED,
-    FI2C_HIGH_SPEED,
-
+    
     FI2C_SPEED_MODE_MAX
 };
 
 enum
 {
     FI2C_SPEED_STANDARD_RATE = 100000, /* 100kb/s */
-    FI2C_SPEED_FAST_RATE = 400000,     /* 400kb/s */
-    FI2C_SPEED_HIGH_RATE = 3400000     /* 3.4MB/s */
+    FI2C_SPEED_FAST_RATE = 400000      /* 400kb/s */
 };
 
 enum

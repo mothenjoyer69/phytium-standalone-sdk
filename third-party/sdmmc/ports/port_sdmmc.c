@@ -1,16 +1,26 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-11-25 18:29:14
- * @LastEditTime: 2021-12-06 11:58:16
- * @Description:  This files is for 
+ * FilePath: port_sdmmc.c
+ * Date: 2022-02-10 14:53:44
+ * LastEditTime: 2022-02-25 11:47:44
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 #include <string.h>
 #include <stdlib.h>
 
@@ -49,7 +59,7 @@ int sdmmc_init_memory_pool(void)
 void *sdmmc_align_malloc(size_t want_size, boolean dma_capable)
 {
     void *pv = NULL;
-    FT_ASSERTNONERETURN(FT_COMPONENT_IS_READY == sdmmc_mem_pool.is_ready);
+    FASSERT(FT_COMPONENT_IS_READY == sdmmc_mem_pool.is_ready);
     if (dma_capable)
     {
         if (want_size < SDMMC_DMA_BUF_SIZE) /* 如果分配出的空间需要支持DMA, 至少分配512 */
@@ -72,7 +82,7 @@ void sdmmc_deinit_memory_pool(void)
 
 void sdmmc_align_free(void *pv)
 {
-    FT_ASSERTNONERETURN(FT_COMPONENT_IS_READY == sdmmc_mem_pool.is_ready);
+    FASSERT(FT_COMPONENT_IS_READY == sdmmc_mem_pool.is_ready);
     FMempFree(&sdmmc_mem_pool, pv); /* 释放内存池分配的空间 */
 }
 

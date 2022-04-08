@@ -1,15 +1,26 @@
 /*
- * @[H]:  Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- *  SPDX-License-Identifier: Apache-2.0. 
+ * FilePath: ft_can_calc.c
+ * Date: 2021-07-27 14:42:08
+ * LastEditTime: 2022-02-18 08:28:39
+ * Description:  This files is for 
  * 
- * @Date: 2021-07-27 14:42:08
- * @LastEditTime: 2021-07-28 18:00:24
- * @Description:  Description of file
- * @Modify History: 
- * * * Ver   Who        Date         Changes
- * * ----- ------     --------    --------------------------------------
+ * Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
  */
+
 #include "ft_can.h"
 #include "ft_debug.h"
 #include "ft_assert.h"
@@ -109,8 +120,8 @@ FError FCanCalcBittiming(struct FCanBittiming *bt_p, u32 TimingTagetSelect)
 
     const FCanBittimingConst *btc;
     struct FCanBittiming *bt = bt_p;
-    FT_ASSERTZERONUM(bt_p != NULL);
-    FT_ASSERTZERONUM(TimingTagetSelect <= FCAN_CALC_DATA_TIMING);
+    FASSERT(bt_p != NULL);
+    FASSERT(TimingTagetSelect <= FCAN_CALC_DATA_TIMING);
 
     if (TimingTagetSelect == FCAN_CALC_DATA_TIMING)
     {

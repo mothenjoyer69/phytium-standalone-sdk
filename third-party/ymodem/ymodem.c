@@ -1,16 +1,26 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-11-12 15:18:20
- * @LastEditTime: 2021-11-12 17:02:29
- * @Description:  This files is for 
+ * FilePath: ymodem.c
+ * Date: 2022-02-10 14:53:45
+ * LastEditTime: 2022-02-25 11:48:04
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 #include <string.h>
 #include "ft_assert.h"
 #include "ft_debug.h"
@@ -171,7 +181,7 @@ static void PrepareIntialPacket(uint8_t *p_data, const uint8_t *p_file_name, uin
 
 static void YmodemSend(u8 *p_buf, u16 length)
 {
-    FT_ASSERTVOID(p_buf);
+    FASSERT(p_buf);
     u16 i = 0;
     for (i = 0; i < length; i++)
     {

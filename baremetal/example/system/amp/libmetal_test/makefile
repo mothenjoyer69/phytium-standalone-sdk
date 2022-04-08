@@ -31,6 +31,20 @@ config_amp_d2000_aarch32_core0:
 config_amp_d2000_aarch32_core1:
 	$(MAKE) -C ./core1 build_d2000_aarch32
 
+
+config_amp_ft2004_aarch64_core0:
+	$(MAKE) -C ./core0 build_ft2004_aarch64
+
+config_amp_ft2004_aarch64_core1:
+	$(MAKE) -C ./core1 build_ft2004_aarch64
+
+config_amp_ft2004_aarch32_core0:
+	$(MAKE) -C ./core0 build_ft2004_aarch32
+
+config_amp_ft2004_aarch32_core1:
+	$(MAKE) -C ./core1 build_ft2004_aarch32
+
+
 menuconfig_core0:
 	$(MAKE) -C ./core0 menuconfig
 
@@ -42,3 +56,5 @@ clean: clean_core0 clean_core1
 boot: boot_core0 boot_core1
 config_amp_d2000_aarch64: config_amp_d2000_aarch64_core0 config_amp_d2000_aarch64_core1
 config_amp_d2000_aarch32: config_amp_d2000_aarch32_core0 config_amp_d2000_aarch32_core1
+config_amp_ft2004_aarch64: config_amp_ft2004_aarch64_core0 config_amp_ft2004_aarch64_core1
+config_amp_ft2004_aarch32: config_amp_ft2004_aarch32_core0 config_amp_ft2004_aarch32_core1

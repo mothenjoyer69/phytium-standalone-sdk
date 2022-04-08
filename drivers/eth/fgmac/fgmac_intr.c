@@ -1,16 +1,26 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-10-21 08:12:42
- * @LastEditTime: 2021-11-15 14:24:21
- * @Description:  This files is for 
+ * FilePath: fgmac_intr.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 08:32:01
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 
 /***************************** Include Files *********************************/
 
@@ -44,7 +54,7 @@
  */
 void FGmacInterruptHandler(s32 vector, void *param)
 {
-    FT_ASSERTVOID(param);
+    FASSERT(param);
     (void)vector;
     FGmac *instance_p = (FGmac *)param;
     uintptr base_addr = instance_p->config.base_addr;
@@ -96,7 +106,7 @@ void FGmacInterruptHandler(s32 vector, void *param)
  */
 void FGmacRegisterEvtHandler(FGmac *instance_p, u32 evt, FGmacEvtHandler handler)
 {
-    FT_ASSERTVOID((NULL != instance_p) && (FGMAC_INTR_EVT_NUM > evt));
+    FASSERT((NULL != instance_p) && (FGMAC_INTR_EVT_NUM > evt));
     instance_p->evt_handler[evt] = handler;
 }
 
@@ -112,8 +122,8 @@ void FGmacRegisterEvtHandler(FGmac *instance_p, u32 evt, FGmacEvtHandler handler
  */
 void FGmacSetInterruptMask(FGmac *instance_p, u32 intr_type, u32 mask, boolean enable)
 {
-    FT_ASSERTVOID(instance_p);
-    FT_ASSERTVOID(FGMAC_MAX_INTR_TYPE > intr_type);
+    FASSERT(instance_p);
+    FASSERT(FGMAC_MAX_INTR_TYPE > intr_type);
     u32 cur_mask = FGmacGetInterruptMask(instance_p, intr_type);
     uintptr base_addr = instance_p->config.base_addr;
 
@@ -151,8 +161,8 @@ void FGmacSetInterruptMask(FGmac *instance_p, u32 intr_type, u32 mask, boolean e
  */
 u32 FGmacGetInterruptMask(FGmac *instance_p, u32 intr_type)
 {
-    FT_ASSERTZERONUM(instance_p);
-    FT_ASSERTZERONUM(FGMAC_MAX_INTR_TYPE > intr_type);
+    FASSERT(instance_p);
+    FASSERT(FGMAC_MAX_INTR_TYPE > intr_type);
     u32 mask = 0;
     uintptr base_addr = instance_p->config.base_addr;
 

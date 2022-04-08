@@ -38,14 +38,7 @@
 使能以下配置
 
 - CONFIG_USE_QSPI，使能SPI驱动组件
-- CONFIG_USE_SFUD，选择SFUD协议框架
-- CONFIG_SFUD_CTRL_FQSPI，关联SFUD框架和FQSPI驱动
 - CONFIG_USE_LETTER_SHELL，选择串口shell测试
-
-从以下三个配置中选择一个作为SFUD下NorFlash的读取速度
-- CONFIG_SFUD_QSPI_READ_MODE_READ, SFUD框架下运行普通读
-- CONFIG_SFUD_QSPI_READ_MODE_FAST_READ, SFUD框架下运行快速读
-- CONFIG_SFUD_QSPI_READ_MODE_QUAD_READ, SFUD框架下运行四线读
 
 - 本例子已经提供好具体的编译指令，以下进行介绍：
     1. make 将目录下的工程进行编译
@@ -103,19 +96,27 @@ bootelf -p 0x90100000
 
 - 检测Nor-flash芯片，由于开发板上的spi flash接口上放置了GD25QL256D flash，sfud也会一起检测
 ```
-$ sf probe
+$ qspi probe
 ```
 
 ![检测芯片](./fig/probe.png)
 
-### 2.5 Write and Read
+#### 2.6 read id
 
-- 从0x40000位置写一列字符串，然后读取
+- 读Nor-flash芯片的id厂商信息
 ```
-$ sf write 0x40000 "asjdhasdkj"
-$ sf read 0x40000 0x10
+$ qspi readid
 ```
+![获取信息](./fig/readid.png)
 
+
+### 2.7 Write and Read
+
+- 从指定位置写数据，然后读取
+```
+$ qspi write 0x500000 "24343654"
+$ qspi read 0x500000 0x3
+```
 ![读写](./fig/write_and_read.png)
 
 
@@ -123,8 +124,8 @@ $ sf read 0x40000 0x10
 
 ><font size="1">主要记录使用例程中可能会遇到的问题，给出相应的解决方案</font><br />
 
-由于开发板上的QSPI接口的NorFlash用于固件启动，因此不建议在不了解固件大小的情况下，使用sf erase擦除固件数据；
-严禁使用sf bench擦除全flash，这将导致固件无法正常启动。
+由于开发板上的QSPI接口的NorFlash用于固件启动，因此不建议在不了解固件大小的情况下，使用qspi wr 1写数据，
+因为这可能导致固件无法正常启动。
 
 在使用过程中，建议查阅相关NorFlash的技术手册，了解其读写指令。
 
@@ -133,5 +134,5 @@ $ sf read 0x40000 0x10
 ><font size="1">记录例程的重大修改记录，标明修改发生的版本号 </font><br />
 
 v0.1.1 2021-11-23 合入例程
-
+v0.1.2 2022-03-25 完善例程，主要是修改了读写的测试功能
 

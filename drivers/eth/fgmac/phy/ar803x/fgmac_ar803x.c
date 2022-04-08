@@ -1,16 +1,26 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-10-20 18:03:25
- * @LastEditTime: 2021-11-15 10:55:32
- * @Description:  This files is for 
+ * FilePath: fgmac_ar803x.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 08:31:13
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 
 /***************************** Include Files *********************************/
 
@@ -51,7 +61,7 @@ extern u32 FGmacGetPhyAddr(FGmacPhy *instance_p);
 
 static FError FGmacAr803xReadReg(FGmacPhy *instance_p, u16 reg, u32 *reg_data_p)
 {
-	FT_ASSERTZERONUM(instance_p && reg_data_p);
+	FASSERT(instance_p && reg_data_p);
 	FError ret = FGMAC_SUCCESS;
 
 	ret = FGmacWritePhyReg(instance_p, FGMAC_AR803X_DEBUG_ADDR, reg);
@@ -64,7 +74,7 @@ static FError FGmacAr803xReadReg(FGmacPhy *instance_p, u16 reg, u32 *reg_data_p)
 
 static FError FGmacAr803xMaskReg(FGmacPhy *instance_p, u16 reg, u32 clear, u32 set)
 {
-	FT_ASSERTZERONUM(instance_p);
+	FASSERT(instance_p);
 	FError ret = FGMAC_SUCCESS;
 	u32 val = 0;
 
@@ -81,7 +91,7 @@ static FError FGmacAr803xMaskReg(FGmacPhy *instance_p, u16 reg, u32 clear, u32 s
 
 FError FGmacAr803xDisableHibernate(FGmacPhy *instance_p)
 {
-    FT_ASSERTZERONUM(instance_p);
+    FASSERT(instance_p);
     u32 ret = FGMAC_SUCCESS;
     u32 reg_val = 0;
 

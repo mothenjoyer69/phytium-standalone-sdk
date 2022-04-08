@@ -1,16 +1,26 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-11-11 08:32:34
- * @LastEditTime: 2021-11-15 14:27:40
- * @Description:  This files is for 
+ * FilePath: fgmac_recv_example.c
+ * Date: 2022-02-10 14:53:41
+ * LastEditTime: 2022-02-17 17:40:14
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 
 #include <string.h>
 #include "parameters.h"
@@ -48,7 +58,7 @@ void EthLinkInternalProbe(uintptr base_addr);
 
 static void EthLinkPhyStatusChecker(void *param)
 {
-    FT_ASSERTVOID(param != NULL);
+    FASSERT(param != NULL);
     FGmac *instance_p = (FGmac *)param;
     uintptr base_addr = instance_p->config.base_addr;
 
@@ -68,7 +78,7 @@ static void EthLinkPhyStatusChecker(void *param)
 
 static void EthLinkDmaErrChecker(void *param)
 {
-    FT_ASSERTVOID(param != NULL);
+    FASSERT(param != NULL);
     FGmac *instance_p = (FGmac *)param;
     uintptr base_addr = instance_p->config.base_addr;
 
@@ -130,7 +140,7 @@ static void EthLinkDmaErrChecker(void *param)
 
 void EthLinkStatusChecker(void *param)
 {
-    FT_ASSERTVOID(param);
+    FASSERT(param);
     FGmac *instance_p = (FGmac *)param;
     uintptr base_addr = instance_p->config.base_addr;
     u32 status = FGMAC_READ_REG32(base_addr, FGMAC_MAC_PHY_STATUS);
@@ -169,7 +179,7 @@ void EthLinkStatusChecker(void *param)
 
 static void EthLinkRecvDoneCallback(void *param)
 {
-    FT_ASSERTVOID(param);
+    FASSERT(param);
     FGmac *instance_p = (FGmac *)param;
 
     if (TRUE == rx_data_flag)
@@ -184,7 +194,7 @@ static void EthLinkRecvDoneCallback(void *param)
 
 static void EthLinkTransDoneCallback(void *param)
 {
-    FT_ASSERTVOID(param);
+    FASSERT(param);
     FGmac *instance_p = (FGmac *)param;
 
     FGmacResumeDmaSend(instance_p->config.base_addr);

@@ -33,15 +33,15 @@ static const struct ArmMmuRegion mmu_ranges[] =
 
         MMU_REGION_FLAT_ENTRY("DEVICE_REGION",
                               0x00, 0x40000000,
-                              MT_DEVICE_nGnRE | MT_P_RW_U_RW | MT_NS),
+                              MT_DEVICE_NGNRE | MT_P_RW_U_RW | MT_NS),
 
         MMU_REGION_FLAT_ENTRY("PCIE_CONFIG_REGION",
                               0x40000000, 0x10000000,
-                              MT_DEVICE_nGnRnE | MT_RW | MT_NS),
+                              MT_DEVICE_NGNRNE | MT_RW | MT_NS),
 
         MMU_REGION_FLAT_ENTRY("PCIE_REGION",
                               0x50000000, 0x30000000,
-                              MT_DEVICE_nGnRE | MT_RW | MT_NS),
+                              MT_DEVICE_NGNRE | MT_RW | MT_NS),
 
         MMU_REGION_FLAT_ENTRY("DDR_RAM1_REGION",
                               0x80000000, CONFIG_ROM_START_UP_ADDR - 0x80000000,
@@ -57,7 +57,7 @@ static const struct ArmMmuRegion mmu_ranges[] =
 
         MMU_REGION_FLAT_ENTRY("PCIE_REGION",
                               0x1000000000, 0x1000000000,
-                              MT_DEVICE_nGnRE | MT_RW | MT_NS),
+                              MT_DEVICE_NGNRE | MT_RW | MT_NS),
 
         MMU_REGION_FLAT_ENTRY("DDR_REGION",
                               0x2000000000, 0x2000000000,
@@ -74,11 +74,11 @@ const struct ArmMmuConfig mmu_config = {
 
 #else
 
-#define DDR_MEM (SHARED | AP_RW | DOMAIN0 | MEMWBWA | DESC_SEC)
+#define DDR_MEM NORMAL_MEM
 
 struct mem_desc platform_mem_desc[] = {
     {0x80000000,
-     0x80000000 + 0x7f000000,
+     0xFFFFFFFF,
      0x80000000,
      DDR_MEM},
     {0, //< QSPI
@@ -164,7 +164,7 @@ u32 ArmGicCpuMaskToAffval(u32 *cpu_mask, u32 *cluster_id, u32 *target_list)
     else if(*cpu_mask & 0x30)
     {
         *cluster_id = 0x200;
-        if ((*cpu_mask & 0x30) == 0x3)
+        if ((*cpu_mask & 0x30) == 0x30)
         {
             *target_list = 3;
         }
@@ -181,7 +181,7 @@ u32 ArmGicCpuMaskToAffval(u32 *cpu_mask, u32 *cluster_id, u32 *target_list)
     else if(*cpu_mask & 0xc0)
     {
         *cluster_id = 0x300;
-        if ((*cpu_mask & 0xc0) == 0xc)
+        if ((*cpu_mask & 0xc0) == 0xc0)
         {
             *target_list = 3;
         }

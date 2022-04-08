@@ -1,6 +1,6 @@
 # Phytium-Standalone-SDK
 
-**v0.1.16** [ReleaseNote](./doc/ChangeLog.md)
+**v0.1.17** [ReleaseNote](./doc/ChangeLog.md)
 
 ## 1. 项目概要
 
@@ -71,8 +71,7 @@
 ├── scripts
 ├── standalone.mk
 ├── third-party
-│   ├── letter-shell-3.1
-│   └── yaffs2            --> 第三方库
+│   └── letter-shell-3.1  --> 第三方库            
 ├── tools
 └── uninstall.py          --> 卸载脚本
 ```
@@ -137,9 +136,8 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 | UART (PrimeCell PL011)         | FT2000/4<br>E2000<br>D2000 |                     | usart/pl011_uart     |
 | 10/100/1000MB-ETHERNET         | FT2000/4<br>D2000          | E2000               | eth/f_gmac           |
 | CAN                            | FT2000/4                   | E2000               | can/ft_can           |
-| GPIO                           | FT2000/4<br>E2000<br>D2000 |                     | gpio/f_gpio          |
+| GPIO                           | FT2000/4<br>E2000<br>D2000 |                     | gpio/fgpio           |
 | I2C                            | FT2000/4<br>D2000          | E2000               | i2c/fi2c             |
-| IOMUX                          | FT2000/4<br>D2000          |                     | iomux/f_iomux        |
 | QSPI (Nor Flash)               | FT2000/4<br>D2000          | E2000               | qspi/fqspi           |
 | SPI                            | FT2000/4<br>D2000          | E2000               | spi/fspim            |
 | TIMER & TACHO                  | E2000                      |                     | timer/hw_timer_tacho |
@@ -163,31 +161,46 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 | Tlsf                           | FT2000/4<br>D2000          |                     | tlsf-3.1.0           |
 | Fatfs (RAM/Sd)                 | FT2000/4<br>D2000          |                     | fatfs-0.1.3          |
 | Ymodem                         | FT2000/4<br>D2000          |                     |                      |
+| OpenAMP                        | FT2000/4<br>D2000          |                     | openAmp-2021.10.0    |
+
 ---
 
 ## 4. API指南
 
-### 4.1 [FI2C](./doc/reference/driver/fi2c.md)
+### 4.1 DRIVERS
 
-### 4.2 [FPL011](./doc/reference/driver/fpl011.md)
+#### 4.1.1 [FI2C](./doc/reference/driver/fi2c.md)
 
-### 4.3 [FRTC](./doc/reference/driver/frtc.md)
+#### 4.1.2 [FPL011](./doc/reference/driver/fpl011.md)
 
-### 4.4 [FWDT](./doc/reference/driver/fwdt.md)
+#### 4.1.3 [FRTC](./doc/reference/driver/frtc.md)
 
-### 4.5 [FSPIM](./doc/reference/driver/fspim.md)
+#### 4.1.4 [FWDT](./doc/reference/driver/fwdt.md)
 
-### 4.6 [FQSPI](./doc/reference/driver/fqspi.md)
+#### 4.1.5 [FSPIM](./doc/reference/driver/fspim.md)
 
-### 4.7 [FSDMMC](./doc/reference/driver/fsdmmc.md)
+#### 4.1.6 [FQSPI](./doc/reference/driver/fqspi.md)
 
-### 4.8 [FMEMORY_POOL](./doc/reference/sdk/fmemory_pool.md)
+#### 4.1.7 [FSDMMC](./doc/reference/driver/fsdmmc.md)
 
-### 4.9 [FSATA](./doc/reference/driver/fsata.md)
+#### 4.1.8 [FSATA](./doc/reference/driver/fsata.md)
 
-### 4.10 [FPCIE](./doc/reference/driver/fpcie.md)
+#### 4.1.9 [FPCIE](./doc/reference/driver/fpcie.md)
 
-### 4.11 [FUSB](./doc/reference/driver/fusb.md)
+#### 4.1.10 [FUSB](./doc/reference/driver/fusb.md)
+
+#### 4.1.11 [FGPIO](./doc/reference/driver/fgpio.md)
+
+
+### 4.2 MEMORY
+#### 4.2.1 [FMEMORY_POOL](./doc/reference/sdk/fmemory_pool.md)
+
+### 4.3 CPU
+
+#### 4.3.1 [MMU](./doc/reference/processor/mmu.md)
+
+#### 4.3.2 [FPINCTRL](./doc/reference/sdk/fpinctrl.md)
+
 ---
 
 ## 5. 贡献方法

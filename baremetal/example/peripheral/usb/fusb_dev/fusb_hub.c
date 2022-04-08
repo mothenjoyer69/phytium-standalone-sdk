@@ -78,7 +78,7 @@
  */
 static FUsbEndpoint *FUsbHubIntrEp(FUsbDev *const dev)
 {
-	FT_ASSERTNONERETURN(dev);
+	FASSERT(dev);
 	int i;
 
 	for (i = 0; i < dev->num_endp; ++i)
@@ -100,7 +100,7 @@ static FUsbEndpoint *FUsbHubIntrEp(FUsbDev *const dev)
  */
 static FUsbTransCode FUsbHubPortStatusChange(FUsbDev *const dev, const int port)
 {
-	FT_ASSERTNONERETURN(dev);
+	FASSERT(dev);
 	unsigned short buf[FUSB_HUB_PORT_BUF_LEN]; /* Hub Status and Change Status */
 	FUsbTransCode ret = FUsbGetStatus(dev, port, DR_PORT, sizeof(buf), buf);
 
@@ -125,7 +125,7 @@ static FUsbTransCode FUsbHubPortStatusChange(FUsbDev *const dev, const int port)
  */
 static FUsbTransCode FUsbHubPortConnected(FUsbDev *const dev, const int port)
 {
-	FT_ASSERTNONERETURN(dev);
+	FASSERT(dev);
 	unsigned short buf[FUSB_HUB_PORT_BUF_LEN]; /* Hub Status and Change Status */
 	FUsbTransCode ret = FUsbGetStatus(dev, port, DR_PORT, sizeof(buf), buf);
 
@@ -146,7 +146,7 @@ static FUsbTransCode FUsbHubPortConnected(FUsbDev *const dev, const int port)
  */
 static FUsbTransCode FUsbHubPortInReset(FUsbDev *const dev, const int port)
 {
-	FT_ASSERTNONERETURN(dev);
+	FASSERT(dev);
 	unsigned short buf[FUSB_HUB_PORT_BUF_LEN]; /* Hub Status and Change Status */
 	FUsbTransCode ret = FUsbGetStatus(dev, port, DR_PORT, sizeof(buf), buf);
 
@@ -165,7 +165,7 @@ static FUsbTransCode FUsbHubPortInReset(FUsbDev *const dev, const int port)
  */
 static FUsbTransCode FUsbHubPortEnabled(FUsbDev *const dev, const int port)
 {
-	FT_ASSERTNONERETURN(dev);
+	FASSERT(dev);
 	unsigned short buf[FUSB_HUB_PORT_BUF_LEN]; /* Hub Status and Change Status */
 	FUsbTransCode ret = FUsbGetStatus(dev, port, DR_PORT, sizeof(buf), buf);
 
@@ -184,7 +184,7 @@ static FUsbTransCode FUsbHubPortEnabled(FUsbDev *const dev, const int port)
  */
 static FUsbSpeed FUsbHubPortSpeed(FUsbDev *const dev, const int port)
 {
-	FT_ASSERTNONERETURN(dev);
+	FASSERT(dev);
 	unsigned short buf[FUSB_HUB_PORT_BUF_LEN]; /* Hub Status and Change Status */
 	FUsbTransCode ret = FUsbGetStatus(dev, port, DR_PORT, sizeof(buf), buf);
 	int speed;
@@ -218,7 +218,7 @@ static FUsbSpeed FUsbHubPortSpeed(FUsbDev *const dev, const int port)
  */
 static FUsbTransCode FUsbHubEnablePort(FUsbDev *const dev, const int port)
 {
-	FT_ASSERTNONERETURN(dev);
+	FASSERT(dev);
 	return FUsbSetFeature(dev, port, FUSB_HUB_SEL_PORT_POWER, DR_PORT);
 }
 
@@ -231,13 +231,13 @@ static FUsbTransCode FUsbHubEnablePort(FUsbDev *const dev, const int port)
  */
 static FUsbTransCode FUsbHubStartPortReset(FUsbDev *const dev, const int port)
 {
-	FT_ASSERTNONERETURN(dev);
+	FASSERT(dev);
 	return FUsbSetFeature(dev, port, FUSB_HUB_SEL_PORT_RESET, DR_PORT);
 }
 
 static void FUsbHubSetHubDepth(FUsbDev *const dev)
 {
-	FT_ASSERTNONERETURN(dev);
+	FASSERT(dev);
 	FUsbDevReq dr = 
 	{
 		.bmRequestType = FUsbGenerateReqType(FUSB_REQ_HOST_TO_DEVICE,
@@ -249,10 +249,10 @@ static void FUsbHubSetHubDepth(FUsbDev *const dev)
 	};
 	FUsbDev *parent = dev;
 
-	FT_ASSERTNONERETURN(dev->controller);
+	FASSERT(dev->controller);
 	while (parent->hub > 0)
 	{
-		FT_ASSERTNONERETURN(dev->controller->devices[parent->hub]);
+		FASSERT(dev->controller->devices[parent->hub]);
 		parent = dev->controller->devices[parent->hub];
 		dr.wValue++;
 	}
@@ -285,7 +285,7 @@ static const FUsbGenericHubOps FUSB_HUB_OPS =
    bits. Some broken hubs don't set CSC if already connected during reset. */
 static void FUsbHubPortInit(FUsbDev *const dev, const int port)
 {
-	FT_ASSERTNONERETURN(dev);
+	FASSERT(dev);
 	unsigned short buf[FUSB_HUB_PORT_BUF_LEN]; /* Hub Status and Change Status */
 	FUsbTransCode ret = FUsbGetStatus(dev, port, DR_PORT, sizeof(buf), buf);
 	
@@ -313,7 +313,7 @@ static void FUsbHubPortInit(FUsbDev *const dev, const int port)
  */
 static FUsbTransCode FUsbHubHandlePortChange(FUsbDev *const dev, const int port)
 {
-	FT_ASSERTNONERETURN(dev);
+	FASSERT(dev);
 	static const struct
 	{
 		unsigned short change_bit;
@@ -374,7 +374,7 @@ static FUsbTransCode FUsbHubHandlePortChange(FUsbDev *const dev, const int port)
  */
 static void FUsbHubPoll(FUsbDev *const dev)
 {
-	FT_ASSERTNONERETURN(dev);
+	FASSERT(dev);
 	int port, i;
 	u8 buf[32] = {0};
 	const u8 *ibuf;
@@ -410,9 +410,9 @@ static void FUsbHubPoll(FUsbDev *const dev)
  */
 static void FUsbHubDestory(FUsbDev *const dev)
 {
-	FT_ASSERTNONERETURN(dev);
+	FASSERT(dev);
 	FUsbEndpoint *const intr_ep = FUsbHubIntrEp(dev);
-	FT_ASSERTNONERETURN(intr_ep); /* interrupt ep must exists */
+	FASSERT(intr_ep); /* interrupt ep must exists */
 	dev->controller->destroy_intr_queue(intr_ep, FUSB_GEN_HUB_GET(dev)->data);
 	FUsbGenericHubDestory(dev);
 }
@@ -425,7 +425,7 @@ static void FUsbHubDestory(FUsbDev *const dev)
  */
 void FUsbHubInit(FUsbDev *dev)
 {
-	FT_ASSERTNONERETURN(dev);
+	FASSERT(dev);
 	FUsbEndpoint *const intr_ep = FUsbHubIntrEp(dev); /* get the first intrrupt ep found */
 	if (NULL == intr_ep)
 	{
@@ -433,7 +433,7 @@ void FUsbHubInit(FUsbDev *dev)
 		return;
 	}
 
-	FT_ASSERTNONERETURN(dev->controller);
+	FASSERT(dev->controller);
 
 	/* Get number of ports from hub descriptor */
 	int type = FUsbIsSuperSpeed(dev->speed) ? FUSB_DESC_TYPE_SUPER_SPEED_HUB : FUSB_DESC_TYPE_HUB; /* similar enough */

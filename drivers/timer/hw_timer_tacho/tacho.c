@@ -1,16 +1,26 @@
 /*
- * Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-07-14 18:25:15
- * @LastEditTime: 2021-08-03 18:43:06
- * @Description:  This files is for 
+ * FilePath: tacho.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 09:08:52
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 #include "ft_assert.h"
 #include "kernel.h"
 #include "fsleep.h"
@@ -21,7 +31,7 @@ extern u32 TimerEnableIntr(TimerTachoCtrl *pCtrl);
 extern void TimerDisableIntr(TimerTachoCtrl *pCtrl);
 u32 TachoInit(TimerTachoCtrl *pCtrl, const TimerTachoConfig *pConfig)
 {
-    FT_ASSERTZERONUM(pCtrl && pConfig);
+    FASSERT(pCtrl && pConfig);
 
     u32 RegVal = 0;
     u32 Ret = TIMER_SUCCESS;
@@ -160,7 +170,7 @@ u32 TachoGetCaptureCnt(TimerTachoCtrl *pCtrl)
 
 u32 TimerSwithMode(TimerTachoCtrl *pCtrl, TimerTachoConfig *pNewConfig)
 {
-    FT_ASSERTZERONUM(pCtrl && pNewConfig);
+    FASSERT(pCtrl && pNewConfig);
     
     u32 Ret;
     

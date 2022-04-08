@@ -52,14 +52,14 @@ typedef struct
 /***************** Macros (Inline Functions) Definitions *********************/
 static uintptr FUsbGetPcieBarAddr(const FUsb *instance, u32 pcie_dev_idx)
 {
-    FT_ASSERTNONERETURN(instance && instance->pcie_info[pcie_dev_idx]);
+    FASSERT(instance && instance->pcie_info[pcie_dev_idx]);
     const FUsbPcieInfo *pcie_info = (const FUsbPcieInfo *)instance->pcie_info[pcie_dev_idx];
     return pcie_info->bar_addr;
 }
 
 static void FUsbSetPcieBus(FUsb *instance, FPcie *pcie, FUsbPcieInfo *pcie_info, u32 pcie_dev_num)
 {
-    FT_ASSERTNONERETURN(instance && pcie && pcie_info);
+    FASSERT(instance && pcie && pcie_info);
     u32 loop;
 
     instance->pcie_instance = pcie;

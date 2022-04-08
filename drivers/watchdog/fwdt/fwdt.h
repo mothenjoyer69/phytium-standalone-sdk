@@ -1,18 +1,28 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-8-26 10:27:00
- * @LastEditTime: 2021-11-05 11:23:43
- * @Description:  This files is for wdt ctrl function definition
+ * FilePath: fwdt.h
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 09:24:34
+ * Description:  This files is for wdt ctrl function definition
  * 
- * @Modify History: 
- *  Ver   Who         Date         Changes
- * ----- ------      --------    --------------------------------------
+ * Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
  * 1.0   Wangxiaodong 2021/8/26   init
  * 1.1   Wangxiaodong 2021/11/5    restruct
  */
+
 #ifndef BSP_DRIVERS_FWDT_H
 #define BSP_DRIVERS_FWDT_H
 
@@ -29,48 +39,64 @@ extern "C"
 
 typedef struct
 {
-    u32 instance_id;/* wdt id */
-    uintptr refresh_base_addr;/* wdt更新寄存器基地址 */
-    uintptr control_base_addr;/* wdt控制寄存器基地址 */
-    u32 irq_num;/* wdt中断号 */
-    u32 irq_prority;/* wdt中断优先级 */
-    const char *instance_name;/* instance name */
-}FWdtConfig;/* wdt配置 */
+    u16 version;    /* wdt version */
+    u8 continuation_code;/* JEP106 continuation code of the implementer */
+    u8 identity_code;   /* JEP106 identity code of the implementer */
+}FWdtIdentifier;/* wdt Identifier*/
 
 typedef struct
 {
-    FWdtConfig config;/* wdt配置 */
-    u32 is_ready;/* wdt初始化完成标志 */
+    u32 instance_id;/* wdt id */
+    uintptr refresh_base_addr;/* wdt refresh base addr */
+    uintptr control_base_addr;/* wdt control base addr */
+    u32 irq_num;    /* wdt ir num */
+    u32 irq_prority;/* wdt irq priority */
+    const char *instance_name;/* instance name */
+}FWdtConfig;/* wdt config */
+
+typedef struct
+{
+    FWdtConfig config;  /* wdt config */
+    u32 is_ready;   /* wdt initialize the complete flag */
 }FWdtCtrl;
 
-#define FWDT_SUCCESS          FT_SUCCESS  
-#define FWDT_ERR_INVAL_PARM   FT_MAKE_ERRCODE(ErrModBsp, ErrBspWdt, BIT(1))
-
-#define FWDT_DEBUG_TAG "WDT"
-#define FWDT_ERROR(format, ...)   FT_DEBUG_PRINT_E(FWDT_DEBUG_TAG, format, ##__VA_ARGS__)
-#define FWDT_INFO(format, ...) FT_DEBUG_PRINT_I(FWDT_DEBUG_TAG, format, ##__VA_ARGS__)
-#define FWDT_DEBUG(format, ...) FT_DEBUG_PRINT_D(FWDT_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FWDT_SUCCESS           FT_SUCCESS  
+#define FWDT_ERR_INVAL_PARM    FT_MAKE_ERRCODE(ErrModBsp, ErrBspWdt, BIT(1))
+#define FWDT_NOT_READY         FT_MAKE_ERRCODE(ErrModBsp, ErrBspWdt, BIT(2))
+#define FWDT_NOT_SUPPORT       FT_MAKE_ERRCODE(ErrModBsp, ErrBspWdt, BIT(3))
+#define FWDT_TIMEOUT           FT_MAKE_ERRCODE(ErrModBsp, ErrBspWdt, BIT(4))
 
 typedef void (* FWdtIntHandler)(s32 vector, void *param);
 
 /* set wdt timeout interrupt handler*/
-u32 FWdtSetupInterrupt(FWdtCtrl *pctrl, FWdtIntHandler wdt_handler);
+FError FWdtSetupInterrupt(FWdtCtrl *pctrl, FWdtIntHandler wdt_handler);
 
-/* wdt config init */
+/* mask wdt timeout interrupt */
+FError FWdtMaskInterrupt(FWdtCtrl *pctrl);
+
+/* get wdt default configs */
 const FWdtConfig *FWdtLookupConfig(u32 instance_id);
 
-/* set wdt timeout value*/
-u32 FWdtSetTimeout(FWdtCtrl *pCtrl, u32 timeout);
+/* wdt config init */
+FError FWdtCfgInitialize(FWdtCtrl *pctrl, const FWdtConfig *input_config_p);
 
-/* feed the wdt */
-u32 FWdtRefresh(FWdtCtrl *pCtrl);
+/* wdt config deinit */
+void FWdtDeInitialize(FWdtCtrl *pctrl);
+
+/* set wdt timeout value*/
+FError FWdtSetTimeout(FWdtCtrl *pCtrl, u32 timeout);
+
+/* fresh the wdt */
+FError FWdtRefresh(FWdtCtrl *pCtrl);
 
 /* start wdt*/
-u32 FWdtStart(FWdtCtrl *pCtrl);
+FError FWdtStart(FWdtCtrl *pCtrl);
 
 /* stop wdt*/
-u32 FWdtStop(FWdtCtrl *pCtrl);
+FError FWdtStop(FWdtCtrl *pCtrl);
 
+/* read wdt w_iidr register*/
+FError FWdtReadFWdtReadWIIDR(FWdtCtrl *pctrl, FWdtIdentifier *wdt_identify);
 
 #ifdef __cplusplus
 }

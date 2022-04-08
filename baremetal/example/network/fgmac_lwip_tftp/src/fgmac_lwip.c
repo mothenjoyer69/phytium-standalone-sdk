@@ -1,16 +1,26 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-11-12 15:05:16
- * @LastEditTime: 2021-11-12 16:40:32
- * @Description:  This files is for 
+ * FilePath: fgmac_lwip.c
+ * Date: 2022-02-10 14:53:41
+ * LastEditTime: 2022-02-17 17:39:04
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 #include <string.h>
 #include <stdio.h>
 #include "ft_debug.h"
@@ -47,7 +57,7 @@ static ip4_addr_t gateway_addr;
 static boolean setup_done = FALSE;
 int FGmacLwipSetup(const char *ip, const char *netmask, const char *gateway, int exit_time)
 {
-    FT_ASSERTZERONUM(ip && netmask && gateway);
+    FASSERT(ip && netmask && gateway);
 
     memset(&ip_addr, 0 ,sizeof(ip_addr));
     memset(&netmask_addr, 0 ,sizeof(netmask_addr));

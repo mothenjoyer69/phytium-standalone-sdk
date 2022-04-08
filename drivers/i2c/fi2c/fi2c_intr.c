@@ -1,16 +1,26 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-10-29 14:31:03
- * @LastEditTime: 2021-11-03 18:13:33
- * @Description:  This files is for 
+ * FilePath: fi2c_intr.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 08:36:38
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 /***************************** Include Files *********************************/
 #include <string.h>
 #include "ft_io.h"
@@ -34,8 +44,8 @@
 /************************** Function Prototypes ******************************/
 static inline void FI2cMasterCallEvtHandler(FI2c *instance_p, u32 evt, void *para)
 {
-    FT_ASSERTVOID(instance_p);
-    FT_ASSERTVOID(evt < FI2C_MASTER_INTR_EVT_NUM);
+    FASSERT(instance_p);
+    FASSERT(evt < FI2C_MASTER_INTR_EVT_NUM);
 
     if (instance_p->master_evt_handlers[evt])
     {
@@ -45,9 +55,9 @@ static inline void FI2cMasterCallEvtHandler(FI2c *instance_p, u32 evt, void *par
 
 static inline void FI2cSlaveCallEvtHandler(FI2c *instance_p, u32 evt, void *para)
 {
-    FT_ASSERTVOID(instance_p);
-    FT_ASSERTVOID(evt < FI2C_SLAVE_INTR_EVT_NUM);
-    FT_ASSERTVOID(para);
+    FASSERT(instance_p);
+    FASSERT(evt < FI2C_SLAVE_INTR_EVT_NUM);
+    FASSERT(para);
 
     if (instance_p->slave_evt_handlers[evt])
     {
@@ -60,7 +70,7 @@ static inline void FI2cSlaveCallEvtHandler(FI2c *instance_p, u32 evt, void *para
 /*****************************************************************************/
 static void FI2cStubHandler(void *instance_p, void *param)
 {
-    FT_ASSERTVOID(instance_p);
+    FASSERT(instance_p);
     FI2c *instance = (FI2c *)(instance_p);
     uintptr base_addr = instance->config.base_addr;
 
@@ -78,7 +88,7 @@ static void FI2cStubHandler(void *instance_p, void *param)
  */
 static void FI2cMasterIntrHandler(s32 vector, void *param)
 {
-    FT_ASSERTVOID(param);
+    FASSERT(param);
     FI2c *instance_p = (FI2c *)param;
     uintptr base_addr = instance_p->config.base_addr;
     u32 last_err = 0;
@@ -87,7 +97,7 @@ static void FI2cMasterIntrHandler(s32 vector, void *param)
     u32 enabled = FI2C_READ_REG32(base_addr, FI2C_ENABLE_OFFSET);
     u32 val = 0;
 
-    FT_ASSERTVOID(FI2C_MASTER == instance_p->config.work_mode);
+    FASSERT(FI2C_MASTER == instance_p->config.work_mode);
 
     if (!(enabled & FI2C_IC_ENABLE) || !(raw_stat & ~FI2C_INTR_ACTIVITY))
     {
@@ -128,7 +138,7 @@ static void FI2cMasterIntrHandler(s32 vector, void *param)
  */
 void FI2cMasterRegisterIntrruptHandler(FI2c *instance_p, u32 evt, FI2cEvtHandler handler)
 {
-    FT_ASSERTVOID(instance_p && evt < FI2C_MASTER_INTR_EVT_NUM);
+    FASSERT(instance_p && evt < FI2C_MASTER_INTR_EVT_NUM);
     instance_p->master_evt_handlers[evt] = handler;
 }
 
@@ -140,7 +150,7 @@ void FI2cMasterRegisterIntrruptHandler(FI2c *instance_p, u32 evt, FI2cEvtHandler
  */
 FError FI2cMasterSetupIntrrupt(FI2c *instance_p)
 {
-    FT_ASSERTZERONUM(instance_p);
+    FASSERT(instance_p);
     FI2cConfig *config_p = &instance_p->config;
     uintptr base_addr = config_p->base_addr;
     u32 evt;
@@ -194,7 +204,7 @@ FError FI2cMasterSetupIntrrupt(FI2c *instance_p)
  */
 static void FI2cSlaveIntrHandler(s32 vector, void *param)
 {
-    FT_ASSERTVOID(param);
+    FASSERT(param);
     FI2c *instance_p = (FI2c *)param;
     uintptr base_addr = instance_p->config.base_addr;
     u32 last_err = 0;
@@ -206,7 +216,7 @@ static void FI2cSlaveIntrHandler(s32 vector, void *param)
     u8 val = 0;
     u32 reg_val;
 
-    FT_ASSERTVOID(FI2C_SLAVE == instance_p->config.work_mode);
+    FASSERT(FI2C_SLAVE == instance_p->config.work_mode);
 
     if (!(enabled & FI2C_IC_ENABLE) || !(raw_stat & ~FI2C_INTR_ACTIVITY))
     {
@@ -276,7 +286,7 @@ static void FI2cSlaveIntrHandler(s32 vector, void *param)
  */
 void FI2cSlaveRegisterIntrruptHandler(FI2c *instance_p, u32 evt, FI2cEvtHandler handler)
 {
-    FT_ASSERTVOID(instance_p && evt < FI2C_SLAVE_INTR_EVT_NUM);
+    FASSERT(instance_p && evt < FI2C_SLAVE_INTR_EVT_NUM);
     instance_p->slave_evt_handlers[evt] = handler;
 }
 
@@ -288,7 +298,7 @@ void FI2cSlaveRegisterIntrruptHandler(FI2c *instance_p, u32 evt, FI2cEvtHandler 
  */
 FError FI2cSlaveSetupIntrrupt(FI2c *instance_p)
 {
-    FT_ASSERTZERONUM(instance_p);
+    FASSERT(instance_p);
     FI2cConfig *config_p = &instance_p->config;
     uintptr base_addr = config_p->base_addr;
     u32 evt;

@@ -1,14 +1,24 @@
 /*
- * @[H]:  Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- *  SPDX-License-Identifier: Apache-2.0. 
+ * FilePath: sys_init.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-17 17:56:09
+ * Description:  This files is for 
  * 
- * @Date: 2021-08-31 08:10:49
- * @LastEditTime: 2021-11-29 16:01:53
- * @Description:  Description of file
- * @Modify History: 
- * * * Ver   Who        Date         Changes
- * * ----- ------     --------    --------------------------------------
+ * Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
  */
 
 #include "sys_init.h"
@@ -17,7 +27,8 @@
 #include "interrupt.h"
 #include "ft_types.h"
 #include "parameters.h"
-#include "_cpu.h"
+#include "cpu_info.h"
+#include "mmu.h"
 
 #include "common.h"
 #define METAL_INTERNAL
@@ -57,10 +68,15 @@ static struct metal_device metal_dev_table[] = {
 		.regions = {
 			{
 				.virt = (void *)SHM_BASE_ADDR,
-				.physmap = &metal_phys[1],
+				.physmap = &metal_phys[0],
 				.size = 0x1000000,
 				.page_shift = DEFAULT_PAGE_SHIFT,
 				.page_mask = DEFAULT_PAGE_MASK,
+#ifdef __aarch64__
+				.mem_flags = MT_NORMAL_NC|MT_P_RW_U_RW,
+#else
+				.mem_flags = MT_NORMAL_NC|MT_P_RW_U_RW ,
+#endif
 				.ops = {NULL},
 			}},
 		.node = {NULL},

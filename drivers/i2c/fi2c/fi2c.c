@@ -1,16 +1,26 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-10-20 18:03:25
- * @LastEditTime: 2021-10-29 15:11:10
- * @Description:  This files is for 
+ * FilePath: fi2c.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 08:36:58
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 
 /***************************** Include Files *********************************/
 #include <string.h>
@@ -64,7 +74,7 @@ static const char *FI2C_ERROR_CODE_MSG[FI2C_NUM_OF_ERR_CODE] =
  */   
 FError FI2cCfgInitialize(FI2c *instance_p, const FI2cConfig *input_config_p)
 {
-    FT_ASSERTZERONUM(instance_p && input_config_p);
+    FASSERT(instance_p && input_config_p);
 
 	FError ret = FI2C_SUCCESS;
 
@@ -108,7 +118,7 @@ FError FI2cCfgInitialize(FI2c *instance_p, const FI2cConfig *input_config_p)
  */
 void FI2cDeInitialize(FI2c *instance_p)
 {
-	FT_ASSERTNONERETURN(instance_p);
+	FASSERT(instance_p);
 	instance_p->is_ready = 0;
 
 	memset(instance_p, 0, sizeof(*instance_p));
@@ -122,7 +132,7 @@ void FI2cDeInitialize(FI2c *instance_p)
  */
 static FError FI2cReset(FI2c *instance_p)
 {
-	FT_ASSERTZERONUM(instance_p);
+	FASSERT(instance_p);
 
 	FError ret = FI2C_SUCCESS;
 	FI2cConfig *config_p = &instance_p->config;

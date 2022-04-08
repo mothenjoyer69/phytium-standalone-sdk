@@ -56,7 +56,7 @@ int FPcieEpSetBar(FPcie *instance_p, u32 peu_num, u32 bar_num, u64 bar_mem_addr,
     u32 addr0, addr1, reg, cfg, b, aperture, ctrl;
     u64 sz;
     uintptr_t base_addr;
-    FT_ASSERTZERONUM(instance_p != NULL);
+    FASSERT(instance_p != NULL);
     base_addr = *(uintptr_t *)(&instance_p->config.control_c0_address + peu_num);
 
     /* BAR size is 2^(aperture + 7) */
@@ -169,7 +169,7 @@ int FPcieEpMapAddr(FPcie *instance_p, u32 peu_num, u64 phy_addr, u64 pcie_addr, 
     uintptr_t config_address;
     uintptr_t control_address;
 
-    FT_ASSERTNONVOID(instance_p != NULL);
+    FASSERT(instance_p != NULL);
 
     if (peu_num < FPCIE_PEU1_C0)
     {

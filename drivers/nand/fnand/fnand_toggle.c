@@ -1,11 +1,26 @@
 /*
- * @Author: your name
- * @Date: 2021-09-14 11:18:32
- * @LastEditTime: 2021-10-08 14:05:33
- * @LastEditors: Please set LastEditors
- * @Description: In User Settings Edit
- * @FilePath: \phytium-standalone-sdk\drivers\nand\fnand\fnand_toggle.c
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
+ * 
+ * FilePath: fnand_toggle.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 08:57:01
+ * Description:  This files is for 
+ * 
+ * Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
  */
+
 
 #include "fnand_toggle.h"
 #include "ft_error_code.h"
@@ -193,8 +208,8 @@ FError FToggleNandInit(FNand *instance_p, struct FNandDmaDescriptor *descriptor_
     FNandConfig *config_p;
     FError ret;
     struct ToggleNandGeometry *nand_geometry_p;
-    FT_ASSERTNONVOID(instance_p != NULL);
-    FT_ASSERTNONVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     config_p = &instance_p->config;
 
     for (target = 0; target < FNAND_CONNECT_MAX_NUM; target++)

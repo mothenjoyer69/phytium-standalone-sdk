@@ -1,16 +1,26 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-10-20 22:05:37
- * @LastEditTime: 2021-11-08 18:25:29
- * @Description:  This files is for 
+ * FilePath: fspim_hw.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 09:08:00
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 
 #include "ft_assert.h"
 #include "ft_debug.h"
@@ -90,7 +100,7 @@ u32 FSpimGetRxFifoDepth(uintptr base_addr)
  */
 void FSpimSelSlaveDev(uintptr base_addr, u32 slave_dev_id)
 {
-    FT_ASSERTNONERETURN(slave_dev_id < FSPIM_NUM_OF_SLAVE_DEV);
+    FASSERT(slave_dev_id < FSPIM_NUM_OF_SLAVE_DEV);
     boolean enabled = FSpimGetEnable(base_addr);
     u32 reg_val;
 
@@ -140,7 +150,7 @@ FError FSpimSetSpeed(uintptr base_addr, u32 speed)
  */
 void FSpimSetTransMode(uintptr base_addr, u32 trans_mode)
 {
-    FT_ASSERTNONERETURN(trans_mode < FSPIM_TRANS_MODE_MAX);
+    FASSERT(trans_mode < FSPIM_TRANS_MODE_MAX);
     u32 reg_val;
     boolean enabled = FSpimGetEnable(base_addr);
 
@@ -164,7 +174,7 @@ void FSpimSetTransMode(uintptr base_addr, u32 trans_mode)
         reg_val |= FSPIM_CTRL_R0_TMOD(FSPIM_TMOD_RD_EEPROM);
         break;
     default:
-        FT_ASSERTNONERETURN(0);
+        FASSERT(0);
         break;
     }
 
@@ -247,7 +257,7 @@ void FSpimSetCpha(uintptr base_addr, u32 cpha_mode)
     else if (FSPIM_CPHA_2_EDGE == cpha_mode)
         reg_val |= FSPIM_CTRL_R0_SCPHA(FSPIM_SCPHA_SWITCH_DATA_MID);
     else
-        FT_ASSERTNONERETURN(0);
+        FASSERT(0);
 
     FSpimSetCtrlR0(base_addr, reg_val);
 }
@@ -269,7 +279,7 @@ void FSpimSetCpol(uintptr base_addr, u32 cpol_mode)
     else if (FSPIM_CPOL_HIGH == cpol_mode)
         reg_val |= FSPIM_CTRL_R0_SCPOL(FSPIM_SCPOL_INACTIVE_HIGH);
     else
-        FT_ASSERTNONERETURN(0);
+        FASSERT(0);
 
     FSpimSetCtrlR0(base_addr, reg_val);    
 }

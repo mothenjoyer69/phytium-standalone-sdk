@@ -1,16 +1,25 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-10-20 22:05:37
- * @LastEditTime: 2021-12-06 11:52:43
- * @Description:  This files is for 
+ * FilePath: fsdmmc_hw.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 08:54:02
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- *  1.0   zhugengyu  2021/12/2    init
+ * 1.0   zhugengyu  2021/12/2    init
  */
 
 /***************************** Include Files *********************************/
@@ -43,7 +52,7 @@
  */
 FError FSdmmcSoftwareReset(uintptr base_addr, int retries)
 {
-    FT_ASSERTZERONUM(retries > 1);
+    FASSERT(retries > 1);
     u32 reg_val;
 
     FSDMMC_SET_BIT(base_addr, FSDMMC_SOFTWARE_RESET_REG_OFFSET, FSDMMC_SOFTWARE_RESET_SRST);
@@ -99,7 +108,7 @@ static const char *FSdmmcGetRespTypeStr(u32 hw_cmd)
         str = "SHORT CHECK BUSY";
         break;
     default:
-        FT_ASSERTNONERETURN(0);
+        FASSERT(0);
     }
 
     return str;
@@ -185,7 +194,7 @@ FError FSdmmcReset(uintptr base_addr)
  */
 FError FSdmmcWaitStatus(uintptr base_addr, int retries)
 {
-    FT_ASSERTZERONUM(retries > 1);
+    FASSERT(retries > 1);
     const u32 status_mask = FSDMMC_NORMAL_INT_STATUS_CC | FSDMMC_NORMAL_INT_STATUS_EI; /* 等待命令完成或者发生错误 */
     u32 status;
 

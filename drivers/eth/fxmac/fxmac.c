@@ -1,15 +1,26 @@
 /*
- * @[H]:  Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- *  SPDX-License-Identifier: Apache-2.0. 
+ * FilePath: fxmac.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 08:33:10
+ * Description:  This files is for 
  * 
- * @Date: 2021-07-19 21:48:43
- * @LastEditTime: 2021-11-17 17:29:25
- * @Description:  Description of file
- * @Modify History: 
- * * * Ver   Who        Date         Changes
- * * ----- ------     --------    --------------------------------------
+ * Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
  */
+
 
 #include "fxmac.h"
 #include "ft_types.h"
@@ -49,16 +60,16 @@ void FXmacStart(FXmac *instance_p)
     u32 reg_val;
 
     /* Assert bad arguments and conditions */
-    FT_ASSERTVOID(instance_p != NULL);
-    FT_ASSERTVOID(instance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
 
     /* Start DMA */
     /* When starting the DMA channels, both transmit and receive sides
 	 * need an initialized BD list.
 	 */
 
-    FT_ASSERTVOID(instance_p->rx_bd_queue.bdring.base_bd_addr != 0);
-    FT_ASSERTVOID(instance_p->tx_bd_queue.bdring.base_bd_addr != 0);
+    FASSERT(instance_p->rx_bd_queue.bdring.base_bd_addr != 0);
+    FASSERT(instance_p->tx_bd_queue.bdring.base_bd_addr != 0);
     FXMAC_WRITEREG32(instance_p->config.base_address,
                      FXMAC_RXQBASE_OFFSET,
                      instance_p->rx_bd_queue.bdring.base_bd_addr);
@@ -140,8 +151,8 @@ void FXmacStop(FXmac *instance_p)
 {
     u32 reg_val;
 
-    FT_ASSERTVOID(instance_p != NULL);
-    FT_ASSERTVOID(instance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
 
     /* Disable all interrupts */
     FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_IDR_OFFSET,
@@ -198,8 +209,8 @@ static void FXmacReset(FXmac *instance_p)
     s8 mac_addr[6] = {0};
     u32 rx_buf_num;
 
-    FT_ASSERTVOID(instance_p != NULL);
-    FT_ASSERTVOID(instance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
 
     /* Stop the device and reset hardware */
     FXmacStop(instance_p);
@@ -316,8 +327,8 @@ static void FXmacReset(FXmac *instance_p)
 FError FXmacCfgInitialize(FXmac *instance_p, const FXmacConfig *config_p)
 {
     /* Verify arguments */
-    FT_ASSERTZERONUM(instance_p != NULL);
-    FT_ASSERTZERONUM(config_p != NULL);
+    FASSERT(instance_p != NULL);
+    FASSERT(config_p != NULL);
 
     instance_p->config = *config_p;
 
@@ -347,8 +358,8 @@ void FXmacSetQueuePtr(FXmac *instance_p, uintptr queue_p, u8 queue_num,
                       u16 direction)
 {
     /* Assert bad arguments and conditions */
-    FT_ASSERTVOID(instance_p != NULL);
-    FT_ASSERTVOID(instance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
 
     /* If already started, then there is nothing to do */
     if (instance_p->is_started == (u32)FT_COMPONENT_IS_STARTED)

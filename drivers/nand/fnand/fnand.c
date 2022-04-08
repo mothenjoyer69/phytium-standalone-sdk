@@ -1,11 +1,26 @@
 /*
- * @Author: your name
- * @Date: 2021-09-08 18:12:28
- * @LastEditTime: 2021-10-08 14:08:26
- * @LastEditors: Please set LastEditors
- * @Description: In User Settings Edit
- * @FilePath: \phytium-standalone-sdk\drivers\nand\fnand.c
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
+ * 
+ * FilePath: fnand.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 08:57:11
+ * Description:  This files is for 
+ * 
+ * Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
  */
+
 
 #include "fnand.h"
 #include "fnand_hw.h"
@@ -58,8 +73,8 @@ static void FNandAddrCorrect(FNand *instance_p, struct FNandDmaDescriptor *descr
 
 u32 FNandWaitBusy(FNand *instance_p)
 {
-    FT_ASSERTZERONUM(instance_p != NULL);
-    FT_ASSERTZERONUM(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     FNandConfig *config_p;
     config_p = &instance_p->config;
 
@@ -70,8 +85,8 @@ FError FNandSendCmd(FNand *instance_p, struct FNandDmaDescriptor *descriptor_p)
 {
     FNandConfig *config_p;
     u32 timeout_cnt = 0;
-    FT_ASSERTNONVOID(instance_p != NULL);
-    FT_ASSERTNONVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     config_p = &instance_p->config;
 
     //FNandDmaDump(descriptor_p) ;
@@ -118,8 +133,8 @@ FError FNandSendCmd(FNand *instance_p, struct FNandDmaDescriptor *descriptor_p)
 
 void FNandCmdFinishCallBackRegister(FNand *instance_p, FError (*cmd_finish_callback)(void *callback_arg), void *args)
 {
-    FT_ASSERTVOID(instance_p != NULL);
-    FT_ASSERTVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
 
     instance_p->cmd_finish_callback = cmd_finish_callback;
     instance_p->callback_arg = args;
@@ -131,8 +146,8 @@ void FNandDataTimingUpdate(FNand *instance_p)
     const u16 *target_timming_data = NULL;
     u32 i, val = 0;
     u32 reg;
-    FT_ASSERTVOID(instance_p != NULL);
-    FT_ASSERTVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     config_p = &instance_p->config;
 
     FNandSetOption(instance_p, FNAND_OPS_INTER_MODE_SELECT, config_p->inter_mode);
@@ -196,9 +211,9 @@ FError FNandCfgInitialize(FNand *instance_p,
                           u32 work_mode)
 {
     /* Assert arguments */
-    FT_ASSERTNONVOID(instance_p != NULL);
-    FT_ASSERTNONVOID(config_p != NULL);
-    FT_ASSERTNONVOID(work_mode <= FNAND_WORK_MODE_ISR);
+    FASSERT(instance_p != NULL);
+    FASSERT(config_p != NULL);
+    FASSERT(work_mode <= FNAND_WORK_MODE_ISR);
 
     /* Clear instance memory and make copy of configuration */
     memset(instance_p, 0, sizeof(FNand));
@@ -225,8 +240,8 @@ FError FNandEraseBlock(FNand *instance_p,
     struct FNandDmaDescriptor descriptor = {0};
 
     /* Assert arguments */
-    FT_ASSERTNONVOID(instance_p != NULL);
-    FT_ASSERTNONVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
 
     ret = FToggleReadStatus(instance_p, &descriptor, &status, target_addr);
     if (ret != FT_SUCCESS)
@@ -265,7 +280,7 @@ FError FNandReadSpareBytes(FNand *instance_p, u32 page, u8 *buffer_p, u32 buffer
     u32 status;
     FError ret;
     struct FNandDmaDescriptor descriptor;
-    FT_ASSERTNONVOID(buffer_p != NULL);
+    FASSERT(buffer_p != NULL);
 
     col = instance_p->nand_geometry[target_addr].bytes_per_page;
     length = instance_p->nand_geometry[target_addr].spare_bytes_per_page;
@@ -290,7 +305,7 @@ FError FNandWriteSpareBytes(FNand *instance_p, u32 page, u8 *buffer_p, u32 buffe
     FError ret;
     struct FNandDmaDescriptor descriptor;
 
-    FT_ASSERTNONVOID(buffer_p != NULL);
+    FASSERT(buffer_p != NULL);
 
     col = instance_p->nand_geometry[target_addr].bytes_per_page;
     length = (instance_p->nand_geometry[target_addr].spare_bytes_per_page > buffer_length) ? buffer_length : instance_p->nand_geometry[target_addr].spare_bytes_per_page > buffer_length;
@@ -335,11 +350,11 @@ FError FNandWritePage(FNand *instance_p,
     struct FNandDmaDescriptor descriptor[2];
     FError ret;
 
-    FT_ASSERTNONVOID(instance_p != NULL);
-    FT_ASSERTNONVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
-    FT_ASSERTNONVOID(buffer_p != NULL);
-    FT_ASSERTNONVOID(length != 0);
-    FT_ASSERTNONVOID((offset + length) < instance_p->nand_geometry[target_addr].device_size);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(buffer_p != NULL);
+    FASSERT(length != 0);
+    FASSERT((offset + length) < instance_p->nand_geometry[target_addr].device_size);
 
     instance_p->spare_buffer_p = spare_bytes_p;
 
@@ -417,11 +432,11 @@ FError FNandReadPage(FNand *instance_p,
     struct FNandDmaDescriptor descriptor[2];
     FError ret;
 
-    FT_ASSERTNONVOID(instance_p != NULL);
-    FT_ASSERTNONVOID(instance_p->is_ready == FT_COMPONENT_IS_READY);
-    FT_ASSERTNONVOID(buffer_p != NULL);
-    FT_ASSERTNONVOID(length != 0);
-    FT_ASSERTNONVOID((offset + length) < instance_p->nand_geometry[target_addr].device_size);
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(buffer_p != NULL);
+    FASSERT(length != 0);
+    FASSERT((offset + length) < instance_p->nand_geometry[target_addr].device_size);
 
     instance_p->spare_buffer_p = spare_bytes_p;
 

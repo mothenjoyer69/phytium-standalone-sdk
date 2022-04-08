@@ -1,0 +1,178 @@
+/*
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
+ * 
+ * FilePath: wdt_example.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-17 17:48:42
+ * Description:  This files is for 
+ * 
+ * Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
+ */
+
+#include <stdio.h>
+#include <string.h>
+#include <generic_timer.h>
+#include "ft_assert.h"
+#include "parameters.h"
+#include "fwdt.h"
+#include "fwdt_hw.h"
+
+static FWdtCtrl wdt_ctrl;
+
+/**
+ * @name: FWdtHandler
+ * @msg:  This function handle wdt timeout interrupt, Commonly used in wdt refresh.
+ * @return {void} 
+ * @param  {s32} vector, the interrupt number
+ * @param  {void} 
+ */
+void FWdtHandler(s32 vector, void *param)
+{
+    FASSERT(param != NULL);  
+    #ifdef CONFIG_WDT_FRESH
+    FWdtRefresh((FWdtCtrl *)param);
+    f_printk("wdt interrupt time seconds: %lld\r\n", 
+                (GenericTimerRead()/ GenericTimerFrequecy()));
+    #endif
+}
+
+/**
+ * @name: FWdtInit
+ * @msg:  init wdt 
+ * @param {u32} wdt_id, wdt id number
+ * @return {u32} err code information
+ */
+u32 FWdtInit(u32 wdt_id)
+{
+    FASSERT(wdt_id < WDT_INSTANCE_NUM);
+    u32 ret = FWDT_SUCCESS;
+
+    GenericTimerStart();
+
+    memset(&wdt_ctrl, 0, sizeof(wdt_ctrl));
+
+    FWdtConfig pconfig = *FWdtLookupConfig(wdt_id);
+
+    /* wdt init, include reset and read */
+    ret = FWdtCfgInitialize(&wdt_ctrl, &pconfig);
+
+    if (FWDT_SUCCESS != ret)
+    {
+        printf("wdt init failed\n");
+    } 
+    else
+    {
+        printf("wdt init successed\n");
+    }
+    return ret;
+}
+
+/**
+ * @name: FWdtReadVersion
+ * @msg:  read wdt version.
+ * @param {void}
+ * @return {u32} err code information
+ */
+u32 FWdtReadVersion(void)
+{
+    u32 ret = FWDT_SUCCESS;
+    FWdtIdentifier wdt_identify;
+    memset(&wdt_identify, 0, sizeof(wdt_identify));
+
+    ret = FWdtReadFWdtReadWIIDR(&wdt_ctrl, &wdt_identify);
+
+    if (FWDT_SUCCESS != ret)
+    {
+        printf("wdt init failed!!!\n");
+    }
+    else
+    {
+        printf("wdt version = %#x, continuation_code=%#x, identity_code=%#x\n ", 
+                wdt_identify.version, 
+                wdt_identify.continuation_code, 
+                wdt_identify.identity_code);
+    }
+    return ret;
+}
+
+/**
+ * @name: FWdtSetTimeoutTest
+ * @msg:  set wdt timeout value.
+ * @param {u32}, timeout, timeout value.
+ * @return {void} 
+ */
+void FWdtSetTimeoutTest(u32 timeout)
+{
+    /* interrupt init */
+    FWdtSetupInterrupt(&wdt_ctrl, FWdtHandler);
+    
+    FWdtSetTimeout(&wdt_ctrl, timeout);
+   
+}
+
+/**
+ * @name: WdtStartTest
+ * @msg:  start wdt.
+ * @param {void}
+ * @return {void} 
+ */
+void FWdtStartTest(void)
+{
+    FWdtStart(&wdt_ctrl);
+    return;
+}
+
+/**
+ * @name: FWdtStopTest
+ * @msg:  stop wdt.
+ * @param {void}
+ * @return {void} 
+ */
+void FWdtStopTest(void)
+{
+    FWdtStop(&wdt_ctrl);
+    return;
+}
+
+/**
+ * @name: FWdtDeinitTest
+ * @msg:  deinit wdt.
+ * @param {void}
+ * @return {void} 
+ */
+void FWdtDeinitTest(void)
+{
+    FWdtDeInitialize(&wdt_ctrl);
+    return;
+}
+
+/**
+ * @name: FWdtDebug
+ * @msg:  printf some wdt registers value.
+ * @param {void}
+ * @return {void} 
+ */
+void FWdtDebug(void)
+{
+    printf("wcs = %#x\n", FWdtReadWCS(wdt_ctrl.config.control_base_addr));
+    printf("wor = %#x\n", FWdtReadWOR(wdt_ctrl.config.control_base_addr));
+    printf("wcvh = %#x\n", FWdtReadWCVH(wdt_ctrl.config.control_base_addr));
+    printf("wcvl = %#x\n", FWdtReadWCVL(wdt_ctrl.config.control_base_addr));
+
+}
+
+
+
+

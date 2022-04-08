@@ -50,6 +50,30 @@ ifeq ($(MAKECMDGOALS),config_d2000_aarch64)
 export DEF_KCONFIG=d2000_aarch64_defconfig
 endif
 
+ifeq ($(MAKECMDGOALS),config_e2000s_aarch32)
+export DEF_KCONFIG=e2000s_aarch32_defconfig
+endif
+
+ifeq ($(MAKECMDGOALS),config_e2000s_aarch64)
+export DEF_KCONFIG=e2000s_aarch64_defconfig
+endif
+
+ifeq ($(MAKECMDGOALS),config_e2000d_aarch32)
+export DEF_KCONFIG=e2000d_aarch32_defconfig
+endif
+
+ifeq ($(MAKECMDGOALS),config_e2000d_aarch64)
+export DEF_KCONFIG=e2000d_aarch64_defconfig
+endif
+
+ifeq ($(MAKECMDGOALS),config_e2000q_aarch32)
+export DEF_KCONFIG=e2000q_aarch32_defconfig
+endif
+
+ifeq ($(MAKECMDGOALS),config_e2000q_aarch64)
+export DEF_KCONFIG=e2000q_aarch64_defconfig
+endif
+
 ifeq ($(MAKECMDGOALS),config_amp_master_d2000_aarch32)
 export DEF_KCONFIG=d2000_aarch32_amp_master_defconfig
 endif

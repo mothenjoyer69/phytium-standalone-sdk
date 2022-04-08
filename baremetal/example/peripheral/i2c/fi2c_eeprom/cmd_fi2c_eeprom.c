@@ -1,16 +1,26 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-10-22 14:32:44
- * @LastEditTime: 2021-10-29 15:12:48
- * @Description:  This files is for 
+ * FilePath: cmd_fi2c_eeprom.c
+ * Date: 2022-02-10 14:53:41
+ * LastEditTime: 2022-02-17 17:40:42
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 #include <string.h>
 #include <stdio.h>
 #include "strto.h"
@@ -27,11 +37,11 @@ static u8 read_buf[IO_BUF_LEN] __attribute__((aligned(4)));
 static void I2cEepromCmdUsage(void)
 {
     printf("usage:\r\n");
-    printf("    fi2ceeprom probe\r\n");
-    printf("        -- init i2c ctrl\r\n");
+    printf("    fi2ceeprom probe <speed>\r\n");
+    printf("        -- init i2c ctrl in standard-rate or fast-rate\r\n");
     printf("    fi2ceeprom write [offset] [string]\r\n");
     printf("        -- init i2c ctrl\r\n");
-    printf("    fi2ceeprom read [offset] [len] \r\n");
+    printf("    fi2ceeprom read [offset] [len]\r\n");
     printf("        -- init i2c ctrl\r\n");
     printf("    fi2ceeprom info\r\n");
     printf("        -- print i2c driver info\r\n");
@@ -52,7 +62,24 @@ static int I2cEepromCmdEntry(int argc, char *argv[])
 
     if (!strcmp(argv[1], "probe"))
     {
-        ret = FI2cEepromInit(I2C_INSTANCE_0);
+        int speed_rate = FI2C_SPEED_STANDARD_RATE;
+        if (argc >= 3)
+        {
+            if (!strcmp(argv[2], "standard")) /* standard speed rate */
+            {
+                speed_rate = FI2C_SPEED_STANDARD_RATE;
+            }
+            else if (!strcmp(argv[2], "fast")) /* fast speed rate */
+            {
+                speed_rate = FI2C_SPEED_FAST_RATE;
+            }
+        }
+
+        ret = FI2cEepromInit(I2C_INSTANCE_0, speed_rate);
+    }
+    else if (!strcmp(argv[1], "deinit"))
+    {
+        ret = FI2cEepromDeinit();
     }
     else if (!strcmp(argv[1], "write"))
     {

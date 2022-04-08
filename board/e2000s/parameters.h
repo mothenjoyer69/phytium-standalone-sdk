@@ -438,6 +438,8 @@ extern "C"
 #define FNAND_IRQ_NUM (106)
 #define FNAND_CONNECT_MAX_NUM 1
 
+#define FIOPAD_BASE_ADDR            0x32B30000
+
 #ifdef __cplusplus
 }
 #endif

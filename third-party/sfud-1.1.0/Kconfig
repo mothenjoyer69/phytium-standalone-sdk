@@ -38,13 +38,13 @@ menu "SFUD Configuration"
         prompt "QSPI Read Mode"
         default SFUD_QSPI_READ_MODE_QUAD_READ
         help
-            Select QSPI Read Mode as Read or Fast or Quad
+            Select QSPI Read Mode as Read or Dual or Quad
 
         config SFUD_QSPI_READ_MODE_READ
             bool "Read"
 
-        config SFUD_QSPI_READ_MODE_FAST_READ
-            bool "Fast Read"
+        config SFUD_QSPI_READ_MODE_DUAL_READ
+            bool "Dual Read"
 
         config SFUD_QSPI_READ_MODE_QUAD_READ
             bool "Quad Read"

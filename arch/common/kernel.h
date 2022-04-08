@@ -100,7 +100,7 @@
 #define roundup(x, y) (                  \
 	{                                    \
 		const typeof(y) __y = y;         \
-		(((x) + (__y - 1)) / __y) * __y; \
+		((x + (__y - 1)) / __y) * __y; \
 	})
 #define rounddown(x, y) (    \
 	{                        \
@@ -216,4 +216,7 @@
 #define ARRAY_SIZE(a) (sizeof(a) / sizeof((a)[0]))
 #endif
 
+/* set 32-bit register [a:b] as x, where a is high bit, b is low bit, x is setting/getting value */
+#define GET_REG32_BITS(x, a, b)                  (u32)((((u32)(x)) & GENMASK(a, b)) >> b)
+#define SET_REG32_BITS(x, a, b)                  (u32)((((u32)(x)) << b) & GENMASK(a, b))
 #endif

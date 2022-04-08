@@ -1,0 +1,172 @@
+
+#
+# Project Configuration
+#
+
+#
+#  Baremetal Configuration
+#
+CONFIG_TARGET_NAME="libmetal_core0"
+CONFIG_SHM_BASE_ADDR=0xc0000000
+# end of  Baremetal Configuration
+
+#
+# Amp Config
+#
+CONFIG_IPI_IRQ_NUM=0
+CONFIG_IPI_IRQ_NUM_PRIORITY=16
+CONFIG_SPIN_MEM=0x80000000
+CONFIG_TARGET_CPU_ID=2
+CONFIG_TARGET_CPU_FUNCATION_ADDR=0xa0100000
+# end of Amp Config
+# end of Project Configuration
+
+#
+# Platform Setting
+#
+
+#
+# Arch Configuration
+#
+CONFIG_TARGET_ARMV8_AARCH32=y
+# CONFIG_TARGET_ARMV8_AARCH64 is not set
+# CONFIG_TARGET_ARMV7 is not set
+CONFIG_USE_CACHE=y
+# CONFIG_USE_L3CACHE is not set
+CONFIG_USE_MMU=y
+# CONFIG_USE_SYS_TICK is not set
+CONFIG_USE_AARCH64_L1_TO_AARCH32=y
+# end of Arch Configuration
+
+#
+# Board Configuration
+#
+CONFIG_TARGET_F2000_4=y
+# CONFIG_TARGET_D2000 is not set
+# CONFIG_TARGET_E2000Q is not set
+# CONFIG_TARGET_E2000D is not set
+# CONFIG_TARGET_E2000S is not set
+# end of Board Configuration
+
+#
+# Components Configuration
+#
+# CONFIG_USE_SPI is not set
+# CONFIG_USE_QSPI is not set
+CONFIG_USE_GIC=y
+CONFIG_ENABLE_GICV3=y
+CONFIG_USE_SERIAL=y
+
+#
+# Usart Configuration
+#
+CONFIG_ENABLE_Pl011_UART=y
+# end of Usart Configuration
+
+# CONFIG_USE_GPIO is not set
+# CONFIG_USE_IOMUX is not set
+# CONFIG_USE_ETH is not set
+# CONFIG_USE_CAN is not set
+# CONFIG_USE_I2C is not set
+# CONFIG_USE_TIMER is not set
+# CONFIG_USE_SDMMC is not set
+# CONFIG_USE_PCIE is not set
+# CONFIG_USE_WDT is not set
+# CONFIG_USE_DMA is not set
+# CONFIG_USE_NAND is not set
+# CONFIG_USE_RTC is not set
+# CONFIG_USE_SATA is not set
+# end of Components Configuration
+# end of Platform Setting
+
+#
+# Building Option
+#
+
+#
+# Cross-Compiler Setting
+#
+CONFIG_COMPILER_NO_STD_STARUP=y
+CONFIG_GCC_OPTIMIZE_LEVEL=0
+# CONFIG_USE_EXT_COMPILER is not set
+# end of Cross-Compiler Setting
+
+CONFIG_LOG_VERBOS=y
+# CONFIG_LOG_DEBUG is not set
+# CONFIG_LOG_INFO is not set
+# CONFIG_LOG_WARN is not set
+# CONFIG_LOG_ERROR is not set
+# CONFIG_LOG_NONE is not set
+
+#
+# Linker Options
+#
+CONFIG_AARCH32_RAM_LD=y
+# CONFIG_AARCH64_RAM_LD is not set
+# CONFIG_USER_DEFINED_LD is not set
+CONFIG_LINK_SCRIPT_ROM=y
+CONFIG_ROM_START_UP_ADDR=0x80100000
+CONFIG_ROM_SIZE_MB=2
+CONFIG_LINK_SCRIPT_RAM=y
+CONFIG_RAM_START_UP_ADDR=0x80300000
+CONFIG_RAM_SIZE_MB=64
+CONFIG_HEAP_SIZE=1
+CONFIG_SVC_STACK_SIZE=0x1000
+CONFIG_SYS_STACK_SIZE=0x1000
+CONFIG_IRQ_STACK_SIZE=0x1000
+CONFIG_ABORT_STACK_SIZE=0x1000
+CONFIG_FIQ_STACK_SIZE=0x1000
+CONFIG_UNDEF_STACK_SIZE=0x1000
+# end of Linker Options
+# end of Building Option
+
+#
+# Library Configuration
+#
+CONFIG_USE_NEW_LIBC=y
+# end of Library Configuration
+
+#
+# Third-Party Configuration
+#
+# CONFIG_USE_LWIP is not set
+CONFIG_USE_LETTER_SHELL=y
+
+#
+# Letter Shell Configuration
+#
+CONFIG_LS_PL011_UART=y
+# end of Letter Shell Configuration
+
+CONFIG_USE_AMP=y
+CONFIG_USE_LIBMETAL=y
+# CONFIG_USE_SDMMC_CMD is not set
+# CONFIG_USE_YMODEM is not set
+# CONFIG_USE_SFUD is not set
+CONFIG_USE_BACKTRACE=y
+# CONFIG_USE_FATFS is not set
+CONFIG_USE_TLSF=y
+# end of Third-Party Configuration
+
+#
+# PC Console Configuration
+#
+CONFIG_CONSOLE_PORT="/dev/ttyS3"
+CONFIG_CONSOLE_YMODEM_RECV_DEST="./"
+CONFIG_CONSOLE_BAUD_115200B=y
+# CONFIG_CONSOLE_BAUD_230400B is not set
+# CONFIG_CONSOLE_BAUD_921600B is not set
+# CONFIG_CONSOLE_BAUD_2MB is not set
+# CONFIG_CONSOLE_BAUD_OTHER is not set
+CONFIG_CONSOLE_BAUD_OTHER_VAL=115200
+CONFIG_CONSOLE_BAUD=115200
+
+#
+# TFTP flash config
+#
+CONFIG_UBOOT_BOARD_IP="192.168.4.20"
+CONFIG_UBOOT_HOST_IP="192.168.4.51"
+CONFIG_UBOOT_GATEWAY_IP="192.168.4.51"
+CONFIG_UBOOT_ELF_BOOT_ADDR="0xf0000000"
+# end of TFTP flash config
+# end of PC Console Configuration

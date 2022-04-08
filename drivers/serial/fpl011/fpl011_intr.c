@@ -59,7 +59,7 @@ static void FPl011SendDataHandler(FPl011 *uart_p, u32 InterruptStatus);
  */
 u32 FPl011GetInterruptMask(FPl011 *uart_p)
 {
-    FT_ASSERTNONVOID(uart_p != NULL);
+    FASSERT(uart_p != NULL);
     return FUART_READREG32(uart_p->config.base_address, FPL011IMSC_OFFSET);
 }
 
@@ -74,7 +74,7 @@ u32 FPl011GetInterruptMask(FPl011 *uart_p)
 void FPl011SetInterruptMask(FPl011 *uart_p, u32 mask)
 {
     u32 temp_mask = mask;
-    FT_ASSERTVOID(uart_p != NULL);
+    FASSERT(uart_p != NULL);
 
     temp_mask &= FPL011IMSC_ALLM;
 
@@ -93,9 +93,9 @@ void FPl011SetInterruptMask(FPl011 *uart_p, u32 mask)
  */
 void FPl011SetHandler(FPl011 *uart_p, FPl011EventHandler fun_p,void *args)
 {
-    FT_ASSERTVOID(uart_p != NULL);
-    FT_ASSERTVOID(fun_p != NULL);
-    FT_ASSERTVOID(uart_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(uart_p != NULL);
+    FASSERT(fun_p != NULL);
+    FASSERT(uart_p->is_ready == FT_COMPONENT_IS_READY);
 
     uart_p->handler = fun_p;
     uart_p->args = args;
@@ -114,8 +114,8 @@ void FPl011InterruptHandler(s32 vector, void *param)
 {
     FPl011 *uart_p = (FPl011 *)param;
     u32 reg_value = 0;
-    FT_ASSERTVOID(uart_p != NULL);
-    FT_ASSERTVOID(uart_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(uart_p != NULL);
+    FASSERT(uart_p->is_ready == FT_COMPONENT_IS_READY);
 
     reg_value = FUART_READREG32(uart_p->config.base_address, FPL011IMSC_OFFSET);
     reg_value &= FUART_READREG32(uart_p->config.base_address, FPL011MIS_OFFSET);

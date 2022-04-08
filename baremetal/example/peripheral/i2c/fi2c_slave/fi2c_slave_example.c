@@ -1,28 +1,39 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-10-25 10:56:28
- * @LastEditTime: 2021-10-29 15:12:25
- * @Description:  This files is for 
+ * FilePath: fi2c_slave_example.c
+ * Date: 2022-02-10 14:53:41
+ * LastEditTime: 2022-02-17 17:41:20
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 #include <string.h>
 #include <stdio.h>
 #include "parameters.h"
 #include "kernel.h"
 #include "ft_types.h"
 #include "ft_debug.h"
+#include "fpinctrl.h"
 #include "fsleep.h"
 #include "fi2c.h"
-#include "f_iomux.h"
 #include "fi2c_slave_example.h"
 
 #define IO_BUF_LEN 64
+
 typedef struct
 {
     FI2c device;
@@ -102,63 +113,42 @@ void FI2cSlaveWriteRequest(void *instance_p, void *para)
 
 static void FI2cSlaveSetIoMux(u32 instance_id)
 {
-/* i2c io mux */
-#define I2C_0_SCL_MUX IOMUX_I2C_0_SCL_PAD
-#define I2C_0_SDA_MUX IOMUX_I2C_0_SDA_PAD
-#define I2C_0_SCL_FUN FUN0
-#define I2C_0_SDA_FUN FUN0
-
-#define I2C_1_SCL_MUX IOMUX_ALL_PLL_LOCK_PAD
-#define I2C_1_SDA_MUX IOMUX_ALL_PLL_LOCK_PAD
-#define I2C_1_SCL_FUN FUN2
-#define I2C_1_SDA_FUN FUN2
-
-#define I2C_2_SCL_MUX IOMUX_SWDO_SWJ_PAD
-#define I2C_2_SDA_MUX IOMUX_TDO_SWJ_PAD
-#define I2C_2_SCL_FUN FUN2
-#define I2C_2_SDA_FUN FUN2
-
-#define I2C_3_SCL_MUX IOMUX_HDT_MB_DONE_STATE_PAD
-#define I2C_3_SDA_MUX IOMUX_HDT_MB_FAIL_STATE_PAD
-#define I2C_3_SCL_FUN FUN2
-#define I2C_3_SDA_FUN FUN2
-
-    int sclpad_off, sdapad_off;
-    PadFun scl_fun, sda_fun;
+    FPinIndex sclpad_off, sdapad_off;
+    FPinFunc scl_fun, sda_fun;
 
     switch (instance_id)
     {
-    case I2C_INSTANCE_0:
-        sclpad_off = I2C_0_SCL_MUX;
-        sdapad_off = I2C_0_SDA_MUX;
-        scl_fun = I2C_0_SCL_FUN;
-        sda_fun = I2C_0_SDA_FUN;
+    case I2C_INSTANCE_0: 
+        sclpad_off = FIOCTRL_I2C0_SCL_PAD; /* i2c0-scl: func 0 */
+        sdapad_off = FIOCTRL_I2C0_SDA_PAD; /* i2c0-sda: func 0 */
+        scl_fun = FPIN_FUNC0;
+        sda_fun = FPIN_FUNC0;
         break;
     case I2C_INSTANCE_1:
-        sclpad_off = I2C_1_SCL_MUX;
-        sdapad_off = I2C_1_SDA_MUX;
-        scl_fun = I2C_1_SCL_FUN;
-        sda_fun = I2C_1_SDA_FUN;
+        sclpad_off = FIOCTRL_ALL_PLL_LOCK_PAD; /* i2c1-scl: func 2 */
+        sdapad_off = FIOCTRL_CRU_CLK_OBV_PAD; /* i2c1-sda: func 2 */
+        scl_fun = FPIN_FUNC2;
+        sda_fun = FPIN_FUNC2;
         break;
     case I2C_INSTANCE_2:
-        sclpad_off = I2C_2_SCL_MUX;
-        sdapad_off = I2C_2_SDA_MUX;
-        scl_fun = I2C_2_SCL_FUN;
-        sda_fun = I2C_2_SDA_FUN;
+        sclpad_off = FIOCTRL_SWDO_SWJ_PAD; /* i2c2-scl: func 2 */
+        sdapad_off = FIOCTRL_TDO_SWJ_IN_PAD; /* i2c2-sda: func 2 */
+        scl_fun = FPIN_FUNC2;
+        sda_fun = FPIN_FUNC2;
         break;
     case I2C_INSTANCE_3:
-        sclpad_off = I2C_3_SCL_MUX;
-        sdapad_off = I2C_3_SDA_MUX;
-        scl_fun = I2C_3_SCL_FUN;
-        sda_fun = I2C_3_SDA_FUN;
+        sclpad_off = FIOCTRL_HDT_MB_DONE_STATE_PAD; /* i2c3-scl: func 2 */
+        sdapad_off = FIOCTRL_HDT_MB_FAIL_STATE_PAD; /* i2c3-sda: func 2 */
+        scl_fun = FPIN_FUNC2;
+        sda_fun = FPIN_FUNC2;
         break;
     default:
-        FT_ASSERTVOID(0);
+        FASSERT(0);
         break;
     }
 
-    FIomuxSetFun(sclpad_off, scl_fun);
-    FIomuxSetFun(sdapad_off, sda_fun);
+    FPinSetFunc(sclpad_off, scl_fun);
+    FPinSetFunc(sdapad_off, sda_fun);
 }
 
 int FI2cSlaveInit(u32 instance_id)

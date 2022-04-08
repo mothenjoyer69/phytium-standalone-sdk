@@ -67,7 +67,7 @@ static u8 *FXhciPollIntrQueue(void *queue);
  */
 void *FXhciAlign(FXhci *const xhci, const size_t min_align, const size_t size)
 {
-	FT_ASSERTNONERETURN(xhci && xhci->usb);
+	FASSERT(xhci && xhci->usb);
 	size_t align;
 	FUsb *instance = xhci->usb;
 
@@ -85,7 +85,7 @@ void *FXhciAlign(FXhci *const xhci, const size_t min_align, const size_t size)
 #ifdef FMEMP_TAG_DEBUG
 void *FXhciAlignTag(FXhci *const xhci, const size_t min_align, const size_t size,  const char *file, unsigned long line, const char *msg)
 {
-	FT_ASSERTNONERETURN(xhci && xhci->usb);
+	FASSERT(xhci && xhci->usb);
 	size_t align;
 	FUsb *instance = xhci->usb;
 
@@ -110,7 +110,7 @@ void *FXhciAlignTag(FXhci *const xhci, const size_t min_align, const size_t size
  */
 void FXhciClearTrb(FXhciTrb *const trb, const int pcs)
 {
-	FT_ASSERTNONERETURN(trb);
+	FASSERT(trb);
 
 	trb->ptr_low = 0;
 	trb->ptr_high = 0;
@@ -129,7 +129,7 @@ void FXhciClearTrb(FXhciTrb *const trb, const int pcs)
  */
 void FXhciInitCycleRing(FXhciTransRing *const tr, const size_t ring_size)
 {
-	FT_ASSERTNONERETURN(tr && tr->ring);
+	FASSERT(tr && tr->ring);
 
 	memset((void *)tr->ring, 0, ring_size * sizeof(*tr->ring));
 	FXHCI_TRB_SET(TT, &tr->ring[ring_size - 1], FXHCI_TRB_LINK); /* TRB Type */
@@ -157,7 +157,7 @@ void FXhciInitCycleRing(FXhciTransRing *const tr, const size_t ring_size)
  */
 static FError FXhciHandShake(FXhci *xhci, FXhciHandShakeType type, uintptr reg_off, u32 mask, u32 wait_for, s32 timeout)
 {
-	FT_ASSERTNONERETURN(xhci);
+	FASSERT(xhci);
 	FError ret = FUSB_SUCCESS;
 
 	switch (type)
@@ -166,7 +166,7 @@ static FError FXhciHandShake(FXhci *xhci, FXhciHandShakeType type, uintptr reg_o
 		ret = FXhciWaitOper32(&xhci->mmio, reg_off, mask, wait_for, timeout);
 		break;
 	default:
-		FT_ASSERTNONERETURN(0);
+		FASSERT(0);
 		break;
 	}
 
@@ -181,7 +181,7 @@ static FError FXhciHandShake(FXhci *xhci, FXhciHandShakeType type, uintptr reg_o
  */
 static FError FXhciWaitReady(FXhci *const xhci)
 {
-	FT_ASSERTNONERETURN(xhci);
+	FASSERT(xhci);
 	FUSB_INFO("Waiting for controller to be ready... ");
 	FError ret = FXhciHandShake(xhci, FXHCI_OP_REG, FXHCI_REG_OP_USBSTS, FXHCI_REG_OP_USBSTS_CNR, 0, FXHCI_TIMEOUT);
 	
@@ -202,7 +202,7 @@ static FError FXhciWaitReady(FXhci *const xhci)
  */
 FUsbHc *FXhciHcInit(FUsb *instance, uintptr base_addr)
 {
-	FT_ASSERTNONERETURN(instance);
+	FASSERT(instance);
 	int i;
 	FXhciMMIO *mmio = NULL;
 	u32 reg_val;
@@ -230,7 +230,7 @@ FUsbHc *FXhciHcInit(FUsb *instance, uintptr base_addr)
 
 	/* allocate xhci instance */
 	controller->reg_base = base_addr;
-	FT_ASSERTNONERETURN(NULL == controller->instance);
+	FASSERT(NULL == controller->instance);
 	controller->instance = FUSB_ALLOCATE(instance, sizeof(FXhci), FUSB_DEFAULT_ALIGN);
 	if (NULL == controller->instance)
 	{
@@ -248,7 +248,7 @@ FUsbHc *FXhciHcInit(FUsb *instance, uintptr base_addr)
 	xhci->roothub = controller->devices[0];
 	
 	/* allocate command ring and event ring */
-	FT_ASSERTNONERETURN((NULL == xhci->cr.ring) && (NULL == xhci->er.ring) && 
+	FASSERT((NULL == xhci->cr.ring) && (NULL == xhci->er.ring) && 
 						(NULL == xhci->ev_ring_table));
 	xhci->cr.ring = FXHCI_ALIGN(xhci, 64, FXHCI_COMMAND_RING_SIZE * sizeof(FXhciTrb));
 	xhci->er.ring = FXHCI_ALIGN(xhci, 64, FXHCI_EVENT_RING_SIZE * sizeof(FXhciTrb));
@@ -289,9 +289,9 @@ FUsbHc *FXhciHcInit(FUsb *instance, uintptr base_addr)
 	xhci->max_slots_en = FXHCI_REG_CAP_HCSPARAMS1_MAX_SLOTS_GET(reg_val); /* record max slot num */
 
 	/* allocate device related memory, DCBAA and device info */
-	FT_ASSERTNONERETURN(NULL == xhci->dcbaa);
+	FASSERT(NULL == xhci->dcbaa);
 	xhci->dcbaa = FXHCI_ALIGN(xhci, 64, (xhci->max_slots_en + 1) * sizeof(u64));
-	FT_ASSERTNONERETURN(NULL == xhci->dev);
+	FASSERT(NULL == xhci->dev);
 	xhci->dev = FUSB_ALLOCATE(instance, (xhci->max_slots_en + 1) * sizeof(*xhci->dev), FUSB_DEFAULT_ALIGN);
 	if ((NULL == xhci->dcbaa) || (NULL == xhci->dev))
 	{
@@ -310,7 +310,7 @@ FUsbHc *FXhciHcInit(FUsb *instance, uintptr base_addr)
 	{
 		const size_t sp_ptrs_size = max_sp_bufs * sizeof(u64);
 		/* allocate scratchpad bufs entry to preserve pointers of scratchpad buf */
-		FT_ASSERTNONERETURN(NULL == xhci->sp_ptrs);
+		FASSERT(NULL == xhci->sp_ptrs);
 		xhci->sp_ptrs = FXHCI_ALIGN(xhci, 64, sp_ptrs_size);
 		if (NULL == xhci->sp_ptrs)
 		{
@@ -335,7 +335,7 @@ FUsbHc *FXhciHcInit(FUsb *instance, uintptr base_addr)
 	}
 
 	/* allocate buffer to handle DMA, which will be used until exit USB instance */
-	FT_ASSERTNONERETURN(NULL == xhci->dma_buffer);
+	FASSERT(NULL == xhci->dma_buffer);
 	xhci->dma_buffer = FUSB_ALLOCATE(instance, FXHCI_DMA_SIZE, 64 * 1024);
 	if (NULL == xhci->dma_buffer)
 	{
@@ -395,9 +395,9 @@ _free_controller:
  */
 static void FXhciReset(FUsbHc *const controller)
 {
-	FT_ASSERTNONERETURN(controller);
+	FASSERT(controller);
 	FXhci *const xhci = FXHCI_INST_GET(controller);
-	FT_ASSERTNONERETURN(xhci);
+	FASSERT(xhci);
 	u32 reg_val;
 
 	/* stop xhci if still run */
@@ -424,9 +424,9 @@ static void FXhciReset(FUsbHc *const controller)
  */
 static void FXhciReinit(FUsbHc *controller)
 {
-	FT_ASSERTNONERETURN(controller);
+	FASSERT(controller);
 	FXhci *const xhci = FXHCI_INST_GET(controller);
-	FT_ASSERTNONERETURN(xhci);
+	FASSERT(xhci);
 	const FUsbConfig *const config = &controller->usb->config;
 	u32 reg_val;
 	u64 reg_val64;
@@ -529,7 +529,7 @@ static void FXhciShutdown(FUsbHc *const controller)
 	FUsbDetachHc(controller);
 
 	FXhci *const xhci = FXHCI_INST_GET(controller);
-	FT_ASSERTNONERETURN(xhci && xhci->usb);
+	FASSERT(xhci && xhci->usb);
 	FUsb *instance = xhci->usb;
 	FXhciStop(controller); /* stop xhci instance */
 
@@ -566,9 +566,9 @@ static void FXhciShutdown(FUsbHc *const controller)
  */
 static void FXhciStart(FUsbHc *controller)
 {
-	FT_ASSERTNONERETURN(controller);
+	FASSERT(controller);
 	FXhci *const xhci = FXHCI_INST_GET(controller);
-	FT_ASSERTNONERETURN(xhci);
+	FASSERT(xhci);
 	u32 reg_val;
 
 	/* setting the USBCMD register Run/Stop (R/S) bit to ‘1’ */
@@ -592,9 +592,9 @@ static void FXhciStart(FUsbHc *controller)
  */
 static void FXhciStop(FUsbHc *controller)
 {
-	FT_ASSERTNONERETURN(controller);
+	FASSERT(controller);
 	FXhci *const xhci = FXHCI_INST_GET(controller);
-	FT_ASSERTNONERETURN(xhci);
+	FASSERT(xhci);
 	u32 reg_val;
 
 	/* setting the USBCMD register Run/Stop (R/S) bit to ‘0’ */
@@ -619,9 +619,9 @@ static void FXhciStop(FUsbHc *controller)
  */
 static FError FXhciResetEp(FUsbDev *const dev, FUsbEndpoint *const ep)
 {
-	FT_ASSERTNONERETURN(dev && dev->controller);
+	FASSERT(dev && dev->controller);
 	FXhci *const xhci = FXHCI_INST_GET(dev->controller);
-	FT_ASSERTNONERETURN(xhci);
+	FASSERT(xhci);
 	const int slot_id = dev->address;
 	const int ep_id = (NULL != ep) ? FXhciEpId(ep) : FXHCI_EP0_ID; /* ep-0 or normal ep */
 	FXhciEpCtx *const epctx = xhci->dev[slot_id].ctx.ep[ep_id];
@@ -679,7 +679,7 @@ static FError FXhciResetEp(FUsbDev *const dev, FUsbEndpoint *const ep)
  */
 static void FXhciEnqueueTrb(FXhciTransRing *const tr)
 {
-	FT_ASSERTNONERETURN(tr);
+	FASSERT(tr);
 
 	const int chain = FXHCI_TRB_GET(CH, tr->cur);
 	FXHCI_TRB_SET(C, tr->cur, tr->pcs); /* Cycle Bit */
@@ -713,7 +713,7 @@ static void FXhciEnqueueTrb(FXhciTransRing *const tr)
  */
 static void FXhciRingDoorbell(FUsbEndpoint *const ep)
 {
-	FT_ASSERTNONERETURN(ep);
+	FASSERT(ep);
 	FXhci *xhci = FXHCI_INST_GET(ep->dev->controller);
 
 	/* Ensure all TRB changes are written to memory. */
@@ -738,7 +738,7 @@ static void FXhciRingDoorbell(FUsbEndpoint *const ep)
 static void FXhciEnqueueTD(FXhciTransRing *const tr, const int ep, const size_t mps, 
 						   const int dalen, void *const data, const int dir)
 {
-	FT_ASSERTNONERETURN(tr);
+	FASSERT(tr);
 	FXhciTrb *trb = NULL;					   /* cur TRB */
 	u8 *cur_start = data;					   /* cur data pointer */
 	size_t length = dalen;					   /* remaining bytes */
@@ -826,13 +826,13 @@ static FXhciTransCode FXhciControl(FUsbDev *const dev, const FUsbDirection dir,
 								   const int drlen, void *const devreq, const int dalen, 
 								   unsigned char *const src)
 {
-	FT_ASSERTNONERETURN(dev && dev->controller);
+	FASSERT(dev && dev->controller);
 	unsigned char *data = src;
 	FXhci *const xhci = FXHCI_INST_GET(dev->controller);
-	FT_ASSERTNONERETURN(xhci);
+	FASSERT(xhci);
 	FXhciEpCtx *const epctx = xhci->dev[dev->address].ctx.ep0;
 	FXhciTransRing *const tr = xhci->dev[dev->address].transfer_rings[1];
-	FT_ASSERTNONERETURN(epctx && tr);
+	FASSERT(epctx && tr);
 
 	/* check the transfer data length, less than WORD size, u16 pointer can hold */
 	const size_t off = (size_t)data & 0xffff;
@@ -947,10 +947,10 @@ static FXhciTransCode FXhciBulk(FUsbEndpoint *const ep, const int size, u8 *cons
 {
 	/* finalize: Hopefully the xHCI controller always does this.
 	   We have no control over the packets. */	
-	FT_ASSERTNONERETURN(ep);
+	FASSERT(ep);
 	u8 *data = src;
 	FXhci *const xhci = FXHCI_INST_GET(ep->dev->controller);
-	FT_ASSERTNONERETURN(xhci);
+	FASSERT(xhci);
 	const int slot_id = ep->dev->address;
 	const int ep_id = FXhciEpId(ep); /* must not for Ep0 */
 	FXhciEpCtx *const epctx = xhci->dev[slot_id].ctx.ep[ep_id];
@@ -1013,7 +1013,7 @@ static FXhciTransCode FXhciBulk(FUsbEndpoint *const ep, const int size, u8 *cons
  */
 static FXhciTrb *FXhciNextTrb(FXhciTrb *cur, int *const pcs)
 {
-	FT_ASSERTNONERETURN(cur);
+	FASSERT(cur);
 	++cur;
 
 	while (FXHCI_TRB_GET(TT, cur) == FXHCI_TRB_LINK)
@@ -1042,9 +1042,9 @@ static void *FXhciCreateIntrQueue(FUsbEndpoint *const ep, const int reqsize, con
 {
 	/* reqtiming: We ignore it and use the interval from the
 		endpoint descriptor configured earlier. */
-	FT_ASSERTNONERETURN(ep);
+	FASSERT(ep);
 	FXhci *const xhci = FXHCI_INST_GET(ep->dev->controller);
-	FT_ASSERTNONERETURN(xhci && xhci->usb);
+	FASSERT(xhci && xhci->usb);
 	FUsb *instance = xhci->usb;
 	const int slot_id = ep->dev->address;
 	const int ep_id = FXhciEpId(ep);
@@ -1143,9 +1143,9 @@ _free_return:
  */
 static void FXhciDestoryIntrQueue(FUsbEndpoint *const ep, void *const q)
 {
-	FT_ASSERTNONERETURN(ep && q);
+	FASSERT(ep && q);
 	FXhci *const xhci = FXHCI_INST_GET(ep->dev->controller);
-	FT_ASSERTNONERETURN(xhci);
+	FASSERT(xhci);
 	FUsb *instance = xhci->usb;
 	const int slot_id = ep->dev->address;
 	const int ep_id = FXhciEpId(ep);
@@ -1198,7 +1198,7 @@ static u8 *FXhciPollIntrQueue(void *const q)
 	FXhciIntrQ *const intrq = (FXhciIntrQ *)q;
 	FUsbEndpoint *const ep = intrq->ep;
 	FXhci *const xhci = FXHCI_INST_GET(ep->dev->controller);
-	FT_ASSERTNONERETURN(xhci);
+	FASSERT(xhci);
 
 	/* TODO: Reset interrupt queue if it gets halted? */
 	FXhciHandleEvts(xhci);
@@ -1246,7 +1246,7 @@ static u8 *FXhciPollIntrQueue(void *const q)
 
 boolean FXhciSetDMABuffer(FXhci *xhci, FXhciDMAType type, void *dma_buffer)
 {
-	FT_ASSERTNONERETURN(xhci);
+	FASSERT(xhci);
 	fsize_t count = xhci->dma_buffers[type].count;
 	if (FXHCI_MAX_DMA_ENTRY <= count)
 	{
@@ -1266,7 +1266,7 @@ boolean FXhciSetDMABuffer(FXhci *xhci, FXhciDMAType type, void *dma_buffer)
 
 void FXhciFreeDMABuffer(FXhci *const xhci, FXhciDMAType type)
 {
-	FT_ASSERTNONERETURN(xhci);
+	FASSERT(xhci);
 	fsize_t count = xhci->dma_buffers[type].count;
 	fsize_t index;
 	FUsb *instance = xhci->usb;
@@ -1287,7 +1287,7 @@ void FXhciFreeDMABuffer(FXhci *const xhci, FXhciDMAType type)
 
 void FXhciListDMABuffer(FXhci *const xhci, FXhciDMAType type)
 {
-	FT_ASSERTNONERETURN(xhci);
+	FASSERT(xhci);
 	fsize_t count = xhci->dma_buffers[type].count;
 	fsize_t index;
 	FUsb *instance = xhci->usb;

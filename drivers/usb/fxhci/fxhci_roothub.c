@@ -37,7 +37,7 @@
 static int FXhciRootHubStatusChanged(FUsbDev *const dev)
 {
 	FXhci *const xhci = FXHCI_INST_GET(dev->controller);
-	FT_ASSERTNONERETURN(xhci);
+	FASSERT(xhci);
 	u32 reg_val = FXhciReadOper32(&xhci->mmio, FXHCI_REG_OP_USBSTS);
 	const int changed = !!(FXHCI_REG_OP_USBSTS_PCD & reg_val);
 	
@@ -55,7 +55,7 @@ static int FXhciRootHubStatusChanged(FUsbDev *const dev)
 static int FXhciRootHubPortStatusChanged(FUsbDev *const dev, const int port)
 {
 	FXhci *const xhci = FXHCI_INST_GET(dev->controller);
-	FT_ASSERTNONERETURN(xhci);
+	FASSERT(xhci);
 	u32 portsc = FXhciReadPort32(&xhci->mmio, port - 1, FXHCI_REG_OP_PORTS_PORTSC);
 	const int changed = !!(portsc & (FXHCI_REG_OP_PORTS_PORTSC_CSC | FXHCI_REG_OP_PORTS_PORTSC_PRC));
 	
@@ -70,7 +70,7 @@ static int FXhciRootHubPortStatusChanged(FUsbDev *const dev, const int port)
 static int FXhciRootHubPortConnected(FUsbDev *const dev, const int port)
 {
 	FXhci *const xhci = FXHCI_INST_GET(dev->controller);
-	FT_ASSERTNONERETURN(xhci);
+	FASSERT(xhci);
 	u32 portsc = FXhciReadPort32(&xhci->mmio, port - 1, FXHCI_REG_OP_PORTS_PORTSC);
 	return portsc & FXHCI_REG_OP_PORTS_PORTSC_CCS;
 }
@@ -78,7 +78,7 @@ static int FXhciRootHubPortConnected(FUsbDev *const dev, const int port)
 static int FXhciRootHubPortInReset(FUsbDev *const dev, const int port)
 {
 	FXhci *const xhci = FXHCI_INST_GET(dev->controller);
-	FT_ASSERTNONERETURN(xhci);
+	FASSERT(xhci);
 	u32 portsc = FXhciReadPort32(&xhci->mmio, port - 1, FXHCI_REG_OP_PORTS_PORTSC);
 	return !!(portsc & FXHCI_REG_OP_PORTS_PORTSC_PR);
 }
@@ -86,7 +86,7 @@ static int FXhciRootHubPortInReset(FUsbDev *const dev, const int port)
 static int FXhciRootHubPortEnabled(FUsbDev *const dev, const int port)
 {
 	FXhci *const xhci = FXHCI_INST_GET(dev->controller);
-	FT_ASSERTNONERETURN(xhci);
+	FASSERT(xhci);
 	u32 portsc = FXhciReadPort32(&xhci->mmio, port - 1, FXHCI_REG_OP_PORTS_PORTSC);
 	return !!(portsc & FXHCI_REG_OP_PORTS_PORTSC_PED);
 }
@@ -94,7 +94,7 @@ static int FXhciRootHubPortEnabled(FUsbDev *const dev, const int port)
 static FUsbSpeed FXhciRootHubPortSpeed(FUsbDev *const dev, const int port)
 {
 	FXhci *const xhci = FXHCI_INST_GET(dev->controller);
-	FT_ASSERTNONERETURN(xhci);
+	FASSERT(xhci);
 	u32 portsc = FXhciReadPort32(&xhci->mmio, port - 1, FXHCI_REG_OP_PORTS_PORTSC);
 
 	if (portsc & FXHCI_REG_OP_PORTS_PORTSC_PED) 
@@ -110,7 +110,7 @@ static FUsbSpeed FXhciRootHubPortSpeed(FUsbDev *const dev, const int port)
 static int FXhciRootHubResetPort(FUsbDev *const dev, const int port)
 {
 	FXhci *const xhci = FXHCI_INST_GET(dev->controller);
-	FT_ASSERTNONERETURN(xhci);
+	FASSERT(xhci);
 	u32 portsc = FXhciReadPort32(&xhci->mmio, port - 1, FXHCI_REG_OP_PORTS_PORTSC);
 
 	/* Trigger port reset. */
@@ -138,7 +138,7 @@ static int FXhciRootHubResetPort(FUsbDev *const dev, const int port)
 static int FXhciRootHubEnablePort(FUsbDev *const dev, int port)
 {
 	FXhci *const xhci = FXHCI_INST_GET(dev->controller);
-	FT_ASSERTNONERETURN(xhci);
+	FASSERT(xhci);
 	u32 portsc = FXhciReadPort32(&xhci->mmio, port - 1, FXHCI_REG_OP_PORTS_PORTSC);
 
 	/*
@@ -176,7 +176,7 @@ void FXhciRootHubInit (FUsbDev *dev)
 {
 	u32 reg_val;
 	FXhci *xhci = FXHCI_INST_GET(dev->controller);
-	FT_ASSERTNONERETURN(xhci);
+	FASSERT(xhci);
 
 	/* we can set them here because a root hub _really_ shouldn't
 	   appear elsewhere */

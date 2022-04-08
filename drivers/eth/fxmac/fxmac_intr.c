@@ -1,15 +1,26 @@
 /*
- * @[H]:  Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- *  SPDX-License-Identifier: Apache-2.0. 
+ * FilePath: fxmac_intr.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 08:32:53
+ * Description:  This files is for 
  * 
- * @Date: 2021-07-22 16:52:13
- * @LastEditTime: 2021-11-17 14:54:36
- * @Description:  Description of file
- * @Modify History: 
- * * * Ver   Who        Date         Changes
- * * ----- ------     --------    --------------------------------------
+ * Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
  */
+
 
 #include "fxmac.h"
 #include "fxmac_hw.h"
@@ -49,9 +60,9 @@ FError FXmacSetHandler(FXmac *instance_p, u32 handler_type,
                      void *func_pointer, void *call_back_ref)
 {
     FError status;
-    FT_ASSERTNONVOID(instance_p != NULL);
-    FT_ASSERTNONVOID(func_pointer != NULL);
-    FT_ASSERTNONVOID(instance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
+    FASSERT(instance_p != NULL);
+    FASSERT(func_pointer != NULL);
+    FASSERT(instance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
 
     switch (handler_type)
     {
@@ -97,8 +108,8 @@ FError FXmacSetHandler(FXmac *instance_p, u32 handler_type,
 //     u32 regq1_isr = 0U;
 //     FXmac *instance_p = (FXmac *)args;
 
-//     FT_ASSERTVOID(instance_p != NULL);
-//     FT_ASSERTVOID(instance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
+//     FASSERT(instance_p != NULL);
+//     FASSERT(instance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
 
 //     /* This ISR will try to handle as many interrupts as it can in a single
 // 	 * call. However, in most of the places where the user's error handler
@@ -220,9 +231,9 @@ void FXmacQueueIntrHandler(s32 vector, void *args)
     u32 reg_temp;
     u32 reg_ctrl;
     FXmac *instance_p = (FXmac *)args;
-    FT_ASSERTVOID(instance_p != NULL);
-    FT_ASSERTVOID(instance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
-    FT_ASSERTVOID((instance_p->config.tx_queue_id < FT_XMAC_QUEUE_MAX_NUM) && (instance_p->config.rx_queue_id < FT_XMAC_QUEUE_MAX_NUM))
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
+    FASSERT((instance_p->config.tx_queue_id < FT_XMAC_QUEUE_MAX_NUM) && (instance_p->config.rx_queue_id < FT_XMAC_QUEUE_MAX_NUM))
 
     /* This ISR will try to handle as many interrupts as it can in a single
 	 * call. However, in most of the places where the user's error handler
@@ -417,8 +428,8 @@ void FXmacQueueIntrHandler(s32 vector, void *args)
 //     u32 regq1_isr = 0U;
 //     FXmac *instance_p = (FXmac *)args;
 
-//     FT_ASSERTVOID(instance_p != NULL);
-//     FT_ASSERTVOID(instance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
+//     FASSERT(instance_p != NULL);
+//     FASSERT(instance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
 
 //     /* This ISR will try to handle as many interrupts as it can in a single
 // 	 * call. However, in most of the places where the user's error handler

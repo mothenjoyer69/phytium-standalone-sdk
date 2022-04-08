@@ -1,16 +1,26 @@
 /*
- * Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-07-14 11:30:03
- * @LastEditTime: 2021-09-06 14:56:24
- * @Description:  This files is for 
+ * FilePath: timer_tacho_intr.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 09:09:36
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 #include "ft_assert.h"
 #include "timer_tacho.h"
 #include "timer_tacho_hw.h"
@@ -19,7 +29,7 @@
 
 u32 TimerGetInterruptMask(TimerTachoCtrl *pCtrl)
 {
-    FT_ASSERTZERONUM(pCtrl);
+    FASSERT(pCtrl);
     return TIMER_INTR_M_READ(pCtrl);
 }
 
@@ -37,7 +47,7 @@ static void TimerSetInterruptMask(TimerTachoCtrl *pCtrl,
                                   TimerTachoEventType intrType,
                                   boolean enable)
 {
-    FT_ASSERTVOID(pCtrl && intrType < MAX_TIMER_TACHO_EVENT);
+    FASSERT(pCtrl && intrType < MAX_TIMER_TACHO_EVENT);
     u32 mask = TIMER_INTR_M_READ(pCtrl);
 
     if (enable)
@@ -54,7 +64,7 @@ static void TimerSetInterruptMask(TimerTachoCtrl *pCtrl,
 
 static void TimerTachoIntrHandler(s32 vector, void *param)
 {
-    FT_ASSERTVOID(param);
+    FASSERT(param);
 
     TimerTachoCtrl *pCtrl = (TimerTachoCtrl *)param;
     const u32 IntrStatus = TIMER_INTR_S_READ(pCtrl);
@@ -79,7 +89,7 @@ static void TimerTachoIntrHandler(s32 vector, void *param)
 
 void TimerDefaultEvtCallback(void *pPara)
 {
-    FT_ASSERTVOID(pPara);
+    FASSERT(pPara);
     TimerTachoCtrl *pCtrl = (TimerTachoCtrl *)pPara;
     const u32 IntrStatus = TIMER_INTR_S_READ(pCtrl);
 
@@ -90,7 +100,7 @@ void TimerRegisterEvtCallback(TimerTachoCtrl *pCtrl,
                               TimerTachoEventType EvtType,
                               TimerEventHandler Callback)
 {
-    FT_ASSERTVOID(pCtrl && EvtType < MAX_TIMER_TACHO_EVENT);
+    FASSERT(pCtrl && EvtType < MAX_TIMER_TACHO_EVENT);
     pCtrl->EvtHandlers[EvtType] = Callback;
 }
 
@@ -103,7 +113,7 @@ void TimerDisableIntr(TimerTachoCtrl *pCtrl)
 
 u32 TimerEnableIntr(TimerTachoCtrl *pCtrl)
 {
-    FT_ASSERTZERONUM(pCtrl);
+    FASSERT(pCtrl);
 
     u32 irqID = TIMER_TACHO_IRQ_ID(pCtrl->Config.Id);
 
@@ -147,7 +157,7 @@ u32 TimerEnableIntr(TimerTachoCtrl *pCtrl)
     }
     else
     {
-        FT_ASSERTZERONUM(0);
+        FASSERT(0);
     }
 
     return TIMER_SUCCESS;

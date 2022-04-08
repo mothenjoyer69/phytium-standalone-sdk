@@ -26,5 +26,3 @@ boot:
 	@ls $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).elf -l
 
 build_all:
-	make build_e2000_aarch32
-	make build_e2000_aarch64

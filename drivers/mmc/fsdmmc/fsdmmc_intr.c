@@ -1,18 +1,26 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-10-20 22:29:50
- * @LastEditTime: 2021-12-03 14:41:58
- * @Description:  This files is for 
+ * FilePath: fsdmmc_intr.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-18 08:54:53
+ * Description:  This files is for 
  * 
- * @Modify History: 
+ * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- *  1.0   zhugengyu  2021/12/2    init
+ * 1.0   zhugengyu  2021/12/2    init
  */
-
 
 /***************************** Include Files *********************************/
 #include "ft_assert.h"
@@ -72,7 +80,7 @@ u32 FSdmmcGetInterruptMask(uintptr base_addr, u32 intr_type)
         mask = FSDMMC_READ_REG(base_addr, FSDMMC_BD_ISR_EN_REG_OFFSET);
         break;
     default:
-        FT_ASSERTZERONUM(0);
+        FASSERT(0);
         break;
     }
 
@@ -110,7 +118,7 @@ void FSdmmcSetInterruptMask(uintptr base_addr, u32 intr_type, u32 mask, boolean 
         FSDMMC_WRITE_REG(base_addr, FSDMMC_BD_ISR_EN_REG_OFFSET, new_mask);
         break;
     default:
-        FT_ASSERTVOID(0);
+        FASSERT(0);
         break;
     }
 
@@ -127,7 +135,7 @@ void FSdmmcSetInterruptMask(uintptr base_addr, u32 intr_type, u32 mask, boolean 
  */
 void FSdmmcCmdInterrupHandler(s32 vector, void *param)
 {
-    FT_ASSERTNONERETURN(param);
+    FASSERT(param);
     u32 status;
     FSdmmc *instance_p = (FSdmmc *)param;
     uintptr base_addr = instance_p->config.base_addr;
@@ -163,7 +171,7 @@ void FSdmmcCmdInterrupHandler(s32 vector, void *param)
  */
 void FSdmmcDmaInterrupHandler(s32 vector, void *param)
 {
-    FT_ASSERTNONERETURN(param);
+    FASSERT(param);
     u32 status;
     FSdmmc *instance_p = (FSdmmc *)param;
     uintptr base_addr = instance_p->config.base_addr;
@@ -224,7 +232,7 @@ void FSdmmcDmaInterrupHandler(s32 vector, void *param)
  */
 void FSdmmcErrInterrupHandler(s32 vector, void *param)
 {
-    FT_ASSERTNONERETURN(param);
+    FASSERT(param);
     u32 status;
     FSdmmc *instance_p = (FSdmmc *)param;
     uintptr base_addr = instance_p->config.base_addr;
@@ -267,7 +275,7 @@ void FSdmmcErrInterrupHandler(s32 vector, void *param)
  */
 void FSdmmcRegisterInterruptHandler(FSdmmc *instance_p, u32 event, FSdmmcEventHandler handler)
 {
-    FT_ASSERTNONERETURN(instance_p);
+    FASSERT(instance_p);
     instance_p->evt_handler[event] = handler;
 }
 
@@ -281,7 +289,7 @@ void FSdmmcRegisterInterruptHandler(FSdmmc *instance_p, u32 event, FSdmmcEventHa
  */
 FError FSdmmcInterruptTransfer(FSdmmc *instance_p, FSdmmcCmd *cmd_data_p)
 {
-	FT_ASSERTZERONUM(instance_p && cmd_data_p);
+	FASSERT(instance_p && cmd_data_p);
 	uintptr base_addr = instance_p->config.base_addr;
 	FError ret = FSDMMC_SUCCESS;
 	

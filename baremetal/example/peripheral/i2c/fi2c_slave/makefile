@@ -21,8 +21,6 @@ include $(STANDALONE_SDK_ROOT)/make/build_baremetal.mk
 
 # 配置例程中需要的配置
 USR_CONFIGS :=  USE_LETTER_SHELL=y \
-				USE_IOMUX=y \
-				ENABLE_FIOMUX=y \
 				USE_I2C=y \
 				USE_FI2C=y
 

@@ -40,7 +40,7 @@ fwdt
 ## 4. 应用示例
 
 
-### [wdt_test](../../../baremetal/example/wdt_test/README.md)
+### [wdt_test](../../../baremetal/example/peripheral/timer/wdt_test/README.md)
 
 
 ## 5. API参考
@@ -56,12 +56,12 @@ fwdt
 typedef struct
 {
     u32 instance_id;/* wdt id */
-    u32 refresh_baseAddr;/* wdt更新寄存器基地址 */
-    u32 control_baseAddr;/* wdt控制寄存器基地址 */
-    u32 irq_num;/* wdt中断号 */
-    u32 irq_prority;/* wdt中断优先级 */
+    uintptr refresh_base_addr;/* wdt refresh base addr */
+    uintptr control_base_addr;/* wdt control base addr */
+    u32 irq_num;    /* wdt ir num */
+    u32 irq_prority;/* wdt irq priority */
     const char *instance_name;/* instance name */
-}FWdtConfig;/* wdt配置 */
+}FWdtConfig;/* wdt config */
 ```
 
 ### 5.2  错误码定义
@@ -69,8 +69,10 @@ typedef struct
 - 模块错误码编号 `0x10d0000`
 
 - [0x0] FWDT_SUCCESS : success
-
 - [0x10d0001] FWDT_ERR_INVAL_PARM : invalid input parameters
+- [0x10d0002] FWDT_NOT_READY : driver not ready
+- [0x10d0003] FWDT_NOT_SUPPORT : not support operation
+- [0x10d0004] FWDT_TIMEOUT : wait timeout
 
 ### 5.3. 用户API接口
 
@@ -101,8 +103,8 @@ u32 FWdtSetTimeout(FWdtCtrl *pCtrl, u32 timeout);
 
     Note:
 
-    - 此函数会根据传入的超时时间初始化WDT寄存器
-    - WDT两次超时后，才执行系统复位操作
+    - 此函数会根据传入的超时时间初始化WDT寄存器;
+    - WDT两次超时后，才执行系统复位操作；例如希望WDT 6s后复位，则应设置timeout=3;
 
     Input:
 

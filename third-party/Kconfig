@@ -34,6 +34,9 @@ config USE_AMP
             prompt "Use Libmetal"
             help
                 Include Libmetal
+
+        source "$(STANDALONE_DIR)/third-party/openamp/ports/Kconfig"
+
     endif
 
 

@@ -97,6 +97,10 @@ bootelf -p 0x90100000
 
 ![read](./fig/read.png)
 
+- 使用快速模式读写eeprom,
+
+![fast speed](./fig/fast_speed.png)
+
 ## 3. 如何解决问题
 
 ><font size="1">主要记录使用例程中可能会遇到的问题，给出相应的解决方案</font><br />

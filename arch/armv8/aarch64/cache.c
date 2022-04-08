@@ -1,14 +1,24 @@
 /*
- * @[H]: Copyright (c) 2021 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
  *  
- * SPDX-License-Identifier: Apache-2.0.
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
  * 
- * @Date: 2021-11-17 14:49:01
- * @LastEditTime: 2021-11-18 09:40:11
- * @Description:  Description of file
- * @Modify History: 
- * * * Ver   Who        Date         Changes
- * * ----- ------     --------    --------------------------------------
+ * FilePath: cache.c
+ * Date: 2022-02-10 14:53:41
+ * LastEditTime: 2022-02-17 17:32:24
+ * Description:  This files is for 
+ * 
+ * Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
  */
 
 #include "cache.h"
@@ -169,12 +179,6 @@ void FCacheDCacheDisable(void)
  * @name: FCacheDCacheInvalidate
  * @msg:  Invalidate the Data cache. The contents present in the cache are
  * 			cleaned and invalidated.
- * @note: Such operations are a problem for an environment
- * 			that supports virtualisation. It would allow one OS to invalidate
- * 			a line belonging to another OS. This could lead to the other OS
- * 			crashing because of the loss of essential data. Hence, such
- * 			operations are promoted to clean and invalidate which avoids such
- *			corruption.
  */
 void FCacheDCacheInvalidate(void)
 {
@@ -280,13 +284,6 @@ void FCacheDCacheInvalidateLine(intptr adr)
     currmask = MFCPSR();
     MTCPSR(currmask | IRQ_FIQ_MASK);
 
-    /* Select cache level 1 and D cache in CSSR */
-    AARCH64_WRITE_SYSREG(CSSELR_EL1, 0x0);
-    MTCPDC(CIVAC, (adr & (~CACHE_LINE_ADDR_MASK))); /* Clean and Invalidate data cache by address to Point of Coherency */
-    /* Wait for invalidate to complete */
-    DSB();
-    /* Select cache level 2 and D cache in CSSR */
-    AARCH64_WRITE_SYSREG(CSSELR_EL1, 0x2);
     MTCPDC(IVAC, (adr & (~CACHE_LINE_ADDR_MASK))); /* Invalidate data cache by address to Point of Coherency */
     /* Wait for invalidate to complete */
     DSB();
@@ -320,15 +317,7 @@ void FCacheDCacheInvalidateRange(intptr adr, intptr len)
     MTCPSR(currmask);
 }
 
-/**
- * @name: 
- * @msg: 
- * @in param: 
- * @inout param: 
- * @out param: 
- * @return {*}
- * @note: 
- */
+
 void FCacheDCacheFlush(void)
 {
     register u32 csid_reg, c7reg;
@@ -340,7 +329,6 @@ void FCacheDCacheFlush(void)
     MTCPSR(currmask | IRQ_FIQ_MASK);
 
     /* Number of level of cache*/
-
     cache_level = 0U;
     /* Select cache level 1 and D cache in CSSR */
     AARCH64_WRITE_SYSREG(CSSELR_EL1, cache_level);
@@ -428,23 +416,16 @@ void FCacheDCacheFlush(void)
  *		  invalidated. If the cacheline is modified (dirty), the entire
  *		  contents of the cacheline are written to system memory before the
  * 		  line is invalidated.
- * @param {intptr} adr
+ * @param {intptr} adr 64bit start address of the range to be flush.
  * @return {*}
- * @note: 
  */
 void FCacheDCacheFlushLine(intptr adr)
 {
     u32 currmask;
     currmask = MFCPSR();
     MTCPSR(currmask | IRQ_FIQ_MASK);
-    /* Select cache level 1 and D cache in CSSR */
-    AARCH64_WRITE_SYSREG(CSSELR_EL1, 0x0);
-    MTCPDC(CIVAC, (adr & (~CACHE_LINE_ADDR_MASK))); /* Clean and Invalidate data cache by address to Point of Coherency */
-    /* Wait for flush to complete */
-    DSB();
-    /* Select cache level 2 and D cache in CSSR */
-    AARCH64_WRITE_SYSREG(CSSELR_EL1, 0x2);
-    MTCPDC(CIVAC, (adr & (~CACHE_LINE_ADDR_MASK)));
+
+    MTCPDC(CVAC, (adr & (~CACHE_LINE_ADDR_MASK))); /* Clean data cache by address to Point of Coherency. */
     /* Wait for flush to complete */
     DSB();
     MTCPSR(currmask);
@@ -452,7 +433,22 @@ void FCacheDCacheFlushLine(intptr adr)
 
 
 void FCacheDCacheFlushRange(intptr adr, intptr len){
-    FCacheDCacheInvalidateRange(adr,len) ;
+    const intptr cacheline = CACHE_LINE;
+    intptr end = adr + len;
+    adr = adr & (~CACHE_LINE_ADDR_MASK);
+    u32 currmask = MFCPSR();
+    MTCPSR(currmask | IRQ_FIQ_MASK);
+    if (len != 0U)
+    {
+        while (adr < end)
+        {
+            MTCPDC(CVAC, adr); /* Clean data cache by address to Point of Coherency */
+            adr += cacheline;
+        }
+    }
+    /* Wait for Clean to complete */
+    DSB();
+    MTCPSR(currmask);
 }
 
 /* Icache */
