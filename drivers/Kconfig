@@ -187,5 +187,39 @@ config USE_USB
     if USE_USB
         source "$(STANDALONE_DIR)/drivers/usb/Kconfig"
     endif   
+    
+config USE_ADC
+    bool
+    prompt "Use ADC"
+    default n
+    help
+        Include adc modules and enable adc
+
+    if USE_ADC
+        source "$(STANDALONE_DIR)/drivers/adc/Kconfig"
+    endif
+    
+config USE_PWM
+    bool
+    prompt "Use PWM"
+    default n
+    help
+        Include system pwm
+
+    if USE_PWM
+        source "$(STANDALONE_DIR)/drivers/pwm/Kconfig"
+    endif
+
+config USE_IPC
+    bool
+    prompt "Use IPC"
+    default n
+    help
+        Include IPC Service
+
+    if USE_IPC
+        source "$(STANDALONE_DIR)/drivers/ipc/Kconfig"
+    endif
+
 
 endmenu

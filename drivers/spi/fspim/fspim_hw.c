@@ -19,6 +19,8 @@
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu  2021-12-3	init commit
+ * 1.1   zhugengyu  2022-4-15   support test mode
  */
 
 
@@ -47,8 +49,8 @@
 /**
  * @name: FSpimGetTxFifoDepth
  * @msg: 获取TX Fifo可以设置的最大深度
- * @return {*}
- * @param {uintptr} base_addr
+ * @return {u32} TX Fifo的深度
+ * @param {uintptr} base_addr, SPI控制器基地址
  */
 u32 FSpimGetTxFifoDepth(uintptr base_addr)
 {
@@ -70,8 +72,8 @@ u32 FSpimGetTxFifoDepth(uintptr base_addr)
 /**
  * @name: FSpimGetRxFifoDepth
  * @msg: 获取RX Fifo可以设置的最大深度
- * @return {*}
- * @param {uintptr} base_addr
+ * @return {u32} Rx Fifo的深度
+ * @param {uintptr} base_addr, SPI控制器基地址
  */
 u32 FSpimGetRxFifoDepth(uintptr base_addr)
 {
@@ -94,34 +96,26 @@ u32 FSpimGetRxFifoDepth(uintptr base_addr)
 /**
  * @name: FSpimSelSlaveDev
  * @msg: 选择SPI从设备
- * @return {*}
- * @param {uintptr} base_addr
- * @param {u32} slave_dev_id
+ * @return {无}
+ * @param {uintptr} base_addr, SPI控制器基地址
+ * @param {u32} slave_dev_id, 从设备ID
  */
 void FSpimSelSlaveDev(uintptr base_addr, u32 slave_dev_id)
 {
     FASSERT(slave_dev_id < FSPIM_NUM_OF_SLAVE_DEV);
-    boolean enabled = FSpimGetEnable(base_addr);
     u32 reg_val;
-
-    if (enabled)
-        FSpimSetEnable(base_addr, FALSE);
 
     reg_val = (FSPIM_SER_SELECT << slave_dev_id);
     FSPIM_WRITE_REG32(base_addr, FSPIM_SER_OFFSET, reg_val);
-
-    if (enabled)
-        FSpimSetEnable(base_addr, TRUE);
-
     return;
 }
 
 /**
  * @name: FSpimSetSpeed
  * @msg: 设置SPI传输速度
- * @return {*}
- * @param {uintptr} base_addr
- * @param {u32} speed
+ * @return {FError}
+ * @param {uintptr} base_addr, SPI控制器基地址
+ * @param {u32} speed, SPI传输速度设置
  */
 FError FSpimSetSpeed(uintptr base_addr, u32 speed)
 {
@@ -144,9 +138,9 @@ FError FSpimSetSpeed(uintptr base_addr, u32 speed)
 /**
  * @name: FSpimSetTransMode
  * @msg: 设置SPI传输模式
- * @return {*}
- * @param {uintptr} base_addr
- * @param {u32} trans_mode
+ * @return {无}
+ * @param {uintptr} base_addr, SPI控制器基地址
+ * @param {u32} trans_mode, SPI传输模式设置
  */
 void FSpimSetTransMode(uintptr base_addr, u32 trans_mode)
 {
@@ -189,8 +183,8 @@ void FSpimSetTransMode(uintptr base_addr, u32 trans_mode)
 /**
  * @name: FSpimWaitTxFifoNotEmpty
  * @msg: 等待TX Fifo不为空
- * @return {*}
- * @param {uintptr} base_addr
+ * @return {FError} FSPIM_SUCCESS表示等待标志位成功，其它返回值表示等待失败
+ * @param {uintptr} base_addr, SPI控制器基地址
  */
 FError FSpimWaitTxFifoNotEmpty(uintptr base_addr)
 {
@@ -216,8 +210,8 @@ FError FSpimWaitTxFifoNotEmpty(uintptr base_addr)
 /**
  * @name: FSpimWaitRxFifoEmpty
  * @msg: 等待RX Fifo空
- * @return {*}
- * @param {uintptr} base_addr
+ * @return {FError} FSPIM_SUCCESS表示等待标志位成功，其它返回值表示等待失败
+ * @param {uintptr} base_addr, SPI控制器基地址
  */
 FError FSpimWaitRxFifoEmpty(uintptr base_addr)
 {
@@ -243,9 +237,9 @@ FError FSpimWaitRxFifoEmpty(uintptr base_addr)
 /**
  * @name: FSpimSetCpha
  * @msg: 设置串行时钟相位
- * @return {*}
- * @param {uintptr} base_addr
- * @param {u32} cpha_mode
+ * @return {无}
+ * @param {uintptr} base_addr, SPI控制器基地址
+ * @param {u32} cpha_mode, SPI控制器的相位设置
  */
 void FSpimSetCpha(uintptr base_addr, u32 cpha_mode)
 {
@@ -265,9 +259,9 @@ void FSpimSetCpha(uintptr base_addr, u32 cpha_mode)
 /**
  * @name: FSpimSetCpol
  * @msg: 设置串行时钟极性
- * @return {*}
- * @param {uintptr} base_addr
- * @param {u32} cpol_mode
+ * @return {无}
+ * @param {uintptr} base_addr, SPI控制器基地址
+ * @param {u32} cpol_mode, SPI控制器的极性设置
  */
 void FSpimSetCpol(uintptr base_addr, u32 cpol_mode)
 {
@@ -287,9 +281,9 @@ void FSpimSetCpol(uintptr base_addr, u32 cpol_mode)
 /**
  * @name: FSpimSetSlaveEnable
  * @msg: 使能/去使能和从设备的连接
- * @return {*}
- * @param {uintptr} base_addr
- * @param {boolean} enable
+ * @return {无}
+ * @param {uintptr} base_addr, SPI控制器基地址
+ * @param {boolean} enable, TRUE: 使能从设备, FALSE: 去使能从设备
  */
 void FSpimSetSlaveEnable(uintptr base_addr, boolean enable)
 {

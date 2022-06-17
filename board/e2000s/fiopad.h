@@ -52,9 +52,38 @@ extern "C"
 #define FIOPAD_R47_PAD      (FPinIndex)FIOPAD_INDEX(0x210)
 #define FIOPAD_R45_PAD      (FPinIndex)FIOPAD_INDEX(0x214)
 
+#define FIOPAD_W51_PAD      (FPinIndex)FIOPAD_INDEX(0x134)  /* spim0_sclk, func 0 */
+#define FIOPAD_W49_PAD      (FPinIndex)FIOPAD_INDEX(0x138)  /* spim0_tx, func 1 */
+#define FIOPAD_U51_PAD      (FPinIndex)FIOPAD_INDEX(0x13c)  /* spim0_rx, func 1 */
+#define FIOPAD_U49_PAD      (FPinIndex)FIOPAD_INDEX(0x140)  /* spim0_cs, func 0 */
+/*使用pmb与smb的IIC功能*/
+#define FIOPAD_N49_PAD      (FPinIndex)FIOPAD_INDEX(0x248)  /*PMB0CLK*/
+#define FIOPAD_J49_PAD      (FPinIndex)FIOPAD_INDEX(0x24C)  /*PMB0DAT*/
+#define FIOPAD_J31_PAD      (FPinIndex)FIOPAD_INDEX(0x204)  /*PMB1CLK*/
+#define FIOPAD_L33_PAD      (FPinIndex)FIOPAD_INDEX(0x208)  /*PMB1DAT*/
+#define FIOPAD_N23_PAD      (FPinIndex)FIOPAD_INDEX(0x1C4)  /*SMB0CLK*/
+#define FIOPAD_L25_PAD      (FPinIndex)FIOPAD_INDEX(0x1C8)  /*SMB0DAT*/
+
+#define FIOPAD_AN53_PAD     (FPinIndex)FIOPAD_INDEX(0x4C)   /*TACHO 0*/
+#define FIOPAD_AJ55_PAD     (FPinIndex)FIOPAD_INDEX(0x54)   /*TACHO 1*/
+#define FIOPAD_AG55_PAD     (FPinIndex)FIOPAD_INDEX(0x5C)   /*TACHO 2*/
+#define FIOPAD_AE55_PAD     (FPinIndex)FIOPAD_INDEX(0x64)   /*TACHO 3*/
+#define FIOPAD_AC53_PAD     (FPinIndex)FIOPAD_INDEX(0x6C)   /*TACHO 4*/
+#define FIOPAD_BA49_PAD     (FPinIndex)FIOPAD_INDEX(0x78)   /*TACHO 5*/
+#define FIOPAD_C33_PAD      (FPinIndex)FIOPAD_INDEX(0xC0)   /*TACHO 6*/
+#define FIOPAD_A37_PAD      (FPinIndex)FIOPAD_INDEX(0xC8)   /*TACHO 7*/
+#define FIOPAD_A41_PAD      (FPinIndex)FIOPAD_INDEX(0xD0)   /*TACHO 8*/
+#define FIOPAD_A43_PAD      (FPinIndex)FIOPAD_INDEX(0xD8)   /*TACHO 9*/
+#define FIOPAD_C45_PAD      (FPinIndex)FIOPAD_INDEX(0xE0)   /*TACHO 10*/
+#define FIOPAD_A29_PAD      (FPinIndex)FIOPAD_INDEX(0xE8)   /*TACHO 11*/
+#define FIOPAD_C27_PAD      (FPinIndex)FIOPAD_INDEX(0xF0)   /*TACHO 12*/
+#define FIOPAD_AA45_PAD     (FPinIndex)FIOPAD_INDEX(0x154)  /*TACHO 13*/
+#define FIOPAD_AA47_PAD     (FPinIndex)FIOPAD_INDEX(0x15C)  /*TACHO 14*/
+#define FIOPAD_G55_PAD      (FPinIndex)FIOPAD_INDEX(0x164)  /*TACHO 15*/
 
 #ifdef __cplusplus
 }
+
 #endif
 
 #endif

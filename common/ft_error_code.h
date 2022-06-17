@@ -46,6 +46,7 @@ typedef enum
 {
     ErrCommGeneral = 0,
     ErrCommMemp,
+    ErrInterrupt,
 } FtErrCodeCommMask;
 
 /* BSP模块的错误子模块定义 */
@@ -65,13 +66,18 @@ typedef enum
     ErrBspI2c,
     ErrBspMmc,
     ErrBspWdt,
-
+    ErrGic,
     ErrGdma,
     ErrNand,
     ErrIoMux,
     ErrBspSata,
     ErrUsb,
-
+	ErrEthPhy,
+	ErrDdma,
+	ErrBspAdc,
+    ErrBspPwm,	
+    ErrSema,
+	
     ErrBspModMaxMask = 255
 } FtErrCodeBspMask;
 

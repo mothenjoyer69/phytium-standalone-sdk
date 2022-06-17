@@ -28,9 +28,21 @@
 #include "../shell_port.h"
 #include "interrupt.h"
 #include "fpl011.h"
+#include "sdkconfig.h"
 
 static FPl011 serial;
 extern Shell shell_object;
+
+#if defined(CONFIG_DEFAULT_LETTER_SHELL_USE_UART2)
+#define LETTER_SHELL_UART_ID    FUART2_ID
+#elif defined(CONFIG_DEFAULT_LETTER_SHELL_USE_UART0)
+#define LETTER_SHELL_UART_ID    FUART0_ID
+#else
+#define LETTER_SHELL_UART_ID    FUART1_ID
+#endif
+
+
+
 
 /**
  * @brief 用户shell写
@@ -67,14 +79,13 @@ static void LSUartIrqHandler(s32 vector, void *param)
 }
 
 
-
 void LSSerialConfig(void)
 {
     s32 ret = FT_SUCCESS;
     const FPl011Config * config_p;
     FPl011Config config_value;
     memset(&serial, 0, sizeof(serial));
-    config_p = FPl011LookupConfig(FUART1_ID) ;
+    config_p = FPl011LookupConfig(LETTER_SHELL_UART_ID) ;
     memcpy(&config_value,config_p,sizeof(FPl011Config)); 
     /* 初始化PL011 */
     ret = FPl011CfgInitialize(&serial, &config_value);

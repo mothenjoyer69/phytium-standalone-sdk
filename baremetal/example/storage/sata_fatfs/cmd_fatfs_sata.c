@@ -152,7 +152,7 @@ int FatfsSataSetup(const char *mount_point)
         fatfs_ok = TRUE;
         (void)FatfsSataListFile(mount_path);
     }
-
+    
     return 0;
 }
 

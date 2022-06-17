@@ -1,7 +1,24 @@
 
 menu "NAND Configuration"
-    config ENABLE_FNAND
-        bool
-        prompt "Use FNAND"
-        default n
+    menu "FNAND ip config"
+		choice
+		prompt "choice fnand driver"
+        config ENABLE_FNAND
+            bool
+            prompt "Use FNAND"
+            
+		if ENABLE_FNAND
+			config FNAND_TOGGLE_DEBUG_EN
+				bool
+            	prompt "Use FNAND Toggle mode debug"
+			
+			config FNAND_DMA_DEBUG_EN
+				bool
+            	prompt "Use FNAND DMA mode debug"
+				
+		endif
+
+		endchoice
+	endmenu 
+
 endmenu

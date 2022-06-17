@@ -104,6 +104,9 @@ ldr r2,.LsbssEnd
 
     bl InterruptEarlyInit
     cpsie   i                   /* enable irq */
+
+    bl  FTraceCEntry
+
     /* make sure argc and argv are valid */
 	mov	r0, #0
 	mov	r1, #0

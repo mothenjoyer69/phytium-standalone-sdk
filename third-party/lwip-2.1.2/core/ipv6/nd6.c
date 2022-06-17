@@ -447,7 +447,7 @@ void nd6_input(struct pbuf *p, struct netif *inp)
       neighbor_cache[i].netif = inp;
       neighbor_cache[i].state = ND6_REACHABLE;
       neighbor_cache[i].counter.reachable_time = reachable_time;
-
+  
       /* Send queued packets, if any. */
       if (neighbor_cache[i].q != NULL)
       {
@@ -598,7 +598,6 @@ void nd6_input(struct pbuf *p, struct netif *inp)
         neighbor_cache[i].state = ND6_DELAY;
         neighbor_cache[i].counter.delay_time = LWIP_ND6_DELAY_FIRST_PROBE_TIME / ND6_TMR_INTERVAL;
       }
-
       /* Send back a NA for us. Allocate the reply pbuf. */
       nd6_send_na(inp, &target_address, ND6_FLAG_SOLICITED | ND6_FLAG_OVERRIDE);
     }
@@ -1479,7 +1478,6 @@ nd6_send_na(struct netif *netif, const ip6_addr_t *target_addr, u8_t flags)
                                        dest_addr);
   }
 #endif /* CHECKSUM_GEN_ICMP6 */
-
   /* Send the packet out. */
   ND6_STATS_INC(nd6.xmit);
   ip6_output_if(p, src_addr, dest_addr,

@@ -120,13 +120,23 @@
 #define BITS_PER_LONG_LONG 64
 #endif
 
-#define BIT(nr) (1UL << (nr))
+#define BIT(nr) (1ULL << (nr))
 #define BIT_ULL(nr) (1ULL << (nr))
-#define BIT_MASK(nr) (1UL << ((nr) % BITS_PER_LONG))
+#define BIT_MASK(nr) (BIT(nr) - 1UL)
 #define BIT_WORD(nr) ((nr) / BITS_PER_LONG)
 #define BIT_ULL_MASK(nr) (1ULL << ((nr) % BITS_PER_LONG_LONG))
 #define BIT_ULL_WORD(nr) ((nr) / BITS_PER_LONG_LONG)
 #define BITS_PER_BYTE 8
+
+#define DIV_ROUND_DOWN_ULL(ll, d) \
+	({ unsigned long long _tmp = (ll); do_div(_tmp, d); _tmp; })
+#define DIV_ROUND_UP_ULL(ll, d)		DIV_ROUND_DOWN_ULL((ll) + (d) - 1, (d))
+
+#if BITS_PER_LONG == 32
+# define DIV_ROUND_UP_SECTOR_T(ll,d) DIV_ROUND_UP_ULL(ll, d)
+#else
+# define DIV_ROUND_UP_SECTOR_T(ll,d) DIV_ROUND_UP(ll,d)
+#endif
 
 /*
  * Create a contiguous bitmask starting at bit position @l and ending at

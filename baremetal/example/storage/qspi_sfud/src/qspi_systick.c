@@ -22,9 +22,10 @@
  */
 
 #include "generic_timer.h"
+#include "interrupt.h"
 
 #define SYS_TICKRATE_HZ 100
-#define SYS_TICKINTR_PRIORITY  ((0x8 << 4) + 3 * 16)
+#define SYS_TICKINTR_PRIORITY  IRQ_PRIORITY_VALUE_11
 
 void FQspiSetupSystick()
 {

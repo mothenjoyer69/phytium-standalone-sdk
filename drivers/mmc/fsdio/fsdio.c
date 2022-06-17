@@ -12,14 +12,15 @@
  *  
  * 
  * FilePath: fsdio.c
- * Date: 2022-02-10 14:53:42
- * LastEditTime: 2022-02-18 08:48:59
- * Description:  This files is for 
+ * Date: 2022-05-26 16:27:54
+ * LastEditTime: 2022-05-26 16:27:54
+ * Description:  This files is for SDIO user function implementation
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  * 1.0   zhugengyu  2021/12/2    init
+ * 1.1   zhugengyu  2022/6/6     modify according to tech manual.
  */
 
 /***************************** Include Files *********************************/
@@ -28,12 +29,12 @@
 #include "ft_debug.h"
 #include "ft_assert.h"
 #include "ft_types.h"
+#include "fsleep.h"
 
 #include "cache.h"
 
 #include "fsdio_hw.h"
 #include "fsdio.h"
-#include "fsdio_idma.h"
 
 /************************** Constant Definitions *****************************/
 
@@ -47,31 +48,18 @@
 #define FSDIO_DEBUG(format, ...)   FT_DEBUG_PRINT_D(FSDIO_DEBUG_TAG, format, ##__VA_ARGS__)
 
 /************************** Function Prototypes ******************************/
-static FError FSdioSetup(FSdio *instance_p);
-static u32 FSdioMakeRawCmd(FSdioCmd *cmd_p);
-static FError FSdioWaitCmdEnd(uintptr base_addr, FSdioCmd *cmd_p);
-static FError FSdioWaitDatEnd(uintptr base_addr, FSdioCmd *cmd_p);
-static FError FSdioTransferCmd(uintptr base_addr, FSdioCmd *cmd_p);
-static FError FSdioTransferData(FSdio *instance_p, FSdioCmd *cmd_p);
-
-/************************** Variable Definitions *****************************/
+static FError FSdioReset(FSdio *const instance_p);
 
 /*****************************************************************************/
-
-/* 此文件主要为了完成用户对外接口，用户可以使用这些接口直接开始工作 */
-
-/* - 包括用户API的定义和实现
-   - 同时包含必要的OPTION方法，方便用户进行配置 
-   - 如果驱动可以直接进行I/O操作，在此源文件下可以将API 进行实现 */
-
-/*
+/**
  * @name: FSdioCfgInitialize
- * @msg:  完成FSDIO驱动实例的初始化，使之可以使用
- * @param {FSdio *} instance_p FSDIO驱动控制数据
- * @param {const FSdioConfig *} input_config_p FSDIO驱动配置数据(输入)
- * @return 驱动初始化的错误码信息，FSDIO_SUCCESS 表示初始化成功，其它返回值表示初始化失败
+ * @msg: initialization SDIO controller instance
+ * @return {FError} FSDIO_SUCCESS if initialization success, otherwise failed
+ * @param {FSdio} *instance_p, SDIO controller instance
+ * @param {FSdioConfig} *input_config_p, SDIO controller configure
+ * @note get into card-detect mode after initialization, bus width = 1, card freq = 400kHz
  */
-FError FSdioCfgInitialize(FSdio *instance_p, const FSdioConfig *input_config_p)
+FError FSdioCfgInitialize(FSdio *const instance_p, const FSdioConfig *input_config_p)
 {
 	FASSERT(instance_p && input_config_p);
 	FError ret = FSDIO_SUCCESS;
@@ -81,319 +69,287 @@ FError FSdioCfgInitialize(FSdio *instance_p, const FSdioConfig *input_config_p)
 		FSDIO_WARN("device is already initialized!!!");
 	}
 
-	FSdioDeInitialize(instance_p);
-	instance_p->config = *input_config_p;
+    if (&instance_p->config != input_config_p)
+	    instance_p->config = *input_config_p;
 
-	/* reset the device */
-	ret = FSdioSetup(instance_p);
+    ret = FSdioReset(instance_p); /* reset the device */
 
 	if (FSDIO_SUCCESS == ret)
 	{
 		instance_p->is_ready = FT_COMPONENT_IS_READY;
-	}
+        FSDIO_INFO("device initialize success !!!");
+    }
 
-	return ret;
+    return ret;
 }
 
 /**
  * @name: FSdioDeInitialize
- * @msg: 完成FSDIO驱动实例去使能，清零实例数据
- * @return {*}
- * @param {FSdio} *instance_p FSDIO驱动控制数据
+ * @msg: deinitialization SDIO controller instance
+ * @return {NONE}
+ * @param {FSdio} *instance_p, SDIO controller instance
  */
-void FSdioDeInitialize(FSdio *instance_p)
+void FSdioDeInitialize(FSdio *const instance_p)
 {
 	FASSERT(instance_p);
-	instance_p->is_ready = 0;
+    uintptr base_addr = instance_p->config.base_addr;
+
+    FSdioSetInterruptMask(instance_p, FSDIO_GENERAL_INTR, FSDIO_INT_ALL, FALSE); /* 关闭控制器中断位 */
+    FSdioSetInterruptMask(instance_p, FSDIO_IDMA_INTR, FSDIO_DMAC_INT_ENA_ALL, FALSE); /* 关闭DMA中断位 */
+
+    FSdioClearRawStatus(base_addr); /* 清除中断状态 */
+    FSdioClearDMAStatus(base_addr);
+
+    FSDIO_CLR_BIT(base_addr, FSDIO_PWREN_OFFSET, FSDIO_PWREN_ENABLE); /* 关闭电源 */
+    FSdioSetClockEnable(base_addr, FALSE); /* 关闭卡时钟 */
+    FSDIO_CLR_BIT(base_addr, FSDIO_UHS_REG_EXT_OFFSET, FSDIO_UHS_EXT_CLK_ENA); /* 关闭外部时钟 */
+    FSDIO_CLR_BIT(base_addr, FSDIO_UHS_REG_OFFSET, FSDIO_UHS_REG_VOLT_180); /* 恢复为3.3v默认电压 */
+
+    instance_p->is_ready = 0;
 }
 
 /**
- * @name: FSdioSetup
- * @msg: 设置FSDIO控制器
- * @return {FError} FSDIO_SUCCESS 表示设置成功，其它返回值表示设置失败
- * @param {FSdio} *instance_p FSDIO驱动控制数据
+ * @name: FSdioSetClkFreq
+ * @msg: Set the Card clock freqency
+ * @return {None}
+ * @param {FSdio} *instance_p, SDIO controller instance
+ * @param {u32} input_clk_hz, Card clock freqency in Hz
  */
-static FError FSdioSetup(FSdio *instance_p)
+void FSdioSetClkFreq(FSdio *const instance_p, u32 input_clk_hz)
+{
+	FASSERT(instance_p);
+	uintptr base_addr = instance_p->config.base_addr;
+    u32 reg_val;
+    u32 first_uhs_div;
+    u32 div, drv, sample;
+
+    FSDIO_INFO("will change clock, clk_rate: %ld, input clk: %d",
+               FSDIO_CLK_RATE_HZ, input_clk_hz);
+
+    FSdioSetClockEnable(base_addr, FALSE); /* disable clk */
+
+    if (FSDIO_25_MHZ <= input_clk_hz)
+    {
+        reg_val = FSDIO_UHS_REG(0x1, 0x0, 0x4) | FSDIO_UHS_EXT_CLK_ENA;
+        FASSERT_MSG(0x1000402 == reg_val, "uhs cfg for [25Mhz: inf]");
+    }
+    else if (FSDIO_400_KHZ == input_clk_hz)
+    {
+        reg_val = FSDIO_UHS_REG(0x0, 0x1, 0x5) | FSDIO_UHS_EXT_CLK_ENA;
+        FASSERT_MSG(0x10502 == reg_val, "uhs cfg for [400Khz: 25Mhz)");
+    }
+    else
+    {
+        reg_val = FSDIO_UHS_REG(0x1, 0x0, 0x5) | FSDIO_UHS_EXT_CLK_ENA;
+        FASSERT_MSG(0x01000502 == reg_val, "uhs cfg for [0: 400Khz)");
+    }
+
+    FSDIO_WRITE_REG(base_addr, FSDIO_UHS_REG_EXT_OFFSET, reg_val); 
+
+    /* set clk divider */
+    first_uhs_div = FSDIO_UHS_CLK_DIV_GET(reg_val) + 1;
+    div = FSDIO_CLK_RATE_HZ / (2 * first_uhs_div * input_clk_hz);
+
+    if ((2 < div) && (FSDIO_25_MHZ < input_clk_hz))
+    {
+        drv = div / 3;
+        sample = div / 2;
+    }
+    else if (FSDIO_25_MHZ == input_clk_hz)
+    {
+        drv = 0;
+        sample = div / 2;
+    }
+    else if (FSDIO_400_KHZ == input_clk_hz)
+    {
+        drv = div / 2;
+        sample = 200;
+    }
+    else
+    {
+        sample = div / 2;
+        drv = sample;
+    }
+
+    FSDIO_WRITE_REG(base_addr, FSDIO_CLKDIV_OFFSET, FSDIO_CLK_SAMPLE_SET(sample) |
+                                                    FSDIO_CLK_DRV_SET(drv) |
+                                                    FSDIO_CLK_DIVIDER_SET(div));
+
+    FSdioSetClockEnable(base_addr, TRUE); /* enable clk */
+
+    FSDIO_INFO("UHS_REG_EXT ext: %x, CLKDIV: %x",
+               FSDIO_READ_REG(base_addr, FSDIO_UHS_REG_EXT_OFFSET),
+               FSDIO_READ_REG(base_addr, FSDIO_CLKDIV_OFFSET));
+
+    return;
+}
+
+/**
+ * @name: FSdioWaitClkReady
+ * @msg: Wait clock ready after modify clock setting
+ * @return {FError} FSDIO_SUCCESS if wait success, FSDIO_ERR_TIMEOUT if wait timeout
+ * @param {uintptr} base_addr, base address of SDIO controller
+ * @param {int} retries, retry times in waiting
+ */
+static FError FSdioWaitClkReady(uintptr base_addr, int retries)
+{
+    FASSERT(retries > 1);
+    u32 reg_val = 0;
+
+    do
+    {
+        reg_val = FSDIO_READ_REG(base_addr, FSDIO_GPIO_OFFSET);
+    } while (!(reg_val & FSDIO_CLK_READY) && (retries-- > 0));
+    
+    if (!(reg_val & FSDIO_CLK_READY) && (retries <= 0))
+    {
+        FSDIO_ERROR("wait clk ready timeout !!! status: 0x%x",
+                    reg_val);
+        return FSDIO_ERR_TIMEOUT;
+    }
+
+    return FSDIO_SUCCESS;
+}
+
+/**
+ * @name: FSdioSendUpdateClkCmd
+ * @msg: Send private command to update clock
+ * @return {FError} FSDIO_SUCCESS if wait success, FSDIO_ERR_TIMEOUT if update failed
+ * @param {uintptr} base_addr, base address of SDIO controller
+ * @param {int} retries, retry times in waiting command done status
+ */
+static FError FSdioSendUpdateClkCmd(uintptr base_addr, int retries)
+{
+    FASSERT(retries > 1);
+    u32 reg_val = 0;
+
+    FSDIO_WRITE_REG(base_addr, FSDIO_CMD_OFFSET, FSDIO_CMD_START | FSDIO_CMD_UPD_CLK);
+
+    do
+    {
+        reg_val = FSDIO_READ_REG(base_addr, FSDIO_CMD_OFFSET);
+    } while ((reg_val & FSDIO_CMD_START) && (retries-- > 0)); 
+
+    if ((reg_val & FSDIO_CMD_START) && (retries <= 0))
+    {
+        FSDIO_ERROR("wait clk update cmd timeout !!! status: 0x%x",
+                    reg_val);
+        return FSDIO_ERR_TIMEOUT;        
+    }
+
+    return FSDIO_SUCCESS;
+}
+
+/**
+ * @name: FSdioReset
+ * @msg: Reset SDIO controller instance
+ * @return {FError} FSDIO_SUCCESS if reset success
+ * @param {FSdio} *instance_p, SDIO controller instance
+ */
+static FError FSdioReset(FSdio *const instance_p)
 {
 	FASSERT(instance_p);
 	uintptr base_addr = instance_p->config.base_addr;
 	u32 reg_val;
 	FError ret = FSDIO_SUCCESS;
+    
+    /* 复位FIFO和DMA */
+    if (FSDIO_IDMA_TRANS_MODE == instance_p->config.trans_mode)
+    {
+        FSdioResetCtrl(base_addr, FSDIO_CNTRL_FIFO_RESET | FSDIO_CNTRL_DMA_RESET);
+    }
+    else
+    {
+        FSdioResetCtrl(base_addr, FSDIO_CNTRL_FIFO_RESET);
+    }
 
-	FSDIO_WRITE_REG(base_addr, FSDIO_REG_UHS_REG_OFFSET, FSDIO_UHS_REG_VOLT_180);                               /* select 3.3v */
-    FSDIO_WRITE_REG(base_addr, FSDIO_REG_PWREN_OFFSET, FSDIO_PWREN_ENABLE);                                     /* power on */
-    FSDIO_WRITE_REG(base_addr, FSDIO_REG_BUS_MODE_OFFSET, FSDIO_BUS_MODE_DE);                                   /* enable idma */
-    FSDIO_WRITE_REG(base_addr, FSDIO_REG_CNTRL_OFFSET, FSDIO_CNTRL_USE_INTERNAL_DMAC | FSDIO_CNTRL_INT_ENABLE); /* enable idma and global intr */
+    /* 复位卡 */
+    FSdioResetCard(base_addr);
 
-    reg_val = FSDIO_FIFOTH(FSDIO_FIFOTH_DMA_TRANS_128, 127, 128); /* 0x607f0080 */
-    FSDIO_WRITE_REG(base_addr, FSDIO_REG_FIFOTH_OFFSET, reg_val); /* set fifo */
+    /* 复位idma */
+    if (FSDIO_IDMA_TRANS_MODE == instance_p->config.trans_mode)
+    {
+        FSdioResetIDMA(base_addr);
+    }
 
-    FSDIO_WRITE_REG(base_addr, FSDIO_REG_UHS_REG_EXT_OFFSET, 0x0);
-    reg_val = FSDIO_UHS_CLK_DIV(5) | FSDIO_UHS_EXT_CLK_ENA;
-    FSDIO_WRITE_REG(base_addr, FSDIO_REG_UHS_REG_EXT_OFFSET, reg_val); /* set clk div and clk source */
+    /* 标准模式设置电压为3.3v, UHS模式设置电压为1.8v */
+    if (FSDIO_SD_1_8V_VOLTAGE == instance_p->config.voltage)
+    {
+        FSDIO_WRITE_REG(base_addr, FSDIO_UHS_REG_OFFSET, FSDIO_UHS_REG_VOLT_180);
+    }
+    else
+    {
+        FSDIO_WRITE_REG(base_addr, FSDIO_UHS_REG_OFFSET, FSDIO_UHS_REG_VOLT_330);        
+    }
 
-	ret = FSdioWaitClkReady(base_addr, FSDIO_TIMEOUT);
+    /* 使能电源 */
+    FSDIO_WRITE_REG(base_addr, FSDIO_PWREN_OFFSET, FSDIO_PWREN_ENABLE); 
+
+    /* 使能IDMA */
+    if (FSDIO_IDMA_TRANS_MODE == instance_p->config.trans_mode)
+    {
+        FSDIO_WRITE_REG(base_addr, FSDIO_BUS_MODE_OFFSET, FSDIO_BUS_MODE_DE); 
+    }
+    else
+    {
+        FSDIO_WRITE_REG(base_addr, FSDIO_BUS_MODE_OFFSET, 0U);
+    }
+
+    /* 复位描述符地址 */
+    FSdioSetDescriptor(base_addr, 0U);
+
+    /* 使能全局中断和IDMA */
+    if (FSDIO_IDMA_TRANS_MODE == instance_p->config.trans_mode)
+    {
+        FSDIO_WRITE_REG(base_addr, FSDIO_CNTRL_OFFSET, 
+                        FSDIO_CNTRL_USE_INTERNAL_DMAC | FSDIO_CNTRL_INT_ENABLE);
+    }
+    else
+    {
+        FSDIO_WRITE_REG(base_addr, FSDIO_CNTRL_OFFSET, FSDIO_CNTRL_INT_ENABLE);
+    }
+
+    /* fifo 配置 */
+    if (FSDIO_PIO_TRANS_MODE == instance_p->config.trans_mode)
+    {
+        /* pio 模式下必须一次传送一块数据，512字节 */
+        reg_val = FSDIO_FIFOTH(FSDIO_FIFOTH_DMA_TRANS_1, FSDIO_PIO_RX_WMARK, FSDIO_PIO_TX_WMARK);
+    }
+    else
+    {
+        reg_val = FSDIO_FIFOTH(FSDIO_FIFOTH_DMA_TRANS_1, FSDIO_DMA_RX_WMARK, FSDIO_DMA_TX_WMARK);
+    }
+    FSDIO_WRITE_REG(base_addr, FSDIO_FIFOTH_OFFSET, reg_val);
+
+    /* 修改时钟频率前需要先关断时钟，否则修改不会生效 */
+    FSdioSetClockEnable(base_addr, FALSE);
+
+    /* clk div, 设置一级时钟分频参数 */
+    FSDIO_WRITE_REG(base_addr, FSDIO_UHS_REG_EXT_OFFSET, 
+                               FSDIO_UHS_CLK_DIV(49) | FSDIO_UHS_EXT_CLK_ENA);
+
+    /* 读 gpio 寄存器, 等待时钟分频完成 */
+    ret = FSdioWaitClkReady(base_addr, FSDIO_TIMEOUT);
 	if (FSDIO_SUCCESS != ret)
 		return ret;
 
-    FSDIO_CLR_BITS(base_addr, FSDIO_REG_CLKENA_OFFSET, FSDIO_CLKENA_CCLK_ENABLE); /* disable clk */
-    reg_val = FSDIO_CLK_DIV(0x7e, 0x7d, 0xfa); /* update clk div to set 400kHz clk */
-    FSDIO_WRITE_REG(base_addr, FSDIO_REG_CLKDIV_OFFSET, reg_val);
-    FSDIO_SET_BITS(base_addr, FSDIO_REG_CLKENA_OFFSET, FSDIO_CLKENA_CCLK_ENABLE); /* enable clk */	
 
-	FSDIO_INFO("version is 0x%lx", FSDIO_READ_REG(base_addr, FSDIO_REG_VID_OFFSET));
+    /* 配置 clkdiv 寄存器，设置二级时钟分频参数 */
+    FSDIO_WRITE_REG(base_addr, FSDIO_CLKDIV_OFFSET,
+                               FSDIO_CLK_DRV_SET(0) | FSDIO_CLK_SAMPLE_SET(1) | 
+                               FSDIO_CLK_DIVIDER_SET(50));
 
-	ret = FSdioResetCtrl(base_addr, FSDIO_CNTRL_CONTROLLER_RESET | FSDIO_CNTRL_FIFO_RESET | FSDIO_CNTRL_DMA_RESET, 
-						FSDIO_TIMEOUT);
+    /* 配置 clkena 寄存器，开启时钟 */
+    FSdioSetClockEnable(base_addr, TRUE);
+
+    /* 配置命令和数据超时为最长 */
+    FSDIO_WRITE_REG(base_addr, FSDIO_TMOUT_OFFSET, 
+                    FSDIO_TIMEOUT_DATA(0xffffff, 0xff));
+
+    /* 配置 cmd 寄存器，更新时钟，等待时钟更新完成 */
+    ret = FSdioSendUpdateClkCmd(base_addr, FSDIO_TIMEOUT);
 	if (FSDIO_SUCCESS != ret)
 		return ret;
 
-    FSDIO_SET_BITS(base_addr, FSDIO_REG_CNTRL_OFFSET, FSDIO_CNTRL_DMA_ENABLE);
-    ret = FSdioResetIDma(base_addr, FSDIO_TIMEOUT);
-    if (FSDIO_SUCCESS != ret)
-        return ret;
-
-	return ret;
-}
-
-static u32 FSdioMakeRawCmd(FSdioCmd *cmd_p)
-{
-	FASSERT(cmd_p);
-	u32 raw_cmd = 0;
-
-	raw_cmd |= FSDIO_CMD_INDX(cmd_p->cmdidx); /* append cmd opcode */
-
-	if (cmd_p->flag & FSDIO_CMD_FLAG_NEED_STOP)
-	{
-		raw_cmd |= FSDIO_CMD_STOP_ABORT; /* stop abort cmd */
-	}
-	
-	if (cmd_p->flag & FSDIO_CMD_FLAG_NEED_INIT)
-	{
-		raw_cmd |= FSDIO_CMD_INIT; /* init cmd */
-	}
-
-	if (cmd_p->flag & FSDIO_CMD_FLAG_EXP_RESP)
-	{
-		raw_cmd |= FSDIO_CMD_RESP_EXP; /* expect response */
-
-		if (cmd_p->flag & FSDIO_CMD_FLAG_EXP_LONG_RESP)
-		{
-			raw_cmd |= FSDIO_CMD_RESP_LONG; /* expect 163-bits long response */
-		}
-	}
-
-	if (cmd_p->flag & FSDIO_CMD_FLAG_NEED_RESP_CRC)
-	{
-		raw_cmd |= FSDIO_CMD_RESP_CRC; /* need crc for response */
-	}
-
-	raw_cmd |= FSDIO_CMD_USE_HOLD_REG;
-
-	if (cmd_p->flag & FSDIO_CMD_FLAG_EXP_DATA)
-	{
-		raw_cmd |= FSDIO_CMD_DAT_EXP;
-
-		if (cmd_p->flag & FSDIO_CMD_FLAG_WRITE_DATA)
-		{
-			raw_cmd |= FSDIO_CMD_DAT_WR; /* write data, otherwise read data */
-		}
-
-		FASSERT(cmd_p->data_p); /* expect no-NULL data buffer */
-
-		if (cmd_p->flag & FSDIO_CMD_FLAG_NEED_AUTO_STOP)
-		{
-			raw_cmd |= FSDIO_CMD_SEND_AUTO_STOP;
-		}
-	}
-
-	return raw_cmd;
-}
-
-static FError FSdioWaitCmdEnd(uintptr base_addr, FSdioCmd *cmd_p)
-{
-	FASSERT(cmd_p);
-	u32 reg_val = 0x0;
-
-	FError ret = FSdioWaitStatus(base_addr, FSDIO_TIMEOUT);
-	if (FSDIO_SUCCESS == ret)
-		return ret;
-
-	if (cmd_p->flag & FSDIO_CMD_FLAG_EXP_RESP)
-	{
-		if (cmd_p->flag & FSDIO_CMD_FLAG_EXP_LONG_RESP)
-		{
-            cmd_p->response[0] = FSDIO_READ_REG(base_addr, FSDIO_REG_RESP0_OFFSET);
-            cmd_p->response[1] = FSDIO_READ_REG(base_addr, FSDIO_REG_RESP1_OFFSET);
-            cmd_p->response[2] = FSDIO_READ_REG(base_addr, FSDIO_REG_RESP2_OFFSET);
-            cmd_p->response[3] = FSDIO_READ_REG(base_addr, FSDIO_REG_RESP3_OFFSET);			
-		}
-		else
-		{
-            cmd_p->response[0] = FSDIO_READ_REG(base_addr, FSDIO_REG_RESP0_OFFSET);
-            cmd_p->response[1] = 0;
-            cmd_p->response[2] = 0;
-            cmd_p->response[3] = 0;			
-		}
-	}
-
-    FSDIO_INFO("get cmd resp: 0x%x:0x%x:0x%x:0x%x",
-               cmd_p->response[0],
-               cmd_p->response[1],
-               cmd_p->response[2],
-               cmd_p->response[3]);
-
-	return FSDIO_SUCCESS;
-}
-
-static FError FSdioWaitDatEnd(uintptr base_addr, FSdioCmd *cmd_p)
-{
-	FASSERT(cmd_p);
-	const boolean read = (FSDIO_CMD_FLAG_READ_DATA == (cmd_p->flag | FSDIO_CMD_FLAG_READ_DATA));
-	u32 reg_val = 0;
-	FError ret = FSDIO_SUCCESS;
-
-	/* wait data transfer status */
-	ret = FSdioWaitStatus(base_addr, FSDIO_TIMEOUT);
-	if (FSDIO_SUCCESS == ret)
-		return ret;
-
-	/* wait DMA status */
-	ret = FSdioWaitDMAStatus(base_addr, FSDIO_TIMEOUT);
-
-	return ret;
-}
-
-static FError FSdioTransferCmd(uintptr base_addr, FSdioCmd *cmd_p)
-{
-	FASSERT(cmd_p);
-	u32 raw_cmd = FSdioMakeRawCmd(cmd_p);
-
-    /* 清除状态寄存器 */
-    FSDIO_W1C_BITS(base_addr, FSDIO_REG_RAW_INTS_OFFSET, FSDIO_INT_ALL);
-    FSDIO_W1C_BITS(base_addr, FSDIO_REG_DMAC_STATUS_OFFSET, FSDIO_DMAC_STATUS_ALL);	
-
-	/* 如果需要写数据但是卡处于写保护状态，返回错误 */
-	if ((FALSE == FSdioCheckIfWriteProtected(base_addr)) && 
-		(cmd_p->flag & FSDIO_CMD_FLAG_EXP_DATA) && 
-		(cmd_p->flag & FSDIO_CMD_FLAG_WRITE_DATA))
-	{
-		FSDIO_ERROR("card not able to write !!! fsdio ctrl base 0x%x", base_addr);
-		return FSDIO_ERR_CARD_CANNOT_WRITE;
-	}
-
-	return FSdioSendPrivateCmd(base_addr, raw_cmd, cmd_p->cmdarg);
-}
-
-static FError FSdioTransferData(FSdio *instance_p, FSdioCmd *cmd_p)
-{
-	FASSERT(instance_p && cmd_p && cmd_p->data_p);
-	const boolean read = (FSDIO_CMD_FLAG_READ_DATA == (cmd_p->flag & FSDIO_CMD_FLAG_READ_DATA));
-	uintptr base_addr = instance_p->config.base_addr;
-	FSdioData *dat_p = cmd_p->data_p;
-	u32 card_addr;
-	u32 blk_cnt;
-	FError ret = FSDIO_SUCCESS;
-
-	if ((dat_p->datalen >= 4) && (dat_p->datalen % 4 != 0))
-	{
-		FSDIO_ERROR("invalid size: total = %d ", dat_p->datalen);
-		return FSDIO_ERR_INVALID_BUF;
-	}
-
-	if (((uintptr)(dat_p->buf) % 4) != 0)
-	{
-		FSDIO_ERROR("buffer %p can not be used for DMA", dat_p->buf);
-		return FSDIO_ERR_INVALID_BUF;
-	}
-
-	card_addr = cmd_p->cmdarg;
-	blk_cnt = dat_p->blkcnt;
-	if (dat_p->datalen % dat_p->blkcnt)
-		blk_cnt++;
-
-	FSDIO_INFO("card addr: 0x%x, blk cnt: %d, is read: %s",
-               card_addr, blk_cnt, read ? "true" : "false");
-
-	if (read)
-	{
-		if (cmd_p->flag & FSDIO_CMD_FLAG_ADTC)
-		{
-			ret = FSdioTransferCmd(base_addr, cmd_p);
-			if (FSDIO_SUCCESS != ret)
-				goto err_handle;
-		}
-
-		ret = FSdioResetIDmaTable(instance_p, dat_p->buf, dat_p->blksz, dat_p->blkcnt);
-		if (FSDIO_SUCCESS != ret)
-			goto err_handle;
-	}
-	else
-	{
-		FCacheDCacheInvalidateRange((uintptr)(dat_p->buf), dat_p->datalen);
-		ret = FSdioResetIDmaTable(instance_p, dat_p->buf, dat_p->blksz, dat_p->blkcnt);
-		if (FSDIO_SUCCESS != ret)
-			goto err_handle;		
-	}
-
-	ret = FSdioWaitCmdEnd(base_addr, cmd_p);
-	if (FSDIO_SUCCESS != ret)
-		goto err_handle;
-
-	ret = FSdioWaitDatEnd(base_addr, cmd_p);
-	if (FSDIO_SUCCESS != ret)
-		goto err_handle;
-
-	/* invalidate read/write buf */
-	FCacheDCacheInvalidateRange((uintptr)(dat_p->buf), dat_p->datalen);
-err_handle:
-	return ret;
-}
-
-FError FSdioTransfer(FSdio *instance_p, FSdioCmd *cmd_data_p)
-{
-	FASSERT(instance_p && cmd_data_p);
-	uintptr base_addr = instance_p->config.base_addr;
-	FError ret = FSDIO_SUCCESS;
-
-	if (FALSE == FSdioCheckIfCardExists(base_addr))
-	{
-		FSDIO_ERROR("card not found !!! fsdio ctrl base 0x%x", base_addr);
-		return FSDIO_ERR_CARD_NO_FOUND;
-	}
-
-	if (cmd_data_p->flag & FSDIO_CMD_FLAG_EXP_DATA)
-	{
-		/* transfer data */
-		FSDIO_INFO("====DATA [%d] START: buf: %p=====", cmd_data_p->cmdidx, cmd_data_p->data_p);
-		ret = FSdioTransferData(instance_p, cmd_data_p);
-		if (FSDIO_SUCCESS != ret)
-		{
-			FSDIO_ERROR("start data 0x%x failed", cmd_data_p->cmdidx);
-			return ret;
-		}
-
-		FSDIO_INFO("====DATA [%d] END 0x%x=====", cmd_data_p->cmdidx, ret);
-	}
-	else
-	{
-		/* transfer command */
-		FSDIO_INFO("=====CMD [%d] START=====", cmd_data_p->cmdidx);
-		ret = FSdioTransferCmd(base_addr, cmd_data_p);
-		if (FSDIO_SUCCESS != ret)
-		{
-			FSDIO_ERROR("start cmd 0x%x failed", cmd_data_p->cmdidx);
-			return ret;
-		}
-
-		ret = FSdioWaitCmdEnd(base_addr, cmd_data_p);
-		if (FSDIO_SUCCESS != ret)
-		{
-			FSDIO_ERROR("wait cmd 0x%x failed", cmd_data_p->cmdidx);
-			return ret;
-		}		
-		FSDIO_INFO("=====CMD [%d] END: 0x%x=====", cmd_data_p->cmdidx, ret);
-	}
-
-	return ret;
+    return ret;
 }

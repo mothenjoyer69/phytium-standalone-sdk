@@ -24,15 +24,24 @@
 
 #include "fnand_dma.h"
 #include "fnand.h"
-#include "fnand_toggle.h"
 #include "ft_error_code.h"
 #include "ft_debug.h"
 #include <string.h>
 #include <stdio.h>
+#include "fnand_toggle.h"
+#include "sdkconfig.h"
+
+#ifdef CONFIG_FNAND_DMA_DEBUG_EN
 #define FNAND_DMA_DEBUG_TAG "FNAND_DMA"
 #define FNAND_DMA_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(FNAND_DMA_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FNAND_DMA_DEBUG_W(format, ...) FT_DEBUG_PRINT_W(FNAND_DMA_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FNAND_DMA_DEBUG_E(format, ...) FT_DEBUG_PRINT_E(FNAND_DMA_DEBUG_TAG, format, ##__VA_ARGS__)
+#else
+#define FNAND_DMA_DEBUG_I(format, ...) 
+#define FNAND_DMA_DEBUG_W(format, ...) 
+#define FNAND_DMA_DEBUG_E(format, ...) 
+#endif
+
 
 void FNandDmaDump(struct FNandDmaDescriptor *descriptor_p)
 {
@@ -66,30 +75,25 @@ static void FNandAddrCorrect(struct FNandDmaDescriptor *descriptor_p,
     descriptor_p->cmd_ctrl.nfc_ctrl.addr_cyc = 0;
     for (i = addr_length - 1, j = FNAND_NFC_ADDR_MAX_LEN - 1; i >= 0; i--, j--)
     {
-        descriptor_p->addr[j] = addr_p[i];
+        descriptor_p->addr[j] = addr_p[i]; /* data shift to high array */
+        descriptor_p->addr[i] = 0; 
         descriptor_p->cmd_ctrl.nfc_ctrl.addr_cyc++;
     }
 }
 
 FError FNandDmaPack(FNandCmdFormat *cmd_format,
                     struct FNandDmaDescriptor *descriptor_p,
-                    u8 *addr_p,
-                    u32 addr_length,
-                    uintptr phy_address,
-                    u32 phy_bytes_length,
-                    u32 target_addr,
-                    u8 contiune_dma)
+                    FNandDmaPackData *pack_data_p
+                    )
 {
     u32 i;
     FASSERT(cmd_format != NULL);
     FASSERT(descriptor_p != NULL);
-    FASSERT(target_addr <= 4);
 
     descriptor_p->cmd_ctrl.ctrl = 0;
 
     /* cmd */
-
-    if (cmd_format->end_cmd == TOGGLE_END_CMD_NONE)
+    if (cmd_format->end_cmd == TOGGLE_END_CMD_NONE) /* Only one cmd ,need to correct */
     {
         descriptor_p->cmd1 = cmd_format->start_cmd;
         descriptor_p->cmd0 = 0;
@@ -102,24 +106,24 @@ FError FNandDmaPack(FNandCmdFormat *cmd_format,
     }
 
     /* addr */
-    FNandAddrCorrect(descriptor_p, addr_p, addr_length);
-    descriptor_p->cmd_ctrl.nfc_ctrl.cmd_type = cmd_format->cmd_type;
-
-    if (contiune_dma)
+    FNandAddrCorrect(descriptor_p, pack_data_p->addr_p, pack_data_p->addr_length);
+    descriptor_p->cmd_ctrl.nfc_ctrl.cmd_type = cmd_format->cmd_type; /* cmd type */
+    FNAND_DMA_DEBUG_I("cmd_type is %x \r\n",descriptor_p->cmd_ctrl.nfc_ctrl.cmd_type);
+    if (pack_data_p->contiune_dma)
     {
         descriptor_p->cmd_ctrl.nfc_ctrl.nc = 1;
     }
 
-    descriptor_p->cmd_ctrl.nfc_ctrl.csel = (0xf ^ (1 << target_addr));
+    descriptor_p->cmd_ctrl.nfc_ctrl.csel = (0xf ^ (1 << pack_data_p->chip_addr));
 
-    if (phy_address && (phy_bytes_length > 0))
+    if (pack_data_p->phy_address && (pack_data_p->phy_bytes_length > 0))
     {
         descriptor_p->cmd_ctrl.nfc_ctrl.dc = 1;
         for (i = 0; i < FNAND_NFC_ADDR_MAX_LEN; i++)
         {
-            descriptor_p->mem_addr_first[i] = phy_address >> (8 * i) & 0xff;
+            descriptor_p->mem_addr_first[i] = pack_data_p->phy_address >> (8 * i) & 0xff;
         }
-        descriptor_p->page_cnt = phy_bytes_length;
+        descriptor_p->page_cnt = pack_data_p->phy_bytes_length;
     }
 
     if (cmd_format->auto_rs)

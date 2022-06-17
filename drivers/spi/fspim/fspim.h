@@ -19,6 +19,9 @@
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu  2021-12-3	init commit
+ * 1.1   zhugengyu  2022-4-15   support test mode
+ * 1.2   zhugengyu  2022-5-13   support spi dma
  */
 
 
@@ -43,8 +46,8 @@ enum
 {
     FSPIM_SET_OPTION_SPEED = 0,
     FSPIM_SET_OPTION_N_BYTES,
-    FSPIM_SET_OPTION_TRANS_MODE,
     FSPIM_SET_OPTION_SELECT_SLAVE,
+    FSPIM_SET_OPTION_SET_TEST_MODE,
 
     FSPIM_NUM_OF_SET_OPTIONS,
 };
@@ -57,12 +60,13 @@ enum
 #define FSPIM_ERR_NOT_SUPPORT   FT_MAKE_ERRCODE(ErrModBsp, ErrBspSpi, 4)
 #define FSPIM_ERR_TIMEOUT       FT_MAKE_ERRCODE(ErrModBsp, ErrBspSpi, 5)
 #define FSPIM_ERR_TRANS_FAIL    FT_MAKE_ERRCODE(ErrModBsp, ErrBspSpi, 6)
+#define FSPIM_ERR_DMA_INIT      FT_MAKE_ERRCODE(ErrModBsp, ErrBspSpi, 6)
 
 /* add up new error code above and plust FSPIM_ERR_CODE_MAX by ONE*/
 #define FSPIM_ERR_CODE_PREFIX  FSPIM_ERR_TRANS_FAIL & (FT_ERRCODE_SYS_MODULE_MASK | FT_ERRCODE_SUB_MODULE_MASK)  
 #define FSPIM_NUM_OF_ERR_CODE  8
 
-enum
+typedef enum
 {
     FSPIM_SLAVE_DEV_0 = 0,
     FSPIM_SLAVE_DEV_1,
@@ -70,17 +74,17 @@ enum
     FSPIM_SLAVE_DEV_3,
 
     FSPIM_NUM_OF_SLAVE_DEV
-};
+} FSpimSlaveDevice;
 
-enum
+typedef enum
 {
     FSPIM_1_BYTE = 1,
     FSPIM_2_BYTE = 2,
 
     FSPIM_MAX_BYTES_NUM
-};
+} FSpimTransByte;
 
-enum
+typedef enum
 {
     FSPIM_TRANS_MODE_RX_TX = 0x0,
     FSPIM_TRANS_MODE_TX_ONLY = 0x1,
@@ -88,26 +92,29 @@ enum
     FSPIM_TRANS_MODE_READ_EEPROM = 0x3,
 
     FSPIM_TRANS_MODE_MAX
-};
+} FSpimTransMode;
 
-enum
+typedef enum
 {
     FSPIM_CPOL_LOW  = 0,
     FSPIM_CPOL_HIGH
-};
+} FSpimCpolType;
 
-enum
+typedef enum
 {
     FSPIM_CPHA_1_EDGE = 0,
     FSPIM_CPHA_2_EDGE
-};
+} FSpimCphaType;
 
-enum
+typedef enum
 {
-    FSPIM_INTR_EVT_RX_DONE = 0,
-
+    FSPIM_INTR_EVT_RX_DONE = 0, /* 接收完成事件 */
+    FSPIM_INTR_EVT_TX_OVERFLOW, /* 发送FIFO上溢事件 */
+    FSPIM_INTR_EVT_RX_UNDERFLOW, /* 接收FIFO下溢事件 */
+    FSPIM_INTR_EVT_RX_OVERFLOW, /* 接收FIFO上溢事件 */
+    
     FSPIM_INTR_EVT_NUM
-};
+} FSpimIntrEvtType;
 
 /**************************** Type Definitions *******************************/
 
@@ -116,17 +123,17 @@ enum
  */
 typedef struct
 {
-    u32     instance_id;  /* Device instance id */
-    uintptr base_addr;    /* Device base address */
-    u32     irq_num;      /* Device intrrupt id */
-    u32     irq_prority;  /* Device intrrupt priority */    
-    u32     slave_dev_id; /* Slave device id */
-    u32     max_freq_hz;  /* Clock frequency in Hz */
-    u32     n_bytes;      /* Bytes in transfer */
-    u32     trans_mode;   /* Mode of transfer RX/TX */
-    u8      cpol;         /* Polarity of the clock */
-    u8      cpha;         /* Phase of the clock */
-    u32     tx_fifo_len;  /* Depth of tx fifo */
+    u32                  instance_id;  /* Device instance id */
+    uintptr              base_addr;    /* Device base address */
+    u32                  irq_num;      /* Device intrrupt id */
+    u32                  irq_prority;  /* Device intrrupt priority */    
+    FSpimSlaveDevice     slave_dev_id; /* Slave device id */
+    u32                  max_freq_hz;  /* Clock frequency in Hz */
+    FSpimTransByte       n_bytes;      /* Bytes in transfer */
+    FSpimCpolType        cpol;         /* Polarity of the clock */
+    FSpimCphaType        cpha;         /* Phase of the clock */
+    boolean              en_test;      /* Enable test mode */
+    boolean              en_dma;       /* Enable DMA */ 
 } FSpimConfig;
 
 typedef void (*FSpimEvtHandler)(void *instance_p, void *param);
@@ -146,6 +153,8 @@ typedef struct
     void                *rx_buff;    /* Rx buffer beg */
     const void          *tx_buff_end; /* Tx buffer end */
     void                *rx_buff_end; /* Rx buffer end */
+    u32                 tx_fifo_len;  /* Depth of tx fifo */
+    u32                 rx_fifo_len;  /* Depth of rx fifo */
     FSpimEvtHandler     evt_handler[FSPIM_INTR_EVT_NUM];  /* event handler for interrupt */
     void                *evt_param[FSPIM_INTR_EVT_NUM];   /* parameters ptr of event handler */
 } FSpim;
@@ -189,8 +198,10 @@ FError FSpimTransferIntrrupt(FSpim *instance_p, const void *tx_buf, void *rx_buf
 void FSpimInterruptHandler(s32 vector, void *param);
 
 /* 注册FSPIM中断事件处理函数 */
-void FSpimRegisterIntrruptHandler(FSpim *instance_p, u32 evt, FSpimEvtHandler handler, void *param);
+void FSpimRegisterIntrruptHandler(FSpim *instance_p, FSpimIntrEvtType evt, FSpimEvtHandler handler, void *param);
 
+/* 启动SPIM DMA数据传输 */
+FError FSpimStartDMATransfer(FSpim *instance_p, boolean tx, boolean rx);
 
 #ifdef __cplusplus
 }

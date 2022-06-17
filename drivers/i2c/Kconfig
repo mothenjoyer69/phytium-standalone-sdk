@@ -2,6 +2,5 @@ config USE_FI2C
     bool
     prompt "Use FI2C"
     default n
-    depends on TARGET_F2000_4 || TARGET_D2000 || TARGET_E2000
     help
         Include FI2C driver component

@@ -1,0 +1,154 @@
+/*
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
+ * 
+ * FilePath: cmd_fspim.c
+ * Date: 2022-03-30 13:42:53
+ * LastEditTime: 2022-03-30 13:42:54
+ * Description:  This files is for 
+ * 
+ * Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
+ */
+/***************************** Include Files *********************************/
+#include <string.h>
+#include <stdio.h>
+#include "strto.h"
+#include "kernel.h"
+
+#include "sdkconfig.h"
+#include "ft_types.h"
+#include "ft_debug.h"
+#include "ft_assert.h"
+
+#include "../src/shell.h"
+#include "fspim_ops.h"
+/************************** Constant Definitions *****************************/
+
+/**************************** Type Definitions *******************************/
+
+/***************** Macros (Inline Functions) Definitions *********************/
+
+/************************** Function Prototypes ******************************/
+
+/************************** Variable Definitions *****************************/
+
+/*****************************************************************************/
+static void FSpimCmdUsage()
+{
+    printf("usage:\r\n");
+    printf("    spim init <test-type>\r\n");
+    printf("        -- init spim\r\n");
+    printf("            1: test mode\r\n");
+    printf("            x: not test mode\r\n");
+    printf("    spim deinit\r\n");
+    printf("        -- deinit spim\r\n");
+    printf("    spim loopback <type>\r\n");
+    printf("        -- start loopback test\r\n");
+    printf("            0: poll transfer by byte\r\n");
+    printf("            1: poll transfer by fifo\r\n");
+    printf("            2: interrupt transfer by fifo\r\n");
+}
+
+static int FSpimCmdEntry(int argc, char *argv[])
+{
+    int ret = 0;
+
+    if (argc < 2)
+	{
+		FSpimCmdUsage();
+        return -1;
+	} 
+
+    if (!strcmp(argv[1], "init"))
+    {
+        boolean test_mode = FALSE;
+        u32 spi_id = 0; /* spi-1 is not supported */
+        if (argc >= 3)
+        {
+            if (1 == (u32)simple_strtoul(argv[2], NULL, 10))
+                test_mode = TRUE;
+            else
+                test_mode = FALSE;
+        }
+
+        if (test_mode)
+        {
+            printf("spi-%d internal loop back in test mode \r\n", spi_id);
+        }
+        else
+        {
+            printf("spi-%d loop back by connect MOSI and MISO \r\n", spi_id);
+        }
+
+        ret = FSpimOpsInit(spi_id, test_mode, FALSE);
+    }
+    else if (!strcmp(argv[1], "deinit"))
+    {
+        ret = FSpimOpsDeInit();
+    }
+    else if (!strcmp(argv[1], "loopback"))
+    {
+        u32 test_type = 0;
+        u32 bytes = 32;
+        if (argc >= 3)
+        {
+            test_type = (u32)simple_strtoul(argv[2], NULL, 10);
+        }
+
+        if (argc >= 4)
+        {
+            bytes = (u32)simple_strtoul(argv[3], NULL, 10);
+        }
+
+        if (FSPIM_OPS_LOOPBACK_POLL_BYTES == test_type)
+        {
+            printf("poll transfer %d bytes by byte\r\n", bytes);
+        }
+        else if (FSPIM_OPS_LOOPBACK_POLL_FIFO == test_type)
+        {
+            printf("poll transfer %d bytes by fifo\r\n", bytes);
+        }
+        else if (FSPIM_OPS_LOOPBACK_INTERRUPT == test_type)
+        {
+            printf("interrupt transfer %d bytes by fifo\r\n", bytes);
+        }
+        else
+        {
+            return -2;
+        }
+
+        ret = FSpimLoopBack(bytes, test_type);
+    }
+
+    return ret;
+}
+
+SHELL_EXPORT_EXIT_MSG(spim) =
+{
+    {0, "success"},
+    {-1, "input args is not enough"},
+    {-2, "invalid input args"},
+
+    {FSPIM_OPS_ALREADY_INIT, "loopback test alreay inited"},
+    {FSPIM_OPS_NOT_YET_INIT, "loopback test not yet init"},
+    {FSPIM_OPS_INVALID_PARA, "invalid paras for loopback test"},
+    {FSPIM_OPS_INIT_FAILED, "loopback test initialization failed"},
+    {FSPIM_OPS_TEST_ABORT, "loopback test abort"},
+    {FSPIM_OPS_TEST_FAILED, "loopback test failed"},
+    {FSPIM_OPS_TRANS_TIMEOUT, "spi transfer timeout"},
+    {FSPIM_OPS_TRANS_FAILED, "spi transfer failed"},
+    {FSPIM_OPS_NOT_SUPPORT, "loopback test config not support"}
+};
+
+SHELL_EXPORT_CMD_MSG(SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN), spim, FSpimCmdEntry, test spim driver);

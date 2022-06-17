@@ -14,5 +14,9 @@ menu "SDMMC Configuration"
             select USE_SDMMC
             select ENABLE_FSDMMC
 
+        config SDMMC_CMD_FSDIO
+            bool "FSdio"
+            select USE_SDMMC
+            select ENABLE_FSDIO
     endchoice #SDMMC_CMD_CTRL_TYPE
 endmenu

@@ -33,7 +33,16 @@
 #define FNAND_INTR_DEBUG_W(format, ...) FT_DEBUG_PRINT_W(FNAND_INTR_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FNAND_INTR_DEBUG_E(format, ...) FT_DEBUG_PRINT_E(FNAND_INTR_DEBUG_TAG, format, ##__VA_ARGS__)
 
-void FNandIrqEnable(FNand *instance_p, u32 int_mask)
+
+/**
+ * @name: FNandIsrEnable
+ * @msg:  Enable the corresponding interrupt based on the interrupt mask
+ * @return {*}
+ * @note: 
+ * @param {FNand} *instance_p is the pointer to the FNand instance
+ * @param {u32} int_mask is interrupt mask 
+ */
+void FNandIsrEnable(FNand *instance_p, u32 int_mask)
 {
     u32 reg_value;
     FASSERT(instance_p != NULL);
@@ -44,6 +53,14 @@ void FNandIrqEnable(FNand *instance_p, u32 int_mask)
     FNAND_CLEARBIT(config_p->base_address, FNAND_INTRMASK_OFFSET, int_mask);
 }
 
+/**
+ * @name: FNandIrqDisable
+ * @msg:  Disable the corresponding interrupt based on the interrupt mask
+ * @note: 
+ * @param {FNand} *instance_p is the pointer to the FNand instance
+ * @param {u32} int_mask is interrupt mask
+ * @return {*}
+ */
 void FNandIrqDisable(FNand *instance_p, u32 int_mask)
 {
     u32 reg_value;
@@ -55,43 +72,33 @@ void FNandIrqDisable(FNand *instance_p, u32 int_mask)
     FNAND_SETBIT(config_p->base_address, FNAND_INTRMASK_OFFSET, int_mask);
 }
 
-FError FNandSetHandler(FNand *instance_p, u32 handler_type,
-                       void *func_pointer, void *call_back_ref)
-{
-    FError status;
-    FASSERT(instance_p != NULL);
-    FASSERT(func_pointer != NULL);
-    FASSERT(instance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
 
-    switch (handler_type)
-    {
-    case FNAND_CMD_FINISH_END_SELECT:
-        status = (FT_SUCCESS);
-        instance_p->cmd_finish_irq_callback = ((FNandIrqCallBack)(void *)func_pointer);
-        instance_p->finish_irq_args = call_back_ref;
-        break;
-    case FNAND_NAND_FINISH_END_SELECT:
-        status = (FT_SUCCESS);
-        instance_p->nand_finish_irq_callback = ((FNandIrqCallBack)(void *)func_pointer);
-        instance_p->nand_finish_irq_args = call_back_ref;
-        break;
-    case FNAND_ERR_ECC_SELECT:
-        status = (FT_SUCCESS);
-        instance_p->error_ecc_irq_callback = ((FNandIrqCallBack)(void *)func_pointer);
-        instance_p->error_ecc_irq_args = call_back_ref;
-        break;
-    case FNAND_OTHER_SELECT:
-        status = (FT_SUCCESS);
-        instance_p->other_irq_callback = ((FNandIrqCallBack)(void *)func_pointer);
-        instance_p->other_irq_args = call_back_ref;
-        break;
-    default:
-        status = (FNAND_ERR_OPERATION);
-        break;
-    }
-    return status;
+/**
+ * @name: FNandSetIsrHandler
+ * @msg:  Initializes isr event callback function
+ * @note: 
+ * @param {FNand} *instance_p is the pointer to the FNand instance.
+ * @param {FnandIrqEventHandler} event_p is callback function used to respond to the interrupt event
+ * @param {void} *irq_args  is the arguments of event callback
+ * @return {*}
+ */
+void FNandSetIsrHandler(FNand *instance_p,FnandIrqEventHandler event_p,void *irq_args )
+{
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    instance_p->irq_event_fun_p = event_p;
+    instance_p->irq_args = irq_args;
 }
 
+
+/**
+ * @name: FNandIrqHandler
+ * @msg:  Nand driver isr handler
+ * @note: 
+ * @param {s32} vector is interrupt number
+ * @param {void} *param is argument 
+ * @return {*}
+ */
 void FNandIrqHandler(s32 vector, void *param)
 {
     FNand *instance_p = (FNand *)param;
@@ -114,36 +121,82 @@ void FNandIrqHandler(s32 vector, void *param)
 
     FNandIrqDisable(instance_p, status & FNAND_INTRMASK_ALL_INT_MASK);
     FNAND_WRITEREG(config_p->base_address, 0xfd0, 0);
+    FNAND_WRITEREG(config_p->base_address, FNAND_INTR_OFFSET, status);
 
-    if (status & (FNAND_INTR_CMD_FINISH_MASK | FNAND_INTR_DMA_FINISH_MASK))
+    if(instance_p->irq_event_fun_p)
     {
-        FNAND_WRITEREG(config_p->base_address, FNAND_INTR_OFFSET, status);
-        if (instance_p->cmd_finish_irq_callback)
+        if(status & FNAND_INTR_BUSY_MASK)
         {
-            instance_p->cmd_finish_irq_callback(instance_p->finish_irq_args);
+
+            instance_p->irq_event_fun_p(instance_p->irq_args, FNAND_IRQ_BUSY_EVENT);
         }
-    }
-    else if (status & (FNAND_INTR_FIFO_TIMEOUT_MASK | FNAND_INTR_PGFINISH_MASK))
-    {
-        FNAND_WRITEREG(config_p->base_address, FNAND_INTR_OFFSET, status);
-        if (instance_p->nand_finish_irq_callback)
+
+        if(status & FNAND_INTR_DMA_BUSY_MASK)
         {
-            instance_p->nand_finish_irq_callback(instance_p->nand_finish_irq_args);
+
+            instance_p->irq_event_fun_p(instance_p->irq_args, FNAND_IRQ_DMA_BUSY_EVENT);
         }
-    }
-    else if (status & FNAND_INTR_ECC_ERR_MASK)
-    {
-        FNAND_WRITEREG(config_p->base_address, FNAND_ERROR_CLEAR_OFFSET, FNAND_ERROR_CLEAR_ECC_ERR_CLR_MASK);
-        FNAND_WRITEREG(config_p->base_address, FNAND_INTR_OFFSET, status);
-        FNAND_WRITEREG(config_p->base_address, FNAND_FIFO_FREE_OFFSET, FNAND_FIFO_FREE_MASK);
-        if (instance_p->error_ecc_irq_callback)
+
+        if(status & FNAND_INTR_DMA_PGFINISH_MASK)
         {
-            instance_p->error_ecc_irq_callback(instance_p->error_ecc_irq_args);
+            instance_p->irq_event_fun_p(instance_p->irq_args, FNAND_IRQ_DMA_PGFINISH_EVENT);
         }
-    }
-    else
-    {
-        FNAND_WRITEREG(config_p->base_address, FNAND_INTR_OFFSET, status);
-        FNAND_INTR_DEBUG_I("status is %x ", status);
-    }
+
+        if(status & FNAND_INTR_DMA_FINISH_MASK)
+        {
+            instance_p->irq_event_fun_p(instance_p->irq_args, FNAND_IRQ_DMA_FINISH_EVENT);
+        }
+
+        if(status & FNAND_INTR_FIFO_EMP_MASK)
+        {
+            instance_p->irq_event_fun_p(instance_p->irq_args, FNAND_IRQ_FIFO_EMP_EVENT);
+        }
+
+        if(status & FNAND_INTR_FIFO_FULL_MASK)
+        {
+            instance_p->irq_event_fun_p(instance_p->irq_args, FNAND_IRQ_FIFO_FULL_EVENT);
+        }
+
+        if(status & FNAND_INTR_FIFO_TIMEOUT_MASK)
+        {
+            instance_p->irq_event_fun_p(instance_p->irq_args, FNAND_IRQ_FIFO_TIMEOUT_EVENT);
+        }
+
+        if(status & FNAND_INTR_CMD_FINISH_MASK)
+        {
+            instance_p->irq_event_fun_p(instance_p->irq_args, FNAND_IRQ_CMD_FINISH_EVENT);
+        }
+
+        if(status & FNAND_INTR_PGFINISH_MASK)
+        {
+            instance_p->irq_event_fun_p(instance_p->irq_args, FNAND_IRQ_PGFINISH_EVENT);
+        }
+
+        if(status & FNAND_INTR_RE_MASK)
+        {
+            instance_p->irq_event_fun_p(instance_p->irq_args, FNAND_IRQ_RE_EVENT);
+        }
+
+        if(status & FNAND_INTR_DQS_MASK)
+        {
+            instance_p->irq_event_fun_p(instance_p->irq_args, FNAND_IRQ_DQS_EVENT);
+        }
+
+        if(status & FNAND_INTR_RB_MASK)
+        {
+            instance_p->irq_event_fun_p(instance_p->irq_args, FNAND_IRQ_RB_EVENT);
+        }
+
+        if(status & FNAND_INTR_ECC_FINISH_MASK)
+        {
+            instance_p->irq_event_fun_p(instance_p->irq_args, FNAND_IRQ_ECC_FINISH_EVENT);
+        }
+
+        if(status & FNAND_INTR_ECC_ERR_MASK)
+        {
+            FNAND_WRITEREG(config_p->base_address, FNAND_ERROR_CLEAR_OFFSET, FNAND_ERROR_CLEAR_ECC_ERR_CLR_MASK);
+            FNAND_WRITEREG(config_p->base_address, FNAND_FIFO_FREE_OFFSET, FNAND_FIFO_FREE_MASK);
+            instance_p->irq_event_fun_p(instance_p->irq_args, FNAND_IRQ_ECC_ERR_EVENT);
+        }
+    }    
 }

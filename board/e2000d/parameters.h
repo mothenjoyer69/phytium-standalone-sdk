@@ -28,11 +28,9 @@
 extern "C"
 {
 #endif
-#define CORE_NUM    4
-#define CORE0_AFF 0x0
-#define CORE1_AFF 0x100
-#define CORE2_AFF 0x200
-#define CORE3_AFF 0x201
+
+#define CORE0_AFF 0x200
+#define CORE1_AFF 0x201
 
 /* cache */
 #define CACHE_LINE_ADDR_MASK 0x3F
@@ -114,6 +112,7 @@ extern "C"
 
 #define ARM_GIC_NR_IRQS 160
 #define ARM_GIC_IRQ_START 0
+#define FGIC_NUM 1
 
 #define ARM_GIC_IPI_COUNT 16 /* MPCore IPI count         */
 #define SGI_INT_MAX 16
@@ -141,16 +140,19 @@ extern "C"
 #define F_GPIO1_INTR_IRQ (43) // gpio1 irq number
 
 /* SPI */
-#define FSPI0_BASE 0x2800c000
-#define FSPI1_BASE 0x28013000
-#define FSPI_FREQ 48000000
-#define FSPI_DEVICE_NUM 2
-#define FSPI0_IRQ_NUM 50
-#define FSPI1_IRQ_NUM 51
-#define FSPI0_IOMUX_CSN0_OFFSET 19
-#define FSPI0_IOMUX_SCK_OFFSET 20
-#define FSPI0_IOMUX_SO_OFFSET 21
-#define FSPI0_IOMUX_SI_OFFSET 22
+#define FSPI0_BASE 0x2803A000
+#define FSPI1_BASE 0x2803B000
+#define FSPI2_BASE 0x2803C000
+#define FSPI3_BASE 0x2803D000
+
+#define FSPI0_IRQ_NUM 191
+#define FSPI1_IRQ_NUM 192
+#define FSPI2_IRQ_NUM 193
+#define FSPI3_IRQ_NUM 194
+
+#define FSPI_FREQ 50000000
+#define FSPI_DEVICE_NUM 4
+
 
 /* XMAC */
 #define FT_XMAC_NUM 4
@@ -231,13 +233,25 @@ extern "C"
 #define QSPI_MEM_END_ADDR_64 0x17FFFFFFF /* 2GB */
 
 /* hw timer and tacho */
-#define TIMER_TACHO_NUM 38
+#define TIMER_NUM 38
+#define TACHO_NUM 4
 #define TIMER_CLK_FREQ_HZ 50000000UL /* 50MHz */
 #define TIMER_TICK_PERIOD_NS 20      /* 20ns */
 #define TIMER_TACHO_IRQ_ID(n) (226 + (n))
 #define TIMER_TACHO_BASE_ADDR(n) (0x28054000 + 0x1000 * (n))
 
-    // canfd
+#if !defined(__ASSEMBLER__)
+    typedef enum
+    {
+        TACHO_INSTANCE_0 = 0,
+        TACHO_INSTANCE_1 = 1,
+        TACHO_INSTANCE_2 = 2,
+        TACHO_INSTANCE_3 = 3,
+
+        TACHO_INSTANCE_NUM
+    } TachoInstance;
+#endif
+
 
 #define FCAN_REF_CLOCK 200000000
 
@@ -262,7 +276,7 @@ extern "C"
 #define FT_CAN_USE_CANFD 1
 
     // gdma
-
+#if !defined(__ASSEMBLER__)
     typedef enum
     {
         FGDMA_CH0_INDEX = 0,
@@ -283,6 +297,7 @@ extern "C"
         FGDMA_CH15_INDEX = 15,
         FGDMA_CH_NUM
     } FGdmaChIndex;
+#endif
 
 #define FGDMA_NUM 2
 #define FGDMA_DEFAULT_PRIORITY 1
@@ -395,6 +410,8 @@ extern "C"
 #define FT_CAN_USE_CANFD 1
 
 #define FT_CPUS_NR CORE_NUM
+
+#if !defined(__ASSEMBLER__)
     /* WDT */
     typedef enum
     {
@@ -403,6 +420,7 @@ extern "C"
 
         WDT_INSTANCE_NUM
     } WdtInstance;
+#endif
 
 #define WDT0_REFRESH_BASE 0x28040000
 #define WDT0_CONTROL_BASE 0x28041000
@@ -414,6 +432,23 @@ extern "C"
 
 #define WDT_CLK 48000000 /* 48MHz */
 
+#if !defined(__ASSEMBLER__)
+    /* I2C */
+    typedef enum
+    {
+        I2C_INSTANCE_0 = 0,
+
+        I2C_INSTANCE_NUM
+    } I2cInstance;
+#endif
+
+#define I2C_0_BASEADDR 0x28013000
+
+#define I2C_0_INTR_IRQ 123
+
+#define I2C_REF_CLK_HZ 50000000 /* 50MHz */
+
+#if !defined(__ASSEMBLER__)
     /* SDIO */
     enum
     {
@@ -422,6 +457,7 @@ extern "C"
 
         FSDIO_HOST_INSTANCE_NUM
     };
+#endif
 
 #define FSDIO_HOST_0_BASE_ADDR 0x28000000
 #define FSDIO_HOST_1_BASE_ADDR 0x28001000
@@ -439,6 +475,9 @@ extern "C"
 #define FNAND_CONNECT_MAX_NUM 1
 
 #define FIOPAD_BASE_ADDR            0x32B30000
+
+/* lsd_cfg */
+#define FLSD_CONFIG_BASE 0x2807E000
 
 #ifdef __cplusplus
 }

@@ -59,7 +59,7 @@ static int FPcieCmdEntry(int argc, char *argv[])
 
     if(!strcmp(argv[1], "probe"))
     {
-        FpcieInit() ;
+        FpcieInit()  ;
         init_flg = 1 ;
     }
     else if(!strcmp(argv[1], "getbar"))

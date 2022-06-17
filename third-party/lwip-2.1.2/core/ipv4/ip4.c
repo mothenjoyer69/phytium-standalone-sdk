@@ -761,7 +761,6 @@ err_t ip4_input(struct pbuf *p, struct netif *inp)
 #endif /* LWIP_RAW */
   {
     pbuf_remove_header(p, iphdr_hlen); /* Move to payload, no check necessary. */
-
     switch (IPH_PROTO(iphdr))
     {
 #if LWIP_UDP

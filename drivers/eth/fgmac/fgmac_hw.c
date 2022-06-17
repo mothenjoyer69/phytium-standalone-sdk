@@ -12,9 +12,9 @@
  *  
  * 
  * FilePath: fgmac_hw.c
- * Date: 2022-02-10 14:53:42
- * LastEditTime: 2022-02-18 08:31:51
- * Description:  This files is for 
+ * Date: 2022-04-06 14:46:52
+ * LastEditTime: 2022-04-06 14:46:58
+ * Description:  This file is for 
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
@@ -109,7 +109,7 @@ FError FGmacSoftwareReset(uintptr base_addr, int timeout)
 
     if ((0 >= timeout) && (reg_val & FGMAC_DMA_BUS_SWR))
     {
-        FGMAC_ERROR("reset dma timeout !!!");
+        FGMAC_ERROR("reset timeout, please check phy connection!!!");
         return FGMAC_ERR_TIMEOUT;
     }
 
@@ -120,7 +120,6 @@ FError FGmacFlushTxFifo(uintptr base_addr, int timeout)
 {
     FASSERT(timeout > 1); /* 至少等待一个周期 */
     u32 reg_val;
-
     FGMAC_SET_REG32(base_addr, FGMAC_DMA_OP_OFFSET, FGMAC_DMA_OP_FTF);
 
     do
@@ -135,4 +134,30 @@ FError FGmacFlushTxFifo(uintptr base_addr, int timeout)
     }
 
     return FGMAC_SUCCESS;    
+}
+
+/**
+ * @name: FGmacPhyWaitBusBusy
+ * @msg: wait phy gmii is not busy
+ * @param {uintptr} base_addr, base address of FGmac controller register
+ * @param {int} timeout, wait timeout
+ * @return err code information, FGMAC_SUCCESS indicates success，others indicates failed
+ */
+FError FGmacPhyWaitBusBusy(uintptr base_addr, int timeout)
+{
+    u32 reg_val;
+
+    /* Check for the Busy flag */
+    do
+    {
+        reg_val = FGMAC_READ_REG32(base_addr, FGMAC_GMII_ADDR_OFFSET);
+    } while ((FGMAC_MII_ADDR_GB & reg_val) && (0 <= --timeout));
+
+    if (0 >= timeout)
+    {
+        FGMAC_ERROR("timeout when wait GMII timeout");
+        return FGMAC_ERR_TIMEOUT;
+    }
+
+    return FGMAC_SUCCESS;
 }

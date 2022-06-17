@@ -19,6 +19,8 @@
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu  2021-12-3	init commit
+ * 1.1   zhugengyu  2022-4-15   support test mode
  */
 
 /***************************** Include Files *********************************/
@@ -43,77 +45,76 @@
 #define FSPIM_INFO(format, ...)    FT_DEBUG_PRINT_I(FSPIM_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FSPIM_DEBUG(format, ...)   FT_DEBUG_PRINT_D(FSPIM_DEBUG_TAG, format, ##__VA_ARGS__)
 
+#define FSPIM_CALL_INTR_EVT_HANDLDER(instance_p, evt) \
+	if (instance_p->evt_handler[evt])                 \
+		instance_p->evt_handler[evt](instance_p, instance_p->evt_param[evt])
+
 /************************** Function Prototypes ******************************/
 extern void FSpimFifoTx(FSpim *instance_p);
 extern void FSpimFifoRx(FSpim *instance_p);
+extern FError FSpimReset(FSpim *instance_p);
 
 /************************** Variable Definitions *****************************/
 
 /*****************************************************************************/
-
 /**
- * @name: FSpimTransferIntrrupt
- * @msg: 先发送后接收数据 (中断处理)，利用Fifo进行处理 
- * @return {*}
- * @param {FSpim} *instance_p 驱动控制数据
- * @param {void} *tx_buf 写缓冲区
- * @param {void} *rx_buf 读缓冲区
- * @param {fsize_t} len 读写缓冲区长度 （必须相等）
+ * @name: FSpimInterruptHandler
+ * @msg: SPIM中断处理函数
+ * @return {无}
+ * @param {s32} vector，中断向量号，此处不关心此参数
+ * @param {void} *param, 中断输入参数, 指向FSPIM的驱动控制实例
  */
-FError FSpimTransferIntrrupt(FSpim *instance_p, const void *tx_buf, void *rx_buf, fsize_t len)
+void FSpimInterruptHandler(s32 vector, void *param)
 {
-	FASSERT(instance_p);
-	u32 reg_val;
-	uintptr base_addr = instance_p->config.base_addr;
-	u32 data_width = instance_p->config.n_bytes;
-	u32 tx_level;
+    FASSERT(param);
+    FSpim *instance_p = (FSpim *)param;
+    uintptr base_addr = instance_p->config.base_addr;
+    u32 intr_status = FSPIM_RIS_R_ALL_BITS & FSPIM_READ_REG32(base_addr, FSPIM_RIS_R_OFFSET);
 
-	if (FT_COMPONENT_IS_READY != instance_p->is_ready)
+	if (0 == intr_status)
 	{
-		FSPIM_ERROR("device is already initialized!!!");
-		return FSPIM_ERR_NOT_READY;
+		return;
 	}
 
-	if (TRUE == instance_p->is_busy)
+	if ((FSPIM_RIS_R_TXOIR | FSPIM_RIS_R_RXOIR | FSPIM_RIS_R_RXUIR) & intr_status) /* 发送FIFO溢出 */
 	{
-		FSPIM_ERROR("device is busy!!!");
-		return FSPIM_ERR_BUS_BUSY;	
+		FSPIM_WARN("Fifo overflow or underflow");
+		if (FSPIM_RIS_R_TXOIR & intr_status)
+		{
+			FSPIM_CALL_INTR_EVT_HANDLDER(instance_p, FSPIM_INTR_EVT_TX_OVERFLOW);
+		}
+
+		if (FSPIM_RIS_R_RXUIR & intr_status)
+		{
+			FSPIM_CALL_INTR_EVT_HANDLDER(instance_p, FSPIM_INTR_EVT_RX_UNDERFLOW);
+		}
+
+		if (FSPIM_RIS_R_RXOIR & intr_status)
+		{
+			FSPIM_CALL_INTR_EVT_HANDLDER(instance_p, FSPIM_INTR_EVT_RX_OVERFLOW);
+		}
+
+		FSpimReset(instance_p);
+		return;
 	}
 
-	FSpimSetEnable(base_addr, FALSE);
+	FSpimFifoRx(instance_p); /* 检查 RX Fifo是否为空，如果不为空则接收数据 */
 
-	reg_val = FSpimGetCtrlR0(base_addr);
+	if (instance_p->rx_buff_end == instance_p->rx_buff) /* RX 缓冲区已满，停止填入发送数据 */
+	{
+		FSpimMaskIrq(base_addr, FSPIM_IMR_TXEIS);
+		FSPIM_CALL_INTR_EVT_HANDLDER(instance_p, FSPIM_INTR_EVT_RX_DONE);
+		return;
+	}
 
-	reg_val &= ~FSPIM_CTRL_R0_DFS_MASK;
-	reg_val = FSPIM_CTRL_R0_DFS((data_width << 3) - 1);
+	if (FSPIM_RIS_R_TXEIR & intr_status) /* TX Fifo为空，填入待发送数据 */
+	{
+		FSpimMaskIrq(base_addr, FSPIM_IMR_TXEIS);
+		FSpimFifoTx(instance_p);
+		FSpimUmaskIrq(base_addr, FSPIM_IMR_TXEIS);
+	}
 
-	reg_val &= ~FSPIM_CTRL_R0_TMOD_MASK;
-	if (tx_buf && rx_buf)
-		reg_val |= FSPIM_CTRL_R0_TMOD(FSPIM_TMOD_RX_TX);
-    else if (rx_buf)
-        reg_val |= FSPIM_CTRL_R0_TMOD(FSPIM_TMOD_RX_ONLY);
-    else
-        reg_val |= FSPIM_CTRL_R0_TMOD(FSPIM_TMOD_RX_TX);
-
-	FSpimSetCtrlR0(base_addr, reg_val);
-
-	FSpimMaskIrq(base_addr, 0xff);
-
-	instance_p->is_busy = TRUE;
-	instance_p->length = len;
-	instance_p->tx_buff = tx_buf;
-	instance_p->tx_buff_end = instance_p->tx_buff + len;
-	instance_p->rx_buff = rx_buf;
-	instance_p->rx_buff_end = instance_p->rx_buff + len;
-
-	tx_level = min(instance_p->config.tx_fifo_len / 2, instance_p->length / data_width);
-	FSpimSetTxFifoThreshold(base_addr, tx_level);
-	FSpimUmaskIrq(base_addr, FSPIM_IMR_TXEIS | FSPIM_IMR_TXOIS | FSPIM_IMR_RXUIS | FSPIM_IMR_RXOIS);
-
-	FSpimSetEnable(base_addr, TRUE);
-	instance_p->is_busy = FALSE;
-
-	return FSPIM_SUCCESS;
+	return;
 }
 
 /**
@@ -124,7 +125,7 @@ FError FSpimTransferIntrrupt(FSpim *instance_p, const void *tx_buf, void *rx_buf
  * @param {u32} evt
  * @param {FI2cEvtHandler} handler
  */
-void FSpimRegisterIntrruptHandler(FSpim *instance_p, u32 evt, FSpimEvtHandler handler, void *param)
+void FSpimRegisterIntrruptHandler(FSpim *instance_p, FSpimIntrEvtType evt, FSpimEvtHandler handler, void *param)
 {
 	FASSERT(instance_p && evt < FSPIM_INTR_EVT_NUM);
 	instance_p->evt_handler[evt] = handler;

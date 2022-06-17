@@ -93,9 +93,6 @@ ldr x2,.LsbssEnd
 
 .LendataCopy:
 
-	/* run global constructors */
-	/* bl __libc_init_array */
-
 	/* Disable MMU first */
 	mov	x1,#0x0
 	msr     SCTLR_EL1, x1
@@ -108,12 +105,12 @@ ldr x2,.LsbssEnd
 	dsb	 sy
 	isb
 
-    //bl MmuInit
 	bl MmuInit
 
     /* Enable SError Exception for asynchronous abort */
 	mrs 	x1,DAIF
-    bic	x1,x1,#(0x1<<8)
+    bic	x1,x1,#(0x1<<8) /* clear SError interrupt mask bit */
+	bic	x1,x1,#(0x1<<7)	/* clear IRQ mask bit */
     msr	DAIF,x1
 
     /*Enable MMU */ 
@@ -130,14 +127,15 @@ ldr x2,.LsbssEnd
 
     
 	bl InterruptEarlyInit
+
+	bl FTraceCEntry
+	
     /* make sure argc and argv are valid */
 	mov	x0, #0
 	mov	x1, #0
-
+	
     bl main
 
-    /* Cleanup global constructors */
-	/* bl __libc_fini_array */
 
 .Lexit:	/* should never get here */
 	b .Lexit

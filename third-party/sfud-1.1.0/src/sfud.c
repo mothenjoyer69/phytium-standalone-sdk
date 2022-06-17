@@ -98,7 +98,7 @@ sfud_err sfud_device_init(sfud_flash *flash) {
         SFUD_INFO("%s flash device is initialize success.", flash->name);
     } else {
         flash->init_ok = false;
-        SFUD_INFO("Warning: %s flash device is initialize fail.", flash->name);
+        SFUD_WARN("Warning: %s flash device is initialize fail.", flash->name);
     }
 
     return result;
@@ -899,10 +899,10 @@ static sfud_err set_write_enabled(const sfud_flash *flash, bool enabled) {
 
     if (result == SFUD_SUCCESS) {
         if (enabled && (register_status & SFUD_STATUS_REGISTER_WEL) == 0) {
-            SFUD_INFO("Error: Can't enable write status.");
+            SFUD_ERROR("Error: Can't enable write status.");
             return SFUD_ERR_WRITE;
         } else if (!enabled && (register_status & SFUD_STATUS_REGISTER_WEL) != 0) {
-            SFUD_INFO("Error: Can't disable write status.");
+            SFUD_ERROR("Error: Can't disable write status.");
             return SFUD_ERR_WRITE;
         }
     }
@@ -984,7 +984,8 @@ static sfud_err wait_busy(const sfud_flash *flash) {
     }
 
     if (result != SFUD_SUCCESS || ((status & SFUD_STATUS_REGISTER_BUSY)) != 0) {
-        SFUD_INFO("Error: Flash wait busy has an error.");
+        SFUD_ERROR("Error: Flash wait busy has an error: %d, status: 0x%x, retries: %ld ", 
+                   result, status, flash->retry.times);
     }
 
     return result;

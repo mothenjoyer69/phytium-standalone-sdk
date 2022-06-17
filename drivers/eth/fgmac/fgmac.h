@@ -12,15 +12,14 @@
  *  
  * 
  * FilePath: fgmac.h
- * Date: 2022-02-10 14:53:42
- * LastEditTime: 2022-02-18 08:32:16
- * Description:  This files is for 
+ * Date: 2022-04-06 14:46:52
+ * LastEditTime: 2022-04-06 14:46:58
+ * Description:  This file is for 
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
-
 
 
 #ifndef  DRIVERS_ETH_FGMAC_H
@@ -38,6 +37,8 @@ extern "C"
 #include "ft_error_code.h"
 #include "kernel.h"
 
+#define FGMAC_PHY_MAX_NUM                         32U
+
 /************************** Constant Definitions *****************************/
 #define FGMAC_SUCCESS               FT_SUCCESS  
 #define FGMAC_ERR_TIMEOUT           FT_MAKE_ERRCODE(ErrModBsp, ErrBspEth, 1)
@@ -45,6 +46,10 @@ extern "C"
 #define FGMAC_ERR_NOT_READY         FT_MAKE_ERRCODE(ErrModBsp, ErrBspEth, 3)
 #define FGMAC_ERR_TRANS_FAILED      FT_MAKE_ERRCODE(ErrModBsp, ErrBspEth, 4)
 #define FGMAC_ERR_PHY_NOT_SUPPORT   FT_MAKE_ERRCODE(ErrModBsp, ErrBspEth, 5)
+#define FGMAC_ERR_PHY_IS_NOT_FOUND  FT_MAKE_ERRCODE(ErrModBsp, ErrBspEth, 6)
+#define FGMAC_ERR_FAILED            FT_MAKE_ERRCODE(ErrModBsp, ErrBspEth, 7)
+#define FGMAC_ERR_PHY_AUTO_FAILED   FT_MAKE_ERRCODE(ErrModBsp, ErrBspEth, 8)
+
 
 #define FGMAC_ERR_CODE_PREFIX  FGMAC_ERR_TIMEOUT & (FT_ERRCODE_SYS_MODULE_MASK | FT_ERRCODE_SUB_MODULE_MASK)  
 #define FGMAC_NUM_OF_ERR_CODE  5
@@ -145,8 +150,14 @@ typedef struct
     u32     instance_id;  /* device instance id */
     uintptr base_addr;    /* device base address */
     u32     irq_num;      /* irq num */
+    u32     irq_prority;  /* device intrrupt priority */
     u32     cheksum_mode; /* hardware or software checksum */
-    u32 max_packet_size;  /* max num of bytes in frame transfer */
+    u32     duplex_mode;         /* selects the MAC duplex mode: Half-Duplex or Full-Duplex mode */    
+    u32     max_packet_size;  /* max num of bytes in frame transfer */
+    u32     mdc_clk_hz;          /* MDC clock access PHY. [1.0MHz ~2.5MHz] */
+    boolean en_auto_negtiation;  /* auto-negotiation or not */
+    u32     speed;               /* sets the Ethernet speed: 10/100/1000 Mbps. */
+  
 } FGmacConfig; /* FGMAC 驱动配置数据 */
 
 /**
@@ -167,7 +178,7 @@ typedef struct
 {
     u32 desc_idx;       /* For Current Desc position */
     u32 desc_buf_idx;   /* For Current Desc buffer buf position */
-    u32 desc_max_num;   /* Max Number for  Desc and Desc buffer */
+    u32 desc_max_num;   /* Max Number for Desc and Desc buffer */
     u8 *desc_buf_base;  /*  Desc buffer Base */
 } FGmacRingDescData; /* FGMAC DMA描述符表(链式)相关数据 */
 
@@ -177,14 +188,14 @@ typedef struct
 {
     FGmacConfig config;      /* Current active configs */
     u32         is_ready;    /* Device is initialized and ready */
-
     FGmacRingDescData rx_ring;  /* RX DMA descriptor data (idx, length) */
     volatile FGmacDmaDesc *rx_desc;  /* RX DMA descriptor table in ring */
-
     FGmacRingDescData tx_ring; /* TX DMA descriptor data (idx, length) */
     volatile FGmacDmaDesc *tx_desc; /* TX DMA descriptor table in ring */
-
     FGmacEvtHandler evt_handler[FGMAC_INTR_EVT_NUM]; /* User registered interrupt handler */
+    u32 phy_valid_mask;     /* phy valid addr sequence mask */
+    u32 phy_speed;
+    u32 phy_addr;            /* phy max valid addr, or the unique value */
 } FGmac; /* FGMAC 驱动控制数据 */
 
 /************************** Variable Definitions *****************************/
@@ -228,10 +239,16 @@ FError FGmacRecvFrame(FGmac *instance_p);
 FError FGmacSendFrame(FGmac *instance_p, u32 frame_len);
 
 /* 设置FGMAC中断屏蔽位 */
-void FGmacSetInterruptMask(FGmac *instance_p, u32 intr_type, u32 mask, boolean enable);
+void FGmacSetInterruptMask(FGmac *instance_p, u32 intr_type, u32 mask);
 
-/* 获取当前FGMAC中断屏蔽位 */
-u32 FGmacGetInterruptMask(FGmac *instance_p, u32 intr_type);
+/* 设置FGMAC中断使能位 */
+void FGmacSetInterruptUmask(FGmac *instance_p, u32 intr_type, u32 mask);
+
+/*fgmac deplex mode configuration */
+void FGmacControllerDuplexConfig(FGmac *instance_p, u32 duplex);
+
+/*fgmac speed configuration */
+void FGmacControllerSpeedConfig(FGmac *instance_p, u32 speed);
 
 #ifdef __cplusplus
 }

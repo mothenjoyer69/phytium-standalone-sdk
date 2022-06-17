@@ -26,6 +26,12 @@
 
 #include "lwip/err.h"
 #include "lwip/netif.h"
+#include "fgmac.h"
+
+struct ethernetif {
+    struct eth_addr *ethaddr;
+    FGmac *ethctrl;
+};
 
 err_t ethernetif_init(struct netif *netif);
 void ethernetif_input(struct netif *netif);

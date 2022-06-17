@@ -29,9 +29,10 @@ extern "C"
 {
 #endif
 
+#if !defined(__ASSEMBLER__)
 #include "ft_types.h"
+#endif
 
-#define CORE_NUM    8
 #define CORE0_AFF 0x0 
 #define CORE1_AFF 0x1
 #define CORE2_AFF 0x100
@@ -116,6 +117,7 @@ extern "C"
 #define FT_PCI_INTX_CONTROL_NUM 6 /* Total number of controllers */
 #define FT_PCI_INTX_SATA_NUM 2 /* Total number of controllers */
 
+#if !defined(__ASSEMBLER__)
     /* UART */
     enum
     {
@@ -126,6 +128,7 @@ extern "C"
 
         FUART_NUM
     };
+#endif
 
 #define FUART0_IRQ_NUM 38
 #define FUART0_BASE_ADDR 0x28000000
@@ -146,12 +149,15 @@ extern "C"
 #define FT_STDOUT_BASE_ADDR FUART1_BASE_ADDR
 #define FT_STDIN_BASE_ADDR FUART1_BASE_ADDR
 
+#if !defined(__ASSEMBLER__)
     /* QSPI */
     enum
     {
         QSPI_INSTANCE = 0,
         QSPI_NUM
     };
+#endif
+
 #define QSPI_MAX_CS_NUM 4
 #define QSPI_BASEADDR 0x28014000
 #define QSPI_MEM_START_ADDR 0x0
@@ -160,6 +166,8 @@ extern "C"
 /* GIC v3 */
 #define ARM_GIC_NR_IRQS 1024
 #define ARM_GIC_IRQ_START 0
+#define FGIC_NUM 1
+
 
 #define GICV3_BASEADDRESS 0x29a00000U
 #define GICV3_DISTRIBUTOR_BASEADDRESS (GICV3_BASEADDRESS + 0)
@@ -197,12 +205,14 @@ extern "C"
 /* SPI */
 #define FSPI0_BASE 0x2800c000
 #define FSPI1_BASE 0x28013000
+#define FSPI0_ID   0
+#define FSPI1_ID   1
 #define FSPI_FREQ 48000000
 #define FSPI_DEVICE_NUM 2
-
 #define FSPI0_IRQ_NUM 50
 #define FSPI1_IRQ_NUM 51
 
+#if !defined(__ASSEMBLER__)
     /* I2C */
     typedef enum
     {
@@ -213,6 +223,7 @@ extern "C"
 
         I2C_INSTANCE_NUM
     } I2cInstance;
+#endif
 
 #define I2C_0_BASEADDR 0x28006000
 #define I2C_1_BASEADDR 0x28007000
@@ -226,6 +237,7 @@ extern "C"
 
 #define I2C_REF_CLK_HZ 48000000 /* 48MHz */
 
+#if !defined(__ASSEMBLER__)
     /* WDT */
     typedef enum
     {
@@ -234,6 +246,7 @@ extern "C"
 
         WDT_INSTANCE_NUM
     } WdtInstance;
+#endif
 
 #define WDT0_REFRESH_BASE 0x2800a000
 #define WDT0_CONTROL_BASE 0x2800b000
@@ -245,6 +258,7 @@ extern "C"
 
 #define WDT_CLK 48000000 /* 48MHz */
 
+#if !defined(__ASSEMBLER__)
     /* SDCI */
     enum
     {
@@ -252,6 +266,7 @@ extern "C"
 
         FSDMMC_HOST_INSTANCE_NUM
     };
+#endif
 
 #define FSDMMC_HOST_0_BASEADDR 0x28207C00
 
@@ -264,6 +279,7 @@ extern "C"
 /* GMAC */
 #define GMAC_PUB_REG_BASE_ADDR 0x2820B000 /* 公共寄存器基地址 */
 
+#if !defined(__ASSEMBLER__)
     enum
     {
         GMAC_INSTANCE_0 = 0,
@@ -271,6 +287,7 @@ extern "C"
 
         GMAC_INSTANCE_NUM
     };
+#endif
 
 #define GMAC_INSTANCE_0_BASE_ADDR 0x2820C000
 #define GMAC_INSTANCE_1_BASE_ADDR 0x28210000
@@ -288,43 +305,27 @@ extern "C"
 
 
 
-// can
+/* can */
 #define FCAN_REF_CLOCK 600000000
 
-#define FCAN_ARB_TSEG1_MIN 1
-#define FCAN_ARB_TSEG1_MAX 8
-#define FCAN_ARB_TSEG2_MIN 1
-#define FCAN_ARB_TSEG2_MAX 8
-#define FCAN_ARB_SJW_MAX 4
-#define FCAN_ARB_BRP_MIN 1
-#define FCAN_ARB_BRP_MAX 512
-#define FCAN_ARB_BRP_INC 1
+#define FCAN_REG_LENGTH 0x1000
+#define FCAN0_BASEADDR 0x28207000
+#define FCAN1_BASEADDR 0x28207400
+#define FCAN2_BASEADDR 0x28207800
+#define FCAN0_IRQNUM 119
+#define FCAN1_IRQNUM 123
+#define FCAN2_IRQNUM 124
 
-#define FCAN_DATA_TSEG1_MIN 1
-#define FCAN_DATA_TSEG1_MAX 8
-#define FCAN_DATA_TSEG2_MIN 1
-#define FCAN_DATA_TSEG2_MAX 8
-#define FCAN_DATA_SJW_MAX 4
-#define FCAN_DATA_BRP_MIN 1
-#define FCAN_DATA_BRP_MAX 512
-#define FCAN_DATA_BRP_INC 1
+#if !defined(__ASSEMBLER__)
+typedef enum
+{
+    FCAN_INSTANCE_0 = 0,
+    FCAN_INSTANCE_1 = 1,
+    FCAN_INSTANCE_2 = 2,
 
-#define FT_CAN_USE_CANFD 0
-
-#define FT_CAN_NUM 3
-#define FT_CAN_REG_LENGTH 0x1000
-#define FT_CAN0_BASEADDR 0x28207000
-#define FT_CAN1_BASEADDR 0x28207400
-#define FT_CAN2_BASEADDR 0x28207800
-#define FT_CAN0_IRQNUM 119
-#define FT_CAN1_IRQNUM 123
-#define FT_CAN2_IRQNUM 124
-
-#define FT_CAN0_INSTANCE_ID 0
-#define FT_CAN1_INSTANCE_ID 1
-#define FT_CAN2_INSTANCE_ID 2
-
-
+    FCAN_INSTANCE_NUM
+} FCanInstance;
+#endif
 
 #ifdef __cplusplus
 }

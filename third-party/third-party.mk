@@ -8,6 +8,7 @@ $(shell export PATH=$(THIRDP_CUR_DIR)/lwip-2.1.2:$PATH)
 SRC_DIR +=  $(THIRDP_CUR_DIR)/lwip-2.1.2/api \
 			$(THIRDP_CUR_DIR)/lwip-2.1.2/core \
 			$(THIRDP_CUR_DIR)/lwip-2.1.2/core/ipv4 \
+			$(THIRDP_CUR_DIR)/lwip-2.1.2/core/ipv6 \
 			$(THIRDP_CUR_DIR)/lwip-2.1.2/netif
 
 INC_DIR += 	$(THIRDP_CUR_DIR)/lwip-2.1.2/include \
@@ -20,12 +21,24 @@ INC_DIR += 	$(THIRDP_CUR_DIR)/lwip-2.1.2/include \
 
 	ifdef CONFIG_LWIP_FGMAC # src code of ports
 		INC_DIR +=  $(THIRDP_CUR_DIR)/lwip-2.1.2/ports/fgmac \
-					$(THIRDP_CUR_DIR)/lwip-2.1.2/ports/fgmac/arch
+					$(THIRDP_CUR_DIR)/lwip-2.1.2/ports/fgmac/arch \
+					$(THIRDP_CUR_DIR)/lwip-2.1.2/ports
 
 		SRC_DIR +=  $(THIRDP_CUR_DIR)/lwip-2.1.2/ports/fgmac \
-					$(THIRDP_CUR_DIR)/lwip-2.1.2/ports/fgmac/arch
+					$(THIRDP_CUR_DIR)/lwip-2.1.2/ports/fgmac/arch \
+					$(THIRDP_CUR_DIR)/lwip-2.1.2/ports
 	endif #CONFIG_LWIP_FGMAC
 
+	ifdef CONFIG_LWIP_FXMAC
+		INC_DIR +=  $(THIRDP_CUR_DIR)/lwip-2.1.2/ports/fxmac \
+					$(THIRDP_CUR_DIR)/lwip-2.1.2/ports/fxmac/arch \
+					$(THIRDP_CUR_DIR)/lwip-2.1.2/ports
+
+		SRC_DIR +=  $(THIRDP_CUR_DIR)/lwip-2.1.2/ports/fxmac \
+					$(THIRDP_CUR_DIR)/lwip-2.1.2/ports/fxmac/arch \
+					$(THIRDP_CUR_DIR)/lwip-2.1.2/ports
+
+	endif
 	
 	ifdef CONFIG_USE_LWIP_APP_TFTP # src code of tftp app
 		SRC_DIR += $(THIRDP_CUR_DIR)/lwip-2.1.2/apps/tftp
@@ -103,6 +116,11 @@ $(shell export PATH=$(THIRDP_CUR_DIR)/sdmmc:$PATH)
 	ifdef CONFIG_SDMMC_CMD_FSDMMC_IRQ
 		INC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/fsdmmc_irq
 		SRC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/fsdmmc_irq
+	endif
+
+	ifdef CONFIG_SDMMC_CMD_FSDIO
+		INC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/fsdio
+		SRC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/fsdio
 	endif
 endif #CONFIG_USE_SDMMC_CMD
 
@@ -195,3 +213,45 @@ SRC_DIR +=  $(THIRDP_CUR_DIR)/openamp/lib \
 			 
 
 endif #CONFIG_USE_OPENAMP
+
+# spiffs
+ifdef CONFIG_USE_SPIFFS
+
+INC_DIR += $(THIRDP_CUR_DIR)/spiffs-0.3.7/inc \
+			$(THIRDP_CUR_DIR)/spiffs-0.3.7/ports
+SRC_DIR += $(THIRDP_CUR_DIR)/spiffs-0.3.7/src \
+			$(THIRDP_CUR_DIR)/spiffs-0.3.7/ports
+
+ifdef CONFIG_SPIFFS_ON_FSPIM_SFUD
+	INC_DIR += $(THIRDP_CUR_DIR)/spiffs-0.3.7/ports/fspim
+	SRC_DIR += $(THIRDP_CUR_DIR)/spiffs-0.3.7/ports/fspim
+endif #CONFIG_SPIFFS_ON_FSPIM_SFUD
+
+endif #CONFIG_USE_SPIFFS
+
+# little-fs
+ifdef CONFIG_USE_LITTLE_FS
+INC_DIR += $(THIRDP_CUR_DIR)/littlefs-2.4.2/inc \
+		   $(THIRDP_CUR_DIR)/littlefs-2.4.2/ports
+SRC_DIR += $(THIRDP_CUR_DIR)/littlefs-2.4.2/src \
+		   $(THIRDP_CUR_DIR)/littlefs-2.4.2/ports
+
+# real block device
+ifdef CONFIG_LITTLE_FS_ON_FSPIM_SFUD
+	INC_DIR += $(THIRDP_CUR_DIR)/littlefs-2.4.2/ports/fspim
+	SRC_DIR += $(THIRDP_CUR_DIR)/littlefs-2.4.2/ports/fspim
+endif #CONFIG_LITTLE_FS_ON_FSPIM_SFUD
+
+# emulated block device (BD)
+ifdef CONFIG_LITTLE_FS_DRY_RUN
+	INC_DIR += $(THIRDP_CUR_DIR)/littlefs-2.4.2/dry_run \
+			   $(THIRDP_CUR_DIR)/littlefs-2.4.2/dry_run/ram \
+			   $(THIRDP_CUR_DIR)/littlefs-2.4.2/dry_run/file \
+			   $(THIRDP_CUR_DIR)/littlefs-2.4.2/ports/dry_run
+	SRC_DIR += $(THIRDP_CUR_DIR)/littlefs-2.4.2/dry_run \
+			   $(THIRDP_CUR_DIR)/littlefs-2.4.2/dry_run/ram \
+			   $(THIRDP_CUR_DIR)/littlefs-2.4.2/dry_run/file \
+			   $(THIRDP_CUR_DIR)/littlefs-2.4.2/ports/dry_run
+endif #CONFIG_LITTLE_FS_DRY_RUN
+
+endif #CONFIG_USE_LITTLE_FS

@@ -53,7 +53,9 @@
 
 void FCacheL3CacheDisable(void)
 {
+#ifdef CONFIG_USE_L3CACHE
     int i, pstate;
+
 
     for (i = 0; i < 8; i++)
         FtOut32(0x3A200010 + i * 0x10000, 1);
@@ -65,6 +67,7 @@ void FCacheL3CacheDisable(void)
             pstate = FtIn32(0x3A200018 + i * 0x10000);
         } while ((pstate & 0xf) != (0x1 << 2));
     }
+#endif
 }
 
 

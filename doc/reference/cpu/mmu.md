@@ -91,7 +91,7 @@ void FSetTlbAttributes(uintptr addr, fsize_t size, u32 attrib);
 
     - size ， 内存区域的范围
 
-    - attrib，指定内存区域的属性
+    - attrib，指定内存区域的属性 ,内存属性的取值由 访问权限 与 内存属性参数 组成，具体类型参考 ### 5.1 用户定义
 
     Return:
 

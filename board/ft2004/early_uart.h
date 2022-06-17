@@ -35,8 +35,17 @@ extern "C"
 #include "sdkconfig.h"
 #include "parameters.h"
 
+#if defined(CONFIG_DEFAULT_DEBUG_PRINT_UART2)
+#define EARLY_UART_BASE FUART2_BASE_ADDR
+#define EARLY_UART_IRQ_NUM FUART2_IRQ_NUM
+#elif defined(CONFIG_DEFAULT_DEBUG_PRINT_UART0)
+#define EARLY_UART_BASE FUART0_BASE_ADDR
+#define EARLY_UART_IRQ_NUM FUART0_IRQ_NUM
+#else
 #define EARLY_UART_BASE FUART1_BASE_ADDR
 #define EARLY_UART_IRQ_NUM FUART1_IRQ_NUM
+#endif
+
 
 #define EARLY_UART_UARTDR (EARLY_UART_BASE + 0x0)  /* UART 数据寄存器地址 */
 #define EARLY_UART_UARTFR (EARLY_UART_BASE + 0x18) /* UART 状态寄存器地址 */

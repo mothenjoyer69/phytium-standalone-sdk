@@ -25,6 +25,15 @@
 #include "fnand.h"
 #include "fnand_hw.h"
 
+/**
+ * @name: FNandSetOption
+ * @msg:  
+ * @note: 
+ * @param {FNand} *instance_p is the pointer to the FNand instance.
+ * @param {u32} options is configuration options ，use FNAND_OPS_INTER_MODE_SELECT to select nand flash interface 
+ * @param {u32} value is set value
+ * @return {FError}  FT_SUCCESS set option is ok ，FNAND_ERR_INVAILD_PARAMETER options is invalid
+ */
 FError FNandSetOption(FNand *instance_p,u32 options,u32 value)
 {
     u32 reg_value;
@@ -37,39 +46,14 @@ FError FNandSetOption(FNand *instance_p,u32 options,u32 value)
     {
         case FNAND_OPS_INTER_MODE_SELECT:
             FASSERT(FNAND_TOG_ASYN_DDR >= value) ;
-            config_p->inter_mode = value;
-            FNAND_CLEARBIT(config_p->base_address,FNAND_CTRL0_OFFSET,FNAND_CTRL0_ECC_MAKE(3UL)) ;
-            FNAND_SETBIT(config_p->base_address,FNAND_CTRL0_OFFSET,FNAND_CTRL0_ECC_MAKE((unsigned long)value)) ;
-        break;
-        case FNAND_OPS_SAMPLE_PHASE_SELECT:
-            FASSERT(FNAND_CTRL1_SAMPL_PHASE_MAKE(GENMASK(15,0)) >= value) ;
-            FNAND_CLEARBIT(config_p->base_address,FNAND_CTRL1_OFFSET,FNAND_CTRL1_SAMPL_PHASE_MAKE(GENMASK(15,0))) ;
-            FNAND_SETBIT(config_p->base_address,FNAND_CTRL1_OFFSET,FNAND_CTRL1_SAMPL_PHASE_MAKE((unsigned long)value)) ;
+            FNAND_CLEARBIT(config_p->base_address,FNAND_CTRL0_OFFSET,FNAND_CTRL0_INTER_MODE(3UL)) ;
+            FNAND_SETBIT(config_p->base_address,FNAND_CTRL0_OFFSET,FNAND_CTRL0_INTER_MODE((unsigned long)value)) ;
         break;
         default:
             return FNAND_ERR_INVAILD_PARAMETER;
     }
 
     return FT_SUCCESS;
-
 }
 
-
-FError FNandClearOption(FNand *instance_p,u32 options)
-{
-    u32 reg_value;
-    FASSERT(instance_p != NULL);
-    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
-
-    switch(options)
-    {
-        default:
-
-            return FNAND_ERR_INVAILD_PARAMETER;
-    }
-
-    return FT_SUCCESS;
-
-
-}
 

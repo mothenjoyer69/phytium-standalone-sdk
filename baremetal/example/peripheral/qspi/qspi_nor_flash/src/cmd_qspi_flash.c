@@ -102,6 +102,17 @@ static int FQspiFlashCmdEntry(int argc, char *argv[])
         offset = (u32)simple_strtoul(argv[2], NULL, 16);
         ret = NorFlashReadRegister(offset);
     }
+    else if (!strcmp(argv[1], "sfdp"))
+    {
+        if (argc < 3)
+        {
+            FQspiFlashCmdUsage();
+            return -1;            
+        }
+
+        offset = (u32)simple_strtoul(argv[2], NULL, 16);
+        NorFlashReadSfdp(offset);
+    }
 
     return ret;
 }

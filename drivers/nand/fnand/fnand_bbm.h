@@ -96,35 +96,8 @@ extern "C"
 #define FNAND_BBTBLOCKSHIFT(block) \
 	((block * 2) & FNAND_BLOCK_SHIFT_MASK)
 
-	/*****************************************************************************/
-	/**
-*
-* This function checks whether a block is bad or not.
-*
-* @param	instance_p is the pointer to the XNandPs instance.
-*
-* @param	block is the block number.
-*
-* @return
-*		- FT_SUCCESS if successful.
-*		- FNAND_VALUE_FAILURE if fail.
-*
-******************************************************************************/
-	int FNandIsBlockBad(FNand *instance_p, u32 block, u32 target_addr);
 
-	/*****************************************************************************/
-	/**
-* This function marks a block as bad in the RAM based Bad Block Table(BBT). It
-* also updates the Bad Block Table(BBT) in the flash.
-*
-* @param	instance_p is the pointer to the XNandPs instance.
-* @param	block is the block number.
-*
-* @return
-*		- FT_SUCCESS if successful.
-*
-******************************************************************************/
-	int FNandMarkBlockBad(FNand *instance_p, u32 block, u32 target_addr);
+
 
 #ifdef __cplusplus
 }

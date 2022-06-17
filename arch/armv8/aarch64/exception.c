@@ -23,10 +23,9 @@
 
 
 #include "exception.h"
-#include "ft_types.h"
-#include "ft_assert.h"
-#include <stdio.h>
+#include "ft_debug.h"
 #include "f_printk.h"
+#include "kernel.h"
 #include "aarch64.h"
 #include "interrupt.h"
 #include "sdkconfig.h"
@@ -34,34 +33,47 @@
 #include "backtrace.h"
 #endif
 
-_WEAK void SerrHandle(ExceptionFrame *exc)
+#include "exception.h"
+
+/************************** Constant Definitions *****************************/
+
+/**************************** Type Definitions *******************************/
+
+/***************** Macros (Inline Functions) Definitions *********************/
+
+/************************** Function Prototypes ******************************/
+static void FExcDefaultErrorEndHandler(void);
+
+/************************** Variable Definitions *****************************/
+static FExcInterruptEndHandler sync_end_handler = FExcDefaultErrorEndHandler;
+static FExcInterruptEndHandler serr_end_handler = FExcDefaultErrorEndHandler;
+
+/*****************************************************************************/
+void FExcRegisterSyncEndHandler(FExcInterruptEndHandler handler)
 {
-    FASSERT(0);
-    (void)exc;
-    while (1)
+    if (handler != sync_end_handler)
     {
+        sync_end_handler = handler;
     }
 }
 
-_WEAK void IrqHandleException(void *value)
+void FExcRegisterSerrEndHandler(FExcInterruptEndHandler handler)
 {
-    FASSERT(0);
-    (void)value;
-    while (1)
+    if (handler != serr_end_handler)
     {
+        serr_end_handler = handler;
+    }    
+}
+
+static void FExcDefaultErrorEndHandler(void)
+{
+    while (TRUE)
+    {
+
     }
 }
 
-_WEAK void FIQInterrupt(void *value)
-{
-    FASSERT(0);
-    (void)value;
-    while (1)
-    {
-    }
-}
-
-static void ShowRegister(ExceptionFrame *regs)
+static void FExcShowRegister(FExcFrame *regs)
 {
     f_printk("Execption:\r\n");
     f_printk("x00:0x%llx x01:0x%llx x02:0x%llx x03:0x%llx\r\n", regs->x0, regs->x1, regs->x2, regs->x3);
@@ -73,14 +85,13 @@ static void ShowRegister(ExceptionFrame *regs)
     f_printk("CPACR_EL1 0x%x\r\n", regs->cpacr);
     f_printk("SPSR_EL1 0x%x\r\n", regs->pstate);
     f_printk("ELR_EL1 0x%x\r\n", regs->pc);
-    f_printk("sp 0x%x\r\n", regs->sp);
+    f_printk("SP 0x%x\r\n", regs->sp);
 }
 
-static void PrintEcCause(u64 esr)
+static void FExcPrintEcCause(u32 ec)
 {
-    u32 EC = (u32)esr >> 26;
 
-    switch (EC)
+    switch (ec)
     {
     case 0b000000:
         f_printk("Unknown reason");
@@ -188,11 +199,119 @@ static void PrintEcCause(u64 esr)
     case 0b111100:
         f_printk("BRK instruction execution in AArch64 state.");
         break;
+    default:
+        f_printk("Error %x is unknow ", ec);
+        break;
     }
+
     f_printk("\r\n");
 }
 
-void SynchronousInterrupt(ExceptionFrame *exc)
+static void FExcPrintIssDfsc(u32 dfsc)
+{
+    switch (dfsc)
+    {
+    case 0b00000:
+        f_printk("Address size fault, level 0 of translation or translation table base register");
+        break;
+    case 0b000001:
+        f_printk("Address size fault, level 1");
+        break;
+    case 0b000010:
+        f_printk("Address size fault, level 2");
+        break;
+    case 0b000011:
+        f_printk("Address size fault, level 3");
+        break;
+    case 0b000100:
+        f_printk("Translation fault, level 0");
+        break;
+    case 0b000101:
+        f_printk("Translation fault, level 1");
+        break;
+    case 0b000110:
+        f_printk("Translation fault, level 2");
+        break;
+    case 0b000111:
+        f_printk("Translation fault, level 3");
+        break;
+    case 0b001001:
+        f_printk("Access flag fault, level 1");
+        break;
+    case 0b001010:
+        f_printk("Access flag fault, level 2");
+        break;
+    case 0b001011:
+        f_printk("Access flag fault, level 3");
+        break;
+    case 0b001101:
+        f_printk("Permission fault, level 1");
+        break;
+    case 0b001110:
+        f_printk("Permission fault, level 2");
+        break;
+    case 0b001111:
+        f_printk("Permission fault, level 3");
+        break;
+    case 0b010000:
+        f_printk("Synchronous external abort, not on translation table walk");
+        break;
+    case 0b011000:
+        f_printk("Synchronous parity or ECC error on memory access, not on translation table walk");
+        break;
+    case 0b010100:
+        f_printk("Synchronous external abort, on translation table walk, level 0");
+        break;
+    case 0b010101:
+        f_printk("Synchronous external abort, on translation table walk, level 1");
+        break;
+    case 0b010110:
+        f_printk("Synchronous external abort, on translation table walk, level 2");
+        break;
+    case 0b010111:
+        f_printk("Synchronous external abort, on translation table walk, level 3");
+        break;
+    case 0b011100:
+        f_printk("Synchronous parity or ECC error on memory access on translation table walk, level 0");
+        break;
+    case 0b011101:
+        f_printk("Synchronous parity or ECC error on memory access on translation table walk, level 1");
+        break;
+    case 0b011110:
+        f_printk("Synchronous parity or ECC error on memory access on translation table walk, level 2");
+        break;
+    case 0b011111:
+        f_printk("Synchronous parity or ECC error on memory access on translation table walk, level 3");
+        break;
+    case 0b100001:
+        f_printk("Alignment fault");
+        break;
+    case 0b110000:
+        f_printk("TLB conflict abort");
+        break;
+    case 0b110001:
+        f_printk("Unsupported atomic hardware update fault, if the implementation includes ARMv8.1-TTHM. Otherwise reserved.");
+        break;
+    case 0b110100:
+        f_printk("IMPLEMENTATION DEFINED fault (Lockdown)");
+        break;
+    case 0b110101:
+        f_printk("IMPLEMENTATION DEFINED fault (Unsupported Exclusive or Atomic access)");
+        break;
+    case 0b111101:
+        f_printk("Section Domain Fault, used only for faults reported in the PAR_EL1");
+        break;
+    case 0b111110:
+        f_printk("Page Domain Fault, used only for faults reported in the PAR_EL1");
+        break;
+    default:
+        f_printk("Error %x is unknow ", dfsc);
+        break;
+    }
+
+    f_printk("\r\n");
+}
+void SynchronousInterrupt(FExcFrame *exc)
 {
     u64 esr, far;
     u64 ec, iss;
@@ -202,19 +321,22 @@ void SynchronousInterrupt(ExceptionFrame *exc)
     far = AARCH64_READ_SYSREG(far_el1);
     ec = (esr >> 26) & 0x3f;
     iss = (esr >> 0) & 0x1ffffff;
+    
     f_printk("\r\n Synchronous exception detected, ec:0x%x iss:0x%x far:0x%x\r\n", ec, iss, far);
-    PrintEcCause(esr);
-    ShowRegister(exc);
+    FExcPrintEcCause(ec);
+    FExcShowRegister(exc);
+
 #ifdef CONFIG_USE_BACKTRACE
     backtrace(__func__);
 #endif
-    while (1)
+
+    if (sync_end_handler)
     {
-        /* code */
+        sync_end_handler();
     }
 }
 
-void SErrorInterrupt(ExceptionFrame *exc)
+void SErrorInterrupt(FExcFrame *exc)
 {
     u64 esr, far;
     u64 ec, iss;
@@ -225,25 +347,25 @@ void SErrorInterrupt(ExceptionFrame *exc)
     ec = (esr >> 26) & 0x3f;
     iss = (esr >> 0) & 0x1ffffff;
     f_printk("\r\n SError exception detected, ec:0x%x iss:0x%x far:0x%x\r\n", ec, iss, far);
-    PrintEcCause(esr);
-    ShowRegister(exc);
+    FExcPrintEcCause(ec);
+    FExcShowRegister(exc);
+
 #ifdef CONFIG_USE_BACKTRACE
     backtrace(__func__);
 #endif
-    while (1)
+
+    if (serr_end_handler)
     {
-        /* code */
+        serr_end_handler();
     }
 }
 
-void IRQInterrupt(void *value)
+void FExceptionInterruptHandler(void *temp)
 {
     void *param;
-    int ir;
-
+    long ir;
     extern struct IrqDesc isr_table[];
-    (void)value;
-    ir = InterruptGetIrq();
+    ir = (long)temp;
 
     if (ir == 1023)
     {
@@ -259,7 +381,20 @@ void IRQInterrupt(void *value)
         /* turn to interrupt service routine */
         isr_table[ir].handler(ir, param);
     }
+    else
+    {
+        f_printk("no handler is exist \r\n");
+    }
 
     /* end of interrupt */
-    InterruptAck(ir);
+    InterruptDeactivation(ir);
+}
+
+_WEAK void FIQInterrupt(void *value)
+{
+    FASSERT(0);
+    (void)value;
+    while (1)
+    {
+    }
 }

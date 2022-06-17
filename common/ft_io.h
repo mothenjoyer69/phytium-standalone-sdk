@@ -99,6 +99,10 @@ extern "C"
         FtOut32(addr, value);
     }
 
+    static _INLINE u16 FtEndianSwap16(u16 data)
+    {
+        return (u16)(((data & 0xFF00U) >> 8U) | ((data & 0x00FFU) << 8U));
+    }
 #define FT_WRITE32(_reg, _val) (*(volatile uint32_t *)&_reg = _val)
 #define FT_READ32(_reg) (*(volatile uint32_t *)&_reg)
 

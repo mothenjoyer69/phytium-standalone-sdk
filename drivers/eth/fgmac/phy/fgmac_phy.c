@@ -12,15 +12,14 @@
  *  
  * 
  * FilePath: fgmac_phy.c
- * Date: 2022-02-10 14:53:42
- * LastEditTime: 2022-02-18 08:31:25
- * Description:  This files is for 
+ * Date: 2022-04-06 14:46:52
+ * LastEditTime: 2022-04-06 14:46:53
+ * Description:  This file is for 
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
-
 
 /***************************** Include Files *********************************/
 
@@ -36,6 +35,8 @@
 #include "fgmac_phy.h"
 #include "fgmac.h"
 
+#include "fsleep.h"
+
 /************************** Constant Definitions *****************************/
 
 /**************************** Type Definitions *******************************/
@@ -48,9 +49,7 @@
 #define FGMAC_DEBUG(format, ...)   FT_DEBUG_PRINT_D(FGMAC_DEBUG_TAG, format, ##__VA_ARGS__)
 
 /************************** Function Prototypes ******************************/
-FError FGmacWritePhyReg(FGmacPhy *instance_p, u16 phy_reg, u32 phy_reg_val);
-FError FGmacReadPhyReg(FGmacPhy *instance_p, u16 phy_reg, u32 *phy_reg_val_p);
-u32 FGmacGetPhyAddr(FGmacPhy *instance_p);
+
 
 /************************** Variable Definitions *****************************/
 
@@ -67,41 +66,24 @@ u32 FGmacGetPhyAddr(FGmacPhy *instance_p);
    - 如果驱动可以直接进行I/O操作，在此源文件下可以将API 进行实现 */
 
 /**
- * @name: FGmacPhyLookupConfig
- * @msg: 获取FGMAC PHY默认配置参数 
- * @return {*}
- * @param {u32} gmac_instance_id FGMAC 驱动控制数据
- * @param {FGmacPhy} *instance_p PHY 控制数据
- * @note 调用此函数前确保 FGMAC 驱动已经初始化成功
+ * @name: FGmacWaitPhyAutoNegotiationEnd
+ * @msg: wait fgmac phy auto negotiation complete
+ * @param {FGmac} *instance_p, instance of FGmac controller
+ * @param {u32} phy_address, phy address connect to fgmac
+ * @return err code information, FGMAC_SUCCESS indicates success，others indicates failed
  */
-void FGmacPhyLookupConfig(u32 gmac_instance_id, FGmacPhy *instance_p)
+static FError FGmacWaitPhyAutoNegotiationEnd(FGmac *instance_p, u32 phy_address)
 {
-    if (GMAC_INSTANCE_0 == gmac_instance_id)
-        instance_p->base_addr = GMAC_INSTANCE_0_BASE_ADDR;
-    else if (GMAC_INSTANCE_1 == gmac_instance_id)
-        instance_p->base_addr = GMAC_INSTANCE_1_BASE_ADDR;
-
-    instance_p->is_ready = 0;
-    instance_p->phy_addr = 0;
-    instance_p->mdc_clk_hz = FGMAC_PHY_MII_ADDR_CR_250_300MHZ;
-    instance_p->en_auto_negtiation = TRUE;
-    instance_p->speed = FGMAC_PHY_SPEED_1000;
-    instance_p->duplex_mode = FGMAC_PHY_MODE_FULLDUPLEX;
-
-    return;
-}
-
-static FError FGmacWaitPhyAutoNegotiationEnd(FGmacPhy *instance_p, int timeout)
-{
-    u32 reg_val;
+    u16 reg_val;
     FError ret = FGMAC_SUCCESS;
-
+    int timeout = FGMAC_RETRY_TIMES;
     do
     {
         reg_val = 0;
-        ret = FGmacReadPhyReg(instance_p, FGMAC_PHY_MII_STATUS_REG, &reg_val);
+        ret = FGmacReadPhyReg(instance_p, phy_address, FGMAC_PHY_MII_STATUS_REG, &reg_val);
         if (FGMAC_SUCCESS != ret)
             break;
+        fsleep_millisec(20);
     } while ((FGMAC_PHY_MII_SR_AUTO_NEGOT_COMPLETE != (FGMAC_PHY_MII_SR_AUTO_NEGOT_COMPLETE & reg_val)) &&
              (0 < --timeout));
 
@@ -110,97 +92,121 @@ static FError FGmacWaitPhyAutoNegotiationEnd(FGmacPhy *instance_p, int timeout)
 
     if (0 >= timeout)
     {
-        FGMAC_ERROR("auto negotiation timeout");
+        FGMAC_ERROR("auto negotiation timeout, reg_val: %#x", reg_val);
+        ret = FGmacReadPhyReg(instance_p, phy_address, FGMAC_PHY_MII_CTRL_REG, &reg_val);
+        FGMAC_ERROR("auto negotiation timeout, FGMAC_PHY_MII_CTRL_REG reg_val: %#x", reg_val);
         ret = FGMAC_ERR_TIMEOUT;
     }
 
     return ret;
 }
 
-static FError FGmacPhyAutoNegotiation(FGmacPhy *instance_p)
+/**
+ * @name: FGmacPhyAutoNegotiation
+ * @msg: fgmac phy auto negotiation configuration
+ * @param {FGmac} *instance_p, instance of FGmac controller
+ * @param {u32} phy_address, phy address connect to fgmac
+ * @return err code information, FGMAC_SUCCESS indicates success，others indicates failed
+ */
+static FError FGmacPhyAutoNegotiation(FGmac *instance_p, u32 phy_address)
 {
     FASSERT(instance_p);
-    u32 reg_val;
+    u16 reg_val;
     FError ret = FGMAC_SUCCESS;
-
+    int timeout = FGMAC_RETRY_TIMES;
+    /* check link state */
     do
     {
         reg_val = 0;
-        ret = FGmacReadPhyReg(instance_p, FGMAC_PHY_MII_STATUS_REG, &reg_val);
+        ret = FGmacReadPhyReg(instance_p, phy_address, FGMAC_PHY_MII_STATUS_REG, &reg_val);
         if (FGMAC_SUCCESS != ret)
             break;
-    } while (FGMAC_PHY_MII_SR_LSTATUS != (reg_val & FGMAC_PHY_MII_SR_LSTATUS));
+        fsleep_millisec(20);
+
+    } while (!(reg_val & FGMAC_PHY_MII_SR_LSTATUS) && (0 <= --timeout));
+
+    if (0 >= timeout)
+    {
+        FGMAC_ERROR("timeout when wait phy auto negotiation ");
+        return FGMAC_ERR_TIMEOUT;
+    }
 
     if (FGMAC_SUCCESS != ret)
         return ret;
 
-    ret = FGmacWritePhyReg(instance_p, FGMAC_PHY_MII_CTRL_REG, FGMAC_PHY_MII_CR_AUTO_NEGOT | FGMAC_PHY_MII_CR_RESTART_AUTO_NEGO);
+    ret = FGmacReadPhyReg(instance_p, phy_address, FGMAC_PHY_MII_CTRL_REG, &reg_val);
     if (FGMAC_SUCCESS != ret)
     {
         FGMAC_ERROR("auto negotiation failed");
         return ret;
     }
 
-    ret = FGmacWaitPhyAutoNegotiationEnd(instance_p, FGMAC_RETRY_TIMES);
+    reg_val |= FGMAC_PHY_MII_CR_AUTO_NEGOT;
+
+    ret = FGmacWritePhyReg(instance_p, phy_address, FGMAC_PHY_MII_CTRL_REG, reg_val);
+    if (FGMAC_SUCCESS != ret)
+    {
+        FGMAC_ERROR("auto negotiation failed");
+        return ret;
+    }
+
+    ret = FGmacWaitPhyAutoNegotiationEnd(instance_p, phy_address);
     if (FGMAC_SUCCESS != ret)
         return ret;
-
-    /* configure the MAC with the Duplex Mode fixed by the auto-negotiation process */
-    if (FGMAC_PHY_MII_SR_100HALF != (FGMAC_PHY_MII_SR_100HALF & reg_val))
-        instance_p->duplex_mode = FGMAC_PHY_MODE_HALFDUPLEX;
-    else
-        instance_p->duplex_mode = FGMAC_PHY_MODE_FULLDUPLEX;
 
     return ret;
 }
 
-static FError FGmacPhyNoneNegotiation(FGmacPhy *instance_p)
+/**
+ * @name: FGmacPhyNoneNegotiation
+ * @msg: fgmac phy not negotiation configuration
+ * @param {FGmac} *instance_p, instance of FGmac controller
+ * @param {u32} phy_address, phy address connect to fgmac
+ * @return err code information, FGMAC_SUCCESS indicates success，others indicates failed
+ */
+static FError FGmacPhyNoneNegotiation(FGmac *instance_p, u32 phy_address)
 {
     FASSERT(instance_p);
-    u32 reg_val;
+    u16 control_reg = 0;
     FError ret = FGMAC_SUCCESS;
 
-    if (FGMAC_PHY_MODE_FULLDUPLEX != instance_p->duplex_mode)
-    {
-        if (FGMAC_PHY_SPEED_1000 == instance_p->speed)
-        {
-            reg_val = FGMAC_PHY_MII_CR_FULLDUPLEX_1000M;
-        }
-        else if (FGMAC_PHY_SPEED_100 == instance_p->speed)
-        {
-            reg_val = FGMAC_PHY_MII_CR_FULLDUPLEX_100M;
-        }
-        else if (FGMAC_PHY_SPEED_10 == instance_p->speed)
-        {
-            reg_val = FGMAC_PHY_MII_CR_FULLDUPLEX_10M;
-        }
-        else
-        {
-            FASSERT(0);
-        }
-    }
+    /* read phy control register */
+    ret  = FGmacReadPhyReg(instance_p, phy_address, FGMAC_PHY_MII_CTRL_REG, &control_reg);
+    if (FGMAC_SUCCESS != ret)
+        return ret;
+
+    /* 设置半双工模式 */
+    if (FGMAC_PHY_MODE_FULLDUPLEX == instance_p->config.duplex_mode)
+        control_reg |= FGMAC_PHY_MII_CR_DUPLEX_MODE;
     else
+        control_reg &= ~(FGMAC_PHY_MII_CR_DUPLEX_MODE);
+
+    /* 设置速度bit6|bit13, 10b-1000M, 01b-100M, 00b-10M */
+    switch(instance_p->config.speed)
     {
-        if (FGMAC_PHY_SPEED_1000 == instance_p->speed)
-        {
-            reg_val = FGMAC_PHY_MII_CR_HALFDUPLEX_1000M;
-        }
-        else if (FGMAC_PHY_SPEED_100 == instance_p->speed)
-        {
-            reg_val = FGMAC_PHY_MII_CR_HALFDUPLEX_100M;
-        }
-        else if (FGMAC_PHY_SPEED_10 == instance_p->speed)
-        {
-            reg_val = FGMAC_PHY_MII_CR_HALFDUPLEX_10M;
-        }
-        else
-        {
+        case FGMAC_PHY_SPEED_1000:
+            control_reg |= FGMAC_PHY_MII_CR_SPEED_SEL_MSB;
+            control_reg &= ~(FGMAC_PHY_MII_CR_SPEED_SEL_LSB);
+            break;
+        case FGMAC_PHY_SPEED_100:
+            control_reg &= ~(FGMAC_PHY_MII_CR_SPEED_SEL_MSB);
+            control_reg |= FGMAC_PHY_MII_CR_SPEED_SEL_LSB;
+            break;
+        case FGMAC_PHY_SPEED_10:
+            control_reg &= ~(FGMAC_PHY_MII_CR_SPEED_SEL_MSB);
+            control_reg &= ~(FGMAC_PHY_MII_CR_SPEED_SEL_LSB);
+            break;
+        default:
             FASSERT(0);
-        }        
+            break;
     }
 
     /* disable auto-negotiation */
-    ret = FGmacWritePhyReg(instance_p, FGMAC_PHY_MII_CTRL_REG, reg_val);
+    control_reg &= ~(FGMAC_PHY_MII_CR_AUTO_NEGOT);
+    control_reg &= ~(FGMAC_PHY_MII_CR_RESTART_AUTO_NEGO);
+
+    /* write phy control register */
+    ret = FGmacWritePhyReg(instance_p, phy_address, FGMAC_PHY_MII_CTRL_REG, control_reg);
     if (FGMAC_SUCCESS != ret)
     {
         FGMAC_ERROR("disable auto-negotiation failed");
@@ -211,87 +217,23 @@ static FError FGmacPhyNoneNegotiation(FGmacPhy *instance_p)
 }
 
 /**
- * @name: FGmacPhyCfgInitialize
- * @msg: 完成FGMAC PHY驱动实例的初始化，使之可以使用
- * @return {FError} FGMAC_SUCCESS 表示PHY设置成功，其它返回值表示PHY设置失败
- * @param {FGmacPhy} *instance_p PHY控制数据
- * @note 调用此函数前确保 FGMAC 驱动初始化已经成功
+ * @name: FGmacWritePhyReg
+ * @msg: write phy register value
+ * @param {FGmac} *instance_p, instance of FGmac controller
+ * @param {u32} phy_address, phy address connect to fgmac
+ * @param {u16} phy_reg, phy register offset to write
+ * @param {u16} phy_reg_val, value write to phy register
+ * @return err code information, FGMAC_SUCCESS indicates success，others indicates failed
  */
-FError FGmacPhyCfgInitialize(FGmacPhy *instance_p)
-{
-    FASSERT(instance_p);
-    uintptr base_addr = instance_p->base_addr;
-    FError ret = FGMAC_SUCCESS;
-
-    /* PHY initialization and configuration */
-    ret = FGmacWritePhyReg(instance_p, FGMAC_PHY_MII_CTRL_REG, FGMAC_PHY_MII_CR_POWER_DOWN);
-    if (FGMAC_SUCCESS != ret)
-    {
-        FGMAC_ERROR("power down phy failed");
-        return ret;
-    }
-
-    ret = FGmacWritePhyReg(instance_p, FGMAC_PHY_MII_CTRL_REG, 0); /* Power-on */
-    if (FGMAC_SUCCESS != ret)
-    {
-        FGMAC_ERROR("power on phy failed");
-        return ret;
-    }
-
-    /* auto negotiation */
-    if (instance_p->en_auto_negtiation)
-    {
-        ret = FGmacPhyAutoNegotiation(instance_p);
-    }
-    else
-    {
-        ret = FGmacPhyNoneNegotiation(instance_p);
-    }
-
-    /* set duplex mode after negotiation done */
-    if (FGMAC_PHY_MODE_FULLDUPLEX == instance_p->duplex_mode)
-        FGMAC_SET_REG32(base_addr, FGMAC_CONF_OFFSET, FGMAC_CONF_DUPLEX_MODE);
-    else
-        FGMAC_CLR_REG32(base_addr, FGMAC_CONF_OFFSET, FGMAC_CONF_DUPLEX_MODE);
-
-    /* get phy addr */
-    ret = FGmacGetPhyAddr(instance_p);
-    if (FGMAC_SUCCESS != ret)
-    {
-        FGMAC_ERROR("get phy addr failed");
-    }
-
-    return ret;
-}
-
-static FError FGmacPhyWaitBusBusy(uintptr base_addr, int timeout)
-{
-    u32 reg_val;
-
-    /* Check for the Busy flag */
-    do
-    {
-        reg_val = FGMAC_READ_REG32(base_addr, FGMAC_GMII_ADDR_OFFSET);
-    } while ((FGMAC_MII_ADDR_GB & reg_val) && (0 <= --timeout));
-
-    if (0 >= timeout)
-    {
-        FGMAC_ERROR("timeout when wait GMII timeout");
-        return FGMAC_ERR_TIMEOUT;
-    }
-
-    return FGMAC_SUCCESS;
-}
-
-FError FGmacWritePhyReg(FGmacPhy *instance_p, u16 phy_reg, u32 phy_reg_val)
+FError FGmacWritePhyReg(FGmac *instance_p, u32 phy_address, u16 phy_reg, u16 phy_reg_val)
 {
     FASSERT(instance_p);
     u32 cmd_reg_val;
-    uintptr base_addr = instance_p->base_addr;
+    uintptr base_addr = instance_p->config.base_addr;
     FError ret = FGMAC_SUCCESS;
 
-    cmd_reg_val  = FGMAC_MII_ADDR_CR(instance_p->mdc_clk_hz);
-    cmd_reg_val |= FGMAC_MII_ADDR_PA(instance_p->phy_addr);
+    cmd_reg_val  = FGMAC_MII_ADDR_CR(instance_p->config.mdc_clk_hz);
+    cmd_reg_val |= FGMAC_MII_ADDR_PA(phy_address);
     cmd_reg_val |= FGMAC_MII_ADDR_GR(phy_reg);
     cmd_reg_val |= FGMAC_MII_ADDR_GW;
     cmd_reg_val |= FGMAC_MII_ADDR_GB;
@@ -303,15 +245,24 @@ FError FGmacWritePhyReg(FGmacPhy *instance_p, u16 phy_reg, u32 phy_reg_val)
     return ret;
 }
 
-FError FGmacReadPhyReg(FGmacPhy *instance_p, u16 phy_reg, u32 *phy_reg_val_p)
+/**
+ * @name: FGmacReadPhyReg
+ * @msg: read phy register value
+ * @param {FGmac} *instance_p, instance of FGmac controller
+ * @param {u32} phy_address, phy address connect to fgmac
+ * @param {u16} phy_reg, phy register offset to read
+ * @param {u16} *phy_reg_val_p, phy register value pointer
+ * @return err code information, FGMAC_SUCCESS indicates success，others indicates failed
+ */
+FError FGmacReadPhyReg(FGmac *instance_p, u32 phy_address, u16 phy_reg, u16 *phy_reg_val_p)
 {
     FASSERT(instance_p && phy_reg_val_p);
     u32 cmd_reg_val;
-    uintptr base_addr = instance_p->base_addr;
+    uintptr base_addr = instance_p->config.base_addr;
     FError ret = FGMAC_SUCCESS;
 
-    cmd_reg_val = FGMAC_MII_ADDR_CR(instance_p->mdc_clk_hz);
-    cmd_reg_val |= FGMAC_MII_ADDR_PA(instance_p->phy_addr);
+    cmd_reg_val = FGMAC_MII_ADDR_CR(instance_p->config.mdc_clk_hz);
+    cmd_reg_val |= FGMAC_MII_ADDR_PA(phy_address);
     cmd_reg_val |= FGMAC_MII_ADDR_GR(phy_reg);
     cmd_reg_val &= ~FGMAC_MII_ADDR_GW;
     cmd_reg_val |= FGMAC_MII_ADDR_GB;
@@ -330,32 +281,205 @@ FError FGmacReadPhyReg(FGmacPhy *instance_p, u16 phy_reg, u32 *phy_reg_val_p)
     return ret;
 }
 
-u32 FGmacGetPhyAddr(FGmacPhy *instance_p)
+/**
+ * @name: FGmacPhyDetect
+ * @msg: detect fgmac phy, and get phy addr
+ * @param {FGmac} *instance_p, instance of FGmac controller
+ * @return err code information, FGMAC_SUCCESS indicates success，others indicates failed
+ */
+static FError FGmacPhyDetect(FGmac *instance_p)
 {
-    FASSERT(instance_p);
-    u32 i;
-    u32 phy_id1 = 0, phy_id2 = 0;
-    u32 ret = FGMAC_ERR_PHY_NOT_SUPPORT; 
+    u32 phy_addr = 0;
+    u16 phy_reg = 0, phy_id1_reg, phy_id2_reg;
+    FError ret = FGMAC_SUCCESS;
+    u32 invalid_count = 0;
 
-    for (i = 0; i < FGMAC_PHY_MAX_NUM; i++)
+    for (phy_addr = 0; phy_addr < FGMAC_PHY_MAX_NUM; phy_addr++)
     {
-        ret  = FGmacReadPhyReg(instance_p, FGMAC_PHY_MII_PHYSID1_REG, &phy_id1);
-        ret |= FGmacReadPhyReg(instance_p, FGMAC_PHY_MII_PHYSID2_REG, &phy_id2);
-
-        if (FGMAC_SUCCESS != ret)
+        ret = FGmacReadPhyReg(instance_p, phy_addr, FGMAC_PHY_MII_STATUS_REG, &phy_reg);
+        if (ret != FGMAC_SUCCESS)
         {
-            break;
+            FGMAC_ERROR("%s,  PHY operation is busy", __func__);
+            return ret;
         }
 
-        if ((FGMAC_PHY_ID1 == phy_id1) && (FGMAC_PHY_ID2 == phy_id2))
-        {        
-            instance_p->phy_addr = i;
-            ret = FGMAC_SUCCESS;
-            FGMAC_INFO("phy id: [0x%08x][0x%08x], phy addr: [%d], ret: 0x%x",
-                        phy_id1, phy_id2, i, ret);
-            break;            
+        if (phy_reg != 0xffff)
+        {
+            ret = FGmacReadPhyReg(instance_p, phy_addr, FGMAC_PHY_MII_PHYSID1_REG, &phy_id1_reg);
+            ret |= FGmacReadPhyReg(instance_p, phy_addr, FGMAC_PHY_MII_PHYSID2_REG, &phy_id2_reg);
+
+            if ((ret == FGMAC_SUCCESS) && ((phy_id1_reg > 0x00) && (phy_id1_reg < 0xffff)) && ((phy_id2_reg > 0x00) && (phy_id2_reg < 0xffff)))
+            {
+                /* assign the max valid phy address to instance_p->phy_addr */
+                instance_p->phy_addr = phy_addr;
+                instance_p->phy_valid_mask |= (1<<phy_addr);
+                FGMAC_INFO("phy_addr: [%d], phy_valid_mask: 0x%x, phy id: [0x%08x][0x%08x], phy_reg:0x%x",
+                        phy_addr, instance_p->phy_valid_mask, phy_id1_reg, phy_id2_reg, phy_reg);
+                
+                return ret;
+            }
+        }
+        else
+        {
+            invalid_count++;
         }
     }
 
+    if(invalid_count == FGMAC_PHY_MAX_NUM)
+    {
+        FGMAC_ERROR("phy detect failed, phy address is not found!");
+        return FGMAC_ERR_PHY_IS_NOT_FOUND;
+    }
+
+    return FGMAC_SUCCESS;
+}
+
+/**
+ * @name: FGmacPhyReset
+ * @msg: detect fgmac phy, and get phy addr
+ * @param {FGmac} *instance_p, instance of FGmac controller
+ * @param {u32} phy_address, phy address connect to fgmac
+ * @return err code information, FGMAC_SUCCESS indicates success，others indicates failed
+ */
+FError FGmacPhyReset(FGmac *instance_p, u32 phy_address)
+{
+    FError ret = FGMAC_ERR_PHY_NOT_SUPPORT;
+    uintptr base_addr = instance_p->config.base_addr;
+    ret = FGmacWritePhyReg(instance_p, phy_address, FGMAC_PHY_MII_CTRL_REG, FGMAC_PHY_MII_CR_RESET);
+    if (FGMAC_SUCCESS != ret)
+    {
+        FGMAC_ERROR("reset phy failed");
+        return ret;
+    }
+    return FGMAC_SUCCESS;
+}
+
+/**
+ * @name: FGmacGetPhySpecialStatus
+ * @msg: read phy special status register to get speed and duplex mode
+ * @param {FGmac} *instance_p, instance of FGmac controller
+ * @param {u32} phy_address, phy address connect to fgmac
+ * @return err code information, FGMAC_SUCCESS indicates success，others indicates failed
+ */
+static FError FGmacGetPhySpecialStatus(FGmac *instance_p, u32 phy_address)
+{
+    u16 phy_special_status = 0;
+    u32 ret = FGMAC_SUCCESS;
+
+    ret  = FGmacReadPhyReg(instance_p, phy_address, FGMAC_PHY_MII_PHY_SPECIAL_REG, &phy_special_status);
+    if (FGMAC_SUCCESS != ret)
+    {
+        return ret;
+    }
+
+    switch (phy_special_status & FGMAC_PHY_SPECIFIC_STATUS_SPEED_MASK)
+    {
+        case FGMAC_PHY_SPECIFIC_STATUS_SPEED_1000M:
+            instance_p->config.speed = FGMAC_PHY_SPEED_1000;
+            break;
+        case FGMAC_PHY_SPECIFIC_STATUS_SPEED_100M:
+            instance_p->config.speed = FGMAC_PHY_SPEED_100;
+            break;
+        case FGMAC_PHY_SPECIFIC_STATUS_SPEED_10M:
+            instance_p->config.speed = FGMAC_PHY_SPEED_10;
+            break;
+        default:
+            break;
+    }
+
+    if(phy_special_status & FGMAC_PHY_SPECIFIC_STATUS_DUPLEX_MASK)
+        instance_p->config.duplex_mode = FGMAC_PHY_MODE_FULLDUPLEX;
+    else
+        instance_p->config.duplex_mode = FGMAC_PHY_MODE_HALFDUPLEX;
+
+    return ret;
+}
+
+/**
+ * @name: FGmacPhyCfgInitialize
+ * @msg: fgmac phy configuration
+ * @param {FGmac} *instance_p, instance of FGmac controller
+ * @return err code information, FGMAC_SUCCESS indicates success，others indicates failed
+ */
+FError FGmacPhyCfgInitialize(FGmac *instance_p)
+{
+    FASSERT(instance_p);
+    uintptr base_addr = instance_p->config.base_addr;
+    FError ret = FGMAC_SUCCESS;
+    u32 phy_addr;
+    
+    /* detect phy address, and assigned the minimum valid address to phy_addr */
+    ret = FGmacPhyDetect(instance_p);
+    if (FGMAC_SUCCESS != ret)
+    {
+        FGMAC_ERROR("phy detect failed!");
+        return ret;
+    }
+
+    for (phy_addr = 0; phy_addr <= instance_p->phy_addr; phy_addr++)
+    {
+        /* 计算出当前位置 */
+        if (instance_p->phy_valid_mask & (1<<phy_addr))
+        {
+            /* set phy power down and set phy Normal operation  */
+            FGmacPhyReset(instance_p, phy_addr);
+
+            /* auto negotiation */
+            if (instance_p->config.en_auto_negtiation)
+            {
+                ret = FGmacPhyAutoNegotiation(instance_p, phy_addr);
+                if (FGMAC_SUCCESS != ret)
+                {
+                    FGMAC_ERROR("auto negotiation phy failed");
+                    return ret;
+                }
+            }
+            else
+            {
+                /* if gmac is disable auto negotiation, we need set speed */
+                ret = FGmacPhyNoneNegotiation(instance_p, phy_addr);
+                if (FGMAC_SUCCESS != ret)
+                {
+                    FGMAC_ERROR("negotiation phy failed");
+                    return ret;
+                }
+            }
+            
+            /* read phy special status register to get speed and duplex mode */
+            ret = FGmacGetPhySpecialStatus(instance_p, phy_addr);
+            if (FGMAC_SUCCESS != ret)
+            {
+                FGMAC_ERROR("get phy special status failed");
+                return ret;
+            }
+
+            FGMAC_DEBUG("instance_p->config.speed: %d", instance_p->config.speed);
+            FGMAC_DEBUG("instance_p->config.duplex_mode: 0x%x", instance_p->config.duplex_mode);
+            /* update mac controller speed setting */
+            FGmacControllerSpeedConfig(instance_p, instance_p->config.speed);
+
+            /* update mac controller duplex mode setting */
+            FGmacControllerDuplexConfig(instance_p, instance_p->config.duplex_mode);
+        }
+    }
+    return ret;
+}
+
+FError FGmacPhyCfgDeInitialize(FGmac *instance_p)
+{
+    FASSERT(instance_p);
+    uintptr base_addr = instance_p->config.base_addr;
+    FError ret = FGMAC_SUCCESS;
+    u32 phy_addr;
+
+    for (phy_addr = 0; phy_addr <= instance_p->phy_addr; phy_addr++)
+    {
+        /* 计算出当前位置 */
+        if (instance_p->phy_valid_mask & (1<<phy_addr))
+        {
+            /* set phy power down and set phy Normal operation  */
+            FGmacPhyReset(instance_p, phy_addr);
+        }
+    }
     return ret;
 }

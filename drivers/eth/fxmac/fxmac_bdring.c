@@ -12,9 +12,9 @@
  *  
  * 
  * FilePath: fxmac_bdring.c
- * Date: 2022-02-10 14:53:42
- * LastEditTime: 2022-02-18 08:32:28
- * Description:  This files is for 
+ * Date: 2022-04-06 14:46:52
+ * LastEditTime: 2022-04-06 14:46:58
+ * Description:  This file is for 
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
@@ -29,115 +29,94 @@
 #include "fxmac.h"
 #include "string.h"
 
-static void FXmacBdSetRxWrap(uintptr BdPtr);
-static void FXMAC_BdSetTxWrap(uintptr BdPtr);
+static void FXmacBdSetRxWrap(uintptr bdptr);
+static void FXMAC_BdSetTxWrap(uintptr bdptr);
 
 /************************** Variable Definitions *****************************/
 
 /***************** Macros (Inline Functions) Definitions *********************/
 
-/****************************************************************************
- * Move the BdPtr argument ahead an arbitrary number of BDs wrapping around
- * to the beginning of the ring if needed.
- *
- * We know if a wrapaound should occur if the new BdPtr is greater than
- * the high address in the ring OR if the new BdPtr crosses over the
- * 0xFFFFFFFF to 0 boundary. The latter test is a valid one since we do not
- * allow a BD space to span this boundary.
- *
- * @param ring_ptr is the ring BdPtr appears in
- * @param BdPtr on input is the starting BD position and on output is the
- *        final BD position
- * @param num_bd is the number of BD spaces to increment
- *
- ****************************************************************************/
-#define FXMAC_RING_SEEKAHEAD(ring_ptr, BdPtr, num_bd)                               \
-    {                                                                               \
-        uintptr Addr = (uintptr)(void *)(BdPtr);                                    \
-                                                                                    \
-        Addr += ((ring_ptr)->separation * (num_bd));                                \
-        if ((Addr > (ring_ptr)->high_bd_addr) || ((uintptr)(void *)(BdPtr) > Addr)) \
-        {                                                                           \
-            Addr -= (ring_ptr)->length;                                             \
-        }                                                                           \
-                                                                                    \
-        (BdPtr) = (FXmacBd *)(void *)Addr;                                          \
-    }
-
-/****************************************************************************
- * Move the BdPtr argument backwards an arbitrary number of BDs wrapping
- * around to the end of the ring if needed.
- *
- * We know if a wrapaound should occur if the new BdPtr is less than
- * the base address in the ring OR if the new BdPtr crosses over the
- * 0xFFFFFFFF to 0 boundary. The latter test is a valid one since we do not
- * allow a BD space to span this boundary.
- *
- * @param ring_ptr is the ring BdPtr appears in
- * @param BdPtr on input is the starting BD position and on output is the
- *        final BD position
- * @param num_bd is the number of BD spaces to increment
- *
- ****************************************************************************/
-#define FXMAC_RING_SEEKBACK(ring_ptr, BdPtr, num_bd)                                \
-    {                                                                               \
-        uintptr Addr = (uintptr)(void *)(BdPtr);                                    \
-                                                                                    \
-        Addr -= ((ring_ptr)->separation * (num_bd));                                \
-        if ((Addr < (ring_ptr)->base_bd_addr) || ((uintptr)(void *)(BdPtr) < Addr)) \
-        {                                                                           \
-            Addr += (ring_ptr)->length;                                             \
-        }                                                                           \
-                                                                                    \
-        (BdPtr) = (FXmacBd *)(void *)Addr;                                          \
-    }
-
-/*****************************************************************************/
 /**
- * Using a memory segment allocated by the caller, create and setup the BD list
+ * @name: FXMAC_RING_SEEKAHEAD
+ * @msg:  Move the bdptr argument ahead an arbitrary number of BDs wrapping around
+ * to the beginning of the ring if needed.
+ * @param ring_ptr is the ring bdptr appears in
+ * @param bdptr on input is the starting BD position and on output is the final BD position
+ * @param num_bd is the number of BD spaces to increment
+ */
+#define FXMAC_RING_SEEKAHEAD(ring_ptr, bdptr, num_bd)                               \
+    {                                                                               \
+        uintptr addr = (uintptr)(void *)(bdptr);                                    \
+                                                                                    \
+        addr += ((ring_ptr)->separation * (num_bd));                                \
+        if ((addr > (ring_ptr)->high_bd_addr) || ((uintptr)(void *)(bdptr) > addr)) \
+        {                                                                           \
+            addr -= (ring_ptr)->length;                                             \
+        }                                                                           \
+                                                                                    \
+        (bdptr) = (FXmacBd *)(void *)addr;                                          \
+    }
+
+/**
+ * @name: FXMAC_RING_SEEKBACK
+ * @msg:  Move the bdptr argument backwards an arbitrary number of BDs wrapping
+ * around to the end of the ring if needed.
+ * @param ring_ptr is the ring bdptr appears in
+ * @param bdptr on input is the starting BD position and on output is the
+ *        final BD position
+ * @param num_bd is the number of BD spaces to increment
+ * @return {*}
+ */
+#define FXMAC_RING_SEEKBACK(ring_ptr, bdptr, num_bd)                                \
+    {                                                                               \
+        uintptr addr = (uintptr)(void *)(bdptr);                                    \
+                                                                                    \
+        addr -= ((ring_ptr)->separation * (num_bd));                                \
+        if ((addr < (ring_ptr)->base_bd_addr) || ((uintptr)(void *)(bdptr) < addr)) \
+        {                                                                           \
+            addr += (ring_ptr)->length;                                             \
+        }                                                                           \
+                                                                                    \
+        (bdptr) = (FXmacBd *)(void *)addr;                                          \
+    }
+
+
+
+/**
+ * @name: FXmacBdRingCreate
+ * @msg:  Using a memory segment allocated by the caller, create and setup the BD list
  * for the given DMA channel.
- *
  * @param ring_ptr is the instance to be worked on.
- * @param PhysAddr is the physical base address of user memory region.
- * @param VirtAddr is the virtual base address of the user memory region. If
- *        address translation is not being utilized, then VirtAddr should be
- *        equivalent to PhysAddr.
+ * @param Physaddr is the physical base address of user memory region.
+ * @param Virtaddr is the virtual base address of the user memory region. If
+ *        address translation is not being utilized, then Virtaddr should be
+ *        equivalent to Physaddr.
  * @param Alignment governs the byte alignment of individual BDs. This function
  *        will enforce a minimum alignment of 4 bytes with no maximum as long
  *        as it is specified as a power of 2.
  * @param bd_count is the number of BDs to setup in the user memory region. It
  *        is assumed the region is large enough to contain the BDs.
- *
- * @return
- *
- * - FT_SUCCESS if initialization was successful
- * - XST_NO_FEATURE if the provided instance is a non DMA type
- *   channel.
- * - FXMAC_ERR_INVALID_PARAM under any of the following conditions:
- *   1) PhysAddr and/or VirtAddr are not aligned to the given Alignment
- *      parameter.
- *   2) Alignment parameter does not meet minimum requirements or is not a
- *      power of 2 value.
- *   3) bd_count is 0.
- * - FXMAC_ERR_SG_LIST if the memory segment containing the list spans
- *   over address 0x00000000 in virtual address space.
- *
- * @note
- * Make sure to pass in the right alignment value.
- *****************************************************************************/
-
+ * @return 
+ *        FT_SUCCESS if initialization was successful
+ *        FXMAC_ERR_INVALID_PARAM under any of the following conditions:
+ *          1) Physaddr and/or Virtaddr are not aligned to the given Alignment
+ *              parameter.
+ *          2) Alignment parameter does not meet minimum requirements or is not a
+ *              power of 2 value.
+ *          3) bd_count is 0.
+ */
 FError FXmacBdRingCreate(FXmacBdRing *ring_ptr, uintptr phys_addr,
-                       uintptr virt_addr, u32 alignment, u32 bd_count)
+                         uintptr virt_addr, u32 alignment, u32 bd_count)
 {
     u32 i;
-    uintptr BdVirtAddr;
-    uintptr BdPhyAddr;
+    uintptr bd_virt_addr;
+    uintptr bd_phy_addr;
     uintptr virt_addrLoc = virt_addr;
 
     /* In case there is a failure prior to creating list, make sure the
-	 * following attributes are 0 to prevent calls to other functions
-	 * from doing anything.
-	 */
+     * following attributes are 0 to prevent calls to other functions
+     * from doing anything.
+     */
     ring_ptr->all_cnt = 0U;
     ring_ptr->free_cnt = 0U;
     ring_ptr->hw_cnt = 0U;
@@ -172,32 +151,32 @@ FError FXmacBdRingCreate(FXmacBdRing *ring_ptr, uintptr phys_addr,
     ring_ptr->separation = ((u32)sizeof(FXmacBd));
 
     /* Must make sure the ring doesn't span address 0x00000000. If it does,
-	 * then the next/prev BD traversal macros will fail.
-	 */
+     * then the next/prev BD traversal macros will fail.
+     */
     if (virt_addrLoc > ((virt_addrLoc + (ring_ptr->separation * bd_count)) - (u32)1))
     {
         return (FError)(FXMAC_ERR_SG_LIST);
     }
 
     /* Initial ring setup:
-	 *  - Clear the entire space
-	 *  - Setup each BD's BDA field with the physical address of the next BD
-	 */
+     *  - Clear the entire space
+     *  - Setup each BD's BDA field with the physical address of the next BD
+     */
     (void)memset((void *)virt_addrLoc, 0, (ring_ptr->separation * bd_count));
 
-    BdVirtAddr = virt_addrLoc;
-    BdPhyAddr = phys_addr + ring_ptr->separation;
+    bd_virt_addr = virt_addrLoc;
+    bd_phy_addr = phys_addr + ring_ptr->separation;
     for (i = 1U; i < bd_count; i++)
     {
-        BdVirtAddr += ring_ptr->separation;
-        BdPhyAddr += ring_ptr->separation;
+        bd_virt_addr += ring_ptr->separation;
+        bd_phy_addr += ring_ptr->separation;
     }
 
     /* Setup and initialize pointers and counters */
     ring_ptr->run_state = (u32)(FXMAC_DMA_SG_IS_STOPED);
     ring_ptr->base_bd_addr = virt_addrLoc;
     ring_ptr->phys_base_addr = phys_addr;
-    ring_ptr->high_bd_addr = BdVirtAddr;
+    ring_ptr->high_bd_addr = bd_virt_addr;
     ring_ptr->length =
         ((ring_ptr->high_bd_addr - ring_ptr->base_bd_addr) + ring_ptr->separation);
     ring_ptr->all_cnt = (u32)bd_count;
@@ -212,11 +191,22 @@ FError FXmacBdRingCreate(FXmacBdRing *ring_ptr, uintptr phys_addr,
     return (FError)(FT_SUCCESS);
 }
 
+/**
+ * @name: FXmacBdRingClone
+ * @msg:  Clone the given BD into every BD in the list.
+ * every field of the source BD is replicated in every BD of the list.
+ * @param ring_ptr is the instance to be worked on.
+ * @param src_bd_ptr is the source BD template to be cloned into the list. This
+ *        BD will be modified.
+ * @param direction is either FXMAC_SEND or FXMAC_RECV that indicates
+ *        which direction.
+ * @return {*} 
+ */
 FError FXmacBdRingClone(FXmacBdRing *ring_ptr, FXmacBd *src_bd_ptr,
-                      u8 direction)
+                        u8 direction)
 {
     u32 i;
-    uintptr CurBd;
+    uintptr cur_bd;
 
     /* Can't do this function if there isn't a ring */
     if (ring_ptr->all_cnt == 0x00000000U)
@@ -241,104 +231,47 @@ FError FXmacBdRingClone(FXmacBdRing *ring_ptr, FXmacBd *src_bd_ptr,
         return (FError)(FXMAC_ERR_INVALID_PARAM);
     }
 
-    /* Starting from the top of the ring, save BD.Next, overwrite the entire
-	 * BD with the template, then restore BD.Next
-	 */
-    CurBd = ring_ptr->base_bd_addr;
+    /* Starting from the top of the ring, save bd.next, overwrite the entire
+     * BD with the template, then restore bd.next
+     */
+    cur_bd = ring_ptr->base_bd_addr;
     for (i = 0U; i < ring_ptr->all_cnt; i++)
     {
-        memcpy((void *)CurBd, src_bd_ptr, sizeof(FXmacBd));
-        CurBd += ring_ptr->separation;
+        memcpy((void *)cur_bd, src_bd_ptr, sizeof(FXmacBd));
+        cur_bd += ring_ptr->separation;
     }
 
-    CurBd -= ring_ptr->separation;
+    cur_bd -= ring_ptr->separation;
 
     if (direction == FXMAC_RECV)
     {
-        FXmacBdSetRxWrap(CurBd);
+        FXmacBdSetRxWrap(cur_bd);
     }
     else
     {
-        FXMAC_BdSetTxWrap(CurBd);
+        FXMAC_BdSetTxWrap(cur_bd);
     }
 
     return (FError)(FT_SUCCESS);
 }
 
-/*****************************************************************************/
+
 /**
- * Reserve locations in the BD list. The set of returned BDs may be modified
+ * @name: FXmacBdRingAlloc
+ * @msg:  Reserve locations in the BD list. The set of returned BDs may be modified
  * in preparation for future DMA transaction(s). Once the BDs are ready to be
  * submitted to hardware, the user must call FXmacBdRingToHw() in the same
- * order which they were allocated here. Example:
- *
- * <pre>
- *        num_bd = 2,
- *        status = FXmacBdRingAlloc(Myring_ptr, num_bd, &MyBdSet),
- *
- *        if (status != FT_SUCCESS)
- *        {
- *            *Not enough BDs available for the request*
- *        }
- *
- *        CurBd = MyBdSet,
- *        for (i=0; i<num_bd; i++)
- *        {
- *            * Prepare CurBd *.....
- *
- *            * Onto next BD *
- *            CurBd = FXmacBdRingNext(Myring_ptr, CurBd),
- *        }
- *
- *        * Give list to hardware *
- *        status = FXmacBdRingToHw(Myring_ptr, num_bd, MyBdSet),
- * </pre>
- *
- * A more advanced use of this function may allocate multiple sets of BDs.
- * They must be allocated and given to hardware in the correct sequence:
- * <pre>
- *        * Legal *
- *        FXmacBdRingAlloc(Myring_ptr, num_bd1, &MySet1),
- *        FXmacBdRingToHw(Myring_ptr, num_bd1, MySet1),
- *
- *        * Legal *
- *        FXmacBdRingAlloc(Myring_ptr, num_bd1, &MySet1),
- *        FXmacBdRingAlloc(Myring_ptr, num_bd2, &MySet2),
- *        FXmacBdRingToHw(Myring_ptr, num_bd1, MySet1),
- *        FXmacBdRingToHw(Myring_ptr, num_bd2, MySet2),
- *
- *        * Not legal *
- *        FXmacBdRingAlloc(Myring_ptr, num_bd1, &MySet1),
- *        FXmacBdRingAlloc(Myring_ptr, num_bd2, &MySet2),
- *        FXmacBdRingToHw(Myring_ptr, num_bd2, MySet2),
- *        FXmacBdRingToHw(Myring_ptr, num_bd1, MySet1),
- * </pre>
- *
- * Use the API defined in FXmacbd.h to modify individual BDs. Traversal
- * of the BD set can be done using FXmacBdRingNext() and
- * FXmacBdRingPrev().
- *
+ * order which they were allocated here. 
  * @param ring_ptr is a pointer to the BD ring instance to be worked on.
  * @param num_bd is the number of BDs to allocate
  * @param bd_set_ptr is an output parameter, it points to the first BD available
  *        for modification.
- *
- * @return
- *   - FT_SUCCESS if the requested number of BDs was returned in the bd_set_ptr
+ * @return  FT_SUCCESS if the requested number of BDs was returned in the bd_set_ptr
  *     parameter.
  *   - FXMAC_ERR_GENERAL if there were not enough free BDs to satisfy the request.
- *
- * @note This function should not be preempted by another FXmacBd function
- *       call that modifies the BD space. It is the caller's responsibility to
- *       provide a mutual exclusion mechanism.
- *
- * @note Do not modify more BDs than the number requested with the num_bd
- *       parameter. Doing so will lead to data corruption and system
- *       instability.
- *
- *****************************************************************************/
+ */
 FError FXmacBdRingAlloc(FXmacBdRing *ring_ptr, u32 num_bd,
-                      FXmacBd **bd_set_ptr)
+                        FXmacBd **bd_set_ptr)
 {
     FError status;
     /* Enough free BDs available for the request? */
@@ -358,9 +291,10 @@ FError FXmacBdRingAlloc(FXmacBdRing *ring_ptr, u32 num_bd,
     return status;
 }
 
-/*****************************************************************************/
+
 /**
- * Fully or partially undo an FXmacBdRingAlloc() operation. Use this
+ * @name: FXmacBdRingUnAlloc
+ * @msg:  * Fully or partially undo an FXmacBdRingAlloc() operation. Use this
  * function if all the BDs allocated by FXmacBdRingAlloc() could not be
  * transferred to hardware with FXmacBdRingToHw().
  *
@@ -376,20 +310,20 @@ FError FXmacBdRingAlloc(FXmacBdRing *ring_ptr, u32 num_bd,
  * Partial UnAlloc. A Full UnAlloc means all the BDs Alloc'd will be returned:
  *
  * <pre>
- *    status = FXmacBdRingAlloc(Myring_ptr, 10, &BdPtr),
+ *    status = FXmacBdRingAlloc(Myring_ptr, 10, &bdptr),
  *        ...
  *    if (Error)
  *    {
- *        status = FXmacBdRingUnAlloc(Myring_ptr, 10, &BdPtr),
+ *        status = FXmacBdRingUnAlloc(Myring_ptr, 10, &bdptr),
  *    }
  * </pre>
  *
  * A partial UnAlloc means some of the BDs Alloc'd will be returned:
  *
  * <pre>
- *    status = FXmacBdRingAlloc(Myring_ptr, 10, &BdPtr),
+ *    status = FXmacBdRingAlloc(Myring_ptr, 10, &bdptr),
  *    BdsLeft = 10,
- *    cur_bd_ptr = BdPtr,
+ *    cur_bd_ptr = bdptr,
  *
  *    while (BdsLeft)
  *    {
@@ -404,24 +338,21 @@ FError FXmacBdRingAlloc(FXmacBdRing *ring_ptr, u32 num_bd,
  * </pre>
  *
  * A partial UnAlloc must include the last BD in the list that was Alloc'd.
- *
+ * 
  * @param ring_ptr is a pointer to the instance to be worked on.
  * @param num_bd is the number of BDs to allocate
  * @param bd_set_ptr is an output parameter, it points to the first BD available
  *        for modification.
- *
+ * 
  * @return
  *   - FT_SUCCESS if the BDs were unallocated.
  *   - FXMAC_ERR_GENERAL if num_bd parameter was greater that the number of BDs in
  *     the preprocessing state.
- *
- * @note This function should not be preempted by another FXmacBd function
- *       call that modifies the BD space. It is the caller's responsibility to
- *       provide a mutual exclusion mechanism.
- *
- *****************************************************************************/
+ * 
+ * @return {*}
+ */
 FError FXmacBdRingUnAlloc(FXmacBdRing *ring_ptr, u32 num_bd,
-                        FXmacBd *bd_set_ptr)
+                          FXmacBd *bd_set_ptr)
 {
     FError status;
     (void)bd_set_ptr;
@@ -444,34 +375,25 @@ FError FXmacBdRingUnAlloc(FXmacBdRing *ring_ptr, u32 num_bd,
     return status;
 }
 
-/*****************************************************************************/
+
 /**
- * Enqueue a set of BDs to hardware that were previously allocated by
+ * @name: FXmacBdRingToHw
+ * @msg:  Enqueue a set of BDs to hardware that were previously allocated by
  * FXmacBdRingAlloc(). Once this function returns, the argument BD set goes
  * under hardware control. Any changes made to these BDs after this point will
  * corrupt the BD list leading to data corruption and system instability.
- *
- * The set will be rejected if the last BD of the set does not mark the end of
- * a packet (see FXmacBdSetLast()).
- *
+ * 
  * @param ring_ptr is a pointer to the instance to be worked on.
  * @param num_bd is the number of BDs in the set.
  * @param bd_set_ptr is the first BD of the set to commit to hardware.
- *
- * @return
- *   - FT_SUCCESS if the set of BDs was accepted and enqueued to hardware.
- *   - XST_FAILURE if the set of BDs was rejected because the last BD of the set
+ * @return  FT_SUCCESS if the set of BDs was accepted and enqueued to hardware.
+ *   XST_FAILURE if the set of BDs was rejected because the last BD of the set
  *     did not have its "last" bit set.
- *   - FXMAC_ERR_SG_LIST if this function was called out of sequence with
+ *   FXMAC_ERR_SG_LIST if this function was called out of sequence with
  *     FXmacBdRingAlloc().
- *
- * @note This function should not be preempted by another FXmacBd function
- *       call that modifies the BD space. It is the caller's responsibility to
- *       provide a mutual exclusion mechanism.
- *
- *****************************************************************************/
+ */
 FError FXmacBdRingToHw(FXmacBdRing *ring_ptr, u32 num_bd,
-                     FXmacBd *bd_set_ptr)
+                       FXmacBd *bd_set_ptr)
 {
     FXmacBd *cur_bd_ptr;
     u32 i;
@@ -507,9 +429,10 @@ FError FXmacBdRingToHw(FXmacBdRing *ring_ptr, u32 num_bd,
     return status;
 }
 
-/*****************************************************************************/
+
 /**
- * Returns a set of BD(s) that have been processed by hardware. The returned
+ * @name: FXmacBdRingFromHwTx
+ * @msg:  Returns a set of BD(s) that have been processed by hardware. The returned
  * BDs may be examined to determine the outcome of the DMA transaction(s).
  * Once the BDs have been examined, the user must call FXmacBdRingFree()
  * in the same order which they were retrieved here. Example:
@@ -521,13 +444,13 @@ FError FXmacBdRingToHw(FXmacBdRing *ring_ptr, u32 num_bd,
  *           * hardware has nothing ready for us yet*
  *        }
  *
- *        CurBd = MyBdSet,
+ *        cur_bd = MyBdSet,
  *        for (i=0; i<num_bd; i++)
  *        {
- *           * Examine CurBd for post processing *.....
+ *           * Examine cur_bd for post processing *.....
  *
  *           * Onto next BD *
- *           CurBd = FXmacBdRingNext(Myring_ptr, CurBd),
+ *           cur_bd = FXmacBdRingNext(Myring_ptr, cur_bd),
  *           }
  *
  *           FXmacBdRingFree(Myring_ptr, num_bd, MyBdSet),  *Return list*
@@ -556,23 +479,20 @@ FError FXmacBdRingToHw(FXmacBdRing *ring_ptr, u32 num_bd,
  *
  * If hardware has only partially completed a packet spanning multiple BDs,
  * then none of the BDs for that packet will be included in the results.
- *
+ * 
  * @param ring_ptr is a pointer to the instance to be worked on.
  * @param bd_limit is the maximum number of BDs to return in the set.
  * @param bd_set_ptr is an output parameter, it points to the first BD available
- *        for examination.
- *
- * @return
+ *        for examination. 
+ * 
+* @return
  *   The number of BDs processed by hardware. A value of 0 indicates that no
  *   data is available. No more than bd_limit BDs will be returned.
- *
- * @note Treat BDs returned by this function as read-only.
- *
- * @note This function should not be preempted by another FXmacBd function
- *       call that modifies the BD space. It is the caller's responsibility to
- *       provide a mutual exclusion mechanism.
- *
- *****************************************************************************/
+ * 
+ * @return 
+ *   The number of BDs processed by hardware. A value of 0 indicates that no
+ *   data is available. No more than bd_limit BDs will be returned.
+ */
 u32 FXmacBdRingFromHwTx(FXmacBdRing *ring_ptr, u32 bd_limit,
                         FXmacBd **bd_set_ptr)
 {
@@ -601,11 +521,11 @@ u32 FXmacBdRingFromHwTx(FXmacBdRing *ring_ptr, u32 bd_limit,
             bd_limitLoc = ring_ptr->hw_cnt;
         }
         /* Starting at hw_head, keep moving forward in the list until:
-	 *  - A BD is encountered with its new/used bit set which means
-	 *    hardware has not completed processing of that BD.
-	 *  - ring_ptr->hw_tail is reached and ring_ptr->hw_cnt is reached.
-	 *  - The number of requested BDs has been processed
-	 */
+         *  - A BD is encountered with its new/used bit set which means
+         *    hardware has not completed processing of that BD.
+         *  - ring_ptr->hw_tail is reached and ring_ptr->hw_cnt is reached.
+         *  - The number of requested BDs has been processed
+         */
         while (bd_count < bd_limitLoc)
         {
             /* Read the status */
@@ -625,9 +545,9 @@ u32 FXmacBdRingFromHwTx(FXmacBdRing *ring_ptr, u32 bd_limit,
             }
 
             /* hardware has processed this BD so check the "last" bit.
-		 * If it is clear, then there are more BDs for the current
-		 * packet. Keep a count of these partial packet BDs.
-		 */
+             * If it is clear, then there are more BDs for the current
+             * packet. Keep a count of these partial packet BDs.
+             */
             if ((Sop == 0x00000001U) && ((bd_str & FXMAC_TXBUF_LAST_MASK) != 0x00000000U))
             {
                 Sop = 0U;
@@ -642,8 +562,8 @@ u32 FXmacBdRingFromHwTx(FXmacBdRing *ring_ptr, u32 bd_limit,
         bd_count -= bd_partial_count;
 
         /* If bd_count is non-zero then BDs were found to return. Set return
-	 * parameters, update pointers and counters, return success
-	 */
+         * parameters, update pointers and counters, return success
+         */
         if (bd_count > 0x00000000U)
         {
             *bd_set_ptr = ring_ptr->hw_head;
@@ -661,9 +581,9 @@ u32 FXmacBdRingFromHwTx(FXmacBdRing *ring_ptr, u32 bd_limit,
     return status;
 }
 
-/*****************************************************************************/
 /**
- * Returns a set of BD(s) that have been processed by hardware. The returned
+ * @name: FXmacBdRingFromHwRx
+ * @msg:  Returns a set of BD(s) that have been processed by hardware. The returned
  * BDs may be examined to determine the outcome of the DMA transaction(s).
  * Once the BDs have been examined, the user must call FXmacBdRingFree()
  * in the same order which they were retrieved here. Example:
@@ -676,13 +596,13 @@ u32 FXmacBdRingFromHwTx(FXmacBdRing *ring_ptr, u32 bd_limit,
  *           *hardware has nothing ready for us yet*
  *        }
  *
- *        CurBd = MyBdSet,
+ *        cur_bd = MyBdSet,
  *        for (i=0; i<num_bd; i++)
  *        {
- *           * Examine CurBd for post processing *.....
+ *           * Examine cur_bd for post processing *.....
  *
  *           * Onto next BD *
- *           CurBd = FXmacBdRingNext(Myring_ptr, CurBd),
+ *           cur_bd = FXmacBdRingNext(Myring_ptr, cur_bd),
  *           }
  *
  *           FXmacBdRingFree(Myring_ptr, num_bd, MyBdSet),  * Return list *
@@ -711,23 +631,16 @@ u32 FXmacBdRingFromHwTx(FXmacBdRing *ring_ptr, u32 bd_limit,
  *
  * If hardware has only partially completed a packet spanning multiple BDs,
  * then none of the BDs for that packet will be included in the results.
- *
+ * 
  * @param ring_ptr is a pointer to the instance to be worked on.
  * @param bd_limit is the maximum number of BDs to return in the set.
  * @param bd_set_ptr is an output parameter, it points to the first BD available
  *        for examination.
- *
+ * 
  * @return
  *   The number of BDs processed by hardware. A value of 0 indicates that no
  *   data is available. No more than bd_limit BDs will be returned.
- *
- * @note Treat BDs returned by this function as read-only.
- *
- * @note This function should not be preempted by another FXmacBd function
- *       call that modifies the BD space. It is the caller's responsibility to
- *       provide a mutual exclusion mechanism.
- *
- *****************************************************************************/
+ */
 u32 FXmacBdRingFromHwRx(FXmacBdRing *ring_ptr, u32 bd_limit,
                         FXmacBd **bd_set_ptr)
 {
@@ -749,13 +662,12 @@ u32 FXmacBdRingFromHwRx(FXmacBdRing *ring_ptr, u32 bd_limit,
     }
     else
     {
-
         /* Starting at hw_head, keep moving forward in the list until:
-	 *  - A BD is encountered with its new/used bit set which means
-	 *    hardware has completed processing of that BD.
-	 *  - ring_ptr->hw_tail is reached and ring_ptr->hw_cnt is reached.
-	 *  - The number of requested BDs has been processed
-	 */
+         *  - A BD is encountered with its new/used bit set which means
+         *    hardware has completed processing of that BD.
+         *  - ring_ptr->hw_tail is reached and ring_ptr->hw_cnt is reached.
+         *  - The number of requested BDs has been processed
+         */
         while (bd_count < bd_limit)
         {
 
@@ -772,9 +684,9 @@ u32 FXmacBdRingFromHwRx(FXmacBdRing *ring_ptr, u32 bd_limit,
             bd_count++;
 
             /* hardware has processed this BD so check the "last" bit. If
-                 * it is clear, then there are more BDs for the current packet.
-                 * Keep a count of these partial packet BDs.
-		 */
+             * it is clear, then there are more BDs for the current packet.
+             * Keep a count of these partial packet BDs.
+             */
             if ((bd_str & FXMAC_RXBUF_EOF_MASK) != 0x00000000U)
             {
                 bd_partial_count = 0U;
@@ -792,8 +704,8 @@ u32 FXmacBdRingFromHwRx(FXmacBdRing *ring_ptr, u32 bd_limit,
         bd_count -= bd_partial_count;
 
         /* If bd_count is non-zero then BDs were found to return. Set return
-	 * parameters, update pointers and counters, return success
-	 */
+         * parameters, update pointers and counters, return success
+         */
         if (bd_count > 0x00000000U)
         {
             *bd_set_ptr = ring_ptr->hw_head;
@@ -811,28 +723,23 @@ u32 FXmacBdRingFromHwRx(FXmacBdRing *ring_ptr, u32 bd_limit,
     return status;
 }
 
-/*****************************************************************************/
 /**
- * Frees a set of BDs that had been previously retrieved with
+ * @name: FXmacBdRingFree
+ * @msg:  Frees a set of BDs that had been previously retrieved with
  * FXmacBdRingFromHw().
- *
+ * 
  * @param ring_ptr is a pointer to the instance to be worked on.
  * @param num_bd is the number of BDs to free.
  * @param bd_set_ptr is the head of a list of BDs returned by
  * FXmacBdRingFromHw().
- *
- * @return
- *   - FT_SUCCESS if the set of BDs was freed.
- *   - FXMAC_ERR_SG_LIST if this function was called out of sequence with
+ * 
+ * @return 
+ *     FT_SUCCESS if the set of BDs was freed.
+ *     FXMAC_ERR_SG_LIST if this function was called out of sequence with
  *     FXmacBdRingFromHw().
- *
- * @note This function should not be preempted by another FXmacBd function
- *       call that modifies the BD space. It is the caller's responsibility to
- *       provide a mutual exclusion mechanism.
- *
- *****************************************************************************/
+ */
 FError FXmacBdRingFree(FXmacBdRing *ring_ptr, u32 num_bd,
-                     FXmacBd *bd_set_ptr)
+                       FXmacBd *bd_set_ptr)
 {
     FError status;
     /* if no bds to process, simply return. */
@@ -859,9 +766,9 @@ FError FXmacBdRingFree(FXmacBdRing *ring_ptr, u32 num_bd,
     return status;
 }
 
-/*****************************************************************************/
 /**
- * Check the internal data structures of the BD ring for the provided channel.
+ * @name: FXmacBdRingCheck
+ * @msg:  Check the internal data structures of the BD ring for the provided channel.
  * The following checks are made:
  *
  *   - Is the BD ring linked correctly in physical address space.
@@ -869,24 +776,18 @@ FError FXmacBdRingFree(FXmacBdRing *ring_ptr, u32 num_bd,
  *   - Do the internal counters add up.
  *
  * The channel should be stopped prior to calling this function.
- *
- * @param ring_ptr is a pointer to the instance to be worked on.
- * @param direction is either FXMAC_SEND or FXMAC_RECV that indicates
+ * 
+ * @param {FXmacBdRing} ring_ptr is a pointer to the instance to be worked on.
+ * @param {u8} direction is either FXMAC_SEND or FXMAC_RECV that indicates
  *        which direction.
- *
- * @return
- *   - FT_SUCCESS if the set of BDs was freed.
- *   - XST_DMA_SG_NO_LIST if the list has not been created.
- *   - FT_COMPONENT_IS_STARTED if the channel is not stopped.
- *   - FXMAC_ERR_SG_LIST if a problem is found with the internal data
+ * @return {*}
+ *     FT_SUCCESS if the set of BDs was freed.
+ *     XST_DMA_SG_NO_LIST if the list has not been created.
+ *     FT_COMPONENT_IS_STARTED if the channel is not stopped.
+ *     FXMAC_ERR_SG_LIST if a problem is found with the internal data
  *     structures. If this value is returned, the channel should be reset to
  *     avoid data corruption or system instability.
- *
- * @note This function should not be preempted by another FXmacBd function
- *       call that modifies the BD space. It is the caller's responsibility to
- *       provide a mutual exclusion mechanism.
- *
- *****************************************************************************/
+ */
 FError FXmacBdRingCheck(FXmacBdRing *ring_ptr, u8 direction)
 {
     uintptr addr_v, addr_p;
@@ -990,25 +891,20 @@ FError FXmacBdRingCheck(FXmacBdRing *ring_ptr, u8 direction)
     return (FError)(FT_SUCCESS);
 }
 
-/*****************************************************************************/
+
 /**
- * Set this bit to mark the last descriptor in the receive buffer descriptor
+ * @name: FXmacBdSetRxWrap
+ * @msg:  Set this bit to mark the last descriptor in the receive buffer descriptor
  * list.
- *
- * @param  BdPtr is the BD pointer to operate on
- *
- * @note
- * C-style signature:
- *    void FXMAC_BdSetRxWrap(FXMAC_Bd* BdPtr)
- *
- *****************************************************************************/
-static void FXmacBdSetRxWrap(uintptr BdPtr)
+ * @param {uintptr} bdptr is the BD pointer to operate on
+ */
+static void FXmacBdSetRxWrap(uintptr bdptr)
 {
     u32 DataValueRx;
     u32 *TempPtr;
 
-    BdPtr += (u32)(FXMAC_BD_ADDR_OFFSET);
-    TempPtr = (u32 *)BdPtr;
+    bdptr += (u32)(FXMAC_BD_ADDR_OFFSET);
+    TempPtr = (u32 *)bdptr;
     if (TempPtr != NULL)
     {
         DataValueRx = *TempPtr;
@@ -1017,25 +913,19 @@ static void FXmacBdSetRxWrap(uintptr BdPtr)
     }
 }
 
-/*****************************************************************************/
 /**
- * Sets this bit to mark the last descriptor in the transmit buffer
+ * @name: FXMAC_BdSetTxWrap
+ * @msg:  Sets this bit to mark the last descriptor in the transmit buffer
  * descriptor list.
- *
- * @param  BdPtr is the BD pointer to operate on
- *
- * @note
- * C-style signature:
- *    void FXMAC_BdSetTxWrap(FXMAC_Bd* BdPtr)
- *
- *****************************************************************************/
-static void FXMAC_BdSetTxWrap(uintptr BdPtr)
+ * @param {uintptr} bdptr is the BD pointer to operate on
+ */
+static void FXMAC_BdSetTxWrap(uintptr bdptr)
 {
     u32 DataValueTx;
     u32 *TempPtr;
 
-    BdPtr += (u32)(FXMAC_BD_STAT_OFFSET);
-    TempPtr = (u32 *)BdPtr;
+    bdptr += (u32)(FXMAC_BD_STAT_OFFSET);
+    TempPtr = (u32 *)bdptr;
     if (TempPtr != NULL)
     {
         DataValueTx = *TempPtr;
@@ -1044,22 +934,15 @@ static void FXMAC_BdSetTxWrap(uintptr BdPtr)
     }
 }
 
-/*****************************************************************************/
+
 /**
- * Reset BD ring head and tail pointers.
- *
- * @param ring_ptr is the instance to be worked on.
- * @param virtaddrloc is the virtual base address of the user memory region.
- *
- * @note
- * Should be called after FXmacStop()
- *
- * @note
- * C-style signature:
- *    void FXmacBdring_ptrReset(FXmacBdRing * ring_ptr, void *virtaddrloc)
- *
- *****************************************************************************/
-void FXmacBdring_ptrReset(FXmacBdRing *ring_ptr, void *virtaddrloc)
+ * @name: FXmacBdringPtrReset
+ * @msg:  Reset BD ring head and tail pointers.
+ * @return {*}
+ * @param {FXmacBdRing} *ring_ptr is the instance to be worked on.
+ * @param {void} *virtaddrloc is the virtual base address of the user memory region.
+ */
+void FXmacBdringPtrReset(FXmacBdRing *ring_ptr, void *virtaddrloc)
 {
     ring_ptr->free_head = virtaddrloc;
     ring_ptr->pre_head = virtaddrloc;

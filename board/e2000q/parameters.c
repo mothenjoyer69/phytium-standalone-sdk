@@ -95,7 +95,7 @@ const u32 platform_mem_desc_size = sizeof(platform_mem_desc) / sizeof(platform_m
 
 #endif
 
-u32 ArmGicCpuMaskToAffval(u32 *cpu_mask, u32 *cluster_id, u32 *target_list)
+u32 GetCpuMaskToAffval(u32 *cpu_mask, u32 *cluster_id, u32 *target_list)
 {
     if (*cpu_mask == 0)
     {

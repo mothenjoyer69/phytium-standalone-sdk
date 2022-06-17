@@ -9,6 +9,11 @@ menu "LWIP Configuration"
             select USE_ETH
             select ENABLE_FGMAC
             bool "FGMAC"    
+        
+        config LWIP_FXMAC
+            select USE_ETH
+            select ENABLE_FXMAC
+            bool "FXMAC"    
 
     endchoice # LWIP_GMAC_CTRL_TYPE
 
@@ -25,5 +30,7 @@ menu "LWIP Configuration"
         default n
         help
             Use LWIP Application Ping 
+    
+
 
 endmenu

@@ -20,7 +20,7 @@
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
-
+/***************************** Include Files *********************************/
 
 #include "sdkconfig.h"
 #include "exception.h"
@@ -31,6 +31,35 @@
 #include "backtrace.h"
 #endif
 #include "interrupt.h"
+
+/************************** Constant Definitions *****************************/
+
+/**************************** Type Definitions *******************************/
+
+/***************** Macros (Inline Functions) Definitions *********************/
+
+/************************** Function Prototypes ******************************/
+static void FExcDefaultErrorEndHandler(void);
+
+/************************** Variable Definitions *****************************/
+static FExcInterruptEndHandler data_abort_handler = FExcDefaultErrorEndHandler;
+
+/*****************************************************************************/
+void FExcRegisterDataAbortEndHandler(FExcInterruptEndHandler handler)
+{
+    if (handler != data_abort_handler)
+    {
+        data_abort_handler = handler;
+    }
+}
+
+static void FExcDefaultErrorEndHandler(void)
+{
+    while (TRUE)
+    {
+
+    }
+}
 
 static const char *GetDbgdscrMoeString(u32 moe)
 {
@@ -102,6 +131,14 @@ static void DumpFault(u32 status, u32 addr)
     case FSR_FS_DEBUG_EVENT:
         DumpDebugEvent();
         break;
+    case FSR_FS_ACCESS_FLAG_FAULT_1ST:
+    case FSR_FS_ACCESS_FLAG_FAULT_2ND:
+        f_printk("Access Flag Fault @ 0x%x\r\n", addr);
+        break;
+    case FSR_FS_TRANSLATION_FAULT_1ST:
+    case FSR_FS_TRANSLATION_FAULT_2ND:
+        f_printk("Translation Fault @ 0x%x\r\n", addr);
+        break;
     default:
         f_printk("Unknown (%u)", status);
     }
@@ -110,11 +147,11 @@ static void DumpFault(u32 status, u32 addr)
 /**
  * @name: ShowRegister
  * @msg:  this function will show registers of CPU
- * @param {ExceptionFrame} *regs_p the registers point
+ * @param {FExcFrame} *regs_p the registers point
  * @return {*}
  * @note: 
  */
-void ShowRegister(ExceptionFrame *regs_p)
+void ShowRegister(FExcFrame *regs_p)
 {
     f_printk("Execption:\r\n");
     f_printk("r00:0x%08x r01:0x%08x r02:0x%08x r03:0x%08x\r\n", regs_p->r0, regs_p->r1, regs_p->r2, regs_p->r3);
@@ -125,15 +162,19 @@ void ShowRegister(ExceptionFrame *regs_p)
     f_printk("cpsr:0x%08x\r\n", regs_p->cpsr);
 }
 
-void IrqInterruptHandler(void)
+
+void FExceptionInterruptHandler(void *temp)
 {
     void *param;
     IrqHandler isr_func;
     extern struct IrqDesc isr_table[];
     int ir;
-
-    ir = InterruptGetIrq();
-    /* get interrupt service routine */
+    ir = (int)temp;
+    if (ir == 1023)
+    {
+        /* Spurious interrupt */
+        return;
+    }
     isr_func = isr_table[ir].handler;
     if (isr_func)
     {
@@ -143,10 +184,11 @@ void IrqInterruptHandler(void)
         isr_func(ir, param);
     }
     /* end of interrupt */
-    InterruptAck(ir);
+    
+    InterruptDeactivation(ir);
 }
 
-_WEAK void FiqInterruptHandler(ExceptionFrame *regs_p)
+_WEAK void FiqInterruptHandler(FExcFrame *regs_p)
 {
     f_printk("Fiq interrupt:\r\n");
     ShowRegister(regs_p);
@@ -158,7 +200,7 @@ _WEAK void FiqInterruptHandler(ExceptionFrame *regs_p)
     }
 }
 
-_WEAK void SwInterruptHandler(ExceptionFrame *regs_p)
+_WEAK void SwInterruptHandler(FExcFrame *regs_p)
 {
     f_printk("svc interrupt:\r\n");
     ShowRegister(regs_p);
@@ -170,27 +212,32 @@ _WEAK void SwInterruptHandler(ExceptionFrame *regs_p)
     }
 }
 
-_WEAK void DataAbortInterruptHandler(ExceptionFrame *regs_p)
+_WEAK void DataAbortInterruptHandler(FExcFrame *regs_p)
 {
     u32 dfsr, dfar;
     u32 fs;
-    GETCP(15, 0, dfsr, 5, 0, 0);
+    
+    GETCP(15, 0, dfsr, 5, 0, 0); /* data fault status register */
     GETCP(15, 0, dfar, 6, 0, 0);
     fs = (dfsr & 0xf) | ((dfsr & (1 << 10)) >> 6);
-    f_printk("data abort interrupt:\r\n");
+
+    f_printk("Data abort interrupt:\r\n");
     f_printk("dfsr %x \r\n", dfsr);
     f_printk("dfar %x \r\n", dfar);
     ShowRegister(regs_p);
     DumpFault(fs, dfar);
+
 #ifdef CONFIG_USE_BACKTRACE
     backtrace(__func__);
 #endif
-    while (1)
+
+    if (data_abort_handler)
     {
+        data_abort_handler();
     }
 }
 
-_WEAK void PrefetchAbortInterruptHandler(ExceptionFrame *regs_p)
+_WEAK void PrefetchAbortInterruptHandler(FExcFrame *regs_p)
 {
     u32 ifsr, ifar;
     u32 fs;
@@ -210,7 +257,7 @@ _WEAK void PrefetchAbortInterruptHandler(ExceptionFrame *regs_p)
     }
 }
 
-_WEAK void UndefineInterruptHandler(ExceptionFrame *regs_p)
+_WEAK void UndefineInterruptHandler(FExcFrame *regs_p)
 {
     f_printk("undefined instruction:\r\n");
     ShowRegister(regs_p);

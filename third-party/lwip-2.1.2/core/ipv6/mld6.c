@@ -145,6 +145,14 @@ mld6_lookfor_group(struct netif *ifp, const ip6_addr_t *addr)
 {
   struct mld_group *group = netif_mld6_data(ifp);
 
+  for (int i = 0; i < 4; i++)
+  {
+    printf("group->group_address.addr[%d]=%#x\n", i, group->group_address.addr[i]);
+    printf("addr[%d]=%#x\n", i, addr->addr[i]);
+  }
+  printf("group zone=%#x\n", group->group_address.zone);
+  printf("addr zone=%#x\n", addr->zone);
+
   while (group != NULL) {
     if (ip6_addr_cmp(&(group->group_address), addr)) {
       return group;

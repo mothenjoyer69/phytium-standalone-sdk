@@ -40,9 +40,6 @@ rebuild:
 	make clean
 	make
 
-
-
-
 build_all:
 	make build_ft2004_aarch32
 	make build_ft2004_aarch64	

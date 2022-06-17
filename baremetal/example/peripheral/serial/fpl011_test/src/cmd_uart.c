@@ -57,7 +57,7 @@ static void FUartCmdUsage(void)
 int FUartCmdEntry(int argc, const char *argv[])
 {
     int ret = 0;
-
+    static int init_flg = 0;
     if (argc < 2)
     {
         FUartCmdUsage();
@@ -74,7 +74,7 @@ int FUartCmdEntry(int argc, const char *argv[])
         }else
         {
             fsize_t id = (fsize_t)simple_strtoul(argv[2], NULL, 10);
-            if(id < 4 && id != 1)
+            if(id < 4 )
             {
                 fsize_t baudrate = (fsize_t)simple_strtoul(argv[3], NULL, 10);
                 fsize_t data_bits = (fsize_t)simple_strtoul(argv[4], NULL, 10);
@@ -137,7 +137,8 @@ int FUartCmdEntry(int argc, const char *argv[])
                         format.stopbits = FPL011_FORMAT_1_STOP_BIT;
                     break;
                 }
-            }else
+            }
+            else
             {
                 FUartCmdUsage();
                 UART_TEST_DEBUG_E("Init id num is error");
@@ -149,34 +150,46 @@ int FUartCmdEntry(int argc, const char *argv[])
                 UART_TEST_DEBUG_E("TestUartInit is error");
                 return 0;
             }
+            init_flg = 1;
         }
     }
-    else if(!strcmp(argv[1], "test"))
+    else 
     {
-        UartHelloWorld(&uart_p);
-    }
-    else if (!strcmp(argv[1], "poll"))
-    {
-        ret = UartPolled(&uart_p);
-        if(ret != FT_SUCCESS)
+        if(init_flg != 1)
         {
-            UART_TEST_DEBUG_E("UartPolled is error");
-            return 2;
+            UART_TEST_DEBUG_E("Uart moudle is not initialized"); 
+            return 0;
         }
-    }
-    else if (!strcmp(argv[1], "intr"))
-    {
-        ret = UartIntr(&uart_p);
-        if(ret != FT_SUCCESS)
+
+        if(!strcmp(argv[1], "test"))
         {
-            UART_TEST_DEBUG_E("UartIntr is error");
-            return 2;
+            UartHelloWorld(&uart_p);
         }
+        else if (!strcmp(argv[1], "poll"))
+        {
+            ret = UartPolled(&uart_p);
+            if(ret != FT_SUCCESS)
+            {
+                UART_TEST_DEBUG_E("UartPolled is error");
+                return 2;
+            }
+        }
+        else if (!strcmp(argv[1], "intr"))
+        {
+            ret = UartIntr(&uart_p);
+            if(ret != FT_SUCCESS)
+            {
+                UART_TEST_DEBUG_E("UartIntr is error");
+                return 2;
+            }
+        }
+        else if(!strcmp(argv[1], "deinit"))
+        {
+            ret = TestUartDeinit(&uart_p);
+        }
+
     }
-    else if(!strcmp(argv[1], "deinit"))
-    {
-        ret = TestUartDeinit(&uart_p);
-    }
+    
     return (ret);
 }
 

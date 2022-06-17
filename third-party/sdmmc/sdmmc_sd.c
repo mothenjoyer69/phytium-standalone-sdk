@@ -106,7 +106,7 @@ sdmmc_err_t sdmmc_init_sd_bus_width(sdmmc_card_t *card)
     sdmmc_err_t err = sdmmc_send_cmd_set_bus_width(card, width);
     if (err != SDMMC_OK)
     {
-        SDMMC_LOGE(TAG, "set_bus_width failed (0x%x)", err);
+        SDMMC_LOGE(TAG, "set_bus_width %d failed (0x%x)", width, err);
         return err;
     }
     return SDMMC_OK;
@@ -191,7 +191,7 @@ sdmmc_err_t sdmmc_send_cmd_switch_func(sdmmc_card_t *card,
     }
     else
     {
-        SDMMC_LOGD(TAG, "%s: got an invalid version of SWITCH_FUNC response: 0x%02x",
+        SDMMC_LOGE(TAG, "%s: got an invalid version of SWITCH_FUNC response: 0x%02x",
                    __func__, resp_ver);
         return SDMMC_ERR_INVALID_RESPONSE;
     }
@@ -398,6 +398,7 @@ sdmmc_err_t sdmmc_decode_scr(uint32_t *raw_scr, sdmmc_scr_t *out_scr)
     }
     out_scr->sd_spec = SCR_SD_SPEC(resp);
     out_scr->bus_width = SCR_SD_BUS_WIDTHS(resp);
+    SDMMC_LOGD(TAG, "sd spec: 0x%x, bus width: %d", out_scr->sd_spec, out_scr->bus_width);
     return SDMMC_OK;
 }
 

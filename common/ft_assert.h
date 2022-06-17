@@ -78,6 +78,10 @@ typedef void (*FAssertCB)(const char *file, s32 line, int ret);
         }                                       \
     }
 
+/* 检查静态断言状态 */
+#define FASSERT_STATIC(expression) \
+    extern int assert_static[(expression) ? 1 : -1]
+
 /************************** Function Prototypes ******************************/
 /* 设置断言状态 */
 void FAssertSetStatus(FAssertStatus status);

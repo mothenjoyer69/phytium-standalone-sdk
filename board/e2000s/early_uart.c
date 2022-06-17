@@ -21,21 +21,29 @@
  * ----- ------     --------    --------------------------------------
  */
 
+#include "kernel.h"
+#include "ft_io.h"
+#include "parameters.h"
 #include "early_uart.h"
-
 void OutByte(s8 byte)
 {
-    while ((FtIn32(0x2800d018) & 0x20) == 0x20)
+    /* wait until tx fifo is not full */
+    while ((FtIn32(EARLY_UART_UARTFR) & EARLY_UART_TXFF) == EARLY_UART_TXFF)
     {
+        
     }
 
-    FtOut32(0x2800d000, (u32)byte);
+    FtOut32(EARLY_UART_UARTDR, (((u32)byte) & EARLY_UART_DATA_MASK));
 }
 
 char GetByte(void)
 {
-    while ((FtIn32(0x2800d018) & 0x10) == 0x10)
-        ;
+    /* wait until rx fifo is not empty */
+    while ((FtIn32(EARLY_UART_UARTFR) & EARLY_UART_RXFE) == EARLY_UART_RXFE)
+    {
+        
+    }
 
-    return (char)FtIn32(0x2800d000);
+    return (char)(EARLY_UART_DATA_MASK & FtIn32(EARLY_UART_UARTDR));
 }
+

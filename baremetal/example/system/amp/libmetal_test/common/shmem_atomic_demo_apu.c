@@ -68,7 +68,6 @@ static atomic_int remote_nkicked; /* is remote kicked, 0 - kicked,
 static void ipi_irq_handler(s32 vect_id, void *priv)
 {
 	(void)vect_id;
-
 	atomic_flag_clear(&remote_nkicked);
 }
 
@@ -104,7 +103,7 @@ static int atomic_add_shmem(struct metal_io_region *ipi_io,
 	atomic_store(shm_int, 0);
 
 	/* Kick the remote to notify demo starts. */
-	IpiSend(CONFIG_IPI_IRQ_NUM, CONFIG_TARGET_CPU_ID);
+	InterruptCoreInterSend(CONFIG_IPI_IRQ_NUM, CONFIG_TARGET_CPU_ID);
 
 	/* Do atomic add over the shared memory */
 	for (i = 0; i < ITERATIONS; i++)
@@ -159,7 +158,7 @@ int atomic_shmem_demo()
 	/* Open IPI device */
 	/* Get the IPI IRQ from the opened IPI device */
 	InterruptSetPriority(CONFIG_IPI_IRQ_NUM, CONFIG_IPI_IRQ_NUM_PRIORITY);
-	IpiHandlerInstall(CONFIG_IPI_IRQ_NUM, ipi_irq_handler);
+	InterruptInstall(CONFIG_IPI_IRQ_NUM,ipi_irq_handler,NULL,NULL);
 
 	/* disable IPI interrupt */
 

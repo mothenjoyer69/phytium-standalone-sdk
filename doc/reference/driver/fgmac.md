@@ -72,25 +72,31 @@ typedef struct
     uintptr base_addr;    /* device base address */
     u32     irq_num;      /* irq num */
     u32     cheksum_mode; /* hardware or software checksum */
+    u32     duplex_mode;         /* selects the MAC duplex mode: Half-Duplex or Full-Duplex mode */    
     u32 max_packet_size;  /* max num of bytes in frame transfer */
-} FGmacConfig;
+    u32     mdc_clk_hz;          /* MDC clock access PHY. [1.0MHz ~2.5MHz] */
+    boolean en_auto_negtiation;  /* auto-negotiation or not */
+    u32     speed;               /* sets the Ethernet speed: 10/100/1000 Mbps.*/
+  
+} FGmacConfig; /* FGMAC 驱动配置数据 */
 ```
 
 - FGMAC 驱动控制数据
 ```c
+
 typedef struct
 {
     FGmacConfig config;      /* Current active configs */
     u32         is_ready;    /* Device is initialized and ready */
-
     FGmacRingDescData rx_ring;  /* RX DMA descriptor data (idx, length) */
     volatile FGmacDmaDesc *rx_desc;  /* RX DMA descriptor table in ring */
-
     FGmacRingDescData tx_ring; /* TX DMA descriptor data (idx, length) */
     volatile FGmacDmaDesc *tx_desc; /* TX DMA descriptor table in ring */
-
     FGmacEvtHandler evt_handler[FGMAC_INTR_EVT_NUM]; /* User registered interrupt handler */
-} FGmac;
+    u32 phy_valid_mask; 
+    u32 phy_speed;
+    u32 phy_addr;            /* phy ic addr */
+} FGmac; /* FGMAC 驱动控制数据 */
 ```
 
 - FGMAC DMA描述符
@@ -148,6 +154,7 @@ enum
 - [0x1070003] FGMAC: driver not ready
 - [0x1070004] FGMAC: data transaction failed
 - [0x1070005] FGMAC: PHY type not support
+- [0x1070006] FGMAC: PHY is not found
 
 ### 5.3. 用户API接口
 
@@ -176,7 +183,7 @@ Return:
 - 完成FGMAC驱动实例的初始化，使之可以使用
 
 ```c
-FError FGmacCfgInitialize(FGmac *instance_p, const FGmacConfig *input_config_p);
+FError FGmacCfgInitialize(FGmac *instance_p, const FGmacConfig *cofig_p);
 ```
 
 Note:
@@ -396,7 +403,7 @@ Return:
 - 获取FGMAC PHY默认配置参数 
 
 ```c
-void FGmacPhyLookupConfig(u32 gmac_instance_id, FGmacPhy *instance_p);
+void FGmacPhyLookupConfig(u32 gmac_instance_id, FGmac *instance_p);
 ```
 
 Note:
@@ -405,8 +412,8 @@ Note:
 
 Input:
 
-- {u32} gmac_instance_id FGMAC 驱动控制数据
-- {FGmacPhy} *instance_p PHY 控制数据
+- {u32} gmac_instance_id FGMAC id
+- {FGmac} *instance_p FGMAC 控制数据
 
 Return:
 
@@ -414,10 +421,10 @@ Return:
 
 #### FGmacPhyCfgInitialize
 
-- 完成FGMAC PHY驱动实例的初始化，使之可以使用
+- 查找GMAC连接的phy芯片地址，完成FGMAC PHY驱动实例的初始化，使之可以使用
 
 ```c
-FError FGmacPhyCfgInitialize(FGmacPhy *instance_p);
+FError FGmacPhyCfgInitialize(FGmac *instance_p);
 ```
 
 Note:
@@ -426,7 +433,7 @@ Note:
 
 Input:
 
-- {FGmacPhy} *instance_p PHY控制数据
+- {FGmac} *instance_p GMAC控制数据
 
 Return:
 
@@ -457,25 +464,3 @@ Input:
 Return:
 
 无
-
-#### FGmacGetInterruptMask
-
-- 获取当前FGMAC中断屏蔽位
-
-```c
-u32 FGmacGetInterruptMask(FGmac *instance_p, u32 intr_type);
-```
-
-Note:
-
-- 在FGMAC驱动初始化成功后调用此函数
-
-Input:
-
-- {FGmac} *instance_p 驱动控制数据
-
-- {u32} intr_type 中断类型 GMAC中断/DMA中断
-
-Return:
-
-- {u32} 中断屏蔽位

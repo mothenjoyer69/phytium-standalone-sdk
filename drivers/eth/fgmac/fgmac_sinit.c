@@ -12,15 +12,14 @@
  *  
  * 
  * FilePath: fgmac_sinit.c
- * Date: 2022-02-10 14:53:42
- * LastEditTime: 2022-02-18 08:32:06
- * Description:  This files is for 
+ * Date: 2022-04-06 14:46:52
+ * LastEditTime: 2022-04-06 14:46:58
+ * Description:  This file is for 
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
-
 
 
 /* - This file contains the implementation of driver's static initialization functionality.

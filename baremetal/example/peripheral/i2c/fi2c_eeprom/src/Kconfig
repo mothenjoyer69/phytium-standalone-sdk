@@ -1,0 +1,11 @@
+choice FI2C_EEPROM_TYPE
+    prompt "Eeprom Type Select"
+    default EEPROM_AT24C02
+    help
+        Select Eeprom for FI2c
+
+    config EEPROM_AT24C02
+        bool "EEPROM_AT24C02"
+    config EEPROM_AT24C04
+        bool "EEPROM_AT24C04"
+endchoice # FI2C_EEPROM_TYPE

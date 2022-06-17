@@ -19,20 +19,9 @@
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu  2021-12-3	init commit
+ * 1.1   zhugengyu  2022-4-15   support test mode
  */
-
-
-/*
-    - The implementation of the options functions for the driver.
-    - 用户选项实现
-    1. 速度参数配置
-    2. 工作模式参数
-    3. fifo功能
-    1. 深度
-    2. 使能
-    - 用户常用的功能寄存器读写动作，建议通过option提供快捷方式
-
-*/
 
 /***************************** Include Files *********************************/
 
@@ -59,7 +48,7 @@
 /**
  * @name: FSpimSetOptions
  * @msg: 设置FSPIM驱动的配置选项
- * @return {*}
+ * @return {FError} FSPIM_SUCCESS表示设置成功，其它返回值表示设置失败
  * @param {FSpim} *instance_p, FSPIM驱动控制数据
  * @param {u32} options, 配置选项，参考FSPIM_NUM_OF_SET_OPTIONS
  * @param {void} *data, 配置参数
@@ -105,20 +94,6 @@ FError FSpimSetOptions(FSpim *instance_p, u32 options, void *data, size_t data_s
                 instance_p->config.n_bytes = n_bytes;
             }
             break;
-        case FSPIM_SET_OPTION_TRANS_MODE:
-            FASSERT(sizeof(u32) == data_sz);
-            u32 trans_mode = (u32)(uintptr)data;
-            if (FSPIM_TRANS_MODE_MAX <= trans_mode)
-            {
-                FSPIM_ERROR("transfer mode 0x%x is not support !!!", trans_mode);
-                ret = FSPIM_ERR_INVAL_PARAM;
-            }
-            else
-            {
-                instance_p->config.trans_mode = trans_mode;
-                FSpimSetTransMode(base_addr, trans_mode);
-            }
-            break;
         case FSPIM_SET_OPTION_SELECT_SLAVE:
             FASSERT(sizeof(u32) == data_sz);
             u32 slave_dev_id = (u32)(uintptr)data;
@@ -133,6 +108,22 @@ FError FSpimSetOptions(FSpim *instance_p, u32 options, void *data, size_t data_s
                 FSpimSelSlaveDev(base_addr, slave_dev_id);
                 FSpimSetSlaveEnable(base_addr, TRUE);
             }
+            break;
+        case FSPIM_SET_OPTION_SET_TEST_MODE:
+            FASSERT(sizeof(boolean) == data_sz);
+            boolean en_test_mode = (boolean)(uintptr)data;
+            u32 reg_val = FSpimGetCtrlR0(base_addr);
+            if (en_test_mode)
+            {
+                instance_p->config.en_test = TRUE;
+                reg_val |= FSPIM_CTRL_R0_SLV_SRL(FSPIM_SRL_TEST);
+            }
+            else
+            {
+                instance_p->config.en_test = FALSE;
+                reg_val |= FSPIM_CTRL_R0_SLV_SRL(FSPIM_SRL_NORAML);
+            }
+            FSpimSetCtrlR0(base_addr, reg_val);
             break;
         default:
             break;

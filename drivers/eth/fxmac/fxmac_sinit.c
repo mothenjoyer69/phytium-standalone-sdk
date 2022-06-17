@@ -12,32 +12,30 @@
  *  
  * 
  * FilePath: fxmac_sinit.c
- * Date: 2022-02-10 14:53:42
- * LastEditTime: 2022-02-18 08:33:04
- * Description:  This files is for 
+ * Date: 2022-04-06 14:46:52
+ * LastEditTime: 2022-04-06 14:46:58
+ * Description:  This file is for 
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
 
-
 #include "fxmac.h"
 #include "parameters.h"
 
-extern FXmacConfig FXMAC_CFG_TBL[FT_XMAC_NUM];
-
+extern const FXmacConfig fxmac_cfg_tbl[FT_XMAC_NUM];
 
 const FXmacConfig *FXmacLookupConfig(u32 instance_id)
 {
-    FXmacConfig *cfg_ptr = NULL;
+    const FXmacConfig *cfg_ptr = NULL;
     u32 index;
 
     for (index = 0; index < (u32)FT_XMAC_NUM; index++)
     {
-        if (FXMAC_CFG_TBL[index].instance_id == instance_id)
+        if (fxmac_cfg_tbl[index].instance_id == instance_id)
         {
-            cfg_ptr = &FXMAC_CFG_TBL[index];
+            cfg_ptr = &fxmac_cfg_tbl[index];
             break;
         }
     }

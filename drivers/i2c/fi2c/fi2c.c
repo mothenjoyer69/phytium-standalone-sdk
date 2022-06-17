@@ -151,6 +151,7 @@ static FError FI2cReset(FI2c *instance_p)
 	else
 	{
 		reg_val |= (config_p->use_7bit_addr) ? FI2C_CON_SLAVE_ADR_7BIT : FI2C_CON_SLAVE_ADR_10BIT;
+		reg_val &= (~FI2C_CON_MASTER_MODE);
 		reg_val |= FI2C_CON_SLAVE_MODE;
 	}
 	reg_val |= FI2C_CON_STD_SPEED;

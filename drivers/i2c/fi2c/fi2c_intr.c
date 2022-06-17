@@ -27,7 +27,6 @@
 #include "ft_error_code.h"
 #include "ft_types.h"
 #include "ft_debug.h"
-#include "interrupt.h"
 #include "fi2c_hw.h"
 #include "fi2c.h"
 
@@ -40,6 +39,10 @@
 #define FI2C_ERROR(format, ...) FT_DEBUG_PRINT_E(FI2C_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FI2C_INFO(format, ...) FT_DEBUG_PRINT_I(FI2C_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FI2C_DEBUG(format, ...) FT_DEBUG_PRINT_D(FI2C_DEBUG_TAG, format, ##__VA_ARGS__)
+
+/************************** Variable Definitions *****************************/
+
+/*****************************************************************************/
 
 /************************** Function Prototypes ******************************/
 static inline void FI2cMasterCallEvtHandler(FI2c *instance_p, u32 evt, void *para)
@@ -65,9 +68,13 @@ static inline void FI2cSlaveCallEvtHandler(FI2c *instance_p, u32 evt, void *para
     }
 }
 
-/************************** Variable Definitions *****************************/
-
-/*****************************************************************************/
+/**
+ * @name: FI2cStubHandler
+ * @msg: 主机模式下的I2C中断默认回调函数
+ * @return {*}
+ * @param {void} *instance_p I2C驱动实例数据
+ * @param {void} *param, 中断输入参数
+ */
 static void FI2cStubHandler(void *instance_p, void *param)
 {
     FASSERT(instance_p);
@@ -80,13 +87,113 @@ static void FI2cStubHandler(void *instance_p, void *param)
 }
 
 /**
+ * @name: FI2cMasterIntrTxEmptyHandler
+ * @msg: 主机模式下的I2C TX_FIFO空中断处理函数
+ * @return {*}
+ * @param {void} *instance_p I2C驱动实例数据
+ */
+static void FI2cMasterIntrTxEmptyHandler(FI2c *instance_p)
+{
+    FASSERT(instance_p);
+    uintptr base_addr = instance_p->config.base_addr;
+    const u8 *buf_p = instance_p->txframe.data_buff;
+    
+    u32 intr_mask;
+    u32 buf_len;
+    u32 reg_val;
+    u32 rx_limit, tx_limit;
+
+    buf_len = instance_p->txframe.tx_total_num - instance_p->txframe.tx_cnt;
+    
+    rx_limit = FI2C_IIC_FIFO_MAX_LV - FI2C_READ_REG32(base_addr, FI2C_RXFLR_OFFSET);
+    tx_limit = FI2C_IIC_FIFO_MAX_LV - FI2C_READ_REG32(base_addr, FI2C_TXFLR_OFFSET);
+    while (buf_len>0 & rx_limit > 0 & tx_limit > 0)
+    {
+        if (1 == buf_len)
+        {
+            if(instance_p->status == STATUS_WRITE_IN_PROGRESS)
+            {
+                reg_val = (FI2C_DATA_MASK & *((u8 *)(instance_p->txframe.data_buff))) |
+                        FI2C_DATA_CMD_WRITE |
+                        FI2C_DATA_CMD_STOP;
+                instance_p->txframe.data_buff++;
+                FI2C_INFO("Write Stop Singal");
+            }
+            else if(instance_p->status == STATUS_READ_IN_PROGRESS)
+            {
+                reg_val = FI2C_DATA_CMD_READ | FI2C_DATA_CMD_STOP;
+            }
+        }
+        else
+        {
+            if(instance_p->status == STATUS_WRITE_IN_PROGRESS)
+            {
+                reg_val = (FI2C_DATA_MASK & *((u8 *)(instance_p->txframe.data_buff))) |
+                        FI2C_DATA_CMD_WRITE;
+                instance_p->txframe.data_buff++;
+            }else if(instance_p->status == STATUS_READ_IN_PROGRESS)
+            {
+                reg_val = FI2C_DATA_CMD_READ;
+            }
+        }
+        FI2C_WRITE_REG32(base_addr, FI2C_DATA_CMD_OFFSET, reg_val);
+        rx_limit--;
+        tx_limit--;
+        buf_len--;
+    }
+    instance_p->txframe.tx_cnt = instance_p->txframe.tx_total_num - buf_len;
+    /*tx over.*/
+    if (instance_p->txframe.tx_cnt == instance_p->txframe.tx_total_num)
+    {
+        instance_p->txframe.tx_cnt = 0;
+        if(instance_p->status == STATUS_WRITE_IN_PROGRESS)
+        {
+            instance_p->status = STATUS_IDLE;
+        }
+        intr_mask = FI2C_GET_INTRRUPT_MASK(instance_p->config.base_addr);
+        intr_mask &= ~(FI2C_INTR_TX_EMPTY);
+        FI2C_SET_INTRRUPT_MASK(instance_p->config.base_addr, intr_mask);
+    }
+}
+
+/**
+ * @name: FI2cMasterIntrRxFullHandler
+ * @msg: 主机模式下的I2C RX_FIFO满处理函数，可通过FI2C_SET_RX_TL(address,level);设置触发level
+ * @return {*}
+ * @param {void} *instance_p I2C驱动实例数据
+ */
+static void FI2cMasterIntrRxFullHandler(FI2c *instance_p)
+{
+    FASSERT(instance_p);
+    u32 intr_mask;
+    uintptr base_addr = instance_p->config.base_addr;
+    u8 emptyfifo = FI2C_READ_REG32(base_addr, FI2C_RXFLR_OFFSET);
+    u32 i = 0u;
+    u32 reg_val;
+    for (i = 0; i < emptyfifo; i++)
+    {
+        *((u8 *)(instance_p->rxframe.data_buff++)) = FI2C_READ_DATA(base_addr);
+    }
+    instance_p->rxframe.rx_cnt += emptyfifo;
+    if(instance_p->rxframe.rx_cnt >= instance_p->rxframe.rx_total_num)
+    {
+        instance_p->rxframe.rx_cnt = 0;
+        instance_p->status = STATUS_IDLE;
+        intr_mask = FI2C_GET_INTRRUPT_MASK(base_addr);
+        intr_mask &= ~(FI2C_INTR_RX_FULL);
+        FI2C_SET_INTRRUPT_MASK(base_addr, intr_mask);
+        FI2cFlushRxFifo(base_addr);
+    }
+}
+
+/**
  * @name: FI2cMasterIntrHandler
  * @msg: 主机模式下的I2C中断响应函数
  * @return {*}
  * @param {s32} vector
  * @param {void} *param, 中断输入参数
  */
-static void FI2cMasterIntrHandler(s32 vector, void *param)
+void FI2cMasterIntrHandler(s32 vector, void *param)
 {
     FASSERT(param);
     FI2c *instance_p = (FI2c *)param;
@@ -96,9 +203,7 @@ static void FI2cMasterIntrHandler(s32 vector, void *param)
     u32 raw_stat = FI2C_READ_RAW_INTR_STAT(base_addr);
     u32 enabled = FI2C_READ_REG32(base_addr, FI2C_ENABLE_OFFSET);
     u32 val = 0;
-
     FASSERT(FI2C_MASTER == instance_p->config.work_mode);
-
     if (!(enabled & FI2C_IC_ENABLE) || !(raw_stat & ~FI2C_INTR_ACTIVITY))
     {
         return;
@@ -108,53 +213,76 @@ static void FI2cMasterIntrHandler(s32 vector, void *param)
     {
         FI2C_ERROR("last error: 0x%x", last_err);
         FI2C_ERROR("abort source: 0x%x", FI2C_READ_REG32(base_addr, FI2C_TX_ABRT_SOURCE_OFFSET));
-        FI2cMasterCallEvtHandler(instance_p, FI2C_EVT_MASTER_TRANS_ABORTED, &val);
+        instance_p->status = STATUS_IDLE;
         FI2C_SET_INTRRUPT_MASK(base_addr, 0); /* disable all intr */
+        FI2C_READ_REG32(base_addr, FI2C_CLR_TX_ABRT_OFFSET);
+        FI2C_WRITE_REG32(base_addr, FI2C_ENABLE_OFFSET, 1);
+        FI2cMasterCallEvtHandler(instance_p, FI2C_EVT_MASTER_TRANS_ABORTED, &val);
         return;
     }
 
     if (stat & FI2C_INTR_RX_FULL) /* rx complete */
     {
+        FI2cMasterIntrRxFullHandler(instance_p);
         FI2cMasterCallEvtHandler(instance_p, FI2C_EVT_MASTER_READ_DONE, &val);
         return;
     }
 
     if (stat & FI2C_INTR_TX_EMPTY) /* tx complete */
     {
+        FI2cMasterIntrTxEmptyHandler(instance_p);
         FI2cMasterCallEvtHandler(instance_p, FI2C_EVT_MASTER_WRITE_DONE, &val);
         return;
     }
-
     return;
 }
-
 /**
- * @name: FI2cMasterRegisterIntrruptHandler
+ * @name: FI2cMasterRegisterIntrHandler
  * @msg: 注册I2C主机中断事件函数
  * @return {*}
  * @param {FI2c} *instance_p I2C驱动实例数据
  * @param {u32} evt 中断事件，参考 FI2C_MASTER_INTR_EVT_NUM
  * @param {FI2cEvtHandler} handler 中断事件回调函数
  */
-void FI2cMasterRegisterIntrruptHandler(FI2c *instance_p, u32 evt, FI2cEvtHandler handler)
+void FI2cMasterRegisterIntrHandler(FI2c *instance_p, u32 evt, FI2cEvtHandler handler)
 {
     FASSERT(instance_p && evt < FI2C_MASTER_INTR_EVT_NUM);
     instance_p->master_evt_handlers[evt] = handler;
 }
 
 /**
- * @name: FI2cMasterSetupIntrrupt
+ * @name: FI2cMasterGetIntr
+ * @msg: 获取I2C主机的中断
+ * @return {u32 } 返回中断寄存器值
+ * @param {FI2c} *instance_p I2C驱动实例数据
+ */
+u32 FI2cGetIntr(FI2c *instance_p)
+{
+    FASSERT(instance_p);
+    FI2cConfig *config_p = &instance_p->config;
+    uintptr base_addr = config_p->base_addr;
+
+    if (FT_COMPONENT_IS_READY != instance_p->is_ready)
+    {
+        FI2C_ERROR("i2c driver not ready");
+        return FI2C_ERR_NOT_READY;
+    }
+    
+    return FI2C_GET_INTRRUPT_MASK(base_addr);
+}
+/**
+ * @name: FI2cMasterSetupIntr
  * @msg: 设置I2C主机的中断
  * @return {FError *} 返回错误码
  * @param {FI2c} *instance_p I2C驱动实例数据
+ * @param {u32} mask 需要操作的中断寄存器位
  */
-FError FI2cMasterSetupIntrrupt(FI2c *instance_p)
+FError FI2cMasterSetupIntr(FI2c *instance_p,u32 mask)
 {
     FASSERT(instance_p);
     FI2cConfig *config_p = &instance_p->config;
     uintptr base_addr = config_p->base_addr;
     u32 evt;
-    u32 mask;
 
     if (FT_COMPONENT_IS_READY != instance_p->is_ready)
     {
@@ -171,27 +299,16 @@ FError FI2cMasterSetupIntrrupt(FI2c *instance_p)
     /* disable all i2c irq */
     FI2C_CLEAR_INTR_STATUS(base_addr);
 
-    /* umask i2c irq */
-    InterruptSetPriority(config_p->irq_num, config_p->irq_prority);
-
-    /* register intr callback */
-    InterruptInstall(config_p->irq_num,
-                     FI2cMasterIntrHandler,
-                     instance_p,
-                     NULL);
-
     for (evt = FI2C_EVT_MASTER_TRANS_ABORTED; evt < FI2C_MASTER_INTR_EVT_NUM; evt++)
     {
-        FI2cMasterRegisterIntrruptHandler(instance_p, evt, FI2cStubHandler);
+        if(instance_p->master_evt_handlers[evt] == NULL)
+        {
+            FI2cMasterRegisterIntrHandler(instance_p, evt, FI2cStubHandler);
+            FI2C_INFO("evt :%d.is default.\r\n",evt);
+        }
     }
-
-    mask = FI2C_GET_INTRRUPT_MASK(base_addr);
-    mask &= ~(FI2C_INTR_RX_FULL | FI2C_INTR_TX_ABRT | FI2C_INTR_STOP_DET);
     FI2C_SET_INTRRUPT_MASK(base_addr, mask);
-
-    /* enable irq */
-    InterruptUmask(config_p->irq_num);
-
+    
     return FI2C_SUCCESS;
 }
 
@@ -202,7 +319,7 @@ FError FI2cMasterSetupIntrrupt(FI2c *instance_p)
  * @param {s32} vector
  * @param {void} *param, 输入参数
  */
-static void FI2cSlaveIntrHandler(s32 vector, void *param)
+void FI2cSlaveIntrHandler(s32 vector, void *param)
 {
     FASSERT(param);
     FI2c *instance_p = (FI2c *)param;
@@ -222,32 +339,25 @@ static void FI2cSlaveIntrHandler(s32 vector, void *param)
     {
         return;
     }
+    stat = FI2cClearIntrBits(base_addr, &last_err);
 
-    if ((stat & FI2C_INTR_RX_FULL) && (stat & FI2C_INTR_STOP_DET))
+    if (stat & FI2C_INTR_RX_FULL)
     {
-        FI2cSlaveCallEvtHandler(instance_p, FI2C_EVT_SLAVE_WRITE_REQUESTED, &val);
+        if (instance_p->status != STATUS_WRITE_IN_PROGRESS)
+        {
+            /* code */
+            instance_p->status = STATUS_WRITE_IN_PROGRESS;
+            FI2cSlaveCallEvtHandler(instance_p, FI2C_EVT_SLAVE_WRITE_REQUESTED, &val);
+        }
+        val = FI2C_READ_DATA(base_addr);
+        FI2cSlaveCallEvtHandler(instance_p, FI2C_EVT_SLAVE_WRITE_RECEIVED, &val);
     }
-
     if (stat & FI2C_INTR_RD_REQ)
     {
         if (slave_active)
         {
-            if (stat & FI2C_INTR_RX_FULL)
-            {
-                val = FI2C_READ_DATA(base_addr);
-                FI2cSlaveCallEvtHandler(instance_p,
-                                        FI2C_EVT_SLAVE_WRITE_RECEIVED,
-                                        &val);
-                FI2C_READ_REG32(base_addr, FI2C_CLR_RD_REQ_OFFSET);
-                stat = FI2cClearIntrBits(base_addr, &last_err);
-            }
-            else
-            {
-                FI2C_READ_REG32(base_addr, FI2C_CLR_RD_REQ_OFFSET);
-                FI2C_READ_REG32(base_addr, FI2C_CLR_RX_UNDER_OFFSET);
-                stat = FI2cClearIntrBits(base_addr, &last_err);
-            }
-
+            FI2C_READ_REG32(base_addr, FI2C_CLR_RD_REQ_OFFSET);
+            instance_p->status = STATUS_WRITE_IN_PROGRESS;
             FI2cSlaveCallEvtHandler(instance_p, FI2C_EVT_SLAVE_READ_REQUESTED, &val);
             reg_val = val;
             FI2C_WRITE_DATA(base_addr, reg_val);
@@ -258,45 +368,39 @@ static void FI2cSlaveIntrHandler(s32 vector, void *param)
     {
         FI2cSlaveCallEvtHandler(instance_p, FI2C_EVT_SLAVE_READ_PROCESSED, &val);
         FI2C_READ_REG32(base_addr, FI2C_CLR_RX_DONE_OFFSET);
-        FI2cSlaveCallEvtHandler(instance_p, FI2C_EVT_SLAVE_STOP, &val);
         return;
     }
 
-    if (stat & FI2C_INTR_RX_FULL)
+    if (stat & FI2C_INTR_STOP_DET)
     {
-        val = FI2C_READ_DATA(base_addr);
-        FI2cSlaveCallEvtHandler(instance_p, FI2C_EVT_SLAVE_WRITE_RECEIVED, &val);
-    }
-    else
-    {
+        instance_p->status = STATUS_IDLE;
         FI2cSlaveCallEvtHandler(instance_p, FI2C_EVT_SLAVE_STOP, &val);
-        stat = FI2cClearIntrBits(base_addr, &last_err);
     }
 
     return;
 }
 
 /**
- * @name: FI2cSlaveRegisterIntrruptHandler
+ * @name: FI2cSlaveRegisterIntrHandler
  * @msg: 注册I2C从机中断事件函数
  * @return {*}
  * @param {FI2c} *instance_p I2C驱动实例数据
  * @param {u32} evt 中断事件，参考 FI2C_SLAVE_INTR_EVT_NUM
  * @param {FI2cEvtHandler} handler 中断事件回调函数
  */
-void FI2cSlaveRegisterIntrruptHandler(FI2c *instance_p, u32 evt, FI2cEvtHandler handler)
+void FI2cSlaveRegisterIntrHandler(FI2c *instance_p, u32 evt, FI2cEvtHandler handler)
 {
     FASSERT(instance_p && evt < FI2C_SLAVE_INTR_EVT_NUM);
     instance_p->slave_evt_handlers[evt] = handler;
 }
 
 /**
- * @name: FI2cSlaveSetupIntrrupt
+ * @name: FI2cSlaveSetupIntr
  * @msg: 设置I2C从机的中断
  * @return {FError *} 返回错误码
  * @param {FI2c} *instance_p
  */
-FError FI2cSlaveSetupIntrrupt(FI2c *instance_p)
+FError FI2cSlaveSetupIntr(FI2c *instance_p)
 {
     FASSERT(instance_p);
     FI2cConfig *config_p = &instance_p->config;
@@ -319,29 +423,19 @@ FError FI2cSlaveSetupIntrrupt(FI2c *instance_p)
     /* disable all i2c irq */
     FI2C_CLEAR_INTR_STATUS(base_addr);
 
-    /* umask i2c irq */
-    InterruptSetPriority(config_p->irq_num, config_p->irq_prority);
-
-    /* register intr callback */
-    InterruptInstall(config_p->irq_num,
-                     FI2cSlaveIntrHandler,
-                     instance_p,
-                     NULL);
-
     for (evt = FI2C_EVT_SLAVE_READ_REQUESTED; evt < FI2C_SLAVE_INTR_EVT_NUM; evt++)
     {
-        FI2cSlaveRegisterIntrruptHandler(instance_p, evt, FI2cStubHandler);
+        if(instance_p->slave_evt_handlers[evt] == NULL)
+        {
+            FI2cSlaveRegisterIntrHandler(instance_p, evt, FI2cStubHandler);
+            FI2C_INFO("evt :%d.is default.\r\n",evt);
+        }
     }
-
+    FI2C_SET_RX_TL(instance_p->config.base_addr, 0);/* 0 表示接收缓冲区大于等于 1 时触发中断 */
+    FI2C_SET_TX_TL(instance_p->config.base_addr, 0);/* 0 表示发送缓冲区大于等于 1 时触发中断 */
     mask = FI2C_GET_INTRRUPT_MASK(base_addr);
-    mask |= (FI2C_INTR_RX_FULL | FI2C_INTR_STOP_DET |
-             FI2C_INTR_RD_REQ | FI2C_INTR_RX_DONE |
-             FI2C_INTR_RX_UNDER | FI2C_INTR_TX_ABRT |
-             FI2C_INTR_START_DET);
+    mask |= (FI2C_INTR_SLAVE_DEF_MASK);
     FI2C_SET_INTRRUPT_MASK(base_addr, mask);
-
-    /* enable irq */
-    InterruptUmask(config_p->irq_num);
 
     return FI2C_SUCCESS;
 }

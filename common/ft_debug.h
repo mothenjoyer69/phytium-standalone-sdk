@@ -50,8 +50,8 @@ typedef enum
 #define LOG_COLOR_E LOG_COLOR(LOG_COLOR_RED)
 #define LOG_COLOR_W LOG_COLOR(LOG_COLOR_BROWN)
 #define LOG_COLOR_I LOG_COLOR(LOG_COLOR_GREEN)
-#define LOG_COLOR_D
-#define LOG_COLOR_V
+#define LOG_COLOR_D LOG_COLOR(LOG_COLOR_CYAN)
+#define LOG_COLOR_V LOG_COLOR(LOG_COLOR_PURPLE)
 
 /* select debug log level */
 #ifdef CONFIG_LOG_VERBOS
@@ -87,6 +87,8 @@ typedef enum
         PORT_KPRINTF(LOG_FORMAT(log_tag_letter, format), tag, ##__VA_ARGS__); \
     } while (0)
 #else
+#include <string.h>
+#define __FILENAME__ (strrchr(__FILE__, '/') ? (strrchr(__FILE__, '/') + 1):__FILE__)
 /* print debug information with source file name and source code line num. */
 #define LOG_EARLY_IMPL(tag, format, log_level, log_tag_letter, ...)           \
     do                                                                        \

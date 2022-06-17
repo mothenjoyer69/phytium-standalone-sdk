@@ -51,18 +51,19 @@
 #endif
 #include "generic_timer.h"
 #include "interrupt.h"
-
+#include "cpu_info.h"
 #include "fgmac.h"
 #include "fgmac_hw.h"
 #include "fgmac_phy.h"
+#include "ethernetif.h"
 
 #ifdef CONFIG_FGMAC_PHY_AR803X
 #include "fgmac_ar803x.h"
 #endif
 
-/* Define those to better describe your network interface. */
-#define IFNAME0 's'
-#define IFNAME1 't'
+#if LWIP_IPV6
+#include "lwip/ethip6.h"
+#endif
 
 /**
  * Helper struct to hold private data used to operate your ethernet interface.
@@ -70,22 +71,15 @@
  * as it is already kept in the struct netif.
  * But this is only an example, anyway...
  */
-struct ethernetif {
-    struct eth_addr *ethaddr;
-    FGmac *ethctrl;
-};
 
-#define GMAC_RX_DESCNUM     16
-#define GMAC_TX_DESCNUM     16
+#define GMAC_RX_DESCNUM     CONFIG_GMAC_RX_DESCNUM
+#define GMAC_TX_DESCNUM     CONFIG_GMAC_TX_DESCNUM
 #define GMAC_MTU            1500
 static FGmac gmac;
-static FGmacPhy phy;
 static FGmacConfig gmac_config;
-static const u32 gmac_instance_id = GMAC_INSTANCE_0;
 static struct ethernetif netifctrl;
 
 /* align buf and descriptor by 128 */
-/** GMAC_MAX_PACKET_SIZE == FGmacConfig.max_packet_size **/
 static u8 tx_buf[GMAC_TX_DESCNUM * GMAC_MAX_PACKET_SIZE] __aligned(GMAC_DMA_MIN_ALIGN);
 static u8 rx_buf[GMAC_RX_DESCNUM * GMAC_MAX_PACKET_SIZE] __aligned(GMAC_DMA_MIN_ALIGN);
 static FGmacDmaDesc tx_desc[GMAC_TX_DESCNUM] __aligned(GMAC_DMA_MIN_ALIGN);
@@ -101,8 +95,9 @@ static void eth_ctrl_phy_status_checker(void *param)
 
     if (FGMAC_RGSMIIIS_LNKSTS_UP == (FGMAC_RGSMIIIS_LNKSTS & phy_status))
     {
+		FGmacPhyCfgInitialize(instance_p);
 		LWIP_DEBUGF(NETIF_DEBUG, ("link is up\r\n"));
-    }
+	}
     else
     {
 		LWIP_DEBUGF(NETIF_DEBUG, ("link is down\r\n"));
@@ -205,11 +200,19 @@ void eth_ctrl_status_checker(void *param)
     }
     else
     {
-		LWIP_DEBUGF(NETIF_DEBUG, ("link is down\r\n"));
+		LWIP_DEBUGF(NETIF_DEBUG, ("link is down--- \r\n"));
     }
 
-    (void)speed;
-    (void)duplex;
+}
+
+static void eth_link_trans_done_checker(void *param)
+{
+    FASSERT(param);
+    FGmac *instance_p = (FGmac *)param;
+
+    FGmacResumeDmaSend(instance_p->config.base_addr);
+
+    return;
 }
 
 static void eth_ctrl_setup_interrupt(FGmac *instance_p)
@@ -218,26 +221,33 @@ static void eth_ctrl_setup_interrupt(FGmac *instance_p)
     uintptr base_addr = config_p->base_addr;
     u32 irq_num = config_p->irq_num;
     u32 irq_priority = (0x8 << 4) + 4 * 16;
+	u32 cpu_id;
 
-    /* disable all gmac & dma intr */
-    FGmacSetInterruptMask(instance_p, FGMAC_CTRL_INTR, FGMAC_ISR_MASK_ALL_BITS, FALSE);
-    FGmacSetInterruptMask(instance_p, FGMAC_DMA_INTR, FGMAC_DMA_INTR_ENA_ALL_MASK, FALSE);
+    /* disable gmac & dma interrupts */
+    FGmacSetInterruptMask(instance_p, FGMAC_CTRL_INTR, FGMAC_ISR_MASK_ALL_BITS);
+    FGmacSetInterruptMask(instance_p, FGMAC_DMA_INTR, FGMAC_DMA_INTR_ENA_ALL_MASK);
 
     InterruptSetPriority(irq_num, irq_priority);
     InterruptInstall(irq_num, FGmacInterruptHandler, &gmac, "GMAC-IRQ");
 
-    /* register intr callback */
+	/*  set gmac interrupt to current core */
+	GetCpuId(&cpu_id);
+	InterruptSetTargetCpus(irq_num,cpu_id);
+
+	/* register intr callback */
     FGmacRegisterEvtHandler(instance_p, FGMAC_PHY_STATUS_EVT, eth_ctrl_phy_status_checker);
     FGmacRegisterEvtHandler(instance_p, FGMAC_DMA_ERR_EVT, eth_ctrl_dma_err_checker);
     FGmacRegisterEvtHandler(instance_p, FGMAC_LINK_STATUS_EVT, eth_ctrl_status_checker);
+	FGmacRegisterEvtHandler(instance_p, FGMAC_TX_COMPLETE_EVT, eth_link_trans_done_checker);
 
-    /* umask intr */
+    /* enable gmac & dma interrupts */
+    FGmacSetInterruptUmask(instance_p, FGMAC_CTRL_INTR, FGMAC_ISR_MASK_RSIM);
+    FGmacSetInterruptUmask(instance_p, FGMAC_DMA_INTR, 
+                            FGMAC_DMA_INTR_ENA_NIE | FGMAC_DMA_INTR_ENA_RIE | FGMAC_DMA_INTR_ENA_AIE );
+	
+	/* umask intr */
     InterruptUmask(irq_num);
-
-    /* enable some interrupts */
-    FGmacSetInterruptMask(instance_p, FGMAC_CTRL_INTR, FGMAC_ISR_MASK_RSIM, TRUE);
-    FGmacSetInterruptMask(instance_p, FGMAC_DMA_INTR,  FGMAC_DMA_INTR_ENA_ALL_MASK, TRUE);
-
+	
 	return;
 }
 
@@ -247,44 +257,58 @@ static void eth_ctrl_setup_interrupt(FGmac *instance_p)
  * @return {*}
  * @param {FGmac} *instance_p
  */
-static u32 eth_ctrl_init(FGmac *instance_p)
+static u32 eth_ctrl_init(FGmac *instance_p, FGmacMacAddr mac_addr, u32 id)
 {
 	LWIP_ASSERT("instance_p != NULL", (instance_p != NULL));
 	u32 ret = FGMAC_SUCCESS;
 	const FGmacConfig *def_config_p = NULL;
-	FGmacPhy *phy_p = &phy;
+	u32 reg_val = 0;
 
 	memset(instance_p, 0U, sizeof(FGmac));
-	def_config_p = FGmacLookupConfig(gmac_instance_id);
+	def_config_p = FGmacLookupConfig(id);
+	if(NULL == def_config_p)
 	LWIP_ERROR("eth_ctrl_init: init cfg failed\n", (NULL != def_config_p), return ERR_IF);
 
 	gmac_config = *def_config_p;
+
+	gmac_config.speed = FGMAC_PHY_SPEED_1000;
+    gmac_config.mdc_clk_hz = FGMAC_PHY_MII_ADDR_CR_250_300MHZ;
+    gmac_config.en_auto_negtiation = TRUE;
+    gmac_config.duplex_mode = FGMAC_PHY_MODE_FULLDUPLEX;
 
 	/* initialize gmac */
 	ret = FGmacCfgInitialize(instance_p, &gmac_config);
 	LWIP_ERROR("eth_ctrl_init: init gmac failed\n", (FGMAC_SUCCESS == ret), return ERR_IF);
 
-	/* initialize phy */
-	memset(phy_p, 0U, sizeof(FGmacPhy));
-	FGmacPhyLookupConfig(gmac_instance_id, phy_p);
-	ret = FGmacPhyCfgInitialize(phy_p);
-	LWIP_ERROR("eth_ctrl_init: init phy failed\n", (FGMAC_SUCCESS == ret), return ERR_IF);
+	FGmacSetMacAddr(instance_p->config.base_addr, mac_addr);
 
+	/* initialize phy */
+    ret = FGmacPhyCfgInitialize(instance_p);
+	LWIP_ERROR("eth_ctrl_init: init phy failed\n", (FGMAC_SUCCESS == ret), return ERR_IF);
+	
 	/* setup for ar803x */
 #ifdef CONFIG_FGMAC_PHY_AR803X
-	ret = FGmacAr803xDisableHibernate(phy_p);
+	ret = FGmacAr803xDisableHibernate(instance_p);
 	LWIP_ERROR("eth_ctrl_init: setup ar803x failed\n", (FGMAC_SUCCESS == ret), return ERR_IF);
+	FFmacAr803xRxClockDelayControl(instance_p,0);
+	FFmacAr803xRxClockDelayControl(instance_p,0);
 #endif
 
 	/* setup TX/RX DMA buffer */
-    ret = FGmacSetupTxDescRing(instance_p, &tx_desc[0], &tx_buf[0], 
-								 GMAC_MAX_PACKET_SIZE, GMAC_TX_DESCNUM);
+	ret = FGmacSetupTxDescRing(instance_p, &tx_desc[0], &tx_buf[0],
+							   GMAC_MAX_PACKET_SIZE, GMAC_TX_DESCNUM);
 	LWIP_ERROR("eth_ctrl_init: init tx dma failed\n", (FGMAC_SUCCESS == ret), return ERR_IF);
 
 	ret = FGmacSetupRxDescRing(instance_p, &rx_desc[0], &rx_buf[0], 
 								 GMAC_MAX_PACKET_SIZE, GMAC_RX_DESCNUM);
 	LWIP_ERROR("eth_ctrl_init: init rx dma failed\n", (FGMAC_SUCCESS == ret), return ERR_IF);
- 
+	
+	/* clear rgmii interrupt due to phy reset */
+  	reg_val = FGMAC_READ_REG32(instance_p->config.base_addr, FGMAC_MAC_PHY_STATUS);
+
+	/* stop gmac transfer, start before dhcp or ping start */
+	ret = FGmacStopTrans(instance_p);
+
 	eth_ctrl_setup_interrupt(instance_p);
 
 	return ret;
@@ -301,14 +325,16 @@ static void low_level_init(struct netif *netif)
 {
 	LWIP_ASSERT("netif != NULL", (netif != NULL));
 	u32 ret = FGMAC_SUCCESS;
-	struct ethernetif *eth = netif->state;
-	FGmac *instance_p = eth->ethctrl;
-	uintptr base_addr = instance_p->config.base_addr;
+	FGmac *instance_p = &gmac;
+
 	FGmacMacAddr mac_addr;
+	for(u8 i = 0; i<(sizeof(mac_addr)/sizeof(mac_addr[0])); i++)
+	{
+		mac_addr[i] = netif->hwaddr[i];
+	}
 
-	LWIP_ASSERT("eth != NULL", (eth != NULL));
+	ret = eth_ctrl_init(instance_p, mac_addr, (u32)(uintptr)netif->state);
 
-	ret = eth_ctrl_init(instance_p);
 	LWIP_ERROR("low_level_init: eth bsp init failed\n", (FGMAC_SUCCESS == ret), return);
 
 	netif->flags |= NETIF_FLAG_LINK_UP; //set link-status flag
@@ -318,30 +344,23 @@ static void low_level_init(struct netif *netif)
 	/* set MAC hardware address length */
 	netif->hwaddr_len = ETH_HWADDR_LEN;
 
+	uintptr base_addr = instance_p->config.base_addr;
+	
 	/* set MAC hardware address */
 	memset(mac_addr, 0, sizeof(mac_addr));
 	FGmacGetMacAddr(base_addr, mac_addr);
-	for(int i = 0; i<6; i++)
-		printf("base_addr = %p, mac_addr[%d]=%d\n", base_addr, i , mac_addr[i]);
-	netif->hwaddr[0] = mac_addr[0];
-	netif->hwaddr[1] = mac_addr[1];
-	netif->hwaddr[2] = mac_addr[2];
-	netif->hwaddr[3] = mac_addr[3];
-	netif->hwaddr[4] = mac_addr[4];
-	netif->hwaddr[5] = mac_addr[5];
 
 	/* maximum transfer unit */
 	netif->mtu = GMAC_MTU;
 
-/* Accept broadcast address and ARP traffic */
-/* don't set NETIF_FLAG_ETHARP if this device is not an ethernet one */
+	/* Accept broadcast address and ARP traffic */
+	/* don't set NETIF_FLAG_ETHARP if this device is not an ethernet one */
 #if LWIP_ARP
   	netif->flags |= NETIF_FLAG_BROADCAST | NETIF_FLAG_ETHARP | NETIF_FLAG_LINK_UP;
 #else
   	netif->flags |= NETIF_FLAG_BROADCAST;
 #endif /* LWIP_ARP */
 
-	ret = FGmacStartTrans(instance_p);
 	LWIP_ERROR("low_level_init: eth start failed\n", (FGMAC_SUCCESS == ret), return);
 
 #endif /* LWIP_ARP || LWIP_ETHERNET */
@@ -462,6 +481,7 @@ static err_t low_level_output(struct netif *netif, struct pbuf *p)
 		ret = ERR_IF;
 	}
 
+
 error:
 	/* 当发送下溢标志置位时，清除它并发出传输轮询请求以恢复传输 */
 	FGmacResmuDmaUnderflow(instance_p->config.base_addr);
@@ -476,6 +496,7 @@ static inline u32 get_dma_recv_len(u32 status)
 {
     return ((FGMAC_DMA_RDES0_FRAME_LEN_MASK & (status)) >> FGMAC_DMA_RDES0_FRAME_LEN_SHIFT);
 }
+
 
 /**
  * Should allocate a pbuf and transfer the bytes of the incoming
@@ -524,11 +545,10 @@ struct pbuf *low_level_input(struct netif *netif)
 	len = get_dma_recv_len(instance_p->rx_desc[buffer_idx].status);
 	buffer = (u8 *)(intptr)instance_p->rx_desc[buffer_idx].buf_addr;
 	LWIP_ASSERT("rx_desc->buf_addr != NULL", (buffer != NULL));
-
 	if (0 < len)
 	{
 		/* 从LwIP内存池中分配pbuf，存储数据 */
-		p = pbuf_alloc(PBUF_RAW, len, PBUF_POOL);   
+		p = pbuf_alloc(PBUF_RAW, len, PBUF_POOL);
 	}
 
 	if (NULL != p)
@@ -616,8 +636,6 @@ void ethernetif_input(struct netif *netif)
 	if (NULL == p)
 		return;
 
-	//LWIP_DEBUGF(NETIF_DEBUG, ("ethernetif_input: data input\n"));
-
 	/* 通过网卡中的input回调函数递交到上层 */
 	err = netif->input(p, netif);
 	if (ERR_OK != err)
@@ -630,12 +648,14 @@ void ethernetif_input(struct netif *netif)
 	return;
 }
 
+#if LWIP_IPV4
 static void arp_timer(void *arg)
 {
 	(void)arg;
 	etharp_tmr();
 	sys_timeout(ARP_TMR_INTERVAL, arp_timer, NULL);
 }
+#endif
 
 #if !LWIP_ARP
 /**
@@ -683,10 +703,7 @@ err_t ethernetif_init(struct netif *netif)
 	/* Initialize interface hostname */
   	netif->hostname = "lwip";
 #endif /* LWIP_NETIF_HOSTNAME */
-
-	netif->state = &netifctrl; // 通过state将ethernetif结构传递到上层
-  	netif->name[0] = IFNAME0;
-  	netif->name[1] = IFNAME1;
+	
 	/* We directly use etharp_output() here to save a function call.
 	* You can instead declare your own function an call etharp_output()
 	* from it if you have to do some checks before sending (e.g. if link
@@ -710,7 +727,11 @@ err_t ethernetif_init(struct netif *netif)
   	netif->linkoutput = low_level_output;
   	/* initialize the hardware */
 	netifctrl.ethctrl = &gmac;
+
 	low_level_init(netif);
+
+	netif->state = &netifctrl; // 通过state将ethernetif结构传递到上层
+
 	netifctrl.ethaddr = (struct eth_addr *) &(netif->hwaddr[0]);
 
 	return ERR_OK;
@@ -723,17 +744,6 @@ err_t ethernetif_init(struct netif *netif)
 * @retval Time
 */
 u32_t sys_jiffies(void)
-{
-	return GenericGetTick();
-}
-
-/**
-* @brief  Returns the current time in milliseconds
-*         when LWIP_TIMERS == 1 and NO_SYS == 1
-* @param  None
-* @retval Time
-*/
-u32_t sys_now(void)
 {
 	return GenericGetTick();
 }

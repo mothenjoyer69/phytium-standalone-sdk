@@ -81,10 +81,6 @@ struct mem_desc platform_mem_desc[] = {
      0xFFFFFFFF,
      0x80000000,
      DDR_MEM},
-    {0, //< QSPI
-     0x1FFFFFFF,
-     0,
-     DEVICE_MEM},
     {0x20000000, //<! LPC
      0x27FFFFFF,
      0x20000000,
@@ -118,7 +114,17 @@ const u32 platform_mem_desc_size = sizeof(platform_mem_desc) / sizeof(platform_m
 
 #endif
 
-u32 ArmGicCpuMaskToAffval(u32 *cpu_mask, u32 *cluster_id, u32 *target_list)
+/**
+ * @name: GetCpuMaskToAffval
+ * @msg:  Convert information in cpu_mask to cluster_ID and target_list  
+ * @param {u32} *cpu_mask is each bit of cpu_mask represents a selected CPU, for example, 0x3 represents core0 and CORE1 .
+ * @param {u32} *cluster_id is information about the cluster in which core resides ,format is
+ * |--------[bit31-24]-------[bit23-16]-------------[bit15-8]-----------[bit7-0]
+ * |--------Affinity level3-----Affinity level2-----Affinity level1-----Affinity level0   
+ * @param {u32} *target_list  is core mask in cluster
+ * @return {u32} 0 indicates that the conversion was not successful , 1 indicates that the conversion was successful
+ */
+u32 GetCpuMaskToAffval(u32 *cpu_mask, u32 *cluster_id, u32 *target_list)
 {
     if (*cpu_mask == 0)
     {

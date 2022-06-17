@@ -45,7 +45,7 @@ static u32 pwm_range = 200;
 static double pwm_duty = 0.6;
 static u32 pwm_delay_ms = 2;
 
-#define SYS_TICKINTR_PRIORITY  ((0x8 << 4) + 3 * 16)
+#define SYS_TICKINTR_PRIORITY  IRQ_PRIORITY_VALUE_11
 static inline void SetupSysTick(GenericTimerTickHandler tick_cb)
 {
     /* init system tick */

@@ -12,9 +12,9 @@
  *  
  * 
  * FilePath: fgmac_phy.h
- * Date: 2022-02-10 14:53:42
- * LastEditTime: 2022-02-18 08:31:30
- * Description:  This files is for 
+ * Date: 2022-04-06 14:46:52
+ * LastEditTime: 2022-04-06 14:46:58
+ * Description:  This file is for 
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
@@ -35,6 +35,7 @@ extern "C"
 #include "ft_types.h"
 #include "ft_assert.h"
 #include "kernel.h"
+#include "fgmac.h"
 
 /************************** Constant Definitions *****************************/
 #define FGMAC_PHY_MAX_NUM                         32U
@@ -54,6 +55,8 @@ extern "C"
 #define FGMAC_PHY_MII_MMD_CTRL_REG	                0x0d	/* MMD Access Control Register */
 #define FGMAC_PHY_MII_MMD_DATA_REG	                0x0e	/* MMD Access Data Register */
 #define FGMAC_PHY_MII_ESTATUS_REG		            0x0f	/* Extended Status             */
+#define FGMAC_PHY_MII_FUNC_CONTROL_REG	            0x10	/* Function control            */
+#define FGMAC_PHY_MII_PHY_SPECIAL_REG	            0x11	/* PHY-specific status         */
 #define FGMAC_PHY_MII_DCOUNTER_REG	                0x12	/* Disconnect counter          */
 #define FGMAC_PHY_MII_FCSCOUNTER_REG	            0x13	/* False carrier counter       */
 #define FGMAC_PHY_MII_NWAYTEST_REG	                0x14	/* N-way auto-neg test reg     */
@@ -137,6 +140,15 @@ extern "C"
                                         FGMAC_PHY_MII_ESTATUS_1000_TFULL | FGMAC_PHY_MII_ESTATUS_1000_THALF)           
 #define FGMAC_PHY_MII_ESTATUS_FULL_MASK  (FGMAC_PHY_MII_ESTATUS_1000_XFULL | FGMAC_PHY_MII_ESTATUS_1000_TFULL)
 
+
+#define FGMAC_PHY_SPECIFIC_STATUS_SPEED_MASK GENMASK(15, 14)
+
+#define FGMAC_PHY_SPECIFIC_STATUS_SPEED_1000M (2L << 14)
+#define FGMAC_PHY_SPECIFIC_STATUS_SPEED_100M (1L << 14)
+#define FGMAC_PHY_SPECIFIC_STATUS_SPEED_10M (0L << 14)
+
+#define FGMAC_PHY_SPECIFIC_STATUS_DUPLEX_MASK BIT(13)
+
 enum
 {
     FGMAC_PHY_AUTONEGOTIATION_DISABLE = 0,
@@ -176,27 +188,21 @@ enum
  * to a variable of this type is then passed to the driver API functions.
  */
 
-typedef struct
-{
-    uintptr         base_addr;           /* device base address (FGMAC) */
-    u32             is_ready;            /* fevice is initialized and ready */
-    u32             phy_addr;            /* phy ic addr e1 */
-    u32             mdc_clk_hz;          /* MDC clock access PHY. [1.0MHz ~2.5MHz] */
-    boolean         en_auto_negtiation;  /* auto-negotiation or not */
-    u32             speed;               /* sets the Ethernet speed: 10/100/1000 Mbps. */
-    u32             duplex_mode;         /* selects the MAC duplex mode: Half-Duplex or Full-Duplex mode */    
-} FGmacPhy; /* PHY Device instance */   
 
 /************************** Variable Definitions *****************************/
 
 /***************** Macros (Inline Functions) Definitions *********************/
 
 /************************** Function Prototypes ******************************/
-/* 获取FGMAC PHY默认配置参数 */
-void FGmacPhyLookupConfig(u32 gmac_instance_id, FGmacPhy *instance_p);
 
-/* 完成FGMAC PHY驱动实例的初始化，使之可以使用 */
-FError FGmacPhyCfgInitialize(FGmacPhy *instance_p);
+/* init phy device */
+FError FGmacPhyCfgInitialize(FGmac *instance_p);
+/* write phy register */
+FError FGmacWritePhyReg(FGmac *instance_p, u32 phy_address, u16 phy_reg, u16 phy_reg_val);
+/* read phy register */
+FError FGmacReadPhyReg(FGmac *instance_p, u32 phy_address, u16 phy_reg, u16 *phy_reg_val_p);
+
+FError FGmacPhyCfgDeInitialize(FGmac *instance_p);
 
 #ifdef __cplusplus
 }

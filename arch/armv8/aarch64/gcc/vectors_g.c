@@ -23,6 +23,10 @@
 
 #include "ft_types.h"
 
-volatile u8 fpu_context[528] ;
+
+extern u8 _fpu_stack_end[];
+
+
+volatile u8 *fpu_context = _fpu_stack_end ;
 volatile u8 *fpu_context_base ;
 volatile u8 fpu_status ;

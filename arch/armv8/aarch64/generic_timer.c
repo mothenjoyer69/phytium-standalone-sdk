@@ -33,7 +33,6 @@
 #ifdef CONFIG_USE_SYS_TICK
 #include "ft_assert.h"
 #include "interrupt.h"
-//#include "gicv3.h"
 
 static volatile u64 genericTick;
 #endif

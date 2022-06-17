@@ -41,7 +41,6 @@
 #define FGMAC_DEBUG(format, ...)   FT_DEBUG_PRINT_D(FGMAC_DEBUG_TAG, format, ##__VA_ARGS__)
 
 static FGmac gmac;
-static FGmacPhy phy;
 static FGmacConfig gmac_config;
 static const u32 gmac_instance_id = GMAC_INSTANCE_0;
 static boolean rx_data_flag = FALSE;
@@ -63,14 +62,15 @@ static void EthLinkPhyStatusChecker(void *param)
     uintptr base_addr = instance_p->config.base_addr;
 
     u32 phy_status = FGMAC_READ_REG32(base_addr, FGMAC_MAC_PHY_STATUS);
-
+    
     if (FGMAC_RGSMIIIS_LNKSTS_UP == (FGMAC_RGSMIIIS_LNKSTS & phy_status))
     {
-        FGMAC_INFO("link is up");
+        FGMAC_INFO("EthLinkPhyStatusChecker link is up");
+        FGmacPhyCfgInitialize(instance_p);
     }
     else
     {
-        FGMAC_INFO("link is down");
+        FGMAC_INFO("EthLinkPhyStatusChecker link is down");
     }
 
     return;
@@ -170,7 +170,7 @@ void EthLinkStatusChecker(void *param)
     }
     else
     {
-        FGMAC_INFO("link is down");
+        FGMAC_INFO("link is down---");
     }
 
     (void)speed;
@@ -208,11 +208,11 @@ static int EthLinkSetupInterrupt(void)
     FGmacConfig *config_p = &instance_p->config;
     uintptr base_addr = config_p->base_addr;
     u32 irq_num = config_p->irq_num;
-    u32 irq_priority = (0x8 << 4) + 4 * 16;
+    u32 irq_priority = IRQ_PRIORITY_VALUE_12;
 
-    /* disable all gmac & dma intr */
-    FGmacSetInterruptMask(instance_p, FGMAC_CTRL_INTR, FGMAC_ISR_MASK_ALL_BITS, FALSE);
-    FGmacSetInterruptMask(instance_p, FGMAC_DMA_INTR, FGMAC_DMA_INTR_ENA_ALL_MASK, FALSE);
+    /* disable gmac & dma interrupts */
+    FGmacSetInterruptMask(instance_p, FGMAC_CTRL_INTR, FGMAC_ISR_MASK_ALL_BITS);
+    FGmacSetInterruptMask(instance_p, FGMAC_DMA_INTR, FGMAC_DMA_INTR_ENA_ALL_MASK);
 
     InterruptSetPriority(irq_num, irq_priority);
     InterruptInstall(irq_num, FGmacInterruptHandler, &gmac, "GMAC-IRQ");
@@ -227,9 +227,9 @@ static int EthLinkSetupInterrupt(void)
     /* umask intr */
     InterruptUmask(irq_num);
 
-    /* enable some interrupts */
-    FGmacSetInterruptMask(instance_p, FGMAC_CTRL_INTR, FGMAC_ISR_MASK_RSIM, TRUE);
-    FGmacSetInterruptMask(instance_p, FGMAC_DMA_INTR,  FGMAC_DMA_INTR_ENA_ALL_MASK, TRUE);
+    /* enable gmac & dma interrupts */
+    FGmacSetInterruptUmask(instance_p, FGMAC_CTRL_INTR, FGMAC_ISR_MASK_RSIM);
+    FGmacSetInterruptUmask(instance_p, FGMAC_DMA_INTR,  FGMAC_DMA_INTR_ENA_ALL_MASK);
 
     FGMAC_INFO("gmac setup done");
     return 0;
@@ -250,6 +250,10 @@ int EthLinkRecvSetup(void)
 
     gmac_config = *def_config_p;
 
+    gmac_config.speed = FGMAC_PHY_SPEED_1000;
+    gmac_config.mdc_clk_hz = FGMAC_PHY_MII_ADDR_CR_250_300MHZ;
+    gmac_config.en_auto_negtiation = TRUE;
+    gmac_config.duplex_mode = FGMAC_PHY_MODE_FULLDUPLEX;
     /* initialize gmac */
     ret = FGmacCfgInitialize(&gmac, &gmac_config);
     if (FGMAC_SUCCESS != ret)
@@ -257,20 +261,14 @@ int EthLinkRecvSetup(void)
         FGMAC_ERROR("init gmac failed 0x%x", ret);
         return -1;
     }
-
-    /* initialize phy */
-    memset(&phy, 0, sizeof(phy));
-    FGmacPhyLookupConfig(gmac.config.instance_id, &phy);
-    ret = FGmacPhyCfgInitialize(&phy);
+    
+    ret = FGmacPhyCfgInitialize(&gmac);
     if (FGMAC_SUCCESS != ret)
     {
         FGMAC_ERROR("init phy failed");
         return -2;
     }
-
-    /* disable hibernate */
-
-
+    
     /* setup TX/RX DMA buffer */
     ret = FGmacSetupTxDescRing(&gmac, &tx_desc[0], &tx_buf[0], GMAC_MAX_PACKET_SIZE, FGMAC_TX_DESCNUM);
     if (FGMAC_SUCCESS != ret)
@@ -278,7 +276,7 @@ int EthLinkRecvSetup(void)
         FGMAC_ERROR("setup TX DMA ring failed");
         return -3;
     }
-
+    
     ret = FGmacSetupRxDescRing(&gmac, &rx_desc[0], &rx_buf[0], GMAC_MAX_PACKET_SIZE, FGMAC_RX_DESCNUM);
     if (FGMAC_SUCCESS != ret)
     {
@@ -291,7 +289,7 @@ int EthLinkRecvSetup(void)
         FGMAC_ERROR("setup interrupt failed");
         return -5;
     }
-
+    
     return 0;
 }
 
@@ -318,10 +316,10 @@ int EthLinkInput(void)
     length = (rx_desc_beg[buf_idx].status & FGMAC_DMA_RDES0_FRAME_LEN_MASK) 
                 >> FGMAC_DMA_RDES0_FRAME_LEN_SHIFT;
     rx_buf = (u8 *)(uintptr)rx_desc_beg[buf_idx].buf_addr;
-
+    
     /* display received frame */
     FtDumpHexByte(rx_buf, length);
-
+    
     /* return DMA to CPU */
     for (buf_idx = rx_ring->desc_buf_idx; buf_idx != rx_ring->desc_idx; FGMAC_DMA_INC_DESC(buf_idx, rx_ring->desc_max_num))
     {

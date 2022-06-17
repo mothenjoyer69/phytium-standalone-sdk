@@ -12,6 +12,6 @@ config ENABLE_FSDIO
     prompt "Use FSdio"
     default n
     depends on USE_SDMMC
-    depends on TARGET_E2000
+    depends on TARGET_E2000S || TARGET_E2000D || TARGET_E2000Q
     help
         Select FSdio driver component

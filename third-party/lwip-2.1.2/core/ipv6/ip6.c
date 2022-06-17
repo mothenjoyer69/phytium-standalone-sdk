@@ -708,6 +708,7 @@ err_t ip6_input(struct pbuf *p, struct netif *inp)
        list of configured netifs. */
     if (ip6_input_accept(inp))
     {
+           
       netif = inp;
     }
     else
@@ -1168,6 +1169,7 @@ options_done:
 #else  /* LWIP_RAW */
   {
 #endif /* LWIP_RAW */
+
     switch (*nexth)
     {
     case IP6_NEXTH_NONE:
@@ -1188,6 +1190,7 @@ options_done:
 #endif /* LWIP_TCP */
 #if LWIP_ICMP6
     case IP6_NEXTH_ICMP6:
+    
       icmp6_input(p, inp);
       break;
 #endif /* LWIP_ICMP */
@@ -1275,6 +1278,7 @@ err_t ip6_output_if(struct pbuf *p, const ip6_addr_t *src, const ip6_addr_t *des
       }
     }
   }
+  
   return ip6_output_if_src(p, src_used, dest, hl, tc, nexth, netif);
 }
 
@@ -1348,7 +1352,7 @@ err_t ip6_output_if_src(struct pbuf *p, const ip6_addr_t *src, const ip6_addr_t 
   }
 
   IP6_STATS_INC(ip6.xmit);
-
+  
   LWIP_DEBUGF(IP6_DEBUG, ("ip6_output_if: %c%c%" U16_F "\n", netif->name[0], netif->name[1], (u16_t)netif->num));
   ip6_debug_print(p);
 

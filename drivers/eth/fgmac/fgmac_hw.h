@@ -12,15 +12,14 @@
  *  
  * 
  * FilePath: fgmac_hw.h
- * Date: 2022-02-10 14:53:42
- * LastEditTime: 2022-02-18 08:31:56
- * Description:  This files is for 
+ * Date: 2022-04-06 14:46:52
+ * LastEditTime: 2022-04-06 14:46:58
+ * Description:  This file is for 
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
-
 
 #ifndef  DRIVERS_ETH_FGMAC_HW_H
 #define  DRIVERS_ETH_FGMAC_HW_H
@@ -121,8 +120,8 @@ extern "C"
 #define FGMAC_CONF_TC               BIT(24) /* 在 RGMII 中传输配置 */
 #define FGMAC_CONF_CST              BIT(25) /* 类型帧的 CRC 剥离 */
 
-#define FGMAC_CONF_INIT  (FGMAC_CONF_DO | FGMAC_CONF_JD | FGMAC_CONF_ACS | FGMAC_CONF_IPC | \
-                         FGMAC_CONF_BE | FGMAC_CONF_DUPLEX_MODE | FGMAC_CONF_WD | FGMAC_CONF_CST)
+/* 使能类型帧的CRC剥离、禁用看门狗WD、禁用Jabber JD、帧突发启用BE、不能自接收DO(全双工保留)*/
+#define FGMAC_CONF_INIT  (FGMAC_CONF_CST| FGMAC_CONF_WD| FGMAC_CONF_JD| FGMAC_CONF_BE| FGMAC_CONF_DO)
 
 /** @name FGMAC_FRAME_FILTER_OFFSET Register
  */
@@ -225,7 +224,7 @@ extern "C"
 #define FGMAC_ISR_MASK_PMTIM            BIT(3) /* PMT 中断屏蔽 */
 #define FGMAC_ISR_MASK_TIM              BIT(9) /* 时间戳中断屏蔽 */
 #define FGMAC_ISR_MASK_LPIIM            BIT(10) /* LPI 中断屏蔽 */
-#define FGMAC_ISR_MASK_ALL_BITS         GENMASK(31, 0)
+#define FGMAC_ISR_MASK_ALL_BITS         (GENMASK(3, 0) | GENMASK(10, 9))
 
 #define FGMAC_8BIT_ADDR                 GENMASK(7, 0)
 
@@ -359,7 +358,7 @@ enum
 #define FGMAC_DMA_STATUS_TPS                 BIT(1)         /* Transmit Process Stopped */
 #define FGMAC_DMA_STATUS_TI                  BIT(0)          /* Transmit Interrupt */
 
-#define FGMAC_DMA_STATUS_CLR_ABLE            GENMASK(16, 0)  /* BIT [16 : 0] write 1 to clear */
+#define FGMAC_DMA_STATUS_CLR_ABLE            (GENMASK(5, 0) | GENMASK(10, 7)| FGMAC_DMA_STATUS_FBI | FGMAC_DMA_STATUS_AIS)  /* BIT [16 : 0] write 1 to clear */
 
 /** @name FGMAC_DMA_OP_OFFSET Register
  */
@@ -414,7 +413,7 @@ enum
 #define FGMAC_DMA_INTR_ENA_ERE               BIT(14) /* Early Receive */
 #define FGMAC_DMA_INTR_ENA_AIE               BIT(15) /* Abnormal Summary */
 #define FGMAC_DMA_INTR_ENA_NIE               BIT(16) /* Normal Summary */
-#define FGMAC_DMA_INTR_ENA_ALL_MASK          GENMASK(16, 0)
+#define FGMAC_DMA_INTR_ENA_ALL_MASK          (GENMASK(10, 0) | GENMASK(16, 13))
 
 /** @name FGMAC_DMA_MISSED_FRAME_CNT_OFFSET Register
  */
@@ -544,6 +543,9 @@ FError FGmacSoftwareReset(uintptr base_addr, int timeout);
 FError FGmacFlushTxFifo(uintptr base_addr, int timeout);
 
 void FGmacStopDmaTrans(uintptr base_addr);
+
+/* wait fgmac mii not busy */
+FError FGmacPhyWaitBusBusy(uintptr base_addr, int timeout);
 
 #ifdef __cplusplus
 }

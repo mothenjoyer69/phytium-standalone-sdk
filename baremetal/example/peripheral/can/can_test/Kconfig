@@ -1,21 +1,12 @@
-#
-# For a description of the syntax of this configuration file,
-# see tools/kconfiglib/kconfig-language.txt.
-#
-
 mainmenu "Phytium Baremetal Configuration"
 
 menu "Project Configuration"
-	menu " Baremetal Configuration"
-		config TARGET_NAME
-			string "Build Target Name"
-			default "eth test"
-			help
-				Build Target name for the demo
-	endmenu
-	
 
-
+	config TARGET_NAME
+		string "Build Target Name"
+		default "baremetal"
+		help
+			Build Target name for the demo
 endmenu
 
 source "$(STANDALONE_SDK_ROOT)/Kconfig"

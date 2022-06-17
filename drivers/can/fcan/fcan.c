@@ -1,0 +1,813 @@
+/*
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
+ * 
+ * FilePath: fcan.c
+ * Date: 2021-04-29 10:21:53
+ * LastEditTime: 2022-02-18 08:29:20
+ * Description:  This files is for 
+ * 
+ * Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
+ */
+
+#include "string.h"
+#include <limits.h>
+#include <stdlib.h>
+#include "kernel.h"
+#include "fcan.h"
+#include "fcan_hw.h"
+#include "ft_assert.h"
+#include "ft_debug.h"
+#include "swap.h"
+#include "parameters.h"
+
+
+#define FT_CAN_DEBUG_TAG "FT_CAN"
+#define FCAN_DEBUG(format, ...) FT_DEBUG_PRINT_D(FT_CAN_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FCAN_INFO(format, ...) FT_DEBUG_PRINT_I(FT_CAN_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FCAN_WARN(format, ...) FT_DEBUG_PRINT_W(FT_CAN_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FCAN_ERROR(format, ...) FT_DEBUG_PRINT_E(FT_CAN_DEBUG_TAG, format, ##__VA_ARGS__)
+
+typedef struct
+{
+    u32 tseg1_min; /* Time segement 1 = prop_seg + phase_seg1 */
+    u32 tseg1_max;
+    u32 tseg2_min; /* Time segement 2 = phase_seg2 */
+    u32 tseg2_max;
+    u32 sjw_max; /* Synchronisation jump width */
+    u32 brp_min; /* Bit-rate prescaler */
+    u32 brp_max;
+    u32 brp_inc;
+} FCanBittimingConst;
+
+/* 仲裁段速率默认值 */
+static const FCanBittimingConst FCanArbBitConst =
+    {
+        .tseg1_min = FCAN_ARB_TSEG1_MIN, /* Time segement 1 = prop_seg + phase_seg1 */
+        .tseg1_max = FCAN_ARB_TSEG1_MAX,
+        .tseg2_min = FCAN_ARB_TSEG2_MIN, /* Time segement 2 = phase_seg2 */
+        .tseg2_max = FCAN_ARB_TSEG2_MAX,
+        .sjw_max = FCAN_ARB_SJW_MAX, /* Synchronisation jump width */
+        .brp_min = FCAN_ARB_BRP_MIN, /* Bit-rate prescaler */
+        .brp_max = FCAN_ARB_BRP_MAX,
+        .brp_inc = FCAN_ARB_BRP_INC,
+};
+
+/* 数据段速率默认值 */
+static const FCanBittimingConst FCanDataBitConst =
+    {
+        .tseg1_min = FCAN_DATA_TSEG1_MIN, /* Time segement 1 = prop_seg + phase_seg1 */
+        .tseg1_max = FCAN_DATA_TSEG1_MAX,
+        .tseg2_min = FCAN_DATA_TSEG2_MIN, /* Time segement 2 = phase_seg2 */
+        .tseg2_max = FCAN_DATA_TSEG2_MAX,
+        .sjw_max = FCAN_DATA_SJW_MAX, /* Synchronisation jump width */
+        .brp_min = FCAN_DATA_BRP_MIN, /* Bit-rate prescaler */
+        .brp_max = FCAN_DATA_BRP_MAX,
+        .brp_inc = FCAN_DATA_BRP_INC,
+};
+
+/* calculate the can sample point */
+static s32 FCanUpdateSamplePoint(const FCanBittimingConst *btc,
+                                 u32 sample_point_nominal, u32 tseg,
+                                 u32 *tseg1_ptr, u32 *tseg2_ptr,
+                                 u32 *sample_point_error_ptr)
+{
+    u32 sample_point_error, best_sample_point_error = UINT_MAX;
+    u32 sample_point, best_sample_point = 0;
+    u32 tseg1, tseg2;
+    s32 i;
+
+    for (i = 0; i <= 1; i++)
+    {
+        tseg2 = tseg + CAN_CALC_SYNC_SEG - (sample_point_nominal * (tseg + CAN_CALC_SYNC_SEG)) / 1000 - i;
+        tseg2 = clamp(tseg2, btc->tseg2_min, btc->tseg2_max);
+        tseg1 = tseg - tseg2;
+        if (tseg1 > btc->tseg1_max)
+        {
+            tseg1 = btc->tseg1_max;
+            tseg2 = tseg - tseg1;
+        }
+
+        sample_point = 1000 * (tseg + CAN_CALC_SYNC_SEG - tseg2) / (tseg + CAN_CALC_SYNC_SEG);
+        sample_point_error = abs(sample_point_nominal - sample_point);
+
+        if ((sample_point <= sample_point_nominal) && (sample_point_error < best_sample_point_error))
+        {
+            best_sample_point = sample_point;
+            best_sample_point_error = sample_point_error;
+            *tseg1_ptr = tseg1;
+            *tseg2_ptr = tseg2;
+        }
+    }
+
+    if (sample_point_error_ptr)
+        *sample_point_error_ptr = best_sample_point_error;
+
+    return best_sample_point;
+}
+
+/**
+ * @name: FCanCalcBittiming
+ * @msg:  This routine calculate Bit timing  
+ * @param {structFCanBittiming} *bt_p is is a structure that contains the CAN baud rate configuration parameter , The user needs to fill in the baudrate first 
+ * @param {u32} target_segment, specifies which target is to be selected. followed by FCAN_CALC_DATA_TIMING or FCAN_CALC_ARB_TIMING
+ * @return err code information, FCAN_SUCCESS indicates success，others indicates failed
+ */
+static FError FCanCalcBittiming(FCanBaudrateConfig *bt_p, u32 target_baudrate, u32 target_segment)
+{
+    u32 baudrate;       /* current baudrate */
+    u32 baudrate_error; /* difference between current and nominal value */
+    u32 best_baudrate_error = UINT_MAX;
+    u32 sample_point_error; /* difference between current and nominal value */
+    u32 best_sample_point_error = UINT_MAX;
+    u32 sample_point_nominal; /* nominal sample point */
+    u32 best_tseg = 0;        /* current best value for tseg */
+    u32 best_brp = 0;         /* current best value for brp */
+    u32 brp, tsegall, tseg, tseg1 = 0, tseg2 = 0;
+    u64 v64;
+
+    const FCanBittimingConst *btc;
+    FCanBaudrateConfig *bt = bt_p;
+    FASSERT(bt_p != NULL);
+    FASSERT(target_segment < FCAN_SEGMENT_TYPE_NUM);
+
+    if (target_segment == FCAN_DATA_SEGMENT)
+    {
+        btc = &FCanDataBitConst;
+    }
+    else
+    {
+        btc = &FCanArbBitConst;
+    }
+    
+    if (target_baudrate > 800000)
+        sample_point_nominal = 750;
+    else if (target_baudrate > 500000)
+        sample_point_nominal = 800;
+    else
+        sample_point_nominal = 875;
+
+    for (tseg = (btc->tseg1_max + btc->tseg2_max) * 2 + 1;
+         tseg >= (btc->tseg1_min + btc->tseg2_min) * 2; tseg--)
+    {
+        tsegall = CAN_CALC_SYNC_SEG + tseg / 2;
+
+        /* Compute all possible tseg choices (tseg=tseg1+tseg2) */
+        brp = FCAN_REF_CLOCK / (tsegall * target_baudrate) + tseg % 2;
+
+        /* choose brp step which is possible in system */
+        brp = (brp / btc->brp_inc) * btc->brp_inc;
+
+        if ((brp < btc->brp_min) || (brp > btc->brp_max))
+            continue;
+
+        baudrate = FCAN_REF_CLOCK / (brp * tsegall);
+        baudrate_error = abs(target_baudrate - baudrate);
+
+        /* tseg brp biterror */
+        if (baudrate_error > best_baudrate_error)
+            continue;
+
+        /* reset sample point error if we have a better baudrate */
+        if (baudrate_error < best_baudrate_error)
+            best_sample_point_error = UINT_MAX;
+
+        FCanUpdateSamplePoint(btc, sample_point_nominal, tseg / 2, &tseg1, &tseg2, &sample_point_error);
+
+        if (sample_point_error > best_sample_point_error)
+            continue;
+
+        best_sample_point_error = sample_point_error;
+        best_baudrate_error = baudrate_error;
+        best_tseg = tseg / 2;
+        best_brp = brp;
+       
+        if (baudrate_error == 0 && sample_point_error == 0)
+            break;
+    }
+
+    if (best_baudrate_error)
+    {
+        /* Error in one-tenth of a percent */
+        v64 = (u64)best_baudrate_error * 1000;
+        do_div(v64, target_baudrate);
+        baudrate_error = (u32)v64;
+        if (baudrate_error > CAN_CALC_MAX_ERROR)
+        {
+            FCAN_ERROR("baudrate error");
+            return FCAN_FAILURE;
+        }
+    }
+
+    /* real sample point */
+    FCanUpdateSamplePoint(btc, sample_point_nominal, best_tseg,
+                                             &tseg1, &tseg2, NULL);                             
+    FCAN_DEBUG("tseg1=%d, tseg2=%d, sample_point_nominal=%d", tseg1, tseg2, sample_point_nominal);
+    
+    bt->prop_seg = tseg1 / 2;
+    bt->phase_seg1 = tseg1 - bt->prop_seg;
+    bt->phase_seg2 = tseg2;
+
+    /* check for sjw user settings */
+    if (!bt->sjw || !btc->sjw_max)
+    {
+        bt->sjw = 1;
+    }
+    else
+    {
+        /* bt->sjw is at least 1 -> sanitize upper bound to sjw_max */
+        if (bt->sjw > btc->sjw_max)
+            bt->sjw = btc->sjw_max;
+        /* bt->sjw must not be higher than tseg2 */
+        if (tseg2 < bt->sjw)
+            bt->sjw = tseg2;
+    }
+
+    bt->brp = best_brp;
+
+    /* real baudrate */
+    if(target_baudrate != FCAN_REF_CLOCK / (bt->brp * (CAN_CALC_SYNC_SEG + tseg1 + tseg2)))
+    {
+        FCAN_ERROR("target baudrate calculate timing failed");
+        return FCAN_FAILURE;
+    }
+
+    FCAN_DEBUG("bt->prop_seg=%d, bt->phase_seg1=%d, bt->phase_seg2=%d, bt->sjw=%d, bt->brp=%d", 
+        bt->prop_seg, bt->phase_seg1, bt->phase_seg2, bt->sjw, bt->brp);
+
+    return FCAN_SUCCESS;
+}
+
+/**
+ * @name: FCanReset
+ * @msg: reset a specific can instance
+ * @param {FCanCtrl} *pctrl, instance of FCan controller
+ * @return {*}
+ */
+void FCanReset(FCanCtrl *instance_p)
+{
+    u32 reg_value;
+    FCanConfig *config_p;
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    config_p = &instance_p->config;
+
+    reg_value = FCAN_READREG(config_p->base_address, FCAN_CTRL_OFFSET);
+    if (reg_value & FCAN_CTRL_XFER_MASK)
+    {
+        FCAN_ERROR("FT can is not in configration mode\n");
+        return;
+    }
+
+    /* reset can */
+    FCAN_WRITEREG(config_p->base_address, FCAN_CTRL_OFFSET, FCAN_CTRL_RST_MASK);
+
+    /* Identifier mask enable */
+    FCAN_SETBIT(config_p->base_address, FCAN_CTRL_OFFSET, FCAN_CTRL_AIME_MASK);
+    FCAN_WRITEREG(config_p->base_address, FCAN_ACC_ID0_MASK_OFFSET, FCAN_ACC_IDN_MASK);
+    FCAN_WRITEREG(config_p->base_address, FCAN_ACC_ID1_MASK_OFFSET, FCAN_ACC_IDN_MASK);
+    FCAN_WRITEREG(config_p->base_address, FCAN_ACC_ID2_MASK_OFFSET, FCAN_ACC_IDN_MASK);
+    FCAN_WRITEREG(config_p->base_address, FCAN_ACC_ID3_MASK_OFFSET, FCAN_ACC_IDN_MASK);
+
+    FCAN_CLEARBIT(config_p->base_address, FCAN_CTRL_OFFSET, FCAN_CTRL_RST_MASK);
+
+    /* Enable interrupts, tx over, rx over, rx full */
+    FCAN_WRITEREG(config_p->base_address, FCAN_INTR_OFFSET, 
+                    FCAN_INTR_TEIE_MASK | FCAN_INTR_REIE_MASK | FCAN_INTR_RFIE_MASK);
+
+    /* canfd config  */
+    if (instance_p->variable_config.use_canfd)
+    {
+        FCAN_DEBUG("can fd is go to \r\n");
+        FCAN_SETBIT(config_p->base_address, FCAN_CTRL_OFFSET, FCAN_CTRL_FDCRC_MASK | FCAN_CTRL_IOF_MASK);
+    }
+}
+
+/**
+ * @name: FCanDeInitialize
+ * @msg: Deinitializes a specific can instance
+ * @param {FCanCtrl} *pctrl, instance of FCan controller
+ * @return {*}
+ */
+void FCanDeInitialize(FCanCtrl *instance_p)
+{
+	FASSERT(instance_p);
+	instance_p->is_ready = 0;
+	memset(instance_p, 0, sizeof(*instance_p));
+	return;
+}
+
+/**
+ * @name: FCanCfgInitialize
+ * @msg:  Initializes a specific instance such that it is ready to be used.
+ * @param {FCanCtrl} *instance_p, instance of FCanCtrl controller
+ * @param {FCanConfig} *input_config_p, configuration parameters of FCanCtrl
+ * @return err code information, FCAN_SUCCESS indicates success，others indicates failed
+ */
+FError FCanCfgInitialize(FCanCtrl *instance_p, const FCanConfig *input_config_p)
+{
+    FASSERT(instance_p != NULL);
+    FASSERT(input_config_p != NULL);
+
+	FError ret = FCAN_SUCCESS;
+	/*
+	* If the device is started, disallow the initialize and return a Status
+	* indicating it is started.  This allows the user to de-initialize the device
+	* and reinitialize, but prevents a user from inadvertently
+	* initializing.
+	*/
+	if (FT_COMPONENT_IS_READY == instance_p->is_ready)
+	{
+		FCAN_WARN("device is already initialized!!!");
+	}
+
+    /*Set default values and configuration data */	
+	FCanDeInitialize(instance_p);
+
+	instance_p->config = *input_config_p;
+
+	instance_p->is_ready = FT_COMPONENT_IS_READY;
+
+    FCanReset(instance_p);
+
+    return ret;
+}
+
+/**
+ * @name: FCanErrorCntRead
+ * @msg: read can error count, include send and receive.
+ * @param {FCanCtrl} *instance_p, pointer to a FCanCtrl structure that contains
+ *                the configuration information for the specified can module.
+ * @param {u32} *txerr, pointer to can send error count value.
+ * @param {u32} *rxerr, pointer to can recv error count value.
+ * @return err code information, FCAN_SUCCESS indicates success，others indicates failed.
+ */
+FError FCanErrorCntRead(FCanCtrl *instance_p, u32 *txerr, u32 *rxerr)
+{
+    FCanConfig *config_p;
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    config_p = &instance_p->config;
+
+    *rxerr = FCAN_READREG(config_p->base_address, FCAN_ERR_CNT_OFFSET) & FCAN_ERR_CNT_RFN_MASK;
+    *txerr = (FCAN_READREG(config_p->base_address, FCAN_ERR_CNT_OFFSET) & FCAN_ERR_CNT_TFN_MASK) >> FCAN_ERR_CNT_TFN_SHIFT;
+
+    return FCAN_SUCCESS;
+}
+
+/**
+ * @name: FCanRecv
+ * @msg: receive can message by specific can instance.
+ * @param {FCanCtrl} *instance_p, pointer to a FCanCtrl structure that contains
+ *                the configuration information for the specific can module.
+ * @param {FCanFrame} *frame_p, can message receive struct.
+ * @return err code information, FCAN_SUCCESS indicates success，others indicates failed.
+ */
+FError FCanRecv(FCanCtrl *instance_p, FCanFrame *frame_p)
+{
+    FCanConfig *config_p;
+    u32 canid;
+    u32 dlc;
+
+    int i = 0, j = 0;
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(frame_p != NULL);
+    config_p = &instance_p->config;
+
+    /* Read a frame from Phytium CAN */
+    canid = FCAN_READREG(config_p->base_address, FCAN_RX_FIFO_OFFSET);
+    /* if canid is big-endian ,use swap change to little-endian */
+    canid = be32_to_cpu(canid);
+
+    FCAN_DEBUG("FCanRecv canid = %#x\n", canid);
+
+    /* identifier extension */
+    if (canid & FCAN_IDR_IDE_MASK)
+    {
+        dlc = FCAN_READREG(config_p->base_address, FCAN_RX_FIFO_OFFSET);
+        dlc = be32_to_cpu(dlc);
+        FCAN_DEBUG("FCanRecv dlc = %#x\n", dlc);
+
+        if (dlc & FTCANFD_ID2_FDL_MASK)
+        {
+            if (dlc & FTCANFD_ID2_BRS_MASK)
+            {
+                frame_p->flags |= CANFD_BRS;
+            }
+
+            if (dlc & FTCANFD_ID2_ESI_MASK)
+            {
+                frame_p->flags |= CANFD_ESI;
+            }
+            dlc = ((dlc & FTCANFD_ID2_EDLC_MASK) >> FCANFD_IDR_GET_EDLC_SHIFT);
+        }
+        else
+        {
+            dlc = ((dlc & FCAN_IDR_EDLC_MASK) >> FCAN_IDR_EDLC_SHIFT);
+        }
+
+        frame_p->canid = (canid & FCAN_IDR_ID1_MASK) >> 3;
+        frame_p->canid |= (canid & FCAN_IDR_ID2_MASK) >> FCAN_IDR_ID2_SHIFT;
+        frame_p->canid |= CAN_EFF_FLAG;
+
+        if (canid & FCAN_IDR_RTR_MASK)
+        {
+            frame_p->canid |= CAN_RTR_FLAG;
+        }
+    }
+    else
+    {
+        if (canid & FTCANFD_ID1_FDL_MASK)
+        {
+            if (canid & FTCANFD_ID1_BRS_MASK)
+            {
+                frame_p->flags |= CANFD_BRS;
+            }
+
+            if (canid & FTCANFD_ID1_ESI_MASK)
+            {
+                frame_p->flags |= CANFD_ESI;
+            }
+            dlc = ((canid & FTCANFD_ID1_SDLC_MASK) >> FCANFD_IDR1_SDLC_SHIFT);
+        }
+        else
+        {
+            dlc = ((canid & FCAN_IDR_DLC_MASK) >> FCAN_IDR_SDLC_SHIFT);
+        }
+
+        /* The received frame is a standard format frame */
+        frame_p->canid = (canid & FCAN_IDR_ID1_MASK) >> FCAN_IDR_ID1_SHIFT;
+        if (canid & FCAN_IDR_SRR_MASK)
+        {
+            frame_p->canid |= CAN_RTR_FLAG;
+        }
+    }
+
+    frame_p->candlc = (dlc > sizeof(frame_p->data)) ? sizeof(frame_p->data) : dlc;
+
+    if (!(frame_p->canid & CAN_RTR_FLAG))
+    {
+        j = 0;
+        for (i = frame_p->candlc; i > 0; i -= 4)
+        {
+            *(u32 *)(frame_p->data + j) = FCAN_READREG(config_p->base_address, FCAN_RX_FIFO_OFFSET);
+            j += 4;
+        }
+
+        if (i > 0)
+        {
+            *(u32 *)(frame_p->data + j) = FCAN_READREG(config_p->base_address, FCAN_RX_FIFO_OFFSET);
+        }
+    }
+
+    return FCAN_SUCCESS;
+}
+
+/**
+ * @name: FCanSend
+ * @msg: send can message by specific can instance.
+ * @param {FCanCtrl} *instance_p, pointer to a FCanCtrl structure that contains
+ *                the configuration information for the specific can module.
+ * @param {FCanFrame} *frame_p, can message send struct.
+ * @return err code information, FCAN_SUCCESS indicates success，others indicates failed.
+ */
+FError FCanSend(FCanCtrl *instance_p, FCanFrame *frame_p)
+{
+    u32 id, dlc;
+    FCanConfig *config_p;
+    int i = 0, j = 0;
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    config_p = &instance_p->config;
+
+    if (frame_p->canid & CAN_EFF_FLAG)
+    {
+        /* Extended CAN id format */
+        id = ((frame_p->canid & CAN_EFF_MASK) << FCAN_IDR_ID2_SHIFT) &
+             FCAN_IDR_ID2_MASK;
+        id |= (((frame_p->canid & CAN_EFF_MASK) >>
+                (CAN_EFF_ID_BITS - CAN_SFF_ID_BITS))
+               << FCAN_IDR_ID1_SHIFT) &
+              FCAN_IDR_ID1_MASK;
+
+        /* The substibute remote TX request bit should be "1"
+		 * for extended frames as in the Phytium CAN datasheet
+		 */
+        id |= FCAN_IDR_IDE_MASK | FCAN_IDR_SRR_MASK;
+        if (frame_p->canid & CAN_RTR_FLAG)
+        {
+            id |= FCAN_IDR_RTR_MASK;
+        }
+
+        if (instance_p->variable_config.use_canfd)
+        {
+            dlc = (u32)frame_p->candlc << FCANFD_IDR_EDLC_SHIFT;
+            dlc |= FTCANFD_ID2_FDL_MASK;
+            if (frame_p->flags & CANFD_BRS)
+            {
+                dlc |= FTCANFD_ID2_BRS_MASK;
+            }
+
+            if (frame_p->flags & CANFD_ESI)
+            {
+                dlc |= FTCANFD_ID2_ESI_MASK;
+            }
+        }
+        else
+        {
+            dlc = (u32)frame_p->candlc << FCAN_IDR_EDLC_SHIFT;
+        }
+
+        FCAN_DEBUG("FCanSend id = %#x\n", id);
+        FCAN_DEBUG("FCanSend dlc = %#x\n", dlc);
+        FCAN_WRITEREG(config_p->base_address, FCAN_TX_FIFO_OFFSET, be32_to_cpu(id));
+        FCAN_WRITEREG(config_p->base_address, FCAN_TX_FIFO_OFFSET, be32_to_cpu(dlc));
+    }
+    else
+    {
+        /* Standard CAN id format */
+        id = ((frame_p->canid & CAN_SFF_MASK) << FCAN_IDR_ID1_SHIFT) &
+             FCAN_IDR_ID1_MASK;
+
+        if (frame_p->canid & CAN_RTR_FLAG)
+            id |= FCAN_IDR_SRR_MASK;
+
+        if (instance_p->variable_config.use_canfd)
+        {
+            dlc = ((frame_p->candlc << FCANFD_IDR1_SDLC_SHIFT) | FTCANFD_IDR_PAD_MASK);
+
+            dlc |= FTCANFD_ID1_FDL_MASK;
+
+            if (frame_p->flags & CANFD_BRS)
+            {
+                dlc |= FTCANFD_ID1_BRS_MASK;
+            }
+
+            if (frame_p->flags & CANFD_ESI)
+            {
+                dlc |= FTCANFD_ID1_ESI_MASK;
+            }
+        }
+        else
+        {
+            dlc = ((frame_p->candlc << FCAN_IDR_SDLC_SHIFT) | FCAN_IDR_PAD_MASK);
+        }
+
+        id |= dlc;
+        FCAN_DEBUG("FCanSend id= %#x, be32_to_cpu(id)=%#x\n", id, be32_to_cpu(id));
+        FCAN_WRITEREG(config_p->base_address, FCAN_TX_FIFO_OFFSET, be32_to_cpu(id));
+    }
+
+    if (!(frame_p->canid & CAN_RTR_FLAG))
+    {
+        j = 0;
+        for (i = frame_p->candlc; i > 0; i -= 4)
+        {
+            FCAN_WRITEREG(config_p->base_address, FCAN_TX_FIFO_OFFSET, *(u32 *)(frame_p->data + j));
+            j += 4;
+        }
+
+        if (i > 0)
+        {
+            FCAN_WRITEREG(config_p->base_address, FCAN_TX_FIFO_OFFSET, *(u32 *)(frame_p->data + j));
+        }
+    }
+
+    /* triggers tranmission */
+    FCAN_CLEARBIT(config_p->base_address, FCAN_CTRL_OFFSET, FCAN_CTRL_XFER_MASK);
+    FCAN_SETBIT(config_p->base_address, FCAN_CTRL_OFFSET, FCAN_CTRL_TXREQ_MASK | FCAN_CTRL_XFER_MASK);
+
+    return FCAN_SUCCESS;
+}
+
+/**
+ * @name: FCan_SetTiming
+ * @msg:  This routine sets Bit time
+ * @param {FCanCtrl} *instance_p is a pointer to the FCanCtrl instance.
+ * @inout param: 
+ * @out param: 
+ * @return {*}
+ */
+static FError FCanSetTiming(FCanCtrl *instance_p, FCanBaudrateConfig *bittiming_p, u32 target_segment)
+{
+    u32 reg_val = 0;
+    FCanConfig *config_p;
+    u32 transfer_enable;
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(target_segment < FCAN_SEGMENT_TYPE_NUM);
+    config_p = &instance_p->config;
+
+    FASSERT(bittiming_p->brp != 0);
+    FASSERT(bittiming_p->prop_seg != 0);
+    FASSERT(bittiming_p->phase_seg1 != 0);
+    FASSERT(bittiming_p->phase_seg2 != 0);
+
+    FCAN_DEBUG("brp=%d, prop_seg=%d, phase_seg1=%d, phase_seg2=%d, sjw=%d", 
+                bittiming_p->brp, bittiming_p->prop_seg, bittiming_p->phase_seg1, 
+                bittiming_p->phase_seg2, bittiming_p->sjw);
+
+    /* Setting Baud Rate prescalar value in BRPR Register */
+    reg_val = (bittiming_p->brp - 1) << 16;
+    reg_val |= (bittiming_p->prop_seg - 1) << 2;
+    reg_val |= (bittiming_p->phase_seg1 - 1) << 5;
+    reg_val |= (bittiming_p->phase_seg2 - 1) << 8;
+    reg_val |= (bittiming_p->sjw - 1);
+
+    transfer_enable = (FCAN_READREG(config_p->base_address, FCAN_CTRL_OFFSET) & FCAN_CTRL_XFER_MASK);
+    if (transfer_enable)
+    {
+        FCAN_CLEARBIT(config_p->base_address, FCAN_CTRL_OFFSET, FCAN_CTRL_XFER_MASK);
+    }
+
+    if (reg_val)
+    {
+        if(target_segment == FCAN_DATA_SEGMENT)
+            FCAN_WRITEREG(config_p->base_address, FCAN_DAT_RATE_CTRL_OFFSET, reg_val);
+        else
+            FCAN_WRITEREG(config_p->base_address, FCAN_ARB_RATE_CTRL_OFFSET, reg_val);
+    }
+    else
+    {
+        FCAN_ERROR("FCanSetTiming reg_val failed");
+        return FCAN_FAILURE;
+    }
+
+    FCAN_SETBIT(config_p->base_address, FCAN_CTRL_OFFSET, FCAN_CTRL_TXREQ_MASK | FCAN_CTRL_XFER_MASK);
+
+    return FCAN_SUCCESS;
+}
+
+/**
+ * @name: FCanBaudrateSet
+ * @msg:  Set the fcan baudrate by FCanBaudrateConfig parameters.
+ * @param {FCanCtrl} *instance_p, instance of FCanCtrl controller
+ * @param {FCanBaudrateConfig} *baudrate_arb_p, parameters of arbitration or data segment baudrate
+ * @param {FCanSegmentType} *baudrate_data_p, parameters of data segment baudrate
+ * @return err code information, FQSPI_SUCCESS indicates success，others indicates failed
+ * @note this function is to set arb and data segment baudrate, according to the prop_seg, 
+ * phase_seg1, phase_seg2 ,brp and sjw parameters, users can use this function to set can baudrate. 
+ * A formula to calculate baudrate is:
+ * baudrate = FCAN_REF_CLOCK/(brp*(sjw+prop_seg+phase_seg1++phase_seg2))
+ * sample point = (sjw+prop_seg+phase_seg1)/(sjw+prop_seg+phase_seg1++phase_seg2)
+ * Recommended sample point : 
+ * 75.0% : baudrate > 800000
+ * 80.0% : baudrate > 500000
+ * 87.5% : baudrate <= 500000
+ */
+FError FCanBaudrateSet(FCanCtrl *instance_p, u32 target_baudrate, 
+                         FCanBaudrateConfig *baudrate_p, FCanSegmentType target_segment)
+{
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(target_segment < FCAN_SEGMENT_TYPE_NUM);
+    FASSERT(target_baudrate >= FCAN_BAUDRATE_50K);
+    FASSERT(target_baudrate <= FCAN_BAUDRATE_1000K);
+    FError ret = FCAN_SUCCESS;
+
+    if(baudrate_p == NULL)
+    {
+        FCanBaudrateConfig timing_config;
+        memset(&timing_config, 0, sizeof(timing_config));
+
+        ret = FCanCalcBittiming(&timing_config, target_baudrate, target_segment);
+        if(ret != FCAN_SUCCESS)
+        {
+            FCAN_ERROR("FCanCalcBittiming %d failed", target_segment);
+            return FCAN_FAILURE;
+        }
+
+        ret = FCanSetTiming(instance_p, &timing_config, target_segment);
+        if(ret != FCAN_SUCCESS)
+        {
+            FCAN_ERROR("FCanSetTiming %d failed", target_segment);
+            return FCAN_FAILURE;
+        }
+    }
+    else
+    {
+        ret = FCanSetTiming(instance_p, baudrate_p, target_segment);
+        if(ret != FCAN_SUCCESS)
+        {
+            FCAN_ERROR("FCanSetTiming failed");
+            return FCAN_FAILURE;
+        }
+    }
+    
+    return ret;
+}
+
+/**
+ * @name: FCanDisable
+ * @msg: Disable the specific can instance.
+ * @param {FCanCtrl} *instance_p, pointer to a FCanCtrl structure that contains
+ *                the configuration information for the specific can module.
+ * @return 
+ */
+void FCanDisable(FCanCtrl *instance_p)
+{
+    FCanConfig *config_p;
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    config_p = &instance_p->config;
+
+    FCAN_CLEARBIT(config_p->base_address, FCAN_CTRL_OFFSET, FCAN_CTRL_XFER_MASK | FCAN_CTRL_TXREQ_MASK | FCAN_CTRL_AIME_MASK);
+    FCAN_WRITEREG(config_p->base_address, FCAN_INTR_OFFSET, FCAN_INTR_BOIC_MASK | FCAN_INTR_PWIC_MASK | FCAN_INTR_PEIC_MASK | FCAN_INTR_RFIC_MASK | FCAN_INTR_TFIC_MASK | FCAN_INTR_REIC_MASK | FCAN_INTR_TEIC_MASK | FCAN_INTR_EIC_MASK);
+}
+
+/**
+ * @name: FCanIdMaskFilterSet
+ * @msg:  Set the can mask and umask id.
+ * @param {FCanCtrl} *instance_p, instance of FCanCtrl controller
+ * @param {u32} filter_index, filter register index
+ * @param {u32} frame_type, frame filter type
+ * @param {u32} id, filter umask id
+ * @param {u32} mask, filter mask id
+ * @return err code information, FCAN_SUCCESS indicates success，others indicates failed
+ */
+FError FCanIdMaskFilterSet(FCanCtrl *instance_p, u32 filter_index, 
+                                    u32 frame_type, u32 id, u32 mask)
+{
+    FCanConfig *config_p;
+    u32 id_reg_offset, mask_reg_offset;
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(filter_index <= 4);
+    config_p = &instance_p->config;
+
+    if (FCAN_STANDARD_FRAME == frame_type)
+    {
+        id = id << FCAN_ACC_IDN_SHIFT;
+        mask = mask << FCAN_ACC_IDN_SHIFT;
+    }
+
+    switch (filter_index)
+    {
+        case 0:
+            id_reg_offset = FCAN_ACC_ID0_OFFSET;
+            mask_reg_offset = FCAN_ACC_ID0_MASK_OFFSET;
+            break;
+        case 1:
+            id_reg_offset = FCAN_ACC_ID1_OFFSET;
+            mask_reg_offset = FCAN_ACC_ID1_MASK_OFFSET;
+            break;
+        case 2:
+            id_reg_offset = FCAN_ACC_ID2_OFFSET;
+            mask_reg_offset = FCAN_ACC_ID2_MASK_OFFSET;
+            break;
+        case 3:
+            id_reg_offset = FCAN_ACC_ID3_OFFSET;
+            mask_reg_offset = FCAN_ACC_ID3_MASK_OFFSET;
+            break;
+        default:
+            return FCAN_FAILURE;
+    }
+    
+    FCAN_WRITEREG(config_p->base_address, id_reg_offset, id);
+    FCAN_WRITEREG(config_p->base_address, mask_reg_offset, mask);
+
+    FCAN_SETBIT(config_p->base_address, FCAN_CTRL_OFFSET, FCAN_CTRL_AIME_MASK);
+    return FCAN_SUCCESS;
+}
+
+/**
+ * @name: FCanIdMaskFilterEnable
+ * @msg:  Set the can id mask filter enable.
+ * @param {FCanCtrl} *instance_p, instance of FCanCtrl controller
+ * @return {*}
+ */
+void FCanIdMaskFilterEnable(FCanCtrl *instance_p)
+{
+    FCanConfig *config_p;
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    config_p = &instance_p->config;
+    FCAN_SETBIT(config_p->base_address, FCAN_CTRL_OFFSET, FCAN_CTRL_AIME_MASK);
+}
+
+/**
+ * @name: FCanIdMaskFilterDisable
+ * @msg:  Set the can id mask filter disable.
+ * @param {FCanCtrl} *instance_p, instance of FCanCtrl controller
+ * @return {*}
+ */
+void FCanIdMaskFilterDisable(FCanCtrl *instance_p)
+{
+    FCanConfig *config_p;
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    config_p = &instance_p->config;
+    FCAN_CLEARBIT(config_p->base_address, FCAN_CTRL_OFFSET, FCAN_CTRL_AIME_MASK);
+}

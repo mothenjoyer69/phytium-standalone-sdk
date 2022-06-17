@@ -1,8 +1,10 @@
 
-menu "dma Configuration"
-    config ENABLE_F_GDMA
-        bool
-        prompt "Use F_GDMA"
-        default n
-        
-endmenu
+config ENABLE_FGDMA
+    bool
+    prompt "Use FGDMA"
+    default n    
+
+config ENABLE_FDDMA
+    bool
+    prompt "Use FDDMA"
+    default n

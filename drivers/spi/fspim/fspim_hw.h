@@ -19,23 +19,14 @@
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu  2021-12-3	init commit
+ * 1.1   zhugengyu  2022-4-15   support test mode
+ * 1.2   zhugengyu  2022-5-13   support spi dma
  */
 
 
 #ifndef  DRIVERS_FSPIM_M_HW_H
 #define  DRIVERS_FSPIM_M_HW_H
-
-/* - 传入模块基地址，不能复杂结构体
-- hardware interface of device || low-level driver function prototypes
-
-- 包括驱动寄存器参数和low-level操作定义
-1. 定义寄存器偏移
-2. 对上提供该模块寄存器操作的接口
-3. 一些简单外设提供直接操作接口
-4. 可以定义一些状态的接口，用于响应驱动状态的变化 
-
-note: 本文件不能引用fooxx.h
-*/
 
 #ifdef __cplusplus
 extern "C"
@@ -130,6 +121,7 @@ enum
  */
 /* FSPIM_TMOD_RX_ONLY 或 FSPIM_TMOD_RD_EEPROM 该字段设置为 SPI 连续接收的数据量 */
 #define FSPIM_CTRL_R1_NDF(x)         (GENMASK(15, 0) & ((x) << 0)) 
+#define FSPIM_CTRL_R1_NDF_64KB       0b11      
 
 /** @name FSPIM_SSIENR_OFFSET Register
  */
@@ -285,6 +277,9 @@ enum
 #define FSPIM_MAX_FIFO_DEPTH           256
 #define FSPIM_TIMEOUT                  256
 
+#define FSPIM_TX_DMA_LEVEL             0x10
+#define FSPIM_RX_DMA_LEVEL             0xf
+
 /**************************** Type Definitions *******************************/
 
 /************************** Variable Definitions *****************************/
@@ -314,6 +309,18 @@ static inline void FSpimSetCtrlR0(uintptr base_addr, u32 val)
 static inline u32 FSpimGetCtrlR0(uintptr base_addr)
 {
     return FSPIM_READ_REG32(base_addr, FSPIM_CTRL_R0_OFFSET);
+}
+
+/**
+ * @name: FSpimSetCtrlR0
+ * @msg: 设置CTRL_R1寄存器
+ * @return {*}
+ * @param {uintptr} base_addr
+ * @param {u32} val
+ */
+static inline void FSpimSetCtrlR1(uintptr base_addr, u32 val)
+{
+    FSPIM_WRITE_REG32(base_addr, FSPIM_CTRL_R1_OFFSET, val);
 }
 
 /**
@@ -383,6 +390,53 @@ static inline u32 FSpimGetRxFifoLevel(uintptr base_addr)
 {
     return FSPIM_READ_REG32(base_addr, FSPIM_RXFLR_OFFSET);
 }
+
+/**
+ * @name: FSpimGetTxDMALevel
+ * @msg: 获取当前的TX DMA等级
+ * @return {*}
+ * @param {uintptr} base_addr
+ */
+static inline u32 FSpimGetTxDMALevel(uintptr base_addr)
+{
+    return FSPIM_READ_REG32(base_addr, FSPIM_DMA_TDLR_OFFSET);
+}
+
+/**
+ * @name: FSpimGetRxDMALevel
+ * @msg: 获取当前的RX DMA等级
+ * @return {*}
+ * @param {uintptr} base_addr
+ */
+static inline u32 FSpimGetRxDMALevel(uintptr base_addr)
+{
+    return FSPIM_READ_REG32(base_addr, FSPIM_DMA_RDLR_OFFSET);
+}
+
+/**
+ * @name: FSpimSetTxDMALevel
+ * @msg: 设置TX DMA等级
+ * @return {*}
+ * @param {uintptr} base_addr
+ * @param {u32} level, TX DMA等级, 应该与FIFO阈值保持一致
+ */
+static inline void FSpimSetTxDMALevel(uintptr base_addr, u32 level)
+{
+    FSPIM_WRITE_REG32(base_addr, FSPIM_DMA_TDLR_OFFSET, level);
+}
+
+/**
+ * @name: FSpimSetRxDMALevel
+ * @msg: 设置RX DMA等级
+ * @return {*}
+ * @param {uintptr} base_addr
+ * @param {u32} level, RX DMA等级, 应该与FIFO阈值保持一致
+ */
+static inline void FSpimSetRxDMALevel(uintptr base_addr, u32 level)
+{
+    FSPIM_WRITE_REG32(base_addr, FSPIM_DMA_RDLR_OFFSET, level);
+}
+
 
 /**
  * @name: FSpimGetEnable

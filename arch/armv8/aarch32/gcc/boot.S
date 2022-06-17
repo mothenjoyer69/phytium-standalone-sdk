@@ -85,7 +85,7 @@ el3_mode:
     .long 0xd518c000 	/* msr	vbar_el1, x0                       */
     .long 0xd2803a60 	/* mov	x0, #0x1d3                         */
     .long 0xd51e4000 	/* msr	spsr_el3, x0                       */
-    .long 0x10000500 	/* adr	x0, 1d008158 <el1_mode>          */
+    .long 0x10000500 	/* adr	x0, 1d008158 <el1_mode>            */
     .long 0xd51e4020 	/* msr	elr_el3, x0                        */
     .long 0xd69f03e0 	/* eret                                    */
 
@@ -124,13 +124,15 @@ el2_mode:
     .long 0xd518c000 	/* msr	vbar_el1, x0                       */
     .long 0xd2803a60 	/* mov	x0, #0x1d3                         */
     .long 0xd51c4000 	/* msr	spsr_el2, x0                       */
-    .long 0x10000060 	/* adr	x0, 1d008158 <el1_mode>          */
+    .long 0x10000060 	/* adr	x0, 1d008158 <el1_mode>            */
     .long 0xd51c4020 	/* msr	elr_el2, x0                        */
     .long 0xd69f03e0 	/* eret                                    */
 el1_mode:
 #endif
-    cpsid i						/* Mask interrupts */
-    
+	bl	  FTraceUartInit
+	bl    FTraceBootup
+	cpsid i						/* Mask interrupts */
+
     mov      r0, #0
 	mov      r1, #0
 	mov      r2, #0
@@ -203,12 +205,6 @@ el1_mode:
 	msr	cpsr, r2
 	ldr	r13,=_undef_stack		/* Undefine stack pointer */
     
-    mrs	r0, cpsr			/* get the current PSR */
-	mvn	r1, #0x1f			/* set up the system stack pointer */
-	and	r2, r1, r0
-	orr	r2, r2, #0x1F			/* SYS mode */
-	msr	cpsr, r2
-	ldr	r13,=_sys_stack			/* SYS stack pointer */
 
     mrs	r0, cpsr			    /* get the current PSR */
 	mvn	r1, #0x1f			    /* set up the supervisor stack pointer */
@@ -217,6 +213,13 @@ el1_mode:
 	msr	cpsr, r2
 	ldr	r13,=_svc_stack			/* Supervisor stack pointer */
 
+	mrs	r0, cpsr			/* get the current PSR */
+	mvn	r1, #0x1f			/* set up the system stack pointer */
+	and	r2, r1, r0
+	orr	r2, r2, #0x1F			/* SYS mode */
+	msr	cpsr, r2
+	ldr	r13,=_sys_stack			/* SYS stack pointer */
+	
     bl 	 _startup		/* jump to start */
 
 invalidate_dcache:

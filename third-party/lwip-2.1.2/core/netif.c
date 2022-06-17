@@ -415,6 +415,7 @@ netif_add(struct netif *netif,
       for (netif2 = netif_list; netif2 != NULL; netif2 = netif2->next)
       {
         LWIP_ASSERT("netif already added", netif2 != netif);
+        
         num_netifs++;
         LWIP_ASSERT("too many netifs, max. supported number is 255", num_netifs <= 255);
         if (netif2->num == netif->num)
@@ -507,6 +508,13 @@ netif_do_set_ipaddr(struct netif *netif, const ip4_addr_t *ipaddr, ip_addr_t *ol
     mib2_add_route_ip4(0, netif);
 
     netif_issue_reports(netif, NETIF_REPORT_TYPE_IPV4);
+
+    LWIP_DEBUGF(NETIF_DEBUG | LWIP_DBG_TRACE | LWIP_DBG_STATE, ("netif: ip address of interface %c%c set to %" U16_F ".%" U16_F ".%" U16_F ".%" U16_F "\n",
+                                                                netif->name[0], netif->name[1],
+                                                                ip4_addr1_16(netif_ip_addr4(netif)),
+                                                                ip4_addr2_16(netif_ip_addr4(netif)),
+                                                                ip4_addr3_16(netif_ip_addr4(netif)),
+                                                                ip4_addr4_16(netif_ip_addr4(netif))));
 
     NETIF_STATUS_CALLBACK(netif);
     return 1; /* address changed */
@@ -1614,7 +1622,7 @@ void netif_create_ip6_linklocal_address(struct netif *netif, u8_t from_mac_48bit
       ip_2_ip6(&netif->ip6_addr[0])->addr[addr_index] |= lwip_htonl(((u32_t)(netif->hwaddr[netif->hwaddr_len - i - 1])) << (8 * (i & 0x03)));
     }
   }
-
+ 
   /* Set a link-local zone. Even though the zone is implied by the owning
    * netif, setting the zone anyway has two important conceptual advantages:
    * 1) it avoids the need for a ton of exceptions in internal code, allowing

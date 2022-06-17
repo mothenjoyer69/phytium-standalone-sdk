@@ -3,6 +3,12 @@ menuconfig:
 	$(STANDALONE_DIR)/lib/Kconfiglib/menuconfig.py
 	$(STANDALONE_DIR)/lib/Kconfiglib/genconfig.py
 
+
+update_menuconfig:
+	$(STANDALONE_DIR)/lib/Kconfiglib/menuconfig_autosave.py
+	$(STANDALONE_DIR)/lib/Kconfiglib/genconfig.py
+
+
 setconfig:
 	$(STANDALONE_DIR)/lib/Kconfiglib/setconfig.py $(SETCONFIG_ARG)
 	$(STANDALONE_DIR)/lib/Kconfiglib/genconfig.py

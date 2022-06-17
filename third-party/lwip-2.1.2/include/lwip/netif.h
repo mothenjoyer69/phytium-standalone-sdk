@@ -391,6 +391,7 @@ typedef u8_t netif_addr_idx_t;
     u16_t loop_cnt_current;
 #endif /* LWIP_LOOPBACK_MAX_PBUFS */
 #endif /* ENABLE_LOOPBACK */
+
   };
 
 #if LWIP_CHECKSUM_CTRL_PER_NETIF

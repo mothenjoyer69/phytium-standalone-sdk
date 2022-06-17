@@ -68,14 +68,14 @@ endif
 ##########################drivers####################################
 # gic
 ifdef CONFIG_ENABLE_GICV3
-	SRC_DIR += $(CUR_DIR)/drivers/gic/gicv3
-	INC_DIR += $(CUR_DIR)/drivers/gic/gicv3
+	SRC_DIR += $(CUR_DIR)/drivers/gic/fgic
+	INC_DIR += $(CUR_DIR)/drivers/gic/fgic
 endif
 
 # timer
 ifdef CONFIG_ENABLE_TIMER_TACHO
-	SRC_DIR += $(CUR_DIR)/drivers/timer/hw_timer_tacho
-	INC_DIR += $(CUR_DIR)/drivers/timer/hw_timer_tacho
+	SRC_DIR += $(CUR_DIR)/drivers/timer/ftimer_tacho
+	INC_DIR += $(CUR_DIR)/drivers/timer/ftimer_tacho
 endif
 
 # qspi
@@ -104,11 +104,6 @@ ifdef CONFIG_USE_FSPIM
 	INC_DIR += $(CUR_DIR)/drivers/spi/fspim
 endif
 
-# eth
-ifdef CONFIG_ENABLE_FXMAC
-	SRC_DIR += $(CUR_DIR)/drivers/eth/fxmac 
-	INC_DIR += $(CUR_DIR)/drivers/eth/fxmac 
-endif
 
 ifdef CONFIG_ENABLE_FGMAC
 	SRC_DIR += $(CUR_DIR)/drivers/eth/fgmac \
@@ -122,10 +117,23 @@ ifdef CONFIG_ENABLE_FGMAC
 	endif #CONFIG_FGMAC_PHY_AR803X	
 endif #CONFIG_ENABLE_FGMAC
 
+
+ifdef CONFIG_ENABLE_FXMAC
+	SRC_DIR += $(CUR_DIR)/drivers/eth/fxmac \
+				$(CUR_DIR)/drivers/eth/fxmac/phy
+	INC_DIR += $(CUR_DIR)/drivers/eth/fxmac \
+				$(CUR_DIR)/drivers/eth/fxmac/phy
+
+	ifdef CONFIG_FXMAC_PHY_YT
+		SRC_DIR += $(CUR_DIR)/drivers/eth/fxmac/phy/yt
+		INC_DIR += $(CUR_DIR)/drivers/eth/fxmac/phy/yt
+	endif
+endif
+
 # can
-ifdef CONFIG_ENABLE_F_CAN
-	SRC_DIR += $(CUR_DIR)/drivers/can/ft_can
-	INC_DIR += $(CUR_DIR)/drivers/can/ft_can
+ifdef CONFIG_USE_FCAN
+	SRC_DIR += $(CUR_DIR)/drivers/can/fcan
+	INC_DIR += $(CUR_DIR)/drivers/can/fcan
 endif
 
 # pcie
@@ -159,9 +167,14 @@ ifdef CONFIG_ENABLE_FWDT
 endif
 
 # dma
-ifdef CONFIG_ENABLE_F_GDMA 
-	SRC_DIR += $(CUR_DIR)/drivers/dma/gdma
-	INC_DIR += $(CUR_DIR)/drivers/dma/gdma
+ifdef CONFIG_ENABLE_FGDMA
+	SRC_DIR += $(CUR_DIR)/drivers/dma/fgdma
+	INC_DIR += $(CUR_DIR)/drivers/dma/fgdma
+endif
+
+ifdef CONFIG_ENABLE_FDDMA
+	SRC_DIR += $(CUR_DIR)/drivers/dma/fddma
+	INC_DIR += $(CUR_DIR)/drivers/dma/fddma
 endif
 
 #nand
@@ -169,6 +182,7 @@ ifdef CONFIG_ENABLE_FNAND
 	SRC_DIR += $(CUR_DIR)/drivers/nand/fnand
 	INC_DIR += $(CUR_DIR)/drivers/nand/fnand
 endif
+
 
 #rtc
 ifdef CONFIG_ENABLE_FRTC
@@ -194,3 +208,20 @@ ifdef CONFIG_ENABLE_USB_FXHCI
 endif
 endif
 
+#adc
+ifdef CONFIG_USE_FADC
+	SRC_DIR += $(CUR_DIR)/drivers/adc/fadc
+	INC_DIR += $(CUR_DIR)/drivers/adc/fadc
+endif
+
+#pwm
+ifdef CONFIG_USE_FPWM
+	SRC_DIR += $(CUR_DIR)/drivers/pwm/fpwm
+	INC_DIR += $(CUR_DIR)/drivers/pwm/fpwm
+endif
+
+#semaphore
+ifdef CONFIG_ENABLE_FSEMAPHORE
+	SRC_DIR += $(CUR_DIR)/drivers/ipc/fsemaphore
+	INC_DIR += $(CUR_DIR)/drivers/ipc/fsemaphore
+endif

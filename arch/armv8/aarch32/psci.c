@@ -46,7 +46,7 @@ FError PsciCpuOn(s32 cpu_id_mask, uintptr bootaddr)
     FSmc_Data_t input = {0};
     FSmc_Data_t output = {0};
     input.function_identifier = PSCI_CPUON_NUM;
-    ret = GetCpuCluster(cpu_id_mask,&cluster);
+    ret = GetCpuAffinityByMask(cpu_id_mask,&cluster);
     if(ret != ERR_SUCCESS)
     {
         return ret;

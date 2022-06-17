@@ -12,15 +12,14 @@
  *  
  * 
  * FilePath: fgmac_g.c
- * Date: 2022-02-10 14:53:42
- * LastEditTime: 2022-02-18 08:31:46
- * Description:  This files is for 
+ * Date: 2022-04-06 14:46:52
+ * LastEditTime: 2022-04-06 14:46:58
+ * Description:  This file is for 
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
-
 
 /*  - This file contains a configuration table that specifies the configuration
 - 驱动全局变量定义，包括静态配置参数 */
@@ -39,6 +38,7 @@ const FGmacConfig FGMAC_CONFIG_TBL[GMAC_INSTANCE_NUM] =
         .instance_id  = GMAC_INSTANCE_0,
         .base_addr = GMAC_INSTANCE_0_BASE_ADDR,
         .irq_num = GMAC_INSTANC_0_IRQ,
+        .irq_prority = 0,
         .cheksum_mode = FGMAC_CHECKSUM_BY_SOFTWARE,
         .max_packet_size = GMAC_MAX_PACKET_SIZE
     },
@@ -48,6 +48,7 @@ const FGmacConfig FGMAC_CONFIG_TBL[GMAC_INSTANCE_NUM] =
         .instance_id  = GMAC_INSTANCE_1,
         .base_addr = GMAC_INSTANCE_1_BASE_ADDR,
         .irq_num = GMAC_INSTANC_1_IRQ,
+        .irq_prority = 0,
         .cheksum_mode = FGMAC_CHECKSUM_BY_SOFTWARE,
         .max_packet_size = GMAC_MAX_PACKET_SIZE
     }

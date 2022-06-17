@@ -12,15 +12,14 @@
  *  
  * 
  * FilePath: fxmac_bdring.h
- * Date: 2022-02-10 14:53:42
- * LastEditTime: 2022-02-18 08:32:33
- * Description:  This files is for 
+ * Date: 2022-04-06 14:46:52
+ * LastEditTime: 2022-04-06 14:46:58
+ * Description:  This file is for 
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
-
 
 #ifndef DRIVERS_ETH_F_XMAC_BDRING_H
 #define DRIVERS_ETH_F_XMAC_BDRING_H
@@ -62,158 +61,105 @@ extern "C"
         u32 all_cnt;         /* Total Number of BDs for channel */
     } FXmacBdRing;
 
-/****************************************************************************/
+
 /**
-* Return the next BD from bd_ptr in a list.
-*
-* @param  ring_ptr is the DMA channel to operate on.
-* @param  bd_ptr is the BD to operate on.
-*
-* @return The next BD in the list relative to the bd_ptr parameter.
-*
-* @note
-* C-style signature:
-*    FXmacBd *FXmacBdRingNext(FXmacBdRing* ring_ptr,
-*                                      FXmacBd *bd_ptr)
-*
-*****************************************************************************/
+ * @name: FXmacBdRingNext
+ * @msg:  Return the next BD from bd_ptr in a list.
+ * 
+ * @param  ring_ptr is the DMA channel to operate on.
+ * @param  bd_ptr is the BD to operate on.
+ * @return The next BD in the list relative to the bd_ptr parameter.
+ */
 #define FXmacBdRingNext(ring_ptr, bd_ptr) \
     (((uintptr)((void *)(bd_ptr)) >= (ring_ptr)->high_bd_addr) ? (FXmacBd *)((void *)(ring_ptr)->base_bd_addr) : (FXmacBd *)((uintptr)((void *)(bd_ptr)) + (ring_ptr)->separation))
 
-/*****************************************************************************/
+
 /**
-* Use this macro at initialization time to determine how many BDs will fit
-* in a BD list within the given memory constraints.
-*
-* The results of this macro can be provided to FXmacBdRingCreate().
-*
-* @param alignment specifies what byte alignment the BDs must fall on and
-*        must be a power of 2 to get an accurate calculation (32, 64, 128,...)
-* @param Bytes is the number of bytes to be used to store BDs.
-*
-* @return Number of BDs that can fit in the given memory area
-*
-* @note
-* C-style signature:
-*    u32 FXmacBdRingCntCalc(u32 alignment, u32 Bytes)
-*
-******************************************************************************/
+ * @name: FXmacBdRingCntCalc
+ * @msg:  Use this macro at initialization time to determine how many BDs will fit
+ * in a BD list within the given memory constraints.
+ * 
+ * @param alignment specifies what byte alignment the BDs must fall on and
+ *        must be a power of 2 to get an accurate calculation (32, 64, 128,...)
+ * @param Bytes is the number of bytes to be used to store BDs.
+ * @return Number of BDs that can fit in the given memory area
+ */
 #define FXmacBdRingCntCalc(alignment, Bytes) \
     (u32)((Bytes) / (sizeof(FXmacBd)))
 
-/*****************************************************************************/
+
 /**
-* Use this macro at initialization time to determine how many bytes of memory
-* is required to contain a given number of BDs at a given alignment.
-*
-* @param alignment specifies what byte alignment the BDs must fall on. This
-*        parameter must be a power of 2 to get an accurate calculation (32, 64,
-*        128,...)
-* @param num_bd is the number of BDs to calculate memory size requirements for
-*
-* @return The number of bytes of memory required to create a BD list with the
-*         given memory constraints.
-*
-* @note
-* C-style signature:
-*    u32 FXmacBdRingMemCalc(u32 alignment, u32 num_bd)
-*
-******************************************************************************/
+ * @name: FXmacBdRingMemCalc
+ * @msg:  Use this macro at initialization time to determine how many bytes of memory
+ * is required to contain a given number of BDs at a given alignment.
+ * @param alignment specifies what byte alignment the BDs must fall on. This
+ *        parameter must be a power of 2 to get an accurate calculation (32, 64,
+ *        128,...)
+ * @param num_bd is the number of BDs to calculate memory size requirements for 
+ * @return The number of bytes of memory required to create a BD list with the
+ *         given memory constraints.
+ */
 #define FXmacBdRingMemCalc(alignment, num_bd) \
     (u32)(sizeof(FXmacBd) * (num_bd))
 
-/****************************************************************************/
-/**
-* Return the total number of BDs allocated by this channel with
-* FXmacBdRingCreate().
-*
-* @param  ring_ptr is the DMA channel to operate on.
-*
-* @return The total number of BDs allocated for this channel.
-*
-* @note
-* C-style signature:
-*    u32 FXmacBdRingGetCnt(FXmacBdRing* ring_ptr)
-*
-*****************************************************************************/
-#define FXmacBdRingGetCnt(ring_ptr) ((ring_ptr)->AllCnt)
 
-/****************************************************************************/
 /**
-* Return the number of BDs allocatable with FXmacBdRingAlloc() for pre-
-* processing.
-*
-* @param  ring_ptr is the DMA channel to operate on.
-*
-* @return The number of BDs currently allocatable.
-*
-* @note
-* C-style signature:
-*    u32 FXmacBdRingGetFreeCnt(FXmacBdRing* ring_ptr)
-*
-*****************************************************************************/
-#define FXmacBdRingGetFreeCnt(ring_ptr) ((ring_ptr)->FreeCnt)
+ * @name: FXmacBdRingGetCnt
+ * @msg:  Return the total number of BDs allocated by this channel with
+ * FXmacBdRingCreate().
+ * @param  ring_ptr is the DMA channel to operate on.
+ * @return The total number of BDs allocated for this channel.
+ */
+#define FXmacBdRingGetCnt(ring_ptr) ((ring_ptr)->all_cnt)
 
-/****************************************************************************/
 /**
-* Return the next BD from bd_ptr in a list.
-*
-* @param  ring_ptr is the DMA channel to operate on.
-* @param  bd_ptr is the BD to operate on.
-*
-* @return The next BD in the list relative to the bd_ptr parameter.
-*
-* @note
-* C-style signature:
-*    FXmacBd *FXmacBdRingNext(FXmacBdRing* ring_ptr,
-*                                      FXmacBd *bd_ptr)
-*
-*****************************************************************************/
-#define FXmacBdRingNext(ring_ptr, bd_ptr) \
-    (((uintptr)((void *)(bd_ptr)) >= (ring_ptr)->high_bd_addr) ? (FXmacBd *)((void *)(ring_ptr)->base_bd_addr) : (FXmacBd *)((uintptr)((void *)(bd_ptr)) + (ring_ptr)->separation))
+ * @name: FXmacBdRingGetFreeCnt
+ * @msg:  Return the number of BDs allocatable with FXmacBdRingAlloc() for pre-
+ * processing.
+ * 
+ * @param  ring_ptr is the DMA channel to operate on.
+ * @return The number of BDs currently allocatable.
+ */
+#define FXmacBdRingGetFreeCnt(ring_ptr) ((ring_ptr)->free_cnt)
 
-/****************************************************************************/
+
 /**
-* Return the previous BD from bd_ptr in the list.
-*
-* @param  ring_ptr is the DMA channel to operate on.
-* @param  bd_ptr is the BD to operate on
-*
-* @return The previous BD in the list relative to the bd_ptr parameter.
-*
-* @note
-* C-style signature:
-*    FXmacBd *FXmacBdRingPrev(FXmacBdRing* ring_ptr,
-*                                      FXmacBd *bd_ptr)
-*
-*****************************************************************************/
+ * @name: FXmacBdRingPrev
+ * @msg:  Return the previous BD from bd_ptr in the list.
+ * @param  ring_ptr is the DMA channel to operate on.
+ * @param  bd_ptr is the BD to operate on
+ * @return The previous BD in the list relative to the bd_ptr parameter.
+ */
 #define FXmacBdRingPrev(ring_ptr, bd_ptr) \
     (((uintptr)(bd_ptr) <= (ring_ptr)->base_bd_addr) ? (FXmacBd *)(ring_ptr)->high_bd_addr : (FXmacBd *)((uintptr)(bd_ptr) - (ring_ptr)->separation))
 
-/************************** Function Prototypes ******************************/
 
-/*
- * Scatter gather DMA related functions in FXmacbdring.c
- */
-FError FXmacBdRingCreate(FXmacBdRing *ring_ptr, uintptr phys_addr,
-                        uintptr virt_addr, u32 alignment, u32 bd_count);
-FError FXmacBdRingClone(FXmacBdRing *ring_ptr, FXmacBd *src_bd_ptr,
-                        u8 direction);
-FError FXmacBdRingAlloc(FXmacBdRing *ring_ptr, u32 num_bd,
-                        FXmacBd **bd_set_ptr);
-FError FXmacBdRingUnAlloc(FXmacBdRing *ring_ptr, u32 num_bd,
-                        FXmacBd *bd_set_ptr);
-FError FXmacBdRingToHw(FXmacBdRing *ring_ptr, u32 num_bd,
-                        FXmacBd *bd_set_ptr);
-FError FXmacBdRingFree(FXmacBdRing *ring_ptr, u32 num_bd,
-                        FXmacBd *bd_set_ptr);
-u32 FXmacBdRingFromHwTx(FXmacBdRing *ring_ptr, u32 bd_limit,
-                        FXmacBd **bd_set_ptr);
-u32 FXmacBdRingFromHwRx(FXmacBdRing *ring_ptr, u32 bd_limit,
-                        FXmacBd **bd_set_ptr);
-FError FXmacBdRingCheck(FXmacBdRing *ring_ptr, u8 direction);
 
-void FXmacBdring_ptrReset(FXmacBdRing *ring_ptr, void *virt_addrloc);
+
+    /************************** Function Prototypes ******************************/
+
+    /*
+     * Scatter gather DMA related functions in FXmacbdring.c
+     */
+    FError FXmacBdRingCreate(FXmacBdRing *ring_ptr, uintptr phys_addr,
+                             uintptr virt_addr, u32 alignment, u32 bd_count);
+    FError FXmacBdRingClone(FXmacBdRing *ring_ptr, FXmacBd *src_bd_ptr,
+                            u8 direction);
+    FError FXmacBdRingAlloc(FXmacBdRing *ring_ptr, u32 num_bd,
+                            FXmacBd **bd_set_ptr);
+    FError FXmacBdRingUnAlloc(FXmacBdRing *ring_ptr, u32 num_bd,
+                              FXmacBd *bd_set_ptr);
+    FError FXmacBdRingToHw(FXmacBdRing *ring_ptr, u32 num_bd,
+                           FXmacBd *bd_set_ptr);
+    FError FXmacBdRingFree(FXmacBdRing *ring_ptr, u32 num_bd,
+                           FXmacBd *bd_set_ptr);
+    u32 FXmacBdRingFromHwTx(FXmacBdRing *ring_ptr, u32 bd_limit,
+                            FXmacBd **bd_set_ptr);
+    u32 FXmacBdRingFromHwRx(FXmacBdRing *ring_ptr, u32 bd_limit,
+                            FXmacBd **bd_set_ptr);
+    FError FXmacBdRingCheck(FXmacBdRing *ring_ptr, u8 direction);
+
+    void FXmacBdringPtrReset(FXmacBdRing *ring_ptr, void *virt_addrloc);
 
 #ifdef __cplusplus
 }

@@ -60,3 +60,8 @@ void HangPrint(void)
     OutByte('g') ;
     while (1);
 }
+
+void TestCode(void)
+{
+    OutByte('h') ;
+}

@@ -101,10 +101,6 @@ RM_DIRS = $(foreach dir,$(1), rm -rf $(dir)$(EOL))
 
 CFLAGS = $(DEFINES) $(INCLUDES) -DGUEST  -ffreestanding  -Wextra -Wno-implicit-fallthrough -std=gnu99 -g -O$(OPT_LEVEL) -lnosys #-Wall
 
-ifdef CONFIG_LOG_EXTRA_INFO
-# create a new macro for file-name in logging, __FILE__ may inlcide dir name
-CFLAGS += -D__FILENAME__='"$(subst $(dir $<),,$<)"'
-endif
 
 CPPFLAGS = $(DEFINES) $(INCLUDES) $(CPPFLAGS_EXTRA) -DGUEST -fno-threadsafe-statics -ffreestanding  -Wextra -g -O$(OPT_LEVEL) -lnosys #-Wall
 ASFLAGS = $(DEFINES) $(INCLUDES) $(DEBUG_FLAGS) -DGUEST  -ffreestanding  -Wextra -g -O$(OPT_LEVEL) -lnosys #-Wall
@@ -127,7 +123,10 @@ OBJ_FILES   := $(filter-out $(EXCL_OBJS), $(OBJ_FILES))
 DEP_FILES := $(OBJ_FILES:%=%.d)
 
 LIBPATH ?= 
-CC_VERSION = 10.3.1
+
+CC_VERSION ?= 10.3.1
+
+
 ifdef CONFIG_TARGET_ARMV8_AARCH32
 	# support float and div, turn on by default for aarch64 -mfpu=crypto-neon-fp-armv8。
 	ASFLAGS     := $(ASFLAGS) -mfpu=crypto-neon-fp-armv8  -ftree-vectorize -mfloat-abi=softfp -ffast-math -fsingle-precision-constant -march=$(ARCH)
@@ -183,7 +182,37 @@ ifdef CONFIG_OUTPUT_BINARY
 	@echo "  COPY	$@.bin"
 	$(DO_ECHO) $(QUIET) $(OC) -O binary $@.elf $@.bin 
 endif	
-	$(DO_ECHO) $(QUIET) $(OD) -D $@.elf > $@.dis
+	$(DO_ECHO) $(QUIET) $(OD) -D $@.elf > $@.asm
+	$(DO_ECHO) $(QUIET) $(OD) -S $@.elf > $@.dis
+
+ifdef CONFIG_TARGET_F2000_4
+	@echo "  FT2000_4_BOARD COMPLIE"
+endif
+
+ifdef CONFIG_TARGET_D2000
+	@echo "  D2000_BOARD COMPLIE"
+endif
+
+ifdef CONFIG_TARGET_E2000S
+	@echo "  E2000S_BOARD COMPLIE"
+endif
+
+ifdef CONFIG_TARGET_E2000D
+	@echo "  E2000D_BOARD COMPLIE"
+endif
+
+ifdef CONFIG_TARGET_E2000Q
+	@echo "  E2000Q_BOARD COMPLIE"
+endif
+
+ifdef CONFIG_TARGET_ARMV8_AARCH32
+	@echo "  AARCH32 CODE"
+endif
+
+ifdef CONFIG_TARGET_ARMV8_AARCH64
+	@echo "  AARCH64 CODE"
+endif
+
 	@echo "  SUCCESS !!!"
 
 
@@ -204,6 +233,7 @@ clean:
 	$(call RM_FILES,*.bin)
 	$(call RM_FILES,*.dis)
 	$(call RM_FILES,*.map)
+	$(call RM_FILES,*.asm)
 	$(call RM_FILES,*.tar.gz)
 
 # Make sure everything is rebuilt if this makefile is changed

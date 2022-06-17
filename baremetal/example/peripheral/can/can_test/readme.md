@@ -1,3 +1,26 @@
+<!--
+ * @Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
+ * 
+ * @FilePath: README.md
+ * @Date: 2022-05-05 15:20:23
+ * @LastEditTime: 2022-05-18 13:53:52
+ * @Description:  This file is for 
+ * 
+ * @Modify History: 
+ *  Ver Who      Date        Changes
+ * ----- ------     --------    --------------------------------------
+-->
+
 # CAN 测试
 
 ## 1. 例程介绍
@@ -6,9 +29,7 @@
 
 本例程示范了baremetal环境中的CAN功能使用。
 
-- 使用 Can0 与 Can1 互相发送数据，验证模块链路正常。
-
-- 其中会验证模块 轮询 通信与中断通信方式。
+- 使用CAN0、CAN1与CAN盒收发数据，验证模块链路正常。
 
 ## 2. 如何使用例程
 
@@ -16,33 +37,26 @@
 
 本例程需要用到
 - Phytium开发板（FT2000-4/D2000）
-- [Phytium Standalone SDK](https://gitee.com/phytium_embedded/phytium-standalone-sdk)
+- CAN盒
 
 ### 2.1 硬件配置方法
 
 ><font size="1">哪些硬件平台是支持的，需要哪些外设，例程与开发板哪些IO口相关等（建议附录开发板照片，展示哪些IO口被引出）</font><br />
 
-本例程支持的硬件平台包括
+本例程在FT2000/4和D2000平台测试通过，您可以参考以下方法配置本例程所需要的硬件和软件环境，
+- FT2000/4或D2000开发板
+- 以FT2000/4开发板为例，将J3的CAN0和CAN1信号线接入外部CAN盒(开发板上只引出了CAN0和CAN1,CAN2暂时无法测试)
 
-- FT2000-4
-- D2000
-
-对应的配置项是，
-
-- CONFIG_TARGET_F2000_4
-- CONFIG_TARGET_D2000
+![can_board](./fig/can_board.png)
 
 ### 2.2 SDK配置方法
 
 ><font size="1">依赖哪些驱动、库和第三方组件，如何完成配置（列出需要使能的关键配置项）</font><br />
 
-本例程需要，
-
-- 使能CAN `CONFIG_USE_CAN`， 然后选择FCAN驱动 `CONFIG_USE_FCAN`
-
-- 使能IOMUX `CONFIG_USE_IOMUX`, 然后选择FIOMUX驱动 `CONFIG_ENABLE_FIOMUX`
-
-- 使能GIC `CONFIG_USE_GIC`， 然后使能GICV3 `CONFIG_ENABLE_GICV3`
+使能例程所需的配置
+- Letter Shell组件，依赖 USE_LETTER_SHELL
+- CAN组件，依赖CONFIG_USE_FCAN
+- GIC组件，依赖CONFIG_ENABLE_GICV3
 
 对应的配置项是，
 
@@ -99,13 +113,56 @@ bootelf -p 0x90100000
 
 ><font size="1">描述输入输出情况，列出存在哪些输出，对应的输出是什么（建议附录相关现象图片）</font><br />
 
-- 启动进入can测试, 分为设poll模式和irq模式测试
 
-- 软件中先执行poll模式的测试, 分别执行can0发can1收和can1发can0收
+### 2.4.1 查看can命令
 
-- 软件中后执行irq模式的测试, 分别执行can0发can1收和can1发can0收
+- 输入以下命令
+```
+$ can
+```
 
-![can test](./pic/can.png "can.png")
+![cmd](./fig/can_cmd.png)
+
+
+### 2.4.2 初始化指定的can控制器
+默认是初始化can0，波特率为100kbps
+```
+$ can probe
+```
+
+![probe](./fig/can_probe.png)
+
+### 2.4.3 发送报文
+
+```
+$ can send 0 2
+```
+
+![can_send](./fig/can_send.png)
+
+can盒接收到的报文
+![can_send_bus](./fig/can_send_bus.png)
+
+### 2.4.4 接收报文
+
+```
+$ can recv 0 2
+```
+can盒发送的报文
+![can_recv_bus](./fig/can_recv_bus.png)
+
+开发板收到的报文
+![can_recv](./fig/can_recv.png)
+
+### 2.4.5 中断使能
+
+```
+$ can intrinit
+```
+使能can中断，在can的send和recv过程中，会触发中断处理函数
+
+![can_intrinit](./fig/can_intrinit.png)
+
 
 ## 3. 如何解决问题
 
@@ -116,5 +173,4 @@ bootelf -p 0x90100000
 ><font size="1">记录例程的重大修改记录，标明修改发生的版本号 </font><br />
 
 v0.1.10  合入can
-
-
+v0.1.18  重构can

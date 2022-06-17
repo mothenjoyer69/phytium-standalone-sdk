@@ -410,7 +410,12 @@ void FMempRemove(FMemp *memp)
         FSListRemove(&memp->pools_list->list, &pool_node->list);
         FMempFree(memp, pool_node);
         tlsf_remove_pool(memp->tlsf_ptr, tlsf_ptr);
+
+        tlsf_destroy(memp->tlsf_ptr);
+        memp->tlsf_ptr = NULL;
     }
+
+    memp->is_ready = 0;
 
     return;
 }

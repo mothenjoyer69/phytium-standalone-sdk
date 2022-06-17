@@ -14,6 +14,10 @@ menu "Cross-Compiler Setting"
         bool "Use User-Specified Compiler"
         default n
 
+    config USE_KLIN_SYS
+        bool "Use Klin system"
+        default n
+
     config EXT_COMPILER_PREFIX
         depends on USE_EXT_COMPILER
         string ""

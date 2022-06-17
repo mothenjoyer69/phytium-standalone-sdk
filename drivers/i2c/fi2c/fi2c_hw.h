@@ -161,11 +161,13 @@ extern "C"
 #define FI2C_INTR_GEN_CALL (0x1 << 11)  /* I2C 总线接口上接收并识别到General Call格式 */
 
 #define FI2C_INTR_ALL_MASK 0x8FF
-#define FI2C_INTR_MASTER_DEF_MASK (I2C_INTR_RX_FULL | FI2C_INTR_TX_ABRT | \
-                                   FI2C_INTR_STOP_DET)
-#define FI2C_INTR_SLAVE_DEF_MASK (I2C_INTR_RX_FULL | FI2C_INTR_STOP_DET |  \
+
+#define FI2C_INTR_MASTER_WR_MASK (FI2C_INTR_TX_EMPTY | FI2C_INTR_TX_ABRT)
+#define FI2C_INTR_MASTER_RD_MASK (FI2C_INTR_MASTER_WR_MASK | FI2C_INTR_RX_FULL)
+                                  
+#define FI2C_INTR_SLAVE_DEF_MASK (FI2C_INTR_RX_FULL | FI2C_INTR_STOP_DET | \
                                   FI2C_INTR_RD_REQ | FI2C_INTR_RX_DONE |   \
-                                  FI2C_INTR_RX_UNDER | FI2C_INTR_TX_ABRT | \
+                                  FI2C_INTR_RX_UNDER | FI2C_INTR_TX_ABRT |\
                                   FI2C_INTR_START_DET)
 
 /** @name FI2C_RX_TL_OFFSET Register 
@@ -214,10 +216,18 @@ extern "C"
 #define FI2C_READ_REG32(addr, reg_offset) FtIn32((addr) + (u32)(reg_offset))
 #define FI2C_WRITE_REG32(addr, reg_offset, reg_value) FtOut32((addr) + (u32)(reg_offset), (u32)(reg_value))
 
+#define FI2C_IIC_FIFO_MAX_LV 8
+
 /**************************** Type Definitions *******************************/
 
 /************************** Variable Definitions *****************************/
-
+enum
+{
+    FI2C_STANDARD_SPEED = 0,
+    FI2C_FAST_SPEED,
+    
+    FI2C_SPEED_MODE_MAX
+};
 /***************** Macros (Inline Functions) Definitions *********************/
 #define FI2C_GET_INTRRUPT_MASK(addr) FI2C_READ_REG32((addr), FI2C_INTR_MASK_OFFSET)
 
@@ -230,6 +240,10 @@ extern "C"
 #define FI2C_READ_DATA(addr) (u8)(FI2C_DATA_MASK & FI2C_READ_REG32(addr, FI2C_DATA_CMD_OFFSET))
 
 #define FI2C_WRITE_DATA(addr, dat) FI2C_WRITE_REG32((addr), FI2C_DATA_CMD_OFFSET, (dat))
+
+#define FI2C_SET_RX_TL(addr, level) FI2C_WRITE_REG32((addr), FI2C_RX_TL_OFFSET, (level))
+
+#define FI2C_SET_TX_TL(addr, level) FI2C_WRITE_REG32((addr), FI2C_TX_TL_OFFSET, (level))
 
 #define FI2C_READ_INTR_STAT(addr) FI2C_READ_REG32((addr), FI2C_INTR_STAT_OFFSET)
 

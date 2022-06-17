@@ -14,16 +14,14 @@
  * FilePath: fsdio_sinit.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 08:48:41
- * Description:  This files is for 
+ * Description:  This files is for static init
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  * 1.0   zhugengyu  2021/12/2    init
+ * 1.1   zhugengyu  2022/6/6     modify according to tech manual.
  */
-
-/* - This file contains the implementation of driver's static initialization functionality.
-- 驱动静态初始化  */
 
 /***************************** Include Files *********************************/
 

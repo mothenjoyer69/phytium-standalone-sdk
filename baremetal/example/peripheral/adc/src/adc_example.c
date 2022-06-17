@@ -1,0 +1,237 @@
+/*
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
+ * 
+ * FilePath: adc_example.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-17 17:48:42
+ * Description:  This files is for 
+ * 
+ * Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
+ */
+
+#include <stdio.h>
+#include <string.h>
+#include <generic_timer.h>
+#include "ft_assert.h"
+#include "interrupt.h"
+#include "parameters.h"
+#include "fsleep.h"
+#include "fadc.h"
+#include "fadc_hw.h"
+
+static FAdcCtrl adc_ctrl;
+static FAdcConfig adc_config;
+
+#define FADC_TEST_DEBUG_TAG "FADC_TEST"
+#define FADC_TEST_DEBUG(format, ...) FT_DEBUG_PRINT_D(FADC_TEST_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FADC_TEST_INFO(format, ...) FT_DEBUG_PRINT_I(FADC_TEST_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FADC_TEST_WARRN(format, ...) FT_DEBUG_PRINT_W(FADC_TEST_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FADC_TEST_ERROR(format, ...) FT_DEBUG_PRINT_E(FADC_TEST_DEBUG_TAG, format, ##__VA_ARGS__)
+
+
+/**
+ * @name: FAdcInitTest
+ * @msg:  init adc 
+ * @param {u32} adc_id, adc id number
+ * @return {u32} err code information
+ */
+
+u32 FAdcInitTest(u32 adc_id)
+{
+    FASSERT(adc_id < FADC_INSTANCE_NUM);
+    u32 ret = FADC_SUCCESS;
+    
+    FADC_TEST_DEBUG("ft adc test.\n");
+
+    memset(&adc_ctrl, 0, sizeof(adc_ctrl));
+    memset(&adc_config, 0, sizeof(adc_config));
+    adc_config = *FAdcLookupConfig(adc_id);
+    ret = FAdcCfgInitialize(&adc_ctrl, &adc_config);
+    return ret;
+
+}
+
+
+u32 FAdcConfigTest(u8 channel, u8 convert_mode, u8 channel_mode,  
+                    u32 convert_interval, u32 clk_div, u16 high_threshold, u16 low_threshold)
+{
+    u32 ret = FADC_SUCCESS;
+    
+    FAdcConvertConfig convert_config; /* adc convert config */
+    
+    FAdcThresholdConfig threshold_config; /* adc channel threshold config */
+    
+    memset(&convert_config, 0, sizeof(convert_config));
+    memset(&threshold_config, 0, sizeof(threshold_config));
+    
+    convert_config.convert_mode = convert_mode;
+    convert_config.channel_mode = channel_mode;
+    convert_config.convert_interval = convert_interval;
+    convert_config.clk_div = clk_div;
+    threshold_config.high_threshold[channel] = high_threshold;
+    threshold_config.low_threshold[channel] = low_threshold;
+
+    ret = FAdcVariableConfig(&adc_ctrl, channel, &convert_config, &threshold_config);
+    
+    return ret;
+}
+
+u32 FAdcChannelThresholdSetTest(u8 channel, u16 high_threshold, u16 low_threshold)
+{
+    u32 ret = FADC_SUCCESS;
+    
+    FAdcThresholdConfig threshold_config; /* adc channel threshold config */
+  
+    memset(&threshold_config, 0, sizeof(threshold_config));
+    
+    threshold_config.high_threshold[channel] = high_threshold;
+    threshold_config.low_threshold[channel] = low_threshold;
+
+    ret = FAdcChannelThresholdSet(&adc_ctrl, channel, &threshold_config);
+    
+    return ret;
+}
+
+u32 FAdcReadTest(u8 channel)
+{
+    u16 adc_val = 0;
+    u32 ret = FADC_SUCCESS;
+    ret = FAdcReadConvertResult(&adc_ctrl, channel, &adc_val);
+    if(ret == FADC_SUCCESS)
+        printf("read success, value=%d\n", adc_val);
+    else
+        printf("read failed.\n");
+    return ret;
+}
+
+/**
+ * @name: AdcStartTest
+ * @msg:  start adc.
+ * @param {void}
+ * @return {void} 
+ */
+void FAdcStartTest(void)
+{
+    FAdcConvertStart(&adc_ctrl);
+    return;
+}
+
+/**
+ * @name: FAdcStopTest
+ * @msg:  stop adc.
+ * @param {void}
+ * @return {void} 
+ */
+void FAdcStopTest(void)
+{
+    FAdcConvertStop(&adc_ctrl);
+    return;
+}
+
+/**
+ * @name: FAdcDeinitTest
+ * @msg:  deinit adc.
+ * @param {void}
+ * @return {void} 
+ */
+void FAdcDeinitTest(void)
+{
+    FAdcDeInitialize(&adc_ctrl);
+    return;
+}
+
+/**
+ * @name: FAdcDebug
+ * @msg:  printf some adc registers value.
+ * @param {void}
+ * @return {void} 
+ */
+void FAdcDebug(u8 channel)
+{
+    uintptr base_addr = adc_ctrl.config.base_addr;
+    FAdcDump(base_addr, channel);
+}
+
+static void FAdcCovfinIrqCallback(void *param)
+{
+    FAdcCtrl *pctrl = (FAdcCtrl *)param;
+    FADC_TEST_DEBUG("Adc%d irq covfin callback", pctrl->config.instance_id);
+}
+
+static void FAdcDLimitIrqCallback(void *param)
+{
+	FAdcCtrl *pctrl = (FAdcCtrl *)param;
+	FADC_TEST_DEBUG("Adc%d irq dlimit callback", pctrl->config.instance_id);
+}
+
+static void FAdcULimitIrqCallback(void *param)
+{
+	FAdcCtrl *pctrl = (FAdcCtrl *)param;
+	FADC_TEST_DEBUG("Adc%d irq ulimit callback", pctrl->config.instance_id);
+}
+
+static void FAdcErrorIrqCallback(void *param)
+{
+	FAdcCtrl *pctrl = (FAdcCtrl *)param;
+	FADC_TEST_DEBUG("Adc%d irq error callback", pctrl->config.instance_id);
+}
+
+
+static void FAdcIrqSet(FAdcCtrl *instance_p)
+{
+	FAdcRegisterInterruptHandler(instance_p, FADC_INTR_EVENT_COVFIN, FAdcCovfinIrqCallback, (void *)instance_p);
+    FAdcRegisterInterruptHandler(instance_p, FADC_INTR_EVENT_DLIMIT, FAdcDLimitIrqCallback, (void *)instance_p);
+    FAdcRegisterInterruptHandler(instance_p, FADC_INTR_EVENT_ULIMIT, FAdcULimitIrqCallback, (void *)instance_p);
+    FAdcRegisterInterruptHandler(instance_p, FADC_INTR_EVENT_ERROR, FAdcErrorIrqCallback, (void *)instance_p);
+
+    InterruptSetPriority(instance_p->config.irq_num, 0);
+    InterruptInstall(instance_p->config.irq_num, FAdcIntrHandler, instance_p, "adc");
+    InterruptUmask(instance_p->config.irq_num);
+
+}
+
+static void FAdcIrqAllEnableTest(FAdcCtrl *instance_p)
+{
+    int channel = 0;
+    FAdcIntrEventType event_type = FADC_INTR_EVENT_COVFIN;
+
+    for (channel = 0; channel < FADC_CHANNEL_NUM; channel++)
+        for (event_type = 0; event_type < FADC_INTR_EVENT_NUM; event_type++)
+        {
+            FAdcInterruptEnable(instance_p, channel, event_type);
+            fsleep_millisec(20);
+        }
+}
+
+/**
+ * @name: FAdcInterruptInitTest
+ * @msg:  adc interrupt Init.
+ * @param {void}
+ * @return {void} 
+ */
+void FAdcInterruptInitTest(void)
+{
+    /* set adc irq handler */
+	FAdcIrqSet(&adc_ctrl);
+
+    /* enable adc irq */
+    FAdcIrqAllEnableTest(&adc_ctrl);
+}
+
+void FAdcInterruptDeinitTest(void)
+{
+    /* interrupt deinit */
+    FAdcInterruptMask(&adc_ctrl);
+}

@@ -8,15 +8,32 @@ menu "Board Configuration"
 
         config TARGET_F2000_4
             bool "FT2000-4"
+
         config TARGET_D2000
             bool "D2000"
+            
         config TARGET_E2000Q
             bool "E2000Q"
         config TARGET_E2000D
             bool "E2000D"
         config TARGET_E2000S
             bool "E2000S"
+
     endchoice # BUILD_TARGET_CHIP_TYPE
 
+
+    choice DEBUG_PRINT_UART
+    prompt "Select Debug uart instance"
+    default DEFAULT_DEBUG_PRINT_UART1
+    help
+        Select arch for build
+    config DEFAULT_DEBUG_PRINT_UART1
+        bool "Use uart1"
+    config DEFAULT_DEBUG_PRINT_UART0
+        bool "Use uart0"
+    config DEFAULT_DEBUG_PRINT_UART2
+        bool "Use uart2"
+    endchoice # DEBUG_PRINT_UART
+    
 
 endmenu

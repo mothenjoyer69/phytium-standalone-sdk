@@ -275,7 +275,7 @@ sdmmc_err_t sdmmc_send_cmd_set_blocklen(sdmmc_card_t *card, sdmmc_csd_t *csd)
         .opcode = MMC_SET_BLOCKLEN,
         .arg = csd->sector_size,
         .flags = SCF_CMD_AC | SCF_RSP_R1};
-    //SDMMC_LOGI(TAG, "set block len: sector size: 0x%x", csd->sector_size);
+    SDMMC_LOGD(TAG, "set block len: sector size: 0x%x", csd->sector_size);
     return sdmmc_send_cmd(card, &cmd);
 }
 

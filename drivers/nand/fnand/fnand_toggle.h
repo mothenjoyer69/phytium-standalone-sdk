@@ -68,80 +68,85 @@ extern "C"
 #define TOGGLE_CMD_RESET 0xFF               /* TOGGLE Reset \
                           command */
 
-#define TOGGLE_END_CMD_NONE 0 /* No End command */
+#define TOGGLE_END_CMD_NONE 0xfff /* No End command */
+
+
+struct jedec_ecc_info {
+	u8 ecc_bits;
+	u8 codeword_size;
+	u16 bb_per_lun;
+	u16 block_endurance;
+	u8 reserved[2];
+} __attribute__((packed));
 
     struct ToggleNandGeometry
     {
-        u8 signature[4];
-        u16 revision;
-        u16 features;
-        u16 optionak_cmds;
-        u8 reserved0[22];
+        u8 sig[4];          /* Parameter page signature */
+        u16 revision;       /* Revision number */
+        u16 features;       /* Features supported */
+        u8 opt_cmd[3];      /* Optional commands supported */
+        u16 sec_cmd;
+        u8 num_of_param_pages;
+        u8 reserved0[18];
 
-        u8 device_manufacturer[12]; /* Device manufacturer */
-        u8 device_model[20];        /* Device model */
-        u8 jedec_manufacturerid[6]; /* JEDEC Manufacturer ID */
-        u8 to_be_determine0[2];     /* Date code */
-        u8 reserved1[8];
+        /* manufacturer information block */
+        char manufacturer[12];  /* Device manufacturer */
+        char model[20];         /* Device model */
+        u8 jedec_id[6];         /* JEDEC manufacturer ID */
+        u8 reserved1[10];       
 
-        u32 bytes_perpage;       /* Number of data bytes per page */
-        u16 spare_bytes_perpage; /* Number of spare bytes per page */
-        u8 to_be_determine1[4];  /* Date code */
-        u8 to_be_determine2[2];  /* Date code */
-        u32 PagesPerBlock;       /* Number of pages per block */
-        u32 BlocksPerLun;        /* Number of blocks per logical unit
-					  (LUN) */
-        u8 NumLuns;              /* Number of LUN's */
+        /* memory organization block */
+        u32 byte_per_page;      /* Number of data bytes per page */
+        u16 spare_bytes_per_page; /* Number of spare bytes per page */
+        u8 reserved2[6];          /*  */
+        u32 pages_per_block;      /* Number of pages per block */
+        u32 blocks_per_lun;       /* Number of blocks per logical unit */
+        u8 lun_count;             /* Number of logical unit */
+        u8 addr_cycles;
+        u8 bits_per_cell;
+        u8 programs_per_page;
+        u8 multi_plane_addr;
+        u8 multi_plane_op_attr;
+        u8 reserved3[38];
+
+        /* electrical parameter block */
+        u16 async_sdr_speed_grade;
+        u16 toggle_ddr_speed_grade;
+        u16 sync_ddr_speed_grade;
+        u8 async_sdr_features;
+        u8 toggle_ddr_features;
+        u8 sync_ddr_features;
+        u16 t_prog;
+        u16 t_bers;
+        u16 t_r;
+        u16 t_r_multi_plane;
+        u16 t_ccs;
+        u16 io_pin_capacitance_typ;
+        u16 input_pin_capacitance_typ;
+        u16 clk_pin_capacitance_typ;
+        u8 driver_strength_support;
+        u16 t_adl;
+        u8 reserved4[36];
+
+        /* ECC and endurance block */
+        u8 guaranteed_good_blocks;
+        u16 guaranteed_block_endurance;
+        struct jedec_ecc_info ecc_info[4];
+        u8 reserved5[29];
+
+        /* reserved */
+        u8 reserved6[148];
+
+        /* vendor */
+        u16 vendor_rev_num;
+        u8 reserved7[88];
+
+        /* CRC for Parameter Page */
+        u16 crc;
 
     } __attribute__((__packed__));
 
-    FError FToggleReadId(FNand *instance_p, struct FNandDmaDescriptor *descriptor_p, u8 address, u8 *id_buffer, u32 buffer_length, u32 target_addr);
-
-    FError FToggleReadParamPage(FNand *instance_p, struct FNandDmaDescriptor *descriptor_p, u8 *data_buffer, u32 data_buffer_length, u32 target_addr);
-
-    FError FToggleReset(FNand *instance_p, struct FNandDmaDescriptor *descriptor_p, u32 target_addr);
-
-    FError FToggleReadPage(FNand *instance_p,
-                           struct FNandDmaDescriptor *descriptor_p,
-                           u32 column_addr,
-                           u32 row_addr,
-                           u8 *page_buffer,
-                           u32 page_read_length,
-                           u32 target_addr);
-
-    FError FToggleWirtePage(FNand *instance_p,
-                            struct FNandDmaDescriptor *descriptor_p,
-                            u32 column_addr,
-                            u32 row_addr,
-                            u8 *page_buffer,
-                            u32 page_read_length,
-                            u32 target_addr);
-
-    FError FToggleErasePage(FNand *instance_p,
-                            struct FNandDmaDescriptor *descriptor_p,
-                            u32 row_addr,
-                            u32 target_addr);
-
-    FError FToggleReadStatus(FNand *instance_p,
-                             struct FNandDmaDescriptor *descriptor_p,
-                             u8 *status,
-                             u32 target_addr);
-
-    FError FToggleReadPageWithObb(FNand *instance_p,
-                                  struct FNandDmaDescriptor *descriptor_p,
-                                  u32 length,
-                                  u32 row_addr,
-                                  u8 *page_buffer_p,
-                                  u8 *spare_buffer_p,
-                                  u32 target_addr);
-
-    FError FToggleWirtePageWithObb(FNand *instance_p,
-                                   struct FNandDmaDescriptor *descriptor_p,
-                                   u32 length,
-                                   u32 row_addr,
-                                   u8 *page_buffer_p,
-                                   u8 *spare_buffer_p,
-                                   u32 target_addr);
+    void FNandToggleFuncRegister(FNand *instance_p);
 
 #ifdef __cplusplus
 }

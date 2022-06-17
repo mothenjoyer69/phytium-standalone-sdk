@@ -41,11 +41,11 @@ static FWdtCtrl wdt_ctrl;
 void FWdtHandler(s32 vector, void *param)
 {
     FASSERT(param != NULL);  
-    #ifdef CONFIG_WDT_FRESH
+#if defined(CONFIG_WDT_FRESH)
     FWdtRefresh((FWdtCtrl *)param);
-    f_printk("wdt interrupt time seconds: %lld\r\n", 
-                (GenericTimerRead()/ GenericTimerFrequecy()));
-    #endif
+    u32 seconds = GenericTimerRead() / GenericTimerFrequecy();
+    f_printk("wdt interrupt time seconds: %d\r\n", seconds);
+#endif
 }
 
 /**
@@ -119,7 +119,7 @@ void FWdtSetTimeoutTest(u32 timeout)
     FWdtSetupInterrupt(&wdt_ctrl, FWdtHandler);
     
     FWdtSetTimeout(&wdt_ctrl, timeout);
-   
+
 }
 
 /**

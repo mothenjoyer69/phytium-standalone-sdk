@@ -1,0 +1,24 @@
+mainmenu "Phytium Baremetal Configuration"
+
+menu "Project Configuration"
+	config TARGET_NAME
+		string "Build Target Name"
+		default "baremetal"
+		help
+			Build Target name for the demo
+
+	config GMAC_RX_DESCNUM
+		int "receive description number"
+		default "16"
+		help
+			receive description number for the demo
+
+	config GMAC_TX_DESCNUM
+		int "transmit description number"
+		default "16"
+		help
+			transmit description number for the demo
+			
+endmenu
+
+source "$(STANDALONE_SDK_ROOT)/Kconfig"

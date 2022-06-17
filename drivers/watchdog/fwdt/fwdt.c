@@ -12,7 +12,7 @@
  *  
  * FilePath: fwdt.c
  * Date: 2022-02-10 14:53:42
- * LastEditTime: 2022-04-02 11:38:08
+ * LastEditTime: 2022-06-17 18:10:09
  * Description:  This files is for wdt ctrl function implementation. 
  * Users can operate as a single stage watchdog or a two stages watchdog. 
  * In the single stage mode, when the timeout is reached, your system will 
@@ -106,9 +106,6 @@ FError FWdtCfgInitialize(FWdtCtrl *pctrl, const FWdtConfig *input_config_p)
 void FWdtDeInitialize(FWdtCtrl *pctrl)
 {
 	FASSERT(pctrl);
-
-    /* stop wdt first */
-    FWdtStop(pctrl);
 
 	pctrl->is_ready = 0;
 	memset(pctrl, 0, sizeof(*pctrl));

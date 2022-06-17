@@ -22,7 +22,7 @@ include $(STANDALONE_SDK_ROOT)/make/build_baremetal.mk
 # 配置例程所需的配置
 USR_CONFIGS :=  USE_LETTER_SHELL=y \
 				USE_CAN=y \
-				ENABLE_F_CAN=y
+				ENABLE_FCAN=y
 
 # 编译所有支持的平台
 .PHONY: rebuild boot 
@@ -39,11 +39,10 @@ rebuild:
 	make clean
 	make
 
-
-
-
 build_all:
 	make build_ft2004_aarch32
 	make build_ft2004_aarch64	
 	make build_d2000_aarch32
 	make build_d2000_aarch64
+	make build_e2000q_aarch32
+	make build_e2000q_aarch64	

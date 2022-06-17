@@ -58,7 +58,6 @@ typedef struct
     u32         ref_clk_hz;   /* Input reference clock frequency in Hz */
     u32         work_mode;   /* Device work mode Slave or Master */
     u32         slave_addr;      /* Slave Address writing/reading to/from */
-    u32         slave_addr_len;  /* Slave Address Bytes */    
     boolean     use_7bit_addr;  /* Slave in-chip address offset in 7bit or 10bit */
     u32         speed_rate;  /* I2C speed rate */
 } FI2cConfig; /* Device configure setting */
@@ -72,6 +71,9 @@ typedef struct
 {
     FI2cConfig  config;             /* Current active configs */
     u32         is_ready;           /* Device is initialized and ready */
+    volatile u32    status;
+    FI2cFrameTX     txframe;
+    FI2cFrameRX     rxframe;
     /** only apply to master device **/
     /* Master intrrupt handler */
     FI2cEvtHandler master_evt_handlers[FI2C_MASTER_INTR_EVT_NUM];  
@@ -180,7 +182,7 @@ Return:
     - {const char *}, 错误码信息，NULL表示失败
 
 ```c
-FError FI2cMasterReadPoll(FI2c *instance_p, u32 inchip_addr, u8 *buf_p, int buf_len);
+FError FI2cMasterReadPoll(FI2c *instance_p, u32 mem_addr, u8 mem_byte_len, u8 *buf_p, u32 buf_len);
 ```
 - I2C主机读，阻塞直到完成读操作或失败
 
@@ -191,15 +193,52 @@ Note:
 Input:
     - @param {FI2c} *instance_p I2C驱动实例数据 
     - @param {u32} inchip_addr 从机的内部偏移地址
+    - @param {u8} mem_byte_len, Size of internal memory address 1->8bit ~ 4->32bit
     - @param {u8} *buf_p 读目的缓冲区
     - @param {int} buf_len 读目的缓冲区长度
 
 Return:
     - @return {FError *} 返回错误码
 
+```c
+FError FI2cMasterReadIntr(FI2c *instance_p, u32 mem_addr, u8 mem_byte_len, u8 *buf_p, u32 buf_len);
+```
+- I2C主机读，接收中断读操作或者失败
+
+Note:
+    - 请先初始化I2C驱动再调用此函数
+    - 请在Master工作模式下调用此函数
+
+Input:
+    - @param {FI2c} *instance_p I2C驱动实例数据 
+    - @param {u32} inchip_addr 从机的内部偏移地址
+    - @param {u8} *buf_p 读目的缓冲区
+    - @param {u8} mem_byte_len, Size of internal memory address 1->8bit ~ 4->32bit
+    - @param {int} buf_len 读目的缓冲区长度
+
+Return:
+    - @return {FError *} 返回错误码
 
 ```c
-FError FI2cMasterWritePoll(FI2c *instance_p, u32 inchip_addr, const u8 *buf_p, size_t buf_len);
+FError FI2cMasterWriteIntr(FI2c *instance_p, u32 mem_addr, u8 mem_byte_len, const u8 *buf_p, u32 buf_len);
+```
+- I2C主机读，中断发送直到完成写操作或失败
+Note:
+    - 请先初始化I2C驱动再调用此函数
+    - 请在Master工作模式下调用此函数
+
+Input:
+    - @param {FI2c} *instance_p I2C驱动实例数据 
+    - @param {u32} inchip_addr 从机的内部偏移地址
+    - @param {u8} mem_byte_len, Size of internal memory address 1->8bit ~ 4->32bit
+    - @param {u8} *buf_p 写源缓冲区
+    - @param {size_t} buf_len 写源缓冲区长度
+
+Return:
+    - @return {FError *} 返回错误码
+
+```c
+FError FError FI2cMasterWritePoll(FI2c *instance_p, u32 mem_addr, u8 mem_byte_len, const u8 *buf_p, u32 buf_len);
 ```
 - I2C主机写，阻塞直到完成写操作或失败
 
@@ -210,6 +249,7 @@ Note:
 Input:
     - @param {FI2c} *instance_p I2C驱动实例数据 
     - @param {u32} inchip_addr 从机的内部偏移地址
+    - @param {u8} mem_byte_len, Size of internal memory address 1->8bit ~ 4->32bit
     - @param {u8} *buf_p 写源缓冲区
     - @param {size_t} buf_len 写源缓冲区长度
 
@@ -217,7 +257,21 @@ Return:
     - @return {FError *} 返回错误码
 
 ```c
-FError FI2cMasterSetupIntrrupt(FI2c *instance_p);
+u32 FI2cGetIntr(FI2c *instance_p);
+```
+- 获取I2C instance_p的中断值
+
+Note:
+    - 请先初始化I2C驱动再调用此函数
+
+Input:
+    - @param {FI2c} *instance_p I2C驱动实例数据 
+
+Return:
+    - @return {u32} 中断状态寄存器的值
+
+```c
+FError FI2cMasterSetupIntr(FI2c *instance_p,u32 mask);
 ```
 - 设置I2C主机的中断
 
@@ -227,12 +281,12 @@ Note:
 
 Input:
     - {FI2c} *instance_p I2C驱动实例数据
-
+    - {u32} mask 需要操作的中断寄存器位
 Return:
     - {FError *} 返回错误码
 
 ```c
-void FI2cMasterRegisterIntrruptHandler(FI2c *instance_p, u32 evt, FI2cEvtHandler handler);
+void FI2cMasterRegisterIntrHandler(FI2c *instance_p, u32 evt, FI2cEvtHandler handler);
 ```
 - 注册I2C主机中断事件函数
 
@@ -249,7 +303,7 @@ Return:
     无
 
 ```c
-FError FI2cSlaveSetupIntrrupt(FI2c *instance_p);
+FError FI2cSlaveSetupIntr(FI2c *instance_p);
 ```
 
 - 设置I2C从机的中断
@@ -267,7 +321,7 @@ Return:
     - {FError *} 返回错误码
 
 ```c
-void FI2cSlaveRegisterIntrruptHandler(FI2c *instance_p, u32 evt, FI2cEvtHandler handler);
+void FI2cSlaveRegisterIntrHandler(FI2c *instance_p, u32 evt, FI2cEvtHandler handler);
 ```
 
 - 注册I2C从机中断事件函数

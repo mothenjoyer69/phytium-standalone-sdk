@@ -203,7 +203,11 @@ cache type (either instruction or data cache). */
 /* FSR Register Definitions */
 #define FSR_FS_BACKGROUND_FAULT		(0)
 #define FSR_FS_ALIGNMENT_FAULT		(1)
-#define FSR_FS_DEBUG_EVENT		(2)
+#define FSR_FS_DEBUG_EVENT		    (2)
+#define FSR_FS_ACCESS_FLAG_FAULT_1ST (3) /* 0b00011 */
+#define FSR_FS_ACCESS_FLAG_FAULT_2ND (4) /* 0b00110 */
+#define FSR_FS_TRANSLATION_FAULT_1ST (5) /* 0b00101 */
+#define FSR_FS_TRANSLATION_FAULT_2ND (7) /* 0b00111 */
 #define FSR_FS_SYNC_EXTERNAL_ABORT	(8)
 #define FSR_FS_PERMISSION_FAULT		(13)
 #define FSR_FS_ASYNC_EXTERNAL_ABORT	(22)

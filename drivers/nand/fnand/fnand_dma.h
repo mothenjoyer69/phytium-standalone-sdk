@@ -35,6 +35,7 @@ extern "C"
 #define FNAND_CMDCTRL_TYPE_SET_FTR 0x01	 /* Set features */
 #define FNAND_CMDCTRL_TYPE_GET_FTR 0x02	 /* Get features */
 #define FNAND_CMDCTRL_TYPE_READ_ID 0x03	 /* Read ID */
+#define FNAND_CMDCTRL_TYPE_READ_COL 0x03 /* Read Column */
 #define FNAND_CMDCTRL_TYPE_PAGE_PRO 0x04 /* Page program */
 #define FNAND_CMDCTRL_TYPE_ERASE 0x05	 /* Block Erase */
 #define FNAND_CMDCTRL_TYPE_READ 0x06	 /* Read */
@@ -48,7 +49,6 @@ extern "C"
 #define FNAND_CMDCTRL_CH_WR_COL 0x01
 
 #define FNAND_NFC_ADDR_MAX_LEN 0x5
-
 	struct CmdCtrl
 	{
 		u16 csel : 4;	  /* 每一位表示选择NAND FLASH 设备  */
@@ -75,6 +75,29 @@ extern "C"
 		u8 mem_addr_first[FNAND_NFC_ADDR_MAX_LEN];
 
 	} __attribute__((packed)) __attribute__((aligned(128)));
+
+	typedef struct
+    {
+        u8 *addr_p; /* Address  */
+        u32 addr_length;
+        uintptr phy_address;
+        u32 phy_bytes_length;
+        u32 chip_addr;
+        u8 contiune_dma; /*  */
+    } FNandDmaPackData;
+
+
+	/* DMA format */
+    typedef struct
+    {
+        s32 start_cmd;  /* Start command */
+        s32 end_cmd;    /* End command */
+        u8 addr_cycles; /* Number of address cycles */
+        u8 cmd_type;    /* Presentation command type ,followed by FNAND_CMDCTRL_XXXX */
+        u8 ecc_en;      /* Hardware ecc open */
+        u8 auto_rs;     /* 表示命令发送完成后是否检测闪存状态 */
+    } FNandCmdFormat;
+
 
 #ifdef __cplusplus
 }

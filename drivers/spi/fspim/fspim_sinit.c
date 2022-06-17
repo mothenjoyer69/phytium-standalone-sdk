@@ -19,10 +19,9 @@
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu  2021-12-3	init commit
+ * 1.1   zhugengyu  2022-4-15   support test mode
  */
-
-/* - This file contains the implementation of driver's static initialization functionality.
-- 驱动静态初始化  */
 
 /***************************** Include Files *********************************/
 
@@ -43,9 +42,9 @@ extern const FSpimConfig FSPIM_CONFIG_TBL[FSPI_DEVICE_NUM];
 /************************** Function Prototypes ******************************/
 /**
  * @name: FSpimLookupConfig
- * @msg: Get the device instance default configure
- * @return {*}
- * @param {u32} instance_id
+ * @msg: 获取FSPIM实例的默认配置
+ * @return {const FSpimConfig *} FSPIM实例的默认配置
+ * @param {u32} instance_id, SPI控制器ID
  */
 const FSpimConfig *FSpimLookupConfig(u32 instance_id)
 {

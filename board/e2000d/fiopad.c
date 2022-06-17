@@ -198,8 +198,8 @@ void FPinSetPull(const FPinIndex pin, FPinPull pull)
 
     u32 reg_val = FIOPadRead(pin);   
 
-    reg_val &= ~FIOPAD_X_REG0_FUNC_MASK;
-    reg_val |= FIOPAD_X_REG0_FUNC_SET(pull); 
+    reg_val &= ~FIOPAD_X_REG0_PULL_MASK;
+    reg_val |= FIOPAD_X_REG0_PULL_SET(pull); 
 
     FIOPadWrite(pin, reg_val);
     return;

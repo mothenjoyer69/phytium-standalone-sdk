@@ -25,7 +25,6 @@
 #include "parameters.h"
 #include "ft_assert.h"
 #include "frtc.h"
-#include "gicv3.h"
 #include "interrupt.h"
 
 

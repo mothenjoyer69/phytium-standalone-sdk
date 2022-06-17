@@ -1,0 +1,11 @@
+menu "SPIFFS Configuration"
+
+config SPIFFS_ON_FSPIM_SFUD
+    bool
+    prompt "Use FSPIM(SFUD)"        
+    select USE_SPI
+    select USE_FSPIM
+    select SFUD_CTRL_FSPIM
+    default n
+
+endmenu

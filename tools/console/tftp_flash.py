@@ -102,7 +102,7 @@ class tftp_flash(object):
 
         # boot elf image
         tx = 'tftpboot {} {}'.format(bootaddr, os.path.basename(firmware_name))
-        ret = self.send_cmd(bytes(tx, encoding="utf8"), self.no_elf_bootup_rx, True)
+        ret = self.send_cmd(bytes(tx, encoding="utf8"), self.no_elf_bootup_rx, True, 5)
         if True != ret:
             return -5
 

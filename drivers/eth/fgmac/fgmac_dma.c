@@ -12,9 +12,9 @@
  *  
  * 
  * FilePath: fgmac_dma.c
- * Date: 2022-02-10 14:53:42
- * LastEditTime: 2022-02-18 08:31:40
- * Description:  This files is for 
+ * Date: 2022-04-06 14:46:52
+ * LastEditTime: 2022-04-06 14:46:58
+ * Description:  This file is for 
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
@@ -28,7 +28,6 @@
 #include "kernel.h"
 #include "cache.h"
 #include "ft_debug.h"
-
 #include "fgmac.h"
 #include "fgmac_hw.h"
 
@@ -161,7 +160,7 @@ FError FGmacSetupTxDescRing(FGmac *instance_p, volatile FGmacDmaDesc *tx_desc_tb
         cur_tx_desc = tx_desc_tbl + i;
         FCacheDCacheInvalidateRange((uintptr)&tx_buf[i * tx_pre_buf_len], tx_pre_buf_len);
         cur_tx_desc->buf_addr = (u32)((uintptr)&tx_buf[i * tx_pre_buf_len]);
-        cur_tx_desc->status  = 0;        
+        cur_tx_desc->status  = 0;    
     }
 
     /* flush descriptor */
@@ -251,7 +250,7 @@ FError FGmacRecvFrame(FGmac *instance_p)
         }
     }
 
-    return FGMAC_ERR_TRANS_FAILED;    
+    return FGMAC_ERR_TRANS_FAILED; 
 }
 
 /**
@@ -288,9 +287,6 @@ FError FGmacSendFrame(FGmac *instance_p, u32 frame_len)
     {
         buf_cnt = 1U;
     }
-
-    FGMAC_INFO("framelen: %ld, trans buf cnt: %ld, desc idx: %ld",
-               frame_len, buf_cnt, tx_ring->desc_idx);
 
     if (1U == buf_cnt)
     {

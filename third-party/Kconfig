@@ -93,3 +93,25 @@ config USE_TLSF
     prompt "Use TLSF"
     help
         Include TLSF for memory pool
+
+config USE_SPIFFS
+    bool
+    default n
+    prompt "Use Spiffs"
+    help
+        Include Spiffs as SPI Flash File System
+
+    if USE_SPIFFS
+        source "$(STANDALONE_DIR)/third-party/spiffs-0.3.7/Kconfig"
+    endif
+
+config USE_LITTLE_FS
+    bool
+    default n
+    prompt "Use LittleFS"
+    help
+        Include Littlefs as SPI Flash File System
+
+    if USE_LITTLE_FS
+        source "$(STANDALONE_DIR)/third-party/littlefs-2.4.2/Kconfig"
+    endif

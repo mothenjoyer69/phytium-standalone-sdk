@@ -426,6 +426,6 @@ u32 FI2cClearIntrBits(uintptr addr, u32 *last_err_p)
 
     if (stat & FI2C_INTR_GEN_CALL)
         FI2C_READ_REG32(addr, FI2C_CLR_GEN_CALL_OFFSET);
-
+    
     return stat;
 }

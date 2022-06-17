@@ -20,16 +20,23 @@
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
-
-
 #ifndef ARM_ARMV8_AARCH64_EXCEPTION_H
 #define ARM_ARMV8_AARCH64_EXCEPTION_H
 
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+
+/***************************** Include Files *********************************/
 #include "ft_types.h"
+#include "ft_assert.h"
 
-#define EXC_FRAME_SIZE (208) /* sizeof(struct _ExceptionFrame) */
+/************************** Constant Definitions *****************************/
+#define FEXC_FRAME_SIZE         208U
 
-typedef struct _ExceptionFrame
+/**************************** Type Definitions *******************************/
+typedef struct
 {
 	u64 sp;
 	u64 pstate;
@@ -57,8 +64,24 @@ typedef struct _ExceptionFrame
 	u64 x19;
 	u64 x29;
 	u64 x30;
-} ExceptionFrame;
+} FExcFrame;
 
-void CommonTrapHandler(ExceptionFrame *_exc);
+FASSERT_STATIC(sizeof(FExcFrame) == FEXC_FRAME_SIZE);
 
-#endif /* ARM_ARMV8_AARCH64_EXCEPTION_H */
+typedef void (*FExcInterruptEndHandler)(void);
+/***************** Macros (Inline Functions) Definitions *********************/
+
+/************************** Function Prototypes ******************************/
+void FExcRegisterSyncEndHandler(FExcInterruptEndHandler handler);
+void FExcRegisterSerrEndHandler(FExcInterruptEndHandler handler);
+
+/************************** Variable Definitions *****************************/
+void FExceptionInterruptHandler(void *temp);
+/*****************************************************************************/
+
+#ifdef __cplusplus
+}
+#endif
+
+
+#endif

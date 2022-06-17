@@ -25,9 +25,20 @@
 #ifndef BSP_ARCH_ARMV8_AARCH32_EXCEPTION_H
 #define BSP_ARCH_ARMV8_AARCH32_EXCEPTION_H
 
-#include "ft_types.h"
+#ifdef __cplusplus
+extern "C"
+{
+#endif
 
-typedef struct _ExceptionFrame
+/***************************** Include Files *********************************/
+#include "ft_types.h"
+#include "ft_assert.h"
+
+/************************** Constant Definitions *****************************/
+#define  FEXC_FRAME_SIZE  68U /* sizeof(FExcFrame) */
+
+/**************************** Type Definitions *******************************/
+typedef struct
 {
     u32 r0;
     u32 r1;
@@ -46,7 +57,23 @@ typedef struct _ExceptionFrame
     u32 lr;
     u32 pc;
     u32 cpsr;
-} ExceptionFrame;
+} FExcFrame;
 
+FASSERT_STATIC(sizeof(FExcFrame) == FEXC_FRAME_SIZE);
 
-#endif //!
+typedef void (*FExcInterruptEndHandler)(void);
+/***************** Macros (Inline Functions) Definitions *********************/
+
+/************************** Function Prototypes ******************************/
+void FExcRegisterDataAbortEndHandler(FExcInterruptEndHandler handler);
+
+/************************** Variable Definitions *****************************/
+
+/*****************************************************************************/
+void FExceptionInterruptHandler(void *temp);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

@@ -33,6 +33,7 @@
 #include <stdlib.h>
 #include <stdint.h>
 #include <stdbool.h>
+#include "ft_debug.h"
 #include <sfud_cfg.h>
 #include "sfud_flash_def.h"
 
@@ -43,14 +44,20 @@ extern "C" {
 /* debug print function. Must be implement by user. */
 #ifdef SFUD_DEBUG_MODE
 #ifndef SFUD_DEBUG
-#define SFUD_DEBUG(...) sfud_log_debug(__FILE__, __LINE__, __VA_ARGS__)
+#define SFUD_DEBUG(...) FT_DEBUG_PRINT_D("[SFUD]", __VA_ARGS__)
 #endif /* SFUD_DEBUG */
 #else
 #define SFUD_DEBUG(...)
 #endif /* SFUD_DEBUG_MODE */
 
 #ifndef SFUD_INFO
-#define SFUD_INFO(...)  sfud_log_info(__VA_ARGS__)
+#define SFUD_INFO(...) FT_DEBUG_PRINT_I("[SFUD]", __VA_ARGS__)
+#endif
+#ifndef SFUD_WARN
+#define SFUD_WARN(...) FT_DEBUG_PRINT_W("[SFUD]", __VA_ARGS__)
+#endif
+#ifndef SFUD_ERROR
+#define SFUD_ERROR(...) FT_DEBUG_PRINT_E("[SFUD]", __VA_ARGS__)
 #endif
 
 /* assert for developer. */

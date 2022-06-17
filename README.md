@@ -1,6 +1,6 @@
 # Phytium-Standalone-SDK
 
-**v0.1.17** [ReleaseNote](./doc/ChangeLog.md)
+**v0.2.0** [ReleaseNote](./doc/ChangeLog.md)
 
 ## 1. 项目概要
 
@@ -85,7 +85,7 @@
 ![windows](./doc/fig/windows.png)![linux](./doc/fig/linux.png)![输入图片说明](./doc/fig/kylin.png)
 
 
-- 参考[Windows10 快速入门](./doc/reference/usr/install_windows.md), [Linux x86_64 快速入门](./doc/reference/usr/install_linux_x86_64.md)或[Linux arm aarch64 快速入门](./doc/reference/usr/install_linux_aarch64.md)搭建Phytium Standalone SDK的软件环境
+- 参考[Windows10 快速入门](./doc/reference/usr/install_windows.md), [Linux x86_64 快速入门](./doc/reference/usr/install_linux_x86_64.md)
 
 - 参考[使用说明](./doc/reference/usr/usage.md), 新建Phytium Standalone SDK的应用工程，与开发板建立连接
 
@@ -131,37 +131,43 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 
 | Hardware Interface             | Platform Supported         | Platform Developing | Component            |
 | ------------------------------ | -------------------------- | ------------------- | -------------------- |
-| Generic Intrrupt Controller v3 | FT2000/4<br>E2000<br>D2000 |                     | gic/gicv3            |
+| Generic Intrrupt Controller v3 | FT2000/4<br>E2000<br>D2000 |                     | gic/fgic             |
 | Generic Timer                  | FT2000/4<br>E2000<br>D2000 |                     | generic_timer        |
 | UART (PrimeCell PL011)         | FT2000/4<br>E2000<br>D2000 |                     | usart/pl011_uart     |
-| 10/100/1000MB-ETHERNET         | FT2000/4<br>D2000          | E2000               | eth/f_gmac           |
-| CAN                            | FT2000/4                   | E2000               | can/ft_can           |
+| 10/100/1000MB-ETHERNET         | FT2000/4<br>D2000          | E2000               | eth/fgmac            |
+| CAN                            | FT2000/4                   | E2000               | can/fcan             |
 | GPIO                           | FT2000/4<br>E2000<br>D2000 |                     | gpio/fgpio           |
 | I2C                            | FT2000/4<br>D2000          | E2000               | i2c/fi2c             |
 | QSPI (Nor Flash)               | FT2000/4<br>D2000          | E2000               | qspi/fqspi           |
 | SPI                            | FT2000/4<br>D2000          | E2000               | spi/fspim            |
-| TIMER & TACHO                  | E2000                      |                     | timer/hw_timer_tacho |
-| SDMMC                          | FT2000/4<br>D2000          |                     | mmc/f_sdmmc          |
+| TIMER & TACHO                  | E2000                      |                     | timer/ftimer_tacho   |
+| SDMMC                          | FT2000/4<br>D2000          |                     | mmc/fsdmmc           |
+| SDIO                           | E2000                      |                     | mmc/fsdio            |
 | PCIE                           | FT2000/4<br>D2000          | E2000               | pcie/fpcie           |
 | GDMA                           | E2000                      |                     | dma/gdma             |
+| DDMA                           | E2000                      |                     | dma/fddma            |
 | WDT                            | FT2000/4<br>D2000<br>E2000 |                     | watchdog/fwdt        |
 | NAND                           |                            | E2000               | nand/fnand           |
 | RTC                            | FT2000/4<br>D2000          | E2000               | rtc/frtc             |
 | SATA                           | FT2000/4<br>D2000          | E2000               | sata/fsata           |
 | USB-PCI                        | FT2000/4                   | E2000               | usb/fxhci            |
+| PWM                            | E2000                      |                     | pwm/fpwm             |
+| ADC                            | E2000                      |                     | adc/fadc             |
 
 | Third-Party                    | Platform Supported         | Platform Developing |   Component          |
 | ------------------------------ | -------------------------- | ------------------- | -------------------- |
 | LWIP 2.1.2                     | FT2000/4<br>D2000          | E2000               | lwip-2.1.2           |
 | Letter shell 3.1               | FT2000/4<br>D2000          | E2000               | letter-shell-3.1     |
 | Libmetal 1.0.0                 | FT2000/4<br>D2000          | E2000               | libmetal-1.0.0       |
-| Sdmmc                          | FT2000/4<br>D2000          | E2000               | sdmmc                |
+| Sdmmc                          | FT2000/4<br>D2000<br>E2000 |                     | sdmmc                |
 | Sfud 1.1.0                     | FT2000/4<br>D2000          |                     |                      |
 | Backtrace                      | FT2000/4<br>D2000          |                     | backtrace            |
 | Tlsf                           | FT2000/4<br>D2000          |                     | tlsf-3.1.0           |
 | Fatfs (RAM/Sd)                 | FT2000/4<br>D2000          |                     | fatfs-0.1.3          |
 | Ymodem                         | FT2000/4<br>D2000          |                     |                      |
 | OpenAMP                        | FT2000/4<br>D2000          |                     | openAmp-2021.10.0    |
+| LittleFS-2.4.2                 | FT2000/4<br>D2000          |                     | littlefs-2.4.2       |
+| SPIFFS-0.3.7                   | FT2000/4<br>D2000          |                     | spiffs-0.3.7         |
 
 ---
 
@@ -191,6 +197,17 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 
 #### 4.1.11 [FGPIO](./doc/reference/driver/fgpio.md)
 
+#### 4.1.12 [FGIC](./doc/reference/driver/fgic.md)
+
+#### 4.1.13 [FDDMA](./doc/reference/driver/fddma.md)
+
+#### 4.1.14 [FCAN](./doc/reference/driver/fcan.md)
+
+#### 4.1.15 [FADC](./doc/reference/driver/fadc.md)
+
+#### 4.1.16 [FPWM](./doc/reference/driver/fpwm.md)
+
+#### 4.1.17 [FSDIO](./doc/reference/driver/fsdio.md)
 
 ### 4.2 MEMORY
 #### 4.2.1 [FMEMORY_POOL](./doc/reference/sdk/fmemory_pool.md)
@@ -200,6 +217,8 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 #### 4.3.1 [MMU](./doc/reference/processor/mmu.md)
 
 #### 4.3.2 [FPINCTRL](./doc/reference/sdk/fpinctrl.md)
+
+#### 4.3.2 [INTERRUPT](./doc/reference/processor/interrupt.md)
 
 ---
 

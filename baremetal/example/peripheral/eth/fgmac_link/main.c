@@ -33,7 +33,7 @@
 #include "shell_port.h"
 
 int main()
-{ 
+{
     LSUserShellLoop();
     return 0;
 }

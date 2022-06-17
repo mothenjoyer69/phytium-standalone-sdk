@@ -52,6 +52,15 @@ extern "C"
 #define FIOPAD_R47_PAD      (FPinIndex)FIOPAD_INDEX(0x210)
 #define FIOPAD_R45_PAD      (FPinIndex)FIOPAD_INDEX(0x214)
 
+#define FIOCTRL_AL43_PAD   (FPinIndex)FIOPAD_INDEX(0x100) /* nand flash dqs func1 */                 
+#define FIOCTRL_AL45_PAD   (FPinIndex)FIOPAD_INDEX(0xFC) /* nand flash wp_n func1 */                 
+#define FIOPAD_AR55_PAD      (FPinIndex)FIOPAD_INDEX(0x7C)  /*SMBCLK*/
+#define FIOPAD_AU55_PAD      (FPinIndex)FIOPAD_INDEX(0x80)  /*SMBDAT*/
+
+#define FIOPAD_AN53_PAD      (FPinIndex)FIOPAD_INDEX(0x4C)  /*TACHO 0*/
+#define FIOPAD_AJ55_PAD      (FPinIndex)FIOPAD_INDEX(0x54)  /*TACHO 1*/
+#define FIOPAD_AG55_PAD      (FPinIndex)FIOPAD_INDEX(0x5C)  /*TACHO 2*/
+#define FIOPAD_AE55_PAD      (FPinIndex)FIOPAD_INDEX(0x64)  /*TACHO 3*/
 
 #ifdef __cplusplus
 }

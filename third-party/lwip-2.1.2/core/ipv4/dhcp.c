@@ -119,7 +119,7 @@
 /** Minimum length for reply before packet is parsed */
 #define DHCP_MIN_REPLY_LEN 44
 
-#define REBOOT_TRIES 2
+#define REBOOT_TRIES 5
 
 #if LWIP_DNS && LWIP_DHCP_MAX_DNS_SERVERS
 #if DNS_MAX_SERVERS > LWIP_DHCP_MAX_DNS_SERVERS
@@ -541,7 +541,7 @@ dhcp_timeout(struct netif *netif)
   else if (dhcp->state == DHCP_STATE_REQUESTING)
   {
     LWIP_DEBUGF(DHCP_DEBUG | LWIP_DBG_TRACE | LWIP_DBG_STATE, ("dhcp_timeout(): REQUESTING, DHCP request timed out\n"));
-    if (dhcp->tries <= 5)
+    if (dhcp->tries <= 10)
     {
       dhcp_select(netif);
     }
@@ -557,7 +557,7 @@ dhcp_timeout(struct netif *netif)
   else if (dhcp->state == DHCP_STATE_CHECKING)
   {
     LWIP_DEBUGF(DHCP_DEBUG | LWIP_DBG_TRACE | LWIP_DBG_STATE, ("dhcp_timeout(): CHECKING, ARP request timed out\n"));
-    if (dhcp->tries <= 1)
+    if (dhcp->tries <= 5)
     {
       dhcp_check(netif);
       /* no ARP replies on the offered address,

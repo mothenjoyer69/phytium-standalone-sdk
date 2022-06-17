@@ -99,7 +99,7 @@ int atomic_add_shmemd(struct metal_io_region *ipi_io,
 	/* Write to IPI trigger register to notify the remote it has finished
 	 * the atomic operation. */
 
-	IpiSend(CONFIG_IPI_IRQ_NUM, CONFIG_TARGET_CPU_ID);
+	InterruptCoreInterSend(CONFIG_IPI_IRQ_NUM, CONFIG_TARGET_CPU_ID);
 
 	LIBMETAL_ATSH_RPU_DEBUG_I("Shared memory with atomics test finished\n");
 	return 0;
@@ -129,8 +129,7 @@ int atomic_shmem_demod()
 
 	/* Get the IPI IRQ from the opened IPI device */
 	InterruptSetPriority(CONFIG_IPI_IRQ_NUM, CONFIG_IPI_IRQ_NUM_PRIORITY);
-	IpiHandlerInstall(CONFIG_IPI_IRQ_NUM, ipi_irq_handler);
-
+	InterruptInstall(CONFIG_IPI_IRQ_NUM,ipi_irq_handler,NULL,NULL);
 	/* initialize remote_nkicked */
 	atomic_init(&remote_nkicked, 1);
 	/* Enable IPI interrupt */

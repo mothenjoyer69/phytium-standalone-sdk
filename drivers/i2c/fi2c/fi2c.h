@@ -23,8 +23,8 @@
 
 
 
-#ifndef  DRIVERS_I2C_FOOXX_H
-#define  DRIVERS_I2C_FOOXX_H
+#ifndef  DRIVERS_I2C_FI2C_H
+#define  DRIVERS_I2C_FI2C_H
 
 #ifdef __cplusplus
 extern "C"
@@ -50,18 +50,17 @@ extern "C"
 #define FI2C_ERR_CODE_PREFIX  FI2C_ERR_CODE_MAX & (FT_ERRCODE_SYS_MODULE_MASK | FT_ERRCODE_SUB_MODULE_MASK)  
 #define FI2C_NUM_OF_ERR_CODE  FI2C_ERR_CODE_MAX & FT_ERRCODE_TAIL_VALUE_MASK
 
+/*
+ * status codes
+ */
+#define STATUS_IDLE			        0x0
+#define STATUS_WRITE_IN_PROGRESS	0x1
+#define STATUS_READ_IN_PROGRESS		0x2
+
 enum
 {
     FI2C_MASTER = 0, /* i2c主设备 */
     FI2C_SLAVE       /* i2c从设备 */
-};
-
-enum
-{
-    FI2C_STANDARD_SPEED = 0,
-    FI2C_FAST_SPEED,
-    
-    FI2C_SPEED_MODE_MAX
 };
 
 enum
@@ -72,20 +71,20 @@ enum
 
 enum
 {
-    FI2C_EVT_MASTER_TRANS_ABORTED = 0,
-    FI2C_EVT_MASTER_READ_DONE,
-    FI2C_EVT_MASTER_WRITE_DONE,
+    FI2C_EVT_MASTER_TRANS_ABORTED = 0,/*master模式传输出错回调函数事件值*/
+    FI2C_EVT_MASTER_READ_DONE,        /*master模式接收完成回调函数事件值*/
+    FI2C_EVT_MASTER_WRITE_DONE,       /*master模式发送完成回调函数事件值*/
 
     FI2C_MASTER_INTR_EVT_NUM
 }; /* master mode evt */
 
-enum
+enum/*slave模式回调函数事件值*/
 {
-	FI2C_EVT_SLAVE_READ_REQUESTED = 0,
-	FI2C_EVT_SLAVE_WRITE_REQUESTED,
-	FI2C_EVT_SLAVE_READ_PROCESSED,
-	FI2C_EVT_SLAVE_WRITE_RECEIVED,
-	FI2C_EVT_SLAVE_STOP,
+	FI2C_EVT_SLAVE_READ_REQUESTED = 0,  /*slave收到主机读取内容的请求*/
+	FI2C_EVT_SLAVE_WRITE_REQUESTED,     /*slave收到主机发送的写请求*/
+	FI2C_EVT_SLAVE_READ_PROCESSED,      /*在Slave发送模式下，发送完数据的最后一个字节后，在规定时间内没有收到 Master 端的回应*/
+	FI2C_EVT_SLAVE_WRITE_RECEIVED,      /*Slave收到主机发送的数据，需要存下*/
+	FI2C_EVT_SLAVE_STOP,                /*I2C总线接口上是否产生了STOP。与控制器工作在Master模式还是 Slave 模式无关。*/
 
     FI2C_SLAVE_INTR_EVT_NUM
 }; /* slave mode evt */
@@ -100,18 +99,37 @@ typedef struct
     u32         irq_prority;  /* Device intrrupt priority */
     u32         ref_clk_hz;   /* Input reference clock frequency in Hz */
     u32         work_mode;   /* Device work mode Slave or Master */
-    u32         slave_addr;      /* Slave Address writing/reading to/from */
-    u32         slave_addr_len;  /* Slave Address Bytes */    
+    u32         slave_addr;  /*Master mode Slave Address writing/reading to/from ,Slave mode set local address*/    
     boolean     use_7bit_addr;  /* Slave in-chip address offset in 7bit or 10bit */
     u32         speed_rate;  /* I2C speed rate */
 } FI2cConfig; /* Device configure setting */
 
 typedef void (*FI2cEvtHandler)(void *instance_p, void *param);
 
+typedef struct 
+{
+    /* data */
+    const void *data_buff;
+    u32 tx_total_num;
+    volatile u32 tx_cnt;
+    u32 flag;/* CMD BIT(8), STOP BIT(9) and RESTART BIT(10) Generation */
+} FI2cFrameTX;
+
+typedef struct 
+{
+    /* data */
+    void *data_buff;
+    u32 rx_total_num;
+    volatile u32 rx_cnt;
+} FI2cFrameRX;
+
 typedef struct
 {
-    FI2cConfig  config;             /* Current active configs */
-    u32         is_ready;           /* Device is initialized and ready */
+    FI2cConfig      config;             /* Current active configs */
+    u32             is_ready;           /* Device is initialized and ready */
+    volatile u32    status;
+    FI2cFrameTX     txframe;
+    FI2cFrameRX     rxframe;
     /** only apply to master device **/
     /* Master intrrupt handler */
     FI2cEvtHandler master_evt_handlers[FI2C_MASTER_INTR_EVT_NUM];  
@@ -144,23 +162,37 @@ const char *FI2cErrorToMessage(FError error);
 
 /* fi2c_master.c */
 /* I2C主机读，阻塞直到完成读操作或失败 */
-FError FI2cMasterReadPoll(FI2c *instance_p, u32 inchip_addr, u8 *buf_p, int buf_len);
+FError FI2cMasterReadPoll(FI2c *instance_p, u32 mem_addr, u8 mem_byte_len, u8 *buf_p, u32 buf_len);
+
+/*I2C主机读，接收中断读操作或者失败 */
+FError FI2cMasterReadIntr(FI2c *instance_p, u32 mem_addr, u8 mem_byte_len, u8 *buf_p, u32 buf_len);
+
+/* I2C主机写，中断发送直到完成写操作或失败 */
+FError FI2cMasterWriteIntr(FI2c *instance_p, u32 mem_addr, u8 mem_byte_len, const u8 *buf_p, u32 buf_len);
 
 /* I2C主机写，阻塞直到完成写操作或失败 */
-FError FI2cMasterWritePoll(FI2c *instance_p, u32 inchip_addr, const u8 *buf_p, size_t buf_len);
+FError FI2cMasterWritePoll(FI2c *instance_p, u32 mem_addr, u8 mem_byte_len, const u8 *buf_p, u32 buf_len);
 
-/* fi2c_intr.c */
+/* 获取I2C的中断值*/
+u32 FI2cGetIntr(FI2c *instance_p);
+
 /* 设置I2C主机的中断 */
-FError FI2cMasterSetupIntrrupt(FI2c *instance_p);
+FError FI2cMasterSetupIntr(FI2c *instance_p,u32 mask);
+
+/* 主机模式中断服务函数 */
+void FI2cMasterIntrHandler(s32 vector, void *param);
 
 /* 注册I2C主机中断事件函数 */
-void FI2cMasterRegisterIntrruptHandler(FI2c *instance_p, u32 evt, FI2cEvtHandler handler);
+void FI2cMasterRegisterIntrHandler(FI2c *instance_p, u32 evt, FI2cEvtHandler handler);
 
 /* 设置I2C从机的中断 */
-FError FI2cSlaveSetupIntrrupt(FI2c *instance_p);
+FError FI2cSlaveSetupIntr(FI2c *instance_p);
+
+/* 从机模式中断服务函数 */
+void FI2cSlaveIntrHandler(s32 vector, void *param);
 
 /* 注册I2C从机中断事件函数 */
-void FI2cSlaveRegisterIntrruptHandler(FI2c *instance_p, u32 evt, FI2cEvtHandler handler);
+void FI2cSlaveRegisterIntrHandler(FI2c *instance_p, u32 evt, FI2cEvtHandler handler);
 
 #ifdef __cplusplus
 }

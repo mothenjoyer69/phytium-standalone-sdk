@@ -29,7 +29,7 @@
 .globl SerrorInterrupt
 .globl SynchronousInterrupt
 .globl fpu_status
-
+.globl SErrorInterruptHandler
 
 
 
@@ -64,7 +64,6 @@
 
 
 .macro SaveFloatregister
-	bl FloatSave
 /* Load the floating point context array address from fpu_context_base */
 	ldr	x1,=fpu_context_base
 	ldr	x0, [x1]
@@ -177,13 +176,14 @@ SynchronousInterruptHandler:
 /*
  * If the floating point access was not enabled previously, save the status of
  * floating point accessibility i.e. enabled and store floating point context
- * array address(fpu_context) to fpu_context_base.
+ * fpu_context is a poninter of array address(fpu stack) to fpu_context_base.
  */
 	mov	w1, #0x1
 	strb	w1, [x0]
 	ldr	x0, =fpu_context
-	ldr	x1, =fpu_context_base
-	str	x0,[x1]
+	ldr	x1, [x0]
+	ldr	x2, =fpu_context_base
+	str	x1,[x2]
 	b	RestoreContext
 StoreFloat:
 	SaveFloatRegister
@@ -195,7 +195,7 @@ Synchronoushandler: /* 此处还需要进行压栈处理，位函数内提供打
 	stp	    x0, x1, [sp,#-0x10]!
 	mov		x21, sp 	
 	add		x21, x21, #208
-	stp		x21,x21, [sp,#-0x10]!
+	stp		x2,x21, [sp,#-0x10]!
 	mov 	x0, sp
 
 	bl		SynchronousInterrupt
@@ -219,8 +219,13 @@ IRQInterruptHandler:
 	bic	x1, x1, #(0x1<<20)
 	msr	CPACR_EL1, x1
 	isb
+	
+	MRS   X0, S3_0_C12_C12_0 /* ICCIAR in x0 as parameter. */
 
-	bl	IRQInterrupt
+	MSR DAIFClr, #0b0010	/*  Directly clears irq mask */
+	bl	FExceptionInterruptHandler
+	MSR DAIFSet, #0b0010    /*  Directly set irq mask */
+
 /*
  * If floating point access is enabled during interrupt handling,
  * restore floating point registers.

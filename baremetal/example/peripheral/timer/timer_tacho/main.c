@@ -22,21 +22,19 @@
  */
 
 
+#include <string.h>
 #include <stdio.h>
-#include "ft_types.h"
-#include "ft_assert.h"
+#include "sdkconfig.h"
+#ifndef SDK_CONFIG_H__
+    #warning "Please include sdkconfig.h"
+#endif
+#ifndef CONFIG_USE_LETTER_SHELL
+    #error "Please include letter shell first!!!"
+#endif
+#include "shell_port.h"
 
-extern void TimerTest();
-
-static void AssertCallback(const char *File, s32 Line)
-{
-    printf("Assert Error is %s : %d \r\n", File, Line);
-}
-
-extern void TimerFunctionTestCases();
 int main()
 {
-    FtAssertSetCb((FtAssertCallback)AssertCallback);
-    TimerFunctionTestCases();
+    LSUserShellLoop();
     return 0;
 }

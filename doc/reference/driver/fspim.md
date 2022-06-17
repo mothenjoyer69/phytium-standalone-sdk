@@ -30,6 +30,9 @@
 └── fspim_sinit.c
 ```
 
+- FSPIM 常用于读写Nor-flash，其应用可以参考以下结构，最底层的硬件是 SPI 主机控制器和 Nor-flash, 其上由 FSPIM 驱动和 SFUD 提供 Spi Nor-flash的读写接口，面向SPI文件系统，如 LittleFS 和 SPIFFS，文件系统提供负载均衡、坏块检测和断电保护等特性，并为上层应用提供文件创建/读写等接口，使用方法参考`4 应用示例` 
+
+![spi_app](./figs/spi_app.png)
 
 ## 3. 配置方法
 
@@ -52,7 +55,13 @@
 
 ## 4 应用示例
 
-### [fspim_nor_flash](../../../baremetal/example/fspim_nor_flash/README.md)
+### [SPI 回环测试](../../../baremetal/example/peripheral/spi/fspim_loopback/README.md)
+
+### [SPI Norflash读写测试](../../../baremetal/example/storage/spi_sfud/README.md)
+
+### [SPI Norflash文件系统测试-LittleFS](../../../baremetal/example/storage/littlefs_test/README.md)
+
+### [SPI Norflash文件系统测试-SPIFFS](../../../baremetal/example/storage/spiffs_test/README.md)
 
 ## 4. API参考
 
@@ -62,17 +71,16 @@
 ```c
 typedef struct
 {
-    u32     instance_id;  /* Device instance id */
-    uintptr base_addr;    /* Device base address */
-    u32     irq_num;      /* Device intrrupt id */
-    u32     irq_prority;  /* Device intrrupt priority */    
-    u32     slave_dev_id; /* Slave device id */
-    u32     max_freq_hz;  /* Clock frequency in Hz */
-    u32     n_bytes;      /* Bytes in transfer */
-    u32     trans_mode;   /* Mode of transfer RX/TX */
-    u8      cpol;         /* Polarity of the clock */
-    u8      cpha;         /* Phase of the clock */
-    u32     tx_fifo_len;  /* Depth of tx fifo */
+    u32                  instance_id;  /* Device instance id */
+    uintptr              base_addr;    /* Device base address */
+    u32                  irq_num;      /* Device intrrupt id */
+    u32                  irq_prority;  /* Device intrrupt priority */    
+    FSpimSlaveDevice     slave_dev_id; /* Slave device id */
+    u32                  max_freq_hz;  /* Clock frequency in Hz */
+    FSpimTransByte       n_bytes;      /* Bytes in transfer */
+    FSpimCpolType        cpol;         /* Polarity of the clock */
+    FSpimCphaType        cpha;         /* Phase of the clock */
+    boolean              en_test;      /* Enable test mode */
 } FSpimConfig;
 ```
 
@@ -88,6 +96,8 @@ typedef struct
     void                *rx_buff;    /* Rx buffer beg */
     const void          *tx_buff_end; /* Tx buffer end */
     void                *rx_buff_end; /* Rx buffer end */
+    u32                 tx_fifo_len;  /* Depth of tx fifo */
+    u32                 rx_fifo_len;  /* Depth of rx fifo */
     FSpimEvtHandler     evt_handler[FSPIM_INTR_EVT_NUM];  /* event handler for interrupt */
     void                *evt_param[FSPIM_INTR_EVT_NUM];   /* parameters ptr of event handler */
 } FSpim;

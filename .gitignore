@@ -39,6 +39,7 @@
 *.hex
 *.bin
 *.dis
+*.asm
 
 # Debug files
 *.dSYM/
@@ -69,3 +70,8 @@ dkms.conf
 
 #vim
 tags
+
+#tar
+
+*.tar
+*.tar.gz

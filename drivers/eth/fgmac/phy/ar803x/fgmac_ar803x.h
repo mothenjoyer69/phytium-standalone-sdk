@@ -12,15 +12,14 @@
  *  
  * 
  * FilePath: fgmac_ar803x.h
- * Date: 2022-02-10 14:53:42
- * LastEditTime: 2022-02-18 08:31:18
- * Description:  This files is for 
+ * Date: 2022-04-06 14:46:52
+ * LastEditTime: 2022-04-06 14:46:58
+ * Description:  This file is for 
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
-
 
 
 #ifndef  DRIVERS_FGMAC_PHY_AR803X_H
@@ -50,9 +49,24 @@ extern "C"
 
 /* debug register offset */
 #define FGMAC_AR803X_DEBUG_HIB_CTRL_REG  0xBU
+#define FGMAC_AR803X_RX_CLOCK_CTRL_REG   0x0U
+#define FGMAC_AR803X_TX_CLOCK_CTRL_REG   0x5U
+
+#define FGMAC_AR803X_DEBUG_DATA_MASK	GENMASK(5, 0)
+
+/* rx clock delay setting */
+#define FGMAC_RX_CLOCK_ENABLE   1
+#define FGMAC_RX_CLOCK_DISABLE   0
+
+/* tx clock delay setting */
+#define FGMAC_TX_CLOCK_ENABLE   1
+#define FGMAC_TX_CLOCK_DISABLE   0
 
 /* hib ctrl and auto-negotiation register */
 #define FGMAC_AR803X_PS_HIB_EN           BIT(15)
+
+#define FGMAC_AR803X_RX_CLOCK_DELAY      BIT(15)
+#define FGMAC_AR803X_TX_CLOCK_DELAY      BIT(8)
 
 /**************************** Type Definitions *******************************/
 
@@ -61,7 +75,15 @@ extern "C"
 /***************** Macros (Inline Functions) Definitions *********************/
 
 /************************** Function Prototypes ******************************/
-FError FGmacAr803xDisableHibernate(FGmacPhy *instance_p);
+
+/* disable phy Power hibernate control */
+FError FGmacAr803xDisableHibernate(FGmac *instance_p);
+
+/* control phy debug register0 for rx clock delay */
+FError FFmacAr803xRxClockDelayControl(FGmac *instance_p, u32 enable_setting);
+
+/* control phy debug register5 for tx clock delay */
+FError FFmacAr803xTxClockDelayControl(FGmac *instance_p, u32 enable_setting);
 
 #ifdef __cplusplus
 }

@@ -1,3 +1,254 @@
+# Phytium Standalone SDK 2022-6-16 v0.2.0 ChangeLog
+
+Change Log since 2022-5-30
+
+## drivers
+
+- Restruct gmac driver
+- adapt to freertos lwip function
+
+## example
+
+- Restruct lwip_echo example
+
+## third-party
+
+- modify lwip config
+
+# Phytium Standalone SDK 2022-06-15 ChangeLog
+
+Change Log since 2022-6-14
+
+## drivers
+
+- add timer_tacho driver
+- modified fi2c_g.c to support e2000
+
+## example
+
+- add timer example
+- add tacho example
+
+## board
+
+- Modify parameters.h to support timer_tacho and i2c
+
+# Phytium Standalone SDK 2022-06-14 ChangeLog
+
+Change Log since 2022-6-10
+
+## arch
+
+- Add aarch32/aarch64 trace uart in assembly
+- Add trace stub function in bootup process
+
+## example
+
+- Add example to demo exception trap
+
+## board
+
+- Modify parameters.h to support assembly
+
+# Phytium Standalone SDK 2022-6-09 ChangeLog
+
+Change Log since 2022-6-10
+
+## drivers
+
+- Add nand driver
+
+## example
+
+- Add nand flash example
+
+## arch
+
+- clear HCR_EL2.TGE
+- AARCH64 enable irq exception
+
+## board
+
+- FPinSetPull mistype
+
+## README
+
+- remove Linux arm aarch64 development environment 
+
+# Phytium Standalone SDK 2022-6-10 ChangeLog
+
+Change Log since 2022-5-24
+
+## drivers
+
+- Restruct SDIO driver
+
+## example
+
+- Delete fsdio_probe example
+- Add fsdio_cmd example
+
+## third-party
+
+- port fsdio to sdmmc freamwork
+- add shell title for E2000 D/Q/S
+- add prompt info for building E2000 D/Q/S images
+
+# Phytium Standalone SDK 2022-5-24 ChangeLog
+
+Change Log since 2022-5-18
+
+## drivers
+
+- Add Semaphore driver
+- Restruct GDMA driver
+
+## example
+
+- Restruct GDMA async memcpy example
+- Add Semaphore lock/unlock example
+
+## common
+
+- Change interrupt source trace to DEBUG level
+- Fix memory-pool bug: not set is_ready flag when deinit memory-pool
+- Add FASSERT_STATIC to check structure size
+
+# Phytium Standalone SDK 2022-5-18 ChangeLog
+
+Change Log since 2022-5-7
+
+## drivers
+
+- Restruct can driver
+- Add pwm driver to support E2000
+- Add adc driver to support E2000
+
+## example
+
+- Add can send and recv test
+- Add pwm test
+- Add adc test
+
+## doc
+
+- Add fcan.md
+
+# Phytium Standalone SDK 2022-5-13 ChangeLog
+
+
+Change Log since 2022-5-5
+
+## drivers
+
+- Add DDMA driver
+- Modify SPIM driver to support E2000
+- Modify GPIO driver to support E2000
+
+## example
+
+- Add SPI + DDMA loopback test
+- Modify SPI loopback test to support E2000
+
+## common
+
+- Add interrupt source trace
+- Skip l3 cache operations when it disabled
+
+## doc
+
+- Update code_convention.md
+- Update PR check list
+
+# Phytium Standalone SDK 2022-5-5 ChangeLog
+
+Change Log since 2022-4-15
+
+## drivers
+
+- Slave interrupt handle modified
+
+## example
+
+- Change the command interface
+- Add virtual eeprom 
+- Simulate master-slave communication at D2000
+
+# Phytium Standalone SDK 2022-4-22 ChangeLog
+
+Change Log since 2022-4-15
+## drivers
+
+- Restruct I2C driver
+- modified master poll write read
+- add master intr poll write read
+
+## example
+
+- Restruct fi2c_eeprom example
+- Solve the problem of reading across pages
+- complete eeprom page alignment
+
+# Phytium Standalone SDK 2022-4-20 ChangeLog
+
+Change Log since 2022-4-11
+
+## drivers
+
+- Restruct gmac driver
+- Restruct xmac driver
+
+## example
+
+- Restruct ipv4 test
+- Add ipv4 dhcp test
+- Add ipv6 test
+
+## third-party
+
+- Add mac lwip port layer to support gmac and xmac
+- Restruct gmac and xmac lwip interface
+# Phytium Standalone SDK 2022-4-15 ChangeLog
+
+Change Log since 2022-4-8
+
+## drivers
+
+- Restruct GIC driver
+
+## common
+
+- Restruct Interrupt code
+
+## arch
+
+- aarch32/64  support for interrupt preemption
+
+# Phytium Standalone SDK 2022-4-14 ChangeLog
+
+Change Log since 2022-4-8
+
+## drivers
+
+- support test mode in fspim
+- support tx and rx run at the same transfer api call
+
+## example
+
+- add fspim loopback test
+- add fspim sfud test
+- add spiffs filesystem test
+- add littlefs filesystem test
+
+## third-party
+
+- add spiffs 
+- add littlefs, support littlefs dry-run
+
+## common
+
+- modify the way debug trace to have src file + src line tag
+
 # Phytium Standalone SDK 2022-4-8 v0.1.17 ChangeLog
 
 Change Log since 2022-2-18
@@ -17,7 +268,6 @@ Change Log since 2022-2-18
 
 - Restruct example of wdt test
 - Improve manual documentation
-
 
 # Phytium Standalone SDK 2022-3-28 ChangeLog
 

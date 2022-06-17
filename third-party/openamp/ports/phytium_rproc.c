@@ -121,9 +121,10 @@ PhytiumProcInit(struct remoteproc *rproc, struct remoteproc_ops *ops,
 	PHYTIUM_RPROC_MAIN_DEBUG_I("irq_vect is %d \r\n",irq_vect) ;
 	PHYTIUM_RPROC_MAIN_DEBUG_I("current %d \r\n",cpu_id) ;
 
-	InterruptSetPriority(irq_vect,16) ;
+	InterruptSetPriority(irq_vect, IRQ_PRIORITY_VALUE_1) ;
+	PHYTIUM_RPROC_MAIN_DEBUG_I("InterruptSetPriority is end \r\n") ;
     InterruptInstall(irq_vect,PhytiumIrqhandler,rproc,"phytium_rproc") ;
-	
+	PHYTIUM_RPROC_MAIN_DEBUG_I("irq_vect %d \r\n",irq_vect) ;
     InterruptUmask(irq_vect) ;
 #else
 	(void)irq_vect;
@@ -221,7 +222,7 @@ static int PhytiumProcNotify(struct remoteproc *rproc, uint32_t id)
 #else
 	u32 cpu_id;
 	GetCpuId(&cpu_id);
-	IpiSend((uintptr)(prproc->kick_dev->irq_info), prproc->ipi_chn_mask);
+	InterruptCoreInterSend((uintptr)(prproc->kick_dev->irq_info), prproc->ipi_chn_mask);
 #endif /* RPMSG_NO_IPI */
 
 	return 0;

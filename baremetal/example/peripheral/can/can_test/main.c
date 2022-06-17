@@ -21,15 +21,24 @@
  * ----- ------     --------    --------------------------------------
  */
 
-
+#include <string.h>
 #include <stdio.h>
 #include "sdkconfig.h"
+#ifndef SDK_CONFIG_H__
+    #warning "Please include sdkconfig.h"
+#endif
 
-extern int FCanPolledExample(void);
-extern int FCanIrqExample(void);
+#ifndef CONFIG_USE_FCAN
+#error "Please include can componet first!!"
+#endif
 
-void main(void)
-{
-    FCanPolledExample();
-    FCanIrqExample();
+#ifndef CONFIG_USE_LETTER_SHELL
+    #error "Please include letter shell first!!!"
+#endif
+#include "shell_port.h"
+
+int main()
+{ 
+    LSUserShellLoop();
+    return 0;
 }

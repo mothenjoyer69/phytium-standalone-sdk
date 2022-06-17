@@ -63,7 +63,25 @@ IrqHandler: /* 0x18 IRQ */
 	vmrs r1, FPEXC
 	push {r1}
 
-	bl	IrqInterruptHandler			/* IRQ vector */    
+    /* Read value from the interrupt acknowledge register, which is stored in r0
+	for future parameter and interrupt clearing use. */
+    mrc p15, 0, r0, c12, c12, 0
+    isb
+
+    stmfd   sp!, {lr}       /* push lr onto a full descending stack */
+    mrs     lr, spsr        /* r14 = spsr */
+    stmfd   sp!, {lr}       /* push spsr onto a full descending stack   */
+    msr     cpsr_c, #0x1F   /* select sys mode and remote irq mask */
+    stmfd   sp!, {lr}
+
+    bl	FExceptionInterruptHandler	/* IRQ vector */    
+    
+    ldmfd   sp!, {lr}       /* pop r14 */
+    msr     cpsr_c, #0x92   /* return irq mode and mask irq*/
+    ldmfd   sp!, {lr}       /* pop r14 */
+    msr     spsr_cxsf, lr   /* restore spsr  */
+    ldmfd   sp!, {lr}       /* restore lr */
+
 	pop 	{r1}
 	vmsr    FPEXC, r1
 	pop 	{r1}
@@ -72,6 +90,7 @@ IrqHandler: /* 0x18 IRQ */
 	vpop    {d0-d7}
 
 	ldmia	sp!,{r0-r3,r12,lr}		/* state restore from compiled code */
+
 
 	subs	pc, lr, #4			/* adjust return */
 
@@ -85,7 +104,7 @@ IrqHandler: /* 0x18 IRQ */
     mrs     r6, spsr                /* Save CPSR                       */
     str     lr, [r0, #15*4]         /* Push PC                         */
     str     r6, [r0, #16*4]         /* Push CPSR                       */
-    cps     #0x13                   /* C运行环境所运行的模式             */
+    cps     #0x1F                   /* C运行环境所运行的模式             */
     str     sp, [r0, #13*4]         /* Save calling SP                 */
     str     lr, [r0, #14*4]         /* Save calling PC                 */
 .endm
@@ -116,3 +135,5 @@ FiqHandler:					/* FIQ vector handler */
     PushExceptionReg
     bl FiqInterruptHandler
     bl .
+
+.end

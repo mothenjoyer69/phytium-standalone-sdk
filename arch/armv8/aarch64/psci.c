@@ -32,10 +32,10 @@ FError PsciCpuOn(s32 cpu_id_mask, uintptr bootaddr)
     FError ret ;
     u64 cluster = 0;
     struct arm_smccc_res res;
-    ret = GetCpuCluster(cpu_id_mask,&cluster);
+    ret = GetCpuAffinityByMask(cpu_id_mask,&cluster);
     if(ret != ERR_SUCCESS)
     {
-        printf("GetCpuCluster is failed \r\n") ;
+        printf("GetCpuAffinity is failed \r\n") ;
         return ret ;
     }
     arm_smccc_smc(0xc4000003, cluster, bootaddr, 0, 0, 0, 0, 0, 0);

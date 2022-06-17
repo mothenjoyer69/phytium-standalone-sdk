@@ -29,9 +29,9 @@ extern FNandConfig FNandConfigTable[FNAND_NUM] ;
 
 /**
  * @name: FNandLookupConfig
- * @msg:  
- * @param {u32} instance_id 
- * @return {*}
+ * @msg:  This function looks up the device configuration based on the unique device ID.
+ * @param {u32} instance_id contains the ID of the device 
+ * @return {FNandConfig *} - A pointer to the configuration found . - NULL if the specified device ID is not found 
  */
 FNandConfig *FNandLookupConfig(u32 instance_id)
 {

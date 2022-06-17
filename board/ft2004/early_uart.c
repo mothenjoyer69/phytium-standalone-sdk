@@ -25,8 +25,6 @@
 #include "ft_io.h"
 #include "parameters.h"
 #include "early_uart.h"
-#include "stdio.h"
-
 void OutByte(s8 byte)
 {
     /* wait until tx fifo is not full */

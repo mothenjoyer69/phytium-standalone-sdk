@@ -204,6 +204,7 @@ sdmmc_err_t sdmmc_init_host_bus_width(sdmmc_card_t *card)
 {
     int bus_width = 1;
 
+
     if ((card->host.flags & SDMMC_HOST_FLAG_4BIT) &&
         (card->log_bus_width == 2))
     {
@@ -312,8 +313,9 @@ void sdmmc_reverse(uint32_t *response, size_t length)
 
 void sdmmc_card_print_info(FILE *stream, const sdmmc_card_t *card)
 {
-    bool print_scr = false;
-    bool print_csd = false;
+    bool print_scr = true;
+    bool print_csd = true;
+
     const char *type;
     fprintf(stream, "Probe Card Success !!!\n");
     fprintf(stream, "======================\n");
@@ -334,6 +336,10 @@ void sdmmc_card_print_info(FILE *stream, const sdmmc_card_t *card)
         type = (card->ocr & SD_OCR_SDHC_CAP) ? "SDHC/SDXC" : "SDSC";
     }
     
+    fprintf(stream, "Manufactory ID: 0x%x\n", card->cid.mfg_id);
+    fprintf(stream, "OEM ID: 0x%x\n", card->cid.oem_id);
+    fprintf(stream, "Serial NO.: 0x%x\n", card->cid.serial);
+    fprintf(stream, "Revision: 0x%x\n", card->cid.revision);
     fprintf(stream, "Type: %s\n", type);
 
     if (card->max_freq_khz < 1000)
@@ -349,14 +355,20 @@ void sdmmc_card_print_info(FILE *stream, const sdmmc_card_t *card)
 
     if (print_csd)
     {
-        fprintf(stream, "CSD: ver=%d, sector_size=%d, capacity=%d read_bl_len=%d\n",
+        fprintf(stream, "CSD: ver=%d, class=%d, max speed=%d, sector_size=%d, capacity=%d, read_bl_len=%d, \n",
                 card->csd.csd_ver,
-                card->csd.sector_size, card->csd.capacity, card->csd.read_block_len);
+                card->csd.card_command_class,
+                card->csd.tr_speed,
+                card->csd.sector_size, 
+                card->csd.capacity, 
+                card->csd.read_block_len);
     }
 
     if (print_scr)
     {
-        fprintf(stream, "SCR: sd_spec=%d, bus_width=%d\n", card->scr.sd_spec, card->scr.bus_width);
+        fprintf(stream, "SCR: sd_spec=%d, bus_width=%d\n", 
+                card->scr.sd_spec, 
+                card->scr.bus_width);
     }
 
     fprintf(stream, "======================\n");

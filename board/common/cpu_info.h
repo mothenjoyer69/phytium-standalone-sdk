@@ -33,7 +33,10 @@ extern "C"
 #include "ft_error_code.h"
     u32 GetAffinity(void);
     FError GetCpuId(u32 *cpu_id_p);
-    FError GetCpuCluster(u32 cpu_id,u64 *get_value_p);
+    FError GetCpuAffinity(u32 cpu_id,u64 *cluster_value_p);
+    FError GetCpuAffinityByMask(u32 cpu_id, u64 *affinity_level_p);
+    FError UseAffinityGetCpuId(u64 affinity_level, u32 *cpu_id_p);
+    u32 GetCpuMaskToAffval(u32 *cpu_mask, u32 *cluster_id, u32 *target_list);
 #ifdef __cplusplus
 }
 #endif

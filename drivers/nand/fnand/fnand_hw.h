@@ -74,11 +74,12 @@ extern "C"
 #define FNAND_INTRMASK_OFFSET 0x00000080U
 #define FNAND_INTR_OFFSET 0x00000084U
 #define FNAND_ERROR_CLEAR_OFFSET 0x0000008CU
+#define FNAND_ERROR_LOCATION_OFFSET 0x000000B8U
 
 /* FNAND_CTRL0_OFFSET */
 #define FNAND_CTRL0_EN_MASK BIT(0)
 #define FNAND_CTRL0_WIDTH_MASK BIT(1)                            /* DQ width, only for ONFI async mode. 0: 8bits, 1: 16bits*/
-#define FNAND_CTRL0_ECC_MAKE(x) (min((x), (0x3UL)) << 2)         /* Nand Flash interface mode. 00: ONFI Async; 01: ONFI Sync; 10: Toggle Async*/
+#define FNAND_CTRL0_INTER_MODE(x) (min((x), (0x3UL)) << 2)         /* Nand Flash interface mode. 00: ONFI Async; 01: ONFI Sync; 10: Toggle Async*/
 #define FNAND_CTRL0_ECC_EN_MASK BIT(4)                           /* Nand Flash hardware ECC enable */
 #define FNAND_CTRL0_ECC_CORRECT_MAKE(x) (min((x), (0x7UL)) << 5) /* Nand Flash ECC strength. 3'h2: 2bits; 3'h4: 4bits */
 #define FNAND_CTRL0_SPARE_SIZE_EN_MASK BIT(8)                    /* Data with spare  */
@@ -182,7 +183,7 @@ extern "C"
 
 /* FNAND_INTERVAL_OFFSET */
 // #define FNAND_INTERVAL_TIME_MASK GENMASK(15,0) /* The interval between commands, addresses, and data. The timeout increases by 2ns for every 1 increase in the write value */
-#define FNAND_INTERVAL_TIME_MAKE(x) (min((x), (0xFF)))
+#define FNAND_INTERVAL_TIME_MAKE(x) (min((x), (0xFFUL)))
 
 /* FNAND_CMDINTERVAL_OFFSET */
 #define FNAND_CMDINTERVAL_MASK GENMASK(31, 0) /* The interval between requests. The timeout increases by 2ns for every 1 increase in the write value */
@@ -218,9 +219,9 @@ extern "C"
 #define FNAND_STATE_RB_OFFSET BIT(15)           /* RB_N接口的状态 */
 #define FNAND_STATE_ECC_BUSY_OFFSET BIT(16)
 #define FNAND_STATE_ECC_FINISH_OFFSET BIT(17)
-#define FNAND_STATE_ECC_RIGHT_OFFSET BIT(18)
-#define FNAND_STATE_ECC_ERR_OFFSET BIT(19)
-#define FNAND_STATE_ECC_ERROVER_OFFSET BIT(20)
+#define FNAND_STATE_ECC_RIGHT_OFFSET BIT(18)    
+#define FNAND_STATE_ECC_ERR_OFFSET BIT(19)      /* ECC 校验有错 */
+#define FNAND_STATE_ECC_ERROVER_OFFSET BIT(20) /* 错误超过可校验范围  */
 #define FNAND_STATE_AXI_DSP_ERR_OFFSET BIT(21) /* 描述符错误 */
 #define FNAND_STATE_AXI_RD_ERR_OFFSET BIT(22)
 #define FNAND_STATE_AXI_WR_ERR_OFFSET BIT(23)
@@ -246,7 +247,7 @@ extern "C"
 #define FNAND_INTRMASK_ECC_ERR_MASK BIT(13)     /* ecc 中断屏蔽位 */
 
 /* FNAND_INTR_OFFSET */
-#define FNAND_INTR_ALL_INT_MASK GENMASK(13, 0)
+#define FNAND_INTR_ALL_INT_MASK GENMASK(17, 0)
 #define FNAND_INTR_BUSY_MASK BIT(0)         /* nandflash控制器忙状态中断状态位 */
 #define FNAND_INTR_DMA_BUSY_MASK BIT(1)     /* dma控制器忙状态中断状态位 */
 #define FNAND_INTR_DMA_PGFINISH_MASK BIT(2) /* dma页操作完成中断状态位 */
@@ -271,24 +272,7 @@ extern "C"
 
 #define FNAND_SELETED_MAX_NUMBER 4
 
-#define FNAND_TIMING_ASY_NUM 12
-#define FNAND_TIMING_SYN_NUM 14
-#define FNAND_TIMING_TOG_NUM 12
 
-    extern const u16 fnand_timing_asy_mode0[FNAND_TIMING_ASY_NUM];
-    extern const u16 fnand_timing_asy_mode1[FNAND_TIMING_ASY_NUM];
-    extern const u16 fnand_timing_asy_mode2[FNAND_TIMING_ASY_NUM];
-    extern const u16 fnand_timing_asy_mode3[FNAND_TIMING_ASY_NUM];
-    extern const u16 fnand_timing_asy_mode4[FNAND_TIMING_ASY_NUM];
-    extern const u16 fnand_timing_asy_mode5[FNAND_TIMING_ASY_NUM];
-
-    extern const u16 fnand_timing_syn_mode0[FNAND_TIMING_SYN_NUM];
-    extern const u16 fnand_timing_syn_mode1[FNAND_TIMING_SYN_NUM];
-    extern const u16 fnand_timing_syn_mode2[FNAND_TIMING_SYN_NUM];
-    extern const u16 fnand_timing_syn_mode3[FNAND_TIMING_SYN_NUM];
-    extern const u16 fnand_timing_syn_mode4[FNAND_TIMING_SYN_NUM];
-
-    extern const u16 fnand_timing_tog_ddr_mode0[FNAND_TIMING_TOG_NUM];
 
 /**
 *
