@@ -64,7 +64,7 @@ static void FTachoCmdUsage()
 {
     printf("usage:\r\n");
     printf("    tacho probe <num> <tacho_mode>\r\n");
-    printf("        --<num> is use tacho(num),range is [0~37].\r\n");
+    printf("        --<num> is use tacho(num),range is [0~16].\r\n");
     printf("        --<tacho_mode> select tachometer [1] or capture [0] mode.\r\n");
     printf("    tacho getrpm\r\n");
     printf("        --Tacho Get RPM,and print RPM value.\r\n");
@@ -188,7 +188,7 @@ static int FTachoCmdEntry(int argc, char *argv[])
             return -1;
         }
 
-        id = (u8)simple_strtoul(argv[2], NULL, 16);
+        id = (u8)simple_strtoul(argv[2], NULL, 10);
         tacho_mode = (boolean)simple_strtoul(argv[3], NULL, 16);
 
         if (tacho_mode)

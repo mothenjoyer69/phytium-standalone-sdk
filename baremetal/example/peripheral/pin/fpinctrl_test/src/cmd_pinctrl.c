@@ -42,6 +42,9 @@ typedef struct
 {
     const char *name;
     FPinIndex index;
+#if defined(FPIN_IO_PAD)
+    FPinIndex delay_index;
+#endif
 } FPinInfo;
 
 /***************** Macros (Inline Functions) Definitions *********************/
@@ -63,11 +66,23 @@ static FPinInfo pin_array[] =
 
 #if defined(FPIN_IO_PAD)
 
+#if defined(CONFIG_TARGET_E2000D) || defined(CONFIG_TARGET_E2000S)
 static FPinInfo pin_array[] =
 {
-    {"pad_r47_ctrl", FIOPAD_R47_PAD},
-    {"pad_r45_ctrl", FIOPAD_R45_PAD}
+    {"pad_r47_ctrl", FIOPAD_R47, FPIN_NULL},
+    {"pad_r45_ctrl", FIOPAD_R45, FPIN_NULL}
 };
+#elif defined(CONFIG_TARGET_E2000Q)
+static FPinInfo pin_array[] =
+{
+    {"pad_r51_ctrl", FIOPAD_R51, FPIN_NULL},
+    {"pad_r49_ctrl", FIOPAD_R49, FPIN_NULL},
+    {"pad_an59_ctrl", FIOPAD_AN59, FPIN_NULL},
+    {"pad_al53_ctrl", FIOPAD_AL53, FIOPAD_AL53_DELAY},
+    {"pad_r57_ctrl", FIOPAD_R57, FPIN_NULL},
+    {"pad_n53_ctrl", FIOPAD_N53, FIOPAD_N53_DELAY}
+};
+#endif
 
 #endif
 
@@ -158,14 +173,16 @@ static int PinGetPull(fsize_t id)
 #if defined(FPIN_IO_PAD)
 static int PinSetDrive(fsize_t id, FPinDrive drive)
 {
+
     const fsize_t pin_num = ARRAY_SIZE(pin_array);
     if (id >= pin_num)
         return -2;
 
-    printf("set pin %s@0x%x as drive %d\r\n", 
+    printf("set pin %s@0x%x ", 
             pin_array[id].name, 
-            pin_array[id].index, 
-            drive);
+            pin_array[id].index);
+
+    printf("as drive %d\r\n",drive);
 
     FPinSetDrive(pin_array[id].index, drive);
     return 0;
@@ -177,10 +194,12 @@ static int PinGetDrive(fsize_t id)
     if (id >= pin_num)
         return -2;
 
-    printf("get pin %s@0x%x as drive %d\r\n", 
+    printf("get pin %s@0x%x ", 
             pin_array[id].name, 
-            pin_array[id].index, 
-            FPinGetDrive(pin_array[id].index));
+            pin_array[id].index
+            );
+
+    printf("as drive %d\r\n", FPinGetDrive(pin_array[id].index));
     return 0;
 }
 #endif
@@ -299,7 +318,7 @@ static int PinCmdEntry(int argc, char *argv[])
         if ((drive < FPIN_DRV0) || (drive >= FPIN_NUM_OF_DRIVE))
             return -2;
 
-        ret = PinSetDrive(pin_id, (FPinDrive)drive);        
+        ret = PinSetDrive(pin_id, (FPinDrive)drive);
     }
     else if (!strcmp(argv[1], "get-drive"))
     {
@@ -311,6 +330,10 @@ static int PinCmdEntry(int argc, char *argv[])
 
         fsize_t pin_id = (fsize_t)simple_strtoul(argv[2], NULL, 10);
         ret = PinGetDrive(pin_id);        
+    }
+    else if (!strcmp(argv[1], "dump-all"))
+    {
+        FIOPadDumpPadFunc();
     }
 #endif
 

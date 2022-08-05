@@ -23,7 +23,8 @@ I2C 驱动程序管理在 I2C 总线上设备的通信，该驱动程序具备�
 
 - 1. I2C驱动支持 FT2000/4, D2000和E2000，在FT2000/4上完成测试
 - 2. FT2000/4, D2000上，使用I2C驱动需要打开IO复用，I2C0的引脚默认设置为给I2C使用，I2C1/I2C2/I2C3需要先设置IO复用才能使用
-- 3. FT2000/4, D2000上，I2C的参考时钟为48MHz, 不支持修改设置
+- 3. E2000上，使用MIO的的IIC驱动需要打开MIO配置功能寄存器，设置IIC模式，引脚复用设置为MIO功能，才能使用
+- 4. FT2000/4, D2000上，I2C的参考时钟为48MHz,在E2000上，I2C的参考时钟为50MHz 不支持修改设置
 
 以下部分将指导您完成 I2C 驱动的软件配置：
 
@@ -33,17 +34,17 @@ I2C 驱动程序管理在 I2C 总线上设备的通信，该驱动程序具备�
 - 4. 处理错误码
 - 5. 去使能驱动程序
 
-## 5. 应用示例
+## 4. 应用示例
 
 ### [fi2c_eeprom](../../../baremetal/example/peripheral/i2c/fi2c_eeprom/README.md)
 
-### [fi2c_slave](../../../baremetal/example/peripheral/i2c/fi2c_slave/README.md)
+### [fi2c_slave](../../../baremetal/example/peripheral/i2c/fi2c_master_slave/README.md)
 
 
-## 6. API参考
+## 5. API参考
 
 
-### 6.1. 用户数据结构
+### 5.1. 用户数据结构
 
 - drivers/i2c/fi2c/fi2c.h
 
@@ -87,7 +88,7 @@ typedef struct
 
 - I2C驱动实例
 
-### 6.2  错误码定义
+### 5.2  错误码定义
 
 - 模块错误码编号 `0x10b0000`
 
@@ -105,7 +106,7 @@ typedef struct
 
 - [0x10b0005] FI2C_ERR_INVAL_STATE : fi2c invalid state
 
-### 6.3. 用户API接口
+### 5.3 用户API接口
 
 
 ```c

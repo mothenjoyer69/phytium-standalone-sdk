@@ -23,6 +23,7 @@
 
 #include "parameters.h"
 #include "fsata.h"
+#include "sdkconfig.h"
 
 /************************** Constant Definitions *****************************/
 
@@ -35,10 +36,66 @@
 /************************** Variable Definitions *****************************/
 
 
-/* default configs of rtc ctrl */
-const FSataConfig FSataConfigTbl =
-{      
-         .irq_num = FT_PCIE0_MISC_IRQ_NUM,     /* Irq number */
-         .instance_name = "SATA"
+/* configs of pcie ahci ctrl */
+const FSataConfig FSataPcieConfigTbl[PLAT_AHCI_HOST_MAX_COUNT] =
+{   
+	[0] = 
+	{
+		.base_addr = AHCI_BASE_0,
+		.instance_name = "sata0",
+		.irq_num = AHCI_IRQ_0     /* Irq number */
+		
+	},
+	[1] = 
+	{
+		.base_addr = AHCI_BASE_1,
+		.instance_name = "sata1",
+		.irq_num = AHCI_IRQ_1     /* Irq number */
+		
+	},
+	[2] = 
+	{
+		.base_addr = AHCI_BASE_2,
+		.instance_name = "sata2",
+		.irq_num = AHCI_IRQ_2     /* Irq number */
+		
+	},
+	[3] = 
+	{
+		.base_addr = AHCI_BASE_3,
+		.instance_name = "sata3",
+		.irq_num = AHCI_IRQ_3     /* Irq number */
+		
+	},
+	[4] = 
+	{
+		.base_addr = AHCI_BASE_4,
+		.instance_name = "sata4",
+		.irq_num = AHCI_IRQ_4     /* Irq number */
+		
+	},
 };
 
+#if defined(CONFIG_TARGET_E2000)
+
+/* configs of controller ahci ctrl */
+const FSataConfig FSataControllerConfigTbl[FSATA_INSTANCE_NUM] =
+{   
+	[0] = 
+	{
+		.base_addr = FSATA0_BASEADDR,
+		.instance_name = "sata0",
+		.irq_num = FSATA0_IRQNUM     /* Irq number */
+		
+	},
+	[1] = 
+	{
+		.base_addr = FSATA1_BASEADDR,
+		.instance_name = "sata1",
+		.irq_num = FSATA1_IRQNUM     /* Irq number */
+		
+	},
+	
+};
+
+#endif

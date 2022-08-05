@@ -28,28 +28,30 @@
 
 本例程示范了baremetal环境中的PWM功能使用。
 
-- 使用 PWM0 输出波形，验证模块链路正常；
-- 暂未在E2000开发板上完成测试；
+- 使用 PWM7控制器的channel0和channel1（也就是PWM14_OUT和PWM15_OUT）输出波形，验证模块链路正常；
+- 此例程已在E2000D开发板上完成测试, 在C板上，J152的18脚对应PWM14_OUT，20脚对应PWM15_OUT；
 
 ## 2. 如何使用例程
 
 ><font size="1">描述开发平台准备，使用例程配置，构建和下载镜像的过程</font><br />
 
 本例程需要用到
-- Phytium开发板(E2000)
+- Phytium开发板(E2000D)
 - [Phytium Standalone SDK](https://gitee.com/phytium_embedded/phytium-standalone-sdk)
 - [驱动使用说明](../../../../doc/reference/driver/fpwm.md)
+- 示波器
+
 ### 2.1 硬件配置方法
 
 ><font size="1">哪些硬件平台是支持的，需要哪些外设，例程与开发板哪些IO口相关等（建议附录开发板照片，展示哪些IO口被引出）</font><br />
 
 本例程支持的硬件平台包括
 
-- E2000
+- E2000D
 
 对应的配置项是，
 
-- CONFIG_TARGET_E2000Q
+- CONFIG_TARGET_E2000D
 
 ### 2.2 SDK配置方法
 
@@ -73,13 +75,11 @@
     1. make 将目录下的工程进行编译
     2. make clean  将目录下的工程进行清理
     3. make boot   将目录下的工程进行编译，并将生成的elf 复制到目标地址
-    4. make load_d2000_aarch64  将预设64bit d2000 下的配置加载至工程中
-    5. make load_d2000_aarch32  将预设32bit d2000 下的配置加载至工程中
-    6. make load_ft2004_aarch64  将预设64bit ft2004 下的配置加载至工程中
-    7. make load_ft2004_aarch32  将预设32bit ft2004 下的配置加载至工程中
-    8. make menuconfig   配置目录下的参数变量
-    9. make build_all    编译目录下的项目工程
-    10. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
+    4. make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
+    5. make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
+    6. make menuconfig   配置目录下的参数变量
+    7. make build_all    编译目录下的项目工程
+    8. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
 
 - 具体使用方法为：
     - 在当前目录下
@@ -92,7 +92,7 @@
 - 在host侧完成配置
 >配置成e2000q，对于其它平台，使用对应的默认配置
 ```
-$ make load_e2000q_aarch32 
+$ make load_e2000d_aarch32 
 $ make menuconfig
 ```
 
@@ -133,16 +133,16 @@ $ pwm
 ### 2.4.2 初始化指定pwm控制器
 
 ```
-$ pwm probe
+$ pwm probe 7
 ```
-默认是初始化pwm0
 
 ### 2.4.3 配置指定pwm控制器的参数
 
 ```
 $ pwm config
 ```
-配置的默认值详见例程代码，配置完成后，波形开始输出
+配置的默认值详见例程代码，配置完成后，波形开始输出，使用示波器测量PWM15_OUT和PWM15_OUT的波形即可；
+默认周期是100ms,占空比分别为20%和80%；
 
 ### 2.4.4 中断使能
 
@@ -176,8 +176,11 @@ $ pwm pulse 0 5000
 
 ><font size="1">主要记录使用例程中可能会遇到的问题，给出相应的解决方案</font><br />
 
+- 在FPwmConfigTest函数中，db_config_enable表示是否使能死区测试
+
 ## 4. 修改历史记录
 
 ><font size="1">记录例程的重大修改记录，标明修改发生的版本号 </font><br />
 
 v0.1.18  合入pwm
+v0.2.1   适配e2000

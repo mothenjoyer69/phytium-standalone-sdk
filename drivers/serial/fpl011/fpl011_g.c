@@ -25,7 +25,7 @@
 
 #include "fpl011.h"
 #include "parameters.h"
-
+#include "sdkconfig.h"
 
 /************************** Constant Definitions *****************************/
 
@@ -42,24 +42,28 @@ const FPl011Config FPl011ConfigTable[FUART_NUM] =
     {.instance_id = FUART0_ID,
      .base_address = FUART0_BASE_ADDR,
      .ref_clock_hz = FUART0_CLK_FREQ_HZ,
-     .irq_num = FUART0_IRQ_NUM
+     .irq_num = FUART0_IRQ_NUM,
+     .baudrate = 115200
      },
     {
      .instance_id =FUART1_ID,
      .base_address =FUART1_BASE_ADDR,
      .ref_clock_hz =FUART1_CLK_FREQ_HZ,
-     .irq_num =FUART1_IRQ_NUM
+     .irq_num =FUART1_IRQ_NUM,
+     .baudrate = 115200
      },
     {
      .instance_id =FUART2_ID,
      .base_address =FUART2_BASE_ADDR,
      .ref_clock_hz =FUART2_CLK_FREQ_HZ,
-     .irq_num =FUART2_IRQ_NUM
+     .irq_num =FUART2_IRQ_NUM,
+     .baudrate = 115200
      },
     {
      .instance_id =FUART3_ID,
      .base_address =FUART3_BASE_ADDR,
      .ref_clock_hz =FUART3_CLK_FREQ_HZ,
-     .irq_num =FUART3_IRQ_NUM
+     .irq_num =FUART3_IRQ_NUM,
+     .baudrate = 115200
      }
 };

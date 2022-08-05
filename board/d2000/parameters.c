@@ -81,6 +81,10 @@ struct mem_desc platform_mem_desc[] = {
      0xFFFFFFFF,
      0x80000000,
      DDR_MEM},
+    {0, //< QSPI
+     0x1FFFFFFF,
+     0,
+     DEVICE_MEM},
     {0x20000000, //<! LPC
      0x27FFFFFF,
      0x20000000,

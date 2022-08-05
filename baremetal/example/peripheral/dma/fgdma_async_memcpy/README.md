@@ -4,7 +4,7 @@
 
 >介绍例程的用途，使用场景，相关基本概念，描述用户可以使用例程完成哪些工作
 
-
+GDMA
 
 ## 2. 如何使用例程
 
@@ -15,11 +15,30 @@
 
 ><font size="1">哪些硬件平台是支持的，需要哪些外设，例程与开发板哪些IO口相关等（建议附录开发板照片，展示哪些IO口被引出）</font><br />
 
-
+本例程在E2000平台测试通过
 
 ### 2.2 SDK配置方法
 
 ><font size="1">依赖哪些驱动、库和第三方组件，如何完成配置（列出需要使能的关键配置项）</font><br />
+
+选择E2000(32位/64位)，设置默认配置
+
+使能例程所需的配置
+- Letter Shell组件，依赖 USE_LETTER_SHELL
+- FGDMA 驱动，依赖 CONFIG_USE_DMA 和 CONFIG_ENABLE_FGDMA
+
+- 本例子已经提供好具体的编译指令，以下进行介绍：
+    1. make 将目录下的工程进行编译
+    2. make clean  将目录下的工程进行清理
+    3. make boot   将目录下的工程进行编译，并将生成的elf 复制到目标地址
+    4. make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
+    5. make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
+    8. make menuconfig   配置目录下的参数变量
+    9. make build_all    编译目录下的项目工程
+
+- 具体使用方法为：
+    - 在当前目录下
+    - 执行以上指令
 
 ### 2.3 构建和下载
 
@@ -27,9 +46,34 @@
 
 #### 2.3.1 构建过程
 
+- 选择目标平台和例程需要的配置
+```
+make load_e2000d_aarch64
+```
 
-#### 2.3.2 下载过程
+- 进行编译
+```
+make
+```
 
+- 将编译出的镜像放置到tftp目录下
+```
+make boot
+```
+
+- host侧设置重启host侧tftp服务器
+```
+sudo service tftpd-hpa restart
+```
+
+- 开发板侧使用bootelf命令跳转
+```
+setenv ipaddr 192.168.4.20  
+setenv serverip 192.168.4.50 
+setenv gatewayip 192.168.4.1 
+tftpboot 0x90100000 baremetal.elf
+bootelf -p 0x90100000
+```
 
 ### 2.4 输出与实验现象
 
@@ -44,6 +88,6 @@
 
 ><font size="1">记录例程的重大修改记录，标明修改发生的版本号 </font><br />
 
-
+v0.2.0 首次合入
 
 

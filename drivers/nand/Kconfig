@@ -8,14 +8,22 @@ menu "NAND Configuration"
             prompt "Use FNAND"
             
 		if ENABLE_FNAND
-			config FNAND_TOGGLE_DEBUG_EN
+			config FNAND_COMMON_DEBUG_EN
 				bool
-            	prompt "Use FNAND Toggle mode debug"
+            	prompt "Use FNAND common mode debug"
 			
 			config FNAND_DMA_DEBUG_EN
 				bool
             	prompt "Use FNAND DMA mode debug"
-				
+			
+			config FNAND_TOGGLE_DEBUG_EN
+				bool
+            	prompt "Use FNAND toggle mode debug"
+
+			config FNAND_ONFI_DEBUG_EN
+				bool
+            	prompt "Use FNAND onfi mode debug"
+
 		endif
 
 		endchoice

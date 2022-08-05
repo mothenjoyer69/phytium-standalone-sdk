@@ -127,87 +127,10 @@ void FQspiSetCapacityAndNum(FQspiCtrl *pctrl)
               (FQSPI_CAP_FLASH_CAP_MASK & FQSPI_CAP_FLASH_CAP(config_p->capacity));
 
      /*write value to flash capacity register 0x00 */          
-    FQspiWriteReg(base_addr, FQSPI_REG_CAP_OFFSET, reg_val);
+    FQSPI_WRITE_REG32(base_addr, FQSPI_REG_CAP_OFFSET, reg_val);
 
 }
 
-/**
- * @name: FQspiGetLdPortData
- * @msg:  read low data port register data
- * @param {FQspiCtrl} *pctrl, instance of FQSPI controller
- * @param {u8} *buf, read buffer
- * @param {size_t} len, read length
- * @return err code information, FQSPI_SUCCESS indicates success，others indicates failed
- */
-FError FQspiGetLdPortData(FQspiCtrl *pctrl, u8 *buf, size_t len)
-{
-    FASSERT(pctrl && buf);
-    u32 loop = 0;
-    u32 reg_val = 0;
-    uintptr base_addr = pctrl->config.base_addr;
-
-    for (loop = 0; loop < len; loop++)
-    {
-        /* read 4 bytes one time */
-        if (0 == loop % 4)
-        {
-            reg_val = FQSPI_READ_REG32(base_addr, FQSPI_REG_LD_PORT_OFFSET);
-        }
-
-        /* assign buf byte by byte */
-        buf[loop] = (u8)((reg_val >> (loop % 4) * 8) & 0xFF);
-    }
-
-    return FQSPI_SUCCESS;
-}
-
-/**
- * @name: FQspiSetLdPortData
- * @msg:  set low data port register data
- * @param {FQspiCtrl} *pctrl, instance of FQSPI controller
- * @param {u8} *buf, write buffer
- * @param {size_t} len, write length
- * @return err code information, FQSPI_SUCCESS indicates success，others indicates failed
- */
-FError FQspiSetLdPortData(FQspiCtrl *pctrl, const u8 *buf, size_t len)
-{
-    FASSERT(pctrl && buf);
-    FASSERT((len < 5)&&(len));
-    u32 reg_val = 0;
-    uintptr base_addr = pctrl->config.base_addr;
-
-	if (1 == len) 
-    {
-		reg_val = buf[0];
-	} 
-    else if (2 == len) 
-    {
-		reg_val = buf[1];
-		reg_val = (reg_val << 8) + buf[0];
-	} 
-    else if (3 == len) 
-    {
-		reg_val = buf[2];
-		reg_val = (reg_val << 8) + buf[1];
-		reg_val = (reg_val << 8) + buf[0];
-	} 
-    else if (4 == len) 
-    {
-		reg_val = buf[3];
-		reg_val = (reg_val << 8) + buf[2];
-		reg_val = (reg_val << 8) + buf[1];
-		reg_val = (reg_val << 8) + buf[0];
-	}
-    else
-    {
-        return FQSPI_INVAL_PARAM;
-    }
-
-    /*write value to low bit port register 0x1c, make command valid */
-    FQSPI_WRITE_REG32(base_addr, FQSPI_REG_LD_PORT_OFFSET, reg_val);
-
-    return FQSPI_SUCCESS;
-}
 
 /**
  * @name: FQspiRdCfgConfig
@@ -254,9 +177,7 @@ FError FQspiRdCfgConfig(FQspiCtrl *pctrl)
     cmd_reg |= FQSPI_RD_CFG_D_BUFFER(rd_config.d_buffer);
     cmd_reg |= FQSPI_RD_CFG_SCK_SEL(rd_config.rd_sck_sel);
 
-    FQSPI_DEBUG("rd_config cmd_reg=%p", cmd_reg);
-
-    FQspiWriteReg(base_addr, FQSPI_REG_RD_CFG_OFFSET, cmd_reg);
+    FQSPI_WRITE_REG32(base_addr, FQSPI_REG_RD_CFG_OFFSET, cmd_reg);
 
     return ret;
 }
@@ -283,31 +204,12 @@ FError FQspiWrCfgConfig(FQspiCtrl *pctrl)
     cmd_reg |= FQSPI_WR_CFG_ADDRSEL(wr_config.wr_addr_sel);
     cmd_reg |= FQSPI_WR_CFG_MODE(wr_config.wr_mode);
     cmd_reg |= FQSPI_WR_CFG_SCK_SEL(wr_config.wr_sck_sel);
-
-    FQSPI_DEBUG("wr_config cmd_reg=%p", cmd_reg);
     
-    FQspiWriteReg(base_addr, FQSPI_REG_WR_CFG_OFFSET, cmd_reg);
+    FQSPI_WRITE_REG32(base_addr, FQSPI_REG_WR_CFG_OFFSET, cmd_reg);
 
     return ret;
 }
 
-/**
- * @name: FQspiWriteFlush
- * @msg:  config write flush register to make wr_cfg complete program
- * @param {FQspiCtrl} *pctrl, instance of FQSPI controller
- * @return err code information, FQSPI_SUCCESS indicates success，others indicates failed
- */
-FError FQspiWriteFlush(FQspiCtrl *pctrl)
-{
-    FASSERT(pctrl);
-    FError ret = FQSPI_SUCCESS;
-    
-    uintptr base_addr = pctrl->config.base_addr;
-
-    FQspiWriteReg(base_addr, FQSPI_REG_FLUSH_OFFSET, 0x1);
-
-    return ret;
-}
 
 /**
  * @name: FQspiCommandPortConfig
@@ -359,79 +261,45 @@ FError FQspiCommandPortConfig(FQspiCtrl *pctrl)
 
     cmd_reg |= FQSPI_CMD_PORT_CLK_SEL_MASK & FQSPI_CMD_PORT_CLK_SEL(cmd_port_config.sck_sel);
     
-    FQspiWriteReg(base_addr, FQSPI_REG_CMD_PORT_OFFSET, cmd_reg);
+    FQSPI_WRITE_REG32(base_addr, FQSPI_REG_CMD_PORT_OFFSET, cmd_reg);
 
     return ret;
 }
 
+
 /**
- * @name: FQspiCommandPortSend
- * @msg:  send command port register value
+ * @name: FQspiChannelSet
+ * @msg:  config qspi cs num
  * @param {FQspiCtrl} *pctrl, instance of FQSPI controller
- * @return err code information, FQSPI_SUCCESS indicates success，others indicates failed
+ * @param {FQspiChipCS} channel, cs number
+ * @return
  */
-FError FQspiCommandPortSend(FQspiCtrl *pctrl)
+void FQspiChannelSet(FQspiCtrl *pctrl, FQspiChipCS channel)
 {
     FASSERT(pctrl);
-    FError ret = FQSPI_SUCCESS;
-    
-    uintptr base_addr = pctrl->config.base_addr;
-
-    FQspiWriteReg(base_addr, FQSPI_REG_LD_PORT_OFFSET, 0x0);
-
-    return ret;
+    FASSERT(channel < FQSPI_CS_NUM);
+    pctrl->config.channel = channel;
 }
 
 /**
- * @name: FQspiAddrPortConfig
- * @msg:  config address port register value
+ * @name: FQspiCsTimingSet
+ * @msg:  config qspi cs timing
  * @param {FQspiCtrl} *pctrl, instance of FQSPI controller
- * @param {u32} addr addresss value write to register
+ * @param {FQspiCsTimingCfgDef} cs_timing_cfg, cs timing
  * @return err code information, FQSPI_SUCCESS indicates success，others indicates failed
  */
-FError FQspiAddrPortConfig(FQspiCtrl *pctrl, u32 addr)
+void FQspiCsTimingSet(FQspiCtrl *pctrl, FQspiCsTimingCfgDef *cs_timing_cfg)
 {
     FASSERT(pctrl);
-    FError ret = FQSPI_SUCCESS;
-    
+    u32 cmd_reg = 0;
     uintptr base_addr = pctrl->config.base_addr;
 
-    FQspiWriteReg(base_addr, FQSPI_REG_ADDR_PORT_OFFSET, addr);
+    cmd_reg |= FQSPI_FUN_SET_CS_HOLD(cs_timing_cfg->cs_hold);
 
-    return ret;
-}
+    cmd_reg |= FQSPI_FUN_SET_CS_SETUP(cs_timing_cfg->cs_setup);
 
-/**
- * @name: FQspiXIPModeSet
- * @msg:  config qspi xip mode
- * @param {FQspiCtrl} *pctrl, instance of FQSPI controller
- * @param {u8} enable enable or disable xip mode
- * @return err code information, FQSPI_SUCCESS indicates success，others indicates failed
- */
-FError FQspiXIPModeSet(FQspiCtrl *pctrl, u8 enable)
-{
-    FASSERT(pctrl);
-    FError ret = FQSPI_SUCCESS;
+    cmd_reg |= FQSPI_FUN_SET_CS_DELAY(cs_timing_cfg->cs_delay);
 
-    uintptr base_addr = pctrl->config.base_addr;
-    
-    if (FT_COMPONENT_IS_READY != pctrl->is_ready)
-    {
-        FQSPI_ERROR("Nor flash not ready !!!");
-        ret |= FQSPI_NOT_READY;
-        return ret;
-    }
+    FQSPI_WRITE_REG32(base_addr, FQSPI_REG_CS_TIMING_SET_OFFSET, cmd_reg);
 
-    if(enable)
-    {
-        FQspiWriteReg(base_addr, FQSPI_REG_MODE_OFFSET, FQSPI_QUAD_READ_MODE_ENABLE);
-        FQSPI_DEBUG("FQSPI_XIP_ENTER !!!");
-    }
-    else
-    {
-        FQspiWriteReg(base_addr, FQSPI_REG_MODE_OFFSET, FQSPI_QUAD_READ_MODE_DISABLE);
-        FQSPI_DEBUG("FQSPI_XIP_EXIT !!!");
-    }
-
-    return ret;
 }

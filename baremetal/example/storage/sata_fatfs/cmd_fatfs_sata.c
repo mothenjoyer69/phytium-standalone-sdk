@@ -14,7 +14,7 @@
  * FilePath: cmd_fatfs_sata.c
  * Date: 2022-02-10 14:55:11
  * LastEditTime: 2022-02-17 17:54:30
- * Description:  This files is for implmentation of SATA-FATFS shell commands
+ * Description:  This files is for implmentation of PCIE-SATA-FATFS shell commands
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
@@ -368,4 +368,4 @@ static int FatfsSataCmdEntry(int argc, char *argv[])
 
     return ret;
 }
-SHELL_EXPORT_CMD(SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN), fatfs_sata, FatfsSataCmdEntry, test sata driver);
+SHELL_EXPORT_CMD(SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN), fatfs_sata, FatfsSataCmdEntry, test sata fatfs);

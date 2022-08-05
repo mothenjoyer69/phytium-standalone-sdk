@@ -37,6 +37,7 @@ GIC 是通用中断控制器，它为ARM CPU提供外设中断与软件中断的
 ## 2.驱动功能
 
 驱动组成由以下所示
+```
 .
 ├── fgic.c
 ├── fgic.h
@@ -47,16 +48,16 @@ GIC 是通用中断控制器，它为ARM CPU提供外设中断与软件中断的
 ├── fgic_hw.h
 ├── fgic_redistributor.h
 └── fgic_sinit.c
-
-其中fgic.c/h 为开发者提供以下功能：
-1.初始化GIC 中断实例
-2.提供基于中断号中断开关功能
-3.提供基于中断号中断优先级设置与获取功能
-4.提供基于中断号触发方式
-5.提供SGI中断触发功能
-6.提供中断承认（Acknowledge）接口
-7.提供中断优先级掩码配置与获取功能
-8.提供Distrutior、Redistrubutior、CPU interface 的 初始化功能
+```
+- 其中fgic.c/h 为开发者提供以下功能：
+1. 初始化GIC 中断实例
+2. 提供基于中断号中断开关功能
+3. 提供基于中断号中断优先级设置与获取功能
+4. 提供基于中断号触发方式
+5. 提供SGI中断触发功能
+6. 提供中断承认（Acknowledge）接口
+7. 提供中断优先级掩码配置与获取功能
+8. 提供Distrutior、Redistrubutior、CPU interface 的 初始化功能
 
 ## 3.数据结构
 

@@ -47,15 +47,15 @@
 static void FSpimCmdUsage()
 {
     printf("usage:\r\n");
-    printf("    spim init <test-type>\r\n");
+    printf("    spim init [id] <test-type>\r\n");
     printf("        -- init spim\r\n");
     printf("            1: test mode\r\n");
     printf("            x: not test mode\r\n");
     printf("    spim deinit\r\n");
     printf("        -- deinit spim\r\n");
     printf("    spim loopback <type>\r\n");
-    printf("        -- start loopback test\r\n");
-    printf("            0: poll transfer by byte\r\n");
+    printf("        -- start loopback test at spim\r\n");
+    /*printf("            0: poll transfer by byte\r\n");*/
     printf("            1: poll transfer by fifo\r\n");
     printf("            2: interrupt transfer by fifo\r\n");
 }
@@ -73,13 +73,32 @@ static int FSpimCmdEntry(int argc, char *argv[])
     if (!strcmp(argv[1], "init"))
     {
         boolean test_mode = FALSE;
-        u32 spi_id = 0; /* spi-1 is not supported */
+        boolean bit_16 = FALSE;
+        u32 spi_id = 2;
+
         if (argc >= 3)
         {
-            if (1 == (u32)simple_strtoul(argv[2], NULL, 10))
+            spi_id = (u32)simple_strtoul(argv[2], NULL, 10);
+        }
+
+        if (argc >= 4)
+        {
+            if (1 == (u32)simple_strtoul(argv[3], NULL, 10))
                 test_mode = TRUE;
             else
                 test_mode = FALSE;
+        }
+        
+        if (argc >= 5)
+        {
+            if (!strcmp(argv[4], "16"))
+            {
+                bit_16 = TRUE;
+            }
+            else
+            {
+                bit_16 = FALSE;
+            }
         }
 
         if (test_mode)
@@ -91,7 +110,7 @@ static int FSpimCmdEntry(int argc, char *argv[])
             printf("spi-%d loop back by connect MOSI and MISO \r\n", spi_id);
         }
 
-        ret = FSpimOpsInit(spi_id, test_mode, FALSE);
+        ret = FSpimOpsInit(spi_id, test_mode, FALSE, bit_16);
     }
     else if (!strcmp(argv[1], "deinit"))
     {
@@ -113,7 +132,7 @@ static int FSpimCmdEntry(int argc, char *argv[])
 
         if (FSPIM_OPS_LOOPBACK_POLL_BYTES == test_type)
         {
-            printf("poll transfer %d bytes by byte\r\n", bytes);
+            return -1;
         }
         else if (FSPIM_OPS_LOOPBACK_POLL_FIFO == test_type)
         {

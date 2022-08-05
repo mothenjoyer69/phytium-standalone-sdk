@@ -28,7 +28,7 @@
 #include "shell_port.h"
 
 
-#ifndef CONFIG_USE_NOR_QSPI
+#ifndef CONFIG_USE_QSPI
 #error "Please include nor qspi componet first!!"
 #endif
 

@@ -47,6 +47,27 @@ Newlib 是一个面向嵌入式系统的 C 运行库。最初是由 Cygnus Solut
 
 > <font size="1">描述构建、烧录下载镜像的过程，列出相关的命令</font><br />
 
+
+- 选择目标平台
+```
+make load_ft2004_aarch32
+```
+
+- 选择例程需要的配置
+```
+make menuconfig
+```
+
+- 进行编译
+```
+make
+```
+
+- 将编译出的镜像放置到tftp目录下
+```
+make boot
+```
+
 - host 侧设置重启 host 侧 tftp 服务器
 
 ```

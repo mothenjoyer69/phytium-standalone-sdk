@@ -10,8 +10,8 @@ menu "Project Configuration"
 			Build Target name for the demo
 
 	config WDT_FRESH
-        bool "auto refresh watchdog"
-        prompt "Whether Fresh WatchDog When Timeout"
+        bool 
+        prompt "Use Fresh WatchDog When Timeout"
         default y
 
 endmenu

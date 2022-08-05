@@ -38,9 +38,15 @@
 /************************** Function Prototypes ******************************/
 
 /************************** Variable Definitions *****************************/
-extern const FGpioConfig FGPIO_CFG_TBL[F_GPIO_GROUP_NUM];
+#if defined(FGPIO_VERSION_1) /* FT2000-4, D2000 */
+extern const FGpioConfig fgpio_cfg_tbl[FGPIO_NUM];
+#elif defined(FGPIO_VERSION_2) /* E2000 GPIO 0 ~ 5 */
+extern FGpioConfig fgpio_cfg_tbl[FGPIO_NUM];
+#endif
 
 /*****************************************************************************/
+
+#if defined(FGPIO_VERSION_1) /* FT2000-4, D2000 */
 /**
  * @name: FGpioLookupConfig
  * @msg: 获取GPIO控制器的默认配置
@@ -52,14 +58,93 @@ const FGpioConfig *FGpioLookupConfig(u32 instance_id)
     const FGpioConfig *ptr = NULL;
     u32 index;
 
-    for (index = 0; index < F_GPIO_GROUP_NUM; index++)
+    for (index = 0; index < FGPIO_NUM; index++)
     {
-        if (FGPIO_CFG_TBL[index].instance_id == instance_id)
+        if (fgpio_cfg_tbl[index].instance_id == instance_id)
         {
-            ptr = &FGPIO_CFG_TBL[index];
+            ptr = &fgpio_cfg_tbl[index];
             break;
         }
     }
 
     return ptr;    
 }
+#elif defined(FGPIO_VERSION_2) /* E2000 GPIO 0 ~ 5 */
+/**
+ * @name: FGpioSetIrqNum
+ * @msg: 设置GPIO控制器各引脚的中断号
+ * @return {NONE}
+ * @param {u32} instance_id, GPIO控制器实例号
+ * @param {FGpioConfig} *ptr, GPIO控制器的默认配置
+ */
+static void FGpioSetIrqNum(u32 instance_id, FGpioConfig *ptr)
+{
+    u32 pin_id;
+    u32 irq_num;
+
+    if (FGPIO_WITH_PIN_IRQ >= instance_id) /* GPIO 0 ~ 2 */
+    {
+        /* each pin has its own interrupt id */
+        for (pin_id = FGPIO_PIN_0; pin_id < FGPIO_PIN_NUM; pin_id++)
+        {
+            ptr->irq_num[pin_id] = FGPIO_PIN_IRQ_NUM_GET(instance_id, pin_id);
+        }
+    }
+    else
+    {
+        if (FGPIO_ID_3 == instance_id)
+        {
+            irq_num = FGPIO_3_IRQ_NUM;
+        }
+        else if (FGPIO_4_IRQ_NUM == instance_id)
+        {
+            irq_num = FGPIO_4_IRQ_NUM;
+        }
+        else if (FGPIO_5_IRQ_NUM == instance_id)
+        {
+            irq_num = FGPIO_5_IRQ_NUM;
+        }
+
+        /* all pins in the controller share the same interrupt id */
+        for (pin_id = FGPIO_PIN_0; pin_id < FGPIO_PIN_NUM; pin_id++)
+        {
+            ptr->irq_num[pin_id] = irq_num;
+        }
+    }
+
+    return;
+}
+
+/**
+ * @name: FGpioLookupConfig
+ * @msg: 获取GPIO控制器的默认配置
+ * @return {const FGpioConfig *} GPIO控制器的默认配置
+ * @param {u32} instance_id, GPIO控制器实例号
+ */
+const FGpioConfig *FGpioLookupConfig(u32 instance_id)
+{
+    const FGpioConfig *ptr = NULL;
+    u32 index;
+    static boolean irq_num_set = FALSE; 
+
+    if (FALSE == irq_num_set) /* set irq num in the first time */
+    {
+        for (index = 0; index < FGPIO_NUM; index++)
+        {
+            FGpioSetIrqNum(index, &fgpio_cfg_tbl[index]);
+        }
+        irq_num_set = TRUE;
+    }
+
+    for (index = 0; index < FGPIO_NUM; index++) /* find configs of controller */
+    {
+        if (fgpio_cfg_tbl[index].instance_id == instance_id)
+        {
+            ptr = &fgpio_cfg_tbl[index];
+            break;
+        }
+    }
+
+    return ptr;
+}
+#endif

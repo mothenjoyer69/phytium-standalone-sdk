@@ -87,7 +87,7 @@ void FGicPriorityRange(void)
         if(value != old_value)
         {
             old_value = value;
-            FGIC_VALUE_TEST_DEBUG_I("set priority is 0x%x",i);
+            FGIC_VALUE_TEST_DEBUG_I("set priority is 0x%x", (i << IRQ_PRIORITY_OFFSET) &0xff);
             FGIC_VALUE_TEST_DEBUG_I("Support priority is 0x%x",value);
         }
     }

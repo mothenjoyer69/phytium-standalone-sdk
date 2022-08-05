@@ -50,16 +50,19 @@
 
 #define SYS_TICKRATE_HZ         100
 #define SYS_TICKINTR_PRIORITY   IRQ_PRIORITY_VALUE_11
+#define GMAC_SELECT_INSTANCE_ID 0
 
 static struct netif  net_if;
 static ip4_addr_t ip_addr;
 static ip4_addr_t netmask_addr;
 static ip4_addr_t gateway_addr;
 static boolean setup_done = FALSE;
+static UserConfig lwip_mac_config = {0};
+
 int FGmacLwipSetup(const char *ip, const char *netmask, const char *gateway, int exit_time)
 {
     FASSERT(ip && netmask && gateway);
-
+    LWIP_PORT_CONFIG_DEFAULT_INIT(lwip_mac_config);
     memset(&ip_addr, 0 ,sizeof(ip_addr));
     memset(&netmask_addr, 0 ,sizeof(netmask_addr));
     memset(&gateway_addr, 0 ,sizeof(gateway_addr));
@@ -84,7 +87,8 @@ int FGmacLwipSetup(const char *ip, const char *netmask, const char *gateway, int
 
     /* 在没有RTOS的情况下添加网络接口 (IPv4/IPv6)  */
     memset(&net_if, 0, sizeof(net_if));
-    netif_add(&net_if, &ip_addr, &netmask_addr, &gateway_addr, NULL, ethernetif_init, ethernet_input);
+    lwip_mac_config.mac_instance = GMAC_SELECT_INSTANCE_ID; 
+    netif_add(&net_if, &ip_addr, &netmask_addr, &gateway_addr, &lwip_mac_config, ethernetif_init, ethernet_input);
 
     /* start lwip */
     lwip_port_start(&net_if);

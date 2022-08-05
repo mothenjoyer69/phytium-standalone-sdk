@@ -31,7 +31,7 @@
 #include "ft_types.h"
 #include "parameters.h"
 #include "fi2c.h"
-
+#include "sdkconfig.h"
 /************************** Constant Definitions *****************************/
 
 /**************************** Type Definitions *******************************/
@@ -41,11 +41,10 @@
 /************************** Variable Definitions *****************************/
 
 extern const FI2cConfig FI2C_CONFIG_TBL[I2C_INSTANCE_NUM];
-
 /************************** Function Prototypes ******************************/
 /**
  * @name: FI2cLookupConfig
- * @msg: 获取I2C驱动的默认配置参数 
+ * @msg: 获取I2C驱动的默认配置参数
  * @return {const FI2cConfig*} 驱动默认参数
  * @param {u32} instance_id, 当前控制的I2C控制器实例号
  */

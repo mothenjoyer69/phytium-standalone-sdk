@@ -46,15 +46,26 @@
 #endif
 
 enum {
-    SFUD_GD25B_DEVICE_INDEX = 0,
-    SFUD_S25FS256S_DEVICE_INDEX = 1,
+    SFUD_FSPIM0_INDEX = 0,
+    SFUD_FSPIM1_INDEX = 1,
+    SFUD_FSPIM2_INDEX = 2,
+    SFUD_FSPIM3_INDEX = 3,
+    SFUD_FQSPI0_INDEX = 4,
     SFUF_DEVICE_INDEX
 };
 
+#define FSPIM0_SFUD_NAME "FSPIM0"
+#define FSPIM1_SFUD_NAME "FSPIM1"
+#define FSPIM2_SFUD_NAME "FSPIM2"
+#define FSPIM3_SFUD_NAME "FSPIM3"
+#define FQSPI0_SFUD_NAME "FQSPI0"
+
 #define SFUD_FLASH_DEVICE_TABLE                                                \
 {                                                                              \
-    [SFUD_GD25B_DEVICE_INDEX] = {.name = "GD25QL256D", .spi.name = "FSPIM0"},    \
-    [SFUD_S25FS256S_DEVICE_INDEX] = {.name = "S25FS256S", .spi.name = "FQSPI0"}  \
+    [SFUD_FSPIM0_INDEX] = {.name = "SPI0-FLASH", .spi.name = FSPIM0_SFUD_NAME}, \
+    [SFUD_FSPIM1_INDEX] = {.name = "SPI1-FLASH", .spi.name = FSPIM1_SFUD_NAME}, \
+    [SFUD_FSPIM2_INDEX] = {.name = "SPI2-FLASH", .spi.name = FSPIM2_SFUD_NAME}, \
+    [SFUD_FSPIM3_INDEX] = {.name = "SPI3-FLASH", .spi.name = FSPIM3_SFUD_NAME}, \
+    [SFUD_FQSPI0_INDEX] = {.name = "QSPI0-FLASH", .spi.name = FQSPI0_SFUD_NAME} \
 }
-
 #endif /* _SFUD_CFG_H_ */

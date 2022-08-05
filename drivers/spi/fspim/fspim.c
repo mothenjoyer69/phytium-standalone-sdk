@@ -151,7 +151,7 @@ FError FSpimReset(FSpim *instance_p)
 	/* 选择数据长度和帧格式 */
 	reg_val = FSPIM_CTRL_R0_DFS(FSPIM_DEFAULT_DFS) |
 			  FSPIM_CTRL_R0_FRF(FSPIM_DEFAULT_FRF) | 
-			  FSPIM_CTRL_R0_CFS(FSPIM_DEFAULT_CFS) ;
+			  FSPIM_CTRL_R0_CFS(FSPIM_DEFAULT_CFS);
 	
 	if (instance_p->config.en_test)
 	{
@@ -175,7 +175,7 @@ FError FSpimReset(FSpim *instance_p)
 	FSpimSetSlaveEnable(base_addr, FALSE);
 
 	/* 禁用SPI 中断，设置slave设备 */
-	FSpimMaskIrq(base_addr, 0xff);
+	FSpimMaskIrq(base_addr, FSPIM_IMR_ALL_BITS);
 	FSpimSelSlaveDev(base_addr, instance_p->config.slave_dev_id);
 
 	/* 获取SPI RX/TX FIFO 深度 */
@@ -251,12 +251,6 @@ static FError FSpimTransOneByte(FSpim *instance_p, u8 tx_dat, u8 *rx_data_p)
 		return FSPIM_ERR_NOT_READY;
 	}
 
-	if (TRUE == instance_p->is_busy)
-	{
-		FSPIM_ERROR("device is busy!!!");
-		return FSPIM_ERR_BUS_BUSY;	
-	}
-
 	ret = FSpimWaitTxFifoNotEmpty(base_addr);
 	if (FSPIM_SUCCESS != ret)
 		return ret;
@@ -272,7 +266,7 @@ static FError FSpimTransOneByte(FSpim *instance_p, u8 tx_dat, u8 *rx_data_p)
 	if (rx_data_p)
 		*rx_data_p = data;
 
-	FSPIM_DEBUG(" send 0x%x", (u16)data);
+	FSPIM_DEBUG(" recv 0x%x", (u16)data);
 	return ret;
 }
 
@@ -289,6 +283,12 @@ static FError FSpimPollTransByByte(FSpim *instance_p)
 	const u8 *tx_buf = (const u8 *)instance_p->tx_buff;
 	fsize_t loop;
 	FError ret = FSPIM_SUCCESS;
+
+	if (FSPIM_1_BYTE != instance_p->config.n_bytes)
+	{
+		FSPIM_ERROR("FSpimPollTransByByte only support 1 byte mode");
+		return FSPIM_ERR_NOT_SUPPORT;
+	}
 
 	for (loop = 0; loop < xfer_len; loop++)
 	{
@@ -317,8 +317,8 @@ static FError FSpimPollTransByByte(FSpim *instance_p)
 }
 
 /**
- * @name: 
- * @msg: 
+ * @name: FSpimTransferPollByte
+ * @msg: 先发送后接收数据(阻塞处理)，一个字节一个字节进行处理 
  * FSpim *instance_p, 驱动控制数据
  * const void *tx_buf, 写缓冲区，可以为空，为空时表示只关注读数据，此时驱动会发送0xff读数据
  * fsize_t tx_size, 写缓冲区字节数，写缓冲区为空时等于0
@@ -536,18 +536,12 @@ FError FSpimTransferPollFifo(FSpim *instance_p, const void *tx_buf, void *rx_buf
 		return FSPIM_ERR_NOT_READY;
 	}
 
-	if (TRUE == instance_p->is_busy)
-	{
-		FSPIM_ERROR("device is busy!!!");
-		return FSPIM_ERR_BUS_BUSY;	
-	}
-
 	FSpimSetEnable(base_addr, FALSE);
 
 	reg_val = FSpimGetCtrlR0(base_addr);
 
 	reg_val &= ~FSPIM_CTRL_R0_DFS_MASK;
-	reg_val = FSPIM_CTRL_R0_DFS((data_width << 3) - 1);
+	reg_val |= FSPIM_CTRL_R0_DFS((data_width << 3) - 1);
 
 	reg_val &= ~FSPIM_CTRL_R0_TMOD_MASK;
 	if (tx_buf && rx_buf)
@@ -559,9 +553,8 @@ FError FSpimTransferPollFifo(FSpim *instance_p, const void *tx_buf, void *rx_buf
 
 	FSpimSetCtrlR0(base_addr, reg_val);
 
-	FSpimMaskIrq(base_addr, 0xff);
+	FSpimMaskIrq(base_addr, FSPIM_IMR_ALL_BITS);
 
-	instance_p->is_busy = TRUE;
 	instance_p->length = len;
 	instance_p->tx_buff = tx_buf;
 	instance_p->tx_buff_end = tx_buf + len;
@@ -572,14 +565,13 @@ FError FSpimTransferPollFifo(FSpim *instance_p, const void *tx_buf, void *rx_buf
 				instance_p->rx_buff, len);
 
 	FSpimSetEnable(base_addr, TRUE);
-
+	
 	do
 	{
 		FSpimFifoTx(instance_p);
 		FSpimFifoRx(instance_p);
 	} while (instance_p->rx_buff_end > instance_p->rx_buff);
 
-	instance_p->is_busy = FALSE;
 	return ret;
 }
 
@@ -606,18 +598,12 @@ FError FSpimTransferIntrrupt(FSpim *instance_p, const void *tx_buf, void *rx_buf
 		return FSPIM_ERR_NOT_READY;
 	}
 
-	if (TRUE == instance_p->is_busy)
-	{
-		FSPIM_ERROR("device is busy!!!");
-		return FSPIM_ERR_BUS_BUSY;	
-	}
-
 	FSpimSetEnable(base_addr, FALSE);
 
 	reg_val = FSpimGetCtrlR0(base_addr);
 
 	reg_val &= ~FSPIM_CTRL_R0_DFS_MASK;
-	reg_val = FSPIM_CTRL_R0_DFS((data_width << 3) - 1);
+	reg_val |= FSPIM_CTRL_R0_DFS((data_width << 3) - 1);
 
 	reg_val &= ~FSPIM_CTRL_R0_TMOD_MASK;
 	if (tx_buf && rx_buf)
@@ -629,34 +615,35 @@ FError FSpimTransferIntrrupt(FSpim *instance_p, const void *tx_buf, void *rx_buf
 
 	FSpimSetCtrlR0(base_addr, reg_val);
 
-	FSpimMaskIrq(base_addr, 0xff);
+	FSpimMaskIrq(base_addr, FSPIM_IMR_ALL_BITS);
 
-	instance_p->is_busy = TRUE;
 	instance_p->length = len;
 	instance_p->tx_buff = tx_buf;
 	instance_p->tx_buff_end = instance_p->tx_buff + len;
 	instance_p->rx_buff = rx_buf;
 	instance_p->rx_buff_end = instance_p->rx_buff + len;
 
+	/* 设置中断触发的时机，fifo填满一半，或者所有的数据填完 */
 	tx_level = min(instance_p->tx_fifo_len / 2, instance_p->length / data_width);
 	FSpimSetTxFifoThreshold(base_addr, tx_level);
 	FSpimUmaskIrq(base_addr, FSPIM_IMR_TXEIS | FSPIM_IMR_TXOIS | FSPIM_IMR_RXUIS | FSPIM_IMR_RXOIS);
 
 	FSpimSetEnable(base_addr, TRUE);
-	instance_p->is_busy = TRUE;
 
 	return FSPIM_SUCCESS;
 }
 
+#ifdef FSPIM_VERSION_2 /* E2000 */
+
 /**
- * @name: FSpimStartDMATransfer
+ * @name: FSpimTransferDMA
  * @msg: 启动SPIM DMA数据传输
  * @return {FError} FSPIM_SUCCESS表示启动DMA传输成功，其它值表示失败
  * @param {FSpim} *instance_p, 驱动控制数据
  * @param {boolean} tx, TRUE: 启动发送DMA
  * @param {boolean} rx, TRUE: 启动接收DMA
  */
-FError FSpimStartDMATransfer(FSpim *instance_p, boolean tx, boolean rx)
+FError FSpimTransferDMA(FSpim *instance_p, boolean tx, boolean rx)
 {
 	FASSERT(instance_p);
 	u32 reg_val;
@@ -669,20 +656,14 @@ FError FSpimStartDMATransfer(FSpim *instance_p, boolean tx, boolean rx)
 		return FSPIM_ERR_NOT_READY;
 	}
 
-	if (TRUE == instance_p->is_busy)
-	{
-		FSPIM_ERROR("device is busy!!!");
-		return FSPIM_ERR_BUS_BUSY;	
-	}
-
 	FSpimSetEnable(base_addr, FALSE);
 
 	/* set up spim transfer mode */
 	reg_val = FSpimGetCtrlR0(base_addr);
 	reg_val &= ~FSPIM_CTRL_R0_DFS_MASK;
-	reg_val = FSPIM_CTRL_R0_DFS((data_width << 3) - 1);
-	reg_val &= ~FSPIM_CTRL_R0_TMOD_MASK;
+	reg_val |= FSPIM_CTRL_R0_DFS((data_width << 3) - 1);
 
+	reg_val &= ~FSPIM_CTRL_R0_TMOD_MASK;
 	if (tx && rx)
 		reg_val |= FSPIM_CTRL_R0_TMOD(FSPIM_TMOD_RX_TX);
     else if (rx)
@@ -692,7 +673,7 @@ FError FSpimStartDMATransfer(FSpim *instance_p, boolean tx, boolean rx)
 
 	FSpimSetCtrlR0(base_addr, reg_val);
 
-	FSpimMaskIrq(base_addr, 0xff); /* mask all interrupts */
+	FSpimMaskIrq(base_addr, FSPIM_IMR_ALL_BITS); /* mask all interrupts */
 
 	FSpimSetEnable(base_addr, TRUE);
 
@@ -709,22 +690,48 @@ FError FSpimStartDMATransfer(FSpim *instance_p, boolean tx, boolean rx)
 		reg_val &= ~FSPIM_DMA_CR_RDMAE;
 	FSPIM_WRITE_REG32(base_addr, FSPIM_DMA_CR_OFFSET, reg_val);
 
-	FSPIM_DEBUG("enable(0x8): 0x%x", FSPIM_READ_REG32(base_addr, FSPIM_SSIENR_OFFSET));
-	FSPIM_DEBUG("ctrl(0x0): 0x%x", FSPIM_READ_REG32(base_addr, FSPIM_CTRL_R0_OFFSET));
-	FSPIM_DEBUG("ctrl(0x4): 0x%x", FSPIM_READ_REG32(base_addr, FSPIM_CTRL_R1_OFFSET));
-	FSPIM_DEBUG("divider(0x14): 0x%x", FSPIM_READ_REG32(base_addr, FSPIM_BAUD_R_OFFSET));
-	FSPIM_DEBUG("rx fifo(0x1c): 0x%x", FSPIM_READ_REG32(base_addr, FSPIM_RXFTL_R_OFFSET));
-	FSPIM_DEBUG("tx fifo(0x18): 0x%x", FSPIM_READ_REG32(base_addr, FSPIM_TXFTL_R_OFFSET));
-	FSPIM_DEBUG("tx dma level(0x50): 0x%x", FSPIM_READ_REG32(base_addr, FSPIM_DMA_TDLR_OFFSET));
-	FSPIM_DEBUG("rx dma level(0x54): 0x%x", FSPIM_READ_REG32(base_addr, FSPIM_DMA_RDLR_OFFSET));
-	FSPIM_DEBUG("dma start(0x4c): 0x%x", FSPIM_READ_REG32(base_addr, FSPIM_DMA_CR_OFFSET));
-
 	FSpimSelSlaveDev(base_addr, instance_p->config.slave_dev_id);
-
-	instance_p->is_busy = TRUE;
 
 	return FSPIM_SUCCESS;
 }
+
+/**
+ * @name: FSpimSetChipSelection
+ * @msg: 设置片选信号 
+ * @return {NONE}
+ * @param {FSpim} *instance_p, 驱动控制数据
+ * @param {boolean} on, TRUE: 片选打开, FALSE: 片选关闭
+ */
+void FSpimSetChipSelection(FSpim *instance_p, boolean on)
+{
+	FASSERT(instance_p);
+	u32 reg_val;
+	FSpimSlaveDevice cs_n = instance_p->config.slave_dev_id;
+	uintptr base_addr = instance_p->config.base_addr;
+	if (FT_COMPONENT_IS_READY != instance_p->is_ready)
+	{
+		FSPIM_ERROR("device is not yet initialized!!!");
+		return;
+	}
+
+	reg_val = FSPIM_READ_REG32(base_addr, FSPIM_CS_OFFSET);
+
+	if (on)
+	{
+		reg_val |= FSPIM_CHIP_SEL_EN((u32)cs_n);
+		reg_val |= FSPIM_CHIP_SEL((u32)cs_n);
+	}
+	else
+	{
+		reg_val &= ~FSPIM_CHIP_SEL_EN((u32)cs_n);
+		reg_val &= ~FSPIM_CHIP_SEL((u32)cs_n);
+	}
+
+	FSPIM_WRITE_REG32(base_addr, FSPIM_CS_OFFSET, reg_val);
+
+	return;
+}
+#endif
 
 /**
  * @name: FSpimErrorToMessage

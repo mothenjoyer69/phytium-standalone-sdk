@@ -18,11 +18,12 @@ config USE_CACHE
     default n
     help
         Activate the MMU and TLB functions
-
+    
     if USE_CACHE
         config USE_L3CACHE
             bool
             prompt "Use external L3 Cache"
+            depends on TARGET_F2000_4 || TARGET_D2000
             default n
             help
                 Include L3 Cache and enable 

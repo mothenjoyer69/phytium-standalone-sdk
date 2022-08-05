@@ -16,10 +16,9 @@
 
 ><font size="1">哪些硬件平台是支持的，需要哪些外设，例程与开发板哪些IO口相关等（建议附录开发板照片，展示哪些IO口被引出）</font><br />
 
-本例程在FT2000/4和D2000平台测试通过，您可以参考以下方法配置本例程所需要的硬件和软件环境，
-- FT2000/4或D2000开发板
-- 由于平台无Sata接口，使用Marvell 88SE9215芯片通过PCIE接口转接Sata，外接Sata硬盘
-- 将转接板插入J7的PCIE插槽，接入sata硬盘至转接板的CN2(也就是port 1)
+本例程在FT2000_4/D2000/E2000D平台测试通过，您可以参考以下方法配置本例程所需要的硬件和软件环境
+- FT2000_4/D2000/E2000D开发板，以FT2000_4开发板为例，利用PCIE-SATA完成例程测试
+- 由于FT2000_4/D2000/E2000D平台无Sata接口，使用Marvell 88SE9215芯片通过PCIE接口转接Sata，外接Sata硬盘, 将转接板插入J7的PCIE插槽，接入sata硬盘至转接板的CN2(也就是port 1)
 
 ![hardware](./fig/hardware.png)
 
@@ -41,9 +40,11 @@
     5. make load_d2000_aarch32  将预设32bit d2000 下的配置加载至工程中
     6. make load_ft2004_aarch64  将预设64bit ft2004 下的配置加载至工程中
     7. make load_ft2004_aarch32  将预设32bit ft2004 下的配置加载至工程中
-    8. make menuconfig   配置目录下的参数变量
-    9. make build_all    编译目录下的项目工程
-    10. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
+    8. make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
+    9. make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
+    10. make menuconfig   配置目录下的参数变量
+    11. make build_all    编译目录下的项目工程
+    12. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
 
 - 具体使用方法为：
     - 在当前目录下
@@ -96,11 +97,11 @@ bootelf -p 0x90100000
 $ fatfs_sata
 ```
 
-![cmd](./fig/fatfs_sata_cmd.png)
+![cmd](./fig/cmd.png)
 
 ### 2.4.2 格式化sata卡
 
-- 将sata格式化为FAT，如果之前已经是FAT格式，此步骤可以跳过
+- 将sata格式化为FAT，如果之前已经是FAT格式，此步骤可以跳过；如果sata的容量比较大，Format时间会稍长；
 ```
 $ fatfs_sata format
 ```
@@ -109,7 +110,7 @@ $ fatfs_sata format
 
 ### 2.4.3 将FATFS挂载在Sata上
 
-- 将FATFS挂载在Sata上，启动后第一次使用FATFS需要执行此步骤
+- 将FATFS挂载在Sata上，启动后第一次使用FATFS需要执行此步骤，只接了一块硬盘
 ```
 $ fatfs_sata mount
 ```
@@ -154,6 +155,9 @@ $ fatfs_sata list
 ## 3. 如何解决问题
 
 ><font size="1">主要记录使用例程中可能会遇到的问题，给出相应的解决方案</font><br />
+
+- 如果使用E2000D开发板，可以使用sata控制器，则需要在fatfs的介质选择中使能SELECT_FATFS_FSATA_CONTROLLER
+![menuconfig](./fig/menuconfig.png)
 
 ## 4. 修改历史记录
 

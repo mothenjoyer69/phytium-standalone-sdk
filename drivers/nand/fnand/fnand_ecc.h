@@ -26,10 +26,12 @@
 
 #include "ft_types.h"
 #include "fnand_hw.h"
+#include "stdio.h"
 
 static inline void FNandEnableHwEcc(uintptr_t base_address)
 {
     FNAND_SETBIT(base_address,FNAND_CTRL0_OFFSET,FNAND_CTRL0_ECC_EN_MASK);
+    // printf("base_address is %p ,value is 0x%x  \r\n",base_address,FNAND_READREG(base_address,FNAND_CTRL0_OFFSET));
 }
 
 

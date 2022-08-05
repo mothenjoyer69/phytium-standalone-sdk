@@ -43,7 +43,7 @@
 /**************************** Type Definitions *******************************/
 
 /************************** Variable Definitions *****************************/
-static size_t device_idx = SFUD_GD25B_DEVICE_INDEX;
+static size_t device_idx = SFUD_FSPIM2_INDEX;
 static boolean sfud_ready = FALSE;
 
 /***************** Macros (Inline Functions) Definitions *********************/
@@ -55,8 +55,6 @@ static boolean sfud_ready = FALSE;
 
 static inline void FSpimSetupSystick()
 {
-    /* 初始化system tick */
-    // GenericTimerSetupSystick(SYS_TICKRATE_HZ, NULL, SYS_TICKINTR_PRIORITY);
     GenericTimerStart();
 }
 

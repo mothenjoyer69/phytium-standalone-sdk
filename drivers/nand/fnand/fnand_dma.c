@@ -28,6 +28,7 @@
 #include "ft_debug.h"
 #include <string.h>
 #include <stdio.h>
+#include "cache.h"
 #include "fnand_toggle.h"
 #include "sdkconfig.h"
 
@@ -52,6 +53,16 @@ void FNandDmaDump(struct FNandDmaDescriptor *descriptor_p)
                       descriptor_p->mem_addr_first[0], descriptor_p->mem_addr_first[1], descriptor_p->mem_addr_first[2], descriptor_p->mem_addr_first[3], descriptor_p->mem_addr_first[4]);
     FNAND_DMA_DEBUG_I("addr:%02x %02x %02x %02x %02x\n",
                       descriptor_p->addr[0], descriptor_p->addr[1], descriptor_p->addr[2], descriptor_p->addr[3], descriptor_p->addr[4]);
+
+    FNAND_DMA_DEBUG_I(" csel : 0x%x  ", descriptor_p->cmd_ctrl.nfc_ctrl.csel);
+    FNAND_DMA_DEBUG_I(" dbc : %d  ", descriptor_p->cmd_ctrl.nfc_ctrl.dbc); 
+    FNAND_DMA_DEBUG_I(" addr_cyc : %d  ", descriptor_p->cmd_ctrl.nfc_ctrl.addr_cyc); 
+    FNAND_DMA_DEBUG_I(" nc : %d  ", descriptor_p->cmd_ctrl.nfc_ctrl.nc); 
+    FNAND_DMA_DEBUG_I(" cmd_type : %d  ", descriptor_p->cmd_ctrl.nfc_ctrl.cmd_type); 
+    FNAND_DMA_DEBUG_I(" dc : %d  ", descriptor_p->cmd_ctrl.nfc_ctrl.dc); 
+    FNAND_DMA_DEBUG_I(" auto_rs : %d  ", descriptor_p->cmd_ctrl.nfc_ctrl.auto_rs); 
+    FNAND_DMA_DEBUG_I(" ecc_en : %d  ", descriptor_p->cmd_ctrl.nfc_ctrl.ecc_en);
+
 }
 
 static void FNandAddrCorrect(struct FNandDmaDescriptor *descriptor_p,
@@ -89,7 +100,7 @@ FError FNandDmaPack(FNandCmdFormat *cmd_format,
     u32 i;
     FASSERT(cmd_format != NULL);
     FASSERT(descriptor_p != NULL);
-
+    // printf(" descriptor_p is %p \r\n",descriptor_p);
     descriptor_p->cmd_ctrl.ctrl = 0;
 
     /* cmd */
@@ -131,6 +142,10 @@ FError FNandDmaPack(FNandCmdFormat *cmd_format,
 
     if (cmd_format->ecc_en)
         descriptor_p->cmd_ctrl.nfc_ctrl.ecc_en = 1;
+
+    /* invalid descriptor and buffer */
+    FCacheDCacheInvalidateRange((intptr)descriptor_p,sizeof(struct FNandDmaDescriptor));
+    FCacheDCacheInvalidateRange((intptr)pack_data_p->addr_p,pack_data_p->addr_length);
 
     FNandDmaDump(descriptor_p);
 

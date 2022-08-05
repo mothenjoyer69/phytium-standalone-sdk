@@ -8,6 +8,8 @@
 
 - FGPIO 驱动支持配置 GPIO 引脚的输入输出方向，输出高低电平，或者获取输入电平，配置引脚的中断触发模式，配置引脚的中断响应回调函数等
 
+- FGPIO_VERSION_1 对应 FT2000/4和D2000 的 GPIO，FGPIO_VERSION_2 对应 E2000的 GPIO，具体差异请参考软件编程手册
+
 ## 2. 功能
 
 - FGPIO 驱动程序主要完成GPIO相关的功能配置，包括
@@ -28,13 +30,14 @@
 ├── fgpio.h
 ├── fgpio_g.c
 ├── fgpio_hw.h
+├── fgpio_selftest.c
 ├── fgpio_intr.c
 └── fgpio_sinit.c
 ```
 
 ## 3. 配置方法
 
-- FGPIO 驱动支持 FT2000/4, D2000和E2000，在 D2000 上完成测试
+- FGPIO 驱动支持 FT2000/4, D2000和E2000，在 D2000 和 E2000 上完成测试
 
 - 参考以下步骤完成 FGPIO 硬件配置，
 - 1. 获取FT2000/4, D2000或E2000的软件编程手册，参考引脚复用表，设置引脚复用为 GPIO
@@ -64,40 +67,37 @@ typedef struct
 {
     u32 instance_id; /* GPIO实例ID */
     uintptr base_addr; /* GPIO控制器基地址 */
+#if defined(FGPIO_VERSION_1) /* FT2000-4, D2000 */
     u32 irq_num; /* GPIO控制器中断号 */
+#elif defined(FGPIO_VERSION_2) /* E2000 GPIO 0 ~ 5 */
+    u32 irq_num[FGPIO_PIN_NUM]; /* GPIO各引脚的中断号 */
+#endif
+    u32 irq_priority; /* 中断优先级 */
 } FGpioConfig; /* GPIO控制器配置 */
 ```
 
-#### FGpioPinIndex
+#### FGpioPin
 
 ```c
-typedef struct
+typedef struct _FGpioPin
 {
-    FGpioPort port; /* GPIO引脚所在的组 */
-    FGpioPin  pin; /* GPIO引脚号 */
-} FGpioPinIndex; /* GPIO引脚索引 */
-```
-
-#### FGpioIrqHandler
-
-```c
-typedef struct
-{
-    FGpioPin index; /* 索引 */
-    FGpioInterruptCallback irq_cb; /* 中断回调函数 */
-    void *irq_cb_params; /* 中断回调函数的入参 */
-    boolean irq_one_time; /* TRUE: 进入中断后关闭该引脚的中断，用于电平敏感中断，防止一直进入中断 */
-} FGpioIrqHandler; /* GPIO引脚中断 */
+    FGpioPinId index; /* 索引 */
+    u32 is_ready;
+    FGpio *instance;
+    FGpioInterruptCallback irq_cb; /* 中断回调函数, Port-A有效 */
+    void *irq_cb_params; /* 中断回调函数的入参, Port-A有效 */
+    boolean irq_one_time; /* Port-A有效, TRUE: 进入中断后关闭该引脚的中断，用于电平敏感中断，防止一直进入中断 */
+} FGpioPin; /* GPIO引脚实例 */
 ```
 
 #### FGpio
 
 ```c
-typedef struct
+typedef struct _FGpio
 {
     FGpioConfig config;
     u32 is_ready;
-    FGpioIrqHandler irq_handler[FGPIO_PIN_NUM]; /* port-A */
+    FGpioPin *pins[FGPIO_PORT_NUM][FGPIO_PIN_NUM];
 } FGpio; /* GPIO控制器实例 */
 ```
 ### 5.2  错误码定义
@@ -166,10 +166,67 @@ Return:
 
 - 无
 
+#### FGpioPinInitialize
+
+```c
+FError FGpioPinInitialize(FGpio *const instance, FGpioPin *const pin,
+                          const FGpioPinId pin_id);
+```
+
+Note:
+
+- 初始化GPIO引脚实例
+
+Input:
+
+- {FGpio} *instance, GPIO控制器实例
+- {FGpioPin} *pin_instance, GPIO引脚实例
+- {FGpioPinId} index, GPIO引脚索引
+
+Return:
+
+- {FError} FGPIO_SUCCESS 表示初始化成功
+
+#### FGpioPinDeInitialize
+
+```c
+void FGpioPinDeInitialize(FGpioPin *const pin);
+```
+
+Note:
+
+- 去初始化GPIO引脚实例
+
+Input:
+
+- {FGpioPin} *pin_instance, GPIO引脚实例
+
+Return:
+
+- {FError} FGPIO_SUCCESS 表示初始化成功
+
+#### FGpioGetPinIrqSourceType
+
+```c
+FGpioIrqSourceType FGpioGetPinIrqSourceType(FGpioPin *const pin);
+```
+
+Note:
+
+- 获取引脚中断的上报方式
+
+Input:
+
+- {FGpioPin} *pin_instance, GPIO引脚实例
+
+Return:
+
+- {FGpioIrqSourceType} 引脚中断的上报方式
+
 #### FGpioSetDirection
 
 ```c
-void FGpioSetDirection(FGpio *const instance, const FGpioPinIndex index, FGpioDirection dir);
+void FGpioSetDirection(FGpioPin *const pin, FGpioDirection dir);
 ```
 
 Note:
@@ -179,8 +236,7 @@ Note:
 
 Input:
 
-- @param {FGpio} *instance, GPIO控制器实例
-- @param {FGpioPinIndex} index, GPIO引脚索引
+- @param {FGpioPin} *instance, GPIO控制器实例
 - @param {FGpioDirection} dir, 待设置的GPIO的方向
 
 Return:
@@ -190,7 +246,7 @@ Return:
 #### FGpioGetDirection
 
 ```c
-FGpioDirection FGpioGetDirection(FGpio *const instance, const FGpioPinIndex index);
+FGpioDirection FGpioGetDirection(FGpioPin *const pin);
 ```
 
 Note:
@@ -200,8 +256,7 @@ Note:
 
 Input:
 
-- {FGpio} *instance, GPIO控制器实例
-- {FGpioPinIndex} index, GPIO引脚索引
+- {FGpioPin} *pin, GPIO引脚实例
 
 Return:
 
@@ -210,7 +265,7 @@ Return:
 #### FGpioSetOutputValue
 
 ```c
-FError FGpioSetOutputValue(FGpio *const instance, const FGpioPinIndex index, const FGpioPinVal output);
+FError FGpioSetOutputValue(FGpioPin *const pin, const FGpioPinVal output);
 ```
 
 Note:
@@ -220,29 +275,7 @@ Note:
 
 Input:
 
-- {FGpio} *instance, GPIO控制器实例
-- {FGpioPinIndex} index, GPIO引脚索引
-- {FGpioPinVal} output, GPIO引脚的输出值
-
-Return:
-
-- {FError} FGPIO_SUCCESS 表示设置成功
-
-#### FGpioGetInputValue
-
-```c
-FError FGpioSetOutputValue(FGpio *const instance, const FGpioPinIndex index, const FGpioPinVal output);
-```
-
-Note:
-
-- 设置GPIO引脚的输出值
-- 初始化 GPIO 实例后使用此函数，先设置 GPIO 引脚为输出后调用此函数
-
-Input:
-
-- {FGpio} *instance, GPIO控制器实例
-- {FGpioPinIndex} index, GPIO引脚索引
+- {FGpioPin} *pin, GPIO引脚实例
 - {FGpioPinVal} output, GPIO引脚的输出值
 
 Return:
@@ -254,7 +287,7 @@ Return:
 - 获取GPIO引脚的输入值
 
 ```c
-FGpioPinVal FGpioGetInputValue(FGpio *const instance, const FGpioPinIndex index)
+FGpioPinVal FGpioGetInputValue(FGpioPin *const pin);
 ```
 
 Note:
@@ -263,8 +296,8 @@ Note:
 
 Input:
 
-- {FGpio} *instance, GPIO控制器实例
-- {FGpioPinIndex} index, GPIO引脚索引
+- {FGpioPin} *instance, GPIO引脚实例
+- {FGpioPinVal} output, GPIO引脚的输出值
 
 Return:
 
@@ -296,7 +329,7 @@ Return:
 - 设置GPIO A组引脚的中断屏蔽位
 
 ```c
-void FGpioSetInterruptMask(FGpio *const instance, const FGpioPinIndex index, boolean enable)
+void FGpioSetInterruptMask(FGpioPin *const pin, boolean enable);
 ```
 
 Note:
@@ -305,8 +338,7 @@ Note:
 
 Input:
 
-- {FGpio} *instance, GPIO控制器实例
-- {FGpioPinIndex} index, GPIO引脚索引
+- {FGpioPin} *pin, GPIO引脚实例
 - {boolean} enable, TRUE表示使能GPIO引脚中断，FALSE表示去使能GPIO引脚中断
 
 Return:
@@ -339,7 +371,7 @@ Return:
 - 设置GPIO引脚的中断类型
 
 ```c
-void FGpioSetInterruptType(FGpio *const instance, const FGpioPinIndex index, const FGpioIrqType type)
+void FGpioSetInterruptType(FGpioPin *const pin, const FGpioIrqType type)
 ```
 
 Note:
@@ -348,8 +380,7 @@ Note:
 
 Input:
 
-- {FGpio} *instance, GPIO控制器实例
-- {FGpioPinIndex} index, GPIO引脚索引
+- {FGpioPin} *pin, GPIO引脚实例
 - {FGpioIrqType} type, GPIO引脚中断触发类型
 
 Return:
@@ -377,12 +408,34 @@ Return:
 
 - 无
 
+
+#### FGpioPinInterruptHandler
+
+- GPIO中断处理函数
+
+```c
+void FGpioPinInterruptHandler(s32 vector, void *param)
+```
+
+Note:
+
+- 需要用户将此函数注册Gic上，才能生效
+
+Input:
+
+- {s32} vector, 中断输入参数1
+- {void} *param, 中断输入参数2
+
+Return:
+
+- 无
+
 #### FGpioRegisterInterruptCB
 
 - 注册GPIO引脚中断回调函数
 
 ```c
-void FGpioRegisterInterruptCB(FGpio *const instance, const FGpioPin index, FGpioInterruptCallback cb, void *cb_param, boolean irq_one_time)
+void FGpioRegisterInterruptCB(FGpioPin *const pin, FGpioInterruptCallback cb, void *cb_param, boolean irq_one_time)
 ```
 
 Note:
@@ -391,8 +444,7 @@ Note:
 
 Input:
 
-- {FGpio} *instance, GPIO控制器实例
-- {FGpioPin} index, GPIO引脚索引
+- {FGpioPin} pin, GPIO引脚实例
 - {FGpioInterruptCallback} cb, GPIO引脚中断回调函数
 - {void} *cb_param, GPIO引脚中断回调函数输入参数
 - {boolean} irq_one_time, TRUE表示引脚中断触发一次后自动关闭中断，用于电平敏感中断

@@ -31,9 +31,10 @@ USR_CONFIGS :=  USE_LETTER_SHELL=y \
 boot:
 	make -j
 	@cp ./$(CONFIG_TARGET_NAME).elf $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).elf
+ifdef CONFIG_OUTPUT_BINARY
+	@cp ./$(CONFIG_TARGET_NAME).bin $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).bin
+endif
 	@ls $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).elf -l
-
-
 
 rebuild:
 	make clean
@@ -44,5 +45,5 @@ build_all:
 	make build_ft2004_aarch64	
 	make build_d2000_aarch32
 	make build_d2000_aarch64
-	make build_e2000q_aarch32
-	make build_e2000q_aarch64	
+	make build_e2000d_aarch32
+	make build_e2000d_aarch64	

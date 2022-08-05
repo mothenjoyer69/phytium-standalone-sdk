@@ -157,6 +157,7 @@ typedef struct {
 #define SDMMC_FREQ_HIGHSPEED    40000       /* SD High speed (limited by clock divider) */
 #define SDMMC_FREQ_PROBING      400         /* SD/MMC probing speed */
 #define SDMMC_FREQ_52M          52000       /* MMC 52MHz speed */
+#define SDMMC_FREQ_25M          25000
 #define SDMMC_FREQ_26M          26000       /* MMC 26MHz speed */
     float io_voltage;           /* I/O voltage used by the controller (voltage switching is not supported) */
     sdmmc_err_t (*init)(void);    /* Host function to initialize the driver */

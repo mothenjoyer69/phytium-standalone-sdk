@@ -44,7 +44,7 @@
  * @name: FI2C_CONFIG_TBL
  * @msg: I2C驱动的默认配置参数
  */
-#if defined(CONFIG_TARGET_E2000S)
+#if defined(CONFIG_TARGET_E2000)
 const FI2cConfig FI2C_CONFIG_TBL[I2C_INSTANCE_NUM] =
     {
         [I2C_INSTANCE_0] =
@@ -75,25 +75,6 @@ const FI2cConfig FI2C_CONFIG_TBL[I2C_INSTANCE_NUM] =
                 .instance_id = I2C_INSTANCE_2,
                 .base_addr = I2C_2_BASEADDR,
                 .irq_num = I2C_2_INTR_IRQ,
-                .irq_prority = 0,
-                .ref_clk_hz = I2C_REF_CLK_HZ,
-                .work_mode = FI2C_MASTER,
-                .slave_addr = 0,
-                .use_7bit_addr = TRUE,
-                .speed_rate = FI2C_SPEED_STANDARD_RATE
-            }
-    };
-#endif
-
-#if defined(CONFIG_TARGET_E2000Q) || defined(CONFIG_TARGET_E2000D)
-#error "E2000Q and E2000D not support this example"
-const FI2cConfig FI2C_CONFIG_TBL[I2C_INSTANCE_NUM] =
-    {
-        [I2C_INSTANCE_0] =
-            {
-                .instance_id = I2C_INSTANCE_0,
-                .base_addr = I2C_0_BASEADDR,
-                .irq_num = I2C_0_INTR_IRQ,
                 .irq_prority = 0,
                 .ref_clk_hz = I2C_REF_CLK_HZ,
                 .work_mode = FI2C_MASTER,
@@ -158,5 +139,3 @@ const FI2cConfig FI2C_CONFIG_TBL[I2C_INSTANCE_NUM] =
     }
 };
 #endif
-
-/*****************************************************************************/

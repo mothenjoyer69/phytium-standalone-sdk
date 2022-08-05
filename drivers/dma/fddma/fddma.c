@@ -241,6 +241,7 @@ FError FDdmaAllocateChan(FDdma *const instance, FDdmaChan *const dma_chan, const
     FDDMA_INFO("trans len: %d", FDdmaReadReg(base_addr, FDDMA_CHAN_TS_OFFSET(chan_idx)));
 
     FDdmaSetChanTimeout(base_addr, chan_idx, 0xffff);
+    FDdmaEnableChanIrq(base_addr, chan_idx);
 
     if (FDDMA_SUCCESS == ret)
     {
@@ -319,6 +320,7 @@ FError FDdmaActiveChan(FDdmaChan *const dma_chan)
     }
 
     FDdmaEnableChan(base_addr, dma_chan->config.id);
+    FDdmaClearChanIrq(base_addr, dma_chan->config.id);  /* clear interrupt status */
     return FDDMA_SUCCESS;
 }
 
@@ -358,7 +360,7 @@ static FError FDdmaReset(FDdma *const instance)
 
     FDdmaDisable(base_addr); /* disable ddma  */
     FDdmaSoftwareReset(base_addr); /* do software reset */
-    FDdmaWriteReg(base_addr, FDDMA_MASK_INTR_OFFSET, 0); /* disable all intr */
+    FDdmaDisableGlobalIrq(base_addr);
 
     /* disable channel and its irq */
     for (u32 chan = FDDMA_CHAN_0; chan < FDDMA_NUM_OF_CHAN; chan++)
@@ -371,6 +373,8 @@ static FError FDdmaReset(FDdma *const instance)
             break;
         }      
     }
+
+    FDdmaDumpRegisters(base_addr);
 
     return ret;
 }

@@ -377,6 +377,12 @@ void FI2cSlaveIntrHandler(s32 vector, void *param)
         FI2cSlaveCallEvtHandler(instance_p, FI2C_EVT_SLAVE_STOP, &val);
     }
 
+        if (stat & FI2C_INTR_TX_ABRT) /* trans abort error */
+    {
+        FI2C_ERROR("last error: 0x%x", last_err);
+        FI2C_ERROR("abort source: 0x%x", FI2C_READ_REG32(base_addr, FI2C_TX_ABRT_SOURCE_OFFSET));
+    }
+    
     return;
 }
 

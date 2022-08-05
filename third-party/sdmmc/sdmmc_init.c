@@ -137,19 +137,19 @@ sdmmc_err_t sdmmc_card_init(const sdmmc_host_t *config, sdmmc_card_t *card)
     return SDMMC_OK;
 }
 
-sdmmc_err_t sdmmc_card_init_e2000(const sdmmc_host_t *config, sdmmc_card_t *card)
+sdmmc_err_t sdmmc_init_tf_card(const sdmmc_host_t *config, sdmmc_card_t *card)
 {
-    memset(card, 0, sizeof(*card));
-    memcpy(&card->host, config, sizeof(*config));
-    const bool is_spi = host_is_spi(card);
     const bool always = true;
-    const bool io_supported = host_support_sdio(card); //true;
+    memset(card, 0, sizeof(*card)); /* reset card data */
+    card->is_mem = TRUE; /* assert card as memory card when io not support */
+    card->is_mmc = FALSE; /* assert card is not un-removeable emmc card */
+    card->is_sdio = FALSE;
+    memcpy(&card->host, config, sizeof(*config)); /* copy card configs */
+
+    SDMMC_LOGD(TAG, "card type is SD");
 
     /* Check if host flags are compatible with slot configuration. */
-    SDMMC_INIT_STEP(!is_spi, sdmmc_fix_host_flags);
-
-    /* Reset SDIO (CMD52, RES) before re-initializing IO (CMD5). */
-    SDMMC_INIT_STEP(io_supported, sdmmc_io_reset);
+    SDMMC_INIT_STEP(always, sdmmc_fix_host_flags); 
 
     /* GO_IDLE_STATE (CMD0) command resets the card */
     SDMMC_INIT_STEP(always, sdmmc_send_cmd_go_idle_state);
@@ -157,84 +157,106 @@ sdmmc_err_t sdmmc_card_init_e2000(const sdmmc_host_t *config, sdmmc_card_t *card
     /* SEND_IF_COND (CMD8) command is used to identify SDHC/SDXC cards. */
     SDMMC_INIT_STEP(always, sdmmc_init_sd_if_cond);
 
-    /* IO_SEND_OP_COND(CMD5), Determine if the card is an IO card. */
-    SDMMC_INIT_STEP(io_supported, sdmmc_init_io);
+    /* Use SEND_OP_COND (CMD41) to set up card OCR */
+    SDMMC_INIT_STEP(always, sdmmc_init_ocr);
 
-    /* if support io, send CMD5 to check if it is memory card inserted, otherwise, 
-       assert card as memory */
-    const bool is_mem = io_supported ? card->is_mem : true;
-    /* if not support io, assert sdio not support */
-    const bool is_sdio = io_supported ? !is_mem : false;
-
-    if (!io_supported)
-        card->is_mem = 1; /* assert card as memory card when io not support */
-
-    /* Enable CRC16 checks for data transfers in SPI mode */
-    SDMMC_INIT_STEP(is_spi, sdmmc_init_spi_crc);
-
-    /* Use SEND_OP_COND(CMD41) to set up card OCR */
-    SDMMC_INIT_STEP(is_mem, sdmmc_init_ocr);
-
-    const bool is_mmc = is_mem && card->is_mmc;
-    const bool is_sdmem = is_mem && !is_mmc;
-
-    SDMMC_LOGD(TAG, "%s: card type is %s", __func__,
-               is_sdio ? "SDIO" : is_mmc ? "MMC"
-                                         : "SD");
-
-    /* Read the contents of CID register*/
-    SDMMC_INIT_STEP(is_mem, sdmmc_init_cid);
+    /* Read the contents of CID register (CMD2)*/
+    SDMMC_INIT_STEP(always, sdmmc_init_cid);
 
     /* Assign RCA (CMD3) */
-    SDMMC_INIT_STEP(!is_spi, sdmmc_init_rca);
+    SDMMC_INIT_STEP(always, sdmmc_init_rca);
 
-    /* Read and decode the contents of CSD register */
-    SDMMC_INIT_STEP(is_mem, sdmmc_init_csd);
-
-    /* Decode the contents of mmc CID register */
-    SDMMC_INIT_STEP(is_mmc && !is_spi, sdmmc_init_mmc_decode_cid);
+    /* Read and decode the contents of CSD register (CMD9) */
+    SDMMC_INIT_STEP(always, sdmmc_init_csd);
 
     /* Switch the card from stand-by mode to data transfer mode (not needed if
      * SPI interface is used). This is needed to issue SET_BLOCKLEN and
      * SEND_SCR commands. (CMD7)
      */
-    SDMMC_INIT_STEP(!is_spi, sdmmc_init_select_card);
+    SDMMC_INIT_STEP(always, sdmmc_init_select_card);
 
-    /* CMD51. Get bus width of card */
-    SDMMC_INIT_STEP(is_sdmem, sdmmc_init_sd_scr);
-    SDMMC_INIT_STEP(is_sdmem, sdmmc_init_sd_wait_data_ready);
+    /* Get bus width of card (CMD51) */
+    SDMMC_INIT_STEP(always, sdmmc_init_sd_scr);
 
-    /* Set bus width. One call for every kind of card, then one for the host (CMD6) */
-    if (!is_spi) {
-        SDMMC_INIT_STEP(is_sdmem, sdmmc_init_sd_bus_width);
-        SDMMC_INIT_STEP(is_sdio, sdmmc_init_io_bus_width);
-        SDMMC_INIT_STEP(is_mmc, sdmmc_init_mmc_bus_width);
-        SDMMC_INIT_STEP(always, sdmmc_init_host_bus_width);
-    }
+    /* Check current status of card (CMD13) */
+    SDMMC_INIT_STEP(always, sdmmc_init_sd_wait_data_ready);
+
+    /* Set bus width (CMD6) */
+    SDMMC_INIT_STEP(always, sdmmc_init_sd_bus_width);
+
+    /* Call driver function to change bus width */
+    SDMMC_INIT_STEP(always, sdmmc_init_host_bus_width);
 
     /* SD memory cards:
      * Set block len for SDSC cards to 512 bytes (same as SDHC)
      * Read SCR
-     * Wait to enter data transfer state CMD16
+     * Wait to enter data transfer state (CMD16)
      */
-    SDMMC_INIT_STEP(is_sdmem, sdmmc_init_sd_blocklen);
-
-    /* MMC cards: read CXD */
-    SDMMC_INIT_STEP(is_mmc, sdmmc_init_mmc_read_ext_csd);
+    SDMMC_INIT_STEP(always, sdmmc_init_sd_blocklen);    
 
     /* Try to switch card to HS mode if the card supports it.
      * Set card->max_freq_khz value accordingly.
      */
     SDMMC_INIT_STEP(always, sdmmc_init_card_hs_mode);
 
-    /* Switch to the host to use card->max_freq_khz frequency. */
+    /* Call driver function use card->max_freq_khz frequency. */
     SDMMC_INIT_STEP(always, sdmmc_init_host_frequency);
 
-    /* Sanity check after switching the bus mode and frequency */
-    //SDMMC_INIT_STEP(is_sdmem, sdmmc_check_scr);
-    /* TODO: this is CMD line only, add data checks for eMMC */
-    SDMMC_INIT_STEP(is_mmc, sdmmc_init_mmc_check_csd);
-    /* TODO: add similar checks for SDIO */
-
     return SDMMC_OK;
+}
+
+sdmmc_err_t sdmmc_init_emmc(const sdmmc_host_t *config, sdmmc_card_t *card)
+{
+    const bool always = true;
+    memset(card, 0, sizeof(*card)); /* reset card data */
+    card->is_mem = TRUE; /* assert card as memory card when io not support */
+    card->is_mmc = TRUE; /* assert card is not un-removeable emmc card */
+    card->is_sdio = FALSE;
+    memcpy(&card->host, config, sizeof(*config)); /* copy card configs */
+
+    SDMMC_LOGD(TAG, "card type is eMMC");
+
+    /* Check if host flags are compatible with slot configuration. */
+    SDMMC_INIT_STEP(always, sdmmc_fix_host_flags);
+
+    /* GO_IDLE_STATE (CMD0) command resets the card */
+    SDMMC_INIT_STEP(always, sdmmc_send_cmd_go_idle_state);
+
+    /* Use MMC_SEND_OP_COND (CMD1) to set up card OCR */
+    SDMMC_INIT_STEP(always, sdmmc_init_ocr);
+
+    /* Read the contents of CID register (CMD2) */
+    SDMMC_INIT_STEP(always, sdmmc_init_cid);
+
+    /* Assign RCA (CMD3) */
+    SDMMC_INIT_STEP(always, sdmmc_init_rca);
+
+    /* Read and decode the contents of CSD register (CMD9) */
+    SDMMC_INIT_STEP(always, sdmmc_init_csd);
+
+    /* Decode the contents of mmc CID register */
+    SDMMC_INIT_STEP(always, sdmmc_init_mmc_decode_cid);    
+
+    /* Switch the card from stand-by mode to data transfer mode (not needed if
+     * SPI interface is used). This is needed to issue SET_BLOCKLEN and
+     * SEND_SCR commands. (CMD7)
+     */
+    SDMMC_INIT_STEP(always, sdmmc_init_select_card);
+
+    /* MMC cards: read CXD (CMD8) */
+    SDMMC_INIT_STEP(always, sdmmc_init_mmc_read_ext_csd);  
+
+    /* Switch bus width and call driver function to change bus width (CMD6) */
+    SDMMC_INIT_STEP(always, sdmmc_init_mmc_bus_width);
+    SDMMC_INIT_STEP(always, sdmmc_init_host_bus_width);
+
+    /* Check current status of card (CMD13) */
+    SDMMC_INIT_STEP(always, sdmmc_init_sd_wait_data_ready);
+
+    /* Try to switch card to HS mode if the card supports it.
+     * Set card->max_freq_khz value accordingly.
+     */
+    SDMMC_INIT_STEP(always, sdmmc_init_card_hs_mode);
+
+    return SDMMC_OK;    
 }

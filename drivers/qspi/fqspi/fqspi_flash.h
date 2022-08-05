@@ -13,15 +13,17 @@
  * 
  * FilePath: fqspi_flash.h
  * Date: 2022-02-10 14:53:42
- * LastEditTime: 2022-03-18 19:01:55
+ * LastEditTime: 2022-07-12 16:20:55
  * Description:  
- * This file is for S25FS256 norflash program, includes reading and writing registers and data, 
+ * This file is for S25FS256, GD25Q256, GD25Q64 norflash program, includes reading and writing registers and data, 
  * Users can refer to this file to adapt chips from other manufacturers.
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 1.1    wangxiaodong  2021.11.12  re-construct
+ * 1.1   wangxiaodong  2021.11.12  re-construct
+ * 1.2   wangxiaodong  2022.3.27   re-construct
+ * 1.3   wangxiaodong  2022.7.5    adapt to e2000
  */
 
 #ifndef BSP_DRIVERS_FQSPI_FLASH_H
@@ -71,6 +73,9 @@ extern "C"
 #define FQSPI_CMD_ENABLE_RESET 0x66     /* Software Reset Enable */
 #define FQSPI_CMD_RESET 0x99            /* Software Reset */
 
+#define FQSPI_BUSY_TIMEOUT_US           1000000
+#define FQSPI_NOR_FLASH_STATE_BUSY      BIT(0)
+
 /* Manufacturer and Device ID */
 typedef struct
 {
@@ -114,6 +119,13 @@ FError FQspiFlashDisableWrite(FQspiCtrl *pctrl);
 
 /* wait flash command execution complete */
 FError FQspiFlashWaitForCmd(FQspiCtrl *pctrl);
+
+/* read flash data use register port */
+FError FQspiFlashPortReadData(FQspiCtrl *pctrl, u8 cmd, u32 chip_addr, u8 *buf, size_t len);
+
+/* write flash data use register port */
+FError FQspiFlashPortWriteData(FQspiCtrl *pctrl, u8 cmd, u32 chip_addr, u8 *buf, size_t len);
+
 
 #ifdef __cplusplus
 }

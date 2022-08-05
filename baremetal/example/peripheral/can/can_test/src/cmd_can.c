@@ -33,14 +33,16 @@
 static void FCanCmdUsage(void)
 {
 	printf("usage:\r\n");
-	printf("    can probe <can_id> <baudrate>\r\n");
-    printf("        -- probe can, default can_id=0, baudrate=100kbps\r\n");
-    printf("        -- <can_id> 0/1 \r\n");
-    printf("        -- <baudrate> 50~1000kbps \r\n");
-    printf("    can send <can_id> <number>\r\n");
-    printf("        -- send number of packets, default can_id=0, number=1\r\n");
+	printf("    can probe <can_id> <arb_baud> <data_baud>\r\n");
+    printf("        -- probe can, config baudrate\r\n");
+    printf("        -- <can_id> 0/1, default can_id=0 \r\n");
+    printf("        -- <arb_baud> 50~1000, unit kbps, default arb_baud=1000 \r\n");
+    printf("        -- <data_baud> 50~5000, unit kbps, default data_baud=1000 \r\n");
+    printf("    can send <can_id> <number> <is_eff>\r\n");
+    printf("        -- send number of packets, default can_id=0, number=1, is_eff=0\r\n");
     printf("        -- <can_id> 0/1 \r\n");
     printf("        -- <number> send number of times\r\n");
+    printf("        -- <is_eff> 0 represents standard frame, 1 represents extended frame\r\n");
     printf("    can recv <can_id> <number>\r\n");
     printf("        -- recv number of packets, default can_id=0, number=1\r\n");
     printf("        -- <can_id> 0/1 \r\n");
@@ -58,9 +60,13 @@ static int FCanCmdEntry(int argc, char *argv[])
 {
     int ret = 0;
     u32 can_id = 0;
-    u32 baudrate = 0;
+    u32 arb_baud = 0;
+    u32 data_baud = 0;
     u32 send_times = 0;
     u32 recv_times = 0;
+    u32 is_eff = 0;
+
+    u32 offset, value;
 
     if (argc < 2)
     {
@@ -70,34 +76,39 @@ static int FCanCmdEntry(int argc, char *argv[])
 
     if (!strcmp(argv[1], "probe"))
     {
-        if (argc >= 4)
+        if (argc >= 5)
         {
             can_id = (u32)simple_strtoul(argv[2], NULL, 10);
-            baudrate = (u32)simple_strtoul(argv[3], NULL, 10);
+            arb_baud = (u32)simple_strtoul(argv[3], NULL, 10);
+            data_baud = (u32)simple_strtoul(argv[4], NULL, 10);
+            
         }
         else
         {
             can_id = 0;
-            baudrate = 100000;
+            arb_baud = 1000;
+            data_baud = 1000;
         }
-
-        ret = FCanProbe(can_id, baudrate);
-        
-    }
+        arb_baud = arb_baud * 1000;
+        data_baud = data_baud * 1000;
+        ret = FCanProbe(can_id, arb_baud, data_baud);
+        }
     else if (!strcmp(argv[1], "send"))
     {
-        if (argc >= 4)
+        if (argc >= 5)
         {
             can_id = (u32)simple_strtoul(argv[2], NULL, 10);
             send_times = (u32)simple_strtoul(argv[3], NULL, 10);
+            is_eff = (u32)simple_strtoul(argv[4], NULL, 10);
         }
         else
         {
             can_id = 0;
             send_times = 1;
+            is_eff = 0;
         }
 
-        ret = FCanSendTest(can_id, send_times);
+        ret = FCanSendTest(can_id, send_times, is_eff);
     }
     else if (!strcmp(argv[1], "recv"))
     {
@@ -150,6 +161,20 @@ static int FCanCmdEntry(int argc, char *argv[])
         }
         FCanDeInitTest(can_id);
     }
+    else if (!strcmp(argv[1], "debug"))
+    {
+        if (argc >= 3)
+        {
+            can_id = (u32)simple_strtoul(argv[2], NULL, 10);
+        }
+        else
+        {
+            can_id = 0;
+        }
+        FCanDebugTest(can_id);
+    }
+
+    
 
     return ret;
 }

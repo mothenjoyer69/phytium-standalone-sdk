@@ -31,11 +31,14 @@ extern "C"
 
     u32 FQspiInit(void);
     u32 NorFlashReadID(void);
-    u32 NorFlashReadStatusRegister(void);
     u32 NorFlashReadSfdp(u32 offset);
     u32 NorFlashWrite(u32 flash_addr, char *strs[]);
     u32 NorFlashRead(u8 cmd, u32 flash_addr);
     u32 NorFlashReadRegister(u32 offset);
+    void FQspiCsNumSetTest(u8 channel);
+    void FQspiCsFuncGet(u8 channel);
+    u32 NorFlashPortRead(u32 offset, u8 len);
+    u32 NorFlashPortWrite(u32 flash_addr, char *strs[]);
 
 #ifdef __cplusplus
 }

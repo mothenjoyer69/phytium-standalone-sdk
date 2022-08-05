@@ -138,7 +138,7 @@ typedef struct
 - FSDIO_ERR_TRANS_TIMEOUT ：传输数据超时失败
 - FSDIO_ERR_CMD_TIMEOUT   ：传输命令超时失败
 - FSDIO_ERR_NO_CARD       ：卡不在位
-
+- FSDIO_ERR_BUSY          : 卡处于繁忙状态
 
 ### 5.3. 用户API接口
 
@@ -357,3 +357,80 @@ Input:
 Return:
 
 - {NONE}
+
+
+#### FSdioPIOTransfer
+
+```c
+FError FSdioPIOTransfer(FSdio *const instance_p, FSdioCmdData *const cmd_data_p)
+```
+
+Note:
+
+- Start command and data transfer in PIO mode
+
+Input:
+
+- {FSdio} *instance_p, SDIO controller instance
+- {FSdioCmdData} *cmd_data_p, contents of transfer command and data
+
+Return:
+
+- {FError} FSDIO_SUCCESS if transfer success, otherwise failed
+
+#### FSdioPollWaitPIOEnd
+
+```c
+FError FSdioPollWaitPIOEnd(FSdio *const instance_p, FSdioCmdData *const cmd_data_p, FSdioRelaxHandler relax);
+```
+
+Note:
+
+- Wait PIO transfer finished by poll
+
+Input:
+
+- {FSdio} *instance_p, SDIO controller instance
+- {FSdioCmdData} *cmd_data_p, contents of transfer command and data
+- {FSdioRelaxHandler} relax, handler of relax when wait busy
+
+Return:
+
+- {FError} FSDIO_SUCCESS if wait success, otherwise wait failed
+
+#### FSdioGetCmdResponse
+
+```c
+FError FSdioGetCmdResponse(FSdio *const instance_p, FSdioCmdData *const cmd_data_p)
+```
+
+Note:
+
+- Get cmd response and received data after wait poll status or interrupt signal
+
+Input:
+
+- {FSdio} *instance_p, SDIO controller instance
+- {FSdioCmdData} *cmd_data_p, contents of transfer command and data
+
+Return:
+
+- {FError} FSDIO_SUCCESS if get success
+
+#### FSdioRestart
+
+```c
+FError FSdioRestart(FSdio *const instance_p)
+```
+
+Note:
+
+- reset controller from error state
+
+Input:
+
+- {FSdio} *instance_p, instance of controller
+
+Return:
+
+- {FError} FSDIO_SUCCESS if restart success

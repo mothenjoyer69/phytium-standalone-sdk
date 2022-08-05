@@ -38,19 +38,19 @@ static void FPwmCmdUsage(void)
     printf("    pwm config [div] [period] [pulse]\r\n");
     printf("        -- set pwm 'div', 'period' and 'pulse'\r\n");
     printf("        -- default div=500, period=10000, pulse=2000\r\n");
-    printf("    pwm pulse [pulse]\r\n");
-    printf("        -- set pwm 'pulse'\r\n");
-    printf("        -- default pulse=2000\r\n");
-    printf("    pwm start\r\n");
-    printf("        -- start pwm \r\n");
-    printf("    pwm stop\r\n");
-    printf("        -- stop pwm\r\n");
+    printf("    pwm pulse [channel] [pulse]\r\n");
+    printf("        -- set pwm 'channel' 'pulse'\r\n");
+    printf("        -- default channel=0, pulse=2000\r\n");
+    printf("    pwm start [channel]\r\n");
+    printf("        -- start pwm [channel]\r\n");
+    printf("    pwm stop [channel]\r\n");
+    printf("        -- stop pwm [channel]\r\n");
     printf("    pwm debug\r\n");
     printf("        -- view pwm information\r\n");
-    printf("    pwm intr-init\r\n");
-    printf("        -- init pwm intr\r\n");
-    printf("    pwm intr-deinit\r\n");
-    printf("        -- deinit pwm intr\r\n");
+    printf("    pwm intr-init [channel]\r\n");
+    printf("        -- init pwm 'channel' intr\r\n");
+    printf("    pwm intr-deinit [channel]\r\n");
+    printf("        -- deinit pwm 'channel' intr\r\n");
     printf("    pwm deinit\r\n");
     printf("        -- deinit pwm\r\n");
 }
@@ -58,11 +58,11 @@ static void FPwmCmdUsage(void)
 static int FPwmCmdEntry(int argc, char *argv[])
 {
     int ret = 0;
-    u8 pwm_id = 0;
+    u32 pwm_id = 0;
     u16 div = 0;
     u16 period = 0;
     u16 duty = 0;
-    u8 n = 0;
+    u8 channel = 0;
 
     if (argc < 2)
 	{
@@ -74,7 +74,7 @@ static int FPwmCmdEntry(int argc, char *argv[])
     {
         if (argc >= 3)
         {
-            pwm_id = (u8)simple_strtoul(argv[2], NULL, 10);            
+            pwm_id = (u32)simple_strtoul(argv[2], NULL, 10);            
         }
         else
         {
@@ -86,57 +86,57 @@ static int FPwmCmdEntry(int argc, char *argv[])
     {
         if (argc >= 6)
         {
-            n = (u8)simple_strtoul(argv[2], NULL, 10);
+            channel = (u8)simple_strtoul(argv[2], NULL, 10);
             div = (u16)simple_strtoul(argv[3], NULL, 10);
             period = (u16)simple_strtoul(argv[4], NULL, 10);
             duty = (u16)simple_strtoul(argv[5], NULL, 10);
         }
         else
         {
-            n = 0;
+            channel = 0;
             div = 500 - 1;
             period = 10000;
             duty = 2000;
         }
-        ret = FPwmConfigTest(n, div, period, duty);
+        ret = FPwmConfigTest(channel, div, period, duty);
     }
     else if (!strcmp(argv[1], "pulse"))
     {
         if (argc >= 4)
         {
-            n = (u8)simple_strtoul(argv[2], NULL, 10);
+            channel = (u8)simple_strtoul(argv[2], NULL, 10);
             duty = (u16)simple_strtoul(argv[3], NULL, 10);   
         }
         else
         {
-            n = 0;
+            channel = 0;
             duty = 2000;
         }
-        FPwmPulseSetTest(n, duty);
+        FPwmPulseSetTest(channel, duty);
     }
     else if (!strcmp(argv[1], "start"))
     {
         if (argc >= 3)
         {
-            n = (u8)simple_strtoul(argv[2], NULL, 10);
+            channel = (u8)simple_strtoul(argv[2], NULL, 10);
         }
         else
         {
-            n = 0;
+            channel = 0;
         }
-        FPwmStartTest(n);
+        FPwmStartTest(channel);
     }
     else if (!strcmp(argv[1], "stop"))
     {
         if (argc >= 3)
         {
-            n = (u8)simple_strtoul(argv[2], NULL, 10);
+            channel = (u8)simple_strtoul(argv[2], NULL, 10);
         }
         else
         {
-            n = 0;
+            channel = 0;
         }
-        FPwmStopTest(n);
+        FPwmStopTest(channel);
     }
     else if (!strcmp(argv[1], "debug"))
     {
@@ -144,11 +144,27 @@ static int FPwmCmdEntry(int argc, char *argv[])
     }
     else if (!strcmp(argv[1], "intr-init"))
     {
-        FPwmInterruptInitTest();
+        if (argc >= 3)
+        {
+            channel = (u8)simple_strtoul(argv[2], NULL, 10);
+        }
+        else
+        {
+            channel = 0;
+        }
+        FPwmInterruptInitTest(channel);
     }
     else if (!strcmp(argv[1], "intr-deinit"))
     {
-        FPwmInterruptDeinitTest();
+        if (argc >= 3)
+        {
+            channel = (u8)simple_strtoul(argv[2], NULL, 10);
+        }
+        else
+        {
+            channel = 0;
+        }
+        FPwmInterruptDeinitTest(channel);
     }
     else if (!strcmp(argv[1], "deinit"))
     {

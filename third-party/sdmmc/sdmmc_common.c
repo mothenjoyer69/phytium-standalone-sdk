@@ -75,8 +75,7 @@ sdmmc_err_t sdmmc_init_cid(sdmmc_card_t *card)
     if (!host_is_spi(card))
     {
         err = sdmmc_send_cmd_all_send_cid(card, &raw_cid);
-		/* 获取的cid字节序不需要调整，数组需要反转 */
-        sdmmc_reverse((uint32_t*)&raw_cid, sizeof(raw_cid));
+		
         if (err != SDMMC_OK)
         {
             SDMMC_LOGE(TAG, "%s: all_send_cid returned 0x%x", __func__, err);
@@ -230,6 +229,14 @@ sdmmc_err_t sdmmc_init_host_bus_width(sdmmc_card_t *card)
 
 sdmmc_err_t sdmmc_init_host_frequency(sdmmc_card_t *card)
 {
+    /* if max freq of card exceed host, host configuration must change, otherwise card init will failed */
+    if (card->max_freq_khz > card->host.max_freq_khz)
+    {
+        SDMMC_LOGE(TAG, "max freq of card %dkHz shall <= max freq of host %dkHz", 
+                    card->max_freq_khz, card->host.max_freq_khz);
+        return SDMMC_FAIL;
+    }
+
     SDMMC_ASSERT(card->max_freq_khz <= card->host.max_freq_khz);
 
     /* Find highest frequency in the following list,
@@ -239,11 +246,13 @@ sdmmc_err_t sdmmc_init_host_frequency(sdmmc_card_t *card)
         SDMMC_FREQ_52M,
         SDMMC_FREQ_HIGHSPEED,
         SDMMC_FREQ_26M,
+        SDMMC_FREQ_25M, /* add option 25MHz, which is common */
         SDMMC_FREQ_DEFAULT
-        //NOTE: in sdspi mode, 20MHz may not work. in that case, add 10MHz here.
+        /* NOTE: in sdspi mode, 20MHz may not work. in that case, add 10MHz here. */
     };
     const int n_freq_values = sizeof(freq_values) / sizeof(freq_values[0]);
 
+    /* select a freq from freq_values that is close to max freq of card */
     uint32_t selected_freq = SDMMC_FREQ_PROBING;
     for (int i = 0; i < n_freq_values; ++i)
     {
@@ -301,7 +310,6 @@ void sdmmc_reverse(uint32_t *response, size_t length)
     SDMMC_ASSERT(length % (2 * sizeof(uint32_t)) == 0);
     const size_t n_words = length / sizeof(uint32_t);
 
-	/* 反转数组 */
     for (size_t i = 0; i < n_words / 2; ++i)
     {
         uint32_t left = (response[i]);
@@ -313,7 +321,7 @@ void sdmmc_reverse(uint32_t *response, size_t length)
 
 void sdmmc_card_print_info(FILE *stream, const sdmmc_card_t *card)
 {
-    bool print_scr = true;
+    bool print_scr = card->is_mmc ? false : true; /* emmc card do not have scr to read */
     bool print_csd = true;
 
     const char *type;

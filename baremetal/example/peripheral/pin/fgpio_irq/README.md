@@ -11,9 +11,111 @@ FT2000/4和D2000提供两个 GPIO 模块，每个 GPIO 模块有 16 位接口，
 
 本例程分为两个部分，第一部分是测试 GPIO 的基本功能，包括电平输出和电平输入，通过信号分析仪测量 GPIO 引脚的输出电平，通过改变输入电平测试 GPIO 电平输入功能；第二部分是通过一个 GPIO 引脚产生的信号触发另一个 GPIO 引脚的中断，中断触发的条件包括上升、下降沿和高低电平
 
-注意板上的 GPIO 引脚往往被设置了复用功能，使用前需要通过 FT2000-4 和 D2000 软件编程手册查阅复用设置
+以下事项需要注意
 
-## 2. 如何使用例程
+- 板上的 GPIO 引脚往往被设置了复用功能，使用前需要通过软件编程手册查阅复用设置
+- E2000 的 GPIO 0 ~ 2 每个引脚都可以单独上报中断，有独立的中断号，GPIO 3 ~ 5 各个引脚的中断合并上报
+
+## 2. E2000 上如何使用例程
+
+### 2.1 硬件配置方法
+
+本例程需要用到
+- E2000 B测试板
+- 杜邦线若干和面包板
+- 信号分析器
+- 目前支持E2000d 型号芯片
+
+### 2.2 SDK配置方法
+
+本例程需要的配置包括，
+- FGPIO组件，用于控制 GPIO 引脚，依赖 USE_GPIO 和 ENABLE_FGPIO
+- SHELL组件, 依赖 USE_LETTER_SHELL
+
+- 本例子已经提供好如下的编译指令：
+    1. make 将目录下的工程进行编译
+    2. make clean  将目录下的工程进行清理
+    3. make boot   将目录下的工程进行编译，并将生成的 elf 复制到目标地址
+    4. make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
+    5. make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
+    6. make menuconfig   配置目录下的参数变量
+
+### 2.4 输出与实验现象
+
+#### 2.4.1 初始化 GPIO，设置引脚输入输出方向
+
+- 初始化 GPIO 2 和 GPIO 3
+```
+gpio init 2
+gpio init 3
+```
+
+- 将 GPIO-3-A-4 和 GPIO-3-A-5 直连，前者作为输出，后者作为输入
+
+- 其中 3-a-4 ,3代表 gpio3，a 代表gpio 中的a组 ，3 对应pin 的值
+
+```
+gpio pin-init 3-a-4 out
+gpio pin-init 3-a-5 in
+```
+
+- 将 GPIO 2-A-12 和 GPIO 2-A-13 直连，前者作为输出，后者作为输入
+
+```
+gpio pin-init 2-a-4 out
+gpio pin-init 2-a-5 in
+```
+
+![gpio init](./figs/e2000_gpio_init.png)
+
+### 2.4.2 设置 GPIO 的输出电平
+
+- 在E2000上，改变 GPIO-3-A-4 的输出电平，获取 GPIO-3-A-5 的输入电平
+
+- pin-set 命令为pin 输出电平设置 ，hi 为高电平，lo 为电平
+
+- pin-get 命令为pin 读取当前电平，如果输出 in high Success 则表示为高电平 ，如果输出 in low Success 则表示为低电平 
+
+```
+gpio pin-set 3-a-4 hi
+gpio pin-get 3-a-5
+gpio pin-set 3-a-4 lo
+gpio pin-get 3-a-5
+```
+
+```
+gpio pin-set 2-a-12 hi
+gpio pin-get 2-a-13
+gpio pin-set 2-a-12 lo
+gpio pin-get 2-a-13
+```
+
+![gpio inout](./figs/e2000_gpio_inout.png)
+
+### 2.4.3 触发 GPIO 输入中断
+
+- 在E2000上，通过 GPIO-3-A-4 调制波形，可以触发 GPIO-3-A-5 的四种中断，分别是 0 = 下降沿中断，1 = 上升沿中断，2 = 低电平中断，3 = 高电平中断
+
+- gpio irq-trigger  后接的第一个变量为 输出pin ，第二个变量为输入pin 
+
+```
+gpio irq-trigger 3-a-4 3-a-5 0
+gpio irq-trigger 3-a-4 3-a-5 1
+gpio irq-trigger 3-a-4 3-a-5 2
+gpio irq-trigger 3-a-4 3-a-5 3
+```
+
+- 在E2000上，GPIO 0 ~ 2 每个引脚都可以单独上报中断，先初始化 GPIO 2-A-12 和 GPIO 2-A-13，作为
+
+```
+gpio irq-trigger 2-a-12 2-a-13 0
+gpio irq-trigger 2-a-12 2-a-13 1
+gpio irq-trigger 2-a-12 2-a-13 2
+gpio irq-trigger 2-a-12 2-a-13 3
+```
+
+## 2. D2000 / FT2000/4 上如何使用例程 (暂时不支持)
+
 
 ><font size="1">描述开发平台准备，使用例程配置，构建和下载镜像的过程</font><br />
 
@@ -22,7 +124,7 @@ FT2000/4和D2000提供两个 GPIO 模块，每个 GPIO 模块有 16 位接口，
 ><font size="1">哪些硬件平台是支持的，需要哪些外设，例程与开发板哪些IO口相关等（建议附录开发板照片，展示哪些IO口被引出）</font><br />
 
 本例程需要用到
-- Phytium开发板（FT2000-4/D2000）
+- Phytium开发板（E2000/FT2000-4/D2000）
 - 杜邦线若干和面包板
 - 信号分析器
 
@@ -95,6 +197,7 @@ gpio pin-set 1-a-5 lo
 
 ## 2.4.3 获取 GPIO 的输入电平
 
+
 - 将 GPIO-1-A-5 和 GPIO-0-A-0 直连，前者作为输出，后者作为输入
 
 ![connect](./figs/pin_connect.png)
@@ -115,7 +218,6 @@ gpio pin-get 0-a-0
 
 ![connect](./figs/gpio_inout.png)
 
-
 ## 2.4.4 触发 GPIO 中断
 
 - 初始化 GPIO 0 和 GPIO 1
@@ -124,18 +226,13 @@ gpio init 0
 gpio init 1
 ```
 
-- 保持 2.4.3 的连线方式，首先配置 GPIO-1-A-5 和 GPIO-0-A-0 的中断
-```
-gpio irq-setup 1-a-5 0-a-0
-```
-
 - 通过 GPIO-1-A-5 调制波形，可以触发 GPIO-0-A-0 的四种中断，分别是 0 = 下降沿中断，1 = 上升沿中断，2 = 低电平中断，3 = 高电平中断
 
 ```
-gpio irq-trigger 0
-gpio irq-trigger 1
-gpio irq-trigger 2
-gpio irq-trigger 3
+gpio irq-trigger 1-a-5 0-a-0 0
+gpio irq-trigger 1-a-5 0-a-0 1
+gpio irq-trigger 1-a-5 0-a-0 2
+gpio irq-trigger 1-a-5 0-a-0 3
 ```
 
 ![trig_irq](./figs/trig_irq.png)
@@ -149,5 +246,6 @@ gpio irq-trigger 3
 ><font size="1">记录例程的重大修改记录，标明修改发生的版本号 </font><br />
 
 v0.1.16 首次合入
+v0.2.0  支持E2000
 
 

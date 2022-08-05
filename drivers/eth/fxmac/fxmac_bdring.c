@@ -28,9 +28,11 @@
 #include "ft_types.h"
 #include "fxmac.h"
 #include "string.h"
+#include "f_printk.h"
+#include "ft_debug.h"
 
 static void FXmacBdSetRxWrap(uintptr bdptr);
-static void FXMAC_BdSetTxWrap(uintptr bdptr);
+static void FXmacBdSetTxWrap(uintptr bdptr);
 
 /************************** Variable Definitions *****************************/
 
@@ -111,7 +113,7 @@ FError FXmacBdRingCreate(FXmacBdRing *ring_ptr, uintptr phys_addr,
     u32 i;
     uintptr bd_virt_addr;
     uintptr bd_phy_addr;
-    uintptr virt_addrLoc = virt_addr;
+    uintptr virt_addr_loc = virt_addr;
 
     /* In case there is a failure prior to creating list, make sure the
      * following attributes are 0 to prevent calls to other functions
@@ -136,7 +138,7 @@ FError FXmacBdRingCreate(FXmacBdRing *ring_ptr, uintptr phys_addr,
     }
 
     /* Make sure phys_addr and virt_addr are on same alignment */
-    if (((phys_addr % alignment) != (u32)0) || ((virt_addrLoc % alignment) != (u32)0))
+    if (((phys_addr % alignment) != (u32)0) || ((virt_addr_loc % alignment) != (u32)0))
     {
         return (FError)(FXMAC_ERR_INVALID_PARAM);
     }
@@ -153,7 +155,7 @@ FError FXmacBdRingCreate(FXmacBdRing *ring_ptr, uintptr phys_addr,
     /* Must make sure the ring doesn't span address 0x00000000. If it does,
      * then the next/prev BD traversal macros will fail.
      */
-    if (virt_addrLoc > ((virt_addrLoc + (ring_ptr->separation * bd_count)) - (u32)1))
+    if (virt_addr_loc > ((virt_addr_loc + (ring_ptr->separation * bd_count)) - (u32)1))
     {
         return (FError)(FXMAC_ERR_SG_LIST);
     }
@@ -162,9 +164,9 @@ FError FXmacBdRingCreate(FXmacBdRing *ring_ptr, uintptr phys_addr,
      *  - Clear the entire space
      *  - Setup each BD's BDA field with the physical address of the next BD
      */
-    (void)memset((void *)virt_addrLoc, 0, (ring_ptr->separation * bd_count));
+    (void)memset((void *)virt_addr_loc, 0, (ring_ptr->separation * bd_count));
 
-    bd_virt_addr = virt_addrLoc;
+    bd_virt_addr = virt_addr_loc;
     bd_phy_addr = phys_addr + ring_ptr->separation;
     for (i = 1U; i < bd_count; i++)
     {
@@ -174,18 +176,18 @@ FError FXmacBdRingCreate(FXmacBdRing *ring_ptr, uintptr phys_addr,
 
     /* Setup and initialize pointers and counters */
     ring_ptr->run_state = (u32)(FXMAC_DMA_SG_IS_STOPED);
-    ring_ptr->base_bd_addr = virt_addrLoc;
+    ring_ptr->base_bd_addr = virt_addr_loc;
     ring_ptr->phys_base_addr = phys_addr;
     ring_ptr->high_bd_addr = bd_virt_addr;
     ring_ptr->length =
         ((ring_ptr->high_bd_addr - ring_ptr->base_bd_addr) + ring_ptr->separation);
     ring_ptr->all_cnt = (u32)bd_count;
     ring_ptr->free_cnt = (u32)bd_count;
-    ring_ptr->free_head = (FXmacBd *)(void *)virt_addrLoc;
-    ring_ptr->pre_head = (FXmacBd *)virt_addrLoc;
-    ring_ptr->hw_head = (FXmacBd *)virt_addrLoc;
-    ring_ptr->hw_tail = (FXmacBd *)virt_addrLoc;
-    ring_ptr->post_head = (FXmacBd *)virt_addrLoc;
+    ring_ptr->free_head = (FXmacBd *)(void *)virt_addr_loc;
+    ring_ptr->pre_head = (FXmacBd *)virt_addr_loc;
+    ring_ptr->hw_head = (FXmacBd *)virt_addr_loc;
+    ring_ptr->hw_tail = (FXmacBd *)virt_addr_loc;
+    ring_ptr->post_head = (FXmacBd *)virt_addr_loc;
     ring_ptr->bda_restart = (FXmacBd *)(void *)phys_addr;
 
     return (FError)(FT_SUCCESS);
@@ -249,7 +251,7 @@ FError FXmacBdRingClone(FXmacBdRing *ring_ptr, FXmacBd *src_bd_ptr,
     }
     else
     {
-        FXMAC_BdSetTxWrap(cur_bd);
+        FXmacBdSetTxWrap(cur_bd);
     }
 
     return (FError)(FT_SUCCESS);
@@ -332,7 +334,7 @@ FError FXmacBdRingAlloc(FXmacBdRing *ring_ptr, u32 num_bd,
  *          status = FXmacBdRingUnAlloc(Myring_ptr, BdsLeft, cur_bd_ptr),
  *       }
  *
- *       cur_bd_ptr = FXmacBdRingNext(Myring_ptr, cur_bd_ptr),
+ *       cur_bd_ptr = FXMAC_BD_RING_NEXT(Myring_ptr, cur_bd_ptr),
  *       BdsLeft--,
  *    }
  * </pre>
@@ -415,7 +417,7 @@ FError FXmacBdRingToHw(FXmacBdRing *ring_ptr, u32 num_bd,
             cur_bd_ptr = bd_set_ptr;
             for (i = 0U; i < num_bd; i++)
             {
-                cur_bd_ptr = (FXmacBd *)((void *)FXmacBdRingNext(ring_ptr, cur_bd_ptr));
+                cur_bd_ptr = (FXmacBd *)((void *)FXMAC_BD_RING_NEXT(ring_ptr, cur_bd_ptr));
             }
             /* Adjust ring pointers & counters */
             FXMAC_RING_SEEKAHEAD(ring_ptr, ring_ptr->pre_head, num_bd);
@@ -450,7 +452,7 @@ FError FXmacBdRingToHw(FXmacBdRing *ring_ptr, u32 num_bd,
  *           * Examine cur_bd for post processing *.....
  *
  *           * Onto next BD *
- *           cur_bd = FXmacBdRingNext(Myring_ptr, cur_bd),
+ *           cur_bd = FXMAC_BD_RING_NEXT(Myring_ptr, cur_bd),
  *           }
  *
  *           FXmacBdRingFree(Myring_ptr, num_bd, MyBdSet),  *Return list*
@@ -531,7 +533,7 @@ u32 FXmacBdRingFromHwTx(FXmacBdRing *ring_ptr, u32 bd_limit,
             /* Read the status */
             if (cur_bd_ptr != NULL)
             {
-                bd_str = FXmacBdRead(cur_bd_ptr, FXMAC_BD_STAT_OFFSET);
+                bd_str = FXMAC_BD_READ(cur_bd_ptr, FXMAC_BD_STAT_OFFSET);
             }
 
             if ((Sop == 0x00000000U) && ((bd_str & FXMAC_TXBUF_USED_MASK) != 0x00000000U))
@@ -555,7 +557,7 @@ u32 FXmacBdRingFromHwTx(FXmacBdRing *ring_ptr, u32 bd_limit,
             }
 
             /* Move on to next BD in work group */
-            cur_bd_ptr = FXmacBdRingNext(ring_ptr, cur_bd_ptr);
+            cur_bd_ptr = FXMAC_BD_RING_NEXT(ring_ptr, cur_bd_ptr);
         }
 
         /* Subtract off any partial packet BDs found */
@@ -602,7 +604,7 @@ u32 FXmacBdRingFromHwTx(FXmacBdRing *ring_ptr, u32 bd_limit,
  *           * Examine cur_bd for post processing *.....
  *
  *           * Onto next BD *
- *           cur_bd = FXmacBdRingNext(Myring_ptr, cur_bd),
+ *           cur_bd = FXMAC_BD_RING_NEXT(Myring_ptr, cur_bd),
  *           }
  *
  *           FXmacBdRingFree(Myring_ptr, num_bd, MyBdSet),  * Return list *
@@ -674,9 +676,9 @@ u32 FXmacBdRingFromHwRx(FXmacBdRing *ring_ptr, u32 bd_limit,
             /* Read the status */
             if (cur_bd_ptr != NULL)
             {
-                bd_str = FXmacBdRead(cur_bd_ptr, FXMAC_BD_STAT_OFFSET);
+                bd_str = FXMAC_BD_READ(cur_bd_ptr, FXMAC_BD_STAT_OFFSET);
             }
-            if ((!(FXmacBdIsRxNew(cur_bd_ptr))) == TRUE)
+            if ((!(FXMAC_BD_IS_RX_NEW(cur_bd_ptr))) == TRUE)
             {
                 break;
             }
@@ -697,7 +699,16 @@ u32 FXmacBdRingFromHwRx(FXmacBdRing *ring_ptr, u32 bd_limit,
             }
 
             /* Move on to next BD in work group */
-            cur_bd_ptr = FXmacBdRingNext(ring_ptr, cur_bd_ptr);
+            cur_bd_ptr = FXMAC_BD_RING_NEXT(ring_ptr, cur_bd_ptr);
+            // if((bd_str & FXMAC_RXBUF_EOF_MASK) != 0x00000000U)
+            // {
+            //     if(bd_str &FXMAC_RXBUF_FCS_STATUS_MASK)
+            //     {
+            //         f_printk("********** error fcs data is appear ************* \r\n");
+            //         FtDumpHexWord(FXMAC_BD_READ(cur_bd_ptr,0) &(0xfffffff8),bd_str&FXMAC_RXBUF_LEN_MASK);
+            //         f_printk("********** end ************* \r\n");                    
+            //     }
+            // }
         }
 
         /* Subtract off any partial packet BDs found */
@@ -861,7 +872,7 @@ FError FXmacBdRingCheck(FXmacBdRing *ring_ptr, u8 direction)
     for (i = 1U; i < ring_ptr->all_cnt; i++)
     {
         /* Check BDA for this BD. It should point to next physical addr */
-        if (FXmacBdRead(addr_v, FXMAC_BD_ADDR_OFFSET) != addr_p)
+        if (FXMAC_BD_READ(addr_v, FXMAC_BD_ADDR_OFFSET) != addr_p)
         {
             return (FError)(FXMAC_ERR_SG_LIST);
         }
@@ -874,14 +885,14 @@ FError FXmacBdRingCheck(FXmacBdRing *ring_ptr, u8 direction)
     /* Last BD should have wrap bit set */
     if (FXMAC_SEND == direction)
     {
-        if ((!FXmacBdIsTxWrap(addr_v)) == TRUE)
+        if ((!FXMAC_BD_IS_TX_WRAP(addr_v)) == TRUE)
         {
             return (FError)(FXMAC_ERR_SG_LIST);
         }
     }
     else
     { /* FXMAC_RECV */
-        if ((!FXmacBdIsRxWrap(addr_v)) == TRUE)
+        if ((!FXMAC_BD_IS_RX_WRAP(addr_v)) == TRUE)
         {
             return (FError)(FXMAC_ERR_SG_LIST);
         }
@@ -900,37 +911,37 @@ FError FXmacBdRingCheck(FXmacBdRing *ring_ptr, u8 direction)
  */
 static void FXmacBdSetRxWrap(uintptr bdptr)
 {
-    u32 DataValueRx;
-    u32 *TempPtr;
+    u32 data_value_rx;
+    u32 *temp_ptr;
 
     bdptr += (u32)(FXMAC_BD_ADDR_OFFSET);
-    TempPtr = (u32 *)bdptr;
-    if (TempPtr != NULL)
+    temp_ptr = (u32 *)bdptr;
+    if (temp_ptr != NULL)
     {
-        DataValueRx = *TempPtr;
-        DataValueRx |= FXMAC_RXBUF_WRAP_MASK;
-        *TempPtr = DataValueRx;
+        data_value_rx = *temp_ptr;
+        data_value_rx |= FXMAC_RXBUF_WRAP_MASK;
+        *temp_ptr = data_value_rx;
     }
 }
 
 /**
- * @name: FXMAC_BdSetTxWrap
+ * @name: FXmacBdSetTxWrap
  * @msg:  Sets this bit to mark the last descriptor in the transmit buffer
  * descriptor list.
  * @param {uintptr} bdptr is the BD pointer to operate on
  */
-static void FXMAC_BdSetTxWrap(uintptr bdptr)
+static void FXmacBdSetTxWrap(uintptr bdptr)
 {
-    u32 DataValueTx;
-    u32 *TempPtr;
+    u32 data_value_tx;
+    u32 *temp_ptr;
 
     bdptr += (u32)(FXMAC_BD_STAT_OFFSET);
-    TempPtr = (u32 *)bdptr;
-    if (TempPtr != NULL)
+    temp_ptr = (u32 *)bdptr;
+    if (temp_ptr != NULL)
     {
-        DataValueTx = *TempPtr;
-        DataValueTx |= FXMAC_TXBUF_WRAP_MASK;
-        *TempPtr = DataValueTx;
+        data_value_tx = *temp_ptr;
+        data_value_tx |= FXMAC_TXBUF_WRAP_MASK;
+        *temp_ptr = data_value_tx;
     }
 }
 

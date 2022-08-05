@@ -235,3 +235,23 @@ Input:
 
 Return:
 - 无
+
+#### FCanIdMaskFilterSet
+
+- can id过滤设置
+
+```c
+FError FCanIdMaskFilterSet(FCanCtrl *instance_p, u32 filter_index, u32 id, u32 mask);
+```
+
+Note:
+- 设置可接收帧id值和掩码
+
+Input:
+- {FCanCtrl} *instance_p, fcan驱动控制数据
+- {u32} filter_index, 过滤寄存器序号
+- {u32} id, 可接收帧id
+- {u32} mask, 可接收帧id掩码
+
+Return:
+- {FError} 驱动初始化的错误码信息，FCAN_SUCCESS 表示初始化成功，其它返回值表示初始化失败

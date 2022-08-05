@@ -49,7 +49,7 @@ extern "C"
 
 /** @name Register Map
  *
- * Register offsets from the base address of an SD device.
+ * Register offsets from the base address of an I2C device.
  * @{
  */
 #define FI2C_CON_OFFSET 0x00

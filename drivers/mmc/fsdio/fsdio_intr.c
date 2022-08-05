@@ -48,6 +48,12 @@
         instance_p->evt_handlers[evt](instance_p, instance_p->evt_args[evt]); \
     }
 
+static const u32 cmd_err_ints_mask = FSDIO_INT_RTO_BIT | FSDIO_INT_RCRC_BIT | FSDIO_INT_RE_BIT |
+				                     FSDIO_INT_DCRC_BIT | FSDIO_INT_DRTO_BIT |
+				                     FSDIO_INT_SBE_BCI_BIT | FSDIO_INT_HLE_BIT;
+
+static const u32 dmac_err_ints_mask = FSDIO_DMAC_INT_ENA_FBE | FSDIO_DMAC_INT_ENA_DU |
+				                      FSDIO_DMAC_INT_ENA_AIS;
 /************************** Function Prototypes ******************************/
 
 /*****************************************************************************/
@@ -128,218 +134,6 @@ void FSdioSetInterruptMask(FSdio *const instance_p, FSdioIntrType type, u32 set_
 }
 
 /**
- * @name: FSdioCheckRawInts
- * @msg: Print raw interrrupt status and call evt handler
- * @return {NONE}
- * @param {FSdio} *instance_p, SDIO controller instance
- * @param {u32} raw_status, raw interrrupt status read out
- */
-void FSdioCheckRawInts(FSdio *const instance_p, u32 raw_status)
-{
-    FSDIO_DEBUG("raw status: 0x%x", raw_status);
-
-    if (FSDIO_INT_SDIO_BIT & raw_status)
-    {
-        FSDIO_DEBUG("   SDIO Card Interrupt");
-    }
-
-    if (FSDIO_INT_EBE_BIT & raw_status)
-    {
-        FSDIO_ERROR("   End Bit Read/Write Error");
-    }
-
-    if (FSDIO_INT_ACD_BIT & raw_status)
-    {
-        FSDIO_DEBUG("   Auto Cmd Done");
-    }
-
-    if (FSDIO_INT_SBE_BCI_BIT & raw_status)
-    {
-        FSDIO_ERROR("   Start Bit Error");        
-    }
-
-    if (FSDIO_INT_HLE_BIT & raw_status)
-    {
-        FSDIO_ERROR("   Hardware Lock Error");
-    }
-
-    if (FSDIO_INT_FRUN_BIT & raw_status)
-    {
-        FSDIO_ERROR("   Fifo OverRun/UnderRun Error");
-    }
-
-    if (FSDIO_INT_HTO_BIT & raw_status)
-    {
-        FSDIO_ERROR("   Host Timeout Error");
-    }
-
-    if (FSDIO_INT_DRTO_BIT & raw_status)
-    {
-        FSDIO_ERROR("   Data Read Timeout Error");        
-    }
-
-    if (FSDIO_INT_RTO_BIT & raw_status)
-    {
-        FSDIO_ERROR("   Response Timeout Error");        
-    }
-
-    if (FSDIO_INT_DCRC_BIT & raw_status)
-    {
-        FSDIO_ERROR("   Data CRC Error");         
-    }
-
-    if (FSDIO_INT_RCRC_BIT & raw_status)
-    {
-        FSDIO_ERROR("  Response CRC Error");
-    }
-
-    if (FSDIO_INT_RXDR_BIT & raw_status)
-    {
-        FSDIO_DEBUG("  RX Fifo Data Request(NON-DMA)");
-    }
-
-    if (FSDIO_INT_TXDR_BIT & raw_status)
-    {
-        FSDIO_DEBUG("  TX Fifo Data Request(NON-DMA)");
-    }
-
-    if (FSDIO_INT_RE_BIT & raw_status)
-    {
-        FSDIO_ERROR("   Response Error");
-    }
-
-    if (FSDIO_INT_CD_BIT & raw_status)
-    {
-        FSDIO_DEBUG("   Card Detected");
-        FSDIO_CALL_EVT_HANDLER(instance_p, FSDIO_EVT_CARD_DETECTED);
-    }
-
-    if (FSDIO_INT_DTO_BIT & raw_status)
-    {
-        FSDIO_DEBUG("   Data Transfer Over");
-        FSDIO_CALL_EVT_HANDLER(instance_p, FSDIO_EVT_DATA_TRANS_OVER);
-    }
-
-    if (FSDIO_INT_CMD_BIT & raw_status)
-    {
-        FSDIO_DEBUG("   Cmd Done");
-        FSDIO_CALL_EVT_HANDLER(instance_p, FSDIO_EVT_CMD_DONE);
-    }
-}
-
-/**
- * @name: FSdioCheckStatus
- * @msg: Print controller status and call evt handler
- * @return {NONE}
- * @param {FSdio} *instance_p, SDIO controller instance
- * @param {u32} status, controller status read out
- */
-static void FSdioCheckStatus(FSdio *const instance_p, u32 status)
-{
-    FSDIO_INFO("status: 0x%x", status);
-
-    if (FSDIO_STATUS_DMA_REQ & status)
-    {
-        FSDIO_DEBUG("    DMA Req");
-    }
-
-    if (FSDIO_STATUS_DMA_ACK & status)
-    {
-        FSDIO_DEBUG("    DMA Ack");
-    }
-
-    FSDIO_DEBUG("    Fifo cnt: 0x%x", FSDIO_STATUS_FIFO_CNT_GET(status));
-    FSDIO_DEBUG("    Resp idx: 0x%x", FSDIO_STATUS_RESP_INDEX_GET(status));
-
-    if (FSDIO_STATUS_DATA_BUSY & status)
-    {
-        FSDIO_ERROR("    Data Busy");
-    }
-
-    if (FSDIO_STATUS_DATA3_STATUS & status)
-    {
-        FSDIO_DEBUG("    Dat3 Check: Card in place");
-    }
-    else
-    {
-        FSDIO_DEBUG("    Dat3 Check: Card not in place");
-    }
-
-    if (FSDIO_STATUS_FIFO_FULL & status)
-    {
-        FSDIO_DEBUG("   Fifo Full");
-    }
-
-    if (FSDIO_STATUS_FIFO_EMPTY & status)
-    {
-        FSDIO_DEBUG("   Fifo Empty");
-    }
-
-    if (FSDIO_STATUS_FIFO_TX & status)
-    {
-        FSDIO_DEBUG("   Reach Tx Watermark");
-    }
-
-    if (FSDIO_STATUS_FIFO_RX & status)
-    {
-        FSDIO_DEBUG("   Reach Rx Watermark");
-    }
-}
-
-/**
- * @name: FSdioCheckDMAStatus
- * @msg: Print DMA interrupt status and call evt handler
- * @return {NONE}
- * @param {FSdio} *instance_p, SDIO controller instance
- * @param {u32} dma_status, DMA interrupt status read out
- */
-void FSdioCheckDMAStatus(FSdio *const instance_p, u32 dma_status)
-{
-    FSDIO_INFO("dma status: 0x%x", dma_status);
-    u32 val;
-
-    val = FSDIO_DMAC_STATUS_EB_GET(dma_status);
-    if (FSDIO_DMAC_STATUS_EB_TX == val)
-    {
-        FSDIO_ERROR("   Tx Error");
-    }
-    else if (FSDIO_DMAC_STATUS_EB_RX == val)
-    {
-        FSDIO_ERROR("   Rx Error");
-    }
-
-    if (FSDIO_DMAC_STATUS_AIS & dma_status)
-    {
-        FSDIO_ERROR("   Bus Error/DU Error");
-    }
-
-    if (FSDIO_DMAC_STATUS_NIS & dma_status)
-    {
-        FSDIO_DEBUG("   Tx/Rx");
-    }
-
-    if (FSDIO_DMAC_STATUS_CES & dma_status)
-    {
-        FSDIO_ERROR("   Card Error");
-    }
-
-    if (FSDIO_DMAC_STATUS_DU & dma_status)
-    {
-        FSDIO_ERROR("   Descriptor Unreadable");
-    }
-
-    if (FSDIO_DMAC_STATUS_TI & dma_status)
-    {
-        FSDIO_DEBUG("   Tx done");
-    }
-
-    if (FSDIO_DMAC_STATUS_RI & dma_status)
-    {
-        FSDIO_DEBUG("   Rx done");
-    }
-}
-
-/**
  * @name: FSdioInterruptHandler
  * @msg: Interrupt handler for SDIO instance
  * @return {NONE}
@@ -351,18 +145,64 @@ void FSdioInterruptHandler(s32 vector, void *param)
     FASSERT(param);
     FSdio *const instance_p = (FSdio *const)param;
     uintptr base_addr = instance_p->config.base_addr;
-    u32 raw_status = FSdioGetRawStatus(base_addr);
-    u32 status = FSdioGetStatus(base_addr);
-    u32 dmac_status = FSdioGetDMAStatus(base_addr);
+    u32 events, event_mask, dmac_events, dmac_evt_mask;
 
-    if ((0 == raw_status) && (0 == dmac_status))
+    events = FSDIO_READ_REG(base_addr, FSDIO_RAW_INTS_OFFSET);
+    dmac_events = FSDIO_READ_REG(base_addr, FSDIO_DMAC_STATUS_OFFSET);
+    event_mask = FSDIO_READ_REG(base_addr, FSDIO_INT_MASK_OFFSET);
+    dmac_evt_mask = FSDIO_READ_REG(base_addr, FSDIO_DMAC_INT_EN_OFFSET);
+
+    if (!(events & FSDIO_INT_ALL_BITS) && 
+        !(dmac_events & FSDIO_DMAC_STATUS_ALL_BITS))
     {
-        return; /* none irq */
+        FSDIO_DEBUG("irq exit with no action");
+        return; /* no interrupt status */
     }
 
-    FSdioCheckRawInts(instance_p, raw_status);
-    FSdioCheckStatus(instance_p, status);
-    FSdioCheckDMAStatus(instance_p, dmac_status);
+    FSDIO_WRITE_REG(base_addr, 0xfd0U, 0U);
+
+    FSDIO_DEBUG("events:0x%x,mask:0x%x,dmac_events:%x,dmac_mask:0x%x", events, event_mask, dmac_events, dmac_evt_mask);
+
+    FSDIO_WRITE_REG(base_addr, FSDIO_RAW_INTS_OFFSET, events);
+    FSDIO_WRITE_REG(base_addr, FSDIO_DMAC_STATUS_OFFSET, dmac_events);
+
+    if (((events & event_mask) == 0) && 
+        ((dmac_events & dmac_evt_mask == 0)))
+    {
+        return; /* no need to handle interrupt */
+    }
+
+    /* handle card detect event */
+    if (((events & event_mask) & FSDIO_INT_CD_BIT) && (FALSE == instance_p->config.non_removable))
+    {
+        FSDIO_DEBUG("sd status changed here ! status:[%d]", FSDIO_READ_REG(base_addr, FSDIO_CARD_DETECT_OFFSET));
+        FSDIO_CALL_EVT_HANDLER(instance_p, FSDIO_EVT_CARD_DETECTED);
+    }
+
+    if ((events & FSDIO_INT_DTO_BIT) && (events & FSDIO_INT_CMD_BIT)) /* handle cmd && data done */
+    {
+        FSDIO_DEBUG("cmd and data over");
+        FSDIO_CALL_EVT_HANDLER(instance_p, FSDIO_EVT_CMD_DONE);
+        FSDIO_CALL_EVT_HANDLER(instance_p, FSDIO_EVT_DATA_DONE);
+    }
+    else if (events & FSDIO_INT_CMD_BIT) /* handle cmd done */
+    {
+        FSDIO_DEBUG("cmd over");
+        FSDIO_CALL_EVT_HANDLER(instance_p, FSDIO_EVT_CMD_DONE);
+    }
+    else if (events & FSDIO_INT_DTO_BIT) /* handle data done */
+    {
+        FSDIO_DEBUG("data over");
+        FSDIO_CALL_EVT_HANDLER(instance_p, FSDIO_EVT_DATA_DONE);
+    }
+
+    /* handle error state */
+    if ((dmac_events & dmac_err_ints_mask) || (events & cmd_err_ints_mask))
+    {
+        FSDIO_ERROR("ERR:events:0x%x,mask:0x%x,dmac_evts:0x%x,dmac_mask:0x%x", 
+                  events, event_mask, dmac_events, dmac_evt_mask);
+        FSDIO_CALL_EVT_HANDLER(instance_p, FSDIO_EVT_ERR_OCCURE);
+    }
 
     return;
 }

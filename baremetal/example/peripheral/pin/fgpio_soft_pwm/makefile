@@ -45,8 +45,8 @@ rebuild:
 	make
 
 build_all:	
-	make build_d2000_aarch32
-	make build_d2000_aarch64
-	make build_ft2004_aarch32
-	make build_ft2004_aarch64
+	# make build_d2000_aarch32
+	# make build_d2000_aarch64
+	# make build_ft2004_aarch32
+	# make build_ft2004_aarch64
 

@@ -20,11 +20,11 @@
 
 本例程支持的硬件平台包括
 
-- E2000
+- E2000D
 
 对应的配置项是，
 
-- CONFIG_TARGET_E2000
+- CONFIG_TARGET_E2000D
 
 ### 2.2 SDK配置方法
 
@@ -32,7 +32,8 @@
 
 #### 2.2.1 选择目标平台
 
-- 以FT2000/4为例
+- 以 E2000D C板为例
+
 
 #### 2.2.2 选择特定配置
 
@@ -45,19 +46,15 @@
     1. make 将目录下的工程进行编译
     2. make clean  将目录下的工程进行清理
     3. make boot   将目录下的工程进行编译，并将生成的elf 复制到目标地址
-    4. make load_e2000s_aarch64  将预设64bit e2000s 下的配置加载至工程中
-    5. make load_e2000s_aarch32  将预设32bit e2000s 下的配置加载至工程中
-    6. make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
-    7. make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
-    8. make load_e2000q_aarch64  将预设64bit e2000q 下的配置加载至工程中
-    9. make load_e2000q_aarch32  将预设32bit e2000q 下的配置加载至工程中
-    10. make menuconfig   配置目录下的参数变量
-    11. make build_all    编译目录下的项目工程
-    12. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
+    4. make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
+    5. make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
+    6. make menuconfig   配置目录下的参数变量
+    7. make build_all    编译目录下的项目工程
+    8. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
 
 - 具体使用方法为：
     - 在当前目录下
-    - 执行以上指令
+    - 执行以上指令,进行相关操作
 
 
 ### 2.3 构建和下载
@@ -68,7 +65,7 @@
 
 >配置成e2000s，对于其它平台，使用对应的默认配置，如e2000d `make load_e2000d_aarch32`
 ```
-$ make load_e2000s_aarch32 
+$ make load_e2000d_aarch32 
 ```
 
 - 在host侧完成配置，选择使用Timer_Tacho模块。
@@ -109,6 +106,7 @@ bootelf -p 0x90100000
 #### 2.4.1 timer定时器功能
 
 - 初始化timer0控制器，e2000s上有38个Timer_Tacho控制器，以Timer0 单次计时模式为例
+- 命令详细说明请输入 ` timer `
 
 ```
 $ timer init 0 0 2000000
@@ -152,28 +150,16 @@ $ timer deinit
 
 #### 2.4.2 tacho功能
 
-- 初始化tacho，由于是采集pwm波信号模拟，所以需要先配置出pwm信号发生
+可以使用方波发生器产生，接入pwm2_in（tacho2_in,目前pwm0_in、pwm1_in不可用）
 - 获取风扇转速
 - 中断的触发
 
 ```
-$ mw -l 0x2804a40c 0x64
-$ mw -l 0x2804a410 0x44
-$ mw -l 0x2804a414 0x1e
-$ mw -l 0x2804a404 0x22
-$ mw -l 0x2807e020 0xff
-$ tacho probe 0 1
-$ md -l 0x28054000 -c 3
-$ mw -l 0x2804a40c 0x100
-$ md -l 0x28054000 -c 3
+$ tacho probe 2 1
 $ tacho getrpm
 ```
 
-![tacho设置测试](./fig/tacho_test.png "tacho_test.png")
-
-我们从图中可以看出，当频率寄存器设置0x64=100d时，得到计数0x26ad,当频率寄存器设置成0x100=256d时，得到计数0xf33。约等于2.56倍。
-tacho getrpm命令用来获取风扇转速，当然，此处我们产生的信号来自pwm波的脉冲，并非实际风扇，所以数值太大。
-当pwm波形频率太高，高于或者低于设定的单位时间采样计数值时，触发中断，此处我们以超速为例。
+当pwm波形频率太高，高于或者低于设定的单位时间采样计数值时，触发中断。低速我们可以拔掉输入线，也可以触发中断。
 
 ![tacho中断](./fig/tacho_under.png "tacho_under.png")
 
@@ -194,4 +180,4 @@ tacho getrpm命令用来获取风扇转速，当然，此处我们产生的信�
 ><font size="1">记录例程的重大修改记录，标明修改发生的版本号 </font><br />
 
 - v0.1.1  初次合入timer_tacho
-
+- v0.1.2  解决初始化错误，支持多个tacho计数

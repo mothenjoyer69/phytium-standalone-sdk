@@ -28,8 +28,8 @@
 
 本例程示范了baremetal环境中的ADC功能使用。
 
-- 使用ADC0采集数据，验证模块链路正常。
-- 暂未在E2000开发板上完成测试
+- 使用ADC0采集数据，验证模块链路正常
+- 此例程已在E2000D开发板上完成测试
 
 ## 2. 如何使用例程
 
@@ -49,7 +49,7 @@
 
 对应的配置项是，
 
-- CONFIG_TARGET_E2000Q
+- CONFIG_TARGET_E2000D
 
 ### 2.2 SDK配置方法
 
@@ -73,13 +73,11 @@
     1. make 将目录下的工程进行编译
     2. make clean  将目录下的工程进行清理
     3. make boot   将目录下的工程进行编译，并将生成的elf 复制到目标地址
-    4. make load_d2000_aarch64  将预设64bit d2000 下的配置加载至工程中
-    5. make load_d2000_aarch32  将预设32bit d2000 下的配置加载至工程中
-    6. make load_ft2004_aarch64  将预设64bit ft2004 下的配置加载至工程中
-    7. make load_ft2004_aarch32  将预设32bit ft2004 下的配置加载至工程中
-    8. make menuconfig   配置目录下的参数变量
-    9. make build_all    编译目录下的项目工程
-    10. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
+    4. make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
+    5. make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
+    6. make menuconfig   配置目录下的参数变量
+    7. make build_all    编译目录下的项目工程
+    8. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
 
 - 具体使用方法为：
     - 在当前目录下
@@ -90,9 +88,9 @@
 ><font size="1">描述构建、烧录下载镜像的过程，列出相关的命令</font><br />
 
 - 在host侧完成配置
->配置成e2000q，对于其它平台，使用对应的默认配置
+>配置成e2000d，对于其它平台，使用对应的默认配置
 ```
-$ make load_e2000q_aarch32 
+$ make load_e2000d_aarch32 
 ```
 
 - 在host侧完成构建

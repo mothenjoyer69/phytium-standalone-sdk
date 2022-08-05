@@ -21,7 +21,6 @@
  * ----- ------     --------    --------------------------------------
  */
 
-
 #include "parameters.h"
 #include "fqspi_sfud_core.h"
 #include "fqspi_flash.h"
@@ -40,7 +39,7 @@ typedef struct
 } FqspiCore;
 
 static u32 device_select_mask ; /* 每一位用于指示那个设备被选择，如0x3 ,则 fqspi0 ，fqspi1 被选择 */
-FqspiCore fqspi[QSPI_NUM] = {0} ;
+FqspiCore fqspi[FQSPI_INSTANCE_NUM] = {0} ;
 
 
 #ifdef SFUD_USING_QSPI
@@ -52,6 +51,7 @@ static sfud_err FQspiFastRead(const sfud_spi *spi, uint32_t addr, sfud_qspi_read
 
     sfud_err result = SFUD_SUCCESS;
     FQspiCtrl *qspi_p = (FQspiCtrl *)spi->user_data;
+    static uint8_t read_flag = 0;
 
     /* set default read instruction */
     #ifdef CONFIG_SFUD_QSPI_READ_MODE_READ
@@ -68,8 +68,13 @@ static sfud_err FQspiFastRead(const sfud_spi *spi, uint32_t addr, sfud_qspi_read
     /**
      * add your qspi read flash data code
      */
-    result = FQspiFlashReadDataConfig(qspi_p, qspi_read_cmd_format->instruction);
+    if(read_flag == 0)
+    {
+        result = FQspiFlashReadDataConfig(qspi_p, qspi_read_cmd_format->instruction);
+        read_flag = 1;
+    }
     FQspiFlashReadData(qspi_p, addr, read_buf, read_size);
+    // result = FQspiFlashPortReadData(qspi_p, SFUD_CMD_READ_DATA, addr, read_buf, read_size);
     return result;
 }
 
@@ -85,9 +90,10 @@ static sfud_err FQspiFlashTransfer(const sfud_spi *spi, const u8 *write_buf,
     u8 command = 0;
     u32 addr = 0;
     u8 i = 0;
+    size_t len = 0;
     FQspiCtrl *qspi_p = (FQspiCtrl *)spi->user_data;
-
-    if(write_size && read_size)
+    len = (qspi_p->flash_size > SZ_16M) ? 5 : 4;
+    if (write_size && read_size)
     {
         command = write_buf[0];
         switch(command)
@@ -100,9 +106,23 @@ static sfud_err FQspiFlashTransfer(const sfud_spi *spi, const u8 *write_buf,
                     return ret;
                 }
                 break;
+                    
+            case FQSPI_FLASH_CMD_SFDP:
+                if(write_size >= 4)
+                {
+                    addr = ((write_buf[1] << 16) | (write_buf[2] << 8) | (write_buf[3]));
+                }
+                FQspiFlashReadSfdp(qspi_p, addr, read_buf, read_size);
+                if (SFUD_SUCCESS != ret)
+                {
+                    printf("failed read sfdp, test result 0x%x\r\n", ret);
+                    return ret;
+                }
+                break;
+
             case FQSPI_FLASH_CMD_RDSR1:
                 ret = FQspiFlashSpecialInstruction(qspi_p, command, read_buf, 1);
-    
+
                 if (SFUD_SUCCESS != ret)
                 {
                     printf("failed read sr1, test result 0x%x\r\n", ret);
@@ -111,7 +131,7 @@ static sfud_err FQspiFlashTransfer(const sfud_spi *spi, const u8 *write_buf,
 
                 break;
             default:
-                break;
+                    break;
         }
     }
     else if(write_size)
@@ -132,11 +152,12 @@ static sfud_err FQspiFlashTransfer(const sfud_spi *spi, const u8 *write_buf,
             case FQSPI_FLASH_CMD_WRR:
                 FQspiFlashWriteReg(qspi_p, command, NULL, 0);
                 break;
-           
             case FQSPI_FLASH_CMD_SE:                
             case FQSPI_FLASH_CMD_4SE:
-             SFUD_ASSERT(write_size >= 5);
-                for (i = 1; i < 5; i++)
+            case FQSPI_FLASH_CMD_4BE:
+            case FQSPI_FLASH_CMD_P4E:
+                SFUD_ASSERT(write_size >= len);
+                for (i = 1; i < len; i++)
                 {
                     addr = ((addr << 8)|(write_buf[i]));
                 }
@@ -144,12 +165,12 @@ static sfud_err FQspiFlashTransfer(const sfud_spi *spi, const u8 *write_buf,
                 break;   
             case FQSPI_FLASH_CMD_PP:
                 /* write Flash data */
-                SFUD_ASSERT(write_size > 5);
-                for (i = 1; i < 5; i++)
+                SFUD_ASSERT(write_size > len);
+                for (i = 1; i < len; i++)
                 {
                     addr = ((addr << 8)|(write_buf[i]));
                 }
-                ret = FQspiFlashWriteData(qspi_p, command, addr, &write_buf[5], write_size-5);
+                ret = FQspiFlashWriteData(qspi_p, command, addr, &write_buf[len], write_size - len);
                 break;
             default:
                 break;

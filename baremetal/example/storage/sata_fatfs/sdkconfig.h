@@ -13,7 +13,7 @@
 /* CONFIG_TARGET_ARMV8_AARCH32 is not set */
 #define CONFIG_TARGET_ARMV8_AARCH64
 #define CONFIG_USE_CACHE
-/* CONFIG_USE_L3CACHE is not set */
+#define CONFIG_USE_L3CACHE
 #define CONFIG_USE_MMU
 /* CONFIG_USE_SYS_TICK is not set */
 /* CONFIG_MMU_DEBUG_PRINTS is not set */
@@ -48,6 +48,7 @@
 /* CONFIG_USE_CAN is not set */
 /* CONFIG_USE_I2C is not set */
 /* CONFIG_USE_TIMER is not set */
+/* CONFIG_USE_MIO is not set */
 /* CONFIG_USE_SDMMC is not set */
 #define CONFIG_USE_PCIE
 
@@ -142,7 +143,7 @@
 
 /* CONFIG_SELECT_FATFS_RAM_DISK is not set */
 /* CONFIG_SELECT_FATFS_FSDMMC is not set */
-#define CONFIG_SELECT_FATFS_FSATA
+#define CONFIG_SELECT_FATFS_FSATA_PCIE
 /* CONFIG_SELECT_FATFS_USB is not set */
 /* end of FATFS Configuration */
 #define CONFIG_USE_TLSF

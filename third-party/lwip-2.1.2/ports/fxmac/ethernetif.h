@@ -37,11 +37,11 @@ extern "C" {
 #include "ethernetif_queue.h"
 #include "arch/cc.h"
 
-#if defined (ARMR5) || (__aarch64__) || (ARMA53_32) || (__MICROBLAZE__)
+
 #if defined (USE_JUMBO_FRAMES)
 #define XMAC_USE_JUMBO
 #endif
-#endif
+
 
 #define MAX_FRAME_SIZE_JUMBO (FXMAC_MTU_JUMBO + FXMAC_HDR_SIZE + FXMAC_TRL_SIZE)
 
@@ -58,39 +58,36 @@ void 	ethernetif_error_handler(FXmac * Temac);
  */
 typedef struct {
 	FXmac xmac_ctrl;
-
 	/* queue to store overflow packets */
-	pq_queue_t *recv_q;
-	pq_queue_t *send_q;
-
+	PqQueue *recv_q;
+	PqQueue *send_q;
 	/* pointers to memory holding buffer descriptors (used only with SDMA) */
 	void *rx_bdspace;
 	void *tx_bdspace;
-
 	unsigned int last_rx_frms_cntr;
 
 } ethernetif;
 
-u32	is_tx_space_available(ethernetif *emac);
+u32	IsTxSpaceAvailable(ethernetif *emac);
 
-void  xmac_process_sent_bds(ethernetif *ethernetif_p, FXmacBdRing *txring);
-void xmac_send_handler(void *arg);
-FError xmac_sgsend(ethernetif *ethernetif_p, struct pbuf *p);
-void xmac_recv_handler(void *arg);
-void xmac_error_handler(void *arg, u8 Direction, u32 ErrorWord);
-void setup_rx_bds(ethernetif *ethernetif_p, FXmacBdRing *rxring);
-void xmac_handle_tx_errors(struct xmac_netif *xmac_netif_p);
-void xmac_handle_dma_tx_error(struct xmac_netif *xmac_netif_p);
-void xmac_init(ethernetif *ethernetif_p, struct netif *netif);
-void xmac_setup_isr (struct xmac_netif *xmac_netif_p);
-FError init_dma(struct xmac_netif *xmac_netif_p);
-void xmac_start (ethernetif *ethernetif_p);
-void free_txrx_pbufs(ethernetif *ethernetif_p);
-void free_onlytx_pbufs(ethernetif *ethernetif_p);
+void  FXmacProcessSentBds(ethernetif *ethernetif_p, FXmacBdRing *txring);
+void FXmacSendHandler(void *arg);
+FError FXmacSgsend(ethernetif *ethernetif_p, struct pbuf *p);
+void FXmacRecvHandler(void *arg);
+void FXmacErrorHandler(void *arg, u8 Direction, u32 ErrorWord);
+void SetupRxBds(ethernetif *ethernetif_p, FXmacBdRing *rxring);
+void FXmacHandleTxErrors(struct LwipPort *xmac_netif_p);
+void FXmacHandleDmaTxError(struct LwipPort *xmac_netif_p);
+void FXmacInit(ethernetif *ethernetif_p, struct netif *netif);
+void FXmacSetupIsr(struct LwipPort *xmac_netif_p);
+FError FXmacInitDma(struct LwipPort *xmac_netif_p);
+void FXmacHwStart(ethernetif *ethernetif_p);
+void FreeTxRxPbufs(ethernetif *ethernetif_p);
+void FreeOnlyTxPbufs(ethernetif *ethernetif_p);
 void xmac_init_on_error (ethernetif *ethernetif_p, struct netif *netif);
-void clean_dma_txdescs(struct xmac_netif *xmac_netif_p);
-void resetrx_on_no_rxdata(ethernetif *ethernetif_p);
-void reset_dma(struct xmac_netif *xmac_netif_p);
+void CleanDmaTxdescs(struct LwipPort *xmac_netif_p);
+void ResetDma(struct LwipPort *xmac_netif_p);
+enum ethernet_link_status  FXmacPhyReconnect(struct LwipPort *xmac_netif_p);
 
 #ifdef __cplusplus
 }

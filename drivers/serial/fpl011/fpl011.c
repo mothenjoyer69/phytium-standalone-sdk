@@ -54,6 +54,7 @@ FError FPl011CfgInitialize(FPl011 *uart_p, FPl011Config *config)
     uart_p->config.base_address = config->base_address;
     uart_p->config.ref_clock_hz = config->ref_clock_hz;
     uart_p->config.irq_num = config->irq_num;
+    uart_p->config.baudrate = config->baudrate;
 
     uart_p->handler = FPl011StubHandler;
 
@@ -67,7 +68,7 @@ FError FPl011CfgInitialize(FPl011 *uart_p, FPl011Config *config)
     uart_p->rxbs_error = 0;
 
     uart_p->is_ready = FT_COMPONENT_IS_READY;
-    ret = FPl011SetBaudRate(uart_p,FPL011_BAUDRATE) ;
+    ret = FPl011SetBaudRate(uart_p,uart_p->config.baudrate);
     if(ret != FT_SUCCESS) 
     {
         uart_p->is_ready = 0U;
@@ -311,7 +312,7 @@ FError FPl011SetBaudRate(FPl011 *uart_p, u32 baudrate)
     FUART_WRITEREG32(uart_p->config.base_address, FPL011IBRD_OFFSET, divider);
     FUART_WRITEREG32(uart_p->config.base_address, FPL011FBRD_OFFSET, fraction);
     FPl011SetSpecificOptions(uart_p, FPL011_OPTION_RXEN | FPL011_OPTION_TXEN);
-    uart_p->baudrate = baudrate ;
+    uart_p->config.baudrate = baudrate;
     return FT_SUCCESS;
 }
 

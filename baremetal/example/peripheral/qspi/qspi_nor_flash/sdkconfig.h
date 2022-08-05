@@ -13,9 +13,9 @@
 /* CONFIG_TARGET_ARMV8_AARCH32 is not set */
 #define CONFIG_TARGET_ARMV8_AARCH64
 #define CONFIG_USE_CACHE
-/* CONFIG_USE_L3CACHE is not set */
+#define CONFIG_USE_L3CACHE
 #define CONFIG_USE_MMU
-/* CONFIG_USE_SYS_TICK is not set */
+#define CONFIG_USE_SYS_TICK
 /* CONFIG_MMU_DEBUG_PRINTS is not set */
 /* end of Arch Configuration */
 
@@ -35,7 +35,15 @@
 
 /* CONFIG_USE_SPI is not set */
 #define CONFIG_USE_QSPI
-#define CONFIG_USE_NOR_QSPI
+
+/* Qspi Configuration */
+
+/* CONFIG_USE_GD25Q256 is not set */
+/* CONFIG_USE_GD25Q64 is not set */
+/* CONFIG_USE_GD25Q32 is not set */
+/* CONFIG_USE_GD25Q128 is not set */
+#define CONFIG_USE_S25FS256
+/* end of Qspi Configuration */
 #define CONFIG_USE_GIC
 #define CONFIG_ENABLE_GICV3
 #define CONFIG_USE_SERIAL
@@ -49,6 +57,7 @@
 /* CONFIG_USE_CAN is not set */
 /* CONFIG_USE_I2C is not set */
 /* CONFIG_USE_TIMER is not set */
+/* CONFIG_USE_MIO is not set */
 /* CONFIG_USE_SDMMC is not set */
 /* CONFIG_USE_PCIE is not set */
 /* CONFIG_USE_WDT is not set */
@@ -66,10 +75,10 @@
 /* Building Option */
 
 /* CONFIG_LOG_VERBOS is not set */
-/* CONFIG_LOG_DEBUG is not set */
+#define CONFIG_LOG_DEBUG
 /* CONFIG_LOG_INFO is not set */
 /* CONFIG_LOG_WARN is not set */
-#define CONFIG_LOG_ERROR
+/* CONFIG_LOG_ERROR is not set */
 /* CONFIG_LOG_NONE is not set */
 #define CONFIG_USE_DEFAULT_INTERRUPT_CONFIG
 #define CONFIG_INTERRUPT_ROLE_MASTER
@@ -101,7 +110,7 @@
 /* CONFIG_USE_EXT_COMPILER is not set */
 /* CONFIG_USE_KLIN_SYS is not set */
 /* end of Cross-Compiler Setting */
-/* CONFIG_OUTPUT_BINARY is not set */
+#define CONFIG_OUTPUT_BINARY
 /* end of Compiler Options */
 /* end of Building Option */
 

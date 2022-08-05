@@ -19,46 +19,4 @@
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 1.0   Wangxiaodong   2021/8/25   init
- * 1.1   Wangxiaodong   2021/11/5   restruct
  */
-
-#include "fwdt.h"
-#include "interrupt.h"
-
-/**
- * @name: FWdtSetupInterrupt
- * @msg: Set watchdog timeout interrupt
- * @param {WdtCtrl} *pctrl, instance of FWDT controller.
- * @param {FWdtIntHandler} wdt_handler, wdt timeout handle function, which is defined by user.
- * @return err code information, FWDT_SUCCESS indicates success，others indicates failed
- */
-FError FWdtSetupInterrupt(FWdtCtrl *pctrl, FWdtIntHandler wdt_handler)
-{
-    FASSERT(pctrl != NULL);
-    FWdtConfig *pconfig = &pctrl->config;
-
-    /* interrupt init */
-    InterruptSetPriority(pconfig->irq_num, pconfig->irq_prority);
-    InterruptInstall(pconfig->irq_num, wdt_handler, (void *)pctrl, pconfig->instance_name);
-    InterruptUmask(pconfig->irq_num);
-
-    return FWDT_SUCCESS;
-}
-
-/**
- * @name: FWdtMaskInterrupt
- * @msg: diable watchdog timeout interrupt
- * @param {WdtCtrl} *pctrl, instance of FWDT controller.
- * @return err code information, FWDT_SUCCESS indicates success，others indicates failed
- */
-FError FWdtMaskInterrupt(FWdtCtrl *pctrl)
-{
-    FASSERT(pctrl != NULL);
-
-    FWdtConfig *pconfig = &pctrl->config;
-
-    InterruptMask(pconfig->irq_num);
-
-    return FWDT_SUCCESS;
-}

@@ -58,6 +58,7 @@
 /* CONFIG_USE_CAN is not set */
 /* CONFIG_USE_I2C is not set */
 /* CONFIG_USE_TIMER is not set */
+/* CONFIG_USE_MIO is not set */
 /* CONFIG_USE_SDMMC is not set */
 /* CONFIG_USE_PCIE is not set */
 /* CONFIG_USE_WDT is not set */
@@ -150,7 +151,7 @@
 
 #define CONFIG_SELECT_FATFS_RAM_DISK
 /* CONFIG_SELECT_FATFS_FSDMMC is not set */
-/* CONFIG_SELECT_FATFS_FSATA is not set */
+/* CONFIG_SELECT_FATFS_FSATA_PCIE is not set */
 /* CONFIG_SELECT_FATFS_USB is not set */
 /* end of FATFS Configuration */
 #define CONFIG_USE_TLSF

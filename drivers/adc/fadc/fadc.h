@@ -154,10 +154,10 @@ FError FAdcInterruptEnable(FAdcCtrl *pctrl, u8 channel, FAdcIntrEventType event_
 FError FAdcInterruptDisable(FAdcCtrl *pctrl, u8 channel, FAdcIntrEventType event_type);
 
 /* Start adc convert */
-FError FAdcConvertStart(FAdcCtrl *pctrl);
+void FAdcConvertStart(FAdcCtrl *pctrl);
 
 /* Stop adc convert */
-FError FAdcConvertStop(FAdcCtrl *pctrl);
+void FAdcConvertStop(FAdcCtrl *pctrl);
 
 /* read adc channel convert result value */
 FError FAdcReadConvertResult(FAdcCtrl *pctrl, u8 channel, u16 *val);
@@ -170,12 +170,6 @@ FError FAdcReadHisLimit(FAdcCtrl *pctrl, u8 channel, u16 *u_his_limit, u16 *d_hi
 
 /* interrupt handler for the driver */
 void FAdcIntrHandler(s32 vector, void *args);
-
-/* diable adc interrupt */
-FError FAdcInterruptMask(FAdcCtrl *pctrl);
-
-/* enable adc interrupt */
-FError FAdcInterruptUmask(FAdcCtrl *pctrl);
 
 /* register FAdc interrupt handler function */
 void FAdcRegisterInterruptHandler(FAdcCtrl *instance_p, FAdcIntrEventType event_type, 

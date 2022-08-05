@@ -27,12 +27,29 @@
 #include "ft_types.h"
 #include "../src/shell.h"
 #include "lwip_echo_example.h"
+#include "ft_io.h"
+#include "fpinctrl.h"
+#include "sdkconfig.h"
+
+#if defined(CONFIG_TARGET_E2000)
+#define PHY_INTERRUPTFACE_RGMII 0
+#define PHY_INTERRUPTFACE_SGMII 1 
+#endif
+
+static UserConfig lwip_mac_config = {0};
 
 static void LwipCmdUsage(void)
 {
 	printf("usage:\r\n");
-	printf("    lwip probe \r\n");
+#if defined(CONFIG_TARGET_E2000)
+	printf("    lwip probe [num] [type]\r\n");
     printf("        -- probe lwip \r\n");
+    printf("        -- num is instance number \r\n");
+    printf("        -- type is 0 is rgmii ,1 is sgmii \r\n");
+#else
+    printf("    lwip probe [num]\r\n");
+    printf("        -- num is instance number \r\n");
+#endif
     printf("    lwip ping <times>\r\n");
     printf("        -- ping other host \r\n");
     printf("        -- <times> ping times \r\n");
@@ -40,12 +57,145 @@ static void LwipCmdUsage(void)
     printf("        -- deinit lwip \r\n");
 }
 
+int FXmacPhyGpioInit(u32 instance_id,u32 interface_type)
+{
+#if defined(CONFIG_TARGET_E2000Q)
+#if defined(CONFIG_BOARD_TYPE_B)
+    if(instance_id == 3)
+    {
+        if(interface_type == PHY_INTERRUPTFACE_RGMII)
+        {
+            FPinSetConfig(FIOPAD_J37,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_rgmii_txd1_0
+ */
+            FPinSetConfig(FIOPAD_J39,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_rgmii_txd1_1
+ */
+            FPinSetConfig(FIOPAD_G41,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_rgmii_rxd1_0
+ */
+            FPinSetConfig(FIOPAD_E43,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_rgmii_rxd1_1
+ */
+            FPinSetConfig(FIOPAD_L43,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_rgmii_tx_ctl1 */
+            FPinSetConfig(FIOPAD_C43,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_rgmii_rxd1_2 */
+            FPinSetConfig(FIOPAD_E41,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_rgmii_rxd1_3 */
+            FPinSetConfig(FIOPAD_L45,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_rgmii_rx_clk1 */
+            FPinSetConfig(FIOPAD_J43,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_rgmii_rx_ctl1 */
+            FPinSetConfig(FIOPAD_J41,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_rgmii_tx_clk1 */
+            FPinSetDelay(FIOPAD_J41_DELAY,FPIN_OUTPUT_DELAY,FPIN_DELAY_FINE_TUNING,FPIN_DELAY_7);
+            FPinSetDelay(FIOPAD_J41_DELAY,FPIN_OUTPUT_DELAY,FPIN_DELAY_COARSE_TUNING,FPIN_DELAY_5);
+            FPinSetDelayEn(FIOPAD_J41_DELAY,FPIN_OUTPUT_DELAY,1);
+
+            FPinSetConfig(FIOPAD_L39,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_rgmii_txd1_2 */
+            FPinSetConfig(FIOPAD_E37,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_rgmii_txd1_3 */
+            FPinSetConfig(FIOPAD_E35,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_mdc_mac3 */
+            FPinSetConfig(FIOPAD_G35,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_mdio_mac3 */
+        }
+        else if(interface_type == PHY_INTERRUPTFACE_SGMII)
+        {
+            FPinSetConfig(FIOPAD_E35,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_mdc_mac3 */
+            FPinSetConfig(FIOPAD_G35,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_mdio_mac3 */
+        }
+        else
+        {
+            printf("interface_type 0x%x is not support  \r\n");
+            return -1;
+        }
+    }
+#elif defined(CONFIG_BOARD_TYPE_C)
+    if(instance_id == 1)
+    {
+        FPinSetConfig(FIOPAD_AJ53,FPIN_FUNC3,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_mdc_mac1 */
+        FPinSetConfig(FIOPAD_AL49,FPIN_FUNC3,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_mdio_mac1 */
+    }
+    else if(instance_id == 2)
+    {
+        FPinSetConfig(FIOPAD_E29,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_mdc_mac2 */
+        FPinSetConfig(FIOPAD_G29,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_mdio_mac2 */
+    }
+    else if(instance_id == 3)
+    {
+        FPinSetConfig(FIOPAD_E35,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_mdc_mac3  */
+        FPinSetConfig(FIOPAD_G35,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_mdio_mac3 */
+    }
+    else
+    {
+        printf("interface_type 0x%x is not support  \r\n");
+        return -1;
+    }
+#endif
+#elif defined(CONFIG_TARGET_E2000D) || defined(CONFIG_TARGET_E2000S)
+
+#if defined(CONFIG_BOARD_TYPE_B)
+    if(instance_id == 3)
+    {
+        if(interface_type == PHY_INTERRUPTFACE_RGMII)
+        {
+            FPinSetConfig(FIOPAD_J33,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_rgmii_txd1_0
+ */
+            FPinSetConfig(FIOPAD_J35,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_rgmii_txd1_1
+ */
+            FPinSetConfig(FIOPAD_G37,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_rgmii_rxd1_0
+ */
+            FPinSetConfig(FIOPAD_E39,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_rgmii_rxd1_1
+ */
+            FPinSetConfig(FIOPAD_L39,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_rgmii_tx_ctl1 */
+            FPinSetConfig(FIOPAD_C39,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_rgmii_rxd1_2 */
+            FPinSetConfig(FIOPAD_E37,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_rgmii_rxd1_3 */
+            FPinSetConfig(FIOPAD_L41,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_rgmii_rx_clk1 */
+            FPinSetConfig(FIOPAD_J39,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_rgmii_rx_ctl1 */
+            FPinSetConfig(FIOPAD_J37,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_rgmii_tx_clk1 */
+            FPinSetDelay(FIOPAD_J37_DELAY,FPIN_OUTPUT_DELAY,FPIN_DELAY_COARSE_TUNING,FPIN_DELAY_5);
+            FPinSetDelay(FIOPAD_J37_DELAY,FPIN_OUTPUT_DELAY,FPIN_DELAY_FINE_TUNING,FPIN_DELAY_7);
+            FPinSetDelayEn(FIOPAD_J37_DELAY,FPIN_OUTPUT_DELAY,1);
+            FPinSetConfig(FIOPAD_L35,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_rgmii_txd1_2 */
+            FPinSetConfig(FIOPAD_E33,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_rgmii_txd1_3 */
+            FPinSetConfig(FIOPAD_E31,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_mdc_mac3 */
+            FPinSetConfig(FIOPAD_G31,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_mdio_mac3 */
+        }
+        else if(interface_type == PHY_INTERRUPTFACE_SGMII)
+        {
+            FPinSetConfig(FIOPAD_E31,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_mdc_mac3 */
+            FPinSetConfig(FIOPAD_G31,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_mdio_mac3 */
+        }
+        else
+        {
+            printf("interface_type 0x%x is not support  \r\n");
+            return -1;
+        }
+    }
+#elif defined(CONFIG_BOARD_TYPE_C)
+    if(instance_id == 1)
+    {
+        FPinSetConfig(FIOPAD_AJ49,FPIN_FUNC3,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_mdc_mac1 */
+        FPinSetConfig(FIOPAD_AL45,FPIN_FUNC3,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_mdio_mac1 */
+    }
+    else if(instance_id == 2)
+    {
+        FPinSetConfig(FIOPAD_E25,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_mdc_mac2 */
+        FPinSetConfig(FIOPAD_G25,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_mdio_mac2 */
+    }
+    else if(instance_id == 3)
+    {
+        FPinSetConfig(FIOPAD_E31,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_mdc_mac3  */
+        FPinSetConfig(FIOPAD_G31,FPIN_FUNC1,FPIN_PULL_NONE,FPIN_DRV4); /* gsd_gmu_mdio_mac3 */
+    }
+    else
+    {
+        printf("interface_type 0x%x is not support  \r\n");
+        return -1;
+    }
+#endif
+
+#endif
+
+}
+
 static int LwipCmdEntry(int argc, char *argv[])
 {
     int ret = 0;
     int ping_times;
     u32 id = 0;
-
+    u32 type = 0;
+    static int probe_flg = 0;
+    LWIP_PORT_CONFIG_DEFAULT_INIT(lwip_mac_config);
     if (argc < 2)
     {
 		LwipCmdUsage();
@@ -54,15 +204,39 @@ static int LwipCmdEntry(int argc, char *argv[])
 
     if (!strcmp(argv[1], "probe"))
     {
-        if (argc >= 3)
+        if(probe_flg == 1)
         {
-            id = (u32)simple_strtoul(argv[2], NULL, 10);
+            printf("The initialization of the instance is complete. Do not repeat this process \r\n") ;
+            return -1;
+        }
+        
+        switch(argc)
+        {
+            case 4:
+                type = (u32)simple_strtoul(argv[3], NULL, 10);
+                id = (u32)simple_strtoul(argv[2], NULL, 10);
+                break;
+            case 3:
+                id = (u32)simple_strtoul(argv[2], NULL, 10);
+                break;
+            default:
+                break;
+        }
+        printf("types   %d\n", type);
+        printf("id   %d\n", id);
+        FXmacPhyGpioInit(id,type);
+        lwip_mac_config.mac_instance = id;
+        if(type == 0)
+        {
+            lwip_mac_config.mii_interface = LWIP_PORT_INTERFACE_RGMII;
         }
         else
         {
-            id = 0;
+            lwip_mac_config.mii_interface = LWIP_PORT_INTERFACE_SGMII;
         }
-        ret = LwipEchoInit(id);
+
+        ret = LwipEchoInit(&lwip_mac_config);
+        probe_flg = 1;
     }
     else if (!strcmp(argv[1], "ping"))
     {
@@ -77,13 +251,9 @@ static int LwipCmdEntry(int argc, char *argv[])
 
        LwipEchoPing(ping_times);
     }
-    else if (!strcmp(argv[1], "deinit"))
+    else
     {
-        
-    }
-    else if (!strcmp(argv[1], "debug"))
-    {
-       
+
     }
 
     return ret;

@@ -34,12 +34,12 @@ typedef struct
 {
 	void *data[PQ_QUEUE_SIZE];
 	int head, tail, len;
-} pq_queue_t;
+} PqQueue;
 
-pq_queue_t*	xmac_pq_create_queue(void);
-int xmac_pq_enqueue(pq_queue_t *q, void *p);
-void* xmac_pq_dequeue(pq_queue_t *q);
-int	xmac_pq_qlength(pq_queue_t *q);
+PqQueue*	FXmacPqCreateQueue(void);
+int FXmacPqEnqueue(PqQueue *q, void *p);
+void* FXmacPqDequeue(PqQueue *q);
+int	FXmacPqQlength(PqQueue *q);
 
 #ifdef __cplusplus
 }

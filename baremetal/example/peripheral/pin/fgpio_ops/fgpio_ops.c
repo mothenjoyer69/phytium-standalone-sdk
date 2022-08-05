@@ -31,6 +31,7 @@
 #include "parameters.h"
 #include "ft_debug.h"
 #include "fsleep.h"
+#include "cpu_info.h"
 
 #include "fgpio.h"
 #include "fgpio_ops.h"
@@ -50,21 +51,27 @@
 /************************** Function Prototypes ******************************/
 
 /************************** Variable Definitions *****************************/
-static FGpio gpio[F_GPIO_GROUP_NUM];
-static boolean gpio_init[F_GPIO_GROUP_NUM] = {FALSE};
+static FGpio gpio[FGPIO_NUM];
+static FGpioPin gpio_pins[FGPIO_PORT_NUM][FGPIO_PIN_NUM];
+static boolean gpio_init[FGPIO_NUM] = {FALSE};
 static boolean irq_setup = FALSE;
 static boolean irq_recv = FALSE;
 static boolean irq_one_time = FALSE;
 
 /*****************************************************************************/
+static inline FGpioPin *FGpioOpsGetPinInstance(FGpioOpsIndex pin)
+{
+	return &gpio_pins[pin.pin_id.port][pin.pin_id.pin];
+}
+
 /**
  * @name: FGpioOpsGetPinIndex
  * @msg: 从字符串解析获得GPIO引脚索引
  * @return {int} FGPIO_OPS_OK 表示操作成功
  * @param {char} *str 输入字符串
- * @param {FGpioOpsPin} *pin 输出GPIO引脚索引
+ * @param {FGpioOpsIndex} *pin 输出GPIO引脚索引
  */
-int FGpioOpsGetPinIndex(const char *str, FGpioOpsPin *const pin)
+int FGpioOpsGetPinIndex(const char *str, FGpioOpsIndex *const pin)
 {
 	FASSERT(str && pin);
 	u32 id_num = 0;
@@ -77,7 +84,7 @@ int FGpioOpsGetPinIndex(const char *str, FGpioOpsPin *const pin)
 		return FGPIO_OPS_INVALID_INPUT;
 	}
 
-	if ((id_num >= F_GPIO_GROUP_NUM) || 
+	if ((id_num >= FGPIO_NUM) || 
 	    ((port != 'a') && (port != 'b')) ||
 		( pin_num >= FGPIO_PIN_NUM))
 	{
@@ -85,9 +92,15 @@ int FGpioOpsGetPinIndex(const char *str, FGpioOpsPin *const pin)
 		return FGPIO_OPS_INVALID_INPUT;
 	}
 
-	pin->id = id_num;
-	pin->index.port = (('a' == port) ? FGPIO_PORT_A : FGPIO_PORT_B);
-	pin->index.pin = (FGpioPin)pin_num;
+	pin->ctrl_id = id_num;
+#if defined(FGPIO_VERSION_1) /* FT2000-4, D2000 */
+	pin->pin_id.port = (('a' == port) ? FGPIO_PORT_A : FGPIO_PORT_B);
+#elif defined(FGPIO_VERSION_2) /* E2000 GPIO 3 ~ 5 */
+	pin->pin_id.port = FGPIO_PORT_A;
+#else
+	#error "Invalid GPIO version !!!"
+#endif
+	pin->pin_id.pin = (FGpioPinIndex)pin_num;
 
 	return FGPIO_OPS_OK;
 }
@@ -96,16 +109,17 @@ int FGpioOpsGetPinIndex(const char *str, FGpioOpsPin *const pin)
  * @name: FGpioOpsSetPinMux
  * @msg: 设置引脚复用为GPIO
  * @return {int} FGPIO_OPS_OK 表示操作成功
- * @param {FGpioOpsPin} pin GPIO 引脚
+ * @param {FGpioOpsIndex} pin GPIO 引脚
  * @param {boolean} enabled TRUE: 使能 GPIO 引脚, FALSE: 去使能 GPIO 引脚
  * @param {FPinPull} pull 引脚上下拉设置
  */
-static int FGpioOpsSetPinMux(const FGpioOpsPin pin, boolean enabled, FPinPull pull)
+#if defined(CONFIG_TARGET_F2000_4) || defined(CONFIG_TARGET_D2000)
+static int FGpioOpsSetPinMux(const FGpioOpsIndex pin, boolean enabled, FPinPull pull)
 {
 	int ret = FGPIO_OPS_OK;
-	u32 id = pin.id;
-	FGpioPort port_num = pin.index.port;
-	FGpioPin pin_num = pin.index.pin;
+	u32 id = pin.ctrl_id;
+	FGpioPortIndex port_num = pin.pin_id.port;
+	FGpioPinIndex pin_num = pin.pin_id.pin;
 
 	/* 对于暂不支持的引脚，返回错误码 */
 	if (FGPIO_ID_0 == id)
@@ -151,48 +165,72 @@ static int FGpioOpsSetPinMux(const FGpioOpsPin pin, boolean enabled, FPinPull pu
 				break;
 			}
 		}
+#if defined(FGPIO_VERSION_1) /* FT2000-4, D2000 */
 		else if (FGPIO_PORT_B == port_num)
 		{
 			ret = FGPIO_OPS_PIN_NOT_SUPPORT;
 		}
+#endif
 	}
 
 	return ret;
 }
 
+#endif
+
 /**
  * @name: FGpioOpsSetupPin
  * @msg: 设置GPIO引脚
  * @return {int} FGPIO_OPS_OK 表示操作成功
- * @param {FGpioOpsPin} pin GPIO 引脚
+ * @param {FGpioOpsIndex} pin GPIO 引脚
  * @param {boolean} is_input TRUE: 引脚设置为输入，FALSE: 引脚设置为输出
  */
-int FGpioOpsSetupPin(const FGpioOpsPin pin, boolean is_input)
+int FGpioOpsSetupPin(const FGpioOpsIndex pin, boolean is_input)
 {
-	if (FALSE == gpio_init[pin.id])
+	FGpio *const instance = &gpio[pin.ctrl_id];
+	FGpioPin *const pin_instance = FGpioOpsGetPinInstance(pin);
+	int ret = FGPIO_OPS_OK;
+
+	if (FALSE == gpio_init[pin.ctrl_id])
 		return FGPIO_OPS_NOT_INITED;
+	/* 去初始化引脚 */
+	FGpioPinDeInitialize(pin_instance);
+	/* 初始化引脚 */
+	FError err = FGpioPinInitialize(instance, pin_instance, pin.pin_id);
+	if (FGPIO_SUCCESS != err)
+	{
+		FGPIO_ERROR("init pin %d-%d failed, err: 0x%x", 
+					pin.pin_id.port, pin.pin_id.pin, 
+					err);
+		return FGPIO_OPS_INIT_FAILED;
+	}
 
 	/* 设置引脚复用 */
+#if defined(CONFIG_TARGET_F2000_4) || defined(CONFIG_TARGET_D2000)
 	int ret = FGpioOpsSetPinMux(pin, TRUE, FPIN_PULL_NONE);
 	if (FGPIO_OPS_OK != ret)
 	{
 		return ret;
 	}
 
+#else
+	FIOPadSetGpioMux(pin.ctrl_id, pin.pin_id.pin);
+#endif
+
 	/* 设置引脚输入输出方向 */
 	if (TRUE == is_input)
 	{
-		FGpioSetDirection(&gpio[pin.id], FGPIO_PIN(pin.index.port, pin.index.pin), FGPIO_DIR_INPUT);
+		FGpioSetDirection(pin_instance, FGPIO_DIR_INPUT);
 	}
 	else
 	{
-		FGpioSetDirection(&gpio[pin.id], FGPIO_PIN(pin.index.port, pin.index.pin), FGPIO_DIR_OUTPUT);
+		FGpioSetDirection(pin_instance, FGPIO_DIR_OUTPUT);
 	}
 
 	FGPIO_INFO("Set GPIO-%d-%c-%d direction %s", 
-			 pin.id, 
-			 (FGPIO_PORT_A == pin.index.port) ? 'a' : 'b', 
-			 pin.index.pin, 
+			 pin.ctrl_id, 
+			 (FGPIO_PORT_A == pin.pin_id.port) ? 'a' : 'b', 
+			 pin.pin_id.pin, 
 			 is_input ? "IN" : "OUT");
 	return ret;
 }
@@ -201,12 +239,14 @@ int FGpioOpsSetupPin(const FGpioOpsPin pin, boolean is_input)
  * @name: FGpioOpsSetPinVal
  * @msg: 设置 GPIO 引脚输出值
  * @return {int} FGPIO_OPS_OK 表示操作成功
- * @param {FGpioOpsPin} pin GPIO 引脚
+ * @param {FGpioOpsIndex} pin GPIO 引脚
  * @param {u8} level 引脚输出电平，0: 低电平, 1: 高电平
  */
-int FGpioOpsSetPinVal(const FGpioOpsPin pin, u8 level)
+int FGpioOpsSetPinVal(const FGpioOpsIndex pin, u8 level)
 {
-	if (FALSE == gpio_init[pin.id])
+	FGpioPin *const pin_instance = FGpioOpsGetPinInstance(pin);
+
+	if (FALSE == gpio_init[pin.ctrl_id])
 		return FGPIO_OPS_NOT_INITED;
 
 	if ((level != 0) && (level != 1))
@@ -214,11 +254,11 @@ int FGpioOpsSetPinVal(const FGpioOpsPin pin, u8 level)
 
 	if (1 == level)
 	{
-		FGpioSetOutputValue(&gpio[pin.id], FGPIO_PIN(pin.index.port, pin.index.pin), FGPIO_PIN_HIGH);
+		FGpioSetOutputValue(pin_instance, FGPIO_PIN_HIGH);
 	}
 	else
 	{
-		FGpioSetOutputValue(&gpio[pin.id], FGPIO_PIN(pin.index.port, pin.index.pin), FGPIO_PIN_LOW);
+		FGpioSetOutputValue(pin_instance, FGPIO_PIN_LOW);
 	}
 
 	return FGPIO_OPS_OK;
@@ -228,16 +268,18 @@ int FGpioOpsSetPinVal(const FGpioOpsPin pin, u8 level)
  * @name: FGpioOpsGetPinVal
  * @msg: 设置 GPIO 引脚输入值
  * @return {int} FGPIO_OPS_OK 表示操作成功
- * @param {FGpioOpsPin} pin GPIO 引脚
+ * @param {FGpioOpsIndex} pin GPIO 引脚
  * @param {u8} *level 引脚输入电平，0: 低电平, 1: 高电平
  */
-int FGpioOpsGetPinVal(const FGpioOpsPin pin, u8 *level)
+int FGpioOpsGetPinVal(const FGpioOpsIndex pin, u8 *level)
 {
+	FGpioPin *const pin_instance = FGpioOpsGetPinInstance(pin);
+
 	FASSERT(level);
-	if (FALSE == gpio_init[pin.id])
+	if (FALSE == gpio_init[pin.ctrl_id])
 		return FGPIO_OPS_NOT_INITED;
 
-	*level = FGpioGetInputValue(&gpio[pin.id], FGPIO_PIN(pin.index.port, pin.index.pin));
+	*level = FGpioGetInputValue(pin_instance);
 	return FGPIO_OPS_OK;
 }
 
@@ -247,14 +289,12 @@ int FGpioOpsGetPinVal(const FGpioOpsPin pin, u8 *level)
  * @return {*}
  * @param {void} *param 中断输入参数
  */
-static void FGpioOpsSetIrqStatus(void *param)
+static void FGpioOpsSetIrqStatus(s32 vector, void *param)
 {
-	boolean *irq_recv_p = (boolean *)param;
-	FASSERT(irq_recv_p);
+	if (FALSE == irq_recv)
+		irq_recv = TRUE;
 
-	if (FALSE == *irq_recv_p)
-		*irq_recv_p = TRUE;
-
+	FGPIO_INFO("irq recv !!!");
 	return;
 }
 
@@ -262,25 +302,78 @@ static void FGpioOpsSetIrqStatus(void *param)
  * @name: FGpioOpsConnectIrq
  * @msg: 使能 GPIO 引脚中断，注册中断回调函数
  * @return {*}
- * @param {FGpioOpsPin} pin GPIO 引脚
+ * @param {FGpioOpsIndex} pin GPIO 引脚
  * @param {IrqHandler} handler 中断回调函数
  * @param {void} *handler_param 中断回调函数输入参数
  */
-int FGpioOpsConnectIrq(const FGpioOpsPin pin, IrqHandler handler, void *handler_param)
+int FGpioOpsConnectIrq(const FGpioOpsIndex pin, FGpioIrqType type)
 {
-	if (FALSE == gpio_init[pin.id])
-		return FGPIO_OPS_NOT_INITED;	
+	FGpioPin *const pin_instance = FGpioOpsGetPinInstance(pin);
+	FGpio *const instance = &gpio[pin.ctrl_id];
+	u32 irq_num;
+	u32 irq_priority;
+	FGpioPinIndex pin_index = pin.pin_id.pin;
+	IrqHandler handler = NULL;
+	void *handler_param = NULL;
+	FGpioIrqSourceType irq_source = FGpioGetPinIrqSourceType(pin_instance);
+    u32 cpu_id;
+	boolean irq_one_time = FALSE;
+
+	if (FALSE == gpio_init[pin.ctrl_id])
+		return FGPIO_OPS_NOT_INITED;
+
+	if ((FGPIO_IRQ_TYPE_LEVEL_LOW == type) || (FGPIO_IRQ_TYPE_LEVEL_HIGH == type))
+		irq_one_time = TRUE;
+
+	FGpioRegisterInterruptCB(pin_instance, FGpioOpsSetIrqStatus, pin_instance, irq_one_time); /* register intr callback */
+
+	if (FGPIO_IRQ_BY_CONTROLLER == irq_source) /* 控制器上报中断 */
+	{
+		irq_num = instance->config.irq_num[0];
+		irq_priority = instance->config.irq_priority;
+		handler = FGpioInterruptHandler;
+		handler_param = instance;
+	}
+	else if (FGPIO_IRQ_BY_PIN == irq_source) /* 引脚单独上报中断 */
+	{
+		irq_num = instance->config.irq_num[pin_index];
+		irq_priority = instance->config.irq_priority;
+		if (pin_instance->irq_cb)
+		{
+			handler = pin_instance->irq_cb;
+			handler_param = pin_instance->irq_cb_params;
+		}
+		else
+		{
+			/* 没有注册引脚中断响应函数，使用默认值 */
+			handler = FGpioPinInterruptHandler;
+			handler_param = pin_instance;
+		}
+	}
+	else
+	{
+		return FGPIO_OPS_PIN_NOT_SUPPORT;
+	}
+
+
+    GetCpuId(&cpu_id);
+    FGPIO_INFO("cpu_id is cpu_id %d", cpu_id);
+	FGPIO_INFO("register func@%p param-0x%0x as handler of interrupt %d", 
+				handler, handler_param, irq_num);
+
+    InterruptSetTargetCpus(irq_num, cpu_id);
 
 	/* setup interrupt */
-	InterruptSetPriority(gpio[pin.id].config.irq_num, 0);
+	InterruptSetPriority(irq_num, 0);
 
 	/* register intr handler */
-	InterruptInstall(gpio[pin.id].config.irq_num, 
+	InterruptInstall(irq_num, 
 					handler, 
 					handler_param, 
 					NULL);
 
-	InterruptUmask(gpio[pin.id].config.irq_num);
+	InterruptUmask(irq_num);
+
 	return FGPIO_OPS_OK;	
 }
 
@@ -288,12 +381,12 @@ int FGpioOpsConnectIrq(const FGpioOpsPin pin, IrqHandler handler, void *handler_
  * @name: FGpioOpsSetupIrq
  * @msg: 设置 GPIO 输入和输出引脚的中断
  * @return {*}
- * @param {FGpioOpsPin} out_pin
- * @param {FGpioOpsPin} in_pin
+ * @param {FGpioOpsIndex} out_pin
+ * @param {FGpioOpsIndex} in_pin
  */
-int FGpioOpsSetupIrq(const FGpioOpsPin out_pin, const FGpioOpsPin in_pin)
+int FGpioOpsSetupIrq(const FGpioOpsIndex out_pin, const FGpioOpsIndex in_pin, FGpioIrqType type)
 {
-	if ((FALSE == gpio_init[out_pin.id]) || (FALSE == gpio_init[in_pin.id]))
+	if ((FALSE == gpio_init[out_pin.ctrl_id]) || (FALSE == gpio_init[in_pin.ctrl_id]))
 		return FGPIO_OPS_NOT_INITED;
 
 	int ret = FGpioOpsSetupPin(out_pin, FALSE);
@@ -304,7 +397,7 @@ int FGpioOpsSetupIrq(const FGpioOpsPin out_pin, const FGpioOpsPin in_pin)
 	if (FGPIO_OPS_OK != ret)
 		return ret;
 
-	FGpioOpsConnectIrq(in_pin, FGpioInterruptHandler, &gpio[in_pin.id]);
+	ret = FGpioOpsConnectIrq(in_pin, type);
 	irq_setup = TRUE;
 
 	return ret;
@@ -314,18 +407,20 @@ int FGpioOpsSetupIrq(const FGpioOpsPin out_pin, const FGpioOpsPin in_pin)
  * @name: FGpioOpsEnableIrq
  * @msg: 设置 GPIO 引脚中断屏蔽位
  * @return {*}
- * @param {FGpioOpsPin} pin
+ * @param {FGpioOpsIndex} pin
  * @param {boolean} enable
  */
-int FGpioOpsEnableIrq(const FGpioOpsPin pin, boolean enable)
+int FGpioOpsEnableIrq(const FGpioOpsIndex pin, boolean enable)
 {
-	if (FALSE == gpio_init[pin.id])
+	FGpioPin *const pin_instance = FGpioOpsGetPinInstance(pin);
+
+	if (FALSE == gpio_init[pin.ctrl_id])
 		return FGPIO_OPS_NOT_INITED;
 
 	if (enable)
-		FGpioSetInterruptMask(&gpio[pin.id], pin.index, TRUE);
+		FGpioSetInterruptMask(pin_instance, TRUE);
 	else
-		FGpioSetInterruptMask(&gpio[pin.id], pin.index, FALSE);
+		FGpioSetInterruptMask(pin_instance, FALSE);
 	
 	return FGPIO_OPS_OK;
 }
@@ -334,15 +429,17 @@ int FGpioOpsEnableIrq(const FGpioOpsPin pin, boolean enable)
  * @name: FGpioOpsSetIrqType
  * @msg: 设置 GPIO 引脚的触发类型
  * @return {*}
- * @param {FGpioOpsPin} pin
+ * @param {FGpioOpsIndex} pin
  * @param {FGpioIrqType} type
  */
-int FGpioOpsSetIrqType(const FGpioOpsPin pin, FGpioIrqType type)
+int FGpioOpsSetIrqType(const FGpioOpsIndex pin, FGpioIrqType type)
 {
-	if (FALSE == gpio_init[pin.id])
+	FGpioPin *const pin_instance = FGpioOpsGetPinInstance(pin);
+
+	if (FALSE == gpio_init[pin.ctrl_id])
 		return FGPIO_OPS_NOT_INITED;
 
-	FGpioSetInterruptType(&gpio[pin.id], pin.index, type);
+	FGpioSetInterruptType(pin_instance, type);
 	return FGPIO_OPS_OK;
 }
 
@@ -350,19 +447,21 @@ int FGpioOpsSetIrqType(const FGpioOpsPin pin, FGpioIrqType type)
  * @name: FGpioOpsTriggerIrq
  * @msg: 通过输出 GPIO 引脚触发一次输入 GPIO 引脚的中断
  * @return {*}
- * @param {FGpioOpsPin} out_pin
- * @param {FGpioOpsPin} in_pin
+ * @param {FGpioOpsIndex} out_pin
+ * @param {FGpioOpsIndex} in_pin
  * @param {FGpioIrqType} type
  */
-int FGpioOpsTriggerIrq(const FGpioOpsPin out_pin, const FGpioOpsPin in_pin, FGpioIrqType type)
+int FGpioOpsTriggerIrq(const FGpioOpsIndex out_pin, const FGpioOpsIndex in_pin, FGpioIrqType type)
 {
+	FGpioPin *const out_pin_instance = FGpioOpsGetPinInstance(out_pin);
+	FGpioPin *const in_pin_instance = FGpioOpsGetPinInstance(in_pin);
 	int ret = FGPIO_OPS_OK;
 	int timeout = 1000;
 
 	if (FALSE == irq_setup)
 		return FGPIO_OPS_IRQ_NOT_SETUP;
 
-	if ((FALSE == gpio_init[out_pin.id]) || (FALSE == gpio_init[in_pin.id]))
+	if ((FALSE == gpio_init[out_pin.ctrl_id]) || (FALSE == gpio_init[in_pin.ctrl_id]))
 		return FGPIO_OPS_NOT_INITED;
 
 	irq_recv = FALSE;
@@ -370,8 +469,6 @@ int FGpioOpsTriggerIrq(const FGpioOpsPin out_pin, const FGpioOpsPin in_pin, FGpi
 	switch (type)
 	{
 	case FGPIO_IRQ_TYPE_EDGE_FALLING:
-		FGpioRegisterInterruptCB(&gpio[in_pin.id], in_pin.index.pin, FGpioOpsSetIrqStatus, &irq_recv, FALSE); /* register intr callback */
-
 		FGpioOpsSetPinVal(out_pin, 1);
 		fsleep_millisec(100);
 		
@@ -381,8 +478,6 @@ int FGpioOpsTriggerIrq(const FGpioOpsPin out_pin, const FGpioOpsPin in_pin, FGpi
 		FGpioOpsSetPinVal(out_pin, 0); /* 1 --> 0 create falling edge  */
 		break;
 	case FGPIO_IRQ_TYPE_EDGE_RISING:
-		FGpioRegisterInterruptCB(&gpio[in_pin.id], in_pin.index.pin, FGpioOpsSetIrqStatus, &irq_recv, FALSE); /* register intr callback */
-
 		FGpioOpsSetPinVal(out_pin, 0);
 		fsleep_millisec(100);
 		
@@ -392,8 +487,6 @@ int FGpioOpsTriggerIrq(const FGpioOpsPin out_pin, const FGpioOpsPin in_pin, FGpi
 		FGpioOpsSetPinVal(out_pin, 1); /* 1 --> 0 create rising edge  */	
 		break;
 	case FGPIO_IRQ_TYPE_LEVEL_LOW:
-		FGpioRegisterInterruptCB(&gpio[in_pin.id], in_pin.index.pin, FGpioOpsSetIrqStatus, &irq_recv, TRUE); /* register intr callback */
-
 		FGpioOpsSetPinVal(out_pin, 1);
 		fsleep_millisec(100);		
 
@@ -403,8 +496,6 @@ int FGpioOpsTriggerIrq(const FGpioOpsPin out_pin, const FGpioOpsPin in_pin, FGpi
 		FGpioOpsSetPinVal(out_pin, 0); /* in low-level */
 		break;
 	case FGPIO_IRQ_TYPE_LEVEL_HIGH:
-		FGpioRegisterInterruptCB(&gpio[in_pin.id], in_pin.index.pin, FGpioOpsSetIrqStatus, &irq_recv, TRUE); /* register intr callback */
-
 		FGpioOpsSetPinVal(out_pin, 0);
 		fsleep_millisec(100);
 		
@@ -426,6 +517,7 @@ int FGpioOpsTriggerIrq(const FGpioOpsPin out_pin, const FGpioOpsPin in_pin, FGpi
 	if (timeout <= 0)
 	{
 		FGPIO_ERROR("wait interrupt timeout !!!");
+		FGpioOpsDebug(out_pin.ctrl_id);
 		ret = FGPIO_OPS_TIMEOUT;
 	}
 
@@ -441,7 +533,7 @@ int FGpioOpsTriggerIrq(const FGpioOpsPin out_pin, const FGpioOpsPin in_pin, FGpi
  */
 int FGpioOpsInit(const u32 id)
 {
-	if (id >= F_GPIO_GROUP_NUM)
+	if (id >= FGPIO_NUM)
 	{
 		return FGPIO_OPS_INVALID_INPUT;
 	}
@@ -451,12 +543,13 @@ int FGpioOpsInit(const u32 id)
 		FGPIO_WARN("GPIO ctrl %d already inited !!!", id);
 	}
 
+	FGpio *const instance = &gpio[id];
 	FGpioConfig input_cfg = *FGpioLookupConfig(id);
 	FError err = FGPIO_SUCCESS;
-	FGpioDeInitialize(&gpio[id]);
-	memset(&gpio[id], 0, sizeof(gpio[id]));
+	FGpioDeInitialize(instance);
+	memset(instance, 0, sizeof(*instance));
 
-	err = FGpioCfgInitialize(&gpio[id], &input_cfg);
+	err = FGpioCfgInitialize(instance, &input_cfg);
 	if (FGPIO_SUCCESS != err)
 	{
 		return FGPIO_OPS_INIT_FAILED;
@@ -474,7 +567,7 @@ int FGpioOpsInit(const u32 id)
  */
 int FGpioOpsDeinit(const u32 id)
 {
-	if (id >= F_GPIO_GROUP_NUM)
+	if (id >= FGPIO_NUM)
 	{
 		return FGPIO_OPS_INVALID_INPUT;
 	}
@@ -494,5 +587,22 @@ int FGpioOpsErrorCode(void)
     printf("- [0x%lx] FGPIO_SUCCESS : success\r\n", FGPIO_SUCCESS);
 	printf("- [0x%lx] FGPIO_ERR_INVALID_PARA : invalid input parameters\r\n", FGPIO_ERR_INVALID_PARA);
 	printf("- [0x%lx] FGPIO_ERR_INVALID_STATE : invalid state\r\n", FGPIO_ERR_INVALID_STATE);
+	return FGPIO_OPS_OK;
+}
+
+int FGpioOpsDebug(const u32 id)
+{
+	if (id >= FGPIO_NUM)
+	{
+		return FGPIO_OPS_INVALID_INPUT;
+	}
+
+	if (FALSE == gpio_init[id])
+	{
+		FGPIO_ERROR("GPIO ctrl %d not init !!!", id);
+		return FGPIO_OPS_NOT_INITED;
+	}
+
+	FGpioDumpRegisters(gpio[id].config.base_addr);
 	return FGPIO_OPS_OK;
 }

@@ -25,9 +25,19 @@
 #include "ft_types.h"
 #include "fxmac_hw.h"
 #include "stdio.h"
-#include "f_printk.h"
+
+#include "ft_debug.h"
+
+
+#define FXMAC_DEBUG_TAG "FXMAC"
+#define FXMAC_PRINT_E(format, ...) FT_DEBUG_PRINT_E(FXMAC_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FXMAC_PRINT_I(format, ...) FT_DEBUG_PRINT_I(FXMAC_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FXMAC_PRINT_D(format, ...) FT_DEBUG_PRINT_D(FXMAC_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FXMAC_PRINT_W(format, ...) FT_DEBUG_PRINT_W(FXMAC_DEBUG_TAG, format, ##__VA_ARGS__)
+
 
 static void FXmacReset(FXmac *instance_p);
+extern FError FXmacSetTypeIdCheck(FXmac *instance_p, u32 id_check, u8 Index);
 
 /**
  * @name: FXmacSelectClk
@@ -36,12 +46,13 @@ static void FXmacReset(FXmac *instance_p);
  * @param {u32} speed interface speed
  * @return {*}
  */
-void FXmacSelectClk(FXmac *instance_p, u32 speed)
+void FXmacSelectClk(FXmac *instance_p )
 {
     u32 reg_value;
-
+    s32 set_speed = 0;
+    u32 speed = instance_p->config.speed;
     FASSERT(instance_p != NULL);
-    FASSERT((speed == FXMAC_SPEED_100) || (speed == FXMAC_SPEED_1000) || (speed == FXMAC_SPEED_2500) || (speed == FXMAC_SPEED_10000));
+    FASSERT((speed == FXMAC_SPEED_10) ||(speed == FXMAC_SPEED_100) || (speed == FXMAC_SPEED_1000) || (speed == FXMAC_SPEED_2500) || (speed == FXMAC_SPEED_10000));
 
     if ((instance_p->config.interface == FXMAC_PHY_INTERFACE_MODE_USXGMII) || (instance_p->config.interface == FXMAC_PHY_INTERFACE_MODE_XGMII))
     {
@@ -55,6 +66,7 @@ void FXmacSelectClk(FXmac *instance_p, u32 speed)
     }
     else if (instance_p->config.interface == FXMAC_PHY_INTERFACE_MODE_SGMII)
     {
+        FXMAC_PRINT_I("FXMAC_PHY_INTERFACE_MODE_SGMII init");
         if (speed == FXMAC_SPEED_2500)
         {
             FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_SRC_SEL_LN, 0);
@@ -74,7 +86,8 @@ void FXmacSelectClk(FXmac *instance_p, u32 speed)
         }
         else if (speed == FXMAC_SPEED_1000)
         {
-            FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_SRC_SEL_LN, 0);
+            FXMAC_PRINT_I("sgmii FXMAC_SPEED_1000 \r\n ");
+            FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_SRC_SEL_LN, 1);
             FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_DIV_SEL0_LN, 0x4);
             FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_DIV_SEL1_LN, 0x8);
             FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_PMA_XCVR_POWER_STATE, 0x1);
@@ -89,9 +102,8 @@ void FXmacSelectClk(FXmac *instance_p, u32 speed)
             FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_RX_CLK_SEL3_0, 0x0); /*0x1c78*/
             FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_RX_CLK_SEL4_0, 0x0); /*0x1c7c*/
         }
-        else if (speed == FXMAC_SPEED_100)
+        else if ((speed == FXMAC_SPEED_100) || (speed == FXMAC_SPEED_10))
         {
-            FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_SRC_SEL_LN, 0x0);
             FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_DIV_SEL0_LN, 0x4);
             FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_DIV_SEL1_LN, 0x8);
             FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_PMA_XCVR_POWER_STATE, 0x1);
@@ -109,6 +121,7 @@ void FXmacSelectClk(FXmac *instance_p, u32 speed)
     }
     else if (instance_p->config.interface == FXMAC_PHY_INTERFACE_MODE_RGMII)
     {
+        FXMAC_PRINT_I("FXMAC_PHY_INTERFACE_MODE_RGMII init");
         if (speed == FXMAC_SPEED_1000)
         {
             FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_MII_SELECT, 0x1);       /*0x1c18*/
@@ -127,7 +140,6 @@ void FXmacSelectClk(FXmac *instance_p, u32 speed)
         }
         else if (speed == FXMAC_SPEED_100)
         {
-            FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_MII_SELECT, 0x1);       /*0x1c18*/
             FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_SEL_MII_ON_RGMII, 0x0); /*0x1c1c*/
             FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_TX_CLK_SEL0, 0x0);      /*0x1c20*/
             FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_TX_CLK_SEL1, 0x1);      /*0x1c24*/
@@ -143,7 +155,6 @@ void FXmacSelectClk(FXmac *instance_p, u32 speed)
         }
         else
         {
-            FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_MII_SELECT, 0x1);       /*0x1c18*/
             FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_SEL_MII_ON_RGMII, 0x0); /*0x1c1c*/
             FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_TX_CLK_SEL0, 0x0);      /*0x1c20*/
             FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_TX_CLK_SEL1, 0x1);      /*0x1c24*/
@@ -163,18 +174,43 @@ void FXmacSelectClk(FXmac *instance_p, u32 speed)
         FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_RX_CLK_SEL5, 0x1); /*0x1c48*/
     }
 
+
+    switch(speed)
+    {
+        case FXMAC_SPEED_25000:
+            set_speed = 2;
+        break;
+        case FXMAC_SPEED_10000:
+            set_speed = 4;
+        break;
+        case FXMAC_SPEED_5000:
+            set_speed = 3;
+        break;
+        case FXMAC_SPEED_2500:
+            set_speed = 2;
+        break;
+        case FXMAC_SPEED_1000:
+            set_speed = 1;
+        break;
+        default:
+            set_speed = 0;
+        break;
+        }
     /*GEM_HSMAC(0x0050) provide rate to the external*/
     reg_value = FXMAC_READREG32(instance_p->config.base_address, FXMAC_GEM_HSMAC);
-    reg_value &= ~(((1 << FXMAC_GEM_HSMACSPEED_SIZE) - 1) << FXMAC_GEM_HSMACSPEED_OFFSET);
-    reg_value |= (((speed) & ((1 << FXMAC_GEM_HSMACSPEED_SIZE) - 1)) << FXMAC_GEM_HSMACSPEED_OFFSET);
+    reg_value &= ~FXMAC_GEM_HSMACSPEED_MASK;
+    reg_value |= (set_speed) &FXMAC_GEM_HSMACSPEED_MASK;
     FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_HSMAC, reg_value);
-}
 
+    reg_value = FXMAC_READREG32(instance_p->config.base_address, FXMAC_GEM_HSMAC);
+
+    FXMAC_PRINT_I("FXMAC_GEM_HSMAC is %x \r\n ", reg_value);
+}
 
 /**
  * Start the Ethernet controller as follows:
- *   - Enable transmitter if XTE_TRANSMIT_ENABLE_OPTION is set
- *   - Enable receiver if XTE_RECEIVER_ENABLE_OPTION is set
+ *   - Enable transmitter if FXMAC_TRANSMIT_ENABLE_OPTION is set
+ *   - Enable receiver if FXMAC_RECEIVER_ENABLE_OPTION is set
  *   - Start the SG DMA send and receive channels and enable the device
  *     interrupt
  *
@@ -200,6 +236,7 @@ void FXmacSelectClk(FXmac *instance_p, u32 speed)
 void FXmacStart(FXmac *instance_p)
 {
     u32 reg_val;
+    u32 reg = 0;
 
     /* Assert bad arguments and conditions */
     FASSERT(instance_p != NULL);
@@ -211,9 +248,7 @@ void FXmacStart(FXmac *instance_p)
      */
 
     FASSERT(instance_p->rx_bd_queue.bdring.base_bd_addr != 0);
-    FASSERT(instance_p->tx_bd_queue.bdring.base_bd_addr != 0);
 
-    u32 reg = 0;
     reg = FXMAC_READREG32(instance_p->config.base_address, FXMAC_RXQBASE_OFFSET);
     reg = FXMAC_READREG32(instance_p->config.base_address, FXMAC_TXQBASE_OFFSET);
 
@@ -248,8 +283,10 @@ void FXmacStart(FXmac *instance_p)
     /* Enable receiver if not already enabled */
     if ((instance_p->config.network_default_config & FXMAC_RECEIVER_ENABLE_OPTION) != 0x00000000U)
     {
+        
         reg_val = FXMAC_READREG32(instance_p->config.base_address,
                                   FXMAC_NWCTRL_OFFSET);
+        FXMAC_PRINT_I("endable receiver 0x%x \r\n ",reg_val);
         if ((!(reg_val & FXMAC_NWCTRL_RXEN_MASK)) == TRUE)
         {
             FXMAC_WRITEREG32(instance_p->config.base_address,
@@ -257,9 +294,12 @@ void FXmacStart(FXmac *instance_p)
                              reg_val | (u32)FXMAC_NWCTRL_RXEN_MASK);
         }
     }
-
-    FXMAC_INT_ENABLE(instance_p, (u32)0xffffffff);
-
+    FXMAC_PRINT_I("FXMAC_NWCTRL_OFFSET is 0x%x \r\n",FXMAC_READREG32(instance_p->config.base_address,
+                                  FXMAC_NWCTRL_OFFSET));
+    
+    /* Enable TX and RX interrupt */
+    FXMAC_INT_ENABLE(instance_p, FXMAC_IXR_LINKCHANGE_MASK|FXMAC_IXR_TX_ERR_MASK | FXMAC_IXR_RX_ERR_MASK | FXMAC_IXR_RXCOMPL_MASK | FXMAC_IXR_TXCOMPL_MASK); 
+    
     /* Mark as started */
     instance_p->is_started = FT_COMPONENT_IS_STARTED;
 
@@ -373,19 +413,22 @@ static u32 FXmacDmaWidth(FXmac *instance_p)
     }
 
     read_regs = FXMAC_READREG32(config_p->base_address, FXMAC_DESIGNCFG_DEBUG1_OFFSET);
-
+    
     switch ((read_regs & FXMAC_DESIGNCFG_DEBUG1_BUS_WIDTH_MASK) >> 25)
     {
     case 4:
+        FXMAC_PRINT_I("bus width is 128");
         return FXMAC_NWCFG_BUS_WIDTH_128_MASK;
     case 2:
+        FXMAC_PRINT_I("bus width is 64");
         return FXMAC_NWCFG_BUS_WIDTH_64_MASK;
     default:
+        FXMAC_PRINT_I("bus width is 32");
         return FXMAC_NWCFG_BUS_WIDTH_32_MASK;
     }
 }
 
-static u32 FXmacDmaReset(FXmac *instance_p)
+static void FXmacDmaReset(FXmac *instance_p)
 {
     u32 queue = 0;
     FXmacConfig *config_p;
@@ -494,17 +537,16 @@ static void FXmacReset(FXmac *instance_p)
     FXmacStop(instance_p);
 
     instance_p->moudle_id = (FXMAC_READREG32(instance_p->config.base_address, FXMAC_REVISION_REG_OFFSET) & FXMAC_IDENTIFICATION_MASK) >> 16;
-
+    FXMAC_PRINT_I("instance_p->moudle_id is %d \r\n",instance_p->moudle_id);
     instance_p->max_mtu_size = FXMAC_MTU;
     instance_p->max_frame_size = FXMAC_MTU + FXMAC_HDR_SIZE + FXMAC_TRL_SIZE;
 
     FXMAC_WRITEREG32(instance_p->config.base_address,
                      FXMAC_NWCTRL_OFFSET, 
-                     (FXMAC_NWCTRL_STATCLR_MASK) & (u32)(~FXMAC_NWCTRL_LOOPEN_MASK));
+                     ((FXMAC_NWCTRL_STATCLR_MASK) & (u32)(~FXMAC_NWCTRL_LOOPEN_MASK)) | FXMAC_NWCTRL_MDEN_MASK);
 
     write_reg = FXmacClkDivGet(instance_p); /* mdio clock division */
     write_reg |= FXmacDmaWidth(instance_p); /* 位宽 */
-    write_reg |= FXMAC_NWCFG_FCSREM_MASK;/* fcs remove */
 
     FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_NWCFG_OFFSET, write_reg);
 
@@ -529,17 +571,18 @@ static void FXmacReset(FXmac *instance_p)
     FXmacClearHash(instance_p);
 
     mac_addr[0] = 0x11;
-    mac_addr[0] = 0x22;
-    mac_addr[0] = 0x33;
-    mac_addr[0] = 0x44;
-    mac_addr[0] = 0x55;
-    mac_addr[0] = 0x66;
+    mac_addr[1] = 0x22;
+    mac_addr[2] = 0x33;
+    mac_addr[3] = 0x44;
+    mac_addr[4] = 0x55;
+    mac_addr[5] = 0x66;
 
+    /* set default mac address */
     for (i = 0U; i < 4U; i++)
     {
         (void)FXmacSetMacAddress(instance_p, mac_addr, i);
         (void)FXmacGetMacAddress(instance_p, mac_addr, i);
-        (void)FXmacSetTypeIdCheck(instance_p, 0x00000000U, i);
+        (void)FXmacSetTypeIdCheck(instance_p, 0x00000000U, i); 
     }
 
     /* clear all counters */
@@ -556,12 +599,16 @@ static void FXmacReset(FXmac *instance_p)
      * FXMAC_RECEIVER_ENABLE_OPTION are set.
      */
     FXmacSetOptions(instance_p, instance_p->config.network_default_config & ~((u32)FXMAC_TRANSMITTER_ENABLE_OPTION | (u32)FXMAC_RECEIVER_ENABLE_OPTION), 0);
-
     FXmacClearOptions(instance_p, ~instance_p->config.network_default_config, 0);
-    
 }
 
-static void FXmacInitInterface(FXmac *instance_p)
+/**
+ * @name: FXmacInitInterface
+ * @msg:  Initialize the MAC controller configuration based on the PHY interface type
+ * @note: 
+ * @param {FXmac} *instance_p is a pointer to the instance to be worked on.
+ */
+void FXmacInitInterface(FXmac *instance_p)
 {
     u32 config, control;
     FXmacConfig *config_p;
@@ -621,12 +668,13 @@ static void FXmacInitInterface(FXmac *instance_p)
     }
     else if (config_p->interface == FXMAC_PHY_INTERFACE_MODE_SGMII)
     {
-
+        FXMAC_PRINT_I("right place \r\n");
         config = FXMAC_READREG32(config_p->base_address, FXMAC_NWCFG_OFFSET);
         config |= FXMAC_NWCFG_PCSSEL_MASK | FXMAC_NWCFG_SGMII_MODE_ENABLE_MASK;
-
+        // config |= FXMAC_NWCFG_SGMII_MODE_ENABLE_MASK; // loop back mode must use this bit
+        
         config &= ~(FXMAC_NWCFG_100_MASK | FXMAC_NWCFG_FDEN_MASK);
-
+        
         if (instance_p->moudle_id >= 2)
         {
             config &= ~FXMAC_NWCFG_1000_MASK;
@@ -647,11 +695,19 @@ static void FXmacInitInterface(FXmac *instance_p)
         }
 
         FXMAC_WRITEREG32(config_p->base_address, FXMAC_NWCFG_OFFSET, config);
+        
+        FXMAC_PRINT_I("FXMAC_NWCFG_OFFSET is %x \r\n", FXMAC_READREG32(config_p->base_address, FXMAC_NWCFG_OFFSET));
 
         if (config_p->speed == FXMAC_SPEED_2500)
         {
             control = FXMAC_READREG32(config_p->base_address, FXMAC_NWCTRL_OFFSET);
             control |= FXMAC_NWCTRL_TWO_PT_FIVE_GIG_MASK;
+            FXMAC_WRITEREG32(config_p->base_address, FXMAC_NWCTRL_OFFSET, control);
+        }
+        else
+        {
+            control = FXMAC_READREG32(config_p->base_address, FXMAC_NWCTRL_OFFSET);
+            control &= ~FXMAC_NWCTRL_TWO_PT_FIVE_GIG_MASK;
             FXMAC_WRITEREG32(config_p->base_address, FXMAC_NWCTRL_OFFSET, control);
         }
 
@@ -663,18 +719,23 @@ static void FXmacInitInterface(FXmac *instance_p)
         {
             control = FXMAC_READREG32(config_p->base_address, FXMAC_PCS_CONTROL_OFFSET);
             control |= FXMAC_PCS_CONTROL_ENABLE_AUTO_NEG;
-            FXMAC_WRITEREG32(config_p->base_address, FXMAC_NWCFG_OFFSET, control);
+            FXMAC_WRITEREG32(config_p->base_address, FXMAC_PCS_CONTROL_OFFSET, control);
         }
         else
         {
             control = FXMAC_READREG32(config_p->base_address, FXMAC_PCS_CONTROL_OFFSET);
             control &= ~FXMAC_PCS_CONTROL_ENABLE_AUTO_NEG;
-            FXMAC_WRITEREG32(config_p->base_address, FXMAC_NWCFG_OFFSET, control);
+            FXMAC_WRITEREG32(config_p->base_address, FXMAC_PCS_CONTROL_OFFSET, control);
         }
+
+        FXMAC_PRINT_I("FXMAC_NWCFG_OFFSET is %x \r\n", FXMAC_READREG32(config_p->base_address, FXMAC_NWCFG_OFFSET));
+
     }
     else
     {
         config = FXMAC_READREG32(config_p->base_address, FXMAC_NWCFG_OFFSET);
+
+        FXMAC_PRINT_I("select rgmii teset \r\n");
 
         config &= ~FXMAC_NWCFG_PCSSEL_MASK;
         config &= ~(FXMAC_NWCFG_100_MASK | FXMAC_NWCFG_FDEN_MASK);
@@ -698,6 +759,11 @@ static void FXmacInitInterface(FXmac *instance_p)
             config |= FXMAC_NWCFG_1000_MASK;
         }
 
+        if(config_p->duplex)
+        {
+            config |= FXMAC_NWCFG_FDEN_MASK;
+        }
+
         FXMAC_WRITEREG32(config_p->base_address, FXMAC_NWCFG_OFFSET, config);
 
         control = FXMAC_READREG32(config_p->base_address, FXMAC_NWCTRL_OFFSET);
@@ -706,20 +772,48 @@ static void FXmacInitInterface(FXmac *instance_p)
     }
 }
 
+
+static void FXmacIrqStubHandler(void)
+{
+    FASSERT_MSG(0,"Please register the interrupt callback function");
+}
+
+/**
+ * @name: FXmacCfgInitialize 
+ * @msg:  Initialize a specific fxmac instance/driver.
+ * @note: 
+ * @param {FXmac} *instance_p  is a pointer to the instance to be worked on.
+ * @param {FXmacConfig} *config_p is the device configuration structure containing required
+*        hardware build data.
+ * @return {FT_SUCCESS} if initialization was successful
+ */
 FError FXmacCfgInitialize(FXmac *instance_p, const FXmacConfig *config_p)
 {
     /* Verify arguments */
     FASSERT(instance_p != NULL);
     FASSERT(config_p != NULL);
-
+    
     instance_p->config = *config_p;
-
+    instance_p->link_status = FXMAC_LINKDOWN;
     /* Reset the hardware and set default options */
     instance_p->is_ready = FT_COMPONENT_IS_READY;
     FXmacReset(instance_p);
-    FXmacInitInterface(instance_p);
-    
 
+    instance_p->send_irq_handler = (FXmacIrqHandler)FXmacIrqStubHandler;
+    instance_p->send_args = NULL;
+
+    instance_p->recv_irq_handler = (FXmacIrqHandler)FXmacIrqStubHandler;
+    instance_p->recv_args = NULL;
+
+    instance_p->error_irq_handler = (FXmacErrorIrqHandler)FXmacIrqStubHandler;
+    instance_p->error_args = NULL;
+
+    instance_p->link_change_handler = (FXmacIrqHandler)FXmacIrqStubHandler;
+    instance_p->link_change_args = NULL;
+
+    instance_p->restart_handler = (FXmacIrqHandler)FXmacIrqStubHandler;
+    instance_p->restart_args = NULL;
+    
     return FT_SUCCESS;
 }
 

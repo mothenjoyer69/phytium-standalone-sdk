@@ -90,7 +90,6 @@ typedef struct
 {
     FSpimConfig         config;      /* Current active configs */
     u32                 is_ready;    /* Device is initialized and ready */
-    boolean             is_busy;     /* Device is busy */
     u32                 length;      /* Data length in transfer */
     const void          *tx_buff;    /* Tx buffer beg */
     void                *rx_buff;    /* Rx buffer beg */
@@ -362,32 +361,6 @@ Return:
 
 无
 
-#### FSpimSetOptions
-
-- 设置FSPIM驱动的配置选项
-
-```c
-FError FSpimSetOptions(FSpim *instance_p, u32 options, void *data, size_t data_sz);
-```
-
-Note:
-
-- 使用此函数前需要确保FSPIM驱动初始化成功
-
-Input:
-
-- FSpim *instance_p, FSPIM驱动控制数据
-
-- u32 options, 配置选项，参考FSPIM_NUM_OF_SET_OPTIONS
-
-- void *data, 配置参数
-
-- size_t data_sz, 配置参数的字节数
-
-Return:
-
-- FError, 驱动初始化的错误码信息，FSPIM_SUCCESS 表示设置成功，其它返回值表示失败
-
 #### FSpimErrorToMessage
 
 - 获取FSPIM驱动错误码 
@@ -407,3 +380,24 @@ Input:
 Return:
 
 const char *, FSPIM模块错误码对应的信息
+
+#### FSpimSetChipSelection
+
+- 获取FSPIM驱动错误码 
+
+```c
+void FSpimSetChipSelection(FSpim *instance_p, boolean on);
+```
+
+Note:
+
+无
+
+Input:
+
+- {FSpim} *instance_p, 驱动控制数据
+- {boolean} on, TRUE: 片选打开, FALSE: 片选关闭
+
+Return:
+
+- 无

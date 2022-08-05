@@ -36,6 +36,7 @@ extern "C"
 typedef enum
 {
     FSPIFFS_PORT_TO_FSPIM = 0,
+    FSPIFFS_PORT_TO_FQSPI = 1,
 } FSpiffsPortType;
 
 enum

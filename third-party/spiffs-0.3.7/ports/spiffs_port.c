@@ -30,6 +30,9 @@
 #ifdef CONFIG_SPIFFS_ON_FSPIM_SFUD
 #include "fspim_spiffs_port.h"
 #endif
+#ifdef CONFIG_SPIFFS_ON_FQSPI_SFUD
+#include "fqspi_spiffs_port.h"
+#endif
 /************************** Constant Definitions *****************************/
 
 /**************************** Type Definitions *******************************/
@@ -45,6 +48,10 @@ int FSpiffsInitialize(FSpiffs *const instance, FSpiffsPortType type)
     FASSERT(FSPIFFS_PORT_TO_FSPIM == type);
     return FSpiffsSpimInitialize(instance);
 #endif
+#ifdef CONFIG_SPIFFS_ON_FQSPI_SFUD
+    FASSERT(FSPIFFS_PORT_TO_FQSPI == type);
+    return FSpiffsQspiInitialize(instance);
+#endif
 }
 
 void FSpiffsDeInitialize(FSpiffs *const instance)
@@ -53,11 +60,17 @@ void FSpiffsDeInitialize(FSpiffs *const instance)
     FSpiffsSpimDeInitialize(instance);
     return;
 #endif
+#ifdef CONFIG_SPIFFS_ON_FQSPI_SFUD
+    return FSpiffsQspiDeInitialize(instance);
+#endif
 }
 
 const spiffs_config *FSpiffsGetDefaultConfig(void)
 {
 #ifdef CONFIG_SPIFFS_ON_FSPIM_SFUD
     return FSpiffsSpimGetDefaultConfig();
+#endif
+#ifdef CONFIG_SPIFFS_ON_FQSPI_SFUD
+    return FSpiffsQspiGetDefaultConfig();
 #endif
 }

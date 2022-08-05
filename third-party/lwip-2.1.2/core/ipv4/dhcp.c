@@ -449,7 +449,7 @@ dhcp_select(struct netif *netif)
 void dhcp_coarse_tmr(void)
 {
   struct netif *netif;
-  LWIP_DEBUGF(DHCP_DEBUG | LWIP_DBG_TRACE, ("dhcp_coarse_tmr()\n"));
+  // LWIP_DEBUGF(DHCP_DEBUG | LWIP_DBG_TRACE, ("dhcp_coarse_tmr()\n"));
   /* iterate through all network interfaces */
   NETIF_FOREACH(netif)
   {

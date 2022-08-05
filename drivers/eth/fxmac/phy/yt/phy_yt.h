@@ -34,8 +34,10 @@ extern "C"
 
 #define FETH_PHY_ERR_READ FT_MAKE_ERRCODE(ErrModBsp, ErrEthPhy, 0x1u)
 
-    FError PhyYtSetLoopBack(void *instance_p, EthPhyWrite write_p, EthPhyRead read_p);
-
+    FError PhyYtSetLoopBack(void *instance_p,u32 phy_addr, EthPhyWrite write_p, EthPhyRead read_p);
+    FError PhyYtCheckConnectStatus(void *instance_p,u32 phy_addr, EthPhyWrite write_p, EthPhyRead read_p);
+    FError PhyChangeModeToSds(void *instance_p, u32 phy_addr, EthPhyWrite write_p, EthPhyRead read_p);
+    FError PhyChangeModeToSgmii(void *instance_p, u32 phy_addr, EthPhyWrite write_p, EthPhyRead read_p);
 #ifdef __cplusplus
 }
 #endif

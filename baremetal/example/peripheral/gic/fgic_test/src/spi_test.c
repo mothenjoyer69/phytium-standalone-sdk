@@ -181,7 +181,8 @@ FError FGicSpiTest(FPl011 *uart_p)
 	/* Use local loopback mode. */
 	FPl011SetOperMode(uart_p, FPL011_OPER_MODE_LOCAL_LOOP);
 
-    for (i = 0; i < TEST_BUFFER_SIZE; i++) {
+    for (i = 0; i < TEST_BUFFER_SIZE; i++) 
+    {
 		send_buffer[i] = (i % 26) + 'A';
 		recv_buffer[i] = 0;
 	}

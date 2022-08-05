@@ -43,6 +43,7 @@
 /* CONFIG_USE_CAN is not set */
 /* CONFIG_USE_I2C is not set */
 /* CONFIG_USE_TIMER is not set */
+/* CONFIG_USE_MIO is not set */
 /* CONFIG_USE_SDMMC is not set */
 /* CONFIG_USE_PCIE is not set */
 /* CONFIG_USE_WDT is not set */

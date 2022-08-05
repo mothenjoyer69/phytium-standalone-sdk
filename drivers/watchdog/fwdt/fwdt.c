@@ -12,7 +12,7 @@
  *  
  * FilePath: fwdt.c
  * Date: 2022-02-10 14:53:42
- * LastEditTime: 2022-06-17 18:10:09
+ * LastEditTime: 2022-07-15 17:05:09
  * Description:  This files is for wdt ctrl function implementation. 
  * Users can operate as a single stage watchdog or a two stages watchdog. 
  * In the single stage mode, when the timeout is reached, your system will 
@@ -36,17 +36,18 @@
  * Note: Since this watchdog timer has two stages, and each stage is determined
  * by WOR, in the single stage mode, the timeout is (WOR * 2); in the two
  * stages mode, the timeout is WOR.
- *
+ * This driver use two stages mode, when WS0=1, it can Raise the timeout interrupt. 
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  * 1.0   Wangxiaodong   2021/8/25   init
  * 1.1   Wangxiaodong   2021/11/5   restruct
+ * 1.2   Wangxiaodong   2022/7/20   add some functions
  */
 
 #include <string.h>
-#include <generic_timer.h>
+#include "generic_timer.h"
 #include <kernel.h>
 #include "parameters.h"
 #include "ft_types.h"
@@ -60,9 +61,6 @@
 #define FWDT_WARN(format, ...)   FT_DEBUG_PRINT_W(FWDT_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FWDT_INFO(format, ...) FT_DEBUG_PRINT_I(FWDT_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FWDT_DEBUG(format, ...) FT_DEBUG_PRINT_D(FWDT_DEBUG_TAG, format, ##__VA_ARGS__)
-
-/* max timeout = 0xFFFFFFFF/ WDT_CLK = 89 */
-#define FWDT_MAX_TIMEOUT 89
 
 /**
  * @name: FWdtCfgInitialize
@@ -133,15 +131,44 @@ FError FWdtSetTimeout(FWdtCtrl *pctrl, u32 timeout)
     }
     if (timeout > FWDT_MAX_TIMEOUT)
     {
-        FWDT_ERROR("timeout value is invalid, default 1s.");
+        FWDT_ERROR("timeout value is invalid");
         return FWDT_ERR_INVAL_PARM;
     }
     uintptr base_addr = pctrl->config.control_base_addr;
 
-    FWDT_WRITE_REG32(base_addr, FWDT_GWDT_WOR, (u32)(WDT_CLK*timeout));
+    FWDT_WRITE_REG32(base_addr, FWDT_GWDT_WOR, (u32)(FWDT_CLK*timeout));
 
-    pctrl->is_ready = FT_COMPONENT_IS_READY;
     return FWDT_SUCCESS;
+}
+
+/**
+ * @name: WdtGetTimeleft
+ * @msg: Get Timeout countdown, in seconds
+ * @param {FWdtCtrl} *pctrl, pointer to a WdtCtrl structure that contains
+ *                the configuration information for the specified wdt module.
+ * @return {u32} Timeout countdown, in seconds
+ */
+u32 FWdtGetTimeleft(FWdtCtrl *pctrl)
+{
+    FASSERT(pctrl != NULL);
+    u64 timeleft = 0;
+    uintptr base_addr = pctrl->config.control_base_addr;
+    
+    /* if the ws0 bit of register WCS is zero，indicates that there is one more timeout opportunity */
+    if(!(FWdtReadWCS(base_addr) & FWDT_GWDT_WCS_WS0))
+        timeleft += FWdtReadWOR(base_addr);
+
+    u32 wcvh = (u32)FWdtReadWCVH(base_addr);
+    u32 wcvl = (u32)FWdtReadWCVL(base_addr);
+    u64 wcv = (((u64)wcvh<<32) | wcvl);
+
+    timeleft += (wcv - GenericTimerRead());
+
+    // f_printk("------wcvh=%llx, wcvl=%llx, wcv=%llx, timeleft=%llx\n", wcvh, wcvl, wcv, timeleft);
+    
+    do_div(timeleft, FWDT_CLK);
+    
+    return (u32)timeleft;
 }
 
 /**

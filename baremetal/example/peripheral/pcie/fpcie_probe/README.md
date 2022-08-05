@@ -6,7 +6,7 @@
 
 本司D2000、FT2000/4 4 内置两个 PCIE 单元（PCI-E Unit，PEU），分别为 PEU0 和 PEU1。PCIE 接口支持 PCIE 3.0 规范。
 
-本例程主要展示本司D2000、FT2000/4芯片PCIE 枚举功能与bar空间获取功能。
+本例程主要展示本司D2000、FT2000/4 、E2000D 芯片PCIE 枚举功能与bar空间获取功能。
 
 
 
@@ -18,8 +18,8 @@
 
 ><font size="1">哪些硬件平台是支持的，需要哪些外设，例程与开发板哪些IO口相关等（建议附录开发板照片，展示哪些IO口被引出）</font><br />
 
-本例程在FT2000/4和D2000平台测试通过，您可以参考以下方法配置本例程所需要的硬件和软件环境，
-- FT2000/4或D2000开发板
+本例程在FT2000/4和D2000 、E2000D平台测试通过，您可以参考以下方法配置本例程所需要的硬件和软件环境，
+- FT2000/4或D2000、E2000开发板
 - 为了展示PCIE功能，使用Marvell 88SE9215芯片通过PCIE接口转接Sata，外接Sata硬盘
 
 ### 2.2 SDK配置方法
@@ -38,9 +38,11 @@
     5. make load_d2000_aarch32  将预设32bit d2000 下的配置加载至工程中
     6. make load_ft2004_aarch64  将预设64bit ft2004 下的配置加载至工程中
     7. make load_ft2004_aarch32  将预设32bit ft2004 下的配置加载至工程中
-    8. make menuconfig   配置目录下的参数变量
-    9. make build_all    编译目录下的项目工程
-    10. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
+    8. make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
+    9. make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
+    10. make menuconfig   配置目录下的参数变量
+    11. make build_all    编译目录下的项目工程
+    12. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
 
 - 具体使用方法为：
     - 在当前目录下
@@ -85,8 +87,6 @@ bootelf -p 0x90100000
 
 ### 2.4.1 查看pcie命令
 
-- 将sata转接板插入PEU0-X1的PCIE插槽,输入以下命令
-
 ```
 $ pcie
 ```
@@ -102,14 +102,32 @@ $ pcie probe
 
 ![probe](./fig/pcie_probe.png)
 
-
-### 2.4.3 获取pcie bus上对应的bar 地址空间
+### 2.4.3 读pci标准头的数据
 
 ```
-pcie getbar 2 1b4b 9215 5
+pcie header b.d.f
 ```
 
-![read_write_1](./fig/bar_address.png)
+![probe](./fig/pcie_header.png)
+
+### 2.4.4 读b.d.f对应的pcie function的能力信息
+
+```
+pcie capablility b.d.f
+
+```
+### 2.4.5 读出b.d.f对应的pcie function配置空间offset=address开始count长度的数据，数据打印以[.b, .w, .l]为单位
+	
+```
+pcie display[.b, .w, .l] b.d.f [address] [count]
+
+```
+### 2.4.6 写b.d.f对应的pcie function的配置空间offset=address的数据，写入值为value，数据以[.b, .w, .l]为单位
+		
+```
+pcie write[.b, .w, .l] b.d.f address value
+	
+```
 
 
 ## 3. 如何解决问题

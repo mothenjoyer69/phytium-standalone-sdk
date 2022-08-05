@@ -25,18 +25,27 @@
 #include "ethernetif_queue.h"
 #include "f_printk.h"
 
+#include "ft_debug.h"
+
+#define FXMAC_LWIP_QUEUE_DEBUG_TAG "FXMAC_LWIP_QUEUE"
+#define FXMAC_LWIP_QUEUE_PRINT_E(format, ...) FT_DEBUG_PRINT_E(FXMAC_LWIP_QUEUE_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FXMAC_LWIP_QUEUE_PRINT_I(format, ...) FT_DEBUG_PRINT_I(FXMAC_LWIP_QUEUE_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FXMAC_LWIP_QUEUE_PRINT_D(format, ...) FT_DEBUG_PRINT_D(FXMAC_LWIP_QUEUE_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FXMAC_LWIP_QUEUE_PRINT_W(format, ...) FT_DEBUG_PRINT_W(FXMAC_LWIP_QUEUE_DEBUG_TAG, format, ##__VA_ARGS__)
+
+
 #define NUM_QUEUES	2
 
-pq_queue_t pq_queue[NUM_QUEUES];
+static PqQueue pq_queue[NUM_QUEUES];
 
-pq_queue_t *xmac_pq_create_queue()
+PqQueue *FXmacPqCreateQueue()
 {
 	static int i;
-	pq_queue_t *q = NULL;
+	PqQueue *q = NULL;
 
 	if (i >= NUM_QUEUES) 
 	{
-		f_printk("ERR: Max Queues allocated\n\r");
+		FXMAC_LWIP_QUEUE_PRINT_E("ERR: Max Queues allocated\n\r");
 		return q;
 	}
 
@@ -50,7 +59,7 @@ pq_queue_t *xmac_pq_create_queue()
 	return q;
 }
 
-int xmac_pq_enqueue(pq_queue_t *q, void *p)
+int FXmacPqEnqueue(PqQueue *q, void *p)
 {
 	if (q->len == PQ_QUEUE_SIZE)
 		return -1;
@@ -62,7 +71,7 @@ int xmac_pq_enqueue(pq_queue_t *q, void *p)
 	return 0;
 }
 
-void* xmac_pq_dequeue(pq_queue_t *q)
+void* FXmacPqDequeue(PqQueue *q)
 {
 	int ptail;
 
@@ -76,7 +85,7 @@ void* xmac_pq_dequeue(pq_queue_t *q)
 	return q->data[ptail];
 }
 
-int xmac_pq_qlength(pq_queue_t *q)
+int FXmacPqQlength(PqQueue *q)
 {
 	return q->len;
 }

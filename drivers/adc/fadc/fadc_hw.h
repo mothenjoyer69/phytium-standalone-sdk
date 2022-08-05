@@ -32,7 +32,6 @@ extern "C"
 #include "ft_types.h"
 #include "ft_io.h"
 
-
 /* Generic ADC register definitions */
 
 /* FADC register */
@@ -47,24 +46,24 @@ extern "C"
 #define FADC_FINISH_CNT_REG_OFFSET(x)		(0x58+(x)*4)
 #define FADC_HIS_LIMIT_REG_OFFSET(x)		(0x78+(x)*4)
 
-#define FADC_CTRL_REG_PD_EN			    BIT(31)
+#define FADC_CTRL_REG_PD_EN			        BIT(31)
 #define FADC_CTRL_REG_FIX_CHANNEL_NUM_MASK	GENMASK(18, 16)
 #define FADC_CTRL_REG_FIX_CHANNEL_NUM(x)	((x)<<16)
 #define FADC_CTRL_REG_CLK_DIV(x)			((x)<<12)
-#define FADC_CTRL_REG_CLK_DIV_MASK		GENMASK(15, 12)
-#define FADC_CTRL_REG_CHANNEL_EN(x)      BIT((x)+4)
-#define FADC_CTRL_REG_FIX_CHANNEL        BIT(3)
-#define FADC_CTRL_REG_SINGLE_CONVERT_EN  BIT(2)
-#define FADC_CTRL_REG_SINGLE_CONVERT     BIT(1)
-#define FADC_CTRL_REG_SOC_EN             BIT(0)
+#define FADC_CTRL_REG_CLK_DIV_MASK		    GENMASK(15, 12)
+#define FADC_CTRL_REG_CHANNEL_EN(x)         BIT((x)+4)
+#define FADC_CTRL_REG_FIX_CHANNEL           BIT(3)
+#define FADC_CTRL_REG_SINGLE_CONVERT_EN     BIT(2)
+#define FADC_CTRL_REG_SINGLE_CONVERT        BIT(1)
+#define FADC_CTRL_REG_SOC_EN                BIT(0)
 
-#define FADC_STATE_REG_B_STA(x)            ((x)<<8)
-#define FADC_STATE_REG_EOC_STA             BIT(7)
-#define FADC_STATE_REG_S_STA(x)            ((x)<<4)
-#define FADC_STATE_REG_SOC_STA             BIT(3)
-#define FADC_STATE_REG_ERR_STA             BIT(2)
-#define FADC_STATE_REG_COV_FINISH_STA      BIT(1)
-#define FADC_STATE_REG_CTL_BUSY_STA        BIT(0)
+#define FADC_STATE_REG_B_STA(x)             ((x)<<8)
+#define FADC_STATE_REG_EOC_STA              BIT(7)
+#define FADC_STATE_REG_S_STA(x)             ((x)<<4)
+#define FADC_STATE_REG_SOC_STA              BIT(3)
+#define FADC_STATE_REG_ERR_STA              BIT(2)
+#define FADC_STATE_REG_COV_FINISH_STA       BIT(1)
+#define FADC_STATE_REG_CTL_BUSY_STA         BIT(0)
 
 #define FADC_LEVEL_REG_HIGH_LEVEL(x)		((x)<<16)
 #define FADC_LEVEL_REG_LOW_LEVEL(x)		    ((x)<<0)
@@ -74,18 +73,18 @@ extern "C"
 #define FADC_INTRMASK_REG_DLIMIT_MASK(x)    BIT((x)*2+8)
 #define FADC_INTRMASK_REG_COVFIN_MASK(x)    BIT((x))
 
-#define FADC_INTR_REG_ERR             BIT(24)
-#define FADC_INTR_REG_ULIMIT(x)       BIT((x)*2+9)
-#define FADC_INTR_REG_DLIMIT(x)       BIT((x)*2+8)
-#define FADC_INTR_REG_COVFIN(x)       BIT((x))
-#define FADC_INTR_REG_COVFIN_MASK     GENMASK(7, 0)
-#define FADC_INTR_REG_LIMIT_MASK      GENMASK(23, 8)
+#define FADC_INTR_REG_ERR               BIT(24)
+#define FADC_INTR_REG_ULIMIT(x)         BIT((x)*2+9)
+#define FADC_INTR_REG_DLIMIT(x)         BIT((x)*2+8)
+#define FADC_INTR_REG_COVFIN(x)         BIT((x))
+#define FADC_INTR_REG_COVFIN_MASK       GENMASK(7, 0)
+#define FADC_INTR_REG_LIMIT_MASK        GENMASK(23, 8)
 
 /* convert result range */
-#define FADC_COV_RESULT_REG_MASK      GENMASK(9, 0)
+#define FADC_COV_RESULT_REG_MASK        GENMASK(9, 0)
 
-#define FADC_HIS_LIMIT_REG_UMASK    GENMASK(25, 16)
-#define FADC_HIS_LIMIT_REG_DMASK    GENMASK(9, 0)
+#define FADC_HIS_LIMIT_REG_UMASK        GENMASK(25, 16)
+#define FADC_HIS_LIMIT_REG_DMASK        GENMASK(9, 0)
 
 /***************** Macros (Inline Functions) Definitions *********************/
 

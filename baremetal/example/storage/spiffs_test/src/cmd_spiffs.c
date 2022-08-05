@@ -149,7 +149,7 @@ static int SpiffsCmdEntry(int argc, char *argv[])
     else if (!strcmp(argv[1], "read"))
     {
         const char *file_name = "test.txt";
-        if (argc > 3)
+        if (argc >= 3)
         {
             file_name = argv[2];
         }

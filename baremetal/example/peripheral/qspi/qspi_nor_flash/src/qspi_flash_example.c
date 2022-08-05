@@ -28,17 +28,14 @@
 #include "ft_types.h"
 #include "generic_timer.h"
 #include "parameters.h"
+#include "fpinctrl.h"
 #include "fqspi_flash.h"
 #include "fqspi.h"
 #include "fsleep.h"
 #include "f_printk.h"
 
 #define SR1NV_WIP_D       BIT(0)
-#define SR1NV_WEL_D       BIT(1)
 #define SR1NV_BP_NV       GENMASK(4, 2) 
-#define SR1NV_E_ERR_D     BIT(5) 
-#define SR1NV_P_ERR_D     BIT(6)
-#define SR1NV_SRWD_NV     BIT(7)
 
 #define DAT_LENGTH  (128)
 static u8 rd_buf[DAT_LENGTH];
@@ -48,14 +45,19 @@ static FQspiCtrl ctrl;
 
 u32 FQspiInit(void)
 {
-    u32 id = QSPI_INSTANCE;
+    u32 qspi_id = FQSPI_INSTANCE_0;
     u32 ret = FQSPI_SUCCESS;
+
+#if defined(CONFIG_TARGET_E2000)
+    FIOPadSetQspiMux(qspi_id, FQSPI_CS_0);
+    FIOPadSetQspiMux(qspi_id, FQSPI_CS_1);
+#endif
 
     GenericTimerStart();
 
     FQspiDeInitialize(&ctrl);
 
-    FQspiConfig pconfig = *FQspiLookupConfig(id);
+    FQspiConfig pconfig = *FQspiLookupConfig(qspi_id);
 
     /* norflash init, include reset and read flash_size */
     ret = FQspiCfgInitialize(&ctrl, &pconfig);
@@ -70,6 +72,67 @@ u32 FQspiInit(void)
     return ret;
 }
 
+u32 NorFlashPortWrite(u32 flash_addr, char *strs[])
+{
+    FQspiCtrl *pctrl = &ctrl;
+
+    u32 ret = FQSPI_SUCCESS;
+
+    u8 wr_buf[DAT_LENGTH] = {0};
+    
+    if ((NULL == strs[0]) || (0 == strlen(strs[0])))
+    {
+        return FQSPI_INVAL_PARAM;
+    }
+    u8 len = strlen(strs[0]) + 1;
+    memcpy(wr_buf, strs[0], len);
+
+    printf("qspi write len: %d\n", len);
+
+    ret = FQspiFlashErase(pctrl, FQSPI_FLASH_CMD_SE/*FQSPI_FLASH_CMD_4SE*/, flash_addr);
+    if (FQSPI_SUCCESS != ret)
+    {
+        printf("failed to erase mem, test result 0x%x\r\n", ret);
+        return ret;
+    }
+
+    /* write norflash data */
+    ret = FQspiFlashPortWriteData(pctrl, FQSPI_FLASH_CMD_PP, flash_addr, wr_buf, len);
+    if (FQSPI_SUCCESS != ret)
+    {
+        printf("failed to write mem, test result 0x%x\r\n", ret);
+        return ret;
+    }
+    
+    return ret;
+}
+
+u32 NorFlashPortRead(u32 offset, u8 len)
+{
+    FQspiCtrl *pctrl = &ctrl;
+
+    if(len > DAT_LENGTH)
+        return FQSPI_INVAL_PARAM;
+
+    u8 buf[DAT_LENGTH] = {0};
+    u32 ret = FQSPI_SUCCESS;
+
+    printf("qspi cmd read data, len: %d\n", len);
+
+    /* read id to flash_id */
+    ret = FQspiFlashPortReadData(pctrl, FQSPI_FLASH_CMD_READ, offset, buf, len);
+    if (FQSPI_SUCCESS != ret)
+    {
+        printf("failed, test result 0x%x\r\n", ret);
+        return ret;
+    }
+
+    FtDumpHexByte(buf, len);
+
+    return ret;
+}
+
+
 u32 NorFlashReadID(void)
 {
     FQspiCtrl *pctrl = &ctrl;
@@ -80,44 +143,18 @@ u32 NorFlashReadID(void)
 
     /* read id to flash_id */
     ret = FQspiFlashSpecialInstruction(pctrl, FQSPI_FLASH_CMD_RDID, (u8 *)&flash_id, sizeof(flash_id));
-    
     if (FQSPI_SUCCESS != ret)
     {
         printf("failed, test result 0x%x\r\n", ret);
         return ret;
     }
 
-    printf("Manufacturer ID: 0x%x\r\n", flash_id.manufacturer_id);
-    if ((0x02 == flash_id.device_id_msb) && (0x19 == flash_id.device_id_lsb))
-    {
-        printf("Capcity: 256Mb\r\n");
-    }
-    else if ((0x20 == flash_id.device_id_msb) && (0x18 == flash_id.device_id_lsb))
-    {
-        printf("Capcity: 128Mb\r\n");
-    }
-    else
-    {
-        printf("Capcity: Unkonwn\r\n");
-    }
-
-    printf("ID-CFI Length: 0x%x\r\n", flash_id.id_cfi_length);
-
-    if (0x00 == flash_id.sector_size)
-    {
-        printf("Sector: 256KB\r\n");
-    }
-    else if (0x01 == flash_id.sector_size)
-    {
-        printf("Sector: 64KB\r\n");
-    }
-    else
-    {
-        printf("Sector: Unkonwn\r\n");
-    }
-
-    printf("Family Id: 0x%x\r\n", flash_id.family_id);
-
+    printf("flash_id manufacturer_id=%#x\r\n", flash_id.manufacturer_id);
+    printf("flash_id device_id_msb  =%#x\r\n", flash_id.device_id_msb);
+    printf("flash_id device_id_lsb  =%#x\r\n", flash_id.device_id_lsb);
+    printf("flash_id id_cfi_length  =%#x\r\n", flash_id.id_cfi_length);
+    printf("flash_id sector_size    =%#x\r\n", flash_id.sector_size);
+    printf("flash_id family_id      =%#x\r\n", flash_id.family_id);
     return ret;
 }
 
@@ -128,7 +165,6 @@ u32 NorFlashReadSfdp(u32 offset)
     u32 ret = FQSPI_SUCCESS;
 
     /* read id to flash_id */
-    printf("sizeof(sfdp)=%d\n", sizeof(sfdp));
     ret = FQspiFlashReadSfdp(pctrl, offset, sfdp, sizeof(sfdp));
 
     if (FQSPI_SUCCESS != ret)
@@ -142,31 +178,6 @@ u32 NorFlashReadSfdp(u32 offset)
         printf("sfdp[%d]=%#x\n", i, sfdp[i]);
     }
 
-    return ret;
-}
-
-u32 NorFlashReadStatusRegister(void)
-{
-    FQspiCtrl *pctrl = &ctrl;
-    u32 ret = FQSPI_SUCCESS;
-    u8 sr1_nv = 0;
-
-    u8 rdcr = 0; 
-    u8 sr2 = 0;
-    
-    /* read Status Register 1 data to sr1_nv */
-    ret = FQspiFlashSpecialInstruction(pctrl, FQSPI_FLASH_CMD_RDSR1, &sr1_nv, sizeof(sr1_nv));
-    if (FQSPI_SUCCESS != ret)
-    {
-        printf("failed to read mem, test result 0x%x\r\n", ret);
-        return ret;
-    }
-
-    printf("sr1 : 0x%x, wip: %d, blk protection: %x\r\n", 
-                    sr1_nv,
-                    (SR1NV_WIP_D & sr1_nv) ? 1 : 0,
-                    (SR1NV_BP_NV & sr1_nv));
-  
     return ret;
 }
 
@@ -237,9 +248,9 @@ u32 NorFlashRead(u8 cmd, u32 flash_addr)
             return ret;
         }
     }
-        
+   
     size_t read_len = FQspiFlashReadData(pctrl, flash_addr, rd_buf, DAT_LENGTH);
-
+    
     time_end = GenericTimerRead();
 
     if (read_len != DAT_LENGTH)
@@ -282,4 +293,19 @@ u32 NorFlashReadRegister(u32 offset)
 
     printf("sr : 0x%x\r\n", sr_nv);
     return ret;
+}
+
+void FQspiCsNumSetTest(u8 channel)
+{
+    FQspiChannelSet(&ctrl, channel);
+}
+
+void FQspiCsFuncGet(u8 cs_num)
+{
+#if defined(CONFIG_TARGET_E2000Q)
+    if(cs_num == 0)
+        printf("get pin qspi cs0 func as %d\r\n", FPinGetFunc(FIOPAD_AR55));
+    if(cs_num == 1)
+        printf("get pin qspi cs1 func as %d\r\n", FPinGetFunc(FIOPAD_AR49));
+#endif
 }

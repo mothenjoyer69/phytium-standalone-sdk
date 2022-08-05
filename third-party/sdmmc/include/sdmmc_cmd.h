@@ -36,8 +36,8 @@ extern "C" {
  */
 sdmmc_err_t sdmmc_card_init(const sdmmc_host_t* host,
         sdmmc_card_t* out_card);
-sdmmc_err_t sdmmc_card_init_e2000(const sdmmc_host_t *config, 
-        sdmmc_card_t *card);
+sdmmc_err_t sdmmc_init_emmc(const sdmmc_host_t *config, sdmmc_card_t *card);
+sdmmc_err_t sdmmc_init_tf_card(const sdmmc_host_t *config, sdmmc_card_t *card);
 
 /**
  * @brief Print information about the card to a stream

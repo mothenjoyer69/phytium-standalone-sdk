@@ -19,6 +19,7 @@
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ *  1.0   zhugengyu  2022/7/15    adopt to e2000
  */
 
 #ifndef THIRD_PARTY_SDMMC_F_SDIO_POLL_APP_H
@@ -43,8 +44,12 @@ typedef struct
     FSdio           ctrl; /* instance of sdio controller */
     sdmmc_card_t    card; /* instance of card in sdmmc */
     sdmmc_host_t    host; /* instance of host in sdmmc */
-    boolean         speed_50_mhz;
-    boolean         voltage_1_8;
+    u32             flags; /* config bits of instance */
+#define FSDMMC_IS_EMMC      (0x1 << 0)
+#define FSDMMC_IS_TF        (0x1 << 1)
+#define FSDMMC_DMA_TRANS    (0x1 << 2)
+#define FSDMMC_PIO_TRANS    (0x1 << 3)
+#define FSDMMC_IRQ_MODE     (0x1 << 4)
 } sdmmc_instance_t; /* instance of sdmmc driver */
 
 /************************** Variable Definitions *****************************/
@@ -53,10 +58,19 @@ typedef struct
 
 /************************** Function Prototypes ******************************/
 
+/* config sdmmc instance before init */
 void sdio_host_config(int slot, sdmmc_instance_t *host_p);
+
+/* init sdio ctrl and send int commands */
 sdmmc_err_t sdio_host_init(void);
+
+/* deinit sdio ctrl */
 sdmmc_err_t sdio_host_deinit(void);
+
+/* write card sectors  */
 sdmmc_err_t sdio_host_write_sectors(sdmmc_instance_t *host_p, u32 start_sector, u32 sector_num, const u8 *buf_p);
+
+/* read card sectors */
 sdmmc_err_t sdio_host_read_sectors(sdmmc_instance_t *host_p, u32 start_sector, u32 sector_num, u8 *buf_p);
 
 #ifdef __cplusplus

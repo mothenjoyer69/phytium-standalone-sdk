@@ -111,9 +111,8 @@ void FDdmaSoftwareReset(uintptr base_addr)
 void FDdmaDisableGlobalIrq(uintptr base_addr)
 {
     u32 reg_val = FDdmaReadReg(base_addr, FDDMA_MASK_INTR_OFFSET);
-    reg_val &= ~FDDMA_MASK_EN_GLOBAL_INTR;
+    reg_val |= FDDMA_MASK_EN_GLOBAL_INTR; /* write 1 and disable interrupt */
     FDdmaWriteReg(base_addr, FDDMA_MASK_INTR_OFFSET, reg_val);
-    FDDMA_DEBUG("ddma @%p disable irq : 0x%x", base_addr, FDdmaReadReg(base_addr, FDDMA_MASK_INTR_OFFSET));
     return;
 }
 
@@ -126,9 +125,8 @@ void FDdmaDisableGlobalIrq(uintptr base_addr)
 void FDdmaEnableGlobalIrq(uintptr base_addr)
 {
     u32 reg_val = FDdmaReadReg(base_addr, FDDMA_MASK_INTR_OFFSET);
-    reg_val |= FDDMA_MASK_EN_GLOBAL_INTR;
+    reg_val &= ~FDDMA_MASK_EN_GLOBAL_INTR; /* write 0 and enable interrupt */
     FDdmaWriteReg(base_addr, FDDMA_MASK_INTR_OFFSET, reg_val);
-    FDDMA_DEBUG("ddma @%p enable irq : 0x%x", base_addr, FDdmaReadReg(base_addr, FDDMA_MASK_INTR_OFFSET));
     return;
 }
 
@@ -141,10 +139,10 @@ void FDdmaEnableGlobalIrq(uintptr base_addr)
  */
 void FDdmaDisableChanIrq(uintptr base_addr, u32 chan)
 {
-    u32 reg_val  = FDdmaReadReg(base_addr, FDDMA_MASK_INTR_OFFSET);
-    reg_val &= ~FDDMA_MASK_EN_CHAN_INTR(chan);
+    FASSERT_MSG((FDDMA_NUM_OF_CHAN > chan), "chan %d not support", chan);
+    u32 reg_val = FDdmaReadReg(base_addr, FDDMA_MASK_INTR_OFFSET);
+    reg_val |= FDDMA_MASK_EN_CHAN_INTR(chan);
     FDdmaWriteReg(base_addr, FDDMA_MASK_INTR_OFFSET, reg_val);
-    FDDMA_DEBUG("ddma @%p disable chan irq : 0x%x", base_addr, FDdmaReadReg(base_addr, FDDMA_MASK_INTR_OFFSET));
     return;
 }
 
@@ -158,10 +156,9 @@ void FDdmaDisableChanIrq(uintptr base_addr, u32 chan)
 void FDdmaEnableChanIrq(uintptr base_addr, u32 chan)
 {
     FASSERT_MSG((FDDMA_NUM_OF_CHAN > chan), "chan %d not support", chan);
-    u32 reg_val = FDdmaReadReg(base_addr, FDDMA_MASK_INTR_OFFSET);
-    reg_val |= FDDMA_MASK_EN_CHAN_INTR(chan);
+    u32 reg_val  = FDdmaReadReg(base_addr, FDDMA_MASK_INTR_OFFSET);
+    reg_val &= ~FDDMA_MASK_EN_CHAN_INTR(chan); /* write 0 and enable  */
     FDdmaWriteReg(base_addr, FDDMA_MASK_INTR_OFFSET, reg_val);
-    FDDMA_DEBUG("ddma @%p chan %d enable chan irq : 0x%x", base_addr, chan, FDdmaReadReg(base_addr, FDDMA_MASK_INTR_OFFSET));
     return;
 }
 

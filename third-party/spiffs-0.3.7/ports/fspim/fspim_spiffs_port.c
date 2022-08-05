@@ -40,7 +40,7 @@
 /************************** Variable Definitions *****************************/
 static boolean is_sfud_ready = FALSE;
 static const sfud_flash *flash_instance = NULL;
-static const fsize_t flash_id = SFUD_GD25B_DEVICE_INDEX;
+static const fsize_t flash_id = SFUD_FSPIM2_INDEX;
 
 /***************** Macros (Inline Functions) Definitions *********************/
 #define FSPIM_DEBUG_TAG "SPIM-SPIFFS"

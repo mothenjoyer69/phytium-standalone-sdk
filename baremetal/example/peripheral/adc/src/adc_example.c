@@ -25,11 +25,15 @@
 #include <string.h>
 #include <generic_timer.h>
 #include "ft_assert.h"
+#include "ft_error_code.h"
 #include "interrupt.h"
 #include "parameters.h"
 #include "fsleep.h"
 #include "fadc.h"
 #include "fadc_hw.h"
+#include "cpu_info.h"
+#include "fiopad_comm.h"
+
 
 static FAdcCtrl adc_ctrl;
 static FAdcConfig adc_config;
@@ -41,6 +45,9 @@ static FAdcConfig adc_config;
 #define FADC_TEST_ERROR(format, ...) FT_DEBUG_PRINT_E(FADC_TEST_DEBUG_TAG, format, ##__VA_ARGS__)
 
 
+/* TESTC board, ADC_VREF = 1.25V */
+#define REF_VOL 1.25
+
 /**
  * @name: FAdcInitTest
  * @msg:  init adc 
@@ -48,12 +55,10 @@ static FAdcConfig adc_config;
  * @return {u32} err code information
  */
 
-u32 FAdcInitTest(u32 adc_id)
+FError FAdcInitTest(u32 adc_id)
 {
     FASSERT(adc_id < FADC_INSTANCE_NUM);
-    u32 ret = FADC_SUCCESS;
-    
-    FADC_TEST_DEBUG("ft adc test.\n");
+    FError ret = FADC_SUCCESS;
 
     memset(&adc_ctrl, 0, sizeof(adc_ctrl));
     memset(&adc_config, 0, sizeof(adc_config));
@@ -64,10 +69,10 @@ u32 FAdcInitTest(u32 adc_id)
 }
 
 
-u32 FAdcConfigTest(u8 channel, u8 convert_mode, u8 channel_mode,  
+FError FAdcConfigTest(u32 channel, u8 convert_mode, u8 channel_mode,  
                     u32 convert_interval, u32 clk_div, u16 high_threshold, u16 low_threshold)
 {
-    u32 ret = FADC_SUCCESS;
+    FError ret = FADC_SUCCESS;
     
     FAdcConvertConfig convert_config; /* adc convert config */
     
@@ -75,6 +80,8 @@ u32 FAdcConfigTest(u8 channel, u8 convert_mode, u8 channel_mode,
     
     memset(&convert_config, 0, sizeof(convert_config));
     memset(&threshold_config, 0, sizeof(threshold_config));
+
+    FIOPadSetAdcMux(adc_ctrl.config.instance_id, channel);
     
     convert_config.convert_mode = convert_mode;
     convert_config.channel_mode = channel_mode;
@@ -88,9 +95,9 @@ u32 FAdcConfigTest(u8 channel, u8 convert_mode, u8 channel_mode,
     return ret;
 }
 
-u32 FAdcChannelThresholdSetTest(u8 channel, u16 high_threshold, u16 low_threshold)
+FError FAdcChannelThresholdSetTest(u32 channel, u16 high_threshold, u16 low_threshold)
 {
-    u32 ret = FADC_SUCCESS;
+    FError ret = FADC_SUCCESS;
     
     FAdcThresholdConfig threshold_config; /* adc channel threshold config */
   
@@ -104,15 +111,22 @@ u32 FAdcChannelThresholdSetTest(u8 channel, u16 high_threshold, u16 low_threshol
     return ret;
 }
 
-u32 FAdcReadTest(u8 channel)
+FError FAdcReadTest(u32 channel)
 {
     u16 adc_val = 0;
-    u32 ret = FADC_SUCCESS;
+    FError ret = FADC_SUCCESS;
+    float val = 0.0;
     ret = FAdcReadConvertResult(&adc_ctrl, channel, &adc_val);
     if(ret == FADC_SUCCESS)
-        printf("read success, value=%d\n", adc_val);
+    {
+        val = (float)adc_val;
+        val = val * REF_VOL / 1024; /* 2^10 */
+        printf("read success, reg_value=%d, value=%f\n", adc_val, val);
+    }
+        
     else
         printf("read failed.\n");
+        
     return ret;
 }
 
@@ -125,7 +139,6 @@ u32 FAdcReadTest(u8 channel)
 void FAdcStartTest(void)
 {
     FAdcConvertStart(&adc_ctrl);
-    return;
 }
 
 /**
@@ -137,7 +150,7 @@ void FAdcStartTest(void)
 void FAdcStopTest(void)
 {
     FAdcConvertStop(&adc_ctrl);
-    return;
+ 
 }
 
 /**
@@ -149,7 +162,6 @@ void FAdcStopTest(void)
 void FAdcDeinitTest(void)
 {
     FAdcDeInitialize(&adc_ctrl);
-    return;
 }
 
 /**
@@ -158,7 +170,7 @@ void FAdcDeinitTest(void)
  * @param {void}
  * @return {void} 
  */
-void FAdcDebug(u8 channel)
+void FAdcDebug(u32 channel)
 {
     uintptr base_addr = adc_ctrl.config.base_addr;
     FAdcDump(base_addr, channel);
@@ -191,6 +203,12 @@ static void FAdcErrorIrqCallback(void *param)
 
 static void FAdcIrqSet(FAdcCtrl *instance_p)
 {
+
+    u32 cpu_id;
+    GetCpuId(&cpu_id);
+    printf("cpu_id is cpu_id %d \r\n",cpu_id);
+    InterruptSetTargetCpus(instance_p->config.irq_num, cpu_id);
+    
 	FAdcRegisterInterruptHandler(instance_p, FADC_INTR_EVENT_COVFIN, FAdcCovfinIrqCallback, (void *)instance_p);
     FAdcRegisterInterruptHandler(instance_p, FADC_INTR_EVENT_DLIMIT, FAdcDLimitIrqCallback, (void *)instance_p);
     FAdcRegisterInterruptHandler(instance_p, FADC_INTR_EVENT_ULIMIT, FAdcULimitIrqCallback, (void *)instance_p);
@@ -208,11 +226,12 @@ static void FAdcIrqAllEnableTest(FAdcCtrl *instance_p)
     FAdcIntrEventType event_type = FADC_INTR_EVENT_COVFIN;
 
     for (channel = 0; channel < FADC_CHANNEL_NUM; channel++)
+    {
         for (event_type = 0; event_type < FADC_INTR_EVENT_NUM; event_type++)
         {
             FAdcInterruptEnable(instance_p, channel, event_type);
-            fsleep_millisec(20);
         }
+    }
 }
 
 /**
@@ -233,5 +252,5 @@ void FAdcInterruptInitTest(void)
 void FAdcInterruptDeinitTest(void)
 {
     /* interrupt deinit */
-    FAdcInterruptMask(&adc_ctrl);
+    InterruptMask(adc_ctrl.config.irq_num);
 }

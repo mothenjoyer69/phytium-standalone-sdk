@@ -296,9 +296,9 @@ FError FAdcInterruptDisable(FAdcCtrl *pctrl, u8 channel, FAdcIntrEventType event
  * @msg: Start adc convert.
  * @param {FAdcCtrl} *pctrl, pointer to a FAdcCtrl structure that contains
  *                the configuration information for the specified adc module.
- * @return err code information, FADC_SUCCESS indicates success，others indicates failed
+ * @return 
  */
-FError FAdcConvertStart(FAdcCtrl *pctrl)
+void FAdcConvertStart(FAdcCtrl *pctrl)
 {
     FASSERT(pctrl != NULL);
     FASSERT(FT_COMPONENT_IS_READY == pctrl->is_ready);
@@ -308,7 +308,6 @@ FError FAdcConvertStart(FAdcCtrl *pctrl)
     reg_val |= FADC_CTRL_REG_SOC_EN;
     FADC_WRITE_REG32(base_addr, FADC_CTRL_REG_OFFSET, reg_val);
 
-    return FADC_SUCCESS;
 }
 
 /**
@@ -316,9 +315,9 @@ FError FAdcConvertStart(FAdcCtrl *pctrl)
  * @msg: Stop adc convert.
  * @param {FAdcCtrl} *pctrl, pointer to a FAdcCtrl structure that contains
  *                the configuration information for the specified adc module.
- * @return err code information, FADC_SUCCESS indicates success，others indicates failed
+ * @return 
  */
-FError FAdcConvertStop(FAdcCtrl *pctrl)
+void FAdcConvertStop(FAdcCtrl *pctrl)
 {
     FASSERT(pctrl != NULL);
     FASSERT(FT_COMPONENT_IS_READY == pctrl->is_ready);
@@ -328,7 +327,6 @@ FError FAdcConvertStop(FAdcCtrl *pctrl)
     reg_val &= (~FADC_CTRL_REG_SOC_EN);
     FADC_WRITE_REG32(base_addr, FADC_CTRL_REG_OFFSET, reg_val);
 
-    return FADC_SUCCESS;
 }
 
 /**

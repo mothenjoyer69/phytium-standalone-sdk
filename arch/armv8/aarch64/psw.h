@@ -13,7 +13,7 @@
  * 
  * FilePath: psw.h
  * Date: 2022-02-10 14:53:41
- * LastEditTime: 2022-02-17 17:34:39
+ * LastEditTime: 2022-02-17 17:34:20
  * Description:  This files is for Processor Status Word  
  * 
  * Modify History: 
@@ -31,21 +31,17 @@ typedef uint64_t psw_t; /* Processor status word */
 /* Allow interrupt to CPU unconditionally */
 #define psw_enable_interrupt() INTERRUPT_ENABLE()
 
-/* Unconditionally prohibit interrupt to CPU 锟�*/
+/* Unconditionally prohibit interrupt to CPU 闁跨噦鎷�*/
 #define psw_disable_interrupt() INTERRUPT_DISABLE()
 
-/** Save the PSW
-锟斤拷锟� @ param [in] psw PSW storage variable
-锟�*/
+
 #define __save_psw(psw)        \
     do                         \
     {                          \
         psw = raw_read_daif(); \
     } while (0)
 
-/** Restore PSW
-锟斤拷锟� @ param [in] psw PSW storage variable
- */
+
 #define __restore_psw(psw)   \
     do                       \
     {                        \

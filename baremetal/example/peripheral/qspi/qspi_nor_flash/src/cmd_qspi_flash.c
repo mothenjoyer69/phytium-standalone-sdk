@@ -37,12 +37,14 @@ static void FQspiFlashCmdUsage(void)
     printf("        -- probe and init qspi flash\r\n");
     printf("    qspi readid\r\n");
     printf("        -- read nor flash id\r\n");
-    printf("    qspi readsr\r\n");
-    printf("        -- read nor flash status register\r\n");
     printf("    qspi write addr str\r\n");
     printf("        -- write str to nor flash addr memory \r\n");
     printf("    qspi read addr cmd\r\n");
     printf("        -- read from nor flash addr memory by cmd\r\n");
+    printf("    qspi channelset <channel> \r\n");
+    printf("        -- set qspi channel number, corresponding to device number\r\n");
+    printf("    qspi csfuncget <cs_num>\r\n");
+    printf("        -- get qspi cs_num function config state\r\n");
 }
 
 static int FQspiFlashCmdEntry(int argc, char *argv[])
@@ -50,6 +52,10 @@ static int FQspiFlashCmdEntry(int argc, char *argv[])
     int ret = 0;
     u32 offset = 0;
     u8 cmd = 0;
+    u8 channel = 0;
+    u8 cs_state = 0;
+    u8 dummy = 0;
+    int len = 0;
 
     if (argc < 2)
 	{
@@ -64,10 +70,6 @@ static int FQspiFlashCmdEntry(int argc, char *argv[])
     else if (!strcmp(argv[1], "readid"))
     {
         ret = NorFlashReadID();
-    }
-    else if (!strcmp(argv[1], "readsr"))
-    {
-        ret = NorFlashReadStatusRegister();
     }
     else if (!strcmp(argv[1], "write"))
     {
@@ -113,6 +115,50 @@ static int FQspiFlashCmdEntry(int argc, char *argv[])
         offset = (u32)simple_strtoul(argv[2], NULL, 16);
         NorFlashReadSfdp(offset);
     }
+    else if (!strcmp(argv[1], "channelset"))
+    {
+        if (argc < 3)
+        {
+            FQspiFlashCmdUsage();
+            return -1;            
+        }
+        channel = (u8)simple_strtoul(argv[2], NULL, 10);
+        printf("channel = %d\n", channel);
+        FQspiCsNumSetTest(channel);
+    }
+    else if (!strcmp(argv[1], "channelfuncget"))
+    {
+        if (argc < 3)
+        {
+            FQspiFlashCmdUsage();
+            return -1;            
+        }
+        channel = (u8)simple_strtoul(argv[2], NULL, 10);
+        FQspiCsFuncGet(channel);
+    }
+    else if (!strcmp(argv[1], "portread"))
+    {
+        if (argc < 4)
+        {
+            FQspiFlashCmdUsage();
+            return -1;           
+        }
+        offset = (u32)simple_strtoul(argv[2], NULL, 16);
+        len = (u8)simple_strtoul(argv[3], NULL, 16);
+        NorFlashPortRead(offset, len);
+    }
+    else if (!strcmp(argv[1], "portwrite"))
+    {
+        if (argc < 4)
+        {
+            FQspiFlashCmdUsage();
+            return -1;            
+        }
+        offset = (u32)simple_strtoul(argv[2], NULL, 16);
+        ret = NorFlashPortWrite(offset, &argv[3]);
+    }
+    
+    
 
     return ret;
 }

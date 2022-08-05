@@ -30,6 +30,7 @@
 #include "ft_types.h"
 #include "ft_debug.h"
 #include "ft_assert.h"
+#include "fpinctrl.h"
 
 #include "../src/shell.h"
 #include "sfud_ops.h"

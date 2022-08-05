@@ -25,7 +25,7 @@
 #include "fpcie.h"
 #include "fpcie_hw.h"
 #include "parameters.h"
-
+#include "sdkconfig.h"
 
 
 FPcieConfig FPcieConfigTable[FT_PCIE_NUM] = {

@@ -33,73 +33,43 @@
 #include "lwip_port.h"
 #include "interrupt.h"
 #include "fxmac_bd.h"
-#include "f_printk.h"
-#include "cache.h"
 
+#include "cache.h"
 #ifdef __aarch64__
 #include "aarch64.h"
 #else
 #include "cp15.h"
 #endif
 
-#define XMAC_LWIP_CONFIG_N_TX_DESC 64
-#define XMAC_LWIP_CONFIG_N_RX_DESC 64
+#include "ft_debug.h"
+
+
+#define FXMAC_DMA_DEBUG_TAG "FXMAC_DMA"
+#define FXMAC_DMA_PRINT_E(format, ...) FT_DEBUG_PRINT_E(FXMAC_DMA_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FXMAC_DMA_PRINT_I(format, ...) FT_DEBUG_PRINT_I(FXMAC_DMA_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FXMAC_DMA_PRINT_D(format, ...) FT_DEBUG_PRINT_D(FXMAC_DMA_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FXMAC_DMA_PRINT_W(format, ...) FT_DEBUG_PRINT_W(FXMAC_DMA_DEBUG_TAG, format, ##__VA_ARGS__)
+
+#define FXMAC_LWIP_CONFIG_N_TX_DESC 64
+#define FXMAC_LWIP_CONFIG_N_RX_DESC 64
 
 /* Byte alignment of BDs */
 #define BD_ALIGNMENT (FXMAC_DMABD_MINIMUM_ALIGNMENT*2)
 
 /* A max of 4 different ethernet interfaces are supported */
-static uintptr tx_pbufs_storage[4*XMAC_LWIP_CONFIG_N_TX_DESC];
-static uintptr rx_pbufs_storage[4*XMAC_LWIP_CONFIG_N_RX_DESC];
+static uintptr tx_pbufs_storage[4*FXMAC_LWIP_CONFIG_N_TX_DESC];
+static uintptr rx_pbufs_storage[4*FXMAC_LWIP_CONFIG_N_RX_DESC];
 
-static u32 xmac_intr_num;
+static u32 fxmac_intr_num;
 
-/******************************************************************************
- * Each BD is of 8 bytes of size and the BDs (BD chain) need to be  put
- * at uncached memory location. If they are not put at uncached
- * locations, the user needs to flush or invalidate for each BD/packet.
- * However, the flush or invalidate can happen over a cache line which can
- * span multiple BDs. This means a flush or invalidate of one BD can actually
- * flush/invalidate multiple BDs adjacent to the targeted BD.Assuming that
- * the user and hardware both update the BD fields, this operation from user
- * can potentially overwrite the updates done by hardware or user.
- * To avoid this, it is always safe to put the BD chains for Rx and tx side
- * at uncached memory location.
- *
- * The standalone BSP for Cortex A9 implements only primary page tables.
- * Each table entry corresponds to 1 MB of address map. This means, if a memory
- * region has to be made uncached, the minimum granularity will be of 1 MB.
- *
- * The implementation below allocates a 1 MB of u8 array aligned to 1 MB.
- * This ensures that this array is put at 1 MB aligned memory (e.g. 0x1200000)
- * and accupies memory of 1 MB. The init_dma function then changes 1 MB of this
- * region to make it uncached (strongly ordered).
- * This increases the bss section of the program significantly and can be a
- * wastage of memory. The reason beings, BDs will hardly occupy few KBs of
- * memory and the rest of 1 MB of memory will be unused.
- *
- * If a program uses other peripherals that have DMAs/bus masters and need
- * uncached memory, they may also end of following the same approach. This
- * definitely aggravates the memory wastage issue. To avoid all this, the user
- * can create a new 1 MB section in the linker script and reserve it for such
- * use cases that need uncached memory location. They can then have their own
- * memory allocation logic in their application that allocates uncached memory
- * from this 1 MB location. For such a case, changes need to be done in this
- * file and appropriate uncached memory allocated through other means can be
- * used.
- *
- * The present implementation here allocates 1 MB of uncached memory. It
- * reserves of 64 KB of memory for each BD chain. 64 KB of memory means 8192 of
- * BDs for each BD chain which is more than enough for any application.
- * Assuming that both emac0 and emac1 are present, 256 KB of memory is allocated
- * for BDs. The rest 768 KB of memory is just unused.
- *********************************************************************************/
 
 #if defined __aarch64__
 u8 bd_space[0x200000] __attribute__ ((aligned (0x200000)));
 #else
 u8 bd_space[0x100000] __attribute__ ((aligned (0x100000)));
 #endif
+
+
 static volatile u32 bd_space_index = 0;
 static volatile u32 bd_space_attr_set = 0;
 
@@ -107,12 +77,12 @@ static volatile u32 bd_space_attr_set = 0;
 	(((uintptr)bdptr - (uintptr)(ringptr)->base_bd_addr) / (ringptr)->separation)
 
 /**
- * @name: 
+ * @name:  IsTxSpaceAvailable
  * @msg:   获取当前bdring 剩余计数
- * @return {*}
  * @param {ethernetif} *ethernetif_p
+ * @return {*} 返回
  */
-u32 is_tx_space_available(ethernetif *ethernetif_p)
+u32 IsTxSpaceAvailable(ethernetif *ethernetif_p)
 {
 	FXmacBdRing *txring;
 	u32 freecnt = 0;
@@ -120,35 +90,34 @@ u32 is_tx_space_available(ethernetif *ethernetif_p)
 	txring = &(FXMAC_GET_TXRING(ethernetif_p->xmac_ctrl));
 
 	/* tx space is available as long as there are valid BD's */
-	freecnt = FXmacBdRingGetFreeCnt(txring);
+	freecnt = FXMAC_BD_RING_GET_FREE_CNT(txring);
 	return freecnt;
 }
 
-
 /**
- * @name: 
- * @msg: 获取当前用于存放lwip queue 结构体的指针地址，深度为XMAC_LWIP_CONFIG_N_TX_DESC
+ * @name: GetBaseIndexTxBuf
+ * @msg: 获取当前用于存放lwip queue 结构体的指针地址，深度为FXMAC_LWIP_CONFIG_N_TX_DESC
  * @return {*}
  * @param {ethernetif} *ethernetif_p
  */
-static inline u32 get_base_index_tx_buf(ethernetif *ethernetif_p)
+static inline u32 GetBaseIndexTxBuf(ethernetif *ethernetif_p)
 {
-	return ethernetif_p->xmac_ctrl.config.instance_id *XMAC_LWIP_CONFIG_N_TX_DESC;
+	return ethernetif_p->xmac_ctrl.config.instance_id *FXMAC_LWIP_CONFIG_N_TX_DESC;
 }
 
-static inline u32 get_base_index_rx_buf(ethernetif *ethernetif_p)
+static inline u32 GetBaseIndexRxBuf(ethernetif *ethernetif_p)
 {
-	return ethernetif_p->xmac_ctrl.config.instance_id * XMAC_LWIP_CONFIG_N_RX_DESC;
+	return ethernetif_p->xmac_ctrl.config.instance_id * FXMAC_LWIP_CONFIG_N_RX_DESC;
 }
 
 /**
- * @name: 
+ * @name: FXmacProcessSentBds
  * @msg:   释放发送队列q参数
  * @return {*}
  * @param {ethernetif} *ethernetif_p
  * @param {FXmacBdRing} *txring
  */
-void xmac_process_sent_bds(ethernetif *ethernetif_p, FXmacBdRing *txring)
+void FXmacProcessSentBds(ethernetif *ethernetif_p, FXmacBdRing *txring)
 {
 	FXmacBd *txbdset;
 	FXmacBd *curbdpntr;
@@ -160,12 +129,12 @@ void xmac_process_sent_bds(ethernetif *ethernetif_p, FXmacBdRing *txring)
 	u32 *temp;
 	u32 index;
 
-	index = get_base_index_tx_buf(ethernetif_p);
+	index = GetBaseIndexTxBuf(ethernetif_p);
 
 	while (1) 
 	{
 		/* obtain processed BD's */
-		n_bds = FXmacBdRingFromHwTx(txring, XMAC_LWIP_CONFIG_N_TX_DESC, &txbdset);
+		n_bds = FXmacBdRingFromHwTx(txring, FXMAC_LWIP_CONFIG_N_TX_DESC, &txbdset);
 		if (n_bds == 0)
 		{
 			return;
@@ -179,7 +148,7 @@ void xmac_process_sent_bds(ethernetif *ethernetif_p, FXmacBdRing *txring)
 			temp = (u32 *)curbdpntr;
 			*temp = 0; /* Word 0 */
 			temp++;
-			if (bdindex == (XMAC_LWIP_CONFIG_N_TX_DESC - 1)) 
+			if (bdindex == (FXMAC_LWIP_CONFIG_N_TX_DESC - 1)) 
 			{
 				*temp = 0xC0000000; /* Word 1 ,used/Wrap – marks last descriptor in transmit buffer descriptor list.*/
 			} 
@@ -194,7 +163,7 @@ void xmac_process_sent_bds(ethernetif *ethernetif_p, FXmacBdRing *txring)
 				pbuf_free(p);
 			}
 			tx_pbufs_storage[index + bdindex] = 0;
-			curbdpntr = FXmacBdRingNext(txring, curbdpntr);
+			curbdpntr = FXMAC_BD_RING_NEXT(txring, curbdpntr);
 			n_pbufs_freed--;
 			DSB();
 		}
@@ -202,31 +171,30 @@ void xmac_process_sent_bds(ethernetif *ethernetif_p, FXmacBdRing *txring)
 		status = FXmacBdRingFree(txring, n_bds, txbdset);
 		if (status != FT_SUCCESS) 
 		{
-			f_printk( ("Failure while freeing in Tx Done ISR\r\n"));
+			FXMAC_DMA_PRINT_I("Failure while freeing in Tx Done ISR\r\n");
 		}
 	}
 	return;
 }
 
-void xmac_send_handler(void *arg)
+void FXmacSendHandler(void *arg)
 {
-	struct xmac_netif *xmac_netif_p;
+	struct LwipPort *xmac_netif_p;
 	ethernetif   *ethernetif_p;
 	FXmacBdRing *txringptr;
 	u32 regval;
 
-	xmac_netif_p = (struct xmac_netif *)(arg);
+	xmac_netif_p = (struct LwipPort *)(arg);
 	ethernetif_p = (ethernetif *)(xmac_netif_p->state);
 	txringptr = &(FXMAC_GET_TXRING(ethernetif_p->xmac_ctrl));
 	regval = FXMAC_READREG32(ethernetif_p->xmac_ctrl.config.base_address, FXMAC_TXSR_OFFSET);
 	FXMAC_WRITEREG32(ethernetif_p->xmac_ctrl.config.base_address,FXMAC_TXSR_OFFSET, regval); /* 清除中断状态位来停止中断 */
 	
 	/* If Transmit done interrupt is asserted, process completed BD's */
-	xmac_process_sent_bds(ethernetif_p, txringptr);
-
+	FXmacProcessSentBds(ethernetif_p, txringptr);
 }
 
-FError xmac_sgsend(ethernetif *ethernetif_p, struct pbuf *p)
+FError FXmacSgsend(ethernetif *ethernetif_p, struct pbuf *p)
 {
 	struct pbuf *q;
 	u32 n_pbufs;
@@ -244,7 +212,7 @@ FError xmac_sgsend(ethernetif *ethernetif_p, struct pbuf *p)
 
 	txring = &(FXMAC_GET_TXRING(ethernetif_p->xmac_ctrl));
 
-	index = get_base_index_tx_buf (ethernetif_p);
+	index = GetBaseIndexTxBuf (ethernetif_p);
 
 	/* first count the number of pbufs */
 	for (q = p, n_pbufs = 0; q != NULL; q = q->next)
@@ -255,7 +223,7 @@ FError xmac_sgsend(ethernetif *ethernetif_p, struct pbuf *p)
 	if (status != FT_SUCCESS) 
 	{
 		MTCPSR(lev);
-		f_printk("sgsend: Error allocating TxBD\r\n");
+		FXMAC_DMA_PRINT_I("sgsend: Error allocating TxBD\r\n");
 		return ERR_GENERAL;
 	}
 
@@ -265,7 +233,7 @@ FError xmac_sgsend(ethernetif *ethernetif_p, struct pbuf *p)
 		if (tx_pbufs_storage[index + bdindex] != 0) 
 		{
 			MTCPSR(lev);
-			f_printk("PBUFS not available\r\n");
+			FXMAC_DMA_PRINT_I("PBUFS not available\r\n");
 			return ERR_GENERAL;
 		}
 
@@ -273,8 +241,7 @@ FError xmac_sgsend(ethernetif *ethernetif_p, struct pbuf *p)
 		   time. The size of the data in each pbuf is kept in the ->len
 		   variable. */
 		FCacheDCacheFlushRange((uintptr)q->payload, (uintptr)q->len);
-
-		FXmacBdSetaddressTx(txbd, (uintptr)q->payload);
+		FXMAC_BD_SET_ADDRESS_TX(txbd, (uintptr)q->payload);
 
 #ifdef XMAC_USE_JUMBO
 		max_fr_size = FXMAC_MAX_FRAME_SIZE_JUMBO - 18;
@@ -282,53 +249,54 @@ FError xmac_sgsend(ethernetif *ethernetif_p, struct pbuf *p)
 		max_fr_size = FXMAC_MAX_FRAME_SIZE - 18;
 #endif
 		if (q->len > max_fr_size)
-			FXmacBdSetLength(txbd, max_fr_size & 0x3FFF);
+			FXMAC_BD_SET_LENGTH(txbd, max_fr_size & 0x3FFF);
 		else
-			FXmacBdSetLength(txbd, q->len & 0x3FFF);
+			FXMAC_BD_SET_LENGTH(txbd, q->len & 0x3FFF);
 
 		tx_pbufs_storage[index + bdindex] = (uintptr)q;
 
 		pbuf_ref(q);
 		last_txbd = txbd;
-		FXmacBdClearLast(txbd);
-		txbd = FXmacBdRingNext(txring, txbd);
+		FXMAC_BD_CLEAR_LAST(txbd);
+		txbd = FXMAC_BD_RING_NEXT(txring, txbd);
 	}
-	FXmacBdSetLast(last_txbd);
+	FXMAC_BD_SET_LAST(last_txbd);
 	/* For fragmented packets, remember the 1st BD allocated for the 1st
 	   packet fragment. The used bit for this BD should be cleared at the end
 	   after clearing out used bits for other fragments. For packets without
 	   just remember the allocated BD. */
 	temp_txbd = txbdset;
 	txbd = txbdset;
-	txbd = FXmacBdRingNext(txring, txbd);
+	txbd = FXMAC_BD_RING_NEXT(txring, txbd);
 	q = p->next;
 	for(; q != NULL; q = q->next) 
 	{
-		FXmacBdClearTxUsed(txbd);
+		FXMAC_BD_CLEAR_TX_USED(txbd);
 		DSB();
-		txbd = FXmacBdRingNext(txring, txbd);
+		txbd = FXMAC_BD_RING_NEXT(txring, txbd);
 	}
-	FXmacBdClearTxUsed(temp_txbd);
+	FXMAC_BD_CLEAR_TX_USED(temp_txbd);
 	DSB();
 
 	status = FXmacBdRingToHw(txring, n_pbufs, txbdset);
 	if (status != FT_SUCCESS) 
 	{
 		MTCPSR(lev);
-		f_printk("sgsend: Error submitting TxBD\r\n");
+		FXMAC_DMA_PRINT_I("sgsend: Error submitting TxBD\r\n");
 		return ERR_GENERAL;
 	}
 	/* Start transmit */
 	FXMAC_WRITEREG32((ethernetif_p->xmac_ctrl).config.base_address,
-	FXMAC_NWCTRL_OFFSET,
-	(FXMAC_READREG32((ethernetif_p->xmac_ctrl).config.base_address,
-	FXMAC_NWCTRL_OFFSET) | FXMAC_NWCTRL_STARTTX_MASK));
+						FXMAC_NWCTRL_OFFSET,
+						(FXMAC_READREG32((ethernetif_p->xmac_ctrl).config.base_address,
+						FXMAC_NWCTRL_OFFSET) | FXMAC_NWCTRL_STARTTX_MASK));
 
 	MTCPSR(lev);
+
 	return status;
 }
 
-void setup_rx_bds(ethernetif *ethernetif_p, FXmacBdRing *rxring)
+void SetupRxBds(ethernetif *ethernetif_p, FXmacBdRing *rxring)
 {
 	FXmacBd *rxbd;
 	FError status;
@@ -338,9 +306,9 @@ void setup_rx_bds(ethernetif *ethernetif_p, FXmacBdRing *rxring)
 	u32 *temp;
 	u32 index;
 
-	index = get_base_index_rx_buf(ethernetif_p);
+	index = GetBaseIndexRxBuf(ethernetif_p);
 
-	freebds = FXmacBdRingGetFreeCnt(rxring);
+	freebds = FXMAC_BD_RING_GET_FREE_CNT(rxring);
 	while (freebds > 0) 
 	{
 		freebds--;
@@ -356,27 +324,27 @@ void setup_rx_bds(ethernetif *ethernetif_p, FXmacBdRing *rxring)
 			lwip_stats.link.memerr++;
 			lwip_stats.link.drop++;
 #endif
-			f_printk("unable to alloc pbuf in recv_handler\r\n");
+			FXMAC_DMA_PRINT_I("unable to alloc pbuf in recv_handler\r\n");
 			return;
 		}
 		status = FXmacBdRingAlloc(rxring, 1, &rxbd);
 		if (status != FT_SUCCESS) 
 		{
-			f_printk("setup_rx_bds: Error allocating RxBD\r\n");
+			FXMAC_DMA_PRINT_I("SetupRxBds: Error allocating RxBD\r\n");
 			pbuf_free(p);
 			return;
 		}
 		status = FXmacBdRingToHw(rxring, 1, rxbd);
 		if (status != FT_SUCCESS) 
 		{
-			f_printk("Error committing RxBD to hardware: ");
+			FXMAC_DMA_PRINT_I("Error committing RxBD to hardware: ");
 			if (status == FXMAC_ERR_SG_LIST) 
 			{
-				f_printk("XST_DMA_SG_LIST_ERROR: this function was called out of sequence with FXmacBdRingAlloc()\r\n");
+				FXMAC_DMA_PRINT_I("XST_DMA_SG_LIST_ERROR: this function was called out of sequence with FXmacBdRingAlloc()\r\n");
 			}
 			else 
 			{
-				f_printk("set of BDs was rejected because the first BD did not have its start-of-packet bit set, or the last BD did not have its end-of-packet bit set, or any one of the BD set has 0 as length value\r\n");
+				FXMAC_DMA_PRINT_I("set of BDs was rejected because the first BD did not have its start-of-packet bit set, or the last BD did not have its end-of-packet bit set, or any one of the BD set has 0 as length value\r\n");
 			}
 
 			pbuf_free(p);
@@ -390,7 +358,7 @@ void setup_rx_bds(ethernetif *ethernetif_p, FXmacBdRing *rxring)
 #endif
 		bdindex = FXMAC_BD_TO_INDEX(rxring, rxbd);
 		temp = (u32 *)rxbd;
-		if (bdindex == (XMAC_LWIP_CONFIG_N_RX_DESC - 1)) 
+		if (bdindex == (FXMAC_LWIP_CONFIG_N_RX_DESC - 1)) 
 		{
 			*temp = 0x00000002;
 		} 
@@ -402,16 +370,16 @@ void setup_rx_bds(ethernetif *ethernetif_p, FXmacBdRing *rxring)
 		*temp = 0;
 		DSB();
 
-		FXmacBdSetaddressRx(rxbd, (uintptr)p->payload);
+		FXMAC_BD_SET_ADDRESS_RX(rxbd, (uintptr)p->payload);
 		rx_pbufs_storage[index + bdindex] = (uintptr)p;
 	}
 }
 
-void xmac_recv_handler(void *arg)
+void FXmacRecvHandler(void *arg)
 {
 	struct pbuf *p;
 	FXmacBd *rxbdset, *curbdptr;
-	struct xmac_netif *xmac_netif_p;
+	struct LwipPort *xmac_netif_p;
 	ethernetif *ethernetif_p;
 	FXmacBdRing *rxring;
 	volatile u32 bd_processed;
@@ -421,11 +389,11 @@ void xmac_recv_handler(void *arg)
 	u32 index;
 	u32 gigeversion;
 
-	xmac_netif_p = (struct xmac_netif *)(arg);
+	xmac_netif_p = (struct LwipPort *)(arg);
 	ethernetif_p = (ethernetif *)(xmac_netif_p->state);
 	rxring = &FXMAC_GET_RXRING(ethernetif_p->xmac_ctrl);
 
-	index = get_base_index_rx_buf (ethernetif_p);
+	index = GetBaseIndexRxBuf(ethernetif_p);
 
 	/* If Reception done interrupt is asserted, call RX call back function
 	 to handle the processed BDs and then raise the according flag.*/
@@ -434,7 +402,7 @@ void xmac_recv_handler(void *arg)
 
 	while(1) 
 	{
-		bd_processed = FXmacBdRingFromHwRx(rxring, XMAC_LWIP_CONFIG_N_RX_DESC, &rxbdset);
+		bd_processed = FXmacBdRingFromHwRx(rxring, FXMAC_LWIP_CONFIG_N_RX_DESC, &rxbdset);
 		if (bd_processed <= 0) 
 		{
 			break;
@@ -450,9 +418,9 @@ void xmac_recv_handler(void *arg)
 			 * Adjust the buffer size to the actual number of bytes received.
 			 */
 #ifdef XMAC_USE_JUMBO
-			rx_bytes = FXmacGetRxFrameSize(&ethernetif_p->xmac_ctrl, curbdptr);
+			rx_bytes = FXMAC_GET_RX_FRAME_SIZE(&ethernetif_p->xmac_ctrl, curbdptr);
 #else
-			rx_bytes = FXmacBdGetLength(curbdptr);
+			rx_bytes = FXMAC_BD_GET_LENGTH(curbdptr);
 #endif
 			pbuf_realloc(p, rx_bytes);
 
@@ -464,7 +432,7 @@ void xmac_recv_handler(void *arg)
 			/* store it in the receive queue,
 			 * where it'll be processed by a different handler
 			 */
-			if (xmac_pq_enqueue(ethernetif_p->recv_q, (void*)p) < 0) 
+			if (FXmacPqEnqueue(ethernetif_p->recv_q, (void*)p) < 0) 
 			{
 #if LINK_STATS
 				lwip_stats.link.memerr++;
@@ -472,11 +440,11 @@ void xmac_recv_handler(void *arg)
 #endif
 				pbuf_free(p);
 			}
-			curbdptr = FXmacBdRingNext( rxring, curbdptr);
+			curbdptr = FXMAC_BD_RING_NEXT( rxring, curbdptr);
 		}
 		/* free up the BD's */
 		FXmacBdRingFree(rxring, bd_processed, rxbdset);
-		setup_rx_bds(ethernetif_p, rxring);
+		SetupRxBds(ethernetif_p, rxring);
 #if !NO_SYS
 		sys_sem_signal(&xmac_netif_p->sem_rx_data_available);
 #endif
@@ -485,24 +453,24 @@ void xmac_recv_handler(void *arg)
 	return;
 }
 
-void clean_dma_txdescs(struct xmac_netif *xmac_netif_p)
+void CleanDmaTxdescs(struct LwipPort *xmac_netif_p)
 {
 	FXmacBd bdtemplate;
 	FXmacBdRing *txringptr;
 	ethernetif *ethernetif_p = (ethernetif *)(xmac_netif_p->state);
 
 	txringptr = &FXMAC_GET_TXRING((ethernetif_p->xmac_ctrl));
-	FXmacBdClear(&bdtemplate);
-	FXmacBdSetStatus(&bdtemplate, FXMAC_TXBUF_USED_MASK);
+	FXMAC_BD_CLEAR(&bdtemplate);
+	FXMAC_BD_SET_STATUS(&bdtemplate, FXMAC_TXBUF_USED_MASK);
 
 	/* Create the TxBD ring */
 	FXmacBdRingCreate(txringptr, (uintptr) ethernetif_p->tx_bdspace,
 			(uintptr) ethernetif_p->tx_bdspace, BD_ALIGNMENT,
-				 XMAC_LWIP_CONFIG_N_TX_DESC);
+				 FXMAC_LWIP_CONFIG_N_TX_DESC);
 	FXmacBdRingClone(txringptr, &bdtemplate, FXMAC_SEND);
 }
 
-FError init_dma(struct xmac_netif *xmac_netif_p)
+FError FXmacInitDma(struct LwipPort *xmac_netif_p)
 {
 	FXmacBd bdtemplate;
 	FXmacBdRing *rxringptr, *txringptr;
@@ -519,8 +487,7 @@ FError init_dma(struct xmac_netif *xmac_netif_p)
 	u32 *temp;
 
 	ethernetif *ethernetif_p = (ethernetif *)(xmac_netif_p->state);
-
-	index = get_base_index_rx_buf(ethernetif_p);
+	index = GetBaseIndexRxBuf(ethernetif_p);
 	/*
 	 * The BDs need to be allocated in uncached memory. Hence the 1 MB
 	 * address range allocated for Bd_Space is made uncached
@@ -535,10 +502,11 @@ FError init_dma(struct xmac_netif *xmac_netif_p)
 
 	rxringptr = &FXMAC_GET_RXRING(ethernetif_p->xmac_ctrl);
 	txringptr = &FXMAC_GET_TXRING(ethernetif_p->xmac_ctrl);
-	f_printk( "rxringptr: 0x%08x\r\n", rxringptr);
-	f_printk( "txringptr: 0x%08x\r\n", txringptr);
+	FXMAC_DMA_PRINT_I( "rxringptr: 0x%08x\r\n", rxringptr);
+	FXMAC_DMA_PRINT_I( "txringptr: 0x%08x\r\n", txringptr);
 
 	/* Allocate 64k for Rx and Tx bds each to take care of extreme cases */
+
 	tempaddress = (uintptr)&(bd_space[bd_space_index]);
 	ethernetif_p->rx_bdspace = (void *)tempaddress;
 	bd_space_index += 0x10000;
@@ -546,44 +514,47 @@ FError init_dma(struct xmac_netif *xmac_netif_p)
 	ethernetif_p->tx_bdspace = (void *)tempaddress;
 	bd_space_index += 0x10000;
 
-	f_printk( ("rx_bdspace: %p \r\n", ethernetif_p->rx_bdspace));
-	f_printk( ("tx_bdspace: %p \r\n", ethernetif_p->tx_bdspace));
+
+
+
+	FXMAC_DMA_PRINT_I("rx_bdspace: %p \r\n", ethernetif_p->rx_bdspace);
+	FXMAC_DMA_PRINT_I("tx_bdspace: %p \r\n", ethernetif_p->tx_bdspace);
 
 	if (!ethernetif_p->rx_bdspace || !ethernetif_p->tx_bdspace) 
 	{
-		f_printk("%s@%d: Error: Unable to allocate memory for TX/RX buffer descriptors",
+		FXMAC_DMA_PRINT_I("%s@%d: Error: Unable to allocate memory for TX/RX buffer descriptors",
 				__FILE__, __LINE__);
 		return ERR_IF;
 	}
 
 	/* Setup RxBD space. */
-	FXmacBdClear(&bdtemplate);
+	FXMAC_BD_CLEAR(&bdtemplate);
 	
 	/* Create the RxBD ring */
 	status = FXmacBdRingCreate(rxringptr, (uintptr) ethernetif_p->rx_bdspace,
 				(uintptr) ethernetif_p->rx_bdspace, BD_ALIGNMENT,
-				     XMAC_LWIP_CONFIG_N_RX_DESC);
+				     FXMAC_LWIP_CONFIG_N_RX_DESC);
 
 	if(status != FT_SUCCESS)
 	{
-		f_printk( ("Error setting up RxBD space\r\n"));
+		FXMAC_DMA_PRINT_I("Error setting up RxBD space\r\n");
 		return ERR_IF;
 	}
 
 	status = FXmacBdRingClone(rxringptr, &bdtemplate, FXMAC_RECV);
 	if(status != FT_SUCCESS)
 	{
-		f_printk("Error initializing RxBD space\r\n");
+		FXMAC_DMA_PRINT_I("Error initializing RxBD space\r\n");
 		return ERR_IF;
 	}
 
-	FXmacBdClear(&bdtemplate);
-	FXmacBdSetStatus(&bdtemplate, FXMAC_TXBUF_USED_MASK);
+	FXMAC_BD_CLEAR(&bdtemplate);
+	FXMAC_BD_SET_STATUS(&bdtemplate, FXMAC_TXBUF_USED_MASK);
 
 	/* Create the TxBD ring */
 	status = FXmacBdRingCreate(txringptr, (uintptr) ethernetif_p->tx_bdspace,
 				(uintptr) ethernetif_p->tx_bdspace, BD_ALIGNMENT,
-				     XMAC_LWIP_CONFIG_N_TX_DESC);
+				     FXMAC_LWIP_CONFIG_N_TX_DESC);
 
 	if (status != FT_SUCCESS) 
 	{
@@ -600,7 +571,7 @@ FError init_dma(struct xmac_netif *xmac_netif_p)
 	/*
 	 * Allocate RX descriptors, 1 RxBD at a time.
 	 */
-	for (i = 0; i < XMAC_LWIP_CONFIG_N_RX_DESC; i++) 
+	for (i = 0; i < FXMAC_LWIP_CONFIG_N_RX_DESC; i++) 
 	{
 #ifdef XMAC_USE_JUMBO
 		p = pbuf_alloc(PBUF_RAW, FXMAC_MAX_FRAME_SIZE_JUMBO, PBUF_POOL);
@@ -613,13 +584,13 @@ FError init_dma(struct xmac_netif *xmac_netif_p)
 			lwip_stats.link.memerr++;
 			lwip_stats.link.drop++;
 #endif
-			f_printk("unable to alloc pbuf in init_dma\r\n");
+			FXMAC_DMA_PRINT_I("unable to alloc pbuf in InitDma\r\n");
 			return ERR_IF;
 		}
 		status = FXmacBdRingAlloc(rxringptr, 1, &rxbd);
 		if (status != FT_SUCCESS) 
 		{
-			f_printk( ("init_dma: Error allocating RxBD\r\n"));
+			FXMAC_DMA_PRINT_I("InitDma: Error allocating RxBD\r\n");
 			pbuf_free(p);
 			return ERR_IF;
 		}
@@ -627,7 +598,7 @@ FError init_dma(struct xmac_netif *xmac_netif_p)
 		status = FXmacBdRingToHw(rxringptr, 1, rxbd);
 		if (status != FT_SUCCESS) 
 		{
-			f_printk( ("Error: committing RxBD to HW\r\n"));
+			FXMAC_DMA_PRINT_I("Error: committing RxBD to HW\r\n");
 			pbuf_free(p);
 			FXmacBdRingUnAlloc(rxringptr, 1, rxbd);
 			return ERR_IF;
@@ -636,7 +607,7 @@ FError init_dma(struct xmac_netif *xmac_netif_p)
 		bdindex = FXMAC_BD_TO_INDEX(rxringptr, rxbd);
 		temp = (u32 *)rxbd;
 		*temp = 0;
-		if (bdindex == (XMAC_LWIP_CONFIG_N_RX_DESC - 1)) 
+		if (bdindex == (FXMAC_LWIP_CONFIG_N_RX_DESC - 1)) 
 		{
 			*temp = 0x00000002;
 		}
@@ -649,7 +620,7 @@ FError init_dma(struct xmac_netif *xmac_netif_p)
 #else
 		FCacheDCacheInvalidateRange((uintptr)p->payload, (uintptr)FXMAC_MAX_FRAME_SIZE);
 #endif
-		FXmacBdSetaddressRx(rxbd, (uintptr)p->payload);
+		FXMAC_BD_SET_ADDRESS_RX(rxbd, (uintptr)p->payload);
 
 		rx_pbufs_storage[index + bdindex] = (uintptr)p;
 	}
@@ -657,19 +628,19 @@ FError init_dma(struct xmac_netif *xmac_netif_p)
 	FXmacSetQueuePtr(&(ethernetif_p->xmac_ctrl), ethernetif_p->xmac_ctrl.tx_bd_queue.bdring.base_bd_addr, 0, (u16)FXMAC_SEND);
 	FXmacSetQueuePtr(&(ethernetif_p->xmac_ctrl), ethernetif_p->xmac_ctrl.rx_bd_queue.bdring.base_bd_addr, 0, (u16)FXMAC_RECV);
 
-	xmac_intr_num = ethernetif_p->xmac_ctrl.config.queue_irq_num[0];
+	fxmac_intr_num = ethernetif_p->xmac_ctrl.config.queue_irq_num[0];
 	return 0;
 }
 
-void free_txrx_pbufs(ethernetif *ethernetif_p)
+void FreeTxRxPbufs(ethernetif *ethernetif_p)
 {
 	u32 index;
 	u32 index1;
 	struct pbuf *p;
 
-	index1 = get_base_index_tx_buf(ethernetif_p);
+	index1 = GetBaseIndexTxBuf(ethernetif_p);
 
-	for (index = index1; index < (index1 + XMAC_LWIP_CONFIG_N_TX_DESC); index++)
+	for (index = index1; index < (index1 + FXMAC_LWIP_CONFIG_N_TX_DESC); index++)
 	{
 		if(tx_pbufs_storage[index] != 0)
 		{
@@ -679,22 +650,22 @@ void free_txrx_pbufs(ethernetif *ethernetif_p)
 		}
 	}
 
-	for (index = index1; index < (index1 + XMAC_LWIP_CONFIG_N_TX_DESC); index++)
+	for (index = index1; index < (index1 + FXMAC_LWIP_CONFIG_N_TX_DESC); index++)
 	{
 		p = (struct pbuf *)rx_pbufs_storage[index];
 		pbuf_free(p);
-
 	}
+
 }
 
-void free_onlytx_pbufs(ethernetif *ethernetif_p)
+void FreeOnlyTxPbufs(ethernetif *ethernetif_p)
 {
 	u32 index;
 	u32 index1;
 	struct pbuf *p;
 
-	index1 = get_base_index_tx_buf(ethernetif_p);
-	for (index = index1; index < (index1 + XMAC_LWIP_CONFIG_N_TX_DESC); index++)
+	index1 = GetBaseIndexTxBuf(ethernetif_p);
+	for (index = index1; index < (index1 + FXMAC_LWIP_CONFIG_N_TX_DESC); index++)
 	{
 		if (tx_pbufs_storage[index] != 0)
 		{
@@ -706,7 +677,7 @@ void free_onlytx_pbufs(ethernetif *ethernetif_p)
 }
 
 /* reset Tx and Rx DMA pointers */
-void reset_dma(struct xmac_netif *xmac_netif_p)
+void ResetDma(struct LwipPort *xmac_netif_p)
 {
 	u8 txqueuenum;
 	u32 gigeversion;
@@ -722,12 +693,12 @@ void reset_dma(struct xmac_netif *xmac_netif_p)
 
 }
 
-void xmac_disable_intr(void)
+void XmacDisableIntr(void)
 {
-	InterruptMask(xmac_intr_num);
+	InterruptMask(fxmac_intr_num);
 }
 
-void xmac_enable_intr(void)
+void FXmacEnableIntr(void)
 {
-	InterruptUmask(xmac_intr_num);
+	InterruptUmask(fxmac_intr_num);
 }

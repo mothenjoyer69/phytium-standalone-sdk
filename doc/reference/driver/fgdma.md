@@ -69,6 +69,9 @@ typedef struct
     FGdmaBurstSize      wr_align; /* DMA写请求的Burst对齐方式 */    
     /* BDL模式有效 */
     boolean             roll_back; /* 循环模式，TRUE: 当前BDL列表完成后，从第一个BDL项从新开始传输 */ 
+    FGdmaBdlDesc        *descs;
+    u32                 total_desc_num;
+    u32                 valid_desc_num;
 } FGdmaChanConfig; /* DMA通道配置 */
 ```
 
@@ -97,35 +100,6 @@ typedef struct _FGdma
     u32 is_ready;             /* GDMA控制器初始化是否完成 */
     FGdmaChan *chans[FGDMA_NUM_OF_CHAN]; /* GDMA通道实例，如果通道没有分配，值为NULL */
 } FGdma; /* GDMA控制器实例 */
-```
-
-#### FGdmaDirectConfig
-
-- 直接传输配置
-
-```c
-typedef struct
-{
-    uintptr src_addr;   /* 数据传输源地址 */
-    uintptr dst_addr;   /* 数据传输目的地址 */
-    u32     data_len;   /* 数据传输长度 */
-} FGdmaDirectConfig; /* 直接传输配置 */
-```
-
-#### FGdmaBdlConfig
-
-- BDL传输配置
-
-```c
-typedef struct 
-{
-    FGdmaBurstSize      rd_align;           /* DMA读请求的Burst对齐方式, e.g align = 2, 按4字节对齐 */
-    FGdmaBurstSize      wr_align;           /* DMA写请求的Burst对齐方式 */
-    uintptr             src_addr;           /* 数据传输源地址 */
-    uintptr             dst_addr;           /* 数据传输目的地址 */
-    u32                 data_len;           /* 数据传输长度 */
-    boolean             is_last_entry;      /* 是否最后一条BDL条目 */
-} FGdmaBdlConfig; /* BDL传输配置 */
 ```
 
 #### FGdmaBdlDesc
@@ -160,6 +134,7 @@ typedef struct
 #define FGDMA_ERR_CHAN_NOT_INIT : 通道未初始化
 #define FGDMA_ERR_INVALID_ADDR  : 传输地址非法
 #define FGDMA_ERR_INVALID_SIZE  : 传输字节数非法
+#define FGDMA_ERR_BDL_NOT_ENOUGH : BDL已经使用完
 
 
 ### 5.3. 用户API接口
@@ -261,7 +236,8 @@ Return:
 #### FGdmaDirectTransfer
 
 ```c
-FError FGdmaDirectTransfer(FGdmaChan *const chan_p, const FGdmaDirectConfig *desc)
+FError FGdmaDirectTransfer(FGdmaChan *const chan_p, uintptr src_addr, uintptr dst_addr, fsize_t data_len);
+
 ```
 
 Note:
@@ -271,16 +247,17 @@ Note:
 Input:
 
 - FGdmaChan *const chan_p, GDMA通道实例
-- const FGdmaDirectConfig *desc, 传输数据配置
+- uintptr src_addr, 传输源地址
+- uintptr dst_addr, 传输目的地址
 
 Return:
 
 - {FError} FGDMA_SUCCESS表示传输成功
 
-#### FGdmaSetupBDLEntry
+#### FGdmaAppendBDLEntry
 
 ```c
-FError FGdmaSetupBDLEntry(FGdmaBdlDesc *desc_entry, const FGdmaBdlConfig *bdl_cfg)
+FError FGdmaAppendBDLEntry(FGdmaChan *const chan_p, uintptr src_addr, uintptr dst_addr, fsize_t data_len)
 ```
 
 Note:
@@ -290,7 +267,9 @@ Note:
 Input:
 
 - FGdmaBdlDesc *desc_entry, 一条BDL描述符
-- const FGdmaBdlConfig *bdl_cfg, BDL配置
+- uintptr src_addr, 传输源地址
+- uintptr dst_addr, 传输目的地址
+- fsize_t data_len, 传输数据长度
 
 Return:
 
@@ -299,7 +278,7 @@ Return:
 #### FGdmaBDLTransfer
 
 ```c
-FError FGdmaBDLTransfer(FGdmaChan *const chan_p, FGdmaBdlDesc *descs, u32 desc_num)
+FError FGdmaBDLTransfer(FGdmaChan *const chan_p)
 ```
 
 Note:
@@ -309,8 +288,6 @@ Note:
 Input:
 
 - FGdmaChan *const chan_p, DMA通道实例
-- const FGdmaBdlDesc *descs, BDL描述符列表
-- u32 desc_num, BDL描述符的条目数
 
 Return:
 

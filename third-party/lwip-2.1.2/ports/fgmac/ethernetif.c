@@ -56,6 +56,7 @@
 #include "fgmac_hw.h"
 #include "fgmac_phy.h"
 #include "ethernetif.h"
+#include "lwip_port.h"
 
 #ifdef CONFIG_FGMAC_PHY_AR803X
 #include "fgmac_ar803x.h"
@@ -77,7 +78,7 @@
 #define GMAC_MTU            1500
 static FGmac gmac;
 static FGmacConfig gmac_config;
-static struct ethernetif netifctrl;
+static struct ethernetif  netifctrl;
 
 /* align buf and descriptor by 128 */
 static u8 tx_buf[GMAC_TX_DESCNUM * GMAC_MAX_PACKET_SIZE] __aligned(GMAC_DMA_MIN_ALIGN);
@@ -321,21 +322,33 @@ static u32 eth_ctrl_init(FGmac *instance_p, FGmacMacAddr mac_addr, u32 id)
  * @param netif the already initialized lwip network interface structure
  *        for this ethernetif
  */
-static void low_level_init(struct netif *netif)
+static err_t low_level_init(struct netif *netif)
 {
 	LWIP_ASSERT("netif != NULL", (netif != NULL));
 	u32 ret = FGMAC_SUCCESS;
 	FGmac *instance_p = &gmac;
+	UserConfig *config_p;
 
 	FGmacMacAddr mac_addr;
 	for(u8 i = 0; i<(sizeof(mac_addr)/sizeof(mac_addr[0])); i++)
 	{
 		mac_addr[i] = netif->hwaddr[i];
 	}
+	
+	config_p = (UserConfig *)netif->state;
+    if(config_p == NULL)
+    {
+        printf("UserConfig is NULL \r\n");
+        return ERR_ARG;
+    }
+	printf("config_p->mac_instance is %d \r\n",config_p->mac_instance);
+	ret = eth_ctrl_init(instance_p, mac_addr, (u32)config_p->mac_instance);
 
-	ret = eth_ctrl_init(instance_p, mac_addr, (u32)(uintptr)netif->state);
-
-	LWIP_ERROR("low_level_init: eth bsp init failed\n", (FGMAC_SUCCESS == ret), return);
+	if(ret != FGMAC_SUCCESS)
+	{
+		LWIP_DEBUGF(NETIF_DEBUG, ("eth bsp init failed \n"));
+		return ERR_ARG;
+	}
 
 	netif->flags |= NETIF_FLAG_LINK_UP; //set link-status flag
 
@@ -361,12 +374,10 @@ static void low_level_init(struct netif *netif)
   	netif->flags |= NETIF_FLAG_BROADCAST;
 #endif /* LWIP_ARP */
 
-	LWIP_ERROR("low_level_init: eth start failed\n", (FGMAC_SUCCESS == ret), return);
-
 #endif /* LWIP_ARP || LWIP_ETHERNET */
 
 	LWIP_DEBUGF(NETIF_DEBUG, ("init success\n"));
-	return;
+	return ERR_OK;
 }
 
 /**
@@ -530,7 +541,7 @@ struct pbuf *low_level_input(struct netif *netif)
 	if ((FT_COMPONENT_IS_READY != instance_p->is_ready) || 
 		(NULL == instance_p->rx_desc))
 	{
-		LWIP_DEBUGF(NETIF_DEBUG, ("low_level_input: eth not ready\n")); 
+		LWIP_DEBUGF(NETIF_DEBUG, ("low_level_input: eth not ready ,rx_desc is %p\n",instance_p->rx_desc)); 
 		return NULL;
 	}
 
@@ -693,6 +704,7 @@ static err_t low_level_output_arp_off(struct netif *netif, struct pbuf *q, const
  */
 err_t ethernetif_init(struct netif *netif)
 {
+	err_t ret;
 	LWIP_ASSERT("netif != NULL", (netif != NULL));
 
 	memset(&netifctrl, 0, sizeof(netifctrl));
@@ -728,7 +740,11 @@ err_t ethernetif_init(struct netif *netif)
   	/* initialize the hardware */
 	netifctrl.ethctrl = &gmac;
 
-	low_level_init(netif);
+	ret = low_level_init(netif);
+	if(ret != ERR_OK)
+	{
+		return ret;
+	}
 
 	netif->state = &netifctrl; // 通过state将ethernetif结构传递到上层
 

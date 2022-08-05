@@ -36,7 +36,7 @@ extern "C"
 #include "ft_types.h"
 #include "ft_assert.h"
 #include "ft_error_code.h"
-
+#include "sdkconfig.h"
 /************************** Constant Definitions *****************************/
 #define FI2C_SUCCESS          FT_SUCCESS  
 #define FI2C_ERR_INVAL_PARM   FT_MAKE_ERRCODE(ErrModBsp, ErrBspI2c, 1)

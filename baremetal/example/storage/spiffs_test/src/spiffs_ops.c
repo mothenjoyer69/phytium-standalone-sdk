@@ -34,6 +34,10 @@
 #ifdef CONFIG_SPIFFS_ON_FSPIM_SFUD
 #include "fspim_spiffs_port.h"
 #endif
+
+#ifdef CONFIG_SPIFFS_ON_FQSPI_SFUD
+#include "fqspi_spiffs_port.h"
+#endif
 /************************** Constant Definitions *****************************/
 #define FSPIFFS_RW_BUF_SIZE             64
 
@@ -225,7 +229,7 @@ int FSpiffsOpsWriteFile(const char *file_name, const char *str)
     int ret = FSPIFFS_OPS_OK;
     const u32 wr_len = strlen(str) + 1;
 
-    spiffs_file fd = SPIFFS_open(&instance.fs, file_name, SPIFFS_APPEND | SPIFFS_RDWR, 0);
+    spiffs_file fd = SPIFFS_open(&instance.fs, file_name, SPIFFS_RDWR | SPIFFS_TRUNC, 0);
     if (0 > fd)
     {
         FSPIFFS_ERROR("failed to open file %s errno %d", file_name, SPIFFS_errno(&instance.fs));

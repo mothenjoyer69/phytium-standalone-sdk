@@ -70,7 +70,17 @@
 - 完成平台选择和配置后，输入以下命令完成构建烧录，观察串口返回
 ```
 make load_ft2004_aarch32
-make boot flash monitor
+make clean boot
+```
+
+#### 开发板载入步骤
+
+```
+    setenv ipaddr 192.168.4.20            /* 设置开发板上ip */
+    setenv serverip 192.168.4.50          /* 设置目标tftp服务器ip */
+    setenv gatewayip 192.168.4.1          /* 设置网关ip */
+    tftpboot f0000000 baremetal.elf        /* 通过tftp通信,将例程中 elf 拷贝至内存中 */
+    bootelf -p f0000000                   /* 加载代码 */
 ```
 
 ### 2.4 输出与实验现象

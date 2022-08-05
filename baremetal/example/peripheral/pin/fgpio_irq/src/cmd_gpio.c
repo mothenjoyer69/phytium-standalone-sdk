@@ -45,11 +45,9 @@ static int GpioCmdUsage()
     printf("        -- set gpio pin 'pin-name' level 1/0\r\n");
     printf("    gpio pin-get [pin]\r\n");
     printf("        -- get gpio pin 'pin-name' level 1/0\r\n");
-    printf("    gpio irq-setup [output pin] [input pin] [irq type]\r\n");
-    printf("        -- setup gpio irq mode, use 'output pin' to generate pluse, 'input pin' to generate interrupt\r\n");
-    printf("        -- irq type: 0: falling-edge, 1: rising-edge, 2: low-level, 3: high-level\r\n");
-    printf("    gpio irq-trigger\r\n");
-    printf("        -- trigger gpio irq after setup done\r\n");    
+    printf("    gpio irq-trigger [output pin] [input pin] [irq type]\r\n");
+    printf("        -- trigger gpio irq after setup done, use 'output pin' to generate pluse, 'input pin' to generate interrupt\r\n");
+    printf("        -- irq type: 0: falling-edge, 1: rising-edge, 2: low-level, 3: high-level\r\n");   
     
     return -1;
 }
@@ -60,11 +58,11 @@ static int GpioCmdEntry(int argc, char *argv[])
     u32 id = 0;
     const char *pin_index = NULL;
     boolean is_input;
-    FGpioOpsPin pin = {0};
+    FGpioOpsIndex pin = {0};
     u8 level = 0;
     int loop;
-    static FGpioOpsPin input_pin = {0};
-    static FGpioOpsPin output_pin = {0};
+    static FGpioOpsIndex input_pin = {0};
+    static FGpioOpsIndex output_pin = {0};
     static const char *irq_type_str[] = {"falling-edge", "rising-edge", "low-level", "high-level"};
 
     if (argc < 2)
@@ -111,17 +109,17 @@ static int GpioCmdEntry(int argc, char *argv[])
         if (FGPIO_OPS_OK == ret)
         {
             printf("Setup GPIO-%d-%c-%d as %s Success\r\n", 
-                    pin.id, 
-                    (FGPIO_PORT_A == pin.index.port) ? 'a' : 'b', 
-                    pin.index.pin,
+                    pin.ctrl_id, 
+                    (FGPIO_PORT_A == pin.pin_id.port) ? 'a' : 'b', 
+                    pin.pin_id.pin,
                     (is_input) ? "input" : "output");
         }
         else
         {
             printf("Setup GPIO-%d-%c-%d Failed, ret: %d\r\n", 
-                    pin.id, 
-                    (FGPIO_PORT_A == pin.index.port) ? 'a' : 'b', 
-                    pin.index.pin, ret);
+                    pin.ctrl_id, 
+                    (FGPIO_PORT_A == pin.pin_id.port) ? 'a' : 'b', 
+                    pin.pin_id.pin, ret);
         }
     }
     else if (!strcmp(argv[1], "pin-set"))
@@ -146,17 +144,17 @@ static int GpioCmdEntry(int argc, char *argv[])
         if (FGPIO_OPS_OK == ret)
         {
             printf("==> Set GPIO-%d-%c-%d as %s Success\r\n", 
-                    pin.id, 
-                    (FGPIO_PORT_A == pin.index.port) ? 'a' : 'b', 
-                    pin.index.pin, 
+                    pin.ctrl_id, 
+                    (FGPIO_PORT_A == pin.pin_id.port) ? 'a' : 'b', 
+                    pin.pin_id.pin, 
                     (level == 0) ? "low" : "high");            
         }
         else
         {
             printf("==> Set GPIO-%d-%c-%d Failed, ret: %d\r\n", 
-                    pin.id, 
-                    (FGPIO_PORT_A == pin.index.port) ? 'a' : 'b', 
-                    pin.index.pin, 
+                    pin.ctrl_id, 
+                    (FGPIO_PORT_A == pin.pin_id.port) ? 'a' : 'b', 
+                    pin.pin_id.pin, 
                     ret);              
         }
 
@@ -179,24 +177,24 @@ static int GpioCmdEntry(int argc, char *argv[])
         if (FGPIO_OPS_OK == ret)
         {
             printf("<== Get GPIO-%d-%c-%d in %s Success\r\n", 
-                    pin.id, 
-                    (FGPIO_PORT_A == pin.index.port) ? 'a' : 'b', 
-                    pin.index.pin, 
+                    pin.ctrl_id, 
+                    (FGPIO_PORT_A == pin.pin_id.port) ? 'a' : 'b', 
+                    pin.pin_id.pin, 
                     (level == 0) ? "low" : "high");
         }
         else
         {
             printf("<== Get GPIO-%d-%c-%d Failed, ret: %d\r\n", 
-                    pin.id, 
-                    (FGPIO_PORT_A == pin.index.port) ? 'a' : 'b', 
-                    pin.index.pin, 
+                    pin.ctrl_id, 
+                    (FGPIO_PORT_A == pin.pin_id.port) ? 'a' : 'b', 
+                    pin.pin_id.pin, 
                     ret);            
         }
 
     }
-    else if (!strcmp(argv[1], "irq-setup"))
+    else if (!strcmp(argv[1], "irq-trigger"))
     {
-        if (argc < 4)
+        if (argc < 5)
         {
             GpioCmdUsage();
             return -1;            
@@ -212,30 +210,52 @@ static int GpioCmdEntry(int argc, char *argv[])
         if (0 != ret)
             return ret;
 
-        ret = FGpioOpsSetupIrq(output_pin, input_pin);
+        int irq_type = simple_strtoul(argv[4], NULL, 16);
+        if (irq_type >= 4)
+            return -2;
+
+        printf("Trigger %s interrupt \r\n", irq_type_str[irq_type]);
+
+        ret = FGpioOpsSetupIrq(output_pin, input_pin, irq_type);
         if (FGPIO_OPS_OK == ret)
         {
             printf("Setup Interrupt GPIO-%d-%c-%d ==> GPIO-%d-%c-%d Success \r\n", 
-                    output_pin.id, 
-                    (FGPIO_PORT_A == output_pin.index.port) ? 'a' : 'b', 
-                    output_pin.index.pin, 
-                    input_pin.id, 
-                    (FGPIO_PORT_A == input_pin.index.port) ? 'a' : 'b', 
-                    input_pin.index.pin);
+                    output_pin.ctrl_id, 
+                    (FGPIO_PORT_A == output_pin.pin_id.port) ? 'a' : 'b', 
+                    output_pin.pin_id.pin, 
+                    input_pin.ctrl_id, 
+                    (FGPIO_PORT_A == input_pin.pin_id.port) ? 'a' : 'b', 
+                    input_pin.pin_id.pin);
         }
         else
         {
             printf("Setup Interrupt GPIO-%d-%c-%d ==> GPIO-%d-%c-%d Failed, ret: %d \r\n", 
-                    output_pin.id, 
-                    (FGPIO_PORT_A == output_pin.index.port) ? 'a' : 'b', 
-                    output_pin.index.pin, 
-                    input_pin.id, 
-                    (FGPIO_PORT_A == input_pin.index.port) ? 'a' : 'b', 
-                    input_pin.index.pin,
+                    output_pin.ctrl_id, 
+                    (FGPIO_PORT_A == output_pin.pin_id.port) ? 'a' : 'b', 
+                    output_pin.pin_id.pin, 
+                    input_pin.ctrl_id, 
+                    (FGPIO_PORT_A == input_pin.pin_id.port) ? 'a' : 'b', 
+                    input_pin.pin_id.pin,
                     ret);            
         }
+
+        ret = FGpioOpsTriggerIrq(output_pin, input_pin, irq_type);
+        if (FGPIO_OPS_OK == ret)
+        {
+            printf("GPIO-%d-%c-%d ==> GPIO-%d-%c-%d, Interrrupt Asserted !!! \r\n", 
+                    output_pin.ctrl_id, 
+                    (FGPIO_PORT_A == output_pin.pin_id.port) ? 'a' : 'b', 
+                    output_pin.pin_id.pin, 
+                    input_pin.ctrl_id, 
+                    (FGPIO_PORT_A == input_pin.pin_id.port) ? 'a' : 'b', 
+                    input_pin.pin_id.pin);
+        }
+        else
+        {
+            printf("None Interrupt Assert, ret: %d\r\n", ret);
+        }
     }
-    else if (!strcmp(argv[1], "irq-trigger"))
+    else if (!strcmp(argv[1], "debug"))
     {
         if (argc < 3)
         {
@@ -243,26 +263,9 @@ static int GpioCmdEntry(int argc, char *argv[])
             return -1;            
         }
 
-        int irq_type = simple_strtoul(argv[2], NULL, 16);
-        if (irq_type >= 4)
-            return -2;
-
-        printf("Trigger %s interrupt \r\n", irq_type_str[irq_type]);
-        ret = FGpioOpsTriggerIrq(output_pin, input_pin, irq_type);
-        if (FGPIO_OPS_OK == ret)
-        {
-            printf("GPIO-%d-%c-%d ==> GPIO-%d-%c-%d, Interrrupt Asserted !!! \r\n", 
-                    output_pin.id, 
-                    (FGPIO_PORT_A == output_pin.index.port) ? 'a' : 'b', 
-                    output_pin.index.pin, 
-                    input_pin.id, 
-                    (FGPIO_PORT_A == input_pin.index.port) ? 'a' : 'b', 
-                    input_pin.index.pin);
-        }
-        else
-        {
-            printf("None Interrupt Assert, ret: %d\r\n", ret);
-        }
+        int id = simple_strtoul(argv[2], NULL, 10);
+        printf("lookup GPIO-%d\r\n", id);
+        ret = FGpioOpsDebug(id);
     }
     else if (!strcmp(argv[1], "error-code"))
     {

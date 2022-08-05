@@ -1,3 +1,258 @@
+# Phytium Standalone SDK 2022-8-5 v0.3.0 ChangeLog
+
+Change Log since 2022-08-04
+
+## drivers
+
+- Add and restruct some drivers adapter e2000 interface
+
+## example
+
+- Add and restruct some test examples adapter e2000 interface
+- Modify the example documentations and default configs
+
+## third-party
+
+- Restruct adapter e2000 
+
+# Phytium Standalone SDK 2022-08-04 ChangeLog
+
+Change Log since 2022-08-03
+
+## example
+
+- Modify the delay interface function in the XMAC example
+
+# Phytium Standalone SDK 2022-08-04 ChangeLog
+
+Change Log since 2022-08-01
+
+## common
+
+- add e2000d sata controller
+- add can2.0 and canfd test choose config
+- delete ddma and littlefs examples
+
+# Phytium Standalone SDK 2022-08-03 ChangeLog
+
+Change Log since 2022-08-02
+
+## common
+
+- add e2000d some configuration for interrupt
+
+# Phytium Standalone SDK 2022-08-03 ChangeLog
+
+Change Log since 2022-08-02
+
+## drivers
+
+- fix fgpio FGpioGetPinIrqSourceType bug
+
+# Phytium Standalone SDK 2022-08-02 ChangeLog
+
+Change Log since 2022-07-31
+
+## example
+
+- fix tftp bug
+
+# Phytium Standalone SDK 2022-07-31 ChangeLog
+
+Change Log since 2022-07-30
+
+## board
+
+- fix ROARSE and FRAC delay mis-typing, replace with ROUGH and DELICATE, for E2000 and D2000/FT2004
+- add shortcut API to support set delay and get delay
+
+## driver
+
+- remove is_busy flag from fspim
+- fix cpol and cpha mistype in fspim
+- fix register value overlapping in fspim
+- simplify fgpio API FGpioGetPinIrqSourceType
+
+## third-party
+
+- support BY25Q32BS and BY25Q64BS in sfud
+
+# Phytium Standalone SDK 2022-07-30 ChangeLog
+
+Change Log since 2022-7-29
+
+## driver
+
+- fix fnand bug
+- fix fxmac bug
+
+## third-party
+
+- add lwip_port some user setting parameters
+
+## example
+
+- Modify the lwip_echo example
+# Phytium Standalone SDK 2022-07-29 ChangeLog
+
+Change Log since 2022-07-18
+
+# board
+
+- fix parameters pcie mem32 space, support for pcie-sata aarch32 read/write
+
+# driver
+
+- modify qspi, support spiffs read/write
+- modify wdt, support get timeout remaining time
+- fix pwm config, support pwm 0~15 channel configuration
+
+# third-party
+
+- fix sfud, spiffs, fatfs modules
+# Phytium Standalone SDK 2022-07-27 ChangeLog
+
+Change Log since 2022-07-14
+
+## board
+
+- fix parameters sdio clk hz
+
+## driver
+
+- modify fsdio, support DMA and PIO read/write
+
+## third-party
+
+- modify sdmmc, support eMMc
+
+# Phytium Standalone SDK 2022-07-14 ChangeLog
+
+Change Log since 2022-7-05
+
+## driver
+
+- add fnand controler
+- add fxmac controler
+
+## example
+
+- add fnand_example
+
+## third-party
+
+- Port the fnand controller to lwip
+
+# Phytium Standalone SDK 2022-07-13 ChangeLog
+
+Change Log since 2022-6-20
+
+# board
+
+- modify e2000 iomux set function
+- modify some parameters
+
+# driver 
+
+- modify qspi read and write driver for E2000, add register port read and write data
+- modify sata controller and pcie-sata read and write driver for E2000
+- modify can driver for E2000, support for can and canfd
+- modify pwm driver for E2000
+- modify adc driver for E2000, support for adc0-0
+- modify wdt driver for E2000
+
+# example
+
+- modify qspi norflash example
+- modify sata controller read and write to support E2000
+- modify can send and receive example
+- modify adc example to collect voltage
+
+# Phytium Standalone SDK 2022-07-12 ChangeLog
+
+Change Log since 2022-07-05
+
+# driver
+
+- move spi dma function to fspim_dma
+- modify gdma api
+
+# board
+
+- remove parameters of gdma1
+
+# example
+
+- modify fgdma and fddma example
+
+# Phytium Standalone SDK 2022-07-05 ChangeLog
+
+Change Log since 2022-6-30
+
+# board
+
+- modify e2000 parameters_comm.h and add set mio function
+
+# driver 
+
+- add fi2c configs and init things
+- create Mio driver for E2000
+- modify uart configs to support E2000 
+
+# example
+
+- add RTC1339 example
+- modify i2c/fi2c_master_slave to support E2000
+- modify serial/fpl011_test to support E2000
+- modify timer_tacho adapt to new iopad modifications
+
+# Phytium Standalone SDK 2022-06-30 ChangeLog
+
+Change Log since 2022-6-28
+
+# board
+
+- modify GPIO parameters in FT2000/4 and D2000
+- add iopad configs for spi 0~3
+
+# driver
+
+- fix bug that spi busy status mis-set in interrupt mode
+- add cs-set function for E2000
+
+# third-party
+
+- modify sfud fspim port to support cs-set 
+
+# example
+
+- modify fspim_loopback and tested in E2000
+- modify spi_sfud and tested in E2000
+- modify littlefs_test and tested in E2000
+- modify spiffs_test and tested in E2000
+
+# Phytium Standalone SDK 2022-06-28 ChangeLog
+
+Change Log since 2022-6-20
+
+# board
+
+- merge common parameters / early uart implmenetation of E2000 D/Q/S
+- implment all io pad definition
+- add iopad function to set func, pull, drive strength at one call
+
+# driver
+
+- update fgpio for E2000
+
+
+# Phytium Standalone SDK 2022-06-20 ChangeLog
+
+Change Log since 2022-6-16
+## arch
+
+- fix aarch32 Bss clear bug
+
 # Phytium Standalone SDK 2022-6-16 v0.2.0 ChangeLog
 
 Change Log since 2022-5-30

@@ -71,6 +71,7 @@ extern "C"
 #define FSPIM_IDR_OFFSET 0x58           /* Identification register */
 #define FSPIM_DR_OFFSET 0x60            /* Data register */
 #define FSPIM_RX_SAMPLE_DLY_OFFSET 0xfc /* RX Data delay register */
+#define FSPIM_CS_OFFSET 0x100           /* Chip selection register */           
 
 /** @name FSPIM_CTRL_R0_OFFSET Register
  */
@@ -267,6 +268,12 @@ enum
 /** @name FSPIM_RX_SAMPLE_DLY_OFFSET Register
  */
 #define FSPIM_RSD(x)                   (GENMASK(7, 0) & ((x) << 0))     /* 接收数据延时 */
+
+/** @name FSPIM_CS_OFFSET Register
+ */
+#define FSPIM_NUM_OF_CS                     4U
+#define FSPIM_CHIP_SEL_EN(cs)               BIT((cs) + FSPIM_NUM_OF_CS) /* 1: enable chip selection */
+#define FSPIM_CHIP_SEL(cs)                  BIT(cs)
 
 #define FSPIM_DEFAULT_DFS              0x7
 #define FSPIM_DEFAULT_FRF              0x0

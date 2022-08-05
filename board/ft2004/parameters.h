@@ -87,6 +87,20 @@ extern "C"
 
 #define FT_PCI_NEED_SKIP        1
 
+/* platform ahci host */
+#define PLAT_AHCI_HOST_MAX_COUNT 5
+#define AHCI_BASE_0		0
+#define AHCI_BASE_1		0
+#define AHCI_BASE_2		0
+#define AHCI_BASE_3		0
+#define AHCI_BASE_4		0
+
+#define AHCI_IRQ_0		0
+#define AHCI_IRQ_1		0
+#define AHCI_IRQ_2		0
+#define AHCI_IRQ_3		0
+#define AHCI_IRQ_4		0
+
     // timer
 #define GENERIC_TIMER_NS_IRQ_NUM 30
 #define COUNTS_PER_SECOND GENERIC_TIMER_CLK_FREQ
@@ -139,20 +153,18 @@ extern "C"
 #define GICV3_RD_OFFSET (2U << 16)
 #define FT_GICV3_VECTORTABLE_NUM GIC_INT_MAX_NUM
 
-// gpio
-#define GPIO0_BASE (0x28004000)
-#define GPIO1_BASE (0x28005000)
-
-#define F_GPIO_TOTAL_LINE (16)
-#define F_GPIO_GROUP_NUM (2)
+/* GPIO */
+#define FGPIO_0_BASE_ADDR (0x28004000)
+#define FGPIO_1_BASE_ADDR (0x28005000)
 
 #define FGPIO_ID_0      0
 #define FGPIO_ID_1      1
-#define F_GPIO_PORT_MAX_NUM (2)
+#define FGPIO_NUM       2
+#define F_GPIO_GROUP_NUM (2)
 #define F_GPIO_PIN_MAX_NUM (16)
 
-#define F_GPIO0_INTR_IRQ (42) // gpio0 irq number
-#define F_GPIO1_INTR_IRQ (43) // gpio1 irq number
+#define FGPIO_0_IRQ_NUM (42) /* gpio0 irq number */
+#define FGPIO_1_IRQ_NUM (43) /* gpio1 irq number */
 
 /* SPI */
 #define FSPI0_BASE 0x2800c000
@@ -165,12 +177,29 @@ extern "C"
 #define FSPI1_IRQ_NUM 51
 
 /* QSPI */
-#define QSPI_NUM 1U
-#define QSPI_INSTANCE 0
-#define QSPI_MAX_CS_NUM 4
-#define QSPI_BASEADDR 0x28014000
-#define QSPI_MEM_START_ADDR 0x0
-#define QSPI_MEM_END_ADDR 0x1FFFFFFF
+/* QSPI */
+#if !defined(__ASSEMBLER__)
+typedef enum
+{
+    FQSPI_INSTANCE_0 = 0,
+
+    FQSPI_INSTANCE_NUM
+} FQspiInstance;
+
+/* FQSPI cs 0_3, chip number */
+typedef enum
+{
+    FQSPI_CS_0 = 0,
+    FQSPI_CS_1 = 1,
+    FQSPI_CS_2 = 2,
+    FQSPI_CS_3 = 3,
+    FQSPI_CS_NUM
+}FQspiChipCS;
+#endif
+
+#define FQSPI_BASEADDR 0x28014000
+#define FQSPI_MEM_START_ADDR 0x0
+#define FQSPI_MEM_END_ADDR 0x1FFFFFFF
 
 /* IOCTRL */
 #define FIOCTRL_REG_BASEADDR  0x28180000
@@ -229,22 +258,22 @@ typedef enum
     /* WDT */
     typedef enum
     {
-        WDT_INSTANCE_0 = 0,
-        WDT_INSTANCE_1,
+        FWDT_INSTANCE_0 = 0,
+        FWDT_INSTANCE_1,
 
-        WDT_INSTANCE_NUM
-    } WdtInstance;
+        FWDT_INSTANCE_NUM
+    } FWdtInstance;
 #endif
 
-#define WDT0_REFRESH_BASE 0x2800a000
-#define WDT0_CONTROL_BASE 0x2800b000
-#define WDT1_REFRESH_BASE 0x28016000
-#define WDT1_CONTROL_BASE 0x28017000
+#define FWDT0_REFRESH_BASE 0x2800a000
+#define FWDT0_CONTROL_BASE 0x2800b000
+#define FWDT1_REFRESH_BASE 0x28016000
+#define FWDT1_CONTROL_BASE 0x28017000
 
-#define WDT0_INTR_IRQ 48
-#define WDT1_INTR_IRQ 49
+#define FWDT0_INTR_IRQ 48
+#define FWDT1_INTR_IRQ 49
 
-#define WDT_CLK 48000000 /* 48MHz */
+#define FWDT_CLK 48000000 /* 48MHz */
 
 #if !defined(__ASSEMBLER__)
     /* SDCI */

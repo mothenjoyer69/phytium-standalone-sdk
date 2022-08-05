@@ -1,16 +1,5 @@
 
 #
-# Project Configuration
-#
-CONFIG_TARGET_NAME="ft2004_baremetal_a32"
-CONFIG_GMAC_RX_DESCNUM=16
-CONFIG_GMAC_TX_DESCNUM=16
-CONFIG_LWIP_IPV4_TEST=y
-# CONFIG_LWIP_IPV4_DHCP_TEST is not set
-# CONFIG_LWIP_IPV6_TEST is not set
-# end of Project Configuration
-
-#
 # Platform Setting
 #
 
@@ -20,7 +9,7 @@ CONFIG_LWIP_IPV4_TEST=y
 CONFIG_TARGET_ARMV8_AARCH32=y
 # CONFIG_TARGET_ARMV8_AARCH64 is not set
 CONFIG_USE_CACHE=y
-# CONFIG_USE_L3CACHE is not set
+CONFIG_USE_L3CACHE=y
 CONFIG_USE_MMU=y
 CONFIG_USE_SYS_TICK=y
 CONFIG_USE_AARCH64_L1_TO_AARCH32=y
@@ -69,6 +58,7 @@ CONFIG_FGMAC_PHY_COMMON=y
 # CONFIG_USE_CAN is not set
 # CONFIG_USE_I2C is not set
 # CONFIG_USE_TIMER is not set
+# CONFIG_USE_MIO is not set
 # CONFIG_USE_SDMMC is not set
 # CONFIG_USE_PCIE is not set
 # CONFIG_USE_WDT is not set
@@ -199,3 +189,14 @@ CONFIG_UBOOT_GATEWAY_IP="192.168.4.51"
 CONFIG_UBOOT_ELF_BOOT_ADDR="0xf0000000"
 # end of TFTP flash config
 # end of PC Console Configuration
+
+#
+# Project Configuration
+#
+CONFIG_TARGET_NAME="ft2004_baremetal_a32"
+CONFIG_GMAC_RX_DESCNUM=16
+CONFIG_GMAC_TX_DESCNUM=16
+CONFIG_LWIP_IPV4_TEST=y
+# CONFIG_LWIP_IPV4_DHCP_TEST is not set
+# CONFIG_LWIP_IPV6_TEST is not set
+# end of Project Configuration

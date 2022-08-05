@@ -46,7 +46,7 @@ extern "C"
 #define FNAND_ERR_READ_ECC  FT_CODE_ERR(ErrModBsp, ErrNand, 0xBu)
 #define FNAND_ERR_IRQ_LACK_OF_CALLBACK  FT_CODE_ERR(ErrModBsp, ErrNand, 0xCu)
 #define FNAND_ERR_IRQ_OP_FAILED  FT_CODE_ERR(ErrModBsp, ErrNand, 0xdu)
-
+#define FNAND_ERR_NOT_MATCH  FT_CODE_ERR(ErrModBsp, ErrNand, 0xEu)
 
 
 
@@ -55,8 +55,7 @@ extern "C"
                     flash */
 #define FNAND_MAX_SPARE_SIZE 1024  /* Max spare bytes of a NAND \
                     flash page */
-/* sourport max chip num */
-#define FNAND_MAX_FLASH_CHIP_NUM 2
+
 
 /* dma */
 #define FNAND_DMA_MAX_LENGTH (32*1024)
@@ -65,17 +64,8 @@ extern "C"
 /* These constants are used as option to FNandSetOption()  */
 #define FNAND_OPS_INTER_MODE_SELECT 1U      /*  */
 
-/* These constants are used as value to FNandSetOption()  */
-#define FNAND_POLL_MODE 0U
-#define FNAND_IRQ_MODE  1U
 
 /* These constants are used as parameters to FNandSetIsrHandler() */
-#define FNAND_CMD_FINISH_END_SELECT 1U
-#define FNAND_NAND_FINISH_END_SELECT 2U
-#define FNAND_ERR_ECC_SELECT 3U
-#define FNAND_OTHER_SELECT 4U
-#define FNAND_PAGE_FINISH_SELECT 5U
-
 #define FNAND_WORK_MODE_POLL 0U
 #define FNAND_WORK_MODE_ISR  1U
 
@@ -88,18 +78,19 @@ extern "C"
 
 typedef enum
 {
-    FNAND_ASYNC_TIMING_MODE0 = 0,
-    FNAND_ASYNC_TIMING_MODE1,
-    FNAND_ASYNC_TIMING_MODE2,
-    FNAND_ASYNC_TIMING_MODE3,
-    FNAND_ASYNC_TIMING_MODE4,
-} FNAND_ASYNC_TIMING;
+    FNAND_ASYNC_TIM_INT_MODE0 = 0,
+    FNAND_ASYNC_TIM_INT_MODE1,
+    FNAND_ASYNC_TIM_INT_MODE2,
+    FNAND_ASYNC_TIM_INT_MODE3,
+    FNAND_ASYNC_TIM_INT_MODE4,
+} FNandAsyncTimint;
 
 typedef enum
 {
     FNAND_CMD_TYPE = 0 ,    /* 采用cmd 类型的操作类型 */
     FNAND_WRITE_PAGE_TYPE  ,   /* PAGE program 操作 */
     FNAND_READ_PAGE_TYPE  ,   /* PAGE read 操作 */
+    FNAND_WAIT_ECC_TYPE, /* Waiting ECC FINISH 操作 */
     FNAND_TYPE_NUM
 } FNandOperationType;
 
@@ -233,19 +224,27 @@ typedef struct
     typedef void (*FnandIrqEventHandler)(void *args, FNAND_CALL_BACK_EVENT event) ;
     typedef FError (*FNandOperationWaitIrqCallback)(void *args);
 
+
+    typedef struct
+    {
+        u8 data[8];
+        u32 len;
+
+    }FNandId;
+
     typedef struct _FNand
     {
         u32 is_ready; /* Device is ininitialized and ready*/
         FNandConfig config;
         u32 work_mode;              /* NAND controler work mode */
-        
+
         /* nand flash info */
         FNandInterMode inter_mode[FNAND_CONNECT_MAX_NUM]; /* NAND controler timing work mode */
         FNandTimingMode timing_mode[FNAND_CONNECT_MAX_NUM];
         u32 nand_flash_interface[FNAND_CONNECT_MAX_NUM] ; /* Nand Flash Interface , followed by FNAND_ONFI_MODE \ FNAND_TOGGLE_MODE*/
 
         struct FNandDmaBuffer dma_data_buffer;          /* DMA data buffer */
-        struct FNandDmaDescriptor descriptor[2];        /* DMA descriptor */
+        struct FNandDmaBuffer descriptor_buffer;        /* DMA descriptor */
         struct FNandSdrTimings sdr_timing;              /* SDR NAND chip timings */
 
         /* bbm */
@@ -270,17 +269,19 @@ typedef struct
     } FNand;
 
     FNandConfig *FNandLookupConfig(u32 instance_id);
-    FError FNandSetOption(FNand *instance_p, u32 options, u32 value);
     FError FNandCfgInitialize(FNand *instance_p,
                               FNandConfig *config_p);
     FError FNandScan(FNand *instance_p);
-
+    FError FNandSetOption(FNand *instance_p, u32 options, u32 value);
+    
     /* API */
     FError FNandWritePage(FNand *instance_p,u32 page_addr,u8 *buffer,u32 page_copy_offset ,u32 length,u8 *oob_buffer,u32 oob_copy_offset,u32 oob_length,u32 chip_addr);
+    FError FNandWritePageRaw(FNand *instance_p, u32 page_addr, u8 *buffer, u32 page_copy_offset, u32 length, u8 *oob_buffer, u32 oob_copy_offset, u32 oob_length, u32 chip_addr);
     FError FNandReadPage(FNand *instance_p,u32 page_addr,u8 *buffer,u32 page_copy_offset,u32 length,u8 *oob_buffer,u32 oob_copy_offset,u32 oob_length,u32 chip_addr);
     FError FNandEraseBlock(FNand *instance_p, u32 block, u32 chip_addr);
     FError FNandReadPageOOb(FNand *instance_p,u32 page_addr,u8 *oob_buffer,u32 oob_copy_offset,u32 oob_length,u32 chip_addr);
     FError FNandWritePageOOb(FNand *instance_p,u32 page_addr,u8 *oob_buffer,u32 page_copy_offset,u32 oob_length,u32 chip_addr);
+    FError FNandReadPageRaw(FNand *instance_p, u32 page_addr, u8 *buffer, u32 page_copy_offset, u32 length, u8 *oob_buffer, u32 oob_copy_offset, u32 oob_length, u32 chip_addr);
     /* irq */
     void FNandSetIsrHandler(FNand *instance_p, FnandIrqEventHandler event_p, void *irq_args);
     void FNandIrqHandler(s32 vector, void *param);
@@ -291,6 +292,7 @@ typedef struct
     void FNandInitBbtDesc(FNand *instance_p);
     FError FNandScanBbt(FNand *instance_p, u32 target_addr);
     FError FNandIsBlockBad(FNand *instance_p, u32 block, u32 target_addr);
+    FError FNandMarkBlockBad(FNand *instance_p, u32 block, u32 chip_addr);
 #ifdef __cplusplus
 }
 #endif

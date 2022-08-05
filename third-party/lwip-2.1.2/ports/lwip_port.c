@@ -87,7 +87,7 @@ volatile u32 timer_irq_cnt = 0;
 struct netif *lwip_port_add(struct netif *netif,
 	ip_addr_t *ipaddr, ip_addr_t *netmask, ip_addr_t *gw,
 	unsigned char *mac_ethernet_address,
-	u32 mac_id)
+	UserConfig *UserConfig)
 {
 	int i;
 
@@ -98,16 +98,13 @@ struct netif *lwip_port_add(struct netif *netif,
 
 	netif->name[0] = IFNAME0;
   	netif->name[1] = IFNAME1;
-
 	/* initialize based on MAC type */
 	return netif_add(netif, 
 #if LWIP_IPV4
 		ipaddr, netmask, gw,
 #endif
-		(void*)(uintptr)mac_id,
-
+		(void*)(uintptr)UserConfig,
 		ethernetif_init,
-
 #if NO_SYS
 		ethernet_input
 #else
@@ -125,7 +122,7 @@ struct netif *lwip_port_add(struct netif *netif,
  */
 void lwip_port_input_thread(struct netif *netif)
 {
-	struct xmac_netif *emac = (struct xmac_netif *)netif->state;
+	struct LwipPort *emac = (struct LwipPort *)netif->state;
 	while (1) {
 		/* sleep until there are packets to process
 		 * This semaphore is set by the packet receive interrupt
@@ -145,74 +142,34 @@ void lwip_port_input(struct netif *netif)
 }
 
 #if defined(CONFIG_LWIP_FXMAC)
-static u32 phy_link_detect(FXmac *instance_p, u32 phy_addr)
-{
-	u16 status;
-
-	/* Read Phy Status register twice to get the confirmation of the current
-	 * link status.
-	 */
-
-	FXmacPhyRead(instance_p, phy_addr, PHY_STATUS_REG_OFFSET, &status);
-	FXmacPhyRead(instance_p, phy_addr, PHY_STATUS_REG_OFFSET, &status);
-
-	if (status & PHY_STAT_LINK_STATUS)
-		return 1;
-	return 0;
-}
-
-static u32 phy_autoneg_status(FXmac *instance_p, u32 phy_addr)
-{
-	u16 status;
-
-	/* Read Phy Status register twice to get the confirmation of the current
-	 * link status.
-	 */
-	FXmacPhyRead(instance_p, phy_addr, PHY_STATUS_REG_OFFSET, &status);
-	FXmacPhyRead(instance_p, phy_addr, PHY_STATUS_REG_OFFSET, &status);
-
-	if (status & PHY_STATUS_AUTONEGOTIATE_COMPLETE)
-		return 1;
-	return 0;
-}
-
 
 void lwip_port_link_detect(struct netif *netif)
 {
-	u32 link_speed, phy_link_status;
-	struct xmac_netif *xmac_netif_p = (struct xmac_netif *)(netif->state);
-	ethernetif *ethernetif_p = (ethernetif *)(xmac_netif_p->state);
-	FXmac *instance_p = &ethernetif_p->xmac_ctrl;
+	enum ethernet_link_status status;
+	struct LwipPort *xmac_netif_p = (struct LwipPort *)(netif->state);
+	status = FXmacPhyReconnect(xmac_netif_p);
 
-	if ((instance_p->is_ready != (u32)FT_COMPONENT_IS_READY) ||
-			(eth_link_status == ETH_LINK_UNDEFINED))
-		return;
-
-	phy_link_status = phy_link_detect(instance_p, phyaddrforemac);
-
-	if ((eth_link_status == ETH_LINK_UP) && (!phy_link_status))
-		eth_link_status = ETH_LINK_DOWN;
-
-	switch (eth_link_status) {
-		case ETH_LINK_UNDEFINED:
+	switch(status)
+	{
 		case ETH_LINK_UP:
-			return;
-		case ETH_LINK_DOWN:
-			netif_set_link_down(netif);
-			eth_link_status = ETH_LINK_NEGOTIATING;
-			LWIP_PORT_DEBUG("Ethernet Link down");
-			break;
-		case ETH_LINK_NEGOTIATING:
-			if (phy_link_status && phy_autoneg_status(instance_p, phyaddrforemac)) 
+			if(netif_is_link_up(netif) == 0)
 			{
-				/* Initiate Phy setup to get link speed */
-				netif_set_link_up(netif);
-				eth_link_status = ETH_LINK_UP;
-				LWIP_PORT_DEBUG("Ethernet Link up");
+				LWIP_PORT_INFO("link up"); 
+				netif_set_link_up(netif) ;
 			}
-			break;
+		break;
+		case ETH_LINK_DOWN:
+		default:
+			if(netif_is_link_up(netif) == 1)
+			{
+				LWIP_PORT_INFO("link down"); 
+				netif_set_link_down(netif) ;
+			}
+			break;		
 	}
 }
+
+
 
 void lwip_port_start(struct netif *netif)
 {

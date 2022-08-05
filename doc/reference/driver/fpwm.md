@@ -9,7 +9,7 @@ PWM（Pulse Width Modulation）简称脉宽调制，是利用微处理器的数�
 pwm控制器驱动提供了pwm的控制访问方法，
 - 初始化pwm控制器，配置相关参数，如时钟分频，周期，占空比，输出极性等
 - 计数中断与FIFO_EMPTY中断的触发等
-- E2000共有8个PWM模块，每个模块集成了两个子模块pwm0和pwm1，我们习惯性的称为channel0和channel1，在死区输出模式配置为bypass时，这两个channel可以作为两路独立的pwm输出使用，在非bypass模式下，则输出为死区配置，此时需要选择输入是channel0还是channel1，然后配置对应项即可
+- E2000共有8个PWM模块(控制器)，每个模块集成了两个子模块pwm0和pwm1，我们习惯性的称为channel0和channel1，在死区输出模式配置为bypass时，这两个channel可以作为两路独立的pwm输出使用，在非bypass模式下，则输出为死区配置，此时需要选择输入源是channel0还是channel1，然后配置对应项即可
 
 驱动相关的源文件包括
 ```
@@ -30,6 +30,11 @@ pwm控制器驱动提供了pwm的控制访问方法，
 - 初始化pwm控制器
 - 配置pwm的两个通道的输出模式，以及是否死区输出等
 - 注册中断处理函数，使能中断
+- pwm的周期，频率，占空比设置方法如下：
+![pwm_duty](./figs/pwm_duty.png)
+
+e2000的参考时钟是50M，freq为频率，duty为占空比，1/freq就是周期；
+perioad对应寄存器FPWM_PERIOD_OFFSET，div对应FPWM_TIM_CTRL_OFFSET寄存器中的DIV，ccr对应寄存器FPWM_CCR_OFFSET；
 
 ## 4 应用示例
 
@@ -46,8 +51,8 @@ typedef struct
 {
     FPwmConfig config;/* Pwm配置 */
     u32 is_ready;/* Pwm初始化完成标志 */
-	FPwmDbVariableConfig db_cfg;
-	FPwmVariableConfig pwm_cfg;
+
+	u8 channel_ctrl_enable[2];	/* pwm channel ctrl enable state */
 
 	FPwmIntrEventHandler event_handler[FPWM_INTR_EVENT_NUM];  /* event handler for interrupt */
     void *event_param[FPWM_INTR_EVENT_NUM];   /* parameters ptr of event handler */

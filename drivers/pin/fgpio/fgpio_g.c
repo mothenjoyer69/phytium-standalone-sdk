@@ -40,18 +40,62 @@
 /************************** Variable Definitions *****************************/
 
 /*****************************************************************************/
-const FGpioConfig FGPIO_CFG_TBL[F_GPIO_GROUP_NUM] =
+#if defined(FGPIO_VERSION_1) /* FT2000-4, D2000 */
+const FGpioConfig fgpio_cfg_tbl[FGPIO_NUM] =
 {
     [FGPIO_ID_0] = 
     {
         .instance_id = FGPIO_ID_0,
-        .base_addr = GPIO0_BASE,
-        .irq_num = F_GPIO0_INTR_IRQ,
+        .base_addr = FGPIO_0_BASE_ADDR,
+        .irq_num = FGPIO_0_IRQ_NUM,
+        .irq_priority = 0
     },
     [FGPIO_ID_1] = 
     {
         .instance_id = FGPIO_ID_1,
-        .base_addr = GPIO1_BASE,
-        .irq_num = F_GPIO1_INTR_IRQ,
+        .base_addr = FGPIO_1_BASE_ADDR,
+        .irq_num = FGPIO_1_IRQ_NUM,
+        .irq_priority = 0
     }
 };
+#elif defined(FGPIO_VERSION_2) /* E2000 GPIO 0 ~ 5 */
+FGpioConfig fgpio_cfg_tbl[FGPIO_NUM] =
+{
+    [FGPIO_ID_0] =
+    {
+        .instance_id = FGPIO_ID_0,
+        .base_addr = FGPIO_0_BASE_ADDR,
+        .irq_priority = 0
+    },
+    [FGPIO_ID_1] =
+    {
+        .instance_id = FGPIO_ID_1,
+        .base_addr = FGPIO_1_BASE_ADDR,
+        .irq_priority = 0
+    },
+    [FGPIO_ID_2] =
+    {
+        .instance_id = FGPIO_ID_2,
+        .base_addr = FGPIO_2_BASE_ADDR,
+        .irq_priority = 0
+    },
+    [FGPIO_ID_3] = 
+    {
+        .instance_id = FGPIO_ID_3,
+        .base_addr = FGPIO_3_BASE_ADDR,
+        .irq_priority = 0
+    },
+    [FGPIO_ID_4] = 
+    {
+        .instance_id = FGPIO_ID_4,
+        .base_addr = FGPIO_4_BASE_ADDR,
+        .irq_priority = 0
+    },
+    [FGPIO_ID_5] = 
+    {
+        .instance_id = FGPIO_ID_5,
+        .base_addr = FGPIO_5_BASE_ADDR,
+        .irq_priority = 0
+    },
+};
+#endif

@@ -527,7 +527,7 @@ sfud_err sfud_erase(const sfud_flash *flash, uint32_t addr, size_t size) {
     if (spi->lock) {
         spi->lock(spi);
     }
-
+    
     /* loop erase operate. erase unit is erase granularity */
     while (size) {
         /* if this flash is support SFDP parameter, then used SFDP parameter supplies eraser */
@@ -550,7 +550,7 @@ sfud_err sfud_erase(const sfud_flash *flash, uint32_t addr, size_t size) {
         if (result != SFUD_SUCCESS) {
             goto __exit;
         }
-
+        
         cmd_data[0] = cur_erase_cmd;
         make_adress_byte_array(flash, addr, &cmd_data[1]);
         cmd_size = flash->addr_in_4_byte ? 5 : 4;
@@ -998,8 +998,8 @@ static void make_adress_byte_array(const sfud_flash *flash, uint32_t addr, uint8
     SFUD_ASSERT(array);
 
     len = flash->addr_in_4_byte ? 4 : 3;
-
-    for (i = 0; i < len; i++) {
+    for (i = 0; i < len; i++)
+    {
         array[i] = (addr >> ((len - (i + 1)) * 8)) & 0xFF;
     }
 }

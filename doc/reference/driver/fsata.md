@@ -88,7 +88,7 @@ typedef struct
 {
 	uintptr	port_mmio;
 	FSataAhciCommandList *cmd_list; /*  Command List structure, will include cmd_tbl's address */
-	unsigned long cmd_tbl_base_addr; /* command table addr, also the command table's first part */
+	uintptr cmd_tbl_base_addr; /* command table addr, also the command table's first part */
 	FSataAhciCommandTablePrdt *cmd_tbl_prdt;	/* command table's second part , cmd_tbl + cmd_tbl_prdt = command table*/
 	FSataAhciRecvFis *rx_fis;	/* Received FIS Structure */
 	uintptr mem;
@@ -137,16 +137,11 @@ typedef struct
 
 ### 5.2  错误码定义
 
-- [0x0] FSATA_SUCCESS : success
-
-- [0x1110001] FSATA_ERR_INVAILD_PARAMETER : 参数无效
-
-- [0x1110002] FSATA_ERR_TIMEOUT : 数据或者命令传输等待超时
-
-- [0x1110003] FSATA_ERR_OPERATION : 错误操作
-
-- [0x1110004] FSATA_UNKNOWN_DEVICE : 未知设备
-
+- FSATA_SUCCESS : success
+- FSATA_ERR_INVAILD_PARAMETER : 参数无效
+- FSATA_ERR_TIMEOUT : 数据或者命令传输等待超时
+- FSATA_ERR_OPERATION : 错误操作
+- FSATA_UNKNOWN_DEVICE : 未知设备
 
 ### 5.3. 用户API接口
 
@@ -191,12 +186,12 @@ Return:
 
 - {FError} 驱动初始化的错误码信息，FSATA_SUCCESS 表示初始化成功，其它返回值表示初始化失败
 
-#### FSataAhciStart
+#### FSataAhciInit
 
-- 初始化ahci和port memory, 使之可以使用
+- 初始化ahci, 使之可以使用
 
 ```c
-FError FSataAhciStart(FSataCtrl *instance_p, u8 port, uintptr mem);
+FError FSataAhciInit(FSataCtrl *instance_p);
 ```
 
 Note:
@@ -206,15 +201,11 @@ Note:
 Input:
 
 - {FSataCtrl} *instance_p fsata驱动控制数据
-- {u8} port fsata的port端口号
-- {uintptr} mem 分配给port memory的内存地址
 
 Return:
 
 - {FError} 驱动初始化的错误码信息，FSATA_SUCCESS 表示初始化成功，其它返回值表示初始化失败
 
-/* read sata info */
-FError FSataAhciReadInfo(FSataCtrl *instance_p, u8 port);
 
 #### FSataAhciReadInfo
 

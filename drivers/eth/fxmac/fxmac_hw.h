@@ -90,14 +90,14 @@ extern "C"
 #define FXMAC_HASHL_OFFSET 0x00000080U /* Hash Low address reg */
 #define FXMAC_HASHH_OFFSET 0x00000084U /* Hash High address reg */
 
-#define FXMAC_GEM_SA1B 0x0088 /* Specific1 Bottom */
-#define FXMAC_GEM_SA1T 0x008C /* Specific1 Top */
-#define FXMAC_GEM_SA2B 0x0090 /* Specific2 Bottom */
-#define FXMAC_GEM_SA2T 0x0094 /* Specific2 Top */
-#define FXMAC_GEM_SA3B 0x0098 /* Specific3 Bottom */
-#define FXMAC_GEM_SA3T 0x009C /* Specific3 Top */
-#define FXMAC_GEM_SA4B 0x00A0 /* Specific4 Bottom */
-#define FXMAC_GEM_SA4T 0x00A4 /* Specific4 Top */
+#define FXMAC_GEM_SA1B 0x0088          /* Specific1 Bottom */
+#define FXMAC_GEM_SA1T 0x008C          /* Specific1 Top */
+#define FXMAC_GEM_SA2B 0x0090          /* Specific2 Bottom */
+#define FXMAC_GEM_SA2T 0x0094          /* Specific2 Top */
+#define FXMAC_GEM_SA3B 0x0098          /* Specific3 Bottom */
+#define FXMAC_GEM_SA3T 0x009C          /* Specific3 Top */
+#define FXMAC_GEM_SA4B 0x00A0          /* Specific4 Bottom */
+#define FXMAC_GEM_SA4T 0x00A4          /* Specific4 Top */
 
 #define FXMAC_MATCH1_OFFSET 0x000000A8U /* Type ID1 Match reg */
 #define FXMAC_MATCH2_OFFSET 0x000000ACU /* Type ID2 Match reg */
@@ -231,6 +231,10 @@ extern "C"
                               nanosecond counter */
 
 #define FXMAC_PCS_CONTROL_OFFSET 0x00000200U /* All PCS registers */
+
+#define FXMAC_PCS_STATUS_OFFSET  0x00000204U /* All PCS status */
+
+#define FXMAC_PCS_AN_LP_OFFSET 0x00000214U  /* All PCS link partner's base page */
 
 #define FXMAC_DESIGNCFG_DEBUG1_OFFSET 0x00000280U /* Design Configuration Register 1 */
 
@@ -419,6 +423,7 @@ extern "C"
 #define FXMAC_RXBUF_CFI_MASK BIT(16)              /* CFI frame */
 #define FXMAC_RXBUF_EOF_MASK BIT(15)              /* End of frame. */
 #define FXMAC_RXBUF_SOF_MASK BIT(14)              /* Start of frame. */
+#define FXMAC_RXBUF_FCS_STATUS_MASK BIT(13)       /* Status of fcs. */
 #define FXMAC_RXBUF_LEN_MASK GENMASK(12, 0)       /* Mask for length field */
 #define FXMAC_RXBUF_LEN_JUMBO_MASK GENMASK(13, 0) /* Mask for jumbo length */
 
@@ -501,6 +506,7 @@ extern "C"
 #define FXMAC_DMACR_ADDR_WIDTH_64 BIT(30)       /* 64 bit address bus */
 #define FXMAC_DMACR_TXEXTEND_MASK BIT(29)       /* Tx Extended desc mode */
 #define FXMAC_DMACR_RXEXTEND_MASK BIT(28)       /* Rx Extended desc mode */
+#define FXMAC_DMACR_ORCE_DISCARD_ON_ERR_MASK BIT(24) /* Auto Discard RX frames during lack of resource. */
 #define FXMAC_DMACR_RXBUF_MASK GENMASK(23, 16)  /* Mask bit for RX buffer \
                                            size */
 #define FXMAC_DMACR_RXBUF_SHIFT 16U             /* Shift bit for RX buffer \
@@ -528,6 +534,7 @@ extern "C"
  */
 #define FXMAC_NWSR_MDIOIDLE_MASK BIT(2) /* PHY management idle */
 #define FXMAC_NWSR_MDIO_MASK BIT(1)     /* Status of mdio_in */
+#define FXMAC_NWSR_PCS_LINK_STATE_MASK  BIT(0)
 
 /** @name PHY Maintenance bit definitions
  * @{
@@ -592,6 +599,7 @@ extern "C"
 /*GEM hs mac config register bitfields*/
 #define FXMAC_GEM_HSMACSPEED_OFFSET 0
 #define FXMAC_GEM_HSMACSPEED_SIZE 3
+#define FXMAC_GEM_HSMACSPEED_MASK 0x7
 
 /* Transmit buffer descriptor status words offset
  * @{
@@ -621,10 +629,27 @@ extern "C"
 
 #define FXMAC_PCS_CONTROL_ENABLE_AUTO_NEG BIT(12) /* Enable auto-negotiation - when set active high, autonegotiation operation is enabled.  */
 
+
+/* FXMAC_PCS_STATUS_OFFSET */
+#define FXMAC_PCS_STATUS_LINK_STATUS_OFFSET 2
+#define FXMAC_PCS_STATUS_LINK_STATUS    BIT(FXMAC_PCS_STATUS_LINK_STATUS_OFFSET)   /* Link status - indicates the status of the physical connection to the link partner. When set to logic 1 the link is up, and when set to logic 0, the link is down. */
+
+/* FXMAC_PCS_AN_LP_OFFSET */
+
+#define FXMAC_PCS_AN_LP_SPEED_OFFSET   10 
+#define FXMAC_PCS_AN_LP_SPEED    (0x3U << FXMAC_PCS_AN_LP_SPEED_OFFSET) /* SGMII 11 : Reserved 10 : 1000 Mbps 01 : 100Mbps 00 : 10 Mbps */
+#define FXMAC_PCS_AN_LP_DUPLEX_OFFSET  12
+#define FXMAC_PCS_AN_LP_DUPLEX   (0x3U << FXMAC_PCS_AN_LP_DUPLEX_OFFSET) /* SGMII Bit 13: Reserved. read as 0. Bit 12 : 0 : half-duplex. 1: Full Duplex." */
+#define FXMAC_PCS_LINK_PARTNER_NEXT_PAGE_STATUS (1U<<15) /* In sgmii mode, 0 is link down . 1 is link up */  
+
     /***************** Macros (Inline Functions) Definitions *********************/
 
 #define FXMAC_READREG32(addr, reg_offset) FtIn32(addr + (u32)reg_offset)
 #define FXMAC_WRITEREG32(addr, reg_offset, reg_value) FtOut32(addr + (u32)reg_offset, (u32)reg_value)
+
+
+#define FXMAC_SetBit32(addr, reg_offset, reg_value) FtSetBit32(addr + (u32)reg_offset, (u32)reg_value)
+#define FXMAC_ClearBit32(addr, reg_offset, reg_value) FtClearBit32(addr + (u32)reg_offset, (u32)reg_value)
 
 /****************************************************************************/
 /**
@@ -668,8 +693,6 @@ extern "C"
                      FXMAC_INTQ1_IER_OFFSET,            \
                      ((Mask)&FXMAC_INTQ1_IXR_ALL_MASK));
 
-    void
-    FXmacResetHw(u32 base_address);
 
 #ifdef __cplusplus
 }

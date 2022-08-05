@@ -116,6 +116,7 @@ typedef enum
 #define FGDMA_ERR_CHAN_NOT_INIT FT_MAKE_ERRCODE(ErrModBsp, ErrGdma, 2)
 #define FGDMA_ERR_INVALID_ADDR  FT_MAKE_ERRCODE(ErrModBsp, ErrGdma, 3)
 #define FGDMA_ERR_INVALID_SIZE  FT_MAKE_ERRCODE(ErrModBsp, ErrGdma, 4)
+#define FGDMA_ERR_BDL_NOT_ENOUGH  FT_MAKE_ERRCODE(ErrModBsp, ErrGdma, 5)
 
 #define FGDMA_ADDR_ALIGMENT                      128U  /* 直接模式和BDL模式的地址需要按128位对齐 */
 
@@ -132,23 +133,6 @@ typedef struct
     FGdmaOperPriority rd_qos;      /* 读操作优先级 */
     FGdmaOperPriority wr_qos;      /* 写操作优先级 */
 } FGdmaConfig; /* GDMA控制器配置 */
-
-typedef struct
-{
-    uintptr src_addr;   /* 数据传输源地址 */
-    uintptr dst_addr;   /* 数据传输目的地址 */
-    u32     data_len;   /* 数据传输长度 */
-} FGdmaDirectConfig; /* 直接传输配置 */
-
-typedef struct 
-{
-    FGdmaBurstSize      rd_align;           /* DMA读请求的Burst对齐方式, e.g align = 2, 按4字节对齐 */
-    FGdmaBurstSize      wr_align;           /* DMA写请求的Burst对齐方式 */
-    uintptr             src_addr;           /* 数据传输源地址 */
-    uintptr             dst_addr;           /* 数据传输目的地址 */
-    u32                 data_len;           /* 数据传输长度 */
-    boolean             is_last_entry;      /* 是否最后一条BDL条目 */
-} FGdmaBdlConfig; /* BDL传输配置 */
 
 typedef struct
 {
@@ -181,6 +165,9 @@ typedef struct
     FGdmaBurstSize      wr_align; /* DMA写请求的Burst对齐方式 */    
     /* BDL模式有效 */
     boolean             roll_back; /* 循环模式，TRUE: 当前BDL列表完成后，从第一个BDL项从新开始传输 */ 
+    FGdmaBdlDesc        *descs;
+    u32                 total_desc_num;
+    u32                 valid_desc_num;
 } FGdmaChanConfig; /* DMA通道配置 */
 
 typedef void (*FGdmaChanEvtHandler)(FGdmaChan *const chan, void *args);
@@ -204,15 +191,29 @@ typedef struct _FGdma
 
 /***************** Macros (Inline Functions) Definitions *********************/
 /* 获取默认的通道配置 */
-#define FGDMA_DEFAULT_CHAN_CONFIG(_chan_id, _trans_mode)\
+#define FGDMA_DEFAULT_DIRECT_CHAN_CONFIG(_chan_id)\
 (FGdmaChanConfig){ \
     .chan_id = (_chan_id),\
     .rd_align = FGDMA_BURST_SIZE_4_BYTE,\
     .wr_align = FGDMA_BURST_SIZE_4_BYTE,\
     .rd_qos = FGDMA_OPER_NONE_PRIORITY_POLL,\
     .wr_qos = FGDMA_OPER_NONE_PRIORITY_POLL,\
-    .trans_mode = (_trans_mode),\
+    .trans_mode = FGDMA_OPER_DIRECT,\
     .roll_back = FALSE\
+}
+
+#define FGDMA_DEFAULT_BDL_CHAN_CONFIG(_chan_id, _bdl_descs, _bdl_desc_num)\
+(FGdmaChanConfig){ \
+    .chan_id = (_chan_id),\
+    .rd_align = FGDMA_BURST_SIZE_4_BYTE,\
+    .wr_align = FGDMA_BURST_SIZE_4_BYTE,\
+    .rd_qos = FGDMA_OPER_NONE_PRIORITY_POLL,\
+    .wr_qos = FGDMA_OPER_NONE_PRIORITY_POLL,\
+    .trans_mode = FGDMA_OPER_BDL,\
+    .roll_back = FALSE,\
+    .descs = _bdl_descs,\
+    .total_desc_num = _bdl_desc_num,\
+    .valid_desc_num = 0U\
 }
 
 /************************** Function Prototypes ******************************/
@@ -233,13 +234,13 @@ FError FGdmaAllocateChan(FGdma *const instance_p, FGdmaChan *const chan_p,
 FError FGdmaDellocateChan(FGdmaChan *const chan_p);
 
 /* 直接操作模式下发起DMA传输 */
-FError FGdmaDirectTransfer(FGdmaChan *const chan_p, const FGdmaDirectConfig *desc);
+FError FGdmaDirectTransfer(FGdmaChan *const chan_p, uintptr src_addr, uintptr dst_addr, fsize_t data_len);
 
 /* 设置BDL描述符的一个条目 */
-FError FGdmaSetupBDLEntry(FGdmaBdlDesc *desc_entry, const FGdmaBdlConfig *bdl_config_p);
+FError FGdmaAppendBDLEntry(FGdmaChan *const chan_p, uintptr src_addr, uintptr dst_addr, fsize_t data_len);
 
 /* BDL操作模式下发起DMA传输 */
-FError FGdmaBDLTransfer(FGdmaChan *const chan_p, const FGdmaBdlDesc *descs, u32 desc_num);
+FError FGdmaBDLTransfer(FGdmaChan *const chan_p);
 
 /* 使能启动GDMA控制器 */
 FError FGdmaStart(FGdma *const instance_p);

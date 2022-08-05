@@ -26,7 +26,9 @@ include $(STANDALONE_SDK_ROOT)/make/build_baremetal.mk
 boot:
 	make -j
 	@cp ./$(CONFIG_TARGET_NAME).elf $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).elf
-	# @cp ./$(CONFIG_TARGET_NAME).bin $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).bin
+ifdef CONFIG_OUTPUT_BINARY
+	@cp ./$(CONFIG_TARGET_NAME).bin $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).bin
+endif
 	@ls $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).elf -l
 
 
@@ -46,19 +48,37 @@ config_project_ft2004_aarch32:
 	$(MAKE) -C $(PROJECT_DIR) load_ft2004_aarch32
 	$(MAKE) -C $(SLAVE_PROJECT_DIR) load_ft2004_aarch32
 
+
+config_project_e2000q_aarch64:
+	$(MAKE) -C $(PROJECT_DIR) load_e2000q_aarch64
+	$(MAKE) -C $(SLAVE_PROJECT_DIR) load_e2000q_aarch64
+
+config_project_e2000q_aarch32:
+	$(MAKE) -C $(PROJECT_DIR) load_e2000q_aarch32
+	$(MAKE) -C $(SLAVE_PROJECT_DIR) load_e2000q_aarch32
+
+
+config_project_e2000d_aarch64:
+	$(MAKE) -C $(PROJECT_DIR) load_e2000d_aarch64
+	$(MAKE) -C $(SLAVE_PROJECT_DIR) load_e2000d_aarch64
+
+config_project_e2000d_aarch32:
+	$(MAKE) -C $(PROJECT_DIR) load_e2000d_aarch32
+	$(MAKE) -C $(SLAVE_PROJECT_DIR) load_e2000d_aarch32
+
 menuconfig_master:
 	$(MAKE) -C $(PROJECT_DIR) menuconfig
 
 menuconfig_slave:
 	$(MAKE) -C $(SLAVE_PROJECT_DIR) menuconfig
 
-make build_all_core:
+build_all_core:
 	$(MAKE) -C $(PROJECT_DIR) clean
 	$(MAKE) -C $(PROJECT_DIR) boot
 	$(MAKE) -C $(SLAVE_PROJECT_DIR) clean
 	$(MAKE) -C $(SLAVE_PROJECT_DIR) boot
 
-make build_all:
+build_all:
 	$(MAKE) -C $(PROJECT_DIR) build_ft2004_aarch32
 	$(MAKE) -C $(SLAVE_PROJECT_DIR) build_ft2004_aarch32
 	$(MAKE) -C $(PROJECT_DIR) build_ft2004_aarch64
@@ -67,3 +87,7 @@ make build_all:
 	$(MAKE) -C $(SLAVE_PROJECT_DIR) build_d2000_aarch32
 	$(MAKE) -C $(PROJECT_DIR) build_d2000_aarch64
 	$(MAKE) -C $(SLAVE_PROJECT_DIR) build_d2000_aarch64
+	$(MAKE) -C $(PROJECT_DIR) build_e2000d_aarch32
+	$(MAKE) -C $(SLAVE_PROJECT_DIR) build_e2000d_aarch32
+	$(MAKE) -C $(PROJECT_DIR) build_e2000d_aarch64
+	$(MAKE) -C $(SLAVE_PROJECT_DIR) build_e2000d_aarch64

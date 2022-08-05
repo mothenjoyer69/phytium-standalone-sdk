@@ -12,14 +12,15 @@
  *  
  * 
  * FilePath: lwipopts.h
- * Date: 2022-04-02 16:43:32
- * LastEditTime: 2022-04-19 21:27:57
+ * Date: 2022-07-11 11:26:00
+ * LastEditTime: 2022-07-11 11:26:01
  * Description:  This file is for 
  * 
  * Modify History: 
- *  Ver Who      Date        Changes
- * ----- ------     --------    --------------------------------------
+ *  Ver   Who  Date   Changes
+ * ----- ------  -------- --------------------------------------
  */
+
 
 #ifndef __LWIPOPTS_H_
 #define __LWIPOPTS_H_
@@ -28,9 +29,46 @@
 #define PROCESSOR_LITTLE_ENDIAN
 #endif
 
-#define SYS_LIGHTWEIGHT_PROT 1
+
+#include "sdkconfig.h"
+#ifndef SDK_CONFIG_H__
+    #warning "Please include sdkconfig.h"
+#endif
+
+#ifdef CONFIG_LWIP_IPV4_TEST
+#define LWIP_IPV4                  1
+#define LWIP_IPV6                  0
+#define LWIP_IPV6_MLD              0
+/* ---------- DHCP options ---------- */
+/* Define LWIP_DHCP to 1 if you want DHCP configuration of
+   interfaces. */
+#define LWIP_DHCP                  0 /*LWIP_UDP*/
+#endif
+
+#ifdef CONFIG_LWIP_IPV4_DHCP_TEST
+#define LWIP_IPV4                  1
+#define LWIP_IPV6                  0
+#define LWIP_IPV6_MLD              0
+/* ---------- DHCP options ---------- */
+/* Define LWIP_DHCP to 1 if you want DHCP configuration of
+   interfaces. */
+#define LWIP_DHCP                  1 /*LWIP_UDP*/
+#endif
+
+#ifdef CONFIG_LWIP_IPV6_TEST
+#define LWIP_IPV4                  0
+#define LWIP_IPV6                  1
+#define LWIP_IPV6_MLD              0
+/* ---------- DHCP options ---------- */
+/* Define LWIP_DHCP to 1 if you want DHCP configuration of
+   interfaces. */
+#define LWIP_DHCP                  0 /*LWIP_UDP*/
+#endif
 
 #define NO_SYS 1
+
+#define SYS_LIGHTWEIGHT_PROT (NO_SYS == 0)
+
 #define LWIP_SOCKET 0
 #define LWIP_COMPAT_SOCKETS 0
 #define LWIP_NETCONN 0
@@ -97,20 +135,18 @@
 #define IP_OPTIONS_ALLOWED 0
 #define TCP_OVERSIZE TCP_MSS
 
-#define LWIP_DHCP 0
 #define DHCP_DOES_ARP_CHECK 0
+
+#define NETIF_DEBUG                LWIP_DBG_ON
+#define DHCP_DEBUG                 LWIP_DBG_OFF
 
 #define CONFIG_LINKSPEED_AUTODETECT 1
 
-/*
-#define LWIP_IPV4 1
-#define LWIP_IPV6 0
 
-#define LWIP_ARP 1
-#define ARP_TABLE_SIZE 10
-#define ARP_QUEUEING 1
-*/
 #define LWIP_DEBUG
+
+#define ICMP_DEBUG                 LWIP_DBG_OFF
+#define ETHARP_DEBUG               LWIP_DBG_OFF
 
 
 #endif

@@ -105,9 +105,6 @@ $(shell export PATH=$(THIRDP_CUR_DIR)/sdmmc:$PATH)
 	SRC_DIR +=  $(THIRDP_CUR_DIR)/sdmmc \
 				$(THIRDP_CUR_DIR)/sdmmc/ports
 
-
-
-
 	ifdef CONFIG_SDMMC_CMD_FSDMMC_POLL
 		INC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/fsdmmc_poll
 		SRC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/fsdmmc_poll
@@ -168,11 +165,15 @@ ifdef CONFIG_USE_FATFS
 		SRC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fsdmmc
 	endif
 
-	ifdef CONFIG_SELECT_FATFS_FSATA
+	ifdef CONFIG_SELECT_FATFS_FSATA_PCIE
 		INC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fsata_pcie
 		SRC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fsata_pcie
 	endif
-	
+
+	ifdef CONFIG_SELECT_FATFS_FSATA_CONTROLLER
+		INC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fsata_controller
+		SRC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fsata_controller
+	endif
 
 	ifdef CONFIG_SELECT_FATFS_USB
 		INC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fusb_pcie
@@ -225,6 +226,11 @@ SRC_DIR += $(THIRDP_CUR_DIR)/spiffs-0.3.7/src \
 ifdef CONFIG_SPIFFS_ON_FSPIM_SFUD
 	INC_DIR += $(THIRDP_CUR_DIR)/spiffs-0.3.7/ports/fspim
 	SRC_DIR += $(THIRDP_CUR_DIR)/spiffs-0.3.7/ports/fspim
+endif #CONFIG_SPIFFS_ON_FSPIM_SFUD
+
+ifdef CONFIG_SPIFFS_ON_FQSPI_SFUD
+	INC_DIR += $(THIRDP_CUR_DIR)/spiffs-0.3.7/ports/fqspi
+	SRC_DIR += $(THIRDP_CUR_DIR)/spiffs-0.3.7/ports/fqspi
 endif #CONFIG_SPIFFS_ON_FSPIM_SFUD
 
 endif #CONFIG_USE_SPIFFS

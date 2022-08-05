@@ -24,8 +24,8 @@
 #include "fnand_hw.h"
 #include <stdio.h>
 #include <string.h>
-#include "fnand_toggle.h"
-
+#include "fnand_id.h"
+#include "fnand_common_cmd.h"
 #include "ft_debug.h"
 #define FNAND_DEBUG_TAG "FNAND"
 #define FNAND_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(FNAND_DEBUG_TAG, format, ##__VA_ARGS__)
@@ -36,7 +36,8 @@ extern void FNandHwInit(uintptr_t base_address,FNandInterMode inter_mode);
 extern void FNandHwReset(uintptr_t base_address);
 extern void FNandEnable(uintptr_t base_address);
 extern FError FNandToggleInit(FNand *instance_p, u32 chip_addr);
-extern FError FNandTimingInterfaceUpdate(FNand *instance_p,u32 chip_addr);
+extern FError FNandOnfiInit(FNand *instance_p, u32 chip_addr);
+extern FError FNandTimingInterfaceUpdate(FNand *instance_p, u32 chip_addr);
 extern void FNandIsrEnable(FNand *instance_p, u32 int_mask);
 
 
@@ -49,34 +50,10 @@ extern void FNandIsrEnable(FNand *instance_p, u32 int_mask);
  */
 FError FNandScan(FNand *instance_p)
 {
-    FError ret;
-    int i = 0;
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    return FNandDetect(instance_p);
 
-    for (i = 0; i < FNAND_CONNECT_MAX_NUM; i++)
-    {
-        ret = FNandToggleInit(instance_p, 0);
-        if(ret != FT_SUCCESS)
-        {
-            FNAND_DEBUG_W("FNandToggleInit is error");
-        }
-        else
-        {
-            FNAND_DEBUG_I("Scan %d nand is toggle mode",i);
-            instance_p->nand_flash_interface[i] = FNAND_TOGGLE_MODE;
-            ret = FNandTimingInterfaceUpdate(instance_p, i);
-            if(ret != FT_SUCCESS)
-            {
-                FNAND_DEBUG_E("FNandTimingInterfaceUpdate is error");
-                return ret;
-            }
-            /* open ecc length config */
-
-
-            FNandToggleFuncRegister(instance_p) ;
-        }
-    }
-    
-    return FT_SUCCESS;
 }
 
 u32 FNandCheckBusy(FNand *instance_p)
@@ -97,7 +74,7 @@ FError FNandSendCmd(FNand *instance_p, struct FNandDmaDescriptor *descriptor_p,F
     FASSERT(instance_p != NULL);
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     FASSERT(isr_type < FNAND_TYPE_NUM);
-
+    
     config_p = &instance_p->config;
 
     FNandHwReset(config_p->base_address);
@@ -133,10 +110,13 @@ FError FNandSendCmd(FNand *instance_p, struct FNandDmaDescriptor *descriptor_p,F
         {
             FNandIsrEnable(instance_p, FNAND_INTRMASK_DMA_PGFINISH_MASK);
         }
+        else if(isr_type == FNAND_WAIT_ECC_TYPE)
+        {
+            FNandIsrEnable(instance_p, FNAND_INTRMASK_ECC_FINISH_MASK);
+        }
     }
-
+    
     FNAND_SETBIT(config_p->base_address, FNAND_MADDR1_OFFSET, FNAND_MADDR1_DMA_EN_MASK);
-
 
     if(instance_p->work_mode == FNAND_WORK_MODE_ISR && (instance_p->wait_irq_fun_p != NULL))
     {
@@ -192,6 +172,17 @@ FError FNandSendCmd(FNand *instance_p, struct FNandDmaDescriptor *descriptor_p,F
                 }
             }
         }
+        else if(isr_type == FNAND_WAIT_ECC_TYPE)
+        {
+            while (0 == (FNAND_READREG(config_p->base_address, FNAND_STATE_OFFSET) & FNAND_STATE_ECC_FINISH_OFFSET))
+            {
+                if (timeout_cnt++ >= 0xffffff)
+                {
+                    FNAND_DEBUG_E("FNAND_CMD_TYPE is send timeout");
+                    return FNAND_OP_TIMEOUT;
+                }
+            }
+        }
     }
 
     return FT_SUCCESS;
@@ -229,7 +220,7 @@ void FNandOperationWaitIrqRegister(FNand *instance_p,FNandOperationWaitIrqCallba
 FError FNandCfgInitialize(FNand *instance_p,
                           FNandConfig *config_p)
 {
-    int i;
+    u32 i;
     FError ret;
     /* Assert arguments */
     FASSERT(instance_p != NULL);
@@ -279,7 +270,6 @@ FError FNandCfgInitialize(FNand *instance_p,
         FNAND_SETBIT(instance_p->config.base_address, FNAND_CTRL0_OFFSET, FNAND_CTRL0_ECC_CORRECT_MAKE(0UL));
     }
 
-
     FNandEnable(instance_p->config.base_address);
     
     /* init bbm */
@@ -323,7 +313,6 @@ FError FNandWritePage(FNand *instance_p,u32 page_addr,u8 *buffer,u32 page_copy_o
         .chip_addr = chip_addr,                   /* 芯片地址 */ 
     };
 
-
     if(buffer && (length > 0))
     {
         op_data.page_buf = buffer;
@@ -342,6 +331,58 @@ FError FNandWritePage(FNand *instance_p,u32 page_addr,u8 *buffer,u32 page_copy_o
     return instance_p->write_hw_ecc_p(instance_p,&op_data);
 }
 
+/**
+ * @name: FNandWritePage
+ * @msg:  Write operations one page at a time, including writing page data and spare data ,without hw ecc
+ * @note: 
+ * @param {FNand} *instance_p is the pointer to the FNand instance.
+ * @param {u32} page_addr is the address to which the page needs to be written
+ * @param {u8} *buffer is page writes a pointer to the buffer
+ * @param {u32} page_copy_offset is the offset of the page writing , Buffer write data to 0 + page_copy_offset 
+ * @param {u32} length is page data write length
+ * @param {u8} *oob_buffer is the data buffer pointer needs to be written to the spare space 
+ * @param {u32} oob_copy_offset  is the offset of the spare space writing , Buffer write data to page length + oob_copy_offset 
+ * @param {u32} oob_length is the length to be written to the spare space
+ * @param {u32} chip_addr chip address
+ * @return {FError} FT_SUCCESS ,write page is successful
+ */
+FError FNandWritePageRaw(FNand *instance_p,u32 page_addr,u8 *buffer,u32 page_copy_offset ,u32 length,u8 *oob_buffer,u32 oob_copy_offset,u32 oob_length,u32 chip_addr)
+{
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(chip_addr < FNAND_CONNECT_MAX_NUM ); 
+    FASSERT(instance_p->write_hw_ecc_p);
+
+    FNandOpData op_data =
+    {
+        .page_addr = page_addr,
+        .page_buf = NULL,            /* page 数据缓存空间 */
+        .page_offset = 0,            /* 从offset开始拷贝页数据 */
+        .page_length = 0, /* 从offset开始拷贝页数据的长度 */
+        .obb_required = 0,                /* obb 是否读取的标志位,1 需要操作oob 区域 */
+        .oob_buf = NULL,         /* obb 数据缓存空间 */
+        .oob_offset = 0,             /* 从offset开始拷贝页数据 */
+        .oob_length = 0,               /* 从offset开始拷贝页数据的长度 */
+        .chip_addr = chip_addr,                   /* 芯片地址 */ 
+    };
+
+    if(buffer && (length > 0))
+    {
+        op_data.page_buf = buffer;
+        op_data.page_length = length;
+        op_data.page_offset= page_copy_offset;
+    }
+
+    if(oob_buffer && (oob_length > 0))
+    {
+        op_data.obb_required = 1;
+        op_data.oob_buf = oob_buffer;
+        op_data.oob_length = oob_length;
+        op_data.oob_offset= oob_copy_offset;
+    }
+
+    return instance_p->write_p(instance_p,&op_data);
+}
 
 /**
  * @name: FNandReadPage
@@ -397,10 +438,49 @@ FError FNandReadPage(FNand *instance_p,u32 page_addr,u8 *buffer,u32 page_copy_of
     return instance_p->read_hw_ecc_p(instance_p,&op_data);
 }
 
+FError FNandReadPageRaw(FNand *instance_p,u32 page_addr,u8 *buffer,u32 page_copy_offset,u32 length,u8 *oob_buffer,u32 oob_copy_offset,u32 oob_length,u32 chip_addr)
+{
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(chip_addr < FNAND_CONNECT_MAX_NUM );
+    FASSERT(instance_p->read_hw_ecc_p);
+
+    FNandOpData op_data =
+    {
+        .page_addr = page_addr,
+        .page_buf = NULL,            /* page 数据缓存空间 */
+        .page_offset = 0,            /* 从offset开始拷贝页数据 */
+        .page_length = 0,            /* 从offset开始拷贝页数据的长度 */
+        .obb_required = 0,           /* obb 是否读取的标志位,1 需要操作oob 区域 */
+        .oob_buf = NULL,             /* obb 数据缓存空间 */
+        .oob_offset = 0,             /* 从offset开始拷贝页数据 */
+        .oob_length = 0,             /* 从offset开始拷贝页数据的长度 */
+        .chip_addr = chip_addr,      /* 芯片地址 */ 
+    };
+
+    /* clear buffer */
+    if(buffer && (length > 0))
+    {
+        op_data.page_buf = buffer;
+        op_data.page_length = length;
+        op_data.page_offset= page_copy_offset;
+    }
+
+    if(oob_buffer && (oob_length > 0))
+    {
+        op_data.obb_required = 1;
+        op_data.oob_buf = oob_buffer;
+        op_data.oob_length = oob_length;
+        op_data.oob_offset= oob_copy_offset;
+    }
+
+    return instance_p->read_p(instance_p,&op_data);
+}
+
 /**
  * @name: FNandEraseBlock
  * @msg:  erase block data
- * @note: 
+ * @note: 擦除之后增加read status 命令进行检查。（70h）
  * @param {FNand} *instance_p is the pointer to the FNand instance.
  * @param {u32} block   is block number
  * @param {u32} chip_addr is chip address
@@ -413,8 +493,7 @@ FError FNandEraseBlock(FNand *instance_p,u32 block,u32 chip_addr)
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     FASSERT(chip_addr < FNAND_CONNECT_MAX_NUM );
     page_address = block * instance_p->nand_geometry[chip_addr].pages_per_block;
-    
-    return instance_p->erase_p(instance_p,page_address,chip_addr);
+    return instance_p->erase_p(instance_p, page_address, chip_addr);
 }
 
 
@@ -450,7 +529,7 @@ FError FNandReadPageOOb(FNand *instance_p,u32 page_addr,u8 *oob_buffer,u32 oob_c
         .chip_addr = chip_addr,                   /* 芯片地址 */ 
     };
     
-    return instance_p->read_hw_ecc_p(instance_p,&op_data);
+    return instance_p->read_oob_p(instance_p,&op_data);
 }
 
 /**
@@ -484,5 +563,5 @@ FError FNandWritePageOOb(FNand *instance_p,u32 page_addr,u8 *oob_buffer,u32 page
         .chip_addr = chip_addr,                   /* 芯片地址 */ 
     };
     
-    return instance_p->write_hw_ecc_p(instance_p,&op_data);
+    return instance_p->write_oob_p(instance_p,&op_data);
 }

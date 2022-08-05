@@ -42,7 +42,6 @@
 u64 CntTick = 0;
 static FTimerTachoCtrl timer;
 static TimerTestConfigs timercfg;
-static InterruptDrvType finterrupt;
 
 volatile int timerflag = 1;
 
@@ -50,7 +49,8 @@ volatile int timerflag = 1;
 static void CycCmpIntrHandler(void *param)
 {
     FTimerTachoCtrl *instance_p = (FTimerTachoCtrl *)param;
-    printf("cyc intr,id: %d.\n\r\n", instance_p->config.id);
+    timerflag++;
+    printf("cyc intr,id: %d,times_in: %d.\n\r\n", instance_p->config.id, timerflag);
 }
 
 static void OnceCmpIntrHandler(void *param)
@@ -100,8 +100,6 @@ void TimerEnableIntr(FTimerTachoCtrl *instance_p)
     FASSERT(instance_p);
 
     u32 irqID = TIMER_TACHO_IRQ_ID(instance_p->config.id);
-    /* gic initialize */
-    InterruptInit(&finterrupt,INTERRUPT_DRV_INTS_ID,INTERRUPT_ROLE_MASTER);
 
     u32 cpu_id;
     GetCpuId(&cpu_id);
@@ -198,7 +196,7 @@ FError FTimerFunctionInit(u8 id,boolean timer_mode,u64 times)
     timercfg.id = id;
     timercfg.cyc_cmp = timer_mode;
     CntTick = US2TICKS(times);
-    printf("\n***Cnt:%d.\r\n",CntTick);
+    printf("\n***CntTick:%d.\r\n",CntTick);
     if (CntTick > 0xffffffff)
     {
         timercfg.bits32 = FALSE;
@@ -267,6 +265,10 @@ FError FFTimerStartTest(u64 times,boolean forceLoad)
         {
             printf("cur 32cnt: 0x%x", FTimerGetCurCnt32(&timer));
             fsleep_millisec(500);
+            if (timerflag == 5)
+            {
+                timerflag = 0;
+            }
         }
     }
     else
@@ -275,6 +277,10 @@ FError FFTimerStartTest(u64 times,boolean forceLoad)
         {
             printf("cur 64cnt: 0x%x", FTimerGetCurCnt64(&timer));
             fsleep_millisec(500);
+            if (timerflag == 5)
+            {
+                timerflag = 0;
+            }
         }
     }
     

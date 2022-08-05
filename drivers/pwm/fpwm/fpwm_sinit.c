@@ -26,6 +26,7 @@
 
 #include "fpwm.h"
 #include "parameters.h"
+#include "ft_assert.h"
 
 extern FPwmConfig FPwmConfigTbl[FPWM_INSTANCE_NUM];
 

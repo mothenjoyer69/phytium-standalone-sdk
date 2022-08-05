@@ -30,11 +30,10 @@
 #include "interrupt.h"
 #include "parameters.h"
 #include "sdkconfig.h"
+#include "cpu_info.h"
 
 #include "fpinctrl.h"
-#include "fgpio.h"
 #include "fspim_hw.h" /* include low-level header file for internal probe */
-
 #include "fspim_ops.h"
 /************************** Constant Definitions *****************************/
 #define FSPIM_TX_RX_LENGTH      256  
@@ -48,13 +47,7 @@ static u8 tx_data[FSPIM_TX_RX_LENGTH] = {0}; /* SPI tx buffer */
 static u8 rx_data[FSPIM_TX_RX_LENGTH] = {0}; /* SPI rx buffer */
 static FSpimConfig spim_config;
 static FSpim spim;
-static FGpio gpio;
 static boolean rx_done = FALSE;
-static FGpioPinIndex cs_pin =
-{
-    .port = FGPIO_PORT_A,
-    .pin = FGPIO_PIN_5
-}; /* gpio1_porta_5 */
 static boolean is_ready = FALSE;
 
 /***************** Macros (Inline Functions) Definitions *********************/
@@ -65,70 +58,9 @@ static boolean is_ready = FALSE;
 #define FSPIM_DEBUG(format, ...)   FT_DEBUG_PRINT_D(FSPIM_DEBUG_TAG, format, ##__VA_ARGS__)
 
 /************************** Function Prototypes ******************************/
-static int FSpimSetupCs(u32 spi_id)
-{
-#if defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_F2000_4)
-    FGpioConfig input_cfg = (FSPI0_ID == spi_id) ? 
-                            *FGpioLookupConfig(FGPIO_ID_1) : /* gpio1_portb_5 */
-                            *FGpioLookupConfig(FGPIO_ID_0); /* gpio0_portb_5 */
-#elif defined(CONFIG_TARGET_E2000S)
-    FASSERT_MSG((FSPI0_ID == spi_id), "only support spim-0 in E2000S");
-    FGpioConfig input_cfg = *FGpioLookupConfig(FGPIO_ID_1); /* gpio1_portb_5 */
-#endif
-    FGpio *gpio_p = &gpio;
-    FError ret = FSPIM_SUCCESS;
-
-#if defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_F2000_4)
-    if (FSPI0_ID == spi_id)
-    {
-        cs_pin.port = FGPIO_PORT_A;
-        cs_pin.pin = FGPIO_PIN_5;
-        FPinSetFunc(FIOCTRL_SPI0_CSN0_PAD, FPIN_FUNC1);  /* spi0-csn0: func 1, work as gpio to ctrl cs */
-    }
-    else
-    {
-        cs_pin.port = FGPIO_PORT_B;
-        cs_pin.pin = FGPIO_PIN_5;
-        FPinSetFunc(FIOCTRL_UART_2_RXD_PAD, FPIN_FUNC2); /* spi1_csn0: func 2, work as gpio to ctrl cs */
-    }
-#elif defined(CONFIG_TARGET_E2000S)
-    if (FSPI0_ID == spi_id)
-    {
-        FSPIM_INFO("setup cs for e2000s");
-        cs_pin.port = FGPIO_PORT_B;
-        cs_pin.pin = FGPIO_PIN_1;
-        FPinSetFunc(FIOPAD_U49_PAD, FPIN_FUNC3);  /* spi0-csn0: func 3, work as gpio to ctrl cs */        
-    }
-#endif
-
-    memset(gpio_p, 0, sizeof(*gpio_p));
-
-    (void)FGpioCfgInitialize(gpio_p, &input_cfg);
-    FGpioSetDirection(gpio_p, cs_pin, FGPIO_DIR_OUTPUT);
-    return FSPIM_OPS_OK;
-}
-
 FSpim *FSpimOpsGetInstance(void)
 {
     return &spim;
-}
-
-void FSpimSetCs(boolean on)
-{
-    FGpio *gpio_p = &gpio;
-
-    if (FALSE == is_ready)
-    {
-        FSPIM_ERROR("spi not inited");
-        return;
-    }
-
-    if (on)
-        FGpioSetOutputValue(gpio_p, cs_pin, FGPIO_PIN_LOW);
-    else
-        FGpioSetOutputValue(gpio_p, cs_pin, FGPIO_PIN_HIGH);
-
-    fsleep_microsec(10);
 }
 
 static int FSpimWaitRxDone(int timeout)
@@ -157,7 +89,7 @@ static int FSpimTxRxInterrupt(u8 *tx_buf, fsize_t tx_len, u8 *rx_buf, fsize_t rx
     FSpim *spim_p = &spim;
     FError err = FSPIM_SUCCESS;
 
-    FSpimSetCs(FSPIM_CS_ON);
+    FSpimSetChipSelection(spim_p, TRUE);
 
     rx_done = FALSE;
     err = FSpimTransferIntrrupt(spim_p, tx_buf, rx_buf, tx_len);
@@ -172,7 +104,7 @@ static int FSpimTxRxInterrupt(u8 *tx_buf, fsize_t tx_len, u8 *rx_buf, fsize_t rx
         ret = FSPIM_OPS_TRANS_TIMEOUT;
     }
 
-    FSpimSetCs(FSPIM_CS_OFF);
+    FSpimSetChipSelection(spim_p, FALSE);
     return ret;
 }
 
@@ -183,6 +115,11 @@ static FError FSpimSetupInterrupt(FSpim *instance_p)
     uintptr base_addr = config_p->base_addr;
     u32 evt;
     u32 mask;
+    u32 cpu_id = 0;
+
+    GetCpuId(&cpu_id);
+    FSPIM_INFO("cpu_id is cpu_id %d", cpu_id);
+    InterruptSetTargetCpus(config_p->irq_num, cpu_id);
 
     InterruptSetPriority(config_p->irq_num, config_p->irq_prority);
 
@@ -218,7 +155,7 @@ static int FSpimTxRxPollFifo(u8 *tx_buf, fsize_t tx_len, u8 *rx_buf, fsize_t rx_
     FError err = FSPIM_SUCCESS;
     int ret = FSPIM_OPS_OK;
 
-    FSpimSetCs(FSPIM_CS_ON);
+    FSpimSetChipSelection(spim_p, TRUE);
 
     err = FSpimTransferPollFifo(spim_p, tx_buf, rx_buf, tx_len);
     if (FSPIM_SUCCESS != err)
@@ -226,7 +163,7 @@ static int FSpimTxRxPollFifo(u8 *tx_buf, fsize_t tx_len, u8 *rx_buf, fsize_t rx_
         ret = FSPIM_OPS_TRANS_FAILED;
     }
 
-    FSpimSetCs(FSPIM_CS_OFF);
+    FSpimSetChipSelection(spim_p, FALSE);
     return ret;
 }
 
@@ -237,7 +174,7 @@ static int FSpimTxRxPollBytes(u8 *tx_buf, fsize_t tx_len, u8 *rx_buf, fsize_t rx
     FError err = FSPIM_SUCCESS;
     int ret = FSPIM_OPS_OK;
 
-    FSpimSetCs(FSPIM_CS_ON);
+    FSpimSetChipSelection(spim_p, TRUE);
 
     err = FSpimTransferPollByte(spim_p, tx_buf, tx_len, rx_buf, rx_len);
     if (FSPIM_SUCCESS != err)
@@ -245,11 +182,11 @@ static int FSpimTxRxPollBytes(u8 *tx_buf, fsize_t tx_len, u8 *rx_buf, fsize_t rx
         ret = FSPIM_OPS_TRANS_FAILED;
     }
 
-    FSpimSetCs(FSPIM_CS_OFF);
+    FSpimSetChipSelection(spim_p, FALSE);
     return ret;
 }
 
-int FSpimOpsInit(u32 spi_id, boolean test_mode, boolean en_dma)
+int FSpimOpsInit(u32 spi_id, boolean test_mode, boolean en_dma, boolean bit_16)
 {
     if (TRUE == is_ready)
     {
@@ -268,46 +205,14 @@ int FSpimOpsInit(u32 spi_id, boolean test_mode, boolean en_dma)
 
     FError ret = FSPIM_SUCCESS;
     FSpim *spim_p = &spim;
-
-    if (FSPIM_OPS_OK != FSpimSetupCs(spi_id))
-    {
-        return FSPIM_OPS_INIT_FAILED;
-    }
-
-#if defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_F2000_4)
-    if (FSPI1_ID == spi_id) /* 设置 SPI-1 引脚复用 */
-    {
-        FPinSetFunc(FIOCTRL_UART_2_TXD_PAD, FPIN_FUNC1); /* spi1_sck: func 1 */
-        FPinSetFunc(FIOCTRL_UART_3_RXD_PAD, FPIN_FUNC1); /* spi1_so: func 1 */
-        FPinSetFunc(FIOCTRL_UART_3_TXD_PAD, FPIN_FUNC1); /* spi1_si: func 1 */
-        FPinSetPull(FIOCTRL_UART_3_TXD_PAD, FPIN_PULL_UP); /* si 设置为上拉 */
-        FPinSetPull(FIOCTRL_UART_3_RXD_PAD, FPIN_PULL_DOWN); /* so 设置为下拉 */
-    }
-    else
-    {
-        FPinSetPull(FIOCTRL_SPI0_SI_PAD, FPIN_PULL_UP); /* si 设置为上拉 */
-        FPinSetPull(FIOCTRL_SPI0_SO_PAD, FPIN_PULL_DOWN); /* so 设置为下拉 */
-    }
     
-#elif defined(CONFIG_TARGET_E2000S)
-    if (FSPI0_ID == spi_id)
-    {  
-        FSPIM_INFO("setup iopad for e2000s");
-        FPinSetFunc(FIOPAD_W51_PAD, FPIN_FUNC2); /* spim0_sclk, func 0 */
-        FPinSetFunc(FIOPAD_W49_PAD, FPIN_FUNC2); /* spim0_tx, func 1 */
-        FPinSetFunc(FIOPAD_U51_PAD, FPIN_FUNC2); /* spim0_rx, func 1 */
-    }
-    else
-    {
-        FASSERT_MSG(0, "spi-%d not supported !!!", spi_id);
-    }
-#endif
+    FIOPadSetSpimMux(spi_id);
 
     spim_config = *FSpimLookupConfig(spi_id);
     spim_config.slave_dev_id = FSPIM_SLAVE_DEV_0;
     spim_config.cpha = FSPIM_CPHA_2_EDGE;
     spim_config.cpol = FSPIM_CPOL_LOW;
-    spim_config.n_bytes = 1;
+    spim_config.n_bytes = bit_16 ? FSPIM_2_BYTE: FSPIM_1_BYTE;
     spim_config.en_test = test_mode;
     spim_config.en_dma = en_dma;
 
@@ -316,7 +221,7 @@ int FSpimOpsInit(u32 spi_id, boolean test_mode, boolean en_dma)
     {
         return FSPIM_OPS_INIT_FAILED;
     }
-
+    
     FSPIM_INFO("init spi-%d success !!!", spi_id);
     is_ready = TRUE;
     return FSPIM_OPS_OK;

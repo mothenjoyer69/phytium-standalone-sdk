@@ -16,10 +16,44 @@ SDMMC相关的协议实现较为复杂，本例程通过移植ESP32的SDMMC协�
 
 ><font size="1">哪些硬件平台是支持的，需要哪些外设，例程与开发板哪些IO口相关等（建议附录开发板照片，展示哪些IO口被引出）</font><br />
 
+本例程支持的硬件平台包括
+
+- E2000
+
+对应的配置项是，
+
+- CONFIG_TARGET_E2000
+
+本例程在 E2000-测试板B上完成测试，在测试板B上，SD-0控制器连接TF卡，SD-1控制器连接eMMC
+
 ### 2.2 SDK配置方法
 
 ><font size="1">依赖哪些驱动、库和第三方组件，如何完成配置（列出需要使能的关键配置项）</font><br />
 
+本例程需要，
+
+- 使能Shell
+- 使能SPI
+- 使能SDMMC
+
+对应的配置项是，
+
+- CONFIG_USE_LETTER_SHELL
+- CONFIG_ENABLE_FSDIO
+- CONFIG_USE_SDMMC_CMD
+
+本例子已经提供好具体的编译指令，以下进行介绍:
+- make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
+- make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
+- make 将目录下的工程进行编译
+- make clean  将目录下的工程进行清理
+- make boot   将目录下的工程进行编译，并将生成的elf 复制到目标地址
+- make menuconfig   配置目录下的参数变量
+- make backup_kconfig 将目录下的sdkconfig 备份到./configs下
+
+具体使用方法为:
+- 在当前目录下
+- 执行以上指令
 
 ### 2.3 构建和下载
 
@@ -27,15 +61,87 @@ SDMMC相关的协议实现较为复杂，本例程通过移植ESP32的SDMMC协�
 
 #### 2.3.1 构建过程
 
+- 在host侧完成配置
+> 配置成 e2000d，对于其它平台，使用对于的默认配置，如,
+
+- 选择目标平台
+```
+make load_e2000d_aarch64
+```
+
+- 选择例程需要的配置
+```
+make menuconfig
+```
+
+- 进行编译
+```
+make
+```
+
+- 将编译出的镜像放置到tftp目录下
+```
+make boot
+```
 
 #### 2.3.2 下载过程
 
+- host侧设置重启host侧tftp服务器
+```
+sudo service tftpd-hpa restart
+```
 
+- 开发板侧使用bootelf命令跳转
+```
+setenv ipaddr 192.168.4.20  
+setenv serverip 192.168.4.50 
+setenv gatewayip 192.168.4.1 
+tftpboot 0xa0100000 baremetal.elf
+bootelf -p 0xa0100000
+```
 
 ### 2.4 输出与实验现象
 
 ><font size="1">描述输入输出情况，列出存在哪些输出，对应的输出是什么（建议附录相关现象图片）</font><br />
 
+#### 2.4.1 使用tf卡
+
+- 系统进入后，初始化tf卡
+
+```
+sdio init 1 tf
+```
+
+- 写tf卡的第3块和第4块，写完后读
+
+![tf_probe](./figs/tf_probe.png)
+
+```
+sdio write 3 2 'blk-3' 'blk-4'
+sdio read 3 2
+```
+
+![tf_wr](./figs/tf_wr.png)
+
+#### 2.4.2 使用emmc卡
+
+- 系统进入后，初始化emmc卡
+
+```
+sdio init 0 emmc
+```
+
+![emmc_probe](./figs/emmc_probe.png)
+
+- 写emmc卡的第7块和第8块，写完后读
+
+
+```
+sdio write 7 2 'blk-7' 'blk-8'
+sdio read 7 2
+```
+
+![emmc_wr](./figs/emmc_wr.png)
 
 ## 3. 如何解决问题
 

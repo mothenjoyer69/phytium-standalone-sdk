@@ -27,6 +27,7 @@
 #include "ft_io.h"
 #include "fpinctrl.h"
 #include "nand_test.h"
+#include "fiopad.h"
 #include "ft_debug.h"
 #define FNAND_SKIP_TESK_DEBUG_TAG "FNAND_SKIP_TESK"
 #define FNAND_SKIP_TESK_ERROR(format, ...) FT_DEBUG_PRINT_E(FNAND_SKIP_TESK_DEBUG_TAG, format, ##__VA_ARGS__)
@@ -81,7 +82,7 @@ FError FNandEraseSkipBlock(u64 page_addr,u32 length,u32 chip_addr)
 
     for (block_num = start_block; block_num < (start_block + num_of_blocks);block_num ++ )
     {
-        FNAND_SKIP_TESK_DEBUG_E("start to erase block %d",block_num);
+        FNAND_SKIP_TESK_DEBUG_I("start to erase block %d",block_num);
         ret =  FNandIsBlockBad(&fnand_instance,block_num,chip_addr);
         if( ret == FT_SUCCESS)
         {
@@ -125,8 +126,6 @@ FError FNandBlockWrite(u64 byte_addr,u32 length,uintptr buf_p,u32 chip_addr)
     while (length)
     {
         /* 调用接口写入 */
-        FNAND_SKIP_TESK_DEBUG_E("FNandWritePage write page is %d",page);
-        FNAND_SKIP_TESK_DEBUG_E("page_bytes write is %d",page_bytes);
         ret = FNandWritePage(&fnand_instance,page,ptr,copy_of_addr,page_bytes,NULL,0,0,chip_addr);
         if(ret != FT_SUCCESS)
         {
@@ -182,8 +181,8 @@ FError FNandSkipWrite(u64 byte_addr,u32 length,uintptr buf_p,u32 chip_addr)
         }
 
         /* 按照块为单位调用页写入接口依次写入 */
-        FNAND_SKIP_TESK_DEBUG_E("write byte_addr is %x",byte_addr );
-        FNAND_SKIP_TESK_DEBUG_E("write write_length is %x",write_length );
+        FNAND_SKIP_TESK_DEBUG_I("write byte_addr is %x",byte_addr );
+        FNAND_SKIP_TESK_DEBUG_I("write write_length is %x",write_length );
         
         ret = FNandBlockWrite(byte_addr,write_length,buf_p,chip_addr);
         if (ret != FT_SUCCESS)
@@ -221,9 +220,6 @@ FError FNandBlockRead(u64 byte_addr,u32 length,uintptr buf_p,u32 chip_addr)
     while (length)
     {
         /* 调用接口写入 */
-        FNAND_SKIP_TESK_DEBUG_E("FNandReadPage is %d",page);
-        FNAND_SKIP_TESK_DEBUG_E("page_bytes is %d",page_bytes);
-        
         ret = FNandReadPage(&fnand_instance,page,ptr,copy_of_addr,page_bytes,NULL,0,0,chip_addr);
         if(ret != FT_SUCCESS)
         {
@@ -278,7 +274,7 @@ FError FNandSkipRead(u64 byte_addr,u32 length,uintptr buf_p,u32 chip_addr)
         }
 
         /* 按照块为单位调用页写入接口依次写入 */
-        FNAND_SKIP_TESK_DEBUG_E("FNandBlockRead is %d",read_length);
+        FNAND_SKIP_TESK_DEBUG_I("FNandBlockRead is %d",read_length);
         ret = FNandBlockRead(byte_addr,read_length,buf_p,chip_addr);
         if (ret != FT_SUCCESS)
         {
@@ -301,12 +297,8 @@ FError FNandSkipExample(int argc, char *argv[])
     FError ret;
     int i;
     printf("Nand Flash skip block example test \r\n");
-    FPinSetFunc(FIOCTRL_AL43_PAD,FPIN_FUNC1);
-    FPinSetFunc(FIOCTRL_AL45_PAD,FPIN_FUNC1);
-    FPinSetDrive(FIOCTRL_AL43_PAD,FPIN_DRV4);
-    FPinSetDrive(FIOCTRL_AL45_PAD,FPIN_DRV4);
-    FPinSetPull(FIOCTRL_AL43_PAD,FPIN_PULL_DOWN);
-    FPinSetPull(FIOCTRL_AL45_PAD,FPIN_PULL_NONE);
+
+
     /* step1 initalize the nand controller */
     ret = FNandCfgInitialize(&fnand_instance, FNandLookupConfig(FNAND_INSTANCE0));
     if(ret != FT_SUCCESS)
@@ -324,7 +316,6 @@ FError FNandSkipExample(int argc, char *argv[])
     InterruptInstall(fnand_instance.config.irq_num, FNandIrqHandler, &fnand_instance, "fnand");
     InterruptUmask(fnand_instance.config.irq_num);
 
-    FtDumpHexWord((const u32 *)fnand_instance.config.base_address, 0xff);
 
     /* step3 init nand flash */
     printf("step3 interrupt init  \r\n");
@@ -340,7 +331,7 @@ FError FNandSkipExample(int argc, char *argv[])
     
 
     /* step4 start to erase block */
-    FNAND_SKIP_TESK_DEBUG_E("start to erase block");
+    FNAND_SKIP_TESK_DEBUG_I("start to erase block");
     ret = FNandEraseSkipBlock(NAND_TEST_OFFSET,NAND_TEST_LENGTH,0);
     if(ret != FT_SUCCESS)
     {
@@ -349,7 +340,7 @@ FError FNandSkipExample(int argc, char *argv[])
     }
 
     /* step5 write the block */
-    FNAND_SKIP_TESK_DEBUG_E("start to write block");
+    FNAND_SKIP_TESK_DEBUG_I("start to write block");
     for (i = 0; i < NAND_TEST_LENGTH; i++)
     {
         write_buffer[i] = i % 0xff;
@@ -362,7 +353,7 @@ FError FNandSkipExample(int argc, char *argv[])
     }
 
     /* step6 read the block */
-    FNAND_SKIP_TESK_DEBUG_E("start to read block");
+    FNAND_SKIP_TESK_DEBUG_I("start to read block");
     for (i = 0; i < NAND_TEST_LENGTH; i++)
     {
         read_buffer[i] = 0;

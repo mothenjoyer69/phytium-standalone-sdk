@@ -41,7 +41,6 @@
 
 static FTimerTachoCtrl tacho;
 static TachoTestConfigs tachocfg;
-static InterruptDrvType finterrupt;
 
 /************************** Function Prototypes ******************************/
 static void TachOverIntrHandler(void *param)
@@ -85,12 +84,9 @@ void TachoEnableIntr(FTimerTachoCtrl *instance_p)
 
     u32 irqID = TIMER_TACHO_IRQ_ID(instance_p->config.id);
 
-    /* gic initialize */
-    InterruptInit(&finterrupt,INTERRUPT_DRV_INTS_ID,INTERRUPT_ROLE_MASTER);
-
     u32 cpu_id;
     GetCpuId(&cpu_id);
-    printf("cpu_id is cpu_id %d \r\n",cpu_id);
+    printf("cpu_id is cpu_id %d,irqID:%d, \r\n",cpu_id,irqID);
     InterruptSetTargetCpus(irqID, cpu_id);
     
     /* disable timer irq */
@@ -191,82 +187,68 @@ static void FTachoSetIoMux(u32 instance_id)
 {
     switch (instance_id)
     {
-#if defined(CONFIG_TARGET_E2000D)
-    case TACHO_INSTANCE_0:
-        FPinSetFunc(FIOPAD_AN53_PAD, FPIN_FUNC1);
-        break;
-    case TACHO_INSTANCE_1:
-        FPinSetFunc(FIOPAD_AJ55_PAD, FPIN_FUNC1);
-        break;
-    case TACHO_INSTANCE_2:
-        FPinSetFunc(FIOPAD_AG55_PAD, FPIN_FUNC1);
-        break;
-    case TACHO_INSTANCE_3:
-        FPinSetFunc(FIOPAD_AE55_PAD, FPIN_FUNC1);
-        break;
-#endif
 #if defined(CONFIG_TARGET_E2000Q)
     case TACHO_INSTANCE_0:
-        FPinSetFunc(FIOPAD_AN57_PAD, FPIN_FUNC1);
+        FPinSetFunc(FIOPAD_AN57, FPIN_FUNC1);
         break;
     case TACHO_INSTANCE_1:
-        FPinSetFunc(FIOPAD_AJ59_PAD, FPIN_FUNC1);
+        FPinSetFunc(FIOPAD_AJ59, FPIN_FUNC1);
         break;
     case TACHO_INSTANCE_2:
-        FPinSetFunc(FIOPAD_AG59_PAD, FPIN_FUNC1);
+        FPinSetFunc(FIOPAD_AG59, FPIN_FUNC1);
         break;
     case TACHO_INSTANCE_3:
-        FPinSetFunc(FIOPAD_AE59_PAD, FPIN_FUNC1);
+        FPinSetFunc(FIOPAD_AE59, FPIN_FUNC1);
         break;   
 #endif
-#if defined(CONFIG_TARGET_E2000S)
+#if defined(CONFIG_TARGET_E2000S) || defined(CONFIG_TARGET_E2000D)
     case TACHO_INSTANCE_0:
-        FPinSetFunc(FIOPAD_AN53_PAD, FPIN_FUNC1);
+        FPinSetFunc(FIOPAD_AN53, FPIN_FUNC1);
         break;
     case TACHO_INSTANCE_1:
-        FPinSetFunc(FIOPAD_AJ55_PAD, FPIN_FUNC1);
+        FPinSetFunc(FIOPAD_AJ55, FPIN_FUNC1);
         break;
     case TACHO_INSTANCE_2:
-        FPinSetFunc(FIOPAD_AG55_PAD, FPIN_FUNC1);
+        FPinSetFunc(FIOPAD_AG55, FPIN_FUNC1);
         break;
     case TACHO_INSTANCE_3:
-        FPinSetFunc(FIOPAD_AE55_PAD, FPIN_FUNC1);
+        FPinSetFunc(FIOPAD_AE55, FPIN_FUNC1);
         break;
     case TACHO_INSTANCE_4:
-        FPinSetFunc(FIOPAD_AC53_PAD, FPIN_FUNC1);
+        FPinSetFunc(FIOPAD_AC53, FPIN_FUNC1);
         break;
     case TACHO_INSTANCE_5:
-        FPinSetFunc(FIOPAD_BA49_PAD, FPIN_FUNC1);
+        FPinSetFunc(FIOPAD_BA49, FPIN_FUNC1);
         break;
     case TACHO_INSTANCE_6:
-        FPinSetFunc(FIOPAD_C33_PAD, FPIN_FUNC1);
+        FPinSetFunc(FIOPAD_C33, FPIN_FUNC1);
         break;
     case TACHO_INSTANCE_7:
-        FPinSetFunc(FIOPAD_A37_PAD, FPIN_FUNC1);
+        FPinSetFunc(FIOPAD_A37, FPIN_FUNC1);
         break;
     case TACHO_INSTANCE_8:
-        FPinSetFunc(FIOPAD_A41_PAD, FPIN_FUNC1);
+        FPinSetFunc(FIOPAD_A41, FPIN_FUNC1);
         break;
     case TACHO_INSTANCE_9:
-        FPinSetFunc(FIOPAD_A43_PAD, FPIN_FUNC1);
+        FPinSetFunc(FIOPAD_A43, FPIN_FUNC1);
         break;
     case TACHO_INSTANCE_10:
-        FPinSetFunc(FIOPAD_C45_PAD, FPIN_FUNC1);
+        FPinSetFunc(FIOPAD_C45, FPIN_FUNC1);
         break;
     case TACHO_INSTANCE_11:
-        FPinSetFunc(FIOPAD_A29_PAD, FPIN_FUNC1);
+        FPinSetFunc(FIOPAD_A29, FPIN_FUNC1);
         break;
     case TACHO_INSTANCE_12:
-        FPinSetFunc(FIOPAD_C27_PAD, FPIN_FUNC1);
+        FPinSetFunc(FIOPAD_C27, FPIN_FUNC1);
         break;
     case TACHO_INSTANCE_13:
-        FPinSetFunc(FIOPAD_AA45_PAD, FPIN_FUNC1);
+        FPinSetFunc(FIOPAD_AA45, FPIN_FUNC1);
         break;
     case TACHO_INSTANCE_14:
-        FPinSetFunc(FIOPAD_AA47_PAD, FPIN_FUNC1);
+        FPinSetFunc(FIOPAD_AA47, FPIN_FUNC1);
         break;
     case TACHO_INSTANCE_15:
-        FPinSetFunc(FIOPAD_G55_PAD, FPIN_FUNC1);
+        FPinSetFunc(FIOPAD_G55, FPIN_FUNC1);
         break;
 #endif
     default:
@@ -287,7 +269,6 @@ FError FTachoFunctionInit(u8 id,boolean tacho_mode)
     if (tacho_mode)
     {
         tachocfg.work_mode = FTIMER_WORK_MODE_TACHO;
-        FTachoSetMaxMin(TACHO_MAX,TACHO_MIN);/* Not open operation interface for cmd */
     }
     else
     {
@@ -301,7 +282,11 @@ FError FTachoFunctionInit(u8 id,boolean tacho_mode)
     {
         return ret;
     }
-
+    
+    if (tacho_mode)
+    {
+        FTachoSetMaxMin(TACHO_MAX,TACHO_MIN);/* Not open operation interface for cmd */
+    }
     TachoEnableIntr(&tacho);
 
     FTimerStart(&tacho);

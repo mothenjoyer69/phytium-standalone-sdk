@@ -38,19 +38,9 @@ extern "C"
 #include "ft_types.h"
 #include "ft_error_code.h"
 #include "ft_assert.h"
+#include "sdkconfig.h"
 
 /************************** Constant Definitions *****************************/
-
-/* Configuration options */
-enum
-{
-    FSPIM_SET_OPTION_SPEED = 0,
-    FSPIM_SET_OPTION_N_BYTES,
-    FSPIM_SET_OPTION_SELECT_SLAVE,
-    FSPIM_SET_OPTION_SET_TEST_MODE,
-
-    FSPIM_NUM_OF_SET_OPTIONS,
-};
 
 #define FSPIM_SUCCESS           FT_SUCCESS  
 #define FSPIM_ERR_INVAL_STATE   FT_MAKE_ERRCODE(ErrModBsp, ErrBspSpi, 0)
@@ -61,6 +51,14 @@ enum
 #define FSPIM_ERR_TIMEOUT       FT_MAKE_ERRCODE(ErrModBsp, ErrBspSpi, 5)
 #define FSPIM_ERR_TRANS_FAIL    FT_MAKE_ERRCODE(ErrModBsp, ErrBspSpi, 6)
 #define FSPIM_ERR_DMA_INIT      FT_MAKE_ERRCODE(ErrModBsp, ErrBspSpi, 6)
+
+#if defined(CONFIG_TARGET_F2000_4) || defined(CONFIG_TARGET_D2000)
+#define FSPIM_VERSION_1 /* 用于FT2000/4和D2000平台的SPIM */
+#elif defined(CONFIG_TARGET_E2000)
+#define FSPIM_VERSION_2 /* 用于E2000平台的SPIM */
+#else
+#error "Invalid target board !!!"
+#endif
 
 /* add up new error code above and plust FSPIM_ERR_CODE_MAX by ONE*/
 #define FSPIM_ERR_CODE_PREFIX  FSPIM_ERR_TRANS_FAIL & (FT_ERRCODE_SYS_MODULE_MASK | FT_ERRCODE_SUB_MODULE_MASK)  
@@ -94,16 +92,23 @@ typedef enum
     FSPIM_TRANS_MODE_MAX
 } FSpimTransMode;
 
+/*
+    CPOL = 0, CPHA = 0, sample at the first rising edge 
+    CPOL = 1, CPHA = 1, sample at the second rising edge
+    CPOL = 1, CPHA = 0, sample at the second falling edge           
+    CPOL = 0, CPHA = 1, sample at the first falling edge    
+*/
+
 typedef enum
 {
-    FSPIM_CPOL_LOW  = 0,
-    FSPIM_CPOL_HIGH
+    FSPIM_CPOL_LOW  = 0, /* pharse 0 CPOL=0 */
+    FSPIM_CPOL_HIGH /* pharse 1 CPOL=1 */
 } FSpimCpolType;
 
 typedef enum
 {
-    FSPIM_CPHA_1_EDGE = 0,
-    FSPIM_CPHA_2_EDGE
+    FSPIM_CPHA_1_EDGE = 0, /* sample at the 1st edge, CPHA=0 */
+    FSPIM_CPHA_2_EDGE /* sample at the 2nd edge, CPHA=1 */
 } FSpimCphaType;
 
 typedef enum
@@ -147,7 +152,6 @@ typedef struct
 {
     FSpimConfig         config;      /* Current active configs */
     u32                 is_ready;    /* Device is initialized and ready */
-    boolean             is_busy;     /* Device is busy */
     u32                 length;      /* Data length in transfer */
     const void          *tx_buff;    /* Tx buffer beg */
     void                *rx_buff;    /* Rx buffer beg */
@@ -183,12 +187,16 @@ FError FSpimTransferPollByte(FSpim *instance_p, const void *tx_buf, fsize_t tx_s
 /* 先发送后接收数据 (阻塞处理)，利用Fifo进行处理 */
 FError FSpimTransferPollFifo(FSpim *instance_p, const void *tx_buf, void *rx_buf, fsize_t len);
 
+#ifdef FSPIM_VERSION_2 /* E2000 */
+/* 启动SPIM DMA数据传输 */
+FError FSpimTransferDMA(FSpim *instance_p, boolean tx, boolean rx);
+
+/* 设置片选信号 */
+void FSpimSetChipSelection(FSpim *instance_p, boolean on);
+#endif
+
 /* 获取FSPIM模块错误码对应的错误信息 */
 const char *FSpimErrorToMessage(FError error);
-
-/* fspim_options.c */
-/* 设置FSPIM驱动的配置选项 */
-FError FSpimSetOptions(FSpim *instance_p, u32 options, void *data, size_t data_sz);
 
 /* fspim_intr.c */
 /* 先发送后接收数据 (中断处理)，利用Fifo进行处理  */
@@ -200,8 +208,8 @@ void FSpimInterruptHandler(s32 vector, void *param);
 /* 注册FSPIM中断事件处理函数 */
 void FSpimRegisterIntrruptHandler(FSpim *instance_p, FSpimIntrEvtType evt, FSpimEvtHandler handler, void *param);
 
-/* 启动SPIM DMA数据传输 */
-FError FSpimStartDMATransfer(FSpim *instance_p, boolean tx, boolean rx);
+/* 打印SPIM控制寄存器信息 */
+void FSpimDumpRegister(uintptr base_addr);
 
 #ifdef __cplusplus
 }

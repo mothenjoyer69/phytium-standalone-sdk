@@ -39,7 +39,7 @@ extern "C"
 #endif
 #endif
 
-#if defined(CONFIG_TARGET_E2000Q) || defined(CONFIG_TARGET_E2000D) || defined(CONFIG_TARGET_E2000S)
+#if defined(CONFIG_TARGET_E2000)
 #ifndef FPIN_IO_PAD
 #define FPIN_IO_PAD
 #endif
@@ -113,8 +113,8 @@ typedef enum
 
 typedef enum
 {
-    FPIN_ROARSE_DELAY = 0, /* 延迟精调档位 */
-    FPIN_FRAC_DELAY, /* 延迟粗调档位 */
+    FPIN_DELAY_COARSE_TUNING = 0, /* 延迟粗调档位 */
+    FPIN_DELAY_FINE_TUNING, /* 延迟精调档位 */
 
     FPIN_NUM_OF_DELAY_TYPE
 } FPinDelayType; /* 引脚延时配置类型 */
@@ -133,6 +133,12 @@ typedef enum
     FPIN_NUM_OF_DELAY
 } FPinDelay;
 
+typedef enum
+{
+    FPIN_DELAY_IN_TYPE = 0,     /*  input delay */
+    FPIN_DELAY_OUT_TYPE = 1,    /* output delay */
+}FPinDelayIOType;
+
 typedef struct
 {
     u32 reg_off; /* 引脚配置寄存器偏移量 */
@@ -141,6 +147,7 @@ typedef struct
 /************************** Variable Definitions *****************************/
 
 /***************** Macros (Inline Functions) Definitions *********************/
+#define FPIN_NULL  {0xffffffff, 0}
 
 /************************** Function Prototypes ******************************/
 /* 获取IO引脚当前的复用功能 */
@@ -161,6 +168,21 @@ FPinDrive FPinGetDrive(const FPinIndex pin);
 
 /* 设置IO引脚的驱动能力 */
 void FPinSetDrive(const FPinIndex pin, FPinDrive drive);
+
+/* 获取IO引脚的复用、上下拉和驱动能力设置 */
+void FPinGetConfig(const FPinIndex pin, FPinFunc *func, FPinPull *pull, FPinDrive *drive);
+
+/* 设置IO引脚的复用、上下拉和驱动能力 */
+void FPinSetConfig(const FPinIndex pin, FPinFunc func, FPinPull pull, FPinDrive drive);
+
+#else
+
+/* 获取IO引脚的复用、上下拉和驱动能力设置 */
+void FPinGetConfig(const FPinIndex pin, FPinFunc *func, FPinPull *pull);
+
+/* 设置IO引脚的复用、上下拉和驱动能力 */
+void FPinSetConfig(const FPinIndex pin, FPinFunc func, FPinPull pull);
+
 #endif
 
 /* 获取IO引脚当前的单项延时设置 */
@@ -174,6 +196,13 @@ void FPinSetDelay(const FPinIndex pin, FPinDelayDir dir, FPinDelayType type, FPi
 
 /* 使能或去使能IO引脚延时 */
 void FPinSetDelayEn(const FPinIndex pin, FPinDelayDir dir, boolean enable);
+
+/* Update and enable common IO pin delay config */
+void FPinSetDelayConfig(const FPinIndex pin,FPinDelayIOType in_out_type, FPinDelay roungh_delay, FPinDelay delicate_delay,boolean enable);
+
+/* Get current common IO pin delay config */
+void FPinGetDelayConfig(const FPinIndex pin, FPinDelay *in_roungh_delay, FPinDelay *in_delicate_delay, 
+                        FPinDelay *out_roungh_delay, FPinDelay *out_delicate_delay);
 
 #ifdef __cplusplus
 }

@@ -48,6 +48,31 @@ extern "C"
 #include "fpcie_dma.h"
 #include "parameters.h"
 
+#ifdef __aarch64__
+#define CONFIG_SYS_PCI_64BIT	1
+#endif
+
+
+#ifdef CONFIG_SYS_PCI_64BIT
+typedef u64 pci_addr_t;
+typedef u64 pci_size_t;
+#else
+typedef u32 pci_addr_t;
+typedef u32 pci_size_t;
+#endif
+
+typedef boolean bool;
+#define true TRUE 
+#define false FALSE
+
+
+/* Access sizes for PCI reads and writes */
+enum pci_size_t {
+	PCI_SIZE_8,
+	PCI_SIZE_16,
+	PCI_SIZE_32,
+};
+
 
 /***************** Macros (Inline Functions) Definitions *********************/
 
@@ -118,138 +143,156 @@ typedef struct
 } FPcieSearchFunNode; 
 
 
-    typedef struct
-    {
-        void (*IntxCallBack)(void *args) ;
-        void *args ;
-        s32 bdf ;
-    } FPcieIntxFun;
+typedef struct
+{
+    void (*IntxCallBack)(void *args) ;
+    void *args ;
+    s32 bdf ;
+} FPcieIntxFun;
 
-    struct FPcieRegion {
-        FPcieAddr bus_start;	        /* Start on the bus */
-        FPciePhysAddr phys_start;	/* Start in physical address space */
-        FPcieSize size;	            /* Size */
-        unsigned long flags;	    /* Resource flags */
-        FPcieAddr bus_lower;
-        u32 exist_flg;              /* exist flg */
-    };
+struct FPcieRegion {
+    FPcieAddr bus_start;	        /* Start on the bus */
+    FPciePhysAddr phys_start;	/* Start in physical address space */
+    FPcieSize size;	            /* Size */
+    unsigned long flags;	    /* Resource flags */
+    FPcieAddr bus_lower;
+    u32 exist_flg;              /* exist flg */
+};
     
-    typedef struct
-    {
-        u16 vendor, device;
-    } FpcieId;
+typedef struct
+{
+    u16 vendor, device;
+} FpcieId;
 
-    typedef struct
-    {
-        u32 instance_id; /* Id of device*/
-        u32 irq_num;     /* Irq number */
-        uintptr_t ecam;  /* The Memory way */
-        uintptr_t peu0_config_address;
-        uintptr_t peu1_config_address;
-        
-        uintptr_t control_c0_address;
-        uintptr_t control_c1_address;
-        uintptr_t control_c2_address;
-        uintptr_t control_c3_address;
-        uintptr_t control_c4_address;
-        uintptr_t control_c5_address;
-
-    #ifdef FT_PCI_INTX_EOI
-        uintptr_t intx_peux_stat_address[FT_PCI_INTX_SATA_NUM] ;
-        uintptr_t intx_control_eux_cx_address[FT_PCI_INTX_CONTROL_NUM] ;
-    #endif     
+typedef struct
+{
+    u32 instance_id; /* Id of device*/
+    u32 irq_num;     /* Irq number */
+    uintptr_t ecam;  /* The Memory way */
+    uintptr_t peu0_config_address;
+    uintptr_t peu1_config_address;
     
-        u32 io_base_addr;
-        u32 io_size ;
-        u32 npmem_base_addr;
-        u32 npmem_size;
-        u64 pmem_base_addr; /* Prefetchable memory */
-        u64 pmem_size;
+    uintptr_t control_c0_address;		//0x29900000
+    uintptr_t control_c1_address;		//0x29910000
+    uintptr_t control_c2_address;
+    uintptr_t control_c3_address;
+    uintptr_t control_c4_address;
+    uintptr_t control_c5_address;
 
-        u8 inta_irq_num ;
-        u8 intb_irq_num ;
-        u8 intc_irq_num ;
-        u8 intd_irq_num ;
-        u8 need_skip    ;
+#ifdef FT_PCI_INTX_EOI
+    uintptr_t intx_peux_stat_address[FT_PCI_INTX_SATA_NUM] ;
+    uintptr_t intx_control_eux_cx_address[FT_PCI_INTX_CONTROL_NUM] ;
+#endif     
 
-    } FPcieConfig;
+    u32 io_base_addr;
+    u32 io_size ;
+    u32 npmem_base_addr;
+    u32 npmem_size;
+    u64 pmem_base_addr; /* Prefetchable memory */
+    u64 pmem_size;
 
-    typedef struct
-    {
-        u32 is_ready; /* Device is ininitialized and ready*/
-        FPcieConfig config;
+    u8 inta_irq_num ;
+    u8 intb_irq_num ;
+    u8 intc_irq_num ;
+    u8 intd_irq_num ;
+    u8 need_skip    ;
 
-        struct FPcieRegion mem;
-        struct FPcieRegion mem_prefetch;
-        struct FPcieRegion mem_io;
+} FPcieConfig;
 
-        s32  bus_max; /* 当前最大bus num */
+typedef struct
+{
+    u32 is_ready; /* Device is ininitialized and ready*/
+    FPcieConfig config;
 
-        FPcieIrqCallBack fpcie_dma_rx_cb;
-        void *dma_rx_args;
+    struct FPcieRegion mem;
+    struct FPcieRegion mem_prefetch;
+    struct FPcieRegion mem_io;
 
-        FPcieIrqCallBack fpcie_dma_tx_cb;
-        void *dma_tx_args;
+    s32  bus_max; /* 当前最大bus num */
 
-        FPcieIrqCallBack fpcie_dma_rx_error_cb;
-        void *dma_rx_error_args;
+    FPcieIrqCallBack fpcie_dma_rx_cb;
+    void *dma_rx_args;
 
-        FPcieIrqCallBack fpcie_dma_tx_error_cb;
-        void *dma_tx_error_args;
+    FPcieIrqCallBack fpcie_dma_tx_cb;
+    void *dma_tx_args;
 
-        FPcieIntxFun inta_fun;
+    FPcieIrqCallBack fpcie_dma_rx_error_cb;
+    void *dma_rx_error_args;
 
-        FPcieIntxFun intb_fun;
+    FPcieIrqCallBack fpcie_dma_tx_error_cb;
+    void *dma_tx_error_args;
 
-        FPcieIntxFun intc_fun;
+    FPcieIntxFun inta_fun[128];		//假设最高支持128个pcie 节点
 
-        FPcieIntxFun intd_fun;
+    FPcieIntxFun intb_fun[128];
 
-    } FPcie;
+    FPcieIntxFun intc_fun[128];
 
-    FPcieConfig *FPcieLookupConfig(u32 instance_id);
+    FPcieIntxFun intd_fun[128];
+	
+	s32 scaned_bdf_array[128];
+	s32 scaned_bdf_count;
 
-    FError FPcieCfgInitialize(FPcie *instance_p, FPcieConfig *config_p);
+	u32 is_scaned; /* Device is ininitialized and ready*/
 
-    /* dma */
-    FError FPcieDmaDescSet(uintptr axi_addr,
-                           uintptr pcie_addr,
-                           u32 length,
-                           struct FPcieDmaDescriptor *desc,
-                           struct FPcieDmaDescriptor *next_desc);
+} FPcie;
+
+FPcieConfig *FPcieLookupConfig(u32 instance_id);
+
+FError FPcieCfgInitialize(FPcie *instance_p, FPcieConfig *config_p);
+
+/* dma */
+FError FPcieDmaDescSet(uintptr axi_addr,
+                       uintptr pcie_addr,
+                       u32 length,
+                       struct FPcieDmaDescriptor *desc,
+                       struct FPcieDmaDescriptor *next_desc);
 
 
-    void FPcieDmaRead(uintptr cintrol_address, struct FPcieDmaDescriptor *desc);
+void FPcieDmaRead(uintptr cintrol_address, struct FPcieDmaDescriptor *desc);
 
-    void FPcieDmaWrite(uintptr cintrol_address, struct FPcieDmaDescriptor *desc);
+void FPcieDmaWrite(uintptr cintrol_address, struct FPcieDmaDescriptor *desc);
 
-    FError FPcieDmaPollDone(struct FPcieDmaDescriptor *desc, u32 wait_cnt);
+FError FPcieDmaPollDone(struct FPcieDmaDescriptor *desc, u32 wait_cnt);
 
-    FError FPcieFetchDeviceInBus(FPcie *instance_p, u32 bus_num);
+/* Intx Interrupt */
+void FPcieIntxIrqHandler(s32 vector, void *args) ;
 
-    u32  FPcieFindDeviceNum(FPcie *instance_p, u32 bus_num,u32 vendor_id,u32 device_id) ;
+FError FPcieIntxRegiterIrqHandler(FPcie *instance_p,
+                            u32 bdf,
+                            FPcieIntxFun *intx_fun_p) ;
 
-    FError FPcieGetBusDeviceBarInfo(FPcie *instance_p,
-                                        u32 bus,
-                                        u32 vendor_id,
-                                        u32 device_id,
-                                        u32 bar_num ,
-                                        u32 *device_p,
-                                        u32 *function_p,
-                                        uintptr *bar_addr_p
-                                        ) ;
-    u32 FPcieSearchFunByClass(FPcie *instance_p,u32 class_code,FPcieSearchFunNode *node_p ,u32 node_num) ;
-    
-    /* Intx Interrupt */
-    void FPcieIntxIrqHandler(s32 vector, void *args) ;
+void FPcieMiscIrqDisable(FPcie *instance_p, fsize_t peu_num) ;
 
-    FError FPcieIntxRegiterIrqHandler(FPcie *instance_p,
-                                u32 bus,
-                                u32 device,
-                                u32 function,
-                                FPcieIntxFun *intx_fun_p) ;
+struct FPcieBus
+{
+	s32 ChildN[32];
+	u8	ChildCount;
+} ;
 
-    void FPcieMiscIrqDisable(FPcie *instance_p, fsize_t peu_num) ;
+typedef enum {
+  HEADER = 0,
+  PCIE_CAP = 1,
+  PCIE_ECAP = 2
+} BITFIELD_REGISTER_TYPE;
+
+
+const char *FPcieClassStr(u8 class);
+void FPcieAutoRegionAlign(struct FPcieRegion *res, pci_size_t size);
+int FPcieAutoRegionAllocate(struct FPcieRegion *res, pci_size_t size,
+		pci_addr_t *bar, bool supports_64bit);
+void FPcieAutoSetupDevice(FPcie *instance_p, u32 bdf, int bars_num,
+					 struct FPcieRegion *mem,
+					 struct FPcieRegion *prefetch, struct FPcieRegion *io,
+					 bool enum_only);
+void FPcieAutoPrescanSetupBridge(FPcie *instance_p, u32 bdf, int sub_bus);
+void FPcieAutoPostscanSetupBridge(FPcie *instance_p, u32 bdf, int sub_bus);
+int FPcieHoseProbeBus(FPcie *instance_p, u32 bdf);
+int FPcieAutoConfigDevice(FPcie *instance_p, u32 bdf);
+FError FPcieBindBusDevices(FPcie *instance_p, u32 bus_num, u32 parent_bdf, struct FPcieBus *bus);
+FError FPcieScanBus(FPcie *instance_p, u32 bus_num, u32 parent_bdf);
+
+
 #ifdef __cplusplus
 }
 #endif

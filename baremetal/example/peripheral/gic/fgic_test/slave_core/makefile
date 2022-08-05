@@ -26,6 +26,8 @@ include $(STANDALONE_SDK_ROOT)/make/build_baremetal.mk
 boot:
 	make -j
 	@cp ./$(CONFIG_TARGET_NAME).elf $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).elf
-	# @cp ./$(CONFIG_TARGET_NAME).bin $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).bin
-	@ls $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).elf -l
+ifdef CONFIG_OUTPUT_BINARY
+	@cp ./$(CONFIG_TARGET_NAME).bin $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).bin
+endif
+	@ls $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).* -l
 

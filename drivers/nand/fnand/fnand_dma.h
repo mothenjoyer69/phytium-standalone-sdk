@@ -49,6 +49,9 @@ extern "C"
 #define FNAND_CMDCTRL_CH_WR_COL 0x01
 
 #define FNAND_NFC_ADDR_MAX_LEN 0x5
+
+#define FNAND_DESCRIPTORS_SIZE 16
+
 	struct CmdCtrl
 	{
 		u16 csel : 4;	  /* 每一位表示选择NAND FLASH 设备  */
@@ -75,6 +78,8 @@ extern "C"
 		u8 mem_addr_first[FNAND_NFC_ADDR_MAX_LEN];
 
 	} __attribute__((packed)) __attribute__((aligned(128)));
+	
+
 
 	typedef struct
     {

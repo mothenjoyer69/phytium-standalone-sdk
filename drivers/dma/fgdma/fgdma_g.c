@@ -51,15 +51,6 @@ const FGdmaConfig fgdma_cfg_tbl[FGDMA_INSTANCE_NUM] =
         .irq_prority = 0,
         .rd_qos = FGDMA_OPER_NONE_PRIORITY_POLL,
         .wr_qos = FGDMA_OPER_NONE_PRIORITY_POLL
-    },
-    [FGDMA1_ID] = 
-    {
-        .instance_id = FGDMA1_ID,
-        .base_addr = FGDMA1_BASE_ADDR,
-        .irq_num = FGDMA1_IRQ_NUM,
-        .irq_prority = 0,
-        .rd_qos = FGDMA_OPER_NONE_PRIORITY_POLL,
-        .wr_qos = FGDMA_OPER_NONE_PRIORITY_POLL
     }
 };
 

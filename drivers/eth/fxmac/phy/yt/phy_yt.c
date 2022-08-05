@@ -32,19 +32,44 @@
 
 #define PHY_YT_REG0_LOOPBACK 0x4000
 
-FError PhyYtSetLoopBack(void *instance_p, EthPhyWrite write_p, EthPhyRead read_p)
+
+FError PhyYtCheckConnectStatus(void *instance_p,u32 phy_addr, EthPhyWrite write_p, EthPhyRead read_p)
+{
+    u16 phy_reg0 = 0;
+    FError status;
+    /*  It's the address offset of the extended register 
+that will be Write or Read  */
+    status = write_p(instance_p, phy_addr, 0x1e, 0xa001);
+    if (status != FT_SUCCESS)
+    {
+        PHY_YT_ERROR("write_p 0xa001 to 0x1e failed");
+        return FETH_PHY_ERR_READ;
+    }
+
+    status = read_p(instance_p, phy_addr, 0x1f, &phy_reg0);
+    if (status != FT_SUCCESS)
+    {
+        PHY_YT_ERROR("read_p  0x1f failed");
+        return FETH_PHY_ERR_READ;
+    }
+
+    PHY_YT_INFO("phy_reg0 status is 0x%x", phy_reg0);
+
+    return FT_SUCCESS;
+}
+
+FError PhyYtSetLoopBack(void *instance_p,u32 phy_addr, EthPhyWrite write_p, EthPhyRead read_p)
 {
     FError status;
     u16 phy_reg0 = 0;
-    u32 phy_addr = 0;
-
+    
     status = read_p(instance_p, phy_addr, 0, &phy_reg0);
     if (status != FT_SUCCESS)
     {
         PHY_YT_ERROR("Error setup phy loopback");
         return FETH_PHY_ERR_READ;
     }
-
+    PHY_YT_INFO("0 phy_reg0 is 0x%x \r\n",phy_reg0);
     /*
      * Enable loopback
      */
@@ -58,5 +83,142 @@ FError PhyYtSetLoopBack(void *instance_p, EthPhyWrite write_p, EthPhyRead read_p
         return FETH_PHY_ERR_READ;
     }
 
+    status = read_p(instance_p, phy_addr, 0, &phy_reg0);
+    if (status != FT_SUCCESS)
+    {
+        PHY_YT_ERROR("Error setup phy loopback");
+        return FETH_PHY_ERR_READ;
+    }
+    PHY_YT_INFO("after 0 phy_reg0 is 0x%x \r\n",phy_reg0);
+
     return FT_SUCCESS;
 }
+
+
+FError PhyChangeModeToSgmii(void *instance_p,u32 phy_addr, EthPhyWrite write_p, EthPhyRead read_p)
+{
+    FError status;
+    u16 phy_reg0 = 0;
+
+    /* read default mode */
+    status = write_p(instance_p, phy_addr, 0x1e, 0xa001);
+    if (status != FT_SUCCESS)
+    {
+        PHY_YT_ERROR("write_p 0xa001 to 0x1e failed");
+        return FETH_PHY_ERR_READ;
+    }
+
+
+    status = read_p(instance_p, phy_addr, 0x1f, &phy_reg0);
+    if (status != FT_SUCCESS)
+    {
+        PHY_YT_ERROR("read_p 0xa001 to 0x1e failed");
+        return FETH_PHY_ERR_READ;
+    }
+
+    PHY_YT_INFO("default 0xa001 status is 0x%x \r\n",phy_reg0);
+
+    /* change mode to sds */
+    status = write_p(instance_p, phy_addr, 0x1e, 0xa001);
+    if (status != FT_SUCCESS)
+    {
+        PHY_YT_ERROR("write_p 0xa001 to 0x1e failed");
+        return FETH_PHY_ERR_READ;
+    }
+
+    status = write_p(instance_p, phy_addr, 0x1f, 0x8063);
+    if (status != FT_SUCCESS)
+    {
+        PHY_YT_ERROR("write_p 0xa001 to 0x1e failed");
+        return FETH_PHY_ERR_READ;
+    }
+
+
+    /* read changged mode */
+    status = write_p(instance_p, phy_addr, 0x1e, 0xa001);
+    if (status != FT_SUCCESS)
+    {
+        PHY_YT_ERROR("write_p 0xa000 to 0x1e failed");
+        return FETH_PHY_ERR_READ;
+    }
+
+
+    status = read_p(instance_p, phy_addr, 0x1f, &phy_reg0);
+    if (status != FT_SUCCESS)
+    {
+        PHY_YT_ERROR("read_p 0xa001 to 0x1e failed");
+        return FETH_PHY_ERR_READ;
+    }
+
+    PHY_YT_INFO("changged 0xa001 status is 0x%x \r\n",phy_reg0);
+
+
+
+    return FT_SUCCESS;
+}
+
+FError PhyChangeModeToSds(void *instance_p,u32 phy_addr, EthPhyWrite write_p, EthPhyRead read_p)
+{
+    FError status;
+    u16 phy_reg0 = 0;
+
+
+    /* read default mode */
+    status = write_p(instance_p, phy_addr, 0x1e, 0xa000);
+    if (status != FT_SUCCESS)
+    {
+        PHY_YT_ERROR("write_p 0xa000 to 0x1e failed");
+        return FETH_PHY_ERR_READ;
+    }
+
+
+    status = read_p(instance_p, phy_addr, 0x1f, &phy_reg0);
+    if (status != FT_SUCCESS)
+    {
+        PHY_YT_ERROR("read_p 0xa001 to 0x1e failed");
+        return FETH_PHY_ERR_READ;
+    }
+
+    PHY_YT_INFO("default status is 0x%x \r\n",phy_reg0);
+
+    /* change mode to sds */
+    status = write_p(instance_p, phy_addr, 0x1e, 0xa000);
+    if (status != FT_SUCCESS)
+    {
+        PHY_YT_ERROR("write_p 0xa001 to 0x1e failed");
+        return FETH_PHY_ERR_READ;
+    }
+
+    status = write_p(instance_p, phy_addr, 0x1f, 0x2);
+    if (status != FT_SUCCESS)
+    {
+        PHY_YT_ERROR("write_p 0xa001 to 0x1e failed");
+        return FETH_PHY_ERR_READ;
+    }
+
+
+    /* read changged mode */
+    status = write_p(instance_p, phy_addr, 0x1e, 0xa000);
+    if (status != FT_SUCCESS)
+    {
+        PHY_YT_ERROR("write_p 0xa000 to 0x1e failed");
+        return FETH_PHY_ERR_READ;
+    }
+
+
+    status = read_p(instance_p, phy_addr, 0x1f, &phy_reg0);
+    if (status != FT_SUCCESS)
+    {
+        PHY_YT_ERROR("read_p 0xa001 to 0x1e failed");
+        return FETH_PHY_ERR_READ;
+    }
+
+    PHY_YT_INFO("changged status is 0x%x \r\n",phy_reg0);
+
+
+
+    return FT_SUCCESS;
+}
+
+
+

@@ -39,14 +39,14 @@
 #define FIOCTRL_INPUT_DELAY_OFF                          0
 
 /* Bit[3:1] : 输入延迟精调档位选择 */
-#define FIOCTRL_ROARSE_DELAY_MASK(delay_beg)             GENMASK((delay_beg + 3), (delay_beg + 1))  
-#define FIOCTRL_ROARSE_DELAY_GET(reg_val, delay_beg)     GET_REG32_BITS((reg_val), (delay_beg + 3), (delay_beg + 1))
-#define FIOCTRL_ROARSE_DELAY_SET(val, delay_beg)         SET_REG32_BITS((val), (delay_beg + 3), (delay_beg + 1))
+#define FIOCTRL_DELICATE_DELAY_MASK(delay_beg)             GENMASK((delay_beg + 3), (delay_beg + 1))  
+#define FIOCTRL_DELICATE_DELAY_GET(reg_val, delay_beg)     GET_REG32_BITS((reg_val), (delay_beg + 3), (delay_beg + 1))
+#define FIOCTRL_DELICATE_DELAY_SET(val, delay_beg)         SET_REG32_BITS((val), (delay_beg + 3), (delay_beg + 1))
 
 /* Bit[6:4] : 输入延迟粗调档位选择 */
-#define FIOCTRL_FRAC_DELAY_MASK(delay_beg)               GENMASK((delay_beg + 6), (delay_beg + 4))
-#define FIOCTRL_FRAC_DELAY_GET(reg_val, delay_beg)       GET_REG32_BITS((reg_val), (delay_beg + 6), (delay_beg + 4))
-#define FIOCTRL_FRAC_DELAY_SET(val, delay_beg)           SET_REG32_BITS((val), (delay_beg + 6), (delay_beg + 4))
+#define FIOCTRL_ROUGH_DELAY_MASK(delay_beg)               GENMASK((delay_beg + 6), (delay_beg + 4))
+#define FIOCTRL_ROUGH_DELAY_GET(reg_val, delay_beg)       GET_REG32_BITS((reg_val), (delay_beg + 6), (delay_beg + 4))
+#define FIOCTRL_ROUGH_DELAY_SET(val, delay_beg)           SET_REG32_BITS((val), (delay_beg + 6), (delay_beg + 4))
 
 /* Bit[7] : 保留 */
 /* Bit[8] : 输出延迟功能使能 */
@@ -182,6 +182,64 @@ void FPinSetPull(const FPinIndex pin, FPinPull pull)
 }
 
 /**
+ * @name: FPinGetConfig
+ * @msg: 获取IO引脚的复用、上下拉和驱动能力设置
+ * @return {*}
+ * @param {FPinIndex} pin IO引脚索引
+ * @param {FPinFunc} *func IO复用功能
+ * @param {FPinPull} *pull pull 上下拉设置
+ */
+void FPinGetConfig(const FPinIndex pin, FPinFunc *func, FPinPull *pull)
+{
+    FIOCTRL_ASSERT_REG_OFF(pin);
+
+    u32 func_beg = FIOCTRL_FUNC_BEG_OFF(pin.reg_bit);
+    u32 func_end = FIOCTRL_FUNC_END_OFF(pin.reg_bit);
+    u32 pull_beg = FIOCTRL_PULL_BEG_OFF(pin.reg_bit);
+    u32 pull_end = FIOCTRL_PULL_END_OFF(pin.reg_bit);
+    u32 reg_val = FtIn32(FIOCTRL_REG_BASEADDR + pin.reg_off);
+    
+    if (func)
+    {
+        *func = GET_REG32_BITS(reg_val, func_end, func_beg);
+    }
+
+    if (pull)
+    {
+        *pull = GET_REG32_BITS(reg_val, pull_end, pull_beg);
+    }
+
+    return;
+}
+
+/**
+ * @name: FPinSetConfig
+ * @msg: 设置IO引脚的复用、上下拉和驱动能力
+ * @return {*}
+ * @param {FPinIndex} pin IO引脚索引
+ * @param {FPinFunc} func IO复用功能
+ * @param {FPinPull} pull pull 上下拉设置
+ */
+void FPinSetConfig(const FPinIndex pin, FPinFunc func, FPinPull pull)
+{
+    FIOCTRL_ASSERT_REG_OFF(pin);
+    u32 func_beg = FIOCTRL_FUNC_BEG_OFF(pin.reg_bit);
+    u32 func_end = FIOCTRL_FUNC_END_OFF(pin.reg_bit);
+    u32 pull_beg = FIOCTRL_PULL_BEG_OFF(pin.reg_bit);
+    u32 pull_end = FIOCTRL_PULL_END_OFF(pin.reg_bit);
+    u32 reg_val = FtIn32(FIOCTRL_REG_BASEADDR + pin.reg_off);
+
+    reg_val &= ~GENMASK(func_end, func_beg);
+    reg_val |= SET_REG32_BITS(func, func_end, func_beg);
+
+    reg_val &= ~GENMASK(pull_end, pull_beg);
+    reg_val |= SET_REG32_BITS(pull, pull_end, pull_beg);
+
+    FtOut32(FIOCTRL_REG_BASEADDR + pin.reg_off, reg_val);
+    return;
+}
+
+/**
  * @name: FPinGetDelay
  * @msg: 获取IO引脚当前的延时设置
  * @return {FPinDelay} 当前的延时设置
@@ -209,13 +267,13 @@ FPinDelay FPinGetDelay(const FPinIndex pin, FPinDelayDir dir, FPinDelayType type
         FASSERT(0);
     }
 
-    if (FPIN_ROARSE_DELAY == type)
+    if (FPIN_DELAY_FINE_TUNING == type)
     {
-        delay = FIOCTRL_ROARSE_DELAY_GET(reg_val, delay_beg);
+        delay = FIOCTRL_DELICATE_DELAY_GET(reg_val, delay_beg);
     }
-    else if (FPIN_FRAC_DELAY == type)
+    else if (FPIN_DELAY_COARSE_TUNING == type)
     {
-        delay = FIOCTRL_FRAC_DELAY_GET(reg_val, delay_beg);
+        delay = FIOCTRL_ROUGH_DELAY_GET(reg_val, delay_beg);
     }
     else
     {
@@ -291,15 +349,15 @@ void FPinSetDelay(const FPinIndex pin, FPinDelayDir dir, FPinDelayType type, FPi
         FASSERT(0);
     }
 
-    if (FPIN_ROARSE_DELAY == type)
+    if (FPIN_DELAY_FINE_TUNING == type)
     {
-        reg_val &= ~FIOCTRL_ROARSE_DELAY_MASK(delay_beg);
-        delay = FIOCTRL_ROARSE_DELAY_GET(reg_val, delay_beg);
+        reg_val &= ~FIOCTRL_DELICATE_DELAY_MASK(delay_beg);
+        delay = FIOCTRL_DELICATE_DELAY_GET(reg_val, delay_beg);
     }
-    else if (FPIN_FRAC_DELAY == type)
+    else if (FPIN_DELAY_COARSE_TUNING == type)
     {
-        reg_val &= ~FIOCTRL_FRAC_DELAY_MASK(delay_beg);
-        delay = FIOCTRL_FRAC_DELAY_GET(reg_val, delay_beg);
+        reg_val &= ~FIOCTRL_ROUGH_DELAY_MASK(delay_beg);
+        delay = FIOCTRL_ROUGH_DELAY_GET(reg_val, delay_beg);
     }
     else
     {

@@ -34,9 +34,9 @@ git remote -v
 git remote add pub-gitlab https://gitlab.phytium.com.cn/embedded/phytium-standalone-sdk.git
 git remote -v
 git fetch pub-gitlab
-git checkout -b master-pub-0210  pub-gitlab/new_master
-git checkout master
-git merge master-pub-0210
+git checkout -b E2000_0620  pub-gitlab/E2000_TEST
+git checkout E2000_TEST
+git merge E2000_0620
 
 # 合并同一仓库的分支
 git checkout master

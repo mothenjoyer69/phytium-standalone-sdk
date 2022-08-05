@@ -100,6 +100,17 @@ config USE_TIMER
         source "$(STANDALONE_DIR)/drivers/timer/Kconfig"
     endif
 
+config USE_MIO
+    bool
+    prompt "Use Mio"
+    default n
+    help
+        Include Mio modules and enable Mio
+
+    if USE_MIO
+        source "$(STANDALONE_DIR)/drivers/mio/Kconfig"
+    endif
+
 config USE_SDMMC
     bool
     prompt "Use SD/MMC"

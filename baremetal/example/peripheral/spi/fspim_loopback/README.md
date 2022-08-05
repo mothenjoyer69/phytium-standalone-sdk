@@ -10,14 +10,14 @@
 
 > 测试二. 利用 SPI 主设备控制器的正常模式，短接 SPI 的 MOSI 和 MSIO引脚，实现环回测试
 
-- 第一种测试方式常用于开发板没有引出 SPI 接口的场景，可以快速简单验证 SPI 主控制器驱动的初始化和收发功能，在 FT2000/4 的 SPI0 和 SPI1 控制器完成测试
-- 第二种测试方法使用与开发板引出 SPI 接口的场景，可以用于验证 SPI 驱动功能，观测 SPI 信号，在 FT2000/4 的 SPI0 控制器完成测试
+- 第一种测试方式常用于开发板没有引出 SPI 接口的场景，可以快速简单验证 SPI 主控制器驱动的初始化和收发功能，在 E2000D 的 SPI2 控制器完成测试
+- 第二种测试方法使用与开发板引出 SPI 接口的场景，可以用于验证 SPI 驱动功能，观测 SPI 信号，在 E2000D 的 SPI2 控制器完成测试
 
 ## 2. 如何使用例程
 
 ><font size="1">描述开发平台准备，使用例程配置，构建和下载镜像的过程</font><br />
 
-- 本例程在 FT2000/4 上测试通过，您可以参考以下方法配置本例程所需要的硬件和软件环境
+- 本例程在 E2000D 上测试通过，您可以参考以下方法配置本例程所需要的硬件和软件环境
 
 ### 2.1 硬件配置方法
 
@@ -25,38 +25,67 @@
 
 #### 2.1.1 硬件需求
 
-- FT2000/4 开发板
+- E2000D 开发板
 - 杜邦线若干
-
-![mosi_miso](./figs/mosi_miso.png)
-> SI 是 SPI-DEBUG 接口第一排从左数第一个引脚
-
-> SO 是 SPI-DEBUG 接口第二排从右数第二个引脚
 
 ### 2.2 SDK配置方法
 
 ><font size="1">依赖哪些驱动、库和第三方组件，如何完成配置（列出需要使能的关键配置项）</font><br />
 
-- 选择 FT2000/4 32位或者64位平台
-```
-make load_ft2004_aarch32
-make load_ft2004_aarch64
-```
+使能例程所需的配置
+- USE_LETTER_SHELL, 使能 Letter Shell 组件
+- USE_SPI USE_FSPIM, 使能 FSPIM 驱动组件 
+- USE_GPIO ENABLE_FGPIO, 使能 FGPIO 驱动组件
 
-- 例程依赖下列配置
-```
-USE_LETTER_SHELL, 使能 Letter Shell 组件
-USE_SPI USE_FSPIM, 使能 FSPIM 驱动组件 
-USE_GPIO ENABLE_FGPIO, 使能 FGPIO 驱动组件
-```
+- 本例子已经提供好具体的编译指令，以下进行介绍：
+    1. make 将目录下的工程进行编译
+    2. make clean  将目录下的工程进行清理
+    3. make boot   将目录下的工程进行编译，并将生成的elf 复制到目标地址
+    4. make load_d2000_aarch64  将预设64bit d2000 下的配置加载至工程中
+    5. make load_d2000_aarch32  将预设32bit d2000 下的配置加载至工程中
+    6. make load_ft2004_aarch64  将预设64bit ft2004 下的配置加载至工程中
+    7. make load_ft2004_aarch32  将预设32bit ft2004 下的配置加载至工程中
+    8. make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
+    9. make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
+    10. make menuconfig   配置目录下的参数变量
+    11. make build_all    编译目录下的项目工程
+    12. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
+
+- 具体使用方法为：
+    - 在当前目录下
+    - 执行以上指令
 
 ### 2.3 构建和下载
 
 ><font size="1">描述构建、烧录下载镜像的过程，列出相关的命令</font><br />
 
+- 选择目标平台和例程需要的配置
 ```
-make load_ft2004_aarch32
-make clean boot
+make load_e2000d_aarch32
+```
+
+- 进行编译
+```
+make
+```
+
+- 将编译出的镜像放置到tftp目录下
+```
+make boot
+```
+
+- host侧设置重启host侧tftp服务器
+```
+sudo service tftpd-hpa restart
+```
+
+- 开发板侧使用bootelf命令跳转
+```
+setenv ipaddr 192.168.4.20  
+setenv serverip 192.168.4.50 
+setenv gatewayip 192.168.4.1 
+tftpboot 0x90100000 baremetal.elf
+bootelf -p 0x90100000
 ```
 
 ### 2.4 输出与实验现象
@@ -70,36 +99,14 @@ make clean boot
 #### 2.4.1 完成测试一，测试模式的内部回环
 
 - 按照测试一进行初始化spi
+- 在轮询模式下，利用FIFO传输，传送默认的32个字节
+- 在中断模式下，利用FIFO传输，传送默认的32个字节
 ```
-spim init 1
-```
-
-![spim_test1](./figs/spim_test1_init.png)
-
-- 在轮询模式下，按字节传输，第一次传送默认的32个字节，第二次传输64个字节
-```
-spim loopback 0 
-spim loopback 0 64
-```
-![spim_test1](./figs/spim_test1_poll_byte.png)
-
-- 在轮询模式下，利用FIFO传输，第一次传送默认的32个字节，第二次传输64个字节
-```
+spim init 2 1
 spim loopback 1 
-spim loopback 1 64
+spim loopback 2
 ```
-
-![spim_test1](./figs/spim_test1_poll_fifo.png)
-
-- 在中断模式下，利用FIFO传输，第一次传送默认的32个字节，第二次传输64个字节
-```
-spim loopback 2 
-spim loopback 2 64
-```
-
-![spim_test1](./figs/spim_test1_intr_fifo.png)
-![details](./figs/details.png)
-
+![spim_test1](./figs/spim_test1.png)
 
 - 完成去初始化
 ```
@@ -112,33 +119,14 @@ spim deinit
 
 - 用杜邦线短接 MOSI 和 MISO 引脚
 - 按照测试二进行初始化spi
+- 在轮询模式下，利用FIFO传输，传送默认的32个字节
+- 在中断模式下，利用FIFO传输，传送默认的32个字节
 ```
-spim init 2
+spim init 2 0
+spim loopback 1
+spim loopback 2
 ```
-
-![spim_test2](./figs/spim_test2_init.png)
-
-- 在轮询模式下，按字节传输，第一次传送默认的32个字节，第二次传输64个字节
-```
-spim loopback 0 
-spim loopback 0 64
-```
-![spim_test2](./figs/spim_test1_poll_byte.png)
-
-- 在轮询模式下，利用FIFO传输，第一次传送默认的32个字节，第二次传输64个字节
-```
-spim loopback 1 
-spim loopback 1 64
-```
-![spim_test2](./figs/spim_test2_poll_fifo.png)
-
-
-- 在中断模式下，利用FIFO传输，第一次传送默认的32个字节，第二次传输64个字节
-```
-spim loopback 2 
-spim loopback 2 64
-```
-![spim_test2](./figs/spim_test2_intr_fifo.png)
+![spim_test2](./figs/spim_test2.png)
 
 - 完成去初始化
 ```

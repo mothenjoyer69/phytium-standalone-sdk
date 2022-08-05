@@ -1,4 +1,4 @@
-# FUSB FATFS 大容量存储器（Mass storage Device）测试
+# FUSB FATFS 大容量存储器（Mass storage Device）测试 (尚未测试完成)
 
 ## 1. 例程介绍
 
@@ -98,9 +98,14 @@ make
 make boot
 ```
 
-- 烧录镜像并进入开发板shell界面
+#### 开发板载入步骤
+
 ```
-make flash monitor
+    setenv ipaddr 192.168.4.20            /* 设置开发板上ip */
+    setenv serverip 192.168.4.50          /* 设置目标tftp服务器ip */
+    setenv gatewayip 192.168.4.1          /* 设置网关ip */
+    tftpboot f0000000 baremetal.elf        /* 通过tftp通信,将例程中 elf 拷贝至内存中 */
+    bootelf -p f0000000                   /* 加载代码 */
 ```
 
 ### 2.4 输出与实验现象

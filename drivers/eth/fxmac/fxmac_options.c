@@ -38,10 +38,10 @@
  *
  * @return
  * - FT_SUCCESS if the MAC address was set successfully
- * - FT_COMPONENT_IS_STARTED if the device has not yet been stopped
+ * - FXMAC_ERR_MAC_IS_PROCESSING if the device has not yet been stopped
  *
  */
-FError FXmacSetMacAddress(FXmac *instance_p, void *address_ptr, u8 index)
+FError FXmacSetMacAddress(FXmac *instance_p, u8 *address_ptr, u8 index)
 {
     u32 MacAddr;
     u8 *aptr = (u8 *)(void *)address_ptr;
@@ -55,7 +55,7 @@ FError FXmacSetMacAddress(FXmac *instance_p, void *address_ptr, u8 index)
     /* Be sure device has been stopped */
     if (instance_p->is_started == (u32)FT_COMPONENT_IS_STARTED)
     {
-        status = (FError)(FT_COMPONENT_IS_STARTED);
+        status = (FError)(FXMAC_ERR_MAC_IS_PROCESSING);
     }
     else
     {
@@ -87,14 +87,14 @@ FError FXmacSetMacAddress(FXmac *instance_p, void *address_ptr, u8 index)
 }
 
 /**
- * @name:   FXmacGetMacAddress
- * @msg:
+ * @name: FXmacGetMacAddress
+ * @msg:  Set the MAC address according to index 
  * @param {FXmac} *mac is a pointer to the instance to be worked on.
  * @param {void} *address_ptr is an output parameter, and is a pointer to a buffer into
  *        which the current MAC address will be copied.
  * @param {u8} index is a index to which MAC (0-3) address.
  */
-void FXmacGetMacAddress(FXmac *instance_p, void *address_ptr, u8 index)
+void FXmacGetMacAddress(FXmac *instance_p, u8 *address_ptr, u8 index)
 {
     u32 reg_value;
     u8 *ptr = (u8 *)address_ptr;
@@ -125,7 +125,7 @@ void FXmacGetMacAddress(FXmac *instance_p, void *address_ptr, u8 index)
  *
  * @return
  * - FT_SUCCESS if the MAC address was set successfully
- * - FT_COMPONENT_IS_STARTED if the device has not yet been stopped
+ * - FXMAC_ERR_MAC_IS_PROCESSING if the device has not yet been stopped
  *
  */
 FError FXmacSetTypeIdCheck(FXmac *instance_p, u32 id_check, u8 Index)
@@ -139,7 +139,7 @@ FError FXmacSetTypeIdCheck(FXmac *instance_p, u32 id_check, u8 Index)
     /* Be sure device has been stopped */
     if (instance_p->is_started == (u32)FT_COMPONENT_IS_STARTED)
     {
-        status = (FError)(FT_COMPONENT_IS_STARTED);
+        status = (FError)(FXMAC_ERR_MAC_IS_PROCESSING);
     }
     else
     {
@@ -161,13 +161,13 @@ FError FXmacSetTypeIdCheck(FXmac *instance_p, u32 id_check, u8 Index)
  *
  * @param instance_p is a pointer to the instance to be worked on.
  * @param options are the options to set. Multiple options can be set by OR'ing
- *        XTE_*_options constants together. options not specified are not
+ *        FXMAC_*_OPTIONS constants together. options not specified are not
  *        affected.
  * @param queue_num is the Buffer Queue Index ,Used for jumbo frames only
  *
  * @return
  * - FT_SUCCESS if the options were set successfully
- * - FT_COMPONENT_IS_STARTED if the device has not yet been stopped
+ * - FXMAC_ERR_MAC_IS_PROCESSING if the device has not yet been stopped
  *
  * @note
  * See fxmac.h for a description of the available options.
@@ -186,7 +186,7 @@ FError FXmacSetOptions(FXmac *instance_p, u32 options, u32 queue_num)
     /* Be sure device has been stopped */
     if (instance_p->is_started == (u32)FT_COMPONENT_IS_STARTED)
     {
-        status = (FError)(FT_COMPONENT_IS_STARTED);
+        status = (FError)(FXMAC_ERR_MAC_IS_PROCESSING);
     }
     else
     {
@@ -268,7 +268,7 @@ FError FXmacSetOptions(FXmac *instance_p, u32 options, u32 queue_num)
             FXMAC_WRITEREG32(config_p->base_address,
                              FXMAC_JUMBOMAXLEN_OFFSET, FXMAC_MTU_JUMBO);
 
-            if (queue_num = 0)
+            if (queue_num == 0)
             {
                 u32 rx_buf_size = 0;
                 reg = FXMAC_READREG32(config_p->base_address,
@@ -374,7 +374,7 @@ FError FXmacSetOptions(FXmac *instance_p, u32 options, u32 queue_num)
  * @param queue_num is the Buffer Queue Index ,Used for jumbo frames only
  * @return
  * - FT_SUCCESS if the options were set successfully
- * - FT_COMPONENT_IS_STARTED if the device has not yet been stopped
+ * - FXMAC_ERR_MAC_IS_PROCESSING if the device has not yet been stopped
  *
  * @note
  * See fxmac.h for a description of the available options.
@@ -392,7 +392,7 @@ FError FXmacClearOptions(FXmac *instance_p, u32 options, u32 queue_num)
     /* Be sure device has been stopped */
     if (instance_p->is_started == (u32)FT_COMPONENT_IS_STARTED)
     {
-        status = (FError)(FT_COMPONENT_IS_STARTED);
+        status = (FError)(FXMAC_ERR_MAC_IS_PROCESSING);
     }
     else
     {
@@ -610,7 +610,7 @@ void FXmacClearHash(FXmac *instance_p)
  * - FT_SUCCESS if the PHY was written to successfully. Since there is no error
  *   status from the MAC on a write, the user should read the PHY to verify the
  *   write was successful.
- * - FXMAC_ERR_MII_BUSY if there is another PHY operation in progress
+ * - FXMAC_ERR_PHY_BUSY if there is another PHY operation in progress
  *
  * @note
  *
@@ -641,7 +641,7 @@ FError FXmacPhyWrite(FXmac *instance_p, u32 phy_address,
                            FXMAC_NWSR_OFFSET) &
            FXMAC_NWSR_MDIOIDLE_MASK)) == TRUE)
     {
-        status = (FError)(FXMAC_ERR_MII_BUSY);
+        status = (FError)(FXMAC_ERR_PHY_BUSY);
     }
     else
     {
@@ -685,7 +685,7 @@ FError FXmacPhyWrite(FXmac *instance_p, u32 phy_address,
  * @return
  *
  * - FT_SUCCESS if the PHY was read from successfully
- * - FXMAC_ERR_MII_BUSY if there is another PHY operation in progress
+ * - FXMAC_ERR_PHY_BUSY if there is another PHY operation in progress
  *
  * @note
  *
@@ -716,7 +716,7 @@ FError FXmacPhyRead(FXmac *instance_p, u32 phy_address,
                            FXMAC_NWSR_OFFSET) &
            FXMAC_NWSR_MDIOIDLE_MASK)) == TRUE)
     {
-        status = (FError)(FXMAC_ERR_MII_BUSY);
+        status = (FError)(FXMAC_ERR_PHY_BUSY);
     }
     else
     {

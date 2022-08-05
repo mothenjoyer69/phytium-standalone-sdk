@@ -39,6 +39,8 @@ extern int FGicTestEarlyInit(void);
 
 int main()
 {
+    
+    printf("Initial gic test.\r\n");
     FASSERT(FGicTestEarlyInit() == 0);
     LSUserShellLoop();
     return 0;

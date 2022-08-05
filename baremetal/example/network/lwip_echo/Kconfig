@@ -22,6 +22,8 @@
 ### 
 mainmenu "Phytium Baremetal Configuration"
 
+source "$(STANDALONE_SDK_ROOT)/Kconfig"
+
 menu "Project Configuration"
 	config TARGET_NAME
 		string "Build Target Name"
@@ -52,6 +54,13 @@ menu "Project Configuration"
 			bool "test lwip ipv6"
 		endchoice
 
+	if TARGET_E2000
+		source "./src/Kconfig"
+	endif
+
 endmenu
 
-source "$(STANDALONE_SDK_ROOT)/Kconfig"
+
+
+
+

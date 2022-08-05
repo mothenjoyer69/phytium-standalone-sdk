@@ -51,7 +51,7 @@ static int FLfsSpimSync(const struct lfs_config *cfg);
 /************************** Variable Definitions *****************************/
 static boolean is_sfud_ready = FALSE;
 static const sfud_flash *flash_instance = NULL;
-static const fsize_t flash_id = SFUD_GD25B_DEVICE_INDEX;
+static const fsize_t flash_id = SFUD_FSPIM2_INDEX;
 
 /*****************************************************************************/
 int FLfsSpimInitialize(FLfs *const instance)

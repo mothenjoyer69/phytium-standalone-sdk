@@ -27,10 +27,16 @@
 #include "interrupt.h"
 #include "fspim_hw.h"
 #include "sdkconfig.h"
+#include "cpu_info.h"
 #ifndef SDK_CONFIG_H__
     #warning "Please include sdkconfig.h"
 #endif
-
+#ifdef FSPIM_VERSION_1
+#include "fgpio.h"
+#else
+#include "fiopad.h"
+#endif
+ 
 /* ../port/sfup_port.c */
 extern void sfud_log_debug(const char *file, const long line, const char *format, ...);
 extern void sfud_log_info(const char *format, ...);
@@ -42,13 +48,25 @@ extern void sfud_log_info(const char *format, ...);
 typedef struct 
 {
     FSpim spim;
+#ifdef FSPIM_VERSION_1
     FGpio gpio;
+    FGpioPin cs_pin;
+#endif
 } FSpimCore;
 
 static u32 device_select_mask ; /* 每一位用于指示那个设备被选择，如0x3 ,则 fspim0 ，fspim1 被选择 */
-FSpimCore fspim[FSPI_DEVICE_NUM] = {0} ;
-static const FGpioPinIndex cs_pin =
+static FSpimCore fspim[FSPI_DEVICE_NUM] = {0} ;
+#if defined(CONFIG_TARGET_E2000)
+u32 spim_id = FSPI2_ID; /* E2000 上,使用spi-2上的nor-flash */
+#else
+u32 spim_id = FSPI0_ID; /* 使用spi-0上的nor-flash */
+#endif
+
+#if defined(FSPIM_VERSION_1)
+/* D2000/FT2000-4 使用GPIO引脚控制片选信号 */
+static FGpioPinId cs_pin_id = 
 {
+    .ctrl = FGPIO_ID_1,
     .port = FGPIO_PORT_A,
     .pin = FGPIO_PIN_5
 };
@@ -57,25 +75,39 @@ static int SfudSpiPortSetupCs(FSpimCore *core_p)
 {
     FGpioConfig input_cfg = *FGpioLookupConfig(FGPIO_ID_1);
     FGpio *gpio_p = &core_p->gpio;
+    FGpioPin *cs_p = &core_p->cs_pin;
     FError ret = FSPIM_SUCCESS;
 
     FPinSetFunc(FIOCTRL_SPI0_CSN0_PAD, FPIN_FUNC1); /* work as gpio */
     (void)FGpioCfgInitialize(gpio_p, &input_cfg);
-    FGpioSetDirection(gpio_p, cs_pin, FGPIO_DIR_OUTPUT);
+    (void)FGpioPinInitialize(gpio_p, cs_p, cs_pin_id);
+    FGpioSetDirection(cs_p, FGPIO_DIR_OUTPUT);
 
     return SFUD_SUCCESS;
 }
 
 static void SfudSpiPortCsOnOff(FSpimCore *core_p, boolean on)
 {
-    FGpio *gpio_p = &core_p->gpio;
-
+    FGpioPin *cs_p = &core_p->cs_pin;
     if (on)
-        FGpioSetOutputValue(gpio_p, cs_pin, FGPIO_PIN_LOW);
+        FGpioSetOutputValue(cs_p, FGPIO_PIN_LOW);
     else
-        FGpioSetOutputValue(gpio_p, cs_pin, FGPIO_PIN_HIGH);
+        FGpioSetOutputValue(cs_p, FGPIO_PIN_HIGH);
 }
 
+#elif defined(FSPIM_VERSION_2)
+/* E2000 使用FSpimSetChipSelection控制片选信号 */
+static int SfudSpiPortSetupCs(FSpimCore *core_p)
+{
+    return SFUD_SUCCESS;
+}
+
+static void SfudSpiPortCsOnOff(FSpimCore *core_p, boolean on)
+{
+    FSpim * spim_p = &core_p->spim;
+    FSpimSetChipSelection(spim_p, on);
+}
+#endif
 
 #ifdef CONFIG_SFUD_TRANS_MODE_POLL_BYTE
 static sfud_err SfudSpiPortPollByteTransfer(FSpim *spim_p, const uint8_t *write_buf, 
@@ -178,6 +210,7 @@ static FError SfudSpiSetupInterrupt(FSpim *instance_p)
     uintptr base_addr = config_p->base_addr;
     u32 evt;
     u32 mask;
+    u32 cpu_id;
 
 	if (FT_COMPONENT_IS_READY != instance_p->is_ready)
 	{
@@ -185,11 +218,9 @@ static FError SfudSpiSetupInterrupt(FSpim *instance_p)
 		return FSPIM_ERR_NOT_READY;
 	}
 
-	if (TRUE == instance_p->is_busy)
-	{
-		SFUD_DEBUG("device is busy!!!");
-        return FSPIM_ERR_BUS_BUSY;
-    }
+    GetCpuId(&cpu_id);
+    SFUD_DEBUG("cpu_id is cpu_id %d", cpu_id);
+    InterruptSetTargetCpus(config_p->irq_num, cpu_id);
 
     InterruptSetPriority(config_p->irq_num, config_p->irq_prority);
 
@@ -304,8 +335,6 @@ err_ret:
 #endif
 
 
-
-
 static sfud_err FspiWriteRead(const sfud_spi *spi, const uint8_t *write_buf, size_t write_size, uint8_t *read_buf,
         size_t read_size) {
     sfud_err result = SFUD_SUCCESS;
@@ -346,14 +375,19 @@ sfud_err FSpimProbe(sfud_flash *flash)
     sfud_spi *spi_p = &flash->spi; 
     sfud_err result = SFUD_SUCCESS;
     FSpim *spim_p;
-    if(!memcmp(FSPIM0_SFUD_NAME,spi_p->name,strlen(FSPIM0_SFUD_NAME)))
+    
+    if (!memcmp(FSPIM2_SFUD_NAME, spi_p->name, strlen(FSPIM2_SFUD_NAME)))
     {
-        spim_p = &fspim[0].spim;
-        FSpimConfig input_cfg = *FSpimLookupConfig(0);
+        spim_p = &fspim[spim_id].spim;
+        FSpimConfig input_cfg = *FSpimLookupConfig(spim_id);
         u32 slave_dev = FSPIM_SLAVE_DEV_0;
-        
-        memset(&fspim[SFUD_GD25B_DEVICE_INDEX], 0, sizeof(fspim[SFUD_GD25B_DEVICE_INDEX]));
-        if (0 != SfudSpiPortSetupCs(&fspim[0]))
+
+#if defined(FSPIM_VERSION_2) /* E2000 */
+        FIOPadSetSpimMux(spim_id);
+#endif
+
+        memset(&fspim[spim_id], 0, sizeof(fspim[spim_id]));
+        if (0 != SfudSpiPortSetupCs(&fspim[spim_id]))
         {
             SFUD_DEBUG("init gpio cs failed");
             result = SFUD_ERR_INIT_FAILED;
@@ -361,7 +395,7 @@ sfud_err FSpimProbe(sfud_flash *flash)
         }
 
         input_cfg.slave_dev_id = FSPIM_SLAVE_DEV_0;
-        input_cfg.cpha = FSPIM_CPHA_2_EDGE;
+        input_cfg.cpha = FSPIM_CPHA_1_EDGE;
         input_cfg.cpol = FSPIM_CPOL_LOW;
         input_cfg.n_bytes = FSPIM_1_BYTE; /* sfud only support 1 bytes read/write */
         input_cfg.max_freq_hz = 12000000;
@@ -385,16 +419,8 @@ sfud_err FSpimProbe(sfud_flash *flash)
                                         &sfud_spi_rx_done);
 #endif
 
-        if (FSPIM_SUCCESS != FSpimSetOptions(spim_p, FSPIM_SET_OPTION_SELECT_SLAVE, 
-                                            (void *)(uintptr)slave_dev, sizeof(slave_dev)))
-        {
-            SFUD_DEBUG("select slave device failed");
-            result = SFUD_ERR_INIT_FAILED;
-            return result;               
-        }
-
         flash->spi.wr = FspiWriteRead;
-        flash->spi.user_data = &fspim[0];
+        flash->spi.user_data = &fspim[spim_id];
         /* adout 200 seconds timeout */
         flash->retry.times = 200 * 10000;
 

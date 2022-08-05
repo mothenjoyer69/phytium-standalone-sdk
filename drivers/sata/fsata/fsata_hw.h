@@ -46,11 +46,12 @@ extern "C"
 #define FSATA_HOST_CAP2		    0x24 /* host capabilities, extended */
 
 /* FSATA_HOST_CTL bits */
-#define FSATA_HOST_RESET		BIT(0)  /* reset controller; self-clear */
-#define FSATA_HOST_IRQ_EN		BIT(1)  /* global IRQ enable */
 #define FSATA_HOST_AHCI_EN		BIT(31) /* AHCI enabled */
+#define FSATA_HOST_CAP_SMPS 	BIT(28)	/* AHCI Supports Mechanical Presence Switch */
 #define FSATA_HOST_CAP_SSS 		BIT(27)	/* AHCI staggered spin-up */
 #define FSATA_HOST_CAP_SPM 		BIT(17)	/* AHCI port multiplier */
+#define FSATA_HOST_IRQ_EN		BIT(1)  /* global IRQ enable */
+#define FSATA_HOST_RESET		BIT(0)  /* reset controller; self-clear */
 
 /* Registers for each SATA port */
 #define FSATA_PORT_LST_ADDR		0x00 /* command list DMA addr */
@@ -95,14 +96,14 @@ extern "C"
 
 
 /* PORT_IRQ_{STAT,MASK} bits */
-#define	FSATA_PORT_IRQ_COLD_PRES	BIT(31) /* cold presence detect */
-#define	FSATA_PORT_IRQ_TF_ERR		BIT(30) /* task file error */
-#define	FSATA_PORT_IRQ_HBUS_ERR	    BIT(29) /* host bus fatal error */
+#define	FSATA_PORT_IRQ_COLD_PRES		BIT(31) /* cold presence detect */
+#define	FSATA_PORT_IRQ_TF_ERR			BIT(30) /* task file error */
+#define	FSATA_PORT_IRQ_HBUS_ERR	    	BIT(29) /* host bus fatal error */
 #define	FSATA_PORT_IRQ_HBUS_DATA_ERR	BIT(28) /* host bus data error */
-#define	FSATA_PORT_IRQ_IF_ERR		BIT(27) /* interface fatal error */
-#define	FSATA_PORT_IRQ_IF_NONFATAL	BIT(26) /* interface non-fatal error */
-#define	FSATA_PORT_IRQ_OVERFLOW	    BIT(24) /* xfer exhausted available S/G */
-#define	FSATA_PORT_IRQ_BAD_PMP	    BIT(23) /* incorrect port multiplier */
+#define	FSATA_PORT_IRQ_IF_ERR			BIT(27) /* interface fatal error */
+#define	FSATA_PORT_IRQ_IF_NONFATAL		BIT(26) /* interface non-fatal error */
+#define	FSATA_PORT_IRQ_OVERFLOW	    	BIT(24) /* xfer exhausted available S/G */
+#define	FSATA_PORT_IRQ_BAD_PMP	    	BIT(23) /* incorrect port multiplier */
 
 #define	FSATA_PORT_IRQ_PHYRDY		BIT(22) /* PhyRdy changed */
 #define	FSATA_PORT_IRQ_DEV_ILCK	    BIT(7) /* device interlock */
@@ -140,15 +141,6 @@ extern "C"
  * @return {u32} 寄存器参数
  */
 #define FSATA_READ_REG32(addr, reg_offset) FtIn32((addr) + (u32)reg_offset)
-
-/**
- * @name: SATA_READ_REG64
- * @msg:  读取SATA寄存器
- * @param {u32} addr 定时器的基地址
- * @param {u32} reg_offset   定时器的寄存器的偏移
- * @return {u64} 寄存器参数
- */
-#define FSATA_READ_REG64(addr, reg_offset) FtIn64((addr) + (u64)reg_offset)
 
 /**
  * @name: SATA_WRITE_REG32

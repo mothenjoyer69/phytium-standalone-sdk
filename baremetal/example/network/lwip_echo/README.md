@@ -10,6 +10,7 @@
 - LWIP网络协议栈的停止、开始
 - 其它网络主机ping开发板，获得回复
 - 开发板ping其它网络主机，获得回复
+- 本例程只支持单程序单网卡
 
 本例程在LWIP的基础上，移植了LWIP-contrib包的ping功能
 
@@ -24,7 +25,7 @@
 ><font size="1">哪些硬件平台是支持的，需要哪些外设，例程与开发板哪些IO口相关等（建议附录开发板照片，展示哪些IO口被引出）</font><br />
 
 本例程需要以下硬件，
-- FT2000/4或D2000开发板
+- FT2000/4或D2000开发板/E2000 开发板
 - 一台可以连接以太网口的主机
 - 以太网线
 
@@ -38,6 +39,7 @@
 
 本例程需要的配置包括，
 - FGMAC驱动，依赖 USE_ETH 和 ENABLE_FGMAC
+- FXMAC驱动，依赖 USE_ETH 和 ENABLE_FXMAC
 - Letter Shell组件，依赖 USE_LETTER_SHELL
 - Lwip网络协议组件, 依赖 USE_LWIP LWIP_FGMAC 和 USE_LWIP_APP_PING
 - Lwip网络协议需要打开tick时钟，依赖 USE_SYS_TICK
@@ -51,9 +53,11 @@
     5. make load_d2000_aarch32  将预设32bit d2000 下的配置加载至工程中
     6. make load_ft2004_aarch64  将预设64bit ft2004 下的配置加载至工程中
     7. make load_ft2004_aarch32  将预设32bit ft2004 下的配置加载至工程中
-    8. make menuconfig   配置目录下的参数变量
-    9. make build_all    编译目录下的项目工程
-    10. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
+    8. make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
+    9. make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
+    10. make menuconfig   配置目录下的参数变量
+    11. make build_all    编译目录下的项目工程
+    12. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
 
 - 具体使用方法为：
     - 在当前目录下
@@ -102,8 +106,12 @@ setenv ipaddr 192.168.4.20;setenv serverip 192.168.4.50;setenv gatewayip 192.168
 #### 2.4.1 初始化LWIP网络协议栈
 
 - 输入以下命令，初始化LWIP网络协议栈, 依次配置ip地址，子网掩码，网关地址和退出时间，运行完成退出后LWIP协议栈会被暂时去使能
+
+- num 为控制器编号 ，默认参数为0
+- type 参数为E2000D 独占参数，0 对应 rgmii 接口，1 对应sgmii 接口，默认参数为1
+
 ```
-$ lwip probe
+$ lwip probe [num] [type]
 ```
 - ipv4下的probe
 
@@ -167,5 +175,7 @@ v0.1.11 2021/11/15 首次合入
 v0.1.14 2021/12/10 解决ping初始化多次导致内存泄漏的问题
 
 v0.1.18 2022/4/20 重构gmac驱动，适配lwip
+
+v0.2.1  2022/7/28 增加e2000 上 xmac 驱动支持，目前只支持sgmii 与 rgmii interface
 
 

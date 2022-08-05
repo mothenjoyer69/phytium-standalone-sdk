@@ -55,6 +55,7 @@ CONFIG_ENABLE_Pl011_UART=y
 CONFIG_USE_I2C=y
 CONFIG_USE_FI2C=y
 # CONFIG_USE_TIMER is not set
+# CONFIG_USE_MIO is not set
 # CONFIG_USE_SDMMC is not set
 # CONFIG_USE_PCIE is not set
 # CONFIG_USE_WDT is not set
@@ -117,7 +118,7 @@ CONFIG_GCC_OPTIMIZE_LEVEL=0
 # CONFIG_USE_KLIN_SYS is not set
 # end of Cross-Compiler Setting
 
-# CONFIG_OUTPUT_BINARY is not set
+CONFIG_OUTPUT_BINARY=y
 # end of Compiler Options
 # end of Building Option
 

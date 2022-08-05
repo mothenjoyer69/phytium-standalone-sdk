@@ -213,7 +213,7 @@ unsigned int InterruptGetTrigerMode(int int_id)
 void InterruptSetPriority(int int_id, unsigned int priority)
 {
     FASSERT_MSG(interrupt_handler_p != NULL,"Please init interrupt component");
-    FGicSetPriority(interrupt_handler_p, int_id, (priority<<4));
+    FGicSetPriority(interrupt_handler_p, int_id, (priority<<IRQ_PRIORITY_OFFSET));
 }
 
 /**
@@ -378,13 +378,20 @@ void InterruptInit(InterruptDrvType * int_driver_p,u32 instance_id,INTERRUPT_ROL
     FASSERT(role_select <= INTERRUPT_ROLE_SLAVE);
 
     interrupt_handler_p = (void *)int_driver_p;
+    GetCpuId(&cpu_id);
     if (GetCpuId(&cpu_id) != ERR_SUCCESS)
     {
         INT_DEBUG_E("%s, GetCpuId is fail \r\n",__func__) ;
         FASSERT(0) ;
     }
 
-    FGicCfgInitialize(interrupt_handler_p,config_p,GICV3_RD_BASEADDRESS + cpu_id * GICV3_RD_OFFSET);
+#ifdef FT_GIC_REDISTRUBUTIOR_OFFSET
+FGicCfgInitialize(interrupt_handler_p,config_p,GICV3_RD_BASEADDRESS + (cpu_id + FT_GIC_REDISTRUBUTIOR_OFFSET) * GICV3_RD_OFFSET); 
+#else
+FGicCfgInitialize(interrupt_handler_p,config_p,GICV3_RD_BASEADDRESS + (cpu_id) * GICV3_RD_OFFSET);
+#endif
+
+
     if (INTERRUPT_ROLE_MASTER == role_select)
     {
         /* initialize exceptions table */

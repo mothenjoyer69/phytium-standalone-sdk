@@ -32,11 +32,17 @@ extern "C"
 #include "ft_types.h"
 #include "ft_error_code.h"
 
+#define FSATA_SUCCESS 				FT_SUCCESS
+#define FSATA_ERR_INVAILD_PARAMETER FT_MAKE_ERRCODE(ErrModBsp, ErrBspSata, 1)
+#define FSATA_ERR_TIMEOUT			FT_MAKE_ERRCODE(ErrModBsp, ErrBspSata, 2)
+#define FSATA_ERR_OPERATION 		FT_MAKE_ERRCODE(ErrModBsp, ErrBspSata, 3)
+#define FSATA_UNKNOWN_DEVICE 		FT_MAKE_ERRCODE(ErrModBsp, ErrBspSata, 4)
+
 /************************** Constant Definitions *****************************/
-#define FSATA_AHCI_MAX_PORTS	32
+#define FSATA_AHCI_MAX_PORTS		32
 #define FSATA_AHCI_MAX_PRD_ENTRIES	16
 
-#define MAX_DATA_BYTE_COUNT  (4*1024*1024)
+#define MAX_DATA_BYTE_COUNT  	(4*1024*1024)
 
 #define FSATA_AHCI_MAX_SG		56 /* hardware max is 64K */
 #define FSATA_AHCI_CMD_SLOT_SZ	32
@@ -44,22 +50,21 @@ extern "C"
 #define FSATA_AHCI_RX_FIS_SZ	256
 #define FSATA_AHCI_CMD_TBL_HDR	0x80
 
-#define FSATA_AHCI_CMD_TBL_SZ		FSATA_AHCI_CMD_TBL_HDR + (FSATA_AHCI_MAX_SG * 16)
+#define FSATA_AHCI_CMD_TBL_SZ		(FSATA_AHCI_CMD_TBL_HDR + (FSATA_AHCI_MAX_SG * 16))
 #define FSATA_AHCI_PORT_PRIV_DMA_SZ	(FSATA_AHCI_CMD_SLOT_SZ * FSATA_AHCI_MAX_CMD_SLOT + \
 										FSATA_AHCI_CMD_TBL_SZ + FSATA_AHCI_RX_FIS_SZ)
 #define FSATA_AHCI_CMD_ATAPI		(1 << 5)
 #define FSATA_AHCI_CMD_WRITE		(1 << 6)
-#define FSATA_AHCI_CMD_PREFETCH	(1 << 7)
+#define FSATA_AHCI_CMD_PREFETCH		(1 << 7)
 #define FSATA_AHCI_CMD_RESET		(1 << 8)
-#define FSATA_AHCI_CMD_CLR_BUSY	(1 << 10)
+#define FSATA_AHCI_CMD_CLR_BUSY		(1 << 10)
 
 #define FSATA_ID_LBA48_SECTORS	100	  
 #define FSATA_ID_LBA_SECTORS	60
 
 #define FSATA_ID_FW_REV	23	/* firmware revision position */
-#define	FSATA_ID_PROD		27	/* Model number position */
+#define	FSATA_ID_PROD	27	/* Model number position */
 #define FSATA_ID_WORDS	256 /*IDENTIFY DEVICE data length */
-
 
 enum
 {
@@ -72,7 +77,7 @@ enum
 
 #define FSATA_BUSY			(1 << 7)	/* BSY status bit */
 
-#define FSATA_SECT_SIZE		512
+#define FSATA_SECT_SIZE			512
 
 #define FSATA_BLK_VEN_SIZE		40
 #define FSATA_BLK_PRD_SIZE		20
@@ -82,28 +87,35 @@ enum
 #define FSATA_DEV_TYPE_HARDDISK	0x00	/* harddisk */
 
 #define FSATA_IF_TYPE_UNKNOWN  0xff
-#define FSATA_IF_TYPE_SCSI	 0x00
+#define FSATA_IF_TYPE_SCSI	 	0x00
 
 #define FSATA_AHCI_COMMAND_LIST_SIZE	0x400
 
-/**************************** Type Definitions *******************************/
+enum
+{
+	FSATA_TYPE_PCIE = 0,
+	FSATA_TYPE_CONTROLLER = 1
+};
 
-typedef void (*FSataIrqCallBack)(void *args);
+	/**************************** Type Definitions *******************************/
+
+typedef void(*FSataIrqCallBack)(void *args);
 
 /* sata info */
 typedef struct
 {
-	unsigned char if_type;		/* type of the interface */
-	unsigned char part_type;	/* partition type */
-	unsigned char type;		/* device type */
-	unsigned char removable;	/* removable device */
-	char vendor[FSATA_BLK_VEN_SIZE + 1]; /* device vendor string */
-	char product[FSATA_BLK_PRD_SIZE + 1]; /* device product number */
+	unsigned char if_type;				   /* type of the interface */
+	unsigned char part_type;			   /* partition type */
+	unsigned char type;					   /* device type */
+	unsigned char removable;			   /* removable device */
+	char vendor[FSATA_BLK_VEN_SIZE + 1];   /* device vendor string */
+	char product[FSATA_BLK_PRD_SIZE + 1];  /* device product number */
 	char revision[FSATA_BLK_REV_SIZE + 1]; /* firmware revision */
-	unsigned long lba;		/* number of blocks */
-	unsigned long blksz;		/* block size */
-
-}FSataInfo;
+	unsigned long lba;					   /* number of blocks */
+	unsigned long lba512;				   /* number of blocks of 512 bytes */
+	unsigned long blksz;				   /* block size */
+}
+FSataInfo;
 
 /* Received FIS Structure */
 typedef struct __attribute__((__packed__))
@@ -142,8 +154,11 @@ typedef struct
 typedef struct
 {
 	uintptr	port_mmio;
+	/*cmd_list相当于cmd_slot*/
 	FSataAhciCommandList *cmd_list; /*  Command List structure, will include cmd_tbl's address */
-	unsigned long cmd_tbl_base_addr; /* command table addr, also the command table's first part */
+	/*cmd_tbl_base_addr 相当于cmd_tbl*/
+	uintptr cmd_tbl_base_addr; /* command table addr, also the command table's first part */
+	/*cmd_tbl_prdt 相当于cmd_tbl_sg*/
 	FSataAhciCommandTablePrdt *cmd_tbl_prdt;	/* command table's second part , cmd_tbl + cmd_tbl_prdt = command table*/
 	FSataAhciRecvFis *rx_fis;	/* Received FIS Structure */
 	uintptr mem;
@@ -153,13 +168,14 @@ typedef struct
 typedef struct
 {
 	uintptr base_addr; /* sata控制寄存器基地址 */
-	const char *instance_name; /* instance name */
+	char *instance_name; /* instance name */
 	u32 irq_num;     /* Irq number */
 } FSataConfig; /* sata配置 */
 
 typedef struct
 {
-	FSataConfig config; 	/* sata配置 */
+	FSataConfig config; /* sata配置 */
+	void *pcie_instance; /* NULL if unused */
 	u32 is_ready;		/* sata初始化完成标志 */
 	u32 private_data;
 	FSataAhciIoPorts port[FSATA_AHCI_MAX_PORTS];
@@ -179,13 +195,12 @@ typedef struct
     void *sdbs_args;
 	FSataIrqCallBack fsata_pcs_cb; /* port connect change status interrupt */
     void *pcs_args;
+
+	volatile u8 dhrs_flag;
+	volatile u8 sdb_flag;
 } FSataCtrl;
 
-#define FSATA_SUCCESS FT_SUCCESS
-#define FSATA_ERR_INVAILD_PARAMETER FT_MAKE_ERRCODE(ErrModBsp, ErrBspSata, 1)
-#define FSATA_ERR_TIMEOUT			FT_MAKE_ERRCODE(ErrModBsp, ErrBspSata, 2)
-#define FSATA_ERR_OPERATION 		FT_MAKE_ERRCODE(ErrModBsp, ErrBspSata, 3)
-#define FSATA_UNKNOWN_DEVICE 		FT_MAKE_ERRCODE(ErrModBsp, ErrBspSata, 4)
+
 
 /************************** Variable Definitions *****************************/
 
@@ -218,10 +233,10 @@ static inline int FSataIdHasLba48(const u16 *id)
 /************************** Function Prototypes ******************************/
 
 /* sata config init */
-const FSataConfig *FSataLookupConfig(void);
+const FSataConfig *FSataLookupConfig(u32 instance_id, u8 type);
 
 /* initialize sata ctrl */
-FError FSataCfgInitialize(FSataCtrl *instance_p, const FSataConfig *config_p);
+FError FSataCfgInitialize(FSataCtrl *instance_p, const FSataConfig *input_config_p);
 
 /* deinitialize sata ctrl */
 void FSataCfgDeInitialize(FSataCtrl *pctrl);
@@ -229,8 +244,9 @@ void FSataCfgDeInitialize(FSataCtrl *pctrl);
 /* read sata info */
 FError FSataAhciReadInfo(FSataCtrl *instance_p, u8 port);
 
-/* sata ahci start, include init and port start function */
-FError FSataAhciStart(FSataCtrl *instance_p, u8 port, uintptr mem);
+FError FSataAhciInit(FSataCtrl *instance_p);
+
+FError FSataAhciPortStart(FSataCtrl *instance_p, u8 port, uintptr mem);
 
 /* read or write ahci sata data by pio command */
 FError FSataReadWrite(FSataCtrl *instance_p, u8 port, u32 start,
@@ -241,7 +257,7 @@ FError FSataFPDmaReadWrite(FSataCtrl *instance_p, u8 port, u32 start,
 					u16 blk_cnt, u8 *buffer, u8 is_write);
 
 /* sata all irq handler entry */
-void FSataIrqHandler(void *param);
+void FSataIrqHandler(s32 vector, void *param);
 
 /* set specific sata irq function entry */
 FError FSataSetHandler(FSataCtrl *instance_p, u32 handler_type,
@@ -249,6 +265,7 @@ FError FSataSetHandler(FSataCtrl *instance_p, u32 handler_type,
 
 /* set sata irq mask */				   
 void FSataIrqEnable(FSataCtrl *instance_p, u32 int_mask);
+
 
 #ifdef __cplusplus
 }

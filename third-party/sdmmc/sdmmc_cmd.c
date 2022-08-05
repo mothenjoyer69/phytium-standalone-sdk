@@ -139,11 +139,13 @@ sdmmc_err_t sdmmc_send_cmd_send_op_cond(sdmmc_card_t *card, uint32_t ocr, uint32
         cmd.flags = SCF_CMD_BCR | SCF_RSP_R3;
         if (!card->is_mmc)
         { /* SD mode */
+            SDMMC_LOGD(TAG, "SD mode");
             cmd.opcode = SD_APP_OP_COND;
             err = sdmmc_send_app_cmd(card, &cmd);
         }
         else
         { /* MMC mode */
+            SDMMC_LOGD(TAG, "MMC mode");
             cmd.arg &= ~MMC_OCR_ACCESS_MODE_MASK;
             cmd.arg |= MMC_OCR_SECTOR_MODE;
             cmd.opcode = MMC_SEND_OP_COND;
@@ -305,9 +307,6 @@ sdmmc_err_t sdmmc_send_cmd_send_csd(sdmmc_card_t *card, sdmmc_csd_t *out_csd)
         ptr = spi_buf;
     }
 
-	/* byte-order of response no need filp, but array need reverse */
-    sdmmc_reverse((uint32_t *)cmd.response, sizeof(cmd.response));
-
     if (card->is_mmc)
     {
         err = sdmmc_mmc_decode_csd(cmd.response, out_csd);
@@ -393,6 +392,16 @@ sdmmc_err_t sdmmc_send_cmd_send_status(sdmmc_card_t *card, uint32_t *out_status)
     return SDMMC_OK;
 }
 
+/* set number of blocks in next transcation */
+sdmmc_err_t sdmmc_set_blockcount(sdmmc_card_t *card, size_t block_count)
+{
+    sdmmc_command_t cmd = {
+        .opcode = MMC_SET_BLOCK_COUNT,
+        .arg = block_count & 0xffff,
+        .flags = SCF_CMD_AC | SCF_RSP_R1};
+    return sdmmc_send_cmd(card, &cmd);
+}
+
 sdmmc_err_t sdmmc_write_sectors(sdmmc_card_t *card, const void *src,
                                 size_t start_block, size_t block_count)
 {
@@ -440,6 +449,7 @@ sdmmc_err_t sdmmc_write_sectors_dma(sdmmc_card_t *card, const void *src,
         return SDMMC_ERR_INVALID_SIZE;
     }
     size_t block_size = card->csd.sector_size;
+    sdmmc_err_t err = SDMMC_OK;
     sdmmc_command_t cmd = {
         .flags = SCF_CMD_ADTC | SCF_RSP_R1,
         .blklen = block_size,
@@ -463,15 +473,26 @@ sdmmc_err_t sdmmc_write_sectors_dma(sdmmc_card_t *card, const void *src,
         cmd.arg = start_block * block_size;
     }
 
-    sdmmc_err_t err = sdmmc_send_cmd(card, &cmd);
+    /* for multi-block transcation, send CMD-23 to announce block num, this is optional */
+    if (block_count > 1)
+    {
+        err = sdmmc_set_blockcount(card, block_count);
+        if (err != SDMMC_OK)
+        {
+            SDMMC_LOGE(TAG, "%s: sdmmc_set_blockcount returned 0x%x", __func__, err);
+            return err;
+        }  
+    } 
+
+    err = sdmmc_send_cmd(card, &cmd);
     if (err != SDMMC_OK)
     {
         SDMMC_LOGE(TAG, "%s: sdmmc_send_cmd returned 0x%x", __func__, err);
         return err;
     }
 
-    /* stop transmission for multi-block write */
-    if (block_count > 1)
+    /* stop transmission for multi-block write, CMD12 is no supported for mmc card */
+    if ((FALSE == card->is_mmc) && (block_count > 1))
     {
         err = sdmmc_send_stop_transmission(card);
         if (err != SDMMC_OK)
@@ -547,6 +568,7 @@ sdmmc_err_t sdmmc_read_sectors_dma(sdmmc_card_t *card, void *dst,
         return SDMMC_ERR_INVALID_SIZE;
     }
     size_t block_size = card->csd.sector_size;
+    sdmmc_err_t err = SDMMC_OK;
     sdmmc_command_t cmd = {
         .flags = SCF_CMD_ADTC | SCF_CMD_READ | SCF_RSP_R1,
         .blklen = block_size,
@@ -568,15 +590,28 @@ sdmmc_err_t sdmmc_read_sectors_dma(sdmmc_card_t *card, void *dst,
     {
         cmd.arg = start_block * block_size;
     }
-    sdmmc_err_t err = sdmmc_send_cmd(card, &cmd);
+    
+
+    /* for multi-block transcation, send CMD-23 to announce block num, this is optional */
+    if (block_count > 1)
+    {
+        err = sdmmc_set_blockcount(card, block_count);
+        if (err != SDMMC_OK)
+        {
+            SDMMC_LOGE(TAG, "%s: sdmmc_set_blockcount returned 0x%x", __func__, err);
+            return err;
+        }  
+    }      
+
+    err = sdmmc_send_cmd(card, &cmd);
     if (err != SDMMC_OK)
     {
         SDMMC_LOGE(TAG, "%s: sdmmc_send_cmd returned 0x%x", __func__, err);
         return err;
     }
 
-    /* stop transmission for multi-block read */
-    if (block_count > 1)
+    /* stop transmission for multi-block read, CMD12 is no supported for mmc card */
+    if ((FALSE == card->is_mmc) && (block_count > 1))
     {
         err = sdmmc_send_stop_transmission(card);
         if (err != SDMMC_OK)
@@ -609,7 +644,7 @@ sdmmc_err_t sdmmc_send_cmd_switch(sdmmc_card_t *card)
 {
     size_t datalen = 64;
     sdmmc_err_t err;
-	/* 这里分配的内存不需要给DMA使用 */
+	
     uint32_t *buf = (uint32_t *)sdmmc_align_malloc(datalen, FALSE);
     if (NULL == buf)
     {

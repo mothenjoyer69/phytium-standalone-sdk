@@ -1,5 +1,5 @@
 
-# 芯片引脚控制测试 (FT2000/4、D2000)
+# 芯片引脚控制测试 (E2000D)
 
 ## 1. 例程介绍
 
@@ -15,8 +15,8 @@
 
 ><font size="1">哪些硬件平台是支持的，需要哪些外设，例程与开发板哪些IO口相关等（建议附录开发板照片，展示哪些IO口被引出）</font><br />
 
-本例程在D2000平台测试通过，可以参考以下方法配置本例程所需要的硬件和软件环境
-- D2000 开发板
+本例程在E2000平台测试通过，可以参考以下方法配置本例程所需要的硬件和软件环境
+- E2000 B 开发板
 
 ### 2.2 SDK配置方法
 
@@ -33,9 +33,19 @@
 - 1. make 将目录下的工程进行编译
 - 2. make clean  将目录下的工程进行清理
 - 3. make boot   将目录下的工程进行编译，并将生成的 elf 复制到目标地址
-- 4. make load_d2000_aarch64  将预设64bit d2000 下的配置加载至工程中
-- 5. make load_d2000_aarch32  将预设32bit d2000 下的配置加载至工程中
+- 4. make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
+- 5. make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
 - 6. make menuconfig   配置目录下的参数变量
+
+#### 开发板载入步骤
+
+```
+    setenv ipaddr 192.168.4.20            /* 设置开发板上ip */
+    setenv serverip 192.168.4.50          /* 设置目标tftp服务器ip */
+    setenv gatewayip 192.168.4.1          /* 设置网关ip */
+    tftpboot f0000000 baremetal.elf        /* 通过tftp通信,将例程中 elf 拷贝至内存中 */
+    bootelf -p f0000000                   /* 加载代码 */
+```
 
 ### 2.4 输出与实验现象
 
@@ -71,14 +81,32 @@ pinctrl get-func 1
 
 ![func](./figs/func.png)
 
-- 设置2号引脚为上拉
+- 设置0号引脚为上拉
 ```
-pinctrl get-pull 2
-pinctrl set-pull 2 2
-pinctrl get-pull 2
+pinctrl get-pull 0
+pinctrl set-pull 0 2
+pinctrl get-pull 0
 ```
 
 ![pull](./figs/pull.png)
+
+
+- 在E2000平台，设置引脚1的驱动能力
+```
+pinctrl get-drive 1
+pinctrl set-drive 1 5
+pinctrl get-drive 1
+```
+
+![drive](./figs/drive.png)
+
+- 在E2000平台，打印各个引脚的复用、驱动能力和上下拉设置
+
+```
+pinctrl dump-all
+```
+
+![drive](./figs/dump_all.png)
 
 ## 3. 如何解决问题
 
@@ -89,4 +117,4 @@ pinctrl get-pull 2
 ><font size="1">记录例程的重大修改记录，标明修改发生的版本号 </font><br />
 
 v0.1.16 首次合入
-
+v0.2.0  支持E2000

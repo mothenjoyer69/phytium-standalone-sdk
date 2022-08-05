@@ -83,6 +83,7 @@ sdmmc_err_t sdmmc_send_cmd_set_bus_width(sdmmc_card_t* card, int width);
 sdmmc_err_t sdmmc_send_cmd_send_status(sdmmc_card_t* card, uint32_t* out_status);
 sdmmc_err_t sdmmc_send_cmd_crc_on_off(sdmmc_card_t* card, bool crc_enable);
 sdmmc_err_t sdmmc_init_switch_hs(sdmmc_card_t *card);
+sdmmc_err_t sdmmc_set_blockcount(sdmmc_card_t *card, size_t block_count);
 
 /* Higher level functions */
 sdmmc_err_t sdmmc_enable_hs_mode(sdmmc_card_t* card);

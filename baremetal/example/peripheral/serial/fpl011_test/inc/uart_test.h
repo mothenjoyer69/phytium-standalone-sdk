@@ -36,11 +36,13 @@ extern "C"
 extern FPl011 uart_p;
 extern FPl011Format format;
 
-FError TestUartInit(u32 id,FPl011Format *format,FPl011 *uart_p);
-FError TestUartDeinit(FPl011 *uart_p);
-FError UartIntr(FPl011 *uart_ptr);
-FError UartPolled(FPl011 *uart_ptr);
-void UartHelloWorld(FPl011 *uart_ptr);
+FError FTestUartInit(u32 id,FPl011Format *format,FPl011 *uart_p);
+FError FTestMioUartInit(u32 id, FPl011Format *format, FPl011 *uart_p);
+FError FTestMioUartDeinit(FPl011 *uart_p);
+FError FTestUartDeinit(FPl011 *uart_p);
+FError FUartIntr(FPl011 *uart_ptr);
+FError FUartPolled(FPl011 *uart_ptr);
+void FUartHelloWorld(FPl011 *uart_ptr);
 
 
 #ifdef __cplusplus

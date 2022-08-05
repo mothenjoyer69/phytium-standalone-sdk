@@ -333,7 +333,6 @@ FError FNandTimingInterfaceUpdate(FNand *instance_p,u32 chip_addr)
     FNandConfig * config_p = &instance_p->config ;
     u32 value = 0 ;
     FError ret;
-    FNAND_TIMING_DEBUG_I("The entry of %s at %d.\n", __func__, __LINE__);
 
     FNandSetOption(instance_p, FNAND_OPS_INTER_MODE_SELECT, instance_p->inter_mode[chip_addr]);
     
@@ -432,9 +431,9 @@ FError FNandTimingInterfaceUpdate(FNand *instance_p,u32 chip_addr)
 }
 
 
-const struct FNandSdrTimings* FNandAsyncTimingModeToSdrTimings(FNAND_ASYNC_TIMING mode)
+const struct FNandSdrTimings* FNandAsyncTimingModeToSdrTimings(FNandAsyncTimint mode)
 {
-    if(mode >= FNAND_ASYNC_TIMING_MODE4)
+    if(mode >= FNAND_ASYNC_TIM_INT_MODE4)
     {
         FNAND_TIMING_DEBUG_E("FNandAsyncTimingModeToSdrTimings set is over mode range");
         return NULL;
@@ -450,10 +449,10 @@ const struct FNandSdrTimings* FNandAsyncTimingModeToSdrTimings(FNAND_ASYNC_TIMIN
  * @msg:  
  * @return {*}
  * @param {FNand} *instance_p
- * @param {FNAND_ASYNC_TIMING} mode
+ * @param {FNandAsyncTimint} mode
  * @Note 当前只支持onfi 模式
  */
-FError FNandFillTimingModeTiming(FNand *instance_p,FNAND_ASYNC_TIMING mode)
+FError FNandFillTimingModeTiming(FNand *instance_p,FNandAsyncTimint mode)
 {
     struct FNandSdrTimings *sdr_timing_p = NULL;
     const struct FNandSdrTimings *source_timing_p = NULL;
@@ -463,20 +462,6 @@ FError FNandFillTimingModeTiming(FNand *instance_p,FNAND_ASYNC_TIMING mode)
     FASSERT(source_timing_p != NULL);
     *sdr_timing_p = *source_timing_p;
 
-    /*
-    * For non-ONFI chips we use the highest possible value for
-    * tPROG and tBERS. tR and tCCS will take the default values
-    * precised in the ONFI specification for timing mode 0,
-    * respectively 200us and 500ns.
-    */
-
-    /* microseconds -> picoseconds */
-    sdr_timing_p->tPROG_max = 1000000ULL * ONFI_DYN_TIMING_MAX;
-    sdr_timing_p->tBERS_max = 1000000ULL * ONFI_DYN_TIMING_MAX;
-    sdr_timing_p->tR_max = 1000000ULL * 200000000ULL;
-
-    /* nanoseconds -> picoseconds */
-    sdr_timing_p->tCCS_min = 1000UL * 500000;
-
+    
     return FT_SUCCESS;
 }

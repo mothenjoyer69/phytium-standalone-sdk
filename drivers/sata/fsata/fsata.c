@@ -53,8 +53,8 @@
 #endif
 
 /* Maximum timeouts for each event */
-#define WAIT_MS_SPINUP	10000
-#define WAIT_MS_DATAIO	10000
+#define WAIT_MS_SPINUP	20000
+#define WAIT_MS_DATAIO	20000
 #define WAIT_MS_FLUSH	5000
 #define WAIT_MS_LINKUP	200
 
@@ -141,11 +141,7 @@ static FError FSataAhciInquiry(FSataCtrl *instance_p, u8 port)
 	u16 *idbuf;
 	
 	/* 64位需要预留给内存池更大的空间 */
-	#if defined(__aarch64__)
 	static u16 tmpid[FSATA_ID_WORDS] __attribute__((aligned(128))) = {0};
-	#else
-	static u16 tmpid[FSATA_ID_WORDS] __attribute__((aligned(128))) = {0};
-	#endif
 
 	u32 transfer_size; /* number of bytes per iteration */
 
@@ -159,7 +155,7 @@ static FError FSataAhciInquiry(FSataCtrl *instance_p, u8 port)
 
 	FSATA_DEBUG("FSataAhciInquiry. port = %d, tmpid = %p", port, tmpid);
 
-	ret = FSataAhciDataIO(instance_p, port, (u8 *)&fis, sizeof(fis),
+	ret = FSataAhciDataIO(instance_p, port, fis, sizeof(fis),
 							(u8 *)tmpid, FSATA_ID_WORDS * 2, 0);
 	if (ret != FSATA_SUCCESS)
 	{
@@ -167,7 +163,7 @@ static FError FSataAhciInquiry(FSataCtrl *instance_p, u8 port)
 		return FSATA_ERR_OPERATION;
 	}
 
-	if (!instance_p->ataid[port]) 
+	if (0 == instance_p->ataid[port]) 
 	{
 		instance_p->ataid[port] = tmpid;
 	}
@@ -210,7 +206,7 @@ static u64 FSataIdToSectors(u16 *id)
 		if (FSataIdHasLba48(id))
 			return FSATA_ID_U64(id, FSATA_ID_LBA48_SECTORS);
 		else
-			return FSATA_ID_U32(id, FSATA_ID_LBA_SECTORS);
+			return (u64)(FSATA_ID_U32(id, FSATA_ID_LBA_SECTORS));
 	} 
 	else 
 	{
@@ -286,6 +282,8 @@ void FSataInfoPrint(FSataInfo *dev_desc)
 		/* 2048 = (1024 * 1024) / 512 MB */
 		mb = FSataBlockToMB(lba512, 10, 11);
 
+		dev_desc->lba512 = lba512;
+
 		FSATA_INFO("lba512=%lu, mb=%lu", lba512, mb);
 
 		mb_quot	= mb / 10;
@@ -334,7 +332,8 @@ static FError FSataAhciReadCapacity(FSataCtrl *instance_p, u8 port,
 		cap64 = 0xffffffff;
 
 	*capacity = (unsigned long)(cap64);
-	if (*capacity != 0xffffffff) {
+	if (*capacity != 0xffffffff) 
+	{
 		/* Read capacity (10) was sufficient for this drive. */
 		*blksz = 512;
 		return FSATA_SUCCESS;
@@ -436,7 +435,9 @@ static FError FSataAhciReset(FSataCtrl *instance_p)
 	reg_val = FSATA_READ_REG32(base_addr, FSATA_HOST_CTL);
 
 	if ((reg_val & FSATA_HOST_RESET) == 0)
+	{
 		FSATA_WRITE_REG32(base_addr, FSATA_HOST_CTL, reg_val | FSATA_HOST_RESET);
+	}
 
 	/* reset must complete within 1 millisecond, or the hardware should be considered fried.*/
 	do 
@@ -446,7 +447,8 @@ static FError FSataAhciReset(FSataCtrl *instance_p)
 		i--;
 	} while ((i > 0) && (reg_val & FSATA_HOST_RESET));
 
-	if (i == 0) {
+	if (i == 0) 
+	{
 		FSATA_ERROR("controller reset failed (0x%x)", reg_val);
 		return FSATA_ERR_TIMEOUT;
 	}
@@ -461,7 +463,7 @@ static FError FSataAhciReset(FSataCtrl *instance_p)
  * @param {FSataCtrl} *instance_p is a pointer to the FSataCtrl instance
  * @return {FError} return FSATA_SUCCESS if successful, return others if failed  
  */
-static FError FSataAhciInit(FSataCtrl *instance_p)
+FError FSataAhciInit(FSataCtrl *instance_p)
 {
 	FASSERT(instance_p != NULL);
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
@@ -477,8 +479,8 @@ static FError FSataAhciInit(FSataCtrl *instance_p)
 	cap_val = FSATA_READ_REG32(base_addr, FSATA_HOST_CAP);
 
 	/* Staggered Spin-up. Not needed. uboot is done */
-	cap_val &= (FSATA_HOST_CAP_SSS | FSATA_HOST_CAP_SPM);
-	cap_val |= FSATA_HOST_CAP_SSS;  
+	cap_val &= (FSATA_HOST_CAP_SMPS | FSATA_HOST_CAP_SPM);
+	cap_val |= FSATA_HOST_CAP_SSS;
 
 	ret = FSataAhciReset(instance_p);
 	if(ret != FSATA_SUCCESS)
@@ -486,12 +488,14 @@ static FError FSataAhciInit(FSataCtrl *instance_p)
 
 	/* ahci enable */
 	FSATA_WRITE_REG32(base_addr, FSATA_HOST_CTL, FSATA_HOST_AHCI_EN);
+	FSATA_READ_REG32(base_addr, FSATA_HOST_CTL);
 
 	/* write cap enable Staggered Spin-up */
 	FSATA_WRITE_REG32(base_addr, FSATA_HOST_CAP, cap_val);
 
 	/* ahci enable */
 	FSATA_WRITE_REG32(base_addr, FSATA_HOST_PORTS_IMPL, 0xf);
+	FSATA_READ_REG32(base_addr, FSATA_HOST_PORTS_IMPL);
 	
 	instance_p->cap = FSATA_READ_REG32(base_addr, FSATA_HOST_CAP);
 	instance_p->port_map = FSATA_READ_REG32(base_addr, FSATA_HOST_PORTS_IMPL);
@@ -501,7 +505,7 @@ static FError FSataAhciInit(FSataCtrl *instance_p)
 	FSATA_DEBUG("cap 0x%x  port_map 0x%x  n_ports %d",
 				instance_p->cap, instance_p->port_map, instance_p->n_ports);
 	
-	for (i = 0; i < instance_p->n_ports; i++) 
+	for (i = 0; i < instance_p->n_ports; i++)
 	{
 		if (!(port_map & (1 << i)))
 			continue;
@@ -567,8 +571,11 @@ static FError FSataAhciInit(FSataCtrl *instance_p)
 			continue;
 		}
 
+		FSATA_DEBUG("Target spinup took %d ms.\n", j);
 		if (j == WAIT_MS_SPINUP)
-			FSATA_DEBUG("spinup timeout.");
+			FSATA_DEBUG("spinup timeout.\n");
+		else 
+			FSATA_DEBUG("spinup success.\n");
 
 		tmp = FSATA_READ_REG32(port_mmio, FSATA_PORT_SCR_ERR);
 		FSATA_WRITE_REG32(port_mmio, FSATA_PORT_SCR_ERR, tmp);
@@ -586,10 +593,11 @@ static FError FSataAhciInit(FSataCtrl *instance_p)
 			instance_p->link_port_map |= (0x01 << i);
 	}
 
+	FSATA_DEBUG("SATA link_port_map is 0x%x\n", instance_p->link_port_map);
+
 	tmp = FSATA_READ_REG32(base_addr, FSATA_HOST_CTL);
 	FSATA_WRITE_REG32(base_addr, FSATA_HOST_CTL, tmp | FSATA_HOST_IRQ_EN);
-	tmp = FSATA_READ_REG32(base_addr, FSATA_HOST_CTL);
-
+	
 	return FSATA_SUCCESS;
 }
 
@@ -601,10 +609,11 @@ static FError FSataAhciInit(FSataCtrl *instance_p)
  * @param {uintptr} memory allocated to port
  * @return {FError} return FSATA_SUCCESS if successful, return others if failed  
  */
-static FError FSataAhciPortStart(FSataCtrl *instance_p, u8 port, uintptr mem)
+FError FSataAhciPortStart(FSataCtrl *instance_p, u8 port, uintptr mem)
 {
 	FASSERT(instance_p != NULL);
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+	FASSERT(mem);
 	uintptr base_addr = instance_p->config.base_addr;
 	
 	FError ret = FSATA_SUCCESS;
@@ -614,22 +623,17 @@ static FError FSataAhciPortStart(FSataCtrl *instance_p, u8 port, uintptr mem)
 
 	instance_p->private_data |= (1 << port);
 
-	port_status = FSATA_READ_REG32(port_mmio, FSATA_PORT_SCR_STAT);
+	FSATA_DEBUG("Enter start port: %d\n", port);
 	
-	if ((port_status & 0xf) != FSATA_PORT_SCR_STAT_DET_PHYRDY) {
+	port_status = FSATA_READ_REG32(port_mmio, FSATA_PORT_SCR_STAT);
+	if ((port_status & 0xf) != FSATA_PORT_SCR_STAT_DET_PHYRDY) 
+	{
 		FSATA_ERROR("No Link on this port!");
 		return FSATA_ERR_OPERATION;
 	}
 
 	FSATA_DEBUG("mem = %p, cmd_list = %p, port_info->rx_fis=%p, cmd_tbl_base_addr = %p\n", \
 				mem, port_info->cmd_list, port_info->rx_fis, port_info->cmd_tbl_base_addr);
-
-	if (!mem)
-	{
-		free(port_info);
-		FSATA_ERROR("No mem for table!");
-		return FSATA_ERR_OPERATION;
-	}
 
 	memset((void *)mem, 0, FSATA_AHCI_PORT_PRIV_DMA_SZ);
 
@@ -638,7 +642,7 @@ static FError FSataAhciPortStart(FSataCtrl *instance_p, u8 port, uintptr mem)
 	 * 32 bytes each in size
 	 */
 	port_info->cmd_list =(FSataAhciCommandList *)(mem);
-	mem += FSATA_AHCI_COMMAND_LIST_SIZE;
+	mem += FSATA_AHCI_CMD_SLOT_SZ + 224;
 
 	/*
 	 * Second item: Received-FIS area
@@ -650,17 +654,23 @@ static FError FSataAhciPortStart(FSataCtrl *instance_p, u8 port, uintptr mem)
 	 * Third item: data area for storing a single command
 	 * and its scatter-gather table
 	 */
-	port_info->cmd_tbl_base_addr = (unsigned long)mem;
-	FSATA_DEBUG("cmd_list = %p, port_info->rx_fis=%p, cmd_tbl_dma = %p\n", \
+	port_info->cmd_tbl_base_addr = (uintptr)mem;
+	FSATA_DEBUG("cmd_list = %p, port_info->rx_fis=%p, cmd_tbl_base_addr = %p\n", \
 				port_info->cmd_list, port_info->rx_fis, port_info->cmd_tbl_base_addr);
-
 	mem += FSATA_AHCI_CMD_TBL_HDR;
+	
 	port_info->cmd_tbl_prdt =(FSataAhciCommandTablePrdt *)mem;
-	FSATA_DEBUG("cmd_tbl_prdt = %lx", port_info->cmd_tbl_prdt);
+	FSATA_DEBUG("cmd_tbl_prdt = %lx\n", port_info->cmd_tbl_prdt);
 
-	FSATA_WRITE_REG32(port_mmio, FSATA_PORT_LST_ADDR, (unsigned long)port_info->cmd_list);
-
-	FSATA_WRITE_REG32(port_mmio, FSATA_PORT_FIS_ADDR, (unsigned long)port_info->rx_fis);
+	FSATA_WRITE_REG32(port_mmio, FSATA_PORT_LST_ADDR, 
+					(uintptr)port_info->cmd_list & 0xffffffff);
+		
+	FSATA_WRITE_REG32(port_mmio, FSATA_PORT_LST_ADDR_HI, 0);
+	
+	FSATA_WRITE_REG32(port_mmio, FSATA_PORT_FIS_ADDR, 
+					(uintptr)port_info->rx_fis & 0xffffffff);
+	
+	FSATA_WRITE_REG32(port_mmio, FSATA_PORT_FIS_ADDR_HI, 0);	
 
 	FSATA_WRITE_REG32(port_mmio, FSATA_PORT_CMD, FSATA_PORT_CMD_ICC_ACTIVE | FSATA_PORT_CMD_FIS_RX |
 			  FSATA_PORT_CMD_POWER_ON | FSATA_PORT_CMD_SPIN_UP | FSATA_PORT_CMD_START);
@@ -674,38 +684,6 @@ static FError FSataAhciPortStart(FSataCtrl *instance_p, u8 port, uintptr mem)
 		FSATA_DEBUG("timeout exit!");
 		return FSATA_ERR_TIMEOUT;
 	}
-
-	return ret;
-}
-
-/**
- * @name: FSataAhciStart
- * @msg: sata ahci start, include ahci init and port start function
- * @param {FSataCtrl} *instance_p is a pointer to the FSataCtrl instance
- * @param {u8} port number
- * @param {uintptr} memory allocated to port
- * @return {FError} return FSATA_SUCCESS if successful, return others if failed  
- */
-FError FSataAhciStart(FSataCtrl *instance_p, u8 port, uintptr mem)
-{
-
-	FASSERT(instance_p != NULL);
-    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
-
-	FError ret = FSATA_SUCCESS;
-	ret = FSataAhciInit(instance_p);
-	if (FSATA_SUCCESS != ret)
-    {
-        FSATA_ERROR("FSataAhciInit sata failed, ret: 0x%x", ret);
-        return ret;
-    }
-
-    ret = FSataAhciPortStart(instance_p, port, mem);
-    if (FSATA_SUCCESS != ret)
-    {
-        FSATA_ERROR("FSataAhciPortStart failed, ret: 0x%x", ret);
-        return ret;
-    }
 
 	return ret;
 }
@@ -726,7 +704,7 @@ static int FSataAhciFillCmdTablePrdt(FSataCtrl *instance_p, u8 port,
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
 
 	FSataAhciIoPorts *port_info = &(instance_p->port[port]);
-	FSataAhciCommandTablePrdt *command_table_prdt = port_info->cmd_tbl_prdt;
+	FSataAhciCommandTablePrdt *command_table_prdt = port_info->cmd_tbl_prdt;//获取到cmd_tbl_sg
 	int item_count;
 	int i;
 
@@ -736,7 +714,8 @@ static int FSataAhciFillCmdTablePrdt(FSataCtrl *instance_p, u8 port,
 		return -1;
 	}
 
-	for (i = 0; i < item_count; i++) {
+	for (i = 0; i < item_count; i++) 
+	{
 		command_table_prdt->addr_low = ((unsigned long) buf + i * MAX_DATA_BYTE_COUNT);
 		command_table_prdt->addr_high = 0;
 		command_table_prdt->data_byte = (0x3fffff &
@@ -764,6 +743,9 @@ static void FSataAhciFillCmdList(FSataAhciIoPorts *port_info, u32 prdtl_flags_cf
 	port_info->cmd_list->prdtl_flags_cfl = prdtl_flags_cfl;
 	port_info->cmd_list->status = 0;
 	port_info->cmd_list->tbl_addr = ((u32)port_info->cmd_tbl_base_addr & 0xffffffff);
+#ifdef __aarch64__
+	port_info->cmd_list->tbl_addr_hi = (u32)(((port_info->cmd_tbl_base_addr) >> 16) >> 16);
+#endif
 }
 
 /**
@@ -804,16 +786,19 @@ static FError FSataAhciDataIO(FSataCtrl *instance_p, u8 port, u8 *fis,
 	}
 	FSATA_DEBUG("port_info command table=%#x, fis=%#x, fislen=%d, buf=%#x!", (unsigned char *)port_info->cmd_tbl_base_addr, fis, fis_len, buf);
 	
-	memcpy((unsigned char *)port_info->cmd_tbl_base_addr, fis, fis_len);
-	FSATA_DEBUG("..........fis=%p, port_info->cmd_tbl_base_addr=%p\r\n", fis, port_info->cmd_tbl_base_addr);
+	memcpy((unsigned char *)port_info->cmd_tbl_base_addr, fis, fis_len);	//拷贝fis命令到cmd_tbl
+	FSATA_DEBUG("fis=%p, port_info->cmd_tbl_base_addr=%p\r\n", fis, port_info->cmd_tbl_base_addr);
 
 	/* buf len, command list DW0-PRDTL */
 	int sg_count = FSataAhciFillCmdTablePrdt(instance_p, port, buf, buf_len);
 	
 	/* command list DW0: PRDTL(buf len) + W/R + CFL(fis len, 4 Byte(Dword) aligned) */
-	u32 prdtl_flags_cfl = (sg_count << 16) | (is_write << 6) | (fis_len >> 2);
+	u32 prdtl_flags_cfl = (fis_len >> 2) | (sg_count << 16) | (is_write << 6);
 	FSATA_DEBUG("buf_len %d, sg_count %d, fis_len %d, prdtl_flags_cfl %#x!", buf_len, sg_count, fis_len, prdtl_flags_cfl);
 	FSataAhciFillCmdList(port_info, prdtl_flags_cfl);
+
+	FCacheDCacheFlushRange((unsigned long)port_info->cmd_list, FSATA_AHCI_PORT_PRIV_DMA_SZ);
+	FCacheDCacheFlushRange((unsigned long)buf, (unsigned long)buf_len);
 
 	FSATA_WRITE_REG32(port_mmio, FSATA_PORT_CMD_ISSUE, 1);
 
@@ -822,7 +807,7 @@ static FError FSataAhciDataIO(FSataCtrl *instance_p, u8 port, u8 *fis,
 		FSATA_ERROR("timeout exit!");
 		return FSATA_ERR_TIMEOUT;
 	}
-
+	
 	return FSATA_SUCCESS;
 }
 
@@ -842,6 +827,7 @@ FError FSataReadWrite(FSataCtrl *instance_p, u8 port, u32 start,
 {
 	FASSERT(instance_p != NULL);
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+	FASSERT(blk_cnt);
 	uintptr base_addr = instance_p->config.base_addr;
 	FError ret = FSATA_SUCCESS;
 
@@ -862,7 +848,6 @@ FError FSataReadWrite(FSataCtrl *instance_p, u8 port, u32 start,
 	while(blocks)
 	{
 		now_blocks = min((u16)MAX_SATA_BLOCKS_READ_WRITE, blocks);
-
 		transfer_size = FSATA_SECT_SIZE * now_blocks;
 
 		fis[4] = ((start >> 0)  & 0xff); /* lba */
@@ -877,7 +862,7 @@ FError FSataReadWrite(FSataCtrl *instance_p, u8 port, u32 start,
 		fis[12] = (now_blocks >> 0) & 0xff;
 		fis[13] = (now_blocks >> 8) & 0xff;
 
-		ret = FSataAhciDataIO(instance_p, port, (u8 *)&fis, sizeof(fis),
+		ret = FSataAhciDataIO(instance_p, port, fis, sizeof(fis),
 							buffer, transfer_size, is_write);
 		if (ret)
 		{
@@ -1020,11 +1005,14 @@ FError FSataFPDmaReadWrite(FSataCtrl *instance_p, u8 port, u32 start, u16 blk_cn
  */
 FError FSataCfgInitialize(FSataCtrl *instance_p, const FSataConfig *input_config_p)
 {
-    FASSERT(instance_p && input_config_p);
-    uintptr base_addr = instance_p->config.base_addr;
+    FASSERT(instance_p);
 
-    instance_p->config = *input_config_p;
-    instance_p->is_ready = FT_COMPONENT_IS_READY;
+	/*Set default values and configuration data */	
+	FSataCfgDeInitialize(instance_p);
+
+	instance_p->config = *input_config_p;
+
+	instance_p->is_ready = FT_COMPONENT_IS_READY;
 
     return FSATA_SUCCESS;
 }

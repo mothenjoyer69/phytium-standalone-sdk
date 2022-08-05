@@ -121,7 +121,7 @@ DRESULT disk_read (
 									io_buf);
 	if (SDMMC_OK != err)
 	{
-		FSDMMC_ERROR("read sd sector [%d-%d] failed: 0x%x", sector, sector + count, err);
+		FSDMMC_ERROR("read sdmmc sector [%d-%d] failed: 0x%x", sector, sector + count, err);
 		status = RES_ERROR;
 	}
 
@@ -151,7 +151,7 @@ DRESULT disk_write (
 									io_buf);
 	if (SDMMC_OK != err)
 	{
-		FSDMMC_ERROR("write sd sector [%d-%d] failed: 0x%x", sector, sector + count, err);
+		FSDMMC_ERROR("write sdmmc sector [%d-%d] failed: 0x%x", sector, sector + count, err);
 		status = RES_ERROR;
 	}
 	

@@ -54,7 +54,7 @@ err_t dhcp_start(struct netif *netif);
 static struct netif server_netif;
 struct netif *echo_netif;
 
-int LwipEchoInit(u32 id)
+int LwipEchoInit(UserConfig *UserConfig)
 {
 	/* the mac address of the board. this should be unique per board */
 	unsigned char mac_ethernet_address[] =
@@ -72,7 +72,7 @@ int LwipEchoInit(u32 id)
 	netmask.addr = 0;
 #else
 	/* initialize IP addresses to be used */
-	IP4_ADDR(&ipaddr,  192, 168,   4, 20);
+	IP4_ADDR(&ipaddr,  192, 168,   4, 10);
 	IP4_ADDR(&netmask, 255, 255, 255,  0);
 	IP4_ADDR(&gw,      192, 168,   4,  1);
 #endif
@@ -84,14 +84,15 @@ int LwipEchoInit(u32 id)
 	/* Add network interface to the netif_list, and set it as default */
 	if (!lwip_port_add(echo_netif, &ipaddr, &netmask,
 						&gw, mac_ethernet_address,
-						id))
+						UserConfig))
 	{
 		LWIP_TEST_ERROR("Error adding N/W interface\n\r");
 		return -2;
 	}
+	printf("lwip_port_add is over \n\r");
 #else
 	/* Add network interface to the netif_list, and set it as default */
-	if (!lwip_port_add(echo_netif, NULL, NULL, NULL, mac_ethernet_address, 0)) 
+	if (!lwip_port_add(echo_netif, NULL, NULL, NULL, mac_ethernet_address, UserConfig)) 
 	{
 		LWIP_TEST_ERROR("Error adding N/W interface\n\r");
 		return -2;
@@ -117,20 +118,20 @@ int LwipEchoInit(u32 id)
 
 	/* now enable interrupts */
 	TimerEnable();
-
+	
 	/* specify that the network if is up */
 	netif_set_up(echo_netif);
-
+	printf("network setup complete\n");
 #if LWIP_DHCP && LWIP_IPV4
 	/* Create a new DHCP client for this interface.
 	 * Note: you must call dhcp_fine_tmr() and dhcp_coarse_tmr() at
 	 * the predefined regular intervals after starting the client.
 	 */
 	lwip_port_start(echo_netif);
-
+	
 	dhcp_start(echo_netif);
 	dhcp_timoutcnt = 5000;
-	
+	printf("network start dhcp\n");
 	while(((echo_netif->ip_addr.addr) == 0) && (dhcp_timoutcnt > 0))
 	{
 		lwip_port_input(echo_netif);
@@ -164,17 +165,30 @@ int LwipEchoInit(u32 id)
 void LwipEchoPing(int ping_times)
 {
 	static int flag = 0;
-	if(flag ==0)
+	int milli_sec = 0;
+	if (flag == 0)
 	{
 		lwip_port_start(echo_netif);
 		flag = 1;
 	}
-	
+	milli_sec = ping_times * 1000;
 	/* receive and process packets */
-	while (0 < ping_times--) 
+	while (0 < milli_sec--) 
 	{
-		fsleep_microsec(800);
+		if((milli_sec %1000) == 0)
+		{
+			printf("time left %d second \r\n",ping_times -- );
+		}
+		
+		if((milli_sec %200) == 0)
+		{
+			/* check connection status */
+			lwip_port_link_detect(echo_netif);
+		}
+
+		fsleep_millisec(1);
 		lwip_port_input(echo_netif);
 	}
 }
+
 

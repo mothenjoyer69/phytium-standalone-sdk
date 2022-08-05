@@ -82,7 +82,7 @@ make boot
 
 - 烧录镜像并进入开发板shell界面
 ```
-make flash monitor
+setenv ipaddr 192.168.4.20;setenv serverip 192.168.4.50;setenv gatewayip 192.168.4.1;tftpboot 0x90100000 baremetal.elf;bootelf -p 0x90100000;
 ```
 
 ### 2.4 输出与实验现象
@@ -120,6 +120,8 @@ $ tftpclient get test.txt
 ## 3. 如何解决问题
 
 ><font size="1">主要记录使用例程中可能会遇到的问题，给出相应的解决方案</font><br />
+
+- 本例程目前只支持gmac 控制器，且需要写入控制器编号，如果您需要修改请修改GMAC_SELECT_INSTANCE_ID 宏的定义，0 为控制器0，1为控制器1.
 
 ## 4. 修改历史记录
 

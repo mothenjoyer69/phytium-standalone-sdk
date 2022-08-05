@@ -36,8 +36,10 @@ rebuild:
 boot:
 	make -j
 	@cp ./$(CONFIG_TARGET_NAME).elf $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).elf
-	# @cp ./$(CONFIG_TARGET_NAME).bin $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).bin
-	@ls $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).elf -l
+ifdef CONFIG_OUTPUT_BINARY
+	@cp ./$(CONFIG_TARGET_NAME).bin $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).bin
+endif
+	@ls $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).* -l
 
 config_amp_d2000_aarch64: load_amp_d2000_aarch64_config genconfig clean
 config_amp_d2000_aarch32: load_amp_d2000_aarch32_config genconfig clean

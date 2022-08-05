@@ -6,7 +6,7 @@
 
 - 若看门狗定时器在一段时间内没有收到来自软件的喂狗信号，则认为系统故障，会强制系统复位。
 
-- WDT 驱动支持的平台包括 FT2000/4、D2000。
+- WDT 驱动支持的平台包括 FT2000/4、D2000、E2000。
 
 ## 2. 功能
 
@@ -66,13 +66,11 @@ typedef struct
 
 ### 5.2  错误码定义
 
-- 模块错误码编号 `0x10d0000`
-
-- [0x0] FWDT_SUCCESS : success
-- [0x10d0001] FWDT_ERR_INVAL_PARM : invalid input parameters
-- [0x10d0002] FWDT_NOT_READY : driver not ready
-- [0x10d0003] FWDT_NOT_SUPPORT : not support operation
-- [0x10d0004] FWDT_TIMEOUT : wait timeout
+- FWDT_SUCCESS : success
+- FWDT_ERR_INVAL_PARM : invalid input parameters
+- FWDT_NOT_READY : driver not ready
+- FWDT_NOT_SUPPORT : not support operation
+- FWDT_TIMEOUT : wait timeout
 
 ### 5.3. 用户API接口
 
@@ -111,27 +109,6 @@ u32 FWdtSetTimeout(FWdtCtrl *pCtrl, u32 timeout);
     - FWdtCtrl *pCtrl, WDT驱动实例数据 
     
     - u32 timeout, 设置的WDT超时时间，最大不超过89
-
-    Return:
-
-    - u32, 参考5.2章错误码定义
-
-
-- 初始化WDT超时中断
-
-```c
-u32 FWdtSetupInterrupt(FWdtCtrl *pctrl, FWdtIntHandler wdt_handler);
-```
-
-    Note:
-
-    - 此函数会注册传入的超时中断函数，以供WDT超时后调用
-
-    Input:
-
-    - FWdtCtrl *pCtrl, WDT驱动实例数据 
-    
-    - FWdtIntHandler wdt_handler, 设置的WDT超时中断，一般会执行喂狗操作
 
     Return:
 

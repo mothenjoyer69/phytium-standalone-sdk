@@ -23,20 +23,21 @@ USR_CONFIGS :=  USE_LETTER_SHELL=y
 include $(STANDALONE_SDK_ROOT)/make/build_baremetal.mk
 
 # 编译所有支持的平台
-.PHONY: rebuild boot
+.PHONY: boot
 
 # 完成编译
 boot:
 	make -j
 	@cp ./$(CONFIG_TARGET_NAME).elf $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).elf
-	@ls $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).elf -l
-
-rebuild:
-	make clean
-	make
+ifdef CONFIG_OUTPUT_BINARY
+	@cp ./$(CONFIG_TARGET_NAME).bin $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).bin
+endif
+	@ls $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).* -l
 
 build_all:
 	make build_ft2004_aarch32
 	make build_ft2004_aarch64	
 	make build_d2000_aarch32
 	make build_d2000_aarch64
+	make build_e2000d_aarch32
+	make build_e2000d_aarch64

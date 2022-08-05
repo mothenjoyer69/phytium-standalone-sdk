@@ -4,7 +4,7 @@
 
 - QSPI是Motorola公司推出的SPI接口的扩展，比SPI应用更加广泛。在SPI协议的基础上，Motorola公司对其功能进行了增强，大幅提升了数据交换能力。QSPI 是一种专用的通信接口，连接单、双或四（条数据线） SPI Flash 存储介质。
 
-- 本驱动程序提供了FT2000/4、D2000平台的QSPI功能
+- 本驱动程序提供了FT2000/4、D2000、E2000平台的QSPI功能
 
 - FT2000/4、D2000上包含 1 个通用 QSPI 接口控制器，作为QSPI Flash接口使用，片最大支持 2Gb（256MB）的容量，最大支持连接四个相同容量的Flash
 
@@ -22,7 +22,9 @@
 ├── fqspi_g.c
 ├── fqspi_hw.c
 ├── fqspi_hw.h
-└── fqspi_sinit.c
+├── fqspi_sinit.c
+├── fqspi.h
+└── fqspi.c
 ```
 
 
@@ -76,6 +78,7 @@ typedef struct
     FQspiRdCfgDef rd_cfg;
     FQspiWrCfgDef wr_cfg;
     FQspiCommandPortDef cmd_def;
+    FQspiCsTimingCfgDef cs_timing_cfg;
     u32 is_ready;    /**< Device is initialized and ready */
     u32 flash_size;  /* size of QSPI flash */
 } FQspiCtrl;
@@ -134,13 +137,12 @@ typedef enum
 
 ### 4.2 错误码定义
 
-- 模块错误码编号：0x1060000
-- [0x0] FQSPI_SUCCESS : fqspi success
-- [0x1060001] FQSPI_INVAL_PARAM : fqspi invalid input parameters
-- [0x1060002] FQSPI_NOT_READY : fqspi driver not ready
-- [0x1060004] FQSPI_NOT_ALLIGN : fqspi address not alligned
-- [0x1060008] FQSPI_NOT_SUPPORT : fqspi not support operation
-- [0x1060010] FQSPI_TIMEOUT : fqspi wait timeout
+- FQSPI_SUCCESS : fqspi success
+- FQSPI_INVAL_PARAM : fqspi invalid input parameters
+- FQSPI_NOT_READY : fqspi driver not ready
+- FQSPI_NOT_ALLIGN : fqspi address not alligned
+- FQSPI_NOT_SUPPORT : fqspi not support operation
+- FQSPI_TIMEOUT : fqspi wait timeout
 
 ### 4.3 用户API接口
 

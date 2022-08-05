@@ -77,7 +77,6 @@ static void GenericTimerIrq(s32 vector, void *param)
     /* For detecting Ethernet phy link status periodically */
 	if (DetectEthLinkStatus == 1000) 
     {
-		/* lwip_port_link_detect(echo_netif);*/
 		DetectEthLinkStatus = 0;
     }
 

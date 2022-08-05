@@ -26,9 +26,11 @@ include $(STANDALONE_SDK_ROOT)/make/build_baremetal.mk
 # 完成编译
 boot:
 	make -j
-	cp ./$(CONFIG_TARGET_NAME).elf $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).elf
-	cp ./$(CONFIG_TARGET_NAME).bin $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).bin
-	@ls $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).elf -l
+	@cp ./$(CONFIG_TARGET_NAME).elf $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).elf
+ifdef CONFIG_OUTPUT_BINARY
+	@cp ./$(CONFIG_TARGET_NAME).bin $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).bin
+endif
+	@ls $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).* -l
 
 rebuild:
 	make clean

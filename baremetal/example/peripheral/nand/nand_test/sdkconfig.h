@@ -3,20 +3,19 @@
 
 /* Project Configuration */
 
-#define CONFIG_TARGET_NAME "d2000_baremetal_a64"
+#define CONFIG_TARGET_NAME "baremetal"
 /* end of Project Configuration */
 
 /* Platform Setting */
 
 /* Arch Configuration */
 
-/* CONFIG_TARGET_ARMV8_AARCH32 is not set */
-#define CONFIG_TARGET_ARMV8_AARCH64
+#define CONFIG_TARGET_ARMV8_AARCH32
+/* CONFIG_TARGET_ARMV8_AARCH64 is not set */
 #define CONFIG_USE_CACHE
-/* CONFIG_USE_L3CACHE is not set */
 #define CONFIG_USE_MMU
 /* CONFIG_USE_SYS_TICK is not set */
-/* CONFIG_MMU_DEBUG_PRINTS is not set */
+#define CONFIG_USE_AARCH64_L1_TO_AARCH32
 /* end of Arch Configuration */
 
 /* Board Configuration */
@@ -26,6 +25,7 @@
 /* CONFIG_TARGET_E2000Q is not set */
 #define CONFIG_TARGET_E2000D
 /* CONFIG_TARGET_E2000S is not set */
+#define CONFIG_TARGET_E2000
 #define CONFIG_DEFAULT_DEBUG_PRINT_UART1
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART0 is not set */
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART2 is not set */
@@ -48,6 +48,7 @@
 /* CONFIG_USE_CAN is not set */
 /* CONFIG_USE_I2C is not set */
 /* CONFIG_USE_TIMER is not set */
+/* CONFIG_USE_MIO is not set */
 /* CONFIG_USE_SDMMC is not set */
 /* CONFIG_USE_PCIE is not set */
 /* CONFIG_USE_WDT is not set */
@@ -59,8 +60,10 @@
 /* FNAND ip config */
 
 #define CONFIG_ENABLE_FNAND
-#define CONFIG_FNAND_TOGGLE_DEBUG_EN
+/* CONFIG_FNAND_COMMON_DEBUG_EN is not set */
 /* CONFIG_FNAND_DMA_DEBUG_EN is not set */
+/* CONFIG_FNAND_TOGGLE_DEBUG_EN is not set */
+/* CONFIG_FNAND_ONFI_DEBUG_EN is not set */
 /* end of FNAND ip config */
 /* end of NAND Configuration */
 /* CONFIG_USE_RTC is not set */
@@ -88,18 +91,22 @@
 
 /* Linker Options */
 
-/* CONFIG_AARCH32_RAM_LD is not set */
-#define CONFIG_AARCH64_RAM_LD
+#define CONFIG_AARCH32_RAM_LD
+/* CONFIG_AARCH64_RAM_LD is not set */
 /* CONFIG_USER_DEFINED_LD is not set */
 #define CONFIG_LINK_SCRIPT_ROM
-#define CONFIG_ROM_START_UP_ADDR 0x80100000
+#define CONFIG_ROM_START_UP_ADDR 0x90000000
 #define CONFIG_ROM_SIZE_MB 1
 #define CONFIG_LINK_SCRIPT_RAM
-#define CONFIG_RAM_START_UP_ADDR 0x81000000
-#define CONFIG_RAM_SIZE_MB 64
-#define CONFIG_HEAP_SIZE 2
-#define CONFIG_STACK_SIZE 0x1000
-#define CONFIG_FPU_STACK_SIZE 0x1000
+#define CONFIG_RAM_START_UP_ADDR 0x91000000
+#define CONFIG_RAM_SIZE_MB 1024
+#define CONFIG_HEAP_SIZE 512
+#define CONFIG_SVC_STACK_SIZE 0x1000
+#define CONFIG_SYS_STACK_SIZE 0x1000
+#define CONFIG_IRQ_STACK_SIZE 0x1000
+#define CONFIG_ABORT_STACK_SIZE 0x1000
+#define CONFIG_FIQ_STACK_SIZE 0x1000
+#define CONFIG_UNDEF_STACK_SIZE 0x1000
 /* end of Linker Options */
 
 /* Compiler Options */

@@ -48,7 +48,7 @@ static FError FNandWriteBbt(FNand *instance_p,
  */
 void FNandInitBbtDesc(FNand *instance_p)
 {
-	int i;
+	u32 i;
 	int index;
 	FASSERT(instance_p != NULL);
 	FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
@@ -132,7 +132,7 @@ static void FNandConvertBbt(FNand *instance_p, u8 *buf, u32 chip_addr)
 	* Clear the RAM based Bad Block Table(BBT) contents
 	*/
 		instance_p->bbt_manager[chip_addr].bbt[block_offset] = 0x0;
-	FNAND_BBM_DEBUG_E("current block num is %d \r\n",block_offset << FNAND_BBT_BLOCK_SHIFT);
+
 	/*
 	* Loop through the every 4 blocks in the bitmap
 	*/
@@ -142,8 +142,8 @@ static void FNandConvertBbt(FNand *instance_p, u8 *buf, u32 chip_addr)
 			block_shift = FNAND_BBTBLOCKSHIFT(block_index);
 			block_type = (data >> block_shift) &
 						 FNAND_BLOCK_TYPE_MASK;
-			FNAND_BBM_DEBUG_E("block_offset %d,block_shift %d",block_offset,block_shift);
-			FNAND_BBM_DEBUG_E("block_type is %d \r\n",block_type);
+			// FNAND_BBM_DEBUG_E("block_offset %d,block_shift %d",block_offset,block_shift);
+			// FNAND_BBM_DEBUG_E("block_type is %d \r\n",block_type);
 			switch (block_type)
 			{
 			case FNAND_FLASH_BLOCK_FACTORY_BAD:
@@ -345,13 +345,15 @@ static FError FNandWriteBbt(FNand *instance_p,
 								   << block_shift);
 			Data >>= FNAND_BBT_BLOCK_SHIFT;
 		}
-		FNAND_BBM_DEBUG_I("buf[%d] 0x%x",block_offset,buf[block_offset]);
+		// FNAND_BBM_DEBUG_I("buf[%d] 0x%x",block_offset,buf[block_offset]);
 	}
 
 	/*
 	 * Write the Bad Block Table(BBT) to flash
 	 */
-	ret = instance_p->erase_p(instance_p, block, chip_addr); 
+	// printf("erase_p is %p \r\n",instance_p->erase_p);
+	ret = FNandEraseBlock(instance_p,block,chip_addr);
+	//instance_p->erase_p(instance_p, block, chip_addr);
 	if (ret != FT_SUCCESS)
 	{
 		return ret;
@@ -702,30 +704,30 @@ static void FNandBbtDumpDebug(FNand *instance_p)
 	int i;
 	FNAND_BBM_DEBUG_W("/********************* master bbt descriptor **********************/");
 
-	FNAND_BBM_DEBUG_E("page_offset 0x%x",instance_p->bbt_manager[0].bbt_desc.page_offset);   /* Page offset where BBT resides */
-	FNAND_BBM_DEBUG_E("sig_offset 0x%x",instance_p->bbt_manager[0].bbt_desc.sig_offset);    /* Signature offset in Spare area */
-	FNAND_BBM_DEBUG_E("ver_offset 0x%x",instance_p->bbt_manager[0].bbt_desc.ver_offset);    /* Offset of BBT version */
-	FNAND_BBM_DEBUG_E("sig_length 0x%x",instance_p->bbt_manager[0].bbt_desc.sig_length);    /* Length of the signature */
-	FNAND_BBM_DEBUG_E("max_blocks 0x%x",instance_p->bbt_manager[0].bbt_desc.max_blocks);    /* Max blocks to search for BBT */
+	FNAND_BBM_DEBUG_I("page_offset 0x%x",instance_p->bbt_manager[0].bbt_desc.page_offset);   /* Page offset where BBT resides */
+	FNAND_BBM_DEBUG_I("sig_offset 0x%x",instance_p->bbt_manager[0].bbt_desc.sig_offset);    /* Signature offset in Spare area */
+	FNAND_BBM_DEBUG_I("ver_offset 0x%x",instance_p->bbt_manager[0].bbt_desc.ver_offset);    /* Offset of BBT version */
+	FNAND_BBM_DEBUG_I("sig_length 0x%x",instance_p->bbt_manager[0].bbt_desc.sig_length);    /* Length of the signature */
+	FNAND_BBM_DEBUG_I("max_blocks 0x%x",instance_p->bbt_manager[0].bbt_desc.max_blocks);    /* Max blocks to search for BBT */
 	for (i = 0; i < 4; i++)
 	{
-		FNAND_BBM_DEBUG_E("signature[%d] %c",i,instance_p->bbt_manager[0].bbt_desc.signature[i]);
+		FNAND_BBM_DEBUG_I("signature[%d] %c",i,instance_p->bbt_manager[0].bbt_desc.signature[i]);
 	}
-	FNAND_BBM_DEBUG_E("version 0x%x",instance_p->bbt_manager[0].bbt_desc.version);        /* BBT version */
-	FNAND_BBM_DEBUG_E("valid 0x%x",instance_p->bbt_manager[0].bbt_desc.valid);         /* BBT descriptor is valid or not */
+	FNAND_BBM_DEBUG_I("version 0x%x",instance_p->bbt_manager[0].bbt_desc.version);        /* BBT version */
+	FNAND_BBM_DEBUG_I("valid 0x%x",instance_p->bbt_manager[0].bbt_desc.valid);         /* BBT descriptor is valid or not */
 
-	FNAND_BBM_DEBUG_W("/********************* mirroe bbt descriptor **********************/");
-	FNAND_BBM_DEBUG_E("page_offset 0x%x",instance_p->bbt_manager[0].bbt_mirror_desc.page_offset);   /* Page offset where BBT resides */
-	FNAND_BBM_DEBUG_E("sig_offset 0x%x",instance_p->bbt_manager[0].bbt_mirror_desc.sig_offset);    /* Signature offset in Spare area */
-	FNAND_BBM_DEBUG_E("ver_offset 0x%x",instance_p->bbt_manager[0].bbt_mirror_desc.ver_offset);    /* Offset of BBT version */
-	FNAND_BBM_DEBUG_E("sig_length 0x%x",instance_p->bbt_manager[0].bbt_mirror_desc.sig_length);    /* Length of the signature */
-	FNAND_BBM_DEBUG_E("max_blocks 0x%x",instance_p->bbt_manager[0].bbt_mirror_desc.max_blocks);    /* Max blocks to search for BBT */
+	FNAND_BBM_DEBUG_W("/********************* mirror bbt descriptor **********************/");
+	FNAND_BBM_DEBUG_I("page_offset 0x%x",instance_p->bbt_manager[0].bbt_mirror_desc.page_offset);   /* Page offset where BBT resides */
+	FNAND_BBM_DEBUG_I("sig_offset 0x%x",instance_p->bbt_manager[0].bbt_mirror_desc.sig_offset);    /* Signature offset in Spare area */
+	FNAND_BBM_DEBUG_I("ver_offset 0x%x",instance_p->bbt_manager[0].bbt_mirror_desc.ver_offset);    /* Offset of BBT version */
+	FNAND_BBM_DEBUG_I("sig_length 0x%x",instance_p->bbt_manager[0].bbt_mirror_desc.sig_length);    /* Length of the signature */
+	FNAND_BBM_DEBUG_I("max_blocks 0x%x",instance_p->bbt_manager[0].bbt_mirror_desc.max_blocks);    /* Max blocks to search for BBT */
 	for (i = 0; i < 4; i++)
 	{
-		FNAND_BBM_DEBUG_E("signature[%d] %c",i,instance_p->bbt_manager[0].bbt_mirror_desc.signature[i]);
+		FNAND_BBM_DEBUG_I("signature[%d] %c",i,instance_p->bbt_manager[0].bbt_mirror_desc.signature[i]);
 	}
-	FNAND_BBM_DEBUG_E("version 0x%x",instance_p->bbt_manager[0].bbt_mirror_desc.version);        /* BBT version */
-	FNAND_BBM_DEBUG_E("valid 0x%x",instance_p->bbt_manager[0].bbt_mirror_desc.valid);         /* BBT descriptor is valid or not */
+	FNAND_BBM_DEBUG_I("version 0x%x",instance_p->bbt_manager[0].bbt_mirror_desc.version);        /* BBT version */
+	FNAND_BBM_DEBUG_I("valid 0x%x",instance_p->bbt_manager[0].bbt_mirror_desc.valid);         /* BBT descriptor is valid or not */
 
 
 	FNAND_BBM_DEBUG_W("/********************* bbt info **********************/");
@@ -815,7 +817,7 @@ FError FNandIsBlockBad(FNand *instance_p, u32 block, u32 chip_addr)
 
 	FASSERT(instance_p != NULL);
 	FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
-	FASSERT(block < instance_p->nand_geometry[chip_addr].num_blocks);
+	FASSERT_MSG(block < instance_p->nand_geometry[chip_addr].num_blocks,"block is %d,num_blocks is %d",block,instance_p->nand_geometry[chip_addr].num_blocks);
 
 	BlockOffset = block >> FNAND_BBT_BLOCK_SHIFT;
 	block_shift = FNAND_BBTBLOCKSHIFT(block);

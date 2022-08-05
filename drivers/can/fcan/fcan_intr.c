@@ -108,7 +108,7 @@ void FCanIntrHandler(s32 vector, void *args)
     FASSERT(instance_p != NULL);
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     config_p = &instance_p->config;
-    irq_status = FCAN_READREG(config_p->base_address, FCAN_INTR_OFFSET);
+    irq_status = FCAN_READ_REG32(config_p->base_address, FCAN_INTR_OFFSET);
 
     if (0 == irq_status)
     {
@@ -121,7 +121,6 @@ void FCanIntrHandler(s32 vector, void *args)
         irq_status &= ~FCAN_INTR_REIS_MASK;
         FCAN_SETBIT(config_p->base_address, FCAN_INTR_OFFSET, 
                         FCAN_INTR_TEIC_MASK | FCAN_INTR_REIC_MASK);
-
         FCAN_CLEARBIT(config_p->base_address, FCAN_CTRL_OFFSET, FCAN_CTRL_XFER_MASK);
         FCAN_SETBIT(config_p->base_address, FCAN_CTRL_OFFSET, FCAN_CTRL_TXREQ_MASK);
         FCAN_SETBIT(config_p->base_address, FCAN_CTRL_OFFSET, FCAN_CTRL_XFER_MASK);
@@ -159,7 +158,6 @@ void FCanIntrHandler(s32 vector, void *args)
         FCAN_SETBIT(config_p->base_address, FCAN_INTR_OFFSET, FCAN_INTR_REIE_MASK);
         FCAN_SETBIT(config_p->base_address, FCAN_INTR_OFFSET, FCAN_INTR_REIC_MASK);
         FCAN_SETBIT(config_p->base_address, FCAN_INTR_OFFSET, FCAN_INTR_REIE_MASK);
-
         FCAN_CALL_INTR_EVENT_HANDLDER(instance_p, FCAN_INTR_EVENT_RECV);
     }
 }

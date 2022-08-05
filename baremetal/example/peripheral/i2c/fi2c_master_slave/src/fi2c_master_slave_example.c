@@ -32,8 +32,13 @@
 #include "fi2c.h"
 #include "fi2c_hw.h"
 #include "interrupt.h"
-#include "fi2c_slave_example.h"
-
+#include "cpu_info.h"
+#include "sdkconfig.h"
+#include "fi2c_master_slave_example.h"
+#if defined(CONFIG_TARGET_E2000)
+FMioCtrl i2c_master;
+FMioCtrl i2c_slave;
+#endif
 /***************** Macros (Inline Functions) Definitions *********************/
 #define FI2CSLVAE_DEBUG_TAG "I2C-MASTER-SLAVE"
 #define FI2CSLVAE_ERROR(format, ...)   FT_DEBUG_PRINT_E(FI2CSLVAE_DEBUG_TAG, format, ##__VA_ARGS__)
@@ -42,7 +47,8 @@
 #define FI2CSLVAE_DEBUG(format, ...)   FT_DEBUG_PRINT_D(FI2CSLVAE_DEBUG_TAG, format, ##__VA_ARGS__)
 
 static FI2c master_device;
-typedef struct
+
+typedef struct data
 {
     FI2c device;
     boolean first_write;
@@ -119,86 +125,39 @@ void FI2cSlaveWriteRequest(void *instance_p, void *para)
     FI2cSlaveCb(instance_p, para, FI2C_EVT_SLAVE_WRITE_REQUESTED);
 }
 
-static void FI2cSlaveSetIoMux(u32 instance_id)
+static void FI2cMasterSlaveSetIoMux(u32 instance_id)
 {
     FPinIndex sclpad_off, sdapad_off;
     FPinFunc scl_fun, sda_fun;
 
+#if defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_F2000_4)
     switch (instance_id)
     {
-#if defined(CONFIG_TARGET_E2000D)
-    case I2C_INSTANCE_0:
-        FPinSetFunc(FIOPAD_AR55_PAD, FPIN_FUNC3);
-        FPinSetFunc(FIOPAD_AU55_PAD, FPIN_FUNC3);
-        break;
-    default:
-        FASSERT(0);
-        break;
+        case I2C_INSTANCE_0: 
+            FPinSetFunc(FIOCTRL_I2C0_SCL_PAD, FPIN_FUNC0);
+            FPinSetFunc(FIOCTRL_I2C0_SDA_PAD, FPIN_FUNC0);
+            break;
+        case I2C_INSTANCE_1:
+            FPinSetFunc(FIOCTRL_ALL_PLL_LOCK_PAD, FPIN_FUNC2);
+            FPinSetFunc(FIOCTRL_CRU_CLK_OBV_PAD, FPIN_FUNC2);
+            break;
+        case I2C_INSTANCE_2:
+            FPinSetFunc(FIOCTRL_SWDO_SWJ_PAD, FPIN_FUNC2);
+            FPinSetFunc(FIOCTRL_TDO_SWJ_IN_PAD, FPIN_FUNC2);
+            break;
+        case I2C_INSTANCE_3:
+            FPinSetFunc(FIOCTRL_HDT_MB_DONE_STATE_PAD, FPIN_FUNC2);
+            FPinSetFunc(FIOCTRL_HDT_MB_FAIL_STATE_PAD, FPIN_FUNC2);
+            break;
+        default:
+            FASSERT(0);
+            break;
     }
 #endif
-#if defined(CONFIG_TARGET_E2000Q)
-    case I2C_INSTANCE_0:
-        FPinSetFunc(FIOPAD_AR59_PAD, FPIN_FUNC0);
-        FPinSetFunc(FIOPAD_AU59_PAD, FPIN_FUNC0);
-        break;
-    default:
-        FASSERT(0);
-        break;
-    }   
-#endif
-#if defined(CONFIG_TARGET_E2000S)
-    case I2C_INSTANCE_0:
-        FPinSetFunc(FIOPAD_N49_PAD, FPIN_FUNC3);
-        FPinSetFunc(FIOPAD_J49_PAD, FPIN_FUNC3);
-        break;
-    case I2C_INSTANCE_1:
-        FPinSetFunc(FIOPAD_J31_PAD, FPIN_FUNC4);
-        FPinSetFunc(FIOPAD_L33_PAD, FPIN_FUNC4);
-        break;
-    case I2C_INSTANCE_2:
-        FPinSetFunc(FIOPAD_N23_PAD, FPIN_FUNC2);
-        FPinSetFunc(FIOPAD_L25_PAD, FPIN_FUNC2);
-        break;
-    default:
-        FASSERT(0);
-        break;
-    }
-#endif
-#if defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_F2000_4)
-    case I2C_INSTANCE_0: 
-        sclpad_off = FIOCTRL_I2C0_SCL_PAD; /* i2c0-scl: func 0 */
-        sdapad_off = FIOCTRL_I2C0_SDA_PAD; /* i2c0-sda: func 0 */
-        scl_fun = FPIN_FUNC0;
-        sda_fun = FPIN_FUNC0;
-        break;
-    case I2C_INSTANCE_1:
-        sclpad_off = FIOCTRL_ALL_PLL_LOCK_PAD; /* i2c1-scl: func 2 */
-        sdapad_off = FIOCTRL_CRU_CLK_OBV_PAD; /* i2c1-sda: func 2 */
-        scl_fun = FPIN_FUNC2;
-        sda_fun = FPIN_FUNC2;
-        break;
-    case I2C_INSTANCE_2:
-        sclpad_off = FIOCTRL_SWDO_SWJ_PAD; /* i2c2-scl: func 2 */
-        sdapad_off = FIOCTRL_TDO_SWJ_IN_PAD; /* i2c2-sda: func 2 */
-        scl_fun = FPIN_FUNC2;
-        sda_fun = FPIN_FUNC2;
-        break;
-    case I2C_INSTANCE_3:
-        sclpad_off = FIOCTRL_HDT_MB_DONE_STATE_PAD; /* i2c3-scl: func 2 */
-        sdapad_off = FIOCTRL_HDT_MB_FAIL_STATE_PAD; /* i2c3-sda: func 2 */
-        scl_fun = FPIN_FUNC2;
-        sda_fun = FPIN_FUNC2;
-        break;
-    default:
-        FASSERT(0);
-        break;
-    }
-    FPinSetFunc(sclpad_off, scl_fun);
-    FPinSetFunc(sdapad_off, sda_fun);
-#endif
+
 }
 
-int FI2cSlaveInit(u32 instance_id,u32 address,u32 speed_rate)
+FError FI2cSlaveInit(u32 instance_id,u32 address,u32 speed_rate)
 {
     FI2cConfig input_cfg;
     const FI2cConfig *config_p = NULL;
@@ -208,7 +167,41 @@ int FI2cSlaveInit(u32 instance_id,u32 address,u32 speed_rate)
 
     memset(slave_p, 0, sizeof(*slave_p));
     slave_p->first_write = TRUE;
+    
+#if defined(CONFIG_TARGET_E2000S) || defined(CONFIG_TARGET_E2000D)
+    FMioCtrl *pctrl = &i2c_slave;
+    const FMioConfig *mioconfig_p ;
 
+    /* Lookup default configs by instance id */
+    config_p = FI2cLookupConfig(0);
+
+    /* Setup iomux */
+    mioconfig_p = FMioLookupConfig(instance_id);
+    if (NULL == mioconfig_p)
+    {
+        FI2CSLVAE_ERROR("config of mio_i2c instance %d non found\r\n", instance_id);
+        return FI2C_ERR_INVAL_PARM;
+    }
+    pctrl->config = *mioconfig_p;
+    status = FMioFuncInit(pctrl, FMIO_FUNC_SET_I2C);
+    if(status != FT_SUCCESS)
+    {
+        FI2CSLVAE_ERROR("Mio I2c initialize is error.\r\n ");
+        return ERR_GENERAL;
+    }
+
+    /* Modify configuration */
+    input_cfg = *config_p;
+    input_cfg.work_mode = FI2C_SLAVE;
+    input_cfg.slave_addr = address; /* just assign one address as id */
+    input_cfg.speed_rate = speed_rate;
+    input_cfg.instance_id = i2c_slave.config.instance_id;
+    input_cfg.base_addr = i2c_slave.config.func_base_addr;
+    input_cfg.irq_num = i2c_slave.config.irq_num;
+    printf("id:%d,base:0x%x,irq:%d.\r\n", input_cfg.instance_id, input_cfg.base_addr, input_cfg.irq_num);
+    FIOPadSetMioMux(i2c_slave.config.instance_id);
+#endif
+#if defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_F2000_4)
     /* Lookup default configs by instance id */
     config_p = FI2cLookupConfig(instance_id);
     if (NULL == config_p)
@@ -217,15 +210,15 @@ int FI2cSlaveInit(u32 instance_id,u32 address,u32 speed_rate)
         return FI2C_ERR_INVAL_PARM;
     }
 
+        /* Setup iomux */
+    FI2cMasterSlaveSetIoMux(instance_id);
+
     /* Modify configuration */
     input_cfg = *config_p;
     input_cfg.work_mode = FI2C_SLAVE;
     input_cfg.slave_addr = address; /* just assign one address as id */
     input_cfg.speed_rate = speed_rate;
-
-    /* Setup iomux */
-    FI2cSlaveSetIoMux(instance_id);
-
+#endif
     /* Initialization */
     status = FI2cCfgInitialize(instance_p, &input_cfg);
     if (FI2C_SUCCESS != status)
@@ -239,15 +232,20 @@ int FI2cSlaveInit(u32 instance_id,u32 address,u32 speed_rate)
     FI2cSlaveRegisterIntrHandler(instance_p, FI2C_EVT_SLAVE_READ_REQUESTED, FI2cSlaveReadRequest);
     FI2cSlaveRegisterIntrHandler(instance_p, FI2C_EVT_SLAVE_STOP, FI2cSlaveStop);
     FI2cSlaveRegisterIntrHandler(instance_p, FI2C_EVT_SLAVE_WRITE_REQUESTED, FI2cSlaveWriteRequest);
+
+    u32 cpu_id;
+    GetCpuId(&cpu_id);
+    printf("!!!!cpu_id is cpu_id %d \r\n",cpu_id);
+    InterruptSetTargetCpus(input_cfg.irq_num, cpu_id);
     
     /* umask i2c irq */
-    InterruptSetPriority(config_p->irq_num, config_p->irq_prority);
+    InterruptSetPriority(input_cfg.irq_num, input_cfg.irq_prority);
     /* register intr callback */
-    InterruptInstall(config_p->irq_num,FI2cSlaveIntrHandler,instance_p,"fi2cslave");
+    InterruptInstall(input_cfg.irq_num,FI2cSlaveIntrHandler,instance_p,"fi2cslave");
     /* slave mode intr set */
     status = FI2cSlaveSetupIntr(instance_p);
     /* enable irq */
-    InterruptUmask(config_p->irq_num);
+    InterruptUmask(input_cfg.irq_num);
     
     if (FI2C_SUCCESS != status)
     {
@@ -258,7 +256,7 @@ int FI2cSlaveInit(u32 instance_id,u32 address,u32 speed_rate)
     return status;
 }
 
-int FI2cMasterInit(u32 address, u32 instance_id, u32 speed_rate)
+FError FI2cMasterInit(u32 address, u32 instance_id, u32 speed_rate)
 {
     FI2cConfig input_cfg;
     const FI2cConfig *config_p = NULL;
@@ -267,6 +265,39 @@ int FI2cMasterInit(u32 address, u32 instance_id, u32 speed_rate)
 
     memset(instance_p, 0, sizeof(*instance_p));
 
+#if defined(CONFIG_TARGET_E2000S) || defined(CONFIG_TARGET_E2000D)
+    FMioCtrl *pctrl = &i2c_master;
+    const FMioConfig *mioconfig_p ;
+
+    /* Lookup default configs by instance id */
+    config_p = FI2cLookupConfig(0);
+
+    /* Setup iomux */
+    mioconfig_p = FMioLookupConfig(instance_id);
+    if (NULL == mioconfig_p)
+    {
+        FI2CSLVAE_ERROR("config of mio_i2c instance %d non found\r\n", instance_id);
+        return FI2C_ERR_INVAL_PARM;
+    }
+    pctrl->config = *mioconfig_p;
+    status = FMioFuncInit(pctrl, FMIO_FUNC_SET_I2C);
+    if(status != FT_SUCCESS)
+    {
+        FI2CSLVAE_ERROR("Mio I2c initialize is error.\r\n ");
+        return ERR_GENERAL;
+    }
+
+    /* Modify configuration */
+    input_cfg = *config_p;
+    input_cfg.slave_addr = address;
+    input_cfg.speed_rate = speed_rate;
+    input_cfg.instance_id = i2c_master.config.instance_id;
+    input_cfg.base_addr = i2c_master.config.func_base_addr;
+    input_cfg.irq_num = i2c_master.config.irq_num;
+    printf("id:%d,base:0x%x,irq:%d.\r\n", input_cfg.instance_id, input_cfg.base_addr, input_cfg.irq_num);
+    FIOPadSetMioMux(input_cfg.instance_id);
+#endif
+#if defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_F2000_4)
     /* Lookup default configs by instance id */
     config_p = FI2cLookupConfig(instance_id);
     if (NULL == config_p)
@@ -275,13 +306,14 @@ int FI2cMasterInit(u32 address, u32 instance_id, u32 speed_rate)
         return FI2C_ERR_INVAL_PARM;
     }
 
+    /* Setup iomux */
+    FI2cMasterSlaveSetIoMux(instance_id);
+
     /* Modify configuration */
     input_cfg = *config_p;
     input_cfg.slave_addr = address;
     input_cfg.speed_rate = speed_rate;
-
-    /* Setup iomux */
-    FI2cSlaveSetIoMux(instance_id);
+#endif
     /* Initialization */
     status = FI2cCfgInitialize(instance_p, &input_cfg);
 
@@ -300,7 +332,7 @@ int FI2cMasterInit(u32 address, u32 instance_id, u32 speed_rate)
     return status;
 }
 
-int FI2cMasterwrite(const u8 *buf_p, u32 buf_len, u32 inchip_offset)
+FError FI2cMasterwrite(const u8 *buf_p, u32 buf_len, u32 inchip_offset)
 {
     FError status = FI2C_SUCCESS;
     FI2c *instance_p = &master_device;
@@ -331,7 +363,7 @@ int FI2cMasterwrite(const u8 *buf_p, u32 buf_len, u32 inchip_offset)
     return status;
 }
 
-int FI2cMasterRead(u8 *buf_p, u32 buf_len, u32 inchip_offset)
+FError FI2cMasterRead(u8 *buf_p, u32 buf_len, u32 inchip_offset)
 {
     FI2c *instance_p = &master_device;
     FError status = FI2C_SUCCESS;
@@ -346,22 +378,44 @@ int FI2cMasterRead(u8 *buf_p, u32 buf_len, u32 inchip_offset)
     return status;
 }
 
-int FI2cSlaveDeinit(void)
+FError FI2cSlaveDeinit(void)
 {
+#if defined(CONFIG_TARGET_E2000S) || defined(CONFIG_TARGET_E2000D)
+    FError status = FI2C_SUCCESS;
+    /*deinit mio*/
+    FMioCtrl *pctrl = &i2c_slave;
+    status = FMioFuncDeinit(pctrl);
+    if(status != FT_SUCCESS)
+    {
+        FI2CSLVAE_ERROR("MIO I2c deinit is error.\r\n ");
+        return status;
+    }
+#endif
     FI2c *instance_p = &slave.device;
     InterruptMask(instance_p->config.irq_num);
     FI2cDeInitialize(instance_p);
     return FT_SUCCESS;
 }
 
-int FI2cMasterDeinit(void)
+FError FI2cMasterDeinit(void)
 {
+#if defined(CONFIG_TARGET_E2000S) || defined(CONFIG_TARGET_E2000D)
+    FError status = FI2C_SUCCESS;
+    /*deinit mio*/
+    FMioCtrl *pctrl = &i2c_master;
+    status = FMioFuncDeinit(pctrl);
+    if(status != FT_SUCCESS)
+    {
+        FI2CSLVAE_ERROR("MIO I2c deinit is error.\r\n ");
+        return status;
+    }
+#endif
     FI2c *instance_p = &master_device;
     FI2cDeInitialize(instance_p);
     return FT_SUCCESS;
 }
 
-int FI2cSlaveDump(void)
+FError FI2cSlaveDump(void)
 {
     FI2cSlaveData *slave_p = &slave;
     printf("buf size: %d, buf idx: %d\r\n", sizeof(slave_p->buff), slave_p->buff_idx);

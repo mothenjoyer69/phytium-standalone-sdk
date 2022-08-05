@@ -51,9 +51,9 @@ enum
 /**************************** Type Definitions *******************************/
 typedef struct
 {
-    u32 id;
-    FGpioPinIndex index;
-} FGpioOpsPin;
+    u32 ctrl_id;
+    FGpioPinId pin_id;
+} FGpioOpsIndex;
 
 /************************** Variable Definitions *****************************/
 
@@ -62,16 +62,17 @@ typedef struct
 /************************** Function Prototypes ******************************/
 int FGpioOpsInit(const u32 id);
 int FGpioOpsDeinit(const u32 id);
-int FGpioOpsGetPinIndex(const char *str, FGpioOpsPin *const pin);
-int FGpioOpsSetupPin(const FGpioOpsPin pin, boolean is_input);
-int FGpioOpsSetPinVal(const FGpioOpsPin pin, u8 level);
-int FGpioOpsGetPinVal(const FGpioOpsPin pin, u8 *level);
-int FGpioOpsConnectIrq(const FGpioOpsPin pin, IrqHandler handler, void *handler_param);
-int FGpioOpsSetupIrq(const FGpioOpsPin out_pin, const FGpioOpsPin in_pin);
-int FGpioOpsEnableIrq(const FGpioOpsPin pin, boolean enable);
-int FGpioOpsSetIrqType(const FGpioOpsPin pin, FGpioIrqType type);
-int FGpioOpsTriggerIrq(const FGpioOpsPin out_pin, const FGpioOpsPin in_pin, FGpioIrqType type);
+int FGpioOpsGetPinIndex(const char *str, FGpioOpsIndex *const pin);
+int FGpioOpsSetupPin(const FGpioOpsIndex pin, boolean is_input);
+int FGpioOpsSetPinVal(const FGpioOpsIndex pin, u8 level);
+int FGpioOpsGetPinVal(const FGpioOpsIndex pin, u8 *level);
+int FGpioOpsConnectIrq(const FGpioOpsIndex pin, FGpioIrqType type);
+int FGpioOpsSetupIrq(const FGpioOpsIndex out_pin, const FGpioOpsIndex in_pin, FGpioIrqType type);
+int FGpioOpsEnableIrq(const FGpioOpsIndex pin, boolean enable);
+int FGpioOpsSetIrqType(const FGpioOpsIndex pin, FGpioIrqType type);
+int FGpioOpsTriggerIrq(const FGpioOpsIndex out_pin, const FGpioOpsIndex in_pin, FGpioIrqType type);
 int FGpioOpsErrorCode(void);
+int FGpioOpsDebug(const u32 id);
 
 #ifdef __cplusplus
 }

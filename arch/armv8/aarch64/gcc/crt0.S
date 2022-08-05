@@ -20,7 +20,7 @@
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
-
+#include "sdkconfig.h"
     .file "crt0.S"
     .section ".got2","aw"
     .align 2
@@ -125,7 +125,10 @@ ldr x2,.LsbssEnd
 	msr     SCTLR_EL1, x1
 	isb
 
-    
+#ifdef CONFIG_USE_AMP    
+    bl SpinDeinit               /* init spin lock init */
+#endif
+
 	bl InterruptEarlyInit
 
 	bl FTraceCEntry

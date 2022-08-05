@@ -1,5 +1,5 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
  * All Rights Reserved.
  *  
  * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
@@ -12,17 +12,13 @@
  *  
  * 
  * FilePath: fqspi_flash.c
- * Date: 2022-02-10 14:53:42
- * LastEditTime: 2022-03-18 09:00:41
- * Description:  
- * This file is for S25FS256 norflash program, includes reading and writing registers and data, 
- * Users can refer to this file to adapt chips from other manufacturers.
+ * Date: 2022-07-12 15:42:55
+ * LastEditTime: 2022-07-12 15:42:56
+ * Description:  This file is for 
  * 
- * Modify History: 
- *  Ver   Who        Date         Changes
- * ----- ------     --------    --------------------------------------
- * 1.1   wangxiaodong  2021.11.12  re-construct
- * 1.2   wangxiaodong  2022.3.27   re-construct
+ * Modify History: 
+ *  Ver Who      Date        Changes
+ * ----- ------     --------    --------------------------------------
  */
 
 #include <string.h>
@@ -31,6 +27,11 @@
 #include "fqspi_flash.h"
 #include "fqspi_hw.h"
 #include "fqspi.h"
+#include "sdkconfig.h"
+
+/* When entering direct address access mode, 
+   read and write memory addresses need to be accessed in 4-byte alignment  */
+#define FQSPI_ALIGNED_BYTE 4
 
 /*
  * @name: FQspiFlashReset
@@ -42,13 +43,14 @@ static FError FQspiFlashReset(FQspiCtrl *pctrl)
 {
     FASSERT(pctrl);
     FError ret = FQSPI_SUCCESS;
-    ret |= FQspiFlashWriteReg(pctrl, FQSPI_CMD_ENABLE_RESET, NULL, 0);
+    ret = FQspiFlashWriteReg(pctrl, FQSPI_CMD_ENABLE_RESET, NULL, 0);
     if (FQSPI_SUCCESS != ret)
     {
         FQSPI_ERROR("failed to enable reset, test result 0x%x\r\n", ret);
         return ret;
     }
-    ret |= FQspiFlashWriteReg(pctrl, FQSPI_CMD_RESET, NULL, 0);
+
+    ret = FQspiFlashWriteReg(pctrl, FQSPI_CMD_RESET, NULL, 0);
     if (FQSPI_SUCCESS != ret)
     {
         FQSPI_ERROR("failed to reset, test result 0x%x\r\n", ret);
@@ -74,15 +76,16 @@ FError FQspiFlashSpecialInstruction(FQspiCtrl *pctrl, u8 cmd, u8 *buf, size_t le
     if (FT_COMPONENT_IS_READY != pctrl->is_ready)
     {
         FQSPI_ERROR("Nor flash not ready !!!");
-        ret |= FQSPI_NOT_READY;
-        return ret;
+        return FQSPI_NOT_READY;
     }
 
+    uintptr base_addr = pctrl->config.base_addr;
+    
     memset(&pctrl->cmd_def, 0, sizeof(pctrl->cmd_def));
     pctrl->cmd_def.cmd = cmd;
     pctrl->cmd_def.wait = FQSPI_WAIT_DISABLE;
     pctrl->cmd_def.through = 0;
-    pctrl->cmd_def.cs = FQSPI_CS_0;
+    pctrl->cmd_def.cs = pctrl->config.channel;
     pctrl->cmd_def.transfer = FQSPI_TRANSFER_1_1_1;
     pctrl->cmd_def.cmd_addr = FQSPI_CMD_ADDR_DISABLE;
     pctrl->cmd_def.latency = FQSPI_CMD_LATENCY_DISABLE;
@@ -93,11 +96,17 @@ FError FQspiFlashSpecialInstruction(FQspiCtrl *pctrl, u8 cmd, u8 *buf, size_t le
     pctrl->cmd_def.rw_num = (len - 1);
     pctrl->cmd_def.sck_sel = FQSPI_SCK_DIV_128;
 
-    FQspiCommandPortConfig(pctrl);
+    ret = FQspiCommandPortConfig(pctrl);
+    if(ret != FT_SUCCESS)
+    {
+        FQSPI_ERROR("FQspiFlashSpecialInstruction FQspiCommandPortConfig failed!");
+        return ret;
+    }
 
-    FQspiCommandPortSend(pctrl);
-
-    ret |= FQspiGetLdPortData(pctrl, buf, len);
+    FQspiCommandPortSend(base_addr);
+    
+    FQspiGetLdPortData(base_addr, buf, len);
+   
     return ret;
 }
 
@@ -117,15 +126,16 @@ FError FQspiFlashReadSfdp(FQspiCtrl *pctrl, u32 offset, u8 *buf, size_t len)
     if (FT_COMPONENT_IS_READY != pctrl->is_ready)
     {
         FQSPI_ERROR("Nor flash not ready !!!");
-        ret |= FQSPI_NOT_READY;
-        return ret;
+        return FQSPI_NOT_READY;
     }
+
+    uintptr base_addr = pctrl->config.base_addr;
 
     memset(&pctrl->cmd_def, 0, sizeof(pctrl->cmd_def));
     pctrl->cmd_def.cmd = FQSPI_FLASH_CMD_SFDP;
     pctrl->cmd_def.wait = FQSPI_WAIT_DISABLE;
     pctrl->cmd_def.through = 0;
-    pctrl->cmd_def.cs = FQSPI_CS_0;
+    pctrl->cmd_def.cs = pctrl->config.channel;
     pctrl->cmd_def.transfer = FQSPI_TRANSFER_1_1_1;
     pctrl->cmd_def.cmd_addr = FQSPI_CMD_ADDR_ENABLE;
     pctrl->cmd_def.latency = FQSPI_CMD_LATENCY_ENABLE;
@@ -136,14 +146,19 @@ FError FQspiFlashReadSfdp(FQspiCtrl *pctrl, u32 offset, u8 *buf, size_t len)
     pctrl->cmd_def.rw_num = (len - 1);
     pctrl->cmd_def.sck_sel = FQSPI_SCK_DIV_128;
 
-    FQspiCommandPortConfig(pctrl);
+    ret = FQspiCommandPortConfig(pctrl);
+    if(ret != FT_SUCCESS)
+    {
+        FQSPI_ERROR("FQspiFlashReadSfdp FQspiCommandPortConfig failed!");
+        return ret;
+    }
 
     /* write addr port register */
-    FQspiAddrPortConfig(pctrl, offset);
+    FQspiAddrPortConfig(base_addr, offset);
 
-    FQspiCommandPortSend(pctrl);
+    FQspiCommandPortSend(base_addr);
 
-    ret |= FQspiGetLdPortData(pctrl, buf, len);
+    FQspiGetLdPortData(base_addr, buf, len);
 
     return ret;
 }
@@ -167,15 +182,14 @@ FError FQspiFlashReadReg(FQspiCtrl *pctrl, u32 offset, u8 *buf, size_t len)
     if (FT_COMPONENT_IS_READY != pctrl->is_ready)
     {
         FQSPI_ERROR("Nor flash not ready !!!");
-        ret |= FQSPI_NOT_READY;
-        return ret;
+        return FQSPI_NOT_READY;
     }
 
     memset(&pctrl->cmd_def, 0, sizeof(pctrl->cmd_def));
     pctrl->cmd_def.cmd = FQSPI_FLASH_CMD_RDAR;
     pctrl->cmd_def.wait = FQSPI_WAIT_DISABLE;
     pctrl->cmd_def.through = 0;
-    pctrl->cmd_def.cs = FQSPI_CS_0;
+    pctrl->cmd_def.cs = pctrl->config.channel;
     pctrl->cmd_def.transfer = FQSPI_TRANSFER_1_1_1;
     pctrl->cmd_def.cmd_addr = FQSPI_CMD_ADDR_ENABLE;
     pctrl->cmd_def.latency = FQSPI_CMD_LATENCY_ENABLE;
@@ -186,17 +200,27 @@ FError FQspiFlashReadReg(FQspiCtrl *pctrl, u32 offset, u8 *buf, size_t len)
     pctrl->cmd_def.rw_num = (len - 1);
     pctrl->cmd_def.sck_sel = FQSPI_SCK_DIV_128;
 
-    FQspiCommandPortConfig(pctrl);
+    ret = FQspiCommandPortConfig(pctrl);
+    if(ret != FT_SUCCESS)
+    {
+        FQSPI_ERROR("FQspiFlashReadReg FQspiCommandPortConfig failed!");
+        return ret;
+    }
 
     /* write addr port register */
-    FQspiAddrPortConfig(pctrl, offset);
+    FQspiAddrPortConfig(base_addr, offset);
 
-    FQspiCommandPortSend(pctrl);
+    FQspiCommandPortSend(base_addr);
 
-    ret |= FQspiGetLdPortData(pctrl, buf, len);
+    FQspiGetLdPortData(base_addr, buf, len);
 
     /* wait SR1V bit0 WIP is ready, not device busy */
-    ret |= FQspiFlashWaitForCmd(pctrl);
+    ret = FQspiFlashWaitForCmd(pctrl);
+    if(ret != FT_SUCCESS)
+    {
+        FQSPI_ERROR("FQspiFlashReadReg FQspiCommandPortConfig failed!");
+        return ret;
+    }
 
     return ret;
 }
@@ -215,15 +239,13 @@ size_t FQspiFlashReadData(FQspiCtrl *pctrl, u32 chip_addr, u8 *buf, size_t len)
     /* addr of copy dst or src might be zero */
     FASSERT(pctrl && buf);
     size_t loop = 0;
-    const size_t cnt = len / 4;    /* cnt number of 4-bytes need copy  */
-    const size_t remain = len % 4; /* remain number of 1-byte not aligned */
-    u8 align_buf[4];
+    const size_t cnt = len / FQSPI_ALIGNED_BYTE;    /* cnt number of 4-bytes need copy  */
+    const size_t remain = len % FQSPI_ALIGNED_BYTE; /* remain number of 1-byte not aligned */
+    u8 align_buf[FQSPI_ALIGNED_BYTE];
     size_t copy_len = 0;
     u32 addr = pctrl->config.mem_start + pctrl->config.channel * pctrl->flash_size + chip_addr;
     intptr src_addr = (intptr)addr; /* conver to 32/64 bit addr */
     intptr dst_addr = (intptr)buf;
-
-    FQSPI_DEBUG("addr=%p, src_addr=%p, dst_addr=%p\n", addr, src_addr, dst_addr);
 
     if (FT_COMPONENT_IS_READY != pctrl->is_ready)
     {
@@ -240,17 +262,17 @@ size_t FQspiFlashReadData(FQspiCtrl *pctrl, u32 chip_addr, u8 *buf, size_t len)
     {
         return 0;
     }
-
-    if (IS_ALIGNED(src_addr, 4)) /* if copy src is aligned by 4 bytes */
+    
+    if (IS_ALIGNED(src_addr, FQSPI_ALIGNED_BYTE)) /* if copy src is aligned by 4 bytes */
     {
-        
         /* read 4-bytes aligned buf part */
         for (loop = 0; loop < cnt; loop++)
         {
             *(u32 *)dst_addr = *(volatile u32 *)(src_addr);
-            src_addr += 4;
-            dst_addr += 4;
+            src_addr += FQSPI_ALIGNED_BYTE;
+            dst_addr += FQSPI_ALIGNED_BYTE;
         }
+        
         copy_len += (loop << 2);
 
         if (remain > 0)
@@ -264,6 +286,7 @@ size_t FQspiFlashReadData(FQspiCtrl *pctrl, u32 chip_addr, u8 *buf, size_t len)
             *(u8 *)dst_addr = align_buf[loop];
             dst_addr += 1;
         }
+        
         copy_len += loop;
 
     }
@@ -279,6 +302,7 @@ size_t FQspiFlashReadData(FQspiCtrl *pctrl, u32 chip_addr, u8 *buf, size_t len)
         copy_len += loop;
 
     }
+    
     return copy_len;
 }
 
@@ -301,17 +325,12 @@ FError FQspiFlashReadDataConfig(FQspiCtrl *pctrl, u8 command)
         return ret;
     }
 
+    uintptr base_addr = pctrl->config.base_addr;
+
     /* clear sr1 = 0, set config register1 bit1 quad = 1 */
     u8 wrr_buf[2] = {0x0, 0x02};
 
-    if (FT_COMPONENT_IS_READY != pctrl->is_ready)
-    {
-        FQSPI_ERROR("Nor flash not ready !!!");
-        ret |= FQSPI_NOT_READY;
-        return ret;
-    }    
-
-    FQspiXIPModeSet(pctrl, FQSPI_XIP_ENTER);
+    FQspiXIPModeSet(base_addr, FQSPI_XIP_ENTER);
 
     /* set cmd region, command */
     memset(&pctrl->rd_cfg, 0, sizeof(pctrl->rd_cfg));
@@ -351,10 +370,16 @@ FError FQspiFlashReadDataConfig(FQspiCtrl *pctrl, u8 command)
     case FQSPI_FLASH_CMD_DUAL_READ:
         pctrl->rd_cfg.rd_addr_sel = FQSPI_ADDR_SEL_3;
         pctrl->rd_cfg.rd_transfer = FQSPI_TRANSFER_1_2_2;
+        pctrl->rd_cfg.rd_latency = FQSPI_CMD_LATENCY_ENABLE;
+
+        #if defined(CONFIG_USE_S25FS256)
         pctrl->rd_cfg.mode_byte = 0x1;
         pctrl->rd_cfg.cmd_sign = FQSPI_QUAD_READ_MODE_CMD;
         pctrl->rd_cfg.dummy = 0x7;
-        pctrl->rd_cfg.rd_latency = FQSPI_CMD_LATENCY_ENABLE;
+        #elif defined(CONFIG_USE_GD25Q64) || defined(CONFIG_USE_GD25Q256) \
+        || defined(CONFIG_USE_GD25Q128) || defined(CONFIG_USE_GD25Q32)
+        pctrl->rd_cfg.dummy = 0x3;
+        #endif
         
         break;
 
@@ -362,7 +387,13 @@ FError FQspiFlashReadDataConfig(FQspiCtrl *pctrl, u8 command)
         pctrl->rd_cfg.rd_addr_sel = FQSPI_ADDR_SEL_3;
         pctrl->rd_cfg.rd_transfer = FQSPI_TRANSFER_1_4_4;
         pctrl->rd_cfg.rd_latency = FQSPI_CMD_LATENCY_ENABLE;
+
+        #if defined(CONFIG_USE_S25FS256)
         pctrl->rd_cfg.dummy = 0x9;
+        #elif defined(CONFIG_USE_GD25Q64) || defined(CONFIG_USE_GD25Q256) \
+        || defined(CONFIG_USE_GD25Q128) || defined(CONFIG_USE_GD25Q32)
+        pctrl->rd_cfg.dummy = 0x5;
+        #endif
 
         /* set SR1V and CR1V */
         FQspiFlashEnableWrite(pctrl);
@@ -376,34 +407,30 @@ FError FQspiFlashReadDataConfig(FQspiCtrl *pctrl, u8 command)
         break;
 
     case FQSPI_FLASH_CMD_4QIOR:
-
         pctrl->rd_cfg.rd_addr_sel = FQSPI_ADDR_SEL_4;
         pctrl->rd_cfg.rd_transfer = FQSPI_TRANSFER_1_4_4;
-
         pctrl->rd_cfg.mode_byte = 0x1;
-        pctrl->rd_cfg.cmd_sign = (FQSPI_QUAD_READ_MODE_CMD);
-        
+        pctrl->rd_cfg.cmd_sign = FQSPI_QUAD_READ_MODE_CMD;
         pctrl->rd_cfg.rd_latency = FQSPI_CMD_LATENCY_ENABLE;
         pctrl->rd_cfg.dummy = 0x7;
         
         /* set SR1V and CR1V */
         FQspiFlashEnableWrite(pctrl);
         /* use wrr write config register 1 */ 
-        ret |= FQspiFlashWriteReg(pctrl, FQSPI_FLASH_CMD_WRR, wrr_buf, sizeof(wrr_buf));
+        ret = FQspiFlashWriteReg(pctrl, FQSPI_FLASH_CMD_WRR, wrr_buf, sizeof(wrr_buf));
         if (FQSPI_SUCCESS != ret)
         {
             FQSPI_ERROR("failed to write cmd wrr, test result 0x%x\r\n", ret);
-            return 0;
+            return ret;
         }
         break;
 
     default:
-        ret |= FQSPI_NOT_SUPPORT;
-        return ret;
+        return FQSPI_INVAL_PARAM;
         break;
     }
 
-    ret |= FQspiRdCfgConfig(pctrl);
+    ret = FQspiRdCfgConfig(pctrl);
 
     return ret;
 }
@@ -424,82 +451,236 @@ FError FQspiFlashWriteData(FQspiCtrl *pctrl, u8 command, u32 chip_addr, const u8
     FError ret = FQSPI_SUCCESS;
     u32 loop = 0;
     const u32 mask = (u32)GENMASK(1, 0);
-    u32 addr = chip_addr + pctrl->config.channel * pctrl->flash_size;
-    u8 tmp[8] = {0};
+    u32 reg_val = 0;
+    u32 val = 0;
+    u32 aligned_bit = 0;
+
+    u8 tmp[FQSPI_ALIGNED_BYTE] = {0xff, 0xff, 0xff, 0xff};
+    u32 addr = pctrl->config.mem_start + pctrl->config.channel * pctrl->flash_size + chip_addr;
+    uintptr base_addr = pctrl->config.base_addr;
 
     if (FT_COMPONENT_IS_READY != pctrl->is_ready)
     {
         FQSPI_ERROR("Nor flash not ready !!!");
-        ret |= FQSPI_NOT_READY;
-        return ret;
-    }
-
-    if (mask & addr)
-    {
-        FQSPI_ERROR("nor flash write addr (0x%lx) not allgined !!!", addr);
-        return FQSPI_NOT_ALLIGN;
+        return FQSPI_NOT_READY;
     }
 
     /* Flash write enable */
     FQspiFlashEnableWrite(pctrl);
 
     memset(&pctrl->wr_cfg, 0, sizeof(pctrl->wr_cfg));
-     /* set cmd region, command */
+    /* set cmd region, command */
     pctrl->wr_cfg.wr_cmd = command;
-
     pctrl->wr_cfg.wr_wait = FQSPI_WAIT_ENABLE;
-
-     /* clear addr select bit */
+    /* clear addr select bit */
     pctrl->wr_cfg.wr_addr_sel = 0;
-
     /* set wr mode, use buffer */
     pctrl->wr_cfg.wr_mode = FQSPI_USE_BUFFER_ENABLE;
-
     /* set sck_sel region, clk_div */
     pctrl->wr_cfg.wr_sck_sel = FQSPI_SCK_DIV_128;
 
     /* set addr_sel region, FQSPI_ADDR_SEL_3 or FQSPI_ADDR_SEL_4 */
     switch (command)
     {
-    case FQSPI_FLASH_CMD_PP:
-    case FQSPI_FLASH_CMD_QPP:
-        pctrl->wr_cfg.wr_addr_sel = FQSPI_ADDR_SEL_3;
-        break;
-    case FQSPI_FLASH_CMD_4PP:
-    case FQSPI_FLASH_CMD_4QPP:
-        pctrl->wr_cfg.wr_addr_sel = FQSPI_ADDR_SEL_4;
-        break;
-    default:
-        ret |= FQSPI_NOT_SUPPORT;
-        return ret;
-        break;
+        case FQSPI_FLASH_CMD_PP:
+        case FQSPI_FLASH_CMD_QPP:
+            pctrl->wr_cfg.wr_addr_sel = FQSPI_ADDR_SEL_3;
+            break;
+        case FQSPI_FLASH_CMD_4PP:
+        case FQSPI_FLASH_CMD_4QPP:
+            pctrl->wr_cfg.wr_addr_sel = FQSPI_ADDR_SEL_4;
+            break;
+        default:
+            ret |= FQSPI_NOT_SUPPORT;
+            return ret;
+            break;
     }
 
     /*write wr_cfg to Write config register 0x08 */
     FQspiWrCfgConfig(pctrl);
 
-    /* write alligned data into memory space */
-    for (loop = 0; loop < (len >> 2); loop++)
+    if (IS_ALIGNED(addr, FQSPI_ALIGNED_BYTE)) /* if copy src is aligned by 4 bytes */
     {
-        FQSPI_DAT_WRITE(pctrl->config.mem_start + addr + 4 * loop,
-                       *(u32 *)(buf + 4 * loop));
+        /* write alligned data into memory space */
+        for (loop = 0; loop < (len >> 2); loop++)
+        {
+            FQSPI_DAT_WRITE(addr + FQSPI_ALIGNED_BYTE * loop, *(u32 *)(buf + FQSPI_ALIGNED_BYTE * loop));
+        }
+        /* write not alligned data into memory space */
+        if (len & mask)
+        {
+            addr = addr + (len & ~mask);
+            memcpy(tmp, buf + (len & ~mask), len & mask);
+            FQSPI_DAT_WRITE(addr, *(u32 *)(tmp));
+        }
     }
-
-    /* write not alligned data into memory space */
-    if (len & mask)
+    else
     {
-        addr = addr + (len & ~mask);
-        memcpy(tmp, buf + (len & ~mask), len & mask);
-        FQSPI_DAT_WRITE(pctrl->config.mem_start + addr, *(u32 *)(tmp));
-    }
+        aligned_bit = (addr & mask);
+        addr = addr - aligned_bit;
+        reg_val = FQSPI_READ_REG32(addr, 0);
+        
+        for (loop = 0; loop < (FQSPI_ALIGNED_BYTE-aligned_bit); loop++)
+        {
+            val = (val << 8) | (buf[loop]);
+            reg_val &= (~(0xff << (loop * 8)));
+        }
+        
+        reg_val |= val;
+        reg_val = __builtin_bswap32(reg_val);
+        FQSPI_DAT_WRITE(addr, reg_val);
 
+        buf = buf + loop;
+        len = len - loop;
+        addr = addr + FQSPI_ALIGNED_BYTE;
+
+        FQSPI_DEBUG("addr=%p, buf=%p, len=%d, value=%#x\r\n", addr, buf, len, *(u32 *)(buf));
+
+        for (loop = 0; loop < (len >> 2); loop++)
+        {
+            FQSPI_DAT_WRITE(addr + FQSPI_ALIGNED_BYTE * loop, *(u32 *)(buf + FQSPI_ALIGNED_BYTE * loop));
+        }
+
+        if(!IS_ALIGNED(len, FQSPI_ALIGNED_BYTE))
+        {
+            buf = buf + FQSPI_ALIGNED_BYTE * loop;
+            len = len - FQSPI_ALIGNED_BYTE * loop;
+            addr = addr + FQSPI_ALIGNED_BYTE * loop;
+            memcpy(tmp, buf, len );
+            FQSPI_DAT_WRITE(addr, *(u32 *)(tmp));
+        }
+    }
+    
     /* flush buffer data to Flash */
-    FQspiWriteFlush(pctrl);
+    FQspiWriteFlush(base_addr);
 
-    ret |= FQspiFlashWaitForCmd(pctrl);
+    ret = FQspiFlashWaitForCmd(pctrl);
 
     return ret;
 }
+
+/**
+ * @name: FQspiFlashPortReadData
+ * @msg:  read flash data use register port
+ * @param {FQspiCtrl} *pctrl, instance of FQSPI controller
+ * @param {u8} cmd, command to read flash，see the Flash manual for details
+ * @param {u32} chip_addr, The start address of the chip to read
+ * @param {u8} *buf, read buffer
+ * @param {size_t} len, read length
+ * @return {FError} err code information, FQSPI_SUCCESS indicates success，others indicates failed
+ */
+FError FQspiFlashPortReadData(FQspiCtrl *pctrl, u8 cmd, u32 chip_addr, u8 *buf, size_t len)
+{
+    FASSERT(pctrl && buf);
+    if (FT_COMPONENT_IS_READY != pctrl->is_ready)
+    {
+        FQSPI_ERROR("Nor flash not ready !!!");
+        return FQSPI_NOT_READY;
+    }
+
+    FError ret = FQSPI_SUCCESS;    
+    u32 addr = chip_addr + pctrl->config.channel * pctrl->flash_size;
+    uintptr base_addr = pctrl->config.base_addr;
+
+    FQspiXIPModeSet(base_addr, FQSPI_XIP_EXIT);
+
+    memset(&pctrl->cmd_def, 0, sizeof(pctrl->cmd_def));
+    pctrl->cmd_def.cmd = cmd;
+    pctrl->cmd_def.wait = FQSPI_WAIT_ENABLE;
+    pctrl->cmd_def.through = 0;
+    pctrl->cmd_def.cs = pctrl->config.channel;
+    pctrl->cmd_def.transfer = FQSPI_TRANSFER_1_1_1;
+    pctrl->cmd_def.cmd_addr = FQSPI_CMD_ADDR_ENABLE;
+    pctrl->cmd_def.latency = FQSPI_CMD_LATENCY_DISABLE;
+    pctrl->cmd_def.data_transfer = FQSPI_CMD_DATA_ENABLE;
+    pctrl->cmd_def.addr_sel = FQSPI_ADDR_SEL_3;
+    pctrl->cmd_def.dummy = 0;
+    pctrl->cmd_def.p_buffer = FQSPI_USE_BUFFER_ENABLE;
+    pctrl->cmd_def.rw_num = (len - 1);
+    pctrl->cmd_def.sck_sel = FQSPI_SCK_DIV_128;
+
+    ret = FQspiCommandPortConfig(pctrl);
+    if(ret != FT_SUCCESS)
+    {
+        FQSPI_ERROR("FQspiFlashPortReadData FQspiCommandPortConfig failed!");
+        return ret;
+    }
+
+    /* write addr port register */
+    FQspiAddrPortConfig(base_addr, addr);
+
+    FQspiCommandPortSend(base_addr);
+
+    FQspiGetLdPortData(base_addr, buf, len);
+
+    /* wait SR1V bit0 WIP is ready, not device busy */
+    ret = FQspiFlashWaitForCmd(pctrl);
+    
+    return ret;
+}
+
+/**
+ * @name: FQspiFlashPortWriteData
+ * @msg:  write flash data use register port
+ * @param {FQspiCtrl} *pctrl, instance of FQSPI controller
+ * @param {u8} cmd, command to write flash，see the Flash manual for details
+ * @param {u32} chip_addr, The start address of the chip to write
+ * @param {u8} *buf, write buffer
+ * @param {size_t} len, write length
+ * @return {FError} err code information, FQSPI_SUCCESS indicates success，others indicates failed
+ */
+FError FQspiFlashPortWriteData(FQspiCtrl *pctrl, u8 cmd, u32 chip_addr, u8 *buf, size_t len)
+{
+    FASSERT(pctrl && buf);
+    FASSERT(len <= FQSPI_CMD_PORT_CMD_RW_MAX);
+    
+    if (FT_COMPONENT_IS_READY != pctrl->is_ready)
+    {
+        FQSPI_ERROR("Nor flash not ready !!!");
+        return FQSPI_NOT_READY;
+    }
+
+    FError ret = FQSPI_SUCCESS;
+    u32 addr = chip_addr + pctrl->config.channel * pctrl->flash_size;
+    uintptr base_addr = pctrl->config.base_addr;
+
+    /* Flash write enable */
+    FQspiFlashEnableWrite(pctrl);
+
+    memset(&pctrl->cmd_def, 0, sizeof(pctrl->cmd_def));
+    pctrl->cmd_def.cmd = cmd;
+    pctrl->cmd_def.wait = FQSPI_WAIT_ENABLE;
+    pctrl->cmd_def.through = 0;
+    pctrl->cmd_def.cs = pctrl->config.channel;
+    pctrl->cmd_def.transfer = FQSPI_TRANSFER_1_1_1;
+    pctrl->cmd_def.cmd_addr = FQSPI_CMD_ADDR_ENABLE;
+    pctrl->cmd_def.latency = FQSPI_CMD_LATENCY_DISABLE;
+    pctrl->cmd_def.data_transfer = FQSPI_CMD_DATA_ENABLE;
+    pctrl->cmd_def.addr_sel = FQSPI_ADDR_SEL_3;
+    pctrl->cmd_def.dummy = 0;
+    pctrl->cmd_def.p_buffer = FQSPI_USE_BUFFER_DISABLE;
+    pctrl->cmd_def.rw_num = (len - 1);
+    pctrl->cmd_def.sck_sel = FQSPI_SCK_DIV_128;
+
+    /*write cmd_reg to Command port register 0x10 */
+    ret = FQspiCommandPortConfig(pctrl);
+    if(ret != FT_SUCCESS)
+    {
+        FQSPI_ERROR("FQspiFlashPortWriteData FQspiCommandPortConfig failed!");
+        return ret;
+    }
+
+    /* write addr port register */
+    FQspiAddrPortConfig(base_addr, addr);
+
+    FQspiSetLdPortData(base_addr, buf, len);
+
+     /* wait SR1V bit0 WIP is ready, not device busy */
+    ret = FQspiFlashWaitForCmd(pctrl);
+    
+    return ret;
+}
+
 
 /**
  * @name: FQspiFlashErase
@@ -516,16 +697,17 @@ FError FQspiFlashErase(FQspiCtrl *pctrl, u8 command, u32 offset)
     if (FT_COMPONENT_IS_READY != pctrl->is_ready)
     {
         FQSPI_ERROR("Nor flash not ready !!!");
-        ret |= FQSPI_NOT_READY;
-        return ret;
+        return FQSPI_NOT_READY;
     }
+
+    uintptr base_addr = pctrl->config.base_addr;
 
     /* Flash write enable */
     FQspiFlashEnableWrite(pctrl);
 
     memset(&pctrl->cmd_def, 0, sizeof(pctrl->cmd_def));
     pctrl->cmd_def.cmd = command;
-    pctrl->cmd_def.cs = FQSPI_CS_0;
+    pctrl->cmd_def.cs = pctrl->config.channel;
     pctrl->cmd_def.sck_sel = FQSPI_SCK_DIV_128;
 
     switch (command)
@@ -561,25 +743,28 @@ FError FQspiFlashErase(FQspiCtrl *pctrl, u8 command, u32 offset)
         pctrl->cmd_def.addr_sel = FQSPI_ADDR_SEL_3;
         break;
     case FQSPI_FLASH_CMD_4BE:
-        pctrl->cmd_def.addr_sel = FQSPI_ADDR_SEL_4;
+        pctrl->cmd_def.addr_sel = FQSPI_ADDR_SEL_3;
         break;
     default:
-        ret |= FQSPI_NOT_SUPPORT;
-        return ret;
-        break;
+        return FQSPI_NOT_SUPPORT;
     }
 
     /*write cmd_reg to Command port register 0x10 */
-    FQspiCommandPortConfig(pctrl);
+    ret = FQspiCommandPortConfig(pctrl);
+    if(ret != FT_SUCCESS)
+    {
+        FQSPI_ERROR("FQspiFlashErase FQspiCommandPortConfig failed!");
+        return ret;
+    }
 
     /* set addr port register, specify addr transfer */
-    FQspiAddrPortConfig(pctrl, offset);
+    FQspiAddrPortConfig(base_addr, offset);
 
     /*write value to low bit port register 0x1c, make command valid */
-    FQspiCommandPortSend(pctrl);
+    FQspiCommandPortSend(base_addr);
 
     /* wait command perform end */
-    ret |= FQspiFlashWaitForCmd(pctrl);
+    ret = FQspiFlashWaitForCmd(pctrl);
 
     return ret;
 }
@@ -599,23 +784,28 @@ FError FQspiFlashEnableWrite(FQspiCtrl *pctrl)
     if (FT_COMPONENT_IS_READY != pctrl->is_ready)
     {
         FQSPI_ERROR("Nor flash not ready !!!");
-        ret |= FQSPI_NOT_READY;
-        return ret;
+        return FQSPI_NOT_READY;
     }
+    uintptr base_addr = pctrl->config.base_addr;
 
     memset(&pctrl->cmd_def, 0, sizeof(pctrl->cmd_def));
     pctrl->cmd_def.cmd = FQSPI_FLASH_CMD_WREN;
-    pctrl->cmd_def.cs = FQSPI_CS_0;
+    pctrl->cmd_def.cs = pctrl->config.channel;
     pctrl->cmd_def.sck_sel = FQSPI_SCK_DIV_128;
 
     /*write cmd_reg to Command port register 0x10 */
-    FQspiCommandPortConfig(pctrl);
+    ret = FQspiCommandPortConfig(pctrl);
+    if(ret != FT_SUCCESS)
+    {
+        FQSPI_ERROR("FQspiFlashEnableWrite FQspiCommandPortConfig failed!");
+        return ret;
+    }
 
     /*write value to low bit port register 0x1c, make command valid */
-    FQspiCommandPortSend(pctrl);
+    FQspiCommandPortSend(base_addr);
 
     /* wait SR1V bit0 WIP is ready, not device busy */
-    FQspiFlashWaitForCmd(pctrl);
+    ret = FQspiFlashWaitForCmd(pctrl);
 
     return ret;
 }
@@ -633,20 +823,25 @@ FError FQspiFlashDisableWrite(FQspiCtrl *pctrl)
     if (FT_COMPONENT_IS_READY != pctrl->is_ready)
     {
         FQSPI_ERROR("Nor flash not ready !!!");
-        ret |= FQSPI_NOT_READY;
-        return ret;
+        return FQSPI_NOT_READY;
     }
+    uintptr base_addr = pctrl->config.base_addr;
 
     memset(&pctrl->cmd_def, 0, sizeof(pctrl->cmd_def));
     pctrl->cmd_def.cmd = FQSPI_FLASH_CMD_WRDI;
-    pctrl->cmd_def.cs = FQSPI_CS_0;
+    pctrl->cmd_def.cs = pctrl->config.channel;
     pctrl->cmd_def.sck_sel = FQSPI_SCK_DIV_128;
 
     /*write cmd_reg to Command port register 0x10 */
-    FQspiCommandPortConfig(pctrl);
+    ret = FQspiCommandPortConfig(pctrl);
+    if(ret != FT_SUCCESS)
+    {
+        FQSPI_ERROR("FQspiFlashDisableWrite FQspiCommandPortConfig failed!");
+        return ret;
+    }
 
-     /*write value to low bit port register 0x1c, make command valid */
-    FQspiCommandPortSend(pctrl);
+    /*write value to low bit port register 0x1c, make command valid */
+    FQspiCommandPortSend(base_addr);
     
     return ret;                         
 }
@@ -669,13 +864,14 @@ FError FQspiFlashWriteReg(FQspiCtrl *pctrl, u8 command, const u8 *buf, size_t le
     if (FT_COMPONENT_IS_READY != pctrl->is_ready)
     {
         FQSPI_ERROR("Nor flash not ready !!!");
-        ret |= FQSPI_NOT_READY;
-        return ret;
+        return FQSPI_NOT_READY;
     }
+
+    uintptr base_addr = pctrl->config.base_addr;
 
     memset(&pctrl->cmd_def, 0, sizeof(pctrl->cmd_def));
     pctrl->cmd_def.cmd = command;
-    pctrl->cmd_def.cs = FQSPI_CS_0;
+    pctrl->cmd_def.cs = pctrl->config.channel;
     pctrl->cmd_def.data_transfer = FQSPI_CMD_DATA_ENABLE;
     pctrl->cmd_def.p_buffer = FQSPI_USE_BUFFER_ENABLE;
     pctrl->cmd_def.sck_sel = FQSPI_SCK_DIV_128;
@@ -683,8 +879,7 @@ FError FQspiFlashWriteReg(FQspiCtrl *pctrl, u8 command, const u8 *buf, size_t le
     if (len > 4)
     {
         FQSPI_ERROR("data length exceed. commad 0x%lx, len:%d \n", command, len);
-        ret |= FQSPI_INVAL_PARAM;
-        return ret;
+        return FQSPI_INVAL_PARAM;
     }
     else if ((len > 0) && (buf!=NULL))
     {
@@ -695,18 +890,18 @@ FError FQspiFlashWriteReg(FQspiCtrl *pctrl, u8 command, const u8 *buf, size_t le
         FQspiCommandPortConfig(pctrl);
 
         /* set ld port data(buf) and make command valid */
-        ret |= FQspiSetLdPortData(pctrl, buf, len);
+        FQspiSetLdPortData(base_addr, buf, len);
     }
     else
     {
         /*write cmd_reg to Command port register 0x10 */
         FQspiCommandPortConfig(pctrl);
         
-        FQspiCommandPortSend(pctrl);
+        FQspiCommandPortSend(base_addr);
     }
 
     /* wait SR1V bit0 WIP is ready, not device busy */
-    FQspiFlashWaitForCmd(pctrl);
+    ret = FQspiFlashWaitForCmd(pctrl);
 
     return ret;
 }
@@ -724,6 +919,8 @@ FError FQspiFlashWaitForCmd(FQspiCtrl *pctrl)
     FError ret = FQSPI_SUCCESS;
     u8 sr1 = 0;
 
+    uintptr base_addr = pctrl->config.base_addr;
+
     ret = FQspiFlashSpecialInstruction(pctrl, FQSPI_FLASH_CMD_RDSR1, &sr1, sizeof(sr1));
     if (FQSPI_SUCCESS != ret)
     {
@@ -736,13 +933,7 @@ FError FQspiFlashWaitForCmd(FQspiCtrl *pctrl)
         timeout--;
         /* read value from low bit port register 0x1c, 
         Read Status Register 1 is related to SR1V WIP field (bit0) */
-        ret = FQspiGetLdPortData(pctrl, &sr1, 1);
-        
-        if (FQSPI_SUCCESS != ret)
-        {
-            FQSPI_ERROR("failed to get sr1 data, result 0x%x\r\n", ret);
-            return ret;
-        }
+        FQspiGetLdPortData(base_addr, &sr1, 1);
         
         if (!timeout)
         {

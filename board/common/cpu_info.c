@@ -24,11 +24,13 @@
 #include "cpu_info.h"
 #include "ft_error_code.h"
 #include "parameters.h"
+#include "f_printk.h"
 
 FError GetCpuId(u32 *cpu_id_p)
 {
     u32 affinity = GetAffinity();
     FError ret = ERR_SUCCESS ;
+
     switch (affinity & 0xfff)
     {
 #ifdef CORE0_AFF

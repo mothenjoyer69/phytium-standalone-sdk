@@ -85,7 +85,7 @@ bool sfud_read_sfdp(sfud_flash *flash) {
     if (read_sfdp_header(flash) && read_basic_header(flash, &basic_header)) {
         return read_basic_table(flash, &basic_header);
     } else {
-        SFUD_INFO("Warning: Read SFDP parameter header information failed. The %s is not support JEDEC SFDP.", flash->name);
+        SFUD_WARN("Warning: Read SFDP parameter header information failed. The %s is not support JEDEC SFDP.", flash->name);
         return false;
     }
 }
@@ -368,6 +368,7 @@ size_t sfud_sfdp_get_suitable_eraser(const sfud_flash *flash, uint32_t addr, siz
     if (addr % flash->sfdp.eraser[SMALLEST_ERASER_INDEX].size) {
         return SMALLEST_ERASER_INDEX;
     }
+    
     /* Find the suitable eraser.
      * The largest size eraser is at the end of eraser table.
      * In order to decrease erase command counts, so the find process is from the end of eraser table. */

@@ -35,7 +35,7 @@ extern "C"
 #include "ft_types.h"
 #include "ft_assert.h"
 #include "fpl011_hw.h"
-
+#include "sdkconfig.h"
 /************************** Constant Definitions *****************************/
 
 /**************************** Type Definitions *******************************/
@@ -115,6 +115,7 @@ typedef struct
     u32 base_address;
     u32 ref_clock_hz;
     u32 irq_num;
+    u32 baudrate;
 } FPl011Config;
 
 typedef struct
@@ -130,8 +131,7 @@ typedef struct
 {
     FPl011Config config; /* Configuration data structure  */
     u32 is_ready;       /* Device is ininitialized and ready*/
-    u32 baudrate;
-
+    
     FPl011Buffer send_buffer;
     FPl011Buffer receive_buffer;
 
@@ -146,7 +146,6 @@ typedef struct
 
 /* FPl011_uart_sinit.c */
 const FPl011Config *FPl011LookupConfig(u32 instance_id);
-
 /* FPl011_uart.c */
 FError FPl011CfgInitialize(FPl011 *uart_p, FPl011Config *config);
 void FPl011BlockSend(FPl011 *uart_p, u8 *byte_p, u32 length);

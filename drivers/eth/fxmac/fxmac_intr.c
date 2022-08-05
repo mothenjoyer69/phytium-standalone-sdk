@@ -23,7 +23,7 @@
 
 #include "fxmac.h"
 #include "fxmac_hw.h"
-#include "f_printk.h"
+#include "ft_assert.h"
 
 /************************** Constant Definitions *****************************/
 
@@ -34,6 +34,7 @@
 /************************** Function Prototypes ******************************/
 
 /************************** Variable Definitions *****************************/
+
 
 /**
  * @name: FXmacSetHandler
@@ -47,7 +48,7 @@
  * @param call_back_ref is the upper layer callback reference passed back when
  *        when the callback function is invoked.
  *
- * @return {*}
+ * @return {FError} FT_SUCCESS set is ok
  */
 FError FXmacSetHandler(FXmac *instance_p, u32 handler_type,
                        void *func_pointer, void *call_back_ref)
@@ -56,23 +57,29 @@ FError FXmacSetHandler(FXmac *instance_p, u32 handler_type,
     FASSERT(instance_p != NULL);
     FASSERT(func_pointer != NULL);
     FASSERT(instance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
+    status = (FError)(FT_SUCCESS);
 
     switch (handler_type)
     {
     case FXMAC_HANDLER_DMASEND:
-        status = (FError)(FT_SUCCESS);
         instance_p->send_irq_handler = ((FXmacIrqHandler)(void *)func_pointer);
         instance_p->send_args = call_back_ref;
         break;
     case FXMAC_HANDLER_DMARECV:
-        status = (FError)(FT_SUCCESS);
         instance_p->recv_irq_handler = ((FXmacIrqHandler)(void *)func_pointer);
         instance_p->recv_args = call_back_ref;
         break;
     case FXMAC_HANDLER_ERROR:
-        status = (FError)(FT_SUCCESS);
         instance_p->error_irq_handler = ((FXmacErrorIrqHandler)(void *)func_pointer);
         instance_p->error_args = call_back_ref;
+        break;
+    case FXMAC_HANDLER_LINKCHANGE:
+        instance_p->link_change_handler = ((FXmacIrqHandler)(void *)func_pointer);
+        instance_p->link_change_args = call_back_ref;
+        break;
+    case FXMAC_HANDLER_RESTART:
+        instance_p->restart_handler = ((FXmacIrqHandler)(void *)func_pointer);
+        instance_p->restart_args = call_back_ref;
         break;
     default:
         status = (FError)(FXMAC_ERR_INVALID_PARAM);
@@ -81,12 +88,14 @@ FError FXmacSetHandler(FXmac *instance_p, u32 handler_type,
     return status;
 }
 
+
 /**
  * @name: FXmacIntrHandler
- * @msg:  
+ * @msg:  中断处理函数
  * @param {s32} vector is interrrupt num
  * @param {void} *args is a arguments variables
  * @return {*}
+ * @note 目前中断只支持单queue的情况
  */
 void FXmacIntrHandler(s32 vector, void *args)
 {
@@ -124,8 +133,13 @@ void FXmacIntrHandler(s32 vector, void *args)
                                  FXMAC_TXSR_OFFSET,
                                  ((u32)FXMAC_TXSR_TXCOMPL_MASK |
                                   (u32)FXMAC_TXSR_USEDREAD_MASK));
-                instance_p->send_irq_handler(instance_p->send_args);
-
+                
+                if (instance_p->send_irq_handler)
+                {
+                    /* code */
+                    instance_p->send_irq_handler(instance_p->send_args);
+                }
+                
                 /* add */
                 FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_ISR_OFFSET, FXMAC_IXR_TXCOMPL_MASK);
             }
@@ -137,7 +151,10 @@ void FXmacIntrHandler(s32 vector, void *args)
                 /* Clear TX status register */
                 reg_temp = FXMAC_READREG32(instance_p->config.base_address, FXMAC_TXSR_OFFSET);
                 FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_TXSR_OFFSET, reg_temp);
-                instance_p->error_irq_handler(instance_p->error_args, FXMAC_SEND, reg_temp);
+                if(instance_p->error_irq_handler)
+                {
+                    instance_p->error_irq_handler(instance_p->error_args, FXMAC_SEND, reg_temp);
+                }
                 /* add */
                 FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_ISR_OFFSET, FXMAC_IXR_TX_ERR_MASK);                              
             }
@@ -147,13 +164,20 @@ void FXmacIntrHandler(s32 vector, void *args)
             {
                 /* add */
                 FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_ISR_OFFSET, FXMAC_IXR_TXUSED_MASK);
-
+                
+                if(instance_p->restart_handler)
+                {
+                    instance_p->restart_handler(instance_p->restart_args);
+                }
             }
 
             /* link chaged */
             if ((reg_isr & FXMAC_IXR_LINKCHANGE_MASK) != 0x00000000U)
             {
-                /* add */
+                if (instance_p->link_change_handler)
+                {
+                    instance_p->link_change_handler(instance_p->link_change_args);
+                }
                 FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_ISR_OFFSET, FXMAC_IXR_LINKCHANGE_MASK);
             }
         }
@@ -326,6 +350,7 @@ void FXmacIntrHandler(s32 vector, void *args)
     }
 
 }
+
 
 /**
  * @name: FXmacQueueIrqDisable

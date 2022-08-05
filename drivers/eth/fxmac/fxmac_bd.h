@@ -34,208 +34,217 @@ extern "C"
 
 
 /**
- * @name: FXmacBdRead
+ * @name: FXMAC_BD_READ
  * @msg: Read the given Buffer Descriptor word.
  * @param  bd_ptr is the base address of the BD to read
  * @param  offset is the word offset to be read
  * @return The 32-bit value of the field
  */
-#define FXmacBdRead(bd_ptr, offset) \
+#define FXMAC_BD_READ(bd_ptr, offset) \
     (*(u32 *)((uintptr)((void *)(bd_ptr)) + (u32)(offset)))
 
+
 /**
- * @name: FXmacBdWrite
+ * @name: FXMAC_BD_WRITE
  * @msg:  Write the given Buffer Descriptor word.
  * @param    bd_ptr is the base address of the BD to write
  * @param    Offset is the word offset to be written
  * @param    data is the 32-bit value to write to the field 
  * @return {*}
  */
-#define FXmacBdWrite(bd_ptr, Offset, data) \
+#define FXMAC_BD_WRITE(bd_ptr, Offset, data) \
     (*(u32 *)((uintptr)(void *)(bd_ptr) + (u32)(Offset)) = (u32)(data))
 
 
 /**
- * @name: FXmacBdSetStatus
+ * @name: FXMAC_BD_SET_STATUS
  * @msg:  Set the BD's Status field (word 1).
  * @param  bd_ptr is the BD pointer to operate on
  * @param  data  is the value to write to BD's status field.
  */
-#define FXmacBdSetStatus(bd_ptr, data)           \
-    FXmacBdWrite((bd_ptr), FXMAC_BD_STAT_OFFSET, \
-                 FXmacBdRead((bd_ptr), FXMAC_BD_STAT_OFFSET) | (data))
+#define FXMAC_BD_SET_STATUS(bd_ptr, data)           \
+    FXMAC_BD_WRITE((bd_ptr), FXMAC_BD_STAT_OFFSET, \
+                 FXMAC_BD_READ((bd_ptr), FXMAC_BD_STAT_OFFSET) | (data))
 
 
 /**
- * @name: FXmacBdIsRxNew
+ * @name: FXMAC_BD_IS_RX_NEW
  * @msg: Determine the new bit of the receive BD.
  * @param  bd_ptr is the BD pointer to operate on
  */
-#define FXmacBdIsRxNew(bd_ptr)                      \
-    ((FXmacBdRead((bd_ptr), FXMAC_BD_ADDR_OFFSET) & \
+#define FXMAC_BD_IS_RX_NEW(bd_ptr)                      \
+    ((FXMAC_BD_READ((bd_ptr), FXMAC_BD_ADDR_OFFSET) & \
       FXMAC_RXBUF_NEW_MASK) != 0U                   \
          ? TRUE                                     \
          : FALSE)
 
+
 /**
- * @name: FXmacBdIsTxWrap
+ * @name: FXMAC_BD_IS_TX_WRAP
  * @msg:  Determine the wrap bit of the transmit BD which indicates end of the
  * BD list.
  * @param  bd_ptr is the BD pointer to operate on
  */
-#define FXmacBdIsTxWrap(bd_ptr)                     \
-    ((FXmacBdRead((bd_ptr), FXMAC_BD_STAT_OFFSET) & \
+#define FXMAC_BD_IS_TX_WRAP(bd_ptr)                     \
+    ((FXMAC_BD_READ((bd_ptr), FXMAC_BD_STAT_OFFSET) & \
       FXMAC_TXBUF_WRAP_MASK) != 0U                        \
          ? TRUE                                           \
          : FALSE)
 
+
 /**
- * @name: FXmacBdIsRxWrap
+ * @name: FXMAC_BD_IS_RX_WRAP
  * @msg:  Determine the wrap bit of the receive BD which indicates end of the
  * BD list.
  * @param:  bd_ptr is the BD pointer to operate on
  */
-#define FXmacBdIsRxWrap(bd_ptr)                     \
-    ((FXmacBdRead((bd_ptr), FXMAC_BD_ADDR_OFFSET) & \
+#define FXMAC_BD_IS_RX_WRAP(bd_ptr)                     \
+    ((FXMAC_BD_READ((bd_ptr), FXMAC_BD_ADDR_OFFSET) & \
       FXMAC_RXBUF_WRAP_MASK) != 0U                        \
          ? TRUE                                           \
          : FALSE)
 
+
+
 /**
- * @name: FXmacBdSetaddressTx
+ * @name: FXMAC_BD_SET_ADDRESS_TX
  * @msg:  Set the BD's address field (word 0).
  * @param:  bd_ptr is the BD pointer to operate on
  * @param:  addr  is the value to write to BD's status field.
  */
 #if defined(__aarch64__) || defined(__arch64__)
-#define FXmacBdSetaddressTx(bd_ptr, addr)           \
-    FXmacBdWrite((bd_ptr), FXMAC_BD_ADDR_OFFSET,    \
+#define FXMAC_BD_SET_ADDRESS_TX(bd_ptr, addr)           \
+    FXMAC_BD_WRITE((bd_ptr), FXMAC_BD_ADDR_OFFSET,    \
                  (u32)((addr)&ULONG64_LO_MASK));          \
-    FXmacBdWrite((bd_ptr), FXMAC_BD_ADDR_HI_OFFSET, \
+    FXMAC_BD_WRITE((bd_ptr), FXMAC_BD_ADDR_HI_OFFSET, \
                  (u32)(((addr)&ULONG64_HI_MASK) >> 32U));
 #else
-#define FXmacBdSetaddressTx(bd_ptr, addr) \
-    FXmacBdWrite((bd_ptr), FXMAC_BD_ADDR_OFFSET, (u32)(addr))
+#define FXMAC_BD_SET_ADDRESS_TX(bd_ptr, addr) \
+    FXMAC_BD_WRITE((bd_ptr), FXMAC_BD_ADDR_OFFSET, (u32)(addr))
 #endif
 
 
 /**
- * @name: FXmacBdSetaddressRx
+ * @name: FXMAC_BD_SET_ADDRESS_RX
  * @msg: Set the BD's address field (word 0).
  * @param:  bd_ptr is the BD pointer to operate on
  * @param:  addr  is the value to write to BD's status field.
  * @return {*}
  */
 #ifdef __aarch64__
-#define FXmacBdSetaddressRx(bd_ptr, addr)                        \
-    FXmacBdWrite((bd_ptr), FXMAC_BD_ADDR_OFFSET,                 \
-                 ((FXmacBdRead((bd_ptr), FXMAC_BD_ADDR_OFFSET) & \
+#define FXMAC_BD_SET_ADDRESS_RX(bd_ptr, addr)                        \
+    FXMAC_BD_WRITE((bd_ptr), FXMAC_BD_ADDR_OFFSET,                 \
+                 ((FXMAC_BD_READ((bd_ptr), FXMAC_BD_ADDR_OFFSET) & \
                    ~FXMAC_RXBUF_ADD_MASK) |                            \
                   ((u32)((addr)&ULONG64_LO_MASK))));                   \
-    FXmacBdWrite((bd_ptr), FXMAC_BD_ADDR_HI_OFFSET,              \
+    FXMAC_BD_WRITE((bd_ptr), FXMAC_BD_ADDR_HI_OFFSET,              \
                  (u32)(((addr)&ULONG64_HI_MASK) >> 32U));
 #else
-#define FXmacBdSetaddressRx(bd_ptr, addr)                        \
-    FXmacBdWrite((bd_ptr), FXMAC_BD_ADDR_OFFSET,                 \
-                 ((FXmacBdRead((bd_ptr), FXMAC_BD_ADDR_OFFSET) & \
+#define FXMAC_BD_SET_ADDRESS_RX(bd_ptr, addr)                        \
+    FXMAC_BD_WRITE((bd_ptr), FXMAC_BD_ADDR_OFFSET,                 \
+                 ((FXMAC_BD_READ((bd_ptr), FXMAC_BD_ADDR_OFFSET) & \
                    ~FXMAC_RXBUF_ADD_MASK) |                            \
                   (u32)(addr)))
 #endif
 
 
 /**
- * @name: FXmacBdSetLength
+ * @name: FXMAC_BD_SET_LENGTH
  * @msg:   Set transfer length in bytes for the given BD. The length must be set each
  * time a BD is submitted to hardware.
  * @param: bd_ptr is the BD pointer to operate on
  * @param: len_bytes is the number of bytes to transfer.
  * @return {*}
  */
-#define FXmacBdSetLength(bd_ptr, len_bytes)                      \
-    FXmacBdWrite((bd_ptr), FXMAC_BD_STAT_OFFSET,                 \
-                 ((FXmacBdRead((bd_ptr), FXMAC_BD_STAT_OFFSET) & \
+#define FXMAC_BD_SET_LENGTH(bd_ptr, len_bytes)                      \
+    FXMAC_BD_WRITE((bd_ptr), FXMAC_BD_STAT_OFFSET,                 \
+                 ((FXMAC_BD_READ((bd_ptr), FXMAC_BD_STAT_OFFSET) & \
                    ~FXMAC_TXBUF_LEN_MASK) |                            \
                   (len_bytes)))
 
 
 /**
- * @name: FXmacBdGetLength
+ * @name: FXMAC_BD_GET_LENGTH
  * @msg:  For Tx channels, the returned value is the same as that written with
- * FXmacBdSetLength(). For Rx channels, the returned value is the size of the received packet.
+ * FXMAC_BD_SET_LENGTH(). For Rx channels, the returned value is the size of the received packet.
  * @param: bd_ptr is the BD pointer to operate on
  * @return {*}
  */
-#define FXmacBdGetLength(bd_ptr)                   \
-    (FXmacBdRead((bd_ptr), FXMAC_BD_STAT_OFFSET) & \
+#define FXMAC_BD_GET_LENGTH(bd_ptr)                   \
+    (FXMAC_BD_READ((bd_ptr), FXMAC_BD_STAT_OFFSET) & \
      FXMAC_RXBUF_LEN_MASK)
 
 
 /**
- * @name: FXmacGetRxFrameSize
+ * @name: FXMAC_GET_RX_FRAME_SIZE
  * @msg:  The returned value is the size of the received packet.
  * This API supports jumbo frame sizes if enabled.
  * @param  instance_p is the pointer to xmac instance
  * @param  bd_ptr is the BD pointer to operate on
  *
  * @return Length field processed by hardware or set by
- *         FXmacBdSetLength().
+ *         FXMAC_BD_SET_LENGTH().
  */
-#define FXmacGetRxFrameSize(instance_p, bd_ptr)                   \
-    (FXmacBdRead((bd_ptr), FXMAC_BD_STAT_OFFSET) &            \
-    (instance_p)->RxBufMask)
+
+#define FXMAC_BD_JUMBO_LENGTH_MASK 
+
+#define FXMAC_GET_RX_FRAME_SIZE(instance_p, bd_ptr)                   \
+    (FXMAC_BD_READ((bd_ptr), FXMAC_BD_STAT_OFFSET) &            \
+    0x00003FFFU)
+
 
 
 /**
- * @name: FXmacBdClearTxUsed
+ * @name: FXMAC_BD_CLEAR_TX_USED
  * @msg:  Software clears this bit to enable the buffer to be read by the hardware.
  * Hardware sets this bit for the first buffer of a frame once it has been
  * successfully transmitted. This macro clears this bit of transmit BD.
  * @param:  bd_ptr is the BD pointer to operate on
  * @return {*}
  */
-#define FXmacBdClearTxUsed(bd_ptr)                              \
-    (FXmacBdWrite((bd_ptr), FXMAC_BD_STAT_OFFSET,               \
-                  FXmacBdRead((bd_ptr), FXMAC_BD_STAT_OFFSET) & \
+#define FXMAC_BD_CLEAR_TX_USED(bd_ptr)                              \
+    (FXMAC_BD_WRITE((bd_ptr), FXMAC_BD_STAT_OFFSET,               \
+                  FXMAC_BD_READ((bd_ptr), FXMAC_BD_STAT_OFFSET) & \
                       (~FXMAC_TXBUF_USED_MASK)))
 
-#define FXmacBdSetCRC(bd_ptr)                                   \
-    (FXmacBdWrite((bd_ptr), FXMAC_BD_STAT_OFFSET,               \
-                  FXmacBdRead((bd_ptr), FXMAC_BD_STAT_OFFSET) & \
+#define FXMAC_BD_SET_CRC(bd_ptr)                                   \
+    (FXMAC_BD_WRITE((bd_ptr), FXMAC_BD_STAT_OFFSET,               \
+                  FXMAC_BD_READ((bd_ptr), FXMAC_BD_STAT_OFFSET) & \
                       (~FXMAC_TXBUF_NOCRC_MASK)))
 
 
 /**
- * @name: FXmacBdSetLast
+ * @name: FXMAC_BD_SET_LAST
  * @msg:  Tell the DMA engine that the given transmit BD marks the end of the current
  * packet to be processed.
  * @param  bd_ptr is the BD pointer to operate on
  * @return {*}
  */
-#define FXmacBdSetLast(bd_ptr)                                  \
-    (FXmacBdWrite((bd_ptr), FXMAC_BD_STAT_OFFSET,               \
-                  FXmacBdRead((bd_ptr), FXMAC_BD_STAT_OFFSET) | \
+#define FXMAC_BD_SET_LAST(bd_ptr)                                  \
+    (FXMAC_BD_WRITE((bd_ptr), FXMAC_BD_STAT_OFFSET,               \
+                  FXMAC_BD_READ((bd_ptr), FXMAC_BD_STAT_OFFSET) | \
                       FXMAC_TXBUF_LAST_MASK))
 
 
 /**
- * @name: FXmacBdClearLast
+ * @name: FXMAC_BD_CLEAR_LAST
  * @msg:  Tell the DMA engine that the current packet does not end with the given
  * BD.
  * @param  bd_ptr is the BD pointer to operate on
  * @return {*}
  */
-#define FXmacBdClearLast(bd_ptr)                                 \
-    (FXmacBdWrite((bd_ptr), FXMAC_BD_STAT_OFFSET,             \
-    FXmacBdRead((bd_ptr), FXMAC_BD_STAT_OFFSET) &             \
+#define FXMAC_BD_CLEAR_LAST(bd_ptr)                                 \
+    (FXMAC_BD_WRITE((bd_ptr), FXMAC_BD_STAT_OFFSET,             \
+    FXMAC_BD_READ((bd_ptr), FXMAC_BD_STAT_OFFSET) &             \
     ~FXMAC_TXBUF_LAST_MASK))
 
 /**
- * @name: FXmacBdClear
+ * @name: FXMAC_BD_CLEAR
  * @msg:  Zero out BD fields
  * @param  bd_ptr is the BD pointer to operate on
  * @return {*}
  */
-#define FXmacBdClear(bd_ptr)                                  \
+#define FXMAC_BD_CLEAR(bd_ptr)                                  \
     memset((bd_ptr), 0, sizeof(FXmacBd))
 
     /************************** Constant Definitions *****************************/

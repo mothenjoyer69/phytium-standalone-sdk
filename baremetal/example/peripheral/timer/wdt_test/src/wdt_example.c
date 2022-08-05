@@ -23,11 +23,14 @@
 
 #include <stdio.h>
 #include <string.h>
-#include <generic_timer.h>
+#include "generic_timer.h"
 #include "ft_assert.h"
 #include "parameters.h"
+#include "interrupt.h"
+#include "cpu_info.h"
 #include "fwdt.h"
 #include "fwdt_hw.h"
+#include "fsleep.h"
 
 static FWdtCtrl wdt_ctrl;
 
@@ -40,7 +43,7 @@ static FWdtCtrl wdt_ctrl;
  */
 void FWdtHandler(s32 vector, void *param)
 {
-    FASSERT(param != NULL);  
+    FASSERT(param != NULL);
 #if defined(CONFIG_WDT_FRESH)
     FWdtRefresh((FWdtCtrl *)param);
     u32 seconds = GenericTimerRead() / GenericTimerFrequecy();
@@ -56,10 +59,8 @@ void FWdtHandler(s32 vector, void *param)
  */
 u32 FWdtInit(u32 wdt_id)
 {
-    FASSERT(wdt_id < WDT_INSTANCE_NUM);
+    FASSERT(wdt_id < FWDT_INSTANCE_NUM);
     u32 ret = FWDT_SUCCESS;
-
-    GenericTimerStart();
 
     memset(&wdt_ctrl, 0, sizeof(wdt_ctrl));
 
@@ -74,7 +75,7 @@ u32 FWdtInit(u32 wdt_id)
     } 
     else
     {
-        printf("wdt init successed\n");
+        printf("wdt init success\n");
     }
     return ret;
 }
@@ -115,8 +116,18 @@ u32 FWdtReadVersion(void)
  */
 void FWdtSetTimeoutTest(u32 timeout)
 {
+    u32 cpu_id;
+    GetCpuId(&cpu_id);
+    printf("cpu_id is %d \r\n",cpu_id);
+    InterruptSetTargetCpus(wdt_ctrl.config.irq_num, cpu_id);
+    
     /* interrupt init */
-    FWdtSetupInterrupt(&wdt_ctrl, FWdtHandler);
+    FWdtConfig *pconfig = &(wdt_ctrl.config);
+
+    /* interrupt init */
+    InterruptSetPriority(pconfig->irq_num, pconfig->irq_prority);
+    InterruptInstall(pconfig->irq_num, FWdtHandler, (void *)&wdt_ctrl, pconfig->instance_name);
+    InterruptUmask(pconfig->irq_num);
     
     FWdtSetTimeout(&wdt_ctrl, timeout);
 
@@ -131,7 +142,6 @@ void FWdtSetTimeoutTest(u32 timeout)
 void FWdtStartTest(void)
 {
     FWdtStart(&wdt_ctrl);
-    return;
 }
 
 /**
@@ -143,7 +153,6 @@ void FWdtStartTest(void)
 void FWdtStopTest(void)
 {
     FWdtStop(&wdt_ctrl);
-    return;
 }
 
 /**
@@ -155,7 +164,6 @@ void FWdtStopTest(void)
 void FWdtDeinitTest(void)
 {
     FWdtDeInitialize(&wdt_ctrl);
-    return;
 }
 
 /**
@@ -166,11 +174,11 @@ void FWdtDeinitTest(void)
  */
 void FWdtDebug(void)
 {
-    printf("wcs = %#x\n", FWdtReadWCS(wdt_ctrl.config.control_base_addr));
-    printf("wor = %#x\n", FWdtReadWOR(wdt_ctrl.config.control_base_addr));
-    printf("wcvh = %#x\n", FWdtReadWCVH(wdt_ctrl.config.control_base_addr));
-    printf("wcvl = %#x\n", FWdtReadWCVL(wdt_ctrl.config.control_base_addr));
-
+    uintptr base_addr = wdt_ctrl.config.control_base_addr;
+    printf("wcs = %#x\n", FWdtReadWCS(base_addr));
+    printf("wor = %#x\n", FWdtReadWOR(base_addr));
+    printf("wcvh = %#x\n", FWdtReadWCVH(base_addr));
+    printf("wcvl = %#x\n", FWdtReadWCVL(base_addr));
 }
 
 

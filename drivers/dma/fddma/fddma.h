@@ -158,7 +158,9 @@ void FDdmaRegisterChanEvtHandler(FDdmaChan *const dma_chan,
                                  FDdmaChanEvtHandler handler, 
                                  void *handler_arg);
 /* DDMA控制器寄存器自检测试 */
-void FDdmaSelfTest(uintptr base_addr);
+void FDdmaDumpRegisters(uintptr base_addr);
+
+void FDdmaDumpChanRegisters(uintptr base_addr, FDdmaChanIndex chan);
 
 #ifdef __cplusplus
 }

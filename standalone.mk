@@ -45,19 +45,24 @@ ifdef CONFIG_TARGET_F2000_4
 	INC_DIR += $(CUR_DIR)/board/ft2004
 endif
 
-ifdef CONFIG_TARGET_E2000Q
-	SRC_DIR += $(CUR_DIR)/board/e2000q
-	INC_DIR += $(CUR_DIR)/board/e2000q
-endif
+ifdef CONFIG_TARGET_E2000
+	SRC_DIR += $(CUR_DIR)/board/e2000
+	INC_DIR += $(CUR_DIR)/board/e2000	
 
-ifdef CONFIG_TARGET_E2000D
-	SRC_DIR += $(CUR_DIR)/board/e2000d
-	INC_DIR += $(CUR_DIR)/board/e2000d
-endif
+	ifdef CONFIG_TARGET_E2000Q
+		SRC_DIR += $(CUR_DIR)/board/e2000/q
+		INC_DIR += $(CUR_DIR)/board/e2000/q
+	endif
 
-ifdef CONFIG_TARGET_E2000S
-	SRC_DIR += $(CUR_DIR)/board/e2000s
-	INC_DIR += $(CUR_DIR)/board/e2000s
+	ifdef CONFIG_TARGET_E2000D
+		SRC_DIR += $(CUR_DIR)/board/e2000/d
+		INC_DIR += $(CUR_DIR)/board/e2000/d
+	endif
+
+	ifdef CONFIG_TARGET_E2000S
+		SRC_DIR += $(CUR_DIR)/board/e2000/s
+		INC_DIR += $(CUR_DIR)/board/e2000/s
+	endif
 endif
 
 ifdef CONFIG_TARGET_D2000
@@ -78,8 +83,14 @@ ifdef CONFIG_ENABLE_TIMER_TACHO
 	INC_DIR += $(CUR_DIR)/drivers/timer/ftimer_tacho
 endif
 
+# mio
+ifdef CONFIG_ENABLE_MIO
+	SRC_DIR += $(CUR_DIR)/drivers/mio/fmio
+	INC_DIR += $(CUR_DIR)/drivers/mio/fmio
+endif
+
 # qspi
-ifdef CONFIG_USE_NOR_QSPI
+ifdef CONFIG_USE_QSPI
 	SRC_DIR += $(CUR_DIR)/drivers/qspi/fqspi
 	INC_DIR += $(CUR_DIR)/drivers/qspi/fqspi
 endif #CONFIG_USE_NOR_QSPI
@@ -180,7 +191,9 @@ endif
 #nand
 ifdef CONFIG_ENABLE_FNAND
 	SRC_DIR += $(CUR_DIR)/drivers/nand/fnand
+	SRC_DIR += $(CUR_DIR)/drivers/nand/fnand/manufacturer
 	INC_DIR += $(CUR_DIR)/drivers/nand/fnand
+	INC_DIR += $(CUR_DIR)/drivers/nand/fnand/manufacturer
 endif
 
 

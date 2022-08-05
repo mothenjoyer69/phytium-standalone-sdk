@@ -40,6 +40,10 @@
 #define FPCIE_INTX_DEBUG_E(format, ...) FT_DEBUG_PRINT_E(FPCIE_INTX_DEBUG_TAG, format, ##__VA_ARGS__)
 
 /************************** Constant Definitions *****************************/
+#define INTA 0
+#define INTB 1
+#define INTC 2
+#define INTD 3
 
 /**************************** Type Definitions *******************************/
 
@@ -59,48 +63,50 @@
  * @return {FError}
  */
 FError FPcieIntxRegiterIrqHandler(FPcie *instance_p,
-                                u32 bus,
-                                u32 device,
-                                u32 function,
+                                u32 bdf,
                                 FPcieIntxFun *intx_fun_p)
 {
-    u32 bdf ;
+	int i;
     u8 interrupt_pin, interrupt_line;
     u8 header_type;
     FASSERT(instance_p != NULL);
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
 
-
-    /* 通过ecm 直接访问 控制寄存器 */
-    bdf = FPCIE_BDF(bus,device,function) ;
+    /* 通过ecm 直接访问 控制寄存器 */	
     FPcieEcamReadConfig8bit(instance_p->config.ecam,bdf,FPCIE_HEADER_TYPE_REG,&header_type) ;
     
-    if(header_type == 0) /* 检查header_type是否为 type0*/
+    if(header_type == 0)
     {
-        
+		for(i = 0;i < instance_p->scaned_bdf_count;i++)
+		{
+			if(instance_p->scaned_bdf_array[i] == (s32)bdf){
+				break;			//获取到i的值，直接跳出循环
+			}
+		}
+	
         /* 读出 Interrupt Pin*/
         FPcieEcamReadConfig8bit(instance_p->config.ecam,bdf,FPCIE_INTERRUPT_PIN_REG,&interrupt_pin) ;
         switch(interrupt_pin)
         {
             case 0x1: /* INTA# */
                 interrupt_line = instance_p->config.inta_irq_num ;
-                instance_p->inta_fun = *intx_fun_p;
-                instance_p->inta_fun.bdf  = bdf;
+                instance_p->inta_fun[i] = *intx_fun_p;	//中断函数，写入的是pcie instance的成员，一个pcie rc只有一个中断处理函数？
+                instance_p->inta_fun[i].bdf  = bdf;	//一个中断函数对应一个bdf号
             break ;
             case 0x2: /* INTB# */
                 interrupt_line = instance_p->config.intb_irq_num ;
-                instance_p->intb_fun = *intx_fun_p;
-                instance_p->intb_fun.bdf  = bdf;
+                instance_p->intb_fun[i] = *intx_fun_p;
+                instance_p->intb_fun[i].bdf  = bdf;
             break ;
             case 0x3: /* INTC# */
                 interrupt_line = instance_p->config.intc_irq_num ;
-                instance_p->intc_fun = *intx_fun_p;
-                instance_p->intc_fun.bdf  = bdf;
+                instance_p->intc_fun[i] = *intx_fun_p;
+                instance_p->intc_fun[i].bdf  = bdf;
             break ;
             case 0x4: /* INTD# */
                 interrupt_line = instance_p->config.intd_irq_num ;
-                instance_p->intd_fun = *intx_fun_p;
-                instance_p->intd_fun.bdf  = bdf;
+                instance_p->intd_fun[i] = *intx_fun_p;
+                instance_p->intd_fun[i].bdf  = bdf;
             break ;
             default:
             FPCIE_INTX_DEBUG_E("Error interrupt pin") ;
@@ -119,15 +125,36 @@ FError FPcieIntxRegiterIrqHandler(FPcie *instance_p,
 }
 
 
-static void FPcieIntxCallback(FPcie *instance_p,FPcieIntxFun *fun_p)
+static void FPcieIntxCallback(FPcie *instance_p ,u8 INTx_NUM)
 {
+	int i;
     u16 status ;
     /* 读取对应bdf 的status  */
-    FPcieEcamReadConfig16bit(instance_p->config.ecam,fun_p->bdf,FPCIE_STATUS_REG,&status) ;
-    if(status & 0x8) /* check intrrupt status */
-    {
-        fun_p->IntxCallBack(fun_p->args) ;
-    }
+	for(i = 0; i < instance_p->scaned_bdf_count; i++)	//轮询所有扫描到的pcie节点的interrupt status
+	{
+		FPcieEcamReadConfig16bit(instance_p->config.ecam,instance_p->scaned_bdf_array[i] ,FPCIE_STATUS_REG,&status) ;
+		if(status & 0x8) /* check intrrupt status */
+	    {
+	    	switch(INTx_NUM){
+				case INTA:
+	    			instance_p->inta_fun[i].IntxCallBack(instance_p->inta_fun[i].args);
+					break;
+				case INTB:
+	    			instance_p->intb_fun[i].IntxCallBack(instance_p->intb_fun[i].args);
+					break;
+				case INTC:
+	    			instance_p->intc_fun[i].IntxCallBack(instance_p->intc_fun[i].args);
+					break;
+				case INTD:
+	    			instance_p->intd_fun[i].IntxCallBack(instance_p->intd_fun[i].args);
+					break;
+				default:
+					printf("%s: error intx num\n", __func__);
+					break;
+				
+	    	}
+	    }
+	}
 }
 
 
@@ -139,11 +166,6 @@ static void FPcieIntxIrqEoi(FPcie *instance_p,u32 intx_idx)
     u32 istatus = 0 ,imask = 0 ;
     int i ;
     status = FPCIE_READREG(instance_p->config.intx_peux_stat_address[0],0) + (FPCIE_READREG(instance_p->config.intx_peux_stat_address[1],0) << 12); 
-    // printf("irq status is %x \r\n",status) ;
-    // printf("0-value %p , 1-value %p \r\n",FPCIE_READREG(instance_p->config.intx_peux_stat_address[0],0) ,FPCIE_READREG(instance_p->config.intx_peux_stat_address[1],0) ) ;
-
-    // printf("0-pos %p , 1-pos %p \r\n",instance_p->config.intx_peux_stat_address[0],instance_p->config.intx_peux_stat_address[1]) ;
-
 
     imask = 1 << (3 - intx_idx);
     istatus = (1 << intx_idx) << 24;
@@ -151,7 +173,6 @@ static void FPcieIntxIrqEoi(FPcie *instance_p,u32 intx_idx)
     {
         if(imask & status)
         {
-            // printf("i is %d \r\n",i) ; 
             FPCIE_WRITEREG(instance_p->config.intx_control_eux_cx_address[i],0,istatus) ;
         }
     }
@@ -163,14 +184,13 @@ static void FPcieIntxIrqEoi(FPcie *instance_p,u32 intx_idx)
 
 }
 
-
 /**
  * @name: FPcieIntxIrqHandler
  * @msg:  Intx interrupt service function of pcie
  * @param {s32} vector is interrupt vector number
  * @param {void} *args is Pass in a pointer to be processed
  */
-void FPcieIntxIrqHandler(s32 vector, void *args)
+void FPcieIntxIrqHandler(s32 vector, void *args)		//中断响应函数
 {
     FPcie *instance_p = (FPcie *)args;
     FASSERT(instance_p != NULL);
@@ -178,20 +198,20 @@ void FPcieIntxIrqHandler(s32 vector, void *args)
 
     switch (vector)
     {
-    case FT_PCI_INTA_IRQ_NUM:
-        FPcieIntxCallback(instance_p,&instance_p->inta_fun) ;
+    case FT_PCI_INTA_IRQ_NUM:		//如果响应的是INTA中断，则调用pcie_obj中INTA的中断处理函数
+        FPcieIntxCallback(instance_p, INTA) ;
         FPcieIntxIrqEoi(instance_p,0) ;
         break;
     case FT_PCI_INTB_IRQ_NUM:
-        FPcieIntxCallback(instance_p,&instance_p->intb_fun) ;
+        FPcieIntxCallback(instance_p, INTA) ;
         FPcieIntxIrqEoi(instance_p,1) ;
         break;
     case FT_PCI_INTC_IRQ_NUM:
-        FPcieIntxCallback(instance_p,&instance_p->intc_fun) ;
+        FPcieIntxCallback(instance_p, INTA) ;
         FPcieIntxIrqEoi(instance_p,2) ;
         break;
     case FT_PCI_INTD_IRQ_NUM:
-        FPcieIntxCallback(instance_p,&instance_p->intd_fun) ;
+        FPcieIntxCallback(instance_p, INTA) ;
         FPcieIntxIrqEoi(instance_p,3) ;
         break;
     default:

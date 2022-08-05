@@ -12,7 +12,7 @@
 
 ><font size="1">描述开发平台准备，使用例程配置，构建和下载镜像的过程</font><br />
 
-- 本例程在FT2000/4和D2000上测试通过，您可以参考以下方法配置本例程所需要的硬件和软件环境
+- 本例程在FT2000-4/D2000/E2000D上测试通过，您可以参考以下方法配置本例程所需要的硬件和软件环境
 
 ### 2.1 硬件配置方法
 
@@ -20,13 +20,13 @@
 
 本例程支持的硬件平台包括
 
-- FT2000-4
-- D2000
+- FT2000-4/D2000/E2000D
 
 对应的配置项是，
 
 - CONFIG_TARGET_F2000_4
 - CONFIG_TARGET_D2000
+- CONFIG_TARGET_E2000D
 
 ### 2.2 SDK配置方法
 
@@ -51,9 +51,11 @@
     5. make load_d2000_aarch32  将预设32bit d2000 下的配置加载至工程中
     6. make load_ft2004_aarch64  将预设64bit ft2004 下的配置加载至工程中
     7. make load_ft2004_aarch32  将预设32bit ft2004 下的配置加载至工程中
-    8. make menuconfig   配置目录下的参数变量
-    9. make build_all    编译目录下的项目工程
-    10. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
+    8. make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
+    9. make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
+    10. make menuconfig   配置目录下的参数变量
+    11. make build_all    编译目录下的项目工程
+    12. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
 
 - 具体使用方法为：
     - 在当前目录下

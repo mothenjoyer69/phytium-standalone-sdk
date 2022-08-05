@@ -29,6 +29,7 @@
 #include "ft_error_code.h"
 #include "parameters.h"
 #include "kernel.h"
+#include "fcan_hw.h"
 
 typedef enum
 {
@@ -43,16 +44,16 @@ typedef enum
 #define FCAN_FAILURE        FT_MAKE_ERRCODE(ErrModBsp, ErrCan, 2)   /* failed */
 #define FCAN_INVAL_PARAM    FT_MAKE_ERRCODE(ErrModBsp, ErrCan, 3)  /* invalid parameters */
 
-#if FT_CAN_USE_CANFD == 1
+#if defined(CONFIG_FCAN_USE_CANFD)
 #define FCAN_DATA_LENGTH 64U
 #else
 #define FCAN_DATA_LENGTH 8U
 #endif
 
 /* CAN payload length and DLC definitions according to ISO 11898-1 */
-#define CAN_MAX_DLC 8
-#define CAN_MAX_DLEN 8
-#define CAN_MAX_CTL 3
+#define CAN_MAX_DLC     8
+#define CAN_MAX_DLEN    8
+#define CAN_MAX_CTL     3
 #define CAN_SFF_ID_BITS 11
 #define CAN_EFF_ID_BITS 29
 
@@ -67,12 +68,12 @@ typedef enum
 #define CAN_ERR_MASK 0x1FFFFFFFU /* omit EFF, RTR, ERR flags */
 
 /* Frame type */
-#define STANDARD_FRAME 0 /* standard frame */
-#define EXTEND_FRAME 1   /* extended frame */
+#define STANDARD_FRAME  0   /* standard frame */
+#define EXTEND_FRAME    1   /* extended frame */
 
 /* Bit timing calculate */
-#define CAN_CALC_MAX_ERROR 50 /* in one-tenth of a percent */
-#define CAN_CALC_SYNC_SEG 1
+#define CAN_CALC_MAX_ERROR  50 /* in one-tenth of a percent */
+#define CAN_CALC_SYNC_SEG   1
 
 /* can segment type */
 typedef enum
@@ -83,14 +84,14 @@ typedef enum
 } FCanSegmentType;
 
 /* Can error status bit mask */
-#define FCAN_BUS_ERROR_MASK 1
-#define FCAN_PASSIVE_ERROR_MASK 2
-#define FCAN_PASSIVE_WARNING_MASK 4
-#define FCAN_FIFO_RX_OVERFLOW_MASK 8
+#define FCAN_BUS_ERROR_MASK         1
+#define FCAN_PASSIVE_ERROR_MASK     2
+#define FCAN_PASSIVE_WARNING_MASK   4
+#define FCAN_FIFO_RX_OVERFLOW_MASK  8
 
 /* Can frame select */
-#define FCAN_STANDARD_FRAME 0
-#define FCAN_EXTENDARD_FRAME 1
+#define FCAN_STANDARD_FRAME     0
+#define FCAN_EXTENDARD_FRAME    1
 
 /* can baudrate */
 #define FCAN_BAUDRATE_50K    50000
@@ -99,6 +100,10 @@ typedef enum
 #define FCAN_BAUDRATE_250K   250000
 #define FCAN_BAUDRATE_500K   500000
 #define FCAN_BAUDRATE_1000K  1000000
+#define FCAN_BAUDRATE_2000K  2000000
+#define FCAN_BAUDRATE_3000K  3000000
+#define FCAN_BAUDRATE_4000K  4000000
+#define FCAN_BAUDRATE_5000K  5000000
 
 /*
  * defined bits for FCanFrame.flags
@@ -176,7 +181,7 @@ void FCanDeInitialize(FCanCtrl *instance_p);
 FError FCanCfgInitialize(FCanCtrl *instance_p, const FCanConfig *input_config_p);
 
 /* Set the fcan baudrate */
-FError FCanBaudrateSet(FCanCtrl *instance_p, u32 target_baudrate, 
+FError FCanBaudrateSet(FCanCtrl *instance_p, u32 target_baudrate, u32 target_sample_point,
                          FCanBaudrateConfig *baudrate_p, FCanSegmentType target_segment);
 
 /* interrupt handler for the driver */
@@ -205,12 +210,14 @@ void FCanDisable(FCanCtrl *instance_p);
 FError FCanErrorCntRead(FCanCtrl *instance_p, u32 *txerr, u32 *rxerr);
 
 /* Set the can mask and umask id */
-FError FCanIdMaskFilterSet(FCanCtrl *instance_p, u32 filter_index, 
-                                u32 frame_type, u32 id, u32 mask);
+FError FCanIdMaskFilterSet(FCanCtrl *instance_p, u32 filter_index, u32 id, u32 mask);
 
 /* Set the can id mask filter enable */
 void FCanIdMaskFilterEnable(FCanCtrl *instance_p);
 
 /* Set the can id mask filter disable */
 void FCanIdMaskFilterDisable(FCanCtrl *instance_p);
+
+void FCanDump(FCanCtrl *instance_p);
+
 #endif // !FT_CAN_H

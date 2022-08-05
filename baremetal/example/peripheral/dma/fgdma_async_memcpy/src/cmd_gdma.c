@@ -178,12 +178,12 @@ static int FGdmaCmdEntry(int argc, char *argv[])
         memset(src_buf, 0xaa, bytes);
         memcpy(src_buf, content, cp_len);
         memset(dst_buf, 0xff, bytes);
-        ret = FGdmaOpsMemCopy2D(chan_id, (u8 *)dst_buf, (u8 *)src_buf, 
+        ret = FGdmaOpsMemCopyMulBuf(chan_id, (u8 *)dst_buf, (u8 *)src_buf, 
                                 bytes, pre_buf_bytes);
     }
     else if (!strcmp(argv[1], "4dmemcpy"))
     {
-        fsize_t bytes = 64;
+        fsize_t bytes = 256;
         u32 chan_id = 0;
         u32 chan_num = 4;
         const char *content = "copy whatever u like";

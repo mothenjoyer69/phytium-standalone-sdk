@@ -28,17 +28,22 @@
 extern "C"
 {
 #endif
-    u32 FAdcInitTest(u32 adc_id);
-    u32 FAdcConfigTest(u8 channel, u8 convert_mode, u8 channel_mode,
-                       u32 convert_interval, u32 clk_div, u16 high_threshold, u16 low_threshold);
-    u32 FAdcChannelThresholdSetTest(u8 channel, u16 high_threshold, u16 low_threshold);
-    u32 FAdcReadTest(u8 channel);
-    void FAdcStartTest(void);
-    void FAdcStopTest(void);
-    void FAdcDeinitTest(void);
-    void FAdcDebug(u8 channel);
-    void FAdcInterruptInitTest(void);
-    void FAdcInterruptDeinitTest(void);
+
+#include "ft_types.h"
+#include "ft_error_code.h"
+
+FError FAdcInitTest(u32 adc_id);
+FError FAdcConfigTest(u32 channel, u8 convert_mode, u8 channel_mode,
+                    u32 convert_interval, u32 clk_div, u16 high_threshold, u16 low_threshold);
+FError FAdcChannelThresholdSetTest(u32 channel, u16 high_threshold, u16 low_threshold);
+FError FAdcReadTest(u32 channel);
+void FAdcStartTest(void);
+void FAdcStopTest(void);
+void FAdcDeinitTest(void);
+void FAdcDebug(u32 channel);
+void FAdcInterruptInitTest(void);
+void FAdcInterruptDeinitTest(void);
+
 
 #ifdef __cplusplus
 }

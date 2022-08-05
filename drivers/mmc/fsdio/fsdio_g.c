@@ -48,8 +48,8 @@ const FSdioConfig FSDIO_CONFIG_TBL[FSDIO_HOST_INSTANCE_NUM] =
         .base_addr    = FSDIO_HOST_0_BASE_ADDR,
         .irq_num      = FSDIO_HOST_0_IRQ_NUM,
         .trans_mode   = FSDIO_IDMA_TRANS_MODE,
-        .speed        = FSDIO_SD_25MHZ_SPEED,
-        .voltage      = FSDIO_SD_3_3V_VOLTAGE
+        .voltage      = FSDIO_SD_3_3V_VOLTAGE,
+        .non_removable  = FALSE
     },
 
     [FSDIO_HOST_INSTANCE_1] = 
@@ -58,8 +58,8 @@ const FSdioConfig FSDIO_CONFIG_TBL[FSDIO_HOST_INSTANCE_NUM] =
         .base_addr   = FSDIO_HOST_1_BASE_ADDR,
         .irq_num     = FSDIO_HOST_1_IRQ_NUM,
         .trans_mode  = FSDIO_IDMA_TRANS_MODE,
-        .speed       = FSDIO_SD_25MHZ_SPEED,
-        .voltage     = FSDIO_SD_3_3V_VOLTAGE
+        .voltage     = FSDIO_SD_3_3V_VOLTAGE,
+        .non_removable  = FALSE
     }
 };
 

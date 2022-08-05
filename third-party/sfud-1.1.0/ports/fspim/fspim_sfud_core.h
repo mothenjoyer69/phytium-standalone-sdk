@@ -33,7 +33,6 @@
 #include "ft_debug.h"
 #include "fspim.h"
 #include "fpinctrl.h"
-#include "fgpio.h"
 
 #define FSPIM0_SFUD_NAME "FSPIM0"
 #define FSPIM1_SFUD_NAME "FSPIM1"

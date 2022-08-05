@@ -247,9 +247,9 @@ void FSpimSetCpha(uintptr base_addr, u32 cpha_mode)
 
     reg_val &= ~FSPIM_CTRL_R0_SCPHA_MASK; /* clear bits */
     if (FSPIM_CPHA_1_EDGE == cpha_mode)
-        reg_val |= FSPIM_CTRL_R0_SCPHA(FSPIM_SCPHA_SWITCH_DATA_BEG);
-    else if (FSPIM_CPHA_2_EDGE == cpha_mode)
         reg_val |= FSPIM_CTRL_R0_SCPHA(FSPIM_SCPHA_SWITCH_DATA_MID);
+    else if (FSPIM_CPHA_2_EDGE == cpha_mode)
+        reg_val |= FSPIM_CTRL_R0_SCPHA(FSPIM_SCPHA_SWITCH_DATA_BEG);
     else
         FASSERT(0);
 

@@ -117,6 +117,9 @@ extern "C"
 #define FSDIO_CLK_SAMPLE_SET(x)  SET_REG32_BITS((x), 23, 16)
 #define FSDIO_CLK_DRV_SET(x)     SET_REG32_BITS((x), 15, 8)
 #define FSDIO_CLK_DIVIDER_SET(x) SET_REG32_BITS((x), 7, 0) /* 分频系数 =  2 * bit[7:0] */
+#define FSDIO_CLK_DIV(samp, drv, div) FSDIO_CLK_SAMPLE_SET(samp) | \
+                                      FSDIO_CLK_DRV_SET(drv) | \
+                                      FSDIO_CLK_DIVIDER_SET(div)
 
 /** @name FSDIO_CLKENA_OFFSET Register
  */
@@ -159,7 +162,12 @@ extern "C"
 #define FSDIO_INT_EBE_BIT BIT(15)     /* RW End-bit error (read)/Write no CRC (EBE) */
 #define FSDIO_INT_SDIO_BIT BIT(16)    /* RW SDIO interrupt for card */
 
-#define FSDIO_INT_ALL GENMASK(16, 0)
+#define FSDIO_INT_ALL_BITS GENMASK(16, 0)
+#define FSDIO_INTS_CMD_MASK (FSDIO_INT_RE_BIT | FSDIO_INT_CMD_BIT | FSDIO_INT_RCRC_BIT | \
+				            FSDIO_INT_RTO_BIT | FSDIO_INT_HTO_BIT | FSDIO_INT_HLE_BIT)
+
+#define FSDIO_INTS_DATA_MASK (FSDIO_INT_DTO_BIT | FSDIO_INT_DCRC_BIT | FSDIO_INT_DRTO_BIT | \
+				             FSDIO_INT_SBE_BCI_BIT)
 
 /** @name FSDIO_CMD_OFFSET Register
  */
@@ -217,11 +225,9 @@ enum
 #define FSDIO_FIFOTH_RX_WMARK_MASK GENMASK(27, 16)  /* 当接收数据给卡时FIFO的阈值 */
 #define FSDIO_FIFOTH_TX_WMARK_MASK GENMASK(11, 0)   /* 当发送数据给卡时FIFO的阈值 */
 
-#define FSDIO_PIO_RX_WMARK      511U
-#define FSDIO_PIO_TX_WMARK      512U
+#define FSDIO_RX_WMARK      0x7U
+#define FSDIO_TX_WMARK      0x100U
 
-#define FSDIO_DMA_RX_WMARK      127U
-#define FSDIO_DMA_TX_WMARK      128U
 /*
     trans_size: Burst size of multiple transaction;
     rx_wmark: FIFO threshold watermark level when receiving data to card.
@@ -275,6 +281,7 @@ enum
 #define FSDIO_DMAC_STATUS_NIS BIT(8) /* RW 正常中断汇总 */
 #define FSDIO_DMAC_STATUS_AIS BIT(9) /* RW 异常中断汇总 */
 #define FSDIO_DMAC_STATUS_EB_GET(reg_val) GET_REG32_BITS((reg_val), 12, 10)
+#define FSDIO_DMAC_STATUS_ALL_BITS  GENMASK(9, 0)
 
 #define FSDIO_DMAC_STATUS_EB_TX    0b001
 #define FSDIO_DMAC_STATUS_EB_RX    0b010
@@ -290,12 +297,24 @@ enum
 #define FSDIO_DMAC_INT_ENA_AIS BIT(9)           /* RW 异常中断汇总使能 */
 #define FSDIO_DMAC_INT_ENA_ALL GENMASK(9, 0)
 
+#define FSDIO_DMAC_INTS_MASK    (FSDIO_DMAC_INT_ENA_FBE | FSDIO_DMAC_INT_ENA_DU | \
+				                 FSDIO_DMAC_INT_ENA_NIS | FSDIO_DMAC_INT_ENA_AIS)
+
 /** @name FSDIO_CARD_THRCTL_OFFSET Register
  */
 #define FSDIO_CARD_THRCTL_CARDRD BIT(0)   /* RW 读卡threshold使能 */
 #define FSDIO_CARD_THRCTL_BUSY_CLR BIT(1) /* RW busy清中断 */
 #define FSDIO_CARD_THRCTL_CARDWR BIT(2)   /* RO 写卡threshold使能 */
-#define FSDIO_CARD_THRCTL_THRESHOLD_GET(reg_val) GET_REG32_BITS((reg_val), 28, 16) /* 读卡 Threshold */
+enum
+{
+    FSDIO_FIFO_DEPTH_8 = 23,
+    FSDIO_FIFO_DEPTH_16 = 24,
+    FSDIO_FIFO_DEPTH_32 = 25,
+    FSDIO_FIFO_DEPTH_64 = 26,
+    FSDIO_FIFO_DEPTH_128 = 27
+};
+
+#define FSDIO_CARD_THRCTL_THRESHOLD(n) BIT(n) /* 读卡 Threshold */
 
 /** @name FSDIO_UHS_REG_EXT_OFFSET Register
  */
@@ -333,6 +352,7 @@ enum
 #define FSDIO_DELAY_US (5)
 #define FSDIO_400_KHZ (400000UL)
 #define FSDIO_25_MHZ (25000000UL)
+#define FSDIO_MAX_FIFO_CNT (0x800U)
 
 /************************** Variable Definitions *****************************/
 
@@ -340,18 +360,21 @@ enum
 #define FSDIO_READ_REG(addr, reg_off)           FtIn32((addr) + (u32)(reg_off))
 #define FSDIO_WRITE_REG(addr, reg_off, reg_val) FtOut32((addr) + (u32)(reg_off), (u32)(reg_val))
 #define FSDIO_CLR_BIT(addr, reg_off, bits)      FtClearBit32((addr) + (u32)(reg_off), bits)
+#define FSDIO_SET_BIT(addr, reg_off, bits)      FtSetBit32((addr) + (u32)(reg_off), bits)
 
 /************************** Function Prototypes ******************************/
+FError FSdioSendPrivateCmd(uintptr base_addr, u32 cmd, u32 arg);
+FError FSdioResetCtrl(uintptr base_addr, u32 reset_bits);
 
 /*****************************************************************************/
 /**
- * @name: FSdioSetClockEnable
+ * @name: FSdioSetClock
  * @msg: Enable/Disable controller clock
  * @return {NONE}
  * @param {uintptr} base_addr, base address of SDIO controller
  * @param {boolean} enable, TRUE: enable clock
  */
-static inline void FSdioSetClockEnable(uintptr base_addr, boolean enable)
+static inline void FSdioSetClock(uintptr base_addr, boolean enable)
 {
     u32 reg_val = FSDIO_READ_REG(base_addr, FSDIO_CLKENA_OFFSET);
     if (enable)
@@ -361,18 +384,34 @@ static inline void FSdioSetClockEnable(uintptr base_addr, boolean enable)
     FSDIO_WRITE_REG(base_addr, FSDIO_CLKENA_OFFSET, reg_val);    
 }
 
-/**
- * @name: FSdioStartCmd
- * @msg: Set command content and arguments
- * @return {NONE}
- * @param {uintptr} base_addr, base address of SDIO controller
- * @param {u32} cmd, command content
- * @param {u32} cmd_arg, command arguments
- */
-static inline void FSdioStartCmd(uintptr base_addr, u32 cmd, u32 cmd_arg)
+static inline void FSdioSetPower(uintptr base_addr, boolean enable)
 {
-    FSDIO_WRITE_REG(base_addr, FSDIO_CMD_ARG_OFFSET, cmd_arg);
-    FSDIO_WRITE_REG(base_addr, FSDIO_CMD_OFFSET, cmd);
+    u32 reg_val = FSDIO_READ_REG(base_addr, FSDIO_PWREN_OFFSET);
+    if (enable)
+        reg_val |= FSDIO_PWREN_ENABLE;
+    else
+        reg_val &= ~FSDIO_PWREN_ENABLE;
+    FSDIO_WRITE_REG(base_addr, FSDIO_PWREN_OFFSET, reg_val);
+}
+
+static inline void FSdioSetExtClock(uintptr base_addr, boolean enable)
+{
+    u32 reg_val = FSDIO_READ_REG(base_addr, FSDIO_UHS_REG_EXT_OFFSET);
+    if (enable)
+        reg_val |= FSDIO_UHS_EXT_CLK_ENA;
+    else
+        reg_val &= ~FSDIO_UHS_EXT_CLK_ENA;
+    FSDIO_WRITE_REG(base_addr, FSDIO_UHS_REG_EXT_OFFSET, reg_val);
+}
+
+static inline void FSdioSetVoltage1_8V(uintptr base_addr, boolean v1_8)
+{
+    u32 reg_val = FSDIO_READ_REG(base_addr, FSDIO_UHS_REG_OFFSET);
+    if (v1_8)
+        reg_val |= FSDIO_UHS_REG_VOLT_180;
+    else
+        reg_val &= ~FSDIO_UHS_REG_VOLT_180; /* 3.3v */
+    FSDIO_WRITE_REG(base_addr, FSDIO_UHS_REG_OFFSET, reg_val);
 }
 
 /**
@@ -525,50 +564,6 @@ static inline u32 FSdioGetBusWidth(uintptr base_addr)
     }
 
     return bus_width;
-}
-
-/**
- * @name: FSdioResetCtrl
- * @msg: Reset fifo/DMA in cntrl register
- * @return {FError} FSDIO_SUCCESS if reset success
- * @param {uintptr} base_addr, base address of SDIO controller
- * @param {u32} reset_bits, bits to be reset
- */
-static inline void FSdioResetCtrl(uintptr base_addr, const u32 reset_bits)
-{
-    u32 reg_val = 0;
-    int delay = 5000;
-
-    reg_val = FSDIO_READ_REG(base_addr, FSDIO_CNTRL_OFFSET);
-    reg_val |= reset_bits;
-    FSDIO_WRITE_REG(base_addr, FSDIO_CNTRL_OFFSET, reg_val);
-    while (delay-- > 0)
-        ;
-    reg_val &= ~reset_bits;
-    FSDIO_WRITE_REG(base_addr, FSDIO_CNTRL_OFFSET, reg_val);
-
-    return;
-}
-
-/**
- * @name: FSdioResetCard
- * @msg: Reset for card
- * @return {None}
- * @param {uintptr} base_addr, base address of SDIO controller
- */
-static inline void FSdioResetCard(uintptr base_addr)
-{
-    u32 reg_val = FSDIO_READ_REG(base_addr, FSDIO_CARD_RESET_OFFSET);
-    int delay = 5000;
-    
-    reg_val &= ~FSDIO_CARD_RESET_ENABLE; /* = 0 reset */
-    FSDIO_WRITE_REG(base_addr, FSDIO_CARD_RESET_OFFSET, reg_val);
-    while (delay-- > 0)
-        ;
-    reg_val |= FSDIO_CARD_RESET_ENABLE; /* = 1 run */
-    FSDIO_WRITE_REG(base_addr, FSDIO_CARD_RESET_OFFSET, reg_val);
-
-    return;
 }
 
 /**

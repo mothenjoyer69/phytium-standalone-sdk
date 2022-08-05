@@ -230,7 +230,7 @@ DRESULT disk_read (
 
 	if (0 != FUsbMscRwBlk512(usb_disk, sector, count, FUSB_DIR_DATA_IN, io_buf))
 	{
-		FUSB_ERROR("read sd sector [%d-%d] failed: 0x%x", sector, sector + count);
+		FUSB_ERROR("read usb sector [%d-%d] failed: 0x%x", sector, sector + count);
 		status = RES_ERROR;
 	}
 
@@ -258,7 +258,7 @@ DRESULT disk_write (
 
 	if (0 != FUsbMscRwBlk512(usb_disk, sector, count, FUSB_DIR_DATA_OUT, (u8 *)io_buf))
 	{
-		FUSB_ERROR("write sd sector [%d-%d] failed !!!", sector, sector + count);
+		FUSB_ERROR("write usb sector [%d-%d] failed !!!", sector, sector + count);
 		status = RES_ERROR;
 	}
 	

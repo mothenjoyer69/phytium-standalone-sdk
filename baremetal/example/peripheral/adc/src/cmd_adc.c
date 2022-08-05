@@ -63,8 +63,8 @@ static void FAdcCmdUsage(void)
 static int FAdcCmdEntry(int argc, char *argv[])
 {
     int ret = 0;
-    u8 adc_id = 0;
-    u8 channel= 0;
+    u32 adc_id = 0;
+    u32 channel= 0;
     u8 convert_mode = 0;
     u8 channel_mode = 0;
     u32 convert_interval = 0;
@@ -82,7 +82,7 @@ static int FAdcCmdEntry(int argc, char *argv[])
     {
         if (argc >= 3)
         {
-            adc_id = (u8)simple_strtoul(argv[2], NULL, 10);            
+            adc_id = (u32)simple_strtoul(argv[2], NULL, 10);            
         }
         else
         {
@@ -94,7 +94,7 @@ static int FAdcCmdEntry(int argc, char *argv[])
     {
         if (argc >= 9)
         {
-            channel = (u16)simple_strtoul(argv[2], NULL, 10);
+            channel = (u32)simple_strtoul(argv[2], NULL, 10);
             convert_mode = (u8)simple_strtoul(argv[3], NULL, 10);
             channel_mode = (u8)simple_strtoul(argv[4], NULL, 10); 
             convert_interval = (u32)simple_strtoul(argv[5], NULL, 10);     
@@ -104,13 +104,13 @@ static int FAdcCmdEntry(int argc, char *argv[])
         }
         else
         {
-            channel = 1;
+            channel = 0;
             convert_mode = 0;
             channel_mode = 0;
             convert_interval = 10;
             clk_div = 8;
-            high_threshold = 800;
-            low_threshold = 10;
+            high_threshold = 0x3ff;
+            low_threshold = 0;
         }
         ret = FAdcConfigTest(channel, convert_mode, channel_mode,
                              convert_interval, clk_div, high_threshold, low_threshold);
@@ -119,15 +119,15 @@ static int FAdcCmdEntry(int argc, char *argv[])
     {
         if (argc >= 5)
         {
-            channel = (u16)simple_strtoul(argv[2], NULL, 10);
+            channel = (u32)simple_strtoul(argv[2], NULL, 10);
             high_threshold = (u16)simple_strtoul(argv[3], NULL, 10); 
             low_threshold = (u16)simple_strtoul(argv[4], NULL, 10);     
         }
         else
         {
             channel = 0;
-            high_threshold = 800;
-            low_threshold = 10;
+            high_threshold = 0x3ff;
+            low_threshold = 0;
         }
         ret = FAdcChannelThresholdSetTest(channel, high_threshold, low_threshold);
     }
@@ -135,7 +135,7 @@ static int FAdcCmdEntry(int argc, char *argv[])
     {
         if (argc >= 3)
         {
-            channel = (u8)simple_strtoul(argv[2], NULL, 10);            
+            channel = (u32)simple_strtoul(argv[2], NULL, 10);            
         }
         else
         {
@@ -155,7 +155,7 @@ static int FAdcCmdEntry(int argc, char *argv[])
     {
         if (argc >= 3)
         {
-            channel = (u8)simple_strtoul(argv[2], NULL, 10);            
+            channel = (u32)simple_strtoul(argv[2], NULL, 10);            
         }
         else
         {

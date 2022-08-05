@@ -36,6 +36,13 @@ extern "C"
 #include "ft_assert.h"
 #include "parameters.h"
 
+#define FPWM_SUCCESS          FT_SUCCESS  
+#define FPWM_ERR_INVAL_PARM   FT_MAKE_ERRCODE(ErrModBsp, ErrBspPwm, 1)
+#define FPWM_ERR_NOT_READY    FT_MAKE_ERRCODE(ErrModBsp, ErrBspPwm, 2)
+#define FPWM_ERR_TIMEOUT      FT_MAKE_ERRCODE(ErrModBsp, ErrBspPwm, 3)
+#define FPWM_ERR_NOT_SUPPORT  FT_MAKE_ERRCODE(ErrModBsp, ErrBspPwm, 4)
+#define FPWM_ERR_CMD_FAILED   FT_MAKE_ERRCODE(ErrModBsp, ErrBspPwm, 5)
+
 typedef enum
 {
     FPWM_INTR_EVENT_COUNTER = 0,    /**< Handler type for counter interrupt */
@@ -105,40 +112,39 @@ typedef enum
 /* db out mode */
 typedef enum
 {
-	FPWM_DB_OUT_MODE_BYPASS = 0b00,
-	FPWM_DB_OUT_MODE_FORBID_RISE = 0b01,
-	FPWM_DB_OUT_MODE_FORBID_FALL = 0b10,
-	FPWM_DB_OUT_MODE_ENABLE = 0b11,
+	FPWM_DB_OUT_MODE_BYPASS = 0b00, /* by pass */
+	FPWM_DB_OUT_MODE_FORBID_RISE = 0b01,/* forbid rise delay */
+	FPWM_DB_OUT_MODE_FORBID_FALL = 0b10,/* forbid fall delay */
+	FPWM_DB_OUT_MODE_ENABLE = 0b11,/* enable rise and fall delay */
 	FPWM_DB_OUT_MODE_NUM
 } FPwmDbOutMode;
 
-/* db in mode */
+/* db input source select, channel 0 or 1 */
 typedef enum
 {
-	FPWM_DB_IN_MODE_PWM0 = 0,
-	FPWM_DB_IN_MODE_PWM1 = 1,
+	FPWM_DB_IN_MODE_PWM0 = 0,/* db input source choose pwm0 */
+	FPWM_DB_IN_MODE_PWM1 = 1,/* db input source choose pwm1 */
 	FPWM_DB_IN_MODE_NUM
 } FPwmDbInMode;
 
 typedef struct 
 {
-	FPwmDbPolarity db_polarity_sel;
-	FPwmDbOutMode db_out_mode;
-	FPwmDbInMode db_in_mode;
-	u16 db_fall_cycle;
-	u16 db_rise_cycle;
+	FPwmDbPolarity db_polarity_sel;/* db polarity select*/
+	FPwmDbOutMode db_out_mode;/* db output mode*/
+	FPwmDbInMode db_in_mode;/* db input source*/
+	u16 db_fall_cycle;/* db falling edge delay cycle */
+	u16 db_rise_cycle;/* db rising edge delay cycle */
 }FPwmDbVariableConfig;
 
 typedef struct 
 {
-	u8 tim_ctrl_enable;/* pwm time ctrl enable state */
-	FPwmTimCtrlMode tim_ctrl_mode;
+	FPwmTimCtrlMode tim_ctrl_mode;/* tim_ctrl mode, counter mode */
 	u16 tim_ctrl_div;
-	u16 pwm_period;
-	FPwmCtrlMode pwm_mode;
-	FPwmPolarity pwm_polarity;
-	FPwmDutySourceMode pwm_duty_source_mode;
-	u16 pwm_pulse;
+	u16 pwm_period;/* pwm period value */
+	FPwmCtrlMode pwm_mode;/* pwm mode, compare output */
+	FPwmPolarity pwm_polarity;/* pwm compare output polarity */
+	FPwmDutySourceMode pwm_duty_source_mode;/* pwm duty value source */
+	u16 pwm_pulse;/* pwm pulse value */
 
 }FPwmVariableConfig;
 
@@ -149,8 +155,8 @@ typedef struct
 	uintptr pwm_base_addr;
 	
 	u64 base_clk;
-	u32 irq_num;    	/* pwm irq num */
-    u32 irq_prority;	/* pwm irq priority */
+	u32 irq_num[FPWM_CHANNEL_NUM];    	/* pwm irq num */
+    u32 irq_prority[FPWM_CHANNEL_NUM];	/* pwm irq priority */
   	const char *instance_name;/* instance name */
 
 }FPwmConfig;/* Pwm配置 */
@@ -161,20 +167,14 @@ typedef struct
 {
     FPwmConfig config;/* Pwm配置 */
     u32 is_ready;/* Pwm初始化完成标志 */
-	FPwmDbVariableConfig db_cfg;
-	FPwmVariableConfig pwm_cfg;
+
+	u8 channel_ctrl_enable[FPWM_CHANNEL_NUM];	/* pwm channel ctrl enable state */
 
 	FPwmIntrEventHandler event_handler[FPWM_INTR_EVENT_NUM];  /* event handler for interrupt */
     void *event_param[FPWM_INTR_EVENT_NUM];   /* parameters ptr of event handler */
 	
 } FPwmCtrl;
 
-#define FPWM_SUCCESS          FT_SUCCESS  
-#define FPWM_ERR_INVAL_PARM   FT_MAKE_ERRCODE(ErrModBsp, ErrBspPwm, 1)
-#define FPWM_ERR_NOT_READY    FT_MAKE_ERRCODE(ErrModBsp, ErrBspPwm, 2)
-#define FPWM_ERR_TIMEOUT      FT_MAKE_ERRCODE(ErrModBsp, ErrBspPwm, 3)
-#define FPWM_ERR_NOT_SUPPORT  FT_MAKE_ERRCODE(ErrModBsp, ErrBspPwm, 4)
-#define FPWM_ERR_CMD_FAILED   FT_MAKE_ERRCODE(ErrModBsp, ErrBspPwm, 5)
 
 /* interrupt handler function */
 void FPwmIntrHandler(s32 vector, void *args);

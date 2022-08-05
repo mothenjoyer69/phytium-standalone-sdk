@@ -34,19 +34,20 @@ extern "C"
 #include "ft_types.h"
 #include "ft_error_code.h"
 #include "ft_debug.h"
+#include "parameters.h"
 
 #define FQSPI_SUCCESS      FT_SUCCESS  
-#define FQSPI_INVAL_PARAM  FT_MAKE_ERRCODE(ErrModBsp, ErrBspQSpi, BIT(1))
-#define FQSPI_NOT_READY    FT_MAKE_ERRCODE(ErrModBsp, ErrBspQSpi, BIT(2))
-#define FQSPI_NOT_ALLIGN   FT_MAKE_ERRCODE(ErrModBsp, ErrBspQSpi, BIT(3))
-#define FQSPI_NOT_SUPPORT  FT_MAKE_ERRCODE(ErrModBsp, ErrBspQSpi, BIT(4))
-#define FQSPI_TIMEOUT      FT_MAKE_ERRCODE(ErrModBsp, ErrBspQSpi, BIT(5))
+#define FQSPI_INVAL_PARAM  FT_MAKE_ERRCODE(ErrModBsp, ErrBspQSpi, 1)
+#define FQSPI_NOT_READY    FT_MAKE_ERRCODE(ErrModBsp, ErrBspQSpi, 2)
+#define FQSPI_NOT_ALLIGN   FT_MAKE_ERRCODE(ErrModBsp, ErrBspQSpi, 3)
+#define FQSPI_NOT_SUPPORT  FT_MAKE_ERRCODE(ErrModBsp, ErrBspQSpi, 4)
+#define FQSPI_TIMEOUT      FT_MAKE_ERRCODE(ErrModBsp, ErrBspQSpi, 5)
 
 #define FQSPI_DEBUG_TAG "FQSPI"
-#define FQSPI_ERROR(format, ...)   FT_DEBUG_PRINT_E(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)
-#define FQSPI_WARN(format, ...)   FT_DEBUG_PRINT_W(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)
-#define FQSPI_INFO(format, ...) FT_DEBUG_PRINT_I(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)
-#define FQSPI_DEBUG(format, ...) FT_DEBUG_PRINT_D(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FQSPI_ERROR(format, ...)    FT_DEBUG_PRINT_E(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FQSPI_WARN(format, ...)     FT_DEBUG_PRINT_W(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FQSPI_INFO(format, ...)     FT_DEBUG_PRINT_I(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FQSPI_DEBUG(format, ...)    FT_DEBUG_PRINT_D(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)
 
 /* FQSPI Transfer mode, command-addr-data protocols */
 typedef enum
@@ -59,15 +60,6 @@ typedef enum
     FQSPI_TRANSFER_2_2_2 = 0x5,
     FQSPI_TRANSFER_4_4_4 = 0x6
 }FQspiTransferMode;
-
-/* FQSPI cs 0_3, chip number */
-typedef enum
-{
-    FQSPI_CS_0 = 0x0,
-    FQSPI_CS_1 = 0x1,
-    FQSPI_CS_2 = 0x2,
-    FQSPI_CS_3 = 0x3
-}FQspiChipCS;
 
 /* FQSPI Flash Capcity type */
 typedef enum
@@ -135,11 +127,6 @@ typedef enum
     FQSPI_WAIT_ENABLE = 0x1
 }FQspiWaitType;
 
-#define FQSPI_BUSY_TIMEOUT_US    1000000
-#define FQSPI_QUAD_READ_MODE_ENABLE 0xF0A0 /* enable FLASH XIP MODE */
-#define FQSPI_QUAD_READ_MODE_DISABLE 0xF0BF /* disable FLASH XIP MODE */
-#define FQSPI_QUAD_READ_MODE_CMD    0xA0  /* FLASH XIP MODE CMD SIGN */
-#define FQSPI_NOR_FLASH_STATE_BUSY  BIT(0)
 
 typedef enum
 {
@@ -154,7 +141,7 @@ typedef struct
     uintptr mem_start; /* Start address of qspi memory */
     u32 capacity;    /* Flash capacity */
     u32 dev_num;      /* Qspi device number */
-    u32 channel;     /* channel number */
+    u32 channel;     /* channel number, cs number */
 } FQspiConfig;
 
 /* rd_cfg register */
@@ -206,10 +193,18 @@ typedef struct
 
 typedef struct
 {
+    u8 cs_hold;  /* Specifies the cs valid hold time */
+    u8 cs_setup;   /* Specifies the cs valid setup time */
+    u16 cs_delay; /* Specifies the cs delay time */
+}FQspiCsTimingCfgDef;
+
+typedef struct
+{
     FQspiConfig config;
     FQspiRdCfgDef rd_cfg;
     FQspiWrCfgDef wr_cfg;
     FQspiCommandPortDef cmd_def;
+    FQspiCsTimingCfgDef cs_timing_cfg;
     u32 is_ready;    /**< Device is initialized and ready */
     u32 flash_size;  /* size of QSPI flash */
 } FQspiCtrl;
@@ -226,21 +221,8 @@ FError FQspiCfgInitialize(FQspiCtrl *pctrl, const FQspiConfig *input_config_p);
 /* qspi instance de-initialization */
 void FQspiDeInitialize(FQspiCtrl *pctrl);
 
-/* Lowlayer API */
-/* read ld port data */
-FError FQspiGetLdPortData(FQspiCtrl *pctrl, u8 *buf, size_t len);
-
-/* set ld port data */
-FError FQspiSetLdPortData(FQspiCtrl *pctrl, const u8 *buf, size_t len);
-
 /* command port register config */
 FError FQspiCommandPortConfig(FQspiCtrl *pctrl);
-
-/* send command port register config */
-FError FQspiCommandPortSend(FQspiCtrl *pctrl);
-
-/* address port register config */
-FError FQspiAddrPortConfig(FQspiCtrl *pctrl, u32 addr);
 
 /* read register config */
 FError FQspiRdCfgConfig(FQspiCtrl *pctrl);
@@ -248,11 +230,11 @@ FError FQspiRdCfgConfig(FQspiCtrl *pctrl);
 /* write register config */
 FError FQspiWrCfgConfig(FQspiCtrl *pctrl);
 
-/* write flush register */
-FError FQspiWriteFlush(FQspiCtrl *pctrl);
+/* qspi cs number set */
+void FQspiChannelSet(FQspiCtrl *pctrl, FQspiChipCS channel);
 
-/* qspi xip mode set */
-FError FQspiXIPModeSet(FQspiCtrl *pctrl, u8 enable);
+/* qspi cs timing set */
+void FQspiCsTimingSet(FQspiCtrl *pctrl, FQspiCsTimingCfgDef *cs_timing_cfg);
 
 #ifdef __cplusplus
 }

@@ -24,7 +24,9 @@
 /***************************** Include Files *********************************/
 
 #include "fsata.h"
-
+#include "parameters.h"
+#include "sdkconfig.h"
+#include "ft_assert.h"
 
 /************************** Constant Definitions *****************************/
 
@@ -36,20 +38,33 @@
 
 /************************** Variable Definitions *****************************/
 
-extern const FSataConfig FSataConfigTbl;
+extern const FSataConfig FSataPcieConfigTbl[PLAT_AHCI_HOST_MAX_COUNT];
+
+#if defined(CONFIG_TARGET_E2000)
+extern const FSataConfig FSataControllerConfigTbl[FSATA_INSTANCE_NUM];
+#endif
 
 /*****************************************************************************/
 /**
- * @name: SataLookupConfig
- * @msg: get rtc configs by id
- * @return {*}
- * @param {u32} instanceId, id of sata ctrl
+ * @name: FSataLookupConfig
+ * @msg: get sata configs by id and type, Support both pcie and SATA controllers 
+ * @return {FSataConfig *}
+ * @param {u32} instance_id, id of sata ctrl
  */
-const FSataConfig *FSataLookupConfig(void)
+const FSataConfig *FSataLookupConfig(u32 instance_id, u8 type)
 {
-    const FSataConfig *pconfig = NULL;
+	const FSataConfig *pconfig = NULL;
+	#if defined(CONFIG_TARGET_E2000)
+	FASSERT(instance_id < FSATA_INSTANCE_NUM);
+	if(type == FSATA_TYPE_CONTROLLER)
+		pconfig = &FSataControllerConfigTbl[instance_id];
+	else
+	#endif
+	{
+		FASSERT(instance_id < PLAT_AHCI_HOST_MAX_COUNT);
+		pconfig = &FSataPcieConfigTbl[instance_id];
+	}	
 
-    pconfig = &FSataConfigTbl;
-
-    return (const FSataConfig *)pconfig;  
+	return (const FSataConfig *)pconfig;
 }
+

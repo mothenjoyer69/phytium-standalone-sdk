@@ -71,6 +71,8 @@ struct IrqDesc
 #define IRQ_GROUP_PRIORITY_6    6 /* group priority valid mask is bit[7:6],subpriority valid mask is bit[5:0] */
 #define IRQ_GROUP_PRIORITY_7    7 /* group priority valid mask is bit[7],subpriority valid mask is bit[6:0] */
 
+
+#define IRQ_PRIORITY_OFFSET     4 	/* implemented priority bit offset  */
 #define IRQ_PRIORITY_VALUE_0    0x0
 #define IRQ_PRIORITY_VALUE_1    0x1
 #define IRQ_PRIORITY_VALUE_2    0x2

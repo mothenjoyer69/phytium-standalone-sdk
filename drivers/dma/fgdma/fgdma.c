@@ -277,13 +277,13 @@ FError FGdmaDellocateChan(FGdmaChan *const dma_chan)
  * @msg: 直接操作模式下发起DMA传输
  * @return {FError} FGDMA_SUCCESS表示传输成功
  * @param FGdmaChan *const chan_p, GDMA通道实例
- * @param const FGdmaDirectConfig *desc, 传输数据配置
+ * @param uintptr src_addr, 传输源地址
+ * @param uintptr dst_addr, 传输目的地址
  */
-FError FGdmaDirectTransfer(FGdmaChan *const chan_p, const FGdmaDirectConfig *desc)
+FError FGdmaDirectTransfer(FGdmaChan *const chan_p, uintptr src_addr, uintptr dst_addr, fsize_t data_len)
 {
 	FASSERT(chan_p);
 	FASSERT(chan_p->gdma);
-	FASSERT(desc);
 	u32 reg_val;
 	FGdma *const instance_p = chan_p->gdma;
 	uintptr base_addr = instance_p->config.base_addr;
@@ -295,28 +295,28 @@ FError FGdmaDirectTransfer(FGdmaChan *const chan_p, const FGdmaDirectConfig *des
         return FGDMA_ERR_NOT_INIT;
     }
 
-	if ((desc->src_addr % FGDMA_GET_BURST_SIZE(chan_p->config.rd_align)) || 
-		(desc->dst_addr % FGDMA_GET_BURST_SIZE(chan_p->config.wr_align)))
+	if ((src_addr % FGDMA_GET_BURST_SIZE(chan_p->config.rd_align)) || 
+		(dst_addr % FGDMA_GET_BURST_SIZE(chan_p->config.wr_align)))
 	{
 		FGDMA_ERROR("src addr 0x%x or dst addr 0x%x not aligned with %d bytes", 
-					desc->src_addr, desc->dst_addr, FGDMA_ADDR_ALIGMENT);
+					src_addr, dst_addr, FGDMA_ADDR_ALIGMENT);
 		return FGDMA_ERR_INVALID_ADDR;
 	}
 
-	if (0 != (desc->data_len % chan_p->config.wr_align))
+	if (0 != (data_len % chan_p->config.wr_align))
 	{
 		FGDMA_ERROR("data length %d must be N times of burst size %d !!!",
-					desc->data_len, chan_p->config.wr_align);
+					data_len, chan_p->config.wr_align);
 		return FGDMA_ERR_INVALID_SIZE;
 	}
 
 	/* src address */
 #ifdef __aarch64__
-	FGDMA_WRITEREG(base_addr, FGDMA_CHX_UPSADDR_OFFSET(chan_idx), UPPER_32_BITS(desc->src_addr));
-	FGDMA_WRITEREG(base_addr, FGDMA_CHX_LWSADDR_OFFSET(chan_idx), LOWER_32_BITS(desc->src_addr));
+	FGDMA_WRITEREG(base_addr, FGDMA_CHX_UPSADDR_OFFSET(chan_idx), UPPER_32_BITS(src_addr));
+	FGDMA_WRITEREG(base_addr, FGDMA_CHX_LWSADDR_OFFSET(chan_idx), LOWER_32_BITS(src_addr));
 #else
 	FGDMA_WRITEREG(base_addr, FGDMA_CHX_UPSADDR_OFFSET(chan_idx), 0x0U);
-	FGDMA_WRITEREG(base_addr, FGDMA_CHX_LWSADDR_OFFSET(chan_idx), (u32)(desc->src_addr));
+	FGDMA_WRITEREG(base_addr, FGDMA_CHX_LWSADDR_OFFSET(chan_idx), (u32)(src_addr));
 #endif
 
 	FGDMA_INFO("src: 0x%x-0x%x", 
@@ -325,11 +325,11 @@ FError FGdmaDirectTransfer(FGdmaChan *const chan_p, const FGdmaDirectConfig *des
 
 	/* dest address */
 #ifdef __aarch64__
-	FGDMA_WRITEREG(base_addr, FGDMA_CHX_UPDADDR_OFFSET(chan_idx), UPPER_32_BITS(desc->dst_addr));
-	FGDMA_WRITEREG(base_addr, FGDMA_CHX_LWDADDR_OFFSET(chan_idx), LOWER_32_BITS(desc->dst_addr));
+	FGDMA_WRITEREG(base_addr, FGDMA_CHX_UPDADDR_OFFSET(chan_idx), UPPER_32_BITS(dst_addr));
+	FGDMA_WRITEREG(base_addr, FGDMA_CHX_LWDADDR_OFFSET(chan_idx), LOWER_32_BITS(dst_addr));
 #else
 	FGDMA_WRITEREG(base_addr, FGDMA_CHX_UPDADDR_OFFSET(chan_idx), 0x0U);
-	FGDMA_WRITEREG(base_addr, FGDMA_CHX_LWDADDR_OFFSET(chan_idx), (u32)(desc->dst_addr));
+	FGDMA_WRITEREG(base_addr, FGDMA_CHX_LWDADDR_OFFSET(chan_idx), (u32)(dst_addr));
 #endif
 
 	FGDMA_INFO("dst: 0x%x-0x%x", 
@@ -340,15 +340,13 @@ FError FGdmaDirectTransfer(FGdmaChan *const chan_p, const FGdmaDirectConfig *des
 	FGDMA_WRITEREG(base_addr, FGDMA_CHX_LVI_OFFSET(chan_idx), 0x0U);
 
 	/* length of data to transfer */
-	FGDMA_WRITEREG(base_addr, FGDMA_CHX_TS_OFFSET(chan_idx), desc->data_len);
+	FGDMA_WRITEREG(base_addr, FGDMA_CHX_TS_OFFSET(chan_idx), data_len);
 
 	FGDMA_INFO("ts: 0x%x", FGDMA_READREG(base_addr, FGDMA_CHX_TS_OFFSET(chan_idx)));
 
 	/* enable channel interrupt */
 	FGdmaChanIrqEnable(base_addr, chan_idx, FGDMA_CHX_INT_CTRL_TRANS_END_ENABLE);
-
-	FGdmaDumpRegisterVals(base_addr, chan_idx);
-
+	
 	/* enable channel and start transfer */
 	FGdmaChanEnable(base_addr, chan_idx);
 
@@ -360,49 +358,64 @@ FError FGdmaDirectTransfer(FGdmaChan *const chan_p, const FGdmaDirectConfig *des
  * @msg: 设置BDL描述符的一个条目
  * @return {FError} FGDMA_SUCCESS 表示设置成功
  * @param FGdmaBdlDesc *desc_entry, 一条BDL描述符
- * @param const FGdmaBdlConfig *bdl_cfg, BDL配置
+ * @param uintptr src_addr, 传输源地址
+ * @param uintptr dst_addr, 传输目的地址
+ * @param fsize_t data_len, 传输数据长度
  */
-FError FGdmaSetupBDLEntry(FGdmaBdlDesc *desc_entry, const FGdmaBdlConfig *bdl_cfg)
-{	
-	FASSERT(desc_entry);
-	FASSERT(bdl_cfg);
+FError FGdmaAppendBDLEntry(FGdmaChan *const chan_p, uintptr src_addr, uintptr dst_addr, fsize_t data_len)
+{
+	FASSERT(chan_p);
+	FASSERT_MSG((chan_p->config.descs) && (chan_p->config.total_desc_num > 0), "BDL descriptor list not yet assign !!!");
+	u32 desc_idx = chan_p->config.valid_desc_num;
+	FGdmaBdlDesc *desc_entry = &(chan_p->config.descs[desc_idx]);
 
-	if ((0 != (bdl_cfg->data_len % FGDMA_GET_BURST_SIZE(bdl_cfg->wr_align))) || 
-		(0 != (bdl_cfg->data_len % FGDMA_GET_BURST_SIZE(bdl_cfg->rd_align))))
+	if (chan_p->config.valid_desc_num >= chan_p->config.total_desc_num)
+	{
+		FGDMA_ERROR("total BDL descriptor num is %d, already used up", chan_p->config.total_desc_num);
+		return FGDMA_ERR_BDL_NOT_ENOUGH;
+	}
+
+	if ((0U != (dst_addr % FGDMA_GET_BURST_SIZE(chan_p->config.wr_align))) || 
+		(0U != (src_addr % FGDMA_GET_BURST_SIZE(chan_p->config.rd_align))))
+	{
+		FGDMA_ERROR("src addr 0x%x or dst addr 0x%x not aligned with %d bytes", 
+					src_addr, dst_addr, FGDMA_ADDR_ALIGMENT);
+		return FGDMA_ERR_INVALID_ADDR;
+	}
+
+	if (0U != (data_len % chan_p->config.wr_align))
 	{
 		FGDMA_ERROR("data length %d must be N times of burst size %d !!!",
-					bdl_cfg->data_len, bdl_cfg->wr_align);
+					data_len, chan_p->config.wr_align);
 		return FGDMA_ERR_INVALID_SIZE;
 	}
 
 #ifdef __aarch64___
-	desc_entry->src_addr_h = UPPER_32_BITS(bdl_cfg->src_addr);
-	desc_entry->src_addr_l = LOWER_32_BITS(bdl_cfg->src_addr);
-	desc_entry->dst_addr_h = UPPER_32_BITS(bdl_cfg->dst_addr);
-	desc_entry->dst_addr_l = LOWER_32_BITS(bdl_cfg->dst_addr);
+	desc_entry->src_addr_h = UPPER_32_BITS(src_addr);
+	desc_entry->src_addr_l = LOWER_32_BITS(src_addr);
+	desc_entry->dst_addr_h = UPPER_32_BITS(dst_addr);
+	desc_entry->dst_addr_l = LOWER_32_BITS(dst_addr);
 #else
 	desc_entry->src_addr_h = 0U;
-	desc_entry->src_addr_l = bdl_cfg->src_addr;
+	desc_entry->src_addr_l = src_addr;
 	desc_entry->dst_addr_h = 0U;
-	desc_entry->dst_addr_l = bdl_cfg->dst_addr;
+	desc_entry->dst_addr_l = dst_addr;
 #endif
 
 	/* rd = src */
 	desc_entry->src_tc = FGDMA_SRC_TC_BDL_BURST_SET(FGDMA_INCR) |
-						 FGDMA_SRC_TC_BDL_SIZE_SET((u32)bdl_cfg->rd_align) |
+						 FGDMA_SRC_TC_BDL_SIZE_SET((u32)chan_p->config.rd_align) |
 						 FGDMA_SRC_TC_BDL_LEN_SET(FGDMA_MAX_BURST_LEN);
-	
+
 	/* wr = dst */
 	desc_entry->dst_tc = FGDMA_DST_TC_BDL_BURST_SET(FGDMA_INCR) |
-						 FGDMA_DST_TC_BDL_SIZE_SET((u32)bdl_cfg->wr_align) | 
+						 FGDMA_DST_TC_BDL_SIZE_SET((u32)chan_p->config.wr_align) | 
 						 FGDMA_DST_TC_BDL_LEN_SET(FGDMA_MAX_BURST_LEN);
 
-	desc_entry->total_bytes = bdl_cfg->data_len;
+	desc_entry->total_bytes = data_len;
+	desc_entry->ioc = 0U;
 
-	if (bdl_cfg->is_last_entry)
-		desc_entry->ioc = 1U;
-	else
-		desc_entry->ioc = 0U;
+	chan_p->config.valid_desc_num++;
 
 	return FGDMA_SUCCESS;
 }
@@ -412,15 +425,12 @@ FError FGdmaSetupBDLEntry(FGdmaBdlDesc *desc_entry, const FGdmaBdlConfig *bdl_cf
  * @msg: BDL操作模式下发起DMA传输
  * @return {FError} FGDMA_SUCCESS 表示传输成功
  * @param FGdmaChan *const chan_p, DMA通道实例
- * @param const FGdmaBdlDesc *descs, BDL描述符列表
- * @param u32 desc_num, BDL描述符的条目数
  */
-FError FGdmaBDLTransfer(FGdmaChan *const chan_p, const FGdmaBdlDesc *descs, u32 desc_num)
+FError FGdmaBDLTransfer(FGdmaChan *const chan_p)
 {
 	FASSERT(chan_p);
 	FASSERT(chan_p->gdma);
-	FASSERT(descs);
-	FASSERT(0 < desc_num);
+	FASSERT_MSG((chan_p->config.descs) && (chan_p->config.total_desc_num > 0), "BDL descriptor list not yet assign !!!");
 	u32 reg_val;
 	FGdma *const instance_p = chan_p->gdma;
 	uintptr base_addr = instance_p->config.base_addr;
@@ -432,11 +442,22 @@ FError FGdmaBDLTransfer(FGdmaChan *const chan_p, const FGdmaBdlDesc *descs, u32 
         return FGDMA_ERR_NOT_INIT;
     }
 
-	if (((uintptr)(void *)descs) % FGDMA_ADDR_ALIGMENT)
+	if (0 == chan_p->config.valid_desc_num)
 	{
-		FGDMA_ERROR("BDL addr %p not aligned with %d bytes", descs, FGDMA_ADDR_ALIGMENT);
+		FGDMA_WARN("need to assign BDL entry fisrt !!!");
+		return FGDMA_SUCCESS;
+	}
+
+	if (((uintptr)(void *)chan_p->config.descs) % FGDMA_ADDR_ALIGMENT)
+	{
+		FGDMA_ERROR("BDL addr %p not aligned with %d bytes", chan_p->config.descs, FGDMA_ADDR_ALIGMENT);
 		return FGDMA_ERR_INVALID_ADDR;
 	}
+
+	u32 desc_idx = chan_p->config.valid_desc_num - 1;
+	FGdmaBdlDesc *descs = chan_p->config.descs; /* get the first BDL entry */
+
+	chan_p->config.descs[desc_idx].ioc = 1U; /* set as the last BDL entry */
 
 	/* src address, and dst address has been defined in BDL */
 #ifdef __aarch64__
@@ -455,12 +476,10 @@ FError FGdmaBDLTransfer(FGdmaChan *const chan_p, const FGdmaBdlDesc *descs, u32 
 	FGDMA_WRITEREG(base_addr, FGDMA_CHX_TS_OFFSET(chan_idx), 0x0U);
 
 	/* num of BDL entry */
-	FGDMA_WRITEREG(base_addr, FGDMA_CHX_LVI_OFFSET(chan_idx), FGDMA_CHX_LVI_SET(desc_num));
+	FGDMA_WRITEREG(base_addr, FGDMA_CHX_LVI_OFFSET(chan_idx), FGDMA_CHX_LVI_SET(chan_p->config.valid_desc_num));
 
 	/* enable channel interrupt */
 	FGdmaChanIrqEnable(base_addr, chan_idx, FGDMA_CHX_INT_CTRL_TRANS_END_ENABLE);
-
-	FGdmaDumpRegisterVals(base_addr, chan_idx);
 
 	/* enable channel and start transfer */
 	FGdmaChanEnable(base_addr, chan_idx);
@@ -552,7 +571,7 @@ FError FGdmaStop(FGdma *const instance_p)
  */
 static void FGdmaSetQos(FGdma *const instance_p)
 {
-	uintptr base_addr = instance_p->config.instance_id;
+	uintptr base_addr = instance_p->config.base_addr;
 	u32 reg_val;
 
 	/* enable/disable Qos */
@@ -608,14 +627,18 @@ static void FGdmaSetQos(FGdma *const instance_p)
  */
 static void FGdmaReset(FGdma *const instance_p)
 {
-	uintptr base_addr = instance_p->config.instance_id;
+	uintptr base_addr = instance_p->config.base_addr;
 	u32 chan;
 	u32 reg_val;
+
+	FGDMA_INFO("reset ctrl @0x%x ...", base_addr);
 
 	FGdmaDisable(base_addr);
 	FGdmaSoftwareReset(base_addr);
 
 	FGdmaSetQos(instance_p);
+
+	FGDMA_INFO("reset chan ...");
 
 	for (chan = FGDMA_CHAN0_INDEX; chan < FGDMA_NUM_OF_CHAN; chan++)
 	{

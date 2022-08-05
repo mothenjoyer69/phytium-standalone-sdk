@@ -58,7 +58,7 @@ enum
 int FGdmaOpsInit(u32 id, boolean intr_wait);
 int FGdmaOpsDeInit(void);
 int FGdmaOpsMemCopy(u32 chan_id, u8 *dst, const u8 *src, fsize_t bytes);
-int FGdmaOpsMemCopy2D(u32 chan, u8 *dst, const u8 *src, fsize_t bytes, fsize_t pre_buf_len);
+int FGdmaOpsMemCopyMulBuf(u32 chan, u8 *dst, const u8 *src, fsize_t bytes, fsize_t pre_buf_len);
 int FGdmaOpsMemCopyMulChan(u32 start_chen, u32 chan_num, u8 *dst, const u8 *src, fsize_t bytes);
 
 #ifdef __cplusplus

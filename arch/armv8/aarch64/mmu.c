@@ -735,9 +735,8 @@ void MmuInit(void)
     FCacheL3CacheDisable();  
 	/* currently only EL1 is supported */
 	EnableMmuEl1(&kernel_ptables, flags);
+
 }
-
-
 
 static void ArchMemMap(uintptr virt, uintptr phys, fsize_t size, u32 flags)
 {

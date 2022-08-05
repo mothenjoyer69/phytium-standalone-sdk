@@ -5,14 +5,15 @@
 ><font size="1">介绍例程的用途，使用场景，相关基本概念，描述用户可以使用例程完成哪些工作</font><br />
 
 - 本例程实现了通过QSPI驱动和SFUD SPI通用协议框架，实现了Nor Flash的读写功能
-- 本例程在FT2000/4和D2000开发板上完成测试，开发板需要带有QSPI Flash插槽
-- 例程中使用的Nor Flash介质型号是S25FS256S，容量为32MB
+- 本例程在FT2000-4/D2000/E2000D开发板上完成测试，开发板需要带有QSPI Flash插槽
+- 例程中FT2000-4/D2000使用的Nor Flash介质型号是GD25Q256，容量为32MB;
+- 例程中E2000D使用的Nor Flash介质型号是GD25Q128，容量为16MB;
 
 ## 2. 如何使用例程
 
 ><font size="1">描述开发平台准备，使用例程配置，构建和下载镜像的过程</font><br />
 
-- 本例程在FT2000/4和D2000上测试通过，您可以参考以下方法配置本例程所需要的硬件和软件环境
+- 本例程在FT2000-4/D2000/E2000D上测试通过，您可以参考以下方法配置本例程所需要的硬件和软件环境
 
 ### 2.1 硬件配置方法
 
@@ -20,8 +21,8 @@
 
 #### 2.1.2 硬件需求
 
-- FT2000/4或者D2000开发板
-- S25FS256S Nor Flash芯片
+- FT2000-4/D2000/E2000D开发板
+- GD25Q256 Nor Flash芯片
 
 ### 2.2 SDK配置方法
 
@@ -55,9 +56,11 @@
     5. make load_d2000_aarch32  将预设32bit d2000 下的配置加载至工程中
     6. make load_ft2004_aarch64  将预设64bit ft2004 下的配置加载至工程中
     7. make load_ft2004_aarch32  将预设32bit ft2004 下的配置加载至工程中
-    8. make menuconfig   配置目录下的参数变量
-    9. make build_all    编译目录下的项目工程
-    10. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
+    8. make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
+    9. make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
+    10. make menuconfig   配置目录下的参数变量
+    11. make build_all    编译目录下的项目工程
+    12. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
 
 - 具体使用方法为：
     - 在当前目录下
@@ -101,7 +104,7 @@ bootelf -p 0x90100000
 
 #### 2.5 Probe
 
-- 检测Nor-flash芯片，由于开发板上的spi flash接口上放置了GD25QL256D flash，sfud也会一起检测
+- 检测Nor-flash芯片，由于开发板上的spi flash接口上未放置flash，sfud会初始化spi的flash失败
 ```
 $ sf probe
 ```
@@ -110,10 +113,10 @@ $ sf probe
 
 ### 2.5 Write and Read
 
-- 从0x40000位置写一列字符串，然后读取
+- 从0x700000位置写一列字符串，然后读取
 ```
-$ sf write 0x40000 "asjdhasdkj"
-$ sf read 0x40000 0x10
+$ sf write 0x700000 "123456789"
+$ sf read 0x700000 0x10
 ```
 
 ![读写](./fig/write_and_read.png)
@@ -123,10 +126,12 @@ $ sf read 0x40000 0x10
 
 ><font size="1">主要记录使用例程中可能会遇到的问题，给出相应的解决方案</font><br />
 
-由于开发板上的QSPI接口的NorFlash用于固件启动，因此不建议在不了解固件大小的情况下，使用sf erase擦除固件数据；
+- 若出现读写异常，需确认menuconfig中是否选择了正确的Norflash型号；
+
+- 由于开发板上的QSPI接口的NorFlash用于固件启动，因此不建议在不了解固件大小的情况下，使用sf erase擦除固件数据；
 严禁使用sf bench擦除全flash，这将导致固件无法正常启动。
 
-在使用过程中，建议查阅相关NorFlash的技术手册，了解其读写指令。
+- 在使用过程中，建议查阅相关NorFlash的技术手册，了解其读写指令。
 
 ## 4. 修改历史记录
 

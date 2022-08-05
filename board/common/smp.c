@@ -94,6 +94,11 @@ void SpinUnlock(void)
                          : "memory");
 }
 
+void SpinDeinit(void)
+{
+    *(fsize_t *)_lock = 0;
+}
+
 #else
 
 
@@ -121,6 +126,11 @@ void SpinLock(void)
 void SpinUnlock(void)
 {
     ArchSpinUnlock(_lock) ;
+}
+
+void SpinDeinit(void)
+{
+    *(fsize_t *)_lock = 0;
 }
 
 

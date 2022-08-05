@@ -9,24 +9,43 @@
 
 本例程实现了通过SPI主设备驱动和SFUD SPI通用协议框架，实现了Nor Flash的读写功能
 
+## 1.1 FT2000/4
+
 本例程在FT2000/4开发板上完成测试，开发板需要带有SPI Flash插槽
 
 例程中使用的Nor Flash介质型号是GD25B257D，容量为32MB
+
+## 1.2 E2000
+
+本例程在E2000D测试板-A上完成测试，使用 SPIM-2 插槽
+
+例程中使用的Nor Flash介质型号是BY25Q64BS，容量为8MB
 
 ## 2. 如何使用例程
 
 ><font size="1">描述开发平台准备，使用例程配置，构建和下载镜像的过程</font><br />
 
-- 本例程在FT2000/4上测试通过，您可以参考以下方法配置本例程所需要的硬件和软件环境
+- 本例程在FT2000/4和E2000D上测试通过，您可以参考以下方法配置本例程所需要的硬件和软件环境
 
 ### 2.1 硬件配置方法
 
 ><font size="1">哪些硬件平台是支持的，需要哪些外设，例程与开发板哪些IO口相关等（建议附录开发板照片，展示哪些IO口被引出）</font><br />
 
+#### 2.1.1 FT2000/4
+
 - FT2000/4或者D2000开发板
 - GD25B257D或其它16脚封装的Nor-Flash芯片
 
 ![board](./figs/board.jpg)
+
+#### 2.1.2 E2000
+
+本例程需要用到
+- Phytium开发板（E2000）
+- [Phytium FreeRTOS SDK](https://gitee.com/phytium_embedded/phytium-free-rtos-sdk)
+- [Phytium Standalone SDK](https://gitee.com/phytium_embedded/phytium-standalone-sdk)
+
+![board](./figs/board_e2000.png)
 
 ### 2.2 SDK配置方法
 
@@ -55,28 +74,42 @@ make config_ft2004_aarch64
 - CONFIG_SFUD_TRANS_MODE_INTRRUPT, SFUD框架运行在中断模式，使用FIFO
 
 - 本例子已经提供好具体的编译指令，以下进行介绍：
-    1. make 将目录下的工程进行编译
-    2. make clean  将目录下的工程进行清理
-    3. make boot   将目录下的工程进行编译，并将生成的elf 复制到目标地址
-    4. make load_d2000_aarch64  将预设64bit d2000 下的配置加载至工程中
-    5. make load_d2000_aarch32  将预设32bit d2000 下的配置加载至工程中
-    6. make load_ft2004_aarch64  将预设64bit ft2004 下的配置加载至工程中
-    7. make load_ft2004_aarch32  将预设32bit ft2004 下的配置加载至工程中
-    8. make menuconfig   配置目录下的参数变量
-    9. make build_all    编译目录下的项目工程
-    10. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
+    - make 将目录下的工程进行编译
+    - make clean  将目录下的工程进行清理
+    - make boot   将目录下的工程进行编译，并将生成的elf 复制到目标地址
+    - make load_d2000_aarch64  将预设64bit d2000 下的配置加载至工程中
+    - make load_d2000_aarch32  将预设32bit d2000 下的配置加载至工程中
+    - make load_ft2004_aarch64  将预设64bit ft2004 下的配置加载至工程中
+    - make load_ft2004_aarch32  将预设32bit ft2004 下的配置加载至工程中
+    - make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
+    - make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
+    - make menuconfig   配置目录下的参数变量
+    - make build_all    编译目录下的项目工程
+    - make backup_kconfig 将目录下的sdkconfig 备份到./configs下
 
 ### 2.3 构建和下载
 
 ><font size="1">描述构建、烧录下载镜像的过程，列出相关的命令</font><br />
 
 - 完成平台选择和配置后，输入以下命令完成构建烧录，观察串口返回
+
 ```
 make load_ft2004_aarch32
-make boot flash monitor
+make menuconfig
+make clean boot
 ```
 
-### 2.4 输出与实验现象
+#### 开发板载入步骤
+
+```
+    setenv ipaddr 192.168.4.20            /* 设置开发板上ip */
+    setenv serverip 192.168.4.50          /* 设置目标tftp服务器ip */
+    setenv gatewayip 192.168.4.1          /* 设置网关ip */
+    tftpboot f0000000 baremetal.elf        /* 通过tftp通信,将例程中 elf 拷贝至内存中 */
+    bootelf -p f0000000                   /* 加载代码 */
+```
+
+### 2.4 输出与实验现象 (FT2000/4)
 
 ><font size="1">描述输入输出情况，列出存在哪些输出，对应的输出是什么（建议附录相关现象图片）</font><br />
 
@@ -113,6 +146,36 @@ $ sf bench yes
 - Page Program time: 0.4ms typical (32M = 26s)
 ```
 
+### 2.5 输出与实验现象 (E2000)
+
+#### 2.5.1 检测Nor-flash芯片
+
+```
+$ sf probe
+```
+
+![probe](./figs/probe_e2000.png)
+
+
+#### 2.5.2 读写Nor-flash
+
+- 从0x25位置写一列字符串，然后读取
+```
+$ sf write 0x25 "write whatever u like to 0x25"
+$ sf read 0x25 20
+```
+
+![rw](./figs/rw_e2000.png)
+
+#### 2.5.3 Nor-flash 全盘擦除、读写测试
+
+- 对整个nor flash进行一轮擦除和写读操作，并计算操作的耗时
+```
+$ sf bench yes
+```
+
+![bench](./figs/bench_e2000.png)
+
 ## 3. 如何解决问题
 
 ><font size="1">主要记录使用例程中可能会遇到的问题，给出相应的解决方案</font><br />
@@ -126,5 +189,5 @@ A: 理论上支持SFDP的Nor-flash芯片在sf probe过程中可以自适应获�
 
 v0.1.11 2021-11-9 首次合入例程
 v0.1.17 2022-4-13 修改例程，只用于测试sfud，去除了 FSPIM 驱动组件的直接耦合，在sf bench过程使用更快的时钟，提高 bench 成绩
-
+v0.2.0  2022-7-22 支持E2000
 

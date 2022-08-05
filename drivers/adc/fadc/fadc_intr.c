@@ -37,40 +37,6 @@
 		instance_p->event_handler[event](instance_p->event_param[event])
 
 /**
- * @name: FAdcInterruptMask
- * @msg: diable adc interrupt
- * @param {AdcCtrl} *pctrl, instance of FADC controller.
- * @return err code information, FADC_SUCCESS indicates success，others indicates failed
- */
-FError FAdcInterruptMask(FAdcCtrl *pctrl)
-{
-    FASSERT(pctrl != NULL);
-
-    FAdcConfig *pconfig = &pctrl->config;
-
-    InterruptMask(pconfig->irq_num);
-
-    return FADC_SUCCESS;
-}
-
-/**
- * @name: FAdcInterruptUmask
- * @msg: enable adc interrupt
- * @param {AdcCtrl} *pctrl, instance of FADC controller.
- * @return err code information, FADC_SUCCESS indicates success，others indicates failed
- */
-FError FAdcInterruptUmask(FAdcCtrl *pctrl)
-{
-    FASSERT(pctrl != NULL);
-
-    FAdcConfig *pconfig = &pctrl->config;
-
-    InterruptUmask(pconfig->irq_num);
-
-    return FADC_SUCCESS;
-}
-
-/**
  * @name: FAdcRegisterInterruptHandler
  * @msg: register FAdc interrupt handler function
  * @param {FAdc} *instance_p, pointer to the adc instance

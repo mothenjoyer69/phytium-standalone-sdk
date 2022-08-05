@@ -32,11 +32,11 @@
 
 #define FQSPI_DEBUG_TAG "QSPI-SFUD"
 #define FQSPI_ERROR(format, ...)   FT_DEBUG_PRINT_E(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)
-#define FQSPI_WARN(format, ...)   FT_DEBUG_PRINT_W(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FQSPI_WARN(format, ...)    FT_DEBUG_PRINT_W(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FQSPI_INFO(format, ...)    FT_DEBUG_PRINT_I(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FQSPI_DEBUG(format, ...)   FT_DEBUG_PRINT_D(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)
 
-static size_t device_idx = SFUD_S25FS256S_DEVICE_INDEX;
+static size_t device_idx = SFUD_FQSPI0_INDEX;
 static boolean sfud_ready = FALSE;
 
 int FQspiSfudInit(void)
@@ -190,7 +190,7 @@ int FQspiSfudWrite(u32 addr, const u8 *write_buf, fsize_t write_sz)
         FQSPI_ERROR("please init sfud first");
         return SFUD_ERR_NOT_FOUND;
     }
-
+    
     flash = sfud_get_device(device_idx);
 
     if (flash && write_buf)

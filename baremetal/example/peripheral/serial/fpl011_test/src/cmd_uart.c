@@ -44,6 +44,12 @@ static void FUartCmdUsage(void)
     printf("usage:\r\n");
     printf("    uart init [num] [baudrate:115200 ; min 1200] [data_bits:8] [parity:0] [stopbits:1] \r\n");
     printf("        -- init uart num id = {0,2,3}\r\n");
+#if defined(CONFIG_TARGET_E2000)
+    printf("    uart initmio [num] [baudrate:115200 ; min 1200] [data_bits:8] [parity:0] [stopbits:1] \r\n");
+    printf("        -- initmio uart num id = {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16}\r\n");
+    printf("    uart deinitmio [num]\r\n");
+    printf("        -- deinitmio uart num id = {0,2,3}.\r\n");
+#endif
     printf("    uart test \r\n");
     printf("        -- test hello world. \r\n");
     printf("    uart poll \r\n");
@@ -144,15 +150,106 @@ int FUartCmdEntry(int argc, const char *argv[])
                 UART_TEST_DEBUG_E("Init id num is error");
                 return (1);
             }
-            ret = TestUartInit(id,&format,&uart_p);
+            ret = FTestUartInit(id,&format,&uart_p);
             if(ret != FT_SUCCESS)
             {
-                UART_TEST_DEBUG_E("TestUartInit is error");
+                UART_TEST_DEBUG_E("FTestUartInit is error");
                 return 0;
             }
             init_flg = 1;
         }
     }
+#if defined(CONFIG_TARGET_E2000)
+    else if (!strcmp(argv[1], "initmio"))
+    {
+        if(argc != 7 )
+        {
+            FUartCmdUsage();
+            UART_TEST_DEBUG_E("init input less or too much");
+            return (1);
+        }else
+        {
+            fsize_t id = (fsize_t)simple_strtoul(argv[2], NULL, 10);
+            if(id < 16 )
+            {
+                fsize_t baudrate = (fsize_t)simple_strtoul(argv[3], NULL, 10);
+                fsize_t data_bits = (fsize_t)simple_strtoul(argv[4], NULL, 10);
+                fsize_t parity = (fsize_t)simple_strtoul(argv[5], NULL, 10);
+                fsize_t stopbits = (fsize_t)simple_strtoul(argv[6], NULL, 10);
+                /*
+                check this argv.
+                */
+                if (1199 < baudrate)
+                {
+                    format.baudrate = baudrate;
+                }else
+                {
+                    FUartCmdUsage();
+                    UART_TEST_DEBUG_E("baudrate input less");
+                    return (1);
+                }
+                switch(data_bits)
+                {
+                    case 8:
+                        format.data_bits = FPL011_FORMAT_WORDLENGTH_8BIT;     
+                    break;
+                    case 7:
+                        format.data_bits = FPL011_FORMAT_WORDLENGTH_7BIT;     
+                    break;
+                    case 6:
+                        format.data_bits = FPL011_FORMAT_WORDLENGTH_6BIT;     
+                    break;
+                    case 5:
+                        format.data_bits = FPL011_FORMAT_WORDLENGTH_5BIT;     
+                    break;
+                    default:
+                        format.data_bits = FPL011_FORMAT_WORDLENGTH_8BIT;     
+                    break;
+                }
+                switch (parity)
+                {
+                    case 0:
+                        format.parity = FPL011_FORMAT_NO_PARITY;
+                        break;
+                    case 1:
+                        format.parity = (FPL011_FORMAT_EN_PARITY | FPL011_FORMAT_EVEN_PARITY);
+                        break;
+                    case 2:
+                        format.parity = (FPL011_FORMAT_EN_PARITY | FPL011_FORMAT_ODD_PARITY);
+                        break;
+                    default:
+                        format.parity = FPL011_FORMAT_NO_PARITY;
+                        break;
+                }
+                switch (stopbits)
+                {
+                    case 1:            
+                        format.stopbits = FPL011_FORMAT_1_STOP_BIT;      
+                    break;
+                    case 2:
+                        format.stopbits = FPL011_FORMAT_2_STOP_BIT;
+                    break;
+                    default:
+                        format.stopbits = FPL011_FORMAT_1_STOP_BIT;
+                    break;
+                }
+            }
+            else
+            {
+                FUartCmdUsage();
+                UART_TEST_DEBUG_E("Init id num is error");
+                return (1);
+            }
+            ret = FTestMioUartInit(id,&format,&uart_p);
+            if(ret != FT_SUCCESS)
+            {
+                UART_TEST_DEBUG_E("FTestUartInit is error");
+                return 0;
+            }
+            init_flg = 1;
+        }
+    }
+#endif
     else 
     {
         if(init_flg != 1)
@@ -163,31 +260,36 @@ int FUartCmdEntry(int argc, const char *argv[])
 
         if(!strcmp(argv[1], "test"))
         {
-            UartHelloWorld(&uart_p);
+            FUartHelloWorld(&uart_p);
         }
         else if (!strcmp(argv[1], "poll"))
         {
-            ret = UartPolled(&uart_p);
+            ret = FUartPolled(&uart_p);
             if(ret != FT_SUCCESS)
             {
-                UART_TEST_DEBUG_E("UartPolled is error");
+                UART_TEST_DEBUG_E("FUartPolled is error");
                 return 2;
             }
         }
         else if (!strcmp(argv[1], "intr"))
         {
-            ret = UartIntr(&uart_p);
+            ret = FUartIntr(&uart_p);
             if(ret != FT_SUCCESS)
             {
-                UART_TEST_DEBUG_E("UartIntr is error");
+                UART_TEST_DEBUG_E("FUartIntr is error");
                 return 2;
             }
         }
         else if(!strcmp(argv[1], "deinit"))
         {
-            ret = TestUartDeinit(&uart_p);
+            ret = FTestUartDeinit(&uart_p);
         }
-
+#if defined(CONFIG_TARGET_E2000)
+        else if (!strcmp(argv[1],"deinitmio"))
+        {
+            ret = FTestMioUartDeinit(&uart_p);
+        }
+#endif
     }
     
     return (ret);

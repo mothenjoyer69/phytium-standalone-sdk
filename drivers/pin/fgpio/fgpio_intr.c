@@ -25,6 +25,7 @@
 
 /***************************** Include Files *********************************/
 #include "ft_debug.h"
+#include "parameters.h"
 
 #include "fgpio_hw.h"
 #include "fgpio.h"
@@ -58,15 +59,16 @@ void FGpioGetInterruptMask(FGpio *const instance, u32 *mask, u32 *enabled)
 {
     FASSERT(instance);
     FASSERT(instance->is_ready == FT_COMPONENT_IS_READY);
+    uintptr base_addr = instance->config.base_addr;
 
     if (NULL != mask)
     {
-        *mask = FGpioReadReg32(FGpioBase(instance), FGPIO_INTMASK_OFFSET);        
+        *mask = FGpioReadReg32(base_addr, FGPIO_INTMASK_OFFSET);        
     }
 
     if (NULL != enabled)
     {
-        *enabled = FGpioReadReg32(FGpioBase(instance), FGPIO_INTEN_OFFSET); 
+        *enabled = FGpioReadReg32(base_addr, FGPIO_INTEN_OFFSET); 
     }
 
     return;
@@ -76,25 +78,30 @@ void FGpioGetInterruptMask(FGpio *const instance, u32 *mask, u32 *enabled)
  * @name: FGpioSetInterruptMask
  * @msg: 设置GPIO A组引脚的中断屏蔽位
  * @return {*}
- * @param {FGpio} *instance, GPIO控制器实例
- * @param {FGpioPinIndex} index, GPIO引脚索引
+ * @param {FGpioPin} *pin, GPIO引脚实例
  * @param {boolean} enable, TRUE表示使能GPIO引脚中断，FALSE表示去使能GPIO引脚中断
  * @note index对应的引脚必须为A组引脚，B组引脚不支持中断
  */
-void FGpioSetInterruptMask(FGpio *const instance, const FGpioPinIndex index, boolean enable)
+void FGpioSetInterruptMask(FGpioPin *const pin, boolean enable)
 {
+    FASSERT(pin);
+    FGpio *const instance = pin->instance;
     FASSERT(instance);
     FASSERT(instance->is_ready == FT_COMPONENT_IS_READY);
+    uintptr base_addr = instance->config.base_addr;
     u32 mask_bits = 0;
     u32 enable_bits = 0;
+    FGpioPinId index = pin->index;
 
+#if defined(FGPIO_VERSION_1) /* FT2000-4, D2000 */
     if (FGPIO_PORT_B == index.port)
     {
         FGPIO_ERROR("None interrupt support for PORT-B !!!");
         return;
     }
+#endif
 
-    if (FGPIO_DIR_OUTPUT == FGpioGetDirection(instance, index))
+    if (FGPIO_DIR_OUTPUT == FGpioGetDirection(pin))
     {
         FGPIO_ERROR("None interrupt support for output GPIO !!!");
         return;
@@ -112,8 +119,8 @@ void FGpioSetInterruptMask(FGpio *const instance, const FGpioPinIndex index, boo
         enable_bits &= ~BIT(index.pin); /* disable pin irq: 0 */
     }
 
-    FGpioWriteReg32(FGpioBase(instance), FGPIO_INTMASK_OFFSET, mask_bits);
-    FGpioWriteReg32(FGpioBase(instance), FGPIO_INTEN_OFFSET, enable_bits);
+    FGpioWriteReg32(base_addr, FGPIO_INTMASK_OFFSET, mask_bits);
+    FGpioWriteReg32(base_addr, FGPIO_INTEN_OFFSET, enable_bits);
     return;
 }
 
@@ -130,15 +137,16 @@ void FGpioGetInterruptType(FGpio *const instance, u32 *levels, u32 *polarity)
 {
     FASSERT(instance);
     FASSERT(instance->is_ready == FT_COMPONENT_IS_READY);
+    uintptr base_addr = instance->config.base_addr;
 
     if (NULL != levels)
     {
-        *levels = FGpioReadReg32(FGpioBase(instance), FGPIO_INTTYPE_LEVEL_OFFSET);
+        *levels = FGpioReadReg32(base_addr, FGPIO_INTTYPE_LEVEL_OFFSET);
     }
 
     if (NULL != polarity)
     {
-        *polarity = FGpioReadReg32(FGpioBase(instance), FGPIO_INTTYPE_LEVEL_OFFSET);
+        *polarity = FGpioReadReg32(base_addr, FGPIO_INTTYPE_LEVEL_OFFSET);
     }
 
     return;
@@ -148,22 +156,28 @@ void FGpioGetInterruptType(FGpio *const instance, u32 *levels, u32 *polarity)
  * @name: FGpioSetInterruptType
  * @msg: 设置GPIO引脚的中断类型
  * @return {*}
- * @param {FGpio} *instance, GPIO控制器实例
- * @param {FGpioPinIndex} index, GPIO引脚索引
+ * @param {FGpioPin} *pin, GPIO引脚实例
  * @param {FGpioIrqType} type, GPIO引脚中断触发类型
  * @note index对应的引脚必须为A组引脚，B组引脚不支持中断
  */
-void FGpioSetInterruptType(FGpio *const instance, const FGpioPinIndex index, const FGpioIrqType type)
+void FGpioSetInterruptType(FGpioPin *const pin, const FGpioIrqType type)
 {
+    FASSERT(pin);
+    FGpio *const instance = pin->instance;    
     FASSERT(instance);
     FASSERT(instance->is_ready == FT_COMPONENT_IS_READY);
-    u32 level = 0, polarity = 0;
+    uintptr base_addr = instance->config.base_addr;
+    u32 level = 0;
+    u32 polarity = 0;
+    FGpioPinId index = pin->index;
 
+#if defined(FGPIO_VERSION_1) /* FT2000-4, D2000 */
     if (FGPIO_PORT_B == index.port)
     {
         FGPIO_ERROR("None interrupt support for PORT-B !!!");
         return;
     }
+#endif
 
     FGpioGetInterruptType(instance, &level, &polarity);
 
@@ -189,8 +203,8 @@ void FGpioSetInterruptType(FGpio *const instance, const FGpioPinIndex index, con
         break;
     }
 
-    FGpioWriteReg32(FGpioBase(instance), FGPIO_INTTYPE_LEVEL_OFFSET, level);
-    FGpioWriteReg32(FGpioBase(instance), FGPIO_INT_POLARITY_OFFSET, polarity);
+    FGpioWriteReg32(base_addr, FGPIO_INTTYPE_LEVEL_OFFSET, level);
+    FGpioWriteReg32(base_addr, FGPIO_INT_POLARITY_OFFSET, polarity);
 
     return;
 }
@@ -206,28 +220,34 @@ void FGpioSetInterruptType(FGpio *const instance, const FGpioPinIndex index, con
 void FGpioInterruptHandler(s32 vector, void *param)
 {
     FGpio *const instance = (FGpio *const)param;
+    FGpioPin *pin = NULL;
     FASSERT(instance);
     int loop;
+    uintptr base_addr = instance->config.base_addr;
+    u32 status = FGpioReadReg32(base_addr, FGPIO_INTSTATUS_OFFSET);
+    u32 raw_status = FGpioReadReg32(base_addr, FGPIO_RAW_INTSTATUS_OFFSET);
 
-    u32 status = FGpioReadReg32(FGpioBase(instance), FGPIO_INTSTATUS_OFFSET);
-    u32 raw_status = FGpioReadReg32(FGpioBase(instance), FGPIO_RAW_INTSTATUS_OFFSET);
-    FGpioPinIndex pin;
+#if defined(FGPIO_VERSION_2) /* E2000 gpio 3 ~ 5 */
+    FASSERT_MSG(FGPIO_WITH_PIN_IRQ < instance->config.instance_id, "handle interrupt through pin !!!")
+#endif
 
     FGPIO_INFO("status: 0x%x, raw_status: 0x%x", status, raw_status);
     for (loop = FGPIO_PIN_0; loop < FGPIO_PIN_NUM; loop++)
     {
         if (status & BIT(loop))
         {
-            if (instance->irq_handler[loop].irq_cb)
+            pin = instance->pins[FGPIO_PORT_A][loop];
+            if (NULL == pin)
+                continue;
+
+            if (pin->irq_cb)
             {
-                instance->irq_handler[loop].irq_cb(instance->irq_handler[loop].irq_cb_params);
+                pin->irq_cb(0U, pin->irq_cb_params);
                 
                 /* disable pin interrupt after triggered */
-                if (TRUE == instance->irq_handler[loop].irq_one_time)
+                if (TRUE == pin->irq_one_time)
                 {
-                    pin.port = FGPIO_PORT_A;
-                    pin.pin  = (FGpioPin)loop;
-                    FGpioSetInterruptMask(instance, pin, FALSE);
+                    FGpioSetInterruptMask(pin, FALSE);
                 }
             }
             else
@@ -240,28 +260,69 @@ void FGpioInterruptHandler(s32 vector, void *param)
     }
 
     /* clear interrupt status */
-    FGpioWriteReg32(FGpioBase(instance), FGPIO_PORTA_EOI_OFFSET, status);
+    FGpioWriteReg32(base_addr, FGPIO_PORTA_EOI_OFFSET, status);
     return;
 }
+
+#if defined(FGPIO_VERSION_2) /* E2000 GPIO 0 ~ 2 */
+/**
+ * @name: FGpioPinInterruptHandler
+ * @msg: GPIO引脚中断处理函数
+ * @return {NONE}
+ * @param {s32} vector, 中断输入参数1
+ * @param {void} *param, 中断输入参数2
+ */
+void FGpioPinInterruptHandler(s32 vector, void *param)
+{
+    FGpioPin *const pin = (FGpioPin *const)param;
+    FASSERT(pin);
+    FGpio *const instance = pin->instance;
+    FASSERT(instance);
+    uintptr base_addr = instance->config.base_addr;
+
+    u32 status = FGpioReadReg32(base_addr, FGPIO_INTSTATUS_OFFSET);
+    u32 raw_status = FGpioReadReg32(base_addr, FGPIO_RAW_INTSTATUS_OFFSET);
+
+    FGPIO_INFO("status: 0x%x, raw_status: 0x%x", status, raw_status);
+    if (pin->irq_cb)
+    {
+        pin->irq_cb(0U, pin->irq_cb_params);
+        
+        /* disable pin interrupt after triggered */
+        if (TRUE == pin->irq_one_time)
+        {
+            FGpioSetInterruptMask(pin, FALSE);
+        }
+    }
+    else
+    {
+        FGPIO_WARN("no irq handler callback for GPIO-%d-A-%d", 
+                    pin->index.ctrl,
+                    pin->index.pin);
+    }
+
+
+    /* clear interrupt status */
+    FGpioWriteReg32(base_addr, FGPIO_PORTA_EOI_OFFSET, status);
+    return;    
+}
+#endif
 
 /**
  * @name: FGpioRegisterInterruptCB
  * @msg: 注册GPIO引脚中断回调函数
  * @return {*}
- * @param {FGpio} *instance, GPIO控制器实例
- * @param {FGpioPin} index, GPIO引脚索引
+ * @param {FGpioPin} pin, GPIO引脚实例
  * @param {FGpioInterruptCallback} cb, GPIO引脚中断回调函数
  * @param {void} *cb_param, GPIO引脚中断回调函数输入参数
  * @param {boolean} irq_one_time, TRUE表示引脚中断触发一次后自动关闭中断，用于电平敏感中断
  * @note 注册的回调函数在FGpioInterruptHandler中被调用
  */
-void FGpioRegisterInterruptCB(FGpio *const instance, const FGpioPin index, FGpioInterruptCallback cb, void *cb_param, boolean irq_one_time)
+void FGpioRegisterInterruptCB(FGpioPin *const pin, FGpioInterruptCallback cb, void *cb_param, boolean irq_one_time)
 {
-    FASSERT(instance);
-    FASSERT(index < FGPIO_PIN_NUM);
-    instance->irq_handler[index].irq_cb = cb;
-    instance->irq_handler[index].irq_cb_params = cb_param;
-    instance->irq_handler[index].index = index;
-    instance->irq_handler[index].irq_one_time = irq_one_time;
+    FASSERT(pin);
+    pin->irq_cb = cb;
+    pin->irq_cb_params = cb_param;
+    pin->irq_one_time = irq_one_time;
     return;
 }

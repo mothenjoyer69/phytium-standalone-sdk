@@ -54,16 +54,6 @@ extern "C"
 #define GENERIC_TIMER_NS_IRQ_NUM 30
 
 /* PCI  */
-#define FT_PCI_CONFIG_BASEADDR 0x40000000
-#define FT_PCI_CONFIG_REG_LENGTH 0x10000000
-
-#define FT_PCI_IO_CONFIG_BASEADDR 0x50000000
-#define FT_PCI_IO_CONFIG_REG_LENGTH 0x08000000
-
-#define FT_PCI_MEM32_BASEADDR 0x58000000
-#define FT_PCI_MEM32_REG_LENGTH 0x27000000
-
-    /* PCI  */
 
 #define FT_PCIE_NUM 1
 #define FT_PCIE0_ID 0
@@ -79,8 +69,8 @@ extern "C"
 #define FT_PCI_IO_CONFIG_BASEADDR 0x50000000
 #define FT_PCI_IO_CONFIG_REG_LENGTH 0x08000000
 
-#define FT_PCI_MEM32_BASEADDR 0x58000000
-#define FT_PCI_MEM32_REG_LENGTH 0x27000000
+#define FT_PCI_MEM32_BASEADDR   0x58000000
+#define FT_PCI_MEM32_REG_LENGTH 0x27ffffff
 
 #define FT_PCI_MEM64_BASEADDR 0x1000000000
 #define FT_PCI_MEM64_REG_LENGTH 0x1000000000
@@ -117,6 +107,21 @@ extern "C"
 #define FT_PCI_INTX_CONTROL_NUM 6 /* Total number of controllers */
 #define FT_PCI_INTX_SATA_NUM 2 /* Total number of controllers */
 
+/* platform ahci host */
+#define PLAT_AHCI_HOST_MAX_COUNT 5
+#define AHCI_BASE_0		0
+#define AHCI_BASE_1		0
+#define AHCI_BASE_2		0
+#define AHCI_BASE_3		0
+#define AHCI_BASE_4		0
+
+#define AHCI_IRQ_0		0
+#define AHCI_IRQ_1		0
+#define AHCI_IRQ_2		0
+#define AHCI_IRQ_3		0
+#define AHCI_IRQ_4		0
+
+
 #if !defined(__ASSEMBLER__)
     /* UART */
     enum
@@ -149,19 +154,29 @@ extern "C"
 #define FT_STDOUT_BASE_ADDR FUART1_BASE_ADDR
 #define FT_STDIN_BASE_ADDR FUART1_BASE_ADDR
 
+/* QSPI */
 #if !defined(__ASSEMBLER__)
-    /* QSPI */
-    enum
-    {
-        QSPI_INSTANCE = 0,
-        QSPI_NUM
-    };
+typedef enum
+{
+    FQSPI_INSTANCE_0 = 0,
+
+    FQSPI_INSTANCE_NUM
+} FQspiInstance;
+
+/* FQSPI cs 0_3, chip number */
+typedef enum
+{
+    FQSPI_CS_0 = 0,
+    FQSPI_CS_1 = 1,
+    FQSPI_CS_2 = 2,
+    FQSPI_CS_3 = 3,
+    FQSPI_CS_NUM
+}FQspiChipCS;
 #endif
 
-#define QSPI_MAX_CS_NUM 4
-#define QSPI_BASEADDR 0x28014000
-#define QSPI_MEM_START_ADDR 0x0
-#define QSPI_MEM_END_ADDR 0x1FFFFFFF
+#define FQSPI_BASEADDR 0x28014000
+#define FQSPI_MEM_START_ADDR 0x0
+#define FQSPI_MEM_END_ADDR 0x1FFFFFFF
 
 /* GIC v3 */
 #define ARM_GIC_NR_IRQS 1024
@@ -188,16 +203,17 @@ extern "C"
 #define GIC_INT_MAX_NUM 1020 /* GIC max interrupts count */
 
 /* GPIO */
-#define GPIO0_BASE (0x28004000)
-#define GPIO1_BASE (0x28005000)
+#define FGPIO_0_BASE_ADDR (0x28004000)
+#define FGPIO_1_BASE_ADDR (0x28005000)
 
 #define FGPIO_ID_0      0
 #define FGPIO_ID_1      1
+#define FGPIO_NUM       2
 #define F_GPIO_GROUP_NUM (2)
 #define F_GPIO_PIN_MAX_NUM (16)
 
-#define F_GPIO0_INTR_IRQ (42) // gpio0 irq number
-#define F_GPIO1_INTR_IRQ (43) // gpio1 irq number
+#define FGPIO_0_IRQ_NUM (42) /* gpio0 irq number */
+#define FGPIO_1_IRQ_NUM (43) /* gpio1 irq number */
 
 /* IOMUX */
 #define FIOCTRL_REG_BASEADDR  0x28180000
@@ -241,22 +257,22 @@ extern "C"
     /* WDT */
     typedef enum
     {
-        WDT_INSTANCE_0 = 0,
-        WDT_INSTANCE_1,
+        FWDT_INSTANCE_0 = 0,
+        FWDT_INSTANCE_1,
 
-        WDT_INSTANCE_NUM
-    } WdtInstance;
+        FWDT_INSTANCE_NUM
+    } FWdtInstance;
 #endif
 
-#define WDT0_REFRESH_BASE 0x2800a000
-#define WDT0_CONTROL_BASE 0x2800b000
-#define WDT1_REFRESH_BASE 0x28016000
-#define WDT1_CONTROL_BASE 0x28017000
+#define FWDT0_REFRESH_BASE 0x2800a000
+#define FWDT0_CONTROL_BASE 0x2800b000
+#define FWDT1_REFRESH_BASE 0x28016000
+#define FWDT1_CONTROL_BASE 0x28017000
 
-#define WDT0_INTR_IRQ 48
-#define WDT1_INTR_IRQ 49
+#define FWDT0_INTR_IRQ 48
+#define FWDT1_INTR_IRQ 49
 
-#define WDT_CLK 48000000 /* 48MHz */
+#define FWDT_CLK 48000000 /* 48MHz */
 
 #if !defined(__ASSEMBLER__)
     /* SDCI */

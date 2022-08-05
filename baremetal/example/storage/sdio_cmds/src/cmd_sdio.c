@@ -20,6 +20,7 @@
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  * 1.0   zhugengyu  2022/6/7    init commit
+ * 1.1   zhugengyu  2022/7/15   adpot to e2000
  */
 /***************************** Include Files *********************************/
 #include <string.h>
@@ -50,7 +51,7 @@ enum
     FSDIO_OPS_READ_FAILED,
 };
 
-#define FSDIO_BLOCK_SIZE 512
+#define FSDIO_BLOCK_SIZE FSDIO_DEFAULT_BLOCK_SZ
 /**************************** Type Definitions *******************************/
 
 /***************** Macros (Inline Functions) Definitions *********************/
@@ -67,7 +68,8 @@ static sdmmc_instance_t instance;
 static boolean sdmmc_ok = FALSE;
 
 /*****************************************************************************/
-static int FSdioOpsInit(u32 instance_id, boolean speed_50_mhz, boolean voltage_1_8)
+static int FSdioOpsInit(u32 instance_id, boolean dma_trans, boolean irq_mode, 
+                        boolean is_emmc, boolean is_tf)
 {
     if (TRUE == sdmmc_ok)
     {
@@ -75,15 +77,23 @@ static int FSdioOpsInit(u32 instance_id, boolean speed_50_mhz, boolean voltage_1
         return FSDIO_OPS_ALREADY_INIT;
     }
 
+    if (TRUE == is_emmc && is_tf)
+    {
+        FSDIO_ERROR("medium can only be emmc or tf");
+        return FSDIO_OPS_INVALID_PARAM;
+    }
+
     memset(&instance, 0, sizeof(instance));
 
-    /* 设置速率和电压 */
-    instance.speed_50_mhz = speed_50_mhz;
-    instance.voltage_1_8 = voltage_1_8;
+    /* config sdio */
+    instance.flags |= dma_trans ? FSDMMC_DMA_TRANS : FSDMMC_PIO_TRANS;
+    instance.flags |= is_emmc ? FSDMMC_IS_EMMC : 0;
+    instance.flags |= is_tf ? FSDMMC_IS_TF : 0;
+    instance.flags |= irq_mode ? FSDMMC_IRQ_MODE : 0;
 
-    /* 配置sdio */
+    /* input configs */
     sdio_host_config(instance_id, &instance);
-    if (SDMMC_OK != sdio_host_init()) /* 初始化sdio */
+    if (SDMMC_OK != sdio_host_init()) /* init sdio ctrl, start send init cmd */
     {
         FSDIO_ERROR("sdmmc host init failed");
         return FSDIO_OPS_INIT_FAILED;
@@ -100,20 +110,20 @@ static int FSdioOpsDeinit(void)
         return FSDIO_OPS_NOT_YET_INIT;
     }
 
-    (void)sdio_host_deinit(); /* 去初始化sdio */
+    (void)sdio_host_deinit(); /* de-init sdio */
     sdmmc_ok = FALSE;
     return FSDIO_OPS_OK;
 }
 
 static int FSdioOpsWrite(u32 blk, u32 blk_num, char *strs[], int str_num)
 {
-    if (FALSE == sdmmc_ok) /* 检查是否初始化 */
+    if (FALSE == sdmmc_ok) /* check if init done */
     {
         FSDIO_ERROR("please probe sd card first");
         return FSDIO_OPS_NOT_YET_INIT;
     }
 
-    if (blk_num != (u32)str_num) /* 检查输入参数 */
+    if (blk_num != (u32)str_num) /* check input param */
     {
         FSDIO_ERROR("invalid blk num");
         return FSDIO_OPS_INVALID_PARAM;
@@ -122,14 +132,14 @@ static int FSdioOpsWrite(u32 blk, u32 blk_num, char *strs[], int str_num)
     int i;
     int ret = FSDIO_OPS_OK;
     u8 *write_buf = sdmmc_align_malloc(blk_num * FSDIO_BLOCK_SIZE, TRUE);
-    if (NULL == write_buf) /* 分配一块动态内存 */
+    if (NULL == write_buf) /* allocate memory as write buffer */
     {
         FSDIO_ERROR("failed to allocate write buffer");
         return FSDIO_OPS_ALLOCATE_FAILED;
     }
 
     memset(write_buf, 0, blk_num * FSDIO_BLOCK_SIZE);
-    for (i = 0; i < str_num; i++) /* 将每一个string复制到block-i的起始位置 */
+    for (i = 0; i < str_num; i++) /* copy string to write buffer as each block */
     {
         if ((NULL == strs[i]) || (0 == strlen(strs[i])))
         {
@@ -141,9 +151,9 @@ static int FSdioOpsWrite(u32 blk, u32 blk_num, char *strs[], int str_num)
     }
 
     ret = ((SDMMC_OK == sdio_host_write_sectors(&instance, blk, blk_num, write_buf)) ?
-           FSDIO_OPS_OK : FSDIO_OPS_WRITE_FAILED); /* 写单块或者多块 */
+           FSDIO_OPS_OK : FSDIO_OPS_WRITE_FAILED); /* could be single block or mulit block write */
 err_exit:
-    sdmmc_align_free(write_buf); /* 释放动态内存 */
+    sdmmc_align_free(write_buf); /* free write buffer */
     return ret;
 }
 
@@ -157,7 +167,7 @@ static int FSdioOpsRead(u32 blk, u32 blk_num)
 
     int ret;
     u8 *read_buf = sdmmc_align_malloc(blk_num * FSDIO_BLOCK_SIZE, TRUE);
-    if (NULL == read_buf) /* 分配一块动态内存 */
+    if (NULL == read_buf) /* allocate read buffer */
     {
         FSDIO_ERROR("failed to allocate read buffer");
         return FSDIO_OPS_ALLOCATE_FAILED;
@@ -165,31 +175,24 @@ static int FSdioOpsRead(u32 blk, u32 blk_num)
 
     memset(read_buf, 0, blk_num * FSDIO_BLOCK_SIZE);
     ret = ((SDMMC_OK == sdio_host_read_sectors(&instance, blk, blk_num, read_buf)) ?
-            FSDIO_OPS_OK : FSDIO_OPS_READ_FAILED);  /* 读单块或者多块 */
+            FSDIO_OPS_OK : FSDIO_OPS_READ_FAILED);  /* could be single block or mulit block read */
 
-    if (FSDIO_OPS_OK == ret)  /* 读成功打印读到数据 */
+    if (FSDIO_OPS_OK == ret)  /* dump data read just now */
         FtDumpHexByte(read_buf, FSDIO_BLOCK_SIZE * blk_num);
 
-    sdmmc_align_free(read_buf); /* 释放动态内存 */
+    sdmmc_align_free(read_buf); /* free read buffer */
     return ret;
-}
-
-static int FSdioOpsCfgLsd(u32 val)
-{
-    FSDIO_INFO("Prev LSD CFG: 0x%x", FtIn32(0x2807e0c0));
-    FtOut32(FLSD_CONFIG_BASE + FLSD_NAND_MMCSD_HADDR, val); /* 配置creg_nand_mmcsd的DMA通路 */
-    FSDIO_INFO("Curr LSD CFG: 0x%x", FtIn32(0x2807e0c0));
-
-    return FSDIO_OPS_OK;
 }
 
 static void FSdioCmdUsage()
 {
     printf("usage:\r\n");
-    printf("    sdio init <50> <1.8>\r\n");
+    printf("    sdio init <id> <media type> <trans mode> <work mode>\r\n");
     printf("     -- init sdio instance\r\n");
-    printf("        50: set card clk at 50MHz, otherwise 25MHz");
-    printf("        1.8: set card voltage at 1.8v, otherwise 3.3v");
+    printf("        id: id of ctrller, e.g. 0, 1\r\n");
+    printf("        medium type: e.g. tf, emmc\r\n");
+    printf("        trans mode: e.g. dma, pio\r\n");
+    printf("        work mode: e.g. poll, interrupt\r\n");
     printf("    sdio read [start_blk] [blk_num] \r\n");
     printf("        -- read blk_num blocks from start_blk\r\n");
     printf("    sdio write [start_blk] [blk_num] [string] \r\n");
@@ -202,22 +205,51 @@ static int FSdioCmdEntry(int argc, char *argv[])
 
     if (!strcmp(argv[1], "init"))
     {
-        boolean speed_50mhz = FALSE;
-        boolean voltage_1_8 = FALSE;
+        boolean dma_trans_mode = TRUE;
+        boolean irq_mode = FALSE;
+        u32 sdio_id = FSDIO_HOST_INSTANCE_0;
+        boolean is_emmc = FALSE;
+        boolean is_tf = FALSE;
 
-        if ((argc >= 3) && (!strcmp(argv[2], "50")))
+        if (argc >= 3) /* id of sdio ctrl */
         {
-            speed_50mhz = TRUE;
-            printf("SD Speed => 50MHz\r\n");
+            sdio_id = (u32)simple_strtoul(argv[2], NULL, 10); /* sdio instance id */
         }
 
-        if ((argc >= 4) && (!strcmp(argv[3], "1.8")))
+        if (argc >= 4)
         {
-            voltage_1_8 = TRUE;
-            printf("SD Card Voltage => 1.8v\r\n");
+            if (!strcmp(argv[3], "emmc")) /* probe medium as emmc */
+            {
+                is_emmc = TRUE;
+                is_tf = FALSE;
+                printf("emmc in sdio-%d\r\n", sdio_id);
+            }
+            else if (!strcmp(argv[3], "tf")) /* probe medium as tf card */
+            {
+                is_tf = TRUE;
+                is_emmc = FALSE;
+                printf("tf in sdio-%d\r\n", sdio_id);
+            }
+            else
+            {
+                FSDIO_ERROR("invalid input parameters");
+                return ret;
+            }
         }
 
-        ret = FSdioOpsInit(FSDIO_HOST_INSTANCE_0, speed_50mhz, voltage_1_8);
+        if ((argc >= 5) && (!strcmp(argv[4], "pio"))) /* data transfer type, by fifo wr or DMA */
+        {
+            dma_trans_mode = FALSE;
+            printf("I/O data by PIO Fifo\r\n");
+        }
+
+        if ((argc >= 6) && (!strcmp(argv[5], "irq"))) /* work mode, by poll or interrupt */
+        {
+            irq_mode = TRUE;
+            printf("wait cmd/data done in interrupt\r\n");
+        }
+
+        ret = FSdioOpsInit(sdio_id, dma_trans_mode, irq_mode, is_emmc, is_tf);
     }
     else if (!strcmp(argv[1], "deinit"))
     {
@@ -230,12 +262,12 @@ static int FSdioCmdEntry(int argc, char *argv[])
 
         if (argc >= 3)
         {
-            blk = simple_strtoul(argv[2], NULL, 10); /* 指定从哪一块开始读 */
+            blk = simple_strtoul(argv[2], NULL, 10); /* assign start block index  */
         }
 
         if (argc >= 4)
         {
-            cnt = simple_strtoul(argv[3], NULL, 10); /* 指定读多少块 */
+            cnt = simple_strtoul(argv[3], NULL, 10); /* assing num of block */
         }
 
         printf("read blk %d cnt %d\r\n", blk, cnt);
@@ -249,17 +281,19 @@ static int FSdioCmdEntry(int argc, char *argv[])
 
         if (argc >= 3)
         {
-            blk = simple_strtoul(argv[2], NULL, 10); /* 指定从哪一块开始写 */
+            blk = simple_strtoul(argv[2], NULL, 10); /* assign start block index  */
         }
 
         if (argc >= 4)
         {
-            cnt = simple_strtoul(argv[3], NULL, 10); /* 指定写多少块 */
+            cnt = simple_strtoul(argv[3], NULL, 10); /* assing num of block */
         }
+
+        printf("write blk %d to %d\r\n", blk, blk + cnt);
 
         if (argc >= 5)
         {
-            ret = FSdioOpsWrite(blk, cnt, &argv[4], argc - 4);  /* 指定多块写的内容 */
+            ret = FSdioOpsWrite(blk, cnt, &argv[4], argc - 4);  /* assign contents of block write */
         }
         else
         {
@@ -268,15 +302,10 @@ static int FSdioCmdEntry(int argc, char *argv[])
     }
     else if (!strcmp(argv[1], "dump"))
     {
-        FSdioDumpRegister(instance.ctrl.config.base_addr);
-    }
-    else if (!strcmp(argv[1], "cfg-lsd"))
-    {
-        u32 reg_val = 0x0;
-        if (argc >= 3)
-            reg_val = (u32)simple_strtoul(argv[2], NULL, 10);
-
-        ret = FSdioOpsCfgLsd(reg_val);
+        if (0 != instance.ctrl.config.base_addr) 
+        {
+            FSdioDumpRegister(instance.ctrl.config.base_addr); /* dump registers */
+        }   
     }
 
     return ret;

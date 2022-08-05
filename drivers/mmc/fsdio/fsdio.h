@@ -21,6 +21,7 @@
  * ----- ------     --------    --------------------------------------
  * 1.0   zhugengyu  2021/12/2    init
  * 1.1   zhugengyu  2022/6/6     modify according to tech manual.
+ * 1.2   zhugengyu  2022/7/15    adopt to e2000
  */
 
 #ifndef  DRIVERS_FSDIO_H
@@ -49,6 +50,7 @@ extern "C"
 #define FSDIO_ERR_TRANS_TIMEOUT FT_MAKE_ERRCODE(ErrModBsp, ErrBspMmc, 6)
 #define FSDIO_ERR_CMD_TIMEOUT   FT_MAKE_ERRCODE(ErrModBsp, ErrBspMmc, 7)
 #define FSDIO_ERR_NO_CARD       FT_MAKE_ERRCODE(ErrModBsp, ErrBspMmc, 8)
+#define FSDIO_ERR_BUSY          FT_MAKE_ERRCODE(ErrModBsp, ErrBspMmc, 9)
 
 typedef enum
 {
@@ -64,30 +66,24 @@ typedef enum
 
 typedef enum
 {
-    FSDIO_SD_25MHZ_SPEED = 0, /* 25MHz */
-    FSDIO_SD_50MHZ_SPEED, /* 50MHz */
-} FSdioSpeedType; /* SDIO trans speed type */
-
-typedef enum
-{
     FSDIO_SD_3_3V_VOLTAGE = 0, /* 3.3v */
     FSDIO_SD_1_8V_VOLTAGE /* 1.8v */
 } FSdioVoltageType; /* SDIO card voltage type */
 
 typedef enum
 {
-    FSDIO_EVT_DATA_TRANS_OVER = 0, /* data transfer finish event */
+    FSDIO_EVT_CARD_DETECTED = 0, /* card detected event */
     FSDIO_EVT_CMD_DONE, /* cmd transfer finish event */
-    FSDIO_EVT_CARD_DETECTED, /* card detected event */
+    FSDIO_EVT_DATA_DONE, /* cmd with data transfer finish event */
+    FSDIO_EVT_ERR_OCCURE, /* error occurred in transfer */
 
     FSDIO_NUM_OF_EVT
 } FSdioEvtType; /* SDIO event type */
 
 #define FSDIO_DEFAULT_BLOCK_SZ          512U
-#define FSDIO_SD_DEFAULT_SPEED_KHZ      25000U  
-#define FSDIO_SD_HIGH_SPEED_KHZ         50000U
-#define FSDIO_SD_DEFAULT_VOLTAGE        3.3f
-#define FSDIO_SD_UHS_VOLTAGE            1.8f
+#define FSDIO_SD_400KHZ                 400000U
+#define FSDIO_SD_25_MHZ                 25000000U  
+#define FSDIO_SD_50_MHZ                 50000000U
 /**************************** Type Definitions *******************************/
 typedef struct _FSdio FSdio;
 
@@ -148,6 +144,7 @@ typedef struct
 #define FSDIO_CMD_FLAG_ADTC              BIT(9) /* need ADTC */
 #define FSDIO_CMD_FLAG_SWITCH_VOLTAGE    BIT(10) /* need switch voltage */
     FSdioData *data_p; /* SDIO trans data */
+    volatile boolean success; /* TRUE: comand and data transfer success */
 } FSdioCmdData; /* SDIO trans command and data */
 
 typedef struct
@@ -156,8 +153,8 @@ typedef struct
     uintptr        base_addr;   /* Device base address */
     u32            irq_num;     /* Interrupt num */
     FSdioTransMode trans_mode;  /* Trans mode, PIO/DMA */
-    FSdioSpeedType speed;       /* Trans speed type */
     FSdioVoltageType voltage;   /* Card voltage type */
+    boolean        non_removable; /* No removeable media, e.g eMMC */
 } FSdioConfig; /* SDIO intance configuration */
 
 typedef struct _FSdio
@@ -187,13 +184,22 @@ void FSdioDeInitialize(FSdio *const instance_p);
 FError FSdioSetIDMAList(FSdio *const instance_p, volatile FSdioIDmaDesc *desc, u32 desc_num);
 
 /* Set the Card clock freqency */
-void FSdioSetClkFreq(FSdio *const instance_p, u32 input_clk_hz);
+FError FSdioSetClkFreq(FSdio *const instance_p, u32 input_clk_hz);
 
 /* Start command and data transfer in DMA mode */
 FError FSdioDMATransfer(FSdio *const instance_p, FSdioCmdData *const cmd_data_p);
 
 /* Wait DMA transfer finished by poll */
 FError FSdioPollWaitDMAEnd(FSdio *const instance_p, FSdioCmdData *const cmd_data_p, FSdioRelaxHandler relax);
+
+/* Start command and data transfer in PIO mode */
+FError FSdioPIOTransfer(FSdio *const instance_p, FSdioCmdData *const cmd_data_p);
+
+/* Wait PIO transfer finished by poll */
+FError FSdioPollWaitPIOEnd(FSdio *const instance_p, FSdioCmdData *const cmd_data_p, FSdioRelaxHandler relax);
+
+/* Get cmd response and received data after wait poll status or interrupt signal */
+FError FSdioGetCmdResponse(FSdio *const instance_p, FSdioCmdData *const cmd_data_p);
 
 /* Get SDIO controller interrupt mask */
 u32 FSdioGetInterruptMask(FSdio *const instance_p, FSdioIntrType intr_type);
@@ -203,6 +209,9 @@ void FSdioSetInterruptMask(FSdio *const instance_p, FSdioIntrType type, u32 set_
 
 /* Interrupt handler for SDIO instance */
 void FSdioInterruptHandler(s32 vector, void *param);
+
+/* Reset controller from error state */
+FError FSdioRestart(FSdio *const instance_p);
 
 /* Register event call-back function as handler for interrupt events */
 void FSdioRegisterEvtHandler(FSdio *const instance_p, FSdioEvtType evt, FSdioEvtHandler handler, void *handler_arg);

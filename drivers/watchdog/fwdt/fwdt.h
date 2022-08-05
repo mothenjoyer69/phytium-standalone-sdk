@@ -37,6 +37,15 @@ extern "C"
 #include "kernel.h"
 #include "ft_assert.h"
 
+#define FWDT_SUCCESS           FT_SUCCESS  
+#define FWDT_ERR_INVAL_PARM    FT_MAKE_ERRCODE(ErrModBsp, ErrBspWdt, 1)
+#define FWDT_NOT_READY         FT_MAKE_ERRCODE(ErrModBsp, ErrBspWdt, 2)
+#define FWDT_NOT_SUPPORT       FT_MAKE_ERRCODE(ErrModBsp, ErrBspWdt, 3)
+#define FWDT_TIMEOUT           FT_MAKE_ERRCODE(ErrModBsp, ErrBspWdt, 4)
+
+/* max timeout = 0xFFFFFFFF/ WDT_CLK = 89 */
+#define FWDT_MAX_TIMEOUT 89
+
 typedef struct
 {
     u16 version;    /* wdt version */
@@ -60,19 +69,6 @@ typedef struct
     u32 is_ready;   /* wdt initialize the complete flag */
 }FWdtCtrl;
 
-#define FWDT_SUCCESS           FT_SUCCESS  
-#define FWDT_ERR_INVAL_PARM    FT_MAKE_ERRCODE(ErrModBsp, ErrBspWdt, BIT(1))
-#define FWDT_NOT_READY         FT_MAKE_ERRCODE(ErrModBsp, ErrBspWdt, BIT(2))
-#define FWDT_NOT_SUPPORT       FT_MAKE_ERRCODE(ErrModBsp, ErrBspWdt, BIT(3))
-#define FWDT_TIMEOUT           FT_MAKE_ERRCODE(ErrModBsp, ErrBspWdt, BIT(4))
-
-typedef void (* FWdtIntHandler)(s32 vector, void *param);
-
-/* set wdt timeout interrupt handler*/
-FError FWdtSetupInterrupt(FWdtCtrl *pctrl, FWdtIntHandler wdt_handler);
-
-/* mask wdt timeout interrupt */
-FError FWdtMaskInterrupt(FWdtCtrl *pctrl);
 
 /* get wdt default configs */
 const FWdtConfig *FWdtLookupConfig(u32 instance_id);
@@ -85,6 +81,8 @@ void FWdtDeInitialize(FWdtCtrl *pctrl);
 
 /* set wdt timeout value*/
 FError FWdtSetTimeout(FWdtCtrl *pCtrl, u32 timeout);
+
+u32 FWdtGetTimeleft(FWdtCtrl *pctrl);
 
 /* fresh the wdt */
 FError FWdtRefresh(FWdtCtrl *pCtrl);

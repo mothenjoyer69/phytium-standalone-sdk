@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: fxmac.h
  * Date: 2022-04-06 14:46:52
  * LastEditTime: 2022-04-06 14:46:58
- * Description:  This file is for 
- * 
- * Modify History: 
+ * Description:  This file is for
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -41,8 +41,10 @@ extern "C"
 #define FXMAC_ERR_SG_LIST FT_MAKE_ERRCODE(ErrModBsp, ErrBspEth, 0x2u)
 #define FXMAC_ERR_GENERAL FT_MAKE_ERRCODE(ErrModBsp, ErrBspEth, 0x4u)
 #define FXMAC_ERR_SG_NO_LIST FT_MAKE_ERRCODE(ErrModBsp, ErrBspEth, 0x5u)
-#define FXMAC_ERR_MII_BUSY FT_MAKE_ERRCODE(ErrModBsp, ErrBspEth, 0x6u)
+#define FXMAC_ERR_PHY_BUSY FT_MAKE_ERRCODE(ErrModBsp, ErrBspEth, 0x6u)
 #define FXMAC_PHY_IS_NOT_FOUND FT_MAKE_ERRCODE(ErrModBsp, ErrBspEth, 0x7u)
+#define FXMAC_PHY_AUTO_AUTONEGOTIATION_FAILED FT_MAKE_ERRCODE(ErrModBsp, ErrBspEth, 0x8u)
+#define FXMAC_ERR_MAC_IS_PROCESSING FT_MAKE_ERRCODE(ErrModBsp, ErrBspEth, 0x9u)
 
     /** @name Configuration options
      *
@@ -135,6 +137,13 @@ extern "C"
      (u32)FXMAC_RX_CHKSUM_ENABLE_OPTION |   \
      (u32)FXMAC_TX_CHKSUM_ENABLE_OPTION)
 
+    typedef enum
+    {
+        FXMAC_LINKDOWN = 0,
+        FXMAC_LINKUP = 1,
+        FXMAC_NEGOTIATING = 2
+    } FXmacLinkStatus;
+
 /* The next few constants help upper layers determine the size of memory
  * pools used for Ethernet buffers and descriptor lists.
  */
@@ -152,21 +161,24 @@ extern "C"
 #define FXMAC_MAX_VLAN_FRAME_SIZE_JUMBO (FXMAC_MTU_JUMBO + FXMAC_HDR_SIZE + \
                                          FXMAC_HDR_VLAN_SIZE + FXMAC_TRL_SIZE)
 
-#define FXMAC_MAX_FRAME_SIZE_JUMBO  (FXMAC_MTU_JUMBO + FXMAC_HDR_SIZE + FXMAC_TRL_SIZE)
+#define FXMAC_MAX_FRAME_SIZE_JUMBO (FXMAC_MTU_JUMBO + FXMAC_HDR_SIZE + FXMAC_TRL_SIZE)
 
 /** @name Callback identifiers
  *
  * These constants are used as parameters to FXMAC_SetHandler()
  * @{
  */
-#define FXMAC_HANDLER_DMASEND 1U
-#define FXMAC_HANDLER_DMARECV 2U
-#define FXMAC_HANDLER_ERROR 3U
-    /*@}*/
+#define FXMAC_HANDLER_DMASEND 1U        /* 发送中断 */
+#define FXMAC_HANDLER_DMARECV 2U        /* 接收中断 */
+#define FXMAC_HANDLER_ERROR 3U          /* 异常中断 */
+#define FXMAC_HANDLER_LINKCHANGE 4U     /* 连接状态 */
+#define FXMAC_HANDLER_RESTART 5U        /* 发送描述符队列发生异常 */
+/*@}*/
 
 #define FXMAC_DMA_SG_IS_STARTED 0
 #define FXMAC_DMA_SG_IS_STOPED 1
 
+#define FXMAC_SPEED_10 10U
 #define FXMAC_SPEED_100 100U
 #define FXMAC_SPEED_1000 1000U
 #define FXMAC_SPEED_2500 2500U
@@ -247,7 +259,7 @@ extern "C"
         FXmacConfig config;
         u32 is_ready; /* Device is ininitialized and ready*/
         u32 is_started;
-
+        u32 link_status; /* indicates link status ,FXMAC_LINKUP is link up ,FXMAC_LINKDOWN is link down,FXMAC_NEGOTIATING is need to negotiating*/
         u32 options;
 
         FXmacQueue tx_bd_queue; /* Transmit Queue */
@@ -262,14 +274,18 @@ extern "C"
         FXmacErrorIrqHandler error_irq_handler;
         void *error_args;
 
+        FXmacIrqHandler link_change_handler;
+        void *link_change_args;
+
+        FXmacIrqHandler restart_handler;
+        void *restart_args;
+
         u32 moudle_id; /* Module identification number */
         u32 max_mtu_size;
         u32 max_frame_size;
 
-        u32 phy_valid_mask[(FT_XMAC_PHY_MAX_NUM / sizeof(u32)) + (FT_XMAC_PHY_MAX_NUM % sizeof(u32)) ? 1 : 0]; /*  a valid PHY address ,The relative position of each bit corresponds to the PHY of the corresponding address  */
-        u32 phy_speed;   
-        
-        u32 rxbuf_mask;     /* Filter length */                                                                                  /* 1000,100,10 */
+        u32 phy_address;   /* phy address */
+        u32 rxbuf_mask;    /* 1000,100,10 */
 
     } FXmac;
 
@@ -279,33 +295,35 @@ extern "C"
     /* fgmac.c */
     FError FXmacCfgInitialize(FXmac *instance_p, const FXmacConfig *config_p);
 
-    void FXmacGetMacAddress(FXmac *instance_p, void *address_ptr, u8 index);
-    FError FXmacSetMacAddress(FXmac *instance_p, void *address_ptr, u8 index);
-    FError FXmacSetTypeIdCheck(FXmac *instance_p, u32 id_check, u8 Index);
+    void FXmacInitInterface(FXmac *instance_p);
+
+    void FXmacGetMacAddress(FXmac *instance_p, u8 *address_ptr, u8 index);
+    FError FXmacSetMacAddress(FXmac *instance_p, u8 *address_ptr, u8 index);
+
     FError FXmacSetOptions(FXmac *instance_p, u32 options, u32 queue_num);
     FError FXmacClearOptions(FXmac *instance_p, u32 options, u32 queue_num);
-    void FXmacClearHash(FXmac *instance_p);
 
     void FXmacStart(FXmac *instance_p);
     void FXmacStop(FXmac *instance_p);
     void FXmacSetQueuePtr(FXmac *instance_p, uintptr QPtr, u8 QueueNum,
                           u32 direction);
 
+    /* phy interface */
     FError FXmacPhyWrite(FXmac *instance_p, u32 phy_address,
                          u32 register_num, u16 phy_data);
 
     FError FXmacPhyRead(FXmac *instance_p, u32 phy_address,
                         u32 register_num, u16 *phydat_aptr);
 
-    FError FXmacPhyInit(FXmac *instance_p, u32 speed, u32 phy_addr, u32 autonegotiation_en);
+    FError FXmacPhyInit(FXmac *instance_p, u32 speed,u32 duplex_mode, u32 autonegotiation_en);
 
-    void FXmacSelectClk(FXmac *instance_p, u32 speed);
+    void FXmacSelectClk(FXmac *instance_p);
 
     FError FXmacSetHandler(FXmac *instance_p, u32 handler_type, void *func_pointer, void *call_back_ref);
-
+    /* interrupt */
     void FXmacIntrHandler(s32 vector, void *args);
-    void FXmacQueueIrqDisable(FXmac *instance_p, u32 queue_num, u32 mask);
-    void FXmacQueueIrqEnable(FXmac *instance_p, u32 queue_num, u32 mask);
+
+    void FXmacClearHash(FXmac *instance_p);
 
 #ifdef __cplusplus
 }

@@ -64,10 +64,9 @@ typedef enum
 /***************** Macros (Inline Functions) Definitions *********************/
 
 /************************** Function Prototypes ******************************/
-int FSpimOpsInit(u32 spi_id, boolean test_mode, boolean en_dma);
+int FSpimOpsInit(u32 spi_id, boolean test_mode, boolean en_dma, boolean bit_16);
 FSpim *FSpimOpsGetInstance(void);
 int FSpimLoopBack(u32 bytes, FSpimOpsLoopBackType type);
-void FSpimSetCs(boolean on);
 int FSpimOpsDeInit(void);
 
 #ifdef __cplusplus

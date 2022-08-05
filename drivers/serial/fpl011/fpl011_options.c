@@ -260,7 +260,7 @@ void FPl011GetDataFormat(FPl011 *uart_p,FPl011Format *format_p)
 	 * the hardware because it is only kept as a divisor such that it
 	 * is more difficult to get back to the baud rate
 	 */
-    format_p->baudrate = uart_p->baudrate ;
+    format_p->baudrate = uart_p->config.baudrate ;
 
     line_ctrl_reg = FUART_READREG32(config_p->base_address,FPL011LCR_H_OFFSET);
 

@@ -47,15 +47,15 @@ extern "C"
 #define FPWM7_BASE_ADR           FPWM_BASE_ADR(7)
 
 /* DB register */
-#define FPWM_DB_CTRL_OFFSET            0x00
-#define FPWM_DB_DLY_OFFSET             0x04
-#define FPWM_OFFSET                    0x400
-#define FPWM_TIM_CNT_OFFSET            0x00
-#define FPWM_TIM_CTRL_OFFSET           0x04
-#define FPWM_STATE_OFFSET              0x08
-#define FPWM_PERIOD_OFFSET             0x0C
-#define FPWM_CTRL_OFFSET               0x10
-#define FPWM_CCR_OFFSET                0x14
+#define FPWM_DB_CTRL_OFFSET      0x00
+#define FPWM_DB_DLY_OFFSET       0x04
+#define FPWM_OFFSET              0x400
+#define FPWM_TIM_CNT_OFFSET      0x00
+#define FPWM_TIM_CTRL_OFFSET     0x04
+#define FPWM_STATE_OFFSET        0x08
+#define FPWM_PERIOD_OFFSET       0x0C
+#define FPWM_CTRL_OFFSET         0x10
+#define FPWM_CCR_OFFSET          0x14
 
 #define FPWM_MODE_CHANNEL       2
 #define FPWM_N(x)		        ((FPWM_OFFSET)*(x))

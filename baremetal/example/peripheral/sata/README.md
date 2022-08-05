@@ -20,8 +20,8 @@ AHCI详细定义一个存储器架构规范给予硬件制造商，规范如何�
 
 ><font size="1">哪些硬件平台是支持的，需要哪些外设，例程与开发板哪些IO口相关等（建议附录开发板照片，展示哪些IO口被引出）</font><br />
 
-本例程在FT2000/4和D2000平台测试通过，您可以参考以下方法配置本例程所需要的硬件和软件环境，
-- FT2000/4或D2000开发板
+本例程在FT2000_4/D2000/E2000D平台测试通过，您可以参考以下方法配置本例程所需要的硬件和软件环境，
+- FT2000_4/D2000/E2000D开发板
 - 由于平台无Sata接口，使用Marvell 88SE9215芯片通过PCIE接口转接Sata，外接Sata硬盘
 - 将转接板插入J7的PCIE插槽，接入sata硬盘至转接板的CN2(也就是port 1)
 
@@ -44,9 +44,11 @@ AHCI详细定义一个存储器架构规范给予硬件制造商，规范如何�
     5. make load_d2000_aarch32  将预设32bit d2000 下的配置加载至工程中
     6. make load_ft2004_aarch64  将预设64bit ft2004 下的配置加载至工程中
     7. make load_ft2004_aarch32  将预设32bit ft2004 下的配置加载至工程中
-    8. make menuconfig   配置目录下的参数变量
-    9. make build_all    编译目录下的项目工程
-    10. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
+    8. make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
+    9. make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
+    10. make menuconfig   配置目录下的参数变量
+    11. make build_all    编译目录下的项目工程
+    12. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
 
 - 具体使用方法为：
     - 在当前目录下
@@ -93,7 +95,7 @@ bootelf -p 0x90100000
 
 - 输入以下命令
 ```
-$ sata
+$ psata
 ```
 
 ![cmd](./fig/sata_cmd.png)
@@ -102,7 +104,7 @@ $ sata
 ### 2.4.2 检测sata在位，完成指定port上的sata初始化
 
 ```
-$ sata probe 1
+$ psata probe
 ```
 
 ![probe](./fig/sata_probe.png)
@@ -110,64 +112,56 @@ $ sata probe 1
 
 ### 2.4.3 sata的PIO读写
 
-- 向sata的第1个block写入任意字符串
+- 向sata的第10个block写入任意字符串
 ```
-$ sata write 1 0 1 "write something to block 0 of sata"
+$ psata write 0 0 10 1 "hello12345"
 
 ```
 - 读取sata的第1个block
 ```
-$ sata read 1 0 1
+$ psata read 0 0 10 1
 ```
 
 ![read_write_1](./fig/read_write_1.png)
 
 
-- 向sata的第1,2个block写入2个任意字符串
+- 向sata的第10,11个block写入2个任意字符串
 ```
-$ sata write 1 0 2 "1111111111111111111" "2222222222222222222"
+$ psata write 0 0 10 2 "12222hello12345" "121212121"
 
 ```
-- 读取sata的第1,2个block
+- 读取sata的第10,11个block
 ```
-$ sata read 1 0 2
+$ psata read 0 0 10 2
 ```
 
-![read_write_2_1](./fig/read_write_2_1.png)
-![read_write_2_2](./fig/read_write_2_2.png)
+![read_write_2_1](./fig/read_write_2.png)
 
 ### 2.4.4 sata的FPDMA读写
 
-- 向sata的第1个block写入任意字符串
+- 向sata的第10个block写入任意字符串
 ```
-$ sata dmaw 1 0 1 "fpdma write something to block 0 of sata"
+$ psata dmaw 0 0 10 1 "1234567"
 
 ```
-- 读取sata的第1个block
+- 读取sata的第10个block
 ```
-$ sata dmar 1 0 1
+$ psata dmar 0 0 10 1
 ```
 
 ![dma_read_write_1](./fig/dma_read_write_1.png)
 
-- 向sata的第1,2个block写入2个任意字符串
+- 向sata的第10,11个block写入2个任意字符串
 ```
-$ sata write 1 0 2 "1111111111111111111" "2222222222222222222"
+$ psata dmaw 0 0 10 2 "1111111111111111111" "2222222222222222222"
 
 ```
 - 读取sata的第1,2个block
 ```
-$ sata read 1 0 2
+$ psata dmar 0 0 10 2
 ```
 
-![dma_read_write_2_1](./fig/dma_read_write_2_1.png)
-![dma_read_write_2_2](./fig/dma_read_write_2_2.png)
-
-### 2.4.5 SATA热拔插
-
-- 使用过程中，拔插转接板上的sata数据线，然后继续进行SATA读写操作
-
-![sata_reconnect](./fig/sata_reconnect.png)
+![dma_read_write_2_1](./fig/dma_read_write_2.png)
 
 ## 3. 如何解决问题
 
@@ -178,3 +172,4 @@ $ sata read 1 0 2
 ><font size="1">记录例程的重大修改记录，标明修改发生的版本号 </font><br />
 
 V0.0.1 首次合入
+V0.2.1 重构并适配e2000

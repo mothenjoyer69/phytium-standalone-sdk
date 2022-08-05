@@ -46,7 +46,6 @@
 
 /************************** Function Prototypes ******************************/
 extern FError FSdioTransferCmd(FSdio *const instance_p, FSdioCmdData *const cmd_data_p);
-extern void FSdioCheckRawInts(FSdio *const instance_p, u32 raw_status);
 
 /*****************************************************************************/
 /**
@@ -62,23 +61,17 @@ static FError FSdioPIOWriteData(FSdio *const instance_p, FSdioData *data_p)
     FError ret = FSDIO_SUCCESS;
     u32 loop;
     uintptr base_addr = instance_p->config.base_addr;
-    const u32 wr_times = data_p->datalen / 4; /* u8 --> u32 */
+    const u32 wr_times = data_p->datalen / sizeof(u32); /* u8 --> u32 */
     u32 *wr_buf = (u32 *)data_p->buf;
 
-    /* NON_DMA模式读写，建议每次读写数据量不超过2KB */
-    if (data_p->datalen > (SZ_1K * 2))
+    /* while in PIO mode, max data transferred is 0x800 */
+    if (data_p->datalen > FSDIO_MAX_FIFO_CNT)
     {
-        FSDIO_ERROR("Fifo do not support write more than 2Kb");
+        FSDIO_ERROR("Fifo do not support write more than 0x%x", FSDIO_MAX_FIFO_CNT);
         return FSDIO_ERR_NOT_SUPPORT;
     }
 
-    if (data_p->datalen % FSDIO_DEFAULT_BLOCK_SZ)
-    {
-        FSDIO_ERROR("Fifo only support 512 write");
-        return FSDIO_ERR_NOT_SUPPORT;        
-    }
-
-    /* 向Fifo写入数据 */
+    /* write fifo data */
     FSDIO_WRITE_REG(base_addr, FSDIO_CMD_OFFSET, FSDIO_CMD_DAT_WRITE);
     for (loop = 0; loop < wr_times; loop++)
     {
@@ -95,37 +88,26 @@ static FError FSdioPIOWriteData(FSdio *const instance_p, FSdioData *data_p)
  * @param {FSdio} *instance_p, SDIO controller instance
  * @param {FSdioData} *data_p, contents of transfer data
  */
-static FError FSdioPIOReadData(FSdio *const instance_p, FSdioData *data_p)
+FError FSdioPIOReadData(FSdio *const instance_p, FSdioData *data_p)
 {
     FASSERT(data_p);
     FError ret = FSDIO_SUCCESS;
     u32 loop;
     uintptr base_addr = instance_p->config.base_addr;
-    const u32 min_rd_times = FSDIO_DEFAULT_BLOCK_SZ / 4;
-    const u32 buf_rd_times = data_p->datalen / 4; /* u8 --> u32 */
-    const u32 rd_times = max(min_rd_times, buf_rd_times);
+    const u32 rd_times = data_p->datalen / sizeof(u32); /* u8 --> u32 */
     u32 *rd_buf = (u32 *)data_p->buf;
 
-    /* NON_DMA模式读写，建议每次读写数据量不超过2KB */
-    if (data_p->datalen > (SZ_1K * 2))
+    /* while in PIO mode, max data transferred is 0x800 */
+    if (data_p->datalen > FSDIO_MAX_FIFO_CNT)
     {
-        FSDIO_ERROR("Fifo do not support read more than 2Kb");
+        FSDIO_ERROR("Fifo do not support write more than 0x%x", FSDIO_MAX_FIFO_CNT);
         return FSDIO_ERR_NOT_SUPPORT;
     }
 
-    /* 从Fifo读入数据 */
-    FSDIO_INFO("start fifo read");
+    /* read data from fifo */
     for (loop = 0; loop < rd_times; loop++)
     {
-        /* 至少读512个字节，如果不需要获取512字节，多余的字节丢弃 */
-        if (loop < buf_rd_times)
-        {
-            rd_buf[loop] = FSDIO_READ_REG(base_addr, FSDIO_DATA_OFFSET);
-        }
-        else
-        {
-            FSDIO_READ_REG(base_addr, FSDIO_DATA_OFFSET); /* 丢弃多余字节 */
-        }
+        rd_buf[loop] = FSDIO_READ_REG(base_addr, FSDIO_DATA_OFFSET);
     }
 
     return ret;
@@ -146,6 +128,8 @@ FError FSdioPIOTransfer(FSdio *const instance_p, FSdioCmdData *const cmd_data_p)
     const boolean read = cmd_data_p->flag & FSDIO_CMD_FLAG_READ_DATA;
     uintptr base_addr = instance_p->config.base_addr;
 
+    cmd_data_p->success = FALSE; /* reset cmd transfer status */
+
     if (FT_COMPONENT_IS_READY != instance_p->is_ready)
 	{
 		FSDIO_ERROR("device is not yet initialized!!!");
@@ -158,21 +142,30 @@ FError FSdioPIOTransfer(FSdio *const instance_p, FSdioCmdData *const cmd_data_p)
         return FSDIO_ERR_INVALID_STATE;
     }
 
-    if (FALSE == FSdioCheckIfCardExists(base_addr))
+    /* for removable media, check if card exists */
+    if ((FALSE == instance_p->config.non_removable) && 
+        (FALSE == FSdioCheckIfCardExists(base_addr)))
     {
         FSDIO_ERROR("card not detected !!!");
         return FSDIO_ERR_NO_CARD;
     }
 
+    /* reset fifo and not use DMA */
+    FSDIO_CLR_BIT(base_addr, FSDIO_CNTRL_OFFSET, FSDIO_CNTRL_USE_INTERNAL_DMAC);
+    ret = FSdioResetCtrl(base_addr, FSDIO_CNTRL_FIFO_RESET);
+    if (FSDIO_SUCCESS != ret)
+        return ret;
+    FSDIO_CLR_BIT(base_addr, FSDIO_BUS_MODE_OFFSET, FSDIO_BUS_MODE_DE);
+
     if (NULL != cmd_data_p->data_p) 
     {
-        /* 设置传输长度和块大小 */
+        /* set transfer data length and block size */
         FSdioSetTransBytes(base_addr, cmd_data_p->data_p->datalen);
         FSdioSetBlockSize(base_addr, cmd_data_p->data_p->blksz);
 
-        if (FALSE == read) /* 如果需要写卡，在发命令之前写 */
+        if (FALSE == read) /* if need to write, write to fifo before send command */
         {
-            /* 保证写DMA缓冲区的Cache与DDR内容一致 */
+            /* invalide buffer for data to write */
             FCacheDCacheInvalidateRange((uintptr)cmd_data_p->data_p->buf, 
                                                 cmd_data_p->data_p->datalen); 
 
@@ -180,9 +173,8 @@ FError FSdioPIOTransfer(FSdio *const instance_p, FSdioCmdData *const cmd_data_p)
         }
     }
 
-    if (FSDIO_SUCCESS != ret)
+    if (FSDIO_SUCCESS == ret) /* send command */
     {
-        /* 发送命令 */
         ret = FSdioTransferCmd(instance_p, cmd_data_p);        
     }
 
@@ -220,9 +212,8 @@ FError FSdioPollWaitPIOEnd(FSdio *const instance_p, FSdioCmdData *const cmd_data
         return FSDIO_ERR_INVALID_STATE;
     }
 
-    /* 等待命令传输完成或者超时 */
     FSDIO_INFO("wait for PIO cmd to finish ...");
-    delay = 5000;
+    delay = FSDIO_TIMEOUT;
     do
     {
         reg_val = FSdioGetRawStatus(base_addr);
@@ -233,14 +224,12 @@ FError FSdioPollWaitPIOEnd(FSdio *const instance_p, FSdioCmdData *const cmd_data
     if (!(FSDIO_INT_CMD_BIT & reg_val) && (delay <= 0))
     {
         FSDIO_ERROR("wait cmd done timeout, raw ints: 0x%x", reg_val);
-        FSdioCheckRawInts(instance_p, reg_val);
         return FSDIO_ERR_CMD_TIMEOUT;
     }
 
-    /* 如果需要读卡数据，在命令完成之后读 */
+    /* if need to read data, read fifo after send command */
     if ((NULL != cmd_data_p->data_p) && (read)) 
     {
-        /* 等待数据传输完成或者传输超时 */
         FSDIO_INFO("wait for PIO data to read ...");
         delay = FSDIO_TIMEOUT;
         do
@@ -250,7 +239,7 @@ FError FSdioPollWaitPIOEnd(FSdio *const instance_p, FSdioCmdData *const cmd_data
                 relax();
         } while (!(FSDIO_INT_DTO_BIT & reg_val) && (--delay > 0));
 
-        /* 清除中断状态 */
+        /* clear status to ack */
         FSdioClearRawStatus(base_addr);
         FSDIO_INFO("card cnt: 0x%x, fifo cnt: 0x%x", 
                     FSDIO_READ_REG(base_addr, FSDIO_TRAN_CARD_CNT_OFFSET),
@@ -259,36 +248,17 @@ FError FSdioPollWaitPIOEnd(FSdio *const instance_p, FSdioCmdData *const cmd_data
         if (!(FSDIO_INT_DTO_BIT & reg_val) && (delay <= 0))
         {
             FSDIO_ERROR("wait PIO transfer timeout, raw ints: 0x%x", reg_val);
-            FSdioCheckRawInts(instance_p, reg_val);
             return FSDIO_ERR_TRANS_TIMEOUT;
         }
-
-        ret = FSdioPIOReadData(instance_p, cmd_data_p->data_p);
-        FtDumpHexWord((const u32 *)cmd_data_p->data_p->buf, cmd_data_p->data_p->datalen);
     }
 
-    /* 清除中断状态 */
+    /* clear status to ack cmd done */
     FSdioClearRawStatus(base_addr);
 
-    if (FSDIO_CMD_FLAG_EXP_RESP & cmd_data_p->flag)
+    if (FSDIO_SUCCESS == ret)
     {
-        if (FSDIO_CMD_FLAG_EXP_LONG_RESP & cmd_data_p->flag)
-        {
-            cmd_data_p->response[0] = FSDIO_READ_REG(base_addr, FSDIO_RESP0_OFFSET);
-            cmd_data_p->response[1] = FSDIO_READ_REG(base_addr, FSDIO_RESP1_OFFSET);
-            cmd_data_p->response[2] = FSDIO_READ_REG(base_addr, FSDIO_RESP2_OFFSET);
-            cmd_data_p->response[3] = FSDIO_READ_REG(base_addr, FSDIO_RESP3_OFFSET);
-            FSDIO_DEBUG("    resp: 0x%x-0x%x-0x%x-0x%x",
-                            cmd_data_p->response[0], cmd_data_p->response[1],
-                            cmd_data_p->response[2], cmd_data_p->response[3]);
-        }
-        else
-        {
-            cmd_data_p->response[0] = FSDIO_READ_REG(base_addr, FSDIO_RESP0_OFFSET);
-            FSDIO_DEBUG("    resp: 0x%x", cmd_data_p->response[0]);
-        }
+        ret = FSdioGetCmdResponse(instance_p, cmd_data_p);
     }
 
-    FSDIO_DEBUG("============[CMD-%d]@0x%x end  ============", cmd_data_p->cmdidx, base_addr);
     return ret;
 }

@@ -20,31 +20,30 @@
 #include "fsata.h"
 #include "fsata_hw.h"
 
-static FPcie pcie_obj;
-static FSataCtrl sata_device;
+#define PORT_NUM    0  /* sata link port 1 */
 
-#define PORT_NUM    1  /* sata link port 1 */
-#ifdef CONFIG_TARGET_F2000_4
-#define BUS_NUM 3 /* notice sata's bus number, ft2004-J7:3  */
-#else
-#define BUS_NUM 2 /* notice sata's bus number, d2000-J7:2  */
-#endif
-#define VENDOR_ID   0x1b4b
-#define DEVICE_ID   0x9215
-
-#define FSATA_DEBUG_TAG "FSATA-DISKIO"
+#define FSATA_DEBUG_TAG "FSATA-PCIE-DISKIO"
 #define FSATA_ERROR(format, ...)   FT_DEBUG_PRINT_E(FSATA_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FSATA_WARN(format, ...)    FT_DEBUG_PRINT_W(FSATA_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FSATA_INFO(format, ...)    FT_DEBUG_PRINT_I(FSATA_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FSATA_DEBUG(format, ...)   FT_DEBUG_PRINT_D(FSATA_DEBUG_TAG, format, ##__VA_ARGS__)
 
 /* 64位需要预留给内存池更大的空间 */
-#if defined(__aarch64__)
-static u8 mem[50000] __attribute__((aligned(128))) = {0};
-#else
-static u8 mem[50000] __attribute__((aligned(128))) = {0};
-#endif
+static u8 mem[50000] __attribute__((aligned(1024))) = {0};
 
+#define PCI_CLASS_STORAGE_SATA_AHCI	0x010601
+
+#define SATA_PORT_MAX_NUM	4
+#define SATA_HOST_MAX_NUM   16
+
+static u32 port_mem_count = 0;
+
+static FSataCtrl sata_device[SATA_HOST_MAX_NUM];//最多支持16个ahci控制器，可以自行定义个数
+static s32 sata_host_count = 0;
+
+static boolean sata_ok = FALSE;
+
+static FPcie pcie_obj = {0};
 /*-----------------------------------------------------------------------*/
 /* Get Drive Status                                                      */
 /*-----------------------------------------------------------------------*/
@@ -55,153 +54,186 @@ DSTATUS disk_status (
 {
 	DSTATUS status = STA_NOINIT;
 
-	if (FT_COMPONENT_IS_READY == sata_device.is_ready)
+	if (FT_COMPONENT_IS_READY == sata_device[PORT_NUM].is_ready)
 		status &= ~STA_NOINIT; /* 假设Sata处于插入状态 */
 
 	return status;
 }
 
-static uintptr_t FSataPcieInstall(void);
-
-static uintptr FPCieFindSata(void)
+static void FSataPcieIrqHandler(void *param)
 {
-    FPcieCfgInitialize(&pcie_obj, FPcieLookupConfig(FT_PCIE0_ID));
-
-    FPcieFetchDeviceInBus(&pcie_obj, 0);
-
-    uintptr base_addr = FSataPcieInstall();
-
-    printf("BarAddress %p \r\n", base_addr);
-
-    return base_addr;
+    FSataIrqHandler(0, param);
 }
 
-static uintptr_t FSataPcieInstall(void)
+static void PCieIntxInit(FPcie* instance_p)
 {
-    u32 device = 0;
-    u32 function = 0;
-    u32 bus = BUS_NUM;
-    u32 vendor_id = VENDOR_ID;
-    u32 device_id = DEVICE_ID;
-    uintptr_t bar_addr ;
-    FError ret = FT_SUCCESS;
-    u32 bar_num = 5;
-
-    FPcieIntxFun intx_fun =
-    {
-        .IntxCallBack = FSataIrqHandler,
-        .args = &sata_device,
-        .bdf = 0
-    };
-
-    ret = FPcieGetBusDeviceBarInfo(&pcie_obj, bus, vendor_id, device_id, \
-                                    bar_num, &device, &function, &bar_addr);
-
-    printf("FSataPcieIntrInstall BarAddress %p \r\n", bar_addr);
-
-    if(ret != FT_SUCCESS)
-    {
-        return 0;
-    }
-
-    s32 pdf ;
-    u16 command_value ;
-    pdf = FPCIE_BDF(bus, device,function); 
-    FPcieEcamReadConfig16bit(pcie_obj.config.ecam,pdf,FPCIE_COMMAND_REG,&command_value) ;
-    command_value |= FPCIE_COMMAND_MASTER ;
-    FPcieEcamWriteConfig16bit(pcie_obj.config.ecam,pdf,FPCIE_COMMAND_REG,command_value) ;
-
-    ret = FPcieIntxRegiterIrqHandler(&pcie_obj, bus, device, function, &intx_fun) ;
+	InterruptSetPriority(FT_PCI_INTA_IRQ_NUM, 0);	
     
-    if(ret != FT_SUCCESS)
-    {
-        return 0;
-    }
-
-    InterruptSetPriority(FT_PCI_INTA_IRQ_NUM, 0);
-    InterruptInstall(FT_PCI_INTA_IRQ_NUM, (IrqHandler)FPcieIntxIrqHandler, &pcie_obj, "pcieInta");
-    InterruptUmask(FT_PCI_INTA_IRQ_NUM);
+    InterruptInstall(FT_PCI_INTA_IRQ_NUM, (IrqHandler)FPcieIntxIrqHandler, instance_p, "pcieInta");
+    InterruptUmask(FT_PCI_INTA_IRQ_NUM);			
     InterruptSetPriority(FT_PCI_INTB_IRQ_NUM, 0);
-    InterruptInstall(FT_PCI_INTB_IRQ_NUM, (IrqHandler)FPcieIntxIrqHandler, &pcie_obj, "pcieIntB");
+    InterruptInstall(FT_PCI_INTB_IRQ_NUM, (IrqHandler)FPcieIntxIrqHandler, instance_p, "pcieIntB");
     InterruptUmask(FT_PCI_INTB_IRQ_NUM);
     InterruptSetPriority(FT_PCI_INTC_IRQ_NUM, 0);
-    InterruptInstall(FT_PCI_INTC_IRQ_NUM, (IrqHandler)FPcieIntxIrqHandler, &pcie_obj, "pcieIntC");
+    InterruptInstall(FT_PCI_INTC_IRQ_NUM, (IrqHandler)FPcieIntxIrqHandler, instance_p, "pcieIntC");
     InterruptUmask(FT_PCI_INTC_IRQ_NUM);
     InterruptSetPriority(FT_PCI_INTD_IRQ_NUM, 0);
-    InterruptInstall(FT_PCI_INTD_IRQ_NUM, (IrqHandler)FPcieIntxIrqHandler, &pcie_obj, "pcieIntD");
+    InterruptInstall(FT_PCI_INTD_IRQ_NUM, (IrqHandler)FPcieIntxIrqHandler, instance_p, "pcieIntD");
     InterruptUmask(FT_PCI_INTD_IRQ_NUM);
-
-    return bar_addr;
 }
 
-static void FSataIrqInit(void)
+static void FPcieInit()
+{	
+	/* 第一步初始化pcie_obj这个实例，初始化mem，io资源成员 */
+    FPcieCfgInitialize(&pcie_obj, FPcieLookupConfig(FT_PCIE0_ID));
+    FSATA_DEBUG("\n");
+	FSATA_DEBUG("	PCI:\n");
+	FSATA_DEBUG("	B:D:F			VID:PID			parent_BDF			class_code\n");
+    FPcieScanBus(&pcie_obj, 0, 0xffffffff);
+	PCieIntxInit(&pcie_obj);
+}
+
+static uintptr_t SataPcieIrqInstall(FSataCtrl* ahci_ctl, u32 bdf)
 {
-    FSataIrqEnable(&sata_device, FSATA_PORT_IRQ_FREEZE);
-}
+	int ret = FT_SUCCESS;
 	
-static int FSataInit(u8 port)
+	FPcieIntxFun intx_fun;
+    intx_fun.IntxCallBack = FSataPcieIrqHandler;
+	intx_fun.args = ahci_ctl;
+	intx_fun.bdf = bdf;
+
+    ret = FPcieIntxRegiterIrqHandler(&pcie_obj, bdf, &intx_fun);
+    if(ret != FT_SUCCESS)
+    {
+        return ret;
+    }
+
+	return 0;
+}
+
+static int FSataInit(void)
 {
+	int ret;
+	s32 i;
+	u32	j;
+	u32 bdf;
+	u32 class;
+	u16 pci_command;
+	const u32 class_code = PCI_CLASS_STORAGE_SATA_AHCI;
+	u8	port_num_max = SATA_PORT_MAX_NUM;
+	uintptr bar_addr = 0;
+	u16 vid, did;
+    u8 id = 0;
+
     const FSataConfig *config_p = NULL;
-    FSataConfig input_cfg;
-    FSataCtrl *instance_p = &sata_device;
+    FSataCtrl *instance_p;
     FError status = FSATA_SUCCESS;
-#if 0
-    uintptr sata_pci_addr = FPCieFindSata();
-#else
-    uintptr sata_pci_addr = FPCieFindSata();
-#endif
-    if (FT_COMPONENT_IS_READY == instance_p->is_ready)
+
+	FPcie *pcie = &pcie_obj;
+
+	if (sata_ok == TRUE)
     {
         FSATA_WARN("sata already init\r\n");
         return 0;
     }
-    if (sata_pci_addr == 0)
+
+	for(i = 0; i < SATA_HOST_MAX_NUM; i++)
     {
-        FSATA_WARN("pcie find sata error\r\n");
-        return 0;
-    }
+		instance_p = &(sata_device[i]);
+		memset(instance_p, 0, sizeof(*instance_p));
+        config_p = FSataLookupConfig(id, FSATA_TYPE_CONTROLLER);
+        status = FSataCfgInitialize(&sata_device[sata_host_count], config_p);
+        if (FSATA_SUCCESS != status)
+        {
+            FSATA_ERROR("init sata failed, status: 0x%x", status);
+            continue;
+        }
+	}
 
-    memset(instance_p, 0, sizeof(*instance_p));
+	/* find xhci host from pcie instance */
+	for(i = 0; i < pcie->scaned_bdf_count; i++)
+	{
+		bdf = pcie->scaned_bdf_array[i];
+		FPcieEcamReadConfig32bit(pcie->config.ecam, bdf, FPCI_CLASS_REVISION, &class) ;
+        class = (class) >> 8 ;
 
-    /* Lookup default configs by instance id */
-    config_p = FSataLookupConfig();
-    if (NULL == config_p)
-    {
-        printf("config of sata instance non found\r\n");
-        return -1;
-    }
+		if(class == class_code)
+		{
+			FPcieEcamReadConfig16bit(pcie->config.ecam, bdf, FPCIE_VENDOR_REG, &vid) ;
+			FPcieEcamReadConfig16bit(pcie->config.ecam, bdf, FPCIE_DEVICE_ID_REG, &did);
 
-    /* Modify configuration */
-    input_cfg = *config_p;
-    input_cfg.base_addr = sata_pci_addr;
+			FSATA_DEBUG("AHCI-PCI HOST found !!!, b.d.f = %x.%x.%x\n", FPCIE_BUS(bdf), FPCIE_DEV(bdf), FPCIE_FUNC(bdf));
+			
+			FPcieEcamReadConfig32bit(pcie->config.ecam, bdf, FPCIE_BASE_ADDRESS_5, (u32*)&bar_addr);
+			FSATA_DEBUG("FSataPcieIntrInstall BarAddress %p \r\n", bar_addr);
 
-    /* Initialization */
-    status = FSataCfgInitialize(instance_p, &input_cfg);
-    if (FSATA_SUCCESS != status)
-    {
-        printf("init sata failed, ret: 0x%x\r\n", status);
-        return -2;
-    }
+			if (0x0 == bar_addr)
+            {
+                ret = -1;
+                FSATA_DEBUG("Bar address: 0x%lx", bar_addr);
+                break;
+            }
+			FPcieEcamReadConfig16bit(pcie->config.ecam, bdf, FPCIE_COMMAND_REG, &pci_command);			
+			pci_command |= FPCIE_COMMAND_MASTER;
+			FPcieEcamWriteConfig16bit(pcie->config.ecam, bdf, FPCIE_COMMAND_REG, pci_command);
 
-    status = FSataAhciStart(instance_p, port, (uintptr)mem);
-    if (FSATA_SUCCESS != status)
-    {
-        printf("FSataAhciRestart sata failed, ret: 0x%x\r\n", status);
-        return -3;
-    }
+			SataPcieIrqInstall(&(sata_device[sata_host_count]) ,bdf);
+			sata_device[sata_host_count].config.base_addr = bar_addr;
+			FSATA_DEBUG("sata_device[%d].config.base_addr = 0x%x\n", sata_host_count, sata_device[sata_host_count].config.base_addr);
+            sata_device[sata_host_count].is_ready = FT_COMPONENT_IS_READY;
+			sata_host_count++;
+		}
+	}
 
-    status = FSataAhciReadInfo(instance_p, port);
-    if (FSATA_SUCCESS != status)
-    {
-        printf("FSataAhciReadInfo failed, ret: 0x%x\r\n", status);
-        return -4;
-    }
+	if(ret == -1)
+	{		
+		return ret;
+	}
 
-    FSataIrqInit();
-    
+	FSATA_DEBUG("scaned %d ahci host\n", sata_host_count);
+
+	for(i = 0; i < sata_host_count; i++)
+	{
+		instance_p = &(sata_device[i]);
+
+	    /* Initialization */
+		status = FSataAhciInit(instance_p);
+	    if (FSATA_SUCCESS != status)
+	    {
+	        FSataCfgDeInitialize(instance_p);
+	        FSATA_ERROR("FSataAhciRestart sata failed, ret: 0x%x", status);
+			continue;
+	    }
+
+		for (j = 0; j < instance_p->n_ports; j++)
+		{
+			u32 port_map = instance_p->port_map;
+			if (!(port_map & (1 << j)))
+				continue;
+			ret = FSataAhciPortStart(instance_p, j, (uintptr)mem + 1024*3*port_mem_count);
+			port_mem_count++;
+		    if (FSATA_SUCCESS != ret)
+		    {
+		        FSATA_ERROR("FSataAhciPortStart port %d failed, ret: 0x%x", j, ret);
+				continue;
+		    }
+			
+		    status = FSataAhciReadInfo(instance_p, j);
+		    if (FSATA_SUCCESS != status)
+		    {
+		        FSataCfgDeInitialize(instance_p);
+		        FSATA_ERROR("FSataAhciReadInfo failed, ret: 0x%x", status);
+				continue;
+		    }
+			FSATA_DEBUG("\n");
+		}
+
+	}
+    FSATA_DEBUG("Formatting sata device......\r\n");
+    sata_ok = TRUE;
+
     return 0;
 }
-
 
 
 /*-----------------------------------------------------------------------*/
@@ -213,15 +245,21 @@ DSTATUS disk_initialize (
 )
 {
 	DSTATUS status = STA_NOINIT;
-
-	if (FSATA_SUCCESS == FSataInit(PORT_NUM))
+    static u8 flag = 0;
+    if (flag == 0)
+    {
+        FPcieInit();
+        flag = 1;
+    }
+    
+    if (FSATA_SUCCESS == FSataInit())
 	{
 		status &= ~STA_NOINIT;
-		FSATA_INFO("init sdmmc driver ok");
+		FSATA_INFO("init sata driver ok");
 	}
 	else
 	{
-		FSATA_ERROR("init sdmmc driver failed");
+		FSATA_ERROR("init sata driver failed");
 	}
 
 	return status;
@@ -244,18 +282,16 @@ DRESULT disk_read (
 	BYTE *io_buf = buff;
 	UINT err = FSATA_SUCCESS;
 
-	err = FSataReadWrite(&sata_device, PORT_NUM, sector, count, io_buf, 0);
+	err = FSataReadWrite(&sata_device[PORT_NUM], PORT_NUM, sector, count, io_buf, 0);
 
 	if (FSATA_SUCCESS != err)
 	{
-		FSATA_ERROR("read sd sector [%d-%d] failed: 0x%x", sector, sector + count, err);
+		FSATA_ERROR("read pcie sata sector [%d-%d] failed: 0x%x", sector, sector + count, err);
 		status = RES_ERROR;
 	}
 
 	return status;
 }
-
-
 
 /*-----------------------------------------------------------------------*/
 /* Write Sector(s)                                                       */
@@ -272,18 +308,16 @@ DRESULT disk_write (
 	const BYTE *io_buf = buff;
 	UINT err = FSATA_SUCCESS;
 
-	err = FSataReadWrite(&sata_device, PORT_NUM, sector, count, (u8 *)io_buf, 1);
+	err = FSataReadWrite(&sata_device[PORT_NUM], PORT_NUM, sector, count, (u8 *)io_buf, 1);
 
 	if (FSATA_SUCCESS != err)
 	{
-		FSATA_ERROR("write sd sector [%d-%d] failed: 0x%x", sector, sector + count, err);
+		FSATA_ERROR("write pcie sata sector [%d-%d] failed: 0x%x", sector, sector + count, err);
 		status = RES_ERROR;
 	}
 	
 	return status;
 }
-
-
 
 /*-----------------------------------------------------------------------*/
 /* Miscellaneous Functions                                               */
@@ -306,7 +340,7 @@ DRESULT disk_ioctl (
 			break;
 		/* 所有可用的扇区数目（逻辑寻址即LBA寻址方式） */			
 		case GET_SECTOR_COUNT:
-			*((DWORD *)buff) = (sata_device.port[PORT_NUM].dev_info.lba > 1887436800 ) ? 1887436800 : sata_device.port[PORT_NUM].dev_info.lba;
+			*((DWORD *)buff) = sata_device[PORT_NUM].port[PORT_NUM].dev_info.lba512;
 			res = RES_OK; /* 最多使用1000个sector */
 			break;
 		/* 返回磁盘扇区大小, 只用于f_mkfs() */
@@ -315,7 +349,7 @@ DRESULT disk_ioctl (
 			break;
 		/* 每个扇区有多少个字节 */			
 		case GET_BLOCK_SIZE:
-			*((DWORD *)buff) = sata_device.port[PORT_NUM].dev_info.blksz;
+			*((DWORD *)buff) = sata_device[PORT_NUM].port[PORT_NUM].dev_info.blksz;
 			res = RES_OK;
 			break;
 		case CTRL_TRIM:

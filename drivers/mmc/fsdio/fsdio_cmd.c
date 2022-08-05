@@ -45,8 +45,38 @@
 #define FSDIO_DEBUG(format, ...)   FT_DEBUG_PRINT_D(FSDIO_DEBUG_TAG, format, ##__VA_ARGS__)
 
 /************************** Function Prototypes ******************************/
+extern FError FSdioPIOReadData(FSdio *const instance_p, FSdioData *data_p);
 
 /*****************************************************************************/
+FError FSdioSendPrivateCmd(uintptr base_addr, u32 cmd, u32 arg)
+{
+	u32 reg_val;
+	int retries = FSDIO_TIMEOUT;
+
+	do
+	{
+		reg_val = FSDIO_READ_REG(base_addr, FSDIO_STATUS_OFFSET);
+		if (--retries <= 0)
+			break;
+	} while (FSDIO_STATUS_DATA_BUSY & reg_val);
+
+	if (retries <= 0)
+		return FSDIO_ERR_BUSY;
+
+	FSDIO_WRITE_REG(base_addr, FSDIO_CMD_ARG_OFFSET, arg);
+	FSDIO_WRITE_REG(base_addr, FSDIO_CMD_OFFSET, FSDIO_CMD_START | cmd);
+
+	retries = FSDIO_TIMEOUT;
+	do
+	{
+		reg_val = FSDIO_READ_REG(base_addr, FSDIO_CMD_OFFSET);
+		if (--retries <= 0)
+			break;
+	} while (FSDIO_CMD_START & reg_val);
+	
+	return (retries <= 0) ? FSDIO_ERR_TIMEOUT : FSDIO_SUCCESS;
+}
+
 /**
  * @name: FSdioTransferCmd
  * @msg: pack and transfer command
@@ -103,12 +133,76 @@ FError FSdioTransferCmd(FSdio *const instance_p, FSdioCmdData *const cmd_data_p)
     }
 
     raw_cmd |= FSDIO_CMD_INDX_SET(cmd_data_p->cmdidx);
-    raw_cmd |= FSDIO_CMD_START;
 
     FSDIO_DEBUG("============[CMD-%d]@0x%x begin ============", cmd_data_p->cmdidx, base_addr);
     FSDIO_DEBUG("    cmd: 0x%x", raw_cmd);
     FSDIO_DEBUG("    arg: 0x%x", cmd_data_p->cmdarg);
-    FSdioStartCmd(base_addr, raw_cmd, cmd_data_p->cmdarg);
+
+    /* enable related interrupt */
+    FSdioSetInterruptMask(instance_p, FSDIO_GENERAL_INTR, 
+                          FSDIO_INTS_CMD_MASK, TRUE);
+
+    FSdioSendPrivateCmd(base_addr, raw_cmd, cmd_data_p->cmdarg);
     FSDIO_INFO("cmd send done ...");
     return ret;
+}
+
+/**
+ * @name: FSdioGetCmdResponse
+ * @msg: Get cmd response and received data after wait poll status or interrupt signal
+ * @return {FError} FSDIO_SUCCESS if get success
+ * @param {FSdio} *instance_p, SDIO controller instance
+ * @param {FSdioCmdData} *cmd_data_p, contents of transfer command and data
+ */
+FError FSdioGetCmdResponse(FSdio *const instance_p, FSdioCmdData *const cmd_data_p)
+{
+    FASSERT(instance_p);
+    FASSERT(cmd_data_p);
+    FError ret = FSDIO_SUCCESS;
+    u32 reg_val;
+    const boolean read = cmd_data_p->flag & FSDIO_CMD_FLAG_READ_DATA;
+    uintptr base_addr = instance_p->config.base_addr;
+
+    if (FT_COMPONENT_IS_READY != instance_p->is_ready)
+	{
+		FSDIO_ERROR("device is not yet initialized!!!");
+        return FSDIO_ERR_NOT_INIT;
+    }
+
+    if ((NULL != cmd_data_p->data_p) && (read))
+    {
+        if (FSDIO_PIO_TRANS_MODE == instance_p->config.trans_mode)
+        {
+            ret = FSdioPIOReadData(instance_p, cmd_data_p->data_p);
+        }
+    }
+
+    /* check response of cmd */
+    if (FSDIO_CMD_FLAG_EXP_RESP & cmd_data_p->flag)
+    {
+        if (FSDIO_CMD_FLAG_EXP_LONG_RESP & cmd_data_p->flag)
+        {
+            cmd_data_p->response[0] = FSDIO_READ_REG(base_addr, FSDIO_RESP0_OFFSET);
+            cmd_data_p->response[1] = FSDIO_READ_REG(base_addr, FSDIO_RESP1_OFFSET);
+            cmd_data_p->response[2] = FSDIO_READ_REG(base_addr, FSDIO_RESP2_OFFSET);
+            cmd_data_p->response[3] = FSDIO_READ_REG(base_addr, FSDIO_RESP3_OFFSET);
+            FSDIO_DEBUG("    resp: 0x%x-0x%x-0x%x-0x%x",
+                            cmd_data_p->response[0], cmd_data_p->response[1],
+                            cmd_data_p->response[2], cmd_data_p->response[3]);
+        }
+        else
+        {
+            cmd_data_p->response[0] = FSDIO_READ_REG(base_addr, FSDIO_RESP0_OFFSET);
+            FSDIO_DEBUG("    resp: 0x%x", cmd_data_p->response[0]);
+        }
+    }
+
+    cmd_data_p->success = TRUE; /* cmd / data transfer finished successful */
+    FSDIO_DEBUG("============[CMD-%d]@0x%x end  ============", cmd_data_p->cmdidx, base_addr);
+
+    /* disable related interrupt */
+    FSdioSetInterruptMask(instance_p, FSDIO_GENERAL_INTR, FSDIO_INTS_CMD_MASK | FSDIO_INTS_DATA_MASK, FALSE);
+    FSdioSetInterruptMask(instance_p, FSDIO_IDMA_INTR, FSDIO_DMAC_INTS_MASK, FALSE);
+
+    return ret;        
 }

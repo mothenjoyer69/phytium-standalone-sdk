@@ -116,6 +116,85 @@ u32 FNandGetEccTotalLength(u32 bytes_per_page,u32 ecc_strength)
  * @param {u8*} buf page 页 对应的指针
  * @param {u32} length
  */
+// s32 FNandCorrectEcc(uintptr_t base_address,u32 ecc_step_size,u32 hw_ecc_steps,u8* buf ,u32 length)
+// {
+//     u32 i, j;
+// 	u32 value, tmp;
+// 	int stat = 0;
+//     if(!buf)
+//     {
+//         FNAND_ECC_DEBUG_E("page buffer is null");
+//         return -1;
+//     }
+
+//     /* i  */
+// 	for (i = 0; i < hw_ecc_steps; i++) 
+//     {
+// 		for (j = 0; j < 2; j++) {
+// 			value = FNAND_READREG(base_address, 0xB8 + 4 * (2 * i + j));
+//             FNAND_ECC_DEBUG_W("index:%x i is %d ,j is %d ",
+// 					 0xB8 + 4 * (2 * i + j),i,j);
+//             if (value)
+//             {
+// 				FNAND_ECC_DEBUG_W("offset:%x value:0x%08x\n",
+// 					 0xB8 + 4 * (2 * i + j), value);
+// 				//phytium_nfc_data_dump2(nfc, nfc->dma_buf + (ecc_step_size * i + tmp/8)/512, 512);
+// 			}
+
+// 			tmp = value & 0xFFFF;
+// 			if (tmp && (tmp <= 4096)) 
+//             {
+// 				tmp -= 1;
+// 				FNAND_ECC_DEBUG_W( "ECC_CORRECT %x %02x\n",
+// 					 ecc_step_size * i + tmp / 8,
+// 					 buf[ecc_step_size * i + tmp / 8]);
+
+// 				buf[ecc_step_size*i + tmp/8] ^= (0x01 << tmp%8);
+// 				stat++;
+
+// 				FNAND_ECC_DEBUG_W( "ECC_CORRECT xor %x %02x\n",
+// 					 0x01 << tmp % 8,
+// 					 buf[ecc_step_size * i + tmp / 8]);
+// 			}
+//             else
+//             {
+//                 FNAND_ECC_DEBUG_E("ECC_CORRECT offset > 4096!\n");
+//             }
+
+//             tmp = (value >> 16) & 0xFFFF;
+// 			if (tmp && (tmp <= 4096) )
+//             {
+// 				tmp -= 1;
+// 				FNAND_ECC_DEBUG_W( "ECC_CORRECT %x %02x\n",
+// 					 ecc_step_size * i + tmp / 8,
+// 					 buf[ecc_step_size * i + tmp / 8]);
+
+// 				buf[ecc_step_size*i + tmp/8] ^= (0x01 << tmp%8);
+// 				stat++;
+
+// 				FNAND_ECC_DEBUG_W( "ECC_CORRECT xor %x %02x\n",
+// 					 ecc_step_size * i + tmp / 8,
+// 					 buf[ecc_step_size * i + tmp / 8]);
+// 			}
+//             else
+//             {
+//                 FNAND_ECC_DEBUG_E("ECC_CORRECT offset > 4096!\n");
+//             }
+// 		}
+// 	}
+
+// 	return stat;
+    
+// }
+
+// 校验offset 0xb8  + i * 0x10
+// 校验强度为 2 j = 1
+// 校验强度为 4 j = 2
+// 校验强度为 8 j = 4
+
+
+
+
 s32 FNandCorrectEcc(uintptr_t base_address,u32 ecc_step_size,u32 hw_ecc_steps,u8* buf ,u32 length)
 {
     u32 i, j;
@@ -130,17 +209,20 @@ s32 FNandCorrectEcc(uintptr_t base_address,u32 ecc_step_size,u32 hw_ecc_steps,u8
     /* i  */
 	for (i = 0; i < hw_ecc_steps; i++) 
     {
-		for (j = 0; j < 2; j++) {
-			value = FNAND_READREG(base_address, 0xB8 + 4 * (2 * i + j));
-			if (value) 
+		for (j = 0; j < 4; j++) {
+			// value = FNAND_READREG(base_address, 0xB8 + 4 * (2 * i + j));
+            value = FNAND_READREG(base_address, 0xB8 + 0x10 * i + 4*j);
+            // FNAND_ECC_DEBUG_W("index:%x i is %d ,j is %d ",
+			// 		 0xB8 + 0x10 * i + 4*j,i,j);
+            if (value)
             {
-				FNAND_ECC_DEBUG_W("offset:%x value:0x%08x\n",
-					 0xB8 + 4 * (2 * i + j), value);
+				// FNAND_ECC_DEBUG_W("offset:%x value:0x%08x\n",
+				// 	 0xB8 + 0x10 * i + 4*j, value);
 				//phytium_nfc_data_dump2(nfc, nfc->dma_buf + (ecc_step_size * i + tmp/8)/512, 512);
 			}
 
 			tmp = value & 0xFFFF;
-			if (tmp) 
+			if (tmp && (tmp <= 4096)) 
             {
 				tmp -= 1;
 				FNAND_ECC_DEBUG_W( "ECC_CORRECT %x %02x\n",
@@ -155,8 +237,9 @@ s32 FNandCorrectEcc(uintptr_t base_address,u32 ecc_step_size,u32 hw_ecc_steps,u8
 					 buf[ecc_step_size * i + tmp / 8]);
 			}
 
-			tmp = (value >> 16) & 0xFFFF;
-			if (tmp)
+
+            tmp = (value >> 16) & 0xFFFF;
+			if (tmp && (tmp <= 4096) )
             {
 				tmp -= 1;
 				FNAND_ECC_DEBUG_W( "ECC_CORRECT %x %02x\n",
@@ -170,13 +253,13 @@ s32 FNandCorrectEcc(uintptr_t base_address,u32 ecc_step_size,u32 hw_ecc_steps,u8
 					 ecc_step_size * i + tmp / 8,
 					 buf[ecc_step_size * i + tmp / 8]);
 			}
+
 		}
 	}
 
 	return stat;
     
 }
-
 
 
 
