@@ -1,6 +1,6 @@
 # Phytium-Standalone-SDK
 
-**v0.3.0** [ReleaseNote](./doc/ChangeLog.md)
+**v0.3.1** [ReleaseNote](./doc/ChangeLog.md)
 
 ## 1. 项目概要
 
@@ -127,7 +127,39 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 - 集成 4 个 UART，1 个 LPC，32 个 GPIO，4 个 I2C，1 个 QSPI，2 个通用 SPI，2 个 WDT，16 个外部中断（和 GPIO 共用 IO）
 - 集成 2 个温度传感器
 
-### 3.3 外设驱动支持情况
+
+### 3.3 E2000D
+
+- E2000D 1个cluster有2个cpu，共两核。主要技术特征如下：
+
+- 兼容ARM v8 64 位指令系统，兼容32 位指令
+- 支持单精度、双精度浮点运算指令
+- L1有32KB，L2有256KB
+- 集成1个DDR4 通道，可对DDR 存储数据进行实时加密
+- 集成4 Lane PCIE3.0 接口（4X1）
+- 集成网络接口4x1000M SGMII，1路支持RGMII/RMII，支持1路TSN
+- 集成2个USB2.0(OTG)接口
+- 集成1个HDAudio，支持音频输出;2路DP显示接口
+- 集成2路SATA3.0模块
+- 集成常用低速接口：WDT，DMAC，QSPI，PWM，Nand，SD/SDIO/eMMC ，SPI_M，UART，I2C，MIO，CAN， LPC_M_S，GPIO，LBC，Timer
+
+### 3.4 E2000S
+
+- E2000S 1个cluster有1个cpu，单核结构。主要技术特征如下：
+
+- 兼容ARM v8 64 位指令系统，兼容32 位指令
+- 支持单精度、双精度浮点运算指令
+- L1有32KB，L2有256KB
+- 集成1个DDR4 通道，可对DDR 存储数据进行实时加密
+- 集成2 Lane PCIE3.0 接口（2X1）
+- 集成网络接口2x1000M SGMII/RGMII/RMII，支持2路NCSI
+- 集成2个USB2.0(OTG)接口
+- 集成1个HDAudio，支持音频输出;2路DP显示接口
+- 集成JPEG Encoder模块
+- 集成常用低速接口：WDT，DMAC，PWM，QSPI，SD/SDIO/eMMC，SPI_M，UART，I2C，MIO，I3C，PMBUS， LPC_M_S，GPIO，oneWire，Timer
+
+
+## 4 外设驱动支持情况
 
 | Hardware Interface             | Platform Supported         | Platform Developing         | Component                 |
 | ------------------------------ | -------------------------- | --------------------------- | ------------------------- |
@@ -172,58 +204,58 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 
 ---
 
-## 4. API指南
+## 5. API指南
 
-### 4.1 DRIVERS
+### 5.1 DRIVERS
 
-#### 4.1.1 [FI2C](./doc/reference/driver/fi2c.md)
+#### 5.1.1 [FI2C](./doc/reference/driver/fi2c.md)
 
-#### 4.1.2 [FPL011](./doc/reference/driver/fpl011.md)
+#### 5.1.2 [FPL011](./doc/reference/driver/fpl011.md)
 
-#### 4.1.3 [FRTC](./doc/reference/driver/frtc.md)
+#### 5.1.3 [FRTC](./doc/reference/driver/frtc.md)
 
-#### 4.1.4 [FWDT](./doc/reference/driver/fwdt.md)
+#### 5.1.4 [FWDT](./doc/reference/driver/fwdt.md)
 
-#### 4.1.5 [FSPIM](./doc/reference/driver/fspim.md)
+#### 5.1.5 [FSPIM](./doc/reference/driver/fspim.md)
 
-#### 4.1.6 [FQSPI](./doc/reference/driver/fqspi.md)
+#### 5.1.6 [FQSPI](./doc/reference/driver/fqspi.md)
 
-#### 4.1.7 [FSDMMC](./doc/reference/driver/fsdmmc.md)
+#### 5.1.7 [FSDMMC](./doc/reference/driver/fsdmmc.md)
 
-#### 4.1.8 [FSATA](./doc/reference/driver/fsata.md)
+#### 5.1.8 [FSATA](./doc/reference/driver/fsata.md)
 
-#### 4.1.9 [FPCIE](./doc/reference/driver/fpcie.md)
+#### 5.1.9 [FPCIE](./doc/reference/driver/fpcie.md)
 
-#### 4.1.10 [FUSB](./doc/reference/driver/fusb.md)
+#### 5.1.10 [FUSB](./doc/reference/driver/fusb.md)
 
-#### 4.1.11 [FGPIO](./doc/reference/driver/fgpio.md)
+#### 5.1.11 [FGPIO](./doc/reference/driver/fgpio.md)
 
-#### 4.1.12 [FGIC](./doc/reference/driver/fgic.md)
+#### 5.1.12 [FGIC](./doc/reference/driver/fgic.md)
 
-#### 4.1.13 [FDDMA](./doc/reference/driver/fddma.md)
+#### 5.1.13 [FDDMA](./doc/reference/driver/fddma.md)
 
-#### 4.1.14 [FCAN](./doc/reference/driver/fcan.md)
+#### 5.1.14 [FCAN](./doc/reference/driver/fcan.md)
 
-#### 4.1.15 [FADC](./doc/reference/driver/fadc.md)
+#### 5.1.15 [FADC](./doc/reference/driver/fadc.md)
 
-#### 4.1.16 [FPWM](./doc/reference/driver/fpwm.md)
+#### 5.1.16 [FPWM](./doc/reference/driver/fpwm.md)
 
-#### 4.1.17 [FSDIO](./doc/reference/driver/fsdio.md)
+#### 5.1.17 [FSDIO](./doc/reference/driver/fsdio.md)
 
-### 4.2 MEMORY
-#### 4.2.1 [FMEMORY_POOL](./doc/reference/sdk/fmemory_pool.md)
+### 5.2 MEMORY
+#### 5.2.1 [FMEMORY_POOL](./doc/reference/sdk/fmemory_pool.md)
 
-### 4.3 CPU
+### 5.3 CPU
 
-#### 4.3.1 [MMU](./doc/reference/processor/mmu.md)
+#### 5.3.1 [MMU](./doc/reference/processor/mmu.md)
 
-#### 4.3.2 [FPINCTRL](./doc/reference/sdk/fpinctrl.md)
+#### 5.3.2 [FPINCTRL](./doc/reference/sdk/fpinctrl.md)
 
-#### 4.3.2 [INTERRUPT](./doc/reference/processor/interrupt.md)
+#### 5.3.2 [INTERRUPT](./doc/reference/processor/interrupt.md)
 
 ---
 
-## 5. 贡献方法
+## 6. 贡献方法
 
 请联系飞腾嵌入式软件部
 

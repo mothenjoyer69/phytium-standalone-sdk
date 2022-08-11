@@ -1,3 +1,10 @@
+# Phytium Standalone SDK 2022-8-11 v0.3.1 ChangeLog
+
+Change Log since v0.3.0
+
+## README
+- add E2000D/S description
+
 # Phytium Standalone SDK 2022-8-5 v0.3.0 ChangeLog
 
 Change Log since 2022-08-04
