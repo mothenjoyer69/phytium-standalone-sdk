@@ -413,3 +413,208 @@ void FIOPadSetAdcMux(u32 adc_id, u32 adc_channel)
         FIOPAD_ERROR("adc %d channel %d is error.\r\n", adc_id, adc_channel);
 	}
 }
+
+/**
+ * @name: FIOPadSetMioMux
+ * @msg: set iopad mux for mio
+ * @return {*}
+ * @param {u32} mio_id, instance id of i2c
+ */
+void FIOPadSetMioMux(u32 mio_id)
+{
+    switch (mio_id)
+    {
+    case MIO_INSTANCE_0:
+        {
+            FPinSetFunc(FIOPAD_A41, FPIN_FUNC5); /* scl */
+            FPinSetFunc(FIOPAD_A43, FPIN_FUNC5); /* sda */
+        }
+        break;
+    case MIO_INSTANCE_1:
+        {
+            FPinSetFunc(FIOPAD_A45, FPIN_FUNC5); /* scl */
+            FPinSetFunc(FIOPAD_C45, FPIN_FUNC5); /* sda */
+        }
+        break;
+    case MIO_INSTANCE_2:
+        {
+             FPinSetFunc(FIOPAD_A47, FPIN_FUNC5); /* scl */
+            FPinSetFunc(FIOPAD_A49, FPIN_FUNC5); /* sda */
+        }
+        break;
+    case MIO_INSTANCE_3:
+        {
+            FPinSetFunc(FIOPAD_BA55, FPIN_FUNC4); /* scl */
+            FPinSetFunc(FIOPAD_BA53, FPIN_FUNC4); /* sda */
+        }
+        break;
+    case MIO_INSTANCE_4:
+        {
+            FPinSetFunc(FIOPAD_R59, FPIN_FUNC4); /* scl */
+            FPinSetFunc(FIOPAD_U59, FPIN_FUNC4); /* sda */
+        }
+        break;
+    case MIO_INSTANCE_5:
+        {
+            FPinSetFunc(FIOPAD_W49, FPIN_FUNC4); /* scl */
+            FPinSetFunc(FIOPAD_U57, FPIN_FUNC4); /* sda */
+        }
+        break;
+    case MIO_INSTANCE_6:
+        {
+            FPinSetFunc(FIOPAD_AA57, FPIN_FUNC4); /* scl */
+            FPinSetFunc(FIOPAD_AA59, FPIN_FUNC4); /* sda */
+        }
+        break;
+    case MIO_INSTANCE_7:
+        {
+            FPinSetFunc(FIOPAD_A39, FPIN_FUNC4); /* scl */
+            FPinSetFunc(FIOPAD_C39, FPIN_FUNC4); /* sda */
+        }
+        break;
+    case MIO_INSTANCE_8:
+        {
+            FPinSetFunc(FIOPAD_AA49, FPIN_FUNC4); /* scl */
+            FPinSetFunc(FIOPAD_W49, FPIN_FUNC4); /* sda */
+        }
+        break;
+    case MIO_INSTANCE_9:
+        {
+            FPinSetFunc(FIOPAD_AA51, FPIN_FUNC4); /* scl */
+            FPinSetFunc(FIOPAD_U49, FPIN_FUNC4); /* sda */
+        }
+        break;
+    case MIO_INSTANCE_10:
+        {
+            FPinSetFunc(FIOPAD_C49, FPIN_FUNC5); /* scl */
+            FPinSetFunc(FIOPAD_A51, FPIN_FUNC5); /* sda */
+        }
+        break;
+    case MIO_INSTANCE_11:
+        {
+            FPinSetFunc(FIOPAD_N27, FPIN_FUNC3); /* scl */
+            FPinSetFunc(FIOPAD_L29, FPIN_FUNC3); /* sda */
+        }
+        break;
+    case MIO_INSTANCE_12:
+        {
+            FPinSetFunc(FIOPAD_E41, FPIN_FUNC3); /* scl */
+            FPinSetFunc(FIOPAD_L45, FPIN_FUNC3); /* sda */
+        }
+        break;
+    case MIO_INSTANCE_13:
+        {
+            FPinSetFunc(FIOPAD_J49, FPIN_FUNC6); /* scl */
+            FPinSetFunc(FIOPAD_N49, FPIN_FUNC6); /* sda */
+        }
+        break;
+    case MIO_INSTANCE_14:
+        {
+            FPinSetFunc(FIOPAD_L51, FPIN_FUNC6); /* scl */
+            FPinSetFunc(FIOPAD_L49, FPIN_FUNC6); /* sda */
+        }
+        break;
+    case MIO_INSTANCE_15:
+        {
+            FPinSetFunc(FIOPAD_N53, FPIN_FUNC6); /* scl */
+            FPinSetFunc(FIOPAD_J53, FPIN_FUNC6); /* sda */
+        }
+        break;
+    default:
+        break;
+    }
+}
+
+/**
+ * @name: FIOPadSetTachoMux
+ * @msg: set iopad mux for pwm_in
+ * @return {*}
+ * @param {u32} pwm_in_id, instance id of tacho
+ */
+void FIOPadSetTachoMux(u32 pwm_in_id)
+{
+    switch (pwm_in_id)
+    {
+    case TACHO_INSTANCE_0:
+        FPinSetFunc(FIOPAD_AN57, FPIN_FUNC1);
+        break;
+    case TACHO_INSTANCE_1:
+        FPinSetFunc(FIOPAD_AJ59, FPIN_FUNC1);
+        break;
+    case TACHO_INSTANCE_2:
+        FPinSetFunc(FIOPAD_AG59, FPIN_FUNC1);
+        break;
+    case TACHO_INSTANCE_3:
+        FPinSetFunc(FIOPAD_AE59, FPIN_FUNC1);
+        break;
+    case TACHO_INSTANCE_4:
+        FPinSetFunc(FIOPAD_AC57, FPIN_FUNC1);
+        break;
+    case TACHO_INSTANCE_5:
+        FPinSetFunc(FIOPAD_BA53, FPIN_FUNC1);
+        break;
+    case TACHO_INSTANCE_6:
+        FPinSetFunc(FIOPAD_C37, FPIN_FUNC2);
+        break;
+    case TACHO_INSTANCE_7:
+        FPinSetFunc(FIOPAD_A41, FPIN_FUNC2);
+        break;
+    case TACHO_INSTANCE_8:
+        FPinSetFunc(FIOPAD_A45, FPIN_FUNC2);
+        break;
+    case TACHO_INSTANCE_9:
+        FPinSetFunc(FIOPAD_A47, FPIN_FUNC2);
+        break;
+    case TACHO_INSTANCE_10:
+        FPinSetFunc(FIOPAD_C49, FPIN_FUNC2);
+        break;
+    case TACHO_INSTANCE_11:
+        FPinSetFunc(FIOPAD_A33, FPIN_FUNC2);
+        break;
+    case TACHO_INSTANCE_12:
+        FPinSetFunc(FIOPAD_C31, FPIN_FUNC2);
+        break;
+    case TACHO_INSTANCE_13:
+        FPinSetFunc(FIOPAD_AA49, FPIN_FUNC2);
+        break;
+    case TACHO_INSTANCE_14:
+        FPinSetFunc(FIOPAD_AA51, FPIN_FUNC2);
+        break;
+    case TACHO_INSTANCE_15:
+        FPinSetFunc(FIOPAD_G59, FPIN_FUNC2);
+        break;
+    default:
+        break;
+    }   
+}
+
+/**
+ * @name: FIOPadSetUartMux
+ * @msg: set iopad mux for uart
+ * @return {*}
+ * @param {u32} uart_id, instance id of uart
+ */
+void FIOPadSetUartMux(u32 uart_id)
+{
+    switch (uart_id)
+    {
+    case FUART0_ID:
+        FPinSetFunc(FIOPAD_J37, FPIN_FUNC4);
+        FPinSetFunc(FIOPAD_J39, FPIN_FUNC4);
+        break;
+    case FUART1_ID:
+        FPinSetFunc(FIOPAD_AW51, FPIN_FUNC0);
+        FPinSetFunc(FIOPAD_AU51, FPIN_FUNC0);
+        break;
+    case FUART2_ID:
+        FPinSetFunc(FIOPAD_A47, FPIN_FUNC0);
+        FPinSetFunc(FIOPAD_A49, FPIN_FUNC0);
+        break;
+    case FUART3_ID:
+        FPinSetFunc(FIOPAD_L37, FPIN_FUNC2);
+        FPinSetFunc(FIOPAD_N35, FPIN_FUNC2);
+        break;
+    default:
+        break;
+    }
+}

@@ -232,145 +232,6 @@ FError FSpimReset(FSpim *instance_p)
 }
 
 /**
- * @name: FSpimTransOneByte
- * @msg: 通过SPI总线阻塞发送-接收一个字节
- * @return {FError} FSPIM_SUCCESS表示发送成功，其它返回值表示发送失败
- * @param {FSpim} *instance_p
- * @param {u8} tx_dat
- * @param {u8} *rx_data_p
- */
-static FError FSpimTransOneByte(FSpim *instance_p, u8 tx_dat, u8 *rx_data_p)
-{
-	FError ret = FSPIM_SUCCESS;
-	uintptr base_addr = instance_p->config.base_addr;
-	u8 data;
-
-	if (FT_COMPONENT_IS_READY != instance_p->is_ready)
-	{
-		FSPIM_ERROR("device is already initialized!!!");
-		return FSPIM_ERR_NOT_READY;
-	}
-
-	ret = FSpimWaitTxFifoNotEmpty(base_addr);
-	if (FSPIM_SUCCESS != ret)
-		return ret;
-
-	FSpimWriteData(base_addr, (u16)tx_dat);
-	FSPIM_DEBUG(" send 0x%x", (u16)tx_dat);
-
-	ret = FSpimWaitRxFifoEmpty(base_addr);
-	if (FSPIM_SUCCESS != ret)
-		return ret;
-
-	data = (u8)FSpimReadData(base_addr);
-	if (rx_data_p)
-		*rx_data_p = data;
-
-	FSPIM_DEBUG(" recv 0x%x", (u16)data);
-	return ret;
-}
-
-/**
- * @name: FSpimPollTransByByte
- * @msg: 按字节进行接收-发送
- * @return {FError} FSPIM_SUCCESS表示接收成功，其它返回值表示接收失败
- * @param {FSpim} *instance_p
- */
-static FError FSpimPollTransByByte(FSpim *instance_p)
-{
-	fsize_t xfer_len = instance_p->length;
-	u8 *rx_buf = (u8 *)instance_p->rx_buff;
-	const u8 *tx_buf = (const u8 *)instance_p->tx_buff;
-	fsize_t loop;
-	FError ret = FSPIM_SUCCESS;
-
-	if (FSPIM_1_BYTE != instance_p->config.n_bytes)
-	{
-		FSPIM_ERROR("FSpimPollTransByByte only support 1 byte mode");
-		return FSPIM_ERR_NOT_SUPPORT;
-	}
-
-	for (loop = 0; loop < xfer_len; loop++)
-	{
-		if (rx_buf && tx_buf)
-		{
-			ret = FSpimTransOneByte(instance_p, *tx_buf, rx_buf);
-			tx_buf++;
-			rx_buf++;
-		}
-		else if (tx_buf)
-		{
-			ret = FSpimTransOneByte(instance_p, *tx_buf, NULL);
-			tx_buf++;
-		}
-		else
-		{
-			ret = FSpimTransOneByte(instance_p, 0xff, rx_buf);
-			rx_buf++;
-		}
-
-		if (FSPIM_SUCCESS != ret)
-			break;
-	}
-
-	return ret;
-}
-
-/**
- * @name: FSpimTransferPollByte
- * @msg: 先发送后接收数据(阻塞处理)，一个字节一个字节进行处理 
- * FSpim *instance_p, 驱动控制数据
- * const void *tx_buf, 写缓冲区，可以为空，为空时表示只关注读数据，此时驱动会发送0xff读数据
- * fsize_t tx_size, 写缓冲区字节数，写缓冲区为空时等于0
- * void *rx_buf, 读缓冲区, 可以为空，为空时表示值关注写数据，此时SPI总线上返回的数据会被抛弃
- * fsize_t rx_size, 读缓冲区字节数，读缓冲区为空时等于0
- * - 使用此函数前需要确保FSPIM驱动初始化成功
- * - 从函数不会使用中断，会安装TX FIFO的深度进行传输，每次发送填满TX FIFO后触发发送/接收动作
- * @return {FError} FSPIM_SUCCESS表示传输成功，其它返回值表示传输失败
- */
-FError FSpimTransferPollByte(FSpim *instance_p, const void *tx_buf, fsize_t tx_size, 
-                             void *rx_buf, fsize_t rx_size)
-{
-	FASSERT(instance_p);
-	FError ret = FSPIM_SUCCESS;
-
-	if (((tx_size > 0) && tx_buf) && ((rx_size > 0) && rx_buf))
-	{
-		if (tx_size != rx_size)
-		{
-			FSPIM_ERROR("tx_size %d != rx_size %d", tx_size, rx_size);
-			return FSPIM_ERR_INVAL_PARAM;
-		}
-
-		/* send data */
-		instance_p->tx_buff = tx_buf;
-		instance_p->rx_buff = rx_buf;
-		instance_p->length = tx_size;
-		ret = FSpimPollTransByByte(instance_p);
-	}
-	else if ((tx_size > 0) && tx_buf)
-	{
-		/* send data */
-		instance_p->tx_buff = tx_buf;
-		instance_p->rx_buff = NULL;
-		instance_p->length = tx_size;
-		ret = FSpimPollTransByByte(instance_p);
-		if (FSPIM_SUCCESS != ret)
-			return ret;
-	}
-	else if ((rx_size > 0) && rx_buf)
-	{
-		/* recv data */
-		instance_p->tx_buff = NULL;
-		instance_p->rx_buff = rx_buf;
-		instance_p->length = rx_size;
-		ret = FSpimPollTransByByte(instance_p);		
-	}
-
-	return ret;
-}
-
-/**
  * @name: FSpimGetTxRound
  * @msg: 计算当前FIFO支持的发送字节数
  * @return {fsize_t} 当前TX FIFO可以容纳的字节数
@@ -576,7 +437,7 @@ FError FSpimTransferPollFifo(FSpim *instance_p, const void *tx_buf, void *rx_buf
 }
 
 /**
- * @name: FSpimTransferIntrrupt
+ * @name: FSpimTransferByInterrupt
  * @msg: 先发送后接收数据 (中断处理)，利用Fifo进行处理 
  * @return {FError} FSPIM_SUCCESS表示处理成功，其它返回值表示处理失败
  * @param {FSpim} *instance_p 驱动控制数据
@@ -584,7 +445,7 @@ FError FSpimTransferPollFifo(FSpim *instance_p, const void *tx_buf, void *rx_buf
  * @param {void} *rx_buf 读缓冲区
  * @param {fsize_t} len 读写缓冲区长度 （必须相等）
  */
-FError FSpimTransferIntrrupt(FSpim *instance_p, const void *tx_buf, void *rx_buf, fsize_t len)
+FError FSpimTransferByInterrupt(FSpim *instance_p, const void *tx_buf, void *rx_buf, fsize_t len)
 {
 	FASSERT(instance_p);
 	u32 reg_val;

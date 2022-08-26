@@ -379,7 +379,7 @@ FError FGdmaAppendBDLEntry(FGdmaChan *const chan_p, uintptr src_addr, uintptr ds
 		(0U != (src_addr % FGDMA_GET_BURST_SIZE(chan_p->config.rd_align))))
 	{
 		FGDMA_ERROR("src addr 0x%x or dst addr 0x%x not aligned with %d bytes", 
-					src_addr, dst_addr, FGDMA_ADDR_ALIGMENT);
+					src_addr, dst_addr, FGDMA_GET_BURST_SIZE(chan_p->config.wr_align));
 		return FGDMA_ERR_INVALID_ADDR;
 	}
 

@@ -62,6 +62,16 @@ static void FMioI2cSetIoMux(u32 instance_id)
 {
     switch (instance_id)
     {
+#if defined(CONFIG_TARGET_E2000Q)
+    case MIO_INSTANCE_3:
+        FPinSetFunc(FIOPAD_C57, FPIN_FUNC1);
+        FPinSetFunc(FIOPAD_E57, FPIN_FUNC1);
+        break;
+    case MIO_INSTANCE_8:
+        FPinSetFunc(FIOPAD_N43, FPIN_FUNC3);
+        FPinSetFunc(FIOPAD_L31, FPIN_FUNC3);
+        break;
+#endif
 #if defined(CONFIG_TARGET_E2000S) || defined(CONFIG_TARGET_E2000D)
     case MIO_INSTANCE_3:
         FPinSetFunc(FIOPAD_C53, FPIN_FUNC1);

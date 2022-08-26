@@ -471,4 +471,18 @@ FTraceCEntry:
 	mov  lr, r7
     bx   lr
 
+#else
+
+.globl FTraceUartInit
+FTraceUartInit:
+	bx	lr
+
+.globl FTraceBootup
+FTraceBootup:
+	bx	lr
+
+.globl FTraceCEntry
+FTraceCEntry:
+	bx	lr
+
 #endif

@@ -35,6 +35,9 @@
 #include "fpinctrl.h"
 #include "fspim_hw.h" /* include low-level header file for internal probe */
 #include "fspim_ops.h"
+#if defined(FSPIM_VERSION_1)
+#include "fgpio.h"
+#endif
 /************************** Constant Definitions *****************************/
 #define FSPIM_TX_RX_LENGTH      256  
 #define FSPIM_DELAY_MS          100 /* Timer Delay in milli-seconds */
@@ -63,6 +66,52 @@ FSpim *FSpimOpsGetInstance(void)
     return &spim;
 }
 
+#if defined(FSPIM_VERSION_1)
+/* D2000/FT2000-4 使用GPIO引脚控制片选信号 */
+static FGpioPinId cs_pin_id = 
+{
+    .ctrl = FGPIO_ID_1,
+    .port = FGPIO_PORT_A,
+    .pin = FGPIO_PIN_5
+};
+
+static FGpio gpio;
+static FGpioPin cs_pin;
+
+static void FSpimSetupCs(void)
+{
+    FGpioConfig input_cfg = *FGpioLookupConfig(cs_pin_id.ctrl);
+
+    FPinSetFunc(FIOCTRL_SPI0_CSN0_PAD, FPIN_FUNC1); /* work as gpio */
+    (void)FGpioCfgInitialize(&gpio, &input_cfg);
+    (void)FGpioPinInitialize(&gpio, &cs_pin, cs_pin_id);
+    FGpioSetDirection(&cs_pin, FGPIO_DIR_OUTPUT);
+
+    return;
+}
+
+static void FSpimCsOnOff(boolean on)
+{
+    if (on)
+        FGpioSetOutputValue(&cs_pin, FGPIO_PIN_LOW);
+    else
+        FGpioSetOutputValue(&cs_pin, FGPIO_PIN_HIGH);
+}
+
+#elif defined(FSPIM_VERSION_2)
+/* E2000 使用FSpimSetChipSelection控制片选信号 */
+static void FSpimSetupCs(void)
+{
+    return;
+}
+
+static void FSpimCsOnOff(boolean on)
+{
+    FSpimSetChipSelection(&spim, on);
+}
+#endif
+
+
 static int FSpimWaitRxDone(int timeout)
 {
     while (TRUE != rx_done)
@@ -89,10 +138,10 @@ static int FSpimTxRxInterrupt(u8 *tx_buf, fsize_t tx_len, u8 *rx_buf, fsize_t rx
     FSpim *spim_p = &spim;
     FError err = FSPIM_SUCCESS;
 
-    FSpimSetChipSelection(spim_p, TRUE);
+    FSpimCsOnOff(TRUE);
 
     rx_done = FALSE;
-    err = FSpimTransferIntrrupt(spim_p, tx_buf, rx_buf, tx_len);
+    err = FSpimTransferByInterrupt(spim_p, tx_buf, rx_buf, tx_len);
     if (FSPIM_SUCCESS != err)
     {
         ret = FSPIM_OPS_TRANS_FAILED;
@@ -104,7 +153,7 @@ static int FSpimTxRxInterrupt(u8 *tx_buf, fsize_t tx_len, u8 *rx_buf, fsize_t rx
         ret = FSPIM_OPS_TRANS_TIMEOUT;
     }
 
-    FSpimSetChipSelection(spim_p, FALSE);
+    FSpimCsOnOff(FALSE);
     return ret;
 }
 
@@ -155,7 +204,7 @@ static int FSpimTxRxPollFifo(u8 *tx_buf, fsize_t tx_len, u8 *rx_buf, fsize_t rx_
     FError err = FSPIM_SUCCESS;
     int ret = FSPIM_OPS_OK;
 
-    FSpimSetChipSelection(spim_p, TRUE);
+    FSpimCsOnOff(TRUE);
 
     err = FSpimTransferPollFifo(spim_p, tx_buf, rx_buf, tx_len);
     if (FSPIM_SUCCESS != err)
@@ -163,26 +212,7 @@ static int FSpimTxRxPollFifo(u8 *tx_buf, fsize_t tx_len, u8 *rx_buf, fsize_t rx_
         ret = FSPIM_OPS_TRANS_FAILED;
     }
 
-    FSpimSetChipSelection(spim_p, FALSE);
-    return ret;
-}
-
-static int FSpimTxRxPollBytes(u8 *tx_buf, fsize_t tx_len, u8 *rx_buf, fsize_t rx_len)
-{
-    FASSERT_MSG((tx_len == rx_len), "tx_len != rx_len");
-    FSpim *spim_p = &spim;
-    FError err = FSPIM_SUCCESS;
-    int ret = FSPIM_OPS_OK;
-
-    FSpimSetChipSelection(spim_p, TRUE);
-
-    err = FSpimTransferPollByte(spim_p, tx_buf, tx_len, rx_buf, rx_len);
-    if (FSPIM_SUCCESS != err)
-    {
-        ret = FSPIM_OPS_TRANS_FAILED;
-    }
-
-    FSpimSetChipSelection(spim_p, FALSE);
+    FSpimCsOnOff(FALSE);
     return ret;
 }
 
@@ -198,15 +228,12 @@ int FSpimOpsInit(u32 spi_id, boolean test_mode, boolean en_dma, boolean bit_16)
         return FSPIM_OPS_INVALID_PARA;
     }
 
-    if ((FSPI1_ID == spi_id) && (FALSE == test_mode))
-    {
-        return FSPIM_OPS_NOT_SUPPORT;
-    }
-
     FError ret = FSPIM_SUCCESS;
     FSpim *spim_p = &spim;
     
+#if defined(CONFIG_TARGET_E2000)
     FIOPadSetSpimMux(spi_id);
+#endif
 
     spim_config = *FSpimLookupConfig(spi_id);
     spim_config.slave_dev_id = FSPIM_SLAVE_DEV_0;
@@ -221,7 +248,9 @@ int FSpimOpsInit(u32 spi_id, boolean test_mode, boolean en_dma, boolean bit_16)
     {
         return FSPIM_OPS_INIT_FAILED;
     }
-    
+
+    FSpimSetupCs();
+
     FSPIM_INFO("init spi-%d success !!!", spi_id);
     is_ready = TRUE;
     return FSPIM_OPS_OK;
@@ -242,13 +271,12 @@ int FSpimLoopBack(u32 bytes, FSpimOpsLoopBackType type)
     u32 loop;
     static const FSpimOpsTxRx handlers[] =
     {
-        [FSPIM_OPS_LOOPBACK_POLL_BYTES] = FSpimTxRxPollBytes,
         [FSPIM_OPS_LOOPBACK_POLL_FIFO] = FSpimTxRxPollFifo,
         [FSPIM_OPS_LOOPBACK_INTERRUPT] = FSpimTxRxInterrupt
     };
     static const char *test_types[] =
     {
-        "poll-bytes", "poll-fifo", "interrupt"
+        "poll-fifo", "interrupt"
     };
     FSpimOpsTxRx tx_rx_handler = handlers[type];
     FError err = FSPIM_SUCCESS;

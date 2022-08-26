@@ -231,35 +231,6 @@ Return:
 
 无
 
-#### FSpimTransferPollByte
-- 先发送后接收数据(阻塞处理)，一个字节一个字节进行处理
-
-```c
-FError FSpimTransferPollByte(FSpim *instance_p, const void *tx_buf, fsize_t tx_size, 
-                             void *rx_buf, fsize_t rx_size);
-```
-
-Note:
-
-- 使用此函数前需要确保FSPIM驱动初始化成功
-- 从函数不会使用Fifo和中断，会一个字节一个字节的进行传输，先处理tx_buf后处理rx_buf
-
-Input:
-
-- FSpim *instance_p, FSPIM驱动控制数据
-
-- const void *tx_buf, 写缓冲区，可以为空，为空时表示只关注读数据，此时驱动会发送0xff读数据
-
-- fsize_t tx_size, 写缓冲区字节数，写缓冲区为空时等于0
-
-- void *rx_buf, 读缓冲区, 可以为空，为空时表示值关注写数据，此时SPI总线上返回的数据会被抛弃
-
-- fsize_t rx_size, 读缓冲区字节数，读缓冲区为空时等于0
-
-Return:
-
-- FError, 驱动初始化的错误码信息，FSPIM_SUCCESS 表示数据交换成功，其它返回值表示交换失败
-
 #### FSpimTransferPollFifo
 - 先发送后接收数据 (阻塞处理)，利用Fifo进行处理
 
@@ -286,12 +257,12 @@ Return:
 
 - FError, 驱动初始化的错误码信息，FSPIM_SUCCESS 表示数据交换成功，其它返回值表示交换失败
 
-#### FSpimTransferIntrrupt
+#### FSpimTransferByInterrupt
 
 - 先发送后接收数据 (中断处理)，利用Fifo进行处理
 
 ```c
-FError FSpimTransferIntrrupt(FSpim *instance_p, const void *tx_buf, void *rx_buf, fsize_t len);
+FError FSpimTransferByInterrupt(FSpim *instance_p, const void *tx_buf, void *rx_buf, fsize_t len);
 ```
 
 Note:

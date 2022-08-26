@@ -31,6 +31,7 @@
 #include "ft_assert.h"
 #include "fpinctrl.h"
 #include "cpu_info.h"
+#include "fpinctrl.h"
 
 #define MAX_32_VAL GENMASK(31, 0)
 #define MAX_64_VAL GENMASK_ULL(63, 0)
@@ -183,80 +184,6 @@ static FError FTachoCfgInit(const TachoTestConfigs *tachocfg_p)
     ret = FTachoInit(&tacho, pconfig);
 }
 
-static void FTachoSetIoMux(u32 instance_id)
-{
-    switch (instance_id)
-    {
-#if defined(CONFIG_TARGET_E2000Q)
-    case TACHO_INSTANCE_0:
-        FPinSetFunc(FIOPAD_AN57, FPIN_FUNC1);
-        break;
-    case TACHO_INSTANCE_1:
-        FPinSetFunc(FIOPAD_AJ59, FPIN_FUNC1);
-        break;
-    case TACHO_INSTANCE_2:
-        FPinSetFunc(FIOPAD_AG59, FPIN_FUNC1);
-        break;
-    case TACHO_INSTANCE_3:
-        FPinSetFunc(FIOPAD_AE59, FPIN_FUNC1);
-        break;   
-#endif
-#if defined(CONFIG_TARGET_E2000S) || defined(CONFIG_TARGET_E2000D)
-    case TACHO_INSTANCE_0:
-        FPinSetFunc(FIOPAD_AN53, FPIN_FUNC1);
-        break;
-    case TACHO_INSTANCE_1:
-        FPinSetFunc(FIOPAD_AJ55, FPIN_FUNC1);
-        break;
-    case TACHO_INSTANCE_2:
-        FPinSetFunc(FIOPAD_AG55, FPIN_FUNC1);
-        break;
-    case TACHO_INSTANCE_3:
-        FPinSetFunc(FIOPAD_AE55, FPIN_FUNC1);
-        break;
-    case TACHO_INSTANCE_4:
-        FPinSetFunc(FIOPAD_AC53, FPIN_FUNC1);
-        break;
-    case TACHO_INSTANCE_5:
-        FPinSetFunc(FIOPAD_BA49, FPIN_FUNC1);
-        break;
-    case TACHO_INSTANCE_6:
-        FPinSetFunc(FIOPAD_C33, FPIN_FUNC1);
-        break;
-    case TACHO_INSTANCE_7:
-        FPinSetFunc(FIOPAD_A37, FPIN_FUNC1);
-        break;
-    case TACHO_INSTANCE_8:
-        FPinSetFunc(FIOPAD_A41, FPIN_FUNC1);
-        break;
-    case TACHO_INSTANCE_9:
-        FPinSetFunc(FIOPAD_A43, FPIN_FUNC1);
-        break;
-    case TACHO_INSTANCE_10:
-        FPinSetFunc(FIOPAD_C45, FPIN_FUNC1);
-        break;
-    case TACHO_INSTANCE_11:
-        FPinSetFunc(FIOPAD_A29, FPIN_FUNC1);
-        break;
-    case TACHO_INSTANCE_12:
-        FPinSetFunc(FIOPAD_C27, FPIN_FUNC1);
-        break;
-    case TACHO_INSTANCE_13:
-        FPinSetFunc(FIOPAD_AA45, FPIN_FUNC1);
-        break;
-    case TACHO_INSTANCE_14:
-        FPinSetFunc(FIOPAD_AA47, FPIN_FUNC1);
-        break;
-    case TACHO_INSTANCE_15:
-        FPinSetFunc(FIOPAD_G55, FPIN_FUNC1);
-        break;
-#endif
-    default:
-        FASSERT(0);
-        break;
-    }
-}
-
 FError FTachoFunctionInit(u8 id,boolean tacho_mode)
 {
     u32 ret;
@@ -275,7 +202,7 @@ FError FTachoFunctionInit(u8 id,boolean tacho_mode)
         tachocfg.work_mode = FTIMER_WORK_MODE_CAPTURE;
     }
 
-    FTachoSetIoMux(tachocfg.id);
+    FIOPadSetTachoMux(tachocfg.id);
     
     ret = FTachoCfgInit(&tachocfg);
     if (ret != FT_SUCCESS)

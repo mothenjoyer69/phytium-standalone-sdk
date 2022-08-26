@@ -179,11 +179,6 @@ FError FSpimCfgInitialize(FSpim *instance_p, const FSpimConfig *cofig_p);
 /* 完成I2C驱动实例去使能，清零实例数据 */
 void FSpimDeInitialize(FSpim *instance_p);
 
-
-/* 先发送后接收数据(阻塞处理)，一个字节一个字节进行处理 */
-FError FSpimTransferPollByte(FSpim *instance_p, const void *tx_buf, fsize_t tx_size, 
-                             void *rx_buf, fsize_t rx_size);
-
 /* 先发送后接收数据 (阻塞处理)，利用Fifo进行处理 */
 FError FSpimTransferPollFifo(FSpim *instance_p, const void *tx_buf, void *rx_buf, fsize_t len);
 
@@ -200,7 +195,7 @@ const char *FSpimErrorToMessage(FError error);
 
 /* fspim_intr.c */
 /* 先发送后接收数据 (中断处理)，利用Fifo进行处理  */
-FError FSpimTransferIntrrupt(FSpim *instance_p, const void *tx_buf, void *rx_buf, fsize_t len);
+FError FSpimTransferByInterrupt(FSpim *instance_p, const void *tx_buf, void *rx_buf, fsize_t len);
 
 /* SPIM中断处理函数 */
 void FSpimInterruptHandler(s32 vector, void *param);

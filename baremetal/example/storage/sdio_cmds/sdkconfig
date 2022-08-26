@@ -149,8 +149,7 @@ CONFIG_USE_SDMMC_CMD=y
 #
 # SDMMC Configuration
 #
-# CONFIG_SDMMC_CMD_FSDMMC_POLL is not set
-# CONFIG_SDMMC_CMD_FSDMMC_IRQ is not set
+# CONFIG_SDMMC_CMD_FSDMMC is not set
 CONFIG_SDMMC_CMD_FSDIO=y
 # end of SDMMC Configuration
 

@@ -168,7 +168,7 @@ FError FI2cSlaveInit(u32 instance_id,u32 address,u32 speed_rate)
     memset(slave_p, 0, sizeof(*slave_p));
     slave_p->first_write = TRUE;
     
-#if defined(CONFIG_TARGET_E2000S) || defined(CONFIG_TARGET_E2000D)
+#if defined(CONFIG_TARGET_E2000)
     FMioCtrl *pctrl = &i2c_slave;
     const FMioConfig *mioconfig_p ;
 
@@ -265,7 +265,7 @@ FError FI2cMasterInit(u32 address, u32 instance_id, u32 speed_rate)
 
     memset(instance_p, 0, sizeof(*instance_p));
 
-#if defined(CONFIG_TARGET_E2000S) || defined(CONFIG_TARGET_E2000D)
+#if defined(CONFIG_TARGET_E2000)
     FMioCtrl *pctrl = &i2c_master;
     const FMioConfig *mioconfig_p ;
 
@@ -380,7 +380,7 @@ FError FI2cMasterRead(u8 *buf_p, u32 buf_len, u32 inchip_offset)
 
 FError FI2cSlaveDeinit(void)
 {
-#if defined(CONFIG_TARGET_E2000S) || defined(CONFIG_TARGET_E2000D)
+#if defined(CONFIG_TARGET_E2000)
     FError status = FI2C_SUCCESS;
     /*deinit mio*/
     FMioCtrl *pctrl = &i2c_slave;
@@ -399,7 +399,7 @@ FError FI2cSlaveDeinit(void)
 
 FError FI2cMasterDeinit(void)
 {
-#if defined(CONFIG_TARGET_E2000S) || defined(CONFIG_TARGET_E2000D)
+#if defined(CONFIG_TARGET_E2000)
     FError status = FI2C_SUCCESS;
     /*deinit mio*/
     FMioCtrl *pctrl = &i2c_master;

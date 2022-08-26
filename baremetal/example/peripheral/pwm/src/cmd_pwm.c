@@ -53,6 +53,9 @@ static void FPwmCmdUsage(void)
     printf("        -- deinit pwm 'channel' intr\r\n");
     printf("    pwm deinit\r\n");
     printf("        -- deinit pwm\r\n");
+    printf("    pwm auto [id]\r\n");
+    printf("        -- automatic test pwm 'id'\r\n");
+    printf("        -- default id=0\r\n");
 }
 
 static int FPwmCmdEntry(int argc, char *argv[])
@@ -62,7 +65,7 @@ static int FPwmCmdEntry(int argc, char *argv[])
     u16 div = 0;
     u16 period = 0;
     u16 duty = 0;
-    u8 channel = 0;
+    u32 channel = 0;
 
     if (argc < 2)
 	{
@@ -86,7 +89,7 @@ static int FPwmCmdEntry(int argc, char *argv[])
     {
         if (argc >= 6)
         {
-            channel = (u8)simple_strtoul(argv[2], NULL, 10);
+            channel = (u32)simple_strtoul(argv[2], NULL, 10);
             div = (u16)simple_strtoul(argv[3], NULL, 10);
             period = (u16)simple_strtoul(argv[4], NULL, 10);
             duty = (u16)simple_strtoul(argv[5], NULL, 10);
@@ -104,7 +107,7 @@ static int FPwmCmdEntry(int argc, char *argv[])
     {
         if (argc >= 4)
         {
-            channel = (u8)simple_strtoul(argv[2], NULL, 10);
+            channel = (u32)simple_strtoul(argv[2], NULL, 10);
             duty = (u16)simple_strtoul(argv[3], NULL, 10);   
         }
         else
@@ -118,7 +121,7 @@ static int FPwmCmdEntry(int argc, char *argv[])
     {
         if (argc >= 3)
         {
-            channel = (u8)simple_strtoul(argv[2], NULL, 10);
+            channel = (u32)simple_strtoul(argv[2], NULL, 10);
         }
         else
         {
@@ -130,7 +133,7 @@ static int FPwmCmdEntry(int argc, char *argv[])
     {
         if (argc >= 3)
         {
-            channel = (u8)simple_strtoul(argv[2], NULL, 10);
+            channel = (u32)simple_strtoul(argv[2], NULL, 10);
         }
         else
         {
@@ -146,7 +149,7 @@ static int FPwmCmdEntry(int argc, char *argv[])
     {
         if (argc >= 3)
         {
-            channel = (u8)simple_strtoul(argv[2], NULL, 10);
+            channel = (u32)simple_strtoul(argv[2], NULL, 10);
         }
         else
         {
@@ -158,7 +161,7 @@ static int FPwmCmdEntry(int argc, char *argv[])
     {
         if (argc >= 3)
         {
-            channel = (u8)simple_strtoul(argv[2], NULL, 10);
+            channel = (u32)simple_strtoul(argv[2], NULL, 10);
         }
         else
         {
@@ -169,6 +172,18 @@ static int FPwmCmdEntry(int argc, char *argv[])
     else if (!strcmp(argv[1], "deinit"))
     {
         FPwmDeinitTest();
+    }
+    else if (!strcmp(argv[1], "auto"))
+    {
+        if (argc >= 3)
+        {
+            pwm_id = (u32)simple_strtoul(argv[2], NULL, 10);            
+        }
+        else
+        {
+            pwm_id = 0;
+        }
+        ret = FPwmAutoTest(pwm_id);
     }
 
     return ret;

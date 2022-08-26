@@ -44,7 +44,6 @@
 
 #### tacho
 - FTachoFunctionInit    获取cmd传递进来的参数，使用计时器的id以及工作模式
-- FTachoSetIoMux        对IO进行复用初始化
 - FTachoCfgInit         配置工作参数
 - TachoEnableIntr       启用事件中断
 - FTimerStart           tacho开始工作

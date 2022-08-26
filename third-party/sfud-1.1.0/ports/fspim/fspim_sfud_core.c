@@ -109,46 +109,6 @@ static void SfudSpiPortCsOnOff(FSpimCore *core_p, boolean on)
 }
 #endif
 
-#ifdef CONFIG_SFUD_TRANS_MODE_POLL_BYTE
-static sfud_err SfudSpiPortPollByteTransfer(FSpim *spim_p, const uint8_t *write_buf, 
-                                                size_t write_size, uint8_t *read_buf,
-                                                size_t read_size)
-{
-    sfud_err result = SFUD_SUCCESS;
-
-    SFUD_DEBUG("spim@%p beg+++++++++++++++++++++++++++++++++++++++++++++++++++", spim_p);
-    SFUD_DEBUG("++++  Write %d Bytes @%p: 0x%x, 0x%x, 0x%x",
-               write_size, write_buf,
-               ((NULL != write_buf) && (write_size > 0)) ? write_buf[0] : 0xff,
-               ((NULL != write_buf) && (write_size > 1)) ? write_buf[1] : 0xff,
-               ((NULL != write_buf) && (write_size > 2)) ? write_buf[2] : 0xff);
-    SFUD_DEBUG("++++  Read %d Bytes @%p: 0x%x, 0x%x, 0x%x", 
-               read_size, read_buf, 
-               ((NULL != read_buf) && (read_size > 0)) ? read_buf[0] : 0xff, 
-               ((NULL != read_buf) && (read_size > 1)) ? read_buf[1] : 0xff,
-               ((NULL != read_buf) && (read_size > 2)) ? read_buf[2] : 0xff);
-    SFUD_DEBUG("spim@%p end+++++++++++++++++++++++++++++++++++++++++++++++++++", spim_p);
-    if (write_size && read_size)
-    {
-        result = FSpimTransferPollByte(spim_p, write_buf, write_size, NULL, 0);
-        if (SFUD_SUCCESS != result)
-            goto err_ret;
-
-        result = FSpimTransferPollByte(spim_p, NULL, 0, read_buf, read_size);
-    }
-    else if (write_size)
-    {
-        result = FSpimTransferPollByte(spim_p, write_buf , write_size, NULL, 0);
-    }
-    else if (read_size)
-    {
-        result = FSpimTransferPollByte(spim_p, NULL, 0, read_buf, read_size);
-    }
-err_ret:  
-    return result;      
-}
-#endif
-
 #ifdef CONFIG_SFUD_TRANS_MODE_POLL_FIFO
 static sfud_err SfudSpiPortPollFifoTransfer(FSpim *spim_p, const uint8_t *write_buf, 
                                                 size_t write_size, uint8_t *read_buf,
@@ -262,7 +222,7 @@ static sfud_err SfudSpiPortInterruptRx(FSpim *spim_p, uint8_t *read_buf, size_t 
     sfud_err result = SFUD_SUCCESS;
 
     sfud_spi_rx_done = FALSE;
-    if (FSPIM_SUCCESS != FSpimTransferIntrrupt(spim_p, NULL, read_buf, read_size)){
+    if (FSPIM_SUCCESS != FSpimTransferByInterrupt(spim_p, NULL, read_buf, read_size)){
         SFUD_ERROR("interrupt read by fifo failed !!!");
         return SFUD_ERR_READ;
     }
@@ -280,7 +240,7 @@ static sfud_err SfudSpiPortInterruptTx(FSpim *spim_p, const uint8_t *write_buf, 
     sfud_err result = SFUD_SUCCESS;
 
     sfud_spi_rx_done = FALSE;
-    if (FSPIM_SUCCESS != FSpimTransferIntrrupt(spim_p, write_buf, NULL, write_size)){
+    if (FSPIM_SUCCESS != FSpimTransferByInterrupt(spim_p, write_buf, NULL, write_size)){
         SFUD_ERROR("interrupt write by fifo failed !!!");
         return SFUD_ERR_WRITE;
     }
@@ -352,9 +312,6 @@ static sfud_err FspiWriteRead(const sfud_spi *spi, const uint8_t *write_buf, siz
      * add your spi write and read code
      */
     SfudSpiPortCsOnOff(spi_p,SFUD_SPI_CS_ON);
-#ifdef CONFIG_SFUD_TRANS_MODE_POLL_BYTE
-    result = SfudSpiPortPollByteTransfer(spim_p, write_buf, write_size, read_buf, read_size);
-#endif
 
 #ifdef CONFIG_SFUD_TRANS_MODE_POLL_FIFO
     result = SfudSpiPortPollFifoTransfer(spim_p, write_buf, write_size, read_buf, read_size);

@@ -194,14 +194,20 @@ static void FSdioCmdUsage()
     printf("        trans mode: e.g. dma, pio\r\n");
     printf("        work mode: e.g. poll, interrupt\r\n");
     printf("    sdio read [start_blk] [blk_num] \r\n");
-    printf("        -- read blk_num blocks from start_blk\r\n");
+    printf("     -- read blk_num blocks from start_blk\r\n");
     printf("    sdio write [start_blk] [blk_num] [string] \r\n");
-    printf("        -- write blk_num blocks from start_blk with the same string\r\n");
+    printf("     -- write blk_num blocks from start_blk with the same string\r\n");
 }
 
 static int FSdioCmdEntry(int argc, char *argv[])
 {
     int ret = FSDIO_OPS_OK;
+
+    if (argc < 2)
+    {
+        FSdioCmdUsage();
+        return -1;
+    }
 
     if (!strcmp(argv[1], "init"))
     {

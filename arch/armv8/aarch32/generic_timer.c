@@ -36,6 +36,7 @@
 #include "interrupt.h"
 
 static volatile u32 genericTick;
+static GenericTimerTickHandler usr_tick_handler = NULL;
 #endif
 
 #define AARCH32_CNTP_CTL_ENABLE_MASK (1ul << 0)
@@ -110,6 +111,9 @@ static void GenericTimerTickIntrHandler(s32 vector, void *param)
     (void)vector;
     genericTick++;                         /* tick */
     GenericTimerClearTickIntr(tickRateHz); /* clear tick intrrupt */
+
+    if (usr_tick_handler) /* execute user handler */
+        usr_tick_handler();
 }
 #endif
 
@@ -130,16 +134,9 @@ void GenericTimerSetupSystick(u32 tickRateHz, GenericTimerTickHandler tickHandle
     InterruptSetPriority(GENERIC_TIMER_NS_IRQ_NUM, intrPrority);
 
     /* install tick handler */
-    if (NULL == tickHandler)
-    {
-        InterruptInstall(GENERIC_TIMER_NS_IRQ_NUM, GenericTimerTickIntrHandler,
-                         (void *)tickRateHz, "GenericTimerTick");
-    }
-    else
-    {
-        InterruptInstall(GENERIC_TIMER_NS_IRQ_NUM, tickHandler,
-                         (void *)tickRateHz, "GenericTimerTick");
-    }
+    usr_tick_handler = tickHandler;
+    InterruptInstall(GENERIC_TIMER_NS_IRQ_NUM, GenericTimerTickIntrHandler,
+                     (void *)tickRateHz, "GenericTimerTick");
 
     /* enable intrrupt */
     InterruptUmask(GENERIC_TIMER_NS_IRQ_NUM);

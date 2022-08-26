@@ -29,14 +29,15 @@ extern "C"
 {
 #endif
     u32 FPwmInitTest(u32 pwm_id);
-    u32 FPwmConfigTest(u8 channel, u16 div, u16 pwm_period, u16 pwm_pulse);
-    void FPwmStartTest(u8 channel);
-    void FPwmStopTest(u8 channel);
+    u32 FPwmConfigTest(u32 channel, u16 div, u16 pwm_period, u16 pwm_pulse);
+    void FPwmStartTest(u32 channel);
+    void FPwmStopTest(u32 channel);
     void FPwmDeinitTest(void);
     void FPwmDebug(void);
-    void FPwmInterruptInitTest(u8 channel);
-    void FPwmInterruptDeinitTest(u8 channel);
-    void FPwmPulseSetTest(u8 channel, u16 pwm_duty);
+    void FPwmInterruptInitTest(u32 channel);
+    void FPwmInterruptDeinitTest(u32 channel);
+    void FPwmPulseSetTest(u32 channel, u16 pwm_duty);
+    u32 FPwmAutoTest(u32 pwm_id);
 
 #ifdef __cplusplus
 }

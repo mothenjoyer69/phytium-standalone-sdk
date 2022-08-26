@@ -49,7 +49,6 @@ enum
 
 typedef enum
 {
-    FSPIM_OPS_LOOPBACK_POLL_BYTES,
     FSPIM_OPS_LOOPBACK_POLL_FIFO,
     FSPIM_OPS_LOOPBACK_INTERRUPT
 } FSpimOpsLoopBackType;

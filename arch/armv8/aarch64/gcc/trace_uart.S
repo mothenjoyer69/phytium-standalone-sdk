@@ -568,4 +568,30 @@ FTraceCEntry:
 	mov  x30, x28
 	ret	
 
+#else
+
+.globl FTraceUartInit
+FTraceUartInit:
+	ret
+
+.globl FTraceBootup
+FTraceBootup:
+	ret
+
+.globl FTraceEL3
+FTraceEL3:
+	ret
+
+.globl FTraceEL2
+FTraceEL2:
+	ret
+
+.globl FTraceEL1
+FTraceEL1:
+	ret
+
+.globl FTraceCEntry
+FTraceCEntry:
+	ret	
+
 #endif

@@ -55,9 +55,8 @@ static void FSpimCmdUsage()
     printf("        -- deinit spim\r\n");
     printf("    spim loopback <type>\r\n");
     printf("        -- start loopback test at spim\r\n");
-    /*printf("            0: poll transfer by byte\r\n");*/
-    printf("            1: poll transfer by fifo\r\n");
-    printf("            2: interrupt transfer by fifo\r\n");
+    printf("            0: poll transfer by fifo\r\n");
+    printf("            1: interrupt transfer by fifo\r\n");
 }
 
 static int FSpimCmdEntry(int argc, char *argv[])
@@ -130,11 +129,7 @@ static int FSpimCmdEntry(int argc, char *argv[])
             bytes = (u32)simple_strtoul(argv[3], NULL, 10);
         }
 
-        if (FSPIM_OPS_LOOPBACK_POLL_BYTES == test_type)
-        {
-            return -1;
-        }
-        else if (FSPIM_OPS_LOOPBACK_POLL_FIFO == test_type)
+        if (FSPIM_OPS_LOOPBACK_POLL_FIFO == test_type)
         {
             printf("poll transfer %d bytes by fifo\r\n", bytes);
         }

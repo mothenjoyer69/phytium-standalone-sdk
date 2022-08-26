@@ -106,7 +106,7 @@ typedef enum
 	FPWM_DB_OUT_MODE_BYPASS = 0b00,
 	FPWM_DB_OUT_MODE_FORBID_RISE = 0b01,
 	FPWM_DB_OUT_MODE_FORBID_FALL = 0b10,
-	FPWM_DB_OUT_MODE_ENABLE = 0b11,
+	FPWM_DB_OUT_MODE_ENABLE_RISE_FALL = 0b11,
 	FPWM_DB_OUT_MODE_NUM
 } FPwmDbOutMode;
 ```
@@ -186,12 +186,12 @@ Return:
 
 - {FError} 驱动初始化的错误码信息，FPWM_SUCCESS 表示初始化成功，其它返回值表示初始化失败
 
-#### FPwmDbVariableInit
+#### FPwmDbVariableSet
 
 - 设置pwm死区输出的配置参数
 
 ```c
-FError FPwmDbVariableInit(FPwmCtrl *pctrl, FPwmDbVariableConfig *db_cfg);
+FError FPwmDbVariableSet(FPwmCtrl *pctrl, FPwmDbVariableConfig *db_cfg);
 ```
 
 Note:
@@ -207,12 +207,12 @@ Return:
 
 - {FError} 驱动初始化的错误码信息，FPWM_SUCCESS 表示初始化成功，其它返回值表示初始化失败
 
-#### FPwmVariableInit
+#### FPwmVariableSet
 
 - 设置pwm通道的参数，使能该通道
 
 ```c
-FError FPwmVariableInit(FPwmCtrl *pctrl, u8 channel, FPwmVariableConfig *pwm_cfg);
+FError FPwmVariableSet(FPwmCtrl *pctrl, u32 channel, FPwmVariableConfig *pwm_cfg);
 ```
 
 Note:
@@ -222,7 +222,7 @@ Note:
 Input:
 
 - {FPwmCtrl} *pctrl，pwm驱动控制数据
-- {u8} channel，pwm通道号
+- {u32} channel，pwm通道号
 - {FPwmVariableConfig} *pwm_cfg，pwm通道配置
 
 Return:
@@ -235,7 +235,7 @@ Return:
 - 设置pwm通道的占空比比较值
 
 ```c
-FError FPwmPulseSet(FPwmCtrl *pctrl, u8 channel, u16 pwm_ccr);
+FError FPwmPulseSet(FPwmCtrl *pctrl, u32 channel, u16 pwm_ccr);
 ```
 
 Note:
@@ -245,7 +245,7 @@ Note:
 Input:
 
 - {FPwmCtrl} *pctrl，pwm驱动控制数据
-- {u8} channel，pwm通道号
+- {u32} channel，pwm通道号
 - {u16} pwm_ccr，占空比比较值
 
 Return:
@@ -257,7 +257,7 @@ Return:
 - 使能pwm控制器
 
 ```c
-void FPwmEnable(FPwmCtrl *pctrl, u8 channel);
+void FPwmEnable(FPwmCtrl *pctrl, u32 channel);
 ```
 
 Note:
@@ -267,7 +267,7 @@ Note:
 Input:
 
 - {FPwmCtrl} *pctrl，pwm驱动控制数据
-- {u8} channel，pwm通道号
+- {u32} channel，pwm通道号
 
 Return:
 

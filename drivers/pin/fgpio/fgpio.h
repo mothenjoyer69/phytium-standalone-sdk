@@ -188,7 +188,7 @@ FError FGpioPinInitialize(FGpio *const instance, FGpioPin *const pin,
 void FGpioPinDeInitialize(FGpioPin *const pin);
 
 /* 获取引脚中断的上报方式 */
-FGpioIrqSourceType FGpioGetPinIrqSourceType(FGpioPin *const pin);
+FGpioIrqSourceType FGpioGetPinIrqSourceType(FGpioPinId pin_id);
 
 /* 去初始化GPIO控制器实例 */
 void FGpioDeInitialize(FGpio *const instance);

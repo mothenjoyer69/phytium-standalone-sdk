@@ -3,7 +3,7 @@
 
 /* Project Configuration */
 
-#define CONFIG_TARGET_NAME "ft2004_baremetal_a64"
+#define CONFIG_TARGET_NAME "e2000d_baremetal_a64"
 /* end of Project Configuration */
 
 /* Platform Setting */
@@ -13,7 +13,6 @@
 /* CONFIG_TARGET_ARMV8_AARCH32 is not set */
 #define CONFIG_TARGET_ARMV8_AARCH64
 #define CONFIG_USE_CACHE
-/* CONFIG_USE_L3CACHE is not set */
 #define CONFIG_USE_MMU
 /* CONFIG_USE_SYS_TICK is not set */
 /* CONFIG_MMU_DEBUG_PRINTS is not set */
@@ -21,11 +20,12 @@
 
 /* Board Configuration */
 
-#define CONFIG_TARGET_F2000_4
+/* CONFIG_TARGET_F2000_4 is not set */
 /* CONFIG_TARGET_D2000 is not set */
 /* CONFIG_TARGET_E2000Q is not set */
-/* CONFIG_TARGET_E2000D is not set */
+#define CONFIG_TARGET_E2000D
 /* CONFIG_TARGET_E2000S is not set */
+#define CONFIG_TARGET_E2000
 #define CONFIG_DEFAULT_DEBUG_PRINT_UART1
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART0 is not set */
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART2 is not set */
@@ -33,16 +33,15 @@
 
 /* Components Configuration */
 
-#define CONFIG_USE_SPI
-/* CONFIG_USE_FSPIM is not set */
+/* CONFIG_USE_SPI is not set */
 #define CONFIG_USE_QSPI
 
 /* Qspi Configuration */
 
-#define CONFIG_USE_GD25Q256
+/* CONFIG_USE_GD25Q256 is not set */
 /* CONFIG_USE_GD25Q64 is not set */
 /* CONFIG_USE_GD25Q32 is not set */
-/* CONFIG_USE_GD25Q128 is not set */
+#define CONFIG_USE_GD25Q128
 /* CONFIG_USE_S25FS256 is not set */
 /* end of Qspi Configuration */
 #define CONFIG_USE_GIC
@@ -53,8 +52,7 @@
 
 #define CONFIG_ENABLE_Pl011_UART
 /* end of Usart Configuration */
-#define CONFIG_USE_GPIO
-#define CONFIG_ENABLE_FGPIO
+/* CONFIG_USE_GPIO is not set */
 /* CONFIG_USE_ETH is not set */
 /* CONFIG_USE_CAN is not set */
 /* CONFIG_USE_I2C is not set */
@@ -112,7 +110,7 @@
 /* CONFIG_USE_EXT_COMPILER is not set */
 /* CONFIG_USE_KLIN_SYS is not set */
 /* end of Cross-Compiler Setting */
-/* CONFIG_OUTPUT_BINARY is not set */
+#define CONFIG_OUTPUT_BINARY
 /* end of Compiler Options */
 /* end of Building Option */
 

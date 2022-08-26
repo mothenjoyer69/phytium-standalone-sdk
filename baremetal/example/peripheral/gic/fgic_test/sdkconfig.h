@@ -3,7 +3,7 @@
 
 /* Project Configuration */
 
-#define CONFIG_TARGET_NAME "d2000_aarch64_master_core"
+#define CONFIG_TARGET_NAME "e2000q_aarch64_master_core"
 #define CONFIG_SPIN_MEM 0x80000000
 #define CONFIG_SHARE_BUFFER_BASE 0xc0000000
 #define CONFIG_SLAVE_ELF_ADDRESS 0xf1000000
@@ -20,7 +20,6 @@
 /* CONFIG_TARGET_ARMV8_AARCH32 is not set */
 #define CONFIG_TARGET_ARMV8_AARCH64
 #define CONFIG_USE_CACHE
-/* CONFIG_USE_L3CACHE is not set */
 #define CONFIG_USE_MMU
 /* CONFIG_USE_SYS_TICK is not set */
 /* CONFIG_MMU_DEBUG_PRINTS is not set */
@@ -29,10 +28,11 @@
 /* Board Configuration */
 
 /* CONFIG_TARGET_F2000_4 is not set */
-#define CONFIG_TARGET_D2000
+/* CONFIG_TARGET_D2000 is not set */
 /* CONFIG_TARGET_E2000Q is not set */
-/* CONFIG_TARGET_E2000D is not set */
+#define CONFIG_TARGET_E2000D
 /* CONFIG_TARGET_E2000S is not set */
+#define CONFIG_TARGET_E2000
 #define CONFIG_DEFAULT_DEBUG_PRINT_UART1
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART0 is not set */
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART2 is not set */
@@ -72,8 +72,8 @@
 
 /* Building Option */
 
-#define CONFIG_LOG_VERBOS
-/* CONFIG_LOG_DEBUG is not set */
+/* CONFIG_LOG_VERBOS is not set */
+#define CONFIG_LOG_DEBUG
 /* CONFIG_LOG_INFO is not set */
 /* CONFIG_LOG_WARN is not set */
 /* CONFIG_LOG_ERROR is not set */
@@ -108,7 +108,7 @@
 /* CONFIG_USE_EXT_COMPILER is not set */
 /* CONFIG_USE_KLIN_SYS is not set */
 /* end of Cross-Compiler Setting */
-/* CONFIG_OUTPUT_BINARY is not set */
+#define CONFIG_OUTPUT_BINARY
 /* end of Compiler Options */
 /* end of Building Option */
 

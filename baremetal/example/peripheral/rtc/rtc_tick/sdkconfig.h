@@ -21,8 +21,8 @@
 
 /* Board Configuration */
 
-#define CONFIG_TARGET_F2000_4
-/* CONFIG_TARGET_D2000 is not set */
+/* CONFIG_TARGET_F2000_4 is not set */
+#define CONFIG_TARGET_D2000
 /* CONFIG_TARGET_E2000Q is not set */
 /* CONFIG_TARGET_E2000D is not set */
 /* CONFIG_TARGET_E2000S is not set */

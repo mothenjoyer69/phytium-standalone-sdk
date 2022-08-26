@@ -35,6 +35,7 @@
 #include "interrupt.h"
 
 static volatile u64 genericTick;
+static GenericTimerTickHandler usr_tick_handler = NULL;
 #endif
 
 void GenericTimerStart(void)
@@ -117,6 +118,9 @@ static void GenericTimerTickIntrHandler(s32 vector, void *param)
     (void)vector;
     genericTick++;                         /* tick */
     GenericTimerClearTickIntr(tickRateHz); /* clear tick intrrupt */
+    
+    if (usr_tick_handler) /* execute user handler */
+        usr_tick_handler();
 }
 #endif
 
@@ -137,16 +141,9 @@ void GenericTimerSetupSystick(u64 tickRateHz, GenericTimerTickHandler tickHandle
     InterruptSetPriority(GENERIC_TIMER_NS_IRQ_NUM, intrPrority);
 
     /* install tick handler */
-    if (NULL == tickHandler)
-    {
-        InterruptInstall(GENERIC_TIMER_NS_IRQ_NUM, GenericTimerTickIntrHandler,
-                         (void *)tickRateHz, "GenericTimerTick");
-    }
-    else
-    {
-        InterruptInstall(GENERIC_TIMER_NS_IRQ_NUM, tickHandler,
-                         (void *)tickRateHz, "GenericTimerTick");
-    }
+    usr_tick_handler = tickHandler;
+    InterruptInstall(GENERIC_TIMER_NS_IRQ_NUM, GenericTimerTickIntrHandler,
+                     (void *)tickRateHz, "GenericTimerTick");
 
     /* enable intrrupt */
     InterruptUmask(GENERIC_TIMER_NS_IRQ_NUM);

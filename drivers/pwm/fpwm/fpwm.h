@@ -55,9 +55,7 @@ typedef enum
 {
 	FPWM_DUTY_CCR = 0,	/* duty value from pwm ccr register */
 	FPWM_DUTY_FIFO = 1, /* duty value from fifo */
-
 	FPWM_DUTY_SEL_MODE_NUM
-	
 } FPwmDutySourceMode;
 
 /* tim_ctrl mode, counter mode */
@@ -65,14 +63,14 @@ typedef enum
 {
 	FPWM_MODULO = 0,	/* count from 0~period  */
 	FPWM_UP_DOWN = 1,	/* count from 0~period~0  */
-
 	FPWM_TIM_CTRL_MODE_NUM
 } FPwmTimCtrlMode;
 
-typedef enum {
-	
-	FPWM_OUTPUT_COMPARE = 0,
-
+/* pwm mode, only the compare output mode is supported currently*/
+typedef enum 
+{
+	FPWM_NONE_MODE = 0,/* no mode */
+	FPWM_OUTPUT_COMPARE = 1,/* compare output mode */
 	FPWM_CTRL_MODE_NUM
 }FPwmCtrlMode;
 
@@ -85,7 +83,8 @@ typedef enum {
  * cycle, followed by a high signal for the remainder of the pulse
  * period
  */
-typedef enum {
+typedef enum 
+{
 	FPWM_POLARITY_OUTPUT_HIGH = 0b000, 
 	FPWM_POLARITY_OUTPUT_LOW = 0b001,	
 	FPWM_POLARITY_OUTPUT_FLIP = 0b010,
@@ -95,7 +94,6 @@ typedef enum {
 	FPWM_POLARITY_CCR_HIGH = 0b110,
 	FPWM_POLARITY_INIT = 0b111,
 	FPWM_POLARITY_NUM
-
 }FPwmPolarity;
 
 
@@ -115,7 +113,7 @@ typedef enum
 	FPWM_DB_OUT_MODE_BYPASS = 0b00, /* by pass */
 	FPWM_DB_OUT_MODE_FORBID_RISE = 0b01,/* forbid rise delay */
 	FPWM_DB_OUT_MODE_FORBID_FALL = 0b10,/* forbid fall delay */
-	FPWM_DB_OUT_MODE_ENABLE = 0b11,/* enable rise and fall delay */
+	FPWM_DB_OUT_MODE_ENABLE_RISE_FALL = 0b11,/* enable rise and fall delay */
 	FPWM_DB_OUT_MODE_NUM
 } FPwmDbOutMode;
 
@@ -139,7 +137,7 @@ typedef struct
 typedef struct 
 {
 	FPwmTimCtrlMode tim_ctrl_mode;/* tim_ctrl mode, counter mode */
-	u16 tim_ctrl_div;
+	u16 tim_ctrl_div;/* pwm divider */
 	u16 pwm_period;/* pwm period value */
 	FPwmCtrlMode pwm_mode;/* pwm mode, compare output */
 	FPwmPolarity pwm_polarity;/* pwm compare output polarity */
@@ -191,20 +189,26 @@ void FPwmDeInitialize(FPwmCtrl *pctrl);
 /*Initializes a specific instance such that it is ready to be used*/
 FError FPwmCfgInitialize(FPwmCtrl *pctrl, const FPwmConfig *input_config_p);
 
-/* init pwm db */
-FError FPwmDbVariableInit(FPwmCtrl *pctrl, FPwmDbVariableConfig *db_cfg);
+/* set pwm db configuration */
+FError FPwmDbVariableSet(FPwmCtrl *pctrl, FPwmDbVariableConfig *db_cfg_p);
 
-/* init pwm */
-FError FPwmVariableInit(FPwmCtrl *pctrl, u8 channel, FPwmVariableConfig *pwm_cfg);
+/* get pwm db configuration */
+FError FPwmDbVariableGet(FPwmCtrl *pctrl, FPwmDbVariableConfig *db_cfg_p);
+
+/* set pwm channel configuration */
+FError FPwmVariableSet(FPwmCtrl *pctrl, u32 channel, FPwmVariableConfig *pwm_cfg_p);
+
+/* get pwm channel configuration */
+FError FPwmVariableGet(FPwmCtrl *pctrl, u32 channel, FPwmVariableConfig *pwm_cfg_p);
 
 /* config pwm pulse, pwm_ccr is less than pwm_period */
-FError FPwmPulseSet(FPwmCtrl *pctrl, u8 channel, u16 pwm_ccr);
+FError FPwmPulseSet(FPwmCtrl *pctrl, u32 channel, u16 pwm_ccr);
 
 /* disable pwm */
-void FPwmDisable(FPwmCtrl *pctrl, u8 channel);
+void FPwmDisable(FPwmCtrl *pctrl, u32 channel);
 
 /* enable pwm */
-void FPwmEnable(FPwmCtrl *pctrl, u8 channel);
+void FPwmEnable(FPwmCtrl *pctrl, u32 channel);
 
 /* dump some pwm registers value */
 void FPwmDump(uintptr base_addr);

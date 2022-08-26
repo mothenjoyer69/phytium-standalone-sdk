@@ -105,15 +105,10 @@ $(shell export PATH=$(THIRDP_CUR_DIR)/sdmmc:$PATH)
 	SRC_DIR +=  $(THIRDP_CUR_DIR)/sdmmc \
 				$(THIRDP_CUR_DIR)/sdmmc/ports
 
-	ifdef CONFIG_SDMMC_CMD_FSDMMC_POLL
-		INC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/fsdmmc_poll
-		SRC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/fsdmmc_poll
-	endif #CONFIG_SDMMC_CMD_FSDMMC_POLL
-
-	ifdef CONFIG_SDMMC_CMD_FSDMMC_IRQ
-		INC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/fsdmmc_irq
-		SRC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/fsdmmc_irq
-	endif
+	ifdef CONFIG_SDMMC_CMD_FSDMMC
+		INC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/fsdmmc
+		SRC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/fsdmmc
+	endif #CONFIG_SDMMC_CMD_FSDMMC
 
 	ifdef CONFIG_SDMMC_CMD_FSDIO
 		INC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/fsdio

@@ -1,3 +1,59 @@
+# Phytium Standalone SDK 2022-8-18 ChangeLog
+
+Change Log since 2022-08-16
+
+## drivers
+
+- Add pwm drivers interface adapter freertos
+
+## example
+
+- Modify pwm test example, add auto test
+
+# Phytium Standalone SDK 2022-8-11 ChangeLog
+
+Change Log since 2022-8-16
+
+## common
+
+- fix generic timer tick bug
+- fix early trace issue: extra operation for early trace call
+
+## drivers
+
+- delete spi poll-by-byte API and related code
+- makeup FGpioGetPinIrqSourceType API
+- fix uart compile issue
+
+## third-party
+
+- sdmmc: merge fsdmmc_irq and fsdmmc_poll
+- sdmmc: fix csd issue, which is reversed in FT20004/D2000
+- sdmmc: remove cmd-23 for FT20004/D2000, since they do not support SD-3.0
+- fastfs-sd: compatible with sdmmc modifications
+
+## example
+
+- modify fspim_loopback, support FT20004/D2000/E2000
+- modify fgpio_test, simplify code implementation
+- add fddma_spi, test ok in E2000
+
+# Phytium Standalone SDK 2022-8-16 ChangeLog
+
+Change Log since 2022-08-11
+
+## board/e2000/q
+
+- add E2000Q mio pin function,board support
+
+## example
+
+- Modify i2c fi2c_master_slave example to support e2000q,add e2000q default configs
+- Modify serial example to support e2000q,add e2000q default configs
+- Modify rtc rtc_ds1339 example to support e2000q,add e2000q default configs
+- Modify timer timer_tacho example to support e2000q,add e2000q default configs
+
+
 # Phytium Standalone SDK 2022-8-11 v0.3.1 ChangeLog
 
 Change Log since v0.3.0
