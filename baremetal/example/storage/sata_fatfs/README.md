@@ -18,7 +18,9 @@
 
 本例程在FT2000_4/D2000/E2000D平台测试通过，您可以参考以下方法配置本例程所需要的硬件和软件环境
 - FT2000_4/D2000/E2000D开发板，以FT2000_4开发板为例，利用PCIE-SATA完成例程测试
-- 由于FT2000_4/D2000/E2000D平台无Sata接口，使用Marvell 88SE9215芯片通过PCIE接口转接Sata，外接Sata硬盘, 将转接板插入J7的PCIE插槽，接入sata硬盘至转接板的CN2(也就是port 1)
+- 由于FT2000_4/D2000平台无Sata接口，使用Marvell 88SE9215芯片通过PCIE接口转接Sata，外接Sata硬盘, 将转接板插入J7的PCIE插槽，接入sata硬盘至转接板的CN2(也就是port 1)
+- E2000D平台有Sata接口，可直接使用
+- 本例程以FT2000_4通过PCIE接口转接Sata为例
 
 ![hardware](./fig/hardware.png)
 
@@ -99,7 +101,7 @@ $ fatfs_sata
 
 ![cmd](./fig/cmd.png)
 
-### 2.4.2 格式化sata卡
+### 2.4.2 格式化sata
 
 - 将sata格式化为FAT，如果之前已经是FAT格式，此步骤可以跳过；如果sata的容量比较大，Format时间会稍长；
 ```
@@ -156,7 +158,7 @@ $ fatfs_sata list
 
 ><font size="1">主要记录使用例程中可能会遇到的问题，给出相应的解决方案</font><br />
 
-- 如果使用E2000D开发板，可以使用sata控制器，则需要在fatfs的介质选择中使能SELECT_FATFS_FSATA_CONTROLLER
+- 如果使用E2000D开发板，可以选择使用sata控制器，只需要在fatfs的介质选择中使能SELECT_FATFS_FSATA_CONTROLLER
 ![menuconfig](./fig/menuconfig.png)
 
 ## 4. 修改历史记录
@@ -164,3 +166,4 @@ $ fatfs_sata list
 ><font size="1">记录例程的重大修改记录，标明修改发生的版本号 </font><br />
 
 V0.0.1 首次合入
+V0.3.2 支持E2000 sata控制器

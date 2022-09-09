@@ -1,0 +1,12 @@
+menu "CherryUSB Configuration"
+    choice CHERRY_USB_PORT_TYPE
+        prompt "Select Cherry USB Port Type"
+        default CHERRY_USB_PORT_XHCI
+        help
+            Select Port Type for CherryUSB
+
+        config CHERRY_USB_PORT_XHCI
+            bool "XHCI"
+
+    endchoice # CHERRY_USB_PORT_TYPE
+endmenu

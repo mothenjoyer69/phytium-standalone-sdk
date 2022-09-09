@@ -6,8 +6,8 @@
 
 - 本例程实现了通过QSPI驱动和SFUD SPI通用协议框架，实现了Nor Flash的读写功能
 - 本例程在FT2000-4/D2000/E2000D开发板上完成测试，开发板需要带有QSPI Flash插槽
-- 例程中FT2000-4/D2000使用的Nor Flash介质型号是GD25Q256，容量为32MB;
-- 例程中E2000D使用的Nor Flash介质型号是GD25Q128，容量为16MB;
+- 例程中FT2000-4/D2000使用的Nor Flash介质型号是GD25;
+- 例程中E2000D使用的Nor Flash介质型号是GD25或者BOYA;
 
 ## 2. 如何使用例程
 
@@ -22,7 +22,7 @@
 #### 2.1.2 硬件需求
 
 - FT2000-4/D2000/E2000D开发板
-- GD25Q256 Nor Flash芯片
+- GD25或者BOYA Nor Flash芯片
 
 ### 2.2 SDK配置方法
 
@@ -121,12 +121,21 @@ $ sf read 0x700000 0x10
 
 ![读写](./fig/write_and_read.png)
 
+### 2.6 Auto test
+
+- 初始化sfud和qspi，从指定位置写数据，然后读取，比较数据是否一致
+```
+$ sf auto
+```
+
+![读写](./fig/auto.png)
+
 
 ## 3. 如何解决问题
 
 ><font size="1">主要记录使用例程中可能会遇到的问题，给出相应的解决方案</font><br />
 
-- 若出现读写异常，需确认menuconfig中是否选择了正确的Norflash型号；
+- 若出现Flash Detect异常，需确认FQSPI_FLASH_INFO_TABLE中是否添加了正确的Norflash型号；
 
 - 由于开发板上的QSPI接口的NorFlash用于固件启动，因此不建议在不了解固件大小的情况下，使用sf erase擦除固件数据；
 严禁使用sf bench擦除全flash，这将导致固件无法正常启动。

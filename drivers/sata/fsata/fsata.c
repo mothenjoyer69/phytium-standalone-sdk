@@ -152,9 +152,6 @@ static FError FSataAhciInquiry(FSataCtrl *instance_p, u8 port)
 	fis[0] = 0x27;		 /* Register Host to Device FIS */
 	fis[1] = (1 << 7);	 /* Command FIS. */
 	fis[2] = FSATA_CMD_ID_ATA; /* Command byte. */
-
-	FSATA_DEBUG("FSataAhciInquiry. port = %d, tmpid = %p", port, tmpid);
-
 	ret = FSataAhciDataIO(instance_p, port, fis, sizeof(fis),
 							(u8 *)tmpid, FSATA_ID_WORDS * 2, 0);
 	if (ret != FSATA_SUCCESS)
@@ -323,9 +320,6 @@ static FError FSataAhciReadCapacity(FSataCtrl *instance_p, u8 port,
 		       "\tPlease run command INQUIRY first!");
 		return FSATA_ERR_OPERATION;
 	}
-
-	FSATA_DEBUG("instance_p->ataid[port]=%d, port=%d", \
-				*instance_p->ataid[port], port);
 
 	u64 cap64 = FSataIdToSectors(instance_p->ataid[port]);
 	if (cap64 > 0x100000000ULL)
@@ -571,7 +565,6 @@ FError FSataAhciInit(FSataCtrl *instance_p)
 			continue;
 		}
 
-		FSATA_DEBUG("Target spinup took %d ms.\n", j);
 		if (j == WAIT_MS_SPINUP)
 			FSATA_DEBUG("spinup timeout.\n");
 		else 
@@ -592,8 +585,6 @@ FError FSataAhciInit(FSataCtrl *instance_p)
 		if ((tmp & FSATA_PORT_SCR_STAT_DET_MASK) == FSATA_PORT_SCR_STAT_DET_PHYRDY)
 			instance_p->link_port_map |= (0x01 << i);
 	}
-
-	FSATA_DEBUG("SATA link_port_map is 0x%x\n", instance_p->link_port_map);
 
 	tmp = FSATA_READ_REG32(base_addr, FSATA_HOST_CTL);
 	FSATA_WRITE_REG32(base_addr, FSATA_HOST_CTL, tmp | FSATA_HOST_IRQ_EN);
@@ -622,18 +613,13 @@ FError FSataAhciPortStart(FSataCtrl *instance_p, u8 port, uintptr mem)
 	u32 port_status = 0;
 
 	instance_p->private_data |= (1 << port);
-
-	FSATA_DEBUG("Enter start port: %d\n", port);
 	
 	port_status = FSATA_READ_REG32(port_mmio, FSATA_PORT_SCR_STAT);
 	if ((port_status & 0xf) != FSATA_PORT_SCR_STAT_DET_PHYRDY) 
 	{
-		FSATA_ERROR("No Link on this port!");
+		FSATA_ERROR("No Link on port %d!", port);
 		return FSATA_ERR_OPERATION;
 	}
-
-	FSATA_DEBUG("mem = %p, cmd_list = %p, port_info->rx_fis=%p, cmd_tbl_base_addr = %p\n", \
-				mem, port_info->cmd_list, port_info->rx_fis, port_info->cmd_tbl_base_addr);
 
 	memset((void *)mem, 0, FSATA_AHCI_PORT_PRIV_DMA_SZ);
 
@@ -655,12 +641,10 @@ FError FSataAhciPortStart(FSataCtrl *instance_p, u8 port, uintptr mem)
 	 * and its scatter-gather table
 	 */
 	port_info->cmd_tbl_base_addr = (uintptr)mem;
-	FSATA_DEBUG("cmd_list = %p, port_info->rx_fis=%p, cmd_tbl_base_addr = %p\n", \
-				port_info->cmd_list, port_info->rx_fis, port_info->cmd_tbl_base_addr);
+
 	mem += FSATA_AHCI_CMD_TBL_HDR;
 	
 	port_info->cmd_tbl_prdt =(FSataAhciCommandTablePrdt *)mem;
-	FSATA_DEBUG("cmd_tbl_prdt = %lx\n", port_info->cmd_tbl_prdt);
 
 	FSATA_WRITE_REG32(port_mmio, FSATA_PORT_LST_ADDR, 
 					(uintptr)port_info->cmd_list & 0xffffffff);
@@ -781,20 +765,18 @@ static FError FSataAhciDataIO(FSataCtrl *instance_p, u8 port, u8 *fis,
 	u32 port_status = FSATA_READ_REG32(port_mmio, FSATA_PORT_SCR_STAT);
 	if ((port_status & 0xf) != 0x03)
 	{
-		FSATA_DEBUG("No Link on port %d!", port);
+		FSATA_ERROR("No Link on port %d!", port);
 		return FSATA_ERR_OPERATION;
 	}
-	FSATA_DEBUG("port_info command table=%#x, fis=%#x, fislen=%d, buf=%#x!", (unsigned char *)port_info->cmd_tbl_base_addr, fis, fis_len, buf);
 	
 	memcpy((unsigned char *)port_info->cmd_tbl_base_addr, fis, fis_len);	//拷贝fis命令到cmd_tbl
-	FSATA_DEBUG("fis=%p, port_info->cmd_tbl_base_addr=%p\r\n", fis, port_info->cmd_tbl_base_addr);
 
 	/* buf len, command list DW0-PRDTL */
 	int sg_count = FSataAhciFillCmdTablePrdt(instance_p, port, buf, buf_len);
 	
 	/* command list DW0: PRDTL(buf len) + W/R + CFL(fis len, 4 Byte(Dword) aligned) */
 	u32 prdtl_flags_cfl = (fis_len >> 2) | (sg_count << 16) | (is_write << 6);
-	FSATA_DEBUG("buf_len %d, sg_count %d, fis_len %d, prdtl_flags_cfl %#x!", buf_len, sg_count, fis_len, prdtl_flags_cfl);
+
 	FSataAhciFillCmdList(port_info, prdtl_flags_cfl);
 
 	FCacheDCacheFlushRange((unsigned long)port_info->cmd_list, FSATA_AHCI_PORT_PRIV_DMA_SZ);
@@ -842,8 +824,6 @@ FError FSataReadWrite(FSataCtrl *instance_p, u8 port, u32 start,
 	fis[0] = 0x27;		 /* Host to device FIS. */
 	fis[1] = (1 << 7);	 /* Command FIS. */
 	fis[2] = is_write ? FSATA_CMD_WRITE_EXT : FSATA_CMD_READ_EXT; /* Command byte (read). */
-
-	FSATA_DEBUG("FSataReadWrite. port = %d, buffer=%p", port, buffer);
 
 	while(blocks)
 	{
@@ -910,10 +890,9 @@ static FError FSataAhciFPDmaDataIO(FSataCtrl *instance_p, u8 port, u8 *fis,
 	u32 port_status = FSATA_READ_REG32(port_mmio, FSATA_PORT_SCR_STAT);
 	if ((port_status & 0xf) != 0x03)
 	{
-		FSATA_DEBUG("No Link on port %d!", port);
+		FSATA_ERROR("No Link on port %d!", port);
 		return FSATA_ERR_OPERATION;
 	}
-	FSATA_DEBUG("dma port_info command table=%#x, fis=%#x, fislen=%d, buf=%#x!", (unsigned char *)port_info->cmd_tbl_base_addr, fis, fis_len, buf);
 	
 	memcpy((unsigned char *)port_info->cmd_tbl_base_addr, fis, fis_len);
 
@@ -921,7 +900,7 @@ static FError FSataAhciFPDmaDataIO(FSataCtrl *instance_p, u8 port, u8 *fis,
 
 	/* command fis length 4 Byte(Dword) aligned */
 	u32 prdtl_flags_cfl = (fis_len >> 2) | (sg_count << 16) | (is_write << 6);
-	FSATA_DEBUG("dma buf_len %#x, sg_count %#x, fis_len %#x prdtl_flags_cfl %#x!", buf_len, sg_count, fis_len, prdtl_flags_cfl);
+
 	FSataAhciFillCmdList(port_info, prdtl_flags_cfl);
 	
 	/* set tag bit in SACT register before write CI register */

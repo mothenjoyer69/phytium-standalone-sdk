@@ -100,8 +100,8 @@ static int FSataInit(void)
 			continue;
 		}
 	}
-
-	for(i = 0; i < sata_host_count; i++)
+	FSATA_DEBUG("sata_host_count = %d\n", sata_host_count);
+	for (i = 0; i < sata_host_count; i++)
 	{
         host_valid = FALSE;
 		instance_p = &(sata_device[i]);
@@ -126,7 +126,7 @@ static int FSataInit(void)
 			port_mem_count++;
 		    if (FSATA_SUCCESS != ret)
 		    {
-		        FSATA_ERROR("FSataAhciPortStart %d-%d failed, ret: 0x%x", i, j, ret);
+		        FSATA_ERROR("FSataAhciPortStart host %d port %d failed, ret: 0x%x", i, j, ret);
 				continue;
 		    }
 			
@@ -249,7 +249,7 @@ DRESULT disk_ioctl (
 		/* 所有可用的扇区数目（逻辑寻址即LBA寻址方式） */			
 		case GET_SECTOR_COUNT:
 			*((DWORD *)buff) = sata_device[PORT_NUM].port[PORT_NUM].dev_info.lba512;
-			res = RES_OK; /* 最多使用1000个sector */
+			res = RES_OK; 
 			break;
 		/* 返回磁盘扇区大小, 只用于f_mkfs() */
 		case GET_SECTOR_SIZE:

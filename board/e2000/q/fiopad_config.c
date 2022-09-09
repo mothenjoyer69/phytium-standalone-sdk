@@ -341,33 +341,32 @@ void FIOPadSetPwmMux(u32 pwm_id, u32 pwm_channel)
  */
 void FIOPadSetAdcMux(u32 adc_id, u32 adc_channel)
 {
-
     if(adc_id == FADC_INSTANCE_0)
     {
         switch(adc_channel)
         {
-            case 0:
+            case FADC_CHANNEL_0:
                 FPinSetFunc(FIOPAD_R51, FPIN_FUNC7); /* adc0-0: func 7 */
                 break;
-            case 1:
+            case FADC_CHANNEL_1:
                 FPinSetFunc(FIOPAD_R49, FPIN_FUNC7); /* adc0-1: func 7 */
                 break;
-            case 2:
+            case FADC_CHANNEL_2:
                 FPinSetFunc(FIOPAD_N51, FPIN_FUNC7); /* adc0-2: func 7 */
                 break;
-            case 3:
+            case FADC_CHANNEL_3:
                 FPinSetFunc(FIOPAD_N55, FPIN_FUNC7); /* adc0-3: func 7 */
                 break;
-            case 4:
+            case FADC_CHANNEL_4:
                 FPinSetFunc(FIOPAD_L55, FPIN_FUNC7); /* adc0-4: func 7 */
                 break;
-            case 5:
+            case FADC_CHANNEL_5:
                 FPinSetFunc(FIOPAD_J55, FPIN_FUNC7); /* adc0-5: func 7 */
                 break;
-            case 6:
+            case FADC_CHANNEL_6:
                 FPinSetFunc(FIOPAD_J45, FPIN_FUNC7); /* adc0-6: func 7 */
                 break;
-            case 7:
+            case FADC_CHANNEL_7:
                 FPinSetFunc(FIOPAD_E47, FPIN_FUNC7); /* adc0-7: func 7 */
                 break;
             default:
@@ -379,28 +378,28 @@ void FIOPadSetAdcMux(u32 adc_id, u32 adc_channel)
     {
         switch(adc_channel)
         {
-            case 0:
+            case FADC_CHANNEL_0:
                 FPinSetFunc(FIOPAD_G47, FPIN_FUNC7); /* adc1-0: func 7 */
                 break;
-            case 1:
+            case FADC_CHANNEL_1:
                 FPinSetFunc(FIOPAD_J47, FPIN_FUNC7); /* adc1-1: func 7 */
                 break;
-            case 2:
+            case FADC_CHANNEL_2:
                 FPinSetFunc(FIOPAD_J49, FPIN_FUNC7); /* adc1-2: func 7 */
                 break;
-            case 3:
+            case FADC_CHANNEL_3:
                 FPinSetFunc(FIOPAD_N49, FPIN_FUNC7); /* adc1-3: func 7 */
                 break;
-            case 4:
+            case FADC_CHANNEL_4:
                 FPinSetFunc(FIOPAD_L51, FPIN_FUNC7); /* adc1-4: func 7 */
                 break;
-            case 5:
+            case FADC_CHANNEL_5:
                 FPinSetFunc(FIOPAD_L49, FPIN_FUNC7); /* adc1-5: func 7 */
                 break;
-            case 6:
+            case FADC_CHANNEL_6:
                 FPinSetFunc(FIOPAD_N53, FPIN_FUNC7); /* adc1-6: func 7 */
                 break;
-            case 7:
+            case FADC_CHANNEL_7:
                 FPinSetFunc(FIOPAD_J53, FPIN_FUNC7); /* adc1-7: func 7 */
                 break;
             default:

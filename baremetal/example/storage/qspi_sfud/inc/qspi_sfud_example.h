@@ -38,6 +38,7 @@ int FQspiSfudErase(u32 addr, fsize_t erase_sz);
 int FQspiSfudReadStatus(u8 *status_p);
 int FQspiSfudWriteStatus(u8 status, boolean is_volatile);
 int FQspiSfudBench(void);
+int FQspiSfudAutoTest(void);
 
 void FQspiSetupSystick(void);
 u32 FQspiGetTick(void);

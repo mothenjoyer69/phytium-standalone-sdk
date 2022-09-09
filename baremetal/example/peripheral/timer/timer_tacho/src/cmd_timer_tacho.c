@@ -33,8 +33,10 @@
 
 #include "../src/shell.h"
 #include "timer_tacho_example.h"
+#include "fsleep.h"
+#include "parameters.h"
 /************************** Constant Definitions *****************************/
-
+#define TACHO_ID 12 /*E2000 release board*/ 
 /**************************** Type Definitions *******************************/
 
 /***************** Macros (Inline Functions) Definitions *********************/
@@ -53,7 +55,9 @@ static void FTimerCmdUsage()
     printf("                    <times> [u32 or u64] microseconds.\r\n");
     printf("    timer start <times> <ForceLoad>\r\n");
     printf("        -- start timer <times> microseconds 'parameter can be omitted' .\r\n");
-    printf("                       <ForceLoad> 'Acting on times' 0 effective next time  or 1 Effective immediately");
+    printf("                       <ForceLoad> 'Acting on times' 0 effective next time  or 1 Effective immediately.\r\n");
+    printf("    timer auto\r\n");
+    printf("        -- running all timers auto.\r\n");
     printf("    timer stop\r\n");
     printf("        -- stop timer.\r\n");
     printf("    timer deinit\r\n");
@@ -68,6 +72,10 @@ static void FTachoCmdUsage()
     printf("        --<tacho_mode> select tachometer [1] or capture [0] mode.\r\n");
     printf("    tacho getrpm\r\n");
     printf("        --Tacho Get RPM,and print RPM value.\r\n");
+    printf("    tacho getcnt\r\n");
+    printf("        --Tacho Get pulse times,and print the value.\r\n");
+    printf("    tacho auto\r\n");
+    printf("        -- running tacho 12 auto.\r\n");
     printf("    tacho deinit\r\n");
     printf("        --deinit tacho.\r\n");
 }
@@ -132,15 +140,15 @@ static int FTimerCmdEntry(int argc, char *argv[])
             return -1;
         }
 
-        FFTimerStartTest(times, force_load);
+        FTimerStartTest(times, force_load);
     }
     else if (!strcmp(argv[1], "stop"))
     {
-        FFTimerStopTest();
+        FTimerStopTest();
     }
     else if (!strcmp(argv[1], "deinit"))
     {
-        FFTimerDeInitTest();
+        FTimerDeInitTest();
     }
     else if (!strcmp(argv[1], "dump"))
     {
@@ -154,10 +162,46 @@ static int FTimerCmdEntry(int argc, char *argv[])
             return ret;
         }
         
-        ret = FFTimerStartTest(0, 1);/*使用初始化值，立即生效计时器*/
+        ret = FTimerStartTest(0, 1);/*使用初始化值，立即生效计时器*/
         if(FTIMER_TACHO_SUCCESS != ret)
         {
             return ret;
+        }
+    }
+    else if (!strcmp(argv[1], "auto"))
+    {
+        u32 id = 0;
+        while (id < TIMER_NUM)
+        {
+            printf("Once timer id:%d start...\r\n", id);
+            ret = FTimerFunctionInit(id, 0, 2000000); /*1s单次定时*/
+            if(FTIMER_TACHO_SUCCESS != ret)
+            {
+                return ret;
+            }
+            ret = FTimerStartTest(0, 1);/*使用初始化值，立即生效计时器*/
+            if(FTIMER_TACHO_SUCCESS != ret)
+            {
+                return ret;
+            }
+            fsleep_millisec(2100);/*2.1s*/
+            FTimerDeInitTest();
+
+
+            printf("Cyc timer id:%d start...\r\n",id);
+            ret = FTimerFunctionInit(id, 1, 1000000); /*1s循环定时*/
+            if(FTIMER_TACHO_SUCCESS != ret)
+            {
+                return ret;
+            }
+            ret = FTimerStartTest(0, 1);/*使用初始化值，立即生效计时器*/
+            if(FTIMER_TACHO_SUCCESS != ret)
+            {
+                return ret;
+            }
+            fsleep_millisec(10100);/*10.1s*/
+            FTimerDeInitTest();
+            id++;
         }
     }
     else
@@ -207,6 +251,30 @@ static int FTachoCmdEntry(int argc, char *argv[])
     {
         ret = FTachoGetRPM();
         return ret;
+    }
+    else if (!strcmp(argv[1], "auto"))
+    {
+        ret = FTachoFunctionInit(TACHO_ID,1);
+        if(FTIMER_TACHO_SUCCESS != ret)
+        {
+            return ret;
+        }
+        fsleep_millisec(10);
+        ret = FTachoGetRPM();
+        FTachoDeinitTest();
+        
+        ret = FTachoFunctionInit(TACHO_ID, 0);
+        if(FTIMER_TACHO_SUCCESS != ret)
+        {
+            return ret;
+        }
+        for (size_t i = 0; i < 5; i++)
+        {
+            FTachoPrintCaptureCnt();
+            fsleep_millisec(33*i);
+        }
+        fsleep_millisec(400);
+        FTachoDeinitTest();
     }
     else if (!strcmp(argv[1], "getcnt"))
     {

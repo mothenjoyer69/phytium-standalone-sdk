@@ -36,3 +36,7 @@ endif
 build_all:
 	make build_e2000d_aarch32
 	make build_e2000d_aarch64
+	make build_e2000q_aarch32
+	make build_e2000q_aarch64
+	make build_e2000s_aarch32
+	make build_e2000s_aarch64

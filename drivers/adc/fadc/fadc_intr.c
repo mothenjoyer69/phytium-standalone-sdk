@@ -69,7 +69,7 @@ void FAdcIntrHandler(s32 vector, void *args)
     u32 status = 0;
     u32 intrmask = 0;
     u32 cfg = 0;
-    u8 channel = 0;
+    u32 channel = 0;
     uintptr base_addr = pctrl->config.base_addr;
 
     status = FADC_READ_REG32(base_addr, FADC_INTR_REG_OFFSET);

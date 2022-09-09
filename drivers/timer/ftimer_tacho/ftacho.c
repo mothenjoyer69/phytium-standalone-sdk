@@ -55,7 +55,7 @@ FError FTachoInit(FTimerTachoCtrl *instance_p, const FTimerTachoConfig *config_p
     if (FTIMER_WORK_MODE_TACHO == config_p->work_mode)
     {
         reg_val |= FTIMER_REG_TACHO_MODE_TACHO;
-
+        reg_val |= FTACHO_REG_CAP_IN_ENABLE;
         /* plus num of rpm calculate period */
         FTIMER_CMPL_WRITE(instance_p, config_p->plus_num);        
     }
@@ -64,8 +64,8 @@ FError FTachoInit(FTimerTachoCtrl *instance_p, const FTimerTachoConfig *config_p
         reg_val |= FTIMER_REG_TACHO_MODE_CAPTURE;
         reg_val |= FTIMER_REG_TACHO_CAPTURE_ENABLE;
         /* set capture cnt to assert capture intr */
-        reg_val |= FTIMER_REG_TACHO_CAPTURE_CNT_MASK && 
-                (config_p->captue_cnt << FTIMER_REG_TACHO_CAPTURE_CNT_SHIFT);
+        reg_val |= FTIMER_REG_TACHO_CAPTURE_CNT_MASK & (config_p->captue_cnt << FTIMER_REG_TACHO_CAPTURE_CNT_SHIFT);
+        reg_val |= FTIMER_REG_ENABLE;
     }
     else 
     {
@@ -200,8 +200,8 @@ u32 FTachoGetCaptureCnt(FTimerTachoCtrl *instance_p)
         return FTIMER_TACHO_ERR_NOT_READY;
     }
 
-    /* read cap cnt will clear it */
-    cap_cnt = FTACHO_REG_RESU_MASK & FTACHO_RESU_READ(instance_p);
+    /* read cap cnt */
+    cap_cnt = FTIMER_CNTL_READ(instance_p);
 
     return cap_cnt;
 }

@@ -2,7 +2,7 @@
 #
 # Project Configuration
 #
-CONFIG_TARGET_NAME="e2000d_baremetal_a64"
+CONFIG_TARGET_NAME="e2000q_baremetal_a64"
 # end of Project Configuration
 
 #
@@ -25,8 +25,8 @@ CONFIG_USE_MMU=y
 #
 # CONFIG_TARGET_F2000_4 is not set
 # CONFIG_TARGET_D2000 is not set
-# CONFIG_TARGET_E2000Q is not set
-CONFIG_TARGET_E2000D=y
+CONFIG_TARGET_E2000Q=y
+# CONFIG_TARGET_E2000D is not set
 # CONFIG_TARGET_E2000S is not set
 CONFIG_TARGET_E2000=y
 CONFIG_DEFAULT_DEBUG_PRINT_UART1=y
@@ -43,11 +43,7 @@ CONFIG_USE_QSPI=y
 #
 # Qspi Configuration
 #
-# CONFIG_USE_GD25Q256 is not set
-# CONFIG_USE_GD25Q64 is not set
-CONFIG_USE_GD25Q32=y
-# CONFIG_USE_GD25Q128 is not set
-# CONFIG_USE_S25FS256 is not set
+CONFIG_USE_FQSPI=y
 # end of Qspi Configuration
 
 CONFIG_USE_GIC=y
@@ -158,6 +154,7 @@ CONFIG_USE_BACKTRACE=y
 CONFIG_USE_TLSF=y
 # CONFIG_USE_SPIFFS is not set
 # CONFIG_USE_LITTLE_FS is not set
+# CONFIG_USE_CHERRY_USB is not set
 # end of Third-Party Configuration
 
 #

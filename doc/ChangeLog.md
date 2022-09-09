@@ -1,3 +1,44 @@
+# Phytium Standalone SDK 2022-9-7 ChangeLog
+
+Change Log since 2022-08-30
+
+## drivers
+
+- Add qspi boya flash quad read function
+- Optimize qspi drivers interface adapter freertos
+- Optimize sata drivers interface adapter freertos
+
+## example
+
+- Modify qspi, sfud, spiffs test example, add auto test
+- Modify sata test example, add auto test
+
+Change Log since 2022-08-29
+
+## drivers
+
+- repair timer_tacho error
+
+## example
+
+- Modify i2c test example, add auto test
+- Modify timer_tacho test example, add auto test
+- remove E2000 i2c_master_slave example
+- move E2000 RTC example to i2c
+
+# Phytium Standalone SDK 2022-8-29 ChangeLog
+
+Change Log since 2022-08-24
+
+## drivers
+
+- Add adc drivers interface adapter freertos
+
+## example
+
+- Modify adc test example, add auto test
+
+
 # Phytium Standalone SDK 2022-8-18 ChangeLog
 
 Change Log since 2022-08-16

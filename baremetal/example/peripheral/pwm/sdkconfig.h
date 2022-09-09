@@ -3,19 +3,19 @@
 
 /* Project Configuration */
 
-#define CONFIG_TARGET_NAME "e2000q_baremetal_a32"
+#define CONFIG_TARGET_NAME "e2000q_baremetal_a64"
 /* end of Project Configuration */
 
 /* Platform Setting */
 
 /* Arch Configuration */
 
-#define CONFIG_TARGET_ARMV8_AARCH32
-/* CONFIG_TARGET_ARMV8_AARCH64 is not set */
+/* CONFIG_TARGET_ARMV8_AARCH32 is not set */
+#define CONFIG_TARGET_ARMV8_AARCH64
 #define CONFIG_USE_CACHE
 #define CONFIG_USE_MMU
 /* CONFIG_USE_SYS_TICK is not set */
-#define CONFIG_USE_AARCH64_L1_TO_AARCH32
+/* CONFIG_MMU_DEBUG_PRINTS is not set */
 /* end of Arch Configuration */
 
 /* Board Configuration */
@@ -84,8 +84,8 @@
 
 /* Linker Options */
 
-#define CONFIG_AARCH32_RAM_LD
-/* CONFIG_AARCH64_RAM_LD is not set */
+/* CONFIG_AARCH32_RAM_LD is not set */
+#define CONFIG_AARCH64_RAM_LD
 /* CONFIG_USER_DEFINED_LD is not set */
 #define CONFIG_LINK_SCRIPT_ROM
 #define CONFIG_ROM_START_UP_ADDR 0x80100000
@@ -94,12 +94,8 @@
 #define CONFIG_RAM_START_UP_ADDR 0x81000000
 #define CONFIG_RAM_SIZE_MB 64
 #define CONFIG_HEAP_SIZE 1
-#define CONFIG_SVC_STACK_SIZE 0x1000
-#define CONFIG_SYS_STACK_SIZE 0x1000
-#define CONFIG_IRQ_STACK_SIZE 0x1000
-#define CONFIG_ABORT_STACK_SIZE 0x1000
-#define CONFIG_FIQ_STACK_SIZE 0x1000
-#define CONFIG_UNDEF_STACK_SIZE 0x1000
+#define CONFIG_STACK_SIZE 0x400
+#define CONFIG_FPU_STACK_SIZE 0x1000
 /* end of Linker Options */
 
 /* Compiler Options */
@@ -140,6 +136,7 @@
 #define CONFIG_USE_TLSF
 /* CONFIG_USE_SPIFFS is not set */
 /* CONFIG_USE_LITTLE_FS is not set */
+/* CONFIG_USE_CHERRY_USB is not set */
 /* end of Third-Party Configuration */
 
 /* PC Console Configuration */

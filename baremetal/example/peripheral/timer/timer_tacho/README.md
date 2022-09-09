@@ -144,24 +144,52 @@ $ timer start
 $ timer deinit
 ```
 
+- timer 运行测试所有定时器
+
+```
+$ timer auto
+```
+
 ![timer开启计时](./fig/timer_deinit.png "timer_deinit.png")
 
 由于一直在循环计数，命令书写的过程出现偏移。
 
 #### 2.4.2 tacho功能
 
-可以使用方波发生器产生，接入pwm2_in（tacho2_in,目前pwm0_in、pwm1_in不可用）
+可以使用方波发生器产生，我们使用的1KHz方波，接入pwm12_in
+
+![tacho硬件](./fig/tacho_hdw.png "tacho_hdw.png")
+
 - 获取风扇转速
 - 中断的触发
 
 ```
-$ tacho probe 2 1
+$ tacho probe 12 1
 $ tacho getrpm
 ```
 
-当pwm波形频率太高，高于或者低于设定的单位时间采样计数值时，触发中断。低速我们可以拔掉输入线，也可以触发中断。
+- 获取转速
+
+![tacho转速](./fig/tacho.png "tacho.png")
+
+- 当pwm波形频率太高，高于或者低于设定的单位时间采样计数值时，触发中断。低速我们可以拔掉输入线，也可以触发中断。
 
 ![tacho中断](./fig/tacho_under.png "tacho_under.png")
+
+- capture功能,脉冲计数，当达到设定值后，会触发中断，此例程中我们并未开放cmd操作设定值，可以在 ' #define CAPTURE_MAX 0x7f ' 进行更改，最高0x7f
+
+```
+$ tacho deinit
+$ tacho probe 12 0
+```
+
+![cap中断](./fig/capture.png "capture.png")
+
+- tacho 一键运行tacho和capture（读取会刷新计数值）
+
+```
+$ tacho auto
+```
 
 ## 3. 如何解决问题
 
@@ -181,3 +209,4 @@ $ tacho getrpm
 
 - v0.1.1  初次合入timer_tacho
 - v0.1.2  解决初始化错误，支持多个tacho计数
+- v0.1.3  解决一些错误，新增一键运行测试例程

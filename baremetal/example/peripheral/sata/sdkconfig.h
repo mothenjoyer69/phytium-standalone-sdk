@@ -52,10 +52,10 @@
 /* CONFIG_USE_SDMMC is not set */
 #define CONFIG_USE_PCIE
 
-/* pcie Configuration */
+/* Pcie Configuration */
 
 #define CONFIG_ENABLE_F_PCIE
-/* end of pcie Configuration */
+/* end of Pcie Configuration */
 /* CONFIG_USE_WDT is not set */
 /* CONFIG_USE_DMA is not set */
 /* CONFIG_USE_NAND is not set */
@@ -141,6 +141,7 @@
 #define CONFIG_USE_TLSF
 /* CONFIG_USE_SPIFFS is not set */
 /* CONFIG_USE_LITTLE_FS is not set */
+/* CONFIG_USE_CHERRY_USB is not set */
 /* end of Third-Party Configuration */
 
 /* PC Console Configuration */

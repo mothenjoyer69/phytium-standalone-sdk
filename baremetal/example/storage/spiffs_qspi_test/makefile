@@ -18,18 +18,12 @@ USER_BOOT_IMAGE      ?= baremetal
 
 # 配置例程中需要的配置
 USR_CONFIGS :=  USE_LETTER_SHELL=y \
-				USE_SPI=y \
-				USE_FSPIM=y \
-				USE_GPIO=y \
-				ENABLE_FGPIO=y \
-				USE_SFUD=y \
-				SFUD_CTRL_FSPIM=y \
-				SFUD_TRANS_MODE_POLL_FIFO=y \
-				USE_SPIFFS=y \
-				SPIFFS_ON_FSPIM_SFUD=y \
-				CONSOLE_PORT="/dev/ttyS4" \
-				UBOOT_HOST_IP="192.168.4.50" \
-				UBOOT_GATEWAY_IP="192.168.4.1"
+				CONFIG_USE_QSPI=y \
+				CONFIG_USE_FQSPI=y \
+				CONFIG_USE_SFUD=y \
+				CONFIG_USE_SPIFFS=y \
+				CONFIG_SPIFFS_ON_FQSPI_SFUD=y
+				
 
 # 指定编译项目使用的makefile
 include $(STANDALONE_SDK_ROOT)/make/build_baremetal.mk
@@ -57,3 +51,5 @@ build_all:
 	make build_d2000_aarch64
 	make build_e2000d_aarch32
 	make build_e2000d_aarch64
+	make build_e2000q_aarch32
+	make build_e2000q_aarch64

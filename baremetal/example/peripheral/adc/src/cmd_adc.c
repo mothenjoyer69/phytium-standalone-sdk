@@ -35,13 +35,12 @@ static void FAdcCmdUsage(void)
 	printf("    adc probe [id]\r\n");
     printf("        -- probe and init adc 'id'\r\n");
     printf("        -- default id=0\r\n");
-    printf("    adc config [channel] [convert_mode] [channel_mode] [convert_interval] \r\n");
-    printf("                [clock_div] [high_threshold] low_threshold\r\n");
-    printf("        -- set adc 'channel', 'convert_mode' and 'div'\r\n");
-    printf("        -- default\r\n");
-    printf("    adc chan-enable [channel] [high_threshold] [low_threshold]\r\n");
-    printf("        -- set adc 'channel', 'threshold' and enable channel\r\n");
-    printf("        -- default\r\n");
+    printf("    adc config [convert_mode] [channel_mode] [convert_interval] [clock_div]\r\n");
+    printf("        -- set adc 'convert_mode' and 'div'\r\n");
+    printf("    adc chan-threshold [channel] [high_threshold] [low_threshold]\r\n");
+    printf("        -- set adc 'channel', 'threshold' \r\n");
+    printf("    adc chan-enable [channel] [state]\r\n");
+    printf("        -- enable or disable channel, state=0: disable, others enable\r\n");
     printf("    adc read [channel] \r\n");
     printf("        -- read adc 'channel' value\r\n");
     printf("    adc start\r\n");
@@ -56,8 +55,9 @@ static void FAdcCmdUsage(void)
     printf("        -- deinit adc intr\r\n");
     printf("    adc deinit\r\n");
     printf("        -- deinit adc\r\n");
+    printf("    adc auto\r\n");
+    printf("        -- automatic test adc\r\n");
 
-    
 }
 
 static int FAdcCmdEntry(int argc, char *argv[])
@@ -71,6 +71,7 @@ static int FAdcCmdEntry(int argc, char *argv[])
     u32 clk_div = 0;
     u16 high_threshold = 0;
     u16 low_threshold = 0;
+    u16 enable = 0;
 
     if (argc < 2)
     {
@@ -92,44 +93,52 @@ static int FAdcCmdEntry(int argc, char *argv[])
     }
     else if (!strcmp(argv[1], "config"))
     {
-        if (argc >= 9)
+        if (argc >= 7)
         {
-            channel = (u32)simple_strtoul(argv[2], NULL, 10);
-            convert_mode = (u8)simple_strtoul(argv[3], NULL, 10);
-            channel_mode = (u8)simple_strtoul(argv[4], NULL, 10); 
-            convert_interval = (u32)simple_strtoul(argv[5], NULL, 10);     
-            clk_div = (u32)simple_strtoul(argv[6], NULL, 10); 
-            high_threshold = (u16)simple_strtoul(argv[7], NULL, 10); 
-            low_threshold = (u16)simple_strtoul(argv[8], NULL, 10);     
+            convert_mode = (u8)simple_strtoul(argv[2], NULL, 10);
+            channel_mode = (u8)simple_strtoul(argv[3], NULL, 10); 
+            convert_interval = (u32)simple_strtoul(argv[4], NULL, 10);     
+            clk_div = (u32)simple_strtoul(argv[5], NULL, 10);   
         }
         else
         {
-            channel = 0;
             convert_mode = 0;
             channel_mode = 0;
             convert_interval = 10;
             clk_div = 8;
-            high_threshold = 0x3ff;
-            low_threshold = 0;
         }
-        ret = FAdcConfigTest(channel, convert_mode, channel_mode,
-                             convert_interval, clk_div, high_threshold, low_threshold);
+        ret = FAdcConfigTest(convert_mode, channel_mode, convert_interval, clk_div);
     }
-    else if (!strcmp(argv[1], "chan-enable"))
+    else if (!strcmp(argv[1], "chan-threshold"))
     {
         if (argc >= 5)
         {
             channel = (u32)simple_strtoul(argv[2], NULL, 10);
             high_threshold = (u16)simple_strtoul(argv[3], NULL, 10); 
-            low_threshold = (u16)simple_strtoul(argv[4], NULL, 10);     
+            low_threshold = (u16)simple_strtoul(argv[4], NULL, 10);
         }
         else
         {
             channel = 0;
-            high_threshold = 0x3ff;
+            high_threshold = 1000;
             low_threshold = 0;
         }
         ret = FAdcChannelThresholdSetTest(channel, high_threshold, low_threshold);
+    }
+    else if (!strcmp(argv[1], "chan-enable"))
+    {
+        if (argc >= 4)
+        {
+            channel = (u32)simple_strtoul(argv[2], NULL, 10);
+            enable = (u16)simple_strtoul(argv[3], NULL, 10); 
+        }
+        else
+        {
+            channel = 0;
+            enable = 1;
+        }
+        boolean state = enable? TRUE: FALSE;
+        FAdcChannelEnableTest(channel, state);
     }
     else if (!strcmp(argv[1], "read"))
     {
@@ -174,6 +183,10 @@ static int FAdcCmdEntry(int argc, char *argv[])
     else if (!strcmp(argv[1], "deinit"))
     {
         FAdcDeinitTest();
+    }
+    else if (!strcmp(argv[1], "auto"))
+    {
+        ret = FAdcAutoTest(0);
     }
     
     return ret;

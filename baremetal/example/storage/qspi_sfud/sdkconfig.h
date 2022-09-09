@@ -3,7 +3,7 @@
 
 /* Project Configuration */
 
-#define CONFIG_TARGET_NAME "e2000d_baremetal_a64"
+#define CONFIG_TARGET_NAME "e2000q_baremetal_a64"
 /* end of Project Configuration */
 
 /* Platform Setting */
@@ -22,8 +22,8 @@
 
 /* CONFIG_TARGET_F2000_4 is not set */
 /* CONFIG_TARGET_D2000 is not set */
-/* CONFIG_TARGET_E2000Q is not set */
-#define CONFIG_TARGET_E2000D
+#define CONFIG_TARGET_E2000Q
+/* CONFIG_TARGET_E2000D is not set */
 /* CONFIG_TARGET_E2000S is not set */
 #define CONFIG_TARGET_E2000
 #define CONFIG_DEFAULT_DEBUG_PRINT_UART1
@@ -38,11 +38,7 @@
 
 /* Qspi Configuration */
 
-/* CONFIG_USE_GD25Q256 is not set */
-/* CONFIG_USE_GD25Q64 is not set */
-/* CONFIG_USE_GD25Q32 is not set */
-#define CONFIG_USE_GD25Q128
-/* CONFIG_USE_S25FS256 is not set */
+#define CONFIG_USE_FQSPI
 /* end of Qspi Configuration */
 #define CONFIG_USE_GIC
 #define CONFIG_ENABLE_GICV3
@@ -149,6 +145,7 @@
 #define CONFIG_USE_TLSF
 /* CONFIG_USE_SPIFFS is not set */
 /* CONFIG_USE_LITTLE_FS is not set */
+/* CONFIG_USE_CHERRY_USB is not set */
 /* end of Third-Party Configuration */
 
 /* PC Console Configuration */

@@ -43,11 +43,7 @@ CONFIG_USE_QSPI=y
 #
 # Qspi Configuration
 #
-CONFIG_USE_GD25Q256=y
-# CONFIG_USE_GD25Q64 is not set
-# CONFIG_USE_GD25Q32 is not set
-# CONFIG_USE_GD25Q128 is not set
-# CONFIG_USE_S25FS256 is not set
+CONFIG_USE_FQSPI=y
 # end of Qspi Configuration
 
 CONFIG_USE_GIC=y
@@ -169,6 +165,7 @@ CONFIG_USE_BACKTRACE=y
 CONFIG_USE_TLSF=y
 # CONFIG_USE_SPIFFS is not set
 # CONFIG_USE_LITTLE_FS is not set
+# CONFIG_USE_CHERRY_USB is not set
 # end of Third-Party Configuration
 
 #

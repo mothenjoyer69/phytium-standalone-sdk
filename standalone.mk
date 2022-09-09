@@ -90,7 +90,7 @@ ifdef CONFIG_ENABLE_MIO
 endif
 
 # qspi
-ifdef CONFIG_USE_QSPI
+ifdef CONFIG_USE_FQSPI
 	SRC_DIR += $(CUR_DIR)/drivers/qspi/fqspi
 	INC_DIR += $(CUR_DIR)/drivers/qspi/fqspi
 endif #CONFIG_USE_NOR_QSPI

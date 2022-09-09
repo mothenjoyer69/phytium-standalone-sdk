@@ -39,7 +39,7 @@
 #### timer
 - FTimerFunctionInit     获取cmd传递进来的最基本参数
 - FTimerCfgInit          对传递的参数以及默认参数进行配置，并启动中断
-- FFTimerStartTest       定时器开始工作，如果是单次计时，则可以传递新的参数并计时，循环模式则仅仅进行启动
+- FTimerStartTest       定时器开始工作，如果是单次计时，则可以传递新的参数并计时，循环模式则仅仅进行启动
 - 在中断中进行回调
 
 #### tacho

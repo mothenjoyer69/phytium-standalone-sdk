@@ -35,8 +35,8 @@
 #define MAX_32_VAL GENMASK(31, 0)
 #define MAX_64_VAL GENMASK_ULL(63, 0)
 
-#define US2TICKS(us) ((TIMER_CLK_FREQ_HZ * (us) / 1000000 ) + 1)
-#define MS2TICKS(ms) (US2TICKS(1000) * (ms))
+#define US2TICKS(us) ((TIMER_CLK_FREQ_HZ * (us) / 1000000ULL ) + 1ULL)
+#define MS2TICKS(ms) (US2TICKS(1000ULL) * (ms))
 
 /************************** Variable Definitions *****************************/
 u64 CntTick = 0;
@@ -196,7 +196,7 @@ FError FTimerFunctionInit(u8 id,boolean timer_mode,u64 times)
     timercfg.id = id;
     timercfg.cyc_cmp = timer_mode;
     CntTick = US2TICKS(times);
-    printf("\n***CntTick:%d.\r\n",CntTick);
+    printf("\n***CntTick:%llu.\r\n",CntTick);
     if (CntTick > 0xffffffff)
     {
         timercfg.bits32 = FALSE;
@@ -215,12 +215,12 @@ FError FTimerFunctionInit(u8 id,boolean timer_mode,u64 times)
 }
 
 /**
- * @name: FFTimerStartTest
+ * @name: FTimerStartTest
  * @msg:  start timer.
  * @param {u64 times,boolean forceLoad}
  * @return {FError} 
  */
-FError FFTimerStartTest(u64 times,boolean forceLoad)
+FError FTimerStartTest(u64 times,boolean forceLoad)
 {
     u32 ret = FTIMER_TACHO_SUCCESS;
 
@@ -258,28 +258,30 @@ FError FFTimerStartTest(u64 times,boolean forceLoad)
         return ret;
     }
 
-    timerflag = 1;      /*changed in interrupt handle function*/
+    timerflag = 0;      /*changed in interrupt handle function*/
     if (timer.config.timer_bits == FTIMER_32_BITS)
     {
-        while (timerflag)
+        for (size_t i = 0; i < 5; i++)
         {
+            /* code */
             printf("cur 32cnt: 0x%x", FTimerGetCurCnt32(&timer));
             fsleep_millisec(500);
             if (timerflag == 5)
             {
-                timerflag = 0;
+                break;
             }
         }
     }
     else
     {
-        while (timerflag)
+        for (size_t i = 0; i < 5; i++)
         {
+            /* code */
             printf("cur 64cnt: 0x%x", FTimerGetCurCnt64(&timer));
             fsleep_millisec(500);
             if (timerflag == 5)
             {
-                timerflag = 0;
+                break;
             }
         }
     }
@@ -288,24 +290,24 @@ FError FFTimerStartTest(u64 times,boolean forceLoad)
 }
 
 /**
- * @name: FFTimerStopTest
+ * @name: FTimerStopTest
  * @msg:  stop timer.
  * @param {void}
  * @return {void} 
  */
-void FFTimerStopTest(void)
+void FTimerStopTest(void)
 {
     FTimerStop(&timer);
     return;
 }
 
 /**
- * @name: FFTimerDeInitTest
+ * @name: FTimerDeInitTest
  * @msg:  deinit timer.
  * @param {void}
  * @return {void} 
  */
-void FFTimerDeInitTest(void)
+void FTimerDeInitTest(void)
 {
     /* disable timer irq */
     TimerDisableIntr(&timer);

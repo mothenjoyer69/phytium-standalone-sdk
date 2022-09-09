@@ -455,3 +455,74 @@ int FSpiffsOpsStatus(void)
     printf("space --> free: %d Bytes, used: %d Bytes, total: %d Bytes\r\n", (total - used), used, total);
     return ret;
 }
+
+int FSpiffsOpsAutoTest(void)
+{
+    int ret = FSPIFFS_OPS_OK;
+
+    const char *file_name = "test.txt";
+    const char write_buf[FSPIFFS_RW_BUF_SIZE] = "hello qspi nor flash spiffs";
+
+    u32 phy_addr = 7 * SZ_1M;
+    u32 phy_size = SZ_1M;
+   
+    ret = FSpiffsOpsInit(phy_addr, phy_size);
+    if (FSPIFFS_PORT_OK != ret)
+    {
+        FSPIFFS_ERROR("initialize spiffs failed");
+        return FSPIFFS_OPS_INIT_FAILED;
+    }
+
+    ret = FSpiffsOpsMount(TRUE);
+    if (FSPIFFS_PORT_OK != ret)
+    {
+        FSPIFFS_ERROR("mount and format spiffs failed");
+        return FSPIFFS_OPS_MOUNT_FAILED;
+    }
+
+    ret = FSpiffsOpsCreateFile(file_name);
+    if (FSPIFFS_PORT_OK != ret)
+    {
+        FSPIFFS_ERROR("spiffs create file failed");
+        return FSPIFFS_OPS_OPEN_FILE_FAILED;
+    }
+
+    ret = FSpiffsOpsWriteFile(file_name, write_buf);
+    if (FSPIFFS_PORT_OK != ret)
+    {
+        FSPIFFS_ERROR("spiffs write file failed");
+        return FSPIFFS_OPS_WRITE_FILE_FAILED;
+    }
+
+    ret = FSpiffsOpsReadFile(file_name);
+    if (FSPIFFS_PORT_OK != ret)
+    {
+        FSPIFFS_ERROR("spiffs read file failed");
+        return FSPIFFS_OPS_READ_FILE_FAILED;
+    }
+
+    ret = strcmp(write_buf, fspiffs_rw_buf);
+    if(ret !=0)
+    {
+        FSPIFFS_ERROR("spiffs Write and Read buf compare failed, ret: 0x%x\r\n", ret);
+        FSPIFFS_ERROR("write string =%s\n", write_buf);
+        FSPIFFS_ERROR("read string =%s\n", fspiffs_rw_buf);
+        return FSPIFFS_OPS_WRITE_FILE_FAILED|FSPIFFS_OPS_READ_FILE_FAILED;
+    }
+    else
+    {
+        printf("\n\nspiffs Write and Read data success!!!!\n\n");
+    }
+
+    ret = FSpiffsOpsRemoveFile(file_name);
+    if (FSPIFFS_PORT_OK != ret)
+    {
+        FSPIFFS_ERROR("spiffs remove file failed");
+        return FSPIFFS_OPS_REMOVE_FILE_FAILED;
+    }
+
+    FSpiffsDeInitialize(&instance);
+    spiffs_inited = FALSE;
+
+    return ret;
+}

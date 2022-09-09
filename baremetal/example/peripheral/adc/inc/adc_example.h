@@ -33,9 +33,9 @@ extern "C"
 #include "ft_error_code.h"
 
 FError FAdcInitTest(u32 adc_id);
-FError FAdcConfigTest(u32 channel, u8 convert_mode, u8 channel_mode,
-                    u32 convert_interval, u32 clk_div, u16 high_threshold, u16 low_threshold);
+FError FAdcConfigTest(u8 convert_mode, u8 channel_mode, u32 convert_interval, u32 clk_div);
 FError FAdcChannelThresholdSetTest(u32 channel, u16 high_threshold, u16 low_threshold);
+void FAdcChannelEnableTest(u32 channel, boolean state);
 FError FAdcReadTest(u32 channel);
 void FAdcStartTest(void);
 void FAdcStopTest(void);
@@ -43,7 +43,7 @@ void FAdcDeinitTest(void);
 void FAdcDebug(u32 channel);
 void FAdcInterruptInitTest(void);
 void FAdcInterruptDeinitTest(void);
-
+FError FAdcAutoTest(u32 adc_id);
 
 #ifdef __cplusplus
 }

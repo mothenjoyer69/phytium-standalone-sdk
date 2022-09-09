@@ -77,11 +77,11 @@ enum
 
 #define FSATA_BUSY			(1 << 7)	/* BSY status bit */
 
-#define FSATA_SECT_SIZE			512
+#define FSATA_SECT_SIZE			512		/* sata sector size */
 
-#define FSATA_BLK_VEN_SIZE		40
-#define FSATA_BLK_PRD_SIZE		20
-#define FSATA_BLK_REV_SIZE		8
+#define FSATA_BLK_VEN_SIZE		40		/* device vendor string size */
+#define FSATA_BLK_PRD_SIZE		20		/* device product number size */
+#define FSATA_BLK_REV_SIZE		8		/* firmware revision size */
 
 #define FSATA_DEV_TYPE_UNKNOWN	0xff	/* not connected */
 #define FSATA_DEV_TYPE_HARDDISK	0x00	/* harddisk */

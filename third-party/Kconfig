@@ -115,3 +115,14 @@ config USE_LITTLE_FS
     if USE_LITTLE_FS
         source "$(STANDALONE_DIR)/third-party/littlefs-2.4.2/Kconfig"
     endif
+
+config USE_CHERRY_USB
+    bool
+    default n
+    prompt "Use CherryUSB"
+    help
+        Include CherryUSB as USB-XHCI Protocol
+
+    if USE_CHERRY_USB
+        source "$(STANDALONE_DIR)/third-party/cherryusb-0.5.1/Kconfig"
+    endif

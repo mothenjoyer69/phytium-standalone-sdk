@@ -1,27 +1,7 @@
 menu "Qspi Configuration"
-    config USE_GD25Q256
+    config USE_FQSPI
         bool
-        prompt "Use GD25Q256"
-        default n
-    
-    config USE_GD25Q64
-        bool
-        prompt "Use GD25Q64"
-        default n
-
-    config USE_GD25Q32
-        bool
-        prompt "Use GD25Q32"
-        default n
-
-    config USE_GD25Q128
-        bool
-        prompt "Use GD25Q128"
-        default n
-
-    config USE_S25FS256
-        bool
-        prompt "Use S25FS256"
-        default n      
+        prompt "Use FQSPI"
+        default n  
     
 endmenu

@@ -222,7 +222,7 @@ err_handle:
     return ret;
 }
 
-int FatfsSataReadFile(const char *file_name, size_t len)
+int FatfsSataReadFile(const char *file_name, size_t len, char *read_str)
 {
     FASSERT(file_name);
     FRESULT res;
@@ -238,37 +238,91 @@ int FatfsSataReadFile(const char *file_name, size_t len)
     if (len > sizeof(buff))
     {
         FSATA_ERROR("length %d is not support", len);
-        return -3;
+        return -2;
     }
 
     res = f_open(&file_handler, file_name, FA_READ);
     if (res != FR_OK)
     {
         FSATA_ERROR("open file %s failed !!!", file_name);
-        return -1;
+        return -3;
     }
 
     res = f_lseek(&file_handler, 0);
     if (res != FR_OK)
     {
         FSATA_ERROR("seek to file begin failed !!!");
-        return -2;
+        return -4;
     }    
 
-    memset(buff, 0, sizeof(buff));
-    res = f_read(&file_handler, buff, len, &fnum);
+    memset(read_str, 0, sizeof(read_str));
+    res = f_read(&file_handler, read_str, len, &fnum);
     if (res != FR_OK)
     {
         FSATA_ERROR("read file %s failed !!!", file_name);
-        return -3;
+        return -5;
     }
     else
     {
         FSATA_INFO("read file %p success", &file_handler);
-        FtDumpHexByte(buff, fnum);
+        FtDumpHexByte(read_str, fnum);
     }
 
     return 0;    
+}
+
+static int FatfsSataAutoTest(void)
+{
+#define WRITE_READ_LEN 32
+    int ret = 0;
+    const char file_name[32] = "hello.txt";
+    const char write_buf[WRITE_READ_LEN] = "write string to hello.txt.";
+    char read_buf[WRITE_READ_LEN] = {0};
+    const char *mount_point = "0:/";
+    u32 offset = 0;
+
+    /* fatfs mount and format */
+    printf("fatfs mount and format.\n");
+    ret = FatfsSataSetup(mount_point);
+    if (ret != 0)
+    {
+        FSATA_ERROR("FatfsSataSetup fail %d", ret);
+        return -1;
+    }
+
+    /* fatfs create and write file */
+    printf("create file %s \r\n", file_name);
+    ret = FatfsSataWriteFile(file_name, write_buf, TRUE, offset);
+    if (ret != 0)
+    {
+        FSATA_ERROR("Fatfs create and write fail %d", ret);
+        return -2;
+    }
+    printf("write %s at 0x%x with '%s'\r\n", file_name, offset, write_buf);
+
+    /* fatfs read file */
+    printf("read %s by %d bytes\r\n", file_name, WRITE_READ_LEN);
+    ret = FatfsSataReadFile(file_name, WRITE_READ_LEN, read_buf);
+    if (ret != 0)
+    {
+        FSATA_ERROR("Fatfs read fail %d", ret);
+        return -3;
+    }
+
+    ret = strcmp(write_buf, read_buf);
+    if(ret !=0)
+    {
+        FSATA_ERROR("Fatfs Write and Read failed, ret: 0x%x\r\n", ret);
+        FSATA_ERROR("write string =%s\n", write_buf);
+        FSATA_ERROR("read string =%s\n", read_buf);
+        return -4;
+    }
+    else
+    {
+        printf("FSata Write and Read file %s success!!!!\n", file_name);
+    }
+
+    return ret;
 }
 
 static void FatfsSataUsage()
@@ -286,6 +340,8 @@ static void FatfsSataUsage()
     printf("        -- write 'file_name' with 'string' begin at 'offset'\r\n"); 
     printf("    fatfs_sata list\r\n");
     printf("        -- list all files of fatfs in sata\r\n"); 
+    printf("    fatfs_sata auto\r\n");
+    printf("        -- auto test read and write of fatfs in sata\r\n"); 
 }
 
 static int FatfsSataCmdEntry(int argc, char *argv[])
@@ -343,9 +399,8 @@ static int FatfsSataCmdEntry(int argc, char *argv[])
             file_name = "test.txt";
             read_len = 32;
         }
-
         printf("read %s by %d bytes\r\n", file_name, read_len);
-        ret = FatfsSataReadFile(file_name, read_len);
+        ret = FatfsSataReadFile(file_name, read_len, buff);
     }
     else if (!strcmp(argv[1], "write")) 
     {
@@ -364,6 +419,10 @@ static int FatfsSataCmdEntry(int argc, char *argv[])
 
         printf("write %s at 0x%x with '%s'\r\n", file_name, offset, string);
         ret = FatfsSataWriteFile(file_name, string, FALSE, offset);
+    }
+    else if (!strcmp(argv[1], "auto"))
+    {
+        ret = FatfsSataAutoTest();
     }
 
     return ret;

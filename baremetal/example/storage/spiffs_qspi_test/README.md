@@ -20,9 +20,9 @@
 - 3. 支持的 Flash 容量不能超过 128 MB
 - 4. 不支持坏块检测和坏块处理
 
-本例程通过 SPIFFS 测试了 SPI Nor-flash文件系统的基本功能，如文件系统格式化，文件的创建、读写、删除和枚举等，例程在FT2000/4上测试通过，使用的Nor Flash介质型号是GD25Q256，容量为32MB。
+本例程通过 SPIFFS 测试了 SPI Nor-flash文件系统的基本功能，如文件系统格式化，文件的创建、读写、删除和枚举等，例程在FT2000/4上测试通过，使用的Nor Flash介质型号是GD25Q256，容量为32MB
 
-需要特别注意norflash型号的选择。
+需要特别注意norflash型号的选择，其容量应该不小于8MB
 
 ## 2. 如何使用例程
 
@@ -152,6 +152,16 @@ spiffs ls
 spiffs remove "4.bin"
 spiffs ls
 ```
+
+#### 2.4.3 SPIFFS自动测试读写文件
+
+- 依次进行初始化SPIFFS，格式化，创建文件，写文件，读文件操作
+```
+spiffs auto
+```
+
+![auto](./figs/auto.png)
+
 
 ## 3. 如何解决问题
 

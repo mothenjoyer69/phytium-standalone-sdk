@@ -42,7 +42,6 @@
 #include "cpu_info.h"
 
 #define PCI_CLASS_STORAGE_SATA_AHCI	0x010601
-#define SATA_PORT_MAX_NUM	4
 #define SATA_HOST_MAX_NUM   16
 
 #define FSATA_BLOCK_SIZE    512
@@ -74,7 +73,7 @@ static void PCieIntxInit(FPcie* instance_p)
 {
     u32 cpu_id;
     GetCpuId(&cpu_id);
-    FSATA_DEBUG("cpu_id is cpu_id %d",cpu_id);
+    FSATA_DEBUG("cpu_id is %d",cpu_id);
     InterruptSetTargetCpus(FT_PCI_INTA_IRQ_NUM, cpu_id);
     InterruptSetTargetCpus(FT_PCI_INTB_IRQ_NUM, cpu_id);
     InterruptSetTargetCpus(FT_PCI_INTC_IRQ_NUM, cpu_id);
@@ -95,7 +94,7 @@ static void PCieIntxInit(FPcie* instance_p)
     InterruptUmask(FT_PCI_INTD_IRQ_NUM);
 }
 
-static void FPcieInit()
+static void FPcieInit(void)
 {	
     /* 第一步初始化pcie_obj这个实例，初始化mem，io资源成员 */
     FPcieCfgInitialize(&pcie_obj, FPcieLookupConfig(FT_PCIE0_ID));
@@ -103,28 +102,23 @@ static void FPcieInit()
 	FSATA_DEBUG("	PCI:\n");
 	FSATA_DEBUG("	B:D:F			VID:PID			parent_BDF			class_code\n");
     FPcieScanBus(&pcie_obj, 0, 0xffffffff);
-	PCieIntxInit(&pcie_obj);	//注册pcie intx中断处理函数
+	PCieIntxInit(&pcie_obj);	/*注册pcie intx中断处理函数*/
 }
 
-static uintptr_t SataPcieIrqInstall(FSataCtrl* ahci_ctl, u32 bdf)
+static FError SataPcieIrqInstall(FSataCtrl* ahci_ctl, u32 bdf)
 {
-	int ret = FT_SUCCESS;
+	FError ret = FT_SUCCESS;
 	
 	/* 初始化sata 控制器对应的中断处理函数*/
-	FPcieIntxFun	intx_fun;
+	FPcieIntxFun intx_fun;
     intx_fun.IntxCallBack = FSataPcieIrqHandler;
 	intx_fun.args = ahci_ctl;
 	intx_fun.bdf = bdf;
 	
 	/*将bdf的interrupt pin和interrupt line进行初始化，并将intx_fun写入到pcie_obj成员中，初始化pcie_obj*/
     ret = FPcieIntxRegiterIrqHandler(&pcie_obj, bdf, &intx_fun);
-    
-    if(ret != FT_SUCCESS)
-    {
-        return 0;
-    }
 
-	return 0;
+	return ret;
 }
 
 static void FSataDhrsIrq(void *args)
@@ -151,18 +145,18 @@ static void FSataConnectIrq(void *args)
     /* connnect irq handler */
 }
 
-static void FSataIrqInit(FSataCtrl* instance_s)
+static void FSataIrqInit(FSataCtrl* instance_p)
 {
-    FSataSetHandler(instance_s, FSATA_PORT_IRQ_CONNECT, FSataConnectIrq, NULL);
-    FSataSetHandler(instance_s, FSATA_PORT_IRQ_SDB_FIS, FSataSdbIrq, instance_s);
-    FSataSetHandler(instance_s, FSATA_PORT_IRQ_D2H_REG_FIS, FSataDhrsIrq, instance_s);
-    FSataSetHandler(instance_s, FSATA_PORT_IRQ_PIOS_FIS, FSataPssIrq, NULL);
-    FSataIrqEnable(instance_s, FSATA_PORT_IRQ_FREEZE);
+    FSataSetHandler(instance_p, FSATA_PORT_IRQ_CONNECT, FSataConnectIrq, NULL);
+    FSataSetHandler(instance_p, FSATA_PORT_IRQ_SDB_FIS, FSataSdbIrq, instance_p);
+    FSataSetHandler(instance_p, FSATA_PORT_IRQ_D2H_REG_FIS, FSataDhrsIrq, instance_p);
+    FSataSetHandler(instance_p, FSATA_PORT_IRQ_PIOS_FIS, FSataPssIrq, NULL);
+    FSataIrqEnable(instance_p, FSATA_PORT_IRQ_FREEZE);
 
-    FSataConfig *config = &(instance_s->config);
+    FSataConfig *config = &(instance_p->config);
     InterruptSetPriority(config->irq_num, 0);
     /*InterruptInstall，注册中断编号，中断响应函数，及中断响应函数的参数*/
-    InterruptInstall(config->irq_num, (IrqHandler)FSataIrqHandler, instance_s, config->instance_name);
+    InterruptInstall(config->irq_num, (IrqHandler)FSataIrqHandler, instance_p, config->instance_name);
     InterruptUmask(config->irq_num);
 }
 
@@ -213,7 +207,6 @@ static int FSataInit(void)
 	u32 class;
 	u16 pci_command;
 	const u32 class_code = PCI_CLASS_STORAGE_SATA_AHCI;
-	u8	port_num_max = SATA_PORT_MAX_NUM;
 	uintptr bar_addr = 0;
 	u16 vid, did;
     u8 id = 0;
@@ -321,8 +314,6 @@ static int FSataInit(void)
 
 		}
 
-		FSATA_DEBUG("i= %d, j=%d, irq=%d", i, j, instance_p->config.irq_num);
-
 	    FSataIrqInit(instance_p);
 	}
 	
@@ -331,7 +322,7 @@ static int FSataInit(void)
     return 0;
 }
 
-static int FSataRead(u32 blk, u32 blk_num, u8 port, u8 ahci_host)
+static int FSataRead(u8 ahci_host, u8 port, u32 blk, u32 blk_num)
 {
     int ret;
 
@@ -559,6 +550,126 @@ static int FSataFPDmaWrite(u8 ahci_host, u8 port, u32 blk, int blk_num, char *st
     return ret;
 }
 
+static int FPcieSataAutoTest(void)
+{
+	int ret = 0;
+
+    u8 ahci_host = 0;
+    u8 port = 0;
+    u32 start_blk = 30;
+    u16 blk_num = 1;
+
+    char write_buf[FSATA_BLOCK_SIZE] = "write something to block 30  !!";
+    char read_buf[FSATA_BLOCK_SIZE] = {0};
+
+    FPcieInit();
+    ret = FSataInit();
+    if(ret !=0)
+    {
+        FSATA_ERROR("FSataInit failed, ret: 0x%x\r\n", ret);
+        return -1;
+    }
+
+    /* write 1 string to block 30 */
+    printf("write string to host 0 port 0 block 30 , string=%s\n", write_buf);
+    ret = FSataReadWrite(&(sata_device[ahci_host]), port, start_blk, blk_num, write_buf, 1);
+    if(ret !=0)
+    {
+        FSATA_ERROR("FSataWrite 1 blk failed, ret: 0x%x\r\n", ret);
+        return -2;
+    }
+
+    /* wait until write is finish */
+    do
+    {
+        fsleep_millisec(20);
+    } while (!sata_device[ahci_host].dhrs_flag);
+
+    sata_device[ahci_host].dhrs_flag = 0;
+
+    /* read 1 string from block 30 */
+    printf("read string from host 0 port 0 block 30 \n");
+    memset(read_buf, 0, sizeof(read_buf));
+    ret = FSataReadWrite(&(sata_device[ahci_host]), port, start_blk, blk_num, read_buf, 0);
+    if(ret !=0)
+    {
+        FSATA_ERROR("FSataRead 1 blk failed, ret: 0x%x\r\n", ret);
+        return -3;
+    }
+    /* wait until read is finish */
+    do
+    {
+        fsleep_millisec(20);
+    } while (!sata_device[ahci_host].dhrs_flag);
+
+    sata_device[ahci_host].dhrs_flag = 0;
+
+    ret = strcmp(write_buf, read_buf);
+    if(ret !=0)
+    {
+        FSATA_ERROR("FSata Write and Read 1 blk failed, ret: 0x%x\r\n", ret);
+        FSATA_ERROR("write string =%s\n", write_buf);
+        FSATA_ERROR("read string =%s\n", read_buf);
+        return -4;
+    }
+    else
+    {
+        printf("FSata Write and Read data in host 0 port 0 block 30  success!!!!\n\n");
+    }
+
+    char dma_write_buf[FSATA_BLOCK_SIZE] = "dma write something to block 30 !!";
+    char dma_read_buf[FSATA_BLOCK_SIZE] = {0};
+    /* dma write 1 string to block 30 */
+    printf("dma write string to host 0 port 0 block 30 , string=%s\n", dma_write_buf);
+    ret = FSataFPDmaReadWrite(&(sata_device[ahci_host]), port, start_blk, blk_num, dma_write_buf, 1);
+    if(ret !=0)
+    {
+        FSATA_ERROR("FSataFPDmaReadWrite write 1 blk failed, ret: 0x%x\r\n", ret);
+        return -5;
+    }
+
+    /* wait until fpdma write is finish */
+    do
+    {
+        fsleep_millisec(20);
+    } while (!sata_device[ahci_host].sdb_flag);
+
+    sata_device[ahci_host].sdb_flag = 0;
+
+    /* dma read 1 string from block 30 */
+    printf("dma read string from host 0 port 0 block 30 \n");
+    memset(dma_read_buf, 0, sizeof(dma_read_buf));
+    ret = FSataFPDmaReadWrite(&(sata_device[ahci_host]), port, start_blk, blk_num, dma_read_buf, 0);
+    if (ret != 0)
+    {
+        FSATA_ERROR("FSataFPDmaReadWrite read 1 blk failed, ret: 0x%x\r\n", ret);
+        return -6;
+    }
+
+    /* wait until fpdma read is finish */
+    do
+    {
+        fsleep_millisec(20);
+    } while (!sata_device[ahci_host].sdb_flag);
+
+    sata_device[ahci_host].sdb_flag = 0;
+
+    ret = strcmp(dma_write_buf, dma_read_buf);
+    if(ret !=0)
+    {
+        FSATA_ERROR("FSata Dma Write and Read 1 blk failed, ret: 0x%x\r\n", ret);
+        FSATA_ERROR("dma write string =%s\n", dma_write_buf);
+        FSATA_ERROR("dma read string =%s\n", dma_read_buf);
+        return -7;
+    }
+    else
+    {
+        printf("FSata Dma Write and Read data in host 0 port 0 block 30  success!!!!\n");
+    }
+
+    return 0;
+}
+
 static void FSataUsage()
 {
 	printf("usage:\r\n");
@@ -576,20 +687,15 @@ static void FSataUsage()
     printf("        -- print host register status\r\n");
     printf("    psata port [ahci_host] [port] [offset]\r\n");
     printf("        -- print port x register status\r\n");
-	
-	printf("    psata clear [ahci_host] [port]\r\n");
-    printf("        -- port_mmio FSATA_PORT_CMD clear 1\r\n");
-    printf("    psata set [ahci_host] [port]\r\n");
-    printf("        -- port_mmio FSATA_PORT_CMD write 1 \r\n");
+    printf("    psata auto\r\n");
+    printf("        -- auto test pcie host 0, port 0 \r\n");
 
 }
 
 static int FSataCmdEntry(int argc, char *argv[])
 {
     u32 err = FSATA_SUCCESS;
-	u32 blk, cnt, align;
-	void *addr;
-    char *str;
+	u32 blk, cnt;
     int ret = 0;
 	u8 ahci_host = 0;
     u8 port = 0;
@@ -618,7 +724,7 @@ static int FSataCmdEntry(int argc, char *argv[])
         port = simple_strtoul(argv[3], NULL, 16);
         blk = simple_strtoul(argv[4], NULL, 16);
         cnt = simple_strtoul(argv[5], NULL, 16);
-        ret = FSataRead(blk, cnt, port, ahci_host);
+        ret = FSataRead(ahci_host, port, blk, cnt);
         
     }
     else if (!strcmp(argv[1], "write"))
@@ -685,52 +791,9 @@ static int FSataCmdEntry(int argc, char *argv[])
         cnt = simple_strtoul(argv[5], NULL, 16);
         ret = FSataFPDmaWrite(ahci_host, port, blk, cnt, &argv[6], argc - 6);
     }
-    else if (!strcmp(argv[1], "clear"))
+    else if(!strcmp(argv[1], "auto"))
     {
-        if(argc < 4)
-        {
-            FSataUsage();
-            return -1;
-        }
-		ahci_host = simple_strtoul(argv[2], NULL, 16);
-        port = simple_strtoul(argv[3], NULL, 16);
-
-		if( ahci_host >= sata_host_count)
-		{
-			FSATA_ERROR("ahci_host number is bigger than sata_host_count");
-	        return -5;
-		}
-		if (!(sata_device[ahci_host].link_port_map & (1 << port)))
-		{
-			FSATA_ERROR("port number is out of link_port_map");
-	        return -5;
-		}
-		
-        uintptr port_mmio = sata_device[ahci_host].port[port].port_mmio;
-        FtClearBit32(port_mmio + FSATA_PORT_CMD, 1);
-    }
-    else if (!strcmp(argv[1], "set"))
-    {
-        if(argc < 4)
-        {
-            FSataUsage();
-            return -1;
-        }
-		ahci_host = simple_strtoul(argv[2], NULL, 16);
-        port = simple_strtoul(argv[3], NULL, 16);
-
-		if( ahci_host >= sata_host_count)
-		{
-			FSATA_ERROR("ahci_host number is bigger than sata_host_count");
-	        return -5;
-		}
-		if (!(sata_device[ahci_host].link_port_map & (1 << port)))
-		{
-			FSATA_ERROR("port number is out of link_port_map");
-	        return -5;
-		}
-        uintptr port_mmio = sata_device[ahci_host].port[port].port_mmio;
-        FtSetBit32(port_mmio + FSATA_PORT_CMD, 1);
+        ret = FPcieSataAutoTest();
     }
 
     return ret;

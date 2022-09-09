@@ -256,3 +256,28 @@ ifdef CONFIG_LITTLE_FS_DRY_RUN
 endif #CONFIG_LITTLE_FS_DRY_RUN
 
 endif #CONFIG_USE_LITTLE_FS
+
+ifdef CONFIG_USE_CHERRY_USB
+	INC_DIR += $(THIRDP_CUR_DIR)/cherryusb-0.5.1/core \
+			   $(THIRDP_CUR_DIR)/cherryusb-0.5.1/core/hc \
+			   $(THIRDP_CUR_DIR)/cherryusb-0.5.1/common \
+			   $(THIRDP_CUR_DIR)/cherryusb-0.5.1/common/hc \
+			   $(THIRDP_CUR_DIR)/cherryusb-0.5.1/osal
+			   
+	SRC_DIR += $(THIRDP_CUR_DIR)/cherryusb-0.5.1/core \
+			   $(THIRDP_CUR_DIR)/cherryusb-0.5.1/core/hc \
+			   $(THIRDP_CUR_DIR)/cherryusb-0.5.1/common \
+			   $(THIRDP_CUR_DIR)/cherryusb-0.5.1/common/hc \
+			   $(THIRDP_CUR_DIR)/cherryusb-0.5.1/osal
+
+	INC_DIR += $(THIRDP_CUR_DIR)/cherryusb-0.5.1/class/hub \
+			   $(THIRDP_CUR_DIR)/cherryusb-0.5.1/class/hub/hc
+
+	SRC_DIR += $(THIRDP_CUR_DIR)/cherryusb-0.5.1/class/hub \
+			   $(THIRDP_CUR_DIR)/cherryusb-0.5.1/class/hub/hc
+
+	ifdef CONFIG_CHERRY_USB_PORT_XHCI
+		INC_DIR += $(THIRDP_CUR_DIR)/cherryusb-0.5.1/port/xhci
+		SRC_DIR += $(THIRDP_CUR_DIR)/cherryusb-0.5.1/port/xhci
+	endif
+endif #CONFIG_USE_CHERRY_USB

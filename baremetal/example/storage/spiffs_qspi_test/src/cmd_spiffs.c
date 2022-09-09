@@ -68,6 +68,8 @@ static void SpiffsCmdUsage()
     printf("        -- list all files in 'path name'\r\n");
     printf("    spiffs remove <file name prefix>\r\n");
     printf("        -- remove all files match 'file name prefix'\r\n");
+    printf("    spiffs auto\r\n");
+    printf("        -- auto test spiffs in qspi flash\r\n");
 }
 
 static int SpiffsCmdEntry(int argc, char *argv[])
@@ -82,7 +84,7 @@ static int SpiffsCmdEntry(int argc, char *argv[])
 
     if (!strcmp(argv[1], "init"))
     {
-        u32 phy_addr = SZ_8M;
+        u32 phy_addr = 7 * SZ_1M;
         u32 phy_size = SZ_1M;
         if (argc >= 3)
         {
@@ -132,7 +134,7 @@ static int SpiffsCmdEntry(int argc, char *argv[])
     else if (!strcmp(argv[1], "write"))
     {
         const char *file_name = "test.txt";
-        const char *str = "hello spi nor flash file system";
+        const char *str = "hello qspi nor flash spiffs";
 
         if (argc >= 3)
         {
@@ -170,6 +172,10 @@ static int SpiffsCmdEntry(int argc, char *argv[])
 
         const char *file_prefix = argv[2];
         ret = FSpiffsOpsRemoveFile(file_prefix);
+    }
+    else if (!strcmp(argv[1], "auto"))
+    {
+        FSpiffsOpsAutoTest();
     }
 
     return ret;

@@ -39,6 +39,7 @@
 #define TACHO_MAX   10000
 #define TACHO_MIN   10
 #define TACHO_PERIOD 1000000 /* 1000000/50000000 = 0.02s  20ms ticks period at 50Mhz pclk*/
+#define CAPTURE_MAX 0x7f
 
 static FTimerTachoCtrl tacho;
 static TachoTestConfigs tachocfg;
@@ -58,7 +59,10 @@ static void TachOverIntrHandler(void *param)
 static void CapIntrHandler(void *param)
 {
     FTimerTachoCtrl *instance_p = (FTimerTachoCtrl *)param;
-    printf("TachCapt intr,tacho id: %d", instance_p->config.id);
+    u32 irqID = TIMER_TACHO_IRQ_ID(instance_p->config.id);
+    InterruptMask(irqID);
+    printf("TachCapt intr,tacho id: %d\r\n", instance_p->config.id);
+    InterruptUmask(irqID);
 }
 
 static void TachUnderIntrHandler(void *param)
@@ -141,6 +145,7 @@ static FError FTachoCfgInit(const TachoTestConfigs *tachocfg_p)
     else
     {
         pconfig->work_mode = FTIMER_WORK_MODE_CAPTURE;
+        pconfig->captue_cnt = tachocfg.captue_cnt;/* 边沿检测计数默认值 */
         FTimerRegisterEvtCallback(&tacho, FTACHO_EVENT_CAPTURE, CapIntrHandler);
     }
 
@@ -190,8 +195,9 @@ FError FTachoFunctionInit(u8 id,boolean tacho_mode)
     tachocfg.id = id;
     tachocfg.edge_mode = FTACHO_RISING_EDGE;/* Not open operation interface for cmd */
     tachocfg.jitter_level = FTACHO_JITTER_LEVEL0;/* Not open operation interface for cmd */
-    tachocfg.bits32 = FTIMER_32_BITS;/* Use capture mode, Not open operation interface for cmd.*/
-    tachocfg.restart_mode = FTIMER_RESTART;/* Use capture mode, Not open operation interface for cmd.*/
+    tachocfg.bits32 = FTIMER_32_BITS;/* Not open operation interface for cmd.*/
+    tachocfg.restart_mode = FTIMER_RESTART;/* Not open operation interface for cmd.*/
+    tachocfg.captue_cnt = CAPTURE_MAX;/* Not open operation interface for cmd.*/
     tachocfg.plus_num = TACHO_PERIOD;
     if (tacho_mode)
     {
@@ -244,9 +250,9 @@ FError FTachoGetRPM(void)
 
 void FTachoPrintCaptureCnt(void)
 {
-    u32 cnt;
+    u32 cnt=0;
     cnt = FTachoGetCaptureCnt(&tacho);
-    printf("****Get CaptureCnt is :%d./r/n",cnt);
+    printf("****Get CaptureCnt is :%d.\r\n",cnt);
 }
 
 void FTachoDeinitTest(void)

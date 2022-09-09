@@ -138,6 +138,7 @@
 #define CONFIG_USE_TLSF
 /* CONFIG_USE_SPIFFS is not set */
 /* CONFIG_USE_LITTLE_FS is not set */
+/* CONFIG_USE_CHERRY_USB is not set */
 /* end of Third-Party Configuration */
 
 /* PC Console Configuration */

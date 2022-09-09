@@ -516,6 +516,21 @@ typedef enum
 
     FADC_INSTANCE_NUM
 } FAdcInstance;
+
+typedef enum
+{
+    FADC_CHANNEL_0 = 0,
+    FADC_CHANNEL_1 = 1,
+    FADC_CHANNEL_2,
+    FADC_CHANNEL_3,
+    FADC_CHANNEL_4,
+    FADC_CHANNEL_5,
+    FADC_CHANNEL_6,
+    FADC_CHANNEL_7,
+
+    FADC_CHANNEL_NUM
+} FAdcChannel;
+
 #endif
 
 #define FADC0_CONTROL_BASE 0x2807B000U

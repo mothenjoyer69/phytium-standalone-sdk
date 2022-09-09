@@ -79,17 +79,10 @@ static int I2cSlaveCmdEntry(int argc, char *argv[])
             id_slave = (u8)simple_strtoul(argv[3], NULL, 10);
             address = (u8)simple_strtoul(argv[4], NULL, 16);
             speed_rate = (u32)simple_strtoul(argv[5], NULL, 16);
-#if defined(CONFIG_TARGET_E2000S) || defined(CONFIG_TARGET_E2000D)
-            if (id_slave > MIO_INSTANCE_NUM)
-            {
-                id_slave = MIO_INSTANCE_NUM;
-            }
-#elif defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_F2000_4)
             if (id_slave > I2C_INSTANCE_NUM)
             {
                 id_slave = I2C_INSTANCE_2;
             }
-#endif
             if ( speed_rate < 400000 )
             {
                 speed_rate = FI2C_SPEED_STANDARD_RATE;
@@ -123,17 +116,10 @@ static int I2cSlaveCmdEntry(int argc, char *argv[])
             return -1;
         }
         id_master = (u8)simple_strtoul(argv[2], NULL, 10);
-#if defined(CONFIG_TARGET_E2000S) || defined(CONFIG_TARGET_E2000D)
-        if (id_master > MIO_INSTANCE_NUM)
-        {
-            id_master = MIO_INSTANCE_NUM;
-        }
-#elif defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_F2000_4)
         if (id_master > I2C_INSTANCE_NUM)
         {
             id_master = I2C_INSTANCE_2;
         }
-#endif
         if (id_master == id_slave)
         {
             printf(" master id and slave id must be different.\r\n ");

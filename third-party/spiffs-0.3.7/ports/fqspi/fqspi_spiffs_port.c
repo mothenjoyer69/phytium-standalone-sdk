@@ -31,7 +31,7 @@
 #include "fqspi_spiffs_port.h"
 
 /************************** Constant Definitions *****************************/
-#define FSPIFFS_FLASH_START_ADDR		SZ_4M
+#define FSPIFFS_FLASH_START_ADDR		(7 * SZ_1M)
 #define FSPIFFS_FLASH_SIZE				SZ_1M	
 /**************************** Type Definitions *******************************/
 

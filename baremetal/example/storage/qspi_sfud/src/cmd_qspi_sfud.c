@@ -37,7 +37,7 @@ static void FQspiSfudCmdUsage(void)
 {
 	printf("usage:\r\n");
 	printf("    sf probe\r\n");
-    printf("        -- probe and init QSPI flash\r\n");
+    printf("        -- probe and init qspi flash\r\n");
     printf("    sf read addr size\r\n");
     printf("        -- read 'size' bytes starting at 'addr'\r\n");
     printf("    sf write addr str\r\n");
@@ -48,6 +48,8 @@ static void FQspiSfudCmdUsage(void)
     printf("        -- read or write '1:volatile|0:non-volatile' 'status'\r\n");
     printf("    sf bench\r\n");
     printf("        -- full chip benchmark. DANGER: It will erase full chip!\r\n");
+    printf("    sf auto\r\n");
+    printf("        -- auto test sfud in qspi flash\r\n");
 }
 
 static int FQspiSfudCmdEntry(int argc, char *argv[])
@@ -147,7 +149,10 @@ static int FQspiSfudCmdEntry(int argc, char *argv[])
         /* full chip benchmark test */
         ret = FQspiSfudBench();
     }
-
+    else if (!strcmp(argv[1], "auto"))
+    {
+        ret = FQspiSfudAutoTest();
+    }
     return ret;
 }
 

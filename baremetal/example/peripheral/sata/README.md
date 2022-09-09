@@ -1,4 +1,3 @@
-
 # SATA读写测试
 
 ## 1. 例程介绍
@@ -22,8 +21,10 @@ AHCI详细定义一个存储器架构规范给予硬件制造商，规范如何�
 
 本例程在FT2000_4/D2000/E2000D平台测试通过，您可以参考以下方法配置本例程所需要的硬件和软件环境，
 - FT2000_4/D2000/E2000D开发板
-- 由于平台无Sata接口，使用Marvell 88SE9215芯片通过PCIE接口转接Sata，外接Sata硬盘
+- 由于FT2000_4/D2000平台无Sata接口，使用Marvell 88SE9215芯片通过PCIE接口转接Sata，外接Sata硬盘
 - 将转接板插入J7的PCIE插槽，接入sata硬盘至转接板的CN2(也就是port 1)
+- E2000D平台有Sata接口，可直接使用
+- 本例程以FT2000_4通过PCIE接口转接Sata为例
 
 ![hardware](./fig/hardware.png)
 
@@ -58,7 +59,7 @@ AHCI详细定义一个存储器架构规范给予硬件制造商，规范如何�
 
 ><font size="1">描述构建、烧录下载镜像的过程，列出相关的命令</font><br />
 
-- 选择目标平台和例程需要的配置
+- 选择目标平台和例程需要的配置，以FT2000_4为例
 ```
 make load_ft2004_aarch32
 ```
@@ -163,9 +164,20 @@ $ psata dmar 0 0 10 2
 
 ![dma_read_write_2_1](./fig/dma_read_write_2.png)
 
+### 2.4.5 sata的自动读写
+
+- 初始化sata，读写sata的第30个block
+```
+$ psata auto
+```
+
+![auto](./fig/auto.png)
+
 ## 3. 如何解决问题
 
 ><font size="1">主要记录使用例程中可能会遇到的问题，给出相应的解决方案</font><br />
+
+- 如果使用E2000D开发板，可以使用sata控制器，则使用fsata命令即可
 
 ## 4. 修改历史记录
 

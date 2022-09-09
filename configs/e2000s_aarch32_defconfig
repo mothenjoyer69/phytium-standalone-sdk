@@ -14,9 +14,7 @@ CONFIG_TARGET_NAME="e2000s_baremetal_a32"
 #
 CONFIG_TARGET_ARMV8_AARCH32=y
 # CONFIG_TARGET_ARMV8_AARCH64 is not set
-# CONFIG_TARGET_ARMV7 is not set
 CONFIG_USE_CACHE=y
-# CONFIG_USE_L3CACHE is not set
 CONFIG_USE_MMU=y
 # CONFIG_USE_SYS_TICK is not set
 CONFIG_USE_AARCH64_L1_TO_AARCH32=y
@@ -30,6 +28,10 @@ CONFIG_USE_AARCH64_L1_TO_AARCH32=y
 # CONFIG_TARGET_E2000Q is not set
 # CONFIG_TARGET_E2000D is not set
 CONFIG_TARGET_E2000S=y
+CONFIG_TARGET_E2000=y
+CONFIG_DEFAULT_DEBUG_PRINT_UART1=y
+# CONFIG_DEFAULT_DEBUG_PRINT_UART0 is not set
+# CONFIG_DEFAULT_DEBUG_PRINT_UART2 is not set
 # end of Board Configuration
 
 #
@@ -45,6 +47,7 @@ CONFIG_ENABLE_GICV3=y
 # CONFIG_USE_CAN is not set
 # CONFIG_USE_I2C is not set
 # CONFIG_USE_TIMER is not set
+# CONFIG_USE_MIO is not set
 # CONFIG_USE_SDMMC is not set
 # CONFIG_USE_PCIE is not set
 # CONFIG_USE_WDT is not set
@@ -53,7 +56,9 @@ CONFIG_ENABLE_GICV3=y
 # CONFIG_USE_RTC is not set
 # CONFIG_USE_SATA is not set
 # CONFIG_USE_USB is not set
-# CONFIG_USE_IOPAD is not set
+# CONFIG_USE_ADC is not set
+# CONFIG_USE_PWM is not set
+# CONFIG_USE_IPC is not set
 # end of Components Configuration
 # end of Platform Setting
 
@@ -66,6 +71,11 @@ CONFIG_ENABLE_GICV3=y
 # CONFIG_LOG_WARN is not set
 CONFIG_LOG_ERROR=y
 # CONFIG_LOG_NONE is not set
+CONFIG_USE_DEFAULT_INTERRUPT_CONFIG=y
+CONFIG_INTERRUPT_ROLE_MASTER=y
+# CONFIG_INTERRUPT_ROLE_SLAVE is not set
+# CONFIG_LOG_EXTRA_INFO is not set
+# CONFIG_BOOTUP_DEBUG_PRINTS is not set
 
 #
 # Linker Options
@@ -97,9 +107,10 @@ CONFIG_UNDEF_STACK_SIZE=0x1000
 #
 CONFIG_GCC_OPTIMIZE_LEVEL=0
 # CONFIG_USE_EXT_COMPILER is not set
+# CONFIG_USE_KLIN_SYS is not set
 # end of Cross-Compiler Setting
 
-
+CONFIG_OUTPUT_BINARY=y
 # end of Compiler Options
 # end of Building Option
 
@@ -121,6 +132,9 @@ CONFIG_USE_NEW_LIBC=y
 CONFIG_USE_BACKTRACE=y
 # CONFIG_USE_FATFS is not set
 CONFIG_USE_TLSF=y
+# CONFIG_USE_SPIFFS is not set
+# CONFIG_USE_LITTLE_FS is not set
+# CONFIG_USE_CHERRY_USB is not set
 # end of Third-Party Configuration
 
 #
