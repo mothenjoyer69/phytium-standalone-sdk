@@ -24,7 +24,7 @@
 #include <stdlib.h>
 #include "ethernetif_queue.h"
 #include "f_printk.h"
-
+#include "ft_assert.h"
 #include "ft_debug.h"
 
 #define FXMAC_LWIP_QUEUE_DEBUG_TAG "FXMAC_LWIP_QUEUE"
@@ -34,32 +34,28 @@
 #define FXMAC_LWIP_QUEUE_PRINT_W(format, ...) FT_DEBUG_PRINT_W(FXMAC_LWIP_QUEUE_DEBUG_TAG, format, ##__VA_ARGS__)
 
 
-#define NUM_QUEUES	2
-
-static PqQueue pq_queue[NUM_QUEUES];
-
-PqQueue *FXmacPqCreateQueue()
+/**
+ * @name: FXmacQueueInit
+ * @msg:  Initializing the queue
+ * @note: 
+ * @param {PqQueue} *q is pointer of queue structure
+ */
+void FXmacQueueInit(PqQueue *q)
 {
-	static int i;
-	PqQueue *q = NULL;
-
-	if (i >= NUM_QUEUES) 
-	{
-		FXMAC_LWIP_QUEUE_PRINT_E("ERR: Max Queues allocated\n\r");
-		return q;
-	}
-
-	q = &pq_queue[i++];
-
-	if (!q)
-		return q;
-
-	q->head = q->tail = q->len = 0;
-
-	return q;
+    FASSERT(q != NULL);
+    q->head = q->tail = q->len = 0;
 }
 
-int FXmacPqEnqueue(PqQueue *q, void *p)
+
+/**
+ * @name: FXmacPqEnqueue
+ * @msg:  Pass the pointer to the queue
+ * @note: 
+ * @param {PqQueue} *q is pointer of queue structure
+ * @param {uintptr} p is pointer to transfer
+ * @return {*} 0 is successful
+ */
+int FXmacPqEnqueue(PqQueue *q, uintptr p)
 {
 	if (q->len == PQ_QUEUE_SIZE)
 		return -1;
@@ -71,12 +67,19 @@ int FXmacPqEnqueue(PqQueue *q, void *p)
 	return 0;
 }
 
-void* FXmacPqDequeue(PqQueue *q)
+/**
+ * @name: FXmacPqDequeue
+ * @msg:  Output from the queue
+ * @note: 
+ * @param {PqQueue} *q is pointer of queue structure
+ * @return {uintptr}  is pointer to transfer
+ */
+uintptr FXmacPqDequeue(PqQueue *q)
 {
 	int ptail;
 
 	if (q->len == 0)
-		return NULL;
+		return (uintptr)NULL;
 
 	ptail = q->tail;
 	q->tail = (q->tail + 1)%PQ_QUEUE_SIZE;
@@ -85,6 +88,13 @@ void* FXmacPqDequeue(PqQueue *q)
 	return q->data[ptail];
 }
 
+/**
+ * @name: FXmacPqQlength
+ * @msg:  The length of content contained in the current queue
+ * @note: 
+ * @param {PqQueue} *q is pointer of queue structure
+ * @return {*} length
+ */
 int FXmacPqQlength(PqQueue *q)
 {
 	return q->len;

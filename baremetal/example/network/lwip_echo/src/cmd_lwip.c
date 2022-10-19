@@ -194,7 +194,8 @@ static int LwipCmdEntry(int argc, char *argv[])
     int ping_times;
     u32 id = 0;
     u32 type = 0;
-    static int probe_flg = 0;
+    static boolean init_flg = FALSE;
+
     LWIP_PORT_CONFIG_DEFAULT_INIT(lwip_mac_config);
     if (argc < 2)
     {
@@ -204,12 +205,13 @@ static int LwipCmdEntry(int argc, char *argv[])
 
     if (!strcmp(argv[1], "probe"))
     {
-        if(probe_flg == 1)
+
+        if(init_flg)
         {
-            printf("The initialization of the instance is complete. Do not repeat this process \r\n") ;
-            return -1;
+            printf("Please deinit the corresponding controller instance first\n");
+            return -2;
         }
-        
+
         switch(argc)
         {
             case 4:
@@ -236,10 +238,19 @@ static int LwipCmdEntry(int argc, char *argv[])
         }
 
         ret = LwipEchoInit(&lwip_mac_config);
-        probe_flg = 1;
+        if(ret == 0)
+        {
+            init_flg = TRUE;
+        }
     }
     else if (!strcmp(argv[1], "ping"))
     {
+        if(init_flg ==  FALSE)
+        {
+            printf("Please probe the corresponding controller instance first \n");
+            return -3;
+        }
+        
         if (argc >= 3)
         {
             ping_times = (int)simple_strtoul(argv[2], NULL, 10);
@@ -250,6 +261,17 @@ static int LwipCmdEntry(int argc, char *argv[])
         }
 
        LwipEchoPing(ping_times);
+    }
+    else if(!strcmp(argv[1], "deinit"))
+    {
+        if(init_flg ==  FALSE)
+        {
+            printf("Please probe the corresponding controller instance first \n");
+            return -3;
+        }
+       
+        LwipEchoDeinit();
+        init_flg = FALSE;
     }
     else
     {
@@ -263,6 +285,7 @@ SHELL_EXPORT_EXIT_MSG(lwip) =
 {
     {-1, "cmd input arg invalid"},
     {-2, "error adding network interface"},
+    {-3, "error remove network interface"},
     {0, "success"}
 };
 SHELL_EXPORT_CMD_MSG(SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN), lwip, LwipCmdEntry, test lwip);

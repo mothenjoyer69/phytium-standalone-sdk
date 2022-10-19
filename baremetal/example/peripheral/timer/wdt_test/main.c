@@ -28,7 +28,7 @@
 #include "shell_port.h"
 
 
-#ifndef CONFIG_ENABLE_FWDT
+#ifndef CONFIG_USE_FWDT
 #error "Please include nor wdt componet first!!"
 #endif
 

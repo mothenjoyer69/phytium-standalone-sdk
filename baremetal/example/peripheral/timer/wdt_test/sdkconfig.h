@@ -56,7 +56,7 @@
 
 /* FWDT Configuration */
 
-#define CONFIG_ENABLE_FWDT
+#define CONFIG_USE_FWDT
 /* end of FWDT Configuration */
 /* CONFIG_USE_DMA is not set */
 /* CONFIG_USE_NAND is not set */

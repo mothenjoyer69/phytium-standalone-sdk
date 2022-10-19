@@ -1,3 +1,45 @@
+## Phytium Standalone SDK 2022-10-10 ChangeLog
+
+Change Log since 2022-9-26
+
+## drivers
+
+- support fxhci in E2000
+- remove support of fxhci with PCIe in FT2000/4
+
+## example
+
+- add hid support for fxhci_host, demo keyboard input
+
+## third-party
+
+- remove usb disk port in fatfs
+
+## Phytium Standalone SDK 2022-9-26 ChangeLog
+
+Change Log since 2022-9-23
+
+## drivers
+
+- Move some function from fpl011.c to fpl011_options.c
+- Add RTS CTS DDMA option define
+
+## example
+
+- add flow control and ddma example
+
+# Phytium Standalone SDK 2022-9-23 ChangeLog
+
+Change Log since 2022-9-15
+
+## drivers
+
+- Optimize can drivers interface adapter freertos
+
+## example
+
+- Modify can test example, add auto loopback test
+
 # Phytium Standalone SDK 2022-9-7 ChangeLog
 
 Change Log since 2022-08-30

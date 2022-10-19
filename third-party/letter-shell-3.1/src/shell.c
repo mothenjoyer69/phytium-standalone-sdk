@@ -1981,3 +1981,34 @@ SHELL_EXPORT_CMD(
 SHELL_CMD_PERMISSION(0)|SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN)|SHELL_CMD_DISABLE_RETURN,
 exec, shellExecute, execute function undefined);
 #endif
+
+/**
+ * @name: shellCtrlc
+ * @msg:  在shell命令函数中主动使用此接口，用于检测是否有ctrl + c 命令输入
+ * @return {0} 没有检测到ctrl + c 命令，{1} 检测到ctrl + c 命令输入
+ * @note: 使用此接口一般用于退出某些特定功能函数
+ */
+int shellCtrlc(void)
+{
+    char data;
+    char flg;
+    Shell *shell = shellGetCurrent();
+    if(shell == NULL)
+    {
+        return 0;
+    }
+
+    flg = shell->read(&data);
+    if(flg)
+    {            
+        switch (data)
+        {
+        case 0x03:		/* ^C - Control C */
+            return 1;
+        default:
+            break;
+        }
+    }
+
+    return 0;
+}

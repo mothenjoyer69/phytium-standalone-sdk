@@ -33,6 +33,9 @@
 
 ![board](./fig/board.png)
 
+DEMO开发板图片示例如下所示  
+![demo_board](./fig/demo_board.jpg)
+
 ### 2.2 SDK配置方法
 
 ><font size="1">依赖哪些驱动、库和第三方组件，如何完成配置（列出需要使能的关键配置项）</font><br />
@@ -55,9 +58,11 @@
     7. make load_ft2004_aarch32  将预设32bit ft2004 下的配置加载至工程中
     8. make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
     9. make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
-    10. make menuconfig   配置目录下的参数变量
-    11. make build_all    编译目录下的项目工程
-    12. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
+    8. make load_e2000q_aarch32  将预设32bit e2000q 下的配置加载至工程中
+    9. make load_e2000q_aarch64  将预设64bit e2000q 下的配置加载至工程中
+    11. make menuconfig   配置目录下的参数变量
+    12. make build_all    编译目录下的项目工程
+    13. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
 
 - 具体使用方法为：
     - 在当前目录下
@@ -108,7 +113,8 @@ setenv ipaddr 192.168.4.20;setenv serverip 192.168.4.50;setenv gatewayip 192.168
 - 输入以下命令，初始化LWIP网络协议栈, 依次配置ip地址，子网掩码，网关地址和退出时间，运行完成退出后LWIP协议栈会被暂时去使能
 
 - num 为控制器编号 ，默认参数为0
-- type 参数为E2000D 独占参数，0 对应 rgmii 接口，1 对应sgmii 接口，默认参数为1
+- type 参数为E2000 独占参数，0 对应 rgmii 接口，1 对应sgmii 接口，默认参数为1
+- E2000 开发板测试请使用 lwip probe 0 1 命令
 
 ```
 $ lwip probe [num] [type]
@@ -116,6 +122,9 @@ $ lwip probe [num] [type]
 - ipv4下的probe
 
 ![probe_ipv4](./fig/probe_ipv4.png)
+- e2000 probe
+![e2000_probe](./fig/e2000_probe.png)
+
 
 - ipv4-dhcp下的probe, dhcp会动态分配开发板ip地址,下图中分配的ip地址为192.168.4.5
 
@@ -165,6 +174,16 @@ $ lwip ping 10000
     unsigned char mac_ethernet_address[] =
 	{0x00, 0x04, 0x66, 0x00, 0x11, 0x22};
 ```
+- Q: 如何使用E2000 DEMO 开发板？
+- A: 使用下列命令 将程序工作模式切换到对应平台
+  - make load_e2000q_aarch32 
+  - make load_e2000q_aarch64 
+  - make load_e2000d_aarch32 
+  - make load_e2000d_aarch64  
+  - 使用命令make   menuconfig  配置E2000 demo项  
+    图片示例如下所示 
+    ![demo_select](./fig/menuconfig_select_demo.png)
+    选择路径参考图片中顶层 Top->Project-> E2000 board 箭头次序
 
 ## 4. 修改历史记录
 

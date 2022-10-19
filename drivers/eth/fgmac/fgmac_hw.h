@@ -108,7 +108,7 @@ extern "C"
 #define FGMAC_CONF_DUPLEX_MODE      BIT(11) /* 双工模式 */
 #define FGMAC_CONF_LOOPBACK_MODE    BIT(12) /* 环回模式 */
 #define FGMAC_CONF_DO               BIT(13) /* 不能自接收 */
-#define FGMAC_CONF_FES              BIT(14) /* 速度选择 1: 10Mbps, 0: 100Mbps */
+#define FGMAC_CONF_FES              BIT(14) /* 速度选择 0: 10Mbps, 1: 100Mbps  d2000 ft2004手册有误*/
 #define FGMAC_CONF_PORTSELECT       BIT(15) /* 端口选择 0: GMII（1000Mbps）1: MII(10/100Mbps) */
 #define FGMAC_CONF_DCRS             BIT(16) /* 传输过程中禁用载波侦听 */
 #define FGMAC_CONF_IFG_MASK         GENMASK(19, 17) /* 帧内间隔 */

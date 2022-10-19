@@ -34,7 +34,9 @@
 #include "fgmac_hw.h"
 #include "fgmac_phy.h"
 #include "fgmac.h"
-
+#ifdef  CONFIG_FGMAC_PHY_AR803X
+    #include "fgmac_ar803x.h"
+#endif
 #include "fsleep.h"
 
 /************************** Constant Definitions *****************************/
@@ -287,7 +289,7 @@ FError FGmacReadPhyReg(FGmac *instance_p, u32 phy_address, u16 phy_reg, u16 *phy
  * @param {FGmac} *instance_p, instance of FGmac controller
  * @return err code information, FGMAC_SUCCESS indicates success，others indicates failed
  */
-static FError FGmacPhyDetect(FGmac *instance_p)
+ FError FGmacPhyDetect(FGmac *instance_p)
 {
     u32 phy_addr = 0;
     u16 phy_reg = 0, phy_id1_reg, phy_id2_reg;
@@ -307,12 +309,14 @@ static FError FGmacPhyDetect(FGmac *instance_p)
         {
             ret = FGmacReadPhyReg(instance_p, phy_addr, FGMAC_PHY_MII_PHYSID1_REG, &phy_id1_reg);
             ret |= FGmacReadPhyReg(instance_p, phy_addr, FGMAC_PHY_MII_PHYSID2_REG, &phy_id2_reg);
-
-            if ((ret == FGMAC_SUCCESS) && ((phy_id1_reg > 0x00) && (phy_id1_reg < 0xffff)) && ((phy_id2_reg > 0x00) && (phy_id2_reg < 0xffff)))
+            
+            if ((ret == FGMAC_SUCCESS) && (phy_id1_reg != 0xffff) && (phy_id2_reg != 0xffff))
             {
                 /* assign the max valid phy address to instance_p->phy_addr */
                 instance_p->phy_addr = phy_addr;
                 instance_p->phy_valid_mask |= (1<<phy_addr);
+                instance_p->phy_id1=phy_id1_reg;
+        
                 FGMAC_INFO("phy_addr: [%d], phy_valid_mask: 0x%x, phy id: [0x%08x][0x%08x], phy_reg:0x%x",
                         phy_addr, instance_p->phy_valid_mask, phy_id1_reg, phy_id2_reg, phy_reg);
                 
@@ -481,5 +485,37 @@ FError FGmacPhyCfgDeInitialize(FGmac *instance_p)
             FGmacPhyReset(instance_p, phy_addr);
         }
     }
+    return ret;
+}
+
+/**
+ * @name: FGmacPhyAwaken
+ * @msg: fgmac phy awaken
+ * @param {FGmac} *instance_p, instance of FGmac controller
+ * @return err code information, FGMAC_SUCCESS indicates success，others indicates failed
+ */
+FError  FGmacPhyAwaken(FGmac *instance_p)  
+{   
+
+    FError ret = FGMAC_SUCCESS;
+    
+#ifdef  CONFIG_FGMAC_PHY_AR803X     
+    ret = FGmacPhyDetect(instance_p);
+    if (FGMAC_SUCCESS != ret)
+    {
+        FGMAC_ERROR("phy detect failed!");
+        return ret;
+    }
+   
+    u16 phy_id1;
+    phy_id1=instance_p->phy_id1;
+
+    if(phy_id1 == FGMAC_AR803X_PHY_ID1) 
+    {   
+
+        ret=FGmacAr803xDisableHibernate(instance_p);
+        
+    }
+#endif
     return ret;
 }

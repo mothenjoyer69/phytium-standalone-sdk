@@ -54,6 +54,10 @@ extern "C"
 #define FPL011_OPTION_CTS 0x10U
 #define FPL011_OPTION_RTS 0x20U
 #define FPL011_OPTION_DTR 0x40U
+#define FPL011_OPTION_RTSEN 0x80U
+#define FPL011_OPTION_CTSEN 0x100U
+#define FPL011_OPTION_TXDMAEN 0x200U
+#define FPL011_OPTION_RXDMAEN 0x400U
 
 /* Channel Operational Mode */
 #define FPL011_OPER_MODE_NORMAL  	(u8)0x00U       /* Normal Mode */
@@ -91,8 +95,6 @@ extern "C"
 #define FPL011_EVENT_PARE_FRAME_BRKE 6U /* A receive parity, frame, break \
                                         *   error detected */
 #define FPL011_EVENT_RECV_ORERR 7U      /* A receive overrun error detected */
-
-
 
 
 /**************************** Type Definitions ******************************/

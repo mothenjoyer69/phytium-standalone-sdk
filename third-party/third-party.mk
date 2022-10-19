@@ -171,8 +171,8 @@ ifdef CONFIG_USE_FATFS
 	endif
 
 	ifdef CONFIG_SELECT_FATFS_USB
-		INC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fusb_pcie
-		SRC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fusb_pcie
+		INC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fusb
+		SRC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fusb
 	endif
 endif #CONFIG_USE_FATFS
 
@@ -185,12 +185,6 @@ ifdef CONFIG_USE_YMODEM
 	INC_DIR += $(THIRDP_CUR_DIR)/ymodem
 	SRC_DIR += $(THIRDP_CUR_DIR)/ymodem
 endif #CONFIG_USE_YMODEM
-
-EX_CUR_DIR := $(STANDALONE_DIR)/baremetal/example
-ifdef CONFIG_ENABLE_USB_DEVICE_DRIVER
-	INC_DIR += $(EX_CUR_DIR)/peripheral/usb/fusb_dev
-	SRC_DIR += $(EX_CUR_DIR)/peripheral/usb/fusb_dev
-endif #CONFIG_ENABLE_USB_DEVICE_DRIVER
 
 ifdef CONFIG_USE_OPENAMP
 
@@ -256,28 +250,3 @@ ifdef CONFIG_LITTLE_FS_DRY_RUN
 endif #CONFIG_LITTLE_FS_DRY_RUN
 
 endif #CONFIG_USE_LITTLE_FS
-
-ifdef CONFIG_USE_CHERRY_USB
-	INC_DIR += $(THIRDP_CUR_DIR)/cherryusb-0.5.1/core \
-			   $(THIRDP_CUR_DIR)/cherryusb-0.5.1/core/hc \
-			   $(THIRDP_CUR_DIR)/cherryusb-0.5.1/common \
-			   $(THIRDP_CUR_DIR)/cherryusb-0.5.1/common/hc \
-			   $(THIRDP_CUR_DIR)/cherryusb-0.5.1/osal
-			   
-	SRC_DIR += $(THIRDP_CUR_DIR)/cherryusb-0.5.1/core \
-			   $(THIRDP_CUR_DIR)/cherryusb-0.5.1/core/hc \
-			   $(THIRDP_CUR_DIR)/cherryusb-0.5.1/common \
-			   $(THIRDP_CUR_DIR)/cherryusb-0.5.1/common/hc \
-			   $(THIRDP_CUR_DIR)/cherryusb-0.5.1/osal
-
-	INC_DIR += $(THIRDP_CUR_DIR)/cherryusb-0.5.1/class/hub \
-			   $(THIRDP_CUR_DIR)/cherryusb-0.5.1/class/hub/hc
-
-	SRC_DIR += $(THIRDP_CUR_DIR)/cherryusb-0.5.1/class/hub \
-			   $(THIRDP_CUR_DIR)/cherryusb-0.5.1/class/hub/hc
-
-	ifdef CONFIG_CHERRY_USB_PORT_XHCI
-		INC_DIR += $(THIRDP_CUR_DIR)/cherryusb-0.5.1/port/xhci
-		SRC_DIR += $(THIRDP_CUR_DIR)/cherryusb-0.5.1/port/xhci
-	endif
-endif #CONFIG_USE_CHERRY_USB

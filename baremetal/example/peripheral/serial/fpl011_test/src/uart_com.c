@@ -176,8 +176,7 @@ FError FTestUartInit(u32 id,FPl011Format *format,FPl011 *uart_p)
 
     /* Start Uart */
     FPl011SetOptions(uart_p,FPL011_OPTION_UARTEN|FPL011_OPTION_RXEN|FPL011_OPTION_TXEN|FPL011_OPTION_DTR|FPL011_OPTION_RTS);
-
-    UART_TEST_DEBUG_I("FTestUartInit baudrate:%d,data_bits:%d,parity:%d,stopbits:%d is ok.",format->baudrate,format->data_bits+5,format->parity,format->stopbits+1);
+    UART_TEST_DEBUG_I("FTestUartInit baudrate:%d,data_bits:%d,parity:%d,stopbits:%d is ok.", format->baudrate, format->data_bits + 5, format->parity, format->stopbits + 1);
     return FT_SUCCESS;
 }
 

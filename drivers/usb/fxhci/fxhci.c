@@ -26,6 +26,7 @@
 #include "fsleep.h"
 #include "cache.h"
 
+#include "parameters.h"
 #include "ft_debug.h"
 
 #include "fxhci_private.h"
@@ -43,7 +44,7 @@ typedef enum
 
 static void FXhciStart(FUsbHc *controller);
 static void FXhciStop(FUsbHc *controller);
-static void FXhciReset(FUsbHc *controller);
+static FXhciTransCode FXhciReset(FUsbHc *controller);
 static void FXhciReinit(FUsbHc *controller);
 static void FXhciShutdown(FUsbHc *controller);
 static FXhciTransCode FXhciBulk(FUsbEndpoint *ep, int size, u8 *data, int finalize);
@@ -206,11 +207,17 @@ FUsbHc *FXhciHcInit(FUsb *instance, uintptr base_addr)
 	int i;
 	FXhciMMIO *mmio = NULL;
 	u32 reg_val;
+	u16 hc_version;
+	uintptr xhci_base_addr =  base_addr + FUSB3_XHCI_OFFSET;
 
+	FUSB_DEBUG("xhci base addr: 0x%x", xhci_base_addr);
 	/* First, allocate and initialize static controller structures */
 	FUsbHc *const controller = FUsbAllocateHc(instance);
 	if (NULL == controller)
+	{
+		FUSB_ERROR("Out of memory ");
 		return NULL;
+	}
 
 	/* set USB Hc CB according to XHCI */
 	controller->type = FUSB_HC_XHCI;
@@ -262,12 +269,13 @@ FUsbHc *FXhciHcInit(FUsb *instance, uintptr base_addr)
 
 	/* setup xhci mmio for register access */
 	mmio = &xhci->mmio;
-	FXhciSetupMMIO(mmio, base_addr);
+	FXhciSetupMMIO(mmio, xhci_base_addr);
 
 	/* check if XHCI version is supported */
-	if (FXhciReadHcVersion(mmio) < 0x96 || FXhciReadHcVersion(mmio) > 0x120)
+	hc_version = FXhciReadHcVersion(mmio);
+	if (hc_version < FXHCI_HC_VERSION_MIN || hc_version > FXHCI_HC_VERSION_MAX)
 	{
-		FUSB_ERROR("xHCI version not support");
+		FUSB_ERROR("xHCI version 0x%x not support", hc_version);
 		goto _free_xhci;
 	}
 
@@ -279,6 +287,7 @@ FUsbHc *FXhciHcInit(FUsb *instance, uintptr base_addr)
 	FUSB_INFO("dboff:  0X%x", mmio->doorbell_base - mmio->base);
 	FUSB_INFO("hciversion: 0x%x", FXhciReadHcVersion(mmio));
 	FUSB_INFO("context size: %dB ", FXhciGetCtxSize(mmio));
+	FUSB_INFO("page size: %dB ", pagesize);
 
 	/*
 	 * We haven't touched the hardware yet. So we allocate all dynamic
@@ -305,9 +314,10 @@ FUsbHc *FXhciHcInit(FUsb *instance, uintptr base_addr)
 	 */
 	reg_val = FXhciReadCap32(&xhci->mmio, FXHCI_REG_CAP_HCSPARAMS2);
 	const size_t max_sp_bufs = FXHCI_REG_CAP_HCSPARAMS2_MAX_SCRATCHPAD_BUFS_GET(reg_val);
-	FUSB_INFO("max scratchpad bufs: 0x%zx ", max_sp_bufs);
+	FUSB_INFO("max scratchpad bufs: 0x%lx reg_val : 0x%x", max_sp_bufs, reg_val);
 	if (0 < max_sp_bufs)
 	{
+		FUSB_INFO("allocate sp_ptrs");
 		const size_t sp_ptrs_size = max_sp_bufs * sizeof(u64);
 		/* allocate scratchpad bufs entry to preserve pointers of scratchpad buf */
 		FASSERT(NULL == xhci->sp_ptrs);
@@ -334,22 +344,17 @@ FUsbHc *FXhciHcInit(FUsb *instance, uintptr base_addr)
 		xhci->dcbaa[0] = (uintptr)(xhci->sp_ptrs); /* assign pointer to scratchpad bufs entry */
 	}
 
-	/* allocate buffer to handle DMA, which will be used until exit USB instance */
-	FASSERT(NULL == xhci->dma_buffer);
-	xhci->dma_buffer = FUSB_ALLOCATE(instance, FXHCI_DMA_SIZE, 64 * 1024);
-	if (NULL == xhci->dma_buffer)
-	{
-		FUSB_INFO("Not enough memory for DMA bounce buffer ");
-		goto _free_xhci_structs;
-	}
-
 	/* Now start working on the hardware */
 	if (FUSB_SUCCESS != FXhciWaitReady(xhci))
 		goto _free_xhci_structs;
 
 	/* TODO: Check if BIOS claims ownership (and hand over) */
 
-	FXhciReset(controller);
+	if (FUSB_CC_SUCCESS != FXhciReset(controller))
+	{
+		goto _free_xhci_structs;
+	}
+
 	FXhciReinit(controller);
 
 	/* init roothub device instance */
@@ -357,10 +362,10 @@ FUsbHc *FXhciHcInit(FUsb *instance, uintptr base_addr)
 	xhci->roothub->init = FXhciRootHubInit;
 	xhci->roothub->init(xhci->roothub);
 
+	FUSB_INFO("init xHc@%p success", controller);
 	return controller;
 
 _free_xhci_structs:
-	FUSB_FREE(instance, xhci->dma_buffer);
 	if (xhci->sp_ptrs)
 	{
 		for (i = 0; (size_t)i < max_sp_bufs; ++i)
@@ -393,7 +398,7 @@ _free_controller:
  * @return {*}
  * @param {FUsbHc} *controller, USB Hc控制器
  */
-static void FXhciReset(FUsbHc *const controller)
+static FUsbTransCode FXhciReset(FUsbHc *const controller)
 {
 	FASSERT(controller);
 	FXhci *const xhci = FXHCI_INST_GET(controller);
@@ -411,9 +416,10 @@ static void FXhciReset(FUsbHc *const controller)
 	if (FUSB_SUCCESS != FXhciHandShake(xhci, FXHCI_OP_REG, FXHCI_REG_OP_USBCMD, FXHCI_REG_OP_USBCMD_HCRST, 0, FXHCI_TIMEOUT))
 	{
 		FUSB_ERROR("Wait hc reset timeout !!!");
+		return -1;
 	}
 
-	return;
+	return FUSB_CC_SUCCESS;
 }
 
 /**
@@ -488,24 +494,14 @@ static void FXhciReinit(FUsbHc *controller)
 	FXhciStart(controller);
 
 	/* run Cmd Nop to test if command ring okay */
-	int i;
-	for (i = 0; i < 1; ++i)
+	for (int i = 0; i < 3; ++i)
 	{
 		FUSB_INFO("NOOP run #%d ", i);
-		FXhciTrb *const cmd = FXhciNextCmdTrb(xhci);
-		FXHCI_TRB_SET(TT, cmd, FXHCI_TRB_CMD_NOOP); /* TRB Type */
-
-		FXhciPostCmd(xhci);
-
-		/* wait for result in event ring */
-		FXhciTransCode cc = FXhciWaitForCmdDone(xhci, cmd, 1);
-
-		FUSB_INFO("Command ring is %srunning: cc: %d",
-				  (FXhciReadOper64(&xhci->mmio, FXHCI_REG_OP_CRCR) & FXHCI_REG_OP_CRCR_CRR) ? "" : "not ", /* check if cmd ring is running */
-				  cc);
-
-		if (cc != FXHCI_CC_SUCCESS)
-			FUSB_INFO("noop command failed. ");
+		if (FXHCI_CC_SUCCESS != FXhciCmdNop(xhci))
+		{
+			FUSB_ERROR("noop command failed. ");
+			break;
+		}			
 	}
 
 	return;
@@ -547,7 +543,6 @@ static void FXhciShutdown(FUsbHc *const controller)
 	
 
 	FUSB_FREE(instance, xhci->sp_ptrs);
-	FUSB_FREE(instance, xhci->dma_buffer);
 	FUSB_FREE(instance, xhci->dcbaa);
 	FUSB_FREE(instance, xhci->dev);
 	FUSB_FREE(instance, (void *)xhci->ev_ring_table);
@@ -1242,65 +1237,4 @@ static u8 *FXhciPollIntrQueue(void *const q)
 	}
 
 	return reqdata;
-}
-
-boolean FXhciSetDMABuffer(FXhci *xhci, FXhciDMAType type, void *dma_buffer)
-{
-	FASSERT(xhci);
-	fsize_t count = xhci->dma_buffers[type].count;
-	if (FXHCI_MAX_DMA_ENTRY <= count)
-	{
-		return FALSE;
-	}
-  
-	if (NULL != xhci->dma_buffers[type].entries[count])
-	{
-		FUSB_WARN("memory leakage happens @%p, dma buffer type %d, index %ld", 
-				  xhci->dma_buffers[type], type, count);
-	}
-
-	xhci->dma_buffers[type].entries[count] = dma_buffer;
-	xhci->dma_buffers[type].count++;
-	return TRUE;
-}
-
-void FXhciFreeDMABuffer(FXhci *const xhci, FXhciDMAType type)
-{
-	FASSERT(xhci);
-	fsize_t count = xhci->dma_buffers[type].count;
-	fsize_t index;
-	FUsb *instance = xhci->usb;
-	void *ptr;
-
-	for (index = 0; index < count; index++)
-	{
-		ptr = xhci->dma_buffers[type].entries[index];
-		if (NULL != ptr)
-		{
-			FUSB_FREE(instance, ptr);
-			xhci->dma_buffers[type].entries[index] = NULL;
-		}
-	}
-
-	return;
-}
-
-void FXhciListDMABuffer(FXhci *const xhci, FXhciDMAType type)
-{
-	FASSERT(xhci);
-	fsize_t count = xhci->dma_buffers[type].count;
-	fsize_t index;
-	FUsb *instance = xhci->usb;
-	void *ptr;
-
-	for (index = 0; index < count; index++)
-	{
-		ptr = xhci->dma_buffers[type].entries[index];
-		if (NULL != ptr)
-		{
-			FUSB_INFO("[%d-%d] @%p", type, index, ptr);
-		}
-	}
-
-	return;	
 }

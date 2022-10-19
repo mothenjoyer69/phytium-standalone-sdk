@@ -169,6 +169,15 @@ $ can intrinit
 ![can_intrinit](./fig/can_intrinit.png)
 
 
+
+### 2.4.6 自动测试
+
+```
+$ can auto
+```
+初始化can0和can1，使能can接收中断，can0和can1分别进行收发
+
+
 ## 3. 如何解决问题
 
 ><font size="1">主要记录使用例程中可能会遇到的问题，给出相应的解决方案</font><br />

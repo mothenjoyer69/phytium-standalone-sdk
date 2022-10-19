@@ -220,9 +220,6 @@ typedef struct
 	FXhciDevInfo *dev;	/* array of devinfos by slot_id */
 	FUsb *usb;
 	FXhciMMIO mmio;
-
-	void *dma_buffer;
-	FXhciDMABuffer dma_buffers[FXHCI_MAX_DMA_TYPE];
 } FXhci;
 /************************** Variable Definitions *****************************/
 
@@ -441,6 +438,7 @@ void FXhciClearTrb(FXhciTrb *trb, int pcs);
 FXhciTrb *FXhciNextCmdTrb(FXhci *xhci);
 void FXhciPostCmd(FXhci *xhci);
 
+FXhciTransCode FXhciCmdNop(FXhci *const xhci);
 FXhciTransCode FXhciCmdEnableSlot(FXhci *xhci, int *slot_id);
 FXhciTransCode FXhciCmdDisableSlot(FXhci *xhci, int slot_id);
 FXhciTransCode FXhciCmdAddressDevice(FXhci *xhci, int slot_id, FXhciInputCtx *ctx);
@@ -457,9 +455,6 @@ void FXhciDumpInputCtx(const FXhciInputCtx *ctx);
 void FXhciDumpTransferTrb(const FXhciTrb *trb);
 void FXhciDumpTransferTrbs(const FXhciTrb *first, const FXhciTrb *last);
 
-boolean FXhciSetDMABuffer(FXhci *xhci, FXhciDMAType type, void *dma_buffer);
-void FXhciFreeDMABuffer(FXhci *const xhci, FXhciDMAType type);
-void FXhciListDMABuffer(FXhci *const xhci, FXhciDMAType type);
 
 /* 支持带TAG的内存分配，用于跟踪动态内存使用 */
 #ifdef FMEMP_TAG_DEBUG

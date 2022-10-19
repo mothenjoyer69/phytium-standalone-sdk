@@ -132,7 +132,7 @@ static FError FUsbParserDescriptor(FUsbConfigParser *parser)
             }
             break;
         default:
-            FUSB_WARN("Descriptor %d not handled !!!", desc_type);
+            FUSB_DEBUG("Descriptor %d not handled !!!", desc_type);
             break;
         }
 

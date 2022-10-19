@@ -5,10 +5,3 @@ config ENABLE_USB_FXHCI
     depends on USE_USB
     help
         Select USB FUSB_HC_XHCI Host driver component
-
-config ENABLE_USB_DEVICE_DRIVER
-    bool
-    prompt "Use USB Device"
-    default y if USE_USB
-    help
-        Select USB Device driver component hub/mass-storage

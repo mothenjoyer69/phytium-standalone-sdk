@@ -41,27 +41,6 @@
 #define FUSB_INFO(format, ...)    FT_DEBUG_PRINT_I(FUSB_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FUSB_DEBUG(format, ...)   FT_DEBUG_PRINT_D(FUSB_DEBUG_TAG, format, ##__VA_ARGS__)
 
-static inline tick_t FXhciGetTick(void)
-{
-    return GenericTimerRead();
-}
-
-static inline tick_t FXhciStartTick(void)
-{
-    GenericTimerStart();
-    return FXhciGetTick();
-}
-
-static inline void FXhciStopTick(void)
-{
-    GenericTimerStop();
-}
-
-static inline boolean FXhciTimeout(tick_t start_tick, tick_t timeout_tick)
-{
-    return (FXhciGetTick() - start_tick) > timeout_tick;
-}
-
 /************************** Function Prototypes ******************************/
 
 /************************** Variable Definitions *****************************/
@@ -88,6 +67,13 @@ FError FXhciSetupMMIO(FXhciMMIO *mmio, uintptr base_addr)
 
     reg_val = mmio->hcx_params[3];
     mmio->xecp_base = mmio->base + (FXHCI_REG_CAP_HCCPARAMS_XECP_GET(reg_val) << 2);
+    
+    FUSB_DEBUG(" mmio base: 0x%x", mmio->base);
+    FUSB_DEBUG(" oper base: 0x%x", mmio->oper_base);
+    FUSB_DEBUG(" doorbell base: 0x%x", mmio->doorbell_base);
+    FUSB_DEBUG(" runtime base: 0x%x", mmio->runtime_base);
+    FUSB_DEBUG(" port base: 0x%x", mmio->port_base);    
+    
     return FUSB_SUCCESS;   
 }
 
@@ -208,7 +194,7 @@ FError FXhciWaitOper32(FXhciMMIO *mmio, u32 offset, u32 mask, u32 exp_val, u32 t
     FASSERT(mmio);
     FASSERT(mmio->base != 0);
     FError ret = FUSB_ERR_WAIT_TIMEOUT;
-    tick_t start_tick = FXhciStartTick();
+    u32 tick = 0U;
 
     do
     {
@@ -217,14 +203,13 @@ FError FXhciWaitOper32(FXhciMMIO *mmio, u32 offset, u32 mask, u32 exp_val, u32 t
             ret = FUSB_SUCCESS;
             break;
         }
-        fsleep_microsec(10);
-    } while (!FXhciTimeout(start_tick, timeout_tick));
+        fsleep_millisec(10);
+    } while (tick++ < timeout_tick);
 
     if (FUSB_SUCCESS != ret)
     {
-        FUSB_ERROR("wait status 0x%x timeout, current 0x%x, tick: %ld %ld", exp_val, mask, FXhciGetTick(), start_tick);
+        FUSB_ERROR("wait status 0x%x timeout, current 0x%x, tick: %ld", exp_val, mask, tick);
     }
 
-    FXhciStopTick();
     return ret;
 }

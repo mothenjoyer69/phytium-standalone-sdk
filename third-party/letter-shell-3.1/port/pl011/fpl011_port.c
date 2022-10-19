@@ -62,8 +62,9 @@ void LSUserShellWrite(char data)
  */
 signed char LSUserShellRead(char *data)
 {
-    *data = FPl011BlockReceive(&serial);
-    return 0;
+    u32 length = 0;
+    length = FPl011Receive(&serial,data,1);
+    return (length > 0)? 1:0;
 }
 
 /**

@@ -34,7 +34,6 @@ extern "C"
 #include "ft_types.h"
 #include "ft_error_code.h"
 #include "ft_assert.h"
-#include "fmemory_pool.h"
 #include "fusb_def.h"
 
 /************************** Constant Definitions *****************************/
@@ -68,7 +67,7 @@ extern "C"
 #define FUSB_USB_MAX_PROCESSING_TIME_US 		(5 * 1000 * 1000)
 #define FUSB_FULL_LOW_SPEED_FRAME_US 			1000
 #define FUSB_MAX_CTRL_NUM         				1
-#define FUSB_MAX_DEV_TYPE_NUM					2
+#define FUSB_MAX_DEV_TYPE_NUM					8
 #define FUSB_MAX_DEV_NUM						128
 #define FUSB_MAX_EP_NUM							32
 #define FUSB_MAX_SLOT_NUM						FUSB_MAX_DEV_NUM
@@ -175,7 +174,7 @@ typedef struct _FUsbHc
 	void (*stop) (FUsbHc *controller);
 	/* reset():     Perform a controller reset. The controller needs to
 	                be (re)initialized afterwards to work (again). */
-	void (*reset) (FUsbHc *controller);
+	FUsbTransCode (*reset) (FUsbHc *controller);
 	/* init():      Initialize a (previously reset) controller
 	                to a working state. */
 	void (*init) (FUsbHc *controller);
@@ -209,11 +208,17 @@ typedef struct _FUsbHc
 
 typedef struct
 {
+	void *(*malloc_align)(size_t size, size_t align);
+	void (*free)(void *mem);
+} FUsbMemAllocator; /* memory allocator used in USB system */
+
+typedef struct
+{
     u32 instance_id; /* id for this USB system */
     uintptr base_addr; /* base addr of Hc register, set as 0 for pci-usb */
-	uintptr memp_beg; /* start addr of memory pool in this USB system */
-	uintptr memp_end; /* start addr of memory pool in this USB system */
-	boolean pcie_mode; /* TRUE if USB Hc is attached in PCIe bus */
+	u32 irq_num;
+	u32 irq_priority;
+	FUsbMemAllocator allocator; /* memory allocator to support dynamic memory */
 } FUsbConfig; /* configure data of the USB system */
 
 typedef enum
@@ -247,7 +252,6 @@ typedef struct _FUsb
 	/* hook to set init function for specific device type */
 	FUsbDevInitFunc dev_init[FUSB_MAX_DEV_TYPE_NUM];
 	u32 dev_init_num; /* number of init function in used */
-	FMemp memp; /* instance to memory pool */
 	u32 is_ready; /* indicator of system okay */
 } FUsb; /* instance of the USB system */
 

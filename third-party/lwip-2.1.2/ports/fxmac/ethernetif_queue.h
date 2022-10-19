@@ -27,18 +27,18 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-
+#include "ft_types.h"
 #define PQ_QUEUE_SIZE 4096
 
 typedef struct 
 {
-	void *data[PQ_QUEUE_SIZE];
+	uintptr data[PQ_QUEUE_SIZE];
 	int head, tail, len;
 } PqQueue;
 
-PqQueue*	FXmacPqCreateQueue(void);
-int FXmacPqEnqueue(PqQueue *q, void *p);
-void* FXmacPqDequeue(PqQueue *q);
+void FXmacQueueInit(PqQueue *q);
+int FXmacPqEnqueue(PqQueue *q, uintptr p);
+uintptr FXmacPqDequeue(PqQueue *q);
 int	FXmacPqQlength(PqQueue *q);
 
 #ifdef __cplusplus

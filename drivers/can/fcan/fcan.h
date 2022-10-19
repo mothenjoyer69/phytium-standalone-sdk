@@ -40,9 +40,9 @@ typedef enum
 } FCanIntrEventType;
 
 #define FCAN_SUCCESS        FT_SUCCESS /* SUCCESS */
-#define FCAN_NOT_READY      FT_MAKE_ERRCODE(ErrModBsp, ErrCan, 1)                              
-#define FCAN_FAILURE        FT_MAKE_ERRCODE(ErrModBsp, ErrCan, 2)   /* failed */
-#define FCAN_INVAL_PARAM    FT_MAKE_ERRCODE(ErrModBsp, ErrCan, 3)  /* invalid parameters */
+#define FCAN_NOT_READY      FT_MAKE_ERRCODE(ErrModBsp, ErrBspCan, 1)                              
+#define FCAN_FAILURE        FT_MAKE_ERRCODE(ErrModBsp, ErrBspCan, 2)   /* failed */
+#define FCAN_INVAL_PARAM    FT_MAKE_ERRCODE(ErrModBsp, ErrBspCan, 3)  /* invalid parameters */
 
 #if defined(CONFIG_FCAN_USE_CANFD)
 #define FCAN_DATA_LENGTH 64U
@@ -94,6 +94,7 @@ typedef enum
 #define FCAN_EXTENDARD_FRAME    1
 
 /* can baudrate */
+#define FCAN_BAUDRATE_10K    10000
 #define FCAN_BAUDRATE_50K    50000
 #define FCAN_BAUDRATE_100K   100000
 #define FCAN_BAUDRATE_200K   200000
@@ -128,14 +129,41 @@ typedef void (*FCanIntrEventHandler)(void *param);
 
 typedef struct
 {
-    u32 canid;
-    u8 candlc;
+    FCanIntrEventType type;
+    FCanIntrEventHandler handler;
+    void *param;
+}FCanIntrEventConfig;
+
+typedef struct
+{
+    u32 filter_index;/* filter register index*/
+    u32 id; /* id bit to receive */
+    u32 mask;/* id mask bit to receive */
+    u32 type;/* frame type, standard or extended*/
+} FCanIdMaskConfig;
+
+typedef struct
+{
+    u32 canid;/* can frame id */
+    u8 candlc;/* can frame length */
     u8 flags; /* additional flags for CAN FD */
     u8 data[FCAN_DATA_LENGTH] __attribute__((aligned(8)));
 }FCanFrame;
 
-typedef struct 
+typedef struct
 {
+    u32 instance_id;   /* Id of device */
+    uintptr base_address; /* Can base Address */
+    u32 irq_num;    /* interrupt number */
+    u32 irq_prority;/* interrupt priority*/
+}FCanConfig;
+
+typedef struct
+{
+    FCanSegmentType segment;
+    boolean auto_calc; /* if auto calculate baudrate parameters */
+    u32 baudrate;     /* baudrate */
+    u32 sample_point; /* sample point */
     u32 prop_seg;     /* Propagation segment in TQs */
     u32 phase_seg1;   /* Phase buffer segment 1 in TQs */
     u32 phase_seg2;   /* Phase buffer segment 2 in TQs */
@@ -145,27 +173,29 @@ typedef struct
 
 typedef struct
 {
-    u32 instance_id;   /* Id of device */
-    uintptr base_address; /* Can base Address */
-    u32 irq_num;
-} FCanConfig;
+    u8 xfers;/* transfer status */ 
+    u8 rs;   /* receive status */
+    u8 ts;   /* transmit status */
+    u8 fies; /* Current status of the controller state machine */
+    u8 fras; /* Frame tagging status */
+}FCanXferStatus;
 
 typedef struct
 {
-    u32 baudrate;
-    u32 txfifo_deepth; /* The depth of the full frame */
-    u32 use_canfd; /* The CANFD function was enabled */
-} FCanVariableConfig;
+    FCanXferStatus xfer_status;
+    u32 tx_err_cnt;
+    u32 rx_err_cnt;
+    u32 tx_fifo_cnt;
+    u32 rx_fifo_cnt;
+}FCanStatus;
 
 typedef struct
 {
     FCanConfig config;
-    FCanVariableConfig variable_config;
     u32 is_ready;  /* Device is initialized and ready */
-
-    FCanIntrEventHandler event_handler[FCAN_INTR_EVENT_NUM];  /* event handler for interrupt */
-    void *event_param[FCAN_INTR_EVENT_NUM];   /* parameters ptr of event handler */
-
+    boolean use_canfd; /* if use canfd function */
+    
+    FCanIntrEventConfig intr_event[FCAN_INTR_EVENT_NUM];/* event handler and parameters for interrupt */
 } FCanCtrl;
 
 /* get default configuration of specific can id */
@@ -181,21 +211,13 @@ void FCanDeInitialize(FCanCtrl *instance_p);
 FError FCanCfgInitialize(FCanCtrl *instance_p, const FCanConfig *input_config_p);
 
 /* Set the fcan baudrate */
-FError FCanBaudrateSet(FCanCtrl *instance_p, u32 target_baudrate, u32 target_sample_point,
-                         FCanBaudrateConfig *baudrate_p, FCanSegmentType target_segment);
+FError FCanBaudrateSet(FCanCtrl *instance_p, FCanBaudrateConfig *baudrate_p);
 
 /* interrupt handler for the driver */
 void FCanIntrHandler(s32 vector, void *args);
 
 /* register FCanCtrl interrupt handler function */
-void FCanRegisterInterruptHandler(FCanCtrl *instance_p, FCanIntrEventType event_type, 
-                                    FCanIntrEventHandler handler, void *param);
-
-/* diable can interrupt */
-FError FCanInterruptMask(FCanCtrl *pctrl);
-
-/* enable can interrupt */
-FError FCanInterruptUmask(FCanCtrl *pctrl);
+void FCanRegisterInterruptHandler(FCanCtrl *instance_p, FCanIntrEventConfig *intr_event_p);
 
 /* receive can message by specific can instance */
 FError FCanRecv(FCanCtrl *instance_p, FCanFrame *frame_p);
@@ -203,14 +225,14 @@ FError FCanRecv(FCanCtrl *instance_p, FCanFrame *frame_p);
 /* send can message by specific can instance */
 FError FCanSend(FCanCtrl *instance_p, FCanFrame *frame_p);
 
-/* Disable the specific can instance */ 
-void FCanDisable(FCanCtrl *instance_p);
+/* Enable the specific can instance */ 
+FError FCanEnable(FCanCtrl *instance_p, boolean enable);
 
-/* read can error count, include send and receive */
-FError FCanErrorCntRead(FCanCtrl *instance_p, u32 *txerr, u32 *rxerr);
+/* read can status, include send and receive error count */
+FError FCanStatusGet(FCanCtrl *instance_p, FCanStatus *status_p);
 
 /* Set the can mask and umask id */
-FError FCanIdMaskFilterSet(FCanCtrl *instance_p, u32 filter_index, u32 id, u32 mask);
+FError FCanIdMaskFilterSet(FCanCtrl *instance_p, FCanIdMaskConfig *id_mask_p);
 
 /* Set the can id mask filter enable */
 void FCanIdMaskFilterEnable(FCanCtrl *instance_p);
@@ -218,6 +240,10 @@ void FCanIdMaskFilterEnable(FCanCtrl *instance_p);
 /* Set the can id mask filter disable */
 void FCanIdMaskFilterDisable(FCanCtrl *instance_p);
 
-void FCanDump(FCanCtrl *instance_p);
+/* Enable can interrupt */
+FError FCanInterruptEnable(FCanCtrl *instance_p, FCanIntrEventType event_type);
+
+/* Enable or disable can fd */
+FError FCanFdEnable(FCanCtrl *instance_p, boolean enable);
 
 #endif // !FT_CAN_H

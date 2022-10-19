@@ -172,7 +172,7 @@ ifdef CONFIG_ENABLE_FSDMMC
 endif
 
 #wdt
-ifdef CONFIG_ENABLE_FWDT
+ifdef CONFIG_USE_FWDT
 	SRC_DIR += $(CUR_DIR)/drivers/watchdog/fwdt
 	INC_DIR += $(CUR_DIR)/drivers/watchdog/fwdt
 endif

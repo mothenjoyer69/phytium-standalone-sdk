@@ -60,7 +60,7 @@ typedef enum
     ErrBspGpio,
     ErrBspSpi,
     ErrBspEth,
-    ErrCan,
+    ErrBspCan,
     ErrPcie,
     ErrBspQSpi,
     ErrBspMio,

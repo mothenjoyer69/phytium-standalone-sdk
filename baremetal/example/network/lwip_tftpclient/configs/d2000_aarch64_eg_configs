@@ -59,8 +59,8 @@ CONFIG_USE_ETH=y
 #
 # CONFIG_ENABLE_FXMAC is not set
 CONFIG_ENABLE_FGMAC=y
-CONFIG_FGMAC_PHY_COMMON=y
-# CONFIG_FGMAC_PHY_AR803X is not set
+# CONFIG_FGMAC_PHY_COMMON is not set
+CONFIG_FGMAC_PHY_AR803X=y
 # end of Eth Configuration
 
 # CONFIG_USE_CAN is not set
@@ -125,7 +125,7 @@ CONFIG_GCC_OPTIMIZE_LEVEL=0
 # CONFIG_USE_KLIN_SYS is not set
 # end of Cross-Compiler Setting
 
-# CONFIG_OUTPUT_BINARY is not set
+CONFIG_OUTPUT_BINARY=y
 # end of Compiler Options
 # end of Building Option
 

@@ -165,7 +165,7 @@ extern "C"
 #define FPL011IMSC_RIMIM 0x1U  /* nUARTRI modem interrupt mask.  */
 #define FPL011IMSC_ALLM 0x7ffU /* all interrupt mask */
 
-    /* Raw interrupt Status   RO */
+/* Raw interrupt Status   RO */
 
 #define FPL011RIS_OEIS 0x400U /* Overrun error interrupt mask.  */
 #define FPL011RIS_BEIS 0x200U /* Break error interrupt mask  */
@@ -179,7 +179,7 @@ extern "C"
 #define FPL011RIS_CTSMIS 0x2U /* nUARTCTS modem interrupt mask.  */
 #define FPL011RIS_RIMIS 0x1U  /* nUARTRI modem interrupt mask.  */
 
-    /* Mask interrupt Status R0  */
+/* Mask interrupt Status R0  */
 
 #define FPL011MIS_OEMIS 0x400U /* Overrun error interrupt mask.  */
 #define FPL011MIS_BEMIS 0x200U /* Break error interrupt mask  */

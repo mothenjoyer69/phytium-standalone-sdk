@@ -112,11 +112,25 @@ FError FGmacCfgInitialize(FGmac *instance_p, const FGmacConfig *input_config_p)
     /* de-initialize device instance */
 	FGmacDeInitialize(instance_p);
 	instance_p->config = *input_config_p;
+   
+ 
+   /*Phy Awaken*/
+
+    ret = FGmacPhyAwaken(instance_p);
+      if (FGMAC_SUCCESS != ret)
+    {
+        FGMAC_ERROR("phy awaken failed!");
+        return ret;
+    }
+
 
     /* initialize the gmac controller */
-	ret = FGmacReset(instance_p);
-	if (FGMAC_SUCCESS != ret)
-		return ret;
+	ret = FGmacReset(instance_p); // permmit failed
+	if (FGMAC_SUCCESS != ret) 
+    {
+        printf("FGmacReset failed \r\n");
+    }
+		
 
     ret = FGmacControllerConfigure(instance_p);
 	if (FGMAC_SUCCESS != ret)
@@ -124,7 +138,7 @@ FError FGmacCfgInitialize(FGmac *instance_p, const FGmacConfig *input_config_p)
 
 	/* initialize the gmac dma controller */
 	ret = FGmacDmaConfigure(instance_p);
-	if (FGMAC_SUCCESS == ret)
+    if (FGMAC_SUCCESS == ret)
 	{
 		instance_p->is_ready = FT_COMPONENT_IS_READY;
 	}
@@ -162,7 +176,7 @@ static FError FGmacReset(FGmac *instance_p)
 	uintptr base_addr = instance_p->config.base_addr;
 	FError ret = FGMAC_SUCCESS;
 	u32 reg_val;
-    static boolean swr_done = FALSE;    
+        
 
 	/* backup mac address before software reset */
 	memset(mac_addr, 0, sizeof(mac_addr));
@@ -175,16 +189,10 @@ static FError FGmacReset(FGmac *instance_p)
     /* stop gmac/dma tx and rx */
     FGmacStop(instance_p);
     
-	/* do software reset only for the first init */
-    if (FALSE == swr_done)
-    {
-        ret = FGmacSoftwareReset(base_addr, FGMAC_RETRY_TIMES);
-        if (FGMAC_SUCCESS != ret)
-            return ret;
+	/* do software reset per init */
+    ret = FGmacSoftwareReset(base_addr, FGMAC_RETRY_TIMES); 
 
-        swr_done = TRUE;
-    }
-    
+      
     /* disable gmac & dma interrupts */
     FGmacSetInterruptMask(instance_p, FGMAC_CTRL_INTR, FGMAC_ISR_MASK_ALL_BITS);
     FGmacSetInterruptMask(instance_p, FGMAC_DMA_INTR, FGMAC_DMA_INTR_ENA_ALL_MASK);
@@ -192,7 +200,7 @@ static FError FGmacReset(FGmac *instance_p)
     /* recover mac address after softwate reset */
 	FGmacSetMacAddr(base_addr, mac_addr);
 
-	return ret;
+	return ret;// may return error
 }
 
 /**
@@ -475,9 +483,10 @@ static FError FGmacDmaConfigure(FGmac *instance_p)
 
     /* 刷新DMA发送FIFO FTF */
 	ret = FGmacFlushTxFifo(base_addr, FGMAC_RETRY_TIMES);
-    if (FGMAC_SUCCESS != ret)
+
+    if(FGMAC_SUCCESS != ret)
 	{
-		return ret;
+        printf("FGmac Flush Failed\r\n");
 	}
 
     /* AXI 突发长度 BLEN 16,8,4 */

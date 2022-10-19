@@ -51,7 +51,7 @@ void FXmacInit(ethernetif *ethernetif_p, struct netif *netif)
 #endif
 
 	/* set mac address */
-	status = FXmacSetMacAddress(xmac_p, (void*)(netif->hwaddr), 1);
+	status = FXmacSetMacAddress(xmac_p, (void*)(netif->hwaddr), 0);
 	if (status != FT_SUCCESS)
 	{
 		FXMAC_LWIP_HW_PRINT_E("In %s:Emac Mac Address set failed...\r\n",__func__);
@@ -187,7 +187,6 @@ void FXmacLinkChange(void *args)
 				xmac_p->link_status = FXMAC_NEGOTIATING;
 				FXMAC_LWIP_HW_PRINT_I("need NEGOTIATING");
 			}
-
 		}
 		else
 		{

@@ -40,7 +40,7 @@ extern "C"
 /************************** Constant Definitions *****************************/
 
 /* phy id */
-#define FGMAC_AR803X_PHY_ID1             0x4D
+#define FGMAC_AR803X_PHY_ID1             0x4D  /*803xPhy芯片 id1值为4d   8035芯片 id1 为0x004d  id2 为0xd072 */
 #define FGMAC_AR803X_PHY_ID2             0x4D
 
 /* address and data port */

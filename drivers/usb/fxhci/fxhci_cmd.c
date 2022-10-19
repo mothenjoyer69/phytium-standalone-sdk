@@ -93,6 +93,26 @@ static FXhciTransCode FXhciWaitForCmd(FXhci *const xhci,
 	return cc;
 }
 
+FXhciTransCode FXhciCmdNop(FXhci *const xhci)
+{
+	FXhciTrb *const cmd = FXhciNextCmdTrb(xhci);
+	FXHCI_TRB_SET(TT, cmd, FXHCI_TRB_CMD_NOOP); /* TRB Type */
+
+	FXhciPostCmd(xhci);
+
+	/* wait for result in event ring */
+	FXhciTransCode cc = FXhciWaitForCmdDone(xhci, cmd, 1);
+
+	FUSB_INFO("Command ring is %srunning: cc: %d",
+				(FXhciReadOper64(&xhci->mmio, FXHCI_REG_OP_CRCR) & FXHCI_REG_OP_CRCR_CRR) ? "" : "not ", /* check if cmd ring is running */
+				cc);
+
+	if (cc != FXHCI_CC_SUCCESS)
+		FUSB_ERROR("noop command failed. ");
+
+	return cc;
+}
+
 /*
  * xhci_cmd_* return >= 0: xhci completion code (cc)
  *		      < 0: driver error code

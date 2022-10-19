@@ -1,4 +1,4 @@
-# FUSB FATFS 大容量存储器（Mass storage Device）测试 (尚未测试完成)
+# FUSB FATFS 大容量存储器（Mass storage Device）测试
 
 ## 1. 例程介绍
 
@@ -45,15 +45,15 @@ U盘的接口描述符如下
 
 ### 2.1 硬件配置方法
 
-><font size="1">哪些硬件平台是支持的，需要哪些外设，例程与开发板哪些IO口相关等（建议附录开发板照片，展示哪些IO口被引出）</font><br />
-
-本例程在FT2000/4平台测试通过，您可以参考以下方法配置本例程所需要的硬件和软件环境，
-- FT2000/4开发板
+本例程在E2000D Demo板 通过验证，您可以参考以下方法配置本例程所需要的硬件和软件环境，
+- E2000D Demo板
 - 通用USB集线器
-- Sandisk Ultra U盘
-- 瑞萨 μPD720201 系列 USB-PCIE 卡 (兼容XHCI 1.0)
+- 通用U盘
+- 通用鼠标/键盘
 
-![hardware](./figs/usb-pcie-usb-disk.jpg)
+![board](./figs/board.png)
+
+![connect](./figs/connect.png)
 
 ### 2.2 SDK配置方法
 
@@ -64,15 +64,14 @@ U盘的接口描述符如下
 本例程需要的配置包括，
 - FATFS组件（以FUSB作为底层实现），依赖 USE_FATFS 和 SELECT_FATFS_USB
 - USB组件 (以FXHCI作为底层实现)，依赖 USE_USB 和 ENABLE_USB_FXHCI
-- PCIE组件 (以FPCIE作为底层实现)，依赖 USE_PCIE 和 ENABLE_F_PCIE
 - SHELL组件, 依赖 USE_LETTER_SHELL
 
 - 本例子已经提供好如下的编译指令：
     1. make 将目录下的工程进行编译
     2. make clean  将目录下的工程进行清理
     3. make boot   将目录下的工程进行编译，并将生成的 elf 复制到目标地址
-    4. make load_ft2004_aarch64  将预设64bit ft2004 下的配置加载至工程中
-    5. make load_ft2004_aarch32  将预设32bit ft2004 下的配置加载至工程中
+    4. make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
+    5. make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
     6. make menuconfig   配置目录下的参数变量
 
 - 使用方法为在当前目录下执行以上指令
@@ -85,7 +84,7 @@ U盘的接口描述符如下
 
 - 选择目标平台和例程需要的配置
 ```
-make load_ft2004_aarch32
+make load_e2000d_aarch64
 ```
 
 - 进行编译
@@ -98,14 +97,9 @@ make
 make boot
 ```
 
-#### 开发板载入步骤
-
+- 烧录镜像并进入开发板shell界面
 ```
-    setenv ipaddr 192.168.4.20            /* 设置开发板上ip */
-    setenv serverip 192.168.4.50          /* 设置目标tftp服务器ip */
-    setenv gatewayip 192.168.4.1          /* 设置网关ip */
-    tftpboot f0000000 baremetal.elf        /* 通过tftp通信,将例程中 elf 拷贝至内存中 */
-    bootelf -p f0000000                   /* 加载代码 */
+make flash monitor
 ```
 
 ### 2.4 输出与实验现象
@@ -183,5 +177,6 @@ $ fatfs_usb list
 ><font size="1">记录例程的重大修改记录，标明修改发生的版本号 </font><br />
 
 v0.1.15, 首次合入
+v0.3.1, 支持E2000
 
 

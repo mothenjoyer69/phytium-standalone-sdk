@@ -3,7 +3,7 @@
 
 /* Project Configuration */
 
-#define CONFIG_TARGET_NAME "e2000d_baremetal_a64"
+#define CONFIG_TARGET_NAME "e2000q_baremetal_a64"
 /* end of Project Configuration */
 
 /* Platform Setting */
@@ -14,7 +14,7 @@
 #define CONFIG_TARGET_ARMV8_AARCH64
 #define CONFIG_USE_CACHE
 #define CONFIG_USE_MMU
-/* CONFIG_USE_SYS_TICK is not set */
+#define CONFIG_USE_SYS_TICK
 /* CONFIG_MMU_DEBUG_PRINTS is not set */
 /* end of Arch Configuration */
 
@@ -22,8 +22,8 @@
 
 /* CONFIG_TARGET_F2000_4 is not set */
 /* CONFIG_TARGET_D2000 is not set */
-/* CONFIG_TARGET_E2000Q is not set */
-#define CONFIG_TARGET_E2000D
+#define CONFIG_TARGET_E2000Q
+/* CONFIG_TARGET_E2000D is not set */
 /* CONFIG_TARGET_E2000S is not set */
 #define CONFIG_TARGET_E2000
 #define CONFIG_DEFAULT_DEBUG_PRINT_UART1
@@ -50,7 +50,7 @@
 /* CAN Configuration */
 
 #define CONFIG_USE_FCAN
-/* CONFIG_FCAN_USE_CANFD is not set */
+#define CONFIG_FCAN_USE_CANFD
 /* end of CAN Configuration */
 /* CONFIG_USE_I2C is not set */
 /* CONFIG_USE_TIMER is not set */
@@ -72,8 +72,8 @@
 /* Building Option */
 
 /* CONFIG_LOG_VERBOS is not set */
-#define CONFIG_LOG_DEBUG
-/* CONFIG_LOG_INFO is not set */
+/* CONFIG_LOG_DEBUG is not set */
+#define CONFIG_LOG_INFO
 /* CONFIG_LOG_WARN is not set */
 /* CONFIG_LOG_ERROR is not set */
 /* CONFIG_LOG_NONE is not set */

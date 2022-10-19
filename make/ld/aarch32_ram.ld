@@ -74,14 +74,6 @@ SECTIONS
         _shell_code_end = .;
     }> ROM
 
-    .cherryusb (ALIGN(64)):{
-        /* section information for usbh class */
-        . = ALIGN(4);
-        _usbh_class_info_start = .;
-        KEEP(*(usbh_class_info))
-        _usbh_class_info_end = .;
-    }> ROM
-
     .init :{
         KEEP (*(SORT_NONE(.init)))
     }> ROM

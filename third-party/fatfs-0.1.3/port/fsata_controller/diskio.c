@@ -16,7 +16,8 @@
 #include "fsata.h"
 #include "fsata_hw.h"
 
-#define PORT_NUM    0  /* sata link port 1 */
+#define HOST_NUM    0  /* sata host */
+#define PORT_NUM    0  /* sata link port */
 
 #define FSATA_DEBUG_TAG "FSATA-CONTROLLER-DISKIO"
 #define FSATA_ERROR(format, ...)   FT_DEBUG_PRINT_E(FSATA_DEBUG_TAG, format, ##__VA_ARGS__)
@@ -46,7 +47,7 @@ DSTATUS disk_status (
 {
 	DSTATUS status = STA_NOINIT;
 
-	if (FT_COMPONENT_IS_READY == sata_device[PORT_NUM].is_ready)
+	if (FT_COMPONENT_IS_READY == sata_device[HOST_NUM].is_ready)
 		status &= ~STA_NOINIT; /* 假设Sata处于插入状态 */
 
 	return status;
@@ -190,7 +191,7 @@ DRESULT disk_read (
 	BYTE *io_buf = buff;
 	UINT err = FSATA_SUCCESS;
 
-	err = FSataReadWrite(&sata_device[PORT_NUM], PORT_NUM, sector, count, io_buf, 0);
+	err = FSataReadWrite(&sata_device[HOST_NUM], PORT_NUM, sector, count, io_buf, 0);
 
 	if (FSATA_SUCCESS != err)
 	{
@@ -216,7 +217,7 @@ DRESULT disk_write (
 	const BYTE *io_buf = buff;
 	UINT err = FSATA_SUCCESS;
 
-	err = FSataReadWrite(&sata_device[PORT_NUM], PORT_NUM, sector, count, (u8 *)io_buf, 1);
+	err = FSataReadWrite(&sata_device[HOST_NUM], PORT_NUM, sector, count, (u8 *)io_buf, 1);
 
 	if (FSATA_SUCCESS != err)
 	{
@@ -248,7 +249,7 @@ DRESULT disk_ioctl (
 			break;
 		/* 所有可用的扇区数目（逻辑寻址即LBA寻址方式） */			
 		case GET_SECTOR_COUNT:
-			*((DWORD *)buff) = sata_device[PORT_NUM].port[PORT_NUM].dev_info.lba512;
+			*((DWORD *)buff) = sata_device[HOST_NUM].port[PORT_NUM].dev_info.lba512;
 			res = RES_OK; 
 			break;
 		/* 返回磁盘扇区大小, 只用于f_mkfs() */
@@ -257,7 +258,7 @@ DRESULT disk_ioctl (
 			break;
 		/* 每个扇区有多少个字节 */			
 		case GET_BLOCK_SIZE:
-			*((DWORD *)buff) = sata_device[PORT_NUM].port[PORT_NUM].dev_info.blksz;
+			*((DWORD *)buff) = sata_device[HOST_NUM].port[PORT_NUM].dev_info.blksz;
 			res = RES_OK;
 			break;
 		case CTRL_TRIM:

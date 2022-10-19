@@ -30,11 +30,11 @@
  * @name: FXmacSetMacAddress
  * 
  * @msg: Set the MAC address for this driver/device.  The address is a 48-bit value.
- * The device must be stopped before calling this function.
+ * The device must be stopped before calling this function. 
  *
  * @param {FXmac *}: instance_p is a pointer to the instance to be worked on.
  * @param address_ptr is a pointer to a 6-byte MAC address.
- * @param index is a index to which MAC (1-4) address.
+ * @param index plus 1 is a index to which MAC (1-4) address.
  *
  * @return
  * - FT_SUCCESS if the MAC address was set successfully
@@ -43,7 +43,7 @@
  */
 FError FXmacSetMacAddress(FXmac *instance_p, u8 *address_ptr, u8 index)
 {
-    u32 MacAddr;
+    u32 mac_addr;
     u8 *aptr = (u8 *)(void *)address_ptr;
     u8 index_loc = index;
     FError status;
@@ -59,27 +59,26 @@ FError FXmacSetMacAddress(FXmac *instance_p, u8 *address_ptr, u8 index)
     }
     else
     {
-
         /* Set the MAC bits [31:0] in BOT */
-        MacAddr = *(aptr);
-        MacAddr |= ((u32)(*(aptr + 1)) << 8U);
-        MacAddr |= ((u32)(*(aptr + 2)) << 16U);
-        MacAddr |= ((u32)(*(aptr + 3)) << 24U);
+        mac_addr = *(aptr);
+        mac_addr |= ((u32)(*(aptr + 1)) << 8U);
+        mac_addr |= ((u32)(*(aptr + 2)) << 16U);
+        mac_addr |= ((u32)(*(aptr + 3)) << 24U);
         FXMAC_WRITEREG32(instance_p->config.base_address,
-                         ((u32)FXMAC_GEM_SA1B + ((u32)index_loc * (u32)8)), MacAddr);
+                         ((u32)FXMAC_GEM_SA1B + ((u32)index_loc * (u32)8)), mac_addr);
 
         /* There are reserved bits in TOP so don't affect them */
-        MacAddr = FXMAC_READREG32(instance_p->config.base_address,
+        mac_addr = FXMAC_READREG32(instance_p->config.base_address,
                                   ((u32)FXMAC_GEM_SA1T + ((u32)index_loc * (u32)8)));
 
-        MacAddr &= (u32)(~FXMAC_GEM_SAB_MASK);
+        mac_addr &= (u32)(~FXMAC_GEM_SAB_MASK);
 
         /* Set MAC bits [47:32] in TOP */
-        MacAddr |= (u32)(*(aptr + 4));
-        MacAddr |= (u32)(*(aptr + 5)) << 8U;
+        mac_addr |= (u32)(*(aptr + 4));
+        mac_addr |= (u32)(*(aptr + 5)) << 8U;
 
         FXMAC_WRITEREG32(instance_p->config.base_address,
-                         ((u32)FXMAC_GEM_SA1T + ((u32)index_loc * (u32)8)), MacAddr);
+                         ((u32)FXMAC_GEM_SA1T + ((u32)index_loc * (u32)8)), mac_addr);
 
         status = (FError)(FT_SUCCESS);
     }
@@ -121,16 +120,16 @@ void FXmacGetMacAddress(FXmac *instance_p, u8 *address_ptr, u8 index)
  *
  * @param instance_p is a pointer to the instance to be worked on.
  * @param id_check is type ID to be configured.
- * @param Index is a index to which Type ID (1-4).
+ * @param index plus 1 is a index to which Type ID (1-4).
  *
  * @return
  * - FT_SUCCESS if the MAC address was set successfully
  * - FXMAC_ERR_MAC_IS_PROCESSING if the device has not yet been stopped
  *
  */
-FError FXmacSetTypeIdCheck(FXmac *instance_p, u32 id_check, u8 Index)
+FError FXmacSetTypeIdCheck(FXmac *instance_p, u32 id_check, u8 index)
 {
-    u8 index_loc = Index;
+    u8 index_loc = index;
     FError status;
     FASSERT(instance_p != NULL);
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
@@ -144,7 +143,6 @@ FError FXmacSetTypeIdCheck(FXmac *instance_p, u32 id_check, u8 Index)
     else
     {
 
-        /* Index ranges 1 to 4, for offset calculation is 0 to 3. */
         /* Set the ID bits in MATCHx register */
         FXMAC_WRITEREG32(instance_p->config.base_address,
                          ((u32)FXMAC_MATCH1_OFFSET + ((u32)index_loc * (u32)4)), id_check);

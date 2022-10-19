@@ -53,6 +53,8 @@ static void FCanCmdUsage(void)
     printf("        -- deinit can intr, default can_id=0\r\n");
     printf("    can deinit <can_id>\r\n");
     printf("        -- deinit can, default can_id=0\r\n");
+    printf("    can auto\r\n");
+    printf("        -- can auto test by can0 and can1 loopback\r\n");
 
 }
 
@@ -81,7 +83,6 @@ static int FCanCmdEntry(int argc, char *argv[])
             can_id = (u32)simple_strtoul(argv[2], NULL, 10);
             arb_baud = (u32)simple_strtoul(argv[3], NULL, 10);
             data_baud = (u32)simple_strtoul(argv[4], NULL, 10);
-            
         }
         else
         {
@@ -92,7 +93,7 @@ static int FCanCmdEntry(int argc, char *argv[])
         arb_baud = arb_baud * 1000;
         data_baud = data_baud * 1000;
         ret = FCanProbe(can_id, arb_baud, data_baud);
-        }
+    }
     else if (!strcmp(argv[1], "send"))
     {
         if (argc >= 5)
@@ -173,9 +174,11 @@ static int FCanCmdEntry(int argc, char *argv[])
         }
         FCanDebugTest(can_id);
     }
-
+    else if (!strcmp(argv[1], "auto"))
+    {
+        FCanAutoTest();
+    }
     
-
     return ret;
 }
 

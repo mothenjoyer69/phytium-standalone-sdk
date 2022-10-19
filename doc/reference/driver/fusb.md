@@ -26,6 +26,12 @@ USB可靠传输（具有反馈机制）的最小单位是事务，事务就是�
 ├── fusb_g.c
 ├── fusb_generic_hub.c
 ├── fusb_generic_hub.h
+├── fusb_hid.c
+├── fusb_hid.h
+├── fusb_hub.c
+├── fusb_hub.h
+├── fusb_msc.c
+├── fusb_msc.h
 ├── fusb_private.h
 ├── fusb_sinit.c
 ```
@@ -36,11 +42,11 @@ USB可靠传输（具有反馈机制）的最小单位是事务，事务就是�
 
 参考以下步骤完成 FUSB 硬件配置，
 
-- 1. FUSB驱动支持FT2000/4, D2000和E2000，在FT2000/4上完成测试
+- 1. FUSB驱动支持 E2000，在 E2000 上完成测试
 
 参考以下步骤完成 FUSB 软件配置，
 
-- 1. 通过 PCIe 总线连接或者板载外设，选择USB控制器类型，如XHCI
+- 1. 选择USB控制器类型为 XHCI
 - 2. 配置 FUSB 的内存池空间，推荐在1Mb以上
 - 3. 注册USB设备驱动
 - 4. 调用USB控制器驱动接口启动FUSB实例
@@ -50,7 +56,7 @@ USB可靠传输（具有反馈机制）的最小单位是事务，事务就是�
 ## 4 应用示例
 
 - USB主机操作和USB设备发现
-### [fxhci_host_pcie](../../../baremetal/example/peripheral/usb/fxhci_host_pcie)
+### [fxhci_host](../../../baremetal/example/peripheral/usb/fxhci_host)
 
 - USB大容量存储器读写
 ### [fusb_fatfs](../../../baremetal/example/storage/fusb_fatfs)
@@ -154,11 +160,17 @@ typedef struct _FUsbHc
 ```c
 typedef struct
 {
+	void *(*malloc_align)(size_t size, size_t align);
+	void (*free)(void *mem);
+} FUsbMemAllocator; /* memory allocator used in USB system */
+
+typedef struct
+{
     u32 instance_id; /* id for this USB system */
     uintptr base_addr; /* base addr of Hc register, set as 0 for pci-usb */
-	uintptr memp_beg; /* start addr of memory pool in this USB system */
-	uintptr memp_end; /* start addr of memory pool in this USB system */
-	boolean pcie_mode; /* TRUE if USB Hc is attached in PCIe bus */
+	u32 irq_num;
+	u32 irq_priority;
+	FUsbMemAllocator allocator; /* memory allocator to support dynamic memory */
 } FUsbConfig; /* configure data of the USB system */
 ```
 
@@ -174,7 +186,6 @@ typedef struct _FUsb
 	/* hook to set init function for specific device type */
 	FUsbDevInitFunc dev_init[FUSB_MAX_DEV_TYPE_NUM];
 	u32 dev_init_num; /* number of init function in used */
-	FMemp memp; /* instance to memory pool */
 	u32 is_ready; /* indicator of system okay */
 } FUsb; /* instance of the USB system */
 ```
@@ -294,44 +305,6 @@ Return:
 
 - 无
 
-#### FUsbMempAllocate
-
-```c
-void *FUsbMempAllocate(FUsb *instance, size_t size, size_t align)
-```
-
-Note:
-
-- 从USB内存池分配一块内存，并清零分配的空间
-
-Input:
-
-- {FUsb} *instance, USB实例
-- {size_t} size, 请求分配的字节数
-- {size_t} align, 分配空间的对齐方式，起始地址按align字节对齐
-
-Return:
-
-- {void *} 分配的内存空间，如果失败返回NULL
-
-#### FUsbMempFree
-
-```c
-void FUsbMempFree(FUsb *instance, void *ptr)
-```
-
-Note:
-
-- 释放从USB内存池分配的空间
-
-Input:
-
-- {FUsb} *instance, USB实例
-- {void} *ptr, 待释放空间的首地址
-
-Return:
-
-- 无
 
 #### FUsbAssignDevInitFunc
 

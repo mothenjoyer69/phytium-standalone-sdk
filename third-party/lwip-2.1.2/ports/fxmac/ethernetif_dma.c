@@ -432,7 +432,7 @@ void FXmacRecvHandler(void *arg)
 			/* store it in the receive queue,
 			 * where it'll be processed by a different handler
 			 */
-			if (FXmacPqEnqueue(ethernetif_p->recv_q, (void*)p) < 0) 
+			if (FXmacPqEnqueue(&ethernetif_p->recv_q, (uintptr)p) < 0) 
 			{
 #if LINK_STATS
 				lwip_stats.link.memerr++;

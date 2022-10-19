@@ -94,6 +94,7 @@ struct netif *lwip_port_add(struct netif *netif,
 
 void lwip_port_start(struct netif *netif);
 void lwip_port_stop(struct netif *netif);
+void lwip_port_deinit(struct netif *netif);
 
 #ifdef __cplusplus
 }

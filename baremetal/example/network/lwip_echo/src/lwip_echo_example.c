@@ -28,7 +28,7 @@
 #include "lwip/init.h"
 #include "lwip_echo_example.h"
 #include "ft_debug.h"
-
+#include "shell.h"
 #if LWIP_IPV6
 #include "lwip/ip.h"
 #include "lwip/ip6_addr.h"
@@ -56,9 +56,10 @@ struct netif *echo_netif;
 
 int LwipEchoInit(UserConfig *UserConfig)
 {
+	static int lwip_init_flg = 0;
 	/* the mac address of the board. this should be unique per board */
 	unsigned char mac_ethernet_address[] =
-	{0x00, 0x04, 0x66, 0x00, 0x11, 0x22};
+	{0x98, 0x0e, 0x24, 0x00, 0x11, 0x22};
 
 	echo_netif = &server_netif;
 
@@ -78,7 +79,12 @@ int LwipEchoInit(UserConfig *UserConfig)
 #endif
 #endif
 
-	lwip_init();
+
+	if(lwip_init_flg == 0)
+	{
+		lwip_init(); //lwip only init 1 times
+		lwip_init_flg++;
+	}
 
 #if !LWIP_IPV6
 	/* Add network interface to the netif_list, and set it as default */
@@ -151,30 +157,30 @@ int LwipEchoInit(UserConfig *UserConfig)
 		}
 	}
 
-	lwip_port_stop(echo_netif);
-
 	ipaddr.addr = echo_netif->ip_addr.addr;
 	gw.addr = echo_netif->gw.addr;
 	netmask.addr = echo_netif->netmask.addr;
 
 #endif
-
 	return 0;
 }
 
 void LwipEchoPing(int ping_times)
 {
-	static int flag = 0;
+
 	int milli_sec = 0;
-	if (flag == 0)
-	{
-		lwip_port_start(echo_netif);
-		flag = 1;
-	}
+
 	milli_sec = ping_times * 1000;
 	/* receive and process packets */
 	while (0 < milli_sec--) 
 	{
+
+		if(shellCtrlc())
+		{
+			printf("exit \r\n");
+			break;
+		}
+
 		if((milli_sec %1000) == 0)
 		{
 			printf("time left %d second \r\n",ping_times -- );
@@ -192,3 +198,8 @@ void LwipEchoPing(int ping_times)
 }
 
 
+
+int LwipEchoDeinit(void)
+{
+	lwip_port_deinit(&server_netif);
+}

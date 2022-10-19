@@ -52,8 +52,8 @@
 
 /* CONFIG_ENABLE_FXMAC is not set */
 #define CONFIG_ENABLE_FGMAC
-#define CONFIG_FGMAC_PHY_COMMON
-/* CONFIG_FGMAC_PHY_AR803X is not set */
+/* CONFIG_FGMAC_PHY_COMMON is not set */
+#define CONFIG_FGMAC_PHY_AR803X
 /* end of Eth Configuration */
 /* CONFIG_USE_CAN is not set */
 /* CONFIG_USE_I2C is not set */
@@ -111,7 +111,7 @@
 /* CONFIG_USE_EXT_COMPILER is not set */
 /* CONFIG_USE_KLIN_SYS is not set */
 /* end of Cross-Compiler Setting */
-/* CONFIG_OUTPUT_BINARY is not set */
+#define CONFIG_OUTPUT_BINARY
 /* end of Compiler Options */
 /* end of Building Option */
 

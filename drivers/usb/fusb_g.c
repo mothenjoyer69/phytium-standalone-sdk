@@ -35,17 +35,25 @@
 /************************** Function Prototypes ******************************/
 
 /************************** Variable Definitions *****************************/
-
-const FUsbConfig FUSBHC_CONFIG_TBL[1] =
+const FUsbConfig FUSBHC_CONFIG_TBL[FUSB3_NUM] =
 {
-    [0] = 
+    [FUSB3_ID_0] = 
     {
-        .instance_id = 0,
-        .base_addr = 0,
-        .memp_beg = 0,
-        .memp_end = 0,
-        .pcie_mode = TRUE
+        .instance_id = FUSB3_ID_0,
+        .base_addr = FUSB3_0_BASE_ADDR,
+        .irq_num = FUSB3_0_IRQ_NUM,
+        .irq_priority = 0U,
+        .allocator = NULL
     },
+
+    [FUSB3_ID_1] = 
+    {
+        .instance_id = FUSB3_ID_1,
+        .base_addr = FUSB3_1_BASE_ADDR,
+        .irq_num = FUSB3_1_IRQ_NUM,
+        .irq_priority = 0U,
+        .allocator = NULL
+    }
 };
 
 

@@ -15,9 +15,8 @@ CONFIG_TARGET_NAME="e2000q_baremetal_a32"
 CONFIG_TARGET_ARMV8_AARCH32=y
 # CONFIG_TARGET_ARMV8_AARCH64 is not set
 CONFIG_USE_CACHE=y
-# CONFIG_USE_L3CACHE is not set
 CONFIG_USE_MMU=y
-# CONFIG_USE_SYS_TICK is not set
+CONFIG_USE_SYS_TICK=y
 CONFIG_USE_AARCH64_L1_TO_AARCH32=y
 # end of Arch Configuration
 
@@ -29,6 +28,7 @@ CONFIG_USE_AARCH64_L1_TO_AARCH32=y
 CONFIG_TARGET_E2000Q=y
 # CONFIG_TARGET_E2000D is not set
 # CONFIG_TARGET_E2000S is not set
+CONFIG_TARGET_E2000=y
 CONFIG_DEFAULT_DEBUG_PRINT_UART1=y
 # CONFIG_DEFAULT_DEBUG_PRINT_UART0 is not set
 # CONFIG_DEFAULT_DEBUG_PRINT_UART2 is not set
@@ -57,10 +57,12 @@ CONFIG_USE_CAN=y
 # CAN Configuration
 #
 CONFIG_USE_FCAN=y
+CONFIG_FCAN_USE_CANFD=y
 # end of CAN Configuration
 
 # CONFIG_USE_I2C is not set
 # CONFIG_USE_TIMER is not set
+# CONFIG_USE_MIO is not set
 # CONFIG_USE_SDMMC is not set
 # CONFIG_USE_PCIE is not set
 # CONFIG_USE_WDT is not set
@@ -79,8 +81,8 @@ CONFIG_USE_FCAN=y
 # Building Option
 #
 # CONFIG_LOG_VERBOS is not set
-CONFIG_LOG_DEBUG=y
-# CONFIG_LOG_INFO is not set
+# CONFIG_LOG_DEBUG is not set
+CONFIG_LOG_INFO=y
 # CONFIG_LOG_WARN is not set
 # CONFIG_LOG_ERROR is not set
 # CONFIG_LOG_NONE is not set
@@ -123,7 +125,7 @@ CONFIG_GCC_OPTIMIZE_LEVEL=0
 # CONFIG_USE_KLIN_SYS is not set
 # end of Cross-Compiler Setting
 
-# CONFIG_OUTPUT_BINARY is not set
+CONFIG_OUTPUT_BINARY=y
 # end of Compiler Options
 # end of Building Option
 
@@ -157,6 +159,7 @@ CONFIG_USE_BACKTRACE=y
 CONFIG_USE_TLSF=y
 # CONFIG_USE_SPIFFS is not set
 # CONFIG_USE_LITTLE_FS is not set
+# CONFIG_USE_CHERRY_USB is not set
 # end of Third-Party Configuration
 
 #

@@ -40,7 +40,7 @@
 
 使能以下配置
 
-- CONFIG_ENABLE_FWDT，使能FWDT驱动组件
+- CONFIG_USE_FWDT，使能FWDT驱动组件
 - CONFIG_USE_LETTER_SHELL，选择串口shell测试
 
 - 本例子已经提供好具体的编译指令，以下进行介绍：

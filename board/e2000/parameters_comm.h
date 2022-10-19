@@ -494,10 +494,20 @@ enum
 
 #define FDDMA_INSTANCE_NUM       2U
 
+#define FDDMA0_UART0_TX_SLAVE_ID          2U  /* uart0 tx slave-id */
+#define FDDMA0_UART1_TX_SLAVE_ID          3U  /* uart1 tx slave-id */
+#define FDDMA0_UART2_TX_SLAVE_ID          4U  /* uart2 tx slave-id */
+#define FDDMA0_UART3_TX_SLAVE_ID          5U  /* uart3 tx slave-id */
+
 #define FDDMA0_SPIM0_TX_SLAVE_ID          6U  /* spi0 tx slave-id */
 #define FDDMA0_SPIM1_TX_SLAVE_ID          7U  /* spi1 tx slave-id */
 #define FDDMA0_SPIM2_TX_SLAVE_ID          8U  /* spi2 tx slave-id */
 #define FDDMA0_SPIM3_TX_SLAVE_ID          9U  /* spi3 tx slave-id */
+
+#define FDDMA0_UART0_RX_SLAVE_ID          15U  /* uart0 rx slave-id */
+#define FDDMA0_UART1_RX_SLAVE_ID          16U  /* uart1 rx slave-id */
+#define FDDMA0_UART2_RX_SLAVE_ID          17U  /* uart2 rx slave-id */
+#define FDDMA0_UART3_RX_SLAVE_ID          18U  /* uart3 rx slave-id */
 
 #define FDDMA0_SPIM0_RX_SLAVE_ID          19U /* spi0 rx slave-id */
 #define FDDMA0_SPIM1_RX_SLAVE_ID          20U /* spi1 rx slave-id */
@@ -599,8 +609,11 @@ typedef enum
 #define FUSB3_ID_0         0U
 #define FUSB3_ID_1         1U
 #define FUSB3_NUM          2U
+#define FUSB3_XHCI_OFFSET  0x8000U
 #define FUSB3_0_BASE_ADDR  0x31A00000U
 #define FUSB3_1_BASE_ADDR  0x31A20000U
+#define FUSB3_0_IRQ_NUM    48U
+#define FUSB3_1_IRQ_NUM    49U
 /*****************************************************************************/
 
 #ifdef __cplusplus

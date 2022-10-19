@@ -24,6 +24,8 @@
 
 本例程支持的硬件平台包括
 
+![hardware](./pic/hw.png "hw.png")
+
 - E2000 release板测试 MIO9 #define DS_1339_MIO MIO_INSTANCE_9 方可使用
 
 E2000D对应的配置项是：

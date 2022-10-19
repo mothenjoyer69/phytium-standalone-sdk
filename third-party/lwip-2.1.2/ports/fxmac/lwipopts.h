@@ -31,6 +31,7 @@
 
 
 #include "sdkconfig.h"
+
 #ifndef SDK_CONFIG_H__
     #warning "Please include sdkconfig.h"
 #endif
@@ -78,7 +79,7 @@
 #define LWIP_TCP_KEEPALIVE 0
 
 #define MEM_ALIGNMENT 64
-#define MEM_SIZE 131072
+#define MEM_SIZE (1024 * 1024)
 #define MEMP_NUM_PBUF 16
 #define MEMP_NUM_UDP_PCB 4
 #define MEMP_NUM_TCP_PCB 32
@@ -139,6 +140,9 @@
 
 #define NETIF_DEBUG                LWIP_DBG_ON
 #define DHCP_DEBUG                 LWIP_DBG_OFF
+#define MEM_DEBUG                 LWIP_DBG_ON
+
+
 
 #define CONFIG_LINKSPEED_AUTODETECT 1
 

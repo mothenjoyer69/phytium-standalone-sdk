@@ -31,6 +31,7 @@ extern "C"
 #endif
     #include "lwip_port.h"
     int LwipEchoInit(UserConfig *UserConfig);
+    int LwipEchoDeinit(void);
     void LwipEchoPing(int ping_times);
 
     void TimerInit(void);

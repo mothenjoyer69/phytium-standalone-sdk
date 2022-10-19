@@ -196,6 +196,7 @@ typedef struct
     u32 phy_valid_mask;     /* phy valid addr sequence mask */
     u32 phy_speed;
     u32 phy_addr;            /* phy max valid addr, or the unique value */
+    u16 phy_id1;            /*phy tag,only value to identify phy*/
 } FGmac; /* FGMAC 驱动控制数据 */
 
 /************************** Variable Definitions *****************************/

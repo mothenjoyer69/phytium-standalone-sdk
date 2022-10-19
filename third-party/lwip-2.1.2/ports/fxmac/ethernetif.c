@@ -150,10 +150,10 @@ static struct pbuf *low_level_input(struct netif *netif)
     struct pbuf *p;
     
     /* see if there is data to process */
-    if (FXmacPqQlength(ethernetif_p->recv_q) == 0)
+    if (FXmacPqQlength(&ethernetif_p->recv_q) == 0)
         return NULL;
     /* return one packet from receive q */
-    p = (struct pbuf *)FXmacPqDequeue(ethernetif_p->recv_q);
+    p = (struct pbuf *)FXmacPqDequeue(&ethernetif_p->recv_q);
 
     return p;
 }
@@ -242,24 +242,23 @@ static err_t low_level_init(struct netif *netif)
     ethernetif_p = mem_malloc(sizeof *ethernetif_p);
     if (ethernetif_p == NULL)
     {
-        LWIP_DEBUGF(NETIF_DEBUG, ("ethernetif_p_init: out of memory\r\n"));
+        LWIP_DEBUGF(NETIF_DEBUG, ("ethernetif_p: out of memory\r\n"));
         return ERR_MEM;
     }
 
     xmac_netif_p = mem_malloc(sizeof *xmac_netif_p);
     if (xmac_netif_p == NULL)
     {
-        LWIP_DEBUGF(NETIF_DEBUG, ("ethernetif_p_init: out of memory\r\n"));
+        LWIP_DEBUGF(NETIF_DEBUG, ("xmac_netif_p: out of memory\r\n"));
+        mem_free(ethernetif_p);
         return ERR_MEM;
     }
 
     xmac_netif_p->state = (void *)ethernetif_p;
-    ethernetif_p->send_q = NULL;
-    ethernetif_p->recv_q = FXmacPqCreateQueue();
-    if (!ethernetif_p->recv_q)
-        return ERR_MEM;
-
-        /* maximum transfer unit */
+    FXmacQueueInit(&ethernetif_p->recv_q);
+    FXmacQueueInit(&ethernetif_p->send_q);
+    
+    /* maximum transfer unit */
 #ifdef XMAC_USE_JUMBO
     netif->mtu = FXMAC_MTU_JUMBO - FXMAC_HDR_SIZE;
 #else
@@ -269,9 +268,6 @@ static err_t low_level_init(struct netif *netif)
     netif->flags = NETIF_FLAG_BROADCAST | NETIF_FLAG_ETHARP |
                    NETIF_FLAG_LINK_UP;
 
-#if !NO_SYS
-    sys_sem_new(&xmac_netif_p->sem_rx_data_available, 0);
-#endif
     /* obtain config of this emac */
     FXMAC_LWIP_NET_PRINT_I("netif->state is %p \r\n ",netif->state);
     instance_p = &ethernetif_p->xmac_ctrl;
@@ -311,10 +307,11 @@ static err_t low_level_init(struct netif *netif)
 
     /* initialize the mac */
     FXmacInit(ethernetif_p, netif); 
+
+#if defined(LWIP_IPV6)
     /* enable copy all frames */
     FXmacSetOptions(instance_p, FXMAC_PROMISC_OPTION, 0);
-    /* close fcs check */
-    FXmacSetOptions(instance_p, FXMAC_FCS_STRIP_OPTION, 0);
+#endif
 
     /* initialize phy */
     phy_ret = FXmacPhyInit(instance_p,instance_p->config.speed,instance_p->config.duplex,instance_p->config.auto_neg);
@@ -457,3 +454,22 @@ err_t ethernetif_init(struct netif *netif)
     return ERR_OK;
 }
 
+
+void ethernetif_deinit(struct netif *netif)
+{
+    struct LwipPort *xmac_netif_p = (struct LwipPort *)(netif->state);
+    if(xmac_netif_p == NULL)
+    {
+        FXMAC_LWIP_NET_PRINT_E("%s,xmac_netif_p is NULL\n", __FUNCTION__);
+        return;
+    }
+
+    ethernetif *ethernetif_p = (ethernetif *)(xmac_netif_p->state);
+
+    if(ethernetif_p)
+    {
+        mem_free(ethernetif_p);
+    }
+
+    mem_free(xmac_netif_p);
+}

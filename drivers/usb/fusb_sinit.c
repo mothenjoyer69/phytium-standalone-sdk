@@ -23,7 +23,7 @@
  */
 
 /***************************** Include Files *********************************/
-
+#include "parameters.h"
 #include "fusb_private.h"
 
 /************************** Constant Definitions *****************************/
@@ -33,8 +33,7 @@
 /***************** Macros (Inline Functions) Definitions *********************/
 
 /************************** Variable Definitions *****************************/
-
-extern const FUsbConfig FUSBHC_CONFIG_TBL[1];
+extern const FUsbConfig FUSBHC_CONFIG_TBL[FUSB3_NUM];
 
 /************************** Function Prototypes ******************************/
 /**
@@ -48,7 +47,7 @@ const FUsbConfig *FUsbLookupConfig(u32 instance_id)
     const FUsbConfig *ptr = NULL;
     u32 index;
 
-    for (index = 0; index < (u32)1; index++)
+    for (index = 0; index < (u32)FUSB3_NUM; index++)
     {
         if (FUSBHC_CONFIG_TBL[index].instance_id == instance_id)
         {

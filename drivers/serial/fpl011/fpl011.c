@@ -110,7 +110,6 @@ FError FPl011CfgInitialize(FPl011 *uart_p, FPl011Config *config)
  */
 u32 FPl011Send(FPl011 *uart_p, u8 *byte_p, u32 length)
 {
-    u32 reg_value = 0;
     u32 sent_count = 0;
     FASSERT(uart_p != NULL);
     FASSERT(byte_p != NULL);
@@ -148,7 +147,8 @@ u32 FPl011SendBuffer(FPl011 *uart_p)
     u32 isbusy;
 
     isbusy = (u32)FUART_ISTRANSMITBUSY(uart_p->config.base_address);
-    while(isbusy == TRUE){
+    while(isbusy == TRUE)
+    {
         isbusy = (u32)FUART_ISTRANSMITBUSY(uart_p->config.base_address);
     }
 
@@ -272,50 +272,6 @@ u8 FPl011BlockReceive(FPl011 *uart_p)
     return FPl011RecvByte(uart_p->config.base_address);
 }
 
-/**
- * @name: FPl011SetBaudRate
- * @msg: Sets the baud rate for the device.
- * @param  uart_p is a pointer to the FPl011 instance
- * @param  BaudRate to be set
- * @return 
- *          FT_SUCCESS if everything configured as expected
- *          FPL011_ERROR_PARAM if the requested rate is not available
- *	  	  because there was too much error
- */
-FError FPl011SetBaudRate(FPl011 *uart_p, u32 baudrate)
-{
-    u32 temp;
-    u32 divider;
-    u32 remainder;
-    u32 fraction;
-
-    FASSERT(NULL != uart_p);
-    if ((baudrate * 2) > uart_p->config.ref_clock_hz)
-    {
-        return FPL011_ERROR_PARAM;
-    }
-
-    /* calculate baud rate divisor */
-    temp = 16 * baudrate;
-    divider = uart_p->config.ref_clock_hz / temp;
-    remainder = uart_p->config.ref_clock_hz % temp;
-    temp = (128 * remainder) / temp;
-    fraction = temp / 2;
-
-    if (0 != (temp & 1))
-    {
-        fraction++;
-    }
-
-    FPl011ClearSpecificOptions(uart_p, FPL011_OPTION_RXEN | FPL011_OPTION_TXEN);
-    /* set baud register */
-    FUART_WRITEREG32(uart_p->config.base_address, FPL011IBRD_OFFSET, divider);
-    FUART_WRITEREG32(uart_p->config.base_address, FPL011FBRD_OFFSET, fraction);
-    FPl011SetSpecificOptions(uart_p, FPL011_OPTION_RXEN | FPL011_OPTION_TXEN);
-    uart_p->config.baudrate = baudrate;
-    return FT_SUCCESS;
-}
-
 void FPl011IrqClearReciveTimeOut(FPl011 *uart_p)
 {
     u32 reg_temp;
@@ -330,58 +286,4 @@ void FPl011IrqEnableReciveTimeOut(FPl011 *uart_p)
     reg_temp = FPl011GetInterruptMask(uart_p);
     reg_temp |= FPL011MIS_RTMIS;
     FPl011SetInterruptMask(uart_p, reg_temp);
-}
-
-/**
- * @name: FPl011ProgramCtlReg
- * @msg: This function reprograms the control register according to the following
- * sequence mentioned in the TRM
- * @param uart_p is a pointer to the FPl011 instance
- * @param  ctrl_reg value to be written
- */
-void FPl011ProgramCtlReg(FPl011 *uart_p,u32 ctrl_reg)
-{
-    u32 line_ctrl_reg;
-    u32 temp_ctrl_reg;
-    u32 isbusy;
-    FPl011Config *config_p;
-    FASSERT(uart_p != NULL);
-    FASSERT(uart_p->is_ready == FT_COMPONENT_IS_READY);
-    config_p = &uart_p->config;
-    /*
-    * Check is TX completed. If Uart is disabled in the middle, cannot
-    * recover. So, keep this check before disable.
-    */
-    isbusy =  FUART_ISTRANSMITBUSY(config_p->base_address);
-    while (isbusy == (u32)TRUE)
-    {
-        isbusy = (u32)FUART_ISTRANSMITBUSY(config_p->base_address);
-    }
-    
-    /* Disable UART */
-    temp_ctrl_reg = FUART_READREG32(config_p->base_address,FPL011CR_OFFSET);
-    temp_ctrl_reg &=(~FPL011CR_UARTEN);
-    FUART_WRITEREG32(config_p->base_address, FPL011CR_OFFSET, temp_ctrl_reg );
-
-    /*
-	 * Flush the transmit FIFO by setting the FEN bit to 0 in the
-	 * Line Control Register
-	 */
-    line_ctrl_reg = FUART_READREG32(config_p->base_address,FPL011LCR_H_OFFSET) ;
-    line_ctrl_reg &= ~FPL011LCR_H_FEN;
-    FUART_WRITEREG32(config_p->base_address, FPL011LCR_H_OFFSET, line_ctrl_reg );
-
-    /* Setup the Control Register with the passed argument.*/
-    FUART_WRITEREG32(config_p->base_address, FPL011CR_OFFSET, ctrl_reg);
-
-    /* By default, driver works in FIFO mode, so set FEN as it is
-	 * cleared above
-	 */
-    line_ctrl_reg |=FPL011LCR_H_FEN;
-    FUART_WRITEREG32(config_p->base_address, FPL011LCR_H_OFFSET, line_ctrl_reg );
-
-    /* Enable UART */
-    temp_ctrl_reg = FUART_READREG32(config_p->base_address,FPL011CR_OFFSET);
-    temp_ctrl_reg |= FPL011CR_UARTEN;
-    FUART_WRITEREG32(config_p->base_address, FPL011CR_OFFSET, temp_ctrl_reg );
 }

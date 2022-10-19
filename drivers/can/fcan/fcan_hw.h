@@ -56,59 +56,81 @@
 /*----------------------------------------------------------------------------*/
 
 /* FCAN_CTRL mask */
-#define FCAN_CTRL_XFER_MASK     (0x1 << 0)   /*Transfer enable*/
-#define FCAN_CTRL_TXREQ_MASK    (0x1 << 1)  /*Transmit request*/
-#define FCAN_CTRL_AIME_MASK     (0x1 << 2)   /*Acceptance identifier mask enable*/
-#define FCAN_CTRL_RST_MASK      (0x1 << 7)   /* Soft rest 1:reset and auto clear */
-#define FCAN_CTRL_RFEIDF_MASK   (0x1 << 8)   /* whether generates frame recv completion interrupt when filtering frames */
-#define FCAN_CTRL_IRFEDT_MASK   (0x1 << 9)   /* whether generates frame recv completion interrupt when sending frame */
-#define FCAN_CTRL_IOF_MASK      (0x1 << 10)  /* send overload frame */
-#define FCAN_CTRL_FDCRC_MASK    (0x1 << 11)  /* Stuff count, crc mode */
+#define FCAN_CTRL_XFER_MASK     BIT(0)   /*Transfer enable*/
+#define FCAN_CTRL_TXREQ_MASK    BIT(1)   /*Transmit request*/
+#define FCAN_CTRL_AIME_MASK     BIT(2)   /*Acceptance identifier mask enable*/
+#define FCAN_CTRL_RST_MASK      BIT(7)   /* Soft rest 1:reset and auto clear */
+#define FCAN_CTRL_RFEIDF_MASK   BIT(8)   /* whether generates frame recv completion interrupt when filtering frames */
+#define FCAN_CTRL_IRFEDT_MASK   BIT(9)   /* whether generates frame recv completion interrupt when sending frame */
+#define FCAN_CTRL_IOF_MASK      BIT(10)  /* send overload frame */
+#define FCAN_CTRL_FDCRC_MASK    BIT(11)  /* Stuff count, crc mode */
 
 /* FCAN_INTR mask */
-#define FCAN_INTR_STATUS_MASK   (0xFF << 0) /* the interrupt status*/
-#define FCAN_INTR_BOIS_MASK     (0x1 << 0)  /* Bus off interrupt status*/
-#define FCAN_INTR_PWIS_MASK     (0x1 << 1)  /* Passive warning interrupt status*/
-#define FCAN_INTR_PEIS_MASK     (0x1 << 2)  /* Passive error interrupt status*/
-#define FCAN_INTR_RFIS_MASK     (0x1 << 3)  /* RX FIFO full interrupt status*/
-#define FCAN_INTR_TFIS_MASK     (0x1 << 4)  /* TX FIFO empty interrupt status*/
-#define FCAN_INTR_REIS_MASK     (0x1 << 5)  /* RX frame end interrupt status*/
-#define FCAN_INTR_TEIS_MASK     (0x1 << 6)  /* TX frame end interrupt status*/
-#define FCAN_INTR_EIS_MASK      (0x1 << 7)  /* Error interrupt status*/
+#define FCAN_INTR_BOIS_MASK     BIT(0)  /* Bus off interrupt status*/
+#define FCAN_INTR_PWIS_MASK     BIT(1)  /* Passive warning interrupt status*/
+#define FCAN_INTR_PEIS_MASK     BIT(2)  /* Passive error interrupt status*/
+#define FCAN_INTR_RFIS_MASK     BIT(3)  /* RX FIFO full interrupt status*/
+#define FCAN_INTR_TFIS_MASK     BIT(4)  /* TX FIFO empty interrupt status*/
+#define FCAN_INTR_REIS_MASK     BIT(5)  /* RX frame end interrupt status*/
+#define FCAN_INTR_TEIS_MASK     BIT(6)  /* TX frame end interrupt status*/
+#define FCAN_INTR_EIS_MASK      BIT(7)  /* Error interrupt status*/
+#define FCAN_INTR_BOIE_MASK     BIT(8)  /* Bus off interrupt enable*/
+#define FCAN_INTR_PWIE_MASK     BIT(9)  /* Passive warning interrupt enable*/
+#define FCAN_INTR_PEIE_MASK     BIT(10) /* Passive error interrupt enable*/
+#define FCAN_INTR_RFIE_MASK     BIT(11) /* RX FIFO full interrupt enable*/
+#define FCAN_INTR_TFIE_MASK     BIT(12) /* TX FIFO empty interrupt enable*/
+#define FCAN_INTR_REIE_MASK     BIT(13) /* RX frame end interrupt enable*/
+#define FCAN_INTR_TEIE_MASK     BIT(14) /* TX frame end interrupt enable*/
+#define FCAN_INTR_EIE_MASK      BIT(15) /* Error interrupt enable*/
+#define FCAN_INTR_BOIC_MASK     BIT(16) /* Bus off interrupt clear*/
+#define FCAN_INTR_PWIC_MASK     BIT(17) /* Passive warning interrupt clear*/
+#define FCAN_INTR_PEIC_MASK     BIT(18) /* Passive error interrupt clear*/
+#define FCAN_INTR_RFIC_MASK     BIT(19) /* RX FIFO full interrupt clear*/
+#define FCAN_INTR_TFIC_MASK     BIT(20) /* TX FIFO empty interrupt clear*/
+#define FCAN_INTR_REIC_MASK     BIT(21) /* RX frame end interrupt clear*/
+#define FCAN_INTR_TEIC_MASK     BIT(22) /* TX frame end interrupt clear*/
+#define FCAN_INTR_EIC_MASK      BIT(23)  /* Error interrupt clear*/
+#define FCAN_INTR_BORIS_MASK    BIT(24)  
+#define FCAN_INTR_PWRIS_MASK    BIT(25)  
+#define FCAN_INTR_PERIS_MASK    BIT(26)  
+#define FCAN_INTR_RFRIS_MASK    BIT(27)  
+#define FCAN_INTR_TFRIS_MASK    BIT(28)  
+#define FCAN_INTR_RERIS_MASK    BIT(29)  
+#define FCAN_INTR_TERIS_MASK    BIT(30)  
+#define FCAN_INTR_ERIS_MASK     BIT(31)
 
-#define FCAN_INTR_EN_MASK   (0xFF << 8) /* the interrupt enable*/
-#define FCAN_INTR_BOIE_MASK (0x1 << 8)  /* Bus off interrupt enable*/
-#define FCAN_INTR_PWIE_MASK (0x1 << 9)  /* Passive warning interrupt enable*/
-#define FCAN_INTR_PEIE_MASK (0x1 << 10) /* Passive error interrupt enable*/
-#define FCAN_INTR_RFIE_MASK (0x1 << 11) /* RX FIFO full interrupt enable*/
-#define FCAN_INTR_TFIE_MASK (0x1 << 12) /* TX FIFO empty interrupt enable*/
-#define FCAN_INTR_REIE_MASK (0x1 << 13) /* RX frame end interrupt enable*/
-#define FCAN_INTR_TEIE_MASK (0x1 << 14) /* TX frame end interrupt enable*/
-#define FCAN_INTR_EIE_MASK  (0x1 << 15) /* Error interrupt enable*/
-
-#define FCAN_INTR_BOIC_MASK (0x1 << 16) /* Bus off interrupt clear*/
-#define FCAN_INTR_PWIC_MASK (0x1 << 17) /* Passive warning interrupt clear*/
-#define FCAN_INTR_PEIC_MASK (0x1 << 18) /* Passive error interrupt clear*/
-#define FCAN_INTR_RFIC_MASK (0x1 << 19) /* RX FIFO full interrupt clear*/
-#define FCAN_INTR_TFIC_MASK (0x1 << 20) /* TX FIFO empty interrupt clear*/
-#define FCAN_INTR_REIC_MASK (0x1 << 21) /* RX frame end interrupt clear*/
-#define FCAN_INTR_TEIC_MASK (0x1 << 22) /* TX frame end interrupt clear*/
-#define FCAN_INTR_EIC_MASK  (0x1 << 23)  /* Error interrupt clear*/
-
-/* FCAN_ACC_ID(0-3)_MASK mask */
-#define FCAN_ACC_IDN_MASK 0x1FFFFFFF /* WO */ /*don’t care the matching */
 /* FCAN_DAT_RATE_CTRL mask */
 
+/* FCAN_ACC_ID(0-3)_MASK mask */
+#define FCAN_ACC_IDN_MASK           GENMASK(28, 0)/*don’t care the matching */
+
+#define FCAN_ACC_ID_REG_NUM         4
+
+/* FCAN_XFER_STS mask */
+#define FCAN_XFER_STS_XFERS_GET(x)     GET_REG32_BITS((x), 10, 10)  
+#define FCAN_XFER_STS_RS_GET(x)        GET_REG32_BITS((x), 9, 9)
+#define FCAN_XFER_STS_TS_GET(x)        GET_REG32_BITS((x), 8, 8)  
+#define FCAN_XFER_STS_FIES_GET(x)      GET_REG32_BITS((x), 7, 3) 
+#define FCAN_XFER_STS_FRAS_GET(x)      GET_REG32_BITS((x), 2, 0) 
+
 /* FCAN_ERR_CNT_OFFSET mask */
-#define FCAN_ERR_CNT_RFN_MASK (0xFF << 0) /* RO */  /*Receive error counter*/
-#define FCAN_ERR_CNT_TFN_MASK (0xFF << 16) /* RO */ /*Transmit error counter*/
+#define FCAN_ERR_CNT_RFN_MASK       GENMASK(8, 0)    /*Receive error counter*/
+#define FCAN_ERR_CNT_RFN_GET(x)     GET_REG32_BITS((x), 8, 0)  
+#define FCAN_ERR_CNT_RFN_SET(x)     SET_REG32_BITS((x), 8, 0)  
+
+#define FCAN_ERR_CNT_TFN_MASK       GENMASK(24, 16)    /*Transmit error counter*/
+#define FCAN_ERR_CNT_TFN_GET(x)     GET_REG32_BITS((x), 24, 16)  
+#define FCAN_ERR_CNT_TFN_SET(x)     SET_REG32_BITS((x), 24, 16)  
 
 /* FCAN_FIFO_CNT_OFFSET mask */
-#define FCAN_FIFO_CNT_RFN_MASK (0xFF << 0) /* RO */  /*Receive FIFO valid data number*/
-#define FCAN_FIFO_CNT_TFN_MASK (0xFF << 16) /* RO */ /*Transmit FIFO valid data number*/
+#define FCAN_FIFO_CNT_RFN_MASK       GENMASK(6, 0)    /*Receive FIFO valid data number*/
+#define FCAN_FIFO_CNT_RFN_GET(x)     GET_REG32_BITS((x), 6, 0)  
+#define FCAN_FIFO_CNT_RFN_SET(x)     SET_REG32_BITS((x), 6, 0)  
 
-#define FCAN_ERR_CNT_TFN_SHIFT      16 /* Tx Error Count shift */
-#define FCAN_FIFO_CNT_TFN_SHIFT     16 /* Tx FIFO Count shift*/
+#define FCAN_FIFO_CNT_TFN_MASK       GENMASK(6, 0)    /*Transmit FIFO valid data number*/
+#define FCAN_FIFO_CNT_TFN_GET(x)     GET_REG32_BITS((x), 22, 16)  
+#define FCAN_FIFO_CNT_TFN_SET(x)     SET_REG32_BITS((x), 22, 16)  
+
 #define FCAN_IDR_ID1_SHIFT          21 /* Standard Messg Identifier */
 #define FCAN_IDR_ID2_SHIFT          1  /* Extended Message Identifier */
 #define FCAN_IDR_SDLC_SHIFT         14
@@ -118,27 +140,29 @@
 #define FCANFD_IDR_GET_EDLC_SHIFT   12
 #define FCANFD_IDR1_SDLC_SHIFT      11
 
-#define FCAN_IDR_ID2_MASK   0x0007FFFE  /* Extended message ident */
-#define FCAN_IDR_ID1_MASK   0xFFE00000  /* Standard msg identifier */
-#define FCAN_IDR_IDE_MASK   0x00080000  /* Identifier extension */
-#define FCAN_IDR_SRR_MASK   0x00100000  /* Substitute remote TXreq */
-#define FCAN_IDR_RTR_MASK   0x00000001  /* Extended frames remote TX request */
-#define FCAN_IDR_DLC_MASK   0x0003C000  /* Standard msg dlc */
-#define FCAN_IDR_PAD_MASK   0x00003FFF  /* Standard msg padding 1 */
-#define FCAN_IDR_EDLC_MASK  0x3C000000  /* Extended msg dlc */
+/* can */
+#define FCAN_IDR_ID2_MASK   GENMASK(18, 1)  /* Extended message ident */
+#define FCAN_IDR_ID1_MASK   GENMASK(31, 21)  /* Standard msg identifier */
+#define FCAN_IDR_IDE_MASK   BIT(19)     /* Identifier extension */
+#define FCAN_IDR_SRR_MASK   BIT(20)  /* Substitute remote TXreq */
+#define FCAN_IDR_RTR_MASK   BIT(0)  /* Extended frames remote TX request */
+#define FCAN_IDR_DLC_MASK   GENMASK(17, 14)  /* Standard msg dlc */
+#define FCAN_IDR_PAD_MASK   GENMASK(13, 0)  /* Standard msg padding 1 */
 
-// canfd
-#define FTCANFD_IDR_ID1_MASK    0xFFE00000  /* Standard msg identifier */
-#define FTCANFD_ID1_FDL_MASK    0x00040000  /* CANFD Standard FDL */
-#define FTCANFD_ID1_BRS_MASK    0x00010000  /* CANFD Standard BRS */
-#define FTCANFD_ID1_ESI_MASK    0x00008000  /* CANFD Standard ESI */
-#define FTCANFD_ID1_SDLC_MASK   0x00007800  /* CANFD Standard msg dlc */
+#define FCAN_IDR_EDLC_MASK  GENMASK(29, 26)  /* Extended msg dlc */
 
-#define FTCANFD_ID2_FDL_MASK    0x80000000  /* CANFD Extended FDL */
-#define FTCANFD_ID2_BRS_MASK    0x20000000  /* CANFD Extended BRS */
-#define FTCANFD_ID2_ESI_MASK    0x10000000  /* CANFD Extended ESI */
-#define FTCANFD_ID2_EDLC_MASK   0x0F000000  /* CANFD Extended msg dlc */
-#define FTCANFD_IDR_PAD_MASK    0x000007FF  /* CANFD Standard msg padding 1 */
+/* canfd */
+#define FTCANFD_IDR_ID1_MASK    GENMASK(31, 21)  /* Standard msg identifier */
+#define FTCANFD_ID1_FDL_MASK    BIT(18)     /* CANFD Standard FDF */
+#define FTCANFD_ID1_BRS_MASK    BIT(16)     /* CANFD Standard BRS */
+#define FTCANFD_ID1_ESI_MASK    BIT(15)     /* CANFD Standard ESI */
+#define FTCANFD_ID1_SDLC_MASK   GENMASK(14, 11)  /* CANFD Standard msg dlc */
+#define FTCANFD_IDR_PAD_MASK    GENMASK(10, 0)  /* CANFD Standard msg padding 1 */
+
+#define FTCANFD_ID2_FDL_MASK    BIT(31)  /* CANFD Extended FDF */
+#define FTCANFD_ID2_BRS_MASK    BIT(29)  /* CANFD Extended BRS */
+#define FTCANFD_ID2_ESI_MASK    BIT(28)  /* CANFD Extended ESI */
+#define FTCANFD_ID2_EDLC_MASK   GENMASK(27, 24)  /* CANFD Extended msg dlc */
 
 #define FTCAN_INTR_EN (FTCAN_INTR_TEIE_MASK | FTCAN_INTR_REIE_MASK | FTCAN_INTR_RFIE_MASK)
 
@@ -186,7 +210,7 @@
 #endif
 
 
-#define FCAN_FIFO_DEPTH     (0x40)
+#define FCAN_FIFO_DEPTH     64
 
 /**
 * This macro reads the given register.
@@ -208,15 +232,16 @@
 *****************************************************************************/
 #define FCAN_WRITE_REG32(addr, reg_offset, reg_value) FtOut32((addr) + (u32)reg_offset, (u32)reg_value)
 
-#define FCAN_SETBIT(base_addr, reg_offset, data) \
-    FtSetBit32((base_addr) + (u32)(reg_offset), (u32)(data))
+#define FCAN_SETBIT(base_addr, reg_offset, data)      FtSetBit32((base_addr) + (u32)(reg_offset), (u32)(data))
 
-#define FCAN_CLEARBIT(base_addr, reg_offset, data) \
-    FtClearBit32((base_addr) + (u32)(reg_offset), (u32)(data))
+#define FCAN_CLEARBIT(base_addr, reg_offset, data)     FtClearBit32((base_addr) + (u32)(reg_offset), (u32)(data))
 
 
-#define FCAN_TX_FIFO_FULL(instance_p) (FCAN_FIFO_DEPTH == ((FCAN_READ_REG32(instance_p->config.base_address, FCAN_FIFO_CNT_OFFSET) & FCAN_FIFO_CNT_TFN_MASK) >> FCAN_FIFO_CNT_TFN_SHIFT))
+#define FCAN_TX_FIFO_FULL(instance_p) (FCAN_FIFO_DEPTH == FCAN_FIFO_CNT_TFN_GET(FCAN_READ_REG32(instance_p->config.base_address, FCAN_FIFO_CNT_OFFSET)))
 
-#define FCAN_RX_FIFO_EMPTY(instance_p) ((FCAN_READ_REG32(instance_p->config.base_address, FCAN_FIFO_CNT_OFFSET) & FCAN_FIFO_CNT_RFN_MASK) == 0)
+#define FCAN_RX_FIFO_EMPTY(instance_p) (0 == FCAN_FIFO_CNT_RFN_GET(FCAN_READ_REG32(instance_p->config.base_address, FCAN_FIFO_CNT_OFFSET)))
+
+
+void FCanDump(uintptr base_addr);
 
 #endif // !
