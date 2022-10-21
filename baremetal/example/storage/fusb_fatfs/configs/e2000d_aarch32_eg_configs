@@ -3,8 +3,6 @@
 # Project Configuration
 #
 CONFIG_TARGET_NAME="e2000d_baremetal_a32"
-CONFIG_ENABLE_USB_DEVICE_DRIVER=y
-# CONFIG_ENABLE_USB_IN_PCIE_BUS is not set
 # end of Project Configuration
 
 #
@@ -150,7 +148,18 @@ CONFIG_DEFAULT_LETTER_SHELL_USE_UART1=y
 # CONFIG_USE_YMODEM is not set
 # CONFIG_USE_SFUD is not set
 CONFIG_USE_BACKTRACE=y
-# CONFIG_USE_FATFS is not set
+CONFIG_USE_FATFS=y
+
+#
+# FATFS Configuration
+#
+# CONFIG_SELECT_FATFS_RAM_DISK is not set
+# CONFIG_SELECT_FATFS_FSDMMC is not set
+# CONFIG_SELECT_FATFS_FSATA_PCIE is not set
+# CONFIG_SELECT_FATFS_FSATA_CONTROLLER is not set
+CONFIG_SELECT_FATFS_USB=y
+# end of FATFS Configuration
+
 CONFIG_USE_TLSF=y
 # CONFIG_USE_SPIFFS is not set
 # CONFIG_USE_LITTLE_FS is not set

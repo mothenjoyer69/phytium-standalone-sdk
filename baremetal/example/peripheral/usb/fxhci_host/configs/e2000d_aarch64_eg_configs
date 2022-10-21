@@ -4,7 +4,6 @@
 #
 CONFIG_TARGET_NAME="e2000d_baremetal_a64"
 CONFIG_ENABLE_USB_DEVICE_DRIVER=y
-# CONFIG_ENABLE_USB_IN_PCIE_BUS is not set
 # end of Project Configuration
 
 #

@@ -229,4 +229,9 @@
 /* set 32-bit register [a:b] as x, where a is high bit, b is low bit, x is setting/getting value */
 #define GET_REG32_BITS(x, a, b)                  (u32)((((u32)(x)) & GENMASK(a, b)) >> b)
 #define SET_REG32_BITS(x, a, b)                  (u32)((((u32)(x)) << b) & GENMASK(a, b))
+
+/* Integer alignment down */
+#define PALIGN_DOWN(x,align) 	(x & ~(align-1))
+/* Integer alignment up */
+#define PALIGN_UP(x,align) 		((x + (align-1)) & ~(align-1))
 #endif

@@ -42,17 +42,11 @@
 #define FSATA_WARN(format, ...)    FT_DEBUG_PRINT_W(FSATA_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FSATA_INFO(format, ...)    FT_DEBUG_PRINT_I(FSATA_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FSATA_DEBUG(format, ...)   FT_DEBUG_PRINT_D(FSATA_DEBUG_TAG, format, ##__VA_ARGS__)
-
-#define FSATA_SETBIT(base_addr, reg_offset, data) \
-    FtSetBit32((base_addr) + (u32)(reg_offset), (u32)(data))
-
-#define FSATA_CLEARBIT(base_addr, reg_offset, data) \
-    FtClearBit32((base_addr) + (u32)(reg_offset), (u32)(data))
     
 /**
  * @name: FSataIrqEnable
  * @msg: enable sata interrupt mask
- * @param {FSataCtrl} *instance_p is a pointer to the FSataCtrl instance
+ * @param {FSataCtrl} *instance_p, pointer to the FSataCtrl instance
  * @param {u32} int_mask, interrupt enable mask
  * @return {void}
  */
@@ -65,18 +59,18 @@ void FSataIrqEnable(FSataCtrl *instance_p, u32 int_mask)
     u32 i;
     for (i = 0; i < instance_p->n_ports; i++)
     {
-		if (!(port & (1 << i)))
+		if (!(port & BIT(i)))
 			continue;
 
-        uintptr port_mmio = instance_p->port[i].port_mmio;
-        FSATA_SETBIT(port_mmio, FSATA_PORT_IRQ_MASK, int_mask);
+        uintptr port_base_addr = instance_p->port[i].port_base_addr;
+        FSATA_SETBIT(port_base_addr, FSATA_PORT_IRQ_MASK, int_mask);
     }
 }
 
 /**
  * @name: FSataIrqDisable
  * @msg: disable sata interrupt mask
- * @param {FSataCtrl} *instance_p is a pointer to the FSataCtrl instance
+ * @param {FSataCtrl} *instance_p, pointer to the FSataCtrl instance
  * @param {u32} int_mask, interrupt disable mask
  * @return {void}
  */
@@ -89,19 +83,19 @@ void FSataIrqDisable(FSataCtrl *instance_p, u32 int_mask)
     u32 i;
     for (i = 0; i < instance_p->n_ports; i++)
     {
-		if (!(port & (1 << i)))
+		if (!(port & BIT(i)))
 			continue;
 
-        uintptr port_mmio = instance_p->port[i].port_mmio;
+        uintptr port_base_addr = instance_p->port[i].port_base_addr;
 
-        FSATA_CLEARBIT(port_mmio, FSATA_PORT_IRQ_MASK, int_mask);
+        FSATA_CLEARBIT(port_base_addr, FSATA_PORT_IRQ_MASK, int_mask);
     }
 }
 
 /**
  * @name: FSataSetHandler
  * @msg: set sata interrupt handler function
- * @param {FSataCtrl} *instance_p is a pointer to the FSataCtrl instance
+ * @param {FSataCtrl} *instance_p, pointer to the FSataCtrl instance
  * @param {u32} irq_type, interrupt type
  * @param {void} *func_pointer, interrupt handler function
  * @param {void} *call_back_ref, interrupt handler function argument
@@ -112,7 +106,7 @@ FError FSataSetHandler(FSataCtrl *instance_p, u32 irq_type, void *func_pointer, 
     FError status = FT_SUCCESS;
     FASSERT(instance_p != NULL);
     FASSERT(func_pointer != NULL);
-    FASSERT(instance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
 
     switch (irq_type)
     {
@@ -146,40 +140,37 @@ FError FSataSetHandler(FSataCtrl *instance_p, u32 irq_type, void *func_pointer, 
 /**
  * @name: FSataIrqHandler
  * @msg: sata interrupt handler entry
- * @param {void} *param is a pointer to the FSataCtrl instance
+ * @param {void} *param, function parameters, users can set
  * @return {void} 
  */
 void FSataIrqHandler(s32 vector, void *param)
 {
     FSataCtrl *instance_p = (FSataCtrl *)param;
     FSataConfig *config_p;
-    u32 status;
-
+    
     FASSERT(instance_p != NULL);
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
-
     u32 port = instance_p->private_data;
-    
+    u32 status;
     u32 mask_status = 0;
-
     uintptr base_addr = instance_p->config.base_addr;
-
     u32 irq_state = 0;
-
     u32 i = 0;
+
+    uintptr port_base_addr = 0;
 
     for (i = 0; i < instance_p->n_ports; i++)
     {
-		if (!(port & (1 << i)))
+		if (!(port & BIT(i)))
 			continue;
 
-        uintptr port_mmio = instance_p->port[i].port_mmio;
+        port_base_addr = instance_p->port[i].port_base_addr;
         irq_state = FSATA_READ_REG32(base_addr, FSATA_HOST_IRQ_STAT);
-        status = FSATA_READ_REG32(port_mmio, FSATA_PORT_IRQ_STAT);
-        mask_status = FSATA_READ_REG32(port_mmio, FSATA_PORT_IRQ_MASK);
+        status = FSATA_READ_REG32(port_base_addr, FSATA_PORT_IRQ_STAT);
+        mask_status = FSATA_READ_REG32(port_base_addr, FSATA_PORT_IRQ_MASK);
         
         /* clear port first, host second */
-        FSATA_WRITE_REG32(port_mmio, FSATA_PORT_IRQ_STAT, status);
+        FSATA_WRITE_REG32(port_base_addr, FSATA_PORT_IRQ_STAT, status);
         FSATA_WRITE_REG32(base_addr, FSATA_HOST_IRQ_STAT, irq_state);
     
         if (status & mask_status & FSATA_PORT_IRQ_D2H_REG_FIS)

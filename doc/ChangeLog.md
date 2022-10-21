@@ -1,3 +1,16 @@
+# Phytium FreeRTOS SDK 2022-10-21 ChangeLog
+
+Change Log sinc 2022-10-15
+
+## drivers
+
+- Optimize sata
+- Optimize can
+
+## third-party
+
+- Adapt fatfs to e2000 demo board for sata
+
 ## Phytium Standalone SDK 2022-10-10 ChangeLog
 
 Change Log since 2022-9-26

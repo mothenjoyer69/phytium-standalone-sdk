@@ -54,12 +54,14 @@ extern const FSataConfig FSataControllerConfigTbl[FSATA_INSTANCE_NUM];
 const FSataConfig *FSataLookupConfig(u32 instance_id, u8 type)
 {
 	const FSataConfig *pconfig = NULL;
-	#if defined(CONFIG_TARGET_E2000)
-	FASSERT(instance_id < FSATA_INSTANCE_NUM);
 	if(type == FSATA_TYPE_CONTROLLER)
+	{
+		#if defined(CONFIG_TARGET_E2000)
+		FASSERT(instance_id < FSATA_INSTANCE_NUM);
 		pconfig = &FSataControllerConfigTbl[instance_id];
+		#endif
+	}
 	else
-	#endif
 	{
 		FASSERT(instance_id < PLAT_AHCI_HOST_MAX_COUNT);
 		pconfig = &FSataPcieConfigTbl[instance_id];

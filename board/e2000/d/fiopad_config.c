@@ -86,6 +86,15 @@ void FIOPadSetGpioMux(u32 gpio_id, u32 pin_id)
         case 6: /* gpio 3-a-6 */
             FPinSetFunc(FIOPAD_A27, FPIN_FUNC6); 
             break;
+        case 7: /* gpio 3-a-7 */ /*cannot use this pin*/  
+            FPinSetFunc(FIOPAD_AJ49, FPIN_FUNC6); 
+            break;
+        case 8: /* gpio 3-a-8 */
+            FPinSetFunc(FIOPAD_AL45, FPIN_FUNC6); 
+            break; 
+        case 9: /* gpio 3-a-9 */
+            FPinSetFunc(FIOPAD_AL43, FPIN_FUNC6); 
+            break;      
         default:
             break;
         }

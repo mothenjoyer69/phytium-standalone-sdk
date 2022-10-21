@@ -80,8 +80,8 @@ CONFIG_USE_FADC=y
 # Building Option
 #
 # CONFIG_LOG_VERBOS is not set
-CONFIG_LOG_DEBUG=y
-# CONFIG_LOG_INFO is not set
+# CONFIG_LOG_DEBUG is not set
+CONFIG_LOG_INFO=y
 # CONFIG_LOG_WARN is not set
 # CONFIG_LOG_ERROR is not set
 # CONFIG_LOG_NONE is not set
@@ -158,7 +158,6 @@ CONFIG_USE_BACKTRACE=y
 CONFIG_USE_TLSF=y
 # CONFIG_USE_SPIFFS is not set
 # CONFIG_USE_LITTLE_FS is not set
-# CONFIG_USE_CHERRY_USB is not set
 # end of Third-Party Configuration
 
 #

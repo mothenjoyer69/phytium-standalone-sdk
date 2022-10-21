@@ -46,12 +46,14 @@ extern "C"
 #define FSATA_HOST_CAP2		    0x24 /* host capabilities, extended */
 
 /* FSATA_HOST_CTL bits */
+#define FSATA_HOST_CAP_NP_MASK	GENMASK(4, 0)  /* Number of Ports (NP) */
 #define FSATA_HOST_AHCI_EN		BIT(31) /* AHCI enabled */
 #define FSATA_HOST_CAP_SMPS 	BIT(28)	/* AHCI Supports Mechanical Presence Switch */
 #define FSATA_HOST_CAP_SSS 		BIT(27)	/* AHCI staggered spin-up */
 #define FSATA_HOST_CAP_SPM 		BIT(17)	/* AHCI port multiplier */
 #define FSATA_HOST_IRQ_EN		BIT(1)  /* global IRQ enable */
 #define FSATA_HOST_RESET		BIT(0)  /* reset controller; self-clear */
+#define FSATA_HOST_PORTS_IMPL_MASK(x)	GENMASK(x, 0)  /* Ports Implemented */
 
 /* Registers for each SATA port */
 #define FSATA_PORT_LST_ADDR		0x00 /* command list DMA addr */
@@ -70,11 +72,15 @@ extern "C"
 #define FSATA_PORT_CMD_ISSUE	0x38 /* command issue */
 
 /* PORT_SCR_STAT bits */
-#define FSATA_PORT_SCR_STAT_DET_MASK	0x3
+#define FSATA_PORT_SCR_STAT_DET_MASK	GENMASK(3, 0)
 #define FSATA_PORT_SCR_STAT_DET_COMINIT 0x1
 #define FSATA_PORT_SCR_STAT_DET_PHYRDY  0x3 /* SATA exist and phy connected */
 
 /* PORT_CMD bits */
+#define FSATA_PORT_CMD_LIST_ADDR_MASK	GENMASK(31, 10)
+#define FSATA_PORT_CMD_FIS_ADDR_MASK	GENMASK(31, 8)
+#define FSATA_PORT_CMD_TABLE_ADDR_MASK	GENMASK(31, 7)
+
 #define FSATA_PORT_CMD_ATAPI		BIT(24) /* Device is ATAPI */
 #define FSATA_PORT_CMD_LIST_ON	    BIT(15) /* cmd list DMA engine running */
 #define FSATA_PORT_CMD_FIS_ON		BIT(14) /* FIS DMA engine running */
@@ -93,7 +99,6 @@ extern "C"
 #define	FSATA_PORT_TFDATA_ATA_DF	BIT(5)	/* device fault */
 #define	FSATA_PORT_TFDATA_ATA_DRQ	BIT(3)	/* data request i/o */
 #define	FSATA_PORT_TFDATA_ATA_ERR	BIT(0)	/* have an error */
-
 
 /* PORT_IRQ_{STAT,MASK} bits */
 #define	FSATA_PORT_IRQ_COLD_PRES		BIT(31) /* cold presence detect */
@@ -115,17 +120,11 @@ extern "C"
 #define	FSATA_PORT_IRQ_PIOS_FIS	    BIT(1) /* PIO Setup FIS rx'd */
 #define	FSATA_PORT_IRQ_D2H_REG_FIS	BIT(0) /* D2H Register FIS rx'd */
 
-
 #define	FSATA_PORT_IRQ_FREEZE	FSATA_PORT_IRQ_CONNECT | FSATA_PORT_IRQ_SDB_FIS | \
                                 FSATA_PORT_IRQ_D2H_REG_FIS | FSATA_PORT_IRQ_PIOS_FIS
 
-#define	FSATA_PORT_IRQ_ERROR	FSATA_PORT_IRQ_FREEZE | \
-				  FSATA_PORT_IRQ_TF_ERR | \
-				  FSATA_PORT_IRQ_HBUS_DATA_ERR
-
-#define	FSATA_DEF_PORT_IRQ	    FSATA_PORT_IRQ_ERROR | FSATA_PORT_IRQ_SG_DONE | \
-				  FSATA_PORT_IRQ_SDB_FIS | FSATA_PORT_IRQ_DMAS_FIS | \
-				  FSATA_PORT_IRQ_PIOS_FIS | FSATA_PORT_IRQ_D2H_REG_FIS
+#define FSATA_PORT_SCR_ACT_ENABLE	 BIT(0) /* Port Serial ATA Active */
+#define FSATA_PORT_CMD_ISSUE_ENABLE	 BIT(0) /* Port Command Issue enable */
 
 /************************** Variable Definitions *****************************/
 
@@ -151,6 +150,12 @@ extern "C"
  * @return {void}
  */
 #define FSATA_WRITE_REG32(addr, reg_offset, reg_value) FtOut32((addr) + (u32)reg_offset, (u32)reg_value)
+
+#define FSATA_SETBIT(base_addr, reg_offset, data) \
+    FtSetBit32((base_addr) + (u32)(reg_offset), (u32)(data))
+
+#define FSATA_CLEARBIT(base_addr, reg_offset, data) \
+    FtClearBit32((base_addr) + (u32)(reg_offset), (u32)(data))
 
 #ifdef __cplusplus
 }

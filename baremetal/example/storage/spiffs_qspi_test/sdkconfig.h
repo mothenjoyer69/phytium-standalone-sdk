@@ -151,7 +151,6 @@
 #define CONFIG_SPIFFS_ON_FQSPI_SFUD
 /* end of SPIFFS Configuration */
 /* CONFIG_USE_LITTLE_FS is not set */
-/* CONFIG_USE_CHERRY_USB is not set */
 /* end of Third-Party Configuration */
 
 /* PC Console Configuration */

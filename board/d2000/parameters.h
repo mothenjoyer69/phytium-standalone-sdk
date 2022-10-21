@@ -209,8 +209,6 @@ typedef enum
 #define FGPIO_ID_0      0
 #define FGPIO_ID_1      1
 #define FGPIO_NUM       2
-#define F_GPIO_GROUP_NUM (2)
-#define F_GPIO_PIN_MAX_NUM (16)
 
 #define FGPIO_0_IRQ_NUM (42) /* gpio0 irq number */
 #define FGPIO_1_IRQ_NUM (43) /* gpio1 irq number */

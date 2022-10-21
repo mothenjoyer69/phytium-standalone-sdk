@@ -42,9 +42,10 @@
 #include "cpu_info.h"
 
 #define PCI_CLASS_STORAGE_SATA_AHCI	0x010601
-#define SATA_HOST_MAX_NUM   16
-
+#define SATA_HOST_MAX_NUM   PLAT_AHCI_HOST_MAX_COUNT
 #define FSATA_BLOCK_SIZE    512
+
+#define ADDR_ALIGNMENT 1024
 
 #define FSATA_DEBUG_TAG "FSATA-PCIE-CMD"
 #define FSATA_ERROR(format, ...)   FT_DEBUG_PRINT_E(FSATA_DEBUG_TAG, format, ##__VA_ARGS__)
@@ -53,8 +54,6 @@
 #define FSATA_DEBUG(format, ...)   FT_DEBUG_PRINT_D(FSATA_DEBUG_TAG, format, ##__VA_ARGS__)
 
 static u8 mem[50000] __attribute__((aligned(1024))) = {0};
-
-static u32 port_mem_count = 0;
 
 /* max support 16 ahci controllers*/
 static FSataCtrl sata_device[SATA_HOST_MAX_NUM];
@@ -168,7 +167,7 @@ static void FSataHostStatusPrint(u8 ahci_host, u32 offset)
         return;
 	}
 
-    FSataCtrl *instance_p = &(sata_device[ahci_host]);
+    FSataCtrl *instance_p = &sata_device[ahci_host];
     uintptr base_addr = instance_p->config.base_addr;
 
     FSATA_INFO("ahci_host %d: register %p = %p", ahci_host, 
@@ -184,32 +183,32 @@ static void FSataPortStatusPrint(u8 ahci_host, u8 port, u32 offset)
 		FSATA_ERROR("ahci_host number is bigger than sata_host_count");
         return;
 	}
-	if (!(sata_device[ahci_host].link_port_map & (1 << port)))
+	if (!(sata_device[ahci_host].link_port_map & BIT(port)))
 	{
 		FSATA_ERROR("port number is out of port_map");
         return;
 	}
 	
-    FSataCtrl *instance_p = &(sata_device[ahci_host]);
-	uintptr port_mmio = instance_p->port[port].port_mmio;
+    FSataCtrl *instance_p = &sata_device[ahci_host];
+	uintptr port_base_addr = instance_p->port[port].port_base_addr;
 
     FSATA_INFO("ahci_host %d: port %d: port register %p = %p", ahci_host, port, 
-				(port_mmio + offset), FSATA_READ_REG32(port_mmio, offset));
+				(port_base_addr + offset), FSATA_READ_REG32(port_base_addr, offset));
     
 }
 
 static int FSataInit(void)
 {
 	int ret;
-	s32 i;
-	u32	j;
+	s32 host;
+	u32	port;
 	u32 bdf;
 	u32 class;
 	u16 pci_command;
 	const u32 class_code = PCI_CLASS_STORAGE_SATA_AHCI;
 	uintptr bar_addr = 0;
 	u16 vid, did;
-    u8 id = 0;
+    u32 port_mem_count = 0;
     
     const FSataConfig *config_p = NULL;
     FSataCtrl *instance_p;
@@ -223,12 +222,12 @@ static int FSataInit(void)
         return 0;
     }
 
-	for(i = 0; i < SATA_HOST_MAX_NUM; i++)
+	for(host = 0; host < SATA_HOST_MAX_NUM; host++)
     {
-		instance_p = &(sata_device[i]);
+		instance_p = &sata_device[host];
 		memset(instance_p, 0, sizeof(*instance_p));
-        config_p = FSataLookupConfig(id, FSATA_TYPE_CONTROLLER);
-        status = FSataCfgInitialize(&sata_device[sata_host_count], config_p);
+        config_p = FSataLookupConfig(host, FSATA_TYPE_PCIE);
+        status = FSataCfgInitialize(&sata_device[host], config_p);
         if (FSATA_SUCCESS != status)
         {
             FSATA_ERROR("init sata failed, status: 0x%x", status);
@@ -237,9 +236,9 @@ static int FSataInit(void)
 	}
 
 	/* find xhci host from pcie instance */
-	for(i = 0; i < pcie->scaned_bdf_count; i++)
+	for(host = 0; host < pcie->scaned_bdf_count; host++)
 	{
-		bdf = pcie->scaned_bdf_array[i];
+		bdf = pcie->scaned_bdf_array[host];
 		FPcieEcamReadConfig32bit(pcie->config.ecam, bdf, FPCI_CLASS_REVISION, &class);
         class = (class) >> 8 ;
 
@@ -256,31 +255,27 @@ static int FSataInit(void)
 			if (0x0 == bar_addr)
             {
                 FSATA_ERROR("Bar address: 0x%lx", bar_addr);
-                ret = -1;
-                break;
+                return -1;
             }
 			FPcieEcamReadConfig16bit(pcie->config.ecam, bdf, FPCIE_COMMAND_REG, &pci_command);			
 			pci_command |= FPCIE_COMMAND_MASTER;
 			FPcieEcamWriteConfig16bit(pcie->config.ecam, bdf, FPCIE_COMMAND_REG, pci_command);
 
             /* 中断设置，注册中断响应函数,包括pcie与各个sata控制器*/
-			SataPcieIrqInstall(&(sata_device[sata_host_count]) ,bdf);	
+			SataPcieIrqInstall(&sata_device[sata_host_count] ,bdf);	
 			sata_device[sata_host_count].config.base_addr = bar_addr;
 			FSATA_DEBUG("sata_device[%d].config.base_addr = 0x%x\n", sata_host_count, sata_device[sata_host_count].config.base_addr);
 			sata_host_count++;
-		}
-	}
-    
-	if(ret == -1)
-    {		
-		return ret;
-	}
+            if(sata_host_count >= SATA_HOST_MAX_NUM)
+                break;
+        }
+    }
 	
 	FSATA_DEBUG("scaned %d ahci host\n", sata_host_count);
 
-	for(i = 0; i < sata_host_count; i++)
+	for(host = 0; host < sata_host_count; host++)
 	{
-		instance_p = &(sata_device[i]);
+		instance_p = &sata_device[host];
 
 	    /* 对ahci控制器，及以下的port的初始化 */
 		status = FSataAhciInit(instance_p);
@@ -291,29 +286,29 @@ static int FSataInit(void)
 			continue;
 	    }
 
-		for (j = 0; j < instance_p->n_ports; j++)
+		for (port = 0; port < instance_p->n_ports; port++)
 		{
 			u32 port_map = instance_p->port_map;
-			if (!(port_map & (1 << j)))
+			if (!(port_map & BIT(port)))
 				continue;
-			ret = FSataAhciPortStart(instance_p, j, (uintptr)mem + 1024*3*port_mem_count);
+            /* command list address must be 1K-byte aligned */
+            ret = FSataAhciPortStart(instance_p, port,
+                                     (uintptr)mem + PALIGN_UP(FSATA_AHCI_PORT_PRIV_DMA_SZ, ADDR_ALIGNMENT) * port_mem_count);
 			port_mem_count++;
 		    if (FSATA_SUCCESS != ret)
 		    {
-		        FSATA_ERROR("FSataAhciPortStart failed, ret: 0x%x", ret);
+		        FSATA_ERROR("FSataAhciPortStart port %d failed, ret: 0x%x", port, ret);
 				continue;
 		    }
-			
-		    status = FSataAhciReadInfo(instance_p, j);
-		    if (FSATA_SUCCESS != status)
+
+            status = FSataAhciReadInfo(instance_p, port);
+            if (FSATA_SUCCESS != status)
 		    {
 		        FSataCfgDeInitialize(instance_p);
 		        FSATA_ERROR("FSataAhciReadInfo failed, ret: 0x%x", status);
 				continue;
 		    }
-
 		}
-
 	    FSataIrqInit(instance_p);
 	}
 	
@@ -336,9 +331,14 @@ static int FSataRead(u8 ahci_host, u8 port, u32 blk, u32 blk_num)
 		FSATA_ERROR("ahci_host number is bigger than sata_host_count");
         return -5;
 	}
-	if (!(sata_device[ahci_host].link_port_map & (1 << port)))
+	if (!(sata_device[ahci_host].link_port_map & BIT(port)))
 	{
 		FSATA_ERROR("port number is out of link_port_map");
+        return -5;
+	}
+    if(blk_num == 0)
+	{
+		FSATA_ERROR("blk_num is invalid");
         return -5;
 	}
 	
@@ -350,8 +350,7 @@ static int FSataRead(u8 ahci_host, u8 port, u32 blk, u32 blk_num)
     }
 
     memset(read_buf, 0, sizeof(read_buf));
-    ret = FSataReadWrite(&(sata_device[ahci_host]), port, blk, blk_num, read_buf, 0);
-
+    ret = FSataReadWrite(&sata_device[ahci_host], port, blk, blk_num, read_buf, FALSE, FALSE);
     /* wait until read is finish */
     do
     {
@@ -382,7 +381,7 @@ static int FSataWrite(u8 ahci_host, u8 port, u32 blk, int blk_num, char *strs[],
 		FSATA_ERROR("ahci_host number is bigger than sata_host_count");
         return -5;
 	}
-	if (!(sata_device[ahci_host].link_port_map & (1 << port)))
+	if (!(sata_device[ahci_host].link_port_map & BIT(port)))
 	{
 		FSATA_ERROR("port number is out of link_port_map");
         return -5;
@@ -414,7 +413,7 @@ static int FSataWrite(u8 ahci_host, u8 port, u32 blk, int blk_num, char *strs[],
         memcpy((write_buf + i * FSATA_BLOCK_SIZE), strs[i], strlen(strs[i]));
     }
 
-    ret = FSataReadWrite(&(sata_device[ahci_host]), port, blk, blk_num, write_buf, 1); 
+    ret = FSataReadWrite(&sata_device[ahci_host], port, blk, blk_num, write_buf, FALSE, TRUE); 
 
     if (FSATA_SUCCESS != ret)
     {
@@ -451,7 +450,7 @@ static int FSataFPDmaRead(u8 ahci_host, u8 port, u32 blk, u32 blk_num)
 		FSATA_ERROR("ahci_host number is bigger than sata_host_count");
         return -5;
 	}
-	if (!(sata_device[ahci_host].link_port_map & (1 << port)))
+	if (!(sata_device[ahci_host].link_port_map & BIT(port)))
 	{
 		FSATA_ERROR("port number is out of link_port_map");
         return -5;
@@ -466,7 +465,7 @@ static int FSataFPDmaRead(u8 ahci_host, u8 port, u32 blk, u32 blk_num)
 
     memset(read_buf, 0, sizeof(read_buf));
 
-    ret = FSataFPDmaReadWrite(&(sata_device[ahci_host]), port, blk, blk_num, read_buf, 0);
+    ret = FSataReadWrite(&sata_device[ahci_host], port, blk, blk_num, read_buf, TRUE, FALSE);
 
     /* wait until fpdma read is finish */
     do
@@ -499,7 +498,7 @@ static int FSataFPDmaWrite(u8 ahci_host, u8 port, u32 blk, int blk_num, char *st
 		FSATA_ERROR("ahci_host number is bigger than sata_host_count");
         return -5;
 	}
-	if (!(sata_device[ahci_host].link_port_map & (1 << port)))
+	if (!(sata_device[ahci_host].link_port_map & BIT(port)))
 	{
 		FSATA_ERROR("port number is out of link_port_map");
         return -5;
@@ -529,7 +528,7 @@ static int FSataFPDmaWrite(u8 ahci_host, u8 port, u32 blk, int blk_num, char *st
         memcpy(write_buf + i * FSATA_BLOCK_SIZE, strs[i], strlen(strs[i]) + 1);
     }
 
-    ret = FSataFPDmaReadWrite(&(sata_device[ahci_host]), port, blk, blk_num, write_buf, 1);
+    ret = FSataReadWrite(&sata_device[ahci_host], port, blk, blk_num, write_buf, TRUE, TRUE);
     if (FSATA_SUCCESS != ret)
     {
         FSATA_ERROR("FSataWriteFPDmaQueued failed, ret: 0x%x\r\n", ret);
@@ -553,13 +552,13 @@ static int FSataFPDmaWrite(u8 ahci_host, u8 port, u32 blk, int blk_num, char *st
 static int FPcieSataAutoTest(void)
 {
 	int ret = 0;
-
     u8 ahci_host = 0;
     u8 port = 0;
-    u32 start_blk = 30;
+    u32 start_blk = 100;
     u16 blk_num = 1;
+    u8 link_success = 0;
 
-    char write_buf[FSATA_BLOCK_SIZE] = "write something to block 30  !!";
+    char write_buf[FSATA_BLOCK_SIZE] = "write something to block !!";
     char read_buf[FSATA_BLOCK_SIZE] = {0};
 
     FPcieInit();
@@ -569,13 +568,40 @@ static int FPcieSataAutoTest(void)
         FSATA_ERROR("FSataInit failed, ret: 0x%x\r\n", ret);
         return -1;
     }
+    
+    for(ahci_host = 0; ahci_host < sata_host_count; ahci_host++)
+    {
+        for (port = 0; port < sata_device[ahci_host].n_ports; port++)
+        {
+            if (!(sata_device[ahci_host].link_port_map & BIT(port)))
+            {
+                printf("ahci_host %d port %d is not link\n", ahci_host, port);
+                continue;
+            }
+            else
+            {
+                printf("ahci_host %d port %d is link\n", ahci_host, port);
+                link_success = 1;
+                break;
+            }
+        }
+        if(link_success == 1)
+            break;
+    }
+    if(link_success != 1)
+    {
+        FSATA_ERROR("FPcieSataAutoTest host port link failed\n");
+        return -1;
+    }
 
-    /* write 1 string to block 30 */
-    printf("write string to host 0 port 0 block 30 , string=%s\n", write_buf);
-    ret = FSataReadWrite(&(sata_device[ahci_host]), port, start_blk, blk_num, write_buf, 1);
+    printf("test sata read and write in host %d port %d block %d\n", ahci_host, port, start_blk);
+
+    /* write string to block */
+    printf("write string\n");
+    ret = FSataReadWrite(&sata_device[ahci_host], port, start_blk, blk_num, write_buf, FALSE, TRUE);
     if(ret !=0)
     {
-        FSATA_ERROR("FSataWrite 1 blk failed, ret: 0x%x\r\n", ret);
+        FSATA_ERROR("FSataWrite failed, ret: 0x%x\r\n", ret);
         return -2;
     }
 
@@ -587,13 +613,13 @@ static int FPcieSataAutoTest(void)
 
     sata_device[ahci_host].dhrs_flag = 0;
 
-    /* read 1 string from block 30 */
-    printf("read string from host 0 port 0 block 30 \n");
+    /* read string from block */
+    printf("read string\n");
     memset(read_buf, 0, sizeof(read_buf));
-    ret = FSataReadWrite(&(sata_device[ahci_host]), port, start_blk, blk_num, read_buf, 0);
+    ret = FSataReadWrite(&sata_device[ahci_host], port, start_blk, blk_num, read_buf, FALSE, FALSE);
     if(ret !=0)
     {
-        FSATA_ERROR("FSataRead 1 blk failed, ret: 0x%x\r\n", ret);
+        FSATA_ERROR("FSataRead failed, ret: 0x%x\r\n", ret);
         return -3;
     }
     /* wait until read is finish */
@@ -607,24 +633,24 @@ static int FPcieSataAutoTest(void)
     ret = strcmp(write_buf, read_buf);
     if(ret !=0)
     {
-        FSATA_ERROR("FSata Write and Read 1 blk failed, ret: 0x%x\r\n", ret);
+        FSATA_ERROR("FSata Write and Read blk failed, ret: 0x%x\r\n", ret);
         FSATA_ERROR("write string =%s\n", write_buf);
         FSATA_ERROR("read string =%s\n", read_buf);
         return -4;
     }
     else
     {
-        printf("FSata Write and Read data in host 0 port 0 block 30  success!!!!\n\n");
+        printf("FSata Write and Read data in success!!!!\n\n");
     }
 
-    char dma_write_buf[FSATA_BLOCK_SIZE] = "dma write something to block 30 !!";
-    char dma_read_buf[FSATA_BLOCK_SIZE] = {0};
-    /* dma write 1 string to block 30 */
-    printf("dma write string to host 0 port 0 block 30 , string=%s\n", dma_write_buf);
-    ret = FSataFPDmaReadWrite(&(sata_device[ahci_host]), port, start_blk, blk_num, dma_write_buf, 1);
+    char fpdma_write_buf[FSATA_BLOCK_SIZE] = "fpdma write something to block !!";
+    char fpdma_read_buf[FSATA_BLOCK_SIZE] = {0};
+    /* fpdma write string to block */
+    printf("fpdma write string\n");
+    ret = FSataReadWrite(&sata_device[ahci_host], port, start_blk, blk_num, fpdma_write_buf, TRUE, TRUE);
     if(ret !=0)
     {
-        FSATA_ERROR("FSataFPDmaReadWrite write 1 blk failed, ret: 0x%x\r\n", ret);
+        FSATA_ERROR("FSata fpdma write blk failed, ret: 0x%x\r\n", ret);
         return -5;
     }
 
@@ -636,13 +662,13 @@ static int FPcieSataAutoTest(void)
 
     sata_device[ahci_host].sdb_flag = 0;
 
-    /* dma read 1 string from block 30 */
-    printf("dma read string from host 0 port 0 block 30 \n");
-    memset(dma_read_buf, 0, sizeof(dma_read_buf));
-    ret = FSataFPDmaReadWrite(&(sata_device[ahci_host]), port, start_blk, blk_num, dma_read_buf, 0);
+    /* fpdma read string from block */
+    printf("fpdma read string\n");
+    memset(fpdma_read_buf, 0, sizeof(fpdma_read_buf));
+    ret = FSataReadWrite(&sata_device[ahci_host], port, start_blk, blk_num, fpdma_read_buf, TRUE, FALSE);
     if (ret != 0)
     {
-        FSATA_ERROR("FSataFPDmaReadWrite read 1 blk failed, ret: 0x%x\r\n", ret);
+        FSATA_ERROR("FSata fpdma read blk failed, ret: 0x%x\r\n", ret);
         return -6;
     }
 
@@ -654,18 +680,20 @@ static int FPcieSataAutoTest(void)
 
     sata_device[ahci_host].sdb_flag = 0;
 
-    ret = strcmp(dma_write_buf, dma_read_buf);
+    ret = strcmp(fpdma_write_buf, fpdma_read_buf);
     if(ret !=0)
     {
-        FSATA_ERROR("FSata Dma Write and Read 1 blk failed, ret: 0x%x\r\n", ret);
-        FSATA_ERROR("dma write string =%s\n", dma_write_buf);
-        FSATA_ERROR("dma read string =%s\n", dma_read_buf);
+        FSATA_ERROR("FSata fpdma Write and Read blk failed, ret: 0x%x\r\n", ret);
+        FSATA_ERROR("fpdma write string =%s\n", fpdma_write_buf);
+        FSATA_ERROR("fpdma read string =%s\n", fpdma_read_buf);
         return -7;
     }
     else
     {
-        printf("FSata Dma Write and Read data in host 0 port 0 block 30  success!!!!\n");
+        printf("FSata fpdma Write and Read data success!!!!\n");
     }
+
+    sata_ok = FALSE;
 
     return 0;
 }
@@ -679,9 +707,9 @@ static void FSataUsage()
     printf("        -- read port x blk_num blocks from start_blk\r\n");
     printf("    psata write [ahci_host] [port] [start_blk] [blk_num] [string] \r\n");
     printf("        -- write string to port x blk_num blocks from start_blk\r\n");
-    printf("    psata dmar [ahci_host] [port] [start_blk] [blk_num] \r\n");
+    printf("    psata fpdmar [ahci_host] [port] [start_blk] [blk_num] \r\n");
     printf("        -- fpdma read port x blk_num blocks from start_blk \r\n");
-    printf("    psata dmaw [ahci_host] [port] [start_blk] [blk_num] [string] \r\n");
+    printf("    psata fpdmaw [ahci_host] [port] [start_blk] [blk_num] [string] \r\n");
     printf("        -- fpdma write string to port x blk_num blocks from start_blk \r\n");
     printf("    psata host [ahci_host] [offset]\r\n");
     printf("        -- print host register status\r\n");
@@ -694,7 +722,6 @@ static void FSataUsage()
 
 static int FSataCmdEntry(int argc, char *argv[])
 {
-    u32 err = FSATA_SUCCESS;
 	u32 blk, cnt;
     int ret = 0;
 	u8 ahci_host = 0;
@@ -765,7 +792,7 @@ static int FSataCmdEntry(int argc, char *argv[])
         
         FSataPortStatusPrint(ahci_host, port, offset);
     }
-    else if (!strcmp(argv[1], "dmar"))
+    else if (!strcmp(argv[1], "fpdmar"))
     {
         if(argc < 5)
         {
@@ -778,7 +805,7 @@ static int FSataCmdEntry(int argc, char *argv[])
         cnt = simple_strtoul(argv[5], NULL, 16);
         ret = FSataFPDmaRead(ahci_host, port, blk, cnt);
     }
-    else if (!strcmp(argv[1], "dmaw"))
+    else if (!strcmp(argv[1], "fpdmaw"))
     {
         if(argc < 6)
         {

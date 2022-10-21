@@ -132,7 +132,6 @@
 #define FCAN_FIFO_CNT_TFN_SET(x)     SET_REG32_BITS((x), 22, 16)  
 
 #define FCAN_IDR_ID1_SHIFT          21 /* Standard Messg Identifier */
-#define FCAN_IDR_ID2_SHIFT          1  /* Extended Message Identifier */
 #define FCAN_IDR_SDLC_SHIFT         14
 #define FCANFD_IDR_EDLC_SHIFT       24
 #define FCAN_IDR_EDLC_SHIFT         26
@@ -141,28 +140,28 @@
 #define FCANFD_IDR1_SDLC_SHIFT      11
 
 /* can */
-#define FCAN_IDR_ID2_MASK   GENMASK(18, 1)  /* Extended message ident */
-#define FCAN_IDR_ID1_MASK   GENMASK(31, 21)  /* Standard msg identifier */
+#define FCAN_IDR_ID2_GET(x)   GET_REG32_BITS((x), 18, 1)  /* Get extended message ident */
+#define FCAN_IDR_ID2_SET(x)   SET_REG32_BITS((x), 18, 1)  /* Set extended message ident */
+#define FCAN_IDR_ID1_GET(x)   GET_REG32_BITS((x), 31, 21)  /* Get standard msg identifier */
+#define FCAN_IDR_ID1_SET(x)   SET_REG32_BITS((x), 31, 21)  /* Set standard msg identifier */
 #define FCAN_IDR_IDE_MASK   BIT(19)     /* Identifier extension */
 #define FCAN_IDR_SRR_MASK   BIT(20)  /* Substitute remote TXreq */
 #define FCAN_IDR_RTR_MASK   BIT(0)  /* Extended frames remote TX request */
-#define FCAN_IDR_DLC_MASK   GENMASK(17, 14)  /* Standard msg dlc */
 #define FCAN_IDR_PAD_MASK   GENMASK(13, 0)  /* Standard msg padding 1 */
-
-#define FCAN_IDR_EDLC_MASK  GENMASK(29, 26)  /* Extended msg dlc */
+#define FCAN_IDR_DLC_GET(x)   GET_REG32_BITS((x), 17, 14)  /* Standard msg dlc */
+#define FCAN_IDR_EDLC_GET(x)  GET_REG32_BITS((x), 29, 26)  /* Extended msg dlc */
 
 /* canfd */
-#define FTCANFD_IDR_ID1_MASK    GENMASK(31, 21)  /* Standard msg identifier */
 #define FTCANFD_ID1_FDL_MASK    BIT(18)     /* CANFD Standard FDF */
 #define FTCANFD_ID1_BRS_MASK    BIT(16)     /* CANFD Standard BRS */
 #define FTCANFD_ID1_ESI_MASK    BIT(15)     /* CANFD Standard ESI */
-#define FTCANFD_ID1_SDLC_MASK   GENMASK(14, 11)  /* CANFD Standard msg dlc */
+#define FTCANFD_ID1_SDLC_GET(x)   GET_REG32_BITS((x),14, 11)  /* CANFD Standard msg dlc */
 #define FTCANFD_IDR_PAD_MASK    GENMASK(10, 0)  /* CANFD Standard msg padding 1 */
 
 #define FTCANFD_ID2_FDL_MASK    BIT(31)  /* CANFD Extended FDF */
 #define FTCANFD_ID2_BRS_MASK    BIT(29)  /* CANFD Extended BRS */
 #define FTCANFD_ID2_ESI_MASK    BIT(28)  /* CANFD Extended ESI */
-#define FTCANFD_ID2_EDLC_MASK   GENMASK(27, 24)  /* CANFD Extended msg dlc */
+#define FTCANFD_ID2_EDLC_GET(x)    GET_REG32_BITS((x), 27, 24)  /* CANFD Extended msg dlc */
 
 #define FTCAN_INTR_EN (FTCAN_INTR_TEIE_MASK | FTCAN_INTR_REIE_MASK | FTCAN_INTR_RFIE_MASK)
 
