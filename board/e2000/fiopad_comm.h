@@ -7,7 +7,7 @@ extern "C"
 #endif
 
 /***************************** Include Files *********************************/
-#include "ft_types.h"
+#include "ftypes.h"
 
 /**************************** Type Definitions *******************************/
 
@@ -295,6 +295,12 @@ void FIOPadSetPwmMux(u32 pwm_id, u32 pwm_channel);
 
 /* set iopad mux for adc */
 void FIOPadSetAdcMux(u32 adc_id, u32 adc_channel);
+
+/* set iopad mux for tacho*/
+void FIOPadSetTachoMux(u32 pwm_in_id);
+
+/* set iopad mux for uart*/
+void FIOPadSetUartMux(u32 uart_id);
 
 #ifdef __cplusplus
 }

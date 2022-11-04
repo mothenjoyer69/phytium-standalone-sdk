@@ -31,10 +31,10 @@
 #include <time.h>
 #include <reent.h>
 #include <stdio.h>
-#include "early_uart.h"
+#include "fearly_uart.h"
 #include "sdkconfig.h"
-#include "smp.h"
-#include "ft_types.h"
+#include "fsmp.h"
+#include "ftypes.h"
 
 /* _exit - Simple implementation. Does not return.
  */

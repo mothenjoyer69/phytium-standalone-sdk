@@ -23,13 +23,13 @@
 
 
 #include "fpl011.h"
-#include "ft_error_code.h"
-#include "ft_debug.h"
-#include "interrupt.h"
-#include "parameters.h"
+#include "ferror_code.h"
+#include "fdebug.h"
+#include "finterrupt.h"
+#include "fparameters.h"
 #include "share_resource.h"
 #include <string.h>
-#include "cache.h"
+#include "fcache.h"
 
 #define FGIC_SPI_TEST_DEBUG_TAG "FGIC_SPI_TEST"
 

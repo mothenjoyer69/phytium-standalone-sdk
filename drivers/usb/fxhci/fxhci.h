@@ -39,6 +39,9 @@ extern "C"
 #define FXHCI_COMMAND_RING_SIZE  4
 #define FXHCI_NUM_EPS            32
 
+#define FXHCI_HC_VERSION_MIN     0x96 /* supported XHCI version from v0.96 to v1.2 */
+#define FXHCI_HC_VERSION_MAX	 0x120
+
 /* completion code for xhci */
 enum
 {
@@ -61,6 +64,7 @@ enum
 	FXHCI_CC_RESOURCE_ERROR			= 	7,
 	FXHCI_CC_BANDWIDTH_ERROR		= 	8,
 	FXHCI_CC_NO_SLOTS_AVAILABLE		= 	9,
+	FXHCI_CC_SLOT_NOT_ENABLED		=   11,
 	FXHCI_CC_SHORT_PACKET			=	13,
 	FXHCI_CC_EVENT_RING_FULL_ERROR  =	21,
 	FXHCI_CC_COMMAND_RING_STOPPED	=	24,

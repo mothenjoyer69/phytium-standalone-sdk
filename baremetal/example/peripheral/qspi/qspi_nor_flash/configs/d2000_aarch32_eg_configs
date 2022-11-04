@@ -43,11 +43,7 @@ CONFIG_USE_QSPI=y
 #
 # Qspi Configuration
 #
-# CONFIG_USE_GD25Q256 is not set
-# CONFIG_USE_GD25Q64 is not set
-# CONFIG_USE_GD25Q32 is not set
-# CONFIG_USE_GD25Q128 is not set
-CONFIG_USE_S25FS256=y
+CONFIG_USE_FQSPI=y
 # end of Qspi Configuration
 
 CONFIG_USE_GIC=y

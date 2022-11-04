@@ -21,15 +21,15 @@
  * ----- ------     --------    --------------------------------------
  */
 #include <string.h>
-#include <generic_timer.h>
-#include "kernel.h"
-#include "ft_types.h"
-#include "ft_error_code.h"
-#include "ft_debug.h"
+#include "fgeneric_timer.h"
+#include "fkernel.h"
+#include "ftypes.h"
+#include "ferror_code.h"
+#include "fdebug.h"
 #include "fadc.h"
 #include "fadc_hw.h"
-#include "parameters.h"
-#include "ft_assert.h"
+#include "fparameters.h"
+#include "fassert.h"
 #include "fsleep.h"
 
 #define FADC_DEBUG_TAG "FT_ADC"
@@ -39,7 +39,7 @@
 #define FADC_ERROR(format, ...)     FT_DEBUG_PRINT_E(FADC_DEBUG_TAG, format, ##__VA_ARGS__)
 
 #define FADC_MAX_CLOCK_PRESC 16
-#define FADC_MAX_CHANNEL_NUM 8
+
 #define FADC_MAX_THRESHOLD 0x400
 
 
@@ -78,53 +78,70 @@ static FError FAdcPowerDownControl(FAdcCtrl *pctrl, u8 power_state)
  * @msg: enable channel, corresponding to fix channel mode or multi channel mode.
  * @param {FAdcCtrl} *pctrl, pointer to a FAdcCtrl structure that contains
  *                the configuration information for the specified adc module.
- * @param {u8} channel, adc channel number.
- * @return err code information, FADC_SUCCESS indicates success，others indicates failed
+ * @param {FAdcChannel} channel, adc channel number.
+ * @param {boolean} state, TRUE-enable, FALSE-disable
+ * @return void
  */
-static FError FAdcChannelEnable(FAdcCtrl *pctrl, u8 channel)
+void FAdcChannelEnable(FAdcCtrl *pctrl, FAdcChannel channel, boolean state)
 {
     FASSERT(pctrl != NULL);
     FASSERT(FT_COMPONENT_IS_READY == pctrl->is_ready);
-    FASSERT(channel < FADC_MAX_CHANNEL_NUM);
+    FASSERT(channel < FADC_CHANNEL_NUM);
     u32 reg_val = 0;
     uintptr base_addr = pctrl->config.base_addr;
     reg_val = FADC_READ_REG32(base_addr, FADC_CTRL_REG_OFFSET);
 
-    if(reg_val & FADC_CTRL_REG_FIX_CHANNEL)
+    if(state == TRUE)
     {
-        reg_val &= ~(FADC_CTRL_REG_FIX_CHANNEL_NUM_MASK);
-        reg_val |= FADC_CTRL_REG_FIX_CHANNEL_NUM(channel);
+        if(reg_val & FADC_CTRL_REG_FIX_CHANNEL)
+        {
+            reg_val &= ~(FADC_CTRL_REG_FIX_CHANNEL_NUM_MASK);
+            reg_val |= FADC_CTRL_REG_FIX_CHANNEL_NUM(channel);
+        }
+        else
+        {
+            reg_val |= FADC_CTRL_REG_CHANNEL_EN(channel);
+        }
     }
     else
     {
-        reg_val |= FADC_CTRL_REG_CHANNEL_EN(channel);
+        /* fix channel mode, disable means stop convert */
+        if(reg_val & FADC_CTRL_REG_FIX_CHANNEL)
+        {
+            reg_val &= ~(FADC_CTRL_REG_SOC_EN);
+            
+        }
+        else
+        {
+            reg_val &= ~(FADC_CTRL_REG_CHANNEL_EN(channel));
+        }
     }
+    
 
     FADC_WRITE_REG32(base_addr, FADC_CTRL_REG_OFFSET, reg_val);
 
-    return FADC_SUCCESS;
 }
 
 /**
  * @name: FAdcChannelThresholdSet
- * @msg: Set adc channel high_threshold and low_threshold, set channel enable.
+ * @msg: Set adc channel high_threshold and low_threshold.
  * you need use this function after FAdcConvertSet. If you want to use this function to 
  * add other channel enable when the adc conversion is started, you need to restart the
  * adc convert start signal(adc_soc_en) after use to make the operation valid.
  * @param {FAdcCtrl} *pctrl, pointer to a FAdcCtrl structure that contains
  *                the configuration information for the specified adc module.
- * @param {u8} channel, adc channel number.
+ * @param {FAdcChannel} channel, adc channel number.
  * @param {FAdcThresholdConfig} *threshold_config, pointer to adc channel threshold value struct.
  * @return err code information, FADC_SUCCESS indicates success，others indicates failed
  */
-FError FAdcChannelThresholdSet(FAdcCtrl *pctrl, u8 channel, FAdcThresholdConfig *threshold_config)
+FError FAdcChannelThresholdSet(FAdcCtrl *pctrl, FAdcChannel channel, FAdcThresholdConfig *threshold_config)
 {
     FASSERT(pctrl != NULL);
     FASSERT(FT_COMPONENT_IS_READY == pctrl->is_ready);
-    FASSERT(channel < FADC_MAX_CHANNEL_NUM);
+    FASSERT(channel < FADC_CHANNEL_NUM);
 
-    u16 low_threshold = threshold_config->low_threshold[channel];
-    u16 high_threshold = threshold_config->high_threshold[channel];
+    u16 low_threshold = threshold_config->low_threshold;
+    u16 high_threshold = threshold_config->high_threshold;
 
     FASSERT(high_threshold < FADC_MAX_THRESHOLD);
     FASSERT(low_threshold < high_threshold);
@@ -134,8 +151,6 @@ FError FAdcChannelThresholdSet(FAdcCtrl *pctrl, u8 channel, FAdcThresholdConfig 
     u32 threshold = (FADC_LEVEL_REG_HIGH_LEVEL(high_threshold))|
                         (FADC_LEVEL_REG_LOW_LEVEL(low_threshold));
     FADC_WRITE_REG32(base_addr, (FADC_LEVEL_REG_OFFSET(channel)), threshold);
-
-    FAdcChannelEnable(pctrl, channel);
 
     return FADC_SUCCESS;
 }
@@ -207,11 +222,11 @@ FError FAdcConvertSet(FAdcCtrl *pctrl, FAdcConvertConfig *convert_config)
  * @msg: enable channel interrupt.
  * @param {FAdcCtrl} *pctrl, pointer to a FAdcCtrl structure that contains
  *                the configuration information for the specified adc module.
- * @param {u8} channel, adc channel number.
+ * @param {FAdcChannel} channel, adc channel number.
  * @param {FAdcIntrEvtType} event_type, interrupt event type
  * @return err code information, FADC_SUCCESS indicates success，others indicates failed
  */
-FError FAdcInterruptEnable(FAdcCtrl *pctrl, u8 channel, FAdcIntrEventType event_type)
+FError FAdcInterruptEnable(FAdcCtrl *pctrl, FAdcChannel channel, FAdcIntrEventType event_type)
 {
     FASSERT(pctrl != NULL);
     FASSERT(FT_COMPONENT_IS_READY == pctrl->is_ready);
@@ -251,15 +266,15 @@ FError FAdcInterruptEnable(FAdcCtrl *pctrl, u8 channel, FAdcIntrEventType event_
  * @msg: disable channel interrupt.
  * @param {FAdcCtrl} *pctrl, pointer to a FAdcCtrl structure that contains
  *                the configuration information for the specified adc module.
- * @param {u8} channel, adc channel number.
+ * @param {FAdcChannel} channel, adc channel number.
  * @param {FAdcIntrEvtType} event_type, interrupt event type
  * @return err code information, FADC_SUCCESS indicates success，others indicates failed
  */
-FError FAdcInterruptDisable(FAdcCtrl *pctrl, u8 channel, FAdcIntrEventType event_type)
+FError FAdcInterruptDisable(FAdcCtrl *pctrl, FAdcChannel channel, FAdcIntrEventType event_type)
 {
     FASSERT(pctrl != NULL);
     FASSERT(FT_COMPONENT_IS_READY == pctrl->is_ready);
-    FASSERT(channel < FADC_MAX_CHANNEL_NUM);
+    FASSERT(channel < FADC_CHANNEL_NUM);
     
     uintptr base_addr = pctrl->config.base_addr;
     u32 reg_val = 0;
@@ -334,18 +349,13 @@ void FAdcConvertStop(FAdcCtrl *pctrl)
  * @msg: init adc variable configuration.
  * @param {FAdcCtrl} *pctrl, pointer to a FAdcCtrl structure that contains
  *                the configuration information for the specified adc module.
- * @param {u8} channel, adc channel number.
  * @param {FAdcConvertConfig} *convert_config, pointer to adc convert configuration
- * @param {FAdcThresholdConfig} *threshold_config, pointer to adc channel threshold configuration
  * @return err code information, FADC_SUCCESS indicates success，others indicates failed
  */
-FError FAdcVariableConfig(FAdcCtrl *pctrl, u8 channel, FAdcConvertConfig *convert_config, 
-                        FAdcThresholdConfig *threshold_config)
+FError FAdcVariableConfig(FAdcCtrl *pctrl, FAdcConvertConfig *convert_config)
 {
     FASSERT(pctrl != NULL);
-    FASSERT(channel < FADC_MAX_CHANNEL_NUM);
     FASSERT(convert_config != NULL);
-    FASSERT(threshold_config != NULL);
   
     FError ret = FADC_SUCCESS;
 
@@ -362,14 +372,6 @@ FError FAdcVariableConfig(FAdcCtrl *pctrl, u8 channel, FAdcConvertConfig *conver
     if(ret != FADC_SUCCESS)
     {
         FADC_ERROR("FAdcConvertSet failed.");
-        return FADC_ERR_CMD_FAILED;
-    }
-
-    /* set channel high and low threshold */
-    ret = FAdcChannelThresholdSet(pctrl, channel, threshold_config);
-    if(ret != FADC_SUCCESS)
-    {
-        FADC_ERROR("FAdcChannelThresholdSet failed.");
         return FADC_ERR_CMD_FAILED;
     }
 
@@ -401,14 +403,14 @@ static FError FAdcSingleConvertEnable(FAdcCtrl *pctrl)
  * @msg: read adc channel convert result value.
  * @param {FAdcCtrl} *pctrl, pointer to a FAdcCtrl structure that contains
  *                the configuration information for the specified adc module.
- * @param {u8} channel, adc channel number.
+ * @param {FAdcChannel} channel, adc channel number.
  * @param {u16} *val, pointer to adc convert result value.
  * @return err code information, FADC_SUCCESS indicates success，others indicates failed.
  */
-FError FAdcReadConvertResult(FAdcCtrl *pctrl, u8 channel, u16 *val)
+FError FAdcReadConvertResult(FAdcCtrl *pctrl, FAdcChannel channel, u16 *val)
 {
     FASSERT(pctrl != NULL);
-    FASSERT(channel < FADC_MAX_CHANNEL_NUM);
+    FASSERT(channel < FADC_CHANNEL_NUM);
     FASSERT(FT_COMPONENT_IS_READY == pctrl->is_ready);
     int timeout = FADC_READ_DELAY;
     uintptr base_addr = pctrl->config.base_addr;
@@ -443,11 +445,11 @@ FError FAdcReadConvertResult(FAdcCtrl *pctrl, u8 channel, u16 *val)
  * @msg: read adc channel convert finish count.
  * @param {FAdcCtrl} *pctrl, pointer to a FAdcCtrl structure that contains
  *                the configuration information for the specified adc module.
- * @param {u8} channel, adc channel number.
+ * @param {FAdcChannel} channel, adc channel number.
  * @param {u32} *count, pointer to adc convert finish count.
  * @return err code information, FADC_SUCCESS indicates success，others indicates failed.
  */
-FError FAdcReadFinishCnt(FAdcCtrl *pctrl, u8 channel, u32 *count)
+FError FAdcReadFinishCnt(FAdcCtrl *pctrl, FAdcChannel channel, u32 *count)
 {
     FASSERT(pctrl != NULL);
     FASSERT(FT_COMPONENT_IS_READY == pctrl->is_ready);
@@ -462,12 +464,12 @@ FError FAdcReadFinishCnt(FAdcCtrl *pctrl, u8 channel, u32 *count)
  * @msg: read adc channel history limit value, include upper limit and lower limit.
  * @param {FAdcCtrl} *pctrl, pointer to a FAdcCtrl structure that contains
  *                the configuration information for the specified adc module.
- * @param {u8} channel, adc channel number.
+ * @param {FAdcChannel} channel, adc channel number.
  * @param {u16} *u_his_limit, pointer to adc convert history upper limit value.
  * @param {u16} *d_his_limit, pointer to adc convert history lower limit value.
  * @return err code information, FADC_SUCCESS indicates success，others indicates failed.
  */
-FError FAdcReadHisLimit(FAdcCtrl *pctrl, u8 channel, u16 *u_his_limit, u16 *d_his_limit)
+FError FAdcReadHisLimit(FAdcCtrl *pctrl, FAdcChannel channel, u16 *u_his_limit, u16 *d_his_limit)
 {
     FASSERT(pctrl != NULL);
     FASSERT(FT_COMPONENT_IS_READY == pctrl->is_ready);

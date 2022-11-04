@@ -31,9 +31,9 @@ extern "C"
 #endif
 
 /***************************** Include Files *********************************/
-#include "ft_io.h"
-#include "ft_assert.h"
-#include "kernel.h"
+#include "fio.h"
+#include "fassert.h"
+#include "fkernel.h"
 
 
 /************************** Constant Definitions *****************************/
@@ -417,20 +417,32 @@ static inline FXhciPortCompatible FUsb3CheckPortCompatible(FXhciMMIO *mmio, u8 p
 	return FXHCI_NONE_COMPATIBLE_PORT;
 }
 
-static inline u8 FXhciReadCaplen(const FXhciMMIO *mmio)
+static inline u32 FXhciReadCap(const FXhciMMIO *mmio)
 {
 	FASSERT(mmio);
     FASSERT(mmio->base != 0);
 
-	return FtIn8(mmio->base + FXHCI_REG_CAP_CAPLENGTH);
+	return FtIn32(mmio->base + FXHCI_REG_CAP_CAPLENGTH);
+}
+
+static inline u8 FXhciReadCaplen(const FXhciMMIO *mmio)
+{
+	FASSERT(mmio);
+    FASSERT(mmio->base != 0);
+	u32 reg_val = FXhciReadCap(mmio);
+
+	/* get lower 8-bits */
+	return (u8)(reg_val & 0xff);
 }
 
 static inline u16 FXhciReadHcVersion(const FXhciMMIO *mmio)
 {
     FASSERT(mmio);
     FASSERT(mmio->base != 0);
+	u32 reg_val = FXhciReadCap(mmio);
 
-	return FtIn16(mmio->base + FXHCI_REG_CAP_HCIVERSION);
+	/* get upper 16 bits */
+	return (u16)((reg_val >> 16) & 0xffff);
 }
 
 static inline u32 FXhciReadCap32(const FXhciMMIO *mmio, u32 offset)

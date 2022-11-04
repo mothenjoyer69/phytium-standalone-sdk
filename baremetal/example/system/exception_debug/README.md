@@ -11,7 +11,7 @@
 ><font size="1">描述开发平台准备，使用例程配置，构建和下载镜像的过程</font><br />
 
 本例程需要用到
-- Phytium开发板（FT2000-4/D2000）
+- Phytium开发板（FT2000-4/D2000/E2000Q/D）
 - [Phytium Standalone SDK](https://gitee.com/phytium_embedded/phytium-standalone-sdk)
 
 ### 2.1 硬件配置方法
@@ -22,6 +22,7 @@
 
 - FT2000-4 AARCH32/AARCH64
 - D2000 AARCH32/AARCH64
+- E2000Q/D AARCH32/AARCH64
 
 对应的配置项是，
 
@@ -51,9 +52,13 @@
     5. make load_d2000_aarch32  将预设32bit d2000 下的配置加载至工程中
     6. make load_ft2004_aarch64  将预设64bit ft2004 下的配置加载至工程中
     7. make load_ft2004_aarch32  将预设32bit ft2004 下的配置加载至工程中
-    8. make menuconfig   配置目录下的参数变量
-    9. make build_all    编译目录下的项目工程
-    10. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
+    8. make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
+    9. make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
+    10. make load_e2000q_aarch64  将预设64bit e2000q 下的配置加载至工程中
+    11. make load_e2000q_aarch32  将预设32bit e2000q 下的配置加载至工程中
+    12. make menuconfig   配置目录下的参数变量
+    13. make build_all    编译目录下的项目工程
+    14. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
 
 - 具体使用方法为：
     - 在当前目录下
@@ -96,6 +101,10 @@ bootelf -p 0x90100000
 ### 2.4 输出与实验现象
 
 ><font size="1">描述输入输出情况，列出存在哪些输出，对应的输出是什么（建议附录相关现象图片）</font><br />
+
+- 加载程序之后，便会打印一下内容
+
+![](./fig/exception_print.png)
 
 
 ## 3. 如何解决问题

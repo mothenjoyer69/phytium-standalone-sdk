@@ -28,8 +28,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "strto.h"
-#include "ft_types.h"
-#include "ft_debug.h"
+#include "ftypes.h"
+#include "fdebug.h"
 #include "../src/shell.h"
 #include "fmemory_pool.h"
 

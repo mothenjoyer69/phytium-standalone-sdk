@@ -29,10 +29,10 @@ extern "C"
 {
 #endif
 
-#include "ft_types.h"
+#include "ftypes.h"
 #include "fsleep.h"
-#include "ft_assert.h"
-#include "ft_debug.h"
+#include "fassert.h"
+#include "fdebug.h"
 
 void *sdmmc_align_malloc(size_t want_size, boolean dma_capable);
 void sdmmc_align_free(void *pv);

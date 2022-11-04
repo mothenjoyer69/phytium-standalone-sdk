@@ -23,8 +23,8 @@
 
 
 #include "fcan.h"
-#include "parameters.h"
-#include "ft_assert.h"
+#include "fparameters.h"
+#include "fassert.h"
 
 extern const FCanConfig FCanConfigTbl[FCAN_INSTANCE_NUM];
 

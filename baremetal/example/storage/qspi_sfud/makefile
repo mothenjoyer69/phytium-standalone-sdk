@@ -17,9 +17,9 @@ endif
 USER_BOOT_IMAGE      ?= baremetal
 
 # 添加例程所需的配置（optional）
-USR_CONFIGS := QSPI_READ_ID=y \
+USR_CONFIGS := CONFIG_USE_SFUD=y \
 			   USE_QSPI=y \
-			   USE_NOR_QSPI=y
+			   USE_FQSPI=y
 
 
 # 指定编译项目使用的makefile
@@ -51,3 +51,5 @@ build_all:
 	make build_d2000_aarch64
 	make build_e2000d_aarch32
 	make build_e2000d_aarch64
+	make build_e2000q_aarch32
+	make build_e2000q_aarch64

@@ -27,13 +27,13 @@
 #include <stdlib.h>
 
 #include "strto.h"
-#include "kernel.h"
+#include "fkernel.h"
 
 #include "sdkconfig.h"
-#include "ft_types.h"
-#include "ft_debug.h"
-#include "ft_assert.h"
-#include "parameters.h"
+#include "ftypes.h"
+#include "fdebug.h"
+#include "fassert.h"
+#include "fparameters.h"
 
 #include "fsleep.h"
 
@@ -260,8 +260,12 @@ static int FSemaOpsTakeLocker(const char *locker_name, u32 owner)
     err = FSemaTryLock(locker, owner, 10, FSemaOpsRelax);
     if (FSEMA_SUCCESS != err)
     {
-        FSEMA_ERROR("take locker failed !!! 0x%x", err);
+        printf("take locker failed !!! 0x%x\r\n", err);
         return FSEMA_OPS_TAKE_LOCKER_FAILED;
+    }
+    else
+    {
+        printf("take locker success !!!\r\n");
     }
 
     return FSEMA_OPS_OK;
@@ -394,12 +398,10 @@ static int FSemaOpsRun(u32 instance_id)
     if (FSEMA_OPS_OK != ret)
         return ret;
 
-    printf("create locker %s\r\n", locker_apple);
     ret = FSemaOpsCreateLocker(locker_apple);
     if (FSEMA_OPS_OK != ret)
         return ret;
 
-    printf("create locker %s\r\n", locker_pine);
     ret = FSemaOpsCreateLocker(locker_pine);
     if (FSEMA_OPS_OK != ret)
         return ret;
@@ -421,7 +423,7 @@ static int FSemaOpsRun(u32 instance_id)
     ret = FSemaOpsTakeLocker(locker_apple, owener_y);
   
     /* owener_x 释放锁 apple */
-    printf("owner 0x%x give locker %s, should success\r\n", owener_x, locker_apple);
+    printf("owner 0x%x give locker %s\r\n", owener_x, locker_apple);
     ret = FSemaOpsGiveLocker(locker_apple, owener_x);
     if (FSEMA_OPS_OK != ret)
         return ret;  

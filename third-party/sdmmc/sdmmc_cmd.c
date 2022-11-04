@@ -307,6 +307,11 @@ sdmmc_err_t sdmmc_send_cmd_send_csd(sdmmc_card_t *card, sdmmc_csd_t *out_csd)
         ptr = spi_buf;
     }
 
+#if defined(CONFIG_TARGET_F2000_4) || defined(CONFIG_TARGET_D2000) 
+	/* byte-order of response no need filp, but array need reverse */
+    sdmmc_reverse((uint32_t *)cmd.response, sizeof(cmd.response));
+#endif
+
     if (card->is_mmc)
     {
         err = sdmmc_mmc_decode_csd(cmd.response, out_csd);
@@ -473,6 +478,7 @@ sdmmc_err_t sdmmc_write_sectors_dma(sdmmc_card_t *card, const void *src,
         cmd.arg = start_block * block_size;
     }
 
+#if defined(CONFIG_TARGET_E2000)
     /* for multi-block transcation, send CMD-23 to announce block num, this is optional */
     if (block_count > 1)
     {
@@ -482,7 +488,8 @@ sdmmc_err_t sdmmc_write_sectors_dma(sdmmc_card_t *card, const void *src,
             SDMMC_LOGE(TAG, "%s: sdmmc_set_blockcount returned 0x%x", __func__, err);
             return err;
         }  
-    } 
+    }
+#endif 
 
     err = sdmmc_send_cmd(card, &cmd);
     if (err != SDMMC_OK)
@@ -592,6 +599,7 @@ sdmmc_err_t sdmmc_read_sectors_dma(sdmmc_card_t *card, void *dst,
     }
     
 
+#if defined(CONFIG_TARGET_E2000)
     /* for multi-block transcation, send CMD-23 to announce block num, this is optional */
     if (block_count > 1)
     {
@@ -601,7 +609,8 @@ sdmmc_err_t sdmmc_read_sectors_dma(sdmmc_card_t *card, void *dst,
             SDMMC_LOGE(TAG, "%s: sdmmc_set_blockcount returned 0x%x", __func__, err);
             return err;
         }  
-    }      
+    }
+#endif      
 
     err = sdmmc_send_cmd(card, &cmd);
     if (err != SDMMC_OK)

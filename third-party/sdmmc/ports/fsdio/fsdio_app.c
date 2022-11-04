@@ -24,12 +24,12 @@
 /***************************** Include Files *********************************/
 #include <string.h>
 
-#include "parameters.h"
-#include "ft_assert.h"
-#include "cache.h"
-#include "interrupt.h"
-#include "ft_debug.h"
-#include "cpu_info.h"
+#include "fparameters.h"
+#include "fassert.h"
+#include "fcache.h"
+#include "finterrupt.h"
+#include "fdebug.h"
+#include "fcpu_info.h"
 
 #include "fsdio_app.h"
 #include "include/sdmmc_cmd.h"
@@ -55,7 +55,7 @@ static volatile boolean data_done = FALSE;
 static boolean init_ok = FALSE;
 
 /***************** Macros (Inline Functions) Definitions *********************/
-#define FSDIO_DEBUG_TAG "FSDIO-CMD"
+#define FSDIO_DEBUG_TAG "FSDIO-APP"
 #define FSDIO_ERROR(format, ...)   FT_DEBUG_PRINT_E(FSDIO_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FSDIO_WARN(format, ...)    FT_DEBUG_PRINT_W(FSDIO_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FSDIO_INFO(format, ...)    FT_DEBUG_PRINT_I(FSDIO_DEBUG_TAG, format, ##__VA_ARGS__)

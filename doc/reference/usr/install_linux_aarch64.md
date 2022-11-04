@@ -4,7 +4,7 @@ Linux arm aarch64下通过通过下载SDK开发工具包完成安装，运行脚
 
 ![linux-aarch64](../../fig/is_aarch64.png)
 
-Linux arm aarch64安装包集成了，
+Linux arm aarch64安装包集成了:
 - `gcc-arm-10.3-2021.07-aarch64-aarch64-none-elf.tar.xz`和`gcc-arm-10.3-2021.07-aarch64-arm-none-eabi.tar.xz`,aarch64交叉编译链，SDK安装过程中会被解压到DEV目录的`cross_tool`目录下
 - `setup_dev.py`, 安装脚本，主要的功能包括创建sdk的profile文件，创建`PHYTIUM_DEV_PATH`环境变量，通过git拉取SDK源码，以及完成SDK安装
 

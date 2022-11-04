@@ -23,12 +23,12 @@
 
 #include "sys_init.h"
 #include "sdkconfig.h"
-#include "cache.h"
-#include "interrupt.h"
-#include "ft_types.h"
-#include "parameters.h"
-#include "cpu_info.h"
-#include "mmu.h"
+#include "fcache.h"
+#include "finterrupt.h"
+#include "ftypes.h"
+#include "fparameters.h"
+#include "fcpu_info.h"
+#include "fmmu.h"
 
 #include "common.h"
 #define METAL_INTERNAL
@@ -38,7 +38,7 @@
 #include <metal/alloc.h>
 #include <metal/device.h>
 
-#include "ft_debug.h"
+#include "fdebug.h"
 #define LIBMETAL_SYS_DEBUG_TAG "LIBMETAL_SYS"
 #define LIBMETAL_SYS_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(LIBMETAL_SYS_DEBUG_TAG, format, ##__VA_ARGS__)
 #define LIBMETAL_SYS_DEBUG_W(format, ...) FT_DEBUG_PRINT_W(LIBMETAL_SYS_DEBUG_TAG, format, ##__VA_ARGS__)

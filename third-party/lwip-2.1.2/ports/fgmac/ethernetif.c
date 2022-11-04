@@ -43,24 +43,20 @@
 #ifndef SDK_CONFIG_H__
 	#error "Please include sdkconfig.h first"
 #endif
-#include "parameters.h"
-#include "ft_debug.h"
+#include "fparameters.h"
+#include "fdebug.h"
 
 #ifndef CONFIG_USE_SYS_TICK
 	#error "Please enable system tick by CONFIG_USE_SYS_TICK first"
 #endif
-#include "generic_timer.h"
-#include "interrupt.h"
-#include "cpu_info.h"
+#include "fgeneric_timer.h"
+#include "finterrupt.h"
+#include "fcpu_info.h"
 #include "fgmac.h"
 #include "fgmac_hw.h"
 #include "fgmac_phy.h"
 #include "ethernetif.h"
 #include "lwip_port.h"
-
-#ifdef CONFIG_FGMAC_PHY_AR803X
-#include "fgmac_ar803x.h"
-#endif
 
 #if LWIP_IPV6
 #include "lwip/ethip6.h"
@@ -279,21 +275,22 @@ static u32 eth_ctrl_init(FGmac *instance_p, FGmacMacAddr mac_addr, u32 id)
 
 	/* initialize gmac */
 	ret = FGmacCfgInitialize(instance_p, &gmac_config);
-	LWIP_ERROR("eth_ctrl_init: init gmac failed\n", (FGMAC_SUCCESS == ret), return ERR_IF);
+	if(ret!=FGMAC_SUCCESS)
+	{
+		printf("eth_ctrl_init: init gmac failed \r\n");
+	}
+	
+	
 
 	FGmacSetMacAddr(instance_p->config.base_addr, mac_addr);
 
 	/* initialize phy */
     ret = FGmacPhyCfgInitialize(instance_p);
-	LWIP_ERROR("eth_ctrl_init: init phy failed\n", (FGMAC_SUCCESS == ret), return ERR_IF);
+	if(ret!=FGMAC_SUCCESS)  
+	{	
+		printf("eth_ctrl_init: init phy failed \r\n");
+	}
 	
-	/* setup for ar803x */
-#ifdef CONFIG_FGMAC_PHY_AR803X
-	ret = FGmacAr803xDisableHibernate(instance_p);
-	LWIP_ERROR("eth_ctrl_init: setup ar803x failed\n", (FGMAC_SUCCESS == ret), return ERR_IF);
-	FFmacAr803xRxClockDelayControl(instance_p,0);
-	FFmacAr803xRxClockDelayControl(instance_p,0);
-#endif
 
 	/* setup TX/RX DMA buffer */
 	ret = FGmacSetupTxDescRing(instance_p, &tx_desc[0], &tx_buf[0],
@@ -307,10 +304,9 @@ static u32 eth_ctrl_init(FGmac *instance_p, FGmacMacAddr mac_addr, u32 id)
 	/* clear rgmii interrupt due to phy reset */
   	reg_val = FGMAC_READ_REG32(instance_p->config.base_addr, FGMAC_MAC_PHY_STATUS);
 
-	/* stop gmac transfer, start before dhcp or ping start */
-	ret = FGmacStopTrans(instance_p);
-
 	eth_ctrl_setup_interrupt(instance_p);
+
+	ret=FGmacStartTrans(instance_p);
 
 	return ret;
 }
@@ -836,4 +832,9 @@ u32_t sio_tryread(sio_fd_t fd, u8_t *data, u32_t len)
 	recved_bytes = 0; // dummy code
 
 	return recved_bytes;
+}
+
+void ethernetif_deinit(struct netif *netif)
+{
+	(void)netif;
 }

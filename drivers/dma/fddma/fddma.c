@@ -25,10 +25,10 @@
 /***************************** Include Files *********************************/
 #include <string.h>
 
-#include "kernel.h"
-#include "parameters.h"
-#include "ft_assert.h"
-#include "ft_debug.h"
+#include "fkernel.h"
+#include "fparameters.h"
+#include "fassert.h"
+#include "fdebug.h"
 
 #include "fddma_hw.h"
 #include "fddma.h"

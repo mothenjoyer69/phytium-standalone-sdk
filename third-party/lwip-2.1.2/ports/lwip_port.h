@@ -27,7 +27,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-#include "ft_types.h"
+#include "ftypes.h"
 #include "lwipopts.h"
 
 #include "lwip/netif.h"
@@ -94,6 +94,7 @@ struct netif *lwip_port_add(struct netif *netif,
 
 void lwip_port_start(struct netif *netif);
 void lwip_port_stop(struct netif *netif);
+void lwip_port_deinit(struct netif *netif);
 
 #ifdef __cplusplus
 }

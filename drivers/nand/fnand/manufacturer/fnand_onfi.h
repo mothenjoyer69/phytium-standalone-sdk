@@ -23,7 +23,7 @@
 #ifndef DRIVERS_NAND_FNAND_ONFI_H
 #define DRIVERS_NAND_FNAND_ONFI_H
 
-#include "ft_types.h"
+#include "ftypes.h"
 #include "fnand.h"
 
 

@@ -105,15 +105,10 @@ $(shell export PATH=$(THIRDP_CUR_DIR)/sdmmc:$PATH)
 	SRC_DIR +=  $(THIRDP_CUR_DIR)/sdmmc \
 				$(THIRDP_CUR_DIR)/sdmmc/ports
 
-	ifdef CONFIG_SDMMC_CMD_FSDMMC_POLL
-		INC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/fsdmmc_poll
-		SRC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/fsdmmc_poll
-	endif #CONFIG_SDMMC_CMD_FSDMMC_POLL
-
-	ifdef CONFIG_SDMMC_CMD_FSDMMC_IRQ
-		INC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/fsdmmc_irq
-		SRC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/fsdmmc_irq
-	endif
+	ifdef CONFIG_SDMMC_CMD_FSDMMC
+		INC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/fsdmmc
+		SRC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/fsdmmc
+	endif #CONFIG_SDMMC_CMD_FSDMMC
 
 	ifdef CONFIG_SDMMC_CMD_FSDIO
 		INC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/fsdio
@@ -176,8 +171,8 @@ ifdef CONFIG_USE_FATFS
 	endif
 
 	ifdef CONFIG_SELECT_FATFS_USB
-		INC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fusb_pcie
-		SRC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fusb_pcie
+		INC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fusb
+		SRC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fusb
 	endif
 endif #CONFIG_USE_FATFS
 
@@ -190,12 +185,6 @@ ifdef CONFIG_USE_YMODEM
 	INC_DIR += $(THIRDP_CUR_DIR)/ymodem
 	SRC_DIR += $(THIRDP_CUR_DIR)/ymodem
 endif #CONFIG_USE_YMODEM
-
-EX_CUR_DIR := $(STANDALONE_DIR)/baremetal/example
-ifdef CONFIG_ENABLE_USB_DEVICE_DRIVER
-	INC_DIR += $(EX_CUR_DIR)/peripheral/usb/fusb_dev
-	SRC_DIR += $(EX_CUR_DIR)/peripheral/usb/fusb_dev
-endif #CONFIG_ENABLE_USB_DEVICE_DRIVER
 
 ifdef CONFIG_USE_OPENAMP
 

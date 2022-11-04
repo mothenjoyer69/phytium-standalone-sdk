@@ -24,8 +24,8 @@
 
 
 /***************************** Include Files *********************************/
-#include "ft_debug.h"
-#include "parameters.h"
+#include "fdebug.h"
+#include "fparameters.h"
 
 #include "fgpio_hw.h"
 #include "fgpio.h"
@@ -67,6 +67,9 @@ FError FGpioCfgInitialize(FGpio *const instance, const FGpioConfig *const config
     {
         instance->config = *config;
     }
+
+    /* mask interrupt for all pins */
+    FGpioWriteReg32(instance->config.base_addr, FGPIO_INTMASK_OFFSET, FGPIO_INTR_PORTA_MASKALL);
 
     instance->is_ready = FT_COMPONENT_IS_READY;
     return FGPIO_SUCCESS;
@@ -175,25 +178,19 @@ void FGpioPinDeInitialize(FGpioPin *const pin)
  * @return {FGpioIrqSourceType} 引脚中断的上报方式
  * @param {FGpioPin} *pin, GPIO引脚实例
  */
-FGpioIrqSourceType FGpioGetPinIrqSourceType(FGpioPin *const pin)
+FGpioIrqSourceType FGpioGetPinIrqSourceType(FGpioPinId pin_id)
 {
-    FASSERT(pin);
-    FGpio *const instance = pin->instance;
-    FASSERT(instance);
-    FASSERT(FT_COMPONENT_IS_READY == instance->is_ready);
-    FASSERT(FT_COMPONENT_IS_READY == pin->is_ready);
-
 #if defined(FGPIO_VERSION_1) /* FT2000-4, D2000 */
-    if (FGPIO_PORT_B == pin->index.port)
+    if (FGPIO_PORT_B == pin_id.port)
     {
         return FGPIO_IRQ_NOT_SUPPORT;
     }
 #endif
     
-    if (FGPIO_PORT_A == pin->index.port)
+    if (FGPIO_PORT_A == pin_id.port)
     {
 #if defined(FGPIO_VERSION_2) /* E2000 GPIO 0 ~ 5 */
-        if (instance->config.instance_id <= FGPIO_WITH_PIN_IRQ) /* 0 ~ 2 中断单独上报 */
+        if (pin_id.ctrl <= FGPIO_WITH_PIN_IRQ) /* 0 ~ 2 中断单独上报 */
         {
             return FGPIO_IRQ_BY_PIN;
         }

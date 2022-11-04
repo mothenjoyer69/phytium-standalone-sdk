@@ -25,10 +25,10 @@
 
 /***************************** Include Files *********************************/
 #include "fiopad.h"
-#include "parameters.h"
-#include "ft_debug.h"
+#include "fparameters.h"
+#include "fdebug.h"
 #include "fpinctrl.h"
-#include "ft_assert.h"
+#include "fassert.h"
 
 /************************** Constant Definitions *****************************/
 
@@ -86,8 +86,43 @@ void FIOPadSetGpioMux(u32 gpio_id, u32 pin_id)
         case 6: /* gpio 3-a-6 */
             FPinSetFunc(FIOPAD_A27, FPIN_FUNC6); 
             break;
+        case 7: /* gpio 3-a-7 */ /*cannot use this pin*/  
+            FPinSetFunc(FIOPAD_AJ49, FPIN_FUNC6); 
+            break;
+        case 8: /* gpio 3-a-8 */
+            FPinSetFunc(FIOPAD_AL45, FPIN_FUNC6); 
+            break; 
+        case 9: /* gpio 3-a-9 */
+            FPinSetFunc(FIOPAD_AL43, FPIN_FUNC6); 
+            break;      
         default:
             break;
+        }
+    }
+    else if (FGPIO_ID_4 == gpio_id)
+    {
+        switch (pin_id)
+        {
+        case 5: /* gpio 4-a-5 */ 
+            FPinSetFunc(FIOPAD_W47, FPIN_FUNC6); 
+            break;
+        case 9: /* gpio 4-a-9 */ 
+            FPinSetFunc(FIOPAD_U49, FPIN_FUNC6); 
+            break;
+        case 10: /* gpio 4-a-10 */
+            FPinSetFunc(FIOPAD_AE45, FPIN_FUNC6); 
+            break;
+        case 11: /* gpio 4-a-11 */
+            FPinSetFunc(FIOPAD_AC45, FPIN_FUNC6); 
+            break;
+        case 12: /* gpio 4-a-12 */
+            FPinSetFunc(FIOPAD_AE43, FPIN_FUNC6); 
+            break;
+        case 13: /* gpio 4-a-13 */
+            FPinSetFunc(FIOPAD_AA43, FPIN_FUNC6); 
+            break;
+        default:
+            break;      
         }
     }
 }
@@ -279,28 +314,28 @@ void FIOPadSetAdcMux(u32 adc_id, u32 adc_channel)
     {
         switch(adc_channel)
         {
-            case 0:
+            case FADC_CHANNEL_0:
                 FPinSetFunc(FIOPAD_R47, FPIN_FUNC7); /* adc0-0: func 7 */
                 break;
-            case 1:
+            case FADC_CHANNEL_1:
                 FPinSetFunc(FIOPAD_R45, FPIN_FUNC7); /* adc0-1: func 7 */
                 break;
-            case 2:
+            case FADC_CHANNEL_2:
                 FPinSetFunc(FIOPAD_N47, FPIN_FUNC7); /* adc0-2: func 7 */
                 break;
-            case 3:
+            case FADC_CHANNEL_3:
                 FPinSetFunc(FIOPAD_N51, FPIN_FUNC7); /* adc0-3: func 7 */
                 break;
-            case 4:
+            case FADC_CHANNEL_4:
                 FPinSetFunc(FIOPAD_L51, FPIN_FUNC7); /* adc0-4: func 7 */
                 break;
-            case 5:
+            case FADC_CHANNEL_5:
                 FPinSetFunc(FIOPAD_J51, FPIN_FUNC7); /* adc0-5: func 7 */
                 break;
-            case 6:
+            case FADC_CHANNEL_6:
                 FPinSetFunc(FIOPAD_J41, FPIN_FUNC7); /* adc0-6: func 7 */
                 break;
-            case 7:
+            case FADC_CHANNEL_7:
                 FPinSetFunc(FIOPAD_E43, FPIN_FUNC7); /* adc0-7: func 7 */
                 break;
             default:
@@ -312,28 +347,28 @@ void FIOPadSetAdcMux(u32 adc_id, u32 adc_channel)
     {
         switch(adc_channel)
         {
-            case 0:
+            case FADC_CHANNEL_0:
                 FPinSetFunc(FIOPAD_G43, FPIN_FUNC7); /* adc1-0: func 7 */
                 break;
-            case 1:
+            case FADC_CHANNEL_1:
                 FPinSetFunc(FIOPAD_J43, FPIN_FUNC7); /* adc1-1: func 7 */
                 break;
-            case 2:
+            case FADC_CHANNEL_2:
                 FPinSetFunc(FIOPAD_J45, FPIN_FUNC7); /* adc1-2: func 7 */
                 break;
-            case 3:
+            case FADC_CHANNEL_3:
                 FPinSetFunc(FIOPAD_N45, FPIN_FUNC7); /* adc1-3: func 7 */
                 break;
-            case 4:
+            case FADC_CHANNEL_4:
                 FPinSetFunc(FIOPAD_L47, FPIN_FUNC7); /* adc1-4: func 7 */
                 break;
-            case 5:
+            case FADC_CHANNEL_5:
                 FPinSetFunc(FIOPAD_L45, FPIN_FUNC7); /* adc1-5: func 7 */
                 break;
-            case 6:
+            case FADC_CHANNEL_6:
                 FPinSetFunc(FIOPAD_N49, FPIN_FUNC7); /* adc1-6: func 7 */
                 break;
-            case 7:
+            case FADC_CHANNEL_7:
                 FPinSetFunc(FIOPAD_J49, FPIN_FUNC7); /* adc1-7: func 7 */
                 break;
             default:
@@ -351,7 +386,7 @@ void FIOPadSetAdcMux(u32 adc_id, u32 adc_channel)
  * @name: FIOPadSetMioMux
  * @msg: set iopad mux for mio
  * @return {*}
- * @param {u32} mio_id, instance id of spi
+ * @param {u32} mio_id, instance id of i2c
  */
 void FIOPadSetMioMux(u32 mio_id)
 {
@@ -452,6 +487,100 @@ void FIOPadSetMioMux(u32 mio_id)
             FPinSetFunc(FIOPAD_N49, FPIN_FUNC6); /* scl */
             FPinSetFunc(FIOPAD_J49, FPIN_FUNC6); /* sda */
         }
+        break;
+    default:
+        break;
+    }
+}
+
+/**
+ * @name: FIOPadSetTachoMux
+ * @msg: set iopad mux for pwm_in
+ * @return {*}
+ * @param {u32} pwm_in_id, instance id of tacho
+ */
+void FIOPadSetTachoMux(u32 pwm_in_id)
+{
+    switch (pwm_in_id)
+    {
+    case TACHO_INSTANCE_0:
+        FPinSetFunc(FIOPAD_AN53, FPIN_FUNC1);
+        break;
+    case TACHO_INSTANCE_1:
+        FPinSetFunc(FIOPAD_AJ55, FPIN_FUNC1);
+        break;
+    case TACHO_INSTANCE_2:
+        FPinSetFunc(FIOPAD_AG55, FPIN_FUNC1);
+        break;
+    case TACHO_INSTANCE_3:
+        FPinSetFunc(FIOPAD_AE55, FPIN_FUNC1);
+        break;
+    case TACHO_INSTANCE_4:
+        FPinSetFunc(FIOPAD_AC53, FPIN_FUNC1);
+        break;
+    case TACHO_INSTANCE_5:
+        FPinSetFunc(FIOPAD_BA49, FPIN_FUNC1);
+        break;
+    case TACHO_INSTANCE_6:
+        FPinSetFunc(FIOPAD_C33, FPIN_FUNC2);
+        break;
+    case TACHO_INSTANCE_7:
+        FPinSetFunc(FIOPAD_A37, FPIN_FUNC2);
+        break;
+    case TACHO_INSTANCE_8:
+        FPinSetFunc(FIOPAD_A41, FPIN_FUNC2);
+        break;
+    case TACHO_INSTANCE_9:
+        FPinSetFunc(FIOPAD_A43, FPIN_FUNC2);
+        break;
+    case TACHO_INSTANCE_10:
+        FPinSetFunc(FIOPAD_C45, FPIN_FUNC2);
+        break;
+    case TACHO_INSTANCE_11:
+        FPinSetFunc(FIOPAD_A29, FPIN_FUNC2);
+        break;
+    case TACHO_INSTANCE_12:
+        FPinSetFunc(FIOPAD_C27, FPIN_FUNC2);
+        break;
+    case TACHO_INSTANCE_13:
+        FPinSetFunc(FIOPAD_AA45, FPIN_FUNC2);
+        break;
+    case TACHO_INSTANCE_14:
+        FPinSetFunc(FIOPAD_AA47, FPIN_FUNC2);
+        break;
+    case TACHO_INSTANCE_15:
+        FPinSetFunc(FIOPAD_G55, FPIN_FUNC2);
+        break;
+    default:
+        break;
+    }
+}
+
+/**
+ * @name: FIOPadSetUartMux
+ * @msg: set iopad mux for uart
+ * @return {*}
+ * @param {u32} uart_id, instance id of uart
+ */
+void FIOPadSetUartMux(u32 uart_id)
+{
+    switch (uart_id)
+    {
+    case FUART0_ID:
+        FPinSetFunc(FIOPAD_J33, FPIN_FUNC4);
+        FPinSetFunc(FIOPAD_J35, FPIN_FUNC4);
+        break;
+    case FUART1_ID:
+        FPinSetFunc(FIOPAD_AW47, FPIN_FUNC0);
+        FPinSetFunc(FIOPAD_AU47, FPIN_FUNC0);
+        break;
+    case FUART2_ID:
+        FPinSetFunc(FIOPAD_A43, FPIN_FUNC0);
+        FPinSetFunc(FIOPAD_A45, FPIN_FUNC0);
+        break;
+    case FUART3_ID:
+        FPinSetFunc(FIOPAD_L33, FPIN_FUNC2);
+        FPinSetFunc(FIOPAD_N31, FPIN_FUNC2);
         break;
     default:
         break;

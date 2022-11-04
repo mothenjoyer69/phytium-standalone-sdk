@@ -24,11 +24,18 @@
  */
 
 #include <string.h>
-#include "kernel.h"
-#include "ft_assert.h"
+#include "fkernel.h"
+#include "fassert.h"
 #include "fqspi.h"
 #include "fqspi_hw.h"
 #include "fsleep.h"
+
+#define FQSPI_DEBUG_TAG "FQSPI"
+#define FQSPI_ERROR(format, ...)    FT_DEBUG_PRINT_E(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FQSPI_WARN(format, ...)     FT_DEBUG_PRINT_W(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FQSPI_INFO(format, ...)     FT_DEBUG_PRINT_I(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FQSPI_DEBUG(format, ...)    FT_DEBUG_PRINT_D(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)
+
 
 /**
  * @name: FQspiCfgInitialize
@@ -58,8 +65,6 @@ FError FQspiCfgInitialize(FQspiCtrl *pctrl, const FQspiConfig *input_config_p)
 
 	pctrl->config = *input_config_p;
 
-     /* set flash num and flash capacity */
-    FQspiSetCapacityAndNum(pctrl);
 	pctrl->is_ready = FT_COMPONENT_IS_READY;
 
 	return ret;
@@ -166,6 +171,7 @@ FError FQspiRdCfgConfig(FQspiCtrl *pctrl)
 
     if((rd_config.rd_latency == FQSPI_CMD_LATENCY_ENABLE)||(rd_config.dummy==0))
     {
+        rd_config.dummy = rd_config.dummy? rd_config.dummy:1;
         cmd_reg |= FQSPI_RD_CFG_DUMMY(rd_config.dummy);
     }
     else
@@ -246,6 +252,7 @@ FError FQspiCommandPortConfig(FQspiCtrl *pctrl)
     
     if((cmd_port_config.latency == FQSPI_CMD_LATENCY_ENABLE)||(cmd_port_config.dummy==0))
     {
+        cmd_port_config.dummy = cmd_port_config.dummy? cmd_port_config.dummy:1;
         cmd_reg |= FQSPI_CMD_PORT_DUMMY(cmd_port_config.dummy);
     }
     else

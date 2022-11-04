@@ -24,13 +24,13 @@
 #include "fcan.h"
 #include "fpinctrl.h"
 #include "fcan_hw.h"
-#include "interrupt.h"
-#include "cpu_info.h"
-#include "parameters.h"
-#include "ft_debug.h"
+#include "finterrupt.h"
+#include "fcpu_info.h"
+#include "fparameters.h"
+#include "fdebug.h"
 #include <string.h>
 #include "fsleep.h"
-#include "ft_assert.h"
+#include "fassert.h"
 
 #define FCAN_TEST_DEBUG_TAG "FCAN_TEST"
 #define FCAN_TEST_DEBUG(format, ...) FT_DEBUG_PRINT_D(FCAN_TEST_DEBUG_TAG, format, ##__VA_ARGS__)
@@ -49,6 +49,13 @@
 /* if auto calculate baudrate */
 #define AUTO_CALCULATE_BAUDRATE_TIMING 1
 
+/* can auto test send and receive times and period */
+#define AUTO_TEST_TIMES 50
+#define AUTO_TEST_PERIAD_MS 100
+#define AUTO_TEST_ARB_BAUD_RATE 1000000
+#define AUTO_TEST_DATA_BAUD_RATE 1000000
+
+
 static u32 SendFrame(FCanCtrl *instance_p, u32 is_eff);
 static u32 RecvFrame(FCanCtrl *instance_p);
 static void FCanTxIrqCallback(void *args);
@@ -59,17 +66,17 @@ static void FCanIrqHandler(s32 vector, void *param);
 
 static FCanCtrl can[FCAN_INSTANCE_NUM];
 
+static FCanFrame send_frame;
+
+static boolean if_auto_test = FALSE;
+
 u32 FCanProbe(u32 can_id, u32 arb_baud, u32 data_baud)
 {
 	FASSERT(can_id < FCAN_INSTANCE_NUM);
-	FASSERT(arb_baud >= FCAN_BAUDRATE_50K);
-	FASSERT(arb_baud <= FCAN_BAUDRATE_1000K);
-	FASSERT(data_baud >= FCAN_BAUDRATE_50K);
-	FASSERT(data_baud <= FCAN_BAUDRATE_5000K);
+	
     u32 status = 0;
 
 #if defined(CONFIG_TARGET_F2000_4) || defined(CONFIG_TARGET_D2000)
-
 	if(can_id == FCAN_INSTANCE_0)
 	{
 		FPinSetFunc(FIOCTRL_TJTAG_TDI_PAD, FPIN_FUNC1); /* can0-tx: func 1 */
@@ -82,12 +89,11 @@ u32 FCanProbe(u32 can_id, u32 arb_baud, u32 data_baud)
 	}
 	else
 	{
-		FCAN_TEST_DEBUG("can id is error");
+		FCAN_TEST_ERROR("can id is error");
 		return FCAN_INVAL_PARAM;
 	}
 
 #elif defined(CONFIG_TARGET_E2000)
-
 	FIOPadSetCanMux(can_id);
 	printf("can probe e2000q.\r\n");
 
@@ -96,98 +102,115 @@ u32 FCanProbe(u32 can_id, u32 arb_baud, u32 data_baud)
 	status = FCanCfgInitialize(&can[can_id], FCanLookupConfig(can_id));
 	if (status != FCAN_SUCCESS)
 	{
-		FCAN_TEST_DEBUG("can0 Initialize error");
+		FCAN_TEST_ERROR("can %d initialize error, status = %#x", can_id, status);
 		return status;
 	}
 
 #if defined(CONFIG_FCAN_USE_CANFD)
 	{
-		can[can_id].variable_config.use_canfd = 1;
-		FCAN_SETBIT(can[can_id].config.base_address, FCAN_CTRL_OFFSET, FCAN_CTRL_FDCRC_MASK | FCAN_CTRL_IOF_MASK);
+		FCanFdEnable(&can[can_id], TRUE);
 	}
 #else
 	{
-		can[can_id].variable_config.use_canfd = 0;
-		FCAN_SETBIT(can[can_id].config.base_address, FCAN_CTRL_OFFSET, FCAN_CTRL_IOF_MASK);
+		FCanFdEnable(&can[can_id], FALSE);
 	}
 #endif
 
-	/* Timing parameters are automatically calculated according to the input baudrate */
-#if AUTO_CALCULATE_BAUDRATE_TIMING
-
-	status = FCanBaudrateSet(&can[can_id], arb_baud, 0, NULL, FCAN_ARB_SEGMENT);
-	if (status != FCAN_SUCCESS)
-	{
-		FCAN_TEST_DEBUG("can%d set arb segment baudrate error", can_id);
-		return status;
-	}
-
-	status = FCanBaudrateSet(&can[can_id], data_baud, 0, NULL, FCAN_DATA_SEGMENT);
-	if (status != FCAN_SUCCESS)
-	{
-		FCAN_TEST_DEBUG("can%d set data segment baudrate error", can_id);
-		return status;
-	}
-
-	/* Specifies the matching timing parameters based on the input baudrate,
-		the following parameters matching the 100kbps as an example*/
-#else
 	FCanBaudrateConfig arb_segment_config;
 	FCanBaudrateConfig data_segment_config;
 	memset(&arb_segment_config, 0, sizeof(arb_segment_config));
 	memset(&data_segment_config, 0, sizeof(data_segment_config));
 
-	/*
+	/* Timing parameters are automatically calculated according to the input baudrate */
+#if AUTO_CALCULATE_BAUDRATE_TIMING
+
+	arb_segment_config.auto_calc = TRUE;
+	arb_segment_config.baudrate = arb_baud;
+	arb_segment_config.segment = FCAN_ARB_SEGMENT;
+	status = FCanBaudrateSet(&can[can_id], &arb_segment_config);
+	if (status != FCAN_SUCCESS)
+	{
+		FCAN_TEST_ERROR("can%d set arb segment baudrate error", can_id);
+		return status;
+	}
+
+	data_segment_config.auto_calc = TRUE;
+	data_segment_config.baudrate = data_baud;
+	data_segment_config.segment = FCAN_DATA_SEGMENT;
+	status = FCanBaudrateSet(&can[can_id], &data_segment_config);
+	if (status != FCAN_SUCCESS)
+	{
+		FCAN_TEST_ERROR("can%d set data segment baudrate error", can_id);
+		return status;
+	}
+
+	
+#else
+	/* Specifies the matching timing parameters based on the input baudrate,
+		the following parameters matching the 100kbps as an example:
+
 	FT2004/D2000:
-	baudrate = FCAN_REF_CLOCK/(brp*(sjw+prop_seg+phase_seg1++phase_seg2))
+	baudrate = FCAN_REF_CLOCK/(brp*(sjw+prop_seg+phase_seg1+phase_seg2))
 			= 600M/(375*(1+5+8+2))
 			= 100k
 	sample point = (1+5+8)/(1+5+8+2) = 0.875
 
-	= 200M/(20*(1+5+2+2))
-			= 1000k
+	E2000:
+	FCAN_REF_CLOCK = 200M
 	*/
-
+	arb_segment_config.auto_calc = FALSE;
+	arb_segment_config.segment = FCAN_ARB_SEGMENT;
 	arb_segment_config.brp = 20;
 	arb_segment_config.prop_seg = 5;
 	arb_segment_config.phase_seg1 = 2;
 	arb_segment_config.phase_seg2 = 2;
 	arb_segment_config.sjw = 1;
 
-	status = FCanBaudrateSet(&can[can_id], FCAN_BAUDRATE_1000K, &arb_segment_config, FCAN_ARB_SEGMENT);
+	status = FCanBaudrateSet(&can[can_id], &arb_segment_config);
 	if (status != FCAN_SUCCESS)
 	{
-		FCAN_TEST_DEBUG("can%d set arb segment baudrate error", can_id);
+		FCAN_TEST_ERROR("can%d set arb segment baudrate error", can_id);
 		return status;
 	}
 
+	data_segment_config.auto_calc = FALSE;
+	data_segment_config.segment = FCAN_DATA_SEGMENT;
 	data_segment_config.brp = 20;
 	data_segment_config.prop_seg = 5;
 	data_segment_config.phase_seg1 = 2;
 	data_segment_config.phase_seg2 = 2;
 	data_segment_config.sjw = 1;
 
-	status = FCanBaudrateSet(&can[can_id], FCAN_BAUDRATE_1000K, &data_segment_config, FCAN_DATA_SEGMENT);
+	status = FCanBaudrateSet(&can[can_id], &data_segment_config);
 	if (status != FCAN_SUCCESS)
 	{
-		FCAN_TEST_DEBUG("can%d set data segment baudrate error", can_id);
+		FCAN_TEST_ERROR("can%d set data segment baudrate error", can_id);
 		return status;
 	}
 #endif
 
 	/* set filter */
-	status |= FCanIdMaskFilterSet(&can[can_id], 0, 0, FCAN_ACC_IDN_MASK);
-	status |= FCanIdMaskFilterSet(&can[can_id], 1, 0, FCAN_ACC_IDN_MASK);
-	status |= FCanIdMaskFilterSet(&can[can_id], 2, 0, FCAN_ACC_IDN_MASK);
-	status |= FCanIdMaskFilterSet(&can[can_id], 3, 0, FCAN_ACC_IDN_MASK);
+	FCanIdMaskConfig id_mask;
+	memset(&id_mask, 0, sizeof(id_mask));
+	for (int i = 0; i < FCAN_ACC_ID_REG_NUM; i++)
+	{
+		id_mask.filter_index = i;
+		id_mask.id = 0;
+		id_mask.mask = FCAN_ACC_IDN_MASK;
+		status |= FCanIdMaskFilterSet(&can[can_id], &id_mask);
+	}
+	
 	if (status != FCAN_SUCCESS)
 	{
-		FCAN_TEST_DEBUG("can%d set mask filter error", can_id);
+		FCAN_TEST_ERROR("can%d set mask filter error", can_id);
 		return status;
 	}
 
 	/* Identifier mask enable */
 	FCanIdMaskFilterEnable(&can[can_id]);
+
+	/* enable can transfer */
+	FCanEnable(&can[can_id], TRUE);
 
 	return status;
 }
@@ -200,7 +223,7 @@ u32 FCanSendTest(u32 can_id, u32 times, u32 is_eff)
 	
 	if(can[can_id].is_ready != FT_COMPONENT_IS_READY)
 	{
-		FCAN_TEST_DEBUG("can%d is not ready", can_id);
+		FCAN_TEST_ERROR("can%d is not ready", can_id);
 		return FCAN_NOT_READY;
 	}
 	for(i = 0; i < times; i++)
@@ -208,7 +231,7 @@ u32 FCanSendTest(u32 can_id, u32 times, u32 is_eff)
 		status = SendFrame(&can[can_id], is_eff);
 		if (status != 0)
 		{
-			FCAN_TEST_DEBUG("can%d send %d times error", can_id, i);
+			FCAN_TEST_ERROR("can%d send %d times error", can_id, i);
 			return status;
 		}
 		fsleep_millisec(20);
@@ -226,7 +249,7 @@ u32 FCanRecvTest(u32 can_id, u32 times)
 	
 	if(can[can_id].is_ready != FT_COMPONENT_IS_READY)
 	{
-		FCAN_TEST_DEBUG("can%d is not ready", can_id);
+		FCAN_TEST_ERROR("can%d is not ready", can_id);
 		return FCAN_NOT_READY;
 	}
 	for(i = 0; i < times; i++)
@@ -234,7 +257,7 @@ u32 FCanRecvTest(u32 can_id, u32 times)
 		status = RecvFrame(&can[can_id]);
 		if (status != 0)
 		{
-			FCAN_TEST_DEBUG("can0 recv %d error", i);
+			FCAN_TEST_ERROR("can0 recv %d error", i);
 			return status;
 		}
 		fsleep_millisec(1);
@@ -275,8 +298,6 @@ static u32 SendFrame(FCanCtrl *instance_p, u32 is_eff)
         frame.data[i] = i;
     }
 	
-    while (1 == FCAN_TX_FIFO_FULL(instance_p));
-
     status = FCanSend(instance_p, &frame);
 
     return status;
@@ -295,7 +316,7 @@ static u32 RecvFrame(FCanCtrl *instance_p)
 	}
 	if(timeout <= 0)
 	{
-		printf("can recv wait timeout, please send can frame.\r\n");
+		FCAN_TEST_ERROR("can recv wait timeout, please send can frame.\r\n");
 		return 0;
 	}
 	status = FCanRecv(instance_p, &frame);
@@ -316,13 +337,76 @@ static u32 RecvFrame(FCanCtrl *instance_p)
 static void FCanTxIrqCallback(void *args)
 {
     FCanCtrl *instance_p = (FCanCtrl *)args;
-    FCAN_TEST_INFO("Can%d irq send frame is ok", instance_p->config.instance_id);
+    FCAN_TEST_DEBUG("Can%d irq send frame is ok", instance_p->config.instance_id);
 }
 
 static void FCanRxIrqCallback(void *args)
 {
 	FCanCtrl *instance_p = (FCanCtrl *)args;
-	FCAN_TEST_INFO("Can%d irq recv frame callback", instance_p->config.instance_id);
+	FCAN_TEST_DEBUG("Can%d irq recv frame callback", instance_p->config.instance_id);
+	FCanFrame recv_frame;
+	u8 i;
+    u32 status = 0;
+	static u16 can0_recv_times = 0;
+	static u16 can1_recv_times = 0;
+
+	if(if_auto_test==TRUE)
+	{
+		if(instance_p->config.instance_id == FCAN_INSTANCE_0)
+		{
+			memset(&recv_frame, 0, sizeof(FCanFrame));
+			status = FCanRecv(instance_p, &recv_frame);
+			if (FCAN_SUCCESS == status)
+			{
+				FCAN_TEST_DEBUG("can 0 recv id is %#x\r\n", recv_frame.canid);
+				FCAN_TEST_DEBUG("can 0 recv dlc is %d\r\n", recv_frame.candlc);   
+				FCAN_TEST_DEBUG("can 0 recv data is ");
+				for (i = 0; i < recv_frame.candlc; i++)
+				{
+					FCAN_TEST_DEBUG("%#x ", recv_frame.data[i]);
+					if(recv_frame.data[i] != send_frame.data[i])
+					{
+						FCAN_TEST_ERROR("\ncan 0 recv is not equal to can 1 send.\r\n");
+						return;
+					}
+				}
+			}
+			can0_recv_times++;
+			if(can0_recv_times == AUTO_TEST_TIMES)
+			{
+				printf("\r\ncan 0 recv is equal to can 1 send, can0_recv_times=%d\r\n", can0_recv_times);
+				can0_recv_times = 0;
+			}
+				
+		}
+		else if(instance_p->config.instance_id == FCAN_INSTANCE_1)
+		{
+			memset(&recv_frame, 0, sizeof(FCanFrame));
+			status = FCanRecv(instance_p, &recv_frame);
+			if (FCAN_SUCCESS == status)
+			{
+				FCAN_TEST_DEBUG("can 1 recv id is %#x\r\n", recv_frame.canid);
+				FCAN_TEST_DEBUG("can 1 recv dlc is %d\r\n", recv_frame.candlc);   
+				FCAN_TEST_DEBUG("can 1 recv data is ");
+				for (i = 0; i < recv_frame.candlc; i++)
+				{
+					FCAN_TEST_DEBUG("%#x ", recv_frame.data[i]);
+					if(recv_frame.data[i] != send_frame.data[i])
+					{
+						FCAN_TEST_ERROR("can 1 recv is not equal to can 0 send.\r\n");
+						return;
+					}
+				}
+			}
+			can1_recv_times++;
+			if(can1_recv_times == AUTO_TEST_TIMES)
+			{
+				printf("\r\ncan 1 recv is equal to can 0 send, can1_recv_times=%d\r\n", can1_recv_times);
+				can1_recv_times = 0;
+			}
+		}
+	}
+
 }
 
 static void FCanErrorCallback(void *args)
@@ -332,24 +416,38 @@ static void FCanErrorCallback(void *args)
 	
 	FCAN_TEST_DEBUG("Can %d is under error", instance_p->config.instance_id);
 	FCAN_TEST_DEBUG("error_status is %x", FCAN_READ_REG32(base_addr, FCAN_INTR_OFFSET));
-    FCAN_TEST_DEBUG("txerr_cnt is %x", FCAN_READ_REG32(base_addr, FCAN_ERR_CNT_OFFSET) & FCAN_ERR_CNT_RFN_MASK);
-    FCAN_TEST_DEBUG("rxerr_cnt is %x", (FCAN_READ_REG32(base_addr, FCAN_ERR_CNT_OFFSET) & FCAN_ERR_CNT_TFN_MASK) >> FCAN_ERR_CNT_TFN_SHIFT);
+    FCAN_TEST_DEBUG("rxerr_cnt is %x", FCAN_ERR_CNT_RFN_GET(FCAN_READ_REG32(base_addr, FCAN_ERR_CNT_OFFSET)));
+    FCAN_TEST_DEBUG("txerr_cnt is %x", FCAN_ERR_CNT_TFN_GET(FCAN_READ_REG32(base_addr, FCAN_ERR_CNT_OFFSET)));
 }
 
 static void FCanIrqSet(FCanCtrl *instance_p)
 {
 	u32 cpu_id;
     GetCpuId(&cpu_id);
-    printf("cpu_id is cpu_id %d \r\n",cpu_id);
+    printf("cpu_id is %d \r\n",cpu_id);
     InterruptSetTargetCpus(instance_p->config.irq_num, cpu_id);
 	
-	/* Enable interrupts, tx over, rx over, rx full */
-    FCAN_WRITE_REG32(instance_p->config.base_address, FCAN_INTR_OFFSET, 
-                    FCAN_INTR_TEIE_MASK | FCAN_INTR_REIE_MASK | FCAN_INTR_RFIE_MASK);
-					
-	FCanRegisterInterruptHandler(instance_p, FCAN_INTR_EVENT_SEND, FCanTxIrqCallback, (void *)instance_p);
-    FCanRegisterInterruptHandler(instance_p, FCAN_INTR_EVENT_RECV, FCanRxIrqCallback, (void *)instance_p);
-    FCanRegisterInterruptHandler(instance_p, FCAN_INTR_EVENT_ERROR, FCanErrorCallback, (void *)instance_p);
+	/* Enable interrupts, tx over, rx over, error */
+	FCanIntrEventConfig intr_event;
+	memset(&intr_event, 0, sizeof(intr_event));
+
+	intr_event.type = FCAN_INTR_EVENT_SEND;
+	intr_event.handler = FCanTxIrqCallback;
+	intr_event.param = (void *)instance_p;
+	FCanRegisterInterruptHandler(instance_p, &intr_event);
+	FCanInterruptEnable(instance_p, intr_event.type);
+
+	intr_event.type = FCAN_INTR_EVENT_RECV;
+	intr_event.handler = FCanRxIrqCallback;
+	intr_event.param = (void *)instance_p;
+	FCanRegisterInterruptHandler(instance_p, &intr_event);
+	FCanInterruptEnable(instance_p, intr_event.type);
+
+	intr_event.type = FCAN_INTR_EVENT_ERROR;
+	intr_event.handler = FCanErrorCallback;
+	intr_event.param = (void *)instance_p;
+	FCanRegisterInterruptHandler(instance_p, &intr_event);
+	FCanInterruptEnable(instance_p, intr_event.type);
 
     InterruptSetPriority(instance_p->config.irq_num, 0);
     InterruptInstall(instance_p->config.irq_num, FCanIntrHandler, instance_p, "can");
@@ -371,12 +469,215 @@ void FCanInterruptInitTest(u32 can_id)
 void FCanInterruptDeinitTest(u32 can_id)
 {
     /* interrupt deinit */
-    FCanInterruptMask(&can[can_id]);
+    InterruptMask(can[can_id].config.irq_num);
 }
 
 void FCanDebugTest(u32 can_id)
 {
-	FCanDump(&can[can_id]);
+	FCanDump(can[can_id].config.base_address);
 }
 
+u32 FCanAutoTest(void)
+{
+	FError status = FCAN_SUCCESS;
+	FCanInstance can_id = FCAN_INSTANCE_0;
+	FCanCtrl *instance_p;
+	int i = 0;
+	if_auto_test = TRUE;
 
+	for(can_id = FCAN_INSTANCE_0; can_id < FCAN_INSTANCE_NUM; can_id++)
+	{
+
+	#if defined(CONFIG_TARGET_F2000_4) || defined(CONFIG_TARGET_D2000)
+		if(can_id == FCAN_INSTANCE_0)
+		{
+			FPinSetFunc(FIOCTRL_TJTAG_TDI_PAD, FPIN_FUNC1); /* can0-tx: func 1 */
+			FPinSetFunc(FIOCTRL_SWDITMS_SWJ_PAD, FPIN_FUNC1); /* can0-rx: func 1 */
+		}
+		else if(can_id == FCAN_INSTANCE_1)
+		{
+			FPinSetFunc(FIOCTRL_NTRST_SWJ_PAD, FPIN_FUNC1); /* can1-tx: func 1 */
+			FPinSetFunc(FIOCTRL_SWDO_SWJ_PAD, FPIN_FUNC1); /* can1-rx: func 1 */
+		}
+		else if(can_id == FCAN_INSTANCE_2)
+		{
+
+		}
+		else
+		{
+			FCAN_TEST_ERROR("can id is error");
+			status = FCAN_INVAL_PARAM;
+			goto auto_exit;
+		}
+	#elif defined(CONFIG_TARGET_E2000)
+		FIOPadSetCanMux(can_id);
+	#endif
+
+		status = FCanCfgInitialize(&can[can_id], FCanLookupConfig(can_id));
+		if (status != FCAN_SUCCESS)
+		{
+			FCAN_TEST_DEBUG("can%d Initialize error", can_id);
+			goto auto_exit;
+		}
+
+	#if defined(CONFIG_FCAN_USE_CANFD)
+		{
+			FCanFdEnable(&can[can_id], TRUE);
+		}
+	#else
+		{
+			FCanFdEnable(&can[can_id], FALSE);
+		}
+	#endif
+
+	}
+
+	/*  interrupt init, use receive interrupt to get data */
+	u32 cpu_id;
+	GetCpuId(&cpu_id);
+	printf("cpu_id is %d \r\n",cpu_id);
+
+	FCanBaudrateConfig arb_segment_config;
+	FCanBaudrateConfig data_segment_config;
+	memset(&arb_segment_config, 0, sizeof(arb_segment_config));
+	memset(&data_segment_config, 0, sizeof(data_segment_config));
+
+	arb_segment_config.baudrate = AUTO_TEST_ARB_BAUD_RATE;
+	arb_segment_config.auto_calc = TRUE;
+	arb_segment_config.segment = FCAN_ARB_SEGMENT;
+
+	data_segment_config.baudrate = AUTO_TEST_DATA_BAUD_RATE;
+	data_segment_config.auto_calc = TRUE;
+	data_segment_config.segment = FCAN_DATA_SEGMENT;
+
+	/* Timing parameters are automatically calculated according to the input baudrate */
+	for (can_id = FCAN_INSTANCE_0; can_id < FCAN_INSTANCE_NUM; can_id++) 
+	{
+		status = FCanBaudrateSet(&can[can_id], &arb_segment_config);
+		if (status != FCAN_SUCCESS)
+		{
+			FCAN_TEST_ERROR("can%d set arb segment baudrate error", can_id);
+			goto auto_exit;
+		}
+
+		status = FCanBaudrateSet(&can[can_id], &data_segment_config);
+		if (status != FCAN_SUCCESS)
+		{
+			FCAN_TEST_ERROR("can%d set data segment baudrate error", can_id);
+			goto auto_exit;
+		}
+
+		/* set filter */
+		FCanIdMaskConfig id_mask;
+		memset(&id_mask, 0, sizeof(id_mask));
+		for (int i = 0; i < FCAN_ACC_ID_REG_NUM; i++)
+		{
+			id_mask.filter_index = i;
+			id_mask.id = 0;
+			id_mask.mask = FCAN_ACC_IDN_MASK;
+			status |= FCanIdMaskFilterSet(&can[can_id], &id_mask);
+		}
+		
+		if (status != FCAN_SUCCESS)
+		{
+			FCAN_TEST_ERROR("can%d set mask filter error", can_id);
+			goto auto_exit;
+		}
+
+		/* Identifier mask enable */
+		FCanIdMaskFilterEnable(&can[can_id]);
+
+		/* init interrupt */
+
+		instance_p = &can[can_id];
+		InterruptSetTargetCpus(instance_p->config.irq_num, cpu_id);
+
+		/* Enable interrupts, tx over, rx over, rx full */
+		FCAN_WRITE_REG32(instance_p->config.base_address, FCAN_INTR_OFFSET, 
+						FCAN_INTR_TEIE_MASK | FCAN_INTR_REIE_MASK | FCAN_INTR_RFIE_MASK);
+
+		FCanIntrEventConfig intr_event;
+		memset(&intr_event, 0, sizeof(intr_event));
+
+		intr_event.type = FCAN_INTR_EVENT_SEND;
+		intr_event.handler = FCanTxIrqCallback;
+		intr_event.param = (void *)instance_p;
+		FCanRegisterInterruptHandler(instance_p, &intr_event);
+
+		intr_event.type = FCAN_INTR_EVENT_RECV;
+		intr_event.handler = FCanRxIrqCallback;
+		intr_event.param = (void *)instance_p;
+		FCanRegisterInterruptHandler(instance_p, &intr_event);
+
+		intr_event.type = FCAN_INTR_EVENT_ERROR;
+		intr_event.handler = FCanErrorCallback;
+		intr_event.param = (void *)instance_p;
+		FCanRegisterInterruptHandler(instance_p, &intr_event);				
+
+		InterruptSetPriority(instance_p->config.irq_num, 0);
+		InterruptInstall(instance_p->config.irq_num, FCanIntrHandler, instance_p, "can");
+		InterruptUmask(instance_p->config.irq_num);
+
+		/* enable can transfer */
+		FCanEnable(instance_p, TRUE);
+	}
+
+	printf("can auto test:\r\n");
+	printf("first: can0 send, can1 receive;\r\n");
+	printf("second: can1 send, can0 receive;\r\n");
+	printf("arb_baud = %d, data_baud = %d, times = %d, send period = %d ms;\r\n", AUTO_TEST_ARB_BAUD_RATE, AUTO_TEST_DATA_BAUD_RATE, AUTO_TEST_TIMES, AUTO_TEST_PERIAD_MS);
+
+	memset(&send_frame, 0, sizeof(FCanFrame));
+	send_frame.canid = FCAN_SEND_ID;
+	send_frame.canid &= CAN_SFF_MASK;
+	send_frame.candlc = FCAN_SEND_LENGTH;
+	for (i = 0; i < send_frame.candlc; i++)
+	{
+		send_frame.data[i] = i;
+	}
+
+	/* can 0 send, can 1 receive */
+	for (int times = 0; times < AUTO_TEST_TIMES; times++)
+	{
+		instance_p = &can[FCAN_INSTANCE_0];
+		status = FCanSend(instance_p, &send_frame);
+		if (status != 0)
+		{
+			FCAN_TEST_ERROR("can%d send %d times error", FCAN_INSTANCE_0, times);
+			goto auto_exit;
+		}
+		fsleep_millisec(AUTO_TEST_PERIAD_MS);
+	}
+
+	memset(&send_frame, 0, sizeof(FCanFrame));
+	send_frame.canid = FCAN_SEND_ID;
+	send_frame.canid &= CAN_SFF_MASK;
+	send_frame.candlc = FCAN_SEND_LENGTH;
+	for (i = 0; i < send_frame.candlc; i++)
+	{
+		send_frame.data[i] = (i+0x10);
+	}
+	for (int times = 0; times < AUTO_TEST_TIMES; times++)
+	{
+		
+		instance_p = &can[FCAN_INSTANCE_1];
+		status = FCanSend(instance_p, &send_frame);
+		if (status != 0)
+		{
+			FCAN_TEST_ERROR("can%d send %d times error", FCAN_INSTANCE_1, times);
+			goto auto_exit;
+		}
+		fsleep_millisec(AUTO_TEST_PERIAD_MS);
+	}
+
+auto_exit:
+	if_auto_test = FALSE;
+	for (can_id = FCAN_INSTANCE_0; can_id < FCAN_INSTANCE_NUM; can_id++) 
+	{
+		/* interrupt deinit */
+		InterruptMask(can[can_id].config.irq_num);
+
+		FCanDeInitialize(&can[can_id]);
+	}
+	return status;
+}

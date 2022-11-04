@@ -23,7 +23,7 @@
 
 
 #include "fpcie.h"
-#include "parameters.h"
+#include "fparameters.h"
 
 extern FPcieConfig FPcieConfigTable[FT_PCIE_NUM];
 

@@ -26,9 +26,9 @@
 #warning "Please include sdkconfig.h"
 #endif
 
-#include "f_printk.h"
-#include "exception.h"
-#include "psci.h"
+#include "fprintk.h"
+#include "fexception.h"
+#include "fpsci.h"
 #include "fsleep.h"
 
 #include "shell_port.h"

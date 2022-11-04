@@ -30,7 +30,7 @@ extern "C"
 #endif
     /***************************** Include Files *********************************/
 
-#include "ft_error_code.h"
+#include "ferror_code.h"
 
     /***************** Macros (Inline Functions) Definitions *********************/
 

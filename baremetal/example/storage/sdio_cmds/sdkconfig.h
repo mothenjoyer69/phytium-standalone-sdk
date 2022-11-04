@@ -132,8 +132,7 @@
 
 /* SDMMC Configuration */
 
-/* CONFIG_SDMMC_CMD_FSDMMC_POLL is not set */
-/* CONFIG_SDMMC_CMD_FSDMMC_IRQ is not set */
+/* CONFIG_SDMMC_CMD_FSDMMC is not set */
 #define CONFIG_SDMMC_CMD_FSDIO
 /* end of SDMMC Configuration */
 /* CONFIG_USE_YMODEM is not set */

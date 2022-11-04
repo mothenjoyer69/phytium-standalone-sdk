@@ -26,14 +26,14 @@
 #include <string.h>
 #include <stdio.h>
 #include "strto.h"
-#include "kernel.h"
+#include "fkernel.h"
 
 #include "sdkconfig.h"
-#include "ft_types.h"
-#include "ft_debug.h"
-#include "ft_assert.h"
-#include "ft_io.h"
-#include "parameters.h"
+#include "ftypes.h"
+#include "fdebug.h"
+#include "fassert.h"
+#include "fio.h"
+#include "fparameters.h"
 
 #include "../src/shell.h"
 #include "fsdio_app.h"
@@ -194,14 +194,20 @@ static void FSdioCmdUsage()
     printf("        trans mode: e.g. dma, pio\r\n");
     printf("        work mode: e.g. poll, interrupt\r\n");
     printf("    sdio read [start_blk] [blk_num] \r\n");
-    printf("        -- read blk_num blocks from start_blk\r\n");
+    printf("     -- read blk_num blocks from start_blk\r\n");
     printf("    sdio write [start_blk] [blk_num] [string] \r\n");
-    printf("        -- write blk_num blocks from start_blk with the same string\r\n");
+    printf("     -- write blk_num blocks from start_blk with the same string\r\n");
 }
 
 static int FSdioCmdEntry(int argc, char *argv[])
 {
     int ret = FSDIO_OPS_OK;
+
+    if (argc < 2)
+    {
+        FSdioCmdUsage();
+        return -1;
+    }
 
     if (!strcmp(argv[1], "init"))
     {

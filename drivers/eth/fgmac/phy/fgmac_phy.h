@@ -32,9 +32,9 @@ extern "C"
 
 /***************************** Include Files *********************************/
 
-#include "ft_types.h"
-#include "ft_assert.h"
-#include "kernel.h"
+#include "ftypes.h"
+#include "fassert.h"
+#include "fkernel.h"
 #include "fgmac.h"
 
 /************************** Constant Definitions *****************************/
@@ -203,7 +203,8 @@ FError FGmacWritePhyReg(FGmac *instance_p, u32 phy_address, u16 phy_reg, u16 phy
 FError FGmacReadPhyReg(FGmac *instance_p, u32 phy_address, u16 phy_reg, u16 *phy_reg_val_p);
 
 FError FGmacPhyCfgDeInitialize(FGmac *instance_p);
-
+ 
+FError FGmacPhyAwaken(FGmac *instance_p);
 #ifdef __cplusplus
 }
 #endif

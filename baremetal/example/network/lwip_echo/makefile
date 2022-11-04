@@ -53,7 +53,7 @@ build_all:
 	make build_d2000_aarch64
 	make build_e2000d_aarch32
 	make build_e2000d_aarch64
+	make build_e2000q_aarch32
+	make build_e2000q_aarch64
 
-scp:
-	scp -r $(CONFIG_TARGET_NAME).bin root@192.168.2.198:/root/yangshaojun/phytium-jailhouse/src/jailhouse/inmates/demos/arm64/d2000_freertos_lwip_0x90_uart1.bin
 

@@ -71,26 +71,27 @@
 - Use Generic Interrupt Controller v3
 - Use Letter Shell
 
-- 本例子已经提供好具体的编译指令，以下进行介绍：
-    1. make 将目录下的工程进行编译
-    2. make clean  将目录下的工程进行清理
-    3. make boot   将目录下的工程进行编译，并将生成的elf 复制到目标地址
-    4. make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
-    5. make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
-    6. make menuconfig   配置目录下的参数变量
-    7. make build_all    编译目录下的项目工程
-    8. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
+本例子已经提供好具体的编译指令，以下进行介绍:
+- make 将目录下的工程进行编译
+- make clean  将目录下的工程进行清理
+- make boot   将目录下的工程进行编译，并将生成的elf 复制到目标地址
+- make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
+- make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
+- make load_e2000q_aarch64  将预设64bit e2000q 下的配置加载至工程中
+- make load_e2000q_aarch32  将预设32bit e2000q 下的配置加载至工程中
+- make menuconfig   配置目录下的参数变量
+- make backup_kconfig 将目录下的sdkconfig 备份到./configs下
 
-- 具体使用方法为：
-    - 在当前目录下
-    - 执行以上指令
+具体使用方法为：
+ - 在当前目录下
+ - 执行以上指令
 
 ### 2.3 构建和下载
 
 ><font size="1">描述构建、烧录下载镜像的过程，列出相关的命令</font><br />
 
 - 在host侧完成配置
->配置成e2000q，对于其它平台，使用对应的默认配置
+配置成e2000d，对于其它平台，使用对应的默认配置
 ```
 $ make load_e2000d_aarch32 
 $ make menuconfig
@@ -122,6 +123,7 @@ bootelf -p 0x90100000
 - 依次执行2.4.1-2.4.3命令，可以完成pwm默认配置和波形输出；
 - 2.4.4用于使能中断；
 - 2.4.5-2.4.7命令用于使能pwm和单独设置占空比；
+- 2.4.8命令用于一键化测试
 
 ### 2.4.1 查看pwm命令
 
@@ -172,11 +174,18 @@ $ pwm pulse 0 5000
 ```
 设置pwm的占空比，注意本例程中设置的channel的默认周期为10000，占空比设置的值需小于10000
 
+### 2.4.8 一键化测试
+
+```
+$ pwm auto 7
+```
+使用pwm模块7开始一键化测试，默认使能db死区，输入源为channel0，默认周期为10000，占空比初值为2000且周期性变化
+
 ## 3. 如何解决问题
 
 ><font size="1">主要记录使用例程中可能会遇到的问题，给出相应的解决方案</font><br />
 
-- 在FPwmConfigTest函数中，db_config_enable表示是否使能死区测试
+- DB_ENABLE表示是否使能死区测试，TRUE为使能，FALSE为不使能
 
 ## 4. 修改历史记录
 

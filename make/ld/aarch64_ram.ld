@@ -99,7 +99,6 @@ SECTIONS
         _shell_code_end = .;
     }> ROM
 
-
     .rodata1 (ALIGN(64)): {
     __rodata1_start = .;
     *(.rodata1)

@@ -20,11 +20,11 @@
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
-#include "ft_error_code.h"
+#include "ferror_code.h"
 #include "fnand.h"
 #include "fnand_hw.h"
 
-#include "ft_debug.h"
+#include "fdebug.h"
 #define FNAND_TIMING_DEBUG_TAG "FNAND_TIMING"
 #define FNAND_TIMING_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(FNAND_TIMING_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FNAND_TIMING_DEBUG_W(format, ...) FT_DEBUG_PRINT_W(FNAND_TIMING_DEBUG_TAG, format, ##__VA_ARGS__)

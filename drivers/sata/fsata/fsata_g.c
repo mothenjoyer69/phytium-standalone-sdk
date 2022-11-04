@@ -21,7 +21,7 @@
  * ----- ------     --------    --------------------------------------
  */
 
-#include "parameters.h"
+#include "fparameters.h"
 #include "fsata.h"
 #include "sdkconfig.h"
 
@@ -83,6 +83,7 @@ const FSataConfig FSataControllerConfigTbl[FSATA_INSTANCE_NUM] =
 {   
 	[0] = 
 	{
+		.instance_id = FSATA_INSTANCE_0,
 		.base_addr = FSATA0_BASEADDR,
 		.instance_name = "sata0",
 		.irq_num = FSATA0_IRQNUM     /* Irq number */
@@ -90,6 +91,7 @@ const FSataConfig FSataControllerConfigTbl[FSATA_INSTANCE_NUM] =
 	},
 	[1] = 
 	{
+		.instance_id = FSATA_INSTANCE_1,
 		.base_addr = FSATA1_BASEADDR,
 		.instance_name = "sata1",
 		.irq_num = FSATA1_IRQNUM     /* Irq number */

@@ -21,12 +21,12 @@
  * ----- ------     --------    --------------------------------------
  */
 
-#include "interrupt.h"
+#include "finterrupt.h"
 #include "fcan.h"
 #include "fcan_hw.h"
-#include "ft_assert.h"
-#include "ft_types.h"
-#include "ft_debug.h"
+#include "fassert.h"
+#include "ftypes.h"
+#include "fdebug.h"
 
 #define FT_CAN_DEBUG_TAG "FT_CAN_INTR"
 #define FCAN_DEBUG(format, ...) FT_DEBUG_PRINT_D(FT_CAN_DEBUG_TAG, format, ##__VA_ARGS__)
@@ -35,60 +35,25 @@
 #define FCAN_ERROR(format, ...) FT_DEBUG_PRINT_E(FT_CAN_DEBUG_TAG, format, ##__VA_ARGS__)
 
 #define FCAN_CALL_INTR_EVENT_HANDLDER(instance_p, event) \
-	if (instance_p->event_handler[event])                 \
-		instance_p->event_handler[event](instance_p->event_param[event])
-
-/**
- * @name: FCanInterruptMask
- * @msg: diable can interrupt
- * @param {FCanCtrl} *pctrl, instance of FCAN controller.
- * @return err code information, FCAN_SUCCESS indicates success，others indicates failed
- */
-FError FCanInterruptMask(FCanCtrl *pctrl)
-{
-    FASSERT(pctrl != NULL);
-
-    FCanConfig *pconfig = &pctrl->config;
-
-    InterruptMask(pconfig->irq_num);
-
-    return FCAN_SUCCESS;
-}
-
-/**
- * @name: FCanInterruptUmask
- * @msg: enable can interrupt
- * @param {FCanCtrl} *pctrl, instance of FCAN controller.
- * @return err code information, FCAN_SUCCESS indicates success，others indicates failed
- */
-FError FCanInterruptUmask(FCanCtrl *pctrl)
-{
-    FASSERT(pctrl != NULL);
-
-    FCanConfig *pconfig = &pctrl->config;
-
-    InterruptUmask(pconfig->irq_num);
-
-    return FCAN_SUCCESS;
-}
-
+	if (instance_p->intr_event[event].handler)                 \
+		instance_p->intr_event[event].handler(instance_p->intr_event[event].param)
 
 /**
  * @name: FCanRegisterInterruptHandler
  * @msg: register FCanCtrl interrupt handler function
  * @param {FCanCtrl} *instance_p, pointer to the Can instance
- * @param {FCanIntrEventType} event_type, interrupt event type
- * @param {FCanIntrEventHandler} handler, interrupt event handler
- * @param {void} *param, contains a pointer to the driver instance
+ * @param {FCanIntrEventConfig} *intr_event_p, interrupt event type, handler and parameters
  * @return {*}
  */
-void FCanRegisterInterruptHandler(FCanCtrl *instance_p, FCanIntrEventType event_type, 
-                                    FCanIntrEventHandler handler, void *param)
+void FCanRegisterInterruptHandler(FCanCtrl *instance_p, FCanIntrEventConfig *intr_event_p)
 {
     FASSERT(instance_p);
-    FASSERT(event_type < FCAN_INTR_EVENT_NUM);
-    instance_p->event_handler[event_type] = handler;
-	instance_p->event_param[event_type] = param;
+    FASSERT(intr_event_p);
+    FCanIntrEventType type = intr_event_p->type;
+    FASSERT(intr_event_p->type < FCAN_INTR_EVENT_NUM);
+    instance_p->intr_event[type].type = type;
+    instance_p->intr_event[type].handler = intr_event_p->handler;
+	instance_p->intr_event[type].param = intr_event_p->param;
 }
 
 /**

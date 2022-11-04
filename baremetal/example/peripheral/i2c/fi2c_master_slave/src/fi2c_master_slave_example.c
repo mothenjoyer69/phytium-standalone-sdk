@@ -23,22 +23,18 @@
 
 #include <string.h>
 #include <stdio.h>
-#include "parameters.h"
-#include "kernel.h"
-#include "ft_types.h"
-#include "ft_debug.h"
+#include "fparameters.h"
+#include "fkernel.h"
+#include "ftypes.h"
+#include "fdebug.h"
 #include "fpinctrl.h"
 #include "fsleep.h"
 #include "fi2c.h"
 #include "fi2c_hw.h"
-#include "interrupt.h"
-#include "cpu_info.h"
+#include "finterrupt.h"
+#include "fcpu_info.h"
 #include "sdkconfig.h"
 #include "fi2c_master_slave_example.h"
-#if defined(CONFIG_TARGET_E2000)
-FMioCtrl i2c_master;
-FMioCtrl i2c_slave;
-#endif
 /***************** Macros (Inline Functions) Definitions *********************/
 #define FI2CSLVAE_DEBUG_TAG "I2C-MASTER-SLAVE"
 #define FI2CSLVAE_ERROR(format, ...)   FT_DEBUG_PRINT_E(FI2CSLVAE_DEBUG_TAG, format, ##__VA_ARGS__)
@@ -130,7 +126,6 @@ static void FI2cMasterSlaveSetIoMux(u32 instance_id)
     FPinIndex sclpad_off, sdapad_off;
     FPinFunc scl_fun, sda_fun;
 
-#if defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_F2000_4)
     switch (instance_id)
     {
         case I2C_INSTANCE_0: 
@@ -153,8 +148,6 @@ static void FI2cMasterSlaveSetIoMux(u32 instance_id)
             FASSERT(0);
             break;
     }
-#endif
-
 }
 
 FError FI2cSlaveInit(u32 instance_id,u32 address,u32 speed_rate)
@@ -168,40 +161,6 @@ FError FI2cSlaveInit(u32 instance_id,u32 address,u32 speed_rate)
     memset(slave_p, 0, sizeof(*slave_p));
     slave_p->first_write = TRUE;
     
-#if defined(CONFIG_TARGET_E2000S) || defined(CONFIG_TARGET_E2000D)
-    FMioCtrl *pctrl = &i2c_slave;
-    const FMioConfig *mioconfig_p ;
-
-    /* Lookup default configs by instance id */
-    config_p = FI2cLookupConfig(0);
-
-    /* Setup iomux */
-    mioconfig_p = FMioLookupConfig(instance_id);
-    if (NULL == mioconfig_p)
-    {
-        FI2CSLVAE_ERROR("config of mio_i2c instance %d non found\r\n", instance_id);
-        return FI2C_ERR_INVAL_PARM;
-    }
-    pctrl->config = *mioconfig_p;
-    status = FMioFuncInit(pctrl, FMIO_FUNC_SET_I2C);
-    if(status != FT_SUCCESS)
-    {
-        FI2CSLVAE_ERROR("Mio I2c initialize is error.\r\n ");
-        return ERR_GENERAL;
-    }
-
-    /* Modify configuration */
-    input_cfg = *config_p;
-    input_cfg.work_mode = FI2C_SLAVE;
-    input_cfg.slave_addr = address; /* just assign one address as id */
-    input_cfg.speed_rate = speed_rate;
-    input_cfg.instance_id = i2c_slave.config.instance_id;
-    input_cfg.base_addr = i2c_slave.config.func_base_addr;
-    input_cfg.irq_num = i2c_slave.config.irq_num;
-    printf("id:%d,base:0x%x,irq:%d.\r\n", input_cfg.instance_id, input_cfg.base_addr, input_cfg.irq_num);
-    FIOPadSetMioMux(i2c_slave.config.instance_id);
-#endif
-#if defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_F2000_4)
     /* Lookup default configs by instance id */
     config_p = FI2cLookupConfig(instance_id);
     if (NULL == config_p)
@@ -218,7 +177,7 @@ FError FI2cSlaveInit(u32 instance_id,u32 address,u32 speed_rate)
     input_cfg.work_mode = FI2C_SLAVE;
     input_cfg.slave_addr = address; /* just assign one address as id */
     input_cfg.speed_rate = speed_rate;
-#endif
+
     /* Initialization */
     status = FI2cCfgInitialize(instance_p, &input_cfg);
     if (FI2C_SUCCESS != status)
@@ -264,40 +223,6 @@ FError FI2cMasterInit(u32 address, u32 instance_id, u32 speed_rate)
     FError status = FI2C_SUCCESS;
 
     memset(instance_p, 0, sizeof(*instance_p));
-
-#if defined(CONFIG_TARGET_E2000S) || defined(CONFIG_TARGET_E2000D)
-    FMioCtrl *pctrl = &i2c_master;
-    const FMioConfig *mioconfig_p ;
-
-    /* Lookup default configs by instance id */
-    config_p = FI2cLookupConfig(0);
-
-    /* Setup iomux */
-    mioconfig_p = FMioLookupConfig(instance_id);
-    if (NULL == mioconfig_p)
-    {
-        FI2CSLVAE_ERROR("config of mio_i2c instance %d non found\r\n", instance_id);
-        return FI2C_ERR_INVAL_PARM;
-    }
-    pctrl->config = *mioconfig_p;
-    status = FMioFuncInit(pctrl, FMIO_FUNC_SET_I2C);
-    if(status != FT_SUCCESS)
-    {
-        FI2CSLVAE_ERROR("Mio I2c initialize is error.\r\n ");
-        return ERR_GENERAL;
-    }
-
-    /* Modify configuration */
-    input_cfg = *config_p;
-    input_cfg.slave_addr = address;
-    input_cfg.speed_rate = speed_rate;
-    input_cfg.instance_id = i2c_master.config.instance_id;
-    input_cfg.base_addr = i2c_master.config.func_base_addr;
-    input_cfg.irq_num = i2c_master.config.irq_num;
-    printf("id:%d,base:0x%x,irq:%d.\r\n", input_cfg.instance_id, input_cfg.base_addr, input_cfg.irq_num);
-    FIOPadSetMioMux(input_cfg.instance_id);
-#endif
-#if defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_F2000_4)
     /* Lookup default configs by instance id */
     config_p = FI2cLookupConfig(instance_id);
     if (NULL == config_p)
@@ -313,7 +238,7 @@ FError FI2cMasterInit(u32 address, u32 instance_id, u32 speed_rate)
     input_cfg = *config_p;
     input_cfg.slave_addr = address;
     input_cfg.speed_rate = speed_rate;
-#endif
+
     /* Initialization */
     status = FI2cCfgInitialize(instance_p, &input_cfg);
 
@@ -380,17 +305,6 @@ FError FI2cMasterRead(u8 *buf_p, u32 buf_len, u32 inchip_offset)
 
 FError FI2cSlaveDeinit(void)
 {
-#if defined(CONFIG_TARGET_E2000S) || defined(CONFIG_TARGET_E2000D)
-    FError status = FI2C_SUCCESS;
-    /*deinit mio*/
-    FMioCtrl *pctrl = &i2c_slave;
-    status = FMioFuncDeinit(pctrl);
-    if(status != FT_SUCCESS)
-    {
-        FI2CSLVAE_ERROR("MIO I2c deinit is error.\r\n ");
-        return status;
-    }
-#endif
     FI2c *instance_p = &slave.device;
     InterruptMask(instance_p->config.irq_num);
     FI2cDeInitialize(instance_p);
@@ -399,17 +313,6 @@ FError FI2cSlaveDeinit(void)
 
 FError FI2cMasterDeinit(void)
 {
-#if defined(CONFIG_TARGET_E2000S) || defined(CONFIG_TARGET_E2000D)
-    FError status = FI2C_SUCCESS;
-    /*deinit mio*/
-    FMioCtrl *pctrl = &i2c_master;
-    status = FMioFuncDeinit(pctrl);
-    if(status != FT_SUCCESS)
-    {
-        FI2CSLVAE_ERROR("MIO I2c deinit is error.\r\n ");
-        return status;
-    }
-#endif
     FI2c *instance_p = &master_device;
     FI2cDeInitialize(instance_p);
     return FT_SUCCESS;

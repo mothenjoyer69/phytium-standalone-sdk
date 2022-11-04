@@ -26,7 +26,7 @@
 
 #include "fpl011.h"
 #include "fpl011_hw.h"
-#include "ft_types.h"
+#include "ftypes.h"
 
 /************************** Variable Definitions ****************************/
 /************************** Constant Definitions *****************************/
@@ -47,9 +47,12 @@ static Mapping option_table[] = {
     {FPL011_OPTION_RXEN, FPL011CR_OFFSET, FPL011CR_RXE},
     {FPL011_OPTION_TXEN, FPL011CR_OFFSET, FPL011CR_TXE},
     {FPL011_OPTION_FIFOEN, FPL011LCR_H_OFFSET, FPL011LCR_H_FEN},
-    {FPL011_OPTION_CTS,FPL011CR_OFFSET,FPL011CR_CTSEN} ,
-    {FPL011_OPTION_RTS,FPL011CR_OFFSET,FPL011CR_RTSEN} ,
-    {FPL011_OPTION_DTR,FPL011CR_OFFSET,FPL011CR_DTR}
+    {FPL011_OPTION_RTS,FPL011CR_OFFSET,FPL011CR_RTS} ,
+    {FPL011_OPTION_DTR,FPL011CR_OFFSET,FPL011CR_DTR} ,
+    {FPL011_OPTION_RTSEN,FPL011CR_OFFSET,FPL011CR_RTSEN},
+    {FPL011_OPTION_CTSEN,FPL011CR_OFFSET,FPL011CR_CTSEN},
+    {FPL011_OPTION_TXDMAEN,FPL011DMACR_OFFSET,FPL011DMACR_TXDMAE},
+    {FPL011_OPTION_RXDMAEN,FPL011DMACR_OFFSET,FPL011DMACR_RXDMAE}
 };
 
 /***************** Macros (Inline Functions) Definitions *********************/
@@ -104,10 +107,7 @@ void FPl011SetSpecificOptions(FPl011 *uart_p, u32 options)
     for (index = 0; index < FUART_NUM_OPITIONS; index++)
     {
         if ((options & option_table[index].option) == (u32)(0))
-        {
             continue;
-        }
-
         reg_value = FUART_READREG32(uart_p->config.base_address, option_table[index].register_offset);
 
         /* set specific options */
@@ -132,10 +132,7 @@ void FPl011ClearSpecificOptions(FPl011 *uart_p, u32 options)
     for (index = 0; index < FUART_NUM_OPITIONS; index++)
     {
         if ((options & option_table[index].option) == (u32)(0))
-        {
             continue;
-        }
-
         reg_value = FUART_READREG32(uart_p->config.base_address, option_table[index].register_offset);
 
         /* remove specific options */
@@ -185,7 +182,9 @@ FError FPl011SetDataFormat(FPl011 *uart_p,FPl011Format *format_p)
         ret = FPl011SetBaudRate(uart_p,format_p->baudrate) ;
         if(ret != FT_SUCCESS){
 
-        }else{
+        }
+        else
+        {
             line_ctrl_reg = FUART_READREG32(config_p->base_address,FPL011LCR_H_OFFSET);
 
             /*
@@ -346,6 +345,102 @@ void FPl011SetRxFifoThreadhold(FPl011 *uart_p, u8 trigger_level)
 			FPL011IFLS_OFFSET, fifo_trig_reg);
 }
 
+/**
+ * @name: FPl011SetBaudRate
+ * @msg: Sets the baud rate for the device.
+ * @param  uart_p is a pointer to the FPl011 instance
+ * @param  BaudRate to be set
+ * @return 
+ *          FT_SUCCESS if everything configured as expected
+ *          FPL011_ERROR_PARAM if the requested rate is not available
+ *	  	  because there was too much error
+ */
+FError FPl011SetBaudRate(FPl011 *uart_p, u32 baudrate)
+{
+    u32 temp;
+    u32 divider;
+    u32 remainder;
+    u32 fraction;
+
+    FASSERT(NULL != uart_p);
+    if ((baudrate * 2) > uart_p->config.ref_clock_hz)
+    {
+        return FPL011_ERROR_PARAM;
+    }
+
+    /* calculate baud rate divisor */
+    temp = 16 * baudrate;
+    divider = uart_p->config.ref_clock_hz / temp;
+    remainder = uart_p->config.ref_clock_hz % temp;
+    temp = (128 * remainder) / temp;
+    fraction = temp / 2;
+
+    if (0 != (temp & 1))
+    {
+        fraction++;
+    }
+
+    FPl011ClearSpecificOptions(uart_p, FPL011_OPTION_RXEN | FPL011_OPTION_TXEN);
+    /* set baud register */
+    FUART_WRITEREG32(uart_p->config.base_address, FPL011IBRD_OFFSET, divider);
+    FUART_WRITEREG32(uart_p->config.base_address, FPL011FBRD_OFFSET, fraction);
+    FPl011SetSpecificOptions(uart_p, FPL011_OPTION_RXEN | FPL011_OPTION_TXEN);
+    uart_p->config.baudrate = baudrate;
+    return FT_SUCCESS;
+}
+
+/**
+ * @name: FPl011ProgramCtlReg
+ * @msg: This function reprograms the control register according to the following
+ * sequence mentioned in the TRM
+ * @param uart_p is a pointer to the FPl011 instance
+ * @param  ctrl_reg value to be written
+ */
+void FPl011ProgramCtlReg(FPl011 *uart_p, u32 ctrl_reg)
+{
+    u32 line_ctrl_reg;
+    u32 temp_ctrl_reg;
+    u32 isbusy;
+    u32 addr = uart_p->config.base_address;
+    FASSERT(uart_p);
+
+    /*
+    * Check is TX completed. If Uart is disabled in the middle, cannot
+    * recover. So, keep this check before disable.
+    */
+    isbusy =  FUART_ISTRANSMITBUSY(addr);
+    while (isbusy == (u32)TRUE)
+    {
+        isbusy = (u32)FUART_ISTRANSMITBUSY(addr);
+    }
+    
+    /* Disable UART */
+    temp_ctrl_reg = FUART_READREG32(addr,FPL011CR_OFFSET);
+    temp_ctrl_reg &=(~FPL011CR_UARTEN);
+    FUART_WRITEREG32(addr, FPL011CR_OFFSET, temp_ctrl_reg );
+
+    /*
+	 * Flush the transmit FIFO by setting the FEN bit to 0 in the
+	 * Line Control Register
+	 */
+    line_ctrl_reg = FUART_READREG32(addr,FPL011LCR_H_OFFSET);
+    line_ctrl_reg &= ~FPL011LCR_H_FEN;
+    FUART_WRITEREG32(addr, FPL011LCR_H_OFFSET, line_ctrl_reg );
+
+    /* Setup the Control Register with the passed argument.*/
+    FUART_WRITEREG32(addr, FPL011CR_OFFSET, ctrl_reg);
+
+    /* By default, driver works in FIFO mode, so set FEN as it is
+	 * cleared above
+	 */
+    line_ctrl_reg |=FPL011LCR_H_FEN;
+    FUART_WRITEREG32(addr, FPL011LCR_H_OFFSET, line_ctrl_reg );
+
+    /* Enable UART */
+    temp_ctrl_reg = FUART_READREG32(addr,FPL011CR_OFFSET);
+    temp_ctrl_reg |= FPL011CR_UARTEN;
+    FUART_WRITEREG32(addr, FPL011CR_OFFSET, temp_ctrl_reg );
+}
 
 /**
  * @name: FPl011SetOperMode

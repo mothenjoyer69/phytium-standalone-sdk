@@ -25,7 +25,7 @@
 #ifndef SYS_INIT_H
 #define SYS_INIT_H
 
-#include "ft_types.h"
+#include "ftypes.h"
 
 extern struct metal_device *shm_dev ;
 

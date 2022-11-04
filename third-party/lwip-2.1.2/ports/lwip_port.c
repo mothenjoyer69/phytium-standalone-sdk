@@ -55,9 +55,9 @@
 
 #include "netif/etharp.h"
 #include "lwip_port.h"
-#include "parameters.h"
-#include "f_printk.h"
-#include "ft_debug.h"
+#include "fparameters.h"
+#include "fprintk.h"
+#include "fdebug.h"
 
 #if !NO_SYS
 #include "lwip/tcpip.h"
@@ -95,9 +95,10 @@ struct netif *lwip_port_add(struct netif *netif,
 	netif->hwaddr_len = 6;
 	for (i = 0; i < 6; i++)
 		netif->hwaddr[i] = mac_ethernet_address[i];
-
+	
 	netif->name[0] = IFNAME0;
   	netif->name[1] = IFNAME1;
+	
 	/* initialize based on MAC type */
 	return netif_add(netif, 
 #if LWIP_IPV4
@@ -169,26 +170,53 @@ void lwip_port_link_detect(struct netif *netif)
 	}
 }
 
-
-
 void lwip_port_start(struct netif *netif)
 {
-	u32 link_speed, phy_link_status;
-	enum ethernet_link_status link_status;
-
-	struct ethernetif *mac_netif = (struct ethernetif *)(netif->state);
-	
+	struct LwipPort *xmac_netif_p = (struct LwipPort *)(netif->state);
+    ethernetif *ethernetif_p = (ethernetif *)(xmac_netif_p->state);
+	if (ethernetif_p->xmac_ctrl.is_ready != FT_COMPONENT_IS_READY)
+	{
+		LWIP_PORT_INFO("mac is not ready");
+		return;
+	}
+	FXmacStart(&ethernetif_p->xmac_ctrl);
 }
+
+
 
 void lwip_port_stop(struct netif *netif)
 {
-	u32 link_speed, phy_link_status;
 	enum ethernet_link_status link_status;
 
-	struct ethernetif *mac_netif = (struct ethernetif *)(netif->state);
+	struct LwipPort *xmac_netif_p = (struct LwipPort *)(netif->state);
+    ethernetif *ethernetif_p = (ethernetif *)(xmac_netif_p->state);
 	
+	if (ethernetif_p->xmac_ctrl.is_ready != FT_COMPONENT_IS_READY)
+	{
+		LWIP_PORT_INFO("mac is not ready");
+		return;
+	}
+	FXmacStop(&ethernetif_p->xmac_ctrl);
 }
 
+extern void ethernetif_deinit(struct netif *netif);
+
+void lwip_port_deinit(struct netif *netif)
+{
+	enum ethernet_link_status link_status;
+
+	struct LwipPort *xmac_netif_p = (struct LwipPort *)(netif->state);
+    ethernetif *ethernetif_p = (ethernetif *)(xmac_netif_p->state);
+	
+	if (ethernetif_p->xmac_ctrl.is_ready != FT_COMPONENT_IS_READY)
+	{
+		LWIP_PORT_INFO("mac is not ready");
+		return;
+	}
+	FXmacStop(&ethernetif_p->xmac_ctrl);
+	ethernetif_deinit(netif);
+	netif_remove(netif);
+}
 
 #else
 
@@ -302,6 +330,26 @@ void lwip_port_stop(struct netif *netif)
 
 	FGmacStopTrans(instance_p);
 }
+extern void ethernetif_deinit(struct netif *netif);
+void lwip_port_deinit(struct netif *netif)
+{
+	u32 link_speed, phy_link_status;
+	enum ethernet_link_status link_status;
+
+	struct ethernetif *mac_netif = (struct ethernetif *)(netif->state);
+	FGmac *instance_p = mac_netif->ethctrl;
+
+	if (instance_p->is_ready != FT_COMPONENT_IS_READY)
+	{
+		LWIP_PORT_ERROR("instance_p is not ready\n");
+		return;
+	}
+
+	FGmacStopTrans(instance_p);
+	ethernetif_deinit(netif);
+	netif_remove(netif);
+}
+
 
 #endif
 

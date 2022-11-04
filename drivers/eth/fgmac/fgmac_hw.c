@@ -21,8 +21,8 @@
  * ----- ------     --------    --------------------------------------
  */
 
-#include "ft_assert.h"
-#include "ft_debug.h"
+#include "fassert.h"
+#include "fdebug.h"
 
 #include "fgmac.h"
 #include "fgmac_hw.h"
@@ -91,7 +91,7 @@ void FGmacSetMacAddr(uintptr base_addr, const FGmacMacAddr mac_addr)
 
 /**
  * @name: FGmacSoftwareReset
- * @msg: 触发FGMAC控制器软件复位
+ * @msg: 触发FGMAC控制器软件复位    GMac   DMA寄存器列表 和 控制寄存器列表
  * @return {*}
  * @param {uintptr} base_addr 控制器寄存器基地址
  * @param {int} timeout 等待复位完成的状态检测周期数目
@@ -101,11 +101,11 @@ FError FGmacSoftwareReset(uintptr base_addr, int timeout)
     FASSERT(timeout > 1); /* 至少等待一个周期 */
     u32 reg_val;
 
-    FGMAC_SET_REG32(base_addr, FGMAC_DMA_BUS_MODE_OFFSET, FGMAC_DMA_BUS_SWR);
+    FGMAC_SET_REG32(base_addr, FGMAC_DMA_BUS_MODE_OFFSET, FGMAC_DMA_BUS_SWR); /*最后一位写为1  此时MAC DMA 控制器将复位所有 GMAC子系统内部寄存器和逻辑。 完成后会自动清0*/
     do
     {
         reg_val = FGMAC_READ_REG32(base_addr, FGMAC_DMA_BUS_MODE_OFFSET);
-    } while ((reg_val & FGMAC_DMA_BUS_SWR) && (--timeout > 0));
+    } while ((reg_val & FGMAC_DMA_BUS_SWR) && (--timeout > 0)); /*判断swr位是否为1，当读到0时此时判断 复位操作已完成  软件复位成功*/
 
     if ((0 >= timeout) && (reg_val & FGMAC_DMA_BUS_SWR))
     {

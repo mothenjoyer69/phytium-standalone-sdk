@@ -2,19 +2,7 @@
 #
 # Project Configuration
 #
-
-#
-#  Baremetal Configuration
-#
 CONFIG_TARGET_NAME="baremetal_d2000_a32"
-# end of  Baremetal Configuration
-
-#
-# Baremetal config
-#
-CONFIG_PCIE_DEMO_POLL=y
-# CONFIG_PCIE_DEMO_IRQ is not set
-# end of Baremetal config
 # end of Project Configuration
 
 #
@@ -71,10 +59,10 @@ CONFIG_ENABLE_Pl011_UART=y
 CONFIG_USE_PCIE=y
 
 #
-# pcie Configuration
+# Pcie Configuration
 #
 CONFIG_ENABLE_F_PCIE=y
-# end of pcie Configuration
+# end of Pcie Configuration
 
 # CONFIG_USE_WDT is not set
 # CONFIG_USE_DMA is not set

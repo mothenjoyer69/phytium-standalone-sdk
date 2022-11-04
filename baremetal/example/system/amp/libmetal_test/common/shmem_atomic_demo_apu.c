@@ -50,9 +50,9 @@
 #include <time.h>
 #include "common.h"
 #include "sdkconfig.h"
-#include "interrupt.h"
-#include "ft_debug.h"
-#include "cpu_info.h"
+#include "finterrupt.h"
+#include "fdebug.h"
+#include "fcpu_info.h"
 #include "fsleep.h"
 #define LIBMETAL_ATSH_APU_DEBUG_TAG "LIBMETAL_ATSH_APU"
 #define LIBMETAL_ATSH_APU_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(LIBMETAL_ATSH_APU_DEBUG_TAG, format, ##__VA_ARGS__)

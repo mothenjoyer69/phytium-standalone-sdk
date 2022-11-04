@@ -25,9 +25,9 @@
 #include "lwip/sys.h"
 
 #ifdef __aarch64__
-#include "aarch64.h"
+#include "faarch64.h"
 #else
-#include "cp15.h"
+#include "fcp15.h"
 #endif
 
 /*

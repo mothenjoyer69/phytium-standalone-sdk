@@ -1,3 +1,215 @@
+# Phytium Standalone SDK 2022-11-04 v0.4.0 ChangeLog
+
+Change Log since 2022-11-01
+
+## README
+
+- add gitee branch description
+
+## example
+
+- add E2000D/Q default config
+- add test picture
+- modified example description
+- adjust example cmd
+- update get-start\hello_world readme 
+- add  get-start\hello_world fig indicating test result
+- update qspi/rtc/wdt_test/sdmmc_cmd/qspi_sfud config for d2000 board
+- update letter_shell readme
+- update adc/pcie/qspi example for E2000 Demo board
+- update lwip_echo/exception_debug/letter_shell_test/memory_pool_test/newlibc_test readme
+- update exception_debug/letter_shell_test/memory_pool_test/newlibc_test examples for E2000 Q Demo board
+
+# Phytium Standalone SDK 2022-11-01 ChangeLog
+
+Change Log since 2022-10-26
+
+## drivers
+
+- fix bug in get pin pull mode
+- fix bug in gpio 4/5, irq num mistype
+
+## example
+
+- update spi/sdio/gpio/usb example for E2000 Q Demo board
+
+# Phytium Standalone SDK 2022-10-26 ChangeLog
+
+Change Log sinc 2022-10-21
+
+## aarch
+
+- rename system file with f prefix
+
+## board
+
+- rename system file with f prefix
+
+## common
+
+- rename system file with f prefix
+
+## board
+
+- adopt to new system header file
+
+## tools
+
+- add script to export rt-trhead BSP from SDK
+- adjust Kconfig blank line to support scons
+
+# Phytium Standalone SDK 2022-10-21 ChangeLog
+
+Change Log sinc 2022-10-15
+
+## drivers
+
+- Optimize sata
+- Optimize can
+
+## third-party
+
+- Adapt fatfs to e2000 demo board for sata
+
+## Phytium Standalone SDK 2022-10-10 ChangeLog
+
+Change Log since 2022-9-26
+
+## drivers
+
+- support fxhci in E2000
+- remove support of fxhci with PCIe in FT2000/4
+
+## example
+
+- add hid support for fxhci_host, demo keyboard input
+
+## third-party
+
+- remove usb disk port in fatfs
+
+## Phytium Standalone SDK 2022-9-26 ChangeLog
+
+Change Log since 2022-9-23
+
+## drivers
+
+- Move some function from fpl011.c to fpl011_options.c
+- Add RTS CTS DDMA option define
+
+## example
+
+- add flow control and ddma example
+
+# Phytium Standalone SDK 2022-9-23 ChangeLog
+
+Change Log since 2022-9-15
+
+## drivers
+
+- Optimize can drivers interface adapter freertos
+
+## example
+
+- Modify can test example, add auto loopback test
+
+# Phytium Standalone SDK 2022-9-7 ChangeLog
+
+Change Log since 2022-08-30
+
+## drivers
+
+- Add qspi boya flash quad read function
+- Optimize qspi drivers interface adapter freertos
+- Optimize sata drivers interface adapter freertos
+
+## example
+
+- Modify qspi, sfud, spiffs test example, add auto test
+- Modify sata test example, add auto test
+
+Change Log since 2022-08-29
+
+## drivers
+
+- repair timer_tacho error
+
+## example
+
+- Modify i2c test example, add auto test
+- Modify timer_tacho test example, add auto test
+- remove E2000 i2c_master_slave example
+- move E2000 RTC example to i2c
+
+# Phytium Standalone SDK 2022-8-29 ChangeLog
+
+Change Log since 2022-08-24
+
+## drivers
+
+- Add adc drivers interface adapter freertos
+
+## example
+
+- Modify adc test example, add auto test
+
+
+# Phytium Standalone SDK 2022-8-18 ChangeLog
+
+Change Log since 2022-08-16
+
+## drivers
+
+- Add pwm drivers interface adapter freertos
+
+## example
+
+- Modify pwm test example, add auto test
+
+# Phytium Standalone SDK 2022-8-11 ChangeLog
+
+Change Log since 2022-8-16
+
+## common
+
+- fix generic timer tick bug
+- fix early trace issue: extra operation for early trace call
+
+## drivers
+
+- delete spi poll-by-byte API and related code
+- makeup FGpioGetPinIrqSourceType API
+- fix uart compile issue
+
+## third-party
+
+- sdmmc: merge fsdmmc_irq and fsdmmc_poll
+- sdmmc: fix csd issue, which is reversed in FT20004/D2000
+- sdmmc: remove cmd-23 for FT20004/D2000, since they do not support SD-3.0
+- fastfs-sd: compatible with sdmmc modifications
+
+## example
+
+- modify fspim_loopback, support FT20004/D2000/E2000
+- modify fgpio_test, simplify code implementation
+- add fddma_spi, test ok in E2000
+
+# Phytium Standalone SDK 2022-8-16 ChangeLog
+
+Change Log since 2022-08-11
+
+## board/e2000/q
+
+- add E2000Q mio pin function,board support
+
+## example
+
+- Modify i2c fi2c_master_slave example to support e2000q,add e2000q default configs
+- Modify serial example to support e2000q,add e2000q default configs
+- Modify rtc rtc_ds1339 example to support e2000q,add e2000q default configs
+- Modify timer timer_tacho example to support e2000q,add e2000q default configs
+
+
 # Phytium Standalone SDK 2022-8-11 v0.3.1 ChangeLog
 
 Change Log since v0.3.0
@@ -198,7 +410,7 @@ Change Log since 2022-6-30
 
 # board
 
-- modify e2000 parameters_comm.h and add set mio function
+- modify e2000 fparameters_comm.h and add set mio function
 
 # driver 
 
@@ -293,7 +505,7 @@ Change Log since 2022-6-14
 
 ## board
 
-- Modify parameters.h to support timer_tacho and i2c
+- Modify fparameters.h to support timer_tacho and i2c
 
 # Phytium Standalone SDK 2022-06-14 ChangeLog
 
@@ -310,7 +522,7 @@ Change Log since 2022-6-10
 
 ## board
 
-- Modify parameters.h to support assembly
+- Modify fparameters.h to support assembly
 
 # Phytium Standalone SDK 2022-6-09 ChangeLog
 

@@ -9,9 +9,9 @@
 
 #include <string.h>
 
-#include "parameters.h"
+#include "fparameters.h"
 
-#include "ft_debug.h"
+#include "fdebug.h"
 #include "fsdmmc_app.h"
 #include "port_sdmmc.h"
 
@@ -19,6 +19,7 @@
 #include "diskio.h"		/* FatFs lower layer API */
 
 static sdmmc_instance_t sd_instance;
+static boolean init_ok = FALSE;
 
 #define FSDMMC_DEBUG_TAG "FSDMMC-DISKIO"
 #define FSDMMC_ERROR(format, ...)   FT_DEBUG_PRINT_E(FSDMMC_DEBUG_TAG, format, ##__VA_ARGS__)
@@ -37,7 +38,7 @@ DSTATUS disk_status (
 {
 	DSTATUS status = STA_NOINIT;
 
-	if (FT_COMPONENT_IS_READY == sd_instance.is_ready)
+	if (TRUE == init_ok)
 		status &= ~STA_NOINIT; /* 假设SD卡处于插入状态 */
 
 	return status;
@@ -47,7 +48,7 @@ static sdmmc_err_t FSdmmcInit()
 {
 	sdmmc_err_t err = SDMMC_OK;
 
-    if (FT_COMPONENT_IS_READY == sd_instance.is_ready)
+	if (TRUE == init_ok)
     {
         FSDMMC_WARN("sdmmc host already init");
         return err;
@@ -72,6 +73,7 @@ static sdmmc_err_t FSdmmcInit()
 	printf("init ok capacity %d, sector size %d\r\n", 
 			sd_instance.card.csd.capacity, 
 			sd_instance.card.csd.sector_size);
+	init_ok = TRUE;
 	return err;
 }
 

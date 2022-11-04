@@ -31,9 +31,9 @@ extern "C"
 
 /***************************** Include Files *********************************/
 
-#include "ft_types.h"
-#include "ft_error_code.h"
-#include "ft_assert.h"
+#include "ftypes.h"
+#include "ferror_code.h"
+#include "fassert.h"
 
 /************************** Constant Definitions *****************************/
 #define FMIO_SUCCESS          FT_SUCCESS  

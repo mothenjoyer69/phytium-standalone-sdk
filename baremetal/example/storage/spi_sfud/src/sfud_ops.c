@@ -26,12 +26,12 @@
 #include <string.h>
 #include <stdlib.h>
 
-#include "kernel.h"
-#include "ft_debug.h"
-#include "ft_assert.h"
-#include "ft_types.h"
+#include "fkernel.h"
+#include "fdebug.h"
+#include "fassert.h"
+#include "ftypes.h"
 
-#include "generic_timer.h"
+#include "fgeneric_timer.h"
 
 #include "sfud.h"
 #include "sfud_ops.h"

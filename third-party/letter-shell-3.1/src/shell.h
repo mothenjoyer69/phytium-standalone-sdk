@@ -467,6 +467,7 @@ void shellWriteEndLine(Shell *shell, char *buffer, int len);
 void shellTask(void *param);
 int shellRun(Shell *shell, const char *cmd);
 void shellWriteVersion(Shell *shell);
+int shellCtrlc(void);
 
 #if SHELL_USING_COMPANION == 1
 /**

@@ -31,12 +31,12 @@
 
 /***************************** Include Files *********************************/
 
-#include "ft_io.h"
+#include "fio.h"
 #include "fsleep.h"
-#include "ft_debug.h"
+#include "fdebug.h"
 #include "fi2c_hw.h"
 #include "fi2c.h"
-#include "interrupt.h"
+#include "finterrupt.h"
 /************************** Constant Definitions *****************************/
 
 /**************************** Type Definitions *******************************/

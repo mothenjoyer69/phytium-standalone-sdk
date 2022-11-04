@@ -24,10 +24,10 @@
 
 /***************************** Include Files *********************************/
 
-#include "ft_io.h"
-#include "ft_error_code.h"
-#include "ft_types.h"
-#include "ft_debug.h"
+#include "fio.h"
+#include "ferror_code.h"
+#include "ftypes.h"
+#include "fdebug.h"
 
 #include "fgmac_hw.h"
 #include "fgmac.h"

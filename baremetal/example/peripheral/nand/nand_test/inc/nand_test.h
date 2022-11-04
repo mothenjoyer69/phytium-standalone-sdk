@@ -25,7 +25,7 @@
 #ifndef NAND_NAND_TEST_H
 #define NAND_NAND_TEST_H
 
-#include "ft_error_code.h"
+#include "ferror_code.h"
 
 FError FNandPageFinishEnd(void *args);
 void FnandIrqEventCallBack(void *args, FNAND_CALL_BACK_EVENT event);

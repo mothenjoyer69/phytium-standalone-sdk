@@ -24,7 +24,7 @@
 
 #include <stdio.h>
 #include "sdkconfig.h"
-#include "ft_types.h"
+#include "ftypes.h"
 #include "shell_port.h"
 
 #ifndef CONFIG_USE_FADC

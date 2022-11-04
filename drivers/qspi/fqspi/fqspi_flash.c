@@ -22,16 +22,80 @@
  */
 
 #include <string.h>
-#include "kernel.h"
-#include "ft_assert.h"
+#include "fkernel.h"
+#include "fassert.h"
 #include "fqspi_flash.h"
 #include "fqspi_hw.h"
 #include "fqspi.h"
 #include "sdkconfig.h"
 
+#define FQSPI_DEBUG_TAG "FQSPI_FLASH"
+#define FQSPI_ERROR(format, ...)    FT_DEBUG_PRINT_E(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FQSPI_WARN(format, ...)     FT_DEBUG_PRINT_W(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FQSPI_INFO(format, ...)     FT_DEBUG_PRINT_I(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FQSPI_DEBUG(format, ...)    FT_DEBUG_PRINT_D(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)
+
 /* When entering direct address access mode, 
    read and write memory addresses need to be accessed in 4-byte alignment  */
 #define FQSPI_ALIGNED_BYTE 4
+
+typedef struct {
+    char *name;
+    u8 mf_id;
+    u8 type_id;
+    u8 capacity_id;
+    u32 capacity;
+} FQspiFlashInfo;
+
+/* supported manufacturer information table */
+static const FQspiFlashInfo flash_info_table[] = FQSPI_FLASH_INFO_TABLE;
+
+/*
+ * @name: FQspiFlashDetect
+ * @msg:  detect qspi flash information, include id, type, capacity, set qspi capacity register.
+ * @param {FQspiCtrl} *pctrl, instance of FQSPI controller
+ * @return {FError} err code information, FQSPI_SUCCESS indicates success，others indicates failed
+ */
+FError FQspiFlashDetect(FQspiCtrl *pctrl)
+{
+    FASSERT(pctrl);
+    FError ret = FQSPI_SUCCESS;
+    u8 flash_id[3] = {0};
+    u8 i = 0;
+
+    /* read id to flash_id */
+    ret = FQspiFlashSpecialInstruction(pctrl, FQSPI_FLASH_CMD_RDID, flash_id, sizeof(flash_id));
+    if (FQSPI_SUCCESS != ret)
+    {
+        FQSPI_ERROR("read flash id failed, ret 0x%x\r\n", ret);
+        return ret;
+    }
+
+    FQSPI_INFO("flash id = 0x%x, 0x%x, 0x%x\r\n", flash_id[0], flash_id[1], flash_id[2]);
+
+    for (i = 0; i < sizeof(flash_info_table) / sizeof(FQspiFlashInfo); i++)
+    {
+        if ((flash_info_table[i].mf_id == flash_id[0]) && (flash_info_table[i].type_id == flash_id[1])
+            && (flash_info_table[i].capacity_id == flash_id[2])) 
+        {
+            pctrl->mf_id = flash_info_table[i].mf_id;
+            pctrl->config.capacity = flash_info_table[i].capacity;            
+            break;
+        }
+    }
+
+    if(i == sizeof(flash_info_table) / sizeof(FQspiFlashInfo))
+    {
+        FQSPI_ERROR("The Detected flash is not matched, id = 0x%x, 0x%x, 0x%x\r\n", flash_id[0], flash_id[1], flash_id[2]);
+        return FQSPI_NOT_SUPPORT;
+    }
+
+    /* set flash num and flash capacity */
+    FQspiSetCapacityAndNum(pctrl);
+    FQSPI_INFO("Find a %s flash chip. Size is %ld bytes.\n", flash_info_table[i].name, pctrl->flash_size);
+
+    return ret;
+}
 
 /*
  * @name: FQspiFlashReset
@@ -141,7 +205,7 @@ FError FQspiFlashReadSfdp(FQspiCtrl *pctrl, u32 offset, u8 *buf, size_t len)
     pctrl->cmd_def.latency = FQSPI_CMD_LATENCY_ENABLE;
     pctrl->cmd_def.data_transfer = FQSPI_CMD_DATA_ENABLE;
     pctrl->cmd_def.addr_sel = FQSPI_ADDR_SEL_3;
-    pctrl->cmd_def.dummy = 7;
+    pctrl->cmd_def.dummy = 8;
     pctrl->cmd_def.p_buffer = FQSPI_USE_BUFFER_ENABLE;
     pctrl->cmd_def.rw_num = (len - 1);
     pctrl->cmd_def.sck_sel = FQSPI_SCK_DIV_128;
@@ -195,7 +259,7 @@ FError FQspiFlashReadReg(FQspiCtrl *pctrl, u32 offset, u8 *buf, size_t len)
     pctrl->cmd_def.latency = FQSPI_CMD_LATENCY_ENABLE;
     pctrl->cmd_def.data_transfer = FQSPI_CMD_DATA_ENABLE;
     pctrl->cmd_def.addr_sel = FQSPI_ADDR_SEL_3;
-    pctrl->cmd_def.dummy = 7;
+    pctrl->cmd_def.dummy = 8;
     pctrl->cmd_def.p_buffer = FQSPI_USE_BUFFER_ENABLE;
     pctrl->cmd_def.rw_num = (len - 1);
     pctrl->cmd_def.sck_sel = FQSPI_SCK_DIV_128;
@@ -356,14 +420,14 @@ FError FQspiFlashReadDataConfig(FQspiCtrl *pctrl, u8 command)
     case FQSPI_FLASH_CMD_FAST_READ:
         pctrl->rd_cfg.rd_addr_sel = FQSPI_ADDR_SEL_3;
         pctrl->rd_cfg.rd_transfer = FQSPI_TRANSFER_1_1_1;
-        pctrl->rd_cfg.dummy = 0x7;
+        pctrl->rd_cfg.dummy = 8;
         pctrl->rd_cfg.rd_latency = FQSPI_CMD_LATENCY_ENABLE;
         break;
 
     case FQSPI_FLASH_CMD_4FAST_READ:
         pctrl->rd_cfg.rd_addr_sel = FQSPI_ADDR_SEL_4;
         pctrl->rd_cfg.rd_transfer = FQSPI_TRANSFER_1_1_1;
-        pctrl->rd_cfg.dummy = 0x7;
+        pctrl->rd_cfg.dummy = 8;
         pctrl->rd_cfg.rd_latency = FQSPI_CMD_LATENCY_ENABLE;
         break;  
 
@@ -372,38 +436,63 @@ FError FQspiFlashReadDataConfig(FQspiCtrl *pctrl, u8 command)
         pctrl->rd_cfg.rd_transfer = FQSPI_TRANSFER_1_2_2;
         pctrl->rd_cfg.rd_latency = FQSPI_CMD_LATENCY_ENABLE;
 
-        #if defined(CONFIG_USE_S25FS256)
-        pctrl->rd_cfg.mode_byte = 0x1;
-        pctrl->rd_cfg.cmd_sign = FQSPI_QUAD_READ_MODE_CMD;
-        pctrl->rd_cfg.dummy = 0x7;
-        #elif defined(CONFIG_USE_GD25Q64) || defined(CONFIG_USE_GD25Q256) \
-        || defined(CONFIG_USE_GD25Q128) || defined(CONFIG_USE_GD25Q32)
-        pctrl->rd_cfg.dummy = 0x3;
-        #endif
-        
+        if(pctrl->mf_id == FQSPI_FLASH_MF_ID_CYPRESS)
+        {
+            pctrl->rd_cfg.mode_byte = 0x1;
+            pctrl->rd_cfg.cmd_sign = FQSPI_QUAD_READ_MODE_CMD;
+            pctrl->rd_cfg.dummy = 8;
+        }
+        else if(pctrl->mf_id == FQSPI_FLASH_MF_ID_GIGADEVICE)
+        {
+            pctrl->rd_cfg.dummy = 4;
+        }
+        else if(pctrl->mf_id == FQSPI_FLASH_MF_ID_BOYA)
+        {
+            pctrl->rd_cfg.dummy = 4;
+        }
         break;
 
     case FQSPI_FLASH_CMD_QIOR:
+        /* set SR1V and CR1V */
+        FQspiFlashEnableWrite(pctrl);
+
         pctrl->rd_cfg.rd_addr_sel = FQSPI_ADDR_SEL_3;
         pctrl->rd_cfg.rd_transfer = FQSPI_TRANSFER_1_4_4;
         pctrl->rd_cfg.rd_latency = FQSPI_CMD_LATENCY_ENABLE;
 
-        #if defined(CONFIG_USE_S25FS256)
-        pctrl->rd_cfg.dummy = 0x9;
-        #elif defined(CONFIG_USE_GD25Q64) || defined(CONFIG_USE_GD25Q256) \
-        || defined(CONFIG_USE_GD25Q128) || defined(CONFIG_USE_GD25Q32)
-        pctrl->rd_cfg.dummy = 0x5;
-        #endif
-
-        /* set SR1V and CR1V */
-        FQspiFlashEnableWrite(pctrl);
-        /* use wrr write config register 1 */ 
-        ret = FQspiFlashWriteReg(pctrl, FQSPI_FLASH_CMD_WRR, wrr_buf, sizeof(wrr_buf));
-        if (FQSPI_SUCCESS != ret)
+        if(pctrl->mf_id == FQSPI_FLASH_MF_ID_CYPRESS)
         {
-            FQSPI_ERROR("failed to write cmd wrr, test result 0x%x", ret);
-            return 0;
+            pctrl->rd_cfg.dummy = 10;
+            /* use wrr write config register 1 */ 
+            ret = FQspiFlashWriteReg(pctrl, FQSPI_FLASH_CMD_WRR, wrr_buf, sizeof(wrr_buf));
+            if (FQSPI_SUCCESS != ret)
+            {
+                FQSPI_ERROR("failed to write cmd wrr, test result 0x%x", ret);
+                return 0;
+            }
         }
+        else if(pctrl->mf_id == FQSPI_FLASH_MF_ID_GIGADEVICE)
+        {
+            pctrl->rd_cfg.dummy = 6;
+            /* use wrr write config register 1 */ 
+            ret = FQspiFlashWriteReg(pctrl, FQSPI_FLASH_CMD_WRR, wrr_buf, sizeof(wrr_buf));
+            if (FQSPI_SUCCESS != ret)
+            {
+                FQSPI_ERROR("failed to write cmd wrr, test result 0x%x", ret);
+                return 0;
+            }
+        }
+        else if(pctrl->mf_id == FQSPI_FLASH_MF_ID_BOYA)
+        {
+            pctrl->rd_cfg.dummy = 6;
+            ret = FQspiFlashWriteReg(pctrl, FQSPI_FLASH_CMD_WRITE_SR2, &wrr_buf[1], 1);
+            if (FQSPI_SUCCESS != ret)
+            {
+                FQSPI_ERROR("failed to write cmd wrr, test result 0x%x", ret);
+                return 0;
+            }
+        }
+        
         break;
 
     case FQSPI_FLASH_CMD_4QIOR:
@@ -412,7 +501,7 @@ FError FQspiFlashReadDataConfig(FQspiCtrl *pctrl, u8 command)
         pctrl->rd_cfg.mode_byte = 0x1;
         pctrl->rd_cfg.cmd_sign = FQSPI_QUAD_READ_MODE_CMD;
         pctrl->rd_cfg.rd_latency = FQSPI_CMD_LATENCY_ENABLE;
-        pctrl->rd_cfg.dummy = 0x7;
+        pctrl->rd_cfg.dummy = 8;
         
         /* set SR1V and CR1V */
         FQspiFlashEnableWrite(pctrl);

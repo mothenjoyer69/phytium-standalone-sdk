@@ -25,8 +25,8 @@
 
 /***************************** Include Files *********************************/
 
-#include "ft_types.h"
-#include "parameters.h"
+#include "ftypes.h"
+#include "fparameters.h"
 
 #include "fgdma.h"
 

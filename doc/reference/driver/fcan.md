@@ -44,37 +44,33 @@ CAN控制器驱动提供了CAN的控制访问方法，
 typedef struct
 {
     FCanConfig config;
-    FCanVariableConfig variable_config;
     u32 is_ready;  /* Device is initialized and ready */
-
-    FCanIntrEventHandler event_handler[FCAN_INTR_EVENT_NUM];  /* event handler for interrupt */
-    void *event_param[FCAN_INTR_EVENT_NUM];   /* parameters ptr of event handler */
-
+    boolean use_canfd; /* if use canfd function */
+    
+    FCanIntrEventConfig intr_event[FCAN_INTR_EVENT_NUM];/* event handler and parameters for interrupt */
 } FCanCtrl;
 ```
 
-- fcan配置数据，FCanConfig主要是can控制器id、基地址和中断号，FCanVariableConfig主要包括用户可配置的参数，包括波特率、是否使用canfd等
+- fcan配置数据，FCanConfig主要是can控制器id、基地址和中断号，FCanIntrEventConfig主要包括中断处理函数
 
 ```c
 typedef struct
 {
     u32 instance_id;   /* Id of device */
     uintptr base_address; /* Can base Address */
-    u32 irq_num;
-} FCanConfig;
-
-typedef struct
-{
-    u32 baudrate;
-    u32 txfifo_deepth; /* The depth of the full frame */
-    u32 use_canfd; /* The CANFD function was enabled */
-} FCanVariableConfig;
+    u32 irq_num;    /* interrupt number */
+    u32 irq_prority;/* interrupt priority*/
+}FCanConfig;
 ```
 
 - fcan波特率配置
 ```c
-typedef struct 
+typedef struct
 {
+    FCanSegmentType segment;
+    boolean auto_calc; /* if auto calculate baudrate parameters */
+    u32 baudrate;     /* baudrate */
+    u32 sample_point; /* sample point */
     u32 prop_seg;     /* Propagation segment in TQs */
     u32 phase_seg1;   /* Phase buffer segment 1 in TQs */
     u32 phase_seg2;   /* Phase buffer segment 2 in TQs */
@@ -103,7 +99,6 @@ typedef enum
     FCAN_INTR_EVENT_ERROR,       /* Handler type for error interrupt */
     FCAN_INTR_EVENT_NUM
 } FCanIntrEventType;
-
 ```
 
 ### 5.2  错误码定义
@@ -203,7 +198,7 @@ Return:
 - 注册can中断事件函数
 
 ```c
-void FCanRegisterInterruptHandler(FCanCtrl *instance_p, FCanIntrEventType event_type, 							FCanIntrEventHandler handler, void *param);
+void FCanRegisterInterruptHandler(FCanCtrl *instance_p, FCanIntrEventConfig *intr_event_p);
 ```
 
 Note:
@@ -211,9 +206,7 @@ Note:
 
 Input:
 - {FCanCtrl} *instance_p，fcan驱动控制数据
-- {FCanIntrEventType} event_type，中断事件类型
-- {FCanIntrEventHandler} handler，中断事件回调函数
-- {void} *param，回调函数参数
+- {FCanIntrEventConfig} *intr_event_p，中断事件类型，回调函数，回调函数参数
 
 Return:
 - 无
@@ -241,7 +234,7 @@ Return:
 - can id过滤设置
 
 ```c
-FError FCanIdMaskFilterSet(FCanCtrl *instance_p, u32 filter_index, u32 id, u32 mask);
+FError FCanIdMaskFilterSet(FCanCtrl *instance_p, FCanIdMaskConfig *id_mask_p);
 ```
 
 Note:
@@ -249,9 +242,7 @@ Note:
 
 Input:
 - {FCanCtrl} *instance_p, fcan驱动控制数据
-- {u32} filter_index, 过滤寄存器序号
-- {u32} id, 可接收帧id
-- {u32} mask, 可接收帧id掩码
+- {FCanIdMaskConfig} *id_mask_p, 过滤寄存器序号，可接收帧id，可接收帧id掩码
 
 Return:
 - {FError} 驱动初始化的错误码信息，FCAN_SUCCESS 表示初始化成功，其它返回值表示初始化失败

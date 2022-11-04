@@ -96,19 +96,19 @@ class tftp_flash(object):
 
         # set ip gateway
         tx = 'setenv gatewayip {}'.format(gateway_ip)
-        ret = self.send_cmd(bytes(tx, encoding="utf8"), self.no_elf_bootup_rx, False)
+        ret = self.send_cmd(bytes(tx, encoding="utf8"), self.no_elf_bootup_rx, True)
         if True != ret:
             return -4
-
+  
         # boot elf image
         tx = 'tftpboot {} {}'.format(bootaddr, os.path.basename(firmware_name))
-        ret = self.send_cmd(bytes(tx, encoding="utf8"), self.no_elf_bootup_rx, True, 5)
+        ret = self.send_cmd(bytes(tx, encoding="utf8"), self.no_elf_bootup_rx, True, 20)
         if True != ret:
             return -5
 
         # unpack elf image and jump
         tx = 'bootelf -p {}'.format(bootaddr)
-        self.send_cmd(bytes(tx, encoding="utf8"), self.elf_bootup_rx, True)
+        self.send_cmd(bytes(tx, encoding="utf8"), self.elf_bootup_rx, True, 10)
         if True != ret:
             return -6
 

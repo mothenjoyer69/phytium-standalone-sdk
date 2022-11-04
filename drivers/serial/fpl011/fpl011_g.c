@@ -24,7 +24,7 @@
 /***************************** Include Files *********************************/
 
 #include "fpl011.h"
-#include "parameters.h"
+#include "fparameters.h"
 #include "sdkconfig.h"
 
 /************************** Constant Definitions *****************************/

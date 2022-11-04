@@ -3,7 +3,7 @@
 
 /* Project Configuration */
 
-#define CONFIG_TARGET_NAME "ft2004_baremetal_a32"
+#define CONFIG_TARGET_NAME "d2000_baremetal_a64"
 /* end of Project Configuration */
 
 /* Platform Setting */
@@ -128,8 +128,7 @@
 
 /* SDMMC Configuration */
 
-/* CONFIG_SDMMC_CMD_FSDMMC_POLL is not set */
-#define CONFIG_SDMMC_CMD_FSDMMC_IRQ
+#define CONFIG_SDMMC_CMD_FSDMMC
 /* CONFIG_SDMMC_CMD_FSDIO is not set */
 /* end of SDMMC Configuration */
 /* CONFIG_USE_YMODEM is not set */

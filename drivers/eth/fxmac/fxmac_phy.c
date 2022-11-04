@@ -23,7 +23,7 @@
 
 #include "fxmac.h"
 #include "eth_ieee_reg.h"
-#include "ft_debug.h"
+#include "fdebug.h"
 
 #if defined(CONFIG_FXMAC_PHY_YT)
 #include "phy_yt.h"
@@ -204,12 +204,16 @@ void FxmaxLinkupCheck(void)
     FXMAC_INFO("linkup status is   %x \r\n", temp &(1<<10));
 }
 
+
 static FError FXmacConfigureIeeePhySpeed(FXmac *instance_p, u32 phy_addr, u32 speed,u32 duplex_mode)
 {
     u16 control;
     u16 autonereg;
     volatile s32 wait;
     FError ret;
+    u16 specific_reg = 0;
+
+    FXMAC_INFO("manual setting ,phy_addr is %d,speed %d, duplex_mode is %d \r\n",phy_addr,speed,duplex_mode);
 
     ret = FXmacPhyRead(instance_p, phy_addr, PHY_AUTONEGO_ADVERTISE_REG, &autonereg);
     if(ret != FT_SUCCESS)
@@ -217,7 +221,6 @@ static FError FXmacConfigureIeeePhySpeed(FXmac *instance_p, u32 phy_addr, u32 sp
         FXMAC_ERROR("%s line is %d,read PHY_AUTONEGO_ADVERTISE_REG is error",__func__,__LINE__);
         return ret;
     }
-
 
     autonereg |= PHY_AUTOADVERTISE_ASYMMETRIC_PAUSE_MASK;
     autonereg |= PHY_AUTOADVERTISE_PAUSE_MASK;
@@ -235,113 +238,24 @@ static FError FXmacConfigureIeeePhySpeed(FXmac *instance_p, u32 phy_addr, u32 sp
         FXMAC_ERROR("%s line is %d,read PHY_AUTONEGO_ADVERTISE_REG is error",__func__,__LINE__);
         return ret;
     }
+    FXMAC_INFO("PHY_CONTROL_REG_OFFSET is %x \r\n",control);
 
+    
     control &= ~PHY_CONTROL_LINKSPEED_1000M;
     control &= ~PHY_CONTROL_LINKSPEED_100M;
     control &= ~PHY_CONTROL_LINKSPEED_10M;
 
-
-    /* Don't advertise PHY speed of 1000 Mbps */
-    ret = FXmacPhyRead(instance_p, phy_addr, PHY_AUTONEGO_ADVERTISE_REG, &autonereg);
-    if(ret != FT_SUCCESS)
-    {
-        FXMAC_ERROR("%s line is %d,read PHY_AUTONEGO_ADVERTISE_REG is error",__func__,__LINE__);
-        return ret;
-    }
-    autonereg &= (~PHY_AUTOADVERTISE_1000);
-    ret = FXmacPhyWrite(instance_p, phy_addr, PHY_AUTONEGO_ADVERTISE_REG, autonereg);
-    if(ret != FT_SUCCESS)
-    {
-        FXMAC_ERROR("%s line is %d,write PHY_AUTONEGO_ADVERTISE_REG is error",__func__,__LINE__);
-        return ret;
-    }
-
-    /* Don't advertise PHY speed of 100 Mbps */
-    ret = FXmacPhyRead(instance_p, phy_addr, PHY_AUTONEGO_ADVERTISE_REG, &autonereg);
-    if(ret != FT_SUCCESS)
-    {
-        FXMAC_ERROR("%s line is %d,read PHY_AUTONEGO_ADVERTISE_REG is error",__func__,__LINE__);
-        return ret;
-    }
-    autonereg &= (~PHY_AUTOADVERTISE_100);
-    ret = FXmacPhyWrite(instance_p, phy_addr, PHY_AUTONEGO_ADVERTISE_REG, autonereg);
-    if(ret != FT_SUCCESS)
-    {
-        FXMAC_ERROR("%s line is %d,write PHY_AUTONEGO_ADVERTISE_REG is error",__func__,__LINE__);
-        return ret;
-    }
-
-    /* Don't advertise PHY speed of 10 Mbps */
-    ret = FXmacPhyRead(instance_p, phy_addr, PHY_AUTONEGO_ADVERTISE_REG, &autonereg);
-    if(ret != FT_SUCCESS)
-    {
-        FXMAC_ERROR("%s line is %d,read PHY_AUTONEGO_ADVERTISE_REG is error",__func__,__LINE__);
-        return ret;
-    }
-    autonereg &= (~PHY_AUTOADVERTISE_10);
-    ret = FXmacPhyWrite(instance_p, phy_addr, PHY_AUTONEGO_ADVERTISE_REG, autonereg);
-    if(ret != FT_SUCCESS)
-    {
-        FXMAC_ERROR("%s line is %d,write PHY_AUTONEGO_ADVERTISE_REG is error",__func__,__LINE__);
-        return ret;
-    }
-
     if (speed == 1000)
     {
         control |= PHY_CONTROL_LINKSPEED_1000M;
-
-
-
-        ret = FXmacPhyRead(instance_p, phy_addr, PHY_AUTONEGO_ADVERTISE_REG, &autonereg);
-        if(ret != FT_SUCCESS)
-        {
-            FXMAC_ERROR("%s line is %d,read PHY_AUTONEGO_ADVERTISE_REG is error",__func__,__LINE__);
-            return ret;
-        }
-
-        autonereg |= PHY_AUTOADVERTISE_1000;
-        ret = FXmacPhyWrite(instance_p, phy_addr, PHY_AUTONEGO_ADVERTISE_REG, autonereg);
-        if(ret != FT_SUCCESS)
-        {
-            FXMAC_ERROR("%s line is %d,write PHY_AUTONEGO_ADVERTISE_REG is error",__func__,__LINE__);
-            return ret;
-        }
     }
     else if (speed == 100)
     {
         control |= PHY_CONTROL_LINKSPEED_100M;
-  
-        ret = FXmacPhyRead(instance_p, phy_addr, PHY_AUTONEGO_ADVERTISE_REG, &autonereg);
-        if(ret != FT_SUCCESS)
-        {
-            FXMAC_ERROR("%s line is %d,read PHY_AUTONEGO_ADVERTISE_REG is error",__func__,__LINE__);
-            return ret;
-        }
-        autonereg |= PHY_AUTOADVERTISE_100;
-        ret = FXmacPhyWrite(instance_p, phy_addr, PHY_AUTONEGO_ADVERTISE_REG, autonereg);
-        if(ret != FT_SUCCESS)
-        {
-            FXMAC_ERROR("%s line is %d,write PHY_AUTONEGO_ADVERTISE_REG is error",__func__,__LINE__);
-            return ret;
-        }
     }
     else if (speed == 10)
     {
         control |= PHY_CONTROL_LINKSPEED_10M;
-
-        ret = FXmacPhyRead(instance_p, phy_addr, PHY_AUTONEGO_ADVERTISE_REG, &autonereg);
-        if(ret != FT_SUCCESS)
-        {
-            FXMAC_ERROR("%s line is %d,read PHY_AUTONEGO_ADVERTISE_REG is error",__func__,__LINE__);
-            return ret;
-        }
-        autonereg |= PHY_AUTOADVERTISE_10;
-        ret = FXmacPhyWrite(instance_p, phy_addr, PHY_AUTONEGO_ADVERTISE_REG, autonereg);
-        if(ret != FT_SUCCESS)
-        {
-            FXMAC_ERROR("%s line is %d,write PHY_AUTONEGO_ADVERTISE_REG is error",__func__,__LINE__);
-            return ret;
-        }
     }
 
     if(duplex_mode == 1)
@@ -353,7 +267,11 @@ static FError FXmacConfigureIeeePhySpeed(FXmac *instance_p, u32 phy_addr, u32 sp
         control &= ~PHY_CONTROL_FULL_DUPLEX_MASK;
     }
 
-    ret = FXmacPhyWrite(instance_p, phy_addr, PHY_AUTONEGO_ADVERTISE_REG, control); /* Technology Ability Field */
+    /* disable auto-negotiation */
+    control &= ~(PHY_CONTROL_AUTONEGOTIATE_ENABLE);
+    control &= ~(PHY_CONTROL_AUTONEGOTIATE_RESTART);
+
+    ret = FXmacPhyWrite(instance_p, phy_addr, PHY_CONTROL_REG_OFFSET, control); /* Technology Ability Field */
     if(ret != FT_SUCCESS)
     {
         FXMAC_ERROR("%s line is %d,write PHY_AUTONEGO_ADVERTISE_REG is error",__func__,__LINE__);
@@ -362,6 +280,44 @@ static FError FXmacConfigureIeeePhySpeed(FXmac *instance_p, u32 phy_addr, u32 sp
 
     for (wait = 0; wait < 100000; wait++)
         ;
+
+    FXMAC_INFO("Manual selection completed \r\n");
+
+    ret = FXmacPhyRead(instance_p, phy_addr, PHY_SPECIFIC_STATUS_REG, &specific_reg);
+    if(ret != FT_SUCCESS)
+    {
+        FXMAC_ERROR("%s line is %d,read PHY_SPECIFIC_STATUS_REG is error",__func__,__LINE__);
+        return ret;
+    }
+
+    FXMAC_INFO("specific_reg is %x \r\n", specific_reg);
+
+    if(specific_reg & (1<<13))
+    {
+        FXMAC_INFO("duplex is full \r\n");
+        instance_p->config.duplex = 1;
+    }
+    else
+    {
+        FXMAC_INFO("duplex is half \r\n");
+        instance_p->config.duplex = 0;
+    }
+
+    if ((specific_reg & 0xC000) == PHY_SPECIFIC_STATUS_SPEED_1000M)
+    {
+        FXMAC_INFO("speed is 1000\r\n");
+        instance_p->config.speed = 1000;
+    }
+    else if ((specific_reg & 0xC000) == PHY_SPECIFIC_STATUS_SPEED_100M)
+    {
+         FXMAC_INFO("speed is 100\r\n");
+         instance_p->config.speed = 100;
+    }
+    else
+    {
+        FXMAC_INFO("speed is 10\r\n");
+        instance_p->config.speed = 10;
+    }
 
     return FT_SUCCESS;
 }
@@ -400,12 +356,14 @@ FError FXmacPhyInit(FXmac *instance_p, u32 speed,u32 duplex_mode, u32 autonegoti
     }
     else
     {
-        ret = FXmacConfigureIeeePhySpeed(instance_p, phy_addr, speed,duplex_mode);
+        FXMAC_INFO("Set the communication speed manually");
+        ret = FXmacConfigureIeeePhySpeed(instance_p, phy_addr, speed, duplex_mode);
         if(ret != FT_SUCCESS)
         {
             FXMAC_ERROR("Failed to manually set the PHY");
             return ret;
         }
+
     }
 
     instance_p->link_status = FXMAC_LINKUP;

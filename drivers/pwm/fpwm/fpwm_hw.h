@@ -29,10 +29,10 @@ extern "C"
 {
 #endif
 
-#include "kernel.h"
-#include "ft_types.h"
-#include "ft_io.h"
-#include "parameters.h"
+#include "fkernel.h"
+#include "ftypes.h"
+#include "fio.h"
+#include "fparameters.h"
 
 /* pwm register definitions */
 #define FPWM_BASE_ADR(n)        ((FPWM_CONTROL_BASE)+(n<<12)) /* 0<=n<=7 */
@@ -69,14 +69,17 @@ extern "C"
 #define FPWM_DB_CTRL_IN_MODE        BIT(1)
 #define FPWM_DB_CTRL_POLSEL(data)   ((data) << 2)
 #define FPWM_DB_CTRL_POLSEL_MASK    GENMASK(3, 2)
+#define FPWM_DB_CTRL_POLSEL_GET(data)   ((data) >> 2)    
 #define FPWM_DB_CTRL_OUT_MODE(data) ((data) << 4)
 #define FPWM_DB_CTRL_OUT_MODE_MASK  GENMASK(5, 4)
+#define FPWM_DB_CTRL_OUT_MODE_GET(data) ((data) >> 4)
 
 /* pwm db_ctrl field */
 #define FPWM_DB_DLY_MAX   1024
 #define FPWM_DB_DLY_RISE_MASK	    GENMASK(9, 0)
 #define FPWM_DB_DLY_FALL_MASK	    GENMASK(19, 10)
 #define FPWM_DB_DLY_FALL(data)      ((data) << 10)
+#define FPWM_DB_DLY_FALL_GET(data)  ((data) >> 10)
 
 /* pwm tim_ctrl field */
 #define FPWM_TIM_CTRL_DIV_MAX   4096
@@ -88,6 +91,7 @@ extern "C"
 #define FPWM_TIM_CTRL_GIE	        BIT(5) /* overall intr enable */
 #define FPWM_TIM_CTRL_DIV(data)     ((data) << 16)
 #define FPWM_TIM_CTRL_DIV_MASK	    GENMASK(27, 16)
+#define FPWM_TIM_CTRL_DIV_GET(data) ((data) >> 16)
 
 /* pwm_state field */
 #define FPWM_STATE_COUNTER_CLEAR	BIT(0)
@@ -103,6 +107,7 @@ extern "C"
 #define FPWM_CTRL_INTR_COUNTER_ENABLE	    BIT(3)
 #define FPWM_CTRL_CMP(data)                 ((data) << 4)
 #define FPWM_CTRL_CMP_MASK	                GENMASK(6, 4)
+#define FPWM_CTRL_CMP_GET(data)             ((data) >> 4)
 #define FPWM_CTRL_DUTY_SOURCE_FIFO	        BIT(8)
 #define FPWM_CTRL_INTR_FIFO_EMPTY_ENABLE	BIT(9)
 

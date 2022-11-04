@@ -25,11 +25,11 @@
 #include <fsleep.h>
 #include <string.h>
 #include "strto.h"
-#include <generic_timer.h>
-#include "ft_assert.h"
-#include "ft_types.h"
+#include "fgeneric_timer.h"
+#include "fassert.h"
+#include "ftypes.h"
 #include "../src/shell.h"
-#include "parameters.h"
+#include "fparameters.h"
 #include "fwdt.h"
 #include "fwdt_hw.h"
 #include "wdt_example.h"

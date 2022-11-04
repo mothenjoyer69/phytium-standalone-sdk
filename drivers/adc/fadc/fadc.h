@@ -29,19 +29,19 @@ extern "C"
 {
 #endif
 
-#include "ft_types.h"
-#include "ft_debug.h"
-#include "ft_error_code.h"
-#include "kernel.h"
-#include "parameters.h"
+#include "ftypes.h"
+#include "fdebug.h"
+#include "ferror_code.h"
+#include "fkernel.h"
+#include "fparameters.h"
 
-#define FADC_CHANNEL_NUM 8
 
 #define FADC_SUCCESS                FT_SUCCESS  
 #define FADC_ERR_INVAL_PARM         FT_MAKE_ERRCODE(ErrModBsp, ErrBspAdc, 1)
 #define FADC_ERR_NOT_READY          FT_MAKE_ERRCODE(ErrModBsp, ErrBspAdc, 2)
 #define FADC_ERR_TIMEOUT            FT_MAKE_ERRCODE(ErrModBsp, ErrBspAdc, 3)
 #define FADC_ERR_CMD_FAILED         FT_MAKE_ERRCODE(ErrModBsp, ErrBspAdc, 4)
+#define FADC_ERR_NOT_SUPPORT        FT_MAKE_ERRCODE(ErrModBsp, ErrBspAdc, 5)
 
 #define FADC_CTRL_PD_DISABLE    0
 #define FADC_CTRL_PD_ENABLE     1
@@ -95,7 +95,7 @@ typedef struct
 typedef struct
 {
     u32 convert_interval; /* convert interval time */
-    u32 clk_div; /* clock divider */
+    u32 clk_div; /* clock divider, must be even*/
     FAdcConvertMode convert_mode;/*!<  convert mode */
     FAdcChannelMode channel_mode;/*!< channel mode */
 
@@ -104,13 +104,11 @@ typedef struct
 /* adc variable config */
 typedef struct
 {
-    u16 high_threshold[FADC_CHANNEL_NUM]; /*!< Configures the ADC analog high threshold value.
+    u16 high_threshold; /*!< Configures the ADC analog high threshold value.
                                            This parameter must be a 10-bit value. */
-
-    u16 low_threshold[FADC_CHANNEL_NUM];  /*!< Configures the ADC analog low threshold value. 
+    u16 low_threshold;  /*!< Configures the ADC analog low threshold value. 
                                             This parameter must be a 10-bit value. */
-
-} FAdcThresholdConfig; 
+} FAdcThresholdConfig;
 
 
 typedef void (*FAdcIntrEventHandler)(void *param);
@@ -118,8 +116,6 @@ typedef void (*FAdcIntrEventHandler)(void *param);
 typedef struct
 {
     FAdcConfig config;/* adc config */
-    FAdcConvertConfig convert_config; /* adc convert config */
-    FAdcThresholdConfig threshold_config; /* adc channel threshold config */
     u32 is_ready;/* adc init ready flag */
     u16 value[FADC_CHANNEL_NUM];  /* adc value */
     boolean convert_complete[FADC_CHANNEL_NUM]; /*!< Specifies whether the conversion is complete> */
@@ -141,17 +137,18 @@ FError FAdcCfgInitialize(FAdcCtrl *pctrl, const FAdcConfig *input_config_p);
 FError FAdcConvertSet(FAdcCtrl *pctrl, FAdcConvertConfig *convert_config);
 
 /* Set adc channel high_threshold and low_threshold */
-FError FAdcChannelThresholdSet(FAdcCtrl *pctrl, u8 channel, FAdcThresholdConfig *threshold_config);
+FError FAdcChannelThresholdSet(FAdcCtrl *pctrl, FAdcChannel channel, FAdcThresholdConfig *threshold_config);
 
 /* init adc variable configuration */
-FError FAdcVariableConfig(FAdcCtrl *pctrl, u8 channel, FAdcConvertConfig *convert_config, 
-                        FAdcThresholdConfig *threshold_config);
+FError FAdcVariableConfig(FAdcCtrl *pctrl, FAdcConvertConfig *convert_config);
 
 /* enable channel interrupt */
-FError FAdcInterruptEnable(FAdcCtrl *pctrl, u8 channel, FAdcIntrEventType event_type);
+FError FAdcInterruptEnable(FAdcCtrl *pctrl, FAdcChannel channel, FAdcIntrEventType event_type);
 
 /* disable channel interrupt */
-FError FAdcInterruptDisable(FAdcCtrl *pctrl, u8 channel, FAdcIntrEventType event_type);
+FError FAdcInterruptDisable(FAdcCtrl *pctrl, FAdcChannel channel, FAdcIntrEventType event_type);
+
+void FAdcChannelEnable(FAdcCtrl *pctrl, FAdcChannel channel, boolean state);
 
 /* Start adc convert */
 void FAdcConvertStart(FAdcCtrl *pctrl);
@@ -160,13 +157,13 @@ void FAdcConvertStart(FAdcCtrl *pctrl);
 void FAdcConvertStop(FAdcCtrl *pctrl);
 
 /* read adc channel convert result value */
-FError FAdcReadConvertResult(FAdcCtrl *pctrl, u8 channel, u16 *val);
+FError FAdcReadConvertResult(FAdcCtrl *pctrl, FAdcChannel channel, u16 *val);
 
 /* read adc channel convert finish count */
-FError FAdcReadFinishCnt(FAdcCtrl *pctrl, u8 channel, u32 *count);
+FError FAdcReadFinishCnt(FAdcCtrl *pctrl, FAdcChannel channel, u32 *count);
 
 /* read adc channel history limit value, include high limit and low limit */
-FError FAdcReadHisLimit(FAdcCtrl *pctrl, u8 channel, u16 *u_his_limit, u16 *d_his_limit);
+FError FAdcReadHisLimit(FAdcCtrl *pctrl, FAdcChannel channel, u16 *u_his_limit, u16 *d_his_limit);
 
 /* interrupt handler for the driver */
 void FAdcIntrHandler(s32 vector, void *args);

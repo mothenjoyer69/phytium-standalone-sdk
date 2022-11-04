@@ -25,13 +25,13 @@
 #include <string.h>
 #include <stdio.h>
 #include "strto.h"
-#include "generic_timer.h"
+#include "fgeneric_timer.h"
 #include "sdkconfig.h"
 #ifndef SDK_CONFIG_H__
     #warning "Please include sdkconfig.h"
 #endif
-#include "ft_debug.h"
-#include "parameters.h"
+#include "fdebug.h"
+#include "fparameters.h"
 #include "../src/shell.h"
 
 #include "fsdmmc_app.h"
@@ -54,12 +54,6 @@ static boolean sdmmc_ok = FALSE;
 
 static int FSdmmcInit()
 {
-    if (FT_COMPONENT_IS_READY == instance.is_ready)
-    {
-        FSDMMC_WARN("sdmmc host already init\r\n");
-        return 0;
-    }
-
     memset(&instance, 0, sizeof(instance));
 
     sdmmc_host_config(&instance, FSDMMC_HOST_INSTANCE_0);

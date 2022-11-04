@@ -27,8 +27,8 @@
 #include "fpcie.h"
 #include "fpcie_common.h"
 #include "fpcie_hw.h"
-#include "parameters.h"
-#include "ft_debug.h"
+#include "fparameters.h"
+#include "fdebug.h"
 
 
 /***************** Macros (Inline Functions) Definitions *********************/

@@ -21,9 +21,9 @@
  * ----- ------     --------    --------------------------------------
  */
 
-#include "interrupt.h"
-#include "ft_debug.h"
-#include "parameters.h"
+#include "finterrupt.h"
+#include "fdebug.h"
+#include "fparameters.h"
 
 #define FGIC_VALUE_TEST_DEBUG_TAG "FGIC_VALUE_TEST"
 

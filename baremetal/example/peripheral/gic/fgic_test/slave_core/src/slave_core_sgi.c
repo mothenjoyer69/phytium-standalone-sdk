@@ -21,10 +21,10 @@
  * ----- ------     --------    --------------------------------------
  */
 
-#include "ft_types.h"
-#include "interrupt.h"
+#include "ftypes.h"
+#include "finterrupt.h"
 #include "share_resource.h"
-#include "cache.h"
+#include "fcache.h"
 #include "stdio.h"
 
 

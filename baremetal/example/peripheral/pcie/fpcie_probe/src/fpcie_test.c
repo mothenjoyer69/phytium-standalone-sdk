@@ -60,7 +60,7 @@ int CmdGetDataSize(char* arg, int default_size)
 	/* Check for a size specification .b, .w or .l.
 	 */
 	int len = strlen(arg);
-	if (len > 2 && arg[len-2] == '.') {
+	if ((len >= 2) && (arg[len-2] == '.')) {
 		switch (arg[len-1]) {
 		case 'b':
 			return 1;
@@ -90,6 +90,10 @@ static int FPcieCfgDisplay(FPcie *instance_p, u32 bdf, u32 addr,
 	u32 i, nbytes, linebytes;
 	int byte_size;
 
+	u8 b;
+	u16 w;
+	u32 l;
+
 	byte_size = FPcieByteSize(size);
 	if (length == 0)
 		length = 0x40 / byte_size; /* Standard PCI config space */
@@ -98,21 +102,24 @@ static int FPcieCfgDisplay(FPcie *instance_p, u32 bdf, u32 addr,
 	 * once, and all accesses are with the specified bus width.
 	 */
 	nbytes = length * byte_size;
-	do {
+	do
+	{
 		printf("%08lx:", addr);
 		linebytes = (nbytes > DISP_LINE_LEN) ? DISP_LINE_LEN : nbytes;
 		for (i = 0; i < linebytes; i += byte_size) {
 			u32 val;
 
 			if(size == PCI_SIZE_8){
-				FPcieEcamReadConfig8bit(instance_p->config.ecam, bdf, addr, (u8*)&val);
+				FPcieEcamReadConfig8bit(instance_p->config.ecam, bdf, addr, &b);
+				printf(" %02lx", b);
 			}else if(size == PCI_SIZE_16){
-				FPcieEcamReadConfig16bit(instance_p->config.ecam, bdf, addr, (u16*)&val);
+				FPcieEcamReadConfig16bit(instance_p->config.ecam, bdf, addr, &w);
+				printf(" %04lx", w);
 			}else if(size == PCI_SIZE_32){
-				FPcieEcamReadConfig32bit(instance_p->config.ecam, bdf, addr, &val);
+				FPcieEcamReadConfig32bit(instance_p->config.ecam, bdf, addr, &l);
+				printf(" %08lx", l);
 			}
 			
-			printf(" %0*lx", FPcieFieldWidth(size), val);
 			addr += byte_size;
 		}
 		printf("\n");
@@ -144,7 +151,6 @@ void FPcieShowRegs(FPcie *instance_p, u32 bdf, struct FPcieRegInfo *regs)
 			printf("read size failed\n");
 			return;
 		}
-		//fsleep_millisec(100);
 
 		printf("  %s =%*s%#.*lx\n", regs->name,
 		       (int)(28 - strlen(regs->name)), "",
@@ -449,12 +455,12 @@ static void FPcieUsage()
     printf("        -- Enumerate PCI buses\r\n");
 	printf("    pcie header b.d.f\r\n");
     printf("        -- show header of PCI device 'bus.device.function'\r\n");
-	printf("    pcie capablility b.d.f\r\n");
+	printf("    pcie capability b.d.f\r\n");
 	printf("        -- show capability of PCI device 'bus.device.function\r\n");
-	printf("    pcie display[.b, .w, .l] b.d.f [address] [count]\r\n");
-	printf("        -- display PCI configuration space (CFG)\r\n");
-	printf("    pcie write[.b, .w, .l] b.d.f address value\r\n");
-	printf("        - write to CFG address\r\n");
+	printf("    pcie display [.b, .w, .l] b.d.f [address] [count]\r\n");
+	printf("        -- display PCI configuration space\r\n");
+	printf("    pcie write [.b, .w, .l] b.d.f address value\r\n");
+	printf("        -- write to CFG address\r\n");
   
 }
 
@@ -482,12 +488,13 @@ static int FPcieCmdEntry(int argc, char *argv[])
 		case 'd':		/* display */
 		case 'w':		/* write */
 			/* Check for a size specification. */
-			cmd_size = CmdGetDataSize(argv[1], 4);
+			cmd_size = CmdGetDataSize(argv[2], 4);
 			size = (cmd_size == 4) ? PCI_SIZE_32 : cmd_size - 1;
-			if (argc > 3)
-				addr = simple_strtoul(argv[3], NULL, 16);
 			if (argc > 4)
-				value = simple_strtoul(argv[4], NULL, 16);
+				addr = simple_strtoul(argv[4], NULL, 16);
+			if (argc > 5)
+				value = simple_strtoul(argv[5], NULL, 16);
+			break;
 		case 'h':
 		case 'c':		/* capability scan */
 			if(pcie_obj.is_scaned == 0)		//display,write,header指令都必须在pcie probe之后执行
@@ -521,22 +528,25 @@ static int FPcieCmdEntry(int argc, char *argv[])
 		FPcieHeaderShow(&pcie_obj, bdf);
 	}else if(!strcmp(argv[1], "display"))
 	{
-		if(argc < 3)
+		if(argc < 6)
 		{
 			FPcieUsage();
 			return -1;
 		}
 		
-		// pcie display[.b, .w, .l] b.d.f [address] [count]
-		bdf = GetPciDev(argv[2]);
+		bdf = GetPciDev(argv[3]);
 		printf("bdf = %x.%x.%x\n", FPCIE_BUS(bdf), FPCIE_DEV(bdf), FPCIE_FUNC(bdf));
 		
 		return FPcieCfgDisplay(&pcie_obj, bdf, addr, size, value);
 	}else if(!strcmp(argv[1], "write"))
 	{
-		if (argc < 5)
-			goto usage;
-		
+		if(argc < 6)
+		{
+			FPcieUsage();
+			return -1;
+		}
+		bdf = GetPciDev(argv[3]);
+		printf("bdf = %x.%x.%x\n", FPCIE_BUS(bdf), FPCIE_DEV(bdf), FPCIE_FUNC(bdf));
 		if(size == PCI_SIZE_8){
 			FPcieEcamWriteConfig8bit(pcie_obj.config.ecam, bdf, addr, value);
 		}else if(size == PCI_SIZE_16){
@@ -545,7 +555,7 @@ static int FPcieCmdEntry(int argc, char *argv[])
 			FPcieEcamWriteConfig32bit(pcie_obj.config.ecam, bdf, addr, value);
 		}
 	}
-	else if(!strcmp(argv[1], "capablility"))
+	else if(!strcmp(argv[1], "capability"))
 	{
 		FPcieScanAllCapability(&pcie_obj, bdf, PCIE_CAP, (struct FPcieCapabilityInfo *)&capability_list);
 		FPcieScanAllCapability(&pcie_obj, bdf, PCIE_ECAP, (struct FPcieCapabilityInfo *)&extend_capability_list);

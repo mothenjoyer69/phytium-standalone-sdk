@@ -34,10 +34,10 @@ extern "C"
 #endif
 /***************************** Include Files *********************************/
 
-#include "parameters.h"
-#include "kernel.h"
-#include "ft_io.h"
-#include "ft_types.h"
+#include "fparameters.h"
+#include "fkernel.h"
+#include "fio.h"
+#include "ftypes.h"
 
 /************************** Constant Definitions *****************************/
 /** @name Register Map
@@ -574,12 +574,6 @@ FError FSpimSetSpeed(uintptr base_addr, u32 speed);
 
 /* 设置SPI传输模式 */
 void FSpimSetTransMode(uintptr base_addr, u32 trans_mode);
-
-/* 等待TX Fifo不为空 */
-FError FSpimWaitTxFifoNotEmpty(uintptr base_addr);
-
-/* 等待RX Fifo空 */
-FError FSpimWaitRxFifoEmpty(uintptr base_addr);
 
 /* 设置串行时钟相位 */
 void FSpimSetCpha(uintptr base_addr, u32 cpha_mode);

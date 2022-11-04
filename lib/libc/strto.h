@@ -29,7 +29,7 @@ extern "C"
 {
 #endif
 
-#include "ft_types.h"
+#include "ftypes.h"
 
 /**
  * strict_strtoul - convert a string to an unsigned long strictly

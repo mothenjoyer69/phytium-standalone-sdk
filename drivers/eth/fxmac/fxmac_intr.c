@@ -23,7 +23,7 @@
 
 #include "fxmac.h"
 #include "fxmac_hw.h"
-#include "ft_assert.h"
+#include "fassert.h"
 
 /************************** Constant Definitions *****************************/
 

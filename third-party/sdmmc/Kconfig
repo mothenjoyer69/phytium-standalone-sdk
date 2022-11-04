@@ -4,13 +4,8 @@ menu "SDMMC Configuration"
         help
             Select MMC/SD Driver
 
-        config SDMMC_CMD_FSDMMC_POLL        
-            bool "FSdmmc(poll)"
-            select USE_SDMMC
-            select ENABLE_FSDMMC
-
-        config SDMMC_CMD_FSDMMC_IRQ        
-            bool "FSdmmc(irq)"
+        config SDMMC_CMD_FSDMMC        
+            bool "FSdmmc"
             select USE_SDMMC
             select ENABLE_FSDMMC
 

@@ -6,3 +6,4 @@ menu "Hardware Mio Configuration"
 
         default n
 endmenu
+

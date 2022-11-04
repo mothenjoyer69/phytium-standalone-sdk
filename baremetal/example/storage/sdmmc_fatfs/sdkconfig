@@ -2,7 +2,7 @@
 #
 # Project Configuration
 #
-CONFIG_TARGET_NAME="ft2004_baremetal_a32"
+CONFIG_TARGET_NAME="ft2004_baremetal_a64"
 # end of Project Configuration
 
 #
@@ -145,8 +145,7 @@ CONFIG_USE_SDMMC_CMD=y
 #
 # SDMMC Configuration
 #
-CONFIG_SDMMC_CMD_FSDMMC_POLL=y
-# CONFIG_SDMMC_CMD_FSDMMC_IRQ is not set
+CONFIG_SDMMC_CMD_FSDMMC=y
 # CONFIG_SDMMC_CMD_FSDIO is not set
 # end of SDMMC Configuration
 

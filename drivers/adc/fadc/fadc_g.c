@@ -20,7 +20,7 @@
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
-#include "parameters.h"
+#include "fparameters.h"
 #include "fadc.h"
 
 /* default configs of wdt ctrl */

@@ -30,8 +30,8 @@ extern "C"
 {
 #endif
 
-#include "kernel.h"
-#include "ft_io.h"
+#include "fkernel.h"
+#include "fio.h"
 
 /* Watchdog register definitions */
 

@@ -6,8 +6,8 @@
 
 - 本例程实现了通过QSPI驱动和SFUD SPI通用协议框架，实现了Nor Flash的读写功能
 - 本例程在FT2000-4/D2000/E2000D开发板上完成测试，开发板需要带有QSPI Flash插槽
-- 例程中FT2000-4/D2000使用的Nor Flash介质型号是GD25Q256，容量为32MB;
-- 例程中E2000D使用的Nor Flash介质型号是GD25Q128，容量为16MB;
+- 例程中FT2000-4/D2000使用的Nor Flash介质型号是GD25;
+- 例程中E2000D使用的Nor Flash介质型号是GD25或者BOYA;
 
 ## 2. 如何使用例程
 
@@ -22,7 +22,7 @@
 #### 2.1.2 硬件需求
 
 - FT2000-4/D2000/E2000D开发板
-- GD25Q256 Nor Flash芯片
+- GD25或者BOYA Nor Flash芯片
 
 ### 2.2 SDK配置方法
 
@@ -48,19 +48,20 @@
 - CONFIG_SFUD_QSPI_READ_MODE_DUAL_READ, SFUD框架下运行双线读
 - CONFIG_SFUD_QSPI_READ_MODE_QUAD_READ, SFUD框架下运行四线读
 
-- 本例子已经提供好具体的编译指令，以下进行介绍：
-    1. make 将目录下的工程进行编译
-    2. make clean  将目录下的工程进行清理
-    3. make boot   将目录下的工程进行编译，并将生成的elf 复制到目标地址
-    4. make load_d2000_aarch64  将预设64bit d2000 下的配置加载至工程中
-    5. make load_d2000_aarch32  将预设32bit d2000 下的配置加载至工程中
-    6. make load_ft2004_aarch64  将预设64bit ft2004 下的配置加载至工程中
-    7. make load_ft2004_aarch32  将预设32bit ft2004 下的配置加载至工程中
-    8. make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
-    9. make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
-    10. make menuconfig   配置目录下的参数变量
-    11. make build_all    编译目录下的项目工程
-    12. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
+本例子已经提供好具体的编译指令，以下进行介绍:
+- make 将目录下的工程进行编译
+- make clean  将目录下的工程进行清理
+- make boot   将目录下的工程进行编译，并将生成的elf 复制到目标地址
+- make load_d2000_aarch64  将预设64bit d2000 下的配置加载至工程中
+- make load_d2000_aarch32  将预设32bit d2000 下的配置加载至工程中
+- make load_ft2004_aarch64  将预设64bit ft2004 下的配置加载至工程中
+- make load_ft2004_aarch32  将预设32bit ft2004 下的配置加载至工程中
+- make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
+- make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
+- make load_e2000q_aarch64  将预设64bit e2000q 下的配置加载至工程中
+- make load_e2000q_aarch32  将预设32bit e2000q 下的配置加载至工程中
+- make menuconfig   配置目录下的参数变量
+- make backup_kconfig 将目录下的sdkconfig 备份到./configs下
 
 - 具体使用方法为：
     - 在当前目录下
@@ -113,20 +114,29 @@ $ sf probe
 
 ### 2.5 Write and Read
 
-- 从0x700000位置写一列字符串，然后读取
+- 从0x360000位置写一列字符串，然后读取
 ```
-$ sf write 0x700000 "123456789"
-$ sf read 0x700000 0x10
+$ sf write 0x360000 "123456789"
+$ sf read 0x360000 0x10
 ```
 
 ![读写](./fig/write_and_read.png)
+
+### 2.6 Auto test
+
+- 初始化sfud和qspi，从指定位置写数据，然后读取，比较数据是否一致
+```
+$ sf auto
+```
+
+![读写](./fig/auto.png)
 
 
 ## 3. 如何解决问题
 
 ><font size="1">主要记录使用例程中可能会遇到的问题，给出相应的解决方案</font><br />
 
-- 若出现读写异常，需确认menuconfig中是否选择了正确的Norflash型号；
+- 若出现Flash Detect异常，需确认FQSPI_FLASH_INFO_TABLE中是否添加了正确的Norflash型号；
 
 - 由于开发板上的QSPI接口的NorFlash用于固件启动，因此不建议在不了解固件大小的情况下，使用sf erase擦除固件数据；
 严禁使用sf bench擦除全flash，这将导致固件无法正常启动。
@@ -138,5 +148,5 @@ $ sf read 0x700000 0x10
 ><font size="1">记录例程的重大修改记录，标明修改发生的版本号 </font><br />
 
 v0.1.1 2021-11-23 合入例程
-
+v0.4.0 2022-11-3  增加e2000描述
 

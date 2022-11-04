@@ -23,7 +23,7 @@
 
 
 #include "fnand.h"
-#include "parameters.h"
+#include "fparameters.h"
 
 extern FNandConfig FNandConfigTable[FNAND_NUM] ;
 

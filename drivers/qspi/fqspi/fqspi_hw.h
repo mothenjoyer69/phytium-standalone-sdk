@@ -30,8 +30,8 @@ extern "C"
 {
 #endif
 
-#include "ft_io.h"
-#include "kernel.h"
+#include "fio.h"
+#include "fkernel.h"
 
 /* register definition */
 #define FQSPI_REG_CAP_OFFSET            (0x00) /* Flash capacity setting register */
@@ -62,7 +62,7 @@ extern "C"
 #define FQSPI_RD_CFG_LATENCY(data)      ((data) << 18)   /* rd_latency region*/
 #define FQSPI_RD_CFG_MODE_BYTE(data)    ((data) << 17) /* mode byte region*/
 #define FQSPI_RD_CFG_CMD_SIGN(data)     ((data) << 9)   /* cmd_sign region*/
-#define FQSPI_RD_CFG_DUMMY(data)        ((data) << 4)      /* dummy region*/
+#define FQSPI_RD_CFG_DUMMY(data)        ((data-1) << 4)      /* dummy region*/
 #define FQSPI_RD_CFG_D_BUFFER(data)     ((data) << 3)   /* d_buffer region*/
 #define FQSPI_RD_CFG_SCK_SEL(data)      ((data) << 0)    /* rd_sck_sel region*/
 
@@ -95,7 +95,7 @@ extern "C"
 #define FQSPI_CMD_PORT_LATENCY(data)    ((data) << 14)
 #define FQSPI_CMD_PORT_DATA_TRANS(data) ((data) << 13)
 #define FQSPI_CMD_PORT_ADDR_SEL(data)   ((data) << 12)
-#define FQSPI_CMD_PORT_DUMMY(data)      ((data) << 7)
+#define FQSPI_CMD_PORT_DUMMY(data)      ((data-1) << 7)
 #define FQSPI_CMD_PORT_P_BUFFER(data)   ((data) << 6)
 #define FQSPI_CMD_PORT_RW_NUM(data)     ((data) << 3)
 #define FQSPI_CMD_PORT_CLK_SEL(data)    ((data) << 0)

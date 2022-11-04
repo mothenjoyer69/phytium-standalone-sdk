@@ -15,14 +15,11 @@ menu "SFUD Configuration"
         help
             Select Transfer Mode as Poll or Intrrupt
 
-        config SFUD_TRANS_MODE_POLL_BYTE
-            bool "Poll (Trans by Byte)"
-
         config SFUD_TRANS_MODE_POLL_FIFO
-            bool "Poll (Trans by Fifo)"
+            bool "Poll"
 
         config SFUD_TRANS_MODE_INTRRUPT
-            bool "Intrrupt (Trans by Fifo)"
+            bool "Intrrupt"
 
     endchoice #SFUD_TRANS_MODE
     endif
@@ -31,7 +28,7 @@ menu "SFUD Configuration"
             bool
             prompt "Use FQSPI"        
             select USE_QSPI
-            select USE_NOR_QSPI
+            select USE_FQSPI
             default n
     if SFUD_CTRL_FQSPI
     choice SFUD_QSPI_READ_MODE

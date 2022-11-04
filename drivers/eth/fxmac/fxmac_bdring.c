@@ -25,11 +25,11 @@
 #include "fxmac.h"
 #include "fxmac_bdring.h"
 #include "fxmac_bd.h"
-#include "ft_types.h"
+#include "ftypes.h"
 #include "fxmac.h"
 #include "string.h"
-#include "f_printk.h"
-#include "ft_debug.h"
+#include "fprintk.h"
+#include "fdebug.h"
 
 static void FXmacBdSetRxWrap(uintptr bdptr);
 static void FXmacBdSetTxWrap(uintptr bdptr);

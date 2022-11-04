@@ -2,7 +2,7 @@
 #
 # Project Configuration
 #
-CONFIG_TARGET_NAME="ft2004_baremetal_a32"
+CONFIG_TARGET_NAME="d2000_baremetal_a32"
 # end of Project Configuration
 
 #

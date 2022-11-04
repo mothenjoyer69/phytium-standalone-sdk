@@ -30,7 +30,7 @@ extern "C"
 #endif
 /***************************** Include Files *********************************/
 
-#include "ft_types.h"
+#include "ftypes.h"
 #include "ftimer_tacho.h"
 /************************** Constant Definitions *****************************/
 
@@ -56,9 +56,10 @@ typedef struct
     boolean work_mode;      /*tacho or capture*/
     boolean bits32;         /*otherwise 64 bit*/
     boolean restart_mode;    /*otherwise free-run*/
+    u32     plus_num;  /* plus_num of period to calculate rpm */
 	u8      edge_mode;      /* rising falling or double edge*/
 	u8      jitter_level;       /* anti_jitter_number 0~3 */
-    u32     plus_num;  /* plus_num of period to calculate rpm */
+    u8      captue_cnt;     /* capture mode,set the number of pulses to trigger interrupt */
 } TachoTestConfigs;
 /************************** Variable Definitions *****************************/
 
@@ -67,11 +68,11 @@ typedef struct
 /************************** Function Prototypes ******************************/
 /* Timer API */
 FError FTimerFunctionInit(u8 id,boolean time_mode,u64 times);
-FError FFTimerStartTest(u64 times, boolean ForceLoad);
+FError FTimerStartTest(u64 times, boolean ForceLoad);
 void TimerEnableIntr(FTimerTachoCtrl *instance_p);
 void TimerDisableIntr(FTimerTachoCtrl *instance_p);
-void FFTimerStopTest(void);
-void FFTimerDeInitTest(void);
+void FTimerStopTest(void);
+void FTimerDeInitTest(void);
 void FTimerDebug(void);
 
 /* Tacho API */

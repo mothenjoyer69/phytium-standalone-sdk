@@ -31,11 +31,11 @@ extern "C"
 {
 #endif
 /***************************** Include Files *********************************/
-#include "parameters.h"
-#include "ft_io.h"
-#include "ft_types.h"
-#include "ft_assert.h"
-#include "kernel.h"
+#include "fparameters.h"
+#include "fio.h"
+#include "ftypes.h"
+#include "fassert.h"
+#include "fkernel.h"
 
 /************************** Constant Definitions *****************************/
 

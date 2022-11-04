@@ -29,7 +29,7 @@ extern "C"
 {
 #endif
 
-#include "ft_types.h"
+#include "ftypes.h"
 
 /* The word "FYM" is stand for "YModem". */
 

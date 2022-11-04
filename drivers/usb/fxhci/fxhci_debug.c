@@ -23,7 +23,7 @@
  */
 
 #include <inttypes.h>
-#include "ft_debug.h"
+#include "fdebug.h"
 #include "fxhci_private.h"
 
 #define FUSB_DEBUG_TAG "FXHCI_DEBUG"

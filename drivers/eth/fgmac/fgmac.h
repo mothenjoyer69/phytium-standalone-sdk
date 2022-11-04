@@ -32,10 +32,10 @@ extern "C"
 
 /***************************** Include Files *********************************/
 
-#include "ft_types.h"
-#include "ft_assert.h"
-#include "ft_error_code.h"
-#include "kernel.h"
+#include "ftypes.h"
+#include "fassert.h"
+#include "ferror_code.h"
+#include "fkernel.h"
 
 #define FGMAC_PHY_MAX_NUM                         32U
 
@@ -196,6 +196,7 @@ typedef struct
     u32 phy_valid_mask;     /* phy valid addr sequence mask */
     u32 phy_speed;
     u32 phy_addr;            /* phy max valid addr, or the unique value */
+    u16 phy_id1;            /*phy tag,only value to identify phy*/
 } FGmac; /* FGMAC 驱动控制数据 */
 
 /************************** Variable Definitions *****************************/

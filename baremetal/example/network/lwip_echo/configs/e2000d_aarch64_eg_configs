@@ -199,8 +199,9 @@ CONFIG_LWIP_IPV4_TEST=y
 #
 #  E2000 board Configuration
 #
-CONFIG_BOARD_TYPE_B=y
+# CONFIG_BOARD_TYPE_B is not set
 # CONFIG_BOARD_TYPE_C is not set
 # CONFIG_BOARD_TYPE_A is not set
+CONFIG_BOARD_TYPE_DEMO=y
 # end of  E2000 board Configuration
 # end of Project Configuration

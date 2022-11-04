@@ -8,7 +8,7 @@
 /*-----------------------------------------------------------------------*/
 
 #include <string.h>
-#include "ft_debug.h"
+#include "fdebug.h"
 #include "diskio.h"		/* FatFs lower layer API */
 
 /* Definitions of physical drive number for each drive */

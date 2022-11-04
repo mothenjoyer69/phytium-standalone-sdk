@@ -25,7 +25,7 @@
  * 1.2   wangxiaodong  2022.3.27   re-construct
  */
 
-#include "parameters.h"
+#include "fparameters.h"
 #include "fqspi.h"
 #include "sdkconfig.h"
 
@@ -34,17 +34,7 @@ FQspiConfig FQspiConfigTbl[FQSPI_INSTANCE_NUM] = {
      .instance_id = FQSPI_INSTANCE_0,
      .base_addr = FQSPI_BASEADDR,
      .mem_start = FQSPI_MEM_START_ADDR,
-
-     #if defined(CONFIG_USE_S25FS256) || defined(CONFIG_USE_GD25Q256)
-     .capacity = FQSPI_FLASH_CAP_32MB,/* S25FS or GD25Q256 */
-     #elif defined(CONFIG_USE_GD25Q128)
-     .capacity = FQSPI_FLASH_CAP_16MB,/* GD25Q128 */
-     #elif defined(CONFIG_USE_GD25Q64)
-     .capacity = FQSPI_FLASH_CAP_8MB,/* GD25Q64 */
-     #elif defined(CONFIG_USE_GD25Q32)
-     .capacity = FQSPI_FLASH_CAP_4MB,/* GD25Q32 */
-     #endif
-     
+     .capacity = 0,
      .dev_num = 0,
      .channel = 0,
     }

@@ -29,7 +29,7 @@ extern "C"
 {
 #endif
 
-#include "ft_error_code.h"
+#include "ferror_code.h"
 #include "eth_ieee_reg.h"
 
 #define FETH_PHY_ERR_READ FT_MAKE_ERRCODE(ErrModBsp, ErrEthPhy, 0x1u)

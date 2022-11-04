@@ -29,7 +29,7 @@ extern "C"
 {
 #endif
 
-#include "ft_types.h"
+#include "ftypes.h"
 #include "fi2c.h"
 #include "sdkconfig.h"
 #if defined(CONFIG_TARGET_E2000)

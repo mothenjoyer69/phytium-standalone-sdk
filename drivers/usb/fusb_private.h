@@ -26,14 +26,14 @@
 
 /***************************** Include Files *********************************/
 #ifdef __aarch64__
-#include "aarch64.h"
+#include "faarch64.h"
 #else
-#include "cp15.h"
+#include "fcp15.h"
 #endif
 
-#include "kernel.h"
-#include "ft_io.h"
-#include "ft_assert.h"
+#include "fkernel.h"
+#include "fio.h"
+#include "fassert.h"
 #include "fusb.h"
 
 /************************** Constant Definitions *****************************/

@@ -24,8 +24,8 @@
 
 
 /***************************** Include Files *********************************/
-#include "ft_debug.h"
-#include "parameters.h"
+#include "fdebug.h"
+#include "fparameters.h"
 
 #include "fgpio_hw.h"
 #include "fgpio.h"
@@ -121,6 +121,7 @@ void FGpioSetInterruptMask(FGpioPin *const pin, boolean enable)
 
     FGpioWriteReg32(base_addr, FGPIO_INTMASK_OFFSET, mask_bits);
     FGpioWriteReg32(base_addr, FGPIO_INTEN_OFFSET, enable_bits);
+
     return;
 }
 

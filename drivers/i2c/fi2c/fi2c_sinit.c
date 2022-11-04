@@ -28,8 +28,8 @@
 
 /***************************** Include Files *********************************/
 
-#include "ft_types.h"
-#include "parameters.h"
+#include "ftypes.h"
+#include "fparameters.h"
 #include "fi2c.h"
 #include "sdkconfig.h"
 /************************** Constant Definitions *****************************/

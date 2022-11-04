@@ -29,12 +29,12 @@ extern "C"
 #endif
 
 
-#include "ft_types.h"
-#include "ft_assert.h"
+#include "ftypes.h"
+#include "fassert.h"
 #include "fnand_dma.h"
 #include "fnand_timing.h"
-#include "parameters.h"
-#include "kernel.h"
+#include "fparameters.h"
+#include "fkernel.h"
 
 #define FNAND_ERR_OPERATION FT_CODE_ERR(ErrModBsp, ErrNand, 0x1u)
 #define FNAND_ERR_INVAILD_PARAMETER FT_CODE_ERR(ErrModBsp, ErrNand, 0x2u)

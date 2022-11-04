@@ -26,8 +26,8 @@
 /***************************** Include Files *********************************/
 #include <string.h>
 
-#include "ft_debug.h"
-#include "ft_assert.h"
+#include "fdebug.h"
+#include "fassert.h"
 
 #include "fgdma_hw.h"
 #include "fgdma.h"

@@ -3,6 +3,10 @@
 # Project Configuration
 #
 CONFIG_TARGET_NAME="e2000d_baremetal_a32"
+# CONFIG_BOARD_TYPE_B is not set
+# CONFIG_BOARD_TYPE_C is not set
+# CONFIG_BOARD_TYPE_A is not set
+CONFIG_BOARD_TYPE_DEMO=y
 # end of Project Configuration
 
 #

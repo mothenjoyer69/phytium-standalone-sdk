@@ -22,8 +22,8 @@
  */
 
 #include <stdio.h>
-#include "ft_error_code.h"
-#include "ft_debug.h"
+#include "ferror_code.h"
+#include "fdebug.h"
 #include "shell_port.h"
 
 

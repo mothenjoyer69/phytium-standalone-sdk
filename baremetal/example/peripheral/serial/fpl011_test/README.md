@@ -34,9 +34,13 @@
     5. make load_d2000_aarch32  将预设32bit d2000 下的配置加载至工程中
     6. make load_ft2004_aarch64  将预设64bit ft2004 下的配置加载至工程中
     7. make load_ft2004_aarch32  将预设32bit ft2004 下的配置加载至工程中
-    8. make menuconfig   配置目录下的参数变量
-    9. make build_all    编译目录下的项目工程
-    10. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
+    8. make load_e2000q_aarch64  将预设64bit e2000q 下的配置加载至工程中
+    9. make load_e2000q_aarch32  将预设32bit e2000q 下的配置加载至工程中
+    10. make load_e2000d_aarch64  将预设64bit e2000s 下的配置加载至工程中
+    11. make load_e2000d_aarch32  将预设32bit e2000s 下的配置加载至工程中
+    12. make menuconfig   配置目录下的参数变量
+    13. make build_all    编译目录下的项目工程
+    14. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
 
 - 具体使用方法为：
     - 在当前目录下
@@ -50,7 +54,7 @@
 #### 编译操作步骤
 
 - 在host侧完成配置
->配置成FT2004，对于其它平台，使用对于的默认配置，如D2000 `make load_d2000_aarch32`
+>配置成FT2004，对于其它平台，使用对应的默认配置，如D2000 `make load_d2000_aarch32`
 ```
 $ make load_ft2004_aarch32 
 ```

@@ -131,7 +131,6 @@
 /* SFUD Configuration */
 
 #define CONFIG_SFUD_CTRL_FSPIM
-/* CONFIG_SFUD_TRANS_MODE_POLL_BYTE is not set */
 /* CONFIG_SFUD_TRANS_MODE_POLL_FIFO is not set */
 #define CONFIG_SFUD_TRANS_MODE_INTRRUPT
 /* CONFIG_SFUD_CTRL_FQSPI is not set */

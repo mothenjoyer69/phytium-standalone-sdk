@@ -10,3 +10,4 @@ choice FXMAC_PHY_TYPE
         bool "YT"
 
 endchoice # FXMAC_PHY_TYPE
+

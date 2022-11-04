@@ -31,10 +31,10 @@ extern "C"
 
 /***************************** Include Files *********************************/
 #if !defined(__ASSEMBLER__)
-#include "ft_types.h"
+#include "ftypes.h"
 #endif
 
-#include "parameters.h"
+#include "fparameters.h"
 /************************** Constant Definitions *****************************/
 
 /**************************** Type Definitions *******************************/

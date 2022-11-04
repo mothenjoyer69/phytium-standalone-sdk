@@ -43,10 +43,10 @@ extern "C"
 
 /***************************** Include Files *********************************/
 
-#include "ft_types.h"
-#include "ft_assert.h"
+#include "ftypes.h"
+#include "fassert.h"
 #include "fpcie_dma.h"
-#include "parameters.h"
+#include "fparameters.h"
 
 #ifdef __aarch64__
 #define CONFIG_SYS_PCI_64BIT	1

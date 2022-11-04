@@ -6,28 +6,12 @@
 mainmenu "Phytium Baremetal Configuration"
 
 menu "Project Configuration"
-	menu " Baremetal Configuration"
-		config TARGET_NAME
-			string "Build Target Name"
-			default "eth test"
-			help
-				Build Target name for the demo
-	endmenu
-	
-
-	menu "Baremetal config"
-		choice
-		prompt "choice PCIE Host modle"
-		default PCIE_DEMO_POLL
-		config PCIE_DEMO_POLL
-			bool "pcie host use poll"
-
-		config PCIE_DEMO_IRQ
-			bool "pcie host use irq"
-
-		endchoice
-	endmenu 
-
+	config TARGET_NAME
+		string "Build Target Name"
+		default "baremetal"
+		help
+			Build Target name for the demo
+				
 endmenu
 
 source "$(STANDALONE_SDK_ROOT)/Kconfig"

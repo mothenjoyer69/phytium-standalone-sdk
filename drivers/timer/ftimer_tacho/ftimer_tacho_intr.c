@@ -22,10 +22,10 @@
  */
 
 /***************************** Include Files *********************************/
-#include "ft_assert.h"
+#include "fassert.h"
 #include "ftimer_tacho.h"
 #include "ftimer_tacho_hw.h"
-#include "interrupt.h"
+#include "finterrupt.h"
 
 /************************** Constant Definitions *****************************/
 

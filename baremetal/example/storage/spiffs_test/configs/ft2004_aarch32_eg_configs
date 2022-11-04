@@ -119,7 +119,7 @@ CONFIG_GCC_OPTIMIZE_LEVEL=0
 # CONFIG_USE_KLIN_SYS is not set
 # end of Cross-Compiler Setting
 
-# CONFIG_OUTPUT_BINARY is not set
+CONFIG_OUTPUT_BINARY=y
 # end of Compiler Options
 # end of Building Option
 
@@ -153,7 +153,6 @@ CONFIG_USE_SFUD=y
 # SFUD Configuration
 #
 CONFIG_SFUD_CTRL_FSPIM=y
-# CONFIG_SFUD_TRANS_MODE_POLL_BYTE is not set
 CONFIG_SFUD_TRANS_MODE_POLL_FIFO=y
 # CONFIG_SFUD_TRANS_MODE_INTRRUPT is not set
 # CONFIG_SFUD_CTRL_FQSPI is not set

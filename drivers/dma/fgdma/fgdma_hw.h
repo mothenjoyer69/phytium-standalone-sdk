@@ -32,9 +32,9 @@ extern "C"
 #endif
 /***************************** Include Files *********************************/
 
-#include "parameters.h"
-#include "ft_io.h"
-#include "kernel.h"
+#include "fparameters.h"
+#include "fio.h"
+#include "fkernel.h"
 
 /************************** Constant Definitions *****************************/
 

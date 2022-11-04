@@ -27,21 +27,21 @@
 #include "lwip/inet_chksum.h"
 #include "ethernetif.h"
 
-#include "ft_types.h"
+#include "ftypes.h"
 #include "fxmac.h"
-#include "parameters.h"
+#include "fparameters.h"
 #include "lwip_port.h"
-#include "interrupt.h"
+#include "finterrupt.h"
 #include "fxmac_bd.h"
 
-#include "cache.h"
+#include "fcache.h"
 #ifdef __aarch64__
-#include "aarch64.h"
+#include "faarch64.h"
 #else
-#include "cp15.h"
+#include "fcp15.h"
 #endif
 
-#include "ft_debug.h"
+#include "fdebug.h"
 
 
 #define FXMAC_DMA_DEBUG_TAG "FXMAC_DMA"
@@ -432,7 +432,7 @@ void FXmacRecvHandler(void *arg)
 			/* store it in the receive queue,
 			 * where it'll be processed by a different handler
 			 */
-			if (FXmacPqEnqueue(ethernetif_p->recv_q, (void*)p) < 0) 
+			if (FXmacPqEnqueue(&ethernetif_p->recv_q, (uintptr)p) < 0) 
 			{
 #if LINK_STATS
 				lwip_stats.link.memerr++;

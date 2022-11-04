@@ -32,7 +32,7 @@ extern "C"
 
 /***************************** Include Files *********************************/
 
-#include "ft_types.h"
+#include "ftypes.h"
 
 /************************** Constant Definitions *****************************/
 typedef enum 

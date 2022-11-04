@@ -15,7 +15,7 @@
 #include <metal/sys.h>
 #include "platform_info.h"
 #include "stdio.h"
-#include "cache.h"
+#include "fcache.h"
 
 static void system_metal_logger(enum metal_log_level level,
 				const char *format, ...)

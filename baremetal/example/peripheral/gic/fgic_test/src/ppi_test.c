@@ -21,10 +21,10 @@
  * ----- ------     --------    --------------------------------------
  */
 
-#include "generic_timer.h"
-#include "parameters.h"
-#include "interrupt.h"
-#include "ft_debug.h"
+#include "fgeneric_timer.h"
+#include "fparameters.h"
+#include "finterrupt.h"
+#include "fdebug.h"
 
 #define FGIC_PPI_TEST_DEBUG_TAG "FGIC_PPI_TEST"
 

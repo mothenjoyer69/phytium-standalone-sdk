@@ -21,7 +21,7 @@
  * ----- ------     --------    --------------------------------------
  */
 
-#include "parameters.h"
+#include "fparameters.h"
 #include "fqspi_sfud_core.h"
 #include "fqspi_flash.h"
 #include "sdkconfig.h"
@@ -219,17 +219,28 @@ sfud_err FQspiProbe(sfud_flash *flash)
         {
             return SFUD_ERR_NOT_FOUND;
         }
-        FQspiConfig config_p= *FQspiLookupConfig(0);
+        FQspiConfig config_p= *FQspiLookupConfig(FQSPI_INSTANCE_0);
         
-        if (FQSPI_SUCCESS != FQspiCfgInitialize(&fqspi[0].qspi, &config_p))
+        if (FQSPI_SUCCESS != FQspiCfgInitialize(&fqspi[FQSPI_INSTANCE_0].qspi, &config_p))
         {
-            SFUD_DEBUG("init qspi failed");
+            SFUD_ERROR("init qspi failed");
             result = SFUD_ERR_INIT_FAILED;
             return result;
         }
+        /* detect connected flash infomation */
+        if (FQSPI_SUCCESS != FQspiFlashDetect(&fqspi[FQSPI_INSTANCE_0].qspi))
+        {
+            SFUD_ERROR("qspi flash detect failed");
+            result = SFUD_ERR_INIT_FAILED;
+            return result;
+        } 
+        else
+        {
+            SFUD_INFO("qspi flash detect successed");
+        }
         
         flash->spi.wr = FQspiWriteRead;
-        flash->spi.user_data = &fqspi[0].qspi;
+        flash->spi.user_data = &fqspi[FQSPI_INSTANCE_0].qspi;
         /* adout 60 seconds timeout */
         flash->retry.times = 60 * 10000;
 

@@ -31,9 +31,9 @@
 #include "fnand_onfi.h"
 #include "fnand_timing.h"
 #include "fnand_ecc.h"
-#include "cache.h"
+#include "fcache.h"
 // #include "fsleep.h"
-#include "ft_debug.h"
+#include "fdebug.h"
 #include "sdkconfig.h"
 
 

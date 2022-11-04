@@ -24,7 +24,7 @@
 #ifndef DRIVERS_NAND_FNAND_ECC_H
 #define DRIVERS_NAND_FNAND_ECC_H
 
-#include "ft_types.h"
+#include "ftypes.h"
 #include "fnand_hw.h"
 #include "stdio.h"
 

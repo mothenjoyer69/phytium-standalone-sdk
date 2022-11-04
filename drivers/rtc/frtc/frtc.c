@@ -23,11 +23,11 @@
  */
 
 #include <string.h>
-#include <generic_timer.h>
-#include "ft_types.h"
-#include "ft_assert.h"
+#include "fgeneric_timer.h"
+#include "ftypes.h"
+#include "fassert.h"
 
-#include "ft_debug.h"
+#include "fdebug.h"
 #include "fsleep.h"
 
 #include "frtc.h"

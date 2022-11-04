@@ -23,10 +23,10 @@
 
 
 #include <string.h>
-#include "ft_assert.h"
-#include "parameters.h"
+#include "fassert.h"
+#include "fparameters.h"
 #include "../shell_port.h"
-#include "interrupt.h"
+#include "finterrupt.h"
 #include "fpl011.h"
 #include "sdkconfig.h"
 
@@ -62,8 +62,9 @@ void LSUserShellWrite(char data)
  */
 signed char LSUserShellRead(char *data)
 {
-    *data = FPl011BlockReceive(&serial);
-    return 0;
+    u32 length = 0;
+    length = FPl011Receive(&serial,data,1);
+    return (length > 0)? 1:0;
 }
 
 /**

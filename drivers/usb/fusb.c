@@ -24,8 +24,7 @@
 
 #include <string.h>
 
-#include "generic_timer.h"
-#include "ft_debug.h"
+#include "fdebug.h"
 #include "fsleep.h"
 
 #include "fusb_private.h"
@@ -62,20 +61,11 @@ FError FUsbCfgInitialize(FUsb *instance, const FUsbConfig *input_config)
 	if (input_config != &instance->config)
 		instance->config = *input_config;
 
-	/* create memory pool to support dynamic memory allocation */
-	FUSB_INFO("Memory pool: 0x%lx ~ 0x%lx", instance->config.memp_beg, instance->config.memp_end);
-	ret = FMempInit(&instance->memp, (void *)instance->config.memp_beg, (void *)instance->config.memp_end);
-	if (FUSB_SUCCESS != ret)
-		return ret;
-
 	instance->hc = NULL; /* non usb host attached */
 
-	if (FALSE == instance->config.pcie_mode)
-	{
-		/* create usb hc instance, which will be add as the head of hc list */
-		if (NULL == FXhciHcInit(instance, instance->config.base_addr))
-			ret = FUSB_ERR_ALLOCATE_FAIL;
-	}
+	/* create usb hc instance, which will be add as the head of hc list */
+	if (NULL == FXhciHcInit(instance, instance->config.base_addr))
+		ret = FUSB_ERR_ALLOCATE_FAIL;
 
 	if (FUSB_SUCCESS == ret)
 	{
@@ -101,8 +91,6 @@ void FUsbDeInitialize(FUsb *instance)
 		return;
 	}
 
-	FMemListAll(&instance->memp);
-	FMempRemove(&instance->memp);
 	instance->is_ready = 0;
 
 	return;
@@ -140,7 +128,6 @@ void FUsbPoll(FUsb *instance)
 		}
 	}
 
-	FMemListAll(&instance->memp);
 	return;
 }
 
@@ -188,19 +175,11 @@ void *FUsbMempAllocate(FUsb *instance, size_t size, size_t align)
 {
 	FASSERT(instance);
 	void *result = NULL;
-	FMemp *memp = &instance->memp;
+	FUsbMemAllocator *allocator = &(instance->config.allocator);
 
-	if (FUSB_DEFAULT_ALIGN == align)
+	if (allocator->malloc_align)
 	{
-		result = FMempCalloc(memp, 1, size);
-	}
-	else
-	{
-		result = FMempMallocAlign(memp, size, align);
-		if (NULL != result)
-		{
-			memset(result, 0, size);
-		}
+		result = allocator->malloc_align(size, align);
 	}
 
 	return result;
@@ -216,8 +195,12 @@ void *FUsbMempAllocate(FUsb *instance, size_t size, size_t align)
 void FUsbMempFree(FUsb *instance, void *ptr)
 {
 	FASSERT(instance);
-	if (NULL != ptr)
-		FMempFree(&instance->memp, ptr);
+	FUsbMemAllocator *allocator = &(instance->config.allocator);
+
+	if ((NULL != ptr) && (allocator->free))
+	{
+		allocator->free(ptr);
+	}
 
 	return;
 }

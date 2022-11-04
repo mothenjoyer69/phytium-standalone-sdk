@@ -30,11 +30,11 @@ extern "C"
 {
 #endif
 
-#include "kernel.h"
-#include "ft_types.h"
-#include "ft_error_code.h"
-#include "ft_debug.h"
-#include "parameters.h"
+#include "fkernel.h"
+#include "ftypes.h"
+#include "ferror_code.h"
+#include "fdebug.h"
+#include "fparameters.h"
 
 #define FQSPI_SUCCESS      FT_SUCCESS  
 #define FQSPI_INVAL_PARAM  FT_MAKE_ERRCODE(ErrModBsp, ErrBspQSpi, 1)
@@ -42,12 +42,6 @@ extern "C"
 #define FQSPI_NOT_ALLIGN   FT_MAKE_ERRCODE(ErrModBsp, ErrBspQSpi, 3)
 #define FQSPI_NOT_SUPPORT  FT_MAKE_ERRCODE(ErrModBsp, ErrBspQSpi, 4)
 #define FQSPI_TIMEOUT      FT_MAKE_ERRCODE(ErrModBsp, ErrBspQSpi, 5)
-
-#define FQSPI_DEBUG_TAG "FQSPI"
-#define FQSPI_ERROR(format, ...)    FT_DEBUG_PRINT_E(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)
-#define FQSPI_WARN(format, ...)     FT_DEBUG_PRINT_W(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)
-#define FQSPI_INFO(format, ...)     FT_DEBUG_PRINT_I(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)
-#define FQSPI_DEBUG(format, ...)    FT_DEBUG_PRINT_D(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)
 
 /* FQSPI Transfer mode, command-addr-data protocols */
 typedef enum
@@ -207,6 +201,7 @@ typedef struct
     FQspiCsTimingCfgDef cs_timing_cfg;
     u32 is_ready;    /**< Device is initialized and ready */
     u32 flash_size;  /* size of QSPI flash */
+    u8 mf_id;   /* manufacturer information */
 } FQspiCtrl;
 
 /* lookup FQSPI default Configuration parameters */

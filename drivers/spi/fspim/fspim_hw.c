@@ -24,8 +24,8 @@
  */
 
 
-#include "ft_assert.h"
-#include "ft_debug.h"
+#include "fassert.h"
+#include "fdebug.h"
 #include "fspim_hw.h"
 #include "fspim.h"
 
@@ -178,60 +178,6 @@ void FSpimSetTransMode(uintptr base_addr, u32 trans_mode)
         FSpimSetEnable(base_addr, TRUE);
 
     return;
-}
-
-/**
- * @name: FSpimWaitTxFifoNotEmpty
- * @msg: 等待TX Fifo不为空
- * @return {FError} FSPIM_SUCCESS表示等待标志位成功，其它返回值表示等待失败
- * @param {uintptr} base_addr, SPI控制器基地址
- */
-FError FSpimWaitTxFifoNotEmpty(uintptr base_addr)
-{
-    FError ret = FSPIM_SUCCESS;
-    int timeout = FSPIM_TIMEOUT;
-    u32 status;
-
-    do
-    {
-        status = FSpimGetStatus(base_addr);
-        /* 发送 FIFO 为空, 不再等待 */
-    } while ((0 == (FSPIM_SR_TFE & status)) && (0 < --timeout));
-    
-    if (0 >= timeout)
-    {
-        ret = FSPIM_ERR_TIMEOUT;
-        FSPIM_ERROR("wait tx fifo not empty timeout 0x%x", status);
-    }
-
-    return ret;
-}
-
-/**
- * @name: FSpimWaitRxFifoEmpty
- * @msg: 等待RX Fifo空
- * @return {FError} FSPIM_SUCCESS表示等待标志位成功，其它返回值表示等待失败
- * @param {uintptr} base_addr, SPI控制器基地址
- */
-FError FSpimWaitRxFifoEmpty(uintptr base_addr)
-{
-    FError ret = FSPIM_SUCCESS;
-    int timeout = FSPIM_TIMEOUT;
-    u32 status;
-
-    do
-    {
-        status = FSpimGetStatus(base_addr);
-        /* 接收 FIFO 不为空, 不再等待 */
-    } while ((0 == (FSPIM_SR_RFNE & status)) && (0 < --timeout));
-    
-    if (0 >= timeout)
-    {
-        ret = FSPIM_ERR_TIMEOUT;
-        FSPIM_ERROR("wait rx fifo empty timeout 0x%x", status);
-    }
-
-    return ret;    
 }
 
 /**

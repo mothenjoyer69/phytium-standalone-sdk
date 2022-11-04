@@ -25,7 +25,7 @@
 #ifndef _BSP_ARCH_ARMV8_FSLEEP_H
 #define _BSP_ARCH_ARMV8_FSLEEP_H
 
-#include "ft_types.h"
+#include "ftypes.h"
 
 u32 fsleep_seconds(u32 seconds); /* 按秒延迟 */
 u32 fsleep_millisec(u32 mseconds); /* 按毫秒延迟 */

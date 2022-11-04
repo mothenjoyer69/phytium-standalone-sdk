@@ -29,9 +29,9 @@ extern "C"
 {
 #endif
 
-#include "ft_types.h"
-#include "ft_debug.h"
-#include "ft_error_code.h"
+#include "ftypes.h"
+#include "fdebug.h"
+#include "ferror_code.h"
 
 #define FTIMER_TACHO_SUCCESS          FT_SUCCESS  
 #define FTIMER_TACHO_ERR_INVAL_PARM   FT_MAKE_ERRCODE(ErrModBsp, ErrBspTimer, 1)

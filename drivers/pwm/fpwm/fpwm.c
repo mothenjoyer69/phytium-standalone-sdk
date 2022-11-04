@@ -21,13 +21,13 @@
  * ----- ------     --------    --------------------------------------
  */
 #include <string.h>
-#include "kernel.h"
-#include "ft_types.h"
-#include "ft_error_code.h"
-#include "ft_debug.h"
+#include "fkernel.h"
+#include "ftypes.h"
+#include "ferror_code.h"
+#include "fdebug.h"
 #include "fpwm.h"
 #include "fpwm_hw.h"
-#include "parameters.h"
+#include "fparameters.h"
 #include "fsleep.h"
 
 #define FPWM_DEBUG_TAG "PWM"
@@ -40,10 +40,10 @@
  * @name: FPwmReset
  * @msg:  reset pwm
  * @param {FPwmCtrl} *pctrl, instance of FPWM controller
- * @param {u8} channel, pwm module's channel, 0/1
+ * @param {u32} channel, pwm module's channel, 0/1
  * @return err code information, FPWM_SUCCESS indicates success，others indicates failed
  */
-FError FPwmReset(FPwmCtrl *pctrl, u8 channel)
+FError FPwmReset(FPwmCtrl *pctrl, u32 channel)
 {
     FASSERT(pctrl != NULL);
     FASSERT(channel < FPWM_CHANNEL_NUM);
@@ -74,10 +74,10 @@ FError FPwmReset(FPwmCtrl *pctrl, u8 channel)
  * @name: FPwmEnable
  * @msg:  enable pwm
  * @param {FPwmCtrl} *pctrl, instance of FPWM controller
- * @param {u8} channel, pwm module's channel, 0/1
+ * @param {u32} channel, pwm module's channel, 0/1
  * @return
  */
-void FPwmEnable(FPwmCtrl *pctrl, u8 channel)
+void FPwmEnable(FPwmCtrl *pctrl, u32 channel)
 {
     FASSERT(pctrl != NULL);
     FASSERT(channel < FPWM_CHANNEL_NUM);
@@ -95,10 +95,10 @@ void FPwmEnable(FPwmCtrl *pctrl, u8 channel)
  * @name: FPwmDisable
  * @msg:  disable pwm
  * @param {FPwmCtrl} *pctrl, instance of FPWM controller
- * @param {u8} channel, pwm module's channel, 0/1
+ * @param {u32} channel, pwm module's channel, 0/1
  * @return
  */
-void FPwmDisable(FPwmCtrl *pctrl, u8 channel)
+void FPwmDisable(FPwmCtrl *pctrl, u32 channel)
 {
     FASSERT(pctrl != NULL);
     FASSERT(channel < FPWM_CHANNEL_NUM);
@@ -117,11 +117,11 @@ void FPwmDisable(FPwmCtrl *pctrl, u8 channel)
  * @name: FPwmTimCtrlModeSet
  * @msg:  config pwm timer counter mode.
  * @param {FPwmCtrl} *pctrl, instance of FPWM controller
- * @param {u8} channel, pwm module's channel, 0/1
+ * @param {u32} channel, pwm module's channel, 0/1
  * @param {FPwmTimCtrlMode} mode, counter mode parameters of FPWM
  * @return
  */
-static void FPwmTimCtrlModeSet(FPwmCtrl *pctrl, u8 channel, FPwmTimCtrlMode mode)
+static void FPwmTimCtrlModeSet(FPwmCtrl *pctrl, u32 channel, FPwmTimCtrlMode mode)
 {
     FASSERT(pctrl != NULL);
     FASSERT(mode < FPWM_TIM_CTRL_MODE_NUM);
@@ -154,10 +154,10 @@ static void FPwmTimCtrlModeSet(FPwmCtrl *pctrl, u8 channel, FPwmTimCtrlMode mode
  * @name: FPwmTimInterruptEnable
  * @msg:  enable pwm timer global and counter-overflow interrupt
  * @param {FPwmCtrl} *pctrl, instance of FPWM controller
- * @param {u8} channel, pwm module's channel, 0/1
+ * @param {u32} channel, pwm module's channel, 0/1
  * @return
  */
-static void FPwmTimInterruptEnable(FPwmCtrl *pctrl, u8 channel)
+static void FPwmTimInterruptEnable(FPwmCtrl *pctrl, u32 channel)
 {
     FASSERT(pctrl != NULL);
     u32 reg_val = 0;
@@ -174,10 +174,10 @@ static void FPwmTimInterruptEnable(FPwmCtrl *pctrl, u8 channel)
  * @name: FPwmTimInterruptDisable
  * @msg:  disable pwm timer global and counter-overflow interrupt
  * @param {FPwmCtrl} *pctrl, instance of FPWM controller
- * @param {u8} channel, pwm module's channel, 0/1
+ * @param {u32} channel, pwm module's channel, 0/1
  * @return
  */
-static void FPwmTimInterruptDisable(FPwmCtrl *pctrl, u8 channel)
+static void FPwmTimInterruptDisable(FPwmCtrl *pctrl, u32 channel)
 {
     FASSERT(pctrl != NULL);
     u32 reg_val = 0;
@@ -193,11 +193,11 @@ static void FPwmTimInterruptDisable(FPwmCtrl *pctrl, u8 channel)
  * @name: FPwmDivSet
  * @msg:  config pwm div, div range：0~4095, corresponding to 1~4096
  * @param {FPwmCtrl} *pctrl, instance of FPWM controller
- * @param {u8} channel, pwm module's channel, 0/1
+ * @param {u32} channel, pwm module's channel, 0/1
  * @param {u16} div, div parameters
  * @return
  */
-static void FPwmDivSet(FPwmCtrl *pctrl, u8 channel, u16 div)
+static void FPwmDivSet(FPwmCtrl *pctrl, u32 channel, u16 div)
 {
 	u32 reg_val = 0;
     FASSERT(pctrl != NULL);
@@ -214,11 +214,11 @@ static void FPwmDivSet(FPwmCtrl *pctrl, u8 channel, u16 div)
  * @name: FPwmPeriodSet
  * @msg:  config pwm period, range：1~0xffff
  * @param {FPwmCtrl} *pctrl, instance of FPWM controller
- * @param {u8} channel, pwm module's channel, 0/1
+ * @param {u32} channel, pwm module's channel, 0/1
  * @param {u16} pwm_period, period parameters
  * @return err code information, FPWM_SUCCESS indicates success，others indicates failed
  */
-static void FPwmPeriodSet(FPwmCtrl *pctrl, u8 channel, u16 pwm_period)
+static void FPwmPeriodSet(FPwmCtrl *pctrl, u32 channel, u16 pwm_period)
 {
     FASSERT(pctrl != NULL);
     u32 reg_val = 0;
@@ -236,11 +236,11 @@ static void FPwmPeriodSet(FPwmCtrl *pctrl, u8 channel, u16 pwm_period)
  * @name: FPwmDutySourceSet
  * @msg:  config pwm duty source, from pwm_ccr register or fifo
  * @param {FPwmCtrl} *pctrl, instance of FPWM controller
- * @param {u8} channel, pwm module's channel, 0/1
+ * @param {u32} channel, pwm module's channel, 0/1
  * @param {FPwmDutySourceMode} duty_source, duty source parameters
  * @return
  */
-static void FPwmDutySourceSet(FPwmCtrl *pctrl, u8 channel, FPwmDutySourceMode duty_source)
+static void FPwmDutySourceSet(FPwmCtrl *pctrl, u32 channel, FPwmDutySourceMode duty_source)
 {
     FASSERT(pctrl != NULL);
     FASSERT(duty_source < FPWM_DUTY_SEL_MODE_NUM);
@@ -269,11 +269,11 @@ static void FPwmDutySourceSet(FPwmCtrl *pctrl, u8 channel, FPwmDutySourceMode du
  * @name: FPwmPulseSet
  * @msg:  config pwm duty, pwm_ccr is less than pwm_period
  * @param {FPwmCtrl} *pctrl, instance of FPWM controller
- * @param {u8} channel, pwm module's channel, 0/1
+ * @param {u32} channel, pwm module's channel, 0/1
  * @param {u16} pwm_ccr, pwm_ccr parameters
  * @return err code information, FPWM_SUCCESS indicates success，others indicates failed
  */
-FError FPwmPulseSet(FPwmCtrl *pctrl, u8 channel, u16 pwm_ccr)
+FError FPwmPulseSet(FPwmCtrl *pctrl, u32 channel, u16 pwm_ccr)
 {
     FASSERT(pctrl != NULL);
     FASSERT(channel < FPWM_CHANNEL_NUM);
@@ -319,10 +319,10 @@ FError FPwmPulseSet(FPwmCtrl *pctrl, u8 channel, u16 pwm_ccr)
  * @name: FPwmCtrlModeSet
  * @msg:  config pwm mode, currently only support compare output
  * @param {FPwmCtrl} *pctrl, instance of FPWM controller
- * @param {u8} channel, pwm module's channel, 0/1
+ * @param {u32} channel, pwm module's channel, 0/1
  * @return
  */
-static void FPwmCtrlModeSet(FPwmCtrl *pctrl, u8 channel)
+static void FPwmCtrlModeSet(FPwmCtrl *pctrl, u32 channel)
 {
     FASSERT(pctrl != NULL);
     u32 reg_val = 0;
@@ -339,11 +339,11 @@ static void FPwmCtrlModeSet(FPwmCtrl *pctrl, u8 channel)
  * @name: FPwmPolaritySet
  * @msg:  config pwm compare output polarity
  * @param {FPwmCtrl} *pctrl, instance of FPWM controller
- * @param {u8} channel, pwm module's channel, 0/1
+ * @param {u32} channel, pwm module's channel, 0/1
  * @param {FPwmPolarity} polarity, compare output polarity parameters
  * @return
  */
-static void FPwmPolaritySet(FPwmCtrl *pctrl, u8 channel, FPwmPolarity polarity)
+static void FPwmPolaritySet(FPwmCtrl *pctrl, u32 channel, FPwmPolarity polarity)
 {
     FASSERT(pctrl != NULL);
     FASSERT(polarity < FPWM_POLARITY_NUM);
@@ -433,11 +433,6 @@ static void FPwmDbFallCycleSet(FPwmCtrl *pctrl, u16 fall_edge_delay)
     reg_val &= (~FPWM_DB_DLY_FALL_MASK);
     reg_val |= FPWM_DB_DLY_FALL(fall_edge_delay);
     FPWM_WRITE_REG32(db_base_addr, FPWM_DB_DLY_OFFSET, reg_val);
-
-    reg_val = FPWM_READ_REG32(db_base_addr, FPWM_DB_CTRL_OFFSET);
-    /* register OUT_MODE set 0b01 */
-	reg_val |= FPWM_DB_CTRL_OUT_MODE(FPWM_DB_OUT_MODE_FORBID_RISE);
-    FPWM_WRITE_REG32(db_base_addr, FPWM_DB_CTRL_OFFSET, reg_val);
 }
 
 /**
@@ -461,11 +456,6 @@ static void FPwmDbRiseCycleSet(FPwmCtrl *pctrl, u16 rise_edge_delay)
     reg_val &= (~FPWM_DB_DLY_RISE_MASK);
     reg_val |= (u32)(rise_edge_delay & FPWM_DB_DLY_RISE_MASK);
     FPWM_WRITE_REG32(db_base_addr, FPWM_DB_DLY_OFFSET, reg_val);
-
-    reg_val = FPWM_READ_REG32(db_base_addr, FPWM_DB_CTRL_OFFSET);
-    /* register OUT_MODE set 0b10 */
-	reg_val |= FPWM_DB_CTRL_OUT_MODE(FPWM_DB_OUT_MODE_FORBID_FALL);
-    FPWM_WRITE_REG32(db_base_addr, FPWM_DB_CTRL_OFFSET, reg_val);
 }
 
 /**
@@ -473,11 +463,10 @@ static void FPwmDbRiseCycleSet(FPwmCtrl *pctrl, u16 rise_edge_delay)
  * @msg:  config pwm db in source mode, pwm0 or pwm1
  * @param {FPwmCtrl} *pctrl, instance of FPWM controller
  * @param {FPwmDbInMode} db_in_mode, db in mode parameters
- * @return err code information, FPWM_SUCCESS indicates success，others indicates failed
+ * @return void
  */
-FError FPwmDbInModeSet(FPwmCtrl *pctrl, FPwmDbInMode db_in_mode)
+static void FPwmDbInModeSet(FPwmCtrl *pctrl, FPwmDbInMode db_in_mode)
 {
-    FASSERT(pctrl != NULL);
     FASSERT(db_in_mode < FPWM_DB_IN_MODE_NUM);
     u32 reg_val = 0;
     uintptr base_addr = pctrl->config.db_base_addr;
@@ -496,18 +485,29 @@ FError FPwmDbInModeSet(FPwmCtrl *pctrl, FPwmDbInMode db_in_mode)
     }
 
     FPWM_WRITE_REG32(base_addr, FPWM_DB_CTRL_OFFSET, reg_val);
-    return FPWM_SUCCESS;
+}
+
+static void FPwmDbOutModeSet(FPwmCtrl *pctrl, FPwmDbOutMode db_out_mode)
+{
+    FASSERT(db_out_mode < FPWM_DB_OUT_MODE_NUM);
+    u32 reg_val = 0;
+    uintptr base_addr = pctrl->config.db_base_addr;
+
+    reg_val = FPWM_READ_REG32(base_addr, FPWM_DB_CTRL_OFFSET);
+    reg_val &= (~FPWM_DB_CTRL_OUT_MODE_MASK);
+    reg_val |= FPWM_DB_CTRL_OUT_MODE(db_out_mode);
+    FPWM_WRITE_REG32(base_addr, FPWM_DB_CTRL_OFFSET, reg_val);
 }
 
 /**
  * @name: FPwmInterruptEnable
  * @msg:  enable pwm compare output interrupt
  * @param {FPwmCtrl} *pctrl, instance of FPWM controller
- * @param {u8} channel, pwm module's channel, 0/1
+ * @param {u32} channel, pwm module's channel, 0/1
  * @param {FPwmIntrEventType} intr_type, pwm interrupt event type
  * @return
  */
-void FPwmInterruptEnable(FPwmCtrl *pctrl, u8 channel, FPwmIntrEventType intr_type)
+void FPwmInterruptEnable(FPwmCtrl *pctrl, u32 channel, FPwmIntrEventType intr_type)
 {
     FASSERT(pctrl != NULL);
     FASSERT(channel < FPWM_CHANNEL_NUM);
@@ -535,11 +535,11 @@ void FPwmInterruptEnable(FPwmCtrl *pctrl, u8 channel, FPwmIntrEventType intr_typ
  * @name: FPwmInterruptDisable
  * @msg:  disable pwm compare output interrupt 
  * @param {FPwmCtrl} *pctrl, instance of FPWM controller
- * @param {u8} channel, pwm module's channel, 0/1
+ * @param {u32} channel, pwm module's channel, 0/1
  * @param {FPwmIntrEventType} intr_type, pwm interrupt event type
  * @return 
  */
-void FPwmInterruptDisable(FPwmCtrl *pctrl, u8 channel, FPwmIntrEventType intr_type)
+void FPwmInterruptDisable(FPwmCtrl *pctrl, u32 channel, FPwmIntrEventType intr_type)
 {
     FASSERT(pctrl != NULL);
     FASSERT(channel < FPWM_CHANNEL_NUM);
@@ -562,58 +562,90 @@ void FPwmInterruptDisable(FPwmCtrl *pctrl, u8 channel, FPwmIntrEventType intr_ty
 }
 
 /**
- * @name: FPwmDbVariableInit
- * @msg:  init pwm db Variable config, users need call this function before 
- *             FPwmVariableInit if you want to use deadband function.
+ * @name: FPwmDbVariableSet
+ * @msg:  set pwm db Variable config, users need call this function before 
+ *             FPwmVariableSet if you want to use deadband function.
  * @param {FPwmCtrl} *pctrl, instance of FPWM controller
- * @param {FPwmDbVariableConfig} db_cfg, db config parameters, include mode and cycles
+ * @param {FPwmDbVariableConfig} db_cfg_p, db config parameters, include mode and cycles
  * @return err code information, FPWM_SUCCESS indicates success，others indicates failed
  */
-FError FPwmDbVariableInit(FPwmCtrl *pctrl, FPwmDbVariableConfig *db_cfg)
+FError FPwmDbVariableSet(FPwmCtrl *pctrl, FPwmDbVariableConfig *db_cfg_p)
 {
     FASSERT(pctrl != NULL);
-    FASSERT(db_cfg != NULL);
+    FASSERT(db_cfg_p != NULL);
    
     FError ret = FPWM_SUCCESS;
 
     ret = FPwmDbReset(pctrl);
     if (ret != FPWM_SUCCESS)
     {
-        FPWM_ERROR("FPwmDbVariableInit FPwmDbReset failed");
+        FPWM_ERROR("FPwmDbVariableSet FPwmDbReset failed");
         return FPWM_ERR_CMD_FAILED;
     }
 
-    FPwmDbRiseCycleSet(pctrl, db_cfg->db_rise_cycle);
+    FPwmDbRiseCycleSet(pctrl, db_cfg_p->db_rise_cycle);
     
-    FPwmDbFallCycleSet(pctrl, db_cfg->db_fall_cycle);
+    FPwmDbFallCycleSet(pctrl, db_cfg_p->db_fall_cycle);
 
-    ret = FPwmDbPolaritySet(pctrl, db_cfg->db_polarity_sel);
+    ret = FPwmDbPolaritySet(pctrl, db_cfg_p->db_polarity_sel);
     if (ret != FPWM_SUCCESS)
     {
-        FPWM_ERROR("FPwmDbVariableInit FPwmDbPolaritySet failed");
+        FPWM_ERROR("FPwmDbVariableSet FPwmDbPolaritySet failed");
         return FPWM_ERR_CMD_FAILED;
     }
 
-    ret = FPwmDbInModeSet(pctrl, db_cfg->db_in_mode);
-    if (ret != FPWM_SUCCESS)
-    {
-        FPWM_ERROR("FPwmDbVariableInit FPwmDbInModeSet failed");
-        return FPWM_ERR_CMD_FAILED;
-    }
+    FPwmDbInModeSet(pctrl, db_cfg_p->db_in_mode);
+
+    FPwmDbOutModeSet(pctrl, db_cfg_p->db_out_mode);
 
 	return ret;
 }
 
 /**
- * @name: FPwmVariableInit
- * @msg:  init pwm variable configuration, users need call this function after 
- *             FPwmDbVariableInit if you want to use deadband function.
+ * @name: FPwmDbVariableGet
+ * @msg:  get pwm deadband variable configuration.
  * @param {FPwmCtrl} *pctrl, instance of FPWM controller
- * @param {u8} channel, pwm module's channel, 0/1
+ * @param {FPwmDbVariableConfig} *db_cfg_p, pwm deadband config parameters
+ * @return err code information, FPWM_SUCCESS indicates success，others indicates failed
+ */
+FError FPwmDbVariableGet(FPwmCtrl *pctrl, FPwmDbVariableConfig *db_cfg_p)
+{
+    FASSERT(pctrl != NULL);
+    FASSERT(db_cfg_p != NULL);
+    FError ret = FPWM_SUCCESS;
+
+    uintptr db_base_addr = pctrl->config.db_base_addr;
+
+	u32 db_ctrl = FPWM_READ_REG32(db_base_addr, FPWM_DB_CTRL_OFFSET);
+    /* db input source*/
+    db_cfg_p->db_in_mode = 
+            (db_ctrl & FPWM_DB_CTRL_IN_MODE) ? FPWM_DB_IN_MODE_PWM1 : FPWM_DB_IN_MODE_PWM0;
+
+    /* db polarity select*/
+    db_cfg_p->db_polarity_sel = FPWM_DB_CTRL_POLSEL_GET(db_ctrl & FPWM_DB_CTRL_POLSEL_MASK); 
+    /* db output mode*/
+    db_cfg_p->db_out_mode = FPWM_DB_CTRL_OUT_MODE_GET(db_ctrl & FPWM_DB_CTRL_OUT_MODE_MASK);
+
+	u32 db_dly = FPWM_READ_REG32(db_base_addr, FPWM_DB_DLY_OFFSET);
+    /* db falling edge delay cycle */
+    db_cfg_p->db_fall_cycle = FPWM_DB_DLY_FALL_GET(db_dly & FPWM_DB_DLY_FALL_MASK);
+	/* db rising edge delay cycle */
+    db_cfg_p->db_rise_cycle = (db_dly & FPWM_DB_DLY_RISE_MASK);
+	
+    return ret;
+
+}
+
+/**
+ * @name: FPwmVariableSet
+ * @msg:  set pwm channel variable configuration, users need call this function after 
+ *             FPwmDbVariableSet if you want to use deadband function.
+ * @param {FPwmCtrl} *pctrl, instance of FPWM controller
+ * @param {u32} channel, pwm module's channel, 0/1
  * @param {FPwmVariableConfig} pwm_cfg_p, pwm config parameters, include mode and duty
  * @return err code information, FPWM_SUCCESS indicates success，others indicates failed
  */
-FError FPwmVariableInit(FPwmCtrl *pctrl, u8 channel, FPwmVariableConfig *pwm_cfg_p)
+FError FPwmVariableSet(FPwmCtrl *pctrl, u32 channel, FPwmVariableConfig *pwm_cfg_p)
 {
 	FASSERT(pctrl != NULL);
     FASSERT(channel < FPWM_CHANNEL_NUM);
@@ -627,7 +659,7 @@ FError FPwmVariableInit(FPwmCtrl *pctrl, u8 channel, FPwmVariableConfig *pwm_cfg
 	ret = FPwmReset(pctrl, channel);
     if(ret != FPWM_SUCCESS)
     {
-        FPWM_ERROR("FPwmVariableInit FPwmReset failed");
+        FPWM_ERROR("FPwmVariableSet FPwmReset failed");
         return FPWM_ERR_CMD_FAILED;
     }
 
@@ -663,12 +695,56 @@ FError FPwmVariableInit(FPwmCtrl *pctrl, u8 channel, FPwmVariableConfig *pwm_cfg
     ret = FPwmPulseSet(pctrl, channel, pwm_cfg_p->pwm_pulse);
     if(ret != FPWM_SUCCESS)
     {
-        FPWM_ERROR("FPwmVariableInit FPwmPulseSet failed");
+        FPWM_ERROR("FPwmVariableSet FPwmPulseSet failed");
         return FPWM_ERR_CMD_FAILED;
     }
 
-    /* enable pwm channel */
-	FPwmEnable(pctrl, channel);
+    return ret;
+}
+
+/**
+ * @name: FPwmVariableGet
+ * @msg:  get pwm channel variable configuration.
+ * @param {FPwmCtrl} *pctrl, instance of FPWM controller
+ * @param {u32} channel, pwm module's channel, 0/1
+ * @param {FPwmVariableConfig} *pwm_cfg_p, pwm config parameters, include mode and duty
+ * @return err code information, FPWM_SUCCESS indicates success，others indicates failed
+ */
+FError FPwmVariableGet(FPwmCtrl *pctrl, u32 channel, FPwmVariableConfig *pwm_cfg_p)
+{
+    FASSERT(pctrl != NULL);
+    FASSERT(channel < FPWM_CHANNEL_NUM);
+    FASSERT(pwm_cfg_p != NULL);
+    FError ret = FPWM_SUCCESS;
+
+    uintptr pwm_base_addr = pctrl->config.pwm_base_addr + FPWM_N(channel);
+
+    u32 tim_ctrl = FPWM_READ_REG32(pwm_base_addr, FPWM_TIM_CTRL_OFFSET);
+    /* tim_ctrl mode, counter mode */
+    pwm_cfg_p->tim_ctrl_mode = 
+            (tim_ctrl & FPWM_TIM_CTRL_MODE_UD)? FPWM_UP_DOWN : FPWM_MODULO;
+    /* pwm divider */
+    pwm_cfg_p->tim_ctrl_div = FPWM_TIM_CTRL_DIV_GET(tim_ctrl & FPWM_TIM_CTRL_DIV_MASK);
+
+    /* pwm period value */
+    u32 pwm_period = FPWM_READ_REG32(pwm_base_addr, FPWM_PERIOD_OFFSET) ;
+    pwm_cfg_p->pwm_period = (u16)(pwm_period & FPWM_PERIOD_CCR_MASK);
+
+    u32 pwm_ctrl = FPWM_READ_REG32(pwm_base_addr, FPWM_CTRL_OFFSET);
+    /* pwm mode, compare output */
+    pwm_cfg_p->pwm_mode = 
+            (pwm_ctrl & FPWM_CTRL_MODE_OUTPUT)?FPWM_OUTPUT_COMPARE:FPWM_NONE_MODE;
+    
+    /* pwm compare output polarity */
+	pwm_cfg_p->pwm_polarity = FPWM_CTRL_CMP_GET(pwm_ctrl & FPWM_CTRL_CMP_MASK);
+
+    /* pwm duty value source */
+	pwm_cfg_p->pwm_duty_source_mode = 
+            (pwm_ctrl & FPWM_CTRL_DUTY_SOURCE_FIFO)?FPWM_DUTY_FIFO:FPWM_DUTY_CCR;
+
+    /* pwm pulse value */
+    u32 pwm_ccr = FPWM_READ_REG32(pwm_base_addr, FPWM_CCR_OFFSET);
+	pwm_cfg_p->pwm_pulse = (u16)(pwm_ccr & FPWM_CCR_MASK);
 
     return ret;
 }
@@ -720,7 +796,7 @@ FError FPwmCfgInitialize(FPwmCtrl *pctrl, const FPwmConfig *input_config_p)
     ret = FPwmDbReset(pctrl);
     if (ret != FPWM_SUCCESS)
     {
-        FPWM_ERROR("FPwmDbVariableInit FPwmDbReset failed");
+        FPWM_ERROR("FPwmDbVariableSet FPwmDbReset failed");
         return FPWM_ERR_CMD_FAILED;
     }
 

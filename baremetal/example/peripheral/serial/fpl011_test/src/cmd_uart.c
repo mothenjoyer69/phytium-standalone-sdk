@@ -24,10 +24,10 @@
 #include <string.h>
 #include <stdio.h>
 #include "strto.h"
-#include "ft_types.h"
-#include "ft_debug.h"
+#include "ftypes.h"
+#include "fdebug.h"
 #include "shell.h"
-#include "ft_assert.h"
+#include "fassert.h"
 #include "uart_test.h"
 
 #define HELLO_TEST_DEBUG_TAG "UART_TEST"

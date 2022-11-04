@@ -21,12 +21,12 @@
  * ----- ------     --------    --------------------------------------
  */
 
-#include "f_printk.h"
+#include "fprintk.h"
 #include "lwip_port.h"
-#include "generic_timer.h"
-#include "interrupt.h"
-#include "ft_types.h"
-#include "parameters.h"
+#include "fgeneric_timer.h"
+#include "finterrupt.h"
+#include "ftypes.h"
+#include "fparameters.h"
 
 #ifdef __aarch64__
 volatile u64 timer_hz = 1000 ;

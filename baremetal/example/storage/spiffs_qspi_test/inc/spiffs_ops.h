@@ -30,7 +30,7 @@ extern "C"
 #endif
 /***************************** Include Files *********************************/
 
-#include "ft_types.h"
+#include "ftypes.h"
 
 /************************** Constant Definitions *****************************/
 enum
@@ -65,6 +65,7 @@ int FSpiffsOpsReadFile(const char *file_name);
 int FSpiffsOpsRemoveFile(const char *file_prefix_name);
 int FSpiffsOpsListAll(void);
 int FSpiffsOpsStatus(void);
+int FSpiffsOpsAutoTest(void);
 
 #ifdef __cplusplus
 }

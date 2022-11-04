@@ -25,8 +25,8 @@
 /***************************** Include Files *********************************/
 
 #include "fpwm.h"
-#include "parameters.h"
-#include "ft_assert.h"
+#include "fparameters.h"
+#include "fassert.h"
 
 extern FPwmConfig FPwmConfigTbl[FPWM_INSTANCE_NUM];
 

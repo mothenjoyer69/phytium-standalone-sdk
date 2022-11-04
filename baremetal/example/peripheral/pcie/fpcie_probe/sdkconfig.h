@@ -3,16 +3,7 @@
 
 /* Project Configuration */
 
-/*  Baremetal Configuration */
-
-#define CONFIG_TARGET_NAME "baremetal_a64"
-/* end of  Baremetal Configuration */
-
-/* Baremetal config */
-
-#define CONFIG_PCIE_DEMO_POLL
-/* CONFIG_PCIE_DEMO_IRQ is not set */
-/* end of Baremetal config */
+#define CONFIG_TARGET_NAME "e2000d_baremetal_a64"
 /* end of Project Configuration */
 
 /* Platform Setting */
@@ -61,10 +52,10 @@
 /* CONFIG_USE_SDMMC is not set */
 #define CONFIG_USE_PCIE
 
-/* pcie Configuration */
+/* Pcie Configuration */
 
 #define CONFIG_ENABLE_F_PCIE
-/* end of pcie Configuration */
+/* end of Pcie Configuration */
 /* CONFIG_USE_WDT is not set */
 /* CONFIG_USE_DMA is not set */
 /* CONFIG_USE_NAND is not set */
@@ -97,14 +88,14 @@
 #define CONFIG_AARCH64_RAM_LD
 /* CONFIG_USER_DEFINED_LD is not set */
 #define CONFIG_LINK_SCRIPT_ROM
-#define CONFIG_ROM_START_UP_ADDR 0x90000000
+#define CONFIG_ROM_START_UP_ADDR 0x80100000
 #define CONFIG_ROM_SIZE_MB 1
 #define CONFIG_LINK_SCRIPT_RAM
-#define CONFIG_RAM_START_UP_ADDR 0x91000000
+#define CONFIG_RAM_START_UP_ADDR 0x81000000
 #define CONFIG_RAM_SIZE_MB 64
 #define CONFIG_HEAP_SIZE 2
 #define CONFIG_STACK_SIZE 0x400
-#define CONFIG_FPU_STACK_SIZE 0x10000
+#define CONFIG_FPU_STACK_SIZE 0x1000
 /* end of Linker Options */
 
 /* Compiler Options */

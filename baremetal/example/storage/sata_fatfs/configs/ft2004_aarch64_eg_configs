@@ -59,10 +59,10 @@ CONFIG_ENABLE_Pl011_UART=y
 CONFIG_USE_PCIE=y
 
 #
-# pcie Configuration
+# Pcie Configuration
 #
 CONFIG_ENABLE_F_PCIE=y
-# end of pcie Configuration
+# end of Pcie Configuration
 
 # CONFIG_USE_WDT is not set
 # CONFIG_USE_DMA is not set

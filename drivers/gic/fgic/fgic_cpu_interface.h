@@ -23,7 +23,7 @@
 
 #ifndef DRIVERS_CPU_INTERFACE_H
 #define DRIVERS_CPU_INTERFACE_H
-#include "ft_types.h"
+#include "ftypes.h"
 
 
 #define FGIC_ICC_SGI1R_INTID_MASK 0xFULL  /* The INTID of the SGI. */

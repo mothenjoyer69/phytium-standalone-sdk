@@ -30,8 +30,6 @@ extern "C"
 {
 #endif
 
-int FCanPolledExample(void);
-int FCanIrqExample(void);
 u32 FCanProbe(u32 can_id, u32 arb_baud, u32 data_baud);
 u32 FCanSendTest(u32 can_id, u32 times, u32 is_eff);
 u32 FCanRecvTest(u32 can_id, u32 times);
@@ -39,6 +37,7 @@ void FCanDeInitTest(u32 can_id);
 void FCanInterruptInitTest(u32 can_id);
 void FCanInterruptDeinitTest(u32 can_id);
 void FCanDebugTest(u32 can_id);
+u32 FCanAutoTest(void);
 
 #ifdef __cplusplus
 }

@@ -25,9 +25,11 @@
 #include <string.h>
 #include <stdlib.h>
 #include <sfud.h>
-#include "kernel.h"
-#include "ft_debug.h"
-#include "ft_assert.h"
+#include "fkernel.h"
+#include "fdebug.h"
+#include "fassert.h"
+#include "fparameters.h"
+#include "fpinctrl.h"
 #include "qspi_sfud_example.h"
 
 #define FQSPI_DEBUG_TAG "QSPI-SFUD"
@@ -343,4 +345,95 @@ int FQspiSfudBench(void)
     free(read_data);
 
     return result;
+}
+
+int FQspiSfudAutoTest(void)
+{
+    #define WRITE_READ_ADDR  0x360000
+    #define WRITE_READ_LEN 64
+    sfud_err sfud_ret;
+    const sfud_flash *flash = NULL;
+    u8 status = 0;
+    sfud_err result = SFUD_SUCCESS;
+    u8 write_buf[WRITE_READ_LEN] = {0};
+    u8 read_buf[WRITE_READ_LEN] = {0};
+
+    FQspiSetupSystick();
+
+#if defined(CONFIG_TARGET_E2000)
+    FIOPadSetQspiMux(FQSPI_INSTANCE_0, FQSPI_CS_0);
+    FIOPadSetQspiMux(FQSPI_INSTANCE_0, FQSPI_CS_1);
+#endif
+
+    sfud_ret = sfud_init();
+    if (SFUD_SUCCESS == sfud_ret)
+    {
+        FQSPI_INFO("sfud init success !!!");
+    }
+    else
+    {
+        FQSPI_ERROR("sfud init failed !!!");
+        return -1;
+    }
+
+    flash = sfud_get_device(device_idx);
+    if (NULL == flash)
+    {
+        FQSPI_ERROR("flash not found!!!");
+        return -3;
+    }
+
+    if (flash->chip.capacity < SZ_1M)
+    {
+        FQSPI_INFO("%d KB %s is current selected device.", flash->chip.capacity / SZ_1K, flash->name);
+    }
+    else
+    {
+        FQSPI_INFO("%d MB %s is current selected device.", flash->chip.capacity / SZ_1M, flash->name);        
+    }
+
+    sfud_ready = TRUE;
+
+    /* sfud write data */
+    memset(write_buf, 0, sizeof(write_buf));
+    for (u8 i = 0; i < sizeof(write_buf); i++)
+    {
+        write_buf[i] = i;
+    }
+
+    /* 写入前需要先执行擦除操作 */
+    result = FQspiSfudErase(WRITE_READ_ADDR, WRITE_READ_LEN);
+    if (SFUD_SUCCESS != result)
+        return result;
+
+    result = sfud_write(flash, WRITE_READ_ADDR, WRITE_READ_LEN, write_buf);
+    if (SFUD_SUCCESS != result)
+    {
+        FQSPI_ERROR("sfud write flash failed!!!");
+        result = SFUD_ERR_NOT_FOUND;
+        return result;
+    }
+
+    /* sfud read data */
+    memset(read_buf, 0, sizeof(read_buf));
+    result = sfud_read(flash, WRITE_READ_ADDR, WRITE_READ_LEN, read_buf);
+    if (SFUD_SUCCESS != result)
+    {
+        FQSPI_ERROR("sfud read flash failed!!!");
+        result = SFUD_ERR_NOT_FOUND;
+        return result;
+    }
+
+    for(u8 i = 0; i < WRITE_READ_LEN; i++)
+    {
+        if(read_buf[i] != write_buf[i])
+        {
+            FQSPI_ERROR("The read and write data is inconsistent\r\n");
+            return SFUD_ERR_NOT_FOUND;
+        }
+    }
+
+    FQSPI_INFO("sfud qspi flash write and read success, auto test success\r\n");
+
+    return 0;
 }

@@ -26,10 +26,10 @@
 #include "fgic_cpu_interface.h"
 #include "fgic_redistributor.h"
 #include "fgic_hw.h"
-#include "ft_types.h"
-#include "kernel.h"
-#include "ft_assert.h"
-#include "ft_debug.h"
+#include "ftypes.h"
+#include "fkernel.h"
+#include "fassert.h"
+#include "fdebug.h"
 
 
 #define FGIC_DEBUG_TAG "FGIC"

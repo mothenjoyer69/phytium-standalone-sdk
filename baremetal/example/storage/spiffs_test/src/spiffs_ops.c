@@ -24,10 +24,10 @@
 /***************************** Include Files *********************************/
 #include <string.h>
 
-#include "kernel.h"
+#include "fkernel.h"
 #include "sdkconfig.h"
-#include "ft_assert.h"
-#include "ft_debug.h"
+#include "fassert.h"
+#include "fdebug.h"
 
 #include "spiffs_port.h"
 #include "spiffs_ops.h"

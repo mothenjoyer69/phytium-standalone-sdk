@@ -25,11 +25,11 @@
 #include "fpcie.h"
 #include "fpcie_hw.h"
 #include "fpcie_common.h"
-#include "parameters.h"
-#include "kernel.h"
+#include "fparameters.h"
+#include "fkernel.h"
 #include <stdio.h>
 #include <string.h>
-#include "ft_debug.h"
+#include "fdebug.h"
 
 
 #define CONFIG_SYS_PCI_CACHE_LINE_SIZE	8
@@ -743,7 +743,7 @@ FError FPcieBindBusDevices(FPcie *instance_p, u32 bus_num, u32 parent_bdf, struc
         FPcieEcamReadConfig32bit(instance_p->config.ecam,bdf, FPCI_CLASS_REVISION, &class) ; //读取classcode
         class >>= 8;
 
-		FPcieEcamReadConfig8bit(instance_p->config.ecam, bdf, FPCIE_CLASS_CODE_REG, &class_show) ;
+        FPcieEcamReadConfig8bit(instance_p->config.ecam, bdf, FPCIE_CLASS_CODE_REG, &class_show) ;
 
 		if(parent_bdf == 0xffffffff){
 			strcpy(buf_bdf_print, "root-controller");

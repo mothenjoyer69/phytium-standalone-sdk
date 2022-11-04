@@ -20,12 +20,12 @@
  *  Ver   Who  Date   Changes
  * ----- ------  -------- --------------------------------------
  */
-#include "ft_debug.h"
+#include "fdebug.h"
 #include "fnand.h"
 #include "fnand_id.h"
 #include "fnand_common_cmd.h"
-#include "ft_debug.h"
-#include "kernel.h"
+#include "fdebug.h"
+#include "fkernel.h"
 #include "sdkconfig.h"
 
 #define CONFIG_FNAND_ID_DEBUG_EN

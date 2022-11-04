@@ -29,7 +29,7 @@ extern "C"
 {
 #endif
 /***************************** Include Files *********************************/
-#include "ft_types.h"
+#include "ftypes.h"
 #include "fspim.h"
 
 /************************** Constant Definitions *****************************/
@@ -49,7 +49,6 @@ enum
 
 typedef enum
 {
-    FSPIM_OPS_LOOPBACK_POLL_BYTES,
     FSPIM_OPS_LOOPBACK_POLL_FIFO,
     FSPIM_OPS_LOOPBACK_INTERRUPT
 } FSpimOpsLoopBackType;

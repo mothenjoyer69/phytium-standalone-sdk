@@ -34,10 +34,28 @@ extern "C"
 {
 #endif
 
-#include "kernel.h"
-#include "ft_types.h"
-#include "ft_error_code.h"
+#include "fkernel.h"
+#include "ftypes.h"
+#include "ferror_code.h"
 #include "fqspi.h"
+
+/* qspi flash support manufacturer JEDEC ID */
+#define FQSPI_FLASH_MF_ID_CYPRESS            0x01
+#define FQSPI_FLASH_MF_ID_GIGADEVICE         0xC8
+#define FQSPI_FLASH_MF_ID_BOYA               0x68 
+
+/* qspi flash supported information table */
+#define FQSPI_FLASH_INFO_TABLE                                                              \
+{                                                                                           \
+    {"S25FS256S", FQSPI_FLASH_MF_ID_CYPRESS, 0x02, 0x19, FQSPI_FLASH_CAP_32MB},             \
+    {"GD25Q32C", FQSPI_FLASH_MF_ID_GIGADEVICE, 0x40, 0x16, FQSPI_FLASH_CAP_4MB},            \
+    {"GD25Q32E", FQSPI_FLASH_MF_ID_GIGADEVICE, 0x60, 0x16, FQSPI_FLASH_CAP_4MB},            \
+    {"GD25Q64B", FQSPI_FLASH_MF_ID_GIGADEVICE, 0x40, 0x17, FQSPI_FLASH_CAP_8MB},            \
+    {"GD25LQ128E", FQSPI_FLASH_MF_ID_GIGADEVICE, 0x40, 0x18, FQSPI_FLASH_CAP_16MB},         \
+    {"GD25QL256D", FQSPI_FLASH_MF_ID_GIGADEVICE, 0x60, 0x19, FQSPI_FLASH_CAP_32MB},         \
+    {"BY25Q64BS", FQSPI_FLASH_MF_ID_BOYA, 0x40, 0x17, FQSPI_FLASH_CAP_8MB},                 \
+    {"BY25Q32BS", FQSPI_FLASH_MF_ID_BOYA, 0x40, 0x16, FQSPI_FLASH_CAP_4MB}                  \
+}
 
 #define FQSPI_FLASH_CMD_WRR 0x01        /* Write status register */
 #define FQSPI_FLASH_CMD_PP 0x02         /* Page program */
@@ -73,19 +91,12 @@ extern "C"
 #define FQSPI_CMD_ENABLE_RESET 0x66     /* Software Reset Enable */
 #define FQSPI_CMD_RESET 0x99            /* Software Reset */
 
+/* boya flash */
+#define FQSPI_FLASH_CMD_WRITE_SR2 0x31  /* Write status register 2 */
+
+
 #define FQSPI_BUSY_TIMEOUT_US           1000000
 #define FQSPI_NOR_FLASH_STATE_BUSY      BIT(0)
-
-/* Manufacturer and Device ID */
-typedef struct
-{
-    u8 manufacturer_id; /* Manufacturer Id of device */
-    u8 device_id_msb;   /* Device Id of device */
-    u8 device_id_lsb;   /* Device Id of device */
-    u8 id_cfi_length;   /* ID-CFI Length */
-    u8 sector_size;     /* Physical Sector Architecture*/
-    u8 family_id;       /* family Id of device */
-} FQspiFlashId;
 
 /* Read some flash information */
 FError FQspiFlashSpecialInstruction(FQspiCtrl *pctrl, u8 cmd, u8 *buf, size_t len);
@@ -126,6 +137,8 @@ FError FQspiFlashPortReadData(FQspiCtrl *pctrl, u8 cmd, u32 chip_addr, u8 *buf, 
 /* write flash data use register port */
 FError FQspiFlashPortWriteData(FQspiCtrl *pctrl, u8 cmd, u32 chip_addr, u8 *buf, size_t len);
 
+/* detect flash information */
+FError FQspiFlashDetect(FQspiCtrl *pctrl);
 
 #ifdef __cplusplus
 }

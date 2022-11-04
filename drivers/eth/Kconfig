@@ -11,11 +11,12 @@ menu "Eth Configuration"
         default n   
 
     if  ENABLE_FGMAC
-        source "$(STANDALONE_DIR)/drivers/eth/fgmac/Kconfig"
+        source "$STANDALONE_DIR/drivers/eth/fgmac/Kconfig"
     endif
 
     if  ENABLE_FXMAC
-        source "$(STANDALONE_DIR)/drivers/eth/fxmac/Kconfig"
+        source "$STANDALONE_DIR/drivers/eth/fxmac/Kconfig"
     endif
     
 endmenu
+

@@ -24,9 +24,9 @@
 #ifndef DRIVERS_GIC_FGIC_H
 #define DRIVERS_GIC_FGIC_H
 
-#include "ft_types.h"
-#include "ft_error_code.h"
-#include "parameters.h"
+#include "ftypes.h"
+#include "ferror_code.h"
+#include "fparameters.h"
 
 
 #define FGIC_RSGI_AFF1_OFFSET 16

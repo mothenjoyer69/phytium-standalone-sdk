@@ -25,7 +25,7 @@
 
 #include "fgic.h"
 #include "fgic_hw.h"
-#include "ft_types.h"
+#include "ftypes.h"
 
 
 typedef enum

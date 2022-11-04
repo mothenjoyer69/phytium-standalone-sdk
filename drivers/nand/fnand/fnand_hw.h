@@ -30,10 +30,10 @@ extern "C"
 {
 #endif
 
-#include "kernel.h"
-#include "ft_types.h"
-#include "ft_io.h"
-#include "kernel.h"
+#include "fkernel.h"
+#include "ftypes.h"
+#include "fio.h"
+#include "fkernel.h"
 
 #define FNAND_CTRL0_OFFSET 0x00000000U
 #define FNAND_CTRL1_OFFSET 0x00000004U

@@ -22,12 +22,12 @@
  */
 
 #include "stdio.h"
-#include "ft_debug.h"
-#include "psci.h"
-#include "interrupt.h"
+#include "fdebug.h"
+#include "fpsci.h"
+#include "finterrupt.h"
 #include "fsleep.h"
 #include "share_resource.h"
-#include "ft_elf.h"
+#include "felf.h"
 #include <string.h>
 #include "strto.h"
 #include "../src/shell.h"

@@ -2,19 +2,7 @@
 #
 # Project Configuration
 #
-
-#
-#  Baremetal Configuration
-#
-CONFIG_TARGET_NAME="baremetal_a32"
-# end of  Baremetal Configuration
-
-#
-# Baremetal config
-#
-CONFIG_PCIE_DEMO_POLL=y
-# CONFIG_PCIE_DEMO_IRQ is not set
-# end of Baremetal config
+CONFIG_TARGET_NAME="e2000d_baremetal_a32"
 # end of Project Configuration
 
 #
@@ -71,10 +59,10 @@ CONFIG_ENABLE_Pl011_UART=y
 CONFIG_USE_PCIE=y
 
 #
-# pcie Configuration
+# Pcie Configuration
 #
 CONFIG_ENABLE_F_PCIE=y
-# end of pcie Configuration
+# end of Pcie Configuration
 
 # CONFIG_USE_WDT is not set
 # CONFIG_USE_DMA is not set
@@ -110,10 +98,10 @@ CONFIG_AARCH32_RAM_LD=y
 # CONFIG_AARCH64_RAM_LD is not set
 # CONFIG_USER_DEFINED_LD is not set
 CONFIG_LINK_SCRIPT_ROM=y
-CONFIG_ROM_START_UP_ADDR=0x90000000
+CONFIG_ROM_START_UP_ADDR=0x80100000
 CONFIG_ROM_SIZE_MB=1
 CONFIG_LINK_SCRIPT_RAM=y
-CONFIG_RAM_START_UP_ADDR=0x91000000
+CONFIG_RAM_START_UP_ADDR=0x81000000
 CONFIG_RAM_SIZE_MB=64
 CONFIG_HEAP_SIZE=2
 CONFIG_SVC_STACK_SIZE=0x1000

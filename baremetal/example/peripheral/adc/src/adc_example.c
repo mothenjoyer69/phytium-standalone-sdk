@@ -23,17 +23,16 @@
 
 #include <stdio.h>
 #include <string.h>
-#include <generic_timer.h>
-#include "ft_assert.h"
-#include "ft_error_code.h"
-#include "interrupt.h"
-#include "parameters.h"
+#include "fgeneric_timer.h"
+#include "fassert.h"
+#include "ferror_code.h"
+#include "finterrupt.h"
+#include "fparameters.h"
 #include "fsleep.h"
 #include "fadc.h"
 #include "fadc_hw.h"
-#include "cpu_info.h"
+#include "fcpu_info.h"
 #include "fiopad_comm.h"
-
 
 static FAdcCtrl adc_ctrl;
 static FAdcConfig adc_config;
@@ -44,6 +43,11 @@ static FAdcConfig adc_config;
 #define FADC_TEST_WARRN(format, ...) FT_DEBUG_PRINT_W(FADC_TEST_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FADC_TEST_ERROR(format, ...) FT_DEBUG_PRINT_E(FADC_TEST_DEBUG_TAG, format, ##__VA_ARGS__)
 
+/* adc channel used */
+#define FADC_CHANNEL_USE 0
+
+/* adc read times */
+#define FADC_READ_TIMES 30
 
 /* TESTC board, ADC_VREF = 1.25V */
 #define REF_VOL 1.25
@@ -69,31 +73,28 @@ FError FAdcInitTest(u32 adc_id)
 }
 
 
-FError FAdcConfigTest(u32 channel, u8 convert_mode, u8 channel_mode,  
-                    u32 convert_interval, u32 clk_div, u16 high_threshold, u16 low_threshold)
+FError FAdcConfigTest(u8 convert_mode, u8 channel_mode, u32 convert_interval, u32 clk_div)
 {
     FError ret = FADC_SUCCESS;
     
     FAdcConvertConfig convert_config; /* adc convert config */
-    
-    FAdcThresholdConfig threshold_config; /* adc channel threshold config */
-    
     memset(&convert_config, 0, sizeof(convert_config));
-    memset(&threshold_config, 0, sizeof(threshold_config));
-
-    FIOPadSetAdcMux(adc_ctrl.config.instance_id, channel);
     
     convert_config.convert_mode = convert_mode;
     convert_config.channel_mode = channel_mode;
     convert_config.convert_interval = convert_interval;
     convert_config.clk_div = clk_div;
-    threshold_config.high_threshold[channel] = high_threshold;
-    threshold_config.low_threshold[channel] = low_threshold;
+    ret = FAdcVariableConfig(&adc_ctrl, &convert_config);
 
-    ret = FAdcVariableConfig(&adc_ctrl, channel, &convert_config, &threshold_config);
-    
     return ret;
 }
+
+void FAdcChannelEnableTest(u32 channel, boolean state)
+{
+    FIOPadSetAdcMux(adc_ctrl.config.instance_id, channel);
+    FAdcChannelEnable(&adc_ctrl, channel, state);
+}
+
 
 FError FAdcChannelThresholdSetTest(u32 channel, u16 high_threshold, u16 low_threshold)
 {
@@ -103,11 +104,11 @@ FError FAdcChannelThresholdSetTest(u32 channel, u16 high_threshold, u16 low_thre
   
     memset(&threshold_config, 0, sizeof(threshold_config));
     
-    threshold_config.high_threshold[channel] = high_threshold;
-    threshold_config.low_threshold[channel] = low_threshold;
+    threshold_config.high_threshold = high_threshold;
+    threshold_config.low_threshold = low_threshold;
 
     ret = FAdcChannelThresholdSet(&adc_ctrl, channel, &threshold_config);
-    
+
     return ret;
 }
 
@@ -203,10 +204,9 @@ static void FAdcErrorIrqCallback(void *param)
 
 static void FAdcIrqSet(FAdcCtrl *instance_p)
 {
-
     u32 cpu_id;
     GetCpuId(&cpu_id);
-    printf("cpu_id is cpu_id %d \r\n",cpu_id);
+    printf("cpu_id is %d \r\n",cpu_id);
     InterruptSetTargetCpus(instance_p->config.irq_num, cpu_id);
     
 	FAdcRegisterInterruptHandler(instance_p, FADC_INTR_EVENT_COVFIN, FAdcCovfinIrqCallback, (void *)instance_p);
@@ -220,7 +220,7 @@ static void FAdcIrqSet(FAdcCtrl *instance_p)
 
 }
 
-static void FAdcIrqAllEnableTest(FAdcCtrl *instance_p)
+static void FAdcIrqAllEnable(FAdcCtrl *instance_p)
 {
     int channel = 0;
     FAdcIntrEventType event_type = FADC_INTR_EVENT_COVFIN;
@@ -246,11 +246,86 @@ void FAdcInterruptInitTest(void)
 	FAdcIrqSet(&adc_ctrl);
 
     /* enable adc irq */
-    FAdcIrqAllEnableTest(&adc_ctrl);
+    FAdcIrqAllEnable(&adc_ctrl);
 }
 
 void FAdcInterruptDeinitTest(void)
 {
     /* interrupt deinit */
     InterruptMask(adc_ctrl.config.irq_num);
+}
+
+FError FAdcAutoTest(u32 adc_id)
+{
+    FASSERT(adc_id < FADC_INSTANCE_NUM);
+    FError ret = FADC_SUCCESS;
+
+    memset(&adc_ctrl, 0, sizeof(adc_ctrl));
+    memset(&adc_config, 0, sizeof(adc_config));
+    adc_config = *FAdcLookupConfig(adc_id);
+    ret = FAdcCfgInitialize(&adc_ctrl, &adc_config);
+    if(ret != FADC_SUCCESS)
+    {
+        FADC_TEST_ERROR("FAdcCfgInitialize failed.\n");
+        return FADC_ERR_CMD_FAILED;
+    }
+
+    FAdcConvertConfig convert_config; /* adc convert config */    
+    memset(&convert_config, 0, sizeof(convert_config));
+    convert_config.convert_mode = FADC_CONTINUOUS_CONVERT;
+    convert_config.channel_mode = FADC_MULTI_CHANNEL;
+    convert_config.convert_interval = 10000;
+    convert_config.clk_div = 8;
+    ret = FAdcVariableConfig(&adc_ctrl, &convert_config);
+    if(ret != FADC_SUCCESS)
+    {
+        FADC_TEST_ERROR("FAdcVariableConfig failed.\n");
+        return FADC_ERR_CMD_FAILED;
+    }
+
+    /* adc channel threshold config */
+    FAdcThresholdConfig threshold_config; 
+    memset(&threshold_config, 0, sizeof(threshold_config));
+    threshold_config.high_threshold = 1000;
+    threshold_config.low_threshold = 0;
+    ret = FAdcChannelThresholdSet(&adc_ctrl, FADC_CHANNEL_USE, &threshold_config);
+    if(ret != FADC_SUCCESS)
+    {
+        FADC_TEST_ERROR("FAdcChannelThresholdSet failed.\n");
+        return FADC_ERR_CMD_FAILED;
+    }
+
+    FIOPadSetAdcMux(adc_ctrl.config.instance_id, FADC_CHANNEL_USE);
+
+    FAdcChannelEnable(&adc_ctrl, FADC_CHANNEL_USE, TRUE);
+
+    /* set adc irq handler */
+	FAdcIrqSet(&adc_ctrl);
+
+    /* enable adc irq */
+    FAdcIrqAllEnable(&adc_ctrl);
+
+    /* start adc convert */
+    FAdcConvertStart(&adc_ctrl);
+
+    float val = 0.0;
+    u16 adc_val = 0;
+
+    for (int i = 0; i < FADC_READ_TIMES; i++)
+    {
+        ret = FAdcReadConvertResult(&adc_ctrl, FADC_CHANNEL_USE, &adc_val);
+        if(ret == FADC_SUCCESS)
+        {
+            val = (float)adc_val;
+            val = val * REF_VOL / 1024; /* 2^10 */
+            printf("read success, count=%d, reg_value=%d, value=%f\n", i, adc_val, val);
+        }   
+        else
+        {
+            printf("read failed.\n");
+        }
+            
+        fsleep_seconds(2);
+    }
+    return ret;
 }

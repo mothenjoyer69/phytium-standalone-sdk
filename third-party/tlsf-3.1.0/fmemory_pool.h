@@ -33,7 +33,7 @@ extern "C"
 
 #include <stdio.h>
 
-#include "ft_error_code.h"
+#include "ferror_code.h"
 
 #include "tlsf.h"
 #include "fslink_list.h"

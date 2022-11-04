@@ -24,7 +24,7 @@
 
 
 /***************************** Include Files *********************************/
-#include "parameters.h"
+#include "fparameters.h"
 
 #include "fgpio_hw.h"
 #include "fgpio.h"
@@ -96,11 +96,11 @@ static void FGpioSetIrqNum(u32 instance_id, FGpioConfig *ptr)
         {
             irq_num = FGPIO_3_IRQ_NUM;
         }
-        else if (FGPIO_4_IRQ_NUM == instance_id)
+        else if (FGPIO_ID_4 == instance_id)
         {
             irq_num = FGPIO_4_IRQ_NUM;
         }
-        else if (FGPIO_5_IRQ_NUM == instance_id)
+        else if (FGPIO_ID_5 == instance_id)
         {
             irq_num = FGPIO_5_IRQ_NUM;
         }

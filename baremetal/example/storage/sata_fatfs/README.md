@@ -18,7 +18,9 @@
 
 本例程在FT2000_4/D2000/E2000D平台测试通过，您可以参考以下方法配置本例程所需要的硬件和软件环境
 - FT2000_4/D2000/E2000D开发板，以FT2000_4开发板为例，利用PCIE-SATA完成例程测试
-- 由于FT2000_4/D2000/E2000D平台无Sata接口，使用Marvell 88SE9215芯片通过PCIE接口转接Sata，外接Sata硬盘, 将转接板插入J7的PCIE插槽，接入sata硬盘至转接板的CN2(也就是port 1)
+- 由于FT2000_4/D2000平台无Sata接口，使用Marvell 88SE9215芯片通过PCIE接口转接Sata，外接Sata硬盘, 将转接板插入J7的PCIE插槽，接入sata硬盘至转接板的CN2(也就是port 1)
+- E2000D平台有Sata接口，可直接使用
+- 本例程以E2000D demo板通过PCIE接口转接Sata为例
 
 ![hardware](./fig/hardware.png)
 
@@ -32,23 +34,24 @@
 - PCIE组件，作为转接接口，依赖USE_PCIE
 - SATA组件，依赖 USE_SATA
 
-- 本例子已经提供好具体的编译指令，以下进行介绍：
-    1. make 将目录下的工程进行编译
-    2. make clean  将目录下的工程进行清理
-    3. make boot   将目录下的工程进行编译，并将生成的elf 复制到目标地址
-    4. make load_d2000_aarch64  将预设64bit d2000 下的配置加载至工程中
-    5. make load_d2000_aarch32  将预设32bit d2000 下的配置加载至工程中
-    6. make load_ft2004_aarch64  将预设64bit ft2004 下的配置加载至工程中
-    7. make load_ft2004_aarch32  将预设32bit ft2004 下的配置加载至工程中
-    8. make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
-    9. make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
-    10. make menuconfig   配置目录下的参数变量
-    11. make build_all    编译目录下的项目工程
-    12. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
+本例子已经提供好具体的编译指令，以下进行介绍：
+- make 将目录下的工程进行编译
+- make clean  将目录下的工程进行清理
+- make boot   将目录下的工程进行编译，并将生成的elf 复制到目标地址
+- make load_d2000_aarch64  将预设64bit d2000 下的配置加载至工程中
+- make load_d2000_aarch32  将预设32bit d2000 下的配置加载至工程中
+- make load_ft2004_aarch64  将预设64bit ft2004 下的配置加载至工程中
+- make load_ft2004_aarch32  将预设32bit ft2004 下的配置加载至工程中
+- make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
+- make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
+- make load_e2000q_aarch64  将预设64bit e2000q 下的配置加载至工程中
+- make load_e2000q_aarch32  将预设32bit e2000q 下的配置加载至工程中
+- make menuconfig   配置目录下的参数变量
+- make backup_kconfig 将目录下的sdkconfig 备份到./configs下
 
-- 具体使用方法为：
-    - 在当前目录下
-    - 执行以上指令
+具体使用方法为：
+- 在当前目录下
+- 执行以上指令
 
 ### 2.3 构建和下载
 
@@ -59,7 +62,7 @@
 
 - 选择目标平台和例程需要的配置
 ```
-make load_ft2004_aarch32
+make load_e2000d_aarch32
 ```
 
 - 进行编译
@@ -99,7 +102,7 @@ $ fatfs_sata
 
 ![cmd](./fig/cmd.png)
 
-### 2.4.2 格式化sata卡
+### 2.4.2 格式化sata
 
 - 将sata格式化为FAT，如果之前已经是FAT格式，此步骤可以跳过；如果sata的容量比较大，Format时间会稍长；
 ```
@@ -114,9 +117,7 @@ $ fatfs_sata format
 ```
 $ fatfs_sata mount
 ```
-
 ![mount](./fig/mount.png)
-
 
 ### 2.4.3 创建一个文件"hello.txt"
 
@@ -150,13 +151,23 @@ $ fatfs_sata list
 ```
 ![list](./fig/list.png)
 
+### 2.4.6 sata fatfs的自动读写
+
+- 自动测试sata fatfs，此命令需在上电后直接执行，不能在上述命令执行完后再执行
+```
+$ fatfs_sata auto
+```
+
+![auto](./fig/auto.png)
+
+
 ### 2.4.7 开机重启后观察文件是否存在
 
 ## 3. 如何解决问题
 
 ><font size="1">主要记录使用例程中可能会遇到的问题，给出相应的解决方案</font><br />
 
-- 如果使用E2000D开发板，可以使用sata控制器，则需要在fatfs的介质选择中使能SELECT_FATFS_FSATA_CONTROLLER
+- 如果使用E2000开发板，还可以选择使用sata控制器，只需要在fatfs的介质选择中使能SELECT_FATFS_FSATA_CONTROLLER
 ![menuconfig](./fig/menuconfig.png)
 
 ## 4. 修改历史记录
@@ -164,3 +175,5 @@ $ fatfs_sata list
 ><font size="1">记录例程的重大修改记录，标明修改发生的版本号 </font><br />
 
 V0.0.1 首次合入
+V0.0.2 支持E2000 sata控制器
+V0.0.3 支持E2000 demo板

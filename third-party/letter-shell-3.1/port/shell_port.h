@@ -25,7 +25,7 @@
 #define __SHELL_PORT_H__
 
 #include "../src/shell.h"
-#include "ft_types.h"
+#include "ftypes.h"
 
 extern Shell shell;
 void LSUserShellLoop(void);

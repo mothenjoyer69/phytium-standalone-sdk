@@ -32,7 +32,7 @@ extern "C" {
 #include "netif/etharp.h"
 #include "lwip/sys.h"
 #include "lwip_port.h"
-#include "f_printk.h"
+#include "fprintk.h"
 #include "fxmac.h"
 #include "ethernetif_queue.h"
 #include "arch/cc.h"
@@ -59,8 +59,8 @@ void 	ethernetif_error_handler(FXmac * Temac);
 typedef struct {
 	FXmac xmac_ctrl;
 	/* queue to store overflow packets */
-	PqQueue *recv_q;
-	PqQueue *send_q;
+	PqQueue recv_q;
+	PqQueue send_q;
 	/* pointers to memory holding buffer descriptors (used only with SDMA) */
 	void *rx_bdspace;
 	void *tx_bdspace;

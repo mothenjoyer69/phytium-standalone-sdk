@@ -20,9 +20,9 @@
 - 3. 支持的 Flash 容量不能超过 128 MB
 - 4. 不支持坏块检测和坏块处理
 
-本例程通过 SPIFFS 测试了 SPI Nor-flash文件系统的基本功能，如文件系统格式化，文件的创建、读写、删除和枚举等，例程在FT2000/4上测试通过，使用的Nor Flash介质型号是GD25Q256，容量为32MB。
+本例程通过 SPIFFS 测试了 SPI Nor-flash文件系统的基本功能，如文件系统格式化，文件的创建、读写、删除和枚举等，例程在FT2000/4,D2000,E2000上测试通过，使用的Nor Flash介质型号是GD或者BY系列
 
-需要特别注意norflash型号的选择。
+需要特别注意norflash型号的选择，其容量应该不小于4MB
 
 ## 2. 如何使用例程
 
@@ -32,10 +32,10 @@
 
 ><font size="1">哪些硬件平台是支持的，需要哪些外设，例程与开发板哪些IO口相关等（建议附录开发板照片，展示哪些IO口被引出）</font><br />
 
-- FT2000_4/D2000/E2000D开发板
-- GD25Q256或其它16脚封装的Nor-Flash芯片
+- FT2000_4/D2000/E2000开发板，以下测试以E2000Q demo板为例
+- GD或BY Nor-Flash芯片，以下测试以BY25Q32为例
 
-![board](./figs/board.jpg)
+![board](./figs/board.png)
 
 ### 2.2 SDK配置方法
 
@@ -57,19 +57,20 @@
 
 ><font size="1">描述构建、烧录下载镜像的过程，列出相关的命令</font><br />
 
-- 本例子已经提供好具体的编译指令，以下进行介绍：
-    1. make 将目录下的工程进行编译
-    2. make clean  将目录下的工程进行清理
-    3. make boot   将目录下的工程进行编译，并将生成的elf 复制到目标地址
-    4. make load_d2000_aarch64  将预设64bit d2000 下的配置加载至工程中
-    5. make load_d2000_aarch32  将预设32bit d2000 下的配置加载至工程中
-    6. make load_ft2004_aarch64  将预设64bit ft2004 下的配置加载至工程中
-    7. make load_ft2004_aarch32  将预设32bit ft2004 下的配置加载至工程中
-    8. make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
-    9. make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
-    10. make menuconfig   配置目录下的参数变量
-    11. make build_all    编译目录下的项目工程
-    12. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
+本例子已经提供好具体的编译指令，以下进行介绍:
+- make 将目录下的工程进行编译
+- make clean  将目录下的工程进行清理
+- make boot   将目录下的工程进行编译，并将生成的elf 复制到目标地址
+- make load_d2000_aarch64  将预设64bit d2000 下的配置加载至工程中
+- make load_d2000_aarch32  将预设32bit d2000 下的配置加载至工程中
+- make load_ft2004_aarch64  将预设64bit ft2004 下的配置加载至工程中
+- make load_ft2004_aarch32  将预设32bit ft2004 下的配置加载至工程中
+- make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
+- make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
+- make load_e2000q_aarch64  将预设64bit e2000q 下的配置加载至工程中
+- make load_e2000q_aarch32  将预设32bit e2000q 下的配置加载至工程中
+- make menuconfig   配置目录下的参数变量
+- make backup_kconfig 将目录下的sdkconfig 备份到./configs下
 
 - 完成平台选择和配置后，输入以下命令完成构建烧录，观察串口返回
 ```
@@ -97,9 +98,9 @@ make clean boot
 
 #### 2.4.1 格式化和挂载 SPIFFS
 
-- 从 nor-flash 中分配一块空间给 SPIFFS 使用，空间起始地址和 SPIFFS 的块大小（默认4096或者0x1000）对齐，这里起始地址设置为8MB = 0x800000, 大小设置为1MB = 0x100000
+- 从 nor-flash 中分配一块空间给 SPIFFS 使用，空间起始地址和 SPIFFS 的块大小（默认4096或者0x1000）对齐，这里起始地址设置为0x360000, 大小设置为0x80000
 ```
-spiffs init 0x800000  0x100000
+spiffs init 0x360000 0x80000
 ```
 
 - 为 SPIFFS 格式化 nor-flash
@@ -153,6 +154,16 @@ spiffs remove "4.bin"
 spiffs ls
 ```
 
+#### 2.4.3 SPIFFS自动测试读写文件
+
+- 依次进行初始化SPIFFS，格式化，创建文件，写文件，读文件，删除文件的操作
+```
+spiffs auto
+```
+
+![auto](./figs/auto.png)
+
+
 ## 3. 如何解决问题
 
 ><font size="1">主要记录使用例程中可能会遇到的问题，给出相应的解决方案</font><br />
@@ -162,6 +173,6 @@ spiffs ls
 ><font size="1">记录例程的重大修改记录，标明修改发生的版本号 </font><br />
 
 v0.1.17 2022-4-13 首次合入
-
+v0.4.0  2022-11-3 进行部分修改，加入e2000描述
 
 

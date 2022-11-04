@@ -21,9 +21,9 @@
  * ----- ------     --------    --------------------------------------
  * 0.1.0  liushengming  2022.06.20  init
  */
-#include "ft_types.h"
-#include "parameters.h"
-#include "ft_assert.h"
+#include "ftypes.h"
+#include "fparameters.h"
+#include "fassert.h"
 #include "fmio.h"
 #include "fmio_hw.h"
 

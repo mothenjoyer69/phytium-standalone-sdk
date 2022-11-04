@@ -26,7 +26,7 @@
 
 /***************************** Include Files *********************************/
 
-#include "parameters.h"
+#include "fparameters.h"
 #include "fgmac.h"
 
 /************************** Constant Definitions *****************************/

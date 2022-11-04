@@ -21,21 +21,20 @@
  * ----- ------     --------    --------------------------------------
  */
 
-#include "ft_types.h"
+#include "ftypes.h"
 #include "fpl011.h"
 #include "stdio.h"
-#include "ft_debug.h"
-#include "ft_error_code.h"
-#include "parameters.h"
+#include "fdebug.h"
+#include "ferror_code.h"
+#include "fparameters.h"
 #include "uart_test.h"
 #include <string.h>
 #include "fpl011_hw.h"
-#include "interrupt.h"
+#include "finterrupt.h"
 #include "fsleep.h"
 #include "fpinctrl.h"
-#include "cpu_info.h"
+#include "fcpu_info.h"
 #include "sdkconfig.h"
-
 
 #if defined(CONFIG_TARGET_E2000)
 #include "fmio.h"
@@ -55,21 +54,6 @@ FMioCtrl uart_test;
  */
 #define INTR_TEST_BUFFER_SIZE	99
 #define POLL_TEST_BUFFER_SIZE	26 //poll mode use the fifo space,no more than 26
-
-#define UART0_RXD_FUNC_B2        FPIN_FUNC3 /* AG45 */
-#define UART0_TXD_FUNC_B2        FPIN_FUNC3 /* AE51 */
-#define UART0_RXD_FUNC_B4        FPIN_FUNC4 /* J33 */
-#define UART0_TXD_FUNC_B4        FPIN_FUNC4 /* J35 */
-#define UART1_RXD_FUNC           FPIN_FUNC0 /* AW47 */
-#define UART1_TXD_FUNC           FPIN_FUNC0 /* AU47 */
-#define UART2_RXD_FUNC_B1        FPIN_FUNC0 /* A43 */
-#define UART2_TXD_FUNC_B1        FPIN_FUNC0 /* A45 */
-#define UART2_RXD_FUNC_B4        FPIN_FUNC4 /* J39 */
-#define UART2_TXD_FUNC_B4        FPIN_FUNC4 /* J37 */
-#define UART3_RXD_FUNC_B4        FPIN_FUNC2 /* L33 */
-#define UART3_TXD_FUNC_B4        FPIN_FUNC2 /* N31 */
-#define UART3_RXD_FUNC_B2        FPIN_FUNC3 /* AC51 */
-#define UART3_TXD_FUNC_B2        FPIN_FUNC3 /* AC49 */
 
 /*
  * The following buffers are used in this example to send and receive data
@@ -94,34 +78,6 @@ FPl011Format format_default = {
 volatile int total_received_count;
 volatile int total_sent_count;
 volatile int total_error_count;
-
-static void FUartSetIoMux(u32 instance_id)
-{
-    switch (instance_id)
-    {
-#if defined(CONFIG_TARGET_E2000D) || defined(CONFIG_TARGET_E2000S)
-    case FUART0_ID:
-        FPinSetFunc(FIOPAD_J33, UART0_RXD_FUNC_B4);
-        FPinSetFunc(FIOPAD_J35, UART0_TXD_FUNC_B4);
-        break;
-    case FUART1_ID:
-        FPinSetFunc(FIOPAD_AW47, UART1_RXD_FUNC);
-        FPinSetFunc(FIOPAD_AU47, UART1_TXD_FUNC);
-        break;
-    case FUART2_ID:
-        FPinSetFunc(FIOPAD_A43, UART2_RXD_FUNC_B1);
-        FPinSetFunc(FIOPAD_A45, UART2_TXD_FUNC_B1);
-        break;
-    case FUART3_ID:
-        FPinSetFunc(FIOPAD_L33, UART3_RXD_FUNC_B4);
-        FPinSetFunc(FIOPAD_N31, UART3_TXD_FUNC_B4);
-        break;
-    default:
-        FASSERT(0);
-        break;
-#endif
-    }
-}
 
 #if defined(CONFIG_TARGET_E2000)
 FError FTestMioUartInit(u32 id,FPl011Format *format,FPl011 *uart_p)
@@ -155,7 +111,10 @@ FError FTestMioUartInit(u32 id,FPl011Format *format,FPl011 *uart_p)
         return ERR_GENERAL;
     }
 
+#if defined(CONFIG_TARGET_E2000)
     FIOPadSetMioMux(id);
+#endif
+
     memcpy(&config_value,config_p,sizeof(FPl011Config));
 
     config_value.base_address = FMioFuncGetAddress(pctrl,FMIO_FUNC_SET_UART);
@@ -197,7 +156,9 @@ FError FTestUartInit(u32 id,FPl011Format *format,FPl011 *uart_p)
     }
     memcpy(&config_value,config_p,sizeof(FPl011Config)) ;
 
-    FUartSetIoMux(id);
+#if defined(CONFIG_TARGET_E2000)
+    FIOPadSetUartMux(id);
+#endif
 
     ret = FPl011CfgInitialize(uart_p, &config_value);
     if(ret != FT_SUCCESS)
@@ -215,8 +176,7 @@ FError FTestUartInit(u32 id,FPl011Format *format,FPl011 *uart_p)
 
     /* Start Uart */
     FPl011SetOptions(uart_p,FPL011_OPTION_UARTEN|FPL011_OPTION_RXEN|FPL011_OPTION_TXEN|FPL011_OPTION_DTR|FPL011_OPTION_RTS);
-
-    UART_TEST_DEBUG_I("FTestUartInit baudrate:%d,data_bits:%d,parity:%d,stopbits:%d is ok.",format->baudrate,format->data_bits+5,format->parity,format->stopbits+1);
+    UART_TEST_DEBUG_I("FTestUartInit baudrate:%d,data_bits:%d,parity:%d,stopbits:%d is ok.", format->baudrate, format->data_bits + 5, format->parity, format->stopbits + 1);
     return FT_SUCCESS;
 }
 

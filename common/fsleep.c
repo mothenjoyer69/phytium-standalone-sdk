@@ -23,10 +23,10 @@
 
 
 #include "fsleep.h"
-#include "generic_timer.h"
-#include "kernel.h"
-#include "parameters.h"
-#include "ft_types.h"
+#include "fgeneric_timer.h"
+#include "fkernel.h"
+#include "fparameters.h"
+#include "ftypes.h"
 
 static u32 fsleep_general(u32 ticks, u32 div)
 {

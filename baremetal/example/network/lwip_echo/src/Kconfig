@@ -17,6 +17,9 @@ menu " E2000 board Configuration"
             bool "evaluation board c"
         config BOARD_TYPE_A
             bool "evaluation board a"
+        config BOARD_TYPE_DEMO
+            bool "evaluation board demo"    
         endchoice # BUILD_TARGET_ARCH_TYPE
+
 
 endmenu

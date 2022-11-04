@@ -22,11 +22,11 @@
  */
 
 #include "fxmac.h"
-#include "ft_types.h"
+#include "ftypes.h"
 #include "fxmac_hw.h"
 #include "stdio.h"
 
-#include "ft_debug.h"
+#include "fdebug.h"
 
 
 #define FXMAC_DEBUG_TAG "FXMAC"
@@ -37,7 +37,7 @@
 
 
 static void FXmacReset(FXmac *instance_p);
-extern FError FXmacSetTypeIdCheck(FXmac *instance_p, u32 id_check, u8 Index);
+extern FError FXmacSetTypeIdCheck(FXmac *instance_p, u32 id_check, u8 index);
 
 /**
  * @name: FXmacSelectClk
@@ -341,6 +341,8 @@ void FXmacStop(FXmac *instance_p)
     /* Disable all interrupts */
     FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_IDR_OFFSET,
                      FXMAC_IXR_ALL_MASK);
+    
+
 
     /* Disable the receiver & transmitter */
     reg_val = FXMAC_READREG32(instance_p->config.base_address,
@@ -528,7 +530,7 @@ static void FXmacReset(FXmac *instance_p)
 {
     u32 reg_val, write_reg = 0;
     u8 i;
-    s8 mac_addr[6] = {0};
+    s8 mac_addr[6] = {0x0,0x0,0x0,0x0,0x0,0x0};
     u32 rx_buf_num;
 
     FASSERT(instance_p != NULL);
@@ -569,14 +571,7 @@ static void FXmacReset(FXmac *instance_p)
                      FXMAC_TXSR_OFFSET, FXMAC_SR_ALL_MASK);
 
     FXmacClearHash(instance_p);
-
-    mac_addr[0] = 0x11;
-    mac_addr[1] = 0x22;
-    mac_addr[2] = 0x33;
-    mac_addr[3] = 0x44;
-    mac_addr[4] = 0x55;
-    mac_addr[5] = 0x66;
-
+    
     /* set default mac address */
     for (i = 0U; i < 4U; i++)
     {
@@ -668,11 +663,9 @@ void FXmacInitInterface(FXmac *instance_p)
     }
     else if (config_p->interface == FXMAC_PHY_INTERFACE_MODE_SGMII)
     {
-        FXMAC_PRINT_I("right place \r\n");
         config = FXMAC_READREG32(config_p->base_address, FXMAC_NWCFG_OFFSET);
         config |= FXMAC_NWCFG_PCSSEL_MASK | FXMAC_NWCFG_SGMII_MODE_ENABLE_MASK;
-        // config |= FXMAC_NWCFG_SGMII_MODE_ENABLE_MASK; // loop back mode must use this bit
-        
+
         config &= ~(FXMAC_NWCFG_100_MASK | FXMAC_NWCFG_FDEN_MASK);
         
         if (instance_p->moudle_id >= 2)
@@ -696,8 +689,6 @@ void FXmacInitInterface(FXmac *instance_p)
 
         FXMAC_WRITEREG32(config_p->base_address, FXMAC_NWCFG_OFFSET, config);
         
-        FXMAC_PRINT_I("FXMAC_NWCFG_OFFSET is %x \r\n", FXMAC_READREG32(config_p->base_address, FXMAC_NWCFG_OFFSET));
-
         if (config_p->speed == FXMAC_SPEED_2500)
         {
             control = FXMAC_READREG32(config_p->base_address, FXMAC_NWCTRL_OFFSET);
@@ -715,27 +706,15 @@ void FXmacInitInterface(FXmac *instance_p)
         control &= ~FXMAC_NWCTRL_ENABLE_HS_MAC_MASK;
         FXMAC_WRITEREG32(config_p->base_address, FXMAC_NWCTRL_OFFSET, control);
 
-        if (config_p->auto_neg)
-        {
-            control = FXMAC_READREG32(config_p->base_address, FXMAC_PCS_CONTROL_OFFSET);
-            control |= FXMAC_PCS_CONTROL_ENABLE_AUTO_NEG;
-            FXMAC_WRITEREG32(config_p->base_address, FXMAC_PCS_CONTROL_OFFSET, control);
-        }
-        else
-        {
-            control = FXMAC_READREG32(config_p->base_address, FXMAC_PCS_CONTROL_OFFSET);
-            control &= ~FXMAC_PCS_CONTROL_ENABLE_AUTO_NEG;
-            FXMAC_WRITEREG32(config_p->base_address, FXMAC_PCS_CONTROL_OFFSET, control);
-        }
-
-        FXMAC_PRINT_I("FXMAC_NWCFG_OFFSET is %x \r\n", FXMAC_READREG32(config_p->base_address, FXMAC_NWCFG_OFFSET));
-
+        control = FXMAC_READREG32(config_p->base_address, FXMAC_PCS_CONTROL_OFFSET);
+        control |= FXMAC_PCS_CONTROL_ENABLE_AUTO_NEG;
+        FXMAC_WRITEREG32(config_p->base_address, FXMAC_PCS_CONTROL_OFFSET, control);
     }
     else
     {
         config = FXMAC_READREG32(config_p->base_address, FXMAC_NWCFG_OFFSET);
 
-        FXMAC_PRINT_I("select rgmii teset \r\n");
+        FXMAC_PRINT_I("select rgmii \r\n");
 
         config &= ~FXMAC_NWCFG_PCSSEL_MASK;
         config &= ~(FXMAC_NWCFG_100_MASK | FXMAC_NWCFG_FDEN_MASK);
