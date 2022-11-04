@@ -9,9 +9,9 @@
 
 #include <string.h>
 
-#include "parameters.h"
+#include "fparameters.h"
 
-#include "ft_debug.h"
+#include "fdebug.h"
 #include "fsdmmc_app.h"
 #include "port_sdmmc.h"
 

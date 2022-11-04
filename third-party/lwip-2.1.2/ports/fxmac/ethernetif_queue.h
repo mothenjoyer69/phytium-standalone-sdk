@@ -27,7 +27,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-#include "ft_types.h"
+#include "ftypes.h"
 #define PQ_QUEUE_SIZE 4096
 
 typedef struct 

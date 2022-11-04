@@ -23,7 +23,7 @@
 
 
 #include "fcan.h"
-#include "parameters.h"
+#include "fparameters.h"
 
 const FCanConfig FCanConfigTbl[FCAN_INSTANCE_NUM] =
 {

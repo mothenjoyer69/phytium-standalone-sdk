@@ -44,8 +44,8 @@ extern "C"
 #endif
 /***************************** Include Files *********************************/
 
-#include "parameters.h"
-#include "ft_io.h"
+#include "fparameters.h"
+#include "fio.h"
 
 /************************** Constant Definitions *****************************/
 

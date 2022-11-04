@@ -24,10 +24,10 @@
 /***************************** Include Files *********************************/
 #include <string.h>
 
-#include "kernel.h"
+#include "fkernel.h"
 #include "sdkconfig.h"
-#include "ft_assert.h"
-#include "ft_debug.h"
+#include "fassert.h"
+#include "fdebug.h"
 
 #include "spiffs_port.h"
 #include "spiffs_ops.h"
@@ -463,8 +463,8 @@ int FSpiffsOpsAutoTest(void)
     const char *file_name = "test.txt";
     const char write_buf[FSPIFFS_RW_BUF_SIZE] = "hello qspi nor flash spiffs";
 
-    u32 phy_addr = 7 * SZ_1M;
-    u32 phy_size = SZ_1M;
+    u32 phy_addr = 0x360000;
+    u32 phy_size = 0x80000;
    
     ret = FSpiffsOpsInit(phy_addr, phy_size);
     if (FSPIFFS_PORT_OK != ret)

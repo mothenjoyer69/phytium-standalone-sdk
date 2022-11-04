@@ -24,12 +24,12 @@
 /***************************** Include Files *********************************/
 #include <string.h>
 
-#include "parameters.h"
-#include "ft_assert.h"
-#include "cache.h"
-#include "interrupt.h"
-#include "ft_debug.h"
-#include "cpu_info.h"
+#include "fparameters.h"
+#include "fassert.h"
+#include "fcache.h"
+#include "finterrupt.h"
+#include "fdebug.h"
+#include "fcpu_info.h"
 
 #include "fsdio_app.h"
 #include "include/sdmmc_cmd.h"

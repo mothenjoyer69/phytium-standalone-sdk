@@ -32,10 +32,10 @@ extern "C"
 
 /***************************** Include Files *********************************/
 
-#include "ft_types.h"
-#include "ft_assert.h"
-#include "ft_error_code.h"
-#include "kernel.h"
+#include "ftypes.h"
+#include "fassert.h"
+#include "ferror_code.h"
+#include "fkernel.h"
 
 #define FGMAC_PHY_MAX_NUM                         32U
 

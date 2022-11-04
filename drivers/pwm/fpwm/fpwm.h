@@ -29,12 +29,12 @@ extern "C"
 {
 #endif
 
-#include "ft_types.h"
-#include "ft_debug.h"
-#include "ft_error_code.h"
-#include "kernel.h"
-#include "ft_assert.h"
-#include "parameters.h"
+#include "ftypes.h"
+#include "fdebug.h"
+#include "ferror_code.h"
+#include "fkernel.h"
+#include "fassert.h"
+#include "fparameters.h"
 
 #define FPWM_SUCCESS          FT_SUCCESS  
 #define FPWM_ERR_INVAL_PARM   FT_MAKE_ERRCODE(ErrModBsp, ErrBspPwm, 1)

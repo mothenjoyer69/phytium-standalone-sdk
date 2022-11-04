@@ -22,9 +22,9 @@
  */
 
 #include <stdio.h>
-#include "parameters.h"
+#include "fparameters.h"
 #include "fpwm_hw.h"
-#include "ft_assert.h"
+#include "fassert.h"
 
 /**
  * @name: FPwmLsdEnable

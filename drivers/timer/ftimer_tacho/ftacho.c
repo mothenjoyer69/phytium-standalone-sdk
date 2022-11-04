@@ -24,12 +24,12 @@
 /***************************** Include Files *********************************/
 
 #include <string.h>
-#include "ft_assert.h"
-#include "kernel.h"
+#include "fassert.h"
+#include "fkernel.h"
 #include "fsleep.h"
 #include "ftimer_tacho_hw.h"
 #include "ftimer_tacho.h"
-#include "parameters.h"
+#include "fparameters.h"
 
 /************************** Function Prototypes ******************************/
 /**

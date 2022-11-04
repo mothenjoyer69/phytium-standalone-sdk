@@ -148,7 +148,7 @@ typedef struct
 【反例】
 - 接口函数FtDumpHexWord应该命名为FDebugDumpHexWord, 以F开头，体现模块名, 文件名ft_debug.h应该写成fdebug.h
 ```c
-- ft_debug.h
+- fdebug.h
 void FtDumpHexWord(const u32 *ptr, u32 buflen);
 ```
 
@@ -156,7 +156,7 @@ void FtDumpHexWord(const u32 *ptr, u32 buflen);
 - 枚举类型FtErrorCodeModuleMask应该写成FErrCodeModuleMask, 枚举值ErrorModGeneral应该写成FERR_CODE_MOD_GENERAL,
 文件名ft_error_code.h应该写成ferror_code.h
 ```c
-- ft_error_code.h
+- ferror_code.h
 typedef enum
 {
     ErrorModGeneral = 0,
@@ -172,7 +172,7 @@ typedef enum
 【反例】
 - 不好的文件命名，比如大小写混用，或者使用'-'，可读性差，未标明源文件属于那个模块
 ```
-arm-smccc.h
+farm_smccc.h
 Cmd_md.c
 ```
 
@@ -603,10 +603,10 @@ extern "C"
 #include "fgic_cpu_interface.h"
 #include "fgic_redistributor.h" /* BAD 本模块组件头文件放在系统头文件前面 */
 #include "fgic_hw.h"
-#include "ft_types.h"
-#include "kernel.h" /* Bad, SDK公共头文件 放在本模块组件头文件后面 */
-#include "ft_assert.h"
-#include "ft_debug.h"
+#include "ftypes.h"
+#include "fkernel.h" /* Bad, SDK公共头文件 放在本模块组件头文件后面 */
+#include "fassert.h"
+#include "fdebug.h"
 ```
 
 【正例】
@@ -617,9 +617,9 @@ extern "C"
 #include <stdio.h> /* 库头文件 */
 
 #include "strto.h"
-#include "ft_assert.h"
-#include "ft_debug.h"
-#include "parameters.h" /* SDK公共头文件 */
+#include "fassert.h"
+#include "fdebug.h"
+#include "fparameters.h" /* SDK公共头文件 */
 
 /* file system */
 #include "ff.h"

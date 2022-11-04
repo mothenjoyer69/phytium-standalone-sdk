@@ -21,7 +21,7 @@
  * ----- ------     --------    --------------------------------------
  */
 
-#include "parameters.h"
+#include "fparameters.h"
 #include "fpwm.h"
 #include "fpwm_hw.h"
 

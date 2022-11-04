@@ -31,12 +31,12 @@
 
 /* includes */
 
-#include "ft_types.h"
+#include "ftypes.h"
 #include "fi2c.h"
 #include "fmio.h"
 #include "fmio_hw.h"
 #include "sdkconfig.h"
-#include "parameters.h"
+#include "fparameters.h"
 /* This structure holds the Real-Time Clock configuration values */
 
 typedef struct

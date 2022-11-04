@@ -25,10 +25,10 @@
 
 /***************************** Include Files *********************************/
 #include "fiopad.h"
-#include "parameters.h"
-#include "ft_debug.h"
+#include "fparameters.h"
+#include "fdebug.h"
 #include "fpinctrl.h"
-#include "ft_assert.h"
+#include "fassert.h"
 /************************** Constant Definitions *****************************/
 
 /**************************** Type Definitions *******************************/
@@ -93,6 +93,17 @@ void FIOPadSetSpimMux(u32 spim_id)
     }
 }
 
+static void FIOPadDumpGpioPin(FPinIndex pin, u32 gpio_id, u32 pin_id)
+{
+    FPinFunc func = FPIN_FUNC0;
+    FPinPull pull = FPIN_PULL_NONE;
+    FPinDrive drive = FPIN_DRV0;
+
+    FPinGetConfig(pin, &func, &pull, &drive);
+    FIOPAD_DEBUG("GPIO-%d-%d: func: %d, pull: %d, drive: %d", 
+                gpio_id, pin_id, func, pull, drive);
+}
+
 /**
  * @name: FIOPadSetGpioMux
  * @msg: set iopad mux for gpio
@@ -152,6 +163,18 @@ void FIOPadSetGpioMux(u32 gpio_id, u32 pin_id)
             break;
         case 9: /* gpio 4-a-9 */ 
             FPinSetFunc(FIOPAD_U53, FPIN_FUNC6); 
+            break;
+        case 10: /* gpio 4-a-10 */
+            FPinSetFunc(FIOPAD_AE49, FPIN_FUNC6); 
+            break;
+        case 11: /* gpio 4-a-11 */
+            FPinSetFunc(FIOPAD_AC49, FPIN_FUNC6); 
+            break;
+        case 12: /* gpio 4-a-12 */
+            FPinSetFunc(FIOPAD_AE47, FPIN_FUNC6); 
+            break;
+        case 13: /* gpio 4-a-13 */
+            FPinSetFunc(FIOPAD_AA47, FPIN_FUNC6); 
             break;
         default:
             break;      

@@ -37,7 +37,7 @@
 #include "lwip_port.h"
 #include "ethernetif_queue.h"
 #include "fxmac.h"
-#include "ft_debug.h"
+#include "fdebug.h"
 
 
 #define FXMAC_LWIP_NET_DEBUG_TAG "FXMAC_LWIP_NET"

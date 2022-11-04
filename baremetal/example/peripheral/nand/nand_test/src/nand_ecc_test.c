@@ -23,13 +23,13 @@
 
 #include "string.h"
 #include "fnand.h"
-#include "ft_types.h"
-#include "interrupt.h"
-#include "ft_io.h"
+#include "ftypes.h"
+#include "finterrupt.h"
+#include "fio.h"
 #include "fpinctrl.h"
 #include "nand_test.h"
-#include "cpu_info.h"
-#include "ft_debug.h"
+#include "fcpu_info.h"
+#include "fdebug.h"
 #define FNAND_ECC_TESK_DEBUG_TAG "FNAND_ECC_TESK"
 #define FNAND_ECC_TESK_ERROR(format, ...) FT_DEBUG_PRINT_E(FNAND_ECC_TESK_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FNAND_ECC_TESK_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(FNAND_ECC_TESK_DEBUG_TAG, format, ##__VA_ARGS__)

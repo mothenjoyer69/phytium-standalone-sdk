@@ -23,11 +23,11 @@
  */
 
 #include <string.h>
-#include "swap.h"
+#include "fswap.h"
 #include "fsleep.h"
-#include "ft_assert.h"
-#include "generic_timer.h"
-#include "ft_debug.h"
+#include "fassert.h"
+#include "fgeneric_timer.h"
+#include "fdebug.h"
 
 #include "fusb.h"
 #include "fusb_msc.h"

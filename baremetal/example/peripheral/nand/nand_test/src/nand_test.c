@@ -2,18 +2,18 @@
 #include <string.h>
 #include <stdio.h>
 #include "strto.h"
-#include "parameters.h"
-#include "ft_types.h"
+#include "fparameters.h"
+#include "ftypes.h"
 #include "../src/shell.h"
-#include "ft_io.h"
+#include "fio.h"
 #include "fnand.h"
 #include "fnand_hw.h"
-#include "interrupt.h"
+#include "finterrupt.h"
 #include "fsleep.h"
 #include "fiopad.h"
 #include "fpinctrl.h"
-#include "cpu_info.h"
-#include "ft_debug.h"
+#include "fcpu_info.h"
+#include "fdebug.h"
 #define FNAND_TEST_DEBUG_TAG "FNAND_TEST"
 #define FNAND_TEST_ERROR(format, ...) FT_DEBUG_PRINT_E(FNAND_TEST_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FNAND_TEST_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(FNAND_TEST_DEBUG_TAG, format, ##__VA_ARGS__)

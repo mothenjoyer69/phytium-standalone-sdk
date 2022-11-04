@@ -20,8 +20,8 @@
 
 #include <stdint.h>
 #include <stddef.h>
-#include "kernel.h"
-#include "ft_types.h"
+#include "fkernel.h"
+#include "ftypes.h"
 #include "port_sdmmc.h"
 
 /* Definitions for error constants. */

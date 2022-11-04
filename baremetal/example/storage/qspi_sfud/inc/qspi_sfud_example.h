@@ -24,7 +24,7 @@
 #ifndef  EXAMPLE_FQSPI_SFUD_H
 #define  EXAMPLE_FQSPI_SFUD_H
 
-#include "ft_types.h"
+#include "ftypes.h"
 
 #ifdef __cplusplus
 extern "C"

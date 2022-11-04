@@ -25,11 +25,11 @@
 
 
 /***************************** Include Files *********************************/
-#include "parameters.h"
-#include "ft_io.h"
-#include "kernel.h"
-#include "ft_assert.h"
-#include "ft_debug.h"
+#include "fparameters.h"
+#include "fio.h"
+#include "fkernel.h"
+#include "fassert.h"
+#include "fdebug.h"
 #include "stdio.h"
 #include "fpinctrl.h"
 
@@ -202,7 +202,7 @@ void FPinGetConfig(const FPinIndex pin, FPinFunc *func, FPinPull *pull, FPinDriv
 
     if (drive)
     {
-        *pull = FIOPAD_X_REG0_DRIVE_GET(reg_val);
+        *drive = FIOPAD_X_REG0_DRIVE_GET(reg_val);
     }
 
     return;

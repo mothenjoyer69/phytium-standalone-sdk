@@ -109,7 +109,7 @@ bootelf -p 0x90100000
 
 #### 2.5 Probe
 
-- 检测Nor-flash芯片，由于开发板上的spi flash接口上放置了GD25QL256D flash，sfud也会一起检测
+- 检测Nor-flash芯片
 ```
 $ qspi probe
 ```
@@ -118,10 +118,10 @@ $ qspi probe
 
 ### 2.6 Write and Read
 
-- 从指定位置写数据，然后读取，此处选择从5M的位置开始读写
+- 从指定位置写数据，然后读取，此处选择从3M的位置开始读写
 ```
-$ qspi write 0x500000 "12345611"
-$ qspi read 0x500000 0x3
+$ qspi write 0x360000 "1234567890abc"
+$ qspi read 0x360000 0x3
 ```
 ![读写](./fig/write_and_read.png)
 
@@ -133,14 +133,13 @@ $ qspi auto
 ```
 ![读写](./fig/auto.png)
 
-
 ## 3. 如何解决问题
 
 ><font size="1">主要记录使用例程中可能会遇到的问题，给出相应的解决方案</font><br />
 
 - 若出现Flash Detect异常，需确认FQSPI_FLASH_INFO_TABLE中是否添加了正确的Norflash型号；
 
-- 由于开发板上的QSPI接口的NorFlash用于固件启动，因此不建议在不了解固件大小的情况下，使用qspi write写数据，因为这可能导致固件无法正常启动；
+- 由于开发板上的QSPI接口的NorFlash用于固件启动，因此不建议在不了解固件大小的情况下，使用qspi write写数据，一般情况下，固件大小为3M左右，写数据时应避免向0-3M空间内写数据，否则可能导致固件无法正常启动；
 
 - 在使用过程中，建议查阅相关NorFlash的技术手册，了解其读写指令。
 

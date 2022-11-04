@@ -32,9 +32,9 @@ extern "C"
 #endif
 
 /***************************** Include Files *********************************/
-#include "ft_types.h"
-#include "ft_assert.h"
-#include "ft_error_code.h"
+#include "ftypes.h"
+#include "fassert.h"
+#include "ferror_code.h"
 #include "sdkconfig.h"
 
 /************************** Constant Definitions *****************************/

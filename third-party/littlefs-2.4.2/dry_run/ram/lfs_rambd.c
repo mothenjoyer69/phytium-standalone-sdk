@@ -6,7 +6,7 @@
  */
 
 #include <string.h>
-#include "ft_debug.h"
+#include "fdebug.h"
 #include "lfs_rambd.h"
 
 #define FRAMDB_DEBUG_TAG "LFS_RAMBD"

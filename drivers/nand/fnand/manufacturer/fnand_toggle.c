@@ -30,9 +30,9 @@
 #include "fnand_timing.h"
 #include "fnand_ecc.h"
 #include "fnand_common_cmd.h"
-#include "cache.h"
+#include "fcache.h"
 // #include "fsleep.h"
-#include "ft_debug.h"
+#include "fdebug.h"
 #include "sdkconfig.h"
 
 #define CONFIG_FNAND_TOGGLE_DEBUG_EN

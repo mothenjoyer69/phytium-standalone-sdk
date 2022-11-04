@@ -23,17 +23,17 @@
 
 
 #include "fpl011.h"
-#include "ft_error_code.h"
-#include "ft_debug.h"
-#include "interrupt.h"
-#include "parameters.h"
+#include "ferror_code.h"
+#include "fdebug.h"
+#include "finterrupt.h"
+#include "fparameters.h"
 #include "share_resource.h"
 #include <string.h>
-#include "cache.h"
-#include "mmu.h"
+#include "fcache.h"
+#include "fmmu.h"
 #include "stdio.h"
 #include "fsleep.h"
-#include "cache.h"
+#include "fcache.h"
 
 
 static u32 *share_flg_pointor   ;

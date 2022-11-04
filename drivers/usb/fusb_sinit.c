@@ -23,7 +23,7 @@
  */
 
 /***************************** Include Files *********************************/
-#include "parameters.h"
+#include "fparameters.h"
 #include "fusb_private.h"
 
 /************************** Constant Definitions *****************************/

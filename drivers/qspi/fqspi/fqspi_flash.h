@@ -34,9 +34,9 @@ extern "C"
 {
 #endif
 
-#include "kernel.h"
-#include "ft_types.h"
-#include "ft_error_code.h"
+#include "fkernel.h"
+#include "ftypes.h"
+#include "ferror_code.h"
 #include "fqspi.h"
 
 /* qspi flash support manufacturer JEDEC ID */

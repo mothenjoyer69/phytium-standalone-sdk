@@ -30,9 +30,9 @@ extern "C"
 {
 #endif
 
-#include "ft_types.h"
-#include "ft_io.h"
-#include "ft_error_code.h"
+#include "ftypes.h"
+#include "fio.h"
+#include "ferror_code.h"
 
 /***************************** Include Files *********************************/
 

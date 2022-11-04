@@ -4,6 +4,10 @@
 /* Project Configuration */
 
 #define CONFIG_TARGET_NAME "e2000d_baremetal_a64"
+/* CONFIG_BOARD_TYPE_B is not set */
+/* CONFIG_BOARD_TYPE_C is not set */
+/* CONFIG_BOARD_TYPE_A is not set */
+#define CONFIG_BOARD_TYPE_DEMO
 /* end of Project Configuration */
 
 /* Platform Setting */

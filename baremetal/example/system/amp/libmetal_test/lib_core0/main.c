@@ -23,12 +23,12 @@
 
 
 #include "sys_init.h"
-#include "ft_types.h"
-#include "psci.h"
+#include "ftypes.h"
+#include "fpsci.h"
 #include "shell.h"
-#include "ft_debug.h"
+#include "fdebug.h"
 #include "fsleep.h"
-#include "f_printk.h"
+#include "fprintk.h"
 
 #define LIBMETAL_MAIN_DEBUG_TAG "LIBMETAL_MAIN"
 #define LIBMETAL_MAIN_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(LIBMETAL_MAIN_DEBUG_TAG, format, ##__VA_ARGS__)

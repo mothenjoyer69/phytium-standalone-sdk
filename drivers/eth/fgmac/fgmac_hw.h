@@ -43,9 +43,9 @@ extern "C"
 #endif
 /***************************** Include Files *********************************/
 
-#include "kernel.h"
-#include "ft_io.h"
-#include "ft_types.h"
+#include "fkernel.h"
+#include "fio.h"
+#include "ftypes.h"
 
 /************************** Constant Definitions *****************************/
 

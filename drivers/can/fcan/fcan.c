@@ -24,13 +24,13 @@
 #include "string.h"
 #include <limits.h>
 #include <stdlib.h>
-#include "kernel.h"
+#include "fkernel.h"
 #include "fcan.h"
 #include "fcan_hw.h"
-#include "ft_assert.h"
-#include "ft_debug.h"
-#include "swap.h"
-#include "parameters.h"
+#include "fassert.h"
+#include "fdebug.h"
+#include "fswap.h"
+#include "fparameters.h"
 #include "fsleep.h"
 
 

@@ -19,7 +19,7 @@ letter-shell是一个功能强大的嵌入式shell，本例程示范了baremetal
 ><font size="1">描述开发平台准备，使用例程配置，构建和下载镜像的过程</font><br />
 
 本例程需要用到
-- Phytium开发板（FT2000-4/D2000）
+- Phytium开发板（FT2000-4/D2000/E2000Q/D）
 - [Phytium Standalone SDK](https://gitee.com/phytium_embedded/phytium-standalone-sdk)
 
 ### 2.1 硬件配置方法
@@ -30,11 +30,14 @@ letter-shell是一个功能强大的嵌入式shell，本例程示范了baremetal
 
 - FT2000-4 AARCH32/AARCH64
 - D2000 AARCH32/AARCH64
+- E2000Q/D AARCH32/AARCH64
 
 对应的配置项是，
 
 - CONFIG_TARGET_F2000_4
 - CONFIG_TARGET_D2000
+- CONFIG_TARGET_E2000Q
+- CONFIG_TARGET_E2000D
 
 ### 2.2 SDK配置方法
 
@@ -112,11 +115,15 @@ bootelf -p 0x90100000
 
 >注意要找一段不用的内存进行修改，内存布局参考make文件夹下的ld文件
 
+- mw -b 0x81001000 0x67 -c 2
+- md -b 0x81001000 -c 0x2
+
 ![输入图片说明](./fig/mw_md.PNG)
 
 #### 2.4.2 使用reboot命令重启
 
 >使用RAM启动的baremetal环境没有固化（使用aarch32_ram.ld或者aarch64_ram.ld链接的baremetal程序），重启后会跳转到u-boot界面
+>以下图片为FT2004 reboot 执行结果  （D2000等其余板子显示可能会有所区别）
 
 ![输入图片说明](./fig/power_on.PNG)
 
@@ -130,5 +137,5 @@ bootelf -p 0x90100000
 
 - 2021-09-07 ：v0.1.0 添加example
 - 2021-10-29 : v0.1.8 修改makefile
-
+- 2022-11-02 : v0.4.0 增加E2000Q/D支持
 

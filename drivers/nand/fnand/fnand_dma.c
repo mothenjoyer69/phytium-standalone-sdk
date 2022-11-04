@@ -24,11 +24,11 @@
 
 #include "fnand_dma.h"
 #include "fnand.h"
-#include "ft_error_code.h"
-#include "ft_debug.h"
+#include "ferror_code.h"
+#include "fdebug.h"
 #include <string.h>
 #include <stdio.h>
-#include "cache.h"
+#include "fcache.h"
 #include "fnand_toggle.h"
 #include "sdkconfig.h"
 

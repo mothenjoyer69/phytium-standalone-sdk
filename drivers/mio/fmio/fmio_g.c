@@ -23,7 +23,7 @@
  */
 
 /***************************** Include Files *********************************/
-#include "parameters.h"
+#include "fparameters.h"
 #include "fmio_hw.h"
 #include "fmio.h"
 

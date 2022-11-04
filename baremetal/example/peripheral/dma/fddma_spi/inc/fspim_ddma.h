@@ -29,8 +29,8 @@ extern "C"
 #endif
 /***************************** Include Files *********************************/
 
-#include "ft_types.h"
-#include "ft_error_code.h"
+#include "ftypes.h"
+#include "ferror_code.h"
 
 #include "fddma.h"
 #include "fspim.h"

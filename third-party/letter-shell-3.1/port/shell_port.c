@@ -26,9 +26,9 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <string.h>
-#include "ft_assert.h"
-#include "parameters.h"
-#include "interrupt.h"
+#include "fassert.h"
+#include "fparameters.h"
+#include "finterrupt.h"
 #include "fpl011.h"
 #include "fpl011_hw.h"
 #include "shell_port.h"

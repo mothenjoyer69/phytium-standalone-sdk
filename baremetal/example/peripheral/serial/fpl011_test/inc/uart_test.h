@@ -30,7 +30,7 @@ extern "C"
 {
 #endif
 
-#include "ft_error_code.h"
+#include "ferror_code.h"
 #include "fpl011.h"
 
 extern FPl011 uart_p;

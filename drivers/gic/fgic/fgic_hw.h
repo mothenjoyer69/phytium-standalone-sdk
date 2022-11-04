@@ -24,9 +24,9 @@
 #ifndef DRIVERS_GIC_FGIC_HW_H
 #define DRIVERS_GIC_FGIC_HW_H
 
-#include "ft_types.h"
-#include "ft_io.h"
-#include "kernel.h"
+#include "ftypes.h"
+#include "fio.h"
+#include "fkernel.h"
 
 /* Distributor */
 #define FGIC_GICD_CTLR_OFFSET 0x00000000U       /* Distributor Control Register ,RW */

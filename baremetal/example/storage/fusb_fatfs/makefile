@@ -29,6 +29,7 @@ boot:
 	@ls $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).elf -l
 ifdef CONFIG_OUTPUT_BINARY
 	@cp ./$(CONFIG_TARGET_NAME).bin $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).bin
+	@ls $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).bin -l
 endif
 
 rebuild:

@@ -22,7 +22,7 @@
  * 1.0   Zhugengyu  2022/2/7	init commit
  */
 
-#include "ft_debug.h"
+#include "fdebug.h"
 
 #include "fusb_private.h"
 

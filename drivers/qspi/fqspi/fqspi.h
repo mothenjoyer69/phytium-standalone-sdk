@@ -30,11 +30,11 @@ extern "C"
 {
 #endif
 
-#include "kernel.h"
-#include "ft_types.h"
-#include "ft_error_code.h"
-#include "ft_debug.h"
-#include "parameters.h"
+#include "fkernel.h"
+#include "ftypes.h"
+#include "ferror_code.h"
+#include "fdebug.h"
+#include "fparameters.h"
 
 #define FQSPI_SUCCESS      FT_SUCCESS  
 #define FQSPI_INVAL_PARAM  FT_MAKE_ERRCODE(ErrModBsp, ErrBspQSpi, 1)

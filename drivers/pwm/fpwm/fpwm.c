@@ -21,13 +21,13 @@
  * ----- ------     --------    --------------------------------------
  */
 #include <string.h>
-#include "kernel.h"
-#include "ft_types.h"
-#include "ft_error_code.h"
-#include "ft_debug.h"
+#include "fkernel.h"
+#include "ftypes.h"
+#include "ferror_code.h"
+#include "fdebug.h"
 #include "fpwm.h"
 #include "fpwm_hw.h"
-#include "parameters.h"
+#include "fparameters.h"
 #include "fsleep.h"
 
 #define FPWM_DEBUG_TAG "PWM"

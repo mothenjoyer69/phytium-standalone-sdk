@@ -35,9 +35,9 @@ extern "C"
 
 /***************************** Include Files *********************************/
 
-#include "ft_types.h"
-#include "ft_error_code.h"
-#include "ft_assert.h"
+#include "ftypes.h"
+#include "ferror_code.h"
+#include "fassert.h"
 #include "sdkconfig.h"
 
 /************************** Constant Definitions *****************************/

@@ -29,7 +29,7 @@ extern "C"
 {
 #endif
 /***************************** Include Files *********************************/
-#include "ft_types.h"
+#include "ftypes.h"
 #include "fspim.h"
 
 /************************** Constant Definitions *****************************/

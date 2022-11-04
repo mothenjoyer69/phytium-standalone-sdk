@@ -24,15 +24,15 @@
 #include <string.h>
 #include <stdio.h>
 #include "strto.h"
-#include "kernel.h"
+#include "fkernel.h"
 
 #include "sdkconfig.h"
-#include "ft_types.h"
-#include "ft_debug.h"
-#include "ft_assert.h"
-#include "ft_io.h"
+#include "ftypes.h"
+#include "fdebug.h"
+#include "fassert.h"
+#include "fio.h"
 
-#include "mmu.h"
+#include "fmmu.h"
 
 #include "../src/shell.h"
 

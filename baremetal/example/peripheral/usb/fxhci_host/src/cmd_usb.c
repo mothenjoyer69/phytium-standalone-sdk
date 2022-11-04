@@ -26,13 +26,13 @@
 #include <string.h>
 #include <stdio.h>
 #include "strto.h"
-#include "parameters.h"
-#include "ft_types.h"
-#include "ft_debug.h"
+#include "fparameters.h"
+#include "ftypes.h"
+#include "fdebug.h"
 #include "fsleep.h"
-#include "ft_io.h"
-#include "cpu_info.h"
-#include "interrupt.h"
+#include "fio.h"
+#include "fcpu_info.h"
+#include "finterrupt.h"
 #include "../src/shell.h"
 #include "fmemory_pool.h"
 #include "fusb.h"
@@ -53,7 +53,7 @@ static u8 memp_buf[FUSB_MEMP_TOTAL_SIZE] __attribute((aligned(64)));
 static void UsbCmdUsage(void)
 {
 	printf("usage:\r\n");
-	printf("    usb start [id]\r\n");
+	printf("    usb init [id]\r\n");
     printf("        -- probe usb - [id] host and do init\r\n");
 	printf("    usb poll\r\n");
     printf("        -- discovery usb devices plug-in and attach they\r\n");
@@ -67,6 +67,8 @@ static void UsbCmdUsage(void)
     printf("        -- read usb-disk at 'dev-address' from 'start-blk' to 'start-blk + blks'\r\n");
     printf("    usb disk-write [dev-address] (blk = 0) (str = \"write anything to usb-stick\") (start-blk = 0) (blks = 1) \r\n");
     printf("        -- write 'str' usb-disk in 'dev-address' at 'blk' \r\n");
+    printf("    usb input \r\n");
+    printf("        -- check input from usb-mouse or usb-keyboard \r\n");
 }
 
 int UsbPoll(void)

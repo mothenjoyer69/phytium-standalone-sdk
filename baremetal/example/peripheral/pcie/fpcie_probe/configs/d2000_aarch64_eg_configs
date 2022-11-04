@@ -2,19 +2,7 @@
 #
 # Project Configuration
 #
-
-#
-#  Baremetal Configuration
-#
 CONFIG_TARGET_NAME="baremetal_d2000_a64"
-# end of  Baremetal Configuration
-
-#
-# Baremetal config
-#
-CONFIG_PCIE_DEMO_POLL=y
-# CONFIG_PCIE_DEMO_IRQ is not set
-# end of Baremetal config
 # end of Project Configuration
 
 #

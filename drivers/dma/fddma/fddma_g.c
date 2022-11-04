@@ -23,7 +23,7 @@
  */
 
 /***************************** Include Files *********************************/
-#include "parameters.h"
+#include "fparameters.h"
 
 #include "fddma_hw.h"
 #include "fddma.h"

@@ -23,7 +23,7 @@
 #ifndef DRIVERS_NAND_FNAND
 #define DRIVERS_NAND_FNAND
 
-#include "ft_types.h"
+#include "ftypes.h"
 
 /**
  * struct FNandSdrTimings - SDR NAND chip timings

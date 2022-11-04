@@ -10,3 +10,4 @@ choice FGMAC_PHY_TYPE
         bool "AR803X"
 
 endchoice # FGMAC_PHY_TYPE
+

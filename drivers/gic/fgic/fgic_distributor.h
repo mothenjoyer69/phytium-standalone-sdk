@@ -25,7 +25,7 @@
 
 #include "fgic.h"
 #include "fgic_hw.h"
-#include "ft_types.h"
+#include "ftypes.h"
 
 #define GICD_ICFGR_MODE TRIGGER_LEVEL
 #define GICD_IRPITER_MODE SPI_ROUTING_MODE

@@ -31,10 +31,10 @@ extern "C"
 #endif
 /***************************** Include Files *********************************/
 
-#include "ft_assert.h"
-#include "ft_types.h"
-#include "ft_io.h"
-#include "kernel.h"
+#include "fassert.h"
+#include "ftypes.h"
+#include "fio.h"
+#include "fkernel.h"
 
 /************************** Constant Definitions *****************************/
 /** @name Register Map

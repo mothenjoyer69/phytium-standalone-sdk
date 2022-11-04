@@ -23,10 +23,10 @@
 
 
 #include "sys_init.h"
-#include "ft_types.h"
+#include "ftypes.h"
 
 
-#include "ft_debug.h"
+#include "fdebug.h"
 #define LIBMETAL_MAIN_DEBUG_TAG "LIBMETAL_MAIN"
 #define LIBMETAL_MAIN_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(LIBMETAL_MAIN_DEBUG_TAG, format, ##__VA_ARGS__)
 #define LIBMETAL_MAIN_DEBUG_W(format, ...) FT_DEBUG_PRINT_W(LIBMETAL_MAIN_DEBUG_TAG, format, ##__VA_ARGS__)

@@ -32,8 +32,8 @@ extern "C"
 #endif
 
 /***************************** Include Files *********************************/
-#include "ft_types.h"
-#include "ft_error_code.h"
+#include "ftypes.h"
+#include "ferror_code.h"
 
 /************************** Constant Definitions *****************************/
 #define FSEMA_NUM_OF_LOCKER             32U

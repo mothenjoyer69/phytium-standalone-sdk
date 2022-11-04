@@ -25,8 +25,8 @@
 #ifndef FT_CAN_HW_H
 #define FT_CAN_HW_H
 
-#include "ft_types.h"
-#include "ft_io.h"
+#include "ftypes.h"
+#include "fio.h"
 #include "sdkconfig.h"
 
 /***ft CAN REGISTER offset*/

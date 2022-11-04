@@ -24,10 +24,10 @@
 #include <string.h>
 #include <stdio.h>
 #include "strto.h"
-#include "ft_types.h"
+#include "ftypes.h"
 #include "../src/shell.h"
 #include "can_test_example.h"
-#include "ft_debug.h"
+#include "fdebug.h"
 #include "fcan.h"
 
 static void FCanCmdUsage(void)

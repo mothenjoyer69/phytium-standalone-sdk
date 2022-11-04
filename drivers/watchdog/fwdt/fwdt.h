@@ -31,11 +31,11 @@ extern "C"
 {
 #endif
 
-#include "ft_types.h"
-#include "ft_debug.h"
-#include "ft_error_code.h"
-#include "kernel.h"
-#include "ft_assert.h"
+#include "ftypes.h"
+#include "fdebug.h"
+#include "ferror_code.h"
+#include "fkernel.h"
+#include "fassert.h"
 
 #define FWDT_SUCCESS           FT_SUCCESS  
 #define FWDT_ERR_INVAL_PARM    FT_MAKE_ERRCODE(ErrModBsp, ErrBspWdt, 1)

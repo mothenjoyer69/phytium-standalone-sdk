@@ -30,7 +30,7 @@ extern "C"
 #endif
 
 #include "fxmac_bd.h"
-#include "ft_types.h"
+#include "ftypes.h"
 
     /**************************** Type Definitions *******************************/
 

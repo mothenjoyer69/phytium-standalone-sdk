@@ -24,10 +24,10 @@
 #include <string.h>
 #include <stdio.h>
 #include "strto.h"
-#include "ft_types.h"
+#include "ftypes.h"
 #include "../src/shell.h"
 #include "lwip_echo_example.h"
-#include "ft_io.h"
+#include "fio.h"
 #include "fpinctrl.h"
 #include "sdkconfig.h"
 

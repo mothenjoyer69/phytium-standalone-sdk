@@ -23,8 +23,8 @@
 
 #include <string.h>
 
-#include "kernel.h"
-#include "ft_debug.h"
+#include "fkernel.h"
+#include "fdebug.h"
 #include "fsleep.h"
 
 #include "fusb.h"

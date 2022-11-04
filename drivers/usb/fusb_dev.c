@@ -24,7 +24,7 @@
 
 #include <string.h>
 
-#include "ft_debug.h"
+#include "fdebug.h"
 
 #include "fusb_private.h"
 

@@ -30,7 +30,7 @@ extern "C"
 #endif
 /***************************** Include Files *********************************/
 
-#include "ft_types.h"
+#include "ftypes.h"
 #include "ftimer_tacho.h"
 /************************** Constant Definitions *****************************/
 

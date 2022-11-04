@@ -23,8 +23,8 @@
  */
 
 /***************************** Include Files *********************************/
-#include "ft_debug.h"
-#include "generic_timer.h"
+#include "fdebug.h"
+#include "fgeneric_timer.h"
 #include "fsleep.h"
 
 #include "fxhci_private.h"

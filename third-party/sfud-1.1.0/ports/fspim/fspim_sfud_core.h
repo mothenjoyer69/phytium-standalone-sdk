@@ -30,7 +30,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "fsleep.h"
-#include "ft_debug.h"
+#include "fdebug.h"
 #include "fspim.h"
 #include "fpinctrl.h"
 

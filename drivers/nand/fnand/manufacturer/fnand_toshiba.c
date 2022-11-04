@@ -25,7 +25,7 @@
 #include "fnand.h"
 #include "fnand_id.h"
 #include "fnand_ecc.h"
-#include "ft_debug.h"
+#include "fdebug.h"
 #include "sdkconfig.h"
 
 

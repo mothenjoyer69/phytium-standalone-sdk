@@ -29,9 +29,9 @@ extern "C"
 {
 #endif
 /***************************** Include Files *********************************/
-#include "ft_types.h"
-#include "ft_error_code.h"
-#include "kernel.h"
+#include "ftypes.h"
+#include "ferror_code.h"
+#include "fkernel.h"
 
 #define FSATA_SUCCESS 				FT_SUCCESS
 #define FSATA_ERR_INVAILD_PARAMETER FT_MAKE_ERRCODE(ErrModBsp, ErrBspSata, 1)

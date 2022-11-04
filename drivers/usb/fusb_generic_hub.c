@@ -23,7 +23,7 @@
  */
 
 #include "fsleep.h"
-#include "ft_debug.h"
+#include "fdebug.h"
 #include "fusb.h"
 #include "fusb_generic_hub.h"
 

@@ -21,11 +21,11 @@
  * ----- ------     --------    --------------------------------------
  */
 
-#include "ft_assert.h"
-#include "ft_debug.h"
+#include "fassert.h"
+#include "fdebug.h"
 #include "fsata.h"
 #include "fsata_hw.h"
-#include "interrupt.h"
+#include "finterrupt.h"
 
 /************************** Constant Definitions *****************************/
 

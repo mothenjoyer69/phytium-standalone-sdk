@@ -30,6 +30,7 @@
 
 - 使用ADC0采集数据，验证模块链路正常
 - 此例程已在E2000D开发板上完成测试
+- 使用TEST C板进行测试，选择ADC0作为采样点，也就是adc0控制器的通道0，对应板上J154的引脚5；
 
 ## 2. 如何使用例程
 
@@ -69,19 +70,18 @@
 - Use Generic Interrupt Controller v3
 - Use Letter Shell
 
-- 本例子已经提供好具体的编译指令，以下进行介绍：
-    1. make 将目录下的工程进行编译
-    2. make clean  将目录下的工程进行清理
-    3. make boot   将目录下的工程进行编译，并将生成的elf 复制到目标地址
-    4. make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
-    5. make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
-    6. make menuconfig   配置目录下的参数变量
-    7. make build_all    编译目录下的项目工程
-    8. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
+本例子已经提供好具体的编译指令，以下进行介绍:
+- make 将目录下的工程进行编译
+- make clean  将目录下的工程进行清理
+- make boot   将目录下的工程进行编译，并将生成的elf 复制到目标地址
+- make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
+- make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
+- make menuconfig   配置目录下的参数变量
+- make backup_kconfig 将目录下的sdkconfig 备份到./configs下
 
-- 具体使用方法为：
-    - 在当前目录下
-    - 执行以上指令
+具体使用方法为：
+- 在当前目录下
+- 执行以上指令
 
 ### 2.3 构建和下载
 
@@ -191,3 +191,4 @@ $ adc auto
 ><font size="1">记录例程的重大修改记录，标明修改发生的版本号 </font><br />
 
 v0.1.18  合入adc
+v0.4.0   2022-11-3 完善例程，在e2000d上完成测试

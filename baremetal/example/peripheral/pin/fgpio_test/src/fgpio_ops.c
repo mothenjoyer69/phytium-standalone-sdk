@@ -25,11 +25,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "interrupt.h"
-#include "parameters.h"
-#include "ft_debug.h"
+#include "finterrupt.h"
+#include "fparameters.h"
+#include "fdebug.h"
 #include "fsleep.h"
-#include "cpu_info.h"
+#include "fcpu_info.h"
 
 #include "fgpio.h"
 #include "fgpio_ops.h"
@@ -63,7 +63,7 @@ static void FGpioOpsSetupCtrlIRQ(FGpio *ctrl)
     u32 irq_num = ctrl->config.irq_num[0];
 
     GetCpuId(&cpu_id);
-    FGPIO_INFO("cpu_id is cpu_id %d", cpu_id);
+    FGPIO_INFO("cpu_id is cpu_id %d, irq_num %d", cpu_id, irq_num);
     InterruptSetTargetCpus(irq_num, cpu_id); 
 
 	/* setup interrupt */
@@ -87,7 +87,7 @@ static void FGpioOpsSetupPinIRQ(FGpio *ctrl, FGpioPin *const pin, FGpioOpsPinCon
     u32 irq_num = ctrl->config.irq_num[pin->index.pin];
 
     GetCpuId(&cpu_id);
-    FGPIO_INFO("cpu_id is cpu_id %d", cpu_id);
+    FGPIO_INFO("cpu_id is cpu_id %d, irq_num %d", cpu_id, irq_num);
     InterruptSetTargetCpus(irq_num, cpu_id);
 
 	/* setup interrupt */
@@ -130,7 +130,7 @@ int FGpioOpsSetupPin(u32 pin_index, FGpioOpsPinConfig *config)
         gpio[ctrl_id].init_ok = TRUE;
 	}
 
-    FIOPadSetGpioMux(ctrl_id, pin_id);
+    FIOPadSetGpioMux(ctrl_id, pin_id); /* Demo board have not set mux for GPIO */
 
     /* setup pin */
     if (FT_COMPONENT_IS_READY == pin_instance->is_ready)
@@ -166,11 +166,15 @@ int FGpioOpsSetupPin(u32 pin_index, FGpioOpsPinConfig *config)
         if (FGPIO_IRQ_BY_CONTROLLER == FGpioGetPinIrqSourceType(pin_of_ctrl)) /* setup for ctrl report interrupt */
         {
             FGpioOpsSetupCtrlIRQ(instance);
+            FGPIO_DEBUG("GPIO-%d report irq by controller", ctrl_id);
         }
         else if (FGPIO_IRQ_BY_PIN == FGpioGetPinIrqSourceType(pin_of_ctrl))
         {
             FGpioOpsSetupPinIRQ(instance, pin_instance, config);
+            FGPIO_DEBUG("GPIO-%d report irq by pin", ctrl_id);
         }
+
+        FGpioSetInterruptType(pin_instance, config->irq_type);
 
         FGpioRegisterInterruptCB(pin_instance, config->irq_handler, 
                                  config->irq_args, TRUE); /* register intr callback */
@@ -219,4 +223,16 @@ void FGpioOpsSetIRQ(u32 pin_index, boolean enable)
     FGpioPin *pin_instance = &gpio[ctrl_id].pins[port_id][pin_id];
 
     FGpioSetInterruptMask(pin_instance, enable);
+}
+
+void FGpioOpsDump(u32 pin_index)
+{
+    u32 ctrl_id = FGPIO_OPS_PIN_CTRL_ID(pin_index);
+    u32 port_id = FGPIO_OPS_PIN_PORT_ID(pin_index);
+    u32 pin_id = FGPIO_OPS_PIN_ID(pin_index);
+    FGpio *instance = &gpio[ctrl_id].ctrl;
+    FGpioPin *pin_instance = &gpio[ctrl_id].pins[port_id][pin_id];
+
+    FGpioDumpRegisters(instance->config.base_addr);
+    FGPIO_DEBUG(" irq handler = %p", pin_instance->irq_cb);
 }

@@ -32,9 +32,9 @@ extern "C"
 
 /***************************** Include Files *********************************/
 
-#include "ft_types.h"
-#include "ft_error_code.h"
-#include "kernel.h"
+#include "ftypes.h"
+#include "ferror_code.h"
+#include "fkernel.h"
 
 /************************** Constant Definitions *****************************/
 #define FSDMMC_SUCCESS           FT_SUCCESS  

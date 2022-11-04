@@ -20,9 +20,9 @@
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
-#include "parameters.h"
-#include "ft_assert.h"
-#include "interrupt.h"
+#include "fparameters.h"
+#include "fassert.h"
+#include "finterrupt.h"
 #include "fadc.h"
 #include "fadc_hw.h"
 
@@ -68,7 +68,6 @@ void FAdcIntrHandler(s32 vector, void *args)
     FAdcCtrl *pctrl = (FAdcCtrl *)args;
     u32 status = 0;
     u32 intrmask = 0;
-    u32 cfg = 0;
     u32 channel = 0;
     uintptr base_addr = pctrl->config.base_addr;
 

@@ -22,12 +22,12 @@
  */
 
 #include "fspim_sfud_core.h"
-#include "parameters.h"
+#include "fparameters.h"
 #include "sfud_def.h"
-#include "interrupt.h"
+#include "finterrupt.h"
 #include "fspim_hw.h"
 #include "sdkconfig.h"
-#include "cpu_info.h"
+#include "fcpu_info.h"
 #ifndef SDK_CONFIG_H__
     #warning "Please include sdkconfig.h"
 #endif

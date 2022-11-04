@@ -29,7 +29,7 @@ extern "C"
 {
 #endif
 
-#include "ft_types.h"
+#include "ftypes.h"
 
 #define FNAND_CMDCTRL_TYPE_RESET 0x00	 /* reset */
 #define FNAND_CMDCTRL_TYPE_SET_FTR 0x01	 /* Set features */

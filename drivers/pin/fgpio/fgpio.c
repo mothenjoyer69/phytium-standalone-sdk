@@ -24,8 +24,8 @@
 
 
 /***************************** Include Files *********************************/
-#include "ft_debug.h"
-#include "parameters.h"
+#include "fdebug.h"
+#include "fparameters.h"
 
 #include "fgpio_hw.h"
 #include "fgpio.h"
@@ -67,6 +67,9 @@ FError FGpioCfgInitialize(FGpio *const instance, const FGpioConfig *const config
     {
         instance->config = *config;
     }
+
+    /* mask interrupt for all pins */
+    FGpioWriteReg32(instance->config.base_addr, FGPIO_INTMASK_OFFSET, FGPIO_INTR_PORTA_MASKALL);
 
     instance->is_ready = FT_COMPONENT_IS_READY;
     return FGPIO_SUCCESS;

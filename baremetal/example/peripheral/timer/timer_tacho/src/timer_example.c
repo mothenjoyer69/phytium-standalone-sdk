@@ -23,14 +23,14 @@
 
 
 #include <string.h>
-#include "kernel.h"
+#include "fkernel.h"
 #include "ftimer_tacho.h"
 #include "timer_tacho_example.h"
-#include "parameters.h"
+#include "fparameters.h"
 #include "fsleep.h"
-#include "interrupt.h"
-#include "ft_assert.h"
-#include "cpu_info.h"
+#include "finterrupt.h"
+#include "fassert.h"
+#include "fcpu_info.h"
 /************************** Constant Definitions *****************************/
 #define MAX_32_VAL GENMASK(31, 0)
 #define MAX_64_VAL GENMASK_ULL(63, 0)

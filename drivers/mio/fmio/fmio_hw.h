@@ -29,11 +29,11 @@ extern "C"
 {
 #endif
 
-#include "parameters.h"
-#include "ft_io.h"
-#include "kernel.h"
-#include "ft_debug.h"
-#include "ft_error_code.h"
+#include "fparameters.h"
+#include "fio.h"
+#include "fkernel.h"
+#include "fdebug.h"
+#include "ferror_code.h"
 
 
 /************************** Constant Definitions *****************************/

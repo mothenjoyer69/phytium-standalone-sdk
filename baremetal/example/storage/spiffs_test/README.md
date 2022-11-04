@@ -20,7 +20,6 @@
 - 3. 支持的 Flash 容量不能超过 128 MB
 - 4. 不支持坏块检测和坏块处理
 
-本例程通过 SPIFFS 测试了 SPI Nor-flash文件系统的基本功能，如文件系统格式化，文件的创建、读写、删除和枚举等，例程在FT2000/4上测试通过，使用的Nor Flash介质型号是GD25B257D，容量为32MB
 
 ## 2. 如何使用例程
 
@@ -30,10 +29,12 @@
 
 ><font size="1">哪些硬件平台是支持的，需要哪些外设，例程与开发板哪些IO口相关等（建议附录开发板照片，展示哪些IO口被引出）</font><br />
 
-- FT2000/4或者D2000开发板
-- GD25B257D或其它16脚封装的Nor-Flash芯片
 
-![board](./figs/board.jpg)
+- 本例程在 E2000 A测试板完成测试，默认使用 SPI-2 插槽，如果需要使用其他插槽，需要先拨好片选开关SW，然后修改代码中对应位置
+> E2000 Demo 板上没有板载 SPI Flash 插槽，不能使用本例程
+
+![e2000_board](./figs/e2000_board.jpg)
+![e2000_spi](./figs/e2000_flash.jpg)
 
 ### 2.2 SDK配置方法
 
@@ -59,17 +60,15 @@
     1. make 将目录下的工程进行编译
     2. make clean  将目录下的工程进行清理
     3. make boot   将目录下的工程进行编译，并将生成的elf 复制到目标地址
-    4. make load_d2000_aarch64  将预设64bit d2000 下的配置加载至工程中
-    5. make load_d2000_aarch32  将预设32bit d2000 下的配置加载至工程中
-    6. make load_ft2004_aarch64  将预设64bit ft2004 下的配置加载至工程中
-    7. make load_ft2004_aarch32  将预设32bit ft2004 下的配置加载至工程中
-    8. make menuconfig   配置目录下的参数变量
-    9. make build_all    编译目录下的项目工程
-    10. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
+    4. make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
+    5. make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
+    6. make menuconfig   配置目录下的参数变量
+    7. make build_all    编译目录下的项目工程
+    8. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
 
 - 完成平台选择和配置后，输入以下命令完成构建烧录，观察串口返回
 ```
-make load_ft2004_aarch32
+make load_e2000d_aarch64
 make clean boot
 ```
 

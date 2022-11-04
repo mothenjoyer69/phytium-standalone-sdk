@@ -24,9 +24,9 @@
 /***************************** Include Files *********************************/
 #include <string.h>
 #include "fsleep.h"
-#include "ft_debug.h"
-#include "ft_error_code.h"
-#include "ft_assert.h"
+#include "fdebug.h"
+#include "ferror_code.h"
+#include "fassert.h"
 #include "fi2c_hw.h"
 #include "fi2c.h"
 

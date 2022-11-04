@@ -24,7 +24,7 @@
 #include "fpcie_hw.h"
 #include "fpcie.h"
 #include "fpcie_common.h"
-#include "parameters.h"
+#include "fparameters.h"
 
 /***************************** Include Files *********************************/
 

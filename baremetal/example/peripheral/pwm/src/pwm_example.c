@@ -22,13 +22,13 @@
  */
 #include <stdio.h>
 #include <string.h>
-#include <generic_timer.h>
-#include "ft_assert.h"
-#include "interrupt.h"
-#include "parameters.h"
+#include "fgeneric_timer.h"
+#include "fassert.h"
+#include "finterrupt.h"
+#include "fparameters.h"
 #include "fpwm.h"
 #include "fpwm_hw.h"
-#include "cpu_info.h"
+#include "fcpu_info.h"
 #include "fiopad_comm.h"
 #include "fsleep.h"
 

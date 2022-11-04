@@ -42,11 +42,11 @@
 #include <stdio.h>
 #include "common.h"
 #include "sys_init.h"
-#include "interrupt.h"
+#include "finterrupt.h"
 #include "sdkconfig.h"
 #include "fsleep.h"
 
-#include "ft_debug.h"
+#include "fdebug.h"
 #define LIBMETAL_ATSH_RPU_DEBUG_TAG "LIBMETAL_ATSH_RPU"
 #define LIBMETAL_ATSH_RPU_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(LIBMETAL_ATSH_RPU_DEBUG_TAG, format, ##__VA_ARGS__)
 #define LIBMETAL_ATSH_RPU_DEBUG_W(format, ...) FT_DEBUG_PRINT_W(LIBMETAL_ATSH_RPU_DEBUG_TAG, format, ##__VA_ARGS__)

@@ -22,15 +22,15 @@
  */
 
 #include <string.h>
-#include "kernel.h"
+#include "fkernel.h"
 #include "ftimer_tacho.h"
 #include "timer_tacho_example.h"
-#include "parameters.h"
-#include "interrupt.h"
+#include "fparameters.h"
+#include "finterrupt.h"
 #include "fsleep.h"
-#include "ft_assert.h"
+#include "fassert.h"
 #include "fpinctrl.h"
-#include "cpu_info.h"
+#include "fcpu_info.h"
 #include "fpinctrl.h"
 
 #define MAX_32_VAL GENMASK(31, 0)

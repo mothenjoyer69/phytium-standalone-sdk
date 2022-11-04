@@ -99,7 +99,11 @@ make boot
 
 - 烧录镜像并进入开发板shell界面
 ```
-make flash monitor
+setenv ipaddr 192.168.4.20  
+setenv serverip 192.168.4.50 
+setenv gatewayip 192.168.4.1 
+tftpboot 0x90100000 baremetal.elf
+bootelf -p 0x90100000
 ```
 
 ### 2.4 输出与实验现象
@@ -178,5 +182,6 @@ $ fatfs_usb list
 
 v0.1.15, 首次合入
 v0.3.1, 支持E2000
+v0.4.0, 支持E2000 Q Demo板
 
 

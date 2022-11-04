@@ -17,7 +17,13 @@
 
 ><font size="1">描述开发平台准备，使用例程配置，构建和下载镜像的过程</font><br />
 
-- 本例程在 E2000D 上测试通过，您可以参考以下方法配置本例程所需要的硬件和软件环境
+- 本例程在 E2000 Q Demo 板上完成测试，测试使用 SPI-2，测试前需要按照下图短接 SPI-2 的 RX 脚和 TX 脚
+> RX 脚是 CPU_IO (J30) 第二列的第三个引脚，TX 脚是第二列的第五个引脚
+
+![](./figs/board.jpg)
+
+![](./figs/spi2_pin.jpg)
+
 
 ### 2.1 硬件配置方法
 
@@ -25,7 +31,7 @@
 
 #### 2.1.1 硬件需求
 
-- E2000D 开发板
+- E2000 开发板
 - 杜邦线若干
 
 ### 2.2 SDK配置方法
@@ -103,8 +109,8 @@ bootelf -p 0x90100000
 - 在中断模式下，利用FIFO传输，传送默认的32个字节
 ```
 spim init 2 1
-spim loopback 1 
-spim loopback 2
+spim loopback 0 
+spim loopback 1
 ```
 ![spim_test1](./figs/spim_test1.png)
 
@@ -123,8 +129,8 @@ spim deinit
 - 在中断模式下，利用FIFO传输，传送默认的32个字节
 ```
 spim init 2 0
+spim loopback 0
 spim loopback 1
-spim loopback 2
 ```
 ![spim_test2](./figs/spim_test2.png)
 
@@ -144,5 +150,6 @@ spim deinit
 ><font size="1">记录例程的重大修改记录，标明修改发生的版本号 </font><br />
 
 v0.1.17 首次合入
+v0.3.2  支持 E2000 Q Demo板
 
 

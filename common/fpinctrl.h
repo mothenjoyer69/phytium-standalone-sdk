@@ -30,7 +30,7 @@ extern "C"
 #endif
 
 /***************************** Include Files *********************************/
-#include "ft_types.h"
+#include "ftypes.h"
 #include "sdkconfig.h"
 
 #if defined(CONFIG_TARGET_F2000_4) || defined(CONFIG_TARGET_D2000)

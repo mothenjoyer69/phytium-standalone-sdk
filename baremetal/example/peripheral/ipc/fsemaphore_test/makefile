@@ -27,7 +27,16 @@ include $(STANDALONE_SDK_ROOT)/make/build_baremetal.mk
 boot:
 	make -j
 	@cp ./$(CONFIG_TARGET_NAME).elf $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).elf
+ifdef CONFIG_OUTPUT_BINARY
+	@cp ./$(CONFIG_TARGET_NAME).bin $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).bin
+	@ls $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).bin -l
+endif
 	@ls $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).elf -l
 
 build_all:
 	make build_e2000s_aarch64
+	make build_e2000s_aarch32
+	make build_e2000d_aarch64
+	make build_e2000d_aarch32
+	make build_e2000q_aarch64
+	make build_e2000q_aarch32

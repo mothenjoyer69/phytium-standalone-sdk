@@ -48,19 +48,20 @@
 - CONFIG_SFUD_QSPI_READ_MODE_DUAL_READ, SFUD框架下运行双线读
 - CONFIG_SFUD_QSPI_READ_MODE_QUAD_READ, SFUD框架下运行四线读
 
-- 本例子已经提供好具体的编译指令，以下进行介绍：
-    1. make 将目录下的工程进行编译
-    2. make clean  将目录下的工程进行清理
-    3. make boot   将目录下的工程进行编译，并将生成的elf 复制到目标地址
-    4. make load_d2000_aarch64  将预设64bit d2000 下的配置加载至工程中
-    5. make load_d2000_aarch32  将预设32bit d2000 下的配置加载至工程中
-    6. make load_ft2004_aarch64  将预设64bit ft2004 下的配置加载至工程中
-    7. make load_ft2004_aarch32  将预设32bit ft2004 下的配置加载至工程中
-    8. make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
-    9. make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
-    10. make menuconfig   配置目录下的参数变量
-    11. make build_all    编译目录下的项目工程
-    12. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
+本例子已经提供好具体的编译指令，以下进行介绍:
+- make 将目录下的工程进行编译
+- make clean  将目录下的工程进行清理
+- make boot   将目录下的工程进行编译，并将生成的elf 复制到目标地址
+- make load_d2000_aarch64  将预设64bit d2000 下的配置加载至工程中
+- make load_d2000_aarch32  将预设32bit d2000 下的配置加载至工程中
+- make load_ft2004_aarch64  将预设64bit ft2004 下的配置加载至工程中
+- make load_ft2004_aarch32  将预设32bit ft2004 下的配置加载至工程中
+- make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
+- make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
+- make load_e2000q_aarch64  将预设64bit e2000q 下的配置加载至工程中
+- make load_e2000q_aarch32  将预设32bit e2000q 下的配置加载至工程中
+- make menuconfig   配置目录下的参数变量
+- make backup_kconfig 将目录下的sdkconfig 备份到./configs下
 
 - 具体使用方法为：
     - 在当前目录下
@@ -113,10 +114,10 @@ $ sf probe
 
 ### 2.5 Write and Read
 
-- 从0x700000位置写一列字符串，然后读取
+- 从0x360000位置写一列字符串，然后读取
 ```
-$ sf write 0x700000 "123456789"
-$ sf read 0x700000 0x10
+$ sf write 0x360000 "123456789"
+$ sf read 0x360000 0x10
 ```
 
 ![读写](./fig/write_and_read.png)
@@ -147,5 +148,5 @@ $ sf auto
 ><font size="1">记录例程的重大修改记录，标明修改发生的版本号 </font><br />
 
 v0.1.1 2021-11-23 合入例程
-
+v0.4.0 2022-11-3  增加e2000描述
 

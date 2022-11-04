@@ -29,7 +29,7 @@ extern "C"
 {
 #endif
 
-#include "ft_types.h"
+#include "ftypes.h"
 #include "string.h"
 
 

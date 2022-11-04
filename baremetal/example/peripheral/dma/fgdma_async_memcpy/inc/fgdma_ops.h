@@ -32,7 +32,7 @@ extern "C"
 #endif
 /***************************** Include Files *********************************/
 
-#include "ft_types.h"
+#include "ftypes.h"
 
 /************************** Constant Definitions *****************************/
 enum
@@ -60,6 +60,7 @@ int FGdmaOpsDeInit(void);
 int FGdmaOpsMemCopy(u32 chan_id, u8 *dst, const u8 *src, fsize_t bytes);
 int FGdmaOpsMemCopyMulBuf(u32 chan, u8 *dst, const u8 *src, fsize_t bytes, fsize_t pre_buf_len);
 int FGdmaOpsMemCopyMulChan(u32 start_chen, u32 chan_num, u8 *dst, const u8 *src, fsize_t bytes);
+int FGdmaOpsAutoTest(u32 id, boolean intr_en, u8 *src_addr, u8 *dst_addr, uintptr buf_len);
 
 #ifdef __cplusplus
 }

@@ -25,12 +25,12 @@
 #include <string.h>
 #include <stdio.h>
 #include "strto.h"
-#include "ft_types.h"
-#include "ft_debug.h"
-#include "ft_assert.h"
+#include "ftypes.h"
+#include "fdebug.h"
+#include "fassert.h"
 #include "fsleep.h"
-#include "interrupt.h"
-#include "generic_timer.h"
+#include "finterrupt.h"
+#include "fgeneric_timer.h"
 
 #include "../src/shell.h"
 #include "fgpio_sw_pwm.h"

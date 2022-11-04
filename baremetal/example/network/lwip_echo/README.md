@@ -33,7 +33,7 @@
 
 ![board](./fig/board.png)
 
-DEMO开发板图片示例如下所示  
+E2000 DEMO开发板图片示例如下所示  
 ![demo_board](./fig/demo_board.jpg)
 
 ### 2.2 SDK配置方法
@@ -113,7 +113,7 @@ setenv ipaddr 192.168.4.20;setenv serverip 192.168.4.50;setenv gatewayip 192.168
 - 输入以下命令，初始化LWIP网络协议栈, 依次配置ip地址，子网掩码，网关地址和退出时间，运行完成退出后LWIP协议栈会被暂时去使能
 
 - num 为控制器编号 ，默认参数为0
-- type 参数为E2000 独占参数，0 对应 rgmii 接口，1 对应sgmii 接口，默认参数为1
+- type 参数为E2000 独占参数，0 对应 rgmii 接口，1 对应sgmii 接口，默认参数为0
 - E2000 开发板测试请使用 lwip probe 0 1 命令
 
 ```
@@ -122,7 +122,9 @@ $ lwip probe [num] [type]
 - ipv4下的probe
 
 ![probe_ipv4](./fig/probe_ipv4.png)
+
 - e2000 probe
+
 ![e2000_probe](./fig/e2000_probe.png)
 
 

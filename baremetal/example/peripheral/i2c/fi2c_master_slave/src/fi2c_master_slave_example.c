@@ -23,16 +23,16 @@
 
 #include <string.h>
 #include <stdio.h>
-#include "parameters.h"
-#include "kernel.h"
-#include "ft_types.h"
-#include "ft_debug.h"
+#include "fparameters.h"
+#include "fkernel.h"
+#include "ftypes.h"
+#include "fdebug.h"
 #include "fpinctrl.h"
 #include "fsleep.h"
 #include "fi2c.h"
 #include "fi2c_hw.h"
-#include "interrupt.h"
-#include "cpu_info.h"
+#include "finterrupt.h"
+#include "fcpu_info.h"
 #include "sdkconfig.h"
 #include "fi2c_master_slave_example.h"
 /***************** Macros (Inline Functions) Definitions *********************/

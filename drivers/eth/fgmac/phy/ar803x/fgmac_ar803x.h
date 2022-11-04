@@ -32,8 +32,8 @@ extern "C"
 
 /***************************** Include Files *********************************/
 
-#include "ft_types.h"
-#include "ft_assert.h"
+#include "ftypes.h"
+#include "fassert.h"
 
 #include "fgmac_phy.h"
 

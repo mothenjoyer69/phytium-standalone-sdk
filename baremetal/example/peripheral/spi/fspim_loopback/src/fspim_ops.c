@@ -25,12 +25,12 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "ft_debug.h"
+#include "fdebug.h"
 #include "fsleep.h"
-#include "interrupt.h"
-#include "parameters.h"
+#include "finterrupt.h"
+#include "fparameters.h"
 #include "sdkconfig.h"
-#include "cpu_info.h"
+#include "fcpu_info.h"
 
 #include "fpinctrl.h"
 #include "fspim_hw.h" /* include low-level header file for internal probe */

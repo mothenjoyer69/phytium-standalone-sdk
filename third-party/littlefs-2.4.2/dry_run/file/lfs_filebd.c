@@ -6,7 +6,7 @@
  */
 
 #include <string.h>
-#include "ft_debug.h"
+#include "fdebug.h"
 #include "lfs_filebd.h"
 
 #define FFILEDB_DEBUG_TAG "LFS_FILEBD"
@@ -156,7 +156,7 @@ int lfs_filebd_read(const struct lfs_config *cfg, lfs_block_t block,
     UINT rd_bytes = 0;
     err = f_read(&bd->fd, buffer, size, &rd_bytes);
     if ((err != FR_OK) || 
-        ((rd_bytes < size * 1) && !f_eof(&bd->fd))) /* Èç¹û²»ÊÇÒòÎª¶Áµ½ÎÄ¼şÄ©Î²¶ø¶Á³öÀ´µÄÊı¾İ²»¹» */
+        ((rd_bytes < size * 1) && !f_eof(&bd->fd))) /* ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Îªï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½Ä©Î²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½İ²ï¿½ï¿½ï¿½ */
     {
         FFILEDB_ERROR("lfs_filebd_read -> %d", err);
         return err;
@@ -191,7 +191,7 @@ int lfs_filebd_prog(const struct lfs_config *cfg, lfs_block_t block,
         for (lfs_off_t i = 0; i < size; i++) {
             uint8_t c;
             err = f_read(&bd->fd, &c, 1, &rd_bytes);;
-            if ((err != FR_OK) || ((rd_bytes < 1) && !f_eof(&bd->fd))) /* Èç¹û²»ÊÇÒòÎª¶Áµ½ÎÄ¼şÄ©Î²¶ø¶Á³öÀ´µÄÊı¾İ²»¹» */
+            if ((err != FR_OK) || ((rd_bytes < 1) && !f_eof(&bd->fd))) /* ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Îªï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½Ä©Î²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½İ²ï¿½ï¿½ï¿½ */
             {
                 FFILEDB_ERROR("lfs_filebd_prog -> %d", err);
                 return err;

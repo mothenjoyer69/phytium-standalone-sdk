@@ -29,10 +29,10 @@ extern "C"
 {
 #endif
 
-#include "ft_io.h"
-#include "ft_types.h"
-#include "kernel.h"
-#include "parameters.h"
+#include "fio.h"
+#include "ftypes.h"
+#include "fkernel.h"
+#include "fparameters.h"
 
 /* register offset */
 #define FTIMER_CTRL_REG_OFFSET (0x0)                /*Timer or Tachometer 控制寄存器*/

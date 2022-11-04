@@ -87,8 +87,8 @@ CONFIG_ENABLE_FSATA=y
 # Building Option
 #
 # CONFIG_LOG_VERBOS is not set
-# CONFIG_LOG_DEBUG is not set
-CONFIG_LOG_INFO=y
+CONFIG_LOG_DEBUG=y
+# CONFIG_LOG_INFO is not set
 # CONFIG_LOG_WARN is not set
 # CONFIG_LOG_ERROR is not set
 # CONFIG_LOG_NONE is not set

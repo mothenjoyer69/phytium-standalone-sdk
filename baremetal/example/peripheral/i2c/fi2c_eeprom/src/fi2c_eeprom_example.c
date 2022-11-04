@@ -23,14 +23,14 @@
 
 #include <string.h>
 #include <stdio.h>
-#include "parameters.h"
-#include "kernel.h"
-#include "ft_types.h"
-#include "ft_debug.h"
+#include "fparameters.h"
+#include "fkernel.h"
+#include "ftypes.h"
+#include "fdebug.h"
 #include "fpinctrl.h"
 #include "fsleep.h"
 #include "fi2c.h"
-#include "interrupt.h"
+#include "finterrupt.h"
 #include "fi2c_eeprom_example.h"
 #include "fi2c_hw.h"
 

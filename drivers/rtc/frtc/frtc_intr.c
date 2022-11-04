@@ -22,9 +22,9 @@
  * 1.0   Wangxiaodong   2021/8/3   init
  */
 
-#include "parameters.h"
-#include "ft_assert.h"
+#include "fparameters.h"
+#include "fassert.h"
 #include "frtc.h"
-#include "interrupt.h"
+#include "finterrupt.h"
 
 

@@ -24,16 +24,16 @@
  */
 
 /***************************** Include Files *********************************/
-#include "ft_io.h"
-#include "parameters.h"
-#include "ft_debug.h"
-#include "kernel.h"
+#include "fio.h"
+#include "fparameters.h"
+#include "fdebug.h"
+#include "fkernel.h"
 
-#include "interrupt.h"
+#include "finterrupt.h"
 #include "fsleep.h"
-#include "cache.h"
+#include "fcache.h"
 #include "fmemory_pool.h"
-#include "cpu_info.h"
+#include "fcpu_info.h"
 
 #include "fgdma.h"
 #include "fgdma_hw.h"
@@ -177,7 +177,7 @@ static void FGdmaOpsDMATransferEnd(FGdmaChan *const chan, void *args)
  * @return {*}
  * @param {FGdmaChan} *chan, DMA通道
  */
-static void FGdmaWaitDMAChanEnd(FGdmaChan *const chan)
+static void FGdmaWaitDMAChanEnd(FGdmaChan *const chan, fsize_t bytes)
 {
     int timeout = 10000;
     FGdma *const instance_p = chan->gdma;
@@ -261,11 +261,14 @@ int FGdmaOpsMemCopy(u32 chan_id, u8 *dst, const u8 *src, fsize_t bytes)
 
     /* 搬运前打印目的buff和源buff的内容 */
     printf("<GDMA transfer in direct mode>\r\n");
-    printf("before dma transfer ...\r\n");
-    printf("src buf...\r\n");
-    FtDumpHexByte((const u8 *)src, bytes);
-    printf("dst buf...\r\n");
-    FtDumpHexByte((const u8 *)dst, bytes); 
+    if (bytes <= 256)
+    {
+        printf("before dma transfer ...\r\n");
+        printf("src buf...\r\n");
+        FtDumpHexByte((const u8 *)src, bytes);
+        printf("dst buf...\r\n");
+        FtDumpHexByte((const u8 *)dst, bytes);
+    } 
 
 	FError err = FGDMA_SUCCESS;
 	int ret = FGDMA_OPS_OK;
@@ -318,16 +321,19 @@ int FGdmaOpsMemCopy(u32 chan_id, u8 *dst, const u8 *src, fsize_t bytes)
 	}
 
     /* 等待通道传输完成或者超时 */
-    FGdmaWaitDMAChanEnd(gdma_chan);
+    FGdmaWaitDMAChanEnd(gdma_chan, bytes);
 
     FCacheDCacheInvalidateRange((uintptr)dst, bytes);
 
     /* 打印传输完成后的内存 */
-    printf("after dma transfer ...\r\n");
-    printf("src buf...\r\n");
-    FtDumpHexByte((const u8 *)src, bytes);
-    printf("dst buf...\r\n");
-    FtDumpHexByte((const u8 *)dst, bytes);
+    if (bytes <= 256)
+    {
+        printf("after dma transfer ...\r\n");
+        printf("src buf...\r\n");
+        FtDumpHexByte((const u8 *)src, bytes);
+        printf("dst buf...\r\n");
+        FtDumpHexByte((const u8 *)dst, bytes); 
+    }
 
     /* 比较判断传输是否成功 */
     if (0 == memcmp(src, dst, bytes))
@@ -380,11 +386,14 @@ int FGdmaOpsMemCopyMulBuf(u32 chan_id, u8 *dst, const u8 *src, fsize_t bytes, fs
 
     /* 搬运前打印目的buff和源buff的内容 */
     printf("<GDMA transfer in BDL mode with buffer four bytes aligned>\r\n");
-    printf("before dma transfer ...\r\n");
-    printf("src buf...\r\n");
-    FtDumpHexByte((const u8 *)src, bytes);
-    printf("dst buf...\r\n");
-    FtDumpHexByte((const u8 *)dst, bytes); 		
+    if (bytes <= 256)
+    {
+        printf("before dma transfer ...\r\n");
+        printf("src buf...\r\n");
+        FtDumpHexByte((const u8 *)src, bytes);
+        printf("dst buf...\r\n");
+        FtDumpHexByte((const u8 *)dst, bytes);
+    } 
 
 	FError err = FGDMA_SUCCESS;
 	int ret = FGDMA_OPS_OK;
@@ -456,16 +465,19 @@ int FGdmaOpsMemCopyMulBuf(u32 chan_id, u8 *dst, const u8 *src, fsize_t bytes, fs
 	}
 
     /* 等待通道传输完成或者超时 */
-	FGdmaWaitDMAChanEnd(gdma_chan);
+	FGdmaWaitDMAChanEnd(gdma_chan, bytes);
 
     FCacheDCacheInvalidateRange((uintptr)dst, bytes);
 
     /* 打印传输完成后的内存 */
-    printf("after dma transfer ...\r\n");
-    printf("src buf...\r\n");
-    FtDumpHexByte((const u8 *)src, bytes);
-    printf("dst buf...\r\n");
-    FtDumpHexByte((const u8 *)dst, bytes); 
+    if (bytes <= 256)
+    {
+        printf("after dma transfer ...\r\n");
+        printf("src buf...\r\n");
+        FtDumpHexByte((const u8 *)src, bytes);
+        printf("dst buf...\r\n");
+        FtDumpHexByte((const u8 *)dst, bytes); 
+    }
 
     /* 比较判断传输是否成功 */
 	if (0 == memcmp(src, dst, bytes))
@@ -511,7 +523,7 @@ int FGdmaOpsMemCopyMulChan(u32 start_chan, u32 chan_num, u8 *dst, const u8 *src,
 	if (FALSE == init_ok)
 		return FGDMA_OPS_NOT_YET_INIT;
 
-	if ((start_chan + chan_num) >= FGDMA_NUM_OF_CHAN)
+	if ((start_chan + chan_num) > FGDMA_NUM_OF_CHAN)
 		return FGDMA_OPS_INVALID_PARAM;
 
     u32 chan_idx;
@@ -522,11 +534,14 @@ int FGdmaOpsMemCopyMulChan(u32 start_chan, u32 chan_num, u8 *dst, const u8 *src,
 
     /* 搬运前打印目的buff和源buff的内容 */
     printf("<GDMA transfer with multiple channels>\r\n");
-    printf("before dma transfer ...\r\n");
-    printf("src buf...\r\n");
-    FtDumpHexByte((const u8 *)src, bytes);
-    printf("dst buf...\r\n");
-    FtDumpHexByte((const u8 *)dst, bytes);
+    if (bytes <= 256)
+    {
+        printf("before dma transfer ...\r\n");
+        printf("src buf...\r\n");
+        FtDumpHexByte((const u8 *)src, bytes);
+        printf("dst buf...\r\n");
+        FtDumpHexByte((const u8 *)dst, bytes);
+    } 
     
 	FError err = FGDMA_SUCCESS;
 	int ret = FGDMA_OPS_OK;
@@ -633,17 +648,20 @@ int FGdmaOpsMemCopyMulChan(u32 start_chan, u32 chan_num, u8 *dst, const u8 *src,
     /* 等待所有通道传输完成 */
     for (chan_idx = 0; chan_idx < chan_num; chan_idx++)
     {
-	    FGdmaWaitDMAChanEnd(&gdma_chan[chan_idx]);
+	    FGdmaWaitDMAChanEnd(&gdma_chan[chan_idx], bytes);
     }
 
     FCacheDCacheInvalidateRange((uintptr)dst, bytes);
 
     /* 打印传输完成后的内存 */
-    printf("after dma transfer ...\r\n");
-    printf("src buf...\r\n");
-    FtDumpHexByte((const u8 *)src, bytes);
-    printf("dst buf...\r\n");
-    FtDumpHexByte((const u8 *)dst, bytes); 
+    if (bytes <= 256)
+    {
+        printf("after dma transfer ...\r\n");
+        printf("src buf...\r\n");
+        FtDumpHexByte((const u8 *)src, bytes);
+        printf("dst buf...\r\n");
+        FtDumpHexByte((const u8 *)dst, bytes); 
+    }
 
     /* 比较判断传输是否成功 */
 	if (0 == memcmp(src, dst, bytes))
@@ -675,4 +693,28 @@ free_mem_exit:
         FMempFree(&memp, gdma_bdl_list[chan_idx]);
     }
     return ret;
+}
+
+
+int FGdmaOpsAutoTest(u32 id, boolean intr_en, u8 *src_addr, u8 *dst_addr, uintptr buf_len)
+{
+    int ret;
+
+    ret = FGdmaOpsInit(id, intr_en);
+    if (FGDMA_OPS_OK != ret)
+        return ret;
+
+    printf("memset src 0x%x = 0xaa ...\r\n", src_addr);
+    memset(src_addr, 0xaa, buf_len);
+    printf("memset dst 0x%x = 0xff ...\r\n", src_addr);
+    memset(dst_addr, 0xff, buf_len);
+
+    printf("Copy %ld bytes from 0x%x to 0x%x ...\r\n", buf_len, src_addr, dst_addr);
+    /* copy data with all channels */
+    ret = FGdmaOpsMemCopy(0, (u8 *)dst_addr, (u8 *)src_addr, buf_len);
+    if (FGDMA_OPS_OK != ret)
+        return ret;
+
+    ret = FGdmaOpsDeInit();
+    return ret;    
 }

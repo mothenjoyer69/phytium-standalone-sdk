@@ -16,8 +16,8 @@
 
 ><font size="1">哪些硬件平台是支持的，需要哪些外设，例程与开发板哪些IO口相关等（建议附录开发板照片，展示哪些IO口被引出）</font><br />
 
-本例程在FT2000/4和D2000平台测试通过，您可以参考以下方法配置本例程所需要的硬件和软件环境，
-- FT2000/4或D2000开发板
+本例程在FT2000/4和D2000/E2000Q/D平台测试通过，您可以参考以下方法配置本例程所需要的硬件和软件环境，
+- FT2000/4或D2000/E2000Q/D开发板
 
 ### 2.2 SDK配置方法
 
@@ -34,9 +34,13 @@
     5. make load_d2000_aarch32  将预设32bit d2000 下的配置加载至工程中
     6. make load_ft2004_aarch64  将预设64bit ft2004 下的配置加载至工程中
     7. make load_ft2004_aarch32  将预设32bit ft2004 下的配置加载至工程中
-    8. make menuconfig   配置目录下的参数变量
-    9. make build_all    编译目录下的项目工程
-    10. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
+    8. make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
+    9. make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
+    10. make load_e2000q_aarch64  将预设64bit e2000q 下的配置加载至工程中
+    11. make load_e2000q_aarch32  将预设32bit e2000q 下的配置加载至工程中
+    12. make menuconfig   配置目录下的参数变量
+    13. make build_all    编译目录下的项目工程
+    14. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
 
 - 具体使用方法为：
     - 在当前目录下

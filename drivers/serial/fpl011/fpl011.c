@@ -24,8 +24,8 @@
 /***************************** Include Files ********************************/
 
 #include "fpl011.h"
-#include "ft_io.h"
-#include "ft_error_code.h"
+#include "fio.h"
+#include "ferror_code.h"
 
 /************************** Constant Definitions *****************************/
 

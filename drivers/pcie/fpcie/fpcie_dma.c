@@ -25,9 +25,9 @@
 #include "fpcie_hw.h"
 #include "fpcie_dma.h"
 #include "fpcie.h"
-#include "ft_types.h"
-#include "cache.h"
-#include "kernel.h"
+#include "ftypes.h"
+#include "fcache.h"
+#include "fkernel.h"
 
 /***************************** Include Files *********************************/
 
@@ -39,7 +39,7 @@
 
 /***************** Macros (Inline Functions) Definitions *********************/
 
-#include "ft_debug.h"
+#include "fdebug.h"
 #define FPCIE_DMA_DEBUG_TAG "FPCIE_DMA"
 #define FPCIE_DMA_ERROR(format, ...) FT_DEBUG_PRINT_E(FPCIE_DMA_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FPCIE_DMA_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(FPCIE_DMA_DEBUG_TAG, format, ##__VA_ARGS__)

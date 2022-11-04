@@ -21,10 +21,10 @@
  * ----- ------     --------    --------------------------------------
  */
 /***************************** Include Files *********************************/
-#include "ft_io.h"
-#include "ft_debug.h"
-#include "ft_assert.h"
-#include "ft_types.h"
+#include "fio.h"
+#include "fdebug.h"
+#include "fassert.h"
+#include "ftypes.h"
 
 #include "fspim_hw.h"
 #include "fspim.h"

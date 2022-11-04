@@ -25,10 +25,10 @@
 #include <string.h>
 #include <stdlib.h>
 #include <sfud.h>
-#include "kernel.h"
-#include "ft_debug.h"
-#include "ft_assert.h"
-#include "parameters.h"
+#include "fkernel.h"
+#include "fdebug.h"
+#include "fassert.h"
+#include "fparameters.h"
 #include "fpinctrl.h"
 #include "qspi_sfud_example.h"
 
@@ -349,7 +349,7 @@ int FQspiSfudBench(void)
 
 int FQspiSfudAutoTest(void)
 {
-    #define WRITE_READ_ADDR 0x700000
+    #define WRITE_READ_ADDR  0x360000
     #define WRITE_READ_LEN 64
     sfud_err sfud_ret;
     const sfud_flash *flash = NULL;
@@ -433,7 +433,7 @@ int FQspiSfudAutoTest(void)
         }
     }
 
-    FQSPI_INFO("\r\n sfud qspi flash write and read success, auto test success\r\n");
+    FQSPI_INFO("sfud qspi flash write and read success, auto test success\r\n");
 
     return 0;
 }

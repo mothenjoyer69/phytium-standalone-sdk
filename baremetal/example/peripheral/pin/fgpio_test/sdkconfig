@@ -3,6 +3,10 @@
 # Project Configuration
 #
 CONFIG_TARGET_NAME="e2000d_baremetal_a64"
+# CONFIG_BOARD_TYPE_B is not set
+# CONFIG_BOARD_TYPE_C is not set
+# CONFIG_BOARD_TYPE_A is not set
+CONFIG_BOARD_TYPE_DEMO=y
 # end of Project Configuration
 
 #
@@ -74,10 +78,10 @@ CONFIG_ENABLE_FGPIO=y
 # Building Option
 #
 # CONFIG_LOG_VERBOS is not set
-# CONFIG_LOG_DEBUG is not set
+CONFIG_LOG_DEBUG=y
 # CONFIG_LOG_INFO is not set
 # CONFIG_LOG_WARN is not set
-CONFIG_LOG_ERROR=y
+# CONFIG_LOG_ERROR is not set
 # CONFIG_LOG_NONE is not set
 CONFIG_USE_DEFAULT_INTERRUPT_CONFIG=y
 CONFIG_INTERRUPT_ROLE_MASTER=y

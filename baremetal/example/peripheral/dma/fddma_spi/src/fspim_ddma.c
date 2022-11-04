@@ -21,8 +21,8 @@
  * ----- ------     --------    --------------------------------------
  */
 /***************************** Include Files *********************************/
-#include "ft_debug.h"
-#include "parameters.h"
+#include "fdebug.h"
+#include "fparameters.h"
 
 #include "fspim_ddma.h"
 #include "fspim_hw.h"

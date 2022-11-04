@@ -3,7 +3,7 @@
 
 /* Project Configuration */
 
-#define CONFIG_TARGET_NAME "ft2004_baremetal_a32"
+#define CONFIG_TARGET_NAME "d2000_baremetal_a64"
 /* end of Project Configuration */
 
 /* Platform Setting */

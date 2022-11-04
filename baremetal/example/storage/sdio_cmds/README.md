@@ -24,7 +24,9 @@ SDMMC相关的协议实现较为复杂，本例程通过移植ESP32的SDMMC协�
 
 - CONFIG_TARGET_E2000
 
-本例程在 E2000-测试板B上完成测试，在测试板B上，SD-0控制器连接TF卡，SD-1控制器连接eMMC
+本例程在 E2000Q Demo 上完成测试，SD-1控制器连接TF卡
+
+![](./figs/board.jpg)
 
 ### 2.2 SDK配置方法
 

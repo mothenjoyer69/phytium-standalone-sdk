@@ -24,15 +24,15 @@
 
 #include <string.h>
 #include <stdio.h>
-#include "ft_types.h"
-#include "ft_debug.h"
+#include "ftypes.h"
+#include "fdebug.h"
 #include "fsleep.h"
 #include "ds1339_rtc.h"
 #include "fpinctrl.h"
 #include "fiopad.h"
-#include "interrupt.h"
-#include "cpu_info.h"
-#include "parameters.h"
+#include "finterrupt.h"
+#include "fcpu_info.h"
+#include "fparameters.h"
 #include "fi2c.h"
 #include "fi2c_hw.h"
 #include "fmio_hw.h"

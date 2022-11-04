@@ -24,10 +24,10 @@
 /***************************** Include Files *********************************/
 
 #include <string.h>
-#include "ft_assert.h"
-#include "kernel.h"
-#include "cache.h"
-#include "ft_debug.h"
+#include "fassert.h"
+#include "fkernel.h"
+#include "fcache.h"
+#include "fdebug.h"
 #include "fgmac.h"
 #include "fgmac_hw.h"
 

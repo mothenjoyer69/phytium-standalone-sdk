@@ -26,7 +26,7 @@
 
 ![hardware](./pic/hw.png "hw.png")
 
-- E2000 release板测试 MIO9 #define DS_1339_MIO MIO_INSTANCE_9 方可使用
+- E2000 demo板测试 MIO9 #define DS_1339_MIO MIO_INSTANCE_9 方可使用
 
 E2000D对应的配置项是：
 
@@ -61,10 +61,15 @@ E2000Q对应的配置项是：
     1. make 将目录下的工程进行编译
     2. make clean  将目录下的工程进行清理
     3. make boot   将目录下的工程进行编译，并将生成的elf 复制到目标地址
-    4. make load_e2000q_aarch64  将预设64bit d2000 下的配置加载至工程中
-    5. make menuconfig   配置目录下的参数变量
-    6. make build_all    编译目录下的项目工程
-    7. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
+    4. make load_e2000q_aarch32  将预设32bit e2000q 下的配置加载至工程中
+    5. make load_e2000q_aarch64  将预设64bit e2000q 下的配置加载至工程中
+    6. make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
+    7. make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
+    8. make load_e2000s_aarch32  将预设32bit e2000s 下的配置加载至工程中
+    9. make load_e2000s_aarch64  将预设64bit e2000s 下的配置加载至工程中
+    10. make menuconfig   配置目录下的参数变量
+    11. make build_all    编译目录下的项目工程
+    12. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
 
 - 具体使用方法为：
     - 在当前目录下
@@ -75,9 +80,9 @@ E2000Q对应的配置项是：
 ><font size="1">描述构建、烧录下载镜像的过程，列出相关的命令</font><br />
 
 - 在host侧完成配置
->配置成FT2004，对于其它平台，使用对于的默认配置，如D2000 `make load_d2000_aarch32`
+>配置成E2000Q，对于其它平台，使用对应的默认配置，如E2000Q 32位 `make load_e2000q_aarch32`
 ```
-$ make load_ft2004_aarch32 
+$ make load_e2004q_aarch32 
 ```
 
 - 在host侧完成构建
@@ -110,18 +115,23 @@ bootelf -p 0x90100000
 ```
 rtcdstick auto
 ```
+
 ![一键运行](./pic/rtc_auto.png "rtc_auto.png")
 
 - 软件中执行rtcdstick init指令操作, 初始化驱动设备。
+
 ![设置时间](./pic/rtc_init.png "rtc_init.png")
 
 - 软件中执行rtcdstick set指令操作，在不增加后续参数的情况下,写入默认值
+
 ![设置时间](./pic/rtc_set_default.png "rtc_set_default.png")
 
 - 软件中执行rtcdstick set指令操作，在增加后续参数的情况下,写入 年 月 日 星期 时 分 秒
+
 ![设置时间](./pic/rtc_set_time.png "rtc_set_time.png")
 
 - 在执行上述设置RTC时间后, 执行rtcdstick get指令操作, 读取5次RTC时间, 此时时间为上次设置时间的正常运行值。
+
 ![读取时间](./pic/rtc_get.png "rtc_get.png")
 
 -在有RTC电池的情况下，可以下电后重新上电，直接读取时间，查看掉电期间时间是否正常运行。

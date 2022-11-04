@@ -21,19 +21,19 @@
  * -----    ------         --------    --------------------------------------
  * 0.1.0    liushengming   2022.09.13  init 
  */
-#include "ft_types.h"
+#include "ftypes.h"
 #include "fpl011.h"
 #include "stdio.h"
-#include "ft_debug.h"
-#include "ft_error_code.h"
-#include "parameters.h"
+#include "fdebug.h"
+#include "ferror_code.h"
+#include "fparameters.h"
 #include "uart_flow_dma.h"
 #include <string.h>
 #include "fpl011_hw.h"
-#include "interrupt.h"
+#include "finterrupt.h"
 #include "fsleep.h"
 #include "fpinctrl.h"
-#include "cpu_info.h"
+#include "fcpu_info.h"
 #include "sdkconfig.h"
 #include "fddma.h"
 #include "fddma_hw.h"

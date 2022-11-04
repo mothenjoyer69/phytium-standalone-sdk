@@ -23,7 +23,7 @@
 
 #include "fxmac.h"
 #include "eth_ieee_reg.h"
-#include "ft_debug.h"
+#include "fdebug.h"
 
 #if defined(CONFIG_FXMAC_PHY_YT)
 #include "phy_yt.h"

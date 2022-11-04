@@ -25,13 +25,13 @@
 #include <string.h>
 #include <stdio.h>
 #include "strto.h"
-#include "generic_timer.h"
+#include "fgeneric_timer.h"
 #include "sdkconfig.h"
 #ifndef SDK_CONFIG_H__
     #warning "Please include sdkconfig.h"
 #endif
-#include "ft_debug.h"
-#include "parameters.h"
+#include "fdebug.h"
+#include "fparameters.h"
 #include "../src/shell.h"
 
 #include "fsdmmc_app.h"

@@ -11,18 +11,22 @@
 
 ><font size="1">描述开发平台准备，使用例程配置，构建和下载镜像的过程</font><br />
 
-选择E2000(32位/64位)，设置默认配置
+- 本例程在 E2000 Q Demo 板上完成测试，测试使用 SPI-2，测试前需要按照下图短接 SPI-2 的 RX 脚和 TX 脚
+> RX 脚是 CPU_IO (J30) 的 5 脚和 9 脚
 
-使能例程所需的配置
-- Letter Shell组件，依赖 USE_LETTER_SHELL
-- FGDMA 驱动，依赖 CONFIG_USE_DMA 和 CONFIG_ENABLE_FGDMA
+![](./figs/board.jpg)
+
+![](./figs/spi2_pin.jpg)
+
+
+选择E2000(32位/64位)，设置默认配置
 
 - 本例子已经提供好具体的编译指令，以下进行介绍：
     1. make 将目录下的工程进行编译
     2. make clean  将目录下的工程进行清理
     3. make boot   将目录下的工程进行编译，并将生成的elf 复制到目标地址
-    4. make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
-    5. make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
+    4. make load_e2000q_aarch64  将预设64bit e2000d 下的配置加载至工程中
+    5. make load_e2000q_aarch32  将预设32bit e2000d 下的配置加载至工程中
     8. make menuconfig   配置目录下的参数变量
     9. make build_all    编译目录下的项目工程
 
@@ -102,5 +106,5 @@ ddma spi-loopback
 ><font size="1">记录例程的重大修改记录，标明修改发生的版本号 </font><br />
 
 - 2022-05-13 ：v0.1.18 首次合入
-
+- 2022-10-27 : v0.4.0  支持 E2000Q Demo 板
 

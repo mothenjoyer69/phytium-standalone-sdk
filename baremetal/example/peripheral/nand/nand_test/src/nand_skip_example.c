@@ -22,13 +22,13 @@
  */
 #include "string.h"
 #include "fnand.h"
-#include "ft_types.h"
-#include "interrupt.h"
-#include "ft_io.h"
+#include "ftypes.h"
+#include "finterrupt.h"
+#include "fio.h"
 #include "fpinctrl.h"
 #include "nand_test.h"
 #include "fiopad.h"
-#include "ft_debug.h"
+#include "fdebug.h"
 #define FNAND_SKIP_TESK_DEBUG_TAG "FNAND_SKIP_TESK"
 #define FNAND_SKIP_TESK_ERROR(format, ...) FT_DEBUG_PRINT_E(FNAND_SKIP_TESK_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FNAND_SKIP_TESK_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(FNAND_SKIP_TESK_DEBUG_TAG, format, ##__VA_ARGS__)

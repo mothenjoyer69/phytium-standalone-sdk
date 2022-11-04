@@ -22,8 +22,8 @@
  */
 
 #include "fxmac.h"
-#include "parameters.h"
-#include "ft_types.h"
+#include "fparameters.h"
+#include "ftypes.h"
 /************************** Constant Definitions *****************************/
 
 /***************** Macros (Inline Functions) Definitions *********************/

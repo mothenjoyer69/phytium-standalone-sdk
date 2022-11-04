@@ -24,15 +24,15 @@
 #include <string.h>
 #include <stdio.h>
 #include "strto.h"
-#include "kernel.h"
+#include "fkernel.h"
 
-#include "ft_assert.h"
-#include "ft_debug.h"
-#include "parameters.h"
-#include "interrupt.h"
+#include "fassert.h"
+#include "fdebug.h"
+#include "fparameters.h"
+#include "finterrupt.h"
 #include "fsleep.h"
-#include "cache.h"
-#include "cpu_info.h"
+#include "fcache.h"
+#include "fcpu_info.h"
 
 #include "fpinctrl.h"
 
@@ -194,8 +194,10 @@ static int FDdmaSpimLoopback(u32 spi_id, FDdmaChanIndex tx_chan_idx, FDdmaChanIn
     FtDumpHexByte((u8 *)tx_buf, bytes);
     printf("rx buf <=== \r\n");
     FtDumpHexByte((u8 *)rx_buf, bytes);
-
-    FIOPadSetSpimMux(spi_id);
+ 
+#ifndef CONFIG_BOARD_TYPE_DEMO
+    FIOPadSetSpimMux(spi_id); /* set pin mux for test board */
+#endif
 
     spim_config = *FSpimLookupConfig(spi_id);
     spim_config.slave_dev_id = FSPIM_SLAVE_DEV_0;

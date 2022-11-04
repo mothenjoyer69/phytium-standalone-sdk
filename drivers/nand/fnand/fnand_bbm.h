@@ -30,7 +30,7 @@ extern "C"
 {
 #endif
 
-#include "ft_types.h"
+#include "ftypes.h"
 #include "fnand.h"
 
 /************************** Constant Definitions *****************************/

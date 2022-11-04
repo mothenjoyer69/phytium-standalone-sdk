@@ -24,7 +24,7 @@
 #ifndef DRIVERS_NAND_COMMON_CMD_H
 #define DRIVERS_NAND_COMMON_CMD_H
 
-#include "ft_types.h"
+#include "ftypes.h"
 #include "fnand.h"
 
 /*

@@ -32,9 +32,9 @@ extern "C"
 
 /***************************** Include Files *********************************/
 
-#include "ft_types.h"
-#include "ft_assert.h"
-#include "kernel.h"
+#include "ftypes.h"
+#include "fassert.h"
+#include "fkernel.h"
 #include "fgmac.h"
 
 /************************** Constant Definitions *****************************/

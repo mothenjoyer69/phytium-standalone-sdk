@@ -1,11 +1,3 @@
-<!--
- * @Author: happy_zzg 532583058@.qq.com
- * @Date: 2022-09-30 16:54:07
- * @LastEditors: happy_zzg 532583058@.qq.com
- * @LastEditTime: 2022-10-19 10:29:30
- * @FilePath: \phytium-standalone-spwm2209\baremetal\example\peripheral\pin\fgpio_sw_pwm\README.md
- * @Description: 这是默认设置,请设置`customMade`, 打开koroFileHeader查看配置 进行设置: https://github.com/OBKoro1/koro1FileHeader/wiki/%E9%85%8D%E7%BD%AE
--->
 # 基于GPIO的软件PWM实验
 
 ## 1. 例程介绍

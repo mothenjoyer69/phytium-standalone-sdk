@@ -22,7 +22,7 @@
  */
 
 #include "fxmac.h"
-#include "parameters.h"
+#include "fparameters.h"
 
 extern const FXmacConfig fxmac_cfg_tbl[FT_XMAC_NUM];
 

@@ -64,7 +64,7 @@
 #include "sys_init.h"
 #include "sdkconfig.h"
 
-#include "ft_debug.h"
+#include "fdebug.h"
 #define LIBMETAL_SH_RPU_DEBUG_TAG "LIBMETAL_SH_RPU"
 #define LIBMETAL_SH_RPU_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(LIBMETAL_SH_RPU_DEBUG_TAG, format, ##__VA_ARGS__)
 #define LIBMETAL_SH_RPU_DEBUG_W(format, ...) FT_DEBUG_PRINT_W(LIBMETAL_SH_RPU_DEBUG_TAG, format, ##__VA_ARGS__)

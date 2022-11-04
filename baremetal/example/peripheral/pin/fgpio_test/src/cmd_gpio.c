@@ -24,12 +24,12 @@
 #include <string.h>
 #include <stdio.h>
 #include "strto.h"
-#include "ft_types.h"
-#include "ft_debug.h"
-#include "ft_assert.h"
+#include "ftypes.h"
+#include "fdebug.h"
+#include "fassert.h"
 #include "fsleep.h"
-#include "interrupt.h"
-#include "generic_timer.h"
+#include "finterrupt.h"
+#include "fgeneric_timer.h"
 
 #include "../src/shell.h"
 #include "fgpio_ops.h"
@@ -80,9 +80,9 @@ static int GpioCmdUsage()
 
 static void GpioAckPinIrq(s32 vector, void *param)
 {
-    printf("GPIO-%d-%c-%d, Interrrupt Asserted !!! \r\n",
+    printf("GPIO-%d-%c-%d, Interrupt Asserted !!! \r\n",
            FGPIO_OPS_PIN_CTRL_ID(input_pin_index),
-           FGPIO_OPS_PIN_PORT_ID(input_pin_index) ? 'a' : 'b',
+           (FGPIO_OPS_PIN_PORT_A == FGPIO_OPS_PIN_PORT_ID(input_pin_index)) ? 'a' : 'b',
            FGPIO_OPS_PIN_ID(input_pin_index));
 }
 
@@ -130,7 +130,7 @@ static int GpioCmdEntry(int argc, char *argv[])
 
     if (!strcmp(argv[1], "in-pin"))
     {
-        if (argc < 4)
+        if (argc < 5)
         {
             GpioCmdUsage();
             return -1;            
@@ -145,7 +145,7 @@ static int GpioCmdEntry(int argc, char *argv[])
     }
     else if (!strcmp(argv[1], "out-pin"))
     {
-        if (argc < 4)
+        if (argc < 5)
         {
             GpioCmdUsage();
             return -1;            
@@ -164,22 +164,24 @@ static int GpioCmdEntry(int argc, char *argv[])
 
         FGpioOpsSetIRQ(input_pin_index, TRUE);
         FGpioOpsSetPinVal(output_pin_index, set_level);
+        FGpioOpsDump(input_pin_index);
         get_level = FGpioOpsGetPinVal(input_pin_index);
 
         if (set_level != get_level)
         {
+            printf(" Failed to get input \r\n");
             return -1;
         }
         else
         {
             printf(" ==> Set GPIO-%d-%c-%d to %s\r\n",
                     FGPIO_OPS_PIN_CTRL_ID(output_pin_index), 
-                    FGPIO_OPS_PIN_PORT_ID(output_pin_index) ? 'a' : 'b', 
+                    (FGPIO_OPS_PIN_PORT_A == FGPIO_OPS_PIN_PORT_ID(output_pin_index)) ? 'a' : 'b', 
                     FGPIO_OPS_PIN_ID(output_pin_index), 
                     (set_level == FGPIO_PIN_LOW) ? "low" : "high");
             printf(" <== Get GPIO-%d-%c-%d as %s\r\n",
                     FGPIO_OPS_PIN_CTRL_ID(input_pin_index), 
-                    FGPIO_OPS_PIN_PORT_ID(input_pin_index) ? 'a' : 'b', 
+                    (FGPIO_OPS_PIN_PORT_A == FGPIO_OPS_PIN_PORT_ID(input_pin_index)) ? 'a' : 'b', 
                     FGPIO_OPS_PIN_ID(input_pin_index), 
                     (get_level == FGPIO_PIN_LOW) ? "low" : "high");
         }

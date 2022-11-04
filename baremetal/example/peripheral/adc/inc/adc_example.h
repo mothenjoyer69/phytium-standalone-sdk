@@ -29,8 +29,8 @@ extern "C"
 {
 #endif
 
-#include "ft_types.h"
-#include "ft_error_code.h"
+#include "ftypes.h"
+#include "ferror_code.h"
 
 FError FAdcInitTest(u32 adc_id);
 FError FAdcConfigTest(u8 convert_mode, u8 channel_mode, u32 convert_interval, u32 clk_div);

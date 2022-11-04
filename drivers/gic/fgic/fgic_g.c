@@ -20,7 +20,7 @@
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
-#include "parameters.h"
+#include "fparameters.h"
 #include "fgic.h"
 
 FGicConfig fgic_config[FGIC_NUM] =

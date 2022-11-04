@@ -23,8 +23,8 @@
 #include <string.h>
 #include <stdio.h>
 #include "strto.h"
-#include "ft_types.h"
-#include "ft_debug.h"
+#include "ftypes.h"
+#include "fdebug.h"
 #include "adc_example.h"
 #include "../src/shell.h"
 #include "fadc.h"

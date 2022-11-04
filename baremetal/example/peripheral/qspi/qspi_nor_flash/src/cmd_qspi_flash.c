@@ -24,8 +24,8 @@
 #include <string.h>
 #include <stdio.h>
 #include "strto.h"
-#include "ft_types.h"
-#include "ft_debug.h"
+#include "ftypes.h"
+#include "fdebug.h"
 #include "qspi_flash_example.h"
 #include "../src/shell.h"
 #include "fqspi.h"

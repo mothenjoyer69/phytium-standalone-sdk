@@ -22,12 +22,12 @@
  */
 
 #include <stdio.h>
-#include "parameters.h"
+#include "fparameters.h"
 #include "lwip_port.h"
 #include "fsleep.h"
 #include "lwip/init.h"
 #include "lwip_echo_example.h"
-#include "ft_debug.h"
+#include "fdebug.h"
 #include "shell.h"
 #if LWIP_IPV6
 #include "lwip/ip.h"

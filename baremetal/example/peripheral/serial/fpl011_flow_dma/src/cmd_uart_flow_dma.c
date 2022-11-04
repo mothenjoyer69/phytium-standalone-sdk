@@ -24,12 +24,12 @@
 #include <string.h>
 #include <stdio.h>
 #include "strto.h"
-#include "ft_types.h"
-#include "ft_debug.h"
+#include "ftypes.h"
+#include "fdebug.h"
 #include "shell.h"
-#include "ft_assert.h"
+#include "fassert.h"
 #include "uart_flow_dma.h"
-#include "parameters.h"
+#include "fparameters.h"
 
 /**************************** Type Definitions *******************************/
 

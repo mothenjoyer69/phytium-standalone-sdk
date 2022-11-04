@@ -22,8 +22,8 @@
  * 1.1    wangxiaodong  2021.11.12  re-construct
  */
 
-#include "parameters.h"
-#include "ft_assert.h"
+#include "fparameters.h"
+#include "fassert.h"
 #include "fqspi.h"
 
 extern FQspiConfig FQspiConfigTbl[FQSPI_INSTANCE_NUM];

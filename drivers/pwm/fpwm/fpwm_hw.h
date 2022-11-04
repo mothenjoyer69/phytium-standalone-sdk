@@ -29,10 +29,10 @@ extern "C"
 {
 #endif
 
-#include "kernel.h"
-#include "ft_types.h"
-#include "ft_io.h"
-#include "parameters.h"
+#include "fkernel.h"
+#include "ftypes.h"
+#include "fio.h"
+#include "fparameters.h"
 
 /* pwm register definitions */
 #define FPWM_BASE_ADR(n)        ((FPWM_CONTROL_BASE)+(n<<12)) /* 0<=n<=7 */

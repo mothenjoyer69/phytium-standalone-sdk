@@ -24,7 +24,7 @@
 #ifndef SHARE_RESOURCE_H
 #define SHARE_RESOURCE_H
 
-#include "parameters.h"
+#include "fparameters.h"
 #include "sdkconfig.h"
 
 

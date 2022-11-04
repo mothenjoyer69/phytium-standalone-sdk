@@ -30,9 +30,9 @@ extern "C"
 #endif
 
 /***************************** Include Files *********************************/
-#include "kernel.h"
-#include "ft_types.h"
-#include "ft_io.h"
+#include "fkernel.h"
+#include "ftypes.h"
+#include "fio.h"
 
 /************************** Constant Definitions *****************************/
 /* SATA register definitions */

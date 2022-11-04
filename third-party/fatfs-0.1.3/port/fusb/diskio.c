@@ -9,9 +9,9 @@
 
 #include <string.h>
 
-#include "parameters.h"
+#include "fparameters.h"
 
-#include "ft_debug.h"
+#include "fdebug.h"
 #include "fsleep.h"
 
 #include "ff.h"
@@ -32,6 +32,7 @@ static boolean usb_started = FALSE;
 static FUsb usb;
 static FUsbDev *usb_disk = NULL;
 static u32 blk_num_in_use = 0;
+
 static FMemp memp;
 static u8 memp_buf[FUSB_MEMP_TOTAL_SIZE] __attribute((aligned(64)));
 

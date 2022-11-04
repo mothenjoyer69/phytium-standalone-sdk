@@ -47,12 +47,12 @@
  */
 
 #include <string.h>
-#include "generic_timer.h"
-#include <kernel.h>
-#include "parameters.h"
-#include "ft_types.h"
-#include "ft_error_code.h"
-#include "ft_debug.h"
+#include "fgeneric_timer.h"
+#include "fkernel.h"
+#include "fparameters.h"
+#include "ftypes.h"
+#include "ferror_code.h"
+#include "fdebug.h"
 #include "fwdt.h"
 #include "fwdt_hw.h"
 

@@ -29,11 +29,11 @@ extern "C"
 {
 #endif
 
-#include "ft_types.h"
-#include "ft_debug.h"
-#include "ft_error_code.h"
-#include "kernel.h"
-#include "parameters.h"
+#include "ftypes.h"
+#include "fdebug.h"
+#include "ferror_code.h"
+#include "fkernel.h"
+#include "fparameters.h"
 
 
 #define FADC_SUCCESS                FT_SUCCESS  

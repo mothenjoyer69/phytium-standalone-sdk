@@ -22,10 +22,10 @@
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
-#include "ft_types.h"
-#include "ft_error_code.h"
-#include "ft_assert.h"
-#include "ft_debug.h"
+#include "ftypes.h"
+#include "ferror_code.h"
+#include "fassert.h"
+#include "fdebug.h"
 #include "fqspi_hw.h"
 
 #define FQSPI_DEBUG_TAG "FQSPI-HW"

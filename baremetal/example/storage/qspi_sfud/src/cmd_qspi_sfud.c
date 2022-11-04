@@ -24,8 +24,8 @@
 #include <string.h>
 #include <stdio.h>
 #include "strto.h"
-#include "ft_types.h"
-#include "ft_debug.h"
+#include "ftypes.h"
+#include "fdebug.h"
 #include "qspi_sfud_example.h"
 #include "sfud_def.h"
 

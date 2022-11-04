@@ -36,14 +36,14 @@
 
 ><font size="1">描述开发平台准备，使用例程配置，构建和下载镜像的过程</font><br />
 
-本例程在FT2000/4或D2000 、E2000D 上测试通过，您可以参考以下方法配置本例程所需要的硬件和软件环境
+本例程在FT2000/4或D2000 、E2000D 、E2000Q 上测试通过，您可以参考以下方法配置本例程所需要的硬件和软件环境
 
 ### 2.1 硬件配置方法
 
 ><font size="1">哪些硬件平台是支持的，需要哪些外设，例程与开发板哪些IO口相关等（建议附录开发板照片，展示哪些IO口被引出）</font><br />
 
 本例程需要以下硬件：
-- FT2000/4或D2000、E2000D 开发板
+- FT2000/4或D2000、E2000D、E2000D 开发板
 - 使用串口1 作为调试串口
 
 ### 2.2 SDK配置方法
@@ -58,9 +58,11 @@
     4. make config_project_ft2004_aarch32 将预设32bit FT2004 下的配置加载至主核与从核的工程中
     5. make config_project_e2000d_aarch64 将预设64bit E2000D 下的配置加载至主核与从核的工程中
     6. make config_project_e2000d_aarch32 将预设32bit E2000D 下的配置加载至主核与从核的工程中
-    7. make build_all_core 根据预设的参数，生成的ELF 执行文件拷贝至对应的TFTP目录下，TFTP目录的修改方式为：example/peripheral/gic/fgic_test/makefile 与 baremetal/example/peripheral/gic/fgic_test/slave_core 中的USR_BOOT_DIR 变量
-    8. make menuconfig_master 配置主核中的相关参数
-    9. make menuconfig_slave 配置从核中的相关参数
+    7. make config_project_e2000q_aarch64 将预设64bit E2000D 下的配置加载至主核与从核的工程中
+    8. make config_project_e2000q_aarch32 将预设32bit E2000D 下的配置加载至主核与从核的工程中
+    9. make build_all_core 根据预设的参数，生成的ELF 执行文件拷贝至对应的TFTP目录下，TFTP目录的修改方式为：example/peripheral/gic/fgic_test/makefile 与 baremetal/example/peripheral/gic/fgic_test/slave_core 中的USR_BOOT_DIR 变量
+    10. make menuconfig_master 配置主核中的相关参数
+    11. make menuconfig_slave 配置从核中的相关参数
 
 - 具体使用方法为：
     - 请在baremetal/example/peripheral/gic/fgic_test路径下
@@ -85,7 +87,11 @@ make build_all_core
 - 利用串口终端工具,烧录镜像
 
 ```
-setenv ipaddr 192.168.4.20;setenv serverip 192.168.4.50;setenv gatewayip 192.168.4.1;tftpboot f0000000 fgic_master_test.elf;tftpboot 0xf1000000 fgic_slave_test.elf;bootelf -p f0000000
+setenv ipaddr 192.168.4.20
+setenv serverip 192.168.4.50;setenv gatewayip 192.168.4.1
+tftpboot f0000000 fgic_master_test.elf
+tftpboot 0xf1000000 fgic_slave_test.elf
+bootelf -p f0000000
 
 ```
 

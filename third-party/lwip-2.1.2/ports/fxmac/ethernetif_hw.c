@@ -24,10 +24,10 @@
 #include "fxmac.h"
 #include "ethernetif.h"
 #include "lwipopts.h"
-#include "interrupt.h"
+#include "finterrupt.h"
 #include "eth_ieee_reg.h"
-#include "cpu_info.h"
-#include "ft_debug.h"
+#include "fcpu_info.h"
+#include "fdebug.h"
 
 #define FXMAC_LWIP_HW_DEBUG_TAG "FXMAC_LWIP_HW"
 #define FXMAC_LWIP_HW_PRINT_E(format, ...) FT_DEBUG_PRINT_E(FXMAC_LWIP_HW_DEBUG_TAG, format, ##__VA_ARGS__)

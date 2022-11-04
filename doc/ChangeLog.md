@@ -1,4 +1,64 @@
-# Phytium FreeRTOS SDK 2022-10-21 ChangeLog
+# Phytium Standalone SDK 2022-11-04 v0.4.0 ChangeLog
+
+Change Log since 2022-11-01
+
+## README
+
+- add gitee branch description
+
+## example
+
+- add E2000D/Q default config
+- add test picture
+- modified example description
+- adjust example cmd
+- update get-start\hello_world readme 
+- add  get-start\hello_world fig indicating test result
+- update qspi/rtc/wdt_test/sdmmc_cmd/qspi_sfud config for d2000 board
+- update letter_shell readme
+- update adc/pcie/qspi example for E2000 Demo board
+- update lwip_echo/exception_debug/letter_shell_test/memory_pool_test/newlibc_test readme
+- update exception_debug/letter_shell_test/memory_pool_test/newlibc_test examples for E2000 Q Demo board
+
+# Phytium Standalone SDK 2022-11-01 ChangeLog
+
+Change Log since 2022-10-26
+
+## drivers
+
+- fix bug in get pin pull mode
+- fix bug in gpio 4/5, irq num mistype
+
+## example
+
+- update spi/sdio/gpio/usb example for E2000 Q Demo board
+
+# Phytium Standalone SDK 2022-10-26 ChangeLog
+
+Change Log sinc 2022-10-21
+
+## aarch
+
+- rename system file with f prefix
+
+## board
+
+- rename system file with f prefix
+
+## common
+
+- rename system file with f prefix
+
+## board
+
+- adopt to new system header file
+
+## tools
+
+- add script to export rt-trhead BSP from SDK
+- adjust Kconfig blank line to support scons
+
+# Phytium Standalone SDK 2022-10-21 ChangeLog
 
 Change Log sinc 2022-10-15
 
@@ -350,7 +410,7 @@ Change Log since 2022-6-30
 
 # board
 
-- modify e2000 parameters_comm.h and add set mio function
+- modify e2000 fparameters_comm.h and add set mio function
 
 # driver 
 
@@ -445,7 +505,7 @@ Change Log since 2022-6-14
 
 ## board
 
-- Modify parameters.h to support timer_tacho and i2c
+- Modify fparameters.h to support timer_tacho and i2c
 
 # Phytium Standalone SDK 2022-06-14 ChangeLog
 
@@ -462,7 +522,7 @@ Change Log since 2022-6-10
 
 ## board
 
-- Modify parameters.h to support assembly
+- Modify fparameters.h to support assembly
 
 # Phytium Standalone SDK 2022-6-09 ChangeLog
 

@@ -26,7 +26,7 @@
 
 #include "fpl011.h"
 #include "fpl011_hw.h"
-#include "ft_types.h"
+#include "ftypes.h"
 
 /************************** Variable Definitions ****************************/
 /************************** Constant Definitions *****************************/

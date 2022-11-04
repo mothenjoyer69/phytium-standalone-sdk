@@ -26,7 +26,7 @@
 #define DRIVERS_NAND_DRIVER_FNAND
 
 
-#include "ft_types.h"
+#include "ftypes.h"
 #include "fnand.h"
 
 

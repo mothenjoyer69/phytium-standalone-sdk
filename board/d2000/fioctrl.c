@@ -24,11 +24,11 @@
 
 
 /***************************** Include Files *********************************/
-#include "parameters.h"
-#include "ft_io.h"
-#include "kernel.h"
-#include "ft_assert.h"
-#include "ft_debug.h"
+#include "fparameters.h"
+#include "fio.h"
+#include "fkernel.h"
+#include "fassert.h"
+#include "fdebug.h"
 
 #include "fioctrl.h"
 #include "fpinctrl.h"

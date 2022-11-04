@@ -32,8 +32,8 @@ extern "C"
 #endif
 
 /***************************** Include Files *********************************/
-#include "ft_io.h"
-#include "kernel.h"
+#include "fio.h"
+#include "fkernel.h"
 
 /************************** Constant Definitions *****************************/
 /** @name Register Map
@@ -101,6 +101,7 @@ extern "C"
 /** @name FGPIO_INTMASK_OFFSET Register
  */
 #define FGPIO_INTR_PORTA_MASK(n)          BIT(n) /* 1: disable the intr of n-th port in group-a */
+#define FGPIO_INTR_PORTA_MASKALL          GENMASK(15, 0)
 
 /** @name FGPIO_INTTYPE_LEVEL_OFFSET Register
  */

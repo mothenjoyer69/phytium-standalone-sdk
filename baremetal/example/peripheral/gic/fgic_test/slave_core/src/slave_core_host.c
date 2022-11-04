@@ -21,7 +21,7 @@
  * ----- ------     --------    --------------------------------------
  */
 
-#include "ft_types.h"
+#include "ftypes.h"
 #include "stdio.h"
 
 extern void SlaveCoreSpiEarlyInit(void);

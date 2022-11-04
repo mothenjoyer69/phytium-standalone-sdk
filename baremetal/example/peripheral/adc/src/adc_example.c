@@ -23,15 +23,15 @@
 
 #include <stdio.h>
 #include <string.h>
-#include <generic_timer.h>
-#include "ft_assert.h"
-#include "ft_error_code.h"
-#include "interrupt.h"
-#include "parameters.h"
+#include "fgeneric_timer.h"
+#include "fassert.h"
+#include "ferror_code.h"
+#include "finterrupt.h"
+#include "fparameters.h"
 #include "fsleep.h"
 #include "fadc.h"
 #include "fadc_hw.h"
-#include "cpu_info.h"
+#include "fcpu_info.h"
 #include "fiopad_comm.h"
 
 static FAdcCtrl adc_ctrl;
@@ -204,10 +204,9 @@ static void FAdcErrorIrqCallback(void *param)
 
 static void FAdcIrqSet(FAdcCtrl *instance_p)
 {
-
     u32 cpu_id;
     GetCpuId(&cpu_id);
-    printf("cpu_id is cpu_id %d \r\n",cpu_id);
+    printf("cpu_id is %d \r\n",cpu_id);
     InterruptSetTargetCpus(instance_p->config.irq_num, cpu_id);
     
 	FAdcRegisterInterruptHandler(instance_p, FADC_INTR_EVENT_COVFIN, FAdcCovfinIrqCallback, (void *)instance_p);
@@ -275,7 +274,7 @@ FError FAdcAutoTest(u32 adc_id)
     memset(&convert_config, 0, sizeof(convert_config));
     convert_config.convert_mode = FADC_CONTINUOUS_CONVERT;
     convert_config.channel_mode = FADC_MULTI_CHANNEL;
-    convert_config.convert_interval = 10;
+    convert_config.convert_interval = 10000;
     convert_config.clk_div = 8;
     ret = FAdcVariableConfig(&adc_ctrl, &convert_config);
     if(ret != FADC_SUCCESS)

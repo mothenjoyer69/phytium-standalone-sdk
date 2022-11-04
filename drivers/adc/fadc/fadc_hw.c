@@ -21,7 +21,7 @@
  * ----- ------     --------    --------------------------------------
  */
 
-#include "parameters.h"
+#include "fparameters.h"
 #include "fadc_hw.h"
 #include "stdio.h"
 

@@ -24,8 +24,8 @@
 
 #include <string.h>
 #include "fsleep.h"
-#include "cache.h"
-#include "ft_debug.h"
+#include "fcache.h"
+#include "fdebug.h"
 
 #include "fxhci_private.h"
 

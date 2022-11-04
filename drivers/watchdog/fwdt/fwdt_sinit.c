@@ -25,7 +25,7 @@
 /***************************** Include Files *********************************/
 
 #include "fwdt.h"
-#include "parameters.h"
+#include "fparameters.h"
 
 #define FWDT_DEBUG_TAG "WDT_SINIT"
 #define FWDT_ERROR(format, ...)   FT_DEBUG_PRINT_E(FWDT_DEBUG_TAG, format, ##__VA_ARGS__)

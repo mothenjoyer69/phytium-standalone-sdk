@@ -30,8 +30,8 @@ extern "C"
 {
 #endif
 
-#include "ft_io.h"
-#include "kernel.h"
+#include "fio.h"
+#include "fkernel.h"
 
 /* register definition */
 #define FQSPI_REG_CAP_OFFSET            (0x00) /* Flash capacity setting register */

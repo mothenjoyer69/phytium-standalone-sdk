@@ -22,7 +22,7 @@
 #define putchar(c) OutByte(c)
 */
 #include <stdarg.h>
-#include "early_uart.h"
+#include "fearly_uart.h"
 
 #define putchar(c) OutByte(c)
 #define PAD_RIGHT 1

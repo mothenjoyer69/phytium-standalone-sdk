@@ -23,10 +23,10 @@
 
 #include <string.h>
 #include <stdio.h>
-#include "kernel.h"
-#include "ft_debug.h"
-#include "ft_types.h"
-#include "parameters.h"
+#include "fkernel.h"
+#include "fdebug.h"
+#include "ftypes.h"
+#include "fparameters.h"
 #include "fpinctrl.h"
 #include "fqspi_flash.h"
 #include "fqspi.h"
@@ -36,8 +36,6 @@
 #define FQSPI_WARN(format, ...)     FT_DEBUG_PRINT_W(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FQSPI_INFO(format, ...)     FT_DEBUG_PRINT_I(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FQSPI_DEBUG(format, ...)    FT_DEBUG_PRINT_D(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)
-
-#define WRITE_READ_ADDR 0x700000
 
 #define DAT_LENGTH  128
 
@@ -167,6 +165,8 @@ void FQspiCsNumSetTest(u8 channel)
 
 u32 FQspiAutoTest(void)
 {
+    #define WRITE_READ_ADDR 0x360000
+    
     u32 qspi_id = FQSPI_INSTANCE_0;
     u32 ret = FQSPI_SUCCESS;
 

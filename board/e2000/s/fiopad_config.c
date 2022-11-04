@@ -25,7 +25,7 @@
 
 /***************************** Include Files *********************************/
 #include "fiopad.h"
-#include "parameters.h"
+#include "fparameters.h"
 #include "fpinctrl.h"
 
 /************************** Constant Definitions *****************************/
@@ -81,6 +81,32 @@ void FIOPadSetGpioMux(u32 gpio_id, u32 pin_id)
             break;
         default:
             break;
+        }
+    }
+    else if (FGPIO_ID_4 == gpio_id)
+    {
+        switch (pin_id)
+        {
+        case 5: /* gpio 4-a-5 */ 
+            FPinSetFunc(FIOPAD_W47, FPIN_FUNC6); 
+            break;
+        case 9: /* gpio 4-a-9 */ 
+            FPinSetFunc(FIOPAD_U49, FPIN_FUNC6); 
+            break;
+        case 10: /* gpio 4-a-10 */
+            FPinSetFunc(FIOPAD_AE45, FPIN_FUNC6); 
+            break;
+        case 11: /* gpio 4-a-11 */
+            FPinSetFunc(FIOPAD_AC45, FPIN_FUNC6); 
+            break;
+        case 12: /* gpio 4-a-12 */
+            FPinSetFunc(FIOPAD_AE43, FPIN_FUNC6); 
+            break;
+        case 13: /* gpio 4-a-13 */
+            FPinSetFunc(FIOPAD_AA43, FPIN_FUNC6); 
+            break;
+        default:
+            break;      
         }
     }
 }

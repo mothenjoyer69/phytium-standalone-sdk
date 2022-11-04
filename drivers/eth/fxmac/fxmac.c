@@ -22,11 +22,11 @@
  */
 
 #include "fxmac.h"
-#include "ft_types.h"
+#include "ftypes.h"
 #include "fxmac_hw.h"
 #include "stdio.h"
 
-#include "ft_debug.h"
+#include "fdebug.h"
 
 
 #define FXMAC_DEBUG_TAG "FXMAC"

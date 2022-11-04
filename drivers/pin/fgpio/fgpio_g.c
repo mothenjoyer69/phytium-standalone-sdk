@@ -24,7 +24,7 @@
 
 
 /***************************** Include Files *********************************/
-#include "parameters.h"
+#include "fparameters.h"
 
 #include "fgpio_hw.h"
 #include "fgpio.h"

@@ -22,7 +22,7 @@
  * 1.0   Wangxiaodong   2021/8/25   init
  */
 
-#include "parameters.h"
+#include "fparameters.h"
 #include "fwdt.h"
 
 /* default configs of wdt ctrl */

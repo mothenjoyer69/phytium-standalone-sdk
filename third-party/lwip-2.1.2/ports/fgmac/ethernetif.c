@@ -43,15 +43,15 @@
 #ifndef SDK_CONFIG_H__
 	#error "Please include sdkconfig.h first"
 #endif
-#include "parameters.h"
-#include "ft_debug.h"
+#include "fparameters.h"
+#include "fdebug.h"
 
 #ifndef CONFIG_USE_SYS_TICK
 	#error "Please enable system tick by CONFIG_USE_SYS_TICK first"
 #endif
-#include "generic_timer.h"
-#include "interrupt.h"
-#include "cpu_info.h"
+#include "fgeneric_timer.h"
+#include "finterrupt.h"
+#include "fcpu_info.h"
 #include "fgmac.h"
 #include "fgmac_hw.h"
 #include "fgmac_phy.h"

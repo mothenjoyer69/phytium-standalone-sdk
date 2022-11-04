@@ -36,8 +36,8 @@
 
 驱动组成由以下所示
 .
-├── interrupt.c
-└── interrupt.h
+├── finterrupt.c
+└── finterrupt.h
 
 为用户提供两种初始化中断的方式：
 1.不使用默认初始化的方式，在参数配置项选择“Not use default interrupt configuration”，参数配置如下：

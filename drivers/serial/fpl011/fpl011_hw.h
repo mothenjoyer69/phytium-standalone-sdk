@@ -29,9 +29,9 @@ extern "C"
 {
 #endif
 
-#include "ft_types.h"
-#include "ft_assert.h"
-#include "ft_io.h"
+#include "ftypes.h"
+#include "fassert.h"
+#include "fio.h"
 
 /************************** Constant Definitions *****************************/
 

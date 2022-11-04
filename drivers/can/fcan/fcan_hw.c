@@ -23,9 +23,9 @@
 
 
 #include "fcan_hw.h"
-#include "parameters.h"
-#include "ft_assert.h"
-#include "ft_debug.h"
+#include "fparameters.h"
+#include "fassert.h"
+#include "fdebug.h"
 
 #define CAN_HW_DEBUG_TAG "CAN_HW"
 #define FCAN_DEBUG(format, ...) FT_DEBUG_PRINT_D(CAN_HW_DEBUG_TAG, format, ##__VA_ARGS__)

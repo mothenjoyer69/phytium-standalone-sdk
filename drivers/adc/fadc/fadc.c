@@ -21,15 +21,15 @@
  * ----- ------     --------    --------------------------------------
  */
 #include <string.h>
-#include <generic_timer.h>
-#include "kernel.h"
-#include "ft_types.h"
-#include "ft_error_code.h"
-#include "ft_debug.h"
+#include "fgeneric_timer.h"
+#include "fkernel.h"
+#include "ftypes.h"
+#include "ferror_code.h"
+#include "fdebug.h"
 #include "fadc.h"
 #include "fadc_hw.h"
-#include "parameters.h"
-#include "ft_assert.h"
+#include "fparameters.h"
+#include "fassert.h"
 #include "fsleep.h"
 
 #define FADC_DEBUG_TAG "FT_ADC"

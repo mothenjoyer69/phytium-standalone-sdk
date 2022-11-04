@@ -24,17 +24,17 @@
 #include <string.h>
 #include <stdio.h>
 #include "strto.h"
-#include "kernel.h"
+#include "fkernel.h"
 
 #include "sdkconfig.h"
-#include "ft_types.h"
-#include "ft_debug.h"
-#include "ft_assert.h"
+#include "ftypes.h"
+#include "fdebug.h"
+#include "fassert.h"
 
 #include "../src/shell.h"
 #include "timer_tacho_example.h"
 #include "fsleep.h"
-#include "parameters.h"
+#include "fparameters.h"
 /************************** Constant Definitions *****************************/
 #define TACHO_ID 12 /*E2000 release board*/ 
 /**************************** Type Definitions *******************************/

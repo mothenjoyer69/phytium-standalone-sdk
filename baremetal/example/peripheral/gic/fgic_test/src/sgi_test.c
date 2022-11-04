@@ -20,11 +20,11 @@
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
-#include "ft_types.h"
+#include "ftypes.h"
 #include "share_resource.h"
-#include "interrupt.h"
-#include "cache.h"
-#include "ft_debug.h"
+#include "finterrupt.h"
+#include "fcache.h"
+#include "fdebug.h"
 
 #define FGIC_SGI_TEST_DEBUG_TAG "FGIC_SGI_TEST"
 
@@ -126,7 +126,7 @@ static int FGicSgiPreemptStartUp(void)
     u32 cnt = 0;
     test_mode = FGIC_SGI_PREEMPT_TEST;
     sgi_preempt_state = 0;
-    InterruptCoreInterSend(FGIC_SGI_0_VECT, 1 );
+    InterruptCoreInterSend(FGIC_SGI_0_VECT, 1 << MASTER_CORE_ID );
     
     while(sgi_preempt_state != 1)
     {

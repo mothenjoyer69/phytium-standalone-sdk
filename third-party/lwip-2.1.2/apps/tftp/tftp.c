@@ -234,7 +234,7 @@ resend_data(const ip_addr_t *addr, u16_t port)
 	return ret;
 }
 
-#include "ft_debug.h"
+#include "fdebug.h"
 
 static void
 send_data(const ip_addr_t *addr, u16_t port)

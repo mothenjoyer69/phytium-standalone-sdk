@@ -24,7 +24,7 @@
 
 #include "fpcie.h"
 #include "fpcie_hw.h"
-#include "parameters.h"
+#include "fparameters.h"
 #include "sdkconfig.h"
 
 

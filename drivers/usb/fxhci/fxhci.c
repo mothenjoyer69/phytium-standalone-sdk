@@ -24,10 +24,10 @@
 
 #include <string.h>
 #include "fsleep.h"
-#include "cache.h"
+#include "fcache.h"
 
-#include "parameters.h"
-#include "ft_debug.h"
+#include "fparameters.h"
+#include "fdebug.h"
 
 #include "fxhci_private.h"
 

@@ -29,10 +29,10 @@ extern "C"
 {
 #endif
 
-#include "parameters.h"
-#include "ft_io.h"
-#include "ft_types.h"
-#include "kernel.h"
+#include "fparameters.h"
+#include "fio.h"
+#include "ftypes.h"
+#include "fkernel.h"
 
 #define FXMAC_RX_BUF_SIZE 1536U /* Specify the receive buffer size in \
                                        bytes, 64, 128, ... 10240 */

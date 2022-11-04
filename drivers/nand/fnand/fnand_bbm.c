@@ -24,10 +24,10 @@
 
 #include "fnand_bbm.h"
 #include "fnand.h"
-#include "parameters.h"
+#include "fparameters.h"
 
 #include <string.h>
-#include "ft_debug.h"
+#include "fdebug.h"
 #define FNAND_BBM_DEBUG_TAG "FNAND_BBM"
 #define FNAND_BBM_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(FNAND_BBM_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FNAND_BBM_DEBUG_W(format, ...) FT_DEBUG_PRINT_W(FNAND_BBM_DEBUG_TAG, format, ##__VA_ARGS__)

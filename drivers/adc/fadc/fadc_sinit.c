@@ -25,9 +25,9 @@
 /***************************** Include Files *********************************/
 
 
-#include "parameters.h"
+#include "fparameters.h"
 #include "fadc.h"
-#include "ft_assert.h"
+#include "fassert.h"
 
 extern FAdcConfig FAdcConfigTbl[FADC_INSTANCE_NUM];
 

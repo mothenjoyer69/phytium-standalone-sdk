@@ -21,8 +21,8 @@
  * ----- ------     --------    --------------------------------------
  */
 
-#include "ft_assert.h"
-#include "ft_debug.h"
+#include "fassert.h"
+#include "fdebug.h"
 
 #include "fgmac.h"
 #include "fgmac_hw.h"

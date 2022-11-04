@@ -7,7 +7,7 @@ config USE_LWIP
         Include LWIP for Network Protocol
 
     if USE_LWIP
-        source "$(STANDALONE_DIR)/third-party/lwip-2.1.2/Kconfig"
+        source "$STANDALONE_DIR/third-party/lwip-2.1.2/Kconfig"
     endif
 
 config USE_LETTER_SHELL
@@ -18,7 +18,7 @@ config USE_LETTER_SHELL
         Include Litter Shell for User Interactive
 
     if USE_LETTER_SHELL
-        source "$(STANDALONE_DIR)/third-party/letter-shell-3.1/Kconfig"
+        source "$STANDALONE_DIR/third-party/letter-shell-3.1/Kconfig"
     endif
 
 config USE_AMP
@@ -35,7 +35,7 @@ config USE_AMP
             help
                 Include Libmetal
 
-        source "$(STANDALONE_DIR)/third-party/openamp/ports/Kconfig"
+        source "$STANDALONE_DIR/third-party/openamp/ports/Kconfig"
 
     endif
 
@@ -48,7 +48,7 @@ config USE_SDMMC_CMD
         Include Sd/MMC/SDIO/eMMc Command framework
 
     if USE_SDMMC_CMD
-        source "$(STANDALONE_DIR)/third-party/sdmmc/Kconfig"
+        source "$STANDALONE_DIR/third-party/sdmmc/Kconfig"
     endif
 
 config USE_YMODEM
@@ -67,7 +67,7 @@ config USE_SFUD
         Include JEDEC SFDP standard serial (SPI) flash universal driver library
 
     if USE_SFUD
-        source "$(STANDALONE_DIR)/third-party/sfud-1.1.0/Kconfig"
+        source "$STANDALONE_DIR/third-party/sfud-1.1.0/Kconfig"
     endif
 
 config USE_BACKTRACE
@@ -83,7 +83,7 @@ config USE_FATFS
         Include FATFS
 
     if USE_FATFS
-        source "$(STANDALONE_DIR)/third-party/fatfs-0.1.3/Kconfig"
+        source "$STANDALONE_DIR/third-party/fatfs-0.1.3/Kconfig"
     endif
 
 
@@ -102,7 +102,7 @@ config USE_SPIFFS
         Include Spiffs as SPI Flash File System
 
     if USE_SPIFFS
-        source "$(STANDALONE_DIR)/third-party/spiffs-0.3.7/Kconfig"
+        source "$STANDALONE_DIR/third-party/spiffs-0.3.7/Kconfig"
     endif
 
 config USE_LITTLE_FS
@@ -113,5 +113,6 @@ config USE_LITTLE_FS
         Include Littlefs as SPI Flash File System
 
     if USE_LITTLE_FS
-        source "$(STANDALONE_DIR)/third-party/littlefs-2.4.2/Kconfig"
+        source "$STANDALONE_DIR/third-party/littlefs-2.4.2/Kconfig"
     endif
+

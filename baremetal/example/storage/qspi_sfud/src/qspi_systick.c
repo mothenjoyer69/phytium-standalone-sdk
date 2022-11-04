@@ -21,8 +21,8 @@
  * ----- ------     --------    --------------------------------------
  */
 
-#include "generic_timer.h"
-#include "interrupt.h"
+#include "fgeneric_timer.h"
+#include "finterrupt.h"
 
 #define SYS_TICKRATE_HZ 100
 #define SYS_TICKINTR_PRIORITY  IRQ_PRIORITY_VALUE_11

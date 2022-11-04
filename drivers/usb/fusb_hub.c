@@ -23,9 +23,9 @@
  * 1.0   Zhugengyu  2022/2/7	init commit
  */
 
-#include "kernel.h"
-#include "ft_debug.h"
-#include "ft_assert.h"
+#include "fkernel.h"
+#include "fdebug.h"
+#include "fassert.h"
 
 #include "fusb_private.h"
 #include "fusb_generic_hub.h"

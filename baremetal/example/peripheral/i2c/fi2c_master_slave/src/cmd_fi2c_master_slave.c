@@ -24,9 +24,9 @@
 #include <string.h>
 #include <stdio.h>
 #include "strto.h"
-#include "parameters.h"
-#include "ft_types.h"
-#include "ft_debug.h"
+#include "fparameters.h"
+#include "ftypes.h"
+#include "fdebug.h"
 #include "../src/shell.h"
 #include "fi2c_master_slave_example.h"
 

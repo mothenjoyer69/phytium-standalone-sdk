@@ -24,7 +24,7 @@
 
 #include <stdio.h>
 #include "sdkconfig.h"
-#include "ft_types.h"
+#include "ftypes.h"
 #include "sdkconfig.h"
 #ifndef SDK_CONFIG_H__
     #warning "Please include sdkconfig.h"

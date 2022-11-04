@@ -31,9 +31,9 @@ extern "C"
 
 /***************************** Include Files *********************************/
 
-#include "ft_types.h"
+#include "ftypes.h"
 #include "fgpio.h"
-#include "kernel.h"
+#include "fkernel.h"
 
 /************************** Constant Definitions *****************************/
 #define FGPIO_OPS_LEVEL_LOW            0U

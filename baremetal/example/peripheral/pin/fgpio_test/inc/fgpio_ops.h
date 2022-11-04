@@ -30,9 +30,9 @@ extern "C"
 
 /***************************** Include Files *********************************/
 
-#include "ft_types.h"
+#include "ftypes.h"
 #include "fgpio.h"
-#include "kernel.h"
+#include "fkernel.h"
 
 /************************** Constant Definitions *****************************/
 #define FGPIO_OPS_LEVEL_LOW            0U
@@ -71,6 +71,8 @@ enum
                                                   SET_REG32_BITS(pin, 11, 0)
 #define FGPIO_OPS_PIN_CTRL_ID(pin_idx)            GET_REG32_BITS(pin_idx, 31, 16)
 #define FGPIO_OPS_PIN_PORT_ID(pin_idx)            GET_REG32_BITS(pin_idx, 15, 12)
+#define FGPIO_OPS_PIN_PORT_A                      0U
+#define FGPIO_OPS_PIN_PORT_B                      1U
 #define FGPIO_OPS_PIN_ID(pin_idx)                 GET_REG32_BITS(pin_idx, 11, 0)
 
 /************************** Function Prototypes ******************************/
@@ -78,6 +80,7 @@ int FGpioOpsSetupPin(u32 pin_index, FGpioOpsPinConfig *config);
 int FGpioOpsSetPinVal(u32 pin_index, u32 level);
 u32 FGpioOpsGetPinVal(u32 pin_index);
 void FGpioOpsSetIRQ(u32 pin_index, boolean enable);
+void FGpioOpsDump(u32 pin_index);
 
 #ifdef __cplusplus
 }

@@ -24,13 +24,13 @@
 #include "fcan.h"
 #include "fpinctrl.h"
 #include "fcan_hw.h"
-#include "interrupt.h"
-#include "cpu_info.h"
-#include "parameters.h"
-#include "ft_debug.h"
+#include "finterrupt.h"
+#include "fcpu_info.h"
+#include "fparameters.h"
+#include "fdebug.h"
 #include <string.h>
 #include "fsleep.h"
-#include "ft_assert.h"
+#include "fassert.h"
 
 #define FCAN_TEST_DEBUG_TAG "FCAN_TEST"
 #define FCAN_TEST_DEBUG(format, ...) FT_DEBUG_PRINT_D(FCAN_TEST_DEBUG_TAG, format, ##__VA_ARGS__)

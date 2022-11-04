@@ -26,9 +26,9 @@
 #include <string.h>
 #include <stdio.h>
 #include "strto.h"
-#include "ft_assert.h"
-#include "ft_debug.h"
-#include "parameters.h"
+#include "fassert.h"
+#include "fdebug.h"
+#include "fparameters.h"
 #include "../src/shell.h"
 
 /* file system */

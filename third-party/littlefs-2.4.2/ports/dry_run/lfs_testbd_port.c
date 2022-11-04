@@ -22,9 +22,9 @@
  */
 
 /***************************** Include Files *********************************/
-#include "kernel.h"
-#include "ft_assert.h"
-#include "ft_debug.h"
+#include "fkernel.h"
+#include "fassert.h"
+#include "fdebug.h"
 
 #include "sdkconfig.h"
 

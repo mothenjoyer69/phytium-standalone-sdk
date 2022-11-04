@@ -29,13 +29,13 @@ extern "C"
 {
 #endif
 
-#include "ft_types.h"
-#include "ft_assert.h"
-#include "ft_error_code.h"
+#include "ftypes.h"
+#include "fassert.h"
+#include "ferror_code.h"
 
 #include "fxmac_hw.h"
 #include "fxmac_bdring.h"
-#include "parameters.h"
+#include "fparameters.h"
 
 #define FXMAC_ERR_INVALID_PARAM FT_MAKE_ERRCODE(ErrModBsp, ErrBspEth, 0x1u)
 #define FXMAC_ERR_SG_LIST FT_MAKE_ERRCODE(ErrModBsp, ErrBspEth, 0x2u)

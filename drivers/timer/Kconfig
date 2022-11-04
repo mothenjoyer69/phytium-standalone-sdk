@@ -6,3 +6,4 @@ menu "Hardware Timer Configuration"
 
         default n
 endmenu
+

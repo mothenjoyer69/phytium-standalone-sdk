@@ -26,13 +26,13 @@
 #include <string.h>
 #include <stdio.h>
 #include "strto.h"
-#include "kernel.h"
+#include "fkernel.h"
 
 #include "sdkconfig.h"
-#include "ft_types.h"
-#include "ft_debug.h"
-#include "ft_assert.h"
-#include "parameters.h"
+#include "ftypes.h"
+#include "fdebug.h"
+#include "fassert.h"
+#include "fparameters.h"
 
 #include "../src/shell.h"
 #include "fgdma_ops.h"
@@ -46,8 +46,8 @@
 /************************** Function Prototypes ******************************/
 
 /************************** Variable Definitions *****************************/
-static u8 src_buf[FGDMA_RD_BUF_LEN] __attribute__((aligned(16))) = {0};
-static u8 dst_buf[FGDMA_RD_BUF_LEN] __attribute__((aligned(16))) = {0};
+static u8 src_buf[FGDMA_RD_BUF_LEN] __attribute__((aligned(64))) = {0};
+static u8 dst_buf[FGDMA_RD_BUF_LEN] __attribute__((aligned(64))) = {0};
 
 /*****************************************************************************/
 static void FGdmaCmdUsage()
@@ -75,6 +75,8 @@ static void FGdmaCmdUsage()
     printf("            <chan_num>: num of gdma channel to do memcpy, e.g 0\r\n");
     printf("            <bytes>: total bytes in memcpy, e.g. 64\r\n");
     printf("            <cotent>: customized string in memcpy, e.g. 'hello-world gdma'\r\n");
+    printf("    gdma auto\r\n");
+    printf("        -- auto memcpy test\r\n");
 }
 
 static int FGdmaCmdEntry(int argc, char *argv[])
@@ -219,6 +221,26 @@ static int FGdmaCmdEntry(int argc, char *argv[])
         memcpy(src_buf, content, cp_len);
         memset(dst_buf, 0xff, bytes);
         ret = FGdmaOpsMemCopyMulChan(chan_id, chan_num, (u8 *)dst_buf, (u8 *)src_buf, bytes);
+    }
+    else if (!strcmp(argv[1], "auto"))
+    {
+        u32 id = FGDMA0_ID;
+        boolean intr_en = TRUE;
+        uintptr buf_len = SZ_1M;
+        uintptr src_addr = 0xa0000000;
+        uintptr dst_addr = 0xa0000000 + 2 * buf_len;
+
+        if (argc >= 3)
+        {
+            src_addr = (uintptr)simple_strtoul(argv[2], NULL, 16);
+        }
+
+        if (argc >= 4)
+        {
+            dst_addr = (uintptr)simple_strtoul(argv[3], NULL, 16);
+        }
+
+        ret = FGdmaOpsAutoTest(id, intr_en, (u8 *)src_addr, (u8 *)dst_addr, buf_len);
     }
 
     return ret;

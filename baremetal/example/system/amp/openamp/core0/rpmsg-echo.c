@@ -37,10 +37,10 @@ This application echoes back data that was sent to it by the master core. */
 #include "rpmsg-echo.h"
 #include <metal/sleep.h>
 #include "rsc_table.h"
-#include "psci.h"
+#include "fpsci.h"
 #include "shell.h"
-#include "interrupt.h"
-#include "cache.h"
+#include "finterrupt.h"
+#include "fcache.h"
 
 
 /************************** Constant Definitions *****************************/

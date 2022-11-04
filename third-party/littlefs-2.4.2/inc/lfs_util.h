@@ -43,8 +43,8 @@ extern "C"
 {
 #endif
 
-#include "ft_debug.h"
-#include "ft_assert.h"
+#include "fdebug.h"
+#include "fassert.h"
 
 // Macros, may be replaced by system specific wrappers. Arguments to these
 // macros must not have side-effects as the macros can be removed for a smaller

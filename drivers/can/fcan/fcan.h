@@ -25,10 +25,10 @@
 #ifndef FT_CAN_H
 #define FT_CAN_H
 
-#include "ft_types.h"
-#include "ft_error_code.h"
-#include "parameters.h"
-#include "kernel.h"
+#include "ftypes.h"
+#include "ferror_code.h"
+#include "fparameters.h"
+#include "fkernel.h"
 #include "fcan_hw.h"
 
 typedef enum

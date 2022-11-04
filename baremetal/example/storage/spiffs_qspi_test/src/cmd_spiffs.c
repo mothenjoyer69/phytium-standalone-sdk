@@ -24,12 +24,12 @@
 #include <string.h>
 #include <stdio.h>
 #include "strto.h"
-#include "kernel.h"
+#include "fkernel.h"
 
 #include "sdkconfig.h"
-#include "ft_types.h"
-#include "ft_debug.h"
-#include "ft_assert.h"
+#include "ftypes.h"
+#include "fdebug.h"
+#include "fassert.h"
 
 #include "../src/shell.h"
 #include "spiffs_ops.h"
@@ -84,8 +84,8 @@ static int SpiffsCmdEntry(int argc, char *argv[])
 
     if (!strcmp(argv[1], "init"))
     {
-        u32 phy_addr = 7 * SZ_1M;
-        u32 phy_size = SZ_1M;
+        u32 phy_addr = 0x360000;
+        u32 phy_size = 0x80000;
         if (argc >= 3)
         {
             phy_addr = (u32)simple_strtoul(argv[2], NULL, 16);

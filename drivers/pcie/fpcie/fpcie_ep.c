@@ -23,12 +23,12 @@
 
 #include "fpcie.h"
 #include "fpcie_hw.h"
-#include "ft_types.h"
+#include "ftypes.h"
 #include "fpcie_common.h"
 #include <math.h>
 #include <string.h>
-#include "kernel.h"
-#include "ft_debug.h"
+#include "fkernel.h"
+#include "fdebug.h"
 
 
 /***************************** Include Files *********************************/

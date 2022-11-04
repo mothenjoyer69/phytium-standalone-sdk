@@ -23,12 +23,12 @@
 
 #include <string.h>
 #include <stdlib.h>
-#include "ft_types.h"
-#include "ft_assert.h"
-#include "cache.h"
-#include "ft_debug.h"
+#include "ftypes.h"
+#include "fassert.h"
+#include "fcache.h"
+#include "fdebug.h"
 #include "fsleep.h"
-#include "swap.h"
+#include "fswap.h"
 #include "fsata.h"
 #include "fsata_hw.h"
 

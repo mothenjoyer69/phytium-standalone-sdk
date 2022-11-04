@@ -25,21 +25,21 @@
 #include <string.h>
 #include <stdio.h>
 #include "strto.h"
-#include "generic_timer.h"
+#include "fgeneric_timer.h"
 #include "sdkconfig.h"
 #ifndef SDK_CONFIG_H__
     #warning "Please include sdkconfig.h"
 #endif
-#include "ft_debug.h"
-#include "parameters.h"
+#include "fdebug.h"
+#include "fparameters.h"
 #include "../src/shell.h"
 #include "fsleep.h"
-#include "interrupt.h"
+#include "finterrupt.h"
 #include "fpcie.h"
 #include "fpcie_common.h"
 #include "fsata.h"
 #include "fsata_hw.h"
-#include "cpu_info.h"
+#include "fcpu_info.h"
 
 #define PCI_CLASS_STORAGE_SATA_AHCI	0x010601
 #define SATA_HOST_MAX_NUM   PLAT_AHCI_HOST_MAX_COUNT

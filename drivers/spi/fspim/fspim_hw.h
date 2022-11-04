@@ -34,10 +34,10 @@ extern "C"
 #endif
 /***************************** Include Files *********************************/
 
-#include "parameters.h"
-#include "kernel.h"
-#include "ft_io.h"
-#include "ft_types.h"
+#include "fparameters.h"
+#include "fkernel.h"
+#include "fio.h"
+#include "ftypes.h"
 
 /************************** Constant Definitions *****************************/
 /** @name Register Map

@@ -25,7 +25,7 @@
  * 1.2   wangxiaodong  2022.3.27   re-construct
  */
 
-#include "parameters.h"
+#include "fparameters.h"
 #include "fqspi.h"
 #include "sdkconfig.h"
 

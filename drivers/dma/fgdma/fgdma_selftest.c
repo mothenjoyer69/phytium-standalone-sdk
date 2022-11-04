@@ -25,7 +25,7 @@
 /***************************** Include Files *********************************/
 #include <string.h>
 
-#include "ft_debug.h"
+#include "fdebug.h"
 
 #include "fgdma_hw.h"
 #include "fgdma.h"

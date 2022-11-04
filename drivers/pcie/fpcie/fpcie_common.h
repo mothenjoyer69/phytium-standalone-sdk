@@ -31,7 +31,7 @@ extern "C"
 #endif
 
 #include "fpcie_hw.h"
-#include "kernel.h"
+#include "fkernel.h"
 
 /******************** Macros (Inline Functions) Definitions *******************/
 

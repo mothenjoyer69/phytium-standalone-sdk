@@ -23,9 +23,9 @@
 
 #include <stdlib.h>
 #include "ethernetif_queue.h"
-#include "f_printk.h"
-#include "ft_assert.h"
-#include "ft_debug.h"
+#include "fprintk.h"
+#include "fassert.h"
+#include "fdebug.h"
 
 #define FXMAC_LWIP_QUEUE_DEBUG_TAG "FXMAC_LWIP_QUEUE"
 #define FXMAC_LWIP_QUEUE_PRINT_E(format, ...) FT_DEBUG_PRINT_E(FXMAC_LWIP_QUEUE_DEBUG_TAG, format, ##__VA_ARGS__)
