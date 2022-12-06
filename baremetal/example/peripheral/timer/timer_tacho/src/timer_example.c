@@ -35,7 +35,7 @@
 #define MAX_32_VAL GENMASK(31, 0)
 #define MAX_64_VAL GENMASK_ULL(63, 0)
 
-#define US2TICKS(us) ((TIMER_CLK_FREQ_HZ * (us) / 1000000ULL ) + 1ULL)
+#define US2TICKS(us) ((FTIMER_CLK_FREQ_HZ * (us) / 1000000ULL ) + 1ULL)
 #define MS2TICKS(ms) (US2TICKS(1000ULL) * (ms))
 
 /************************** Variable Definitions *****************************/
@@ -84,7 +84,7 @@ static void RolloverIntrHandler(void *param)
  */
 void TimerDisableIntr(FTimerTachoCtrl *instance_p)
 {
-    u32 irqID = TIMER_TACHO_IRQ_ID(instance_p->config.id);
+    u32 irqID = FTIMER_TACHO_IRQ_NUM(instance_p->config.id);
 
     InterruptMask(irqID);
 }
@@ -99,7 +99,7 @@ void TimerEnableIntr(FTimerTachoCtrl *instance_p)
 {
     FASSERT(instance_p);
 
-    u32 irqID = TIMER_TACHO_IRQ_ID(instance_p->config.id);
+    u32 irqID = FTIMER_TACHO_IRQ_NUM(instance_p->config.id);
 
     u32 cpu_id;
     GetCpuId(&cpu_id);

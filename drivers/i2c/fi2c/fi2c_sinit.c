@@ -40,7 +40,7 @@
 
 /************************** Variable Definitions *****************************/
 
-extern const FI2cConfig FI2C_CONFIG_TBL[I2C_INSTANCE_NUM];
+extern const FI2cConfig FI2C_CONFIG_TBL[FI2C_NUM];
 /************************** Function Prototypes ******************************/
 /**
  * @name: FI2cLookupConfig
@@ -53,7 +53,7 @@ const FI2cConfig *FI2cLookupConfig(u32 instance_id)
     const FI2cConfig *ptr = NULL;
     u32 index;
 
-    for (index = 0; index < (u32)I2C_INSTANCE_NUM; index++)
+    for (index = 0; index < (u32)FI2C_NUM; index++)
     {
         if (FI2C_CONFIG_TBL[index].instance_id == instance_id)
         {

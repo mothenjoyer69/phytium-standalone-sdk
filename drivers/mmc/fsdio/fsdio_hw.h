@@ -37,6 +37,12 @@ extern "C"
 #include "fassert.h"
 #include "fkernel.h"
 
+#ifdef __aarch64__
+#include "faarch64.h"
+#else
+#include "fcp15.h"
+#endif
+
 /************************** Constant Definitions *****************************/
 
 /** @name Register Map
@@ -120,6 +126,8 @@ extern "C"
 #define FSDIO_CLK_DIV(samp, drv, div) FSDIO_CLK_SAMPLE_SET(samp) | \
                                       FSDIO_CLK_DRV_SET(drv) | \
                                       FSDIO_CLK_DIVIDER_SET(div)
+
+#define FSDIO_CLK_DIVDER_GET(div_reg)  GET_REG32_BITS((div_reg), 7, 0)
 
 /** @name FSDIO_CLKENA_OFFSET Register
  */
@@ -362,6 +370,7 @@ enum
 #define FSDIO_CLR_BIT(addr, reg_off, bits)      FtClearBit32((addr) + (u32)(reg_off), bits)
 #define FSDIO_SET_BIT(addr, reg_off, bits)      FtSetBit32((addr) + (u32)(reg_off), bits)
 
+#define FSDIO_DATA_BARRIER()                    WMB()
 /************************** Function Prototypes ******************************/
 FError FSdioSendPrivateCmd(uintptr base_addr, u32 cmd, u32 arg);
 FError FSdioResetCtrl(uintptr base_addr, u32 reset_bits);

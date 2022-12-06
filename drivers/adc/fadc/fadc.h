@@ -125,7 +125,7 @@ typedef struct
 }FAdcCtrl;
 
 /* get default configuration of specific adc id */
-const FAdcConfig *FAdcLookupConfig(FAdcInstance instance_id);
+const FAdcConfig *FAdcLookupConfig(u32 instance_id);
 
 /* DeInitialization function for the device instance */
 void FAdcDeInitialize(FAdcCtrl *pctrl);

@@ -39,7 +39,7 @@ extern "C"
 #endif
 #endif
 
-#if defined(CONFIG_TARGET_E2000)
+#if defined(CONFIG_TARGET_E2000) || defined(CONFIG_TARGET_TR21)
 #ifndef FPIN_IO_PAD
 #define FPIN_IO_PAD
 #endif

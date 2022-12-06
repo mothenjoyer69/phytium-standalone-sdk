@@ -24,14 +24,14 @@
 #include "fxmac.h"
 #include "fparameters.h"
 
-extern const FXmacConfig fxmac_cfg_tbl[FT_XMAC_NUM];
+extern const FXmacConfig fxmac_cfg_tbl[FXMAC_NUM];
 
 const FXmacConfig *FXmacLookupConfig(u32 instance_id)
 {
     const FXmacConfig *cfg_ptr = NULL;
     u32 index;
 
-    for (index = 0; index < (u32)FT_XMAC_NUM; index++)
+    for (index = 0; index < (u32)FXMAC_NUM; index++)
     {
         if (fxmac_cfg_tbl[index].instance_id == instance_id)
         {

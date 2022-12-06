@@ -34,7 +34,7 @@
 #define FWDT_DEBUG(format, ...) FT_DEBUG_PRINT_D(FWDT_DEBUG_TAG, format, ##__VA_ARGS__)
 
 
-extern FWdtConfig FWdtConfigTbl[FWDT_INSTANCE_NUM];
+extern FWdtConfig FWdtConfigTbl[FWDT_NUM];
 /************************** Constant Definitions *****************************/
 
 /**************************** Type Definitions *******************************/
@@ -56,13 +56,13 @@ const FWdtConfig *FWdtLookupConfig(u32 instance_id)
     const FWdtConfig *pconfig = NULL;
     u32 index;
 
-    if(instance_id >= FWDT_INSTANCE_NUM)
+    if(instance_id >= FWDT_NUM)
     {
         FWDT_ERROR("wdt id is not invalid.");
         return NULL;
     }
     
-    for (index = 0; index < (u32)FWDT_INSTANCE_NUM; index++)
+    for (index = 0; index < (u32)FWDT_NUM; index++)
     {
         if (FWdtConfigTbl[index].instance_id == instance_id)
         {

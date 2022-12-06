@@ -26,21 +26,21 @@
 #include "fparameters.h"
 #include "fassert.h"
 
-extern const FCanConfig FCanConfigTbl[FCAN_INSTANCE_NUM];
+extern const FCanConfig FCanConfigTbl[FCAN_NUM];
 
 /**
  * @name: FCanLookupConfig
  * @msg:  get default configuration of specific can instance_id.
- * @param {FCanInstance} instance_id, instance id of Can controller
+ * @param {u32} instance_id, instance id of Can controller
  * @return {FCanConfig*} Default configuration parameters of Can
  */
-const FCanConfig *FCanLookupConfig(FCanInstance instance_id)
+const FCanConfig *FCanLookupConfig(u32 instance_id)
 {
-    FASSERT(instance_id < FCAN_INSTANCE_NUM);
+    FASSERT(instance_id < FCAN_NUM);
     const FCanConfig *pconfig = NULL;
     u32 index;
 
-    for (index = 0; index < (u32)FCAN_INSTANCE_NUM; index++)
+    for (index = 0; index < (u32)FCAN_NUM; index++)
     {
         if (FCanConfigTbl[index].instance_id == instance_id)
         {

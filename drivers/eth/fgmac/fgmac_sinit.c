@@ -39,7 +39,7 @@
 
 /************************** Variable Definitions *****************************/
 
-extern const FGmacConfig FGMAC_CONFIG_TBL[GMAC_INSTANCE_NUM];
+extern const FGmacConfig FGMAC_CONFIG_TBL[FGMAC_NUM];
 
 /************************** Function Prototypes ******************************/
 /**
@@ -55,7 +55,7 @@ const FGmacConfig *FGmacLookupConfig(u32 instance_id)
     const FGmacConfig *ptr = NULL;
     u32 index;
 
-    for (index = 0; index < (u32)GMAC_INSTANCE_NUM; index++)
+    for (index = 0; index < (u32)FGMAC_NUM; index++)
     {
         if (FGMAC_CONFIG_TBL[index].instance_id == instance_id)
         {

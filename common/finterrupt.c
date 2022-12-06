@@ -386,9 +386,9 @@ void InterruptInit(InterruptDrvType * int_driver_p,u32 instance_id,INTERRUPT_ROL
     }
 
 #ifdef FT_GIC_REDISTRUBUTIOR_OFFSET
-FGicCfgInitialize(interrupt_handler_p,config_p,GICV3_RD_BASEADDRESS + (cpu_id + FT_GIC_REDISTRUBUTIOR_OFFSET) * GICV3_RD_OFFSET); 
+FGicCfgInitialize(interrupt_handler_p,config_p,GICV3_RD_BASE_ADDR + (cpu_id + FT_GIC_REDISTRUBUTIOR_OFFSET) * GICV3_RD_OFFSET); 
 #else
-FGicCfgInitialize(interrupt_handler_p,config_p,GICV3_RD_BASEADDRESS + (cpu_id) * GICV3_RD_OFFSET);
+FGicCfgInitialize(interrupt_handler_p,config_p,GICV3_RD_BASE_ADDR + (cpu_id) * GICV3_RD_OFFSET);
 #endif
 
 

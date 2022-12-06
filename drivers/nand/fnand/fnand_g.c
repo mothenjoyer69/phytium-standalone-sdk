@@ -30,7 +30,7 @@ FNandConfig FNandConfigTable[FNAND_NUM] = {
     {
          .instance_id = FNAND_INSTANCE0 , /* Id of device*/
          .irq_num = FNAND_IRQ_NUM,     /* Irq number */
-         .base_address = FNAND_BASEADDRESS,
+         .base_address = FNAND_BASE_ADDR,
          .ecc_strength = 8, /* 每次ecc 步骤纠正的位数 */
          .ecc_step_size = 512 /* 进行读写操作时，单次ecc 的步骤的跨度 */
     },

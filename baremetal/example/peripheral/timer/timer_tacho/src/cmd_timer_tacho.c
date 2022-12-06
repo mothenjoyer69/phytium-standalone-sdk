@@ -171,7 +171,7 @@ static int FTimerCmdEntry(int argc, char *argv[])
     else if (!strcmp(argv[1], "auto"))
     {
         u32 id = 0;
-        while (id < TIMER_NUM)
+        while (id < FTIMER_NUM)
         {
             printf("Once timer id:%d start...\r\n", id);
             ret = FTimerFunctionInit(id, 0, 2000000); /*1s单次定时*/

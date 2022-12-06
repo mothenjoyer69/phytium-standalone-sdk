@@ -37,7 +37,7 @@
 
 /************************** Variable Definitions *****************************/
 
-extern const FSpimConfig FSPIM_CONFIG_TBL[FSPI_DEVICE_NUM];
+extern const FSpimConfig FSPIM_CONFIG_TBL[FSPI_NUM];
 
 /************************** Function Prototypes ******************************/
 /**
@@ -51,7 +51,7 @@ const FSpimConfig *FSpimLookupConfig(u32 instance_id)
     const FSpimConfig *ptr = NULL;
     u32 index;
 
-    for (index = 0; index < (u32)FSPI_DEVICE_NUM; index++)
+    for (index = 0; index < (u32)FSPI_NUM; index++)
     {
         if (FSPIM_CONFIG_TBL[index].instance_id == instance_id)
         {

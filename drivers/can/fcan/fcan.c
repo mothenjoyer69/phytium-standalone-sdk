@@ -178,7 +178,7 @@ static FError FCanCalcBittiming(FCanBaudrateConfig *bt_p, u32 target_baudrate, u
         tsegall = CAN_CALC_SYNC_SEG + tseg / 2;
 
         /* Compute all possible tseg choices (tseg=tseg1+tseg2) */
-        brp = FCAN_REF_CLOCK / (tsegall * target_baudrate) + tseg % 2;
+        brp = FCAN_CLK_FREQ_HZ / (tsegall * target_baudrate) + tseg % 2;
 
         /* choose brp step which is possible in system */
         brp = (brp / btc->brp_inc) * btc->brp_inc;
@@ -186,7 +186,7 @@ static FError FCanCalcBittiming(FCanBaudrateConfig *bt_p, u32 target_baudrate, u
         if ((brp < btc->brp_min) || (brp > btc->brp_max))
             continue;
 
-        baudrate = FCAN_REF_CLOCK / (brp * tsegall);
+        baudrate = FCAN_CLK_FREQ_HZ / (brp * tsegall);
         baudrate_error = abs(target_baudrate - baudrate);
 
         /* tseg brp biterror */
@@ -267,7 +267,7 @@ static FError FCanCalcBittiming(FCanBaudrateConfig *bt_p, u32 target_baudrate, u
     bt->brp = best_brp;
 
     /* real baudrate */
-    if(target_baudrate != FCAN_REF_CLOCK / (bt->brp * (CAN_CALC_SYNC_SEG + tseg1 + tseg2)))
+    if(target_baudrate != FCAN_CLK_FREQ_HZ / (bt->brp * (CAN_CALC_SYNC_SEG + tseg1 + tseg2)))
     {
         FCAN_ERROR("target baudrate calculate timing failed");
         return FCAN_FAILURE;
@@ -805,7 +805,7 @@ static FError FCanSetTiming(FCanCtrl *instance_p, FCanBaudrateConfig *bittiming_
  * @note this function is to set arb and data segment baudrate, according to the prop_seg,
  * phase_seg1, phase_seg2 ,brp and sjw parameters, users can use this function to set can baudrate.
  * A formula to calculate baudrate is:
- * baudrate = FCAN_REF_CLOCK/(brp*(sjw+prop_seg+phase_seg1++phase_seg2))
+ * baudrate = FCAN_CLK_FREQ_HZ/(brp*(sjw+prop_seg+phase_seg1++phase_seg2))
  * sample point = (sjw+prop_seg+phase_seg1)/(sjw+prop_seg+phase_seg1++phase_seg2)
  * Recommended sample point :
  * 75.0% : baudrate > 800000

@@ -79,9 +79,9 @@ static int I2cSlaveCmdEntry(int argc, char *argv[])
             id_slave = (u8)simple_strtoul(argv[3], NULL, 10);
             address = (u8)simple_strtoul(argv[4], NULL, 16);
             speed_rate = (u32)simple_strtoul(argv[5], NULL, 16);
-            if (id_slave > I2C_INSTANCE_NUM)
+            if (id_slave > FI2C_NUM)
             {
-                id_slave = I2C_INSTANCE_2;
+                id_slave = FI2C2_ID;
             }
             if ( speed_rate < 400000 )
             {
@@ -116,9 +116,9 @@ static int I2cSlaveCmdEntry(int argc, char *argv[])
             return -1;
         }
         id_master = (u8)simple_strtoul(argv[2], NULL, 10);
-        if (id_master > I2C_INSTANCE_NUM)
+        if (id_master > FI2C_NUM)
         {
-            id_master = I2C_INSTANCE_2;
+            id_master = FI2C2_ID;
         }
         if (id_master == id_slave)
         {

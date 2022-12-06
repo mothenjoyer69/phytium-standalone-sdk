@@ -120,7 +120,7 @@ FError FTestMioUartInit(u32 id,FPl011Format *format,FPl011 *uart_p)
     config_value.base_address = FMioFuncGetAddress(pctrl,FMIO_FUNC_SET_UART);
     config_value.irq_num = FMioFuncGetIrqNum(pctrl,FMIO_FUNC_SET_UART);
 
-    config_value.ref_clock_hz = MIO_REF_CLK_HZ;
+    config_value.ref_clock_hz = FMIO_CLK_FREQ_HZ;
     ret = FPl011CfgInitialize(uart_p, &config_value);
     if(ret != FT_SUCCESS)
     {

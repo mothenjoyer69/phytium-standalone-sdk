@@ -161,7 +161,7 @@ static void FPcieIntxCallback(FPcie *instance_p ,u8 INTx_NUM)
 
 static void FPcieIntxIrqEoi(FPcie *instance_p,u32 intx_idx)
 {
-#ifdef FT_PCI_INTX_EOI
+#ifdef FPCI_INTX_EOI
     u32 status = 0 ;
     u32 istatus = 0 ,imask = 0 ;
     int i ;
@@ -169,7 +169,7 @@ static void FPcieIntxIrqEoi(FPcie *instance_p,u32 intx_idx)
 
     imask = 1 << (3 - intx_idx);
     istatus = (1 << intx_idx) << 24;
-    for (i = 0; i < FT_PCI_INTX_CONTROL_NUM; i++,status >>= 4)
+    for (i = 0; i < FPCI_INTX_CONTROL_NUM; i++,status >>= 4)
     {
         if(imask & status)
         {
@@ -198,19 +198,19 @@ void FPcieIntxIrqHandler(s32 vector, void *args)		//中断响应函数
 
     switch (vector)
     {
-    case FT_PCI_INTA_IRQ_NUM:		//如果响应的是INTA中断，则调用pcie_obj中INTA的中断处理函数
+    case FPCI_INTA_IRQ_NUM:		//如果响应的是INTA中断，则调用pcie_obj中INTA的中断处理函数
         FPcieIntxCallback(instance_p, INTA) ;
         FPcieIntxIrqEoi(instance_p,0) ;
         break;
-    case FT_PCI_INTB_IRQ_NUM:
+    case FPCI_INTB_IRQ_NUM:
         FPcieIntxCallback(instance_p, INTA) ;
         FPcieIntxIrqEoi(instance_p,1) ;
         break;
-    case FT_PCI_INTC_IRQ_NUM:
+    case FPCI_INTC_IRQ_NUM:
         FPcieIntxCallback(instance_p, INTA) ;
         FPcieIntxIrqEoi(instance_p,2) ;
         break;
-    case FT_PCI_INTD_IRQ_NUM:
+    case FPCI_INTD_IRQ_NUM:
         FPcieIntxCallback(instance_p, INTA) ;
         FPcieIntxIrqEoi(instance_p,3) ;
         break;

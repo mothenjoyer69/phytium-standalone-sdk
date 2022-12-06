@@ -37,16 +37,13 @@ extern "C"
 
 /* refresh frame */
 #define FWDT_GWDT_WRR		0x000
+#define FWDT_GWDT_W_IIR	    0xfcc
 
 /* control frame */
 #define FWDT_GWDT_WCS		0x000  /* WCS register */
 #define FWDT_GWDT_WOR		0x008
 #define FWDT_GWDT_WCVL		0x010
 #define FWDT_GWDT_WCVH		0x014
-
-/* refresh/control frame */
-#define FWDT_GWDT_W_IIDR	0xfcc
-#define FWDT_GWDT_IDR		0xfd0
 
 /* Watchdog Control and Status Register */
 #define FWDT_GWDT_WCS_WDT_EN	BIT(0)

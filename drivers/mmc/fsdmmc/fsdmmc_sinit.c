@@ -41,7 +41,7 @@
 
 /************************** Variable Definitions *****************************/
 
-extern const FSdmmcConfig FSDMMC_CONFIG_TBL[FSDMMC_HOST_INSTANCE_NUM];
+extern const FSdmmcConfig FSDMMC_CONFIG_TBL[FSDMMC_NUM];
 
 /************************** Function Prototypes ******************************/
 /**
@@ -56,7 +56,7 @@ const FSdmmcConfig *FSdmmcLookupConfig(u32 instance_id)
     const FSdmmcConfig *ptr = NULL;
     u32 index;
 
-    for (index = 0; index < (u32)FSDMMC_HOST_INSTANCE_NUM; index++)
+    for (index = 0; index < (u32)FSDMMC_NUM; index++)
     {
         if (FSDMMC_CONFIG_TBL[index].instance_id == instance_id)
         {

@@ -60,7 +60,11 @@ static FGpioOps gpio[FGPIO_NUM];
 static void FGpioOpsSetupCtrlIRQ(FGpio *ctrl)
 {
     u32 cpu_id;
+    #if defined(FGPIO_VERSION_2) /* E2000 GPIO 0 ~ 5 */
     u32 irq_num = ctrl->config.irq_num[0];
+    #elif defined(FT_TR21) /*  */
+    u32 irq_num = ctrl->config.irq_num;
+    #endif
 
     GetCpuId(&cpu_id);
     FGPIO_INFO("cpu_id is cpu_id %d, irq_num %d", cpu_id, irq_num);
@@ -80,6 +84,7 @@ static void FGpioOpsSetupCtrlIRQ(FGpio *ctrl)
     return;
 }
 
+#if defined(FGPIO_VERSION_2) /* E2000 GPIO 0 ~ 5 */
 /* setup gpio pin interrupt */
 static void FGpioOpsSetupPinIRQ(FGpio *ctrl, FGpioPin *const pin, FGpioOpsPinConfig *config)
 {
@@ -100,6 +105,7 @@ static void FGpioOpsSetupPinIRQ(FGpio *ctrl, FGpioPin *const pin, FGpioOpsPinCon
 
     return;
 }
+#endif
 
 int FGpioOpsSetupPin(u32 pin_index, FGpioOpsPinConfig *config)
 {
@@ -168,12 +174,13 @@ int FGpioOpsSetupPin(u32 pin_index, FGpioOpsPinConfig *config)
             FGpioOpsSetupCtrlIRQ(instance);
             FGPIO_DEBUG("GPIO-%d report irq by controller", ctrl_id);
         }
+        #if defined(FGPIO_VERSION_2)
         else if (FGPIO_IRQ_BY_PIN == FGpioGetPinIrqSourceType(pin_of_ctrl))
         {
             FGpioOpsSetupPinIRQ(instance, pin_instance, config);
             FGPIO_DEBUG("GPIO-%d report irq by pin", ctrl_id);
         }
-
+        #endif
         FGpioSetInterruptType(pin_instance, config->irq_type);
 
         FGpioRegisterInterruptCB(pin_instance, config->irq_handler, 

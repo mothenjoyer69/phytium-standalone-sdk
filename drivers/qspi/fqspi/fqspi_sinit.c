@@ -26,15 +26,15 @@
 #include "fassert.h"
 #include "fqspi.h"
 
-extern FQspiConfig FQspiConfigTbl[FQSPI_INSTANCE_NUM];
+extern FQspiConfig FQspiConfigTbl[FQSPI_NUM];
 
 const FQspiConfig *FQspiLookupConfig(u32 instance_id)
 {
-    FASSERT(instance_id < FQSPI_INSTANCE_NUM);
+    FASSERT(instance_id < FQSPI_NUM);
     const FQspiConfig *pconfig = NULL;
     u32 index;
 
-    for (index = 0; index < (u32)FQSPI_INSTANCE_NUM; index++)
+    for (index = 0; index < (u32)FQSPI_NUM; index++)
     {
         if (FQspiConfigTbl[index].instance_id == instance_id)
         {

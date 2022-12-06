@@ -46,7 +46,7 @@ static FError FXmacDetect(FXmac *instance_p,u32 *phy_addr_p)
     FError ret;
     instance_b = instance_p;
     
-    for (phy_addr = 0; phy_addr < FT_XMAC_PHY_MAX_NUM; phy_addr++)
+    for (phy_addr = 0; phy_addr < FXMAC_PHY_MAX_NUM; phy_addr++)
     {
         ret = FXmacPhyRead(instance_p, phy_addr, PHY_STATUS_REG_OFFSET, &phy_reg);
         if (ret != FT_SUCCESS)

@@ -160,7 +160,7 @@ FError FSdioSetClkFreq(FSdio *const instance_p, u32 input_clk_hz)
 
     /* experimental clk divide setting -- 1st stage clock */
     first_uhs_div = 1 + FSDIO_UHS_CLK_DIV_GET(tmp_ext_reg);
-    div = FSDIO_CLK_RATE_HZ / (2 * first_uhs_div * input_clk_hz);
+    div = FSDIO_CLK_FREQ_HZ / (2 * first_uhs_div * input_clk_hz);
     if (div > 2) 
     {
         sample = div / 2 + 1;
@@ -179,10 +179,6 @@ FError FSdioSetClkFreq(FSdio *const instance_p, u32 input_clk_hz)
                FSDIO_READ_REG(base_addr, FSDIO_UHS_REG_EXT_OFFSET),
                FSDIO_READ_REG(base_addr, FSDIO_CLKDIV_OFFSET));
    
-    FSDIO_INFO("UHS_REG_EXT ext: 0x%x, CLKDIV: 0x%x",
-               FSDIO_READ_REG(base_addr, FSDIO_UHS_REG_EXT_OFFSET),
-               FSDIO_READ_REG(base_addr, FSDIO_CLKDIV_OFFSET));
-
     FSdioSetClock(base_addr, TRUE); /* enable clock */
 
     /* update clock for 1 stage clock */
@@ -190,7 +186,32 @@ FError FSdioSetClkFreq(FSdio *const instance_p, u32 input_clk_hz)
     if (FSDIO_SUCCESS != ret)
         return ret;
 
+    FSDIO_INFO("FSdioSetClkFreq done");
     return ret;
+}
+
+/**
+ * @name: FSdioGetClkFreq
+ * @msg: Get the real Card clock freqency
+ * @return {u32} real clock freqency in Hz
+ * @param {FSdio} *instance_p, SDIO controller instance
+ */
+u32 FSdioGetClkFreq(FSdio *const instance_p)
+{
+	FASSERT(instance_p);
+	uintptr base_addr = instance_p->config.base_addr;
+
+    u32 uhs_reg_val = FSDIO_READ_REG(base_addr, FSDIO_UHS_REG_EXT_OFFSET);
+    u32 first_uhs_div = 1 + FSDIO_UHS_CLK_DIV_GET(uhs_reg_val);
+
+    u32 div_reg_val = FSDIO_READ_REG(base_addr, FSDIO_CLKDIV_OFFSET);
+    u32 div = FSDIO_CLK_DIVDER_GET(div_reg_val);
+
+    FSDIO_INFO("uhs_reg_val = 0x%x, div_reg_val = 0x%x", uhs_reg_val, div_reg_val);
+    FSDIO_INFO("first_div = %d, second_div = %d", first_uhs_div, div);
+    u32 real_clk_hz = FSDIO_CLK_FREQ_HZ / (2 * first_uhs_div * div);
+
+    return real_clk_hz;
 }
 
 /**
@@ -291,6 +312,47 @@ FError FSdioResetBusyCard(uintptr base_addr)
     } while (reg_val & FSDIO_STATUS_DATA_BUSY);
 
     return (retries <= 0) ? FSDIO_ERR_BUSY : FSDIO_SUCCESS;
+}
+
+/**
+ * @name: FSdioPollWaitBusyCard
+ * @msg: poll wait until card not busy
+ * @return {FError} FSDIO_SUCCESS if exit with card not busy
+ * @param {FSdio *const} instance_p, instance of controller
+ */
+FError FSdioPollWaitBusyCard(FSdio *const instance_p)
+{
+    FASSERT(instance_p);
+    FASSERT(instance_p->relax_handler);
+    uintptr base_addr = instance_p->config.base_addr;
+    u32 reg_val;
+    FError err = FSDIO_SUCCESS;
+    int retries = FSDIO_TIMEOUT;
+    const u32 busy_bits = FSDIO_STATUS_DATA_BUSY | FSDIO_STATUS_DATA_STATE_MC_BUSY;
+
+    reg_val = FSDIO_READ_REG(base_addr, FSDIO_STATUS_OFFSET);
+    if (reg_val & busy_bits)
+    {
+        FSDIO_WARN("card is busy, waiting ...");
+    }
+
+    do
+    {
+        reg_val = FSDIO_READ_REG(base_addr, FSDIO_STATUS_OFFSET);
+        if (--retries <= 0)
+            break;
+
+        if (instance_p->relax_handler)
+            instance_p->relax_handler(); /* wait card busy could be time-consuming */
+    } while (reg_val & busy_bits); /* wait busy bits empty */
+
+    if (--retries <= 0)
+    {
+        FSDIO_ERROR("wait card busy timeout !!!");
+        err = FSDIO_ERR_TIMEOUT;
+    }
+
+    return err;
 }
 
 /**
@@ -474,4 +536,10 @@ FError FSdioRestart(FSdio *const instance_p)
     FSdioResetIDMA(base_addr);
 
     return ret;
+}
+
+void FSdioRegisterRelaxHandler(FSdio *const instance_p, FSdioRelaxHandler relax_handler)
+{
+	FASSERT(instance_p);
+    instance_p->relax_handler = relax_handler;  
 }

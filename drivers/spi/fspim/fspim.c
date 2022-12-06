@@ -494,7 +494,7 @@ FError FSpimTransferByInterrupt(FSpim *instance_p, const void *tx_buf, void *rx_
 	return FSPIM_SUCCESS;
 }
 
-#ifdef FSPIM_VERSION_2 /* E2000 */
+#if defined(FSPIM_VERSION_2) || defined (FT_TR21) /* E2000 */
 
 /**
  * @name: FSpimTransferDMA

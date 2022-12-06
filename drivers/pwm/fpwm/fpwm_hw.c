@@ -35,7 +35,7 @@
  */
 void FPwmLsdEnable(uintptr lsd_addr, u8 pwm_id)
 {
-    FASSERT(pwm_id < FPWM_INSTANCE_NUM);
+    FASSERT(pwm_id < FPWM_NUM);
     u32 reg_val = 0;
 
     reg_val = FPWM_READ_REG32(lsd_addr, FLSD_MIO_PWM_SYN_OFFSET);
@@ -54,7 +54,7 @@ void FPwmLsdEnable(uintptr lsd_addr, u8 pwm_id)
  */
 void FPwmLsdDisable(uintptr lsd_addr, u8 pwm_id)
 {
-    FASSERT(pwm_id < FPWM_INSTANCE_NUM);
+    FASSERT(pwm_id < FPWM_NUM);
     u32 reg_val = 0;
 
     reg_val = FPWM_READ_REG32(lsd_addr, FLSD_MIO_PWM_SYN_OFFSET);

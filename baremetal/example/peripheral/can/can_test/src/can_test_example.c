@@ -64,7 +64,7 @@ static void FCanErrorCallback(void *args);
 static void FCanIrqHandler(s32 vector, void *param);
 /************************** Variable Definitions ****************************/
 
-static FCanCtrl can[FCAN_INSTANCE_NUM];
+static FCanCtrl can[FCAN_NUM];
 
 static FCanFrame send_frame;
 
@@ -72,17 +72,17 @@ static boolean if_auto_test = FALSE;
 
 u32 FCanProbe(u32 can_id, u32 arb_baud, u32 data_baud)
 {
-	FASSERT(can_id < FCAN_INSTANCE_NUM);
+	FASSERT(can_id < FCAN_NUM);
 	
     u32 status = 0;
 
 #if defined(CONFIG_TARGET_F2000_4) || defined(CONFIG_TARGET_D2000)
-	if(can_id == FCAN_INSTANCE_0)
+	if(can_id == FCAN0_ID)
 	{
 		FPinSetFunc(FIOCTRL_TJTAG_TDI_PAD, FPIN_FUNC1); /* can0-tx: func 1 */
 		FPinSetFunc(FIOCTRL_SWDITMS_SWJ_PAD, FPIN_FUNC1); /* can0-rx: func 1 */
 	}
-	else if(can_id == FCAN_INSTANCE_1)
+	else if(can_id == FCAN1_ID)
 	{
 		FPinSetFunc(FIOCTRL_NTRST_SWJ_PAD, FPIN_FUNC1); /* can1-tx: func 1 */
 		FPinSetFunc(FIOCTRL_SWDO_SWJ_PAD, FPIN_FUNC1); /* can1-rx: func 1 */
@@ -150,13 +150,13 @@ u32 FCanProbe(u32 can_id, u32 arb_baud, u32 data_baud)
 		the following parameters matching the 100kbps as an example:
 
 	FT2004/D2000:
-	baudrate = FCAN_REF_CLOCK/(brp*(sjw+prop_seg+phase_seg1+phase_seg2))
+	baudrate = FCAN_CLK_FREQ_HZ/(brp*(sjw+prop_seg+phase_seg1+phase_seg2))
 			= 600M/(375*(1+5+8+2))
 			= 100k
 	sample point = (1+5+8)/(1+5+8+2) = 0.875
 
 	E2000:
-	FCAN_REF_CLOCK = 200M
+	FCAN_CLK_FREQ_HZ = 200M
 	*/
 	arb_segment_config.auto_calc = FALSE;
 	arb_segment_config.segment = FCAN_ARB_SEGMENT;
@@ -217,7 +217,7 @@ u32 FCanProbe(u32 can_id, u32 arb_baud, u32 data_baud)
 
 u32 FCanSendTest(u32 can_id, u32 times, u32 is_eff)
 {
-	FASSERT(can_id < FCAN_INSTANCE_NUM);
+	FASSERT(can_id < FCAN_NUM);
 	u32 status = FCAN_SUCCESS;
 	u32 i = 0;
 	
@@ -243,7 +243,7 @@ u32 FCanSendTest(u32 can_id, u32 times, u32 is_eff)
 
 u32 FCanRecvTest(u32 can_id, u32 times)
 {
-	FASSERT(can_id < FCAN_INSTANCE_NUM);
+	FASSERT(can_id < FCAN_NUM);
 	u32 status = FCAN_SUCCESS;
 	u32 i = 0;
 	
@@ -269,7 +269,7 @@ u32 FCanRecvTest(u32 can_id, u32 times)
 
 void FCanDeInitTest(u32 can_id)
 {
-	FASSERT(can_id < FCAN_INSTANCE_NUM);
+	FASSERT(can_id < FCAN_NUM);
 	FCanDeInitialize(&can[can_id]);
 }
 
@@ -352,7 +352,7 @@ static void FCanRxIrqCallback(void *args)
 
 	if(if_auto_test==TRUE)
 	{
-		if(instance_p->config.instance_id == FCAN_INSTANCE_0)
+		if(instance_p->config.instance_id == FCAN0_ID)
 		{
 			memset(&recv_frame, 0, sizeof(FCanFrame));
 			status = FCanRecv(instance_p, &recv_frame);
@@ -379,7 +379,7 @@ static void FCanRxIrqCallback(void *args)
 			}
 				
 		}
-		else if(instance_p->config.instance_id == FCAN_INSTANCE_1)
+		else if(instance_p->config.instance_id == FCAN1_ID)
 		{
 			memset(&recv_frame, 0, sizeof(FCanFrame));
 			status = FCanRecv(instance_p, &recv_frame);
@@ -480,26 +480,26 @@ void FCanDebugTest(u32 can_id)
 u32 FCanAutoTest(void)
 {
 	FError status = FCAN_SUCCESS;
-	FCanInstance can_id = FCAN_INSTANCE_0;
+	u32 can_id = FCAN0_ID;
 	FCanCtrl *instance_p;
 	int i = 0;
 	if_auto_test = TRUE;
 
-	for(can_id = FCAN_INSTANCE_0; can_id < FCAN_INSTANCE_NUM; can_id++)
+	for(can_id = FCAN0_ID; can_id < FCAN_NUM; can_id++)
 	{
 
 	#if defined(CONFIG_TARGET_F2000_4) || defined(CONFIG_TARGET_D2000)
-		if(can_id == FCAN_INSTANCE_0)
+		if(can_id == FCAN0_ID)
 		{
 			FPinSetFunc(FIOCTRL_TJTAG_TDI_PAD, FPIN_FUNC1); /* can0-tx: func 1 */
 			FPinSetFunc(FIOCTRL_SWDITMS_SWJ_PAD, FPIN_FUNC1); /* can0-rx: func 1 */
 		}
-		else if(can_id == FCAN_INSTANCE_1)
+		else if(can_id == FCAN1_ID)
 		{
 			FPinSetFunc(FIOCTRL_NTRST_SWJ_PAD, FPIN_FUNC1); /* can1-tx: func 1 */
 			FPinSetFunc(FIOCTRL_SWDO_SWJ_PAD, FPIN_FUNC1); /* can1-rx: func 1 */
 		}
-		else if(can_id == FCAN_INSTANCE_2)
+		else if(can_id == FCAN2_ID)
 		{
 
 		}
@@ -551,7 +551,7 @@ u32 FCanAutoTest(void)
 	data_segment_config.segment = FCAN_DATA_SEGMENT;
 
 	/* Timing parameters are automatically calculated according to the input baudrate */
-	for (can_id = FCAN_INSTANCE_0; can_id < FCAN_INSTANCE_NUM; can_id++) 
+	for (can_id = FCAN0_ID; can_id < FCAN_NUM; can_id++) 
 	{
 		status = FCanBaudrateSet(&can[can_id], &arb_segment_config);
 		if (status != FCAN_SUCCESS)
@@ -639,11 +639,11 @@ u32 FCanAutoTest(void)
 	/* can 0 send, can 1 receive */
 	for (int times = 0; times < AUTO_TEST_TIMES; times++)
 	{
-		instance_p = &can[FCAN_INSTANCE_0];
+		instance_p = &can[FCAN0_ID];
 		status = FCanSend(instance_p, &send_frame);
 		if (status != 0)
 		{
-			FCAN_TEST_ERROR("can%d send %d times error", FCAN_INSTANCE_0, times);
+			FCAN_TEST_ERROR("can%d send %d times error", FCAN0_ID, times);
 			goto auto_exit;
 		}
 		fsleep_millisec(AUTO_TEST_PERIAD_MS);
@@ -660,11 +660,11 @@ u32 FCanAutoTest(void)
 	for (int times = 0; times < AUTO_TEST_TIMES; times++)
 	{
 		
-		instance_p = &can[FCAN_INSTANCE_1];
+		instance_p = &can[FCAN1_ID];
 		status = FCanSend(instance_p, &send_frame);
 		if (status != 0)
 		{
-			FCAN_TEST_ERROR("can%d send %d times error", FCAN_INSTANCE_1, times);
+			FCAN_TEST_ERROR("can%d send %d times error", FCAN1_ID, times);
 			goto auto_exit;
 		}
 		fsleep_millisec(AUTO_TEST_PERIAD_MS);
@@ -672,7 +672,7 @@ u32 FCanAutoTest(void)
 
 auto_exit:
 	if_auto_test = FALSE;
-	for (can_id = FCAN_INSTANCE_0; can_id < FCAN_INSTANCE_NUM; can_id++) 
+	for (can_id = FCAN0_ID; can_id < FCAN_NUM; can_id++) 
 	{
 		/* interrupt deinit */
 		InterruptMask(can[can_id].config.irq_num);

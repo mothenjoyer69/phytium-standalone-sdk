@@ -48,62 +48,62 @@ static TachoTestConfigs tachocfg;
 static void TachOverIntrHandler(void *param)
 {
     FTimerTachoCtrl *instance_p = (FTimerTachoCtrl *)param;
-    u32 irqID = TIMER_TACHO_IRQ_ID(instance_p->config.id);
-    InterruptMask(irqID);
+    u32 irq_num = FTIMER_TACHO_IRQ_NUM(instance_p->config.id);
+    InterruptMask(irq_num);
     u32 rpm;
     FTachoGetFanRPM(instance_p,&rpm);
     printf("TachOver intr,tacho id: %d,rpm:%d.\r\n", instance_p->config.id,rpm);
-    InterruptUmask(irqID);
+    InterruptUmask(irq_num);
 }
 
 static void CapIntrHandler(void *param)
 {
     FTimerTachoCtrl *instance_p = (FTimerTachoCtrl *)param;
-    u32 irqID = TIMER_TACHO_IRQ_ID(instance_p->config.id);
-    InterruptMask(irqID);
+    u32 irq_num = FTIMER_TACHO_IRQ_NUM(instance_p->config.id);
+    InterruptMask(irq_num);
     printf("TachCapt intr,tacho id: %d\r\n", instance_p->config.id);
-    InterruptUmask(irqID);
+    InterruptUmask(irq_num);
 }
 
 static void TachUnderIntrHandler(void *param)
 {
     FTimerTachoCtrl *instance_p = (FTimerTachoCtrl *)param;
-    u32 irqID = TIMER_TACHO_IRQ_ID(instance_p->config.id);
-    InterruptMask(irqID);
+    u32 irq_num = FTIMER_TACHO_IRQ_NUM(instance_p->config.id);
+    InterruptMask(irq_num);
     u32 rpm;
     FTachoGetFanRPM(instance_p,&rpm);
     printf("TachUnder intr,tacho id: %d,rpm:%d.\r\n", instance_p->config.id,rpm);
-    InterruptUmask(irqID);
+    InterruptUmask(irq_num);
 }
 
 void TachoDisableIntr(FTimerTachoCtrl *instance_p)
 {
-    u32 irqID = TIMER_TACHO_IRQ_ID(instance_p->config.id);
+    u32 irq_num = FTIMER_TACHO_IRQ_NUM(instance_p->config.id);
 
-    InterruptMask(irqID);
+    InterruptMask(irq_num);
 }
 
 void TachoEnableIntr(FTimerTachoCtrl *instance_p)
 {
     FASSERT(instance_p);
 
-    u32 irqID = TIMER_TACHO_IRQ_ID(instance_p->config.id);
+    u32 irq_num = FTIMER_TACHO_IRQ_NUM(instance_p->config.id);
 
     u32 cpu_id;
     GetCpuId(&cpu_id);
-    printf("cpu_id is cpu_id %d,irqID:%d, \r\n",cpu_id,irqID);
-    InterruptSetTargetCpus(irqID, cpu_id);
+    printf("cpu_id is %d,irq_num:%d, \r\n",cpu_id,irq_num);
+    InterruptSetTargetCpus(irq_num, cpu_id);
     
     /* disable timer irq */
-    InterruptMask(irqID);
+    InterruptMask(irq_num);
 
     /* umask timer irq */
-    InterruptSetPriority(irqID, instance_p->config.irq_priority);
-    InterruptInstall(irqID, FTimerTachoIntrHandler, instance_p, instance_p->config.name);
+    InterruptSetPriority(irq_num, instance_p->config.irq_priority);
+    InterruptInstall(irq_num, FTimerTachoIntrHandler, instance_p, instance_p->config.name);
 
     FTimerTachoSetIntr(instance_p);
     /* enable irq */
-    InterruptUmask(irqID);
+    InterruptUmask(irq_num);
 
     return;
 }

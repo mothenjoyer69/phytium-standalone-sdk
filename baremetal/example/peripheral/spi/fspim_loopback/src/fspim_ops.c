@@ -70,7 +70,7 @@ FSpim *FSpimOpsGetInstance(void)
 /* D2000/FT2000-4 使用GPIO引脚控制片选信号 */
 static FGpioPinId cs_pin_id = 
 {
-    .ctrl = FGPIO_ID_1,
+    .ctrl = FGPIO1_ID,
     .port = FGPIO_PORT_A,
     .pin = FGPIO_PIN_5
 };
@@ -98,7 +98,7 @@ static void FSpimCsOnOff(boolean on)
         FGpioSetOutputValue(&cs_pin, FGPIO_PIN_HIGH);
 }
 
-#elif defined(FSPIM_VERSION_2)
+#elif defined(FSPIM_VERSION_2) || defined(FT_TR21)
 /* E2000 使用FSpimSetChipSelection控制片选信号 */
 static void FSpimSetupCs(void)
 {
@@ -223,7 +223,7 @@ int FSpimOpsInit(u32 spi_id, boolean test_mode, boolean en_dma, boolean bit_16)
         return FSPIM_OPS_ALREADY_INIT;
     }
 
-    if (spi_id >= FSPI_DEVICE_NUM)
+    if (spi_id >= FSPI_NUM)
     {
         return FSPIM_OPS_INVALID_PARA;
     }

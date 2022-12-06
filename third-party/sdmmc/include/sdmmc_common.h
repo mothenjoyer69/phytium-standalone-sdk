@@ -17,33 +17,9 @@
 #pragma once
 
 #include <string.h>
-#include <stdlib.h>
 #include "sdmmc_defs.h"
 #include "sdmmc_types.h"
 #include "sdmmc_cmd.h"
-#include "port_sdmmc.h"
-
-/**
- * @brief Flags to indicate the capabilities of the various memory systems
- */
-#define MALLOC_CAP_EXEC             (1<<0)  ///< Memory must be able to run executable code
-#define MALLOC_CAP_32BIT            (1<<1)  ///< Memory must allow for aligned 32-bit data accesses
-#define MALLOC_CAP_8BIT             (1<<2)  ///< Memory must allow for 8/16/...-bit data accesses
-#define MALLOC_CAP_DMA              (1<<3)  ///< Memory must be able to accessed by DMA
-#define MALLOC_CAP_PID2             (1<<4)  ///< Memory must be mapped to PID2 memory space (PIDs are not currently used)
-#define MALLOC_CAP_PID3             (1<<5)  ///< Memory must be mapped to PID3 memory space (PIDs are not currently used)
-#define MALLOC_CAP_PID4             (1<<6)  ///< Memory must be mapped to PID4 memory space (PIDs are not currently used)
-#define MALLOC_CAP_PID5             (1<<7)  ///< Memory must be mapped to PID5 memory space (PIDs are not currently used)
-#define MALLOC_CAP_PID6             (1<<8)  ///< Memory must be mapped to PID6 memory space (PIDs are not currently used)
-#define MALLOC_CAP_PID7             (1<<9)  ///< Memory must be mapped to PID7 memory space (PIDs are not currently used)
-#define MALLOC_CAP_SPIRAM           (1<<10) ///< Memory must be in SPI RAM
-#define MALLOC_CAP_INTERNAL         (1<<11) ///< Memory must be internal; specifically it should not disappear when flash/spiram cache is switched off
-#define MALLOC_CAP_DEFAULT          (1<<12) ///< Memory can be returned in a non-capability-specific memory allocation (e.g. malloc(), calloc()) call
-#define MALLOC_CAP_IRAM_8BIT        (1<<13) ///< Memory must be in IRAM and allow unaligned access
-#define MALLOC_CAP_RETENTION        (1<<14)
-
-#define MALLOC_CAP_INVALID          (1<<31) ///< Memory can't be used / list end marker
-
 
 #define SDMMC_GO_IDLE_DELAY_MS              20
 #define SDMMC_IO_SEND_OP_COND_DELAY_MS      10
@@ -56,11 +32,20 @@
 #define SDMMC_DEFAULT_CMD_TIMEOUT_MS  1000   // Max timeout of ordinary commands
 #define SDMMC_WRITE_CMD_TIMEOUT_MS    5000   // Max timeout of write commands
 
+
+#define SDMMC_SD_DISCARD_TIMEOUT  250    // SD erase (discard) timeout
+
 /* Maximum retry/error count for SEND_OP_COND (CMD1).
  * These are somewhat arbitrary, values originate from OpenBSD driver.
  */
 #define SDMMC_SEND_OP_COND_MAX_RETRIES  100
 #define SDMMC_SEND_OP_COND_MAX_ERRORS   3
+
+/* supported arguments for erase command 38 */
+#define SDMMC_SD_ERASE_ARG      0
+#define SDMMC_SD_DISCARD_ARG    1
+#define SDMMC_MMC_TRIM_ARG      1
+#define SDMMC_MMC_DISCARD_ARG   3
 
 /* Functions to send individual commands */
 sdmmc_err_t sdmmc_send_cmd(sdmmc_card_t* card, sdmmc_command_t* cmd);
@@ -82,8 +67,6 @@ sdmmc_err_t sdmmc_send_cmd_send_scr(sdmmc_card_t* card, sdmmc_scr_t *out_scr);
 sdmmc_err_t sdmmc_send_cmd_set_bus_width(sdmmc_card_t* card, int width);
 sdmmc_err_t sdmmc_send_cmd_send_status(sdmmc_card_t* card, uint32_t* out_status);
 sdmmc_err_t sdmmc_send_cmd_crc_on_off(sdmmc_card_t* card, bool crc_enable);
-sdmmc_err_t sdmmc_init_switch_hs(sdmmc_card_t *card);
-sdmmc_err_t sdmmc_set_blockcount(sdmmc_card_t *card, size_t block_count);
 
 /* Higher level functions */
 sdmmc_err_t sdmmc_enable_hs_mode(sdmmc_card_t* card);
@@ -92,12 +75,15 @@ sdmmc_err_t sdmmc_write_sectors_dma(sdmmc_card_t* card, const void* src,
         size_t start_block, size_t block_count);
 sdmmc_err_t sdmmc_read_sectors_dma(sdmmc_card_t* card, void* dst,
         size_t start_block, size_t block_count);
+uint32_t sdmmc_get_erase_timeout_ms(const sdmmc_card_t* card, int arg, size_t erase_size_kb);
 
 /* SD specific */
 sdmmc_err_t sdmmc_check_scr(sdmmc_card_t* card);
 sdmmc_err_t sdmmc_decode_cid(sdmmc_response_t resp, sdmmc_cid_t* out_cid);
 sdmmc_err_t sdmmc_decode_csd(sdmmc_response_t response, sdmmc_csd_t* out_csd);
 sdmmc_err_t sdmmc_decode_scr(uint32_t *raw_scr, sdmmc_scr_t* out_scr);
+sdmmc_err_t sdmmc_decode_ssr(uint32_t *raw_ssr, sdmmc_ssr_t* out_ssr);
+uint32_t sdmmc_sd_get_erase_timeout_ms(const sdmmc_card_t* card, int arg, size_t erase_size_kb);
 
 /* SDIO specific */
 sdmmc_err_t sdmmc_io_reset(sdmmc_card_t* card);
@@ -115,6 +101,7 @@ sdmmc_err_t sdmmc_mmc_switch(sdmmc_card_t* card, uint8_t set, uint8_t index, uin
 sdmmc_err_t sdmmc_mmc_decode_cid(int mmc_ver, sdmmc_response_t resp, sdmmc_cid_t* out_cid);
 sdmmc_err_t sdmmc_mmc_decode_csd(sdmmc_response_t response, sdmmc_csd_t* out_csd);
 sdmmc_err_t sdmmc_mmc_enable_hs_mode(sdmmc_card_t* card);
+uint32_t sdmmc_mmc_get_erase_timeout_ms(const sdmmc_card_t* card, int arg, size_t erase_size_kb);
 
 /* Parts of card initialization flow */
 sdmmc_err_t sdmmc_init_sd_if_cond(sdmmc_card_t* card);
@@ -128,6 +115,7 @@ sdmmc_err_t sdmmc_init_spi_crc(sdmmc_card_t* card);
 sdmmc_err_t sdmmc_init_io(sdmmc_card_t* card);
 sdmmc_err_t sdmmc_init_sd_blocklen(sdmmc_card_t* card);
 sdmmc_err_t sdmmc_init_sd_scr(sdmmc_card_t* card);
+sdmmc_err_t sdmmc_init_sd_ssr(sdmmc_card_t* card);
 sdmmc_err_t sdmmc_init_sd_wait_data_ready(sdmmc_card_t* card);
 sdmmc_err_t sdmmc_init_mmc_read_ext_csd(sdmmc_card_t* card);
 sdmmc_err_t sdmmc_init_mmc_read_cid(sdmmc_card_t* card);
@@ -137,17 +125,12 @@ sdmmc_err_t sdmmc_init_io_bus_width(sdmmc_card_t* card);
 sdmmc_err_t sdmmc_init_mmc_bus_width(sdmmc_card_t* card);
 sdmmc_err_t sdmmc_init_card_hs_mode(sdmmc_card_t* card);
 sdmmc_err_t sdmmc_init_host_frequency(sdmmc_card_t* card);
-sdmmc_err_t sdmmc_init_mmc_check_csd(sdmmc_card_t* card);
+sdmmc_err_t sdmmc_init_mmc_check_ext_csd(sdmmc_card_t* card);
 
 /* Various helper functions */
 static inline bool host_is_spi(const sdmmc_card_t* card)
 {
     return (card->host.flags & SDMMC_HOST_FLAG_SPI) != 0;
-}
-
-static inline bool host_support_sdio(const sdmmc_card_t* card)
-{
-    return (card->host.flags & SDMMC_HOST_FLAG_SDIO) != 0;        
 }
 
 static inline uint32_t get_host_ocr(float voltage)
@@ -159,6 +142,5 @@ static inline uint32_t get_host_ocr(float voltage)
 }
 
 void sdmmc_flip_byte_order(uint32_t* response, size_t size);
-void sdmmc_reverse(uint32_t *a, size_t length);
 
-sdmmc_err_t sdmmc_fix_host_flags(sdmmc_card_t *card);
+sdmmc_err_t sdmmc_fix_host_flags(sdmmc_card_t* card);

@@ -86,6 +86,17 @@ config USE_FATFS
         source "$STANDALONE_DIR/third-party/fatfs-0.1.3/Kconfig"
     endif
 
+config USE_FATFS_0_1_4
+    bool
+    prompt "Use FATFS(0.1.4)"
+    default n
+    help
+        Include FATFS
+
+    if USE_FATFS_0_1_4
+        source "$STANDALONE_DIR/third-party/fatfs-0.1.4/Kconfig"
+    endif
+
 
 config USE_TLSF
     bool
@@ -116,3 +127,13 @@ config USE_LITTLE_FS
         source "$STANDALONE_DIR/third-party/littlefs-2.4.2/Kconfig"
     endif
 
+config USE_FREEMODBUS
+    bool
+    default n
+    prompt "Use FreeMODBUS"
+    help
+        Include FreeMODBUS as MODBUS Protocol
+
+    if USE_FREEMODBUS
+        source "$(STANDALONE_DIR)/third-party/freemodbus-v1.6/Kconfig"
+    endif

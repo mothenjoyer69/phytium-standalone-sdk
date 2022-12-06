@@ -44,7 +44,7 @@ static FQspiCtrl qspi_ctrl;
 
 u32 FQspiInit(void)
 {
-    u32 qspi_id = FQSPI_INSTANCE_0;
+    u32 qspi_id = FQSPI0_ID;
     u32 ret = FQSPI_SUCCESS;
 
 #if defined(CONFIG_TARGET_E2000)
@@ -167,7 +167,7 @@ u32 FQspiAutoTest(void)
 {
     #define WRITE_READ_ADDR 0x360000
     
-    u32 qspi_id = FQSPI_INSTANCE_0;
+    u32 qspi_id = FQSPI0_ID;
     u32 ret = FQSPI_SUCCESS;
 
     u8 read_cmd = FQSPI_FLASH_CMD_READ;

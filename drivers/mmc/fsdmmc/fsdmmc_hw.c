@@ -25,7 +25,6 @@
 /***************************** Include Files *********************************/
 #include "fassert.h"
 #include "fdebug.h"
-
 #include "fsdmmc_hw.h"
 #include "fsdmmc.h"
 
@@ -131,6 +130,8 @@ void FSdmmcSendPrivateCmd(uintptr base_addr, u32 cmd, u32 arg)
 
 	/* 设置命令 */
 	FSDMMC_WRITE_REG(base_addr, FSDMMC_CMD_SETTING_REG_OFFSET, cmd);
+
+    FSDMMC_DATA_BARRIER();
 
 	/* 设置参数，同时触发发送命令 */
 	FSDMMC_WRITE_REG(base_addr, FSDMMC_ARGUMENT_REG_OFFSET, FSDMMC_ARGUMENT_MASK & arg);

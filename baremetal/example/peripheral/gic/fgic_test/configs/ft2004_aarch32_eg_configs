@@ -12,6 +12,8 @@ CONFIG_FGIC_SPI_UART_INSTANCE_ADDRESS=0xc1000000
 # CONFIG_USER_INIT_INTERRUPT is not set
 # end of Project Configuration
 
+CONFIG_USE_BAREMETAL=y
+
 #
 # Platform Setting
 #
@@ -163,9 +165,11 @@ CONFIG_USE_AMP=y
 # CONFIG_USE_SFUD is not set
 CONFIG_USE_BACKTRACE=y
 # CONFIG_USE_FATFS is not set
+# CONFIG_USE_FATFS_0_1_4 is not set
 CONFIG_USE_TLSF=y
 # CONFIG_USE_SPIFFS is not set
 # CONFIG_USE_LITTLE_FS is not set
+# CONFIG_USE_FREEMODBUS is not set
 # end of Third-Party Configuration
 
 #

@@ -136,7 +136,7 @@ FError FWdtSetTimeout(FWdtCtrl *pctrl, u32 timeout)
     }
     uintptr base_addr = pctrl->config.control_base_addr;
 
-    FWDT_WRITE_REG32(base_addr, FWDT_GWDT_WOR, (u32)(FWDT_CLK*timeout));
+    FWDT_WRITE_REG32(base_addr, FWDT_GWDT_WOR, (u32)(FWDT_CLK_FREQ_HZ*timeout));
 
     return FWDT_SUCCESS;
 }
@@ -164,9 +164,9 @@ u32 FWdtGetTimeleft(FWdtCtrl *pctrl)
 
     timeleft += (wcv - GenericTimerRead());
 
-    // f_printk("------wcvh=%llx, wcvl=%llx, wcv=%llx, timeleft=%llx\n", wcvh, wcvl, wcv, timeleft);
-    
-    do_div(timeleft, FWDT_CLK);
+    FWDT_DEBUG("wcvh=%llx, wcvl=%llx, wcv=%llx, timeleft=%llx\n", wcvh, wcvl, wcv, timeleft);
+
+    do_div(timeleft, FWDT_CLK_FREQ_HZ);
     
     return (u32)timeleft;
 }
@@ -245,7 +245,7 @@ FError FWdtReadFWdtReadWIIDR(FWdtCtrl *pctrl, FWdtIdentifier *wdt_identify)
         
     u32 reg_val = 0;
     uintptr base_addr = pctrl->config.refresh_base_addr;
-    reg_val =  FWDT_READ_REG32(base_addr, FWDT_GWDT_W_IIDR);
+    reg_val =  FWDT_READ_REG32(base_addr, FWDT_GWDT_W_IIR);
 
     wdt_identify->version = (u16)((reg_val & FWDT_VERSION_MASK)>>16);
     wdt_identify->continuation_code = (u8)((reg_val & FWDT_CONTINUATION_CODE_MASK)>>8);

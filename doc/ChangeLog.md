@@ -1,3 +1,47 @@
+# Phytium Standalone SDK 2022-12-06 ChangeLog
+
+Change Log since 2022-12-02
+
+## example
+
+- merge fatfs tests (usb/sdmmc/sdio)
+- merge sdmmc tests (fsdmmc/fsdio)
+
+## driver
+
+- fix fsdio multi-block issue
+- add data barrier to avoid optim issue (fsdio/fsdmmc)
+
+## third-party
+
+- add fatfs 0.1.4 and related configs
+- port multi storage type with glue, therefore multi storage can be used at one binary image
+
+# Phytium Standalone SDK 2022-12-02 ChangeLog
+
+Change Log since 2022-12-01
+
+## example
+
+- add freemodbus test example
+- add readme file and E2000Q and E2000D configs
+
+## third-party
+
+- add freemodbus V1.6
+- modified protocol port file of serial
+- add Kconfig to select peripheral and chip
+- modified third-party.mk to add complie freemodbus files 
+
+# Phytium Standalone SDK 2022-12-1 ChangeLog
+
+Change Log sinc 2022-11-28
+
+## board
+
+- Unified parameter format in fparameters.h
+- Move fearly_uart module  to common folder
+
 # Phytium Standalone SDK 2022-11-04 v0.4.0 ChangeLog
 
 Change Log since 2022-11-01

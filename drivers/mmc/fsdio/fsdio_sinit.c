@@ -37,7 +37,7 @@
 
 /************************** Variable Definitions *****************************/
 
-extern const FSdioConfig FSDIO_CONFIG_TBL[FSDIO_HOST_INSTANCE_NUM];
+extern const FSdioConfig FSDIO_CONFIG_TBL[FSDIO_NUM];
 
 /************************** Function Prototypes ******************************/
 /**
@@ -51,7 +51,7 @@ const FSdioConfig *FSdioLookupConfig(u32 instance_id)
     const FSdioConfig *ptr = NULL;
     u32 index;
 
-    for (index = 0; index < (u32)FSDIO_HOST_INSTANCE_NUM; index++)
+    for (index = 0; index < (u32)FSDIO_NUM; index++)
     {
         if (FSDIO_CONFIG_TBL[index].instance_id == instance_id)
         {

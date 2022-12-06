@@ -6,7 +6,7 @@ menu "CAN Configuration"
         default n
     if  USE_FCAN
         config FCAN_USE_CANFD
-        depends on TARGET_E2000
+        depends on TARGET_E2000 || TARGET_TR21
         bool
         prompt "Use CanFD"
         default n

@@ -129,7 +129,6 @@ load_e2000q_aarch64:
 	make ldconfig LDCONFIG_ARG=$(EG_CONFIGS_DIR)/e2000q_aarch64_eg_configs
 	@echo "==============E2000Q AARCH64========================="
 
-
 build_ft2004_aarch32:
 	@echo $(BUILD_ALL_OUTPUT_DIR)
 	exit

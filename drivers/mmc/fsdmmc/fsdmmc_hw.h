@@ -35,6 +35,12 @@ extern "C"
 #include "fio.h"
 #include "fkernel.h"
 
+#ifdef __aarch64__
+#include "faarch64.h"
+#else
+#include "fcp15.h"
+#endif
+
 /************************** Constant Definitions *****************************/
 
 /** @name Register Map
@@ -288,6 +294,7 @@ extern "C"
 /**************************** Type Definitions *******************************/
 
 /************************** Variable Definitions *****************************/
+#define FSDMMC_DATA_BARRIER()                    WMB()
 
 /***************** Macros (Inline Functions) Definitions *********************/
 

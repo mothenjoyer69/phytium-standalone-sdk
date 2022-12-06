@@ -89,9 +89,9 @@ struct mem_desc platform_mem_desc[] = {
      0x27FFFFFF,
      0x20000000,
      DEVICE_MEM},
-    {FT_DEV_BASE_ADDR, //<! Device register
-     FT_DEV_END_ADDR,
-     FT_DEV_BASE_ADDR,
+    {FDEV_BASE_ADDR, //<! Device register
+     FDEV_END_ADDR,
+     FDEV_BASE_ADDR,
      DEVICE_MEM},
     {0x30000000, //<! debug
      0x39FFFFFF,
@@ -101,17 +101,17 @@ struct mem_desc platform_mem_desc[] = {
      0x3AFFFFFF,
      0x3A000000,
      DEVICE_MEM},
-    {FT_PCI_CONFIG_BASEADDR,
-     FT_PCI_CONFIG_BASEADDR + FT_PCI_CONFIG_REG_LENGTH,
-     FT_PCI_CONFIG_BASEADDR,
+    {FPCI_CONFIG_BASE_ADDR,
+     FPCI_CONFIG_BASE_ADDR + FPCI_CONFIG_REG_LENGTH,
+     FPCI_CONFIG_BASE_ADDR,
      DEVICE_MEM},
-    {FT_PCI_IO_CONFIG_BASEADDR,
-     FT_PCI_IO_CONFIG_BASEADDR + FT_PCI_IO_CONFIG_REG_LENGTH,
-     FT_PCI_IO_CONFIG_BASEADDR,
+    {FPCI_IO_CONFIG_BASE_ADDR,
+     FPCI_IO_CONFIG_BASE_ADDR + FPCI_IO_CONFIG_REG_LENGTH,
+     FPCI_IO_CONFIG_BASE_ADDR,
      DEVICE_MEM},
-    {FT_PCI_MEM32_BASEADDR,
-     FT_PCI_MEM32_BASEADDR + FT_PCI_MEM32_REG_LENGTH,
-     FT_PCI_MEM32_BASEADDR,
+    {FPCI_MEM32_BASE_ADDR,
+     FPCI_MEM32_BASE_ADDR + FPCI_MEM32_REG_LENGTH,
+     FPCI_MEM32_BASE_ADDR,
      DEVICE_MEM}};
 
 const u32 platform_mem_desc_size = sizeof(platform_mem_desc) / sizeof(platform_mem_desc[0]);

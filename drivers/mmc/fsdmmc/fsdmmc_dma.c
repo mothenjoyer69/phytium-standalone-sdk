@@ -84,6 +84,8 @@ void FSdmmcSetReadDMA(uintptr base_addr, uintptr card_addr, u32 blk_cnt, void *b
 
     FSDMMC_INFO("base addr: 0x%x buf_p: %p", base_addr, buf_p);
 
+    FSDMMC_DATA_BARRIER();
+
     /* DMA 读卡地址配置：4 个 cycle
     系统低 4B-系统高 4B-SD 低 4B- SD 高 4B */
     FSDMMC_WRITE_REG(base_addr, FSDMMC_DAT_IN_M_RX_BD_REG_OFFSET, dstl);
@@ -129,6 +131,8 @@ void FSdmmcSetWriteDMA(uintptr base_addr, uintptr card_addr, u32 blk_cnt, const 
     FSdmmcClearErrorInterruptStatus(base_addr);
     FSdmmcClearBDInterruptStatus(base_addr);
     FSdmmcClearNormalInterruptStatus(base_addr);
+
+    FSDMMC_DATA_BARRIER();
 
     /* DMA 写卡地址配置：4 个 cycle
     系统低 4B-系统高 4B-SD 低 4B- SD 高 4B */

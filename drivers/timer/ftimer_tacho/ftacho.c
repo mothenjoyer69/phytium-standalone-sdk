@@ -176,7 +176,7 @@ FError FTachoGetFanRPM(FTimerTachoCtrl *instance_p,u32 *rpm)
     {
         /* calculate rpm */
         /* (60(second) * freq * tacho) / (2 * (cmp_l + 1)) cmp_l */    
-        *rpm = (TIMER_CLK_FREQ_HZ * 60 * raw_dat) / (2 * (cnt_num + 1));
+        *rpm = (FTIMER_CLK_FREQ_HZ * 60 * raw_dat) / (2 * (cnt_num + 1));
     }
 
     return FTIMER_TACHO_SUCCESS;

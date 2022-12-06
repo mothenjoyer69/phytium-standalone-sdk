@@ -35,7 +35,7 @@ extern "C"
 #include "fparameters.h"
 
 /* pwm register definitions */
-#define FPWM_BASE_ADR(n)        ((FPWM_CONTROL_BASE)+(n<<12)) /* 0<=n<=7 */
+#define FPWM_BASE_ADR(n)        ((FPWM_BASE_ADDR)+(n<<12)) /* 0<=n<=7 */
 
 #define FPWM0_BASE_ADR           FPWM_BASE_ADR(0)     /* PWM 0 base address */
 #define FPWM1_BASE_ADR           FPWM_BASE_ADR(1)     /* PWM 1 base address */

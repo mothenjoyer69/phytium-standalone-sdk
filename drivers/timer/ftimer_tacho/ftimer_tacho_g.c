@@ -33,7 +33,7 @@
 /************************** Function Prototypes ******************************/
 void FTimerGetDefConfig(u32 timer_id, FTimerTachoConfig *config_p)
 {
-    FASSERT((timer_id < TIMER_NUM) && (NULL != config_p));
+    FASSERT((timer_id < FTIMER_NUM) && (NULL != config_p));
 
     memset(config_p, 0, sizeof(FTimerTachoConfig));
     config_p->id = timer_id;
@@ -47,7 +47,7 @@ void FTimerGetDefConfig(u32 timer_id, FTimerTachoConfig *config_p)
 
 void FTachoGetDefConfig(u32 tacho_id, FTimerTachoConfig *config_p)
 {
-    FASSERT((tacho_id < TACHO_NUM) && (NULL != config_p));
+    FASSERT((tacho_id < FTACHO_NUM) && (NULL != config_p));
 
     memset(config_p, 0, sizeof(FTimerTachoConfig));
     config_p->id = tacho_id;

@@ -708,8 +708,8 @@ FError FPcieBindBusDevices(FPcie *instance_p, u32 bus_num, u32 parent_bdf, struc
 	u32 data;
     char buf_bdf_print[20];
     found_multi = false;
-    end = FPCIE_BDF(bus_num, FT_PCIE_CFG_MAX_NUM_OF_DEV - 1,
-            FT_PCIE_CFG_MAX_NUM_OF_FUN - 1);
+    end = FPCIE_BDF(bus_num, FPCIE_CFG_MAX_NUM_OF_DEV - 1,
+            FPCIE_CFG_MAX_NUM_OF_FUN - 1);
     for (bdf = FPCIE_BDF(bus_num, 0, 0); bdf <= end;	//使用bus的seq成员来进行扫描，其实相当于secondory_bus号
             bdf += FPCIE_BDF(0, 0, 1)) {
         u32 class;

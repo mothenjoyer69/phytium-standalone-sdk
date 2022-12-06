@@ -77,10 +77,10 @@ static FGmacConfig gmac_config;
 static struct ethernetif  netifctrl;
 
 /* align buf and descriptor by 128 */
-static u8 tx_buf[GMAC_TX_DESCNUM * GMAC_MAX_PACKET_SIZE] __aligned(GMAC_DMA_MIN_ALIGN);
-static u8 rx_buf[GMAC_RX_DESCNUM * GMAC_MAX_PACKET_SIZE] __aligned(GMAC_DMA_MIN_ALIGN);
-static FGmacDmaDesc tx_desc[GMAC_TX_DESCNUM] __aligned(GMAC_DMA_MIN_ALIGN);
-static FGmacDmaDesc rx_desc[GMAC_RX_DESCNUM] __aligned(GMAC_DMA_MIN_ALIGN);
+static u8 tx_buf[GMAC_TX_DESCNUM * FGMAC_MAX_PACKET_SIZE] __aligned(FGMAC_DMA_MIN_ALIGN);
+static u8 rx_buf[GMAC_RX_DESCNUM * FGMAC_MAX_PACKET_SIZE] __aligned(FGMAC_DMA_MIN_ALIGN);
+static FGmacDmaDesc tx_desc[GMAC_TX_DESCNUM] __aligned(FGMAC_DMA_MIN_ALIGN);
+static FGmacDmaDesc rx_desc[GMAC_RX_DESCNUM] __aligned(FGMAC_DMA_MIN_ALIGN);
 
 static void eth_ctrl_phy_status_checker(void *param)
 {
@@ -294,11 +294,11 @@ static u32 eth_ctrl_init(FGmac *instance_p, FGmacMacAddr mac_addr, u32 id)
 
 	/* setup TX/RX DMA buffer */
 	ret = FGmacSetupTxDescRing(instance_p, &tx_desc[0], &tx_buf[0],
-							   GMAC_MAX_PACKET_SIZE, GMAC_TX_DESCNUM);
+							   FGMAC_MAX_PACKET_SIZE, GMAC_TX_DESCNUM);
 	LWIP_ERROR("eth_ctrl_init: init tx dma failed\n", (FGMAC_SUCCESS == ret), return ERR_IF);
 
 	ret = FGmacSetupRxDescRing(instance_p, &rx_desc[0], &rx_buf[0], 
-								 GMAC_MAX_PACKET_SIZE, GMAC_RX_DESCNUM);
+								 FGMAC_MAX_PACKET_SIZE, GMAC_RX_DESCNUM);
 	LWIP_ERROR("eth_ctrl_init: init rx dma failed\n", (FGMAC_SUCCESS == ret), return ERR_IF);
 	
 	/* clear rgmii interrupt due to phy reset */

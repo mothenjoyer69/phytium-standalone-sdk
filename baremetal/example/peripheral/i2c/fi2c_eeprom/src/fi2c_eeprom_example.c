@@ -325,25 +325,25 @@ static void FI2cEepromSetIoMux(u32 instance_id)
     switch (instance_id)
     {
 #if defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_F2000_4)
-    case I2C_INSTANCE_0: 
+    case FI2C0_ID: 
         sclpad_off = FIOCTRL_I2C0_SCL_PAD; /* i2c0-scl: func 0 */
         sdapad_off = FIOCTRL_I2C0_SDA_PAD; /* i2c0-sda: func 0 */
         scl_fun = FPIN_FUNC0;
         sda_fun = FPIN_FUNC0;
         break;
-    case I2C_INSTANCE_1:
+    case FI2C1_ID:
         sclpad_off = FIOCTRL_ALL_PLL_LOCK_PAD; /* i2c1-scl: func 2 */
         sdapad_off = FIOCTRL_CRU_CLK_OBV_PAD; /* i2c1-sda: func 2 */
         scl_fun = FPIN_FUNC2;
         sda_fun = FPIN_FUNC2;
         break;
-    case I2C_INSTANCE_2:
+    case FI2C2_ID:
         sclpad_off = FIOCTRL_SWDO_SWJ_PAD; /* i2c2-scl: func 2 */
         sdapad_off = FIOCTRL_TDO_SWJ_IN_PAD; /* i2c2-sda: func 2 */
         scl_fun = FPIN_FUNC2;
         sda_fun = FPIN_FUNC2;
         break;
-    case I2C_INSTANCE_3:
+    case FI2C3_ID:
         sclpad_off = FIOCTRL_HDT_MB_DONE_STATE_PAD; /* i2c3-scl: func 2 */
         sdapad_off = FIOCTRL_HDT_MB_FAIL_STATE_PAD; /* i2c3-sda: func 2 */
         scl_fun = FPIN_FUNC2;

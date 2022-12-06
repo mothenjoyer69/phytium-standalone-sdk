@@ -226,7 +226,7 @@ FError FQspiRdCfgConfig(FQspiCtrl *pctrl);
 FError FQspiWrCfgConfig(FQspiCtrl *pctrl);
 
 /* qspi cs number set */
-void FQspiChannelSet(FQspiCtrl *pctrl, FQspiChipCS channel);
+void FQspiChannelSet(FQspiCtrl *pctrl, u32 channel);
 
 /* qspi cs timing set */
 void FQspiCsTimingSet(FQspiCtrl *pctrl, FQspiCsTimingCfgDef *cs_timing_cfg);

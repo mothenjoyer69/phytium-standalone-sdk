@@ -78,7 +78,7 @@ static int I2cEepromCmdEntry(int argc, char *argv[])
             }
         }
 
-        ret = FI2cEepromInit(I2C_INSTANCE_0, speed_rate);
+        ret = FI2cEepromInit(FI2C0_ID, speed_rate);
     }
     else if (!strcmp(argv[1], "deinit"))
     {

@@ -218,13 +218,13 @@ extern "C"
 #define FUART_WRITEREG32(addr, reg_offset, reg_value) FtOut32(addr + (u32)reg_offset, (u32)reg_value)
 
 /**
- * @name: FUART_ISRECEIVEDATA
+ * @name: FUART_RECEIVEDATAEMPTY
  * @msg:  Used to confirm whether data has been received
  * @param addr contains the base address of the device.
- * @return {bool} true 是存在数据 ， false 是不存在数据
+ * @return {bool} true 是不存在数据 ， false 是存在数据
  *
  */
-#define FUART_ISRECEIVEDATA(addr) (FtIn32(addr + FPL011FTR_OFFSET) & FPL011FTR_RXFE)
+#define FUART_RECEIVEDATAEMPTY(addr) (FtIn32(addr + FPL011FTR_OFFSET) & FPL011FTR_RXFE)
 
 /**
  * @name: FUART_ISTRANSMITFULL

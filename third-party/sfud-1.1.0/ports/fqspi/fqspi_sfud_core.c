@@ -39,7 +39,7 @@ typedef struct
 } FqspiCore;
 
 static u32 device_select_mask ; /* 每一位用于指示那个设备被选择，如0x3 ,则 fqspi0 ，fqspi1 被选择 */
-FqspiCore fqspi[FQSPI_INSTANCE_NUM] = {0} ;
+FqspiCore fqspi[FQSPI_NUM] = {0} ;
 
 
 #ifdef SFUD_USING_QSPI
@@ -219,16 +219,16 @@ sfud_err FQspiProbe(sfud_flash *flash)
         {
             return SFUD_ERR_NOT_FOUND;
         }
-        FQspiConfig config_p= *FQspiLookupConfig(FQSPI_INSTANCE_0);
+        FQspiConfig config_p= *FQspiLookupConfig(FQSPI0_ID);
         
-        if (FQSPI_SUCCESS != FQspiCfgInitialize(&fqspi[FQSPI_INSTANCE_0].qspi, &config_p))
+        if (FQSPI_SUCCESS != FQspiCfgInitialize(&fqspi[FQSPI0_ID].qspi, &config_p))
         {
             SFUD_ERROR("init qspi failed");
             result = SFUD_ERR_INIT_FAILED;
             return result;
         }
         /* detect connected flash infomation */
-        if (FQSPI_SUCCESS != FQspiFlashDetect(&fqspi[FQSPI_INSTANCE_0].qspi))
+        if (FQSPI_SUCCESS != FQspiFlashDetect(&fqspi[FQSPI0_ID].qspi))
         {
             SFUD_ERROR("qspi flash detect failed");
             result = SFUD_ERR_INIT_FAILED;
@@ -240,7 +240,7 @@ sfud_err FQspiProbe(sfud_flash *flash)
         }
         
         flash->spi.wr = FQspiWriteRead;
-        flash->spi.user_data = &fqspi[FQSPI_INSTANCE_0].qspi;
+        flash->spi.user_data = &fqspi[FQSPI0_ID].qspi;
         /* adout 60 seconds timeout */
         flash->retry.times = 60 * 10000;
 

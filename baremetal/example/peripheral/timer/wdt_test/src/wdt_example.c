@@ -59,7 +59,7 @@ void FWdtHandler(s32 vector, void *param)
  */
 u32 FWdtInit(u32 wdt_id)
 {
-    FASSERT(wdt_id < FWDT_INSTANCE_NUM);
+    FASSERT(wdt_id < FWDT_NUM);
     u32 ret = FWDT_SUCCESS;
 
     memset(&wdt_ctrl, 0, sizeof(wdt_ctrl));

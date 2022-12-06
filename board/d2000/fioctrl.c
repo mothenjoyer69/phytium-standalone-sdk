@@ -107,7 +107,7 @@ FPinFunc FPinGetFunc(const FPinIndex pin)
     
     u32 func_beg = FIOCTRL_FUNC_BEG_OFF(pin.reg_bit);
     u32 func_end = FIOCTRL_FUNC_END_OFF(pin.reg_bit);
-    u32 reg_val = FtIn32(FIOCTRL_REG_BASEADDR + pin.reg_off);
+    u32 reg_val = FtIn32(FIOCTRL_REG_BASE_ADDR + pin.reg_off);
     u32 func = GET_REG32_BITS(reg_val, func_end, func_beg);
     FIOCTRL_ASSERT_FUNC(func);
 
@@ -129,12 +129,12 @@ void FPinSetFunc(const FPinIndex pin, FPinFunc func)
 
     u32 func_beg = FIOCTRL_FUNC_BEG_OFF(pin.reg_bit);
     u32 func_end = FIOCTRL_FUNC_END_OFF(pin.reg_bit);
-    u32 reg_val = FtIn32(FIOCTRL_REG_BASEADDR + pin.reg_off);
+    u32 reg_val = FtIn32(FIOCTRL_REG_BASE_ADDR + pin.reg_off);
 
     reg_val &= ~GENMASK(func_end, func_beg);
     reg_val |= SET_REG32_BITS(func, func_end, func_beg);
 
-    FtOut32(FIOCTRL_REG_BASEADDR + pin.reg_off, reg_val);
+    FtOut32(FIOCTRL_REG_BASE_ADDR + pin.reg_off, reg_val);
     return;
 }
 
@@ -151,7 +151,7 @@ FPinPull FPinGetPull(const FPinIndex pin)
     
     u32 pull_beg = FIOCTRL_PULL_BEG_OFF(pin.reg_bit);
     u32 pull_end = FIOCTRL_PULL_END_OFF(pin.reg_bit);
-    u32 reg_val = FtIn32(FIOCTRL_REG_BASEADDR + pin.reg_off);
+    u32 reg_val = FtIn32(FIOCTRL_REG_BASE_ADDR + pin.reg_off);
     u32 pull = GET_REG32_BITS(reg_val, pull_end, pull_beg);
 
     FIOCTRL_ASSERT_PULL(pull);    
@@ -172,12 +172,12 @@ void FPinSetPull(const FPinIndex pin, FPinPull pull)
 
     u32 pull_beg = FIOCTRL_PULL_BEG_OFF(pin.reg_bit);
     u32 pull_end = FIOCTRL_PULL_END_OFF(pin.reg_bit);
-    u32 reg_val = FtIn32(FIOCTRL_REG_BASEADDR + pin.reg_off);
+    u32 reg_val = FtIn32(FIOCTRL_REG_BASE_ADDR + pin.reg_off);
 
     reg_val &= ~GENMASK(pull_end, pull_beg);
     reg_val |= SET_REG32_BITS(pull, pull_end, pull_beg);
 
-    FtOut32(FIOCTRL_REG_BASEADDR + pin.reg_off, reg_val);
+    FtOut32(FIOCTRL_REG_BASE_ADDR + pin.reg_off, reg_val);
     return;
 }
 
@@ -197,7 +197,7 @@ void FPinGetConfig(const FPinIndex pin, FPinFunc *func, FPinPull *pull)
     u32 func_end = FIOCTRL_FUNC_END_OFF(pin.reg_bit);
     u32 pull_beg = FIOCTRL_PULL_BEG_OFF(pin.reg_bit);
     u32 pull_end = FIOCTRL_PULL_END_OFF(pin.reg_bit);
-    u32 reg_val = FtIn32(FIOCTRL_REG_BASEADDR + pin.reg_off);
+    u32 reg_val = FtIn32(FIOCTRL_REG_BASE_ADDR + pin.reg_off);
     
     if (func)
     {
@@ -227,7 +227,7 @@ void FPinSetConfig(const FPinIndex pin, FPinFunc func, FPinPull pull)
     u32 func_end = FIOCTRL_FUNC_END_OFF(pin.reg_bit);
     u32 pull_beg = FIOCTRL_PULL_BEG_OFF(pin.reg_bit);
     u32 pull_end = FIOCTRL_PULL_END_OFF(pin.reg_bit);
-    u32 reg_val = FtIn32(FIOCTRL_REG_BASEADDR + pin.reg_off);
+    u32 reg_val = FtIn32(FIOCTRL_REG_BASE_ADDR + pin.reg_off);
 
     reg_val &= ~GENMASK(func_end, func_beg);
     reg_val |= SET_REG32_BITS(func, func_end, func_beg);
@@ -235,7 +235,7 @@ void FPinSetConfig(const FPinIndex pin, FPinFunc func, FPinPull pull)
     reg_val &= ~GENMASK(pull_end, pull_beg);
     reg_val |= SET_REG32_BITS(pull, pull_end, pull_beg);
 
-    FtOut32(FIOCTRL_REG_BASEADDR + pin.reg_off, reg_val);
+    FtOut32(FIOCTRL_REG_BASE_ADDR + pin.reg_off, reg_val);
     return;
 }
 
@@ -251,7 +251,7 @@ FPinDelay FPinGetDelay(const FPinIndex pin, FPinDelayDir dir, FPinDelayType type
 {
     FIOCTRL_ASSERT_DELAY_REG_OFF(pin);
     u8 delay = 0;
-    const u32 reg_val = FtIn32(FIOCTRL_REG_BASEADDR + pin.reg_off);
+    const u32 reg_val = FtIn32(FIOCTRL_REG_BASE_ADDR + pin.reg_off);
     u32 delay_beg = 0, delay_end = 0;
 
     if (FPIN_OUTPUT_DELAY == dir)
@@ -296,7 +296,7 @@ boolean FPinGetDelayEn(const FPinIndex pin, FPinDelayDir dir)
 {
     FIOCTRL_ASSERT_DELAY_REG_OFF(pin);
     boolean enabled = FALSE;
-    const u32 reg_val = FtIn32(FIOCTRL_REG_BASEADDR + pin.reg_off);
+    const u32 reg_val = FtIn32(FIOCTRL_REG_BASE_ADDR + pin.reg_off);
     u32 delay_beg = 0, delay_end = 0;
 
     if (FPIN_OUTPUT_DELAY == dir)
@@ -333,7 +333,7 @@ void FPinSetDelay(const FPinIndex pin, FPinDelayDir dir, FPinDelayType type, FPi
 {
     FIOCTRL_ASSERT_DELAY_REG_OFF(pin);
     FIOCTRL_ASSERT_DELAY(delay);
-    u32 reg_val = FtIn32(FIOCTRL_REG_BASEADDR + pin.reg_off);
+    u32 reg_val = FtIn32(FIOCTRL_REG_BASE_ADDR + pin.reg_off);
     u32 delay_beg = 0, delay_end = 0;
 
     if (FPIN_OUTPUT_DELAY == dir)
@@ -364,7 +364,7 @@ void FPinSetDelay(const FPinIndex pin, FPinDelayDir dir, FPinDelayType type, FPi
         FASSERT(0);
     }
 
-    FtOut32(FIOCTRL_REG_BASEADDR + pin.reg_off, reg_val);
+    FtOut32(FIOCTRL_REG_BASE_ADDR + pin.reg_off, reg_val);
     return;
 }
 
@@ -379,7 +379,7 @@ void FPinSetDelay(const FPinIndex pin, FPinDelayDir dir, FPinDelayType type, FPi
 void FPinSetDelayEn(const FPinIndex pin, FPinDelayDir dir, boolean enable)
 {
     FIOCTRL_ASSERT_DELAY_REG_OFF(pin);
-    u32 reg_val = FtIn32(FIOCTRL_REG_BASEADDR + pin.reg_off);
+    u32 reg_val = FtIn32(FIOCTRL_REG_BASE_ADDR + pin.reg_off);
     u32 delay_beg = 0, delay_end = 0;
 
     if (FPIN_OUTPUT_DELAY == dir)
@@ -399,6 +399,6 @@ void FPinSetDelayEn(const FPinIndex pin, FPinDelayDir dir, boolean enable)
     if (enable)
         reg_val |= FIOCTRL_DELAY_EN(delay_beg);
 
-    FtOut32(FIOCTRL_REG_BASEADDR + pin.reg_off, reg_val);
+    FtOut32(FIOCTRL_REG_BASE_ADDR + pin.reg_off, reg_val);
     return;
 }

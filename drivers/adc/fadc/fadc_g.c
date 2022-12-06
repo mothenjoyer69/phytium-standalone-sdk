@@ -24,22 +24,13 @@
 #include "fadc.h"
 
 /* default configs of wdt ctrl */
-const FAdcConfig FAdcConfigTbl[FADC_INSTANCE_NUM] =
+const FAdcConfig FAdcConfigTbl[FADC_NUM] =
 {
     {
-        .instance_id = FADC_INSTANCE_0,
-        .base_addr = FADC0_CONTROL_BASE,
-        .irq_num = FADC0_INTR_IRQ,
+        .instance_id = FADC0_ID,
+        .base_addr = FADC0_BASE_ADDR,
+        .irq_num = FADC0_IRQ_NUM,
         .irq_prority = 0,
         .instance_name = "ADC-0"
-         
-    },
-
-    {
-        .instance_id = FADC_INSTANCE_1,
-        .base_addr = FADC1_CONTROL_BASE,
-        .irq_num = FADC1_INTR_IRQ,
-        .irq_prority = 0,
-        .instance_name = "ADC-1"
-    }   
+    }
 };

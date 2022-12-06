@@ -128,19 +128,19 @@ static void FI2cMasterSlaveSetIoMux(u32 instance_id)
 
     switch (instance_id)
     {
-        case I2C_INSTANCE_0: 
+        case FI2C0_ID: 
             FPinSetFunc(FIOCTRL_I2C0_SCL_PAD, FPIN_FUNC0);
             FPinSetFunc(FIOCTRL_I2C0_SDA_PAD, FPIN_FUNC0);
             break;
-        case I2C_INSTANCE_1:
+        case FI2C1_ID:
             FPinSetFunc(FIOCTRL_ALL_PLL_LOCK_PAD, FPIN_FUNC2);
             FPinSetFunc(FIOCTRL_CRU_CLK_OBV_PAD, FPIN_FUNC2);
             break;
-        case I2C_INSTANCE_2:
+        case FI2C2_ID:
             FPinSetFunc(FIOCTRL_SWDO_SWJ_PAD, FPIN_FUNC2);
             FPinSetFunc(FIOCTRL_TDO_SWJ_IN_PAD, FPIN_FUNC2);
             break;
-        case I2C_INSTANCE_3:
+        case FI2C3_ID:
             FPinSetFunc(FIOCTRL_HDT_MB_DONE_STATE_PAD, FPIN_FUNC2);
             FPinSetFunc(FIOCTRL_HDT_MB_FAIL_STATE_PAD, FPIN_FUNC2);
             break;

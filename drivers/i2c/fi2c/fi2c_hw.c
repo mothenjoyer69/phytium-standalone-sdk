@@ -217,7 +217,7 @@ FError FI2cSetSpeed(uintptr addr, u32 speed_rate)
     u32 reg_val;
 
     memset(&speed_cfg, 0, sizeof(speed_cfg));
-    ret = FI2cCalcSpeedCfg(addr, speed_rate, I2C_REF_CLK_HZ, &speed_cfg);
+    ret = FI2cCalcSpeedCfg(addr, speed_rate, FI2C_CLK_FREQ_HZ, &speed_cfg);
     if (FI2C_SUCCESS != ret)
         return ret;
 

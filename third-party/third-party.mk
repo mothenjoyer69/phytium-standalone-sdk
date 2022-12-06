@@ -99,21 +99,7 @@ ifdef CONFIG_USE_SDMMC_CMD
 
 $(shell export PATH=$(THIRDP_CUR_DIR)/sdmmc:$PATH)
 
-	INC_DIR +=  $(THIRDP_CUR_DIR)/sdmmc \
-				$(THIRDP_CUR_DIR)/sdmmc/include \
-				$(THIRDP_CUR_DIR)/sdmmc/ports
-	SRC_DIR +=  $(THIRDP_CUR_DIR)/sdmmc \
-				$(THIRDP_CUR_DIR)/sdmmc/ports
-
-	ifdef CONFIG_SDMMC_CMD_FSDMMC
-		INC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/fsdmmc
-		SRC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/fsdmmc
-	endif #CONFIG_SDMMC_CMD_FSDMMC
-
-	ifdef CONFIG_SDMMC_CMD_FSDIO
-		INC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/fsdio
-		SRC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/fsdio
-	endif
+include $(THIRDP_CUR_DIR)/sdmmc/sdmmc.mk
 endif #CONFIG_USE_SDMMC_CMD
 
 ifdef CONFIG_USE_BACKTRACE
@@ -175,6 +161,10 @@ ifdef CONFIG_USE_FATFS
 		SRC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fusb
 	endif
 endif #CONFIG_USE_FATFS
+
+ifdef CONFIG_USE_FATFS_0_1_4
+include $(THIRDP_CUR_DIR)/fatfs-0.1.4/fatfs.mk
+endif #CONFIG_USE_FATFS_0_1_4
 
 ifdef CONFIG_USE_TLSF
 	INC_DIR += $(THIRDP_CUR_DIR)/tlsf-3.1.0
@@ -250,3 +240,32 @@ ifdef CONFIG_LITTLE_FS_DRY_RUN
 endif #CONFIG_LITTLE_FS_DRY_RUN
 
 endif #CONFIG_USE_LITTLE_FS
+
+ifdef CONFIG_USE_FREEMODBUS
+	INC_DIR += $(THIRDP_CUR_DIR)/freemodbus-v1.6/include \
+			   $(THIRDP_CUR_DIR)/freemodbus-v1.6/port
+
+	ifdef CONFIG_USE_MODBUS_ASCII
+		INC_DIR += $(THIRDP_CUR_DIR)/freemodbus-v1.6/ascii 
+	endif
+	ifdef CONFIG_USE_MODBUS_RTU
+		INC_DIR += $(THIRDP_CUR_DIR)/freemodbus-v1.6/rtu
+	endif
+	ifdef CONFIG_USE_MODBUS_TCP
+		INC_DIR += $(THIRDP_CUR_DIR)/freemodbus-v1.6/tcp 
+	endif
+
+	SRC_DIR +=  $(THIRDP_CUR_DIR)/freemodbus-v1.6 \
+			    $(THIRDP_CUR_DIR)/freemodbus-v1.6/functions \
+				$(THIRDP_CUR_DIR)/freemodbus-v1.6/port
+
+	ifdef CONFIG_USE_MODBUS_ASCII
+		SRC_DIR += $(THIRDP_CUR_DIR)/freemodbus-v1.6/ascii 
+	endif
+	ifdef CONFIG_USE_MODBUS_RTU
+		SRC_DIR += $(THIRDP_CUR_DIR)/freemodbus-v1.6/rtu
+	endif
+	ifdef CONFIG_USE_MODBUS_TCP
+		SRC_DIR += $(THIRDP_CUR_DIR)/freemodbus-v1.6/tcp 
+	endif
+endif

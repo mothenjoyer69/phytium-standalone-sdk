@@ -59,7 +59,7 @@ static FPwmConfig pwm_config;
  */
 u32 FPwmInitTest(u32 pwm_id)
 {
-    FASSERT(pwm_id < FPWM_INSTANCE_NUM);
+    FASSERT(pwm_id < FPWM_NUM);
     u32 ret = FPWM_SUCCESS;
     
     /* set channel 0 and 1 iopad*/
@@ -218,7 +218,7 @@ void FPwmInterruptDeinitTest(u32 channel)
 /* auto test pwm functions */
 u32 FPwmAutoTest(u32 pwm_id)
 {
-    FASSERT(pwm_id < FPWM_INSTANCE_NUM);
+    FASSERT(pwm_id < FPWM_NUM);
     u32 ret = FPWM_SUCCESS;
     FPwmVariableConfig pwm_cfg;
     FPwmDbVariableConfig db_cfg;

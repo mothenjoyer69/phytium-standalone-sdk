@@ -19,6 +19,8 @@ CONFIG_IPI_CHN_BITMASK=1
 # end of Amp Config
 # end of Project Configuration
 
+CONFIG_USE_BAREMETAL=y
+
 #
 # Platform Setting
 #
@@ -176,9 +178,11 @@ CONFIG_MEM_NO_CACHE=y
 # CONFIG_USE_SFUD is not set
 CONFIG_USE_BACKTRACE=y
 # CONFIG_USE_FATFS is not set
+# CONFIG_USE_FATFS_0_1_4 is not set
 CONFIG_USE_TLSF=y
 # CONFIG_USE_SPIFFS is not set
 # CONFIG_USE_LITTLE_FS is not set
+# CONFIG_USE_FREEMODBUS is not set
 # end of Third-Party Configuration
 
 #

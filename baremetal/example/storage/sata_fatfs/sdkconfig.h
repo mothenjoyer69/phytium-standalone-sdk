@@ -5,6 +5,7 @@
 
 #define CONFIG_TARGET_NAME "e2000q_baremetal_a64"
 /* end of Project Configuration */
+#define CONFIG_USE_BAREMETAL
 
 /* Platform Setting */
 
@@ -137,14 +138,14 @@
 /* FATFS Configuration */
 
 /* CONFIG_SELECT_FATFS_RAM_DISK is not set */
-/* CONFIG_SELECT_FATFS_FSDMMC is not set */
 /* CONFIG_SELECT_FATFS_FSATA_PCIE is not set */
 #define CONFIG_SELECT_FATFS_FSATA_CONTROLLER
-/* CONFIG_SELECT_FATFS_USB is not set */
 /* end of FATFS Configuration */
+/* CONFIG_USE_FATFS_0_1_4 is not set */
 #define CONFIG_USE_TLSF
 /* CONFIG_USE_SPIFFS is not set */
 /* CONFIG_USE_LITTLE_FS is not set */
+/* CONFIG_USE_FREEMODBUS is not set */
 /* end of Third-Party Configuration */
 
 /* PC Console Configuration */

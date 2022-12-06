@@ -5,6 +5,8 @@
 CONFIG_TARGET_NAME="e2000_baremetal_a32"
 # end of Project Configuration
 
+CONFIG_USE_BAREMETAL=y
+
 #
 # Platform Setting
 #
@@ -155,9 +157,11 @@ CONFIG_DEFAULT_LETTER_SHELL_USE_UART1=y
 # CONFIG_USE_SFUD is not set
 CONFIG_USE_BACKTRACE=y
 # CONFIG_USE_FATFS is not set
+# CONFIG_USE_FATFS_0_1_4 is not set
 CONFIG_USE_TLSF=y
 # CONFIG_USE_SPIFFS is not set
 # CONFIG_USE_LITTLE_FS is not set
+# CONFIG_USE_FREEMODBUS is not set
 # end of Third-Party Configuration
 
 #

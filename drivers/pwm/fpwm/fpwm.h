@@ -181,7 +181,7 @@ void FPwmIntrHandler(s32 vector, void *args);
 void FPwmRegisterInterruptHandler(FPwmCtrl *instance_p, FPwmIntrEventType event_type, FPwmIntrEventHandler handler, void *param);
 
 /* get pwm configs by id */
-const FPwmConfig *FPwmLookupConfig(FPwmInstance instance_id);
+const FPwmConfig *FPwmLookupConfig(u32 instance_id);
 
 /* DeInitialization function for the device instance */
 void FPwmDeInitialize(FPwmCtrl *pctrl);

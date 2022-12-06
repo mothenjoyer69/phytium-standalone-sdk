@@ -61,7 +61,7 @@ static FAdcConfig adc_config;
 
 FError FAdcInitTest(u32 adc_id)
 {
-    FASSERT(adc_id < FADC_INSTANCE_NUM);
+    FASSERT(adc_id < FADC_NUM);
     FError ret = FADC_SUCCESS;
 
     memset(&adc_ctrl, 0, sizeof(adc_ctrl));
@@ -257,7 +257,7 @@ void FAdcInterruptDeinitTest(void)
 
 FError FAdcAutoTest(u32 adc_id)
 {
-    FASSERT(adc_id < FADC_INSTANCE_NUM);
+    FASSERT(adc_id < FADC_NUM);
     FError ret = FADC_SUCCESS;
 
     memset(&adc_ctrl, 0, sizeof(adc_ctrl));

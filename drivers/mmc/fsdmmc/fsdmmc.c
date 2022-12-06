@@ -31,7 +31,7 @@
 #include "ftypes.h"
 #include "fdebug.h"
 
-#include "fcache.h"
+
 #include "fsleep.h"
 
 #include "fsdmmc_hw.h"
@@ -299,7 +299,7 @@ FError FSdmmcSendData(uintptr base_addr, boolean read, FSdmmcCmd *cmd_p)
 	else
 	{
 		/* invalidate write buf */
-		FCacheDCacheInvalidateRange((uintptr)dat_p->buf, dat_p->datalen);
+		FSDMMC_DATA_BARRIER();
 
 		/* write data */
 		FSdmmcSetWriteDMA(base_addr, (uintptr)card_addr, blk_cnt, dat_p->buf);
@@ -334,7 +334,7 @@ static FError FSdmmcTransferDataPoll(uintptr base_addr, FSdmmcCmd *cmd_p)
 	if (FSDMMC_SUCCESS != ret)
 		return ret;
 
-	FCacheDCacheInvalidateRange((uintptr)dat_p->buf, dat_p->datalen);
+	FSDMMC_DATA_BARRIER();
 	return ret;
 }
 

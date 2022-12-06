@@ -52,6 +52,7 @@ const FPl011Config FPl011ConfigTable[FUART_NUM] =
      .irq_num =FUART1_IRQ_NUM,
      .baudrate = 115200
      },
+    #ifndef FT_TR21
     {
      .instance_id =FUART2_ID,
      .base_address =FUART2_BASE_ADDR,
@@ -66,4 +67,6 @@ const FPl011Config FPl011ConfigTable[FUART_NUM] =
      .irq_num =FUART3_IRQ_NUM,
      .baudrate = 115200
      }
+    #endif // !FT_TR21 
+    
 };

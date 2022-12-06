@@ -42,12 +42,12 @@
 
 /************************** Variable Definitions *****************************/
 
-const FSpimConfig FSPIM_CONFIG_TBL[FSPI_DEVICE_NUM] =
+const FSpimConfig FSPIM_CONFIG_TBL[FSPI_NUM] =
 {
     [FSPI0_ID] = 
     {
         .instance_id  = FSPI0_ID, /* Id of device*/
-        .base_addr = FSPI0_BASE,
+        .base_addr = FSPI0_BASE_ADDR,
         .irq_num = FSPI0_IRQ_NUM,
         .irq_prority = 0,        
         .slave_dev_id = FSPIM_SLAVE_DEV_0,
@@ -59,7 +59,7 @@ const FSpimConfig FSPIM_CONFIG_TBL[FSPI_DEVICE_NUM] =
     [FSPI1_ID] = 
     {
         .instance_id  = FSPI1_ID, /* Id of device*/
-        .base_addr = FSPI1_BASE,
+        .base_addr = FSPI1_BASE_ADDR,
         .irq_num = FSPI1_IRQ_NUM,
         .irq_prority = 0,        
         .slave_dev_id = FSPIM_SLAVE_DEV_0,

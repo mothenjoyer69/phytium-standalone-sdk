@@ -24,6 +24,9 @@ menu "Board Configuration"
             bool "E2000S"
             select TARGET_E2000
 
+#       config TARGET_TR21
+#           bool "TR21"
+                   
     endchoice # BUILD_TARGET_CHIP_TYPE
 
     # an invisible config to define common code of E2000 Q/D/S

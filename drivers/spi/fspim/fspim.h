@@ -34,7 +34,7 @@ extern "C"
 #endif
 
 /***************************** Include Files *********************************/
-
+#include "fparameters.h"
 #include "ftypes.h"
 #include "ferror_code.h"
 #include "fassert.h"
@@ -56,6 +56,8 @@ extern "C"
 #define FSPIM_VERSION_1 /* 用于FT2000/4和D2000平台的SPIM */
 #elif defined(CONFIG_TARGET_E2000)
 #define FSPIM_VERSION_2 /* 用于E2000平台的SPIM */
+#elif defined(FT_TR21)
+
 #else
 #error "Invalid target board !!!"
 #endif
@@ -182,7 +184,8 @@ void FSpimDeInitialize(FSpim *instance_p);
 /* 先发送后接收数据 (阻塞处理)，利用Fifo进行处理 */
 FError FSpimTransferPollFifo(FSpim *instance_p, const void *tx_buf, void *rx_buf, fsize_t len);
 
-#ifdef FSPIM_VERSION_2 /* E2000 */
+#if defined(FSPIM_VERSION_2) || defined (FT_TR21)/* E2000 */
+
 /* 启动SPIM DMA数据传输 */
 FError FSpimTransferDMA(FSpim *instance_p, boolean tx, boolean rx);
 

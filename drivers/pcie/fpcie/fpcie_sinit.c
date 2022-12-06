@@ -25,7 +25,7 @@
 #include "fpcie.h"
 #include "fparameters.h"
 
-extern FPcieConfig FPcieConfigTable[FT_PCIE_NUM];
+extern FPcieConfig FPcieConfigTable[FPCIE_NUM];
 
 
 FPcieConfig *FPcieLookupConfig(u32 instance_id)
@@ -33,7 +33,7 @@ FPcieConfig *FPcieLookupConfig(u32 instance_id)
     FPcieConfig *ptr = NULL;
     u32 index;
 
-    for (index = 0; index < (u32)FT_PCIE_NUM; index++)
+    for (index = 0; index < (u32)FPCIE_NUM; index++)
     {
         if (FPcieConfigTable[index].instance_id == instance_id)
         {

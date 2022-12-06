@@ -63,7 +63,7 @@ u8 FPl011RecvByte(u32 addr)
 {
     u32 recieved_byte;
     
-    while (FUART_ISRECEIVEDATA(addr))
+    while (FUART_RECEIVEDATAEMPTY(addr))
     {
         ;
     }

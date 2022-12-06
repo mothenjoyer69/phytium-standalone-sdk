@@ -5,6 +5,7 @@
 
 #define CONFIG_TARGET_NAME "baremetal"
 /* end of Project Configuration */
+#define CONFIG_USE_BAREMETAL
 
 /* Platform Setting */
 
@@ -140,9 +141,11 @@
 /* CONFIG_USE_SFUD is not set */
 #define CONFIG_USE_BACKTRACE
 /* CONFIG_USE_FATFS is not set */
+/* CONFIG_USE_FATFS_0_1_4 is not set */
 #define CONFIG_USE_TLSF
 /* CONFIG_USE_SPIFFS is not set */
 /* CONFIG_USE_LITTLE_FS is not set */
+/* CONFIG_USE_FREEMODBUS is not set */
 /* end of Third-Party Configuration */
 
 /* PC Console Configuration */

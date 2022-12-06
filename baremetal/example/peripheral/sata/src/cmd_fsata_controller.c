@@ -54,7 +54,7 @@
 static u8 mem[50000] __attribute__((aligned(ADDR_ALIGNMENT))) = {0};
 
 /* sata controller */
-static FSataCtrl sata_device[FSATA_INSTANCE_NUM];
+static FSataCtrl sata_device[FSATA_NUM];
 static boolean sata_ok = FALSE;
 
 static void FSataDhrsIrq(void *args)
@@ -105,9 +105,9 @@ void FSataIrqInit(FSataCtrl* instance_p)
 
 static void FSataHostStatusPrint(u8 ahci_host, u32 offset)
 {
-	if( ahci_host >= FSATA_INSTANCE_NUM)
+	if( ahci_host >= FSATA_NUM)
 	{
-		FSATA_ERROR("ahci_host number is bigger than FSATA_INSTANCE_NUM");
+		FSATA_ERROR("ahci_host number is bigger than FSATA_NUM");
         return;
 	}
 
@@ -121,9 +121,9 @@ static void FSataHostStatusPrint(u8 ahci_host, u32 offset)
 
 static void FSataPortStatusPrint(u8 ahci_host, u8 port, u32 offset)
 {
-	if( ahci_host >= FSATA_INSTANCE_NUM)
+	if( ahci_host >= FSATA_NUM)
 	{
-		FSATA_ERROR("ahci_host number is bigger than FSATA_INSTANCE_NUM");
+		FSATA_ERROR("ahci_host number is bigger than FSATA_NUM");
         return;
 	}
 	if (!(sata_device[ahci_host].link_port_map & BIT(port)))
@@ -156,7 +156,7 @@ static int FSataInit(void)
         return 0;
     }
 
-	for(instance_id = 0; instance_id < FSATA_INSTANCE_NUM; instance_id++)
+	for(instance_id = 0; instance_id < FSATA_NUM; instance_id++)
 	{
         host_valid = FALSE;
 
@@ -238,9 +238,9 @@ static int FSataRead(u8 ahci_host, u8 port, u32 blk, u32 blk_num)
         FSATA_ERROR("please probe sata first");
         return -5;
     }
-	if( ahci_host >= FSATA_INSTANCE_NUM)
+	if( ahci_host >= FSATA_NUM)
 	{
-		FSATA_ERROR("ahci_host number is bigger than FSATA_INSTANCE_NUM");
+		FSATA_ERROR("ahci_host number is bigger than FSATA_NUM");
         return -5;
 	}
 	if (!(sata_device[ahci_host].link_port_map & BIT(port)))
@@ -288,9 +288,9 @@ static int FSataWrite(u8 ahci_host, u8 port, u32 blk, int blk_num, char *strs[],
         FSATA_ERROR("please probe sata first");
         return -6;
     }
-	if( ahci_host >= FSATA_INSTANCE_NUM)
+	if( ahci_host >= FSATA_NUM)
 	{
-		FSATA_ERROR("ahci_host number is bigger than FSATA_INSTANCE_NUM");
+		FSATA_ERROR("ahci_host number is bigger than FSATA_NUM");
         return -5;
 	}
 	if (!(sata_device[ahci_host].link_port_map & BIT(port)))
@@ -357,9 +357,9 @@ static int FSataFPDmaRead(u8 ahci_host, u8 port, u32 blk, u32 blk_num)
         FSATA_ERROR("please probe sata first");
         return -5;
     }
-	if( ahci_host >= FSATA_INSTANCE_NUM)
+	if( ahci_host >= FSATA_NUM)
 	{
-		FSATA_ERROR("ahci_host number is bigger than FSATA_INSTANCE_NUM");
+		FSATA_ERROR("ahci_host number is bigger than FSATA_NUM");
         return -5;
 	}
 	if (!(sata_device[ahci_host].link_port_map & BIT(port)))
@@ -405,9 +405,9 @@ static int FSataFPDmaWrite(u8 ahci_host, u8 port, u32 blk, int blk_num, char *st
         FSATA_ERROR("please probe sata first");
         return -6;
     }
-	if( ahci_host >= FSATA_INSTANCE_NUM)
+	if( ahci_host >= FSATA_NUM)
 	{
-		FSATA_ERROR("ahci_host number is bigger than FSATA_INSTANCE_NUM");
+		FSATA_ERROR("ahci_host number is bigger than FSATA_NUM");
         return -5;
 	}
 	if (!(sata_device[ahci_host].link_port_map & BIT(port)))
@@ -481,7 +481,7 @@ static int FSataAutoTest(void)
         return -1;
     }
     
-    for(ahci_host = 0; ahci_host < FSATA_INSTANCE_NUM; ahci_host++)
+    for(ahci_host = 0; ahci_host < FSATA_NUM; ahci_host++)
     {
         for (port = 0; port < sata_device[ahci_host].n_ports; port++)
         {

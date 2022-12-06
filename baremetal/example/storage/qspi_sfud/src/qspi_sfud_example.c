@@ -361,8 +361,8 @@ int FQspiSfudAutoTest(void)
     FQspiSetupSystick();
 
 #if defined(CONFIG_TARGET_E2000)
-    FIOPadSetQspiMux(FQSPI_INSTANCE_0, FQSPI_CS_0);
-    FIOPadSetQspiMux(FQSPI_INSTANCE_0, FQSPI_CS_1);
+    FIOPadSetQspiMux(FQSPI0_ID, FQSPI_CS_0);
+    FIOPadSetQspiMux(FQSPI0_ID, FQSPI_CS_1);
 #endif
 
     sfud_ret = sfud_init();

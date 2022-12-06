@@ -441,7 +441,7 @@ static s32 GetPciDev(char *name)
 
 void FPcieInit()
 {	//第一步初始化pcie_obj这个实例，初始化mem，io资源成员
-    FPcieCfgInitialize(&pcie_obj, FPcieLookupConfig(FT_PCIE0_ID));
+    FPcieCfgInitialize(&pcie_obj, FPcieLookupConfig(FPCIE0_ID));
     printf("\n");
 	printf("	PCI:\n");
 	printf("	B:D:F			VID:PID			parent_BDF			class_code\n");

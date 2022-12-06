@@ -112,7 +112,7 @@ typedef struct
     u32     irq_num[FSDMMC_INTR_NUM];
 } FSdmmcConfig;
 
-typedef void (*FSdmmcEventHandler)(void *instance_p);
+typedef void (*FSdmmcEventHandler)(void *args);
 
 /**
  * This typedef contains driver instance data. The user is required to allocate a
@@ -124,6 +124,7 @@ typedef struct
     FSdmmcConfig config;      /* Current active configs */
     u32          is_ready;    /* Device is initialized and ready */
     FSdmmcEventHandler evt_handler[FSDMMC_EVT_NUM];
+    void         *evt_args[FSDMMC_EVT_NUM];
 } FSdmmc; /* Device instance */
 
 /************************** Variable Definitions *****************************/
@@ -163,7 +164,7 @@ void FSdmmcErrInterrupHandler(s32 vector, void *param);
 void FSdmmcDmaInterrupHandler(s32 vector, void *param);
 
 /* 注册中断事件响应函数 */
-void FSdmmcRegisterInterruptHandler(FSdmmc *instance_p, u32 event, FSdmmcEventHandler handler);
+void FSdmmcRegisterInterruptHandler(FSdmmc *instance_p, u32 event, FSdmmcEventHandler handler, void *args);
 
 #ifdef __cplusplus
 }

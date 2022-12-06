@@ -199,7 +199,7 @@ typedef struct
 } FCanCtrl;
 
 /* get default configuration of specific can id */
-const FCanConfig *FCanLookupConfig(FCanInstance instance_id);
+const FCanConfig *FCanLookupConfig(u32 instance_id);
 
 /* reset a specific can instance */
 void FCanReset(FCanCtrl *instance_p);

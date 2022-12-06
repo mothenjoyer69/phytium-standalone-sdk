@@ -278,10 +278,10 @@ FError FQspiCommandPortConfig(FQspiCtrl *pctrl)
  * @name: FQspiChannelSet
  * @msg:  config qspi cs num
  * @param {FQspiCtrl} *pctrl, instance of FQSPI controller
- * @param {FQspiChipCS} channel, cs number
+ * @param {u32} channel, cs number
  * @return
  */
-void FQspiChannelSet(FQspiCtrl *pctrl, FQspiChipCS channel)
+void FQspiChannelSet(FQspiCtrl *pctrl, u32 channel)
 {
     FASSERT(pctrl);
     FASSERT(channel < FQSPI_CS_NUM);

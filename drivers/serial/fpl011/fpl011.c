@@ -205,7 +205,7 @@ u32 FPl011ReceiveBuffer(FPl011 *uart_p)
     u32 event_data;
     u32 byte_value;
     
-    while ((received_count < uart_p->receive_buffer.remaining_bytes) && !FUART_ISRECEIVEDATA(uart_p->config.base_address))
+    while ((received_count < uart_p->receive_buffer.remaining_bytes) && !FUART_RECEIVEDATAEMPTY(uart_p->config.base_address))
     {
         byte_value = FUART_READREG32(uart_p->config.base_address, FPL011DR_OFFSET);
 

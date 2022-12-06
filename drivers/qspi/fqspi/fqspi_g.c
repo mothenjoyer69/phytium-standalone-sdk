@@ -29,10 +29,10 @@
 #include "fqspi.h"
 #include "sdkconfig.h"
 
-FQspiConfig FQspiConfigTbl[FQSPI_INSTANCE_NUM] = {
+FQspiConfig FQspiConfigTbl[FQSPI_NUM] = {
     {
-     .instance_id = FQSPI_INSTANCE_0,
-     .base_addr = FQSPI_BASEADDR,
+     .instance_id = FQSPI0_ID,
+     .base_addr = FQSPI_BASE_ADDR,
      .mem_start = FQSPI_MEM_START_ADDR,
      .capacity = 0,
      .dev_num = 0,

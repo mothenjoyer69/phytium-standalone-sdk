@@ -460,6 +460,11 @@ void *FMempMallocAlign(FMemp *memp, fsize_t size, fsize_t align)
     if (memp->tlsf_ptr)
     {
         ptr = tlsf_memalign(memp->tlsf_ptr, align, size);
+        if (ptr != NULL)
+        {
+            /* clean memory */
+            memset(ptr, 0, size);
+        }
     }
 
     return ptr;

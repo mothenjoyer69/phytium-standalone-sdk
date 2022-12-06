@@ -38,7 +38,7 @@
 #include "fmio_hw.h"
 #include "fmio.h"
 
-#define DS_1339_MIO MIO_INSTANCE_9
+#define DS_1339_MIO FMIO9_ID
 
 #define DS_1339_ADDR 0x68
 
@@ -126,7 +126,7 @@ FError FDs1339RtcInit(void)
     }
 
     /* get standard config of i2c */
-    i2cconfig_p = FI2cLookupConfig(I2C_INSTANCE_0);
+    i2cconfig_p = FI2cLookupConfig(FI2C0_ID);
     /* Modify configuration */
     i2cconfig = *i2cconfig_p;
     i2cconfig.base_addr = FMioFuncGetAddress(pctrl,FMIO_FUNC_SET_I2C);

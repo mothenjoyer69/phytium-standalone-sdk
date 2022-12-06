@@ -1,5 +1,3 @@
-# SD/MMC组件
+# SDMMC
 
-## 概况
-
-- SD/MMC组件提供了SDIO/SD/MMC/eMMC硬件接口的协议层实现，用于对接连接上层的文件系统
+This SD/eMMC/SDIO protocol is re-implemented from ESP-IDF, which compatiable with SD 2.0 specification

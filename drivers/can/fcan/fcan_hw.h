@@ -186,7 +186,7 @@
 #define FCAN_DATA_BRP_MAX   512
 #define FCAN_DATA_BRP_INC   1
 
-#elif defined(CONFIG_TARGET_E2000)
+#elif defined(CONFIG_TARGET_E2000) || defined(FT_TR21)
 
 #define FCAN_ARB_TSEG1_MIN  1
 #define FCAN_ARB_TSEG1_MAX  16

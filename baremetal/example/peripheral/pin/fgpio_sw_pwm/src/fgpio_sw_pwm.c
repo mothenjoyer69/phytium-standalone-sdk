@@ -88,7 +88,7 @@ static int FGpioPwmSetPinMux(u32 pin_index, boolean enabled, FPinPull pull)
 			ret = FGPIO_SW_PWM_PIN_NOT_SUPPORT;
 		}
 	}
-	else if (FGPIO_ID_1 == ctrl_id)
+	else if (FGPIO1_ID == ctrl_id)
 	{
 		if (FGPIO_PORT_A == port_id)
 		{

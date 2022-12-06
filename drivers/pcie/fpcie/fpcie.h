@@ -179,9 +179,9 @@ typedef struct
     uintptr_t control_c4_address;
     uintptr_t control_c5_address;
 
-#ifdef FT_PCI_INTX_EOI
-    uintptr_t intx_peux_stat_address[FT_PCI_INTX_SATA_NUM] ;
-    uintptr_t intx_control_eux_cx_address[FT_PCI_INTX_CONTROL_NUM] ;
+#ifdef FPCI_INTX_EOI
+    uintptr_t intx_peux_stat_address[FPCI_INTX_SATA_NUM] ;
+    uintptr_t intx_control_eux_cx_address[FPCI_INTX_CONTROL_NUM] ;
 #endif     
 
     u32 io_base_addr;

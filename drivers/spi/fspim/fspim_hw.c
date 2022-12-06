@@ -125,7 +125,7 @@ FError FSpimSetSpeed(uintptr base_addr, u32 speed)
     if (enabled)
         FSpimSetEnable(base_addr, FALSE);
 
-    clk_div = FSPI_FREQ / speed;
+    clk_div = FSPI_CLK_FREQ_HZ / speed;
     FSPIM_INFO("set clk div as %d", clk_div);
     FSPIM_WRITE_REG32(base_addr, FSPIM_BAUD_R_OFFSET, clk_div);
 
