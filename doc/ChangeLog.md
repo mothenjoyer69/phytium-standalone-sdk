@@ -1,3 +1,11 @@
+# Phytium Standalone SDK 2022-11-04 v0.4.1 ChangeLog
+
+Change Log since v0.4.0
+
+## README
+
+- modify some feature information
+
 # Phytium Standalone SDK 2022-11-04 v0.4.0 ChangeLog
 
 Change Log since 2022-11-01
