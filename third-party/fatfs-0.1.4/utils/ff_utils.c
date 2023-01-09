@@ -5,6 +5,7 @@
 #include "ferror_code.h"
 #include "ff_utils.h"
 #include "diskio.h"
+#include "sdkconfig.h"
 
 #define FF_DEBUG_TAG "FATFS"
 #define FF_ERROR(format, ...)   FT_DEBUG_PRINT_E(FF_DEBUG_TAG, format, ##__VA_ARGS__)
@@ -59,13 +60,13 @@ FRESULT ff_setup(ff_fatfs *fatfs, const TCHAR *mount_point , const MKFS_PARM *op
     {
         ff_mempinit();
         memp_init = 1;
-        FF_INFO("memory poll init ok");
+        FF_INFO("Memory poll init ok.");
     }
 #endif
 
     if (FF_VOL_NOT_FOUND == ff_diskio_get_available_volume(mount_point, &pvol))
     {
-        FF_ERROR("no available driver found !!!");
+        FF_ERROR("No available driver found !!!");
         return FR_INVALID_DRIVE;
     }
 
@@ -75,7 +76,7 @@ FRESULT ff_setup(ff_fatfs *fatfs, const TCHAR *mount_point , const MKFS_PARM *op
         /* register ram disk */
         ff_diskio_register_ram(pvol);
         sprintf(label, "%s", "0:ram");
-        FF_INFO("register RAM disk success");
+        FF_INFO("Register RAM disk success.");
 #else
         return -1;
 #endif
@@ -86,7 +87,7 @@ FRESULT ff_setup(ff_fatfs *fatfs, const TCHAR *mount_point , const MKFS_PARM *op
         /* register tf disk */
         ff_diskio_register_fsdio_tf(pvol);
         sprintf(label, "%s", "1:tf");
-        FF_INFO("register TF card success");
+        FF_INFO("Register TF card success.");
 #else
         return -1;
 #endif
@@ -97,7 +98,7 @@ FRESULT ff_setup(ff_fatfs *fatfs, const TCHAR *mount_point , const MKFS_PARM *op
         /* register emmc disk */
         ff_diskio_register_fsdio_emmc(pvol);
         sprintf(label, "%s", "2:emmc");
-        FF_INFO("register eMMC success");
+        FF_INFO("Register eMMC success.");
 #else
         return -1;
 #endif
@@ -108,7 +109,7 @@ FRESULT ff_setup(ff_fatfs *fatfs, const TCHAR *mount_point , const MKFS_PARM *op
         /* register tf card */
         ff_diskio_register_fsdmmc_tf(pvol);
         sprintf(label, "%s", "3:tf");
-        FF_INFO("register TF card success");
+        FF_INFO("Register TF card success.");
 #else
         return -1;
 #endif        
@@ -119,52 +120,73 @@ FRESULT ff_setup(ff_fatfs *fatfs, const TCHAR *mount_point , const MKFS_PARM *op
         /* register tf disk */
         ff_diskio_register_usb(pvol);
         sprintf(label, "%s", "4:usb");
-        FF_INFO("register USB disk success");
+        FF_INFO("Register USB disk success.");
 #else
         return -1;
 #endif      
     }
-
+else if (!strcmp(mount_point, FF_SATA_DISK_MOUNT_POINT))
+    {
+#ifdef CONFIG_FATFS_FSATA
+        /* register tf disk */
+        ff_diskio_register_sata(pvol);
+        sprintf(label, "%s", "5:sata");
+        FF_INFO("Register sata disk success.");
+#else
+        return -1;
+#endif      
+    }
+else if (!strcmp(mount_point, FF_SATA_PCIE_DISK_MOUNT_POINT))
+    {
+#ifdef CONFIG_FATFS_FSATA_PCIE
+        /* register tf disk */
+        ff_diskio_register_sata_pcie(pvol);
+        sprintf(label, "%s", "6:sata pcie");
+        FF_INFO("Register sata pcie disk success.");
+#else
+        return -1;
+#endif      
+    }
     /* force mounted the volume to check if it is ready to work. */
-    printf("about to mount \r\n");
+    printf("About to mount. \r\n");
     res = f_mount(fs, mount_point, 1);
-    FF_INFO("mount fatfs at %s, ret = %d", mount_point, res);
+    FF_INFO("Mount fatfs at %s, ret = %d", mount_point, res);
     if ((res == FR_NO_FILESYSTEM) || (force_format))
     {
-        printf("no file system, formatting ...\r\n");
+        printf("No file system, formatting ...\r\n");
 
         /* make file system if none */
         res = f_mkfs(mount_point, opt, work, FF_MAX_SS * sizeof(BYTE));
         if (res == FR_OK)
         {
-			FF_INFO("format ok");
+			FF_INFO("Format ok.");
             /* unregisters the registered filesystem */
 			res = f_mount(NULL, mount_point, 1);
             /* register the filesystem */
 			res = f_mount(fs, mount_point, 1);
-			FF_INFO("mount again ret = %d", res);            
+			FF_INFO("Mount again ret = %d", res);            
         }
 		else
 		{
-			FF_ERROR("format fail, ret = %d", res);
+			FF_ERROR("Format fail, ret = %d", res);
             return res;
         }
     }
     else if (res != FR_OK)
     {
-        FF_ERROR("file system mount fail");
+        FF_ERROR("File system mount fail.");
         return res;
     }
     else
 	{
-		printf("file system mount ok\r\n");
+		printf("File system mount ok.\r\n");
 	}
 
     (void)f_setlabel(label);
 
     memset(label, 0, sizeof(label));    
     f_getlabel(mount_point, label, NULL);
-    printf("%s setup success !!!\r\n", label);
+    printf("%s Setup success !!!\r\n", label);
     fatfs->is_ready = FT_COMPONENT_IS_READY;
     return res;
 }

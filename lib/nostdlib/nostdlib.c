@@ -217,10 +217,14 @@ long unsigned int strlen(const char *str)
     long unsigned int len = 0;
 
     if (s == NULL)
+    {
         return 0;
+    }
 
     while (*s++ != '\0')
+    {
         ++len;
+    }
 
     return len;
 }
@@ -253,7 +257,9 @@ int memcmp(const void *cs, const void *ct, unsigned long count)
 
     for (su1 = (const unsigned char *)cs, su2 = (const unsigned char *)ct; 0 < count; ++su1, ++su2, count--)
         if ((res = *su1 - *su2) != 0)
+        {
             break;
+        }
 
     return res;
 }
@@ -278,12 +284,16 @@ void *memmove(void *dest, const void *src, unsigned long n)
         s += n;
 
         while (n--)
+        {
             *(--tmp) = *(--s);
+        }
     }
     else
     {
         while (n--)
+        {
             *tmp++ = *s++;
+        }
     }
 
     return dest;

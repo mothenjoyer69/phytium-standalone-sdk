@@ -24,12 +24,13 @@
 #ifndef  _YMODEM_H
 #define  _YMODEM_H
 
+#include "ftypes.h"
+
 #ifdef __cplusplus
 extern "C"
 {
 #endif
 
-#include "ftypes.h"
 
 /* The word "FYM" is stand for "YModem". */
 

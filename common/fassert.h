@@ -23,20 +23,18 @@
  * 1.1   zhugengyu  2022.3       re-define assert macro
  */
 
-#ifndef FT_ASSERT_H
-#define FT_ASSERT_H
-
-#ifdef __cplusplus
-extern "C"
-{
-#endif
+#ifndef FASSERT_H
+#define FASSERT_H
 
 /***************************** Include Files *********************************/
 #include "fprintk.h"
 #include "ferror_code.h"
 #include "ftypes.h"
 
-/************************** Constant Definitions *****************************/
+#ifdef __cplusplus
+extern "C"
+{
+#endif
 
 /**************************** Type Definitions *******************************/
 typedef enum

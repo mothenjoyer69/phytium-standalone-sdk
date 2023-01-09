@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: cmd_modbus.c
  * Date: 2022-10-13 19:17:05
  * LastEditTime: 2022-10-13 19:17:05
- * Description:  This file is for command modbus
- * 
- * Modify History: 
+ * Description:  This file is for
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -37,15 +37,15 @@
 
 static void FModBusCmdUsage()
 {
-    printf("usage:\r\n");
-    printf("    modbus init <id> <baudrate>\r\n");
-    printf("        -- uart init, modbus will use uart transport message.\r\n");
-    printf("           <id>: uart id\r\n");
-    printf("           <baudrate>: recommend 38400.\r\n");
-    printf("    modbus poll\r\n");
-    printf("        -- pooling loop of the Modbus protocol stack.\r\n");
-    printf("    modbus auto\r\n");
-    printf("        -- auto running,use uart2,baudrate 38400.\r\n");
+    printf("Usage:\r\n");
+    printf("modbus init <id> <baudrate>\r\n");
+    printf("-- Uart init, modbus will use the uart transport message\r\n");
+    printf("-- <Id>: uart id\r\n");
+    printf("-- <Baudrate>: recommend 38400\r\n");
+    printf("modbus poll\r\n");
+    printf("-- Pooling loop of the modbus protocol stack\r\n");
+    printf("modbus auto\r\n");
+    printf("-- Auto running,use uart2,baudrate 38400\r\n");
 }
 
 static int FModBusCmdEntry(int argc, char *argv[])
@@ -53,10 +53,10 @@ static int FModBusCmdEntry(int argc, char *argv[])
     int ret = 0;
 
     if (argc < 2)
-	{
-		FModBusCmdUsage();
+    {
+        FModBusCmdUsage();
         return -1;
-	}
+    }
 
     if (!strcmp(argv[1], "init"))
     {
@@ -72,25 +72,25 @@ static int FModBusCmdEntry(int argc, char *argv[])
         {
             baudrate = (u32)simple_strtoul(argv[3], NULL, 10);
         }
-        eStatus = eMBInit( MB_RTU, 0x0A, id, baudrate, MB_PAR_EVEN );
+        eStatus = eMBInit(MB_RTU, 0x0A, id, baudrate, MB_PAR_EVEN);
         /* Enable the Modbus Protocol Stack. */
-        eStatus = eMBEnable(  );
+        eStatus = eMBEnable();
     }
-    else if (!strcmp(argv[1],"poll"))
+    else if (!strcmp(argv[1], "poll"))
     {
-        for( ;; )
+        for (;;)
         {
-            ( void )eMBPoll(  );
+            (void)eMBPoll();
             fsleep_millisec(1);
         }
     }
-    else if (!strcmp(argv[1],"auto"))
+    else if (!strcmp(argv[1], "auto"))
     {
         FModbusRun(FUART2_ID, 38400);
     }
     else
     {
-		FModBusCmdUsage();
+        FModBusCmdUsage();
         return -1;
     }
 }

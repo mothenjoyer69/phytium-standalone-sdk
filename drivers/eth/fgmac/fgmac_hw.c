@@ -1,32 +1,30 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: fgmac_hw.c
  * Date: 2022-04-06 14:46:52
  * LastEditTime: 2022-04-06 14:46:58
- * Description:  This file is for 
- * 
- * Modify History: 
+ * Description:  This file is for
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
 
 #include "fassert.h"
 #include "fdebug.h"
-
 #include "fgmac.h"
 #include "fgmac_hw.h"
-
 
 /***************************** Include Files *********************************/
 
@@ -58,14 +56,14 @@ void FGmacGetMacAddr(uintptr base_addr, FGmacMacAddr mac_addr)
     u32 mac_low = FGMAC_READ_REG32(base_addr, FGMAC_MAC_ADDR0_LOWER32BIT_OFFSET);
 
     /* get lower 32 bits of mac addr */
-	mac_addr[0] = (u8)(mac_low & 0xff);
-	mac_addr[1] = (u8)((mac_low >> 8) & 0xff);
-	mac_addr[2] = (u8)((mac_low >> 16) & 0xff);
-	mac_addr[3] = (u8)((mac_low >> 24) & 0xff);
+    mac_addr[0] = (u8)(mac_low & 0xff);
+    mac_addr[1] = (u8)((mac_low >> 8) & 0xff);
+    mac_addr[2] = (u8)((mac_low >> 16) & 0xff);
+    mac_addr[3] = (u8)((mac_low >> 24) & 0xff);
 
     /* get upper 16 bits of mac addr */
-	mac_addr[4] = (u8)(mac_high & 0xff);
-	mac_addr[5] = (u8)((mac_high >> 8) & 0xff);
+    mac_addr[4] = (u8)(mac_high & 0xff);
+    mac_addr[5] = (u8)((mac_high >> 8) & 0xff);
 
     return;
 }
@@ -105,11 +103,12 @@ FError FGmacSoftwareReset(uintptr base_addr, int timeout)
     do
     {
         reg_val = FGMAC_READ_REG32(base_addr, FGMAC_DMA_BUS_MODE_OFFSET);
-    } while ((reg_val & FGMAC_DMA_BUS_SWR) && (--timeout > 0)); /*判断swr位是否为1，当读到0时此时判断 复位操作已完成  软件复位成功*/
+    }
+    while ((reg_val & FGMAC_DMA_BUS_SWR) && (--timeout > 0));   /*判断swr位是否为1，当读到0时此时判断 复位操作已完成  软件复位成功*/
 
     if ((0 >= timeout) && (reg_val & FGMAC_DMA_BUS_SWR))
     {
-        FGMAC_ERROR("reset timeout, please check phy connection!!!");
+        FGMAC_ERROR("Reset timeout, please check phy connection!!!");
         return FGMAC_ERR_TIMEOUT;
     }
 
@@ -125,15 +124,16 @@ FError FGmacFlushTxFifo(uintptr base_addr, int timeout)
     do
     {
         reg_val = FGMAC_READ_REG32(base_addr, FGMAC_DMA_OP_OFFSET);
-    } while ((reg_val & FGMAC_DMA_OP_FTF) && (--timeout > 0));
+    }
+    while ((reg_val & FGMAC_DMA_OP_FTF) && (--timeout > 0));
 
     if ((0 >= timeout) && (reg_val & FGMAC_DMA_OP_FTF))
     {
-        FGMAC_ERROR("flush tx fifo timeout !!!");
+        FGMAC_ERROR("Flush tx fifo timeout !!!");
         return FGMAC_ERR_TIMEOUT;
     }
 
-    return FGMAC_SUCCESS;    
+    return FGMAC_SUCCESS;
 }
 
 /**
@@ -151,11 +151,12 @@ FError FGmacPhyWaitBusBusy(uintptr base_addr, int timeout)
     do
     {
         reg_val = FGMAC_READ_REG32(base_addr, FGMAC_GMII_ADDR_OFFSET);
-    } while ((FGMAC_MII_ADDR_GB & reg_val) && (0 <= --timeout));
+    }
+    while ((FGMAC_MII_ADDR_GB & reg_val) && (0 <= --timeout));
 
     if (0 >= timeout)
     {
-        FGMAC_ERROR("timeout when wait GMII timeout");
+        FGMAC_ERROR("Wait gmii timeout");
         return FGMAC_ERR_TIMEOUT;
     }
 

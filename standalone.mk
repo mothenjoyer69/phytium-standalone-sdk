@@ -238,3 +238,27 @@ ifdef CONFIG_ENABLE_FSEMAPHORE
 	SRC_DIR += $(CUR_DIR)/drivers/ipc/fsemaphore
 	INC_DIR += $(CUR_DIR)/drivers/ipc/fsemaphore
 endif
+
+
+ifdef CONFIG_USE_MEDIA
+
+	ifdef CONFIG_ENABLE_FDC_DP
+		SRC_DIR += $(CUR_DIR)/drivers/media/fdcdp/Dc \
+					$(CUR_DIR)/drivers/media/fdcdp/Dp \
+					$(CUR_DIR)/drivers/media/fdcdp
+		
+		INC_DIR += $(CUR_DIR)/drivers/media/fdcdp/Dc \
+					$(CUR_DIR)/drivers/media/fdcdp/Dp \
+					$(CUR_DIR)/drivers/media/fdcdp
+	else
+	    ifdef CONFIG_TARGET_ARMV8_AARCH64
+			LIB_OBJ_FILES += $(CUR_DIR)/drivers/media/fdcdp_lib/fdcdp_standalone_a64.a
+			INC_DIR += $(CUR_DIR)/drivers/media/fdcdp_lib/inc 
+		else
+			LIB_OBJ_FILES += $(CUR_DIR)/drivers/media/fdcdp_lib/fdcdp_standalone_a32.a
+			INC_DIR += $(CUR_DIR)/drivers/media/fdcdp_lib/inc 
+		endif
+		
+	endif
+
+endif

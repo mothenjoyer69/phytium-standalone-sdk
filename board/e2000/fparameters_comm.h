@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: fparameters_comm.h
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-17 18:01:11
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This files is for
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -97,17 +97,17 @@ extern "C"
 
 /* platform ahci host */
 #define PLAT_AHCI_HOST_MAX_COUNT 5
-#define AHCI_BASE_0		0
-#define AHCI_BASE_1		0
-#define AHCI_BASE_2		0
-#define AHCI_BASE_3		0
-#define AHCI_BASE_4		0
+#define AHCI_BASE_0     0
+#define AHCI_BASE_1     0
+#define AHCI_BASE_2     0
+#define AHCI_BASE_3     0
+#define AHCI_BASE_4     0
 
-#define AHCI_IRQ_0		0
-#define AHCI_IRQ_1		0
-#define AHCI_IRQ_2		0
-#define AHCI_IRQ_3		0
-#define AHCI_IRQ_4		0
+#define AHCI_IRQ_0      0
+#define AHCI_IRQ_1      0
+#define AHCI_IRQ_2      0
+#define AHCI_IRQ_3      0
+#define AHCI_IRQ_4      0
 
 /* sata controller */
 #define FSATA0_BASE_ADDR 0x31A40000U
@@ -169,7 +169,7 @@ enum
 #define GICV3_MAX_INTR_PRIO_VAL 240U
 #define GICV3_INTR_PRIO_MASK 0x000000f0U
 
-#define ARM_GIC_NR_IRQS 160U
+#define ARM_GIC_NR_IRQS 270U
 #define ARM_GIC_IRQ_START 0U
 #define FGIC_NUM 1U
 
@@ -359,8 +359,8 @@ enum
 /* GDMA */
 #define FGDMA0_ID           0U
 #define FGDMA0_BASE_ADDR    0x32B34000U
-#define FGDMA0_IRQ_NUM      266U 
- 
+#define FGDMA0_IRQ_NUM      266U
+
 #define FGDMA_INSTANCE_NUM  1U
 
 /* CANFD */
@@ -526,7 +526,7 @@ enum
 {
     FADC0_ID = 0,
 
-   FADC_NUM
+    FADC_NUM
 };
 
 typedef enum
@@ -576,7 +576,7 @@ typedef enum
 
 #define FPWM_BASE_ADDR 0x2804A000U
 
-#define FPWM_CLK_FREQ_HZ 50000000U /* 50MHz */  
+#define FPWM_CLK_FREQ_HZ 50000000U /* 50MHz */
 
 #define FPWM0_IRQ_NUM 205U
 #define FPWM1_IRQ_NUM 206U
@@ -606,14 +606,41 @@ typedef enum
 #define FLSD_CK_STOP_CONFIG0_HADDR  0x10U
 
 /* USB3 */
-#define FUSB3_ID_0         0U
-#define FUSB3_ID_1         1U
-#define FUSB3_NUM          2U
-#define FUSB3_XHCI_OFFSET  0x8000U
-#define FUSB3_0_BASE_ADDR  0x31A00000U
-#define FUSB3_1_BASE_ADDR  0x31A20000U
-#define FUSB3_0_IRQ_NUM    48U
-#define FUSB3_1_IRQ_NUM    49U
+#define FUSB3_ID_0 0U
+#define FUSB3_ID_1 1U
+#define FUSB3_NUM 2U
+#define FUSB3_XHCI_OFFSET 0x8000U
+#define FUSB3_0_BASE_ADDR 0x31A00000U
+#define FUSB3_1_BASE_ADDR 0x31A20000U
+#define FUSB3_0_IRQ_NUM 48U
+#define FUSB3_1_IRQ_NUM 49U
+
+/* DcDp */
+#if !defined(__ASSEMBLER__)
+
+typedef enum
+{
+    FDCDP_ID0 = 0,
+    FDCDP_ID1,
+
+    FDCDP_INSTANCE_NUM
+} FDcDpNum;
+
+#endif
+
+#define FDC_CTRL_BASE_OFFSET 0x32000000U
+
+#define FDC0_CHANNEL_BASE_OFFSET 0x32001000U
+#define FDC1_CHANNEL_BASE_OFFSET (FDC0_CHANNEL_BASE_OFFSET + 1000U)
+
+#define FDP0_CHANNEL_BASE_OFFSET 0x32004000U
+#define FDP1_CHANNEL_BASE_OFFSET (FDP0_CHANNEL_BASE_OFFSET + 1000U)
+
+#define FDP0_PHY_BASE_OFFSET 0x32300000U
+#define FDP1_PHY_BASE_OFFSET (FDP0_PHY_BASE_OFFSET + 0x100000U)
+
+#define FDCDP_IRQ_NUM 76
+
 /*****************************************************************************/
 
 #ifdef __cplusplus

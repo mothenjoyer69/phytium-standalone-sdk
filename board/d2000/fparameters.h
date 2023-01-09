@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: fparameters.h
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-17 17:58:51
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This files is for
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -33,11 +33,11 @@ extern "C"
 #include "ftypes.h"
 #endif
 
-#define CORE0_AFF 0x0 
+#define CORE0_AFF 0x0
 #define CORE1_AFF 0x1
 #define CORE2_AFF 0x100
 #define CORE3_AFF 0x101
-#define CORE4_AFF 0x200 
+#define CORE4_AFF 0x200
 #define CORE5_AFF 0x201
 #define CORE6_AFF 0x300
 #define CORE7_AFF 0x301
@@ -94,8 +94,8 @@ extern "C"
 #define FPCI_NEED_SKIP        0
 
 #define FPCI_INTX_EOI
-#define FPCI_INTX_PEU0_STAT   0x29100000 
-#define FPCI_INTX_PEU1_STAT   0x29101000 
+#define FPCI_INTX_PEU0_STAT   0x29100000
+#define FPCI_INTX_PEU1_STAT   0x29101000
 
 #define FPCI_INTX_EU0_C0_CONTROL  0x29000184
 #define FPCI_INTX_EU0_C1_CONTROL  0x29010184
@@ -109,17 +109,17 @@ extern "C"
 
 /* platform ahci host */
 #define PLAT_AHCI_HOST_MAX_COUNT 5
-#define AHCI_BASE_0		0
-#define AHCI_BASE_1		0
-#define AHCI_BASE_2		0
-#define AHCI_BASE_3		0
-#define AHCI_BASE_4		0
+#define AHCI_BASE_0     0
+#define AHCI_BASE_1     0
+#define AHCI_BASE_2     0
+#define AHCI_BASE_3     0
+#define AHCI_BASE_4     0
 
-#define AHCI_IRQ_0		0
-#define AHCI_IRQ_1		0
-#define AHCI_IRQ_2		0
-#define AHCI_IRQ_3		0
-#define AHCI_IRQ_4		0
+#define AHCI_IRQ_0      0
+#define AHCI_IRQ_1      0
+#define AHCI_IRQ_2      0
+#define AHCI_IRQ_3      0
+#define AHCI_IRQ_4      0
 
 /* UART */
 #if !defined(__ASSEMBLER__)
@@ -226,7 +226,7 @@ enum
 #define FSPI1_IRQ_NUM 51
 
 /* I2C */
-#if !defined(__ASSEMBLER__)  
+#if !defined(__ASSEMBLER__)
 enum
 {
     FI2C0_ID = 0,
@@ -271,7 +271,7 @@ enum
 
 #define FWDT_CLK_FREQ_HZ 48000000 /* 48MHz */
 
- /* SDCI */
+/* SDCI */
 #if !defined(__ASSEMBLER__)
 enum
 {

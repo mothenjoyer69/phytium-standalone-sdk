@@ -107,7 +107,7 @@ bootelf -p 0x90100000
 
 ><font size="1">描述输入输出情况，列出存在哪些输出，对应的输出是什么（建议附录相关现象图片）</font><br />
 
-#### 2.5 Probe
+#### 2.4.1 Probe
 
 - 检测Nor-flash芯片
 ```
@@ -116,18 +116,31 @@ $ qspi probe
 
 ![检测芯片](./fig/probe.png)
 
-### 2.6 Write and Read
+### 2.4.2 Write and Read
 
-- 从指定位置写数据，然后读取，此处选择从3M的位置开始读写
+- 从指定位置写数据，然后读取，此处选择从CSN0连接flash的3M的位置开始读写
 ```
-$ qspi write 0x360000 "1234567890abc"
-$ qspi read 0x360000 0x3
+$ qspi write 0 0x300000 "1234567890abc"
+$ qspi read 0 0x300000 0x3
 ```
 ![读写](./fig/write_and_read.png)
 
-### 2.7 auto测试
+### 2.4.3 Write protect
 
-- 初始化qspi，从指定位置写数据，然后读取，此处选择从7M的位置开始读写
+- 对指定芯片分别进行写保护功能的开启与关闭，开启时不可以将数据成功写入，此处对CSN1连接flash进行写保护功能的测试
+```
+$ qspi wprotect 1 1 
+```
+![写保护开启](./fig/wp_test1.png)
+```
+$ qspi wprotect 1 0
+```
+![写保护关闭](./fig/wp_test2.png)
+
+
+### 2.4.5 auto测试
+
+- 初始化qspi，从指定位置写数据，然后读取，此处选择从3M的位置开始读写
 ```
 $ qspi auto
 ```

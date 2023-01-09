@@ -26,4 +26,14 @@ ifdef CONFIG_USE_BAREMETAL
 		INC_DIR += $(FATFS_BM_DIR)/port/fusb
 		SRC_DIR += $(FATFS_BM_DIR)/port/fusb
 	endif
+
+	ifdef CONFIG_FATFS_FSATA
+		INC_DIR += $(FATFS_BM_DIR)/port/fsata_controller
+		SRC_DIR += $(FATFS_BM_DIR)/port/fsata_controller
+	endif 
+
+	ifdef CONFIG_FATFS_FSATA_PCIE
+		INC_DIR += $(FATFS_BM_DIR)/port/fsata_pcie
+		SRC_DIR += $(FATFS_BM_DIR)/port/fsata_pcie
+	endif 
 endif #CONFIG_USE_BAREMETAL

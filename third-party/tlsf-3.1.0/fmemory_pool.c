@@ -77,7 +77,7 @@ static void FMempDumpTagList(FMemp *memp)
     FMempTag *cur_tag = memp->tags_list;
     FMempTag *nxt_tag;
 
-    FMEMP_INFO("memory block status:  ");
+    FMEMP_INFO("Memory block status:  ");
     while (NULL != cur_tag)
     {
         nxt_tag = cur_tag->next;
@@ -128,10 +128,10 @@ static boolean FMempTagIfExists(FMemp *memp, uintptr mem_addr, FMempTagStatus ne
                 FMEMP_ERROR("Free twice !!!");
             }
 
-            FMEMP_DEBUG("change @0x%lx from %s to %s", cur_tag->mem_addr,
+            FMEMP_DEBUG("Change @0x%lx from %s to %s.", cur_tag->mem_addr,
                                                       status_info[cur_tag->status], 
                                                       status_info[new_status]);
-            FMEMP_DEBUG("    size from %ld to %ld",   cur_tag->mem_size, 
+            FMEMP_DEBUG("    size from %ld to %ld.",   cur_tag->mem_size, 
                                                      new_size);
             cur_tag->status = new_status;
             cur_tag->mem_size = new_size;
@@ -333,7 +333,7 @@ FError FMempInit(FMemp *memp, void *begin_addr, void *end_addr)
 
     if (FT_COMPONENT_IS_READY == memp->is_ready)
     {
-        FMEMP_WARN("memory tlsf_ptr already inited, you may lose access to original memory tlsf_ptr");
+        FMEMP_WARN("Memory tlsf_ptr already inited, you may lose access to original memory tlsf_ptr.");
     }
 
     if (begin_addr < end_addr)
@@ -342,7 +342,7 @@ FError FMempInit(FMemp *memp, void *begin_addr, void *end_addr)
     }
     else
     {
-        FMEMP_ERROR("invalid input buf beg: %p, end: %p", begin_addr, end_addr);
+        FMEMP_ERROR("Invalid input buf beg: %p, end: %p.", begin_addr, end_addr);
         return FMEMP_ERR_INVALID_BUF;
     }
 
@@ -351,14 +351,14 @@ FError FMempInit(FMemp *memp, void *begin_addr, void *end_addr)
         memp->tlsf_ptr = (tlsf_t)tlsf_create_with_pool(begin_addr, size);
         if (NULL == memp->tlsf_ptr)
         {
-            FMEMP_ERROR("allocate TLSF buf failed");
+            FMEMP_ERROR("Allocate TLSF buf failed.");
             return FMEMP_ERR_INIT_TLFS;
         }
 
         memp->pools_list = FMempMalloc(memp, sizeof(FMempPoolList *));
         if (NULL == memp->pools_list)
         {
-            FMEMP_ERROR("allocate TLSF block failed");
+            FMEMP_ERROR("Allocate TLSF block failed.");
             ret = FMEMP_ERR_BAD_MALLOC;
         }
 

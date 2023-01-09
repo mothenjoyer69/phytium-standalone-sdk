@@ -140,7 +140,6 @@
 /* CONFIG_USE_YMODEM is not set */
 /* CONFIG_USE_SFUD is not set */
 #define CONFIG_USE_BACKTRACE
-/* CONFIG_USE_FATFS is not set */
 #define CONFIG_USE_FATFS_0_1_4
 
 /* FATFS Configuration (0.1.4) */
@@ -157,6 +156,13 @@
 /* CONFIG_FATFS_SDMMC_FSDIO_TF is not set */
 /* CONFIG_FATFS_SDMMC_FSDIO_EMMC is not set */
 #define CONFIG_FATFS_SDMMC_FSDMMC_TF
+#define CONFIG_FATFS_SATA_DISK
+
+/* SATA Disk Configuration */
+
+/* CONFIG_FATFS_FSATA is not set */
+/* CONFIG_FATFS_FSATA_PCIE is not set */
+/* end of SATA Disk Configuration */
 /* CONFIG_FATFS_USB is not set */
 #define CONFIG_FATFS_VOLUME_COUNT 6
 /* CONFIG_FATFS_LFN_NONE is not set */

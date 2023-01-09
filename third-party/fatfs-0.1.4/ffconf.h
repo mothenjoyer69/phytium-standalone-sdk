@@ -325,5 +325,7 @@
 #define FF_FSDIO_EMMC_DISK_MOUNT_POINT    "2:/"
 #define FF_FSDMMC_TF_DISK_MOUNT_POINT     "3:/"
 #define FF_USB_DISK_MOUNT_POINT           "4:/"
+#define FF_SATA_DISK_MOUNT_POINT          "5:/"
+#define FF_SATA_PCIE_DISK_MOUNT_POINT     "6:/"
 
 /*--- End of configuration options ---*/

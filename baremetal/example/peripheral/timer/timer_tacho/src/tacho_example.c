@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: tacho_example.c
  * Date: 2022-05-10 16:33:41
  * LastEditTime: 2022-05-10 17:10:26
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This file is for
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -51,8 +51,8 @@ static void TachOverIntrHandler(void *param)
     u32 irq_num = FTIMER_TACHO_IRQ_NUM(instance_p->config.id);
     InterruptMask(irq_num);
     u32 rpm;
-    FTachoGetFanRPM(instance_p,&rpm);
-    printf("TachOver intr,tacho id: %d,rpm:%d.\r\n", instance_p->config.id,rpm);
+    FTachoGetFanRPM(instance_p, &rpm);
+    printf("TachOver intr,tacho id: %d,rpm: %d\r\n", instance_p->config.id, rpm);
     InterruptUmask(irq_num);
 }
 
@@ -71,8 +71,8 @@ static void TachUnderIntrHandler(void *param)
     u32 irq_num = FTIMER_TACHO_IRQ_NUM(instance_p->config.id);
     InterruptMask(irq_num);
     u32 rpm;
-    FTachoGetFanRPM(instance_p,&rpm);
-    printf("TachUnder intr,tacho id: %d,rpm:%d.\r\n", instance_p->config.id,rpm);
+    FTachoGetFanRPM(instance_p, &rpm);
+    printf("TachUnder intr,tacho id: %d,rpm: %d\r\n", instance_p->config.id, rpm);
     InterruptUmask(irq_num);
 }
 
@@ -91,9 +91,8 @@ void TachoEnableIntr(FTimerTachoCtrl *instance_p)
 
     u32 cpu_id;
     GetCpuId(&cpu_id);
-    printf("cpu_id is %d,irq_num:%d, \r\n",cpu_id,irq_num);
     InterruptSetTargetCpus(irq_num, cpu_id);
-    
+
     /* disable timer irq */
     InterruptMask(irq_num);
 
@@ -115,7 +114,7 @@ static FError FTachoCfgInit(const TachoTestConfigs *tachocfg_p)
     FTimerTachoConfig *pconfig = &tacho.config;
     memset(&tacho, 0, sizeof(tacho));
     /* tacho  */
-    FTachoGetDefConfig(tachocfg_p->id,pconfig);
+    FTachoGetDefConfig(tachocfg_p->id, pconfig);
 
     if (tachocfg_p->work_mode == FTIMER_WORK_MODE_TACHO)
     {
@@ -130,9 +129,9 @@ static FError FTachoCfgInit(const TachoTestConfigs *tachocfg_p)
             pconfig->timer_bits = FTIMER_64_BITS;
         }
 
-        if(tachocfg_p->restart_mode)
+        if (tachocfg_p->restart_mode)
         {
-            pconfig->timer_mode = FTIMER_RESTART;   
+            pconfig->timer_mode = FTIMER_RESTART;
         }
         else
         {
@@ -149,11 +148,11 @@ static FError FTachoCfgInit(const TachoTestConfigs *tachocfg_p)
         FTimerRegisterEvtCallback(&tacho, FTACHO_EVENT_CAPTURE, CapIntrHandler);
     }
 
-    if(tachocfg_p->edge_mode == FTACHO_RISING_EDGE)
+    if (tachocfg_p->edge_mode == FTACHO_RISING_EDGE)
     {
         pconfig->edge_mode = FTACHO_RISING_EDGE;
     }
-    else if(tachocfg_p->edge_mode == FTACHO_FALLING_EDGE)
+    else if (tachocfg_p->edge_mode == FTACHO_FALLING_EDGE)
     {
         pconfig->edge_mode = FTACHO_FALLING_EDGE;
     }
@@ -161,24 +160,24 @@ static FError FTachoCfgInit(const TachoTestConfigs *tachocfg_p)
     {
         pconfig->edge_mode = FTACHO_DOUBLE_EDGE;
     }
-    
+
     switch (tachocfg_p->jitter_level)
     {
-    case FTACHO_JITTER_LEVEL0:
-        pconfig->jitter_level = FTACHO_JITTER_LEVEL0;
-        break;
-    case FTACHO_JITTER_LEVEL1:
-        pconfig->jitter_level = FTACHO_JITTER_LEVEL1;
-        break;
-    case FTACHO_JITTER_LEVEL2:
-        pconfig->jitter_level = FTACHO_JITTER_LEVEL2;
-        break;
-    case FTACHO_JITTER_LEVEL3:
-        pconfig->jitter_level = FTACHO_JITTER_LEVEL3;
-        break;
-    default:
-        pconfig->jitter_level = FTACHO_JITTER_LEVEL0;
-        break;
+        case FTACHO_JITTER_LEVEL0:
+            pconfig->jitter_level = FTACHO_JITTER_LEVEL0;
+            break;
+        case FTACHO_JITTER_LEVEL1:
+            pconfig->jitter_level = FTACHO_JITTER_LEVEL1;
+            break;
+        case FTACHO_JITTER_LEVEL2:
+            pconfig->jitter_level = FTACHO_JITTER_LEVEL2;
+            break;
+        case FTACHO_JITTER_LEVEL3:
+            pconfig->jitter_level = FTACHO_JITTER_LEVEL3;
+            break;
+        default:
+            pconfig->jitter_level = FTACHO_JITTER_LEVEL0;
+            break;
     }
 
     if (tachocfg_p->plus_num != 0)
@@ -189,7 +188,7 @@ static FError FTachoCfgInit(const TachoTestConfigs *tachocfg_p)
     ret = FTachoInit(&tacho, pconfig);
 }
 
-FError FTachoFunctionInit(u8 id,boolean tacho_mode)
+FError FTachoFunctionInit(u8 id, boolean tacho_mode)
 {
     u32 ret;
     tachocfg.id = id;
@@ -209,23 +208,23 @@ FError FTachoFunctionInit(u8 id,boolean tacho_mode)
     }
 
     FIOPadSetTachoMux(tachocfg.id);
-    
+
     ret = FTachoCfgInit(&tachocfg);
     if (ret != FT_SUCCESS)
     {
         return ret;
     }
-    
+
     if (tacho_mode)
     {
-        FTachoSetMaxMin(TACHO_MAX,TACHO_MIN);/* Not open operation interface for cmd */
+        FTachoSetMaxMin(TACHO_MAX, TACHO_MIN); /* Not open operation interface for cmd */
     }
     TachoEnableIntr(&tacho);
 
     FTimerStart(&tacho);
 }
 
-static void FTachoSetMaxMin(u32 over_limt,u32 under_limt)
+static void FTachoSetMaxMin(u32 over_limt, u32 under_limt)
 {
     FTachoSetOverLimit(&tacho, over_limt);
     FTachoSetUnderLimit(&tacho, under_limt);
@@ -236,23 +235,23 @@ FError FTachoGetRPM(void)
     u32 TachoRPM;
     u32 ret = FTIMER_TACHO_SUCCESS;
 
-    ret = FTachoGetFanRPM(&tacho,&TachoRPM);
+    ret = FTachoGetFanRPM(&tacho, &TachoRPM);
     if (ret != FTIMER_TACHO_SUCCESS)
     {
-        printf("Tachometer get error,please check init.\r\n");
+        printf("Tachometer get error,please check init\r\n");
         return ret;
     }
 
-    printf("Tachometer RPM :%d .\r\n",TachoRPM);
+    printf("Tachometer RPM : %d\r\n", TachoRPM);
 
     return ret;
 }
 
 void FTachoPrintCaptureCnt(void)
 {
-    u32 cnt=0;
+    u32 cnt = 0;
     cnt = FTachoGetCaptureCnt(&tacho);
-    printf("****Get CaptureCnt is :%d.\r\n",cnt);
+    printf("****Get CaptureCnt is : %d\r\n", cnt);
 }
 
 void FTachoDeinitTest(void)

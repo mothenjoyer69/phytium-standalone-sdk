@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: cmd_spiffs.c
  * Date: 2022-03-30 13:42:53
  * LastEditTime: 2022-03-30 13:42:54
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This files is for
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -36,38 +36,32 @@
 /************************** Constant Definitions *****************************/
 #define SPIFFS_IO_BUF_LEN       256
 /**************************** Type Definitions *******************************/
-
-/***************** Macros (Inline Functions) Definitions *********************/
-
-/************************** Function Prototypes ******************************/
-
-/************************** Variable Definitions *****************************/
 static u8 io_buf[SPIFFS_IO_BUF_LEN];
 
-/*****************************************************************************/
+/************************** Function Prototypes ******************************/
 static void SpiffsCmdUsage()
 {
-    printf("usage:\r\n");
-    printf("    spiffs init 0x<phy addr> 0x<phy size>\r\n");
-    printf("        -- init spiffs and assign flash memory from 'phy addr' space 'phy size'\r\n");
-    printf("    spiffs deinit\r\n");
-    printf("        -- deinit spiffs\r\n");
-    printf("    spiffs mount  <do format>\r\n");
-    printf("        -- mount spiffs file system, you may format memory\r\n");
-    printf("    spiffs unmount\r\n");
-    printf("        -- unmount spiffs file system\r\n");
-    printf("    spiffs status\r\n");
-    printf("        -- get spiffs status\r\n");
-    printf("    spiffs create <file name>\r\n");
-    printf("        -- create file 'file name'\r\n");
-    printf("    spiffs write <file name> <str>\r\n");
-    printf("        -- write string 'str' to file 'file name', create if file not exist\r\n");
-    printf("    spiffs read <file name>\r\n");
-    printf("        -- read from file 'file name'\r\n");
-    printf("    spiffs ls <path name>\r\n");
-    printf("        -- list all files in 'path name'\r\n");
-    printf("    spiffs remove <file name prefix>\r\n");
-    printf("        -- remove all files match 'file name prefix'\r\n");
+    printf("Usage:\r\n");
+    printf("spiffs init 0x<phy addr> 0x<phy size>\r\n");
+    printf("-- Init spiffs and assign flash memory from 'phy addr' space 'phy size'\r\n");
+    printf("spiffs deinit\r\n");
+    printf("-- Deinit spiffs\r\n");
+    printf("spiffs mount  <do format>\r\n");
+    printf("-- Mount spiffs file system, you may format memory\r\n");
+    printf("spiffs unmount\r\n");
+    printf("-- Unmount spiffs file system\r\n");
+    printf("spiffs status\r\n");
+    printf("-- Get spiffs status\r\n");
+    printf("spiffs create <file name>\r\n");
+    printf("-- Create file 'file name'\r\n");
+    printf("spiffs write <file name> <str>\r\n");
+    printf("-- Write string 'str' to file 'file name', create if file not exist\r\n");
+    printf("spiffs read <file name>\r\n");
+    printf("-- Read from file 'file name'\r\n");
+    printf("spiffs ls <path name>\r\n");
+    printf("-- List all files in 'path name'\r\n");
+    printf("spiffs remove <file name prefix>\r\n");
+    printf("-- Remove all files match 'file name prefix'\r\n");
 }
 
 static int SpiffsCmdEntry(int argc, char *argv[])
@@ -75,10 +69,10 @@ static int SpiffsCmdEntry(int argc, char *argv[])
     int ret = 0;
 
     if (argc < 2)
-	{
-		SpiffsCmdUsage();
+    {
+        SpiffsCmdUsage();
         return -1;
-	} 
+    }
 
     if (!strcmp(argv[1], "init"))
     {
@@ -106,7 +100,7 @@ static int SpiffsCmdEntry(int argc, char *argv[])
         if (argc >= 3)
         {
             do_format = TRUE;
-            printf("flash will be formated if medium not okay for spiffs !!! \r\n");
+            printf("The flash will be formated if medium not okay for spiffs !!! \r\n");
         }
 
         ret = FSpiffsOpsMount(do_format);
@@ -175,7 +169,7 @@ static int SpiffsCmdEntry(int argc, char *argv[])
     return ret;
 }
 
-SHELL_EXPORT_EXIT_MSG(spiffs) = 
+SHELL_EXPORT_EXIT_MSG(spiffs) =
 {
     {0, "success"},
     {-1, "input args is not enough"},

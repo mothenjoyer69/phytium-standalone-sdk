@@ -6,6 +6,12 @@
 #include "ff_utils.h"
 #include "diskio.h"
 
+#define FF_DEBUG_TAG "FATFS"
+#define FF_ERROR(format, ...)   FT_DEBUG_PRINT_E(FF_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FF_INFO(format, ...)    FT_DEBUG_PRINT_I(FF_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FF_DEBUG(format, ...)   FT_DEBUG_PRINT_D(FF_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FF_WARN(format, ...)    FT_DEBUG_PRINT_W(FF_DEBUG_TAG, format, ##__VA_ARGS__)
+
 FRESULT ff_contiguous_file_test (
     FIL* fp,    /* [IN]  Open file object to be checked */
     int* cont   /* [OUT] 1:Contiguous, 0:Fragmented or zero-length */
@@ -53,7 +59,7 @@ FRESULT ff_list_test (TCHAR* path)
 	}
 	else
 	{
-		printf("failed - %s\r\n",&res);
+		printf("Failed - %s\r\n",&res);
 	}
 
 	f_closedir(&dir);
@@ -97,7 +103,7 @@ FRESULT ff_append_test (
         /* Seek to end of the file to append data */
         fr = f_lseek(&fil, f_size(&fil));
         if (fr != FR_OK){
-            printf("seek file %s failed \r\n", path);
+            printf("Seek file %s failed \r\n", path);
             f_close(&fil);
         }
 
@@ -115,7 +121,7 @@ FRESULT ff_append_test (
 
     if (fr != FR_OK)
     {
-        printf("open file %s failed, err = %d !!! \r\n", path, fr);
+        printf("Open file %s failed, err = %d !!! \r\n", path, fr);
         return fr;
     } 
 
@@ -124,7 +130,7 @@ FRESULT ff_append_test (
     fr = f_write(&fil, buff, strlen(buff) + 1, &bytes_wr);
     if (fr != FR_OK)
     {
-        printf("append file %s failed, err = %d  !!! \r\n", path, fr);
+        printf("Append file %s failed, err = %d  !!! \r\n", path, fr);
         return fr;
     }
 
@@ -132,7 +138,7 @@ FRESULT ff_append_test (
     fr = f_close(&fil);
     if (fr != FR_OK)
     {
-        printf("close file %s failed, err = %d  !!! \r\n", path, fr);
+        printf("Close file %s failed, err = %d  !!! \r\n", path, fr);
         return fr;
     }
 
@@ -150,14 +156,14 @@ FRESULT ff_read_test (const TCHAR* path)
     res = f_open(&file_handler, path, FA_READ);
     if (res != FR_OK)
     {
-        printf("open file %s failed !!!\r\n", path);
+        printf("Open file %s failed !!!\r\n", path);
         return res;
     }
 
     res = f_lseek(&file_handler, 0);
     if (res != FR_OK)
     {
-        printf("seek to file begin failed !!!\r\n");
+        printf("Seek to file begin failed !!!\r\n");
         f_close(&file_handler);
         return res;
     }    
@@ -166,13 +172,13 @@ FRESULT ff_read_test (const TCHAR* path)
     res = f_read(&file_handler, buff, 255, &fnum);
     if (res != FR_OK)
     {
-        printf("read file %s failed !!!\r\n", path);
+        printf("Read file %s failed !!!\r\n", path);
         f_close(&file_handler);
         return res;
     }
     else
     {
-        printf("read file %p success\r\n", &file_handler);
+        printf("Read file %p success\r\n", &file_handler);
         FtDumpHexByte(buff, fnum);
     }
 
@@ -314,7 +320,7 @@ FRESULT ff_big_file_test(const TCHAR* path, UINT sz_mb)
     fr = f_lseek(&fil, 0);
     if (fr != FR_OK)
     {
-        printf("seek to file begin failed !!!\r\n");
+        printf("Seek to file begin failed !!!\r\n");
         return fr;
     }          
 
@@ -323,7 +329,7 @@ FRESULT ff_big_file_test(const TCHAR* path, UINT sz_mb)
     fr = f_write(&fil, buff, strlen(buff) + 1, &bytes_wr);
     if (fr != FR_OK)
     {
-        printf("append file %s failed, err = %d  !!! \r\n", path, fr);
+        printf("Append file %s failed, err = %d  !!! \r\n", path, fr);
         return fr;
     }
 
@@ -331,11 +337,11 @@ FRESULT ff_big_file_test(const TCHAR* path, UINT sz_mb)
     fr = f_close(&fil);
     if (fr != FR_OK)
     {
-        printf("close file %s failed, err = %d  !!! \r\n", path, fr);
+        printf("Close file %s failed, err = %d  !!! \r\n", path, fr);
         return fr;
     }
 
-    printf("create file-%s in %d MB\r\n", path, sz_mb);
+    printf("Create file-%s in %d MB\r\n", path, sz_mb);
     return fr;
 }
 

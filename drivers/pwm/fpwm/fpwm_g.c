@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: fpwm_g.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-25 11:45:05
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This files is for
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -28,7 +28,7 @@
 /* default configs of pwm ctrl */
 const FPwmConfig FPwmConfigTbl[FPWM_NUM] =
 {
-    [FPWM0_ID] = 
+    [FPWM0_ID] =
     {
         .instance_id = FPWM0_ID,
         .db_base_addr = FPWM0_BASE_ADR,
@@ -40,7 +40,7 @@ const FPwmConfig FPwmConfigTbl[FPWM_NUM] =
         .irq_prority[FPWM_CHANNEL_1] = 0,
         .instance_name = "PWM_CTRL0",
     },
-    [FPWM1_ID] = 
+    [FPWM1_ID] =
     {
         .instance_id = FPWM1_ID,
         .db_base_addr = FPWM1_BASE_ADR,
@@ -52,7 +52,7 @@ const FPwmConfig FPwmConfigTbl[FPWM_NUM] =
         .irq_prority[FPWM_CHANNEL_1] = 0,
         .instance_name = "PWM_CTRL1",
     },
-    [FPWM2_ID] = 
+    [FPWM2_ID] =
     {
         .instance_id = FPWM2_ID,
         .db_base_addr = FPWM2_BASE_ADR,
@@ -64,7 +64,7 @@ const FPwmConfig FPwmConfigTbl[FPWM_NUM] =
         .irq_prority[FPWM_CHANNEL_1] = 0,
         .instance_name = "PWM_CTRL2",
     },
-    [FPWM3_ID] = 
+    [FPWM3_ID] =
     {
         .instance_id = FPWM3_ID,
         .db_base_addr = FPWM3_BASE_ADR,
@@ -76,7 +76,7 @@ const FPwmConfig FPwmConfigTbl[FPWM_NUM] =
         .irq_prority[FPWM_CHANNEL_1] = 0,
         .instance_name = "PWM_CTRL3",
     },
-    [FPWM4_ID] = 
+    [FPWM4_ID] =
     {
         .instance_id = FPWM4_ID,
         .db_base_addr = FPWM4_BASE_ADR,
@@ -88,7 +88,7 @@ const FPwmConfig FPwmConfigTbl[FPWM_NUM] =
         .irq_prority[FPWM_CHANNEL_1] = 0,
         .instance_name = "PWM_CTRL4",
     },
-    [FPWM5_ID] = 
+    [FPWM5_ID] =
     {
         .instance_id = FPWM5_ID,
         .db_base_addr = FPWM5_BASE_ADR,
@@ -100,7 +100,7 @@ const FPwmConfig FPwmConfigTbl[FPWM_NUM] =
         .irq_prority[FPWM_CHANNEL_1] = 0,
         .instance_name = "PWM_CTRL5",
     },
-    [FPWM6_ID] = 
+    [FPWM6_ID] =
     {
         .instance_id = FPWM6_ID,
         .db_base_addr = FPWM6_BASE_ADR,
@@ -112,7 +112,7 @@ const FPwmConfig FPwmConfigTbl[FPWM_NUM] =
         .irq_prority[FPWM_CHANNEL_1] = 0,
         .instance_name = "PWM_CTRL6",
     },
-    [FPWM7_ID] = 
+    [FPWM7_ID] =
     {
         .instance_id = FPWM7_ID,
         .db_base_addr = FPWM7_BASE_ADR,
@@ -125,5 +125,5 @@ const FPwmConfig FPwmConfigTbl[FPWM_NUM] =
         .instance_name = "PWM_CTRL7",
     },
 
-    
+
 };

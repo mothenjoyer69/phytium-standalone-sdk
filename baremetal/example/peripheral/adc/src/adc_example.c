@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: adc_example.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-17 17:48:42
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This files is for
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -54,7 +54,7 @@ static FAdcConfig adc_config;
 
 /**
  * @name: FAdcInitTest
- * @msg:  init adc 
+ * @msg:  init adc
  * @param {u32} adc_id, adc id number
  * @return {u32} err code information
  */
@@ -76,10 +76,10 @@ FError FAdcInitTest(u32 adc_id)
 FError FAdcConfigTest(u8 convert_mode, u8 channel_mode, u32 convert_interval, u32 clk_div)
 {
     FError ret = FADC_SUCCESS;
-    
+
     FAdcConvertConfig convert_config; /* adc convert config */
     memset(&convert_config, 0, sizeof(convert_config));
-    
+
     convert_config.convert_mode = convert_mode;
     convert_config.channel_mode = channel_mode;
     convert_config.convert_interval = convert_interval;
@@ -99,11 +99,11 @@ void FAdcChannelEnableTest(u32 channel, boolean state)
 FError FAdcChannelThresholdSetTest(u32 channel, u16 high_threshold, u16 low_threshold)
 {
     FError ret = FADC_SUCCESS;
-    
+
     FAdcThresholdConfig threshold_config; /* adc channel threshold config */
-  
+
     memset(&threshold_config, 0, sizeof(threshold_config));
-    
+
     threshold_config.high_threshold = high_threshold;
     threshold_config.low_threshold = low_threshold;
 
@@ -118,16 +118,18 @@ FError FAdcReadTest(u32 channel)
     FError ret = FADC_SUCCESS;
     float val = 0.0;
     ret = FAdcReadConvertResult(&adc_ctrl, channel, &adc_val);
-    if(ret == FADC_SUCCESS)
+    if (ret == FADC_SUCCESS)
     {
         val = (float)adc_val;
         val = val * REF_VOL / 1024; /* 2^10 */
-        printf("read success, reg_value=%d, value=%f\n", adc_val, val);
+        printf("Reading success, reg_value=%d, value=%f\n", adc_val, val);
     }
-        
+
     else
+    {
         printf("read failed.\n");
-        
+    }
+
     return ret;
 }
 
@@ -135,7 +137,7 @@ FError FAdcReadTest(u32 channel)
  * @name: AdcStartTest
  * @msg:  start adc.
  * @param {void}
- * @return {void} 
+ * @return {void}
  */
 void FAdcStartTest(void)
 {
@@ -146,19 +148,19 @@ void FAdcStartTest(void)
  * @name: FAdcStopTest
  * @msg:  stop adc.
  * @param {void}
- * @return {void} 
+ * @return {void}
  */
 void FAdcStopTest(void)
 {
     FAdcConvertStop(&adc_ctrl);
- 
+
 }
 
 /**
  * @name: FAdcDeinitTest
  * @msg:  deinit adc.
  * @param {void}
- * @return {void} 
+ * @return {void}
  */
 void FAdcDeinitTest(void)
 {
@@ -169,7 +171,7 @@ void FAdcDeinitTest(void)
  * @name: FAdcDebug
  * @msg:  printf some adc registers value.
  * @param {void}
- * @return {void} 
+ * @return {void}
  */
 void FAdcDebug(u32 channel)
 {
@@ -185,20 +187,20 @@ static void FAdcCovfinIrqCallback(void *param)
 
 static void FAdcDLimitIrqCallback(void *param)
 {
-	FAdcCtrl *pctrl = (FAdcCtrl *)param;
-	FADC_TEST_DEBUG("Adc%d irq dlimit callback", pctrl->config.instance_id);
+    FAdcCtrl *pctrl = (FAdcCtrl *)param;
+    FADC_TEST_DEBUG("Adc%d irq dlimit callback", pctrl->config.instance_id);
 }
 
 static void FAdcULimitIrqCallback(void *param)
 {
-	FAdcCtrl *pctrl = (FAdcCtrl *)param;
-	FADC_TEST_DEBUG("Adc%d irq ulimit callback", pctrl->config.instance_id);
+    FAdcCtrl *pctrl = (FAdcCtrl *)param;
+    FADC_TEST_DEBUG("Adc%d irq ulimit callback", pctrl->config.instance_id);
 }
 
 static void FAdcErrorIrqCallback(void *param)
 {
-	FAdcCtrl *pctrl = (FAdcCtrl *)param;
-	FADC_TEST_DEBUG("Adc%d irq error callback", pctrl->config.instance_id);
+    FAdcCtrl *pctrl = (FAdcCtrl *)param;
+    FADC_TEST_DEBUG("Adc%d irq error callback", pctrl->config.instance_id);
 }
 
 
@@ -206,10 +208,10 @@ static void FAdcIrqSet(FAdcCtrl *instance_p)
 {
     u32 cpu_id;
     GetCpuId(&cpu_id);
-    printf("cpu_id is %d \r\n",cpu_id);
+    printf("cpu_id is %d \r\n", cpu_id);
     InterruptSetTargetCpus(instance_p->config.irq_num, cpu_id);
-    
-	FAdcRegisterInterruptHandler(instance_p, FADC_INTR_EVENT_COVFIN, FAdcCovfinIrqCallback, (void *)instance_p);
+
+    FAdcRegisterInterruptHandler(instance_p, FADC_INTR_EVENT_COVFIN, FAdcCovfinIrqCallback, (void *)instance_p);
     FAdcRegisterInterruptHandler(instance_p, FADC_INTR_EVENT_DLIMIT, FAdcDLimitIrqCallback, (void *)instance_p);
     FAdcRegisterInterruptHandler(instance_p, FADC_INTR_EVENT_ULIMIT, FAdcULimitIrqCallback, (void *)instance_p);
     FAdcRegisterInterruptHandler(instance_p, FADC_INTR_EVENT_ERROR, FAdcErrorIrqCallback, (void *)instance_p);
@@ -238,12 +240,12 @@ static void FAdcIrqAllEnable(FAdcCtrl *instance_p)
  * @name: FAdcInterruptInitTest
  * @msg:  adc interrupt Init.
  * @param {void}
- * @return {void} 
+ * @return {void}
  */
 void FAdcInterruptInitTest(void)
 {
     /* set adc irq handler */
-	FAdcIrqSet(&adc_ctrl);
+    FAdcIrqSet(&adc_ctrl);
 
     /* enable adc irq */
     FAdcIrqAllEnable(&adc_ctrl);
@@ -264,32 +266,32 @@ FError FAdcAutoTest(u32 adc_id)
     memset(&adc_config, 0, sizeof(adc_config));
     adc_config = *FAdcLookupConfig(adc_id);
     ret = FAdcCfgInitialize(&adc_ctrl, &adc_config);
-    if(ret != FADC_SUCCESS)
+    if (ret != FADC_SUCCESS)
     {
         FADC_TEST_ERROR("FAdcCfgInitialize failed.\n");
         return FADC_ERR_CMD_FAILED;
     }
 
-    FAdcConvertConfig convert_config; /* adc convert config */    
+    FAdcConvertConfig convert_config; /* adc convert config */
     memset(&convert_config, 0, sizeof(convert_config));
     convert_config.convert_mode = FADC_CONTINUOUS_CONVERT;
     convert_config.channel_mode = FADC_MULTI_CHANNEL;
     convert_config.convert_interval = 10000;
     convert_config.clk_div = 8;
     ret = FAdcVariableConfig(&adc_ctrl, &convert_config);
-    if(ret != FADC_SUCCESS)
+    if (ret != FADC_SUCCESS)
     {
         FADC_TEST_ERROR("FAdcVariableConfig failed.\n");
         return FADC_ERR_CMD_FAILED;
     }
 
     /* adc channel threshold config */
-    FAdcThresholdConfig threshold_config; 
+    FAdcThresholdConfig threshold_config;
     memset(&threshold_config, 0, sizeof(threshold_config));
     threshold_config.high_threshold = 1000;
     threshold_config.low_threshold = 0;
     ret = FAdcChannelThresholdSet(&adc_ctrl, FADC_CHANNEL_USE, &threshold_config);
-    if(ret != FADC_SUCCESS)
+    if (ret != FADC_SUCCESS)
     {
         FADC_TEST_ERROR("FAdcChannelThresholdSet failed.\n");
         return FADC_ERR_CMD_FAILED;
@@ -300,7 +302,7 @@ FError FAdcAutoTest(u32 adc_id)
     FAdcChannelEnable(&adc_ctrl, FADC_CHANNEL_USE, TRUE);
 
     /* set adc irq handler */
-	FAdcIrqSet(&adc_ctrl);
+    FAdcIrqSet(&adc_ctrl);
 
     /* enable adc irq */
     FAdcIrqAllEnable(&adc_ctrl);
@@ -314,17 +316,17 @@ FError FAdcAutoTest(u32 adc_id)
     for (int i = 0; i < FADC_READ_TIMES; i++)
     {
         ret = FAdcReadConvertResult(&adc_ctrl, FADC_CHANNEL_USE, &adc_val);
-        if(ret == FADC_SUCCESS)
+        if (ret == FADC_SUCCESS)
         {
             val = (float)adc_val;
             val = val * REF_VOL / 1024; /* 2^10 */
             printf("read success, count=%d, reg_value=%d, value=%f\n", i, adc_val, val);
-        }   
+        }
         else
         {
             printf("read failed.\n");
         }
-            
+
         fsleep_seconds(2);
     }
     return ret;

@@ -1,25 +1,26 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: fgpio.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 08:25:29
  * Description:  This files is for GPIO user API implmentation
- * 
- * Modify History: 
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  * 1.0   zhugengyu  2022-3-1     init commit
+ * 2.0   zhugengyu  2022-7-1     support e2000
  */
 
 
@@ -59,7 +60,7 @@ FError FGpioCfgInitialize(FGpio *const instance, const FGpioConfig *const config
 
     if (0 == config->base_addr)
     {
-        FGPIO_ERROR("invalid base address !!!");
+        FGPIO_ERROR("Invalid base address !!!");
         return FGPIO_ERR_INVALID_PARA;
     }
 
@@ -116,19 +117,19 @@ FError FGpioPinInitialize(FGpio *const instance, FGpioPin *const pin_instance,
                           const FGpioPinId index)
 {
     FASSERT(instance && pin_instance);
-    FASSERT_MSG(index.port < FGPIO_PORT_NUM, "invalid gpio port %d", index);
-    FASSERT_MSG(index.pin < FGPIO_PIN_NUM, "invalid gpio pin %d", index);
+    FASSERT_MSG(index.port < FGPIO_PORT_NUM, "Invalid gpio port %d", index);
+    FASSERT_MSG(index.pin < FGPIO_PIN_NUM, "Invalid gpio pin %d", index);
 
     if (FT_COMPONENT_IS_READY != instance->is_ready)
     {
-        FGPIO_ERROR("gpio instance not yet init !!!");
+        FGPIO_ERROR("gpio instance is not yet inited !!!");
         return FGPIO_ERR_NOT_INIT;
     }
 
     if (FT_COMPONENT_IS_READY == pin_instance->is_ready)
     {
         FGPIO_ERROR("gpio pin already inited !!!");
-        return FGPIO_ERR_ALREADY_INIT;        
+        return FGPIO_ERR_ALREADY_INIT;
     }
 
     pin_instance->index = index;
@@ -153,15 +154,17 @@ void FGpioPinDeInitialize(FGpioPin *const pin)
     FASSERT(pin);
     FGpio *const instance = pin->instance;
 
-    if ((NULL == instance) || (FT_COMPONENT_IS_READY != instance->is_ready) || 
+    if ((NULL == instance) || (FT_COMPONENT_IS_READY != instance->is_ready) ||
         (FT_COMPONENT_IS_READY != pin->is_ready))
     {
-        FGPIO_ERROR("gpio instance not yet init !!!");
+        FGPIO_ERROR("gpio instance is not yet inited !!!");
         return;
     }
 
     if (FGPIO_DIR_INPUT == FGpioGetDirection(pin))
-        FGpioSetInterruptMask(pin, FALSE); /* 关闭引脚中断 */
+    {
+        FGpioSetInterruptMask(pin, FALSE);    /* 关闭引脚中断 */
+    }
 
     FGpioPinId index = pin->index;
     FASSERT_MSG(instance->pins[index.port][index.pin] == pin, "invalid pin instance");
@@ -169,7 +172,7 @@ void FGpioPinDeInitialize(FGpioPin *const pin)
     pin->instance = NULL;
     pin->is_ready = 0U;
 
-    return;    
+    return;
 }
 
 /**
@@ -186,7 +189,7 @@ FGpioIrqSourceType FGpioGetPinIrqSourceType(FGpioPinId pin_id)
         return FGPIO_IRQ_NOT_SUPPORT;
     }
 #endif
-    
+
     if (FGPIO_PORT_A == pin_id.port)
     {
 #if defined(FGPIO_VERSION_2) /* E2000 GPIO 0 ~ 5 */
@@ -272,7 +275,7 @@ void FGpioSetDirection(FGpioPin *const pin, FGpioDirection dir)
     FASSERT(pin);
     FGpio *const instance = pin->instance;
     FASSERT(instance);
-    FASSERT_MSG(instance->is_ready == FT_COMPONENT_IS_READY, "gpio instance not yet init !!!");
+    FASSERT_MSG(instance->is_ready == FT_COMPONENT_IS_READY, "gpio instance not is yet inited !!!");
     u32 reg_val;
     FGpioPinId index = pin->index;
     uintptr base_addr = instance->config.base_addr;
@@ -306,7 +309,7 @@ void FGpioSetDirection(FGpioPin *const pin, FGpioDirection dir)
 FGpioDirection FGpioGetDirection(FGpioPin *const pin)
 {
     FASSERT(pin);
-    FGpio *const instance = pin->instance;    
+    FGpio *const instance = pin->instance;
     FASSERT(instance);
     FASSERT(instance->is_ready == FT_COMPONENT_IS_READY);
 
@@ -385,9 +388,9 @@ void FGpioWriteRegVal(uintptr base_addr, const FGpioPortIndex port, const u32 re
 FError FGpioSetOutputValue(FGpioPin *const pin, const FGpioPinVal output)
 {
     FASSERT(pin);
-    FGpio *const instance = pin->instance;     
+    FGpio *const instance = pin->instance;
     FASSERT(instance);
-    FASSERT_MSG(instance->is_ready == FT_COMPONENT_IS_READY, "gpio instance not yet init !!!");
+    FASSERT_MSG(instance->is_ready == FT_COMPONENT_IS_READY, "gpio instance is not yet inited !!!");
 
     FGpioPinId index = pin->index;
     u32 base_addr = instance->config.base_addr;
@@ -395,7 +398,7 @@ FError FGpioSetOutputValue(FGpioPin *const pin, const FGpioPinVal output)
 
     if (FGPIO_DIR_OUTPUT != FGpioGetDirection(pin))
     {
-        FGPIO_ERROR("need to set GPIO direction as OUTPUT first !!!");
+        FGPIO_ERROR("Need to set GPIO direction as OUTPUT first !!!");
         return FGPIO_ERR_INVALID_STATE;
     }
 
@@ -414,9 +417,9 @@ FError FGpioSetOutputValue(FGpioPin *const pin, const FGpioPinVal output)
         FASSERT(0);
     }
 
-    FGPIO_INFO("output val 0x%x", reg_val);
+    FGPIO_INFO("Output val 0x%x", reg_val);
     FGpioWriteRegVal(base_addr, index.port, reg_val);
-    FGPIO_INFO("output val 0x%x", FGpioReadRegVal(base_addr, index.port));
+    FGPIO_INFO("Output val 0x%x", FGpioReadRegVal(base_addr, index.port));
     return FGPIO_SUCCESS;
 }
 
@@ -430,7 +433,7 @@ FError FGpioSetOutputValue(FGpioPin *const pin, const FGpioPinVal output)
 FGpioPinVal FGpioGetInputValue(FGpioPin *const pin)
 {
     FASSERT(pin);
-    FGpio *const instance = pin->instance;      
+    FGpio *const instance = pin->instance;
     FASSERT(instance);
     FASSERT(instance->is_ready == FT_COMPONENT_IS_READY);
     FGpioPinId index = pin->index;
@@ -439,7 +442,7 @@ FGpioPinVal FGpioGetInputValue(FGpioPin *const pin)
 
     if (FGPIO_DIR_INPUT != FGpioGetDirection(pin))
     {
-        FGPIO_ERROR("need to set GPIO direction as INPUT first !!!");
+        FGPIO_ERROR("Need to set GPIO direction as INPUT first !!!");
         return FGPIO_PIN_LOW;
     }
 
@@ -458,6 +461,6 @@ FGpioPinVal FGpioGetInputValue(FGpioPin *const pin)
         FASSERT(0);
     }
 
-    FGPIO_INFO("input val: 0x%x", reg_val);
+    FGPIO_INFO("Input val: 0x%x.", reg_val);
     return (BIT(index.pin) & reg_val) ? FGPIO_PIN_HIGH : FGPIO_PIN_LOW;
 }

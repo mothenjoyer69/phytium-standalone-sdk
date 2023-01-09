@@ -1,3 +1,5 @@
+#用于存放静态库对象
+LIB_OBJ_FILES ?= 
 BUILD_ALL_DIR := $(STANDALONE_DIR)/tools/build_all_app/output
 CUR_EG = $(notdir $(shell pwd))
 BUILD_ALL_OUTPUT_DIR := $(BUILD_ALL_DIR)

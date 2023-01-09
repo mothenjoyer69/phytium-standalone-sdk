@@ -1,25 +1,25 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: cmd_fatfs.c
  * Date: 2022-02-11 13:33:10
  * LastEditTime: 2022-02-17 17:53:55
  * Description:  This files is for implmentation of USB-FATFS shell commands
- * 
- * Modify History: 
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 1.0   zhugengyu  2022/11/7	init commit
+ * 1.0   zhugengyu  2022/11/7   init commit
  */
 
 
@@ -39,11 +39,13 @@ static ff_fatfs ram_fatfs;
 static ff_fatfs tf_fatfs;
 static ff_fatfs emmc_fatfs;
 static ff_fatfs usb_fatfs;
+static ff_fatfs sata_fatfs;
+static ff_fatfs sata_pcie_fatfs;
 static TCHAR path_buff[256];
 
 static void FatfsUsage()
 {
-	printf("usage:\r\n");
+    printf("usage:\r\n");
     printf("    fatfs <storage> init <format>\r\n");
     printf("        -- mount fatfs, storage will be formmatted if file system nok\r\n");
     printf("    fatfs <storage> format\r\n");
@@ -97,6 +99,16 @@ static const char *FatfsGetMountPoint(const char *storage, ff_fatfs **fs_p)
         mount_point = FF_USB_DISK_MOUNT_POINT;
         *fs_p = &usb_fatfs;
     }
+    else if (!strcmp(storage, "fsata"))
+    {
+        mount_point = FF_SATA_DISK_MOUNT_POINT;
+        *fs_p = &sata_fatfs;
+    }
+    else if (!strcmp(storage, "psata"))
+    {
+        mount_point = FF_SATA_PCIE_DISK_MOUNT_POINT;
+        *fs_p = &sata_pcie_fatfs;
+    }
 
     return mount_point;
 }
@@ -104,7 +116,7 @@ static const char *FatfsGetMountPoint(const char *storage, ff_fatfs **fs_p)
 static void FatfsGetFormat(const char *format, MKFS_PARM *opt)
 {
     FASSERT(opt);
-    memset(opt, 0 , sizeof(*opt));
+    memset(opt, 0, sizeof(*opt));
 
     if (!strcmp(format, "fat"))
     {
@@ -128,10 +140,10 @@ static int FatfsCmdEntry(int argc, char *argv[])
     ff_fatfs *cur_fs = NULL;
 
     if (argc < 2)
-	{
-		FatfsUsage();
+    {
+        FatfsUsage();
         return -1;
-	}
+    }
 
     if (argc > 1)
     {
@@ -147,8 +159,8 @@ static int FatfsCmdEntry(int argc, char *argv[])
     if (!strcmp(argv[2], "init"))
     {
         MKFS_PARM opt = {0};
-        opt.fmt = FM_EXFAT; 
-        
+        opt.fmt = FM_EXFAT;
+
         if (argc > 3)
         {
             FatfsGetFormat(argv[3], &opt);
@@ -160,7 +172,7 @@ static int FatfsCmdEntry(int argc, char *argv[])
     else if (!strcmp(argv[2], "format"))
     {
         MKFS_PARM opt = {0};
-        opt.fmt = FM_EXFAT; 
+        opt.fmt = FM_EXFAT;
 
         if (argc > 3)
         {
@@ -168,7 +180,7 @@ static int FatfsCmdEntry(int argc, char *argv[])
         }
 
         sprintf(path_buff, "%s", mount_point);
-        ret = ff_setup(cur_fs, path_buff, &opt, TRUE);        
+        ret = ff_setup(cur_fs, path_buff, &opt, TRUE);
     }
     else if (!strcmp(argv[2], "info"))
     {
@@ -194,7 +206,7 @@ static int FatfsCmdEntry(int argc, char *argv[])
         }
 
         sprintf(path_buff, "%s/%s", mount_point, file_path);
-        ret = ff_read_test(path_buff);        
+        ret = ff_read_test(path_buff);
     }
     else if (!strcmp(argv[2], "delete"))
     {
@@ -204,13 +216,13 @@ static int FatfsCmdEntry(int argc, char *argv[])
         }
 
         sprintf(path_buff, "%s/%s", mount_point, file_path);
-        ret = ff_delete_test(path_buff); 
+        ret = ff_delete_test(path_buff);
     }
     else if (!strcmp(argv[2], "list"))
     {
         sprintf(path_buff, "%s", mount_point);
         printf("list path %s\r\n", path_buff);
-        ret = ff_list_test(path_buff); 
+        ret = ff_list_test(path_buff);
     }
     else if (!strcmp(argv[2], "cycle"))
     {
@@ -222,7 +234,7 @@ static int FatfsCmdEntry(int argc, char *argv[])
         }
 
         sprintf(path_buff, "%s", mount_point);
-        ret = ff_cycle_test(path_buff, cyc); 
+        ret = ff_cycle_test(path_buff, cyc);
     }
     else if (!strcmp(argv[2], "mega"))
     {
@@ -239,12 +251,12 @@ static int FatfsCmdEntry(int argc, char *argv[])
         }
 
         sprintf(path_buff, "%s/%s", mount_point, file_path);
-        ret = ff_big_file_test(path_buff, mb_sz);      
+        ret = ff_big_file_test(path_buff, mb_sz);
         if (0 == ret)
         {
             sprintf(path_buff, "%s", mount_point);
             ret = ff_list_test(path_buff);
-        }  
+        }
     }
     else if (!strcmp(argv[2], "bench"))
     {
@@ -253,7 +265,7 @@ static int FatfsCmdEntry(int argc, char *argv[])
         if (argc > 3)
         {
             sectors = (u32)simple_strtoul(argv[3], NULL, 10);
-        }        
+        }
 
         sprintf(path_buff, "%s", mount_point);
         ret = ff_speed_bench(path_buff, sectors);
@@ -261,13 +273,15 @@ static int FatfsCmdEntry(int argc, char *argv[])
     else if (!strcmp(argv[2], "auto"))
     {
         MKFS_PARM opt = {0};
-        opt.fmt = FM_EXFAT; 
-        
+        opt.fmt = FM_EXFAT;
+
         sprintf(path_buff, "%s", mount_point);
         ret = ff_setup(cur_fs, path_buff, &opt, FALSE);
 
         if (0 == ret)
+        {
             ret = ff_basic_test(mount_point, file_path);
+        }
     }
 
     return ret;

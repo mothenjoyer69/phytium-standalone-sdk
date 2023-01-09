@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: shmem_demod_rpu.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-17 17:56:01
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This files is for
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -86,8 +86,8 @@
 
 struct msg_hdr_s
 {
-	uint32_t index;
-	uint32_t len;
+    uint32_t index;
+    uint32_t len;
 };
 
 /**
@@ -100,101 +100,103 @@ struct msg_hdr_s
  */
 static int shmem_echod(struct metal_io_region *shm_io)
 {
-	void *data = NULL;
-	struct msg_hdr_s *msg_hdr;
-	unsigned int rx_count = 0;
-	unsigned int len;
-	int ret = 0;
+    void *data = NULL;
+    struct msg_hdr_s *msg_hdr;
+    unsigned int rx_count = 0;
+    unsigned int len;
+    int ret = 0;
 
-	/* clear demo status value */
-	metal_io_write32(shm_io, SHM_DEMO_CNTRL_OFFSET, 0);
+    /* clear demo status value */
+    metal_io_write32(shm_io, SHM_DEMO_CNTRL_OFFSET, 0);
 
-	/* allocate memory for receiving data */
-	data = metal_allocate_memory(SHM_BUFFER_SIZE);
-	if (!data)
-	{
-		LIBMETAL_SH_RPU_DEBUG_E("Failed to allocate memory.\r\n");
-		return -1;
-	}
+    /* allocate memory for receiving data */
+    data = metal_allocate_memory(SHM_BUFFER_SIZE);
+    if (!data)
+    {
+        LIBMETAL_SH_RPU_DEBUG_E("Failed to allocate memory.\r\n");
+        return -1;
+    }
 
-	LIBMETAL_SH_RPU_DEBUG_I("Wait for shared memory demo to start.\r\n");
-	while (metal_io_read32(shm_io, SHM_DEMO_CNTRL_OFFSET) !=
-		   DEMO_STATUS_START)
-		;
+    LIBMETAL_SH_RPU_DEBUG_I("Wait for shared memory demo to start.\r\n");
+    while (metal_io_read32(shm_io, SHM_DEMO_CNTRL_OFFSET) !=
+           DEMO_STATUS_START)
+        ;
 
-	LIBMETAL_SH_RPU_DEBUG_I("Demo has started.\r\n");
-	/* wait for message is available */
-	while (metal_io_read32(shm_io, SHM_DEMO_CNTRL_OFFSET) ==
-		   DEMO_STATUS_START)
-	{
-		if (metal_io_read32(shm_io, SHM_RX_AVAIL_OFFSET) == rx_count)
-			continue;
-		/* Message is available, read the message header */
-		ret = metal_io_block_read(shm_io, SHM_RX_BUFFER_OFFSET,
-								  data, sizeof(struct msg_hdr_s));
-		if (ret < 0)
-		{
-			LIBMETAL_SH_RPU_DEBUG_E("Unable to metal_io_block_read()\n");
-			return ret;
-		}
-		msg_hdr = (struct msg_hdr_s *)data;
-		/* Get the length of the data, if the data length is
-		 * too large, truncate it. */
-		len = msg_hdr->len;
-		if (msg_hdr->len >
-			(SHM_BUFFER_SIZE - sizeof(*msg_hdr)))
-		{
-			LIBMETAL_SH_RPU_DEBUG_E("Input message is too long %u.\n",
-									msg_hdr->len);
-			len = SHM_BUFFER_SIZE - sizeof(*msg_hdr);
-		}
-		/* Read the message data */
-		ret = metal_io_block_read(shm_io,
-								  SHM_RX_BUFFER_OFFSET + sizeof(*msg_hdr),
-								  data + sizeof(*msg_hdr), len);
+    LIBMETAL_SH_RPU_DEBUG_I("Demo has started.\r\n");
+    /* wait for message is available */
+    while (metal_io_read32(shm_io, SHM_DEMO_CNTRL_OFFSET) ==
+           DEMO_STATUS_START)
+    {
+        if (metal_io_read32(shm_io, SHM_RX_AVAIL_OFFSET) == rx_count)
+        {
+            continue;
+        }
+        /* Message is available, read the message header */
+        ret = metal_io_block_read(shm_io, SHM_RX_BUFFER_OFFSET,
+                                  data, sizeof(struct msg_hdr_s));
+        if (ret < 0)
+        {
+            LIBMETAL_SH_RPU_DEBUG_E("Unable to metal_io_block_read().\n");
+            return ret;
+        }
+        msg_hdr = (struct msg_hdr_s *)data;
+        /* Get the length of the data, if the data length is
+         * too large, truncate it. */
+        len = msg_hdr->len;
+        if (msg_hdr->len >
+            (SHM_BUFFER_SIZE - sizeof(*msg_hdr)))
+        {
+            LIBMETAL_SH_RPU_DEBUG_E("Input message is too long %u.\n",
+                                    msg_hdr->len);
+            len = SHM_BUFFER_SIZE - sizeof(*msg_hdr);
+        }
+        /* Read the message data */
+        ret = metal_io_block_read(shm_io,
+                                  SHM_RX_BUFFER_OFFSET + sizeof(*msg_hdr),
+                                  data + sizeof(*msg_hdr), len);
 
-		rx_count++;
-		ret = metal_io_block_write(shm_io,
-								   SHM_TX_BUFFER_OFFSET,
-								   (void *)data, sizeof(*msg_hdr) + len);
-		if (ret < 0)
-		{
-			LIBMETAL_SH_RPU_DEBUG_E("Unable to metal_io_block_write()\n");
-			return ret;
-		}
+        rx_count++;
+        ret = metal_io_block_write(shm_io,
+                                   SHM_TX_BUFFER_OFFSET,
+                                   (void *)data, sizeof(*msg_hdr) + len);
+        if (ret < 0)
+        {
+            LIBMETAL_SH_RPU_DEBUG_E("Unable to metal_io_block_write().\n");
+            return ret;
+        }
 
-		/* increase TX available value to notify the other end
-		 * there is data ready to read. */
-		metal_io_write32(shm_io, SHM_TX_AVAIL_OFFSET, rx_count);
-	}
+        /* increase TX available value to notify the other end
+         * there is data ready to read. */
+        metal_io_write32(shm_io, SHM_TX_AVAIL_OFFSET, rx_count);
+    }
 
-	metal_free_memory(data);
-	LIBMETAL_SH_RPU_DEBUG_I("Shared memory test finished\r\n");
-	return 0;
+    metal_free_memory(data);
+    LIBMETAL_SH_RPU_DEBUG_I("Shared memory test finished.\r\n");
+    return 0;
 }
 
 int shmem_demod()
 {
-	struct metal_io_region *io = NULL;
-	int ret = 0;
+    struct metal_io_region *io = NULL;
+    int ret = 0;
 
-	LIBMETAL_SH_RPU_DEBUG_I("shared memory");
+    LIBMETAL_SH_RPU_DEBUG_I("Shared memory.");
 
-	/* Get shared memory device IO region */
-	if (!shm_dev)
-	{
-		ret = -ENODEV;
-		goto out;
-	}
-	io = metal_device_io_region(shm_dev, 0);
-	if (!io)
-	{
-		LIBMETAL_SH_RPU_DEBUG_E("Failed to map io region for %s.\n", shm_dev->name);
-		ret = -ENODEV;
-		goto out;
-	}
+    /* Get shared memory device IO region */
+    if (!shm_dev)
+    {
+        ret = -ENODEV;
+        goto out;
+    }
+    io = metal_device_io_region(shm_dev, 0);
+    if (!io)
+    {
+        LIBMETAL_SH_RPU_DEBUG_E("Failed to map io region for %s.\n", shm_dev->name);
+        ret = -ENODEV;
+        goto out;
+    }
 
-	ret = shmem_echod(io);
+    ret = shmem_echod(io);
 out:
-	return ret;
+    return ret;
 }

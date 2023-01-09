@@ -27,6 +27,13 @@
 #include "../src/shell.h"
 #include "ftypes.h"
 
+
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+
+
 extern Shell shell;
 void LSUserShellLoop(void);
 void LSUserExec(const char *cmd);
@@ -41,5 +48,12 @@ void LSUShowVersion(void);
     {                                  \
         printf(format, ##__VA_ARGS__); \
     }
+
+void LSUserShellInit(void);
+void LSuserShellNoWaitLoop(void);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

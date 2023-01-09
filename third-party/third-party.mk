@@ -1,56 +1,10 @@
 THIRDP_CUR_DIR := $(STANDALONE_DIR)/third-party
 
-ifdef CONFIG_USE_LWIP
+# lwip
+include $(THIRDP_CUR_DIR)/lwip-2.1.2/lwip.mk
+include $(STANDALONE_DIR)/third-party/lvgl/lvgl.mk
 
-$(shell export PATH=$(THIRDP_CUR_DIR)/lwip-2.1.2:$PATH)
 
-# src code of lwip
-SRC_DIR +=  $(THIRDP_CUR_DIR)/lwip-2.1.2/api \
-			$(THIRDP_CUR_DIR)/lwip-2.1.2/core \
-			$(THIRDP_CUR_DIR)/lwip-2.1.2/core/ipv4 \
-			$(THIRDP_CUR_DIR)/lwip-2.1.2/core/ipv6 \
-			$(THIRDP_CUR_DIR)/lwip-2.1.2/netif
-
-INC_DIR += 	$(THIRDP_CUR_DIR)/lwip-2.1.2/include \
-		    $(THIRDP_CUR_DIR)/lwip-2.1.2/include/compat \
-			$(THIRDP_CUR_DIR)/lwip-2.1.2/include/lwip \
-			$(THIRDP_CUR_DIR)/lwip-2.1.2/include/lwip/apps \
-			$(THIRDP_CUR_DIR)/lwip-2.1.2/include/lwip/priv \
-			$(THIRDP_CUR_DIR)/lwip-2.1.2/include/lwip/prot \
-			$(THIRDP_CUR_DIR)/lwip-2.1.2/include/netif
-
-	ifdef CONFIG_LWIP_FGMAC # src code of ports
-		INC_DIR +=  $(THIRDP_CUR_DIR)/lwip-2.1.2/ports/fgmac \
-					$(THIRDP_CUR_DIR)/lwip-2.1.2/ports/fgmac/arch \
-					$(THIRDP_CUR_DIR)/lwip-2.1.2/ports
-
-		SRC_DIR +=  $(THIRDP_CUR_DIR)/lwip-2.1.2/ports/fgmac \
-					$(THIRDP_CUR_DIR)/lwip-2.1.2/ports/fgmac/arch \
-					$(THIRDP_CUR_DIR)/lwip-2.1.2/ports
-	endif #CONFIG_LWIP_FGMAC
-
-	ifdef CONFIG_LWIP_FXMAC
-		INC_DIR +=  $(THIRDP_CUR_DIR)/lwip-2.1.2/ports/fxmac \
-					$(THIRDP_CUR_DIR)/lwip-2.1.2/ports/fxmac/arch \
-					$(THIRDP_CUR_DIR)/lwip-2.1.2/ports
-
-		SRC_DIR +=  $(THIRDP_CUR_DIR)/lwip-2.1.2/ports/fxmac \
-					$(THIRDP_CUR_DIR)/lwip-2.1.2/ports/fxmac/arch \
-					$(THIRDP_CUR_DIR)/lwip-2.1.2/ports
-
-	endif
-	
-	ifdef CONFIG_USE_LWIP_APP_TFTP # src code of tftp app
-		SRC_DIR += $(THIRDP_CUR_DIR)/lwip-2.1.2/apps/tftp
-		INC_DIR += $(THIRDP_CUR_DIR)/lwip-2.1.2/apps/tftp 
-	endif #CONFIG_USE_LWIP_APP_TFTP
-
-	ifdef CONFIG_USE_LWIP_APP_PING # src code of ping app
-		SRC_DIR += $(THIRDP_CUR_DIR)/lwip-2.1.2/apps/ping
-		INC_DIR += $(THIRDP_CUR_DIR)/lwip-2.1.2/apps/ping
-	endif #CONFIG_USE_LWIP_APP_TFTP
-
-endif #CONFIG_USE_LWIP
 
 
 ifdef CONFIG_USE_LETTER_SHELL
@@ -130,37 +84,6 @@ $(shell export PATH=$(THIRDP_CUR_DIR)/sfud:$PATH)
 	endif
 
 endif #CONFIG_USE_SFUD
-
-ifdef CONFIG_USE_FATFS
-
-	INC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3
-	SRC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3
-
-	ifdef CONFIG_SELECT_FATFS_RAM_DISK
-		INC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/ramdisk
-		SRC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/ramdisk
-	endif
-
-	ifdef CONFIG_SELECT_FATFS_FSDMMC
-		INC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fsdmmc
-		SRC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fsdmmc
-	endif
-
-	ifdef CONFIG_SELECT_FATFS_FSATA_PCIE
-		INC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fsata_pcie
-		SRC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fsata_pcie
-	endif
-
-	ifdef CONFIG_SELECT_FATFS_FSATA_CONTROLLER
-		INC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fsata_controller
-		SRC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fsata_controller
-	endif
-
-	ifdef CONFIG_SELECT_FATFS_USB
-		INC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fusb
-		SRC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fusb
-	endif
-endif #CONFIG_USE_FATFS
 
 ifdef CONFIG_USE_FATFS_0_1_4
 include $(THIRDP_CUR_DIR)/fatfs-0.1.4/fatfs.mk

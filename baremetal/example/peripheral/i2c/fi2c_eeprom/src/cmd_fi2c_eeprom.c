@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: cmd_fi2c_eeprom.c
  * Date: 2022-02-10 14:53:41
  * LastEditTime: 2022-02-17 17:40:42
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This files is for
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -36,7 +36,7 @@ static u8 read_buf[IO_BUF_LEN] __attribute__((aligned(4)));
 
 static void I2cEepromCmdUsage(void)
 {
-    printf("usage:\r\n");
+    printf("Usage:\r\n");
     printf("    fi2ceeprom probe <speed>\r\n");
     printf("        -- init i2c ctrl in standard-rate or fast-rate\r\n");
     printf("    fi2ceeprom write [type] [offset] [string]\r\n");
@@ -105,7 +105,7 @@ static int I2cEepromCmdEntry(int argc, char *argv[])
             I2cEepromCmdUsage();
             return -1;
         }
-        
+
         offset = (u8)simple_strtoul(argv[3], NULL, 16);
         input = argv[4];
         input_len = strlen(input);
@@ -134,13 +134,15 @@ static int I2cEepromCmdEntry(int argc, char *argv[])
             I2cEepromCmdUsage();
             return -1;
         }
-        
+
         offset = (u8)simple_strtoul(argv[3], NULL, 16);
         input_len = (u8)simple_strtoul(argv[4], NULL, 16);
         printf("read 0x%x len %d\r\n", offset, input_len);
         ret = FI2cEepromRead(type, read_buf, input_len, offset);
         if (0 == ret)
+        {
             FtDumpHexByte(read_buf, input_len);
+        }
     }
     else if (!strcmp(argv[1], "info"))
     {
@@ -149,7 +151,7 @@ static int I2cEepromCmdEntry(int argc, char *argv[])
 
     if (0 != ret)
     {
-        printf("failed: 0x%x\r\n", ret);
+        printf("Failed: 0x%x\r\n", ret);
     }
 
     return ret;
@@ -157,15 +159,15 @@ static int I2cEepromCmdEntry(int argc, char *argv[])
 
 SHELL_EXPORT_EXIT_MSG(fi2ceeprom) =
 {
-    {0, "success"},
-    {-1, "input args is not enough"},
-    {-2, "invalid input args"},
-    {-3, "invalid output"},
-    {FI2C_ERR_INVAL_PARM, "fi2c invalid input parameters"},
-    {FI2C_ERR_NOT_READY, "fi2c driver not ready"},
-    {FI2C_ERR_TIMEOUT, "fi2c wait timeout"},
-    {FI2C_ERR_NOT_SUPPORT, "fi2c non support operation"},
-    {FI2C_ERR_INVAL_STATE, "fi2c invalid state"},
+    {0, "Success."},
+    {-1, "Input args is not enough."},
+    {-2, "Invalid input args."},
+    {-3, "Invalid output."},
+    {FI2C_ERR_INVAL_PARM, "fi2c invalid input parameters."},
+    {FI2C_ERR_NOT_READY, "fi2c driver not ready."},
+    {FI2C_ERR_TIMEOUT, "fi2c wait timeout."},
+    {FI2C_ERR_NOT_SUPPORT, "fi2c non support operation."},
+    {FI2C_ERR_INVAL_STATE, "fi2c invalid state."},
 };
 
 SHELL_EXPORT_CMD_MSG(SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN), fi2ceeprom, I2cEepromCmdEntry, test fi2c driver);

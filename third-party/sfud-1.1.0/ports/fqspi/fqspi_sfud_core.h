@@ -22,8 +22,8 @@
  */
 
 
-#ifndef FQSPI_SFUD_H
-#define FQSPI_SFUD_H
+#ifndef FQSPI_SFUD_CORE_H
+#define FQSPI_SFUD_CORE_H
 
 #include "sfud.h"
 #include <stdarg.h>
@@ -31,7 +31,18 @@
 #include <string.h>
 #include "sfud_def.h"
 
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+
+
 #define FQSPI0_SFUD_NAME "FQSPI0"
 sfud_err FQspiProbe(sfud_flash *flash) ; 
+
+#ifdef __cplusplus
+}
+#endif
+
 
 #endif // !

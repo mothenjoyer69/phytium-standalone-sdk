@@ -1,3 +1,27 @@
+/*
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
+ * All Rights Reserved.
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details.
+ *
+ *
+ * FilePath: diskio_usb.c
+ * Date: 2022-07-21 13:21:43
+ * LastEditTime: 2022-07-21 13:21:44
+ * Description:  This files is for
+ *
+ * Modify History:
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu  2022-12-3   init commit
+ */
+
 /*-----------------------------------------------------------------------*/
 /* Low level disk I/O module skeleton for FatFs     (C)ChaN, 2016        */
 /*-----------------------------------------------------------------------*/
@@ -167,7 +191,7 @@ static int usb_disk_setup(ff_usb_disk *disk)
     }
     else
     {
-        FF_ERROR("no usb disk found !!!");
+        FF_ERROR("No usb disk found !!!");
         return -5;
     }
 
@@ -338,5 +362,5 @@ void ff_diskio_register_usb(BYTE pdrv)
     disk->pdrv = pdrv; /* assign volume for usb disk */
     ff_diskio_register(pdrv, &usb_disk_drv);
 
-    FF_INFO("create usb disk as driver-%d", disk->pdrv);
+    FF_INFO("Create usb disk as driver-%d", disk->pdrv);
 }

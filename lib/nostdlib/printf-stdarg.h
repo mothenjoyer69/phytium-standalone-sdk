@@ -1,6 +1,6 @@
 /*
-	Copyright 2001, 2002 Georges Menie (www.menie.org)
-	stdarg version contributed by Christian Ettinger
+    Copyright 2001, 2002 Georges Menie (www.menie.org)
+    stdarg version contributed by Christian Ettinger
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU Lesser General Public License as published by
     the Free Software Foundation; either version 2 of the License, or
@@ -22,11 +22,11 @@ extern "C"
 {
 #endif
 
-    int printf(const char *format, ...);
+int printf(const char *format, ...);
 
-    int sprintf(char *out, const char *format, ...);
+int sprintf(char *out, const char *format, ...);
 
-    int snprintf(char *buf, unsigned int count, const char *format, ...);
+int snprintf(char *buf, unsigned int count, const char *format, ...);
 
 #ifdef __cplusplus
 }

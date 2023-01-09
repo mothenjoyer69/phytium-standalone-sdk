@@ -12,7 +12,7 @@
  * See the Phytium Public License for more details. 
  *  
  * 
- * FilePath: sdmmc_system.h
+ * FilePath: fsdmmc_port.h
  * Date: 2022-02-10 14:53:44
  * LastEditTime: 2022-02-25 11:46:22
  * Description:  This files is for 
@@ -20,17 +20,18 @@
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu  2022/12/5   init commit
  */
 
-#ifndef THIRD_PARTY_FSDMMC_PORT_H
-#define THIRD_PARTY_FSDMMC_PORT_H
+#ifndef FSDMMC_PORT_H
+#define FSDMMC_PORT_H
+
+#include "sdmmc_host.h"
 
 #ifdef __cplusplus
 extern "C"
 {
 #endif
-
-#include "sdmmc_host.h"
 
 sdmmc_err_t fsdmmc_host_init(sdmmc_host_instance_t *const instance, const sdmmc_host_config_t* config);
 

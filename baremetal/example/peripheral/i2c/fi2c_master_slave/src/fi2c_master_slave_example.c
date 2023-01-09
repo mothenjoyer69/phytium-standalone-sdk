@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: fi2c_master_slave_example.c
  * Date: 2022-02-10 14:53:41
  * LastEditTime: 2022-02-17 17:41:20
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This files is for
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -35,6 +35,7 @@
 #include "fcpu_info.h"
 #include "sdkconfig.h"
 #include "fi2c_master_slave_example.h"
+
 /***************** Macros (Inline Functions) Definitions *********************/
 #define FI2CSLVAE_DEBUG_TAG "I2C-MASTER-SLAVE"
 #define FI2CSLVAE_ERROR(format, ...)   FT_DEBUG_PRINT_E(FI2CSLVAE_DEBUG_TAG, format, ##__VA_ARGS__)
@@ -61,8 +62,10 @@ void FI2cSlaveCb(void *instance_p, void *para, u32 evt)
     /*
     *Do not increment buffer_idx here,because we set maximum lenth is IO_BUF_LEN
     */
-    if(slave_p->buff_idx >= IO_BUF_LEN)
+    if (slave_p->buff_idx >= IO_BUF_LEN)
+    {
         slave_p->buff_idx = slave_p->buff_idx % IO_BUF_LEN;
+    }
     switch (evt)
     {
         case FI2C_EVT_SLAVE_WRITE_RECEIVED:
@@ -128,7 +131,7 @@ static void FI2cMasterSlaveSetIoMux(u32 instance_id)
 
     switch (instance_id)
     {
-        case FI2C0_ID: 
+        case FI2C0_ID:
             FPinSetFunc(FIOCTRL_I2C0_SCL_PAD, FPIN_FUNC0);
             FPinSetFunc(FIOCTRL_I2C0_SDA_PAD, FPIN_FUNC0);
             break;
@@ -150,7 +153,7 @@ static void FI2cMasterSlaveSetIoMux(u32 instance_id)
     }
 }
 
-FError FI2cSlaveInit(u32 instance_id,u32 address,u32 speed_rate)
+FError FI2cSlaveInit(u32 instance_id, u32 address, u32 speed_rate)
 {
     FI2cConfig input_cfg;
     const FI2cConfig *config_p = NULL;
@@ -160,16 +163,16 @@ FError FI2cSlaveInit(u32 instance_id,u32 address,u32 speed_rate)
 
     memset(slave_p, 0, sizeof(*slave_p));
     slave_p->first_write = TRUE;
-    
+
     /* Lookup default configs by instance id */
     config_p = FI2cLookupConfig(instance_id);
     if (NULL == config_p)
     {
-        FI2CSLVAE_ERROR("config of i2c instance %d non found\r\n", instance_id);
+        FI2CSLVAE_ERROR("Config of i2c instance %d non found.\r\n", instance_id);
         return FI2C_ERR_INVAL_PARM;
     }
 
-        /* Setup iomux */
+    /* Setup iomux */
     FI2cMasterSlaveSetIoMux(instance_id);
 
     /* Modify configuration */
@@ -182,7 +185,7 @@ FError FI2cSlaveInit(u32 instance_id,u32 address,u32 speed_rate)
     status = FI2cCfgInitialize(instance_p, &input_cfg);
     if (FI2C_SUCCESS != status)
     {
-        FI2CSLVAE_ERROR("init i2c slave failed, ret: 0x%x\r\n", status);
+        FI2CSLVAE_ERROR("Init i2c slave failed, ret: 0x%x\r\n", status);
         return status;
     }
 
@@ -194,21 +197,21 @@ FError FI2cSlaveInit(u32 instance_id,u32 address,u32 speed_rate)
 
     u32 cpu_id;
     GetCpuId(&cpu_id);
-    printf("!!!!cpu_id is cpu_id %d \r\n",cpu_id);
+    printf("cpu_id is %d \r\n", cpu_id);
     InterruptSetTargetCpus(input_cfg.irq_num, cpu_id);
-    
+
     /* umask i2c irq */
     InterruptSetPriority(input_cfg.irq_num, input_cfg.irq_prority);
     /* register intr callback */
-    InterruptInstall(input_cfg.irq_num,FI2cSlaveIntrHandler,instance_p,"fi2cslave");
+    InterruptInstall(input_cfg.irq_num, FI2cSlaveIntrHandler, instance_p, "fi2cslave");
     /* slave mode intr set */
     status = FI2cSlaveSetupIntr(instance_p);
     /* enable irq */
     InterruptUmask(input_cfg.irq_num);
-    
+
     if (FI2C_SUCCESS != status)
     {
-        FI2CSLVAE_ERROR("setup i2c slave intrrupt failed, ret: 0x%x\r\n", status);
+        FI2CSLVAE_ERROR("Setup i2c slave intrrupt failed, ret: 0x%x\r\n", status);
         return status;
     }
 
@@ -227,7 +230,7 @@ FError FI2cMasterInit(u32 address, u32 instance_id, u32 speed_rate)
     config_p = FI2cLookupConfig(instance_id);
     if (NULL == config_p)
     {
-        FI2CSLVAE_ERROR("config of i2c instance %d non found", instance_id);
+        FI2CSLVAE_ERROR("Config of i2c instance %d non found.", instance_id);
         return FI2C_ERR_INVAL_PARM;
     }
 
@@ -246,10 +249,10 @@ FError FI2cMasterInit(u32 address, u32 instance_id, u32 speed_rate)
     instance_p->master_evt_handlers[FI2C_EVT_MASTER_TRANS_ABORTED] = NULL;
     instance_p->master_evt_handlers[FI2C_EVT_MASTER_READ_DONE] = NULL;
     instance_p->master_evt_handlers[FI2C_EVT_MASTER_WRITE_DONE] = NULL;
-    
+
     if (FI2C_SUCCESS != status)
     {
-        FI2CSLVAE_ERROR("init i2c master failed, ret: 0x%x", status);
+        FI2CSLVAE_ERROR("Init i2c master failed, ret: 0x%x", status);
         return status;
     }
 
@@ -261,19 +264,19 @@ FError FI2cMasterwrite(const u8 *buf_p, u32 buf_len, u32 inchip_offset)
 {
     FError status = FI2C_SUCCESS;
     FI2c *instance_p = &master_device;
-    
+
     if (buf_len < IO_BUF_LEN && inchip_offset < IO_BUF_LEN)
     {
         /* code */
-        if((IO_BUF_LEN - inchip_offset) < buf_len)
+        if ((IO_BUF_LEN - inchip_offset) < buf_len)
         {
-            FI2CSLVAE_ERROR("write to eeprom failed, out of eeprom size.");
+            FI2CSLVAE_ERROR("Write to eeprom failed, out of eeprom size.");
             return FI2C_ERR_INVAL_PARM;
         }
     }
     else
     {
-        FI2CSLVAE_ERROR("write to eeprom failed, out of eeprom size.");
+        FI2CSLVAE_ERROR("Write to eeprom failed, out of eeprom size.");
         return FI2C_ERR_INVAL_PARM;
     }
 
@@ -281,10 +284,10 @@ FError FI2cMasterwrite(const u8 *buf_p, u32 buf_len, u32 inchip_offset)
 
     if (FI2C_SUCCESS != status)
     {
-        FI2CSLVAE_ERROR("write to eeprom failed, ret: 0x%x", status);
+        FI2CSLVAE_ERROR("Write to eeprom failed, ret: 0x%x", status);
         return status;
     }
-    
+
     return status;
 }
 
@@ -294,7 +297,7 @@ FError FI2cMasterRead(u8 *buf_p, u32 buf_len, u32 inchip_offset)
     FError status = FI2C_SUCCESS;
     FASSERT(buf_len);
 
-    memset(buf_p,0,buf_len);
+    memset(buf_p, 0, buf_len);
     status = FI2cMasterReadPoll(instance_p,
                                 inchip_offset,
                                 VIRTUAL_EEPROM_MEM_BYTE_LEN,

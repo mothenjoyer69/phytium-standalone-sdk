@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: cmd_sdio.c
  * Date: 2022-05-26 16:30:29
  * LastEditTime: 2022-05-26 16:30:29
  * Description:  This files is for SDIO shell command implmentation
- * 
- * Modify History: 
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  * 1.0   zhugengyu  2022/6/7    init commit
@@ -65,7 +65,7 @@ static u8 write_buf[FSDIO_MAX_RW_BLK * FSDIO_BLOCK_SIZE] = {0};
 
 static void SdCmdUsage()
 {
-    printf("usage:\r\n");
+    printf("Usage:\r\n");
     printf("    sd init <id> <media type> <trans mode> <work mode>\r\n");
     printf("     -- init sdio instance\r\n");
     printf("        id: id of ctrller, e.g. 0, 1\r\n");
@@ -118,7 +118,7 @@ static int SdCmdAuto(void)
     else
     {
         FSDIO_ERROR("tf init failed");
-        return -3;        
+        return -3;
     }
 
 #if defined(CONFIG_TARGET_E2000)
@@ -146,9 +146,9 @@ static int SdCmdAuto(void)
     else
     {
         FSDIO_ERROR("eMMC init failed");
-        return -3;        
+        return -3;
     }
-#endif    
+#endif
 
     return 0;
 }
@@ -156,7 +156,7 @@ static int SdCmdAuto(void)
 static int SdCmdEntry(int argc, char *argv[])
 {
     int ret = 0;
-    sdmmc_host_config_t *config = NULL;    
+    sdmmc_host_config_t *config = NULL;
     sdmmc_host_instance_t *instance = NULL;
     int slot_id = 1U;
 
@@ -183,11 +183,11 @@ static int SdCmdEntry(int argc, char *argv[])
             instance = &emmc_card;
             config = &emmc_card_config;
 
-            config->flags &= ~SDMMC_HOST_REMOVABLE_CARD;            
+            config->flags &= ~SDMMC_HOST_REMOVABLE_CARD;
         }
         else
         {
-            config->flags |= SDMMC_HOST_REMOVABLE_CARD; 
+            config->flags |= SDMMC_HOST_REMOVABLE_CARD;
         }
 
         if ((argc > 4) && (!strcmp(argv[4], "pio"))) /* data transfer type, by fifo wr or DMA */
@@ -214,12 +214,12 @@ static int SdCmdEntry(int argc, char *argv[])
 #elif defined(CONFIG_TARGET_F2000_4) || defined(CONFIG_TARGET_D2000)
         config->type = SDMMC_HOST_TYPE_FSDMMC;
 #endif
-        printf("init %s-%d in %s-%s mode, flags = 0x%x \r\n", 
-                config->flags & SDMMC_HOST_REMOVABLE_CARD ? "microSD" : "eMMC", 
-                config->slot,
-                config->flags & SDMMC_HOST_WORK_MODE_DMA ? "DMA" : "PIO",
-                config->flags & SDMMC_HOST_WORK_MODE_IRQ ? "IRQ" : "POLL",
-                config->flags);
+        printf("init %s-%d in %s-%s mode, flags = 0x%x \r\n",
+               config->flags & SDMMC_HOST_REMOVABLE_CARD ? "microSD" : "eMMC",
+               config->slot,
+               config->flags & SDMMC_HOST_WORK_MODE_DMA ? "DMA" : "PIO",
+               config->flags & SDMMC_HOST_WORK_MODE_IRQ ? "IRQ" : "POLL",
+               config->flags);
         ret = sdmmc_host_init(instance, config);
     }
     else if (!strcmp(argv[1], "read"))
@@ -257,7 +257,7 @@ static int SdCmdEntry(int argc, char *argv[])
         {
             FtDumpHexByte(read_buf, FSDIO_BLOCK_SIZE * min(cnt, (u32)2));
         }
-    }    
+    }
     else if (!strcmp(argv[1], "write"))
     {
         u32 blk = 0;
@@ -293,7 +293,7 @@ static int SdCmdEntry(int argc, char *argv[])
         }
 
         ret = sdmmc_write_sectors(&instance->card, write_buf, blk, cnt);
-    } 
+    }
     else if (!strcmp(argv[1], "auto"))
     {
         ret = SdCmdAuto();
@@ -304,9 +304,9 @@ static int SdCmdEntry(int argc, char *argv[])
 
 SHELL_EXPORT_EXIT_MSG(sd) =
 {
-    {0, "success"},
-    {-1, "instance not ready"},
-    {-2, "invalid parameters"}
+    {0, "Success."},
+    {-1, "Instance not ready."},
+    {-2, "Invalid parameters."}
 };
 
 SHELL_EXPORT_CMD_MSG(SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN), sd, SdCmdEntry, test sdio driver);

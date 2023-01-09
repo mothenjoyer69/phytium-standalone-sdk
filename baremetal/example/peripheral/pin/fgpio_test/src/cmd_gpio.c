@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: cmd_gpio.c
  * Date: 2022-08-17 15:15:33
  * LastEditTime: 2022-08-17 15:15:34
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This files is for
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -64,7 +64,7 @@ static u32 tick_level = 0;
 /*****************************************************************************/
 static int GpioCmdUsage()
 {
-	printf("usage:\r\n");
+    printf("usage:\r\n");
     printf(" pin-name: [gpio-id]-[gpio-port]-[gpio-pin], e.g. 0-0-1, CTRL 0, PORT A, PIN 1\r\n");
     printf("    gpio in-pin [gpio-id] [gpio-port] [gpio-pin]\r\n");
     printf("        -- setup gpio input pin\r\n");
@@ -106,9 +106,9 @@ static int GpioStartTick(u32 tick_rate)
 
     FGpioOpsSetupPin(output_pin_index, &output_pin);
     GenericTimerSetupSystick(tick_rate, GpioTickIntrHandler, SYS_TICKINTR_PRIORITY);
-    printf("start up, tick rate: %u, generic timer freq: %lu....\r\n", 
-            tick_rate, 
-            GenericTimerFrequecy());
+    printf("start up, tick rate: %u, generic timer freq: %lu....\r\n",
+           tick_rate,
+           GenericTimerFrequecy());
 
     return 0;
 }
@@ -133,7 +133,7 @@ static int GpioCmdEntry(int argc, char *argv[])
         if (argc < 5)
         {
             GpioCmdUsage();
-            return -1;            
+            return -1;
         }
 
         ctrl_id = simple_strtoul(argv[2], NULL, 10);
@@ -148,7 +148,7 @@ static int GpioCmdEntry(int argc, char *argv[])
         if (argc < 5)
         {
             GpioCmdUsage();
-            return -1;            
+            return -1;
         }
 
         ctrl_id = simple_strtoul(argv[2], NULL, 10);
@@ -175,15 +175,15 @@ static int GpioCmdEntry(int argc, char *argv[])
         else
         {
             printf(" ==> Set GPIO-%d-%c-%d to %s\r\n",
-                    FGPIO_OPS_PIN_CTRL_ID(output_pin_index), 
-                    (FGPIO_OPS_PIN_PORT_A == FGPIO_OPS_PIN_PORT_ID(output_pin_index)) ? 'a' : 'b', 
-                    FGPIO_OPS_PIN_ID(output_pin_index), 
-                    (set_level == FGPIO_PIN_LOW) ? "low" : "high");
+                   FGPIO_OPS_PIN_CTRL_ID(output_pin_index),
+                   (FGPIO_OPS_PIN_PORT_A == FGPIO_OPS_PIN_PORT_ID(output_pin_index)) ? 'a' : 'b',
+                   FGPIO_OPS_PIN_ID(output_pin_index),
+                   (set_level == FGPIO_PIN_LOW) ? "low" : "high");
             printf(" <== Get GPIO-%d-%c-%d as %s\r\n",
-                    FGPIO_OPS_PIN_CTRL_ID(input_pin_index), 
-                    (FGPIO_OPS_PIN_PORT_A == FGPIO_OPS_PIN_PORT_ID(input_pin_index)) ? 'a' : 'b', 
-                    FGPIO_OPS_PIN_ID(input_pin_index), 
-                    (get_level == FGPIO_PIN_LOW) ? "low" : "high");
+                   FGPIO_OPS_PIN_CTRL_ID(input_pin_index),
+                   (FGPIO_OPS_PIN_PORT_A == FGPIO_OPS_PIN_PORT_ID(input_pin_index)) ? 'a' : 'b',
+                   FGPIO_OPS_PIN_ID(input_pin_index),
+                   (get_level == FGPIO_PIN_LOW) ? "low" : "high");
         }
     }
     else if (!strcmp(argv[1], "tick"))
@@ -191,7 +191,7 @@ static int GpioCmdEntry(int argc, char *argv[])
         if (argc < 6)
         {
             GpioCmdUsage();
-            return -1;            
+            return -1;
         }
 
         ctrl_id = simple_strtoul(argv[2], NULL, 10);

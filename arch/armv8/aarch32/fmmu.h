@@ -1,29 +1,34 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: fmmu.h
  * Date: 2022-02-10 14:53:41
  * LastEditTime: 2022-02-17 17:30:29
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This files is for
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
 
 
-#ifndef BSP_ARCH_AARCH32_MMU_H
-#define BSP_ARCH_AARCH32_MMU_H
+#ifndef ARCH_AARCH32_MMU_H
+#define ARCH_AARCH32_MMU_H
+
+#ifdef __cplusplus
+extern "C"
+{
+#endif
 
 #include "ftypes.h"
 
@@ -34,14 +39,14 @@
 
 #define MT_XN (1 << 4)                    /* eXecute Never */
 #define MT_NS (1 << 19)
-#define MT_NG (1 << 17)                       
+#define MT_NG (1 << 17)
 
 #define AP_0_1_00   (0<<10)
 #define AP_0_1_01   (1<<10)
 #define AP_0_1_10   (2<<10)
-#define AP_0_1_11   (3<<10)  
+#define AP_0_1_11   (3<<10)
 #define AP_2_0      (0<<15)
-#define AP_2_1      (1<<15)  
+#define AP_2_1      (1<<15)
 
 /* only SCTRL.AFE == 0 */
 #define MT_P_NA_U_NA   (AP_0_1_00 | AP_2_0)   /* PL1 access=NA, user=NA */
@@ -102,5 +107,9 @@ struct mem_desc
 
 
 void FSetTlbAttributes(uintptr addr, fsize_t size, u32 attrib);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

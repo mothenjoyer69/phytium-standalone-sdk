@@ -1,24 +1,26 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: fgpio_ops_test.c
  * Date: 2022-08-17 15:18:27
  * LastEditTime: 2022-08-17 15:18:27
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This files is for providing functions to file cmd_fgpio_sw_pwm.c
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0.0 liqiaozhong 2022.10.15 created this file and added new functions including pin initialization 
+ *                              functions and pwm operation functions etc
  */
 /***************************** Include Files *********************************/
 #include <string.h>
@@ -62,62 +64,62 @@ static FGpioOps gpio[FGPIO_NUM];
  */
 static int FGpioPwmSetPinMux(u32 pin_index, boolean enabled, FPinPull pull)
 {
-	int ret = FGPIO_SW_PWM_OK;
-	u32 ctrl_id = FGPIO_OPS_PIN_CTRL_ID(pin_index);
+    int ret = FGPIO_SW_PWM_OK;
+    u32 ctrl_id = FGPIO_OPS_PIN_CTRL_ID(pin_index);
     u32 port_id = FGPIO_OPS_PIN_PORT_ID(pin_index);
     u32 pin_id = FGPIO_OPS_PIN_ID(pin_index);
 
-	/* unsupported pin will return*/
-	if (FGPIO_ID_0 == ctrl_id)
-	{
-		if (FGPIO_PORT_A == port_id)
-		{
-			switch (pin_id)
-			{
-				case FGPIO_PIN_0:
-					FPinSetFunc(FIOCTRL_CRU_CLK_OBV_PAD, enabled ? FPIN_FUNC1 : FPIN_FUNC0); /* gpio0_porta_0 */
-					FPinSetPull(FIOCTRL_CRU_CLK_OBV_PAD, pull);
-					break;
-				default:
-					ret = FGPIO_SW_PWM_PIN_NOT_SUPPORT;
-					break;
-			}
-		}
-		else if (FGPIO_PORT_B == port_id)
-		{
-			ret = FGPIO_SW_PWM_PIN_NOT_SUPPORT;
-		}
-	}
-	else if (FGPIO1_ID == ctrl_id)
-	{
-		if (FGPIO_PORT_A == port_id)
-		{
-			switch (pin_id)
-			{
-			case FGPIO_PIN_5:
-				FPinSetFunc(FIOCTRL_SPI0_CSN0_PAD, enabled ? FPIN_FUNC1 : FPIN_FUNC0); /* gpio1_porta_5 */
-				FPinSetPull(FIOCTRL_SPI0_CSN0_PAD, pull);
-				break;
-			case FGPIO_PIN_6:
-				FPinSetFunc(FIOCTRL_SPI0_SCK_PAD, enabled ? FPIN_FUNC1 : FPIN_FUNC0);  /* gpio1_porta_6 */
-				FPinSetPull(FIOCTRL_SPI0_SCK_PAD, pull);
-				break;
-			case FGPIO_PIN_7:
-				FPinSetFunc(FIOCTRL_SPI0_SO_PAD, enabled ? FPIN_FUNC1: FPIN_FUNC0);   /* gpio1_porta_7 */
-				FPinSetPull(FIOCTRL_SPI0_SO_PAD, pull);
-				break;
-			default:
-				ret = FGPIO_SW_PWM_PIN_NOT_SUPPORT;
-				break;
-			}
-		}
-		else if (FGPIO_PORT_B == port_id)
-		{
-			ret = FGPIO_SW_PWM_PIN_NOT_SUPPORT;
-		}
-	}
+    /* unsupported pin will return*/
+    if (FGPIO_ID_0 == ctrl_id)
+    {
+        if (FGPIO_PORT_A == port_id)
+        {
+            switch (pin_id)
+            {
+                case FGPIO_PIN_0:
+                    FPinSetFunc(FIOCTRL_CRU_CLK_OBV_PAD, enabled ? FPIN_FUNC1 : FPIN_FUNC0); /* gpio0_porta_0 */
+                    FPinSetPull(FIOCTRL_CRU_CLK_OBV_PAD, pull);
+                    break;
+                default:
+                    ret = FGPIO_SW_PWM_PIN_NOT_SUPPORT;
+                    break;
+            }
+        }
+        else if (FGPIO_PORT_B == port_id)
+        {
+            ret = FGPIO_SW_PWM_PIN_NOT_SUPPORT;
+        }
+    }
+    else if (FGPIO1_ID == ctrl_id)
+    {
+        if (FGPIO_PORT_A == port_id)
+        {
+            switch (pin_id)
+            {
+                case FGPIO_PIN_5:
+                    FPinSetFunc(FIOCTRL_SPI0_CSN0_PAD, enabled ? FPIN_FUNC1 : FPIN_FUNC0); /* gpio1_porta_5 */
+                    FPinSetPull(FIOCTRL_SPI0_CSN0_PAD, pull);
+                    break;
+                case FGPIO_PIN_6:
+                    FPinSetFunc(FIOCTRL_SPI0_SCK_PAD, enabled ? FPIN_FUNC1 : FPIN_FUNC0);  /* gpio1_porta_6 */
+                    FPinSetPull(FIOCTRL_SPI0_SCK_PAD, pull);
+                    break;
+                case FGPIO_PIN_7:
+                    FPinSetFunc(FIOCTRL_SPI0_SO_PAD, enabled ? FPIN_FUNC1 : FPIN_FUNC0);  /* gpio1_porta_7 */
+                    FPinSetPull(FIOCTRL_SPI0_SO_PAD, pull);
+                    break;
+                default:
+                    ret = FGPIO_SW_PWM_PIN_NOT_SUPPORT;
+                    break;
+            }
+        }
+        else if (FGPIO_PORT_B == port_id)
+        {
+            ret = FGPIO_SW_PWM_PIN_NOT_SUPPORT;
+        }
+    }
 
-	return ret;
+    return ret;
 }
 #endif
 
@@ -140,13 +142,13 @@ int FGpioOpsSetupPin(u32 pin_index, FGpioOpsPinConfig *config)
     FGpioPin *pin_instance = &gpio[ctrl_id].pins[port_id][pin_id];
 
     if (ctrl_id >= FGPIO_NUM)
-	{
-		return FGPIO_SW_PWM_INVALID_INPUT;
-	}
+    {
+        return FGPIO_SW_PWM_INVALID_INPUT;
+    }
     if (FALSE == gpio[ctrl_id].init_ok) /* init ctrl if needed */
-	{
-		FGpioConfig input_cfg = *FGpioLookupConfig(ctrl_id);
-	    memset(instance, 0, sizeof(*instance));
+    {
+        FGpioConfig input_cfg = *FGpioLookupConfig(ctrl_id);
+        memset(instance, 0, sizeof(*instance));
 
         err = FGpioCfgInitialize(instance, &input_cfg);
         if (FGPIO_SUCCESS != err)
@@ -155,17 +157,17 @@ int FGpioOpsSetupPin(u32 pin_index, FGpioOpsPinConfig *config)
         }
 
         gpio[ctrl_id].init_ok = TRUE;
-	}
-    
+    }
+
     /* setup pin mux */
-    #if defined(CONFIG_TARGET_F2000_4) || defined(CONFIG_TARGET_D2000)
-        FGpioPwmSetPinMux(pin_index, TRUE, FPIN_PULL_NONE);/* 用于FT2000/4和D2000平台的GPIO复用 */
-    #elif defined(CONFIG_TARGET_E2000)
-        FIOPadSetGpioMux(ctrl_id, pin_id); /* 用于E2000平台的GPIO复用 */
-    #else
-        #error "Invalid target board !!!"
-    #endif
-    
+#if defined(CONFIG_TARGET_F2000_4) || defined(CONFIG_TARGET_D2000)
+    FGpioPwmSetPinMux(pin_index, TRUE, FPIN_PULL_NONE);/* 用于FT2000/4和D2000平台的GPIO复用 */
+#elif defined(CONFIG_TARGET_E2000)
+    FIOPadSetGpioMux(ctrl_id, pin_id); /* 用于E2000平台的GPIO复用 */
+#else
+#error "Invalid target board !!!"
+#endif
+
     if (FT_COMPONENT_IS_READY == pin_instance->is_ready)
     {
         FGpioPinDeInitialize(pin_instance);
@@ -176,12 +178,12 @@ int FGpioOpsSetupPin(u32 pin_index, FGpioOpsPinConfig *config)
     gpio_pin_id.pin = pin_id;
     err = FGpioPinInitialize(instance, pin_instance, gpio_pin_id);
     if (FGPIO_SUCCESS != err)
-	{
-		FGPIO_SW_PWM_ERROR("init pin %d-%d failed, err: 0x%x", 
-					port_id, pin_id, 
-					err);
-		return FGPIO_SW_PWM_INIT_FAILED;
-	}
+    {
+        FGPIO_SW_PWM_ERROR("init pin %d-%d failed, err: 0x%x",
+                           port_id, pin_id,
+                           err);
+        return FGPIO_SW_PWM_INIT_FAILED;
+    }
 
     FGpioSetDirection(pin_instance, config->direction);
     return FGPIO_SW_PWM_OK;
@@ -202,16 +204,16 @@ static int GpioOpsSetPinVal(u32 pin_index, u32 level)
     FGpio *instance = &gpio[ctrl_id].ctrl;
     FGpioPin *pin_instance = &gpio[ctrl_id].pins[port_id][pin_id];
 
-	if (FGPIO_OPS_LEVEL_HIGH == level)
-	{
-		(void)FGpioSetOutputValue(pin_instance, FGPIO_PIN_HIGH);
-	}
-	else
-	{
-		(void)FGpioSetOutputValue(pin_instance, FGPIO_PIN_LOW);
-	}
+    if (FGPIO_OPS_LEVEL_HIGH == level)
+    {
+        (void)FGpioSetOutputValue(pin_instance, FGPIO_PIN_HIGH);
+    }
+    else
+    {
+        (void)FGpioSetOutputValue(pin_instance, FGPIO_PIN_LOW);
+    }
 
-    return FGPIO_SW_PWM_OK;    
+    return FGPIO_SW_PWM_OK;
 }
 
 /**
@@ -251,8 +253,8 @@ static void PwmStart(FSoftPwm *const pwm)
 
     pwm->is_running = TRUE;
     FGPIO_SW_PWM_DEBUG("Start PWM with duty:%d count:%d!!!\r\n",
-            pwm->duty,
-            pwm->count);
+                       pwm->duty,
+                       pwm->count);
 
 }
 
@@ -269,7 +271,9 @@ int FSoftPwmSetup(FSoftPwm *const pwm, u32 pin_index, u32 range)
     FASSERT(pwm);
 
     if (range == 0)
+    {
         return FGPIO_SW_PWM_INVALID_INPUT;
+    }
 
     pwm->pin_index = pin_index; /* pin to output PWM */
     pwm->range = range; /* 表示每隔多少次系统tick，输出一个波形 */
@@ -308,7 +312,7 @@ void FPwmSetDuty(FSoftPwm *const pwm, u32 duty)
 {
     FASSERT(pwm);
     FASSERT(duty <= pwm->range);
-    
+
     pwm->duty = duty;
     FGPIO_SW_PWM_DEBUG("Set PWM duty as %f!!! \r\n", duty);
 }
@@ -326,11 +330,11 @@ void FPwmTickInterruptHandler(FSoftPwm *const pwm)
     {
         FGpioPinVal new_level = FGPIO_PIN_LOW;
         if (pwm->duty > 0)
-        { 
+        {
             if (pwm->duty < pwm->range)/*duty means PWM duty ratio*/
             {
                 /* toggle level if over-pass PWM range */
-                new_level = (pwm->count <= pwm->duty) ? FGPIO_PIN_HIGH: FGPIO_PIN_LOW;
+                new_level = (pwm->count <= pwm->duty) ? FGPIO_PIN_HIGH : FGPIO_PIN_LOW;
             }
             else
             {
@@ -357,14 +361,14 @@ void FPwmTickInterruptHandler(FSoftPwm *const pwm)
  */
 int FGpioPwmDeinit(u32 pin_index)
 {
-    u32 ctrl_id = FGPIO_OPS_PIN_CTRL_ID(pin_index);   
+    u32 ctrl_id = FGPIO_OPS_PIN_CTRL_ID(pin_index);
     FGpio *instance = &gpio[ctrl_id].ctrl;
-	if (ctrl_id >= FGPIO_NUM)
-	{
-		return FGPIO_SW_PWM_INVALID_INPUT;
-	}
+    if (ctrl_id >= FGPIO_NUM)
+    {
+        return FGPIO_SW_PWM_INVALID_INPUT;
+    }
 
-	FGpioDeInitialize(instance);
-	gpio[ctrl_id].init_ok = FALSE;
-	return FGPIO_SW_PWM_OK;
+    FGpioDeInitialize(instance);
+    gpio[ctrl_id].init_ok = FALSE;
+    return FGPIO_SW_PWM_OK;
 }

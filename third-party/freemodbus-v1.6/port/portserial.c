@@ -74,7 +74,7 @@ void vMBPortSerialEnable( BOOL RxEnable, BOOL TxEnable )
         FPl011SetInterruptMask(&serial, (intr_temp & (~FPL011IMSC_RXIM)));
     }
     intr_temp = FPl011GetInterruptMask(&serial);
-    MODBUS_DEBUG_I("intr:0x%x\r\n",intr_temp);
+    MODBUS_DEBUG_I("Intr:0x%x.",intr_temp);
 }
 
 BOOL xMBPortSerialInit( UCHAR ucPORT, ULONG ulBaudRate, UCHAR ucDataBits, eMBParity eParity )
@@ -85,7 +85,7 @@ BOOL xMBPortSerialInit( UCHAR ucPORT, ULONG ulBaudRate, UCHAR ucDataBits, eMBPar
     config_p = FPl011LookupConfig(ucPORT);
     if (NULL == config_p)
     {
-        MODBUS_DEBUG_E("Lookup ID is error ");
+        MODBUS_DEBUG_E("Lookup ID is error.");
         return ERR_GENERAL;
     }
     memcpy(&config_value,config_p,sizeof(FPl011Config)) ;
@@ -97,7 +97,7 @@ BOOL xMBPortSerialInit( UCHAR ucPORT, ULONG ulBaudRate, UCHAR ucDataBits, eMBPar
     ret = FPl011CfgInitialize(&serial, &config_value);
     if(ret != FT_SUCCESS)
     {
-        MODBUS_DEBUG_E("Uart FPl011CfgInitialize initialize is error ");
+        MODBUS_DEBUG_E("Uart FPl011CfgInitialize is error.");
         return ERR_GENERAL;
     }
 
@@ -137,12 +137,11 @@ BOOL xMBPortSerialInit( UCHAR ucPORT, ULONG ulBaudRate, UCHAR ucDataBits, eMBPar
 
     u32 cpu_id;
     GetCpuId(&cpu_id);
-    MODBUS_DEBUG_I("cpu_id is cpu_id %d \r\n",cpu_id);
     InterruptSetTargetCpus(serial.config.irq_num, cpu_id);
 
     InterruptInstall(serial.config.irq_num, (IrqHandler)FUartISR, &serial, "modbus");
     InterruptUmask(serial.config.irq_num);
-    MODBUS_DEBUG_I("Init OK.\r\n");
+    MODBUS_DEBUG_I("Init OK.");
     return TRUE;
 }
 
@@ -170,7 +169,7 @@ BOOL xMBPortSerialPutByte( CHAR ucByte )
      * by the protocol stack if pFModBusFrameCBTransmitterEmpty( ) has been
      * called. */
     FASSERT(serial.is_ready == FT_COMPONENT_IS_READY);
-    MODBUS_DEBUG_I("send:0x%x.\r\n", ucByte);
+    MODBUS_DEBUG_I("Send ucByte:0x%x.", ucByte);
     if(!FUART_ISTRANSMITFULL(serial.config.base_address))
     {
         FUART_WRITEREG32(serial.config.base_address, FPL011DR_OFFSET, ucByte);
@@ -183,7 +182,6 @@ BOOL xMBPortSerialGetByte( CHAR * pucByte )
     /* Return the byte in the UARTs receive buffer. This function is called
      * by the protocol stack after pFModBusFrameCBByteReceived( ) has been called.
      */
-    /**pucByte = FPl011BlockReceive(&serial);*/ 
     *pucByte = rx_data;
     return TRUE;
 }
@@ -199,18 +197,14 @@ void FUartISR(s32 vector, void *param)
     reg_value = FUART_READREG32(uart_p->config.base_address, FPL011IMSC_OFFSET);
     reg_value &= FUART_READREG32(uart_p->config.base_address, FPL011MIS_OFFSET);
 
-    MODBUS_DEBUG_I("*uart intr reg:0x%x.*\r\n",reg_value);
+    MODBUS_DEBUG_I("Uart intr reg:0x%x.",reg_value);
     if ((reg_value & ((u32)FPL011MIS_RXMIS)) != (u32)0)
     {
         /* Received data interrupt */
-        /* 先获取数据 */
         while( FUART_RECEIVEDATAEMPTY(uart_p->config.base_address) == 0 )
         {
-            /* code */
             rx_data = FUART_READREG32(uart_p->config.base_address, FPL011DR_OFFSET);
             pxMBFrameCBByteReceived();
         }
     }
-    /* Clear the interrupt status. */
-    /*FUART_WRITEREG32(uart_p->config.base_address, FPL011ICR_OFFSET,reg_value);*/           
 }

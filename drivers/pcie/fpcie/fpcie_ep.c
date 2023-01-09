@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: fpcie_ep.c
  * Date: 2022-02-10 14:55:11
  * LastEditTime: 2022-02-18 08:57:59
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This files is for
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -49,8 +49,6 @@
 
 /************************** Function Prototypes ******************************/
 
-
-
 int FPcieEpSetBar(FPcie *instance_p, u32 peu_num, u32 bar_num, u64 bar_mem_addr, u64 bar_mem_size, int flags)
 {
     u32 addr0, addr1, reg, cfg, b, aperture, ctrl;
@@ -62,9 +60,9 @@ int FPcieEpSetBar(FPcie *instance_p, u32 peu_num, u32 bar_num, u64 bar_mem_addr,
     /* BAR size is 2^(aperture + 7) */
     sz = max(bar_mem_size, (u64)FPCIE_EP_MIN_APERTURE);
     /*
-	 * roundup_pow_of_two() returns an unsigned long, which is not suited
-	 * for 64bit values.
-	 */
+     * roundup_pow_of_two() returns an unsigned long, which is not suited
+     * for 64bit values.
+     */
 
     sz = 1ULL << fls(sz - 1);
     aperture = log2(sz) - 7; /* 128B -> 0, 256B -> 1, 512B -> 2, ... */
@@ -79,19 +77,31 @@ int FPcieEpSetBar(FPcie *instance_p, u32 peu_num, u32 bar_num, u64 bar_mem_addr,
         boolean is_64bits = sz > SZ_2G;
 
         if (is_64bits && (bar_num & 1))
+        {
             return FPCIE_ERR_INVALID_PARAM;
+        }
 
         if (is_64bits && !(flags & FPCIE_BASE_ADDRESS_MEM_TYPE_64))
+        {
             flags |= FPCIE_BASE_ADDRESS_MEM_TYPE_64;
+        }
 
         if (is_64bits && is_prefetch)
+        {
             ctrl = FPCIE_LM_BAR_CFG_CTRL_PREFETCH_MEM_64BITS;
+        }
         else if (is_prefetch)
+        {
             ctrl = FPCIE_LM_BAR_CFG_CTRL_PREFETCH_MEM_32BITS;
+        }
         else if (is_64bits)
+        {
             ctrl = FPCIE_LM_BAR_CFG_CTRL_MEM_64BITS;
+        }
         else
+        {
             ctrl = FPCIE_LM_BAR_CFG_CTRL_MEM_32BITS;
+        }
     }
 
     addr0 = LOWER_32_BITS(bar_mem_addr);

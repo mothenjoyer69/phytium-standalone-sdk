@@ -1,3 +1,27 @@
+/*
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
+ * All Rights Reserved.
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details.
+ *
+ *
+ * FilePath: diskio_sdmmc.c
+ * Date: 2022-07-21 13:21:43
+ * LastEditTime: 2022-07-21 13:21:44
+ * Description:  This files is for
+ *
+ * Modify History:
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu  2022-12-3   init commit
+ */
+
 /*-----------------------------------------------------------------------*/
 /* Low level disk I/O module skeleton for FatFs     (C)ChaN, 2016        */
 /*-----------------------------------------------------------------------*/
@@ -274,7 +298,7 @@ void ff_diskio_register_fsdio_tf(BYTE pdrv)
     sd_config->flags = SDMMC_HOST_WORK_MODE_DMA | SDMMC_HOST_WORK_MODE_IRQ | SDMMC_HOST_REMOVABLE_CARD;
     ff_diskio_register(pdrv, &sdio_disk_drv);
 
-    FF_INFO("create tf disk as driver-%d", disk->pdrv);
+    FF_INFO("Create tf disk as driver-%d", disk->pdrv);
 }
 
 #endif
@@ -298,7 +322,7 @@ void ff_diskio_register_fsdio_emmc(BYTE pdrv)
     emmc_config->flags = SDMMC_HOST_WORK_MODE_DMA | SDMMC_HOST_WORK_MODE_IRQ;
     ff_diskio_register(pdrv, &sdio_disk_drv);
 
-    FF_INFO("create emmc disk as driver-%d", disk->pdrv);
+    FF_INFO("Create emmc disk as driver-%d", disk->pdrv);
 }
 
 #endif
@@ -322,7 +346,7 @@ void ff_diskio_register_fsdmmc_tf(BYTE pdrv)
     tf_config->flags = SDMMC_HOST_WORK_MODE_DMA | SDMMC_HOST_WORK_MODE_IRQ | SDMMC_HOST_REMOVABLE_CARD;
     ff_diskio_register(pdrv, &sdio_disk_drv);
 
-    FF_INFO("create tf card as driver-%d", disk->pdrv);    
+    FF_INFO("Create tf card as driver-%d", disk->pdrv);    
 }
 
 #endif

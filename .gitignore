@@ -2,7 +2,6 @@
 *.d
 *.uimg
 *.img
-
 # Object files
 *.o
 *.ko
@@ -13,7 +12,6 @@
 *.ilk
 *.map
 *.exp
-
 # Precompiled Headers
 *.gch
 *.pch
@@ -21,6 +19,8 @@
 # Libraries
 *.lib
 *.a
+!fdcdp_standalone_a32.a
+!fdcdp_standalone_a64.a
 *.la
 *.lo
 

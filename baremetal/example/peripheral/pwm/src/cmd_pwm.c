@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: cmd_pwm.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-17 17:48:42
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This files is for
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -31,31 +31,31 @@
 
 static void FPwmCmdUsage(void)
 {
-	printf("usage:\r\n");
-	printf("    pwm probe [id]\r\n");
-    printf("        -- probe and init pwm 'id'\r\n");
-    printf("        -- default id=0\r\n");
+    printf("Usage:\r\n");
+    printf("    pwm probe [id]\r\n");
+    printf("        -- Probe and init pwm 'id'\r\n");
+    printf("        -- Default id=0\r\n");
     printf("    pwm config [div] [period] [pulse]\r\n");
-    printf("        -- set pwm 'div', 'period' and 'pulse'\r\n");
-    printf("        -- default div=500, period=10000, pulse=2000\r\n");
+    printf("        -- Set pwm 'div', 'period' and 'pulse'\r\n");
+    printf("        -- Default div=500, period=10000, pulse=2000\r\n");
     printf("    pwm pulse [channel] [pulse]\r\n");
-    printf("        -- set pwm 'channel' 'pulse'\r\n");
-    printf("        -- default channel=0, pulse=2000\r\n");
+    printf("        -- Set pwm 'channel' 'pulse'\r\n");
+    printf("        -- Default channel=0, pulse=2000\r\n");
     printf("    pwm start [channel]\r\n");
-    printf("        -- start pwm [channel]\r\n");
+    printf("        -- Start pwm [channel]\r\n");
     printf("    pwm stop [channel]\r\n");
-    printf("        -- stop pwm [channel]\r\n");
+    printf("        -- Stop pwm [channel]\r\n");
     printf("    pwm debug\r\n");
-    printf("        -- view pwm information\r\n");
+    printf("        -- View pwm information\r\n");
     printf("    pwm intr-init [channel]\r\n");
-    printf("        -- init pwm 'channel' intr\r\n");
+    printf("        -- Init pwm 'channel' intr\r\n");
     printf("    pwm intr-deinit [channel]\r\n");
-    printf("        -- deinit pwm 'channel' intr\r\n");
+    printf("        -- Deinit pwm 'channel' intr\r\n");
     printf("    pwm deinit\r\n");
-    printf("        -- deinit pwm\r\n");
+    printf("        -- Deinit pwm\r\n");
     printf("    pwm auto [id]\r\n");
-    printf("        -- automatic test pwm 'id'\r\n");
-    printf("        -- default id=0\r\n");
+    printf("        -- Automatic test pwm 'id'\r\n");
+    printf("        -- Default id=0\r\n");
 }
 
 static int FPwmCmdEntry(int argc, char *argv[])
@@ -68,16 +68,16 @@ static int FPwmCmdEntry(int argc, char *argv[])
     u32 channel = 0;
 
     if (argc < 2)
-	{
-		FPwmCmdUsage();
+    {
+        FPwmCmdUsage();
         return -1;
-	} 
+    }
 
     if (!strcmp(argv[1], "probe"))
     {
         if (argc >= 3)
         {
-            pwm_id = (u32)simple_strtoul(argv[2], NULL, 10);            
+            pwm_id = (u32)simple_strtoul(argv[2], NULL, 10);
         }
         else
         {
@@ -108,7 +108,7 @@ static int FPwmCmdEntry(int argc, char *argv[])
         if (argc >= 4)
         {
             channel = (u32)simple_strtoul(argv[2], NULL, 10);
-            duty = (u16)simple_strtoul(argv[3], NULL, 10);   
+            duty = (u16)simple_strtoul(argv[3], NULL, 10);
         }
         else
         {
@@ -177,7 +177,7 @@ static int FPwmCmdEntry(int argc, char *argv[])
     {
         if (argc >= 3)
         {
-            pwm_id = (u32)simple_strtoul(argv[2], NULL, 10);            
+            pwm_id = (u32)simple_strtoul(argv[2], NULL, 10);
         }
         else
         {
@@ -198,6 +198,6 @@ SHELL_EXPORT_EXIT_MSG(pwm) =
     {FPWM_ERR_TIMEOUT, "pwm operations wait timeout"},
     {FPWM_ERR_NOT_SUPPORT, "pwm not support operation"},
     {FPWM_ERR_CMD_FAILED, "pwm operations fail"}
-    
+
 };
 SHELL_EXPORT_CMD_MSG(SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN), pwm, FPwmCmdEntry, test pwm);

@@ -142,7 +142,6 @@
 #define CONFIG_SFUD_QSPI_READ_MODE_QUAD_READ
 /* end of SFUD Configuration */
 #define CONFIG_USE_BACKTRACE
-/* CONFIG_USE_FATFS is not set */
 /* CONFIG_USE_FATFS_0_1_4 is not set */
 #define CONFIG_USE_TLSF
 #define CONFIG_USE_SPIFFS

@@ -6,8 +6,8 @@
 
 # export BSP from local folder
 # cd ../ && git add . && git commit -m 'update'&& cd tools
-# ./export_rtt_bsp.py -i=https://gitlab.phytium.com.cn/zhugengyu/phytium-standalone-sdk.git -b=rtt_1025  
-#                     -o=/mnt/d/proj/rt-thread-e2000/rt-thread/bsp/phytium/libraries/standalone
+# ./export_rtt_bsp.py -i=https://gitlab.phytium.com.cn/liqiaozhong1404/phytium-standalone-sdk.git -b=work_221229  
+#                     -o=/mnt/d/Phytium_work/rt_thead/rt-thread_add_drivers/bsp/phytium/libraries/standalone
 # ./export_rtt_bsp.py -i=../ 
 #                     -o=/mnt/d/proj/rt-thread-e2000/rt-thread/bsp/phytium/libraries/standalone
 
@@ -73,14 +73,18 @@ append_sparse_path(r'arch/armv8/aarch32/fgeneric_timer.*')
 append_sparse_path(r'arch/armv8/aarch32/fpsci.*')
 append_sparse_path(r'arch/armv8/aarch32/faarch32.h')
 append_sparse_path(r'arch/armv8/aarch32/fsmc.h')
+append_sparse_path(r'arch/armv8/aarch32/fmmu.h')
 
 # aarch64
 append_sparse_path(r'arch/armv8/aarch64/farm_smccc.h')
 append_sparse_path(r'arch/armv8/aarch64/fpsci.*')
 append_sparse_path(r'arch/armv8/aarch64/gcc/fsmccc_call.S')
+append_sparse_path(r'arch/armv8/aarch64/fmmu.h')
 
 # board
 append_sparse_path(r'board/e2000/*')
+append_sparse_path(r'board/d2000/*')
+append_sparse_path(r'board/ft2004/*')
 append_sparse_path(r'board/Kconfig')
 append_sparse_path(r'board/common/*')
 remove_sparse_path(r'board/*/fparameters.c') 

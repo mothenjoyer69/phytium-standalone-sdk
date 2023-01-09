@@ -1,3 +1,27 @@
+/*
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
+ * All Rights Reserved.
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details.
+ *
+ *
+ * FilePath: diskio.c
+ * Date: 2022-07-21 13:21:43
+ * LastEditTime: 2022-07-21 13:21:44
+ * Description:  This files is for
+ *
+ * Modify History:
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu  2022-12-3   init commit
+ */
+
 /*-----------------------------------------------------------------------*/
 /* Low level disk I/O module SKELETON for FatFs     (C)ChaN, 2019        */
 /*-----------------------------------------------------------------------*/
@@ -88,6 +112,20 @@ int ff_diskio_get_available_volume(const TCHAR *mount_point, BYTE* out_pdrv)
     {
 #if FF_VOLUMES > 4
         *out_pdrv = 4;
+        ret = FF_VOL_FOUND;
+#endif        
+    }
+    else if (!strcmp(mount_point, FF_SATA_DISK_MOUNT_POINT))
+    {
+#if FF_VOLUMES > 5
+        *out_pdrv = 5;
+        ret = FF_VOL_FOUND;
+#endif        
+    }
+else if (!strcmp(mount_point, FF_SATA_PCIE_DISK_MOUNT_POINT))
+    {
+#if FF_VOLUMES > 6
+        *out_pdrv = 6;
         ret = FF_VOL_FOUND;
 #endif        
     }

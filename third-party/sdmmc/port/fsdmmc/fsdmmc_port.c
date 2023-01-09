@@ -11,7 +11,7 @@
  * See the Phytium Public License for more details. 
  *  
  * 
- * FilePath: fsdmmc_app.c
+ * FilePath: fsdmmc_port.c
  * Date: 2022-08-17 10:11:48
  * LastEditTime: 2022-08-17 10:11:48
  * Description:  This files is for 
@@ -19,6 +19,7 @@
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu  2022/12/5   init commit
  */
 /***************************** Include Files *********************************/
 #include <string.h>
@@ -94,7 +95,7 @@ static void fsdmmc_host_card_remove_cb(void *para)
     FASSERT(para);
     sdmmc_host_slot_info *slot_info = (sdmmc_host_slot_info *)para;
 
-    printf("card removed !!!\r\n");
+    FSDMMC_INFO("Card removed !!!");
 }
 
 static void fsdmmc_host_cmd_done_cb(void *para)
@@ -195,7 +196,7 @@ static size_t fsdmmc_host_get_slot_width(int slot)
 static sdmmc_err_t fsdmmc_host_set_bus_ddr_mode(int slot, bool ddr_enabled)
 {
     FASSERT(slot < FSDMMC_NUM);
-    FSDMMC_ERROR("sdmmc_host_set_bus_ddr_mode is not supported !!!");
+    FSDMMC_ERROR("fsdmmc_host_set_bus_ddr_mode is not supported !!!");
     return SDMMC_OK;
 }
 
@@ -219,14 +220,14 @@ static sdmmc_err_t fsdmmc_host_set_card_clk(int slot, uint32_t freq_khz)
 static sdmmc_err_t fsdmmc_host_io_int_enable(int slot)
 {
     FASSERT(slot < FSDMMC_NUM);
-    FSDMMC_ERROR("sdmmc_host_io_int_enable is not supported !!!");
+    FSDMMC_ERROR("fsdmmc_host_io_int_enable is not supported !!!");
     return SDMMC_OK;
 }
 
 static sdmmc_err_t fsdmmc_host_io_int_wait(int slot, tick_type_t timeout_ticks)
 {
     FASSERT(slot < FSDMMC_NUM);
-    FSDMMC_ERROR("sdmmc_host_io_int_wait is not supported !!!");
+    FSDMMC_ERROR("fsdmmc_host_io_int_wait is not supported !!!");
     return SDMMC_OK;
 }
 
@@ -274,7 +275,7 @@ static void fsdmmc_host_set_cmd_flag(const sdmmc_command_t *cmdinfo, FSdmmcCmd *
         data_p->datalen = cmdinfo->datalen;
         if (FSDMMC_BLOCK_SIZE != data_p->blksz)
         {
-            FSDMMC_WARN( "blk size is %d, data len is %d", 
+            FSDMMC_WARN( "Blk size is %d, data len is %d", 
                             data_p->blksz,
                             data_p->datalen);
         }
@@ -320,13 +321,13 @@ static sdmmc_err_t fsdmmc_host_pre_command(int slot, sdmmc_command_t *cmdinfo)
         FSDMMC_INFO("opcode = %d", cmdinfo->opcode);
         if (SD_IO_SEND_OP_COND == cmdinfo->opcode)
         {
-            FSDMMC_INFO("reject SD_IO_SEND_OP_COND for memory card");
+            FSDMMC_INFO("Reject SD_IO_SEND_OP_COND for memory card.");
             return SDMMC_FAIL; /* just return a error code to bypass */
         }
 
         if (SD_IO_RW_DIRECT == cmdinfo->opcode)
         {
-            FSDMMC_INFO("reject SD_IO_RW_DIRECT for memory card");
+            FSDMMC_INFO("Reject SD_IO_RW_DIRECT for memory card.");
             return SDMMC_ERR_TIMEOUT;            
         }        
     }
@@ -338,13 +339,13 @@ static sdmmc_err_t fsdmmc_host_pre_command(int slot, sdmmc_command_t *cmdinfo)
         {
             /* MMC_SEND_EXT_CSD = 8 need to send so check cmdinfo->data to distinguish 
                 SD_SEND_IF_COND from MMC_SEND_EXT_CSD  */
-            FSDMMC_INFO("reject SD_SEND_IF_COND for eMMC");
+            FSDMMC_INFO("Reject SD_SEND_IF_COND for eMMC.");
             return SDMMC_ERR_NOT_SUPPORTED;          
         }
 
         if (MMC_APP_CMD == cmdinfo->opcode)
         {
-            FSDMMC_INFO("reject MMC_APP_CMD for eMMC");
+            FSDMMC_INFO("Reject MMC_APP_CMD for eMMC.");
             return SDMMC_ERR_TIMEOUT;
         }        
     }
@@ -411,7 +412,7 @@ static sdmmc_err_t fsdmmc_host_do_transaction_irq(int slot, sdmmc_command_t *cmd
 
     if (FSDMMC_SUCCESS != FSdmmcInterruptTransfer(ctrl_p, &slot_info->cmd_data))
     {
-        FSDMMC_ERROR("sdmmc transfer data/cmd failed");
+        FSDMMC_ERROR("Sdmmc transfer data/cmd failed.");
         ret = SDMMC_FAIL;
         goto err_ret;
     }
@@ -426,7 +427,7 @@ static sdmmc_err_t fsdmmc_host_do_transaction_irq(int slot, sdmmc_command_t *cmd
     /* wait cmd timeout */
     if (loop >= timeout)
     {
-        FSDMMC_ERROR("sdmmc transfer cmd timeout");
+        FSDMMC_ERROR("Sdmmc transfer cmd timeout.");
         ret = SDMMC_ERR_TIMEOUT;
         goto err_ret;
     }
@@ -434,13 +435,13 @@ static sdmmc_err_t fsdmmc_host_do_transaction_irq(int slot, sdmmc_command_t *cmd
     /* cmd transfer end with error */
     if (TRUE == slot_info->cmd_error)
     {
-        FSDMMC_ERROR("sdmmc transfer cmd failed");
+        FSDMMC_ERROR("Sdmmc transfer cmd failed.");
         ret = SDMMC_FAIL;
         FSdmmcSoftwareReset(base_addr, FSDMMC_TIMEOUT); 
         goto err_ret;
     }
 
-    FSDMMC_INFO( "=====CMD [%d] END: 0x%x=====", slot_info->cmd_data.cmdidx, slot_info->cmd_error); 
+    FSDMMC_INFO( "CMD [%d] END: 0x%x.", slot_info->cmd_data.cmdidx, slot_info->cmd_error); 
 
     /* wait data transfer done */
     loop = 0;
@@ -454,7 +455,7 @@ static sdmmc_err_t fsdmmc_host_do_transaction_irq(int slot, sdmmc_command_t *cmd
     /* wait data timeout */
     if (loop >= timeout)
     {
-        FSDMMC_ERROR("sdmmc transfer data timeout");
+        FSDMMC_ERROR("Sdmmc transfer data timeout.");
         ret = SDMMC_ERR_TIMEOUT;
         goto err_ret;
     }
@@ -462,7 +463,7 @@ static sdmmc_err_t fsdmmc_host_do_transaction_irq(int slot, sdmmc_command_t *cmd
     /* data transfer end with error */
     if (TRUE == slot_info->data_error)
     {
-        FSDMMC_ERROR("sdmmc transfer data failed");
+        FSDMMC_ERROR("Sdmmc transfer data failed");
         ret = SDMMC_FAIL;
         FSdmmcSoftwareReset(base_addr, FSDMMC_TIMEOUT);  
         goto err_ret;
@@ -472,7 +473,7 @@ static sdmmc_err_t fsdmmc_host_do_transaction_irq(int slot, sdmmc_command_t *cmd
 
     if (slot_info->cmd_data.flag & FSDMMC_CMD_FLAG_EXP_DATA)
     {
-        FSDMMC_INFO( "====DATA [%d] END 0x%x=====", slot_info->cmd_data.cmdidx, slot_info->data_error); 
+        FSDMMC_INFO( "DATA [%d] END 0x%x.", slot_info->cmd_data.cmdidx, slot_info->data_error); 
         FCacheDCacheInvalidateRange((uintptr)slot_info->trans_data.buf, slot_info->trans_data.datalen);
     }
 
@@ -554,7 +555,7 @@ static sdmmc_err_t fsdmmc_ctrl_init(int slot_id)
     memset(ctrl_p, 0, sizeof(*ctrl_p));
     if (FSDMMC_SUCCESS != FSdmmcCfgInitialize(ctrl_p, &ctrl_config))
     {
-        FSDMMC_ERROR("sdmmc ctrl init failed");
+        FSDMMC_ERROR("Sdmmc ctrl init failed.");
         ret = SDMMC_FAIL;
         goto err_exit;        
     }
@@ -565,7 +566,7 @@ static sdmmc_err_t fsdmmc_ctrl_init(int slot_id)
         ret = fsdmmc_host_setup_interrupt(slot_id);
         if (SDMMC_OK != ret)
         {
-            FSDMMC_ERROR("sdmmc ctrl init interrupt failed");
+            FSDMMC_ERROR("Sdmmc ctrl init interrupt failed.");
             goto err_exit;        
         }        
     }
@@ -586,7 +587,7 @@ static sdmmc_err_t fsdmmc_card_init(int slot_id)
     uintptr base_addr = ctrl_p->config.base_addr;
     if (FSDMMC_SUCCESS != FSdmmcSetCardClk(base_addr, SDMMC_FREQ_PROBING * 1000))
     {
-        FSDMMC_ERROR("sdmmc ctrl set probe clk failed");
+        FSDMMC_ERROR("Sdmmc ctrl set probe clk failed.");
         return SDMMC_FAIL;        
     }
 
@@ -595,14 +596,14 @@ static sdmmc_err_t fsdmmc_card_init(int slot_id)
     ret = sdmmc_card_init(&instance->host, card_p);
     if (SDMMC_OK != ret)
     {
-        FSDMMC_ERROR("card init failed: 0x%x", ret);
+        FSDMMC_ERROR("Card init failed: 0x%x.", ret);
         return ret;
     }
 
     /* detect card existence */
     if (FALSE == FSdmmcCheckIfCardExists(base_addr))
     {
-        FSDMMC_ERROR("card not exist");
+        FSDMMC_ERROR("Card not exist.");
         return SDMMC_FAIL;
     }
 

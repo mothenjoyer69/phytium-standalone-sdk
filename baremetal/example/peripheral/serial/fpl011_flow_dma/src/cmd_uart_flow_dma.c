@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: cmd_uart_flow_dma.c
  * Date: 2022-09-13 18:30:21
  * LastEditTime: 2022-09-13 18:30:21
- * Description:  This file is for 
- * 
- * Modify History: 
+ * Description:  This file is for
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -42,7 +42,7 @@
 
 /************************** Variable Definitions *****************************/
 
-static const u8 tx_const[]="0123456789abcdef";
+static const u8 tx_const[] = "0123456789abcdef";
 
 /************************** Function Prototypes ******************************/
 
@@ -67,10 +67,10 @@ static int FDdmaCmdEntry(int argc, char *argv[])
     int ret = 0;
 
     if (argc < 2)
-	{
-		FDdmaCmdUsage();
+    {
+        FDdmaCmdUsage();
         return -1;
-	} 
+    }
 
     if (!strcmp(argv[1], "init"))
     {
@@ -78,10 +78,10 @@ static int FDdmaCmdEntry(int argc, char *argv[])
         u32 rx_chan = 0;/*default*/
         u32 tx_chan = 1;/*default*/
         u32 uart_id = FUART2_ID;/*default,for release board.*/
-        const u8 *input=tx_const;/*default,FDDMA_MAX_TRANSFER_LEN/4*/
+        const u8 *input = tx_const; /*default,FDDMA_MAX_TRANSFER_LEN/4*/
 
-        printf("tx_const:%d\r\n",strlen(tx_const));
-        
+        printf("tx_const:%d\r\n", strlen(tx_const));
+
         if (argc >= 3)
         {
             uart_id = (u32)simple_strtoul(argv[2], NULL, 10);
@@ -90,8 +90,10 @@ static int FDdmaCmdEntry(int argc, char *argv[])
         if (argc >= 4)
         {
             mode = (u32)simple_strtoul(argv[3], NULL, 10);
-            if(mode > FPL011_FLOW_DMA_MODE_NUM)
+            if (mode > FPL011_FLOW_DMA_MODE_NUM)
+            {
                 return -1;
+            }
         }
 
         if (argc >= 5)
@@ -110,18 +112,18 @@ static int FDdmaCmdEntry(int argc, char *argv[])
         }
         printf("input:%d\r\n", strlen(input));
         ret = FDdmaFlowUartTest(uart_id, mode, tx_chan, rx_chan, input, strlen(input), strlen(input));
-        
+
         if (mode == FPl011_DMA_MODE_ONLY || mode == FPl011_DMA_MODE_ONLY)
         {
             /* code */
             FDdmaUartDeinit();
         }
     }
-    else if(!strcmp(argv[1], "send"))
+    else if (!strcmp(argv[1], "send"))
     {
         FUartHelloWorld();
     }
-    else if(!strcmp(argv[1], "deinit"))/* for */
+    else if (!strcmp(argv[1], "deinit")) /* for */
     {
         FPl011DeInitialize();
     }

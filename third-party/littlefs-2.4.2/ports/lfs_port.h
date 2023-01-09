@@ -19,18 +19,20 @@
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu  2022/4/7     init commit
  */
 #ifndef  LITTLE_FS_PORT_H
 #define  LITTLE_FS_PORT_H
+
+
+/***************************** Include Files *********************************/
+#include "ftypes.h"
+#include "lfs.h"
 
 #ifdef __cplusplus
 extern "C"
 {
 #endif
-
-/***************************** Include Files *********************************/
-#include "ftypes.h"
-#include "lfs.h"
 
 /************************** Constant Definitions *****************************/
 enum

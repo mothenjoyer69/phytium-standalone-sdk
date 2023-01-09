@@ -39,7 +39,7 @@
  */
 
 #include "lwip/opt.h"
-
+#include "strto.h"
 #if LWIP_RAW /* don't build if not configured for use in lwipopts.h */
 
 #include "ping.h"
@@ -55,9 +55,12 @@
 
 #if PING_USE_SOCKETS
 #include "lwip/sockets.h"
+#include <lwip/netdb.h>
 #include "lwip/inet.h"
 #include <string.h>
 #endif /* PING_USE_SOCKETS */
+
+#include "../src/shell.h"
 
 
 /**
@@ -203,10 +206,6 @@ ping_recv(int s)
       }
 #endif /* LWIP_IPV6 */
 
-      LWIP_DEBUGF( PING_DEBUG, ("ping: recv "));
-      ip_addr_debug_print_val(PING_DEBUG, fromaddr);
-      LWIP_DEBUGF( PING_DEBUG, (" %"U32_F" ms\n", (sys_now() - ping_time)));
-
       /* todo: support ICMP6 echo */
 #if LWIP_IPV4
       if (IP_IS_V4_VAL(fromaddr)) {
@@ -215,12 +214,19 @@ ping_recv(int s)
 
         iphdr = (struct ip_hdr *)buf;
         iecho = (struct icmp_echo_hdr *)(buf + (IPH_HL(iphdr) * 4));
-        if ((iecho->id == PING_ID) && (iecho->seqno == lwip_htons(ping_seq_num))) {
+        if ((iecho->id == PING_ID) && (iecho->seqno == lwip_htons(ping_seq_num)))
+        {
+          LWIP_DEBUGF( PING_DEBUG, ("ping: recv "));
+          ip_addr_debug_print_val(PING_DEBUG, fromaddr);
+          LWIP_DEBUGF( PING_DEBUG, (" %"U32_F" ms\n", (sys_now() - ping_time)));
+
           /* do some ping result processing */
           PING_RESULT((ICMPH_TYPE(iecho) == ICMP_ER));
           return;
-        } else {
-          LWIP_DEBUGF( PING_DEBUG, ("ping: drop\n"));
+        }
+        else
+        {
+          // LWIP_DEBUGF( PING_DEBUG, ("ping: drop\n"));
         }
       }
 #endif /* LWIP_IPV4 */
@@ -241,6 +247,7 @@ ping_thread(void *arg)
 {
   int s;
   int ret;
+  u32 times = 0,cnt = 0;
 
 #if LWIP_SO_SNDRCVTIMEO_NONSTANDARD
   int timeout = PING_RCV_TIMEO;
@@ -249,8 +256,14 @@ ping_thread(void *arg)
   timeout.tv_sec = PING_RCV_TIMEO/1000;
   timeout.tv_usec = (PING_RCV_TIMEO%1000)*1000;
 #endif
-  LWIP_UNUSED_ARG(arg);
 
+  times = *(u32*)(arg);
+  
+  if(times == 0)
+  {
+    times = 4;
+  }
+  printf("times: %d\n", times);
 #if LWIP_IPV6
   if(IP_IS_V4(ping_target) || ip6_addr_isipv4mappedipv6(ip_2_ip6(ping_target))) {
     s = lwip_socket(AF_INET6, SOCK_RAW, IP_PROTO_ICMP);
@@ -258,17 +271,22 @@ ping_thread(void *arg)
     s = lwip_socket(AF_INET6, SOCK_RAW, IP6_NEXTH_ICMP6);
   }
 #else
+  printf("start to lwip_socket \r\n");
   s = lwip_socket(AF_INET,  SOCK_RAW, IP_PROTO_ICMP);
 #endif
   if (s < 0) {
+    vTaskDelete(NULL);
     return;
   }
-
   ret = lwip_setsockopt(s, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout));
   LWIP_ASSERT("setting receive timeout failed", ret == 0);
   LWIP_UNUSED_ARG(ret);
-
-  while (1) {
+  while (1)
+  {
+    if(cnt ++ > times)
+    {
+      break;
+    }
     if (ping_send(s, ping_target) == ERR_OK) {
       LWIP_DEBUGF( PING_DEBUG, ("ping: send "));
       ip_addr_debug_print(PING_DEBUG, ping_target);
@@ -285,6 +303,9 @@ ping_thread(void *arg)
     }
     sys_msleep(PING_DELAY);
   }
+  printf("ping test is over \r\n");
+  lwip_close(s);
+  vTaskDelete(NULL);
 }
 
 #else /* PING_USE_SOCKETS */
@@ -384,21 +405,78 @@ ping_send_now(void)
 #endif /* PING_USE_SOCKETS */
 
 void
-ping_init(const ip_addr_t* ping_addr)
+ping_init(const ip_addr_t* ping_addr,u32 cnt)
 {
   ping_target = ping_addr;
-
+  sys_thread_t ret;
+  static u32 times = 0;
+  times = cnt;
 #if PING_USE_SOCKETS
-  sys_thread_new("ping_thread", ping_thread, NULL, DEFAULT_THREAD_STACKSIZE, DEFAULT_THREAD_PRIO);
+  ret = sys_thread_new("ping_thread", ping_thread, &times, DEFAULT_THREAD_STACKSIZE, DEFAULT_THREAD_PRIO);
+  printf("sys_thread_new is %p \r\n",ret);
 #else /* PING_USE_SOCKETS */
   ping_raw_init();
 #endif /* PING_USE_SOCKETS */
+
 }
 
 void
-ping_deinit()
+ping_deinit(void)
 {
+    
+}
+
+
+static ip_addr_t target_addr;
+static int ping(int argc, char *argv[])
+{
+    u32 id = 0;
+    u32 type = 0;
+    struct sockaddr_in *h = NULL;
+    struct in_addr ina;
+    char *target_name;
+    int times = 4;
+
+    if (argc == 1)
+    {
+        printf("Please input: ping <host address>\n");
+        return -1;
+    }
+    else
+    {
+      target_name = argv[1];
+    }
+
+    if(argc == 3)
+    {
+      times = (u32)simple_strtoul(argv[2], NULL, 10);
+    }
+
+    printf("%s\n", target_name);
+
+#if LWIP_IPV4
+    if (inet_aton(target_name, &target_addr) == 0)
+    {
+        printf("ping: unknown host %s\n", target_name);
+        return -1;
+    }
+#else
+    if (inet6_aton(target_name, &target_addr) == 0)
+    {
+        printf("ping: unknown host %s\n", target_name);
+        return -1;
+    }
+
+#endif
+
+    ping_init(&target_addr,times);
+
+    return 0;
 
 }
 
-#endif /* LWIP_RAW */
+
+SHELL_EXPORT_CMD(SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN), ping, ping, processing ping task);
+
+
+#endif

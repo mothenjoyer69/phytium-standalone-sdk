@@ -19,6 +19,7 @@
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu  2022/4/7     init commit
  */
 /***************************** Include Files *********************************/
 #include "fkernel.h"
@@ -59,39 +60,39 @@ int FLfsSpimInitialize(FLfs *const instance)
     FASSERT(instance);
     if (FT_COMPONENT_IS_READY == instance->lfs_ready)
     {
-        FLFS_ERROR("little-fs already inited");
+        FLFS_ERROR("Little-fs is already initialized");
         return FLFS_PORT_ALREADY_INITED;
     }
     
 	if ((TRUE == is_sfud_ready) || (NULL != flash_instance))
 	{
-        FLFS_ERROR("sfud already inited");
+        FLFS_ERROR("The Sfud is already initialized");
         return FLFS_PORT_ALREADY_INITED;		
 	}
 
 	int sfud_ret = sfud_init();
 	if (SFUD_SUCCESS != sfud_ret)
 	{
-		FLFS_ERROR("sfud init failed: %d", sfud_ret);
+		FLFS_ERROR("Sfud failed to initialize: %d", sfud_ret);
 		return FLFS_FSPIM_PORT_INIT_SFUD_FAILED;
 	}
 
 	flash_instance = sfud_get_device(flash_id);
 	if (NULL == flash_instance)
 	{
-		FLFS_ERROR("get sfud flash failed");
+		FLFS_ERROR("Failed to obtain sfud flash");
 		return FLFS_FSPIM_PORT_INIT_SFUD_FAILED;		
 	}
 
 	if (flash_instance->chip.capacity < SZ_1M)
     {
-        printf("%d KB %s is current selected device.\r\n", 
+        printf("%d KB %s is the currently selected device.\r\n", 
 			   flash_instance->chip.capacity / SZ_1K, 
 			   flash_instance->name);
     }
     else
     {
-        printf("%d MB %s is current selected device.\r\n", 
+        printf("%d MB %s is the currently selected device.\r\n", 
 			   flash_instance->chip.capacity / SZ_1M, 
 			   flash_instance->name);        
     }
@@ -134,12 +135,12 @@ const struct lfs_config *FLfsSpimGetDefaultConfig(void)
 static int FLfsSpimRead(const struct lfs_config *cfg, lfs_block_t block,
                     	lfs_off_t off, void *buffer, lfs_size_t size)
 {
-    FASSERT_MSG(off % cfg->read_size == 0, "invalid flash read offset");
-    FASSERT_MSG(size % cfg->read_size == 0, "invalid flash read size");
-    FASSERT_MSG(block < cfg->block_count, "invalid flash block index");
+    FASSERT_MSG(off % cfg->read_size == 0, "Invalid flash read offset");
+    FASSERT_MSG(size % cfg->read_size == 0, "Invalid flash read size");
+    FASSERT_MSG(block < cfg->block_count, "Invalid flash block index");
 	if ((FALSE == is_sfud_ready) || (NULL == flash_instance))
 	{
-		FLFS_ERROR("sfud not ready");
+		FLFS_ERROR("sfud is not ready");
 		return FLFS_FSPIM_PORT_SFUD_NOT_READY;
 	}
 
@@ -149,46 +150,46 @@ static int FLfsSpimRead(const struct lfs_config *cfg, lfs_block_t block,
 								(u8 *)buffer);
 	if (SFUD_SUCCESS != result)
     {
-        FLFS_ERROR("read failed: %d", result);
+        FLFS_ERROR("read failure: %d", result);
         return FLFS_PORT_IO_ERR;
     }
 
-    FLFS_DEBUG("sfud read success");
+    FLFS_DEBUG("sfud read successfully");
     return FLFS_PORT_OK;
 }
 
 static int FLfsSpimWrite(const struct lfs_config *cfg, lfs_block_t block,
                     	 lfs_off_t off, const void *buffer, lfs_size_t size)
 {
-    FASSERT_MSG(off % cfg->read_size == 0, "invalid flash write offset");
-    FASSERT_MSG(size % cfg->read_size == 0, "invalid flash write size");
-    FASSERT_MSG(block < cfg->block_count, "invalid flash block index"); 
+    FASSERT_MSG(off % cfg->read_size == 0, "Invalid flash write offset");
+    FASSERT_MSG(size % cfg->read_size == 0, "Invalid flash write size");
+    FASSERT_MSG(block < cfg->block_count, "Invalid flash block index"); 
 	if ((FALSE == is_sfud_ready) || (NULL == flash_instance))
 	{
-		FLFS_ERROR("sfud not ready");
+		FLFS_ERROR("Sfud is not ready");
 		return FLFS_FSPIM_PORT_SFUD_NOT_READY;
 	}
-
+	
 	sfud_err result = sfud_write(flash_instance, 
 								(u32)(block * cfg->block_size + off), 
 								(fsize_t)size, 
 								(const u8 *)buffer);
 	if (SFUD_SUCCESS != result)
     {
-        FLFS_ERROR("write failed: %d", result);
+        FLFS_ERROR("Write failure: %d", result);
         return FLFS_PORT_IO_ERR;
     }
 
-    FLFS_DEBUG("sfud write success");
+    FLFS_DEBUG("sfud was written successfully");
     return FLFS_PORT_OK;
 }
 
 static int FLfsSpimErase(const struct lfs_config *cfg, lfs_block_t block)
 {
-	FASSERT_MSG(block < cfg->block_count, "invalid flash block index");
+	FASSERT_MSG(block < cfg->block_count, "Invalid flash block index");
 	if ((FALSE == is_sfud_ready) || (NULL == flash_instance))
 	{
-		FLFS_ERROR("sfud not ready");
+		FLFS_ERROR("sfud is not ready yet");
 		return FLFS_FSPIM_PORT_SFUD_NOT_READY;
 	}
 
@@ -197,11 +198,11 @@ static int FLfsSpimErase(const struct lfs_config *cfg, lfs_block_t block)
 								(fsize_t)(cfg->block_size));
 	if (SFUD_SUCCESS != result)
     {
-        FLFS_ERROR("erase failed: %d", result);
+        FLFS_ERROR("Erasure failure: %d", result);
         return FLFS_PORT_IO_ERR;
     }
 
-    FLFS_DEBUG("sfud erase success");
+    FLFS_DEBUG("The sfud erasure was successful");
     return FLFS_PORT_OK;
 }
 

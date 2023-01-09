@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: sgi_test.c
  * Date: 2022-04-08 13:17:09
  * LastEditTime: 2022-04-08 13:17:10
- * Description:  This file is for 
- * 
- * Modify History: 
+ * Description:  This file is for
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -44,8 +44,8 @@
 typedef enum
 {
     FGIC_SGI_SELF_TEST = 0,
-    FGIC_SGI_OTHER_TEST,   
-    FGIC_SGI_PREEMPT_TEST, 
+    FGIC_SGI_OTHER_TEST,
+    FGIC_SGI_PREEMPT_TEST,
 } FGIC_SGI_TEST_MODE;
 
 /* share buffer */
@@ -57,43 +57,43 @@ static FGIC_SGI_TEST_MODE test_mode;
 static u32 sgi_preempt_state ; /* 0 is initialization state ,1 is FGIC_SGI_1_VECT  finish test ,2 is FGIC_SGI_2_VECT  finish test */
 static u32 sgi_self_test_flg ; /* 0 is initialization state ,1 is the state of receiving the correct feedback from FGIC SGI 0 PRIORITY  */
 
-void FSgiTestIrqHandler(s32 vector, void *param) 
+void FSgiTestIrqHandler(s32 vector, void *param)
 {
     FGIC_SGI_TEST_DEBUG_I("FSgiTestIrqHandler");
     if (test_mode == FGIC_SGI_PREEMPT_TEST)
     {
-        if(vector == FGIC_SGI_2_VECT)
+        if (vector == FGIC_SGI_2_VECT)
         {
             FGIC_SGI_TEST_DEBUG_I("GET sgi 2 irq");
             sgi_preempt_state = 2;
-            FGIC_SGI_TEST_DEBUG_I("exit sgi2");
+            FGIC_SGI_TEST_DEBUG_I("Exit sgi2");
         }
-        else if(vector == FGIC_SGI_1_VECT)
+        else if (vector == FGIC_SGI_1_VECT)
         {
             FGIC_SGI_TEST_DEBUG_I("GET sgi 1 irq");
-            InterruptCoreInterSend(FGIC_SGI_2_VECT,1<<MASTER_CORE_ID);
-            FGIC_SGI_TEST_DEBUG_I("exit sgi1");
-            while(sgi_preempt_state!=2)
+            InterruptCoreInterSend(FGIC_SGI_2_VECT, 1 << MASTER_CORE_ID);
+            FGIC_SGI_TEST_DEBUG_I("Exit sgi1");
+            while (sgi_preempt_state != 2)
                 ;
             sgi_preempt_state = 1;
-            FGIC_SGI_TEST_DEBUG_I("exit sgi1 is out");
+            FGIC_SGI_TEST_DEBUG_I("Exit sgi1 is out");
         }
-        else if(vector == FGIC_SGI_0_VECT)
+        else if (vector == FGIC_SGI_0_VECT)
         {
             FGIC_SGI_TEST_DEBUG_I("GET sgi 0 irq");
-            InterruptCoreInterSend(FGIC_SGI_1_VECT,1<<MASTER_CORE_ID);
+            InterruptCoreInterSend(FGIC_SGI_1_VECT, 1 << MASTER_CORE_ID);
             while (sgi_preempt_state != 1)
                 ;
-            FGIC_SGI_TEST_DEBUG_I("exit sgi0");
+            FGIC_SGI_TEST_DEBUG_I("Exit sgi0");
         }
     }
-    else if(test_mode == FGIC_SGI_SELF_TEST)
+    else if (test_mode == FGIC_SGI_SELF_TEST)
     {
         sgi_self_test_flg = 1;
     }
     else
     {
-        FGIC_SGI_TEST_DEBUG_E("Error test_mode %x",test_mode);
+        FGIC_SGI_TEST_DEBUG_E("Error test_mode %x", test_mode);
     }
 }
 
@@ -106,13 +106,13 @@ int FGicSgiInit(void)
     InterruptMask(FGIC_SGI_1_VECT);
     InterruptMask(FGIC_SGI_2_VECT);
 
-    InterruptSetPriority(FGIC_SGI_0_VECT,FGIC_SGI_0_PRIORITY);
-    InterruptSetPriority(FGIC_SGI_1_VECT,FGIC_SGI_1_PRIORITY);
-    InterruptSetPriority(FGIC_SGI_2_VECT,FGIC_SGI_2_PRIORITY);
+    InterruptSetPriority(FGIC_SGI_0_VECT, FGIC_SGI_0_PRIORITY);
+    InterruptSetPriority(FGIC_SGI_1_VECT, FGIC_SGI_1_PRIORITY);
+    InterruptSetPriority(FGIC_SGI_2_VECT, FGIC_SGI_2_PRIORITY);
 
-    InterruptInstall(FGIC_SGI_0_VECT,FSgiTestIrqHandler,NULL,"sgi_0");
-    InterruptInstall(FGIC_SGI_1_VECT,FSgiTestIrqHandler,NULL,"sgi_1");
-    InterruptInstall(FGIC_SGI_2_VECT,FSgiTestIrqHandler,NULL,"sgi_2");
+    InterruptInstall(FGIC_SGI_0_VECT, FSgiTestIrqHandler, NULL, "sgi_0");
+    InterruptInstall(FGIC_SGI_1_VECT, FSgiTestIrqHandler, NULL, "sgi_1");
+    InterruptInstall(FGIC_SGI_2_VECT, FSgiTestIrqHandler, NULL, "sgi_2");
 
     InterruptUmask(FGIC_SGI_0_VECT);
     InterruptUmask(FGIC_SGI_1_VECT);
@@ -126,17 +126,17 @@ static int FGicSgiPreemptStartUp(void)
     u32 cnt = 0;
     test_mode = FGIC_SGI_PREEMPT_TEST;
     sgi_preempt_state = 0;
-    InterruptCoreInterSend(FGIC_SGI_0_VECT, 1 << MASTER_CORE_ID );
-    
-    while(sgi_preempt_state != 1)
+    InterruptCoreInterSend(FGIC_SGI_0_VECT, 1 << MASTER_CORE_ID);
+
+    while (sgi_preempt_state != 1)
     {
-        if((cnt++) >= 0xfffffff)
+        if ((cnt++) >= 0xfffffff)
         {
             FGIC_SGI_TEST_DEBUG_E("FGicSgiPreemptStartUp timeout");
             return -1;
         }
     }
-    
+
     FGIC_SGI_TEST_DEBUG_I("Sgi preempt test is ok");
     return 0;
 }
@@ -149,9 +149,9 @@ static int FGicSgiSelfStartUp(void)
     sgi_self_test_flg = 0;
     InterruptCoreInterSend(FGIC_SGI_0_VECT, 1 << MASTER_CORE_ID);
 
-    while(sgi_self_test_flg == 0)
+    while (sgi_self_test_flg == 0)
     {
-        if((cnt++) >= 0xffffff)
+        if ((cnt++) >= 0xffffff)
         {
             FGIC_SGI_TEST_DEBUG_E("FGicSgiSelfStartUp timeout");
             return -1;
@@ -170,14 +170,14 @@ static int FGicSgiOtherStartUp(void)
     FCacheDCacheFlushLine((intptr)share_flg_pointor);
     InterruptCoreInterSend(FGIC_SGI_0_VECT, 1 << SLAVE_CORE_ID);
 
-    while(*share_flg_pointor != SHARE_BUFFER_FLG_FROM_SLAVE)
+    while (*share_flg_pointor != SHARE_BUFFER_FLG_FROM_SLAVE)
     {
-        if((cnt++) >= 0xffffff)
+        if ((cnt++) >= 0xffffff)
         {
-            FGIC_SGI_TEST_DEBUG_E("FGicSgiOtherStartUp timeout %x",*share_flg_pointor);
+            FGIC_SGI_TEST_DEBUG_E("FGicSgiOtherStartUp timeout %x", *share_flg_pointor);
             return -1;
         }
-    
+
         FCacheDCacheInvalidateLine((intptr)share_flg_pointor);
     }
     FGIC_SGI_TEST_DEBUG_I("Sgi other test is ok ");
@@ -190,7 +190,7 @@ int FGicSgiStartUp(unsigned int priority)
     FGIC_SGI_TEST_DEBUG_I("sgi is start");
     FGicSgiInit();
 
-    if(FGicSgiSelfStartUp() != 0)
+    if (FGicSgiSelfStartUp() != 0)
     {
         return -1;
     }
@@ -201,7 +201,7 @@ int FGicSgiStartUp(unsigned int priority)
     }
 
 
-    if(FGicSgiOtherStartUp() != 0)
+    if (FGicSgiOtherStartUp() != 0)
     {
         return -1;
     }

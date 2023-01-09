@@ -78,7 +78,7 @@ static void PhytiumIrqhandler(s32 vector, void *param)
     (void)vector;
 
     if(!rproc) {
-		PHYTIUM_RPROC_MAIN_DEBUG_E("rproc is empty \r\n") ;
+		PHYTIUM_RPROC_MAIN_DEBUG_E("rproc is empty.") ;
         return ;
     }
 
@@ -103,7 +103,7 @@ PhytiumProcInit(struct remoteproc *rproc, struct remoteproc_ops *ops,
 				prproc->kick_dev_name,
 				&kick_dev);
 	if (ret) {
-		PHYTIUM_RPROC_MAIN_DEBUG_E("failed to open polling device: %d.\r\n", ret);
+		PHYTIUM_RPROC_MAIN_DEBUG_E("Failed to open polling device: %d.", ret);
 		return NULL;
 	}
     rproc->priv = prproc;
@@ -118,13 +118,13 @@ PhytiumProcInit(struct remoteproc *rproc, struct remoteproc_ops *ops,
 	GetCpuId(&cpu_id);
 	/* Register interrupt handler and enable interrupt */
 	irq_vect = (uintptr_t)kick_dev->irq_info;
-	PHYTIUM_RPROC_MAIN_DEBUG_I("irq_vect is %d \r\n",irq_vect) ;
-	PHYTIUM_RPROC_MAIN_DEBUG_I("current %d \r\n",cpu_id) ;
+	PHYTIUM_RPROC_MAIN_DEBUG_I("irq_vect is %d",irq_vect) ;
+	PHYTIUM_RPROC_MAIN_DEBUG_I("current %d",cpu_id) ;
 
 	InterruptSetPriority(irq_vect, IRQ_PRIORITY_VALUE_1) ;
-	PHYTIUM_RPROC_MAIN_DEBUG_I("InterruptSetPriority is end \r\n") ;
+	PHYTIUM_RPROC_MAIN_DEBUG_I("InterruptSetPriority is end.") ;
     InterruptInstall(irq_vect,PhytiumIrqhandler,rproc,"phytium_rproc") ;
-	PHYTIUM_RPROC_MAIN_DEBUG_I("irq_vect %d \r\n",irq_vect) ;
+	PHYTIUM_RPROC_MAIN_DEBUG_I("irq_vect %d",irq_vect) ;
     InterruptUmask(irq_vect) ;
 #else
 	(void)irq_vect;
@@ -154,7 +154,7 @@ static void PhytiumProcRemove(struct remoteproc *rproc)
 #ifdef CONFIG_USE_OPENAMP_IPI
 	dev = prproc->kick_dev;
 	if (dev) {
-		PHYTIUM_RPROC_MAIN_DEBUG_E("Start to remove \r\n") ;
+		PHYTIUM_RPROC_MAIN_DEBUG_E("Start to remove.") ;
 		InterruptMask((uintptr_t)dev->irq_info);
 	}
 #else /* RPMSG_NO_IPI */

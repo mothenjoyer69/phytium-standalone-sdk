@@ -1,8 +1,27 @@
 /*
- * SPDX-FileCopyrightText: 2015-2021 Espressif Systems (Shanghai) CO LTD
- *
- * SPDX-License-Identifier: Apache-2.0
+ * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * All Rights Reserved.
+ *  
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+ * either version 1.0 of the License, or (at your option) any later version. 
+ *  
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details. 
+ *  
+ * 
+ * FilePath: fsdio_port.h
+ * Date: 2022-02-10 14:53:44
+ * LastEditTime: 2022-02-25 11:46:22
+ * Description:  This files is for 
+ * 
+ * Modify History: 
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu  2022/12/5   init commit
  */
+
 #include <string.h>
 
 #include "fparameters.h"
@@ -75,7 +94,6 @@ static void fsdio_setup_interrupt(int slot)
     u32 cpu_id = 0;
 
     GetCpuId(&cpu_id);
-    FSDIO_INFO("cpu_id is cpu_id %d", cpu_id);
     InterruptSetTargetCpus(ctrl_p->config.irq_num, cpu_id);
     InterruptSetPriority(ctrl_p->config.irq_num, 0);
 
@@ -88,7 +106,7 @@ static void fsdio_setup_interrupt(int slot)
     /* enable sdio irq */
     InterruptUmask(ctrl_p->config.irq_num);
 
-    FSDIO_INFO("sdio interrupt setup done !!!");
+    FSDIO_INFO("Sdio interrupt setup done !!!");
     return;
 }
 
@@ -98,7 +116,7 @@ static void fsdio_card_detected(FSdio *const instance_p, void *args, u32 status,
     int slot_id = (int)instance_p->config.instance_id;
     sdmmc_host_slot_info *slot_info = fsdio_get_slot_info(slot_id);
 
-    printf("card-%d detected ...\r\n", slot_id);
+    printf("Card-%d detected.\r\n", slot_id);
 }
 
 static void fsdio_card_cmd_done(FSdio *const instance_p, void *args, u32 status, u32 dmac_status)
@@ -106,7 +124,7 @@ static void fsdio_card_cmd_done(FSdio *const instance_p, void *args, u32 status,
     FASSERT(instance_p);
     int slot_id = (int)instance_p->config.instance_id;
     sdmmc_host_slot_info *slot_info = fsdio_get_slot_info(slot_id);
-    FSDIO_INFO("sdio cmd done ...");
+    FSDIO_INFO("Sdio cmd done.");
 
     slot_info->cmd_done = TRUE;
 }
@@ -116,7 +134,7 @@ static void fsdio_card_data_done(FSdio *const instance_p, void *args, u32 status
     FASSERT(instance_p);
     int slot_id = (int)instance_p->config.instance_id;
     sdmmc_host_slot_info *slot_info = fsdio_get_slot_info(slot_id);
-    FSDIO_INFO("sdio data done ...");
+    FSDIO_INFO("Sdio data done .");
 
     u32 check_status = status & (FSDIO_INT_DTO_BIT | FSDIO_INT_RCRC_BIT |
 					    FSDIO_INT_DCRC_BIT | FSDIO_INT_RE_BIT |
@@ -137,7 +155,7 @@ static void fsdio_card_data_done(FSdio *const instance_p, void *args, u32 status
         }
         else
         {
-            FSDIO_ERROR("xfer data error, status: 0x%x, dmac status: 0x%x", 
+            FSDIO_ERROR("Xfer data error, status: 0x%x, dmac status: 0x%x", 
                         check_status, check_dmac);
         }
     }
@@ -148,14 +166,14 @@ static void fsdio_card_error_occur(FSdio *const instance_p, void *args, u32 stat
     FASSERT(instance_p);
     int slot_id = (int)instance_p->config.instance_id;
     sdmmc_host_slot_info *slot_info = fsdio_get_slot_info(slot_id);
-    FSDIO_ERROR("sdio error occur ...");
-    FSDIO_ERROR("   status: 0x%x, dmac status: 0x%x", status, dmac_status);
+    FSDIO_ERROR("Sdio error occur ...");
+    FSDIO_ERROR("Status: 0x%x, dmac status: 0x%x.", status, dmac_status);
 
     if (status & FSDIO_INT_RE_BIT)
-        FSDIO_ERROR("   response err");
+        FSDIO_ERROR("Response err.");
 
     if (dmac_status & FSDIO_DMAC_STATUS_DU)
-        FSDIO_ERROR("   descriptor un-readable");
+        FSDIO_ERROR("Descriptor un-readable.");
 
     slot_info->cmd_done = TRUE;
     slot_info->err_occur = TRUE;
@@ -166,7 +184,7 @@ static sdmmc_err_t fsdio_host_set_bus_width(int slot, size_t width)
     FASSERT((slot >= 0) && (slot < FSDIO_NUM));
     FSdio *ctrl_p = fsdio_get_ctrl(slot);
     uintptr base_addr = ctrl_p->config.base_addr;
-    FSDIO_INFO("set bus width as %d", width);
+    FSDIO_INFO("Set bus width as %d.", width);
     FSdioSetBusWidth(base_addr, width);
     return SDMMC_OK;
 }
@@ -193,7 +211,7 @@ static sdmmc_err_t fsdio_host_set_card_clk(int slot, uint32_t freq_khz)
 
     if (FSDIO_SUCCESS == err)
     {
-        FSDIO_INFO("set clk rate as %dKHz", freq_khz);
+        FSDIO_INFO("Set clk rate as %dKHz", freq_khz);
         return SDMMC_OK;
     }
     else
@@ -247,7 +265,7 @@ static void fsdio_convert_cmdinfo(sdmmc_command_t *cmdinfo, FSdioCmdData *const 
 
     if (cmdinfo->data)
     {
-        FASSERT_MSG(cmd_data->data_p, "data buffer shall be assigned");
+        FASSERT_MSG(cmd_data->data_p, "Data buffer shall be assigned.");
         cmd_data->flag |= FSDIO_CMD_FLAG_EXP_DATA;
 
         if (SCF_CMD_READ & cmdinfo->flags)
@@ -285,13 +303,13 @@ static sdmmc_err_t fsdio_host_pre_command(int slot, sdmmc_command_t *cmdinfo)
         FSDIO_INFO("opcode = %d", cmdinfo->opcode);
         if (SD_IO_SEND_OP_COND == cmdinfo->opcode)
         {
-            FSDIO_INFO("reject SD_IO_SEND_OP_COND for memory card");
+            FSDIO_INFO("Reject SD_IO_SEND_OP_COND for memory card.");
             return SDMMC_FAIL; /* just return a error code to bypass */
         }
 
         if (SD_IO_RW_DIRECT == cmdinfo->opcode)
         {
-            FSDIO_INFO("reject SD_IO_RW_DIRECT for memory card");
+            FSDIO_INFO("Reject SD_IO_RW_DIRECT for memory card.");
             return SDMMC_ERR_TIMEOUT;            
         }
     }
@@ -303,13 +321,13 @@ static sdmmc_err_t fsdio_host_pre_command(int slot, sdmmc_command_t *cmdinfo)
         {
             /* MMC_SEND_EXT_CSD = 8 need to send so check cmdinfo->data to distinguish 
                 SD_SEND_IF_COND from MMC_SEND_EXT_CSD  */
-            FSDIO_INFO("reject SD_SEND_IF_COND for eMMC");
+            FSDIO_INFO("Reject SD_SEND_IF_COND for eMMC.");
             return SDMMC_ERR_NOT_SUPPORTED;          
         }
 
         if (MMC_APP_CMD == cmdinfo->opcode)
         {
-            FSDIO_INFO("reject MMC_APP_CMD for eMMC");
+            FSDIO_INFO("Reject MMC_APP_CMD for eMMC.");
             return SDMMC_ERR_TIMEOUT;
         }        
     }
@@ -405,7 +423,7 @@ static sdmmc_err_t fsdio_host_do_transaction_irq(int slot, sdmmc_command_t *cmdi
 
     if (timeout <= 0)
     {
-        FSDIO_ERROR("wait command done timeout !!!");
+        FSDIO_ERROR("Wait command done timeout !!!");
         ret = SDMMC_FAIL;
         goto err_exit;
     }
@@ -415,7 +433,7 @@ static sdmmc_err_t fsdio_host_do_transaction_irq(int slot, sdmmc_command_t *cmdi
         err = FSdioGetCmdResponse(ctrl_p, cmd_data);
         if (FSDIO_SUCCESS != err)
         {
-            FSDIO_ERROR("transfer cmd and data failed !!!");
+            FSDIO_ERROR("Transfer cmd and data failed !!!");
             goto err_exit;
         }
 
@@ -520,7 +538,7 @@ err_exit:
     if (SDMMC_OK != ret)
     {
         FSdioDumpRegister(ctrl_p->config.base_addr);
-        FSDIO_ERROR("restart controller from error state !!!");
+        FSDIO_ERROR("Restart controller from error state !!!");
         (void)FSdioRestart(ctrl_p);
     }
 
@@ -553,7 +571,7 @@ static sdmmc_err_t fsdio_ctrl_init(int slot_id)
     if ((instance->config.flags & SDMMC_HOST_WORK_MODE_IRQ) && 
         !(instance->config.flags & SDMMC_HOST_WORK_MODE_DMA))
     {
-        FSDIO_ERROR("pio can only work in poll mode !!!");
+        FSDIO_ERROR("Pio can only work in poll mode !!!");
         ret = SDMMC_FAIL;
         goto err_exit;        
     }
@@ -561,7 +579,7 @@ static sdmmc_err_t fsdio_ctrl_init(int slot_id)
     ctrl_config.filp_resp_byte_order = FALSE; /* sdmmc will handle byte order filp */
     if (FSDIO_SUCCESS != FSdioCfgInitialize(ctrl_p, &ctrl_config))
     {
-        FSDIO_ERROR("sdio ctrl init failed");
+        FSDIO_ERROR("Sdio ctrl init failed.");
         ret = SDMMC_FAIL;
         goto err_exit;
     }
@@ -587,7 +605,7 @@ static sdmmc_err_t fsdio_ctrl_init(int slot_id)
     if ((instance->config.flags & SDMMC_HOST_WORK_MODE_DMA) && 
         (FSDIO_SUCCESS != FSdioSetIDMAList(ctrl_p, host_slot_info[slot_id].rw_desc, SDIO_MAX_BLK_TRANS)))
     {
-        FSDIO_ERROR("sdio ctrl setup DMA failed");
+        FSDIO_ERROR("Sdio ctrl setup DMA failed.");
         ret = SDMMC_FAIL;
         goto err_exit; 
     }
@@ -606,14 +624,14 @@ static sdmmc_err_t fsdio_card_init(int slot_id)
     ret = fsdio_host_set_card_clk(slot_id, SDMMC_FREQ_PROBING);
     if (SDMMC_OK != ret)
     {
-        FSDIO_ERROR("sdio ctrl setup 400kHz clock failed");
+        FSDIO_ERROR("Sdio ctrl setup 400kHz clock failed.");
         return ret;
     }
 
     ret = fsdio_host_set_bus_width(slot_id, 1U);
     if (SDMMC_OK != ret)
     {
-        FSDIO_ERROR("sdio ctrl set 1 bus width failed");
+        FSDIO_ERROR("Sdio ctrl set 1 bus width failed.");
         return ret;
     }
 
@@ -644,7 +662,7 @@ sdmmc_err_t fsdio_host_init(sdmmc_host_instance_t *const instance, const sdmmc_h
 
     if (&(instance->config) != config)
         instance->config = *config;
-    FSDIO_INFO("instance->config.flags = 0x%x", instance->config.flags);
+    FSDIO_INFO("instance->config.flags = 0x%x.", instance->config.flags);
 
     /* config sdmmc host */
     host_p->flags |=  (SDMMC_HOST_FLAG_4BIT | SDMMC_HOST_FLAG_1BIT); /* support 1-bit and 4-bit dat line */

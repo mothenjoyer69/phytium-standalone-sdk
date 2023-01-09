@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: fgmac_g.c
  * Date: 2022-04-06 14:46:52
  * LastEditTime: 2022-04-06 14:46:58
- * Description:  This file is for 
- * 
- * Modify History: 
+ * Description:  This file is for
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -28,29 +28,32 @@
 
 #include "fparameters.h"
 #include "fgmac.h"
+#include "fgmac_phy.h"
 
 /************************** Constant Definitions *****************************/
 
 const FGmacConfig FGMAC_CONFIG_TBL[FGMAC_NUM] =
 {
-    [FGMAC0_ID] = 
+    [FGMAC0_ID] =
     {
         .instance_id  = FGMAC0_ID,
         .base_addr = FGMAC0_BASE_ADDR,
         .irq_num = FGMAC0_IRQ_NUM,
         .irq_prority = 0,
         .cheksum_mode = FGMAC_CHECKSUM_BY_SOFTWARE,
-        .max_packet_size = FGMAC_MAX_PACKET_SIZE
+        .max_packet_size = FGMAC_MAX_PACKET_SIZE,
+        .mdc_clk_hz = FGMAC_PHY_MII_ADDR_CR_250_300MHZ,
     },
 
-    [FGMAC1_ID] = 
+    [FGMAC1_ID] =
     {
         .instance_id  = FGMAC1_ID,
         .base_addr = FGMAC1_BASE_ADDR,
-        .irq_num = FGMAC1_IRQ_NUM,
+        .irq_num =  FGMAC1_IRQ_NUM,
         .irq_prority = 0,
         .cheksum_mode = FGMAC_CHECKSUM_BY_SOFTWARE,
-        .max_packet_size = FGMAC_MAX_PACKET_SIZE
+        .max_packet_size = FGMAC_MAX_PACKET_SIZE,
+        .mdc_clk_hz = FGMAC_PHY_MII_ADDR_CR_250_300MHZ,
     }
 };
 

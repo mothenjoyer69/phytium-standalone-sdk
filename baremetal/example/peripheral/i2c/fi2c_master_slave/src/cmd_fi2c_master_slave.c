@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: cmd_fi2c_master_slave.c
  * Date: 2022-02-10 14:53:41
  * LastEditTime: 2022-02-17 17:41:12
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This files is for
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -33,15 +33,15 @@
 static u8 write_buf[IO_BUF_LEN] __attribute__((aligned(4)));
 static u8 read_buf[IO_BUF_LEN] __attribute__((aligned(4)));
 
-static u8 id_master=0;
+static u8 id_master = 0;
 static u8 id_slave = 2;
 static volatile u8 address;
 static volatile u32 speed_rate;
 
 static void I2cSlaveCmdUsage(void)
 {
-	printf("usage:\r\n");
-	printf("    fi2c slave init [id] [address] [speed]\r\n");
+    printf("Usage:\r\n");
+    printf("    fi2c slave init [id] [address] [speed]\r\n");
     printf("        -- Set fi2c [id] slave [address] [speed] simulation eeprom.\r\n");
     printf("    fi2c slave dump\r\n");
     printf("        -- Buf IO_BUF_LEN info\r\n");
@@ -64,9 +64,9 @@ static int I2cSlaveCmdEntry(int argc, char *argv[])
 
     if (argc < 3)
     {
-		I2cSlaveCmdUsage();
+        I2cSlaveCmdUsage();
         return -1;
-	}
+    }
     if (!strcmp(argv[1], "slave"))
     {
         if (!strcmp(argv[2], "init"))
@@ -83,7 +83,7 @@ static int I2cSlaveCmdEntry(int argc, char *argv[])
             {
                 id_slave = FI2C2_ID;
             }
-            if ( speed_rate < 400000 )
+            if (speed_rate < 400000)
             {
                 speed_rate = FI2C_SPEED_STANDARD_RATE;
             }
@@ -91,8 +91,8 @@ static int I2cSlaveCmdEntry(int argc, char *argv[])
             {
                 speed_rate = FI2C_SPEED_FAST_RATE;
             }
-            printf("init slave id %d address: 0x%x, speed_rate: %d b/s\r\n",id_slave, address, speed_rate);
-            ret = FI2cSlaveInit(id_slave,address,speed_rate);
+            printf("Init slave id %d address: 0x%x, speed_rate: %d b/s\r\n", id_slave, address, speed_rate);
+            ret = FI2cSlaveInit(id_slave, address, speed_rate);
         }
         else if (!strcmp(argv[2], "dump"))
         {
@@ -133,7 +133,7 @@ static int I2cSlaveCmdEntry(int argc, char *argv[])
                 printf("Slave init first.\r\n");
                 return -2;
             }
-            ret = FI2cMasterInit(address,id_master,speed_rate);
+            ret = FI2cMasterInit(address, id_master, speed_rate);
             if (FI2C_SUCCESS != ret)
             {
                 return ret;
@@ -163,7 +163,7 @@ static int I2cSlaveCmdEntry(int argc, char *argv[])
                 printf("Slave init first.\r\n");
                 return -2;
             }
-            ret = FI2cMasterInit(address,id_master,speed_rate);
+            ret = FI2cMasterInit(address, id_master, speed_rate);
             if (FI2C_SUCCESS != ret)
             {
                 return ret;
@@ -173,11 +173,13 @@ static int I2cSlaveCmdEntry(int argc, char *argv[])
             printf("read 0x%x len %d\r\n", offset, input_len);
             ret = FI2cMasterRead(read_buf, input_len, offset);
             if (FI2C_SUCCESS == ret)
+            {
                 FtDumpHexByte(read_buf, input_len);
+            }
             ret = FI2cMasterDeinit();
             return ret;
         }
-        else if(!strcmp(argv[2], "deinit"))
+        else if (!strcmp(argv[2], "deinit"))
         {
             ret = FI2cMasterDeinit();
         }
@@ -197,15 +199,15 @@ static int I2cSlaveCmdEntry(int argc, char *argv[])
 
 SHELL_EXPORT_EXIT_MSG(fi2c) =
 {
-    {0, "success"},
-    {-1, "input args is not enough"},
-    {-2, "invalid input args"},
-    {-3, "invalid output"},
-    {FI2C_ERR_INVAL_PARM, "fi2c invalid input parameters"},
-    {FI2C_ERR_NOT_READY, "fi2c driver not ready"},
-    {FI2C_ERR_TIMEOUT, "fi2c wait timeout"},
-    {FI2C_ERR_NOT_SUPPORT, "fi2c non support operation"},
-    {FI2C_ERR_INVAL_STATE, "fi2c invalid state"},
+    {0, "Success."},
+    {-1, "Input args is not enough."},
+    {-2, "Invalid input args."},
+    {-3, "Invalid output."},
+    {FI2C_ERR_INVAL_PARM, "fi2c invalid input parameters."},
+    {FI2C_ERR_NOT_READY, "fi2c driver not ready."},
+    {FI2C_ERR_TIMEOUT, "fi2c wait timeout."},
+    {FI2C_ERR_NOT_SUPPORT, "fi2c non support operation."},
+    {FI2C_ERR_INVAL_STATE, "fi2c invalid state."},
 };
 
 SHELL_EXPORT_CMD_MSG(SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN), fi2c, I2cSlaveCmdEntry, test fi2c driver);

@@ -41,6 +41,14 @@ static BYTE get_physical_drive(const TCHAR *mount_point)
     {
         pdrv = 4;         
     }
+    else if (!strcmp(mount_point, FF_SATA_DISK_MOUNT_POINT))
+    {
+        pdrv = 5;         
+    }
+    else if (!strcmp(mount_point, FF_SATA_PCIE_DISK_MOUNT_POINT))
+    {
+        pdrv = 6;         
+    }
     else
     {
         FASSERT_MSG(0, "physical driver not found !!!")

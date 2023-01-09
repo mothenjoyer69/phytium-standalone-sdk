@@ -31,7 +31,10 @@ USR_CONFIGS :=  USE_LETTER_SHELL=y \
 boot:
 	make -j
 	@cp ./$(CONFIG_TARGET_NAME).elf $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).elf
-	@ls $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).elf -l
+ifdef CONFIG_OUTPUT_BINARY
+	@cp ./$(CONFIG_TARGET_NAME).bin $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).bin
+endif
+	@ls $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).* -l
 
 rebuild:
 	make clean

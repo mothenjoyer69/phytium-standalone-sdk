@@ -19,18 +19,20 @@
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu  2022/4/7     init commit
  */
 #ifndef  LITTLE_FS_DRY_RUN_PORT_H
 #define  LITTLE_FS_DRY_RUN_PORT_H
+
+
+/***************************** Include Files *********************************/
+#include "lfs.h"
+#include "lfs_port.h"
 
 #ifdef __cplusplus
 extern "C"
 {
 #endif
-
-/***************************** Include Files *********************************/
-#include "lfs.h"
-#include "lfs_port.h"
 
 /************************** Constant Definitions *****************************/
 enum
@@ -49,7 +51,7 @@ enum
 /*****************************************************************************/
 int FLfsTestBDInitialize(FLfs *const instance, const char* lfs_testbd_path); 
 void FLfsTestBDDeInitialize(FLfs *const instance);
-const struct lfs_config *FLfsTestBDGetDefaultConfig();
+const struct lfs_config *FLfsTestBDGetDefaultConfig(void);
 
 #ifdef __cplusplus
 }

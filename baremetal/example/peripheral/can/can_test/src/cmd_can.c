@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: cmd_can.c
  * Date: 2022-04-11 16:05:49
  * LastEditTime: 2022-04-11 16:05:49
- * Description:  This file is for 
- * 
- * Modify History: 
+ * Description:  This file is for
+ *
+ * Modify History:
  *  Ver Who      Date        Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -32,12 +32,13 @@
 
 static void FCanCmdUsage(void)
 {
-	printf("usage:\r\n");
-	printf("    can probe <can_id> <arb_baud> <data_baud>\r\n");
+    printf("Usage:\r\n");
+    printf("    can probe <can_id> <arb_baud> <data_baud> <tran_mode>\r\n");
     printf("        -- probe can, config baudrate\r\n");
     printf("        -- <can_id> 0/1, default can_id=0 \r\n");
     printf("        -- <arb_baud> 50~1000, unit kbps, default arb_baud=1000 \r\n");
     printf("        -- <data_baud> 50~5000, unit kbps, default data_baud=1000 \r\n");
+    printf("        -- <tran_mode> 0 monitor mode, 1 normal mode \r\n");
     printf("    can send <can_id> <number> <is_eff>\r\n");
     printf("        -- send number of packets, default can_id=0, number=1, is_eff=0\r\n");
     printf("        -- <can_id> 0/1 \r\n");
@@ -67,32 +68,35 @@ static int FCanCmdEntry(int argc, char *argv[])
     u32 send_times = 0;
     u32 recv_times = 0;
     u32 is_eff = 0;
+    u32 tran_mode = 0;
 
     u32 offset, value;
 
     if (argc < 2)
     {
-		FCanCmdUsage();
+        FCanCmdUsage();
         return -1;
-	}
+    }
 
     if (!strcmp(argv[1], "probe"))
     {
-        if (argc >= 5)
+        if (argc >= 6)
         {
             can_id = (u32)simple_strtoul(argv[2], NULL, 10);
             arb_baud = (u32)simple_strtoul(argv[3], NULL, 10);
             data_baud = (u32)simple_strtoul(argv[4], NULL, 10);
+            tran_mode = (u32)simple_strtoul(argv[5], NULL, 10);
         }
         else
         {
             can_id = 0;
             arb_baud = 1000;
             data_baud = 1000;
+            tran_mode = 1;
         }
         arb_baud = arb_baud * 1000;
         data_baud = data_baud * 1000;
-        ret = FCanProbe(can_id, arb_baud, data_baud);
+        ret = FCanProbe(can_id, arb_baud, data_baud, tran_mode);
     }
     else if (!strcmp(argv[1], "send"))
     {
@@ -178,18 +182,18 @@ static int FCanCmdEntry(int argc, char *argv[])
     {
         FCanAutoTest();
     }
-    
+
     return ret;
 }
 
 SHELL_EXPORT_EXIT_MSG(can) =
 {
-    
-    {-1, "cmd input arg invalid"},
-    {FCAN_SUCCESS, "success"},
-    {FCAN_NOT_READY, "device not ready"},
-    {FCAN_FAILURE, "operations fail"},
-    {FCAN_INVAL_PARAM, "invalid parameter"}
+
+    {-1, "Cmd input arg invalid."},
+    {FCAN_SUCCESS, "Success."},
+    {FCAN_NOT_READY, "Device not ready."},
+    {FCAN_FAILURE, "Operations fail."},
+    {FCAN_INVAL_PARAM, "Invalid parameter."}
 
 };
 SHELL_EXPORT_CMD_MSG(SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN), can, FCanCmdEntry, test can);

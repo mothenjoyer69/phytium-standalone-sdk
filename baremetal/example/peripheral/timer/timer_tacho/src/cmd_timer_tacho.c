@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: cmd_timer_tacho.c
  * Date: 2022-05-10 14:53:42
  * LastEditTime: 2022-05-10 17:48:28
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This file is for
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -36,48 +36,43 @@
 #include "fsleep.h"
 #include "fparameters.h"
 /************************** Constant Definitions *****************************/
-#define TACHO_ID 12 /*E2000 release board*/ 
-/**************************** Type Definitions *******************************/
-
-/***************** Macros (Inline Functions) Definitions *********************/
+#define TACHO_ID 12 /*E2000 release board*/
 
 /************************** Function Prototypes ******************************/
 
-/************************** Variable Definitions *****************************/
 
-/*****************************************************************************/
 static void FTimerCmdUsage()
 {
-    printf("usage:\r\n");
-    printf("    timer init <num> <time-mode> <times>\r\n");
-    printf("        --init timer <num> range is [0~37].\r\n");
-    printf("                    <time-mode> is set [0] once or [1] cycle.\r\n");
-    printf("                    <times> [u32 or u64] microseconds.\r\n");
-    printf("    timer start <times> <ForceLoad>\r\n");
-    printf("        -- start timer <times> microseconds 'parameter can be omitted' .\r\n");
-    printf("                       <ForceLoad> 'Acting on times' 0 effective next time  or 1 Effective immediately.\r\n");
-    printf("    timer auto\r\n");
-    printf("        -- running all timers auto.\r\n");
-    printf("    timer stop\r\n");
-    printf("        -- stop timer.\r\n");
-    printf("    timer deinit\r\n");
-    printf("        -- deinit timer.\r\n");
+    printf("Usage:\r\n");
+    printf("timer init <num> <time-mode> <times>\r\n");
+    printf("--Init timer <num> range is [0~37]\r\n");
+    printf("<time-mode> is set [0] once, [1] cycle\r\n");
+    printf("<times> [u32 or u64] microseconds\r\n");
+    printf("timer start <times> <ForceLoad>\r\n");
+    printf("--Start timer <times> microseconds 'parameter can be omitted'\r\n");
+    printf("<ForceLoad> 'Acting on times' 0 effective next time , or 1 Effective immediately\r\n");
+    printf("timer auto\r\n");
+    printf("--Running all timers auto\r\n");
+    printf("timer stop\r\n");
+    printf("--Stop timer\r\n");
+    printf("timer deinit\r\n");
+    printf("--Deinit timer\r\n");
 }
 
 static void FTachoCmdUsage()
 {
-    printf("usage:\r\n");
-    printf("    tacho probe <num> <tacho_mode>\r\n");
-    printf("        --<num> is use tacho(num),range is [0~16].\r\n");
-    printf("        --<tacho_mode> select tachometer [1] or capture [0] mode.\r\n");
-    printf("    tacho getrpm\r\n");
-    printf("        --Tacho Get RPM,and print RPM value.\r\n");
-    printf("    tacho getcnt\r\n");
-    printf("        --Tacho Get pulse times,and print the value.\r\n");
-    printf("    tacho auto\r\n");
-    printf("        -- running tacho 12 auto.\r\n");
-    printf("    tacho deinit\r\n");
-    printf("        --deinit tacho.\r\n");
+    printf("Usage:\r\n");
+    printf("tacho probe <num> <tacho_mode>\r\n");
+    printf("--<Num> use the tacho(num),range is [0~16]\r\n");
+    printf("--<Tacho_mode> select tachometer [1] or capture [0] mode\r\n");
+    printf("tacho getrpm\r\n");
+    printf("--Tacho get RPM,and print RPM value\r\n");
+    printf("tacho getcnt\r\n");
+    printf("--Tacho Get pulse times,and printf the value\r\n");
+    printf("tacho auto\r\n");
+    printf("--Running tacho 12 auto\r\n");
+    printf("tacho deinit\r\n");
+    printf("--Deinit tacho\r\n");
 }
 
 static int FTimerCmdEntry(int argc, char *argv[])
@@ -90,9 +85,9 @@ static int FTimerCmdEntry(int argc, char *argv[])
     u64 times;
     if (argc < 2)
     {
-		FTimerCmdUsage();
+        FTimerCmdUsage();
         return -1;
-	} 
+    }
 
     if (!strcmp(argv[1], "init"))
     {
@@ -113,7 +108,7 @@ static int FTimerCmdEntry(int argc, char *argv[])
         }
 
         times = (u64)simple_strtoul(argv[4], NULL, 10);
-        ret = FTimerFunctionInit(num,timer_mode,times);
+        ret = FTimerFunctionInit(num, timer_mode, times);
     }
     else if (!strcmp(argv[1], "start"))
     {
@@ -156,14 +151,14 @@ static int FTimerCmdEntry(int argc, char *argv[])
     }
     else if (!strcmp(argv[1], "runtimer"))
     {
-        ret = FTimerFunctionInit(0,1,1000000);/*循环模式，定时1s*/
-        if(FTIMER_TACHO_SUCCESS != ret)
+        ret = FTimerFunctionInit(0, 1, 1000000); /*循环模式，定时1s*/
+        if (FTIMER_TACHO_SUCCESS != ret)
         {
             return ret;
         }
-        
+
         ret = FTimerStartTest(0, 1);/*使用初始化值，立即生效计时器*/
-        if(FTIMER_TACHO_SUCCESS != ret)
+        if (FTIMER_TACHO_SUCCESS != ret)
         {
             return ret;
         }
@@ -173,14 +168,14 @@ static int FTimerCmdEntry(int argc, char *argv[])
         u32 id = 0;
         while (id < FTIMER_NUM)
         {
-            printf("Once timer id:%d start...\r\n", id);
+            printf("Once timer id:%d start... \r\n", id);
             ret = FTimerFunctionInit(id, 0, 2000000); /*1s单次定时*/
-            if(FTIMER_TACHO_SUCCESS != ret)
+            if (FTIMER_TACHO_SUCCESS != ret)
             {
                 return ret;
             }
             ret = FTimerStartTest(0, 1);/*使用初始化值，立即生效计时器*/
-            if(FTIMER_TACHO_SUCCESS != ret)
+            if (FTIMER_TACHO_SUCCESS != ret)
             {
                 return ret;
             }
@@ -188,14 +183,14 @@ static int FTimerCmdEntry(int argc, char *argv[])
             FTimerDeInitTest();
 
 
-            printf("Cyc timer id:%d start...\r\n",id);
+            printf("Cyc timer id:%d start... \r\n", id);
             ret = FTimerFunctionInit(id, 1, 1000000); /*1s循环定时*/
-            if(FTIMER_TACHO_SUCCESS != ret)
+            if (FTIMER_TACHO_SUCCESS != ret)
             {
                 return ret;
             }
             ret = FTimerStartTest(0, 1);/*使用初始化值，立即生效计时器*/
-            if(FTIMER_TACHO_SUCCESS != ret)
+            if (FTIMER_TACHO_SUCCESS != ret)
             {
                 return ret;
             }
@@ -209,7 +204,7 @@ static int FTimerCmdEntry(int argc, char *argv[])
         FTimerCmdUsage();
         return -1;
     }
-    
+
     return ret;
 }
 
@@ -220,9 +215,9 @@ static int FTachoCmdEntry(int argc, char *argv[])
     boolean tacho_mode;
     if (argc < 2)
     {
-		FTachoCmdUsage();
+        FTachoCmdUsage();
         return -1;
-	} 
+    }
 
     if (!strcmp(argv[1], "probe"))
     {
@@ -244,7 +239,7 @@ static int FTachoCmdEntry(int argc, char *argv[])
             tacho_mode = FALSE;
         }
 
-        ret = FTachoFunctionInit(id,tacho_mode);
+        ret = FTachoFunctionInit(id, tacho_mode);
         return ret;
     }
     else if (!strcmp(argv[1], "getrpm"))
@@ -254,24 +249,24 @@ static int FTachoCmdEntry(int argc, char *argv[])
     }
     else if (!strcmp(argv[1], "auto"))
     {
-        ret = FTachoFunctionInit(TACHO_ID,1);
-        if(FTIMER_TACHO_SUCCESS != ret)
+        ret = FTachoFunctionInit(TACHO_ID, 1);
+        if (FTIMER_TACHO_SUCCESS != ret)
         {
             return ret;
         }
         fsleep_millisec(10);
         ret = FTachoGetRPM();
         FTachoDeinitTest();
-        
+
         ret = FTachoFunctionInit(TACHO_ID, 0);
-        if(FTIMER_TACHO_SUCCESS != ret)
+        if (FTIMER_TACHO_SUCCESS != ret)
         {
             return ret;
         }
         for (size_t i = 0; i < 5; i++)
         {
             FTachoPrintCaptureCnt();
-            fsleep_millisec(33*i);
+            fsleep_millisec(33 * i);
         }
         fsleep_millisec(400);
         FTachoDeinitTest();
@@ -280,7 +275,7 @@ static int FTachoCmdEntry(int argc, char *argv[])
     {
         FTachoPrintCaptureCnt();
     }
-    else if(!strcmp(argv[1], "deinit"))
+    else if (!strcmp(argv[1], "deinit"))
     {
         FTachoDeinitTest();
     }
@@ -298,7 +293,7 @@ SHELL_EXPORT_EXIT_MSG(timer) =
     {-1, "input args is not enough"},
     {-2, "invalid input args"},
 
-    {FTIMER_TACHO_ERR_IS_READ, "timer test alreay inited,maybe you should deinit."},
+    {FTIMER_TACHO_ERR_IS_READ, "timer test already inited,maybe you should deinit"},
     {FTIMER_TACHO_ERR_NOT_READY, "timer test not yet init"},
     {FTIMER_TACHO_ERR_INVAL_PARM, "invalid paras for timer test"},
     {FTIMER_TACHO_ERR_INIT_FAILED, "timer test initialization failed"},
@@ -313,7 +308,7 @@ SHELL_EXPORT_EXIT_MSG(tacho) =
     {-1, "input args is not enough"},
     {-2, "invalid input args"},
 
-    {FTIMER_TACHO_ERR_IS_READ, "tacho test alreay inited,maybe you should deinit."},
+    {FTIMER_TACHO_ERR_IS_READ, "tacho test already inited,maybe you should deinit"},
     {FTIMER_TACHO_ERR_NOT_READY, "tacho test not yet init"},
     {FTIMER_TACHO_ERR_INVAL_PARM, "invalid paras for tacho test"},
     {FTIMER_TACHO_ERR_INIT_FAILED, "tacho test initialization failed"},

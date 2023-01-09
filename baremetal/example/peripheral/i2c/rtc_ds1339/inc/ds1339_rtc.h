@@ -1,32 +1,32 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: ds1339_rtc.h
  * Date: 2022-06-23 17:15:16
  * LastEditTime: 2022-06-23 17:15:16
  * Description:  This file is for ds1339
- * 
- * Modify History: 
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  * 0.1  liushengming    2022.06.23     init
  */
 
-#ifndef	EXAMPLE_RTC_DS1339_H
-#define	EXAMPLE_RTC_DS1339_H
+#ifndef EXAMPLE_RTC_DS1339_H
+#define EXAMPLE_RTC_DS1339_H
 
 #ifdef __cplusplus
-    extern "C" {
+extern "C" {
 #endif /* __cplusplus */
 
 /* includes */
@@ -41,13 +41,13 @@
 
 typedef struct
 {
-    u16 year;		    	/* year */
-    u8 month;			/* month */
-    u8 day_of_month; 	/* day of month */
-    u8 day_of_week;		/* day of week */
-    u8 hour;			    /* hour */
-    u8 minute;		    /* minute */
-    u8 second;		    /* second */
+    u16 year;               /* year */
+    u8 month;           /* month */
+    u8 day_of_month;    /* day of month */
+    u8 day_of_week;     /* day of week */
+    u8 hour;                /* hour */
+    u8 minute;          /* minute */
+    u8 second;          /* second */
 } FRtcDateTimer;
 
 /* defines */
@@ -55,13 +55,13 @@ typedef struct
 /*
  * RTC register addresses
  */
-#define DS1339_SEC_REG  	0x0
-#define DS1339_MIN_REG	    0x1
-#define DS1339_HOUR_REG		0x2
-#define DS1339_DAY_REG	    0x3
-#define DS1339_DATE_REG	    0x4
-#define DS1339_MONTH_REG	0x5
-#define DS1339_YEAR_REG		0x6
+#define DS1339_SEC_REG      0x0
+#define DS1339_MIN_REG      0x1
+#define DS1339_HOUR_REG     0x2
+#define DS1339_DAY_REG      0x3
+#define DS1339_DATE_REG     0x4
+#define DS1339_MONTH_REG    0x5
+#define DS1339_YEAR_REG     0x6
 
 
 /*
@@ -75,12 +75,12 @@ typedef struct
 
 /* global functions */
 
-FError FDs1339RtcSet(FRtcDateTimer* rtc_time);
-FError FDs1339RtcGet(FRtcDateTimer* rtc_time);
+FError FDs1339RtcSet(FRtcDateTimer *rtc_time);
+FError FDs1339RtcGet(FRtcDateTimer *rtc_time);
 FError FDs1339RtcInit(void);
 
 #ifdef __cplusplus
-    }
+}
 #endif /* __cplusplus */
 
-#endif	/* INCds1339Rtc */
+#endif  /* INCds1339Rtc */

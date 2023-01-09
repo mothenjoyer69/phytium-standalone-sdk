@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: exception.c
  * Date: 2022-02-10 14:53:41
  * LastEditTime: 2022-02-17 17:29:43
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This files is for
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -28,7 +28,7 @@
 #include "fcp15.h"
 #include "ftypes.h"
 #ifdef CONFIG_USE_BACKTRACE
-#include "backtrace.h"
+    #include "backtrace.h"
 #endif
 #include "finterrupt.h"
 
@@ -65,24 +65,24 @@ static const char *GetDbgdscrMoeString(u32 moe)
 {
     switch (moe)
     {
-    case DBGDSCR_MOE_HALT_REQUEST:
-        return "Halt Request";
-    case DBGDSCR_MOE_BREAKPOINT:
-        return "Breakpoint";
-    case DBGDSCR_MOE_ASYNC_WATCHPOINT:
-        return "Asynchronous Watchpoint";
-    case DBGDSCR_MOE_BKPT_INSTRUCTION:
-        return "BKPT Instruction";
-    case DBGDSCR_MOE_EXT_DEBUG_REQUEST:
-        return "External Debug Request";
-    case DBGDSCR_MOE_VECTOR_CATCH:
-        return "Vector Catch";
-    case DBGDSCR_MOE_OS_UNLOCK_CATCH:
-        return "OS Unlock Catch";
-    case DBGDSCR_MOE_SYNC_WATCHPOINT:
-        return "Synchronous Watchpoint";
-    default:
-        return "Unknown";
+        case DBGDSCR_MOE_HALT_REQUEST:
+            return "Halt Request";
+        case DBGDSCR_MOE_BREAKPOINT:
+            return "Breakpoint";
+        case DBGDSCR_MOE_ASYNC_WATCHPOINT:
+            return "Asynchronous Watchpoint";
+        case DBGDSCR_MOE_BKPT_INSTRUCTION:
+            return "BKPT Instruction";
+        case DBGDSCR_MOE_EXT_DEBUG_REQUEST:
+            return "External Debug Request";
+        case DBGDSCR_MOE_VECTOR_CATCH:
+            return "Vector Catch";
+        case DBGDSCR_MOE_OS_UNLOCK_CATCH:
+            return "OS Unlock Catch";
+        case DBGDSCR_MOE_SYNC_WATCHPOINT:
+            return "Synchronous Watchpoint";
+        default:
+            return "Unknown";
     }
 }
 
@@ -101,46 +101,46 @@ static void DumpDebugEvent(void)
 static void DumpFault(u32 status, u32 addr)
 {
     /*
-	 * Dump fault status and, if applicable, tatus-specific information.
-	 * Note that the fault address is only displayed for the synchronous
-	 * faults because it is unpredictable for asynchronous faults.
-	 */
+     * Dump fault status and, if applicable, tatus-specific information.
+     * Note that the fault address is only displayed for the synchronous
+     * faults because it is unpredictable for asynchronous faults.
+     */
     switch (status)
     {
-    case FSR_FS_ALIGNMENT_FAULT:
-        f_printk("Alignment Fault @ 0x%08x\r\n", addr);
-        break;
-    case FSR_FS_BACKGROUND_FAULT:
-        f_printk("Background Fault @ 0x%08x\r\n", addr);
-        break;
-    case FSR_FS_PERMISSION_FAULT:
-        f_printk("Permission Fault @ 0x%08x\r\n", addr);
-        break;
-    case FSR_FS_SYNC_EXTERNAL_ABORT:
-        f_printk("Synchronous External Abort @ 0x%08x\r\n", addr);
-        break;
-    case FSR_FS_ASYNC_EXTERNAL_ABORT:
-        f_printk("Asynchronous External Abort");
-        break;
-    case FSR_FS_SYNC_PARITY_ERROR:
-        f_printk("Synchronous Parity/ECC Error @ 0x%08x\r\n", addr);
-        break;
-    case FSR_FS_ASYNC_PARITY_ERROR:
-        f_printk("Asynchronous Parity/ECC Error");
-        break;
-    case FSR_FS_DEBUG_EVENT:
-        DumpDebugEvent();
-        break;
-    case FSR_FS_ACCESS_FLAG_FAULT_1ST:
-    case FSR_FS_ACCESS_FLAG_FAULT_2ND:
-        f_printk("Access Flag Fault @ 0x%x\r\n", addr);
-        break;
-    case FSR_FS_TRANSLATION_FAULT_1ST:
-    case FSR_FS_TRANSLATION_FAULT_2ND:
-        f_printk("Translation Fault @ 0x%x\r\n", addr);
-        break;
-    default:
-        f_printk("Unknown (%u)", status);
+        case FSR_FS_ALIGNMENT_FAULT:
+            f_printk("Alignment Fault @ 0x%08x\r\n", addr);
+            break;
+        case FSR_FS_BACKGROUND_FAULT:
+            f_printk("Background Fault @ 0x%08x\r\n", addr);
+            break;
+        case FSR_FS_PERMISSION_FAULT:
+            f_printk("Permission Fault @ 0x%08x\r\n", addr);
+            break;
+        case FSR_FS_SYNC_EXTERNAL_ABORT:
+            f_printk("Synchronous External Abort @ 0x%08x\r\n", addr);
+            break;
+        case FSR_FS_ASYNC_EXTERNAL_ABORT:
+            f_printk("Asynchronous External Abort");
+            break;
+        case FSR_FS_SYNC_PARITY_ERROR:
+            f_printk("Synchronous Parity/ECC Error @ 0x%08x\r\n", addr);
+            break;
+        case FSR_FS_ASYNC_PARITY_ERROR:
+            f_printk("Asynchronous Parity/ECC Error");
+            break;
+        case FSR_FS_DEBUG_EVENT:
+            DumpDebugEvent();
+            break;
+        case FSR_FS_ACCESS_FLAG_FAULT_1ST:
+        case FSR_FS_ACCESS_FLAG_FAULT_2ND:
+            f_printk("Access Flag Fault @ 0x%x\r\n", addr);
+            break;
+        case FSR_FS_TRANSLATION_FAULT_1ST:
+        case FSR_FS_TRANSLATION_FAULT_2ND:
+            f_printk("Translation Fault @ 0x%x\r\n", addr);
+            break;
+        default:
+            f_printk("Unknown (%u)", status);
     }
 }
 
@@ -149,7 +149,7 @@ static void DumpFault(u32 status, u32 addr)
  * @msg:  this function will show registers of CPU
  * @param {FExcFrame} *regs_p the registers point
  * @return {*}
- * @note: 
+ * @note:
  */
 void ShowRegister(FExcFrame *regs_p)
 {
@@ -184,7 +184,7 @@ void FExceptionInterruptHandler(void *temp)
         isr_func(ir, param);
     }
     /* end of interrupt */
-    
+
     InterruptDeactivation(ir);
 }
 
@@ -202,7 +202,7 @@ _WEAK void FiqInterruptHandler(FExcFrame *regs_p)
 
 _WEAK void SwInterruptHandler(FExcFrame *regs_p)
 {
-    f_printk("svc interrupt:\r\n");
+    f_printk("Svc interrupt:\r\n");
     ShowRegister(regs_p);
 #ifdef CONFIG_USE_BACKTRACE
     backtrace(__func__);
@@ -216,7 +216,7 @@ _WEAK void DataAbortInterruptHandler(FExcFrame *regs_p)
 {
     u32 dfsr, dfar;
     u32 fs;
-    
+
     GETCP(15, 0, dfsr, 5, 0, 0); /* data fault status register */
     GETCP(15, 0, dfar, 6, 0, 0);
     fs = (dfsr & 0xf) | ((dfsr & (1 << 10)) >> 6);
@@ -259,7 +259,7 @@ _WEAK void PrefetchAbortInterruptHandler(FExcFrame *regs_p)
 
 _WEAK void UndefineInterruptHandler(FExcFrame *regs_p)
 {
-    f_printk("undefined instruction:\r\n");
+    f_printk("Undefined instruction:\r\n");
     ShowRegister(regs_p);
 
 #ifdef CONFIG_USE_BACKTRACE

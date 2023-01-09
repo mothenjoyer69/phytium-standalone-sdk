@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: fsdio_pio.c
  * Date: 2022-06-01 14:21:47
  * LastEditTime: 2022-06-01 14:21:47
  * Description:  This files is for PIO transfer related function implementation
- * 
- * Modify History: 
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  * 1.1   zhugengyu  2022/6/6     modify according to tech manual.
@@ -92,7 +92,7 @@ FError FSdioPIOReadData(FSdio *const instance_p, FSdioData *data_p)
     /* while in PIO mode, max data transferred is 0x800 */
     if (data_p->datalen > FSDIO_MAX_FIFO_CNT)
     {
-        FSDIO_ERROR("Fifo do not support write more than 0x%x", FSDIO_MAX_FIFO_CNT);
+        FSDIO_ERROR("Fifo do not support writing more than 0x%x.", FSDIO_MAX_FIFO_CNT);
         return FSDIO_ERR_NOT_SUPPORT;
     }
 
@@ -123,43 +123,47 @@ FError FSdioPIOTransfer(FSdio *const instance_p, FSdioCmdData *const cmd_data_p)
     cmd_data_p->success = FALSE; /* reset cmd transfer status */
 
     if (FT_COMPONENT_IS_READY != instance_p->is_ready)
-	{
-		FSDIO_ERROR("device is not yet initialized!!!");
+    {
+        FSDIO_ERROR("device is not yet initialized!!!");
         return FSDIO_ERR_NOT_INIT;
     }
 
     if (FSDIO_PIO_TRANS_MODE != instance_p->config.trans_mode)
     {
-        FSDIO_ERROR("device is not configure in PIO transfer mode");
+        FSDIO_ERROR("device is not configure in PIO transfer mode.");
         return FSDIO_ERR_INVALID_STATE;
     }
 
     /* for removable media, check if card exists */
-    if ((FALSE == instance_p->config.non_removable) && 
+    if ((FALSE == instance_p->config.non_removable) &&
         (FALSE == FSdioCheckIfCardExists(base_addr)))
     {
-        FSDIO_ERROR("card not detected !!!");
+        FSDIO_ERROR("card is not detected !!!");
         return FSDIO_ERR_NO_CARD;
     }
 
     /* wait previous command finished and card not busy */
     ret = FSdioPollWaitBusyCard(instance_p);
     if (FSDIO_SUCCESS != ret)
+    {
         return ret;
+    }
 
     /* reset fifo and not use DMA */
     FSDIO_CLR_BIT(base_addr, FSDIO_CNTRL_OFFSET, FSDIO_CNTRL_USE_INTERNAL_DMAC);
     ret = FSdioResetCtrl(base_addr, FSDIO_CNTRL_FIFO_RESET);
     if (FSDIO_SUCCESS != ret)
+    {
         return ret;
+    }
     FSDIO_CLR_BIT(base_addr, FSDIO_BUS_MODE_OFFSET, FSDIO_BUS_MODE_DE);
 
-    if (NULL != cmd_data_p->data_p) 
+    if (NULL != cmd_data_p->data_p)
     {
         /* while in PIO mode, max data transferred is 0x800 */
         if (cmd_data_p->data_p->datalen > FSDIO_MAX_FIFO_CNT)
         {
-            FSDIO_ERROR("Fifo do not support write more than 0x%x", FSDIO_MAX_FIFO_CNT);
+            FSDIO_ERROR("Fifo do not support writing more than 0x%x.", FSDIO_MAX_FIFO_CNT);
             return FSDIO_ERR_NOT_SUPPORT;
         }
 
@@ -170,16 +174,16 @@ FError FSdioPIOTransfer(FSdio *const instance_p, FSdioCmdData *const cmd_data_p)
         if (FALSE == read) /* if need to write, write to fifo before send command */
         {
             /* invalide buffer for data to write */
- 
+
             FSDIO_DATA_BARRIER();
 
-            ret = FSdioPIOWriteData(instance_p, cmd_data_p->data_p);            
+            ret = FSdioPIOWriteData(instance_p, cmd_data_p->data_p);
         }
     }
 
     if (FSDIO_SUCCESS == ret) /* send command */
     {
-        ret = FSdioTransferCmd(instance_p, cmd_data_p);        
+        ret = FSdioTransferCmd(instance_p, cmd_data_p);
     }
 
     return ret;
@@ -205,14 +209,14 @@ FError FSdioPollWaitPIOEnd(FSdio *const instance_p, FSdioCmdData *const cmd_data
     uintptr base_addr = instance_p->config.base_addr;
 
     if (FT_COMPONENT_IS_READY != instance_p->is_ready)
-	{
-		FSDIO_ERROR("device is not yet initialized!!!");
+    {
+        FSDIO_ERROR("device is not yet initialized!!!");
         return FSDIO_ERR_NOT_INIT;
     }
 
     if (FSDIO_PIO_TRANS_MODE != instance_p->config.trans_mode)
     {
-        FSDIO_ERROR("device is not configure in PIO transfer mode");
+        FSDIO_ERROR("device is not configure in PIO transfer mode.");
         return FSDIO_ERR_INVALID_STATE;
     }
 
@@ -222,9 +226,12 @@ FError FSdioPollWaitPIOEnd(FSdio *const instance_p, FSdioCmdData *const cmd_data
     {
         reg_val = FSdioGetRawStatus(base_addr);
         if (instance_p->relax_handler)
+        {
             instance_p->relax_handler();
-    } while (!(FSDIO_INT_CMD_BIT & reg_val) && (--delay > 0));
-    
+        }
+    }
+    while (!(FSDIO_INT_CMD_BIT & reg_val) && (--delay > 0));
+
     if (!(FSDIO_INT_CMD_BIT & reg_val) && (delay <= 0))
     {
         FSDIO_ERROR("wait cmd done timeout, raw ints: 0x%x", reg_val);
@@ -232,7 +239,7 @@ FError FSdioPollWaitPIOEnd(FSdio *const instance_p, FSdioCmdData *const cmd_data
     }
 
     /* if need to read data, read fifo after send command */
-    if ((NULL != cmd_data_p->data_p) && (read)) 
+    if ((NULL != cmd_data_p->data_p) && (read))
     {
         FSDIO_INFO("wait for PIO data to read ...");
         delay = FSDIO_TIMEOUT;
@@ -240,18 +247,21 @@ FError FSdioPollWaitPIOEnd(FSdio *const instance_p, FSdioCmdData *const cmd_data
         {
             reg_val = FSdioGetRawStatus(base_addr);
             if (instance_p->relax_handler)
+            {
                 instance_p->relax_handler();
-        } while (!(FSDIO_INT_DTO_BIT & reg_val) && (--delay > 0));
+            }
+        }
+        while (!(FSDIO_INT_DTO_BIT & reg_val) && (--delay > 0));
 
         /* clear status to ack */
         FSdioClearRawStatus(base_addr);
-        FSDIO_INFO("card cnt: 0x%x, fifo cnt: 0x%x", 
-                    FSDIO_READ_REG(base_addr, FSDIO_TRAN_CARD_CNT_OFFSET),
-                    FSDIO_READ_REG(base_addr, FSDIO_TRAN_FIFO_CNT_OFFSET));
+        FSDIO_INFO("card cnt: 0x%x, fifo cnt: 0x%x",
+                   FSDIO_READ_REG(base_addr, FSDIO_TRAN_CARD_CNT_OFFSET),
+                   FSDIO_READ_REG(base_addr, FSDIO_TRAN_FIFO_CNT_OFFSET));
 
         if (!(FSDIO_INT_DTO_BIT & reg_val) && (delay <= 0))
         {
-            FSDIO_ERROR("wait PIO transfer timeout, raw ints: 0x%x", reg_val);
+            FSDIO_ERROR("wait PIO transfer timeout, raw ints: 0x%x.", reg_val);
             return FSDIO_ERR_TRANS_TIMEOUT;
         }
     }

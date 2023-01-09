@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: gic_value_test.c
  * Date: 2022-04-08 13:31:07
  * LastEditTime: 2022-04-08 13:31:08
- * Description:  This file is for 
- * 
- * Modify History: 
+ * Description:  This file is for
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -46,10 +46,10 @@ void FGicPriorityMaskRange(void)
         InterruptSetPriorityMask(i);
         value = InterruptGetPriorityMask();
 
-        if(value != old_value)
+        if (value != old_value)
         {
             old_value = value;
-            FGIC_VALUE_TEST_DEBUG_I("Support priority mask is 0x%x",value);
+            FGIC_VALUE_TEST_DEBUG_I("Support priority mask is 0x%x", value);
         }
     }
 }
@@ -65,10 +65,10 @@ void FGicPriorityGroupRange(void)
     {
         InterruptSetPriorityGroupBits(i);
         value = InterruptGetPriorityGroupBits();
-        if(value != old_value)
+        if (value != old_value)
         {
             old_value = value;
-            FGIC_VALUE_TEST_DEBUG_I("Support group point is 0x%x",value);
+            FGIC_VALUE_TEST_DEBUG_I("Support group point is 0x%x", value);
         }
     }
 }
@@ -82,13 +82,13 @@ void FGicPriorityRange(void)
 
     for (i = 0; i < FGIC_MAX_PRIORITY_MASK; i++)
     {
-        InterruptSetPriority(FGIC_TEST_PRIORITY_VECT,i);
+        InterruptSetPriority(FGIC_TEST_PRIORITY_VECT, i);
         value = InterruptGetPriority(FGIC_TEST_PRIORITY_VECT);
-        if(value != old_value)
+        if (value != old_value)
         {
             old_value = value;
-            FGIC_VALUE_TEST_DEBUG_I("set priority is 0x%x", (i << IRQ_PRIORITY_OFFSET) &0xff);
-            FGIC_VALUE_TEST_DEBUG_I("Support priority is 0x%x",value);
+            FGIC_VALUE_TEST_DEBUG_I("Set priority is 0x%x", (i << IRQ_PRIORITY_OFFSET) & 0xff);
+            FGIC_VALUE_TEST_DEBUG_I("Support priority is 0x%x", value);
         }
     }
 }

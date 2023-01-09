@@ -19,6 +19,7 @@ info:
 	@echo "link script: "$(LDSNAME)
 	@echo
 	@echo "lib path: "$(LIBPATH)
+	@echo "lib files: "$(LIB_OBJ_FILES) | tr ' ' '\n'
 	@echo
 	@echo "cross compiler: "$(CROSS_COMPILE)
 

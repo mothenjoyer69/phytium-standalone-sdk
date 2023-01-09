@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: qspi_sfud_example.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-17 17:46:18
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This file is for
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -32,12 +32,6 @@
 #include "fpinctrl.h"
 #include "qspi_sfud_example.h"
 
-#define FQSPI_DEBUG_TAG "QSPI-SFUD"
-#define FQSPI_ERROR(format, ...)   FT_DEBUG_PRINT_E(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)
-#define FQSPI_WARN(format, ...)    FT_DEBUG_PRINT_W(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)
-#define FQSPI_INFO(format, ...)    FT_DEBUG_PRINT_I(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)
-#define FQSPI_DEBUG(format, ...)   FT_DEBUG_PRINT_D(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)
-
 static size_t device_idx = SFUD_FQSPI0_INDEX;
 static boolean sfud_ready = FALSE;
 
@@ -52,28 +46,28 @@ int FQspiSfudInit(void)
     sfud_ret = sfud_init();
     if (SFUD_SUCCESS == sfud_ret)
     {
-        FQSPI_INFO("sfud init success !!!");
+        printf("Sfud init success !!!\r\n");
     }
     else
     {
-        FQSPI_ERROR("sfud init failed !!!");
+        printf("Sfud init failed !!!\r\n");
         return -1;
     }
 
     flash = sfud_get_device(device_idx);
     if (NULL == flash)
     {
-        FQSPI_ERROR("flash not found!!!");
+        printf("Flash not found!!!\r\n");
         return -3;
     }
 
     if (flash->chip.capacity < SZ_1M)
     {
-        FQSPI_INFO("%d KB %s is current selected device.", flash->chip.capacity / SZ_1K, flash->name);
+        printf("%d KB %s is current selected device\r\n", flash->chip.capacity / SZ_1K, flash->name);
     }
     else
     {
-        FQSPI_INFO("%d MB %s is current selected device.", flash->chip.capacity / SZ_1M, flash->name);        
+        printf("%d MB %s is current selected device\r\n", flash->chip.capacity / SZ_1M, flash->name);
     }
 
     sfud_ready = TRUE;
@@ -88,7 +82,7 @@ int FQspiSfudReadStatus(u8 *status_p)
 
     if (FALSE == sfud_ready)
     {
-        FQSPI_ERROR("please init sfud first");
+        printf("Please init sfud first\r\n");
         return SFUD_ERR_NOT_FOUND;
     }
 
@@ -113,7 +107,7 @@ int FQspiSfudWriteStatus(u8 status, boolean is_volatile)
 
     if (FALSE == sfud_ready)
     {
-        FQSPI_ERROR("please init sfud first");
+        printf("Please init sfud first\r\n");
         return SFUD_ERR_NOT_FOUND;
     }
 
@@ -121,7 +115,7 @@ int FQspiSfudWriteStatus(u8 status, boolean is_volatile)
 
     if (flash)
     {
-        result = sfud_write_status(flash, is_volatile, status);        
+        result = sfud_write_status(flash, is_volatile, status);
     }
     else
     {
@@ -138,16 +132,20 @@ int FQspiSfudRead(u32 addr, u8 *read_buf, fsize_t read_sz)
 
     if (FALSE == sfud_ready)
     {
-        FQSPI_ERROR("please init sfud first \r\n");
+        printf("Please init sfud first \r\n");
         return SFUD_ERR_NOT_FOUND;
     }
 
     flash = sfud_get_device(device_idx);
-    
+
     if (flash && read_buf)
+    {
         result = sfud_read(flash, addr, read_sz, read_buf);
+    }
     else
+    {
         result = SFUD_ERR_NOT_FOUND;
+    }
 
     return result;
 }
@@ -155,11 +153,11 @@ int FQspiSfudRead(u32 addr, u8 *read_buf, fsize_t read_sz)
 int FQspiSfudErase(u32 addr, fsize_t erase_sz)
 {
     sfud_err result = SFUD_SUCCESS;
-    const sfud_flash *flash = NULL; 
+    const sfud_flash *flash = NULL;
 
     if (FALSE == sfud_ready)
     {
-        FQSPI_ERROR("please init sfud first \r\n");
+        printf("Please init sfud first \r\n");
         return SFUD_ERR_NOT_FOUND;
     }
 
@@ -170,9 +168,9 @@ int FQspiSfudErase(u32 addr, fsize_t erase_sz)
         result = sfud_erase(flash, addr, erase_sz);
         if (SFUD_SUCCESS != result)
         {
-            FQSPI_ERROR("failed when erase spi flash !!!");
+            printf("Failed when erase spi flash !!!\r\n");
             return result;
-        }  
+        }
     }
     else
     {
@@ -189,10 +187,10 @@ int FQspiSfudWrite(u32 addr, const u8 *write_buf, fsize_t write_sz)
 
     if (FALSE == sfud_ready)
     {
-        FQSPI_ERROR("please init sfud first");
+        printf("Please init sfud first\r\n");
         return SFUD_ERR_NOT_FOUND;
     }
-    
+
     flash = sfud_get_device(device_idx);
 
     if (flash && write_buf)
@@ -200,7 +198,9 @@ int FQspiSfudWrite(u32 addr, const u8 *write_buf, fsize_t write_sz)
         /* 写入前需要先执行擦除操作 */
         result = FQspiSfudErase(addr, write_sz);
         if (SFUD_SUCCESS != result)
+        {
             return result;
+        }
 
         result = sfud_write(flash, addr, write_sz, write_buf);
     }
@@ -220,7 +220,7 @@ int FQspiSfudBench(void)
 
     if (FALSE == sfud_ready)
     {
-        FQSPI_ERROR("please init sfud first");
+        printf("Please init sfud first\r\n");
         return SFUD_ERR_NOT_FOUND;
     }
 
@@ -235,77 +235,77 @@ int FQspiSfudBench(void)
     fsize_t i;
     u8 *write_data = malloc(write_size);
     u8 *read_data = malloc(read_size);
-    
+
     int result = 0;
 
     if (write_data && read_data)
     {
-        for (i = 0; i < write_size; i ++) 
+        for (i = 0; i < write_size; i ++)
         {
             write_data[i] = i & 0xFF;
         }
 
         /* benchmark testing */
-        FQSPI_INFO("Erasing the %s %ld MB data, waiting...", flash->name, size / SZ_1M);
+        printf("Erasing the %s %ld MB data, waiting...\r\n", flash->name, size / SZ_1M);
         start_time = FQspiGetTick();
         result = sfud_erase(flash, addr, size);
-        if (result == SFUD_SUCCESS) 
+        if (result == SFUD_SUCCESS)
         {
             time_cast = FQspiGetTick() - start_time;
-            FQSPI_INFO("Erase benchmark success, total time: %d.%03dS", 
-                   FQspiTickCastSeconds(time_cast), 
+            printf("Erase benchmark success, total time: %d.%03dS\r\n",
+                   FQspiTickCastSeconds(time_cast),
                    FQspiTickCastMilliSec(time_cast));
-        } 
-        else 
+        }
+        else
         {
-            FQSPI_ERROR("Erase benchmark has an error. Error code: %d.", result);
+            printf("Erase benchmark has an error, Error code: %d\r\n", result);
         }
 
         /* write test */
-        FQSPI_INFO("Writing the %s %ld bytes data, waiting...", flash->name, size);
+        printf("Writing the %s %ld bytes data, waiting...\r\n", flash->name, size);
         start_time = FQspiGetTick();
         for (i = 0; i < size; i += write_size)
         {
-            if (i + write_size <= size) 
+            if (i + write_size <= size)
             {
                 cur_op_size = write_size;
-            } 
-            else 
+            }
+            else
             {
                 cur_op_size = size - i;
             }
 
             result = sfud_write(flash, addr + i, cur_op_size, write_data);
-            if (result != SFUD_SUCCESS) 
+            if (result != SFUD_SUCCESS)
             {
-                FQSPI_ERROR("Writing %s failed, already wr for %lu bytes, write %d each time", flash->name, i, write_size);
+                printf("Writing %s failed, already wr for %lu bytes, write %d each time\r\n", flash->name, i, write_size);
                 break;
             }
         }
 
-        if (result == SFUD_SUCCESS) 
+        if (result == SFUD_SUCCESS)
         {
             time_cast = FQspiGetTick() - start_time;
-            FQSPI_INFO("Write benchmark success, total time: %d.%03dS.",
-                   FQspiTickCastSeconds(time_cast), 
+            printf("Write benchmark success, total time: %d.%03dS\r\n",
+                   FQspiTickCastSeconds(time_cast),
                    FQspiTickCastMilliSec(time_cast));
-        } 
-        else 
+        }
+        else
         {
-            FQSPI_ERROR("Write benchmark has an error. Error code: %d.", result);
-        }        
+            printf("Write benchmark has an error. Error code: %d\r\n", result);
+        }
 
 
         /* read test */
-        FQSPI_INFO("Reading the %s %ld bytes data, waiting...", flash->name, size);
+        printf("Reading the %s %ld bytes data, waiting...\r\n", flash->name, size);
         start_time = FQspiGetTick();
-        for (i = 0; i < size; i += read_size) 
+        for (i = 0; i < size; i += read_size)
         {
-            if (i + read_size <= size) 
+            if (i + read_size <= size)
             {
                 cur_op_size = read_size;
-            } 
-            else 
+            }
+            else
             {
                 cur_op_size = size - i;
             }
@@ -313,32 +313,32 @@ int FQspiSfudBench(void)
             /* data check */
             if (memcmp(write_data, read_data, cur_op_size))
             {
-                FQSPI_ERROR("Data check ERROR! Please check you flash by other command.");
+                printf("Data check ERROR! Please check you flash by other command\r\n");
                 result = SFUD_ERR_READ;
             }
 
-            if (result != SFUD_SUCCESS) 
+            if (result != SFUD_SUCCESS)
             {
-                FQSPI_ERROR("Read %s failed, already rd for %lu bytes, read %d each time", flash->name, i, read_size);
+                printf("Read %s failed, already rd for %lu bytes, read %d each time\r\n", flash->name, i, read_size);
                 break;
             }
         }
 
-        if (result == SFUD_SUCCESS) 
+        if (result == SFUD_SUCCESS)
         {
             time_cast = FQspiGetTick() - start_time;
-            FQSPI_INFO("Read benchmark success, total time: %d.%03dS.",
-                   FQspiTickCastSeconds(time_cast), 
+            printf("Read benchmark success, total time: %d.%03dS\r\n",
+                   FQspiTickCastSeconds(time_cast),
                    FQspiTickCastMilliSec(time_cast));
-        } 
-        else 
+        }
+        else
         {
-            FQSPI_ERROR("Read benchmark has an error. Error code: %d.", result);
-        }        
+            printf("Read benchmark has an error. Error code: %d\r\n", result);
+        }
     }
     else
     {
-        FQSPI_ERROR("allocate buffer failed !!!");
+        printf("Allocate buffer failed !!!\r\n");
     }
 
     free(write_data);
@@ -349,8 +349,8 @@ int FQspiSfudBench(void)
 
 int FQspiSfudAutoTest(void)
 {
-    #define WRITE_READ_ADDR  0x360000
-    #define WRITE_READ_LEN 64
+#define WRITE_READ_ADDR  0x360000
+#define WRITE_READ_LEN 64
     sfud_err sfud_ret;
     const sfud_flash *flash = NULL;
     u8 status = 0;
@@ -368,28 +368,28 @@ int FQspiSfudAutoTest(void)
     sfud_ret = sfud_init();
     if (SFUD_SUCCESS == sfud_ret)
     {
-        FQSPI_INFO("sfud init success !!!");
+        printf("Sfud init success !!!\r\n");
     }
     else
     {
-        FQSPI_ERROR("sfud init failed !!!");
+        printf("Sfud init failed !!!\r\n");
         return -1;
     }
 
     flash = sfud_get_device(device_idx);
     if (NULL == flash)
     {
-        FQSPI_ERROR("flash not found!!!");
+        printf("Flash not found!!!\r\n");
         return -3;
     }
 
     if (flash->chip.capacity < SZ_1M)
     {
-        FQSPI_INFO("%d KB %s is current selected device.", flash->chip.capacity / SZ_1K, flash->name);
+        printf("%d KB %s is current selected device\r\n", flash->chip.capacity / SZ_1K, flash->name);
     }
     else
     {
-        FQSPI_INFO("%d MB %s is current selected device.", flash->chip.capacity / SZ_1M, flash->name);        
+        printf("%d MB %s is current selected device\r\n", flash->chip.capacity / SZ_1M, flash->name);
     }
 
     sfud_ready = TRUE;
@@ -404,12 +404,14 @@ int FQspiSfudAutoTest(void)
     /* 写入前需要先执行擦除操作 */
     result = FQspiSfudErase(WRITE_READ_ADDR, WRITE_READ_LEN);
     if (SFUD_SUCCESS != result)
+    {
         return result;
+    }
 
     result = sfud_write(flash, WRITE_READ_ADDR, WRITE_READ_LEN, write_buf);
     if (SFUD_SUCCESS != result)
     {
-        FQSPI_ERROR("sfud write flash failed!!!");
+        printf("Sfud write flash failed!!!\r\n");
         result = SFUD_ERR_NOT_FOUND;
         return result;
     }
@@ -419,21 +421,21 @@ int FQspiSfudAutoTest(void)
     result = sfud_read(flash, WRITE_READ_ADDR, WRITE_READ_LEN, read_buf);
     if (SFUD_SUCCESS != result)
     {
-        FQSPI_ERROR("sfud read flash failed!!!");
+        printf("Sfud read flash failed!!!\r\n");
         result = SFUD_ERR_NOT_FOUND;
         return result;
     }
 
-    for(u8 i = 0; i < WRITE_READ_LEN; i++)
+    for (u8 i = 0; i < WRITE_READ_LEN; i++)
     {
-        if(read_buf[i] != write_buf[i])
+        if (read_buf[i] != write_buf[i])
         {
-            FQSPI_ERROR("The read and write data is inconsistent\r\n");
+            printf("The read and write data is inconsistent\r\n");
             return SFUD_ERR_NOT_FOUND;
         }
     }
 
-    FQSPI_INFO("sfud qspi flash write and read success, auto test success\r\n");
+    printf("Sfud qspi flash write and read success, auto test success\r\n");
 
     return 0;
 }

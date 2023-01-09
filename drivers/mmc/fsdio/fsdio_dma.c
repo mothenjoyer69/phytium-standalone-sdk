@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: fsdio_dma.c
  * Date: 2022-06-01 14:21:41
  * LastEditTime: 2022-06-01 14:21:42
  * Description:  This files is for DMA related function implementation
- * 
- * Modify History: 
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  * 1.1   zhugengyu  2022/6/6     modify according to tech manual.
@@ -91,7 +91,7 @@ static FError FSdioSetupDMADescriptor(FSdio *const instance_p, FSdioData *data_p
     FASSERT(data_p);
     FASSERT(instance_p->desc_list.first_desc);
     u32 loop;
-    u32 buf_num = data_p->datalen / data_p->blksz + 
+    u32 buf_num = data_p->datalen / data_p->blksz +
                   ((data_p->datalen % data_p->blksz) ? 1U : 0U);
     volatile FSdioIDmaDesc *cur_desc = NULL;
     uintptr buff_addr = 0U;
@@ -101,15 +101,15 @@ static FError FSdioSetupDMADescriptor(FSdio *const instance_p, FSdioData *data_p
 
     if (buf_num > instance_p->desc_list.desc_num)
     {
-        FSDIO_ERROR("descriptor is short for transfer %d < %d", 
+        FSDIO_ERROR("Descriptor is too short to transfer %d < %d.",
                     instance_p->desc_list.desc_num, buf_num);
         return FSDIO_ERR_SHORT_BUF;
     }
 
-    memset((void *)instance_p->desc_list.first_desc, 0, 
+    memset((void *)instance_p->desc_list.first_desc, 0,
            sizeof(FSdioIDmaDesc) * instance_p->desc_list.desc_num);
 
-    FSDIO_INFO("%d of descriptor in use", buf_num);
+    FSDIO_INFO("%d of descriptor is in using.", buf_num);
     for (loop = 0U; loop < buf_num; loop++)
     {
         cur_desc = &(instance_p->desc_list.first_desc[loop]);
@@ -120,7 +120,7 @@ static FError FSdioSetupDMADescriptor(FSdio *const instance_p, FSdioData *data_p
         cur_desc->attribute = FSDIO_IDMAC_DES0_CH | FSDIO_IDMAC_DES0_OWN; /* descriptor list in chain, and set OWN bit  */
         cur_desc->attribute |= (is_first) ? FSDIO_IDMAC_DES0_FD : 0; /* is it the first entry ? */
         cur_desc->attribute |= (is_last) ? (FSDIO_IDMAC_DES0_LD | FSDIO_IDMAC_DES0_ER) : 0; /* is it the last entry ? */
-        
+
         /* set data length in transfer */
         cur_desc->non1 = 0U;
         cur_desc->len = FSDIO_IDMAC_DES2_BUF1_SIZE(data_p->blksz) | FSDIO_IDMAC_DES2_BUF2_SIZE(0U);
@@ -129,7 +129,7 @@ static FError FSdioSetupDMADescriptor(FSdio *const instance_p, FSdioData *data_p
         buff_addr = (uintptr)data_p->buf + (uintptr)(loop * data_p->blksz);
         if (buff_addr % data_p->blksz) /* make sure buffer aligned and not cross page boundary */
         {
-            FSDIO_ERROR("data buffer 0x%x not align", buff_addr);
+            FSDIO_ERROR("Data buffer 0x%x do not align.", buff_addr);
             return FSDIO_ERR_DMA_BUF_UNALIGN;
         }
 
@@ -145,8 +145,8 @@ static FError FSdioSetupDMADescriptor(FSdio *const instance_p, FSdioData *data_p
         desc_addr = is_last ? 0U : (uintptr)&instance_p->desc_list.first_desc[loop + 1];
         if (desc_addr % sizeof(FSdioIDmaDesc)) /* make sure dma descriptor aligned and not cross page boundary */
         {
-            FSDIO_ERROR("dma descriptor 0x%x not align", desc_addr);
-            return FSDIO_ERR_DMA_BUF_UNALIGN;            
+            FSDIO_ERROR("dma descriptor 0x%x do not align.", desc_addr);
+            return FSDIO_ERR_DMA_BUF_UNALIGN;
         }
 
 #ifdef __aarch64__
@@ -167,7 +167,7 @@ static FError FSdioSetupDMADescriptor(FSdio *const instance_p, FSdioData *data_p
 
 /**
  * @name: FSdioDMATransferData
- * @msg: 
+ * @msg:
  * @return {*}
  * @param {FSdio} *instance_p
  * @param {FSdioData} *data_p
@@ -177,7 +177,7 @@ static FError FSdioDMATransferData(FSdio *const instance_p, FSdioData *data_p)
     FASSERT(data_p);
     FError ret = FSDIO_SUCCESS;
     uintptr base_addr = instance_p->config.base_addr;
-                                 
+
     /* enable related interrupt */
     FSdioSetInterruptMask(instance_p, FSDIO_GENERAL_INTR, FSDIO_INTS_DATA_MASK, TRUE);
     FSdioSetInterruptMask(instance_p, FSDIO_IDMA_INTR, FSDIO_DMAC_INTS_MASK, TRUE);
@@ -185,15 +185,17 @@ static FError FSdioDMATransferData(FSdio *const instance_p, FSdioData *data_p)
     /* fill transfer buffer to DMA descriptor */
     ret = FSdioSetupDMADescriptor(instance_p, data_p);
     if (FSDIO_SUCCESS != ret)
+    {
         return ret;
+    }
 
     FSDIO_DATA_BARRIER();
 
-    FSDIO_INFO("descriptor@%p, trans bytes: %d, block size: %d",
-                instance_p->desc_list.first_desc,
-                data_p->datalen,
-                data_p->blksz);
-    
+    FSDIO_INFO("Descriptor@%p, trans bytes: %d, block size: %d",
+               instance_p->desc_list.first_desc,
+               data_p->datalen,
+               data_p->blksz);
+
     /* set transfer info to register */
     FSdioSetDescriptor(base_addr, (uintptr)(instance_p->desc_list.first_desc));
     FSdioSetTransBytes(base_addr, data_p->datalen);
@@ -219,37 +221,41 @@ FError FSdioDMATransfer(FSdio *const instance_p, FSdioCmdData *const cmd_data_p)
     cmd_data_p->success = FALSE; /* reset cmd transfer status */
 
     if (FT_COMPONENT_IS_READY != instance_p->is_ready)
-	{
-		FSDIO_ERROR("device is not yet initialized!!!");
+    {
+        FSDIO_ERROR("Device is not yet initialized!!!");
         return FSDIO_ERR_NOT_INIT;
     }
 
     if (FSDIO_IDMA_TRANS_MODE != instance_p->config.trans_mode)
     {
-        FSDIO_ERROR("device is not configure in DMA transfer mode");
+        FSDIO_ERROR("Device is not configure in DMA transfer mode.");
         return FSDIO_ERR_INVALID_STATE;
     }
 
     /* for removable media, check if card exists */
-    if ( (FALSE == instance_p->config.non_removable) &&
-         (FALSE == FSdioCheckIfCardExists(base_addr)))
+    if ((FALSE == instance_p->config.non_removable) &&
+        (FALSE == FSdioCheckIfCardExists(base_addr)))
     {
-        FSDIO_ERROR("card not detected !!!");
+        FSDIO_ERROR("Card is not detected !!!");
         return FSDIO_ERR_NO_CARD;
     }
 
     /* wait previous command finished and card not busy */
     ret = FSdioPollWaitBusyCard(instance_p);
     if (FSDIO_SUCCESS != ret)
+    {
         return ret;
+    }
 
     FSDIO_WRITE_REG(base_addr, FSDIO_RAW_INTS_OFFSET, 0xffffe);
 
     /* reset fifo and DMA before transfer */
 
     ret = FSdioResetCtrl(base_addr, FSDIO_CNTRL_FIFO_RESET | FSDIO_CNTRL_DMA_RESET);
-	if (FSDIO_SUCCESS != ret)
-		return ret;
+    if (FSDIO_SUCCESS != ret)
+    {
+        return ret;
+    }
 
     /* enable use of DMA */
     FSDIO_SET_BIT(base_addr, FSDIO_CNTRL_OFFSET, FSDIO_CNTRL_USE_INTERNAL_DMAC);
@@ -257,8 +263,8 @@ FError FSdioDMATransfer(FSdio *const instance_p, FSdioCmdData *const cmd_data_p)
 
     if (NULL != cmd_data_p->data_p) /* transfer data */
     {
-        ret = FSdioDMATransferData(instance_p, 
-                                    cmd_data_p->data_p);
+        ret = FSdioDMATransferData(instance_p,
+                                   cmd_data_p->data_p);
     }
 
     if (FSDIO_SUCCESS == ret) /* transfer command */
@@ -266,7 +272,7 @@ FError FSdioDMATransfer(FSdio *const instance_p, FSdioCmdData *const cmd_data_p)
         ret = FSdioTransferCmd(instance_p, cmd_data_p);
     }
 
-    return ret;        
+    return ret;
 }
 
 /**
@@ -289,14 +295,14 @@ FError FSdioPollWaitDMAEnd(FSdio *const instance_p, FSdioCmdData *const cmd_data
     const u32 wait_bits = (NULL == cmd_data_p->data_p) ? FSDIO_INT_CMD_BIT : (FSDIO_INT_CMD_BIT | FSDIO_INT_DTO_BIT);
 
     if (FT_COMPONENT_IS_READY != instance_p->is_ready)
-	{
-		FSDIO_ERROR("device is not yet initialized!!!");
+    {
+        FSDIO_ERROR("Device is not yet initialized!!!");
         return FSDIO_ERR_NOT_INIT;
     }
 
     if (FSDIO_IDMA_TRANS_MODE != instance_p->config.trans_mode)
     {
-        FSDIO_ERROR("device is not configure in DMA transfer mode");
+        FSDIO_ERROR("Device is not configure in DMA transfer mode.");
         return FSDIO_ERR_INVALID_STATE;
     }
 
@@ -307,18 +313,23 @@ FError FSdioPollWaitDMAEnd(FSdio *const instance_p, FSdioCmdData *const cmd_data
         reg_val = FSdioGetRawStatus(base_addr);
 
         if (delay % 1000 == 0)
+        {
             FSDIO_DEBUG("reg_val = 0x%x", reg_val);
+        }
 
         if (instance_p->relax_handler)
+        {
             instance_p->relax_handler();
-    } while (((wait_bits & reg_val) != wait_bits) && (--delay > 0));
-        
+        }
+    }
+    while (((wait_bits & reg_val) != wait_bits) && (--delay > 0));
+
     /* clear status to ack data done */
     FSdioClearRawStatus(base_addr);
 
     if (((wait_bits & reg_val) != wait_bits) && (delay <= 0))
     {
-        FSDIO_ERROR("wait cmd done timeout, raw ints: 0x%x", reg_val);
+        FSDIO_ERROR("Wait cmd done timeout, raw ints: 0x%x.", reg_val);
         return FSDIO_ERR_CMD_TIMEOUT;
     }
 
@@ -335,7 +346,7 @@ FError FSdioPollWaitDMAEnd(FSdio *const instance_p, FSdioCmdData *const cmd_data
     {
         ret = FSdioGetCmdResponse(instance_p, cmd_data_p);
     }
-    
+
     return ret;
 }
 
@@ -354,14 +365,14 @@ FError FSdioSetIDMAList(FSdio *const instance_p, volatile FSdioIDmaDesc *desc, u
     uintptr base_addr = instance_p->config.base_addr;
 
     if (FT_COMPONENT_IS_READY != instance_p->is_ready)
-	{
-		FSDIO_ERROR("device is not yet initialized!!!");
+    {
+        FSDIO_ERROR("Device is not yet initialized!!!");
         return FSDIO_ERR_NOT_INIT;
     }
 
     if (FSDIO_IDMA_TRANS_MODE != instance_p->config.trans_mode)
     {
-        FSDIO_ERROR("device is not configure in DMA transfer mode");
+        FSDIO_ERROR("Device is not configure in DMA transfer mode.");
         return FSDIO_ERR_INVALID_STATE;
     }
 

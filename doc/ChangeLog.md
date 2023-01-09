@@ -1,3 +1,191 @@
+# Phytium Standalone SDK 2023-01-09 ChangeLog
+
+Change Log since 2023-01-09
+
+## example
+- network/lwip_startup add func sys_now
+- The data type of timer_base_cnt is unified from u64 to u32.  
+- LwipTestLoop func modified. add  LinkDetectLoop(netif).
+
+# Phytium Standalone SDK 2023-01-04 ChangeLog
+
+Change Log since 2023-01-03
+
+## example
+
+- add header for all .c .h files in example/network
+
+## common
+
+- add header for files (fsleep fprintf fpritk) .c  .h in common/
+
+## third-party
+- modify lwip-2.1.2/ports/kconfig
+- modify lwip-2.1.2/kconfig
+- add header for all .c .h files in lwip-2.1.2/ports
+
+# Phytium Standalone SDK 2022-12-30 ChangeLog
+
+Change Log since 2022-12-27
+
+## drivers
+- update format for eth, usb, pcie, sdmmc
+
+# Phytium Standalone SDK 2022-12-30 ChangeLog
+
+Change Log since 2022-12-23
+
+## drivers
+
+- modify format issues in gic/i2c/ipc/pin/sata/timer/watchdog
+
+## third-party
+- add sata fatfs_0.1.4 port
+- delete fatfs_0.1.3 content
+- delete storage/sata_fatfs content
+
+# Phytium Standalone SDK 2022-12-30 ChangeLog
+
+Change Log since 2022-12-22
+
+## example
+
+- modify peripheral/  adc nand serial
+
+## drivers
+
+- modify adc nand serial
+
+## common
+
+- Modify the header file name to be consistent with the header macro definition
+- Print interface range adjustment
+
+# Phytium Standalone SDK 2022-12-27 ChangeLog
+
+Change Log since 2022-12-21
+
+## example
+
+- update print info for gic example
+
+## drivers
+
+- update format for can/gic/rtc
+- add file declare for pin/spi/usb
+
+## third-party
+
+- update fatfs/littlefs/lwip/sdmmc file declare
+
+# Phytium Standalone SDK 2022-12-21 ChangeLog
+
+Change Log since 2022-12-20
+
+## drivers
+
+- modify format issues in spi
+- modify format issues in pwm
+
+## third-party
+
+- modify format issues in sfud
+- modify format issues in littlefs
+
+
+# Phytium Standalone SDK 2022-12-20 ChangeLog
+
+Change Log since 2022-12-14
+
+## driver
+
+- modify format issues in dma
+
+## example
+
+- Modify format issues in dma example
+
+
+# Phytium Standalone SDK 2022-12-14 ChangeLog
+
+Change Log since 2022-12-08
+## aarch64
+
+- modify FilePath name
+- adjust macro definit and c++ support
+
+## arch/common
+
+- modify FilePath name
+- adjust  macro definit and c++ support
+
+## example
+
+- adjust "printf" and remove "FT_DEBUG_PRINT_*"
+- modify baremetal/example/storage/qspi_sfud/inc/qspi_sfud_example.h macro definit
+
+## common
+
+- modify FilePath name
+- adjust macro definit and c++ support
+- adjust Print interface that will be use f_printk
+
+## README.md
+
+- modify chip description
+
+# Phytium Standalone SDK 2022-12-14 ChangeLog
+
+Change Log since 2022-12-08
+
+## third-party
+
+- freemodbus-v16/port/port.h ,modify the #include "fcp15.h" ,only used in _aarch32_
+- freemodbus-v16/port/porttimer.c,change the TIMER_CLK_FREQ_HZ as FTIMER_CLK_FREQ_HZ
+- freemodbus-v16/port/porttimer.c,change the TIMER_TACHO_IRQ_ID as FTIMER_TACHO_IRQ_NUM
+
+# Phytium Standalone SDK 2022-12-08 ChangeLog
+
+Change Log since 2022-12-05
+
+## example
+- add LSuserShellNoWaitLoop api.This api can enables the NIC to receive data without blocking.
+- modify file format  all file adopt lf format.
+- add network/lwip_startup 
+- add network/raw_api/tcp_client 
+- add network/raw_api/tcp_server 
+- add network/raw_api/udp_client 
+- add network/raw_api/udp_server 
+- delete lwip_tftpclient
+- delete lwip_echo
+
+## third-party
+
+- add lwip_port.c && lwip_port.h
+- Restructuring the directory lwip-2.1.2/ports
+
+# Phytium Standalone SDK 2022-12-06 ChangeLog
+
+Change Log since 2022-12-06
+
+## drivers
+
+- Add media drivers ,including the dc & dp
+
+## example
+
+- Add media test to light the screen
+
+- Add LVGL demo to test the benchmark
+
+## third-party
+
+- Add LVGL library
+
+## README
+
+- Add media config
+
 # Phytium Standalone SDK 2022-12-06 ChangeLog
 
 Change Log since 2022-12-02

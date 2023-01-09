@@ -75,16 +75,6 @@ config USE_BACKTRACE
     prompt "Display a backtrace."
     default y
     
-config USE_FATFS
-    bool
-    prompt "Use FATFS"
-    default n
-    help
-        Include FATFS
-
-    if USE_FATFS
-        source "$STANDALONE_DIR/third-party/fatfs-0.1.3/Kconfig"
-    endif
 
 config USE_FATFS_0_1_4
     bool
@@ -125,6 +115,18 @@ config USE_LITTLE_FS
 
     if USE_LITTLE_FS
         source "$STANDALONE_DIR/third-party/littlefs-2.4.2/Kconfig"
+    endif
+
+    
+config USE_LVGL
+    bool
+    default n
+    prompt "Use LVGL"
+    help
+        Include USE_LVGL
+    
+    if USE_LVGL
+        source "$(STANDALONE_DIR)/third-party/lvgl/Kconfig"
     endif
 
 config USE_FREEMODBUS

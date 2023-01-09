@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: porttimer.c
  * Date: 2022-09-29 18:09:10
  * LastEditTime: 2022-09-29 18:09:10
  * Description:  This file is for timer port
- * 
- * Modify History: 
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -49,25 +49,25 @@
 
 /* ----------------------- static functions ---------------------------------*/
 
-static void FTimerExpiredISR( void );
+static void FTimerExpiredISR(void);
 static u64 tickrate_hz;
 #if defined(CONFIG_USE_PER_TIMER)
 
-#define TIMER_ID        33 /*0-37*/
-#define US2TICKS(us) ((TIMER_CLK_FREQ_HZ * (us) / 1000000ULL ) + 1ULL)
+#define TIMER_ID 33 /*0-37*/
+#define US2TICKS(us) ((FTIMER_CLK_FREQ_HZ * (us) / 1000000ULL) + 1ULL)
 
 u64 CntTick = 0;
 typedef struct
 {
-    u32     id;             /* id of timer */
-    boolean bits32;         /*otherwise 64 bit*/
-    boolean restartmode;    /*otherwise free-run*/
-    boolean cyc_cmp;         /*otherwise once cmp*/
-    boolean clear_cnt;       /*otherwise not clear*/
-    boolean forceload;      /*otherwise not force-load*/
-    u32 startcnt;           /*start cnt num*/
-    u32 cmptick32;          /*32bit cnt num*/
-    u64 cmptick64;          /*64bit cnt num*/
+    u32 id;              /* id of timer */
+    boolean bits32;      /*otherwise 64 bit*/
+    boolean restartmode; /*otherwise free-run*/
+    boolean cyc_cmp;     /*otherwise once cmp*/
+    boolean clear_cnt;   /*otherwise not clear*/
+    boolean forceload;   /*otherwise not force-load*/
+    u32 startcnt;        /*start cnt num*/
+    u32 cmptick32;       /*32bit cnt num*/
+    u64 cmptick64;       /*64bit cnt num*/
 } TimerTestConfigs;
 
 static FTimerTachoCtrl timer;
@@ -83,24 +83,23 @@ void TimerEnableIntr(FTimerTachoCtrl *instance_p)
 {
     FASSERT(instance_p);
 
-    u32 irqID = TIMER_TACHO_IRQ_ID(instance_p->config.id);
+    u32 irq_num = FTIMER_TACHO_IRQ_NUM(instance_p->config.id);
 
     u32 cpu_id;
     GetCpuId(&cpu_id);
-    printf("cpu_id is cpu_id %d \r\n",cpu_id);
-    InterruptSetTargetCpus(irqID, cpu_id);
+    InterruptSetTargetCpus(irq_num, cpu_id);
     /* disable timer irq */
-    InterruptMask(irqID);
+    InterruptMask(irq_num);
 
     /* umask timer irq */
-    InterruptSetPriority(irqID, IRQ_PRIORITY_VALUE_11);
-    InterruptInstall(irqID,(IrqHandler)FTimerExpiredISR, instance_p, instance_p->config.name);
+    InterruptSetPriority(irq_num, IRQ_PRIORITY_VALUE_11);
+    InterruptInstall(irq_num, (IrqHandler)FTimerExpiredISR, instance_p, instance_p->config.name);
 
     FTimerTachoSetIntr(instance_p);
     /* enable irq */
-    InterruptUmask(irqID);
+    InterruptUmask(irq_num);
 
-    return ;
+    return;
 }
 
 /**
@@ -145,14 +144,14 @@ static FError FTimerCfgInit(const TimerTestConfigs *timercfg_p)
         pconfig->cmp_type = FTIMER_ONCE_CMP;
     }
     ret = FTimerInit(&timer, pconfig);
-    if(FTIMER_TACHO_SUCCESS != ret)
+    if (FTIMER_TACHO_SUCCESS != ret)
     {
         return ret;
     }
-    
+
     /*将时间参数us装换成计时器的ticks，我们设置StartTick，将CmpTick设置为最大*/
     FTimerSetStartVal(&timer, timercfg.startcnt);
-    
+
     if (timercfg_p->bits32)
         ret |= FTimerSetPeriod32(&timer, timercfg.cmptick32);
     else
@@ -163,15 +162,14 @@ static FError FTimerCfgInit(const TimerTestConfigs *timercfg_p)
 #endif
 
 /* ----------------------- Start implementation -----------------------------*/
-BOOL
-xMBPortTimersInit( USHORT usTim1Timerout50us )
+BOOL xMBPortTimersInit(USHORT usTim1Timerout50us)
 {
-    MODBUS_DEBUG_I(" timer init.\r\n");
+    MODBUS_DEBUG_I("Timer init.");
 #if defined(CONFIG_USE_PER_TIMER)
     timercfg.id = TIMER_ID;
     timercfg.cyc_cmp = FTIMER_ONCE_CMP;
     timercfg.bits32 = TRUE;
-    timercfg.startcnt =(GENMASK(31, 0)) - US2TICKS(50*usTim1Timerout50us);
+    timercfg.startcnt = (GENMASK(31, 0)) - US2TICKS(50 * usTim1Timerout50us);
     timercfg.cmptick32 = GENMASK(31, 0);
     timercfg.cmptick64 = GENMASK_ULL(63, 0);
     FTimerCfgInit(&timercfg);
@@ -179,35 +177,35 @@ xMBPortTimersInit( USHORT usTim1Timerout50us )
     return TRUE;
 #else
     /*20000 = 1s / 50 us*/
-    tickrate_hz = (20000 / usTim1Timerout50us)-1;
+    tickrate_hz = (20000 / usTim1Timerout50us) - 1;
     GenericTimerSetupSystick(tickrate_hz, FTimerExpiredISR, IRQ_PRIORITY_VALUE_11);
     GenericTimerInterruptDisable();
     return TRUE;
 #endif
 }
 
-void xMBPortTimersClose( void )
+void xMBPortTimersClose(void)
 {
 #if defined(CONFIG_USE_PER_TIMER)
     /* stop timer first */
     FTimerStop(&timer);
     /* reset reg*/
     FTimerSoftwareReset(&timer);
-    
+
     timer.isready = 0;
     memset(&timer, 0, sizeof(timer));
 #endif
 }
 
-void vMBPortTimersDelay( USHORT usTimeOutMS )
+void vMBPortTimersDelay(USHORT usTimeOutMS)
 {
     fsleep_millisec(usTimeOutMS);
 }
 
 inline void
-vMBPortTimersEnable(  )
+vMBPortTimersEnable()
 {
-    MODBUS_DEBUG_I("en_time.\r\n");
+    MODBUS_DEBUG_I("Enable timer.");
     /* Enable the timer with the timeout passed to xMBPortTimersInit( ) */
 #if defined(CONFIG_USE_PER_TIMER)
     FTimerSetStartVal(&timer, timercfg.startcnt);
@@ -219,7 +217,7 @@ vMBPortTimersEnable(  )
 }
 
 inline void
-vMBPortTimersDisable(  )
+vMBPortTimersDisable()
 {
     /* Disable any pending timers. */
 #if defined(CONFIG_USE_PER_TIMER)
@@ -234,7 +232,7 @@ vMBPortTimersDisable(  )
  * must then call pxMBPortCBTimerExpired( ) to notify the protocol stack that
  * the timer has expired.
  */
-static void FTimerExpiredISR( void )
+static void FTimerExpiredISR(void)
 {
-    ( void )pxMBPortCBTimerExpired(  );
+    (void)pxMBPortCBTimerExpired();
 }

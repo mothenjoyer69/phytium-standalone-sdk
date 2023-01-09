@@ -11,7 +11,7 @@
  * See the Phytium Public License for more details. 
  *  
  * 
- * FilePath: trace_uart.S
+ * FilePath: ftrace_uart.S
  * Date: 2022-06-10 14:49:22
  * LastEditTime: 2022-06-13 16:13:32
  * Description:  This files is for aarch64 trace uart function implmentation

@@ -22,16 +22,16 @@
  * 1.0   zhugengyu  2021/12/2    init
  */
 
-#ifndef _FT_SLINK_LIST_H_
-#define _FT_SLINK_LIST_H_
+#ifndef FSLINK_LIST_H
+#define FSLINK_LIST_H
+
+#include "ftypes.h"
+#include "fkernel.h"
 
 #ifdef __cplusplus
 extern "C"
 {
 #endif
-
-#include "ftypes.h"
-#include "fkernel.h"
 
 /**
  * Single List structure

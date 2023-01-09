@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: ds1339_rtc.c
  * Date: 2022-06-23 17:14:36
  * LastEditTime: 2022-06-23 17:14:36
  * Description:  This file is for ds1339
- * 
- * Modify History: 
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  * 0.1  liushengming    2022.06.23     init
@@ -51,9 +51,9 @@
 static FI2c master_device;
 static FMioCtrl rtc_ds1339;
 
-u8 (*bcd_date)[7] = {0};
+u8(*bcd_date)[7] = {0};
 
-static FError DsRtcDateTest(FRtcDateTimer* rtc_time)
+static FError DsRtcDateTest(FRtcDateTimer *rtc_time)
 {
     FASSERT(rtc_time != NULL);
 
@@ -62,7 +62,7 @@ static FError DsRtcDateTest(FRtcDateTimer* rtc_time)
     {
         return FI2C_ERR_INVAL_PARM;
     }
-    
+
     /* Check validity of minutes value */
     if (rtc_time->minute > 59)
     {
@@ -74,7 +74,7 @@ static FError DsRtcDateTest(FRtcDateTimer* rtc_time)
     {
         return FI2C_ERR_INVAL_PARM;
     }
-    
+
     /* Check validity of hours value */
     if (rtc_time->hour > 23)
     {
@@ -129,14 +129,14 @@ FError FDs1339RtcInit(void)
     i2cconfig_p = FI2cLookupConfig(FI2C0_ID);
     /* Modify configuration */
     i2cconfig = *i2cconfig_p;
-    i2cconfig.base_addr = FMioFuncGetAddress(pctrl,FMIO_FUNC_SET_I2C);
-    i2cconfig.irq_num = FMioFuncGetIrqNum(pctrl,FMIO_FUNC_SET_I2C);
+    i2cconfig.base_addr = FMioFuncGetAddress(pctrl, FMIO_FUNC_SET_I2C);
+    i2cconfig.irq_num = FMioFuncGetIrqNum(pctrl, FMIO_FUNC_SET_I2C);
     i2cconfig.slave_addr = DS_1339_ADDR;
 
     FI2cDeInitialize(instance_p);
     /* Initialization */
     ret = FI2cCfgInitialize(instance_p, &i2cconfig);
-    if(ret != FDSRTC_SUCCESS)
+    if (ret != FDSRTC_SUCCESS)
     {
         return ret;
     }
@@ -146,17 +146,17 @@ FError FDs1339RtcInit(void)
     instance_p->master_evt_handlers[FI2C_EVT_MASTER_WRITE_DONE] = NULL;
 
     RTC_TEST_DEBUG_I("Set target slave_addr: 0x%x with mio-%d.\r\n", instance_p->config.slave_addr, DS_1339_MIO);
-    RTC_TEST_DEBUG_I("Base_addr:0x%x,IRQ_num:%d.\r\n",instance_p->config.base_addr,instance_p->config.irq_num);
+    RTC_TEST_DEBUG_I("Base_addr:0x%x,IRQ_num:%d.\r\n", instance_p->config.base_addr, instance_p->config.irq_num);
     return ret;
 }
 
 /**
- * @name: 
- * @msg: 
+ * @name:
+ * @msg:
  * @return {*}
  * @param {FRtcDateTimer*} rtc_time
  */
-FError FDs1339RtcSet (FRtcDateTimer* rtc_time)
+FError FDs1339RtcSet(FRtcDateTimer *rtc_time)
 {
     FASSERT(rtc_time != NULL);
     FError ret = FDSRTC_SUCCESS;
@@ -179,24 +179,28 @@ FError FDs1339RtcSet (FRtcDateTimer* rtc_time)
         return ret;
     }
 
-    data_buf[0] = BIN_TO_BCD (rtc_time->second);
-    
-    data_buf[1] = BIN_TO_BCD (rtc_time->minute);
+    data_buf[0] = BIN_TO_BCD(rtc_time->second);
 
-    data_buf[2] = BIN_TO_BCD (rtc_time->hour);
+    data_buf[1] = BIN_TO_BCD(rtc_time->minute);
 
-    data_buf[3] = BIN_TO_BCD (rtc_time->day_of_week + 1);
+    data_buf[2] = BIN_TO_BCD(rtc_time->hour);
 
-    data_buf[4] = BIN_TO_BCD (rtc_time->day_of_month);
+    data_buf[3] = BIN_TO_BCD(rtc_time->day_of_week + 1);
+
+    data_buf[4] = BIN_TO_BCD(rtc_time->day_of_month);
 
     if (rtc_time->year >= 2000)
+    {
         century = 0x80;
+    }
     else
+    {
         century = 0x0;
-    data_buf[5] = (BIN_TO_BCD (rtc_time->month) | century);
+    }
+    data_buf[5] = (BIN_TO_BCD(rtc_time->month) | century);
 
-    data_buf[6] = BIN_TO_BCD (rtc_time->year % 100);
-    
+    data_buf[6] = BIN_TO_BCD(rtc_time->year % 100);
+
     /*FI2cMasterWriteIntr*/
     ret = FI2cMasterWritePoll(instance_p, 0, 1, data_buf, sizeof(data_buf));
     if (ret != FDSRTC_SUCCESS)
@@ -204,17 +208,17 @@ FError FDs1339RtcSet (FRtcDateTimer* rtc_time)
         RTC_TEST_DEBUG_E("DS1339  FI2cMasterWritePoll error.\r\n");
         return ret;
     }
-    
+
     return ret;
 }
 
 /**
- * @name: 
- * @msg: 
+ * @name:
+ * @msg:
  * @return {*}
  * @param {FRtcDateTimer*} rtc_time
  */
-FError FDs1339RtcGet (FRtcDateTimer* rtc_time)
+FError FDs1339RtcGet(FRtcDateTimer *rtc_time)
 {
     FASSERT(rtc_time != NULL);
     FError ret = FDSRTC_SUCCESS;
@@ -239,22 +243,26 @@ FError FDs1339RtcGet (FRtcDateTimer* rtc_time)
         return ret;
     }
 
-    rtc_time->second = BCD_TO_BIN (data_buf[DS1339_SEC_REG] & 0x7F);
+    rtc_time->second = BCD_TO_BIN(data_buf[DS1339_SEC_REG] & 0x7F);
 
-    rtc_time->minute = BCD_TO_BIN (data_buf[DS1339_MIN_REG] & 0x7F);
+    rtc_time->minute = BCD_TO_BIN(data_buf[DS1339_MIN_REG] & 0x7F);
 
-    rtc_time->hour = BCD_TO_BIN (data_buf[DS1339_HOUR_REG] & 0x3F);
+    rtc_time->hour = BCD_TO_BIN(data_buf[DS1339_HOUR_REG] & 0x3F);
 
-    rtc_time->day_of_week = BCD_TO_BIN ((data_buf[DS1339_DAY_REG] - 1) & 0x07);
+    rtc_time->day_of_week = BCD_TO_BIN((data_buf[DS1339_DAY_REG] - 1) & 0x07);
 
-    rtc_time->day_of_month = BCD_TO_BIN (data_buf[DS1339_DATE_REG] & 0x3F);
+    rtc_time->day_of_month = BCD_TO_BIN(data_buf[DS1339_DATE_REG] & 0x3F);
 
-    rtc_time->month = BCD_TO_BIN (data_buf[DS1339_MONTH_REG] & 0x1F);
+    rtc_time->month = BCD_TO_BIN(data_buf[DS1339_MONTH_REG] & 0x1F);
 
     if (data_buf[DS1339_MONTH_REG] & 0x80)
-        rtc_time->year = BCD_TO_BIN (data_buf[DS1339_YEAR_REG]) + 2000;
+    {
+        rtc_time->year = BCD_TO_BIN(data_buf[DS1339_YEAR_REG]) + 2000;
+    }
     else
-        rtc_time->year = BCD_TO_BIN (data_buf[DS1339_YEAR_REG]) + 1900;
-    
+    {
+        rtc_time->year = BCD_TO_BIN(data_buf[DS1339_YEAR_REG]) + 1900;
+    }
+
     return ret;
 }

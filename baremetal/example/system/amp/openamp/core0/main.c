@@ -1,13 +1,13 @@
 /*
- * @ : Copyright (c) 2021 Phytium Information Technology, Inc. 
- *  
+ * @ : Copyright (c) 2021 Phytium Information Technology, Inc.
+ *
  * SPDX-License-Identifier: Apache-2.0.
- * 
+ *
  * @Date: 2021-12-09 17:12:52
  * LastEditTime: 2022-03-09 13:22:44
- * @Description:  This files is for 
- * 
- * @Modify History: 
+ * @Description:  This files is for
+ *
+ * @Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -50,7 +50,7 @@ int main(void)
     if (ret)
     {
         OPENAMP_MAIN_DEBUG_E("Failed to initialize system. \n");
-		return ret;
+        return ret;
     }
     TestLetterShell() ;
 }
@@ -59,7 +59,7 @@ int main(void)
 
 int main(void)
 {
-    OPENAMP_MAIN_DEBUG_I("complier %s ,%s \r\n",__DATE__, __TIME__) ;
+    OPENAMP_MAIN_DEBUG_I("complier %s ,%s \r\n", __DATE__, __TIME__) ;
     rpmsg_echo(0, NULL);
     return 0 ;
 }

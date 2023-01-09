@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: fmodbus_example.c
  * Date: 2022-10-13 18:04:06
  * LastEditTime: 2022-10-13 18:04:06
- * Description:  This file is for modbus example
- * 
- * Modify History: 
+ * Description:  This file is for
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -42,43 +42,36 @@
 /*开关寄存器定义*/
 #define REG_DISC_START      0x0000
 #define REG_DISC_SIZE       16
-/* ----------------------- define -------------------------------------------*/
-#define MODBUS_DEBUG_TAG "MODBUS_EXP"
-
-#define MODBUS_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(MODBUS_DEBUG_TAG, format, ##__VA_ARGS__)
-#define MODBUS_DEBUG_W(format, ...) FT_DEBUG_PRINT_W(MODBUS_DEBUG_TAG, format, ##__VA_ARGS__)
-#define MODBUS_DEBUG_E(format, ...) FT_DEBUG_PRINT_E(MODBUS_DEBUG_TAG, format, ##__VA_ARGS__)
-
 /* ----------------------- Static variables ---------------------------------*/
 static USHORT   usRegInputStart = REG_INPUT_START;
-static USHORT   usRegInputBuf[REG_INPUT_NREGS] = {0x1000,0x1001,0x1002,0x1003,0x1004,0x1005,0x1006,0x1007};
+static USHORT   usRegInputBuf[REG_INPUT_NREGS] = {0x1000, 0x1001, 0x1002, 0x1003, 0x1004, 0x1005, 0x1006, 0x1007};
 
 static USHORT   usRegHoldingStart = REG_HOLDING_START;
-static USHORT   usRegHoldingBuf[REG_HOLDING_NREGS] = {0x1234,0x1235,0x1236,0x1237,0x1238,0x1239,0x123a,0x123b};
+static USHORT   usRegHoldingBuf[REG_HOLDING_NREGS] = {0x1234, 0x1235, 0x1236, 0x1237, 0x1238, 0x1239, 0x123a, 0x123b};
 
-static unsigned char ucRegCoilsBuf[REG_COILS_SIZE / 8] = {0x01,0x02};
+static unsigned char ucRegCoilsBuf[REG_COILS_SIZE / 8] = {0x01, 0x02};
 
-static unsigned char ucRegDiscBuf[REG_DISC_SIZE / 8] = {0x01,0x02};
+static unsigned char ucRegDiscBuf[REG_DISC_SIZE / 8] = {0x01, 0x02};
 /* ----------------------- Start implementation -----------------------------*/
-void FModbusRun( u8 id ,u32 baudrate)
+void FModbusRun(u8 id, u32 baudrate)
 {
     eMBErrorCode    eStatus;
-    eStatus = eMBInit( MB_RTU, 0x0A, id, baudrate, MB_PAR_EVEN );
+    eStatus = eMBInit(MB_RTU, 0x0A, id, baudrate, MB_PAR_EVEN);
     for (size_t i = 0; i < REG_HOLDING_NREGS; i++)
     {
-        usRegHoldingBuf[i] = ( u16 )i;
+        usRegHoldingBuf[i] = (u16)i;
     }
-    
+
     for (size_t i = 0; i < REG_INPUT_NREGS; i++)
     {
-        usRegInputBuf[i] = ( u16 )i;
+        usRegInputBuf[i] = (u16)i;
     }
-    
+
     /* Enable the Modbus Protocol Stack. */
-    eStatus = eMBEnable(  );
+    eStatus = eMBEnable();
     for (;;)
     {
-        ( void )eMBPoll(  );
+        (void)eMBPoll();
     }
 }
 
@@ -90,22 +83,22 @@ void FModbusRun( u8 id ,u32 baudrate)
  * @param {USHORT} usAddress
  * @param {USHORT} usNRegs
  */
-eMBErrorCode eMBRegInputCB( UCHAR * pucRegBuffer, USHORT usAddress, USHORT usNRegs )
+eMBErrorCode eMBRegInputCB(UCHAR *pucRegBuffer, USHORT usAddress, USHORT usNRegs)
 {
-    MODBUS_DEBUG_I("***eMBRegInputCB***\r\n");
+    printf("***eMBRegInputCB***\r\n");
     eMBErrorCode eStatus = MB_ENOERR;
     int16_t             iRegIndex;
 
-    if( ((int16_t)usAddress  >= REG_INPUT_START )
-        && ( usAddress + usNRegs <= REG_INPUT_START + REG_INPUT_NREGS ) )
+    if (((int16_t)usAddress  >= REG_INPUT_START)
+        && (usAddress + usNRegs <= REG_INPUT_START + REG_INPUT_NREGS))
     {
-        iRegIndex = ( int16_t )( usAddress - usRegInputStart );
-        while( usNRegs > 0 )
+        iRegIndex = (int16_t)(usAddress - usRegInputStart);
+        while (usNRegs > 0)
         {
             *pucRegBuffer++ =
-                ( unsigned char )( usRegInputBuf[iRegIndex] >> 8 );
+                (unsigned char)(usRegInputBuf[iRegIndex] >> 8);
             *pucRegBuffer++ =
-                ( unsigned char )( usRegInputBuf[iRegIndex] & 0xFF );
+                (unsigned char)(usRegInputBuf[iRegIndex] & 0xFF);
             iRegIndex++;
             usNRegs--;
         }
@@ -127,40 +120,40 @@ eMBErrorCode eMBRegInputCB( UCHAR * pucRegBuffer, USHORT usAddress, USHORT usNRe
  * @param {USHORT} usNRegs
  * @param {eMBRegisterMode} eMode
  */
-eMBErrorCode eMBRegHoldingCB( UCHAR * pucRegBuffer, USHORT usAddress, USHORT usNRegs,
-                 eMBRegisterMode eMode )
+eMBErrorCode eMBRegHoldingCB(UCHAR *pucRegBuffer, USHORT usAddress, USHORT usNRegs,
+                             eMBRegisterMode eMode)
 {
-    MODBUS_DEBUG_I("***eMBRegHoldingCB***\r\n");
+    printf("***eMBRegHoldingCB***\r\n");
     eMBErrorCode    eStatus = MB_ENOERR;
     int             iRegIndex;
 
-    if( ( (int16_t)usAddress >= REG_HOLDING_START ) &&
-        ( usAddress + usNRegs <= REG_HOLDING_START + REG_HOLDING_NREGS ) )
+    if (((int16_t)usAddress >= REG_HOLDING_START) &&
+        (usAddress + usNRegs <= REG_HOLDING_START + REG_HOLDING_NREGS))
     {
-        iRegIndex = ( int )( usAddress - usRegHoldingStart );
-        switch ( eMode )
+        iRegIndex = (int)(usAddress - usRegHoldingStart);
+        switch (eMode)
         {
             /* Pass current register values to the protocol stack. */
-        case MB_REG_READ:
-            while( usNRegs > 0 )
-            {
-                *pucRegBuffer++ = ( unsigned char )( usRegHoldingBuf[iRegIndex] >> 8 );
-                *pucRegBuffer++ = ( unsigned char )( usRegHoldingBuf[iRegIndex] & 0xFF );
-                iRegIndex++;
-                usNRegs--;
-            }
-            break;
+            case MB_REG_READ:
+                while (usNRegs > 0)
+                {
+                    *pucRegBuffer++ = (unsigned char)(usRegHoldingBuf[iRegIndex] >> 8);
+                    *pucRegBuffer++ = (unsigned char)(usRegHoldingBuf[iRegIndex] & 0xFF);
+                    iRegIndex++;
+                    usNRegs--;
+                }
+                break;
 
             /* Update current register values with new values from the
              * protocol stack. */
-        case MB_REG_WRITE:
-            while( usNRegs > 0 )
-            {
-                usRegHoldingBuf[iRegIndex] = *pucRegBuffer++ << 8;
-                usRegHoldingBuf[iRegIndex] |= *pucRegBuffer++;
-                iRegIndex++;
-                usNRegs--;
-            }
+            case MB_REG_WRITE:
+                while (usNRegs > 0)
+                {
+                    usRegHoldingBuf[iRegIndex] = *pucRegBuffer++ << 8;
+                    usRegHoldingBuf[iRegIndex] |= *pucRegBuffer++;
+                    iRegIndex++;
+                    usNRegs--;
+                }
         }
     }
     else
@@ -180,42 +173,42 @@ eMBErrorCode eMBRegHoldingCB( UCHAR * pucRegBuffer, USHORT usAddress, USHORT usN
  * @param {USHORT} usNCoils
  * @param {eMBRegisterMode} eMode
  */
-eMBErrorCode eMBRegCoilsCB( UCHAR * pucRegBuffer, USHORT usAddress, USHORT usNCoils,
-               eMBRegisterMode eMode )
+eMBErrorCode eMBRegCoilsCB(UCHAR *pucRegBuffer, USHORT usAddress, USHORT usNCoils,
+                           eMBRegisterMode eMode)
 {
-    MODBUS_DEBUG_I("***eMBRegCoilsCB***\r\n");
+    printf("***eMBRegCoilsCB***\r\n");
     eMBErrorCode    eStatus = MB_ENOERR;
-    s16           iNCoils = ( s16 )usNCoils;
+    s16           iNCoils = (s16)usNCoils;
     u16  usBitOffset;
 
     /* Check if we have registers mapped at this block. */
-    if( ( (int16_t)usAddress >= REG_COILS_START ) &&
-        ( usAddress + usNCoils <= REG_COILS_START + REG_COILS_SIZE ) )
+    if (((int16_t)usAddress >= REG_COILS_START) &&
+        (usAddress + usNCoils <= REG_COILS_START + REG_COILS_SIZE))
     {
-        usBitOffset = ( u16 )( usAddress - REG_COILS_START );
-        switch ( eMode )
+        usBitOffset = (u16)(usAddress - REG_COILS_START);
+        switch (eMode)
         {
-                /* Read current values and pass to protocol stack. */
+            /* Read current values and pass to protocol stack. */
             case MB_REG_READ:
-                while( iNCoils > 0 )
+                while (iNCoils > 0)
                 {
                     *pucRegBuffer++ =
-                        xMBUtilGetBits( ucRegCoilsBuf, usBitOffset,
-                                        ( unsigned char )( iNCoils >
-                                                           8 ? 8 :
-                                                           iNCoils ) );
+                        xMBUtilGetBits(ucRegCoilsBuf, usBitOffset,
+                                       (unsigned char)(iNCoils >
+                                                       8 ? 8 :
+                                                       iNCoils));
                     iNCoils -= 8;
                     usBitOffset += 8;
                 }
                 break;
 
-                /* Update current register values. */
+            /* Update current register values. */
             case MB_REG_WRITE:
-                while( iNCoils > 0 )
+                while (iNCoils > 0)
                 {
-                    xMBUtilSetBits( ucRegCoilsBuf, usBitOffset,
-                                    ( unsigned char )( iNCoils > 8 ? 8 : iNCoils ),
-                                    *pucRegBuffer++ );
+                    xMBUtilSetBits(ucRegCoilsBuf, usBitOffset,
+                                   (unsigned char)(iNCoils > 8 ? 8 : iNCoils),
+                                   *pucRegBuffer++);
                     iNCoils -= 8;
                 }
                 break;
@@ -237,24 +230,24 @@ eMBErrorCode eMBRegCoilsCB( UCHAR * pucRegBuffer, USHORT usAddress, USHORT usNCo
  * @param {USHORT} usAddress
  * @param {USHORT} usNDiscrete
  */
-eMBErrorCode eMBRegDiscreteCB( UCHAR * pucRegBuffer, USHORT usAddress, USHORT usNDiscrete )
+eMBErrorCode eMBRegDiscreteCB(UCHAR *pucRegBuffer, USHORT usAddress, USHORT usNDiscrete)
 {
-    MODBUS_DEBUG_I("***eMBRegDiscreteCB***\r\n");
+    printf("***eMBRegDiscreteCB***\r\n");
     eMBErrorCode    eStatus = MB_ENOERR;
-    s16           iNDiscrete = ( s16 )usNDiscrete;
+    s16           iNDiscrete = (s16)usNDiscrete;
     u16  usBitOffset;
 
     /* Check if we have registers mapped at this block. */
-    if( ( (int16_t)usAddress >= REG_DISC_START ) &&
-        ( usAddress + usNDiscrete <= REG_DISC_START + REG_DISC_SIZE ) )
+    if (((int16_t)usAddress >= REG_DISC_START) &&
+        (usAddress + usNDiscrete <= REG_DISC_START + REG_DISC_SIZE))
     {
-        usBitOffset = ( u16 )( usAddress - REG_DISC_START );
-        while( iNDiscrete > 0 )
+        usBitOffset = (u16)(usAddress - REG_DISC_START);
+        while (iNDiscrete > 0)
         {
             *pucRegBuffer++ =
-                xMBUtilGetBits( ucRegDiscBuf, usBitOffset,
-                                ( unsigned char )( iNDiscrete >
-                                                   8 ? 8 : iNDiscrete ) );
+                xMBUtilGetBits(ucRegDiscBuf, usBitOffset,
+                               (unsigned char)(iNDiscrete >
+                                               8 ? 8 : iNDiscrete));
             iNDiscrete -= 8;
             usBitOffset += 8;
         }

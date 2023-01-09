@@ -21,12 +21,17 @@
  * ----- ------     --------    --------------------------------------
  */
 
-#ifndef DRIVERS_GIC_FGIC_HW_H
-#define DRIVERS_GIC_FGIC_HW_H
+#ifndef FGIC_HW_H
+#define FGIC_HW_H
 
 #include "ftypes.h"
 #include "fio.h"
 #include "fkernel.h"
+
+#ifdef __cplusplus
+extern "C"
+{
+#endif
 
 /* Distributor */
 #define FGIC_GICD_CTLR_OFFSET 0x00000000U       /* Distributor Control Register ,RW */
@@ -166,7 +171,7 @@
 #define FGIC_GICD_ISENABLER_WRITE_N_MASK(gicd_base,itnum,reg) FGIC_WRITEREG32(gicd_base , FGIC_GICD_ISENABLER_OFFSET + ((itnum >> 5)<<2), reg)
 
 /* FGIC_GICD_TYPER_OFFSET --- Provides information about what features the GIC implementation supports. */
-#define FGIC_GICD_TYPER_ITLINESNUMBER_MASK 0x1f  
+#define FGIC_GICD_TYPER_ITLINESNUMBER_MASK 0x1f
 
 
 /* FGIC_GICD_ICENABLER_OFFSET --- SPI close */
@@ -311,5 +316,9 @@
 
 #define FGIC_GICR_NSACR_WRITE(sgi_base, reg) FGIC_WRITEREG32(sgi_base , FGIC_GICR_NSACR_OFFSET, reg)
 #define FGIC_GICR_NSACR_READ(sgi_base) FGIC_READREG32(sgi_base , FGIC_GICR_NSACR_OFFSET)
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

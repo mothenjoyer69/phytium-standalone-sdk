@@ -40,6 +40,7 @@ extern void LSUserShellWrite(char data);
 extern signed char LSUserShellRead(char *data);
 extern void LSSerialConfig();
 extern void LSSerialWaitLoop();
+extern void LSSerialBNoWaitLoop();
 
 /**
  * @brief 用户shell初始化
@@ -54,9 +55,25 @@ void LSUserShellLoop(void)
 
     shell_object.write = LSUserShellWrite;
     shell_object.read = LSUserShellRead;
-    shellInit(&shell_object, shell_buffer, 4096);
+    shellInit(&shell_object, shell_buffer, sizeof(shell_buffer));
 
     LSSerialWaitLoop();
+}
+
+void LSUserShellInit(void)
+{
+    u32 reg_val;
+
+    LSSerialConfig();
+
+    shell_object.write = LSUserShellWrite;
+    shell_object.read = LSUserShellRead;
+    shellInit(&shell_object, shell_buffer, sizeof(shell_buffer));
+}
+
+void LSuserShellNoWaitLoop(void)
+{
+     LSSerialBNoWaitLoop();
 }
 
 /**
@@ -77,7 +94,7 @@ int LSUserGetLastRet(void)
  */
 void LSUserExec(const char *cmd)
 {
-    LSUserPrintf("exec: '%s'==========\r\n", cmd);
+    LSUserPrintf("Exec: '%s'==========\r\n", cmd);
     shellRun(&shell_object, cmd);
     LSUserPrintf("================\r\n");
     return;

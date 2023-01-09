@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: spiffs_ops.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 08:24:47
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This files is for
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -32,11 +32,11 @@
 #include "spiffs_port.h"
 #include "spiffs_ops.h"
 #ifdef CONFIG_SPIFFS_ON_FSPIM_SFUD
-#include "fspim_spiffs_port.h"
+    #include "fspim_spiffs_port.h"
 #endif
 
 #ifdef CONFIG_SPIFFS_ON_FQSPI_SFUD
-#include "fqspi_spiffs_port.h"
+    #include "fqspi_spiffs_port.h"
 #endif
 /************************** Constant Definitions *****************************/
 #define FSPIFFS_RW_BUF_SIZE             64
@@ -104,21 +104,21 @@ int FSpiffsOpsMount(boolean do_format)
     if (do_format)
     {
         result = SPIFFS_mount(&instance.fs,
-                            &config,
-                            (u8_t *)fspiffs_work_buf,
-                            (u8_t *)fspiffs_fds_buf,
-                            sizeof(fspiffs_fds_buf),
-                            (u8_t *)fspiffs_cache_buf,
-                            sizeof(fspiffs_cache_buf),
-                            NULL);
+                              &config,
+                              (u8_t *)fspiffs_work_buf,
+                              (u8_t *)fspiffs_fds_buf,
+                              sizeof(fspiffs_fds_buf),
+                              (u8_t *)fspiffs_cache_buf,
+                              sizeof(fspiffs_cache_buf),
+                              NULL);
 
         /* try mount to get status of filesystem  */
         if ((SPIFFS_OK != result) && (SPIFFS_ERR_NOT_A_FS != result))
         {
-            /* if not a valid filesystem, continue to format, 
+            /* if not a valid filesystem, continue to format,
                 other error cannot handle, just exit */
             FSPIFFS_ERROR("mount spiffs failed: %d", result);
-            return FSPIFFS_OPS_MOUNT_FAILED;            
+            return FSPIFFS_OPS_MOUNT_FAILED;
         }
 
         /* must be unmounted prior to formatting */
@@ -130,18 +130,18 @@ int FSpiffsOpsMount(boolean do_format)
         {
             FSPIFFS_ERROR("format spiffs failed: %d", result);
             return FSPIFFS_OPS_FORMAT_FAILED;
-        }                
+        }
     }
 
     /* real mount */
     result = SPIFFS_mount(&instance.fs,
-                        &config,
-                        (u8_t *)fspiffs_work_buf,
-                        (u8_t *)fspiffs_fds_buf,
-                        sizeof(fspiffs_fds_buf),
-                        (u8_t *)fspiffs_cache_buf,
-                        sizeof(fspiffs_cache_buf),
-                        NULL);
+                          &config,
+                          (u8_t *)fspiffs_work_buf,
+                          (u8_t *)fspiffs_fds_buf,
+                          sizeof(fspiffs_fds_buf),
+                          (u8_t *)fspiffs_cache_buf,
+                          sizeof(fspiffs_cache_buf),
+                          NULL);
     if (SPIFFS_OK != result)
     {
         FSPIFFS_ERROR("remount spiffs failed: %d, you may format the medium first", result);
@@ -199,7 +199,7 @@ int FSpiffsOpsCreateFile(const char *file_name)
         FSPIFFS_ERROR("failed to get status of file %s errno %d", file_name, SPIFFS_errno(&instance.fs));
         ret = FSPIFFS_OPS_OPEN_FILE_FAILED;
         goto err_exit;
-    }    
+    }
 
     if (0 != strcmp(status.name, file_name))
     {
@@ -229,7 +229,7 @@ int FSpiffsOpsWriteFile(const char *file_name, const char *str)
     int ret = FSPIFFS_OPS_OK;
     const u32 wr_len = strlen(str) + 1;
 
-    spiffs_file fd = SPIFFS_open(&instance.fs, file_name, SPIFFS_RDWR| SPIFFS_TRUNC, 0);
+    spiffs_file fd = SPIFFS_open(&instance.fs, file_name, SPIFFS_RDWR | SPIFFS_TRUNC, 0);
     if (0 > fd)
     {
         FSPIFFS_ERROR("failed to open file %s errno %d", file_name, SPIFFS_errno(&instance.fs));
@@ -253,7 +253,7 @@ int FSpiffsOpsWriteFile(const char *file_name, const char *str)
         FSPIFFS_ERROR("failed to get status of file %s errno %d", file_name, SPIFFS_errno(&instance.fs));
         ret = FSPIFFS_OPS_WRITE_FILE_FAILED;
         goto err_exit;
-    }  
+    }
 
     if (status.size != wr_len)
     {
@@ -267,7 +267,7 @@ int FSpiffsOpsWriteFile(const char *file_name, const char *str)
     printf("write file %s with %d bytes success !!!\r\n", file_name, wr_len);
 err_exit:
     (void)SPIFFS_close(&instance.fs, fd);
-    return ret; 
+    return ret;
 }
 
 int FSpiffsOpsReadFile(const char *file_name)
@@ -315,7 +315,7 @@ int FSpiffsOpsReadFile(const char *file_name)
         goto err_exit;
     }
 
-    memset(fspiffs_rw_buf, 0 , FSPIFFS_RW_BUF_SIZE);
+    memset(fspiffs_rw_buf, 0, FSPIFFS_RW_BUF_SIZE);
 
     /* seek to offset and start read */
     if (0 > SPIFFS_lseek(&instance.fs, fd, 0, SPIFFS_SEEK_SET))
@@ -336,11 +336,11 @@ int FSpiffsOpsReadFile(const char *file_name)
         goto err_exit;
     }
 
-    printf("read file %s with %d bytes successfully !!!\r\n", 
-            file_name, read_bytes);
+    printf("read file %s with %d bytes successfully !!!\r\n",
+           file_name, read_bytes);
     FtDumpHexByte(fspiffs_rw_buf, read_bytes);
 
-err_exit : 
+err_exit :
     /* close file */
     (void)SPIFFS_close(&instance.fs, fd);
     return ret;
@@ -368,11 +368,11 @@ int FSpiffsOpsListAll(void)
 
     while (NULL != (cur_entry = SPIFFS_readdir(&dir, cur_entry)))
     {
-        printf("-- %s file-id: [0x%04x] page-id: [%d] file-size: %d\r\n", 
-                cur_entry->name, 
-                cur_entry->pix,
-                cur_entry->obj_id, 
-                cur_entry->size);
+        printf("-- %s file-id: [0x%04x] page-id: [%d] file-size: %d\r\n",
+               cur_entry->name,
+               cur_entry->pix,
+               cur_entry->obj_id,
+               cur_entry->size);
     }
 
     (void)SPIFFS_closedir(&dir);
@@ -465,7 +465,7 @@ int FSpiffsOpsAutoTest(void)
 
     u32 phy_addr = 0x360000;
     u32 phy_size = 0x80000;
-   
+
     ret = FSpiffsOpsInit(phy_addr, phy_size);
     if (FSPIFFS_PORT_OK != ret)
     {
@@ -502,12 +502,12 @@ int FSpiffsOpsAutoTest(void)
     }
 
     ret = strcmp(write_buf, fspiffs_rw_buf);
-    if(ret !=0)
+    if (ret != 0)
     {
         FSPIFFS_ERROR("spiffs Write and Read buf compare failed, ret: 0x%x\r\n", ret);
         FSPIFFS_ERROR("write string =%s\n", write_buf);
         FSPIFFS_ERROR("read string =%s\n", fspiffs_rw_buf);
-        return FSPIFFS_OPS_WRITE_FILE_FAILED|FSPIFFS_OPS_READ_FILE_FAILED;
+        return FSPIFFS_OPS_WRITE_FILE_FAILED | FSPIFFS_OPS_READ_FILE_FAILED;
     }
     else
     {

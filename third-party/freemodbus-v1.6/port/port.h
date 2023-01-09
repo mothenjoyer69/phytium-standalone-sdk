@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: port.h
  * Date: 2022-09-29 18:07:34
  * LastEditTime: 2022-09-29 18:07:34
  * Description:  This file is for modbus variable types and critical section
- * 
- * Modify History: 
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -31,22 +31,23 @@ extern "C"
 
 #include <stdint.h>
 #include "ftypes.h"
-#include "fcp15.h"
+
 #if defined(__aarch64__)
 
-#define ENTER_CRITICAL_SECTION( )       \
+#define ENTER_CRITICAL_SECTION()        \
 	__asm volatile("MSR DAIFSET, #2" :: \
 					   : "memory");     \
 	__asm volatile("DSB SY");           \
 	__asm volatile("ISB SY");
 
-#define EXIT_CRITICAL_SECTION( )        \
+#define EXIT_CRITICAL_SECTION()         \
 	__asm volatile("MSR DAIFCLR, #2" :: \
 					   : "memory");     \
 	__asm volatile("DSB SY");           \
 	__asm volatile("ISB SY");
 
 #else
+#include "fcp15.h"
 #define ENTER_CRITICAL_SECTION() \
 	do                           \
 	{                            \
@@ -71,14 +72,14 @@ extern "C"
 	typedef int16_t SHORT;
 
 #ifndef TRUE
-#define TRUE            1
+#define TRUE 1
 #endif
 
 #ifndef FALSE
-#define FALSE           0
+#define FALSE 0
 #endif
 
-/* ----------------------- Function prototypes ------------------------------*/
+	/* ----------------------- Function prototypes ------------------------------*/
 
 #ifdef __cplusplus
 }

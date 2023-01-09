@@ -233,5 +233,18 @@ config USE_IPC
     endif
 
 
+config USE_MEDIA
+    bool
+    prompt "USE MEDIA"
+    default n
+    help
+        Include media drivers
+    
+    if USE_MEDIA
+        source "$(STANDALONE_DIR)/drivers/media/Kconfig"
+    endif
+
+
+
 endmenu
 
