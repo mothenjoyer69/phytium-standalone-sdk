@@ -14,11 +14,13 @@
  * FilePath: fnand_id.h
  * Date: 2022-07-06 14:19:15
  * LastEditTime: 2022-07-06 14:19:15
- * Description:  This file is for
+ * Description:  This file is for functions in this file are the read id required functions
+ * for this driver. 
  *
  * Modify History:
  *  Ver   Who  Date   Changes
  * ----- ------  -------- --------------------------------------
+ * 1.0   huanghe    2022/05/10    first release
  */
 
 

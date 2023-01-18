@@ -14,12 +14,12 @@
  * FilePath: main.c
  * Date: 2022-06-23 16:08:43
  * LastEditTime: 2022-06-23 16:08:43
- * Description:  This file is for rtc_ds1339
+ * Description:  This file is for running shell
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 0.1  liushengming    2022.06.23     init
+ * 1.0  liushengming    2022/06/23     init
  */
 #include <string.h>
 #include <stdio.h>

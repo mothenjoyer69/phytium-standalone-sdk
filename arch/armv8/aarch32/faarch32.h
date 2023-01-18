@@ -14,12 +14,12 @@
  * FilePath: faarch32.h
  * Date: 2022-02-10 14:53:41
  * LastEditTime: 2022-02-17 17:28:37
- * Description:  This files is for
+ * Description:  This file is for system register related macro definition functions
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 1.0   Huanghe     2021/7/3     init
+ * 1.0   Huanghe     2021/7/3     first release
  * 1.1   Wangxiaodong  2021/9/24    modify sys_icc_bpr_set and sys_icc_bpr_get
  */
 

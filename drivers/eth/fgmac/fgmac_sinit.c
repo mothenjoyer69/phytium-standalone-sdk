@@ -14,11 +14,13 @@
  * FilePath: fgmac_sinit.c
  * Date: 2022-04-06 14:46:52
  * LastEditTime: 2022-04-06 14:46:58
- * Description:  This file is for
+ * Description:  This file contains lookup method by device ID when success, it returns
+ * pointer to config table to be used to initialize the device.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe    2021/07/13    first release
  */
 
 

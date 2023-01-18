@@ -13,12 +13,13 @@
  *
  * FilePath: gic_value_test.c
  * Date: 2022-04-08 13:31:07
- * LastEditTime: 2022-04-08 13:31:08
- * Description:  This file is for
+ * LastEditTime: 2022-04-10 13:31:08
+ * Description:  This file is for setting gic priority range.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe  2022/4/10   init commit
  */
 
 #include "finterrupt.h"

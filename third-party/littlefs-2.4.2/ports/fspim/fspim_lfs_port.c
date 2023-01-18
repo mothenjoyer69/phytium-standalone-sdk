@@ -14,7 +14,7 @@
  * FilePath: fspim_lfs_port.c
  * Date: 2022-04-06 16:07:42
  * LastEditTime: 2022-04-06 16:07:43
- * Description:  This files is for 
+ * Description:  This file is for little fs spim port
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes

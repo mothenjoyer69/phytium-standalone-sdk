@@ -14,7 +14,7 @@
  * FilePath: fpinctrl.h
  * Date: 2022-03-28 14:16:09
  * LastEditTime: 2022-03-28 14:16:10
- * Description:  This files is for IO pin ctrl API definition
+ * Description:  This file is for IO pin ctrl API definition
  *
  * Modify History:
  *  Ver   Who        Date         Changes

@@ -14,11 +14,12 @@
  * FilePath: fswap.h
  * Date: 2022-02-10 14:53:41
  * LastEditTime: 2022-02-17 17:35:24
- * Description:  This files is for
+ * Description:  This files is for endian conversion.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  zhugengyu  2021/06/15        first release
  */
 
 #ifndef FSWAP_H

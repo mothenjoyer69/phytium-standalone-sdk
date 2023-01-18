@@ -14,11 +14,12 @@
  * FilePath: fnand_g.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 08:56:31
- * Description:  This files is for
+ * Description:  This file is for configuration table for devices
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe    2022/05/10    first release
  */
 
 #include "fnand.h"

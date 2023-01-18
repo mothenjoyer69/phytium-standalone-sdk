@@ -14,7 +14,7 @@
  * FilePath: fsdio_hw.h
  * Date: 2022-05-26 15:32:34
  * LastEditTime: 2022-05-26 15:32:35
- * Description:  This files is for SDIO register function definition
+ * Description:  This file is for SDIO register function definition
  *
  * Modify History:
  *  Ver   Who        Date         Changes

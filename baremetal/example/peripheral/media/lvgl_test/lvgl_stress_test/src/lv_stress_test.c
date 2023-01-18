@@ -18,8 +18,8 @@
  *
  * Modify History:
  *  Ver   Who        Date         Changes
- *  V1.0  Wangzq     2022-12-20  Modify the format and establish the version
  * ----- ------     --------    --------------------------------------
+ *  1.0  Wangzq     2022/12/20    Modify the format and establish the version
  */
 
 #include "fpinctrl.h"
@@ -37,8 +37,6 @@
 #include "fdcdp_param.h"
 
 FDcDp dcdp_config;
-FDcConfig dc_config;
-FDpConfig dp_config;
 
 /************************** Function Prototypes ******************************/
 static void FMediaIrqEventCallBack(void *args, FDCDP_CALL_BACK_EVENT event)

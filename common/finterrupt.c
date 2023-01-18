@@ -14,11 +14,12 @@
  * FilePath: finterrupt.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 08:24:20
- * Description:  This files is for
+ * Description:  This file is for interrupt functionality related apis
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe    2021/4/1       first release
  */
 
 
@@ -326,9 +327,7 @@ FError InterruptCoreInterSend(int int_id, u64 cpu_mask)
     {
         while (GetCpuMaskToAffval((u32 *)&cpu_mask, &cluster_id, &target_list))
         {
-            __asm__ volatile("dsb 0xF" ::: "memory");
             ret = FGicGenerateSgi(interrupt_handler_p, int_id, target_list, SGI_ROUTING_TO_SPECIFIC, ((((cluster_id >> 8) & 0xFFULL) << FGIC_RSGI_AFF1_OFFSET) | (((cluster_id >> 16) & 0xFFULL) << FGIC_RSGI_AFF2_OFFSET) | (((cluster_id >> 24) & 0xFFull) << FGIC_RSGI_AFF3_OFFSET)));
-            __asm__ volatile("isb 0xF" ::: "memory");
         }
     }
 

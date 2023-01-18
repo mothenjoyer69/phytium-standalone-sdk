@@ -14,13 +14,13 @@
  * FilePath: fgdma_intr.c
  * Date: 2022-05-16 17:01:48
  * LastEditTime: 2022-05-16 17:01:49
- * Description:  This files is for interrupt api implmentation
+ * Description:  This file is for interrupt api implmentation
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 1.0   huanghe    2021-11-5    init commit
- * 1.1   zhugengyu  2022-5-16    modify according to tech manual.
+ * 1.0   huanghe    2021/11/5    init commit
+ * 1.1   zhugengyu  2022/5/16    modify according to tech manual.
  */
 
 /***************************** Include Files *********************************/

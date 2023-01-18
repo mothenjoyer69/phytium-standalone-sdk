@@ -14,11 +14,12 @@
  * FilePath: cmd_gpio.c
  * Date: 2022-08-17 15:15:33
  * LastEditTime: 2022-08-17 15:15:34
- * Description:  This files is for
+ * Description:  This files is for gpio command implmentation
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu  2022/6/10   init commit
  */
 /***************************** Include Files *********************************/
 #include <string.h>

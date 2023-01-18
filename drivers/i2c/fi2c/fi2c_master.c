@@ -12,22 +12,16 @@
  *
  *
  * FilePath: fi2c_master.c
- * Date: 2022-02-10 14:53:42
+ * Date: 2021-11-01 14:53:42
  * LastEditTime: 2022-02-18 08:36:46
- * Description:  This files is for
+ * Description:  This file is for i2c master drivers
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  zhugengyu 2021/11/1  first commit
+ * 1.1  liushengming 2022/2/18  add poll mode and intr mode
  */
-
-
-/*
-    - 一些驱动模块，直接操作硬件的I/O接口，无法实现有意义的操作，此时需要针对中间件或者用户使用习惯设计此模块 （i2c,nand,eth）
-    - 部分场景适用, 分角色的 I/O 操作
-    - 此模块的函数原型，在fooxx.h 中声明一次，方便用户或者中间件层调用
-
-*/
 
 /***************************** Include Files *********************************/
 

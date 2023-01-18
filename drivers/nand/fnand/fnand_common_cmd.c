@@ -14,11 +14,12 @@
  * FilePath: fnand_common_cmd.c
  * Date: 2022-06-24 03:51:06
  * LastEditTime: 2022-06-24 03:51:07
- * Description:  This file is for
+ * Description:  This file is for nand generic command documentation
  *
  * Modify History:
  *  Ver   Who  Date   Changes
  * ----- ------  -------- --------------------------------------
+ * 1.0   huanghe    2022/05/10    first release
  */
 
 #include "fnand_common_cmd.h"

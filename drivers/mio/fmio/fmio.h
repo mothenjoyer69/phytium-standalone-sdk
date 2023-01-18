@@ -14,11 +14,12 @@
  * FilePath: fmio.h
  * Date: 2022-06-21 15:40:06
  * LastEditTime: 2022-06-21 15:40:06
- * Description:  This file is for
+ * Description:  This file is for user external interface definition
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  liushengming  2022/06/21  first commit
  */
 
 #ifndef FMIO_H

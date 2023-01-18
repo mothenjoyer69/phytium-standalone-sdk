@@ -14,7 +14,7 @@
  * FilePath: fgpio_ops_test.c
  * Date: 2022-08-17 15:18:27
  * LastEditTime: 2022-08-17 15:18:27
- * Description:  This files is for providing functions to file cmd_fgpio_sw_pwm.c
+ * Description:  This file is for providing functions to file cmd_fgpio_sw_pwm.c
  *
  * Modify History:
  *  Ver   Who        Date         Changes

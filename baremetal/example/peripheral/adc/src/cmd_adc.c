@@ -12,14 +12,16 @@
  *
  *
  * FilePath: cmd_adc.c
- * Date: 2022-02-10 14:53:42
- * LastEditTime: 2022-02-17 17:48:42
- * Description:  This files is for
+ * Date: 2022-7-10 14:53:42
+ * LastEditTime: 2022-7-17 17:48:42
+ * Description: This file is for adc test command list.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   wangxiaodong  2022/7/17   init commit
  */
+
 #include <string.h>
 #include <stdio.h>
 #include "strto.h"

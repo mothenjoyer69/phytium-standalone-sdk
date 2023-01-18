@@ -14,11 +14,13 @@
  * FilePath: fspim_sfud_core.c
  * Date: 2022-02-10 14:53:44
  * LastEditTime: 2022-03-01 09:01:56
- * Description:  This files is for 
+ * Description:  This file is for providing sfud func based on spi.
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu    2021/12/10   first commit
+ * 1.0.1 wangxiaodong 2022/12/1    parameter naming change
  */
 
 #include "fspim_sfud_core.h"

@@ -14,7 +14,7 @@
  * FilePath: system_call.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 09:25:20
- * Description:  This files is for C standard library stub function implmentation
+ * Description:  This file is for C standard library stub function implmentation
  *
  * Modify History:
  *  Ver   Who        Date         Changes

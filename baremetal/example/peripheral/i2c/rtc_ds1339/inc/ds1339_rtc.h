@@ -14,12 +14,12 @@
  * FilePath: ds1339_rtc.h
  * Date: 2022-06-23 17:15:16
  * LastEditTime: 2022-06-23 17:15:16
- * Description:  This file is for ds1339
+ * Description:  This file is for ds1339 defintion
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 0.1  liushengming    2022.06.23     init
+ * 1.0  liushengming    2022/06/23     init
  */
 
 #ifndef EXAMPLE_RTC_DS1339_H

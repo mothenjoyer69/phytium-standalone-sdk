@@ -14,11 +14,14 @@
  * FilePath: fcan.c
  * Date: 2021-04-29 10:21:53
  * LastEditTime: 2022-02-18 08:29:20
- * Description:  This files is for
+ * Description:  This files is for the can functions
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   wangxiaodong  2022/5/26  first release
+ * 1.1   wangxiaodong  2022/9/23  improve functions
+ * 1.2   zhangyan      2022/12/7  improve functions
  */
 
 #include "string.h"
@@ -164,9 +167,17 @@ static FError FCanCalcBittiming(FCanBaudrateConfig *bt_p, u32 target_baudrate, u
     }
     else
     {
-        if (target_baudrate > 1000000)
+        if (target_baudrate > 4000000)
         {
             sample_point_nominal = 650;
+        }
+        else if (target_baudrate > 2000000)
+        {
+            sample_point_nominal = 680;
+        }
+        else if (target_baudrate > 1000000)
+        {
+            sample_point_nominal = 725;
         }
         else if (target_baudrate > 800000)
         {
@@ -1069,6 +1080,14 @@ FError FCanInterruptEnable(FCanCtrl *instance_p, FCanIntrEventType event_type)
 
         case FCAN_INTR_EVENT_PWARN:
             reg_val |= FCAN_INTR_PWIE_MASK;
+            break;
+
+        case FCAN_INTR_EVENT_FIFOFULL:
+            reg_val |= FCAN_INTR_RFIE_MASK;
+            break;
+
+        case FCAN_INTR_EVENT_FIFOEMPTY:
+            reg_val |= FCAN_INTR_TFIE_MASK;
             break;
         default:
             break;

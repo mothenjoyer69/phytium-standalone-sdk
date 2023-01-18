@@ -48,7 +48,7 @@
 - [Phytium FreeRTOS SDK](https://gitee.com/phytium_embedded/phytium-free-rtos-sdk)
 - [Phytium Standalone SDK](https://gitee.com/phytium_embedded/phytium-standalone-sdk)
 
-- 本例程在 E2000 A测试板完成测试，默认使用 SPI-2 插槽，如果需要使用其他插槽，需要先拨好片选开关SW，然后修改代码中对应位置
+- 本例程在 E2000 A测试板完成测试，默认使用 SPI-2 插槽，如果需要使用其他插槽，需要确保片选开关SW打开，然后修改代码中对应位置
 > E2000 Demo 板上没有板载 SPI Flash 插槽，不能使用本例程
 
 ![board](./figs/board_e2000.png)

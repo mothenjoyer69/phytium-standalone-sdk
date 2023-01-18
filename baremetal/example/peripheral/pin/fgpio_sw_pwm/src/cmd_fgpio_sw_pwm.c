@@ -14,7 +14,7 @@
  * FilePath: cmd_fgpio_test.c
  * Date: 2022-08-17 15:15:33
  * LastEditTime: 2022-08-17 15:15:34
- * Description:  This files is for exposing some fgio_sw_pwm commands to users
+ * Description:  This file is for exposing some fgio_sw_pwm commands to users
  *
  * Modify History:
  *  Ver   Who        Date         Changes

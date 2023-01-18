@@ -14,11 +14,12 @@
  * FilePath: tacho_example.c
  * Date: 2022-05-10 16:33:41
  * LastEditTime: 2022-05-10 17:10:26
- * Description:  This file is for
+ * Description:  This file is for providing functions to file cmd_timer_tacho.c
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  liushengming 2022/05/10   init
  */
 
 #include <string.h>

@@ -14,11 +14,12 @@
  * FilePath: share_resource.h
  * Date: 2022-04-07 08:09:05
  * LastEditTime: 2022-04-07 08:09:05
- * Description:  This file is for
+ * Description:  This file is for gic shared resource definition.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe  2022/4/7   init commit
  */
 
 #ifndef SHARE_RESOURCE_H

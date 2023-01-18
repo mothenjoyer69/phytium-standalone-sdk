@@ -14,7 +14,7 @@
  * FilePath: fsdio_intr.c
  * Date: 2022-06-01 15:08:58
  * LastEditTime: 2022-06-01 15:08:58
- * Description:  This files is for SDIO interrupt related function implementation
+ * Description:  This file is for SDIO interrupt related function implementation
  *
  * Modify History:
  *  Ver   Who        Date         Changes

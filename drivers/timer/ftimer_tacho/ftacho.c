@@ -14,11 +14,12 @@
  * FilePath: ftacho.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-05-20 09:08:52
- * Description:  This files is for
+ * Description:  This file is for user tacho API implmentation
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  liushengming 2022/05/20    first commit
  */
 
 /***************************** Include Files *********************************/

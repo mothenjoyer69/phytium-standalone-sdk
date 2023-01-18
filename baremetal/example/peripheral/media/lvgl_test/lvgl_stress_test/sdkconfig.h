@@ -5,6 +5,7 @@
 
 #define CONFIG_TARGET_NAME "baremetal"
 /* end of Project Configuration */
+#define CONFIG_USE_BAREMETAL
 
 /* Platform Setting */
 
@@ -61,11 +62,11 @@
 /* CONFIG_USE_IPC is not set */
 #define CONFIG_USE_MEDIA
 
-/* media Configuration */
+/* Media Configuration */
 
 #define CONFIG_ENABLE_FDC_DP
 /* CONFIG_ENABLE_FDC_DP_USE_LIB is not set */
-/* end of media Configuration */
+/* end of Media Configuration */
 /* end of Components Configuration */
 /* end of Platform Setting */
 
@@ -138,6 +139,7 @@
 /* CONFIG_USE_SFUD is not set */
 #define CONFIG_USE_BACKTRACE
 /* CONFIG_USE_FATFS is not set */
+/* CONFIG_USE_FATFS_0_1_4 is not set */
 #define CONFIG_USE_TLSF
 /* CONFIG_USE_SPIFFS is not set */
 /* CONFIG_USE_LITTLE_FS is not set */
@@ -403,6 +405,7 @@
 /* CONFIG_LV_USE_DEMO_MUSIC is not set */
 /* end of Demos */
 /* end of LVGL configuration */
+/* CONFIG_USE_FREEMODBUS is not set */
 /* end of Third-Party Configuration */
 
 /* PC Console Configuration */

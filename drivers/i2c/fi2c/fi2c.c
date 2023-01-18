@@ -12,13 +12,15 @@
  *
  *
  * FilePath: fi2c.c
- * Date: 2022-02-10 14:53:42
+ * Date: 2021-11-01 14:53:42
  * LastEditTime: 2022-02-18 08:36:58
- * Description:  This files is for
+ * Description:  This file is for complete user external interface
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  zhugengyu 2021/11/1  first commit
+ * 1.1  liushengming 2022/2/18  modified to support i2c
  */
 
 
@@ -55,14 +57,6 @@ static const char *FI2C_ERROR_CODE_MSG[FI2C_NUM_OF_ERR_CODE] =
     "FI2C_ERR_NOT_SUPPORT : fi2c not support operation",
     "FI2C_ERR_INVAL_STATE : fi2c invalid state"
 };
-
-/*****************************************************************************/
-
-/* 此文件主要为了完成用户对外接口，用户可以使用这些接口直接开始工作 */
-
-/* - 包括用户API的定义和实现
-   - 同时包含必要的OPTION方法，方便用户进行配置
-   - 如果驱动可以直接进行I/O操作，在此源文件下可以将API 进行实现 */
 
 /**
  * @name: FI2cCfgInitialize

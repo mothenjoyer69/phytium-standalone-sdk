@@ -14,11 +14,12 @@
  * FilePath: rsc_table.c
  * Date: 2022-02-23 11:24:12
  * LastEditTime: 2022-02-23 11:43:59
- * Description:  This file is for 
+ * Description:  This file populates resource table for BM remote
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0	 huanghe	2022/03/06   first release
  */
 
 

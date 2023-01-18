@@ -18,8 +18,8 @@
  *
  * Modify History:
  *  Ver   Who        Date         Changes
- *  V1.0  Wangzq     2022-12-20  Modify the format and establish the version
  * ----- ------  -------- --------------------------------------
+ *  1.0  Wangzq     2022/12/20   Modify the format and establish the version
  */
 
 #ifndef FDCDP_H
@@ -85,5 +85,7 @@ FError FDcDpInitial(FDcDp *instance_p, u32 channel_num, u32 mode_id);
 
 /*the basic params init*/
 FError FDcDpSetBasicParam(FDcDp *instance_p, u32 channel_num, u32 mode_id);
+
+FError FDcGetFramebuffer(FDcDp *instance_p);
 
 #endif

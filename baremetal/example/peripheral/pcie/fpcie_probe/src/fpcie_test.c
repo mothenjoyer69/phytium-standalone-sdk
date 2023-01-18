@@ -12,15 +12,15 @@
  *
  *
  * FilePath: fpcie_test.c
- * Date: 2022-02-10 14:55:11
- * LastEditTime: 2022-02-17 17:45:44
- * Description:  This files is for
+ * Date: 2022-08-10 14:55:11
+ * LastEditTime: 2022-08-20 17:45:44
+ * Description: This file is for pcie function test.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe  2022/8/20   init commit
  */
-
 
 #include "fpcie.h"
 #include "fpcie_common.h"

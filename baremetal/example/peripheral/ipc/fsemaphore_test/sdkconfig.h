@@ -62,6 +62,7 @@
 /* CONFIG_USE_PWM is not set */
 #define CONFIG_USE_IPC
 #define CONFIG_ENABLE_FSEMAPHORE
+/* CONFIG_USE_MEDIA is not set */
 /* end of Components Configuration */
 /* end of Platform Setting */
 
@@ -137,6 +138,7 @@
 /* CONFIG_USE_TLSF is not set */
 /* CONFIG_USE_SPIFFS is not set */
 /* CONFIG_USE_LITTLE_FS is not set */
+/* CONFIG_USE_LVGL is not set */
 /* CONFIG_USE_FREEMODBUS is not set */
 /* end of Third-Party Configuration */
 

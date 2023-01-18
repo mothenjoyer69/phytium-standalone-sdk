@@ -14,11 +14,12 @@
  * FilePath: faarch64.c
  * Date: 2022-02-10 14:53:41
  * LastEditTime: 2022-02-17 17:32:00
- * Description:  This files is for
+ * Description:  This file is for c definition functions associated with system registers
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   Huanghe     2021/7/3     init
  */
 
 /*

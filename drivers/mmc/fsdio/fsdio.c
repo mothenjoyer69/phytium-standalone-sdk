@@ -14,7 +14,7 @@
  * FilePath: fsdio.c
  * Date: 2022-05-26 16:27:54
  * LastEditTime: 2022-05-26 16:27:54
- * Description:  This files is for SDIO user function implementation
+ * Description:  This file is for SDIO user function implementation
  *
  * Modify History:
  *  Ver   Who        Date         Changes

@@ -14,15 +14,13 @@
  * FilePath: fqspi_g.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 09:00:41
- * Description:  
- * This file is for
- *
+ * Description:  This file is for the qspi default configuration
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 1.1   wangxiaodong  2021.11.12  re-construct
- * 1.2   wangxiaodong  2022.3.27   re-construct
+ * 1.0   wangxiaodong  2022/3/29  first release
+ * 1.1   wangxiaodong  2022/9/9   improve functions
  */
 
 #include "fparameters.h"

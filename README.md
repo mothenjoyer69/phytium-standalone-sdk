@@ -1,6 +1,6 @@
 # Phytium-Standalone-SDK
 
-**v0.4.0** [ReleaseNote](./doc/ChangeLog.md)
+**v1.0.0** [ReleaseNote](./doc/ChangeLog.md)
 
 ## 1. 项目概要
 
@@ -290,6 +290,13 @@ wangxiaodong1030@phytium.com.cn
 
 liushengming1118@phytium.com.cn
 
+wangzongqiang1322@phytium.com.cn
+
+liqiaozhong1404@phytium.com.cn
+
+liuzhihong1235@phytium.com.cn
+
+zhangyan1491@phytium.com.cn
 
 ---
 

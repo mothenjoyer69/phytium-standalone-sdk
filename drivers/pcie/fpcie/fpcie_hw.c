@@ -13,12 +13,13 @@
  *
  * FilePath: fpcie_hw.c
  * Date: 2022-02-10 14:55:11
- * LastEditTime: 2022-02-18 08:58:12
- * Description:  This files is for
+ * LastEditTime: 2022-08-18 08:58:12
+ * Description: This file is for pcie register operation.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe  2022/8/18   init commit
  */
 
 #include "fpcie_hw.h"

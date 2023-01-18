@@ -14,12 +14,13 @@
  * FilePath: fqspi_sinit.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 09:01:10
- * Description:  This files is for
+ * Description:  This files is for getting default configuration of specific qspi instance_id
  *
  * Modify History:
- *  Ver   Who        Date         Changes
- * ----- ------     --------    --------------------------------------
- * 1.1    wangxiaodong  2021.11.12  re-construct
+ *  Ver   Who           Date        Changes
+ * -----  ------        --------    --------------------------------------
+ * 1.0   wangxiaodong  2022/3/29  first release
+ * 1.1   wangxiaodong  2022/9/9   improve functions
  */
 
 #include "fparameters.h"

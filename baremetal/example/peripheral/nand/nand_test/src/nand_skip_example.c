@@ -19,6 +19,7 @@
  * Modify History:
  *  Ver   Who  Date   Changes
  * ----- ------  -------- --------------------------------------
+ * 1.0   huanghe  2022/06/20 first release
  */
 #include "string.h"
 #include "fnand.h"

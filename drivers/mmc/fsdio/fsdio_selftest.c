@@ -14,7 +14,7 @@
  * FilePath: fsdio_selftest.c
  * Date: 2022-06-02 11:49:44
  * LastEditTime: 2022-06-02 11:49:45
- * Description:  This files is for SDIO self-test function
+ * Description:  This file is for SDIO self-test function
  *
  * Modify History:
  *  Ver   Who        Date         Changes

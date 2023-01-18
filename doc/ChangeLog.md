@@ -1,8 +1,90 @@
+# Phytium Standalone SDK 2023-01-18 v1.0.0 ChangeLog
+
+Change Log since 2023-01-12
+
+## README
+
+- add developer infomation
+- install.py update including version infomation modified
+
+## example
+
+- all example xxxx_eg_configs update 
+- all example sdkconfig sdkconfig.h update
+- get-start/hello_world readme update
+- peripheral/dma/fgdma_async_memcpy/README.md update
+- peripheral/gic/fgic_test/README.md update
+- peripheral/ipc/fsemaphore_test/README.md update
+- storage/spi_sfud/README.md update
+- peripheral/media/lvgl_test/README.md update
+- peripheral/media/media_test/README.md update
+- system/exception_debug/main.c add stdio.h,delete fprintk.h
+- peripheral/qspi/qspi_nor_flash add flash type info
+- peripheral/qspi/qspi_nor_flash cmd qspi auto related codes modified
+
+# Phytium Standalone SDK 2023-01-16 ChangeLog
+
+Change Log since 2023-01-11
+
+## example
+
+- e2000q adds nand test configuration
+
+# Phytium Standalone SDK 2023-01-11 ChangeLog
+
+Change Log since 2023-01-11
+
+## example
+
+- add header for some .c .h files in example folder of media.
+
+## driver
+
+- add header for some .c .h files in driver folder of media
+
+## third-party
+
+- change folder of lvgl name to lvgl-8.3
+- add header for some .c .h files in driver folder of third-party/lvgl-8.3/port
+
+# Phytium Standalone SDK 2023-01-11 ChangeLog
+
+Change Log since 2023-01-09
+
+## example
+
+- add header for some .c .h files in example folder.
+
+## driver
+
+- add header for some .c .h files in driver folder.
+
+# Phytium Standalone SDK 2023-01-09 ChangeLog
+
+Change Log since 2022-12-30
+
+## drivers
+
+- eth/nand/mmc module to add comments
+
+## third-party
+
+- libmetal/backtrace/openamp module to add comments
+  
+## example
+
+- nand/amp module to add comments
+
+## common
+
+- finterrupt module to add comments
+
 # Phytium Standalone SDK 2023-01-09 ChangeLog
 
 Change Log since 2023-01-09
 
 ## example
+
 - network/lwip_startup add func sys_now
 - The data type of timer_base_cnt is unified from u64 to u32.  
 - LwipTestLoop func modified. add  LinkDetectLoop(netif).

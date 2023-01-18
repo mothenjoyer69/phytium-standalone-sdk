@@ -14,11 +14,13 @@
  * FilePath: fcan_hw.h
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 08:29:05
- * Description:  This files is for
+ * Description:  This files is for the can register related definition
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   wangxiaodong  2022/5/26  first release
+ * 1.1   zhangyan      2022/12/7  improve functions
  */
 
 
@@ -95,7 +97,7 @@ extern "C"
 #define FCAN_INTR_TFIC_MASK     BIT(20) /* TX FIFO empty interrupt clear*/
 #define FCAN_INTR_REIC_MASK     BIT(21) /* RX frame end interrupt clear*/
 #define FCAN_INTR_TEIC_MASK     BIT(22) /* TX frame end interrupt clear*/
-#define FCAN_INTR_EIC_MASK      BIT(23)  /* Error interrupt clear*/
+#define FCAN_INTR_EIC_MASK      BIT(23) /* Error interrupt clear*/
 #define FCAN_INTR_BORIS_MASK    BIT(24)
 #define FCAN_INTR_PWRIS_MASK    BIT(25)
 #define FCAN_INTR_PERIS_MASK    BIT(26)

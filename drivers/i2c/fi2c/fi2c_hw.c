@@ -12,13 +12,15 @@
  *
  *
  * FilePath: fi2c_hw.c
- * Date: 2022-02-10 14:53:42
+ * Date: 2021-11-01 14:53:42
  * LastEditTime: 2022-02-18 08:36:22
- * Description:  This files is for
+ * Description:  This file is for I2C register read/write operation
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  zhugengyu 2021/11/1  first commit
+ * 1.1  liushengming 2022/02/18  support slave mode
  */
 
 /***************************** Include Files *********************************/

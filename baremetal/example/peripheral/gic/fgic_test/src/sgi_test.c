@@ -14,11 +14,12 @@
  * FilePath: sgi_test.c
  * Date: 2022-04-08 13:17:09
  * LastEditTime: 2022-04-08 13:17:10
- * Description:  This file is for
+ * Description: This file is for software generated interrupts test function implementation.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe  2022/4/8   init commit
  */
 #include "ftypes.h"
 #include "share_resource.h"

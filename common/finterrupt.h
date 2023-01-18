@@ -14,11 +14,12 @@
  * FilePath: finterrupt.h
  * Date: 2021-06-25 14:31:02
  * LastEditTime: 2022-02-18 08:24:27
- * Description:  This files is for
+ * Description:  This file is for interrupt functionality related apis
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe    2021/4/1       init commit
  */
 
 

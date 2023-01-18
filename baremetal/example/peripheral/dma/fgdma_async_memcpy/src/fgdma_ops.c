@@ -14,13 +14,13 @@
  * FilePath: fgdma_ops.c
  * Date: 2022-05-17 17:22:01
  * LastEditTime: 2022-05-17 17:22:01
- * Description:  This files is for gdma memcpy implmentation
+ * Description:  This file is for gdma memcpy implmentation
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 1.0   huanghe    2021-11-5    init commit
- * 1.1   zhugengyu  2022-5-16    modify according to tech manual.
+ * 1.0   huanghe    2021/11/5    init commit
+ * 1.1   zhugengyu  2022/5/16    modify according to tech manual.
  */
 
 /***************************** Include Files *********************************/

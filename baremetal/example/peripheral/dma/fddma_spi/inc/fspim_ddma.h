@@ -14,7 +14,7 @@
  * FilePath: fspim_ddma.h
  * Date: 2022-07-06 11:36:45
  * LastEditTime: 2022-07-06 11:36:45
- * Description:  This files is for
+ * Description:  This file is for
  *
  * Modify History:
  *  Ver   Who        Date         Changes

@@ -2,10 +2,9 @@ THIRDP_CUR_DIR := $(STANDALONE_DIR)/third-party
 
 # lwip
 include $(THIRDP_CUR_DIR)/lwip-2.1.2/lwip.mk
-include $(STANDALONE_DIR)/third-party/lvgl/lvgl.mk
 
 
-
+include $(THIRDP_CUR_DIR)/lvgl-8.3/lvgl.mk
 
 ifdef CONFIG_USE_LETTER_SHELL
 # src files
@@ -84,6 +83,37 @@ $(shell export PATH=$(THIRDP_CUR_DIR)/sfud:$PATH)
 	endif
 
 endif #CONFIG_USE_SFUD
+
+ifdef CONFIG_USE_FATFS
+
+	INC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3
+	SRC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3
+
+	ifdef CONFIG_SELECT_FATFS_RAM_DISK
+		INC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/ramdisk
+		SRC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/ramdisk
+	endif
+
+	ifdef CONFIG_SELECT_FATFS_FSDMMC
+		INC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fsdmmc
+		SRC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fsdmmc
+	endif
+
+	ifdef CONFIG_SELECT_FATFS_FSATA_PCIE
+		INC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fsata_pcie
+		SRC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fsata_pcie
+	endif
+
+	ifdef CONFIG_SELECT_FATFS_FSATA_CONTROLLER
+		INC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fsata_controller
+		SRC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fsata_controller
+	endif
+
+	ifdef CONFIG_SELECT_FATFS_USB
+		INC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fusb
+		SRC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fusb
+	endif
+endif #CONFIG_USE_FATFS
 
 ifdef CONFIG_USE_FATFS_0_1_4
 include $(THIRDP_CUR_DIR)/fatfs-0.1.4/fatfs.mk

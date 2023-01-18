@@ -14,11 +14,13 @@
  * FilePath: fxmac.c
  * Date: 2022-04-06 14:46:52
  * LastEditTime: 2022-04-06 14:46:58
- * Description:  This file is for
+ * Description:  This file is for xmac driver .Functions in this file are the minimum required functions
+ * for this driver.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe    2022/06/16    first release
  */
 #include "stdio.h"
 #include "fxmac.h"

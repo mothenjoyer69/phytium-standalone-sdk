@@ -14,7 +14,7 @@
  * FilePath: fearly_uart.h
  * Date: 2022-02-11 13:33:28
  * LastEditTime: 2022-02-17 18:00:16
- * Description:  This files is for
+ * Description:  This file is for
  *
  * Modify History:
  *  Ver   Who        Date         Changes

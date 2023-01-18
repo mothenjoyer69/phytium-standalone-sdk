@@ -14,7 +14,7 @@
  * FilePath: fsdio_pio.c
  * Date: 2022-06-01 14:21:47
  * LastEditTime: 2022-06-01 14:21:47
- * Description:  This files is for PIO transfer related function implementation
+ * Description:  This file is for PIO transfer related function implementation
  *
  * Modify History:
  *  Ver   Who        Date         Changes

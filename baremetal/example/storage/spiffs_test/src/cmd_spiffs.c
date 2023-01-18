@@ -14,11 +14,13 @@
  * FilePath: cmd_spiffs.c
  * Date: 2022-03-30 13:42:53
  * LastEditTime: 2022-03-30 13:42:54
- * Description:  This files is for
+ * Description:  This file is for providing user command func for spiffs operations example
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu   2022/4/15   first commit
+ * 1.0.1 zhugengyu   2022/10/27  rename
  */
 /***************************** Include Files *********************************/
 #include <string.h>

@@ -14,7 +14,7 @@
  * FilePath: fddma.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 08:24:47
- * Description:  This files is for ddma interface implementation
+ * Description:  This file is for ddma interface implementation
  *
  * Modify History:
  *  Ver   Who        Date         Changes

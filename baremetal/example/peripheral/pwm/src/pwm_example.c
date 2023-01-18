@@ -12,14 +12,16 @@
  *
  *
  * FilePath: pwm_example.c
- * Date: 2022-07-7 14:53:42
+ * Date: 2022-7-7 14:53:42
  * LastEditTime: 2022-7-7 17:48:42
- * Description:  This files is for
+ * Description: This file is for pwm test function implementation.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   wangxiaodong  2022/7/7   init commit
  */
+
 #include <stdio.h>
 #include <string.h>
 #include "fgeneric_timer.h"

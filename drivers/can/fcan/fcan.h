@@ -14,11 +14,14 @@
  * FilePath: fcan.h
  * Date: 2021-04-27 15:08:44
  * LastEditTime: 2022-02-18 08:29:25
- * Description:  This files is for
+ * Description:  This files is for the can function related definitions
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   wangxiaodong  2022/5/26  first release
+ * 1.1   wangxiaodong  2022/9/23  improve functions
+ * 1.2   zhangyan      2022/12/7  improve functions
  */
 
 
@@ -38,12 +41,14 @@ extern "C"
 
 typedef enum
 {
-    FCAN_INTR_EVENT_SEND = 0,    /* Handler type for frame sending interrupt */
-    FCAN_INTR_EVENT_RECV = 1,    /* Handler type for frame reception interrupt */
-    FCAN_INTR_EVENT_ERROR = 2,   /* Handler type for error interrupt */
-    FCAN_INTR_EVENT_BUSOFF = 3,  /* Handler type for bus off interrupt */
-    FCAN_INTR_EVENT_PERROE = 4,  /* Handler type for passion error interrupt */
-    FCAN_INTR_EVENT_PWARN = 5,   /* Handler type for passion warn interrupt */
+    FCAN_INTR_EVENT_SEND = 0,     /* Handler type for frame sending interrupt */
+    FCAN_INTR_EVENT_RECV = 1,     /* Handler type for frame reception interrupt */
+    FCAN_INTR_EVENT_ERROR = 2,    /* Handler type for error interrupt */
+    FCAN_INTR_EVENT_BUSOFF = 3,   /* Handler type for bus off interrupt */
+    FCAN_INTR_EVENT_PERROE = 4,   /* Handler type for passion error interrupt */
+    FCAN_INTR_EVENT_PWARN = 5,    /* Handler type for passion warn interrupt */
+    FCAN_INTR_EVENT_FIFOFULL = 6, /* Handler type for rx fifo register full */
+    FCAN_INTR_EVENT_FIFOEMPTY = 7,/* Handler type for tx fifo register empty */
     FCAN_INTR_EVENT_NUM
 } FCanIntrEventType;
 

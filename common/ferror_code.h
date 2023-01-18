@@ -14,7 +14,7 @@
  * FilePath: ferror_code.h
  * Date: 2021-04-07 09:53:30
  * LastEditTime: 2022-02-17 18:05:27
- * Description:  This files is for error code functions
+ * Description:  This file is for error code functions
  *
  * Modify History:
  *  Ver   Who        Date         Changes

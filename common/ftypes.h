@@ -14,11 +14,13 @@
  * FilePath: ftypes.h
  * Date: 2021-05-27 13:30:03
  * LastEditTime: 2022-02-18 08:24:15
- * Description:  This files is for
+ * Description:  This file is for variable type definition
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  zhugengyu   2021/05/27  init
+ * 1.1  zhugengyu   2022/02/18  add some typedef
  */
 
 

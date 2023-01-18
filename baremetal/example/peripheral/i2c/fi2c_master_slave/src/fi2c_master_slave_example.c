@@ -14,11 +14,12 @@
  * FilePath: fi2c_master_slave_example.c
  * Date: 2022-02-10 14:53:41
  * LastEditTime: 2022-02-17 17:41:20
- * Description:  This files is for
+ * Description:  This file is for  providing functions to file cmd_fi2c_master_slave.c
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  liushengming 2022/02/17    first commit
  */
 
 #include <string.h>

@@ -241,7 +241,7 @@ config USE_MEDIA
         Include media drivers
     
     if USE_MEDIA
-        source "$(STANDALONE_DIR)/drivers/media/Kconfig"
+        source "$STANDALONE_DIR/drivers/media/Kconfig"
     endif
 
 

@@ -14,11 +14,13 @@
  * FilePath: cmd_qspi_sfud.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-17 17:46:11
- * Description:  This file is for
+ * Description:  This file is for the qspi sfud test command functions
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   wangxiaodong  2022/3/29    first release
+ * 1.1   wangxiaodong  2022/9/9     improve functions
  */
 
 #include <string.h>

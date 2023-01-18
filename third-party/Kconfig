@@ -126,7 +126,7 @@ config USE_LVGL
         Include USE_LVGL
     
     if USE_LVGL
-        source "$(STANDALONE_DIR)/third-party/lvgl/Kconfig"
+        source "$(STANDALONE_DIR)/third-party/lvgl-8.3/Kconfig"
     endif
 
 config USE_FREEMODBUS

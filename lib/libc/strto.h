@@ -19,7 +19,7 @@
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 1.0   zhugengyu  2021-10-06   first release
+ * 1.0   zhugengyu  2021/10/06   first release
  */
 
 #ifndef LIB_LIBC_STRTO_H

@@ -13,12 +13,13 @@
  *
  * FilePath: gic_test_cmd_host.c
  * Date: 2022-04-07 07:55:29
- * LastEditTime: 2022-04-07 07:55:29
- * Description:  This file is for
+ * LastEditTime: 2022-04-10 07:55:29
+ * Description: This file is for gic test command list.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe  2022/4/10   init commit
  */
 
 #include "stdio.h"

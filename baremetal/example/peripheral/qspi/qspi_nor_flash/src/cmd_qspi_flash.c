@@ -14,11 +14,14 @@
  * FilePath: cmd_qspi_flash.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-17 17:46:11
- * Description:  This files is for
+ * Description:  This files is for the qspi command functions
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   wangxiaodong  2022/3/29  first release
+ * 1.1   wangxiaodong  2022/9/9   improve functions
+ * 1.2   zhangyan      2022/12/7  improve functions
  */
 
 #include <string.h>

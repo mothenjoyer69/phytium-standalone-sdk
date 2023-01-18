@@ -14,11 +14,12 @@
  * FilePath: sfud_ops.h
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 08:24:52
- * Description:  This files is for
+ * Description:  This files is for the spi sfud ops functions definition
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu  2022/4/15    first release
  */
 
 #ifndef  EXAMPLE_SFUD_OPS_H

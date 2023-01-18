@@ -65,6 +65,7 @@
 /* CONFIG_USE_ADC is not set */
 /* CONFIG_USE_PWM is not set */
 /* CONFIG_USE_IPC is not set */
+/* CONFIG_USE_MEDIA is not set */
 /* end of Components Configuration */
 /* end of Platform Setting */
 
@@ -136,6 +137,7 @@
 #define CONFIG_USE_TLSF
 /* CONFIG_USE_SPIFFS is not set */
 /* CONFIG_USE_LITTLE_FS is not set */
+/* CONFIG_USE_LVGL is not set */
 #define CONFIG_USE_FREEMODBUS
 
 /* MODBUS Configuration */

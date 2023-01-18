@@ -14,11 +14,12 @@
  * FilePath: fgic.c
  * Date: 2022-03-28 09:30:23
  * LastEditTime: 2022-03-28 09:30:24
- * Description:  This file is for
+ * Description: This file is for the minimum required function implementations for this driver.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe  2022/4/16   init commit
  */
 
 #include "fgic.h"

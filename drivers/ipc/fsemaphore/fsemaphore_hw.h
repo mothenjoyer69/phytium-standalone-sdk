@@ -14,7 +14,7 @@
  * FilePath: fsemaphore_hw.h
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 08:24:52
- * Description:  This files is for semaphore register definition
+ * Description:  This file is for semaphore register definition
  *
  * Modify History:
  *  Ver   Who        Date         Changes

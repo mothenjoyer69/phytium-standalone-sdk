@@ -14,11 +14,12 @@
  * FilePath: slave_core_sgi.c
  * Date: 2022-04-11 10:25:12
  * LastEditTime: 2022-04-11 10:25:12
- * Description:  This file is for
+ * Description: This file is for software generated interrupts test of slave core.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe  2022/4/11   init commit
  */
 
 #include "ftypes.h"

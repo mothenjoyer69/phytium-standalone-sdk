@@ -14,11 +14,12 @@
  * FilePath: fnand_toshiba.c
  * Date: 2022-07-06 08:32:43
  * LastEditTime: 2022-07-06 08:32:44
- * Description:  This file is for
+ * Description:  This file is for toshiba nand
  *
  * Modify History:
  *  Ver   Who  Date   Changes
  * ----- ------  -------- --------------------------------------
+ * 1.0   huanghe    2022/05/10    first release
  */
 
 

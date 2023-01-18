@@ -14,11 +14,12 @@
  * FilePath: fnand_timing.h
  * Date: 2022-04-28 18:53:58
  * LastEditTime: 2022-04-28 18:53:58
- * Description:  This file is for
+ * Description:  This file is for timings configuration
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe    2022/05/10    first release
  */
 
 #ifndef FNAND_TIMING_H

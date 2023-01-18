@@ -17,7 +17,7 @@
 
 /*************************************************************************
  *	Description
- *	This files contains rpmsg based redefinitions for C RTL system calls
+ *	This file contains rpmsg based redefinitions for C RTL system calls
  *	such as _open, _read, _write, _close.
  *************************************************************************/
 static struct rpmsg_rpc_data *rpmsg_default_rpc;

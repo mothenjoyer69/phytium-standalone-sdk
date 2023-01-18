@@ -14,11 +14,13 @@
  * FilePath: fqspi_flash.c
  * Date: 2022-07-12 15:42:55
  * LastEditTime: 2022-07-12 15:42:56
- * Description:  This file is for
+ * Description:  This file is for S25FS256, GD25Q256, GD25Q64 norflash program functions
  *
  * Modify History:
  *  Ver Who      Date        Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   wangxiaodong  2022/3/29  first release
+ * 1.1   wangxiaodong  2022/9/9   improve functions
  */
 
 #include <string.h>
@@ -65,8 +67,9 @@ FError FQspiFlashDetect(FQspiCtrl *pctrl)
     u8 i = 0;
     u32 index;
     u32 cs_number = 0;
-
-    for (index = 0; index < FQSPI_CS_NUM - 2; index++)
+    u32 min_detected_cs  = FQSPI_CS_NUM ; 
+    
+    for (index = 0; index < FQSPI_CS_NUM ; index++)
     {
         /* read id to flash_id */
         pctrl->config.channel = index;
@@ -94,10 +97,14 @@ FError FQspiFlashDetect(FQspiCtrl *pctrl)
                 pctrl->mf_id = flash_info_table[i].mf_id;
                 pctrl->config.capacity = flash_info_table[i].capacity;
                 cs_number++;
+                /*get the min detected flash channel*/
+                min_detected_cs = (min_detected_cs > index)?index:min_detected_cs ; 
                 FQSPI_INFO("CSN%d Find a %s flash chip.\n", index, flash_info_table[i].name);
                 break;
             }
         }
+        /*The default channel is the min detected flash*/
+        pctrl->config.channel = min_detected_cs;
 
         if (i == sizeof(flash_info_table) / sizeof(FQspiFlashInfo) && flash_id[0] != 0xff)
         {

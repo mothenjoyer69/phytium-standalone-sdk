@@ -14,11 +14,12 @@
  * FilePath: fgic.h
  * Date: 2022-03-28 09:30:29
  * LastEditTime: 2022-03-28 09:30:29
- * Description:  This file is for
+ * Description: This file is for detailed description of the device and driver.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe  2022/4/16   init commit
  */
 
 #ifndef FGIC_H

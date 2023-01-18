@@ -19,8 +19,8 @@
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 1.0   zhugengyu  2022-3-1     init commit
- * 2.0   zhugengyu  2022-7-1     support e2000
+ * 1.0   zhugengyu  2022/3/1     init commit
+ * 2.0   zhugengyu  2022/7/1     support e2000
  */
 /***************************** Include Files *********************************/
 #include "fdebug.h"

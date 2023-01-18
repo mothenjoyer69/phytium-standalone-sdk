@@ -14,11 +14,12 @@
  * FilePath: felf.c
  * Date: 2021-08-31 11:16:59
  * LastEditTime: 2022-02-17 18:05:16
- * Description:  This files is for
+ * Description:  This file is for providing elf functions.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  zhugengyu  2022/10/27   rename file name
  */
 
 #include <string.h>

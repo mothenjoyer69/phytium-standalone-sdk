@@ -14,11 +14,13 @@
  * FilePath: shell_port.h
  * Date: 2022-02-10 14:53:43
  * LastEditTime: 2022-02-25 11:45:44
- * Description:  This files is for 
+ * Description:  This files is for letter shell port
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu  2021/9/6    init commit
+ * 1.1   huanghe    2022/1/8    support shell interrupt
  */
 
 #ifndef __SHELL_PORT_H__

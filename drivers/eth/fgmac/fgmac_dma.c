@@ -14,11 +14,12 @@
  * FilePath: fgmac_dma.c
  * Date: 2022-04-06 14:46:52
  * LastEditTime: 2022-04-06 14:46:58
- * Description:  This file is for
+ * Description:  This file implements dma descriptor ring related functions.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe    2021/06/04    first release
  */
 
 /***************************** Include Files *********************************/

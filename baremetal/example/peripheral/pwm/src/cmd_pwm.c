@@ -13,13 +13,15 @@
  *
  * FilePath: cmd_pwm.c
  * Date: 2022-02-10 14:53:42
- * LastEditTime: 2022-02-17 17:48:42
- * Description:  This files is for
+ * LastEditTime: 2022-07-17 17:48:42
+ * Description: This file is for pwm test command list.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   wangxiaodong  2022/7/17   init commit
  */
+
 #include <string.h>
 #include <stdio.h>
 #include "strto.h"

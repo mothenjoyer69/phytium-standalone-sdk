@@ -14,11 +14,12 @@
  * FilePath: cmd_exception.c
  * Date: 2022-06-08 08:41:00
  * LastEditTime: 2022-06-08 08:41:01
- * Description:  This file is for
+ * Description:  This file is for exception commands to users
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  zhugengyu   2022/06/08  init
  */
 /***************************** Include Files *********************************/
 #include <string.h>

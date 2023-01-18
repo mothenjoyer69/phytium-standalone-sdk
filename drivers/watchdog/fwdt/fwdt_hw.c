@@ -14,11 +14,12 @@
  * FilePath: fwdt_hw.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 09:23:08
- * Description:  This files is for wdt register function
+ * Description:  This file is for wdt register implementation.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   wangxiaodong  2022/4/15   init commit
  */
 
 /***************************** Include Files *********************************/

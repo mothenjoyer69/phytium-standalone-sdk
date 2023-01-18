@@ -14,7 +14,7 @@
  * FilePath: cmd_spiffs.c
  * Date: 2022-03-30 13:42:53
  * LastEditTime: 2022-03-30 13:42:54
- * Description:  This files is for
+ * Description:  This file is for
  *
  * Modify History:
  *  Ver   Who        Date         Changes

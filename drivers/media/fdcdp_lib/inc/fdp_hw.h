@@ -14,12 +14,12 @@
  * FilePath: fdp_hw.h
  * Date: 2022-09-08 14:53:42
  * LastEditTime: 2022-09-08 14:53:42
- * Description:  This files is for providing some hardware register and function definition
+ * Description:  This file is for providing some hardware register and function definition
  *
  * Modify History:
  *  Ver   Who        Date         Changes
- *  V1.0  Wangzq     2022-12-20  Modify the format and establish the version
  * ----- ------     --------    --------------------------------------
+ *  1.0  Wangzq     2022/12/20   Modify the format and establish the version
  */
 
 #ifndef FDP_HW_H

@@ -19,7 +19,7 @@
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 1.0   zhugengyu  2022-9-28   init commit
+ * 1.0   zhugengyu  2022/9/28   init commit
  */
 
 #include <string.h>

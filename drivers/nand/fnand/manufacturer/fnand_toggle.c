@@ -14,11 +14,12 @@
  * FilePath: fnand_toggle.c
  * Date: 2022-07-05 20:00:31
  * LastEditTime: 2022-07-05 20:00:31
- * Description:  This file is for
+ * Description:  This file is for toggle nand
  *
  * Modify History:
  *  Ver   Who  Date   Changes
  * ----- ------  -------- --------------------------------------
+ * 1.0   huanghe    2022/05/10    first release
  */
 
 #include "fnand.h"

@@ -14,11 +14,12 @@
  * FilePath: cmd_timer_tacho.c
  * Date: 2022-05-10 14:53:42
  * LastEditTime: 2022-05-10 17:48:28
- * Description:  This file is for
+ * Description:  This file is for timer_tacho commands to users
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  liushengming 2022/05/10   init
  */
 /***************************** Include Files *********************************/
 #include <string.h>

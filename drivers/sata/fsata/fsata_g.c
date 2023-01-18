@@ -14,11 +14,13 @@
  * FilePath: fsata_g.c
  * Date: 2022-02-10 14:55:11
  * LastEditTime: 2022-02-18 09:03:08
- * Description:  This files is for static config of sata ctrl
+ * Description:  This file is for static config of sata ctrl
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   wangxiaodong  2022/2/10    first release
+ * 1.1   wangxiaodong  2022/10/21   improve functions
  */
 
 #include "fparameters.h"

@@ -14,12 +14,14 @@
  * FilePath: fgic_cpu_interface.h
  * Date: 2022-03-28 14:55:27
  * LastEditTime: 2022-03-28 14:55:27
- * Description:  This file is for
+ * Description:  This file is for gic register definition and operation.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe  2022/4/16   init commit
  */
+
 
 #ifndef FGIC_CPU_INTERFACE_H
 #define FGIC_CPU_INTERFACE_H

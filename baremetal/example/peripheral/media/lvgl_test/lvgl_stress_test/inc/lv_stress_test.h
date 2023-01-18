@@ -14,12 +14,12 @@
  * FilePath: lv_stress_test.h
  * Date: 2022-12-06 14:53:41
  * LastEditTime: 2022-12-06 17:36:39
- * Description:  This files is for defining the function interfaces of test
+ * Description:  This file is for defining the function interfaces of test
  *
  * Modify History:
  *  Ver   Who        Date         Changes
- *  V1.0  Wangzq     2022-12-20  Modify the format and establish the version
  * ----- ------     --------    --------------------------------------
+ *  1.0  Wangzq     2022/12/20  Modify the format and establish the version
  */
 
 #ifndef LVGL_STRESS_TEST_H

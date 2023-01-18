@@ -14,12 +14,12 @@
  * FilePath: uart_flow_dma.h
  * Date: 2022-09-13 14:34:47
  * LastEditTime: 2022-09-13 14:34:48
- * Description:  This file is for
+ * Description:  This file is for fpl011_flow_dma defintion
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 0.1.0 liushengming 2022.09.13 init
+ * 1.0 liushengming 2022/09/13 init
  */
 #ifndef UART_FLOW_DMA_H
 #define UART_FLOW_DMA_H

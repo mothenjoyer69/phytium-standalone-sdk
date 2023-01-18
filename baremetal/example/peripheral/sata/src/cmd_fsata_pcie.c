@@ -14,11 +14,13 @@
  * FilePath: cmd_fsata_pcie.c
  * Date: 2022-02-10 14:55:11
  * LastEditTime: 2022-02-17 17:46:51
- * Description:  This files is for
+ * Description:  This file is for the sata pcie test command functions
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   wangxiaodong  2022/9/23    first release
+ * 1.1   wangxiaodong  2022/10/21   improve functions
  */
 
 #include <stdlib.h>

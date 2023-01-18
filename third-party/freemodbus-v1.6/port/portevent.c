@@ -14,11 +14,12 @@
  * FilePath: portevent.c
  * Date: 2022-09-29 18:08:02
  * LastEditTime: 2022-09-29 18:08:02
- * Description:  This file is for port event
+ * Description:  This file is for port event function
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  liushengming 2022/09/29    first commit
  */
 
 /* ----------------------- Modbus includes ----------------------------------*/

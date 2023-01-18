@@ -14,12 +14,12 @@
  * FilePath: cmd_rtc_ds1339.c
  * Date: 2022-06-23 17:13:09
  * LastEditTime: 2022-06-23 17:13:09
- * Description:  This file is for cmd_rtc
+ * Description:  This file is for ds1339_rtc commands to users
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 0.1  liushengming    2022.06.23     init
+ * 1.0  liushengming    2022/06/23     init
  */
 
 #include <string.h>

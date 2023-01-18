@@ -14,7 +14,7 @@
  * FilePath: fiopad_config.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 08:25:29
- * Description:  This files is for io-pad function definition
+ * Description:  This file is for io-pad function definition
  *
  * Modify History:
  *  Ver   Who        Date         Changes

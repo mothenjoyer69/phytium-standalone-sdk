@@ -14,7 +14,8 @@
  * FilePath: fsdmmc_g.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 08:53:31
- * Description:  This files is for
+ * Description:  This file contains a configuration table that specifies the configuration of
+ * the fsdmmc devices in the system.
  *
  * Modify History:
  *  Ver   Who        Date         Changes

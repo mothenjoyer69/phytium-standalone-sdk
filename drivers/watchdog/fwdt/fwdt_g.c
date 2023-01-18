@@ -13,13 +13,14 @@
  *
  * FilePath: fwdt_g.c
  * Date: 2022-02-10 14:53:42
- * LastEditTime: 2022-02-18 09:22:49
- * Description:  This files is for static config of wdt ctrl
+ * LastEditTime: 2022-06-18 09:22:49
+ * Description:  This file is for static config of wdt device.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  * 1.0   Wangxiaodong   2021/8/25   init
+ * 1.1   Wangxiaodong   2022/6/25   adapt to e2000
  */
 
 #include "fparameters.h"

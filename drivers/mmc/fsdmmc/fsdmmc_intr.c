@@ -14,7 +14,8 @@
  * FilePath: fsdmmc_intr.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 08:54:53
- * Description:  This files is for
+ * Description:  This file contains the functions that are related to interrupt processing
+ * for the fsdmmc device.
  *
  * Modify History:
  *  Ver   Who        Date         Changes

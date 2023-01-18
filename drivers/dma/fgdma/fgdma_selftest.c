@@ -14,13 +14,13 @@
  * FilePath: fgdma_selftest.c
  * Date: 2022-05-20 13:39:27
  * LastEditTime: 2022-05-20 13:39:27
- * Description:  This files is for self test implementation
+ * Description:  This file is for self test implementation
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 1.0   huanghe    2021-11-5    init commit
- * 1.1   zhugengyu  2022-5-16    modify according to tech manual.
+ * 1.0   huanghe    2021/11/5    init commit
+ * 1.1   zhugengyu  2022/5/16    modify according to tech manual.
  */
 /***************************** Include Files *********************************/
 #include <string.h>

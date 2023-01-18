@@ -14,11 +14,12 @@
  * FilePath: sdmmc_system.h
  * Date: 2022-02-10 14:53:44
  * LastEditTime: 2022-02-25 11:46:22
- * Description:  This files is for 
+ * Description:  This files is for sdmmc baremetal port
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu  2022/11/15   init commit
  */
 
 #ifndef THIRD_PARTY_SDMMC_SYSTEM_H

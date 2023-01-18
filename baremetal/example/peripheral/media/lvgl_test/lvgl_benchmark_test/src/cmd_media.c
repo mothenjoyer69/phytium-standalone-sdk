@@ -14,12 +14,12 @@
  * FilePath: cmd_media.c
  * Date: 2022-12-06 14:53:42
  * LastEditTime: 2022-12-06 17:48:42
- * Description:  This files is for defining the test commands
+ * Description:  This file is for defining the test commands
  *
  * Modify History:
  *  Ver   Who        Date         Changes
- *  V1.0  Wangzq     2022-12-20  Modify the format and establish the version
  * ----- ------     --------    --------------------------------------
+ *  1.0  Wangzq     2022/12/20    Modify the format and establish the version
  */
 #include <string.h>
 #include <stdio.h>
@@ -37,8 +37,6 @@ u32 lvgl_static_channel;
 u32 lvgl_static_mode;
 
 extern FDcDp dcdp_config;
-extern FDcConfig dc_config;
-extern FDpConfig dp_config;
 
 extern void disp_enable_update(void);
 extern void disp_disable_update(void);
@@ -50,8 +48,6 @@ static void FMediaCmdUsage(void)
     printf("-- Media\r\n");
 }
 
-extern void disp_enable_update(void);
-extern void disp_disable_update(void);
 
 static void on_benchmark_finished(void)
 {

@@ -14,11 +14,14 @@
  * FilePath: fsata.c
  * Date: 2022-02-10 14:55:11
  * LastEditTime: 2022-02-18 09:05:09
- * Description:  This files is for sata ctrl function implementation
+ * Description:  This file is for sata ctrl function implementation
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   wangxiaodong  2022/2/10    first release
+ * 1.1   wangxiaodong  2022/9/9     improve functions
+ * 1.2   wangxiaodong  2022/10/21   improve functions
  */
 
 #include <string.h>

@@ -14,7 +14,7 @@
  * FilePath: sdmmc_host.h
  * Date: 2022-02-10 14:53:44
  * LastEditTime: 2022-02-25 11:46:22
- * Description:  This files is for 
+ * Description:  This file is for sdmmc function definition
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes

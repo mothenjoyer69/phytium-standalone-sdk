@@ -14,7 +14,7 @@
  * FilePath: fgpio_ops.h
  * Date: 2022-08-17 15:18:21
  * LastEditTime: 2022-08-17 15:18:21
- * Description:  This files is for
+ * Description:  This file is for
  *
  * Modify History:
  *  Ver   Who        Date         Changes

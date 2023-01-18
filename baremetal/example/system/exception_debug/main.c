@@ -14,11 +14,12 @@
  * FilePath: main.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-17 17:56:49
- * Description:  This file is for
+ * Description:  This file is for running shell
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  zhugengyu   2021/11/01  init
  */
 
 #include "sdkconfig.h"
@@ -26,11 +27,10 @@
     #warning "Please include sdkconfig.h"
 #endif
 
-#include "fprintk.h"
 #include "fexception.h"
 #include "fpsci.h"
 #include "fsleep.h"
-
+#include <stdio.h>
 #include "shell_port.h"
 
 #ifdef __aarch64__

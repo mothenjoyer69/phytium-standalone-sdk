@@ -14,15 +14,15 @@
  * FilePath: fspim.h
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 09:08:38
- * Description:  This files is for
+ * Description:  This file is for providing spim basic api func and predefined variables.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 1.0   zhugengyu  2021-12-3   init commit
- * 1.1   zhugengyu  2022-4-15   support test mode
- * 1.2   zhugengyu  2022-5-13   support spi dma
- * 1.3 liqiaozhong 2022-12-30 add check func and spim option func
+ * 1.0   zhugengyu  2021/12/3   init commit
+ * 1.1   zhugengyu  2022/4/15   support test mode
+ * 1.2   zhugengyu  2022/5/13   support spi dma
+ * 1.3 liqiaozhong 2022/12/30 add check func and spim option func
  */
 
 

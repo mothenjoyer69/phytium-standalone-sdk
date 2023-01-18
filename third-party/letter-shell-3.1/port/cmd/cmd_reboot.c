@@ -14,11 +14,12 @@
  * FilePath: cmd_reboot.c
  * Date: 2022-02-10 14:53:43
  * LastEditTime: 2022-02-25 11:47:19
- * Description:  This files is for 
+ * Description:  This file is for reboot command implmentation
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0    huanghe  2021-10-18   init commit
  */
 
 #include "../src/shell.h"

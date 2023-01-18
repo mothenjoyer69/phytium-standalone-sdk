@@ -12,13 +12,15 @@
  *
  *
  * FilePath: fpl011_hw.h
- * Date: 2022-02-10 14:53:42
+ * Date: 2021-11-02 14:53:42
  * LastEditTime: 2022-02-18 09:06:10
- * Description:  This files is for definition of uart register
+ * Description:  This file is for definition of uart register
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  huanghe 2021/11/2  first commit
+ * 1.1  liushengming 2022/02/18  modified some defines
  */
 
 #ifndef FPL011_HW_H

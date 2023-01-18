@@ -14,11 +14,12 @@
  * FilePath: ftimer_tacho.h
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 09:09:43
- * Description:  This files is for
+ * Description:  This file is for user ftimer_tacho API definition
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  liushengming 2022/02/18   first commit
  */
 
 #ifndef FTIMER_TACHO_H

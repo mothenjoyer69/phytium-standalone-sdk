@@ -14,13 +14,13 @@
  * FilePath: cmd_gdma.c
  * Date: 2022-05-17 17:21:48
  * LastEditTime: 2022-05-17 17:21:49
- * Description:  This files is for gdma cmd
+ * Description:  This file is for gdma cmd
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 1.0   huanghe    2021-11-5    init commit
- * 1.1   zhugengyu  2022-5-16    modify according to tech manual.
+ * 1.0   huanghe    2021/11/5    init commit
+ * 1.1   zhugengyu  2022/5/16    modify according to tech manual.
  */
 /***************************** Include Files *********************************/
 #include <string.h>

@@ -13,12 +13,13 @@
  *
  * FilePath: slave_core_host.c
  * Date: 2022-04-07 15:23:58
- * LastEditTime: 2022-04-07 15:23:58
- * Description:  This file is for
+ * LastEditTime: 2022-04-12 15:23:58
+ * Description:  This file is for slave core init.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe  2022/4/12   init commit
  */
 
 #include "ftypes.h"

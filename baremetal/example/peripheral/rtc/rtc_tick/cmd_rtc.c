@@ -14,11 +14,13 @@
  * FilePath: cmd_rtc.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-17 17:46:37
- * Description:  This files is for
+ * Description:  This file is for rtc commands to users
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  wangxiaodong   2021/12/10  init
+ * 1.1  zhugengyu   2022/02/17  add license
  */
 
 #include <string.h>

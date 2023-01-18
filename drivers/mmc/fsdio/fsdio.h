@@ -14,7 +14,7 @@
  * FilePath: fsdio.h
  * Date: 2022-05-26 16:20:52
  * LastEditTime: 2022-05-26 16:20:53
- * Description:  This files is for sdio user interface definition
+ * Description:  This file is for sdio user interface definition
  *
  * Modify History:
  *  Ver   Who        Date         Changes

@@ -14,12 +14,12 @@
  * FilePath: fwdt_hw.h
  * Date: 2021-08-25 10:27:42
  * LastEditTime: 2022-02-25 11:44:33
- * Description:  This files is for ctrl of watchdog timer functions
+ * Description:  This file is for wdt register definition.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 1.0   wangxiaodong 2021/8/25   init
+ * 1.0   wangxiaodong  2022/4/15   init commit
  */
 
 #ifndef FWDT_HW_H

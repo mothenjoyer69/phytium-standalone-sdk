@@ -14,11 +14,12 @@
  * FilePath: timer_tacho_example.h
  * Date: 2022-05-10 16:12:22
  * LastEditTime: 2022-05-10 17:08:32
- * Description:  This file is for
+ * Description:  This file is for timer_tacho defintion
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  liushengming 2022/05/10   init
  */
 
 #ifndef  TIMER_TACHO_EXAMPLE_H

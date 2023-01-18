@@ -14,11 +14,13 @@
  * FilePath: main.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-17 17:46:43
- * Description:  This files is for
+ * Description:  This file is for running shell
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  wangxiaodong   2021/12/10  init
+ * 1.1  zhugengyu   2022/02/17  add license
  */
 
 #include <string.h>

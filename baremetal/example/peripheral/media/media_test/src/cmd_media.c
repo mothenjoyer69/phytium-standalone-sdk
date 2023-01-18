@@ -14,12 +14,12 @@
  * FilePath: cmd_media.c
  * Date: 2022-12-06 14:53:42
  * LastEditTime: 2022-12-06 17:48:42
- * Description:  This files is for defining the test commands
+ * Description:  This file is for defining the test commands
  *
  * Modify History:
  *  Ver   Who        Date         Changes
- *  V1.0  Wangzq     2022-12-20  Modify the format and establish the version
  * ----- ------     --------    --------------------------------------
+ *  1.0  Wangzq     2022/12/20  Modify the format and establish the version
  */
 #include <string.h>
 #include <stdio.h>

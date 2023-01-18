@@ -18,8 +18,8 @@
  *
  * Modify History:
  *  Ver   Who        Date         Changes
- *  V1.0  Wangzq     2022-12-20  Modify the format and establish the version
  * ----- ------  -------- --------------------------------------
+ *  1.0  Wangzq     2022/12/20  Modify the format and establish the version
  */
 
 #include "fgeneric_timer.h"

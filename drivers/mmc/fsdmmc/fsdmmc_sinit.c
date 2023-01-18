@@ -14,8 +14,9 @@
  * FilePath: fsdmmc_sinit.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 08:55:09
- * Description:  This files is for
- *
+ * Description:  This file contains the implementation of the fsdmmc driver's static
+ * initialization functionality.
+ * 
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------

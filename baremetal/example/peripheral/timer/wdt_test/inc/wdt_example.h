@@ -12,13 +12,14 @@
  *
  *
  * FilePath: wdt_example.h
- * Date: 2022-03-18 15:41:55
- * LastEditTime: 2022-03-18 15:41:55
- * Description:  This file is for
+ * Date: 2022-06-18 15:41:55
+ * LastEditTime: 2022-06-18 15:41:55
+ * Description: This file is for watchdog test function definition.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   wangxiaodong  2022/6/18   init commit
  */
 
 #ifndef  WDT_EXAMPLE_H

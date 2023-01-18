@@ -19,7 +19,7 @@
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 1.0   zhugengyu  2022-2-22   init commit
+ * 1.0   zhugengyu  2022/2/22   init commit
  */
 
 

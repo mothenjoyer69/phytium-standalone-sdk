@@ -12,14 +12,14 @@
  *
  *
  * FilePath: frtc.c
- * Date: 2022-02-10 14:53:42
- * LastEditTime: 2022-02-18 09:02:33
- * Description:  This files is for
+ * Date: 2021-08-25 14:53:42
+ * LastEditTime: 2021-08-26 09:02:33
+ * Description:  This file is for user API implmentation
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 1.0   Wangxiaodong   2021/11/5   init
+ * 1.0   Wangxiaodong   2021/8/26  first commit
  */
 
 #include <string.h>

@@ -14,11 +14,12 @@
  * FilePath: fqspi_sfud_core.c
  * Date: 2022-02-10 14:53:44
  * LastEditTime: 2022-02-25 11:47:57
- * Description:  This files is for 
+ * Description:  This file is for providing sfud func based on qspi.
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  wangxiaodong 2022/3/15   first commit
  */
 
 #include "fparameters.h"

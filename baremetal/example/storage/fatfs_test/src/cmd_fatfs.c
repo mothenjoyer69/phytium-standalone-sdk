@@ -14,7 +14,7 @@
  * FilePath: cmd_fatfs.c
  * Date: 2022-02-11 13:33:10
  * LastEditTime: 2022-02-17 17:53:55
- * Description:  This files is for implmentation of USB-FATFS shell commands
+ * Description:  This file is for implmentation of fatfs shell commands
  *
  * Modify History:
  *  Ver   Who        Date         Changes

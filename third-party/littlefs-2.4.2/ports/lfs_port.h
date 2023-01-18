@@ -14,7 +14,7 @@
  * FilePath: lfs_port.h
  * Date: 2022-04-06 16:00:32
  * LastEditTime: 2022-04-06 16:00:32
- * Description:  This files is for 
+ * Description:  This file is for little fs general port
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes

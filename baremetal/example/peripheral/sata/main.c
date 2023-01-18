@@ -14,11 +14,12 @@
  * FilePath: main.c
  * Date: 2022-02-10 14:55:11
  * LastEditTime: 2022-02-17 17:46:57
- * Description:  This files is for
+ * Description:  This file is for the main functions
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   wangxiaodong  2022/2/10    first release
  */
 
 #include <string.h>

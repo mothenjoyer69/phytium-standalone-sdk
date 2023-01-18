@@ -78,6 +78,7 @@ CONFIG_FGMAC_PHY_COMMON=y
 # CONFIG_USE_ADC is not set
 # CONFIG_USE_PWM is not set
 # CONFIG_USE_IPC is not set
+# CONFIG_USE_MEDIA is not set
 # end of Components Configuration
 # end of Platform Setting
 
@@ -149,6 +150,7 @@ CONFIG_USE_LWIP=y
 #
 # CONFIG_LWIP_FXMAC is not set
 CONFIG_LWIP_FGMAC=y
+<<<<<<<< HEAD:baremetal/example/network/raw_api/tcp_server/configs/d2000_aarch64_eg_configs
 
 #
 # lwip port Configuration
@@ -164,6 +166,9 @@ CONFIG_LWIP_PORT_DHCP_STACKSIZE=4096
 CONFIG_LWIP_PORT_DHCP_PRIORITY=5
 # CONFIG_LWIP_PORT_DEBUG_EN is not set
 # end of lwip port Configuration
+========
+# CONFIG_LWIP_PORT_DEBUG_EN is not set
+>>>>>>>> pub_230118:baremetal/example/network/raw_api/tcp_client/configs/d2000_aarch64_eg_configs
 # end of LWIP Port Configuration
 
 CONFIG_LWIP_NO_SYS=y
@@ -348,11 +353,15 @@ CONFIG_DEFAULT_LETTER_SHELL_USE_UART1=y
 # CONFIG_USE_YMODEM is not set
 # CONFIG_USE_SFUD is not set
 CONFIG_USE_BACKTRACE=y
+<<<<<<<< HEAD:baremetal/example/network/raw_api/tcp_server/configs/d2000_aarch64_eg_configs
 # CONFIG_USE_FATFS is not set
+========
+>>>>>>>> pub_230118:baremetal/example/network/raw_api/tcp_client/configs/d2000_aarch64_eg_configs
 # CONFIG_USE_FATFS_0_1_4 is not set
 CONFIG_USE_TLSF=y
 # CONFIG_USE_SPIFFS is not set
 # CONFIG_USE_LITTLE_FS is not set
+# CONFIG_USE_LVGL is not set
 # CONFIG_USE_FREEMODBUS is not set
 # end of Third-Party Configuration
 

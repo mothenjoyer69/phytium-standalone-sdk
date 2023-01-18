@@ -14,11 +14,12 @@
  * FilePath: fl3cache.h
  * Date: 2022-03-08 21:56:42
  * LastEditTime: 2022-03-15 11:14:45
- * Description:  This file is for
+ * Description:  This file is for l3 cache-related operations
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe    2021/10/21       first release
  */
 
 

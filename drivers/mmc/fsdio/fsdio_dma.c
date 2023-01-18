@@ -14,7 +14,7 @@
  * FilePath: fsdio_dma.c
  * Date: 2022-06-01 14:21:41
  * LastEditTime: 2022-06-01 14:21:42
- * Description:  This files is for DMA related function implementation
+ * Description:  This file is for DMA related function implementation
  *
  * Modify History:
  *  Ver   Who        Date         Changes

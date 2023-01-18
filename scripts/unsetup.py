@@ -14,7 +14,7 @@
 # FilePath: uninstall.py
 # Date: 2021-10-14 08:19:30
 # LastEditTime: 2022-02-18 09:27:33
-# Description:  This files is for uninstall phytium standalone sdk
+# Description:  This file is for uninstall phytium standalone sdk
 
 # Modify History: 
 #  Ver   Who        Date         Changes

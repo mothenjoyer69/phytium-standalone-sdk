@@ -14,13 +14,13 @@
  * FilePath: cmd_tlsf.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-17 17:56:58
- * Description:  This files is for memory pool test shell command
+ * Description:  This file is for memory pool test shell command
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 1.0  zhugengyu   2022-1-17    init commit
- * 1.1  zhugengyu   2022-2-28    support memroy tag trace
+ * 1.0  zhugengyu   2022/1/17    init commit
+ * 1.1  zhugengyu   2022/2/28    support memroy tag trace
  */
 
 

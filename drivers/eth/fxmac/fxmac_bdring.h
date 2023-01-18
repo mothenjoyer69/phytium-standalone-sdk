@@ -14,11 +14,13 @@
  * FilePath: fxmac_bdring.h
  * Date: 2022-04-06 14:46:52
  * LastEditTime: 2022-04-06 14:46:58
- * Description:  This file is for
+ * Description:  This file ontains DMA channel related structure and constant definition
+ * as well as function prototypes.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe    2022/06/16    first release
  */
 
 #ifndef FXMAC_BDRING_H

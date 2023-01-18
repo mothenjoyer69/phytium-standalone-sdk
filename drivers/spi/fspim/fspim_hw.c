@@ -14,13 +14,14 @@
  * FilePath: fspim_hw.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 09:08:00
- * Description:  This files is for
+ * Description:  This file is for providing spim Hardware interaction func.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 1.0   zhugengyu  2021-12-3   init commit
- * 1.1   zhugengyu  2022-4-15   support test mode
+ * 1.0   zhugengyu  2021/12/3   init commit
+ * 1.1   zhugengyu  2022/4/15   support test mode
+ * 1.2  liqiaozhong 2023/1/4    add data get func
  */
 
 
@@ -238,7 +239,7 @@ void FSpimSetCpha(uintptr base_addr, u32 cpha_mode)
 }
 
 /**
- * @name: FSpimSetCpha
+ * @name: FSpimGetCpha
  * @msg: 获取串行时钟相位
  * @return {FSpimCphaType}串行时钟相位
  * @param {uintptr} base_addr, SPI控制器基地址

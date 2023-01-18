@@ -14,11 +14,13 @@
  * FilePath: crt0.S
  * Date: 2022-02-10 14:53:41
  * LastEditTime: 2022-02-17 17:28:18
- * Description:  This files is for 
+ * Description:  This file is for 32bit C run-time code
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ *  1.0  huanghe   2021-11       initialization
+ *  1.1  zhugengyu	2022/06/05		add debugging information		   
  */
 
 

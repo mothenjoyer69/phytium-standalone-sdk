@@ -14,7 +14,7 @@
  * FilePath: fslink_list.h
  * Date: 2021-12-02 13:18:02
  * LastEditTime: 2022-02-17 18:02:59
- * Description:  This files is for singal link list definition
+ * Description:  This file is for singal link list definition
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes

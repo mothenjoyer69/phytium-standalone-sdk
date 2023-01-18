@@ -14,11 +14,12 @@
  * FilePath: fnand_onfi.c
  * Date: 2022-07-05 19:10:40
  * LastEditTime: 2022-07-05 19:10:41
- * Description:  This file is for
+ * Description:  This file is for onfi type nand
  *
  * Modify History:
  *  Ver   Who  Date   Changes
  * ----- ------  -------- --------------------------------------
+ * 1.0   huanghe    2022/05/10    first release
  */
 
 

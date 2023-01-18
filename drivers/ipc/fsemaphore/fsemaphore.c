@@ -14,7 +14,7 @@
  * FilePath: fsemaphore.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 08:25:29
- * Description:  This files is for semaphore user api implmentation
+ * Description:  This file is for semaphore user api implmentation
  *
  * Modify History:
  *  Ver   Who        Date         Changes

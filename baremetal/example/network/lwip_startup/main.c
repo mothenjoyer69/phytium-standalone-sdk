@@ -14,7 +14,7 @@
  * FilePath: main.c
  * Date: 2022-11-01 15:47:37
  * LastEditTime: 2022-11-01 15:47:37
- * Description:  This files is for creating a main loop from which the programme will start.
+ * Description:  This file is for creating a main loop from which the programme will start.
  *
  * Modify History:
  *  Ver     Who           Date                  Changes

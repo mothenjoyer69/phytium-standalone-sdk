@@ -4,12 +4,13 @@
  * SPDX-License-Identifier: Apache-2.0.
  *
  * @Date: 2021-12-09 17:12:52
- * LastEditTime: 2022-03-09 13:22:44
- * @Description:  This files is for
+ * LastEditTime: 2023-01-11 15:36:09
+ * @Description:  This file is for openamp test
  *
  * @Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe    2022/06/20      first release
  */
 /***************************** Include Files *********************************/
 

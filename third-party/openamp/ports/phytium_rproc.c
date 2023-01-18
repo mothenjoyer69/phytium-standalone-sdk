@@ -14,11 +14,13 @@
  * FilePath: phytium_rproc.c
  * Date: 2022-03-08 22:26:17
  * LastEditTime: 2022-03-09 13:16:04
- * Description:  This file is for 
+ * Description:  This file define phytium platform specific remoteproc
+ *       implementation.
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0	 huanghe	2022/03/06   first release
  */
 
 /***************************** Include Files *********************************/

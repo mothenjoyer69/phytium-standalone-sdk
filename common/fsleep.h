@@ -14,7 +14,7 @@
  * FilePath: fsleep.h
  * Date: 2021-05-28 08:48:40
  * LastEditTime: 2022-02-17 18:02:51
- * Description:  This files is for creating custom sleep interface for standlone sdk.
+ * Description:  This file is for creating custom sleep interface for standlone sdk.
  *
  * Modify History:
  *  Ver     Who           Date                  Changes

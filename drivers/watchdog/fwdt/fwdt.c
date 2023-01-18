@@ -13,7 +13,7 @@
  * FilePath: fwdt.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-07-15 17:05:09
- * Description:  This files is for wdt ctrl function implementation.
+ * Description:  This file is for wdt ctrl function implementation.
  * Users can operate as a single stage watchdog or a two stages watchdog.
  * In the single stage mode, when the timeout is reached, your system will
  * be reset by WS1. The first signal (WS0) is ignored.

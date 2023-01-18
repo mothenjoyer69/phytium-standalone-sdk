@@ -3,7 +3,7 @@
 
 /* Project Configuration */
 
-#define CONFIG_TARGET_NAME "baremetal"
+#define CONFIG_TARGET_NAME "d2000_baremetal_a64"
 /* end of Project Configuration */
 #define CONFIG_USE_BAREMETAL
 
@@ -23,8 +23,8 @@
 
 /* CONFIG_TARGET_F2000_4 is not set */
 /* CONFIG_TARGET_D2000 is not set */
-/* CONFIG_TARGET_E2000Q is not set */
-#define CONFIG_TARGET_E2000D
+#define CONFIG_TARGET_E2000Q
+/* CONFIG_TARGET_E2000D is not set */
 /* CONFIG_TARGET_E2000S is not set */
 #define CONFIG_TARGET_E2000
 #define CONFIG_DEFAULT_DEBUG_PRINT_UART1
@@ -63,7 +63,7 @@
 #define CONFIG_ENABLE_FNAND
 /* CONFIG_FNAND_COMMON_DEBUG_EN is not set */
 /* CONFIG_FNAND_DMA_DEBUG_EN is not set */
-/* CONFIG_FNAND_TOGGLE_DEBUG_EN is not set */
+#define CONFIG_FNAND_TOGGLE_DEBUG_EN
 /* CONFIG_FNAND_ONFI_DEBUG_EN is not set */
 /* end of FNAND ip config */
 /* end of NAND Configuration */
@@ -73,6 +73,7 @@
 /* CONFIG_USE_ADC is not set */
 /* CONFIG_USE_PWM is not set */
 /* CONFIG_USE_IPC is not set */
+/* CONFIG_USE_MEDIA is not set */
 /* end of Components Configuration */
 /* end of Platform Setting */
 
@@ -102,7 +103,7 @@
 #define CONFIG_RAM_START_UP_ADDR 0x91000000
 #define CONFIG_RAM_SIZE_MB 1024
 #define CONFIG_HEAP_SIZE 512
-#define CONFIG_STACK_SIZE 0x400
+#define CONFIG_STACK_SIZE 0x1000
 #define CONFIG_FPU_STACK_SIZE 0x1000
 /* end of Linker Options */
 
@@ -144,6 +145,7 @@
 #define CONFIG_USE_TLSF
 /* CONFIG_USE_SPIFFS is not set */
 /* CONFIG_USE_LITTLE_FS is not set */
+/* CONFIG_USE_LVGL is not set */
 /* CONFIG_USE_FREEMODBUS is not set */
 /* end of Third-Party Configuration */
 

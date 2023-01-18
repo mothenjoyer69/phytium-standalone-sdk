@@ -14,11 +14,14 @@
  * FilePath: qspi_flash_example.h
  * Date: 2022-03-18 15:41:55
  * LastEditTime: 2022-03-18 15:41:55
- * Description:  This file is for
+ * Description:  This file is for the qspi flash test example functions definition
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   wangxiaodong  2022/3/29  re-construct
+ * 1.1   wangxiaodong  2022/9/9   improve functions
+ * 1.2   zhangyan      2022/12/7  improve functions
  */
 
 #ifndef  QSPI_FLASH_EXAMPLE_H

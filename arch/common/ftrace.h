@@ -14,12 +14,12 @@
  * FilePath: ftrace.h
  * Date: 2022-06-09 16:35:50
  * LastEditTime: 2022-06-09 16:35:51
- * Description:  This files is for trace macro definition
+ * Description:  This file is for trace macro definition
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 1.0   zhugengyu  2022/6/13    init commit
+ * 1.0   zhugengyu  2022/6/13    first release
  */
 #ifndef FTRACE_H
 #define FTRACE_H

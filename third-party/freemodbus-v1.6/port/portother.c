@@ -14,11 +14,12 @@
  * FilePath: portother.c
  * Date: 2022-10-13 11:27:55
  * LastEditTime: 2022-10-13 11:27:55
- * Description:  This file is for port hardware
+ * Description:  This file is for port hardware close
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  liushengming 2022/09/29    first commit
  */
 /* ----------------------- Modbus includes ----------------------------------*/
 #include "mb.h"

@@ -14,11 +14,14 @@
  * FilePath: can_test_example.c
  * Date: 2022-04-11 16:05:49
  * LastEditTime: 2022-04-11 16:05:49
- * Description:  This file is for
+ * Description:  This file is for the can test example functions
  *
  * Modify History:
- *  Ver Who      Date        Changes
- * ----- ------     --------    --------------------------------------
+ *  Ver   Who         Date        Changes
+ * ----- ------      --------    --------------------------------------
+ * 1.0   wangxiaodong  2022/5/26  first release
+ * 1.1   wangxiaodong  2022/9/23  improve functions
+ * 1.2   zhangyan      2022/12/7  improve functions
  */
 
 #include "fcan.h"
@@ -439,6 +442,18 @@ static void FCanPwarnCallback(void *args)
     FCAN_TEST_DEBUG("Can %d passion warn callback", instance_p->config.instance_id);
 }
 
+static void FCanRxFifoFullCallback(void *args)
+{
+    FCanCtrl *instance_p = (FCanCtrl *)args;
+    FCAN_TEST_DEBUG("Can %d rx_fifo full callback", instance_p->config.instance_id);
+}
+
+static void FCanTxFifoEmptyCallback(void *args)
+{
+    FCanCtrl *instance_p = (FCanCtrl *)args;
+    FCAN_TEST_DEBUG("Can %d tx_fifo empty callback", instance_p->config.instance_id);
+}
+
 static void FCanIrqSet(FCanCtrl *instance_p)
 {
     u32 cpu_id;
@@ -482,6 +497,18 @@ static void FCanIrqSet(FCanCtrl *instance_p)
 
     intr_event.type = FCAN_INTR_EVENT_PWARN;
     intr_event.handler = FCanPwarnCallback;
+    intr_event.param = (void *)instance_p;
+    FCanRegisterInterruptHandler(instance_p, &intr_event);
+    FCanInterruptEnable(instance_p, intr_event.type);
+
+    intr_event.type = FCAN_INTR_EVENT_FIFOFULL;
+    intr_event.handler = FCanRxFifoFullCallback;
+    intr_event.param = (void *)instance_p;
+    FCanRegisterInterruptHandler(instance_p, &intr_event);
+    FCanInterruptEnable(instance_p, intr_event.type);
+
+    intr_event.type = FCAN_INTR_EVENT_FIFOEMPTY;
+    intr_event.handler = FCanTxFifoEmptyCallback;
     intr_event.param = (void *)instance_p;
     FCanRegisterInterruptHandler(instance_p, &intr_event);
     FCanInterruptEnable(instance_p, intr_event.type);
@@ -630,9 +657,6 @@ u32 FCanAutoTest(void)
         InterruptSetTargetCpus(instance_p->config.irq_num, cpu_id);
 
         /* Enable interrupts, tx over, rx over, error, bus off, passive error, passive warning*/
-        FCAN_WRITE_REG32(instance_p->config.base_address, FCAN_INTR_OFFSET,
-                         FCAN_INTR_TEIE_MASK | FCAN_INTR_REIE_MASK | FCAN_INTR_RFIE_MASK);
-
         FCanIntrEventConfig intr_event;
         memset(&intr_event, 0, sizeof(intr_event));
 
@@ -640,6 +664,7 @@ u32 FCanAutoTest(void)
         intr_event.handler = FCanTxIrqCallback;
         intr_event.param = (void *)instance_p;
         FCanRegisterInterruptHandler(instance_p, &intr_event);
+        FCanInterruptEnable(instance_p, intr_event.type);
 
         intr_event.type = FCAN_INTR_EVENT_RECV;
         intr_event.handler = FCanRxIrqCallback;
@@ -650,6 +675,7 @@ u32 FCanAutoTest(void)
         intr_event.handler = FCanErrorCallback;
         intr_event.param = (void *)instance_p;
         FCanRegisterInterruptHandler(instance_p, &intr_event);
+        FCanInterruptEnable(instance_p, intr_event.type);
 
         intr_event.type = FCAN_INTR_EVENT_BUSOFF;
         intr_event.handler = FCanBusoffCallback;
@@ -665,6 +691,18 @@ u32 FCanAutoTest(void)
 
         intr_event.type = FCAN_INTR_EVENT_PWARN;
         intr_event.handler = FCanPwarnCallback;
+        intr_event.param = (void *)instance_p;
+        FCanRegisterInterruptHandler(instance_p, &intr_event);
+        FCanInterruptEnable(instance_p, intr_event.type);
+
+        intr_event.type = FCAN_INTR_EVENT_FIFOFULL;
+        intr_event.handler = FCanRxFifoFullCallback;
+        intr_event.param = (void *)instance_p;
+        FCanRegisterInterruptHandler(instance_p, &intr_event);
+        FCanInterruptEnable(instance_p, intr_event.type);
+
+        intr_event.type = FCAN_INTR_EVENT_FIFOEMPTY;
+        intr_event.handler = FCanTxFifoEmptyCallback;
         intr_event.param = (void *)instance_p;
         FCanRegisterInterruptHandler(instance_p, &intr_event);
         FCanInterruptEnable(instance_p, intr_event.type);

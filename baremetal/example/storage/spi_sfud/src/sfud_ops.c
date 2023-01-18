@@ -14,11 +14,12 @@
  * FilePath: sfud_ops.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 08:24:47
- * Description:  This file is for
+ * Description:  This file is for the spi sfud ops test example functions
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu  2022/4/15    first release
  */
 
 /***************************** Include Files *********************************/

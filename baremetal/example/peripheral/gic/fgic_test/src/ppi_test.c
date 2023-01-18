@@ -14,11 +14,12 @@
  * FilePath: ppi_test.c
  * Date: 2022-04-11 11:02:35
  * LastEditTime: 2022-04-11 11:02:35
- * Description:  This file is for
+ * Description: This file is for private peripheral interrupts test function implementation.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe  2022/4/11   init commit
  */
 
 #include "fgeneric_timer.h"

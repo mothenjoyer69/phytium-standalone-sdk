@@ -14,11 +14,12 @@
  * FilePath: main.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-17 17:57:27
- * Description:  This files is for
+ * Description:  This file demonstrates the example usage of memory pool test.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  zhugengyu  2021/12/10   first commit
  */
 
 #include <string.h>

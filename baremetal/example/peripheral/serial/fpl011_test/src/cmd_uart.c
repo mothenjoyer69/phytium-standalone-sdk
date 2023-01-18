@@ -14,11 +14,13 @@
  * FilePath: cmd_uart.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-03-21 17:08:10
- * Description:  This files is for
+ * Description:  This file is for commands to users
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  huanghe     2021/11/02  init
+ * 1.1  liushengming 2022/02/17 fix bug
  */
 
 #include <string.h>

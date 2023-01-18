@@ -14,11 +14,12 @@
  * FilePath: nand_test.h
  * Date: 2022-05-20 15:10:34
  * LastEditTime: 2022-05-20 15:10:35
- * Description:  This file is for
+ * Description:  This file is for api
  *
  * Modify History:
  *  Ver   Who  Date   Changes
  * ----- ------  -------- --------------------------------------
+ * 1.0   huanghe  2022/06/20 first release
  */
 
 

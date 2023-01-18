@@ -14,12 +14,14 @@
  * FilePath: fadc.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 08:28:45
- * Description:  This files is for
+ * Description: This file is for the minimum required function implementations for this driver.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   wangxiaodong  2022/8/15   init commit
  */
+
 #include <string.h>
 #include "fgeneric_timer.h"
 #include "fkernel.h"

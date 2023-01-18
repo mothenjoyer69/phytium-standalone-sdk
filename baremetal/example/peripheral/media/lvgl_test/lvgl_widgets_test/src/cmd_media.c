@@ -14,12 +14,12 @@
  * FilePath: cmd_media.c
  * Date: 2022-12-10 14:53:42
  * LastEditTime: 2022-12-10 17:48:42
- * Description:  This files is for defining the test commands
+ * Description:  This file is for defining the test commands
  *
  * Modify History:
  *  Ver   Who        Date         Changes
- *  V1.0  Wangzq     2022-12-20  Modify the format and establish the version
  * ----- ------     --------    --------------------------------------
+ *  1.0  Wangzq     2022/12/20  Modify the format and establish the version
  */
 #include <string.h>
 #include <stdio.h>
@@ -34,8 +34,7 @@
 #include "fdp_hw.h"
 
 extern FDcDp dcdp_config;
-extern FDcConfig dc_config;
-extern FDpConfig dp_config;
+
 u32 lvgl_static_channel;
 u32 lvgl_static_mode;
 

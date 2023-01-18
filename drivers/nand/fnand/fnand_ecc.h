@@ -14,11 +14,12 @@
  * FilePath: fnand_ecc.h
  * Date: 2022-05-12 11:17:42
  * LastEditTime: 2022-05-12 13:56:27
- * Description:  This files is for
+ * Description:  This file is for ecc validation related api
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe    2022/05/10    first release
  */
 
 #ifndef FNAND_ECC_H

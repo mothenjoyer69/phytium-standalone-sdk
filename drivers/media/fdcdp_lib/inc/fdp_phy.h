@@ -14,12 +14,12 @@
  * FilePath: fdp_phy.h
  * Date: 2022-09-08 14:53:42
  * LastEditTime: 2022-09-08 14:53:42
- * Description:  This files is for providing the dp phy register and function
+ * Description:  This file is for providing the dp phy register and function
  *
  * Modify History:
  *  Ver   Who        Date         Changes
- *  V1.0  Wangzq     2022-12-20  Modify the format and establish the version
  * ----- ------     --------    --------------------------------------
+ *  1.0  Wangzq     2022/12/20   Modify the format and establish the version
  */
 #ifndef FDP_PHY_H
 #define FDP_PHY_H

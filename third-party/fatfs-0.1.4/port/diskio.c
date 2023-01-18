@@ -14,12 +14,12 @@
  * FilePath: diskio.c
  * Date: 2022-07-21 13:21:43
  * LastEditTime: 2022-07-21 13:21:44
- * Description:  This files is for
+ * Description:  This files is for fatfs port glue implmentation
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 1.0   zhugengyu  2022-12-3   init commit
+ * 1.0   zhugengyu  2022/12/3   init commit
  */
 
 /*-----------------------------------------------------------------------*/

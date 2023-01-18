@@ -14,11 +14,13 @@
  * FilePath: fsata_sinit.c
  * Date: 2022-02-10 14:55:11
  * LastEditTime: 2022-02-18 09:04:15
- * Description:  This files is for sata static init
+ * Description:  This file is for sata static init
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   wangxiaodong  2022/2/10    first release
+ * 1.1   wangxiaodong  2022/10/21   improve functions
  */
 
 /***************************** Include Files *********************************/

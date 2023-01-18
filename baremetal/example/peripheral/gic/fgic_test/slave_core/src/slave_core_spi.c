@@ -14,11 +14,12 @@
  * FilePath: slave_core_spi.c
  * Date: 2022-04-07 15:24:07
  * LastEditTime: 2022-04-07 15:24:07
- * Description:  This file is for
+ * Description: This file is for shared peripheral interrupts test of slave core.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe  2022/4/7   init commit
  */
 
 

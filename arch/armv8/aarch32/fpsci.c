@@ -11,14 +11,15 @@
  * See the Phytium Public License for more details.
  *
  *
- * FilePath: psci.c
+ * FilePath: fpsci.c
  * Date: 2022-02-10 14:53:41
  * LastEditTime: 2022-02-17 17:30:35
- * Description:  This files is for
+ * Description:  This file is for cpu energy management
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe     2021/7/3     first release
  */
 
 

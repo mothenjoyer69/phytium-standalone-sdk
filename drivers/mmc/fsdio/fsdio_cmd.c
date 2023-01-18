@@ -14,7 +14,7 @@
  * FilePath: fsdio_cmd.c
  * Date: 2022-06-01 14:23:59
  * LastEditTime: 2022-06-01 14:24:00
- * Description:  This files is for SDIO command related function
+ * Description:  This file is for SDIO command related function
  *
  * Modify History:
  *  Ver   Who        Date         Changes

@@ -14,11 +14,12 @@
  * FilePath: cmd_pinctrl.c
  * Date: 2022-03-21 16:51:44
  * LastEditTime: 2022-03-21 16:51:44
- * Description:  This files is for
+ * Description:  This files is for pin ctrl command
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu  2022/6/10   init commit
  */
 /***************************** Include Files *********************************/
 #include <string.h>

@@ -14,11 +14,12 @@
  * FilePath: test_letter_shell.c
  * Date: 2022-03-08 22:00:15
  * LastEditTime: 2022-03-09 10:01:26
- * Description:  This file is for
+ * Description:  This file is for letter shell
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe    2022/06/20      first release
  */
 
 /***************************** Include Files *********************************/

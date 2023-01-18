@@ -14,7 +14,7 @@
  * FilePath: fprintf.h
  * Date: 2021-08-23 16:24:02
  * LastEditTime: 2022-02-17 18:01:24
- * Description:  This files is for creating custom print interface for standlone sdk.
+ * Description:  This file is for creating custom print interface for standlone sdk.
  *
  * Modify History:
  *  Ver     Who           Date                  Changes

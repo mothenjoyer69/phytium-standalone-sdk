@@ -14,7 +14,7 @@
  * FilePath: fmemory_pool.c
  * Date: 2021-11-25 15:19:14
  * LastEditTime: 2022-02-17 18:01:43
- * Description:  This files is for memory pool API implmentation
+ * Description:  This file is for memory pool API implmentation
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes

@@ -14,7 +14,7 @@
  * FilePath: lfs_testbd_port.h
  * Date: 2022-04-07 08:41:31
  * LastEditTime: 2022-04-07 08:41:31
- * Description:  This files is for 
+ * Description:  This file is for little fs test bd port
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes

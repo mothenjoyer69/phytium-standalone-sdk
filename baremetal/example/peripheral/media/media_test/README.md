@@ -26,6 +26,7 @@ DC 是一个显示控制器，主要完成将 CPU/GPU/VPU 处理后的图像数�
 本例程支持的硬件平台包括
 
 - E2000Q AARCH32/AARCH64
+- E2000D AARCH32/AARCH64
 
 本例程所需的硬件设备包括
 
@@ -34,6 +35,7 @@ DC 是一个显示控制器，主要完成将 CPU/GPU/VPU 处理后的图像数�
 
 对应的配置项是，
 
+- CONFIG_TARGET_E2000Q
 - CONFIG_TARGET_E2000D
 
 ### 2.2 SDK配置方法
@@ -96,21 +98,17 @@ bootelf -p 0x90100000
 
 ><font size="1">描述输入输出情况，列出存在哪些输出，对应的输出是什么（建议附录相关现象图片）</font><br />
 
-- 启动进入letter shell界面，按TAB键打印Command list
+- 启动进入letter shell界面，按TAB键打印Command list，输入Media start 0 640 480 ; 0:通道号，640 480 ：分辨率，分辨率可更改
 
 ![letter show](fig/letter_shell.png)
+
+-注：没有应用lvgl的话，需在menuconfig中将第三方库中关于lvgl的选项选择不勾选
 
 #### 2.4.1 使用md/mw命令读写内存
 
 >注意要找一段不用的内存进行修改，内存布局参考make文件夹下的ld文件
 
 ![md read](fig/md.png)
-
-#### 2.4.2 使用reboot命令重启
-
->使用RAM启动的baremetal环境没有固化（使用aarch32_ram.ld或者aarch64_ram.ld链接的baremetal程序），重启后会跳转到u-boot界面
-
-![reboot](fig/reboot.png)
 
 #### 2.4.2 试验现象
 

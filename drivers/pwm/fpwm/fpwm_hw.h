@@ -14,16 +14,16 @@
  * FilePath: fpwm_hw.h
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-25 11:45:05
- * Description:  This files is for
+ * Description:  This file is for pwm register definition.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   wangxiaodong  2022/4/15   init commit
  */
 
 #ifndef FPWM_HW_H
 #define FPWM_HW_H
-
 
 #include "fkernel.h"
 #include "ftypes.h"

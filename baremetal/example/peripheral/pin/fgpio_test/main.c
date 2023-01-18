@@ -14,11 +14,12 @@
  * FilePath: main.c
  * Date: 2022-02-10 14:53:41
  * LastEditTime: 2022-02-17 17:35:39
- * Description:  This files is for phytium baremetal hello world
+ * Description:  This files is for gpio main function
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ *  1.0   zhugengyu  2022/6/10   init commit
  */
 
 #include <string.h>

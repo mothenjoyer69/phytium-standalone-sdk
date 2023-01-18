@@ -14,11 +14,12 @@
  * FilePath: fadc.h
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 08:29:10
- * Description:  This files is for
+ * Description: This file is for detailed description of the device configuration and driver.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   wangxiaodong  2022/4/15   init commit
  */
 
 #ifndef FADC_H

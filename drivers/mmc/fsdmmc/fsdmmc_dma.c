@@ -14,7 +14,7 @@
  * FilePath: fsdmmc_dma.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 08:49:31
- * Description:  This files is for
+ * Description:  This file is dma descriptor management API.
  *
  * Modify History:
  *  Ver   Who        Date         Changes

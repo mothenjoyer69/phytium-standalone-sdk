@@ -14,7 +14,7 @@
  * FilePath: fsdmmc_port.c
  * Date: 2022-08-17 10:11:48
  * LastEditTime: 2022-08-17 10:11:48
- * Description:  This files is for 
+ * Description:  This file is for sdmmc port
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes

@@ -14,7 +14,7 @@
  * FilePath: main.c
  * Date: 2022-02-10 14:53:41
  * LastEditTime: 2022-02-17 17:36:17
- * Description:  This files is for phytium baremetal hello world
+ * Description:  This file is for phytium baremetal hello world
  *
  * Modify History:
  *  Ver   Who        Date         Changes

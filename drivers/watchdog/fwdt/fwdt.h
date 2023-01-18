@@ -14,7 +14,7 @@
  * FilePath: fwdt.h
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 09:24:34
- * Description:  This files is for wdt ctrl function definition
+ * Description:  This file is for wdt ctrl function definition.
  *
  * Modify History:
  *  Ver   Who        Date         Changes

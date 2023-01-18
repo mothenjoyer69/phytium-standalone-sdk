@@ -14,11 +14,15 @@
  * FilePath: fgmac_phy.c
  * Date: 2022-04-06 14:46:52
  * LastEditTime: 2022-04-06 14:46:53
- * Description:  This file is for
+ * Description:  This file implements functionalities to:
+ * Detect the available PHYs connected to a MAC
+ * Negotiate speed
+ * Configure speed
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ *  1.0   huanghe    2021/07/13    first release
  */
 
 /***************************** Include Files *********************************/

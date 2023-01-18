@@ -12,13 +12,14 @@
  *
  *
  * FilePath: adc_example.h
- * Date: 2022-03-18 15:41:55
- * LastEditTime: 2022-03-18 15:41:55
- * Description:  This file is for
+ * Date: 2022-07-18 15:41:55
+ * LastEditTime: 2022-07-18 15:41:55
+ * Description: This file is for adc test function definition.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   wangxiaodong  2022/7/18   init commit
  */
 
 #ifndef  ADC_EXAMPLE_H

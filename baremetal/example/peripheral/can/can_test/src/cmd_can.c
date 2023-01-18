@@ -14,11 +14,14 @@
  * FilePath: cmd_can.c
  * Date: 2022-04-11 16:05:49
  * LastEditTime: 2022-04-11 16:05:49
- * Description:  This file is for
+ * Description:  This file is for the can test command functions
  *
  * Modify History:
- *  Ver Who      Date        Changes
+ *  Ver   Who        Date        Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   wangxiaodong  2022/5/26  first release
+ * 1.1   wangxiaodong  2022/9/23  improve functions
+ * 1.2   zhangyan      2022/12/7  improve functions
  */
 
 #include <string.h>

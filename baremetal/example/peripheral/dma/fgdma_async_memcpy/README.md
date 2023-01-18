@@ -17,7 +17,7 @@
 
 - 本例程在E2000Q Demo 板测试通过，不需要进行额外连线
 
-[](./figs/board.jpg)
+![E2000Q_DEMO board](./figs/board.jpg)
 
 
 

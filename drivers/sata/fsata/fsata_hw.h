@@ -14,11 +14,13 @@
  * FilePath: fsata_hw.h
  * Date: 2022-02-10 14:55:11
  * LastEditTime: 2022-02-18 09:03:41
- * Description:  This files is for ctrl of sata functions
+ * Description:  This file is for ctrl of sata functions
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   wangxiaodong  2022/2/10    first release
+ * 1.1   wangxiaodong  2022/10/21   improve functions
  */
 
 #ifndef FSATA_HW_H

@@ -12,13 +12,15 @@
  *
  *
  * FilePath: fpl011_g.c
- * Date: 2022-02-10 14:53:42
+ * Date: 2021-11-02 14:53:42
  * LastEditTime: 2022-02-18 09:05:41
- * Description:  This files is for uart config
+ * Description:  This file is for uart static configuration
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  huanghe 2021/11/2  first commit
+ * 1.1  liushengming 2022/02/18 add configs
  */
 
 /***************************** Include Files *********************************/

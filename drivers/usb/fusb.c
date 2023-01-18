@@ -14,7 +14,7 @@
  * FilePath: fusb.c
  * Date: 2022-02-11 13:33:11
  * LastEditTime: 2022-02-18 09:22:06
- * Description:  This files is for implmentation of USB user API
+ * Description:  This file is for implmentation of USB user API
  *
  * Modify History:
  *  Ver   Who        Date         Changes

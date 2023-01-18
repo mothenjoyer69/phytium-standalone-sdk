@@ -14,11 +14,12 @@
  * FilePath: main.c
  * Date: 2022-02-10 14:53:41
  * LastEditTime: 2022-02-17 17:36:17
- * Description:  This files is for phytium baremetal hello world
+ * Description:  This files is for fatfs main entry
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  zhugengyu  2022/11/15    init commit
  */
 
 #include <string.h>

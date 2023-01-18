@@ -14,11 +14,12 @@
  * FilePath: cmd_version.c
  * Date: 2022-02-10 14:53:43
  * LastEditTime: 2022-02-25 11:46:11
- * Description:  This files is for 
+ * Description:  This files is for version title show command
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu  2021/9/6    init commit
  */
 
 #include <stdio.h>

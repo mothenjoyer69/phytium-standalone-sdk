@@ -12,13 +12,15 @@
  *
  *
  * FilePath: fpl011.c
- * Date: 2022-02-10 14:53:42
+ * Date: 2021-11-02 14:53:42
  * LastEditTime: 2022-02-18 09:07:24
- * Description:  This files is for uart functions
+ * Description:  This file is for uart functions
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  huanghe 2021/11/2  first commit
+ * 1.1  liushengming 2022/02/18  fix bug
  */
 
 /***************************** Include Files ********************************/

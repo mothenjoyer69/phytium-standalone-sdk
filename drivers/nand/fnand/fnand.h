@@ -14,11 +14,13 @@
  * FilePath: fnand.h
  * Date: 2022-05-07 15:40:42
  * LastEditTime: 2022-05-07 15:40:42
- * Description:  This files is for
+ * Description:  This file is for  functions in this file are the minimum required functions
+ * for this driver. 
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe    2022/05/10    first release
  */
 #ifndef FNAND_H
 #define FNAND_H

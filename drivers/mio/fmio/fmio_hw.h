@@ -14,12 +14,12 @@
  * FilePath: fmio_hw.h
  * Date: 2022-06-20 21:05:34
  * LastEditTime: 2022-06-20 21:05:34
- * Description:  This file is for mio
+ * Description:  This file is for mio hardware define
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 0.1.0  liushengming  2022.06.20  init
+ * 0.1.0  liushengming  2022/06/20  init
  */
 #ifndef FMIO_HW_H
 #define FMIO_HW_H

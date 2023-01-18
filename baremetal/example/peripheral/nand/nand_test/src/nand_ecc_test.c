@@ -14,11 +14,12 @@
  * FilePath: nand_ecc_test.c
  * Date: 2022-07-01 11:41:35
  * LastEditTime: 2022-07-01 11:41:35
- * Description:  This file is for
+ * Description:  This file is for test ecc validation
  *
  * Modify History:
  *  Ver   Who  Date   Changes
  * ----- ------  -------- --------------------------------------
+ * 1.0   huanghe  2022/06/20 first release
  */
 
 #include "string.h"

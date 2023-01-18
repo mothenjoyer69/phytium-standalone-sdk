@@ -14,13 +14,13 @@
  * FilePath: fgdma_g.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 08:25:09
- * Description:  This files is for static variables definition
+ * Description:  This file is for static variables definition
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 1.0   huanghe    2021-11-5    init commit
- * 1.1   zhugengyu  2022-5-16    modify according to tech manual.
+ * 1.0   huanghe    2021/11/5    init commit
+ * 1.1   zhugengyu  2022/5/16    modify according to tech manual.
  */
 
 /***************************** Include Files *********************************/

@@ -14,11 +14,12 @@
  * FilePath: spiffs_ops.h
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 08:24:52
- * Description:  This files is for
+ * Description:  This file is for providing api for spiffs operations example
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu   2022/4/15   first commit
  */
 
 #ifndef  SPIFFS_OPS_H

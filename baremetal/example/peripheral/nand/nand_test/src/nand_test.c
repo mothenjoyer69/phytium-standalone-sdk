@@ -14,11 +14,12 @@
  * FilePath: nand_test.c
  * Date: 2022-12-15 17:54:48
  * LastEditTime: 2022-12-21 16:41:06
- * Description:  This file is for 
+ * Description:  This file is for nand test
  * 
  * Modify History: 
- *  Ver   Who  Date   Changes
+ *  Ver   Who       Date   Changes
  * ----- ------  -------- --------------------------------------
+ * 1.0   huanghe  2022/06/20 first release
  */
 
 #include <string.h>
@@ -233,27 +234,27 @@ static int FNandTestInitEntry(int argc, char *argv[])
     FPinSetConfig(FIOPAD_AA47, FPIN_FUNC0, FPIN_PULL_NONE, FPIN_DRV7); /* nfc_ce_n[1] */
     FPinSetConfig(FIOPAD_U45, FPIN_FUNC0, FPIN_PULL_NONE, FPIN_DRV7);  /* nfc_rb_n[1] */
 #elif defined(CONFIG_TARGET_E2000Q)
-    FPinSetConfig(FIOPAD_AL43, FPIN_FUNC1, FPIN_PULL_DOWN, FPIN_DRV4); /* nfc_dqs */
-    FPinSetConfig(FIOPAD_AL45, FPIN_FUNC1, FPIN_PULL_NONE, FPIN_DRV4); /* nfc_wp_n */
+    FPinSetConfig(FIOPAD_AL47, FPIN_FUNC1, FPIN_PULL_DOWN, FPIN_DRV4); /* nfc_dqs */
+    FPinSetConfig(FIOPAD_AL49, FPIN_FUNC1, FPIN_PULL_NONE, FPIN_DRV4); /* nfc_wp_n */
 
-    FPinSetConfig(FIOPAD_AC51, FPIN_FUNC0, FPIN_PULL_NONE, FPIN_DRV7); /* nfc_rb_n[0] */
-    FPinSetConfig(FIOPAD_AC49, FPIN_FUNC0, FPIN_PULL_NONE, FPIN_DRV7); /* nfc_wen_clk */
-    FPinSetConfig(FIOPAD_AE47, FPIN_FUNC0, FPIN_PULL_NONE, FPIN_DRV7); /* nfc_ren_wrn */
-    FPinSetConfig(FIOPAD_W47, FPIN_FUNC0, FPIN_PULL_NONE, FPIN_DRV7);  /* nfc_cle */
-    FPinSetConfig(FIOPAD_W51, FPIN_FUNC0, FPIN_PULL_NONE, FPIN_DRV7);  /* nfc_ale */
+    FPinSetConfig(FIOPAD_AC55, FPIN_FUNC0, FPIN_PULL_NONE, FPIN_DRV7); /* nfc_rb_n[0] */
+    FPinSetConfig(FIOPAD_AC53, FPIN_FUNC0, FPIN_PULL_NONE, FPIN_DRV7); /* nfc_wen_clk */
+    FPinSetConfig(FIOPAD_AE51, FPIN_FUNC0, FPIN_PULL_NONE, FPIN_DRV7); /* nfc_ren_wrn */
+    FPinSetConfig(FIOPAD_W51, FPIN_FUNC0, FPIN_PULL_NONE, FPIN_DRV7);  /* nfc_cle */
+    FPinSetConfig(FIOPAD_W55, FPIN_FUNC0, FPIN_PULL_NONE, FPIN_DRV7);  /* nfc_ale */
 
-    FPinSetConfig(FIOPAD_W49, FPIN_FUNC0, FPIN_PULL_NONE, FPIN_DRV7);  /* nfc_data[0] */
-    FPinSetConfig(FIOPAD_U51, FPIN_FUNC0, FPIN_PULL_NONE, FPIN_DRV7);  /* nfc_data[1] */
-    FPinSetConfig(FIOPAD_U49, FPIN_FUNC0, FPIN_PULL_NONE, FPIN_DRV7);  /* nfc_data[2] */
-    FPinSetConfig(FIOPAD_AE45, FPIN_FUNC0, FPIN_PULL_NONE, FPIN_DRV7); /* nfc_data[3] */
-    FPinSetConfig(FIOPAD_AC45, FPIN_FUNC0, FPIN_PULL_NONE, FPIN_DRV7); /* nfc_data[4] */
+    FPinSetConfig(FIOPAD_W53, FPIN_FUNC0, FPIN_PULL_NONE, FPIN_DRV7);  /* nfc_data[0] */
+    FPinSetConfig(FIOPAD_U55, FPIN_FUNC0, FPIN_PULL_NONE, FPIN_DRV7);  /* nfc_data[1] */
+    FPinSetConfig(FIOPAD_U53, FPIN_FUNC0, FPIN_PULL_NONE, FPIN_DRV7);  /* nfc_data[2] */
+    FPinSetConfig(FIOPAD_AE49, FPIN_FUNC0, FPIN_PULL_NONE, FPIN_DRV7); /* nfc_data[3] */
+    FPinSetConfig(FIOPAD_AC49, FPIN_FUNC0, FPIN_PULL_NONE, FPIN_DRV7); /* nfc_data[4] */
 
-    FPinSetConfig(FIOPAD_AE43, FPIN_FUNC0, FPIN_PULL_NONE, FPIN_DRV7); /* nfc_data[5] */
-    FPinSetConfig(FIOPAD_AA43, FPIN_FUNC0, FPIN_PULL_NONE, FPIN_DRV7); /* nfc_data[6] */
-    FPinSetConfig(FIOPAD_AA45, FPIN_FUNC0, FPIN_PULL_NONE, FPIN_DRV7); /* nfc_data[7] */
-    FPinSetConfig(FIOPAD_W45, FPIN_FUNC0, FPIN_PULL_NONE, FPIN_DRV7);  /* nfc_ce_n[0] */
-    FPinSetConfig(FIOPAD_AA47, FPIN_FUNC0, FPIN_PULL_NONE, FPIN_DRV7); /* nfc_ce_n[1] */
-    FPinSetConfig(FIOPAD_U45, FPIN_FUNC0, FPIN_PULL_NONE, FPIN_DRV7);  /* nfc_rb_n[1] */
+    FPinSetConfig(FIOPAD_AE47, FPIN_FUNC0, FPIN_PULL_NONE, FPIN_DRV7); /* nfc_data[5] */
+    FPinSetConfig(FIOPAD_AA47, FPIN_FUNC0, FPIN_PULL_NONE, FPIN_DRV7); /* nfc_data[6] */
+    FPinSetConfig(FIOPAD_AA49, FPIN_FUNC0, FPIN_PULL_NONE, FPIN_DRV7); /* nfc_data[7] */
+    FPinSetConfig(FIOPAD_W49, FPIN_FUNC0, FPIN_PULL_NONE, FPIN_DRV7);  /* nfc_ce_n[0] */
+    FPinSetConfig(FIOPAD_AA51, FPIN_FUNC0, FPIN_PULL_NONE, FPIN_DRV7); /* nfc_ce_n[1] */
+    FPinSetConfig(FIOPAD_U49, FPIN_FUNC0, FPIN_PULL_NONE, FPIN_DRV7);  /* nfc_rb_n[1] */
 #endif
 
     ret = FNandTestInit();

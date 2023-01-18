@@ -14,11 +14,13 @@
  * FilePath: fgmac_g.c
  * Date: 2022-04-06 14:46:52
  * LastEditTime: 2022-04-06 14:46:58
- * Description:  This file is for
+ * Description:  This file is for configuration table that specifies the configuration of
+ * ethernet devices .
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe    2021/07/13    first release
  */
 
 /*  - This file contains a configuration table that specifies the configuration

@@ -77,6 +77,7 @@
 /* CONFIG_USE_ADC is not set */
 /* CONFIG_USE_PWM is not set */
 /* CONFIG_USE_IPC is not set */
+/* CONFIG_USE_MEDIA is not set */
 /* end of Components Configuration */
 /* end of Platform Setting */
 
@@ -137,20 +138,7 @@
 
 #define CONFIG_LWIP_FXMAC
 /* CONFIG_LWIP_FGMAC is not set */
-
-/* lwip port Configuration */
-
-#define CONFIG_LWIP_PORT_USE_RECEIVE_THREAD
-#define CONFIG_LWIP_PORT_RECEIVE_THREAD_STACKSIZE 2048
-#define CONFIG_LWIP_PORT_RECEIVE_THREAD_PRIORITY 5
-#define CONFIG_LWIP_PORT_USE_LINK_DETECT_THREAD
-#define CONFIG_LWIP_PORT_LINK_DETECT_STACKSIZE 2048
-#define CONFIG_LWIP_PORT_LINK_DETECT_PRIORITY 5
-#define CONFIG_LWIP_PORT_DHCP_THREAD
-#define CONFIG_LWIP_PORT_DHCP_STACKSIZE 4096
-#define CONFIG_LWIP_PORT_DHCP_PRIORITY 5
 /* CONFIG_LWIP_PORT_DEBUG_EN is not set */
-/* end of lwip port Configuration */
 /* end of LWIP Port Configuration */
 #define CONFIG_LWIP_NO_SYS
 #define CONFIG_LWIP_LOCAL_HOSTNAME "phytium"
@@ -311,11 +299,11 @@
 /* CONFIG_USE_YMODEM is not set */
 /* CONFIG_USE_SFUD is not set */
 #define CONFIG_USE_BACKTRACE
-/* CONFIG_USE_FATFS is not set */
 /* CONFIG_USE_FATFS_0_1_4 is not set */
 #define CONFIG_USE_TLSF
 /* CONFIG_USE_SPIFFS is not set */
 /* CONFIG_USE_LITTLE_FS is not set */
+/* CONFIG_USE_LVGL is not set */
 /* CONFIG_USE_FREEMODBUS is not set */
 /* end of Third-Party Configuration */
 

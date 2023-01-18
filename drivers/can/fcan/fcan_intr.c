@@ -14,14 +14,15 @@
  * FilePath: fcan_intr.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 08:29:10
- * Description:  This files is for
+ * Description:  This files is for the can interrupt functions
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   wangxiaodong  2022/5/26  first release
+ * 1.1   zhangyan      2022/12/7  improve functions
  */
 
-#include "finterrupt.h"
 #include "fcan.h"
 #include "fcan_hw.h"
 #include "fassert.h"
@@ -98,18 +99,19 @@ void FCanIntrHandler(s32 vector, void *args)
     {
         FCAN_SETBIT(config_p->base_address, FCAN_INTR_OFFSET,
                     (FCAN_INTR_EIC_MASK  | FCAN_INTR_RFIC_MASK | FCAN_INTR_BOIC_MASK |
-                     FCAN_INTR_PEIC_MASK | FCAN_INTR_PWIC_MASK));
+                     FCAN_INTR_PEIC_MASK | FCAN_INTR_PWIC_MASK | FCAN_INTR_TFIC_MASK));
 
         /* Check for rx fifo full interrupt and output error information */
         if (irq_status & FCAN_INTR_RFIS_MASK)
         {
+            FCAN_CALL_INTR_EVENT_HANDLDER(instance_p, FCAN_INTR_EVENT_FIFOFULL);
             FCAN_ERROR("rx_fifo is full!!!");
             /* disable rx fifo full interrupt */
             FCAN_CLEARBIT(config_p->base_address, FCAN_INTR_OFFSET, FCAN_INTR_RFIE_MASK);
         }
-
         if (irq_status & FCAN_INTR_TFIS_MASK)
         {
+            FCAN_CALL_INTR_EVENT_HANDLDER(instance_p, FCAN_INTR_EVENT_FIFOEMPTY);
             FCAN_ERROR("tx_fifo is empty!!!");
             /* disable tx fifo empty interrupt */
             FCAN_CLEARBIT(config_p->base_address, FCAN_INTR_OFFSET, FCAN_INTR_TFIE_MASK);

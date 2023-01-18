@@ -14,7 +14,7 @@
  * FilePath: fsdmmc_hw.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 08:54:02
- * Description:  This files is for
+ * Description:  This file contains macros that can be used to access the device.
  *
  * Modify History:
  *  Ver   Who        Date         Changes

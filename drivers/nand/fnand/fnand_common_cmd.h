@@ -14,11 +14,12 @@
  * FilePath: fnand_common_cmd.h
  * @Date: 2022-07-05 19:01:01
  * @LastEditTime: 2022-07-05 19:01:02
- * @Description:  This file is for
+ * @Description:  This file is for nand generic command documentation
  *
  * @Modify History:
  *  Ver   Who  Date   Changes
  * ----- ------  -------- --------------------------------------
+ * 1.0   huanghe    2022/05/10    first release
  */
 
 #ifndef DRIVERS_NAND_COMMON_CMD_H

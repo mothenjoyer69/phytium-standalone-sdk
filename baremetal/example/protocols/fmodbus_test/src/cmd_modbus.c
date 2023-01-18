@@ -14,11 +14,12 @@
  * FilePath: cmd_modbus.c
  * Date: 2022-10-13 19:17:05
  * LastEditTime: 2022-10-13 19:17:05
- * Description:  This file is for
+ * Description:  This file is for modbus commands to users
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  liushengming 2022/10/13 init
  */
 /***************************** Include Files *********************************/
 #include <string.h>

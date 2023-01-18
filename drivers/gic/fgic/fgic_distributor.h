@@ -14,12 +14,14 @@
  * FilePath: fgic_distributor.h
  * Date: 2022-03-28 15:18:56
  * LastEditTime: 2022-03-28 15:18:56
- * Description:  This file is for
+ * Description: This file is for gic distributor implementation.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe  2022/4/16   init commit
  */
+
 #ifndef  FGIC_DISTRIBUTOR_H
 #define  FGIC_DISTRIBUTOR_H
 

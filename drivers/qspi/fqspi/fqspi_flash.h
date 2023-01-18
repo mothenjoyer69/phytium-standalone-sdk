@@ -21,9 +21,11 @@
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 1.1   wangxiaodong  2021.11.12  re-construct
- * 1.2   wangxiaodong  2022.3.27   re-construct
- * 1.3   wangxiaodong  2022.7.5    adapt to e2000
+ * 1.0   wangxiaodong  2021/11/12  first release
+ * 1.1   wangxiaodong  2022/3/29   improve functions
+ * 2.0   wangxiaodong  2022/7/5    adapt to e2000
+ * 2.1   wangxiaodong  2022/9/9    improve functions
+ * 2.2   zhangyan      2022/12/7   improve functions
  */
 
 #ifndef BSP_DRIVERS_FQSPI_FLASH_H
@@ -45,7 +47,7 @@ extern "C"
 #define FQSPI_FLASH_MF_ID_BOYA               0x68
 
 /* qspi flash supported information table */
-#define FQSPI_FLASH_INFO_TABLE                                                              \
+#define FQSPI_FLASH_INFO_TABLE                                                                  \
     {                                                                                           \
         {"S25FS256S", FQSPI_FLASH_MF_ID_CYPRESS, 0x02, 0x19, FQSPI_FLASH_CAP_32MB},             \
         {"GD25Q32C", FQSPI_FLASH_MF_ID_GIGADEVICE, 0x40, 0x16, FQSPI_FLASH_CAP_4MB},            \
@@ -54,6 +56,7 @@ extern "C"
         {"GD25LQ128E", FQSPI_FLASH_MF_ID_GIGADEVICE, 0x40, 0x18, FQSPI_FLASH_CAP_16MB},         \
         {"GD25QL256D", FQSPI_FLASH_MF_ID_GIGADEVICE, 0x60, 0x19, FQSPI_FLASH_CAP_32MB},         \
         {"BY25Q64BS", FQSPI_FLASH_MF_ID_BOYA, 0x40, 0x17, FQSPI_FLASH_CAP_8MB},                 \
+        {"BY25Q128BS", FQSPI_FLASH_MF_ID_BOYA, 0x40, 0x18, FQSPI_FLASH_CAP_16MB},               \
         {"BY25Q32BS", FQSPI_FLASH_MF_ID_BOYA, 0x40, 0x16, FQSPI_FLASH_CAP_4MB}                  \
     }
 

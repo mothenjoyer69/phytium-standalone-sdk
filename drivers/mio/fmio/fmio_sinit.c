@@ -14,12 +14,12 @@
  * FilePath: fmio_sinit.c
  * Date: 2022-06-20 20:33:25
  * LastEditTime: 2022-06-20 20:33:25
- * Description:  This file is for mio
+ * Description:  This file is for mio static initialization functionality
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 0.1.0  liushengming  2022.06.20  init
+ * 1.0  liushengming  2022/06/20  first commit
  */
 #include "ftypes.h"
 #include "fparameters.h"

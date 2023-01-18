@@ -14,11 +14,12 @@
  * FilePath: fmodbus_example.h
  * Date: 2022-10-13 18:04:24
  * LastEditTime: 2022-10-13 18:04:24
- * Description:  This file is for
+ * Description:  This file is for modbus_example defintion
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  liushengming 2022/10/13 init
  */
 #ifndef FMODBUS_EXAMPLE_H
 #define FMODBUS_EXAMPLE_H

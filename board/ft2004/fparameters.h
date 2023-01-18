@@ -14,7 +14,7 @@
  * FilePath: fparameters.h
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-17 18:01:11
- * Description:  This files is for
+ * Description:  This file is for
  *
  * Modify History:
  *  Ver   Who        Date         Changes

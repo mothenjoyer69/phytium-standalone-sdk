@@ -14,7 +14,7 @@
  * FilePath: cmd_sdio.c
  * Date: 2022-05-26 16:30:29
  * LastEditTime: 2022-05-26 16:30:29
- * Description:  This files is for SDIO shell command implmentation
+ * Description:  This file is for sdmmc shell command implmentation
  *
  * Modify History:
  *  Ver   Who        Date         Changes

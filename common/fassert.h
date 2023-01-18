@@ -14,13 +14,13 @@
  * FilePath: fassert.h
  * Date: 2021-04-07 09:53:07
  * LastEditTime: 2022-02-17 18:04:35
- * Description:  This files is for assertion defintion
+ * Description:  This file is for assertion defintion.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 1.0   huanghe    2021.4       init commit
- * 1.1   zhugengyu  2022.3       re-define assert macro
+ * 1.0   huanghe    2021/4/5       init commit
+ * 1.1   zhugengyu  2022/3/7       re-define assert macro
  */
 
 #ifndef FASSERT_H

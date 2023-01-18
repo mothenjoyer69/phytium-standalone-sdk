@@ -14,11 +14,12 @@
  * FilePath: fgic_hw.h
  * Date: 2022-03-24 11:44:48
  * LastEditTime: 2022-03-24 11:44:48
- * Description:  This file is for
+ * Description: This file is for gic register definition.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe  2022/4/16   init commit
  */
 
 #ifndef FGIC_HW_H

@@ -12,13 +12,14 @@
  *
  *
  * FilePath: main.c
- * Date: 2022-02-10 14:53:42
- * LastEditTime: 2022-02-17 17:46:30
- * Description:  This file is for
+ * Date: 2022-06-10 14:53:42
+ * LastEditTime: 2022-06-17 17:46:30
+ * Description: This file is for creating a main loop from which the programme will start.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   wangxiaodong  2022/6/17   init commit
  */
 
 

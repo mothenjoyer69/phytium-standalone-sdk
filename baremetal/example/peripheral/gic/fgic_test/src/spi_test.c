@@ -14,11 +14,12 @@
  * FilePath: spi_test.c
  * Date: 2022-04-07 08:08:45
  * LastEditTime: 2022-04-07 08:08:46
- * Description:  This file is for
+ * Description: This file is for shared peripheral interrupts test function implementation.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe  2022/4/7   init commit
  */
 
 

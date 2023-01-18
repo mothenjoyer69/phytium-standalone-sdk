@@ -14,11 +14,12 @@
  * FilePath: fdebug.h
  * Date: 2021-04-07 09:53:07
  * LastEditTime: 2022-02-17 18:04:58
- * Description:  This files is for debug functions
+ * Description:  This file is for showing debug api.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  zhugengyu  2022/10/27   rename file name
  */
 
 #ifndef FDEBUG_H

@@ -14,17 +14,17 @@
  * FilePath: rpmsg-echo.c
  * Date: 2022-03-08 22:00:15
  * LastEditTime: 2022-03-09 10:01:19
- * Description:  This file is for
+ * Description:  This is a sample demonstration application that showcases usage of rpmsg
+ *  This application is meant to run on the remote CPU running baremetal code.
+ *  This application echoes back data that was sent to it by the master core.
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe    2022/06/20      first release
  */
 
 
-/* This is a sample demonstration application that showcases usage of rpmsg
-This application is meant to run on the remote CPU running baremetal code.
-This application echoes back data that was sent to it by the master core. */
 
 /***************************** Include Files *********************************/
 

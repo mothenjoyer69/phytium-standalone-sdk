@@ -14,11 +14,12 @@
  * FilePath: fgpio_ops.h
  * Date: 2022-08-17 15:18:21
  * LastEditTime: 2022-08-17 15:18:21
- * Description:  This files is for
+ * Description:  This files is for gpio operations defintion
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu  2022/6/10   init commit
  */
 #ifndef  EXAMPLE_GPIO_OPS_H
 #define  EXAMPLE_GPIO_OPS_H

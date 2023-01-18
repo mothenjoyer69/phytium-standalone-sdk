@@ -14,11 +14,12 @@
  * FilePath: fmodbus_example.c
  * Date: 2022-10-13 18:04:06
  * LastEditTime: 2022-10-13 18:04:06
- * Description:  This file is for
+ * Description:  This file is for providing functions to file cmd_modbus.c
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  liushengming 2022/10/13 init
  */
 
 /* ----------------------- Modbus includes ----------------------------------*/

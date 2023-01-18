@@ -14,11 +14,12 @@
  * FilePath: fmio.c
  * Date: 2022-07-06 15:01:30
  * LastEditTime: 2022-07-06 15:01:30
- * Description:  This file is for
+ * Description:  This file is for user external interface
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  liushengming  2022/07/06  first commit
  */
 #include <string.h>
 #include "fmio_hw.h"

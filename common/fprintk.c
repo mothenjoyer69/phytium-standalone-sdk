@@ -14,7 +14,7 @@
  * FilePath: fprintk.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-17 18:01:29
- * Description:  This files is for creating custom print interface for standlone sdk.
+ * Description:  This file is for creating custom print interface for standlone sdk.
  *
  * Modify History:
  *  Ver     Who           Date                  Changes

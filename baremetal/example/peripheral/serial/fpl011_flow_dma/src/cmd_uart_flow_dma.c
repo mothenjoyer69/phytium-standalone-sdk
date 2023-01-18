@@ -14,11 +14,12 @@
  * FilePath: cmd_uart_flow_dma.c
  * Date: 2022-09-13 18:30:21
  * LastEditTime: 2022-09-13 18:30:21
- * Description:  This file is for
+ * Description:  This file is for uart_flow_dma commands to users
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0    liushengming   2022/09/13  init
  */
 /***************************** Include Files *********************************/
 #include <string.h>

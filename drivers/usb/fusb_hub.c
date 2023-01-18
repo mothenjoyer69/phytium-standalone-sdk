@@ -20,7 +20,7 @@
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 1.0   zhugengyu  2022-2-7    init commit
+ * 1.0   zhugengyu  2022/2/7    init commit
  */
 
 #include "fkernel.h"
