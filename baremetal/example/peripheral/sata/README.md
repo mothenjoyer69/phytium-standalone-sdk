@@ -154,7 +154,7 @@ $ psata auto
 
 - 如果使用的是FT2000_4/D2000开发板，接线和指令与上述一致
 
-- 如果使用的是E2000开发板，还可以使用sata控制器，则调用fsata命令即可，注意demo板的ahci_host为1，如fsata read 0 0 100 1
+- 如果使用的是E2000开发板，还可以使用sata控制器，则调用fsata命令即可，注意demo板的ahci_host为1，如fsata read 1 0 100 1
 
 ## 4. 修改历史记录
 

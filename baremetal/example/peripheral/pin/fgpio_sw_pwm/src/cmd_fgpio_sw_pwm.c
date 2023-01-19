@@ -1,24 +1,25 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: cmd_fgpio_test.c
  * Date: 2022-08-17 15:15:33
  * LastEditTime: 2022-08-17 15:15:34
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This file is for exposing some fgio_sw_pwm commands to users
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0.0 liqiaozhong 2022.10.15  add fgio_sw_pwm commands firstly and adapt it to e2000 board
  */
 
 /***************************** Include Files *********************************/
@@ -71,23 +72,23 @@ static u32 pwm_total_ms = 2;
 static inline void SetupSysTick(GenericTimerTickHandler tick_cb)
 {
     /* init system tick */
-    GenericTimerSetupSystick(pwm_clk_hz, tick_cb, SYS_TICKINTR_PRIORITY);    
+    GenericTimerSetupSystick(pwm_clk_hz, tick_cb, SYS_TICKINTR_PRIORITY);
 }
 
 static inline void RevokeSysTick()
 {
-	GenericTimerInterruptDisable();
+    GenericTimerInterruptDisable();
     printf("Tick is revoked !!! \r\n");
 }
 
 static void GpioCmdUsage()
 {
-	printf("usage:\r\n");
+    printf("usage:\r\n");
     printf(" pin-name: [gpio-id] [gpio-port] [gpio-pin], e.g. 0 a 1, CTRL 0, PORT A, PIN 1\r\n");
     printf("    sw_pwm output_init [gpio-id1] [gpio-port1] [gpio-pin1] [gpio-id2] [gpio-port2] [gpio-pin2]\r\n");
-    printf("        -- init software pwm with two 'pins' as output\r\n"); 
+    printf("        -- init software pwm with two 'pins' as output\r\n");
     printf("    sw_pwm make [duty 0 ~ 100] [freq_hz] [pluse_num]\r\n");
-    printf("        -- generate 'pluse_num' num of pluse in 'freq_hz', 'pin1' with 'duty'/100, 'pin2' with duty (100 - 'duty')/100\r\n"); 
+    printf("        -- generate 'pluse_num' num of pluse in 'freq_hz', 'pin1' with 'duty'/100, 'pin2' with duty (100 - 'duty')/100\r\n");
     printf("    sw_pwm deinit\r\n");
     printf("        -- deinit software pwm \r\n");
 }
@@ -95,18 +96,24 @@ static void GpioCmdUsage()
 static int GpioDeinit(void)
 {
     if (FALSE == gpio_init)
+    {
         return FGPIO_SW_PWM_INVALID_STATE;
+    }
 
     int ret = FGpioPwmDeinit(output_pin_index_1);
     if (FGPIO_SW_PWM_OK != ret)
+    {
         return ret;
+    }
 
     ret = FGpioPwmDeinit(output_pin_index_2);
     if (FGPIO_SW_PWM_OK != ret)
+    {
         return ret;
+    }
 
     gpio_init = FALSE;
-    return ret;    
+    return ret;
 }
 
 static void PwmClkHandler()
@@ -121,14 +128,20 @@ static void PwmClkHandler()
 static int GpioPwmMake(double duty, u32 freq_hz, u32 pluse_num)
 {
     if (FALSE == gpio_init)
+    {
         return FGPIO_SW_PWM_NOT_INITED;
+    }
 
     if (freq_hz > pwm_clk_hz / 2)
+    {
         return FGPIO_SW_PWM_INVALID_INPUT;
+    }
 
     if (duty > 0.98)
+    {
         return FGPIO_SW_PWM_INVALID_INPUT;
-    
+    }
+
     /* freq_hz = pwm_clk_hz / pwm_range ==> pwm_range = pwm_clk_hz / freq_hz */
     pwm_range = pwm_clk_hz / freq_hz;/*用来降低到指定频率，数值表示每隔多少次系统tick，输出一个波形*/
     /* duty = high_level_rang / pwm_rane ==> high_level_range = duty * pwm_range */
@@ -156,12 +169,16 @@ static int GpioPwmMake(double duty, u32 freq_hz, u32 pluse_num)
 
     int ret = FSoftPwmSetup(&pwm_output_1, output_pin_index_1, pwm_range);
     if (FGPIO_SW_PWM_OK != ret)
+    {
         return ret;
+    }
 
     ret = FSoftPwmSetup(&pwm_output_2, output_pin_index_2, pwm_range);
     if (FGPIO_SW_PWM_OK != ret)
+    {
         return ret;
-    
+    }
+
     printf("Software PWM setup done !!! \r\n");
 
     printf("pwm1:");
@@ -178,7 +195,7 @@ static int GpioPwmMake(double duty, u32 freq_hz, u32 pluse_num)
     FPwmStop(&pwm_output_2);
 
     return FGPIO_SW_PWM_OK;
-} 
+}
 
 static int GpioCmdEntry(int argc, char *argv[])
 {
@@ -197,7 +214,7 @@ static int GpioCmdEntry(int argc, char *argv[])
         if (argc < 7)
         {
             GpioCmdUsage();
-            return -1;            
+            return -1;
         }
         ctrl_id = simple_strtoul(argv[2], NULL, 10);/* turn the input into decimal number*/
         port_id = simple_strtoul(argv[3], NULL, 10);
@@ -215,7 +232,7 @@ static int GpioCmdEntry(int argc, char *argv[])
         port_id = simple_strtoul(argv[6], NULL, 10);
         pin_id = simple_strtoul(argv[7], NULL, 10);
         output_pin_index_2 = FGPIO_OPS_PIN_INDEX(ctrl_id, port_id, pin_id);
-                                                                                                                                                                                                                                                                    
+
         printf("init_pin_index=0x%x\n", output_pin_index_2);
         FGpioOpsSetupPin(output_pin_index_2, &output_pin);
         printf("Init GPIO-%d-%c-%d as an output pin2\r\n",
@@ -230,7 +247,7 @@ static int GpioCmdEntry(int argc, char *argv[])
         if (argc < 5)
         {
             GpioCmdUsage();
-            return -1;            
+            return -1;
         }
 
         u32 duty;
@@ -240,7 +257,7 @@ static int GpioCmdEntry(int argc, char *argv[])
         duty = (u32)simple_strtoul(argv[2], NULL, 10);
         freq_hz = (u32)simple_strtoul(argv[3], NULL, 10);
         pluse_num = (u32)simple_strtoul(argv[4], NULL, 10);
-        
+
         ret = GpioPwmMake((double)duty / 100, freq_hz, pluse_num);
     }
     else if (!strcmp(argv[1], "deinit"))

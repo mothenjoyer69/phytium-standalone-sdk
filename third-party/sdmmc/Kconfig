@@ -1,17 +1,11 @@
 menu "SDMMC Configuration"
-    choice SDMMC_CMD_CTRL_TYPE
-        prompt "MMC/SD Type"
-        help
-            Select MMC/SD Driver
+    config SDMMC_USE_FSDMMC        
+        bool "FSdmmc"
+        select USE_SDMMC
+        select ENABLE_FSDMMC
 
-        config SDMMC_CMD_FSDMMC        
-            bool "FSdmmc"
-            select USE_SDMMC
-            select ENABLE_FSDMMC
-
-        config SDMMC_CMD_FSDIO
-            bool "FSdio"
-            select USE_SDMMC
-            select ENABLE_FSDIO
-    endchoice #SDMMC_CMD_CTRL_TYPE
+    config SDMMC_USE_FSDIO
+        bool "FSdio"
+        select USE_SDMMC
+        select ENABLE_FSDIO
 endmenu

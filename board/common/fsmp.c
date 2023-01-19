@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: smp.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-17 17:58:14
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This file is for
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -43,15 +43,15 @@ typedef union
 
 
 #ifdef CONFIG_SPIN_MEM
-FCpuLock *_lock = (FCpuLock *)CONFIG_SPIN_MEM;
+    FCpuLock *_lock = (FCpuLock *)CONFIG_SPIN_MEM;
 #else
-FCpuLock _static_lock ;
-FCpuLock *_lock = &_static_lock ;
+    FCpuLock _static_lock ;
+    FCpuLock *_lock = &_static_lock ;
 #endif
 
 void SpinLockInit(unsigned long global_addr)
 {
-    _lock = (FCpuLock *)global_addr; 
+    _lock = (FCpuLock *)global_addr;
     _lock->slock = 0;
 }
 
@@ -77,21 +77,21 @@ void SpinLock(void)
     while (lock_val.Tickets.next != lock_val.Tickets.owner)
     {
         __asm__ __volatile__("wfe" ::
-                                 : "memory");
+                             : "memory");
         lock_val.Tickets.owner = *(volatile unsigned short *)(&_lock->Tickets.owner);
     }
 
     __asm__ volatile("dmb" ::
-                         : "memory");
+                     : "memory");
 }
 
 void SpinUnlock(void)
 {
     __asm__ volatile("dmb" ::
-                         : "memory");
+                     : "memory");
     _lock->Tickets.owner++;
     __asm__ volatile("dsb ishst\nsev" ::
-                         : "memory");
+                     : "memory");
 }
 
 void SpinDeinit(void)
@@ -103,18 +103,18 @@ void SpinDeinit(void)
 
 
 #ifdef CONFIG_SPIN_MEM
-fsize_t *_lock = (fsize_t *)CONFIG_SPIN_MEM;
+    fsize_t *_lock = (fsize_t *)CONFIG_SPIN_MEM;
 #else
-fsize_t _static_lock ;
-fsize_t *_lock = &_static_lock ;
+    fsize_t _static_lock ;
+    fsize_t *_lock = &_static_lock ;
 #endif
 
 extern void ArchSpinLock(fsize_t *lock);
-extern void ArchSpinUnlock(fsize_t *lock); 
+extern void ArchSpinUnlock(fsize_t *lock);
 
 void SpinLockInit(unsigned long global_addr)
 {
-    _lock = (fsize_t *)global_addr; 
+    _lock = (fsize_t *)global_addr;
     *_lock = 0 ;
 }
 

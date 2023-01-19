@@ -138,7 +138,7 @@ ifdef CONFIG_USE_NEW_LIBC
 	ifdef CONFIG_TARGET_ARMV8_AARCH32
 		LIBPATH := $(CROSS_PATH)/newlib/arm-none-eabi/newlib
 		INC_DIR	:= $(INC_DIR)  $(CROSS_PATH)/newlib/newlib/libc/include
-		OBJ_FILES += $(CROSS_PATH)/newlib/arm-none-eabi/newlib/libc.a  \
+		LIB_OBJ_FILES += $(CROSS_PATH)/newlib/arm-none-eabi/newlib/libc.a  \
 					 $(CROSS_PATH)/newlib/arm-none-eabi/newlib/libm.a  \
 					 $(CROSS_PATH)/lib/gcc/arm-none-eabi/$(CC_VERSION)/libgcc.a	
 	endif
@@ -146,7 +146,7 @@ ifdef CONFIG_USE_NEW_LIBC
 	ifdef CONFIG_TARGET_ARMV8_AARCH64
 		LIBPATH := $(CROSS_PATH)/newlib/aarch64-none-elf/newlib
 		INC_DIR	:= $(INC_DIR)  $(CROSS_PATH)/newlib/newlib/libc/include
-		OBJ_FILES += $(CROSS_PATH)/newlib/aarch64-none-elf/newlib/libc.a  \
+		LIB_OBJ_FILES += $(CROSS_PATH)/newlib/aarch64-none-elf/newlib/libc.a  \
 				     $(CROSS_PATH)/newlib/aarch64-none-elf/newlib/libm.a  \
 					 $(CROSS_PATH)/lib/gcc/aarch64-none-elf/$(CC_VERSION)/libgcc.a			
 	endif
@@ -154,6 +154,8 @@ ifdef CONFIG_USE_NEW_LIBC
 	LDFLAGS += -nostdlib -nostartfiles
 	LDFLAGS += -lgcc  -L $(LIBPATH)	
 endif
+
+OBJ_FILES += $(LIB_OBJ_FILES)
 
 # 不使用Libc库
 ifdef CONFIG_USE_NOSTD_LIBC

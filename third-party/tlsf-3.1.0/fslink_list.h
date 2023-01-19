@@ -14,7 +14,7 @@
  * FilePath: fslink_list.h
  * Date: 2021-12-02 13:18:02
  * LastEditTime: 2022-02-17 18:02:59
- * Description:  This files is for singal link list definition
+ * Description:  This file is for singal link list definition
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
@@ -22,16 +22,16 @@
  * 1.0   zhugengyu  2021/12/2    init
  */
 
-#ifndef _FT_SLINK_LIST_H_
-#define _FT_SLINK_LIST_H_
+#ifndef FSLINK_LIST_H
+#define FSLINK_LIST_H
+
+#include "ftypes.h"
+#include "fkernel.h"
 
 #ifdef __cplusplus
 extern "C"
 {
 #endif
-
-#include "ftypes.h"
-#include "fkernel.h"
 
 /**
  * Single List structure

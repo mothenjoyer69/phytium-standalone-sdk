@@ -1,26 +1,26 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: fgdma_ops.c
  * Date: 2022-05-17 17:22:01
  * LastEditTime: 2022-05-17 17:22:01
- * Description:  This files is for gdma memcpy implmentation
- * 
- * Modify History: 
+ * Description:  This file is for gdma memcpy implmentation
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 1.0   huanghe    2021-11-5    init commit
- * 1.1   zhugengyu  2022-5-16    modify according to tech manual.
+ * 1.0   huanghe    2021/11/5    init commit
+ * 1.1   zhugengyu  2022/5/16    modify according to tech manual.
  */
 
 /***************************** Include Files *********************************/
@@ -75,27 +75,27 @@ static volatile boolean dma_chan_trans_end[FGDMA_NUM_OF_CHAN] = {FALSE};
  */
 static void FGdmaOpsSetupInterrupt(FGdma *const instance)
 {
-	FASSERT(instance);
+    FASSERT(instance);
     FGdmaConfig *config = &instance->config;
     uintptr base_addr = config->base_addr;
     u32 cpu_id = 0;
 
     GetCpuId(&cpu_id);
-    FGDMA_INFO("cpu_id is cpu_id %d", cpu_id);
+    FGDMA_INFO("cpu id is %d",cpu_id) ;
     InterruptSetTargetCpus(config->irq_num, cpu_id);
 
     InterruptSetPriority(config->irq_num, config->irq_prority);
 
     /* register intr callback */
-    InterruptInstall(config->irq_num, 
-                     FGdmaIrqHandler, 
-                     instance, 
+    InterruptInstall(config->irq_num,
+                     FGdmaIrqHandler,
+                     instance,
                      NULL);
 
     /* enable gdma irq */
     InterruptUmask(config->irq_num);
 
-    FGDMA_INFO("gdma interrupt setup done !!!");
+    FGDMA_INFO("The Gdma interrupt configuration is complete !!!");
     return;
 }
 
@@ -108,22 +108,26 @@ static void FGdmaOpsSetupInterrupt(FGdma *const instance)
  */
 int FGdmaOpsInit(u32 id, boolean intr_wait)
 {
-	if (TRUE == init_ok)
-		return FGDMA_OPS_ALREADY_INITED;
+    if (TRUE == init_ok)
+    {
+        return FGDMA_OPS_ALREADY_INITED;
+    }
 
-	if (id >= FGDMA_INSTANCE_NUM)
-		return FGDMA_OPS_INVALID_PARAM;
+    if (id >= FGDMA_INSTANCE_NUM)
+    {
+        return FGDMA_OPS_INVALID_PARAM;
+    }
 
-	FError err = FGDMA_SUCCESS;
+    FError err = FGDMA_SUCCESS;
 
     wait_end_in_irq = intr_wait;
     gdma_config = *FGdmaLookupConfig(id);
     err = FGdmaCfgInitialize(&gdma, &gdma_config);
-	if (FGDMA_SUCCESS != err)
-	{
-		FGDMA_ERROR("init gdma-%d failed, 0x%x", id, err);
-		return FGDMA_OPS_INIT_FAILED;
-	}
+    if (FGDMA_SUCCESS != err)
+    {
+        FGDMA_ERROR("Failed to initialize gdma-%d. 0x%x", id, err);
+        return FGDMA_OPS_INIT_FAILED;
+    }
 
     if (wait_end_in_irq)
     {
@@ -131,14 +135,14 @@ int FGdmaOpsInit(u32 id, boolean intr_wait)
     }
 
     err = FMempInit(&memp, memp_buf, memp_buf + sizeof(memp_buf));
-	if (FMEMP_SUCCESS != err)
-	{
-		FGDMA_ERROR("init memp failed, 0x%x", err);
-		return FGDMA_OPS_INIT_FAILED;
-	}
+    if (FMEMP_SUCCESS != err)
+    {
+        FGDMA_ERROR("Failed to initialize memp, 0x%x", err);
+        return FGDMA_OPS_INIT_FAILED;
+    }
 
-	init_ok = TRUE;
-	return FGDMA_OPS_OK;
+    init_ok = TRUE;
+    return FGDMA_OPS_OK;
 }
 
 /**
@@ -148,14 +152,16 @@ int FGdmaOpsInit(u32 id, boolean intr_wait)
  */
 int FGdmaOpsDeInit(void)
 {
-	if (FALSE == init_ok)
-		return FGDMA_OPS_NOT_YET_INIT;
+    if (FALSE == init_ok)
+    {
+        return FGDMA_OPS_NOT_YET_INIT;
+    }
 
-	FMempRemove(&memp);
-	FGdmaDeInitialize(&gdma);
+    FMempRemove(&memp);
+    FGdmaDeInitialize(&gdma);
 
-	init_ok = FALSE;
-	return FGDMA_OPS_OK;
+    init_ok = FALSE;
+    return FGDMA_OPS_OK;
 }
 
 /**
@@ -167,7 +173,7 @@ int FGdmaOpsDeInit(void)
  */
 static void FGdmaOpsDMATransferEnd(FGdmaChan *const chan, void *args)
 {
-    FGDMA_INFO("transfer finished !!!");
+    FGDMA_INFO("Transfer completed !!!");
     dma_chan_trans_end[chan->config.chan_id] = TRUE;
 }
 
@@ -190,10 +196,14 @@ static void FGdmaWaitDMAChanEnd(FGdmaChan *const chan, fsize_t bytes)
         while (TRUE)
         {
             if (TRUE == dma_chan_trans_end[chan->config.chan_id])
+            {
                 break;
+            }
 
             if (--timeout <= 0)
+            {
                 break;
+            }
 
             fsleep_microsec(10);
         }
@@ -207,8 +217,8 @@ static void FGdmaWaitDMAChanEnd(FGdmaChan *const chan, fsize_t bytes)
         {
             status = FGdmaReadStatus(base_addr);
             chan_status = FGdmaReadChanStatus(base_addr, chan_id);
-        
-            if ((status & FGDMA_CHX_INTR_STATE(chan_id)) && 
+
+            if ((status & FGDMA_CHX_INTR_STATE(chan_id)) &&
                 (chan_status & FGDMA_CHX_INT_STATE_TRANS_END))
             {
                 /* 等通道完成状态、传输完成状态(Direct模式)/BDL完成状态(BDL模式) */
@@ -216,7 +226,9 @@ static void FGdmaWaitDMAChanEnd(FGdmaChan *const chan, fsize_t bytes)
             }
 
             if (--timeout <= 0)
+            {
                 break;
+            }
 
             fsleep_microsec(10);
         }
@@ -228,7 +240,7 @@ static void FGdmaWaitDMAChanEnd(FGdmaChan *const chan, fsize_t bytes)
     }
     else
     {
-        FGDMA_ERROR("wait DMA transfer timeout !!! status: 0x%x chan status: 0x%x",
+        FGDMA_ERROR("Wait for a DMA transfer to time out !!! status: 0x%x chan status: 0x%x",
                     FGdmaReadStatus(base_addr),
                     FGdmaReadChanStatus(base_addr, chan_id));
     }
@@ -247,15 +259,19 @@ static void FGdmaWaitDMAChanEnd(FGdmaChan *const chan, fsize_t bytes)
  */
 int FGdmaOpsMemCopy(u32 chan_id, u8 *dst, const u8 *src, fsize_t bytes)
 {
-	FASSERT_MSG(NULL != dst, "invalid dst addr !!!");
-	FASSERT_MSG(NULL != src, "invalid src addr !!!");
-	FASSERT_MSG(0U < bytes, "invalid bytes !!!");
+    FASSERT_MSG(NULL != dst, "Invalid dst addr !!!");
+    FASSERT_MSG(NULL != src, "Invalid src addr !!!");
+    FASSERT_MSG(0U < bytes, "Invalid bytes !!!");
 
-	if (FALSE == init_ok)
-		return FGDMA_OPS_NOT_YET_INIT;
+    if (FALSE == init_ok)
+    {
+        return FGDMA_OPS_NOT_YET_INIT;
+    }
 
-	if (chan_id >= FGDMA_NUM_OF_CHAN)
-		return FGDMA_OPS_INVALID_PARAM;
+    if (chan_id >= FGDMA_NUM_OF_CHAN)
+    {
+        return FGDMA_OPS_INVALID_PARAM;
+    }
 
     FCacheDCacheFlushRange((uintptr)src, bytes);
 
@@ -263,32 +279,32 @@ int FGdmaOpsMemCopy(u32 chan_id, u8 *dst, const u8 *src, fsize_t bytes)
     printf("<GDMA transfer in direct mode>\r\n");
     if (bytes <= 256)
     {
-        printf("before dma transfer ...\r\n");
+        printf("Buffer allocation failure \r\n");
         printf("src buf...\r\n");
         FtDumpHexByte((const u8 *)src, bytes);
         printf("dst buf...\r\n");
         FtDumpHexByte((const u8 *)dst, bytes);
-    } 
+    }
 
-	FError err = FGDMA_SUCCESS;
-	int ret = FGDMA_OPS_OK;
+    FError err = FGDMA_SUCCESS;
+    int ret = FGDMA_OPS_OK;
 
     /* 从内存池分配GDMA通道，通道配置和数据配置用的内存 */
     FGdmaChan *gdma_chan = FMempCalloc(&memp, 1, sizeof(FGdmaChan));
     FGdmaChanConfig *gdma_chan_config = FMempCalloc(&memp, 1, sizeof(FGdmaChanConfig));
-	if ((NULL == gdma_chan) || (NULL == gdma_chan_config))
+    if ((NULL == gdma_chan) || (NULL == gdma_chan_config))
     {
-        FGDMA_ERROR("allocate buffer failed !!!");
-		return FGDMA_OPS_ALLOCATE_FAILED;
+        FGDMA_ERROR("Buffer allocation failure!!!");
+        return FGDMA_OPS_ALLOCATE_FAILED;
     }
 
     /* 启动GDMA控制器，然后才开始配置GDMA通道 */
     err = FGdmaStart(&gdma);
-	if (FGDMA_SUCCESS != err)
-	{
-		ret = FGDMA_OPS_CHAN_TRANS_FAILED;
-		goto free_mem_exit;
-	}
+    if (FGDMA_SUCCESS != err)
+    {
+        ret = FGDMA_OPS_CHAN_TRANS_FAILED;
+        goto free_mem_exit;
+    }
 
     /* 获取默认的通道配置，操作模式为直接模式 */
     memset(gdma_chan_config, 0, sizeof(*gdma_chan_config));
@@ -297,10 +313,10 @@ int FGdmaOpsMemCopy(u32 chan_id, u8 *dst, const u8 *src, fsize_t bytes)
     /* 申请获取通道资源，完成配置 */
     err = FGdmaAllocateChan(&gdma, gdma_chan, gdma_chan_config);
     if (FGDMA_SUCCESS != err)
-	{
-		ret = FGDMA_OPS_CREATE_CHAN_FAILED;
-		goto free_mem_exit;
-	}
+    {
+        ret = FGDMA_OPS_CREATE_CHAN_FAILED;
+        goto free_mem_exit;
+    }
 
     if (wait_end_in_irq)
     {
@@ -313,12 +329,12 @@ int FGdmaOpsMemCopy(u32 chan_id, u8 *dst, const u8 *src, fsize_t bytes)
     }
 
     /* 配置数据传输的源和目的，传输的字节数，然后启动通道传输 */
-	err = FGdmaDirectTransfer(gdma_chan, (uintptr)src, (uintptr)dst, bytes);
-	if (FGDMA_SUCCESS != err)
-	{
-		ret = FGDMA_OPS_CHAN_TRANS_FAILED;
-		goto free_chan_exit;
-	}
+    err = FGdmaDirectTransfer(gdma_chan, (uintptr)src, (uintptr)dst, bytes);
+    if (FGDMA_SUCCESS != err)
+    {
+        ret = FGDMA_OPS_CHAN_TRANS_FAILED;
+        goto free_chan_exit;
+    }
 
     /* 等待通道传输完成或者超时 */
     FGdmaWaitDMAChanEnd(gdma_chan, bytes);
@@ -328,39 +344,39 @@ int FGdmaOpsMemCopy(u32 chan_id, u8 *dst, const u8 *src, fsize_t bytes)
     /* 打印传输完成后的内存 */
     if (bytes <= 256)
     {
-        printf("after dma transfer ...\r\n");
+        printf("After dma transfer ...\r\n");
         printf("src buf...\r\n");
         FtDumpHexByte((const u8 *)src, bytes);
         printf("dst buf...\r\n");
-        FtDumpHexByte((const u8 *)dst, bytes); 
+        FtDumpHexByte((const u8 *)dst, bytes);
     }
 
     /* 比较判断传输是否成功 */
     if (0 == memcmp(src, dst, bytes))
-	{
-		printf("memcpy test success !!!\r\n");
-	}
-	else
-	{
-		FGDMA_ERROR("memcpy test failed !!!");
-		ret = FGDMA_OPS_MEMCPY_TEST_FAILED;
-		goto free_chan_exit;		
-	}
+    {
+        printf("Memcpy successfully tested !!!\r\n");
+    }
+    else
+    {
+        FGDMA_ERROR("The The Memcpy test failed !!!");
+        ret = FGDMA_OPS_MEMCPY_TEST_FAILED;
+        goto free_chan_exit;
+    }
 
 free_chan_exit:
     FGdmaStop(&gdma); /* 停止GDMA控制器工作 */
-	(void)FGdmaDellocateChan(gdma_chan); /* 释放之前申请的GDMA通道 */
+    (void)FGdmaDellocateChan(gdma_chan); /* 释放之前申请的GDMA通道 */
 
 free_mem_exit:
     /* 释放之前申请的动态内存 */
-	FMempFree(&memp, gdma_chan);
-	FMempFree(&memp, gdma_chan_config);
-	return ret;
+    FMempFree(&memp, gdma_chan);
+    FMempFree(&memp, gdma_chan_config);
+    return ret;
 }
 
 /**
  * @name: FGdmaOpsMemCopyMulBuf
- * @msg: 利用GDMA通道，将数据从src搬运到dst, 将buf划分成若干个大小为pre_buf_len的子buf, 
+ * @msg: 利用GDMA通道，将数据从src搬运到dst, 将buf划分成若干个大小为pre_buf_len的子buf,
  *       每个buf用一条BDL进行传输
  * @return {int} FGDMA_OPS_OK 表示成功
  * @param {u32} chan_id, 通道ID
@@ -371,16 +387,20 @@ free_mem_exit:
  */
 int FGdmaOpsMemCopyMulBuf(u32 chan_id, u8 *dst, const u8 *src, fsize_t bytes, fsize_t pre_buf_len)
 {
-	FASSERT_MSG(NULL != dst, "invalid dst addr !!!");
-	FASSERT_MSG(NULL != src, "invalid src addr !!!");
-	FASSERT_MSG(pre_buf_len < bytes, "invalid bytes !!!");
-	FASSERT_MSG((0 == bytes % pre_buf_len), "invalid pre buf bytes !!!");
+    FASSERT_MSG(NULL != dst, "Invalid dst addr !!!");
+    FASSERT_MSG(NULL != src, "Invalid src addr !!!");
+    FASSERT_MSG(pre_buf_len < bytes, "Invalid bytes !!!");
+    FASSERT_MSG((0 == bytes % pre_buf_len), "Invalid pre buf bytes !!!");
 
-	if (FALSE == init_ok)
-		return FGDMA_OPS_NOT_YET_INIT;
+    if (FALSE == init_ok)
+    {
+        return FGDMA_OPS_NOT_YET_INIT;
+    }
 
-	if (chan_id >= FGDMA_NUM_OF_CHAN)
-		return FGDMA_OPS_INVALID_PARAM;
+    if (chan_id >= FGDMA_NUM_OF_CHAN)
+    {
+        return FGDMA_OPS_INVALID_PARAM;
+    }
 
     FCacheDCacheFlushRange((uintptr)src, bytes);
 
@@ -393,29 +413,29 @@ int FGdmaOpsMemCopyMulBuf(u32 chan_id, u8 *dst, const u8 *src, fsize_t bytes, fs
         FtDumpHexByte((const u8 *)src, bytes);
         printf("dst buf...\r\n");
         FtDumpHexByte((const u8 *)dst, bytes);
-    } 
+    }
 
-	FError err = FGDMA_SUCCESS;
-	int ret = FGDMA_OPS_OK;
-	fsize_t buf_num = bytes / pre_buf_len; /* 每个子buf的长度为pre_buf_len, 一共划分buf_num的子buf */
+    FError err = FGDMA_SUCCESS;
+    int ret = FGDMA_OPS_OK;
+    fsize_t buf_num = bytes / pre_buf_len; /* 每个子buf的长度为pre_buf_len, 一共划分buf_num的子buf */
 
     /* 从内存池分配GDMA通道，通道配置和数据配置用的内存 */
-	FGdmaChan *gdma_chan = FMempCalloc(&memp, 1, sizeof(FGdmaChan));
-	FGdmaChanConfig *gdma_chan_config = FMempCalloc(&memp, 1, sizeof(FGdmaChanConfig));
-	FGdmaBdlDesc *gdma_bdl = FMempMallocAlign(&memp, buf_num * sizeof(FGdmaBdlDesc), FGDMA_ADDR_ALIGMENT); /* 起始地址对齐 */
-    if ((NULL == gdma_chan) || (NULL == gdma_chan_config) || (NULL == gdma_bdl) )
-	{
-        FGDMA_ERROR("allocate buffer failed !!!");
+    FGdmaChan *gdma_chan = FMempCalloc(&memp, 1, sizeof(FGdmaChan));
+    FGdmaChanConfig *gdma_chan_config = FMempCalloc(&memp, 1, sizeof(FGdmaChanConfig));
+    FGdmaBdlDesc *gdma_bdl = FMempMallocAlign(&memp, buf_num * sizeof(FGdmaBdlDesc), FGDMA_ADDR_ALIGMENT); /* 起始地址对齐 */
+    if ((NULL == gdma_chan) || (NULL == gdma_chan_config) || (NULL == gdma_bdl))
+    {
+        FGDMA_ERROR("Buffer allocation failure !!!");
         return FGDMA_OPS_ALLOCATE_FAILED;
     }
 
     /* 启动GDMA控制器，然后才开始配置GDMA通道 */
-	err = FGdmaStart(&gdma);
-	if (FGDMA_SUCCESS != err)
-	{
-		ret = FGDMA_OPS_CHAN_TRANS_FAILED;
-		goto free_mem_exit;
-	}
+    err = FGdmaStart(&gdma);
+    if (FGDMA_SUCCESS != err)
+    {
+        ret = FGDMA_OPS_CHAN_TRANS_FAILED;
+        goto free_mem_exit;
+    }
 
     /* 获取默认的通道配置，操作模式为BDL模式 */
     memset(gdma_chan_config, 0, sizeof(*gdma_chan_config));
@@ -424,10 +444,10 @@ int FGdmaOpsMemCopyMulBuf(u32 chan_id, u8 *dst, const u8 *src, fsize_t bytes, fs
     /* 申请GDMA通道进行配置 */
     err = FGdmaAllocateChan(&gdma, gdma_chan, gdma_chan_config);
     if (FGDMA_SUCCESS != err)
-	{
-		ret = FGDMA_OPS_CREATE_CHAN_FAILED;
-		goto free_mem_exit;
-	}
+    {
+        ret = FGDMA_OPS_CREATE_CHAN_FAILED;
+        goto free_mem_exit;
+    }
 
     if (wait_end_in_irq)
     {
@@ -440,15 +460,15 @@ int FGdmaOpsMemCopyMulBuf(u32 chan_id, u8 *dst, const u8 *src, fsize_t bytes, fs
     }
 
     memset(gdma_bdl, 0, sizeof(FGdmaBdlDesc) * buf_num);
-    FGDMA_INFO("allocate %d BDL buffer", buf_num);
+    FGDMA_INFO("Allocate the %d BDL buffer", buf_num);
 
     /* 配置BDL描述符 */
     for (fsize_t loop = 0; loop < buf_num; loop++)
     {
         /* 每一个BDL条目传送一个子buf */
-        err = FGdmaAppendBDLEntry(gdma_chan, (uintptr)(src + pre_buf_len * loop), 
-                                 (uintptr)(dst + pre_buf_len * loop),
-                                 pre_buf_len);
+        err = FGdmaAppendBDLEntry(gdma_chan, (uintptr)(src + pre_buf_len * loop),
+                                  (uintptr)(dst + pre_buf_len * loop),
+                                  pre_buf_len);
         if (FGDMA_SUCCESS != err)
         {
             ret = FGDMA_OPS_CHAN_TRANS_FAILED;
@@ -458,55 +478,55 @@ int FGdmaOpsMemCopyMulBuf(u32 chan_id, u8 *dst, const u8 *src, fsize_t bytes, fs
 
     /* 启动BDL传输 */
     err = FGdmaBDLTransfer(gdma_chan);
-	if (FGDMA_SUCCESS != err)
-	{
-		ret = FGDMA_OPS_CHAN_TRANS_FAILED;
-		goto free_chan_exit;
-	}
+    if (FGDMA_SUCCESS != err)
+    {
+        ret = FGDMA_OPS_CHAN_TRANS_FAILED;
+        goto free_chan_exit;
+    }
 
     /* 等待通道传输完成或者超时 */
-	FGdmaWaitDMAChanEnd(gdma_chan, bytes);
+    FGdmaWaitDMAChanEnd(gdma_chan, bytes);
 
     FCacheDCacheInvalidateRange((uintptr)dst, bytes);
 
     /* 打印传输完成后的内存 */
     if (bytes <= 256)
     {
-        printf("after dma transfer ...\r\n");
+        printf("After dma transfer ...\r\n");
         printf("src buf...\r\n");
         FtDumpHexByte((const u8 *)src, bytes);
         printf("dst buf...\r\n");
-        FtDumpHexByte((const u8 *)dst, bytes); 
+        FtDumpHexByte((const u8 *)dst, bytes);
     }
 
     /* 比较判断传输是否成功 */
-	if (0 == memcmp(src, dst, bytes))
-	{
-		printf("memcpy test success !!!\r\n");
-	}
-	else
-	{
-		FGDMA_ERROR("memcpy test failed !!!");
-		ret = FGDMA_OPS_MEMCPY_TEST_FAILED;
-		goto free_chan_exit;		
-	}
+    if (0 == memcmp(src, dst, bytes))
+    {
+        printf("Memcpy successfully tested !!!\r\n");
+    }
+    else
+    {
+        FGDMA_ERROR("The Memcpy test failed !!!");
+        ret = FGDMA_OPS_MEMCPY_TEST_FAILED;
+        goto free_chan_exit;
+    }
 
 free_chan_exit:
     /* 停止GDMA控制器工作并释放GDMA通道 */
     FGdmaStop(&gdma);
-	(void)FGdmaDellocateChan(gdma_chan);
+    (void)FGdmaDellocateChan(gdma_chan);
 
 free_mem_exit:
     /* 释放之前申请的动态内存 */
-	FMempFree(&memp, gdma_chan);
-	FMempFree(&memp, gdma_chan_config);
+    FMempFree(&memp, gdma_chan);
+    FMempFree(&memp, gdma_chan_config);
     FMempFree(&memp, gdma_bdl);
     return ret;
 }
 
 /**
  * @name: FGdmaOpsMemCopyMulChan
- * @msg: 利用多条GDMA通道，将数据从src搬运到dst, 将buf划分成若干个大小为pre_buf_len的子buf, 
+ * @msg: 利用多条GDMA通道，将数据从src搬运到dst, 将buf划分成若干个大小为pre_buf_len的子buf,
  *       每个buf用一条BDL进行传输，每个通道传递两条BDL
  * @return {int} FGDMA_OPS_OK 表示成功
  * @param {u32} start_chan, 用于搬移的第一个通道
@@ -517,18 +537,22 @@ free_mem_exit:
  */
 int FGdmaOpsMemCopyMulChan(u32 start_chan, u32 chan_num, u8 *dst, const u8 *src, fsize_t bytes)
 {
-	FASSERT_MSG(NULL != dst, "invalid dst addr !!!");
-	FASSERT_MSG(NULL != src, "invalid src addr !!!");
+    FASSERT_MSG(NULL != dst, "Invalid dst addr !!!");
+    FASSERT_MSG(NULL != src, "Invalid src addr !!!");
 
-	if (FALSE == init_ok)
-		return FGDMA_OPS_NOT_YET_INIT;
+    if (FALSE == init_ok)
+    {
+        return FGDMA_OPS_NOT_YET_INIT;
+    }
 
-	if ((start_chan + chan_num) > FGDMA_NUM_OF_CHAN)
-		return FGDMA_OPS_INVALID_PARAM;
+    if ((start_chan + chan_num) > FGDMA_NUM_OF_CHAN)
+    {
+        return FGDMA_OPS_INVALID_PARAM;
+    }
 
     u32 chan_idx;
     u32 pre_buf_len = bytes / (chan_num * FGDMA_OPS_PRE_CHAN_BDL_NUM); /* 每个子buf传输pre_buf_len */
-    FASSERT_MSG((0 == bytes % pre_buf_len), "invalid pre buf bytes !!!");
+    FASSERT_MSG((0 == bytes % pre_buf_len), "Invalid pre buf bytes !!!");
 
     FCacheDCacheFlushRange((uintptr)src, bytes);
 
@@ -541,29 +565,29 @@ int FGdmaOpsMemCopyMulChan(u32 start_chan, u32 chan_num, u8 *dst, const u8 *src,
         FtDumpHexByte((const u8 *)src, bytes);
         printf("dst buf...\r\n");
         FtDumpHexByte((const u8 *)dst, bytes);
-    } 
-    
-	FError err = FGDMA_SUCCESS;
-	int ret = FGDMA_OPS_OK;
+    }
+
+    FError err = FGDMA_SUCCESS;
+    int ret = FGDMA_OPS_OK;
     /* [FGDMA_NUM_OF_CHAN][FGDMA_OPS_PRE_CHAN_BDL_NUM] 保存BDL的起始地址 */
     static FGdmaBdlDesc *gdma_bdl_list[FGDMA_NUM_OF_CHAN];
 
     /* 从内存池分配GDMA通道，通道配置和数据配置用的内存 */
     FGdmaChan *gdma_chan = FMempCalloc(&memp, chan_num, sizeof(FGdmaChan));
-	FGdmaChanConfig *gdma_chan_config = FMempCalloc(&memp, chan_num, sizeof(FGdmaChanConfig));
+    FGdmaChanConfig *gdma_chan_config = FMempCalloc(&memp, chan_num, sizeof(FGdmaChanConfig));
     if ((NULL == gdma_chan) || (NULL == gdma_chan_config))
-	{
-        FGDMA_ERROR("allocate buffer failed !!!");
+    {
+        FGDMA_ERROR("Buffer allocation failure !!!");
         return FGDMA_OPS_ALLOCATE_FAILED;
     }
 
     /* 启动GDMA控制器，然后才开始配置GDMA通道 */
-	err = FGdmaStart(&gdma);
-	if (FGDMA_SUCCESS != err)
-	{
-		ret = FGDMA_OPS_CHAN_TRANS_FAILED;
-		goto free_mem_exit;
-	}
+    err = FGdmaStart(&gdma);
+    if (FGDMA_SUCCESS != err)
+    {
+        ret = FGDMA_OPS_CHAN_TRANS_FAILED;
+        goto free_mem_exit;
+    }
 
     /* 依次配置各个GDMA通道 */
     for (chan_idx = 0; chan_idx < chan_num; chan_idx++)
@@ -572,15 +596,15 @@ int FGdmaOpsMemCopyMulChan(u32 start_chan, u32 chan_num, u8 *dst, const u8 *src,
         gdma_bdl_list[chan_idx] = FMempMallocAlign(&memp, sizeof(FGdmaBdlDesc) * FGDMA_OPS_PRE_CHAN_BDL_NUM, FGDMA_ADDR_ALIGMENT); /* 起始地址对齐 */
         if (NULL == gdma_bdl_list[chan_idx])
         {
-            FGDMA_ERROR("allocate buffer failed !!!");
+            FGDMA_ERROR("Buffer allocation failure !!!");
             ret = FGDMA_OPS_ALLOCATE_FAILED;
-            goto free_mem_exit;            
-        }   
+            goto free_mem_exit;
+        }
 
         /* 获取通道默认配置，BDL操作模式 */
-        gdma_chan_config[chan_idx] = FGDMA_DEFAULT_BDL_CHAN_CONFIG(start_chan + chan_idx, 
-                                                                   gdma_bdl_list[chan_idx], 
-                                                                   FGDMA_OPS_PRE_CHAN_BDL_NUM);
+        gdma_chan_config[chan_idx] = FGDMA_DEFAULT_BDL_CHAN_CONFIG(start_chan + chan_idx,
+                                     gdma_bdl_list[chan_idx],
+                                     FGDMA_OPS_PRE_CHAN_BDL_NUM);
 
         /* 设置通道的读写优先级越来越高 */
         gdma_chan_config[chan_idx].rd_qos = (FGdmaOperPriority)((s32)FGDMA_OPER_PRIORITY0 + (s32)chan_idx);
@@ -598,9 +622,9 @@ int FGdmaOpsMemCopyMulChan(u32 start_chan, u32 chan_num, u8 *dst, const u8 *src,
     /* 每个通道分配两个BDL条目 */
     for (chan_idx = 0; chan_idx < chan_num; chan_idx++)
     {
-        FASSERT_MSG((2 == FGDMA_OPS_PRE_CHAN_BDL_NUM), "each chan have two BDL but %d here", FGDMA_OPS_PRE_CHAN_BDL_NUM);
-        
-        err = FGdmaAppendBDLEntry(&gdma_chan[chan_idx], 
+        FASSERT_MSG((2 == FGDMA_OPS_PRE_CHAN_BDL_NUM), "Each chan has two BDLS, but there is %d here", FGDMA_OPS_PRE_CHAN_BDL_NUM);
+
+        err = FGdmaAppendBDLEntry(&gdma_chan[chan_idx],
                                   (uintptr)(src + pre_buf_len * (FGDMA_OPS_PRE_CHAN_BDL_NUM * chan_idx)),
                                   (uintptr)(dst + pre_buf_len * (FGDMA_OPS_PRE_CHAN_BDL_NUM * chan_idx)),
                                   pre_buf_len); /* 配置通道的第一条BDL */
@@ -611,14 +635,14 @@ int FGdmaOpsMemCopyMulChan(u32 start_chan, u32 chan_num, u8 *dst, const u8 *src,
         }
 
         err = FGdmaAppendBDLEntry(&gdma_chan[chan_idx],
-                                  (uintptr)(src + pre_buf_len * (FGDMA_OPS_PRE_CHAN_BDL_NUM * chan_idx + 1)), 
+                                  (uintptr)(src + pre_buf_len * (FGDMA_OPS_PRE_CHAN_BDL_NUM * chan_idx + 1)),
                                   (uintptr)(dst + pre_buf_len * (FGDMA_OPS_PRE_CHAN_BDL_NUM * chan_idx + 1)),
                                   pre_buf_len); /* 配置通道的第二条BDL */
         if (FGDMA_SUCCESS != err)
         {
             ret = FGDMA_OPS_CHAN_TRANS_FAILED;
             goto free_chan_exit;
-        }    
+        }
     }
 
     if (wait_end_in_irq)
@@ -648,7 +672,7 @@ int FGdmaOpsMemCopyMulChan(u32 start_chan, u32 chan_num, u8 *dst, const u8 *src,
     /* 等待所有通道传输完成 */
     for (chan_idx = 0; chan_idx < chan_num; chan_idx++)
     {
-	    FGdmaWaitDMAChanEnd(&gdma_chan[chan_idx], bytes);
+        FGdmaWaitDMAChanEnd(&gdma_chan[chan_idx], bytes);
     }
 
     FCacheDCacheInvalidateRange((uintptr)dst, bytes);
@@ -660,20 +684,20 @@ int FGdmaOpsMemCopyMulChan(u32 start_chan, u32 chan_num, u8 *dst, const u8 *src,
         printf("src buf...\r\n");
         FtDumpHexByte((const u8 *)src, bytes);
         printf("dst buf...\r\n");
-        FtDumpHexByte((const u8 *)dst, bytes); 
+        FtDumpHexByte((const u8 *)dst, bytes);
     }
 
     /* 比较判断传输是否成功 */
-	if (0 == memcmp(src, dst, bytes))
-	{
-		printf("memcpy test success !!!\r\n");
-	}
-	else
-	{
-		FGDMA_ERROR("memcpy test failed !!!");
-		ret = FGDMA_OPS_MEMCPY_TEST_FAILED;
-		goto free_chan_exit;		
-	}
+    if (0 == memcmp(src, dst, bytes))
+    {
+        printf("Memcpy successfully tested !!!\r\n");
+    }
+    else
+    {
+        FGDMA_ERROR("The Memcpy test failed !!!");
+        ret = FGDMA_OPS_MEMCPY_TEST_FAILED;
+        goto free_chan_exit;
+    }
 
 free_chan_exit:
     /* 停止GDMA控制器工作并释放GDMA通道 */
@@ -685,9 +709,9 @@ free_chan_exit:
 
 free_mem_exit:
     /* 释放之前申请的动态内存 */
-	FMempFree(&memp, gdma_chan);
-	FMempFree(&memp, gdma_chan_config);
-    
+    FMempFree(&memp, gdma_chan);
+    FMempFree(&memp, gdma_chan_config);
+
     for (chan_idx = 0; chan_idx < chan_num; chan_idx++)
     {
         FMempFree(&memp, gdma_bdl_list[chan_idx]);
@@ -702,7 +726,9 @@ int FGdmaOpsAutoTest(u32 id, boolean intr_en, u8 *src_addr, u8 *dst_addr, uintpt
 
     ret = FGdmaOpsInit(id, intr_en);
     if (FGDMA_OPS_OK != ret)
+    {
         return ret;
+    }
 
     printf("memset src 0x%x = 0xaa ...\r\n", src_addr);
     memset(src_addr, 0xaa, buf_len);
@@ -713,8 +739,10 @@ int FGdmaOpsAutoTest(u32 id, boolean intr_en, u8 *src_addr, u8 *dst_addr, uintpt
     /* copy data with all channels */
     ret = FGdmaOpsMemCopy(0, (u8 *)dst_addr, (u8 *)src_addr, buf_len);
     if (FGDMA_OPS_OK != ret)
+    {
         return ret;
+    }
 
     ret = FGdmaOpsDeInit();
-    return ret;    
+    return ret;
 }

@@ -156,7 +156,7 @@ int lfs_filebd_read(const struct lfs_config *cfg, lfs_block_t block,
     UINT rd_bytes = 0;
     err = f_read(&bd->fd, buffer, size, &rd_bytes);
     if ((err != FR_OK) || 
-        ((rd_bytes < size * 1) && !f_eof(&bd->fd))) /* ���������Ϊ�����ļ�ĩβ�������������ݲ��� */
+        ((rd_bytes < size * 1) && !f_eof(&bd->fd)))
     {
         FFILEDB_ERROR("lfs_filebd_read -> %d", err);
         return err;
@@ -191,7 +191,7 @@ int lfs_filebd_prog(const struct lfs_config *cfg, lfs_block_t block,
         for (lfs_off_t i = 0; i < size; i++) {
             uint8_t c;
             err = f_read(&bd->fd, &c, 1, &rd_bytes);;
-            if ((err != FR_OK) || ((rd_bytes < 1) && !f_eof(&bd->fd))) /* ���������Ϊ�����ļ�ĩβ�������������ݲ��� */
+            if ((err != FR_OK) || ((rd_bytes < 1) && !f_eof(&bd->fd)))
             {
                 FFILEDB_ERROR("lfs_filebd_prog -> %d", err);
                 return err;

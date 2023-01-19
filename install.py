@@ -14,7 +14,7 @@
 # FilePath: install.py
 # Date: 2021-10-14 08:19:30
 # LastEditTime: 2022-02-18 09:26:24
-# Description:  This files is for install phytiunm standalone sdk
+# Description:  This file is for install phytiunm standalone sdk
 
 # Modify History: 
 #  Ver   Who        Date         Changes
@@ -35,7 +35,7 @@ import shutil
 
 ### environment constant
 sdk_profile_path = "/etc/profile.d/phytium_dev.sh"
-sdk_version = "v0.4.0"
+sdk_version = "v1.0.0"
 
 ### functions
 def rm_line(str, file_path):

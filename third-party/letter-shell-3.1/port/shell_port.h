@@ -14,11 +14,13 @@
  * FilePath: shell_port.h
  * Date: 2022-02-10 14:53:43
  * LastEditTime: 2022-02-25 11:45:44
- * Description:  This files is for 
+ * Description:  This files is for letter shell port
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu  2021/9/6    init commit
+ * 1.1   huanghe    2022/1/8    support shell interrupt
  */
 
 #ifndef __SHELL_PORT_H__
@@ -26,6 +28,13 @@
 
 #include "../src/shell.h"
 #include "ftypes.h"
+
+
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+
 
 extern Shell shell;
 void LSUserShellLoop(void);
@@ -41,5 +50,12 @@ void LSUShowVersion(void);
     {                                  \
         printf(format, ##__VA_ARGS__); \
     }
+
+void LSUserShellInit(void);
+void LSuserShellNoWaitLoop(void);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

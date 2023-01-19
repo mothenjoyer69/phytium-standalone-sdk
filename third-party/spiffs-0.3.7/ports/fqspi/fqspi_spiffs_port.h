@@ -14,11 +14,12 @@
  * FilePath: fqspi_spiffs_port.h
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 08:24:52
- * Description:  This files is for 
+ * Description:  This file is for providing spiffs api based on qspi.
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe    2022/8/5    first commit
  */
 
 #ifndef  FQSPI_SPIFFS_PORT_H

@@ -14,7 +14,7 @@
  * FilePath: fmemory_pool.h
  * Date: 2021-11-25 15:18:57
  * LastEditTime: 2022-02-17 18:02:16
- * Description:  This files is for memory pool API definition
+ * Description:  This file is for memory pool API definition
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
@@ -23,13 +23,8 @@
  * 1.1   zhugengyu  2022/2/28    support memory tag for trace
  */
 
-#ifndef _FT_MEMORY_POOL_H_
-#define _FT_MEMORY_POOL_H_
-
-#ifdef __cplusplus
-extern "C"
-{
-#endif
+#ifndef FMEMORY_POOL_H
+#define FMEMORY_POOL_H
 
 #include <stdio.h>
 
@@ -37,6 +32,11 @@ extern "C"
 
 #include "tlsf.h"
 #include "fslink_list.h"
+
+#ifdef __cplusplus
+extern "C"
+{
+#endif
 
 #define FMEMP_SUCCESS           FT_SUCCESS  
 #define FMEMP_ERR_INVALID_BUF   FT_MAKE_ERRCODE(ErrorModGeneral, ErrCommMemp, 0)

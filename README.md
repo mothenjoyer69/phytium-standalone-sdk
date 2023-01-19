@@ -1,6 +1,6 @@
 # Phytium-Standalone-SDK
 
-**v0.4.0** [ReleaseNote](./doc/ChangeLog.md)
+**v1.0.0** [ReleaseNote](./doc/ChangeLog.md)
 
 ## 1. 项目概要
 
@@ -221,6 +221,7 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 | OpenAMP                        | FT2000/4<br>D2000<br>E2000 |                             | openamp                   |
 | LittleFS-2.4.2                 |                            | FT2000/4<br>E2000<br>D2000  | littlefs-2.4.2            |
 | SPIFFS-0.3.7                   | FT2000/4<br>D2000<br>E2000 |                             | spiffs-0.3.7              |
+| freemodbus-v1.6                | E2000                      |                             | protocols/fmodbus_test    |
 
 ---
 
@@ -262,6 +263,8 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 
 #### 5.1.17 [FSDIO](./doc/reference/driver/fsdio.md)
 
+#### 5.1.18 [FMEDIA](doc/reference/driver/fmedia.md)
+
 ### 5.2 MEMORY
 #### 5.2.1 [FMEMORY_POOL](./doc/reference/sdk/fmemory_pool.md)
 
@@ -287,6 +290,13 @@ wangxiaodong1030@phytium.com.cn
 
 liushengming1118@phytium.com.cn
 
+wangzongqiang1322@phytium.com.cn
+
+liqiaozhong1404@phytium.com.cn
+
+liuzhihong1235@phytium.com.cn
+
+zhangyan1491@phytium.com.cn
 
 ---
 

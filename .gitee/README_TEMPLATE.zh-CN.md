@@ -14,7 +14,7 @@
  * @FilePath: README_TEMPLATE.zh-CN.md
  * @Date: 2022-02-10 14:53:41
  * @LastEditTime: 2022-02-25 11:33:43
- * @Description:  This files is for 
+ * @Description:  This file is for 
  * 
  * @Modify History: 
  *  Ver   Who        Date         Changes

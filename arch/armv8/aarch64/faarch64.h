@@ -1,31 +1,37 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: faarch64.h
  * Date: 2022-02-10 14:53:41
  * LastEditTime: 2022-02-17 17:32:07
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This file is for system register related macro definition functions
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe     2021/7/3     first release
  */
 
-#ifndef BSP_ARCH_ARMV8
-#define BSP_ARCH_ARMV8
+#ifndef FAARCH64_H
+#define FAARCH64_H
 
 #include <stdint.h>
 #include "ftypes.h"
+
+#ifdef __cplusplus
+extern "C"
+{
+#endif
 
 /* CurrentEL, Current Exception Level */
 #define CURRENT_EL_MASK 0x3
@@ -45,7 +51,7 @@
 
 /* Timer */
 #define CNTV_CTL_ENABLE (1 << 0)  /* Enables the timer */
-#define CNTV_CTL_IMASK (1 << 1)	  /* Timer interrupt mask bit */
+#define CNTV_CTL_IMASK (1 << 1)   /* Timer interrupt mask bit */
 #define CNTV_CTL_ISTATUS (1 << 2) /* The status of the timer interrupt. This bit is read-only */
 
 /* AArch64 Memory Model Feature Register 0  */
@@ -155,10 +161,10 @@
 #define HCR_EL2_TDZ (1 << 28)
 
 #define INTERRUPT_ENABLE() __asm__ __volatile__("msr daifclr, #2" :: \
-													: "memory")
+        : "memory")
 
 #define INTERRUPT_DISABLE() __asm__ __volatile__("msr daifset, #2" :: \
-													 : "memory")
+        : "memory")
 
 #define MODE_EL_SHIFT (0x2)
 #define MODE_EL_MASK (0x3)
@@ -172,19 +178,19 @@
 
 /* pseudo assembler instructions */
 #define MFCPSR() (            \
-	{                         \
-		u32 rval = 0U;        \
-		__asm__ __volatile__( \
-			"mrs	%0, DAIF\n"  \
-			: "=r"(rval));    \
-		rval;                 \
-	})
+{                         \
+    u32 rval = 0U;        \
+    __asm__ __volatile__( \
+                          "mrs	%0, DAIF\n"  \
+                          : "=r"(rval));    \
+    rval;                 \
+})
 
 #define MTCPSR(v) __asm__ __volatile__( \
-	"msr	DAIF,%0\n"                     \
-	:                                   \
-	: "r"(v)                            \
-	: "cc")
+                                        "msr	DAIF,%0\n"                     \
+                                        :                                   \
+                                        : "r"(v)                            \
+                                        : "cc")
 
 #define CPSIEI() __asm__ __volatile__("cpsie	i\n")
 #define CPSIDI() __asm__ __volatile__("cpsid	i\n")
@@ -197,74 +203,74 @@
 /* Instruction Synchronization Barrier */
 #define ISB_SY() __asm__ __volatile__("isb sy")
 #define ISB() __asm__ __volatile__("isb" \
-								   :     \
-								   :     \
-								   : "memory")
+                                   :     \
+                                   :     \
+                                   : "memory")
 
 /* Data Synchronization Barrier */
 #define DSB_SY() __asm__ __volatile__("dsb sy")
 #define DSB() __asm__ __volatile__("dsb sy" \
-								   :     \
-								   :     \
-								   : "memory")
+                                   :     \
+                                   :     \
+                                   : "memory")
 
 /* Data Memory Barrier */
 #define DMB_SY() __asm__ __volatile__("dmb sy")
 #define DMB() __asm__ __volatile__("dmb" \
-								   :     \
-								   :     \
-								   : "memory")
+                                   :     \
+                                   :     \
+                                   : "memory")
 #define WMB()    __asm__ __volatile__("dsb st"\
-								   :    \
-								   :    \
-								   :  "memory")
+                                      :    \
+                                      :    \
+                                      :  "memory")
 
 /* Wait For Interrupt */
 #define wfi() asm volatile("wfi" \
-						   :     \
-						   :     \
-						   : "memory")
+                           :     \
+                           :     \
+                           : "memory")
 
 /* Count leading zeroes (clz) */
 #define CLZ(arg) (            \
-	{                         \
-		uint32_t rval;        \
-		__asm__ __volatile__( \
-			"clz	%0,%1"       \
-			: "=r"(rval)      \
-			: "r"(arg));      \
-		rval;                 \
-	})
+{                         \
+    uint32_t rval;        \
+    __asm__ __volatile__( \
+                          "clz	%0,%1"       \
+                          : "=r"(rval)      \
+                          : "r"(arg));      \
+    rval;                 \
+})
 
 #define MTCPDC(reg, val) __asm__ __volatile__("dc " #reg ",%0" \
-											  :                \
-											  : "r"(val))
+        :                \
+        : "r"(val))
 #define MTCPIC(reg, val) __asm__ __volatile__("ic " #reg ",%0" \
-											  :                \
-											  : "r"(val))
+        :                \
+        : "r"(val))
 
 #define MTCPICALL(reg) __asm__ __volatile__("ic " #reg)
 #define MTCPTLBI(reg) __asm__ __volatile__("tlbi " #reg)
 #define MTCPAT(reg, val) __asm__ __volatile__("at " #reg ",%0" \
-											  :                \
-											  : "r"(val))
+        :                \
+        : "r"(val))
 
 #define AARCH64_READ_SYSREG(reg) (          \
-	{                                       \
-		uint64_t val;                       \
-		__asm__ __volatile__("mrs %0," #reg \
-							 : "=r"(val));  \
-		val;                                \
-	})
+{                                       \
+    uint64_t val;                       \
+    __asm__ __volatile__("mrs %0," #reg \
+                         : "=r"(val));  \
+    val;                                \
+})
 
 
 #define AARCH64_WRITE_SYSREG(reg, val) __asm__ __volatile__("msr " #reg ",%0" \
-											:                 \
-											: "r"(val))
+        :                 \
+        : "r"(val))
 
 
 #define AARCH64_ZERO_SYSREG(reg) __asm__ volatile("msr " #reg " ,xzr" :: \
-													  : "memory")
+        : "memory")
 
 /* PSTATE and special purpose register access functions */
 uint32_t raw_read_current_el(void);
@@ -304,4 +310,9 @@ void raw_write_cntv_cval_el0(uint64_t cntv_cval_el0);
 
 u64 get_hcr_el2(void);
 u32 get_esr_el1(void);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif // V8_SYSTEM_H

@@ -1,24 +1,25 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
- * FilePath: cache.c
+ * See the Phytium Public License for more details.
+ *
+ *
+ * FilePath: fcache.c
  * Date: 2022-02-10 14:53:41
  * LastEditTime: 2022-02-17 17:32:24
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This file is for the arm cache functionality.
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe     2021/7/3     first release
  */
 
 #include "fcache.h"
@@ -178,7 +179,7 @@ void FCacheDCacheDisable(void)
 /**
  * @name: FCacheDCacheInvalidate
  * @msg:  Invalidate the Data cache. The contents present in the cache are
- * 			cleaned and invalidated.
+ *          cleaned and invalidated.
  */
 void FCacheDCacheInvalidate(void)
 {
@@ -275,7 +276,7 @@ void FCacheDCacheInvalidate(void)
 /**
  * @name: FCacheDCacheInvalidateLine
  * @msg:  Invalidate a Data cache line. The cacheline is cleaned and
- *		  invalidated.
+ *        invalidated.
  * @param {intptr} adr 64bit address of the data to be flushed.
  */
 void FCacheDCacheInvalidateLine(intptr adr)
@@ -292,10 +293,10 @@ void FCacheDCacheInvalidateLine(intptr adr)
 
 /**
  * @name: FCacheDCacheInvalidateRange
- * @msg: 
+ * @msg:
  * @param {intptr} adr 64bit start address of the range to be invalidated.
  * @param {intptr} len Length of the range to be invalidated in bytes.
- * @note: 
+ * @note:
  */
 void FCacheDCacheInvalidateRange(intptr adr, intptr len)
 {
@@ -412,10 +413,10 @@ void FCacheDCacheFlush(void)
 /**
  * @name: FCacheDCacheFlushLine
  * @msg:  Flush a Data cache line. If the byte specified by the address (adr)
- * 		  is cached by the Data cache, the cacheline containing that byte is
- *		  invalidated. If the cacheline is modified (dirty), the entire
- *		  contents of the cacheline are written to system memory before the
- * 		  line is invalidated.
+ *        is cached by the Data cache, the cacheline containing that byte is
+ *        invalidated. If the cacheline is modified (dirty), the entire
+ *        contents of the cacheline are written to system memory before the
+ *        line is invalidated.
  * @param {intptr} adr 64bit start address of the range to be flush.
  * @return {*}
  */
@@ -432,7 +433,8 @@ void FCacheDCacheFlushLine(intptr adr)
 }
 
 
-void FCacheDCacheFlushRange(intptr adr, intptr len){
+void FCacheDCacheFlushRange(intptr adr, intptr len)
+{
     const intptr cacheline = CACHE_LINE;
     intptr end = adr + len;
     adr = adr & (~CACHE_LINE_ADDR_MASK);
@@ -456,7 +458,7 @@ void FCacheDCacheFlushRange(intptr adr, intptr len){
 /**
  * @name: FCacheICacheEnable
  * @msg:  Enable the instruction cache.
- * @note: 
+ * @note:
  */
 void FCacheICacheEnable(void)
 {
@@ -480,7 +482,7 @@ void FCacheICacheEnable(void)
 /**
  * @name: FCacheICacheDisable
  * @msg:  Disable the instruction cache.
- * @note: 
+ * @note:
  */
 void FCacheICacheDisable(void)
 {
@@ -499,7 +501,7 @@ void FCacheICacheDisable(void)
 /**
  * @name: FCacheICacheInvalidate
  * @msg:  Invalidate the entire instruction cache.
- * @note: 
+ * @note:
  */
 void FCacheICacheInvalidate(void)
 {
@@ -518,8 +520,8 @@ void FCacheICacheInvalidate(void)
 /**
  * @name: FCacheICacheInvalidateLine
  * @msg:  Invalidate an instruction cache line. If the instruction specified
- *			by the parameter adr is cached by the instruction cache, the
- *			cacheline containing that instruction is invalidated.
+ *          by the parameter adr is cached by the instruction cache, the
+ *          cacheline containing that instruction is invalidated.
  * @param {intptr} adr 64bit address of the instruction to be invalidated.
  */
 void FCacheICacheInvalidateLine(intptr adr)
@@ -538,9 +540,9 @@ void FCacheICacheInvalidateLine(intptr adr)
 /**
  * @name: FCacheICacheInvalidateRange
  * @msg:  Invalidate the instruction cache for the given address range.
-* 		  If the instructions specified by the address range are cached by
-* 		  the instrunction cache, the cachelines containing those
-*		  instructions are invalidated.
+*         If the instructions specified by the address range are cached by
+*         the instrunction cache, the cachelines containing those
+*         instructions are invalidated.
  * @param {intptr} adr 64bit start address of the range to be invalidated.
  * @param {intptr} len Length of the range to be invalidated in bytes.
  */

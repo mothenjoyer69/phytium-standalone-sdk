@@ -14,11 +14,13 @@
  * FilePath: platform_info.h
  * Date: 2022-02-23 11:24:12
  * LastEditTime: 2022-02-23 11:43:53
- * Description:  This file is for 
+ * Description:  This file define platform specific data and implements APIs to set
+ *       platform specific information for OpenAMP. 
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0	 huanghe	2022/03/06   first release
  */
 
 

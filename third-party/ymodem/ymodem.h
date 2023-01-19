@@ -14,22 +14,24 @@
  * FilePath: ymodem.h
  * Date: 2022-02-10 14:53:45
  * LastEditTime: 2022-02-25 11:46:57
- * Description:  This files is for 
+ * Description: This file is for ymodem Protocol
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe    2022/6/4     first release
  */
 
 #ifndef  _YMODEM_H
 #define  _YMODEM_H
+
+#include "ftypes.h"
 
 #ifdef __cplusplus
 extern "C"
 {
 #endif
 
-#include "ftypes.h"
 
 /* The word "FYM" is stand for "YModem". */
 

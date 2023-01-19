@@ -5,6 +5,7 @@
 
 #define CONFIG_TARGET_NAME "e2000d_baremetal_a64"
 /* end of Project Configuration */
+#define CONFIG_USE_BAREMETAL
 
 /* Platform Setting */
 
@@ -62,6 +63,7 @@
 /* CONFIG_USE_ADC is not set */
 /* CONFIG_USE_PWM is not set */
 /* CONFIG_USE_IPC is not set */
+/* CONFIG_USE_MEDIA is not set */
 /* end of Components Configuration */
 /* end of Platform Setting */
 
@@ -137,10 +139,12 @@
 /* CONFIG_SFUD_CTRL_FQSPI is not set */
 /* end of SFUD Configuration */
 #define CONFIG_USE_BACKTRACE
-/* CONFIG_USE_FATFS is not set */
+/* CONFIG_USE_FATFS_0_1_4 is not set */
 #define CONFIG_USE_TLSF
 /* CONFIG_USE_SPIFFS is not set */
 /* CONFIG_USE_LITTLE_FS is not set */
+/* CONFIG_USE_LVGL is not set */
+/* CONFIG_USE_FREEMODBUS is not set */
 /* end of Third-Party Configuration */
 
 /* PC Console Configuration */

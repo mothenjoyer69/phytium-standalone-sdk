@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: shmem_demod_apu.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-17 17:55:54
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This file is for
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -84,8 +84,8 @@
 
 struct msg_hdr_s
 {
-	uint32_t index;
-	uint32_t len;
+    uint32_t index;
+    uint32_t len;
 };
 
 /**
@@ -103,130 +103,136 @@ struct msg_hdr_s
  */
 int shmem_echo(struct metal_io_region *shm_io)
 {
-	void *tx_data = NULL;
-	void *rx_data = NULL;
-	unsigned int tx_count = 0;
-	unsigned int rx_count = 0;
-	struct msg_hdr_s *msg_hdr;
-	unsigned int data_len;
-	int ret;
+    void *tx_data = NULL;
+    void *rx_data = NULL;
+    unsigned int tx_count = 0;
+    unsigned int rx_count = 0;
+    struct msg_hdr_s *msg_hdr;
+    unsigned int data_len;
+    int ret;
 
-	LIBMETAL_SH_APU_DEBUG_I("Setting up shared memory demo.\n");
-	/* clear demo status value */
-	metal_io_write32(shm_io, SHM_DEMO_CNTRL_OFFSET, 0);
-	/* Clear TX/RX avail */
-	metal_io_write32(shm_io, SHM_TX_AVAIL_OFFSET, 0);
-	metal_io_write32(shm_io, SHM_RX_AVAIL_OFFSET, 0);
+    LIBMETAL_SH_APU_DEBUG_I("Setting up shared memory demo.\n");
+    /* clear demo status value */
+    metal_io_write32(shm_io, SHM_DEMO_CNTRL_OFFSET, 0);
+    /* Clear TX/RX avail */
+    metal_io_write32(shm_io, SHM_TX_AVAIL_OFFSET, 0);
+    metal_io_write32(shm_io, SHM_RX_AVAIL_OFFSET, 0);
 
-	LIBMETAL_SH_APU_DEBUG_I("Starting shared memory demo.\n");
-	/* Notify the remote the demo starts */
-	metal_io_write32(shm_io, SHM_DEMO_CNTRL_OFFSET, DEMO_STATUS_START);
+    LIBMETAL_SH_APU_DEBUG_I("Starting shared memory demo.\n");
+    /* Notify the remote the demo starts */
+    metal_io_write32(shm_io, SHM_DEMO_CNTRL_OFFSET, DEMO_STATUS_START);
 
-	/* preparing data to send */
-	data_len = sizeof(struct msg_hdr_s) + strlen(TEST_MSG) + 1;
-	tx_data = metal_allocate_memory(data_len);
-	if (!tx_data)
-	{
-		LIBMETAL_SH_APU_DEBUG_E("Failed to allocate memory.\n");
-		ret = -1;
-		goto out;
-	}
-	msg_hdr = (struct msg_hdr_s *)tx_data;
-	msg_hdr->index = tx_count;
-	msg_hdr->len = strlen(TEST_MSG) + 1;
-	sprintf(tx_data + sizeof(*msg_hdr), TEST_MSG);
-	LIBMETAL_SH_APU_DEBUG_I("Sending message: %s\n",
-							(char *)(tx_data + sizeof(*msg_hdr)));
+    /* preparing data to send */
+    data_len = sizeof(struct msg_hdr_s) + strlen(TEST_MSG) + 1;
+    tx_data = metal_allocate_memory(data_len);
+    if (!tx_data)
+    {
+        LIBMETAL_SH_APU_DEBUG_E("Failed to allocate memory.\n");
+        ret = -1;
+        goto out;
+    }
+    msg_hdr = (struct msg_hdr_s *)tx_data;
+    msg_hdr->index = tx_count;
+    msg_hdr->len = strlen(TEST_MSG) + 1;
+    sprintf(tx_data + sizeof(*msg_hdr), TEST_MSG);
+    LIBMETAL_SH_APU_DEBUG_I("Sending message: %s\n",
+                            (char *)(tx_data + sizeof(*msg_hdr)));
 
-	/* write data to the shared memory*/
-	ret = metal_io_block_write(shm_io, SHM_TX_BUFFER_OFFSET,
-							   tx_data, data_len);
-	if (ret < 0)
-	{
-		LIBMETAL_SH_APU_DEBUG_E("Unable to metal_io_block_write()\n");
-		goto out;
-	}
-	/* Increase number of buffers available to notify the remote */
-	tx_count++;
-	metal_io_write32(shm_io, SHM_TX_AVAIL_OFFSET, tx_count);
+    /* write data to the shared memory*/
+    ret = metal_io_block_write(shm_io, SHM_TX_BUFFER_OFFSET,
+                               tx_data, data_len);
+    if (ret < 0)
+    {
+        LIBMETAL_SH_APU_DEBUG_E("Unable to metal_io_block_write().\n");
+        goto out;
+    }
+    /* Increase number of buffers available to notify the remote */
+    tx_count++;
+    metal_io_write32(shm_io, SHM_TX_AVAIL_OFFSET, tx_count);
 
-	/* wait for remote to echo back the data */
-	while (metal_io_read32(shm_io, SHM_RX_AVAIL_OFFSET) == rx_count)
-		;
-	rx_count++;
-	/* New RX data is available, allocate buffer to received data */
-	rx_data = metal_allocate_memory(data_len);
-	if (!rx_data)
-	{
-		LIBMETAL_SH_APU_DEBUG_E("Failed to allocate memory\n");
-		ret = -1;
-		goto out;
-	}
-	/* read data from the shared memory*/
-	metal_io_block_read(shm_io, SHM_RX_BUFFER_OFFSET,
-						rx_data, data_len);
-	if (ret < 0)
-	{
-		LIBMETAL_SH_APU_DEBUG_E("Unable to metal_io_block_read()\n");
-		goto out;
-	}
+    /* wait for remote to echo back the data */
+    while (metal_io_read32(shm_io, SHM_RX_AVAIL_OFFSET) == rx_count)
+        ;
+    rx_count++;
+    /* New RX data is available, allocate buffer to received data */
+    rx_data = metal_allocate_memory(data_len);
+    if (!rx_data)
+    {
+        LIBMETAL_SH_APU_DEBUG_E("Failed to allocate memory.\n");
+        ret = -1;
+        goto out;
+    }
+    /* read data from the shared memory*/
+    metal_io_block_read(shm_io, SHM_RX_BUFFER_OFFSET,
+                        rx_data, data_len);
+    if (ret < 0)
+    {
+        LIBMETAL_SH_APU_DEBUG_E("Unable to metal_io_block_read().\n");
+        goto out;
+    }
 
-	/* verify the received data */
-	ret = memcmp(tx_data, rx_data, data_len);
-	if (ret)
-	{
-		LIBMETAL_SH_APU_DEBUG_E("Received data verification failed.\n");
-		LIBMETAL_SH_APU_DEBUG_I("Expected:");
-		FtDumpHexByte(tx_data, data_len);
-		LIBMETAL_SH_APU_DEBUG_I("Actual:");
-		FtDumpHexByte(rx_data, data_len);
-	}
-	else
-	{
-		LIBMETAL_SH_APU_DEBUG_I("Message Received: %s\n",
-								(char *)(rx_data + sizeof(*msg_hdr)));
-	}
-	/* Notify the remote the demo has finished. */
-	metal_io_write32(shm_io, SHM_DEMO_CNTRL_OFFSET, DEMO_STATUS_IDLE);
+    /* verify the received data */
+    ret = memcmp(tx_data, rx_data, data_len);
+    if (ret)
+    {
+        LIBMETAL_SH_APU_DEBUG_E("Received data verification failed.\n");
+        LIBMETAL_SH_APU_DEBUG_I("Expected:");
+        FtDumpHexByte(tx_data, data_len);
+        LIBMETAL_SH_APU_DEBUG_I("Actual:");
+        FtDumpHexByte(rx_data, data_len);
+    }
+    else
+    {
+        LIBMETAL_SH_APU_DEBUG_I("Message Received: %s\n",
+                                (char *)(rx_data + sizeof(*msg_hdr)));
+    }
+    /* Notify the remote the demo has finished. */
+    metal_io_write32(shm_io, SHM_DEMO_CNTRL_OFFSET, DEMO_STATUS_IDLE);
 
 out:
-	if (tx_data)
-		metal_free_memory(tx_data);
-	if (rx_data)
-		metal_free_memory(rx_data);
-	LIBMETAL_SH_APU_DEBUG_I("Shared memory demo: %s.\n", ret ? "Failed" : "Passed");
-	return ret;
+    if (tx_data)
+    {
+        metal_free_memory(tx_data);
+    }
+    if (rx_data)
+    {
+        metal_free_memory(rx_data);
+    }
+    LIBMETAL_SH_APU_DEBUG_I("Shared memory demo: %s.\n", ret ? "Failed" : "Passed");
+    return ret;
 }
 
 int shmem_demo()
 {
-	struct metal_device *device = NULL;
-	struct metal_io_region *io = NULL;
-	int ret = 0;
+    struct metal_device *device = NULL;
+    struct metal_io_region *io = NULL;
+    int ret = 0;
 
-	LIBMETAL_SH_APU_DEBUG_I("shared memory");
+    LIBMETAL_SH_APU_DEBUG_I("shared memory.");
 
-	/* Open the shared memory device */
-	ret = metal_device_open(BUS_NAME, SHM_DEV_NAME, &device);
-	if (ret)
-	{
-		LIBMETAL_SH_APU_DEBUG_E("Failed to open device %s.\n", SHM_DEV_NAME);
-		return ret;
-	}
+    /* Open the shared memory device */
+    ret = metal_device_open(BUS_NAME, SHM_DEV_NAME, &device);
+    if (ret)
+    {
+        LIBMETAL_SH_APU_DEBUG_E("Failed to open device %s.\n", SHM_DEV_NAME);
+        return ret;
+    }
 
-	/* get shared memory device IO region */
-	io = metal_device_io_region(device, 0);
-	if (!io)
-	{
-		LIBMETAL_SH_APU_DEBUG_E("Failed to get io region for %s.\n", device->name);
-		ret = -ENODEV;
-		goto out;
-	}
+    /* get shared memory device IO region */
+    io = metal_device_io_region(device, 0);
+    if (!io)
+    {
+        LIBMETAL_SH_APU_DEBUG_E("Failed to get io region for %s.\n", device->name);
+        ret = -ENODEV;
+        goto out;
+    }
 
-	/* Run the demo */
-	ret = shmem_echo(io);
+    /* Run the demo */
+    ret = shmem_echo(io);
 out:
-	if (device)
-		metal_device_close(device);
-	return ret;
+    if (device)
+    {
+        metal_device_close(device);
+    }
+    return ret;
 }

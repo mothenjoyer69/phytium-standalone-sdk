@@ -1,3 +1,5 @@
+#用于存放静态库对象
+LIB_OBJ_FILES ?= 
 BUILD_ALL_DIR := $(STANDALONE_DIR)/tools/build_all_app/output
 CUR_EG = $(notdir $(shell pwd))
 BUILD_ALL_OUTPUT_DIR := $(BUILD_ALL_DIR)
@@ -128,7 +130,6 @@ load_e2000q_aarch64:
 	@mkdir $(BUILD_ALL_OUTPUT_DIR) -p
 	make ldconfig LDCONFIG_ARG=$(EG_CONFIGS_DIR)/e2000q_aarch64_eg_configs
 	@echo "==============E2000Q AARCH64========================="
-
 
 build_ft2004_aarch32:
 	@echo $(BUILD_ALL_OUTPUT_DIR)

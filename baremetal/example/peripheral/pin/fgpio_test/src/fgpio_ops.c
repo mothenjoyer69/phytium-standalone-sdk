@@ -1,24 +1,25 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: fgpio_ops.c
  * Date: 2022-08-17 15:18:27
  * LastEditTime: 2022-08-17 15:18:27
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This files is for gpio operations implmentation
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu  2022/6/10   init commit
  */
 /***************************** Include Files *********************************/
 #include <string.h>
@@ -60,26 +61,31 @@ static FGpioOps gpio[FGPIO_NUM];
 static void FGpioOpsSetupCtrlIRQ(FGpio *ctrl)
 {
     u32 cpu_id;
+#if defined(FGPIO_VERSION_2) /* E2000 GPIO 0 ~ 5 */
     u32 irq_num = ctrl->config.irq_num[0];
+#elif defined(FT_TR21) /*  */
+    u32 irq_num = ctrl->config.irq_num;
+#endif
 
     GetCpuId(&cpu_id);
     FGPIO_INFO("cpu_id is cpu_id %d, irq_num %d", cpu_id, irq_num);
-    InterruptSetTargetCpus(irq_num, cpu_id); 
+    InterruptSetTargetCpus(irq_num, cpu_id);
 
-	/* setup interrupt */
-	InterruptSetPriority(irq_num, ctrl->config.irq_priority);
+    /* setup interrupt */
+    InterruptSetPriority(irq_num, ctrl->config.irq_priority);
 
-	/* register intr handler */
-	InterruptInstall(irq_num, 
-					FGpioInterruptHandler, 
-					ctrl, 
-					NULL);
+    /* register intr handler */
+    InterruptInstall(irq_num,
+                     FGpioInterruptHandler,
+                     ctrl,
+                     NULL);
 
-	InterruptUmask(irq_num);
+    InterruptUmask(irq_num);
 
     return;
 }
 
+#if defined(FGPIO_VERSION_2) /* E2000 GPIO 0 ~ 5 */
 /* setup gpio pin interrupt */
 static void FGpioOpsSetupPinIRQ(FGpio *ctrl, FGpioPin *const pin, FGpioOpsPinConfig *config)
 {
@@ -90,16 +96,17 @@ static void FGpioOpsSetupPinIRQ(FGpio *ctrl, FGpioPin *const pin, FGpioOpsPinCon
     FGPIO_INFO("cpu_id is cpu_id %d, irq_num %d", cpu_id, irq_num);
     InterruptSetTargetCpus(irq_num, cpu_id);
 
-	/* setup interrupt */
-	InterruptSetPriority(irq_num, ctrl->config.irq_priority);
+    /* setup interrupt */
+    InterruptSetPriority(irq_num, ctrl->config.irq_priority);
 
-	/* register intr handler */
-	InterruptInstall(irq_num, config->irq_handler, config->irq_args, NULL);  
+    /* register intr handler */
+    InterruptInstall(irq_num, config->irq_handler, config->irq_args, NULL);
 
     InterruptUmask(irq_num);
 
     return;
 }
+#endif
 
 int FGpioOpsSetupPin(u32 pin_index, FGpioOpsPinConfig *config)
 {
@@ -112,14 +119,14 @@ int FGpioOpsSetupPin(u32 pin_index, FGpioOpsPinConfig *config)
     FGpioPin *pin_instance = &gpio[ctrl_id].pins[port_id][pin_id];
 
     if (ctrl_id >= FGPIO_NUM)
-	{
-		return FGPIO_OPS_INVALID_INPUT;
-	}
+    {
+        return FGPIO_OPS_INVALID_INPUT;
+    }
 
-	if (FALSE == gpio[ctrl_id].init_ok) /* init ctrl if needed */
-	{
-		FGpioConfig input_cfg = *FGpioLookupConfig(ctrl_id);
-	    memset(instance, 0, sizeof(*instance));
+    if (FALSE == gpio[ctrl_id].init_ok) /* init ctrl if needed */
+    {
+        FGpioConfig input_cfg = *FGpioLookupConfig(ctrl_id);
+        memset(instance, 0, sizeof(*instance));
 
         err = FGpioCfgInitialize(instance, &input_cfg);
         if (FGPIO_SUCCESS != err)
@@ -128,7 +135,7 @@ int FGpioOpsSetupPin(u32 pin_index, FGpioOpsPinConfig *config)
         }
 
         gpio[ctrl_id].init_ok = TRUE;
-	}
+    }
 
     FIOPadSetGpioMux(ctrl_id, pin_id); /* Demo board have not set mux for GPIO */
 
@@ -143,12 +150,12 @@ int FGpioOpsSetupPin(u32 pin_index, FGpioOpsPinConfig *config)
     gpio_pin_id.pin = pin_id;
     err = FGpioPinInitialize(instance, pin_instance, gpio_pin_id);
     if (FGPIO_SUCCESS != err)
-	{
-		FGPIO_ERROR("init pin %d-%d failed, err: 0x%x", 
-					port_id, pin_id, 
-					err);
-		return FGPIO_OPS_INIT_FAILED;
-	}
+    {
+        FGPIO_ERROR("init pin %d-%d failed, err: 0x%x",
+                    port_id, pin_id,
+                    err);
+        return FGPIO_OPS_INIT_FAILED;
+    }
 
     FGpioSetDirection(pin_instance, config->direction);
 
@@ -168,15 +175,16 @@ int FGpioOpsSetupPin(u32 pin_index, FGpioOpsPinConfig *config)
             FGpioOpsSetupCtrlIRQ(instance);
             FGPIO_DEBUG("GPIO-%d report irq by controller", ctrl_id);
         }
+#if defined(FGPIO_VERSION_2)
         else if (FGPIO_IRQ_BY_PIN == FGpioGetPinIrqSourceType(pin_of_ctrl))
         {
             FGpioOpsSetupPinIRQ(instance, pin_instance, config);
             FGPIO_DEBUG("GPIO-%d report irq by pin", ctrl_id);
         }
-
+#endif
         FGpioSetInterruptType(pin_instance, config->irq_type);
 
-        FGpioRegisterInterruptCB(pin_instance, config->irq_handler, 
+        FGpioRegisterInterruptCB(pin_instance, config->irq_handler,
                                  config->irq_args, TRUE); /* register intr callback */
     }
 
@@ -191,16 +199,16 @@ int FGpioOpsSetPinVal(u32 pin_index, u32 level)
     FGpio *instance = &gpio[ctrl_id].ctrl;
     FGpioPin *pin_instance = &gpio[ctrl_id].pins[port_id][pin_id];
 
-	if (FGPIO_OPS_LEVEL_HIGH == level)
-	{
-		(void)FGpioSetOutputValue(pin_instance, FGPIO_PIN_HIGH);
-	}
-	else
-	{
-		(void)FGpioSetOutputValue(pin_instance, FGPIO_PIN_LOW);
-	}
+    if (FGPIO_OPS_LEVEL_HIGH == level)
+    {
+        (void)FGpioSetOutputValue(pin_instance, FGPIO_PIN_HIGH);
+    }
+    else
+    {
+        (void)FGpioSetOutputValue(pin_instance, FGPIO_PIN_LOW);
+    }
 
-    return FGPIO_OPS_OK;    
+    return FGPIO_OPS_OK;
 }
 
 u32 FGpioOpsGetPinVal(u32 pin_index)

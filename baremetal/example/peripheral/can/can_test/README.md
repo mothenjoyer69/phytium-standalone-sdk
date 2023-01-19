@@ -132,7 +132,7 @@ $ can
 
 
 ### 2.4.2 初始化指定的can控制器
-默认是初始化can0，波特率为1000kbps
+默认是初始化can0，波特率为1000kbps，配置为正常模式
 ```
 $ can probe
 ```
@@ -157,6 +157,7 @@ can盒发送的报文
 ![can_recv_bus](./fig/can_recv_bus.png)
 
 开发板收到的报文
+
 ![can_recv](./fig/can_recv.png)
 
 ### 2.4.5 中断使能
@@ -174,6 +175,7 @@ $ can intrinit
 $ can auto
 ```
 初始化can0和can1，使能can接收中断，can0和can1分别进行收发
+
 ![can_auto](./fig/can_auto.png)
 
 ## 3. 如何解决问题

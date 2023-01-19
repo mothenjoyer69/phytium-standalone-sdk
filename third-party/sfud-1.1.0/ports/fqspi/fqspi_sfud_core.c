@@ -14,11 +14,12 @@
  * FilePath: fqspi_sfud_core.c
  * Date: 2022-02-10 14:53:44
  * LastEditTime: 2022-02-25 11:47:57
- * Description:  This files is for 
+ * Description:  This file is for providing sfud func based on qspi.
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  wangxiaodong 2022/3/15   first commit
  */
 
 #include "fparameters.h"
@@ -39,7 +40,7 @@ typedef struct
 } FqspiCore;
 
 static u32 device_select_mask ; /* 每一位用于指示那个设备被选择，如0x3 ,则 fqspi0 ，fqspi1 被选择 */
-FqspiCore fqspi[FQSPI_INSTANCE_NUM] = {0} ;
+FqspiCore fqspi[FQSPI_NUM] = {0} ;
 
 
 #ifdef SFUD_USING_QSPI
@@ -74,7 +75,7 @@ static sfud_err FQspiFastRead(const sfud_spi *spi, uint32_t addr, sfud_qspi_read
         read_flag = 1;
     }
     FQspiFlashReadData(qspi_p, addr, read_buf, read_size);
-    // result = FQspiFlashPortReadData(qspi_p, SFUD_CMD_READ_DATA, addr, read_buf, read_size);
+
     return result;
 }
 
@@ -102,7 +103,7 @@ static sfud_err FQspiFlashTransfer(const sfud_spi *spi, const u8 *write_buf,
                 FQspiFlashSpecialInstruction(qspi_p, command, read_buf, read_size);
                 if (SFUD_SUCCESS != ret)
                 {
-                    printf("failed read id, test result 0x%x\r\n", ret);
+                    SFUD_ERROR("Failed to read id, test result is 0x%x\r\n", ret);
                     return ret;
                 }
                 break;
@@ -115,7 +116,7 @@ static sfud_err FQspiFlashTransfer(const sfud_spi *spi, const u8 *write_buf,
                 FQspiFlashReadSfdp(qspi_p, addr, read_buf, read_size);
                 if (SFUD_SUCCESS != ret)
                 {
-                    printf("failed read sfdp, test result 0x%x\r\n", ret);
+                    SFUD_ERROR("Failed to read SFDP, test result is 0x%x\r\n", ret);
                     return ret;
                 }
                 break;
@@ -125,7 +126,7 @@ static sfud_err FQspiFlashTransfer(const sfud_spi *spi, const u8 *write_buf,
 
                 if (SFUD_SUCCESS != ret)
                 {
-                    printf("failed read sr1, test result 0x%x\r\n", ret);
+                    SFUD_ERROR("Failed to read sr1, test result is 0x%x\r\n", ret);
                     return ret;
                 }
 
@@ -192,8 +193,7 @@ static sfud_err FQspiWriteRead(const sfud_spi *spi, const uint8_t *write_buf,
                                 size_t read_size) {
     sfud_err result = SFUD_SUCCESS;
     uint8_t send_data, read_data;
-    // FQspiCtrl *qspi_p = (FQspiCtrl *)spi->user_data;
-    
+  
     if (write_size) 
     {
         SFUD_ASSERT(write_buf);
@@ -219,28 +219,28 @@ sfud_err FQspiProbe(sfud_flash *flash)
         {
             return SFUD_ERR_NOT_FOUND;
         }
-        FQspiConfig config_p= *FQspiLookupConfig(FQSPI_INSTANCE_0);
+        FQspiConfig config_p= *FQspiLookupConfig(FQSPI0_ID);
         
-        if (FQSPI_SUCCESS != FQspiCfgInitialize(&fqspi[FQSPI_INSTANCE_0].qspi, &config_p))
+        if (FQSPI_SUCCESS != FQspiCfgInitialize(&fqspi[FQSPI0_ID].qspi, &config_p))
         {
-            SFUD_ERROR("init qspi failed");
+            SFUD_ERROR("qspi failed to initialize");
             result = SFUD_ERR_INIT_FAILED;
             return result;
         }
         /* detect connected flash infomation */
-        if (FQSPI_SUCCESS != FQspiFlashDetect(&fqspi[FQSPI_INSTANCE_0].qspi))
+        if (FQSPI_SUCCESS != FQspiFlashDetect(&fqspi[FQSPI0_ID].qspi))
         {
-            SFUD_ERROR("qspi flash detect failed");
+            SFUD_ERROR("qspi flash detection failed");
             result = SFUD_ERR_INIT_FAILED;
             return result;
         } 
         else
         {
-            SFUD_INFO("qspi flash detect successed");
+            SFUD_INFO("qspi flash detection was successful");
         }
         
         flash->spi.wr = FQspiWriteRead;
-        flash->spi.user_data = &fqspi[FQSPI_INSTANCE_0].qspi;
+        flash->spi.user_data = &fqspi[FQSPI0_ID].qspi;
         /* adout 60 seconds timeout */
         flash->retry.times = 60 * 10000;
 

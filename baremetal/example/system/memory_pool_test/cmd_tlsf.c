@@ -1,26 +1,26 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: cmd_tlsf.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-17 17:56:58
- * Description:  This files is for memory pool test shell command
- * 
- * Modify History: 
+ * Description:  This file is for memory pool test shell command
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 1.0  zhugengyu   2022-1-17    init commit
- * 1.1  zhugengyu   2022-2-28    support memroy tag trace
+ * 1.0  zhugengyu   2022/1/17    init commit
+ * 1.1  zhugengyu   2022/2/28    support memroy tag trace
  */
 
 
@@ -42,8 +42,8 @@ typedef struct
 
 static void MemoryPoolCmdUsage(void)
 {
-	printf("usage:\r\n");
-	printf("    memorypool test <test_times> <buf_size>\r\n");
+    printf("Usage:\r\n");
+    printf("    memorypool test <test_times> <buf_size>\r\n");
     printf("        -- test memory pool\r\n");
 }
 
@@ -64,8 +64,8 @@ static u8 tlsf_buf[5000] __attribute__((aligned(4))) = {0};
 
 static boolean MemoryPoolIsAligned(void *addr, u32 alignment)
 {
-    printf("%p %s by %d\r\n", addr, 
-           ((uintptr)addr % alignment == 0) ? "is aligned" : "is not aligned", 
+    printf("%p %s by %d\r\n", addr,
+           ((uintptr)addr % alignment == 0) ? "is aligned" : "is not aligned",
            alignment);
 }
 
@@ -75,8 +75,8 @@ int MemoryPoolTest()
     u32 loop;
     int ret = 0;
     Dummy *dummy;
-    u8 * dummy2;
-    u64* dummy3;
+    u8 *dummy2;
+    u64 *dummy3;
     FMemp memp;
     u8 *dummy4;
     u16 *dummy5;
@@ -90,7 +90,7 @@ int MemoryPoolTest()
     result = FMempInit(&memp, &tlsf_buf[0], &tlsf_buf[0] + sizeof(tlsf_buf));
     if (FMEMP_SUCCESS != result)
     {
-        printf("init failed: 0x%x\r\n", result);
+        printf("Init failed: 0x%x\r\n", result);
         return -1;
     }
 
@@ -101,13 +101,13 @@ int MemoryPoolTest()
     dummy = FMEMP_MALLOC_ALIGN(&memp, sizeof(Dummy), 4);
     if (NULL == dummy)
     {
-        printf("allocate failed (align by %d)\r\n", alignment);
+        printf("Allocate failed (align by %d)\r\n", alignment);
         return -1;
     }
     else
     {
         dummy->key = 17;
-        printf("allocate: %p (align by %d)\r\n", dummy, alignment);
+        printf("Allocate: %p (align by %d)\r\n", dummy, alignment);
         MemoryPoolIsAligned(dummy, alignment);
     }
 
@@ -117,13 +117,13 @@ int MemoryPoolTest()
     dummy2 = FMEMP_MALLOC_ALIGN(&memp, 8, alignment);
     if (NULL == dummy2)
     {
-        printf("allocate failed (align by %d)\r\n", alignment);
+        printf("Allocate failed (align by %d)\r\n", alignment);
         return -1;
     }
     else
     {
         dummy2[3] = 220;
-        printf("allocate: %p (align by %d)\r\n", dummy2, alignment);
+        printf("Allocate: %p (align by %d)\r\n", dummy2, alignment);
         MemoryPoolIsAligned(dummy2, alignment);
     }
 
@@ -131,13 +131,13 @@ int MemoryPoolTest()
     dummy3 = FMEMP_MALLOC_ALIGN(&memp, sizeof(u64) * 5, alignment);
     if (NULL == dummy3)
     {
-        printf("allocate failed (align by %d)\r\n", alignment);
+        printf("Allocate failed (align by %d)\r\n", alignment);
         return -1;
     }
     else
     {
         dummy3[2] = 2021;
-        printf("allocate: %p (align by %d)\r\n", dummy3, alignment);
+        printf("Allocate: %p (align by %d)\r\n", dummy3, alignment);
         MemoryPoolIsAligned(dummy3, alignment);
     }
 
@@ -146,13 +146,13 @@ int MemoryPoolTest()
     dummy4 = FMEMP_MALLOC_ALIGN(&memp, sizeof(u8) * 7, alignment);
     if (NULL == dummy4)
     {
-        printf("allocate failed (align by %d)\r\n", alignment);
+        printf("Allocate failed (align by %d)\r\n", alignment);
         return -1;
     }
     else
     {
         dummy4[4] = 45;
-        printf("allocate: %p (align by %d)\r\n", dummy4, alignment);
+        printf("Allocate: %p (align by %d)\r\n", dummy4, alignment);
         MemoryPoolIsAligned(dummy4, alignment);
     }
 
@@ -160,21 +160,21 @@ int MemoryPoolTest()
     dummy4 =  FMEMP_REALLOC(&memp, dummy4, sizeof(u8) * 8);
     if (NULL == dummy4)
     {
-        printf("reallocate failed\r\n");
+        printf("Reallocate failed\r\n");
         return -1;
-    } 
+    }
 
     /* allocate zero array */
     dummy5 = FMEMP_CALLOC(&memp, 4, sizeof(u16));
     if (NULL == dummy5)
     {
-        printf("allocate failed (align by %d)\r\n", alignment);
+        printf("Allocate failed (align by %d)\r\n", alignment);
         return -1;
     }
     else
     {
         printf("-- %d %d %d %d\r\n", dummy5[0], dummy5[1], dummy5[2], dummy5[3]);
-        printf("allocate: %p (align by %d)\r\n", dummy5, alignment);
+        printf("Allocate: %p (align by %d)\r\n", dummy5, alignment);
     }
 
     FMemListAll(&memp);
@@ -198,16 +198,16 @@ err_ret:
 static int MemoryPoolCmdEntry(int argc, char *argv[])
 {
     int ret = 0;
-    
+
     if (argc < 2)
     {
-		MemoryPoolCmdUsage();
+        MemoryPoolCmdUsage();
         return -1;
-	}
+    }
 
-    if(!strcmp(argv[1], "test"))
+    if (!strcmp(argv[1], "test"))
     {
-        printf("start memory pool test \r\n");
+        printf("Memory pool test start! \r\n");
         ret = MemoryPoolTest();
     }
 

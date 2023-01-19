@@ -14,11 +14,12 @@
  * FilePath: spiffs_port.h
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 08:24:52
- * Description:  This files is for 
+ * Description:  This file is for giving tolal spiffs init api.
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  zhugengyu   2022/4/15    first commit, support Spiffs
  */
 
 #ifndef  SPIFFS_PORT_H

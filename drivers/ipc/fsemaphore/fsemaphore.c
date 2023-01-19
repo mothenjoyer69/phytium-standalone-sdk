@@ -1,25 +1,25 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: fsemaphore.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 08:25:29
- * Description:  This files is for semaphore user api implmentation
- * 
- * Modify History: 
+ * Description:  This file is for semaphore user api implmentation
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 1.0   zhugengyu  2022/5/23    init commit 
+ * 1.0   zhugengyu  2022/5/23    init commit
  */
 
 
@@ -62,21 +62,25 @@ FError FSemaCfgInitialize(FSema *const instance, const FSemaConfig *input_config
 {
     FASSERT(instance && input_config);
     uintptr base_addr = input_config->base_addr;
-    FASSERT_MSG((0 != base_addr), "invalid base addr");
+    FASSERT_MSG((0 != base_addr), "invalid base addr.");
     FError ret = FSEMA_SUCCESS;
 
     if (FT_COMPONENT_IS_READY == instance->is_ready)
     {
-        FSEMA_WARN("device is already initialized!!!");
+        FSEMA_WARN("Device is already initialized!!!");
     }
 
     if (&instance->config != input_config)
+    {
         instance->config = *input_config;
+    }
 
     FSemaHwResetAll(base_addr); /* 重置所有的锁 */
 
     if (FSEMA_SUCCESS == ret)
+    {
         instance->is_ready = FT_COMPONENT_IS_READY;
+    }
 
     return ret;
 }
@@ -124,26 +128,26 @@ FError FSemaCreateLocker(FSema *const instance, FSemaLocker *const locker)
 {
     FASSERT(instance && locker);
     u32 locker_idx;
-    
+
     if (FT_COMPONENT_IS_READY != instance->is_ready)
     {
-        FSEMA_ERROR("device@%p not yet inited !!!", instance->config.base_addr);
+        FSEMA_ERROR("Device@%p is not yet inited !!!", instance->config.base_addr);
         return FSEMA_ERR_NOT_INIT;
     }
-    
+
     for (locker_idx = 0; locker_idx < FSEMA_NUM_OF_LOCKER; locker_idx++)
     {
         /* 分配一把未创建的锁 */
         if (NULL == instance->locker[locker_idx])
         {
-            FSEMA_INFO("allocate locker %d", locker_idx);
+            FSEMA_INFO("Allocate locker %d.", locker_idx);
             break;
         }
     }
 
     if (locker_idx >= FSEMA_NUM_OF_LOCKER)
     {
-        FSEMA_ERROR("no locker available !!!");
+        FSEMA_ERROR("No locker available !!!");
         return FSEMA_ERR_NO_AVAILABLE_LOCKER; /* 所有的锁都已经分配创建 */
     }
 
@@ -176,7 +180,7 @@ FError FSemaTryLock(FSemaLocker *const locker, u32 owner, u32 try_times, FSemaRe
 
     if (FT_COMPONENT_IS_READY != instance->is_ready)
     {
-        FSEMA_ERROR("device@%p not yet inited !!!", instance->config.base_addr);
+        FSEMA_ERROR("Device@%p is not yet inited !!!", instance->config.base_addr);
         return FSEMA_ERR_NOT_INIT;
     }
 
@@ -185,10 +189,14 @@ FError FSemaTryLock(FSemaLocker *const locker, u32 owner, u32 try_times, FSemaRe
         /* 尝试获取锁 */
         lock_success = FSemaTryLockOnce(base_addr, locker->index);
         if (TRUE == lock_success)
+        {
             break;
+        }
 
         if (relax_handler)
+        {
             relax_handler(instance);
+        }
 
         try_times--;
     }
@@ -196,12 +204,12 @@ FError FSemaTryLock(FSemaLocker *const locker, u32 owner, u32 try_times, FSemaRe
     if (FALSE == lock_success)
     {
         ret = FSEMA_ERR_LOCK_TIMEOUT;
-        FSEMA_ERROR("locker-%d has been taken by owner 0x%x", locker->index, locker->owner);
+        FSEMA_ERROR("locker-%d has been taken by owner 0x%x.", locker->index, locker->owner);
     }
     else
     {
         locker->owner = owner; /* 记录当前locker的owner */
-        FSEMA_INFO("locker-%d taken success by owner 0x%x", locker->index, owner);
+        FSEMA_INFO("locker-%d  is taken successfully by owner 0x%x.", locker->index, owner);
     }
 
     return ret;
@@ -224,21 +232,21 @@ FError FSemaUnlock(FSemaLocker *const locker, u32 owner)
 
     if (FT_COMPONENT_IS_READY != instance->is_ready)
     {
-        FSEMA_ERROR("device@%p not yet inited !!!", instance->config.base_addr);
+        FSEMA_ERROR("Device@%p is not yet inited !!!", instance->config.base_addr);
         return FSEMA_ERR_NOT_INIT;
     }
 
     if (locker->owner != owner)
     {
-        FSEMA_ERROR("locker is owned by 0x%x, 0x%x has no premission to unlock it !!!", 
+        FSEMA_ERROR("locker is owned by 0x%x, 0x%x has no premission to unlock it !!!",
                     locker->owner, owner);
         return FSEMA_ERR_NO_PERMISSION;
     }
 
     if (FALSE == FSemaHwGetStatus(base_addr, locker->index))
     {
-        FSEMA_INFO("locker-%d is not in locked status 0x%x!!!", 
-                    locker->index, FSemaReadReg(base_addr, FSEMA_STATE_REG_OFFSET));
+        FSEMA_INFO("locker-%d is not in locked status 0x%x!!!",
+                   locker->index, FSemaReadReg(base_addr, FSEMA_STATE_REG_OFFSET));
         return ret;
     }
 
@@ -263,7 +271,7 @@ FError FSemaUnlockAll(FSema *const instance)
 
     if (FT_COMPONENT_IS_READY != instance->is_ready)
     {
-        FSEMA_ERROR("device@%p not yet inited !!!", instance->config.base_addr);
+        FSEMA_ERROR("Device@%p is not yet inited !!!", instance->config.base_addr);
         return FSEMA_ERR_NOT_INIT;
     }
 
@@ -295,18 +303,18 @@ FError FSemaDeleteLocker(FSemaLocker *const locker)
 
     if (FT_COMPONENT_IS_READY != instance->is_ready)
     {
-        FSEMA_ERROR("device@%p not yet inited !!!", instance->config.base_addr);
+        FSEMA_ERROR("Device@%p is not yet inited !!!", instance->config.base_addr);
         return FSEMA_ERR_NOT_INIT;
     }
 
     if (TRUE == FSemaHwGetStatus(base_addr, locker_idx))
     {
-        FSEMA_WARN("caution, locker-%d has been taken by 0x%x !!!", 
-                    locker_idx, locker->owner);
+        FSEMA_WARN("Caution, locker-%d has been taken by 0x%x !!!",
+                   locker_idx, locker->owner);
     }
 
-    FASSERT_MSG((instance->locker[locker_idx] == locker), "invalid locker index %d", locker_idx);
-    
+    FASSERT_MSG((instance->locker[locker_idx] == locker), "invalid locker index %d.", locker_idx);
+
     FSemaWriteReg(base_addr, FSEMA_RLOCK_X_REG_OFFSET(locker->index), FSEMA_RLOCK_X_UNLOCK); /* 写0解锁信号量 */
 
     instance->locker[locker_idx] = NULL;
@@ -329,7 +337,7 @@ boolean FSemaIsLocked(FSemaLocker *locker)
 
     if (FT_COMPONENT_IS_READY != instance->is_ready)
     {
-        FSEMA_ERROR("device@%p not yet inited !!!", instance->config.base_addr);
+        FSEMA_ERROR("Device@%p is not yet inited !!!", instance->config.base_addr);
         return FSEMA_ERR_NOT_INIT;
     }
 

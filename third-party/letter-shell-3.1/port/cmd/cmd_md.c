@@ -14,11 +14,12 @@
  * FilePath: cmd_md.c
  * Date: 2022-02-10 14:53:43
  * LastEditTime: 2022-02-25 11:47:34
- * Description:  This files is for 
+ * Description:  This files is for md command implmentation
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu  2021/9/6    init commit
  */
 
 #include <stdio.h>

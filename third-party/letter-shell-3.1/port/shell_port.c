@@ -14,11 +14,13 @@
  * FilePath: shell_port.c
  * Date: 2022-02-10 14:53:43
  * LastEditTime: 2022-02-25 11:47:29
- * Description:  This files is for 
+ * Description:  This files is for letter shell port
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu  2021/9/6    init commit
+ * 1.1   huanghe    2022/1/8    support shell interrupt
  */
 
 
@@ -40,6 +42,7 @@ extern void LSUserShellWrite(char data);
 extern signed char LSUserShellRead(char *data);
 extern void LSSerialConfig();
 extern void LSSerialWaitLoop();
+extern void LSSerialBNoWaitLoop();
 
 /**
  * @brief 用户shell初始化
@@ -54,9 +57,25 @@ void LSUserShellLoop(void)
 
     shell_object.write = LSUserShellWrite;
     shell_object.read = LSUserShellRead;
-    shellInit(&shell_object, shell_buffer, 4096);
+    shellInit(&shell_object, shell_buffer, sizeof(shell_buffer));
 
     LSSerialWaitLoop();
+}
+
+void LSUserShellInit(void)
+{
+    u32 reg_val;
+
+    LSSerialConfig();
+
+    shell_object.write = LSUserShellWrite;
+    shell_object.read = LSUserShellRead;
+    shellInit(&shell_object, shell_buffer, sizeof(shell_buffer));
+}
+
+void LSuserShellNoWaitLoop(void)
+{
+     LSSerialBNoWaitLoop();
 }
 
 /**
@@ -77,7 +96,7 @@ int LSUserGetLastRet(void)
  */
 void LSUserExec(const char *cmd)
 {
-    LSUserPrintf("exec: '%s'==========\r\n", cmd);
+    LSUserPrintf("Exec: '%s'==========\r\n", cmd);
     shellRun(&shell_object, cmd);
     LSUserPrintf("================\r\n");
     return;

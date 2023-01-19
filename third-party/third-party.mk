@@ -1,57 +1,10 @@
 THIRDP_CUR_DIR := $(STANDALONE_DIR)/third-party
 
-ifdef CONFIG_USE_LWIP
+# lwip
+include $(THIRDP_CUR_DIR)/lwip-2.1.2/lwip.mk
 
-$(shell export PATH=$(THIRDP_CUR_DIR)/lwip-2.1.2:$PATH)
 
-# src code of lwip
-SRC_DIR +=  $(THIRDP_CUR_DIR)/lwip-2.1.2/api \
-			$(THIRDP_CUR_DIR)/lwip-2.1.2/core \
-			$(THIRDP_CUR_DIR)/lwip-2.1.2/core/ipv4 \
-			$(THIRDP_CUR_DIR)/lwip-2.1.2/core/ipv6 \
-			$(THIRDP_CUR_DIR)/lwip-2.1.2/netif
-
-INC_DIR += 	$(THIRDP_CUR_DIR)/lwip-2.1.2/include \
-		    $(THIRDP_CUR_DIR)/lwip-2.1.2/include/compat \
-			$(THIRDP_CUR_DIR)/lwip-2.1.2/include/lwip \
-			$(THIRDP_CUR_DIR)/lwip-2.1.2/include/lwip/apps \
-			$(THIRDP_CUR_DIR)/lwip-2.1.2/include/lwip/priv \
-			$(THIRDP_CUR_DIR)/lwip-2.1.2/include/lwip/prot \
-			$(THIRDP_CUR_DIR)/lwip-2.1.2/include/netif
-
-	ifdef CONFIG_LWIP_FGMAC # src code of ports
-		INC_DIR +=  $(THIRDP_CUR_DIR)/lwip-2.1.2/ports/fgmac \
-					$(THIRDP_CUR_DIR)/lwip-2.1.2/ports/fgmac/arch \
-					$(THIRDP_CUR_DIR)/lwip-2.1.2/ports
-
-		SRC_DIR +=  $(THIRDP_CUR_DIR)/lwip-2.1.2/ports/fgmac \
-					$(THIRDP_CUR_DIR)/lwip-2.1.2/ports/fgmac/arch \
-					$(THIRDP_CUR_DIR)/lwip-2.1.2/ports
-	endif #CONFIG_LWIP_FGMAC
-
-	ifdef CONFIG_LWIP_FXMAC
-		INC_DIR +=  $(THIRDP_CUR_DIR)/lwip-2.1.2/ports/fxmac \
-					$(THIRDP_CUR_DIR)/lwip-2.1.2/ports/fxmac/arch \
-					$(THIRDP_CUR_DIR)/lwip-2.1.2/ports
-
-		SRC_DIR +=  $(THIRDP_CUR_DIR)/lwip-2.1.2/ports/fxmac \
-					$(THIRDP_CUR_DIR)/lwip-2.1.2/ports/fxmac/arch \
-					$(THIRDP_CUR_DIR)/lwip-2.1.2/ports
-
-	endif
-	
-	ifdef CONFIG_USE_LWIP_APP_TFTP # src code of tftp app
-		SRC_DIR += $(THIRDP_CUR_DIR)/lwip-2.1.2/apps/tftp
-		INC_DIR += $(THIRDP_CUR_DIR)/lwip-2.1.2/apps/tftp 
-	endif #CONFIG_USE_LWIP_APP_TFTP
-
-	ifdef CONFIG_USE_LWIP_APP_PING # src code of ping app
-		SRC_DIR += $(THIRDP_CUR_DIR)/lwip-2.1.2/apps/ping
-		INC_DIR += $(THIRDP_CUR_DIR)/lwip-2.1.2/apps/ping
-	endif #CONFIG_USE_LWIP_APP_TFTP
-
-endif #CONFIG_USE_LWIP
-
+include $(THIRDP_CUR_DIR)/lvgl-8.3/lvgl.mk
 
 ifdef CONFIG_USE_LETTER_SHELL
 # src files
@@ -99,21 +52,7 @@ ifdef CONFIG_USE_SDMMC_CMD
 
 $(shell export PATH=$(THIRDP_CUR_DIR)/sdmmc:$PATH)
 
-	INC_DIR +=  $(THIRDP_CUR_DIR)/sdmmc \
-				$(THIRDP_CUR_DIR)/sdmmc/include \
-				$(THIRDP_CUR_DIR)/sdmmc/ports
-	SRC_DIR +=  $(THIRDP_CUR_DIR)/sdmmc \
-				$(THIRDP_CUR_DIR)/sdmmc/ports
-
-	ifdef CONFIG_SDMMC_CMD_FSDMMC
-		INC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/fsdmmc
-		SRC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/fsdmmc
-	endif #CONFIG_SDMMC_CMD_FSDMMC
-
-	ifdef CONFIG_SDMMC_CMD_FSDIO
-		INC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/fsdio
-		SRC_DIR += $(THIRDP_CUR_DIR)/sdmmc/ports/fsdio
-	endif
+include $(THIRDP_CUR_DIR)/sdmmc/sdmmc.mk
 endif #CONFIG_USE_SDMMC_CMD
 
 ifdef CONFIG_USE_BACKTRACE
@@ -175,6 +114,10 @@ ifdef CONFIG_USE_FATFS
 		SRC_DIR += $(THIRDP_CUR_DIR)/fatfs-0.1.3/port/fusb
 	endif
 endif #CONFIG_USE_FATFS
+
+ifdef CONFIG_USE_FATFS_0_1_4
+include $(THIRDP_CUR_DIR)/fatfs-0.1.4/fatfs.mk
+endif #CONFIG_USE_FATFS_0_1_4
 
 ifdef CONFIG_USE_TLSF
 	INC_DIR += $(THIRDP_CUR_DIR)/tlsf-3.1.0
@@ -250,3 +193,32 @@ ifdef CONFIG_LITTLE_FS_DRY_RUN
 endif #CONFIG_LITTLE_FS_DRY_RUN
 
 endif #CONFIG_USE_LITTLE_FS
+
+ifdef CONFIG_USE_FREEMODBUS
+	INC_DIR += $(THIRDP_CUR_DIR)/freemodbus-v1.6/include \
+			   $(THIRDP_CUR_DIR)/freemodbus-v1.6/port
+
+	ifdef CONFIG_USE_MODBUS_ASCII
+		INC_DIR += $(THIRDP_CUR_DIR)/freemodbus-v1.6/ascii 
+	endif
+	ifdef CONFIG_USE_MODBUS_RTU
+		INC_DIR += $(THIRDP_CUR_DIR)/freemodbus-v1.6/rtu
+	endif
+	ifdef CONFIG_USE_MODBUS_TCP
+		INC_DIR += $(THIRDP_CUR_DIR)/freemodbus-v1.6/tcp 
+	endif
+
+	SRC_DIR +=  $(THIRDP_CUR_DIR)/freemodbus-v1.6 \
+			    $(THIRDP_CUR_DIR)/freemodbus-v1.6/functions \
+				$(THIRDP_CUR_DIR)/freemodbus-v1.6/port
+
+	ifdef CONFIG_USE_MODBUS_ASCII
+		SRC_DIR += $(THIRDP_CUR_DIR)/freemodbus-v1.6/ascii 
+	endif
+	ifdef CONFIG_USE_MODBUS_RTU
+		SRC_DIR += $(THIRDP_CUR_DIR)/freemodbus-v1.6/rtu
+	endif
+	ifdef CONFIG_USE_MODBUS_TCP
+		SRC_DIR += $(THIRDP_CUR_DIR)/freemodbus-v1.6/tcp 
+	endif
+endif

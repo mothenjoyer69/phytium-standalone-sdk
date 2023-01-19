@@ -1,39 +1,43 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: fnand_hw.h
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 08:56:40
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This file contains macros that can be used to access the device.
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe    2022/05/10    first release
  */
 
 
-#ifndef DRIVERS_NAND_FNAND_HW_H
-#define DRIVERS_NAND_FNAND_HW_H
+#ifndef FNAND_HW_H
+#define FNAND_HW_H
+
+
+#include "fkernel.h"
+#include "ftypes.h"
+#include "fio.h"
+#include "fkernel.h"
+
 
 #ifdef __cplusplus
 extern "C"
 {
 #endif
 
-#include "fkernel.h"
-#include "ftypes.h"
-#include "fio.h"
-#include "fkernel.h"
 
 #define FNAND_CTRL0_OFFSET 0x00000000U
 #define FNAND_CTRL1_OFFSET 0x00000004U
@@ -219,7 +223,7 @@ extern "C"
 #define FNAND_STATE_RB_OFFSET BIT(15)           /* RB_N接口的状态 */
 #define FNAND_STATE_ECC_BUSY_OFFSET BIT(16)
 #define FNAND_STATE_ECC_FINISH_OFFSET BIT(17)
-#define FNAND_STATE_ECC_RIGHT_OFFSET BIT(18)    
+#define FNAND_STATE_ECC_RIGHT_OFFSET BIT(18)
 #define FNAND_STATE_ECC_ERR_OFFSET BIT(19)      /* ECC 校验有错 */
 #define FNAND_STATE_ECC_ERROVER_OFFSET BIT(20) /* 错误超过可校验范围  */
 #define FNAND_STATE_AXI_DSP_ERR_OFFSET BIT(21) /* 描述符错误 */

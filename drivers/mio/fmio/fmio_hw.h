@@ -1,39 +1,39 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: fmio_hw.h
  * Date: 2022-06-20 21:05:34
  * LastEditTime: 2022-06-20 21:05:34
- * Description:  This file is for mio
- * 
- * Modify History: 
+ * Description:  This file is for mio hardware define
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 0.1.0  liushengming  2022.06.20  init
+ * 0.1.0  liushengming  2022/06/20  init
  */
-#ifndef DRIVERS_MIO_FMIO_HW_H
-#define DRIVERS_MIO_FMIO_HW_H
-
-#ifdef __cplusplus
-extern "C"
-{
-#endif
+#ifndef FMIO_HW_H
+#define FMIO_HW_H
 
 #include "fparameters.h"
 #include "fio.h"
 #include "fkernel.h"
 #include "fdebug.h"
 #include "ferror_code.h"
+
+#ifdef __cplusplus
+extern "C"
+{
+#endif
 
 
 /************************** Constant Definitions *****************************/
@@ -43,7 +43,7 @@ extern "C"
  * Register offsets from the base address of MIO device.
  *
  */
-#define FMIO_BASE_SET_ADDR(x) FMIO_BASE_ADDR(x)+0x1000 
+#define FMIO_BASE_SET_ADDR(x) FMIO_BASE_ADDR(x)+0x1000
 
 #define FMIO_FUNC_OFFSET 0x00
 #define FMIO_SEL_STATE_OFFSET  0x04
@@ -90,7 +90,7 @@ enum
  * @param {uintptr} addr
  * @param {u32} val
  */
-static inline void FMioWriteFunc(uintptr addr,u32 val)
+static inline void FMioWriteFunc(uintptr addr, u32 val)
 {
     FMIO_WRITE_REG32(addr, FMIO_FUNC_OFFSET, val);
 }

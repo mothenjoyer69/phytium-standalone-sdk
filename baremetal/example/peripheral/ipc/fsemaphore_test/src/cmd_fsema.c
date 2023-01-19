@@ -1,25 +1,25 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: cmd_fsema.c
  * Date: 2022-05-16 14:20:45
  * LastEditTime: 2022-05-16 14:20:45
  * Description:  This files is for semaphore cmd
- * 
- * Modify History: 
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 1.0   zhugengyu  2022/5/23    init commit 
+ * 1.0   zhugengyu  2022/5/23    init commit
  */
 /***************************** Include Files *********************************/
 #include <string.h>
@@ -77,7 +77,7 @@ static boolean init_ok = FALSE;
 /*****************************************************************************/
 static void FSemaCmdUsage()
 {
-    printf("usage:\r\n");
+    printf("Usage:\r\n");
     printf("    sema init <id>\r\n");
     printf("        -- init semaphore 'id'\r\n");
     printf("    sema run <id>\r\n");
@@ -91,9 +91,9 @@ static void FSemaCmdUsage()
     printf("    sema delete-locker <locker-name>\r\n");
     printf("        -- remove the locker whoever the owner is\r\n");
     printf("    sema dump\r\n");
-    printf("        -- dump all locker info \r\n");   
+    printf("        -- dump all locker info \r\n");
     printf("    sema reset\r\n");
-    printf("        -- reset all locker \r\n");    
+    printf("        -- reset all locker \r\n");
     printf("    sema deinit\r\n");
     printf("        -- deinit semaphore\r\n");
 }
@@ -122,7 +122,7 @@ static int FSemaOpsInit(u32 instance_id)
     err = FSemaCfgInitialize(&sema, &sema_cfg);
     if (FSEMA_SUCCESS != err)
     {
-        FSEMA_ERROR("init failed !!! 0x%x", err);
+        FSEMA_ERROR("Init failed !!! 0x%x", err);
         return FSEMA_OPS_INIT_FAILED;
     }
 
@@ -141,7 +141,7 @@ static FSemaLocker *FSemaOpsFindLocker(const char *locker_name)
     u32 loop;
     FSemaLocker *locker = NULL;
 
-    FSEMA_INFO("serach for locker-%s", locker_name);
+    FSEMA_INFO("Serach for locker-%s", locker_name);
     for (loop = 0; loop < FSEMA_NUM_OF_LOCKER; loop++)
     {
         if ((NULL != sema.locker[loop]) && (NULL != sema.locker[loop]->name))
@@ -173,18 +173,20 @@ static int FSemaOpsDumpAllLockers(void)
         return FSEMA_OPS_NOT_YET_INIT;
     }
 
-    printf("list all lockers in use-------\r\n");
+    printf("List all lockers in use-------\r\n");
     for (loop = 0; loop < FSEMA_NUM_OF_LOCKER; loop++)
     {
         if (NULL == sema.locker[loop])
+        {
             continue;
+        }
 
         locker_in_use++;
-        printf("    locker-%d[%s], is-locked:%s, owner-%d\r\n", 
-                    sema.locker[loop]->index, 
-                    (NULL != sema.locker[loop]->name) ? sema.locker[loop]->name : "unkown",
-                    FSemaIsLocked(sema.locker[loop]) ? "TRUE" : "FALSE",
-                    sema.locker[loop]->owner);
+        printf("    locker-%d[%s], is-locked:%s, owner-%d\r\n",
+               sema.locker[loop]->index,
+               (NULL != sema.locker[loop]->name) ? sema.locker[loop]->name : "unkown",
+               FSemaIsLocked(sema.locker[loop]) ? "TRUE" : "FALSE",
+               sema.locker[loop]->owner);
     }
     printf("totally %d lockers in use\r\n", locker_in_use);
 
@@ -200,7 +202,9 @@ static int FSemaOpsDumpAllLockers(void)
 static int FSemaOpsCreateLocker(const char *locker_name)
 {
     if (FALSE == init_ok)
+    {
         return FSEMA_OPS_NOT_YET_INIT;
+    }
 
     FError err = FSEMA_SUCCESS;
     FSemaLocker *locker = malloc(sizeof(FSemaLocker));
@@ -219,7 +223,7 @@ static int FSemaOpsCreateLocker(const char *locker_name)
     err = FSemaCreateLocker(&sema, locker);
     if (FSEMA_SUCCESS != err)
     {
-        FSEMA_ERROR("create locker failed !!! 0x%x", err);
+        FSEMA_ERROR("Create locker failed !!! 0x%x", err);
         free(locker);
         return FSEMA_OPS_CREATE_LOCKER_FAILED;
     }
@@ -229,7 +233,7 @@ static int FSemaOpsCreateLocker(const char *locker_name)
     fsize_t name_len = min(strlen(locker_name), (fsize_t)(FSEMA_LOCKER_NAME_LEN - 1));
     memcpy(locker->name, locker_name, name_len);
     locker->name[name_len] = '\0';
-    printf("create locker-%s success !!! \r\n", locker->name);
+    printf("Create locker-%s success !!! \r\n", locker->name);
 
     return FSEMA_OPS_OK;
 }
@@ -249,23 +253,27 @@ static void FSemaOpsRelax(FSema *const instance)
 static int FSemaOpsTakeLocker(const char *locker_name, u32 owner)
 {
     if (FALSE == init_ok)
+    {
         return FSEMA_OPS_NOT_YET_INIT;
+    }
 
     FError err = FSEMA_SUCCESS;
     FSemaLocker *locker = FSemaOpsFindLocker(locker_name);
 
     if (NULL == locker)
+    {
         return FSEMA_OPS_LOCKER_NO_FOUND;
+    }
 
     err = FSemaTryLock(locker, owner, 10, FSemaOpsRelax);
     if (FSEMA_SUCCESS != err)
     {
-        printf("take locker failed !!! 0x%x\r\n", err);
+        printf("Take locker failed !!! 0x%x\r\n", err);
         return FSEMA_OPS_TAKE_LOCKER_FAILED;
     }
     else
     {
-        printf("take locker success !!!\r\n");
+        printf("Take locker success !!!\r\n");
     }
 
     return FSEMA_OPS_OK;
@@ -281,18 +289,22 @@ static int FSemaOpsTakeLocker(const char *locker_name, u32 owner)
 static int FSemaOpsGiveLocker(const char *locker_name, u32 owner)
 {
     if (FALSE == init_ok)
+    {
         return FSEMA_OPS_NOT_YET_INIT;
+    }
 
     FError err = FSEMA_SUCCESS;
     FSemaLocker *locker = FSemaOpsFindLocker(locker_name);
 
     if (NULL == locker)
+    {
         return FSEMA_OPS_LOCKER_NO_FOUND;
+    }
 
     err = FSemaUnlock(locker, owner);
     if (FSEMA_SUCCESS != err)
     {
-        FSEMA_ERROR("give locker failed !!! 0x%x", err);
+        FSEMA_ERROR("Give locker failed !!! 0x%x", err);
         return FSEMA_OPS_GIVE_LOCKER_FAILED;
     }
 
@@ -308,18 +320,22 @@ static int FSemaOpsGiveLocker(const char *locker_name, u32 owner)
 static int FSemaOpsDeleteLocker(const char *locker_name)
 {
     if (FALSE == init_ok)
+    {
         return FSEMA_OPS_NOT_YET_INIT;
+    }
 
     FError err = FSEMA_SUCCESS;
     FSemaLocker *locker = FSemaOpsFindLocker(locker_name);
 
     if (NULL == locker)
+    {
         return FSEMA_OPS_LOCKER_NO_FOUND;
+    }
 
     err = FSemaDeleteLocker(locker);
     if (FSEMA_SUCCESS != err)
     {
-        FSEMA_ERROR("delete locker failed !!! 0x%x", err);
+        FSEMA_ERROR("Delete locker failed !!! 0x%x", err);
         return FSEMA_OPS_DELETE_LOCKER_FAILED;
     }
 
@@ -337,12 +353,14 @@ static int FSemaOpsUnlockAll(void)
     u32 loop;
     FError err = FSEMA_SUCCESS;
     if (FALSE == init_ok)
+    {
         return FSEMA_OPS_NOT_YET_INIT;
+    }
 
     err = FSemaUnlockAll(&sema);
     if (FSEMA_SUCCESS != err)
     {
-        FSEMA_ERROR("reset all locker failed !!! 0x%x", err);
+        FSEMA_ERROR("Reset all locker failed !!! 0x%x", err);
         return FSEMA_OPS_RESET_ALL_LOCKER_FAILED;
     }
 
@@ -367,7 +385,9 @@ static int FSemaOpsDeinit(void)
 {
     int ret = FSEMA_OPS_OK;
     if (FALSE == init_ok)
+    {
         return FSEMA_OPS_NOT_YET_INIT;
+    }
 
     ret = FSemaOpsUnlockAll();
     if (FSEMA_OPS_OK == ret)
@@ -396,48 +416,64 @@ static int FSemaOpsRun(u32 instance_id)
     /* 初始化控制器 */
     ret = FSemaOpsInit(instance_id);
     if (FSEMA_OPS_OK != ret)
+    {
         return ret;
+    }
 
     ret = FSemaOpsCreateLocker(locker_apple);
     if (FSEMA_OPS_OK != ret)
+    {
         return ret;
+    }
 
     ret = FSemaOpsCreateLocker(locker_pine);
     if (FSEMA_OPS_OK != ret)
+    {
         return ret;
+    }
 
     /* owener_x 获取锁 apple */
-    printf("owner 0x%x take locker %s, should success\r\n", owener_x, locker_apple);
+    printf("Owner 0x%x take locker %s, should success.\r\n", owener_x, locker_apple);
     ret = FSemaOpsTakeLocker(locker_apple, owener_x);
     if (FSEMA_OPS_OK != ret)
-        return ret;    
+    {
+        return ret;
+    }
 
     /* owener_y 获取锁 pine */
-    printf("owner 0x%x take locker %s, should success\r\n", owener_y, locker_pine);
+    printf("Owner 0x%x take locker %s, should success.\r\n", owener_y, locker_pine);
     ret = FSemaOpsTakeLocker(locker_pine, owener_y);
     if (FSEMA_OPS_OK != ret)
-        return ret; 
+    {
+        return ret;
+    }
 
     /* owener_y 尝试获取锁 apple, must fail */
-    printf("owner 0x%x take locker %s, should fail\r\n", owener_y, locker_apple);
+    printf("Owner 0x%x take locker %s, should fail.\r\n", owener_y, locker_apple);
     ret = FSemaOpsTakeLocker(locker_apple, owener_y);
-  
+
     /* owener_x 释放锁 apple */
-    printf("owner 0x%x give locker %s\r\n", owener_x, locker_apple);
+    printf("Owner 0x%x give locker %s\r\n", owener_x, locker_apple);
     ret = FSemaOpsGiveLocker(locker_apple, owener_x);
     if (FSEMA_OPS_OK != ret)
-        return ret;  
+    {
+        return ret;
+    }
 
     /* owener_y 尝试获取锁 apple, should success */
-    printf("owner 0x%x take locker %s, should success\r\n", owener_y, locker_apple);
+    printf("Owner 0x%x take locker %s, should success.\r\n", owener_y, locker_apple);
     ret = FSemaOpsTakeLocker(locker_apple, owener_y);
     if (FSEMA_OPS_OK != ret)
-        return ret;  
+    {
+        return ret;
+    }
 
     /* 去初始化控制器 */
     ret = FSemaOpsDeinit();
     if (FSEMA_OPS_OK != ret)
+    {
         return ret;
+    }
 
     return FSEMA_OPS_OK;
 }
@@ -447,10 +483,10 @@ static int FSemaCmdEntry(int argc, char *argv[])
     int ret = 0;
 
     if (argc < 2)
-	{
-		FSemaCmdUsage();
+    {
+        FSemaCmdUsage();
         return -1;
-	} 
+    }
 
     if (!strcmp(argv[1], "init"))
     {
@@ -472,7 +508,7 @@ static int FSemaCmdEntry(int argc, char *argv[])
             id = (u32)simple_strtoul(argv[2], NULL, 10);
         }
 
-        ret = FSemaOpsRun(id);        
+        ret = FSemaOpsRun(id);
     }
     else if (!strcmp(argv[1], "create-locker"))
     {
@@ -483,7 +519,7 @@ static int FSemaCmdEntry(int argc, char *argv[])
             locker_name = argv[2];
         }
 
-        printf("create locker %s\r\n", locker_name);
+        printf("Create locker %s\r\n", locker_name);
         ret = FSemaOpsCreateLocker(locker_name);
     }
     else if (!strcmp(argv[1], "take-locker"))
@@ -500,8 +536,8 @@ static int FSemaCmdEntry(int argc, char *argv[])
         {
             owner = (u32)simple_strtoul(argv[3], NULL, 10);
         }
-        
-        printf("try to take locker %s as %d\r\n", locker_name, owner);
+
+        printf("Try to take locker %s as %d\r\n", locker_name, owner);
         ret = FSemaOpsTakeLocker(locker_name, owner);
     }
     else if (!strcmp(argv[1], "give-locker"))
@@ -519,7 +555,7 @@ static int FSemaCmdEntry(int argc, char *argv[])
             owner = (u32)simple_strtoul(argv[3], NULL, 10);
         }
 
-        printf("give locker %s as %d\r\n", locker_name, owner);
+        printf("Give locker %s as %d\r\n", locker_name, owner);
         ret = FSemaOpsGiveLocker(locker_name, owner);
     }
     else if (!strcmp(argv[1], "delete-locker"))
@@ -531,7 +567,7 @@ static int FSemaCmdEntry(int argc, char *argv[])
             locker_name = argv[2];
         }
 
-        printf("delete locker %s\r\n", locker_name);
+        printf("Delete locker %s\r\n", locker_name);
         ret = FSemaOpsDeleteLocker(locker_name);
     }
     else if (!strcmp(argv[1], "dump"))
@@ -540,7 +576,7 @@ static int FSemaCmdEntry(int argc, char *argv[])
     }
     else if (!strcmp(argv[1], "reset"))
     {
-        printf("reset all lockers ...\r\n");
+        printf("Reset all lockers ...\r\n");
         ret = FSemaOpsUnlockAll();
     }
     else if (!strcmp(argv[1], "deinit"))
@@ -554,20 +590,20 @@ static int FSemaCmdEntry(int argc, char *argv[])
 
 SHELL_EXPORT_EXIT_MSG(sema) =
 {
-    {0, "success"},
-    {-1, "input args is not enough"},
-    {FSEMA_OPS_INVAILD_PARAMS, "invalid params"},
-    {FSEMA_OPS_ALREADY_INITED, "already inited"},
-    {FSEMA_OPS_NOT_YET_INIT, "not yet init"},
-    {FSEMA_OPS_INIT_FAILED, "init failed"},
-    {FSEMA_OPS_MALLOC_FAILED, "malloc failed"},
-    {FSEMA_OPS_CREATE_LOCKER_FAILED, "create locker failed"},
-    {FSEMA_OPS_DUPLICATE_LOCKER, "duplicate locker exists"},
-    {FSEMA_OPS_LOCKER_NO_FOUND, "locker not found"},
-    {FSEMA_OPS_TAKE_LOCKER_FAILED, "take locker failed"},
-    {FSEMA_OPS_GIVE_LOCKER_FAILED, "give locker failed"},
-    {FSEMA_OPS_DELETE_LOCKER_FAILED, "delete locker failed"},
-    {FSEMA_OPS_RESET_ALL_LOCKER_FAILED, "reset all locker failed"}
+    {0, "Success."},
+    {-1, "Input args is not enough."},
+    {FSEMA_OPS_INVAILD_PARAMS, "Invalid params."},
+    {FSEMA_OPS_ALREADY_INITED, "Already inited."},
+    {FSEMA_OPS_NOT_YET_INIT, "Not yet init."},
+    {FSEMA_OPS_INIT_FAILED, "Init failed."},
+    {FSEMA_OPS_MALLOC_FAILED, "Malloc failed."},
+    {FSEMA_OPS_CREATE_LOCKER_FAILED, "Create locker failed."},
+    {FSEMA_OPS_DUPLICATE_LOCKER, "Duplicate locker exists."},
+    {FSEMA_OPS_LOCKER_NO_FOUND, "Locker not found."},
+    {FSEMA_OPS_TAKE_LOCKER_FAILED, "Take locker failed."},
+    {FSEMA_OPS_GIVE_LOCKER_FAILED, "Give locker failed."},
+    {FSEMA_OPS_DELETE_LOCKER_FAILED, "Delete locker failed."},
+    {FSEMA_OPS_RESET_ALL_LOCKER_FAILED, "Reset all locker failed."}
 };
 
 SHELL_EXPORT_CMD_MSG(SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN), sema, FSemaCmdEntry, test semaphore driver);

@@ -1,43 +1,43 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: fsdmmc.h
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 08:55:57
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This file is for functions in this file are the minimum required functions
+ * for this driver. 
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  * 1.0   zhugengyu  2021/12/2    init
  */
 
-#ifndef  DRIVERS_MMC_FSDMMC_H
-#define  DRIVERS_MMC_FSDMMC_H
-
-#ifdef __cplusplus
-extern "C"
-{
-#endif
-
+#ifndef  FSDMMC_H
+#define  FSDMMC_H
 /***************************** Include Files *********************************/
 
 #include "ftypes.h"
 #include "ferror_code.h"
 #include "fkernel.h"
 
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+
 /************************** Constant Definitions *****************************/
-#define FSDMMC_SUCCESS           FT_SUCCESS  
+#define FSDMMC_SUCCESS           FT_SUCCESS
 #define FSDMMC_ERR_NOT_READY     FT_MAKE_ERRCODE(ErrModBsp, ErrBspMmc, 1)
 #define FSDMMC_ERR_TIMEOUT       FT_MAKE_ERRCODE(ErrModBsp, ErrBspMmc, 2)
 #define FSDMMC_ERR_CMD_FAILED    FT_MAKE_ERRCODE(ErrModBsp, ErrBspMmc, 3)
@@ -52,7 +52,7 @@ enum
     FSDMMC_CMD_INTR,
     FSDMMC_ERROR_INTR,
 
-    FSDMMC_INTR_NUM  
+    FSDMMC_INTR_NUM
 }; /* 中断类型 */
 
 enum
@@ -71,7 +71,7 @@ enum
 /**
  * This typedef contains data information for the device.
  */
-typedef struct 
+typedef struct
 {
     u8 *buf;
     u32 blksz;
@@ -82,7 +82,7 @@ typedef struct
 /**
  * This typedef contains command information for the device.
  */
-typedef struct 
+typedef struct
 {
     u32 cmdidx;
     u32 cmdarg;
@@ -112,7 +112,7 @@ typedef struct
     u32     irq_num[FSDMMC_INTR_NUM];
 } FSdmmcConfig;
 
-typedef void (*FSdmmcEventHandler)(void *instance_p);
+typedef void (*FSdmmcEventHandler)(void *args);
 
 /**
  * This typedef contains driver instance data. The user is required to allocate a
@@ -124,6 +124,7 @@ typedef struct
     FSdmmcConfig config;      /* Current active configs */
     u32          is_ready;    /* Device is initialized and ready */
     FSdmmcEventHandler evt_handler[FSDMMC_EVT_NUM];
+    void         *evt_args[FSDMMC_EVT_NUM];
 } FSdmmc; /* Device instance */
 
 /************************** Variable Definitions *****************************/
@@ -163,7 +164,7 @@ void FSdmmcErrInterrupHandler(s32 vector, void *param);
 void FSdmmcDmaInterrupHandler(s32 vector, void *param);
 
 /* 注册中断事件响应函数 */
-void FSdmmcRegisterInterruptHandler(FSdmmc *instance_p, u32 event, FSdmmcEventHandler handler);
+void FSdmmcRegisterInterruptHandler(FSdmmc *instance_p, u32 event, FSdmmcEventHandler handler, void *args);
 
 #ifdef __cplusplus
 }

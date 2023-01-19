@@ -1,55 +1,55 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
- * FilePath: cache.h
+ * See the Phytium Public License for more details.
+ *
+ *
+ * FilePath: fcache.h
  * Date: 2022-02-10 14:53:41
  * LastEditTime: 2022-02-17 17:32:40
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This file is for the arm cache functionality.
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe     2021/7/3     first release
  */
 
 
-#ifndef ARM_ARMV8_AARCH64_CACHE_H
-#define ARM_ARMV8_AARCH64_CACHE_H
+#ifndef FCACHE_H
+#define FCACHE_H
 
-
-    /***************************** Include Files *********************************/
+/***************************** Include Files *********************************/
 #include "ftypes.h"
-    /************************** Constant Definitions *****************************/
 
-    /**************************** Type Definitions *******************************/
+#ifdef __cplusplus
+extern "C"
+{
+#endif
 
-    /************************** Variable Definitions *****************************/
+/************************** Function Prototypes ******************************/
+void FCacheDCacheEnable(void);
+void FCacheDCacheDisable(void);
+void FCacheDCacheInvalidate(void);
+void FCacheDCacheInvalidateLine(intptr adr);
+void FCacheDCacheInvalidateRange(intptr adr, intptr len);
+void FCacheDCacheFlush(void);
+void FCacheDCacheFlushLine(intptr adr);
+void FCacheDCacheFlushRange(intptr adr, intptr len);
 
-    /***************** Macros (Inline Functions) Definitions *********************/
+void FCacheICacheEnable(void);
+void FCacheICacheDisable(void);
+void FCacheICacheInvalidate(void);
 
-
-    /************************** Function Prototypes ******************************/
-    void FCacheDCacheEnable(void);
-    void FCacheDCacheDisable(void);
-    void FCacheDCacheInvalidate(void);
-    void FCacheDCacheInvalidateLine(intptr adr);
-    void FCacheDCacheInvalidateRange(intptr adr, intptr len);
-    void FCacheDCacheFlush(void);
-    void FCacheDCacheFlushLine(intptr adr);
-    void FCacheDCacheFlushRange(intptr adr, intptr len);
-
-    void FCacheICacheEnable(void);
-    void FCacheICacheDisable(void);
-    void FCacheICacheInvalidate(void);
-
+#ifdef __cplusplus
+}
+#endif
 
 #endif

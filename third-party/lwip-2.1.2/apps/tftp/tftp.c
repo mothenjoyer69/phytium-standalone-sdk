@@ -56,14 +56,8 @@
 #include "lwip/udp.h"
 #include "lwip/timeouts.h"
 #include "lwip/debug.h"
+#include "lwip/ip.h"
 
-#if LWIP_IPV4
-#define ip4_addr_eq(addr1, addr2) ((addr1)->addr == (addr2)->addr)
-#define ip_addr_eq(addr1, addr2) ip4_addr_eq(addr1, addr2)
-
-#else
-#define ip_addr_eq(addr1, addr2) ip6_addr_eq(addr1, addr2)
-#endif
 
 #define TFTP_MAX_PAYLOAD_SIZE 512
 #define TFTP_HEADER_LENGTH 4
@@ -281,7 +275,7 @@ tftp_recv(void *arg, struct udp_pcb *upcb, struct pbuf *p, const ip_addr_t *addr
 	LWIP_UNUSED_ARG(upcb);
 
 	if (((tftp_state.port != 0) && (port != tftp_state.port)) ||
-		(!ip_addr_isany_val(tftp_state.addr) && !ip_addr_eq(&tftp_state.addr, addr)))
+		(!ip_addr_isany_val(tftp_state.addr) && !ip_addr_cmp(&tftp_state.addr, addr)))
 	{
 		send_error(addr, port, TFTP_ERROR_ACCESS_VIOLATION, "Only one connection at a time is supported");
 		pbuf_free(p);

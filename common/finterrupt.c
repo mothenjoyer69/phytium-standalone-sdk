@@ -1,24 +1,25 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
- * FilePath: interrupt.c
+ * See the Phytium Public License for more details.
+ *
+ *
+ * FilePath: finterrupt.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 08:24:20
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This file is for interrupt functionality related apis
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe    2021/4/1       first release
  */
 
 
@@ -34,13 +35,6 @@
 
 #include "fdebug.h"
 
-#define INT_DEBUG_TAG "INT"
-#define INT_ERROR(format, ...) FT_DEBUG_PRINT_E(INT_DEBUG_TAG, format, ##__VA_ARGS__)
-#define INT_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(INT_DEBUG_TAG, format, ##__VA_ARGS__)
-#define INT_DEBUG_W(format, ...) FT_DEBUG_PRINT_W(INT_DEBUG_TAG, format, ##__VA_ARGS__)
-#define INT_DEBUG_E(format, ...) FT_DEBUG_PRINT_E(INT_DEBUG_TAG, format, ##__VA_ARGS__)
-
-
 #define MAX_HANDLERS 1024
 
 /* exception and interrupt handler table */
@@ -55,8 +49,8 @@ static InterruptDrvType interrupt_instance;
  */
 void InterruptMask(int int_id)
 {
-    FASSERT_MSG(interrupt_handler_p != NULL,"Please init interrupt component");
-    FGicIntDisable(interrupt_handler_p,int_id);
+    FASSERT_MSG(interrupt_handler_p != NULL, "Please init interrupt component");
+    FGicIntDisable(interrupt_handler_p, int_id);
 }
 
 
@@ -67,22 +61,22 @@ void InterruptMask(int int_id)
  */
 void InterruptUmask(int int_id)
 {
-    FASSERT_MSG(interrupt_handler_p != NULL,"Please init interrupt component");
-    FGicIntEnable(interrupt_handler_p,int_id);
+    FASSERT_MSG(interrupt_handler_p != NULL, "Please init interrupt component");
+    FGicIntEnable(interrupt_handler_p, int_id);
 }
 
 
 int InterruptGetAck(void)
 {
-    FASSERT_MSG(interrupt_handler_p != NULL,"Please init interrupt component");
+    FASSERT_MSG(interrupt_handler_p != NULL, "Please init interrupt component");
     return  FGicAcknowledgeInt(interrupt_handler_p);
 }
 
 
 void InterruptDeactivation(int int_id)
 {
-    FASSERT_MSG(interrupt_handler_p != NULL,"Please init interrupt component");
-    FGicDeactionInterrupt(interrupt_handler_p,int_id);
+    FASSERT_MSG(interrupt_handler_p != NULL, "Please init interrupt component");
+    FGicDeactionInterrupt(interrupt_handler_p, int_id);
 }
 
 
@@ -90,32 +84,32 @@ void InterruptDeactivation(int int_id)
  * @name: InterruptSetTargetCpus
  * @msg:  Route interrupts to specific cpu, or to all cpus
  * @param {int} int_id  is interrupt id ，id range is 32-1019
- * @param {u32} cpu_id is The number to be routed to the CPU, if the value is INTERRUPT_CPU_TARGET_ALL_SET, to all cpus on the chip that can receive this interrupt  
- * @return {FError}  FINT_SUCCESS: the setting is successful. FINT_INT_NUM_NOT_FIT: The interrupt number is inconsistent with the actual situation. FINT_SET_TARGET_ERR: The CPU does not have this ID when the CPU ID is involved  
+ * @param {u32} cpu_id is The number to be routed to the CPU, if the value is INTERRUPT_CPU_TARGET_ALL_SET, to all cpus on the chip that can receive this interrupt
+ * @return {FError}  FINT_SUCCESS: the setting is successful. FINT_INT_NUM_NOT_FIT: The interrupt number is inconsistent with the actual situation. FINT_SET_TARGET_ERR: The CPU does not have this ID when the CPU ID is involved
  */
-FError InterruptSetTargetCpus(int int_id,u32 cpu_id)
+FError InterruptSetTargetCpus(int int_id, u32 cpu_id)
 {
-    u64 cluster,temp_cluster;
+    u64 cluster, temp_cluster;
     FError ret;
     u32 cluster_id, target_list;
 
-    FASSERT_MSG(interrupt_handler_p != NULL,"Please init interrupt component");
+    FASSERT_MSG(interrupt_handler_p != NULL, "Please init interrupt component");
 
-    if(cpu_id == INTERRUPT_CPU_TARGET_ALL_SET)
+    if (cpu_id == INTERRUPT_CPU_TARGET_ALL_SET)
     {
-        ret = FGicSetSpiAffinityRouting(interrupt_handler_p,int_id,SPI_ROUTING_TO_ANY,0);
+        ret = FGicSetSpiAffinityRouting(interrupt_handler_p, int_id, SPI_ROUTING_TO_ANY, 0);
 
-        if(ret != FGIC_SUCCESS)
+        if (ret != FGIC_SUCCESS)
         {
-            INT_DEBUG_E("FGicSetSpiAffinityRouting all cpu set is error");
+            f_printk("FGicSetSpiAffinityRouting all cpu set is error");
             return FINT_INT_NUM_NOT_FIT;
         }
     }
     else
     {
-        if(GetCpuAffinity(cpu_id,&cluster) != ERR_SUCCESS)
+        if (GetCpuAffinity(cpu_id, &cluster) != ERR_SUCCESS)
         {
-            INT_DEBUG_E("This cpu num[%d] is not in board",cpu_id);
+            f_printk("This cpu num[%d] is not in board", cpu_id);
             return FINT_SET_TARGET_ERR ;
         }
 
@@ -123,11 +117,11 @@ FError InterruptSetTargetCpus(int int_id,u32 cpu_id)
         temp_cluster = (cluster >> 24) & 0xFFULL;
         cluster &= ~(0xFFULL << 24);
         cluster |= temp_cluster;
-        ret = FGicSetSpiAffinityRouting(interrupt_handler_p,int_id,SPI_ROUTING_TO_SPECIFIC,cluster);
+        ret = FGicSetSpiAffinityRouting(interrupt_handler_p, int_id, SPI_ROUTING_TO_SPECIFIC, cluster);
 
-        if(ret != FGIC_SUCCESS)
+        if (ret != FGIC_SUCCESS)
         {
-            INT_DEBUG_E("FGicSetSpiAffinityRouting specific set is error");
+            f_printk("FGicSetSpiAffinityRouting specific set is error");
             return FINT_INT_NUM_NOT_FIT;
         }
     }
@@ -141,25 +135,25 @@ FError InterruptSetTargetCpus(int int_id,u32 cpu_id)
  * @msg:  Obtain the interrupt routing information based on the interrupt ID
  * @param {int} int_id is interrupt id
  * @param {u32} *cpu_p to get routing cpu id
- * @return {FError} FINT_SUCCESS: the setting is successful. FINT_INT_NUM_NOT_FIT: The interrupt number is inconsistent with the actual situation. FINT_SET_TARGET_ERR: The CPU does not have this ID when the CPU ID is involved  
+ * @return {FError} FINT_SUCCESS: the setting is successful. FINT_INT_NUM_NOT_FIT: The interrupt number is inconsistent with the actual situation. FINT_SET_TARGET_ERR: The CPU does not have this ID when the CPU ID is involved
  */
-FError InterruptGetTargetCpus(int int_id,u32 *cpu_p)
+FError InterruptGetTargetCpus(int int_id, u32 *cpu_p)
 {
     SPI_ROUTING_MODE route_mode;
-    u64 affinity,temp_affinity;
+    u64 affinity, temp_affinity;
     FError ret;
-    FASSERT_MSG(interrupt_handler_p != NULL,"Please init interrupt component");
-    ret = FGicGetAffinityRouting(interrupt_handler_p,int_id,&route_mode,&affinity);
+    FASSERT_MSG(interrupt_handler_p != NULL, "Please init interrupt component");
+    ret = FGicGetAffinityRouting(interrupt_handler_p, int_id, &route_mode, &affinity);
 
-    if(ret != FGIC_SUCCESS)
+    if (ret != FGIC_SUCCESS)
     {
-        INT_DEBUG_E("FGicGetAffinityRouting is error");
+        f_printk("FGicGetAffinityRouting is error");
         return FINT_INT_NUM_NOT_FIT;
     }
 
-    if(route_mode == SPI_ROUTING_TO_ANY)
+    if (route_mode == SPI_ROUTING_TO_ANY)
     {
-        *cpu_p = INTERRUPT_CPU_TARGET_ALL_SET ; 
+        *cpu_p = INTERRUPT_CPU_TARGET_ALL_SET ;
     }
     else
     {
@@ -167,12 +161,12 @@ FError InterruptGetTargetCpus(int int_id,u32 *cpu_p)
         temp_affinity = (affinity >> 24) & 0xFFULL;
         affinity &= ~(0xFFULL << 24);
         affinity |= temp_affinity;
-        
-        ret = UseAffinityGetCpuId(affinity,cpu_p);
 
-        if(ret != ERR_SUCCESS)
+        ret = UseAffinityGetCpuId(affinity, cpu_p);
+
+        if (ret != ERR_SUCCESS)
         {
-            INT_DEBUG_E("UseAffinityGetCpuId is error");
+            f_printk("UseAffinityGetCpuId is error");
             return FINT_INT_NUM_NOT_FIT;
         }
     }
@@ -189,8 +183,8 @@ FError InterruptGetTargetCpus(int int_id,u32 *cpu_p)
  */
 void InterruptSetTrigerMode(int int_id, unsigned int mode)
 {
-    FASSERT_MSG(interrupt_handler_p != NULL,"Please init interrupt component");
-    FGicSetTriggerLevel(interrupt_handler_p,int_id,mode);
+    FASSERT_MSG(interrupt_handler_p != NULL, "Please init interrupt component");
+    FGicSetTriggerLevel(interrupt_handler_p, int_id, mode);
 }
 
 /**
@@ -200,20 +194,20 @@ void InterruptSetTrigerMode(int int_id, unsigned int mode)
  */
 unsigned int InterruptGetTrigerMode(int int_id)
 {
-    FASSERT_MSG(interrupt_handler_p != NULL,"Please init interrupt component");
-    return FGicGetTriggerLevel(interrupt_handler_p,int_id);
+    FASSERT_MSG(interrupt_handler_p != NULL, "Please init interrupt component");
+    return FGicGetTriggerLevel(interrupt_handler_p, int_id);
 }
 
 /**
  * @name: InterruptSetPriority
  * @msg:  This function set interrupt priority value.
  * @param {int} int_id is the interrupt number
- * @param {unsigned int} priority ,use IRQ_PRIORITY_VALUE_* 
+ * @param {unsigned int} priority ,use IRQ_PRIORITY_VALUE_*
  */
 void InterruptSetPriority(int int_id, unsigned int priority)
 {
-    FASSERT_MSG(interrupt_handler_p != NULL,"Please init interrupt component");
-    FGicSetPriority(interrupt_handler_p, int_id, (priority<<IRQ_PRIORITY_OFFSET));
+    FASSERT_MSG(interrupt_handler_p != NULL, "Please init interrupt component");
+    FGicSetPriority(interrupt_handler_p, int_id, (priority << IRQ_PRIORITY_OFFSET));
 }
 
 /**
@@ -224,25 +218,25 @@ void InterruptSetPriority(int int_id, unsigned int priority)
 unsigned int InterruptGetPriority(int int_id)
 {
     u32 priority;
-    FASSERT_MSG(interrupt_handler_p != NULL,"Please init interrupt component");
+    FASSERT_MSG(interrupt_handler_p != NULL, "Please init interrupt component");
     return FGicGetPriority(interrupt_handler_p, int_id);
 }
 
 
 
 /**
- * @name: InterruptSetPriorityMask 
+ * @name: InterruptSetPriorityMask
  * @msg:  Set the priority mask
  * @param {unsigned int} priority :Use IRQ_PRIORITY_MASK_*,If the priority of an interrupt is higher than the value indicated by this field, the interface signals the interrupt to the PE.
  * The reference values  of priority are as follows
  * |priority_mask---------------256-------254--------252------248-------240
- * |Implemented priority bits---[7:0]----[7:1]------[7:2]-----[7:3]-----[7:4]  
- * |priority the growing steps--any-----even value----4---------8--------16  
+ * |Implemented priority bits---[7:0]----[7:1]------[7:2]-----[7:3]-----[7:4]
+ * |priority the growing steps--any-----even value----4---------8--------16
  */
 void InterruptSetPriorityMask(unsigned int priority)
 {
-    FASSERT_MSG(interrupt_handler_p != NULL,"Please init interrupt component");
-    FGicSetPriorityFilter(interrupt_handler_p,priority);
+    FASSERT_MSG(interrupt_handler_p != NULL, "Please init interrupt component");
+    FGicSetPriorityFilter(interrupt_handler_p, priority);
 }
 
 /**
@@ -251,12 +245,12 @@ void InterruptSetPriorityMask(unsigned int priority)
  * @return priority :If the priority of an interrupt is higher than the value indicated by this field, the interface signals the interrupt to the PE.
  * The reference values  of priority are as follows
  * |priority_mask---------------256-------254--------252------248-------240
- * |Implemented priority bits---[7:0]----[7:1]------[7:2]-----[7:3]-----[7:4]  
- * |priority the growing steps--any-----even value----4---------8--------16  
+ * |Implemented priority bits---[7:0]----[7:1]------[7:2]-----[7:3]-----[7:4]
+ * |priority the growing steps--any-----even value----4---------8--------16
  */
 unsigned int InterruptGetPriorityMask(void)
 {
-    FASSERT_MSG(interrupt_handler_p != NULL,"Please init interrupt component");
+    FASSERT_MSG(interrupt_handler_p != NULL, "Please init interrupt component");
     return FGicGetPriorityFilter(interrupt_handler_p);
 }
 
@@ -264,12 +258,12 @@ unsigned int InterruptGetPriorityMask(void)
 /**
  * @name: InterruptSetPriorityGroupBits
  * @msg:  Sets the interrupt group priority bit
- * @param {unsigned int} bits use IRQ_GROUP_PRIORITY_* 
+ * @param {unsigned int} bits use IRQ_GROUP_PRIORITY_*
  */
 void InterruptSetPriorityGroupBits(unsigned int bits)
 {
-    FASSERT_MSG(interrupt_handler_p != NULL,"Please init interrupt component");
-    FGicSetPriorityGroup(interrupt_handler_p,bits);
+    FASSERT_MSG(interrupt_handler_p != NULL, "Please init interrupt component");
+    FGicSetPriorityGroup(interrupt_handler_p, bits);
 }
 
 /**
@@ -280,7 +274,7 @@ void InterruptSetPriorityGroupBits(unsigned int bits)
 unsigned int InterruptGetPriorityGroupBits(void)
 {
     unsigned int bp;
-    FASSERT_MSG(interrupt_handler_p != NULL,"Please init interrupt component");
+    FASSERT_MSG(interrupt_handler_p != NULL, "Please init interrupt component");
     bp = FGicGetPriorityGroup(interrupt_handler_p) & 0x07;
 
     return bp;
@@ -289,14 +283,14 @@ unsigned int InterruptGetPriorityGroupBits(void)
 
 /**
  * @name: InterruptInstall
- * @msg:  This function registers the custom interrupt callback function and callback parameters into the corresponding interrupt ID data structure  
+ * @msg:  This function registers the custom interrupt callback function and callback parameters into the corresponding interrupt ID data structure
  * @param {int} int_id is the interrupt number
  * @param {IrqHandler} handler is interrupt the callback function
  * @param {void} *param is interrupt the callback paramters
- * @param {char} *name 
+ * @param {char} *name
  * @return {*}
  */
-void InterruptInstall(int int_id, IrqHandler handler,void *param, const char *name)
+void InterruptInstall(int int_id, IrqHandler handler, void *param, const char *name)
 {
     IrqHandler old_handler = NULL;
     (void)name;
@@ -317,7 +311,7 @@ void InterruptInstall(int int_id, IrqHandler handler,void *param, const char *na
  * @name: InterruptCoreInterSend
  * @msg:  Intercore interrupt trigger function
  * @param {int} int_id is the interrupt number ，number range is 0~15
- * @param {u64} cpu_mask is each bit of cpu_mask represents a selected CPU, for example, 0x3 represents core0 and CORE1 . 
+ * @param {u64} cpu_mask is each bit of cpu_mask represents a selected CPU, for example, 0x3 represents core0 and CORE1 .
  */
 FError InterruptCoreInterSend(int int_id, u64 cpu_mask)
 {
@@ -325,26 +319,24 @@ FError InterruptCoreInterSend(int int_id, u64 cpu_mask)
     u32 cluster_id, target_list;
     FError ret = FINT_SUCCESS;
     FASSERT_MSG(interrupt_handler_p != NULL, "Please init interrupt component");
-    if(cpu_mask == INTERRUPT_CPU_ALL_SELECT)
+    if (cpu_mask == INTERRUPT_CPU_ALL_SELECT)
     {
-        ret = FGicGenerateSgi(interrupt_handler_p,int_id,0,SGI_ROUTING_TO_ANY,0);
+        ret = FGicGenerateSgi(interrupt_handler_p, int_id, 0, SGI_ROUTING_TO_ANY, 0);
     }
     else
     {
         while (GetCpuMaskToAffval((u32 *)&cpu_mask, &cluster_id, &target_list))
         {
-            __asm__ volatile("dsb 0xF" ::: "memory");
-            ret = FGicGenerateSgi(interrupt_handler_p,int_id,target_list,SGI_ROUTING_TO_SPECIFIC,((((cluster_id >> 8) & 0xFFULL) << FGIC_RSGI_AFF1_OFFSET) | (((cluster_id >> 16) & 0xFFULL) << FGIC_RSGI_AFF2_OFFSET) | (((cluster_id >> 24) & 0xFFull) << FGIC_RSGI_AFF3_OFFSET)));
-            __asm__ volatile("isb 0xF" ::: "memory");
+            ret = FGicGenerateSgi(interrupt_handler_p, int_id, target_list, SGI_ROUTING_TO_SPECIFIC, ((((cluster_id >> 8) & 0xFFULL) << FGIC_RSGI_AFF1_OFFSET) | (((cluster_id >> 16) & 0xFFULL) << FGIC_RSGI_AFF2_OFFSET) | (((cluster_id >> 24) & 0xFFull) << FGIC_RSGI_AFF3_OFFSET)));
         }
     }
 
-    return (ret == FGIC_SUCCESS)? FINT_SUCCESS:FINT_SET_TARGET_ERR;
+    return (ret == FGIC_SUCCESS) ? FINT_SUCCESS : FINT_SET_TARGET_ERR;
 }
 
 /**
  * @name: InterruptEarlyInit
- * @msg:  Interrupt preinitialization function. This function is usually called in assembly code. When the user sets the default initialization mode, this function will use CORE0 as the main CORE and initialize all components in the interrupt driver, and other cores as slave cores will initialize the necessary components in the interrupt driver.  
+ * @msg:  Interrupt preinitialization function. This function is usually called in assembly code. When the user sets the default initialization mode, this function will use CORE0 as the main CORE and initialize all components in the interrupt driver, and other cores as slave cores will initialize the necessary components in the interrupt driver.
  * @return {*}
  */
 void InterruptEarlyInit(void)
@@ -370,7 +362,7 @@ void InterruptEarlyInit(void)
  * @param {u32} instance_id is driver instance id
  * @param {INTERRUPT_ROLE_SELECT} role_select ,Select the initialization method
  */
-void InterruptInit(InterruptDrvType * int_driver_p,u32 instance_id,INTERRUPT_ROLE_SELECT role_select)
+void InterruptInit(InterruptDrvType *int_driver_p, u32 instance_id, INTERRUPT_ROLE_SELECT role_select)
 {
     u32 cpu_id;
     FGicConfig *config_p = FGicLookupConfig(0);
@@ -381,14 +373,14 @@ void InterruptInit(InterruptDrvType * int_driver_p,u32 instance_id,INTERRUPT_ROL
     GetCpuId(&cpu_id);
     if (GetCpuId(&cpu_id) != ERR_SUCCESS)
     {
-        INT_DEBUG_E("%s, GetCpuId is fail \r\n",__func__) ;
+        f_printk("%s, GetCpuId is fail \r\n", __func__) ;
         FASSERT(0) ;
     }
 
 #ifdef FT_GIC_REDISTRUBUTIOR_OFFSET
-FGicCfgInitialize(interrupt_handler_p,config_p,GICV3_RD_BASEADDRESS + (cpu_id + FT_GIC_REDISTRUBUTIOR_OFFSET) * GICV3_RD_OFFSET); 
+    FGicCfgInitialize(interrupt_handler_p, config_p, GICV3_RD_BASE_ADDR + (cpu_id + FT_GIC_REDISTRUBUTIOR_OFFSET) * GICV3_RD_OFFSET);
 #else
-FGicCfgInitialize(interrupt_handler_p,config_p,GICV3_RD_BASEADDRESS + (cpu_id) * GICV3_RD_OFFSET);
+    FGicCfgInitialize(interrupt_handler_p, config_p, GICV3_RD_BASE_ADDR + (cpu_id) * GICV3_RD_OFFSET);
 #endif
 
 

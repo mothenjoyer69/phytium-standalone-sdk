@@ -1,25 +1,25 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: fioctrl.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 08:25:29
  * Description:  This files is for io-ctrl function implementation (io-mux/io-config/io-delay)
- * 
- * Modify History: 
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 1.0   Zhugengyu  2022-2-22   init commit
+ * 1.0   zhugengyu  2022/2/22   init commit
  */
 
 
@@ -35,11 +35,11 @@
 
 /************************** Constant Definitions *****************************/
 /* Bit[0] : 输入延迟功能使能  */
-#define FIOCTRL_DELAY_EN(delay_beg)                      BIT(delay_beg) 
+#define FIOCTRL_DELAY_EN(delay_beg)                      BIT(delay_beg)
 #define FIOCTRL_INPUT_DELAY_OFF                          0
 
 /* Bit[3:1] : 输入延迟精调档位选择 */
-#define FIOCTRL_DELICATE_DELAY_MASK(delay_beg)             GENMASK((delay_beg + 3), (delay_beg + 1))  
+#define FIOCTRL_DELICATE_DELAY_MASK(delay_beg)             GENMASK((delay_beg + 3), (delay_beg + 1))
 #define FIOCTRL_DELICATE_DELAY_GET(reg_val, delay_beg)     GET_REG32_BITS((reg_val), (delay_beg + 3), (delay_beg + 1))
 #define FIOCTRL_DELICATE_DELAY_SET(val, delay_beg)         SET_REG32_BITS((val), (delay_beg + 3), (delay_beg + 1))
 
@@ -66,7 +66,7 @@
 #define FIOCTRL_DELAY_OUT_END_OFF(reg_bit)   ((reg_bit) + 15) /* bit[15:9] 输出延时占7个位 */
 
 /* 芯片引脚控制寄存器的起止位置 */
-#define FIOCTRL_REG_OFFSET_MIN                           0x200 
+#define FIOCTRL_REG_OFFSET_MIN                           0x200
 #define FIOCTRL_REG_OFFSET_MAX                           0x22c
 
 /* 芯片引脚延时寄存器的起止位置 */
@@ -104,10 +104,10 @@
 FPinFunc FPinGetFunc(const FPinIndex pin)
 {
     FIOCTRL_ASSERT_REG_OFF(pin);
-    
+
     u32 func_beg = FIOCTRL_FUNC_BEG_OFF(pin.reg_bit);
     u32 func_end = FIOCTRL_FUNC_END_OFF(pin.reg_bit);
-    u32 reg_val = FtIn32(FIOCTRL_REG_BASEADDR + pin.reg_off);
+    u32 reg_val = FtIn32(FIOCTRL_REG_BASE_ADDR + pin.reg_off);
     u32 func = GET_REG32_BITS(reg_val, func_end, func_beg);
     FIOCTRL_ASSERT_FUNC(func);
 
@@ -129,12 +129,12 @@ void FPinSetFunc(const FPinIndex pin, FPinFunc func)
 
     u32 func_beg = FIOCTRL_FUNC_BEG_OFF(pin.reg_bit);
     u32 func_end = FIOCTRL_FUNC_END_OFF(pin.reg_bit);
-    u32 reg_val = FtIn32(FIOCTRL_REG_BASEADDR + pin.reg_off);
+    u32 reg_val = FtIn32(FIOCTRL_REG_BASE_ADDR + pin.reg_off);
 
     reg_val &= ~GENMASK(func_end, func_beg);
     reg_val |= SET_REG32_BITS(func, func_end, func_beg);
 
-    FtOut32(FIOCTRL_REG_BASEADDR + pin.reg_off, reg_val);
+    FtOut32(FIOCTRL_REG_BASE_ADDR + pin.reg_off, reg_val);
     return;
 }
 
@@ -148,13 +148,13 @@ void FPinSetFunc(const FPinIndex pin, FPinFunc func)
 FPinPull FPinGetPull(const FPinIndex pin)
 {
     FIOCTRL_ASSERT_REG_OFF(pin);
-    
+
     u32 pull_beg = FIOCTRL_PULL_BEG_OFF(pin.reg_bit);
     u32 pull_end = FIOCTRL_PULL_END_OFF(pin.reg_bit);
-    u32 reg_val = FtIn32(FIOCTRL_REG_BASEADDR + pin.reg_off);
+    u32 reg_val = FtIn32(FIOCTRL_REG_BASE_ADDR + pin.reg_off);
     u32 pull = GET_REG32_BITS(reg_val, pull_end, pull_beg);
 
-    FIOCTRL_ASSERT_PULL(pull);    
+    FIOCTRL_ASSERT_PULL(pull);
     return (FPinPull)pull;
 }
 
@@ -172,12 +172,12 @@ void FPinSetPull(const FPinIndex pin, FPinPull pull)
 
     u32 pull_beg = FIOCTRL_PULL_BEG_OFF(pin.reg_bit);
     u32 pull_end = FIOCTRL_PULL_END_OFF(pin.reg_bit);
-    u32 reg_val = FtIn32(FIOCTRL_REG_BASEADDR + pin.reg_off);
+    u32 reg_val = FtIn32(FIOCTRL_REG_BASE_ADDR + pin.reg_off);
 
     reg_val &= ~GENMASK(pull_end, pull_beg);
     reg_val |= SET_REG32_BITS(pull, pull_end, pull_beg);
 
-    FtOut32(FIOCTRL_REG_BASEADDR + pin.reg_off, reg_val);
+    FtOut32(FIOCTRL_REG_BASE_ADDR + pin.reg_off, reg_val);
     return;
 }
 
@@ -193,7 +193,7 @@ FPinDelay FPinGetDelay(const FPinIndex pin, FPinDelayDir dir, FPinDelayType type
 {
     FIOCTRL_ASSERT_DELAY_REG_OFF(pin);
     u8 delay = 0;
-    const u32 reg_val = FtIn32(FIOCTRL_REG_BASEADDR + pin.reg_off);
+    const u32 reg_val = FtIn32(FIOCTRL_REG_BASE_ADDR + pin.reg_off);
     u32 delay_beg = 0, delay_end = 0;
 
     if (FPIN_OUTPUT_DELAY == dir)
@@ -238,7 +238,7 @@ boolean FPinGetDelayEn(const FPinIndex pin, FPinDelayDir dir)
 {
     FIOCTRL_ASSERT_DELAY_REG_OFF(pin);
     boolean enabled = FALSE;
-    const u32 reg_val = FtIn32(FIOCTRL_REG_BASEADDR + pin.reg_off);
+    const u32 reg_val = FtIn32(FIOCTRL_REG_BASE_ADDR + pin.reg_off);
     u32 delay_beg = 0, delay_end = 0;
 
     if (FPIN_OUTPUT_DELAY == dir)
@@ -275,7 +275,7 @@ void FPinSetDelay(const FPinIndex pin, FPinDelayDir dir, FPinDelayType type, FPi
 {
     FIOCTRL_ASSERT_DELAY_REG_OFF(pin);
     FIOCTRL_ASSERT_DELAY(delay);
-    u32 reg_val = FtIn32(FIOCTRL_REG_BASEADDR + pin.reg_off);
+    u32 reg_val = FtIn32(FIOCTRL_REG_BASE_ADDR + pin.reg_off);
     u32 delay_beg = 0, delay_end = 0;
 
     if (FPIN_OUTPUT_DELAY == dir)
@@ -306,7 +306,7 @@ void FPinSetDelay(const FPinIndex pin, FPinDelayDir dir, FPinDelayType type, FPi
         FASSERT(0);
     }
 
-    FtOut32(FIOCTRL_REG_BASEADDR + pin.reg_off, reg_val);
+    FtOut32(FIOCTRL_REG_BASE_ADDR + pin.reg_off, reg_val);
     return;
 }
 
@@ -321,7 +321,7 @@ void FPinSetDelay(const FPinIndex pin, FPinDelayDir dir, FPinDelayType type, FPi
 void FPinSetDelayEn(const FPinIndex pin, FPinDelayDir dir, boolean enable)
 {
     FIOCTRL_ASSERT_DELAY_REG_OFF(pin);
-    u32 reg_val = FtIn32(FIOCTRL_REG_BASEADDR + pin.reg_off);
+    u32 reg_val = FtIn32(FIOCTRL_REG_BASE_ADDR + pin.reg_off);
     u32 delay_beg = 0, delay_end = 0;
 
     if (FPIN_OUTPUT_DELAY == dir)
@@ -339,8 +339,10 @@ void FPinSetDelayEn(const FPinIndex pin, FPinDelayDir dir, boolean enable)
 
     reg_val &= ~FIOCTRL_DELAY_EN(delay_beg);
     if (enable)
+    {
         reg_val |= FIOCTRL_DELAY_EN(delay_beg);
+    }
 
-    FtOut32(FIOCTRL_REG_BASEADDR + pin.reg_off, reg_val);
+    FtOut32(FIOCTRL_REG_BASE_ADDR + pin.reg_off, reg_val);
     return;
 }

@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: cmd_ddma.c
  * Date: 2022-03-30 13:42:53
  * LastEditTime: 2022-03-30 13:42:54
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This file is for
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -92,26 +92,25 @@ static volatile boolean rx_dma_done = FALSE;
  */
 static void FDdmaSetupInterrupt(FDdma *const instance)
 {
-	FASSERT(instance);
+    FASSERT(instance);
     FDdmaConfig *config = &instance->config;
     uintptr base_addr = config->base_addr;
     u32 cpu_id = 0;
 
     GetCpuId(&cpu_id);
-    FDDMA_INFO("cpu_id is cpu_id %d", cpu_id);
     InterruptSetTargetCpus(config->irq_num, cpu_id);
     InterruptSetPriority(config->irq_num, config->irq_prority);
 
     /* register intr callback */
-    InterruptInstall(config->irq_num, 
-                     FDdmaIrqHandler, 
-                     instance, 
+    InterruptInstall(config->irq_num,
+                     FDdmaIrqHandler,
+                     instance,
                      NULL);
 
     /* enable ddma0 irq */
     InterruptUmask(config->irq_num);
 
-    FDDMA_INFO("ddma interrupt setup done !!!");
+    FDDMA_INFO("The Ddma interrupt setup is complete !!!");
     return;
 }
 
@@ -119,7 +118,7 @@ static void FDdmaSpimRxDMADone(FDdmaChan *const dma_chan, void *arg)
 {
     FASSERT(dma_chan);
 
-    FDDMA_INFO("rx done ...");
+    FDDMA_INFO("Acceptance done");
     rx_dma_done = TRUE;
 
     return;
@@ -142,7 +141,7 @@ static int FDdmaSpimTxRx(void)
 
     FSpimSetChipSelection(spim_p, TRUE);
 
-    FDDMA_INFO("start tx/rx bytes ...");
+    FDDMA_INFO("Data transfer starts");
     err = FSpimStartDMATransfer(&spim_ddma, TRUE, TRUE);
     if (FSPIM_SUCCESS != err)
     {
@@ -154,14 +153,16 @@ static int FDdmaSpimTxRx(void)
     while (FALSE == rx_dma_done)
     {
         if (--timeout <= 0)
+        {
             break;
+        }
 
         fsleep_millisec(1);
     }
 
     if (0 >= timeout)
     {
-        FDDMA_ERROR("wait dma end timeout %d !!!", timeout);
+        FDDMA_ERROR("Time out for dma to end %d !!!", timeout);
         FDdmaDumpRegisters(spim_ddma.ddma->config.base_addr);
         FDdmaDumpChanRegisters(spim_ddma.ddma->config.base_addr, rx_chan_id);
         FDdmaDumpChanRegisters(spim_ddma.ddma->config.base_addr, tx_chan_id);
@@ -188,13 +189,13 @@ static int FDdmaSpimLoopback(u32 spi_id, FDdmaChanIndex tx_chan_idx, FDdmaChanIn
 
     FCacheDCacheInvalidateRange((uintptr)tx_buf, bytes);
     FCacheDCacheInvalidateRange((uintptr)rx_buf, bytes);
-    
-    printf("before loopback ..... \r\n");
+
+    printf("Before the loopback test \r\n");
     printf("tx buf ===> \r\n");
     FtDumpHexByte((u8 *)tx_buf, bytes);
     printf("rx buf <=== \r\n");
     FtDumpHexByte((u8 *)rx_buf, bytes);
- 
+
 #ifndef CONFIG_BOARD_TYPE_DEMO
     FIOPadSetSpimMux(spi_id); /* set pin mux for test board */
 #endif
@@ -209,18 +210,18 @@ static int FDdmaSpimLoopback(u32 spi_id, FDdmaChanIndex tx_chan_idx, FDdmaChanIn
     err = FSpimCfgInitialize(spim_ddma.spim, &spim_config);
     if (FSPIM_SUCCESS != err)
     {
-        FDDMA_ERROR("init spi-%d failed, err: 0x%x !!!", spi_id, err);
+        FDDMA_ERROR("Failed to initialize spi-%d err code: 0x%x !!!", spi_id, err);
         return FDDMA_OPS_INIT_SPI_FAILED;
     }
 
     uintptr spi_base = spim_ddma.spim->config.base_addr;
-    
+
     ddmac_config = *FDdmaLookupConfig(ddma_id);
     ddmac_config.irq_prority = IRQ_PRIORITY_VALUE_0;
     err = FDdmaCfgInitialization(spim_ddma.ddma, &ddmac_config);
     if (FDDMA_SUCCESS != err)
     {
-        FDDMA_ERROR("init ddma-%d failed, err: 0x%x !!!", ddma_id, err);
+        FDDMA_ERROR("Failed to initialize ddma-%d, err code: 0x%x !!!", ddma_id, err);
         return FDDMA_OPS_INIT_DDMA_FAILED;
     }
 
@@ -232,14 +233,14 @@ static int FDdmaSpimLoopback(u32 spi_id, FDdmaChanIndex tx_chan_idx, FDdmaChanIn
     err = FSpimSetupRxDMAChannel(&spim_ddma, rx_chan_idx, (void *)rx_buf, bytes);
     if (FDDMA_SUCCESS != err)
     {
-        FDDMA_ERROR("setup rx chan-%d failed, err: 0x%x !!!", rx_chan_idx, err);
+        FDDMA_ERROR("Failed to set rx chan-%d, err code: 0x%x !!!", rx_chan_idx, err);
         return FDDMA_OPS_ALLOCATE_CHAN_FAILED;
     }
 
     err = FSpimSetupTxDMAChannel(&spim_ddma, tx_chan_idx, (void *)tx_buf, bytes);
     if (FDDMA_SUCCESS != err)
     {
-        FDDMA_ERROR("setup tx chan-%d failed, err: 0x%x !!!", tx_chan_idx, err);
+        FDDMA_ERROR("Failed to set tx chan-%d, err code: 0x%x !!!", tx_chan_idx, err);
         return FDDMA_OPS_ALLOCATE_CHAN_FAILED;
     }
 
@@ -251,7 +252,7 @@ static int FDdmaSpimLoopback(u32 spi_id, FDdmaChanIndex tx_chan_idx, FDdmaChanIn
 
     FCacheDCacheInvalidateRange((uintptr)tx_buf, bytes);
     FCacheDCacheInvalidateRange((uintptr)rx_buf, bytes);
-    printf("after loopback ..... \r\n");
+    printf("After the loopback test ..... \r\n");
     printf("tx buf ===> \r\n");
     FtDumpHexByte((u8 *)tx_buf, bytes);
     printf("rx buf <=== \r\n");
@@ -268,15 +269,15 @@ static int FDdmaSpimLoopback(u32 spi_id, FDdmaChanIndex tx_chan_idx, FDdmaChanIn
 
     if (FDDMA_OPS_OK == ret)
     {
-        printf("loopback test successful !!!\r\n");
+        printf("The loopback test succeeded !!!\r\n");
     }
     else
     {
-        FDDMA_ERROR("loopback test failed !!!");
+        FDDMA_ERROR("The loopback test failed !!!");
     }
 
     /* disable ddma0 irq */
-    InterruptMask(spim_ddma.ddma->config.irq_num);        
+    InterruptMask(spim_ddma.ddma->config.irq_num);
     FSpimStopDMATransfer(&spim_ddma);
     FSpimRevokeRxDMAChannel(&spim_ddma);
     FSpimRevokeTxDMAChannel(&spim_ddma);
@@ -289,7 +290,7 @@ static void FDdmaCmdUsage()
 {
     printf("usage:\r\n");
     printf("    ddma spi-loopback <rx channel> <tx channel> <bytes> <intr>\r\n");
-    printf("        -- ddma spi-loopback test, 'bytes' of data will be transferred from 'tx' to 'rx' channel\r\n");
+    printf("        -- ddma spi loopback test, data will be transferred from 'tx' to 'rx' channel\r\n");
     printf("           <rx channel>: 0 ~ 7\r\n");
     printf("           <tx channel>: 0 ~ 7\r\n");
     printf("           <bytes>: 0 ~ 64\r\n");
@@ -301,10 +302,10 @@ static int FDdmaCmdEntry(int argc, char *argv[])
     int ret = 0;
 
     if (argc < 2)
-	{
-		FDdmaCmdUsage();
+    {
+        FDdmaCmdUsage();
         return -1;
-	} 
+    }
 
     if (!strcmp(argv[1], "spi-loopback"))
     {
@@ -342,19 +343,19 @@ static int FDdmaCmdEntry(int argc, char *argv[])
 SHELL_EXPORT_EXIT_MSG(ddma) =
 {
     {0, "success"},
-    {-1, "input args is not enough"},
-    {FDDMA_OPS_INVALID_STATE, "invalid state"},
-    {FDDMA_OPS_INIT_SPI_FAILED, "init spi failed"},
-    {FDDMA_OPS_INIT_DDMA_FAILED, "init ddma failed"},
-    {FDDMA_OPS_ALLOCATE_CHAN_FAILED, "allocate channel failed"},
-    {FDDMA_OPS_START_DDMA_FAILED, "start ddma failed"},
-    {FDDMA_OPS_START_CHAN_FAILED, "start ddma channel failed"},
+    {-1, "Not enough input parameters"},
+    {FDDMA_OPS_INVALID_STATE, "Invalid state"},
+    {FDDMA_OPS_INIT_SPI_FAILED, "Failed to initialize spi"},
+    {FDDMA_OPS_INIT_DDMA_FAILED, "Failed to initialize ddma"},
+    {FDDMA_OPS_ALLOCATE_CHAN_FAILED, "Failed channel allocation"},
+    {FDDMA_OPS_START_DDMA_FAILED, "Failed to start ddma"},
+    {FDDMA_OPS_START_CHAN_FAILED, "Failed to start the ddma channel"},
     {FDDMA_OPS_DELLOCATE_CHAN_FAILED, "deallocate channel failed"},
-    {FDDMA_OPS_STOP_DDMA_FAILED, "stop ddma failed"},
-    {FDDMA_OPS_STOP_DDMA_FAILED, "stop ddma channle failed"},
-    {FDDMA_OPS_SPI_TRANS_FAILED, "spi transfer failed"},
-    {FDDMA_OPS_SPI_TRANS_TIMEOUT, "spi transfer timout"},
-    {FDDMA_OPS_SPI_TEST_FAILED, "loopback test failed"}
+    {FDDMA_OPS_STOP_DDMA_FAILED, "Failed to release channel"},
+    {FDDMA_OPS_STOP_DDMA_FAILED, "Failure to stop the ddma channel"},
+    {FDDMA_OPS_SPI_TRANS_FAILED, "Spi transmission failure"},
+    {FDDMA_OPS_SPI_TRANS_TIMEOUT, "Spi transmission timeout"},
+    {FDDMA_OPS_SPI_TEST_FAILED, "The loopback test failed"}
 };
 
 SHELL_EXPORT_CMD_MSG(SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN), ddma, FDdmaCmdEntry, test ddma driver);

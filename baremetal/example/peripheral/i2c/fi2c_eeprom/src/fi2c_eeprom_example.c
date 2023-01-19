@@ -1,24 +1,25 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: fi2c_eeprom_example.c
  * Date: 2022-02-10 14:53:41
  * LastEditTime: 2022-02-17 17:40:48
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This file is for providing functions to file cmd_fi2c_eeprom.c
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  liushengming 2022/02/17    first commit
  */
 
 #include <string.h>
@@ -26,6 +27,7 @@
 #include "fparameters.h"
 #include "fkernel.h"
 #include "ftypes.h"
+#include "sdkconfig.h"
 #include "fdebug.h"
 #include "fpinctrl.h"
 #include "fsleep.h"
@@ -87,21 +89,21 @@ static FError FI2cEepromWritePoll(FI2c *instance_p, u32 inchip_addr, const u8 *b
     u32 loop;
     if (first_page_len >= buf_len)
     {
-        if(0 != buf_len)
+        if (0 != buf_len)
         {
             status = FI2cMasterWritePoll(instance_p,
-                                        inchip_addr,
-                                        AT24CXX_MEM_BYTE_LEN,
-                                        buf_p,
-                                        buf_len);
+                                         inchip_addr,
+                                         AT24CXX_MEM_BYTE_LEN,
+                                         buf_p,
+                                         buf_len);
             if (FI2C_SUCCESS != status)
             {
-                FI2C_ERROR("failed in first_page buf %p ret 0x%x",buf_p,status);
+                FI2C_ERROR("Failed in first_page buf %p ret 0x%x", buf_p, status);
                 return status;
             }
             else
             {
-                FI2C_INFO("write first_page buf %p", buf_p);
+                FI2C_INFO("Write first_page buf %p", buf_p);
             }
         }
         return status;
@@ -109,11 +111,11 @@ static FError FI2cEepromWritePoll(FI2c *instance_p, u32 inchip_addr, const u8 *b
     else
     {
         status = FI2cMasterWritePoll(instance_p,
-                                    inchip_addr,
-                                    AT24CXX_MEM_BYTE_LEN,
-                                    buf_p,
-                                    first_page_len);
-        FI2C_INFO("write first_page buf %p", buf_p);
+                                     inchip_addr,
+                                     AT24CXX_MEM_BYTE_LEN,
+                                     buf_p,
+                                     first_page_len);
+        FI2C_INFO("Write first_page buf %p", buf_p);
 
         buf_len -= first_page_len;
         buf_p += first_page_len;
@@ -124,40 +126,40 @@ static FError FI2cEepromWritePoll(FI2c *instance_p, u32 inchip_addr, const u8 *b
         for (loop = 0; loop < trans_times; loop++)
         {
             status = FI2cMasterWritePoll(instance_p,
-                                        inchip_addr + loop * trans_size,
-                                        AT24CXX_MEM_BYTE_LEN,
-                                        buf_p + loop * trans_size,
-                                        trans_size);
+                                         inchip_addr + loop * trans_size,
+                                         AT24CXX_MEM_BYTE_LEN,
+                                         buf_p + loop * trans_size,
+                                         trans_size);
             if (FI2C_SUCCESS != status)
             {
-                FI2C_ERROR("failed in loop %d buf %p ret 0x%x",
-                            loop,
-                            buf_p + loop * trans_size,
-                            status);
+                FI2C_ERROR("Failed in loop %d buf %p ret 0x%x",
+                           loop,
+                           buf_p + loop * trans_size,
+                           status);
                 break;
             }
             else
             {
-                FI2C_INFO("write loop %d buf %p", loop, buf_p + loop * trans_size);
+                FI2C_INFO("Write loop %d buf %p", loop, buf_p + loop * trans_size);
             }
         }
         if (0 != last_trans_len)
         {
             status = FI2cMasterWritePoll(instance_p,
-                                        inchip_addr + loop * trans_size,
-                                        AT24CXX_MEM_BYTE_LEN,
-                                        buf_p + loop * trans_size,
-                                        last_trans_len);
+                                         inchip_addr + loop * trans_size,
+                                         AT24CXX_MEM_BYTE_LEN,
+                                         buf_p + loop * trans_size,
+                                         last_trans_len);
             if (FI2C_SUCCESS != status)
             {
-                FI2C_ERROR("failed in loop %d buf %p ret 0x%x",
-                            loop,
-                            buf_p + loop * trans_size,
-                            status);
+                FI2C_ERROR("Failed in loop %d buf %p ret 0x%x",
+                           loop,
+                           buf_p + loop * trans_size,
+                           status);
             }
             else
             {
-                FI2C_INFO("write loop %d buf %p", loop, buf_p + loop * trans_size);
+                FI2C_INFO("Write loop %d buf %p", loop, buf_p + loop * trans_size);
             }
         }
     }
@@ -173,34 +175,34 @@ static FError FI2cEepromWriteIntr(FI2c *instance_p, u32 inchip_addr, const u8 *b
     u32 mask;
     /* Handling first page alignment */
     u8 first_page_len = EEPROM_PER_PAGE_SIZE - (inchip_addr % EEPROM_PER_PAGE_SIZE);
-    if(flag_intr == 0)
+    if (flag_intr == 0)
     {
         flag_intr = 1;
         /* umask i2c irq */
         InterruptSetPriority(instance_p->config.irq_num, instance_p->config.irq_prority);
         /* register intr callback */
-        InterruptInstall(instance_p->config.irq_num,FI2cMasterIntrHandler,instance_p,"fi2cmaster");
+        InterruptInstall(instance_p->config.irq_num, FI2cMasterIntrHandler, instance_p, "fi2cmaster");
         /* enable irq */
         InterruptUmask(instance_p->config.irq_num);
     }
 
-    if(first_page_len >= buf_len)
+    if (first_page_len >= buf_len)
     {
-        if(0 != buf_len)
+        if (0 != buf_len)
         {
             status = FI2cMasterWriteIntr(instance_p,
-                                        inchip_addr,
-                                        AT24CXX_MEM_BYTE_LEN,
-                                        buf_p,
-                                        buf_len);
+                                         inchip_addr,
+                                         AT24CXX_MEM_BYTE_LEN,
+                                         buf_p,
+                                         buf_len);
             if (FI2C_SUCCESS != status)
             {
-                FI2C_ERROR("failed in first_page buf %p ret 0x%x",buf_p,status);
+                FI2C_ERROR("Failed in first_page buf %p ret 0x%x", buf_p, status);
                 return status;
             }
             else
             {
-                FI2C_INFO("write first_page buf %p", buf_p);
+                FI2C_INFO("Write first_page buf %p", buf_p);
             }
         }
         return status;
@@ -208,11 +210,11 @@ static FError FI2cEepromWriteIntr(FI2c *instance_p, u32 inchip_addr, const u8 *b
     else
     {
         status = FI2cMasterWriteIntr(instance_p,
-                                    inchip_addr,
-                                    AT24CXX_MEM_BYTE_LEN,
-                                    buf_p,
-                                    first_page_len);
-        FI2C_INFO("write first_page buf %p", buf_p);
+                                     inchip_addr,
+                                     AT24CXX_MEM_BYTE_LEN,
+                                     buf_p,
+                                     first_page_len);
+        FI2C_INFO("Write first_page buf %p", buf_p);
         buf_len -= first_page_len;
         buf_p += first_page_len;
         inchip_addr += first_page_len;
@@ -222,41 +224,41 @@ static FError FI2cEepromWriteIntr(FI2c *instance_p, u32 inchip_addr, const u8 *b
         for (loop = 0; loop < trans_times; loop++)
         {
             status = FI2cMasterWriteIntr(instance_p,
-                                        inchip_addr + loop * trans_size,
-                                        AT24CXX_MEM_BYTE_LEN,
-                                        buf_p + loop * trans_size,
-                                        trans_size);
+                                         inchip_addr + loop * trans_size,
+                                         AT24CXX_MEM_BYTE_LEN,
+                                         buf_p + loop * trans_size,
+                                         trans_size);
             if (FI2C_SUCCESS != status)
             {
-                FI2C_ERROR("failed in loop %d buf %p ret 0x%x",
-                            loop,
-                            buf_p + loop * trans_size,
-                            status);
+                FI2C_ERROR("Failed in loop %d buf %p ret 0x%x",
+                           loop,
+                           buf_p + loop * trans_size,
+                           status);
                 break;
             }
             else
             {
-                FI2C_INFO("write loop %d buf %p", loop, buf_p + loop * trans_size);
+                FI2C_INFO("Write loop %d buf %p", loop, buf_p + loop * trans_size);
             }
         }
         if (0 != last_trans_len)
         {
             status = FI2cMasterWriteIntr(instance_p,
-                                        inchip_addr + loop * trans_size,
-                                        AT24CXX_MEM_BYTE_LEN,
-                                        buf_p + loop * trans_size,
-                                        last_trans_len);
+                                         inchip_addr + loop * trans_size,
+                                         AT24CXX_MEM_BYTE_LEN,
+                                         buf_p + loop * trans_size,
+                                         last_trans_len);
             if (FI2C_SUCCESS != status)
             {
-                FI2C_ERROR("failed in loop %d buf %p ret 0x%x",
-                            loop,
-                            buf_p + loop * trans_size,
-                            status);
+                FI2C_ERROR("Failed in loop %d buf %p ret 0x%x",
+                           loop,
+                           buf_p + loop * trans_size,
+                           status);
             }
             else
             {
-                FI2C_INFO("write loop %d buf %p", loop, buf_p + loop * trans_size);
-            } 
+                FI2C_INFO("Write loop %d buf %p", loop, buf_p + loop * trans_size);
+            }
         }
     }
     /*wait intr rec*/
@@ -265,9 +267,9 @@ static FError FI2cEepromWriteIntr(FI2c *instance_p, u32 inchip_addr, const u8 *b
         fsleep_millisec(1);
     }
     mask = FI2cGetIntr(instance_p);
-    mask &= ~FI2C_INTR_MASTER_WR_MASK; 
-    FI2cMasterSetupIntr(instance_p,mask);
-    
+    mask &= ~FI2C_INTR_MASTER_WR_MASK;
+    FI2cMasterSetupIntr(instance_p, mask);
+
     return status;
 }
 
@@ -288,17 +290,17 @@ static FError FI2cEepromReadIntr(FI2c *instance_p, u32 inchip_addr, u8 *buf_p, u
     FASSERT(instance_p);
     u32 loop;
     u32 mask;
-    if(flag_intr == 0)
+    if (flag_intr == 0)
     {
         flag_intr = 1;
         /* umask i2c irq */
         InterruptSetPriority(instance_p->config.irq_num, instance_p->config.irq_prority);
         /* register intr callback */
-        InterruptInstall(instance_p->config.irq_num,FI2cMasterIntrHandler,instance_p,"fi2cmaster");
+        InterruptInstall(instance_p->config.irq_num, FI2cMasterIntrHandler, instance_p, "fi2cmaster");
         /* enable irq */
         InterruptUmask(instance_p->config.irq_num);
     }
-    
+
     status = FI2cMasterReadIntr(instance_p,
                                 inchip_addr,
                                 AT24CXX_MEM_BYTE_LEN,
@@ -311,7 +313,7 @@ static FError FI2cEepromReadIntr(FI2c *instance_p, u32 inchip_addr, u8 *buf_p, u
     }
     mask = FI2cGetIntr(instance_p);
     mask &= ~FI2C_INTR_MASTER_RD_MASK;
-    FI2cMasterSetupIntr(instance_p,mask);
+    FI2cMasterSetupIntr(instance_p, mask);
 
     return status;
 }
@@ -325,33 +327,33 @@ static void FI2cEepromSetIoMux(u32 instance_id)
     switch (instance_id)
     {
 #if defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_F2000_4)
-    case I2C_INSTANCE_0: 
-        sclpad_off = FIOCTRL_I2C0_SCL_PAD; /* i2c0-scl: func 0 */
-        sdapad_off = FIOCTRL_I2C0_SDA_PAD; /* i2c0-sda: func 0 */
-        scl_fun = FPIN_FUNC0;
-        sda_fun = FPIN_FUNC0;
-        break;
-    case I2C_INSTANCE_1:
-        sclpad_off = FIOCTRL_ALL_PLL_LOCK_PAD; /* i2c1-scl: func 2 */
-        sdapad_off = FIOCTRL_CRU_CLK_OBV_PAD; /* i2c1-sda: func 2 */
-        scl_fun = FPIN_FUNC2;
-        sda_fun = FPIN_FUNC2;
-        break;
-    case I2C_INSTANCE_2:
-        sclpad_off = FIOCTRL_SWDO_SWJ_PAD; /* i2c2-scl: func 2 */
-        sdapad_off = FIOCTRL_TDO_SWJ_IN_PAD; /* i2c2-sda: func 2 */
-        scl_fun = FPIN_FUNC2;
-        sda_fun = FPIN_FUNC2;
-        break;
-    case I2C_INSTANCE_3:
-        sclpad_off = FIOCTRL_HDT_MB_DONE_STATE_PAD; /* i2c3-scl: func 2 */
-        sdapad_off = FIOCTRL_HDT_MB_FAIL_STATE_PAD; /* i2c3-sda: func 2 */
-        scl_fun = FPIN_FUNC2;
-        sda_fun = FPIN_FUNC2;
-        break;
-    default:
-        FASSERT(0);
-        break;
+        case FI2C0_ID:
+            sclpad_off = FIOCTRL_I2C0_SCL_PAD; /* i2c0-scl: func 0 */
+            sdapad_off = FIOCTRL_I2C0_SDA_PAD; /* i2c0-sda: func 0 */
+            scl_fun = FPIN_FUNC0;
+            sda_fun = FPIN_FUNC0;
+            break;
+        case FI2C1_ID:
+            sclpad_off = FIOCTRL_ALL_PLL_LOCK_PAD; /* i2c1-scl: func 2 */
+            sdapad_off = FIOCTRL_CRU_CLK_OBV_PAD; /* i2c1-sda: func 2 */
+            scl_fun = FPIN_FUNC2;
+            sda_fun = FPIN_FUNC2;
+            break;
+        case FI2C2_ID:
+            sclpad_off = FIOCTRL_SWDO_SWJ_PAD; /* i2c2-scl: func 2 */
+            sdapad_off = FIOCTRL_TDO_SWJ_IN_PAD; /* i2c2-sda: func 2 */
+            scl_fun = FPIN_FUNC2;
+            sda_fun = FPIN_FUNC2;
+            break;
+        case FI2C3_ID:
+            sclpad_off = FIOCTRL_HDT_MB_DONE_STATE_PAD; /* i2c3-scl: func 2 */
+            sdapad_off = FIOCTRL_HDT_MB_FAIL_STATE_PAD; /* i2c3-sda: func 2 */
+            scl_fun = FPIN_FUNC2;
+            sda_fun = FPIN_FUNC2;
+            break;
+        default:
+            FASSERT(0);
+            break;
     }
 
     FPinSetFunc(sclpad_off, scl_fun);
@@ -374,7 +376,7 @@ int FI2cEepromInit(u32 instance_id, int speed_rate)
     config_p = FI2cLookupConfig(instance_id);
     if (NULL == config_p)
     {
-        FI2C_ERROR("config of i2c instance %d non found", instance_id);
+        FI2C_ERROR("Config of i2c instance %d non found", instance_id);
         return -1;
     }
 
@@ -392,10 +394,10 @@ int FI2cEepromInit(u32 instance_id, int speed_rate)
     instance_p->master_evt_handlers[FI2C_EVT_MASTER_TRANS_ABORTED] = FI2cIntrTxAbrtcallback;
     instance_p->master_evt_handlers[FI2C_EVT_MASTER_READ_DONE] = FI2cIntrRxFullcallback;
     instance_p->master_evt_handlers[FI2C_EVT_MASTER_WRITE_DONE] = FI2cIntrTxEmptycallback;
-    
+
     if (FI2C_SUCCESS != status)
     {
-        FI2C_ERROR("init i2c master failed, ret: 0x%x", status);
+        FI2C_ERROR("Init i2c master failed, ret: 0x%x", status);
         return -2;
     }
 
@@ -406,7 +408,7 @@ int FI2cEepromInit(u32 instance_id, int speed_rate)
 int FI2cEepromDeinit(void)
 {
     FI2c *instance_p = &device;
-    if(flag_intr != 0)
+    if (flag_intr != 0)
     {
         InterruptMask(instance_p->config.irq_num);
     }
@@ -428,15 +430,15 @@ int FI2cEepromWrite(u8 type, const u8 *buf_p, u32 buf_len, u32 inchip_offset)
     if (buf_len < EEPROM_MAX_SIZE && inchip_offset < EEPROM_MAX_LENGTH)
     {
         /* code */
-        if((EEPROM_MAX_SIZE - inchip_offset) < buf_len*8)
+        if ((EEPROM_MAX_SIZE - inchip_offset) < buf_len * 8)
         {
-            FI2C_ERROR("write to eeprom failed, out of eeprom size.");
+            FI2C_ERROR("Write to eeprom failed, out of eeprom size.");
             return FI2C_ERR_INVAL_PARM;
         }
     }
     else
     {
-        FI2C_ERROR("write to eeprom failed, out of eeprom size.");
+        FI2C_ERROR("Write to eeprom failed, out of eeprom size.");
         return FI2C_ERR_INVAL_PARM;
     }
     /*
@@ -452,7 +454,7 @@ int FI2cEepromWrite(u8 type, const u8 *buf_p, u32 buf_len, u32 inchip_offset)
     }
     if (FI2C_SUCCESS != status)
     {
-        FI2C_ERROR("write to eeprom failed, ret: 0x%x", status);
+        FI2C_ERROR("Write to eeprom failed, ret: 0x%x", status);
         return -3;
     }
     return 0;
@@ -477,7 +479,7 @@ int FI2cEepromRead(u8 type, u8 *buf_p, u32 buf_len, u32 inchip_offset)
     }
     if (FI2C_SUCCESS != status)
     {
-        FI2C_ERROR("read eeprom failed, ret: 0x%x", status);
+        FI2C_ERROR("Read eeprom failed, ret: 0x%x", status);
         return -4;
     }
     return 0;

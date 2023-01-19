@@ -1,24 +1,26 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: fspim_ops.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 08:24:47
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This file is for providing functions used in cmd_fspim.c file.
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  zhugengyu   2022/4/15    first commit
+ * 1.1  zhugengyu   2022/5/17    add spi lookback example
  */
 
 /***************************** Include Files *********************************/
@@ -36,10 +38,10 @@
 #include "fspim_hw.h" /* include low-level header file for internal probe */
 #include "fspim_ops.h"
 #if defined(FSPIM_VERSION_1)
-#include "fgpio.h"
+    #include "fgpio.h"
 #endif
 /************************** Constant Definitions *****************************/
-#define FSPIM_TX_RX_LENGTH      256  
+#define FSPIM_TX_RX_LENGTH      256
 #define FSPIM_DELAY_MS          100 /* Timer Delay in milli-seconds */
 
 /**************************** Type Definitions *******************************/
@@ -68,9 +70,9 @@ FSpim *FSpimOpsGetInstance(void)
 
 #if defined(FSPIM_VERSION_1)
 /* D2000/FT2000-4 使用GPIO引脚控制片选信号 */
-static FGpioPinId cs_pin_id = 
+static FGpioPinId cs_pin_id =
 {
-    .ctrl = FGPIO_ID_1,
+    .ctrl = FGPIO1_ID,
     .port = FGPIO_PORT_A,
     .pin = FGPIO_PIN_5
 };
@@ -93,9 +95,13 @@ static void FSpimSetupCs(void)
 static void FSpimCsOnOff(boolean on)
 {
     if (on)
+    {
         FGpioSetOutputValue(&cs_pin, FGPIO_PIN_LOW);
+    }
     else
+    {
         FGpioSetOutputValue(&cs_pin, FGPIO_PIN_HIGH);
+    }
 }
 
 #elif defined(FSPIM_VERSION_2)
@@ -119,12 +125,14 @@ static int FSpimWaitRxDone(int timeout)
         fsleep_microsec(2);
 
         if (0 >= --timeout)
+        {
             break;
+        }
     }
 
     if (0 >= timeout)
     {
-        FSPIM_ERROR("wait rx timeout");
+        FSPIM_ERROR("Wait for rx timeout");
         return FSPIM_OPS_TRANS_TIMEOUT;
     }
 
@@ -149,7 +157,7 @@ static int FSpimTxRxInterrupt(u8 *tx_buf, fsize_t tx_len, u8 *rx_buf, fsize_t rx
 
     if (FSPIM_OPS_OK != FSpimWaitRxDone(100))
     {
-        FSPIM_DEBUG("wait rx timeout !!!");
+        FSPIM_DEBUG("Wait for rx timeout !!!");
         ret = FSPIM_OPS_TRANS_TIMEOUT;
     }
 
@@ -159,7 +167,7 @@ static int FSpimTxRxInterrupt(u8 *tx_buf, fsize_t tx_len, u8 *rx_buf, fsize_t rx
 
 static FError FSpimSetupInterrupt(FSpim *instance_p)
 {
-	FASSERT(instance_p);
+    FASSERT(instance_p);
     FSpimConfig *config_p = &instance_p->config;
     uintptr base_addr = config_p->base_addr;
     u32 evt;
@@ -167,15 +175,15 @@ static FError FSpimSetupInterrupt(FSpim *instance_p)
     u32 cpu_id = 0;
 
     GetCpuId(&cpu_id);
-    FSPIM_INFO("cpu_id is cpu_id %d", cpu_id);
+    FSPIM_INFO("cpu id is cpu_id %d", cpu_id);
     InterruptSetTargetCpus(config_p->irq_num, cpu_id);
 
     InterruptSetPriority(config_p->irq_num, config_p->irq_prority);
 
     /* register intr callback */
-    InterruptInstall(config_p->irq_num, 
-                     FSpimInterruptHandler, 
-                     instance_p, 
+    InterruptInstall(config_p->irq_num,
+                     FSpimInterruptHandler,
+                     instance_p,
                      NULL);
 
     /* enable tx fifo overflow / rx overflow / rx full */
@@ -184,7 +192,7 @@ static FError FSpimSetupInterrupt(FSpim *instance_p)
     /* enable irq */
     InterruptUmask(config_p->irq_num);
 
-    return FSPIM_SUCCESS;    
+    return FSPIM_SUCCESS;
 }
 
 static void FSpimSendRxDoneEvent(void *instance_p, void *param)
@@ -223,14 +231,14 @@ int FSpimOpsInit(u32 spi_id, boolean test_mode, boolean en_dma, boolean bit_16)
         return FSPIM_OPS_ALREADY_INIT;
     }
 
-    if (spi_id >= FSPI_DEVICE_NUM)
+    if (spi_id >= FSPI_NUM)
     {
         return FSPIM_OPS_INVALID_PARA;
     }
 
     FError ret = FSPIM_SUCCESS;
     FSpim *spim_p = &spim;
-    
+
 #if defined(CONFIG_TARGET_E2000)
     FIOPadSetSpimMux(spi_id);
 #endif
@@ -239,7 +247,7 @@ int FSpimOpsInit(u32 spi_id, boolean test_mode, boolean en_dma, boolean bit_16)
     spim_config.slave_dev_id = FSPIM_SLAVE_DEV_0;
     spim_config.cpha = FSPIM_CPHA_2_EDGE;
     spim_config.cpol = FSPIM_CPOL_LOW;
-    spim_config.n_bytes = bit_16 ? FSPIM_2_BYTE: FSPIM_1_BYTE;
+    spim_config.n_bytes = bit_16 ? FSPIM_2_BYTE : FSPIM_1_BYTE;
     spim_config.en_test = test_mode;
     spim_config.en_dma = en_dma;
 
@@ -251,7 +259,7 @@ int FSpimOpsInit(u32 spi_id, boolean test_mode, boolean en_dma, boolean bit_16)
 
     FSpimSetupCs();
 
-    FSPIM_INFO("init spi-%d success !!!", spi_id);
+    FSPIM_INFO("Initialization of spi-%d was successful !!!", spi_id);
     is_ready = TRUE;
     return FSPIM_OPS_OK;
 }
@@ -284,7 +292,7 @@ int FSpimLoopBack(u32 bytes, FSpimOpsLoopBackType type)
 
     if (FALSE == is_ready)
     {
-        FSPIM_ERROR("spi not inited");
+        FSPIM_ERROR("spi is not initialized");
         return FSPIM_OPS_NOT_YET_INIT;
     }
 
@@ -298,7 +306,9 @@ int FSpimLoopBack(u32 bytes, FSpimOpsLoopBackType type)
     {
         err = FSpimSetupInterrupt(spim_p);
         if (FSPIM_SUCCESS != err)
+        {
             return FSPIM_OPS_INIT_FAILED;
+        }
 
         FSpimRegisterIntrruptHandler(spim_p, FSPIM_INTR_EVT_RX_DONE, FSpimSendRxDoneEvent, &rx_done);
     }

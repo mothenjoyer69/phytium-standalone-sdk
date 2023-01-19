@@ -1,25 +1,26 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: fgpio_sinit.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 08:25:29
- * Description:  This files is for GPIO static variables
- * 
- * Modify History: 
+ * Description:  This files is for GPIO static variables implementation
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 1.0   zhugengyu  2022-3-1     init commit
+ * 1.0   zhugengyu  2022/3/1     init commit
+ * 2.0   zhugengyu  2022/7/1     support e2000
  */
 
 
@@ -39,9 +40,11 @@
 
 /************************** Variable Definitions *****************************/
 #if defined(FGPIO_VERSION_1) /* FT2000-4, D2000 */
-extern const FGpioConfig fgpio_cfg_tbl[FGPIO_NUM];
+    extern const FGpioConfig fgpio_cfg_tbl[FGPIO_NUM];
 #elif defined(FGPIO_VERSION_2) /* E2000 GPIO 0 ~ 5 */
-extern FGpioConfig fgpio_cfg_tbl[FGPIO_NUM];
+    extern FGpioConfig fgpio_cfg_tbl[FGPIO_NUM];
+#elif defined(FT_TR21) /*  */
+    extern const FGpioConfig fgpio_cfg_tbl[FGPIO_NUM];
 #endif
 
 /*****************************************************************************/
@@ -67,7 +70,7 @@ const FGpioConfig *FGpioLookupConfig(u32 instance_id)
         }
     }
 
-    return ptr;    
+    return ptr;
 }
 #elif defined(FGPIO_VERSION_2) /* E2000 GPIO 0 ~ 5 */
 /**
@@ -92,15 +95,15 @@ static void FGpioSetIrqNum(u32 instance_id, FGpioConfig *ptr)
     }
     else
     {
-        if (FGPIO_ID_3 == instance_id)
+        if (FGPIO3_ID == instance_id)
         {
             irq_num = FGPIO_3_IRQ_NUM;
         }
-        else if (FGPIO_ID_4 == instance_id)
+        else if (FGPIO4_ID == instance_id)
         {
             irq_num = FGPIO_4_IRQ_NUM;
         }
-        else if (FGPIO_ID_5 == instance_id)
+        else if (FGPIO5_ID == instance_id)
         {
             irq_num = FGPIO_5_IRQ_NUM;
         }
@@ -125,7 +128,7 @@ const FGpioConfig *FGpioLookupConfig(u32 instance_id)
 {
     const FGpioConfig *ptr = NULL;
     u32 index;
-    static boolean irq_num_set = FALSE; 
+    static boolean irq_num_set = FALSE;
 
     if (FALSE == irq_num_set) /* set irq num in the first time */
     {
@@ -147,4 +150,30 @@ const FGpioConfig *FGpioLookupConfig(u32 instance_id)
 
     return ptr;
 }
+
+#elif defined(FT_TR21) /* */
+
+/**
+ * @name: FGpioLookupConfig
+ * @msg: 获取GPIO控制器的默认配置
+ * @return {const FGpioConfig *} GPIO控制器的默认配置
+ * @param {u32} instance_id, GPIO控制器实例号
+ */
+const FGpioConfig *FGpioLookupConfig(u32 instance_id)
+{
+    const FGpioConfig *ptr = NULL;
+    u32 index;
+
+    for (index = 0; index < FGPIO_NUM; index++) /* find configs of controller */
+    {
+        if (fgpio_cfg_tbl[index].instance_id == instance_id)
+        {
+            ptr = &fgpio_cfg_tbl[index];
+            break;
+        }
+    }
+
+    return ptr;
+}
+
 #endif

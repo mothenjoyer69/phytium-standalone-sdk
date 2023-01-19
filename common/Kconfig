@@ -1,6 +1,5 @@
 
 
-
 choice DEBUG_LOG_LEVEL
     prompt "Debug Log Level"
     default LOG_ERROR

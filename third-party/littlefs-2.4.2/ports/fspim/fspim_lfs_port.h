@@ -14,23 +14,25 @@
  * FilePath: fspim_lfs_port.h
  * Date: 2022-04-06 16:07:32
  * LastEditTime: 2022-04-06 16:07:33
- * Description:  This files is for 
+ * Description:  This file is for little fs spim port
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu  2022/4/7     init commit
  */
 #ifndef  LITTLE_FS_FSPIM_PORT_H
 #define  LITTLE_FS_FSPIM_PORT_H
+
+
+/***************************** Include Files *********************************/
+#include "lfs.h"
+#include "lfs_port.h"
 
 #ifdef __cplusplus
 extern "C"
 {
 #endif
-
-/***************************** Include Files *********************************/
-#include "lfs.h"
-#include "lfs_port.h"
 
 /************************** Constant Definitions *****************************/
 enum

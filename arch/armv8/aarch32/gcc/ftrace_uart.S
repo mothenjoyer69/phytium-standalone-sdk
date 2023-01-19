@@ -14,12 +14,12 @@
  * FilePath: trace_uart.S
  * Date: 2022-06-10 14:49:22
  * LastEditTime: 2022-06-13 16:13:32
- * Description:  This files is for aarch32 trace uart function implmentation
+ * Description:  This file is for aarch32 trace uart function implmentation
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 1.0   zhugengyu  2022/6/13    init commit
+ * 1.0   huanghe   2022/6/13    first release
  */
 
 #include "ftrace.h"

@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: fsdmmc_dma.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 08:49:31
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This file is dma descriptor management API.
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  * 1.0   zhugengyu  2021/12/2    init
@@ -68,7 +68,7 @@ void FSdmmcSetReadDMA(uintptr base_addr, uintptr card_addr, u32 blk_cnt, void *b
     FSDMMC_INFO("sd card: 0x%x:0x%x ==> mem space: 0x%x:0x%x",
                 srch, srcl, dsth, dstl);
 
-    FSDMMC_INFO("read %d blks from 0x%x", blk_cnt, card_addr);
+    FSDMMC_INFO("Read %d blks from 0x%x", blk_cnt, card_addr);
 
     /* DMA 复位 */
     FSDMMC_SET_BIT(base_addr, FSDMMC_SOFTWARE_RESET_REG_OFFSET, FSDMMC_SOFTWARE_RESET_BDRST);
@@ -82,7 +82,9 @@ void FSdmmcSetReadDMA(uintptr base_addr, uintptr card_addr, u32 blk_cnt, void *b
     FSdmmcClearBDInterruptStatus(base_addr);
     FSdmmcClearNormalInterruptStatus(base_addr);
 
-    FSDMMC_INFO("base addr: 0x%x buf_p: %p", base_addr, buf_p);
+    FSDMMC_INFO("Base addr: 0x%x buf_p: %p", base_addr, buf_p);
+
+    FSDMMC_DATA_BARRIER();
 
     /* DMA 读卡地址配置：4 个 cycle
     系统低 4B-系统高 4B-SD 低 4B- SD 高 4B */
@@ -114,9 +116,9 @@ void FSdmmcSetWriteDMA(uintptr base_addr, uintptr card_addr, u32 blk_cnt, const 
     u32 dstl = LOWER_32_BITS((uintptr)card_addr);
 
     FSDMMC_INFO("mem space: 0x%x:0x%x ==> sd card: 0x%x:0x%x",
-                 srch, srcl, dsth, dstl);
+                srch, srcl, dsth, dstl);
 
-    FSDMMC_INFO("write %d blks from 0x%x", blk_cnt, card_addr);
+    FSDMMC_INFO("Write %d blks from 0x%x", blk_cnt, card_addr);
 
     /* DMA 复位 */
     FSDMMC_SET_BIT(base_addr, FSDMMC_SOFTWARE_RESET_REG_OFFSET, FSDMMC_SOFTWARE_RESET_BDRST);
@@ -129,6 +131,8 @@ void FSdmmcSetWriteDMA(uintptr base_addr, uintptr card_addr, u32 blk_cnt, const 
     FSdmmcClearErrorInterruptStatus(base_addr);
     FSdmmcClearBDInterruptStatus(base_addr);
     FSdmmcClearNormalInterruptStatus(base_addr);
+
+    FSDMMC_DATA_BARRIER();
 
     /* DMA 写卡地址配置：4 个 cycle
     系统低 4B-系统高 4B-SD 低 4B- SD 高 4B */

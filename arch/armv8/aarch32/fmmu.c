@@ -1,24 +1,26 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
- * FilePath: mmu.c
+ * See the Phytium Public License for more details.
+ *
+ *
+ * FilePath: fmmu.c
  * Date: 2022-02-10 14:53:41
  * LastEditTime: 2022-02-17 17:30:19
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This file provides APIs for enabling/disabling MMU and setting the memory
+ * attributes for sections, in the MMU translation table.
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   huanghe     2021/7/3     first release
  */
 
 #include "sdkconfig.h"
@@ -44,7 +46,9 @@ void Dump2ndPageTable(u32 *ptb)
         if ((pte2 & 0x3) == 0)
         {
             if (fcnt == 0)
+            {
                 f_printk("    ");
+            }
             f_printk("%04x: ", i);
             fcnt++;
             if (fcnt == 16)
@@ -64,15 +68,15 @@ void Dump2ndPageTable(u32 *ptb)
         if ((pte2 & 0x3) == 0x1)
         {
             f_printk("L,ap:%lx,xn:%ld,texcb:%02lx\r\n",
-                   ((pte2 >> 7) | (pte2 >> 4)) & 0xf,
-                   (pte2 >> 15) & 0x1,
-                   ((pte2 >> 10) | (pte2 >> 2)) & 0x1f);
+                     ((pte2 >> 7) | (pte2 >> 4)) & 0xf,
+                     (pte2 >> 15) & 0x1,
+                     ((pte2 >> 10) | (pte2 >> 2)) & 0x1f);
         }
         else
         {
             f_printk("S,ap:%lx,xn:%ld,texcb:%02lx\r\n",
-                   ((pte2 >> 7) | (pte2 >> 4)) & 0xf, pte2 & 0x1,
-                   ((pte2 >> 4) | (pte2 >> 2)) & 0x1f);
+                     ((pte2 >> 7) | (pte2 >> 4)) & 0xf, pte2 & 0x1,
+                     ((pte2 >> 4) | (pte2 >> 2)) & 0x1f);
         }
     }
 }
@@ -111,7 +115,7 @@ void DumpPageTable(u32 *ptb)
         else if ((pte1 & 0x3) == 0x1)
         {
             f_printk("pte,ns:%ld,domain:%ld\r\n",
-                   (pte1 >> 3) & 0x1, (pte1 >> 5) & 0xf);
+                     (pte1 >> 3) & 0x1, (pte1 >> 5) & 0xf);
             /*
              *rt_hw_cpu_dump_page_table_2nd((void*)((pte1 & 0xfffffc000)
              *                               - 0x80000000 + 0xC0000000));
@@ -120,22 +124,22 @@ void DumpPageTable(u32 *ptb)
         else if (pte1 & (1 << 18))
         {
             f_printk("super section,ns:%ld,ap:%lx,xn:%ld,texcb:%02lx\r\n",
-                   (pte1 >> 19) & 0x1,
-                   ((pte1 >> 13) | (pte1 >> 10)) & 0xf,
-                   (pte1 >> 4) & 0x1,
-                   ((pte1 >> 10) | (pte1 >> 2)) & 0x1f);
+                     (pte1 >> 19) & 0x1,
+                     ((pte1 >> 13) | (pte1 >> 10)) & 0xf,
+                     (pte1 >> 4) & 0x1,
+                     ((pte1 >> 10) | (pte1 >> 2)) & 0x1f);
         }
         else
         {
             f_printk("section,ns:%ld,ap:%lx,"
-                   "xn:%ld,texcb:%02lx,domain:%ld\r\n",
-                   (pte1 >> 19) & 0x1,
-                   ((pte1 >> 13) | (pte1 >> 10)) & 0xf,
-                   (pte1 >> 4) & 0x1,
-                   (((pte1 & (0x7 << 12)) >> 10) |
-                    ((pte1 & 0x0c) >> 2)) &
-                       0x1f,
-                   (pte1 >> 5) & 0xf);
+                     "xn:%ld,texcb:%02lx,domain:%ld\r\n",
+                     (pte1 >> 19) & 0x1,
+                     ((pte1 >> 13) | (pte1 >> 10)) & 0xf,
+                     (pte1 >> 4) & 0x1,
+                     (((pte1 & (0x7 << 12)) >> 10) |
+                      ((pte1 & 0x0c) >> 2)) &
+                     0x1f,
+                     (pte1 >> 5) & 0xf);
         }
     }
 }
@@ -176,11 +180,11 @@ unsigned long SetDomainReg(unsigned long domain_val)
 
 void InitMMUTable(void)
 {
-    
-extern struct mem_desc platform_mem_desc[] ;
-extern const u32 platform_mem_desc_size ;
 
-    struct mem_desc *mdesc ; 
+    extern struct mem_desc platform_mem_desc[] ;
+    extern const u32 platform_mem_desc_size ;
+
+    struct mem_desc *mdesc ;
     u32 size ;
 
     mdesc = platform_mem_desc;
@@ -192,7 +196,7 @@ extern const u32 platform_mem_desc_size ;
                     mdesc->paddr_start, mdesc->attr);
         mdesc++;
     }
-    
+
 }
 
 
@@ -210,9 +214,9 @@ void InitMMU(void)
 /**
  * @name: InitCache
  * @msg:  Enable MMU for processor in 32bit mode. This function
- *			invalidates the instruction and data caches before enabling MMU.
+ *          invalidates the instruction and data caches before enabling MMU.
  * @return {*}
- * @note: 
+ * @note:
  */
 void InitCache(void)
 {
@@ -229,18 +233,18 @@ void InitCache(void)
 
 /**
  * @name: FSetTlbAttributes
- * @msg:  This function sets the memory attributes for a section 
+ * @msg:  This function sets the memory attributes for a section
  * @param {uintptr} addr is 32-bit address for which the attributes need to be set.
- * @param {fsize_t} size of the mapped memory region in bytes 
+ * @param {fsize_t} size of the mapped memory region in bytes
  * @param {u32} attrib or the specified memory region.
  * @return {*}
  */
-void FSetTlbAttributes(uintptr addr,fsize_t size,u32 attrib)
+void FSetTlbAttributes(uintptr addr, fsize_t size, u32 attrib)
 {
     volatile u32 *ptt;
     volatile int i, nsec;
     ptt = (u32 *)MMUTable + (addr >> 20);
-    nsec = size>>20;
+    nsec = size >> 20;
 
     for (i = 0; i <= nsec; i++)
     {
@@ -250,9 +254,9 @@ void FSetTlbAttributes(uintptr addr,fsize_t size,u32 attrib)
 
     FCacheDCacheFlush();
     /* Invalidate all cached copies of translation table entries from TLBs that are from any level of the translation table walk. */
-    MTCP(FREG_CP15_TLBIALL,0U) ;
+    MTCP(FREG_CP15_TLBIALL, 0U) ;
     /* Invalidate all entries from branch predictors. */
-    MTCP(FREG_CP15_BPIALL,0U) ;
+    MTCP(FREG_CP15_BPIALL, 0U) ;
 
     DSB();
     ISB();

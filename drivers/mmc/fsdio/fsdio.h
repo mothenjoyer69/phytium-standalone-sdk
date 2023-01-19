@@ -1,36 +1,32 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: fsdio.h
  * Date: 2022-05-26 16:20:52
  * LastEditTime: 2022-05-26 16:20:53
- * Description:  This files is for sdio user interface definition
- * 
- * Modify History: 
+ * Description:  This file is for sdio user interface definition
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  * 1.0   zhugengyu  2021/12/2    init
  * 1.1   zhugengyu  2022/6/6     modify according to tech manual.
  * 1.2   zhugengyu  2022/7/15    adopt to e2000
+ * 1.3   zhugengyu  2022/11/23   fix multi-block rw issues
  */
 
-#ifndef  DRIVERS_FSDIO_H
-#define  DRIVERS_FSDIO_H
-
-#ifdef __cplusplus
-extern "C"
-{
-#endif
+#ifndef  FSDIO_H
+#define  FSDIO_H
 
 /***************************** Include Files *********************************/
 
@@ -38,19 +34,24 @@ extern "C"
 #include "ferror_code.h"
 #include "fkernel.h"
 
+#ifdef __cplusplus
+extern "C"
+{
+#endif
 /************************** Constant Definitions *****************************/
 
 /* SDIO driver error code */
-#define FSDIO_SUCCESS           FT_SUCCESS
-#define FSDIO_ERR_TIMEOUT       FT_MAKE_ERRCODE(ErrModBsp, ErrBspMmc, 1)
-#define FSDIO_ERR_NOT_INIT      FT_MAKE_ERRCODE(ErrModBsp, ErrBspMmc, 2)
-#define FSDIO_ERR_SHORT_BUF     FT_MAKE_ERRCODE(ErrModBsp, ErrBspMmc, 3)
-#define FSDIO_ERR_NOT_SUPPORT   FT_MAKE_ERRCODE(ErrModBsp, ErrBspMmc, 4)
-#define FSDIO_ERR_INVALID_STATE FT_MAKE_ERRCODE(ErrModBsp, ErrBspMmc, 5)
-#define FSDIO_ERR_TRANS_TIMEOUT FT_MAKE_ERRCODE(ErrModBsp, ErrBspMmc, 6)
-#define FSDIO_ERR_CMD_TIMEOUT   FT_MAKE_ERRCODE(ErrModBsp, ErrBspMmc, 7)
-#define FSDIO_ERR_NO_CARD       FT_MAKE_ERRCODE(ErrModBsp, ErrBspMmc, 8)
-#define FSDIO_ERR_BUSY          FT_MAKE_ERRCODE(ErrModBsp, ErrBspMmc, 9)
+#define FSDIO_SUCCESS               FT_SUCCESS
+#define FSDIO_ERR_TIMEOUT           FT_MAKE_ERRCODE(ErrModBsp, ErrBspMmc, 1)
+#define FSDIO_ERR_NOT_INIT          FT_MAKE_ERRCODE(ErrModBsp, ErrBspMmc, 2)
+#define FSDIO_ERR_SHORT_BUF         FT_MAKE_ERRCODE(ErrModBsp, ErrBspMmc, 3)
+#define FSDIO_ERR_NOT_SUPPORT       FT_MAKE_ERRCODE(ErrModBsp, ErrBspMmc, 4)
+#define FSDIO_ERR_INVALID_STATE     FT_MAKE_ERRCODE(ErrModBsp, ErrBspMmc, 5)
+#define FSDIO_ERR_TRANS_TIMEOUT     FT_MAKE_ERRCODE(ErrModBsp, ErrBspMmc, 6)
+#define FSDIO_ERR_CMD_TIMEOUT       FT_MAKE_ERRCODE(ErrModBsp, ErrBspMmc, 7)
+#define FSDIO_ERR_NO_CARD           FT_MAKE_ERRCODE(ErrModBsp, ErrBspMmc, 8)
+#define FSDIO_ERR_BUSY              FT_MAKE_ERRCODE(ErrModBsp, ErrBspMmc, 9)
+#define FSDIO_ERR_DMA_BUF_UNALIGN   FT_MAKE_ERRCODE(ErrModBsp, ErrBspMmc, 10)
 
 typedef enum
 {
@@ -80,26 +81,25 @@ typedef enum
     FSDIO_NUM_OF_EVT
 } FSdioEvtType; /* SDIO event type */
 
-#define FSDIO_DEFAULT_BLOCK_SZ          512U
 #define FSDIO_SD_400KHZ                 400000U
-#define FSDIO_SD_25_MHZ                 25000000U  
+#define FSDIO_SD_25_MHZ                 25000000U
 #define FSDIO_SD_50_MHZ                 50000000U
 /**************************** Type Definitions *******************************/
 typedef struct _FSdio FSdio;
 
 typedef void (*FSdioRelaxHandler)(void);
-typedef void (*FSdioEvtHandler)(FSdio *const instance_p, void *args);
+typedef void (*FSdioEvtHandler)(FSdio *const instance_p, void *args, u32 status, u32 dmac_status);
 
 typedef struct
 {
     u32 attribute; /* ds0 */
-#define FSDIO_IDMAC_DES0_DIC	BIT(1)/* 内部描述表不触发TI/RI中断 */
-#define FSDIO_IDMAC_DES0_LD	    BIT(2)/* 数据的最后一个描述符 */
-#define FSDIO_IDMAC_DES0_FD	    BIT(3)/* 数据的第一个描述符 */
-#define FSDIO_IDMAC_DES0_CH	    BIT(4)/* 链接下一个描述符地址 */
-#define FSDIO_IDMAC_DES0_ER	    BIT(5)/* 链表已经到达最后一个链表 */
-#define FSDIO_IDMAC_DES0_CES	BIT(30)/* RINTSTS寄存器错误汇总 */
-#define FSDIO_IDMAC_DES0_OWN	BIT(31)/* 描述符关联DMA，完成传输后该位置置0 */
+#define FSDIO_IDMAC_DES0_DIC    BIT(1)/* 内部描述表不触发TI/RI中断 */
+#define FSDIO_IDMAC_DES0_LD     BIT(2)/* 数据的最后一个描述符 */
+#define FSDIO_IDMAC_DES0_FD     BIT(3)/* 数据的第一个描述符 */
+#define FSDIO_IDMAC_DES0_CH     BIT(4)/* 链接下一个描述符地址 */
+#define FSDIO_IDMAC_DES0_ER     BIT(5)/* 链表已经到达最后一个链表 */
+#define FSDIO_IDMAC_DES0_CES    BIT(30)/* RINTSTS寄存器错误汇总 */
+#define FSDIO_IDMAC_DES0_OWN    BIT(31)/* 描述符关联DMA，完成传输后该位置置0 */
     u32 non1; /* ds1 --> unused */
     u32 len; /* ds2 bit[25:13] buffer2 size，bit[12:0] buffer1 size*/
 #define FSDIO_IDMAC_DES2_BUF1_MASK      GENMASK(12, 0)
@@ -111,7 +111,7 @@ typedef struct
     u32 addr_hi; /* ds5 Upper 32-bits of Buffer Address Pointer 1 */
     u32 desc_lo; /* ds6 Lower 32-bits of Next Descriptor Address --> buffer 2 */
     u32 desc_hi; /* ds7 Upper 32-bits of Next Descriptor Address */
-} __attribute__ ((packed)) __attribute((aligned(4))) FSdioIDmaDesc; /* SDIO DMA descriptr */
+} __attribute__((packed)) __attribute((aligned(4))) FSdioIDmaDesc;  /* SDIO DMA descriptr */
 
 typedef struct
 {
@@ -119,7 +119,7 @@ typedef struct
     u32 desc_num; /* num of descriptors in the list */
 } FSdioIDmaDescList; /* SDIO DMA descriptors list */
 
-typedef struct 
+typedef struct
 {
     u8 *buf; /* trans buffer */
     u32 blksz; /* card block size */
@@ -127,7 +127,7 @@ typedef struct
     u32 datalen; /* bytes in trans */
 } FSdioData; /* SDIO trans data */
 
-typedef struct 
+typedef struct
 {
     u32 cmdidx; /* command index */
     u32 cmdarg; /* command argument */
@@ -155,6 +155,7 @@ typedef struct
     FSdioTransMode trans_mode;  /* Trans mode, PIO/DMA */
     FSdioVoltageType voltage;   /* Card voltage type */
     boolean        non_removable; /* No removeable media, e.g eMMC */
+    boolean        filp_resp_byte_order; /* Some SD protocol implmentation may not do byte-order filp */
 } FSdioConfig; /* SDIO intance configuration */
 
 typedef struct _FSdio
@@ -164,6 +165,8 @@ typedef struct _FSdio
     FSdioIDmaDescList   desc_list;   /* DMA descriptor list, valid in DMA trans mode */
     FSdioEvtHandler     evt_handlers[FSDIO_NUM_OF_EVT]; /* call-backs for interrupt event */
     void                *evt_args[FSDIO_NUM_OF_EVT]; /* arguments for event call-backs */
+    FSdioRelaxHandler   relax_handler;
+    u32                 prev_cmd; /* record previous command code */
 } FSdio; /* SDIO intance */
 /************************** Variable Definitions *****************************/
 
@@ -186,17 +189,20 @@ FError FSdioSetIDMAList(FSdio *const instance_p, volatile FSdioIDmaDesc *desc, u
 /* Set the Card clock freqency */
 FError FSdioSetClkFreq(FSdio *const instance_p, u32 input_clk_hz);
 
+/* Get the real Card clock freqency */
+u32 FSdioGetClkFreq(FSdio *const instance_p);
+
 /* Start command and data transfer in DMA mode */
 FError FSdioDMATransfer(FSdio *const instance_p, FSdioCmdData *const cmd_data_p);
 
 /* Wait DMA transfer finished by poll */
-FError FSdioPollWaitDMAEnd(FSdio *const instance_p, FSdioCmdData *const cmd_data_p, FSdioRelaxHandler relax);
+FError FSdioPollWaitDMAEnd(FSdio *const instance_p, FSdioCmdData *const cmd_data_p);
 
 /* Start command and data transfer in PIO mode */
 FError FSdioPIOTransfer(FSdio *const instance_p, FSdioCmdData *const cmd_data_p);
 
 /* Wait PIO transfer finished by poll */
-FError FSdioPollWaitPIOEnd(FSdio *const instance_p, FSdioCmdData *const cmd_data_p, FSdioRelaxHandler relax);
+FError FSdioPollWaitPIOEnd(FSdio *const instance_p, FSdioCmdData *const cmd_data_p);
 
 /* Get cmd response and received data after wait poll status or interrupt signal */
 FError FSdioGetCmdResponse(FSdio *const instance_p, FSdioCmdData *const cmd_data_p);
@@ -216,8 +222,14 @@ FError FSdioRestart(FSdio *const instance_p);
 /* Register event call-back function as handler for interrupt events */
 void FSdioRegisterEvtHandler(FSdio *const instance_p, FSdioEvtType evt, FSdioEvtHandler handler, void *handler_arg);
 
+/* Register sleep call-back function */
+void FSdioRegisterRelaxHandler(FSdio *const instance_p, FSdioRelaxHandler relax_handler);
+
 /* Dump all register value of SDIO instance */
 void FSdioDumpRegister(uintptr base_addr);
+
+/* Dump command and data info */
+void FSdioDumpCmdInfo(FSdioCmdData *const cmd_data);
 
 #ifdef __cplusplus
 }

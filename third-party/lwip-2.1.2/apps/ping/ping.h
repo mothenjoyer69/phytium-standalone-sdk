@@ -10,7 +10,8 @@
 #define PING_USE_SOCKETS    LWIP_SOCKET
 #endif
 
-void ping_init(const ip_addr_t* ping_addr);
+void
+ping_init(const ip_addr_t* ping_addr,u32 cnt);
 void ping_deinit();
 
 #if !PING_USE_SOCKETS

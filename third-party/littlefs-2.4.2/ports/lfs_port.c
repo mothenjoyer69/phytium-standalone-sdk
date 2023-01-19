@@ -14,11 +14,12 @@
  * FilePath: lfs_port.c
  * Date: 2022-04-06 16:00:38
  * LastEditTime: 2022-04-06 16:00:38
- * Description:  This files is for 
+ * Description:  This file is for little fs general port
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu  2022/4/7     init commit
  */
 
 /***************************** Include Files *********************************/
@@ -61,19 +62,19 @@ static int FLfsInitMemp(void)
 {
     if (TRUE == memp_is_ready)
     {
-        FLFS_ERROR("memory pool already inited !!!");
+        FLFS_ERROR("The memory pool has been initialized !!!");
         return FLFS_PORT_MEMP_ALREADY_INIT;
     }
 
     FError err = FMempInit(&memp, &memp_buf[0], &memp_buf[0] + sizeof(memp_buf));
     if (FMEMP_SUCCESS != err)
     {
-        FLFS_ERROR("memory pool init failed: 0x%x\r\n", err);
+        FLFS_ERROR("Memory pool initialization failure: 0x%x \r\n", err);
         return FLFS_PORT_MEMP_INIT_FAILED;
     }
 
     memp_is_ready = TRUE;
-    FLFS_INFO("memory pool init success !!!");
+    FLFS_INFO("Memory pool initialized successfully !!!");
     return FLFS_PORT_OK;
 }
 
@@ -81,7 +82,7 @@ static void FLfsDeInitMemp(void)
 {
     if (FALSE == memp_is_ready)
     {
-        FLFS_WARN("memory pool not yet init !!!");
+        FLFS_WARN("The memory pool has not been initialized !!!");
         return;
     }
 
@@ -95,7 +96,7 @@ void *FLfsMalloc(size_t sz)
     void *ptr = NULL;
     if (FALSE == memp_is_ready)
     {
-        FLFS_ERROR("memory pool not yet inited !!!");
+        FLFS_ERROR("The memory pool has not been initialized !!!");
         return ptr;
     }
 
@@ -107,7 +108,7 @@ void FLfsFree(void *ptr)
 {
     if (FALSE == memp_is_ready)
     {
-        FLFS_ERROR("memory pool not yet inited !!!");
+        FLFS_ERROR("The memory pool has not been initialized !!!");
         return;
     }
 
@@ -121,7 +122,7 @@ int FLfsInitialize(FLfs *const instance, FLfsPortType type)
 
     if (FT_COMPONENT_IS_READY == instance->lfs_ready)
     {
-        FLFS_ERROR("little-fs already inited");
+        FLFS_ERROR("Little-fs has been started");
         return FLFS_PORT_ALREADY_INITED;
     }
 
@@ -135,7 +136,7 @@ int FLfsInitialize(FLfs *const instance, FLfsPortType type)
     ret = lfs_filebd_setup_fatfs();
     if (0 != ret)
     {
-        FLFS_ERROR("fatfs init failed: %d", ret);
+        FLFS_ERROR("Fatfs failed to initialize: %d", ret);
         ret = FLFS_PORT_FILEBD_INIT_FAILED;
         goto err_exit;
     }
@@ -144,7 +145,7 @@ int FLfsInitialize(FLfs *const instance, FLfsPortType type)
     ret = FLfsTestBDInitialize(instance, test_path);
     if (0 != ret)
     {
-        FLFS_ERROR("init testbd failed: %d", ret);
+        FLFS_ERROR("Failed to initialize tested: %d", ret);
         ret = FLFS_PORT_FILEBD_INIT_FAILED;
         goto err_exit;
     }
@@ -175,7 +176,7 @@ void FLfsDeInitialize(FLfs *const instance)
 {
     if (FT_COMPONENT_IS_READY != instance->lfs_ready)
     {
-        FLFS_ERROR("little-fs not yet inited");
+        FLFS_ERROR("Little-fs has not started yet");
         return;
     }
 

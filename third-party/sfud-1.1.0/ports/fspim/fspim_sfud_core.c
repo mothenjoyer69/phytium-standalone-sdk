@@ -14,11 +14,13 @@
  * FilePath: fspim_sfud_core.c
  * Date: 2022-02-10 14:53:44
  * LastEditTime: 2022-03-01 09:01:56
- * Description:  This files is for 
+ * Description:  This file is for providing sfud func based on spi.
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu    2021/12/10   first commit
+ * 1.0.1 wangxiaodong 2022/12/1    parameter naming change
  */
 
 #include "fspim_sfud_core.h"
@@ -55,7 +57,7 @@ typedef struct
 } FSpimCore;
 
 static u32 device_select_mask ; /* 每一位用于指示那个设备被选择，如0x3 ,则 fspim0 ，fspim1 被选择 */
-static FSpimCore fspim[FSPI_DEVICE_NUM] = {0} ;
+static FSpimCore fspim[FSPI_NUM] = {0} ;
 #if defined(CONFIG_TARGET_E2000)
 u32 spim_id = FSPI2_ID; /* E2000 上,使用spi-2上的nor-flash */
 #else
@@ -66,14 +68,14 @@ u32 spim_id = FSPI0_ID; /* 使用spi-0上的nor-flash */
 /* D2000/FT2000-4 使用GPIO引脚控制片选信号 */
 static FGpioPinId cs_pin_id = 
 {
-    .ctrl = FGPIO_ID_1,
+    .ctrl = FGPIO1_ID,
     .port = FGPIO_PORT_A,
     .pin = FGPIO_PIN_5
 };
 
 static int SfudSpiPortSetupCs(FSpimCore *core_p)
 {
-    FGpioConfig input_cfg = *FGpioLookupConfig(FGPIO_ID_1);
+    FGpioConfig input_cfg = *FGpioLookupConfig(FGPIO1_ID);
     FGpio *gpio_p = &core_p->gpio;
     FGpioPin *cs_p = &core_p->cs_pin;
     FError ret = FSPIM_SUCCESS;

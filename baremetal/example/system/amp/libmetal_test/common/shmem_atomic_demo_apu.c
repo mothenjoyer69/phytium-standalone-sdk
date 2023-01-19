@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: shmem_atomic_demo_apu.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-17 17:55:40
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This file is for
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -63,12 +63,12 @@
 #define ITERATIONS 5000
 
 static atomic_int remote_nkicked; /* is remote kicked, 0 - kicked,
-				       1 - not-kicked */
+                       1 - not-kicked */
 
 static void ipi_irq_handler(s32 vect_id, void *priv)
 {
-	(void)vect_id;
-	atomic_flag_clear(&remote_nkicked);
+    (void)vect_id;
+    atomic_flag_clear(&remote_nkicked);
 }
 
 /**
@@ -89,94 +89,98 @@ static void ipi_irq_handler(s32 vect_id, void *priv)
  *          return 0 on success.
  */
 static int atomic_add_shmem(struct metal_io_region *ipi_io,
-							struct metal_io_region *shm_io)
+                            struct metal_io_region *shm_io)
 {
-	int i, ret;
-	atomic_int *shm_int;
-	// uint32_t ipi_mask = IPI_MASK;
+    int i, ret;
+    atomic_int *shm_int;
+    // uint32_t ipi_mask = IPI_MASK;
 
-	LIBMETAL_ATSH_APU_DEBUG_I("Starting atomic shared memory task.\n");
+    LIBMETAL_ATSH_APU_DEBUG_I("Starting atomic shared memory task.\n");
 
-	/* Initialize the shared memory on which we run the atomic add */
-	shm_int = (atomic_int *)metal_io_virt(shm_io,
-										  ATOMIC_INT_OFFSET);
-	atomic_store(shm_int, 0);
+    /* Initialize the shared memory on which we run the atomic add */
+    shm_int = (atomic_int *)metal_io_virt(shm_io,
+                                          ATOMIC_INT_OFFSET);
+    atomic_store(shm_int, 0);
 
-	/* Kick the remote to notify demo starts. */
-	InterruptCoreInterSend(CONFIG_IPI_IRQ_NUM, CONFIG_TARGET_CPU_ID);
+    /* Kick the remote to notify demo starts. */
+    InterruptCoreInterSend(CONFIG_IPI_IRQ_NUM, CONFIG_TARGET_CPU_ID);
 
-	/* Do atomic add over the shared memory */
-	for (i = 0; i < ITERATIONS; i++)
-	{
-		atomic_fetch_add(shm_int, 1);
-	}
+    /* Do atomic add over the shared memory */
+    for (i = 0; i < ITERATIONS; i++)
+    {
+        atomic_fetch_add(shm_int, 1);
+    }
 
-	/* Wait for kick from RPU to know when RPU finishes the demo */
-	wait_for_notified(&remote_nkicked);
+    /* Wait for kick from RPU to know when RPU finishes the demo */
+    wait_for_notified(&remote_nkicked);
 
-	if (atomic_load(shm_int) == (ITERATIONS << 1))
-	{
-		LIBMETAL_ATSH_APU_DEBUG_I("shm atomic demo PASSED!\n");
-		ret = 0;
-	}
-	else
-	{
-		LIBMETAL_ATSH_APU_DEBUG_I("shm atomic demo FAILED. expected: %u, actual: %u\n",
-								  (unsigned int)(ITERATIONS << 1), atomic_load(shm_int));
-		ret = -1;
-	}
+    if (atomic_load(shm_int) == (ITERATIONS << 1))
+    {
+        LIBMETAL_ATSH_APU_DEBUG_I("shm atomic demo PASSED!\n");
+        ret = 0;
+    }
+    else
+    {
+        LIBMETAL_ATSH_APU_DEBUG_I("shm atomic demo FAILED. expected: %u, actual: %u.\n",
+                                  (unsigned int)(ITERATIONS << 1), atomic_load(shm_int));
+        ret = -1;
+    }
 
-	return ret;
+    return ret;
 }
 
 int atomic_shmem_demo()
 {
-	struct metal_device *ipi_dev = NULL, *shm_dev = NULL;
-	struct metal_io_region *ipi_io = NULL, *shm_io = NULL;
-	int ipi_irq;
-	int ret = 0;
+    struct metal_device *ipi_dev = NULL, *shm_dev = NULL;
+    struct metal_io_region *ipi_io = NULL, *shm_io = NULL;
+    int ipi_irq;
+    int ret = 0;
 
-	LIBMETAL_ATSH_APU_DEBUG_I("atomic operation over shared memory");
+    LIBMETAL_ATSH_APU_DEBUG_I("atomic operation over shared memory.");
 
-	/* Open shared memory device */
-	ret = metal_device_open(BUS_NAME, SHM_DEV_NAME, &shm_dev);
-	if (ret)
-	{
-		LIBMETAL_ATSH_APU_DEBUG_E("Failed to open device %s.\n", SHM_DEV_NAME);
-		goto out;
-	}
+    /* Open shared memory device */
+    ret = metal_device_open(BUS_NAME, SHM_DEV_NAME, &shm_dev);
+    if (ret)
+    {
+        LIBMETAL_ATSH_APU_DEBUG_E("Failed to open device %s.\n", SHM_DEV_NAME);
+        goto out;
+    }
 
-	/* Get shared memory device IO region */
-	shm_io = metal_device_io_region(shm_dev, 0);
-	if (!shm_io)
-	{
-		LIBMETAL_ATSH_APU_DEBUG_E("Failed to map io region for %s.\n", shm_dev->name);
-		ret = -ENODEV;
-		goto out;
-	}
+    /* Get shared memory device IO region */
+    shm_io = metal_device_io_region(shm_dev, 0);
+    if (!shm_io)
+    {
+        LIBMETAL_ATSH_APU_DEBUG_E("Failed to map io region for %s.\n", shm_dev->name);
+        ret = -ENODEV;
+        goto out;
+    }
 
-	/* Open IPI device */
-	/* Get the IPI IRQ from the opened IPI device */
-	InterruptSetPriority(CONFIG_IPI_IRQ_NUM, CONFIG_IPI_IRQ_NUM_PRIORITY);
-	InterruptInstall(CONFIG_IPI_IRQ_NUM,ipi_irq_handler,NULL,NULL);
+    /* Open IPI device */
+    /* Get the IPI IRQ from the opened IPI device */
+    InterruptSetPriority(CONFIG_IPI_IRQ_NUM, CONFIG_IPI_IRQ_NUM_PRIORITY);
+    InterruptInstall(CONFIG_IPI_IRQ_NUM, ipi_irq_handler, NULL, NULL);
 
-	/* disable IPI interrupt */
+    /* disable IPI interrupt */
 
-	/* Register IPI irq handler */
-	/* initialize remote_nkicked */
-	atomic_init(&remote_nkicked, 1);
-	/* Enable IPI interrupt */
-	InterruptUmask(CONFIG_IPI_IRQ_NUM);
-	fsleep_seconds(2);
-	/* Run atomic operation demo */
-	ret = atomic_add_shmem(ipi_io, shm_io);
+    /* Register IPI irq handler */
+    /* initialize remote_nkicked */
+    atomic_init(&remote_nkicked, 1);
+    /* Enable IPI interrupt */
+    InterruptUmask(CONFIG_IPI_IRQ_NUM);
+    fsleep_seconds(2);
+    /* Run atomic operation demo */
+    ret = atomic_add_shmem(ipi_io, shm_io);
 
-	/* disable IPI interrupt */
-	InterruptMask(CONFIG_IPI_IRQ_NUM);
+    /* disable IPI interrupt */
+    InterruptMask(CONFIG_IPI_IRQ_NUM);
 out:
-	if (shm_dev)
-		metal_device_close(shm_dev);
-	if (ipi_dev)
-		metal_device_close(ipi_dev);
-	return ret;
+    if (shm_dev)
+    {
+        metal_device_close(shm_dev);
+    }
+    if (ipi_dev)
+    {
+        metal_device_close(ipi_dev);
+    }
+    return ret;
 }

@@ -1,24 +1,26 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: cmd_qspi_sfud.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-17 17:46:11
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This file is for the qspi sfud test command functions
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   wangxiaodong  2022/3/29    first release
+ * 1.1   wangxiaodong  2022/9/9     improve functions
  */
 
 #include <string.h>
@@ -35,21 +37,21 @@ static u8 io_buf[FQSPI_SFUD_IO_BUF_LEN + 1];
 
 static void FQspiSfudCmdUsage(void)
 {
-	printf("usage:\r\n");
-	printf("    sf probe\r\n");
-    printf("        -- probe and init qspi flash\r\n");
-    printf("    sf read addr size\r\n");
-    printf("        -- read 'size' bytes starting at 'addr'\r\n");
-    printf("    sf write addr str\r\n");
-    printf("        -- write some bytes 'str' to flash starting at 'addr'\r\n");
-    printf("    sf erase addr size\r\n");
-    printf("        -- erase 'size' bytes starting at 'addr'\r\n");
-    printf("    sf status [<volatile> <status>]\r\n");
-    printf("        -- read or write '1:volatile|0:non-volatile' 'status'\r\n");
-    printf("    sf bench\r\n");
-    printf("        -- full chip benchmark. DANGER: It will erase full chip!\r\n");
-    printf("    sf auto\r\n");
-    printf("        -- auto test sfud in qspi flash\r\n");
+    printf("Usage:\r\n");
+    printf("sf probe\r\n");
+    printf("-- Probe and init qspi flash\r\n");
+    printf("sf read addr size\r\n");
+    printf("-- Read 'size' bytes starting at 'addr'\r\n");
+    printf("sf write addr str\r\n");
+    printf("-- Write some bytes 'str' to flash starting at 'addr'\r\n");
+    printf("sf erase addr size\r\n");
+    printf("-- Erase 'size' bytes starting at 'addr'\r\n");
+    printf("sf status [<volatile> <status>]\r\n");
+    printf("-- Read or write '1:volatile|0:non-volatile' 'status'\r\n");
+    printf("sf bench\r\n");
+    printf("-- Full chip benchmark. DANGER: It will erase full chip!\r\n");
+    printf("sf auto\r\n");
+    printf("-- Auto test sfud in qspi flash\r\n");
 }
 
 static int FQspiSfudCmdEntry(int argc, char *argv[])
@@ -57,10 +59,10 @@ static int FQspiSfudCmdEntry(int argc, char *argv[])
     int ret = 0;
 
     if (argc < 2)
-	{
-		FQspiSfudCmdUsage();
+    {
+        FQspiSfudCmdUsage();
         return -1;
-	} 
+    }
 
     if (!strcmp(argv[1], "probe"))
     {
@@ -71,14 +73,14 @@ static int FQspiSfudCmdEntry(int argc, char *argv[])
         if (argc < 4)
         {
             FQspiSfudCmdUsage();
-            return -1;            
+            return -1;
         }
 
         u32 addr = (u32)simple_strtoul(argv[2], NULL, 16);
         u8 len = (u8)simple_strtoul(argv[3], NULL, 16);
         if (FQSPI_SFUD_IO_BUF_LEN < len)
         {
-            printf("failed!! max read length is %d\r\n", FQSPI_SFUD_IO_BUF_LEN);
+            printf("Failed!! max read length is %d\r\n", FQSPI_SFUD_IO_BUF_LEN);
             return -1;
         }
 
@@ -95,15 +97,15 @@ static int FQspiSfudCmdEntry(int argc, char *argv[])
         if (argc < 4)
         {
             FQspiSfudCmdUsage();
-            return -1;            
+            return -1;
         }
 
         u32 addr = (u32)simple_strtoul(argv[2], NULL, 16);
         char *str = argv[3];
         if (FQSPI_SFUD_IO_BUF_LEN < strlen(str))
         {
-            printf("failed!! max write length is %d\r\n", FQSPI_SFUD_IO_BUF_LEN);
-            return -1;            
+            printf("Failed!! max write length is %d\r\n", FQSPI_SFUD_IO_BUF_LEN);
+            return -1;
         }
 
         memset(io_buf, 0, FQSPI_SFUD_IO_BUF_LEN);
@@ -115,7 +117,7 @@ static int FQspiSfudCmdEntry(int argc, char *argv[])
         if (argc < 4)
         {
             FQspiSfudCmdUsage();
-            return -1;            
+            return -1;
         }
 
         u32 addr = (u32)simple_strtoul(argv[2], NULL, 16);
@@ -129,7 +131,9 @@ static int FQspiSfudCmdEntry(int argc, char *argv[])
             u8 status = 0;
             ret = FQspiSfudReadStatus(&status);
             if (0 == ret)
-                printf("flash status: 0x%x\r\n", status);
+            {
+                printf("Flash status: 0x%x\r\n", status);
+            }
         }
         else if (argc == 4)
         {
@@ -140,7 +144,7 @@ static int FQspiSfudCmdEntry(int argc, char *argv[])
     }
     else if (!strcmp(argv[1], "bench"))
     {
-        if ((argc > 2 && strcmp(argv[2], "yes")) || argc < 3) 
+        if ((argc > 2 && strcmp(argv[2], "yes")) || argc < 3)
         {
             printf("DANGER: It will erase full chip! Please run 'sf bench yes'.\r\n");
             return -1;

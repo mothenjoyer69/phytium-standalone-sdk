@@ -1,24 +1,25 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: main.c
  * Date: 2022-02-10 14:53:41
  * LastEditTime: 2022-02-17 17:39:32
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This file is for the main functions
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   wangxiaodong  2022/5/26  first release
  */
 
 #include <string.h>
@@ -29,7 +30,7 @@
 #endif
 
 #ifndef CONFIG_USE_FCAN
-#error "Please include can componet first!!"
+    #error "Please include can componet first!!"
 #endif
 
 #ifndef CONFIG_USE_LETTER_SHELL
@@ -38,7 +39,7 @@
 #include "shell_port.h"
 
 int main()
-{ 
+{
     LSUserShellLoop();
     return 0;
 }

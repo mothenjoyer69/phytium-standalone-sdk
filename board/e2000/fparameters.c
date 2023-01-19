@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: parameters.c
  * Date: 2022-02-11 13:33:28
  * LastEditTime: 2022-02-17 18:00:22
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This file is for
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -38,7 +38,8 @@
 
 #ifdef CONFIG_TARGET_ARMV8_AARCH64
 
-const struct ArmMmuRegion mmu_regions[] = {
+const struct ArmMmuRegion mmu_regions[] =
+{
     MMU_REGION_FLAT_ENTRY("DEVICE_REGION",
                           0x00, 0x40000000,
                           MT_DEVICE_NGNRE | MT_RW | MT_NS),
@@ -52,16 +53,16 @@ const struct ArmMmuRegion mmu_regions[] = {
                           MT_DEVICE_NGNRE | MT_RW | MT_NS),
 
     MMU_REGION_FLAT_ENTRY("DDR_RAM1_REGION",
-                        0x80000000, CONFIG_ROM_START_UP_ADDR - 0x80000000,
-                        MT_NORMAL | MT_RW | MT_NS),
+                          0x80000000, CONFIG_ROM_START_UP_ADDR - 0x80000000,
+                          MT_NORMAL | MT_RW | MT_NS),
 
     MMU_REGION_FLAT_ENTRY("DDR_ROM_REGION",
-                        CONFIG_ROM_START_UP_ADDR, CONFIG_ROM_SIZE_MB * 1024 * 1024,
-                        MT_NORMAL | MT_RO | MT_NS),
+                          CONFIG_ROM_START_UP_ADDR, CONFIG_ROM_SIZE_MB * 1024 * 1024,
+                          MT_NORMAL | MT_RO | MT_NS),
 
     MMU_REGION_FLAT_ENTRY("DDR_RAM2_REGION",
-                        CONFIG_ROM_START_UP_ADDR + CONFIG_ROM_SIZE_MB * 1024 * 1024, 0x80000000 * 2 - (CONFIG_ROM_START_UP_ADDR + CONFIG_ROM_SIZE_MB * 1024 * 1024),
-                        MT_NORMAL | MT_RW | MT_NS),
+                          CONFIG_ROM_START_UP_ADDR + CONFIG_ROM_SIZE_MB * 1024 * 1024, 0x80000000 * 2 - (CONFIG_ROM_START_UP_ADDR + CONFIG_ROM_SIZE_MB * 1024 * 1024),
+                          MT_NORMAL | MT_RW | MT_NS),
 
     MMU_REGION_FLAT_ENTRY("PCIE_REGION",
                           0x1000000000, 0x1000000000,
@@ -74,7 +75,8 @@ const struct ArmMmuRegion mmu_regions[] = {
 
 const uint32_t mmu_regions_size = ARRAY_SIZE(mmu_regions);
 
-const struct ArmMmuConfig mmu_config = {
+const struct ArmMmuConfig mmu_config =
+{
     .num_regions = mmu_regions_size,
     .mmu_regions = mmu_regions,
 };
@@ -83,23 +85,32 @@ const struct ArmMmuConfig mmu_config = {
 
 #define DDR_MEM NORMAL_MEM
 
-struct mem_desc platform_mem_desc[] = {
-    {0x00U,
-     0x00U + 0x40000000U,
-     0x00U,
-     DEVICE_MEM},
-    {0x40000000U,
-     0x40000000U + 0x10000000U,
-     0x40000000U,
-     DEVICE_MEM},
-    {0x50000000U,
-     0x50000000U + 0x30000000U,
-     0x50000000U,
-     DEVICE_MEM},
-    {0x80000000U,
-     0xffffffffU,
-     0x80000000U,
-     DDR_MEM},
+struct mem_desc platform_mem_desc[] =
+{
+    {
+        0x00U,
+        0x00U + 0x40000000U,
+        0x00U,
+        DEVICE_MEM
+    },
+    {
+        0x40000000U,
+        0x40000000U + 0x10000000U,
+        0x40000000U,
+        DEVICE_MEM
+    },
+    {
+        0x50000000U,
+        0x50000000U + 0x30000000U,
+        0x50000000U,
+        DEVICE_MEM
+    },
+    {
+        0x80000000U,
+        0xffffffffU,
+        0x80000000U,
+        DDR_MEM
+    },
 };
 
 const u32 platform_mem_desc_size = sizeof(platform_mem_desc) / sizeof(platform_mem_desc[0]);
@@ -132,7 +143,7 @@ u32 GetCpuMaskToAffval(u32 *cpu_mask, u32 *cluster_id, u32 *target_list)
         }
         else
         {
-            *target_list = 2; 
+            *target_list = 2;
         }
         *cpu_mask &= ~0x3; /* clear all mask */
     }

@@ -3,6 +3,10 @@
 
 STANDALONE_DIR := $(STANDALONE_SDK_ROOT)
 
+config USE_BAREMETAL
+    bool
+    default y
+
 menu "Platform Setting"
     source "$STANDALONE_DIR/arch/Kconfig"
     source "$STANDALONE_DIR/board/Kconfig"

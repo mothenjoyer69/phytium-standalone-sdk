@@ -1,22 +1,22 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: sys_init.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-17 17:56:09
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This file is for
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
@@ -55,34 +55,38 @@
 #define DEFAULT_PAGE_SHIFT (-1UL)
 #define DEFAULT_PAGE_MASK (-1UL)
 
-const metal_phys_addr_t metal_phys[] = {
-	SHM_BASE_ADDR, /**< shared memory base address */
+const metal_phys_addr_t metal_phys[] =
+{
+    SHM_BASE_ADDR, /**< shared memory base address */
 };
 
-static struct metal_device metal_dev_table[] = {
-	{
-		/* Shared memory management device */
-		.name = SHM_DEV_NAME,
-		.bus = NULL,
-		.num_regions = 1,
-		.regions = {
-			{
-				.virt = (void *)SHM_BASE_ADDR,
-				.physmap = &metal_phys[0],
-				.size = 0x1000000,
-				.page_shift = DEFAULT_PAGE_SHIFT,
-				.page_mask = DEFAULT_PAGE_MASK,
+static struct metal_device metal_dev_table[] =
+{
+    {
+        /* Shared memory management device */
+        .name = SHM_DEV_NAME,
+        .bus = NULL,
+        .num_regions = 1,
+        .regions = {
+            {
+                .virt = (void *)SHM_BASE_ADDR,
+                .physmap = &metal_phys[0],
+                .size = 0x1000000,
+                .page_shift = DEFAULT_PAGE_SHIFT,
+                .page_mask = DEFAULT_PAGE_MASK,
 #ifdef __aarch64__
-				.mem_flags = MT_NORMAL_NC|MT_P_RW_U_RW,
+                .mem_flags = MT_NORMAL_NC | MT_P_RW_U_RW,
 #else
-				.mem_flags = MT_NORMAL_NC|MT_P_RW_U_RW ,
+                .mem_flags = MT_NORMAL_NC | MT_P_RW_U_RW,
 #endif
-				.ops = {NULL},
-			}},
-		.node = {NULL},
-		.irq_num = 0,
-		.irq_info = NULL,
-	}};
+                .ops = {NULL},
+            }
+        },
+        .node = {NULL},
+        .irq_num = 0,
+        .irq_info = NULL,
+    }
+};
 
 /**
  * Extern global variables
@@ -96,8 +100,8 @@ struct metal_device *shm_dev = NULL;
 
 void EnableCaches()
 {
-	FCacheICacheEnable();
-	FCacheDCacheEnable();
+    FCacheICacheEnable();
+    FCacheDCacheEnable();
 }
 
 /**
@@ -105,8 +109,8 @@ void EnableCaches()
  */
 void DisableCaches()
 {
-	FCacheDCacheDisable();
-	FCacheICacheDisable();
+    FCacheDCacheDisable();
+    FCacheICacheDisable();
 }
 
 /**
@@ -124,18 +128,20 @@ void DisableCaches()
  */
 s32 PlatformRegisterMetalDevice(void)
 {
-	u32 i;
-	s32 ret;
-	struct metal_device *dev;
-	for (size_t i = 0; i < sizeof(metal_dev_table) / sizeof(struct metal_device);
-		 i++)
-	{
-		dev = &metal_dev_table[i];
-		ret = metal_register_generic_device(dev);
-		if (ret)
-			return ret;
-	}
-	return 0;
+    u32 i;
+    s32 ret;
+    struct metal_device *dev;
+    for (size_t i = 0; i < sizeof(metal_dev_table) / sizeof(struct metal_device);
+         i++)
+    {
+        dev = &metal_dev_table[i];
+        ret = metal_register_generic_device(dev);
+        if (ret)
+        {
+            return ret;
+        }
+    }
+    return 0;
 }
 
 /**
@@ -146,18 +152,18 @@ s32 PlatformRegisterMetalDevice(void)
  */
 s32 OpenMetalDevice(void)
 {
-	int ret;
+    int ret;
 
-	/* Open shared memory device */
-	ret = metal_device_open(BUS_NAME, SHM_DEV_NAME, &shm_dev);
-	if (ret)
-	{
-		LIBMETAL_SYS_DEBUG_E("Failed to open device %s.\n", SHM_DEV_NAME);
-		goto out;
-	}
+    /* Open shared memory device */
+    ret = metal_device_open(BUS_NAME, SHM_DEV_NAME, &shm_dev);
+    if (ret)
+    {
+        LIBMETAL_SYS_DEBUG_E("Failed to open device %s.\n", SHM_DEV_NAME);
+        goto out;
+    }
 
 out:
-	return ret;
+    return ret;
 }
 
 /**
@@ -168,35 +174,37 @@ out:
  */
 void CloseMetalDevice(void)
 {
-	/* Close shared memory device */
-	if (shm_dev)
-		metal_device_close(shm_dev);
+    /* Close shared memory device */
+    if (shm_dev)
+    {
+        metal_device_close(shm_dev);
+    }
 }
 
 s32 SysInit()
 {
-	struct metal_init_params metal_param = METAL_INIT_DEFAULTS;
-	s32 ret;
+    struct metal_init_params metal_param = METAL_INIT_DEFAULTS;
+    s32 ret;
 
-	/* Initialize libmetal environment */
-	metal_init(&metal_param);
+    /* Initialize libmetal environment */
+    metal_init(&metal_param);
 
-	/* Register libmetal devices */
-	ret = PlatformRegisterMetalDevice();
-	if (ret)
-	{
-		LIBMETAL_SYS_DEBUG_E("%s: failed to register devices: %d\n", __func__, ret);
-		return ret;
-	}
+    /* Register libmetal devices */
+    ret = PlatformRegisterMetalDevice();
+    if (ret)
+    {
+        LIBMETAL_SYS_DEBUG_E("%s: failed to register devices: %d\n", __func__, ret);
+        return ret;
+    }
 
-	/* Open libmetal devices which have been registered */
-	ret = OpenMetalDevice();
-	if (ret)
-	{
-		LIBMETAL_SYS_DEBUG_E("%s: failed to open devices: %d\n", __func__, ret);
-		return ret;
-	}
-	return 0;
+    /* Open libmetal devices which have been registered */
+    ret = OpenMetalDevice();
+    if (ret)
+    {
+        LIBMETAL_SYS_DEBUG_E("%s: failed to open devices: %d\n", __func__, ret);
+        return ret;
+    }
+    return 0;
 }
 
 /**
@@ -208,9 +216,9 @@ s32 SysInit()
  */
 void SysCleanup()
 {
-	/* Close libmetal devices which have been opened */
-	CloseMetalDevice();
-	/* Finish libmetal environment */
-	metal_finish();
-	DisableCaches();
+    /* Close libmetal devices which have been opened */
+    CloseMetalDevice();
+    /* Finish libmetal environment */
+    metal_finish();
+    DisableCaches();
 }

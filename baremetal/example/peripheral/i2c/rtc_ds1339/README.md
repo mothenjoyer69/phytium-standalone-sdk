@@ -26,7 +26,7 @@
 
 ![hardware](./pic/hw.png "hw.png")
 
-- E2000 demo板测试 MIO9 #define DS_1339_MIO MIO_INSTANCE_9 方可使用
+- E2000 demo板测试 MIO9 #define DS_1339_MIO FMIO9_ID 方可使用
 
 E2000D对应的配置项是：
 

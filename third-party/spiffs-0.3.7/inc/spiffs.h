@@ -14,7 +14,7 @@
  * FilePath: spiffs.h
  * Date: 2022-04-12 08:16:30
  * LastEditTime: 2022-04-12 08:16:30
- * Description:  This files is for 
+ * Description:  This file is for 
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes

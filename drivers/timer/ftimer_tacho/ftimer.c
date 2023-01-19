@@ -1,24 +1,25 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: ftimer.c
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 09:09:49
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This file is for user timer API implmentation
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  liushengming 2022/02/18    first commit
  */
 
 /***************************** Include Files *********************************/
@@ -39,9 +40,9 @@ FError FTimerSoftwareReset(FTimerTachoCtrl *instance_p)
 {
     FASSERT(instance_p);
 
-    if(instance_p->isready != FT_COMPONENT_IS_READY)
+    if (instance_p->isready != FT_COMPONENT_IS_READY)
     {
-        FTIMER_ERROR("device is not already!!!");
+        FTIMER_ERROR("Device is not ready!!!");
         return FTIMER_TACHO_ERR_NOT_READY;
     }
 
@@ -54,7 +55,8 @@ FError FTimerSoftwareReset(FTimerTachoCtrl *instance_p)
     {
         reg_val = FTIMER_CTRL_READ(instance_p);
         Timeout++;
-    } while ((reg_val & FTIMER_REG_TACHO_RESET) && (Timeout < FTIMER_TIMEOUT));
+    }
+    while ((reg_val & FTIMER_REG_TACHO_RESET) && (Timeout < FTIMER_TIMEOUT));
 
     if (Timeout >= FTIMER_TIMEOUT)
     {
@@ -89,7 +91,7 @@ FError FTimerStart(FTimerTachoCtrl *instance_p)
     }
 
     FTIMER_CTRL_WRITE(instance_p, reg_val);
-    
+
     return FTIMER_TACHO_SUCCESS;
 }
 
@@ -137,7 +139,7 @@ static FError TimerSwithBits(FTimerTachoCtrl *instance_p)
     FASSERT(FT_COMPONENT_IS_READY == instance_p->isready);
 
     reg_val = FTIMER_CTRL_READ(instance_p);
-    
+
     if (FTIMER_32_BITS == instance_p->config.timer_bits)
     {
         reg_val &= (~FTIMER_REG_CNT_SERIES_64BIT);
@@ -148,7 +150,7 @@ static FError TimerSwithBits(FTimerTachoCtrl *instance_p)
     }
     else
     {
-        FTIMER_ERROR("invalid input");
+        FTIMER_ERROR("Invalid input");
         return FTIMER_TACHO_ERR_INVAL_PARM;
     }
 
@@ -183,7 +185,7 @@ static void TimerForceLoad(FTimerTachoCtrl *instance_p)
  * @msg: 设置32位计数模式下，计数器的compare的值，达到此值，如果开启中断，则开启中断
  * @return {FError} 驱动初始化的错误码信息，FTIMER_TACHO_SUCCESS 表示初始化成功，其它返回值表示初始化失败
  * @param {FTimerTachoCtrl} *instance_p 驱动控制数据结构
- * @param {u32}NewCmpL 
+ * @param {u32}NewCmpL
  */
 FError FTimerSetPeriod32(FTimerTachoCtrl *instance_p, u32 new_cmp_l)
 {
@@ -216,7 +218,7 @@ FError FTimerSetPeriod64(FTimerTachoCtrl *instance_p, u64 ticks)
     FASSERT(instance_p);
 
     FASSERT(FT_COMPONENT_IS_READY == instance_p->isready);
-    
+
     if (FTIMER_32_BITS == instance_p->config.timer_bits)
     {
         return FTIMER_TACHO_ERR_INVAL_PARM;
@@ -253,11 +255,11 @@ inline FError FTimerSetStartVal(FTimerTachoCtrl *instance_p, u32 cnt)
     }
 
     FTIMER_STAR_WRITE(instance_p, cnt);
-    /* set force_load=1，invalid previous cmp val, 
+    /* set force_load=1，invalid previous cmp val,
        otherwise the previous cmp val still work */
     TimerForceLoad(instance_p);
-    
-    FTIMER_INFO("set start val 0x%x", FTIMER_STAR_READ(instance_p));
+
+    FTIMER_INFO("Set start val 0x%x", FTIMER_STAR_READ(instance_p));
 
     return ret;
 }
@@ -290,7 +292,7 @@ inline u64 FTimerGetCurCnt64(FTimerTachoCtrl *instance_p)
     FASSERT(instance_p);
 
     FASSERT(FT_COMPONENT_IS_READY == instance_p->isready);
-    
+
     /* must read lower 32 bits first */
     cnt |= (u64)FTIMER_CNTL_READ(instance_p);
     cnt |= (u64)(((u64)FTIMER_CNTU_READ(instance_p)) << 32);
@@ -314,13 +316,13 @@ FError FTimerInit(FTimerTachoCtrl *instance_p, const FTimerTachoConfig *config_p
     if ((FTIMER_ONCE_CMP == config_p->cmp_type) &&
         (FTIMER_FREE_RUN != config_p->timer_mode))
     {
-        FTIMER_ERROR("time mode shall be free-run when use once timer!!");
+        FTIMER_ERROR("Time mode shall be free-run when use once timer!!");
         return FTIMER_TACHO_ERR_INVAL_PARM;
     }
 
     if (instance_p->isready == FT_COMPONENT_IS_READY)
     {
-        FTIMER_INFO("device is already initialized.!!!\r\n");
+        FTIMER_INFO("Device is already initialized.!!!\r\n");
         return FTIMER_TACHO_ERR_IS_READ;
     }
 
@@ -330,7 +332,7 @@ FError FTimerInit(FTimerTachoCtrl *instance_p, const FTimerTachoConfig *config_p
     }
     else
     {
-        FTIMER_ERROR("not support");
+        FTIMER_ERROR("Not support");
         return FTIMER_TACHO_ERR_INVAL_PARM;
     }
 
@@ -344,7 +346,7 @@ FError FTimerInit(FTimerTachoCtrl *instance_p, const FTimerTachoConfig *config_p
     }
     else
     {
-        FTIMER_ERROR("invalid input");
+        FTIMER_ERROR("Invalid input");
         return FTIMER_TACHO_ERR_INVAL_PARM;
     }
 
@@ -358,7 +360,7 @@ FError FTimerInit(FTimerTachoCtrl *instance_p, const FTimerTachoConfig *config_p
     }
     else
     {
-        FTIMER_ERROR("invalid input");
+        FTIMER_ERROR("Invalid input");
         return FTIMER_TACHO_ERR_INVAL_PARM;
     }
 
@@ -372,7 +374,7 @@ FError FTimerInit(FTimerTachoCtrl *instance_p, const FTimerTachoConfig *config_p
     }
     else
     {
-        FTIMER_ERROR("invalid input");
+        FTIMER_ERROR("Invalid input");
         return FTIMER_TACHO_ERR_INVAL_PARM;
     }
 
@@ -406,11 +408,11 @@ void FTimerDeInit(FTimerTachoCtrl *instance_p)
     FTimerStop(instance_p);
     /* reset reg*/
     FTimerSoftwareReset(instance_p);
-    
+
     instance_p->isready = 0;
     memset(instance_p, 0, sizeof(*instance_p));
 
-	return;
+    return;
 }
 
 /**
@@ -424,35 +426,35 @@ FError FTimeSettingDump(const FTimerTachoCtrl *instance_p)
     FASSERT(instance_p);
     u32 CtrlReg = FTIMER_CTRL_READ(instance_p);
     boolean is64Bit = ((CtrlReg & FTIMER_REG_CNT_SERIES_64BIT) != 0);
-    
+
     FASSERT(FT_COMPONENT_IS_READY == instance_p->isready);
 
-    printf("ctrl: \r\n");
-    printf("===%d-bit timer\r\n", is64Bit ? 64 : 32);
-    printf("===timer enabled: %d\r\n", (CtrlReg & FTIMER_REG_ENABLE) ? 1 : 0);
-    printf("===timer mode: %d\r\n", (CtrlReg & FTIMER_REG_TACHO_MODE_TIMER) ? 1 : 0);
-    printf("===once timer: %d\r\n", (CtrlReg & FTIMER_REG_MODE_ONCE) ? 1 : 0);
-    printf("===restart mode: %d\r\n", (CtrlReg & FTIMER_REG_CNT_RESTART) ? 1 : 0);
-    printf("===in reset: %d\r\n", (CtrlReg & FTIMER_REG_TACHO_RESET) ? 1 : 0);
-    printf("===force load: %d\r\n", (CtrlReg & FTIMER_REG_TACHO_FORCE_LOAD) ? 1 : 0);
-    printf("===clear cnt: %d\r\n", (CtrlReg & FTIMER_REG_CNT_CLR) ? 1 : 0);
+    FTIMER_DEBUG("ctrl: ");
+    FTIMER_DEBUG("===%d-bit timer", is64Bit ? 64 : 32);
+    FTIMER_DEBUG("===timer enabled: %d", (CtrlReg & FTIMER_REG_ENABLE) ? 1 : 0);
+    FTIMER_DEBUG("===timer mode: %d", (CtrlReg & FTIMER_REG_TACHO_MODE_TIMER) ? 1 : 0);
+    FTIMER_DEBUG("===once timer: %d", (CtrlReg & FTIMER_REG_MODE_ONCE) ? 1 : 0);
+    FTIMER_DEBUG("===restart mode: %d", (CtrlReg & FTIMER_REG_CNT_RESTART) ? 1 : 0);
+    FTIMER_DEBUG("===in reset: %d", (CtrlReg & FTIMER_REG_TACHO_RESET) ? 1 : 0);
+    FTIMER_DEBUG("===force load: %d", (CtrlReg & FTIMER_REG_TACHO_FORCE_LOAD) ? 1 : 0);
+    FTIMER_DEBUG("===clear cnt: %d", (CtrlReg & FTIMER_REG_CNT_CLR) ? 1 : 0);
 
-    printf("start cnt: 0x%08x\r\n", FTIMER_STAR_READ(instance_p));
+    FTIMER_DEBUG("start cnt: 0x%08x", FTIMER_STAR_READ(instance_p));
     if (is64Bit)
     {
-        printf("cmp low: 0x%08x", FTIMER_CMPL_READ(instance_p));
-        printf("high: 0x%08x\r\n", FTIMER_CMPU_READ(instance_p));
-        printf("cur cnt: low: 0x%08x", FTIMER_CNTL_READ(instance_p));
-        printf("high: 0x%08x\r\n", FTIMER_CNTU_READ(instance_p));
+        FTIMER_DEBUG("cmp low: 0x%08x", FTIMER_CMPL_READ(instance_p));
+        FTIMER_DEBUG("high: 0x%08x", FTIMER_CMPU_READ(instance_p));
+        FTIMER_DEBUG("cur cnt: low: 0x%08x", FTIMER_CNTL_READ(instance_p));
+        FTIMER_DEBUG("high: 0x%08x", FTIMER_CNTU_READ(instance_p));
     }
     else
     {
-        printf("cmp low: 0x%08x\r\n", FTIMER_CMPL_READ(instance_p));
-        printf("cur cnt: low: 0x%08x", FTIMER_CNTL_READ(instance_p));
+        FTIMER_DEBUG("cmp low: 0x%08x", FTIMER_CMPL_READ(instance_p));
+        FTIMER_DEBUG("cur cnt: low: 0x%08x", FTIMER_CNTL_READ(instance_p));
     }
 
-    printf("intr mask: 0x%08x\r\n", FTIMER_INTR_M_READ(instance_p));
-    printf("intr status: 0x%08x\r\n", FTIMER_INTR_S_READ(instance_p));
+    FTIMER_DEBUG("intr mask: 0x%08x", FTIMER_INTR_M_READ(instance_p));
+    FTIMER_DEBUG("intr status: 0x%08x", FTIMER_INTR_S_READ(instance_p));
 
     return FTIMER_TACHO_SUCCESS;
 }

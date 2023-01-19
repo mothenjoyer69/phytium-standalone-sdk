@@ -1,24 +1,25 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: fgpio_ops.h
  * Date: 2022-08-17 15:18:21
  * LastEditTime: 2022-08-17 15:18:21
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This files is for gpio operations defintion
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu  2022/6/10   init commit
  */
 #ifndef  EXAMPLE_GPIO_OPS_H
 #define  EXAMPLE_GPIO_OPS_H
@@ -67,8 +68,8 @@ enum
 /***************** Macros (Inline Functions) Definitions *********************/
 /* format gpio pin index */
 #define FGPIO_OPS_PIN_INDEX(ctrl, port, pin)      SET_REG32_BITS(ctrl, 31, 16) | \
-                                                  SET_REG32_BITS(port, 15, 12) | \
-                                                  SET_REG32_BITS(pin, 11, 0)
+    SET_REG32_BITS(port, 15, 12) | \
+    SET_REG32_BITS(pin, 11, 0)
 #define FGPIO_OPS_PIN_CTRL_ID(pin_idx)            GET_REG32_BITS(pin_idx, 31, 16)
 #define FGPIO_OPS_PIN_PORT_ID(pin_idx)            GET_REG32_BITS(pin_idx, 15, 12)
 #define FGPIO_OPS_PIN_PORT_A                      0U

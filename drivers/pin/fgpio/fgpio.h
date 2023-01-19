@@ -1,44 +1,45 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: fgpio.h
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-18 08:25:35
  * Description:  This files is for GPIO user API definition
- * 
- * Modify History: 
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 1.0   zhugengyu  2022-3-1     init commit
+ * 1.0   zhugengyu  2022/3/1     init commit
+ * 2.0   zhugengyu  2022/7/1     support e2000
  */
 
 
-#ifndef  DRIVERS_FGPIO_H
-#define  DRIVERS_FGPIO_H
+#ifndef  FGPIO_H
+#define  FGPIO_H
+
+#include "fparameters.h"
+#include "ftypes.h"
+#include "fassert.h"
+#include "ferror_code.h"
+#include "sdkconfig.h"
 
 #ifdef __cplusplus
 extern "C"
 {
 #endif
 
-/***************************** Include Files *********************************/
-#include "ftypes.h"
-#include "fassert.h"
-#include "ferror_code.h"
-#include "sdkconfig.h"
-
 /************************** Constant Definitions *****************************/
-#define FGPIO_SUCCESS            FT_SUCCESS  
+#define FGPIO_SUCCESS            FT_SUCCESS
 #define FGPIO_ERR_INVALID_PARA   FT_MAKE_ERRCODE(ErrModBsp, ErrBspGpio, 0x0)
 #define FGPIO_ERR_INVALID_STATE  FT_MAKE_ERRCODE(ErrModBsp, ErrBspGpio, 0x1)
 #define FGPIO_ERR_NOT_INIT       FT_MAKE_ERRCODE(ErrModBsp, ErrBspGpio, 0x2)
@@ -48,6 +49,8 @@ extern "C"
 #define FGPIO_VERSION_1 /* 用于FT2000/4和D2000平台的GPIO 0 ~ 1 */
 #elif defined(CONFIG_TARGET_E2000)
 #define FGPIO_VERSION_2 /* 用于E2000平台的GPIO 3 ~ 5 */
+#elif defined(FT_TR21)
+
 #else
 #error "Invalid target board !!!"
 #endif
@@ -72,7 +75,7 @@ typedef enum
     FGPIO_PIN_5,
     FGPIO_PIN_6,
     FGPIO_PIN_7,
-#if defined(FGPIO_VERSION_2) /* E2000 GPIO 0 ~ 5 */
+#if defined(FGPIO_VERSION_2)/* E2000 GPIO 0 ~ 5 */
     FGPIO_PIN_8,
     FGPIO_PIN_9,
     FGPIO_PIN_10,
@@ -134,6 +137,8 @@ typedef struct
     u32 irq_num; /* GPIO控制器中断号 */
 #elif defined(FGPIO_VERSION_2) /* E2000 GPIO 0 ~ 5 */
     u32 irq_num[FGPIO_PIN_NUM]; /* GPIO各引脚的中断号 */
+#elif defined(FT_TR21)
+    u32 irq_num; /* GPIO控制器中断号 */
 #endif
     u32 irq_priority; /* 中断优先级 */
 } FGpioConfig; /* GPIO控制器配置 */
@@ -226,7 +231,7 @@ void FGpioPinInterruptHandler(s32 vector, void *param);
 #endif
 
 /* 注册GPIO A组引脚中断回调函数 */
-void FGpioRegisterInterruptCB(FGpioPin *const pin, FGpioInterruptCallback cb, 
+void FGpioRegisterInterruptCB(FGpioPin *const pin, FGpioInterruptCallback cb,
                               void *cb_param, boolean irq_one_time);
 
 /* 打印GPIO控制寄存器信息 */

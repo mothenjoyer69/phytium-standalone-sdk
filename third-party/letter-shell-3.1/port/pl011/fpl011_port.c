@@ -14,11 +14,13 @@
  * FilePath: fpl011_port.c
  * Date: 2022-02-10 14:53:43
  * LastEditTime: 2022-02-25 11:47:23
- * Description:  This files is for 
+ * Description:  This files is for letter shell port to serial pl011
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu  2021/9/6     init commit
+ * 1.1   huanghe    2022/1/5     support config letter shell run uart
  */
 
 
@@ -95,13 +97,40 @@ void LSSerialConfig(void)
     return;
 }
 
+/**
+ * @brief 串口有数据输入时就执行相对应的命令,没有数据就阻塞在内部循环中
+ *
+ * @param 无
+ * @return 无
+ */
 
-void LSSerialWaitLoop(void)
+void LSSerialWaitLoop(void) 
 {
     char data;
     while (TRUE)
     {
         data = FPl011BlockReceive(&serial);
         shellHandler(&shell_object, data);
+    }
+}
+
+/**
+ * @brief 串口有数据输入时就执行相对应的命令,没有数据程序会正常返回，不会等待
+ *
+ * @param 无
+ * @return 无
+ */
+
+void LSSerialBNoWaitLoop(void)
+{
+    char data[16] = {0};
+    u32 get_length = 0,index = 0;
+    get_length = FPl011Receive(&serial, data, 16);
+    
+    while (get_length)
+    {
+        shellHandler(&shell_object, data[index]);
+        index++;
+        get_length--;
     }
 }

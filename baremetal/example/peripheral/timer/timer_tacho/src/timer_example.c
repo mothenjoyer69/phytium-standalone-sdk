@@ -1,24 +1,25 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: timer_example.c
  * Date: 2022-05-10 15:33:23
  * LastEditTime: 2022-05-10 17:28:28
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This file is for providing functions to file cmd_timer_tacho.c
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0  liushengming 2022/05/10   init
  */
 
 
@@ -35,7 +36,7 @@
 #define MAX_32_VAL GENMASK(31, 0)
 #define MAX_64_VAL GENMASK_ULL(63, 0)
 
-#define US2TICKS(us) ((TIMER_CLK_FREQ_HZ * (us) / 1000000ULL ) + 1ULL)
+#define US2TICKS(us) ((FTIMER_CLK_FREQ_HZ * (us) / 1000000ULL ) + 1ULL)
 #define MS2TICKS(ms) (US2TICKS(1000ULL) * (ms))
 
 /************************** Variable Definitions *****************************/
@@ -50,13 +51,13 @@ static void CycCmpIntrHandler(void *param)
 {
     FTimerTachoCtrl *instance_p = (FTimerTachoCtrl *)param;
     timerflag++;
-    printf("cyc intr,id: %d,times_in: %d.\n\r\n", instance_p->config.id, timerflag);
+    printf("The cyc intr,id: %d,times_in: %d\n\r\n", instance_p->config.id, timerflag);
 }
 
 static void OnceCmpIntrHandler(void *param)
 {
     FTimerTachoCtrl *instance_p = (FTimerTachoCtrl *)param;
-    printf("once cmp intr, timer id: %d.\r\n", instance_p->config.id);
+    printf("The once cmp intr, timer id: %d\r\n", instance_p->config.id);
     timerflag = 0;
     FTimerSetInterruptMask(instance_p, FTIMER_EVENT_ONCE_CMP, FALSE);
 }
@@ -73,7 +74,7 @@ static void RolloverIntrHandler(void *param)
     {
         timerflag = 1;/* Anything else that you can do.*/
     }
-    printf("roll over cmp intr, timer id: %d", instance_p->config.id);
+    printf("The roll over cmp intr, timer id: %d\r\n", instance_p->config.id);
 }
 
 /**
@@ -84,7 +85,7 @@ static void RolloverIntrHandler(void *param)
  */
 void TimerDisableIntr(FTimerTachoCtrl *instance_p)
 {
-    u32 irqID = TIMER_TACHO_IRQ_ID(instance_p->config.id);
+    u32 irqID = FTIMER_TACHO_IRQ_NUM(instance_p->config.id);
 
     InterruptMask(irqID);
 }
@@ -99,11 +100,10 @@ void TimerEnableIntr(FTimerTachoCtrl *instance_p)
 {
     FASSERT(instance_p);
 
-    u32 irqID = TIMER_TACHO_IRQ_ID(instance_p->config.id);
+    u32 irqID = FTIMER_TACHO_IRQ_NUM(instance_p->config.id);
 
     u32 cpu_id;
     GetCpuId(&cpu_id);
-    printf("cpu_id is cpu_id %d \r\n",cpu_id);
     InterruptSetTargetCpus(irqID, cpu_id);
     /* disable timer irq */
     InterruptMask(irqID);
@@ -166,20 +166,24 @@ static FError FTimerCfgInit(const TimerTestConfigs *timercfg_p)
     FTimerRegisterEvtCallback(&timer, FTIMER_EVENT_ROLL_OVER, RolloverIntrHandler);
 
     ret = FTimerInit(&timer, pconfig);
-    if(FTIMER_TACHO_SUCCESS != ret)
+    if (FTIMER_TACHO_SUCCESS != ret)
     {
         return ret;
     }
-    
+
     /*将时间参数us装换成计时器的ticks，我们设置StartTick，将CmpTick设置为最大*/
     FTimerSetStartVal(&timer, timercfg.startcnt);
-    
-    if (timercfg_p->bits32)
-        ret |= FTimerSetPeriod32(&timer, timercfg.cmptick32);
-    else
-        ret |= FTimerSetPeriod64(&timer, timercfg.cmptick64);
 
-    printf("Timer Init finished.\r\n");
+    if (timercfg_p->bits32)
+    {
+        ret |= FTimerSetPeriod32(&timer, timercfg.cmptick32);
+    }
+    else
+    {
+        ret |= FTimerSetPeriod64(&timer, timercfg.cmptick64);
+    }
+
+    printf("Timer Init finished\r\n");
     return ret;
 }
 
@@ -189,23 +193,23 @@ static FError FTimerCfgInit(const TimerTestConfigs *timercfg_p)
  * @param {u8}id :use 0~37 timer
  * @param {boolean}timer_mode:单次定时还是循环定时
  * @param {u64}times:定时时间，单位us
- * @return {FError} 
+ * @return {FError}
  */
-FError FTimerFunctionInit(u8 id,boolean timer_mode,u64 times)
+FError FTimerFunctionInit(u8 id, boolean timer_mode, u64 times)
 {
     timercfg.id = id;
     timercfg.cyc_cmp = timer_mode;
     CntTick = US2TICKS(times);
-    printf("\n***CntTick:%llu.\r\n",CntTick);
+    printf("\n***CntTick: %llu\r\n", CntTick);
     if (CntTick > 0xffffffff)
     {
         timercfg.bits32 = FALSE;
-        timercfg.startcnt =MAX_64_VAL - CntTick;
+        timercfg.startcnt = MAX_64_VAL - CntTick;
     }
     else
     {
         timercfg.bits32 = TRUE;
-        timercfg.startcnt =MAX_32_VAL - CntTick;
+        timercfg.startcnt = MAX_32_VAL - CntTick;
     }
     /* Set CmpTick max value ,that we can easy to trigger RolloverIntr. */
     timercfg.cmptick32 = MAX_32_VAL;
@@ -218,9 +222,9 @@ FError FTimerFunctionInit(u8 id,boolean timer_mode,u64 times)
  * @name: FTimerStartTest
  * @msg:  start timer.
  * @param {u64 times,boolean forceLoad}
- * @return {FError} 
+ * @return {FError}
  */
-FError FTimerStartTest(u64 times,boolean forceLoad)
+FError FTimerStartTest(u64 times, boolean forceLoad)
 {
     u32 ret = FTIMER_TACHO_SUCCESS;
 
@@ -233,17 +237,17 @@ FError FTimerStartTest(u64 times,boolean forceLoad)
         if (CntTick > 0xffffffff)
         {
             timer.config.timer_bits = FTIMER_64_BITS;
-            timercfg.startcnt =MAX_64_VAL - CntTick;
+            timercfg.startcnt = MAX_64_VAL - CntTick;
         }
         else
         {
             timer.config.timer_bits = FTIMER_32_BITS;
-            timercfg.startcnt =MAX_32_VAL - CntTick;
+            timercfg.startcnt = MAX_32_VAL - CntTick;
         }
 
         ret = FTimerSetStartVal(&timer, timercfg.startcnt);
 
-        if(FTIMER_TACHO_SUCCESS != ret)
+        if (FTIMER_TACHO_SUCCESS != ret)
         {
             return ret;
         }
@@ -253,7 +257,7 @@ FError FTimerStartTest(u64 times,boolean forceLoad)
     TimerEnableIntr(&timer);
 
     ret = FTimerStart(&timer);
-    if(FTIMER_TACHO_SUCCESS != ret)
+    if (FTIMER_TACHO_SUCCESS != ret)
     {
         return ret;
     }
@@ -264,7 +268,7 @@ FError FTimerStartTest(u64 times,boolean forceLoad)
         for (size_t i = 0; i < 5; i++)
         {
             /* code */
-            printf("cur 32cnt: 0x%x", FTimerGetCurCnt32(&timer));
+            printf("The cur 32cnt: 0x%x", FTimerGetCurCnt32(&timer));
             fsleep_millisec(500);
             if (timerflag == 5)
             {
@@ -277,7 +281,7 @@ FError FTimerStartTest(u64 times,boolean forceLoad)
         for (size_t i = 0; i < 5; i++)
         {
             /* code */
-            printf("cur 64cnt: 0x%x", FTimerGetCurCnt64(&timer));
+            printf("The cur 64cnt: 0x%x", FTimerGetCurCnt64(&timer));
             fsleep_millisec(500);
             if (timerflag == 5)
             {
@@ -285,7 +289,7 @@ FError FTimerStartTest(u64 times,boolean forceLoad)
             }
         }
     }
-    
+
     return ret;
 }
 
@@ -293,7 +297,7 @@ FError FTimerStartTest(u64 times,boolean forceLoad)
  * @name: FTimerStopTest
  * @msg:  stop timer.
  * @param {void}
- * @return {void} 
+ * @return {void}
  */
 void FTimerStopTest(void)
 {
@@ -305,7 +309,7 @@ void FTimerStopTest(void)
  * @name: FTimerDeInitTest
  * @msg:  deinit timer.
  * @param {void}
- * @return {void} 
+ * @return {void}
  */
 void FTimerDeInitTest(void)
 {
@@ -319,7 +323,7 @@ void FTimerDeInitTest(void)
  * @name: FTimerDebug
  * @msg:  printf some timer registers value.
  * @param {void}
- * @return {void} 
+ * @return {void}
  */
 void FTimerDebug(void)
 {

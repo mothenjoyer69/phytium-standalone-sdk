@@ -1,24 +1,25 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: cmd_pinctrl.c
  * Date: 2022-03-21 16:51:44
  * LastEditTime: 2022-03-21 16:51:44
- * Description:  This files is for 
- * 
- * Modify History: 
+ * Description:  This files is for pin ctrl command
+ *
+ * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu  2022/6/10   init commit
  */
 /***************************** Include Files *********************************/
 #include <string.h>
@@ -116,12 +117,14 @@ static int PinSetFunc(fsize_t id, FPinFunc func)
 {
     const fsize_t pin_num = ARRAY_SIZE(pin_array);
     if (id >= pin_num)
+    {
         return -2;
+    }
 
-    printf("set pin %s@0x%x as func %d\r\n", 
-            pin_array[id].name, 
-            pin_array[id].index.reg_off, 
-            func);
+    printf("set pin %s@0x%x as func %d\r\n",
+           pin_array[id].name,
+           pin_array[id].index.reg_off,
+           func);
 
     FPinSetFunc(pin_array[id].index, func);
     return 0;
@@ -131,12 +134,14 @@ static int PinGetFunc(fsize_t id)
 {
     const fsize_t pin_num = ARRAY_SIZE(pin_array);
     if (id >= pin_num)
+    {
         return -2;
+    }
 
-    printf("get pin %s@0x%x func as %d\r\n", 
-            pin_array[id].name, 
-            pin_array[id].index.reg_off, 
-            FPinGetFunc(pin_array[id].index));
+    printf("get pin %s@0x%x func as %d\r\n",
+           pin_array[id].name,
+           pin_array[id].index.reg_off,
+           FPinGetFunc(pin_array[id].index));
     return 0;
 }
 
@@ -145,12 +150,14 @@ static int PinSetPull(fsize_t id, FPinPull pull)
     const fsize_t pin_num = ARRAY_SIZE(pin_array);
     static const char *pull_type[] = {"none", "down", "up"};
     if (id >= pin_num)
+    {
         return -2;
+    }
 
-    printf("set pin %s@0x%x as pull %s\r\n", 
-            pin_array[id].name, 
-            pin_array[id].index.reg_off, 
-            pull_type[pull]);
+    printf("set pin %s@0x%x as pull %s\r\n",
+           pin_array[id].name,
+           pin_array[id].index.reg_off,
+           pull_type[pull]);
 
     FPinSetPull(pin_array[id].index, pull);
     return 0;
@@ -161,12 +168,14 @@ static int PinGetPull(fsize_t id)
     const fsize_t pin_num = ARRAY_SIZE(pin_array);
     static const char *pull_type[] = {"none", "down", "up"};
     if (id >= pin_num)
+    {
         return -2;
+    }
 
-    printf("get pin %s@0x%x as pull %s\r\n", 
-            pin_array[id].name, 
-            pin_array[id].index.reg_off, 
-            pull_type[FPinGetPull(pin_array[id].index)]);
+    printf("get pin %s@0x%x as pull %s\r\n",
+           pin_array[id].name,
+           pin_array[id].index.reg_off,
+           pull_type[FPinGetPull(pin_array[id].index)]);
     return 0;
 }
 
@@ -176,13 +185,15 @@ static int PinSetDrive(fsize_t id, FPinDrive drive)
 
     const fsize_t pin_num = ARRAY_SIZE(pin_array);
     if (id >= pin_num)
+    {
         return -2;
+    }
 
-    printf("set pin %s@0x%x ", 
-            pin_array[id].name, 
-            pin_array[id].index);
+    printf("set pin %s@0x%x ",
+           pin_array[id].name,
+           pin_array[id].index);
 
-    printf("as drive %d\r\n",drive);
+    printf("as drive %d\r\n", drive);
 
     FPinSetDrive(pin_array[id].index, drive);
     return 0;
@@ -192,12 +203,14 @@ static int PinGetDrive(fsize_t id)
 {
     const fsize_t pin_num = ARRAY_SIZE(pin_array);
     if (id >= pin_num)
+    {
         return -2;
+    }
 
-    printf("get pin %s@0x%x ", 
-            pin_array[id].name, 
-            pin_array[id].index
-            );
+    printf("get pin %s@0x%x ",
+           pin_array[id].name,
+           pin_array[id].index
+          );
 
     printf("as drive %d\r\n", FPinGetDrive(pin_array[id].index));
     return 0;
@@ -263,7 +276,9 @@ static int PinCmdEntry(int argc, char *argv[])
         fsize_t pin_id = (fsize_t)simple_strtoul(argv[2], NULL, 10);
         s32 func = (s32)simple_strtoul(argv[3], NULL, 10);
         if ((func < FPIN_FUNC0) || (func >= FPIN_NUM_OF_FUNC))
+        {
             return -2;
+        }
 
         ret = PinSetFunc(pin_id, (FPinFunc)func);
     }
@@ -273,7 +288,7 @@ static int PinCmdEntry(int argc, char *argv[])
         {
             PinCmdUsage();
             return -1;
-        }        
+        }
 
         fsize_t pin_id = (fsize_t)simple_strtoul(argv[2], NULL, 10);
         ret = PinGetFunc(pin_id);
@@ -289,9 +304,11 @@ static int PinCmdEntry(int argc, char *argv[])
         fsize_t pin_id = (fsize_t)simple_strtoul(argv[2], NULL, 10);
         s32 pull = (s32)simple_strtoul(argv[3], NULL, 10);
         if ((pull < FPIN_PULL_NONE) || (pull >= FPIN_NUM_OF_PULL))
+        {
             return -2;
+        }
 
-        ret = PinSetPull(pin_id, (FPinPull)pull);        
+        ret = PinSetPull(pin_id, (FPinPull)pull);
     }
     else if (!strcmp(argv[1], "get-pull"))
     {
@@ -299,10 +316,10 @@ static int PinCmdEntry(int argc, char *argv[])
         {
             PinCmdUsage();
             return -1;
-        }        
+        }
 
         fsize_t pin_id = (fsize_t)simple_strtoul(argv[2], NULL, 10);
-        ret = PinGetPull(pin_id);        
+        ret = PinGetPull(pin_id);
     }
 #if defined(FPIN_IO_PAD)
     else if (!strcmp(argv[1], "set-drive"))
@@ -316,7 +333,9 @@ static int PinCmdEntry(int argc, char *argv[])
         fsize_t pin_id = (fsize_t)simple_strtoul(argv[2], NULL, 10);
         s32 drive = (s32)simple_strtoul(argv[3], NULL, 10);
         if ((drive < FPIN_DRV0) || (drive >= FPIN_NUM_OF_DRIVE))
+        {
             return -2;
+        }
 
         ret = PinSetDrive(pin_id, (FPinDrive)drive);
     }
@@ -326,10 +345,10 @@ static int PinCmdEntry(int argc, char *argv[])
         {
             PinCmdUsage();
             return -1;
-        }        
+        }
 
         fsize_t pin_id = (fsize_t)simple_strtoul(argv[2], NULL, 10);
-        ret = PinGetDrive(pin_id);        
+        ret = PinGetDrive(pin_id);
     }
     else if (!strcmp(argv[1], "dump-all"))
     {
@@ -340,7 +359,8 @@ static int PinCmdEntry(int argc, char *argv[])
     return ret;
 }
 
-SHELL_EXPORT_EXIT_MSG(pinctrl) = {
+SHELL_EXPORT_EXIT_MSG(pinctrl) =
+{
     {0, "success"},
     {-1, "input arg not enough"},
     {-2, "invalid input arg"}

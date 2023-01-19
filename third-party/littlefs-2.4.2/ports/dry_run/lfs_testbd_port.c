@@ -14,11 +14,12 @@
  * FilePath: lfs_testbd_port.c
  * Date: 2022-04-07 08:41:39
  * LastEditTime: 2022-04-07 08:41:39
- * Description:  This files is for 
+ * Description:  This file is for little fs testbd port
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   zhugengyu  2022/4/7     init commit
  */
 
 /***************************** Include Files *********************************/
@@ -54,7 +55,7 @@ const struct lfs_testbd_config bdcfg =
 };
 
 /*****************************************************************************/
-const struct lfs_config *FLfsTestBDGetDefaultConfig()
+const struct lfs_config *FLfsTestBDGetDefaultConfig(void)
 {
     static lfs_testbd_t bd;
     static const struct lfs_config config = 
@@ -86,7 +87,7 @@ int FLfsTestBDInitialize(FLfs *const instance, const char* lfs_testbd_path)
     
     if (0 != err)
     {
-        FLFS_ERROR("create testbd failed: %d", err);
+        FLFS_ERROR("Failed to create tested: %d", err);
         ret = FLFS_DRY_RUN_PORT_INIT_FAILED;
     }
 
@@ -101,7 +102,7 @@ void FLfsTestBDDeInitialize(FLfs *const instance)
     int err = lfs_testbd_destroy(config);
     if (0 != err)
     {
-        FLFS_ERROR("destory testbd failed: %d", err);
+        FLFS_ERROR("Failed to destroy tested: %d", err);
     }
 
     return;

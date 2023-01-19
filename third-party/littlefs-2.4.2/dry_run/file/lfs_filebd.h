@@ -14,7 +14,7 @@
  * FilePath: lfs_filebd.h
  * Date: 2022-04-06 15:53:35
  * LastEditTime: 2022-04-06 16:17:02
- * Description:  This files is for 
+ * Description:  This file is for 
  * 
  * Modify History: 
  *  Ver   Who        Date         Changes
