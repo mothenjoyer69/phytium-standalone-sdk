@@ -150,25 +150,7 @@ CONFIG_USE_LWIP=y
 #
 # CONFIG_LWIP_FXMAC is not set
 CONFIG_LWIP_FGMAC=y
-<<<<<<<< HEAD:baremetal/example/network/raw_api/tcp_client/configs/d2000_aarch64_eg_configs
-
-#
-# lwip port Configuration
-#
-CONFIG_LWIP_PORT_USE_RECEIVE_THREAD=y
-CONFIG_LWIP_PORT_RECEIVE_THREAD_STACKSIZE=2048
-CONFIG_LWIP_PORT_RECEIVE_THREAD_PRIORITY=5
-CONFIG_LWIP_PORT_USE_LINK_DETECT_THREAD=y
-CONFIG_LWIP_PORT_LINK_DETECT_STACKSIZE=2048
-CONFIG_LWIP_PORT_LINK_DETECT_PRIORITY=5
-CONFIG_LWIP_PORT_DHCP_THREAD=y
-CONFIG_LWIP_PORT_DHCP_STACKSIZE=4096
-CONFIG_LWIP_PORT_DHCP_PRIORITY=5
 # CONFIG_LWIP_PORT_DEBUG_EN is not set
-# end of lwip port Configuration
-========
-# CONFIG_LWIP_PORT_DEBUG_EN is not set
->>>>>>>> pub_230118:baremetal/example/network/lwip_startup/configs/d2000_aarch64_eg_configs
 # end of LWIP Port Configuration
 
 CONFIG_LWIP_NO_SYS=y
@@ -353,10 +335,6 @@ CONFIG_DEFAULT_LETTER_SHELL_USE_UART1=y
 # CONFIG_USE_YMODEM is not set
 # CONFIG_USE_SFUD is not set
 CONFIG_USE_BACKTRACE=y
-<<<<<<<< HEAD:baremetal/example/network/raw_api/tcp_client/configs/d2000_aarch64_eg_configs
-# CONFIG_USE_FATFS is not set
-========
->>>>>>>> pub_230118:baremetal/example/network/lwip_startup/configs/d2000_aarch64_eg_configs
 # CONFIG_USE_FATFS_0_1_4 is not set
 CONFIG_USE_TLSF=y
 # CONFIG_USE_SPIFFS is not set
