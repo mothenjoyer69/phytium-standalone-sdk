@@ -13,13 +13,14 @@
  *
  * FilePath: cmd_media.c
  * Date: 2022-12-10 14:53:42
- * LastEditTime: 2022-12-10 17:48:42
+ * LastEditTime: 2023-02-20 17:48:42
  * Description:  This file is for defining the test commands
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  *  1.0  Wangzq     2022/12/20    Modify the format and establish the version
+ *  1.1  Wangzq     2023/02/20     Add the multi-display config
  */
 #include <string.h>
 #include <stdio.h>
@@ -27,16 +28,20 @@
 #include "ftypes.h"
 #include "fdebug.h"
 #include "lv_stress_test.h"
+#include "lv_demo_stress.h"
 #include "fdc_common_hw.h"
 #include "../src/shell.h"
 #include "FDcDp.h"
 #include "lv_port_disp.h"
 #include "fdp_hw.h"
 
-extern FDcDp dcdp_config;
 
-u32 lvgl_static_channel;
-u32 lvgl_static_mode;
+static InputParm input_config;
+
+InputParm *InputParaReturn(void)
+{
+    return &input_config;
+}
 
 static void FMediaCmdUsage(void)
 {
@@ -45,60 +50,12 @@ static void FMediaCmdUsage(void)
     printf("--  Media\r\n");
 }
 
-static void lv_hpd_detect(void)
-{
-    u32 ret;
-    FDcDp *instance_p = &dcdp_config;
-    if (dcdp_config.connect_flg == 1)
-    {
-        /*HPD检测，当连接时，先确认是否已经连接过，link rate 不为0，则表示连接过，则不作处理，否则重新初始化*/
-        if (FDpChannelRegRead(instance_p->dp_instance_p->config.dp_channe_base_addr, FDPTX_LINK_BW_SET) != 0)
-        {
-            printf("Dp has been setted, do not need reconnected\r\n");
-        }
-        else
-        {
-            printf("Dp has connected\r\n");
-            ret = FDcDpGetDefaultConfig(&dcdp_config, lvgl_static_channel);
-            if (ret != 0)
-            {
-                printf("Get default failed\r\n");
-            }
-            ret = FDcDpSetBasicParam(&dcdp_config, lvgl_static_channel, lvgl_static_mode);
-            if (ret != 0)
-            {
-                printf("Set basic parameters failed\r\n");
-            }
-            ret = FDcDpInitial(&dcdp_config, lvgl_static_channel, lvgl_static_mode);
-        }
-        dcdp_config.connect_flg = 0;
-    }
-}
-
-int stress(void)
-{
-    TimerInit();
-    lv_init();
-    lv_port_disp_init();
-
-    lv_demo_stress();
-
-    TimerEnable();
-    while (1)
-    {
-        lv_timer_handler(); //! run lv task at the max speed
-
-        lv_hpd_detect();
-    }
-}
 static int FMediaCmdEntry(int argc, char *argv[])
 {
     int ret = 0;
     u32 width = 0;
     u32 height = 0;
-    extern u32 lvgl_static_channel;
-    extern u32 lvgl_static_mode;
-
+    u32 multi_mode = 0;
     if (argc < 2)
     {
         FMediaCmdUsage();
@@ -109,18 +66,18 @@ static int FMediaCmdEntry(int argc, char *argv[])
     {
         if (argc >= 3)
         {
-            lvgl_static_channel = (u32)simple_strtoul(argv[2], NULL, 10);
+            input_config.channel = (u32)simple_strtoul(argv[2], NULL, 10);
             width = (u32)simple_strtoul(argv[3], NULL, 10);
             height = (u32)simple_strtoul(argv[4], NULL, 10);
+            input_config.multi_mode = (u32)simple_strtoul(argv[5], NULL, 10);
         }
         else
         {
-            lvgl_static_channel = 0;
+            input_config.channel = 0;
             width = 1024;
             height = 768;
         }
-        lvgl_static_mode = FDcResToModeNum(width, height);
-        /*FMediaDisplayTest(channel,mode);*/
+        input_config.pixel_mode = FDcResToModeNum(width, height);
         stress();
     }
 

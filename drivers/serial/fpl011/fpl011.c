@@ -24,7 +24,6 @@
  */
 
 /***************************** Include Files ********************************/
-
 #include "fpl011.h"
 #include "fio.h"
 #include "ferror_code.h"
@@ -138,14 +137,13 @@ static void FPl011StubHandler(void *args, u32 event,
 
 /**
  * @name: FPl011SendBuffer
- * @msg: send data buffer through uart
+ * @msg: send data buffer through uart,if you close FIFO and open interrupt,recommend use FPl011BlockSend
  * @return {*}
  * @param  uart_p
  */
 u32 FPl011SendBuffer(FPl011 *uart_p)
 {
     u32 sent_count = 0U;
-    u32 reg_value;
     u32 isbusy;
 
     isbusy = (u32)FUART_ISTRANSMITBUSY(uart_p->config.base_address);
@@ -159,16 +157,14 @@ u32 FPl011SendBuffer(FPl011 *uart_p)
      * Otherwise put bytes into the TX FIFO unil it is full, or all of the
      * data has been put into the FIFO.
      */
-    while ((!FUART_ISTRANSMITFULL(uart_p->config.base_address)) && (uart_p->send_buffer.remaining_bytes > sent_count))
+    while ((!FUART_ISTRANSMITFULL(uart_p->config.base_address)) && (uart_p->send_buffer.remaining_bytes > 0))
     {
-        FUART_WRITEREG32(uart_p->config.base_address, FPL011DR_OFFSET, (u32)uart_p->send_buffer.byte_p[sent_count]);
-        sent_count++;
-    }
-    /* Update the buffer to reflect the bytes that were sent from it */
-    uart_p->send_buffer.byte_p += sent_count;
-    uart_p->send_buffer.remaining_bytes -= sent_count;
+        sent_count = uart_p->send_buffer.requested_bytes - uart_p->send_buffer.remaining_bytes;
+        uart_p->send_buffer.remaining_bytes--;
 
-    return sent_count;
+        FUART_WRITEREG32(uart_p->config.base_address, FPL011DR_OFFSET, (u32)uart_p->send_buffer.byte_p[sent_count]);
+    }
+    return uart_p->send_buffer.requested_bytes - uart_p->send_buffer.remaining_bytes;
 }
 
 /**
@@ -183,7 +179,6 @@ u32 FPl011SendBuffer(FPl011 *uart_p)
 u32 FPl011Receive(FPl011 *uart_p, u8 *byte_p, u32 length)
 {
     u32 received;
-    u32 back_reg_value;
 
     FASSERT(uart_p != NULL);
     FASSERT(byte_p != NULL);

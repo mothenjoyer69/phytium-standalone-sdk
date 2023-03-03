@@ -65,5 +65,13 @@ config MMU_DEBUG_PRINTS
 
 endif
 
+config BOOT_WITH_FLUSH_CACHE
+    bool
+    prompt "Flush cache when bootup"
+    default n
+    depends on USE_AARCH64_L1_TO_AARCH32 || TARGET_ARMV8_AARCH64
+    help
+        Enable Cache flush when bootup, basically used when bootloader load elf/bin without cache flush
+
 endmenu
 

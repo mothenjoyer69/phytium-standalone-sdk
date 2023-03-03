@@ -3,7 +3,7 @@
 
 /* Project Configuration */
 
-#define CONFIG_TARGET_NAME "e2000q_aarch64_master_core"
+#define CONFIG_TARGET_NAME "d2000_aarch64_master_core"
 #define CONFIG_SPIN_MEM 0x80000000
 #define CONFIG_SHARE_BUFFER_BASE 0xc0000000
 #define CONFIG_SLAVE_ELF_ADDRESS 0xf1000000
@@ -21,6 +21,7 @@
 /* CONFIG_TARGET_ARMV8_AARCH32 is not set */
 #define CONFIG_TARGET_ARMV8_AARCH64
 #define CONFIG_USE_CACHE
+/* CONFIG_USE_L3CACHE is not set */
 #define CONFIG_USE_MMU
 /* CONFIG_USE_SYS_TICK is not set */
 /* CONFIG_MMU_DEBUG_PRINTS is not set */
@@ -29,11 +30,10 @@
 /* Board Configuration */
 
 /* CONFIG_TARGET_F2000_4 is not set */
-/* CONFIG_TARGET_D2000 is not set */
+#define CONFIG_TARGET_D2000
 /* CONFIG_TARGET_E2000Q is not set */
-#define CONFIG_TARGET_E2000D
+/* CONFIG_TARGET_E2000D is not set */
 /* CONFIG_TARGET_E2000S is not set */
-#define CONFIG_TARGET_E2000
 #define CONFIG_DEFAULT_DEBUG_PRINT_UART1
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART0 is not set */
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART2 is not set */
@@ -74,8 +74,8 @@
 
 /* Building Option */
 
-/* CONFIG_LOG_VERBOS is not set */
-#define CONFIG_LOG_DEBUG
+#define CONFIG_LOG_VERBOS
+/* CONFIG_LOG_DEBUG is not set */
 /* CONFIG_LOG_INFO is not set */
 /* CONFIG_LOG_WARN is not set */
 /* CONFIG_LOG_ERROR is not set */
@@ -161,14 +161,8 @@
 /* CONFIG_CONSOLE_BAUD_OTHER is not set */
 #define CONFIG_CONSOLE_BAUD_OTHER_VAL 115200
 #define CONFIG_CONSOLE_BAUD 115200
-
-/* TFTP flash config */
-
-#define CONFIG_UBOOT_BOARD_IP "192.168.4.20"
-#define CONFIG_UBOOT_HOST_IP "192.168.4.51"
-#define CONFIG_UBOOT_GATEWAY_IP "192.168.4.51"
-#define CONFIG_UBOOT_ELF_BOOT_ADDR "0xf0000000"
-/* end of TFTP flash config */
+/* CONFIG_CONSOLE_UPLOAD_TFTP is not set */
+#define CONFIG_CONSOLE_FLASH_YMODEM
 /* end of PC Console Configuration */
 
 #endif

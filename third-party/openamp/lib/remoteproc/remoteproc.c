@@ -878,8 +878,6 @@ static int remoteproc_virtio_notify(void *priv, uint32_t id)
 	return rproc->ops->notify(rproc, id);
 }
 
-#include "fmmu.h"
-
 struct virtio_device *
 remoteproc_create_virtio(struct remoteproc *rproc,
 			 int vdev_id, unsigned int role,

@@ -21,6 +21,8 @@
  * ----- ------     --------    --------------------------------------
  * 1.0  huanghe     2021/11/02  init
  * 1.1  liushengming 2022/02/17 fix bug
+ * 1.2  wangxiaodong 2023/01/30 add normal mode test
+ * 1.3  liushengming 2023/02/15 add fifo test
  */
 
 #include <string.h>
@@ -31,6 +33,8 @@
 #include "shell.h"
 #include "fassert.h"
 #include "uart_test.h"
+#include "fparameters.h"
+#include "sdkconfig.h"
 
 #define HELLO_TEST_DEBUG_TAG "UART_TEST"
 
@@ -46,11 +50,11 @@ static void FUartCmdUsage(void)
     printf("usage:\r\n");
     printf("    uart init [num] [baudrate:115200 ; min 1200] [data_bits:8] [parity:0] [stopbits:1] \r\n");
     printf("        -- init uart num id = {0,2,3}\r\n");
-#if defined(CONFIG_TARGET_E2000)
+#if defined(CONFIG_TARGET_E2000) || defined(TARDIGRADE)
     printf("    uart initmio [num] [baudrate:115200 ; min 1200] [data_bits:8] [parity:0] [stopbits:1] \r\n");
     printf("        -- initmio uart num id = {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16}\r\n");
-    printf("    uart deinitmio [num]\r\n");
-    printf("        -- deinitmio uart num id = {0,2,3}.\r\n");
+    printf("    uart deinitmio \r\n");
+    printf("        -- deinit mio uart.\r\n");
 #endif
     printf("    uart test \r\n");
     printf("        -- test hello world. \r\n");
@@ -58,8 +62,14 @@ static void FUartCmdUsage(void)
     printf("        -- poll mode to communication. \r\n");
     printf("    uart intr \r\n");
     printf("        -- intr mode to communication. \r\n");
-    printf("    uart deinit [num]\r\n");
-    printf("        -- deinit uart num id = {0,2,3}.\r\n");
+    printf("    uart normal \r\n");
+    printf("        -- intr send and receive test in normal mode. \r\n");
+    printf("    uart fiforx [level]\r\n");
+    printf("        -- test rx fifo interrupt, [level] = 0(close),1(1/8 full),2(1/4 full),3(1/2 full),4(3/4 full),5(7/8 full). \r\n");
+    printf("    uart fifotx [level]\r\n");
+    printf("        -- test tx fifo interrupt, [level] = 0(close),1(1/8 full),2(1/4 full),3(1/2 full),4(3/4 full),5(7/8 full). \r\n");
+    printf("    uart deinit \r\n");
+    printf("        -- deinit uart.\r\n");
 }
 
 int FUartCmdEntry(int argc, const char *argv[])
@@ -82,13 +92,13 @@ int FUartCmdEntry(int argc, const char *argv[])
         }
         else
         {
-            fsize_t id = (fsize_t)simple_strtoul(argv[2], NULL, 10);
+            u32 id = (u32)simple_strtoul(argv[2], NULL, 10);
             if (id < 4)
             {
-                fsize_t baudrate = (fsize_t)simple_strtoul(argv[3], NULL, 10);
-                fsize_t data_bits = (fsize_t)simple_strtoul(argv[4], NULL, 10);
-                fsize_t parity = (fsize_t)simple_strtoul(argv[5], NULL, 10);
-                fsize_t stopbits = (fsize_t)simple_strtoul(argv[6], NULL, 10);
+                u32 baudrate = (u32)simple_strtoul(argv[3], NULL, 10);
+                u32 data_bits = (u32)simple_strtoul(argv[4], NULL, 10);
+                u32 parity = (u32)simple_strtoul(argv[5], NULL, 10);
+                u32 stopbits = (u32)simple_strtoul(argv[6], NULL, 10);
                 /*
                 check this argv.
                 */
@@ -163,7 +173,29 @@ int FUartCmdEntry(int argc, const char *argv[])
             init_flg = 1;
         }
     }
-#if defined(CONFIG_TARGET_E2000)
+    else if (!strcmp(argv[1], "fiforx"))
+    {
+        u8 level = (u8)simple_strtoul(argv[2], NULL, 10);
+        if (level >= 6)
+        {
+            FUartCmdUsage();
+            UART_TEST_DEBUG_E("Init id num is error");
+            return (1);
+        }
+        FTestUartTestRxFifo(&uart_p,level);
+    }
+    else if (!strcmp(argv[1], "fifotx"))
+    {
+        u8 level = (u8)simple_strtoul(argv[2], NULL, 10);
+        if (level >= 6)
+        {
+            FUartCmdUsage();
+            UART_TEST_DEBUG_E("Init id num is error");
+            return (1);
+        }
+        FTestUartTestTxFifo(&uart_p,level);
+    }
+#if defined(CONFIG_TARGET_E2000) || defined(TARDIGRADE)
     else if (!strcmp(argv[1], "initmio"))
     {
         if (argc != 7)
@@ -174,13 +206,13 @@ int FUartCmdEntry(int argc, const char *argv[])
         }
         else
         {
-            fsize_t id = (fsize_t)simple_strtoul(argv[2], NULL, 10);
+            u32 id = (u32)simple_strtoul(argv[2], NULL, 10);
             if (id < 16)
             {
-                fsize_t baudrate = (fsize_t)simple_strtoul(argv[3], NULL, 10);
-                fsize_t data_bits = (fsize_t)simple_strtoul(argv[4], NULL, 10);
-                fsize_t parity = (fsize_t)simple_strtoul(argv[5], NULL, 10);
-                fsize_t stopbits = (fsize_t)simple_strtoul(argv[6], NULL, 10);
+                u32 baudrate = (u32)simple_strtoul(argv[3], NULL, 10);
+                u32 data_bits = (u32)simple_strtoul(argv[4], NULL, 10);
+                u32 parity = (u32)simple_strtoul(argv[5], NULL, 10);
+                u32 stopbits = (u32)simple_strtoul(argv[6], NULL, 10);
                 /*
                 check this argv.
                 */
@@ -286,11 +318,20 @@ int FUartCmdEntry(int argc, const char *argv[])
                 return 2;
             }
         }
+        else if (!strcmp(argv[1], "normal"))
+        {
+            ret = FUartNormalTest(&uart_p);
+            if(ret != FT_SUCCESS)
+            {
+                UART_TEST_DEBUG_E("FUartNormalTest is error");
+                return 2;
+            }
+        }
         else if (!strcmp(argv[1], "deinit"))
         {
             ret = FTestUartDeinit(&uart_p);
         }
-#if defined(CONFIG_TARGET_E2000)
+#if defined(CONFIG_TARGET_E2000)  || defined(TARDIGRADE)
         else if (!strcmp(argv[1], "deinitmio"))
         {
             ret = FTestMioUartDeinit(&uart_p);

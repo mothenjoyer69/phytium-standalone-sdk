@@ -1,5 +1,6 @@
+
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc.
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
  *
  * This program is OPEN SOURCE software: you can redistribute it and/or modify it
@@ -11,10 +12,10 @@
  * See the Phytium Public License for more details.
  *
  *
- * FilePath: lv_demos.h
- * Date: 2022-12-06 14:53:42
- * LastEditTime: 2022-12-06 17:48:42
- * Description:  This file is for defining the lvgl config
+* FilePath: lv_demos.h
+ * Date: 2022-12-06 14:53:41
+ * LastEditTime: 2022-12-06 17:36:39
+ * Description:  This file is for defining the function interfaces of test
  *
  * Modify History:
  *  Ver   Who        Date         Changes

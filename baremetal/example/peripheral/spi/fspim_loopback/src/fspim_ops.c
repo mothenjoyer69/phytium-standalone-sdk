@@ -104,7 +104,7 @@ static void FSpimCsOnOff(boolean on)
     }
 }
 
-#elif defined(FSPIM_VERSION_2)
+#elif defined(FSPIM_VERSION_2) || defined(TARDIGRADE)
 /* E2000 使用FSpimSetChipSelection控制片选信号 */
 static void FSpimSetupCs(void)
 {
@@ -175,7 +175,7 @@ static FError FSpimSetupInterrupt(FSpim *instance_p)
     u32 cpu_id = 0;
 
     GetCpuId(&cpu_id);
-    FSPIM_INFO("cpu id is cpu_id %d", cpu_id);
+  
     InterruptSetTargetCpus(config_p->irq_num, cpu_id);
 
     InterruptSetPriority(config_p->irq_num, config_p->irq_prority);
@@ -292,7 +292,7 @@ int FSpimLoopBack(u32 bytes, FSpimOpsLoopBackType type)
 
     if (FALSE == is_ready)
     {
-        FSPIM_ERROR("spi is not initialized");
+        FSPIM_ERROR("Spi is not initialized.");
         return FSPIM_OPS_NOT_YET_INIT;
     }
 

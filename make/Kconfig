@@ -28,7 +28,7 @@ endmenu
 
 config OUTPUT_BINARY
     bool "Build *.bin as Ouput"
-        default n
+        default y
         help
             Build binary files *.bin as Outputs
 

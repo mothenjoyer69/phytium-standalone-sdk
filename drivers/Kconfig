@@ -244,7 +244,16 @@ config USE_MEDIA
         source "$STANDALONE_DIR/drivers/media/Kconfig"
     endif
 
-
+config USE_SCMI_MHU
+    bool
+    prompt "USE SCMI_MHU"
+    default n
+    help
+        Include scmi_mhu drivers
+    
+    if USE_SCMI_MHU
+        source "$(STANDALONE_DIR)/drivers/scmi/Kconfig"
+    endif
 
 endmenu
 

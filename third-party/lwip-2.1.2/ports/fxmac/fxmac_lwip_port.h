@@ -55,6 +55,8 @@ extern "C" {
 #define FXMAC_PHY_SPEED_10M    10
 #define FXMAC_PHY_SPEED_100M    100
 #define FXMAC_PHY_SPEED_1000M    1000
+#define FXMAC_PHY_SPEED_10G    10000
+
 
 #define FXMAC_PHY_HALF_DUPLEX   0
 #define FXMAC_PHY_FULL_DUPLEX   1
@@ -78,13 +80,14 @@ extern "C" {
         FXMAC_LWIP_PORT_INTERFACE_SGMII = 0 ,
         FXMAC_LWIP_PORT_INTERFACE_RMII  ,
         FXMAC_LWIP_PORT_INTERFACE_RGMII ,
+        FXMAC_LWIP_PORT_INTERFACE_USXGMII ,
         FXMAC_LWIP_PORT_INTERFACE_LENGTH
     }FXmacFreeRtosInterface;
 
 typedef struct
 {
-    u8 rx_bdspace[FXMAX_RX_BDSPACE_LENGTH] __attribute__((aligned(128))); /* 接收bd 缓冲区 */
-    u8 tx_bdspace[FXMAX_RX_BDSPACE_LENGTH] __attribute__((aligned(128))); /* 发送bd 缓冲区 */
+    u8 rx_bdspace[FXMAX_RX_BDSPACE_LENGTH] __attribute__((aligned(256))); /* 接收bd 缓冲区 */
+    u8 tx_bdspace[FXMAX_RX_BDSPACE_LENGTH] __attribute__((aligned(256))); /* 发送bd 缓冲区 */
 
     uintptr rx_pbufs_storage[FXMAX_RX_PBUFS_LENGTH];
     uintptr tx_pbufs_storage[FXMAX_TX_PBUFS_LENGTH];

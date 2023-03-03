@@ -10,23 +10,21 @@
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  * See the Phytium Public License for more details.
  *
- *
- * FilePath: lv_conf.h
- * Date: 2022-09-05 17:38:05
- * LastEditTime: 2022-12-20  12:11:05
- * Description:  This file is configing the lvgl
+ * FilePath: lv_conf.c
+ * Date: 2023-02-05 18:27:47
+ * LastEditTime: 2023-02-10 11:02:47
+ * Description:  This file is for providing the lvgl config
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------  -------- --------------------------------------
- *  1.0  Wangzq     2022/12/20  Modify the format and establish the version
+ *  1.0  Wangzq     2023/02/10  Modify the format and establish the version
  */
 
 /**
- * @file lv_conf.h
- * Configuration file for v9.0.0-dev
+ * @file lv_conf.c
+ *
  */
-
 
 /* clang-format off */
 #if 1 /*Set it to "1" to enable content*/
@@ -732,14 +730,14 @@
 #define LV_USE_DEMO_KEYPAD_AND_ENCODER 0
 
 /*Benchmark your system*/
-#define LV_USE_DEMO_BENCHMARK 1
+#define LV_USE_DEMO_BENCHMARK 0
 #if LV_USE_DEMO_BENCHMARK
     /*Use RGB565A8 images with 16 bit color depth instead of ARGB8565*/
     #define LV_DEMO_BENCHMARK_RGB565A8 0
 #endif
 
 /*Stress test for LVGL*/
-#define LV_USE_DEMO_STRESS 0
+#define LV_USE_DEMO_STRESS 1
 
 /*Music player demo*/
 #define LV_USE_DEMO_MUSIC 0
@@ -756,4 +754,3 @@
 #endif /*LV_CONF_H*/
 
 #endif /*End of "Content enable"*/
-

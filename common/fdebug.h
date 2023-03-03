@@ -29,6 +29,14 @@
 #include "sdkconfig.h"
 #include "ftypes.h"
 #include "fprintk.h"
+#ifdef CONFIG_USE_AMP
+#include "fsmp.h"
+#endif
+
+#if defined(CONFIG_USE_AMP)
+#include "fcpu_info.h"
+#endif
+
 
 #ifdef __cplusplus
 extern "C"
@@ -86,13 +94,35 @@ typedef enum
 
 #define PORT_KPRINTF f_printk
 
+#if defined(CONFIG_LOG_DISPALY_CORE_NUM)    
+    #define DISPALY_CORE_NUM() \
+        do {u32 cpu_id;                                                           \
+        GetCpuId(&cpu_id);                                                    \
+        PORT_KPRINTF("cpu%d:", cpu_id);                                      } while(0)
+#else
+#define DISPALY_CORE_NUM()
+#endif
+
+
+#ifdef CONFIG_USE_AMP
+#define LOG_SPIN_LOCK() SpinLock();
+#define LOG_SPIN_UNLOCK() SpinUnlock() ;
+#else
+#define LOG_SPIN_LOCK()
+#define LOG_SPIN_UNLOCK()
+#endif
+
+
 #ifndef CONFIG_LOG_EXTRA_INFO
 #define LOG_EARLY_IMPL(tag, format, log_level, log_tag_letter, ...)           \
     do                                                                        \
     {                                                                         \
         if (LOG_LOCAL_LEVEL < log_level)                                      \
             break;                                                            \
+        LOG_SPIN_LOCK();                                                      \
+        DISPALY_CORE_NUM();                                                   \
         PORT_KPRINTF(LOG_FORMAT(log_tag_letter, format), tag, ##__VA_ARGS__); \
+        LOG_SPIN_UNLOCK();                                                    \
     } while (0)
 #else
 #include <string.h>
@@ -103,6 +133,7 @@ typedef enum
     {                                                                         \
         if (LOG_LOCAL_LEVEL < log_level)                                      \
             break;                                                            \
+        DISPALY_CORE_NUM()  \
         PORT_KPRINTF(LOG_FORMAT(log_tag_letter, format" @%s:%d"), tag, ##__VA_ARGS__, __FILENAME__, __LINE__); \
     } while (0)
 #endif

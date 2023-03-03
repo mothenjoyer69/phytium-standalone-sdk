@@ -32,11 +32,3 @@ ifdef CONFIG_OUTPUT_BINARY
 	@cp ./$(CONFIG_TARGET_NAME).bin $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).bin
 endif
 	@ls $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).* -l
-
-# 编译所有支持的平台
-.PHONY: build_all
-build_all:
-	make build_ft2004_aarch32
-	make build_ft2004_aarch64
-	make build_d2000_aarch32
-	make build_d2000_aarch64

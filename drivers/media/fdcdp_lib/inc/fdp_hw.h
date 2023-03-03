@@ -28,11 +28,28 @@
 /***************************** Include Files *********************************/
 
 #include "ftypes.h"
+#include "fio.h"
 #include "fkernel.h"
 
+/****************************************************************************/
+/**
+* This macro writes the given register.
+* @param    base_addr is the base address of the device.
+* @param    reg_offset is the register offset to be written.
+* @param    data is the 32-bit value to write to the register.
+* @return   None.
+* @note     None.
+*****************************************************************************/
 #define FDP_READ_REG32(addr, reg_offset) FtIn32((addr) + (u32)(reg_offset))
+
 #define FDP_WRITE_REG32(addr, reg_value) FtOut32(addr, (u32)(reg_value))
+
 #define FDC_PHY_ALIGN(data, Offset) ((data + Offset - 1) & ~(Offset - 1))
+
+#define FDP_SETBIT(base_addr, reg_offset, data)      FtSetBit32((base_addr) + (u32)(reg_offset), (u32)(data))
+
+#define FDP_CLEARBIT(base_addr, reg_offset, data)     FtClearBit32((base_addr) + (u32)(reg_offset), (u32)(data))
+
 /*
  TX Registers
 */
@@ -83,51 +100,58 @@
 /*
  Main Link registers
 */
-#define DPTX_MAIN_LINK_HTOTAL 0x0180
-#define DPTX_MAIN_LINK_VTOTAL 0x0184
-#define DPTX_MAIN_LINK_POLARITY 0x0188
-#define DPTX_MAIN_LINK_HSWIDTH 0x018C
-#define DPTX_MAIN_LINK_VSWIDTH 0x0190
-#define DPTX_MAIN_LINK_HRES 0x0194
-#define DPTX_MAIN_LINK_VRES 0x0198
-#define DPTX_MAIN_LINK_HSTART 0x019C
-#define DPTX_MAIN_LINK_VSTART 0x01A0
-#define DPTX_MAIN_LINK_MISC0 0x01A4
-#define DPTX_MAIN_LINK_MISC1 0x01A8
-#define DPTX_M_VID 0x01AC
-#define DPTX_TRANSFER_UNIT_SIZE 0x01B0
-#define DPTX_N_VID 0x01B4
-#define DPTX_USER_PIXEL_WIDTH 0x01B8
-#define DPTX_DATA_PER_LANE 0x01BC
-#define DPTX_INTERLACED 0x01C0
-#define DPTX_USER_POLARITY 0x01C4
-#define DPTX_USER_CONTROL 0x01C8
+#define FDPTX_MAIN_LINK_HTOTAL 0x0180
+#define FDPTX_MAIN_LINK_VTOTAL 0x0184
+#define FDPTX_MAIN_LINK_POLARITY 0x0188
+#define FDPTX_MAIN_LINK_HSWIDTH 0x018C
+#define FDPTX_MAIN_LINK_VSWIDTH 0x0190
+#define FDPTX_MAIN_LINK_HRES 0x0194
+#define FDPTX_MAIN_LINK_VRES 0x0198
+#define FDPTX_MAIN_LINK_HSTART 0x019C
+#define FDPTX_MAIN_LINK_VSTART 0x01A0
+#define FDPTX_MAIN_LINK_MISC0 0x01A4
+#define FDPTX_MAIN_LINK_MISC1 0x01A8
+#define FDPTX_M_VID 0x01AC
+#define FDPTX_TRANSFER_UNIT_SIZE 0x01B0
+#define FDPTX_N_VID 0x01B4
+#define FDPTX_USER_PIXEL_WIDTH 0x01B8
+#define FDPTX_DATA_PER_LANE 0x01BC
+#define FDPTX_INTERLACED 0x01C0
+#define FDPTX_USER_POLARITY 0x01C4
+#define FDPTX_USER_CONTROL 0x01C8
 
-#define DPTX_STATUS_INTR_AUX_ERROR BIT(6)
-#define DPTX_STATUS_INTR_GP_TIME BIT(4) // 通用定时器中断
-#define DPTX_STATUS_INTR_AUX_TIMEOUT BIT(3)
-#define DPTX_STATUS_INTR_AUX_RECEIVED BIT(2)
-#define DPTX_STATUS_INTR_AUX_HPD BIT(1)
-#define DPTX_STATUS_INTR_AUX_HPD_EVENT BIT(0)
+#define FDP_TX_AUX_ERROR_MASK BIT(6) //AUX reply error
+#define FDP_TX_GP_TIME_MASK BIT(4) // 通用定时器中断
+#define FDP_TX_AUX_TIMEOUT_MASK BIT(3) //因等待 AUX reply 超时发起中断
+#define FDP_TX_AUX_RECEIVED_MASK BIT(2) //接收到 AUX reply 发起中断
+#define FDP_TX_HPD_INTR_MASK BIT(1) //hpd irq 中断
+#define FDP_TX_HPD_EVENT_MASK BIT(0)//HPD 连接或断开事件 中断
+
+#define FDP_TX_STATUS_AUX_ERROR BIT(6) 
+#define FDP_TX_STATUS_GP_TIME BIT(4) 
+#define FDP_TX_STATUS_AUX_TIMEOUT BIT(3)
+#define FDP_TX_STATUS_AUX_RECEIVED BIT(2) 
+#define FDP_TX_STATUS_HPD_INTR BIT(1) 
+#define FDP_TX_STATUS_HPD_EVENT BIT(0)
 
 /*
   eDP CRC registers
 */
-#define DPTX_EDP_CRC_ENABLE 0x01D0
-#define DPTX_EDP_CRC_RED 0x01D4
-#define DPTX_EDP_CRC_GREEN 0x01D8
-#define DPTX_EDP_CRC_BLUE 0x01DC
+#define FDPTX_EDP_CRC_ENABLE 0x01D0
+#define FDPTX_EDP_CRC_RED 0x01D4
+#define FDPTX_EDP_CRC_GREEN 0x01D8
+#define FDPTX_EDP_CRC_BLUE 0x01DC
 
 /* write the data to the channel of dp */
-void FDpChannelRegWrite(uintptr addr, uintptr offset, u32 data);
+void FDpChannelRegWrite(uintptr addr,  uintptr offset, u32 data);
 
 /* read the data from the channel of dp */
 FError FDpChannelRegRead(uintptr addr, uintptr offset);
 
 /* write FdpPhy control register */
-void FDpPhyRegWrite(uintptr addr, uintptr offset, u32 data);
+void FDpPhyRegWrite(uintptr addr,uintptr offset, u32 data);
 
 /* read FdpPhy control register */
-FError FDpPhyRegRead(uintptr addr, uintptr offset);
+FError FDpPhyRegRead(uintptr addr,  uintptr offset);
 
 #endif

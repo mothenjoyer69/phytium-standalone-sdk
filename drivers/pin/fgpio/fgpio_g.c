@@ -99,7 +99,7 @@ FGpioConfig fgpio_cfg_tbl[FGPIO_NUM] =
         .irq_priority = 0
     },
 };
-#elif defined(FT_TR21) /* D2000 */
+#elif defined(TARDIGRADE) /* TARDIGRADE */
 const FGpioConfig fgpio_cfg_tbl[FGPIO_NUM] =
 {
     [FGPIO0_ID] =

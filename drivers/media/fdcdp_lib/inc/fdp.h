@@ -144,47 +144,47 @@ typedef struct
 {
     FDpCurrentConfig fdp_current_config;
     FDpConfig config;
-} FDpPrivateParams;
+} FDpCtrl;
 
 /* dp init */
-FError FDpInit(FDcPrivateParams *dc_config, FDpPrivateParams *instance_p, FDcDpDisplaySetting *gop_mode, u32 mode_id);
+FError FDpInit(FDcCtrl *dc_config, FDpCtrl *instance_p, FDcDpDisplaySetting *gop_mode, u32 mode_id);
 
 /* Initialization of dp configuration parameter */
-void FDpConfigInit(FDpPrivateParams *instance_p, FDcDpDisplaySetting *gop_mode);
+void FDpConfigInit(FDpCtrl *instance_p, FDcDpDisplaySetting *gop_mode);
 
 /* Dp connect to sink */
-FError FDpConnect(FDpPrivateParams *instance_p);
+FError FDpConnect(FDpCtrl *instance_p);
 
 /* Convert display resolution number to pixel clock frequence in megahertz unit */
-FError FDpDistypeToPixelClock(u8 modeNum);
+FError FDpDistypeToPixelClock(u8 mode_Num);
 
 /* sets the output of the transmitter core to the specified training pattern */
-void FDpConfigTxTrainingPattern(FDpPrivateParams *instance_p, FDpTrainPattern train_pattern);
+void FDpConfigTxTrainingPattern(FDpCtrl *instance_p, FDpTrainPattern train_pattern);
 
 /* Force the transmitter core to use the alternate scrambler reset value */
-FError FDpConfigTraingPattern(FDpPrivateParams *instance_p);
+FError FDpConfigTraingPattern(FDpCtrl *instance_p);
 
 /* Config Main Stream Attributes.It is must to reset reset phy link after main
   stream attributes configuration*/
-void FDpConfigMainStreamAttr(FDpPrivateParams *instance_p, FDpTransmissionConfig *fdp_trans_config, FDpSyncParameter *fdp_sync_config);
+void FDpConfigMainStreamAttr(FDpCtrl *instance_p, FDpTransmissionConfig *fdp_trans_config, FDpSyncParameter *fdp_sync_config);
 
 /*Dp link training*/
 
 /*Set sink device to D0(normal operation mode).*/
-FError FDpWakeUpSink(FDpPrivateParams *instance_p);
+FError FDpWakeUpSink(FDpCtrl *instance_p);
 
-FError FDpStartLinkTrain(FDpPrivateParams *instance_p, u8 lane_count, u32 link_rate);
+FError FDpStartLinkTrain(FDpCtrl *instance_p, u8 lane_count, u32 link_rate);
 
 /* Get the status of all lanes */
-FError FDpTxGetTrainingStatus(FDpPrivateParams *instance_p, u8 *train_status);
+FError FDpTxGetTrainingStatus(FDpCtrl *instance_p, u8 *train_status);
 
 /* Determine whether retraining is needed at present.*/
-FError FDpSinkNeedReTrain(FDpPrivateParams *instance_p); /* not use*/
+FError FDpSinkNeedReTrain(FDpCtrl *instance_p); /* not use*/
 
 /*Check the overall training status of the specified nameber of lanes and Tps type.*/
-FError FDpCheckTrainingStatus(FDpPrivateParams *instance_p, u8 lane_count, u8 tpsn, u8 *value);
+FError FDpCheckTrainingStatus(FDpCtrl *instance_p, u8 lane_count, u8 tpsn, u8 *value);
 
 /*Check the HPD status*/
-FError FDpCheckHpdStatus(FDpPrivateParams *instance_p);
+FError FDpCheckHpdStatus(FDpCtrl *instance_p);
 
 #endif

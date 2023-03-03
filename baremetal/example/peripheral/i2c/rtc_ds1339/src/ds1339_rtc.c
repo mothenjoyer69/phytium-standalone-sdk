@@ -38,7 +38,11 @@
 #include "fmio_hw.h"
 #include "fmio.h"
 
+#if defined(CONFIG_TARGET_E2000)
 #define DS_1339_MIO FMIO9_ID
+#elif defined(TARDIGRADE)
+#define DS_1339_MIO FMIO7_ID
+#endif
 
 #define DS_1339_ADDR 0x68
 
@@ -109,6 +113,9 @@ FError FDs1339RtcInit(void)
     FI2c *instance_p = &master_device;
     const FI2cConfig *i2cconfig_p;
     FI2cConfig i2cconfig;
+
+    /* init mio fuction */
+    FIOPadSetMioMux(DS_1339_MIO);
 
     mioconfig_p = FMioLookupConfig(DS_1339_MIO);
     if (NULL == mioconfig_p)

@@ -347,7 +347,7 @@ static err_t low_level_output_arp_off(struct netif *netif, struct pbuf *q, const
 
 
 
-err_t ethernetif_init(struct netif *netif)
+err_t ethernetif_gmac_init(struct netif *netif)
 {
     LWIP_DEBUGF(NETIF_DEBUG, ("*******start init eth\n"));
 

@@ -36,6 +36,10 @@ const FWdtConfig FWdtConfigTbl[FWDT_NUM] =
         .control_base_addr = FWDT_CONTROL_BASE_ADDR(FWDT0_REFRESH_BASE_ADDR),
         .irq_num = FWDT0_IRQ_NUM,
         .irq_prority = 0,
+        #if defined(TARDIGRADE)
+        .irq_twice_num = FWDT0_TWICE_IRQ_NUM,
+        .irq_twice_prority = 0,
+        #endif
         .instance_name = "WDT-0"
     },
     [FWDT1_ID] =
@@ -45,10 +49,14 @@ const FWdtConfig FWdtConfigTbl[FWDT_NUM] =
         .control_base_addr = FWDT_CONTROL_BASE_ADDR(FWDT1_REFRESH_BASE_ADDR),
         .irq_num = FWDT1_IRQ_NUM,
         .irq_prority = 0,
+        #if defined(TARDIGRADE)
+        .irq_twice_num = FWDT1_TWICE_IRQ_NUM,
+        .irq_twice_prority = 0,
+        #endif
         .instance_name = "WDT-1"
     },
 
-#ifdef FT_TR21
+    #if defined(TARDIGRADE)
     [FWDT2_ID] =
     {
         .instance_id = FWDT2_ID,
@@ -56,6 +64,8 @@ const FWdtConfig FWdtConfigTbl[FWDT_NUM] =
         .control_base_addr = FWDT_CONTROL_BASE_ADDR(FWDT2_REFRESH_BASE_ADDR),
         .irq_num = FWDT2_IRQ_NUM,
         .irq_prority = 0,
+        .irq_twice_num = FWDT2_TWICE_IRQ_NUM,
+        .irq_twice_prority = 0,
         .instance_name = "WDT-2"
     },
     [FWDT3_ID] =
@@ -65,6 +75,8 @@ const FWdtConfig FWdtConfigTbl[FWDT_NUM] =
         .control_base_addr = FWDT_CONTROL_BASE_ADDR(FWDT3_REFRESH_BASE_ADDR),
         .irq_num = FWDT3_IRQ_NUM,
         .irq_prority = 0,
+        .irq_twice_num = FWDT3_TWICE_IRQ_NUM,
+        .irq_twice_prority = 0,
         .instance_name = "WDT-3"
     },
     [FWDT4_ID] =
@@ -74,6 +86,8 @@ const FWdtConfig FWdtConfigTbl[FWDT_NUM] =
         .control_base_addr = FWDT_CONTROL_BASE_ADDR(FWDT4_REFRESH_BASE_ADDR),
         .irq_num = FWDT4_IRQ_NUM,
         .irq_prority = 0,
+        .irq_twice_num = FWDT4_TWICE_IRQ_NUM,
+        .irq_twice_prority = 0,
         .instance_name = "WDT-4"
     },
     [FWDT5_ID] =
@@ -83,6 +97,8 @@ const FWdtConfig FWdtConfigTbl[FWDT_NUM] =
         .control_base_addr = FWDT_CONTROL_BASE_ADDR(FWDT5_REFRESH_BASE_ADDR),
         .irq_num = FWDT5_IRQ_NUM,
         .irq_prority = 0,
+        .irq_twice_num = FWDT5_TWICE_IRQ_NUM,
+        .irq_twice_prority = 0,
         .instance_name = "WDT-5"
     },
     [FWDT6_ID] =
@@ -92,6 +108,8 @@ const FWdtConfig FWdtConfigTbl[FWDT_NUM] =
         .control_base_addr = FWDT_CONTROL_BASE_ADDR(FWDT6_REFRESH_BASE_ADDR),
         .irq_num = FWDT6_IRQ_NUM,
         .irq_prority = 0,
+        .irq_twice_num = FWDT6_TWICE_IRQ_NUM,
+        .irq_twice_prority = 0,
         .instance_name = "WDT-6"
     },
     [FWDT7_ID] =
@@ -101,7 +119,9 @@ const FWdtConfig FWdtConfigTbl[FWDT_NUM] =
         .control_base_addr = FWDT_CONTROL_BASE_ADDR(FWDT7_REFRESH_BASE_ADDR),
         .irq_num = FWDT7_IRQ_NUM,
         .irq_prority = 0,
+        .irq_twice_num = FWDT7_TWICE_IRQ_NUM,
+        .irq_twice_prority = 0,
         .instance_name = "WDT-7"
     },
-#endif // FWDT_VERSION_2
+    #endif // TARDIGRADE
 };

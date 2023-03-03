@@ -310,40 +310,40 @@
 #define PHY_PMA_CMN_CTRL2 0x38004
 #define PHY_PMA_PLL_RAW_CTRL 0x3800c
 
-FError FDptxPhyGetLaneCount(FDpPrivateParams *instance_p, u8 *lanecount);
+FError FDptxPhyGetLaneCount(FDpCtrl *instance_p, u8 *lanecount);
 
-FError FDpTxPhyGetLinkRate(FDpPrivateParams *instance_p, u32 *linkrate);
+FError FDpTxPhyGetLinkRate(FDpCtrl *instance_p, u32 *linkrate);
 
 /* DP phy date rate change.*/
-void FDpLinkPhyChangeRate(FDpPrivateParams *instance_p, u32 link_rate);
+void FDpLinkPhyChangeRate(FDpCtrl *instance_p, u32 link_rate);
 
 /* Get sink ENHANCED_FRAME_CAP */
-FError FDpTxPhyGetEnhancedFrameCap(FDpPrivateParams *instance_p);
+FError FDpTxPhyGetEnhancedFrameCap(FDpCtrl *instance_p);
 
 /* configure the PHY for the specified link rate */
-FError FDpTxPhyUpdateLinkRate(FDpPrivateParams *instance_p, u32 link_rate);
+FError FDpTxPhyUpdateLinkRate(FDpCtrl *instance_p, u32 link_rate);
 
 /* set the lane count in the PHY */
-void FDpTxPhySetLaneCount(FDpPrivateParams *instance_p, u32 lane_count);
+void FDpTxPhySetLaneCount(FDpCtrl *instance_p, u32 lane_count);
 
 /*Get voltage swing of a specified lane.Voltage swing has three levels*/
-FError FDpTxSourceVswingForValue(FDpPrivateParams *instance_p, u8 lane_num);
+FError FDpTxSourceVswingForValue(FDpCtrl *instance_p, u8 lane_num);
 
 /* Get pre-emphasis level of a specified lane*/
-FError FDpTxSourcePreemphasisForValue(FDpPrivateParams *instance_p, u8 lane_num);
+FError FDpTxSourcePreemphasisForValue(FDpCtrl *instance_p, u8 lane_num);
 
 /*  Get sink TPS4 support.*/
-FError FDpTxPhyTps4Supported(FDpPrivateParams *instance_p);
+FError FDpTxPhyTps4Supported(FDpCtrl *instance_p);
 
 /*  Get sink TPS3 support.*/
-FError FDpTxPhyTps3Supported(FDpPrivateParams *instance_p);
+FError FDpTxPhyTps3Supported(FDpCtrl *instance_p);
 
 /*  Get Swing and pre-emphasis level form sink*/
-FError FDpTxPhyGetAdjustRequest(FDpPrivateParams *instance_p, u8 *swing, u8 *pre_emphasis);
+FError FDpTxPhyGetAdjustRequest(FDpCtrl *instance_p, u8 *swing, u8 *pre_emphasis);
 
 /*Display phy initialization */
-void FDpLinkPhyInit(FDpPrivateParams *instance_p, u32 link_rate);
+void FDpLinkPhyInit(FDpCtrl *instance_p, u32 link_rate);
 
 /* Voltage swing and pre-emphasis training.*/
-void FDpLinkPhyChangeVsWing(FDpPrivateParams *instance_p, u32 vswing, u32 pre_emphasis);
+void FDpLinkPhyChangeVsWing(FDpCtrl *instance_p, u32 vswing, u32 pre_emphasis);
 #endif

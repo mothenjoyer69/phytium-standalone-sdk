@@ -3,7 +3,7 @@
 
 /* Project Configuration */
 
-#define CONFIG_TARGET_NAME "e2000q_baremetal_a64"
+#define CONFIG_TARGET_NAME "e2000d_baremetal_a64"
 
 /*  E2000 board Configuration  */
 
@@ -25,14 +25,15 @@
 #define CONFIG_USE_MMU
 #define CONFIG_USE_SYS_TICK
 /* CONFIG_MMU_DEBUG_PRINTS is not set */
+/* CONFIG_BOOT_WITH_FLUSH_CACHE is not set */
 /* end of Arch Configuration */
 
 /* Board Configuration */
 
 /* CONFIG_TARGET_F2000_4 is not set */
 /* CONFIG_TARGET_D2000 is not set */
-#define CONFIG_TARGET_E2000Q
-/* CONFIG_TARGET_E2000D is not set */
+/* CONFIG_TARGET_E2000Q is not set */
+#define CONFIG_TARGET_E2000D
 /* CONFIG_TARGET_E2000S is not set */
 #define CONFIG_TARGET_E2000
 #define CONFIG_DEFAULT_DEBUG_PRINT_UART1
@@ -78,6 +79,7 @@
 /* CONFIG_USE_PWM is not set */
 /* CONFIG_USE_IPC is not set */
 /* CONFIG_USE_MEDIA is not set */
+/* CONFIG_USE_SCMI_MHU is not set */
 /* end of Components Configuration */
 /* end of Platform Setting */
 
@@ -86,13 +88,14 @@
 /* CONFIG_LOG_VERBOS is not set */
 /* CONFIG_LOG_DEBUG is not set */
 /* CONFIG_LOG_INFO is not set */
-#define CONFIG_LOG_WARN
-/* CONFIG_LOG_ERROR is not set */
+/* CONFIG_LOG_WARN is not set */
+#define CONFIG_LOG_ERROR
 /* CONFIG_LOG_NONE is not set */
 #define CONFIG_USE_DEFAULT_INTERRUPT_CONFIG
 #define CONFIG_INTERRUPT_ROLE_MASTER
 /* CONFIG_INTERRUPT_ROLE_SLAVE is not set */
 /* CONFIG_LOG_EXTRA_INFO is not set */
+/* CONFIG_LOG_DISPALY_CORE_NUM is not set */
 /* CONFIG_BOOTUP_DEBUG_PRINTS is not set */
 
 /* Linker Options */
@@ -107,7 +110,7 @@
 #define CONFIG_RAM_START_UP_ADDR 0x80500000
 #define CONFIG_RAM_SIZE_MB 64
 #define CONFIG_HEAP_SIZE 1
-#define CONFIG_STACK_SIZE 0x100000
+#define CONFIG_STACK_SIZE 0x400
 #define CONFIG_FPU_STACK_SIZE 0x1000
 /* end of Linker Options */
 
@@ -164,7 +167,7 @@
 
 /* IPV4 */
 
-#define CONFIG_USE_IPV4_ONLY
+/* CONFIG_USE_IPV4_ONLY is not set */
 #define CONFIG_LWIP_IP4_REASSEMBLY
 #define CONFIG_LWIP_IP4_FRAG
 /* CONFIG_LWIP_IP_FORWARD is not set */
@@ -318,14 +321,8 @@
 /* CONFIG_CONSOLE_BAUD_OTHER is not set */
 #define CONFIG_CONSOLE_BAUD_OTHER_VAL 115200
 #define CONFIG_CONSOLE_BAUD 115200
-
-/* TFTP flash config */
-
-#define CONFIG_UBOOT_BOARD_IP "192.168.4.20"
-#define CONFIG_UBOOT_HOST_IP "192.168.4.51"
-#define CONFIG_UBOOT_GATEWAY_IP "192.168.4.51"
-#define CONFIG_UBOOT_ELF_BOOT_ADDR "0xf0000000"
-/* end of TFTP flash config */
+/* CONFIG_CONSOLE_UPLOAD_TFTP is not set */
+#define CONFIG_CONSOLE_UPLOAD_YMODEM
 /* end of PC Console Configuration */
 
 #endif

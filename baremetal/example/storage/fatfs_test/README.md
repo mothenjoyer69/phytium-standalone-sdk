@@ -46,7 +46,6 @@
 - make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
 - make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
 - make menuconfig   配置目录下的参数变量
-- make build_all    编译目录下的项目工程
 - make backup_kconfig 将目录下的sdkconfig 备份到./configs下
 
 

@@ -97,7 +97,7 @@ void FGdmaDeInitialize(FGdma *const instance_p)
     FASSERT(instance_p);
     u32 chan;
 
-    for (chan = FGDMA_CHAN0_INDEX; chan < FGDMA_NUM_OF_CHAN; chan++)
+    for (chan = 0; chan < FGDMA_NUM_OF_CHAN; chan++)
     {
         if (NULL != instance_p->chans[chan])
         {
@@ -170,6 +170,12 @@ FError FGdmaAllocateChan(FGdma *const instance_p, FGdmaChan *const dma_chan,
     {
         FGDMA_ERROR("The dma instance is not initialized !!!");
         return FGDMA_ERR_NOT_INIT;
+    }
+
+    if(chan_idx >= FGDMA_NUM_OF_CHAN)
+    {
+        FGDMA_ERROR("Channel %d is in use !!!", chan_idx);
+        return FGDMA_ERR_CHAN_IN_USE;
     }
 
     if (NULL != instance_p->chans[chan_idx])
@@ -503,13 +509,16 @@ FError FGdmaStart(FGdma *const instance_p)
     FASSERT(instance_p);
     uintptr base_addr = instance_p->config.base_addr;
     u32 reg_val;
-
+    
     if (FT_COMPONENT_IS_READY != instance_p->is_ready)
     {
         FGDMA_ERROR("The dma instance is not initialized !!!");
         return FGDMA_ERR_NOT_INIT;
     }
-
+    if(FGDMA_TRANS_NEED_RESET_MASK & instance_p->config.caps)
+    {
+        FGdmaSoftwareReset(base_addr);
+    }
     FGdmaIrqEnable(base_addr);
 
     reg_val = FGDMA_READREG(base_addr, FGDMA_CTL_OFFSET);
@@ -517,6 +526,8 @@ FError FGdmaStart(FGdma *const instance_p)
     reg_val |= FGDMA_CTL_OT_SET(FGDMA_OUTSTANDING); /* 设置传输outstanding数 */
     reg_val |= FGDMA_CTL_ENABLE; /* 使能DMA传输 */
     FGDMA_WRITEREG(base_addr, FGDMA_CTL_OFFSET, reg_val);
+    
+
 
     return FGDMA_SUCCESS; // 放到初始化
 }
@@ -542,7 +553,7 @@ FError FGdmaStop(FGdma *const instance_p)
     }
 
     /* Abort 流程 */
-    for (chan_id = FGDMA_CHAN0_INDEX; chan_id < FGDMA_NUM_OF_CHAN; chan_id++)
+    for (chan_id = 0; chan_id < FGDMA_NUM_OF_CHAN; chan_id++)
     {
         if (NULL == instance_p->chans[chan_id])
         {
@@ -646,7 +657,7 @@ static void FGdmaReset(FGdma *const instance_p)
 
     FGDMA_INFO("Reset channel");
 
-    for (chan = FGDMA_CHAN0_INDEX; chan < FGDMA_NUM_OF_CHAN; chan++)
+    for (chan = 0; chan < FGDMA_NUM_OF_CHAN; chan++)
     {
         FGdmaChanDisable(base_addr, chan);
         FGdmaChanIrqDisable(base_addr, chan);

@@ -138,14 +138,14 @@ typedef struct
     u32 sync_start;        /* Start of  sync pulse. */
     u32 sync_end;          /* End of  sync pulse. */
     boolean sync_polarity; /* Polarity of the  sync pulse.1 - positive , 0 - negative.  */
-} FdcDisplayTimmingConfig;
+} FDcDisplayTimmingConfig;
 
 typedef struct
 {
-    FdcDisplayTimmingConfig horizontal;
-    FdcDisplayTimmingConfig vertical;
+    FDcDisplayTimmingConfig horizontal;
+    FDcDisplayTimmingConfig vertical;
     boolean timing_dirty;      /* if value is FDC_TRUE , when using the FDcCoreCommit interface, the parameters will be updated  */
-} FDcDisplayVHTimmingConfig; /* horizontal and vertical  timing parameter */
+} FDcSyncParameter; /* horizontal and vertical  timing parameter */
 
 typedef struct
 {
@@ -208,7 +208,7 @@ typedef struct
 typedef struct
 {
     boolean enable;
-    uintptr phys_addr;    /* Address of the cursor shape. */
+    u64 phys_addr;    /* Address of the cursor shape. */
     u32 type;             /* Cursor type , 0 - disable , 1 - mask mode , 2 - argb mode. */
     u32 x;                /* X location of cursor's hotspot. */
     u32 y;                /* Y location of cursor's hotspot. */
@@ -221,9 +221,9 @@ typedef struct
 
 typedef struct
 {
-    uintptr y_address;
-    uintptr u_address;
-    uintptr v_address;
+    u32 y_address;
+    u32 u_address;
+    u32 v_address;
     u32 u_stride;
     u32 v_stride;
     u32 rot_angle;
@@ -260,13 +260,13 @@ typedef struct
     u32 pixelclock; /* the pixelclock of dc */
     u32 horpixel;   /*horizontal pixel */
     u32 verpixel;   /*vertical pixel */
-    FDcDisplayVHTimmingConfig FDcDisplayVHTimmingConfig;
+    FDcSyncParameter FDcSyncParameter;
 } FDcDtdTable;
 
 typedef struct
 {
     FDcDtdTable dtd_table; /*the table of dtd params*/
-    FDcDisplayVHTimmingConfig timming_config[FDC_GOP_MAX_MODENUM];
+    FDcSyncParameter sync_parameter[FDC_GOP_MAX_MODENUM];
     FDcDisplayFramebuffer framebuffer;
     FDcDisplayPanel panel;
     FDcDisplayGamma gamma;
@@ -278,78 +278,78 @@ typedef struct
 
 typedef struct
 {
-    FDcCurrentConfig fdc_currentconfig;
+    FDcCurrentConfig fdc_current_config;
     FDcConfig config;
     u32 multimode; /* The display mode of the device , including clone, horizontal and vertical display*/
 
-} FDcPrivateParams;
+} FDcCtrl;
 
 /************************** Function Prototypes ******************************/
 
 /*Initialization of dc configuration parameter */
-FError FDcConfigInit(FDcPrivateParams *instance_p, FDcDpDisplaySetting *gop_mode, u32 mode_id);
+FError FDcConfigInit(FDcCtrl *instance_p, FDcDpDisplaySetting *gop_mode, u32 mode_id);
 
 /* config to ddr */
 
 /*config the panel data of core data */
-void FDcPanelSetConfig(FDcPrivateParams *instance_p, boolean data_enable_polarity, boolean data_polarity, boolean clock_Polarity);
+void FDcPanelSetConfig(FDcCtrl *instance_p, boolean data_enable_polarity, boolean data_polarity, boolean clock_Polarity);
 
 /* set the horizontal timing parameter */
-void FDcDisplaySetHorizontal(FDcPrivateParams *instance_p, u32 mode_id, u32 total_pixels, u32 line_pixels, u32 hsync_start, u32 hsync_end, boolean hsync_polarity);
+void FDcDisplaySetHorizontal(FDcCtrl *instance_p, u32 mode_id, u32 total_pixels, u32 line_pixels, u32 hsync_start, u32 hsync_end, boolean hsync_polarity);
 
 /* set the vertical timing parameter */
-void FDcDisplaySetVertical(FDcPrivateParams *instance_p, u32 mode_id, u32 line_pixels, u32 total_pixels, u32 vsync_start, u32 vsync_end, boolean vsync_polarity);
+void FDcDisplaySetVertical(FDcCtrl *instance_p, u32 mode_id, u32 line_pixels, u32 total_pixels, u32 vsync_start, u32 vsync_end, boolean vsync_polarity);
 /* select core data about dc output mode , DP mode or DPI mode */
-void FDcOutputSelect(FDcPrivateParams *instance_p, FDcPhyOutPutType output_type);
+void FDcOutputSelect(FDcCtrl *instance_p, FDcPhyOutPutType output_type);
 
 /* config core data about dc output formort , DP mode or DPI mode */
-void FDcOutputDpformat(FDcPrivateParams *instance_p, FDcOutputColor format);
+void FDcOutputDpformat(FDcCtrl *instance_p, FDcOutputColor format);
 
 /* config tilemode and color format of vedio */
-void FDcTilemodeSetConfig(FDcPrivateParams *instance_p, FDcVideoFormate format, FDcPhyTilingType tiling);
+void FDcTilemodeSetConfig(FDcCtrl *instance_p, FDcVideoFormate format, FDcPhyTilingType tiling);
 
 /* core data config about framebuffer parameter */
-void FDcFramebufferSetFramebuffer(FDcPrivateParams *instance_p, FDcDisplayVideoMode *fdc_video_params);
+void FDcFramebufferSetFramebuffer(FDcCtrl *instance_p, FDcDisplayVideoMode *fdc_video_params);
 
 /* config core data about dither enable */
-void FDcDitherEnable(FDcPrivateParams *instance_p, boolean enable);
+void FDcDitherEnable(FDcCtrl *instance_p, boolean enable);
 
 /* update config */
 
 /* enable core data about gamma */
-void FDcGammaEnable(FDcPrivateParams *instance_p, boolean enable);
+void FDcGammaEnable(FDcCtrl *instance_p, boolean enable);
 
 /* config register about all dc parameters include video framebuffer  address and stride
 the main function interface to set the dc parameters*/
-FError FDcCoreCommit(FDcPrivateParams *instance_p, u32 mode_id);
+FError FDcCoreCommit(FDcCtrl *instance_p, u32 mode_id);
 
 /* direct update config */
 
 /* commit display configuration about timing parameter*/
-void FDcDisplayCommit(FDcPrivateParams *instance_p, u32 mode_id);
+void FDcDisplayCommit(FDcCtrl *instance_p, u32 mode_id);
 
 /* config register about dc output mode， DP or DPI */
-void FDcOutputCommit(FDcPrivateParams *instance_p);
+void FDcOutputCommit(FDcCtrl *instance_p);
 
 /* config register about panel */
-void FDcPanelCommit(FDcPrivateParams *instance_p);
+void FDcPanelCommit(FDcCtrl *instance_p);
 
 /* config register about cursor parameter */
-void FDcCursorCommit(FDcPrivateParams *instance_p);
+void FDcCursorCommit(FDcCtrl *instance_p);
 
 /* cursor setting */
 
 /* enable the cursor */
-void FDcCursorEnable(FDcPrivateParams *instance_p, boolean enable);
+void FDcCursorEnable(FDcCtrl *instance_p, boolean enable);
 
 /* config core data about cursor hotspot */
-void FDcCursorSetHotspot(FDcPrivateParams *instance_p, uintptr x, uintptr y);
+void FDcCursorSetHotspot(FDcCtrl *instance_p, uintptr x, uintptr y);
 
 /* config core data about location of the cursor on the owning display */
-void FDcCursorSetPos(FDcPrivateParams *instance_p, uintptr x, uintptr y);
+void FDcCursorSetPos(FDcCtrl *instance_p, uintptr x, uintptr y);
 
 /* Config register about vedio parameter and framebuffer */
-void FDcFramebufferCommit(FDcPrivateParams *instance_p);
+void FDcFramebufferCommit(FDcCtrl *instance_p);
 
 /* common setting */
 

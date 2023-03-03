@@ -85,7 +85,7 @@ static void PhytiumIrqhandler(s32 vector, void *param)
     }
 
 	prproc = rproc->priv;
-    atomic_flag_clear(&prproc->ipi_nokick);
+	atomic_flag_clear(&prproc->ipi_nokick);
 }
 
 #endif
@@ -216,7 +216,6 @@ static int PhytiumProcNotify(struct remoteproc *rproc, uint32_t id)
 	(void)id;
 	if (!rproc)
 		return -1;
-
 	prproc = rproc->priv;
 
 #ifndef CONFIG_USE_OPENAMP_IPI

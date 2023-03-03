@@ -49,22 +49,25 @@ typedef struct
 } Auxtable;
 /*Initialize AUX channel include aux clock Initialization, dp timer Initialization
   and interrupt mask. */
-FError FDpInitAux(FDpPrivateParams *instance_p);
+FError FDpInitAux(FDpCtrl *instance_p);
+
+/*Wait util that an aux reply has been recieved*/
+FError FDpWaitAuxReply(FDpCtrl *instance_p);
 
 /*translate the dp information the dpsync*/
 FError FDpTimingToDpSync(Auxtable *instance_p, FDpSyncParameter *sync);
 
 /*translate the dc information the dcsync*/
-FError FDpTimingToDcSync(Auxtable *instance_p, FDcDisplayVHTimmingConfig *sync);
+FError FDpTimingToDcSync(Auxtable *instance_p, FDcSyncParameter *sync);
 
 /* write phy register through aux channel.*/
-FError FDpSinkDpcdWrite(FDpPrivateParams *instance_p, u32 addr, u8 data);
+FError FDpSinkDpcdWrite(FDpCtrl *instance_p, u32 addr, u8 data);
 
 /* Read phy register through aux channel. */
-FError FDpSinkDpcdRead(FDpPrivateParams *instance_p, u32 addr, u8 *data);
+FError FDpSinkDpcdRead(FDpCtrl *instance_p, u32 addr, u8 *data);
 
 /* Get edid information form sink*/
-FError FDpGetEdid(FDpPrivateParams *instance_p, u8 *buffer);
+FError FDpGetEdid(FDpCtrl *instance_p, u8 *buffer);
 
 /*translate the edid information to the struct*/
 FError FDpParseDpEdidDtdList(u8 *buffer, Auxtable *list);

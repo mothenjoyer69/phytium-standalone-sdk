@@ -70,6 +70,27 @@ enum lwip_port_link_status ethernetif_link_detect(struct netif *netif)
 	return  FXmacPhyReconnect(lwip_port);
 }
 
+void ethernetif_debug(struct netif *netif)
+{
+    struct LwipPort *lwip_port = (struct LwipPort *)(netif->state);
+    FXmacLwipPort *instance_p;
+	if(lwip_port == NULL)
+	{
+        FXMAC_LWIP_NET_PRINT_E("lwip_port is an NULL pointer");
+        return;
+    }
+	instance_p = (FXmacLwipPort *)lwip_port->state;
+	if (instance_p->instance.is_ready != FT_COMPONENT_IS_READY)
+	{
+        FXMAC_LWIP_NET_PRINT_E("The drive is not ready");
+		return ;
+	}
+    
+    FXmacDebugTxPrint(&instance_p->instance);
+    FXmacDebugRxPrint(&instance_p->instance);
+    FXmacDebugUsxPrint(&instance_p->instance);
+}
+
 static void ethernetif_start(struct netif *netif)
 {
     struct LwipPort *lwip_port = (struct LwipPort *)(netif->state);
@@ -274,6 +295,9 @@ static err_t low_level_init(struct netif *netif)
         case LWIP_PORT_INTERFACE_SGMII:
             mac_lwip_port_config.interface = FXMAC_LWIP_PORT_INTERFACE_SGMII;
             break;
+        case LWIP_PORT_INTERFACE_USX:
+            mac_lwip_port_config.interface = FXMAC_LWIP_PORT_INTERFACE_USXGMII;
+            break;
         default:
             mac_lwip_port_config.interface = FXMAC_LWIP_PORT_INTERFACE_RGMII;
             break;
@@ -337,6 +361,7 @@ static err_t low_level_init(struct netif *netif)
     lwip_port->ops.eth_input = ethernetif_input;
     lwip_port->ops.eth_deinit = ethernetif_deinit;
     lwip_port->ops.eth_start = ethernetif_start;
+    lwip_port->ops.eth_debug = ethernetif_debug;
 
     FXMAC_LWIP_NET_PRINT_I("ready to leave netif \r\n");
     return ERR_OK;
@@ -364,7 +389,7 @@ static err_t low_level_output_arp_off(struct netif *netif, struct pbuf *q, const
 #endif /* LWIP_ARP */ 
 
 /*
- * ethernetif_init():
+ * ethernetif_xmac_init():
  *
  * Should be called at the beginning of the program to set up the
  * network interface. It calls the function low_level_init() to do the
@@ -372,7 +397,7 @@ static err_t low_level_output_arp_off(struct netif *netif, struct pbuf *q, const
  *
  */
 
-err_t ethernetif_init(struct netif *netif)
+err_t ethernetif_xmac_init(struct netif *netif)
 {
     LWIP_DEBUGF(NETIF_DEBUG, ("*******start init eth\n"));
 
@@ -399,5 +424,7 @@ err_t ethernetif_init(struct netif *netif)
 
     return low_level_init(netif);
 }
+
+
 
 

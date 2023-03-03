@@ -295,6 +295,12 @@ FError FGmacLwipPortInit(FGmacLwipPort * instance_p)
         FGMAC_LWIP_PORT_GMAC_DEBUG_W("In %s:EmacPs Configuration Failed....\r\n", __func__);
     }
 
+    for (size_t i = 0; i < 5; i++)
+    {
+        /* code */
+        FGMAC_LWIP_PORT_GMAC_DEBUG_W("mac addr[%d] is %x ",i,instance_p->hwaddr[i]);
+    }
+
     FGmacSetMacAddr(instance_p->instance.config.base_addr, (void *)(instance_p->hwaddr));
     
     /* step 4: initialize phy */

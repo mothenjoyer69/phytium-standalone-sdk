@@ -29,8 +29,17 @@
 #include "fdcdp_param.h"
 #include "fdcdp.h"
 
-FError FMediaDisplayTest(u32 channel_num, u32 mode_id);
+typedef struct
+{
+    u32 channel;/* data */
+    u32 pixel_mode;
+    u32 multi_mode;
+} InputParm;
 
-void FDcDpInterruptInit(FDcDp *instance_p);
+FError FMediaDisplayTest(u32 channel_num, u32 mode_id, u32 multimode);
+
+InputParm *InputParaReturn(void);
+
+void FMediaHpdDetect(void);
 
 #endif

@@ -3,7 +3,8 @@ export PROJECT_DIR 	?= .
 # 用户添加的源文件夹和头文件夹（可以指定多个）
 export USR_SRC_DIR  ?= . \
 					   ./src \
-				    $(shell pwd)/../common
+					   $(STANDALONE_SDK_ROOT)/baremetal/example/network/raw_api/common					   
+#$(shell pwd)/../common
 export USR_INC_DIR  ?= . \
 					   ./inc
 
@@ -39,22 +40,9 @@ ifdef CONFIG_OUTPUT_BINARY
 endif
 	@ls $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).elf -l
 
-
-
 rebuild:
 	make clean
 	make
 
-
-
-build_all:
-	make build_ft2004_aarch32
-	make build_ft2004_aarch64	
-	make build_d2000_aarch32
-	make build_d2000_aarch64
-	make build_e2000d_aarch32
-	make build_e2000d_aarch64
-	make build_e2000q_aarch32
-	make build_e2000q_aarch64
 
 

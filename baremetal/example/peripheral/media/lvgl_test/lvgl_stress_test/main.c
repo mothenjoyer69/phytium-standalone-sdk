@@ -12,14 +12,14 @@
  *
  *
  * FilePath: main.c
- * Date: 2022-02-10 14:53:42
- * LastEditTime: 2022-02-17 17:56:49
+ * Date: 2023-02-05 14:53:42
+ * LastEditTime: 2023-02-10 17:56:49
  * Description:  This file is for providing the shell
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- *  1.0  Wangzq     2022/12/20    Modify the format and establish the version
+ *  1.0  Wangzq     2023/02/10    Modify the format and establish the version
  */
 
 #include "sdkconfig.h"

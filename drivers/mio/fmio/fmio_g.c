@@ -79,6 +79,7 @@ const FMioConfig FMioConfigTbl[FMIO_NUM] =
         .irq_num = FMIO_IRQ_NUM(FMIO7_ID),
         .mio_base_addr = FMIO_BASE_SET_ADDR(FMIO7_ID)
     },
+#if defined(CONFIG_TARGET_E2000)
     {
         .instance_id = FMIO8_ID,
         .func_base_addr = FMIO_BASE_ADDR(FMIO8_ID),
@@ -127,4 +128,5 @@ const FMioConfig FMioConfigTbl[FMIO_NUM] =
         .irq_num = FMIO_IRQ_NUM(FMIO15_ID),
         .mio_base_addr = FMIO_BASE_SET_ADDR(FMIO15_ID)
     }
+#endif
 };

@@ -32,10 +32,10 @@
 #include "fdc.h"
 
 /*set pixel clock in kilohertz unit by configurating register */
-FError FDcReqChangePixel(FDcPrivateParams *instance_p, u32 pixel_clk);
+FError FDcReqChangePixel(FDcCtrl *instance_p, u32 pixel_clk);
 
 /* soft reset DC by configurating register */
-void FDcHwFramebufferReset(FDcPrivateParams *instance_p, u8 num, FDcRestType type);
+void FDcHwFramebufferReset(FDcCtrl *instance_p, u32 num, FDcRestType type);
 
 /* Get mode number by width and height */
 FError FDcResToModeNum(u32 width, u32 height);

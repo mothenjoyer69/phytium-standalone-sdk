@@ -12,13 +12,13 @@
  *
  *
  * FilePath: timer.c
- * Date: 2022-08-23 09:17:20
- * LastEditTime: 2022-08-23 09:17:20
- * Description:  This file is for provide the timer for test
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-17 17:56:49
+ * Description:  This file is for providing the timer
  *
  * Modify History:
  *  Ver   Who        Date         Changes
- * ----- ------  -------- --------------------------------------
+ * ----- ------     --------    --------------------------------------
  *  1.0  Wangzq     2022/12/20    Modify the format and establish the version
  */
 #include "fgeneric_timer.h"

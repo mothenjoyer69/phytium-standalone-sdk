@@ -23,23 +23,25 @@
  * ----- ------     --------    --------------------------------------
  * 1.0   wangxiaodong  2021/11/12  first release
  * 1.1   wangxiaodong  2022/3/29   improve functions
- * 2.0   wangxiaodong  2022/7/5    adapt to e2000
- * 2.1   wangxiaodong  2022/9/9    improve functions
- * 2.2   zhangyan      2022/12/7   improve functions
+ * 1.2   wangxiaodong  2022/7/5    adapt to e2000
+ * 1.3   wangxiaodong  2022/9/9    improve functions
+ * 1.4   zhangyan      2022/12/7   improve functions
  */
 
-#ifndef BSP_DRIVERS_FQSPI_FLASH_H
-#define BSP_DRIVERS_FQSPI_FLASH_H
+#ifndef FQSPI_FLASH_H
+#define FQSPI_FLASH_H
+
+#include "fkernel.h"
+#include "ftypes.h"
+#include "ferror_code.h"
+#include "fqspi.h"
+
 
 #ifdef __cplusplus
 extern "C"
 {
 #endif
 
-#include "fkernel.h"
-#include "ftypes.h"
-#include "ferror_code.h"
-#include "fqspi.h"
 
 /* qspi flash support manufacturer JEDEC ID */
 #define FQSPI_FLASH_MF_ID_CYPRESS            0x01
@@ -54,6 +56,7 @@ extern "C"
         {"GD25Q32E", FQSPI_FLASH_MF_ID_GIGADEVICE, 0x60, 0x16, FQSPI_FLASH_CAP_4MB},            \
         {"GD25Q64B", FQSPI_FLASH_MF_ID_GIGADEVICE, 0x40, 0x17, FQSPI_FLASH_CAP_8MB},            \
         {"GD25LQ128E", FQSPI_FLASH_MF_ID_GIGADEVICE, 0x40, 0x18, FQSPI_FLASH_CAP_16MB},         \
+    	{"GD25LQ128E", FQSPI_FLASH_MF_ID_GIGADEVICE, 0x60, 0x18, FQSPI_FLASH_CAP_16MB},         \
         {"GD25QL256D", FQSPI_FLASH_MF_ID_GIGADEVICE, 0x60, 0x19, FQSPI_FLASH_CAP_32MB},         \
         {"BY25Q64BS", FQSPI_FLASH_MF_ID_BOYA, 0x40, 0x17, FQSPI_FLASH_CAP_8MB},                 \
         {"BY25Q128BS", FQSPI_FLASH_MF_ID_BOYA, 0x40, 0x18, FQSPI_FLASH_CAP_16MB},               \

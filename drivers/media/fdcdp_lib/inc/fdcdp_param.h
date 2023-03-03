@@ -32,6 +32,7 @@
 #define FMEDIA_DEFAULT_PARAM_ERR FT_MAKE_ERRCODE(ErrModBsp, ErrBspMEDIA, 1)
 #define FMEDIA_ERR_PIXEL FT_MAKE_ERRCODE(ErrModBsp, ErrBspMEDIA, 3)
 #define FMEDIA_ERR_EDID FT_MAKE_ERRCODE(ErrModBsp, ErrBspMEDIA, 4)
+#define FMEDIA_ERR_HPD_DISCONNECTED  FT_MAKE_ERRCODE(ErrModBsp, ErrBspMEDIA, 5)
 #define FMEDIA_AUX_CONNECT_FAILED FT_MAKE_ERRCODE(ErrModBsp, ErrBspMEDIA, 7)
 #define FMEDIA_TRAIN_TIME_ERR FT_MAKE_ERRCODE(ErrModBsp, ErrBspMEDIA, 8)
 #define FMEDIA_REACH_MAX_VOLTAGE FT_MAKE_ERRCODE(ErrModBsp, ErrBspMEDIA, 9)
@@ -61,14 +62,5 @@ typedef struct
     FDcDpDisplayId id;
 } FDcDpDisplaySetting;
 
-typedef enum
-{
-    FDCDP_HPD_IRQ_CONNECTED = 0, /* hpd 中断 */
-    FDCDP_HPD_IRQ_DISCONNECTED,
-    FDCDP_AUX_REPLY_TIMEOUT,
-    FDCDP_AUX_REPLY_ERROR
-} FDCDP_CALL_BACK_EVENT;
-
-typedef void (*FMediaIntrHandler)(void *param, FDCDP_CALL_BACK_EVENT event);
 
 #endif

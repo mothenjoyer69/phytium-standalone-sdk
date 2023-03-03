@@ -187,6 +187,10 @@ typedef enum
 #define FXMAC_SPEED_10000 10000U
 #define FXMAC_SPEED_25000 25000U
 
+/*  Capability mask bits */
+#define FXMAC_CAPS_ISR_CLEAR_ON_WRITE   0x00000001 /* irq status parameters need to be written to clear after they have been read */
+
+
 /** @name Direction identifiers
  *
  *  These are used by several functions and callbacks that need
@@ -227,6 +231,8 @@ typedef enum
     FXMAC_PHY_INTERFACE_MODE_RGMII,
     FXMAC_PHY_INTERFACE_MODE_XGMII,
     FXMAC_PHY_INTERFACE_MODE_USXGMII,
+    FXMAC_PHY_INTERFACE_MODE_5GBASER ,
+    FXMAC_PHY_INTERFACE_MODE_2500BASEX
 } FXmacPhyInterface;
 
 typedef struct
@@ -247,6 +253,7 @@ typedef struct
     u32 dma_brust_length; /*  burst length */
     u32 network_default_config;
     u32 queue_irq_num[FXMAC_QUEUE_MAX_NUM]; /* mac0 8个 ，其他的 4个 */
+    u32 caps; /*  */
 } FXmacConfig;
 
 typedef struct
@@ -262,6 +269,7 @@ typedef struct
     u32 is_started;
     u32 link_status; /* indicates link status ,FXMAC_LINKUP is link up ,FXMAC_LINKDOWN is link down,FXMAC_NEGOTIATING is need to negotiating*/
     u32 options;
+    u32 caps;   /*  Capability mask bits */
 
     FXmacQueue tx_bd_queue; /* Transmit Queue */
     FXmacQueue rx_bd_queue; /* Receive Queue */
@@ -303,6 +311,7 @@ FError FXmacSetMacAddress(FXmac *instance_p, u8 *address_ptr, u8 index);
 
 FError FXmacSetOptions(FXmac *instance_p, u32 options, u32 queue_num);
 FError FXmacClearOptions(FXmac *instance_p, u32 options, u32 queue_num);
+boolean FXmacUsxLinkStatus(FXmac *instance_p);
 
 void FXmacStart(FXmac *instance_p);
 void FXmacStop(FXmac *instance_p);
@@ -325,6 +334,12 @@ FError FXmacSetHandler(FXmac *instance_p, u32 handler_type, void *func_pointer, 
 void FXmacIntrHandler(s32 vector, void *args);
 
 void FXmacClearHash(FXmac *instance_p);
+
+
+/* debug */
+void FXmacDebugTxPrint(FXmac *instance_p);
+void FXmacDebugRxPrint(FXmac *instance_p);
+void FXmacDebugUsxPrint(FXmac *instance_p);
 
 #ifdef __cplusplus
 }

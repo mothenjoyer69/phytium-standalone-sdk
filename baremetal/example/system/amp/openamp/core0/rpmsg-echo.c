@@ -163,7 +163,7 @@ int rpmsg_echo(int argc, char *argv[])
     {
 #ifdef CONFIG_DEBUG_CODE
         LPERROR("CONFIG_TARGET_CPU_ID is %x \r\n", CONFIG_TARGET_CPU_ID);
-        PsciCpuOn(CONFIG_TARGET_CPU_ID, (uintptr_t)0xe0100000) ;
+        PsciCpuOn( 1 << CONFIG_TARGET_CPU_ID, (uintptr_t)0xe0100000) ;
 #endif
         rpdev = platform_create_rpmsg_vdev(platform, 0, VIRTIO_DEV_SLAVE, NULL, NULL);
         if (!rpdev)

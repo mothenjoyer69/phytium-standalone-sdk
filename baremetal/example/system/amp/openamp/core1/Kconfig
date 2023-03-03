@@ -34,6 +34,8 @@ mainmenu "Phytium Baremetal Configuration"
 		config IPI_CHN_BITMASK
 			int "Destination IPI mask"
 			default 2
+			help
+				Each bit represents a CPU, for example, 0x3 represents CPU 0 and CPU 3 in the code.
 
 		if TARGET_D2000
 			choice OPENAMP_WORK_MODE

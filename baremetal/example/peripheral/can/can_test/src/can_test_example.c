@@ -97,9 +97,9 @@ u32 FCanProbe(u32 can_id, u32 arb_baud, u32 data_baud, u32 tran_mode)
         return FCAN_INVAL_PARAM;
     }
 
-#elif defined(CONFIG_TARGET_E2000)
-    FIOPadSetCanMux(can_id);
-    printf("can probe e2000q.\r\n");
+#elif defined(CONFIG_TARGET_E2000) || defined(TARDIGRADE)
+	FIOPadSetCanMux(can_id);
+	printf("Can iopad init over.\n");
 #endif
 
     status = FCanCfgInitialize(&can[can_id], FCanLookupConfig(can_id));
@@ -341,7 +341,7 @@ static u32 RecvFrame(FCanCtrl *instance_p)
 static void FCanTxIrqCallback(void *args)
 {
     FCanCtrl *instance_p = (FCanCtrl *)args;
-    FCAN_TEST_DEBUG("Can%d irq send frame is ok", instance_p->config.instance_id);
+    FCAN_TEST_DEBUG("Can%d irq send frame is ok.", instance_p->config.instance_id);
 }
 
 static void FCanRxIrqCallback(void *args)
@@ -458,7 +458,7 @@ static void FCanIrqSet(FCanCtrl *instance_p)
 {
     u32 cpu_id;
     GetCpuId(&cpu_id);
-    printf("cpu_id is %d \r\n", cpu_id);
+
     InterruptSetTargetCpus(instance_p->config.irq_num, cpu_id);
 
     /* Enable interrupts, tx over, rx over, error, bus off, passive error, passive warning*/
@@ -573,7 +573,7 @@ u32 FCanAutoTest(void)
             status = FCAN_INVAL_PARAM;
             goto auto_exit;
         }
-#elif defined(CONFIG_TARGET_E2000)
+	#elif defined(CONFIG_TARGET_E2000) || defined(TARDIGRADE)
         FIOPadSetCanMux(can_id);
 #endif
 

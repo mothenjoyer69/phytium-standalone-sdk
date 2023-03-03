@@ -10,6 +10,8 @@
 
 3. 基于loopback模式对 MIO串口 0 ~ 15 驱动的轮询与中断接收发送模式进行测试,MIO仅仅支持E2000系列
 
+4. uart_fifo测试是在E2000 demo板上进行，深度为32byte，其他开发板，请使用对应的mio复用串口来进行实验
+
 ## 2. 如何使用例程
 
 ><font size="1">描述开发平台准备，使用例程配置，构建和下载镜像的过程</font><br />
@@ -88,9 +90,11 @@ $ make clean boot
 - - [data_bits] Number of data bits  位域长度
 - - [parity] Select UART parity to be initialized 校验方式选择
 - - [stopbits]Number of stop bits  停止域的位数
+
 ```
 uart init 0 115200 8 0 1
 ```
+
 ![](./figs/uart-init.png)
 
 ```
@@ -115,18 +119,63 @@ uart deinit 0
 
 - E2000支持MIO0~15复用两线的uart
 
-- 我们可以使用如下命令进行初始化测试,初始化完成后可以进行 ` uart poll ` ` uart intr ` ` uart test `,注意仅仅只有uart test命令可以打印输出。
+![](./figs/mio_15.png)
+
+- 我们可以使用如下命令进行初始化测试，以mio15为例,初始化完成后可以进行 ` uart poll ` ` uart intr ` ` uart test `。
 
 ```
-uart initmio 0 115200 8 0 1
+uart initmio 15 115200 8 0 1
 ```
 
 ![](./figs/uart_mio_init.png)
 
+- 正常模式下的输入输出测试
+
+```
+uart normal
+```
+
+![](./figs/mio_normal.png)
+
+- 测试接收fifo深度，以及触发中断的fifo阈值条件,使用串口回环模式 发送数据到触发接收中断的阈值后跳出，打印接收到的数据和中断次数（UART_FIFO: Intr times:1.）
+
+```
+uart fiforx 1
+```
+```
+uart fiforx 2
+```
+```
+uart fiforx 3
+```
+
+![](./figs/mio_fiforx.png)
+
+- 测试发送fifo深度，以及触发中断的fifo阈值条件，首先向发送fifo中填充数据到阈值以上（填充过程没开流控情况下，fifo会自动发送字节数据，所以填充值尽量高于fifo阈值2个字节），等待数据慢慢发送，观看中断触发（UART_FIFO: Intr times:1.）
+ 
+```
+uart fifotx 1
+```
+```
+uart fifotx 2
+```
+
+- 当未达到触发条件，' uart fifotx 3 ' 未触发中断
+
+```
+uart fifotx 3
+```
+
+![](./figs/mio_fifotx.png)
+
+- send_num:18 发送18字节（修改发送宏定义 INTR_TX_BUFFER_SIZE 的值），' uart fifotx 3 ' 触发了中断
+
+![](./figs/mio_fifotx1.png)
+
 - 去初始化
 
 ```
-uart deinitmio 0
+uart deinitmio 15
 ```
 ![](./figs/uart_mio_deinit.png)
 

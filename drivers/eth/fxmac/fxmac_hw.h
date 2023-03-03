@@ -196,6 +196,7 @@ extern "C"
 
 #define FXMAC_GEM_USX_CONTROL_OFFSET 0x0A80 /* High speed PCS control register */
 #define FXMAC_TEST_CONTROL_OFFSET 0X0A84    /* USXGMII Test Control Register */
+#define FXMAC_GEM_USX_STATUS_OFFSET 0x0A88    /* USXGMII Status Register */
 
 #define FXMAC_GEM_SRC_SEL_LN 0x1C04
 #define FXMAC_GEM_DIV_SEL0_LN 0x1C08
@@ -303,6 +304,7 @@ extern "C"
 #define FXMAC_NWCFG_CLOCK_DIV8_MASK (0U << 18)
 
 #define FXMAC_NWCFG_FCS_REMOVE BIT(17)      /* FCS remove - setting this bit will cause received frames to be written to memory without their frame check sequence (last 4 bytes). */
+#define FXMAC_NWCFG_LENGTH_FIELD_ERROR_FRAME_DISCARD    BIT(16)
 #define FXMAC_NWCFG_PAUSE_ENABLE BIT(13)    /* Pause enable - when set, transmission will pause if a non-zero 802.3 classic pause frame is received and PFC has not been negotiated. */
 #define FXMAC_NWCFG_PCSSEL_MASK BIT(11)     /* PCS Select */
 #define FXMAC_NWCFG_1000_MASK BIT(10)       /* Gigabit mode enable */
@@ -505,6 +507,7 @@ matched */
 /* Design Configuration Register 1 - The GEM has many parameterisation options to configure the IP during compilation stage. */
 
 #define FXMAC_DESIGNCFG_DEBUG1_BUS_WIDTH_MASK GENMASK(27, 25)
+#define FXMAC_DESIGNCFG_DEBUG1_BUS_IRQCOR_MASK BIT(23)
 
 /*GEM hs mac config register bitfields*/
 #define FXMAC_GEM_HSMACSPEED_OFFSET 0
@@ -527,7 +530,10 @@ matched */
 #define FXMAC_GEM_USX_HS_MAC_SPEED_100M (0x0 << 14) /* 100M operation */
 #define FXMAC_GEM_USX_HS_MAC_SPEED_1G (0x1 << 14)   /* 1G operation */
 #define FXMAC_GEM_USX_HS_MAC_SPEED_2_5G (0x2 << 14) /* 2.5G operation */
+#define FXMAC_GEM_USX_HS_MAC_SPEED_5G  (0x3 << 14)  /* 5G operation */
 #define FXMAC_GEM_USX_HS_MAC_SPEED_10G (0x4 << 14)  /* 10G operation */
+#define FXMAC_GEM_USX_SERDES_RATE_5G    (0x0 << 12)
+#define FXMAC_GEM_USX_SERDES_RATE_10G    (0x1 << 12)
 #define FXMAC_GEM_USX_TX_SCR_BYPASS BIT(8)          /* RX Scrambler Bypass. Set high to bypass the receive descrambler. */
 #define FXMAC_GEM_USX_RX_SCR_BYPASS BIT(9)          /* TX Scrambler Bypass. Set high to bypass the transmit scrambler. */
 #define FXMAC_GEM_USX_RX_SYNC_RESET BIT(2)          /* RX Reset. Set high to reset the receive datapath. When low the receive datapath is enabled. */
@@ -550,6 +556,12 @@ matched */
 #define FXMAC_PCS_AN_LP_DUPLEX_OFFSET  12
 #define FXMAC_PCS_AN_LP_DUPLEX   (0x3U << FXMAC_PCS_AN_LP_DUPLEX_OFFSET) /* SGMII Bit 13: Reserved. read as 0. Bit 12 : 0 : half-duplex. 1: Full Duplex." */
 #define FXMAC_PCS_LINK_PARTNER_NEXT_PAGE_STATUS (1U<<15) /* In sgmii mode, 0 is link down . 1 is link up */
+
+
+/* USXGMII Status Register */
+
+#define FXMAC_GEM_USX_STATUS_BLOCK_LOCK BIT(0)  /* Block Lock. A value of one indicates that the PCS has achieved block synchronization. */
+
 
 /***************** Macros (Inline Functions) Definitions *********************/
 

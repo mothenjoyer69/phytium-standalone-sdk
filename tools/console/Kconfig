@@ -3,7 +3,7 @@
         string "Default serial port"
         default "/dev/ttyS3"
         help
-            The serial port that's connected to the Phytium chip. 
+            The serial port that connected to the Phytium chip. 
 
 
     config CONSOLE_YMODEM_RECV_DEST
@@ -44,8 +44,21 @@
         default 2000000 if CONSOLE_BAUD_2MB
         default CONSOLE_BAUD_OTHER_VAL if CONSOLE_BAUD_OTHER
 
+	choice CONSOLE_UPLOAD_TYPE
+        prompt "Method to upload image"
+        default CONSOLE_UPLOAD_YMODEM
+        help
+            Select the method to upload image into Phytium chip. 
 
-	menu "TFTP flash config"
+        config CONSOLE_UPLOAD_TFTP
+            bool "tftp(network)"
+        config CONSOLE_UPLOAD_YMODEM
+            bool "ymodem(serial)"
+    endchoice
+
+    if CONSOLE_UPLOAD_TFTP
+
+	menu "TFTP upload config"
 		config UBOOT_BOARD_IP
 			string "Default uboot local ip"
 			default "192.168.4.20"
@@ -54,13 +67,13 @@
 
 		config UBOOT_HOST_IP
 			string "Default uboot host ip"
-			default "192.168.4.51"
+			default "192.168.4.50"
 			help
 				Set ipv4 host address of the development board
 		
 		config UBOOT_GATEWAY_IP
 			string "Default uboot gateway ip"
-			default "192.168.4.51"
+			default "192.168.4.1"
 			help
 				Set ipv4 address for developer host-board gateway
 
@@ -72,3 +85,16 @@
 
 	endmenu 
 
+    endif
+
+    config CONSOLE_UPLOAD_DIR
+        string "Folder to save uploading image"
+        default "/mnt/d/tftboot"
+        help
+            Set where to put bin/elf image before upload
+
+    config CONSOLE_UPLOAD_IMAGE_NAME
+        string "Name of uploading image"
+        default "baremetal" if USE_BAREMETAL
+        help
+            Set name of bin/elf image without suffix

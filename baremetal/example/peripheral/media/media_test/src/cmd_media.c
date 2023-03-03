@@ -32,7 +32,12 @@
 #include "../src/shell.h"
 #include "fdcdp.h"
 
+static InputParm input_config;
 
+InputParm *InputParaReturn(void)
+{
+    return &input_config;
+}
 
 static void FMediaCmdUsage(void)
 {
@@ -44,10 +49,8 @@ static void FMediaCmdUsage(void)
 static int FMediaCmdEntry(int argc, char *argv[])
 {
     int ret = 0;
-    u32 channel = 0;
     u32 width = 0;
     u32 height = 0;
-    u32 type;
 
     if (argc < 2)
     {
@@ -59,19 +62,21 @@ static int FMediaCmdEntry(int argc, char *argv[])
     {
         if (argc >= 3)
         {
-            channel = (u32)simple_strtoul(argv[2], NULL, 10);
+            input_config.channel  = (u32)simple_strtoul(argv[2], NULL, 10);
             width = (u32)simple_strtoul(argv[3], NULL, 10);
             height = (u32)simple_strtoul(argv[4], NULL, 10);
+            input_config.multi_mode = (u32)simple_strtoul(argv[5], NULL, 10);
         }
         else
         {
-            channel = 0;
+            input_config.channel = 0;
             width = 1024;
             height = 768;
+            input_config.multi_mode = 0;
         }
-        type = FDcResToModeNum(width, height);
-        ret = FMediaDisplayTest(channel, type);
-        return ret;
+        input_config.pixel_mode = FDcResToModeNum(width, height);
+
+        ret = FMediaDisplayTest(input_config.channel, width, height, input_config.multi_mode);
     }
 
     return ret;

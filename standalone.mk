@@ -239,6 +239,11 @@ ifdef CONFIG_ENABLE_FSEMAPHORE
 	INC_DIR += $(CUR_DIR)/drivers/ipc/fsemaphore
 endif
 
+#scmi_mhu
+ifdef CONFIG_ENABLE_SCMI_MHU
+	SRC_DIR += $(CUR_DIR)/drivers/scmi/fscmi_mhu
+	INC_DIR += $(CUR_DIR)/drivers/scmi/fscmi_mhu
+endif
 
 ifdef CONFIG_USE_MEDIA
 

@@ -20,6 +20,7 @@
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  * 1.0   wangxiaodong  2022/6/17   init commit
+ * 1.1   wangxiaodong  2023/1/30   improve compatibility
  */
 
 #include <stdio.h>
@@ -32,6 +33,7 @@
 #include "fwdt.h"
 #include "fwdt_hw.h"
 #include "fsleep.h"
+#include "sdkconfig.h"
 
 static FWdtCtrl wdt_ctrl;
 
@@ -48,7 +50,7 @@ void FWdtHandler(s32 vector, void *param)
 #if defined(CONFIG_WDT_FRESH)
     FWdtRefresh((FWdtCtrl *)param);
     u32 seconds = GenericTimerRead() / GenericTimerFrequecy();
-    printf("wdt interrupt time seconds: %d\r\n", seconds);
+    printf("Wdt interrupt time seconds: %d\r\n", seconds);
 #endif
 }
 
@@ -119,6 +121,7 @@ void FWdtSetTimeoutTest(u32 timeout)
 {
     u32 cpu_id;
     GetCpuId(&cpu_id);
+    printf("cpu_id is %d \r\n",cpu_id);
     InterruptSetTargetCpus(wdt_ctrl.config.irq_num, cpu_id);
 
     /* interrupt init */
@@ -129,6 +132,16 @@ void FWdtSetTimeoutTest(u32 timeout)
     InterruptInstall(pconfig->irq_num, FWdtHandler, (void *)&wdt_ctrl, pconfig->instance_name);
     InterruptUmask(pconfig->irq_num);
 
+    #if defined(TARDIGRADE)
+    InterruptSetTargetCpus(wdt_ctrl.config.irq_twice_num, cpu_id);
+
+    /* twice interrupt init */
+    InterruptSetPriority(pconfig->irq_num, pconfig->irq_twice_prority);
+    InterruptInstall(pconfig->irq_twice_num, FWdtHandler, (void *)&wdt_ctrl, pconfig->instance_name);
+    InterruptUmask(pconfig->irq_twice_num);
+    #endif
+
+    
     FWdtSetTimeout(&wdt_ctrl, timeout);
 
 }
@@ -175,10 +188,7 @@ void FWdtDeinitTest(void)
 void FWdtDebug(void)
 {
     uintptr base_addr = wdt_ctrl.config.control_base_addr;
-    printf("The wcs = %#x\n", FWdtReadWCS(base_addr));
-    printf("The wor = %#x\n", FWdtReadWOR(base_addr));
-    printf("The wcvh = %#x\n", FWdtReadWCVH(base_addr));
-    printf("The wcvl = %#x\n", FWdtReadWCVL(base_addr));
+    FWdtDump(wdt_ctrl.config.refresh_base_addr);
 }
 
 

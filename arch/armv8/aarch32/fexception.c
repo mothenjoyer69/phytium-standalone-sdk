@@ -20,7 +20,8 @@
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  * 1.0   huanghe     2021/7/3     first release
- * 1.1  zhugengyu	2022/06/05		add debugging information	
+ * 1.1  zhugengyu	 2022/06/05	  add debugging information	
+ * 1.2  wangxiaodong 2023/2/23	  delete InterruptDeactivation in FExceptionInterruptHandler function
  */
 /***************************** Include Files *********************************/
 
@@ -185,9 +186,7 @@ void FExceptionInterruptHandler(void *temp)
         /* turn to interrupt service routine */
         isr_func(ir, param);
     }
-    /* end of interrupt */
 
-    InterruptDeactivation(ir);
 }
 
 _WEAK void FiqInterruptHandler(FExcFrame *regs_p)

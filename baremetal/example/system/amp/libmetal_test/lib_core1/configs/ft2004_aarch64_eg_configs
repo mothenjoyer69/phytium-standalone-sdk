@@ -131,7 +131,7 @@ CONFIG_GCC_OPTIMIZE_LEVEL=0
 # CONFIG_USE_KLIN_SYS is not set
 # end of Cross-Compiler Setting
 
-# CONFIG_OUTPUT_BINARY is not set
+CONFIG_OUTPUT_BINARY=y
 # end of Compiler Options
 # end of Building Option
 

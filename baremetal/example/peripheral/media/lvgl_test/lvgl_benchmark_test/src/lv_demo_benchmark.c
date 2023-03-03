@@ -30,8 +30,12 @@
  *      INCLUDES
  *********************/
 #include "lv_demo_benchmark.h"
+#include <string.h>
+#include <stdio.h>
+#include "strto.h"
+#include "sdkconfig.h"
 
-#if 1
+#if LV_USE_DEMO_BENCHMARK
 
 /*********************
  *      DEFINES
@@ -770,6 +774,7 @@ void lv_demo_benchmark_run_scene(int_fast16_t scene_no)
 
 void lv_demo_benchmark_set_finished_cb(finished_cb_t *finished_cb)
 {
+
     benchmark_finished_cb = finished_cb;
 }
 
@@ -831,6 +836,7 @@ static void generate_report(void)
 
     if (NULL != benchmark_finished_cb)
     {
+
         (*benchmark_finished_cb)();
     }
 

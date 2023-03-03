@@ -1,16 +1,3 @@
-# Copyright (C) ARM Limited, 2014-2016. All rights reserved.
-#
-# This example is intended to be built with Linaro bare-metal GCC
-#
-# Environment variables for build options that the user might wish to change
-#
-# Variable     Example Value
-# ----------   -------------
-# APP          myapp.axf
-# QUIET        @ for terse output, or leave blank for detailed output
-# OPT_LEVEL    0, 1, 2 or 3
-# DEFINES      -D MYDEFINE
-
 #include $(STANDALONE_DIR)/make/preconfig.mk
 
 # define empty if user do not use
@@ -169,23 +156,23 @@ linkscript:
 # 如果用户指定了linkscript，跳过使用用户指定的linkscript
 ifndef CONFIG_USER_DEFINED_LD
 	@cp -f $(LDSNAME) $(TEMP_LD)
-	$(DO_ECHO) $(QUIET) $(CC) -P -E $(TEMP_LD) -o $(PROJ_LD) -I $(PROJECT_DIR) $(INCLUDES)
+	@$(CC) -P -E $(TEMP_LD) -o $(PROJ_LD) -I $(PROJECT_DIR) $(INCLUDES)
 	@rm -f $(TEMP_LD)
 else
 	PROJ_LD := $(EXT_LDSNAME) 
 endif
 
-$(APP): $(OBJ_FILES) linkscript
-	@echo "  LINK	$@.elf"
-	@echo "  DUMP	$@.map"
-	$(DO_ECHO) $(QUIET) $(CC) $(TARGET_ARCH) $(LDFLAGS) -T $(PROJ_LD) --output $@.elf -Wl,-Map=$@.map $(OBJ_FILES) -lm
+$(APP): path_info $(OBJ_FILES) linkscript
+	@echo "  LINK    $@.elf"
+	@echo "  DUMP    $@.map"
+	@$(CC) $(TARGET_ARCH) $(LDFLAGS) -T $(PROJ_LD) --output $@.elf -Wl,-Map=$@.map $(OBJ_FILES) -lm
 
 ifdef CONFIG_OUTPUT_BINARY
-	@echo "  COPY	$@.bin"
-	$(DO_ECHO) $(QUIET) $(OC) -O binary $@.elf $@.bin 
+	@echo "  COPY    $@.bin"
+	@$(OC) -O binary $@.elf $@.bin 
 endif	
-	$(DO_ECHO) $(QUIET) $(OD) -D $@.elf > $@.asm
-	$(DO_ECHO) $(QUIET) $(OD) -S $@.elf > $@.dis
+	@$(OD) -D $@.elf > $@.asm
+	@$(OD) -S $@.elf > $@.dis
 
 ifdef CONFIG_TARGET_F2000_4
 	@echo "  FT2000_4_BOARD COMPLIE"
@@ -222,21 +209,33 @@ $(X_OUTPUT_DIRS):
 	@mkdir -p $@
 	
 $(OUTPUT_DIR)/%.o : %.S | $(X_OUTPUT_DIRS)
-	@echo "  AS    $@"
-	$(QUIET) $(CC) -c $(TARGET_ARCH) $(ASFLAGS) -o $@ $<
+	@echo "  AS      $(subst $(STANDALONE_DIR),{SDK},$<)"
+	@$(CC) -c $(TARGET_ARCH) $(ASFLAGS) -o $@ $<
 
 $(OUTPUT_DIR)/%.o : %.c | $(X_OUTPUT_DIRS)
-	@echo "  CC    $@"
-	$(QUIET) $(CC) -c $(TARGET_ARCH) $(CFLAGS) -c -o $@ $<
+	@echo "  CC      $(subst $(STANDALONE_DIR),{SDK},$<)"
+	@$(CC) -c $(TARGET_ARCH) $(CFLAGS) -c -o $@ $<
 
 clean:
-	$(call RM_DIRS,$(OUTPUT_DIR))
-	$(call RM_FILES,*.elf)
-	$(call RM_FILES,*.bin)
-	$(call RM_FILES,*.dis)
-	$(call RM_FILES,*.map)
-	$(call RM_FILES,*.asm)
-	$(call RM_FILES,*.tar.gz)
+	@echo "  RM      $(OUTPUT_DIR)"
+	@$(call RM_DIRS,$(OUTPUT_DIR))
+	@echo "  RM      *.elf *.bin *.dis *.map"
+	@$(call RM_FILES,*.elf)
+	@$(call RM_FILES,*.bin)
+	@$(call RM_FILES,*.dis)
+	@$(call RM_FILES,*.map)
+	@$(call RM_FILES,*.asm)
+
+path_info:
+	@echo "  SDK     $(STANDALONE_DIR)"
+	@echo "  TOOL    $(CROSS_PATH)"
+
+help:
+	@echo ' clean		-- Remove most generated files but keep the config'
+	@echo ' all		-- Build all necessary images depending on configuration'
+	@echo ' image		-- Build baremetal image and copy to upload folder'
+	@echo ' menuconfig	-- Load sdkconfig and enter KConfig UI'
+	@echo ' info		-- Dump neccessary information of build configuration'
 
 # Make sure everything is rebuilt if this makefile is changed
 $(OBJ_FILES) $(APP): makefile

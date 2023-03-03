@@ -52,11 +52,10 @@
 #include "lwip/timeouts.h"
 #include "lwip/inet_chksum.h"
 #include "lwip/prot/ip4.h"
-
+#include "lwip/inet.h"
 #if PING_USE_SOCKETS
 #include "lwip/sockets.h"
 #include <lwip/netdb.h>
-#include "lwip/inet.h"
 #include <string.h>
 #endif /* PING_USE_SOCKETS */
 
@@ -104,6 +103,8 @@ static u32_t ping_time;
 #if !PING_USE_SOCKETS
 static struct raw_pcb *ping_pcb;
 #endif /* PING_USE_SOCKETS */
+
+static u32 ping_currnet_cnt,ping_count;
 
 /** Prepare a echo ICMP request */
 static void
@@ -315,21 +316,20 @@ static u8_t
 ping_recv(void *arg, struct raw_pcb *pcb, struct pbuf *p, const ip_addr_t *addr)
 {
   struct icmp_echo_hdr *iecho;
+  static char buffer[32];
   LWIP_UNUSED_ARG(arg);
   LWIP_UNUSED_ARG(pcb);
   LWIP_UNUSED_ARG(addr);
   LWIP_ASSERT("p != NULL", p != NULL);
 
-  printf("ping ping_recv \r\n");
-
   if ((p->tot_len >= (PBUF_IP_HLEN + sizeof(struct icmp_echo_hdr))) &&
       pbuf_remove_header(p, PBUF_IP_HLEN) == 0) {
     iecho = (struct icmp_echo_hdr *)p->payload;
 
-    if ((iecho->id == PING_ID) && (iecho->seqno == lwip_htons(ping_seq_num))) {
+    if ((iecho->id == PING_ID) && (iecho->seqno == lwip_htons(ping_seq_num)))
+    {
       /* 接收到对方返回的数据包，ping成功，显示延时 */
-      printf("ping success: recv %d ms\r\n", (sys_now()-ping_time));
-      ip_addr_debug_print(PING_DEBUG, addr);
+      printf("%d bytes from %s:icmp_seq=%d time=%d ms \r\n",p->tot_len - sizeof(struct icmp_echo_hdr),ipaddr_ntoa_r(addr,buffer,sizeof(buffer)),lwip_htons(iecho->seqno),(sys_now()-ping_time)) ;
 
       /* do some ping result processing */
       PING_RESULT(1);
@@ -375,13 +375,22 @@ ping_send(struct raw_pcb *raw, const ip_addr_t *addr)
 static void
 ping_timeout(void *arg)
 {
-  struct raw_pcb *pcb = (struct raw_pcb*)arg;
+    struct raw_pcb *pcb = (struct raw_pcb *)arg;
 
-  LWIP_ASSERT("ping_timeout: no pcb given!", pcb != NULL);
+    LWIP_ASSERT("ping_timeout: no pcb given!", pcb != NULL);
 
-  ping_send(pcb, ping_target);
+    ping_send(pcb, ping_target);
 
-  sys_timeout(PING_DELAY, ping_timeout, pcb);
+    sys_timeout(PING_DELAY, ping_timeout, pcb);
+
+    ping_currnet_cnt++;
+    
+    if(ping_currnet_cnt >=ping_count)
+    {
+        sys_untimeout(ping_timeout, ping_pcb);
+        raw_disconnect(pcb);
+        raw_remove(pcb);
+    }
 }
 
 static void
@@ -408,13 +417,16 @@ void
 ping_init(const ip_addr_t* ping_addr,u32 cnt)
 {
   ping_target = ping_addr;
-  sys_thread_t ret;
+  
   static u32 times = 0;
   times = cnt;
 #if PING_USE_SOCKETS
+  sys_thread_t ret;
   ret = sys_thread_new("ping_thread", ping_thread, &times, DEFAULT_THREAD_STACKSIZE, DEFAULT_THREAD_PRIO);
   printf("sys_thread_new is %p \r\n",ret);
 #else /* PING_USE_SOCKETS */
+  ping_count = cnt;
+  ping_currnet_cnt = 0;
   ping_raw_init();
 #endif /* PING_USE_SOCKETS */
 
@@ -433,7 +445,6 @@ static int ping(int argc, char *argv[])
     u32 id = 0;
     u32 type = 0;
     struct sockaddr_in *h = NULL;
-    struct in_addr ina;
     char *target_name;
     int times = 4;
 
@@ -454,13 +465,16 @@ static int ping(int argc, char *argv[])
 
     printf("%s\n", target_name);
 
-#if LWIP_IPV4
+
     if (inet_aton(target_name, &target_addr) == 0)
     {
         printf("ping: unknown host %s\n", target_name);
+        #if (LWIP_IPV6==1)
         return -1;
+        #endif
     }
-#else
+
+#if (LWIP_IPV6==1)
     if (inet6_aton(target_name, &target_addr) == 0)
     {
         printf("ping: unknown host %s\n", target_name);

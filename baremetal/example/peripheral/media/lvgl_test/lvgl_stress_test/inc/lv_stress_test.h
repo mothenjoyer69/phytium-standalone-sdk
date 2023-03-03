@@ -13,13 +13,14 @@
  *
  * FilePath: lv_stress_test.h
  * Date: 2022-12-06 14:53:41
- * LastEditTime: 2022-12-06 17:36:39
+ * LastEditTime: 2023-02-20 17:36:39
  * Description:  This file is for defining the function interfaces of test
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  *  1.0  Wangzq     2022/12/20  Modify the format and establish the version
+ *  1.1  Wangzq     2023/02/20     Add the multi-display config
  */
 
 #ifndef LVGL_STRESS_TEST_H
@@ -29,8 +30,17 @@
 #include "fdcdp_param.h"
 #include "fdcdp.h"
 
-FError FMediaDisplayTest(u32 channel_num, u32 mode_id);
+typedef struct
+{
+    u32 channel;/* data */
+    u32 pixel_mode;
+    u32 multi_mode;
+} InputParm;
 
-void FDcDpInterruptInit(FDcDp *instance_p);
+FError FMediaDisplayTest(u32 channel_num, u32 mode_id, u32 multimode);
+
+InputParm *InputParaReturn(void);
+
+void FMediaHpdDetect(void);
 
 #endif

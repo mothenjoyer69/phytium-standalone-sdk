@@ -21,6 +21,7 @@
  * ----- ------     --------    --------------------------------------
  * 1.0   huanghe    2021/7/3     first release
  * 1.1  zhugengyu	2022/06/03		add debugging information	
+ * 1.2  wangxiaodong 2023/2/23	  delete InterruptDeactivation in FExceptionInterruptHandler function
  */
 
 
@@ -388,8 +389,6 @@ void FExceptionInterruptHandler(void *temp)
         f_printk("no handler is exist \r\n");
     }
 
-    /* end of interrupt */
-    InterruptDeactivation(ir);
 }
 
 _WEAK void FIQInterrupt(void *value)

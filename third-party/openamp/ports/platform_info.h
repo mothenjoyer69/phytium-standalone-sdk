@@ -61,11 +61,6 @@ extern "C" {
 #define SHARED_BUF_OFFSET 	0x8000UL
 
 
-#ifdef CONFIG_USE_OPENAMP_IPI
-#define IPI_IRQ_VECT_ID     0
-#define IPI_CHN_BITMASK     CONFIG_IPI_CHN_BITMASK
-#endif
-
 #ifndef CONFIG_USE_OPENAMP_IPI
 #define  POLL_STOP 0x1U
 #endif

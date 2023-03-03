@@ -56,17 +56,18 @@ enum lwip_port_link_status {
 /* Mii interface */
 #define LWIP_PORT_INTERFACE_RGMII 0
 #define LWIP_PORT_INTERFACE_SGMII 1
+#define LWIP_PORT_INTERFACE_USX	2
 
 /* Phy speed */
 #define LWIP_PORT_SPEED_10M    10
 #define LWIP_PORT_SPEED_100M    100
 #define LWIP_PORT_SPEED_1000M    1000
+#define LWIP_PORT_SPEED_10G    10000
+
 
 /* Duplex */
 #define LWIP_PORT_HALF_DUPLEX    0
 #define LWIP_PORT_FULL_DUPLEX    1
-
-
 
 #define LWIP_PORT_CONFIG_MAGIC_CODE 0x616b6200
 
@@ -101,6 +102,7 @@ typedef struct
 	enum lwip_port_link_status (*eth_detect)(struct netif *netif);/*LwipPortInput call*/
 	void (*eth_deinit)(struct netif *netif);/*LwipPortStop call*/
 	void (*eth_start)(struct netif *netif); /*LwipPortAdd call*/
+	void (*eth_debug)(struct netif *netif); 
 } LwipPortOps;
 
 
@@ -138,6 +140,7 @@ void LwipDhcpThread(void *p);
 void LwipPortDhcpLoop(u32 period_msec_cnt) ;
 #endif
 
+void LwipPortDebug(const char *name);
 
 #ifdef __cplusplus
 }

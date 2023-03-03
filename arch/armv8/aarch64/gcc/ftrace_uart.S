@@ -20,6 +20,7 @@
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  * 1.0   zhugengyu  2022/6/13    first release
+ * 1.1   zhugengyu  2023/2/21    add trace item sctrl_el2
  */
 
 #include "ftrace.h"
@@ -86,6 +87,9 @@ vbar_el1_str:
 
 hcr_el2_str:
 	.string "\tHCR_EL2:\t"
+
+sctlr_el2_str:
+	.string "\tSCTLR_EL2:\t"
 
 xzr_str:
 	.string "\tXZR:\t\t"
@@ -322,6 +326,12 @@ loop_4_bits:
 	bl FTracePutHex
 .endm
 
+.macro FTraceSCTLR_EL2
+	FTraceLabel sctlr_el2_str
+    mrs  x0, SCTLR_EL2
+	bl FTracePutHex
+.endm
+
 .macro FTraceHCR_EL2
 	FTraceLabel hcr_el2_str
     mrs  x0, HCR_EL2
@@ -465,6 +475,8 @@ FTraceEL2:
 
 	/* print HCR_EL2 */
     FTraceHCR_EL2
+
+	FTraceSCTLR_EL2
 
 	FTraceLabel end_str
 

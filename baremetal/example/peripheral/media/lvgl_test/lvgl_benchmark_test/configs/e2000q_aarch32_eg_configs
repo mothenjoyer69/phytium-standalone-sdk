@@ -5,6 +5,8 @@
 CONFIG_TARGET_NAME="baremetal"
 # end of Project Configuration
 
+CONFIG_USE_BAREMETAL=y
+
 #
 # Platform Setting
 #
@@ -16,8 +18,9 @@ CONFIG_TARGET_ARMV8_AARCH32=y
 # CONFIG_TARGET_ARMV8_AARCH64 is not set
 CONFIG_USE_CACHE=y
 CONFIG_USE_MMU=y
-# CONFIG_USE_SYS_TICK is not set
+CONFIG_USE_SYS_TICK=y
 CONFIG_USE_AARCH64_L1_TO_AARCH32=y
+# CONFIG_BOOT_WITH_FLUSH_CACHE is not set
 # end of Arch Configuration
 
 #
@@ -69,11 +72,13 @@ CONFIG_ENABLE_Pl011_UART=y
 CONFIG_USE_MEDIA=y
 
 #
-# media Configuration
+# Media Configuration
 #
-CONFIG_ENABLE_FDC_DP=y
-# CONFIG_FDCDP_COMPILER_USE_LIB is not set
-# end of media Configuration
+# CONFIG_ENABLE_FDC_DP is not set
+CONFIG_ENABLE_FDC_DP_USE_LIB=y
+# end of Media Configuration
+
+# CONFIG_USE_SCMI_MHU is not set
 # end of Components Configuration
 # end of Platform Setting
 
@@ -81,15 +86,16 @@ CONFIG_ENABLE_FDC_DP=y
 # Building Option
 #
 # CONFIG_LOG_VERBOS is not set
-# CONFIG_LOG_DEBUG is not set
+CONFIG_LOG_DEBUG=y
 # CONFIG_LOG_INFO is not set
 # CONFIG_LOG_WARN is not set
-CONFIG_LOG_ERROR=y
+# CONFIG_LOG_ERROR is not set
 # CONFIG_LOG_NONE is not set
 CONFIG_USE_DEFAULT_INTERRUPT_CONFIG=y
 CONFIG_INTERRUPT_ROLE_MASTER=y
 # CONFIG_INTERRUPT_ROLE_SLAVE is not set
 # CONFIG_LOG_EXTRA_INFO is not set
+# CONFIG_LOG_DISPALY_CORE_NUM is not set
 # CONFIG_BOOTUP_DEBUG_PRINTS is not set
 
 #
@@ -155,7 +161,7 @@ CONFIG_DEFAULT_LETTER_SHELL_USE_UART1=y
 # CONFIG_USE_YMODEM is not set
 # CONFIG_USE_SFUD is not set
 CONFIG_USE_BACKTRACE=y
-# CONFIG_USE_FATFS is not set
+# CONFIG_USE_FATFS_0_1_4 is not set
 CONFIG_USE_TLSF=y
 # CONFIG_USE_SPIFFS is not set
 # CONFIG_USE_LITTLE_FS is not set
@@ -164,8 +170,8 @@ CONFIG_USE_LVGL=y
 #
 # LVGL configuration
 #
-# CONFIG_LV_CONF_SKIP is not set
-CONFIG_LV_CONF_MINIMAL=y
+CONFIG_LV_CONF_SKIP=y
+# CONFIG_LV_CONF_MINIMAL is not set
 
 #
 # Color settings
@@ -452,11 +458,14 @@ CONFIG_LV_BUILD_EXAMPLES=y
 #
 # CONFIG_LV_USE_DEMO_WIDGETS is not set
 # CONFIG_LV_USE_DEMO_KEYPAD_AND_ENCODER is not set
-# CONFIG_LV_USE_DEMO_BENCHMARK is not set
+CONFIG_LV_USE_DEMO_BENCHMARK=y
+# CONFIG_LV_DEMO_BENCHMARK_RGB565A8 is not set
 # CONFIG_LV_USE_DEMO_STRESS is not set
 # CONFIG_LV_USE_DEMO_MUSIC is not set
 # end of Demos
 # end of LVGL configuration
+
+# CONFIG_USE_FREEMODBUS is not set
 # end of Third-Party Configuration
 
 #
@@ -471,13 +480,8 @@ CONFIG_CONSOLE_BAUD_115200B=y
 # CONFIG_CONSOLE_BAUD_OTHER is not set
 CONFIG_CONSOLE_BAUD_OTHER_VAL=115200
 CONFIG_CONSOLE_BAUD=115200
-
-#
-# TFTP flash config
-#
-CONFIG_UBOOT_BOARD_IP="192.168.4.20"
-CONFIG_UBOOT_HOST_IP="192.168.4.51"
-CONFIG_UBOOT_GATEWAY_IP="192.168.4.51"
-CONFIG_UBOOT_ELF_BOOT_ADDR="0xf0000000"
-# end of TFTP flash config
+# CONFIG_CONSOLE_UPLOAD_TFTP is not set
+CONFIG_CONSOLE_UPLOAD_YMODEM=y
+CONFIG_CONSOLE_UPLOAD_DIR="/mnt/d/tftboot"
+CONFIG_CONSOLE_UPLOAD_IMAGE_NAME="baremetal"
 # end of PC Console Configuration

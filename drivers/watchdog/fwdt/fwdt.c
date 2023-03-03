@@ -56,7 +56,7 @@
 #include "fwdt.h"
 #include "fwdt_hw.h"
 
-#define FWDT_DEBUG_TAG "WDT"
+#define FWDT_DEBUG_TAG "FWDT"
 #define FWDT_ERROR(format, ...)   FT_DEBUG_PRINT_E(FWDT_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FWDT_WARN(format, ...)   FT_DEBUG_PRINT_W(FWDT_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FWDT_INFO(format, ...) FT_DEBUG_PRINT_I(FWDT_DEBUG_TAG, format, ##__VA_ARGS__)

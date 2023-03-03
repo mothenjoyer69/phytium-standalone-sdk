@@ -175,6 +175,10 @@ extern "C"
     (FXMAC_BD_READ((bd_ptr), FXMAC_BD_STAT_OFFSET) & \
      FXMAC_RXBUF_LEN_MASK)
 
+#define FXMAC_BD_GET_TX_LENGTH(bd_ptr)                   \
+    (FXMAC_BD_READ((bd_ptr), FXMAC_BD_STAT_OFFSET) & \
+     FXMAC_TXBUF_LEN_MASK)
+
 
 /**
  * @name: FXMAC_GET_RX_FRAME_SIZE

@@ -34,9 +34,6 @@
     volatile u32 timer_hz = 1000;
 #endif
 
-extern volatile u32 timer_irq_cnt;
-extern struct netif *echo_netif;
-
 static void GenericTimerIrq(s32 vector, void *param)
 {
 

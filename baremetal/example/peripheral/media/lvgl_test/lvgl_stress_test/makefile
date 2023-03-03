@@ -40,12 +40,6 @@ rebuild:
 	make clean
 	make
 	
-build_all:
-	make build_e2000d_aarch32
-	make build_e2000d_aarch64
-	make build_e2000q_aarch32
-	make build_e2000q_aarch64
-
 mklib:
 ## 使用宏分别编译不同工作模式的静态库 ,其中$(STANDALONE_SDK_ROOT)/drivers/media/fdcdp_lib 为静态库输出的目录，./build/$(STANDALONE_SDK_ROOT)/drivers/media/fdcdp为参与打包目标文件所在目录
 ifdef CONFIG_TARGET_ARMV8_AARCH32

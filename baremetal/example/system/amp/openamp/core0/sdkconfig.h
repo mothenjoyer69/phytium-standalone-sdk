@@ -11,10 +11,10 @@
 /* AMP Config */
 
 #define CONFIG_IPI_IRQ_NUM 9
-#define CONFIG_IPI_IRQ_NUM_PRIORITY 16
+#define CONFIG_IPI_IRQ_NUM_PRIORITY 1
 #define CONFIG_SPIN_MEM 0x80000000
-#define CONFIG_TARGET_CPU_ID 2
-#define CONFIG_IPI_CHN_BITMASK 2
+#define CONFIG_TARGET_CPU_ID 3
+#define CONFIG_IPI_CHN_BITMASK 8
 #define CONFIG_DEBUG_CODE
 /* end of AMP Config */
 /* end of Project Configuration */
@@ -27,19 +27,20 @@
 /* CONFIG_TARGET_ARMV8_AARCH32 is not set */
 #define CONFIG_TARGET_ARMV8_AARCH64
 #define CONFIG_USE_CACHE
-#define CONFIG_USE_L3CACHE
 #define CONFIG_USE_MMU
 /* CONFIG_USE_SYS_TICK is not set */
 /* CONFIG_MMU_DEBUG_PRINTS is not set */
+/* CONFIG_BOOT_WITH_FLUSH_CACHE is not set */
 /* end of Arch Configuration */
 
 /* Board Configuration */
 
 /* CONFIG_TARGET_F2000_4 is not set */
-#define CONFIG_TARGET_D2000
-/* CONFIG_TARGET_E2000Q is not set */
+/* CONFIG_TARGET_D2000 is not set */
+#define CONFIG_TARGET_E2000Q
 /* CONFIG_TARGET_E2000D is not set */
 /* CONFIG_TARGET_E2000S is not set */
+#define CONFIG_TARGET_E2000
 #define CONFIG_DEFAULT_DEBUG_PRINT_UART1
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART0 is not set */
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART2 is not set */
@@ -75,6 +76,7 @@
 /* CONFIG_USE_PWM is not set */
 /* CONFIG_USE_IPC is not set */
 /* CONFIG_USE_MEDIA is not set */
+/* CONFIG_USE_SCMI_MHU is not set */
 /* end of Components Configuration */
 /* end of Platform Setting */
 
@@ -90,6 +92,7 @@
 #define CONFIG_INTERRUPT_ROLE_MASTER
 /* CONFIG_INTERRUPT_ROLE_SLAVE is not set */
 /* CONFIG_LOG_EXTRA_INFO is not set */
+#define CONFIG_LOG_DISPALY_CORE_NUM
 /* CONFIG_BOOTUP_DEBUG_PRINTS is not set */
 
 /* Linker Options */
@@ -154,9 +157,9 @@
 
 /* Baremetal config */
 
-#define CONFIG_MEM_NO_CACHE
+/* CONFIG_MEM_NO_CACHE is not set */
 /* CONFIG_MEM_WRITE_THROUGH is not set */
-/* CONFIG_MEM_NORMAL is not set */
+#define CONFIG_MEM_NORMAL
 /* end of Baremetal config */
 /* end of OpenAmp */
 /* CONFIG_USE_SDMMC_CMD is not set */
@@ -182,14 +185,8 @@
 /* CONFIG_CONSOLE_BAUD_OTHER is not set */
 #define CONFIG_CONSOLE_BAUD_OTHER_VAL 115200
 #define CONFIG_CONSOLE_BAUD 115200
-
-/* TFTP flash config */
-
-#define CONFIG_UBOOT_BOARD_IP "192.168.4.21"
-#define CONFIG_UBOOT_HOST_IP "192.168.4.51"
-#define CONFIG_UBOOT_GATEWAY_IP "192.168.4.1"
-#define CONFIG_UBOOT_ELF_BOOT_ADDR "0xf0000000"
-/* end of TFTP flash config */
+/* CONFIG_CONSOLE_UPLOAD_TFTP is not set */
+#define CONFIG_CONSOLE_UPLOAD_YMODEM
 /* end of PC Console Configuration */
 
 #endif

@@ -189,7 +189,6 @@ static void FPl011ReceiveDataHandler(FPl011 *uart_p)
     {
         (void)FPl011ReceiveBuffer(uart_p);
     }
-
     if ((u32)0 == uart_p->receive_buffer.remaining_bytes)
     {
         if (uart_p->handler)
@@ -207,7 +206,6 @@ static void FPl011ReceiveTimeoutHandler(FPl011 *uart_p)
     {
         (void)FPl011ReceiveBuffer(uart_p);
     }
-
     if ((u32)0 == uart_p->receive_buffer.remaining_bytes)
     {
         event = FPL011_EVENT_RECV_TOUT;

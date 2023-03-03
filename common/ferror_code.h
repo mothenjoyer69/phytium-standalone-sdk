@@ -59,6 +59,7 @@ typedef enum
 {
     ErrBspGeneral = 0,
     ErrBspClk,
+    ErrBspScmi,
     ErrBspRtc,
     ErrBspTimer,
     ErrBspUart,
@@ -84,7 +85,7 @@ typedef enum
     ErrBspPwm,
     ErrSema,
     ErrBspMEDIA,
-
+    ErrBspMhu,
 	
     ErrBspModMaxMask = 255
 } FtErrCodeBspMask;

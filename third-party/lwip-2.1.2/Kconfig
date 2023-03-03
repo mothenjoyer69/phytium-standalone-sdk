@@ -42,7 +42,7 @@ menu "LWIP Configuration"
 
         config MEM_ALIGNMENT
             int "alignment of the CPU"
-            range 16 1024
+            range 2 1024
             default 64
 
     endmenu

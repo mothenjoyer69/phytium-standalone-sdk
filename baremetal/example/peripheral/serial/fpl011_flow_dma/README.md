@@ -53,7 +53,6 @@ E2000Q对应的配置项是：
     8. make load_e2000s_aarch64  将预设64bit e2000s 下的配置加载至工程中
     9. make load_e2000s_aarch32  将预设32bit e2000s 下的配置加载至工程中
     10. make menuconfig   配置目录下的参数变量
-    11. make build_all    编译目录下的项目工程
 
 - 具体使用方法为：
     - 在当前目录下

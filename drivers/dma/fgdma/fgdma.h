@@ -41,27 +41,12 @@ extern "C"
 
 
 /************************** Constant Definitions *****************************/
-typedef enum
-{
-    FGDMA_CHAN0_INDEX = 0,
-    FGDMA_CHAN1_INDEX = 1,
-    FGDMA_CHAN2_INDEX = 2,
-    FGDMA_CHAN3_INDEX = 3,
-    FGDMA_CHAN4_INDEX = 4,
-    FGDMA_CHAN5_INDEX = 5,
-    FGDMA_CHAN6_INDEX = 6,
-    FGDMA_CHAN7_INDEX = 7,
-    FGDMA_CHAN8_INDEX = 8,
-    FGDMA_CHAN9_INDEX = 9,
-    FGDMA_CHAN10_INDEX = 10,
-    FGDMA_CHAN11_INDEX = 11,
-    FGDMA_CHAN12_INDEX = 12,
-    FGDMA_CHAN13_INDEX = 13,
-    FGDMA_CHAN14_INDEX = 14,
-    FGDMA_CHAN15_INDEX = 15,
 
-    FGDMA_NUM_OF_CHAN
-} FGdmaChanIndex; /* 16个独立通道, 0 ~ 15 */
+/* gdma capacity mask  */
+
+#define FGDMA_IRQ1_MASK BIT(0)   /* All Gdma channel share a single interrupt */
+#define FGDMA_IRQ2_MASK BIT(1)   /* Each gdma channel owns an independent interrupt */
+#define FGDMA_TRANS_NEED_RESET_MASK BIT(2) /* Gdma needs to be reset before transmission */
 
 typedef enum
 {
@@ -129,11 +114,12 @@ typedef struct _FGdmaChan FGdmaChan;
 typedef struct
 {
     u32 instance_id;               /* GDMA控制器ID */
-    u32 irq_num;                   /* GDMA控制器中断号 */
+    u32 irq_num[FGDMA_NUM_OF_CHAN];   /* GDMA控制器中断号 */
     u32 irq_prority;               /* GDMA控制器中断优先级 */
     volatile uintptr_t base_addr;  /* GDMA控制器基地址 */
     FGdmaOperPriority rd_qos;      /* 读操作优先级 */
     FGdmaOperPriority wr_qos;      /* 写操作优先级 */
+    u32 caps;                       /* driver capacity */
 } FGdmaConfig; /* GDMA控制器配置 */
 
 typedef struct
@@ -156,6 +142,8 @@ typedef struct
 
 FASSERT_STATIC(0x20U == sizeof(FGdmaBdlDesc));
 
+typedef u32 FGdmaChanIndex;
+
 typedef struct
 {
     FGdmaChanIndex      chan_id; /* DMA通道ID */
@@ -174,10 +162,11 @@ typedef struct
 
 typedef void (*FGdmaChanEvtHandler)(FGdmaChan *const chan, void *args);
 
+
 typedef struct _FGdmaChan
 {
     FGdmaChanConfig config;     /* DMA通道配置 */
-    FGdma *gdma;                /* DMA控制器实例 */
+    FGdma *gdma;                                              /* DMA控制器实例 */
     FGdmaChanEvtHandler evt_handlers[FGDMA_CHAN_NUM_OF_EVT];  /* DMA通道事件回调函数 */
     void *evt_handler_args[FGDMA_CHAN_NUM_OF_EVT];            /* DMA通道事件回调函数入参 */
 } FGdmaChan; /* GDMA通道实例 */
@@ -252,6 +241,7 @@ FError FGdmaStop(FGdma *const instance_p);
 
 /* GDMA中断处理函数 */
 void FGdmaIrqHandler(s32 vector, void *args);
+void FGdmaIrqHandlerPrivateChannel(s32 vector, void *args);
 
 /* 注册GDMA通道事件回调函数 */
 void FGdmaChanRegisterEvtHandler(FGdmaChan *const chan_p, FGdmaChanEvtType evt,

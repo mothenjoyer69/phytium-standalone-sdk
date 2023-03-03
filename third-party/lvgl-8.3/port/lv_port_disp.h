@@ -10,19 +10,19 @@
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  * See the Phytium Public License for more details.
  *
- *
  * FilePath: lv_port_disp.h
- * Date: 2022-09-05 17:38:05
- * LastEditTime: 2022-12-20  12:11:05
- * Description:  This file is for providing the interface of lvgl test
+ * Date: 2023-02-05 18:27:47
+ * LastEditTime: 2023-02-10 11:02:47
+ * Description:  This file is for providing the lvgl config
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------  -------- --------------------------------------
- *  1.0  Wangzq     2022/12/20  Modify the format and establish the version
+ *  1.0  Wangzq     2023/02/10  Modify the format and establish the version
  */
+
 /**
- * @file lv_port_disp_templ.h
+ * @file lv_port_disp.h
  *
  */
 
@@ -56,9 +56,7 @@ void disp_enable_update(void);
  */
 void disp_disable_update(void);
 
-/**********************
- *      MACROS
- **********************/
+
 
 #ifdef __cplusplus
 } /*extern "C"*/

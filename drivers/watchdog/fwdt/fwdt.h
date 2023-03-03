@@ -58,8 +58,10 @@ typedef struct
     u32 instance_id;/* wdt id */
     uintptr refresh_base_addr;/* wdt refresh base addr */
     uintptr control_base_addr;/* wdt control base addr */
-    u32 irq_num;    /* wdt ir num */
+    u32 irq_num;    /* wdt irq num */
     u32 irq_prority;/* wdt irq priority */
+    u32 irq_twice_num;    /* wdt twice irq num */
+    u32 irq_twice_prority;/* wdt twice irq priority */
     const char *instance_name;/* instance name */
 } FWdtConfig; /* wdt config */
 

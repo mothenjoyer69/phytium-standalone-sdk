@@ -25,6 +25,7 @@
 #include "fxmac_hw.h"
 #include "fxmac.h"
 #include "fassert.h"
+#include "ftypes.h"
 
 
 /**
@@ -743,4 +744,20 @@ FError FXmacPhyRead(FXmac *instance_p, u32 phy_address,
         status = (FError)(FT_SUCCESS);
     }
     return status;
+}
+
+boolean FXmacUsxLinkStatus(FXmac *instance_p)
+{
+    u32 reg = 0;
+    FASSERT(instance_p != NULL);
+
+    reg = FXMAC_READREG32(instance_p->config.base_address, FXMAC_GEM_USX_STATUS_OFFSET);
+    if (reg & FXMAC_GEM_USX_STATUS_BLOCK_LOCK)
+    {
+        return TRUE;
+    }
+    else
+    {
+        return FALSE;
+    }
 }

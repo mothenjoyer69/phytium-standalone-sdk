@@ -1,10 +1,8 @@
-
+LVGL_PATH ?= ${shell pwd}/lvgl-8.3
 THIRDP_CUR_DIR := $(STANDALONE_DIR)/third-party
 
-ifdef CONFIG_USE_LVGL
 	INC_DIR += $(THIRDP_CUR_DIR) \
 				$(THIRDP_CUR_DIR)/lvgl-8.3\
-				$(THIRDP_CUR_DIR)/lvgl-8.3/port \
                   $(THIRDP_CUR_DIR)/lvgl-8.3/src \
                   $(THIRDP_CUR_DIR)/lvgl-8.3/src/core \
                   $(THIRDP_CUR_DIR)/lvgl-8.3/src/draw \
@@ -79,9 +77,9 @@ ifdef CONFIG_USE_LVGL
                   $(THIRDP_CUR_DIR)/lvgl-8.3/src/widgets/win \
 				  $(THIRDP_CUR_DIR)/lvgl-8.3/demos/benchmark/assets\
                   $(THIRDP_CUR_DIR)/lvgl-8.3/demos/widgets/assets
+
 	
 	SRC_DIR += $(THIRDP_CUR_DIR)/lvgl-8.3 \
-				$(THIRDP_CUR_DIR)/lvgl-8.3/port \
 				$(THIRDP_CUR_DIR)/lvgl-8.3/src \
 				$(THIRDP_CUR_DIR)/lvgl-8.3/src/core \
 				$(THIRDP_CUR_DIR)/lvgl-8.3/src/draw \
@@ -152,7 +150,16 @@ ifdef CONFIG_USE_LVGL
 				$(THIRDP_CUR_DIR)/lvgl-8.3/src/widgets/textarea \
 				$(THIRDP_CUR_DIR)/lvgl-8.3/src/widgets/checkbox \
 				$(THIRDP_CUR_DIR)/lvgl-8.3/src/widgets/tileview \
-				 $(THIRDP_CUR_DIR)/lvgl-8.3/demos/benchmark/assets \
+				$(THIRDP_CUR_DIR)/lvgl-8.3/demos/benchmark/assets \
 				$(THIRDP_CUR_DIR)/lvgl-8.3/src/widgets/win \
-				  $(THIRDP_CUR_DIR)/lvgl-8.3/demos/widgets/assets
-endif
+				$(THIRDP_CUR_DIR)/lvgl-8.3/demos/widgets/assets
+
+				  
+
+ifdef CONFIG_USE_BAREMETAL
+
+INC_DIR += $(THIRDP_CUR_DIR)/lvgl-8.3/port 
+SRC_DIR += $(THIRDP_CUR_DIR)/lvgl-8.3/port 
+
+endif #CONFIG_USE_BAREMETAL
+

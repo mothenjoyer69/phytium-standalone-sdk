@@ -33,6 +33,7 @@
 #include "fpinctrl.h"
 #include "fqspi_flash.h"
 #include "fqspi.h"
+#include "sdkconfig.h"
 
 #define DAT_LENGTH  128
 
@@ -47,6 +48,10 @@ u32 FQspiInit(void)
 #if defined(CONFIG_TARGET_E2000)
     FIOPadSetQspiMux(qspi_id, FQSPI_CS_0);
     FIOPadSetQspiMux(qspi_id, FQSPI_CS_1);
+#endif
+
+#if defined(TARDIGRADE)
+    FIOPadSetQspiMux(qspi_id, FQSPI_CS_0);
 #endif
 
     FQspiDeInitialize(&qspi_ctrl);
@@ -181,6 +186,10 @@ u32 FQspiAutoTest(void)
     FIOPadSetQspiMux(qspi_id, FQSPI_CS_1);
 #endif
 
+#if defined(TARDIGRADE)
+    FIOPadSetQspiMux(qspi_id, FQSPI_CS_0);
+#endif
+
     FQspiDeInitialize(pctrl);
 
     FQspiConfig pconfig = *FQspiLookupConfig(qspi_id);
@@ -209,6 +218,8 @@ u32 FQspiAutoTest(void)
         printf("Qspi flash detect successed!\r\n");
     }
 
+    FQspiChannelSet(pctrl, FQSPI_CS_0);
+
     memset(write_buf, 0, sizeof(write_buf));
     for (u8 i = 0; i < sizeof(write_buf); i++)
     {
@@ -233,7 +244,7 @@ u32 FQspiAutoTest(void)
     {
         printf("Write success!\r\n");
     }
-
+    
     /* read norflash data */
     ret = FQspiFlashReadDataConfig(pctrl, read_cmd);
     if (FQSPI_SUCCESS != ret)
@@ -241,6 +252,7 @@ u32 FQspiAutoTest(void)
         printf("Failed to config read, test result 0x%x.\r\n", ret);
         return ret;
     }
+    
     memset(read_buf, 0, sizeof(read_buf));
     size_t read_len = FQspiFlashReadData(pctrl, WRITE_READ_ADDR, read_buf, sizeof(read_buf));
     if (read_len != sizeof(read_buf))

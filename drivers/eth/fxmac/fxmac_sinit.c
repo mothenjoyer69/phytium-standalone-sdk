@@ -32,7 +32,6 @@ const FXmacConfig *FXmacLookupConfig(u32 instance_id)
 {
     const FXmacConfig *cfg_ptr = NULL;
     u32 index;
-
     for (index = 0; index < (u32)FXMAC_NUM; index++)
     {
         if (fxmac_cfg_tbl[index].instance_id == instance_id)
