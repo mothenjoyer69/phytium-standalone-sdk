@@ -17,7 +17,6 @@
 #define CONFIG_USE_MMU
 /* CONFIG_USE_SYS_TICK is not set */
 /* CONFIG_MMU_DEBUG_PRINTS is not set */
-/* CONFIG_BOOT_WITH_FLUSH_CACHE is not set */
 /* end of Arch Configuration */
 
 /* Board Configuration */
@@ -39,12 +38,7 @@
 /* CONFIG_USE_QSPI is not set */
 #define CONFIG_USE_GIC
 #define CONFIG_ENABLE_GICV3
-#define CONFIG_USE_SERIAL
-
-/* Usart Configuration */
-
-#define CONFIG_ENABLE_Pl011_UART
-/* end of Usart Configuration */
+/* CONFIG_USE_SERIAL is not set */
 /* CONFIG_USE_GPIO is not set */
 /* CONFIG_USE_ETH is not set */
 /* CONFIG_USE_CAN is not set */
@@ -122,15 +116,7 @@
 /* Third-Party Configuration */
 
 /* CONFIG_USE_LWIP is not set */
-#define CONFIG_USE_LETTER_SHELL
-
-/* Letter Shell Configuration */
-
-#define CONFIG_LS_PL011_UART
-#define CONFIG_DEFAULT_LETTER_SHELL_USE_UART1
-/* CONFIG_DEFAULT_LETTER_SHELL_USE_UART0 is not set */
-/* CONFIG_DEFAULT_LETTER_SHELL_USE_UART2 is not set */
-/* end of Letter Shell Configuration */
+/* CONFIG_USE_LETTER_SHELL is not set */
 /* CONFIG_USE_AMP is not set */
 /* CONFIG_USE_SDMMC_CMD is not set */
 /* CONFIG_USE_YMODEM is not set */
@@ -157,8 +143,6 @@
 #define CONFIG_CONSOLE_BAUD 115200
 /* CONFIG_CONSOLE_UPLOAD_TFTP is not set */
 #define CONFIG_CONSOLE_UPLOAD_YMODEM
-#define CONFIG_CONSOLE_UPLOAD_DIR "/mnt/d/tftboot"
-#define CONFIG_CONSOLE_UPLOAD_IMAGE_NAME "baremetal"
 /* end of PC Console Configuration */
 
 #endif

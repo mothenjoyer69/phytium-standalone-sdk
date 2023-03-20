@@ -109,6 +109,7 @@
 /* end of Cross-Compiler Setting */
 #define CONFIG_OUTPUT_BINARY
 /* end of Compiler Options */
+/* CONFIG_AUTO_GENERATE_MK_DEP is not set */
 /* end of Building Option */
 
 /* Library Configuration */
@@ -154,6 +155,8 @@
 #define CONFIG_CONSOLE_BAUD 115200
 /* CONFIG_CONSOLE_UPLOAD_TFTP is not set */
 #define CONFIG_CONSOLE_UPLOAD_YMODEM
+#define CONFIG_CONSOLE_UPLOAD_DIR "/mnt/d/tftboot"
+#define CONFIG_CONSOLE_UPLOAD_IMAGE_NAME "baremetal"
 /* end of PC Console Configuration */
 
 #endif

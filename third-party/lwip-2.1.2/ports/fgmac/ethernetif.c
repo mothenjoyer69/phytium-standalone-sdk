@@ -91,9 +91,7 @@ static err_t low_level_output(struct netif *netif, struct pbuf *p)
     FASSERT(gmac_netif_p != NULL);
 
     instance_p = (FGmacLwipPort *)(gmac_netif_p->state) ;
-    #if !NO_SYS
-    portENTER_CRITICAL();
-    #endif
+
 #if ETH_PAD_SIZE
     pbuf_header(p, -ETH_PAD_SIZE); /* drop the padding word */
 #endif
@@ -103,9 +101,7 @@ static err_t low_level_output(struct netif *netif, struct pbuf *p)
 #if ETH_PAD_SIZE
     pbuf_header(p, ETH_PAD_SIZE); /* reclaim the padding word */
 #endif
-    #if !NO_SYS
-    portEXIT_CRITICAL();
-    #endif
+   
     if (ret != FT_SUCCESS)
     {
         return ERR_MEM; 
@@ -134,65 +130,49 @@ static void ethernetif_input(struct netif *netif)
     struct eth_hdr *ethhdr;
     struct pbuf *p;
   
-
-#if !NO_SYS
-    SYS_ARCH_DECL_PROTECT(lev);
-    while (1)
-#endif
+    /* move received packet into a new pbuf */
+    p = low_level_input(netif);
+    /* no packet could be read, silently ignore this */
+    if (p == NULL)
     {
-        /* move received packet into a new pbuf */
-        #if !NO_SYS
-        SYS_ARCH_PROTECT(lev);
-        #endif
+        return;
+    }
 
-        p = low_level_input(netif);
-
-        #if !NO_SYS
-        SYS_ARCH_UNPROTECT(lev);
-        #endif
-
-        /* no packet could be read, silently ignore this */
-        if (p == NULL)
+    /* points to packet payload, which starts with an Ethernet header */
+    ethhdr = p->payload;
+#if LINK_STATS
+    lwip_stats.link.recv++;
+#endif /* LINK_STATS */
+    switch (htons(ethhdr->type))
         {
-            return;
-        }
+        /* IP or ARP packet? */
+            case ETHTYPE_IP:
+            case ETHTYPE_ARP:
+        #if LWIP_IPV6
+            /*IPv6 Packet?*/
+            case ETHTYPE_IPV6:
+        #endif
+        #if PPPOE_SUPPORT
+                /* PPPoE packet? */
+            case ETHTYPE_PPPOEDISC:
+            case ETHTYPE_PPPOE:
+        #endif /* PPPOE_SUPPORT */
 
-        /* points to packet payload, which starts with an Ethernet header */
-        ethhdr = p->payload;
-    #if LINK_STATS
-
-        lwip_stats.link.recv++;
-    #endif /* LINK_STATS */
-        switch (htons(ethhdr->type))
-            {
-            /* IP or ARP packet? */
-                case ETHTYPE_IP:
-                case ETHTYPE_ARP:
-            #if LWIP_IPV6
-                /*IPv6 Packet?*/
-                case ETHTYPE_IPV6:
-            #endif
-            #if PPPOE_SUPPORT
-                    /* PPPoE packet? */
-                case ETHTYPE_PPPOEDISC:
-                case ETHTYPE_PPPOE:
-            #endif /* PPPOE_SUPPORT */
-
-                    /* full packet send to tcpip_thread to process */
-                    if (netif->input(p, netif) != ERR_OK)  
-                    {
-                        LWIP_DEBUGF(NETIF_DEBUG, ("ethernetif_input: IP input error\r\n"));
-                        pbuf_free(p);
-                        p = NULL;
-                    }
-                    break;
-
-                default:
+                /* full packet send to tcpip_thread to process */
+                if (netif->input(p, netif) != ERR_OK)  
+                {
+                    LWIP_DEBUGF(NETIF_DEBUG, ("ethernetif_input: IP input error\r\n"));
                     pbuf_free(p);
                     p = NULL;
-                    break;
-            }
-    }
+                }
+                break;
+
+            default:
+                pbuf_free(p);
+                p = NULL;
+                break;
+        }
+    
     
     return;
 }

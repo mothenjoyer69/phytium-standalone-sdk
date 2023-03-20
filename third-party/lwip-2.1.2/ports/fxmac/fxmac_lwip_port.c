@@ -31,7 +31,6 @@
 #include "eth_ieee_reg.h"
 #include "fcpu_info.h"
 #include "sys_arch.h"
-#if NO_SYS
 
 #ifdef __aarch64__
 #include "faarch64.h"
@@ -53,9 +52,7 @@
 
 static void FXmacInitOnError(FXmacLwipPort *instance_p);
 static void FXmacSetupIsr(FXmacLwipPort *instance_p);
-#if !NO_SYS
-extern void sys_sem_signal(sys_sem_t *sem);
-#endif
+
 static FXmacLwipPort fxmac_lwip_port_instace[FXMAC_NUM] =
     {
         [FXMAC0_ID] = {
@@ -478,9 +475,7 @@ void FXmacRecvHandler(void *arg)
         /* free up the BD's */
         FXmacBdRingFree(rxring, bd_processed, rxbdset);
         SetupRxBds(instance_p, rxring);
-#if !NO_SYS
-        sys_sem_signal(&xmac_netif_p->sem_rx_data_available);
-#endif
+
     }
 
     return;
@@ -693,7 +688,7 @@ static void FreeTxRxPbufs(FXmacLwipPort *instance_p)
         /* return one packet from receive q */
         p = (struct pbuf *)FXmacPqDequeue(&instance_p->recv_q);
         pbuf_free(p);
-        FXMAC_LWIP_PORT_XMAC_PRINT_E("delete queue %p", p);
+        FXMAC_LWIP_PORT_XMAC_PRINT_W("delete queue %p", p);
         rx_queue_len--;
     }
 
@@ -1395,4 +1390,3 @@ void FXmacLwipPortStart(FXmacLwipPort *instance_p)
     FXmacStart(&instance_p->instance);
 }
 
-#endif

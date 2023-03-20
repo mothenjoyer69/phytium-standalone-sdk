@@ -27,7 +27,6 @@
 #include "fdebug.h"
 #include "fsata.h"
 #include "fsata_hw.h"
-#include "finterrupt.h"
 
 /************************** Constant Definitions *****************************/
 

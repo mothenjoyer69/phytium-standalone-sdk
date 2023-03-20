@@ -364,9 +364,11 @@ void LwipPortStop(struct netif *netif)
 	struct LwipPort *emac;
 	FASSERT(netif != NULL);
 	emac = (struct LwipPort *)netif->state;
+	
 #if (LWIP_DHCP==1)
 	printf("dhcp_stop\n");
 	dhcp_stop(netif);
+	dhcp_cleanup(netif);
 #endif
 	if (emac->ops.eth_deinit)
 	{
@@ -380,8 +382,6 @@ void LwipPortStop(struct netif *netif)
 	}
 	printf("netif_remove\n");
 	netif_remove(netif);
-	printf("mem_free\n");
-	mem_free(emac);
 #if !NO_SYS
 	/* delete rx thread */
 	sys_thread_delete(emac->rx_thread_handle);
@@ -389,8 +389,8 @@ void LwipPortStop(struct netif *netif)
 	sys_thread_delete(emac->detect_thread_handle);
 	sys_sem_free(&emac->sem_rx_data_available);
 #endif
-
-
+	printf("mem_free\n");
+	mem_free(emac);
 }
 
 #if !NO_SYS

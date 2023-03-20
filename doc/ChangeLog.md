@@ -1,10 +1,54 @@
+# Phytium Standalone SDK 2023-3-13 ChangeLog
+
+Change Log since 2023-03-3
+
+## third-party
+
+- delete redundant code about NO_SYS macro definition
+- modify kconfig ：delete config_LWIP_PORT_DEBUG_EN and add config_LWIP_USE_MEM__HEAP_DEBUG, which can manage parameters in memory debug mode
+- modify LwipPortStop function : add dhcp_cleanup api and free emac after sys_thread_delete
+
+# Phytium Standalone SDK 2023-3-10 ChangeLog
+
+Change Log since 2023-03-10
+
+- add qspi example
+# Phytium Standalone SDK 2023-3-2 ChangeLog
+
+Change Log since 2023-03-01
+
+- modify for drvier and arch de-couple
+
+## aarch && common
+
+- move felf, finterrupt and fsleep from common to arch, which are arch related
+- move fkernel, fswap from arch to common, which are not arch related
+- fix issue that f_printk have different reture type in implmentation and declaration, which is considered a warning for compiler
+
+## make
+
+- add drviver.mk, board.mk, arch.mk and lib.mk, to seprate src and inc to groups
+- remove un-used packsource.mk
+- support compiling with makefile depends
+- support compiling drviver only without arch support
+
+## drivers
+
+- remove un-used reference to finterrupt.h
+- add port folder to implment stub function of arch
+
+## tools
+
+- add tool export-sdk, demo the usage in export rt-thread bsp
+- remove un-used export_rtt_bsp.py
+
 # Phytium Standalone SDK 2023-3-2 ChangeLog
 
 Change Log since 2023-03-01
 
 ## baremetal
 
-- add multi-display test example 
+- add multi-display test example
 
 ## driver
 
@@ -13,6 +57,18 @@ Change Log since 2023-03-01
 ## third-party
 
 - change the lvgl/port config and adapt to the multi-display config
+
+# Phytium Standalone SDK 2023-03-01 ChangeLog
+
+Change Log since 2023-03-01
+
+## example
+
+- add can example,  modify adc example
+
+## driver
+
+- modify can driver
 
 # Phytium Standalone SDK 2023-3-1 ChangeLog
 

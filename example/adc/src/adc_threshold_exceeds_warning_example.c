@@ -37,17 +37,13 @@
 #include "ftypes.h"
 #include "strto.h"
 #include "adc_common.h"
+#include "adc_threshold_exceeds_warning_example.h"
 
 #include "sdkconfig.h"
 #ifndef SDK_CONFIG_H__
     #warning "Please include sdkconfig.h"
 #endif
 
-#ifdef CONFIG_USE_LETTER_SHELL
-#include "shell.h"
-#endif
-
-#include "adc_threshold_exceeds_warning_example.h"
 /************************** Constant Definitions *****************************/
 #define TEST_CHANNEL0  0
 #define TEST_CHANNEL1  1
@@ -133,7 +129,7 @@ static void FAdcIrqAllDisable(FAdcCtrl *instance_p)
 }
 
 /* function of adc threshold exceeds warning example */
-static int FAdcThExceedsWarnExample(u32 adc_id)
+int FAdcThExceedsWarnExample(u32 adc_id)
 {
     /* Exit with message if adc_id is un-usable in target board */
     if (! adc_id < FADC_NUM)
@@ -171,7 +167,7 @@ static int FAdcThExceedsWarnExample(u32 adc_id)
     /* adc channel threshold config */
     FAdcThresholdConfig threshold_config;
     memset(&threshold_config, 0, sizeof(threshold_config));
-    threshold_config.high_threshold = 200;
+    threshold_config.high_threshold = 1000;
     threshold_config.low_threshold = 100;
     for (int channel_cfg = 0; channel_cfg < FADC_CHANNEL_NUM - 6 ; channel_cfg ++)
     {
@@ -219,64 +215,17 @@ static int FAdcThExceedsWarnExample(u32 adc_id)
     FAdcConvertStop(&adc_ctrl);
     /* deinit adc */
     FAdcDeInitialize(&adc_ctrl);
-
-    return 0;
-}
-
-/* usage info function for adc threshold exceeds warning example */
-static void FAdcThExceedsWarnExampleUsage(void)
-{
-    printf("Usage:\r\n");
-    printf("adc_th_test [adc_id]\r\n");
-    printf("-- run adc threshold exceeds warning example controller [id]\r\n");
-}
-
-/* entry function for adc threshold exceeds warning example */
-int FAdcThExceedsWarnExampleEntry(int argc, char *argv[])
-{
-    int ret = 0;
-
-    /* check input args of example, exit if invaild */
-    if (argc < 2)
-    {
-        FAdcThExceedsWarnExampleUsage();
-        return -1;
-    }
     
-    /* parser example input args */
-    u32 adc_id = (u32)simple_strtoul(argv[1], NULL, 10);
-
-    /* run example */
-    ret = FAdcThExceedsWarnExample(adc_id);
-
     /* print message on example run result */
-    if (0 == ret)
+    if (ret == FT_SUCCESS)
     {
         printf("%s@%d: adc threshold exceeds warning example test success !!! \r\n", __func__, __LINE__);
     }
     else
     {
         printf("%s@%d: adc threshold exceeds warning example test failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        return FADC_ERR_CMD_FAILED;
     }
 
     return ret;
 }
-
-#ifdef CONFIG_USE_LETTER_SHELL
-
-/* exit message of adc threshold exceeds warning example */
-SHELL_EXPORT_EXIT_MSG(adc_th_test) =
-{
-    {-1, "cmd input arg invalid"},
-    {FADC_SUCCESS, "success"},
-    {FADC_ERR_INVAL_PARM, "invalid parameter"},
-    {FADC_ERR_NOT_READY, "adc not ready"},
-    {FADC_ERR_TIMEOUT, "adc operations wait timeout"},
-    {FADC_ERR_CMD_FAILED, "adc operations fail"}
-
-};
-
-/* register command for adc threshold exceeds warning example */
-SHELL_EXPORT_CMD_MSG(SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN), adc_th_test, FAdcThExceedsWarnExampleEntry , adc intr example);
-
-#endif

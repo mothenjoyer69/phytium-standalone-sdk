@@ -53,19 +53,10 @@ int main()
     /* if shell command is enabled, register example entry as shell command */
     LSUserShellLoop();    
 #else
-    /* if shell command is not enabled, run example one by one */
-    {
-        int argc = 2;
-        char *argv[] = {"adc_intr_read", "0"};
-        FAdcIntrReadExampleEntry(argc, argv);
-    }
-    {
-        int argc = 2;
-        char *argv[] = {"adc_th_test", "0"};
-        FAdcThExceedsWarnExampleEntry(argc, argv);
-    }
-
-
+    /*run the adc intr mode get vol example*/
+    FAdcIntrReadExample(0);
+    /*run the adc threshold exceeds warning example*/
+    FAdcThExceedsWarnExample(0);
 #endif
     return 0;
 }

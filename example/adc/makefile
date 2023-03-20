@@ -6,8 +6,5 @@ export USR_SRC_DIR  ?= . \
 export USR_INC_DIR  ?= . \
 					   ./inc
 
-# 设置启动镜像名
-USER_BOOT_IMAGE      ?= baremetal
-
 # 指定编译项目使用的makefile
 include $(STANDALONE_SDK_ROOT)/make/build_baremetal.mk

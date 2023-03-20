@@ -26,7 +26,7 @@
 #define  ADC_THRESHOLD_EXCEEDS_WARNING_EXAMPLE_H
 
 /***************************** Include Files *********************************/
-
+#include "ftypes.h"
 #ifdef __cplusplus
 extern "C"
 {
@@ -42,7 +42,7 @@ extern "C"
 
 /************************** Function Prototypes ******************************/
 /* entry function for adc threshold exceeds warning example */
-int FAdcThExceedsWarnExampleEntry(int argc, char *argv[]);
+int FAdcThExceedsWarnExample(u32 adc_id);
 
 #ifdef __cplusplus
 }

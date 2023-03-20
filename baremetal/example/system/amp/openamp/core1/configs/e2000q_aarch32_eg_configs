@@ -34,7 +34,6 @@ CONFIG_USE_CACHE=y
 CONFIG_USE_MMU=y
 # CONFIG_USE_SYS_TICK is not set
 # CONFIG_USE_AARCH64_L1_TO_AARCH32 is not set
-# CONFIG_BOOT_WITH_FLUSH_CACHE is not set
 # end of Arch Configuration
 
 #
@@ -139,6 +138,8 @@ CONFIG_GCC_OPTIMIZE_LEVEL=0
 
 # CONFIG_OUTPUT_BINARY is not set
 # end of Compiler Options
+
+# CONFIG_AUTO_GENERATE_MK_DEP is not set
 # end of Building Option
 
 #
@@ -203,4 +204,6 @@ CONFIG_CONSOLE_BAUD_OTHER_VAL=115200
 CONFIG_CONSOLE_BAUD=115200
 # CONFIG_CONSOLE_UPLOAD_TFTP is not set
 CONFIG_CONSOLE_UPLOAD_YMODEM=y
+CONFIG_CONSOLE_UPLOAD_DIR="/mnt/d/tftboot"
+CONFIG_CONSOLE_UPLOAD_IMAGE_NAME="baremetal"
 # end of PC Console Configuration

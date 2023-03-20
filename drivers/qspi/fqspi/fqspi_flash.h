@@ -107,8 +107,8 @@ extern "C"
 #define FQSPI_BUSY_TIMEOUT_US           1000000
 #define FQSPI_NOR_FLASH_STATE_BUSY      BIT(0)
 
-#define FQSPI_FLASH_WP_ENABLE 0x7c      /* Write status register 2 */
-#define FQSPI_FLASH_WP_DISABLE 0x00     /* Write status register 2 */
+#define FQSPI_FLASH_WP_ENABLE 0x7c      
+#define FQSPI_FLASH_WP_DISABLE 0x00     
 /* Read some flash information */
 FError FQspiFlashSpecialInstruction(FQspiCtrl *pctrl, u8 cmd, u8 *buf, size_t len);
 

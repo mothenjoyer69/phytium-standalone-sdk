@@ -114,7 +114,6 @@ static void ethernetif_deinit(struct netif *netif)
 
     FXmacLwipPort *instance_p = (FXmacLwipPort *)(lwip_port->state);
 
-    FXmacStop(&instance_p->instance);
     FXmacLwipPortStop(instance_p);
 }
 
@@ -136,9 +135,7 @@ static err_t low_level_output(struct netif *netif, struct pbuf *p)
     FASSERT(lwip_port != NULL);
 
     instance_p = (FXmacLwipPort *)(lwip_port->state) ;
-#if !NO_SYS
-    portENTER_CRITICAL();
-#endif
+
 #if ETH_PAD_SIZE
     pbuf_header(p, -ETH_PAD_SIZE); /* drop the padding word */
 #endif
@@ -148,9 +145,7 @@ static err_t low_level_output(struct netif *netif, struct pbuf *p)
 #if ETH_PAD_SIZE
     pbuf_header(p, ETH_PAD_SIZE); /* reclaim the padding word */
 #endif
-#if !NO_SYS
-    portEXIT_CRITICAL();
-#endif
+
     if (ret != FT_SUCCESS)
     {
         return ERR_MEM; 
@@ -197,30 +192,25 @@ static void ethernetif_input(struct netif *netif)
     struct pbuf *p;
     SYS_ARCH_DECL_PROTECT(lev);
 
-#if !NO_SYS
-    while (1)
-#endif
+    /* move received packet into a new pbuf */
+    SYS_ARCH_PROTECT(lev);
+    p = low_level_input(netif);
+    SYS_ARCH_UNPROTECT(lev);
+
+    /* no packet could be read, silently ignore this */
+    if (p == NULL)
     {
-        /* move received packet into a new pbuf */
-        SYS_ARCH_PROTECT(lev);
-        p = low_level_input(netif);
-        SYS_ARCH_UNPROTECT(lev);
+        return;
+    }
 
-        /* no packet could be read, silently ignore this */
-        if (p == NULL)
-        {
-            return;
-        }
-
-        /* points to packet payload, which starts with an Ethernet header */
-        ethhdr = p->payload;
-
+    /* points to packet payload, which starts with an Ethernet header */
+    ethhdr = p->payload;
 #if LINK_STATS
-        lwip_stats.link.recv++;
-    #endif /* LINK_STATS */
-        switch (htons(ethhdr->type))
-        {
-        /* IP or ARP packet? */
+    lwip_stats.link.recv++;
+#endif /* LINK_STATS */
+    switch (htons(ethhdr->type))
+    {
+    /* IP or ARP packet? */
         case ETHTYPE_IP:
         case ETHTYPE_ARP:
     #if LWIP_IPV6
@@ -233,7 +223,7 @@ static void ethernetif_input(struct netif *netif)
         case ETHTYPE_PPPOE:
     #endif /* PPPOE_SUPPORT */
 
-            /* full packet send to tcpip_thread to process */
+        /* full packet send to tcpip_thread to process */
             if (netif->input(p, netif) != ERR_OK)
             {
                 LWIP_DEBUGF(NETIF_DEBUG, ("ethernetif_input: IP input error\r\n"));
@@ -246,8 +236,8 @@ static void ethernetif_input(struct netif *netif)
             pbuf_free(p);
             p = NULL;
             break;
-        }
     }
+    
     
     return;
 }

@@ -92,29 +92,39 @@ extern "C" {
 
 #define  MEMP_MEM_MALLOC 1
 
-
 /* MEM_SIZE: the size of the heap memory. If the application will send
 a lot of data that needs to be copied, this should be set high. */
 
-#ifndef CONFIG_LWIP_PORT_DEBUG_EN
 #define MEM_SIZE (CONFIG_MEM_SIZE * 1024 * 1024)   /* mem heap size */
-#endif
-
-#ifdef CONFIG_LWIP_PORT_DEBUG_EN
-#define MEM_SIZE (500*1024)
-#define MEM_OVERFLOW_CHECK 1
-#endif
 
 #else
    
 #endif
 
+#if defined(CONFIG_LWIP_USE_MEM_HEAP_DEBUG) 
+
+#define MEMP_MEM_MALLOC    1
+#define MEM_SIZE   (CONFIG_MEM_DEBUG_SIZE * 1024)   /* mem debug mode heap size */
 /**
- * MEM_ALIGNMENT: should be set to the alignment of the CPU
- *    4 byte alignment -> #define MEM_ALIGNMENT 4
- *    2 byte alignment -> #define MEM_ALIGNMENT 2
+ * MEM_SANITY_CHECK==1: run a sanity check after each mem_free() to make
+ * sure that the linked list of heap elements is not corrupted.
  */
-#define MEM_ALIGNMENT                  CONFIG_MEM_ALIGNMENT
+#ifdef CONFIG_MEM_SANITY_CHECK_EN 
+   #define MEM_SANITY_CHECK      1
+#else
+   #define MEM_SANITY_CHECK      0
+#endif
+/**
+ * MEM_OVERFLOW_CHECK: mem overflow protection reserves a configurable
+ * amount of bytes before and after each heap allocation chunk and fills
+ * it with a prominent default value.
+ *    MEM_OVERFLOW_CHECK == 0 no checking
+ *    MEM_OVERFLOW_CHECK == 1 checks each element when it is freed
+ *    MEM_OVERFLOW_CHECK >= 2 checks all heap elements every time
+ *      mem_malloc() or mem_free() is called (useful but slow!)
+ */
+#define MEM_OVERFLOW_CHECK              CONFIG_MEM_OVERFLOW_CHECK /*  */
+#endif
 
 
 /* Internal Memory Pool Sizes */
@@ -141,6 +151,13 @@ a lot of data that needs to be copied, this should be set high. */
 #else
 #endif
 
+
+/**
+ * MEM_ALIGNMENT: should be set to the alignment of the CPU
+ *    4 byte alignment -> #define MEM_ALIGNMENT 4
+ *    2 byte alignment -> #define MEM_ALIGNMENT 2
+ */
+#define MEM_ALIGNMENT                  CONFIG_MEM_ALIGNMENT
 
 /*
    ------------------------------------
@@ -1402,9 +1419,6 @@ static inline uint32_t timeout_from_offered(uint32_t lease, uint32_t min)
  * TCP_OOSEQ_DEBUG: Enable debugging in tcpin.c for OOSEQ.
  */
 #define TCP_OOSEQ_DEBUG                 LWIP_DBG_OFF
-
-#define MEM_SANITY_CHECK                1
-#define MEM_OVERFLOW_CHECK              1
 
 #define MEM_DEBUG                      LWIP_DBG_ON
 

@@ -24,13 +24,13 @@
 
 /* Arch Configuration */
 
-/* CONFIG_TARGET_ARMV8_AARCH32 is not set */
-#define CONFIG_TARGET_ARMV8_AARCH64
+#define CONFIG_TARGET_ARMV8_AARCH32
+/* CONFIG_TARGET_ARMV8_AARCH64 is not set */
 #define CONFIG_USE_CACHE
 #define CONFIG_USE_MMU
 /* CONFIG_USE_SYS_TICK is not set */
-/* CONFIG_MMU_DEBUG_PRINTS is not set */
-/* CONFIG_BOOT_WITH_FLUSH_CACHE is not set */
+#define CONFIG_USE_AARCH64_L1_TO_AARCH32
+#define CONFIG_BOOT_WITH_FLUSH_CACHE
 /* end of Arch Configuration */
 
 /* Board Configuration */
@@ -97,8 +97,8 @@
 
 /* Linker Options */
 
-/* CONFIG_AARCH32_RAM_LD is not set */
-#define CONFIG_AARCH64_RAM_LD
+#define CONFIG_AARCH32_RAM_LD
+/* CONFIG_AARCH64_RAM_LD is not set */
 /* CONFIG_USER_DEFINED_LD is not set */
 #define CONFIG_LINK_SCRIPT_ROM
 #define CONFIG_ROM_START_UP_ADDR 0xb0100000
@@ -107,8 +107,12 @@
 #define CONFIG_RAM_START_UP_ADDR 0xb0300000
 #define CONFIG_RAM_SIZE_MB 64
 #define CONFIG_HEAP_SIZE 1
-#define CONFIG_STACK_SIZE 0x400
-#define CONFIG_FPU_STACK_SIZE 0x1000
+#define CONFIG_SVC_STACK_SIZE 0x1000
+#define CONFIG_SYS_STACK_SIZE 0x1000
+#define CONFIG_IRQ_STACK_SIZE 0x1000
+#define CONFIG_ABORT_STACK_SIZE 0x1000
+#define CONFIG_FIQ_STACK_SIZE 0x1000
+#define CONFIG_UNDEF_STACK_SIZE 0x1000
 /* end of Linker Options */
 
 /* Compiler Options */
@@ -121,6 +125,7 @@
 /* end of Cross-Compiler Setting */
 /* CONFIG_OUTPUT_BINARY is not set */
 /* end of Compiler Options */
+/* CONFIG_AUTO_GENERATE_MK_DEP is not set */
 /* end of Building Option */
 
 /* Library Configuration */
@@ -187,6 +192,8 @@
 #define CONFIG_CONSOLE_BAUD 115200
 /* CONFIG_CONSOLE_UPLOAD_TFTP is not set */
 #define CONFIG_CONSOLE_UPLOAD_YMODEM
+#define CONFIG_CONSOLE_UPLOAD_DIR "/mnt/d/tftboot"
+#define CONFIG_CONSOLE_UPLOAD_IMAGE_NAME "baremetal"
 /* end of PC Console Configuration */
 
 #endif

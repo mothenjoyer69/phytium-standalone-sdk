@@ -33,3 +33,9 @@ config OUTPUT_BINARY
             Build binary files *.bin as Outputs
 
 endmenu
+
+config AUTO_GENERATE_MK_DEP
+    bool "Automatic generate makefile depends"
+        default n
+        help
+            Automaticly Generate *.d as makefile depends

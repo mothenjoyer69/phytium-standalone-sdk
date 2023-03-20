@@ -252,7 +252,7 @@ config USE_SCMI_MHU
         Include scmi_mhu drivers
     
     if USE_SCMI_MHU
-        source "$(STANDALONE_DIR)/drivers/scmi/Kconfig"
+        source "$STANDALONE_DIR/drivers/scmi/Kconfig"
     endif
 
 endmenu

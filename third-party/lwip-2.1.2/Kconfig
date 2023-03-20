@@ -24,9 +24,12 @@ menu "LWIP Configuration"
                 bool "use mem pool"
             config LWIP_USE_MEM_HEAP
                 bool "the size of the heap memory"
+            config LWIP_USE_MEM_HEAP_DEBUG
+                bool "lwip port debug mode enabled"
+ 
         endchoice
         
-        if LWIP_USE_MEM_HEAP
+        if LWIP_USE_MEM_HEAP 
             config MEM_SIZE
                 int "Memory pool Size (MB)"
                 range 1 16
@@ -39,11 +42,30 @@ menu "LWIP Configuration"
                 range 16 1024
                 default 64
         endif
+        
+        if LWIP_USE_MEM_HEAP_DEBUG
+            menu "mem debug mode"
+            config MEM_DEBUG_SIZE
+                int "Memory pool Size—Debug mode(KB)"
+                range 100 1000
+                default 300
+            config MEM_SANITY_CHECK_EN
+                bool "MEM_SANITY_CHECK enabled"
+                default n
+            config MEM_OVERFLOW_CHECK
+                int "MEM_OVERFLOW_CHECK value"
+                default 0
+            endmenu
+        endif       
+
 
         config MEM_ALIGNMENT
             int "alignment of the CPU"
             range 2 1024
             default 64
+
+                    
+        
 
     endmenu
 #  Pbuf options

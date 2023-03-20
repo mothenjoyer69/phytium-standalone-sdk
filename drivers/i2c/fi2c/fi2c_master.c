@@ -30,7 +30,6 @@
 #include "fdebug.h"
 #include "fi2c_hw.h"
 #include "fi2c.h"
-#include "finterrupt.h"
 /************************** Constant Definitions *****************************/
 
 /**************************** Type Definitions *******************************/

@@ -26,7 +26,7 @@
 #define  ADC_INTR_GET_VOLTAGE_EXAMPLE_H
 
 /***************************** Include Files *********************************/
-
+#include "ftypes.h"
 #ifdef __cplusplus
 extern "C"
 {
@@ -42,7 +42,7 @@ extern "C"
 
 /************************** Function Prototypes ******************************/
 /* entry function for adc intr get vol example */
-int FAdcIntrReadExampleEntry(int argc, char *argv[]);
+int FAdcIntrReadExample(u32 adc_id);
 
 #ifdef __cplusplus
 }

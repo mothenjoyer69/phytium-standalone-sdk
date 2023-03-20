@@ -124,6 +124,7 @@
 /* end of Cross-Compiler Setting */
 #define CONFIG_OUTPUT_BINARY
 /* end of Compiler Options */
+/* CONFIG_AUTO_GENERATE_MK_DEP is not set */
 /* end of Building Option */
 
 /* Library Configuration */
@@ -141,7 +142,6 @@
 
 #define CONFIG_LWIP_FXMAC
 /* CONFIG_LWIP_FGMAC is not set */
-/* CONFIG_LWIP_PORT_DEBUG_EN is not set */
 /* end of LWIP Port Configuration */
 #define CONFIG_LWIP_NO_SYS
 #define CONFIG_LWIP_LOCAL_HOSTNAME "phytium"
@@ -150,6 +150,7 @@
 
 /* CONFIG_LWIP_USE_MEM_POOL is not set */
 #define CONFIG_LWIP_USE_MEM_HEAP
+/* CONFIG_LWIP_USE_MEM_HEAP_DEBUG is not set */
 #define CONFIG_MEM_SIZE 1
 #define CONFIG_MEM_ALIGNMENT 64
 /* end of Memory configuration */
@@ -323,6 +324,8 @@
 #define CONFIG_CONSOLE_BAUD 115200
 /* CONFIG_CONSOLE_UPLOAD_TFTP is not set */
 #define CONFIG_CONSOLE_UPLOAD_YMODEM
+#define CONFIG_CONSOLE_UPLOAD_DIR "/mnt/d/tftboot"
+#define CONFIG_CONSOLE_UPLOAD_IMAGE_NAME "baremetal"
 /* end of PC Console Configuration */
 
 #endif

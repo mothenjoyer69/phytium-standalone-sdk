@@ -190,15 +190,6 @@ static int FGmacSetupIsr(FGmac *gmac_p)
     u32 irq_num = config_p->irq_num;
     u32 cpu_id;
     u32 irq_priority = IRQ_PRIORITY_VALUE_12 ;
-    #if !NO_SYS
-    
-
-    if(irq_priority < (configMAX_API_CALL_INTERRUPT_PRIORITY))
-    {
-        FGMAC_LWIP_PORT_GMAC_DEBUG_E("gmac irq priority is not applicable, you need set value below configMAX_API_CALL_INTERRUPT_PRIORITY!!!");
-        FASSERT(0);
-    }
-    #endif
 
     /* gic initialize */
     GetCpuId(&cpu_id);

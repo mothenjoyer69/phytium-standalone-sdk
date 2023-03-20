@@ -670,6 +670,7 @@ u32 FCanAutoTest(void)
         intr_event.handler = FCanRxIrqCallback;
         intr_event.param = (void *)instance_p;
         FCanRegisterInterruptHandler(instance_p, &intr_event);
+        FCanInterruptEnable(instance_p, intr_event.type);
 
         intr_event.type = FCAN_INTR_EVENT_ERROR;
         intr_event.handler = FCanErrorCallback;
