@@ -146,6 +146,13 @@
 #define CONFIG_LWIP_NO_SYS
 #define CONFIG_LWIP_LOCAL_HOSTNAME "phytium"
 
+/* LWIP_APP */
+
+/* CONFIG_USE_LWIP_APP_LWIPERF is not set */
+/* CONFIG_USE_LWIP_APP_PING is not set */
+/* CONFIG_USE_LWIP_APP_TFTP is not set */
+/* end of LWIP_APP */
+
 /* Memory configuration */
 
 /* CONFIG_LWIP_USE_MEM_POOL is not set */
@@ -229,6 +236,7 @@
 /* CONFIG_LWIP_TCP_OVERSIZE_DISABLE is not set */
 #define CONFIG_LWIP_TCP_TMR_INTERVAL 250
 #define CONFIG_LWIP_TCP_MSL 60000
+/* CONFIG_LWIP_WND_SCALE is not set */
 #define CONFIG_LWIP_TCP_RTO_TIME 1500
 #define CONFIG_LWIP_MAX_ACTIVE_TCP 16
 #define CONFIG_LWIP_MAX_LISTENING_TCP 16

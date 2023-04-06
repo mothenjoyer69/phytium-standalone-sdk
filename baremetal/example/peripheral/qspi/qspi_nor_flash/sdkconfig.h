@@ -3,7 +3,7 @@
 
 /* Project Configuration */
 
-#define CONFIG_TARGET_NAME "d2000_baremetal_a64"
+#define CONFIG_TARGET_NAME "e2000d_baremetal_a64"
 /* end of Project Configuration */
 #define CONFIG_USE_BAREMETAL
 
@@ -14,9 +14,8 @@
 /* CONFIG_TARGET_ARMV8_AARCH32 is not set */
 #define CONFIG_TARGET_ARMV8_AARCH64
 #define CONFIG_USE_CACHE
-#define CONFIG_USE_L3CACHE
 #define CONFIG_USE_MMU
-#define CONFIG_USE_SYS_TICK
+/* CONFIG_USE_SYS_TICK is not set */
 /* CONFIG_MMU_DEBUG_PRINTS is not set */
 /* CONFIG_BOOT_WITH_FLUSH_CACHE is not set */
 /* end of Arch Configuration */
@@ -24,10 +23,11 @@
 /* Board Configuration */
 
 /* CONFIG_TARGET_F2000_4 is not set */
-#define CONFIG_TARGET_D2000
+/* CONFIG_TARGET_D2000 is not set */
 /* CONFIG_TARGET_E2000Q is not set */
-/* CONFIG_TARGET_E2000D is not set */
+#define CONFIG_TARGET_E2000D
 /* CONFIG_TARGET_E2000S is not set */
+#define CONFIG_TARGET_E2000
 #define CONFIG_DEFAULT_DEBUG_PRINT_UART1
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART0 is not set */
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART2 is not set */
@@ -136,16 +136,7 @@
 /* CONFIG_USE_AMP is not set */
 /* CONFIG_USE_SDMMC_CMD is not set */
 /* CONFIG_USE_YMODEM is not set */
-#define CONFIG_USE_SFUD
-
-/* SFUD Configuration */
-
-/* CONFIG_SFUD_CTRL_FSPIM is not set */
-#define CONFIG_SFUD_CTRL_FQSPI
-/* CONFIG_SFUD_QSPI_READ_MODE_READ is not set */
-/* CONFIG_SFUD_QSPI_READ_MODE_DUAL_READ is not set */
-#define CONFIG_SFUD_QSPI_READ_MODE_QUAD_READ
-/* end of SFUD Configuration */
+/* CONFIG_USE_SFUD is not set */
 #define CONFIG_USE_BACKTRACE
 /* CONFIG_USE_FATFS_0_1_4 is not set */
 #define CONFIG_USE_TLSF

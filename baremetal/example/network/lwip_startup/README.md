@@ -88,13 +88,13 @@
 
 #### 2.3.1 构建过程
 
-本文档将以D2000开发板为例，对于其它平台，使用对应的默认配置
+本文档将以E2000开发板为例，对于其它平台，使用对应的默认配置
 
 - 在host端完成配置
 - 选择目标平台
 
 ```
-make load_d2000_aarch32
+make load_e2000d_aarch32
 ```
 
 - 选择例程需要的配置
@@ -144,19 +144,20 @@ bootelf -p 0x90100000
 - lwip probe 指令介绍
 
 ```
-lwip probe <device id> <interface id> <dhcp_en> <ipaddr> <gateway> <netmask>
+lwip probe <driver id> <device id> <interface id> <dhcp_en> <ipaddr> <gateway> <netmask>
 ```
 
-- 其中device id 为控制器id
+- 其中driver id 为驱动类型 ， 0为xmac ，1为gmac
+- device id 为控制器id
 - interface id ,0 为rgmii ,1 为sgmii
-- dhcp en，0表示关闭dhcp功能，1表示开启dhcp功能，网卡将根据dhcp协议获得ip地址（当协议栈支持dhcp时，该参数才具有实际作用）
+- dhcp en，0 表示关闭dhcp功能，1表示开启dhcp功能，网卡将根据dhcp协议获得ip地址（当协议栈支持dhcp时，该参数才具有实际作用）
 - 输入以下命令，初始化LWIP网络协议栈, 依次设置网卡和dhcp使能，配置ip地址，子网掩码，网关地址，运行完成退出后LWIP协议栈会持续运行
 
 ```
-lwip probe 0 1 0 192.168.4.10 192.168.4.1 255.255.255.0
+lwip probe 0 0 1 0 192.168.4.10 192.168.4.1 255.255.255.0
 ```
 
-![lwip_probe1](./pic/lwip_probe.png "lwip_probe.png")
+![lwip_probe](pic/lwip_probe.png)
 
 ![ping](./pic/ping.png "ping.png")
 
@@ -166,7 +167,7 @@ lwip probe 0 1 0 192.168.4.10 192.168.4.1 255.255.255.0
 - 输入以下命令，初始化LWIP网络协议栈, 依次设置网卡和dhcp使能，配置ip地址，子网掩码，网关地址，运行完成退出后LWIP协议栈会持续运行
 
 ```
-lwip probe 1 1 0 192.168.4.11 192.168.4.1 255.255.255.0
+lwip probe 0 1 1 0 192.168.4.11 192.168.4.1 255.255.255.0
 ```
 
 ![lwip_probe2](./pic/lwip_probe2.png)
@@ -179,10 +180,10 @@ lwip probe 1 1 0 192.168.4.11 192.168.4.1 255.255.255.0
 
 该例程提供了ipv6和dhcp的支持，使用者可参考以下例子自行选择是否添加
 
-- 先将配置恢复到初始配置状态，以D2000为例
+- 先将配置恢复到初始配置状态，以E2000D为例
 
 ```shell
-    make load_d2000_aarch32
+    make load_e2000d_aarch32
 ```
 
 - 输入以下命令
@@ -200,7 +201,7 @@ make menuconfig
 - 输入以下命令，初始化LWIP网络协议栈,
 
 ```
-lwip probe 0 1 1 192.168.4.10 192.168.4.1 255.255.255.0
+lwip probe 0 0 1 1 
 ```
 
 - 此时dhcp_en 为1 ，网卡ip地址将根据dhcp协议获得
@@ -234,7 +235,7 @@ lwip deinit e0
 
 首先在菜单配置中勾选lwiperf 项
 
-![1679652879068](image/README/1679652879068.png)
+![iperf_config](image/README/iperf_config.png)
 
 将程序烧录进开发板后，仿照2.4.1节 进行lwip probe 网卡初始化操作。网卡初始化成功后，输入下列指令,此时开发板作为iperf服务器端成功启动。接着在主机启动jperf客户端，输入对应的网卡ip后，点击运行，查看测试结果
 
@@ -242,7 +243,7 @@ lwip deinit e0
 lwiperf_test
 ```
 
-![1679653295234](image/README/1679653295234.png)![1679653441702](image/README/1679653441702.png)
+![iperf_test](image/README/iperf_test.png)![iperf_test_tools](image/README/iperf_test_tools.png)
 
 ## 3. 如何解决问题
 
