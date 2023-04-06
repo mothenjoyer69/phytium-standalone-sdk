@@ -77,6 +77,12 @@ typedef enum
 
 typedef enum
 {
+    FGDMA_WAIT_INTR = 0, /* 中断模式 */
+    FGDMA_WAIT_POLL  /* 轮询模式 */
+} FGdmaWaitEnd; /* 支持的等待传输完成的模式 */
+
+typedef enum
+{
     FGDMA_BURST_SIZE_1_BYTE = 0,
     FGDMA_BURST_SIZE_2_BYTE = 1,
     FGDMA_BURST_SIZE_4_BYTE = 2,
@@ -150,6 +156,7 @@ typedef struct
     FGdmaOperPriority   rd_qos;  /* DMA通道读Qos配置 */
     FGdmaOperPriority   wr_qos;  /* DMA通道写Qos配置 */
     FGdmaOperMode       trans_mode; /* DMA通道的操作模式，直接模式或者BDL模式 */
+    FGdmaWaitEnd        wait_mode; /* 等待传输完成信号的模式，中断模式或轮询模式 */
     /* Direct模式有效 */
     FGdmaBurstSize      rd_align; /* DMA读请求的Burst对齐方式 */
     FGdmaBurstSize      wr_align; /* DMA写请求的Burst对齐方式 */
@@ -190,6 +197,7 @@ typedef struct _FGdma
         .rd_qos = FGDMA_OPER_NONE_PRIORITY_POLL,\
         .wr_qos = FGDMA_OPER_NONE_PRIORITY_POLL,\
         .trans_mode = FGDMA_OPER_DIRECT,\
+        .wait_mode = FGDMA_WAIT_INTR,\
         .roll_back = FALSE\
     }
 
@@ -201,6 +209,7 @@ typedef struct _FGdma
         .rd_qos = FGDMA_OPER_NONE_PRIORITY_POLL,\
         .wr_qos = FGDMA_OPER_NONE_PRIORITY_POLL,\
         .trans_mode = FGDMA_OPER_BDL,\
+        .wait_mode = FGDMA_WAIT_INTR,\
         .roll_back = FALSE,\
         .descs = _bdl_descs,\
         .total_desc_num = _bdl_desc_num,\

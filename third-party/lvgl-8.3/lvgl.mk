@@ -74,9 +74,12 @@ THIRDP_CUR_DIR := $(STANDALONE_DIR)/third-party
                   $(THIRDP_CUR_DIR)/lvgl-8.3/src/widgets/spinner \
                   $(THIRDP_CUR_DIR)/lvgl-8.3/src/widgets/tabview \
                   $(THIRDP_CUR_DIR)/lvgl-8.3/src/widgets/tileview \
-                  $(THIRDP_CUR_DIR)/lvgl-8.3/src/widgets/win \
-				  $(THIRDP_CUR_DIR)/lvgl-8.3/demos/benchmark/assets\
-                  $(THIRDP_CUR_DIR)/lvgl-8.3/demos/widgets/assets
+				  $(THIRDP_CUR_DIR)/lvgl-8.3/demos/benchmark/assets \
+				  $(THIRDP_CUR_DIR)/lvgl-8.3/demos/benchmark\
+				  $(THIRDP_CUR_DIR)/lvgl-8.3/src/widgets/win \
+				  $(THIRDP_CUR_DIR)/lvgl-8.3/demos/widgets/assets\
+				  $(THIRDP_CUR_DIR)/lvgl-8.3/demos/widgets\
+				  $(THIRDP_CUR_DIR)/lvgl-8.3/demos/stress
 
 	
 	SRC_DIR += $(THIRDP_CUR_DIR)/lvgl-8.3 \
@@ -151,15 +154,21 @@ THIRDP_CUR_DIR := $(STANDALONE_DIR)/third-party
 				$(THIRDP_CUR_DIR)/lvgl-8.3/src/widgets/checkbox \
 				$(THIRDP_CUR_DIR)/lvgl-8.3/src/widgets/tileview \
 				$(THIRDP_CUR_DIR)/lvgl-8.3/demos/benchmark/assets \
+				$(THIRDP_CUR_DIR)/lvgl-8.3/demos/benchmark\
 				$(THIRDP_CUR_DIR)/lvgl-8.3/src/widgets/win \
-				$(THIRDP_CUR_DIR)/lvgl-8.3/demos/widgets/assets
+				$(THIRDP_CUR_DIR)/lvgl-8.3/demos/widgets/assets\
+				$(THIRDP_CUR_DIR)/lvgl-8.3/demos/widgets\
+				$(THIRDP_CUR_DIR)/lvgl-8.3/demos/stress
 
 				  
 
 ifdef CONFIG_USE_BAREMETAL
 
-INC_DIR += $(THIRDP_CUR_DIR)/lvgl-8.3/port 
-SRC_DIR += $(THIRDP_CUR_DIR)/lvgl-8.3/port 
+INC_DIR += $(THIRDP_CUR_DIR)/lvgl-8.3/port\
+           $(THIRDP_CUR_DIR)/lvgl-8.3/port/lv_port_demo
+
+SRC_DIR += $(THIRDP_CUR_DIR)/lvgl-8.3/port \
+           $(THIRDP_CUR_DIR)/lvgl-8.3/port/lv_port_demo
 
 endif #CONFIG_USE_BAREMETAL
 

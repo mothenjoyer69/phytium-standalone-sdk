@@ -44,9 +44,33 @@ extern "C" {
 #else
 #include "lvgl-8.3/lvgl.h"
 #endif
+#include "ftypes.h"
+#include "fparameters.h"
+#include "ferror_code.h"
+#include "fdcdp.h"
+
+typedef struct
+{
+    u32 channel;/* data */
+    u32 width;
+    u32 height;
+    u32 multi_mode;
+    u32 color_depth;
+    u32 refresh_rate;
+} InputParm;
+
+InputParm *InputParaReturn(void);
+/*init the media*/
+FError FMediaDispInit(u32 channel, u32 width, u32 height, u32 multi_mode, u32 color_depth, u32 refresh_rate);
+
+/*hpd event detect*/
+void lv_hpd_detect(void);
 
 /* Initialize low level display driver */
-void lv_port_disp_init(void);
+void FMediaPortInit(void);
+
+/*init the media control*/
+FError FMediaCtrlProbe(void);
 
 /* Enable updating the screen (the flushing process) when disp_flush() is called by LVGL
  */
@@ -56,7 +80,31 @@ void disp_enable_update(void);
  */
 void disp_disable_update(void);
 
+/*init the irq*/
+void FMediaInterruptInit(void);
 
+/*disable the irq*/
+void FMediaInterruptDeinit(void);
+
+/*deinit the dc*/
+FError FMediaChannelDeinit(u32 id);
+
+#if LV_USE_DEMO_BENCHMARK
+/*the benchmark demo of lvgl*/
+void benchmark(void);
+#endif
+
+#if LV_USE_DEMO_WIDGETS
+/*the widgets demo*/
+void widgets(void);
+#endif
+
+#if LV_USE_DEMO_STRESS
+/*the stress demo*/
+void stress(void);
+#endif
+/*dump the register*/
+void FMediaDebug(u32 id);
 
 #ifdef __cplusplus
 } /*extern "C"*/

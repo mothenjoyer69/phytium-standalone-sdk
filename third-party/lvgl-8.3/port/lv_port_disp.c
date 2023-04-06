@@ -34,154 +34,387 @@
  *********************/
 #include <stdio.h>
 #include <stdbool.h>
+#include "ftypes.h"
+#include "fparameters.h"
+#include "ferror_code.h"
+#include "fassert.h"
+#include "finterrupt.h"
+#include "fcpu_info.h"
+
 #include "lv_port_disp.h"
 #include "lv_conf.h"
-#include "fdcdp.h"
-#include "fdc.h"
-#include "fdcdp_multi_display.h"
 #include "../lvgl.h"
 
+#include "fdcdp.h"
+#include "fdc.h"
+#include "fdp_hw.h"
+#include "fdc_hw.h"
+#include "fdc_common_hw.h"
+#include "fdcdp_multi_display.h"
+
+
 #if LV_USE_DEMO_BENCHMARK
-#include "lv_demo_benchmark.h"
-#include "lv_benchmark_test.h"
+    #include "../benchmark/lv_demo_benchmark.h"
 
 #endif
 
 #if LV_USE_DEMO_STRESS
-#include "lv_demo_stress.h"
-#include "lv_stress_test.h"
+    #include "../stress/lv_demo_stress.h"
 #endif
 
 #if LV_USE_DEMO_WIDGETS
-#include "lv_demo_widgets.h"
-#include "lv_widgets_test.h"
+    #include "../widgets/lv_demo_widgets.h"
 #endif
 
 /*********************
  *      DEFINES
  *********************/
+
+static void FMediaHpdBreakCallback(void *args, u32 index);
+static void FMediaHpdConnectCallback(void *args, u32 index);
+static void FMediaAuxTimeoutCallback(void *args, u32 index);
+static void FMediaAuxErrorCallback(void *args, u32 index);
+static void FMediaIrqSet(FDcDp *instance_p);
 
 static FDcDp dcdp_config;
-static FDcDpFrameBuffer *config_p;
-static InputParm *input_config;
 
-#define LV_HOR_RES_MAX (640)
-#define LV_VER_RES_MAX (480)
+#define LV_HOR_RES_MAX (640) /* default value 320 */
+#define LV_VER_RES_MAX (480) /* default value 240*/
 
-/*********************
- *      DEFINES
- *********************/
-#ifndef MY_DISP_HOR_RES
-    #warning Please define or replace the macro MY_DISP_HOR_RES with the actual screen width, default value 320 is used for now.
-    #define MY_DISP_HOR_RES 640
-#endif
+static void FMediaDispFlush(lv_disp_drv_t *disp_drv, const lv_area_t *area, lv_color_t *color_p);
 
-#ifndef MY_DISP_VER_RES
-    #warning Please define or replace the macro MY_DISP_HOR_RES with the actual screen height, default value 240 is used for now.
-    #define MY_DISP_VER_RES 480
-#endif
-
-/**********************
- *      TYPEDEFS
- **********************/
-
-/**********************
- *  STATIC PROTOTYPES
- **********************/
-static void disp_init(void);
-
-static void disp_flush(lv_disp_drv_t *disp_drv, const lv_area_t *area, lv_color_t *color_p);
-
-void lv_port_disp_init(void)
+/************************** Function Prototypes ******************************/
+/**
+ * @name: lv_hpd_detect
+ * @msg:  to detect the hpd event
+ * @return Null
+ */
+void lv_hpd_detect(void)
 {
+    InputParm *input_config = InputParaReturn();
+    FDcDp *instance_p = &dcdp_config;
+    u32 ret;
+    u32 index;
+    u32 mode_id;
+    for (index = 0; index < FDCDP_PATH_NUM; index++)
+    {
+        if (instance_p->connect_flg[index] == 1)
+        {
+            /*the hpd detected, if the link_rate is 0,reconnect, others do nothing*/
+            if (FDpChannelRegRead(instance_p->dp_instance_p[index].config.dp_channe_base_addr, FDPTX_LINK_BW_SET) != 0)
+            {
+                printf("Dp:%d have been setted, do not need reconnected.\r\n", index);
+            }
+            else
+            {
+                mode_id = FDcResToModeNum(input_config->width, input_config->height);
+                FDcDpSetBasicParam(instance_p, mode_id, input_config->color_depth, input_config->refresh_rate);
+                ret = FDcDpInitial(instance_p, index, mode_id, input_config->multi_mode);
+                if (ret != FMEDIA_DP_SUCCESS)
+                {
+                    printf("Initial failed.\r\n");
+                }
+            }
+            instance_p->connect_flg[index] = 0;
+        }
+    }
+}
 
-    disp_init();
+/**
+ * @name: FMediaHpdConnectCallback
+ * @msg:  the hpd connect event
+ * @param  {void} *args is the instance of dcdp
+ * @param  {u32} index is the channel
+ * @return Null
+ */
+static void FMediaHpdConnectCallback(void *args, u32 index)
+{
+    FASSERT(args != NULL);
+    FDcDp *instance_p = (FDcDp *)args;
+    FDpChannelRegRead(instance_p->dp_instance_p[index].config.dp_channe_base_addr, FDP_TX_INTERRUPT); /*clear interrupt*/
+    FDcDpHotPlug(instance_p, index, FDCDP_DISCONNCET_TO_CONNECT);
+    instance_p->connect_flg[index] = 1;
+}
 
+/**
+ * @name: FMediaHpdBreakCallback
+ * @msg:  the hpd disconnect event
+ * @param  {void} *args is the instance of dcdp
+ * @param  {u32} index is the channel
+ * @return Null
+ */
+static void FMediaHpdBreakCallback(void *args, u32 index)
+{
+    FASSERT(args != NULL);
+    FDcDp *instance_p = (FDcDp *)args;
+    FDpChannelRegRead(instance_p->dp_instance_p[index].config.dp_channe_base_addr, FDP_TX_INTERRUPT); /*clear interrupt*/
+    FDcDpHotPlug(instance_p, index, FDCDP_CONNECT_TO_DISCONNCET);
+    instance_p->connect_flg[index] = 0;
+}
+
+
+/**
+ * @name: FMediaAuxTimeoutCallback
+ * @msg:  the aux timeout  event
+ * @param  {void} *args is the instance of dcdp
+ * @param  {u32} index is the channel
+ * @return Null
+ */
+static void FMediaAuxTimeoutCallback(void *args, u32 index)
+{
+    FASSERT(args != NULL);
+    FDcDp *instance_p = (FDcDp *)args;
+    FDpChannelRegRead(instance_p->dp_instance_p[index].config.dp_channe_base_addr, FDP_TX_INTERRUPT); /*clear interrupt*/
+    printf("Dp:%d aux connect timeout\r\n", index);
+}
+
+/**
+ * @name: FMediaAuxErrorCallback
+ * @msg:  the aux error  event
+ * @param  {void} *args is the instance of dcdp
+ * @param  {u32} index is the channel
+ * @return Null
+ */
+static void FMediaAuxErrorCallback(void *args, u32 index)
+{
+    FASSERT(args != NULL);
+    FDcDp *instance_p = (FDcDp *)args;
+    FDpChannelRegRead(instance_p->dp_instance_p[index].config.dp_channe_base_addr, FDP_TX_INTERRUPT); /*clear interrupt*/
+    printf("Dp:%d aux connect error\r\n", index);
+}
+
+/**
+ * @name: FMediaAuxRecievedCallback
+ * @msg:  the aux replay intr
+ * @param  {void} *args is the instance of dcdp
+ * @param  {u32} index is the channel
+ * @return Null
+ */
+static void FMediaAuxRecievedCallback(void *args, u32 index)
+{
+    FASSERT(args != NULL);
+    FDcDp *instance_p = (FDcDp *)args;
+    FDpChannelRegRead(instance_p->dp_instance_p[index].config.dp_channe_base_addr, FDP_TX_INTERRUPT); /*clear interrupt*/
+    printf("Dp:%d aux reply recieved\r\n", index);
+}
+
+/**
+ * @name: FMediaCtrlProbe
+ * @msg:  init the media control
+ * @return ret,FMEDIA_DP_SUCCESS means success
+ */
+FError FMediaCtrlProbe(void)
+{
+    u32 mode_id;
+    FError ret;
+    FDcDpCfgInitialize(&dcdp_config);
+    ret = FDcDpGetDefaultConfig(&dcdp_config);
+    if (ret != FMEDIA_DP_SUCCESS)
+    {
+        printf("Get default failed\r\n");
+        return FMEDIA_DEFAULT_PARAM_ERR;
+    }
+    return ret;
+}
+/**
+ * @name: FMediaDispInit
+ * @msg:  init the media
+ * @param {u32} channel_num is the channel of dc
+ * @param {u32} width is the width of sync
+ * @param {u32} height is the height of sync
+ * @param {u32} multi_mode is the multi_mode of sync
+ * @return ret,FMEDIA_DP_SUCCESS means success
+ */
+FError FMediaDispInit(u32 channel, u32 width, u32 height, u32 multi_mode, u32 color_depth, u32 refresh_rate)
+{
+    u32 mode_id;
+    FError ret;
+    mode_id = FDcResToModeNum(width, height);
+    ret = FDcDpSetBasicParam(&dcdp_config, mode_id, color_depth, refresh_rate);
+    if (ret != FMEDIA_DP_SUCCESS)
+    {
+        printf("Set basic parameters failed\r\n");
+        return FMEDIA_DEFAULT_PARAM_ERR;
+    }
+    ret = FDcDpInitial(&dcdp_config, channel, mode_id, multi_mode);
+    if (ret != FMEDIA_DP_SUCCESS)
+    {
+        printf("FDcDpInitial failed\r\n ");
+        return ret;
+    }
+}
+
+/**
+ * @name: FMediaIrqSet
+ * @msg:  set the irq event and instance
+ * @param {FDcDp} *instance_p is the instance of dcdp
+ * @return Null
+ */
+static void FMediaIrqSet(FDcDp *instance_p)
+{
+    FASSERT(instance_p != NULL);
+    u32 cpu_id;
+    u32 index;
+    FMediaIntrConfig intr_config;
+    memset(&intr_config, 0, sizeof(intr_config));
+    GetCpuId(&cpu_id);
+    InterruptSetTargetCpus(instance_p->dp_instance_p[0].config.irq_num, cpu_id);/*the dc0 and dc1 have the same num of irq_num*/
+
+    FDcDpRegisterHandler(instance_p, FDCDP_HPD_IRQ_CONNECTED, FMediaHpdConnectCallback, (void *)instance_p);
+    FDcDpRegisterHandler(instance_p, FDCDP_HPD_IRQ_DISCONNECTED, FMediaHpdBreakCallback, (void *)instance_p);
+    FDcDpRegisterHandler(instance_p, FDCDP_AUX_REPLY_TIMEOUT, FMediaAuxTimeoutCallback, (void *)instance_p);
+    FDcDpRegisterHandler(instance_p, FDCDP_AUX_REPLY_ERROR, FMediaAuxErrorCallback, (void *)instance_p);
+
+    InterruptSetPriority(instance_p->dp_instance_p[0].config.irq_num, 0);/*the dp0 and dp1 have the same irq_num*/
+    InterruptInstall(instance_p->dp_instance_p[0].config.irq_num, FDcDpInterruptHandler, instance_p, "media");
+    InterruptUmask(instance_p->dp_instance_p[0].config.irq_num);
+}
+
+/**
+ * @name: FDcDpIrqAllEnable
+ * @msg:  enable the irq
+ * @param  {FDcDp} *instance_p is the instance of dcdp
+ * @return Null
+ */
+static void FDcDpIrqAllEnable(FDcDp *instance_p)
+{
+    int index = 0;
+    FDcDpIntrEventType event_type = FDCDP_HPD_IRQ_CONNECTED;
+    for (index = 0; index < FDCDP_INSTANCE_NUM; index++)
+    {
+        for (event_type = 0; event_type < FDCDP_INSTANCE_NUM; event_type++)
+        {
+            FDcDpIrqEnable(instance_p, index, event_type);
+        }
+    }
+}
+
+/**
+ * @name: FMediaInterrupInit
+ * @msg:  test the irq
+ * @param  {FDcDp} *instance_p is the instance of dcdp
+ * @return Null
+ */
+void FMediaInterruptInit(void)
+{
+    /* set media irq handler */
+    FMediaIrqSet(&dcdp_config);
+    FDcDpIrqAllEnable(&dcdp_config);
+}
+
+/**
+ * @name: FMediaInterruptDeinit
+ * @msg:  disable the irq
+ * @return Null
+ */
+void FMediaInterruptDeinit(void)
+{
+    /* interrupt deinit,dp0 and dp1 have the same irq_num */
+    InterruptMask(dcdp_config.dp_instance_p[0].config.irq_num);
+}
+
+/**
+ * @name: FMediaChannelDeinit
+ * @msg:  deinit the dc
+ * @param {u32} id is the channel_num of dc
+ * @return Null
+ */
+FError FMediaChannelDeinit(u32 id)
+{
+    FDcDpDeInitialize(&dcdp_config, id);
+}
+
+/**
+ * @name: FMediaDebug
+ * @msg:  debug the dc
+ * @param {u32} id is the channel_num of dc
+ * @return Null
+ */
+void FMediaDebug(u32 id)
+{
+    u32 index;
+    if (id == FDCDP_INSTANCE_NUM)
+    {
+        for (index = 0; index < FDCDP_INSTANCE_NUM; index ++)
+        {
+            FDcDump(dcdp_config.dc_instance_p[index].config.dcch_baseaddr);
+            FDpDump(dcdp_config.dp_instance_p[index].config.dp_channe_base_addr);
+        }
+    }
+    else
+    {
+        FDcDump(dcdp_config.dc_instance_p[id].config.dcch_baseaddr);
+        FDpDump(dcdp_config.dp_instance_p[id].config.dp_channe_base_addr);
+    }
+}
+
+/**
+ * @name: FMediaPortInit
+ * @msg:  init the lv config and set the instance
+ * @return null
+ */
+void FMediaPortInit(void)
+{
     static lv_disp_draw_buf_t draw_buf_dsc_1;
-    static lv_color_t buf_1[MY_DISP_HOR_RES * 10];                             /*A buffer for 10 rows*/
-    lv_disp_draw_buf_init(&draw_buf_dsc_1, buf_1, NULL, MY_DISP_HOR_RES * 10); /*Initialize the display buffer*/
-
-    static lv_disp_draw_buf_t draw_buf_dsc_2;
-    static lv_color_t buf_2_1[MY_DISP_HOR_RES * 10];                                /*A buffer for 10 rows*/
-    static lv_color_t buf_2_2[MY_DISP_HOR_RES * 10];                                /*An other buffer for 10 rows*/
-    lv_disp_draw_buf_init(&draw_buf_dsc_2, buf_2_1, buf_2_2, MY_DISP_HOR_RES * 10); /*Initialize the display buffer*/
-
-    static lv_disp_draw_buf_t draw_buf_dsc_3;
-    static lv_color_t buf_3_1[MY_DISP_HOR_RES * MY_DISP_VER_RES]; /*A screen sized buffer*/
-    static lv_color_t buf_3_2[MY_DISP_HOR_RES * MY_DISP_VER_RES]; /*Another screen sized buffer*/
-    lv_disp_draw_buf_init(&draw_buf_dsc_3, buf_3_1, buf_3_2,
-                          MY_DISP_VER_RES * LV_VER_RES_MAX); /*Initialize the display buffer*/
-
+    static lv_color_t buf_1[LV_HOR_RES_MAX * 10];                             /*A buffer for 10 rows*/
+    lv_disp_draw_buf_init(&draw_buf_dsc_1, buf_1, NULL, LV_HOR_RES_MAX * 10); /*Initialize the display buffer*/
 
     static lv_disp_drv_t disp_drv; /*Descriptor of a display driver*/
     lv_disp_drv_init(&disp_drv);   /*Basic initialization*/
 
-    /*Set up the functions to access to your display*/
-
     /*Set the resolution of the display*/
-    disp_drv.hor_res = MY_DISP_HOR_RES;
-    disp_drv.ver_res = MY_DISP_VER_RES;
+    disp_drv.hor_res = LV_HOR_RES_MAX;
+    disp_drv.ver_res = LV_VER_RES_MAX;
 
     /*Used to copy the buffer's content to the display*/
-    disp_drv.flush_cb = disp_flush;
-
+    disp_drv.flush_cb = FMediaDispFlush;
     /*Set a display buffer*/
     disp_drv.draw_buf = &draw_buf_dsc_1;
 
-    /*Required for Example 3)*/
-    // disp_drv.full_refresh = 1;
-
     /*Finally register the driver*/
     lv_disp_drv_register(&disp_drv);
-}
-
-/**********************
- *   STATIC FUNCTIONS
- **********************/
-
-#include "ftypes.h"
-
-/*Initialize your display and the required peripherals.*/
-static void disp_init(void)
-{
-    input_config = InputParaReturn();
-    
-    FMediaDisplayTest(input_config->channel,input_config->pixel_mode, input_config->multi_mode);
+    return;
 }
 
 volatile bool disp_flush_enabled = true;
 
-/* Enable updating the screen (the flushing process) when disp_flush() is called by LVGL
+/**
+ * @name: disp_enable_update
+ * @msg:  Enable updating the screen (the flushing process) when FMediaDispFlush() is called by LVGL
+ * @return null
  */
 void disp_enable_update(void)
 {
     disp_flush_enabled = true;
 }
 
-/* Disable updating the screen (the flushing process) when disp_flush() is called by LVGL
+/**
+ * @name: disp_disable_update
+ * @msg:  Disable updating the screen (the flushing process) when FMediaDispFlush() is called by LVGL
+ * @return null
  */
 void disp_disable_update(void)
 {
     disp_flush_enabled = false;
 }
 
-/*Flush the content of the internal buffer the specific area on the display
- *You can use DMA or any hardware acceleration to do this operation in the background but
- *'lv_disp_flush_ready()' has to be called when finished.*/
-static void disp_flush(lv_disp_drv_t *disp_drv, const lv_area_t *area, lv_color_t *color_p)
+/**
+ * @name: FMediaDispFlush
+ * @msg:  flush the framebuffer
+ * @param {lv_disp_drv_t *} disp_drv is the Display Driver structure to be registered by HAL
+ * @param {const lv_area_t *} area is the specific area on the display you want to flush
+ * @param {lv_color_t *} color_p is the image pixel of
+ * @return null
+ */
+static void FMediaDispFlush(lv_disp_drv_t *disp_drv, const lv_area_t *area, lv_color_t *color_p)
 {
     long int location = 0;
     u32 mode ;
-    config_p = FDcDpGetFramebuffer(&dcdp_config);
-
     if (disp_flush_enabled)
     {
-
-        /*The most simple case (but also the slowest) to put all pixels to the screen one-by-one*/
-        lv_color_int_t *rtt_fbp = (lv_color_int_t *)config_p->dp0_framebuffer;
-        lv_color_int_t *rtt_fbp1 = (lv_color_int_t *)config_p->dp1_framebuffer;
-
-        mode = config_p->multi_mode;
+        lv_color_int_t *rtt_fbp = (lv_color_int_t *)dcdp_config.fb_config[0];/*the framebuffer of dc 0*/
+        lv_color_int_t *rtt_fbp1 = (lv_color_int_t *)dcdp_config.fb_config[1];/*the framebuffer of dc 1*/
+        mode = dcdp_config.dc_instance_p[0].multi_mode;
         int32_t x;
         int32_t y;
         if (mode == 0)
@@ -191,17 +424,13 @@ static void disp_flush(lv_disp_drv_t *disp_drv, const lv_area_t *area, lv_color_
                 for (x = area->x1; x <= area->x2; x++)
                 {
                     location = (x) + (y) * LV_HOR_RES_MAX;
-
                     rtt_fbp[location] = color_p->full;
-                    
                     color_p++;
                 }
             }
         }
-
         else if (mode == 1)
         {
-
             for (y = area->y1; y <= area->y2; y++)
             {
                 for (x = area->x1; x <= (area->x2); x++)
@@ -209,24 +438,16 @@ static void disp_flush(lv_disp_drv_t *disp_drv, const lv_area_t *area, lv_color_
                     if (x < area->x2 / 2)
                     {
                         location = (x) + (y) * (LV_HOR_RES_MAX);
-
-                         rtt_fbp[(location) * 2] = (color_p->full);
-
-                         rtt_fbp[(location) * 2 + 1] = (color_p->full);
-
+                        rtt_fbp[(location) * 2] = (color_p->full);
+                        rtt_fbp[(location) * 2 + 1] = (color_p->full);
                     }
                     else
                     {
                         location = (x) + (y) * (LV_HOR_RES_MAX);
-
                         rtt_fbp1[(location - area->x2 / 2) * 2 ] = (color_p->full);
-
                         rtt_fbp1[(location - area->x2 / 2) * 2 + 1 ] = (color_p->full);
-
                     }
-
                     color_p++;
-
                 }
             }
         }
@@ -236,39 +457,24 @@ static void disp_flush(lv_disp_drv_t *disp_drv, const lv_area_t *area, lv_color_
             {
                 for (x = area->x1; x <= (area->x2); x++)
                 {
-
                     if (y < LV_VER_RES_MAX / 2)
                     {
                         location = (x) + (y) * (LV_HOR_RES_MAX) * 2;
-
                         rtt_fbp[location] = (color_p->full);
-
                         rtt_fbp[(location) + LV_HOR_RES_MAX] = (color_p->full);
-                       
                     }
                     else
                     {
                         location = (x) + (y - LV_VER_RES_MAX / 2) * (LV_HOR_RES_MAX) * 2  ;
-
                         rtt_fbp1[(location)  ] = (color_p->full);
-                        
                         rtt_fbp1[(location)  + LV_HOR_RES_MAX] = (color_p->full);
-
                     }
-
                     color_p++;
                 }
             }
-
         }
     }
-
     lv_disp_flush_ready(disp_drv);
 }
 
-
-#else /*Enable this file at the top*/
-
-/*This dummy typedef exists purely to silence -Wpedantic.*/
-typedef int keep_pedantic_happy;
 #endif

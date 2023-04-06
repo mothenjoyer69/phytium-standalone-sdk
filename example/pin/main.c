@@ -37,8 +37,6 @@
 #include "pin_gpio_intr_example.h"
 #include "pin_gpio_low_level_example.h"
 #include "pin_gpio_pwm_example.h"
-#include "pin_get_config_example.h"
-#include "pin_set_config_example.h"
 /************************** Constant Definitions *****************************/
 
 /**************************** Type Definitions *******************************/
@@ -57,8 +55,6 @@ int main()
     LSUserShellLoop();    
 #else
     /* if shell command is not enabled, run example one by one */
-    FPinGetCurrentSettingExample();
-    FPinModifySettingExample();    
     FPinGpioIntrExample();
     FPinGpioLowLevelExample();    
     FPinGpioPwmExample();    

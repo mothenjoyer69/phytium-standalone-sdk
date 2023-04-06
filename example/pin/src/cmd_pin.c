@@ -45,17 +45,11 @@
 #include "pin_gpio_intr_example.h"
 #include "pin_gpio_low_level_example.h"
 #include "pin_gpio_pwm_example.h"
-#include "pin_get_config_example.h"
-#include "pin_set_config_example.h"
 
 /* usage info function for pin example */
 static void FPinExampleUsage(void)
 {
     printf("Usage:\r\n");
-    printf("pin get_iopad_example\r\n");
-    printf("-- run pin iopad config getting example on defult controller\r\n");
-    printf("pin set_iopad_example\r\n");
-    printf("-- run pin iopad config setting example on defult controller\r\n");
     printf("pin gpio_intr_example\r\n");
     printf("-- run pin gpio interrupt trigger example on defult controller\r\n");
     printf("pin gpio_low_level_example\r\n");
@@ -77,15 +71,7 @@ static int FPinExampleEntry(int argc, char *argv[])
     }
 
     /* parser example input args and run example */
-    if (!strcmp(argv[1], "get_iopad_example"))
-    {
-        ret = FPinGetCurrentSettingExample();
-    }
-    else if (!strcmp(argv[1], "set_iopad_example"))
-    {
-        ret = FPinModifySettingExample();    
-    }
-    else if (!strcmp(argv[1], "gpio_intr_example"))
+    if (!strcmp(argv[1], "gpio_intr_example"))
     {
         ret = FPinGpioIntrExample();
     }

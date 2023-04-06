@@ -28,17 +28,19 @@
 #include "ftypes.h"
 #include "fparameters.h"
 
-typedef struct
+#ifdef __cplusplus
+extern "C"
 {
-    uintptr dp0_framebuffer;/* data */
-    uintptr dp1_framebuffer;
-    u32     multi_mode;
-} FDcDpFrameBuffer;
+#endif
+/**************************** Type Definitions *******************************/
 
+
+/************************** Function Prototypes ******************************/
 /*set the frambbuffer of multidisplay*/
-FError FDcDpMultiDisplayFrameBufferSet(FDcDp *instance_p, u32 channel_num, u32 multi_mode);
+FError FDcDpMultiDisplayFrameBufferSet(FDcDp *instance_p, u32 channel_num,u32 mode_id, u32 multi_mode);
 
-/*return the framebuffer*/
-FDcDpFrameBuffer *FDcDpGetFramebuffer(FDcDp *instance_p);
+#ifdef __cplusplus
+}
+#endif
 
 #endif

@@ -8,28 +8,19 @@
 本例程示范了example中的PIN功能使用:
 
 - 此例程已在E2000D Demo 板上完成测试
-
-### 1.1 引脚配置获取测试例程 (pin_get_config_example.c)
-- E2000 支持 IO PAD 复用，用户可以通过配置控制寄存器来完成复用、上下拉电阻、驱动能力的调整以及延迟的选择
-- E2000 Demo 板上的引脚配置默认由 u-boot 完成，u-boot 会根据板上资源和引脚的用途进行设置
-- 有时候遇到外设引脚功能不正常的情况，会考虑排查引脚设置的问题（包括复用，上下拉、驱动能力、输入输出延时等），本测试的主要目的就是获取这些引脚配置，测试引脚控制功能
-
-### 1.2 引脚配置修改测试例程 (pin_set_config_example.c)
-- 有时候遇到测试中需要临时修改引脚配置的情况（比如改变默认的引脚复用），本测试的主要目的就是修改这些引脚配置，测试引脚控制功能
-
-### 1.3 GPIO中断触发测试例程 (pin_gpio_intr_example.c)
+### 1.1 GPIO中断触发测试例程 (pin_gpio_intr_example.c)
 - E2000 集成 6 个 GPIO 控制器，提供 96 个 GPIO 信号，支持外部中断功能，每路中断信号没有优先级区分，并产生一个统一的中断报送到全芯片的中断管理模块。在中断管理模块内可针对 GPIO0~5 两路中断设置不同的优先级。支持中断单独屏蔽和清除。GPIO0~2 的每位中断单独上报，GPIO3~5的中断由模块内和成一个中断上报
 - 板上的 GPIO 引脚往往被设置了复用功能，使用前需要通过软件编程手册查阅复用设置
 - 现有驱动可以完成对某个 GPIO 初始化、设置中断等操作
 - 本测试中短接两个 GPIO 引脚，一个作为输出，另一个为输入，通过多次改变输出引脚的电平，在输入引脚上触发中断，进行中断处理
 - 本测试的主要目的就是提供外部信号给GPIO引脚，测试引脚是否能正常上报中断以及控制器是否能正常处理中断
 
-### 1.4 GPIO寄存器操作测试例程 (pin_gpio_low_level_example.c)
+### 1.2 GPIO寄存器操作测试例程 (pin_gpio_low_level_example.c)
 - 板上的 GPIO 引脚往往被设置了复用功能，使用前需要通过软件编程手册查阅复用设置
 - 本测试中短接两个 GPIO 引脚，一个作为输出，另一个为输入，多次变化输出引脚的电平，判断输入电平是否跟随变化
 - 本测试的主要目的是测试对GPIO相关寄存器直接操作是否能产生对应效果
 
-### 1.5 GPIO脉冲宽度调制测试例程 (pin_gpio_pwm_example.c)
+### 1.3 GPIO脉冲宽度调制测试例程 (pin_gpio_pwm_example.c)
 - 板上的 GPIO 引脚往往被设置了复用功能，使用前需要通过软件编程手册查阅复用设置
 - 现有驱动可以完成对某个 GPIO 初始化、引脚上下拉、改变输出方向等操作
 - GPIO时钟输出的频率与占空比可以通过用例层算法实现
@@ -79,31 +70,19 @@
 
 ><font size="1">描述输入输出情况，列出存在哪些输出，对应的输出是什么（建议附录相关现象图片）</font><br />
 
-#### 2.4.1 引脚配置获取测试
-```
-pin get_iopad_example
-```
-![pin_get_config_result](./figs/pin_get_config_result.png)
-
-#### 2.4.2 引脚配置修改测试
-```
-pin set_iopad_example
-```
-![pin_set_config_result](./figs/pin_set_config_result.png)
-
-#### 2.4.3 GPIO中断触发测试
+#### 2.4.1 GPIO中断触发测试
 ```
 pin gpio_intr_example
 ```
 ![pin_gpio_intr_result](./figs/pin_gpio_intr_result.png)
 
-#### 2.4.4 GPIO寄存器操作测试
+#### 2.4.2 GPIO寄存器操作测试
 ```
 pin gpio_low_level_example
 ```
 ![pin_gpio_low_level_result](./figs/pin_gpio_low_level_result.png)
 
-#### 2.4.5 GPIO脉冲宽度调制测试
+#### 2.4.3 GPIO脉冲宽度调制测试
 ```
 pin gpio_pwm_example
 ```

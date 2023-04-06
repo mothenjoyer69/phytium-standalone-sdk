@@ -68,8 +68,6 @@ DC 是一个显示控制器，主要完成将 CPU/GPU/VPU 处理后的图像数�
 $ make load_e2000q_aarch32
 $ make menuconfig
 
-![use fmedia lib to link](fig/fmedia_lib.png)
-
 
 #### 2.3.2 下载过程
 
@@ -95,25 +93,72 @@ bootelf -p 0x90100000
 
 ><font size="1">描述输入输出情况，列出存在哪些输出，对应的输出是什么（建议附录相关现象图片）</font><br />
 
-- 启动进入letter shell界面，按TAB键打印Command list
+- ### 2.4.1 查看命令
 
-![letter show](fig/letter_shell.png)
+输入命令： 
 
-输入命令例如 ： Media start 2 640 480 1 
+Media
+ 
+![cmd](fig/media_cmd.png)
 
-2    ：通道号     0: 通道 0;    1: 通道 1;    2: 双通道
-640 ：分辨率中的width;
-480 : 分辨率中的height;
-1   :双屏模式，  0：克隆模式;    1: 水平模式   2：垂直模式
-注：参数均可修改
+查看驱动当前支持的所有命令及解释
 
-#### 2.4.1 使用md/mw命令读写内存
+- ### 2.4.2 初始化media 控制器
+
+输入命令:
+
+Media probe
+
+![probe](fig/media_probe.png)
+
+- ### 2.4.3 初始化media 通道
+
+输入命令:
+
+Media init 2 640 480 2 32 60
+
+2   :  通道号
+640 ： 宽
+480 ： 高
+2   ：模式(克隆，水平，垂直)
+32  ：色深
+60  ：刷新率
+
+![init](fig/media_init.png)
+
+- ### 2.4.4 demo测试
+
+输入命令：
+
+Media demo
+
+![demo](fig/media_demo.png)
+
+- ### 2.4.5 中断初始化测试
+
+输入命令：
+
+Media intrinit
+
+![intr init](fig/media_intr.png)
+
+- ### 2.4.6 去初始化测试
+
+输入命令：
+
+Media deinit 2
+
+![deinit](fig/media_deinit.png)
+
+
+
+#### 2.4.7 使用md/mw命令读写内存
 
 >注意要找一段不用的内存进行修改，内存布局参考make文件夹下的ld文件
 
 ![md read](fig/md.png)
 
-#### 2.4.2 试验现象
+#### 2.4.8 试验现象
 
 ![light](fig/light_screen.jpg)
 

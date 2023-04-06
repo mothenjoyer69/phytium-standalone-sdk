@@ -323,7 +323,7 @@ int FGdmaOpsMemCopy(u32 chan_id, u8 *dst, const u8 *src, fsize_t bytes)
     printf("<GDMA transfer in direct mode>\r\n");
     if (bytes <= 256)
     {
-        printf("Buffer allocation failure \r\n");
+        printf("before dma transfer ...\r\n");
         printf("src buf...\r\n");
         FtDumpHexByte((const u8 *)src, bytes);
         printf("dst buf...\r\n");
@@ -405,7 +405,7 @@ int FGdmaOpsMemCopy(u32 chan_id, u8 *dst, const u8 *src, fsize_t bytes)
     }
     else
     {
-        FGDMA_ERROR("The The Memcpy test failed !!!");
+        FGDMA_ERROR("The Memcpy test failed !!!");
         ret = FGDMA_OPS_MEMCPY_TEST_FAILED;
         goto free_chan_exit;
     }

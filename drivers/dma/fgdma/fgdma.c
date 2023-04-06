@@ -238,6 +238,12 @@ FError FGdmaAllocateChan(FGdma *const instance_p, FGdmaChan *const dma_chan,
     instance_p->chans[chan_idx] = dma_chan;
     dma_chan->gdma = instance_p;
 
+    if (dma_chan->config.wait_mode == FGDMA_WAIT_INTR)
+    {
+        /* enable channel interrupt */
+        FGdmaChanIrqEnable(base_addr, chan_idx, FGDMA_CHX_INT_CTRL_TRANS_END_ENABLE);
+    }
+    
     return ret;
 }
 
@@ -353,9 +359,6 @@ FError FGdmaDirectTransfer(FGdmaChan *const chan_p, uintptr src_addr, uintptr ds
     FGDMA_WRITEREG(base_addr, FGDMA_CHX_TS_OFFSET(chan_idx), data_len);
 
     FGDMA_INFO("ts: 0x%x", FGDMA_READREG(base_addr, FGDMA_CHX_TS_OFFSET(chan_idx)));
-
-    /* enable channel interrupt */
-    FGdmaChanIrqEnable(base_addr, chan_idx, FGDMA_CHX_INT_CTRL_TRANS_END_ENABLE);
 
     /* enable channel and start transfer */
     FGdmaChanEnable(base_addr, chan_idx);
@@ -488,9 +491,6 @@ FError FGdmaBDLTransfer(FGdmaChan *const chan_p)
     /* num of BDL entry */
     FGDMA_WRITEREG(base_addr, FGDMA_CHX_LVI_OFFSET(chan_idx), FGDMA_CHX_LVI_SET(chan_p->config.valid_desc_num));
 
-    /* enable channel interrupt */
-    FGdmaChanIrqEnable(base_addr, chan_idx, FGDMA_CHX_INT_CTRL_TRANS_END_ENABLE);
-
     /* enable channel and start transfer */
     FGdmaChanEnable(base_addr, chan_idx);
 
@@ -526,10 +526,8 @@ FError FGdmaStart(FGdma *const instance_p)
     reg_val |= FGDMA_CTL_OT_SET(FGDMA_OUTSTANDING); /* 设置传输outstanding数 */
     reg_val |= FGDMA_CTL_ENABLE; /* 使能DMA传输 */
     FGDMA_WRITEREG(base_addr, FGDMA_CTL_OFFSET, reg_val);
-    
 
-
-    return FGDMA_SUCCESS; // 放到初始化
+    return FGDMA_SUCCESS; //放到初始化
 }
 
 /**

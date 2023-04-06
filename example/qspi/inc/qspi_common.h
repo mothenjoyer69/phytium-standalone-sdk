@@ -31,7 +31,7 @@ extern "C"
 {
 #endif
 
-#define FQSPI_DEBUG_TAG "FQSPI"
+#define FQSPI_DEBUG_TAG "FQSPI_TEST"
 #define FQSPI_ERROR(format, ...)    FT_DEBUG_PRINT_E(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FQSPI_WARN(format, ...)     FT_DEBUG_PRINT_W(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FQSPI_INFO(format, ...)     FT_DEBUG_PRINT_I(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)

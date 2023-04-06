@@ -26,10 +26,16 @@
 #ifndef MEDIA_TEST_EXAMPLE_H
 #define MEDIA_TEST_EXAMPLE_H
 
+/***************************** Include Files *********************************/
+
 #include "ftypes.h"
 #include "ferror_code.h"
-#include "fdcdp_param.h"
 
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+/**************************** Type Definitions *******************************/
 typedef struct
 {
     u8 Blue;
@@ -40,15 +46,44 @@ typedef struct
 
 typedef struct
 {
-    u32 channel;/* data */
-    u32 pixel_mode;
+    u32 channel;
+    u32 width;
+    u32 height;
     u32 multi_mode;
+    u32 color_depth;
+    u32 refresh_rate;
 } InputParm;
+
+/************************** Function Prototypes ******************************/
 
 InputParm *InputParaReturn(void);
 
+/*detect the hpd status*/
 void FMediaHpdDetect(void);
 
-FError FMediaDisplayTest(u32 channel_num, u32 width, u32 height, u32 multimode);
+/*init the media control*/
+FError FMediaCtrlProbe(void);
+
+/* init the media*/
+FError FMediaInit(u32 channel, u32 width, u32 height, u32 multi_mode,u32 color_depth,u32 refresh_rate);
+
+/*init the irq*/
+void FMediaInterruptInit(void);
+
+/*disable the irq*/
+void FMediaInterruptDeinit(void);
+
+/*deinit the dc*/
+FError FMediaChannelDeinit(u32 id);
+
+/*the demo for testing the media*/
+FError FMediaDisplayDemo(void);
+
+/*dump the register*/
+void FMediaDebug(u32 id);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

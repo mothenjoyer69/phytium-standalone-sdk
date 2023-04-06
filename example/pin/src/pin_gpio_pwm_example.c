@@ -49,7 +49,6 @@
 
 #include "pin_common.h"
 #include "pin_gpio_pwm_example.h"
-#include "pin_gpio_intr_example.h"
 /************************** Constant Definitions *****************************/
 #define SYS_TICK_DELAY   10000U
 #define SYS_TICKINTR_PRIORITY  IRQ_PRIORITY_VALUE_11

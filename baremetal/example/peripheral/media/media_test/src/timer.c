@@ -22,17 +22,17 @@
  *  1.0  Wangzq     2022/12/20   Modify the format and establish the version
  */
 
+/***************************** Include Files *********************************/
+
 #include "fgeneric_timer.h"
 #include "finterrupt.h"
 #include "ftypes.h"
 #include "fparameters.h"
-#include "fdp_hw.h"
-#include "fdcdp.h"
 #include "fdebug.h"
-#include "fdcdp_param.h"
 #include "fassert.h"
 #include"media_test_example.h"
 
+/************************** Variable Definitions *****************************/
 #ifdef __aarch64__
     volatile u64 TIMER_BASE_RATE_HZ = 1000;
 #else

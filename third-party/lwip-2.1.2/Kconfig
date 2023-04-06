@@ -1,6 +1,7 @@
 menu "LWIP Configuration"
     source "$(STANDALONE_DIR)/third-party/lwip-2.1.2/ports/Kconfig"
     
+
     config LWIP_NO_SYS
         bool "Lwip No SYS"
         default y
@@ -10,7 +11,18 @@ menu "LWIP Configuration"
         default 'phytium'
         help
             The default name this device will report to other devices on the network.
-
+# application
+    menu "LWIP_APP"
+        config USE_LWIP_APP_LWIPERF
+            bool "Enable lwiperf func"
+            default n
+        config USE_LWIP_APP_PING
+            bool "Enable ping func"
+            default n
+        config USE_LWIP_APP_TFTP
+            bool "Enable tftp func"
+            default n
+    endmenu
 # Lwip Memory config
     menu "Memory configuration"
         choice LWIP_USE_MEMORY_TYPE
@@ -354,7 +366,7 @@ menu "LWIP Configuration"
         int "Default receive window size"
         default 5744 # 4 * default MSS
         range 2440 65535 if !LWIP_WND_SCALE
-        range 2440 1024000 if LWIP_WND_SCALE
+        range 2440 1073725440 if LWIP_WND_SCALE
         help
             Set default TCP receive window size for new TCP sockets.
 
@@ -461,12 +473,20 @@ menu "LWIP Configuration"
         default 60000
         help
             Set maximum segment lifetime in in milliseconds.
+
     config LWIP_WND_SCALE
         bool "Support TCP window scale"
-        depends on SPIRAM_TRY_ALLOCATE_WIFI_LWIP
         default n
         help
             Enable this feature to support TCP window scaling.
+    config LWIP_TCP_RCV_SCALE
+        int  "Window size scaling factor"
+        depends on LWIP_WND_SCALE
+        range 0 14
+        default 0
+        help
+            Set the desired scaling factor (shift count in the range of [0..14]).
+            The value can raise the ceiling of TCP_WND.
     config LWIP_TCP_RTO_TIME
         int "Default TCP rto time"
         default 3000 if !LWIP_TCP_HIGH_SPEED_RETRANSMISSION

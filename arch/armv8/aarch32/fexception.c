@@ -160,7 +160,7 @@ void ShowRegister(FExcFrame *regs_p)
     f_printk("r00:0x%08x r01:0x%08x r02:0x%08x r03:0x%08x\r\n", regs_p->r0, regs_p->r1, regs_p->r2, regs_p->r3);
     f_printk("r04:0x%08x r05:0x%08x r06:0x%08x r07:0x%08x\r\n", regs_p->r4, regs_p->r5, regs_p->r6, regs_p->r7);
     f_printk("r08:0x%08x r09:0x%08x r10:0x%08x\r\n", regs_p->r8, regs_p->r9, regs_p->r10);
-    f_printk("fp :0x%08x ip :0x%08x\r\n", regs_p->fp, regs_p->ip);
+    f_printk("r11 :0x%08x r12 :0x%08x\r\n", regs_p->r11, regs_p->r12);
     f_printk("sp :0x%08x lr :0x%08x pc :0x%08x\r\n", regs_p->sp, regs_p->lr, regs_p->pc);
     f_printk("cpsr:0x%08x\r\n", regs_p->cpsr);
 }

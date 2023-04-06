@@ -32,7 +32,7 @@ mainmenu "Phytium Baremetal Configuration"
 			hex "Spin-lock shared memory"
 			default 0x80000000
 
-		config TARGET_CPU_ID
+		config TARGET_CPU_MASK
 			int "Destination CPU id"
 			default 1
 
