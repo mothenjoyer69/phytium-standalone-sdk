@@ -3,8 +3,12 @@ THIRDP_CUR_DIR := $(STANDALONE_DIR)/third-party
 # lwip
 include $(THIRDP_CUR_DIR)/lwip-2.1.2/lwip.mk
 
+ifdef CONFIG_USE_LVGL
+
+$(shell export PATH=$(THIRDP_CUR_DIR)/lvgl-8.3:$PATH)
 
 include $(THIRDP_CUR_DIR)/lvgl-8.3/lvgl.mk
+endif #CONFIG_USE_LVGL
 
 ifdef CONFIG_USE_LETTER_SHELL
 # src files

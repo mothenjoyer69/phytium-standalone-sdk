@@ -214,6 +214,9 @@ void FPwmEnable(FPwmCtrl *pctrl, u32 channel);
 /* dump some pwm registers value */
 void FPwmDump(uintptr base_addr);
 
+/* control gpio output */
+void FPwmGpioSet(FPwmCtrl *pctrl, u32 channel, u32 output);
+
 #ifdef __cplusplus
 }
 #endif

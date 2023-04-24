@@ -24,7 +24,6 @@
 
 #include "fparameters.h"
 #include "fassert.h"
-#include "finterrupt.h"
 #include "fadc.h"
 #include "fadc_hw.h"
 

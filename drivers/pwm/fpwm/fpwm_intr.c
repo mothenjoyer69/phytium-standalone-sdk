@@ -24,7 +24,6 @@
 
 #include "fparameters.h"
 #include "fassert.h"
-#include "finterrupt.h"
 #include "fpwm.h"
 #include "fpwm_hw.h"
 

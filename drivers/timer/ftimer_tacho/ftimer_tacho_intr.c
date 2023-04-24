@@ -26,7 +26,6 @@
 #include "fassert.h"
 #include "ftimer_tacho.h"
 #include "ftimer_tacho_hw.h"
-#include "finterrupt.h"
 
 /************************** Constant Definitions *****************************/
 

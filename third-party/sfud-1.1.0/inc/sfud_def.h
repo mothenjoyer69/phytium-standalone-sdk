@@ -177,6 +177,10 @@ if (!(EXPR))                                                                   \
 #define SFUD_WRITE_MAX_PAGE_SIZE                        256
 #endif
 
+#ifndef SFUD_CMD_ERASE_SECTOR
+#define SFUD_CMD_ERASE_SECTOR                          0xD8          
+#endif
+
 /* send dummy data for read data */
 #ifndef SFUD_DUMMY_DATA
 #define SFUD_DUMMY_DATA                                0xFF
@@ -270,7 +274,7 @@ typedef struct __sfud_spi {
     void (*unlock)(const struct __sfud_spi *spi);
     /* some user data */
     void *user_data;
-} sfud_spi, *sfud_spi_t;
+}  sfud_spi, *sfud_spi_t;
 
 /**
  * serial flash device

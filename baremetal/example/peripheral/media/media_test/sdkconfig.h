@@ -17,6 +17,7 @@
 #define CONFIG_USE_MMU
 /* CONFIG_USE_SYS_TICK is not set */
 #define CONFIG_USE_AARCH64_L1_TO_AARCH32
+/* CONFIG_BOOT_WITH_FLUSH_CACHE is not set */
 /* end of Arch Configuration */
 
 /* Board Configuration */
@@ -68,21 +69,23 @@
 /* CONFIG_ENABLE_FDC_DP is not set */
 #define CONFIG_ENABLE_FDC_DP_USE_LIB
 /* end of Media Configuration */
+/* CONFIG_USE_SCMI_MHU is not set */
 /* end of Components Configuration */
 /* end of Platform Setting */
 
 /* Building Option */
 
 /* CONFIG_LOG_VERBOS is not set */
-/* CONFIG_LOG_DEBUG is not set */
+#define CONFIG_LOG_DEBUG
 /* CONFIG_LOG_INFO is not set */
 /* CONFIG_LOG_WARN is not set */
-#define CONFIG_LOG_ERROR
+/* CONFIG_LOG_ERROR is not set */
 /* CONFIG_LOG_NONE is not set */
 #define CONFIG_USE_DEFAULT_INTERRUPT_CONFIG
 #define CONFIG_INTERRUPT_ROLE_MASTER
 /* CONFIG_INTERRUPT_ROLE_SLAVE is not set */
 /* CONFIG_LOG_EXTRA_INFO is not set */
+/* CONFIG_LOG_DISPALY_CORE_NUM is not set */
 /* CONFIG_BOOTUP_DEBUG_PRINTS is not set */
 
 /* Linker Options */
@@ -115,6 +118,7 @@
 /* end of Cross-Compiler Setting */
 #define CONFIG_OUTPUT_BINARY
 /* end of Compiler Options */
+/* CONFIG_AUTO_GENERATE_MK_DEP is not set */
 /* end of Building Option */
 
 /* Library Configuration */
@@ -139,7 +143,6 @@
 /* CONFIG_USE_YMODEM is not set */
 /* CONFIG_USE_SFUD is not set */
 #define CONFIG_USE_BACKTRACE
-/* CONFIG_USE_FATFS is not set */
 /* CONFIG_USE_FATFS_0_1_4 is not set */
 #define CONFIG_USE_TLSF
 /* CONFIG_USE_SPIFFS is not set */
@@ -159,14 +162,10 @@
 /* CONFIG_CONSOLE_BAUD_OTHER is not set */
 #define CONFIG_CONSOLE_BAUD_OTHER_VAL 115200
 #define CONFIG_CONSOLE_BAUD 115200
-
-/* TFTP flash config */
-
-#define CONFIG_UBOOT_BOARD_IP "192.168.4.20"
-#define CONFIG_UBOOT_HOST_IP "192.168.4.51"
-#define CONFIG_UBOOT_GATEWAY_IP "192.168.4.51"
-#define CONFIG_UBOOT_ELF_BOOT_ADDR "0xf0000000"
-/* end of TFTP flash config */
+/* CONFIG_CONSOLE_UPLOAD_TFTP is not set */
+#define CONFIG_CONSOLE_UPLOAD_YMODEM
+#define CONFIG_CONSOLE_UPLOAD_DIR "/mnt/d/tftboot"
+#define CONFIG_CONSOLE_UPLOAD_IMAGE_NAME "baremetal"
 /* end of PC Console Configuration */
 
 #endif

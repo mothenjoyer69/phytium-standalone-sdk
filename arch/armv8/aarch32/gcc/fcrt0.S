@@ -104,7 +104,7 @@ ldr r2,.LsbssEnd
 	orr	r1,r1, #FPEXC_EN		/* set VFP enable bit, leave the others in orig state */
 	vmsr	FPEXC, r1			/* write back the exception register */
 #ifdef CONFIG_USE_AMP    
-    bl SpinDeinit               /* init spin lock init */
+    bl SpinInit               /* init spin lock init */
 #endif
     bl InterruptEarlyInit
     cpsie   i                   /* enable irq */

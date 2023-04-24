@@ -137,13 +137,13 @@ void FIOPadSetCanMux(u32 can_id)
 {
     if (can_id == FCAN0_ID)
     {
-        /* mio0 */
+		/* can0 */
         FPinSetFunc(FIOPAD_A37, FPIN_FUNC0); /* can0-tx: func 0 */
         FPinSetFunc(FIOPAD_A39, FPIN_FUNC0); /* can0-rx: func 0 */
     }
     else if (can_id == FCAN1_ID)
     {
-        /* mio1 */
+		/* can1 */
         FPinSetFunc(FIOPAD_A41, FPIN_FUNC0); /* can1-tx: func 0 */
         FPinSetFunc(FIOPAD_C41, FPIN_FUNC0); /* can1-rx: func 0 */
     }

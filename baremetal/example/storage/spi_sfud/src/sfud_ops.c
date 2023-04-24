@@ -26,12 +26,12 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include "fparameters.h"
 
 #include "fkernel.h"
 #include "fdebug.h"
 #include "fassert.h"
 #include "ftypes.h"
-
 #include "fgeneric_timer.h"
 
 #include "sfud.h"
@@ -44,7 +44,12 @@
 /**************************** Type Definitions *******************************/
 
 /************************** Variable Definitions *****************************/
+#if defined(TARDIGRADE)
+static size_t device_idx = SFUD_FSPIM0_INDEX;
+#else
 static size_t device_idx = SFUD_FSPIM2_INDEX;
+#endif
+
 static boolean sfud_ready = FALSE;
 
 static inline void FSpimSetupSystick()

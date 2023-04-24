@@ -230,6 +230,7 @@ static void touchpad_get_xy(lv_coord_t * x, lv_coord_t * y)
 static void mouse_init(void)
 {
     /*Your code comes here*/
+
 }
 
 /*Will be called by the library to read the mouse*/
@@ -272,6 +273,8 @@ static void mouse_get_xy(lv_coord_t * x, lv_coord_t * y)
 static void keypad_init(void)
 {
     /*Your code comes here*/
+    
+
 }
 
 /*Will be called by the library to read the mouse*/

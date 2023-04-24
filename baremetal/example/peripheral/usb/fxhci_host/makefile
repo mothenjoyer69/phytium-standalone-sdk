@@ -44,7 +44,3 @@ endif
 rebuild:
 	make clean
 	make
-
-build_all:
-	make build_e2000d_aarch32
-	make build_e2000d_aarch64

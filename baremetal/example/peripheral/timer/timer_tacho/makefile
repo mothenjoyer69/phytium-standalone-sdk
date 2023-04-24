@@ -31,12 +31,3 @@ ifdef CONFIG_OUTPUT_BINARY
 	@cp ./$(CONFIG_TARGET_NAME).bin $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).bin
 endif
 	@ls $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).* -l
-
-# 编译所有支持的平台
-build_all:
-	make build_e2000d_aarch32
-	make build_e2000d_aarch64
-	make build_e2000q_aarch32
-	make build_e2000q_aarch64
-	make build_e2000s_aarch32
-	make build_e2000s_aarch64

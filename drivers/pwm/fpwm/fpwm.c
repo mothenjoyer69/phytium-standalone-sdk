@@ -656,9 +656,10 @@ FError FPwmVariableSet(FPwmCtrl *pctrl, u32 channel, FPwmVariableConfig *pwm_cfg
     FASSERT(pwm_cfg_p != NULL);
     FError ret = FPWM_SUCCESS;
 
+#if defined(FLSD_CONFIG_BASE)
     /* enable lsd pwm syn */
     FPwmLsdEnable(FLSD_CONFIG_BASE, pctrl->config.instance_id);
-
+#endif
     /* bit[0]:set pwm_tim_ctrl SW_RST */
     ret = FPwmReset(pctrl, channel);
     if (ret != FPWM_SUCCESS)
@@ -796,15 +797,38 @@ FError FPwmCfgInitialize(FPwmCtrl *pctrl, const FPwmConfig *input_config_p)
     FPwmDeInitialize(pctrl);
 
     pctrl->config = *input_config_p;
-
+#if defined(CONFIG_TARGET_E2000) 
     ret = FPwmDbReset(pctrl);
     if (ret != FPWM_SUCCESS)
     {
         FPWM_ERROR("%s ,The FPwmDbReset call failed");
         return FPWM_ERR_CMD_FAILED;
     }
-
+#endif
     pctrl->is_ready = FT_COMPONENT_IS_READY;
 
     return ret;
+}
+
+/**
+ * @name: FPwmGpioSet
+ * @msg:  Control gpio output
+ * @param {FPwmCtrl} *pctrl, instance of FPWM controller
+ * @param {u32} channel, pwm module's channel, 0/1
+ * @param {u32} output, set high or low level, 0-low, 1-high
+ * @return void
+ */
+void FPwmGpioSet(FPwmCtrl *pctrl, u32 channel, u32 output)
+{
+    FASSERT(pctrl != NULL);
+    u32 reg_val = 0;
+    uintptr base_addr = pctrl->config.pwm_base_addr + FPWM_N(channel);
+
+    reg_val = FPWM_READ_REG32(base_addr, FPWM_CCR_OFFSET);
+    if(output)
+	    reg_val |= FPWM_CCR_GPIO;
+    else
+        reg_val &= (~FPWM_CCR_GPIO);        
+	FPWM_WRITE_REG32(base_addr, FPWM_CCR_OFFSET, reg_val);
+    
 }

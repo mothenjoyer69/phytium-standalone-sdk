@@ -5,6 +5,8 @@
 CONFIG_TARGET_NAME="e2000d_baremetal_a32"
 # end of Project Configuration
 
+CONFIG_USE_BAREMETAL=y
+
 #
 # Platform Setting
 #
@@ -18,6 +20,7 @@ CONFIG_USE_CACHE=y
 CONFIG_USE_MMU=y
 CONFIG_USE_SYS_TICK=y
 CONFIG_USE_AARCH64_L1_TO_AARCH32=y
+# CONFIG_BOOT_WITH_FLUSH_CACHE is not set
 # end of Arch Configuration
 
 #
@@ -41,8 +44,16 @@ CONFIG_DEFAULT_DEBUG_PRINT_UART1=y
 # CONFIG_USE_QSPI is not set
 CONFIG_USE_GIC=y
 CONFIG_ENABLE_GICV3=y
-# CONFIG_USE_SERIAL is not set
+CONFIG_USE_SERIAL=y
+
+#
+# Usart Configuration
+#
+CONFIG_ENABLE_Pl011_UART=y
+# end of Usart Configuration
+
 CONFIG_USE_GPIO=y
+CONFIG_ENABLE_FGPIO=y
 # CONFIG_USE_ETH is not set
 # CONFIG_USE_CAN is not set
 # CONFIG_USE_I2C is not set
@@ -59,6 +70,8 @@ CONFIG_USE_GPIO=y
 # CONFIG_USE_ADC is not set
 # CONFIG_USE_PWM is not set
 # CONFIG_USE_IPC is not set
+# CONFIG_USE_MEDIA is not set
+# CONFIG_USE_SCMI_MHU is not set
 # end of Components Configuration
 # end of Platform Setting
 
@@ -75,6 +88,7 @@ CONFIG_USE_DEFAULT_INTERRUPT_CONFIG=y
 CONFIG_INTERRUPT_ROLE_MASTER=y
 # CONFIG_INTERRUPT_ROLE_SLAVE is not set
 # CONFIG_LOG_EXTRA_INFO is not set
+# CONFIG_LOG_DISPALY_CORE_NUM is not set
 # CONFIG_BOOTUP_DEBUG_PRINTS is not set
 
 #
@@ -112,6 +126,8 @@ CONFIG_GCC_OPTIMIZE_LEVEL=0
 
 CONFIG_OUTPUT_BINARY=y
 # end of Compiler Options
+
+# CONFIG_AUTO_GENERATE_MK_DEP is not set
 # end of Building Option
 
 #
@@ -125,16 +141,27 @@ CONFIG_USE_NEW_LIBC=y
 #
 # CONFIG_USE_LWIP is not set
 CONFIG_USE_LETTER_SHELL=y
+
+#
+# Letter Shell Configuration
+#
+CONFIG_LS_PL011_UART=y
+CONFIG_DEFAULT_LETTER_SHELL_USE_UART1=y
+# CONFIG_DEFAULT_LETTER_SHELL_USE_UART0 is not set
+# CONFIG_DEFAULT_LETTER_SHELL_USE_UART2 is not set
+# end of Letter Shell Configuration
+
 # CONFIG_USE_AMP is not set
 # CONFIG_USE_SDMMC_CMD is not set
 # CONFIG_USE_YMODEM is not set
 # CONFIG_USE_SFUD is not set
 CONFIG_USE_BACKTRACE=y
-# CONFIG_USE_FATFS is not set
+# CONFIG_USE_FATFS_0_1_4 is not set
 CONFIG_USE_TLSF=y
 # CONFIG_USE_SPIFFS is not set
 # CONFIG_USE_LITTLE_FS is not set
-# CONFIG_USE_CHERRY_USB is not set
+# CONFIG_USE_LVGL is not set
+# CONFIG_USE_FREEMODBUS is not set
 # end of Third-Party Configuration
 
 #
@@ -149,13 +176,8 @@ CONFIG_CONSOLE_BAUD_115200B=y
 # CONFIG_CONSOLE_BAUD_OTHER is not set
 CONFIG_CONSOLE_BAUD_OTHER_VAL=115200
 CONFIG_CONSOLE_BAUD=115200
-
-#
-# TFTP flash config
-#
-CONFIG_UBOOT_BOARD_IP="192.168.4.20"
-CONFIG_UBOOT_HOST_IP="192.168.4.51"
-CONFIG_UBOOT_GATEWAY_IP="192.168.4.51"
-CONFIG_UBOOT_ELF_BOOT_ADDR="0xf0000000"
-# end of TFTP flash config
+# CONFIG_CONSOLE_UPLOAD_TFTP is not set
+CONFIG_CONSOLE_UPLOAD_YMODEM=y
+CONFIG_CONSOLE_UPLOAD_DIR="/mnt/d/tftboot"
+CONFIG_CONSOLE_UPLOAD_IMAGE_NAME="baremetal"
 # end of PC Console Configuration

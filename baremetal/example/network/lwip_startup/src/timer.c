@@ -31,7 +31,7 @@
 #include "timeouts.h"
 
 
-#define TIMER_BASE_RATE_HZ 1000
+#define TIMER_BASE_RATE_HZ 1000 /* 为timer_base_cnt 提供time base */
 #define TIMER_INTERRUPT_PRO IRQ_PRIORITY_VALUE_3
 
 static u32 timer_base_cnt = 0;
@@ -74,7 +74,8 @@ void TimerLoopInit(void)
 
 void TimerLoop(void)
 {
-    static u32 _5ms_appear = 0;
+    u32 _5ms_appear = 0;
+    u32 base_cnt_back = 0;
     TimerLoopInit();
     LSUserShellInit();
 
@@ -92,8 +93,15 @@ void TimerLoop(void)
         {
             _5ms_appear = 0;
         }
+        if(timer_base_cnt != base_cnt_back)
+        {
+            sys_check_timeouts();
+            base_cnt_back = timer_base_cnt;
+        }
     }
 }
+
+
 u32_t sys_now(void)
 {
     return timer_base_cnt;

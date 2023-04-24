@@ -221,11 +221,21 @@ IRQInterruptHandler:
 	msr	CPACR_EL1, x1
 	isb
 	
+/* Read value from the interrupt acknowledge register, which is stored in W0
+	for future parameter and interrupt clearing use. */
+
 	MRS   X0, S3_0_C12_C12_0 /* ICCIAR in x0 as parameter. */
 
-	MSR DAIFClr, #0b0010	/*  Directly clears irq mask */
+	/* Maintain the ICCIAR value across the function call. */
+	STP		X0, X1, [SP, #-0x10]!
+
 	bl	FExceptionInterruptHandler
-	MSR DAIFSet, #0b0010    /*  Directly set irq mask */
+
+/* Restore the ICCIAR value. */
+	LDP		X0, X1, [SP], #0x10
+
+	/* End IRQ processing by writing ICCIAR to the EOI register. */
+	MSR   S3_0_C12_C12_1, x0
 
 /*
  * If floating point access is enabled during interrupt handling,

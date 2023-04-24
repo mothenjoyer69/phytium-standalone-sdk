@@ -41,9 +41,6 @@ extern "C"
 {
 #endif
 
-#define FSPIM0_SFUD_NAME "FSPIM0"
-#define FSPIM1_SFUD_NAME "FSPIM1"
-
 sfud_err FSpimProbe(sfud_flash *flash);
 
 

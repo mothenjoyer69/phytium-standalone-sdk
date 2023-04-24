@@ -20,6 +20,7 @@
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  * 1.0   wangxiaodong  2022/7/7   init commit
+ * 1.1   wangxiaodong  2023/1/30  improve compatibility
  */
 
 #include <stdio.h>
@@ -34,6 +35,11 @@
 #include "fiopad_comm.h"
 #include "fsleep.h"
 
+#if defined(TARDIGRADE)
+#include "fmio_hw.h"
+#include "fmio.h"
+#endif
+
 static FPwmCtrl pwm_ctrl;
 static FPwmConfig pwm_config;
 
@@ -43,7 +49,13 @@ static FPwmConfig pwm_config;
 #define FPWM_TEST_WARRN(format, ...) FT_DEBUG_PRINT_W(FPWM_TEST_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FPWM_TEST_ERROR(format, ...) FT_DEBUG_PRINT_E(FPWM_TEST_DEBUG_TAG, format, ##__VA_ARGS__)
 
+#if defined(TARDIGRADE)
+#define PWM_MIO     FMIO1_ID
+#define DB_ENABLE   FALSE
+#else
 #define DB_ENABLE   TRUE
+#endif
+
 /* pwm channel use, 0/1 */
 #define PWM_CHANNEL_USE     FPWM_CHANNEL_0
 
@@ -52,6 +64,69 @@ static FPwmConfig pwm_config;
 
 /* pwm pulse change times */
 #define PWM_PULSE_CHANGE_TIME   30
+
+
+#if defined(TARDIGRADE)
+static FMioCtrl mio_ctrl;
+
+static FError FMioPwmInit(void)
+{
+    FError ret = FT_SUCCESS;
+    FPwmCtrl *pwm_instance_p = &pwm_ctrl;
+    FMioCtrl *mio_instance_p = &mio_ctrl;
+
+    const FMioConfig *mio_config_p ;
+
+    FPwmConfig pwm_config;
+
+    /* init mio fuction */
+    FIOPadSetMioMux(PWM_MIO);
+
+    mio_config_p = FMioLookupConfig(PWM_MIO);
+    if (NULL == mio_config_p)
+    {
+        printf("Mio error inval parameters.\r\n");
+        return FMIO_ERR_INVAL_PARM;
+    }
+
+    mio_instance_p->config = *mio_config_p;
+
+    printf("mio_base_addr=%p.\r\n", mio_instance_p->config.mio_base_addr);
+    ret = FMioFuncInit(mio_instance_p, FMIO_FUNC_SET_PWM);
+    if (ret != FT_SUCCESS)
+    {
+        printf("Pwm mio init error.\r\n");
+        return ret;
+    }
+    else
+    {
+        printf("Pwm mio function init ok.\r\n");
+    }
+
+
+    /* get standard config of pwm */
+    pwm_config = *FPwmLookupConfig(FPWM0_ID);
+
+    /* Modify configuration */
+    pwm_config.pwm_base_addr = FMioFuncGetAddress(mio_instance_p, FMIO_FUNC_SET_PWM);
+    pwm_config.irq_num[PWM_CHANNEL_USE] = FMioFuncGetIrqNum(mio_instance_p, FMIO_FUNC_SET_PWM);
+
+    FPwmDeInitialize(pwm_instance_p);
+    /* Initialization */
+    ret = FPwmCfgInitialize(pwm_instance_p, &pwm_config);
+    if(ret != FT_SUCCESS)
+    {
+        return ret;
+    }
+
+    /*  callback function for interrupt  */
+ 
+    printf("Pwm channel base addr:0x%x.\r\n",
+            pwm_instance_p->config.pwm_base_addr);
+    
+    return ret;
+}
+#endif
 
 /**
  * @name: FPwmInitTest
@@ -63,15 +138,18 @@ u32 FPwmInitTest(u32 pwm_id)
 {
     FASSERT(pwm_id < FPWM_NUM);
     u32 ret = FPWM_SUCCESS;
-
+#if defined(TARDIGRADE)
+    ret = FMioPwmInit();
+#else
     /* set channel 0 and 1 iopad*/
-    FIOPadSetPwmMux(pwm_id, 0);
+    FIOPadSetPwmMux(pwm_id, 0); 
     FIOPadSetPwmMux(pwm_id, 1);
 
     memset(&pwm_ctrl, 0, sizeof(pwm_ctrl));
     memset(&pwm_config, 0, sizeof(pwm_config));
     pwm_config = *FPwmLookupConfig(pwm_id);
     ret = FPwmCfgInitialize(&pwm_ctrl, &pwm_config);
+#endif
     return ret;
 }
 
@@ -83,6 +161,9 @@ u32 FPwmConfigTest(u32 channel, u16 div, u16 pwm_period, u16 pwm_pulse)
     static boolean db_config_enable = DB_ENABLE; /* whether enable pwm db configuration */
 
     memset(&pwm_cfg, 0, sizeof(pwm_cfg));
+
+    
+#if defined(CONFIG_TARGET_E2000)
     memset(&db_cfg, 0, sizeof(db_cfg));
 
     /* the pwm reset only once */
@@ -101,7 +182,7 @@ u32 FPwmConfigTest(u32 channel, u16 div, u16 pwm_period, u16 pwm_pulse)
         }
         db_config_enable = FALSE;
     }
-
+#endif
     pwm_cfg.tim_ctrl_mode = FPWM_MODULO;
     pwm_cfg.tim_ctrl_div = div;
     pwm_cfg.pwm_period = pwm_period;
@@ -165,13 +246,17 @@ void FPwmDeinitTest(void)
  */
 void FPwmDebug(void)
 {
+#if defined(TARDIGRADE)
+    FPwmDump(pwm_ctrl.config.pwm_base_addr);
+#else
     FPwmDump(pwm_ctrl.config.db_base_addr);
+#endif
 }
 
 static void FPwmCounterIrqCallback(void *args)
 {
     FPwmCtrl *instance_p = (FPwmCtrl *)args;
-    FPWM_TEST_INFO("Pwm%d irq counter callback", instance_p->config.instance_id);
+    FPWM_TEST_INFO("Pwm%d irq counter callback.", instance_p->config.instance_id);
 }
 
 static void FPwmFifoEmptyIrqCallback(void *args)
@@ -224,7 +309,10 @@ u32 FPwmAutoTest(u32 pwm_id)
     FPwmVariableConfig pwm_cfg;
     FPwmDbVariableConfig db_cfg;
     static boolean db_config_enable = DB_ENABLE; /* whether enable pwm db configuration */
-
+    
+#if defined(TARDIGRADE)
+    FMioPwmInit();
+#else   
     /* set channel 0 and 1 iopad*/
     FIOPadSetPwmMux(pwm_id, 0);
     FIOPadSetPwmMux(pwm_id, 1);
@@ -240,8 +328,6 @@ u32 FPwmAutoTest(u32 pwm_id)
     }
 
     memset(&db_cfg, 0, sizeof(db_cfg));
-    memset(&pwm_cfg, 0, sizeof(pwm_cfg));
-
     /* the pwm reset only once */
     if (db_config_enable == TRUE)
     {
@@ -257,7 +343,9 @@ u32 FPwmAutoTest(u32 pwm_id)
             return FPWM_ERR_CMD_FAILED;
         }
     }
+#endif
 
+    memset(&pwm_cfg, 0, sizeof(pwm_cfg));
     pwm_cfg.tim_ctrl_mode = FPWM_MODULO;
     pwm_cfg.tim_ctrl_div = 500 - 1;
     pwm_cfg.pwm_period = 10000;
@@ -272,16 +360,7 @@ u32 FPwmAutoTest(u32 pwm_id)
         return FPWM_ERR_CMD_FAILED;
     }
 
-    memset(&db_cfg, 0, sizeof(db_cfg));
     memset(&pwm_cfg, 0, sizeof(pwm_cfg));
-
-    FPwmDbVariableGet(&pwm_ctrl, &db_cfg);
-    printf("FPwmDbVariableGet:\n");
-    printf("db_cfg.db_rise_cycle = %d\n", db_cfg.db_rise_cycle);
-    printf("db_cfg.db_fall_cycle = %d\n", db_cfg.db_fall_cycle);
-    printf("db_cfg.db_polarity_sel = %d\n", db_cfg.db_polarity_sel);
-    printf("db_cfg.db_in_mode = %d\n", db_cfg.db_in_mode);
-    printf("db_cfg.db_out_mode = %d\n", db_cfg.db_out_mode);
 
     FPwmVariableGet(&pwm_ctrl, PWM_CHANNEL_USE, &pwm_cfg);
     printf("FPwmVariableGet:\n");
@@ -299,6 +378,10 @@ u32 FPwmAutoTest(u32 pwm_id)
     {
         pwm_cfg.pwm_pulse = (pwm_cfg.pwm_pulse + PWM_PULSE_CHANGE) % pwm_cfg.pwm_period;
         FPwmPulseSet(&pwm_ctrl, PWM_CHANNEL_USE, pwm_cfg.pwm_pulse);
+		#if defined(TARDIGRADE)
+        /* toggle gpio output */
+        FPwmGpioSet(&pwm_ctrl, PWM_CHANNEL_USE, (i%2));
+		#endif
         printf("count= %d, pwm_pulse = %d, pwm_period=%d\n", i, pwm_cfg.pwm_pulse, pwm_cfg.pwm_period);
         fsleep_seconds(2);
     }

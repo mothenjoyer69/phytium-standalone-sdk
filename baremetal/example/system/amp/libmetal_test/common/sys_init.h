@@ -31,10 +31,10 @@
 extern "C"
 {
 #endif
-extern struct metal_device *shm_dev ;
 
-s32 SysInit() ;
-void SysCleanup() ;
+int FLibmetalSysInit() ;
+void FLibmetalSysCleanup() ;
+int FRegisterMetalDevice(void);
 
 #ifdef __cplusplus
 }

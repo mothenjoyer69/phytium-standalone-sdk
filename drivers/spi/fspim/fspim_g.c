@@ -70,7 +70,7 @@ const FSpimConfig FSPIM_CONFIG_TBL[FSPI_NUM] =
         .en_test = FALSE,
         .en_dma  = FALSE
     },
-#if defined(CONFIG_TARGET_E2000S) || defined(CONFIG_TARGET_E2000D) || defined(CONFIG_TARGET_E2000Q)
+#if defined(CONFIG_TARGET_E2000)
     [FSPI2_ID] =
     {
         .instance_id  = FSPI2_ID, /* Id of device*/

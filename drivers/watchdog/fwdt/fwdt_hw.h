@@ -121,6 +121,8 @@ static inline u32 FWdtReadWCS(uintptr addr)
     return FWDT_READ_REG32(addr, FWDT_GWDT_WCS);
 }
 
+void FWdtDump(uintptr base_addr);
+
 #ifdef __cplusplus
 }
 #endif

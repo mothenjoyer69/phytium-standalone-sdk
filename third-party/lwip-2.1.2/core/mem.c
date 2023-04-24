@@ -958,7 +958,7 @@ mem_malloc(mem_size_t size_in)
           if (mem2->next != MEM_SIZE_ALIGNED)
           {
             ptr_to_mem(mem2->next)->prev = ptr2;
-          }
+          }      
           MEM_STATS_INC_USED(used, (size + SIZEOF_STRUCT_MEM));
         }
         else

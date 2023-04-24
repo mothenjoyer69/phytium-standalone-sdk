@@ -42,11 +42,18 @@ typedef enum
     SDMMC_HOST_TYPE_NUM
 } sdmmc_host_type_t;
 
+typedef enum
+{
+    SDMMC_SDR_12 = 0,
+    SDMMC_SDR_25
+} sdmmc_bus_speed_type_t;
+
 typedef struct
 {
     int slot;
     sdmmc_host_type_t type;
-    uint32_t flags;         /* Features used by this slot */
+    sdmmc_bus_speed_type_t bus_speed_mode;                 /* Single Date Rate */
+    uint32_t flags;                                /* Features used by this slot */
 #define SDMMC_HOST_WORK_MODE_DMA        (0x1 << 0) /* 1: in dma mode, 0: in pio mode */
 #define SDMMC_HOST_WORK_MODE_IRQ        (0x1 << 1) /* 1: in irq mode, 0: in poll mode */
 #define SDMMC_HOST_REMOVABLE_CARD       (0x1 << 2) /* 1: removable card, tf, 0: non-removable, eMMC */

@@ -27,7 +27,7 @@
 #ifndef FCAN_HW_H
 #define FCAN_HW_H
 
-
+#include "fparameters.h"
 #include "ftypes.h"
 #include "fio.h"
 #include "sdkconfig.h"
@@ -194,7 +194,7 @@ extern "C"
     #define FCAN_DATA_BRP_MAX   512
     #define FCAN_DATA_BRP_INC   1
 
-#elif defined(CONFIG_TARGET_E2000) || defined(FT_TR21)
+#elif defined(CONFIG_TARGET_E2000) || defined(TARDIGRADE)
 
     #define FCAN_ARB_TSEG1_MIN  1
     #define FCAN_ARB_TSEG1_MAX  16

@@ -24,8 +24,8 @@ menu "Board Configuration"
             bool "E2000S"
             select TARGET_E2000
 
-#       config TARGET_TR21
-#           bool "TR21"
+#       config TARGET_TARDIGRADE
+#           bool "TARDIGRADE"
                    
     endchoice # BUILD_TARGET_CHIP_TYPE
 

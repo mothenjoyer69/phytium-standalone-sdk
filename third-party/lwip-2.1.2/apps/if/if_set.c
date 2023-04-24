@@ -30,7 +30,7 @@
 
 #include "shell.h"
 #include "sys_arch.h"
-
+int Max_mtu = -1;
 void SetIf(char* netif_name, char* ip_addr, char* gw_addr, char* nm_addr)
 {
     sys_prot_t cur;
@@ -91,4 +91,55 @@ exit:
 }
 
 
+void SetMtu(char * netif_name , char * Mtu_value)
+{
+    sys_prot_t cur;
+    cur = sys_arch_protect();
+    struct netif *netif = netif_list;
+
+    if(strlen(netif_name) > sizeof(netif->name))
+    {
+        printf("network interface name too long! %d %s \r\n",strlen(netif_name),netif_name);
+        goto exit;
+    }
+    while(netif != NULL)
+    {
+        if(strncmp(netif_name, netif->name, sizeof(netif->name)) == 0)
+            break;
+
+        netif = netif->next;
+        if( netif == NULL )
+        {
+            printf("network interface: %s not found!\r\n", netif_name);
+            goto exit;
+        }
+    }
+    if(!Mtu_value)
+    {
+        printf("Input error : Missing max_value parameters! \n");
+        goto exit;
+    }
+    if(Max_mtu == -1)
+    {
+        Max_mtu = netif->mtu;
+    }
+    
+    int temp = atoi(Mtu_value);
+    if (temp <= 0)
+    {
+        printf("Error: The mtu value input is wrong!\n");
+    }
+    else if(temp > Max_mtu)
+    {
+        printf("Error: The mtu value can not exceed %d !\n",Max_mtu);
+    }
+    else
+    {
+        netif->mtu = temp;
+        printf("Mtu changed ,now is %d \n", netif->mtu);
+    }
+
+exit:
+    sys_arch_unprotect(cur);
+}
 

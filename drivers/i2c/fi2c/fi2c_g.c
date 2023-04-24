@@ -46,7 +46,6 @@
  * @name: FI2C_CONFIG_TBL
  * @msg: I2C驱动的默认配置参数
  */
-#if defined(CONFIG_TARGET_E2000)
 const FI2cConfig FI2C_CONFIG_TBL[FI2C_NUM] =
 {
     [FI2C0_ID] =
@@ -61,49 +60,7 @@ const FI2cConfig FI2C_CONFIG_TBL[FI2C_NUM] =
         .use_7bit_addr = TRUE,
         .speed_rate = FI2C_SPEED_STANDARD_RATE
     },
-    [FI2C1_ID] =
-    {
-        .instance_id = FI2C1_ID,
-        .base_addr = FI2C1_BASE_ADDR,
-        .irq_num = FI2C1_IRQ_NUM,
-        .irq_prority = 0,
-        .ref_clk_hz = FI2C_CLK_FREQ_HZ,
-        .work_mode = FI2C_MASTER,
-        .slave_addr = 0,
-        .use_7bit_addr = TRUE,
-        .speed_rate = FI2C_SPEED_STANDARD_RATE
-    },
-
-    [FI2C2_ID] =
-    {
-        .instance_id = FI2C2_ID,
-        .base_addr = FI2C2_BASE_ADDR,
-        .irq_num = FI2C2_IRQ_NUM,
-        .irq_prority = 0,
-        .ref_clk_hz = FI2C_CLK_FREQ_HZ,
-        .work_mode = FI2C_MASTER,
-        .slave_addr = 0,
-        .use_7bit_addr = TRUE,
-        .speed_rate = FI2C_SPEED_STANDARD_RATE
-    }
-};
-#endif
-
-#if defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_F2000_4)
-const FI2cConfig FI2C_CONFIG_TBL[FI2C_NUM] =
-{
-    [FI2C0_ID] =
-    {
-        .instance_id  = FI2C0_ID,
-        .base_addr = FI2C0_BASE_ADDR,
-        .irq_num  = FI2C0_IRQ_NUM,
-        .irq_prority = 0,
-        .ref_clk_hz = FI2C_CLK_FREQ_HZ,
-        .work_mode = FI2C_MASTER,
-        .slave_addr = 0,
-        .use_7bit_addr = TRUE,
-        .speed_rate = FI2C_SPEED_STANDARD_RATE
-    },
+#if defined(CONFIG_TARGET_E2000) || defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_F2000_4) 
     [FI2C1_ID] =
     {
         .instance_id  = FI2C1_ID,
@@ -129,6 +86,8 @@ const FI2cConfig FI2C_CONFIG_TBL[FI2C_NUM] =
         .use_7bit_addr = TRUE,
         .speed_rate = FI2C_SPEED_STANDARD_RATE
     },
+#endif      
+#if defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_F2000_4) 
     [FI2C3_ID] =
     {
         .instance_id  = FI2C3_ID,
@@ -141,5 +100,5 @@ const FI2cConfig FI2C_CONFIG_TBL[FI2C_NUM] =
         .use_7bit_addr = TRUE,
         .speed_rate = FI2C_SPEED_STANDARD_RATE
     }
+#endif    
 };
-#endif

@@ -98,6 +98,7 @@ FError FXmacSetHandler(FXmac *instance_p, u32 handler_type,
  * @return {*}
  * @note 目前中断只支持单queue的情况
  */
+
 void FXmacIntrHandler(s32 vector, void *args)
 {
     u32 reg_isr;
@@ -119,13 +120,12 @@ void FXmacIntrHandler(s32 vector, void *args)
      * is called, this ISR exits because it is expected that the user will
      * reset the device in nearly all instances.
      */
+    reg_isr = FXMAC_READREG32(instance_p->config.base_address, FXMAC_ISR_OFFSET);
 
     if ((u32)vector == instance_p->config.queue_irq_num[tx_queue_id])
     {
         if (tx_queue_id == 0)
         {
-            reg_isr = FXMAC_READREG32(instance_p->config.base_address, FXMAC_ISR_OFFSET);
-
             if ((reg_isr & FXMAC_IXR_TXCOMPL_MASK) != 0x00000000U)
             {
                 /* Clear TX status register TX complete indication but preserve
@@ -142,7 +142,10 @@ void FXmacIntrHandler(s32 vector, void *args)
                 }
 
                 /* add */
-                FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_ISR_OFFSET, FXMAC_IXR_TXCOMPL_MASK);
+                if(instance_p->caps& FXMAC_CAPS_ISR_CLEAR_ON_WRITE)
+                {
+                    FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_ISR_OFFSET, FXMAC_IXR_TXCOMPL_MASK);
+                }
             }
 
             /* Transmit error conditions interrupt */
@@ -157,21 +160,27 @@ void FXmacIntrHandler(s32 vector, void *args)
                     instance_p->error_irq_handler(instance_p->error_args, FXMAC_SEND, reg_temp);
                 }
                 /* add */
-                FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_ISR_OFFSET, FXMAC_IXR_TX_ERR_MASK);
+                if(instance_p->caps& FXMAC_CAPS_ISR_CLEAR_ON_WRITE)
+                {
+                    FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_ISR_OFFSET, FXMAC_IXR_TX_ERR_MASK);
+                }
             }
 
             /* add restart */
             if ((reg_isr & FXMAC_IXR_TXUSED_MASK) != 0x00000000U)
             {
                 /* add */
-                FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_ISR_OFFSET, FXMAC_IXR_TXUSED_MASK);
+                if(instance_p->caps& FXMAC_CAPS_ISR_CLEAR_ON_WRITE)
+                {
+                    FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_ISR_OFFSET, FXMAC_IXR_TXUSED_MASK);
+                }
 
                 if (instance_p->restart_handler)
                 {
                     instance_p->restart_handler(instance_p->restart_args);
                 }
             }
-
+            
             /* link chaged */
             if ((reg_isr & FXMAC_IXR_LINKCHANGE_MASK) != 0x00000000U)
             {
@@ -179,7 +188,11 @@ void FXmacIntrHandler(s32 vector, void *args)
                 {
                     instance_p->link_change_handler(instance_p->link_change_args);
                 }
-                FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_ISR_OFFSET, FXMAC_IXR_LINKCHANGE_MASK);
+
+                if(instance_p->caps& FXMAC_CAPS_ISR_CLEAR_ON_WRITE)
+                {
+                    FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_ISR_OFFSET, FXMAC_IXR_LINKCHANGE_MASK);
+                }
             }
         }
         else /* use queue number more than 0 */
@@ -219,9 +232,6 @@ void FXmacIntrHandler(s32 vector, void *args)
     {
         if (rx_queue_id == 0)
         {
-            reg_isr = FXMAC_READREG32(instance_p->config.base_address,
-                                      FXMAC_ISR_OFFSET);
-
             /* Receive complete interrupt */
             if ((reg_isr & FXMAC_IXR_RXCOMPL_MASK) != 0x00000000U)
             {
@@ -234,8 +244,10 @@ void FXmacIntrHandler(s32 vector, void *args)
                 instance_p->recv_irq_handler(instance_p->recv_args);
 
                 /* add */
-                FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_ISR_OFFSET, FXMAC_IXR_RXCOMPL_MASK);
-
+                if(instance_p->caps& FXMAC_CAPS_ISR_CLEAR_ON_WRITE)
+                {
+                    FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_ISR_OFFSET, FXMAC_IXR_RXCOMPL_MASK);
+                }
             }
 
             /* Receive error conditions interrupt */
@@ -270,13 +282,19 @@ void FXmacIntrHandler(s32 vector, void *args)
                 /* add */
                 if ((reg_isr & FXMAC_IXR_RXOVR_MASK) != 0x00000000U)
                 {
-                    FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_ISR_OFFSET, FXMAC_IXR_RXOVR_MASK);
+                    if(instance_p->caps& FXMAC_CAPS_ISR_CLEAR_ON_WRITE)
+                    {
+                        FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_ISR_OFFSET, FXMAC_IXR_RXOVR_MASK);
+                    }
                 }
 
                 /* add */
                 if ((reg_isr & FXMAC_IXR_HRESPNOK_MASK) != 0x00000000U)
                 {
-                    FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_ISR_OFFSET, FXMAC_IXR_HRESPNOK_MASK);
+                    if(instance_p->caps& FXMAC_CAPS_ISR_CLEAR_ON_WRITE)
+                    {
+                        FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_ISR_OFFSET, FXMAC_IXR_HRESPNOK_MASK);
+                    }
                 }
 
                 if (reg_temp != 0)
@@ -349,7 +367,6 @@ void FXmacIntrHandler(s32 vector, void *args)
             }
         }
     }
-
 }
 
 

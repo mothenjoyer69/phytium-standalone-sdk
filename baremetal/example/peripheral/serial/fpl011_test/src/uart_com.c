@@ -21,6 +21,7 @@
  * ----- ------     --------    --------------------------------------
  * 1.0  huanghe     2021/11/02  init
  * 1.1  liushengming 2022/02/17 fix bug
+ * 1.2  wangxiaodong 2023/01/30 add normal mode test
  */
 
 #include "ftypes.h"
@@ -38,7 +39,7 @@
 #include "fcpu_info.h"
 #include "sdkconfig.h"
 
-#if defined(CONFIG_TARGET_E2000)
+#if defined(CONFIG_TARGET_E2000) || defined(TARDIGRADE)
     #include "fmio.h"
     #include "fmio_hw.h"
     FMioCtrl uart_test;
@@ -54,7 +55,8 @@
  * The following constant controls the length of the buffers to be sent
  * and received with the UART,This parameter should be guaranteed to trigger an interrupt
  */
-#define INTR_TEST_BUFFER_SIZE   99
+#define INTR_TEST_BUFFER_SIZE   10000
+#define NORMAL_TEST_BUFFER_SIZE	10
 #define POLL_TEST_BUFFER_SIZE   26 //poll mode use the fifo space,no more than 26
 
 /*
@@ -82,7 +84,7 @@ volatile int total_received_count;
 volatile int total_sent_count;
 volatile int total_error_count;
 
-#if defined(CONFIG_TARGET_E2000)
+#if defined(CONFIG_TARGET_E2000) || defined(TARDIGRADE)
 FError FTestMioUartInit(u32 id, FPl011Format *format, FPl011 *uart_p)
 {
     FPl011Config config_value;
@@ -114,7 +116,7 @@ FError FTestMioUartInit(u32 id, FPl011Format *format, FPl011 *uart_p)
         return ERR_GENERAL;
     }
 
-#if defined(CONFIG_TARGET_E2000)
+#if defined(CONFIG_TARGET_E2000) || defined(TARDIGRADE)
     FIOPadSetMioMux(id);
 #endif
 
@@ -139,7 +141,7 @@ FError FTestMioUartInit(u32 id, FPl011Format *format, FPl011 *uart_p)
     }
 
     /* Start Uart */
-    FPl011SetOptions(uart_p, FPL011_OPTION_UARTEN | FPL011_OPTION_RXEN | FPL011_OPTION_TXEN | FPL011_OPTION_DTR | FPL011_OPTION_RTS);
+    FPl011SetOptions(uart_p, FPL011_OPTION_UARTEN | FPL011_OPTION_FIFOEN | FPL011_OPTION_RXEN | FPL011_OPTION_TXEN );
 
     UART_TEST_DEBUG_I("FMioTestUartInit baudrate:%d,data_bits:%d,parity:%d,stopbits:%d is ok.", format->baudrate, format->data_bits + 5, format->parity, format->stopbits + 1);
     return FT_SUCCESS;
@@ -159,7 +161,7 @@ FError FTestUartInit(u32 id, FPl011Format *format, FPl011 *uart_p)
     }
     memcpy(&config_value, config_p, sizeof(FPl011Config)) ;
 
-#if defined(CONFIG_TARGET_E2000)
+#if defined(CONFIG_TARGET_E2000) || defined(TARDIGRADE)
     FIOPadSetUartMux(id);
 #endif
 
@@ -178,7 +180,7 @@ FError FTestUartInit(u32 id, FPl011Format *format, FPl011 *uart_p)
     }
 
     /* Start Uart */
-    FPl011SetOptions(uart_p, FPL011_OPTION_UARTEN | FPL011_OPTION_RXEN | FPL011_OPTION_TXEN | FPL011_OPTION_DTR | FPL011_OPTION_RTS);
+    FPl011SetOptions(uart_p, FPL011_OPTION_UARTEN | FPL011_OPTION_FIFOEN | FPL011_OPTION_RXEN | FPL011_OPTION_TXEN | FPL011_OPTION_DTR | FPL011_OPTION_RTS);
     UART_TEST_DEBUG_I("FTestUartInit baudrate:%d,data_bits:%d,parity:%d,stopbits:%d is ok.", format->baudrate, format->data_bits + 5, format->parity, format->stopbits + 1);
     return FT_SUCCESS;
 }
@@ -203,7 +205,6 @@ void FUartHelloWorld(FPl011 *uart_p)
 
 static void IntrTestHandler(void *args, u32 event, u32 event_data)
 {
-    //UART_TEST_DEBUG_I("inrt:0x%x.",event);
     /* All of the data has been sent */
     if (event == FPL011_EVENT_SENT_DATA)
     {
@@ -267,7 +268,6 @@ FError FUartIntr(FPl011 *uart_ptr)
 
     u32 cpu_id;
     GetCpuId(&cpu_id);
-    printf("cpu_id is cpu_id %d \r\n", cpu_id);
     InterruptSetTargetCpus(uart_ptr->config.irq_num, cpu_id);
 
     InterruptInstall(uart_ptr->config.irq_num, (IrqHandler)FPl011InterruptHandler, uart_ptr, "uart");
@@ -311,7 +311,8 @@ FError FUartIntr(FPl011 *uart_ptr)
     }
 
     FPl011SetOperMode(uart_ptr, FPL011_OPER_MODE_NORMAL);
-    FPl011SetInterruptMask(uart_ptr, ~intr_mask);
+    intr_mask ^= FPl011GetInterruptMask(uart_ptr);
+    FPl011SetInterruptMask(uart_ptr, intr_mask);
 
     if (bad_byte_count != 0)
     {
@@ -323,6 +324,62 @@ FError FUartIntr(FPl011 *uart_ptr)
 
     return FT_SUCCESS;
 }
+
+FError FUartNormalTest(FPl011 *uart_ptr)
+{
+    u32 intr_mask;
+    int i;
+    int bad_byte_count = 0;
+	total_received_count = 0;
+    u32 cpu_id;
+    GetCpuId(&cpu_id);
+    InterruptSetTargetCpus(uart_ptr->config.irq_num, cpu_id);
+    InterruptInstall(uart_ptr->config.irq_num, (IrqHandler)FPl011InterruptHandler, uart_ptr, "uart");
+    InterruptUmask(uart_ptr->config.irq_num);
+	FPl011SetHandler(uart_ptr, IntrTestHandler, NULL);
+	FPl011SetRxFifoThreadhold(uart_ptr,FPL011IFLS_RXIFLSEL_1_4);
+    FPl011SetTxFifoThreadHold(uart_ptr,FPL011IFLS_TXIFLSEL_1_2);
+
+    printf("base = %p, irq= %d \n", uart_ptr->config.base_address, uart_ptr->config.irq_num );
+
+    intr_mask = (FPL011IMSC_RXIM |
+				FPL011IMSC_TXIM |
+				FPL011IMSC_RTIM |
+				FPL011IMSC_FEIM |
+				FPL011IMSC_PEIM | 
+				FPL011IMSC_BEIM |
+				FPL011IMSC_OEIM);
+
+    FPl011SetInterruptMask(uart_ptr, intr_mask);
+
+	/* Use normal mode. */
+    FPl011SetOperMode(uart_ptr, FPL011_OPER_MODE_NORMAL);
+
+    for (i = 0; i < NORMAL_TEST_BUFFER_SIZE; i++) {
+		send_buffer_i[i] = (i % 26) + 'A';
+		recv_buffer_i[i] = 0;
+	}
+
+    printf("uart send %c~%c characters.\n", 'A', 'A'+ NORMAL_TEST_BUFFER_SIZE-1);
+    printf("uart recv begin, you can put %d characters from uart to test.\n", NORMAL_TEST_BUFFER_SIZE);
+   
+    FPl011Receive(uart_ptr,recv_buffer_i,NORMAL_TEST_BUFFER_SIZE);
+    total_error_count = 0;
+    total_sent_count = FPl011Send(uart_ptr, send_buffer_i, NORMAL_TEST_BUFFER_SIZE);
+    while ((total_error_count == 0) && ((total_sent_count != NORMAL_TEST_BUFFER_SIZE) || (total_received_count != NORMAL_TEST_BUFFER_SIZE)))
+    {
+        
+    }
+    for (i = 0; i < total_received_count; i++)
+    {
+        printf("Received %d character = %c.\n", i, recv_buffer_i[i]);
+    }
+    intr_mask ^= FPl011GetInterruptMask(uart_ptr);
+    FPl011SetInterruptMask(uart_ptr, intr_mask);
+
+	return FT_SUCCESS;
+}
+
 
 
 FError FUartPolled(FPl011 *uart_ptr)
@@ -373,7 +430,7 @@ FError FUartPolled(FPl011 *uart_ptr)
     return ERR_SUCCESS;
 }
 
-#if defined(CONFIG_TARGET_E2000)
+#if defined(CONFIG_TARGET_E2000) || defined(TARDIGRADE)
 /*set uart id to default config and unenable*/
 FError FTestMioUartDeinit(FPl011 *uart_p)
 {
@@ -398,7 +455,7 @@ FError FTestMioUartDeinit(FPl011 *uart_p)
     }
     /* Stop Uart */
     u32 reg = 0U;
-    reg &= ~(FPL011_OPTION_UARTEN | FPL011_OPTION_RXEN | FPL011_OPTION_TXEN);
+    reg &= ~(FPL011_OPTION_UARTEN | FPL011_OPTION_FIFOEN | FPL011_OPTION_RXEN | FPL011_OPTION_TXEN);
     FPl011SetOptions(uart_p, reg);
     /*set is_ready to no_ready*/
     uart_p->is_ready = 0U;
@@ -421,7 +478,7 @@ FError FTestUartDeinit(FPl011 *uart_p)
     }
     /* Stop Uart */
     u32 reg = 0U;
-    reg &= ~(FPL011_OPTION_UARTEN | FPL011_OPTION_RXEN | FPL011_OPTION_TXEN);
+    reg &= ~(FPL011_OPTION_UARTEN | FPL011_OPTION_FIFOEN | FPL011_OPTION_RXEN | FPL011_OPTION_TXEN | FPL011_OPTION_DTR | FPL011_OPTION_RTS);
     FPl011SetOptions(uart_p, reg);
     /*set is_ready to no_ready*/
     uart_p->is_ready = 0U;

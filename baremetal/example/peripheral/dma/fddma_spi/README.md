@@ -27,8 +27,7 @@
     3. make boot   将目录下的工程进行编译，并将生成的elf 复制到目标地址
     4. make load_e2000q_aarch64  将预设64bit e2000d 下的配置加载至工程中
     5. make load_e2000q_aarch32  将预设32bit e2000d 下的配置加载至工程中
-    8. make menuconfig   配置目录下的参数变量
-    9. make build_all    编译目录下的项目工程
+    6. make menuconfig   配置目录下的参数变量
 
 - 具体使用方法为：
     - 在当前目录下

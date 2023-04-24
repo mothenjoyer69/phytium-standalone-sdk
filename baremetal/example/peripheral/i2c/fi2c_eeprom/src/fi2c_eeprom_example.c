@@ -20,6 +20,7 @@
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  * 1.0  liushengming 2022/02/17    first commit
+ * 1.0  wangxiaodong 2023/01/17    add mio simulate i2c
  */
 
 #include <string.h>
@@ -36,7 +37,19 @@
 #include "fi2c_eeprom_example.h"
 #include "fi2c_hw.h"
 
+#if defined(TARDIGRADE)
+#include "fmio_hw.h"
+#include "fmio.h"
+#include "fiopad.h"
+
+static FMioCtrl mio_device;
+#endif
+
+#define AT24_MIO FMIO0_ID
+
+
 static FI2c device;
+
 static int flag_intr = 0;
 #define IO_BUF_LEN 64
 static u8 write_buf[IO_BUF_LEN] __attribute__((aligned(4)));
@@ -324,9 +337,9 @@ static void FI2cEepromSetIoMux(u32 instance_id)
     FPinIndex sclpad_off, sdapad_off;
     FPinFunc scl_fun, sda_fun;
 
+#if defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_F2000_4)
     switch (instance_id)
     {
-#if defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_F2000_4)
         case FI2C0_ID:
             sclpad_off = FIOCTRL_I2C0_SCL_PAD; /* i2c0-scl: func 0 */
             sdapad_off = FIOCTRL_I2C0_SDA_PAD; /* i2c0-sda: func 0 */
@@ -372,11 +385,51 @@ int FI2cEepromInit(u32 instance_id, int speed_rate)
 
     memset(instance_p, 0, sizeof(*instance_p));
 
+#if defined(TARDIGRADE)
+
+    FMioCtrl *pctrl = &mio_device;
+    const FMioConfig *mio_config_p ;
+
+    /* init mio fuction */
+    FIOPadSetMioMux(AT24_MIO);
+
+    mio_config_p = FMioLookupConfig(AT24_MIO);
+    if (NULL == mio_config_p)
+    {
+        FI2C_ERROR("Mio error inval parameters.");
+        return FMIO_ERR_INVAL_PARM;
+    }
+
+    pctrl->config = *mio_config_p;
+    status = FMioFuncInit(pctrl, FMIO_FUNC_SET_I2C);
+    if (status != FMIO_SUCCESS)
+    {
+        FI2C_ERROR("Eeprom MioInit error.");
+        return status;
+    }
+
     /* Lookup default configs by instance id */
     config_p = FI2cLookupConfig(instance_id);
     if (NULL == config_p)
     {
-        FI2C_ERROR("Config of i2c instance %d non found", instance_id);
+        FI2C_ERROR("Config of i2c instance %d non found.", instance_id);
+        return -1;
+    }
+
+    /* Modify configuration */
+    input_cfg = *config_p;
+    input_cfg.slave_addr = AT24C04_ADDR | AT24C04_BANK1_SEL;
+    input_cfg.speed_rate = speed_rate;
+
+    input_cfg.base_addr = FMioFuncGetAddress(pctrl,FMIO_FUNC_SET_I2C);
+    input_cfg.irq_num = FMioFuncGetIrqNum(pctrl,FMIO_FUNC_SET_I2C);
+#else
+
+    /* Lookup default configs by instance id */
+    config_p = FI2cLookupConfig(instance_id);
+    if (NULL == config_p)
+    {
+        FI2C_ERROR("Config of i2c instance %d is not found.", instance_id);
         return -1;
     }
 
@@ -387,6 +440,9 @@ int FI2cEepromInit(u32 instance_id, int speed_rate)
 
     /* Setup iomux */
     FI2cEepromSetIoMux(instance_id);
+
+#endif
+
     /* Initialization */
     status = FI2cCfgInitialize(instance_p, &input_cfg);
 

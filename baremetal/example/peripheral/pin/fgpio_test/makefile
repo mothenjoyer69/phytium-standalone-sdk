@@ -41,13 +41,9 @@ boot:
 ifdef CONFIG_OUTPUT_BINARY
 	@cp ./$(CONFIG_TARGET_NAME).bin $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).bin
 endif
-	@ls $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).elf -l
+	@ls $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).* -l
 
 rebuild:
 	make clean
 	make
-
-build_all:
-	make build_e2000d_aarch32
-	make build_e2000d_aarch64
 	

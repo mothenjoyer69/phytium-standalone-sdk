@@ -15,6 +15,7 @@ Lwip Port为开发者提供了一系列接口，驱动开发者在完成GMAC/XMA
 6. 管理mac 控制器的状态（phy link status）
 7. 管理lwip 中link up/down 状态
 8. 提供多网卡检索功能
+9. 提供巨帧模式使能
 
 相关源文件为：
 ```

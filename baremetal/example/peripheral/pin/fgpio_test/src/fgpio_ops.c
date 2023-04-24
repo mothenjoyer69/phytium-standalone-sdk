@@ -20,6 +20,7 @@
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  * 1.0   zhugengyu  2022/6/10   init commit
+ * 1.1   wangxiaodong  2023/1/30 improve compatibility
  */
 /***************************** Include Files *********************************/
 #include <string.h>
@@ -28,13 +29,14 @@
 
 #include "finterrupt.h"
 #include "fparameters.h"
+#include "fiopad_comm.h"
 #include "fdebug.h"
 #include "fsleep.h"
 #include "fcpu_info.h"
 
 #include "fgpio.h"
 #include "fgpio_ops.h"
-#include "fpinctrl.h"
+#include "sdkconfig.h"
 
 /************************** Constant Definitions *****************************/
 
@@ -63,12 +65,12 @@ static void FGpioOpsSetupCtrlIRQ(FGpio *ctrl)
     u32 cpu_id;
 #if defined(FGPIO_VERSION_2) /* E2000 GPIO 0 ~ 5 */
     u32 irq_num = ctrl->config.irq_num[0];
-#elif defined(FT_TR21) /*  */
+#else
     u32 irq_num = ctrl->config.irq_num;
 #endif
 
     GetCpuId(&cpu_id);
-    FGPIO_INFO("cpu_id is cpu_id %d, irq_num %d", cpu_id, irq_num);
+    
     InterruptSetTargetCpus(irq_num, cpu_id);
 
     /* setup interrupt */

@@ -27,46 +27,62 @@
 /***************************** Include Files *********************************/
 
 #include "ftypes.h"
-
+#include "fdp.h"
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+/************************** Constant Definitions *****************************/
 
 #define AUX_TIMEOUT 1
 #define AUX_CONNECT 0
-#define dtd_list_max 4
+#define DTD_MAX 4
 
+/**************************** Type Definitions *******************************/
 typedef struct
 {
-    u32 pixel_clock;
-    u32 hor_pixel;
-    u32 ver_pixel;
-    u32 hor_blanking;
-    u32 ver_blanking;
-    u32 hor_sync_front;
-    u32 ver_sync_front;
-    u32 hor_sync_width;
-    u32 ver_sync_width;
-    u8 hor_polarity;
-    u8 ver_polarity;
+    u32 pixel_clock;    /* pixel clock frequence in megahertz unit */
+    u32 hor_pixel;      /* Horizontal total  lines. */
+    u32 ver_pixel;      /* Vertical total lines. */
+    u32 hor_blanking;    /* Horizontal Blanking in pixels minus*/
+    u32 ver_blanking;     /* Vertical Blanking in pixels minus*/
+    u32 hor_sync_front;   /*Horizontal Front Proch in pixels.  */
+    u32 ver_sync_front;   /*vertical Front Proch in pixels. */
+    u32 hor_sync_width;    /* Horizontal Sync Pulse Width in pixels. */
+    u32 ver_sync_width;    /* Vertical Sync Pulse Width in lines. */
+    u8 hor_polarity;      /*0 - active high , 1 - active low  */
+    u8 ver_polarity;      /*0 - active high , 1 - active low   */
 } Auxtable;
+
+/************************** Function Prototypes ******************************/
+
 /*Initialize AUX channel include aux clock Initialization, dp timer Initialization
   and interrupt mask. */
-FError FDpInitAux(FDpPrivateParams *instance_p);
+FError FDpInitAux(FDpCtrl *instance_p);
+
+/*Wait util that an aux reply has been recieved*/
+FError FDpWaitAuxReply(FDpCtrl *instance_p);
 
 /*translate the dp information the dpsync*/
 FError FDpTimingToDpSync(Auxtable *instance_p, FDpSyncParameter *sync);
 
 /*translate the dc information the dcsync*/
-FError FDpTimingToDcSync(Auxtable *instance_p, FDcDisplayVHTimmingConfig *sync);
+FError FDpTimingToDcSync(Auxtable *instance_p, FDcSyncParameter *sync);
 
 /* write phy register through aux channel.*/
-FError FDpSinkDpcdWrite(FDpPrivateParams *instance_p, u32 addr, u8 data);
+FError FDpSinkDpcdWrite(FDpCtrl *instance_p, uintptr addr, u8 data);
 
 /* Read phy register through aux channel. */
-FError FDpSinkDpcdRead(FDpPrivateParams *instance_p, u32 addr, u8 *data);
+FError FDpSinkDpcdRead(FDpCtrl *instance_p, uintptr addr, u8 *data);
 
 /* Get edid information form sink*/
-FError FDpGetEdid(FDpPrivateParams *instance_p, u8 *buffer);
+FError FDpGetEdid(FDpCtrl *instance_p, u8 *buffer);
 
 /*translate the edid information to the struct*/
 FError FDpParseDpEdidDtdList(u8 *buffer, Auxtable *list);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

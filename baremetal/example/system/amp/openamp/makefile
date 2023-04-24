@@ -46,6 +46,30 @@ config_amp_ft2004_aarch32_core0:
 config_amp_ft2004_aarch32_core1:
 	$(MAKE) -C ./core1 build_ft2004_aarch32
 
+config_amp_e2000d_aarch64_core0:
+	$(MAKE) -C ./core0 load_e2000d_aarch64
+
+config_amp_e2000d_aarch64_core1:
+	$(MAKE) -C ./core1 load_e2000d_aarch64
+
+config_amp_e2000d_aarch32_core0:
+	$(MAKE) -C ./core0 load_e2000d_aarch32
+
+config_amp_e2000d_aarch32_core1:
+	$(MAKE) -C ./core1 load_e2000d_aarch32
+
+config_amp_e2000q_aarch64_core0:
+	$(MAKE) -C ./core0 load_e2000q_aarch64
+
+config_amp_e2000q_aarch64_core1:
+	$(MAKE) -C ./core1 load_e2000q_aarch64
+
+config_amp_e2000q_aarch32_core0:
+	$(MAKE) -C ./core0 load_e2000q_aarch32
+
+config_amp_e2000q_aarch32_core1:
+	$(MAKE) -C ./core1 load_e2000q_aarch32
+
 menuconfig_core0:
 	$(MAKE) -C ./core0 menuconfig
 
@@ -59,4 +83,12 @@ config_amp_d2000_aarch64: config_amp_d2000_aarch64_core0 config_amp_d2000_aarch6
 config_amp_d2000_aarch32: config_amp_d2000_aarch32_core0 config_amp_d2000_aarch32_core1
 config_amp_ft2004_aarch64: config_amp_ft2004_aarch64_core0 config_amp_ft2004_aarch64_core1
 config_amp_ft2004_aarch32: config_amp_ft2004_aarch32_core0 config_amp_ft2004_aarch32_core1
+config_amp_e2000d_aarch64: config_amp_e2000d_aarch64_core0 config_amp_e2000d_aarch64_core1
+config_amp_e2000d_aarch32: config_amp_e2000d_aarch32_core0 config_amp_e2000d_aarch32_core1
+config_amp_e2000q_aarch64: config_amp_e2000q_aarch64_core0 config_amp_e2000q_aarch64_core1
+config_amp_e2000q_aarch32: config_amp_e2000q_aarch32_core0 config_amp_e2000q_aarch32_core1
+
+backconfig:
+	$(MAKE) -C ./core0 backup_kconfig
+	$(MAKE) -C ./core1 backup_kconfig
 

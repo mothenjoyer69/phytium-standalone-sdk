@@ -70,6 +70,27 @@ enum lwip_port_link_status ethernetif_link_detect(struct netif *netif)
 	return  FXmacPhyReconnect(lwip_port);
 }
 
+void ethernetif_debug(struct netif *netif)
+{
+    struct LwipPort *lwip_port = (struct LwipPort *)(netif->state);
+    FXmacLwipPort *instance_p;
+	if(lwip_port == NULL)
+	{
+        FXMAC_LWIP_NET_PRINT_E("lwip_port is an NULL pointer");
+        return;
+    }
+	instance_p = (FXmacLwipPort *)lwip_port->state;
+	if (instance_p->instance.is_ready != FT_COMPONENT_IS_READY)
+	{
+        FXMAC_LWIP_NET_PRINT_E("The drive is not ready");
+		return ;
+	}
+    
+    FXmacDebugTxPrint(&instance_p->instance);
+    FXmacDebugRxPrint(&instance_p->instance);
+    FXmacDebugUsxPrint(&instance_p->instance);
+}
+
 static void ethernetif_start(struct netif *netif)
 {
     struct LwipPort *lwip_port = (struct LwipPort *)(netif->state);
@@ -93,7 +114,6 @@ static void ethernetif_deinit(struct netif *netif)
 
     FXmacLwipPort *instance_p = (FXmacLwipPort *)(lwip_port->state);
 
-    FXmacStop(&instance_p->instance);
     FXmacLwipPortStop(instance_p);
 }
 
@@ -115,9 +135,7 @@ static err_t low_level_output(struct netif *netif, struct pbuf *p)
     FASSERT(lwip_port != NULL);
 
     instance_p = (FXmacLwipPort *)(lwip_port->state) ;
-#if !NO_SYS
-    portENTER_CRITICAL();
-#endif
+
 #if ETH_PAD_SIZE
     pbuf_header(p, -ETH_PAD_SIZE); /* drop the padding word */
 #endif
@@ -127,9 +145,7 @@ static err_t low_level_output(struct netif *netif, struct pbuf *p)
 #if ETH_PAD_SIZE
     pbuf_header(p, ETH_PAD_SIZE); /* reclaim the padding word */
 #endif
-#if !NO_SYS
-    portEXIT_CRITICAL();
-#endif
+
     if (ret != FT_SUCCESS)
     {
         return ERR_MEM; 
@@ -176,30 +192,25 @@ static void ethernetif_input(struct netif *netif)
     struct pbuf *p;
     SYS_ARCH_DECL_PROTECT(lev);
 
-#if !NO_SYS
-    while (1)
-#endif
+    /* move received packet into a new pbuf */
+    SYS_ARCH_PROTECT(lev);
+    p = low_level_input(netif);
+    SYS_ARCH_UNPROTECT(lev);
+
+    /* no packet could be read, silently ignore this */
+    if (p == NULL)
     {
-        /* move received packet into a new pbuf */
-        SYS_ARCH_PROTECT(lev);
-        p = low_level_input(netif);
-        SYS_ARCH_UNPROTECT(lev);
+        return;
+    }
 
-        /* no packet could be read, silently ignore this */
-        if (p == NULL)
-        {
-            return;
-        }
-
-        /* points to packet payload, which starts with an Ethernet header */
-        ethhdr = p->payload;
-
+    /* points to packet payload, which starts with an Ethernet header */
+    ethhdr = p->payload;
 #if LINK_STATS
-        lwip_stats.link.recv++;
-    #endif /* LINK_STATS */
-        switch (htons(ethhdr->type))
-        {
-        /* IP or ARP packet? */
+    lwip_stats.link.recv++;
+#endif /* LINK_STATS */
+    switch (htons(ethhdr->type))
+    {
+    /* IP or ARP packet? */
         case ETHTYPE_IP:
         case ETHTYPE_ARP:
     #if LWIP_IPV6
@@ -212,7 +223,7 @@ static void ethernetif_input(struct netif *netif)
         case ETHTYPE_PPPOE:
     #endif /* PPPOE_SUPPORT */
 
-            /* full packet send to tcpip_thread to process */
+        /* full packet send to tcpip_thread to process */
             if (netif->input(p, netif) != ERR_OK)
             {
                 LWIP_DEBUGF(NETIF_DEBUG, ("ethernetif_input: IP input error\r\n"));
@@ -225,8 +236,8 @@ static void ethernetif_input(struct netif *netif)
             pbuf_free(p);
             p = NULL;
             break;
-        }
     }
+    
     
     return;
 }
@@ -274,6 +285,9 @@ static err_t low_level_init(struct netif *netif)
         case LWIP_PORT_INTERFACE_SGMII:
             mac_lwip_port_config.interface = FXMAC_LWIP_PORT_INTERFACE_SGMII;
             break;
+        case LWIP_PORT_INTERFACE_USX:
+            mac_lwip_port_config.interface = FXMAC_LWIP_PORT_INTERFACE_USXGMII;
+            break;
         default:
             mac_lwip_port_config.interface = FXMAC_LWIP_PORT_INTERFACE_RGMII;
             break;
@@ -314,11 +328,11 @@ static err_t low_level_init(struct netif *netif)
     /* maximum transfer unit */
     if(instance_p->config & FXMAC_LWIP_PORT_CONFIG_JUMBO) 
     {
-        netif->mtu = FXMAC_MTU_JUMBO - FXMAC_HDR_SIZE;
+        netif->mtu = FXMAC_MTU_JUMBO;
     }
     else
     {
-        netif->mtu = FXMAC_MTU - FXMAC_HDR_SIZE;
+        netif->mtu = FXMAC_MTU;
     }
 
     netif->flags = NETIF_FLAG_BROADCAST | NETIF_FLAG_ETHARP |
@@ -337,6 +351,7 @@ static err_t low_level_init(struct netif *netif)
     lwip_port->ops.eth_input = ethernetif_input;
     lwip_port->ops.eth_deinit = ethernetif_deinit;
     lwip_port->ops.eth_start = ethernetif_start;
+    lwip_port->ops.eth_debug = ethernetif_debug;
 
     FXMAC_LWIP_NET_PRINT_I("ready to leave netif \r\n");
     return ERR_OK;
@@ -364,7 +379,7 @@ static err_t low_level_output_arp_off(struct netif *netif, struct pbuf *q, const
 #endif /* LWIP_ARP */ 
 
 /*
- * ethernetif_init():
+ * ethernetif_xmac_init():
  *
  * Should be called at the beginning of the program to set up the
  * network interface. It calls the function low_level_init() to do the
@@ -372,7 +387,7 @@ static err_t low_level_output_arp_off(struct netif *netif, struct pbuf *q, const
  *
  */
 
-err_t ethernetif_init(struct netif *netif)
+err_t ethernetif_xmac_init(struct netif *netif)
 {
     LWIP_DEBUGF(NETIF_DEBUG, ("*******start init eth\n"));
 
@@ -399,5 +414,7 @@ err_t ethernetif_init(struct netif *netif)
 
     return low_level_init(netif);
 }
+
+
 
 

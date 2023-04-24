@@ -44,9 +44,7 @@
 #include "fqspi_sfud_core.h"
 #endif 
 
-
 static char log_buf[256];
-
 
 void sfud_log_debug(const char *file, const long line, const char *format, ...);
 void sfud_log_info(const char *format, ...);
@@ -76,7 +74,6 @@ static void retry_delay_100us(void)
 sfud_err sfud_spi_port_init(sfud_flash *flash) 
 {
     sfud_err result = SFUD_SUCCESS;
-
     /**
      * add your port spi bus and device object initialize code like this:
      * 1. rcc initialize
@@ -91,23 +88,29 @@ sfud_err sfud_spi_port_init(sfud_flash *flash)
      *    flash->retry.delay = null;
      *    flash->retry.times = 10000; //Required
      */
-#ifdef CONFIG_SFUD_CTRL_FSPIM
-    result = FSpimProbe(flash);
-    if (result == SFUD_SUCCESS)
-    {
-        SFUD_INFO("FSpimProbe success flash.index=%d.", flash->index);
-        goto ret;
-    }
-#endif
 #ifdef CONFIG_SFUD_CTRL_FQSPI
-    result = FQspiProbe(flash);
-    if (result == SFUD_SUCCESS)
+    if (!memcmp(FQSPI0_SFUD_NAME, flash->spi.name, strlen(FQSPI0_SFUD_NAME)))
     {
-        SFUD_INFO("FQspiProbe success flash.index=%d.", flash->index);
-        goto ret;
+        result = FQspiProbe(flash);
+        if (result == SFUD_SUCCESS)
+        {
+            SFUD_INFO("FQspiProbe success flash.index=%d.", flash->index);
+            goto ret;
+        }
+    } else
+#endif
+#ifdef CONFIG_SFUD_CTRL_FSPIM
+    {
+        result = FSpimProbe(flash);
+        if (result == SFUD_SUCCESS)
+        {
+            SFUD_INFO("FSpimProbe success flash.index=%d.", flash->index);
+            goto ret;
+        }
     }
 #endif
     return SFUD_ERR_NOT_FOUND;
+
 ret:
     flash->spi.lock = spi_lock;
     flash->spi.unlock = spi_unlock;

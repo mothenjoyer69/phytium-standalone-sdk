@@ -32,7 +32,12 @@ EXCL_SRC += $(LWIP_CUR_DIR)/lwip-2.1.2/netif/slipif.c \
 	ifdef CONFIG_USE_LWIP_APP_PING # src code of ping app
 		SRC_DIR += $(LWIP_CUR_DIR)/lwip-2.1.2/apps/ping
 		INC_DIR += $(LWIP_CUR_DIR)/lwip-2.1.2/apps/ping
-	endif #CONFIG_USE_LWIP_APP_TFTP
+	endif #CONFIG_USE_LWIP_APP_PING
+
+	ifdef CONFIG_USE_LWIP_APP_LWIPERF # src code of lwiperf app
+		SRC_DIR += $(LWIP_CUR_DIR)/lwip-2.1.2/apps/lwiperf
+		INC_DIR += $(LWIP_CUR_DIR)/lwip-2.1.2/apps/lwiperf
+	endif #CONFIG_USE_LWIP_APP_LWIPERF
 
 	SRC_DIR += $(LWIP_CUR_DIR)/lwip-2.1.2/ports
 	INC_DIR += $(LWIP_CUR_DIR)/lwip-2.1.2/ports

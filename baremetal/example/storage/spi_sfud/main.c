@@ -14,7 +14,7 @@
  * FilePath: main.c
  * Date: 2022-02-10 14:53:41
  * LastEditTime: 2022-02-17 17:35:39
- * Description:  This file is for phytium baremetal hello world
+ * Description:  This file is for spi master sfud main entry.
  *
  * Modify History:
  *  Ver   Who        Date         Changes

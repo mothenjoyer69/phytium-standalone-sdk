@@ -24,6 +24,7 @@
 #include "ftypes.h"
 #include "share_resource.h"
 #include "finterrupt.h"
+#include "fexception.h"
 #include "fcache.h"
 #include "fdebug.h"
 
@@ -72,19 +73,34 @@ void FSgiTestIrqHandler(s32 vector, void *param)
         else if (vector == FGIC_SGI_1_VECT)
         {
             FGIC_SGI_TEST_DEBUG_I("GET sgi 1 irq");
+
+            /* Enable the nested interrupts to allow preemption */ 
+            INTERRUPT_NESTED_ENABLE();
+
             InterruptCoreInterSend(FGIC_SGI_2_VECT, 1 << MASTER_CORE_ID);
-            FGIC_SGI_TEST_DEBUG_I("Exit sgi1");
             while (sgi_preempt_state != 2)
                 ;
             sgi_preempt_state = 1;
+            /* Disable the nested interrupt before exiting IRQ mode */
+            INTERRUPT_NESTED_DISABLE();
+            
             FGIC_SGI_TEST_DEBUG_I("Exit sgi1 is out");
         }
         else if (vector == FGIC_SGI_0_VECT)
         {
+
             FGIC_SGI_TEST_DEBUG_I("GET sgi 0 irq");
+
+            /* Enable the nested interrupts to allow preemption */     
+            INTERRUPT_NESTED_ENABLE();
+
             InterruptCoreInterSend(FGIC_SGI_1_VECT, 1 << MASTER_CORE_ID);
             while (sgi_preempt_state != 1)
                 ;
+
+            /* Disable the nested interrupt before exiting IRQ mode */
+            INTERRUPT_NESTED_DISABLE();
+
             FGIC_SGI_TEST_DEBUG_I("Exit sgi0");
         }
     }
@@ -96,6 +112,8 @@ void FSgiTestIrqHandler(s32 vector, void *param)
     {
         FGIC_SGI_TEST_DEBUG_E("Error test_mode %x", test_mode);
     }
+
+    
 }
 
 int FGicSgiInit(void)

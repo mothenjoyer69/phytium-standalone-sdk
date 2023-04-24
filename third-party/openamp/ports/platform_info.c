@@ -271,7 +271,7 @@ int platform_poll(void *priv)
 	prproc = rproc->priv;
 	while(1) {
 #ifndef CONFIG_USE_OPENAMP_IPI
-		if (metal_io_read32(prproc->kick_io, 0) & 0x2) { //RPROC_M2S_SHIFT
+		if (metal_io_read32(prproc->kick_io, 0) & POLL_STOP) { //RPROC_M2S_SHIFT
 			ret = remoteproc_get_notification(rproc,
 							  RSC_NOTIFY_ID_ANY);
 			if (ret)

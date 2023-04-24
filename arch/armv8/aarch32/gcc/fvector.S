@@ -69,19 +69,17 @@ IrqHandler: /* 0x18 IRQ */
     mrc p15, 0, r0, c12, c12, 0
     isb
 
-    stmfd   sp!, {lr}       /* push lr onto a full descending stack */
-    mrs     lr, spsr        /* r14 = spsr */
-    stmfd   sp!, {lr}       /* push spsr onto a full descending stack   */
-    msr     cpsr_c, #0x1F   /* select sys mode and remote irq mask */
-    stmfd   sp!, {lr}
+    /* save r0 which is interrupt num, lr pushed to maintain alignment */
+    PUSH	{r0, lr}
 
     bl	FExceptionInterruptHandler	/* IRQ vector */    
     
-    ldmfd   sp!, {lr}       /* pop r14 */
-    msr     cpsr_c, #0x92   /* return irq mode and mask irq*/
-    ldmfd   sp!, {lr}       /* pop r14 */
-    msr     spsr_cxsf, lr   /* restore spsr  */
-    ldmfd   sp!, {lr}       /* restore lr */
+    /* get r0 value which is interrupt num */
+    POP	    {r0, lr}
+
+    /* Write the value read from ICCIAR to ICCEOIR, end interrupt.*/
+	mcr p15, 0, r0, c12, c12, 1
+	isb
 
 	pop 	{r1}
 	vmsr    FPEXC, r1
@@ -91,7 +89,6 @@ IrqHandler: /* 0x18 IRQ */
 	vpop    {d0-d7}
 
 	ldmia	sp!,{r0-r3,r12,lr}		/* state restore from compiled code */
-
 
 	subs	pc, lr, #4			/* adjust return */
 

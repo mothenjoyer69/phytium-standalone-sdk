@@ -122,7 +122,7 @@ void FPl011SetSpecificOptions(FPl011 *uart_p, u32 options)
 }
 
 /**
- * @name: FPl011SetSpecificOptions
+ * @name: FPl011ClearSpecificOptions
  * @msg:  Clear the options for the specified driver instance.
  * @param uart_p is a pointer to the uart instance.
  * @param options contains the options to be set which are bit masks
@@ -305,7 +305,7 @@ void FPl011SetTxFifoThreadHold(FPl011 *uart_p, u8 trigger_level)
     fifo_trig_reg = FUART_READREG32(config_p->base_address,
                                     FPL011IFLS_OFFSET);
 
-    fifo_trig_reg &= ~(FPL011IFLS_TXIFLSEL_MASK | FPL011IFLS_RXIFLSEL_MASK);
+    fifo_trig_reg &= ~(FPL011IFLS_TXIFLSEL_MASK);
 
     fifo_trig_reg |= (u32)trigger_level;
 

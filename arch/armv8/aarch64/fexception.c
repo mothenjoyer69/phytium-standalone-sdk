@@ -21,6 +21,7 @@
  * ----- ------     --------    --------------------------------------
  * 1.0   huanghe    2021/7/3     first release
  * 1.1  zhugengyu	2022/06/03		add debugging information	
+ * 1.2  wangxiaodong 2023/2/23	  delete InterruptDeactivation in FExceptionInterruptHandler function
  */
 
 
@@ -86,7 +87,7 @@ static void FExcShowRegister(FExcFrame *regs)
     f_printk("x29:0x%llx x30:0x%llx\r\n", regs->x29, regs->x30);
     f_printk("CPACR_EL1 0x%x\r\n", regs->cpacr);
     f_printk("SPSR_EL1 0x%x\r\n", regs->pstate);
-    f_printk("ELR_EL1 0x%x\r\n", regs->pc);
+    f_printk("ELR_EL1 0x%x\r\n", regs->elr);
     f_printk("SP 0x%x\r\n", regs->sp);
 }
 
@@ -317,7 +318,6 @@ void SynchronousInterrupt(FExcFrame *exc)
 {
     u64 esr, far;
     u64 ec, iss;
-
     f_printk("\r\n Synchronous exception:\r\n");
     esr = AARCH64_READ_SYSREG(esr_el1);
     far = AARCH64_READ_SYSREG(far_el1);
@@ -342,7 +342,6 @@ void SErrorInterrupt(FExcFrame *exc)
 {
     u64 esr, far;
     u64 ec, iss;
-
     f_printk("\r\n SError exception:\r\n");
     esr = AARCH64_READ_SYSREG(esr_el1);
     far = AARCH64_READ_SYSREG(far_el1);
@@ -388,8 +387,6 @@ void FExceptionInterruptHandler(void *temp)
         f_printk("no handler is exist \r\n");
     }
 
-    /* end of interrupt */
-    InterruptDeactivation(ir);
 }
 
 _WEAK void FIQInterrupt(void *value)

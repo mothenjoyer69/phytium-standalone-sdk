@@ -19,7 +19,7 @@
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 0.1.0  liushengming  2022/06/20  init
+ * 1.0  liushengming  2022/06/20  init
  */
 #ifndef FMIO_HW_H
 #define FMIO_HW_H
@@ -56,7 +56,9 @@ enum
 {
     FMIO_FUNC_SET_I2C = 0b00,
     FMIO_FUNC_SET_UART = 0b01,
-
+#if defined(TARDIGRADE)
+    FMIO_FUNC_SET_PWM = 0b10,
+#endif
     FMIO_NUM_OF_MIO_FUNC
 };
 

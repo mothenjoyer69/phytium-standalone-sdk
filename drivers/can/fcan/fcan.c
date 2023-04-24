@@ -266,7 +266,7 @@ static FError FCanCalcBittiming(FCanBaudrateConfig *bt_p, u32 target_baudrate, u
         baudrate_error = (u32)v64;
         if (baudrate_error > CAN_CALC_MAX_ERROR)
         {
-            FCAN_ERROR("Baudrate error");
+            FCAN_ERROR("Baudrate error.");
             return FCAN_FAILURE;
         }
     }
@@ -304,7 +304,7 @@ static FError FCanCalcBittiming(FCanBaudrateConfig *bt_p, u32 target_baudrate, u
     /* real baudrate */
     if (target_baudrate != FCAN_CLK_FREQ_HZ / (bt->brp * (CAN_CALC_SYNC_SEG + tseg1 + tseg2)))
     {
-        FCAN_ERROR("Target baudrate calculate timing failed");
+        FCAN_ERROR("Target baudrate calculate timing failed.");
         return FCAN_FAILURE;
     }
 
@@ -436,7 +436,7 @@ void FCanReset(FCanCtrl *instance_p)
     reg_value = FCAN_READ_REG32(config_p->base_address, FCAN_CTRL_OFFSET);
     if (reg_value & FCAN_CTRL_XFER_MASK)
     {
-        FCAN_ERROR("Can is not in configration mode\n");
+        FCAN_ERROR("Can is not in configration mode.");
         return;
     }
 
@@ -479,7 +479,7 @@ FError FCanCfgInitialize(FCanCtrl *instance_p, const FCanConfig *input_config_p)
     */
     if (FT_COMPONENT_IS_READY == instance_p->is_ready)
     {
-        FCAN_WARN("Device is already initialized!!!");
+        FCAN_WARN("Device is already initialized.");
     }
 
     /*Set default values and configuration data */
@@ -663,8 +663,8 @@ FError FCanSend(FCanCtrl *instance_p, FCanFrame *frame_p)
     if (frame_p->canid & CAN_EFF_FLAG)
     {
         /* Extended CAN id format */
-        id = FCAN_IDR_ID2_GET(frame_p->canid & CAN_EFF_MASK);
-        id |= FCAN_IDR_ID1_GET((frame_p->canid & CAN_EFF_MASK) >>
+        id = FCAN_IDR_ID2_SET(frame_p->canid & CAN_EFF_MASK);
+        id |= FCAN_IDR_ID1_SET((frame_p->canid & CAN_EFF_MASK) >>
                                (CAN_EFF_ID_BITS - CAN_SFF_ID_BITS));
 
         /* The substibute remote TX request bit should be "1"
@@ -707,7 +707,7 @@ FError FCanSend(FCanCtrl *instance_p, FCanFrame *frame_p)
     else
     {
         /* Standard CAN id format */
-        id = FCAN_IDR_ID1_GET(frame_p->canid & CAN_SFF_MASK);
+        id = FCAN_IDR_ID1_SET(frame_p->canid & CAN_SFF_MASK);
 
         if (frame_p->canid & CAN_RTR_FLAG)
         {
@@ -882,7 +882,7 @@ FError FCanBaudrateSet(FCanCtrl *instance_p, FCanBaudrateConfig *baudrate_p)
             FCAN_ERROR("FCanBaudrateSet FCAN_DATA_SEGMENT baudrate = %d invalid", baudrate);
             return FCAN_INVAL_PARAM;
         }
-#elif defined(CONFIG_TARGET_E2000)
+#elif defined(CONFIG_TARGET_E2000) || defined(TARDIGRADE)
         if ((segment == FCAN_ARB_SEGMENT) && ((baudrate > FCAN_BAUDRATE_1000K) || (baudrate < FCAN_BAUDRATE_10K)))
         {
             FCAN_ERROR("FCanBaudrateSet FCAN_ARB_SEGMENT baudrate = %d invalid", baudrate);

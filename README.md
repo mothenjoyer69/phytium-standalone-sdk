@@ -96,6 +96,7 @@ release 分支：发布分支，包含核心启动代码、芯片外设驱动、
 
 - 参考[例程](./baremetal/example)，开始使用SDK
 
+- 参考[系统测试](./example)，开始使用重构后的系统测试用例(v1.1版本重构了部分测试用例)
 ---
 
 ## 3. 硬件参考
@@ -270,11 +271,11 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 
 ### 5.3 CPU
 
-#### 5.3.1 [MMU](./doc/reference/processor/mmu.md)
+#### 5.3.1 [MMU](./doc/reference/cpu/mmu.md)
 
 #### 5.3.2 [FPINCTRL](./doc/reference/sdk/fpinctrl.md)
 
-#### 5.3.2 [INTERRUPT](./doc/reference/processor/interrupt.md)
+#### 5.3.2 [FINTERRUPT](./doc/reference/cpu/finterrupt.md)
 
 ---
 

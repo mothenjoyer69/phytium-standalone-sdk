@@ -30,7 +30,7 @@ extern "C"
 {
 #endif
 
-int f_printk(const char *format, ...) ;
+void f_printk(const char *format, ...) ;
 
 #ifdef __cplusplus
 }

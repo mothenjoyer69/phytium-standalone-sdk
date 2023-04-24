@@ -42,6 +42,12 @@ extern "C"
 /* Devices names */
 #define BUS_NAME        "generic"
 #define SHM_DEV_NAME    "shm"
+#define IPI_DEV_NAME    "ipi"
+#define TTC_DEV_NAME    "ttc"
+
+extern struct metal_device *shm_dev ;
+extern struct metal_device *ipi_dev ;
+extern struct metal_device *ttc_dev ;
 
 static inline void wait_for_interrupt()
 {

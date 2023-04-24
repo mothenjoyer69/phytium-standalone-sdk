@@ -190,15 +190,6 @@ static int FGmacSetupIsr(FGmac *gmac_p)
     u32 irq_num = config_p->irq_num;
     u32 cpu_id;
     u32 irq_priority = IRQ_PRIORITY_VALUE_12 ;
-    #if !NO_SYS
-    
-
-    if(irq_priority < (configMAX_API_CALL_INTERRUPT_PRIORITY))
-    {
-        FGMAC_LWIP_PORT_GMAC_DEBUG_E("gmac irq priority is not applicable, you need set value below configMAX_API_CALL_INTERRUPT_PRIORITY!!!");
-        FASSERT(0);
-    }
-    #endif
 
     /* gic initialize */
     GetCpuId(&cpu_id);
@@ -293,6 +284,12 @@ FError FGmacLwipPortInit(FGmacLwipPort * instance_p)
     if (status != FGMAC_SUCCESS)
     {
         FGMAC_LWIP_PORT_GMAC_DEBUG_W("In %s:EmacPs Configuration Failed....\r\n", __func__);
+    }
+
+    for (size_t i = 0; i < 5; i++)
+    {
+        /* code */
+        FGMAC_LWIP_PORT_GMAC_DEBUG_W("mac addr[%d] is %x ",i,instance_p->hwaddr[i]);
     }
 
     FGmacSetMacAddr(instance_p->instance.config.base_addr, (void *)(instance_p->hwaddr));

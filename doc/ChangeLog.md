@@ -1,3 +1,367 @@
+# Phytium Standalone SDK 2023-4-18 ChangeLog
+
+Change Log since 2023-04-13
+
+## common
+- finterrupt: modify priority icc_pmr set and icc_rpr get, according to different configurations.
+
+# Phytium Standalone SDK 2023-4-18 ChangeLog
+
+Change Log since 2023-04-10
+
+## example
+- add new sata test refactoring example.
+
+# Phytium Standalone SDK 2023-4-11 ChangeLog
+
+Change Log since 2023-04-11
+
+## driver
+
+- resolve the driver clock configuration in xmac cannot perform network auto-negotiation bug.
+
+# Phytium Standalone SDK 2023-4-11 ChangeLog
+
+Change Log since 2023-03-30
+
+## example
+
+- update lwip_start_up README.md : add new description about jumbo mode enable and related operating instructions.
+
+## driver
+
+- modify macro definitions about jumbo registers and delete useless code.
+
+## third-party
+
+- add new instructions which can change netif mtu manually according to the actual transmission.
+- modify pbuf alloc type and delete redundant code.
+
+# Phytium Standalone SDK 2023-3-30 ChangeLog
+
+Change Log since 2023-03-29
+
+## example
+
+- lwip instructions has been updated by which we can choose driver type manually.
+- update README.md : add new description about lwip probe instructions.
+
+# Phytium Standalone SDK 2023-3-29 ChangeLog
+
+Change Log since 2023-03-27
+
+## example
+
+- add new gdma test refactoring example: gdma_direct_transfer_example, gdma_bdl_transfer_example, gdma_performance_test_example.
+- little change in old gdma example.
+
+## driver
+
+- add wait mode feature in gdma driver.
+
+# Phytium Standalone SDK 2023-3-27 ChangeLog
+
+Change Log since 2023-03-24
+
+## example
+
+- remove lib_core0 lib_core1 folder,add apu_running and rpu_running,support more example.
+- modified README.md and update picture.
+- fix atomic operation bug.
+
+## doc
+
+- add libmetal.md to introduce how to use it
+
+## third-party
+
+- remove extra code
+
+# Phytium Standalone SDK 2023-3-24 ChangeLog
+
+Change Log since 2023-03-20
+
+## third-party
+
+- add apps lwiperf by which we can test mac bandwidth
+- modify kconfig to add a new feature : LWIP_WND_SCALE,which can boost window maximum
+
+# Phytium Standalone SDK 2023-3-23 ChangeLog
+
+Change Log since 2023-03-20
+
+## example
+
+- modify the lvgl example
+- change the cmd, and interface , add the test fig and modify the readme
+
+## driver
+
+- modify the format
+- add a dump function
+- change some function and interface
+- generate a new lib driver of dcdp
+
+## third-party
+
+- delete the unused part of port
+- modify the format
+
+# Phytium Standalone SDK 2023-3-20 ChangeLog
+
+Change Log since 2023-03-17
+
+## aarch
+
+- Adapt exception frame sequence
+
+## example
+
+- Add some exception test example
+
+# Phytium Standalone SDK 2023-3-17 ChangeLog
+
+Change Log since 2023-03-17
+
+- add pwm example
+
+# Phytium Standalone SDK 2023-3-13 ChangeLog
+
+Change Log since 2023-03-3
+
+## third-party
+
+- delete redundant code about NO_SYS macro definition
+- modify kconfig ：delete config_LWIP_PORT_DEBUG_EN and add config_LWIP_USE_MEM__HEAP_DEBUG, which can manage parameters in memory debug mode
+- modify LwipPortStop function : add dhcp_cleanup api and free emac after sys_thread_delete
+
+# Phytium Standalone SDK 2023-3-3 ChangeLog
+
+Change Log since 2023-03-3
+
+# third-party
+
+- delete redundant code about NO_SYS macro definition
+- modify kconfig ：delete config_LWIP_PORT_DEBUG_EN and add config_LWIP_USE_MEM__HEAP_DEBUG, which can manage parameters in memory debug mode
+- modify LwipPortStop function : add dhcp_cleanup api and free emac after sys_thread_delete
+
+# Phytium Standalone SDK 2023-3-3 ChangeLog
+
+Change Log since 2023-03-1
+
+- add qspi example
+
+# Phytium Standalone SDK 2023-3-2 ChangeLog
+
+Change Log since 2023-03-01
+
+- modify for drvier and arch de-couple
+
+## aarch && common
+
+- move felf, finterrupt and fsleep from common to arch, which are arch related
+- move fkernel, fswap from arch to common, which are not arch related
+- fix issue that f_printk have different reture type in implmentation and declaration, which is considered a warning for compiler
+
+## make
+
+- add drviver.mk, board.mk, arch.mk and lib.mk, to seprate src and inc to groups
+- remove un-used packsource.mk
+- support compiling with makefile depends
+- support compiling drviver only without arch support
+
+## drivers
+
+- remove un-used reference to finterrupt.h
+- add port folder to implment stub function of arch
+
+## tools
+
+- add tool export-sdk, demo the usage in export rt-thread bsp
+- remove un-used export_rtt_bsp.py
+
+# Phytium Standalone SDK 2023-3-2 ChangeLog
+
+Change Log since 2023-03-01
+
+## baremetal
+
+- add multi-display test example
+
+## driver
+
+- add multi-display driver and change the config
+
+## third-party
+
+- change the lvgl/port config and adapt to the multi-display config
+
+# Phytium Standalone SDK 2023-03-01 ChangeLog
+
+Change Log since 2023-03-01
+
+## example
+
+- add can example,  modify adc example
+
+## driver
+
+- modify can driver
+
+# Phytium Standalone SDK 2023-3-1 ChangeLog
+
+Change Log since 2023-02-20
+
+## aarch
+
+- Modify AARCH32 and AARCH32 interrupt handler function
+
+## driver
+
+- fix bug of can id handler
+
+## example
+
+- add system/nested_interrupt test example
+- adapt gic sgi test example
+
+# Phytium Standalone SDK 2023-02-27 ChangeLog
+
+Change Log since 2023-02-22
+
+## example
+
+- Adapt the OpenAMP routine to e2000q/d and fix some errors
+
+## third party
+
+* Fixed a flag bit error in non-IPi mode
+
+# Phytium Standalone SDK 2023-02-24 ChangeLog
+
+Change Log since 2023-02-22
+
+## aarch
+
+- move BOOT_WITH_FLUSH_CACHE code into CONFIG_USE_AARCH64_L1_TO_AARCH32
+
+## make
+
+- add E2000/D2000 board config loader/saver
+
+## tools
+
+- rename 'make boot' as 'make deploy' and move to console.mk
+- add config of pre-upload image name and folder
+
+## example
+
+- reduce dupliace 'make boot' and unused makefile target
+
+# Phytium Standalone SDK 2023-02-22 ChangeLog
+
+Change Log since 2023-02-21
+
+## aarch
+
+- add config BOOT_WITH_FLUSH_CACHE and support flush dcache before boot image
+
+# Phytium Standalone SDK 2023-02-21 ChangeLog
+
+Change Log since 2023-02-21
+
+## example
+
+- modified uart fifo test display
+
+# Phytium Standalone SDK 2023-02-21 ChangeLog
+
+Change Log since 2023-02-16
+
+## third party
+
+- modify sfud
+
+# Phytium Standalone SDK 2023-02-16 ChangeLog
+
+Change Log since 2023-02-15
+
+## example
+
+- add uart FIFO test example
+- refresh picture of uart test example
+
+## driver
+
+- fix bug of uart tx_send
+
+# Phytium Standalone SDK 2023-02-15 ChangeLog
+
+Change Log since 2023-02-13
+
+## example
+
+- add sfud_test example
+
+## third party
+
+- modify sfud
+
+# Phytium Standalone SDK 2023-02-09 ChangeLog
+
+Change Log since 2023-02-07
+
+## board
+
+- add E2000 MHU module define
+
+## example
+
+- add scmi example project
+
+## driver
+
+- add scmi base protocol support
+- add mhu of E2000 support
+- add scmi sensor protocol support
+- add scmi performance protocol support
+- add scmi communication to SCP
+
+## doc
+
+- add fscmi_mhu.md file that introduce how to use scmi_mhu drivers
+
+# Phytium Standalone SDK 2023-02-07 ChangeLog
+
+## example
+
+- remove build_all in example
+- set CONFIG_OUTPUT_BINARY as defaut ON
+- modify USR_SRC_DIR in raw_api example to absolute path
+
+## make
+
+- remove build_all.mk
+- add default_load.mk
+- modify compiling output style
+- add make flash_serial to support ymodem image flash
+
+## script
+
+- add script to support ymodem flash and serial access
+
+# Phytium Standalone SDK 2023-01-30 ChangeLog
+
+Change Log since 2023-01-10
+
+## example
+
+- Adapt to tardigrade
+
+## driver
+
+- Adapt to tardigrade
+
 # Phytium Standalone SDK 2023-01-18 v1.0.0 ChangeLog
 
 Change Log since 2023-01-12
@@ -9,7 +373,7 @@ Change Log since 2023-01-12
 
 ## example
 
-- all example xxxx_eg_configs update 
+- all example xxxx_eg_configs update
 - all example sdkconfig sdkconfig.h update
 - get-start/hello_world readme update
 - peripheral/dma/fgdma_async_memcpy/README.md update
@@ -70,7 +434,7 @@ Change Log since 2022-12-30
 ## third-party
 
 - libmetal/backtrace/openamp module to add comments
-  
+
 ## example
 
 - nand/amp module to add comments
@@ -86,7 +450,7 @@ Change Log since 2023-01-09
 ## example
 
 - network/lwip_startup add func sys_now
-- The data type of timer_base_cnt is unified from u64 to u32.  
+- The data type of timer_base_cnt is unified from u64 to u32.
 - LwipTestLoop func modified. add  LinkDetectLoop(netif).
 
 # Phytium Standalone SDK 2023-01-04 ChangeLog
@@ -102,6 +466,7 @@ Change Log since 2023-01-03
 - add header for files (fsleep fprintf fpritk) .c  .h in common/
 
 ## third-party
+
 - modify lwip-2.1.2/ports/kconfig
 - modify lwip-2.1.2/kconfig
 - add header for all .c .h files in lwip-2.1.2/ports
@@ -111,6 +476,7 @@ Change Log since 2023-01-03
 Change Log since 2022-12-27
 
 ## drivers
+
 - update format for eth, usb, pcie, sdmmc
 
 # Phytium Standalone SDK 2022-12-30 ChangeLog
@@ -122,6 +488,7 @@ Change Log since 2022-12-23
 - modify format issues in gic/i2c/ipc/pin/sata/timer/watchdog
 
 ## third-party
+
 - add sata fatfs_0.1.4 port
 - delete fatfs_0.1.3 content
 - delete storage/sata_fatfs content
@@ -174,7 +541,6 @@ Change Log since 2022-12-20
 - modify format issues in sfud
 - modify format issues in littlefs
 
-
 # Phytium Standalone SDK 2022-12-20 ChangeLog
 
 Change Log since 2022-12-14
@@ -187,10 +553,10 @@ Change Log since 2022-12-14
 
 - Modify format issues in dma example
 
-
 # Phytium Standalone SDK 2022-12-14 ChangeLog
 
 Change Log since 2022-12-08
+
 ## aarch64
 
 - modify FilePath name
@@ -231,13 +597,14 @@ Change Log since 2022-12-08
 Change Log since 2022-12-05
 
 ## example
+
 - add LSuserShellNoWaitLoop api.This api can enables the NIC to receive data without blocking.
 - modify file format  all file adopt lf format.
-- add network/lwip_startup 
-- add network/raw_api/tcp_client 
-- add network/raw_api/tcp_server 
-- add network/raw_api/udp_client 
-- add network/raw_api/udp_server 
+- add network/lwip_startup
+- add network/raw_api/tcp_client
+- add network/raw_api/tcp_server
+- add network/raw_api/udp_client
+- add network/raw_api/udp_server
 - delete lwip_tftpclient
 - delete lwip_echo
 
@@ -257,7 +624,6 @@ Change Log since 2022-12-06
 ## example
 
 - Add media test to light the screen
-
 - Add LVGL demo to test the benchmark
 
 ## third-party
@@ -301,7 +667,7 @@ Change Log since 2022-12-01
 - add freemodbus V1.6
 - modified protocol port file of serial
 - add Kconfig to select peripheral and chip
-- modified third-party.mk to add complie freemodbus files 
+- modified third-party.mk to add complie freemodbus files
 
 # Phytium Standalone SDK 2022-12-1 ChangeLog
 
@@ -326,7 +692,7 @@ Change Log since 2022-11-01
 - add test picture
 - modified example description
 - adjust example cmd
-- update get-start\hello_world readme 
+- update get-start\hello_world readme
 - add  get-start\hello_world fig indicating test result
 - update qspi/rtc/wdt_test/sdmmc_cmd/qspi_sfud config for d2000 board
 - update letter_shell readme
@@ -467,7 +833,6 @@ Change Log since 2022-08-24
 
 - Modify adc test example, add auto test
 
-
 # Phytium Standalone SDK 2022-8-18 ChangeLog
 
 Change Log since 2022-08-16
@@ -523,12 +888,12 @@ Change Log since 2022-08-11
 - Modify rtc rtc_ds1339 example to support e2000q,add e2000q default configs
 - Modify timer timer_tacho example to support e2000q,add e2000q default configs
 
-
 # Phytium Standalone SDK 2022-8-11 v0.3.1 ChangeLog
 
 Change Log since v0.3.0
 
 ## README
+
 - add E2000D/S description
 
 # Phytium Standalone SDK 2022-8-5 v0.3.0 ChangeLog
@@ -546,7 +911,7 @@ Change Log since 2022-08-04
 
 ## third-party
 
-- Restruct adapter e2000 
+- Restruct adapter e2000
 
 # Phytium Standalone SDK 2022-08-04 ChangeLog
 
@@ -626,6 +991,7 @@ Change Log since 2022-7-29
 ## example
 
 - Modify the lwip_echo example
+
 # Phytium Standalone SDK 2022-07-29 ChangeLog
 
 Change Log since 2022-07-18
@@ -643,6 +1009,7 @@ Change Log since 2022-07-18
 # third-party
 
 - fix sfud, spiffs, fatfs modules
+
 # Phytium Standalone SDK 2022-07-27 ChangeLog
 
 Change Log since 2022-07-14
@@ -685,7 +1052,7 @@ Change Log since 2022-6-20
 - modify e2000 iomux set function
 - modify some parameters
 
-# driver 
+# driver
 
 - modify qspi read and write driver for E2000, add register port read and write data
 - modify sata controller and pcie-sata read and write driver for E2000
@@ -726,11 +1093,11 @@ Change Log since 2022-6-30
 
 - modify e2000 fparameters_comm.h and add set mio function
 
-# driver 
+# driver
 
 - add fi2c configs and init things
 - create Mio driver for E2000
-- modify uart configs to support E2000 
+- modify uart configs to support E2000
 
 # example
 
@@ -755,7 +1122,7 @@ Change Log since 2022-6-28
 
 # third-party
 
-- modify sfud fspim port to support cs-set 
+- modify sfud fspim port to support cs-set
 
 # example
 
@@ -778,10 +1145,10 @@ Change Log since 2022-6-20
 
 - update fgpio for E2000
 
-
 # Phytium Standalone SDK 2022-06-20 ChangeLog
 
 Change Log since 2022-6-16
+
 ## arch
 
 - fix aarch32 Bss clear bug
@@ -861,7 +1228,7 @@ Change Log since 2022-6-10
 
 ## README
 
-- remove Linux arm aarch64 development environment 
+- remove Linux arm aarch64 development environment
 
 # Phytium Standalone SDK 2022-6-10 ChangeLog
 
@@ -924,7 +1291,6 @@ Change Log since 2022-5-7
 
 # Phytium Standalone SDK 2022-5-13 ChangeLog
 
-
 Change Log since 2022-5-5
 
 ## drivers
@@ -959,12 +1325,13 @@ Change Log since 2022-4-15
 ## example
 
 - Change the command interface
-- Add virtual eeprom 
+- Add virtual eeprom
 - Simulate master-slave communication at D2000
 
 # Phytium Standalone SDK 2022-4-22 ChangeLog
 
 Change Log since 2022-4-15
+
 ## drivers
 
 - Restruct I2C driver
@@ -996,6 +1363,7 @@ Change Log since 2022-4-11
 
 - Add mac lwip port layer to support gmac and xmac
 - Restruct gmac and xmac lwip interface
+
 # Phytium Standalone SDK 2022-4-15 ChangeLog
 
 Change Log since 2022-4-8
@@ -1030,7 +1398,7 @@ Change Log since 2022-4-8
 
 ## third-party
 
-- add spiffs 
+- add spiffs
 - add littlefs, support littlefs dry-run
 
 ## common
@@ -1067,7 +1435,6 @@ Change Log since 2022-2-18
 ## example
 
 - re-organize example of qspi test, broken down into peripheral and storage
-
 
 # Phytium Standalone SDK 2022-3-25 ChangeLog
 
@@ -1116,7 +1483,7 @@ Chang Log since 2022-2-18
 
 Change Log since 2022-2-18
 
-## arch 
+## arch
 
 - Modified some parameters in the MMU and added FSetTlbAttributes interfaces
 
@@ -1159,15 +1526,14 @@ Change Log since 2021-02-7
 
 ## common
 
-- Modify the function interface in the _cpu.c document to change the core content not to respond when the work core does not support it  
-
-- Fixing interrupt.c initialization problems  
+- Modify the function interface in the _cpu.c document to change the core content not to respond when the work core does not support it
+- Fixing interrupt.c initialization problems
 
 ## gicv3
 
-- Modifying cpu interface processing of multi-core interfaces in gicv3 
+- Modifying cpu interface processing of multi-core interfaces in gicv3
 
-##  example
+## example
 
 - Modifying the handling of multi-core function interfaces in Libmetal
 
@@ -1256,23 +1622,22 @@ Change Log since 2021-11-25
 
 ## arch
 
-1. Add stack initialization  
+1. Add stack initialization
 2. Locate the final mode in SVC mode
-3. Initialize the BSS and SBSS segments  
-4. Copy data to the RAM  
-5. Enable the FPU function  
-6. Fpu is pushed when irq is abnormal  
-7. Other exceptions are treated as error exceptions  
+3. Initialize the BSS and SBSS segments
+4. Copy data to the RAM
+5. Enable the FPU function
+6. Fpu is pushed when irq is abnormal
+7. Other exceptions are treated as error exceptions
 
 ## ld
 
-1. Add stack parameter Settings for different exceptions  
-2. Rename variables in different sections  
+1. Add stack parameter Settings for different exceptions
+2. Rename variables in different sections
 
 ## example
 
 1. Letter_shell test modifies the makefile
-
 
 # Phytium Standalone SDK 2021-11-25 ChangeLog
 
@@ -1280,7 +1645,7 @@ Change Log since v0.1.14
 
 ## third-party
 
-- add sfud qspi test 
+- add sfud qspi test
 - restruct sfud_port.c, add spi and qspi probe
 
 ## drivers
@@ -1360,7 +1725,7 @@ Change Log since v0.1.11, 2021.11.15
 
 Change Log since v0.1.10, 2021.11.9
 
-## example 
+## example
 
 - add fspi nor flash example
 
@@ -1416,7 +1781,7 @@ Change Log since v0.1.8, 2021.11.1
 
 - add L3 cache disable
 - modify the savefloatRegister location
-- add 
+- add
 
 # Phytium Standalone SDK v0.1.8 ChangeLog
 
@@ -1443,7 +1808,7 @@ Change Log since v0.1.7, 2021.11.1
 
 ## doc
 
-- add i2c driver api refernce 
+- add i2c driver api refernce
 - add i2c slave & i2c eeprom readme
 - add driver template
 - add more design figure *.dio
@@ -1472,7 +1837,7 @@ Change Log since v0.1.5, 2021.10.19
 - install cross tool to `PHYTIUM_DEV_PATH`
 - update GNU CC version to 10.3.1-2021.07
 - modify CC libc.a for printf issue
-- merge newlib to CC tool 
+- merge newlib to CC tool
 
 # Phytium Standalone SDK v0.1.5 ChangeLog
 
@@ -1495,7 +1860,7 @@ Change Log since v0.1.3, 2021.10.13
 
 ## driver
 
-- add iomux for E2000 
+- add iomux for E2000
 - add nandflash driver for E2000
 
 ## third-party
@@ -1580,6 +1945,7 @@ Change Log since v0.0.11
 - support linkscript config with sdkconfig.h
 
 # Phytium Standalone SDK v0.0.11 ChangeLog
+
 Change Log since v0.0.10
 
 ## drivers

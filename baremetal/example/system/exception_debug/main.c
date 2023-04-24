@@ -20,7 +20,10 @@
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  * 1.0  zhugengyu   2021/11/01  init
+ * 1.1  wangxiaodong 2023/03/20 add synchronous and asynchronous exception test
  */
+
+#include <stdio.h>
 
 #include "sdkconfig.h"
 #ifndef SDK_CONFIG_H__
@@ -30,36 +33,76 @@
 #include "fexception.h"
 #include "fpsci.h"
 #include "fsleep.h"
-#include <stdio.h>
-#include "shell_port.h"
+#include "fmmu.h"
+#include "fio.h"
+#include "fkernel.h"
 
 #ifdef __aarch64__
-void FExcSyncEndHandler(void)
-{
-    printf("Reboot from Sync Error \r\n");
-    fsleep_seconds(10);
-    PsciCpuReset();
-    return;
-}
+#include "faarch64.h"
 #else
+#include "faarch32.h"
+#endif
 
-void FExcDataAbortHandler(void)
+
+static int FExcOpsInvalidMemAccess(void)
 {
-    printf("Reboot from Sync Error \r\n");
-    fsleep_seconds(10);
-    PsciCpuReset();
-    return;
+    static char buf[64] = {0};
+
+    buf[0] = 'A';
+    buf[32] = 'B';
+    printf("Buf @%p buf[0] = %c, buf[32] = %c\r\n",
+           buf, buf[0], buf[32]);
+
+#ifdef __aarch64__           
+    FSetTlbAttributes((uintptr)buf, sizeof(buf), MT_NORMAL | MT_RO | MT_NS);
+#else
+    FSetTlbAttributes((uintptr)buf, sizeof(buf), MT_NORMAL | MT_P_RO_U_RO | MT_NS);
+#endif    
+
+    buf[0] = 'a'; /* cause sync error */
+
+    return 0;
 }
 
+static int FExcOpsUndefInstr(void)
+{
+    printf("Exception debug FExcOpsUndefInstr func\n");
+
+#ifdef __aarch64__
+    AARCH64_READ_SYSREG(SCTLR_EL3);
+#else
+    __MRC(15, 0, 3, 2, 1);
 #endif
+
+    return 0;
+}
+
+static int FExcOpsDataAbort(void)
+{
+    printf("Exception debug FExcOpsDataAbort func\n");
+    uintptr data_addr = 0x02000000;
+    FtOut32(data_addr, 12); /* invalid data access to trap Data abort */
+
+    return 0;
+}
+
+
 
 int main()
 {
-#ifdef __aarch64__
-    FExcRegisterSyncEndHandler(FExcSyncEndHandler);
+    printf("Exception debug func, FT Date: %s, Time: %s\n", __DATE__, __TIME__);
+
+#if defined(CONFIG_EXCEPTION_INVALID_INSTRUCTION)
+    /* Synchronous exception test */
+    FExcOpsUndefInstr();    /* a64--Synchronous-Invalid instructions, a32--UNDEFINED instruction*/
+
+#elif defined(CONFIG_EXCEPTION_ACCESS_PERMISSION_ERROR)
+    /* Synchronous exception test */
+    FExcOpsInvalidMemAccess();/* a64--Synchronous-Memory access, a32--Data Abort */
+
 #else
-    FExcRegisterDataAbortEndHandler(FExcDataAbortHandler);
+    /* Asynchronous exception test */
+    FExcOpsDataAbort(); /* a64--SError, a32--Data Abort */
+
 #endif
-    LSUserShellLoop();
-    return 0;
 }

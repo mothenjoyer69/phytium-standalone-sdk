@@ -43,8 +43,12 @@ const FXmacConfig fxmac_cfg_tbl[FXMAC_NUM] =
     {
         .instance_id = (u32)FXMAC0_ID,               /* Device ID */
         .base_address = (uintptr)FXMAC0_BASE_ADDR, /* Device base address */
+#if defined(FXMAC0_MODE_SEL_BASE_ADDR)
         .extral_mode_base = FXMAC0_MODE_SEL_BASE_ADDR,
+#endif
+#if defined(FXMAC0_LOOPBACK_SEL_BASE_ADDR)
         .extral_loopback_base = FXMAC0_LOOPBACK_SEL_BASE_ADDR,
+#endif
         .interface = FXMAC_PHY_INTERFACE_MODE_SGMII,
         .speed = 1000,
         .duplex = 1,
@@ -53,7 +57,9 @@ const FXmacConfig fxmac_cfg_tbl[FXMAC_NUM] =
         .max_queue_num = 16,
         .tx_queue_id = 0,
         .rx_queue_id = 0,
+#ifdef FXMAC0_HOTPLUG_IRQ_NUM
         .hotplug_irq_num = FXMAC0_HOTPLUG_IRQ_NUM,
+#endif
         .dma_brust_length = 16,
         .network_default_config = FXMAC_DEFAULT_OPTIONS,
         .queue_irq_num =
@@ -62,10 +68,18 @@ const FXmacConfig fxmac_cfg_tbl[FXMAC_NUM] =
             FXMAC0_QUEUE1_IRQ_NUM,
             FXMAC0_QUEUE2_IRQ_NUM,
             FXMAC0_QUEUE3_IRQ_NUM,
+#if defined(FXMAC0_QUEUE4_IRQ_NUM)
             FXMAC0_QUEUE4_IRQ_NUM,
+#endif
+#if defined(FXMAC0_QUEUE5_IRQ_NUM)
             FXMAC0_QUEUE5_IRQ_NUM,
+#endif
+#if defined(FXMAC0_QUEUE6_IRQ_NUM)
             FXMAC0_QUEUE6_IRQ_NUM,
+#endif
+#if defined(FXMAC0_QUEUE7_IRQ_NUM)
             FXMAC0_QUEUE7_IRQ_NUM
+#endif
         }
     },
 #ifdef FXMAC1_ID
@@ -83,7 +97,9 @@ const FXmacConfig fxmac_cfg_tbl[FXMAC_NUM] =
         .max_queue_num = 4,
         .tx_queue_id = 0,
         .rx_queue_id = 0,
+#if defined(FXMAC1_HOTPLUG_IRQ_NUM)
         .hotplug_irq_num = FXMAC1_HOTPLUG_IRQ_NUM,
+#endif
         .dma_brust_length = 16,
         .network_default_config = FXMAC_DEFAULT_OPTIONS,
         .queue_irq_num =

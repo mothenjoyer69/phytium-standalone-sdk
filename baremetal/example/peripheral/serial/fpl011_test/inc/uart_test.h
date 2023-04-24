@@ -47,7 +47,9 @@ FError FTestUartDeinit(FPl011 *uart_p);
 FError FUartIntr(FPl011 *uart_ptr);
 FError FUartPolled(FPl011 *uart_ptr);
 void FUartHelloWorld(FPl011 *uart_ptr);
-
+FError FUartNormalTest(FPl011 *uart_ptr);
+void FTestUartTestRxFifo(FPl011 *uart_ptr, u8 fifo_level);
+void FTestUartTestTxFifo(FPl011 *uart_ptr, u8 fifo_level);
 
 #ifdef __cplusplus
 }

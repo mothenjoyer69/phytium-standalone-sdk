@@ -63,8 +63,7 @@
     4. make load_e2000d_aarch64  将预设64bit e2000d 下的配置加载至工程中
     5. make load_e2000d_aarch32  将预设32bit e2000d 下的配置加载至工程中
     6. make menuconfig   配置目录下的参数变量
-    7. make build_all    编译目录下的项目工程
-    8. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
+    7. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
 
 - 完成平台选择和配置后，输入以下命令完成构建烧录，观察串口返回
 ```
@@ -92,9 +91,9 @@ make clean boot
 
 #### 2.4.1 格式化和挂载 SPIFFS
 
-- 从 nor-flash 中分配一块空间给 SPIFFS 使用，空间起始地址和 SPIFFS 的块大小（默认4096或者0x1000）对齐，这里起始地址设置为4096 = 0x1000，空间是 1MB = 0x100000
+- 从 nor-flash 中分配一块空间给 SPIFFS 使用，空间起始地址和 SPIFFS 的块大小（默认4096或者0x1000）对齐，这里起始地址设置为0 = 0x0，空间是 1MB = 0x100000
 ```
-spiffs init 0x1000  0x100000
+spiffs init 0x0  0x100000
 ```
 
 - 为 SPIFFS 格式化 nor-flash
@@ -151,6 +150,7 @@ spiffs ls
 ## 3. 如何解决问题
 
 ><font size="1">主要记录使用例程中可能会遇到的问题，给出相应的解决方案</font><br />
+- 在划定spiffs挂载空间时，目前测试来看：从0x0开始挂载可以成功，其他位置开始可能会出现format失败的报错，这可能是由对齐方式和擦除单位影响的；
 
 ## 4. 修改历史记录
 

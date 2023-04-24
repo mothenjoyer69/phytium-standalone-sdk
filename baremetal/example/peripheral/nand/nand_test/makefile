@@ -36,17 +36,4 @@ rebuild:
 	make clean
 	make
 
-build_all:
-	make build_e2000d_aarch32
-	make build_e2000d_aarch64
-	make build_e2000q_aarch32
-	make build_e2000q_aarch64
-
-scp:
-	make clean
-	make -j
-	cp ./$(CONFIG_TARGET_NAME).bin $(USER_BOOT_IMAGE).bin
-	scp -r $(USER_BOOT_IMAGE).bin wk@10.23.3.140:/sdb/wk/proj/e2000/wk_5_gdma_flash_model_0813_r11836/dir_flash_mem/e2_hw.bin
-
-
 

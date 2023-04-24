@@ -58,11 +58,6 @@ typedef struct
 
 static u32 device_select_mask ; /* 每一位用于指示那个设备被选择，如0x3 ,则 fspim0 ，fspim1 被选择 */
 static FSpimCore fspim[FSPI_NUM] = {0} ;
-#if defined(CONFIG_TARGET_E2000)
-u32 spim_id = FSPI2_ID; /* E2000 上,使用spi-2上的nor-flash */
-#else
-u32 spim_id = FSPI0_ID; /* 使用spi-0上的nor-flash */
-#endif
 
 #if defined(FSPIM_VERSION_1)
 /* D2000/FT2000-4 使用GPIO引脚控制片选信号 */
@@ -97,7 +92,7 @@ static void SfudSpiPortCsOnOff(FSpimCore *core_p, boolean on)
         FGpioSetOutputValue(cs_p, FGPIO_PIN_HIGH);
 }
 
-#elif defined(FSPIM_VERSION_2)
+#elif defined(FSPIM_VERSION_2) || defined (TARDIGRADE)
 /* E2000 使用FSpimSetChipSelection控制片选信号 */
 static int SfudSpiPortSetupCs(FSpimCore *core_p)
 {
@@ -334,61 +329,80 @@ sfud_err FSpimProbe(sfud_flash *flash)
     sfud_spi *spi_p = &flash->spi; 
     sfud_err result = SFUD_SUCCESS;
     FSpim *spim_p;
-    
-    if (!memcmp(FSPIM2_SFUD_NAME, spi_p->name, strlen(FSPIM2_SFUD_NAME)))
-    {
-        spim_p = &fspim[spim_id].spim;
-        FSpimConfig input_cfg = *FSpimLookupConfig(spim_id);
-        u32 slave_dev = FSPIM_SLAVE_DEV_0;
+    u32 spim_id = FSPI2_ID;
 
-#if defined(FSPIM_VERSION_2) /* E2000 */
+    if (!memcmp(FSPIM0_SFUD_NAME, spi_p->name, strlen(FSPIM0_SFUD_NAME)))
+    {
+        spim_id = FSPI0_ID;
+    } 
+    else if (!memcmp(FSPIM1_SFUD_NAME, spi_p->name, strlen(FSPIM1_SFUD_NAME)))
+    {
+        spim_id = FSPI1_ID;
+    }
+
+#if defined(CONFIG_TARGET_E2000)
+    else if (!memcmp(FSPIM2_SFUD_NAME, spi_p->name, strlen(FSPIM2_SFUD_NAME)))
+    {
+        spim_id = FSPI2_ID;
+    } 
+    else if (!memcmp(FSPIM3_SFUD_NAME, spi_p->name, strlen(FSPIM3_SFUD_NAME)))
+    {
+        spim_id = FSPI3_ID;
+    } 
+#endif
+
+    else
+    {
+        return SFUD_ERR_NOT_FOUND;
+    }
+    
+    spim_p = &fspim[spim_id].spim;
+    FSpimConfig input_cfg = *FSpimLookupConfig(spim_id);
+    u32 slave_dev = FSPIM_SLAVE_DEV_0;
+
+#if defined(FSPIM_VERSION_2) || defined(TARDIGRADE)/* E2000 */
         FIOPadSetSpimMux(spim_id);
 #endif
 
-        memset(&fspim[spim_id], 0, sizeof(fspim[spim_id]));
-        if (0 != SfudSpiPortSetupCs(&fspim[spim_id]))
-        {
-            SFUD_DEBUG("init gpio cs failed");
-            result = SFUD_ERR_INIT_FAILED;
-            return result;
-        }
+    memset(&fspim[spim_id], 0, sizeof(fspim[spim_id]));
+    if (0 != SfudSpiPortSetupCs(&fspim[spim_id]))
+    {
+        SFUD_DEBUG("init gpio cs failed");
+        result = SFUD_ERR_INIT_FAILED;
+        return result;
+    }
 
-        input_cfg.slave_dev_id = FSPIM_SLAVE_DEV_0;
-        input_cfg.cpha = FSPIM_CPHA_1_EDGE;
-        input_cfg.cpol = FSPIM_CPOL_LOW;
-        input_cfg.n_bytes = FSPIM_1_BYTE; /* sfud only support 1 bytes read/write */
-        input_cfg.max_freq_hz = 12000000;
+    input_cfg.slave_dev_id = FSPIM_SLAVE_DEV_0;
+    input_cfg.cpha = FSPIM_CPHA_1_EDGE;
+    input_cfg.cpol = FSPIM_CPOL_LOW;
+    input_cfg.n_bytes = FSPIM_1_BYTE; /* sfud only support 1 bytes read/write */
+    input_cfg.max_freq_hz = 12000000;
 
-        if (FSPIM_SUCCESS != FSpimCfgInitialize(spim_p, &input_cfg))
-        {
-            SFUD_DEBUG("init spi failed");
-            result = SFUD_ERR_INIT_FAILED;
-            return result;
-        }
+    if (FSPIM_SUCCESS != FSpimCfgInitialize(spim_p, &input_cfg))
+    {
+        SFUD_DEBUG("init spi failed");
+        result = SFUD_ERR_INIT_FAILED;
+        return result;
+    }
 
 #ifdef CONFIG_SFUD_TRANS_MODE_INTRRUPT
-        if (FSPIM_SUCCESS != SfudSpiSetupInterrupt(spim_p))
-        {
-            SFUD_DEBUG("init spi intrrupt failed");
-            result = SFUD_ERR_INIT_FAILED;
-            return result;               
-        }
+    if (FSPIM_SUCCESS != SfudSpiSetupInterrupt(spim_p))
+    {
+        SFUD_DEBUG("init spi intrrupt failed");
+        result = SFUD_ERR_INIT_FAILED;
+        return result;               
+    }
 
-        FSpimRegisterIntrruptHandler(spim_p, FSPIM_INTR_EVT_RX_DONE, SfudSpiRxDoneHandler, 
-                                        &sfud_spi_rx_done);
+    FSpimRegisterIntrruptHandler(spim_p, FSPIM_INTR_EVT_RX_DONE, SfudSpiRxDoneHandler, 
+                                    &sfud_spi_rx_done);
 #endif
 
-        flash->spi.wr = FspiWriteRead;
-        flash->spi.user_data = &fspim[spim_id];
-        /* adout 200 seconds timeout */
-        flash->retry.times = 200 * 10000;
+    flash->spi.wr = FspiWriteRead;
+    flash->spi.user_data = &fspim[spim_id];
+    /* adout 200 seconds timeout */
+    flash->retry.times = 200 * 10000;
 
-        device_select_mask |= 0x1 ;
-    }
-    else
-    {
-        result = SFUD_ERR_NOT_FOUND;
-    }
+    device_select_mask |= 0x1 ;
 
     return result;
 }

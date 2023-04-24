@@ -1,26 +1,3 @@
-<!--
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
- * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
- * FilePath: README.md
- * Date: 2022-03-08 19:37:19
- * LastEditTime: 2022-03-09 13:38:45
- * Description:  This file is for 
- * 
- * Modify History: 
- *  Ver   Who        Date         Changes
- * ----- ------     --------    --------------------------------------
--->
-
 # LIBMETAL 测试
 
 ## 1. 例程介绍
@@ -28,11 +5,14 @@
 ><font size="1">介绍例程的用途，使用场景，相关基本概念，描述用户可以使用例程完成哪些工作</font><br />
 
 1. 基于 开源libmetal项目 
+
 [libmetal](https://github.com/OpenAMP/libmetal)
 
-2. 应用于本裸机sdk，多核共用内存的一种方式
+2. 应用于本裸机sdk，多核共用内存的一种方式，了解更多可以参阅doc文档 
 
-3. 提供无锁内存共享 、ipi 内存共享两个示例
+[libmetal_doc](../../../../../doc/reference/cpu/libmetal.md)
+
+3. 提供无锁内存共享 、内存原子操作、ipi 内存共享 、ipi中断通信时间、共享内存操作时间、吞吐量等6个示例（具体操作流程可在例程代码顶部说明获得）（ipi_waking_up_demo仅仅作为主核唤醒从核同步使用）
 
 
 ## 2. 如何使用例程
@@ -44,33 +24,45 @@
 
 ><font size="1">哪些硬件平台是支持的，需要哪些外设，例程与开发板哪些IO口相关等（建议附录开发板照片，展示哪些IO口被引出）</font><br />
 
-1. 准备一块ft2000/4 或者d2000 开发板
+1. 准备一块ft2000/4 、d2000 或者 E2000开发板
 2. 将串口连接好电脑，波特率设为 115200-8-1-N
 
 ### 2.2 SDK配置方法
 
 ><font size="1">依赖哪些驱动、库和第三方组件，如何完成配置（列出需要使能的关键配置项）</font><br />
-- 本例子已经提供好具体的编译指令，以下进行介绍：
-    1. make core0 将./core0 目录下的工程进行编译
-    2. make core1 将./core1 目录下的工程进行编译
-    3. make clean_core0  将./core0 目录下的工程进行清理
-    4. make clean_core1  将./core1 目录下的工程进行清理
-    5. make boot_core0   将./core0 目录下的编译后的elf 复制到目标地址
-    6. make boot_core1   将./core1 目录下的编译后的elf 复制到目标地址
-    7. make config_amp_ft2004_aarch64_core0  将预设64bit ft2004 下的配置加载至./core0工程中
-    8. make config_amp_ft2004_aarch64_core1  将预设64bit ft2004 下的配置加载至./core1工程中
-    9. make config_amp_ft2004_aarch32_core0  将预设32bit ft2004 下的配置加载至./core0工程中
-    10. make config_amp_ft2004_aarch32_core1 将预设32bit ft2004 下的配置加载至./core1工程中
-    11. make menuconfig_core0   配置./core0 目录下的配置变量
-    12. make menuconfig_core1   配置./core1 目录下的配置变量
-    13. make all                编译./core0 ./core1 下的项目工程
-    14. make clean              清理./core0 ./core1 下的编译结果
-    15. make boot               将 ./core0 ./core1 下的目标elf 复制到目标路径下
-    16. make config_amp_d2000_aarch64 将预设64bit d2000 下的配置分别加载至 ./core0 ./core1
-    17. make config_amp_d2000_aarch32 将预设32bit d2000 下的配置分别加载至 ./core0 ./core1
-    18. make config_amp_ft2004_aarch64 将预设64bit ft2004 下的配置分别加载至 ./core0 ./core1
-    19. make config_amp_ft2004_aarch32 将预设32bit ft2004 下的配置分别加载至 ./core0 ./core1
 
+- 本例子已经提供好具体的编译指令，以下进行介绍:
+    1. make menuconfig_core0   配置./core0 目录下的配置变量
+    2. make menuconfig_core1   配置./core1 目录下的配置变量
+    3. make all                编译./core0 ./core1 下的项目工程
+    4. make clean              清理./core0 ./core1 下的编译结果
+    5. make boot               将 ./core0 ./core1 下的目标elf 复制到目标路径下
+    6. make core0 将./core0 目录下的工程进行编译
+    7. make core1 将./core1 目录下的工程进行编译
+    8. make clean_core0  将./core0 目录下的工程进行清理
+    9. make clean_core1  将./core1 目录下的工程进行清理
+    10. make boot_core0   将./core0 目录下的编译后的elf 复制到目标地址
+    11. make boot_core1   将./core1 目录下的编译后的elf 复制到目标地址
+
+- (以下加载预设默认配置后，执行 ` make clean boot ` 即可编译复制elf到目标路径下)
+
+    12. make config_libmetal_d2000_aarch64 将预设64bit d2000 下的配置分别加载至 ./core0 ./core1
+    13. make config_libmetal_d2000_aarch32 将预设32bit d2000 下的配置分别加载至 ./core0 ./core1
+    14. make config_libmetal_ft2004_aarch64 将预设64bit ft2004 下的配置分别加载至 ./core0 ./core1
+    15. make config_libmetal_ft2004_aarch32 将预设32bit ft2004 下的配置分别加载至 ./core0 ./core1
+    16. make config_libmetal_ft2004_aarch64_core0  将预设64bit ft2004 下的配置加载至./core0工程中
+    17. make config_libmetal_ft2004_aarch64_core1  将预设64bit ft2004 下的配置加载至./core1工程中
+    18. make config_libmetal_ft2004_aarch32_core0  将预设32bit ft2004 下的配置加载至./core0工程中
+    19. make config_libmetal_ft2004_aarch32_core1  将预设32bit ft2004 下的配置加载至./core1工程中
+    20. make config_libmetal_e2000d_aarch64_core0  将预设64bit e2000d 下的配置加载至./core0工程中
+    21. make config_libmetal_e2000d_aarch64_core1  将预设64bit e2000d 下的配置加载至./core1工程中
+    22. make config_libmetal_e2000d_aarch32_core0  将预设32bit e2000d 下的配置加载至./core0工程中
+    23. make config_libmetal_e2000d_aarch32_core1  将预设32bit e2000d 下的配置加载至./core1工程中
+    24. make config_libmetal_e2000q_aarch64_core0  将预设64bit e2000q 下的配置加载至./core0工程中
+    25. make config_libmetal_e2000q_aarch64_core1  将预设64bit e2000q 下的配置加载至./core1工程中
+    26. make config_libmetal_e2000q_aarch32_core0  将预设32bit e2000q 下的配置加载至./core0工程中
+    27. make config_libmetal_e2000q_aarch32_core1  将预设32bit e2000q 下的配置加载至./core1工程中
+    
 - 具体使用方法为：
     - 在baremetal/example/libmetal_test/ 下
     - make + 以上指令
@@ -106,7 +98,7 @@
 1. 在Ubuntu环境下搭建好tftp 环境
 2. 分别在./core0 ./core1 目录下修改好需要放置的路径 
 3. 在./ 目录下 执行make clean
-4. 根据需要编译的cpu 位数 执行 make config_amp_d2000_aarcxx
+4. 根据需要编译的cpu 位数 执行 make config_libmetal_d2000_aarcxx
 5. 执行make all 对所有工程进行编译
 6. 执行make boot 将目标elf 放置到设置路径下
 7. 以下是调试命令窗口中载入代码的命令
@@ -128,21 +120,47 @@ tftpboot f1000000 libmetal_core1.elf
 bootelf -p f0000000
 ```
 
-
 ![](./fig/代码载入.png)
+
 8. 程序内交互命令：
 
 ```
     loadelf -p f1000000                   /* 加载core1代码 */
 
-    LibmetalApu                           /* 执行例子  */
+    libmetalapu                           /* 执行例子  */
 ```
+
 ![](./fig/运行图.png)
 
 9. 运行结果如下：
 
+- shmem_demod() running
+
 ![](./fig/结果图.png)
 
+- atomic_shmem_demod() running
+
+![](./fig/结果图1.png)
+
+- ipi_shmem_demod() running
+
+![](./fig/结果图2.png)
+
+- ipi_latency_demod() running
+
+![](./fig/结果图3.png)
+
+- shmem_latency_demod() running
+
+![](./fig/结果图4.png)
+
+- shmem_throughput_demod() running （APU 端）
+
+![](./fig/结果图5.png)
+
+- shmem_throughput_demod() running （RPU 端）
+
+![](./fig/结果图6.png)
 
 
 ## 3. 如何解决问题 (Q&A)
@@ -156,3 +174,4 @@ bootelf -p f0000000
 - 2021-09-06 ：v0.1.0 初始化项目
 - 2021-10-13 : v0.1.1 增加config 配置中heap 大小
 - 2021-11-26 : 修改预加载方式
+- 2023-03-22 ：新增E2000支持，修改部分bug，新增例程测试

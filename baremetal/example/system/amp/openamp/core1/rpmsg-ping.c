@@ -16,6 +16,7 @@ This application echoes back data that was sent to it by the master core. */
 #include <metal/alloc.h>
 #include "platform_info.h"
 #include "rpmsg-echo.h"
+#include "fdebug.h"
 
 
 /************************** Constant Definitions *****************************/
@@ -154,6 +155,7 @@ int app(struct rpmsg_device *rdev, void *priv)
     }
     while (!is_rpmsg_ept_ready(&lept))
     {
+        LPRINTF("start to wait platform_poll \r\n");
         platform_poll(priv);
     }
 
@@ -168,10 +170,6 @@ int app(struct rpmsg_device *rdev, void *priv)
 
         ret = rpmsg_send(&lept, i_payload,
                          (2 * sizeof(unsigned long)) + size);
-
-#ifdef CONFIG_MEM_NORMAL
-        FCacheDCacheInvalidateRange((intptr)data, len);
-#endif
         if (ret < 0)
         {
             LPERROR("Failed to send data...\r\n");

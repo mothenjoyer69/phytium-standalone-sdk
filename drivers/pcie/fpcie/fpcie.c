@@ -849,5 +849,7 @@ FError FPcieScanBus(FPcie *instance_p, u32 bus_num, u32 parent_bdf)
         }
     }
     instance_p->is_scaned = 1;  //表示已经扫描完成
+
+    return FT_SUCCESS;
 }
 

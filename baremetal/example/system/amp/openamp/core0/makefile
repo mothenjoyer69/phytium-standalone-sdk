@@ -49,15 +49,6 @@ ifdef CONFIG_TARGET_ARMV8_AARCH64
 	USR_CONFIGS := $(USR_CONFIGS_AARCH64)
 endif
 
-
-
-
-build_all:
-	make build_ft2004_aarch32
-	make build_ft2004_aarch64
-	make build_d2000_aarch32
-	make build_d2000_aarch64
-
 scp:
 	# make clean
 	# make -j

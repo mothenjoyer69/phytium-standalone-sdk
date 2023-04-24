@@ -1,21 +1,4 @@
-# Copyright (C) ARM Limited, 2014-2016. All rights reserved.
-#
-# This example is intended to be built with Linaro bare-metal GCC
-#
-# Environment variables for build options that the user might wish to change
-#
-# Variable     Example Value
-# ----------   -------------
-# APP          myapp.axf
-# QUIET        @ for terse output, or leave blank for detailed output
-# OPT_LEVEL    0, 1, 2 or 3
-# DEFINES      -D MYDEFINE
-
 #include $(STANDALONE_DIR)/make/preconfig.mk
-
-# define empty if user do not use
-export USR_SRC_DIR ?= $(PROJECT_DIR)
-export USR_INC_DIR ?= $(PROJECT_DIR)
 
 APP ?= $(CONFIG_TARGET_NAME)
 
@@ -71,17 +54,9 @@ OC = $(CROSS_COMPILE)objcopy
 OD = $(CROSS_COMPILE)objdump
 LD = $(CROSS_COMPILE)ld
 
-# Commit hash from git
-COMMIT=$(shell git rev-parse --short HEAD)
-PACK_DATA=$(shell date +'%m%d_%H%M')
-INC_DIR ?=	# include 目录
-SRC_DIR ?=  # 源文件目录
-EXCL_SRC ?= # 在源文件目录中不编译
 #OUTPUT_DIR ?= build # 输出目录
 $(shell if [ ! -e $(OUTPUT_DIR) ];then mkdir -p $(OUTPUT_DIR); fi)
 
-INC_DIR		:= $(INC_DIR) $(USR_INC_DIR)
-INCLUDES	:= $(patsubst %, -I %, $(INC_DIR))
 # 使用ld.o作为后缀，区分临时用的linkscript
 PROJ_LD		:= $(OUTPUT_DIR)/linkscript.ld.o
 TEMP_LD		:= $(OUTPUT_DIR)/linkscript.ld.c
@@ -107,20 +82,36 @@ ASFLAGS = $(DEFINES) $(INCLUDES) $(DEBUG_FLAGS) -DGUEST  -ffreestanding  -Wextra
 
 TARGET_ARCH = -march=$(ARCH)
 
-#mkdir 创建输出文件目录
-SRC_DIR   	  := $(SRC_DIR) $(USR_SRC_DIR)
+# all include header files dir
+INC_DIR		:= $(INC_DIR) $(USR_INC_DIR)
+# all source files dir
+SRC_DIR   	:= $(SRC_DIR) $(USR_SRC_DIR)
+
+INCLUDES	:= $(patsubst %, -I %, $(INC_DIR))
+
+# all output dirs under ./build
 X_OUTPUT_DIRS := $(patsubst %, $(OUTPUT_DIR)/%, $(SRC_DIR))
 
+# all source files *.c / *.S
 APP_C_SRC	:=	$(foreach dir, $(SRC_DIR), $(wildcard $(dir)/*.c))
 APP_S_SRC	:=	$(foreach dir, $(SRC_DIR), $(wildcard $(dir)/*.S))
+APP_C_INC	:=  $(foreach dir, $(INC_DIR), $(wildcard $(dir)/*.h))
 
-OBJ_FILES	:=	$(patsubst %, $(OUTPUT_DIR)/%, $(APP_S_SRC:.S=.o)) \
-				$(patsubst %, $(OUTPUT_DIR)/%, $(APP_C_SRC:.c=.o))
+# source files exclude from building
+APP_C_SRC	:=  $(filter-out $(EXCL_SRC), $(APP_C_SRC))
+APP_S_SRC	:=  $(filter-out $(EXCL_SRC), $(APP_S_SRC))
+APP_C_INC   :=  $(filter-out $(EXCL_INC), $(APP_C_INC))
 
-EXCL_OBJS   ?= $(patsubst %, $(OUTPUT_DIR)/%, $(EXCL_SRC:.c=.o))
+# all object files *.o
+APP_C_OBJ	:=  $(patsubst %, $(OUTPUT_DIR)/%, $(APP_C_SRC:.c=.o))
+APP_S_OBJ	:=  $(patsubst %, $(OUTPUT_DIR)/%, $(APP_S_SRC:.S=.o))
 
-OBJ_FILES   := $(filter-out $(EXCL_OBJS), $(OBJ_FILES))
-DEP_FILES := $(OBJ_FILES:%=%.d)
+# all depends files *.d
+APP_C_DEP	:= $(APP_C_OBJ:.o=.d)
+APP_S_DEP	:= $(APP_S_OBJ:.o=.d)
+
+OBJ_FILES	:= $(APP_S_OBJ) $(APP_C_OBJ)
+DEP_FILES   := $(APP_S_DEP) $(APP_C_DEP)
 
 LIBPATH ?= 
 
@@ -162,30 +153,30 @@ ifdef CONFIG_USE_NOSTD_LIBC
 	LDFLAGS += -nostdlib -nostartfiles
 endif
 
-.phony: all linkscript clean rebuild
+.phony: all .linkscript clean
 all: $(APP)
 
-linkscript:
+.linkscript:
 # 如果用户指定了linkscript，跳过使用用户指定的linkscript
 ifndef CONFIG_USER_DEFINED_LD
 	@cp -f $(LDSNAME) $(TEMP_LD)
-	$(DO_ECHO) $(QUIET) $(CC) -P -E $(TEMP_LD) -o $(PROJ_LD) -I $(PROJECT_DIR) $(INCLUDES)
+	@$(CC) -P -E $(TEMP_LD) -o $(PROJ_LD) -I $(PROJECT_DIR) $(INCLUDES)
 	@rm -f $(TEMP_LD)
 else
 	PROJ_LD := $(EXT_LDSNAME) 
 endif
 
-$(APP): $(OBJ_FILES) linkscript
-	@echo "  LINK	$@.elf"
-	@echo "  DUMP	$@.map"
-	$(DO_ECHO) $(QUIET) $(CC) $(TARGET_ARCH) $(LDFLAGS) -T $(PROJ_LD) --output $@.elf -Wl,-Map=$@.map $(OBJ_FILES) -lm
+$(APP): .path_info $(OBJ_FILES) .linkscript
+	@echo "  LINK    $@.elf"
+	@echo "  DUMP    $@.map"
+	@$(CC) $(TARGET_ARCH) $(LDFLAGS) -T $(PROJ_LD) --output $@.elf -Wl,-Map=$@.map $(OBJ_FILES) -lm
 
 ifdef CONFIG_OUTPUT_BINARY
-	@echo "  COPY	$@.bin"
-	$(DO_ECHO) $(QUIET) $(OC) -O binary $@.elf $@.bin 
+	@echo "  COPY    $@.bin"
+	@$(OC) -O binary $@.elf $@.bin 
 endif	
-	$(DO_ECHO) $(QUIET) $(OD) -D $@.elf > $@.asm
-	$(DO_ECHO) $(QUIET) $(OD) -S $@.elf > $@.dis
+	@$(OD) -D $@.elf > $@.asm
+	@$(OD) -S $@.elf > $@.dis
 
 ifdef CONFIG_TARGET_F2000_4
 	@echo "  FT2000_4_BOARD COMPLIE"
@@ -217,28 +208,52 @@ endif
 
 	@echo "  SUCCESS !!!"
 
-
 $(X_OUTPUT_DIRS):
 	@mkdir -p $@
 	
+# '-MM' tell gcc to generate makedepends
+# '-MF' specifies a file to store the dependencies in
 $(OUTPUT_DIR)/%.o : %.S | $(X_OUTPUT_DIRS)
-	@echo "  AS    $@"
-	$(QUIET) $(CC) -c $(TARGET_ARCH) $(ASFLAGS) -o $@ $<
+ifdef CONFIG_AUTO_GENERATE_MK_DEP
+	@$(CC) $(TARGET_ARCH) $(ASFLAGS) -MM -MF $(patsubst %.o,%.d,$@) -o $@ $<
+endif
+	@echo "  AS      $(subst $(STANDALONE_DIR),{SDK},$<)"
+	@$(CC) -c $(TARGET_ARCH) $(ASFLAGS) -o $@ $<
+
 
 $(OUTPUT_DIR)/%.o : %.c | $(X_OUTPUT_DIRS)
-	@echo "  CC    $@"
-	$(QUIET) $(CC) -c $(TARGET_ARCH) $(CFLAGS) -c -o $@ $<
+ifdef CONFIG_AUTO_GENERATE_MK_DEP
+	@$(CC) $(TARGET_ARCH) $(CFLAGS) -MM -MF $(patsubst %.o,%.d,$@) -o $@ $<
+endif
+	@echo "  CC      $(subst $(STANDALONE_DIR),{SDK},$<)"
+	@$(CC) -c $(TARGET_ARCH) $(CFLAGS) -c -o $@ $<
 
 clean:
-	$(call RM_DIRS,$(OUTPUT_DIR))
-	$(call RM_FILES,*.elf)
-	$(call RM_FILES,*.bin)
-	$(call RM_FILES,*.dis)
-	$(call RM_FILES,*.map)
-	$(call RM_FILES,*.asm)
-	$(call RM_FILES,*.tar.gz)
+	@echo "  RM      $(OUTPUT_DIR)"
+	@$(call RM_DIRS,$(OUTPUT_DIR))
+	@echo "  RM      *.elf *.bin *.dis *.map *.asm"
+	@$(call RM_FILES,*.elf)
+	@$(call RM_FILES,*.bin)
+	@$(call RM_FILES,*.dis)
+	@$(call RM_FILES,*.map)
+	@$(call RM_FILES,*.asm)
+
+.path_info:
+	@echo "  SDK     $(STANDALONE_DIR)"
+	@echo "  TOOL    $(CROSS_PATH)"
+
+help:
+	@echo ' clean		-- Remove most generated files but keep the config'
+	@echo ' all		-- Build all necessary images depending on configuration'
+	@echo ' image		-- Build baremetal image and copy to upload folder'
+	@echo ' menuconfig	-- Load sdkconfig and enter KConfig UI'
+	@echo ' info		-- Dump neccessary information of build configuration'
 
 # Make sure everything is rebuilt if this makefile is changed
 $(OBJ_FILES) $(APP): makefile
 
+ifdef CONFIG_AUTO_GENERATE_MK_DEP
+# specify depends to .d
+# -include means continue execute if include files not found
 -include $(DEP_FILES)
+endif

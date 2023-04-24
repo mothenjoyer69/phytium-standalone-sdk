@@ -34,7 +34,6 @@
 
 int main()
 {
-    printf("********************************\n");
     LSUserShellLoop();
     return 0;
 }

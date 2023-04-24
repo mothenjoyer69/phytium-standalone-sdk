@@ -20,9 +20,11 @@
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  *  1.0  huanghe	2021/11/13		initialization
- *  1.1  zhugengyu	2022/06/05		add debugging information		
+ *  1.1  zhugengyu	2022/06/05		add debugging information
+ *  1.2  zhugengyu  2023/02/22      support dcache flush before bootup		
  */
 
+#include "sdkconfig.h"
 
 .global _boot
 
@@ -37,6 +39,14 @@
 .section .boot,"ax"
 
 _boot:
+#ifdef CONFIG_BOOT_WITH_FLUSH_CACHE
+        mov     x0, #0                  /* clean and invaildate cache */
+        TLBI    VMALLE1
+        ic      IALLU                  	/* Invalidate I cache to PoU */
+        bl 		InvalidateFlushDcaches
+        dsb	 	sy
+        isb
+#endif
         bl  FTraceUartInit
         bl  FTraceBootup
         mrs	x0, CurrentEL

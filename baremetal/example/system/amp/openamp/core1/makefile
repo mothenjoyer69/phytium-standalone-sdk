@@ -57,9 +57,3 @@ ifdef CONFIG_TARGET_D2000
 endif
 endif
 
-build_all:
-	make build_ft2004_aarch32
-	make build_ft2004_aarch64
-	make build_d2000_aarch32
-	make build_d2000_aarch64
-

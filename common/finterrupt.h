@@ -113,6 +113,10 @@ struct IrqDesc
 #define IRQ_PRIORITY_MASK_14   0xe0
 #define IRQ_PRIORITY_MASK_15   0xf0
 
+#define PRIORITY_TRANSLATE_SET(x) ((((x)>> 1) | 0x80) & 0xff)
+
+#define PRIORITY_TRANSLATE_GET(x) (((x)<< 1) & 0xff)
+
 void InterruptInit(InterruptDrvType *int_driver_p, u32 instance_id, INTERRUPT_ROLE_SELECT role_select);
 
 void InterruptMask(int int_id);
@@ -133,6 +137,8 @@ unsigned int InterruptGetPriority(int int_id);
 void InterruptSetPriorityMask(unsigned int priority);
 unsigned int InterruptGetPriorityMask(void);
 
+u32 InterruptGetCurrentPriority(void);
+
 void InterruptSetPriorityGroupBits(unsigned int bits);
 unsigned int InterruptGetPriorityGroupBits(void);
 
@@ -142,6 +148,8 @@ void InterruptInstall(int int_id, IrqHandler handler,
 FError InterruptCoreInterSend(int int_id, u64 cpu_mask);
 
 void InterruptEarlyInit(void);
+
+u8 InterruptGetPriorityConfig(void);
 
 #ifdef __cplusplus
 }

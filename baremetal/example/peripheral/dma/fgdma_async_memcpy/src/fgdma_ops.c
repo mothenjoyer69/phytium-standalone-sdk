@@ -24,6 +24,8 @@
  */
 
 /***************************** Include Files *********************************/
+#include <string.h>
+
 #include "fio.h"
 #include "fparameters.h"
 #include "fdebug.h"
@@ -68,36 +70,77 @@ static volatile boolean dma_chan_trans_end[FGDMA_NUM_OF_CHAN] = {FALSE};
 
 /************************** Function Prototypes ******************************/
 /**
- * @name: FGdmaOpsSetupInterrupt
+ * @name: FGdmaOpsSetupShareInterrupt
  * @msg: 设置GDMA的中断
  * @return {*}
  * @param {FGdma} *instance
  */
-static void FGdmaOpsSetupInterrupt(FGdma *const instance)
+static void FGdmaOpsSetupShareInterrupt(FGdma *const instance)
 {
     FASSERT(instance);
     FGdmaConfig *config = &instance->config;
     uintptr base_addr = config->base_addr;
     u32 cpu_id = 0;
 
-    GetCpuId(&cpu_id);
-    FGDMA_INFO("cpu id is %d",cpu_id) ;
-    InterruptSetTargetCpus(config->irq_num, cpu_id);
 
-    InterruptSetPriority(config->irq_num, config->irq_prority);
+    
+    if(instance->config.caps & FGDMA_IRQ1_MASK)
+    {
+        GetCpuId(&cpu_id);
+        FGDMA_INFO("cpu id is %d",cpu_id) ;
+        InterruptSetTargetCpus(config->irq_num[0], cpu_id);
+        InterruptSetPriority(config->irq_num[0], config->irq_prority);
 
-    /* register intr callback */
-    InterruptInstall(config->irq_num,
-                     FGdmaIrqHandler,
-                     instance,
-                     NULL);
+        /* register intr callback */
+        InterruptInstall(config->irq_num[0],
+                            FGdmaIrqHandler,
+                            instance,
+                            NULL);
+        /* enable gdma irq */
+        InterruptUmask(config->irq_num[0]);
+        FGDMA_INFO("The Gdma interrupt configuration is complete !!!");
+    }
 
-    /* enable gdma irq */
-    InterruptUmask(config->irq_num);
 
-    FGDMA_INFO("The Gdma interrupt configuration is complete !!!");
-    return;
+    return ;
 }
+
+/**
+ * @name: FGdmaOpsSetupShareInterrupt
+ * @msg: config.caps 具有FGDMA_IRQ2_MASK能力时，dma通道将会独立分享中断号，此接口实现设置GDMA的中断的功能
+ * @return {*}
+ * @param {FGdma} *instance
+ * @param {u32} chan_id 通道id号
+ */
+static void FGdmaOpsSetupPrivateInterrupt(FGdma *const instance,u32 chan_id)
+{
+    FASSERT(instance);
+    FASSERT(chan_id < FGDMA_NUM_OF_CHAN);
+    
+    FGdmaConfig *config = &instance->config;
+    uintptr base_addr = config->base_addr;
+    u32 cpu_id = 0;
+
+    if (instance->config.caps &FGDMA_IRQ2_MASK)
+    {
+        FGDMA_INFO("FGdmaOpsSetupPrivateInterrupt start to create channel");
+        FGDMA_INFO("config->irq_num[%d] is %d",chan_id,config->irq_num[chan_id]);
+        InterruptSetTargetCpus(config->irq_num[chan_id], cpu_id);
+        InterruptSetPriority(config->irq_num[chan_id], config->irq_prority);
+        FASSERT(instance->chans[chan_id]);
+        /* register intr callback */
+        InterruptInstall(config->irq_num[chan_id],
+                            FGdmaIrqHandlerPrivateChannel,
+                            instance->chans[chan_id],
+                            NULL);
+        /* enable gdma irq */
+        InterruptUmask(config->irq_num[chan_id]);
+        FGDMA_INFO("The Gdma interrupt configuration is complete !!!");
+    }   
+
+    return ;
+}
+
 
 /**
  * @name: FGdmaOpsInit
@@ -108,6 +151,7 @@ static void FGdmaOpsSetupInterrupt(FGdma *const instance)
  */
 int FGdmaOpsInit(u32 id, boolean intr_wait)
 {
+    int ret;
     if (TRUE == init_ok)
     {
         return FGDMA_OPS_ALREADY_INITED;
@@ -131,7 +175,7 @@ int FGdmaOpsInit(u32 id, boolean intr_wait)
 
     if (wait_end_in_irq)
     {
-        FGdmaOpsSetupInterrupt(&gdma);
+        FGdmaOpsSetupShareInterrupt(&gdma);
     }
 
     err = FMempInit(&memp, memp_buf, memp_buf + sizeof(memp_buf));
@@ -279,7 +323,7 @@ int FGdmaOpsMemCopy(u32 chan_id, u8 *dst, const u8 *src, fsize_t bytes)
     printf("<GDMA transfer in direct mode>\r\n");
     if (bytes <= 256)
     {
-        printf("Buffer allocation failure \r\n");
+        printf("before dma transfer ...\r\n");
         printf("src buf...\r\n");
         FtDumpHexByte((const u8 *)src, bytes);
         printf("dst buf...\r\n");
@@ -320,6 +364,9 @@ int FGdmaOpsMemCopy(u32 chan_id, u8 *dst, const u8 *src, fsize_t bytes)
 
     if (wait_end_in_irq)
     {
+
+        FGdmaOpsSetupPrivateInterrupt(&gdma,chan_id);
+
         /* 注册中断回调函数 */
         dma_chan_trans_end[chan_id] = FALSE;
         FGdmaChanRegisterEvtHandler(gdma_chan,
@@ -358,7 +405,7 @@ int FGdmaOpsMemCopy(u32 chan_id, u8 *dst, const u8 *src, fsize_t bytes)
     }
     else
     {
-        FGDMA_ERROR("The The Memcpy test failed !!!");
+        FGDMA_ERROR("The Memcpy test failed !!!");
         ret = FGDMA_OPS_MEMCPY_TEST_FAILED;
         goto free_chan_exit;
     }
@@ -440,8 +487,9 @@ int FGdmaOpsMemCopyMulBuf(u32 chan_id, u8 *dst, const u8 *src, fsize_t bytes, fs
     /* 获取默认的通道配置，操作模式为BDL模式 */
     memset(gdma_chan_config, 0, sizeof(*gdma_chan_config));
     *gdma_chan_config = FGDMA_DEFAULT_BDL_CHAN_CONFIG(chan_id, gdma_bdl, buf_num);
-
+    
     /* 申请GDMA通道进行配置 */
+    FGDMA_INFO("start to allocate");
     err = FGdmaAllocateChan(&gdma, gdma_chan, gdma_chan_config);
     if (FGDMA_SUCCESS != err)
     {
@@ -451,6 +499,9 @@ int FGdmaOpsMemCopyMulBuf(u32 chan_id, u8 *dst, const u8 *src, fsize_t bytes, fs
 
     if (wait_end_in_irq)
     {
+
+        FGdmaOpsSetupPrivateInterrupt(&gdma,chan_id);
+
         /* 注册中断回调函数 */
         dma_chan_trans_end[chan_id] = FALSE;
         FGdmaChanRegisterEvtHandler(gdma_chan,
@@ -600,7 +651,7 @@ int FGdmaOpsMemCopyMulChan(u32 start_chan, u32 chan_num, u8 *dst, const u8 *src,
             ret = FGDMA_OPS_ALLOCATE_FAILED;
             goto free_mem_exit;
         }
-
+        
         /* 获取通道默认配置，BDL操作模式 */
         gdma_chan_config[chan_idx] = FGDMA_DEFAULT_BDL_CHAN_CONFIG(start_chan + chan_idx,
                                      gdma_bdl_list[chan_idx],
@@ -647,9 +698,13 @@ int FGdmaOpsMemCopyMulChan(u32 start_chan, u32 chan_num, u8 *dst, const u8 *src,
 
     if (wait_end_in_irq)
     {
+        int ret;
         /* 为所有参与搬移的通道注册中断回调函数 */
         for (chan_idx = 0; chan_idx < chan_num; chan_idx++)
         {
+
+            FGdmaOpsSetupPrivateInterrupt(&gdma,chan_idx);
+            
             dma_chan_trans_end[start_chan + chan_idx] = FALSE;
             FGdmaChanRegisterEvtHandler(&gdma_chan[chan_idx],
                                         FGDMA_CHAN_EVT_TRANS_END,

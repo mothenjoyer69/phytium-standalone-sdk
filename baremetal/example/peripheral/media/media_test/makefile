@@ -41,12 +41,6 @@ rebuild:
 	make clean
 	make
 
-build_all:
-	make build_e2000d_aarch32
-	make build_e2000d_aarch64
-	make build_e2000q_aarch32
-	make build_e2000q_aarch64
-
 mklib:
 ## 使用宏分别编译不同工作模式的静态库 ,其中$(STANDALONE_SDK_ROOT)/drivers/media/dcdp_vx_lib 为静态库输出的目录，./build/$(STANDALONE_SDK_ROOT)/drivers/media/dcdp_vx为参与打包目标文件所在目录
 

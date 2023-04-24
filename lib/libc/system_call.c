@@ -478,14 +478,7 @@ __attribute__((weak)) _READ_WRITE_RETURN_TYPE write(int fd, const void *buf, siz
 
 __attribute__((weak)) s32 _write(s32 fd, char *buf, s32 nbytes)
 {
-#if HYP_GUEST && EL1_NONSECURE && XEN_USE_PV_CONSOLE
-    s32 length;
 
-    (void)fd;
-    (void)nbytes;
-    length = XPVXenConsole_Write(buf);
-    return length;
-#else
 #ifdef STDOUT_BASEADDRESS
     s32 i;
     char *LocalBuf = buf;
@@ -524,7 +517,7 @@ __attribute__((weak)) s32 _write(s32 fd, char *buf, s32 nbytes)
     (void)nbytes;
     return 0;
 #endif
-#endif
+
 }
 
 int _gettimeofday(void)

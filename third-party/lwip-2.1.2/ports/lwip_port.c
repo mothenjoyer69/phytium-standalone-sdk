@@ -82,9 +82,12 @@ static u32 dhcp_lease_renewal_msec_cnt = 0 ;
 
 
 /* Define those to better describe your network interface. */
-
-extern err_t ethernetif_init(struct netif *netif);
-
+#if defined(CONFIG_LWIP_FGMAC)
+extern err_t ethernetif_gmac_init(struct netif *netif);
+#endif
+#if defined(CONFIG_LWIP_FXMAC)
+extern err_t ethernetif_xmac_init(struct netif *netif);
+#endif
 /*
  * LwipPortAdd: this is a wrapper around lwIP's netif_add function.
  * The objective is to provide portability between the different MAC's
@@ -99,13 +102,41 @@ struct netif *LwipPortAdd(struct netif *netif,
 	int i;
 	FASSERT(netif != NULL);
 	FASSERT(user_config != NULL);
-
+	err_t (* fun)(struct netif * netif);
+	
 	struct netif *netif_p;
+
 	if(user_config->magic_code != LWIP_PORT_CONFIG_MAGIC_CODE)
 	{
 		LWIP_PORT_ERROR("user_config is illegitmacy");
 		return NULL;
 	}
+
+	/* select mac type */
+	if(user_config->driver_type == LWIP_PORT_TYPE_XMAC)
+	{
+#if defined(CONFIG_LWIP_FXMAC)
+		fun = ethernetif_xmac_init;
+#else
+		LWIP_PORT_ERROR("LWIP_PORT_TYPE_XMAC is not activated ");
+		return NULL;
+#endif
+
+	}else if(user_config->driver_type == LWIP_PORT_TYPE_GMAC)
+	{
+#if defined(CONFIG_LWIP_FGMAC)
+		fun = ethernetif_gmac_init;
+#else
+		LWIP_PORT_ERROR("LWIP_PORT_TYPE_GMAC is not activated ");
+		return NULL;
+#endif
+	}
+	else
+	{
+		LWIP_PORT_ERROR("user_config is illegitmacy");
+		return NULL;
+	}
+
 
 	/* set mac address */
 	netif->hwaddr_len = 6;
@@ -132,7 +163,7 @@ struct netif *LwipPortAdd(struct netif *netif,
 		ipaddr, netmask, gw,
 #endif
 		(void*)(uintptr)user_config,
-		ethernetif_init,
+		fun,
 #if NO_SYS
 		ethernet_input
 #else
@@ -333,9 +364,11 @@ void LwipPortStop(struct netif *netif)
 	struct LwipPort *emac;
 	FASSERT(netif != NULL);
 	emac = (struct LwipPort *)netif->state;
+	
 #if (LWIP_DHCP==1)
 	printf("dhcp_stop\n");
 	dhcp_stop(netif);
+	dhcp_cleanup(netif);
 #endif
 	if (emac->ops.eth_deinit)
 	{
@@ -349,8 +382,6 @@ void LwipPortStop(struct netif *netif)
 	}
 	printf("netif_remove\n");
 	netif_remove(netif);
-	printf("mem_free\n");
-	mem_free(emac);
 #if !NO_SYS
 	/* delete rx thread */
 	sys_thread_delete(emac->rx_thread_handle);
@@ -358,8 +389,8 @@ void LwipPortStop(struct netif *netif)
 	sys_thread_delete(emac->detect_thread_handle);
 	sys_sem_free(&emac->sem_rx_data_available);
 #endif
-
-
+	printf("mem_free\n");
+	mem_free(emac);
 }
 
 #if !NO_SYS
@@ -510,3 +541,25 @@ void lwip_port_deinit(void)
 #endif
 }
 
+
+void LwipPortDebug(const char *name)
+{
+	struct netif *netif = LwipPortGetByName(name);
+	struct LwipPort *emac;
+	if(netif == NULL)
+	{
+		LWIP_PORT_ERROR("%s was not initialized successfully",name);
+		return;
+	}
+	
+	emac = (struct LwipPort *)netif->state;
+	if(emac->ops.eth_debug)
+	{
+		emac->ops.eth_debug(netif);
+	}
+	else
+	{
+		LWIP_PORT_ERROR("eth debug function is not registered");
+		return;
+	}
+}

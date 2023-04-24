@@ -117,14 +117,21 @@ bootelf -p 0x90100000
 #### 2.4.1 初始化LWIP网络协议栈
 
 - 输入以下命令，初始化LWIP网络协议栈, 依次设置网卡和dhcp使能，配置ip地址，子网掩码，网关地址，运行完成退出后LWIP协议栈会持续运行
+- lwip probe 指令介绍
 
 ```
-$ lwip probe 0 1 0 192.168.4.10 192.168.4.1 255.255.255.0
+lwip probe <driver id> <device id> <interface id> <dhcp_en> <ipaddr> <gateway> <netmask>
 ```
-- ipv4下的probe
-![lwip_probe](./fig/lwip_probe.png "lwip_probe.png")
 
+- 其中driver id 为驱动类型 ， 0为xmac ，1为gmac
+- device id 为控制器id
+- interface id ,0 为rgmii ,1 为sgmii
+- dhcp en，0 表示关闭dhcp功能，1表示开启dhcp功能，网卡将根据dhcp协议获得ip地址（当协议栈支持dhcp时，该参数才具有实际作用）
+- 输入以下命令，初始化LWIP网络协议栈, 依次设置网卡和dhcp使能，配置ip地址，子网掩码，网关地址，运行完成退出后LWIP协议栈会持续运行
 
+```
+$ lwip probe 1 0 1 0 192.168.4.10 192.168.4.1 255.255.255.0
+```
 
 #### 2.4.2 开启udp server
 

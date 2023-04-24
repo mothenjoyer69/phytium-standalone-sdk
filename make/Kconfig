@@ -28,8 +28,14 @@ endmenu
 
 config OUTPUT_BINARY
     bool "Build *.bin as Ouput"
-        default n
+        default y
         help
             Build binary files *.bin as Outputs
 
 endmenu
+
+config AUTO_GENERATE_MK_DEP
+    bool "Automatic generate makefile depends"
+        default n
+        help
+            Automaticly Generate *.d as makefile depends
