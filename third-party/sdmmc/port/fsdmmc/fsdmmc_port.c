@@ -637,8 +637,16 @@ sdmmc_err_t fsdmmc_host_init(sdmmc_host_instance_t *const instance, const sdmmc_
     host_p->flags &= ~SDMMC_HOST_FLAG_DDR;
     host_p->flags &= ~SDMMC_HOST_FLAG_SPI;
     host_p->slot = slot_id;
-    host_p->max_freq_khz = SDMMC_FREQ_DEFAULT;
-    host_p->io_voltage = 3.3f;
+    if (config->bus_speed_mode == SDMMC_SDR_12) /* SDR12 max freqency is 25MHz */
+    {
+        host_p->max_freq_khz = SDMMC_FREQ_DEFAULT;
+        host_p->io_voltage = 1.8f;
+    }
+    else if (config->bus_speed_mode == SDMMC_SDR_25) /* SDR25 max freqency is 50MHz */
+    {
+        host_p->max_freq_khz = SDMMC_FREQ_50M;
+        host_p->io_voltage = 1.8f;
+    }
 
     host_p->command_timeout_ms = 5000; /* 5000ms */
 

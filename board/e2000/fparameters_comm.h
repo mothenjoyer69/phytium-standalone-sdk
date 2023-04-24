@@ -312,6 +312,8 @@ enum
 
 #define FXMAC_PHY_MAX_NUM 32U
 
+#define FXMAC_CLK_TYPE_0
+
 /* QSPI */
 #if !defined(__ASSEMBLER__)
 enum

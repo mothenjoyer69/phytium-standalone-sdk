@@ -22,7 +22,7 @@
  * 1.0   huanghe    2021/4/1       first release
  */
 
-
+#include <stdio.h>
 #include <string.h>
 #include "finterrupt.h"
 #include "sdkconfig.h"
@@ -30,12 +30,14 @@
 #include "fparameters.h"
 #include "fassert.h"
 #include "fprintk.h"
-#include <stdio.h>
-#include "fcpu_info.h"
-
 #include "fdebug.h"
+#ifdef CONFIG_USE_GIC
+#include "fgic_cpu_interface.h"
+#endif
 
 #define MAX_HANDLERS 1024
+
+u8 need_translate = 0;
 
 /* exception and interrupt handler table */
 struct IrqDesc isr_table[MAX_HANDLERS];
@@ -236,6 +238,8 @@ unsigned int InterruptGetPriority(int int_id)
 void InterruptSetPriorityMask(unsigned int priority)
 {
     FASSERT_MSG(interrupt_handler_p != NULL, "Please init interrupt component");
+    if(need_translate == 1)
+        priority = PRIORITY_TRANSLATE_SET(priority);
     FGicSetPriorityFilter(interrupt_handler_p, priority);
 }
 
@@ -251,9 +255,26 @@ void InterruptSetPriorityMask(unsigned int priority)
 unsigned int InterruptGetPriorityMask(void)
 {
     FASSERT_MSG(interrupt_handler_p != NULL, "Please init interrupt component");
-    return FGicGetPriorityFilter(interrupt_handler_p);
+    u32 priority = FGicGetPriorityFilter(interrupt_handler_p);
+    if(need_translate == 1)
+        priority = PRIORITY_TRANSLATE_GET(priority);
+    return (unsigned int)priority;
 }
 
+/**
+ * @name: InterruptGetCurrentPriority
+ * @msg:  Get current interrupt priority ICC_RPR and translate when interrupt occur
+ * @param {void} 
+ * @return {u32} current interrupt priority
+ */
+u32 InterruptGetCurrentPriority(void)
+{
+    u32 icc_rpr = FGicGetICC_RPR();
+    if (need_translate == 1)
+        return PRIORITY_TRANSLATE_GET(icc_rpr);
+    else
+        return icc_rpr;
+}
 
 /**
  * @name: InterruptSetPriorityGroupBits
@@ -395,4 +416,23 @@ void InterruptInit(InterruptDrvType *int_driver_p, u32 instance_id, INTERRUPT_RO
 
     FASSERT(FGicRedistrubutiorInit(interrupt_handler_p) == FGIC_SUCCESS);
     FGicCpuInterfaceInit();
+
+    FGicSetICC_PMR(0xff);
+    int mask = FGicGetICC_PMR();
+
+    if(mask == 0xf8)
+        need_translate = 1;
+    else
+        need_translate = 0;
+}
+
+/**
+ * @name: InterruptGetPriorityConfig
+ * @msg:  Get current interrupt priority config, whether need translate
+ * @param {void} 
+ * @return {u8} current interrupt priority
+ */
+u8 InterruptGetPriorityConfig(void)
+{
+    return need_translate;
 }

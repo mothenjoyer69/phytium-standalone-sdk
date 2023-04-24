@@ -20,6 +20,7 @@
  *  Ver     Who           Date                  Changes
  * -----   ------       --------     --------------------------------------
  *  1.0    huanghe      2022/11/3            first release
+ *  1.1   liuzhihong    2023/4/11            jumbo support
  */
 #include "fparameters.h"
 #include "fassert.h"
@@ -258,11 +259,11 @@ FError FXmacSgsend(FXmacLwipPort *instance_p, struct pbuf *p)
 
         if (instance_p->config & FXMAC_LWIP_PORT_CONFIG_JUMBO)
         {
-            max_fr_size = FXMAC_MAX_FRAME_SIZE_JUMBO - 18;
+            max_fr_size = FXMAC_MAX_FRAME_SIZE_JUMBO;
         }
         else
         {
-            max_fr_size = FXMAC_MAX_FRAME_SIZE - 18;
+            max_fr_size = FXMAC_MAX_FRAME_SIZE;
         }
 
         if (q->len > max_fr_size)
@@ -334,7 +335,7 @@ void SetupRxBds(FXmacLwipPort *instance_p, FXmacBdRing *rxring)
 
         if (instance_p->config & FXMAC_LWIP_PORT_CONFIG_JUMBO)
         {
-            p = pbuf_alloc(PBUF_RAW, FXMAC_MAX_FRAME_SIZE_JUMBO, PBUF_POOL);
+            p = pbuf_alloc(PBUF_RAW, FXMAC_MAX_FRAME_SIZE_JUMBO, PBUF_RAM);
         }
         else
         {
@@ -377,7 +378,7 @@ void SetupRxBds(FXmacLwipPort *instance_p, FXmacBdRing *rxring)
 
         if (instance_p->config & FXMAC_LWIP_PORT_CONFIG_JUMBO)
         {
-            FCacheDCacheInvalidateRange((uintptr)p->payload, (uintptr)MAX_FRAME_SIZE_JUMBO);
+            FCacheDCacheInvalidateRange((uintptr)p->payload, (uintptr)FXMAC_MAX_FRAME_SIZE_JUMBO);
         }
         else
         {
@@ -444,7 +445,7 @@ void FXmacRecvHandler(void *arg)
              */
             if (instance_p->config & FXMAC_LWIP_PORT_CONFIG_JUMBO)
             {
-                rx_bytes = FXMAC_GET_RX_FRAME_SIZE(&(instance_p->instance), curbdptr);
+                rx_bytes = FXMAC_GET_RX_FRAME_SIZE(curbdptr);
             }
             else
             {
@@ -577,7 +578,7 @@ FError FXmacInitDma(FXmacLwipPort *instance_p)
     {
         if (instance_p->config & FXMAC_LWIP_PORT_CONFIG_JUMBO)
         {
-            p = pbuf_alloc(PBUF_RAW, FXMAC_MAX_FRAME_SIZE_JUMBO, PBUF_POOL);
+            p = pbuf_alloc(PBUF_RAW, FXMAC_MAX_FRAME_SIZE_JUMBO, PBUF_RAM);
         }
         else
         {
@@ -623,7 +624,7 @@ FError FXmacInitDma(FXmacLwipPort *instance_p)
 
         if (instance_p->config & FXMAC_LWIP_PORT_CONFIG_JUMBO)
         {
-            FCacheDCacheInvalidateRange((uintptr)p->payload, (uintptr)MAX_FRAME_SIZE_JUMBO);
+            FCacheDCacheInvalidateRange((uintptr)p->payload, (uintptr)FXMAC_MAX_FRAME_SIZE_JUMBO);
         }
         else
         {

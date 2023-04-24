@@ -58,7 +58,7 @@ def serial_rx(serial_port):
 
             #Check to see if all the lines of the output are printed
             if (len(response)) > 0:
-                cmd_resp = (response.rstrip()).decode("utf-8")
+                cmd_resp = (response.rstrip()).decode(encoding='utf-8', errors='replace')
                 cmd_echo += cmd_resp + '\n'
             else:
                 break

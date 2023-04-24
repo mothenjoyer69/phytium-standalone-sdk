@@ -4,8 +4,6 @@
 
 ><font size="1">介绍例程的用途，使用场景，相关基本概念，描述用户可以使用例程完成哪些工作</font><br />
 
-本例程作为入门例程，主要用来验证程序能够正常烧入开发板
-
 CANFD轮询模式回环测试例程 (canfd_polled_loopback_mode_example.c)
 - 初始化CAN0，CAN1基本配置,仲裁域波特率和数据域波特率配置为 1M/S+2M/S
 - CAN0发送，CAN1接收，循环收发30次扩展帧。并比对发送帧和接收帧是否相同
@@ -88,7 +86,7 @@ $ canfd polled
 ```
 $ canfd filter
 ```
-![canfd_filter](./fig/canfd_polled.png)
+![canfd_filter](./fig/canfd_filter.png)
 
 ## 3. 如何解决问题
 

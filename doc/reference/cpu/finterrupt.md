@@ -21,7 +21,7 @@
  * ----- ------     --------    --------------------------------------
 -->
 
-# interrupt
+# finterrupt
 
 ## 1概述
 
@@ -64,7 +64,6 @@ struct IrqDesc
         void *param;		/* IRQ 中断回调函数的变量 */
 };
 ```
-
 
 ```
 #define INTERRUPT_CPU_ALL_SELECT 0xffffffffffffffffULL /* 当进行核间，发送给所有核心时需要用到的参数 */
@@ -137,15 +136,14 @@ IRQ_PRIORITY_MASK_* 中断优先级掩码一共支持以上这16个挡位，当�
 #define FINT_SET_TARGET_ERR    /* 涉及到CPU id 的配置时，CPU 不具有此ID 信息 */
 #define FINT_INT_NUM_NOT_FIT  /* 使用中断号不符合当前实际情况 */
 
-
 ## 5应用示例
-/baremetal/example/peripheral/gic/fgic_test  gic与interrupt 特性例程
 
+/baremetal/example/peripheral/gic/fgic_test  gic与interrupt 特性例程
 
 ## 6API使用步骤
 
 1. 初始化中断模块,根据当前使用此核心角色的定位（主核、从核），进行初始化
-   
+
 ```
 InterruptInit(&interrupt_instance,INTERRUPT_DRV_INTS_ID,INTERRUPT_ROLE_MASTER);
 ```
@@ -202,20 +200,22 @@ InterruptMask(INT_NUM)
 
 ### 1. InterruptInit
 
-
 ```
 void InterruptInit(InterruptDrvType * int_driver_p,u32 instance_id,INTERRUPT_ROLE_SELECT role_select)
 ```
 
 #### 介绍
+
 初始化中断模块的接口函数
 
 #### 参数
+
 - InterruptDrvType * int_driver_p ： 指向中断驱动实例的指针
 - u32 instance_id: 驱动实例的标号
 - INTERRUPT_ROLE_SELECT role_select ：初始化中断接口时的角色选择。INTERRUPT_ROLE_MASTER 作为主核角色，INTERRUPT_ROLE_SLAVE 作为从核角色。具体特点参照数据结构中的描述
 
 #### 返回
+
 无
 
 ### 2. InterruptMask
@@ -225,12 +225,15 @@ void InterruptMask(int int_id)
 ```
 
 #### 介绍
+
 基于中断ID关闭对应的中断
 
 #### 参数
+
 - int int_id ：中断的id 编号
 
 #### 返回
+
 无
 
 ### 3. InterruptUmask
@@ -240,12 +243,15 @@ void InterruptUmask(int int_id)
 ```
 
 #### 介绍
+
 基于中断ID开启对应的中断
 
 #### 参数
+
 - int int_id ：中断的id 编号
 
 #### 返回
+
 无
 
 ### 4. InterruptSetTargetCpus
@@ -255,13 +261,16 @@ FError InterruptSetTargetCpus(int int_id,u32 cpu_id)
 ```
 
 #### 介绍
+
 将中断路由给特定的CPU,或者路由给所有的CPU
 
 #### 参数
+
 - int int_id  ：中断的id 编号 ，中断优先级范围为 32-1019
 - u32 cpu_id :  需要路由给CPU的编号，如果值为INTERRUPT_CPU_TARGET_ALL_SET 则路由给芯片中所有可以接收此中断的CPU
 
 #### 返回
+
 FError  FINT_SUCCESS：设置成功，FINT_INT_NUM_NOT_FIT：使用中断号不符合当前实际情况 ，FINT_SET_TARGET_ERR： 涉及到CPU id 的配置时，CPU 不具有此ID 信息
 
 ### 5. InterruptGetTargetCpus
@@ -271,13 +280,16 @@ FError InterruptGetTargetCpus(int int_id,u32 *cpu_p)
 ```
 
 #### 介绍
+
 基于中断ID 获取中断的路由信息
 
 #### 参数
+
 - int int_id  ：中断的id 编号
 - u32 *cpu_p :  它的值为：需要路由给CPU的编号，如果值为INTERRUPT_CPU_TARGET_ALL_SET 则路由给芯片中所有可以接收此中断的CPU
 
 #### 返回
+
 FError  FINT_SUCCESS：设置成功，FINT_INT_NUM_NOT_FIT：使用中断号不符合当前实际情况 ，FINT_SET_TARGET_ERR： 涉及到CPU id 的配置时，CPU 不具有此ID 信息
 
 ### 6. InterruptSetTrigerMode
@@ -287,14 +299,17 @@ void InterruptSetTrigerMode(int int_id, unsigned int mode)
 ```
 
 #### 介绍
+
 基于中断ID 设置中断的触发方式
 
 #### 参数
+
 - int int_id  ：中断的id 编号
 - unsigned int mode :  IRQ_MODE_TRIG_LEVEL ：(0x00) /* Trigger: level triggered interrupt */
 - IRQ_MODE_TRIG_EDGE ：(0x01)  /* Trigger: edge triggered interrupt */
 
 #### 返回
+
 无
 
 ### 7. InterruptGetTrigerMode
@@ -304,12 +319,15 @@ unsigned int InterruptGetTrigerMode(int int_id)
 ```
 
 #### 介绍
+
 基于中断ID 获取中断的触发方式
 
 #### 参数
+
 - int int_id  ：中断的id 编号
 
 #### 返回
+
 - unsigned int mode :  IRQ_MODE_TRIG_LEVEL ：(0x00) /* Trigger: level triggered interrupt */
 - IRQ_MODE_TRIG_EDGE ：(0x01)  /* Trigger: edge triggered interrupt */
 
@@ -320,13 +338,16 @@ void InterruptSetPriority(int int_id, unsigned int priority)
 ```
 
 #### 介绍
+
 基于中断ID 设置中断的触发方式
 
 #### 参数
+
 - int int_id  ：中断的id 编号
 - unsigned int priority ：中断优先级的值 ，采用IRQ_PRIORITY_VALUE_*的值作为输入
 
 #### 返回
+
 无
 
 ### 9. InterruptGetPriority
@@ -336,13 +357,16 @@ void InterruptSetPriority(int int_id, unsigned int priority)
 ```
 
 #### 介绍
+
 基于中断ID获取中断的触发方式
 
 #### 参数
+
 - int int_id ：中断的id 编号
 - unsigned int priority ：中断优先级的值
 
 #### 返回
+
 无
 
 ### 10. InterruptSetPriorityMask
@@ -352,12 +376,15 @@ void InterruptSetPriorityMask(unsigned int priority)
 ```
 
 #### 介绍
+
 设置中断优先级掩码
 
 #### 参数
+
 - unsigned int priority ：中断掩码值，当设置此掩码之后，各个中断优先级的值必须小于此值，才能被CPU 承认，并且转为激活态 。采用IRQ_PRIORITY_MASK_* 参数作为输入
 
 #### 返回
+
 无
 
 ### 11. InterruptGetPriorityMask
@@ -367,11 +394,13 @@ void InterruptGetPriorityMask(void)
 ```
 
 #### 介绍
+
 获取中断优先级掩码
 
 #### 参数
 
 #### 返回
+
 - unsigned int priority ：中断掩码值，当设置此掩码之后，各个中断优先级的值必须小于此值，才能被CPU 承认，并且转为激活态
 
 ### 12. InterruptSetPriorityGroupBits
@@ -381,15 +410,19 @@ void InterruptSetPriorityGroupBits(unsigned int bits)
 ```
 
 #### 介绍
+
 设置中断优先级分组位
 
 #### 参数
+
 - unsigned int bits ：该字段的值控制如何将8位中断优先级字段拆分为组优先级字段与子优先级字段，采用IRQ_GROUP_PRIORITY_*参数作为输入。 分组关系如下：
- * |bits 取值      ----------------0-------1--------2------3-------4------5-------6-------7
- * |组 优先级有效值取值------[---]----[7:1]---[7:2]--[7:3]---[7:4]--[7:5]--[7:6]---[7]  
- * |子 优先级有效值取值------[---]-----[0]----[1:0]--[2:0]---[3:0]---[4:0]--[5:0]--[6:0]   
-  
+
+* |bits 取值      ----------------0-------1--------2------3-------4------5-------6-------7
+* |组 优先级有效值取值------[---]----[7:1]---[7:2]--[7:3]---[7:4]--[7:5]--[7:6]---[7]
+* |子 优先级有效值取值------[---]-----[0]----[1:0]--[2:0]---[3:0]---[4:0]--[5:0]--[6:0]
+
 #### 返回
+
 无
 
 ### 13. InterruptInstall
@@ -399,15 +432,18 @@ IrqHandler InterruptInstall(int int_id, IrqHandler handler,void *param, const ch
 ```
 
 #### 介绍
+
 本函数将自定义的中断回调函数与回调参数注册至对应中断id数据结构中
 
 #### 参数
+
 - int int_id：中断的id 编号
 - IrqHandler handler：中断回调函数
 - void *param：中断回调参数
 - const char *name：中断函数的命名
-  
+
 #### 返回
+
 无
 
 ### 14. InterruptCoreInterSend
@@ -417,13 +453,16 @@ void InterruptCoreInterSend(int ipi_vector, u64 cpu_mask)
 ```
 
 #### 介绍
+
 核心间中断触发函数
 
 #### 参数
+
 - int int_id：中断的id 编号 ,中断范围 0~15
-- u64 cpu_mask：cpu_mask表示每一位代表所选CPU，例如，0x3代表core0和CORE1。  
+- u64 cpu_mask：cpu_mask表示每一位代表所选CPU，例如，0x3代表core0和CORE1。
 
 #### 返回
+
 无
 
 ### 15. InterruptEarlyInit
@@ -433,10 +472,31 @@ void InterruptEarlyInit(void)
 ```
 
 #### 介绍
+
 中断提前初始化函数，此函数一般在汇编代码时被调用，当用户设置默认初始化模式时，本函数将会使用CORE0为主核心并且初始化中断驱动中所有组件，其他CORE为从属核心将初始化中断驱动中必备的组件。
 
 #### 参数
+
 无
 
 #### 返回
+
 无
+
+### 16. InterruptGetPriorityConfig
+
+```
+u8 InterruptGetPriorityConfig(void)
+```
+
+#### 介绍
+
+根据uboot差异，返回是否需要对ICC_PMR和ICC_RPR的值进行转换。
+
+#### 参数
+
+无
+
+#### 返回
+
+u8 需要转换返回1，不需要转换返回0

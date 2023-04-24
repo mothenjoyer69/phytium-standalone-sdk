@@ -217,10 +217,10 @@ extern "C"
    * that refer to this pbuf. This can be pointers from an application,
    * the stack itself, or pbuf->next pointers from a chain.
    */
-    LWIP_PBUF_REF_T ref;
+    LWIP_PBUF_REF_T ref;//该pbuf被引用的次数, 引用表示有其他指针指向当前pbuf
 
     /** For incoming packets, this contains the input netif's index */
-    u8_t if_idx; //该pbuf被引用的次数, 引用表示有其他指针指向当前pbuf
+    u8_t if_idx; 
   };
 
   /** Helper struct for const-correctness only.

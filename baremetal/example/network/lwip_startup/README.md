@@ -245,6 +245,22 @@ lwiperf_test
 
 ![iperf_test](image/README/iperf_test.png)![iperf_test_tools](image/README/iperf_test_tools.png)
 
+#### 2.4.6 网卡巨帧模式使能(目前仅支持xmac类型网卡驱动)
+- 首先修改相应网卡的配置项初始值，按照下图提示，将相应config值 0 更改为 FXMAC_LWIP_PORT_CONFIG_JUMBO , jumbo 模式启动。
+![jumbo_en](pic/jumbo_en.png)
+- 开启巨帧后，注意调整内存空间大小 ，适合的内存大小为4MB 
+![memory_set](pic/memory_set.png)
+
+- 开启巨帧后，我们可以使用以下命令手工调整mtu大小以适应网络传输路径上的mtu，避免出现数据发送接收问题。
+```
+ifconfig <netif_name> mtu <mtu value>
+```
+![mtu_set](pic/mtuset.png)
+- 在进行巨帧实验时，我们要记得打开主机端网卡的巨帧模式，可以参考下图在设备管理器的网卡设置中设置，同时需要注意传输路径上不要有路由器等其他设备，保证开发板网卡和主机端直连
+![jumbo_en_hsot](pic/jumbo_en_host.png)
+- 在主机端使用ping -l 传输大数据帧 ，并利用wireshark进行抓包 ，可以看到开发板巨帧模式运行正确
+![jumbo_wireshark](pic/jumbo_wireshark.png)
+
 ## 3. 如何解决问题
 
 Q: 程序运行过程中queue.c的debug信息报错

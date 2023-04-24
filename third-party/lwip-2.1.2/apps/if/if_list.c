@@ -59,6 +59,7 @@ void ListIf(void)
         printf("ip address: %s\n", ipaddr_ntoa(&(netif->ip_addr)));
         printf("gw address: %s\n", ipaddr_ntoa(&(netif->gw)));
         printf("net mask  : %s\n", ipaddr_ntoa(&(netif->netmask)));
+        printf("\n");
 #if LWIP_IPV6
         {
             ip6_addr_t *addr;

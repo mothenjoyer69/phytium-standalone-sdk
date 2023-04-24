@@ -4,7 +4,7 @@
 
 ><font size="1">介绍例程的用途，使用场景，相关基本概念，描述用户可以使用例程完成哪些工作</font><br />
 
-本例程作为入门例程，主要用来验证程序能够正常烧入开发板，Flash芯片以博雅BY25Q32BS为例
+注:Flash芯片以博雅BY25Q32BS为例
 
 QSPI Flash芯片检测例程 (qspi_flash_connection_check_example.c)
 - 初始化QSPI基本配置

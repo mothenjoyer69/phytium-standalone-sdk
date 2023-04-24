@@ -67,6 +67,26 @@ sdmmc_err_t sdmmc_host_init(sdmmc_host_instance_t *const instance, const sdmmc_h
     return ret;    
 }
 
+sdmmc_err_t sdmmc_host_deinit(sdmmc_host_instance_t *const instance)
+{
+    sdmmc_err_t ret = SDMMC_OK;
+    SDMMC_ASSERT(instance);
+    if (SDMMC_HOST_TYPE_FSDIO == instance->config.type)
+    {
+#if defined(CONFIG_SDMMC_USE_FSDIO)
+        ret = fsdio_host_deinit(instance);       
+#endif
+    }
+    else if (SDMMC_HOST_TYPE_FSDMMC == instance->config.type)
+    {
+#if defined(CONFIG_SDMMC_USE_FSDMMC)
+        ret = fsdmmc_host_deinit(instance);
+#endif
+    }
+
+    return ret;    
+}
+
 sdmmc_err_t sdmmc_host_lock(sdmmc_host_t *const host)
 {
     SDMMC_ASSERT(host);

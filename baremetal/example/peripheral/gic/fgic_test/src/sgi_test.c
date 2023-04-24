@@ -78,7 +78,6 @@ void FSgiTestIrqHandler(s32 vector, void *param)
             INTERRUPT_NESTED_ENABLE();
 
             InterruptCoreInterSend(FGIC_SGI_2_VECT, 1 << MASTER_CORE_ID);
-            FGIC_SGI_TEST_DEBUG_I("Exit sgi1");
             while (sgi_preempt_state != 2)
                 ;
             sgi_preempt_state = 1;

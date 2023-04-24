@@ -1,9 +1,49 @@
+# Phytium Standalone SDK 2023-4-18 ChangeLog
+
+Change Log since 2023-04-13
+
+## common
+- finterrupt: modify priority icc_pmr set and icc_rpr get, according to different configurations.
+
+# Phytium Standalone SDK 2023-4-18 ChangeLog
+
+Change Log since 2023-04-10
+
+## example
+- add new sata test refactoring example.
+
+# Phytium Standalone SDK 2023-4-11 ChangeLog
+
+Change Log since 2023-04-11
+
+## driver
+
+- resolve the driver clock configuration in xmac cannot perform network auto-negotiation bug.
+
+# Phytium Standalone SDK 2023-4-11 ChangeLog
+
+Change Log since 2023-03-30
+
+## example
+
+- update lwip_start_up README.md : add new description about jumbo mode enable and related operating instructions.
+
+## driver
+
+- modify macro definitions about jumbo registers and delete useless code.
+
+## third-party
+
+- add new instructions which can change netif mtu manually according to the actual transmission.
+- modify pbuf alloc type and delete redundant code.
+
 # Phytium Standalone SDK 2023-3-30 ChangeLog
 
 Change Log since 2023-03-29
 
 ## example
-- lwip instructions has been updated by which we can choose driver type manually.   
+
+- lwip instructions has been updated by which we can choose driver type manually.
 - update README.md : add new description about lwip probe instructions.
 
 # Phytium Standalone SDK 2023-3-29 ChangeLog
@@ -12,12 +52,12 @@ Change Log since 2023-03-27
 
 ## example
 
-- add new gdma test refactoring example: gdma_direct_transfer_example, gdma_bdl_transfer_example, gdma_performance_test_example
-- little change in old gdma example
+- add new gdma test refactoring example: gdma_direct_transfer_example, gdma_bdl_transfer_example, gdma_performance_test_example.
+- little change in old gdma example.
 
 ## driver
 
-- add wait mode feature in gdma driver 
+- add wait mode feature in gdma driver.
 
 # Phytium Standalone SDK 2023-3-27 ChangeLog
 

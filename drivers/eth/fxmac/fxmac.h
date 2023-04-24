@@ -151,18 +151,20 @@ typedef enum
 #define FXMAC_MAC_ADDR_SIZE 6U /* size of Ethernet header */
 
 #define FXMAC_MTU 1500U         /* max MTU size of Ethernet frame */
-#define FXMAC_MTU_JUMBO 10240U  /* max MTU size of jumbo frame */
+#define FXMAC_MTU_JUMBO 10240U  /* max MTU size of jumbo frame including Ip header + IP payload */
 #define FXMAC_HDR_SIZE 14U      /* size of Ethernet header  , DA + SA + TYPE*/
 #define FXMAC_HDR_VLAN_SIZE 18U /* size of Ethernet header with VLAN */
 #define FXMAC_TRL_SIZE 4U       /* size of Ethernet trailer (FCS) */
-#define FXMAC_MAX_FRAME_SIZE (FXMAC_MTU + FXMAC_HDR_SIZE + \
-                              FXMAC_TRL_SIZE)
+
+#define FXMAC_MAX_FRAME_SIZE (FXMAC_MTU + FXMAC_HDR_SIZE + FXMAC_TRL_SIZE)
+#define FXMAC_MAX_FRAME_SIZE_JUMBO (FXMAC_MTU_JUMBO + FXMAC_HDR_SIZE + FXMAC_TRL_SIZE)
+
 #define FXMAC_MAX_VLAN_FRAME_SIZE (FXMAC_MTU + FXMAC_HDR_SIZE + \
                                    FXMAC_HDR_VLAN_SIZE + FXMAC_TRL_SIZE)
 #define FXMAC_MAX_VLAN_FRAME_SIZE_JUMBO (FXMAC_MTU_JUMBO + FXMAC_HDR_SIZE + \
-        FXMAC_HDR_VLAN_SIZE + FXMAC_TRL_SIZE)
+                                         FXMAC_HDR_VLAN_SIZE + FXMAC_TRL_SIZE)
 
-#define FXMAC_MAX_FRAME_SIZE_JUMBO (FXMAC_MTU_JUMBO + FXMAC_HDR_SIZE + FXMAC_TRL_SIZE)
+
 
 /** @name Callback identifiers
  *

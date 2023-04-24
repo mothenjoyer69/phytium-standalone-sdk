@@ -328,11 +328,11 @@ static err_t low_level_init(struct netif *netif)
     /* maximum transfer unit */
     if(instance_p->config & FXMAC_LWIP_PORT_CONFIG_JUMBO) 
     {
-        netif->mtu = FXMAC_MTU_JUMBO - FXMAC_HDR_SIZE;
+        netif->mtu = FXMAC_MTU_JUMBO;
     }
     else
     {
-        netif->mtu = FXMAC_MTU - FXMAC_HDR_SIZE;
+        netif->mtu = FXMAC_MTU;
     }
 
     netif->flags = NETIF_FLAG_BROADCAST | NETIF_FLAG_ETHARP |

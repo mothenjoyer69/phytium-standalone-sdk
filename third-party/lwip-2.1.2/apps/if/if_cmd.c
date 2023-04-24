@@ -22,8 +22,10 @@
  */
 #include "ftypes.h"
 #include <stdio.h>
+#include <string.h>
 #include "ifconfig.h"
 #include "sdkconfig.h"
+
 
 #if defined(CONFIG_USE_LETTER_SHELL)
 #include "../src/shell.h"
@@ -31,9 +33,10 @@
 static void IfCmdUsage(void)
 {
     printf("usage:\r\n");
-    printf("    ifconfig <netif name> <Ip address> <Gateway> <Netmask>\r\n");
-    printf("        -- list the information of all network interfaces ,set \r\n");
-    printf("        -- if you only input ifconfig ,list the information of all network interfaces \r\n");
+    printf(" -- if you only input ifconfig ,list the information of all network interfaces \r\n");
+    printf(" -- if you input ifconfig  <netif name> mtu <mtu value>, you can change the mtu of corresponding netif \r\n");
+    printf("        -- <mtu value> mtu value of netif. Attention: This value can not exceed the preset value when we initialize \r\n");
+    printf(" -- if you input ifconfig <netif name> <Ip address> <Gateway> <Netmask> ,you can change the ip of corresponding netif \r\n");
     printf("        -- <netif name> lwip netif name \r\n");
     printf("        -- <Ip address> ip address of netif \r\n");
     printf("        -- <Gateway> Gateway of netif \r\n");
@@ -48,10 +51,8 @@ static int  SetIfCmd(int argc, char *argv[])
     char * ip_addr = NULL;
     char * gw_addr = NULL;
     char * nm_addr = NULL;
-    if (argc <= 1)
-    {
-        printf("please input eth name \r\n");
-    }
+    char * mtu_value = NULL;
+    char * mtu_flag = NULL;
     printf("argc is %d\r\n", argc);
     switch (argc)
     {
@@ -59,8 +60,10 @@ static int  SetIfCmd(int argc, char *argv[])
             nm_addr = argv[4];
         case 4:
             gw_addr = argv[3];
+            mtu_value = argv[3];
         case 3:
             ip_addr = argv[2];
+            mtu_flag = argv[2];
         case 2:
             netif_name = argv[1];
             break;
@@ -68,10 +71,16 @@ static int  SetIfCmd(int argc, char *argv[])
             break;
     }
 
-    SetIf(netif_name, ip_addr, gw_addr, nm_addr);
+    if(strcmp(mtu_flag ,"mtu") == 0)
+    {
+        SetMtu(netif_name, mtu_value);
+    }
+    else
+    {
+        SetIf(netif_name, ip_addr, gw_addr, nm_addr);
+    } 
     return 0;
 }
-
 
 static int if_cmd(int argc, char *argv[])
 {
@@ -82,7 +91,7 @@ static int if_cmd(int argc, char *argv[])
     }
     else
     {
-        SetIfCmd(argc, argv);
+         SetIfCmd(argc, argv);  
     }
 }
 

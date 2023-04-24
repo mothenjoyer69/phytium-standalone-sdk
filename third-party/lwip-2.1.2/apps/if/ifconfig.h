@@ -31,7 +31,7 @@ extern "C"
 
     void SetIf(char *netif_name, char *ip_addr, char *gw_addr, char *nm_addr);
     void ListIf(void);
-
+    void SetMtu(char *netif_name, char *Mtu_value);
 #ifdef __cplusplus
 }
 #endif
