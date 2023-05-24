@@ -24,8 +24,8 @@
 
 /* CONFIG_TARGET_F2000_4 is not set */
 /* CONFIG_TARGET_D2000 is not set */
-#define CONFIG_TARGET_E2000Q
-/* CONFIG_TARGET_E2000D is not set */
+/* CONFIG_TARGET_E2000Q is not set */
+#define CONFIG_TARGET_E2000D
 /* CONFIG_TARGET_E2000S is not set */
 #define CONFIG_TARGET_E2000
 #define CONFIG_DEFAULT_DEBUG_PRINT_UART1
@@ -152,11 +152,11 @@
 
 /* Color settings */
 
-/* CONFIG_LV_COLOR_DEPTH_32 is not set */
-#define CONFIG_LV_COLOR_DEPTH_16
+#define CONFIG_LV_COLOR_DEPTH_32
+/* CONFIG_LV_COLOR_DEPTH_16 is not set */
 /* CONFIG_LV_COLOR_DEPTH_8 is not set */
 /* CONFIG_LV_COLOR_DEPTH_1 is not set */
-#define CONFIG_LV_COLOR_DEPTH 16
+#define CONFIG_LV_COLOR_DEPTH 32
 #define CONFIG_LV_COLOR_MIX_ROUND_OFS 128
 #define CONFIG_LV_COLOR_CHROMA_KEY_HEX 0x00FF00
 /* end of Color settings */

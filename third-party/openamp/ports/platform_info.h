@@ -74,7 +74,7 @@ struct remoteproc_priv {
 	struct metal_io_region *kick_io;
 #ifdef CONFIG_USE_OPENAMP_IPI
 	unsigned int ipi_chn_mask; /**< IPI channel mask */
-	atomic_int ipi_nokick;
+	atomic_int ipi_nokick;/*  */
 #endif /* !RPMSG_NO_IPI */
 };
 
@@ -135,7 +135,7 @@ void platform_release_rpmsg_vdev(struct rpmsg_device *rpdev, void *platform);
  *
  * @platform: pointer to the platform
  */
-void platform_cleanup(void *platform);
+int platform_cleanup(void *platform);
 
 
 #if defined __cplusplus

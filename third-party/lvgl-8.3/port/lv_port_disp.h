@@ -51,7 +51,7 @@ extern "C" {
 
 typedef struct
 {
-    u32 channel;/* data */
+    u32 channel;
     u32 width;
     u32 height;
     u32 multi_mode;

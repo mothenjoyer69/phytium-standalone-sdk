@@ -64,7 +64,7 @@ DC 是一个显示控制器，主要完成将 CPU/GPU/VPU 处理后的图像数�
 - 在host侧完成配置
 
 >配置成E2000，对于其它平台，使用对应的默认配置
-``
+```
 $ make load_e2000q_aarch32
 $ make menuconfig
 
@@ -104,6 +104,8 @@ Media
 查看驱动当前支持的所有命令及解释
 
 - ### 2.4.2 初始化media 控制器
+<<<<<<< HEAD
+=======
 
 输入命令:
 
@@ -153,11 +155,56 @@ Media deinit 2
 
 
 #### 2.4.7 使用md/mw命令读写内存
+>>>>>>> public_gitlab/master
 
->注意要找一段不用的内存进行修改，内存布局参考make文件夹下的ld文件
+输入命令:
 
-![md read](fig/md.png)
+Media probe
 
+<<<<<<< HEAD
+![probe](fig/media_probe.png)
+
+- ### 2.4.3 初始化media 通道
+
+输入命令:
+
+Media init 2 640 480 2 32 60
+
+2   :  通道号
+640 ： 宽
+480 ： 高
+2   ：模式(克隆，水平，垂直)
+32  ：色深
+60  ：刷新率
+
+![init](fig/media_init.png)
+
+- ### 2.4.4 demo测试
+
+输入命令：
+
+Media demo
+
+![demo](fig/media_demo.png)
+
+- ### 2.4.5 中断初始化测试
+
+输入命令：
+
+Media intrinit
+
+![intr init](fig/media_intr.png)
+
+- ### 2.4.6 去初始化测试
+
+输入命令：
+
+Media deinit 2
+
+![deinit](fig/media_deinit.png)
+
+=======
+>>>>>>> public_gitlab/master
 #### 2.4.8 试验现象
 
 ![light](fig/light_screen.jpg)

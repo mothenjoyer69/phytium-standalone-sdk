@@ -66,18 +66,18 @@ DC 是一个显示控制器，主要完成将 CPU/GPU/VPU 处理后的图像数�
 - 在host侧完成配置
 
 >配置成E2000，对于其它平台，使用对应的默认配置
-``
+```
 $ make load_e2000q_aarch32 
 $ make menuconfig
 
 - 在host侧完成构建
-``
+```
 
 
 #### 2.3.2 下载过程
 
 - host侧设置重启host侧tftp服务器
-``
+```
 sudo service tftpd-hpa restart
 ```
 - 开发板侧使用bootelf命令跳转
@@ -87,7 +87,11 @@ setenv serverip 192.168.4.50
 setenv gatewayip 192.168.4.1 
 tftpboot 0x90100000 baremetal.elf
 bootelf -p 0x90100000
+<<<<<<< HEAD
+```
+=======
 ``
+>>>>>>> public_gitlab/master
 ### 2.4 输出与实验现象
 
 ><font size="1">描述输入输出情况，列出存在哪些输出，对应的输出是什么（建议附录相关现象图片）</font><br />
@@ -101,6 +105,70 @@ Media
 ![cmd](fig/media_cmd.png)
 
 查看驱动当前支持的所有命令及解释
+<<<<<<< HEAD
+
+- ### 2.4.2 初始化media 控制器
+
+输入命令:
+
+Media probe
+
+![probe](fig/media_probe.png)
+
+- ### 2.4.3 初始化media 通道
+
+输入命令:
+
+Media init 2 640 480 2 32 60
+
+2   :  通道号
+640 ： 宽
+480 ： 高
+2   ：模式(克隆，水平，垂直)
+32  ：色深
+60  ：刷新率
+
+![init](fig/media_init.png)
+
+- ### 2.4.4 demo测试
+
+输入命令：
+
+Media demo
+
+ :benchmark
+1 :stress
+2 :widgets
+
+注意：在使用对应的demo例程时，请在third-party/lvgl-8.3/port/lv_conf.h中将对应的example使能打开，例如：stress，则打开设置LV_USE_DEMO_STRESS 1,重新编译即可， 默认打开benchmark
+
+![benchmark](fig/lvgl_benchmark.png)
+
+![stress](fig/lvgl_stress.jpg)
+
+![widgets](fig/lvgl_widgets.jpg)
+
+
+- ### 2.4.5 中断初始化测试
+
+输入命令：
+
+Media intrinit
+
+![intr init](fig/media_intr.png)
+
+- ### 2.4.6 去初始化测试
+
+输入命令：
+
+Media deinit 2
+
+![deinit](fig/media_deinit.png)
+
+#### 2.4.8 试验现象
+
+![benchmark](fig/lvgl_demo.png)
+=======
 
 - ### 2.4.2 初始化media 控制器
 
@@ -167,6 +235,7 @@ Media deinit 2
 >注意要找一段不用的内存进行修改，内存布局参考make文件夹下的ld文件
 
 ![md read](fig/md.png)
+>>>>>>> public_gitlab/master
 
 #### 2.4.8 试验现象
 

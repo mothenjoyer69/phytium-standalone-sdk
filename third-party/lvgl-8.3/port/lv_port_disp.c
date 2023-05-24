@@ -253,6 +253,7 @@ FError FMediaDispInit(u32 channel, u32 width, u32 height, u32 multi_mode, u32 co
 static void FMediaIrqSet(FDcDp *instance_p)
 {
     FASSERT(instance_p != NULL);
+
     u32 cpu_id;
     u32 index;
     FMediaIntrConfig intr_config;

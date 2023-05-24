@@ -1,8 +1,71 @@
+# Phytium Standalone SDK 2023-5-16 ChangeLog
+
+Change Log since 2023-05-12
+
+## example
+
+- add new openamp demo,support manager core and remote core communicate always.
+- Change openamp for linux demo folder name “openamp old”.
+
+## third-party
+
+- modified some const variable
+- add some defines of service
+
+# Phytium Standalone SDK 2023-5-12 ChangeLog
+
+Change Log since 2023-05-10
+
+## example
+
+- add pcie refactoring example.
+
+## driver
+
+-little change to pcie driver
+
+# Phytium Standalone SDK 2023-5-10 ChangeLog
+
+Change Log since 2023-05-09
+
+## board
+
+- Modify the description in the MMUs table in the aarch64.
+
+## aarch64
+
+* Modify the execution mode in fmmu.c
+
+# Phytium Standalone SDK 2023-5-09 ChangeLog
+
+Change Log since 2023-04-28
+
+## board
+
+- Change the suffix of CACHE_LINE_ADDR_MASK, resolve the problem that cache flush addresses are truncated .
+
+# Phytium Standalone SDK 2023-4-28 ChangeLog
+
+Change Log since 2023-04-20
+
+## example
+
+- add gic refactoring example.
+
+# Phytium Standalone SDK 2023-4-20 ChangeLog
+
+Change Log since 2023-04-15
+
+## example
+
+- add new spim test refactoring example.
+
 # Phytium Standalone SDK 2023-4-18 ChangeLog
 
 Change Log since 2023-04-13
 
 ## common
+
 - finterrupt: modify priority icc_pmr set and icc_rpr get, according to different configurations.
 
 # Phytium Standalone SDK 2023-4-18 ChangeLog
@@ -10,6 +73,7 @@ Change Log since 2023-04-13
 Change Log since 2023-04-10
 
 ## example
+
 - add new sata test refactoring example.
 
 # Phytium Standalone SDK 2023-4-11 ChangeLog

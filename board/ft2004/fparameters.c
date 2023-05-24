@@ -42,23 +42,15 @@ const struct ArmMmuRegion mmu_regions[] =
                           0x50000000, 0x30000000,
                           MT_DEVICE_NGNRE | MT_RW | MT_NS),
 
-    MMU_REGION_FLAT_ENTRY("DDR_RAM1_REGION",
-                          0x80000000, CONFIG_ROM_START_UP_ADDR - 0x80000000,
-                          MT_NORMAL | MT_RW | MT_NS),
-
-    MMU_REGION_FLAT_ENTRY("DDR_ROM_REGION",
-                          CONFIG_ROM_START_UP_ADDR, CONFIG_ROM_SIZE_MB * 1024 * 1024,
-                          MT_NORMAL | MT_RO | MT_NS),
-
-    MMU_REGION_FLAT_ENTRY("DDR_RAM2_REGION",
-                          CONFIG_ROM_START_UP_ADDR + CONFIG_ROM_SIZE_MB * 1024 * 1024, 0x80000000 * 2 - (CONFIG_ROM_START_UP_ADDR + CONFIG_ROM_SIZE_MB * 1024 * 1024),
+    MMU_REGION_FLAT_ENTRY("DDR_2G_REGION",
+                          0x80000000, 0x80000000,
                           MT_NORMAL | MT_RW | MT_NS),
 
     MMU_REGION_FLAT_ENTRY("PCIE_REGION",
                           0x1000000000, 0x1000000000,
                           MT_DEVICE_NGNRE | MT_RW | MT_NS),
 
-    MMU_REGION_FLAT_ENTRY("DDR_REGION",
+    MMU_REGION_FLAT_ENTRY("DDR_EXTEND_REGION",
                           0x2000000000, 0x2000000000,
                           MT_NORMAL | MT_RW | MT_NS),
 };

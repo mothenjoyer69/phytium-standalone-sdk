@@ -36,7 +36,7 @@ extern "C"
 
 /************************** Constant Definitions *****************************/
 /* CACHE */
-#define CACHE_LINE_ADDR_MASK 0x3FU
+#define CACHE_LINE_ADDR_MASK 0x3FUL
 #define CACHE_LINE  64U
 
 /* DEVICE Register Address */

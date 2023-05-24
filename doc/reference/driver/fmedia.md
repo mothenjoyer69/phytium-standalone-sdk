@@ -52,20 +52,19 @@
 ├── fdc_hw.h
 ├── fdc_g.c
 ├── fdc_common_hw.c
-├── fdc_common_hw.c
+├── fdc_common_hw.h
 ├── fdp.c
 ├── fdp.h
 ├── fdp_static.c
 ├── fdp_phy.c
 ├── fdp_phy.h
-├── fdp_hq.c
+├── fdp_hw.c
 ├── fdp_hw.h
 ├── fdp_g.c
 ├── fdp_aux.c
 ├── fdp_aux.h
 ├── fdcdp.c
 ├── fdcdp.h
-├── fdcdp_param.c
 ├── fdcdp_intr.c
 ├── fdcdp_multi_display.c
 ├── fdcdp_multi_display.h
@@ -335,7 +334,7 @@ FMediaIntrConfig intr_event_p 中断类型
 ### 7. FDcDpMultiDisplayFrameBufferSet
 
 ```
-FError FDcDpMultiDisplayFrameBufferSet(FDcDp *instance_p, u32 channel_num, u32 multi_mode);
+FError FDcDpMultiDisplayFrameBufferSet(FDcDp *instance_p, u32 channel_num, u32 mode_id, u32 multi_mode);
 ```
 
 #### 介绍
@@ -345,6 +344,7 @@ FError FDcDpMultiDisplayFrameBufferSet(FDcDp *instance_p, u32 channel_num, u32 m
 ```
 FDcDp *instance_p dcdp驱动实例
 u32   channel_num 通道号
+u32   mode_id   sync 模式号
 u32   multi_mode 单屏/多屏
 ```
 #### 返回

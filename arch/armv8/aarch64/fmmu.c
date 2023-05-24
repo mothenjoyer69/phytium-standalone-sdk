@@ -549,7 +549,7 @@ static u64 GetRegionDesc(u32 attrs)
         case MT_NORMAL_NC:
         case MT_NORMAL:
             /* Make Normal RW memory as execute never */
-            if ((attrs & MT_RW) || (attrs & MT_P_EXECUTE_NEVER))
+            if ((attrs & MT_RW) && (attrs & MT_P_EXECUTE_NEVER))
             {
                 desc |= PTE_BLOCK_DESC_PXN;
             }

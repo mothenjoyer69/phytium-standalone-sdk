@@ -119,6 +119,8 @@ static FError FMediaCmdEntry(int argc, char *argv[])
         }
         ret = FMediaDispInit(input_config.channel, input_config.width, input_config.height, input_config.multi_mode, input_config.color_depth,  input_config.refresh_rate);
     }
+<<<<<<< HEAD
+=======
 #if LV_USE_DEMO_BENCHMARK
     if (!strcmp(argv[1], "demo"))
     {
@@ -139,6 +141,7 @@ static FError FMediaCmdEntry(int argc, char *argv[])
         widgets();
     }
 #endif
+>>>>>>> public_gitlab/master
 
     if (!strcmp(argv[1], "intrinit"))
     {
@@ -148,6 +151,21 @@ static FError FMediaCmdEntry(int argc, char *argv[])
     {
         FMediaInterruptDeinit();
     }
+<<<<<<< HEAD
+    if (!strcmp(argv[1], "demo"))
+    {
+#if LV_USE_DEMO_BENCHMARK
+        benchmark();
+#endif
+#if LV_USE_DEMO_STRESS
+        stress();
+#endif
+#if LV_USE_DEMO_WIDGETS
+        widgets();
+#endif
+    }
+=======
+>>>>>>> public_gitlab/master
 
     if (!strcmp(argv[1], "deinit"))
     {
@@ -173,7 +191,11 @@ SHELL_EXPORT_EXIT_MSG(Media) =
     {-1, "cmd input arg invalid"},
     {FMEDIA_DP_SUCCESS, "success"},
     {FMEDIA_DC_SUCCESS, "success"},
+<<<<<<< HEAD
+    {FMEDIA_DCDP_SUCCESS, "success"},
+=======
     {FMEDIA_DCDP_SUCCESS,"success"},
+>>>>>>> public_gitlab/master
     {FMEDIA_DEFAULT_PARAM_ERR, "invalid parameter"},
     {FMEDIA_ERR_PIXEL, "pixel set error "},
     {FMEDIA_ERR_EDID, "can not get the edid information"},

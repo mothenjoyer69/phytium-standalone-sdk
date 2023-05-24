@@ -43,7 +43,7 @@ extern "C"
 #define CORE7_AFF 0x301
 
 /* cache */
-#define CACHE_LINE_ADDR_MASK 0x3F
+#define CACHE_LINE_ADDR_MASK 0x3FUL
 #define CACHE_LINE 64U
 
 /*  Device register address */

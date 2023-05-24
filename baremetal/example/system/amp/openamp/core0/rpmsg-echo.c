@@ -24,38 +24,30 @@
  * 1.0   huanghe    2022/06/20      first release
  */
 
-
-
 /***************************** Include Files *********************************/
 
 #include <stdio.h>
 #include <openamp/open_amp.h>
-#include <openamp/version.h>
 #include <metal/alloc.h>
-#include <metal/version.h>
+
 #include "platform_info.h"
-#include "rpmsg-echo.h"
+#include "rpmsg_service.h"
 #include <metal/sleep.h>
 #include "rsc_table.h"
-#include "fpsci.h"
 #include "shell.h"
-#include "finterrupt.h"
 #include "fcache.h"
-
+#include "fdebug.h"
 
 /************************** Constant Definitions *****************************/
-
-/**************************** Type Definitions *******************************/
-
-/************************** Variable Definitions *****************************/
-
 /***************** Macros (Inline Functions) Definitions *********************/
 
 #define SHUTDOWN_MSG                0xEF56A55A
-
-#define LPRINTF(format, ...)        printf(format, ##__VA_ARGS__)
-#define LPERROR(format, ...)        LPRINTF("ERROR: " format, ##__VA_ARGS__)
-
+#define DEMO_ADDR                   0x0
+#define     ECHO_DEV_SLAVE_DEBUG_TAG "    ECHO_DEV_SLAVE"
+#define     ECHO_DEV_SLAVE_DEBUG_I(format, ...) FT_DEBUG_PRINT_I( ECHO_DEV_SLAVE_DEBUG_TAG, format, ##__VA_ARGS__)
+#define     ECHO_DEV_SLAVE_DEBUG_W(format, ...) FT_DEBUG_PRINT_W( ECHO_DEV_SLAVE_DEBUG_TAG, format, ##__VA_ARGS__)
+#define     ECHO_DEV_SLAVE_DEBUG_E(format, ...) FT_DEBUG_PRINT_E( ECHO_DEV_SLAVE_DEBUG_TAG, format, ##__VA_ARGS__)
+/************************** Variable Definitions *****************************/
 static struct rpmsg_endpoint lept;
 static int shutdown_req = 0;
 
@@ -68,10 +60,11 @@ static int rpmsg_endpoint_cb(struct rpmsg_endpoint *ept, void *data, size_t len,
 {
     (void)priv;
     (void)src;
+
     /* On reception of a shutdown we signal the application to terminate */
     if ((*(unsigned int *)data) == SHUTDOWN_MSG)
     {
-        LPRINTF("Shutdown message is received.\r\n");
+        ECHO_DEV_SLAVE_DEBUG_I("Shutdown message is received.\r\n");
         shutdown_req = 1;
         return RPMSG_SUCCESS;
     }
@@ -83,7 +76,7 @@ static int rpmsg_endpoint_cb(struct rpmsg_endpoint *ept, void *data, size_t len,
     /* Send data back to master */
     if (rpmsg_send(ept, data, len) < 0)
     {
-        LPERROR("rpmsg_send failed.\r\n");
+        ECHO_DEV_SLAVE_DEBUG_E("rpmsg_send failed.\r\n");
     }
 
     return RPMSG_SUCCESS;
@@ -92,27 +85,28 @@ static int rpmsg_endpoint_cb(struct rpmsg_endpoint *ept, void *data, size_t len,
 static void rpmsg_service_unbind(struct rpmsg_endpoint *ept)
 {
     (void)ept;
-    LPRINTF("Unexpected remote endpoint destroy.\r\n");
+    ECHO_DEV_SLAVE_DEBUG_I("Unexpected remote endpoint destroy.\r\n");
     shutdown_req = 1;
 }
 
 /*-----------------------------------------------------------------------------*
  *  Application
  *-----------------------------------------------------------------------------*/
-int app(struct rpmsg_device *rdev, void *priv)
+static int app(struct rpmsg_device *rdev, void *priv)
 {
     int ret;
+    shutdown_req = 0;
     /* Initialize RPMSG framework */
-    LPRINTF("Try to create rpmsg endpoint.\r\n");
+    ECHO_DEV_SLAVE_DEBUG_I("Try to create rpmsg endpoint.\r\n");
 
-    ret = rpmsg_create_ept(&lept, rdev, RPMSG_SERVICE_NAME, 0, RPMSG_ADDR_ANY, rpmsg_endpoint_cb, rpmsg_service_unbind);
+    ret = rpmsg_create_ept(&lept, rdev, RPMSG_SERVICE_NAME, 0x4, RPMSG_ADDR_ANY, rpmsg_endpoint_cb, rpmsg_service_unbind);
     if (ret)
     {
-        LPERROR("Failed to create endpoint. %d \r\n", ret);
+        ECHO_DEV_SLAVE_DEBUG_E("Failed to create endpoint. %d \r\n", ret);
         return -1;
     }
 
-    LPRINTF("Successfully created rpmsg endpoint.\r\n");
+    ECHO_DEV_SLAVE_DEBUG_I("Successfully created rpmsg endpoint.\r\n");
 
     while (1)
     {
@@ -134,55 +128,20 @@ int app(struct rpmsg_device *rdev, void *priv)
 /*-----------------------------------------------------------------------------*
  *  Application entry point
  *-----------------------------------------------------------------------------*/
-int rpmsg_echo(int argc, char *argv[])
+int rpmsg_echo(struct rpmsg_device *rdev, void *priv)
 {
-    void *platform;
-    struct rpmsg_device *rpdev;
+    metal_assert(rdev);
+    metal_assert(priv);
     int ret;
-
-    LPRINTF("openamp lib version: %s (", openamp_version());
-    LPRINTF("Major: %d, ", openamp_version_major());
-    LPRINTF("Minor: %d, ", openamp_version_minor());
-    LPRINTF("Patch: %d)\r\n", openamp_version_patch());
-
-    LPRINTF("libmetal lib version: %s (", metal_ver());
-    LPRINTF("Major: %d, ", metal_ver_major());
-    LPRINTF("Minor: %d, ", metal_ver_minor());
-    LPRINTF("Patch: %d)\r\n", metal_ver_patch());
-
-    LPRINTF("Starting application...\r\n");
-
-    /* Initialize platform */
-    ret = platform_init(argc, argv, &platform);
-    if (ret)
+    ECHO_DEV_SLAVE_DEBUG_I("Starting rpmsg_echo application...\r\n");
+    ret = app(rdev, priv);
+    if (ret != 0)
     {
-        LPERROR("Failed to initialize platform.\r\n");
-        ret = -1;
-    }
-    else
-    {
-#ifdef CONFIG_DEBUG_CODE
-        LPERROR("CONFIG_TARGET_CPU_MASK is %x \r\n", CONFIG_TARGET_CPU_MASK);
-        PsciCpuOn( 1 << CONFIG_TARGET_CPU_MASK, (uintptr_t)0xe0100000) ;
-#endif
-        rpdev = platform_create_rpmsg_vdev(platform, 0, VIRTIO_DEV_SLAVE, NULL, NULL);
-        if (!rpdev)
-        {
-            LPERROR("Failed to create rpmsg virtio device.\r\n");
-            ret = -1;
-        }
-        else
-        {
-            app(rpdev, platform);
-
-            platform_release_rpmsg_vdev(rpdev, platform);
-            ret = 0;
-        }
+        ECHO_DEV_SLAVE_DEBUG_E("Rpmsg_echo application error,code:0x%x",ret);
+        return ret;
     }
 
-    LPRINTF("Stopping application...\r\n");
-    platform_cleanup(platform);
+    ECHO_DEV_SLAVE_DEBUG_I("Stopping rpmsg_echo application...\r\n");
 
     return ret;
 }
-SHELL_EXPORT_CMD(SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN), rpmsg_echo, rpmsg_echo, rpmsg_echo);

@@ -120,13 +120,10 @@ PhytiumProcInit(struct remoteproc *rproc, struct remoteproc_ops *ops,
 	GetCpuId(&cpu_id);
 	/* Register interrupt handler and enable interrupt */
 	irq_vect = (uintptr_t)kick_dev->irq_info;
-	PHYTIUM_RPROC_MAIN_DEBUG_I("irq_vect is %d",irq_vect) ;
 	PHYTIUM_RPROC_MAIN_DEBUG_I("current %d",cpu_id) ;
-
 	InterruptSetPriority(irq_vect, IRQ_PRIORITY_VALUE_1) ;
-	PHYTIUM_RPROC_MAIN_DEBUG_I("InterruptSetPriority is end.") ;
     InterruptInstall(irq_vect,PhytiumIrqhandler,rproc,"phytium_rproc") ;
-	PHYTIUM_RPROC_MAIN_DEBUG_I("irq_vect %d",irq_vect) ;
+	PHYTIUM_RPROC_MAIN_DEBUG_I("irq_vect is %d",irq_vect) ;
     InterruptUmask(irq_vect) ;
 #else
 	(void)irq_vect;
@@ -196,10 +193,27 @@ PhytiumProcMmap(struct remoteproc *rproc, metal_phys_addr_t *pa,
 		metal_free_memory(mem);
 		return NULL;
 	}
+	/*
+	mem->pa = lpa;
+	mem->da = lda;
+	mem->io = tmpio;
+	mem->size = size; 
+	*/
 	remoteproc_init_mem(mem, NULL, lpa, lda, size, tmpio);
-	/* va is the same as pa in this platform */
-	metal_io_init(tmpio, (void *)lpa, &mem->pa, size,
-		      -1, attribute, NULL);
+	/* 
+	va is the same as pa in this platform,
+	tmpio->virt = lpa;
+	tmpio->physmap = &mem->pa;
+	tmpio->size = size;
+	tmpio->page_shift = -1;
+	tmpio->mem_flags = attribute;
+	tmpio->ops = ops ? *ops : nops; const struct metal_io_ops nops = { NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL };
+	*/
+	metal_io_init(tmpio, (void *)lpa, &mem->pa, size, -1, attribute, NULL);
+	/*
+	 Add remoteproc memory
+	 &rproc->mems, add &mem->node
+	*/
 	remoteproc_add_mem(rproc, mem);
 	*pa = lpa;
 	*da = lda;
