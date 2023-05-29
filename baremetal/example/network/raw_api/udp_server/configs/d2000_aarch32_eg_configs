@@ -159,6 +159,7 @@ CONFIG_USE_LWIP=y
 #
 # CONFIG_LWIP_FXMAC is not set
 CONFIG_LWIP_FGMAC=y
+# CONFIG_LWIP_RX_POLL is not set
 # end of LWIP Port Configuration
 
 CONFIG_LWIP_NO_SYS=y

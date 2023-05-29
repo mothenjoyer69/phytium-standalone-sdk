@@ -264,6 +264,13 @@ extern "C"
                                (u32)FXMAC_IXR_RXUSED_MASK |   \
                                (u32)FXMAC_IXR_RXOVR_MASK)
 
+#define FXMAC_INTR_MASK               \
+     ((u32)FXMAC_IXR_LINKCHANGE_MASK |  \
+     (u32)FXMAC_IXR_TX_ERR_MASK |       \
+     (u32)FXMAC_IXR_RX_ERR_MASK |       \
+     (u32)FXMAC_IXR_RXCOMPL_MASK |      \
+     (u32)FXMAC_IXR_TXCOMPL_MASK)
+
 /** @name network control register bit definitions
  * @{
  */

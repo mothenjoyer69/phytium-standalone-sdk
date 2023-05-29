@@ -563,3 +563,19 @@ void LwipPortDebug(const char *name)
 		return;
 	}
 }
+
+void LwipEthProcessLoop(struct netif *netif)
+{
+	struct LwipPort *emac;
+	FASSERT(netif != NULL);
+	FASSERT(netif->state != NULL);
+	emac = (struct LwipPort *)netif->state;
+	if(emac->ops.eth_poll)
+	{
+		emac->ops.eth_poll(netif);
+	}
+	else
+	{
+		LWIP_PORT_ERROR("emac->ops.eth_poll is null");
+	}
+}

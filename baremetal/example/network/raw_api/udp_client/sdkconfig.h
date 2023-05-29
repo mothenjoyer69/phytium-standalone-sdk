@@ -142,6 +142,7 @@
 
 #define CONFIG_LWIP_FXMAC
 /* CONFIG_LWIP_FGMAC is not set */
+/* CONFIG_LWIP_RX_POLL is not set */
 /* end of LWIP Port Configuration */
 #define CONFIG_LWIP_NO_SYS
 #define CONFIG_LWIP_LOCAL_HOSTNAME "phytium"
@@ -280,7 +281,6 @@
 /* CONFIG_LWIP_IPV6 is not set */
 /* end of IPV6 */
 #define CONFIG_LWIP_DEBUG
-/* CONFIG_LWIP_DEBUG_ESP_LOG is not set */
 #define CONFIG_LWIP_NETIF_DEBUG
 /* CONFIG_LWIP_PBUF_DEBUG is not set */
 /* CONFIG_LWIP_ETHARP_DEBUG is not set */

@@ -368,7 +368,8 @@ void FXmacStart(FXmac *instance_p)
                   FXMAC_NWCTRL_OFFSET));
 
     /* Enable TX and RX interrupt */
-    FXMAC_INT_ENABLE(instance_p, FXMAC_IXR_LINKCHANGE_MASK | FXMAC_IXR_TX_ERR_MASK | FXMAC_IXR_RX_ERR_MASK | FXMAC_IXR_RXCOMPL_MASK | FXMAC_IXR_TXCOMPL_MASK);
+    FXMAC_INT_ENABLE(instance_p, instance_p->mask);
+
 
     /* Mark as started */
     instance_p->is_started = FT_COMPONENT_IS_STARTED;
@@ -933,6 +934,7 @@ FError FXmacCfgInitialize(FXmac *instance_p, const FXmacConfig *config_p)
     instance_p->restart_handler = (FXmacIrqHandler)FXmacIrqStubHandler;
     instance_p->restart_args = NULL;
 
+    instance_p->mask = FXMAC_INTR_MASK;
     return FT_SUCCESS;
 }
 

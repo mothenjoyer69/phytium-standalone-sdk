@@ -117,6 +117,25 @@ static void ethernetif_deinit(struct netif *netif)
     FXmacLwipPortStop(instance_p);
 }
 
+static void ethernetif_poll(struct netif *netif)
+{
+    struct LwipPort *lwip_port = (struct LwipPort *)(netif->state);
+    
+    if(lwip_port == NULL)
+    {
+        FXMAC_LWIP_NET_PRINT_E("%s,lwip_port is NULL\n", __FUNCTION__);
+        return;
+    }
+    FXmac *instance_p = (FXmac *)(lwip_port->state);
+    
+    if(instance_p == NULL)
+    {
+        FXMAC_LWIP_NET_PRINT_E("%s,Fxmac instance_p is NULL\n", __FUNCTION__);
+        return;
+    }
+    FXmacRecvHandler(instance_p->recv_args);
+}
+
 /*
  * low_level_output():
  *
@@ -352,7 +371,7 @@ static err_t low_level_init(struct netif *netif)
     lwip_port->ops.eth_deinit = ethernetif_deinit;
     lwip_port->ops.eth_start = ethernetif_start;
     lwip_port->ops.eth_debug = ethernetif_debug;
-
+    lwip_port->ops.eth_poll = ethernetif_poll;
     FXMAC_LWIP_NET_PRINT_I("ready to leave netif \r\n");
     return ERR_OK;
 failed:
