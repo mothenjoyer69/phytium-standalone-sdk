@@ -103,6 +103,7 @@ typedef struct
 	void (*eth_deinit)(struct netif *netif);/*LwipPortStop call*/
 	void (*eth_start)(struct netif *netif); /*LwipPortAdd call*/
 	void (*eth_debug)(struct netif *netif); 
+	void (*eth_poll)(struct netif *netif); 
 } LwipPortOps;
 
 
@@ -126,6 +127,7 @@ void LwipPortInput(struct netif *netif);
 #if !NO_SYS
 void LwipPortInputThread(struct netif *netif);
 #else
+void LwipEthProcessLoop(struct netif *netif);
 void LinkDetectLoop(struct netif *netif);
 #endif
 

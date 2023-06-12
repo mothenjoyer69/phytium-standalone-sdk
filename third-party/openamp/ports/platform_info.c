@@ -132,21 +132,30 @@ static struct remoteproc *platform_create_proc(int proc_index, int rsc_index)
 
 	(void)proc_index;
 
-	rsc_table = (void *)&resources; //get_resource_table(rsc_index, &rsc_size);
-	rsc_size = sizeof(resources);
+	rsc_table = get_resource_table(rsc_index, &rsc_size);
+	/* rsc_size = sizeof(resources); */
 	/* resource_table_dump(); */
 	/* Register IPI device */
 	if (metal_register_generic_device(&kick_device))
 		return NULL;
 	/* Initialize remoteproc instance */
+	/* metal_device_open(KICK_BUS_NAME,KICK_DEV_NAME,rproc_inst->priv->kick_dev) */
+	/* rproc_inst->priv->kick_io = metal_device_io_region(rproc_inst->priv->kick_dev, 0); */
 	if (!remoteproc_init(&rproc_inst, &phytium_proc_ops, &rproc_priv))
 		return NULL;
 
 	/* Mmap shared memories Or shall we constraint that they will be set as carved out in the resource table?. mmap resource table */
+	/*
+	@da: device address
+	@pa: physical address
+	*/
 	pa = (metal_phys_addr_t)rsc_table;
+	/* rproc_inst.mems  rproc_inst.rsc_io*/
+	/* 在OpenAMP应用中，通常需要通过remoteproc_mmap()函数将远程处理器中的共享内存映射到本地主机中，以便应用程序进行读写操作。*/
 	(void *)remoteproc_mmap(&rproc_inst, &pa, NULL, rsc_size, MEM_ATTR_ACESS, &rproc_inst.rsc_io);
 	/* mmap shared memory */
 	pa = SHARED_MEM_PA;
+	/* rproc_inst.mems */
 	(void *)remoteproc_mmap(&rproc_inst, &pa, NULL, SHARED_MEM_SIZE, MEM_ATTR_ACESS, NULL);
 
 	/* linux kernel malloc addr */
@@ -156,6 +165,11 @@ static struct remoteproc *platform_create_proc(int proc_index, int rsc_index)
 	linux_share_buffer = pa;
 #endif
 	/* parse resource table to remoteproc */
+	/*
+	rproc_inst->rsc_table = rsc_table;
+	rproc_inst->rsc_len = rsc_size;
+	rproc_inst->rsc_io = io;
+	*/
 	ret = remoteproc_set_rsc_table(&rproc_inst, rsc_table, rsc_size);
 	if (ret) {
 		FT_PLAT_INFO_MAIN_DEBUG_E("Failed to intialize remoteproc %d \r\n",ret);
@@ -190,6 +204,7 @@ int platform_init(int argc, char *argv[], void **platform)
 
 	if (argc >= 3)
 		rsc_id = strtoul(argv[2], NULL, 0);
+	/*  */
 	rproc = platform_create_proc(proc_id, rsc_id);
 	if (!rproc) {
 		FT_PLAT_INFO_MAIN_DEBUG_E("Failed to create remoteproc device.\r\n");
@@ -201,7 +216,8 @@ int platform_init(int argc, char *argv[], void **platform)
 	return 0;
 }
 
-struct rpmsg_device *platform_create_rpmsg_vdev(void *platform, unsigned int vdev_index, unsigned int role, void (*rst_cb)(struct virtio_device *vdev), rpmsg_ns_bind_cb ns_bind_cb)
+struct rpmsg_device *platform_create_rpmsg_vdev(void *platform, unsigned int vdev_index, unsigned int role,
+												void (*rst_cb)(struct virtio_device *vdev), rpmsg_ns_bind_cb ns_bind_cb)
 {
 	struct remoteproc *rproc = platform;
 	struct rpmsg_virtio_device *rpmsg_vdev;
@@ -241,8 +257,6 @@ struct rpmsg_device *platform_create_rpmsg_vdev(void *platform, unsigned int vde
 	/* Only RPMsg virtio master needs to initialize the shared buffers pool */
 	rpmsg_virtio_init_shm_pool(&shpool, shbuf, (SHARED_MEM_SIZE - SHARED_BUF_OFFSET));
 
-
-	FT_PLAT_INFO_MAIN_DEBUG_I("initializing rpmsg vdev\r\n");
 	/* RPMsg virtio slave can set shared buffers pool argument to NULL */
 	ret = rpmsg_init_vdev(rpmsg_vdev, vdev, ns_bind_cb, shbuf_io, &shpool);
 	if (ret) {
@@ -272,8 +286,7 @@ int platform_poll(void *priv)
 	while(1) {
 #ifndef CONFIG_USE_OPENAMP_IPI
 		if (metal_io_read32(prproc->kick_io, 0) & POLL_STOP) { //RPROC_M2S_SHIFT
-			ret = remoteproc_get_notification(rproc,
-							  RSC_NOTIFY_ID_ANY);
+			ret = remoteproc_get_notification(rproc, RSC_NOTIFY_ID_ANY);
 			if (ret)
 				return ret;
 			break;
@@ -281,10 +294,10 @@ int platform_poll(void *priv)
 		(void)flags;
 #else /* !RPMSG_NO_IPI */
 		flags = metal_irq_save_disable();
-		if (!(atomic_flag_test_and_set(&prproc->ipi_nokick))) {
+		if (!(atomic_flag_test_and_set(&prproc->ipi_nokick)))
+		{
 			metal_irq_restore_enable(flags);
-			ret = remoteproc_get_notification(rproc,
-							  RSC_NOTIFY_ID_ANY);
+			ret = remoteproc_get_notification(rproc, RSC_NOTIFY_ID_ANY);
 			if (ret)
 				return ret;
 			break;
@@ -309,11 +322,14 @@ void platform_release_rpmsg_vdev(struct rpmsg_device *rpdev, void *platform)
 	remoteproc_remove_virtio(rproc, rpvdev->vdev);
 }
 
-void platform_cleanup(void *platform)
+int platform_cleanup(void *platform)
 {
+	int ret = 0;
 	struct remoteproc *rproc = platform;
 
 	if (rproc)
-		remoteproc_remove(rproc);
+		ret = remoteproc_remove(rproc);
 	cleanup_system();
+
+	return ret;
 }

@@ -49,7 +49,7 @@ void FWdtHandler(s32 vector, void *param)
     FASSERT(param != NULL);
 #if defined(CONFIG_WDT_FRESH)
     FWdtRefresh((FWdtCtrl *)param);
-    u32 seconds = GenericTimerRead() / GenericTimerFrequecy();
+    u32 seconds = GenericTimerRead(GENERIC_TIMER_ID0) / GenericTimerFrequecy();
     printf("Wdt interrupt time seconds: %d\r\n", seconds);
 #endif
 }

@@ -36,7 +36,7 @@ extern "C"
 
 /************************** Constant Definitions *****************************/
 /* CACHE */
-#define CACHE_LINE_ADDR_MASK 0x3FU
+#define CACHE_LINE_ADDR_MASK 0x3FUL
 #define CACHE_LINE  64U
 
 /* DEVICE Register Address */
@@ -140,12 +140,6 @@ enum
 #define FSCMI_MAX_PROTOCOLS_IMP	16
 #define FSCMI_MAX_PERF_DOMAINS  3
 #define FSCMI_MAX_OPPS		    4
-
-/* Generic Timer */
-#define GENERIC_TIMER_CLK_FREQ_MHZ 48U
-#define GENERIC_TIMER_NS_IRQ_NUM 30U
-#define GENERIC_TIMER_NS_CLK_FREQ 2000000U
-#define COUNTS_PER_SECOND GENERIC_TIMER_NS_CLK_FREQ
 
 /* UART */
 #define FUART_NUM 4U
@@ -344,7 +338,7 @@ enum
 
 /* TIMER and TACHO */
 #define FTIMER_NUM 38U
-#define FTIMER_CLK_FREQ_HZ 50000000U /* 50MHz */
+#define FTIMER_CLK_FREQ_HZ 50000000ULL /* 50MHz */
 #define FTIMER_TICK_PERIOD_NS 20U      /* 20ns */
 #define FTIMER_TACHO_IRQ_NUM(n) (226U + (n))
 #define FTIMER_TACHO_BASE_ADDR(n) (0x28054000U + 0x1000U * (n))
@@ -658,6 +652,23 @@ typedef enum
 #define FDP1_PHY_BASE_OFFSET (FDP0_PHY_BASE_OFFSET + 0x100000U)
 
 #define FDCDP_IRQ_NUM 76
+
+/* generic timer */
+/* non-secure physical timer int id */
+#define GENERIC_TIMER_NS_IRQ_NUM 30U
+
+/* virtual timer int id */
+#define GENERIC_VTIMER_IRQ_NUM 27U
+
+#if !defined(__ASSEMBLER__)
+enum
+{
+    GENERIC_TIMER_ID0 = 0, /* non-secure physical timer */
+    GENERIC_TIMER_ID1 = 1, /* virtual timer */
+
+    GENERIC_TIMER_NUM
+};
+#endif
 
 /*****************************************************************************/
 

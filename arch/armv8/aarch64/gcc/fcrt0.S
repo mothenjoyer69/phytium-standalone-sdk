@@ -114,6 +114,8 @@ ldr x2,.LsbssEnd
 	bic	x1,x1,#(0x1<<7)	/* clear IRQ mask bit */
     msr	DAIF,x1
 
+
+
     /*Enable MMU */ 
 	mov	x1,#0x0
 	orr     x1, x1, #(1 << 18)     /* Set WFE non trapping */
@@ -126,11 +128,17 @@ ldr x2,.LsbssEnd
 	msr     SCTLR_EL1, x1
 	isb
 
+
 #ifdef CONFIG_USE_AMP    
     bl SpinInit               /* init spin lock init */
 #endif
 
 	bl InterruptEarlyInit
+
+#ifdef CONFIG_ENABLE_CXX
+    /* Call constructors of all cpp global objects */
+    bl  FCxxInitGlobals
+#endif
 
 	bl FTraceCEntry
 	
@@ -140,6 +148,10 @@ ldr x2,.LsbssEnd
 	
     bl main
 
+#ifdef CONFIG_ENABLE_CXX
+    /* Call deconstructors of all cpp global objects */
+    bl  FCxxDeInitGlobals
+#endif
 
 .Lexit:	/* should never get here */
 	b .Lexit

@@ -28,7 +28,6 @@
 /* CONFIG_TARGET_ARMV8_AARCH64 is not set */
 #define CONFIG_USE_CACHE
 #define CONFIG_USE_MMU
-/* CONFIG_USE_SYS_TICK is not set */
 #define CONFIG_USE_AARCH64_L1_TO_AARCH32
 #define CONFIG_BOOT_WITH_FLUSH_CACHE
 /* end of Arch Configuration */
@@ -82,18 +81,21 @@
 
 /* Building Option */
 
+/* SDK common configuration */
+
 #define CONFIG_LOG_VERBOS
 /* CONFIG_LOG_DEBUG is not set */
 /* CONFIG_LOG_INFO is not set */
 /* CONFIG_LOG_WARN is not set */
 /* CONFIG_LOG_ERROR is not set */
 /* CONFIG_LOG_NONE is not set */
-#define CONFIG_USE_DEFAULT_INTERRUPT_CONFIG
-#define CONFIG_INTERRUPT_ROLE_MASTER
-/* CONFIG_INTERRUPT_ROLE_SLAVE is not set */
 /* CONFIG_LOG_EXTRA_INFO is not set */
 #define CONFIG_LOG_DISPALY_CORE_NUM
 /* CONFIG_BOOTUP_DEBUG_PRINTS is not set */
+#define CONFIG_USE_DEFAULT_INTERRUPT_CONFIG
+#define CONFIG_INTERRUPT_ROLE_MASTER
+/* CONFIG_INTERRUPT_ROLE_SLAVE is not set */
+/* end of SDK common configuration */
 
 /* Linker Options */
 

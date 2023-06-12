@@ -22,7 +22,6 @@ USR_CONFIGS :=  USE_LETTER_SHELL=y \
 				USE_FSPIM=y \
 				USE_GPIO=y \
 				ENABLE_FGPIO=y \
-				USE_SYS_TICK=y \
 				USE_SFUD=y \
 				SFUD_CTRL_FSPIM=y \
 				SFUD_TRANS_MODE_POLL_FIFO=y \

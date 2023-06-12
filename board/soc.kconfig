@@ -1,0 +1,65 @@
+menu "Soc Configuration"
+
+choice
+	prompt "Soc select"
+	default TARGET_E2000Q
+
+config TARGET_E2000Q
+	bool "E2000Q"
+
+config TARGET_E2000D
+	bool "E2000D"
+
+config TARGET_E2000S
+	bool "E2000S"
+
+config TARGET_FT2004
+	bool "FT2004"
+
+config TARGET_D2000
+	bool "D2000"
+
+endchoice
+
+
+config SOC_NAME
+    string
+    default "e2000" if TARGET_E2000Q || TARGET_E2000D || TARGET_E2000S
+    default "ft2004"  if TARGET_FT2004
+    default "d2000"   if TARGET_D2000
+
+config TARGET_TYPE_NAME
+    string
+    depends on TARGET_E2000Q || TARGET_E2000D || TARGET_E2000S
+    default "q" if TARGET_E2000Q
+    default "d" if TARGET_E2000D
+    default "s" if TARGET_E2000S
+
+# an invisible config to define common code of E2000 Q/D/S
+config TARGET_E2000
+        bool
+        default y if TARGET_E2000Q || TARGET_E2000D || TARGET_E2000S
+
+
+config USE_SPINLOCK
+    prompt "Use spinlock"
+    bool
+    default n
+
+
+# debug print
+
+choice DEBUG_PRINT_UART
+prompt "Select Debug uart instance"
+default DEFAULT_DEBUG_PRINT_UART1
+help
+    Select arch for build
+config DEFAULT_DEBUG_PRINT_UART1
+    bool "Use uart1"
+config DEFAULT_DEBUG_PRINT_UART0
+    bool "Use uart0"
+config DEFAULT_DEBUG_PRINT_UART2
+    bool "Use uart2"
+endchoice # DEBUG_PRINT_UART
+
+endmenu

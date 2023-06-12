@@ -1,124 +1,135 @@
-// 打开kororheader插件，进入fileheaderconfig，用下述代码替换两个字段
-//
-{
-    "fileheader.configObj": {
-
-
-        "createFileTime": true,
-        "language": {
-            "languagetest": {
-                "head": "/$$",
-                "middle": " $ @",
-                "end": " $/"
-            }
-        },
-        "autoAdd": true, // 自动添加头部注释开启才能自动添加
-        "autoAddLine": 100, // 默认文件超过100行就不再自动添加头部注释
-        "autoAlready": true,
-        "annotationStr": {
-            "head": "/*",
-            "middle": " * @",
-            "end": " */",
-            "use": false
-        },
-        "headInsertLine": {
-            "php": 2,
-            "sh": 2
-        },
-        "beforeAnnotation": {
-            "文件后缀": "该文件后缀的头部注释之前添加某些内容"
-        },
-        "afterAnnotation": {
-            "文件后缀": "该文件后缀的头部注释之后添加某些内容"
-        },
-        "specialOptions": {
-            "特殊字段": "自定义比如LastEditTime/LastEditors"
-        },
-        "switch": {
-            "newlineAddAnnotation": true
-        },
-        "supportAutoLanguage": [],
-        "prohibitAutoAdd": [
-            "json","md","txt"
-        ],
-        "prohibitItemAutoAdd": [
-            "项目的全称, 整个项目禁止自动添加头部注释, 可以使用快捷键添加"
-        ],
-        "moveCursor": true,
-        "dateFormat": "YYYY-MM-DD HH:mm:ss",
-        "atSymbol": [
-            "@",
-            "@"
-        ],
-        "atSymbolObj": {
-            "文件后缀": [
-                "头部注释@符号",
-                "函数注释@符号"
-            ]
-            "c": ["", "@"] // .c 文件注释头中用空格替换@
-            "h": ["", "@"] // .h 文件注释头中用空格替换@
-            "py": ["", "@"] // .py 文件注释头中用空格替换@
-            "sh": ["", "@"] // .sh 文件注释头中用空格替换@
-            "mk": ["", "@"] // .mk 文件注释头中用空格替换@
-        },
-        "colon": [
-            ": ",
-            ": "
-        ],
-        "colonObj": {
-            "文件后缀": [
-                "头部注释冒号",
-                "函数注释冒号"
-            ]
-        },
-        "filePathColon": "路径分隔符替换",
-        "showErrorMessage": false,
-        "writeLog": false,
-        "wideSame": false,
-        "wideNum": 13,
-        "functionWideNum": 0,
-        "CheckFileChange": false,
-        "createHeader": true,
-        "useWorker": false,
-        "designAddHead": false,
-        "headDesignName": "random",
-        "headDesign": false,
-        "cursorModeInternal": false
+//下载psioniq File Header插件以及koroFileHeader插件，编辑setting.json中psi-header.* 等字段(自由选择修改工作区还是用户对应的配置)，将下面{}之间的代码复制到setting.json{}之间
+{ 
+"fileheader.cursorMode":{ // 此字段 用于 koroFileHeader 生成函数注释 ，具体如何配置请参考插件文档
+        "name": "",
+        "msg": "",
+        "return": "",
+        "note": ""
+         },  
+"psi-header.config": { // 此字段以及之后的字段 用于 psioniq File Header 生成文件头注释 ，具体如何配置请参考插件文档
+        "forceToTop": true,
+        "blankLinesAfter": 0,
+        "license": "Custom"
     },
-  "fileheader.cursorMode": {
-    
+"psi-header.changes-tracking": {
+        "isActive": true,
+        "modAuthor": "Modified By: ",
+        "modDate": "Last Modified: ",
+        "modDateFormat": "date",
+        "include": [],
+        "exclude": [
+            "markdown",
+            "json"
+        ],
+        "excludeGlob": [
+            "out/**",
+            "src/**/*.xyz",
+            "components/**/*.mk",
+        ],
+        "autoHeader": "manualSave"
+    },
+    "psi-header.license-text": [
+        "May the force be with you."
+    ],
+    "psi-header.variables": [
+        ["company", "Phytium Information Technology, Inc."],
+        ["author", "Simon Liu"],
+        ["authoremail", "xxxxx@gmail.com"]
+    ],
+    "psi-header.lang-config": [
+        {
+            "language": "lua",
+            "begin": "--[[",
+            "prefix": "--",
+            "end": "--]]",
+            "blankLinesAfter": 0
+        },
+        {
+            "language": "python",
+            "begin": "###",
+            "prefix": "# ",
+            "end": "###",
+            "blankLinesAfter": 0,
+            "beforeHeader": [
+                "#!/usr/bin/env python",
+                "# -*- coding:utf-8 -*-"
+            ]
+        },
+        {
+            "language": "javascript",
+            "begin": "/**",
+            "prefix": " * ",
+            "end": " */",
+            "blankLinesAfter": 2,
+            "forceToTop": false
+        },
+        {
+            "language": "typescript",
+            "mapTo": "javascript"
+        }
+    ],
+    "psi-header.templates": [
+        {
+            "language": "c",
+            "template": [
+                "Copyright : (C) <<year>> <<company>>",
+                "All Rights Reserved.",
+                "",
+                "This program is OPEN SOURCE software: you can redistribute it and/or modify it",
+                "under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,",
+                "either version 1.0 of the License, or (at your option) any later version.",
+                "",
+                "This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;",
+                "without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+                "See the Phytium Public License for more details.",
+                "",
+                "",
+                "FilePath: <<filename>>",
+                "Created Date: <<filecreated('YYYY-MM-DD HH:mm:ss')>>",
+                "Last Modified: <<dateformat('YYYY-MM-DD HH:mm:ss')>>",
+                "Description:  This file is for",
+                "",
+                "Modify History:",
+                " Ver      Who        Date               Changes",
+                "-----  ----------  --------  ---------------------------------",
+            ],
+            "changeLogCaption": "HISTORY:",
+            "changeLogHeaderLineCount": 2,
+            "changeLogEntryTemplate": [
+                "<<dateformat('YYYY-MM-DD')>>\t<<initials>>\t"
+            ]
+        },
+        {
+            "language": "*",
+            "mapTo": "h",
+            "template": [
+                "Copyright : (C) <<year>> <<company>>",
+                "All Rights Reserved.",
+                "",
+                "This program is OPEN SOURCE software: you can redistribute it and/or modify it",
+                "under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,",
+                "either version 1.0 of the License, or (at your option) any later version.",
+                "",
+                "This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;",
+                "without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+                "See the Phytium Public License for more details.",
+                "",
+                "",
+                "FilePath: <<filename>>",
+                "Created Date: <<filecreated('YYYY-MM-DD HH:mm:ss')>>",
+                "Last Modified: <<dateformat('YYYY-MM-DD HH:mm:ss')>>",
+                "Description:  This file is for",
+                "",
+                "Modify History:",
+                " Ver      Who        Date               Changes",
+                "-----  ----------  --------  ---------------------------------",
+            ],
+            "changeLogCaption": "HISTORY:",
+            "changeLogHeaderLineCount": 2,
+            "changeLogEntryTemplate": [
+                "<<dateformat('YYYY-MM-DD')>>\t<<initials>>\t"
+            ]
+        }     
 
-        "name": "",
-        "msg": "",
-        "return": ""
-      },
-      "fileheader.customMade": {
-             "Copyright ":"(C) 2022 Phytium Information Technology, Inc. \r\nAll Rights Reserved.\r\n \r\nThis program is OPEN SOURCE software: you can redistribute it and/or modify it  \r\nunder the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  \r\neither version 1.0 of the License, or (at your option) any later version. \r\n \r\nThis program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  \r\nwithout even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\r\nSee the Phytium Public License for more details. \r\n \r\n",
-             "FilePath":"only file name", //只展示文件名
-             "Date":" Do not edit" ,
-             "LastEditTime":" Do not edit \r\n" ,
-             "Description":" This file is for \r\n",
-             "Modify History":"\r\n Ver   Who        Date         Changes\r\n----- ------     --------    --------------------------------------"
-        },
-        "editor.formatOnType": true,
-        "editor.defaultFormatter": "ms-vscode.cpptools",
-        "C_Cpp.updateChannel": "Insiders",
-        "gitlens.advanced.messages": {
-            "suppressGitMissingWarning": true
-        },
-        "workbench.editorAssociations": {
-            "*.ipynb": "jupyter-notebook"
-        },
-        "terminal.integrated.tabs.enabled": true,
-        "explorer.confirmDragAndDrop": false,
-        "window.zoomLevel": 2,
-        "notebook.cellToolbarLocation": {
-            "default": "right",
-            "jupyter-notebook": "left"
-        },
-        "files.eol": "\n",
-        "cmake.configureOnOpen": false,
-        "files.associations": {
-            "makefile": "makefile"
-        },
+    ]
 }

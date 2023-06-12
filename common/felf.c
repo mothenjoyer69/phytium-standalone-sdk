@@ -731,6 +731,7 @@ static unsigned long ElfLoadElf64ImagePhdr(unsigned long addr)
 {
     Elf64_Ehdr *ehdr; /* Elf header structure pointer */
     Elf64_Phdr *phdr; /* Program header structure pointer */
+    
     int i;
 
     ehdr = (Elf64_Ehdr *)addr;
@@ -742,7 +743,7 @@ static unsigned long ElfLoadElf64ImagePhdr(unsigned long addr)
         void *dst = (void *)(unsigned long)phdr->p_paddr;
         void *src = (void *)addr + phdr->p_offset;
 
-        f_printk("Loading phdr %i to 0x%p (%lu bytes)",
+        f_printk("Loading phdr %i to 0x%p (%lu bytes) \r\n",
                       i, dst, (unsigned long)phdr->p_filesz);
         if (phdr->p_filesz)
         {
@@ -773,6 +774,8 @@ static unsigned long ElfLoadElf64ImagePhdr(unsigned long addr)
 
     return ehdr->e_entry;
 }
+
+
 
 static unsigned long ElfLoadElf64ImageShdr(unsigned long addr)
 {
@@ -807,7 +810,7 @@ static unsigned long ElfLoadElf64ImageShdr(unsigned long addr)
 
         if (strtab)
         {
-            f_printk("%sing %s @ 0x%08lx (%ld bytes)",
+            f_printk("%sing %s @ 0x%08lx (%ld bytes) \r\n",
                           (shdr->sh_type == SHT_NOBITS) ? "Clear" : "Load",
                           &strtab[shdr->sh_name],
                           (unsigned long)shdr->sh_addr,
@@ -958,13 +961,11 @@ int ElfIsImageValid(unsigned long addr)
 
     if (!IS_ELF(*ehdr))
     {
-        f_printk("## No elf image at address 0x%08lx.", addr);
         return 0;
     }
 
     if (ehdr->e_type != ET_EXEC)
     {
-        f_printk("## Not a 32-bit elf image at address 0x%08lx.", addr);
         return 0;
     }
 

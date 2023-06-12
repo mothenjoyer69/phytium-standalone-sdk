@@ -1,16 +1,14 @@
-
 config SPIN_MEM
 	hex "Spin-lock shared memory"
 	default 0x80000000
 
 config SHARE_BUFFER_BASE
-	hex "Destination CPU communication mask"
+	hex "Shared buffer base address"
 	default 0xc0000000
 
 config SLAVE_ELF_ADDRESS
 	hex "Wake up the function address from the core"
 	default 0xa0100000
-
 
 config SLAVE_CORE_ID
 	hex "Slave target core"

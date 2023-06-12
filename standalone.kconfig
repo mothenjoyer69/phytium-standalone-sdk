@@ -1,0 +1,20 @@
+
+STANDALONE_DIR := $SDK_DIR
+
+config USE_BAREMETAL
+    bool
+    default y
+
+
+    
+source "$SDK_DIR/arch/arch.kconfig"
+source "$SDK_DIR/board/soc.kconfig"
+source "$SDK_DIR/common/Kconfig"
+source "$SDK_DIR/drivers/drivers.kconfig"
+source "$SDK_DIR/third-party/third-party.kconfig"
+source "$SDK_DIR/tools/build/Kconfig"
+
+
+
+
+

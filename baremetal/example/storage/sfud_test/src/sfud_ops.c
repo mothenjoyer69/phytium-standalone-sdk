@@ -49,12 +49,12 @@ static boolean sfud_ready = FALSE;
 
 static inline void FSpimSetupSystick()
 {
-    GenericTimerStart();
+    GenericTimerStart(GENERIC_TIMER_ID0);
 }
 
 static inline u32 FSpimGetTick()
 {
-    return GenericTimerRead();
+    return GenericTimerRead(GENERIC_TIMER_ID0);
 }
 
 static inline u32 FSpimTickCastSeconds(u32 tick)
@@ -68,11 +68,23 @@ static inline u32 FSpimTickCastMilliSec(u32 tick)
 }
 
 void FQspiSetupSystick()
-{
-    /* 初始化system tick */
-    GenericTimerSetupSystick(SYS_TICKRATE_HZ, NULL, SYS_TICKINTR_PRIORITY);
+{    
+    /* stop timer */
+    GenericTimerStop(GENERIC_TIMER_ID0);
+    
+    /* setup and enable intrrupt */
+    InterruptSetPriority(GENERIC_TIMER_NS_IRQ_NUM, SYS_TICKINTR_PRIORITY);
+    InterruptInstall(GENERIC_TIMER_NS_IRQ_NUM, NULL, NULL, NULL);
+    InterruptUmask(GENERIC_TIMER_NS_IRQ_NUM);
+
+	GenericTimerSetTimerValue(GENERIC_TIMER_ID0, GenericTimerFrequecy() / SYS_TICKRATE_HZ);
+
+	GenericTimerStart(GENERIC_TIMER_ID0);
 }
 /************************** Function Prototypes ******************************/
+
+
+
 
 int FSfudInit()
 {

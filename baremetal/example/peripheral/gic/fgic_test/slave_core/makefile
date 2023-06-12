@@ -14,7 +14,7 @@ else
 endif
 
 # 设置启动镜像名
-USER_BOOT_IMAGE    ?= fgic_slave_test
+USER_BOOT_IMAGE    ?= fgic_slave
 
 # prepare output dir and start make
 include $(STANDALONE_SDK_ROOT)/make/build_baremetal.mk

@@ -233,7 +233,7 @@ struct fw_rsc_trace {
  * @da: device address
  * @align: the alignment between the consumer and producer parts of the vring
  * @num: num of buffers supported by this vring (must be power of two)
- * @notifyid is a unique rproc-wide notify index for this vring. This notify
+ * @notifyid: is a unique rproc-wide notify index for this vring. This notify
  * index is used when kicking a remote remoteproc, to let it know that this
  * vring is triggered.
  * @reserved: reserved (must be zero)

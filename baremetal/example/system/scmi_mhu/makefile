@@ -18,7 +18,6 @@ USER_BOOT_IMAGE      ?= baremetal
 
 # 配置例程中需要的配置
 USR_CONFIGS :=  USE_LETTER_SHELL=y \
-				USE_SYS_TICK=y\
 				CONSOLE_PORT="/dev/ttyS4" \
 				UBOOT_HOST_IP="192.168.4.50" \
 				UBOOT_GATEWAY_IP="192.168.4.1"

@@ -36,7 +36,7 @@ extern "C"
 
 void PsciCpuReset(void);
 FError PsciCpuOn(s32 cpu_id_mask, uintptr bootaddr);
-
+void PsciCpuOff(void);
 #ifdef __cplusplus
 }
 #endif

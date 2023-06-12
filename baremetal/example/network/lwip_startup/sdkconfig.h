@@ -23,7 +23,6 @@
 #define CONFIG_TARGET_ARMV8_AARCH64
 #define CONFIG_USE_CACHE
 #define CONFIG_USE_MMU
-#define CONFIG_USE_SYS_TICK
 /* CONFIG_MMU_DEBUG_PRINTS is not set */
 /* CONFIG_BOOT_WITH_FLUSH_CACHE is not set */
 /* end of Arch Configuration */
@@ -85,18 +84,21 @@
 
 /* Building Option */
 
+/* SDK common configuration */
+
 /* CONFIG_LOG_VERBOS is not set */
 /* CONFIG_LOG_DEBUG is not set */
 /* CONFIG_LOG_INFO is not set */
 /* CONFIG_LOG_WARN is not set */
 #define CONFIG_LOG_ERROR
 /* CONFIG_LOG_NONE is not set */
-#define CONFIG_USE_DEFAULT_INTERRUPT_CONFIG
-#define CONFIG_INTERRUPT_ROLE_MASTER
-/* CONFIG_INTERRUPT_ROLE_SLAVE is not set */
 /* CONFIG_LOG_EXTRA_INFO is not set */
 /* CONFIG_LOG_DISPALY_CORE_NUM is not set */
 /* CONFIG_BOOTUP_DEBUG_PRINTS is not set */
+#define CONFIG_USE_DEFAULT_INTERRUPT_CONFIG
+#define CONFIG_INTERRUPT_ROLE_MASTER
+/* CONFIG_INTERRUPT_ROLE_SLAVE is not set */
+/* end of SDK common configuration */
 
 /* Linker Options */
 
@@ -142,6 +144,7 @@
 
 #define CONFIG_LWIP_FXMAC
 /* CONFIG_LWIP_FGMAC is not set */
+/* CONFIG_LWIP_RX_POLL is not set */
 /* end of LWIP Port Configuration */
 #define CONFIG_LWIP_NO_SYS
 #define CONFIG_LWIP_LOCAL_HOSTNAME "phytium"
@@ -280,7 +283,6 @@
 /* CONFIG_LWIP_IPV6 is not set */
 /* end of IPV6 */
 #define CONFIG_LWIP_DEBUG
-/* CONFIG_LWIP_DEBUG_ESP_LOG is not set */
 #define CONFIG_LWIP_NETIF_DEBUG
 /* CONFIG_LWIP_PBUF_DEBUG is not set */
 /* CONFIG_LWIP_ETHARP_DEBUG is not set */

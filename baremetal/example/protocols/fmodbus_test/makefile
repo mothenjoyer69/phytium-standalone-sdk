@@ -20,7 +20,6 @@ USER_BOOT_IMAGE      ?= baremetal
 USR_CONFIGS :=  USE_LETTER_SHELL=y \
 				USE_SERIAL=y \
 				ENABLE_Pl011_UART=y\
-				USE_SYS_TICK=y\
 				USE_FREEMODBUS=y\
 				CONSOLE_PORT="/dev/ttyS4" \
 				UBOOT_HOST_IP="192.168.4.50" \

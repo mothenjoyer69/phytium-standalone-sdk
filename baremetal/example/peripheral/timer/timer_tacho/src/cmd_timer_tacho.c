@@ -81,7 +81,7 @@ static int FTimerCmdEntry(int argc, char *argv[])
     int ret = 0;
     u8 num;
     boolean timer_mode;
-    boolean force_load;
+    boolean force_load = TRUE;
 
     u64 times;
     if (argc < 2)
@@ -180,7 +180,6 @@ static int FTimerCmdEntry(int argc, char *argv[])
             {
                 return ret;
             }
-            fsleep_millisec(2100);/*2.1s*/
             FTimerDeInitTest();
 
 

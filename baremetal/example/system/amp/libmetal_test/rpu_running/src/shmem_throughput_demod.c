@@ -4,23 +4,6 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 /*
- * @Copyright : (C) 2022 Phytium Information Technology, Inc. 
- * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
- * @FilePath: shmem_throughput_demod.c
- * @Date: 2023-03-17 14:27:59
- * @LastEditTime: 2023-03-17 14:27:59
- * @Description:  This file is for shared memory throughput demo
- * 
  * @Modify History: 
  *  Ver   Who  		Date   		Changes
  * ----- ------  	-------- 	--------------------------------------
@@ -198,7 +181,7 @@ static int measure_shmem_throughputd(struct channel_s *ch)
 		wait_for_notified(&ch->remote_nkicked);
 		
 		/* Get start counter */
-		tstart = GenericTimerRead();
+		tstart = GenericTimerRead(GENERIC_TIMER_ID0);
 		while (1)
 		{
 			rx_avail = metal_io_read32(ch->shm_io, rx_avail_offset);
@@ -227,7 +210,7 @@ static int measure_shmem_throughputd(struct channel_s *ch)
 				break;
 		}
 		/* Stop RPU TTC counter */
-		tend = GenericTimerRead();
+		tend = GenericTimerRead(GENERIC_TIMER_ID0);
 		rpu_rx_count[i] = tend - tstart;
 		
 		/* Kick IPI to notify RPU TTC counter value is ready */
@@ -249,7 +232,7 @@ static int measure_shmem_throughputd(struct channel_s *ch)
 		/* Wait for APU to signal it is ready for the measurement */
 		wait_for_notified(&ch->remote_nkicked);
 		/* Get start counter */
-		tstart = GenericTimerRead();
+		tstart = GenericTimerRead(GENERIC_TIMER_ID0);
 		while (tx_count < iterations)
 		{
 			/* Write data to the shared memory*/
@@ -270,7 +253,7 @@ static int measure_shmem_throughputd(struct channel_s *ch)
 			InterruptCoreInterSend(CONFIG_IPI_IRQ_NUM, CONFIG_TARGET_CPU_MASK);
 		}
 		/* Stop counter */
-		tend = GenericTimerRead();
+		tend = GenericTimerRead(GENERIC_TIMER_ID0);
 		/* Wait for IPI kick to know when the remote is ready
 		 * to read the TTC counter value */
 		wait_for_notified(&ch->remote_nkicked);

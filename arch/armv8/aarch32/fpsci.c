@@ -74,3 +74,19 @@ void PsciCpuReset(void)
     while (1)
         ;
 }
+
+
+void PsciCpuOff(void)
+{
+
+    FSmc_Data_t input = {0};
+    FSmc_Data_t output = {0};
+
+    input.function_identifier = 0x84000002;
+    FSmcCall(&input, &output);
+
+    __asm__ volatile("NOP");
+    while (1)
+        ;
+
+}

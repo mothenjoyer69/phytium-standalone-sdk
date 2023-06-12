@@ -2,7 +2,6 @@ config USE_LWIP
     bool
     prompt "Use LWIP"
     default n
-    select USE_SYS_TICK
     help
         Include LWIP for Network Protocol
 

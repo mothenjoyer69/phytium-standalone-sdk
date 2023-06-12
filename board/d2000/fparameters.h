@@ -41,17 +41,15 @@ extern "C"
 #define CORE5_AFF 0x201
 #define CORE6_AFF 0x300
 #define CORE7_AFF 0x301
+#define FCORE_NUM 8
 
 /* cache */
-#define CACHE_LINE_ADDR_MASK 0x3F
+#define CACHE_LINE_ADDR_MASK 0x3FUL
 #define CACHE_LINE 64U
 
 /*  Device register address */
 #define FDEV_BASE_ADDR 0x28000000
 #define FDEV_END_ADDR 0x2FFFFFFF
-
-/* Generic Timer */
-#define GENERIC_TIMER_NS_IRQ_NUM 30
 
 /* PCI  */
 
@@ -314,7 +312,7 @@ enum
 /* rtc base address */
 #define RTC_CONTROL_BASE 0x2800D000
 
-#define FT_CPUS_NR CORE_NUM
+#define FT_CPUS_NR FCORE_NUM
 
 
 
@@ -337,6 +335,23 @@ enum
     FCAN2_ID = 2,
 
     FCAN_NUM
+};
+#endif
+
+/* generic timer */
+/* non-secure physical timer int id */
+#define GENERIC_TIMER_NS_IRQ_NUM 30U
+
+/* virtual timer int id */
+#define GENERIC_VTIMER_IRQ_NUM 27U
+
+#if !defined(__ASSEMBLER__)
+enum
+{
+    GENERIC_TIMER_ID0 = 0, /* non-secure physical timer */
+    GENERIC_TIMER_ID1 = 1, /* virtual timer */
+
+    GENERIC_TIMER_NUM
 };
 #endif
 

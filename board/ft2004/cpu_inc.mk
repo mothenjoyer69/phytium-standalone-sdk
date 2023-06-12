@@ -1,0 +1,2 @@
+
+BUILD_INC_PATH_DIR += $(SDK_DIR)/board/ft2004

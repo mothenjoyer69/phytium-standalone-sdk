@@ -15,19 +15,22 @@ This application echoes back data that was sent to it by the master core. */
 #include <openamp/open_amp.h>
 #include <metal/alloc.h>
 #include "platform_info.h"
-#include "rpmsg-echo.h"
+#include "rpmsg_service.h"
 #include "fdebug.h"
-
 
 /************************** Constant Definitions *****************************/
 
 /***************** Macros (Inline Functions) Definitions *********************/
-
-#define LPRINTF(format, ...) printf(format, ##__VA_ARGS__)
-#define LPERROR(format, ...) LPRINTF("ERROR: " format, ##__VA_ARGS__)
-
+#define     PING_DEV_SLAVE_DEBUG_TAG "    PING_DEV_SLAVE"
+#define     PING_DEV_SLAVE_DEBUG_I(format, ...) FT_DEBUG_PRINT_I( PING_DEV_SLAVE_DEBUG_TAG, format, ##__VA_ARGS__)
+#define     PING_DEV_SLAVE_DEBUG_W(format, ...) FT_DEBUG_PRINT_W( PING_DEV_SLAVE_DEBUG_TAG, format, ##__VA_ARGS__)
+#define     PING_DEV_SLAVE_DEBUG_E(format, ...) FT_DEBUG_PRINT_E( PING_DEV_SLAVE_DEBUG_TAG, format, ##__VA_ARGS__)
 /**************************** Type Definitions *******************************/
 
+#define PAYLOAD_MIN_SIZE            1
+#define DEMO_ADDR                   0x1
+
+/************************** Variable Definitions *****************************/
 struct _payload
 {
     unsigned long num;
@@ -35,14 +38,7 @@ struct _payload
     unsigned char data[];
 };
 
-static int err_cnt;
 static char flg_cnt;
-
-#define PAYLOAD_MIN_SIZE    1
-
-
-/************************** Variable Definitions *****************************/
-
 /* Globals */
 static struct rpmsg_endpoint lept;
 static struct _payload *i_payload;
@@ -67,7 +63,7 @@ static int rpmsg_endpoint_cb(struct rpmsg_endpoint *ept, void *data, size_t len,
 
     if (r_payload->size == 0)
     {
-        LPERROR(" Invalid size of package is received.\r\n");
+        PING_DEV_SLAVE_DEBUG_E(" Invalid size of package is received.\r\n");
         err_cnt++;
         return RPMSG_SUCCESS;
     }
@@ -76,9 +72,9 @@ static int rpmsg_endpoint_cb(struct rpmsg_endpoint *ept, void *data, size_t len,
     {
         if (r_payload->data[i] != flg_cnt)
         {
-            LPRINTF("Data corruption at index %d.\r\n", i);
-            LPRINTF("Want data is %d.\r\n", flg_cnt);
-            LPRINTF("Get data is %d.\r\n", r_payload->data[i]);
+            PING_DEV_SLAVE_DEBUG_I("Data corruption at index %d.\r\n", i);
+            PING_DEV_SLAVE_DEBUG_I("Want data is %d.\r\n", flg_cnt);
+            PING_DEV_SLAVE_DEBUG_I("Get data is %d.\r\n", r_payload->data[i]);
             err_cnt++;
             break;
         }
@@ -91,17 +87,17 @@ static void rpmsg_service_unbind(struct rpmsg_endpoint *ept)
 {
     (void)ept;
     rpmsg_destroy_ept(&lept);
-    LPRINTF("Echo test: service is destroyed.\r\n");
+    PING_DEV_SLAVE_DEBUG_I("Echo test: service is destroyed.\r\n");
     ept_deleted = 1;
 }
 
 static void rpmsg_name_service_bind_cb(struct rpmsg_device *rdev,
                                        const char *name, uint32_t dest)
 {
-    LPRINTF("New endpoint notification is received.\r\n");
+    PING_DEV_SLAVE_DEBUG_I("New endpoint notification is received.\r\n");
     if (strcmp(name, RPMSG_SERVICE_NAME))
     {
-        LPERROR("Unexpected name service %s.\r\n", name);
+        PING_DEV_SLAVE_DEBUG_E("Unexpected name service %s.\r\n", name);
     }
     else
         (void)rpmsg_create_ept(&lept, rdev, RPMSG_SERVICE_NAME,
@@ -114,20 +110,23 @@ static void rpmsg_name_service_bind_cb(struct rpmsg_device *rdev,
 /*-----------------------------------------------------------------------------*
  *  Application
  *-----------------------------------------------------------------------------*/
-int app(struct rpmsg_device *rdev, void *priv)
+static int app(struct rpmsg_device *rdev, void *priv)
 {
     int ret;
     int i;
     int size, max_size, num_payloads;
     int expect_rnum = 0;
+    rnum = 0;
+    err_cnt = 0;
+    ept_deleted = 0;
 
-    LPRINTF(" 1 - Send data to remote core, retrieve the echo.");
-    LPRINTF(" and validate its integrity ..\r\n");
+    PING_DEV_SLAVE_DEBUG_I("Send data to remote core, retrieve the echo.");
+    PING_DEV_SLAVE_DEBUG_I(" and validate its integrity ..\r\n");
 
     max_size = rpmsg_virtio_get_buffer_size(rdev);
     if (max_size < 0)
     {
-        LPERROR("No avaiable buffer size.\r\n");
+        PING_DEV_SLAVE_DEBUG_E("No avaiable buffer size.\r\n");
         return -1;
     }
     max_size -= sizeof(struct _payload);
@@ -138,7 +137,7 @@ int app(struct rpmsg_device *rdev, void *priv)
 
     if (!i_payload)
     {
-        LPERROR("Memory allocation failed.\r\n");
+        PING_DEV_SLAVE_DEBUG_E("Memory allocation failed.\r\n");
         return -1;
     }
 
@@ -149,17 +148,17 @@ int app(struct rpmsg_device *rdev, void *priv)
 
     if (ret)
     {
-        LPERROR("Failed to create RPMsg endpoint.\r\n");
+        PING_DEV_SLAVE_DEBUG_E("Failed to create RPMsg endpoint.\r\n");
         metal_free_memory(i_payload);
         return ret;
     }
     while (!is_rpmsg_ept_ready(&lept))
     {
-        LPRINTF("start to wait platform_poll \r\n");
+        PING_DEV_SLAVE_DEBUG_I("start to wait platform_poll \r\n");
         platform_poll(priv);
     }
 
-    LPRINTF("RPMSG endpoint is binded with remote.\r\n");
+    PING_DEV_SLAVE_DEBUG_I("RPMSG endpoint is binded with remote.\r\n");
     for (i = 0, size = PAYLOAD_MIN_SIZE; i < num_payloads; i++, size++)
     {
         i_payload->num  = i;
@@ -168,11 +167,10 @@ int app(struct rpmsg_device *rdev, void *priv)
         /* Mark the data buffer. */
         memset(&(i_payload->data[0]), flg_cnt, size);
 
-        ret = rpmsg_send(&lept, i_payload,
-                         (2 * sizeof(unsigned long)) + size);
+        ret = rpmsg_send(&lept, i_payload, (2 * sizeof(unsigned long)) + size);
         if (ret < 0)
         {
-            LPERROR("Failed to send data...\r\n");
+            PING_DEV_SLAVE_DEBUG_E("Failed to send data...\r\n");
             break;
         }
 
@@ -185,50 +183,34 @@ int app(struct rpmsg_device *rdev, void *priv)
 
     }
 
-    LPRINTF("**********************************\r\n");
-    LPRINTF(" Test Results: Error count = %d \r\n", err_cnt);
-    LPRINTF("**********************************\r\n");
+    PING_DEV_SLAVE_DEBUG_I("**********************************\r\n");
+    PING_DEV_SLAVE_DEBUG_I(" Test Results: Error count = %d \r\n", err_cnt);
+    PING_DEV_SLAVE_DEBUG_I("**********************************\r\n");
     /* Destroy the RPMsg endpoint */
+    /* lept.addr = RPMSG_ADDR_ANY 远程endpoint 才能触发 rpmsg_service_unbind 事件回调退出 */
     rpmsg_destroy_ept(&lept);
-    LPRINTF("Quitting application .. Echo test end\r\n");
+    PING_DEV_SLAVE_DEBUG_I("Quitting application .. Echo test end\r\n");
 
     metal_free_memory(i_payload);
     return 0;
 }
 
-int main(int argc, char *argv[])
+int rpmsg_ping(struct rpmsg_device *rdev, void *priv)
 {
-    void *platform;
-    struct rpmsg_device *rpdev;
+    metal_assert(rdev);
+    metal_assert(priv);
     int ret;
-    /* Initialize platform */
-    ret = platform_init(argc, argv, &platform);
-    if (ret)
+
+    PING_DEV_SLAVE_DEBUG_I("Starting rpmsg_ping application...\r\n");
+   
+    ret = app(rdev, priv);
+    if (ret != 0)
     {
-        LPERROR("Failed to initialize platform.\r\n");
-        ret = -1;
-    }
-    else
-    {
-        rpdev = platform_create_rpmsg_vdev(platform, 0,
-                                           VIRTIO_DEV_MASTER,
-                                           NULL,
-                                           rpmsg_name_service_bind_cb);
-        if (!rpdev)
-        {
-            LPERROR("Failed to create rpmsg virtio device.\r\n");
-            ret = -1;
-        }
-        else
-        {
-            app(rpdev, platform);
-            platform_release_rpmsg_vdev(rpdev, platform);
-            ret = 0;
-        }
+        PING_DEV_SLAVE_DEBUG_E("Rpmsg_ping application error,code:0x%x",ret);
+        return ret;
     }
 
-    LPRINTF("Stopping application...\r\n");
-    platform_cleanup(platform);
+    PING_DEV_SLAVE_DEBUG_I("Stopping rpmsg_ping application...\r\n");
 
     return ret;
 }

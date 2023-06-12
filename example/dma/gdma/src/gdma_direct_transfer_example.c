@@ -54,6 +54,7 @@
 #define FGDMA_TRANS_BYTE 256
 #define FGDMA_CHANNEL_ID 0
 #define FGDMA_WAIT_MODE 1 /* 0 for poll mode, 1 for interrput mode */
+#define FGDMA_TEST_BURST_SIZE FGDMA_BURST_SIZE_4_BYTE 
 /**************************** Type Definitions *******************************/
 
 /************************** Variable Definitions *****************************/
@@ -62,9 +63,9 @@ static FGdma gdma_instance;
 static FGdmaConfig gdma_config;
 static FGdmaChan gdma_chan;
 static FGdmaChanConfig gdma_chan_config;
-static u8 src_buf[FGDMA_TRANS_BYTE] __attribute__((aligned(64))) = {0};
-static u8 dst_buf[FGDMA_TRANS_BYTE] __attribute__((aligned(64))) = {0};
-static u8 ref_buf[FGDMA_TRANS_BYTE] __attribute__((aligned(64))) = {0};
+static u8 src_buf[FGDMA_TRANS_BYTE] __attribute__((aligned(FGDMA_GET_BURST_BYTE(FGDMA_TEST_BURST_SIZE)))) = {0};
+static u8 dst_buf[FGDMA_TRANS_BYTE] __attribute__((aligned(FGDMA_GET_BURST_BYTE(FGDMA_TEST_BURST_SIZE)))) = {0};
+static u8 ref_buf[FGDMA_TRANS_BYTE] __attribute__((aligned(FGDMA_GET_BURST_BYTE(FGDMA_TEST_BURST_SIZE)))) = {0};
 static u32 trans_end_flag = 0U;
 /************************** Function Prototypes ******************************/
 
@@ -279,7 +280,7 @@ int FGdmaDirectTransferExample(void)
     {
         ret = FGdmaDirectChannelAlloc(&gdma_instance, &gdma_chan, &gdma_chan_config, FGDMA_CHANNEL_ID, FGDMA_WAIT_POLL);
     }
-    
+
     if (FGDMA_SUCCESS != ret)
     {
         ret = FGDMA_EXAMPLE_ALLOCATE_FAILED;

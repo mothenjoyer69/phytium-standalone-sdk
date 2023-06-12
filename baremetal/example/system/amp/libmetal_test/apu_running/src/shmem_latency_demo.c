@@ -4,23 +4,6 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 /*
- * @Copyright : (C) 2022 Phytium Information Technology, Inc. 
- * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
- * @FilePath: shmem_latency_demo.c
- * @Date: 2023-03-16 14:29:28
- * @LastEditTime: 2023-03-16 14:29:28
- * @Description:  This file is for demonstrates the shared mem, latency between the APU and RPU.
- * 
  * @Modify History: 
  *  Ver   Who  			Date   		Changes
  * ----- ------  		-------- 	--------------------------------------
@@ -171,7 +154,7 @@ static int measure_shmem_latency(struct channel_s *ch)
 	for (s = PKG_SIZE_MIN; s <= PKG_SIZE_MAX; s <<= 1)
 	{
 		/* Get start counter */
-		tstart = GenericTimerRead();
+		tstart = GenericTimerRead(GENERIC_TIMER_ID0);
 		for (i = 1; i <= ITERATIONS; i++)
 		{
 			/* prepare data */
@@ -203,7 +186,7 @@ static int measure_shmem_latency(struct channel_s *ch)
 			}
 		}
 		/* Stop RPU to APU TTC counter */
-		tend = GenericTimerRead();
+		tend = GenericTimerRead(GENERIC_TIMER_ID0);
 		tdiff = tend - tstart;
 		/* report avg latencies */
 		LIBMETAL_SHLA_APU_DEBUG_I("package size %lu latency result:\n", s);

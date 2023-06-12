@@ -7,7 +7,7 @@ config USE_SPI
         Include SPI modules and enable SPI
 
     if USE_SPI
-        source "$STANDALONE_DIR/drivers/spi/Kconfig"
+        source "$(STANDALONE_DIR)/drivers/spi/Kconfig"
     endif
 
 config USE_QSPI
@@ -18,7 +18,7 @@ config USE_QSPI
         Include QSPI modules and enable QSPI
 
     if USE_QSPI
-        source "$STANDALONE_DIR/drivers/qspi/Kconfig"
+        source "$(STANDALONE_DIR)/drivers/qspi/Kconfig"
     endif
 
 config USE_GIC
@@ -29,7 +29,7 @@ config USE_GIC
         Include Generic Interrupt Controllor
     
     if USE_GIC
-        source "$STANDALONE_DIR/drivers/gic/Kconfig"
+        source "$(STANDALONE_DIR)/drivers/gic/Kconfig"
     endif
 
 config USE_SERIAL
@@ -40,7 +40,7 @@ config USE_SERIAL
         Include serial modules and enable serial
     
     if USE_SERIAL
-        source "$STANDALONE_DIR/drivers/serial/Kconfig"
+        source "$(STANDALONE_DIR)/drivers/serial/Kconfig"
     endif
 
 
@@ -52,7 +52,7 @@ config USE_GPIO
         Include GPIO modules and enable GPIO
 
     if USE_GPIO
-        source "$STANDALONE_DIR/drivers/pin/fgpio/Kconfig"
+        source "$(STANDALONE_DIR)/drivers/pin/fgpio/Kconfig"
     endif
 
 config USE_ETH
@@ -63,7 +63,7 @@ config USE_ETH
         Include eth
 
     if USE_ETH
-        source "$STANDALONE_DIR/drivers/eth/Kconfig"
+        source "$(STANDALONE_DIR)/drivers/eth/Kconfig"
     endif
 
 config USE_CAN
@@ -74,7 +74,7 @@ config USE_CAN
         Include can
 
     if USE_CAN
-        source "$STANDALONE_DIR/drivers/can/Kconfig"
+        source "$(STANDALONE_DIR)/drivers/can/Kconfig"
     endif
 
 config USE_I2C
@@ -85,7 +85,7 @@ config USE_I2C
         Include I2C modules and enable I2C
 
     if USE_I2C
-        source "$STANDALONE_DIR/drivers/i2c/Kconfig"
+        source "$(STANDALONE_DIR)/drivers/i2c/Kconfig"
     endif
 
 
@@ -97,7 +97,7 @@ config USE_TIMER
         Include Timer modules and enable Timer
 
     if USE_TIMER
-        source "$STANDALONE_DIR/drivers/timer/Kconfig"
+        source "$(STANDALONE_DIR)/drivers/timer/Kconfig"
     endif
 
 config USE_MIO
@@ -108,7 +108,7 @@ config USE_MIO
         Include Mio modules and enable Mio
 
     if USE_MIO
-        source "$STANDALONE_DIR/drivers/mio/Kconfig"
+        source "$(STANDALONE_DIR)/drivers/mio/Kconfig"
     endif
 
 config USE_SDMMC
@@ -119,7 +119,7 @@ config USE_SDMMC
         Include SD/MMC modules and enable Timer
 
     if USE_SDMMC
-        source "$STANDALONE_DIR/drivers/mmc/Kconfig"
+        source "$(STANDALONE_DIR)/drivers/mmc/Kconfig"
     endif
 
 config USE_PCIE
@@ -130,7 +130,7 @@ config USE_PCIE
         Include PCIE
 
     if USE_PCIE
-        source "$STANDALONE_DIR/drivers/pcie/Kconfig"
+        source "$(STANDALONE_DIR)/drivers/pcie/Kconfig"
     endif
 
 config USE_WDT
@@ -141,7 +141,7 @@ config USE_WDT
         Include watchdog timer modules and enable watchdog timer
 
     if USE_WDT
-        source "$STANDALONE_DIR/drivers/watchdog/Kconfig"
+        source "$(STANDALONE_DIR)/drivers/watchdog/Kconfig"
     endif
 
 
@@ -153,7 +153,7 @@ config USE_DMA
         Include DMA 
 
     if USE_DMA
-        source "$STANDALONE_DIR/drivers/dma/Kconfig"
+        source "$(STANDALONE_DIR)/drivers/dma/Kconfig"
     endif
     
 config USE_NAND
@@ -163,7 +163,7 @@ config USE_NAND
         Include NAND
     
     if USE_NAND
-        source "$STANDALONE_DIR/drivers/nand/Kconfig"
+        source "$(STANDALONE_DIR)/drivers/nand/Kconfig"
     endif
 
 config USE_RTC
@@ -174,7 +174,7 @@ config USE_RTC
         Include system rtc service
 
     if USE_RTC
-        source "$STANDALONE_DIR/drivers/rtc/Kconfig"
+        source "$(STANDALONE_DIR)/drivers/rtc/Kconfig"
     endif
 
 config USE_SATA
@@ -185,7 +185,7 @@ config USE_SATA
         Include system sata service
 
     if USE_SATA
-        source "$STANDALONE_DIR/drivers/sata/Kconfig"
+        source "$(STANDALONE_DIR)/drivers/sata/Kconfig"
     endif
        
 config USE_USB
@@ -196,7 +196,7 @@ config USE_USB
         Include USB Subsystem
 
     if USE_USB
-        source "$STANDALONE_DIR/drivers/usb/Kconfig"
+        source "$(STANDALONE_DIR)/drivers/usb/Kconfig"
     endif   
     
 config USE_ADC
@@ -207,7 +207,7 @@ config USE_ADC
         Include adc modules and enable adc
 
     if USE_ADC
-        source "$STANDALONE_DIR/drivers/adc/Kconfig"
+        source "$(STANDALONE_DIR)/drivers/adc/Kconfig"
     endif
     
 config USE_PWM
@@ -218,7 +218,7 @@ config USE_PWM
         Include system pwm
 
     if USE_PWM
-        source "$STANDALONE_DIR/drivers/pwm/Kconfig"
+        source "$(STANDALONE_DIR)/drivers/pwm/Kconfig"
     endif
 
 config USE_IPC
@@ -229,7 +229,7 @@ config USE_IPC
         Include IPC Service
 
     if USE_IPC
-        source "$STANDALONE_DIR/drivers/ipc/Kconfig"
+        source "$(STANDALONE_DIR)/drivers/ipc/Kconfig"
     endif
 
 
@@ -241,7 +241,7 @@ config USE_MEDIA
         Include media drivers
     
     if USE_MEDIA
-        source "$STANDALONE_DIR/drivers/media/Kconfig"
+        source "$(STANDALONE_DIR)/drivers/media/Kconfig"
     endif
 
 config USE_SCMI_MHU
@@ -252,7 +252,7 @@ config USE_SCMI_MHU
         Include scmi_mhu drivers
     
     if USE_SCMI_MHU
-        source "$STANDALONE_DIR/drivers/scmi/Kconfig"
+        source "$(STANDALONE_DIR)/drivers/scmi/Kconfig"
     endif
 
 endmenu

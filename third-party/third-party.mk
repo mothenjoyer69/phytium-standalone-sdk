@@ -27,7 +27,6 @@ endif
 endif #CONFIG_USE_LETTER_SHELL
 
 
-
 ifdef CONFIG_USE_LIBMETAL
 
 $(shell export PATH=$(THIRDP_CUR_DIR)/libmetal:$PATH)

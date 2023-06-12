@@ -37,10 +37,10 @@ extern "C"
 #define CORE1_AFF 0x1
 #define CORE2_AFF 0x100
 #define CORE3_AFF 0x101
-
+#define FCORE_NUM 8
 
 /* cache */
-#define CACHE_LINE_ADDR_MASK 0x3F
+#define CACHE_LINE_ADDR_MASK 0x3FUL
 #define CACHE_LINE 64U
 
 
@@ -100,10 +100,6 @@ extern "C"
 #define AHCI_IRQ_2      0
 #define AHCI_IRQ_3      0
 #define AHCI_IRQ_4      0
-
-// timer
-#define GENERIC_TIMER_NS_IRQ_NUM 30
-#define COUNTS_PER_SECOND GENERIC_TIMER_CLK_FREQ
 
 // UART
 
@@ -318,7 +314,24 @@ enum
 /*RTC*/
 #define RTC_CONTROL_BASE 0x2800D000
 
-#define FT_CPUS_NR CORE_NUM
+#define FT_CPUS_NR FCORE_NUM
+
+/* generic timer */
+/* non-secure physical timer int id */
+#define GENERIC_TIMER_NS_IRQ_NUM 30U
+
+/* virtual timer int id */
+#define GENERIC_VTIMER_IRQ_NUM 27U
+
+#if !defined(__ASSEMBLER__)
+enum
+{
+    GENERIC_TIMER_ID0 = 0, /* non-secure physical timer */
+    GENERIC_TIMER_ID1 = 1, /* virtual timer */
+
+    GENERIC_TIMER_NUM
+};
+#endif
 
 #ifdef __cplusplus
 }

@@ -288,7 +288,7 @@ static inline int IsDescSuperset(u64 desc1, u64 desc2,
 
 static void DebugShowPte(u64 *pte, unsigned int level)
 {
-#if DUMP_PTE
+#if defined(DUMP_PTE)
     MMU_DEBUG("%d ", level);
     MMU_DEBUG("%.*s", level * 2U, ". . . ");
     MMU_DEBUG("[%d]%x: ", TableIndex(pte), pte);
@@ -549,7 +549,7 @@ static u64 GetRegionDesc(u32 attrs)
         case MT_NORMAL_NC:
         case MT_NORMAL:
             /* Make Normal RW memory as execute never */
-            if ((attrs & MT_RW) || (attrs & MT_P_EXECUTE_NEVER))
+            if ((attrs & MT_RW) && (attrs & MT_P_EXECUTE_NEVER))
             {
                 desc |= PTE_BLOCK_DESC_PXN;
             }

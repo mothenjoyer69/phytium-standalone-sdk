@@ -126,12 +126,12 @@ DWORD get_fattime(void)
 
 void ff_systimer_start(void)
 {
-    GenericTimerStart();
+    GenericTimerStart(GENERIC_TIMER_ID0);
 }
 
 QWORD ff_systimer_get_tick(void)
 {
-    return (QWORD)GenericTimerRead();
+    return (QWORD)GenericTimerRead(GENERIC_TIMER_ID0);
 }
 
 void ff_systimer_tick_to_time(QWORD ticks, DWORD *sec, DWORD *msec)
@@ -150,5 +150,5 @@ void ff_systimer_tick_to_time(QWORD ticks, DWORD *sec, DWORD *msec)
 
 void ff_systimer_stop(void)
 {
-    GenericTimerStop();
+    GenericTimerStop(GENERIC_TIMER_ID0);
 }

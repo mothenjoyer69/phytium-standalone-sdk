@@ -1,6 +1,6 @@
 # Phytium-Standalone-SDK
 
-**v1.0.0** [ReleaseNote](./doc/ChangeLog.md)
+**v1.1.1** [ReleaseNote](./doc/ChangeLog.md)
 
 ## 1. 项目概要
 
@@ -96,7 +96,7 @@ release 分支：发布分支，包含核心启动代码、芯片外设驱动、
 
 - 参考[例程](./baremetal/example)，开始使用SDK
 
-- 参考[系统测试](./example)，开始使用重构后的系统测试用例(v1.1版本重构了部分测试用例)
+- 参考[系统测试](./example)，开始使用重构后的系统测试用例(v1.1.0版本开始，测试用例将逐步进行重构)
 ---
 
 ## 3. 硬件参考

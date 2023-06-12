@@ -1,8 +1,9 @@
 ARCH_CUR_DIR := $(STANDALONE_DIR)/arch
 
 ##########################arch####################################
-INC_DIR += $(ARCH_CUR_DIR)/common
-SRC_DIR += $(ARCH_CUR_DIR)/common
+INC_DIR += $(ARCH_CUR_DIR)/armv8/common \
+			$(ARCH_CUR_DIR)/armv8/gcc
+SRC_DIR += $(ARCH_CUR_DIR)/armv8/common
 
 ifdef CONFIG_TARGET_ARMV8_AARCH64
 	SRC_DIR += $(ARCH_CUR_DIR)/armv8/aarch64 \

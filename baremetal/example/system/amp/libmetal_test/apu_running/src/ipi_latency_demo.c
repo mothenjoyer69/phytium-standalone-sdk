@@ -4,23 +4,6 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 /*
- * @Copyright : (C) 2022 Phytium Information Technology, Inc. 
- * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
- * @FilePath: ipi_latency_demo.c
- * @Date: 2023-03-14 20:14:15
- * @LastEditTime: 2023-03-14 20:14:15
- * @Description:  This file is for the IPI latency between the APU and RPU
- * 
  * @Modify History: 
  *  Ver   Who  			Date   		Changes
  * ----- ------  		-------- 	--------------------------------------
@@ -139,7 +122,7 @@ static int measure_ipi_latency(struct channel_s *ch)
 	metal_io_write32(ch->shm_io, SHM_DEMO_CNTRL_OFFSET, DEMO_STATUS_START);
 
 	/* Get start counter */
-	tstart = GenericTimerRead();
+	tstart = GenericTimerRead(GENERIC_TIMER_ID0);
 	for (i = 1; i <= ITERATIONS; i++)
 	{
 		/* Kick IPI to notify the remote */
@@ -147,7 +130,7 @@ static int measure_ipi_latency(struct channel_s *ch)
 
 		wait_for_notified(&ch->remote_nkicked);
 	}
-	tend = GenericTimerRead();
+	tend = GenericTimerRead(GENERIC_TIMER_ID0);
 
 	/* write to shared memory to indicate demo has finished */
 	metal_io_write32(ch->shm_io, SHM_DEMO_CNTRL_OFFSET, DEMO_STATUS_IDLE);

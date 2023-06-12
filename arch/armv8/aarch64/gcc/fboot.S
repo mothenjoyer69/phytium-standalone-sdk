@@ -88,6 +88,9 @@ _boot:
         mrs x0, hcr_el2
         orr x0, x0, #(1<<31) 
         bic x0, x0, #(1<<27) /* HCR_EL2.TGE = 0 */
+        bic x0, x0, #(1<<5)  /* HCR_EL2.AMO = 0 */
+        bic x0, x0, #(1<<4)  /* HCR_EL2.IMO = 0 */
+        bic x0, x0, #(1<<3)  /* HCR_EL2.FMO = 0 */
         /*  rw=1 el1 execution state is aarch64.*/
         msr hcr_el2, x0
         mov x0, #0b00101 

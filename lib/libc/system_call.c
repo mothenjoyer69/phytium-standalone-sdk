@@ -108,10 +108,10 @@ caddr_t _sbrk(s32 incr)
 /*
  * abort -- go out via exit...
  */
-void abort(void)
-{
-    _exit(1);
-}
+// void abort(void)
+// {
+//     _exit(1);
+// }
 
 #ifdef __cplusplus
 extern "C"
@@ -144,18 +144,6 @@ clock_t _times(struct tms *tms)
 
     errno = EIO;
     return (-1);
-}
-
-#ifdef __cplusplus
-extern "C"
-{
-int *__errno(void);
-}
-#endif
-
-int *__errno(void)
-{
-    return &_REENT->_errno;
 }
 
 /*
@@ -523,4 +511,9 @@ __attribute__((weak)) s32 _write(s32 fd, char *buf, s32 nbytes)
 int _gettimeofday(void)
 {
     return 0;
+}
+
+void __sync_synchronize(void)
+{
+
 }

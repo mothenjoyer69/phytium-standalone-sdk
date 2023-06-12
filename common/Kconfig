@@ -1,5 +1,5 @@
 
-
+menu "SDK common configuration"
 choice DEBUG_LOG_LEVEL
     prompt "Debug Log Level"
     default LOG_ERROR
@@ -25,6 +25,26 @@ choice DEBUG_LOG_LEVEL
 
 endchoice # DEBUG_LOG_LEVEL
 
+config LOG_EXTRA_INFO
+    bool "Debug Log with Extra Info"
+    default n
+    help
+        Print debug information with source file name and source code line num.
+
+config LOG_DISPALY_CORE_NUM
+    bool "Debug Display with Core"
+    default n
+    help
+        To display CPU core information during debugging
+
+config BOOTUP_DEBUG_PRINTS
+    bool
+    prompt "Bootup debug"
+    default n
+    help
+        Enable Bootup debug printing
+
+
 
 config USE_DEFAULT_INTERRUPT_CONFIG
     bool
@@ -48,22 +68,5 @@ config USE_DEFAULT_INTERRUPT_CONFIG
         endchoice # INTERRUPT_ROLE_SELECT
     endif
 
-config LOG_EXTRA_INFO
-    bool "Debug Log with Extra Info"
-    default n
-    help
-        Print debug information with source file name and source code line num.
 
-config LOG_DISPALY_CORE_NUM
-    bool "Debug Display with Core"
-    default n
-    help
-        To display CPU core information during debugging
-
-config BOOTUP_DEBUG_PRINTS
-    bool
-    prompt "Bootup debug"
-    default n
-    help
-        Enable Bootup debug printing
-	
+endmenu

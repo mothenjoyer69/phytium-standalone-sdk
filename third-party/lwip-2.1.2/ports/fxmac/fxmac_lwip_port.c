@@ -54,7 +54,7 @@
 static void FXmacInitOnError(FXmacLwipPort *instance_p);
 static void FXmacSetupIsr(FXmacLwipPort *instance_p);
 
-static FXmacLwipPort fxmac_lwip_port_instace[FXMAC_NUM] =
+static FXmacLwipPort fxmac_lwip_port_instance[FXMAC_NUM] =
     {
         [FXMAC0_ID] = {
             .config = (0)},
@@ -1222,6 +1222,11 @@ FError FXmacLwipPortInit(FXmacLwipPort *instance_p)
     {
         FXmacSetOptions(xmac_p, FXMAC_MULTICAST_OPTION, 0);
     }
+    
+    if (instance_p->config & FXMAC_LWIP_PORT_CONFIG_RX_POLL_RECV)
+    {
+        xmac_p->mask &= (~FXMAC_IXR_RXCOMPL_MASK);
+    }
 
     /* enable copy all frames */
     if (instance_p->config & FXMAC_LWIP_PORT_CONFIG_COPY_ALL_FRAMES)
@@ -1260,7 +1265,7 @@ FError FXmacLwipPortInit(FXmacLwipPort *instance_p)
 
     /* initialize dma */
     dmacrreg = FXMAC_READREG32(xmac_p->config.base_address, FXMAC_DMACR_OFFSET);
-    dmacrreg & ~(FXMAC_DMACR_BLENGTH_MASK);
+    dmacrreg &= ~(FXMAC_DMACR_BLENGTH_MASK);
     dmacrreg = dmacrreg | FXMAC_DMACR_INCR16_AHB_AXI_BURST; /* Attempt to use bursts of up to 16. */
     FXMAC_WRITEREG32(xmac_p->config.base_address, FXMAC_DMACR_OFFSET, dmacrreg);
     FXmacInitDma(instance_p);
@@ -1366,7 +1371,7 @@ FXmacLwipPort *FXmacLwipPortGetInstancePointer(FXmacLwipPortControl *config_p)
     FASSERT_MSG(config_p->phy_speed <= FXMAC_PHY_SPEED_10G, "config_p->phy_speed %d is over 1000", config_p->phy_speed);
     FASSERT_MSG(config_p->phy_duplex <= FXMAC_PHY_FULL_DUPLEX, "config_p->phy_duplex %d is over FXMAC_PHY_FULL_DUPLEX", config_p->phy_duplex);
 
-    instance_p = &fxmac_lwip_port_instace[config_p->instance_id];
+    instance_p = &fxmac_lwip_port_instance[config_p->instance_id];
     memcpy(&instance_p->mac_config, config_p, sizeof(FXmacLwipPortControl));
     return instance_p;
 }

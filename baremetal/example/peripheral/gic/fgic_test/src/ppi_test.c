@@ -44,10 +44,10 @@ static void GenericTimerTickIntrHandler(s32 vector, void *param)
 
     if (timer_cnt ++ >= PPI_TEST_MAX_TIME_CNT)
     {
-        GenericTimerStop();
+        GenericTimerStop(GENERIC_TIMER_ID0);
     }
 
-    GenericTimerCompare(GenericTimerFrequecy() / tick_rate_hz); /* clear tick intrrupt */
+    GenericTimerSetTimerValue(GENERIC_TIMER_ID0, GenericTimerFrequecy() / tick_rate_hz); /* clear tick intrrupt */
 }
 
 
@@ -57,12 +57,12 @@ static int FGicSpiInit(u32 tick_rate_hz, u32 prority)
     long rate_hz = 0;
     rate_hz = tick_rate_hz;
     /* disable timer and get system frequency */
-    GenericTimerStop();
+    GenericTimerStop(GENERIC_TIMER_ID0);
     cntfrq = GenericTimerFrequecy();
 
     /* set tick rate */
-    GenericTimerCompare(cntfrq / tick_rate_hz);
-    GenericTimerInterruptEnable();
+    GenericTimerSetTimerValue(GENERIC_TIMER_ID0, cntfrq / tick_rate_hz);
+    GenericTimerInterruptEnable(GENERIC_TIMER_ID0);
 
     /* set generic timer intrrupt */
     InterruptSetPriority(GENERIC_TIMER_NS_IRQ_NUM, prority);
@@ -81,7 +81,7 @@ static int FGicPpiTest(void)
     u32 temp_timer_cnt = 0, cnt = 0 ;
 
     timer_cnt = 0;
-    GenericTimerStart();
+    GenericTimerStart(GENERIC_TIMER_ID0);
 
     while (timer_cnt != PPI_TEST_MAX_TIME_CNT)
     {

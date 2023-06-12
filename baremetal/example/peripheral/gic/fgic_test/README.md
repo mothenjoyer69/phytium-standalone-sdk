@@ -91,12 +91,12 @@ make build_all_core
 - 利用串口终端工具,烧录镜像
 
 ```
-setenv ipaddr 192.168.4.20
-setenv serverip 192.168.4.50;setenv gatewayip 192.168.4.1
-tftpboot f0000000 fgic_master_test.elf
-tftpboot 0xf1000000 fgic_slave_test.elf
+setenv ipaddr 192.168.4.20;
+setenv serverip 192.168.4.50;
+setenv gatewayip 192.168.4.1;
+tftpboot f0000000 fgic_master.elf;
+tftpboot 0xf1000000 fgic_slave.elf;
 bootelf -p f0000000
-
 ```
 
 - 项目相关配置参数有以下这些

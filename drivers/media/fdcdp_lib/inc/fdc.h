@@ -209,7 +209,7 @@ typedef struct
 typedef struct
 {
     boolean enable;
-    u64 phys_addr;    /* Address of the cursor shape. */
+    u32 phys_addr;    /* Address of the cursor shape. */
     u32 type;             /* Cursor type , 0 - disable , 1 - mask mode , 2 - argb mode. */
     u32 x;                /* X location of cursor's hotspot. */
     u32 y;                /* Y location of cursor's hotspot. */

@@ -56,6 +56,7 @@
 #define FGDMA_BDL_NUM_PRE_CHANNEL 4
 #define FGDMA_TRANS_BYTE_PRE_BDL 64
 #define FGDMA_WAIT_MODE 1 /* 0 for poll mode, 1 for interrput mode */
+#define FGDMA_TEST_BURST_SIZE FGDMA_BURST_SIZE_4_BYTE
 /**************************** Type Definitions *******************************/
 typedef struct 
 {
@@ -68,11 +69,11 @@ static FGdma gdma_instance;
 static FGdmaConfig gdma_config;
 static FGdmaChan gdma_chan;
 static FGdmaChanConfig gdma_chan_config;
-static FGdmaBdlDesc gdma_bdl_list[FGDMA_BDL_NUM_PRE_CHANNEL] __attribute__((aligned(128))) = {0};
+static FGdmaBdlDesc gdma_bdl_list[FGDMA_BDL_NUM_PRE_CHANNEL] __attribute__((aligned(FGDMA_ADDR_ALIGMENT))) = {0};
 static FGdmaBDLConfig gdma_bdl_config[FGDMA_BDL_NUM_PRE_CHANNEL];
-static u8 src_buf[FGDMA_BDL_NUM_PRE_CHANNEL][FGDMA_TRANS_BYTE_PRE_BDL] __attribute__((aligned(64))) = {0};
-static u8 dst_buf[FGDMA_BDL_NUM_PRE_CHANNEL][FGDMA_TRANS_BYTE_PRE_BDL] __attribute__((aligned(64))) = {0};
-static u8 ref_buf[FGDMA_BDL_NUM_PRE_CHANNEL][FGDMA_TRANS_BYTE_PRE_BDL] __attribute__((aligned(64))) = {0};
+static u8 src_buf[FGDMA_BDL_NUM_PRE_CHANNEL][FGDMA_TRANS_BYTE_PRE_BDL] __attribute__((aligned(FGDMA_GET_BURST_BYTE(FGDMA_TEST_BURST_SIZE)))) = {0};
+static u8 dst_buf[FGDMA_BDL_NUM_PRE_CHANNEL][FGDMA_TRANS_BYTE_PRE_BDL] __attribute__((aligned(FGDMA_GET_BURST_BYTE(FGDMA_TEST_BURST_SIZE)))) = {0};
+static u8 ref_buf[FGDMA_BDL_NUM_PRE_CHANNEL][FGDMA_TRANS_BYTE_PRE_BDL] __attribute__((aligned(FGDMA_GET_BURST_BYTE(FGDMA_TEST_BURST_SIZE)))) = {0};
 static u32 trans_end_flag = 0U;
 /************************** Function Prototypes ******************************/
 /* if GDMA chennels share the same intr num of the controller */
@@ -194,7 +195,7 @@ static int FGdmaBDLChannelTransfer(FGdmaChan *const chan)
     FASSERT(chan);
     
     int ret = 0;
-    int timeout = 100000;
+    int timeout = 10000;
     u32 status; 
     u32 chan_status;
     FGdma *const instance_p = chan->gdma;

@@ -1,5 +1,5 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc.
+ * Copyright : (C) 2023 Phytium Information Technology, Inc.
  * All Rights Reserved.
  *
  * This program is OPEN SOURCE software: you can redistribute it and/or modify it
@@ -12,15 +12,15 @@
  *
  *
  * FilePath: tcp_client.c
- * Date: 2022-11-07 10:16:55
- * LastEditTime: 2022-12-05 18:33:34
+ * Created Date: 2022-11-07 10:16:55
+ * Last Modified: 2023-06-07 11:00:17
  * Description:  This file is for creating a tcp client.By Tcp Connection,The client can send a tcp packet to the destination host periodically.
  *
  * Modify History:
- *  Ver     Who           Date                  Changes
- * -----   ------       --------     --------------------------------------
- *  1.0  liuzhihong    2022/11/23             first release
- *  
+ *  Ver      Who         Date               Changes
+ * -----  ----------   --------  ---------------------------------
+ *  1.0   liuzhihong  2022/11/23          first release
+ *  1.1   liuzhihong  2023/06/06      memory double free solved 
  */
 #include "lwip/netif.h"
 #include "lwip/ip.h"
@@ -37,20 +37,23 @@
 #define TCP_SERVER_PORT 5001
 void TcpClientInit(void);
 static struct tcp_pcb *client_pcb = NULL;
+int init_flag=0;
 static void client_err(void *arg, err_t err)
 {
     /*connect failed, free client_pcb*/
     printf("Connect error! PCB Closed by Core!\n");
+    if(client_pcb->state == SYN_SENT)  goto exit;
+
     tcp_close(client_pcb);
-    client_pcb = NULL;
-    /*client conect again*/
-    printf("Try to connect to server again!\n");
-    TcpClientInit();
+
+exit:
+    init_flag=0;
+    printf("Please input command tcp_client to connect to server again!\n");
 }
 static err_t client_send(void *arg, struct tcp_pcb *tpcb)
 {
     uint8_t send_buf[] = "This is a data from TCP Client.\n";
-    printf("Writing data to Send buffer\r\n");
+    printf("Writing data to Send buffer \n");
     return  tcp_write(tpcb, send_buf, sizeof(send_buf), 1);;
 }
 static err_t client_recv(void *arg, struct tcp_pcb *tpcb, struct pbuf *p, err_t err)
@@ -72,16 +75,25 @@ static err_t client_recv(void *arg, struct tcp_pcb *tpcb, struct pbuf *p, err_t 
 }
 static err_t client_connected(void *arg, struct tcp_pcb *pcb, err_t err)
 {
+    
     printf("Tcp Client Connected To Server Success!\n");
     /*register a timer func  the Cycle time is 10*500ms=5s */
     tcp_poll(pcb, client_send, 10);
     /*register a receive func*/
     tcp_recv(pcb, client_recv);
+
+    init_flag=1;
     return ERR_OK;
 }
 
 void TcpClientInit(void)
 {
+
+    if(init_flag)
+    {
+        printf("Tcp client has been opened, Please Close it first!\n");
+        return ;
+    }
     err_t ret;
     ip_addr_t tmp_ip;
     /* create a tcp_pcb */
@@ -90,21 +102,25 @@ void TcpClientInit(void)
     tcp_bind(client_pcb, &tmp_ip, TCP_CLIENT_PORT);
     IP_ADDR4(&tmp_ip, 192, 168, 4, 50);
     printf("**************** Client Start Connectting ****************\n");
-    ret = tcp_connect(client_pcb, &tmp_ip, TCP_SERVER_PORT, client_connected);
+    /*return immediately, call pcb->err if connect failed*/
+    ret = tcp_connect(client_pcb, &tmp_ip, TCP_SERVER_PORT, client_connected); 
     if (ret != ERR_OK)
     {
-        printf("Connect Failed!\r\n");
+        printf("Memory is not enough! Connect Failed!\r\n");
+        tcp_close(client_pcb);
+        init_flag=0;
+        return;
     }
     /*register a Exception Handling Functions*/
     tcp_err(client_pcb, client_err);
 }
 void TcpClientDeinit(void)
 {
-    if (client_pcb != NULL)
+    if (init_flag)
     {
         printf("We are Closing Tcp Client!\n");
         tcp_close(client_pcb);
-        client_pcb = NULL;
+        init_flag=0;
     }
     else
     {

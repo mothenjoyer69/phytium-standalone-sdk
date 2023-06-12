@@ -21,6 +21,7 @@
  * ----- ------     --------    --------------------------------------
  *  1.0  huanghe	2021/11/13		initialization
  *  1.1  zhugengyu 2022/06/05     add tick api
+ *  1.2  wangxiaodong 2023/05/29  modify api
  */
 
 
@@ -34,25 +35,30 @@ extern "C"
 {
 #endif
 
-typedef void (* GenericTimerTickHandler)();
+/* Set generic timer CompareValue */
+void GenericTimerSetTimerCompareValue(u32 id, u64 timeout);
 
-void GenericTimerStart(void);
+/* Set generic timer TimerValue */
+void GenericTimerSetTimerValue(u32 id, u32 timeout);
 
-void GenericTimerStop(void);
+/* Unmask generic timer interrupt */
+void GenericTimerInterruptEnable(u32 id);
 
-void GenericTimerInterruptEnable(void);
+/* Mask generic timer interrupt */
+void GenericTimerInterruptDisable(u32 id);
 
-void GenericTimerInterruptDisable(void);
+/* Enable generic timer */
+void GenericTimerStart(u32 id);
 
+/* Get generic timer physical count value */
+u64 GenericTimerRead(u32 id);
+
+/* Get generic timer frequency of the system counter */
 u64 GenericTimerFrequecy(void);
 
-u64 GenericTimerRead(void);
+/* Disable generic timer */
+void GenericTimerStop(u32 id);
 
-void GenericTimerCompare(u64 interval);
-
-void GenericTimerSetupSystick(u64 tickRateHz, GenericTimerTickHandler tickHandler, u32 intrPrority);
-
-u64 GenericGetTick(void);
 
 #ifdef __cplusplus
 }

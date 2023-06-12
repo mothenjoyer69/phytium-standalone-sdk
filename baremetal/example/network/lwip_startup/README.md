@@ -247,7 +247,7 @@ lwiperf_test
 
 #### 2.4.6 网卡巨帧模式使能(目前仅支持xmac类型网卡驱动)
 - 首先修改相应网卡的配置项初始值，按照下图提示，将相应config值 0 更改为 FXMAC_LWIP_PORT_CONFIG_JUMBO , jumbo 模式启动。
-![jumbo_en](pic/jumbo_en.png)
+![jumbo_en](pic/mode_en.png)
 - 开启巨帧后，注意调整内存空间大小 ，适合的内存大小为4MB 
 ![memory_set](pic/memory_set.png)
 
@@ -260,6 +260,13 @@ ifconfig <netif_name> mtu <mtu value>
 ![jumbo_en_hsot](pic/jumbo_en_host.png)
 - 在主机端使用ping -l 传输大数据帧 ，并利用wireshark进行抓包 ，可以看到开发板巨帧模式运行正确
 ![jumbo_wireshark](pic/jumbo_wireshark.png)
+
+#### 2.4.7 网卡轮询模式使能(目前仅支持xmac类型网卡驱动)
+- 首先修改相应网卡的配置项初始值，按照下图提示，将相应config值 0 更改为 FXMAC_LWIP_PORT_CONFIG_RX_POLL_RECV , 轮询模式启动。
+![poll_en](pic/mode_en.png)
+- 开启轮询模式后,注意在kconfig中选上poll mode,烧录完毕后，此时网卡将以轮询模式接收处理网络数据包
+![poll_select](pic/poll_select.png)
+
 
 ## 3. 如何解决问题
 

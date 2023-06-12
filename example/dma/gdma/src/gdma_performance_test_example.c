@@ -52,7 +52,7 @@
 
 /***************** Macros (Inline Functions) Definitions *********************/
 #define FGDMA_CONTROLLER_ID FGDMA0_ID
-#define FGDMA_TRANS_BYTE 1024 * 16 /* if not use cache, trans byte should be 4096-byte aligned */
+#define FGDMA_TRANS_BYTE 1024 * 10 /* if not use cache, trans byte should be 4096-byte aligned */
 #define FGDMA_BDL_NUM_PRE_CHANNEL 4
 #define FGDMA_CHANNEL_ID 0
 #define FGDMA_TRANS_TIMES 10 /* times of trans for one test */
@@ -81,7 +81,7 @@ static FGdma gdma_instance;
 static FGdmaConfig gdma_config;
 static FGdmaChan gdma_chan;
 static FGdmaChanConfig gdma_chan_config;
-static FGdmaBdlDesc gdma_bdl_list[FGDMA_BDL_NUM_PRE_CHANNEL] __attribute__((aligned(128))) = {0};
+static FGdmaBdlDesc gdma_bdl_list[FGDMA_BDL_NUM_PRE_CHANNEL] __attribute__((aligned(FGDMA_ADDR_ALIGMENT))) = {0};
 static FGdmaBDLConfig gdma_bdl_config[FGDMA_BDL_NUM_PRE_CHANNEL];
 static u8 src_buf[FGDMA_TRANS_BYTE] __attribute__((aligned(4096))) = {0};
 static u8 dst_buf[FGDMA_TRANS_BYTE] __attribute__((aligned(4096))) = {0};
@@ -95,12 +95,12 @@ static float trans_speed = 0.0;
 /************************** Function definitons ******************************/
 static inline void FGdmaSetupSystick()
 {
-    GenericTimerStart();
+    GenericTimerStart(GENERIC_TIMER_ID0);
 }
 
 static inline u32 FGdmaGetTick()
 {
-    return GenericTimerRead();
+    return GenericTimerRead(GENERIC_TIMER_ID0);
 }
 
 static void MyMemset(void *str, int c, fsize_t n)
@@ -363,7 +363,7 @@ static int FGdmaBDLChannelTransfer(FGdmaChan *const chan)
     FASSERT(chan);
     
     int ret = 0;
-    int timeout = 100000;
+    int timeout = 10000;
     u32 status; 
     u32 chan_status;
     FGdma *const instance_p = chan->gdma;
@@ -515,7 +515,7 @@ static int FGdmaPerformaceTest(FGdmaTransMode trans_mode, void * ssrc_buf, void 
             MyMemset(ddst_buf, '0' + loop, trans_len);
 
             /* trans begin */
-            start_time = GenericTimerRead();
+            start_time = GenericTimerRead(GENERIC_TIMER_ID0);
             ret = FGdmaDirectChannelTransfer(&gdma_chan, (u8 *)ssrc_buf, (u8 *)ddst_buf, trans_len);
             if (FGDMA_SUCCESS != ret)
             {
@@ -525,7 +525,7 @@ static int FGdmaPerformaceTest(FGdmaTransMode trans_mode, void * ssrc_buf, void 
                 (void)FGdmaDellocateChan(&gdma_chan);
                 continue;
             }
-            time_cast = time_cast + GenericTimerRead() - start_time;
+            time_cast = time_cast + GenericTimerRead(GENERIC_TIMER_ID0) - start_time;
 
             /* trans end */
             if (0 == memcmp((void *)ssrc_buf, (void *)ddst_buf, trans_len))
@@ -607,7 +607,7 @@ static int FGdmaPerformaceTest(FGdmaTransMode trans_mode, void * ssrc_buf, void 
             MyMemset(ddst_buf, '0' + loop, trans_len);
 
             /* trans begin */
-            start_time = GenericTimerRead(); 
+            start_time = GenericTimerRead(GENERIC_TIMER_ID0); 
             ret = FGdmaBDLChannelTransfer(&gdma_chan);
             if (FGDMA_SUCCESS != ret)
             {
@@ -617,7 +617,7 @@ static int FGdmaPerformaceTest(FGdmaTransMode trans_mode, void * ssrc_buf, void 
                 (void)FGdmaDellocateChan(&gdma_chan);
                 continue;
             }
-            time_cast = time_cast + GenericTimerRead() - start_time;
+            time_cast = time_cast + GenericTimerRead(GENERIC_TIMER_ID0) - start_time;
 
             /* trans end */
             if (0 == memcmp((void *)ssrc_buf, (void *)ddst_buf, trans_len))
@@ -651,10 +651,10 @@ static int FGdmaPerformaceTest(FGdmaTransMode trans_mode, void * ssrc_buf, void 
             memset(ssrc_buf, 'a' + loop, trans_len);
             memset(ddst_buf, '0' + loop, trans_len);
 
-            start_time = GenericTimerRead();
+            start_time = GenericTimerRead(GENERIC_TIMER_ID0);
             memcpy(ddst_buf, ssrc_buf, trans_len);
             DSB();
-            time_cast = time_cast + GenericTimerRead() - start_time;
+            time_cast = time_cast + GenericTimerRead(GENERIC_TIMER_ID0) - start_time;
 
         }
         trans_time = (float)time_cast / GenericTimerFrequecy();
@@ -670,10 +670,10 @@ static int FGdmaPerformaceTest(FGdmaTransMode trans_mode, void * ssrc_buf, void 
             MyMemset(ssrc_buf, 'a' + loop, trans_len);
             MyMemset(ddst_buf, '0' + loop, trans_len);
             
-            start_time = GenericTimerRead();
+            start_time = GenericTimerRead(GENERIC_TIMER_ID0);
             MyMemcpy(dst_buf, src_buf, trans_len);
             DSB();
-            time_cast = time_cast + GenericTimerRead() - start_time;
+            time_cast = time_cast + GenericTimerRead(GENERIC_TIMER_ID0) - start_time;
         }
         trans_time = (float)time_cast / GenericTimerFrequecy();
         trans_speed = (float)trans_len * FGDMA_TRANS_TIMES / 1024 / 1024 / trans_time;

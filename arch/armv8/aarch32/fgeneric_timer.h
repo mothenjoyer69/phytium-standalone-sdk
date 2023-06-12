@@ -14,16 +14,19 @@
  * FilePath: fgeneric_timer.h
  * Date: 2022-02-10 14:53:41
  * LastEditTime: 2022-02-17 17:30:13
- * Description:  This file is for
+ * Description:  This file is for generic timer API's 
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ *  1.0  huanghe	2021/11/13		initialization
+ *  1.1  zhugengyu 2022/06/05     add tick api
+ *  1.2  wangxiaodong 2023/05/29  modify api
  */
 
 
-#ifndef BSP_ARCH_ARMV8_AARCH32_GENERIC_TIMER_H
-#define BSP_ARCH_ARMV8_AARCH32_GENERIC_TIMER_H
+#ifndef FGENERIC_TIMER_H
+#define FGENERIC_TIMER_H
 
 #ifdef __cplusplus
 extern "C"
@@ -32,17 +35,30 @@ extern "C"
 
 #include "ftypes.h"
 
-typedef void (* GenericTimerTickHandler)();
+/* Set generic timer CompareValue */
+void GenericTimerSetTimerCompareValue(u32 id, u64 timeout);
 
-void GenericTimerStart(void);
-void GenericTimerStop(void);
-void GenericTimerInterruptEnable(void);
-void GenericTimerInterruptDisable(void);
+/* Set generic timer TimerValue */
+void GenericTimerSetTimerValue(u32 id, u32 timeout);
+
+/* Unmask generic timer interrupt */
+void GenericTimerInterruptEnable(u32 id);
+
+/* Mask generic timer interrupt */
+void GenericTimerInterruptDisable(u32 id);
+
+/* Enable generic timer */
+void GenericTimerStart(u32 id);
+
+/* Get generic timer physical count value */
+u64 GenericTimerRead(u32 id);
+
+/* Get generic timer frequency of the system counter */
 u32 GenericTimerFrequecy(void);
-u64 GenericTimerRead(void);
-void GenericTimerCompare(u32 interval);
-void GenericTimerSetupSystick(u32 tickRateHz, GenericTimerTickHandler tickHandler, u32 intrPrority);
-u32 GenericGetTick(void);
+
+/* Disable generic timer */
+void GenericTimerStop(u32 id);
+
 
 #ifdef __cplusplus
 }

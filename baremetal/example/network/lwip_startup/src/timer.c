@@ -44,7 +44,8 @@ static void GenericTimerIntrHandler(s32 vector, void *param)
     FASSERT(param != 0);
     u32 timer_base_freq = (u32)(uintptr)param;
     timer_base_cnt++;
-    GenericTimerCompare(GenericTimerFrequecy() / timer_base_freq);/* clear tick intrrupt */
+    /* clear tick intrrupt */
+    GenericTimerSetTimerValue(GENERIC_TIMER_ID0, GenericTimerFrequecy() / timer_base_freq);
 }
 
 void TimerLoopInit(void)
@@ -52,12 +53,12 @@ void TimerLoopInit(void)
     u32 cnt_frq;
     timer_base_cnt = 0;
     /* disable timer and get system frequency */
-    GenericTimerStop();
+    GenericTimerStop(GENERIC_TIMER_ID0);
     cnt_frq = GenericTimerFrequecy();
 
     /* set tick rate */
-    GenericTimerCompare(cnt_frq / TIMER_BASE_RATE_HZ);
-    GenericTimerInterruptEnable();
+    GenericTimerSetTimerValue(GENERIC_TIMER_ID0, cnt_frq / TIMER_BASE_RATE_HZ);
+    GenericTimerInterruptEnable(GENERIC_TIMER_ID0);
 
     /* set generic timer intrrupt */
     InterruptSetPriority(GENERIC_TIMER_NS_IRQ_NUM, TIMER_INTERRUPT_PRO);
@@ -68,7 +69,7 @@ void TimerLoopInit(void)
 
     /* enable intrrupt */
     InterruptUmask(GENERIC_TIMER_NS_IRQ_NUM);
-    GenericTimerStart();
+    GenericTimerStart(GENERIC_TIMER_ID0);
 }
 
 

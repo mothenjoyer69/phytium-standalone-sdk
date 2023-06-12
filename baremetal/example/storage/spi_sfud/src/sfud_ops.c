@@ -54,12 +54,12 @@ static boolean sfud_ready = FALSE;
 
 static inline void FSpimSetupSystick()
 {
-    GenericTimerStart();
+    GenericTimerStart(GENERIC_TIMER_ID0);
 }
 
 static inline u32 FSpimGetTick()
 {
-    return GenericTimerRead(); // GenericGetTick();
+    return GenericTimerRead(GENERIC_TIMER_ID0); // GenericGetTick();
 }
 
 static inline u32 FSpimTickCastSeconds(u32 tick)

@@ -69,15 +69,29 @@ static u32 pwm_total_ms = 2;
 /************************** Function Prototypes ******************************/
 
 /*****************************************************************************/
-static inline void SetupSysTick(GenericTimerTickHandler tick_cb)
+
+static u64 ticks_per_beat;
+static volatile u64 expected_ticks;
+
+static inline void SetupSysTick(IrqHandler tick_cb)
 {
-    /* init system tick */
-    GenericTimerSetupSystick(pwm_clk_hz, tick_cb, SYS_TICKINTR_PRIORITY);
+    /* stop timer */
+    GenericTimerStop(GENERIC_TIMER_ID0);
+    
+    /* setup and enable intrrupt */
+    InterruptSetPriority(GENERIC_TIMER_NS_IRQ_NUM, SYS_TICKINTR_PRIORITY);
+    InterruptInstall(GENERIC_TIMER_NS_IRQ_NUM, tick_cb, NULL, NULL);
+    InterruptUmask(GENERIC_TIMER_NS_IRQ_NUM);
+
+	GenericTimerSetTimerValue(GENERIC_TIMER_ID0, GenericTimerFrequecy() / pwm_clk_hz);
+    GenericTimerInterruptDisable(GENERIC_TIMER_NS_IRQ_NUM);
+	GenericTimerStart(GENERIC_TIMER_ID0);
+
 }
 
 static inline void RevokeSysTick()
 {
-    GenericTimerInterruptDisable();
+    GenericTimerInterruptDisable(GENERIC_TIMER_NS_IRQ_NUM);
     printf("Tick is revoked !!! \r\n");
 }
 
@@ -118,9 +132,9 @@ static int GpioDeinit(void)
 
 static void PwmClkHandler()
 {
-    GenericTimerInterruptDisable();/*init timer interrupt*/
-    GenericTimerCompare(GenericTimerFrequecy() / pwm_clk_hz);
-    GenericTimerInterruptEnable();
+    GenericTimerInterruptDisable(GENERIC_TIMER_NS_IRQ_NUM);
+    GenericTimerSetTimerValue(GENERIC_TIMER_ID0, GenericTimerFrequecy() / pwm_clk_hz);
+    GenericTimerInterruptEnable(GENERIC_TIMER_ID0);
     FPwmTickInterruptHandler(&pwm_output_1);
     FPwmTickInterruptHandler(&pwm_output_2);
 }

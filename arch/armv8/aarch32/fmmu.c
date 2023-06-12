@@ -202,12 +202,11 @@ void InitMMUTable(void)
 
 void InitMMU(void)
 {
-#ifdef CONFIG_USE_MMU
+
     CpuMmuDisable();
     SetDomainReg(0x55555555); /* refer to DACR */
     CpuTlbSet(MMUTable);
     CpuMmuEnable();
-#endif
 }
 
 

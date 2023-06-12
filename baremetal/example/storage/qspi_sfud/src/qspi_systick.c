@@ -29,15 +29,34 @@
 #define SYS_TICKRATE_HZ 100
 #define SYS_TICKINTR_PRIORITY  IRQ_PRIORITY_VALUE_11
 
+static volatile u32 generic_tick;
+
+static void FQspiTimerHandler(s32 vector, void *param)
+{
+    generic_tick++;
+    GenericTimerSetTimerValue(GENERIC_TIMER_ID0, GenericTimerFrequecy() / SYS_TICKRATE_HZ);
+}
+
 void FQspiSetupSystick()
 {
-    /* 初始化system tick */
-    GenericTimerSetupSystick(SYS_TICKRATE_HZ, NULL, SYS_TICKINTR_PRIORITY);
+    /* stop timer */
+    GenericTimerStop(GENERIC_TIMER_ID0);
+    
+    /* setup and enable intrrupt */
+    InterruptSetPriority(GENERIC_TIMER_NS_IRQ_NUM, SYS_TICKINTR_PRIORITY);
+    InterruptInstall(GENERIC_TIMER_NS_IRQ_NUM, FQspiTimerHandler, NULL, NULL);
+    InterruptUmask(GENERIC_TIMER_NS_IRQ_NUM);
+    GenericTimerInterruptEnable(GENERIC_TIMER_ID0);
+
+	GenericTimerSetTimerValue(GENERIC_TIMER_ID0, GenericTimerFrequecy() / SYS_TICKRATE_HZ);
+
+	GenericTimerStart(GENERIC_TIMER_ID0);
+
 }
 
 u32 FQspiGetTick()
 {
-    return GenericGetTick();
+    return generic_tick;
 }
 
 u32 FQspiTickCastSeconds(u32 tick)

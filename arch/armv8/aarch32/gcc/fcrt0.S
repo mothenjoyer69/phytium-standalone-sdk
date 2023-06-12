@@ -109,6 +109,11 @@ ldr r2,.LsbssEnd
     bl InterruptEarlyInit
     cpsie   i                   /* enable irq */
 
+#ifdef CONFIG_ENABLE_CXX
+    /* Call constructors of all cpp global objects */
+    bl  FCxxInitGlobals
+#endif
+
     bl  FTraceCEntry
 
     /* make sure argc and argv are valid */
@@ -116,6 +121,11 @@ ldr r2,.LsbssEnd
 	mov	r1, #0
     
     bl main
+
+#ifdef CONFIG_ENABLE_CXX
+    /* Call deconstructors of all cpp global objects */
+    bl  FCxxDeInitGlobals
+#endif
 
 .Lexit:	/* should never get here */
 	b .Lexit

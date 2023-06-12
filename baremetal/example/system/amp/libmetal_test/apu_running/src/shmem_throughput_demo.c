@@ -4,23 +4,6 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 /*
- * @Copyright : (C) 2022 Phytium Information Technology, Inc. 
- * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
- * @FilePath: shmem_throughput_demo.c
- * @Date: 2023-03-17 09:52:44
- * @LastEditTime: 2023-03-17 09:52:44
- * @Description:  This file is for shared memory throughput demo
- * 
  * @Modify History: 
  *  Ver   Who  			Date   		Changes
  * ----- ------  		-------- 	--------------------------------------
@@ -219,7 +202,7 @@ static int measure_shmem_throughput(struct channel_s *ch)
 		tx_addr_offset = SHM_DESC_OFFSET_TX + SHM_DESC_ADDR_ARRAY_OFFSET;
 		tx_data_offset = SHM_DESC_OFFSET_TX + SHM_BUFF_OFFSET_TX;
 		/* Get start counter */
-		tstart = GenericTimerRead();
+		tstart = GenericTimerRead(GENERIC_TIMER_ID0);
 		while (tx_count < iterations)
 		{
 			/* Write data to the shared memory*/
@@ -240,7 +223,7 @@ static int measure_shmem_throughput(struct channel_s *ch)
 			InterruptCoreInterSend(CONFIG_IPI_IRQ_NUM, target_cpu_mask);
 		}
 		/* Stop end counter */
-		tend = GenericTimerRead();
+		tend = GenericTimerRead(GENERIC_TIMER_ID0);
 		/* Wait for RPU to signal RPU RX TTC counter is ready to read */
 		wait_for_notified(&ch->remote_nkicked);
 		/* Read TTC counter values */
@@ -263,7 +246,7 @@ static int measure_shmem_throughput(struct channel_s *ch)
 
 		wait_for_notified(&ch->remote_nkicked);
 		/* Get start counter */
-		tstart = GenericTimerRead();
+		tstart = GenericTimerRead(GENERIC_TIMER_ID0);
 		while (1)
 		{
 			rx_avail = metal_io_read32(ch->shm_io, rx_avail_offset);
@@ -299,7 +282,7 @@ static int measure_shmem_throughput(struct channel_s *ch)
 				break;
 		}
 		/* Stop counter */
-		tend = GenericTimerRead();
+		tend = GenericTimerRead(GENERIC_TIMER_ID0);
 		/* Clear remote kicked flag -- 0 is kicked */
 		atomic_init(&ch->remote_nkicked, 1);
 		/* Kick IPI to notify remote it is ready to read data */

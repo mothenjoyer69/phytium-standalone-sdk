@@ -41,6 +41,8 @@
 /* VirtIO rpmsg device id */
 #define VIRTIO_ID_RPMSG_             7
 
+/* notifyid is a unique rproc-wide notify index for this vdev */
+#define VDEV_NOTIFYID				0
 /* Remote supports Name Service announcement */
 #define VIRTIO_RPMSG_F_NS           0
 
@@ -74,7 +76,7 @@ struct remote_resource_table __resource resources = {
 
 	/* Virtio device entry */
 	{
-	 RSC_VDEV, VIRTIO_ID_RPMSG_, 0, RPMSG_IPU_C0_FEATURES, 0, 0, 0,
+	 RSC_VDEV, VIRTIO_ID_RPMSG_, VDEV_NOTIFYID, RPMSG_IPU_C0_FEATURES, 0, 0, 0,
 	 NUM_VRINGS, {0, 0},
 	 },
 

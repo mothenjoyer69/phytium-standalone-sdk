@@ -58,6 +58,7 @@ static FGpioOpsPinConfig output_pin =
 static u32 output_pin_index = 0U;
 static u32 tick_delay = SYS_TICK_DELAY;
 static u32 tick_level = 0;
+static u32 tick_rate = 0;
 /***************** Macros (Inline Functions) Definitions *********************/
 
 /************************** Function Prototypes ******************************/
@@ -87,15 +88,17 @@ static void GpioAckPinIrq(s32 vector, void *param)
            FGPIO_OPS_PIN_ID(input_pin_index));
 }
 
-static void GpioTickIntrHandler(void)
+static void GpioTickIntrHandler(s32 vector, void *param)
 {
     tick_level = (tick_level == 0) ? 1 : 0;
     FGpioOpsSetPinVal(output_pin_index, tick_level);
 
     if (tick_delay == 0U) /* stop timer after a while */
     {
-        GenericTimerStop();
+        GenericTimerStop(GENERIC_TIMER_ID0);
     }
+
+    GenericTimerSetTimerValue(GENERIC_TIMER_ID0, GenericTimerFrequecy() / tick_rate);
 
     tick_delay--;
 }
@@ -106,7 +109,20 @@ static int GpioStartTick(u32 tick_rate)
     tick_level = 0;
 
     FGpioOpsSetupPin(output_pin_index, &output_pin);
-    GenericTimerSetupSystick(tick_rate, GpioTickIntrHandler, SYS_TICKINTR_PRIORITY);
+
+    /* stop timer */
+    GenericTimerStop(GENERIC_TIMER_ID0);
+    
+    /* setup and enable intrrupt */
+    InterruptSetPriority(GENERIC_TIMER_NS_IRQ_NUM, SYS_TICKINTR_PRIORITY);
+    InterruptInstall(GENERIC_TIMER_NS_IRQ_NUM, GpioTickIntrHandler, NULL, NULL);
+    InterruptUmask(GENERIC_TIMER_NS_IRQ_NUM);
+
+	GenericTimerSetTimerValue(GENERIC_TIMER_ID0, GenericTimerFrequecy() / tick_rate);
+
+	GenericTimerStart(GENERIC_TIMER_ID0);
+
+
     printf("start up, tick rate: %u, generic timer freq: %lu....\r\n",
            tick_rate,
            GenericTimerFrequecy());
@@ -200,7 +216,7 @@ static int GpioCmdEntry(int argc, char *argv[])
         pin_id = simple_strtoul(argv[4], NULL, 10);
         output_pin_index = FGPIO_OPS_PIN_INDEX(ctrl_id, port_id, pin_id);
 
-        u32 tick_rate = simple_strtoul(argv[5], NULL, 10);
+        tick_rate = simple_strtoul(argv[5], NULL, 10);
 
         ret = GpioStartTick(tick_rate);
     }

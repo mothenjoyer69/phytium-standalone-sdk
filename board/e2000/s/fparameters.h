@@ -34,6 +34,7 @@ extern "C"
 
 /************************** Constant Definitions *****************************/
 #define CORE0_AFF 0x200U
+#define FCORE_NUM 1
 
 #define FT_CPUS_NR 1U
 

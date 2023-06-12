@@ -1,21 +1,9 @@
 /*
- * @Copyright : (C) 2022 Phytium Information Technology, Inc. 
- * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
- * @FilePath: ipi_waking_up_demo.c
- * @Date: 2023-03-21 15:36:41
- * @LastEditTime: 2023-03-21 15:36:41
- * @Description:  This file is for waking up RPU to running ,used to synchronize APU and RPU demo
- * 
+ * Copyright (c) 2017, Xilinx Inc. and Contributors. All rights reserved.
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ */
+/*
  * @Modify History: 
  *  Ver   Who       Date        Changes
  * ----- ------     --------    --------------------------------------

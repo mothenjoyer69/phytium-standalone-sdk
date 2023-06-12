@@ -130,7 +130,7 @@ ifdef CONFIG_USE_NEW_LIBC
 		LIBPATH := $(CROSS_PATH)/newlib/arm-none-eabi/newlib
 		INC_DIR	:= $(INC_DIR)  $(CROSS_PATH)/newlib/newlib/libc/include
 		LIB_OBJ_FILES += $(CROSS_PATH)/newlib/arm-none-eabi/newlib/libc.a  \
-					 $(CROSS_PATH)/newlib/arm-none-eabi/newlib/libm.a  \
+					$(CROSS_PATH)/newlib/arm-none-eabi/newlib/libm.a  \
 					 $(CROSS_PATH)/lib/gcc/arm-none-eabi/$(CC_VERSION)/libgcc.a	
 	endif
 
@@ -170,7 +170,6 @@ $(APP): .path_info $(OBJ_FILES) .linkscript
 	@echo "  LINK    $@.elf"
 	@echo "  DUMP    $@.map"
 	@$(CC) $(TARGET_ARCH) $(LDFLAGS) -T $(PROJ_LD) --output $@.elf -Wl,-Map=$@.map $(OBJ_FILES) -lm
-
 ifdef CONFIG_OUTPUT_BINARY
 	@echo "  COPY    $@.bin"
 	@$(OC) -O binary $@.elf $@.bin 

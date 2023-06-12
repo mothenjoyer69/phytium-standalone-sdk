@@ -37,6 +37,7 @@ extern "C"
 #define CORE1_AFF 0x100U
 #define CORE2_AFF 0x200U
 #define CORE3_AFF 0x201U
+#define FCORE_NUM 4
 
 #define FT_CPUS_NR 4U
 /*****************************************************************************/

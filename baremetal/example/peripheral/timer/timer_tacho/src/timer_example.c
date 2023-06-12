@@ -44,7 +44,7 @@ u64 CntTick = 0;
 static FTimerTachoCtrl timer;
 static TimerTestConfigs timercfg;
 
-volatile int timerflag = 1;
+volatile int timerflag;
 
 /************************** Function Prototypes ******************************/
 static void CycCmpIntrHandler(void *param)
@@ -57,9 +57,11 @@ static void CycCmpIntrHandler(void *param)
 static void OnceCmpIntrHandler(void *param)
 {
     FTimerTachoCtrl *instance_p = (FTimerTachoCtrl *)param;
-    printf("The once cmp intr, timer id: %d\r\n", instance_p->config.id);
-    timerflag = 0;
+
     FTimerSetInterruptMask(instance_p, FTIMER_EVENT_ONCE_CMP, FALSE);
+    FTimerStop(instance_p);
+    printf("The once cmp intr, timer id: %d\r\n", instance_p->config.id);
+    timerflag = 1;
 }
 
 /*此中断已经在驱动层进行了屏蔽，由于我们设置的cmp值已经是翻转值，所以等同于中断计数中断，此处可作为用法的拓展*/
@@ -136,7 +138,7 @@ static FError FTimerCfgInit(const TimerTestConfigs *timercfg_p)
 
     if (timercfg_p->restartmode)
     {
-        pconfig->timer_mode = FTIMER_RESTART;
+        pconfig->timer_mode = FTIMER_RESTART; 
     }
     else
     {
@@ -268,12 +270,8 @@ FError FTimerStartTest(u64 times, boolean forceLoad)
         for (size_t i = 0; i < 5; i++)
         {
             /* code */
-            printf("The cur 32cnt: 0x%x", FTimerGetCurCnt32(&timer));
+            printf("The cur 32cnt: 0x%x\n", FTimerGetCurCnt32(&timer));
             fsleep_millisec(500);
-            if (timerflag == 5)
-            {
-                break;
-            }
         }
     }
     else
@@ -281,12 +279,8 @@ FError FTimerStartTest(u64 times, boolean forceLoad)
         for (size_t i = 0; i < 5; i++)
         {
             /* code */
-            printf("The cur 64cnt: 0x%x", FTimerGetCurCnt64(&timer));
+            printf("The cur 64cnt: 0x%x\n", FTimerGetCurCnt64(&timer));
             fsleep_millisec(500);
-            if (timerflag == 5)
-            {
-                break;
-            }
         }
     }
 

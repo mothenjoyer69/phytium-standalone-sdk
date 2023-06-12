@@ -20,7 +20,6 @@ USER_BOOT_IMAGE      ?= baremetal
 
 # 配置例程中需要的配置
 USR_CONFIGS :=  USE_LETTER_SHELL=y \
-				USE_SYS_TICK=y \
 				USE_LWIP=y \
 				LWIP_FGMAC=y \
 				USE_LWIP_APP_PING=y

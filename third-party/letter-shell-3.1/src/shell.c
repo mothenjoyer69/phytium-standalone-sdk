@@ -1720,6 +1720,7 @@ help, shellHelp, show command info\r\nhelp [cmd]);
  * @param shell shell对象
  * @param data 输入数据
  */
+
 void shellHandler(Shell *shell, char data)
 {
     SHELL_ASSERT(data, return);

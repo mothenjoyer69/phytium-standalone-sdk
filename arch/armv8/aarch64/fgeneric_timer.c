@@ -21,145 +21,186 @@
  * ----- ------     --------    --------------------------------------
  *  1.0  huanghe	2021/11/13		initialization
  *  1.1  zhugengyu 2022/6/3     add tick api
+ *  1.2  wangxiaodong 2023/05/29  modify api
  */
 
 #include "fparameters.h"
 #include "fgeneric_timer.h"
 #include "faarch64.h"
 #include "sdkconfig.h"
+#include "fassert.h"
+#include "fkernel.h"
 
-#ifndef SDK_CONFIG_H__
-    #warning "Please include sdkconfig.h"
-#endif
+#define CTL_ENABLE_MASK BIT(0)
+#define CTL_INTERRUPT_MASK BIT(1)
 
-#ifdef CONFIG_USE_SYS_TICK
-    #include "fassert.h"
-    #include "finterrupt.h"
-
-    static volatile u64 genericTick;
-    static GenericTimerTickHandler usr_tick_handler = NULL;
-#endif
-
-void GenericTimerStart(void)
+/**
+ * @name: GenericTimerSetTimerCompareValue
+ * @msg:  Set generic timer CompareValue
+ * @param {u32} id, id of generic timer, non-secoure physical timer or virtual timer
+ * @param {u64} timeout, timeout value
+ * @return {void}
+ */
+void GenericTimerSetTimerCompareValue(u32 id, u64 timeout)
 {
-    u64 ctrl = AARCH64_READ_SYSREG(cntp_ctl_el0);
+    FASSERT_MSG((id == GENERIC_TIMER_ID0) || (id == GENERIC_TIMER_ID1), "Please use correct int id");
 
-    if (!(ctrl & (1 << 0)))
+    if(id == GENERIC_TIMER_ID0)
     {
-        ctrl |= (1 << 0);
-        AARCH64_WRITE_SYSREG(cntp_ctl_el0, ctrl);
-        DSB();
-        ISB();
+        AARCH64_WRITE_SYSREG(cntp_cval_el0, timeout);
+    }
+    else
+    {
+        AARCH64_WRITE_SYSREG(cntv_cval_el0, timeout);
     }
 }
 
-void GenericTimerStop(void)
+/**
+ * @name: GenericTimerSetTimerValue
+ * @msg:  Set generic timer TimerValue
+ * @param {u32} id, id of generic timer, non-secoure physical timer or virtual timer
+ * @param {u64} timeout, timeout value
+ * @return {void}
+ */
+void GenericTimerSetTimerValue(u32 id, u32 timeout)
 {
-    u64 ctrl = AARCH64_READ_SYSREG(cntp_ctl_el0);
-    if ((ctrl & (1 << 0)))
+    FASSERT_MSG((id == GENERIC_TIMER_ID0) || (id == GENERIC_TIMER_ID1), "Please use correct int id");
+
+    if(id == GENERIC_TIMER_ID0)
     {
-        ctrl &= ~(1 << 0);
-        AARCH64_WRITE_SYSREG(cntp_ctl_el0, ctrl);
-        DSB();
-        ISB();
+        AARCH64_WRITE_SYSREG(cntp_tval_el0, timeout);
+    }
+    else
+    {
+        AARCH64_WRITE_SYSREG(cntv_tval_el0, timeout);
     }
 }
 
-void GenericTimerInterruptEnable(void)
+/**
+ * @name: GenericTimerInterruptEnable
+ * @msg:  Unmask generic timer interrupt
+ * @param {u32} id, id of generic timer, non-secoure physical timer or virtual timer
+ * @return {void}
+ */
+void GenericTimerInterruptEnable(u32 id)
 {
-    u64 ctrl = AARCH64_READ_SYSREG(cntp_ctl_el0);
-
-    if (ctrl & (1 << 1))
+    FASSERT_MSG((id == GENERIC_TIMER_ID0) || (id == GENERIC_TIMER_ID1), "Please use correct int id");
+    u64 ctrl = 0;
+    if(id == GENERIC_TIMER_ID0)
     {
-        ctrl &= ~(1 << 1);
-        AARCH64_WRITE_SYSREG(cntp_ctl_el0, ctrl);
-        DSB();
-        ISB();
+        ctrl = AARCH64_READ_SYSREG(cntp_ctl_el0);
+        ctrl &= (~CTL_INTERRUPT_MASK);
+	    AARCH64_WRITE_SYSREG(cntp_ctl_el0, ctrl);
+    }
+    else
+    {
+        ctrl = AARCH64_READ_SYSREG(cntv_ctl_el0);
+         ctrl &= (~CTL_INTERRUPT_MASK);
+        AARCH64_WRITE_SYSREG(cntv_ctl_el0, ctrl);
     }
 }
 
-void GenericTimerInterruptDisable(void)
+/**
+ * @name: GenericTimerInterruptDisable
+ * @msg:  Mask generic timer interrupt
+ * @param {u32} id, id of generic timer, non-secoure physical timer or virtual timer
+ * @return {void}
+ */
+void GenericTimerInterruptDisable(u32 id)
 {
-    u64 ctrl = AARCH64_READ_SYSREG(cntp_ctl_el0);
-    if (!(ctrl & (1 << 1)))
+    FASSERT_MSG((id == GENERIC_TIMER_ID0) || (id == GENERIC_TIMER_ID1), "Please use correct int id");
+    u64 ctrl = 0;
+    if(id == GENERIC_TIMER_ID0)
     {
-        ctrl |= (1 << 1);
-        AARCH64_WRITE_SYSREG(cntp_ctl_el0, ctrl);
-        DSB();
-        ISB();
+        ctrl = AARCH64_READ_SYSREG(cntp_ctl_el0);
+        ctrl |= CTL_INTERRUPT_MASK;
+	    AARCH64_WRITE_SYSREG(cntp_ctl_el0, ctrl);
+    }
+    else
+    {
+        ctrl = AARCH64_READ_SYSREG(cntv_ctl_el0);
+        ctrl |= CTL_INTERRUPT_MASK;
+        AARCH64_WRITE_SYSREG(cntv_ctl_el0, ctrl);
+    }
+       
+}
+
+/**
+ * @name: GenericTimerStart
+ * @msg:  Enable generic timer
+ * @param {u32} id, id of generic timer, non-secoure physical timer or virtual timer
+ * @return {void}
+ */
+void GenericTimerStart(u32 id)
+{
+    FASSERT_MSG((id == GENERIC_TIMER_ID0) || (id == GENERIC_TIMER_ID1), "Please use correct int id");
+    u64 ctrl = 0;
+    if(id == GENERIC_TIMER_ID0)
+    {
+        ctrl = AARCH64_READ_SYSREG(cntp_ctl_el0);
+        ctrl |= CTL_ENABLE_MASK;
+	    AARCH64_WRITE_SYSREG(cntp_ctl_el0, ctrl);
+    }
+    else
+    {
+        ctrl = AARCH64_READ_SYSREG(cntv_ctl_el0);
+        ctrl |= CTL_ENABLE_MASK;
+        AARCH64_WRITE_SYSREG(cntv_ctl_el0, ctrl);
     }
 }
 
+/**
+ * @name: GenericTimerStop
+ * @msg:  Disable generic timer
+ * @param {u32} id, id of generic timer, non-secoure physical timer or virtual timer
+ * @return {void}
+ */
+void GenericTimerStop(u32 id)
+{
+    FASSERT_MSG((id == GENERIC_TIMER_ID0) || (id == GENERIC_TIMER_ID1), "Please use correct timer id");
+    u64 ctrl = 0;
+    if (id == GENERIC_TIMER_ID0)
+    {
+        ctrl = AARCH64_READ_SYSREG(cntp_ctl_el0);
+        ctrl &= (~CTL_ENABLE_MASK);
+        AARCH64_WRITE_SYSREG(cntp_ctl_el0, ctrl);
+    }
+    else
+    {
+        ctrl = AARCH64_READ_SYSREG(cntv_ctl_el0);
+        ctrl &= (~CTL_ENABLE_MASK);
+        AARCH64_WRITE_SYSREG(cntv_ctl_el0, ctrl);
+    }
+}
+
+/**
+ * @name: GenericTimerFrequecy
+ * @msg:  Get generic timer frequency of the system counter
+ * @param {null} 
+ * @return {u64} frequency of the system counter
+ */
 u64 GenericTimerFrequecy(void)
 {
     u64 rate = AARCH64_READ_SYSREG(cntfrq_el0);
-    return (rate != 0) ? rate : 1000000;
+    return rate;
 }
 
-u64 GenericTimerRead(void)
+/**
+ * @name: GenericTimerRead
+ * @msg:  Get generic timer physical count value
+ * @param {u32} id, id of generic timer, non-secoure physical timer or virtual timer
+ * @return {u64} physical count value
+ */
+u64 GenericTimerRead(u32 id)
 {
-    return AARCH64_READ_SYSREG(cntpct_el0);
-}
+    FASSERT_MSG((id == GENERIC_TIMER_ID0) || (id == GENERIC_TIMER_ID1), "Please use correct int id");
 
-void GenericTimerCompare(u64 interval)
-{
-    AARCH64_WRITE_SYSREG(cntp_tval_el0, interval);
-    DSB();
-    ISB();
-}
-
-#ifdef CONFIG_USE_SYS_TICK
-static void GenericTimerClearTickIntr(u64 tickRateHz)
-{
-    GenericTimerCompare(GenericTimerFrequecy() / tickRateHz);
-}
-
-static void GenericTimerTickIntrHandler(s32 vector, void *param)
-{
-    u64 tickRateHz = (u64)param;
-    (void)vector;
-    genericTick++;                         /* tick */
-    GenericTimerClearTickIntr(tickRateHz); /* clear tick intrrupt */
-
-    if (usr_tick_handler) /* execute user handler */
+    if(id == GENERIC_TIMER_ID0)
     {
-        usr_tick_handler();
+	    return AARCH64_READ_SYSREG(cntpct_el0);
     }
-}
-#endif
-
-void GenericTimerSetupSystick(u64 tickRateHz, GenericTimerTickHandler tickHandler, u32 intrPrority)
-{
-#ifdef CONFIG_USE_SYS_TICK
-    u32 cntFrq;
-
-    /* disable timer and get system frequency */
-    GenericTimerStop();
-    cntFrq = GenericTimerFrequecy();
-
-    /* set tick rate */
-    GenericTimerCompare(cntFrq / tickRateHz);
-    GenericTimerInterruptEnable();
-
-    /* set generic timer intrrupt */
-    InterruptSetPriority(GENERIC_TIMER_NS_IRQ_NUM, intrPrority);
-
-    /* install tick handler */
-    usr_tick_handler = tickHandler;
-    InterruptInstall(GENERIC_TIMER_NS_IRQ_NUM, GenericTimerTickIntrHandler,
-                     (void *)tickRateHz, "GenericTimerTick");
-
-    /* enable intrrupt */
-    InterruptUmask(GENERIC_TIMER_NS_IRQ_NUM);
-    GenericTimerStart();
-#endif
-}
-
-u64 GenericGetTick(void)
-{
-#ifdef CONFIG_USE_SYS_TICK
-    return genericTick;
-#else
-    return 0xffULL;
-#endif
+    else
+    {
+        return AARCH64_READ_SYSREG(cntvct_el0);
+    }
 }

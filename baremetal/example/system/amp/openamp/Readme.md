@@ -9,12 +9,48 @@
 
 1. 提供生命周期管理
 2. 兼容裸跑、RTOS等不同的软件环境
-3. 兼容linux系统中的 remoteproc, rpmsg and VirtIO 模块
+3. 当前此目录不兼容linux系统中的 remoteproc, rpmsg and VirtIO 模块，兼容版本已经移动至openamp_old目录中
+
+- OpenAMP组件
+
+1. RPMsg (Remote Processor Messaging)
+2. VirtIO (Virtualization Module)
+3. remoteproc
 
 - 本例程基于开源openamp项目
   [OpenAMP](https://github.com/OpenAMP/open-amp.git)
-- 本例程主要提供了D2000/FT2004/E2000 裸机与裸机之间的测试例程 ，D2000裸机/E2000 与  linux kernel 的例程
-- 本例程中core0 目录下的程序为从核程序、core1目录下为主核程序。从核程序功能为创建一个回环的endpoint；主核功能为定时对外发送固定信息，从核接收到数据之后，返回相同的值，主核程序会对返回的值进行检查，最终输出回环的结果
+
+1.例程结构介绍：
+
+- 本例程主要提供了D2000/FT2004/E2000 裸机与裸机之间的测试例程。
+- 角色介绍：管理核作为交互管理的核心，主要进行任务分配，也承担一部分的任务反馈功能，性能核作为任务的运算执行核心，主要承担接受管理核的指令和任务运算的工作。
+- 本例程中core0 目录下的程序为管理核程序、core1目录下为性能核程序。管理核程序功能为初始化创建platform和rpmsg_device（主VIRTIO_DEV_MASTER），创建成功后，创建管理endpoint节点与性能核构建通信机制。性能核功能为初始化创建platform和与管理核绑定的rpmsg_device（从VIRTIO_DEV_SLAVE），创建成功后，创建监听endpoint节点接收管理核的命令来运行相关的例程。
+- 创建流程以及参考文档
+
+remoteproc-design:
+   [remoteproc-design](../../../../../third-party/openamp/docs/remoteproc-design.md)
+
+rpmsg-design:
+   [rpmsg-design](../../../../../third-party/openamp/docs/rpmsg-design.md)
+
+OpenAMP回调与中断通知机制:
+   ![OpenAMP回调与中断通知机制](../openamp/fig/OpenAMP回调与中断通知机制.svg)
+
+openamp初始化运行图：
+   ![openamp运行图](../openamp/fig/openamp运行图.svg)
+
+
+2.demo介绍：
+
+- demo1：管理核rpmsg-echo.c与性能核rpmsg-ping.c
+
+- demo2：管理核rpmsg-sample-echo.c与性能核rpmsg-sample-ping.c
+
+- demo3：管理核matrix_multiplyd.c与性能核matrix_multiply.c
+
+- demo4：管理核rpmsg-nocopy-echo.c与性能核rpmsg-nocopy-ping.c
+
+具体功能可以阅读 管理核core0对应.c文件的头描述 Description 
 
 ## 2. 如何使用例程
 
@@ -24,7 +60,7 @@
 
 > `<font size="1">`哪些硬件平台是支持的，需要哪些外设，例程与开发板哪些IO口相关等（建议附录开发板照片，展示哪些IO口被引出）`</font><br />`
 
-1. 准备一块ft2000/4 或者d2000/E2000 开发板
+1. 准备一块ft2000/4 或者d2000/E2000D、Q 开发板(E2000S为单核不支持)
 2. 将串口连接好电脑，波特率设为 115200-8-1-N
 
 ### 2.2 SDK配置方法
@@ -56,6 +92,7 @@
 
   - 在 /baremetal/example/system/amp/openamp  下
   - make + 以上指令
+  - 以E2000Q为例：``` make menuconfig_core0 ```
 
 ### 2.3 构建和下载
 
@@ -67,11 +104,13 @@
 
 #### core0 构建配置
 
-![1677487287860](image/Readme/1677487287860.png)
+![1677487287860](./fig/1677487287860.png)
 
 #### core1 构建配置
 
-![1677487330884](image/Readme/1677487330884.png)
+- 以E2000Q为例：``` make menuconfig_core1 ```
+
+![1677487330884](./fig/1677487330884.png)
 
 - Remoteproc use ipi       : 使用ipi 中断模式进行提醒
 - Openamp resource address : OpenAMP 中共享资源表中地址
@@ -88,15 +127,15 @@
 
 > `<font size="1">`描述输入输出情况，列出存在哪些输入，对应的输出是什么（建议附录相关现象图片）`</font><br />`
 
-#### aarch32 裸跑程序测试 （裸机间）
+#### aarch64 裸跑程序测试 （裸机间）
 
 1. 在编译环境下，切换至 phytium-standalone-sdk/baremetal/example/system/amp/openamp 目录
-   1.1 输入 'make config_amp_d2000_aarch32' 加载默认配置信息
+   1.1 输入 'make config_amp_e2000d_aarch32' 加载默认配置信息
    1.2 输入 'make all' 编译core0 / core1 代码，并且生成对应的elf 文件
    1.3 先将 ./core0/makefile 与 ./core1/makefile 中 的 USR_BOOT_DIR 修改为您的tftp 所覆盖的目录
    1.4 输入 'make boot' 将生成的elf 拷贝至 tftp 的目录下
-2. 使用串口连接D2000 开发板 ，并且打开串口终端工具
-   2.1 复位开发板之后，将D2000 开发板的网络与tftp 服务器在同一局域网中
+2. 使用串口连接E2000开发板 ，并且打开串口终端工具
+   2.1 复位开发板之后，将E2000开发板的网络与tftp 服务器在同一局域网中
    2.2  在中断工具下输入以下命令
 
 ```
@@ -110,25 +149,49 @@
 
 2.3 会显示如下内容
 
-![](./fig/d2000_aarch32_openamp_startup.png)
+![](./fig/e2000_aarch64_openamp_startup.png)
 
-2.4 输入 'loadelf -p f1000000' 加载从核程序
-2.5 输入 'rpmsg_echo' 运行openamp 测试程序
-2.6 结果显示为
+2.4 输入 'openamp' 运行openamp 命令程序示例,结果显示为:
 
-![1677585960509](image/Readme/1677585960509.png)
+- 其中 "openamp auto [num]" 表示命令的完整格式
+
+![1677585960509](./fig/1677585960509.png)
+
+2.5 输入 'openamp auto 1' 运行demo1程序示例
+
+![20230512192325](./fig/20230512192325.png)
 
 - 其中 "Test Results:Error count =" 表示通信过程中出现错误的次数
 
-#### aarch64 裸跑程序测试 （裸机间）
+2.6 输入 'openamp auto 2' 运行demo2程序示例
+
+![20230512192902](./fig/20230512192902.png)
+
+- 其中 "Test Results:Error count =" 表示通信过程中出现错误的次数
+
+2.7 输入 'openamp auto 3' 运行demo3程序示例
+
+![20230512193203](./fig/20230512193203.png)
+
+- 其中 "Test Results:Error count =" 表示通信过程中出现错误的次数
+
+2.8 输入 'openamp auto 4' 运行demo4程序示例
+
+![20230512193411](./fig/20230512193411.png)
+
+- 其中 "Test Results:Error count =" 表示通信过程中出现错误的次数
+
+
+
+#### aarch32 裸跑程序测试 （裸机间）
 
 1. 在编译环境下，切换至 phytium-standalone-sdk/baremetal/example/system/amp/openamp 目录
-   1.1 输入 'make config_amp_d2000_aarch64' 加载默认配置信息
+   1.1 输入 'make config_amp_e2000d_aarch64' 加载默认配置信息
    1.2 输入 'make all' 编译core0 / core1 代码，并且生成对应的elf 文件
    1.3 先将 ./core0/makefile 与 ./core1/makefile 中 的 USR_BOOT_DIR 修改为您的tftp 所覆盖的目录
    1.4 输入 'make boot' 将生成的elf 拷贝至 tftp 的目录下
-2. 使用串口连接D2000 开发板 ，并且打开串口终端工具
-   2.1 复位开发板之后，将D2000 开发板的网络与tftp 服务器在同一局域网中
+2. 使用串口连接E2000开发板 ，并且打开串口终端工具
+   2.1 复位开发板之后，将E2000开发板的网络与tftp 服务器在同一局域网中
    2.2  在中断工具下输入以下命令
 
 ```
@@ -142,40 +205,33 @@
 
 2.3 会显示如下内容
 
-![](./fig/d2000_aarch64_openamp_startup.png)
+![](./fig/e2000_aarch32_openamp_startup.png)
 
-2.4 输入 'loadelf -p f1000000' 加载从核程序
-2.5 输入 'rpmsg_echo' 运行openamp 测试程序
-2.6 结果显示为
+2.5 输入 'openamp' 运行openamp 命令程序示例
 
-![](./fig/d2000_aarch64_openamp_reault.png)
+2.6 输入 'openamp auto 1' 运行demo1程序示例
+
+![20230512195526](./fig/20230512195526.png)
 
 - 其中 "Test Results:Error count =" 表示通信过程中出现错误的次数
 
-#### aarch32 裸机程序测试 （与linux）
+2.7 输入 'openamp auto 2' 运行demo2程序示例
 
-1. 进入amp/openamp 目录
-2. 进入core0 下 ，输入 make load_d2000_aarch32 ,加载预先配置信息
-3. 输入make menuconfig  ,在 Project Configuration → AMP Config 下 取消 use baremetal code for testing
-   ![1677487365156](image/Readme/1677487365156.png)
-4. 在 Third-Party Configuration → Use Asymmetric Multi-processing → OpenAmp 下，选择 Skip local rvdev->shbuf_io ,并选择Use the Vring definition in the master
-5. 在Building Option->Interrupt role select 中选择use slave role
+![20230512200435](./fig/20230512200435.png)
 
-   ![1677486875935](image/Readme/1677486875935.png)
-6. 进入core0 目录下输入 "make clean"  "make" ,生成elf 文件之后，将其拷贝至linux 指定目录下
-   ![img](./fig/d2000_linux_reasult.png)
+- 其中 "Test Results:Error count =" 表示通信过程中出现错误的次数
 
-#### aarch64 裸机程序测试 （与linux）
+2.8 输入 'openamp auto 3' 运行demo3程序示例
 
-1. 进入amp/openamp 目录
-2. 进入core0 下 ，输入 make load_d2000_aarch64 ,加载预先配置信息
-3. 输入make menuconfig  ,在 Project Configuration → AMP Config 下 取消 use baremetal code for testing
-   ![1677487365156](image/Readme/1677487365156.png)
-4. 输入make menuconfig  ,在 Project Configuration → AMP Config 下 取消 use baremetal code for testing在 Third-Party Configuration → Use Asymmetric Multi-processing → OpenAmp 下，选择 Skip local rvdev->shbuf_io ,并选择Use the Vring definition in the master
-5. 在Building Option->Interrupt role select 中选择use slave role
-   ![1677486875935](https://file+.vscode-resource.vscode-cdn.net/d%3A/phytium/project/openamp/OpenAMP%E7%AC%AC%E4%B8%89%E6%9C%9F/phytium-standalone-sdk/baremetal/example/system/amp/openamp/image/Readme/1677486875935.png)
-6. 进入core0 目录下输入 "make clean"  "make" ,生成elf 文件之后，将其拷贝至linux 指定目录下
-   ![img](./fig/d2000_linux_reasult.png)
+![20230512200527](./fig/20230512200527.png)
+
+- 其中 "Test Results:Error count =" 表示通信过程中出现错误的次数
+
+2.9 输入 'openamp auto 4' 运行demo4程序示例
+
+![20230512200621](./fig/20230512200621.png)
+
+- 其中 "Test Results:Error count =" 表示通信过程中出现错误的次数
 
 ## 3. 如何解决问题 (Q&A)
 
@@ -185,5 +241,5 @@
 
 > `<font size="1">`记录例程的重大修改记录，标明修改发生的版本号 `</font><br />`
 
-- 2021-03-09 ：v0.1.0 初始化项目
-- 2023-02-27 :  v0.2.0 适配E2000 芯片以及增加相关调试内容
+- 2023-05-12 ：v0.1.0 初始化项目
+- 2023-05-31 : v0.1.1 增加自动加载从核elf并启动的功能

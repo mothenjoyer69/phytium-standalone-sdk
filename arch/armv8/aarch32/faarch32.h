@@ -56,81 +56,22 @@ extern "C"
     })
 
 /* C语言实现MRRC指令 */
-#define __MRRC(coproc, opcode_1, dst_1, dst_2, CRm) (                                              \
+#define __MRRC(coproc, opcode_1, dst, CRm) (                                              \
 {                                                                                              \
     __asm__ __volatile__(                                                                      \
             "MRRC " __STRINGIFY(p##coproc) ", " __STRINGIFY(opcode_1) ", "                         \
-            "%0,%1," __STRINGIFY(c##CRm) \
-            : "=r"(dst_1), "=r"(dst_2));                                                           \
+            "%Q0,%R0," __STRINGIFY(c##CRm) \
+            : "=r"(dst));                                                           \
 })
 
-/**
- * @name: aarch32_cntp_ctl_get
- * @msg:  Read the register that holds the timer value for the EL1 physical timer.
- * @return {__STATIC_INLINEu32}: TimerValue, bits [31:0] The TimerValue view of the EL1 physical timer.
- */
-__attribute__((always_inline)) __STATIC_INLINE u32 aarch32_cntp_ctl_get(void)
-{
-    /* MRC p15(coproc) 0(opcode1) CR14(n) CR2(m)  1(opcode2) */
-    return __MRC(15, 0, 14, 2, 1);
-}
-
-/**
- * @name: aarch32_cntp_tlb_get
- * @msg:
- * @return {*}
- * @param {__STATIC_INLINE u32} aarch32_cntp_ctl_get
- */
-__attribute__((always_inline)) __STATIC_INLINE u32 aarch32_cntp_tlb_get(void)
-{
-    return __MRC(15, 0, 0, 2, 0);
-}
-
-/**
- * @name: aarch32_cntp_ctl_set
- * @msg:  Read the register that holds the timer value for the EL1 physical timer.
- * @return {__STATIC_INLINEu32}: TimerValue, bits [31:0] The TimerValue view of the EL1 physical timer.
- */
-__attribute__((always_inline)) __STATIC_INLINE void aarch32_cntp_ctl_set(u32 regVal)
-{
-    /* MRC p15(coproc) regVal 0(opcode1) CR14(n) CR2(m)  1(opcode2) */
-    __MCR(15, 0, regVal, 14, 2, 1);
-}
-
-/**
- * @name: arm_aarch32_cntfrq_get
- * @msg:  This register is provided so that software can discover the frequency of the system counter.
- * @return {__STATIC_INLINEu32}:  frequency of the system counter
- */
-__attribute__((always_inline)) __STATIC_INLINE u32 aarch32_cntfrq_get(void)
-{
-    return __MRC(15, 0, 14, 0, 0);
-}
-
-/**
- * @name: aarch32_cntpct_get
- * @msg: get the 64-bit physical count value
- * @return {*}
- * @param {__STATIC_INLINE u64} aarch32_cntpct_get
- */
-__attribute__((always_inline)) __STATIC_INLINE u64 aarch32_cntpct_get()
-{
-    u64 cnt = 0;
-    u32 cnt_low = 0, cnt_high = 0;
-    __MRRC(15, 0, cnt_low, cnt_high, 14);
-    cnt = (u64)cnt_high << 32 | cnt_low;
-    return cnt;
-}
-
-/**
- * @name: aarch32_cntp_tval_set
- * @msg:  write the register that control register for the EL1 physical timer.
- * @in param {u32}: TimerValue, bits [31:0] The TimerValue view of the EL1 physical timer.
- */
-__attribute__((always_inline)) __STATIC_INLINE void aarch32_cntp_tval_set(u32 RegValue)
-{
-    __MCR(15, 0, RegValue, 14, 2, 0);
-}
+/* C语言实现MCRR指令 */
+#define __MCRR(coproc, opcode_1, src, CRm) (                                              \
+{                                                                                              \
+    __asm__ __volatile__(                                                                      \
+            "MCRR " __STRINGIFY(p##coproc) ", " __STRINGIFY(opcode_1) ", "                         \
+            "%Q0, %R0," __STRINGIFY(c##CRm) \
+            : : "r"(src));                                                           \
+})
 
 /**
  * @name: aarch32_sctrl_get
@@ -254,147 +195,232 @@ __attribute__((always_inline)) __STATIC_INLINE u32 sys_icc_rpr_get(void)
 }
 
 /*   Generic Timer registers  */
+
 /**
-     * @name: arm_aarch32_cntfrq_get
+ * @name: aarch32_cntp_tlb_get
+ * @msg:
+ * @return {*}
+ * @param {__STATIC_INLINE u32} aarch32_cntp_tlb_get
+ */
+__attribute__((always_inline)) __STATIC_INLINE u32 aarch32_cntp_tlb_get(void)
+{
+    return __MRC(15, 0, 0, 2, 0);
+}
+
+/**
+ * @name: aarch32_cntpct_get
+ * @msg: get the 64-bit physical count value
+ * @return {*}
+ * @param {__STATIC_INLINE u64} aarch32_cntpct_get
+ */
+__attribute__((always_inline)) __STATIC_INLINE u64 aarch32_cntpct_get()
+{
+    u64 cnt = 0;
+    __MRRC(15, 0, cnt, 14);
+    return cnt;
+}
+
+/**
+     * @name: aarch32_cntfrq_get
      * @msg:  This register is provided so that software can discover the frequency of the system counter.
      * @return {__STATIC_INLINEu32}:  frequency of the system counter
      */
-__attribute__((always_inline)) __STATIC_INLINE u32 arm_aarch32_cntfrq_get(void)
+__attribute__((always_inline)) __STATIC_INLINE u32 aarch32_cntfrq_get(void)
 {
     return __MRC(15, 0, 14, 0, 0);
 }
 
-/* arm_aarch32_cnttimer_set */
-__attribute__((always_inline)) __STATIC_INLINE void arm_aarch32_cnttimer_set(u32 RegValue)
+/* aarch32_cnttimer_set */
+__attribute__((always_inline)) __STATIC_INLINE void aarch32_cnttimer_set(u32 reg_val)
 {
-    __MCR(15, 0, RegValue, 14, 2, 2);
+    __MCR(15, 0, reg_val, 14, 2, 2);
 }
 
 /**
-     * @name: arm_aarch32_cnthv_tval_get
+     * @name: aarch32_cnthv_tval_get
      * @msg:  Provides AArch32 access to the timer value for the EL2 virtual timer.
      * @return {__STATIC_INLINEu32}: EL2 virtual timer Cnt.
      */
-__attribute__((always_inline)) __STATIC_INLINE u32 arm_aarch32_cnthv_tval_get(void)
+__attribute__((always_inline)) __STATIC_INLINE u32 aarch32_cnthv_tval_get(void)
 {
     return __MRC(15, 0, 14, 3, 0);
 }
 
 /**
-     * @name: arm_aarch32_cnthv_ctl_set
+     * @name: aarch32_cnthv_ctl_set
      * @msg:  Provides AArch32 access to the control register for the EL2 virtual timer.
-     * @in param {u32}: RegValue;ENABLE: bit [0] 0 Timer disabled,1 Timer enabled.
+     * @in param {u32}: reg_val;ENABLE: bit [0] 0 Timer disabled,1 Timer enabled.
      *                  IMASK,bit [1]: 0 Timer interrupt is not masked by the IMASK bit.   1 Timer interrupt is masked by the IMASK bit.
      *                  ISTATUS, bit [2]:  0 Timer condition is not met. 1 Timer condition is met. rea-only
      */
-__attribute__((always_inline)) __STATIC_INLINE void arm_aarch32_cnthv_ctl_set(u32 RegValue)
+__attribute__((always_inline)) __STATIC_INLINE void aarch32_cnthv_ctl_set(u32 reg_val)
 {
-    __MCR(15, 0, RegValue, 14, 3, 1);
+    __MCR(15, 0, reg_val, 14, 3, 1);
 }
 
 /**
-     * @name: arm_aarch32_cnthv_ctl_get
+     * @name: aarch32_cnthv_ctl_get
      * @msg:  Provides AArch32 access to the control register for the EL2 virtual timer.
-     * @return {__STATIC_INLINEu32}: RegValue;ENABLE: bit [0] 0 Timer disabled,1 Timer enabled.
+     * @return {__STATIC_INLINEu32}: reg_val;ENABLE: bit [0] 0 Timer disabled,1 Timer enabled.
      *                  IMASK,bit [1]: 0 Timer interrupt is not masked by the IMASK bit.   1 Timer interrupt is masked by the IMASK bit.
      *                  ISTATUS, bit [2]:  0 Timer condition is not met. 1 Timer condition is met. read-only
      */
-__attribute__((always_inline)) __STATIC_INLINE u32 arm_aarch32_cnthv_ctl_get(void)
+__attribute__((always_inline)) __STATIC_INLINE u32 aarch32_cnthv_ctl_get(void)
 {
     return __MRC(15, 0, 14, 3, 1);
 }
 
 /**
-     * @name: arm_aarch32_cnthv_tval_set
+     * @name: aarch32_cnthv_tval_set
      * @msg:  Provides AArch32 access to the timer value for the EL2 virtual timer.
      * @in param {u32}: TimerValue, bits [31:0] The TimerValue view of the EL2 virtual timer.
      */
-__attribute__((always_inline)) __STATIC_INLINE void arm_aarch32_cnthv_tval_set(u32 RegValue)
+__attribute__((always_inline)) __STATIC_INLINE void aarch32_cnthv_tval_set(u32 reg_val)
 {
-    __MCR(15, 0, RegValue, 14, 3, 0);
+    __MCR(15, 0, reg_val, 14, 3, 0);
 }
 
-/**
-     * @name: arm_aarch32_cntvct_get
-     * @msg:  Read the register that holds the 64-bit virtual count value. The virtual count value is equal to the physical count value visible in CNTPCT minus the virtual offset visible in CNTVOFF.
-     * @return {__STATIC_INLINEu64}Bits [63:0] Virtual count value.
-     */
-__attribute__((always_inline)) __STATIC_INLINE u64 arm_aarch32_cntvct_get(void)
-{
-    /* "r0" --- low,
-        "r1" --- hi
-      */
-    u32 low;
-    u32 hi;
-    __asm__ volatile(
-        ".word 0xec510f1e \n" /* mrrc p15, 1, r0, r1, c14 */
-        "mov %0, r0 \n"
-        "mov %1, r1 \n"
-        : "=&r"(low), "=&r"(hi));
-    return (((u64)hi) << 32) | low;
-}
+
 
 /* physical */
 
 /**
-     * @name: arm_aarch32_cntp_tval_get
+     * @name: aarch32_cntp_tval_get
      * @msg:  Read the register that holds the timer value for the EL1 physical timer.
      * @return {__STATIC_INLINEu32}: TimerValue, bits [31:0] The TimerValue view of the EL1 physical timer.
      */
-__attribute__((always_inline)) __STATIC_INLINE u32 arm_aarch32_cntp_tval_get(void)
+__attribute__((always_inline)) __STATIC_INLINE u32 aarch32_cntp_tval_get(void)
 {
     return __MRC(15, 0, 14, 2, 0);
 }
 
 /**
-     * @name: arm_aarch32_cntp_tval_set
+     * @name: aarch32_cntp_tval_set
      * @msg:  write the register that control register for the EL1 physical timer.
      * @in param {u32}: TimerValue, bits [31:0] The TimerValue view of the EL1 physical timer.
      */
-__attribute__((always_inline)) __STATIC_INLINE void arm_aarch32_cntp_tval_set(u32 RegValue)
+__attribute__((always_inline)) __STATIC_INLINE void aarch32_cntp_tval_set(u32 reg_val)
 {
-    __MCR(15, 0, RegValue, 14, 2, 0);
+    __MCR(15, 0, reg_val, 14, 2, 0);
 }
 
 /**
-     * @name: arm_aarch32_cntp_ctl_set
-     * @msg:  write the register that control register for the EL1 physical timer.
+     * @name: aarch32_cntp_ctl_set
+     * @msg:  write the register that control register for the physical timer.
      * @in param {u32}: ENABLE, bit[0] Enables the timer ; IMASK, bit [1] Timer interrupt mask bit; ISTATUS, bit [2] The status of the timer.
      */
-__attribute__((always_inline)) __STATIC_INLINE void arm_aarch32_cntp_ctl_set(u32 RegValue)
+__attribute__((always_inline)) __STATIC_INLINE void aarch32_cntp_ctl_set(u32 reg_val)
 {
-    __MCR(15, 0, RegValue, 14, 2, 1);
+    __MCR(15, 0, reg_val, 14, 2, 1);
 }
 
 /**
-     * @name: arm_aarch32_cntp_ctl_get
-     * @msg:  Read the register that control register for the EL1 physical timer.
+     * @name: aarch32_cntp_ctl_get
+     * @msg:  Read the register that control register for the physical timer.
      * @return {__STATIC_INLINEu32}: ENABLE, bit[0] Enables the timer ; IMASK, bit [1] Timer interrupt mask bit; ISTATUS, bit [2] The status of the timer.
      */
-__attribute__((always_inline)) __STATIC_INLINE u32 arm_aarch32_cntp_ctl_get(void)
+__attribute__((always_inline)) __STATIC_INLINE u32 aarch32_cntp_ctl_get(void)
 {
     return __MRC(15, 0, 14, 2, 1);
 }
 
 /**
-     * @name: arm_aarch32_cntpct_get
-     * @msg:  Read the register that holds the 64-bit physical count value.
-     * @return {__STATIC_INLINEu64} CompareValue, bits [63:0] Physical count value.
+     * @name: aarch32_cntv_cval_get
+     * @msg:  Read the register that holds the timer value for the physical timer.
+     * @return {__STATIC_INLINEu32}: TimerValue, bits [31:0] The Timer CompareValue view of the physical timer.
      */
-__attribute__((always_inline)) __STATIC_INLINE u64 arm_aarch32_cntpct_get(void)
+__attribute__((always_inline)) __STATIC_INLINE u64 aarch32_cntp_cval_get(void)
 {
-    /* "r0" --- low,
-        "r1" --- hi
-      */
-    u32 low;
-    u32 hi;
-    __asm__ volatile(
+    u64 cnt = 0;
+    __MRRC(15, 2, cnt, 14);
+    return cnt;
+}
 
-        ".word 0xec510f0e \n" /* mrrc p15, 0, r0, r1, c14 */
-        "mov %0, r0 \n"
-        "mov %1, r1 \n"
-        : "=&r"(low), "=&r"(hi));
-    return (((u64)hi) << 32) | low;
+
+/**
+     * @name: aarch32_cntv_cval_set
+     * @msg:  write the register that control register for the physical timer.
+     * @in param {u32}: TimerValue, bits [31:0] The Timer CompareValue view of the physical timer.
+     */
+__attribute__((always_inline)) __STATIC_INLINE void aarch32_cntp_cval_set(u64 reg_val)
+{
+    __MCRR(15, 2, reg_val, 14);
+}
+
+/* virtual */
+
+/**
+     * @name: aarch32_cntvct_get
+     * @msg:  Read the register that holds the 64-bit virtual count value. The virtual count value is equal to the physical count value visible in CNTPCT minus the virtual offset visible in CNTVOFF.
+     * @return {__STATIC_INLINEu64}Bits [63:0] Virtual count value.
+     */
+__attribute__((always_inline)) __STATIC_INLINE u64 aarch32_cntvct_get(void)
+{
+    u64 cnt = 0;
+    __MRRC(15, 1, cnt, 14);
+    return cnt;
+}
+
+/**
+     * @name: aarch32_cntv_ctl_set
+     * @msg:  write the register that control register for the virtual timer.
+     * @in param {u32}: ENABLE, bit[0] Enables the timer ; IMASK, bit [1] Timer interrupt mask bit; ISTATUS, bit [2] The status of the timer.
+     */
+__attribute__((always_inline)) __STATIC_INLINE void aarch32_cntv_ctl_set(u32 reg_val)
+{
+    __MCR(15, 0, reg_val, 14, 3, 1);
+}
+
+/**
+     * @name: aarch32_cntv_ctl_get
+     * @msg:  Read the register that control register for the virtual timer.
+     * @return {__STATIC_INLINEu32}: ENABLE, bit[0] Enables the timer ; IMASK, bit [1] Timer interrupt mask bit; ISTATUS, bit [2] The status of the timer.
+     */
+__attribute__((always_inline)) __STATIC_INLINE u32 aarch32_cntv_ctl_get(void)
+{
+    return __MRC(15, 0, 14, 3, 1);
+}
+
+/**
+     * @name: aarch32_cntv_tval_get
+     * @msg:  Read the register that holds the timer value for the virtual timer.
+     * @return {__STATIC_INLINEu32}: TimerValue, bits [31:0] The Timer TimerValue view of the virtual timer.
+     */
+__attribute__((always_inline)) __STATIC_INLINE u32 aarch32_cntv_tval_get(void)
+{
+    return __MRC(15, 0, 14, 3, 0);
+}
+
+/**
+     * @name: aarch32_cntv_tval_set
+     * @msg:  write the register that control register for the virtual timer.
+     * @in param {u32}: TimerValue, bits [31:0] The Timer TimerValue view of the virtual timer.
+     */
+__attribute__((always_inline)) __STATIC_INLINE void aarch32_cntv_tval_set(u32 reg_val)
+{
+    __MCR(15, 0, reg_val, 14, 3, 0);
+}
+
+/**
+     * @name: aarch32_cntv_cval_get
+     * @msg:  Read the register that holds the timer value for the virtual timer.
+     * @return {__STATIC_INLINEu32}: TimerValue, bits [31:0] The Timer CompareValue view of the virtual timer.
+     */
+__attribute__((always_inline)) __STATIC_INLINE u64 aarch32_cntv_cval_get(void)
+{
+    u64 cnt = 0;
+    __MRRC(15, 3, cnt, 14);
+    return cnt;
+}
+
+/**
+     * @name: aarch32_cntv_cval_set
+     * @msg:  write the register that control register for the virtual timer.
+     * @in param {u32}: TimerValue, bits [31:0] The Timer CompareValue view of the virtual timer.
+     */
+__attribute__((always_inline)) __STATIC_INLINE void aarch32_cntv_cval_set(u64 reg_val)
+{
+    __MCRR(15, 3, reg_val, 14);
 }
 
 #define INTERRUPT_DISABLE()         \

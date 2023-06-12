@@ -48,3 +48,9 @@ void PsciCpuReset(void)
     struct arm_smccc_res res;
     arm_smccc_smc(0x84000009, 0, 0, 0, 0, 0, 0, 0, &res);
 }
+void PsciCpuOff(void)
+{
+    struct arm_smccc_res res;
+    arm_smccc_smc(0x84000002, 0, 0, 0, 0, 0, 0, 0, &res);
+    
+}

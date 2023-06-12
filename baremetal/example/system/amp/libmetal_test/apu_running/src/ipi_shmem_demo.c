@@ -4,23 +4,6 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
- * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
- * FilePath: ipi_shmem_demo.c
- * Date: 2023-03-09 15:14:57
- * LastEditTime: 2023-03-09 15:14:57
- * Description:  This file is for shared memory with IPI demo
- * 
  * Modify History: 
  *  Ver   Who        	Date        Changes
  * ----- ------     	--------    --------------------------------------
@@ -186,7 +169,7 @@ static int ipi_shmem_echo(struct metal_io_region *ipi_io,
 		msg_hdr->index = i;
 		msg_hdr->len = sizeof(tstart);
 		tmpptr += sizeof(struct msg_hdr_s);
-		tstart = GenericTimerRead();
+		tstart = GenericTimerRead(GENERIC_TIMER_ID0);
 		*(unsigned long long *)tmpptr = tstart;
 
 		/* copy message to shared buffer */
@@ -283,7 +266,7 @@ static int ipi_shmem_echo(struct metal_io_region *ipi_io,
 			i++;
 		}
 	}
-	tend = GenericTimerRead();
+	tend = GenericTimerRead(GENERIC_TIMER_ID0);
 
 	tdiff =  ((tend - tstart) * NS_PER_S) / GenericTimerFrequecy();
 
