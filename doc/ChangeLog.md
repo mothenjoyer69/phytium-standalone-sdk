@@ -1,5 +1,18 @@
 # Phytium Standalone SDK 2023-6-12 ChangeLog
 
+Change Log since 2023-6-12
+
+## example
+
+- modify uart ddma example
+- remove FDDMA_MAX_TRANSFER_LEN
+
+## drivers
+
+- remove FDDMA_MAX_TRANSFER_LEN
+
+# Phytium Standalone SDK 2023-6-12 ChangeLog
+
 Change Log since 2023-6-8
 
 ## drivers

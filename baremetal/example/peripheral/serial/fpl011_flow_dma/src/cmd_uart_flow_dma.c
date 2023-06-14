@@ -43,7 +43,7 @@
 
 /************************** Variable Definitions *****************************/
 
-static const u8 tx_const[] = "0123456789abcdef";
+static const u8 tx_const[] = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 
 /************************** Function Prototypes ******************************/
 
@@ -56,7 +56,7 @@ static void FDdmaCmdUsage()
     printf("           <mode>:0~FPL011_FLOW_DMA_NONE 1~FPL011_FLOW_MODE_ONLY 2~FPl011_DMA_MODE_ONLY 3~FPL011_FLOW_DMA_BOTH.\r\n");
     printf("           <rx channel>: 0 ~ 7\r\n");
     printf("           <tx channel>: 0 ~ 7\r\n");
-    printf("           <string>: what you want,strlen: 0 ~ 16.\r\n");
+    printf("           <string>: what you want,strlen: < size of buffer define.\r\n");
     printf("    pl011 send\r\n");
     printf("        -- send \"Hello World.\" use flow control uart.But need deinit,if you want use other mode.\r\n");
     printf("    pl011 deint\r\n");
@@ -79,9 +79,7 @@ static int FDdmaCmdEntry(int argc, char *argv[])
         u32 rx_chan = 0;/*default*/
         u32 tx_chan = 1;/*default*/
         u32 uart_id = FUART2_ID;/*default,for release board.*/
-        const u8 *input = tx_const; /*default,FDDMA_MAX_TRANSFER_LEN/4*/
-
-        printf("tx_const:%d\r\n", strlen(tx_const));
+        const u8 *input = tx_const; /*default*/
 
         if (argc >= 3)
         {
@@ -111,7 +109,7 @@ static int FDdmaCmdEntry(int argc, char *argv[])
         {
             input = argv[6];
         }
-        printf("input:%d\r\n", strlen(input));
+        
         ret = FDdmaFlowUartTest(uart_id, mode, tx_chan, rx_chan, input, strlen(input), strlen(input));
 
         if (mode == FPl011_DMA_MODE_ONLY || mode == FPl011_DMA_MODE_ONLY)

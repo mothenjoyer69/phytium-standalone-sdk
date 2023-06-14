@@ -39,7 +39,7 @@
 #include "fddma_hw.h"
 
 /************************** Constant Definitions *****************************/
-#define FDDMA_TX_RX_BUF_LEN     64
+#define FDDMA_TX_RX_BUF_LEN     1024 /*大量数据请配合修改 timeout 大小*/
 #define FDDMA_RX_POLL_BUF       10
 #define UART_TEST_DEBUG_TAG "UART_FLOW_DMA"
 
@@ -64,8 +64,8 @@ static const u32 pl011_tx_slave_id[FUART_NUM] =
     [FUART3_ID] = FDDMA0_UART3_TX_SLAVE_ID
 };
 
-static u32 tx_buf[FDDMA_TX_RX_BUF_LEN / 4] __attribute__((aligned(FDDMA_DDR_ADDR_ALIGMENT))) = {0};
-static u32 rx_buf[FDDMA_TX_RX_BUF_LEN / 4] __attribute__((aligned(FDDMA_DDR_ADDR_ALIGMENT))) = {0};
+static u32 tx_buf[FDDMA_TX_RX_BUF_LEN] __attribute__((aligned(FDDMA_DDR_ADDR_ALIGMENT))) = {0};
+static u32 rx_buf[FDDMA_TX_RX_BUF_LEN] __attribute__((aligned(FDDMA_DDR_ADDR_ALIGMENT))) = {0};
 
 static u8 rx_poll_buf[FDDMA_RX_POLL_BUF];
 
@@ -373,7 +373,7 @@ FError FPl011StopDMATransfer(FPl011DDMA *const instance)
 static void FU8buff2U32buff(u32 *buff1, const u8 *buff2, u32 size)
 {
     FASSERT(buff1 && buff2);
-    FASSERT(size < (FDDMA_MAX_TRANSFER_LEN + 1));
+    FASSERT(size < (FDDMA_TX_RX_BUF_LEN + 1));
 
     for (size_t i = 0; i < size; i++)
     {
@@ -393,7 +393,7 @@ static void FU8buff2U32buff(u32 *buff1, const u8 *buff2, u32 size)
 static void FU32buff2U8buff(u8 *buff1, u32 *buff2, u32 size)
 {
     FASSERT(buff1 && buff2);
-    FASSERT(size < (FDDMA_MAX_TRANSFER_LEN + 1));
+    FASSERT(size < (FDDMA_TX_RX_BUF_LEN + 1));
 
     for (size_t i = 0; i < size; i++)
     {
@@ -492,13 +492,13 @@ void FUartHelloWorld(void)
  */
 FError FDdmaFlowUartTest(u32 uart_id, u32 mode, FDdmaChanIndex tx_chan_idx, FDdmaChanIndex rx_chan_idx, const u8 *ptxchar, u32 tx_bytes, u32 rx_bytes)
 {
-    FASSERT(tx_bytes <= (FDDMA_MAX_TRANSFER_LEN / 4) && tx_bytes >= (FDDMA_MIN_TRANSFER_LEN / 4)); /* 1~16 bytes */
+    FASSERT(tx_bytes <= (FDDMA_TX_RX_BUF_LEN) && tx_bytes >= (FDDMA_MIN_TRANSFER_LEN)); 
     FError err = FT_SUCCESS;
     const u32 ddma_id = FDDMA0_ID; /* uart use ddma0 only */
     u32 recv_count;
     int timeout = 1000;
 
-    u8 prxchar[FDDMA_MAX_TRANSFER_LEN];
+    u8 prxchar[FDDMA_TX_RX_BUF_LEN];
     memset(rx_buf, 0, sizeof(rx_buf));
     memset(prxchar, 0, sizeof(prxchar));
 
@@ -514,6 +514,7 @@ FError FDdmaFlowUartTest(u32 uart_id, u32 mode, FDdmaChanIndex tx_chan_idx, FDdm
 
     if (mode == FPl011_DMA_MODE_ONLY || mode == FPL011_FLOW_DMA_BOTH)
     {
+        printf("input:%d\r\n", tx_bytes);
         /* DDMA init */
         ddmac_config = *FDdmaLookupConfig(ddma_id);
         ddmac_config.irq_prority = IRQ_PRIORITY_VALUE_0;
