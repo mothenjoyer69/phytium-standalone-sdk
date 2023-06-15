@@ -1,3 +1,12 @@
+# Phytium Standalone SDK 2023-6-15 ChangeLog
+
+Change Log since 2023-6-12
+
+## sdmmc
+
+- Modify the variable name in sdmmc.mk to resolve the issue of variable name overloading.
+
+
 # Phytium Standalone SDK 2023-6-12 ChangeLog
 
 Change Log since 2023-6-12
@@ -21,7 +30,8 @@ Change Log since 2023-6-8
 - solve customer issue in gdma.
 
 ## example
-- modify gdma example. 
+
+- modify gdma example.
 
 # Phytium Standalone SDK 2023-6-8 ChangeLog
 
@@ -37,6 +47,7 @@ Change Log since 2023-6-8
 Change Log since 2023-6-6
 
 ## arch
+
 - add gcc atomic api
 
 ## example
@@ -69,6 +80,7 @@ Change Log since 2023-06-7
 Change Log since 2023-6-6
 
 ## example
+
 - network/raw_api/tcp_client example debug: Memory double free problem solved.
 - network/raw_api/tcp_client example modified: The new code is more robust and secure.
 
@@ -85,6 +97,7 @@ Change Log since 2023-6-2
 Change Log since 2023-6-6
 
 ## arch
+
 - modify generic timer api
 
 # Phytium Standalone SDK 2023-6-05 ChangeLog
@@ -114,6 +127,7 @@ Change Log since 2023-05-31
 Change Log since 2023-6-1
 
 ## scrips
+
 - update settings.json (fileheader extentions update)
 
 # Phytium Standalone SDK 2023-5-31 ChangeLog
@@ -145,10 +159,12 @@ Change Log since 2023-05-25
 Change Log since 2023-05-23
 
 ## arch
+
 - modify generic timer api, add virtual timer's use
 - delete USE_SYS_TICK kconfig
 
 ## example
+
 - add generic_timer example to test physical and virtual timers
 
 # Phytium Standalone SDK 2023-05-24 v1.1.1 ChangeLog
@@ -161,6 +177,7 @@ Change Log since 2023-05-23
 - install.py update including version infomation modified.
 
 ## common
+
 - according to user issue, add a ; in fdebug.h
 
 # Phytium Standalone SDK 2023-5-23 ChangeLog
@@ -168,14 +185,17 @@ Change Log since 2023-05-23
 Change Log since 2023-05-16
 
 ## example
+
 - add LwipEthProcessLoop call in LwipTestLoop.
 - add new macro definition: CONFIG_LWIP_RX_POLL to control LwipEthProcessLoop calls.
 
 ## drivers
+
 - add new member variable: mask in struct Fxmac,which can be used to manage TX and RX interrupts.
 - add new macro definition: FXMAC_INTR_MASK,which can be used to enable TX and RX interrupts.
 
 ## third-party
+
 - delete LWIP_DEBUG_ESP_LOG in /lwip-2.1.2/Kconfig
 - add new function LwipEthProcessLoop.
 - add new callback function ethernetif_poll,which can poll network packets.

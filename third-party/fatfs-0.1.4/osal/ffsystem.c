@@ -38,7 +38,7 @@
 #ifdef CONFIG_FATFS_ALLOC_PREFER_MEMP
 #include "fmemory_pool.h"
 #endif
-
+#include "fparameters.h"
 #ifdef CONFIG_FATFS_ALLOC_PREFER_MEMP
 #define FATFS_MEMP_TOTAL_SIZE  (CONFIG_FATFS_MEMP_SIZE * SZ_1M)
 static FMemp ff_memp;
