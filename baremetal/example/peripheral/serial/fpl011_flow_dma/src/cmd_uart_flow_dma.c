@@ -20,6 +20,7 @@
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  * 1.0    liushengming   2022/09/13  init
+ * 1.1    liushengming   2023/06/15  add mio uart ddma
  */
 /***************************** Include Files *********************************/
 #include <string.h>
@@ -56,10 +57,15 @@ static void FDdmaCmdUsage()
     printf("           <mode>:0~FPL011_FLOW_DMA_NONE 1~FPL011_FLOW_MODE_ONLY 2~FPl011_DMA_MODE_ONLY 3~FPL011_FLOW_DMA_BOTH.\r\n");
     printf("           <rx channel>: 0 ~ 7\r\n");
     printf("           <tx channel>: 0 ~ 7\r\n");
-    printf("           <string>: what you want,strlen: < size of buffer define.\r\n");
+    printf("           <string>: what you want,strlen: 0 ~ 16.\r\n");
+    printf("    pl011 initmio <id> <rx channel> <tx channel> <string> \r\n");
+    printf("        -- initmio id = {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16}\r\n");
+    printf("        mode = FPl011_DMA_MODE_ONLY");
+    printf("    pl011 deinitmio \r\n");
+    printf("        -- deinit mio uart.\r\n");
     printf("    pl011 send\r\n");
     printf("        -- send \"Hello World.\" use flow control uart.But need deinit,if you want use other mode.\r\n");
-    printf("    pl011 deint\r\n");
+    printf("    pl011 deinit\r\n");
     printf("        -- deinit flow control.\r\n");
 }
 
@@ -115,18 +121,65 @@ static int FDdmaCmdEntry(int argc, char *argv[])
         if (mode == FPl011_DMA_MODE_ONLY || mode == FPl011_DMA_MODE_ONLY)
         {
             /* code */
-            FDdmaUartDeinit();
+            FDdmaUartDeinit(FALSE);
         }
     }
     else if (!strcmp(argv[1], "send"))
     {
         FUartHelloWorld();
     }
-    else if (!strcmp(argv[1], "deinit")) /* for */
+    else if (!strcmp(argv[1], "deinit"))
     {
         FPl011DeInitialize();
     }
+    else if (!strcmp(argv[1], "initmio"))
+    {
+        u32 rx_chan = 0;/*default*/
+        u32 tx_chan = 1;/*default*/
+        u32 uart_id = 15;/*default,for release board.*/
+        const u8 *input = tx_const; /*default,FDDMA_MAX_TRANSFER_LEN/4*/
 
+        printf("tx_const:%d\r\n", strlen(tx_const));
+
+        if (argc >= 3)
+        {
+            uart_id = (u32)simple_strtoul(argv[2], NULL, 10);
+        }
+
+        if (argc >= 4)
+        {
+            rx_chan = (u32)simple_strtoul(argv[3], NULL, 10);
+        }
+
+        if (argc >= 5)
+        {
+            tx_chan = (u32)simple_strtoul(argv[4], NULL, 10);
+        }
+
+        if (argc >= 6)
+        {
+            input = argv[5];
+        }
+        printf("input:%d\r\n", strlen(input));
+        ret = FDdmaMioUartTest(uart_id, tx_chan, rx_chan, input, strlen(input), strlen(input));
+        if (ret != FT_SUCCESS)
+        {
+            FDDMA_ERROR("MIO deinit is error.\r\n ");
+            return ret;
+        }
+        ret = FDdmaUartDeinit(TRUE);
+        if (ret != FT_SUCCESS)
+        {
+            FDDMA_ERROR("MIO deinit is error.\r\n ");
+            return ret;
+        }
+    }
+    else
+    {
+        FDdmaCmdUsage();
+        return -1;
+    }
+    
     return ret;
 }
 

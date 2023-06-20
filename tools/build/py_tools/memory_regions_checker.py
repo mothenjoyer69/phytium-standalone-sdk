@@ -26,20 +26,11 @@ def check_memory_regions(memory_regions):
     """
     overlapping_regions = []
     for region1, region2 in itertools.combinations(memory_regions, 2):
-        ram_end1 = region1["CONFIG_RAM_START_UP_ADDR"] + region1["CONFIG_RAM_SIZE_MB"] * 1024 * 1024
-        ram_end2 = region2["CONFIG_RAM_START_UP_ADDR"] + region2["CONFIG_RAM_SIZE_MB"] * 1024 * 1024
-        rom_end1 = region1["CONFIG_ROM_START_UP_ADDR"] + region1["CONFIG_ROM_SIZE_MB"] * 1024 * 1024
-        rom_end2 = region2["CONFIG_ROM_START_UP_ADDR"] + region2["CONFIG_ROM_SIZE_MB"] * 1024 * 1024
-
-        if region1["CONFIG_ROM_START_UP_ADDR"] < rom_end2 and region2["CONFIG_ROM_START_UP_ADDR"] < rom_end1:
+        rom_end1 = region1["CONFIG_IMAGE_LOAD_ADDRESS"] + region1["CONFIG_IMAGE_MAX_LENGTH"]
+        rom_end2 = region2["CONFIG_IMAGE_LOAD_ADDRESS"] + region2["CONFIG_IMAGE_MAX_LENGTH"]
+        if region1["CONFIG_IMAGE_LOAD_ADDRESS"] < rom_end2 and region2["CONFIG_IMAGE_LOAD_ADDRESS"] < rom_end1:
             overlapping_regions.append((region1["name"], region2["name"], "ROM overlap"))
-            
-        if region1["CONFIG_RAM_START_UP_ADDR"] < ram_end2 and region2["CONFIG_RAM_START_UP_ADDR"] < ram_end1:
-            overlapping_regions.append((region1["name"], region2["name"], "RAM overlap"))
-            
-        if region1["CONFIG_ROM_START_UP_ADDR"] < ram_end2 and region2["CONFIG_RAM_START_UP_ADDR"] < rom_end1:
-            overlapping_regions.append((region1["name"], region2["name"], "ROM-RAM overlap"))
-            
+    
     return overlapping_regions
 
 
@@ -56,35 +47,21 @@ def print_overlapping_regions(overlapping_regions, memory_regions):
         # 找到重叠的区域
         for region in memory_regions:
             if region["name"] == region1:
-                region1_start_rom = region["CONFIG_ROM_START_UP_ADDR"]
-                region1_size_rom = region["CONFIG_ROM_SIZE_MB"]
-                region1_start_ram = region["CONFIG_RAM_START_UP_ADDR"]
-                region1_size_ram = region["CONFIG_RAM_SIZE_MB"]
+                region1_start_rom = region["CONFIG_IMAGE_LOAD_ADDRESS"]
+                region1_size_rom = region["CONFIG_IMAGE_MAX_LENGTH"]
             elif region["name"] == region2:
-                region2_start_rom = region["CONFIG_ROM_START_UP_ADDR"]
-                region2_size_rom = region["CONFIG_ROM_SIZE_MB"]
-                region2_start_ram = region["CONFIG_RAM_START_UP_ADDR"]
-                region2_size_ram = region["CONFIG_RAM_SIZE_MB"]
+                region2_start_rom = region["CONFIG_IMAGE_LOAD_ADDRESS"]
+                region2_size_rom = region["CONFIG_IMAGE_MAX_LENGTH"]
+
 
         # 打印出重叠的区域
         if reason == "ROM overlap":
             print("|{:^77}|".format("ROM overlap between {} and {}".format(region1, region2)))
-            print("|{:^77}|".format("Region {} - start: 0x{:x}, end: 0x{:x}".format(region1, region1_start_rom, region1_start_rom + region1_size_rom * 1024 * 1024)))
-            print("|{:^77}|".format("Region {} - start: 0x{:x}, end: 0x{:x}".format(region2, region2_start_rom, region2_start_rom + region2_size_rom * 1024 * 1024)))
+            print("|{:^77}|".format("Region {} - start: 0x{:x}, end: 0x{:x}".format(region1, region1_start_rom, region1_start_rom + region1_size_rom)))
+            print("|{:^77}|".format("Region {} - start: 0x{:x}, end: 0x{:x}".format(region2, region2_start_rom, region2_start_rom + region2_size_rom)))
             print("|{:^77}|".format("Suggested modification:"))
             print("|{:^77}|".format("Reduce size of one of the ROM regions to avoid overlap"))
-        elif reason == "RAM overlap":
-            print("|{:^77}|".format("RAM overlap between {} and {}".format(region1, region2)))
-            print("|{:^77}|".format("Region {} - start: 0x{:x}, end: 0x{:x}".format(region1, region1_start_ram, region1_start_ram + region1_size_ram * 1024 * 1024)))
-            print("|{:^77}|".format("Region {} - start: 0x{:x}, end: 0x{:x}".format(region2, region2_start_ram, region2_start_ram + region2_size_ram * 1024 * 1024)))
-            print("|{:^77}|".format("Suggested modification:"))
-            print("|{:^77}|".format("Reduce size of one of the RAM regions to avoid overlap"))
-        elif reason == "ROM-RAM overlap":
-            print("|{:^77}|".format("ROM-RAM overlap between {} and {}".format(region1, region2)))
-            print("|{:^77}|".format("Region {} (ROM) - start: 0x{:x}, end: 0x{:x}".format(region1, region1_start_rom, region1_start_rom + region1_size_rom * 1024 * 1024)))
-            print("|{:^77}|".format("Region {} (RAM) - start: 0x{:x}, end: 0x{:x}".format(region2, region2_start_ram, region2_start_ram + region2_size_ram * 1024 * 1024)))
-            print("|{:^77}|".format("Suggested modification:"))
-            print("|{:^77}|".format("Adjust the ROM and RAM start addresses to avoid overlap"))
+
         print("+{}+".format("-" * 77))
 
 

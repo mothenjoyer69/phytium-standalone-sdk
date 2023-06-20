@@ -329,7 +329,7 @@ sfud_err FSpimProbe(sfud_flash *flash)
     sfud_spi *spi_p = &flash->spi; 
     sfud_err result = SFUD_SUCCESS;
     FSpim *spim_p;
-    u32 spim_id = FSPI2_ID;
+    u32 spim_id = FSPI0_ID;
 
     if (!memcmp(FSPIM0_SFUD_NAME, spi_p->name, strlen(FSPIM0_SFUD_NAME)))
     {

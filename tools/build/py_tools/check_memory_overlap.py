@@ -1,7 +1,30 @@
+'''
+Copyright : (C) 2022 Phytium Information Technology, Inc. 
+All Rights Reserved.
+ 
+This program is OPEN SOURCE software: you can redistribute it and/or modify it  
+under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
+either version 1.0 of the License, or (at your option) any later version. 
+ 
+This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+See the Phytium Public License for more details. 
+ 
+
+FilePath: check_memory_overlap.py
+Date: 2023-05-29 14:22:31
+LastEditTime: 2023-05-29 14:22:31
+Description:  This file is for 
+
+Modify History: 
+ Ver   Who  Date   Changes
+----- ------  -------- --------------------------------------
+'''
 #!/usr/bin/env python3
 import re
 import sys
 from memory_regions_checker import *
+
 
 def memory_check(filename,project_name):
     # 定义正则表达式模式
@@ -33,23 +56,15 @@ def memory_check(filename,project_name):
         
         
     # 名称
-    memory_name = all_config["CONFIG_SOC_NAME"]+ all_config["CONFIG_TARGET_TYPE_NAME"] +"_"+all_config["CONFIG_ARCH_EXCEPTION_STATE"] +"_" + all_config["CONFIG_BOARD_NAME"]
+    memory_name = all_config["CONFIG_SOC_NAME"]+ all_config["CONFIG_TARGET_TYPE_NAME"] +"_"+all_config["CONFIG_ARCH_EXECUTION_STATE"] +"_" + all_config["CONFIG_BOARD_NAME"]
     
 
 
     # 计算地址范围
-    rom_start = int(all_config["CONFIG_ROM_START_UP_ADDR"],16)
-    rom_end = rom_start + int(all_config["CONFIG_ROM_SIZE_MB"],16) * 1024 * 1024
-
-    ram_start = int(all_config["CONFIG_RAM_START_UP_ADDR"],16)
-    ram_end = ram_start + int(all_config["CONFIG_RAM_SIZE_MB"],16) * 1024 * 1024
-
-    # 判断地址范围是否重叠
-    if rom_end > ram_start:
-        print("rom_end is ", rom_end)
-        print("ram_start is ", ram_start)
-        print("Error: Code segment and data segment overlap!")
-        exit()
+    rom_start = int(all_config["CONFIG_IMAGE_LOAD_ADDRESS"],16)
+    rom_size = int(all_config["CONFIG_IMAGE_MAX_LENGTH"],16)
+    rom_end = rom_start + rom_size
+    
 
     # 打印内存区域范围的ASCII字符画
 
@@ -57,9 +72,7 @@ def memory_check(filename,project_name):
     print("+{}+".format("-" * 77))
     print("|{:^77}|".format(project_name + "  " + memory_name))
     print("+{}+".format("-" * 77))
-    print("|{:^38}|{:^38}|".format("Code Segment", "Data Segment"))
-    print("+{}+".format("-" * 77))
-    print("|{:^38}|{:^38}|".format("0x{:08X} - 0x{:08X}".format(rom_start, rom_end), "0x{:08X} - 0x{:08X}".format(ram_start, ram_end)))
+    print("Memory Range: 0x{:08X} - 0x{:08X} ({} bytes)".format(rom_start, rom_end, rom_size))
     print("+{}+".format("-" * 77))
     
     # 提取路径名
@@ -71,17 +84,19 @@ def memory_check(filename,project_name):
     # 使用join()函数连接子路径和文件名
     result = '/'.join([subpath, filename])
     
-    return {"name":result,"CONFIG_ROM_START_UP_ADDR":rom_start,"CONFIG_ROM_SIZE_MB":int(all_config["CONFIG_ROM_SIZE_MB"],16),
-            "CONFIG_RAM_START_UP_ADDR":ram_start,"CONFIG_RAM_SIZE_MB":int(all_config["CONFIG_ROM_SIZE_MB"],16)}
+    return {"name":result,"CONFIG_IMAGE_LOAD_ADDRESS":rom_start,"CONFIG_IMAGE_MAX_LENGTH":rom_size}
 
 
 def memory_check_host(config_path_dict):
+    
     memory_regions=[]
     for key in config_path_dict:
-        # print(key,config_path_dict[key])
         memory_regions.append(memory_check(config_path_dict[key],key))
 
+
+    
     overlapping_regions = check_memory_regions(memory_regions)
+    print(overlapping_regions)
     if overlapping_regions:
         print_overlapping_regions(overlapping_regions,memory_regions)
         return -1

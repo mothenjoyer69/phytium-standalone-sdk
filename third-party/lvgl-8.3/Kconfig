@@ -1,6 +1,6 @@
 # Kconfig file for LVGL v8.0
 
-menu "LVGL configuration"
+menu "Lvgl configuration"
 
     # Define CONFIG_LV_CONF_SKIP so we can use LVGL
     # without lv_conf.h file, the lv_conf_internal.h and
@@ -10,7 +10,7 @@ menu "LVGL configuration"
         default y
 
     config LV_CONF_MINIMAL
-        bool "LVGL minimal configuration."
+        bool "Lvgl minimal configuration."
 
     menu "Color settings"
         choice LV_COLOR_DEPTH
@@ -20,11 +20,11 @@ menu "LVGL configuration"
                 Color depth to be used.
 
             config LV_COLOR_DEPTH_32
-                bool "32: ARGB8888"
+                bool "32: argb8888"
             config LV_COLOR_DEPTH_16
-                bool "16: RGB565"
+                bool "16: rgb565"
             config LV_COLOR_DEPTH_8
-                bool "8: RGB232"
+                bool "8: rgb232"
             config LV_COLOR_DEPTH_1
                 bool "1: 1 byte per pixel"
         endchoice
@@ -61,7 +61,7 @@ menu "LVGL configuration"
             bool "If true use custom malloc/free, otherwise use the built-in `lv_mem_alloc()` and `lv_mem_free()`"
 
         config LV_MEM_SIZE_KILOBYTES
-            int "Size of the memory used by `lv_mem_alloc` in kilobytes (>= 2kB)"
+            int "Size of the memory used by `lv_mem_alloc` in kilobytes (>= 2kb)"
             range 2 128
             default 32
             depends on !LV_MEM_CUSTOM
@@ -85,10 +85,10 @@ menu "LVGL configuration"
                 there wasn't enough buffers.
 
         config LV_MEMCPY_MEMSET_STD
-            bool "Use the standard memcpy and memset instead of LVGL's own functions"
+            bool "Use the standard memcpy and memset instead of lvgl's own functions"
     endmenu
 
-    menu "HAL Settings"
+    menu "Hal settings"
         config LV_TICK_CUSTOM
             bool "Use a custom tick source"
 
@@ -98,7 +98,7 @@ menu "LVGL configuration"
             depends on LV_TICK_CUSTOM
 
         config LV_DPI_DEF
-            int "Default Dots Per Inch (in px)."
+            int "Default dots per inch (in px)."
             default 130
             help
                 Used to initialize default sizes such as widgets sized, style paddings.
@@ -191,17 +191,17 @@ menu "LVGL configuration"
                     Only used if software rotation is enabled in the display driver.
         endmenu
 
-        menu "GPU"
+        menu "Gpu"
             config LV_USE_GPU_ARM2D
-                bool "Enable Arm's 2D image processing library (Arm-2D) for all Cortex-M processors."
+                bool "Enable arm's 2d image processing library (arm-2d) for all cortex-m processors."
                 default n
                 help
                     Must deploy arm-2d library to your project and add include PATH for "arm_2d.h".
 
             config LV_USE_GPU_STM32_DMA2D
-                bool "Enable STM32 DMA2D (aka Chrom Art) GPU."
+                bool "Enable stm32 dma2d (aka chrom art) gpu."
             config LV_GPU_DMA2D_CMSIS_INCLUDE
-                string "include path of CMSIS header of target processor"
+                string "Include path of cmsis header of target processor"
                 depends on LV_USE_GPU_STM32_DMA2D
                 default ""
                 help
@@ -209,9 +209,9 @@ menu "LVGL configuration"
                     e.g. "stm32f769xx.h" or "stm32f429xx.h"
 
             config LV_USE_GPU_SWM341_DMA2D
-                bool "Enable SWM341 DMA2D GPU."
+                bool "Enable swm341 dma2d gpu."
             config LV_GPU_SWM341_DMA2D_INCLUDE
-                string "include path of CMSIS header of target processor"
+                string "Include path of cmsis header of target processor"
                 depends on LV_USE_GPU_SWM341_DMA2D
                 default "SWM341.h"
                 help
@@ -219,7 +219,7 @@ menu "LVGL configuration"
                     e.g. "SWM341.h"
 
             config LV_USE_GPU_NXP_PXP
-                bool "Use NXP's PXP GPU iMX RTxxx platforms."
+                bool "Use nxp's pxp gpu imx rtxxx platforms."
             config LV_USE_GPU_NXP_PXP_AUTO_INIT
                 bool "Call lv_gpu_nxp_pxp_init() automatically or manually."
                 depends on LV_USE_GPU_NXP_PXP
@@ -234,13 +234,13 @@ menu "LVGL configuration"
                     lv_init().
 
             config LV_USE_GPU_NXP_VG_LITE
-                bool "Use NXP's VG-Lite GPU iMX RTxxx platforms."
+                bool "Use nxp's vg-lite gpu imx rtxxx platforms."
 
             config LV_USE_GPU_SDL
-                bool "Use SDL renderer API"
+                bool "Use sdl renderer api"
                 default n
             config LV_GPU_SDL_INCLUDE_PATH
-                string "include path of SDL header"
+                string "Include path of sdl header"
                 depends on LV_USE_GPU_SDL
                 default "SDL2/SDL.h"
             config LV_GPU_SDL_LRU_SIZE
@@ -291,63 +291,63 @@ menu "LVGL configuration"
                     If not set the user needs to register a callback with `lv_log_register_print_cb`.
 
             config LV_LOG_TRACE_MEM
-                bool "Enable/Disable LV_LOG_TRACE in mem module"
+                bool "Enable/disable lv_log_trace in mem module"
                 default y
                 depends on LV_USE_LOG
 
             config LV_LOG_TRACE_TIMER
-                bool "Enable/Disable LV_LOG_TRACE in timer module"
+                bool "Enable/disable lv_log_trace in timer module"
                 default y
                 depends on LV_USE_LOG
 
             config LV_LOG_TRACE_INDEV
-                bool "Enable/Disable LV_LOG_TRACE in indev module"
+                bool "Enable/disable lv_log_trace in indev module"
                 default y
                 depends on LV_USE_LOG
 
             config LV_LOG_TRACE_DISP_REFR
-                bool "Enable/Disable LV_LOG_TRACE in disp refr module"
+                bool "Enable/disable lv_log_trace in disp refr module"
                 default y
                 depends on LV_USE_LOG
 
             config LV_LOG_TRACE_EVENT
-                bool "Enable/Disable LV_LOG_TRACE in event module"
+                bool "Enable/disable lv_log_trace in event module"
                 default y
                 depends on LV_USE_LOG
 
             config LV_LOG_TRACE_OBJ_CREATE
-                bool "Enable/Disable LV_LOG_TRACE in obj create module"
+                bool "Enable/disable lv_log_trace in obj create module"
                 default y
                 depends on LV_USE_LOG
 
             config LV_LOG_TRACE_LAYOUT
-                bool "Enable/Disable LV_LOG_TRACE in layout module"
+                bool "Enable/disable lv_log_trace in layout module"
                 default y
                 depends on LV_USE_LOG
 
             config LV_LOG_TRACE_ANIM
-                bool "Enable/Disable LV_LOG_TRACE in anim module"
+                bool "Enable/disable lv_log_trace in anim module"
                 default y
                 depends on LV_USE_LOG
         endmenu
 
         menu "Asserts"
             config LV_USE_ASSERT_NULL
-                bool "Check if the parameter is NULL. (Very fast, recommended)"
+                bool "Check if the parameter is null. (very fast, recommended)"
                 default y if !LV_CONF_MINIMAL
 
             config LV_USE_ASSERT_MALLOC
-                bool "Checks if the memory is successfully allocated or no. (Very fast, recommended)"
+                bool "Checks if the memory is successfully allocated or no. (very fast, recommended)"
                 default y if !LV_CONF_MINIMAL
 
             config LV_USE_ASSERT_STYLE
-                bool "Check if the styles are properly initialized. (Very fast, recommended)"
+                bool "Check if the styles are properly initialized. (very fast, recommended)"
 
             config LV_USE_ASSERT_MEM_INTEGRITY
-                bool "Check the integrity of `lv_mem` after critical operations. (Slow)"
+                bool "Check the integrity of `lv_mem` after critical operations. (slow)"
 
             config LV_USE_ASSERT_OBJ
-                bool "Check NULL, the object's type and existence (e.g. not deleted). (Slow)."
+                bool "Check null, the object's type and existence (e.g. not deleted). (slow)."
 
             config LV_ASSERT_HANDLER_INCLUDE
                 string "Header to include for the custom assert function"
@@ -356,7 +356,7 @@ menu "LVGL configuration"
 
         menu "Others"
             config LV_USE_PERF_MONITOR
-                bool "Show CPU usage and FPS count."
+                bool "Show cpu usage and fps count."
 
             choice
                 prompt "Performance monitor position."
@@ -449,75 +449,75 @@ menu "LVGL configuration"
                 default 1
 
             config LV_ATTRIBUTE_FAST_MEM_USE_IRAM
-                bool "Set IRAM as LV_ATTRIBUTE_FAST_MEM"
+                bool "Set iram as lv_attribute_fast_mem"
                 help
                     Set this option to configure IRAM as LV_ATTRIBUTE_FAST_MEM
 
             config LV_USE_LARGE_COORD
-                bool "Extend the default -32k..32k coordinate range to -4M..4M by using int32_t for coordinates instead of int16_t"
+                bool "Extend the default -32k..32k coordinate range to -4m..4m by using int32_t for coordinates instead of int16_t"
         endmenu
     endmenu
 
     menu "Font usage"
         menu "Enable built-in fonts"
             config LV_FONT_MONTSERRAT_8
-                bool "Enable Montserrat 8"
+                bool "Enable montserrat 8"
             config LV_FONT_MONTSERRAT_10
-                bool "Enable Montserrat 10"
+                bool "Enable montserrat 10"
             config LV_FONT_MONTSERRAT_12
-                bool "Enable Montserrat 12"
+                bool "Enable montserrat 12"
             config LV_FONT_MONTSERRAT_14
-                bool "Enable Montserrat 14"
+                bool "Enable montserrat 14"
                 default y if !LV_CONF_MINIMAL
             config LV_FONT_MONTSERRAT_16
-                bool "Enable Montserrat 16"
+                bool "Enable montserrat 16"
             config LV_FONT_MONTSERRAT_18
-                bool "Enable Montserrat 18"
+                bool "Enable montserrat 18"
             config LV_FONT_MONTSERRAT_20
-                bool "Enable Montserrat 20"
+                bool "Enable montserrat 20"
             config LV_FONT_MONTSERRAT_22
-                bool "Enable Montserrat 22"
+                bool "Enable montserrat 22"
             config LV_FONT_MONTSERRAT_24
-                bool "Enable Montserrat 24"
+                bool "Enable montserrat 24"
             config LV_FONT_MONTSERRAT_26
-                bool "Enable Montserrat 26"
+                bool "Enable montserrat 26"
             config LV_FONT_MONTSERRAT_28
-                bool "Enable Montserrat 28"
+                bool "Enable montserrat 28"
             config LV_FONT_MONTSERRAT_30
-                bool "Enable Montserrat 30"
+                bool "Enable montserrat 30"
             config LV_FONT_MONTSERRAT_32
-                bool "Enable Montserrat 32"
+                bool "Enable montserrat 32"
             config LV_FONT_MONTSERRAT_34
-                bool "Enable Montserrat 34"
+                bool "Enable montserrat 34"
             config LV_FONT_MONTSERRAT_36
-                bool "Enable Montserrat 36"
+                bool "Enable montserrat 36"
             config LV_FONT_MONTSERRAT_38
-                bool "Enable Montserrat 38"
+                bool "Enable montserrat 38"
             config LV_FONT_MONTSERRAT_40
-                bool "Enable Montserrat 40"
+                bool "Enable montserrat 40"
             config LV_FONT_MONTSERRAT_42
-                bool "Enable Montserrat 42"
+                bool "Enable montserrat 42"
             config LV_FONT_MONTSERRAT_44
-                bool "Enable Montserrat 44"
+                bool "Enable montserrat 44"
             config LV_FONT_MONTSERRAT_46
-                bool "Enable Montserrat 46"
+                bool "Enable montserrat 46"
             config LV_FONT_MONTSERRAT_48
-                bool "Enable Montserrat 48"
+                bool "Enable montserrat 48"
 
             config LV_FONT_MONTSERRAT_12_SUBPX
-                bool "Enable Montserrat 12 sub-pixel"
+                bool "Enable montserrat 12 sub-pixel"
             config LV_FONT_MONTSERRAT_28_COMPRESSED
-                bool "Enable Montserrat 28 compressed"
+                bool "Enable montserrat 28 compressed"
             config LV_FONT_DEJAVU_16_PERSIAN_HEBREW
-                bool "Enable Dejavu 16 Persian, Hebrew, Arabic letters"
+                bool "Enable dejavu 16 persian, hebrew, arabic letters"
             config LV_FONT_SIMSUN_16_CJK
-                bool "Enable Simsun 16 CJK"
+                bool "Enable simsun 16 cjk"
 
             config LV_FONT_UNSCII_8
-                bool "Enable UNSCII 8 (Perfect monospace font)"
+                bool "Enable unscii 8 (perfect monospace font)"
                 default y if LV_CONF_MINIMAL
             config LV_FONT_UNSCII_16
-                bool "Enable UNSCII 16 (Perfect monospace font)"
+                bool "Enable unscii 16 (perfect monospace font)"
         endmenu
 
         choice LV_FONT_DEFAULT
@@ -594,16 +594,16 @@ menu "LVGL configuration"
                 bool "Montserrat 28 compressed"
                 select LV_FONT_MONTSERRAT_28_COMPRESSED
             config LV_FONT_DEFAULT_DEJAVU_16_PERSIAN_HEBREW
-                bool "Dejavu 16 Persian, Hebrew, Arabic letters"
+                bool "Dejavu 16 persian, hebrew, arabic letters"
                 select LV_FONT_DEJAVU_16_PERSIAN_HEBREW
             config LV_FONT_DEFAULT_SIMSUN_16_CJK
-                bool "Simsun 16 CJK"
+                bool "Simsun 16 cjk"
                 select LV_FONT_SIMSUN_16_CJK
             config LV_FONT_DEFAULT_UNSCII_8
-                bool "UNSCII 8 (Perfect monospace font)"
+                bool "Unscii 8 (perfect monospace font)"
                 select LV_FONT_UNSCII_8
             config LV_FONT_DEFAULT_UNSCII_16
-                bool "UNSCII 16 (Perfect monospace font)"
+                bool "Unscii 16 (perfect monospace font)"
                 select LV_FONT_UNSCII_16
         endchoice
 
@@ -621,7 +621,7 @@ menu "LVGL configuration"
             bool "Enable subpixel rendering."
 
         config LV_FONT_SUBPX_BGR
-            bool "Use BGR instead RGB for sub-pixel rendering."
+            bool "Use bgr instead rgb for sub-pixel rendering."
             depends on LV_USE_FONT_SUBPX
             help
                 Set the pixel order of the display.
@@ -633,7 +633,7 @@ menu "LVGL configuration"
             default y
     endmenu
 
-    menu "Text Settings"
+    menu "Text settings"
         choice LV_TXT_ENC
             prompt "Select a character encoding for strings"
             help
@@ -642,9 +642,9 @@ menu "LVGL configuration"
             default LV_TXT_ENC_ASCII if LV_CONF_MINIMAL
 
             config LV_TXT_ENC_UTF8
-                bool "UTF8"
+                bool "Utf8"
             config LV_TXT_ENC_ASCII
-                bool "ASCII"
+                bool "Ascii"
         endchoice
 
         config LV_TXT_BREAK_CHARS
@@ -684,20 +684,20 @@ menu "LVGL configuration"
                 https://www.w3.org/International/articles/inline-bidi-markup/uba-basics
 
         choice
-            prompt "Set the default BIDI direction"
+            prompt "Set the default bidi direction"
             default LV_BIDI_DIR_AUTO
             depends on LV_USE_BIDI
 
             config LV_BIDI_DIR_LTR
-                bool "Left-to-Right"
+                bool "Left-to-right"
             config LV_BIDI_DIR_RTL
-                bool "Right-to-Left"
+                bool "Right-to-left"
             config LV_BIDI_DIR_AUTO
                 bool "Detect texts base direction"
         endchoice
 
         config LV_USE_ARABIC_PERSIAN_CHARS
-            bool "Enable Arabic/Persian processing"
+            bool "Enable arabic/persian processing"
             help
                 In these languages characters should be replaced with
                 an other form based on their position in the text.
@@ -717,18 +717,18 @@ menu "LVGL configuration"
             bool "Button matrix."
             default y if !LV_CONF_MINIMAL
         config LV_USE_CANVAS
-            bool "Canvas. Dependencies: lv_img."
+            bool "Canvas. dependencies: lv_img."
             select LV_USE_IMG
             default y if !LV_CONF_MINIMAL
         config LV_USE_CHECKBOX
-            bool "Check Box"
+            bool "Check box"
             default y if !LV_CONF_MINIMAL
         config LV_USE_DROPDOWN
-            bool "Drop down list. Requires: lv_label."
+            bool "Drop down list. requires: lv_label."
             select LV_USE_LABEL
             default y if !LV_CONF_MINIMAL
         config LV_USE_IMG
-            bool "Image. Requires: lv_label."
+            bool "Image. requires: lv_label."
             select LV_USE_LABEL
             default y if !LV_CONF_MINIMAL
         config LV_USE_LABEL
@@ -746,7 +746,7 @@ menu "LVGL configuration"
             bool "Line."
             default y if !LV_CONF_MINIMAL
         config LV_USE_ROLLER
-            bool "Roller. Requires: lv_label."
+            bool "Roller. requires: lv_label."
             select LV_USE_LABEL
             default y if !LV_CONF_MINIMAL
         config LV_ROLLER_INF_PAGES
@@ -754,14 +754,14 @@ menu "LVGL configuration"
             default 7
             depends on LV_USE_ROLLER
         config LV_USE_SLIDER
-            bool "Slider. Requires: lv_bar."
+            bool "Slider. requires: lv_bar."
             select LV_USE_BAR
             default y if !LV_CONF_MINIMAL
         config LV_USE_SWITCH
             bool "Switch."
             default y if !LV_CONF_MINIMAL
         config LV_USE_TEXTAREA
-            bool "Text area. Requires: lv_label."
+            bool "Text area. requires: lv_label."
             select LV_USE_LABEL
             default y if !LV_CONF_MINIMAL
         config LV_TEXTAREA_DEF_PWD_SHOW_TIME
@@ -773,7 +773,7 @@ menu "LVGL configuration"
             default y if !LV_CONF_MINIMAL
     endmenu
 
-    menu "Extra Widgets"
+    menu "Extra widgets"
         config LV_USE_ANIMIMG
             bool "Anim image."
             default y if !LV_CONF_MINIMAL
@@ -804,7 +804,7 @@ menu "LVGL configuration"
             bool "Keyboard."
             default y if !LV_CONF_MINIMAL
         config LV_USE_LED
-            bool "LED."
+            bool "Led."
             default y if !LV_CONF_MINIMAL
         config LV_USE_LIST
             bool "List."
@@ -819,7 +819,7 @@ menu "LVGL configuration"
             bool "Msgbox."
             default y if !LV_CONF_MINIMAL
         config LV_USE_SPAN
-            bool "span"
+            bool "Span"
             default y if !LV_CONF_MINIMAL
         config LV_SPAN_SNIPPET_STACK_SIZE
             int "Maximum number of span descriptor"
@@ -847,7 +847,7 @@ menu "LVGL configuration"
             bool "A simple, impressive and very complete theme"
             default y if !LV_COLOR_DEPTH_1 && !LV_CONF_MINIMAL
         config LV_THEME_DEFAULT_DARK
-            bool "Yes to set dark mode, No to set light mode"
+            bool "Yes to set dark mode, no to set light mode"
             depends on LV_USE_THEME_DEFAULT
         config LV_THEME_DEFAULT_GROW
             bool "Enable grow on press"
@@ -861,24 +861,24 @@ menu "LVGL configuration"
             bool "A very simple theme that is a good starting point for a custom theme"
             default y if !LV_COLOR_DEPTH_1 && !LV_CONF_MINIMAL
         config LV_USE_THEME_MONO
-            bool "Monochrome theme, suitable for some E-paper & dot matrix displays"
+            bool "Monochrome theme, suitable for some e-paper & dot matrix displays"
             default y if LV_COLOR_DEPTH_1 && !LV_CONF_MINIMAL
     endmenu
 
     menu "Layouts"
         config LV_USE_FLEX
-            bool "A layout similar to Flexbox in CSS."
+            bool "A layout similar to flexbox in css."
             default y if !LV_CONF_MINIMAL
         config LV_USE_GRID
-            bool "A layout similar to Grid in CSS."
+            bool "A layout similar to grid in css."
             default y if !LV_CONF_MINIMAL
     endmenu
 
-    menu "3rd Party Libraries"
+    menu "3rd party libraries"
         config LV_USE_FS_STDIO
-            bool "File system on top of stdio API"
+            bool "File system on top of stdio api"
         config LV_FS_STDIO_LETTER
-            int "Set an upper cased letter on which the drive will accessible (e.g. 'A' i.e. 65 )"
+            int "Set an upper cased letter on which the drive will accessible (e.g. 'a' i.e. 65 )"
             default 0
             depends on LV_USE_FS_STDIO
         config LV_FS_STDIO_PATH
@@ -889,9 +889,9 @@ menu "LVGL configuration"
             depends on LV_USE_FS_STDIO
 
         config LV_USE_FS_POSIX
-            bool "File system on top of posix API"
+            bool "File system on top of posix api"
         config LV_FS_POSIX_LETTER
-            int "Set an upper cased letter on which the drive will accessible (e.g. 'A' i.e. 65)"
+            int "Set an upper cased letter on which the drive will accessible (e.g. 'a' i.e. 65)"
             default 0
             depends on LV_USE_FS_POSIX
         config LV_FS_POSIX_PATH
@@ -903,9 +903,9 @@ menu "LVGL configuration"
             depends on LV_USE_FS_POSIX
 
         config LV_USE_FS_WIN32
-            bool "File system on top of Win32 API"
+            bool "File system on top of win32 api"
         config LV_FS_WIN32_LETTER
-            int "Set an upper cased letter on which the drive will accessible (e.g. 'A' i.e. 65)"
+            int "Set an upper cased letter on which the drive will accessible (e.g. 'a' i.e. 65)"
             default 0
             depends on LV_USE_FS_WIN32
         config LV_FS_WIN32_PATH
@@ -917,9 +917,9 @@ menu "LVGL configuration"
             depends on LV_USE_FS_WIN32
 
         config LV_USE_FS_FATFS
-            bool "File system on top of FatFS"
+            bool "File system on top of fatfs"
         config LV_FS_FATFS_LETTER
-            int "Set an upper cased letter on which the drive will accessible (e.g. 'A' i.e. 65)"
+            int "Set an upper cased letter on which the drive will accessible (e.g. 'a' i.e. 65)"
             default 0
             depends on LV_USE_FS_FATFS
         config LV_FS_FATFS_CACHE_SIZE
@@ -928,36 +928,36 @@ menu "LVGL configuration"
             depends on LV_USE_FS_FATFS
 
         config LV_USE_PNG
-            bool "PNG decoder library"
+            bool "Png decoder library"
 
         config LV_USE_BMP
-            bool "BMP decoder library"
+            bool "Bmp decoder library"
 
         config LV_USE_SJPG
-            bool "JPG + split JPG decoder library"
+            bool "Jpg + split jpg decoder library"
 
         config LV_USE_GIF
-            bool "GIF decoder library"
+            bool "Gif decoder library"
 
         config LV_USE_QRCODE
-            bool "QR code library"
+            bool "Qr code library"
 
         config LV_USE_FREETYPE
-            bool "FreeType library"
+            bool "Freetype library"
         if LV_USE_FREETYPE
-            menu "FreeType cache config"
+            menu "Freetype cache config"
                 config LV_FREETYPE_CACHE_SIZE
-                int "Memory used by FreeType to cache characters [bytes] (-1: no caching)"
+                int "Memory used by freetype to cache characters [bytes] (-1: no caching)"
                 default 16384
                 if LV_FREETYPE_CACHE_SIZE >= 0
                     config LV_FREETYPE_SBIT_CACHE
-                        bool "enable sbit cache"
+                        bool "Enable sbit cache"
                         default n
                     config LV_FREETYPE_CACHE_FT_FACES
-                        int "The maximum number of FT_Face(0: use defaults)"
+                        int "The maximum number of ft_face(0: use defaults)"
                         default 0
                     config LV_FREETYPE_CACHE_FT_SIZES
-                        int "The maximum number of FT_Size(0: use defaults)"
+                        int "The maximum number of ft_size(0: use defaults)"
                         default 0
                 endif
             endmenu
@@ -967,7 +967,7 @@ menu "LVGL configuration"
             bool "Lottie library"
 
         config LV_USE_FFMPEG
-            bool "FFmpeg library"
+            bool "Ffmpeg library"
         config LV_FFMPEG_DUMP_FORMAT
             bool "Dump format"
             depends on LV_USE_FFMPEG
@@ -976,11 +976,11 @@ menu "LVGL configuration"
 
     menu "Others"
         config LV_USE_SNAPSHOT
-            bool "Enable API to take snapshot"
+            bool "Enable api to take snapshot"
             default y if !LV_CONF_MINIMAL
 
         config LV_USE_MONKEY
-            bool "Enable Monkey test"
+            bool "Enable monkey test"
             default n
 
         config LV_USE_GRIDNAV
@@ -992,7 +992,7 @@ menu "LVGL configuration"
             default n
 
         config LV_USE_IMGFONT
-            bool "draw img in label or span obj"
+            bool "Draw img in label or span obj"
             default n
         config LV_IMGFONT_PATH_MAX_LEN
             int "Imgfont image file path maximum length"
@@ -1008,10 +1008,10 @@ menu "LVGL configuration"
             default n
 
         config LV_USE_IME_PINYIN
-            bool "Enable Pinyin input method"
+            bool "Enable pinyin input method"
             default n
         config LV_IME_PINYIN_USE_K9_MODE
-            bool "Enable Pinyin input method 9 key input mode"
+            bool "Enable pinyin input method 9 key input mode"
             depends on LV_USE_IME_PINYIN
             default n
         config LV_IME_PINYIN_K9_CAND_TEXT_NUM
@@ -1019,7 +1019,7 @@ menu "LVGL configuration"
             depends on LV_IME_PINYIN_USE_K9_MODE
             default 3
         config LV_IME_PINYIN_USE_DEFAULT_DICT
-            bool "Use built-in Thesaurus"
+            bool "Use built-in thesaurus"
             depends on LV_USE_IME_PINYIN
             default y
             help
@@ -1056,35 +1056,35 @@ menu "LVGL configuration"
             bool "Benchmark your system"
             default n
         config LV_DEMO_BENCHMARK_RGB565A8
-            bool "Use RGB565A8 images with 16 bit color depth instead of ARGB8565"
+            bool "Use rgb565a8 images with 16 bit color depth instead of argb8565"
             depends on LV_USE_DEMO_BENCHMARK
             default n
 
         config LV_USE_DEMO_STRESS
-            bool "Stress test for LVGL"
+            bool "Stress test for lvgl"
             default n
 
         config LV_USE_DEMO_MUSIC
             bool "Music player demo"
             default n
         config LV_DEMO_MUSIC_SQUARE
-            bool "Enable Square"
+            bool "Enable square"
             depends on LV_USE_DEMO_MUSIC
             default n
         config LV_DEMO_MUSIC_LANDSCAPE
-            bool "Enable Landscape"
+            bool "Enable landscape"
             depends on LV_USE_DEMO_MUSIC
             default n
         config LV_DEMO_MUSIC_ROUND
-            bool "Enable Round"
+            bool "Enable round"
             depends on LV_USE_DEMO_MUSIC
             default n
         config LV_DEMO_MUSIC_LARGE
-            bool "Enable Large"
+            bool "Enable large"
             depends on LV_USE_DEMO_MUSIC
             default n
         config LV_DEMO_MUSIC_AUTO_PLAY
-            bool "Enable Auto play"
+            bool "Enable auto play"
             depends on LV_USE_DEMO_MUSIC
             default n
     endmenu

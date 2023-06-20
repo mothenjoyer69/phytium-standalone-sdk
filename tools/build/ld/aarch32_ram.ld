@@ -8,8 +8,7 @@ ENTRY(_boot)
 
 MEMORY
 {
-    ROM (rx) : ORIGIN = CONFIG_ROM_START_UP_ADDR, LENGTH = CONFIG_ROM_SIZE_MB * 1M
-    RAM (rwx): ORIGIN = CONFIG_RAM_START_UP_ADDR, LENGTH = CONFIG_RAM_SIZE_MB * 1M
+    MEMORY_SPACE (rwx) : ORIGIN = CONFIG_IMAGE_LOAD_ADDRESS, LENGTH = CONFIG_IMAGE_MAX_LENGTH
 }
 
 SECTIONS
@@ -19,7 +18,7 @@ SECTIONS
         . = ALIGN(64);
         KEEP(*(.vectors))
 
-    } > ROM
+    } > MEMORY_SPACE
 
     .text : {
         *(.text*)
@@ -33,16 +32,16 @@ SECTIONS
         *(.ARM.extab)
         *(.gnu.linkonce.armextab.*)
         *(.note.gnu.build-id)
-     } > ROM /* .text should linked to ROM */
+     } > MEMORY_SPACE /* .text should linked to MEMORY_SPACE */
     . = ALIGN(8);
 
     .interp : {
         KEEP (*(.interp))
-    } > ROM
+    } > MEMORY_SPACE
 
     .note-ABI-tag : {
         KEEP (*(.note-ABI-tag))
-    } > ROM
+    } > MEMORY_SPACE
 
     .rodata :{
         __rodata_start = .;
@@ -50,22 +49,24 @@ SECTIONS
         *(.rodata.*)
         *(.gnu.linkonce.r.*)
         __rodata_end = .;
-    } > ROM
+    } > MEMORY_SPACE
 
     .rodata1 : {
         __rodata1_start = .;
         *(.rodata1)
         *(.rodata1.*)
         __rodata1_end = .;
-    } > ROM
+    } > MEMORY_SPACE
 
     /* 定义 amp_img section */
     .amp_img :
     {
-        img_start = .;
+        amp_img_start = .;
         KEEP(*(.my_amp_img))
-        img_end = .;
-    } > ROM
+        amp_img_end = .;
+    } > MEMORY_SPACE
+
+    #include "image_in.ld"
 
     .le_shell  (ALIGN(64)):{
         . = ALIGN(4096);
@@ -74,29 +75,29 @@ SECTIONS
         _shell_command_end = .;
         . = ALIGN(4096); /* align to page size */
         _shell_code_end = .;
-    }> ROM
+    } > MEMORY_SPACE
 
     .init :{
         KEEP (*(SORT_NONE(.init)))
-    }> ROM
+    } > MEMORY_SPACE
 
     .fini :{
         KEEP (*(SORT_NONE(.fini)))
-    }> ROM
+    } > MEMORY_SPACE
 
     .eh_frame :{
         KEEP (*(.eh_frame))
-    }> ROM
+    } > MEMORY_SPACE
 
     .ARM.extab :{
         *(.ARM.extab* .gnu.linkonce.armextab.*)
-    }> ROM
+    } > MEMORY_SPACE
 
     .ARM.exidx :{
         __exidx_start = .;
         *(.ARM.exidx* .gnu.linkonce.armexidx.*)
         __exidx_end = .;
-    }> ROM
+    } > MEMORY_SPACE
 
     /* to support c++ global variable constructor */
     .init_array : {
@@ -105,7 +106,7 @@ SECTIONS
         KEEP (*(SORT(.init_array.*)))
         KEEP (*(.init_array))
         __init_array_end = .;
-    } > ROM
+    } > MEMORY_SPACE
 
     /* to support c++ global variable de-constructor */
     .fini_array :{
@@ -114,7 +115,7 @@ SECTIONS
         KEEP (*(SORT(.fini_array.*)))
         KEEP (*(.fini_array ))
         PROVIDE_HIDDEN (__fini_array_end = .);
-    }> ROM
+    } > MEMORY_SPACE
 
     .dtors :{
         KEEP (*crtbegin.o(.dtors))
@@ -123,13 +124,13 @@ SECTIONS
         KEEP (*(SORT(.dtors.*)))
         KEEP (*(.dtors))
         . = ALIGN(16);
-    }> ROM
+    } > MEMORY_SPACE
     
     .gcc_except_table : {
         . = ALIGN(8);
         *(.gcc_except_table)
         . = ALIGN(16);
-    } > ROM
+    } > MEMORY_SPACE
 
     /* data segment, contains data that can be modified by the program at run-time,
        global and static variables that have a non-zero initial value will normally go here */
@@ -139,7 +140,7 @@ SECTIONS
         . = ALIGN(4096); /* align to page size */
         __data_end__ = .;  
         __rom_end__ = .;      
-    } > ROM /* link it all to RAM */
+    } > MEMORY_SPACE /* link it all to RAM */
 
     /* unitialized data segment, variables explicitly initialized with zero to BSS */
     .bss (NOLOAD): {
@@ -148,7 +149,7 @@ SECTIONS
         *(.bss)
         __bss_end__ = .;
         _bss_end = __bss_end__;                
-    } > RAM
+    } > MEMORY_SPACE
 
     .sbss (NOLOAD) : {
     __sbss_start__ = .;
@@ -156,7 +157,7 @@ SECTIONS
     *(.sbss.*)
     *(.gnu.linkonce.sb.*)
     __sbss_end__ = .;
-    } > RAM
+    } > MEMORY_SPACE
 
     .heap (NOLOAD):{
         . = ALIGN(16);
@@ -167,7 +168,7 @@ SECTIONS
         . += CONFIG_HEAP_SIZE* 1M;
         _heap_end = .;
         HeapLimit = .; /* Add for _sbrk */
-    } > RAM
+    } > MEMORY_SPACE
 
     .stack (NOLOAD):{
 
@@ -202,7 +203,7 @@ SECTIONS
         . = ALIGN(16);
         __undef_stack = .;
 
-    } > RAM
+    } > MEMORY_SPACE
 
 #ifdef  CONFIG_USE_OPENAMP
 #include "ft_openamp.ld"

@@ -56,8 +56,6 @@ typedef struct
 
 /************************** Function Prototypes ******************************/
 
-InputParm *InputParaReturn(void);
-
 /*detect the hpd status*/
 void FMediaHpdDetect(void);
 

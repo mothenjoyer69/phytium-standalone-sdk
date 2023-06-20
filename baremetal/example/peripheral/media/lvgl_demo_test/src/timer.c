@@ -28,62 +28,79 @@
 #include "finterrupt.h"
 #include "ftypes.h"
 #include "fparameters.h"
-#include "lv_port_disp.h"
+#include "fdebug.h"
+#include "fassert.h"
+#include "shell_port.h"
+#include "lv_disp_test.h"
+#include "../lvgl.h"
+#include "lv_conf.h"
 
 /************************** Variable Definitions *****************************/
 #ifdef __aarch64__
-    volatile u64 timer_hz = 1000;
+    volatile u64 TIMER_BASE_RATE_HZ = 1000;
 #else
-    volatile u32 timer_hz = 1000;
+    volatile u32 TIMER_BASE_RATE_HZ = 1000;
 #endif
+#define TIMER_INTERRUPT_PRO IRQ_PRIORITY_VALUE_3
 
+static u64 timer_base_cnt = 0;
 /************************** Function Prototypes ******************************/
-static void GenericTimerIrq(s32 vector, void *param)
-{
 
+static void GenericTimerIntrHandler(s32 vector, void *param)
+{
+    (void)vector;
+    FASSERT(param != 0);
+    u32 timer_base_freq = (u32)(uintptr)param;
+    timer_base_cnt++;
     lv_tick_inc(1);
-    GenericTimerSetTimerValue(GENERIC_TIMER_ID0, GenericTimerFrequecy() / timer_hz);
+    GenericTimerSetTimerValue(GENERIC_TIMER_ID0, GenericTimerFrequecy() / timer_base_freq);/* clear tick intrrupt */
 }
 
-static void TimerSetup(void)
+void TimerLoopInit(void)
 {
-    u32 cntFrq;
-
+    u32 cnt_frq;
+    timer_base_cnt = 0;
     /* disable timer and get system frequency */
     GenericTimerStop(GENERIC_TIMER_ID0);
-    cntFrq = GenericTimerFrequecy();
+    cnt_frq = GenericTimerFrequecy();
 
     /* set tick rate */
-    GenericTimerSetTimerValue(GENERIC_TIMER_ID0, cntFrq / timer_hz);
+    GenericTimerSetTimerValue(GENERIC_TIMER_ID0, cnt_frq / TIMER_BASE_RATE_HZ);
     GenericTimerInterruptEnable(GENERIC_TIMER_ID0);
-}
 
-static void TimerSetupInterrupts(void)
-{
     /* set generic timer intrrupt */
-    InterruptSetPriority(GENERIC_TIMER_NS_IRQ_NUM, 0);
+    InterruptSetPriority(GENERIC_TIMER_NS_IRQ_NUM, TIMER_INTERRUPT_PRO);
 
     /* install tick handler */
-    InterruptInstall(GENERIC_TIMER_NS_IRQ_NUM, GenericTimerIrq,
-                     (void *)timer_hz, "GenericTimerTick");
-}
+    InterruptInstall(GENERIC_TIMER_NS_IRQ_NUM, GenericTimerIntrHandler,
+                     (void *)TIMER_BASE_RATE_HZ, "GenericTimerTick");
 
-void TimerInit(void)
-{
-    TimerSetup();
-    TimerSetupInterrupts();
-}
-
-void TimerEnable(void)
-{
     /* enable intrrupt */
     InterruptUmask(GENERIC_TIMER_NS_IRQ_NUM);
     GenericTimerStart(GENERIC_TIMER_ID0);
 }
 
-void TimerDisable(void)
+
+void TimerLoop(void)
 {
-    /* enable intrrupt */
-    InterruptMask(GENERIC_TIMER_NS_IRQ_NUM);
-    GenericTimerStop(GENERIC_TIMER_ID0);
+    static u32 _5ms_appear = 0;
+    TimerLoopInit();
+    LSUserShellInit();
+
+    while (1)
+    {
+        LSuserShellNoWaitLoop();
+
+        if (((timer_base_cnt % 5) == 0) && (_5ms_appear == 0)) /*5ms task */
+        {
+            _5ms_appear = 1;
+            lv_hpd_detect();
+        }
+        else if ((timer_base_cnt % 5) != 0)
+        {
+            _5ms_appear = 0;
+        }
+    }
 }
+
+

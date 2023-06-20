@@ -19,8 +19,8 @@ CONFIG_TARGET_ARMV8_AARCH64=y
 CONFIG_USE_CACHE=y
 # CONFIG_USE_L3CACHE is not set
 CONFIG_USE_MMU=y
-# CONFIG_USE_SYS_TICK is not set
 # CONFIG_MMU_DEBUG_PRINTS is not set
+# CONFIG_BOOT_WITH_FLUSH_CACHE is not set
 # end of Arch Configuration
 
 #
@@ -39,12 +39,14 @@ CONFIG_DEFAULT_DEBUG_PRINT_UART1=y
 #
 # Components Configuration
 #
-# CONFIG_USE_SPI is not set
+CONFIG_USE_SPI=y
+CONFIG_USE_FSPIM=y
 # CONFIG_USE_QSPI is not set
 CONFIG_USE_GIC=y
 CONFIG_ENABLE_GICV3=y
 # CONFIG_USE_SERIAL is not set
-# CONFIG_USE_GPIO is not set
+CONFIG_USE_GPIO=y
+CONFIG_ENABLE_FGPIO=y
 # CONFIG_USE_ETH is not set
 # CONFIG_USE_CAN is not set
 # CONFIG_USE_I2C is not set
@@ -62,11 +64,16 @@ CONFIG_ENABLE_GICV3=y
 # CONFIG_USE_PWM is not set
 # CONFIG_USE_IPC is not set
 # CONFIG_USE_MEDIA is not set
+# CONFIG_USE_SCMI_MHU is not set
 # end of Components Configuration
 # end of Platform Setting
 
 #
 # Building Option
+#
+
+#
+# Sdk common configuration
 #
 # CONFIG_LOG_VERBOS is not set
 # CONFIG_LOG_DEBUG is not set
@@ -74,11 +81,19 @@ CONFIG_ENABLE_GICV3=y
 # CONFIG_LOG_WARN is not set
 CONFIG_LOG_ERROR=y
 # CONFIG_LOG_NONE is not set
+# CONFIG_LOG_EXTRA_INFO is not set
+# CONFIG_LOG_DISPALY_CORE_NUM is not set
+# CONFIG_BOOTUP_DEBUG_PRINTS is not set
 CONFIG_USE_DEFAULT_INTERRUPT_CONFIG=y
 CONFIG_INTERRUPT_ROLE_MASTER=y
 # CONFIG_INTERRUPT_ROLE_SLAVE is not set
-# CONFIG_LOG_EXTRA_INFO is not set
-# CONFIG_BOOTUP_DEBUG_PRINTS is not set
+# end of Sdk common configuration
+
+#
+# Image information configuration
+#
+# CONFIG_IMAGE_INFO is not set
+# end of Image information configuration
 
 #
 # Linker Options
@@ -111,6 +126,8 @@ CONFIG_GCC_OPTIMIZE_LEVEL=0
 
 CONFIG_OUTPUT_BINARY=y
 # end of Compiler Options
+
+# CONFIG_AUTO_GENERATE_MK_DEP is not set
 # end of Building Option
 
 #
@@ -150,5 +167,7 @@ CONFIG_CONSOLE_BAUD_115200B=y
 CONFIG_CONSOLE_BAUD_OTHER_VAL=115200
 CONFIG_CONSOLE_BAUD=115200
 # CONFIG_CONSOLE_UPLOAD_TFTP is not set
-CONFIG_CONSOLE_FLASH_YMODEM=y
+CONFIG_CONSOLE_UPLOAD_YMODEM=y
+CONFIG_CONSOLE_UPLOAD_DIR="/mnt/d/tftboot"
+CONFIG_CONSOLE_UPLOAD_IMAGE_NAME="baremetal"
 # end of PC Console Configuration

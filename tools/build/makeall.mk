@@ -6,6 +6,10 @@ IMAGE_NAME ?= baremetal
 # 
 IMAGE_OUTPUT ?=.
 
+Q ?= @
+
+export Q
+
 # sdk tools path
 # config path
 SDK_KCONFIG_DIR ?= $(SDK_DIR)/tools/build/Kconfiglib

@@ -15,8 +15,8 @@
 #define CONFIG_TARGET_ARMV8_AARCH64
 #define CONFIG_USE_CACHE
 #define CONFIG_USE_MMU
-/* CONFIG_USE_SYS_TICK is not set */
 /* CONFIG_MMU_DEBUG_PRINTS is not set */
+/* CONFIG_BOOT_WITH_FLUSH_CACHE is not set */
 /* end of Arch Configuration */
 
 /* Board Configuration */
@@ -68,17 +68,26 @@
 
 /* Building Option */
 
+/* Sdk common configuration */
+
 /* CONFIG_LOG_VERBOS is not set */
 /* CONFIG_LOG_DEBUG is not set */
 #define CONFIG_LOG_INFO
 /* CONFIG_LOG_WARN is not set */
 /* CONFIG_LOG_ERROR is not set */
 /* CONFIG_LOG_NONE is not set */
+/* CONFIG_LOG_EXTRA_INFO is not set */
+/* CONFIG_LOG_DISPALY_CORE_NUM is not set */
+/* CONFIG_BOOTUP_DEBUG_PRINTS is not set */
 #define CONFIG_USE_DEFAULT_INTERRUPT_CONFIG
 #define CONFIG_INTERRUPT_ROLE_MASTER
 /* CONFIG_INTERRUPT_ROLE_SLAVE is not set */
-/* CONFIG_LOG_EXTRA_INFO is not set */
-/* CONFIG_BOOTUP_DEBUG_PRINTS is not set */
+/* end of Sdk common configuration */
+
+/* Image information configuration */
+
+/* CONFIG_IMAGE_INFO is not set */
+/* end of Image information configuration */
 
 /* Linker Options */
 
@@ -106,6 +115,7 @@
 /* end of Cross-Compiler Setting */
 #define CONFIG_OUTPUT_BINARY
 /* end of Compiler Options */
+/* CONFIG_AUTO_GENERATE_MK_DEP is not set */
 /* end of Building Option */
 
 /* Library Configuration */
@@ -143,6 +153,8 @@
 #define CONFIG_CONSOLE_BAUD 115200
 /* CONFIG_CONSOLE_UPLOAD_TFTP is not set */
 #define CONFIG_CONSOLE_UPLOAD_YMODEM
+#define CONFIG_CONSOLE_UPLOAD_DIR "/mnt/d/tftboot"
+#define CONFIG_CONSOLE_UPLOAD_IMAGE_NAME "baremetal"
 /* end of PC Console Configuration */
 
 #endif

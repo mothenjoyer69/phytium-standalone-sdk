@@ -1,15 +1,15 @@
-menu "MODBUS Configuration"
+menu "Modbus configuration"
 
     config USE_MODBUS_ASCII
-        prompt "ASCII mode"
+        prompt "Ascii mode"
         bool
         default n
     config USE_MODBUS_RTU
-        prompt "RTU mode"
+        prompt "Rtu mode"
         bool
         default n
     config USE_MODBUS_TCP
-        prompt "TCP mode"
+        prompt "Tcp mode"
         bool
         default n   
 

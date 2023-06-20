@@ -78,7 +78,7 @@ CONFIG_ENABLE_Pl011_UART=y
 #
 
 #
-# SDK common configuration
+# Sdk common configuration
 #
 # CONFIG_LOG_VERBOS is not set
 # CONFIG_LOG_DEBUG is not set
@@ -92,7 +92,13 @@ CONFIG_LOG_ERROR=y
 CONFIG_USE_DEFAULT_INTERRUPT_CONFIG=y
 CONFIG_INTERRUPT_ROLE_MASTER=y
 # CONFIG_INTERRUPT_ROLE_SLAVE is not set
-# end of SDK common configuration
+# end of Sdk common configuration
+
+#
+# Image information configuration
+#
+# CONFIG_IMAGE_INFO is not set
+# end of Image information configuration
 
 #
 # Linker Options
@@ -122,7 +128,7 @@ CONFIG_UNDEF_STACK_SIZE=0x1000
 #
 # Cross-Compiler Setting
 #
-CONFIG_GCC_OPTIMIZE_LEVEL=3
+CONFIG_GCC_OPTIMIZE_LEVEL=0
 # CONFIG_USE_EXT_COMPILER is not set
 # CONFIG_USE_KLIN_SYS is not set
 # end of Cross-Compiler Setting
@@ -146,13 +152,13 @@ CONFIG_USE_NEW_LIBC=y
 CONFIG_USE_LETTER_SHELL=y
 
 #
-# Letter Shell Configuration
+# Letter shell configuration
 #
 CONFIG_LS_PL011_UART=y
 CONFIG_DEFAULT_LETTER_SHELL_USE_UART1=y
 # CONFIG_DEFAULT_LETTER_SHELL_USE_UART0 is not set
 # CONFIG_DEFAULT_LETTER_SHELL_USE_UART2 is not set
-# end of Letter Shell Configuration
+# end of Letter shell configuration
 
 # CONFIG_USE_AMP is not set
 # CONFIG_USE_SDMMC_CMD is not set

@@ -1,6 +1,6 @@
-menu "Letter Shell Configuration"
+menu "Letter shell configuration"
     choice LETTER_SHELL_USART_TYPE
-        prompt "Usart Drivers"
+        prompt "Usart drivers"
         default LS_PL011_UART
         help
             Select Usart Driver for Letter Shell
@@ -8,11 +8,11 @@ menu "Letter Shell Configuration"
         config LS_PL011_UART
             select USE_SERIAL
             select ENABLE_Pl011_UART
-            bool "PL011"
+            bool "Pl011"
         
         if LS_PL011_UART
             choice LETTER_SHELL_USE_UART_INSTANCE
-            prompt "Select Debug uart instance"
+            prompt "Select debug uart instance"
             default DEFAULT_LETTER_SHELL_USE_UART1
             help
                 Select arch for build

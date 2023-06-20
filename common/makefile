@@ -9,7 +9,8 @@ CSRCS_FILES := fassert.c \
 				finterrupt.c \
 				fprintf.c \
 				fprintk.c \
-				fsleep.c  
+				fsleep.c  \
+				fimage_info.c
 #LIBS_NAME ?= libcommon
 
 include $(SDK_DIR)/tools/build/compiler.mk

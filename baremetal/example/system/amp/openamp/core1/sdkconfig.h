@@ -78,7 +78,7 @@
 
 /* Building Option */
 
-/* SDK common configuration */
+/* Sdk common configuration */
 
 #define CONFIG_LOG_VERBOS
 /* CONFIG_LOG_DEBUG is not set */
@@ -92,7 +92,12 @@
 #define CONFIG_USE_DEFAULT_INTERRUPT_CONFIG
 /* CONFIG_INTERRUPT_ROLE_MASTER is not set */
 #define CONFIG_INTERRUPT_ROLE_SLAVE
-/* end of SDK common configuration */
+/* end of Sdk common configuration */
+
+/* Image information configuration */
+
+/* CONFIG_IMAGE_INFO is not set */
+/* end of Image information configuration */
 
 /* Linker Options */
 

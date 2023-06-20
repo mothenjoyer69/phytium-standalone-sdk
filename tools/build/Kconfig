@@ -1,6 +1,6 @@
 source "$(SDK_DIR)/tools/build/user/user.kconfig"
 
-menu "Build Setup"
+menu "Build setup"
 
 config CHECK_DEPS
 	bool 	"Compiling deps"
@@ -8,26 +8,26 @@ config CHECK_DEPS
 	help
 		Dependency Tracking and Automatic Recompilation
 
-menu "Optimization Options"
+menu "Optimization options"
 
 choice
-	prompt "Optimization Level"
+	prompt "Optimization level"
 	default DEBUG_NOOPT if DEBUG_SYMBOLS
 	default DEBUG_FULLOPT if !DEBUG_SYMBOLS
 
 config DEBUG_NOOPT
-	bool "Suppress Optimization"
+	bool "Suppress optimization"
 	help
 		Build without optimization.  This is often helpful when debugging code.
 
 config DEBUG_CUSTOMOPT
-	bool "Custom Optimization"
+	bool "Custom optimization"
 	help
 		Select a custom debug level.  This is often helpful if you suspect an
 		optimization level error and want to lower the level of optimization.
 
 config DEBUG_FULLOPT
-	bool "Normal, Full optimization"
+	bool "Normal, full optimization"
 	help
 		Build full optimization.  This is the normal case for production
 		firmware.
@@ -43,7 +43,7 @@ config DEBUG_ENABLE_ALL_WARNING
 		even in conjunction with macros.
 
 config DEBUG_OPTLEVEL
-	string "Custom Optimization Level"
+	string "Custom optimization level"
 	default "-O2"
 	depends on DEBUG_CUSTOMOPT
 	help
@@ -101,7 +101,7 @@ config ARCH_COVERAGE_ALL
 		significantly.
 
 config LTO_FULL
-	bool "GNU Full LTO (EXPERIMENTAL)"
+	bool "Gnu full lto (experimental)"
 	# depends on ARCH_TOOLCHAIN_GNU
 	help
 		Link time optimization is implemented as a GCC front end for a bytecode
@@ -111,10 +111,10 @@ config LTO_FULL
 
 endmenu # Optimization Options
 
-menu "Debug Options"
+menu "Debug options"
 
 config WALL_WARNING_ERROR
-	bool "all warnings is errors."
+	bool "All warnings is errors."
 	default n
 	help
 		Make all warnings into errors.
@@ -126,7 +126,7 @@ config STRICT_PROTOTYPES
 		Warn if a function is declared or defined without specifying the argument types.
 
 config DEBUG_SYMBOLS
-    bool "Generate Debug Symbols"
+    bool "Generate debug symbols"
 	default n
 	help
 		Build with debug symbols (needed for use with a debugger).
@@ -154,7 +154,7 @@ config STACK_CANARIES
 		in footprint and an associated decrease in performance.
 
 config ENABLE_WSHADOW
-    bool "Enable -Wshadow warning"
+    bool "Enable -wshadow warning"
     help
         Enable the -Wshadow warning in the compiler.
         This option warns whenever a local variable shadows another 
@@ -162,7 +162,7 @@ config ENABLE_WSHADOW
         a built-in function is shadowed.
 
 config ENABLE_WUNDEF
-    bool "Enable -Wundef warning"
+    bool "Enable -wundef warning"
     help
         Enable the -Wundef warning in the compiler.
         This option warns if an undefined identifier is evaluated 

@@ -390,7 +390,6 @@ uint32_t lv_disp_get_inactive_time(const lv_disp_t * disp)
         t = LV_MIN(t, elaps);
         d = lv_disp_get_next(d);
     }
-
     return t;
 }
 

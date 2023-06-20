@@ -64,10 +64,10 @@ FError FDpInitAux(FDpCtrl *instance_p);
 FError FDpWaitAuxReply(FDpCtrl *instance_p);
 
 /*translate the dp information the dpsync*/
-FError FDpTimingToDpSync(Auxtable *instance_p, FDpSyncParameter *sync);
+FError FDpTimingToDpSync(Auxtable *list, FDpSyncParameter *sync);
 
 /*translate the dc information the dcsync*/
-FError FDpTimingToDcSync(Auxtable *instance_p, FDcSyncParameter *sync);
+FError FDpTimingToDcSync(Auxtable *list, FDcSyncParameter *sync);
 
 /* write phy register through aux channel.*/
 FError FDpSinkDpcdWrite(FDpCtrl *instance_p, uintptr addr, u8 data);

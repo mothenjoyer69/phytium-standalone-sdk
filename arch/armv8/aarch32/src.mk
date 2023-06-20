@@ -8,7 +8,6 @@ ARCH_CSRCS := fcache.c \
 				fpsci.c 
 
 ARCH_ASRCS += $(TOOL_PATH)/fboot.S \
-				$(TOOL_PATH)/fcp15.S \
 				$(TOOL_PATH)/fcrt0.S \
 				$(TOOL_PATH)/fsmccc_call.S \
 				$(TOOL_PATH)/fvectors.S \

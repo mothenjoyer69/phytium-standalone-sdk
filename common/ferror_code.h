@@ -52,6 +52,7 @@ typedef enum
     ErrCommGeneral = 0,
     ErrCommMemp,
     ErrInterrupt,
+    ErrElf,
 } FtErrCodeCommMask;
 
 /* BSP模块的错误子模块定义 */

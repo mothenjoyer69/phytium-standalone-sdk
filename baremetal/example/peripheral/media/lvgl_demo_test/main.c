@@ -19,18 +19,18 @@
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- *  1.0  Wangzq     2022/12/20  Modify the format and establish the version
+ *  1.0  Wangzq     2022/12/20   Modify the format and establish the version
  */
 
 #include "sdkconfig.h"
 #ifndef SDK_CONFIG_H__
     #warning "Please include sdkconfig.h"
 #endif
-
+extern void TimerLoop(void);
 #include "shell_port.h"
 
 int main()
 {
-    LSUserShellLoop();
+    TimerLoop();
     return 0;
 }

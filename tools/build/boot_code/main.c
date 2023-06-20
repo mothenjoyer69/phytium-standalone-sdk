@@ -35,23 +35,26 @@
 #include "felf.h"
 #include "fparameters.h"
 #include "fcpu_info.h"
+#include "fimage_info.h"
+#include "fpsci.h"
 
-extern  unsigned long img_start ;
-extern  unsigned long img_end ;
+extern  void * amp_img_start ;
+extern  void * amp_img_end ;
 
 
 typedef struct 
 {
-    unsigned long image_start_address ;
+    void * image_start_address ;
+    FImageInfo image_info ;
 } amp_pack_img;
 
 static amp_pack_img multcore_img[FCORE_NUM] = {0};
 
 
 
-static unsigned long CheckElfStartAddress(unsigned long address)
+static void * CheckElfStartAddress(void * address)
 {
-    if(ElfIsImageValid(address))
+    if(ElfIsImageValid((unsigned long)address))
     {
         return address;
     }
@@ -60,127 +63,73 @@ static unsigned long CheckElfStartAddress(unsigned long address)
 
 static FError LoadCpu(void)
 {
-    unsigned long temp_address = &img_start;
-    unsigned long boot_elf_address = NULL;
-    unsigned long cpu_raise_address = NULL;
-    int current_idx = 0;
-    int i;
+    void * temp_address = &amp_img_start;
+    FImageInfo image_info ;
+    u32 cpu_core_mask = 0 ;
     FError ret;
     u32 cpu_id;
-    printf("&img_start is %p \r\n",&img_start) ;
-    while (temp_address < (unsigned long)&img_end)
+
+    while (temp_address < (void *)&amp_img_end)
     {
-        boot_elf_address = CheckElfStartAddress((void *)temp_address);
-        if(boot_elf_address != NULL  && (current_idx < FCORE_NUM))
+        void * boot_elf_address = CheckElfStartAddress((void *)temp_address);
+        if(boot_elf_address != NULL)
         {
-            printf("Vaild elf in %p \r\n",boot_elf_address);
-            cpu_raise_address = ElfLoadElfImagePhdr(boot_elf_address);
-            printf("cpu_raise_address is ready %p \r\n",cpu_raise_address);
-            if(cpu_raise_address)
+            u32 length = sizeof(FImageInfo);
+            memset(&image_info,0,sizeof(image_info));
+            ret = ElfGetSection((unsigned long)boot_elf_address, ".image_info", (u8 *)&image_info, &length);
+            if(!ret)
             {
-                printf("cpu_raise_address is ready %p\r\n",cpu_raise_address);
-                printf("current_idx is %d \r\n", current_idx);
-                multcore_img[current_idx].image_start_address = cpu_raise_address;
-                current_idx++;
+                if(cpu_core_mask & (1 << image_info.process_core) )
+                {
+                    printf("Error: Multiple programs for a single core \r\n");
+                    return -4;
+                }
+
+                cpu_core_mask |= (1 << image_info.process_core);
+                multcore_img[image_info.process_core].image_start_address = (void * )ElfLoadElfImagePhdr((unsigned long)boot_elf_address);
             }
         }
         temp_address++;
     }
     
-    if(current_idx == 0)
+    if(cpu_core_mask == 0 || __builtin_popcount(cpu_core_mask) > FCORE_NUM)
     {
-        return -1;
-    }
-
-    if(current_idx >= FCORE_NUM)
-    {
-        return -2;
+        printf("Error: No valid ELF image found or the number of found images exceeds the limit of FCORE_NUM \r\n");
+        return (cpu_core_mask == 0) ? -1 : -2;
     }
 
     ret = GetCpuId(&cpu_id);
     if(ret != ERR_SUCCESS )
     {
+        printf("Error: Failed to get CPU ID \r\n");
         return -3;
     }
 
-    for (i = 0; i< current_idx; i++)
+    for (int i = 0; i< FCORE_NUM; i++)
     {
-        if(i != cpu_id)
+        if(((1<<i) & cpu_core_mask) && (i != cpu_id))
         {
-            printf("image_start_address is %p \r\n",multcore_img[i].image_start_address);
-            PsciCpuOn(1 << i, (intptr)multcore_img[i].image_start_address);
+            PsciCpuOn(1 << i, (uintptr)multcore_img[i].image_start_address);
         }
     }
 
-    if(i > cpu_id)
+    if(cpu_core_mask & (1<<cpu_id))
     {
         void (*boot_code)(void) = multcore_img[cpu_id].image_start_address;
         boot_code();
     }
-
     
     PsciCpuOff() ;
-}
+} 
 
-int main()
+
+
+int main(void)
 {
+    int ret;
     printf("LoadCpu is start \r\n");
     LoadCpu();
-    // LSUserShellLoop();
-
+    /* In normal operation, it would never run here */
     return 0;
 }
 
-
-
-
-void CheckAmpImag_S(void)
-{
-    unsigned long temp_address = &img_start;
-    unsigned long boot_elf_address = NULL;
-    unsigned long cpu_raise_address = NULL;
-
-    printf("img_start is %p \r\n",&img_start);
-    printf("img_end is %p \r\n",&img_end);
-
-
-    while (temp_address < &img_end)
-    {
-        boot_elf_address = CheckElfStartAddress(temp_address);
-        if(boot_elf_address != NULL)
-        {
-            printf("Vaild elf in %p \r\n",boot_elf_address);
-            cpu_raise_address = ElfLoadElfImageShdr(boot_elf_address);
-            PsciCpuOn(1 << 0, (intptr)cpu_raise_address);
-        }
-        temp_address++;
-    }
-}
-
-SHELL_EXPORT_CMD(SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN), img_test_s, CheckAmpImag_S, check amp image);
-
-
-void CheckAmpImag_P(void)
-{
-    unsigned long temp_address = &img_start;
-    unsigned long boot_elf_address = NULL;
-    unsigned long cpu_raise_address = NULL;
-
-    printf("img_start is %p \r\n",&img_start);
-    printf("img_end is %p \r\n",&img_end);
-
-
-    while (temp_address < &img_end)
-    {
-        boot_elf_address = CheckElfStartAddress(temp_address);
-        if(boot_elf_address != NULL)
-        {
-            printf("Vaild elf in %p \r\n",boot_elf_address);
-            cpu_raise_address = ElfLoadElfImagePhdr(boot_elf_address);
-            PsciCpuOn(1 << 0, (intptr)cpu_raise_address);
-        }
-        temp_address++;
-    }
-}
-
-SHELL_EXPORT_CMD(SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN), img_test_p, CheckAmpImag_P, check amp image);

@@ -1,55 +1,54 @@
-
-#
-# Project Configuration
-#
-CONFIG_TARGET_NAME="baremetal"
-# end of Project Configuration
-
 CONFIG_USE_BAREMETAL=y
 
 #
-# Arch Configuration
+# Arch configuration
 #
 CONFIG_TARGET_ARMv8=y
 CONFIG_ARCH_NAME="armv8"
 
 #
-# Arm Architecture configuration
+# Arm architecture configuration
 #
+# CONFIG_ARCH_ARMV8_AARCH64 is not set
+CONFIG_ARCH_ARMV8_AARCH32=y
 
 #
-# Compiler Configuration
+# Compiler configuration
 #
 CONFIG_ARM_GCC_SELECT=y
 # CONFIG_ARM_CLANG_SELECT is not set
 CONFIG_TOOLCHAIN_NAME="gcc"
-# CONFIG_ARCH_ARMV8_AARCH64 is not set
-CONFIG_ARCH_ARMV8_AARCH32=y
 CONFIG_TARGET_ARMV8_AARCH32=y
-CONFIG_ARCH_EXCEPTION_STATE="aarch32"
+CONFIG_ARCH_EXECUTION_STATE="aarch32"
 
 #
-# FPU configuration
+# Fpu configuration
 #
-# CONFIG_ARCH_FPU_VFP_V3 is not set
-CONFIG_ARCH_FPU_VFP_V4=y
+CONFIG_ARCH_FPU_VFP_V3=y
+# CONFIG_ARCH_FPU_VFP_V4 is not set
 CONFIG_ARM_DPFPU32=y
-CONFIG_ARM_NEON=y
-# CONFIG_ARM_FPU_ABI_SOFT is not set
-CONFIG_ARM_FPU_SYMBOL="neon-vfpv4"
+CONFIG_ARM_FPU_ABI_SOFT=y
+CONFIG_ARM_FPU_SYMBOL="vfpv3"
 CONFIG_ARCH_FPU=y
-# end of FPU configuration
-# end of Compiler Configuration
+# end of Fpu configuration
+
+#
+# Extension configuration
+#
+CONFIG_ARM_CRC=y
+CONFIG_ARM_CRYPTO=y
+CONFIG_ARM_FLOAT_POINT=y
+# end of Extension configuration
+# end of Compiler configuration
 
 CONFIG_USE_CACHE=y
 CONFIG_USE_MMU=y
-# CONFIG_USE_SYS_TICK is not set
 CONFIG_USE_AARCH64_L1_TO_AARCH32=y
-# end of Arm Architecture configuration
-# end of Arch Configuration
+# end of Arm architecture configuration
+# end of Arch configuration
 
 #
-# Soc Configuration
+# Soc configuration
 #
 CONFIG_TARGET_E2000Q=y
 # CONFIG_TARGET_E2000D is not set
@@ -58,15 +57,20 @@ CONFIG_TARGET_E2000Q=y
 # CONFIG_TARGET_D2000 is not set
 CONFIG_SOC_NAME="e2000"
 CONFIG_TARGET_TYPE_NAME="q"
+CONFIG_SOC_CORE_NUM=4
+CONFIG_F32BIT_MEMORY_ADDRESS=0x80000000
+CONFIG_F32BIT_MEMORY_LENGTH=0x80000000
+CONFIG_F64BIT_MEMORY_ADDRESS=0x2000000000
+CONFIG_F64BIT_MEMORY_LENGTH=0x800000000
 CONFIG_TARGET_E2000=y
 # CONFIG_USE_SPINLOCK is not set
 CONFIG_DEFAULT_DEBUG_PRINT_UART1=y
 # CONFIG_DEFAULT_DEBUG_PRINT_UART0 is not set
 # CONFIG_DEFAULT_DEBUG_PRINT_UART2 is not set
-# end of Soc Configuration
+# end of Soc configuration
 
 #
-# SDK common configuration
+# Sdk common configuration
 #
 # CONFIG_LOG_VERBOS is not set
 # CONFIG_LOG_DEBUG is not set
@@ -80,10 +84,17 @@ CONFIG_LOG_ERROR=y
 CONFIG_USE_DEFAULT_INTERRUPT_CONFIG=y
 CONFIG_INTERRUPT_ROLE_MASTER=y
 # CONFIG_INTERRUPT_ROLE_SLAVE is not set
-# end of SDK common configuration
+# end of Sdk common configuration
 
 #
-# Drivers Configuration
+# Image information configuration
+#
+CONFIG_IMAGE_INFO=y
+CONFIG_IMAGE_CORE=0
+# end of Image information configuration
+
+#
+# Drivers configuration
 #
 # CONFIG_USE_SPI is not set
 # CONFIG_USE_QSPI is not set
@@ -116,7 +127,7 @@ CONFIG_ENABLE_Pl011_UART=y
 # CONFIG_USE_IPC is not set
 # CONFIG_USE_MEDIA is not set
 # CONFIG_USE_SCMI_MHU is not set
-# end of Drivers Configuration
+# end of Drivers configuration
 
 #
 # Third-party configuration
@@ -125,13 +136,13 @@ CONFIG_ENABLE_Pl011_UART=y
 CONFIG_USE_LETTER_SHELL=y
 
 #
-# Letter Shell Configuration
+# Letter shell configuration
 #
 CONFIG_LS_PL011_UART=y
 CONFIG_DEFAULT_LETTER_SHELL_USE_UART1=y
 # CONFIG_DEFAULT_LETTER_SHELL_USE_UART0 is not set
 # CONFIG_DEFAULT_LETTER_SHELL_USE_UART2 is not set
-# end of Letter Shell Configuration
+# end of Letter shell configuration
 
 # CONFIG_USE_AMP is not set
 # CONFIG_USE_SDMMC_CMD is not set
@@ -147,43 +158,53 @@ CONFIG_USE_TLSF=y
 # end of Third-party configuration
 
 #
-# board Configuration
+# User configuration
+#
+
+#
+# Board Configuration
 #
 CONFIG_BOARD_NAME="test"
-# end of board Configuration
+# end of Board Configuration
 
 #
 # Project Configuration
 #
+CONFIG_TARGET_NAME="libmetal"
 # end of Project Configuration
+# end of User configuration
 
 #
-# Build Setup
+# Build setup
 #
 CONFIG_CHECK_DEPS=y
 
 #
-# Optimization Options
+# Optimization options
 #
 # CONFIG_DEBUG_NOOPT is not set
-# CONFIG_DEBUG_CUSTOMOPT is not set
-CONFIG_DEBUG_FULLOPT=y
+CONFIG_DEBUG_CUSTOMOPT=y
+# CONFIG_DEBUG_FULLOPT is not set
 # CONFIG_DEBUG_ENABLE_ALL_WARNING is not set
+CONFIG_DEBUG_OPTLEVEL="-O2"
 CONFIG_DEBUG_OPT_UNUSED_SECTIONS=y
 CONFIG_DEBUG_LINK_MAP=y
 # CONFIG_CCACHE is not set
 # CONFIG_ARCH_COVERAGE is not set
 # CONFIG_LTO_FULL is not set
-# end of Optimization Options
+# end of Optimization options
 
 #
-# Debug Options
+# Debug options
 #
 # CONFIG_WALL_WARNING_ERROR is not set
 # CONFIG_STRICT_PROTOTYPES is not set
-# CONFIG_DEBUG_SYMBOLS is not set
+CONFIG_DEBUG_SYMBOLS=y
 # CONFIG_FRAME_POINTER is not set
-# end of Debug Options
+# CONFIG_ENABLE_WSHADOW is not set
+# CONFIG_ENABLE_WUNDEF is not set
+CONFIG_DOWNGRADE_DIAG_WARNING=y
+# end of Debug options
 
 #
 # Lib
@@ -192,18 +213,15 @@ CONFIG_USE_COMPILE_CHAIN=y
 # CONFIG_USB_USER_DEFINED is not set
 # end of Lib
 
+# CONFIG_ENABLE_CXX is not set
+
 #
 # Linker Options
 #
-CONFIG_AARCH32_RAM_LD=y
-# CONFIG_AARCH64_RAM_LD is not set
+CONFIG_DEFAULT_LINKER_SCRIPT=y
 # CONFIG_USER_DEFINED_LD is not set
-CONFIG_LINK_SCRIPT_ROM=y
-CONFIG_ROM_START_UP_ADDR=0xb0100000
-CONFIG_ROM_SIZE_MB=10
-CONFIG_LINK_SCRIPT_RAM=y
-CONFIG_RAM_START_UP_ADDR=0xb1000000
-CONFIG_RAM_SIZE_MB=64
+CONFIG_IMAGE_LOAD_ADDRESS=0x91000000
+CONFIG_IMAGE_MAX_LENGTH=0x1000000
 CONFIG_HEAP_SIZE=1
 CONFIG_SVC_STACK_SIZE=0x1000
 CONFIG_SYS_STACK_SIZE=0x1000
@@ -212,4 +230,4 @@ CONFIG_ABORT_STACK_SIZE=0x1000
 CONFIG_FIQ_STACK_SIZE=0x1000
 CONFIG_UNDEF_STACK_SIZE=0x1000
 # end of Linker Options
-# end of Build Setup
+# end of Build setup

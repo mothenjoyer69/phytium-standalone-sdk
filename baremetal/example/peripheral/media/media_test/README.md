@@ -104,8 +104,6 @@ Media
 查看驱动当前支持的所有命令及解释
 
 - ### 2.4.2 初始化media 控制器
-<<<<<<< HEAD
-=======
 
 输入命令:
 
@@ -117,12 +115,12 @@ Media probe
 
 输入命令:
 
-Media init 2 640 480 2 32 60
+Media init 1 640 480 0 32 60
 
-2   :  通道号
+1   :  通道号(如果只接单个dp,请对应改成 0 或 1 , 数字2表示接入两个dp)
 640 ： 宽
 480 ： 高
-2   ：模式(克隆，水平，垂直)
+0   ：模式(数字0：克隆，数字1：水平，数字2：垂直)
 32  ：色深
 60  ：刷新率
 
@@ -150,61 +148,10 @@ Media intrinit
 
 Media deinit 2
 
-![deinit](fig/media_deinit.png)
-
-
-
-#### 2.4.7 使用md/mw命令读写内存
->>>>>>> public_gitlab/master
-
-输入命令:
-
-Media probe
-
-<<<<<<< HEAD
-![probe](fig/media_probe.png)
-
-- ### 2.4.3 初始化media 通道
-
-输入命令:
-
-Media init 2 640 480 2 32 60
-
-2   :  通道号
-640 ： 宽
-480 ： 高
-2   ：模式(克隆，水平，垂直)
-32  ：色深
-60  ：刷新率
-
-![init](fig/media_init.png)
-
-- ### 2.4.4 demo测试
-
-输入命令：
-
-Media demo
-
-![demo](fig/media_demo.png)
-
-- ### 2.4.5 中断初始化测试
-
-输入命令：
-
-Media intrinit
-
-![intr init](fig/media_intr.png)
-
-- ### 2.4.6 去初始化测试
-
-输入命令：
-
-Media deinit 2
+2:已初始化的通道号(如果只接单个dp,请对应改成 0 或 1 , 数字2表示接入两个dp)
 
 ![deinit](fig/media_deinit.png)
 
-=======
->>>>>>> public_gitlab/master
 #### 2.4.8 试验现象
 
 ![light](fig/light_screen.jpg)

@@ -39,7 +39,7 @@ extern "C"
 
 #define FDC_FALSE 0
 #define FDC_TRUE 1
-#define FDCDP_PATH_NUM 2
+
 
 #define FDC_GOP_MAX_MODENUM 11
 
@@ -151,7 +151,7 @@ typedef struct
 typedef struct
 {
     u32 color_format;      /* color format. */
-    u64 framebuffer_p; /* Starting address of the frame buffer. */
+    uintptr framebuffer_p;     /* Starting address of the frame buffer. */
     u32 tiling_mode;       /* tile mode */
     u32 yuv_type;          /* unused , reserved */
     u32 stride;            /* memory image line span , --- FDcWidthToStride */
@@ -209,7 +209,7 @@ typedef struct
 typedef struct
 {
     boolean enable;
-    u32 phys_addr;    /* Address of the cursor shape. */
+    uintptr phys_addr;    /* Address of the cursor shape. */
     u32 type;             /* Cursor type , 0 - disable , 1 - mask mode , 2 - argb mode. */
     u32 x;                /* X location of cursor's hotspot. */
     u32 y;                /* Y location of cursor's hotspot. */
@@ -222,9 +222,9 @@ typedef struct
 
 typedef struct
 {
-    u32 y_address;
-    u64 u_address;
-    u64 v_address;
+    uintptr y_address;
+    uintptr u_address;
+    uintptr v_address;
     u32 u_stride;
     u32 v_stride;
     u32 rot_angle;

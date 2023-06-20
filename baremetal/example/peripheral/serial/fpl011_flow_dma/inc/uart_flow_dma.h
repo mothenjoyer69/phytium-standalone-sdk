@@ -74,9 +74,10 @@ typedef struct
 } FPl011DDMA;
 
 FError FDdmaFlowUartTest(u32 uart_id, u32 mode, FDdmaChanIndex tx_chan_idx, FDdmaChanIndex rx_chan_idx, const u8 *ptxchar, u32 tx_bytes, u32 rx_bytes);
-void FDdmaUartDeinit(void);
+FError FDdmaUartDeinit(boolean mio_use);
 FError FPl011DeInitialize(void);
 void FUartHelloWorld(void);
+FError FDdmaMioUartTest(u32 mio_id, FDdmaChanIndex tx_chan_idx, FDdmaChanIndex rx_chan_idx, const u8 *ptxchar, u32 tx_bytes, u32 rx_bytes);
 
 #ifdef __cplusplus
 }

@@ -117,7 +117,7 @@ uart deinit 0
 ```
 ![](./figs/uart-deinit.png)
 
-- E2000支持MIO0~15复用两线的uart
+- E2000支持MIO0~15复用三线的uart
 
 ![](./figs/mio_15.png)
 

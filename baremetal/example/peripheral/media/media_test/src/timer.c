@@ -30,6 +30,7 @@
 #include "fparameters.h"
 #include "fdebug.h"
 #include "fassert.h"
+#include "shell_port.h"
 #include"media_test_example.h"
 
 /************************** Variable Definitions *****************************/
@@ -76,18 +77,7 @@ void TimerLoopInit(void)
     GenericTimerStart(GENERIC_TIMER_ID0);
 }
 
-static void TimerSetup(void)
-{
-    u32 cntFrq;
 
-    /* disable timer and get system frequency */
-    GenericTimerStop(GENERIC_TIMER_ID0);
-    cntFrq = GenericTimerFrequecy();
-
-    /* set tick rate */
-    GenericTimerSetTimerValue(GENERIC_TIMER_ID0, cntFrq * 5000000);
-    GenericTimerInterruptEnable(GENERIC_TIMER_ID0);
-}
 
 void TimerLoop(void)
 {

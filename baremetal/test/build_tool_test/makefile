@@ -40,7 +40,7 @@ USER_CSRC += src/protocols/fmodbus_test/cmd_modbus.c \
 
 
 USER_ASRC := 
-USER_CPPSRC := 
+USER_CXXSRC := 
 
 USER_INCLUDE := $(PROJECT_DIR)	\
 				$(PROJECT_DIR)/include

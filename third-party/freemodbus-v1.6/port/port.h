@@ -48,7 +48,7 @@ extern "C"
 	__asm volatile("ISB SY");
 
 #else
-#include "fcp15.h"
+#include "faarch32.h"
 #define ENTER_CRITICAL_SECTION() \
 	do                           \
 	{                            \

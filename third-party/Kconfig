@@ -1,6 +1,6 @@
 config USE_LWIP
     bool
-    prompt "Use LWIP"
+    prompt "Use lwip"
     default n
     help
         Include LWIP for Network Protocol
@@ -11,7 +11,7 @@ config USE_LWIP
 
 config USE_LETTER_SHELL
     bool
-    prompt "Use Letter Shell"
+    prompt "Use letter shell"
     default n
     help
         Include Litter Shell for User Interactive
@@ -22,7 +22,7 @@ config USE_LETTER_SHELL
 
 config USE_AMP
     bool
-    prompt "Use Asymmetric Multi-processing"
+    prompt "Use asymmetric multi-processing"
     default n
     help
         Include OpenAMP framework
@@ -30,7 +30,7 @@ config USE_AMP
     if USE_AMP
         config USE_LIBMETAL
             bool
-            prompt "Use Libmetal"
+            prompt "Use libmetal"
             help
                 Include Libmetal
 
@@ -41,7 +41,7 @@ config USE_AMP
 
 config USE_SDMMC_CMD
     bool
-    prompt "Use Sd/MMC/SDIO/eMMc Cmd"
+    prompt "Use sd/mmc/sdio/emmc cmd"
     default n
     help
         Include Sd/MMC/SDIO/eMMc Command framework
@@ -52,7 +52,7 @@ config USE_SDMMC_CMD
 
 config USE_YMODEM
     bool
-    prompt "Use Ymodem"
+    prompt "Use ymodem"
     default n
     help
         Include Ymodem
@@ -60,7 +60,7 @@ config USE_YMODEM
 
 config USE_SFUD
     bool
-    prompt "Use SFUD(Spi Flash Library)"
+    prompt "Use sfud(spi flash library)"
     default n
     help
         Include JEDEC SFDP standard serial (SPI) flash universal driver library
@@ -77,7 +77,7 @@ config USE_BACKTRACE
 
 config USE_FATFS_0_1_4
     bool
-    prompt "Use FATFS(0.1.4)"
+    prompt "Use fatfs(0.1.4)"
     default n
     help
         Include FATFS
@@ -90,14 +90,14 @@ config USE_FATFS_0_1_4
 config USE_TLSF
     bool
     default y
-    prompt "Use TLSF"
+    prompt "Use tlsf"
     help
         Include TLSF for memory pool
 
 config USE_SPIFFS
     bool
     default n
-    prompt "Use Spiffs"
+    prompt "Use spiffs"
     help
         Include Spiffs as SPI Flash File System
 
@@ -108,7 +108,7 @@ config USE_SPIFFS
 config USE_LITTLE_FS
     bool
     default n
-    prompt "Use LittleFS"
+    prompt "Use littlefs"
     help
         Include Littlefs as SPI Flash File System
 
@@ -120,7 +120,7 @@ config USE_LITTLE_FS
 config USE_LVGL
     bool
     default n
-    prompt "Use LVGL"
+    prompt "Use lvgl"
     help
         Include USE_LVGL
     
@@ -131,7 +131,7 @@ config USE_LVGL
 config USE_FREEMODBUS
     bool
     default n
-    prompt "Use FreeMODBUS"
+    prompt "Use freemodbus"
     help
         Include FreeMODBUS as MODBUS Protocol
 

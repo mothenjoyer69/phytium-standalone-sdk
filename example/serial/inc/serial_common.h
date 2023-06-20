@@ -29,7 +29,11 @@
 #include "fpl011.h"
 #include <stdio.h>
 #include <string.h>
+
+#if defined(CONFIG_TARGET_E2000)
 #include "fiopad_comm.h"
+#endif
+
 #ifdef __cplusplus
 extern "C"
 {

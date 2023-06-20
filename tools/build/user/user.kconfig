@@ -1,8 +1,10 @@
 mainmenu "Phytium Project Configuration"
 
 
+menu "User configuration"
 
-menu "board Configuration"
+
+menu "Board Configuration"
 	config BOARD_NAME
 		string "Build board name"
 		default "test"
@@ -15,10 +17,12 @@ if USE_BAREMETAL
 
 menu "Project Configuration"
 	config TARGET_NAME
-		string "Build Target Name"
+		string "Build target name"
 		default "baremetal"
 		help
 			Build Target name for the demo
 endmenu
 
 endif
+
+endmenu

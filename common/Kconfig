@@ -1,7 +1,7 @@
 
-menu "SDK common configuration"
+menu "Sdk common configuration"
 choice DEBUG_LOG_LEVEL
-    prompt "Debug Log Level"
+    prompt "Debug log level"
     default LOG_ERROR
     help
         VERBOS: Print bigger chunks of debugging information
@@ -11,28 +11,28 @@ choice DEBUG_LOG_LEVEL
         ERROR: Print critical errors, software module can not recover on its own
 
     config LOG_VERBOS
-        bool "VERBOS"
+        bool "Verbos"
     config LOG_DEBUG
-        bool "DEBUG"
+        bool "Debug"
     config LOG_INFO
-        bool "INFO"
+        bool "Info"
     config LOG_WARN
-        bool "WARN"
+        bool "Warn"
     config LOG_ERROR
-        bool "ERROR"
+        bool "Error"
     config LOG_NONE
-        bool "NONE"
+        bool "None"
 
 endchoice # DEBUG_LOG_LEVEL
 
 config LOG_EXTRA_INFO
-    bool "Debug Log with Extra Info"
+    bool "Debug log with extra info"
     default n
     help
         Print debug information with source file name and source code line num.
 
 config LOG_DISPALY_CORE_NUM
-    bool "Debug Display with Core"
+    bool "Debug display with core"
     default n
     help
         To display CPU core information during debugging
@@ -60,13 +60,47 @@ config USE_DEFAULT_INTERRUPT_CONFIG
             "Select Interrupt role"
 
         config INTERRUPT_ROLE_MASTER
-            bool "use master role"    
+            bool "Use master role"    
         
         config INTERRUPT_ROLE_SLAVE
-            bool "use slave role"
+            bool "Use slave role"
 
         endchoice # INTERRUPT_ROLE_SELECT
     endif
+
+endmenu
+
+
+
+menu "Image information configuration"
+
+
+config IMAGE_INFO
+    bool "Enable image information"
+    default n
+    help
+      This option enables the image information feature.
+
+config IMAGE_CORE
+    int "Image core"
+    depends on IMAGE_INFO
+    help
+      This option specifies the core on which the image runs.
+      The maximum number.
+
+# config IMAGE_PRIORITY
+#     int "Image priority"
+#     range 0 31
+#     depends on IMAGE_INFO
+#     help
+#       This option specifies the priority of the core startup.
+
+# config IMAGE_DELAY
+#     int "Image delay (ms)"
+#     range 0 18446744073709551615
+#     depends on IMAGE_INFO
+#     help
+#       This option specifies the delay time (in milliseconds) before the image starts.
 
 
 endmenu

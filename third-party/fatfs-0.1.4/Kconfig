@@ -1,4 +1,4 @@
-menu "FATFS Configuration (0.1.4)"
+menu "Fatfs configuration (0.1.4)"
     source "$STANDALONE_DIR/third-party/fatfs-0.1.4/port/Kconfig"
 
     config FATFS_VOLUME_COUNT
@@ -77,7 +77,7 @@ menu "FATFS Configuration (0.1.4)"
 
 
     config FATFS_ALLOC_PREFER_MEMP
-        bool "Perfer memory pool when allocating FATFS buffers"
+        bool "Perfer memory pool when allocating fatfs buffers"
         default y
         depends on USE_TLSF
         help
@@ -86,7 +86,7 @@ menu "FATFS Configuration (0.1.4)"
 
     if FATFS_ALLOC_PREFER_MEMP
         config FATFS_MEMP_SIZE
-        int "Size of memory pool (MB)"
+        int "Size of memory pool (mb)"
         default 2
         help
             Set space of memroy pool     

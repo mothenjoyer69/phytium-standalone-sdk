@@ -44,10 +44,10 @@
 /**************************** Type Definitions *******************************/
 
 /************************** Variable Definitions *****************************/
-#if defined(TARDIGRADE)
-static size_t device_idx = SFUD_FSPIM0_INDEX;
-#else
+#if defined(CONFIG_TARGET_E2000)
 static size_t device_idx = SFUD_FSPIM2_INDEX;
+#else
+static size_t device_idx = SFUD_FSPIM0_INDEX;
 #endif
 
 static boolean sfud_ready = FALSE;

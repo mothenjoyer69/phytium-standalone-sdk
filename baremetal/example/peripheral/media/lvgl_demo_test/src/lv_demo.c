@@ -31,6 +31,7 @@
 #include "../lvgl.h"
 #include "lv_conf.h"
 #include "lv_port_disp.h"
+#include "lv_disp_test.h"
 
 #if LV_USE_DEMO_BENCHMARK
     #include "../benchmark/lv_demo_benchmark.h"
@@ -44,11 +45,6 @@
 #if LV_USE_DEMO_WIDGETS
     #include "../widgets/lv_demo_widgets.h"
 #endif
-
-extern void TimerEnable();
-extern void TimerInit();
-extern void lv_hpd_detect(void);
-
 
 #if LV_USE_DEMO_BENCHMARK
 
@@ -65,26 +61,22 @@ static void on_benchmark_finished(void)
  */
 void benchmark(void)
 {
-    TimerInit();
-    lv_init();
-    FMediaPortInit();
-
     disp_disable_update();
     lv_demo_benchmark_set_finished_cb(&on_benchmark_finished);
     lv_demo_benchmark_set_max_speed(true);
     lv_demo_benchmark();
-    TimerEnable();
     disp_enable_update();
-
     while (1)
     {
-        if(lv_disp_get_inactive_time(NULL) < 100000)
+        if (lv_disp_get_inactive_time(NULL) < 100000)
         {
-        lv_timer_handler(); //! run lv task at the max speed
-        lv_hpd_detect();
+
+            lv_timer_handler(); //! run lv task at the max speed
+            lv_hpd_detect();
         }
-        else{
-              printf("task is over \r\n");
+        else
+        {
+            printf("task is over \r\n");
             break;
         }
     }
@@ -96,24 +88,20 @@ void benchmark(void)
 
 void stress(void)
 {
-    TimerInit();
-    lv_init();
-    FMediaPortInit();
     disp_disable_update();
     lv_demo_stress();
     /* loop once to allow objects to be created */
-    TimerEnable();
     disp_enable_update();
     while (1)
     {
-        if(lv_disp_get_inactive_time(NULL) < 100000)
+        if (lv_disp_get_inactive_time(NULL) < 100000)
         {
-        lv_timer_handler(); //! run lv task at the max speed
-
-        lv_hpd_detect();
+            lv_timer_handler(); //! run lv task at the max speed
+            lv_hpd_detect();
         }
-        else{
-              printf("task is over \r\n");
+        else
+        {
+            printf("task is over \r\n");
             break;
         }
     }
@@ -129,26 +117,21 @@ void stress(void)
  */
 void widgets(void)
 {
-    TimerInit();
-    lv_init();
-    FMediaPortInit();
-
     lv_demo_widgets();
-    TimerEnable();
-    
+
     while (1)
     {
-        if(lv_disp_get_inactive_time(NULL) < 100000)
+        if (lv_disp_get_inactive_time(NULL) < 100000)
         {
-        lv_timer_handler(); //! run lv task at the max speed
-
-        lv_hpd_detect();
+            lv_timer_handler(); //! run lv task at the max speed
+            lv_hpd_detect();
         }
-        else{
-              printf("task is over \r\n");
+        else
+        {
+            printf("task is over \r\n");
             break;
         }
-      
+
     }
 
 }

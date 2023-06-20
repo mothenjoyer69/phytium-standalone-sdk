@@ -64,6 +64,8 @@ ifeq ($(CONFIG_DEBUG_CUSTOMOPT),y)
   ARCH_OPTIMIZATION += $(CONFIG_DEBUG_OPTLEVEL) # Add custom optimization 
 else ifeq ($(CONFIG_DEBUG_FULLOPT),y)
   ARCH_OPTIMIZATION += -Os  # Full optimization is enabled, use -Os
+else
+  ARCH_OPTIMIZATION += -O0
 endif
 
 

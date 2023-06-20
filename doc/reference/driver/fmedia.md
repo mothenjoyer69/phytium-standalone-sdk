@@ -333,8 +333,8 @@ FMediaIntrConfig intr_event_p 中断类型
 
 ### 7. FDcDpMultiDisplayFrameBufferSet
 
-```
-FError FDcDpMultiDisplayFrameBufferSet(FDcDp *instance_p, u32 channel_num, u32 mode_id, u32 multi_mode);
+disp_parm *FDcDpMultiDisplayFrameBufferSet(u32 channel, u32 width,u32 height,u32 color_depth,u32 multi_mode);
+
 ```
 
 #### 介绍
@@ -342,12 +342,13 @@ FError FDcDpMultiDisplayFrameBufferSet(FDcDp *instance_p, u32 channel_num, u32 m
 
 #### 参数
 ```
-FDcDp *instance_p dcdp驱动实例
-u32   channel_num 通道号
-u32   mode_id   sync 模式号
-u32   multi_mode 单屏/多屏
+u32   channel 通道号
+u32   width 宽度
+u32   height 高度
+u32   color_depth 色深
+u32   multi_mode   多频模式
 ```
 #### 返回
-- FMEDIA_DP_SUCCESS
+- &disp_parm
 
 

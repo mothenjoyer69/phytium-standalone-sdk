@@ -37,15 +37,7 @@
 #include "media_test_example.h"
 
 /************************** Variable Definitions *****************************/
-static InputParm input_config;
-
 /************************** Function Prototypes ******************************/
-
-InputParm *InputParaReturn(void)
-{
-    return &input_config;
-}
-
 static void FMediaCmdUsage(void)
 {
     printf("Usage:\r\n");
@@ -73,7 +65,7 @@ static void FMediaCmdUsage(void)
 static FError FMediaCmdEntry(int argc, char *argv[])
 {
     FError ret = FMEDIA_DCDP_SUCCESS;
-    u32 id;
+    u32 id, channel, width, height, multi_mode, color_depth, refresh_rate;
 
     if (argc < 2)
     {
@@ -91,27 +83,27 @@ static FError FMediaCmdEntry(int argc, char *argv[])
     {
         if (argc >= 3)
         {
-            input_config.channel  = (u32)simple_strtoul(argv[2], NULL, 10);
-            if (input_config.channel > FDCDP_INSTANCE_NUM)
+            channel  = (u32)simple_strtoul(argv[2], NULL, 10);
+            if (channel > FDCDP_INSTANCE_NUM)
             {
                 printf("please insert the correct num,such as 0,1 or 2 \r\n");
             }
-            input_config.width = (u32)simple_strtoul(argv[3], NULL, 10);
-            input_config.height = (u32)simple_strtoul(argv[4], NULL, 10);
-            input_config.multi_mode = (u32)simple_strtoul(argv[5], NULL, 10);
-            input_config.color_depth = (u32)simple_strtoul(argv[6], NULL, 10);
-            input_config.refresh_rate = (u32)simple_strtoul(argv[7], NULL, 10);
+            width = (u32)simple_strtoul(argv[3], NULL, 10);
+           height = (u32)simple_strtoul(argv[4], NULL, 10);
+            multi_mode = (u32)simple_strtoul(argv[5], NULL, 10);
+            color_depth = (u32)simple_strtoul(argv[6], NULL, 10);
+            refresh_rate = (u32)simple_strtoul(argv[7], NULL, 10);
         }
         else
         {
-            input_config.channel = 0;
-            input_config.width = 1024;
-            input_config.height = 768;
-            input_config.multi_mode = 0;
-            input_config.color_depth = 32;
-            input_config.refresh_rate = 60;
+           channel = 0;
+           width = 1024;
+            height = 768;
+            multi_mode = 0;
+            color_depth = 32;
+            refresh_rate = 60;
         }
-        ret = FMediaInit(input_config.channel, input_config.width, input_config.height, input_config.multi_mode, input_config.color_depth,  input_config.refresh_rate);
+        ret = FMediaInit(channel, width, height, multi_mode, color_depth, refresh_rate);
     }
 
     if (!strcmp(argv[1], "demo"))
@@ -151,7 +143,7 @@ SHELL_EXPORT_EXIT_MSG(Media) =
     {-1, "cmd input arg invalid"},
     {FMEDIA_DP_SUCCESS, "success"},
     {FMEDIA_DC_SUCCESS, "success"},
-    {FMEDIA_DCDP_SUCCESS,"success"},
+    {FMEDIA_DCDP_SUCCESS, "success"},
     {FMEDIA_DEFAULT_PARAM_ERR, "invalid parameter"},
     {FMEDIA_ERR_PIXEL, "pixel set error "},
     {FMEDIA_ERR_EDID, "can not get the edid information"},

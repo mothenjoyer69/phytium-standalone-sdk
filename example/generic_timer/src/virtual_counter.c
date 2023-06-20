@@ -32,6 +32,9 @@
 /* timer beats per second */
 #define BEATS_PER_SEC		1
 
+/*timer interrupt compare type */
+#define SET_TIMER_VALUE 1
+
 static u64 ticks_per_beat;
 static volatile u64 expected_ticks;
 static u32 count = 0;
@@ -67,10 +70,11 @@ static void FGenericVirtualTimerHandler(s32 vector, void *param)
 	delta = GenericTimerRead(GENERIC_TIMER_ID1);
 
 	expected_ticks = delta + ticks_per_beat;
-#if 1
+
+#if SET_TIMER_VALUE
 	GenericTimerSetTimerValue(GENERIC_TIMER_ID1, ticks_per_beat);
 #else	
-	GenericTimerSetTimerCompareValue(GENERIC_VTIMER_IRQ_NUM, expected_ticks);
+	GenericTimerSetTimerCompareValue(GENERIC_TIMER_ID1, expected_ticks);
 #endif
 	if(count == 1)
 		goto next;

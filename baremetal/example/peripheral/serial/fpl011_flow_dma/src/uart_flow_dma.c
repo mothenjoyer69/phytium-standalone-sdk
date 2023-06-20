@@ -20,6 +20,7 @@
  *  Ver     Who            Date        Changes
  * -----    ------         --------    --------------------------------------
  * 1.0    liushengming   2022/09/13  init
+ * 1.1    liushengming   2023/06/15  add mio uart ddma
  */
 #include "ftypes.h"
 #include "fpl011.h"
@@ -37,6 +38,8 @@
 #include "sdkconfig.h"
 #include "fddma.h"
 #include "fddma_hw.h"
+#include "fmio.h"
+#include "fmio_hw.h"
 
 /************************** Constant Definitions *****************************/
 #define FDDMA_TX_RX_BUF_LEN     1024 /*大量数据请配合修改 timeout 大小*/
@@ -64,11 +67,51 @@ static const u32 pl011_tx_slave_id[FUART_NUM] =
     [FUART3_ID] = FDDMA0_UART3_TX_SLAVE_ID
 };
 
+static const u32 mio_rx_slave_id[FMIO_NUM] =
+{
+    [FMIO0_ID] = FDDMA1_MIO0_RX_SLAVE_ID,
+    [FMIO1_ID] = FDDMA1_MIO1_RX_SLAVE_ID,
+    [FMIO2_ID] = FDDMA1_MIO2_RX_SLAVE_ID,
+    [FMIO3_ID] = FDDMA1_MIO3_RX_SLAVE_ID,
+    [FMIO4_ID] = FDDMA1_MIO4_RX_SLAVE_ID,
+    [FMIO5_ID] = FDDMA1_MIO5_RX_SLAVE_ID,
+    [FMIO6_ID] = FDDMA1_MIO6_RX_SLAVE_ID,
+    [FMIO7_ID] = FDDMA1_MIO7_RX_SLAVE_ID,
+    [FMIO8_ID] = FDDMA1_MIO8_RX_SLAVE_ID,
+    [FMIO9_ID] = FDDMA1_MIO9_RX_SLAVE_ID,
+    [FMIO10_ID] = FDDMA1_MIO10_RX_SLAVE_ID,
+    [FMIO11_ID] = FDDMA1_MIO11_RX_SLAVE_ID,
+    [FMIO12_ID] = FDDMA1_MIO12_RX_SLAVE_ID,
+    [FMIO13_ID] = FDDMA1_MIO13_RX_SLAVE_ID,
+    [FMIO14_ID] = FDDMA1_MIO14_RX_SLAVE_ID,
+    [FMIO15_ID] = FDDMA1_MIO15_RX_SLAVE_ID
+};
+
+static const u32 mio_tx_slave_id[FMIO_NUM] =
+{
+    [FMIO0_ID] = FDDMA1_MIO0_TX_SLAVE_ID,
+    [FMIO1_ID] = FDDMA1_MIO1_TX_SLAVE_ID,
+    [FMIO2_ID] = FDDMA1_MIO2_TX_SLAVE_ID,
+    [FMIO3_ID] = FDDMA1_MIO3_TX_SLAVE_ID,
+    [FMIO4_ID] = FDDMA1_MIO4_TX_SLAVE_ID,
+    [FMIO5_ID] = FDDMA1_MIO5_TX_SLAVE_ID,
+    [FMIO6_ID] = FDDMA1_MIO6_TX_SLAVE_ID,
+    [FMIO7_ID] = FDDMA1_MIO7_TX_SLAVE_ID,
+    [FMIO8_ID] = FDDMA1_MIO8_TX_SLAVE_ID,
+    [FMIO9_ID] = FDDMA1_MIO9_TX_SLAVE_ID,
+    [FMIO10_ID] = FDDMA1_MIO10_TX_SLAVE_ID,
+    [FMIO11_ID] = FDDMA1_MIO11_TX_SLAVE_ID,
+    [FMIO12_ID] = FDDMA1_MIO12_TX_SLAVE_ID,
+    [FMIO13_ID] = FDDMA1_MIO13_TX_SLAVE_ID,
+    [FMIO14_ID] = FDDMA1_MIO14_TX_SLAVE_ID,
+    [FMIO15_ID] = FDDMA1_MIO15_TX_SLAVE_ID
+};
+
 static u32 tx_buf[FDDMA_TX_RX_BUF_LEN] __attribute__((aligned(FDDMA_DDR_ADDR_ALIGMENT))) = {0};
 static u32 rx_buf[FDDMA_TX_RX_BUF_LEN] __attribute__((aligned(FDDMA_DDR_ADDR_ALIGMENT))) = {0};
 
 static u8 rx_poll_buf[FDDMA_RX_POLL_BUF];
-
+static FMioCtrl uart_test;
 static FDdmaConfig ddmac_config;
 static FDdma ddma;
 static FPl011Config pl011_config;
@@ -116,6 +159,14 @@ static void FDdmaSetupInterrupt(FDdma *const instance)
     return;
 }
 
+/**
+ * @name: FDdmaPl011RxDMADone
+ * @msg: 接收完成中断回调函数
+ * @return {*}
+ * @note: 
+ * @param {FDdmaChan} *dma_chan
+ * @param {void} *arg
+ */
 static void FDdmaPl011RxDMADone(FDdmaChan *const dma_chan, void *arg)
 {
     FASSERT(dma_chan);
@@ -126,6 +177,14 @@ static void FDdmaPl011RxDMADone(FDdmaChan *const dma_chan, void *arg)
     return;
 }
 
+/**
+ * @name: FDdmaPl011TxDMADone
+ * @msg: 发送完成中断回调函数
+ * @return {*}
+ * @note: 
+ * @param {FDdmaChan} *dma_chan
+ * @param {void} *arg
+ */
 static void FDdmaPl011TxDMADone(FDdmaChan *const dma_chan, void *arg)
 {
     FASSERT(dma_chan);
@@ -138,13 +197,13 @@ static void FDdmaPl011TxDMADone(FDdmaChan *const dma_chan, void *arg)
 /**
  * @name: FPl011SetupRxDMAChannel
  * @msg: SetupRxDMAChannel
- * @return {*}
+ * @return {FError}
  * @param {FPl011DDMA} *instance
  * @param {FDdmaChanIndex} chan
  * @param {void} *mem_dst
  * @param {uintptr} trans_len
  */
-FError FPl011SetupRxDMAChannel(FPl011DDMA *const instance, FDdmaChanIndex chan, void *mem_dst, uintptr trans_len)
+FError FPl011SetupRxDMAChannel(FPl011DDMA *const instance, FDdmaChanIndex chan, void *mem_dst, uintptr trans_len,boolean mio_use)
 {
     FASSERT(instance);
     FASSERT(instance->pl011);
@@ -164,7 +223,14 @@ FError FPl011SetupRxDMAChannel(FPl011DDMA *const instance, FDdmaChanIndex chan, 
 
     /* parpare rx channel configs */
     chan_config->id = chan;
-    chan_config->slave_id = pl011_rx_slave_id[pl011_id];
+    if (mio_use == TRUE)
+    {
+        chan_config->slave_id = mio_rx_slave_id[pl011_id];
+    }
+    else
+    {
+        chan_config->slave_id = pl011_rx_slave_id[pl011_id];
+    }
     chan_config->ddr_addr = (uintptr)mem_dst;
     chan_config->dev_addr = pl011_base + FPL011DR_OFFSET; /* pl011 fifo */
     chan_config->req_mode = FDDMA_CHAN_REQ_RX;
@@ -191,7 +257,18 @@ FError FPl011SetupRxDMAChannel(FPl011DDMA *const instance, FDdmaChanIndex chan, 
     return ret;
 }
 
-FError FPl011SetupTxDMAChannel(FPl011DDMA *const instance, FDdmaChanIndex chan, void *mem_src, uintptr trans_len)
+/**
+ * @name: FPl011SetupTxDMAChannel
+ * @msg: SetupTxDMAChannel
+ * @return {FError}
+ * @note: 
+ * @param {FPl011DDMA} *instance
+ * @param {FDdmaChanIndex} chan
+ * @param {void} *mem_src
+ * @param {uintptr} trans_len
+ * @param {boolean} mio_use
+ */
+FError FPl011SetupTxDMAChannel(FPl011DDMA *const instance, FDdmaChanIndex chan, void *mem_src, uintptr trans_len,boolean mio_use)
 {
     FASSERT(instance);
     FASSERT(instance->pl011);
@@ -210,7 +287,14 @@ FError FPl011SetupTxDMAChannel(FPl011DDMA *const instance, FDdmaChanIndex chan, 
     }
 
     chan_config->id = chan;
-    chan_config->slave_id = pl011_tx_slave_id[pl011_id];
+    if (mio_use == TRUE)
+    {
+        chan_config->slave_id = mio_tx_slave_id[pl011_id];
+    }
+    else
+    {
+        chan_config->slave_id = pl011_tx_slave_id[pl011_id];
+    }
     chan_config->ddr_addr = (uintptr)mem_src;
     chan_config->dev_addr = pl011_base + FPL011DR_OFFSET; /* pl011 fifo */
     chan_config->req_mode = FDDMA_CHAN_REQ_TX;
@@ -237,6 +321,13 @@ FError FPl011SetupTxDMAChannel(FPl011DDMA *const instance, FDdmaChanIndex chan, 
     return ret;
 }
 
+/**
+ * @name: FPl011RevokeRxDMAChannel
+ * @msg: Revoke rx DMA channel
+ * @return {FError}
+ * @note: 
+ * @param {FPl011DDMA} *instance
+ */
 FError FPl011RevokeRxDMAChannel(FPl011DDMA *const instance)
 {
     FASSERT(instance);
@@ -262,6 +353,13 @@ FError FPl011RevokeRxDMAChannel(FPl011DDMA *const instance)
     return FDdmaDellocateChan(&(instance->rx_chan));
 }
 
+/**
+ * @name: FPl011RevokeTxDMAChannel
+ * @msg: Revoke tx DMA channel
+ * @return {FError}
+ * @note: 
+ * @param {FPl011DDMA} *instance
+ */
 FError FPl011RevokeTxDMAChannel(FPl011DDMA *const instance)
 {
     FASSERT(instance);
@@ -287,6 +385,15 @@ FError FPl011RevokeTxDMAChannel(FPl011DDMA *const instance)
     return FDdmaDellocateChan(&(instance->tx_chan));
 }
 
+/**
+ * @name: FPl011StartDMATransfer
+ * @msg: Start DMA transfer
+ * @return {FError}
+ * @note: 
+ * @param {FPl011DDMA} *instance
+ * @param {boolean} tx
+ * @param {boolean} rx
+ */
 FError FPl011StartDMATransfer(FPl011DDMA *const instance, boolean tx, boolean rx)
 {
     FASSERT(instance);
@@ -345,6 +452,13 @@ FError FPl011StartDMATransfer(FPl011DDMA *const instance, boolean tx, boolean rx
     return ret;
 }
 
+/**
+ * @name: FPl011StopDMATransfer
+ * @msg: Stop DMA transfer
+ * @return {FError}
+ * @note: 
+ * @param {FPl011DDMA} *instance
+ */
 FError FPl011StopDMATransfer(FPl011DDMA *const instance)
 {
     FASSERT(instance);
@@ -365,7 +479,7 @@ FError FPl011StopDMATransfer(FPl011DDMA *const instance)
 
 /**
  * @name: FU8buff2U32buff
- * @msg:
+ * @msg: U8 to u32
  * @return {*}
  * @param {u8} *buff
  * @param {u32} size
@@ -385,7 +499,7 @@ static void FU8buff2U32buff(u32 *buff1, const u8 *buff2, u32 size)
 
 /**
  * @name: FU32buff2U8buff
- * @msg:
+ * @msg: U32 to u8
  * @return {*}
  * @param {u8} *buff
  * @param {u32} size
@@ -406,7 +520,7 @@ static void FU32buff2U8buff(u8 *buff1, u32 *buff2, u32 size)
 /**
  * @name: FFlowDmaUartInit
  * @msg: init pl011 device,use DMA and Flow control.
- * @return {*}
+ * @return {FError}
  * @param {u32} id
  * @param {u8} mode
  */
@@ -458,13 +572,16 @@ FError FFlowDmaUartInit(u32 id, u8 mode)
         FPl011SetOptions(&pl011, FPL011_OPTION_UARTEN | FPL011_OPTION_RXEN | FPL011_OPTION_TXEN | FPL011_OPTION_DTR | FPL011_OPTION_RTS);
     }
 
-    UART_TEST_DEBUG_I("FTestUartInit addr:0x%x,baudrate:%d,data_bits:%d,parity:%d,stopbits:%d is ok.", format.baudrate, format.data_bits + 5, format.parity, format.stopbits + 1);
+    UART_TEST_DEBUG_I("FTestUartInit baudrate:%d,data_bits:%d,parity:%d,stopbits:%d is ok.", format.baudrate, format.data_bits + 5, format.parity, format.stopbits + 1);
     return FT_SUCCESS;
 }
 
-/*
-print hello world
-*/
+/**
+ * @name: FUartHelloWorld
+ * @msg: print hello world
+ * @return {*}
+ * @note: 
+ */
 void FUartHelloWorld(void)
 {
     u8 HelloWorld[] = "Hello World.\r\n";
@@ -481,8 +598,190 @@ void FUartHelloWorld(void)
 }
 
 /**
+ * @name: FMioUartInit
+ * @msg: init mio uart device
+ * @return {FError}
+ * @note: 与原生串口不同的是需要将MIO的功能设置成串口模式，设置IO功能复用
+ * @param {u32} mio_id
+ */
+static FError FMioUartInit(u32 mio_id)
+{
+    FError err = FT_SUCCESS;
+    FMioCtrl *pctrl = &uart_test;
+    const FMioConfig *mioconfig_p ;
+    const FPl011Config *config_p;
+
+    mioconfig_p = FMioLookupConfig(mio_id);
+    if (NULL == mioconfig_p)
+    {
+        UART_TEST_DEBUG_E("Mio error inval parameters. ");
+        return FMIO_ERR_INVAL_PARM;
+    }
+    pctrl->config = *mioconfig_p;
+    err = FMioFuncInit(pctrl, FMIO_FUNC_SET_UART);
+    if (err != FT_SUCCESS)
+    {
+        UART_TEST_DEBUG_E("Mio initialize is error. ");
+        return ERR_GENERAL;
+    }
+
+    FIOPadSetMioMux(mio_id);
+    /* load a standard configuration of uart */
+    config_p = FPl011LookupConfig(0);
+    if (NULL == config_p)
+    {
+        UART_TEST_DEBUG_E("Lookup ID is error ");
+        return ERR_GENERAL;
+    }
+
+    memcpy(&pl011_config, config_p, sizeof(FPl011Config));
+
+    pl011_config.base_address = FMioFuncGetAddress(pctrl, FMIO_FUNC_SET_UART);
+    pl011_config.irq_num = FMioFuncGetIrqNum(pctrl, FMIO_FUNC_SET_UART);
+    pl011_config.instance_id = mio_id;
+    pl011_config.ref_clock_hz = FMIO_CLK_FREQ_HZ;
+    err = FPl011CfgInitialize(&pl011, &pl011_config);
+    if (err != FT_SUCCESS)
+    {
+        UART_TEST_DEBUG_E("Mio initialize is error ");
+        return ERR_GENERAL;
+    }
+
+    err = FPl011SetDataFormat(&pl011, &format);
+    if (err != FT_SUCCESS)
+    {
+        UART_TEST_DEBUG_E("MioUartSetDataFormat is error ");
+        return ERR_GENERAL;
+    }
+
+    /* Start Uart */
+    FPl011SetInterruptMask(&pl011, ~FPL011IMSC_ALLM); /*close all intr*/
+    /* Use local loopback mode. */
+    FPl011SetOperMode(&pl011, FPL011_OPER_MODE_LOCAL_LOOP);/* 测试代码 FPL011_OPER_MODE_LOCAL_LOOP， 正常通信使用 FPL011_OPER_MODE_NORMAL */
+
+    FPl011SetOptions(&pl011, FPL011_OPTION_UARTEN | FPL011_OPTION_RXEN | FPL011_OPTION_TXEN | FPL011_OPTION_TXDMAEN | FPL011_OPTION_RXDMAEN);
+
+    UART_TEST_DEBUG_I("FTestMioInit baudrate:%d,data_bits:%d,parity:%d,stopbits:%d is ok.", format.baudrate, format.data_bits + 5, format.parity, format.stopbits + 1);
+    return FT_SUCCESS;
+}
+/**
+ * @name: FDdmaMioUartTest
+ * @msg: 运行MIO DDMA的测试例程
+ * @return {*}
+ * @param {u32} uart_id
+ * @param {FDdmaChanIndex} tx_chan_idx
+ * @param {FDdmaChanIndex} rx_chan_idx
+ * @param {u32} tx_bytes
+ * @param {u32} rx_bytes
+ */
+FError FDdmaMioUartTest(u32 mio_id, FDdmaChanIndex tx_chan_idx, FDdmaChanIndex rx_chan_idx, const u8 *ptxchar, u32 tx_bytes, u32 rx_bytes)
+{
+    FASSERT(tx_bytes <= FDDMA_TX_RX_BUF_LEN && tx_bytes >= FDDMA_MIN_TRANSFER_LEN); /* 1~16 bytes */
+    FError err = FT_SUCCESS;
+    u32 recv_count;
+    int timeout = 1000;
+    u8 prxchar[FDDMA_TX_RX_BUF_LEN];
+    
+    const u32 ddma_id = FDDMA1_ID; /* uart use ddma0 only */
+
+    memset(rx_buf, 0, sizeof(rx_buf));
+    memset(prxchar, 0, sizeof(prxchar));
+    FU8buff2U32buff(tx_buf, ptxchar, tx_bytes);
+
+    if (FMioUartInit(mio_id) != FT_SUCCESS)
+    {
+        UART_TEST_DEBUG_E("Uart initialize is error ");
+        return ERR_GENERAL;
+    }
+
+    /* DDMA init */
+    ddmac_config = *FDdmaLookupConfig(ddma_id);
+    ddmac_config.irq_prority = IRQ_PRIORITY_VALUE_0;
+    err = FDdmaCfgInitialization(pl011_dma.ddma, &ddmac_config);
+    if (FDDMA_SUCCESS != err)
+    {
+        UART_TEST_DEBUG_E("Init ddma-%d failed, err: 0x%x !!!", ddma_id, err);
+        return FDDMA_OPS_INIT_DDMA_FAILED;
+    }
+
+    printf("Uart DDMA test...... \r\n");
+    printf("tx buf ===> \r\n");
+    FtDumpHexByte((u8 *)ptxchar, tx_bytes);
+    printf("rx buf <=== \r\n");
+    FtDumpHexByte((u8 *)prxchar, rx_bytes);
+
+    memset(&pl011_dma.rx_chan, 0, sizeof(pl011_dma.rx_chan));
+    memset(&pl011_dma.tx_chan, 0, sizeof(pl011_dma.tx_chan));
+
+    err = FPl011SetupRxDMAChannel(&pl011_dma, rx_chan_idx, (void *)rx_buf, rx_bytes * 4, TRUE);
+    if (FDDMA_SUCCESS != err)
+    {
+        UART_TEST_DEBUG_E("Setup rx chan-%d failed, err: 0x%x !!!", rx_chan_idx, err);
+        return FDDMA_OPS_ALLOCATE_CHAN_FAILED;
+    }
+
+    err = FPl011SetupTxDMAChannel(&pl011_dma, tx_chan_idx, (void *)tx_buf, tx_bytes * 4, TRUE);
+    if (FDDMA_SUCCESS != err)
+    {
+        UART_TEST_DEBUG_E("Setup tx chan-%d failed, err: 0x%x !!!", tx_chan_idx, err);
+        return FDDMA_OPS_ALLOCATE_CHAN_FAILED;
+    }
+
+    rx_dma_done = FALSE;
+    tx_dma_done = FALSE;
+
+    FDdmaRegisterChanEvtHandler(&pl011_dma.rx_chan, FDDMA_CHAN_EVT_REQ_DONE,
+                                FDdmaPl011RxDMADone, NULL);
+    FDdmaRegisterChanEvtHandler(&pl011_dma.tx_chan, FDDMA_CHAN_EVT_REQ_DONE,
+                                FDdmaPl011TxDMADone, NULL);
+    FDdmaSetupInterrupt(pl011_dma.ddma);
+
+    UART_TEST_DEBUG_I("Start tx/rx DDMA trans...\r\n");
+
+    err = FPl011StartDMATransfer(&pl011_dma, TRUE, TRUE);
+    if (FT_SUCCESS != err)
+    {
+        return FDDMA_OPS_UART_TRANS_FAILED;
+    }
+
+    /* wait in interrupt mode until tx and rx all finished or timeout */
+    while (FALSE == tx_dma_done)
+    {
+        if (--timeout <= 0)
+        {
+            break;
+        }
+
+        fsleep_millisec(1);
+    }
+    if (0 >= timeout)
+    {
+        UART_TEST_DEBUG_E("Wait dma end timeout %d !!!", timeout);
+        FDdmaDumpRegisters(pl011_dma.ddma->config.base_addr);
+        FDdmaDumpChanRegisters(pl011_dma.ddma->config.base_addr, pl011_dma.tx_chan.config.id);
+        FDdmaDumpChanRegisters(pl011_dma.ddma->config.base_addr, pl011_dma.rx_chan.config.id);
+        return FDDMA_OPS_UART_TRANS_TIMEOUT;
+    }
+
+    /* wait in interrupt mode until tx and rx all finished or timeout */
+    while (FALSE == rx_dma_done)
+    {
+        fsleep_millisec(1);
+    }
+
+    FU32buff2U8buff(prxchar, rx_buf, rx_bytes);
+    printf("After test ..... \r\n");
+    printf("tx buf ===> \r\n");
+    FtDumpHexByte((u8 *)ptxchar, tx_bytes);
+    printf("rx buf <=== \r\n");
+    FtDumpHexByte((u8 *)prxchar, rx_bytes);
+    
+    return err;
+}
+
+/**
  * @name: FDdmaUartTest
- * @msg:
+ * @msg: 运行流控串口的功能测试
  * @return {*}
  * @param {u32} uart_id
  * @param {FDdmaChanIndex} tx_chan_idx
@@ -492,7 +791,7 @@ void FUartHelloWorld(void)
  */
 FError FDdmaFlowUartTest(u32 uart_id, u32 mode, FDdmaChanIndex tx_chan_idx, FDdmaChanIndex rx_chan_idx, const u8 *ptxchar, u32 tx_bytes, u32 rx_bytes)
 {
-    FASSERT(tx_bytes <= (FDDMA_TX_RX_BUF_LEN) && tx_bytes >= (FDDMA_MIN_TRANSFER_LEN)); 
+    FASSERT(tx_bytes <= FDDMA_TX_RX_BUF_LEN && tx_bytes >= FDDMA_MIN_TRANSFER_LEN); 
     FError err = FT_SUCCESS;
     const u32 ddma_id = FDDMA0_ID; /* uart use ddma0 only */
     u32 recv_count;
@@ -514,7 +813,6 @@ FError FDdmaFlowUartTest(u32 uart_id, u32 mode, FDdmaChanIndex tx_chan_idx, FDdm
 
     if (mode == FPl011_DMA_MODE_ONLY || mode == FPL011_FLOW_DMA_BOTH)
     {
-        printf("input:%d\r\n", tx_bytes);
         /* DDMA init */
         ddmac_config = *FDdmaLookupConfig(ddma_id);
         ddmac_config.irq_prority = IRQ_PRIORITY_VALUE_0;
@@ -534,14 +832,14 @@ FError FDdmaFlowUartTest(u32 uart_id, u32 mode, FDdmaChanIndex tx_chan_idx, FDdm
         memset(&pl011_dma.rx_chan, 0, sizeof(pl011_dma.rx_chan));
         memset(&pl011_dma.tx_chan, 0, sizeof(pl011_dma.tx_chan));
 
-        err = FPl011SetupRxDMAChannel(&pl011_dma, rx_chan_idx, (void *)rx_buf, rx_bytes * 4);
+        err = FPl011SetupRxDMAChannel(&pl011_dma, rx_chan_idx, (void *)rx_buf, rx_bytes * 4, FALSE);
         if (FDDMA_SUCCESS != err)
         {
             UART_TEST_DEBUG_E("Setup rx chan-%d failed, err: 0x%x !!!", rx_chan_idx, err);
             return FDDMA_OPS_ALLOCATE_CHAN_FAILED;
         }
 
-        err = FPl011SetupTxDMAChannel(&pl011_dma, tx_chan_idx, (void *)tx_buf, tx_bytes * 4);
+        err = FPl011SetupTxDMAChannel(&pl011_dma, tx_chan_idx, (void *)tx_buf, tx_bytes * 4, FALSE);
         if (FDDMA_SUCCESS != err)
         {
             UART_TEST_DEBUG_E("Setup tx chan-%d failed, err: 0x%x !!!", tx_chan_idx, err);
@@ -615,7 +913,12 @@ FError FDdmaFlowUartTest(u32 uart_id, u32 mode, FDdmaChanIndex tx_chan_idx, FDdm
     return err;
 }
 
-/*set uart id to default config and unenable*/
+/**
+ * @name: FPl011DeInitialize
+ * @msg: set uart id to default config and unenable
+ * @return {FError}
+ * @note: 
+ */
 FError FPl011DeInitialize(void)
 {
     FError ret;
@@ -636,17 +939,45 @@ FError FPl011DeInitialize(void)
     return FT_SUCCESS;
 }
 
-
 /**
- * @name: FFlowDmaUartDeinit
- * @msg:
- * @return {*}
+ * @name: FDdmaUartDeinit
+ * @msg: Deinit
+ * @return {FError}
+ * @note: 
+ * @param {boolean} mio_use
  */
-void FDdmaUartDeinit(void)
+FError FDdmaUartDeinit(boolean mio_use)
 {
+    FError ret = FT_SUCCESS;
+    if (mio_use == TRUE)
+    {
+        ret = FMioFuncDeinit(&uart_test);
+        if (ret != FT_SUCCESS)
+        {
+            UART_TEST_DEBUG_E("MIO deinit is error. ");
+            return ret;
+        }
+    }
+    
     InterruptMask(pl011_dma.ddma->config.irq_num);
-    FPl011StopDMATransfer(&pl011_dma);
-    FPl011RevokeRxDMAChannel(&pl011_dma);
-    FPl011RevokeTxDMAChannel(&pl011_dma);
+    ret = FPl011StopDMATransfer(&pl011_dma);
+    if (ret != FT_SUCCESS)
+    {
+        UART_TEST_DEBUG_E("MIO deinit is error. ");
+        return ret;
+    }
+    ret = FPl011RevokeRxDMAChannel(&pl011_dma);
+    if (ret != FT_SUCCESS)
+    {
+        UART_TEST_DEBUG_E("MIO deinit is error. ");
+        return ret;
+    }
+    ret = FPl011RevokeTxDMAChannel(&pl011_dma);
+    if (ret != FT_SUCCESS)
+    {
+        UART_TEST_DEBUG_E("MIO deinit is error. ");
+        return ret;
+    }
     FDdmaDeInitialization(pl011_dma.ddma);
+    return ret;
 }

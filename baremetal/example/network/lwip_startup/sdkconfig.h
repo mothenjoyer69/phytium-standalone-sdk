@@ -84,7 +84,7 @@
 
 /* Building Option */
 
-/* SDK common configuration */
+/* Sdk common configuration */
 
 /* CONFIG_LOG_VERBOS is not set */
 /* CONFIG_LOG_DEBUG is not set */
@@ -98,7 +98,12 @@
 #define CONFIG_USE_DEFAULT_INTERRUPT_CONFIG
 #define CONFIG_INTERRUPT_ROLE_MASTER
 /* CONFIG_INTERRUPT_ROLE_SLAVE is not set */
-/* end of SDK common configuration */
+/* end of Sdk common configuration */
+
+/* Image information configuration */
+
+/* CONFIG_IMAGE_INFO is not set */
+/* end of Image information configuration */
 
 /* Linker Options */
 
@@ -138,7 +143,7 @@
 
 #define CONFIG_USE_LWIP
 
-/* LWIP Configuration */
+/* Lwip configuration */
 
 /* LWIP Port Configuration */
 
@@ -149,12 +154,12 @@
 #define CONFIG_LWIP_NO_SYS
 #define CONFIG_LWIP_LOCAL_HOSTNAME "phytium"
 
-/* LWIP_APP */
+/* Lwip_app */
 
 /* CONFIG_USE_LWIP_APP_LWIPERF is not set */
 /* CONFIG_USE_LWIP_APP_PING is not set */
 /* CONFIG_USE_LWIP_APP_TFTP is not set */
-/* end of LWIP_APP */
+/* end of Lwip_app */
 
 /* Memory configuration */
 
@@ -171,61 +176,61 @@
 #define CONFIG_PBUF_POOL_SIZE 1
 /* end of Pbuf options */
 
-/* ARP */
+/* Arp */
 
 #define CONFIG_ARP_QUEUEING_EN
-/* end of ARP */
+/* end of Arp */
 
-/* IPV4 */
+/* Ipv4 */
 
 /* CONFIG_USE_IPV4_ONLY is not set */
 #define CONFIG_LWIP_IP4_REASSEMBLY
 #define CONFIG_LWIP_IP4_FRAG
 /* CONFIG_LWIP_IP_FORWARD is not set */
 #define CONFIG_IP_REASS_MAX_PBUFS 16
-/* end of IPV4 */
+/* end of Ipv4 */
 
-/* ICMP */
+/* Icmp */
 
 #define CONFIG_LWIP_ICMP
 #define CONFIG_LWIP_MULTICAST_PING
 #define CONFIG_LWIP_BROADCAST_PING
-/* end of ICMP */
+/* end of Icmp */
 
-/* LWIP RAW API */
+/* Lwip raw api */
 
 #define CONFIG_LWIP_RAW_API_EN
 #define CONFIG_LWIP_MAX_RAW_PCBS 16
-/* end of LWIP RAW API */
+/* end of Lwip raw api */
 
-/* DHCP */
+/* Dhcp */
 
 /* CONFIG_LWIP_DHCP_ENABLE is not set */
-/* end of DHCP */
+/* end of Dhcp */
 
-/* AUTOIP */
+/* Autoip */
 
 /* CONFIG_LWIP_AUTOIP is not set */
-/* end of AUTOIP */
+/* end of Autoip */
 
-/* IGMP */
+/* Igmp */
 
 #define CONFIG_LWIP_IGMP_EN
-/* end of IGMP */
+/* end of Igmp */
 
-/* DNS */
+/* Dns */
 
 #define CONFIG_LWIP_DNS_SUPPORT_MDNS_QUERIES
-/* end of DNS */
+/* end of Dns */
 
-/* UDP */
+/* Udp */
 
 #define CONFIG_LWIP_MAX_UDP_PCBS 16
 #define CONFIG_LWIP_UDP_RECVMBOX_SIZE 6
 /* CONFIG_LWIP_NETBUF_RECVINFO is not set */
-/* end of UDP */
+/* end of Udp */
 
-/* TCP */
+/* Tcp */
 
 #define CONFIG_LWIP_TCP_WND_DEFAULT 5744
 #define CONFIG_LWIP_TCP_MAXRTX 12
@@ -245,31 +250,31 @@
 #define CONFIG_LWIP_MAX_LISTENING_TCP 16
 #define CONFIG_LWIP_TCP_HIGH_SPEED_RETRANSMISSION
 #define CONFIG_LWIP_TCP_RECVMBOX_SIZE 6
-/* end of TCP */
+/* end of Tcp */
 
-/* Network_Interface */
+/* Network_interface */
 
 /* CONFIG_LWIP_NETIF_API is not set */
 /* CONFIG_LWIP_NETIF_STATUS_CALLBACK is not set */
-/* end of Network_Interface */
+/* end of Network_interface */
 
-/* LOOPIF */
+/* Loopif */
 
 #define CONFIG_LWIP_NETIF_LOOPBACK
 #define CONFIG_LWIP_LOOPBACK_MAX_PBUFS 8
-/* end of LOOPIF */
+/* end of Loopif */
 
-/* SLIPIF */
+/* Slipif */
 
 /* CONFIG_LWIP_SLIP_SUPPORT is not set */
-/* end of SLIPIF */
+/* end of Slipif */
 #define CONFIG_LWIP_TCPIP_CORE_LOCKING
 /* CONFIG_LWIP_STATS is not set */
 
-/* PPP */
+/* Ppp */
 
 /* CONFIG_LWIP_PPP_SUPPORT is not set */
-/* end of PPP */
+/* end of Ppp */
 
 /* Checksums */
 
@@ -278,10 +283,10 @@
 #define CONFIG_LWIP_CHECKSUM_CHECK_ICMP
 /* end of Checksums */
 
-/* IPV6 */
+/* Ipv6 */
 
 /* CONFIG_LWIP_IPV6 is not set */
-/* end of IPV6 */
+/* end of Ipv6 */
 #define CONFIG_LWIP_DEBUG
 #define CONFIG_LWIP_NETIF_DEBUG
 /* CONFIG_LWIP_PBUF_DEBUG is not set */
@@ -298,16 +303,16 @@
 /* CONFIG_LWIP_UDP_DEBUG is not set */
 /* CONFIG_LWIP_SNTP_DEBUG is not set */
 /* CONFIG_LWIP_DNS_DEBUG is not set */
-/* end of LWIP Configuration */
+/* end of Lwip configuration */
 #define CONFIG_USE_LETTER_SHELL
 
-/* Letter Shell Configuration */
+/* Letter shell configuration */
 
 #define CONFIG_LS_PL011_UART
 #define CONFIG_DEFAULT_LETTER_SHELL_USE_UART1
 /* CONFIG_DEFAULT_LETTER_SHELL_USE_UART0 is not set */
 /* CONFIG_DEFAULT_LETTER_SHELL_USE_UART2 is not set */
-/* end of Letter Shell Configuration */
+/* end of Letter shell configuration */
 /* CONFIG_USE_AMP is not set */
 /* CONFIG_USE_SDMMC_CMD is not set */
 /* CONFIG_USE_YMODEM is not set */

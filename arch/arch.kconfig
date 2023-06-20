@@ -1,7 +1,7 @@
-menu "Arch Configuration"
+menu "Arch configuration"
 
 choice BUILD_TARGET_ARCH_TYPE
-    prompt "Select Target Arch"
+    prompt "Select target arch"
     default TARGET_ARMv8
     help
         Select arch for build

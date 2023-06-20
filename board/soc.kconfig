@@ -1,4 +1,4 @@
-menu "Soc Configuration"
+menu "Soc configuration"
 
 choice
 	prompt "Soc select"
@@ -14,7 +14,7 @@ config TARGET_E2000S
 	bool "E2000S"
 
 config TARGET_FT2004
-	bool "FT2004"
+	bool "Ft2004"
 
 config TARGET_D2000
 	bool "D2000"
@@ -35,6 +35,32 @@ config TARGET_TYPE_NAME
     default "d" if TARGET_E2000D
     default "s" if TARGET_E2000S
 
+config SOC_CORE_NUM
+    int
+    default 4 if TARGET_E2000Q || TARGET_FT2004
+    default 2 if TARGET_E2000D
+    default 1 if TARGET_E2000S
+    default 8 if TARGET_D2000
+    default 0
+
+
+config  F32BIT_MEMORY_ADDRESS    
+    hex
+    default 0x80000000 if TARGET_E2000Q || TARGET_FT2004 || TARGET_E2000D || TARGET_E2000S || TARGET_D2000
+
+config  F32BIT_MEMORY_LENGTH
+    hex
+    default 0x80000000 if TARGET_E2000Q || TARGET_FT2004 || TARGET_E2000D || TARGET_E2000S || TARGET_D2000
+
+config  F64BIT_MEMORY_ADDRESS    
+    hex
+    default 0x2000000000 if TARGET_E2000Q || TARGET_FT2004 || TARGET_E2000D || TARGET_E2000S || TARGET_D2000
+
+config  F64BIT_MEMORY_LENGTH     
+    hex 
+    default 0x800000000 if TARGET_E2000Q || TARGET_FT2004 || TARGET_E2000D || TARGET_E2000S || TARGET_D2000
+
+
 # an invisible config to define common code of E2000 Q/D/S
 config TARGET_E2000
         bool
@@ -50,7 +76,7 @@ config USE_SPINLOCK
 # debug print
 
 choice DEBUG_PRINT_UART
-prompt "Select Debug uart instance"
+prompt "Select debug uart instance"
 default DEFAULT_DEBUG_PRINT_UART1
 help
     Select arch for build

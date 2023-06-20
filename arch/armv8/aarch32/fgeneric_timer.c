@@ -48,11 +48,11 @@ void GenericTimerSetTimerCompareValue(u32 id, u64 timeout)
 
     if(id == GENERIC_TIMER_ID0)
     {
-        aarch32_cntp_cval_set(timeout);
+        AARCH32_WRITE_SYSREG_64(CNTP_CVAL_64, timeout);
     }
     else
     {
-        aarch32_cntv_cval_set(timeout);
+        AARCH32_WRITE_SYSREG_64(CNTV_CVAL_64, timeout);
     }
 }
 
@@ -69,11 +69,11 @@ void GenericTimerSetTimerValue(u32 id, u32 timeout)
 
     if(id == GENERIC_TIMER_ID0)
     {
-        aarch32_cntp_tval_set(timeout);
+        AARCH32_WRITE_SYSREG_32(CNTP_TVAL, timeout);
     }
     else
     {
-        aarch32_cntv_tval_set(timeout);
+        AARCH32_WRITE_SYSREG_32(CNTV_TVAL, timeout);
     }
 }
 
@@ -91,15 +91,15 @@ void GenericTimerInterruptEnable(u32 id)
     u32 ctrl = 0;
     if (id == GENERIC_TIMER_ID0)
     {
-        ctrl = aarch32_cntp_ctl_get();
+        ctrl = AARCH32_READ_SYSREG_32(CNTP_CTL);
         ctrl &= (~CTL_INTERRUPT_MASK);
-        aarch32_cntp_ctl_set(ctrl);
+        AARCH32_WRITE_SYSREG_32(CNTP_CTL, ctrl);
     }
     else
     {
-        ctrl = aarch32_cntv_ctl_get();
+        ctrl = AARCH32_READ_SYSREG_32(CNTV_CTL);
         ctrl &= (~CTL_INTERRUPT_MASK);
-        aarch32_cntv_ctl_set(ctrl);
+        AARCH32_WRITE_SYSREG_32(CNTV_CTL, ctrl);
     }
 
 }
@@ -116,16 +116,16 @@ void GenericTimerInterruptDisable(u32 id)
     u32 ctrl = 0;
     if (id == GENERIC_TIMER_ID0)
     {
-        ctrl = aarch32_cntp_ctl_get();
+        ctrl = AARCH32_READ_SYSREG_32(CNTP_CTL);
         ctrl |= CTL_INTERRUPT_MASK;
-        aarch32_cntp_ctl_set(ctrl);
+        AARCH32_WRITE_SYSREG_32(CNTP_CTL, ctrl);
         
     }
     else
     {
-        ctrl = aarch32_cntv_ctl_get();
+        ctrl = AARCH32_READ_SYSREG_32(CNTV_CTL);
         ctrl |= CTL_INTERRUPT_MASK;
-        aarch32_cntv_ctl_set(ctrl);
+        AARCH32_WRITE_SYSREG_32(CNTV_CTL, ctrl);
     }
 }
 
@@ -141,15 +141,15 @@ void GenericTimerStart(u32 id)
     u32 ctrl = 0;
     if (id == GENERIC_TIMER_ID0)
     {
-        ctrl = aarch32_cntp_ctl_get();
+        ctrl = AARCH32_READ_SYSREG_32(CNTP_CTL);
         ctrl |= CTL_ENABLE_MASK;
-        aarch32_cntp_ctl_set(ctrl);
+        AARCH32_WRITE_SYSREG_32(CNTP_CTL, ctrl);
     }
     else
     {
-        ctrl = aarch32_cntv_ctl_get();
+        ctrl = AARCH32_READ_SYSREG_32(CNTV_CTL);
         ctrl |= CTL_ENABLE_MASK;
-        aarch32_cntv_ctl_set(ctrl);
+        AARCH32_WRITE_SYSREG_32(CNTV_CTL, ctrl);
     }
 
 }
@@ -167,15 +167,15 @@ void GenericTimerStop(u32 id)
     u32 ctrl = 0;
     if (id == GENERIC_TIMER_ID0)
     {
-        ctrl = aarch32_cntp_ctl_get();
+        ctrl = AARCH32_READ_SYSREG_32(CNTP_CTL);
         ctrl &= ~CTL_ENABLE_MASK;
-        aarch32_cntp_ctl_set(ctrl);
+        AARCH32_WRITE_SYSREG_32(CNTP_CTL, ctrl);
     }
     else
     {
-        ctrl = aarch32_cntv_ctl_get();
+        ctrl = AARCH32_READ_SYSREG_32(CNTV_CTL);
         ctrl &= ~CTL_ENABLE_MASK;
-        aarch32_cntv_ctl_set(ctrl);
+        AARCH32_WRITE_SYSREG_32(CNTV_CTL, ctrl);
     }
 }
 
@@ -187,7 +187,7 @@ void GenericTimerStop(u32 id)
  */
 u32 GenericTimerFrequecy(void)
 {
-    u32 rate = aarch32_cntfrq_get();
+    u32 rate = AARCH32_READ_SYSREG_32(CNTFRQ);
     return rate;
 }
 
@@ -203,10 +203,10 @@ u64 GenericTimerRead(u32 id)
 
     if(id == GENERIC_TIMER_ID0)
     {
-	    return aarch32_cntpct_get();
+	    return AARCH32_READ_SYSREG_64(CNTPCT_64);
     }
     else
     {
-        return aarch32_cntvct_get();
+        return AARCH32_READ_SYSREG_64(CNTVCT_64);
     }
 }

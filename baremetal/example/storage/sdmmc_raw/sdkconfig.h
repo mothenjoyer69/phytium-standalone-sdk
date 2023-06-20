@@ -15,8 +15,8 @@
 #define CONFIG_TARGET_ARMV8_AARCH64
 #define CONFIG_USE_CACHE
 #define CONFIG_USE_MMU
-/* CONFIG_USE_SYS_TICK is not set */
 /* CONFIG_MMU_DEBUG_PRINTS is not set */
+/* CONFIG_BOOT_WITH_FLUSH_CACHE is not set */
 /* end of Arch Configuration */
 
 /* Board Configuration */
@@ -65,10 +65,13 @@
 /* CONFIG_USE_PWM is not set */
 /* CONFIG_USE_IPC is not set */
 /* CONFIG_USE_MEDIA is not set */
+/* CONFIG_USE_SCMI_MHU is not set */
 /* end of Components Configuration */
 /* end of Platform Setting */
 
 /* Building Option */
+
+/* Sdk common configuration */
 
 /* CONFIG_LOG_VERBOS is not set */
 /* CONFIG_LOG_DEBUG is not set */
@@ -76,11 +79,18 @@
 /* CONFIG_LOG_WARN is not set */
 #define CONFIG_LOG_ERROR
 /* CONFIG_LOG_NONE is not set */
+#define CONFIG_LOG_EXTRA_INFO
+/* CONFIG_LOG_DISPALY_CORE_NUM is not set */
+/* CONFIG_BOOTUP_DEBUG_PRINTS is not set */
 #define CONFIG_USE_DEFAULT_INTERRUPT_CONFIG
 #define CONFIG_INTERRUPT_ROLE_MASTER
 /* CONFIG_INTERRUPT_ROLE_SLAVE is not set */
-#define CONFIG_LOG_EXTRA_INFO
-/* CONFIG_BOOTUP_DEBUG_PRINTS is not set */
+/* end of Sdk common configuration */
+
+/* Image information configuration */
+
+/* CONFIG_IMAGE_INFO is not set */
+/* end of Image information configuration */
 
 /* Linker Options */
 
@@ -108,6 +118,7 @@
 /* end of Cross-Compiler Setting */
 #define CONFIG_OUTPUT_BINARY
 /* end of Compiler Options */
+/* CONFIG_AUTO_GENERATE_MK_DEP is not set */
 /* end of Building Option */
 
 /* Library Configuration */
@@ -120,27 +131,27 @@
 /* CONFIG_USE_LWIP is not set */
 #define CONFIG_USE_LETTER_SHELL
 
-/* Letter Shell Configuration */
+/* Letter shell configuration */
 
 #define CONFIG_LS_PL011_UART
 #define CONFIG_DEFAULT_LETTER_SHELL_USE_UART1
 /* CONFIG_DEFAULT_LETTER_SHELL_USE_UART0 is not set */
 /* CONFIG_DEFAULT_LETTER_SHELL_USE_UART2 is not set */
-/* end of Letter Shell Configuration */
+/* end of Letter shell configuration */
 /* CONFIG_USE_AMP is not set */
 #define CONFIG_USE_SDMMC_CMD
 
-/* SDMMC Configuration */
+/* Sdmmc configuration */
 
 /* CONFIG_SDMMC_USE_FSDMMC is not set */
 #define CONFIG_SDMMC_USE_FSDIO
-/* end of SDMMC Configuration */
+/* end of Sdmmc configuration */
 /* CONFIG_USE_YMODEM is not set */
 /* CONFIG_USE_SFUD is not set */
 #define CONFIG_USE_BACKTRACE
 #define CONFIG_USE_FATFS_0_1_4
 
-/* FATFS Configuration (0.1.4) */
+/* Fatfs configuration (0.1.4) */
 
 #define CONFIG_FATFS_RAM_DISK
 
@@ -172,7 +183,7 @@
 #define CONFIG_FATFS_PER_FILE_CACHE
 #define CONFIG_FATFS_ALLOC_PREFER_MEMP
 #define CONFIG_FATFS_MEMP_SIZE 2
-/* end of FATFS Configuration (0.1.4) */
+/* end of Fatfs configuration (0.1.4) */
 #define CONFIG_USE_TLSF
 /* CONFIG_USE_SPIFFS is not set */
 /* CONFIG_USE_LITTLE_FS is not set */
@@ -191,14 +202,10 @@
 /* CONFIG_CONSOLE_BAUD_OTHER is not set */
 #define CONFIG_CONSOLE_BAUD_OTHER_VAL 115200
 #define CONFIG_CONSOLE_BAUD 115200
-
-/* TFTP flash config */
-
-#define CONFIG_UBOOT_BOARD_IP "192.168.4.20"
-#define CONFIG_UBOOT_HOST_IP "192.168.4.51"
-#define CONFIG_UBOOT_GATEWAY_IP "192.168.4.51"
-#define CONFIG_UBOOT_ELF_BOOT_ADDR "0xf0000000"
-/* end of TFTP flash config */
+/* CONFIG_CONSOLE_UPLOAD_TFTP is not set */
+#define CONFIG_CONSOLE_UPLOAD_YMODEM
+#define CONFIG_CONSOLE_UPLOAD_DIR "/mnt/d/tftboot"
+#define CONFIG_CONSOLE_UPLOAD_IMAGE_NAME "baremetal"
 /* end of PC Console Configuration */
 
 #endif

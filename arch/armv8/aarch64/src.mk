@@ -1,8 +1,7 @@
 
 TOOL_PATH = $(subst ",,$(CONFIG_TOOLCHAIN_NAME))
 
-ARCH_CSRCS := faarch64.c \
-				fcache.c \
+ARCH_CSRCS := fcache.c \
 				fexception.c \
 				fgeneric_timer.c \
 				fmmu.c \

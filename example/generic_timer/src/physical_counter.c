@@ -30,7 +30,10 @@
 #include "fsleep.h"
 
 /* timer beats per second */
-#define BEATS_PER_SEC		1
+#define BEATS_PER_SEC	1
+
+/*timer interrupt compare type */
+#define SET_TIMER_VALUE 1
 
 static u64 ticks_per_beat;
 static volatile u64 expected_ticks;
@@ -69,10 +72,10 @@ static void FGenericPhysicalTimerHandler(s32 vector, void *param)
 
 	expected_ticks = delta + ticks_per_beat;
 
-#if 1
+#if SET_TIMER_VALUE
 	GenericTimerSetTimerValue(GENERIC_TIMER_ID0, ticks_per_beat);
 #else	
-	GenericTimerSetTimerCompareValue(GENERIC_TIMER_NS_IRQ_NUM, expected_ticks);
+	GenericTimerSetTimerCompareValue(GENERIC_TIMER_ID0, expected_ticks);
 #endif
 
 	if(count == 1)
@@ -83,7 +86,6 @@ static void FGenericPhysicalTimerHandler(s32 vector, void *param)
 		GenericTimerStop(GENERIC_TIMER_ID0);
 		InterruptMask(GENERIC_TIMER_NS_IRQ_NUM);
 	}
-		
 
 	f_printk("Physical Timer count: %ld, interval ticks: %ld\r\n",
 			count,

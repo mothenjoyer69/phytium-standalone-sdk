@@ -2,11 +2,8 @@
 export PROJECT_DIR 	?= .
 # 用户添加的源文件夹和头文件夹（可以指定多个）
 export USR_SRC_DIR  ?= . \
-						./src/assets \
 					   ./src
-
 export USR_INC_DIR  ?= . \
-						./src/assets \
 					   ./inc
 
 # 用户定义的编译目标文件上传路径 

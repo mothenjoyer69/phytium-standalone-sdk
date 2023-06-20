@@ -1,7 +1,7 @@
 
 include $(PROJECT_DIR)/sdkconfig
 include $(SDK_DIR)/tools/build/baremetal_include.mk
-include $(SDK_DIR)/arch/$(subst ",,$(CONFIG_ARCH_NAME)/$(CONFIG_ARCH_EXCEPTION_STATE))/arch_compiler.mk
+include $(SDK_DIR)/arch/$(subst ",,$(CONFIG_ARCH_NAME)/$(CONFIG_ARCH_EXECUTION_STATE))/arch_compiler.mk
 
 LD_FILE_NAME := $(LD_NAME).ld
 LDS := $(BUILD_OUT_PATH)/$(LD_NAME).ld.o
@@ -25,7 +25,7 @@ $(LDS_PRESRC) :$(LD_FILE_NAMEv)
 	
 
 $(LDS): $(LDS_PRESRC)
-	@$(CC) -P -E $< -o $@ $(patsubst %, -I %, $(BUILD_INC_PATH_DIR))
+	@$(CC) -P -E $< -o $@ $(patsubst %, -I %, $(BUILD_INC_PATH_DIR)) -I ./
 	@rm -rf $(LDS_PRESRC)
 	
 

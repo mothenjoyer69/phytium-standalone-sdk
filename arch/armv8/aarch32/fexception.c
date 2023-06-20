@@ -28,7 +28,7 @@
 #include "sdkconfig.h"
 #include "fexception.h"
 #include "fprintk.h"
-#include "fcp15.h"
+#include "faarch32.h"
 #include "ftypes.h"
 #ifdef CONFIG_USE_BACKTRACE
     #include "backtrace.h"
@@ -36,6 +36,28 @@
 #include "finterrupt.h"
 
 /************************** Constant Definitions *****************************/
+/* DBGDSCR Register Definitions */
+#define DBGDSCR_MOE_POS         (2U)
+#define DBGDSCR_MOE_MASK        (0xFUL << DBGDSCR_MOE_POS)
+
+#define DBGDSCR_MOE_BREAKPOINT      (1)
+#define DBGDSCR_MOE_BKPT_INSTRUCTION    (3)
+#define DBGDSCR_MOE_VECTOR_CATCH    (5)
+#define DBGDSCR_MOE_SYNC_WATCHPOINT (10)
+
+/* FSR Register Definitions */
+#define FSR_FS_BACKGROUND_FAULT     (0)
+#define FSR_FS_ALIGNMENT_FAULT      (1)
+#define FSR_FS_DEBUG_EVENT          (2)
+#define FSR_FS_ACCESS_FLAG_FAULT_1ST (3) /* 0b00011 */
+#define FSR_FS_ACCESS_FLAG_FAULT_2ND (4) /* 0b00110 */
+#define FSR_FS_TRANSLATION_FAULT_1ST (5) /* 0b00101 */
+#define FSR_FS_TRANSLATION_FAULT_2ND (7) /* 0b00111 */
+#define FSR_FS_SYNC_EXTERNAL_ABORT  (8)
+#define FSR_FS_PERMISSION_FAULT     (13)
+#define FSR_FS_ASYNC_EXTERNAL_ABORT (22)
+#define FSR_FS_ASYNC_PARITY_ERROR   (24)
+#define FSR_FS_SYNC_PARITY_ERROR    (25)
 
 /**************************** Type Definitions *******************************/
 
@@ -68,20 +90,12 @@ static const char *GetDbgdscrMoeString(u32 moe)
 {
     switch (moe)
     {
-        case DBGDSCR_MOE_HALT_REQUEST:
-            return "Halt Request";
         case DBGDSCR_MOE_BREAKPOINT:
             return "Breakpoint";
-        case DBGDSCR_MOE_ASYNC_WATCHPOINT:
-            return "Asynchronous Watchpoint";
         case DBGDSCR_MOE_BKPT_INSTRUCTION:
             return "BKPT Instruction";
-        case DBGDSCR_MOE_EXT_DEBUG_REQUEST:
-            return "External Debug Request";
         case DBGDSCR_MOE_VECTOR_CATCH:
             return "Vector Catch";
-        case DBGDSCR_MOE_OS_UNLOCK_CATCH:
-            return "OS Unlock Catch";
         case DBGDSCR_MOE_SYNC_WATCHPOINT:
             return "Synchronous Watchpoint";
         default:
@@ -94,8 +108,10 @@ static void DumpDebugEvent(void)
     /* Read and parse debug mode of entry */
     u32 dbgdscr;
     u32 moe;
-    GETCP(14, 0, dbgdscr, 0, 1, 0);
-    moe = (dbgdscr & DBGDSCR_MOE_Msk) >> DBGDSCR_MOE_Pos;
+
+    dbgdscr = AARCH32_READ_SYSREG_32(DBGDSCR);
+
+    moe = (dbgdscr & DBGDSCR_MOE_MASK) >> DBGDSCR_MOE_POS;
 
     /* Print debug event information */
     f_printk("Debug Event (%s) \r\n", GetDbgdscrMoeString(moe));
@@ -218,8 +234,12 @@ _WEAK void DataAbortInterruptHandler(FExcFrame *regs_p)
     u32 dfsr, dfar;
     u32 fs;
 
-    GETCP(15, 0, dfsr, 5, 0, 0); /* data fault status register */
-    GETCP(15, 0, dfar, 6, 0, 0);
+    /* data fault status register */
+    dfsr = AARCH32_READ_SYSREG_32(DFSR);
+
+    /* data fault address register*/
+    dfar = AARCH32_READ_SYSREG_32(DFAR);
+
     fs = (dfsr & 0xf) | ((dfsr & (1 << 10)) >> 6);
 
     f_printk("Data abort interrupt:\r\n");
@@ -242,8 +262,9 @@ _WEAK void PrefetchAbortInterruptHandler(FExcFrame *regs_p)
 {
     u32 ifsr, ifar;
     u32 fs;
-    GETCP(15, 0, ifsr, 5, 0, 1);
-    GETCP(15, 0, ifar, 6, 0, 2);
+    
+    ifsr = AARCH32_READ_SYSREG_32(IFSR);
+    ifar = AARCH32_READ_SYSREG_32(IFAR);
     fs = (ifsr & 0xf) | ((ifsr & (1 << 10)) >> 6);
     f_printk("prefetch abort:\r\n");
     f_printk("ifsr %x \r\n", ifsr);

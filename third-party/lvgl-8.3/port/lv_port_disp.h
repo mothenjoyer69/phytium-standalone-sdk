@@ -26,11 +26,8 @@
  *
  */
 
-/*Copy this file as "lv_port_disp.h" and set this value to "1" to enable content*/
-#if 1
-
-#ifndef LV_PORT_DISP_TEMPL_H
-#define LV_PORT_DISP_TEMPL_H
+#ifndef LV_PORT_DISP_H
+#define LV_PORT_DISP_H
 
 #ifdef __cplusplus
 extern "C" {
@@ -44,72 +41,24 @@ extern "C" {
 #else
 #include "lvgl-8.3/lvgl.h"
 #endif
-#include "ftypes.h"
-#include "fparameters.h"
-#include "ferror_code.h"
-#include "fdcdp.h"
+#include "fdcdp_multi_display.h"
 
-typedef struct
-{
-    u32 channel;
-    u32 width;
-    u32 height;
-    u32 multi_mode;
-    u32 color_depth;
-    u32 refresh_rate;
-} InputParm;
-
-InputParm *InputParaReturn(void);
-/*init the media*/
-FError FMediaDispInit(u32 channel, u32 width, u32 height, u32 multi_mode, u32 color_depth, u32 refresh_rate);
-
-/*hpd event detect*/
-void lv_hpd_detect(void);
 
 /* Initialize low level display driver */
-void FMediaPortInit(void);
+void FMediaLvgldispInit(disp_parm *disp_config);
+/* Enable updating the screen (the flushing process) when disp_flush() is called by LVGL*/
 
-/*init the media control*/
-FError FMediaCtrlProbe(void);
+ void FMediaDispFramebuffer(disp_parm *disp_config);
 
-/* Enable updating the screen (the flushing process) when disp_flush() is called by LVGL
- */
 void disp_enable_update(void);
 
 /* Disable updating the screen (the flushing process) when disp_flush() is called by LVGL
  */
 void disp_disable_update(void);
 
-/*init the irq*/
-void FMediaInterruptInit(void);
-
-/*disable the irq*/
-void FMediaInterruptDeinit(void);
-
-/*deinit the dc*/
-FError FMediaChannelDeinit(u32 id);
-
-#if LV_USE_DEMO_BENCHMARK
-/*the benchmark demo of lvgl*/
-void benchmark(void);
-#endif
-
-#if LV_USE_DEMO_WIDGETS
-/*the widgets demo*/
-void widgets(void);
-#endif
-
-#if LV_USE_DEMO_STRESS
-/*the stress demo*/
-void stress(void);
-#endif
-/*dump the register*/
-void FMediaDebug(u32 id);
 
 #ifdef __cplusplus
 } /*extern "C"*/
 #endif
 
 #endif /*LV_PORT_DISP_TEMPL_H*/
-
-#endif /*Disable/Enable content*/

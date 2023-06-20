@@ -7,6 +7,8 @@ export KCONFIG_CONFIG=sdkconfig
 
 CONFIGS_PATH_NAME=configs
 
+CONFIGS_OUTPUT_PATH ?= $(PROJECT_DIR)
+
 .PHONY: load_kconfig
 
 # 红色字体
@@ -37,34 +39,34 @@ endif
 endif
 
 backup_kconfig:
-	@mkdir -p $(PROJECT_DIR)/$(CONFIGS_PATH_NAME)
-	@cp sdkconfig $(PROJECT_DIR)/$(CONFIGS_PATH_NAME)/$(CONFIG_SOC_NAME)$(CONFIG_TARGET_TYPE_NAME)_$(CONFIG_ARCH_EXCEPTION_STATE)_$(CONFIG_BOARD_NAME).config
-	@echo "${GREEN}The configuration file of $(CONFIG_SOC_NAME)$(CONFIG_TARGET_TYPE_NAME)_$(CONFIG_ARCH_EXCEPTION_STATE)_$(CONFIG_BOARD_NAME) is successfully backed up.${NC}" 
+	@mkdir -p $(CONFIGS_OUTPUT_PATH)/$(CONFIGS_PATH_NAME)
+	@cp sdkconfig $(CONFIGS_OUTPUT_PATH)/$(CONFIGS_PATH_NAME)/$(CONFIG_SOC_NAME)$(CONFIG_TARGET_TYPE_NAME)_$(CONFIG_ARCH_EXECUTION_STATE)_$(CONFIG_BOARD_NAME)_$(CONFIG_TARGET_NAME).config
+	@echo "${GREEN}The configuration file of $(CONFIG_SOC_NAME)$(CONFIG_TARGET_TYPE_NAME)_$(CONFIG_ARCH_EXECUTION_STATE)_$(CONFIG_BOARD_NAME)_$(CONFIG_TARGET_NAME) is successfully backed up.${NC}" 
 
 # load_kconfig:
 # 	$(shell if [ -z "$(filter-out load_kconfig,$(MAKECMDGOALS))" ]; then echo "Error: No configuration file specified.";exit 1; fi;)
-# 	$(shell if [ ! -f "$(PROJECT_DIR)/configs/$(filter-out load_kconfig,$(MAKECMDGOALS)).config" ]; then echo "Error: Configuration file '$(filter-out load_kconfig,$(MAKECMDGOALS))' not found.";exit 1; fi;)
+# 	$(shell if [ ! -f "$(CONFIGS_OUTPUT_PATH)/configs/$(filter-out load_kconfig,$(MAKECMDGOALS)).config" ]; then echo "Error: Configuration file '$(filter-out load_kconfig,$(MAKECMDGOALS))' not found.";exit 1; fi;)
 # 	@export LOAD_CONFIG_NAME=$(filter-out load_kconfig,$(MAKECMDGOALS))
-# 	@echo cp $(PROJECT_DIR)/configs/$(LOAD_CONFIG_NAME).config $(PROJECT_DIR)/sdkconfig
+# 	@echo cp $(CONFIGS_OUTPUT_PATH)/configs/$(LOAD_CONFIG_NAME).config $(CONFIGS_OUTPUT_PATH)/sdkconfig
 # 	@echo "${GREEN}load $(LOAD_CONFIG_NAME) config is right${NC}"
 # 	@exit 0
 
 
 ifeq ($(MAKECMDGOALS),load_kconfig)
-# 判断文件 $(PROJECT_DIR)/$(CONFIGS_PATH_NAME)/$(LOAD_CONFIG_NAME).config 是否存在
-ifeq ($(wildcard $(PROJECT_DIR)/$(CONFIGS_PATH_NAME)/$(LOAD_CONFIG_NAME).config),)
-$(error File "$(PROJECT_DIR)/$(CONFIGS_PATH_NAME)/$(LOAD_CONFIG_NAME).config does not exist!,please use make list_kconfig to check how to work)
+# 判断文件 $(CONFIGS_OUTPUT_PATH)/$(CONFIGS_PATH_NAME)/$(LOAD_CONFIG_NAME).config 是否存在
+ifeq ($(wildcard $(CONFIGS_OUTPUT_PATH)/$(CONFIGS_PATH_NAME)/$(LOAD_CONFIG_NAME).config),)
+$(error File "$(CONFIGS_OUTPUT_PATH)/$(CONFIGS_PATH_NAME)/$(LOAD_CONFIG_NAME).config does not exist!,please use make list_kconfig to check how to work)
 endif
 endif
  
-load_kconfig:$(PROJECT_DIR)/configs/$(LOAD_CONFIG_NAME).config
-	cp -rf $(PROJECT_DIR)/configs/$(LOAD_CONFIG_NAME).config $(PROJECT_DIR)/sdkconfig 
+load_kconfig:$(CONFIGS_OUTPUT_PATH)/configs/$(LOAD_CONFIG_NAME).config
+	cp -rf $(CONFIGS_OUTPUT_PATH)/configs/$(LOAD_CONFIG_NAME).config $(PROJECT_DIR)/sdkconfig 
 	@echo "${GREEN}load $(LOAD_CONFIG_NAME) config is right${NC}"
-	
+	$(SDK_KCONFIG_DIR)/genconfig.py
 
 list_kconfig:
 	@echo The following kconfig configuration files are supported
-	@for file in $(PROJECT_DIR)/$(CONFIGS_PATH_NAME)/*; do \
+	@for file in $(CONFIGS_OUTPUT_PATH)/$(CONFIGS_PATH_NAME)/*; do \
 		config=$$(basename $$file); \
 		config=$$(basename $$config .config); \
 		echo $$config; \

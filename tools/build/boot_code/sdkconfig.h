@@ -1,48 +1,50 @@
 #ifndef SDK_CONFIG_H__
 #define SDK_CONFIG_H__
 
-/* Project Configuration */
-
-#define CONFIG_TARGET_NAME "baremetal"
-/* end of Project Configuration */
 #define CONFIG_USE_BAREMETAL
 
-/* Arch Configuration */
+/* Arch configuration */
 
 #define CONFIG_TARGET_ARMv8
 #define CONFIG_ARCH_NAME "armv8"
 
-/* Arm Architecture configuration */
+/* Arm architecture configuration */
 
-/* Compiler Configuration */
+/* CONFIG_ARCH_ARMV8_AARCH64 is not set */
+#define CONFIG_ARCH_ARMV8_AARCH32
+
+/* Compiler configuration */
 
 #define CONFIG_ARM_GCC_SELECT
 /* CONFIG_ARM_CLANG_SELECT is not set */
 #define CONFIG_TOOLCHAIN_NAME "gcc"
-/* CONFIG_ARCH_ARMV8_AARCH64 is not set */
-#define CONFIG_ARCH_ARMV8_AARCH32
 #define CONFIG_TARGET_ARMV8_AARCH32
-#define CONFIG_ARCH_EXCEPTION_STATE "aarch32"
+#define CONFIG_ARCH_EXECUTION_STATE "aarch32"
 
-/* FPU configuration */
+/* Fpu configuration */
 
-/* CONFIG_ARCH_FPU_VFP_V3 is not set */
-#define CONFIG_ARCH_FPU_VFP_V4
+#define CONFIG_ARCH_FPU_VFP_V3
+/* CONFIG_ARCH_FPU_VFP_V4 is not set */
 #define CONFIG_ARM_DPFPU32
-#define CONFIG_ARM_NEON
-/* CONFIG_ARM_FPU_ABI_SOFT is not set */
-#define CONFIG_ARM_FPU_SYMBOL "neon-vfpv4"
+#define CONFIG_ARM_FPU_ABI_SOFT
+#define CONFIG_ARM_FPU_SYMBOL "vfpv3"
 #define CONFIG_ARCH_FPU
-/* end of FPU configuration */
-/* end of Compiler Configuration */
+/* end of Fpu configuration */
+
+/* Extension configuration */
+
+#define CONFIG_ARM_CRC
+#define CONFIG_ARM_CRYPTO
+#define CONFIG_ARM_FLOAT_POINT
+/* end of Extension configuration */
+/* end of Compiler configuration */
 #define CONFIG_USE_CACHE
 #define CONFIG_USE_MMU
-/* CONFIG_USE_SYS_TICK is not set */
 #define CONFIG_USE_AARCH64_L1_TO_AARCH32
-/* end of Arm Architecture configuration */
-/* end of Arch Configuration */
+/* end of Arm architecture configuration */
+/* end of Arch configuration */
 
-/* Soc Configuration */
+/* Soc configuration */
 
 #define CONFIG_TARGET_E2000Q
 /* CONFIG_TARGET_E2000D is not set */
@@ -51,14 +53,19 @@
 /* CONFIG_TARGET_D2000 is not set */
 #define CONFIG_SOC_NAME "e2000"
 #define CONFIG_TARGET_TYPE_NAME "q"
+#define CONFIG_SOC_CORE_NUM 4
+#define CONFIG_F32BIT_MEMORY_ADDRESS 0x80000000
+#define CONFIG_F32BIT_MEMORY_LENGTH 0x80000000
+#define CONFIG_F64BIT_MEMORY_ADDRESS 0x2000000000
+#define CONFIG_F64BIT_MEMORY_LENGTH 0x800000000
 #define CONFIG_TARGET_E2000
 /* CONFIG_USE_SPINLOCK is not set */
 #define CONFIG_DEFAULT_DEBUG_PRINT_UART1
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART0 is not set */
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART2 is not set */
-/* end of Soc Configuration */
+/* end of Soc configuration */
 
-/* SDK common configuration */
+/* Sdk common configuration */
 
 /* CONFIG_LOG_VERBOS is not set */
 /* CONFIG_LOG_DEBUG is not set */
@@ -72,9 +79,15 @@
 #define CONFIG_USE_DEFAULT_INTERRUPT_CONFIG
 #define CONFIG_INTERRUPT_ROLE_MASTER
 /* CONFIG_INTERRUPT_ROLE_SLAVE is not set */
-/* end of SDK common configuration */
+/* end of Sdk common configuration */
 
-/* Drivers Configuration */
+/* Image information configuration */
+
+#define CONFIG_IMAGE_INFO
+#define CONFIG_IMAGE_CORE 0
+/* end of Image information configuration */
+
+/* Drivers configuration */
 
 /* CONFIG_USE_SPI is not set */
 /* CONFIG_USE_QSPI is not set */
@@ -105,20 +118,20 @@
 /* CONFIG_USE_IPC is not set */
 /* CONFIG_USE_MEDIA is not set */
 /* CONFIG_USE_SCMI_MHU is not set */
-/* end of Drivers Configuration */
+/* end of Drivers configuration */
 
 /* Third-party configuration */
 
 /* CONFIG_USE_LWIP is not set */
 #define CONFIG_USE_LETTER_SHELL
 
-/* Letter Shell Configuration */
+/* Letter shell configuration */
 
 #define CONFIG_LS_PL011_UART
 #define CONFIG_DEFAULT_LETTER_SHELL_USE_UART1
 /* CONFIG_DEFAULT_LETTER_SHELL_USE_UART0 is not set */
 /* CONFIG_DEFAULT_LETTER_SHELL_USE_UART2 is not set */
-/* end of Letter Shell Configuration */
+/* end of Letter shell configuration */
 /* CONFIG_USE_AMP is not set */
 /* CONFIG_USE_SDMMC_CMD is not set */
 /* CONFIG_USE_YMODEM is not set */
@@ -132,57 +145,61 @@
 /* CONFIG_USE_FREEMODBUS is not set */
 /* end of Third-party configuration */
 
-/* board Configuration */
+/* User configuration */
+
+/* Board Configuration */
 
 #define CONFIG_BOARD_NAME "test"
-/* end of board Configuration */
+/* end of Board Configuration */
 
 /* Project Configuration */
 
+#define CONFIG_TARGET_NAME "libmetal"
 /* end of Project Configuration */
+/* end of User configuration */
 
-/* Build Setup */
+/* Build setup */
 
 #define CONFIG_CHECK_DEPS
 
-/* Optimization Options */
+/* Optimization options */
 
 /* CONFIG_DEBUG_NOOPT is not set */
-/* CONFIG_DEBUG_CUSTOMOPT is not set */
-#define CONFIG_DEBUG_FULLOPT
+#define CONFIG_DEBUG_CUSTOMOPT
+/* CONFIG_DEBUG_FULLOPT is not set */
 /* CONFIG_DEBUG_ENABLE_ALL_WARNING is not set */
+#define CONFIG_DEBUG_OPTLEVEL "-O2"
 #define CONFIG_DEBUG_OPT_UNUSED_SECTIONS
 #define CONFIG_DEBUG_LINK_MAP
 /* CONFIG_CCACHE is not set */
 /* CONFIG_ARCH_COVERAGE is not set */
 /* CONFIG_LTO_FULL is not set */
-/* end of Optimization Options */
+/* end of Optimization options */
 
-/* Debug Options */
+/* Debug options */
 
 /* CONFIG_WALL_WARNING_ERROR is not set */
 /* CONFIG_STRICT_PROTOTYPES is not set */
-/* CONFIG_DEBUG_SYMBOLS is not set */
+#define CONFIG_DEBUG_SYMBOLS
 /* CONFIG_FRAME_POINTER is not set */
-/* end of Debug Options */
+/* CONFIG_ENABLE_WSHADOW is not set */
+/* CONFIG_ENABLE_WUNDEF is not set */
+#define CONFIG_DOWNGRADE_DIAG_WARNING
+/* end of Debug options */
 
 /* Lib */
 
 #define CONFIG_USE_COMPILE_CHAIN
 /* CONFIG_USB_USER_DEFINED is not set */
 /* end of Lib */
+/* CONFIG_ENABLE_CXX is not set */
 
 /* Linker Options */
 
-#define CONFIG_AARCH32_RAM_LD
-/* CONFIG_AARCH64_RAM_LD is not set */
+#define CONFIG_DEFAULT_LINKER_SCRIPT
 /* CONFIG_USER_DEFINED_LD is not set */
-#define CONFIG_LINK_SCRIPT_ROM
-#define CONFIG_ROM_START_UP_ADDR 0xb0100000
-#define CONFIG_ROM_SIZE_MB 10
-#define CONFIG_LINK_SCRIPT_RAM
-#define CONFIG_RAM_START_UP_ADDR 0xb1000000
-#define CONFIG_RAM_SIZE_MB 64
+#define CONFIG_IMAGE_LOAD_ADDRESS 0x91000000
+#define CONFIG_IMAGE_MAX_LENGTH 0x1000000
 #define CONFIG_HEAP_SIZE 1
 #define CONFIG_SVC_STACK_SIZE 0x1000
 #define CONFIG_SYS_STACK_SIZE 0x1000
@@ -191,6 +208,6 @@
 #define CONFIG_FIQ_STACK_SIZE 0x1000
 #define CONFIG_UNDEF_STACK_SIZE 0x1000
 /* end of Linker Options */
-/* end of Build Setup */
+/* end of Build setup */
 
 #endif

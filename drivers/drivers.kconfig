@@ -1,7 +1,7 @@
-menu "Drivers Configuration"
+menu "Drivers configuration"
 config USE_SPI
     bool
-    prompt "Use Spi"
+    prompt "Use spi"
     default n
     help
         Include SPI modules and enable SPI
@@ -12,7 +12,7 @@ config USE_SPI
 
 config USE_QSPI
     bool
-    prompt "Use QSpi"
+    prompt "Use qspi"
     default n
     help
         Include QSPI modules and enable QSPI
@@ -23,7 +23,7 @@ config USE_QSPI
 
 config USE_GIC
     bool
-    prompt "Use Gic"
+    prompt "Use gic"
     default y
     help
         Include Generic Interrupt Controllor
@@ -34,7 +34,7 @@ config USE_GIC
 
 config USE_SERIAL
     bool
-    prompt "Use SERIAL"
+    prompt "Use serial"
     default n
     help
         Include serial modules and enable serial
@@ -46,7 +46,7 @@ config USE_SERIAL
 
 config USE_GPIO
     bool
-    prompt "Use Gpio"
+    prompt "Use gpio"
     default n
     help
         Include GPIO modules and enable GPIO
@@ -57,7 +57,7 @@ config USE_GPIO
 
 config USE_ETH
     bool
-    prompt "Use Eth"
+    prompt "Use eth"
     default n
     help
         Include eth
@@ -68,7 +68,7 @@ config USE_ETH
 
 config USE_CAN
     bool
-    prompt "Use Can"
+    prompt "Use can"
     default n
     help
         Include can
@@ -79,7 +79,7 @@ config USE_CAN
 
 config USE_I2C
     bool
-    prompt "Use I2C"
+    prompt "Use i2c"
     default n
     help
         Include I2C modules and enable I2C
@@ -91,7 +91,7 @@ config USE_I2C
 
 config USE_TIMER
     bool
-    prompt "Use Timer"
+    prompt "Use timer"
     default n
     help
         Include Timer modules and enable Timer
@@ -102,7 +102,7 @@ config USE_TIMER
 
 config USE_MIO
     bool
-    prompt "Use Mio"
+    prompt "Use mio"
     default n
     help
         Include Mio modules and enable Mio
@@ -113,7 +113,7 @@ config USE_MIO
 
 config USE_SDMMC
     bool
-    prompt "Use SD/MMC"
+    prompt "Use sd/mmc"
     default n
     help
         Include SD/MMC modules and enable Timer
@@ -124,7 +124,7 @@ config USE_SDMMC
 
 config USE_PCIE
     bool
-    prompt "Use PCIE"
+    prompt "Use pcie"
     default n
     help
         Include PCIE
@@ -135,7 +135,7 @@ config USE_PCIE
 
 config USE_WDT
     bool
-    prompt "Use WDT"
+    prompt "Use wdt"
     default n
     help
         Include watchdog timer modules and enable watchdog timer
@@ -147,7 +147,7 @@ config USE_WDT
 
 config USE_DMA
     bool
-    prompt "Use DMA"
+    prompt "Use dma"
     default n
     help
         Include DMA 
@@ -158,7 +158,7 @@ config USE_DMA
     
 config USE_NAND
     bool
-    prompt "Use NAND"
+    prompt "Use nand"
     help
         Include NAND
     
@@ -168,7 +168,7 @@ config USE_NAND
 
 config USE_RTC
     bool
-    prompt "Use RTC"
+    prompt "Use rtc"
     default n
     help
         Include system rtc service
@@ -179,7 +179,7 @@ config USE_RTC
 
 config USE_SATA
     bool
-    prompt "Use SATA"
+    prompt "Use sata"
     default n
     help
         Include system sata service
@@ -190,7 +190,7 @@ config USE_SATA
        
 config USE_USB
     bool
-    prompt "Use USB"
+    prompt "Use usb"
     default n
     help
         Include USB Subsystem
@@ -201,7 +201,7 @@ config USE_USB
     
 config USE_ADC
     bool
-    prompt "Use ADC"
+    prompt "Use adc"
     default n
     help
         Include adc modules and enable adc
@@ -212,7 +212,7 @@ config USE_ADC
     
 config USE_PWM
     bool
-    prompt "Use PWM"
+    prompt "Use pwm"
     default n
     help
         Include system pwm
@@ -223,7 +223,7 @@ config USE_PWM
 
 config USE_IPC
     bool
-    prompt "Use IPC"
+    prompt "Use ipc"
     default n
     help
         Include IPC Service
@@ -235,7 +235,7 @@ config USE_IPC
 
 config USE_MEDIA
     bool
-    prompt "USE MEDIA"
+    prompt "Use media"
     default n
     help
         Include media drivers
@@ -246,7 +246,7 @@ config USE_MEDIA
 
 config USE_SCMI_MHU
     bool
-    prompt "USE SCMI_MHU"
+    prompt "Use scmi_mhu"
     default n
     help
         Include scmi_mhu drivers

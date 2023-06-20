@@ -478,7 +478,7 @@ FError FQspiFlashReadDataConfig(FQspiCtrl *pctrl, u8 command)
             pctrl->rd_cfg.rd_addr_sel = FQSPI_ADDR_SEL_3;
             pctrl->rd_cfg.rd_transfer = FQSPI_TRANSFER_1_2_2;
             pctrl->rd_cfg.rd_latency = FQSPI_CMD_LATENCY_ENABLE;
-
+            pctrl->rd_cfg.dummy = 4;
             if (pctrl->mf_id == FQSPI_FLASH_MF_ID_CYPRESS)
             {
                 pctrl->rd_cfg.mode_byte = 0x1;
@@ -502,6 +502,8 @@ FError FQspiFlashReadDataConfig(FQspiCtrl *pctrl, u8 command)
             pctrl->rd_cfg.rd_addr_sel = FQSPI_ADDR_SEL_3;
             pctrl->rd_cfg.rd_transfer = FQSPI_TRANSFER_1_4_4;
             pctrl->rd_cfg.rd_latency = FQSPI_CMD_LATENCY_ENABLE;
+            
+            pctrl->rd_cfg.dummy = 6;
 
             if (pctrl->mf_id == FQSPI_FLASH_MF_ID_CYPRESS)
             {

@@ -2,11 +2,12 @@
 
 MEMORY
 {
-    ROM (rx) : ORIGIN = CONFIG_ROM_START_UP_ADDR, LENGTH = CONFIG_ROM_SIZE_MB * 1M
-    RAM (rwx): ORIGIN = CONFIG_RAM_START_UP_ADDR, LENGTH = CONFIG_RAM_SIZE_MB * 1M
+    MEMORY_SPACE (rwx) : ORIGIN = CONFIG_IMAGE_LOAD_ADDRESS, LENGTH = CONFIG_IMAGE_MAX_LENGTH
 }
 
 ENTRY(_vector_table)
+
+
 
 SECTIONS
 {
@@ -23,71 +24,71 @@ SECTIONS
         *(.glue_7t)
         *(.ARM.extab)
         *(.gnu.linkonce.armextab.*)
-    } > ROM
+    } > MEMORY_SPACE
 
     .got : {
     *(.got)
-    } > ROM
+    } > MEMORY_SPACE
 
     .got1 : {
     *(.got1)
-    } > ROM
+    } > MEMORY_SPACE
 
     .got2 : {
     *(.got2)
-    } > ROM
+    } > MEMORY_SPACE
 
     .note.gnu.build-id : {
     KEEP (*(.note.gnu.build-id))
-    } > ROM
+    } > MEMORY_SPACE
 
     .init (ALIGN(64)): {
     KEEP (*(.init))
-    } > ROM
+    } > MEMORY_SPACE
 
     .fini (ALIGN(64)): {
     KEEP (*(.fini))
-    } > ROM
+    } > MEMORY_SPACE
 
     .interp : {
     __interp_start = .;
     KEEP (*(.interp))
     __interp_end = .;
-    } > ROM
+    } > MEMORY_SPACE
 
     .note-ABI-tag : {
     __note-ABI-tag_start = .;
     KEEP (*(.note-ABI-tag))
     __note-ABI-tag_end = .;
-    } > ROM
+    } > MEMORY_SPACE
 
     .preinit_array : {
     __preinit_array_start = .;
     KEEP (*(SORT(.preinit_array.*)))
     KEEP (*(.preinit_array))
     __preinit_array_end = .;
-    } > ROM
+    } > MEMORY_SPACE
 
     .init_array : {
     __init_array_start = .;
     KEEP (*(SORT(.init_array.*)))
     KEEP (*(.init_array))
     __init_array_end = .;
-    } > ROM
+    } > MEMORY_SPACE
     
     .fini_array : {
     __fini_array_start = .;
     KEEP (*(SORT(.fini_array.*)))
     KEEP (*(.fini_array))
     __fini_array_end = .;
-    } > ROM
+    } > MEMORY_SPACE
 
     /* used in exception handling */
     .ARM.exidx : {
     __exidx_start = .;
     *(.ARM.exidx* .gnu.linkonce.armexidx.*)
     __exidx_end = .;
-    } > ROM
+    } > MEMORY_SPACE
 
     .rodata (ALIGN(64)): {
     __rodata_start = .;
@@ -95,7 +96,7 @@ SECTIONS
     *(.rodata.*)
     *(.gnu.linkonce.r.*)
     __rodata_end = .;
-    } > ROM
+    } > MEMORY_SPACE
 
     .le_shell  (ALIGN(64)):{
         . = ALIGN(4096);
@@ -104,31 +105,33 @@ SECTIONS
         _shell_command_end = .;
         . = ALIGN(4096); /* align to page size */
         _shell_code_end = .;
-    }> ROM
+    }> MEMORY_SPACE
 
     .rodata1 (ALIGN(64)): {
     __rodata1_start = .;
     *(.rodata1)
     *(.rodata1.*)
     __rodata1_end = .;
-    } > ROM
+    } > MEMORY_SPACE
 
     /* 定义 amp_img section */
     .amp_img :
     {
-        img_start = .;
+        amp_img_start = .;
         KEEP(*(.my_amp_img))
-        img_end = .;
-    } > ROM
+        amp_img_end = .;
+    } > MEMORY_SPACE
+
+    #include "image_in.ld"
 
     .gcc_except_table : {
     *(.gcc_except_table)
     . = ALIGN(16);
     __rom_end__ = .;
-    } > ROM
+    } > MEMORY_SPACE
 
 
-    .data :AT(ADDR(.gcc_except_table) + SIZEOF(.gcc_except_table)){
+    .data :{
         __data_start__ = .;
         *(.data)
         *(.data.*)
@@ -138,7 +141,7 @@ SECTIONS
         *(.got.plt)
         . = ALIGN(4096); /* align to page size */
         __data_end__ = .;
-    } > RAM
+    } > MEMORY_SPACE
 
     .sbss (NOLOAD) : {
     __sbss_start__ = .;
@@ -146,7 +149,7 @@ SECTIONS
     *(.sbss.*)
     *(.gnu.linkonce.sb.*)
     __sbss_end__ = .;
-    } > RAM
+    } > MEMORY_SPACE
 
     .bss (NOLOAD) : {
     . = ALIGN(64);
@@ -157,7 +160,7 @@ SECTIONS
     *(COMMON)
     . = ALIGN(64);
     __bss_end__ = .;
-    } > RAM
+    } > MEMORY_SPACE
 
 
     .heap (NOLOAD):{
@@ -168,21 +171,21 @@ SECTIONS
         . = . + CONFIG_HEAP_SIZE* 1M;
         _heap_end = .;
         HeapLimit = .;
-    } > RAM
+    } > MEMORY_SPACE
 
     .fpu_stack(NOLOAD):{
         . = ALIGN(64);
         _fpu_stack_end = .;
         . += CONFIG_FPU_STACK_SIZE;
         __fpu_stack = .;
-    } > RAM
+    } > MEMORY_SPACE
 
     .stack (NOLOAD) : {
         . = ALIGN(64);
         _el1_stack_end = .;
         . += CONFIG_STACK_SIZE;
         __el1_stack = .;
-    } > RAM
+    } > MEMORY_SPACE
 
 #ifdef  CONFIG_USE_OPENAMP
 #include "ft_openamp.ld"

@@ -19,8 +19,8 @@ CONFIG_TARGET_ARMV8_AARCH32=y
 CONFIG_USE_CACHE=y
 # CONFIG_USE_L3CACHE is not set
 CONFIG_USE_MMU=y
-CONFIG_USE_SYS_TICK=y
 CONFIG_USE_AARCH64_L1_TO_AARCH32=y
+# CONFIG_BOOT_WITH_FLUSH_CACHE is not set
 # end of Arch Configuration
 
 #
@@ -71,11 +71,16 @@ CONFIG_ENABLE_FGPIO=y
 # CONFIG_USE_PWM is not set
 # CONFIG_USE_IPC is not set
 # CONFIG_USE_MEDIA is not set
+# CONFIG_USE_SCMI_MHU is not set
 # end of Components Configuration
 # end of Platform Setting
 
 #
 # Building Option
+#
+
+#
+# Sdk common configuration
 #
 # CONFIG_LOG_VERBOS is not set
 # CONFIG_LOG_DEBUG is not set
@@ -83,11 +88,19 @@ CONFIG_ENABLE_FGPIO=y
 # CONFIG_LOG_WARN is not set
 CONFIG_LOG_ERROR=y
 # CONFIG_LOG_NONE is not set
+# CONFIG_LOG_EXTRA_INFO is not set
+# CONFIG_LOG_DISPALY_CORE_NUM is not set
+# CONFIG_BOOTUP_DEBUG_PRINTS is not set
 CONFIG_USE_DEFAULT_INTERRUPT_CONFIG=y
 CONFIG_INTERRUPT_ROLE_MASTER=y
 # CONFIG_INTERRUPT_ROLE_SLAVE is not set
-# CONFIG_LOG_EXTRA_INFO is not set
-# CONFIG_BOOTUP_DEBUG_PRINTS is not set
+# end of Sdk common configuration
+
+#
+# Image information configuration
+#
+# CONFIG_IMAGE_INFO is not set
+# end of Image information configuration
 
 #
 # Linker Options
@@ -124,6 +137,8 @@ CONFIG_GCC_OPTIMIZE_LEVEL=0
 
 CONFIG_OUTPUT_BINARY=y
 # end of Compiler Options
+
+# CONFIG_AUTO_GENERATE_MK_DEP is not set
 # end of Building Option
 
 #
@@ -139,13 +154,13 @@ CONFIG_USE_NEW_LIBC=y
 CONFIG_USE_LETTER_SHELL=y
 
 #
-# Letter Shell Configuration
+# Letter shell configuration
 #
 CONFIG_LS_PL011_UART=y
 CONFIG_DEFAULT_LETTER_SHELL_USE_UART1=y
 # CONFIG_DEFAULT_LETTER_SHELL_USE_UART0 is not set
 # CONFIG_DEFAULT_LETTER_SHELL_USE_UART2 is not set
-# end of Letter Shell Configuration
+# end of Letter shell configuration
 
 # CONFIG_USE_AMP is not set
 # CONFIG_USE_SDMMC_CMD is not set
@@ -153,13 +168,13 @@ CONFIG_DEFAULT_LETTER_SHELL_USE_UART1=y
 CONFIG_USE_SFUD=y
 
 #
-# SFUD Configuration
+# Sfud configuration
 #
 CONFIG_SFUD_CTRL_FSPIM=y
 CONFIG_SFUD_TRANS_MODE_POLL_FIFO=y
 # CONFIG_SFUD_TRANS_MODE_INTRRUPT is not set
 # CONFIG_SFUD_CTRL_FQSPI is not set
-# end of SFUD Configuration
+# end of Sfud configuration
 
 CONFIG_USE_BACKTRACE=y
 # CONFIG_USE_FATFS_0_1_4 is not set
@@ -182,13 +197,8 @@ CONFIG_CONSOLE_BAUD_115200B=y
 # CONFIG_CONSOLE_BAUD_OTHER is not set
 CONFIG_CONSOLE_BAUD_OTHER_VAL=115200
 CONFIG_CONSOLE_BAUD=115200
-
-#
-# TFTP flash config
-#
-CONFIG_UBOOT_BOARD_IP="192.168.4.20"
-CONFIG_UBOOT_HOST_IP="192.168.4.50"
-CONFIG_UBOOT_GATEWAY_IP="192.168.4.1"
-CONFIG_UBOOT_ELF_BOOT_ADDR="0xf0000000"
-# end of TFTP flash config
+# CONFIG_CONSOLE_UPLOAD_TFTP is not set
+CONFIG_CONSOLE_UPLOAD_YMODEM=y
+CONFIG_CONSOLE_UPLOAD_DIR="/mnt/d/tftboot"
+CONFIG_CONSOLE_UPLOAD_IMAGE_NAME="baremetal"
 # end of PC Console Configuration

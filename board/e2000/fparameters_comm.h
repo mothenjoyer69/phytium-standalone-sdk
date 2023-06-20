@@ -529,6 +529,41 @@ enum
 #define FDDMA0_SPIM2_RX_SLAVE_ID          21U /* spi2 rx slave-id */
 #define FDDMA0_SPIM3_RX_SLAVE_ID          22U /* spi3 rx slave-id */
 
+/* FDDMA1_ID */
+#define FDDMA1_MIO0_TX_SLAVE_ID          0U  /* mio0 rx slave-id */
+#define FDDMA1_MIO1_TX_SLAVE_ID          1U  /* mio1 rx slave-id */
+#define FDDMA1_MIO2_TX_SLAVE_ID          2U  /* mio2 rx slave-id */
+#define FDDMA1_MIO3_TX_SLAVE_ID          3U  /* mio3 rx slave-id */
+#define FDDMA1_MIO4_TX_SLAVE_ID          4U  /* mio4 rx slave-id */
+#define FDDMA1_MIO5_TX_SLAVE_ID          5U  /* mio5 rx slave-id */
+#define FDDMA1_MIO6_TX_SLAVE_ID          6U  /* mio6 rx slave-id */
+#define FDDMA1_MIO7_TX_SLAVE_ID          7U  /* mio7 rx slave-id */
+#define FDDMA1_MIO8_TX_SLAVE_ID          8U  /* mio8 rx slave-id */
+#define FDDMA1_MIO9_TX_SLAVE_ID          9U  /* mio9 rx slave-id */
+#define FDDMA1_MIO10_TX_SLAVE_ID         10U  /* mio10 rx slave-id */
+#define FDDMA1_MIO11_TX_SLAVE_ID         11U  /* mio11 rx slave-id */
+#define FDDMA1_MIO12_TX_SLAVE_ID         12U  /* mio12 rx slave-id */
+#define FDDMA1_MIO13_TX_SLAVE_ID         13U  /* mio13 rx slave-id */
+#define FDDMA1_MIO14_TX_SLAVE_ID         14U  /* mio14 rx slave-id */
+#define FDDMA1_MIO15_TX_SLAVE_ID         15U  /* mio15 rx slave-id */
+
+#define FDDMA1_MIO0_RX_SLAVE_ID         16U  /* mio0 tx slave-id */
+#define FDDMA1_MIO1_RX_SLAVE_ID         17U  /* mio1 tx slave-id */
+#define FDDMA1_MIO2_RX_SLAVE_ID         18U  /* mio2 tx slave-id */
+#define FDDMA1_MIO3_RX_SLAVE_ID         19U  /* mio3 tx slave-id */
+#define FDDMA1_MIO4_RX_SLAVE_ID         20U  /* mio4 tx slave-id */
+#define FDDMA1_MIO5_RX_SLAVE_ID         21U  /* mio5 tx slave-id */
+#define FDDMA1_MIO6_RX_SLAVE_ID         22U  /* mio6 tx slave-id */
+#define FDDMA1_MIO7_RX_SLAVE_ID         23U  /* mio7 tx slave-id */
+#define FDDMA1_MIO8_RX_SLAVE_ID         24U  /* mio8 tx slave-id */
+#define FDDMA1_MIO9_RX_SLAVE_ID         25U  /* mio9 tx slave-id */
+#define FDDMA1_MIO10_RX_SLAVE_ID        26U  /* mio10 tx slave-id */
+#define FDDMA1_MIO11_RX_SLAVE_ID        27U  /* mio11 tx slave-id */
+#define FDDMA1_MIO12_RX_SLAVE_ID        28U  /* mio12 tx slave-id */
+#define FDDMA1_MIO13_RX_SLAVE_ID        29U  /* mio13 tx slave-id */
+#define FDDMA1_MIO14_RX_SLAVE_ID        30U  /* mio14 tx slave-id */
+#define FDDMA1_MIO15_RX_SLAVE_ID        31U  /* mio15 tx slave-id */
+
 #define FDDMA_MIN_SLAVE_ID               0U
 #define FDDMA_MAX_SLAVE_ID               31U
 

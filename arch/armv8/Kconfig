@@ -1,17 +1,36 @@
-menu "Arm Architecture configuration"
+menu "Arm architecture configuration"
 
 
-menu "Compiler Configuration"
+choice
+    prompt "Execution state"
+    default ARCH_ARMV8_AARCH64
+
+config ARCH_ARMV8_AARCH64
+    bool "Armv8 aarch64 execution state"
+    help
+        AArch64 is a 64-bit Execution state. It supports the A64 instruction set. The standard
+        register width is 64 bits.
+
+config ARCH_ARMV8_AARCH32
+    bool "Armv8 aarch32 execution state"
+    help
+        AArch32 is a 32-bit Execution state. Operation in this state is backward compatible with
+        previous architectures. It supports the T32 and A32 instruction sets. The standard register
+        width is 32 bits.
+
+endchoice
+
+menu "Compiler configuration"
 
 choice 
-	prompt "toolchain selection"
+	prompt "Toolchain selection"
 	default ARM_GCC_SELECT 
 
 config ARM_GCC_SELECT
-	bool "gcc"
+	bool "Gcc"
 
 config ARM_CLANG_SELECT
-	bool "clang"
+	bool "Clang"
 
 endchoice
 
@@ -21,24 +40,7 @@ config TOOLCHAIN_NAME
 	default "clang" if ARM_CLANG_SELECT
 	
 
-choice
-    prompt "Execution state"
-    default ARCH_ARMV8_AARCH64
 
-config ARCH_ARMV8_AARCH64
-    bool "Armv8 aarch64 Execution state"
-    help
-        AArch64 is a 64-bit Execution state. It supports the A64 instruction set. The standard
-        register width is 64 bits.
-
-config ARCH_ARMV8_AARCH32
-    bool "Armv8 aarch32 Execution state"
-    help
-        AArch32 is a 32-bit Execution state. Operation in this state is backward compatible with
-        previous architectures. It supports the T32 and A32 instruction sets. The standard register
-        width is 32 bits.
-
-endchoice
 
 
     config TARGET_ARMV8_AARCH32
@@ -52,42 +54,42 @@ endchoice
 
 
 
-config ARCH_EXCEPTION_STATE
+config ARCH_EXECUTION_STATE
 	string
 	default "aarch32" if ARCH_ARMV8_AARCH32
 	default "aarch64" if ARCH_ARMV8_AARCH64
 
 
 # FPU config
-menu "FPU configuration"
+menu "Fpu configuration"
 
 if ARCH_ARMV8_AARCH32
 
 choice
-	prompt "FPU VFPU instruction"
+	prompt "Fpu vfpu instruction"
 	default ARCH_FPU_VFP_V4
 	help
 		Floating-point arithmetic instruction set architecture
 
 config ARCH_FPU_VFP_V3
-	bool "vfpv3"
+	bool "Vfpv3"
 	help
 		VFPv3U is a variant of VFPv3 that supports the trapping of floating-point exceptions to support code.
 
 config ARCH_FPU_VFP_V4
-	bool "vfpv4"
+	bool "Vfpv4"
 	help
 		VFPv4U is a variant of VFPv4 that supports the trapping of floating-point exceptions to support code.VFPv4 and VFPv4U add both the Half-precision Extension and the fused multiply-add instructions to the features of VFPv3.
 
 endchoice
 
 config ARM_DPFPU32
-	bool "FPU with 32 double-precision register"
+	bool "Fpu with 32 double-precision register"
 	default y
 	depends on ARCH_FPU
 
 config ARM_FPU_ABI_SOFT
-	bool "Soft Float ABI"
+	bool "Soft float abi"
 	default n
 	depends on ARCH_FPU
 	help
@@ -96,16 +98,20 @@ config ARM_FPU_ABI_SOFT
 config ARM_FPU_SYMBOL
 	string
 	depends on ARCH_FPU
-    default "crypto-neon-fp-armv8" if ARCH_ARMV8_AARCH32 # according to gcc message, this is the auto option for arm-none-eabi armv8-a
+    default "crypto-neon-fp-armv8" if ARCH_ARMV8_AARCH32 && ARM_NEON # according to gcc message, this is the auto option for arm-none-eabi armv8-a
 	default "vfpv3"	if ARCH_ARMV8_AARCH32 && ARCH_FPU_VFP_V3 && ARM_DPFPU32 
 	default "vfpv3-d16"	if ARCH_ARMV8_AARCH32 && ARCH_FPU_VFP_V3 && ARM_DPFPU32
 	default "vfpv4" if ARCH_ARMV8_AARCH32 && ARCH_FPU_VFP_V4 && ARM_DPFPU32
 	default	"vfpv4-d16" if ARCH_ARMV8_AARCH32 && ARCH_FPU_VFP_V4
 	default "neon" if ARCH_ARMV8_AARCH64 && ARM_NEON
 
+config ARM_NEON
+	bool "Advanced SIMD (NEON) Extension"
+	depends on ARCH_FPU
+    default y
 
 config ARCH_FPU
-	bool "FPU support"
+	bool "Fpu support"
 	default y
 	help
 		Build in support for the Floating Point Unit (FPU).
@@ -114,8 +120,8 @@ config ARCH_FPU
 endif
 endmenu
 
-# Extension config
-menu "Extension configuration"
+if ARCH_ARMV8_AARCH64
+
 
 config ARM_NEON
 	bool "Advanced SIMD (NEON) Extension"
@@ -132,10 +138,6 @@ config ARM_CRYPTO
 config ARM_FLOAT_POINT
     bool "Float Point (FP)"
     default y
-
-endmenu
-
-if ARCH_ARMV8_AARCH64
 
 choice
 	prompt "Code Model"
@@ -171,7 +173,7 @@ endmenu
 
 config USE_CACHE
     bool
-    prompt "Use Cache"
+    prompt "Use cache"
     default n
     help
         Activate the MMU and TLB functions
@@ -179,7 +181,7 @@ config USE_CACHE
     if USE_CACHE
         config USE_L3CACHE
             bool
-            prompt "Use external L3 Cache"
+            prompt "Use external l3 cache"
             depends on TARGET_F2000_4 || TARGET_D2000
             default n
             help
@@ -187,7 +189,7 @@ config USE_CACHE
 
         config USE_MMU
             bool
-            prompt "Use MMU"
+            prompt "Use mmu"
             default n
             help
                 Include platform mmu setting
@@ -197,7 +199,7 @@ if TARGET_ARMV8_AARCH32
 
 config USE_AARCH64_L1_TO_AARCH32
     bool
-    prompt "Use Aarch64 L1 to Aarch32 code"
+    prompt "Use aarch64 l1 to aarch32 code"
     default y
     help
         Use the Aarch64 to Aarch32 mode function
