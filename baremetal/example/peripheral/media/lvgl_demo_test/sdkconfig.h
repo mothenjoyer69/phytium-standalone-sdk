@@ -11,11 +11,12 @@
 
 /* Arch Configuration */
 
-#define CONFIG_TARGET_ARMV8_AARCH32
-/* CONFIG_TARGET_ARMV8_AARCH64 is not set */
+/* CONFIG_TARGET_ARMV8_AARCH32 is not set */
+#define CONFIG_TARGET_ARMV8_AARCH64
 #define CONFIG_USE_CACHE
 #define CONFIG_USE_MMU
-#define CONFIG_USE_AARCH64_L1_TO_AARCH32
+/* CONFIG_MMU_DEBUG_PRINTS is not set */
+#define CONFIG_FPEN
 #define CONFIG_BOOT_WITH_FLUSH_CACHE
 /* end of Arch Configuration */
 
@@ -23,8 +24,8 @@
 
 /* CONFIG_TARGET_F2000_4 is not set */
 /* CONFIG_TARGET_D2000 is not set */
-/* CONFIG_TARGET_E2000Q is not set */
-#define CONFIG_TARGET_E2000D
+#define CONFIG_TARGET_E2000Q
+/* CONFIG_TARGET_E2000D is not set */
 /* CONFIG_TARGET_E2000S is not set */
 #define CONFIG_TARGET_E2000
 #define CONFIG_DEFAULT_DEBUG_PRINT_UART1
@@ -74,7 +75,7 @@
 
 /* Building Option */
 
-/* SDK common configuration */
+/* Sdk common configuration */
 
 /* CONFIG_LOG_VERBOS is not set */
 #define CONFIG_LOG_DEBUG
@@ -88,12 +89,17 @@
 #define CONFIG_USE_DEFAULT_INTERRUPT_CONFIG
 #define CONFIG_INTERRUPT_ROLE_MASTER
 /* CONFIG_INTERRUPT_ROLE_SLAVE is not set */
-/* end of SDK common configuration */
+/* end of Sdk common configuration */
+
+/* Image information configuration */
+
+/* CONFIG_IMAGE_INFO is not set */
+/* end of Image information configuration */
 
 /* Linker Options */
 
-#define CONFIG_AARCH32_RAM_LD
-/* CONFIG_AARCH64_RAM_LD is not set */
+/* CONFIG_AARCH32_RAM_LD is not set */
+#define CONFIG_AARCH64_RAM_LD
 /* CONFIG_USER_DEFINED_LD is not set */
 #define CONFIG_LINK_SCRIPT_ROM
 #define CONFIG_ROM_START_UP_ADDR 0x90000000
@@ -102,12 +108,8 @@
 #define CONFIG_RAM_START_UP_ADDR 0x91000000
 #define CONFIG_RAM_SIZE_MB 64
 #define CONFIG_HEAP_SIZE 20
-#define CONFIG_SVC_STACK_SIZE 0x1000
-#define CONFIG_SYS_STACK_SIZE 0x1000
-#define CONFIG_IRQ_STACK_SIZE 0x1000
-#define CONFIG_ABORT_STACK_SIZE 0x1000
-#define CONFIG_FIQ_STACK_SIZE 0x1000
-#define CONFIG_UNDEF_STACK_SIZE 0x1000
+#define CONFIG_STACK_SIZE 0x400
+#define CONFIG_FPU_STACK_SIZE 0x1000
 /* end of Linker Options */
 
 /* Compiler Options */
@@ -133,13 +135,13 @@
 /* CONFIG_USE_LWIP is not set */
 #define CONFIG_USE_LETTER_SHELL
 
-/* Letter Shell Configuration */
+/* Letter shell configuration */
 
 #define CONFIG_LS_PL011_UART
 #define CONFIG_DEFAULT_LETTER_SHELL_USE_UART1
 /* CONFIG_DEFAULT_LETTER_SHELL_USE_UART0 is not set */
 /* CONFIG_DEFAULT_LETTER_SHELL_USE_UART2 is not set */
-/* end of Letter Shell Configuration */
+/* end of Letter shell configuration */
 /* CONFIG_USE_AMP is not set */
 /* CONFIG_USE_SDMMC_CMD is not set */
 /* CONFIG_USE_YMODEM is not set */
@@ -151,7 +153,7 @@
 /* CONFIG_USE_LITTLE_FS is not set */
 #define CONFIG_USE_LVGL
 
-/* LVGL configuration */
+/* Lvgl configuration */
 
 /* CONFIG_LV_CONF_SKIP is not set */
 #define CONFIG_LV_CONF_MINIMAL
@@ -176,11 +178,11 @@
 /* CONFIG_LV_MEMCPY_MEMSET_STD is not set */
 /* end of Memory settings */
 
-/* HAL Settings */
+/* Hal settings */
 
 /* CONFIG_LV_TICK_CUSTOM is not set */
 #define CONFIG_LV_DPI_DEF 130
-/* end of HAL Settings */
+/* end of Hal settings */
 
 /* Feature configuration */
 
@@ -197,7 +199,7 @@
 #define CONFIG_LV_DISP_ROT_MAX_BUF 10240
 /* end of Drawing */
 
-/* GPU */
+/* Gpu */
 
 /* CONFIG_LV_USE_GPU_ARM2D is not set */
 /* CONFIG_LV_USE_GPU_STM32_DMA2D is not set */
@@ -205,7 +207,7 @@
 /* CONFIG_LV_USE_GPU_NXP_PXP is not set */
 /* CONFIG_LV_USE_GPU_NXP_VG_LITE is not set */
 /* CONFIG_LV_USE_GPU_SDL is not set */
-/* end of GPU */
+/* end of Gpu */
 
 /* Logging */
 
@@ -306,7 +308,7 @@
 #define CONFIG_LV_USE_FONT_PLACEHOLDER
 /* end of Font usage */
 
-/* Text Settings */
+/* Text settings */
 
 #define CONFIG_LV_TXT_ENC_UTF8
 /* CONFIG_LV_TXT_ENC_ASCII is not set */
@@ -315,7 +317,7 @@
 #define CONFIG_LV_TXT_COLOR_CMD "#"
 /* CONFIG_LV_USE_BIDI is not set */
 /* CONFIG_LV_USE_ARABIC_PERSIAN_CHARS is not set */
-/* end of Text Settings */
+/* end of Text settings */
 
 /* Widget usage */
 
@@ -340,7 +342,7 @@
 #define CONFIG_LV_USE_TABLE
 /* end of Widget usage */
 
-/* Extra Widgets */
+/* Extra widgets */
 
 #define CONFIG_LV_USE_ANIMIMG
 #define CONFIG_LV_USE_CALENDAR
@@ -363,7 +365,7 @@
 #define CONFIG_LV_USE_TABVIEW
 #define CONFIG_LV_USE_TILEVIEW
 #define CONFIG_LV_USE_WIN
-/* end of Extra Widgets */
+/* end of Extra widgets */
 
 /* Themes */
 
@@ -381,7 +383,7 @@
 #define CONFIG_LV_USE_GRID
 /* end of Layouts */
 
-/* 3rd Party Libraries */
+/* 3rd party libraries */
 
 /* CONFIG_LV_USE_FS_STDIO is not set */
 /* CONFIG_LV_USE_FS_POSIX is not set */
@@ -395,7 +397,7 @@
 /* CONFIG_LV_USE_FREETYPE is not set */
 /* CONFIG_LV_USE_RLOTTIE is not set */
 /* CONFIG_LV_USE_FFMPEG is not set */
-/* end of 3rd Party Libraries */
+/* end of 3rd party libraries */
 
 /* Others */
 
@@ -422,7 +424,7 @@
 /* CONFIG_LV_USE_DEMO_STRESS is not set */
 /* CONFIG_LV_USE_DEMO_MUSIC is not set */
 /* end of Demos */
-/* end of LVGL configuration */
+/* end of Lvgl configuration */
 /* CONFIG_USE_FREEMODBUS is not set */
 /* end of Third-Party Configuration */
 

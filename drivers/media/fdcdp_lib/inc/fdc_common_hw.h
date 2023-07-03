@@ -11,7 +11,7 @@
  * See the Phytium Public License for more details.
  *
  *
- * FilePath: fdc_common_hw.h
+ * FilePath: fdc_hw.h
  * Date: 2022-09-10 14:53:42
  * LastEditTime: 2022-09-18 08:29:10
  * Description:  This file is for Handling the hardware register and

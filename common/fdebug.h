@@ -33,9 +33,7 @@
 #include "fsmp.h"
 #endif
 
-#if defined(CONFIG_USE_AMP)
 #include "fcpu_info.h"
-#endif
 
 
 #ifdef __cplusplus

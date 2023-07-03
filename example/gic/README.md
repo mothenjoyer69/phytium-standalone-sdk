@@ -2,7 +2,7 @@
 
 ## 1. 例程介绍
 
-> `<font size="1">`介绍例程的用途，使用场景，相关基本概念，描述用户可以使用例程完成哪些工作`</font><br />`
+> `<font size="1">`介绍例程的用途，使用场景，相关基本概念，描述用户可以使用例程完成哪些工作 `</font><br />`
 
 本例程基于GIC中断控制器，验证了中断接口中的以下的特性：
 
@@ -39,7 +39,7 @@
 
 ## 2. 如何使用例程
 
-> `<font size="1">`描述开发平台准备，使用例程配置，构建和下载镜像的过程`</font><br />`
+> `<font size="1">`描述开发平台准备，使用例程配置，构建和下载镜像的过程 `</font><br />`
 
 本例程需要以下硬件，
 
@@ -84,19 +84,18 @@
 
 ### 2.3 构建和下载
 
-> `<font size="1">`描述构建、烧录下载镜像的过程，列出相关的命令`</font><br />`
+> `<font size="1">`描述构建、烧录下载镜像的过程，列出相关的命令 `</font><br />`
 
 - 网口烧录请参考：
   [SDK 使用说明](https://gitee.com/phytium_embedded/phytium-standalone-sdk/blob/release/doc/reference/usr/usage.md)
-
 - 利用串口终端工具,烧录镜像
 
 ```
 setenv ipaddr 192.168.4.20;
 setenv serverip 192.168.4.50;
 setenv gatewayip 192.168.4.1;
-tftpboot f0000000 fgic_master_test.elf;
-tftpboot 0xf1000000 fgic_slave_test.elf;
+tftpboot f0000000 fgic_master.elf;
+tftpboot f1000000 fgic_slave.elf;
 bootelf -p f0000000
 ```
 
@@ -136,7 +135,7 @@ gic spi_example
 
 ## 3 如何解决问题
 
-> `<font size="1">`主要记录使用例程中可能会遇到的问题，给出相应的解决方案`</font><br />`
+> `<font size="1">`主要记录使用例程中可能会遇到的问题，给出相应的解决方案 `</font><br />`
 
 ## 4 修改历史记录
 

@@ -13,7 +13,7 @@
  *
  * FilePath: serial_poll_example.c
  * Date: 2023-04-12 14:53:42
- * LastEditTime: 2022-04-14 17:46:03
+ * LastEditTime: 2023-04-14 17:46:03
  * Description:  This file is for serial poll example function implementation.
  *
  * Modify History:
@@ -30,7 +30,6 @@
 #endif
 
 #include "serial_poll_example.h"
-
 /************************** Constant Definitions *****************************/
 FPl011Format format_default_poll =
 {
@@ -46,6 +45,7 @@ FPl011Format format_default_poll =
 /* variables used in example */
 
 /***************** Macros (Inline Functions) Definitions *********************/
+
 /***************** Macros (Inline Functions) Definitions *********************/
 #define POLL_TEST_BUFFER_SIZE   26
 /************************** Constant Definitions *****************************/
@@ -54,10 +54,11 @@ static u8 recv_buffer_p[POLL_TEST_BUFFER_SIZE]; /*poll Buffer for Receiving Data
 /************************** Function Prototypes ******************************/
 
 /************************** Function *****************************************/
-FError FSerialPolled(FPl011 *uart_ptr)
+static FError FSerialPolled(FPl011 *uart_ptr)
 {
     int i = 0;
     u32 poll_total_send_count, recv_count, poll_bad_byte_count = 0;
+
     /* Use local loopback mode. */
     FPl011SetOperMode(uart_ptr, FPL011_OPER_MODE_LOCAL_LOOP);
     for (i = 0; i < POLL_TEST_BUFFER_SIZE; i++)
@@ -80,6 +81,7 @@ FError FSerialPolled(FPl011 *uart_ptr)
     {
         recv_count += FPl011Receive(uart_ptr, &recv_buffer_p[recv_count], (POLL_TEST_BUFFER_SIZE - recv_count));
     }
+
     /* Verify the entire receive buffer was successfully received */
     for (i = 0; i < POLL_TEST_BUFFER_SIZE; i++)
     {
@@ -88,19 +90,20 @@ FError FSerialPolled(FPl011 *uart_ptr)
             poll_bad_byte_count++;
         }
     }
+
     /* Set the UART in Normal Mode */
     FPl011SetOperMode(uart_ptr, FPL011_OPER_MODE_NORMAL);
-
     if (poll_bad_byte_count != 0)
     {
-      printf("FSerialPoll is wrong!\n");
+        printf("FSerialPoll is wrong!\n");
         return ERR_GENERAL;
     }
-     printf("FSerialPoll is ok.\n");
+    printf("FSerialPoll is ok.\n");
+
     return ERR_SUCCESS;
 }
 
-FError FSerialPollInit(u32 id, FPl011Format *format, FPl011 *uart_p)
+static FError FSerialPollInit(u32 id, FPl011Format *format, FPl011 *uart_p)
 {
     FPl011Config config_value;
     const FPl011Config *config_p;
@@ -112,11 +115,9 @@ FError FSerialPollInit(u32 id, FPl011Format *format, FPl011 *uart_p)
         return ERR_GENERAL;
     }
     memcpy(&config_value, config_p, sizeof(FPl011Config)) ;
-
-#if defined(CONFIG_TARGET_E2000) || defined(TARDIGRADE)
+#if defined(CONFIG_TARGET_E2000)
     FIOPadSetUartMux(id);
 #endif
-
     ret = FPl011CfgInitialize(uart_p, &config_value);
     if (ret != FT_SUCCESS)
     {
@@ -131,46 +132,55 @@ FError FSerialPollInit(u32 id, FPl011Format *format, FPl011 *uart_p)
         return ERR_GENERAL;
     }
 
-    /* Start Uart */
+    /* set UART */
     FPl011SetOptions(uart_p, FPL011_OPTION_UARTEN | FPL011_OPTION_FIFOEN | FPL011_OPTION_RXEN | FPL011_OPTION_TXEN | FPL011_OPTION_DTR | FPL011_OPTION_RTS);
     printf("FSerialPollInit baudrate:%d,data_bits:%d,parity:%d,stopbits:%d is ok.\n", format->baudrate, format->data_bits + 5, format->parity, format->stopbits + 1);
     return FT_SUCCESS;
 }
-FError FSerialPollDeinit(FPl011 *uart_p)
+static FError FSerialPollDeinit(FPl011 *uart_p)
 {
     FError ret;
     FASSERT(uart_p != NULL);
-    /*load default farmat*/
+
+    /* load default farmat */
     ret = FPl011SetDataFormat(uart_p, &format_default_poll);
     if (ret != FT_SUCCESS)
     {
         printf("Pl011ResetDataFormat is error!\n");
         return ERR_GENERAL;
     }
-    /* Stop Uart */
+
+    /* stop UART */
     u32 reg = 0U;
     reg &= ~(FPL011_OPTION_UARTEN | FPL011_OPTION_FIFOEN | FPL011_OPTION_RXEN | FPL011_OPTION_TXEN | FPL011_OPTION_DTR | FPL011_OPTION_RTS);
     FPl011SetOptions(uart_p, reg);
-    /*set is_ready to no_ready*/
+
+    /* set is_ready to no_ready */
     uart_p->is_ready = 0U;
     printf("FSerialPollDeinit is ok.\r\n");
     return FT_SUCCESS;
-}  
+}
+
 /* function of serial polled loopback mode example */
 int FSerialPollExample()
 {
     int ret = 0;
     FPl011 uart_p;
     FPl011Format format =
-{
-    .baudrate = FPL011_BAUDRATE,
-    .data_bits = FPL011_FORMAT_WORDLENGTH_8BIT,
-    .parity = FPL011_FORMAT_NO_PARITY,
-    .stopbits = FPL011_FORMAT_1_STOP_BIT
-};
-    memset(&uart_p, 0, sizeof(FPl011));
-    for (int id = 0; id <= 2 ; id+=2)
     {
+        .baudrate = FPL011_BAUDRATE,
+        .data_bits = FPL011_FORMAT_WORDLENGTH_8BIT,
+        .parity = FPL011_FORMAT_NO_PARITY,
+        .stopbits = FPL011_FORMAT_1_STOP_BIT
+    };
+    memset(&uart_p, 0, sizeof(FPl011));
+
+    for (fsize_t id = 0; id < FUART_NUM ; id++)
+    {
+        if (id == FUART1_ID) /* FUART1 is used in SHELL */
+        {
+            continue; 
+        }
         /* init instance */
         ret = FSerialPollInit(id, &format, &uart_p);
         if (ret != FT_SUCCESS)
@@ -186,8 +196,7 @@ int FSerialPollExample()
             printf("FSerialPolled uart_id :%d is error!\n",id);
             break;
         }
-        
-         
+
         /* deinit instance */
         ret = FSerialPollDeinit(&uart_p);
         memset(&uart_p, 0, sizeof(FPl011));

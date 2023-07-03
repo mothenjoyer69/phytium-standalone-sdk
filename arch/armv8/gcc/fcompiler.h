@@ -32,8 +32,9 @@ extern "C"
 #endif
 
 #define FCOMPILER_SECTION(section_name)  __attribute__ ((section (section_name)))
+#if defined(__aarch64__)
 #define FAARCH64_USE __aarch64__
-
+#endif
 
 #ifdef __cplusplus
 }

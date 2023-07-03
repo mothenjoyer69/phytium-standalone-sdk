@@ -298,7 +298,7 @@ int FGicTestEarlyInit(void)
     }
     /* set slave core boot program image starts from specific address */
     addr = (intptr)ElfLoadElfImagePhdr(SLAVE_ELF_ADDRESS);
-    PsciCpuOn(1 << SLAVE_CORE_ID, (intptr)addr);
+    FPsciCpuMaskOn(1 << SLAVE_CORE_ID, (intptr)addr);
     fsleep_seconds(1);
 #endif
 

@@ -107,6 +107,7 @@ ldr r2,.LsbssEnd
     bl SpinInit               /* init spin lock init */
 #endif
     bl InterruptEarlyInit
+    bl FPsciInit
     cpsie   i                   /* enable irq */
 
 #ifdef CONFIG_ENABLE_CXX

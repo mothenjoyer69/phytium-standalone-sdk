@@ -11,33 +11,46 @@
  * See the Phytium Public License for more details.
  *
  *
- * FilePath: serial_common.h
- * Date: 2022-02-10 14:53:42
- * LastEditTime: 2022-02-17 17:46:03
- * Description:  This file is for serial common definition.
+ * FilePath: serial_mio_example.h
+ * Date: 2023-04-12 14:53:42
+ * LastEditTime: 2023-06-21 17:57:24
+ * Description:  This file is for serial MIO example function definition.
  *
  * Modify History:
  *  Ver     Who          Date             Changes
  * -----   ------      --------    --------------------------------------
  *  1.0   liuzhihong   2023/4/17        first release
+ *  1.1   liqiaozhong  2023/6/21        add flow, mio, ddma related examples
  */
 
-#ifndef  SERIAL_COMMON_H
-#define  SERIAL_COMMON_H
-
-#include "ftypes.h"
-#include "fpl011.h"
+#ifndef  SERIAL_MIO_EXAMPLE_H
+#define  SERIAL_MIO_EXAMPLE_H
+/***************************** Include Files *********************************/
 #include <stdio.h>
 #include <string.h>
 
-#if defined(CONFIG_TARGET_E2000)
+#include "fcpu_info.h"
+#include "fdebug.h"
+#include "finterrupt.h"
+#include "ftypes.h"
 #include "fiopad_comm.h"
-#endif
+#include "fparameters.h"
+
+#include "fpl011.h"
+#include "fmio.h"
+#include "fmio_hw.h"
 
 #ifdef __cplusplus
 extern "C"
 {
 #endif
+/**************************** Type Definitions *******************************/
+
+/************************** Variable Definitions *****************************/
+
+/************************** Function Prototypes ******************************/
+/* entry function for serial MIO example */
+int FSerialMioExample(void);
 
 #ifdef __cplusplus
 }

@@ -24,6 +24,7 @@
 #define CONFIG_USE_CACHE
 #define CONFIG_USE_MMU
 /* CONFIG_MMU_DEBUG_PRINTS is not set */
+#define CONFIG_FPEN
 /* CONFIG_BOOT_WITH_FLUSH_CACHE is not set */
 /* end of Arch Configuration */
 

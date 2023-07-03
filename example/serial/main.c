@@ -54,13 +54,8 @@ int main()
     LSUserShellLoop();    
 #else
     /* if shell command is not enabled, run example one by one */
-    {
-        (void)FSerialPollExample();
-    }
-
-    {
-        (void)FSerialIntrExample();
-    }
+    FSerialPollExample();
+    FSerialIntrExample();
 #endif
     return 0;
 }

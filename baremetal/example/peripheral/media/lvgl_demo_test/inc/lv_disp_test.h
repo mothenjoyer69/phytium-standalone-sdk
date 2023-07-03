@@ -11,9 +11,9 @@
  * See the Phytium Public License for more details.
  *
  *
- * FilePath: lv_disp_test.c
+ * FilePath: lv_disp_test.h
  * Created Date: 2023-06-07 09:19:18
- * Last Modified: Tue Jun 13 2023
+ * Last Modified: Fri Jun 16 2023
  * Description:  This file is for providing the lvgl test config
  *
  * Modify History:
@@ -21,8 +21,8 @@
  * -----  ----------  --------  ---------------------------------
  *  1.0       Wangzq     2023/06/09         Modify the format and establish the version
  */
-#ifndef LV_DSIP_H
-#define LV_DSIP_H
+#ifndef LV_DSIP_TEST_H
+#define LV_DSIP_TEST_H
 
 #include "ftypes.h"
 #include "fparameters.h"

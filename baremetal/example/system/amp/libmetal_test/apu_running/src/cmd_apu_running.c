@@ -97,7 +97,7 @@ static int FLibmetalApu(int argc, char *argv[])
         if (core_mask == 0x0)
         {
             /* Wake up from a nuclear */
-            if (PsciCpuOn(CONFIG_TARGET_CPU_MASK, (uintptr)CONFIG_TARGET_CPU_FUNCATION_ADDR) != 0)
+            if (FPsciCpuMaskOn(CONFIG_TARGET_CPU_MASK, (uintptr)CONFIG_TARGET_CPU_FUNCATION_ADDR) != 0)
             {
                 LIBMETAL_MAIN_DEBUG_E("libmetalapu test is failed. \n") ;
                 return -1 ;
@@ -107,7 +107,7 @@ static int FLibmetalApu(int argc, char *argv[])
 #if defined(CONFIG_TARGET_E2000Q) || defined(CONFIG_TARGET_F2000_4) || defined(CONFIG_TARGET_D2000)
         else
         {
-            if (PsciCpuOn(core_mask, (uintptr)CONFIG_TARGET_CPU_FUNCATION_ADDR) != 0)
+            if (FPsciCpuMaskOn(core_mask, (uintptr)CONFIG_TARGET_CPU_FUNCATION_ADDR) != 0)
             {
                 LIBMETAL_MAIN_DEBUG_E("libmetalapu test is failed. \n") ;
                 return -1 ;
@@ -123,7 +123,7 @@ static int FLibmetalApu(int argc, char *argv[])
 #if defined(CONFIG_TARGET_E2000Q) || defined(CONFIG_TARGET_F2000_4) || defined(CONFIG_TARGET_D2000)
             core_mask = core_data;
             core_data = 0;
-            if (PsciCpuOn(core_mask, (uintptr)CONFIG_TARGET_CPU_FUNCATION_ADDR) != 0)
+            if (FPsciCpuMaskOn(core_mask, (uintptr)CONFIG_TARGET_CPU_FUNCATION_ADDR) != 0)
             {
                 LIBMETAL_MAIN_DEBUG_E("libmetalapu test is failed. \n") ;
                 return -1 ;

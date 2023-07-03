@@ -25,6 +25,7 @@
 /***************************** Include Files *********************************/
 #include <stdio.h>
 #include <string.h>
+#include "fsleep.h"
 
 #include "ftypes.h"
 
@@ -51,9 +52,9 @@ FPl011Format format_default_intr =
 /************************** Constant Definitions *****************************/
 static u8 send_buffer_i[INTR_TEST_BUFFER_SIZE]; /*intr Buffer for Transmitting Data */
 static u8 recv_buffer_i[INTR_TEST_BUFFER_SIZE]; /*intr Buffer for Receiving Data */
-volatile int total_received_count;
-volatile int total_sent_count;
-volatile int total_error_count;
+static volatile int total_received_count;
+static volatile int total_sent_count;
+static volatile int total_error_count;
 /************************** Function Prototypes ******************************/
 
 /************************** Function *****************************************/
@@ -110,7 +111,8 @@ static void IntrTestHandler(void *args, u32 event, u32 event_data)
         total_error_count++;
     }
 }
-FError FSerialIntr(FPl011 *uart_ptr)
+
+static FError FSerialIntr(FPl011 *uart_ptr)
 {
     u32 intr_mask;
     int i;
@@ -164,6 +166,7 @@ FError FSerialIntr(FPl011 *uart_ptr)
     FPl011SetOperMode(uart_ptr, FPL011_OPER_MODE_NORMAL);
     intr_mask ^= FPl011GetInterruptMask(uart_ptr);
     FPl011SetInterruptMask(uart_ptr, intr_mask);
+    FPl011InterruptClearAll(uart_ptr);
 
     if (bad_byte_count != 0)
     {
@@ -176,8 +179,7 @@ FError FSerialIntr(FPl011 *uart_ptr)
     return FT_SUCCESS;
 }
 
-
-FError FSerialIntrInit(u32 id, FPl011Format *format, FPl011 *uart_p)
+static FError FSerialIntrInit(u32 id, FPl011Format *format, FPl011 *uart_p)
 {
     FPl011Config config_value;
     const FPl011Config *config_p;
@@ -189,11 +191,9 @@ FError FSerialIntrInit(u32 id, FPl011Format *format, FPl011 *uart_p)
         return ERR_GENERAL;
     }
     memcpy(&config_value, config_p, sizeof(FPl011Config)) ;
-
-#if defined(CONFIG_TARGET_E2000) || defined(TARDIGRADE)
+#if defined(CONFIG_TARGET_E2000)
     FIOPadSetUartMux(id);
 #endif
-
     ret = FPl011CfgInitialize(uart_p, &config_value);
     if (ret != FT_SUCCESS)
     {
@@ -208,27 +208,31 @@ FError FSerialIntrInit(u32 id, FPl011Format *format, FPl011 *uart_p)
         return ERR_GENERAL;
     }
 
-    /* Start Uart */
+    /* set UART */
     FPl011SetOptions(uart_p, FPL011_OPTION_UARTEN | FPL011_OPTION_FIFOEN | FPL011_OPTION_RXEN | FPL011_OPTION_TXEN | FPL011_OPTION_DTR | FPL011_OPTION_RTS);
     printf("FSerialIntrInit uart_id:%d,baudrate:%d,data_bits:%d,parity:%d,stopbits:%d is ok.\n",id,format->baudrate, format->data_bits + 5, format->parity, format->stopbits + 1);
     return FT_SUCCESS;
 }
-FError FSerialIntrDeinit(FPl011 *uart_p)
+
+static FError FSerialIntrDeinit(FPl011 *uart_p)
 {
     FError ret;
     FASSERT(uart_p != NULL);
-    /*load default farmat*/
+
+    /* load default farmat */
     ret = FPl011SetDataFormat(uart_p, &format_default_intr);
     if (ret != FT_SUCCESS)
     {
         printf("Pl011ResetDataFormat is error!\n");
         return ERR_GENERAL;
     }
-    /* Stop Uart */
+
+    /* stop UART */
     u32 reg = 0U;
     reg &= ~(FPL011_OPTION_UARTEN | FPL011_OPTION_FIFOEN | FPL011_OPTION_RXEN | FPL011_OPTION_TXEN | FPL011_OPTION_DTR | FPL011_OPTION_RTS);
     FPl011SetOptions(uart_p, reg);
-    /*set is_ready to no_ready*/
+
+    /* set is_ready to no_ready */
     uart_p->is_ready = 0U;
     printf("FSerialIntrDeinit is ok.\r\n");
     return FT_SUCCESS;
@@ -240,15 +244,20 @@ int FSerialIntrExample()
     int ret = 0;
     FPl011 uart_p;
     FPl011Format format =
-{
-    .baudrate = FPL011_BAUDRATE,
-    .data_bits = FPL011_FORMAT_WORDLENGTH_8BIT,
-    .parity = FPL011_FORMAT_NO_PARITY,
-    .stopbits = FPL011_FORMAT_1_STOP_BIT
-};
-    memset(&uart_p, 0, sizeof(FPl011));
-    for (int id = 0; id <= 2 ; id+=2)
     {
+        .baudrate = FPL011_BAUDRATE,
+        .data_bits = FPL011_FORMAT_WORDLENGTH_8BIT,
+        .parity = FPL011_FORMAT_NO_PARITY,
+        .stopbits = FPL011_FORMAT_1_STOP_BIT
+    };
+    memset(&uart_p, 0, sizeof(FPl011));
+
+    for (fsize_t id = 0; id < FUART_NUM ; id++)
+    {
+        if (id == FUART1_ID) /* FUART1 is used in SHELL */
+        {
+            continue; 
+        }
         /* init process */
         ret = FSerialIntrInit(id, &format, &uart_p);
         if (ret != FT_SUCCESS)

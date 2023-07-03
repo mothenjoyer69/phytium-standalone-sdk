@@ -56,6 +56,14 @@ config MMU_DEBUG_PRINTS
     help
         Enable MMU debug printing 
 
+    if USE_BAREMETAL
+    config FPEN
+            bool
+            prompt "FPU trap enable"
+            default y
+            help
+                Enable FPU access trap, FPU access trap only in case of standalone environment
+    endif
 endif
 
 config BOOT_WITH_FLUSH_CACHE

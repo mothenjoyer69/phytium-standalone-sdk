@@ -5,9 +5,9 @@ ARCH_CSRCS := fcache.c \
 				fexception.c \
 				fgeneric_timer.c \
 				fmmu.c \
-				fpsci.c \
 				$(TOOL_PATH)/fvectors_g.c \
-				$(TOOL_PATH)/fgcc_debug.c
+				$(TOOL_PATH)/fgcc_debug.c \
+				fsmcc.c
 
 ARCH_ASRCS += $(TOOL_PATH)/fboot.S \
 				$(TOOL_PATH)/fcrt0.S \

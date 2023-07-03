@@ -1,14 +1,67 @@
+# Phytium Standalone SDK 2023-7-03 ChangeLog
+
+Change Log since 2023-06-30
+
+## arch
+
+- added new features such as smcc and psci
+- Remove the old smcc and psci methods
+
+## exampe
+
+- add psci example
+
+# Phytium Standalone SDK 2023-6-30 ChangeLog
+
+Change Log since 2023-06-28
+
+## driver
+
+- change the struct of FDcDisplayTimmingConfig
+
+# Phytium Standalone SDK 2023-6-28 ChangeLog
+
+Change Log since 2023-06-26
+
+## example
+
+- Add serial new examples
+
+## driver
+
+- Add new state clear function in fpl011_intr.c
+
+# Phytium Standalone SDK 2023-6-26 ChangeLog
+
+Change Log since 2023-06-21
+
+## arch
+
+- Add fpen choice in fboot.S to compatible with rtos startup
+
+## driver
+
+- Modify the method of reading and writing gic 64-bit registers in aarch32 mode
+
 # Phytium Standalone SDK 2023-6-20 ChangeLog
 
 Change Log since 2023-06-12
 
 ## board
 
-Added mio slave id
+- Added mio slave id
 
 ## example
 
-Added mio ddma example
+- Added mio ddma example
+
+# Phytium Standalone SDK 2023-06-19 ChangeLog
+
+Change Log since 2023-06-19
+
+## third-party
+
+- add callback function eth_poll in LwipPortInputThread: to enable the NIC to send and receive packets steadily in FreeRTOS.
 
 # Phytium Standalone SDK 2023-06-19 ChangeLog
 
@@ -53,7 +106,7 @@ Change Log since 2023-6-12
 
 ## example
 
-- adapt the driver change 
+- adapt the driver change
 
 # Phytium Standalone SDK 2023-6-15 ChangeLog
 
@@ -62,7 +115,6 @@ Change Log since 2023-6-12
 ## sdmmc
 
 - Modify the variable name in sdmmc.mk to resolve the issue of variable name overloading.
-
 
 # Phytium Standalone SDK 2023-6-12 ChangeLog
 

@@ -56,11 +56,20 @@ CONFIG_ENABLE_Pl011_UART=y
 # CONFIG_USE_CAN is not set
 # CONFIG_USE_I2C is not set
 # CONFIG_USE_TIMER is not set
-# CONFIG_USE_MIO is not set
+CONFIG_USE_MIO=y
+
+#
+# Hardware Mio Configuration
+#
+CONFIG_ENABLE_MIO=y
+# end of Hardware Mio Configuration
+
 # CONFIG_USE_SDMMC is not set
 # CONFIG_USE_PCIE is not set
 # CONFIG_USE_WDT is not set
-# CONFIG_USE_DMA is not set
+CONFIG_USE_DMA=y
+# CONFIG_ENABLE_FGDMA is not set
+CONFIG_ENABLE_FDDMA=y
 # CONFIG_USE_NAND is not set
 # CONFIG_USE_RTC is not set
 # CONFIG_USE_SATA is not set
@@ -149,7 +158,17 @@ CONFIG_USE_NEW_LIBC=y
 # Third-Party Configuration
 #
 # CONFIG_USE_LWIP is not set
-# CONFIG_USE_LETTER_SHELL is not set
+CONFIG_USE_LETTER_SHELL=y
+
+#
+# Letter shell configuration
+#
+CONFIG_LS_PL011_UART=y
+CONFIG_DEFAULT_LETTER_SHELL_USE_UART1=y
+# CONFIG_DEFAULT_LETTER_SHELL_USE_UART0 is not set
+# CONFIG_DEFAULT_LETTER_SHELL_USE_UART2 is not set
+# end of Letter shell configuration
+
 # CONFIG_USE_AMP is not set
 # CONFIG_USE_SDMMC_CMD is not set
 # CONFIG_USE_YMODEM is not set

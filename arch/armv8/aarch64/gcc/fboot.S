@@ -148,9 +148,15 @@ InitEl1:
 
 
     /* Trap floating point access only in case of standalone BSP */
+#ifdef CONFIG_FPEN
     mrs	x0, CPACR_EL1
 	bic	x0, x0, #(0x3 << 20)
 	msr	CPACR_EL1, x0
+#else
+    mrs	x0, CPACR_EL1
+	orr	x0, x0, #(0x3 << 20)
+	msr	CPACR_EL1, x0
+#endif
     isb
 
 

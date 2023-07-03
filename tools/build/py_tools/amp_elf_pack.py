@@ -9,8 +9,8 @@ def _main():
         for root, dirs, files in os.walk(amp_path):
             for file in files:
                 if file.endswith(".elf"):
-                    print(file)
-                    AMP_ELF_FILES.append(os.path.join(root, file))
+                    if os.path.join(root, file) not in AMP_ELF_FILES:
+                        AMP_ELF_FILES.append(os.path.join(root, file))
 
     # Step 2: sort the ELF files by their names
     AMP_ELF_FILES.sort()

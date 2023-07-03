@@ -23,6 +23,7 @@ CONFIG_USE_CACHE=y
 # CONFIG_USE_L3CACHE is not set
 CONFIG_USE_MMU=y
 # CONFIG_MMU_DEBUG_PRINTS is not set
+CONFIG_FPEN=y
 # CONFIG_BOOT_WITH_FLUSH_CACHE is not set
 # end of Arch Configuration
 

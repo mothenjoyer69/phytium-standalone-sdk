@@ -73,3 +73,4 @@ list_kconfig:
 	done
 	@echo "${RED}you can use '${GREEN}make load_kconfig LOAD_CONFIG_NAME=<kconfig configuration files>${RED}' to load the kconfig.${NC}"
 
+

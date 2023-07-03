@@ -66,8 +66,8 @@ static FError LoadCpu(void)
     void * temp_address = &amp_img_start;
     FImageInfo image_info ;
     u32 cpu_core_mask = 0 ;
-    FError ret;
     u32 cpu_id;
+    FError ret ;
 
     while (temp_address < (void *)&amp_img_end)
     {
@@ -83,6 +83,12 @@ static FError LoadCpu(void)
                 {
                     printf("Error: Multiple programs for a single core \r\n");
                     return -4;
+                }
+
+                if(image_info.process_core >= FCORE_NUM)
+                {
+                    printf("Error: process_core is over max core number %d \r\n",image_info.process_core);
+                    return -5;
                 }
 
                 cpu_core_mask |= (1 << image_info.process_core);
@@ -105,11 +111,12 @@ static FError LoadCpu(void)
         return -3;
     }
 
+
     for (int i = 0; i< FCORE_NUM; i++)
     {
         if(((1<<i) & cpu_core_mask) && (i != cpu_id))
         {
-            PsciCpuOn(1 << i, (uintptr)multcore_img[i].image_start_address);
+            FPsciCpuMaskOn(1 << i, (uintptr)multcore_img[i].image_start_address);
         }
     }
 
@@ -119,7 +126,7 @@ static FError LoadCpu(void)
         boot_code();
     }
     
-    PsciCpuOff() ;
+    FPsciCpuOff() ;
 } 
 
 

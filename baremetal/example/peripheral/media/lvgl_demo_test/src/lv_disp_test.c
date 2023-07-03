@@ -13,7 +13,7 @@
  *
  * FilePath: lv_disp_test.c
  * Created Date: 2023-06-07 09:19:18
- * Last Modified: 2023-06-13 09:47:02
+ * Last Modified: 2023-06-16 17:12:42
  * Description:  This file is for test the lvgl demo
  *
  * Modify History:

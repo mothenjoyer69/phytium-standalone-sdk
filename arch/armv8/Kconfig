@@ -218,5 +218,14 @@ config BOOT_WITH_FLUSH_CACHE
 
 endif
 
+config MMU_DEBUG_PRINTS
+    bool
+    prompt "MMU debug"
+    default n
+    depends on TARGET_ARMV8_AARCH64
+    help
+        Enable MMU debug printing 
+
+
 
 endmenu

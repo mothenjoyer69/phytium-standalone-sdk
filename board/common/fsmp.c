@@ -26,6 +26,7 @@
 #include "fsmp.h"
 #include "sdkconfig.h"
 #include "ftypes.h"
+#include "fatomic.h"
 
 
 typedef struct  
@@ -44,13 +45,13 @@ typedef struct
 
 void SpinUnlock(void)
 {
-    __sync_lock_release(&_lock->v);
+    FATOMIC_UNLOCK(_lock->v);
 }
 
 void SpinLock(void)
 {
 
-    while(__sync_lock_test_and_set(&_lock->v,1))
+    while(FATOMIC_LOCK(_lock->v,1))
     {
 
     }
@@ -59,6 +60,6 @@ void SpinLock(void)
 
 void SpinInit(void)
 {
-    __sync_lock_release(&_lock->v);
+    FATOMIC_UNLOCK(_lock->v);
 }
 

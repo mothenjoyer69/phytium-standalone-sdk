@@ -250,7 +250,7 @@ static int Phytium_rproc_start(struct remoteproc *rproc)
 
 	priv = rproc->priv;
 	FCacheDCacheFlush();
-	ret = PsciCpuOn(priv->cpu_mask, (uintptr_t)rproc->bootaddr);
+	ret = FPsciCpuMaskOn(priv->cpu_mask, (uintptr_t)rproc->bootaddr);
 	if (ret != 0) {
 		PHYTIUM_RPROC_MAIN_DEBUG_E("Failed to start core mask 0x%x, ret=0x%x\n\r", priv->cpu_mask, ret);
 		return -1;

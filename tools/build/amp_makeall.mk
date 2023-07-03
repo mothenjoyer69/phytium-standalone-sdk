@@ -83,3 +83,6 @@ list_kconfig:
 load_kconfig:
 	@$(MAKE) -C $(SDK_DIR)/tools/build/boot_code load_kconfig AMP_PROJECT_PATH="$(PROJECT_DIR)" BUILD_OUT_PATH="$(BUILD_OUT_PATH)"  AMP_IMG_EXPORT_IMG="$(AMP_IMG_EXPORT_IMG)"
 
+update_menuconfig:
+	@$(MAKE) -C $(SDK_DIR)/tools/build/boot_code update_menuconfig AMP_PROJECT_PATH="$(PROJECT_DIR)" BUILD_OUT_PATH="$(BUILD_OUT_PATH)"  AMP_IMG_EXPORT_IMG="$(AMP_IMG_EXPORT_IMG)"
+

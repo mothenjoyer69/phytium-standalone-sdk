@@ -12,8 +12,8 @@
  *
  *
  * FilePath: serial_intr_example.h
- * Date: 2022-02-10 14:53:42
- * LastEditTime: 2022-02-17 17:46:03
+ * Date: 2023-04-12 14:53:42
+ * LastEditTime: 2023-04-14 17:46:03
  * Description:  This file is for serial interrupt example function definition.
  *
  * Modify History:
@@ -24,19 +24,28 @@
 
 #ifndef  SERIAL_INTR_EXAMPLE_H
 #define  SERIAL_INTR_EXAMPLE_H
-
 /***************************** Include Files *********************************/
-#include "serial_common.h"
+#include <stdio.h>
+#include <string.h>
+
 #include "fcpu_info.h"
 #include "finterrupt.h"
+#include "ftypes.h"
+#if defined(CONFIG_TARGET_E2000)
+#include "fiopad_comm.h"
+#endif
+#include "fparameters.h"
+
+#include "fpl011.h"
+
 #ifdef __cplusplus
 extern "C"
 {
 #endif
-
 /**************************** Type Definitions *******************************/
 
 /************************** Variable Definitions *****************************/
+
 /************************** Function Prototypes ******************************/
 /* entry function for serial interrupt example */
 int FSerialIntrExample(void);
