@@ -95,14 +95,24 @@ ldr r2,.LsbssEnd
     mov r1, #0xfffffff
     mcr p15, 0, r1, c1, c0, 2 /* CPACR full access to cp11 and cp10. */
 
-	/* enable MMU and cache */
-    bl InitMMUTable
-    bl InitCache
+    /* cache flush */
+
+    #ifndef CONFIG_USE_AARCH64_L1_TO_AARCH32
+
+    bl FCacheDCacheFlush
+
+    #endif
 
     /* enable vfp */
     vmrs	r1, FPEXC			/* read the exception register */
 	orr	r1,r1, #FPEXC_EN		/* set VFP enable bit, leave the others in orig state */
 	vmsr	FPEXC, r1			/* write back the exception register */
+
+	/* enable MMU and cache */
+    bl InitMMUTable
+    bl InitCache
+    bl FEarlyUartProbe
+
 #ifdef CONFIG_USE_AMP    
     bl SpinInit               /* init spin lock init */
 #endif

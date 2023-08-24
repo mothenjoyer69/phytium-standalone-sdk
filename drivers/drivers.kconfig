@@ -1,4 +1,16 @@
 menu "Drivers configuration"
+
+config USE_IOMUX
+    bool
+    prompt "Use iomux"
+    default n
+    help
+        Include iomux drivers
+    
+    if USE_IOMUX
+        source "$SDK_DIR/drivers/iomux/Kconfig"
+    endif
+    
 config USE_SPI
     bool
     prompt "Use spi"

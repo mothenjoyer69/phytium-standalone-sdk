@@ -36,33 +36,52 @@ CONFIG_GCC_CODE_MODEL_SMALL=y
 # end of Compiler configuration
 
 CONFIG_USE_CACHE=y
+CONFIG_USE_L3CACHE=y
 CONFIG_USE_MMU=y
 # CONFIG_BOOT_WITH_FLUSH_CACHE is not set
 # CONFIG_MMU_DEBUG_PRINTS is not set
+CONFIG_FPEN=y
 # end of Arm architecture configuration
 # end of Arch configuration
 
 #
 # Soc configuration
 #
-CONFIG_TARGET_E2000Q=y
+# CONFIG_TARGET_PHYTIUMPI is not set
+# CONFIG_TARGET_E2000Q is not set
 # CONFIG_TARGET_E2000D is not set
 # CONFIG_TARGET_E2000S is not set
-# CONFIG_TARGET_FT2004 is not set
+CONFIG_TARGET_FT2004=y
 # CONFIG_TARGET_D2000 is not set
-CONFIG_SOC_NAME="e2000"
-CONFIG_TARGET_TYPE_NAME="q"
+CONFIG_SOC_NAME="ft2004"
 CONFIG_SOC_CORE_NUM=4
 CONFIG_F32BIT_MEMORY_ADDRESS=0x80000000
 CONFIG_F32BIT_MEMORY_LENGTH=0x80000000
 CONFIG_F64BIT_MEMORY_ADDRESS=0x2000000000
 CONFIG_F64BIT_MEMORY_LENGTH=0x800000000
-CONFIG_TARGET_E2000=y
 # CONFIG_USE_SPINLOCK is not set
 CONFIG_DEFAULT_DEBUG_PRINT_UART1=y
 # CONFIG_DEFAULT_DEBUG_PRINT_UART0 is not set
 # CONFIG_DEFAULT_DEBUG_PRINT_UART2 is not set
 # end of Soc configuration
+
+#
+# Board Configuration
+#
+CONFIG_BOARD_NAME="DSK"
+CONFIG_FT2004_DSK_BOARD=y
+
+#
+# IO mux configuration when board start up
+#
+# CONFIG_CUS_DEMO_BOARD is not set
+
+#
+# Build project name
+#
+CONFIG_TARGET_NAME="boot"
+# end of Build project name
+# end of Board Configuration
 
 #
 # Sdk common configuration
@@ -91,6 +110,9 @@ CONFIG_IMAGE_CORE=0
 #
 # Drivers configuration
 #
+CONFIG_USE_IOMUX=y
+CONFIG_ENABLE_IOCTRL=y
+# CONFIG_ENABLE_IOPAD is not set
 # CONFIG_USE_SPI is not set
 # CONFIG_USE_QSPI is not set
 CONFIG_USE_GIC=y
@@ -153,26 +175,10 @@ CONFIG_USE_TLSF=y
 # end of Third-party configuration
 
 #
-# User configuration
-#
-
-#
-# Board Configuration
-#
-CONFIG_BOARD_NAME="test"
-# end of Board Configuration
-
-#
-# Project Configuration
-#
-CONFIG_TARGET_NAME="psci"
-# end of Project Configuration
-# end of User configuration
-
-#
 # Build setup
 #
 CONFIG_CHECK_DEPS=y
+CONFIG_OUTPUT_BINARY=y
 
 #
 # Optimization options
@@ -196,6 +202,7 @@ CONFIG_DEBUG_LINK_MAP=y
 # CONFIG_STRICT_PROTOTYPES is not set
 CONFIG_DEBUG_SYMBOLS=y
 # CONFIG_FRAME_POINTER is not set
+# CONFIG_OUTPUT_ASM_DIS is not set
 # CONFIG_ENABLE_WSHADOW is not set
 # CONFIG_ENABLE_WUNDEF is not set
 CONFIG_DOWNGRADE_DIAG_WARNING=y

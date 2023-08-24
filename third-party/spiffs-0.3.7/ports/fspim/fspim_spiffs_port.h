@@ -55,7 +55,7 @@ enum
 /***************** Macros (Inline Functions) Definitions *********************/
 
 /************************** Function Prototypes ******************************/
-int FSpiffsSpimInitialize(FSpiffs *const instance);
+int FSpiffsSpimInitialize(FSpiffs *const instance, fsize_t flash_id);
 void FSpiffsSpimDeInitialize(FSpiffs *const instance);
 const spiffs_config *FSpiffsSpimGetDefaultConfig(void);
 

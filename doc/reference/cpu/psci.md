@@ -301,7 +301,6 @@ int FPsciCpuOff(void)
 
 - 被 CPU_OFF 关闭的核心只能通过 CPU_ON 命令重新启动。
 
-
 ### 10. FPsciCpuMaskOn
 
 ```c

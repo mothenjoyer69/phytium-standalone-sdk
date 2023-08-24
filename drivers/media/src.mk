@@ -1,3 +1,3 @@
-ifdef CONFIG_USE_FDCDP_LIB
+ifdef CONFIG_ENABLE_FDCDP_LIB
 endif
 

@@ -40,8 +40,9 @@
 
 ## 4. 应用示例
 
-"baremetal/example/system/amp/libmetal_test"
-"baremetal/example/system/amp/openamp"
+### [libmetal_test例程](../../../example/system/amp/libmetal_test)
+
+### [openamp例程](../../../example/system/amp/openamp)
 
 ## 5. API参考
 

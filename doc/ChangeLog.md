@@ -1,3 +1,359 @@
+# Phytium Standalone SDK 2023-8-24 ChangeLog
+
+Change Log since 2023-8-24
+
+## README.md and install.py
+
+- modify label
+
+# Phytium Standalone SDK 2023-8-24 ChangeLog
+
+Change Log since 2023-8-23
+
+## baremetal
+
+- End of mission
+
+## configs
+
+- End of mission
+
+## make
+
+- End of mission,please use tools/build now
+
+## lib and third-party
+
+- remove some legacy compilation framework *.mk
+
+# Phytium Standalone SDK 2023-8-23 ChangeLog
+
+Change Log since 2023-8-22
+
+## example
+- added configs for FT2004,including ,peripherals storage and system.
+- update readme.
+
+## drivers
+- modify pcie driver
+
+# Phytium Standalone SDK 2023-8-23 ChangeLog
+
+Change Log since 2023-8-22
+
+## example
+- added configs for d2000,including network,peripherals storage and system.
+- Unified CONFIG_TARGET_NAME in network examples.
+- update psci readme.md.
+- all configs are updated.
+
+## arch
+- delete prompt "FPU trap enable" in config FPEN
+
+## tools
+-  FPsciCpuOff is replaced by while in file boot_code.
+
+# Phytium Standalone SDK 2023-8-22 ChangeLog
+
+Change Log since 2023-8-21
+
+## arch
+- add FPU trap enable
+
+## doc
+- modify document of reference
+- modify document of driver
+
+## soc
+- change define of *.h
+
+# Phytium Standalone SDK 2023-8-21 ChangeLog
+
+Change Log since 2023-8-21
+
+## example
+- adapter D2000 soc,modify fatfs, can, sfud example 
+
+## third-party
+- modify fatfs-0.1.4 port, sfud-1.0.0 ports, spiffs-0.3.7 ports
+
+# Phytium Standalone SDK 2023-8-21 ChangeLog
+
+Change Log since 2023-8-17
+
+## example
+- added configs for ft2004,including network,peripherals and storage.
+
+## drivers
+- macro definition of FDDMA_CHAN_TIMEOUT_EN is modified.
+- FDdmaSetChanTimeout was removed:This function is to be refactored.
+
+## arch
+- added cache flush before enable vfp,which can solve the problem of not being able to boot the slave in aarch32.
+
+
+# Phytium Standalone SDK 2023-8-18 ChangeLog
+
+Change Log since 2023-8-16
+
+## board
+
+- change board default config
+
+## example
+
+- modify default configs of example 
+
+# Phytium Standalone SDK 2023-8-16 ChangeLog
+
+Change Log since 2023-8-15
+
+## board
+
+- add ft2004 and d2000 spim io mux
+
+## example
+
+- modify ft2004 and d2000 configs
+
+## doc
+
+- modify how_to_use.md
+
+# Phytium Standalone SDK 2023-8-16 ChangeLog
+
+Change Log since 2023-8-15
+
+## example
+
+- solve some compile bug
+
+## tools
+
+- update console.mk with new config frame
+- solve .cpp file not include bug in compliler.mk
+
+# Phytium Standalone SDK 2023-8-15 ChangeLog
+
+Change Log since 2023-8-14
+
+## example
+
+- adds an illustrative image to the pcie routine
+
+# Phytium Standalone SDK 2023-8-14 ChangeLog
+
+Change Log since 2023-8-14
+
+## drivers
+
+* adjust the associated path to the routine in example
+
+# Phytium Standalone SDK 2023-8-14 ChangeLog
+
+Change Log since 2023-8-14
+
+## drivers
+
+* Modify sata driver
+
+# Phytium Standalone SDK 2023-8-11 ChangeLog
+
+Change Log since 2023-8-11
+
+## drivers
+
+* Modify some struct definitions in pcie
+
+# Phytium Standalone SDK 2023-8-11 ChangeLog
+
+Change Log since 2023-8-10
+
+## example
+
+- ipc, sd, pin example update with phytiumpi mode, add config
+- pin example adapt to new iomux
+
+## board
+
+- change user/makefile, modify variable name
+
+# Phytium Standalone SDK 2023-8-10 ChangeLog
+
+Change Log since 2023-8-10
+
+## example
+
+- add sfud and spiffs example
+
+# Phytium Standalone SDK 2023-8-10 ChangeLog
+
+Change Log since 2023-08-10
+
+## board
+
+- modify firefly board with io multiplexing
+
+# Phytium Standalone SDK 2023-8-10 ChangeLog
+
+Change Log since 2023-8-8
+
+## example
+
+- Adaptation of network examples to the new compilation framework is completed,including modification of the makefile and addition of related documentation,as well as the preservation of the corresponding platform configuration files.
+
+# Phytium Standalone SDK 2023-8-10 ChangeLog
+
+Change Log since 2023-08-10
+
+## board
+
+- modify firefly board with io multiplexing
+
+# Phytium Standalone SDK 2023-8-10 ChangeLog
+
+Change Log since 2023-08-10
+
+## board
+
+- modify firefly board with io multiplexing
+
+# Phytium Standalone SDK 2023-8-10 ChangeLog
+
+Change Log since 2023-08-08
+
+## arch
+
+- aarch32 boot code debug, put enable vfp operation ahead
+
+## example
+
+- update config in gicv3 and amp examples
+
+# Phytium Standalone SDK 2023-8-08 ChangeLog
+
+Change Log since 2023-08-08
+
+## drivers
+
+- add fpcie_ecam driver
+- add fpciec driver
+
+## example
+
+- alter pcie example
+
+# Phytium Standalone SDK 2023-8-08 ChangeLog
+
+Change Log since 2023-08-07
+
+## example
+
+- add new compile makefile
+- add default config
+- modify readme tutorial
+
+## board
+
+- add ft2004 d2000
+- modify e2000dq io_mux
+- change kconfig logic
+
+## drivers
+
+- add CONFIG_TARGET_PHYTIUMPI
+
+# Phytium Standalone SDK 2023-8-7 ChangeLog
+
+Change Log since 2023-08-07
+
+## example
+
+- add fatfs example, supporting tf, emmc, ram, sata
+
+# Phytium Standalone SDK 2023-8-4 ChangeLog
+
+Change Log since 2023-08-03
+
+## example
+
+- add sfud refactoring examples(sfud and spiffs examples in both spi and qspi mode)
+
+# Phytium Standalone SDK 2023-8-3 ChangeLog
+
+Change Log since 2023-07-28
+
+## example
+
+- add lwip_igmp_example ,which is used to test igmp protocol.
+
+## drivers
+
+- add FXmac_SetHash and FXmac_DeleteHash function to support hash register configuration.
+- add unicast hash enable configuration.
+- add macro definition FXMAC_BD_GET_HASH_MATCH(bd_ptr),which can indicate whether a received packet is a unicast hash or multicast hash.
+
+## third-party
+
+- add xmac_filter_update and xmac_hash_update function to support igmp_mac_filter api.
+- add macro definition FXMAC_LWIP_PORT_CONFIG_UNICAST_ADDRESS_FILITER ,which can control whether unicast hash is enabled.
+- add CONFIG_LWIP_IGMP_DEBUG,which can control whether IGMP_DEBUG is opend.
+
+# Phytium Standalone SDK 2023-7-28 ChangeLog
+
+Change Log since 2023-07-26
+
+## example
+
+- add system refactoring examples(memory_pool_test, nested_interrupt, scmi_mhu)
+
+# Phytium Standalone SDK 2023-7-26 ChangeLog
+
+Change Log since 2023-07-18
+
+## soc
+
+- rename board to soc
+
+## board
+
+- take iopad driver support demo board io mux
+- add kconfig for user Customization board
+
+# Phytium Standalone SDK 2023-7-18 ChangeLog
+
+Change Log since 2023-07-11
+
+## drivers
+
+- add iopad driver
+
+# Phytium Standalone SDK 2023-7-14 ChangeLog
+
+Change Log since 2023-07-11
+
+## tools
+
+- modify scripts to adapt freertos
+
+# Phytium Standalone SDK 2023-7-11 ChangeLog
+
+Change Log since 2023-07-11
+
+## board
+
+- modify fearly uart
+
+# Phytium Standalone SDK 2023-7-06 ChangeLog
+
+Change Log since 2023-07-03
+
+## tools
+
+- Resolved an issue where the header file could not be recognized after modification
+
+* Fixed a bug where C++ logic could not generate binary
+
 # Phytium Standalone SDK 2023-7-03 ChangeLog
 
 Change Log since 2023-06-30

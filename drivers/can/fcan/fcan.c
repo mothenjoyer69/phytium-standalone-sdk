@@ -871,7 +871,7 @@ FError FCanBaudrateSet(FCanCtrl *instance_p, FCanBaudrateConfig *baudrate_p)
     u32 sample_point = baudrate_p->sample_point;
     if (baudrate_p->auto_calc == TRUE)
     {
-#if defined(CONFIG_TARGET_F2000_4) || defined(CONFIG_TARGET_D2000)
+#if defined(CONFIG_TARGET_FT2004) || defined(CONFIG_TARGET_D2000)
         if ((segment == FCAN_ARB_SEGMENT) && ((baudrate > FCAN_BAUDRATE_1000K) || (baudrate < FCAN_BAUDRATE_50K)))
         {
             FCAN_ERROR("FCanBaudrateSet FCAN_ARB_SEGMENT baudrate = %d invalid", baudrate);

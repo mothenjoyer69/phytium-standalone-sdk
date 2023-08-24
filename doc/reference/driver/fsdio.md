@@ -37,7 +37,7 @@ fsdio
 ## 4 应用示例
 
 
-### [通过协议命令读写SD卡](../../../baremetal/example/storage/sdio_cmds)
+### [通过协议命令读写SD卡](../../../example/peripherals/sd/)
 
 ## 5. API参考
 

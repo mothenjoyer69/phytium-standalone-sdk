@@ -22,7 +22,7 @@ RPU 是系统中的实时处理器，它专门用于处理实时任务和低延�
 
 ## 4. 应用示例
 
-"baremetal/example/system/amp/libmetal_test"
+### [例程](../../../example/system/amp/libmetal_test/)
 
 ## 5. API参考设计
 

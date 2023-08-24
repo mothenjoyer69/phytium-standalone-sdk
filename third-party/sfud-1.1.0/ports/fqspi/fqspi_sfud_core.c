@@ -39,9 +39,7 @@ typedef struct
     FQspiCtrl qspi;
 } FqspiCore;
 
-static u32 device_select_mask ; /* 每一位用于指示那个设备被选择，如0x3 ,则 fqspi0 ，fqspi1 被选择 */
 FqspiCore fqspi[FQSPI_NUM] = {0} ;
-
 
 #ifdef SFUD_USING_QSPI
 /**
@@ -52,7 +50,6 @@ static sfud_err FQspiFastRead(const sfud_spi *spi, uint32_t addr, sfud_qspi_read
 
     sfud_err result = SFUD_SUCCESS;
     FQspiCtrl *qspi_p = (FQspiCtrl *)spi->user_data;
-    static uint8_t read_flag = 0;
 
     /* set default read instruction */
     #ifdef CONFIG_SFUD_QSPI_READ_MODE_READ
@@ -69,11 +66,9 @@ static sfud_err FQspiFastRead(const sfud_spi *spi, uint32_t addr, sfud_qspi_read
     /**
      * add your qspi read flash data code
      */
-    if(read_flag == 0)
-    {
-        result = FQspiFlashReadDataConfig(qspi_p, qspi_read_cmd_format->instruction);
-        read_flag = 1;
-    }
+
+    result = FQspiFlashReadDataConfig(qspi_p, qspi_read_cmd_format->instruction);
+  
     FQspiFlashReadData(qspi_p, addr, read_buf, read_size);
 
     return result;
@@ -213,12 +208,8 @@ sfud_err FQspiProbe(sfud_flash *flash)
 {
     sfud_spi *spi_p = &flash->spi; 
     sfud_err result = SFUD_SUCCESS;
-    if(!memcmp(FQSPI0_SFUD_NAME,spi_p->name,strlen(FQSPI0_SFUD_NAME)))
+    if(!memcmp(FQSPI0_SFUD_NAME, spi_p->name, strlen(FQSPI0_SFUD_NAME)))
     {
-        if(device_select_mask &0x1)
-        {
-            return SFUD_ERR_NOT_FOUND;
-        }
         FQspiConfig config_p= *FQspiLookupConfig(FQSPI0_ID);
         
         if (FQSPI_SUCCESS != FQspiCfgInitialize(&fqspi[FQSPI0_ID].qspi, &config_p))
@@ -247,7 +238,6 @@ sfud_err FQspiProbe(sfud_flash *flash)
 #ifdef SFUD_USING_QSPI
         flash->spi.qspi_read = FQspiFastRead;
 #endif
-        device_select_mask |= 0x1 ;
     }
     else
     {

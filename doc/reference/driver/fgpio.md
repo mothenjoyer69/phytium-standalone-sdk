@@ -49,12 +49,9 @@
 ## 4 应用示例
 
 - 设置 GPIO 引脚的输出电平，获取引脚的输入电平，通过外部输入触发 GPIO 中断
-
-### [fgpio_irq](../../../baremetal/example/peripheral/pin/fgpio_irq)
-
 - 通过 GPIO 产生占空比和频率可配的 PWM 波形
 
-### [fgpio_soft_pwm](../../../baremetal/example/peripheral/pin/fgpio_soft_pwm)
+### [fgpio_irq](../../../example/peripherals/pin/)
 
 ## 5. API参考
 

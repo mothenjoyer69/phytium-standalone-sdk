@@ -44,6 +44,7 @@
 
 驱动组成由以下所示 :
 
+```
 .
 ├── fdc.c
 ├── fdc.h
@@ -68,7 +69,7 @@
 ├── fdcdp_intr.c
 ├── fdcdp_multi_display.c
 ├── fdcdp_multi_display.h
-
+```
 
 其中fdcdp.h 为用户开发者主要使用接口，提供了以下功能:
 1. DC,DP 控制器控制器初始化接口
@@ -219,8 +220,8 @@ FMEDIA_REACH_MAX_VOLTAGE			/*已经达到最大电压设置 */
 
 ## 应用例程
 ``
-- baremetal/example/peripheral/media/media_test
-- baremetal/example/peripheral/media/lvgl
+[lvgl_demo_test](../../../example/media/lvgl_demo_test/)
+[media_test](../../../example/media/media_test/)
 
  其中第一个例程只是点亮屏幕；第二个例程可与lvgl库进行连接，测试
 

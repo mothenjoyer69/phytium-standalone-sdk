@@ -16,7 +16,7 @@ config ARCH_NAME
 	default "armv8" if TARGET_ARMv8
 
 if TARGET_ARMv8
-source "$SDK_DIR/arch/armv8/Kconfig"
+source "$SDK_DIR/arch/armv8/armv8.kconfig"
 endif
 
 endmenu

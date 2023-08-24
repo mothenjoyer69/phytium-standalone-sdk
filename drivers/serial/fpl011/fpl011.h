@@ -115,7 +115,7 @@ typedef struct
 typedef struct
 {
     u32 instance_id; /* Id of device*/
-    u32 base_address;
+    uintptr base_address;
     u32 ref_clock_hz;
     u32 irq_num;
     u32 baudrate;

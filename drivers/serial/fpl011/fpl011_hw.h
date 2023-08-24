@@ -250,8 +250,8 @@ extern "C"
 
 /************************** Function Prototypes ******************************/
 
-void FPl011SendByte(u32 addr, u8 byte);
-u8 FPl011RecvByte(u32 addr);
+void FPl011SendByte(uintptr addr, u8 byte);
+u8 FPl011RecvByte(uintptr addr);
 
 #ifdef __cplusplus
 }

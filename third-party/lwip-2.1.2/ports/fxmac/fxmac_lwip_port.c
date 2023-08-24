@@ -415,6 +415,7 @@ void FXmacRecvHandler(void *arg)
     u32 regval;
     u32 index;
     u32 gigeversion;
+    u32 hash_match;
     FXmacLwipPort *instance_p;
     FASSERT(arg != NULL);
 
@@ -452,7 +453,15 @@ void FXmacRecvHandler(void *arg)
                 rx_bytes = FXMAC_BD_GET_LENGTH(curbdptr);
             }
             pbuf_realloc(p, rx_bytes);
-
+           /*  
+            The value of hash_match indicates the hash result of the received packet 
+               0: No hash match 
+               1: Unicast hash match 
+               2: Multicast hash match
+               3: Reserved, the value is not legal
+           */
+            hash_match = FXMAC_BD_GET_HASH_MATCH(curbdptr);
+    
             /* Invalidate RX frame before queuing to handle
              * L1 cache prefetch conditions on any architecture.
              */
@@ -635,8 +644,8 @@ FError FXmacInitDma(FXmacLwipPort *instance_p)
         instance_p->buffer.rx_pbufs_storage[bdindex] = (uintptr)p;
     }
     
-    FXmacSetQueuePtr(&(instance_p->instance), instance_p->instance.tx_bd_queue.bdring.base_bd_addr, 0, (u16)FXMAC_SEND);
-    FXmacSetQueuePtr(&(instance_p->instance), instance_p->instance.rx_bd_queue.bdring.base_bd_addr, 0, (u16)FXMAC_RECV);
+    FXmacSetQueuePtr(&(instance_p->instance), instance_p->instance.tx_bd_queue.bdring.phys_base_addr, 0, (u16)FXMAC_SEND);
+    FXmacSetQueuePtr(&(instance_p->instance), instance_p->instance.rx_bd_queue.bdring.phys_base_addr, 0, (u16)FXMAC_RECV);
     
     return 0;
 }
@@ -698,8 +707,8 @@ static void FreeTxRxPbufs(FXmacLwipPort *instance_p)
 }
 
 
-
-static void ResetDma(FXmacLwipPort *instance_p)
+/* Reset Tx and Rx DMA pointers after FXmacStop */
+void ResetDma(FXmacLwipPort *instance_p)
 {
     u8 txqueuenum;
     u32 gigeversion;
@@ -710,8 +719,8 @@ static void ResetDma(FXmacLwipPort *instance_p)
     FXmacBdringPtrReset(txringptr, instance_p->buffer.tx_bdspace);
     FXmacBdringPtrReset(rxringptr, instance_p->buffer.rx_bdspace);
 
-    FXmacSetQueuePtr(&(instance_p->instance), instance_p->instance.tx_bd_queue.bdring.base_bd_addr, 0, (u16)FXMAC_SEND);
-    FXmacSetQueuePtr(&(instance_p->instance), instance_p->instance.rx_bd_queue.bdring.base_bd_addr, 0, (u16)FXMAC_RECV);
+    FXmacSetQueuePtr(&(instance_p->instance), instance_p->instance.tx_bd_queue.bdring.phys_base_addr, 0, (u16)FXMAC_SEND);
+    FXmacSetQueuePtr(&(instance_p->instance), instance_p->instance.rx_bd_queue.bdring.phys_base_addr, 0, (u16)FXMAC_RECV);
 }
 
 /* interrupt */
@@ -1217,9 +1226,16 @@ FError FXmacLwipPortInit(FXmacLwipPort *instance_p)
         FXMAC_LWIP_PORT_XMAC_PRINT_I("FXMAC_JUMBO_ENABLE_OPTION is ok");
         FXmacSetOptions(xmac_p, FXMAC_JUMBO_ENABLE_OPTION, 0);
     }
+    
+    if (instance_p->config & FXMAC_LWIP_PORT_CONFIG_UNICAST_ADDRESS_FILITER)
+    {
+        FXMAC_LWIP_PORT_XMAC_PRINT_I("FXMAC_UNICAST_OPTION is ok");
+        FXmacSetOptions(xmac_p, FXMAC_UNICAST_OPTION, 0);
+    }
 
     if (instance_p->config & FXMAC_LWIP_PORT_CONFIG_MULTICAST_ADDRESS_FILITER)
     {
+        FXMAC_LWIP_PORT_XMAC_PRINT_I("FXMAC_MULTICAST_OPTION is ok");
         FXmacSetOptions(xmac_p, FXMAC_MULTICAST_OPTION, 0);
     }
     

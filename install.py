@@ -35,7 +35,7 @@ import shutil
 
 ### environment constant
 sdk_profile_path = "/etc/profile.d/phytium_dev.sh"
-sdk_version = "v1.1.1"
+sdk_version = "v1.2.0"
 
 ### functions
 def rm_line(str, file_path):

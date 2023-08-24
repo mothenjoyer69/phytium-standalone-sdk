@@ -3,7 +3,7 @@ include $(PROJECT_DIR)/sdkconfig
 
 BUILD_PATH := $(BUILD_OUT_PATH)/$(shell pwd)
 
-CSRCS_FILES := fassert.c \
+CSRCS_RELATIVE_FILES := fassert.c \
 				fdebug.c \
 				felf.c \
 				finterrupt.c \

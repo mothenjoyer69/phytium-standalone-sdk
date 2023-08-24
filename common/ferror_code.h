@@ -87,6 +87,7 @@ typedef enum
     ErrSema,
     ErrBspMEDIA,
     ErrBspMhu,
+    ErrBspIOPad,
 	
     ErrBspModMaxMask = 255
 } FtErrCodeBspMask;

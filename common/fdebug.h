@@ -161,6 +161,7 @@ typedef enum
 
 void FtDumpHexWord(const u32 *ptr, u32 buflen);
 void FtDumpHexByte(const u8 *ptr, u32 buflen);
+void FtDumpHexByteDebug(const u8 *ptr, u32 buflen) ;
 
 #ifdef __cplusplus
 }

@@ -55,13 +55,11 @@
 
 ## 4 应用示例
 
-### [SPI 回环测试](../../../baremetal/example/peripheral/spi/fspim_loopback/README.md)
+### [SPI 测试](../../../example/peripherals/spi/README.md)
 
-### [SPI Norflash读写测试](../../../baremetal/example/storage/spi_sfud/README.md)
+### [SPI Norflash读写测试](../../../example/storage/sfud/README.md)
 
-### [SPI Norflash文件系统测试-LittleFS](../../../baremetal/example/storage/littlefs_test/README.md)
-
-### [SPI Norflash文件系统测试-SPIFFS](../../../baremetal/example/storage/spiffs_test/README.md)
+### [SPI Norflash文件系统测试-SPIFFS](../../../example/storage/sfud/README.md)
 
 ## 4. API参考
 

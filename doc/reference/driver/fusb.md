@@ -55,11 +55,7 @@ USB可靠传输（具有反馈机制）的最小单位是事务，事务就是�
 
 ## 4 应用示例
 
-- USB主机操作和USB设备发现
-### [fxhci_host](../../../baremetal/example/peripheral/usb/fxhci_host)
-
-- USB大容量存储器读写
-### [fusb_fatfs](../../../baremetal/example/storage/fusb_fatfs)
+暂未重构
 
 ## 5. API参考
 

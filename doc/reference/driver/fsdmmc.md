@@ -38,13 +38,7 @@ fsdmmc
 
 ## 4 应用示例
 
-### [检测SD卡](../../../baremetal/example/peripheral/mmc/fsdmmc_probe)
-
-### [SD/MMC卡协议实现](../../../third-party/sdmmc)
-
-### [通过协议命令读写SD卡](../../../baremetal/example/storage/sdmmc_cmds)
-
-### [通过文件系统使用SD卡](../../../baremetal/example/storage/sdmmc_fatfs)
+### [SD/MMC卡协议实现](../../../example/peripherals/sd/)
 
 ## 5. API参考
 

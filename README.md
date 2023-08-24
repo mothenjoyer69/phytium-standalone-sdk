@@ -1,6 +1,6 @@
 # Phytium-Standalone-SDK
 
-**v1.1.1** [ReleaseNote](./doc/ChangeLog.md)
+**v1.2.0** [ReleaseNote](./doc/ChangeLog.md)
 
 ## 1. 项目概要
 
@@ -31,18 +31,21 @@ release 分支：发布分支，包含核心启动代码、芯片外设驱动、
 
 ```
 .
-├── Kconfig               --> 配置定义
+├── standalone.kconfig    --> 配置定义
 ├── LICENSE               --> 版权声明
 ├── README.md             --> 使用说明
-├── arch                
+├── arch              
 │   └── armv8             --> 架构相关
 ├── baremetal
 │   └── example           --> 裸机例程
-├── board                
-│   ├── d2000
-│   ├── e2000
-│   └── ft2004            --> 平台相关
-├── common              
+├── board              
+│   ├── e2000d_demo
+│   ├── e2000q_demo
+│   ├── d2000_test
+│   ├── ft2004_dsk
+│   ├── phytiumpi_demo
+│   └── user              --> 板级IO复用,初始化和用户定义相关
+├── common            
 │   ├── fprintf.c
 │   ├── fprintf.h
 │   ├── fsleep.c
@@ -58,7 +61,7 @@ release 分支：发布分支，包含核心启动代码、芯片外设驱动、
 │   ├── dma
 │   └── watchdog          --> 外设驱动
 ├── install.py            --> 安装脚本
-├── lib           
+├── lib         
 │   ├── Kconfiglib
 │   ├── lib.mk
 │   ├── libc
@@ -70,9 +73,13 @@ release 分支：发布分支，包含核心启动代码、芯片外设驱动、
 │   └── preconfig.mk      --> 编译脚本和链接脚本
 ├── requirements.txt      --> python环境依赖组件
 ├── scripts
+├── soc              
+│   ├── d2000
+│   ├── e2000
+│   └── ft2004            --> soc平台相关
 ├── standalone.mk
 ├── third-party
-│   └── letter-shell-3.1  --> 第三方库          
+│   └── letter-shell-3.1  --> 第三方库        
 ├── tools
 ```
 
@@ -84,11 +91,10 @@ release 分支：发布分支，包含核心启动代码、芯片外设驱动、
 
 ![windows](./doc/fig/windows.png)![linux](./doc/fig/linux.png)![输入图片说明](./doc/fig/kylin.png)
 
-- 参考[Windows10 快速入门](./doc/reference/usr/install_windows.md), [Linux x86_64 快速入门](./doc/reference/usr/install_linux_x86_64.md)
+- 参考[Windows10 WSL快速入门](./doc/reference/usr/install_windos_wsl.md),[Windows10 快速入门](./doc/reference/usr/install_windows.md),[Linux aarch64 快速入门](./doc/reference/usr/install_linux_aarch64.md), [Linux x86_64 快速入门](./doc/reference/usr/install_linux_x86_64.md)
 - 参考[使用说明](./doc/reference/usr/usage.md), 新建Phytium Standalone SDK的应用工程，与开发板建立连接
-- 参考[例程](./baremetal/example)，开始使用SDK
-- 参考[系统测试](./example)，开始使用重构后的系统测试用例(v1.1.0版本开始，测试用例将逐步进行重构)
-
+- 参考[例程](./example)，开始使用SDK
+- 参考[板卡](./doc/reference/usr/how_to_add_board.md)，添加自定义板卡
 ---
 
 ## 3. 硬件参考
@@ -170,46 +176,47 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 
 ## 4 外设驱动支持情况
 
-| Hardware Interface             | Platform Supported                 | Platform Developing                | Component                  |
-| ------------------------------ | ---------------------------------- | ---------------------------------- | -------------------------- |
-| Generic Intrrupt Controller v3 | FT2000/4`<br>`E2000`<br>`D2000 |                                    | gic/fgic                   |
-| Generic Timer                  | FT2000/4`<br>`E2000`<br>`D2000 |                                    | generic_timer              |
-| UART (PrimeCell PL011)         | FT2000/4`<br>`E2000`<br>`D2000 |                                    | usart/pl011_uart           |
-| 10/100/1000MB-ETHERNET         | FT2000/4`<br>`E2000`<br>`D2000 |                                    | eth/fgmac`<br>`eth/fxmac |
-| ADC                            | E2000                              |                                    | adc/fadc                   |
-| CAN                            | FT2000/4`<br>`E2000`<br>`D2000 |                                    | can/fcan                   |
-| DDMA                           |                                    | E2000                              | dma/fddma                  |
-| GDMA                           | E2000                              |                                    | dma/gdma                   |
-| GPIO                           | FT2000/4`<br>`E2000`<br>`D2000 |                                    | gpio/fgpio                 |
-| I2C                            | FT2000/4`<br>`E2000`<br>`D2000 |                                    | i2c/fi2c                   |
-| QSPI (Nor Flash)               | FT2000/4`<br>`E2000`<br>`D2000 |                                    | qspi/fqspi                 |
-| SPI                            | FT2000/4`<br>`E2000`<br>`D2000 |                                    | spi/fspim                  |
-| TIMER & TACHO                  | E2000                              |                                    | timer/ftimer_tacho         |
-| MIO                            | E2000                              |                                    | mio/fmio                   |
-| SDMMC                          |                                    | FT2000/4`<br>`D2000              | mmc/fsdmmc                 |
-| SDIO                           | E2000                              |                                    | mmc/fsdio                  |
-| PCIE                           | FT2000/4`<br>`D2000`<br>`E2000 |                                    | pcie/fpcie                 |
-| NAND                           | E2000                              |                                    | nand/fnand                 |
-| RTC                            | FT2000/4`<br>`D2000              |                                    | rtc/frtc                   |
-| SATA                           | FT2000/4`<br>`D2000`<br>`E2000 |                                    | sata/fsata                 |
-| USB-PCI                        |                                    | FT2000/4`<br>`E2000`<br>`D2000 | usb/fxhci                  |
-| PWM                            | E2000                              |                                    | pwm/fpwm                   |
-| WDT                            | FT2000/4`<br>`D2000`<br>`E2000 |                                    | watchdog/fwdt              |
+| Hardware Interface             | Platform Supported                   | Platform Developing                  | Component                   |
+| ------------------------------ | ------------------------------------ | ------------------------------------ | --------------------------- |
+| Generic Intrrupt Controller v3 | FT2000/4 `<br>`E2000 `<br>`D2000 |                                      | gic/fgic                    |
+| Generic Timer                  | FT2000/4 `<br>`E2000 `<br>`D2000 |                                      | generic_timer               |
+| UART (PrimeCell PL011)         | FT2000/4 `<br>`E2000 `<br>`D2000 |                                      | usart/pl011_uart            |
+| 10/100/1000MB-ETHERNET         | FT2000/4 `<br>`E2000 `<br>`D2000 |                                      | eth/fgmac `<br>`eth/fxmac |
+| ADC                            | E2000                                |                                      | adc/fadc                    |
+| CAN                            | FT2000/4 `<br>`E2000 `<br>`D2000 |                                      | can/fcan                    |
+| DDMA                           |                                      | E2000                                | dma/fddma                   |
+| GDMA                           | E2000                                |                                      | dma/gdma                    |
+| GPIO                           | FT2000/4 `<br>`E2000 `<br>`D2000 |                                      | gpio/fgpio                  |
+| I2C                            | FT2000/4 `<br>`E2000 `<br>`D2000 |                                      | i2c/fi2c                    |
+| QSPI (Nor Flash)               | FT2000/4 `<br>`E2000 `<br>`D2000 |                                      | qspi/fqspi                  |
+| SPI                            | FT2000/4 `<br>`E2000 `<br>`D2000 |                                      | spi/fspim                   |
+| TIMER & TACHO                  | E2000                                |                                      | timer/ftimer_tacho          |
+| MIO                            | E2000                                |                                      | mio/fmio                    |
+| SDMMC                          |                                      | FT2000/4 `<br>`D2000               | mmc/fsdmmc                  |
+| SDIO                           | E2000                                |                                      | mmc/fsdio                   |
+| PCIE ECAM                      | E2000                                | FT2004/D2000                         | pcie/fpcie_ecam             |
+| PCIE                           | E2000                                | FT2004/D2000                         | pcie/fpciec                 |
+| NAND                           | E2000                                |                                      | nand/fnand                  |
+| RTC                            | FT2000/4 `<br>`D2000               |                                      | rtc/frtc                    |
+| SATA                           | FT2000/4 `<br>`D2000 `<br>`E2000 |                                      | sata/fsata                  |
+| USB-PCI                        |                                      | FT2000/4 `<br>`E2000 `<br>`D2000 | usb/fxhci                   |
+| PWM                            | E2000                                |                                      | pwm/fpwm                    |
+| WDT                            | FT2000/4 `<br>`D2000 `<br>`E2000 |                                      | watchdog/fwdt               |
 
-| Third-Party         | Platform Supported                 | Platform Developing                | Component              |
-| ------------------- | ---------------------------------- | ---------------------------------- | ---------------------- |
-| LWIP 2.1.2          | FT2000/4`<br>`D2000`<br>`E2000 |                                    | lwip-2.1.2             |
-| Letter shell 3.1    | FT2000/4`<br>`D2000`<br>`E2000 |                                    | letter-shell-3.1       |
-| Sdmmc               | FT2000/4`<br>`D2000              |                                    | sdmmc                  |
-| Sfud 1.1.0          | FT2000/4`<br>`D2000`<br>`E2000 |                                    | sfud-1.1.0             |
-| Backtrace           | FT2000/4`<br>`D2000`<br>`E2000 |                                    | backtrace              |
-| Tlsf                | FT2000/4`<br>`D2000`<br>`E2000 |                                    | tlsf-3.1.0             |
-| Fatfs (RAM/Sd/SATA) | FT2000/4`<br>`D2000`<br>`E2000 |                                    | fatfs-0.1.3            |
-| Ymodem              | FT2000/4`<br>`D2000`<br>`E2000 |                                    |                        |
-| OpenAMP             | FT2000/4`<br>`D2000`<br>`E2000 |                                    | openamp                |
-| LittleFS-2.4.2      |                                    | FT2000/4`<br>`E2000`<br>`D2000 | littlefs-2.4.2         |
-| SPIFFS-0.3.7        | FT2000/4`<br>`D2000`<br>`E2000 |                                    | spiffs-0.3.7           |
-| freemodbus-v1.6     | E2000                              |                                    | protocols/fmodbus_test |
+| Third-Party         | Platform Supported                   | Platform Developing                  | Component              |
+| ------------------- | ------------------------------------ | ------------------------------------ | ---------------------- |
+| LWIP 2.1.2          | FT2000/4 `<br>`D2000 `<br>`E2000 |                                      | lwip-2.1.2             |
+| Letter shell 3.1    | FT2000/4 `<br>`D2000 `<br>`E2000 |                                      | letter-shell-3.1       |
+| Sdmmc               | FT2000/4 `<br>`D2000               |                                      | sdmmc                  |
+| Sfud 1.1.0          | FT2000/4 `<br>`D2000 `<br>`E2000 |                                      | sfud-1.1.0             |
+| Backtrace           | FT2000/4 `<br>`D2000 `<br>`E2000 |                                      | backtrace              |
+| Tlsf                | FT2000/4 `<br>`D2000 `<br>`E2000 |                                      | tlsf-3.1.0             |
+| Fatfs (RAM/Sd/SATA) | FT2000/4 `<br>`D2000 `<br>`E2000 |                                      | fatfs-0.1.3            |
+| Ymodem              | FT2000/4 `<br>`D2000 `<br>`E2000 |                                      |                        |
+| OpenAMP             | FT2000/4 `<br>`D2000 `<br>`E2000 |                                      | openamp                |
+| LittleFS-2.4.2      |                                      | FT2000/4 `<br>`E2000 `<br>`D2000 | littlefs-2.4.2         |
+| SPIFFS-0.3.7        | FT2000/4 `<br>`D2000 `<br>`E2000 |                                      | spiffs-0.3.7           |
+| freemodbus-v1.6     | E2000                                |                                      | protocols/fmodbus_test |
 
 ---
 
@@ -233,7 +240,7 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 
 #### 5.1.8 [FSATA](./doc/reference/driver/fsata.md)
 
-#### 5.1.9 [FPCIE](./doc/reference/driver/fpcie.md)
+#### 5.1.9 [FPCIE ECAM](./doc/reference/driver/fpcie_ecam.md)
 
 #### 5.1.10 [FUSB](./doc/reference/driver/fusb.md)
 
@@ -252,6 +259,8 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 #### 5.1.17 [FSDIO](./doc/reference/driver/fsdio.md)
 
 #### 5.1.18 [FMEDIA](doc/reference/driver/fmedia.md)
+
+#### 5.1.19 [FPCIEC](./doc/reference/driver/fpciec.md)
 
 ### 5.2 MEMORY
 
@@ -299,6 +308,7 @@ zhangyan1491@phytium.com.cn
 - ARM System Developers Guide Designing and Optimizing System Software
 - FT-2000／4 软件编程手册-V1.4
 - D2000 软件编程手册-V1.0
+- 飞腾腾珑E2000系列处理器软件编程手册V0.8.1 
 - Bare-metal programming for ARM —— A hands-on guide
 - Using the GNU Compiler Collection
 - Using ld, The GNU Linker

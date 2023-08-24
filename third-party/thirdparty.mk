@@ -97,6 +97,19 @@ lib_libmetal_info:
 BAREMETAL_LIBS+= $(BUILD_OUT_PATH)/lib_libmetal.a
 endif
 
+# openamp
+ifdef CONFIG_USE_OPENAMP
+$(BUILD_OUT_PATH)/lib_openamp.a: lib_openamp.a
+lib_openamp.a:
+	$(call invoke_make_in_directory,third-party/openamp,makefile,all,)
+lib_openamp_debug:
+	$(call invoke_make_in_directory,third-party/openamp,makefile,debug,)
+lib_openamp_info:
+	$(call invoke_make_in_directory,third-party/openamp,makefile,compiler_info,)
+BAREMETAL_LIBS+= $(BUILD_OUT_PATH)/lib_openamp.a
+endif
+
+
 # Crypto++
 ifdef CONFIG_USE_CRYPTO_PLUS_PLUS
 $(BUILD_OUT_PATH)/lib_crypto_pp.a: lib_crypto_pp.a
@@ -107,4 +120,28 @@ lib_crypto_pp_debug:
 lib_crypto_pp_info:
 	$(call invoke_make_in_directory,third-party/crypto++,makefile,compiler_info,)
 BAREMETAL_LIBS+= $(BUILD_OUT_PATH)/lib_crypto_pp.a
+endif
+
+
+ifdef CONFIG_USE_LVGL
+$(BUILD_OUT_PATH)/lib_lv.a: lib_lv.a
+lib_lv.a:
+	$(call invoke_make_in_directory,third-party/lvgl-8.3,makefile,all,)
+lib_lv_debug:
+	$(call invoke_make_in_directory,third-party/lvgl-8.3,makefile,debug,)
+lib_lv_info:
+	$(call invoke_make_in_directory,third-party/lvgl-8.3,makefile,compiler_info,)
+BAREMETAL_LIBS+= $(BUILD_OUT_PATH)/lib_lv.a
+endif
+
+# FatFs_0_1_4
+ifdef CONFIG_USE_FATFS_0_1_4
+$(BUILD_OUT_PATH)/lib_fatfs.a: lib_fatfs.a
+lib_fatfs.a:
+	$(call invoke_make_in_directory,third-party/fatfs-0.1.4,makefile,all,)
+lib_fatfs_debug:
+	$(call invoke_make_in_directory,third-party/fatfs-0.1.4,makefile,debug,)
+lib_fatfs_info:
+	$(call invoke_make_in_directory,third-party/fatfs-0.1.4,makefile,compiler_info,)
+BAREMETAL_LIBS+= $(BUILD_OUT_PATH)/lib_fatfs.a
 endif

@@ -47,10 +47,8 @@ drivers/usb/fxhci
 ## 4 应用示例
 
 - USB主机操作和USB设备发现
-### [fxhci_host_pcie](../../../baremetal/example/peripheral/usb/fxhci_host_pcie)
 
-- USB大容量存储器读写
-### [fusb_fatfs](../../../baremetal/example/storage/fusb_fatfs)
+暂未重构
 
 ## 5. API参考
 

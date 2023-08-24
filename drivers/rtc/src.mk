@@ -1,4 +1,4 @@
-ifdef CONFIG_USE_FRTC
+ifdef CONFIG_ENABLE_FRTC
 DRIVERS_CSRCS += \
     frtc.c\
     frtc_g.c\

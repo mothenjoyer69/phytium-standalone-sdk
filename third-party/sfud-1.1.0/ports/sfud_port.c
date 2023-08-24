@@ -92,6 +92,12 @@ sfud_err sfud_spi_port_init(sfud_flash *flash)
     if (!memcmp(FQSPI0_SFUD_NAME, flash->spi.name, strlen(FQSPI0_SFUD_NAME)))
     {
         result = FQspiProbe(flash);
+        if (result != SFUD_SUCCESS)
+        {
+            SFUD_ERROR("FQspiProbe failed\n");
+            return result;
+        }
+        else if(result == SFUD_SUCCESS)
         if (result == SFUD_SUCCESS)
         {
             SFUD_INFO("FQspiProbe success flash.index=%d.", flash->index);
@@ -102,7 +108,12 @@ sfud_err sfud_spi_port_init(sfud_flash *flash)
 #ifdef CONFIG_SFUD_CTRL_FSPIM
     {
         result = FSpimProbe(flash);
-        if (result == SFUD_SUCCESS)
+        if (result != SFUD_SUCCESS)
+        {
+            SFUD_ERROR("FQspiProbe failed\n");
+            return result;
+        }
+        else if(result == SFUD_SUCCESS)
         {
             SFUD_INFO("FSpimProbe success flash.index=%d.", flash->index);
             goto ret;

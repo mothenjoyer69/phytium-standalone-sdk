@@ -59,7 +59,7 @@ typedef struct
 /***************** Macros (Inline Functions) Definitions *********************/
 
 /************************** Function Prototypes ******************************/
-int FSpiffsInitialize(FSpiffs *const instance, FSpiffsPortType type);
+int FSpiffsInitialize(FSpiffs *const instance, FSpiffsPortType type, fsize_t flash_id);
 void FSpiffsDeInitialize(FSpiffs *const instance);
 const spiffs_config *FSpiffsGetDefaultConfig(void);
 

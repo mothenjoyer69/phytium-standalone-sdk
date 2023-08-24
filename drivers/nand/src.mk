@@ -1,4 +1,4 @@
-ifdef CONFIG_USE_FNAND
+ifdef CONFIG_ENABLE_FNAND
 DRIVERS_CSRCS += \
     fnand.c\
     fnand_bbm.c\

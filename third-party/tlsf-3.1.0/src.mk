@@ -1,3 +1,3 @@
 ifdef CONFIG_USE_TLSF
-	CSRCS_FILES += $(wildcard *.c)
+	CSRCS_RELATIVE_FILES += $(wildcard *.c)
 endif

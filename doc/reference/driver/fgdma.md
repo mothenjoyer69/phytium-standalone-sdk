@@ -31,7 +31,7 @@ fgdma
 
 ## 4. 应用示例
 
-### [通过GDMA拷贝内存数据](../../../baremetal/example/peripheral/dma/fgdma_async_memcpy)
+### [通过GDMA拷贝内存数据](../../../example/peripherals/dma/gdma/)
 
 ## 5. API参考
 

@@ -68,7 +68,7 @@ static FError LoadCpu(void)
     u32 cpu_core_mask = 0 ;
     u32 cpu_id;
     FError ret ;
-
+    
     while (temp_address < (void *)&amp_img_end)
     {
         void * boot_elf_address = CheckElfStartAddress((void *)temp_address);
@@ -111,7 +111,6 @@ static FError LoadCpu(void)
         return -3;
     }
 
-
     for (int i = 0; i< FCORE_NUM; i++)
     {
         if(((1<<i) & cpu_core_mask) && (i != cpu_id))
@@ -125,8 +124,15 @@ static FError LoadCpu(void)
         void (*boot_code)(void) = multcore_img[cpu_id].image_start_address;
         boot_code();
     }
-    
-    FPsciCpuOff() ;
+
+    while (1)
+    {
+        asm volatile("wfi" \
+                           :     \
+                           :     \
+                           : "memory") ;
+    }
+
 } 
 
 

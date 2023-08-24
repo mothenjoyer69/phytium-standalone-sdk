@@ -54,7 +54,7 @@
 
 
 # This compiler prefix is a standard prefix for bare-metal program or application development for the ARMv8-A architecture, and is commonly used in embedded systems development, operating system kernel development, and related fields.
-TOOL_CHAIN_PREFIX	?= aarch64-none-elf-
+TOOL_CHAIN_PREFIX	?= $(AARCH64_CROSS_PATH)/bin/aarch64-none-elf-
 
 #  Sets the compiler option for the target CPU architecture to ARMv8-A. Specifically
 ARCH_CPU_MARCH += -march=armv8-a
@@ -118,6 +118,8 @@ endif
 # Add -pipe
 ARCH_OPTIMIZATION += -pipe
 ARCH_OPTIMIZATION += -ffreestanding
+
+ARCH_OPTIMIZATION += -DGUEST
 
 # Debug configuration
 # Add debug flags for frame pointer

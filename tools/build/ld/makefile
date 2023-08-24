@@ -18,11 +18,10 @@ else
 	$(error $(LD_FILE_NAME) dose not exist)
 endif
 
-$(LDS_PRESRC) :$(LD_FILE_NAMEv)
+$(LDS_PRESRC) :$(LD_FILE_NAME)
 	@echo "ready to copy" $(LD_FILE_NAME)
-	@cp -rf $(LD_FILE_NAME) $(LDS_PRESRC)	
-
-	
+	@mkdir -p $(BUILD_OUT_PATH)
+	@cp -rf $(LD_FILE_NAME) $(LDS_PRESRC)
 
 $(LDS): $(LDS_PRESRC)
 	@$(CC) -P -E $< -o $@ $(patsubst %, -I %, $(BUILD_INC_PATH_DIR)) -I ./

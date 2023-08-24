@@ -2,7 +2,7 @@ include $(PROJECT_DIR)/sdkconfig
 
 BACKTRACE_CSRCS := backtrace.c
 
-CSRCS_FILES := $(BACKTRACE_CSRCS)
+CSRCS_RELATIVE_FILES := $(BACKTRACE_CSRCS)
 
 #LIBS_NAME ?= lib_backtrace
 

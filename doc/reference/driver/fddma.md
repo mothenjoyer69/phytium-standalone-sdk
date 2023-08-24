@@ -31,7 +31,7 @@ fddma
 
 ## 4 应用示例
 
-### [通过DDMA搬运SPI数据完成回环测试](../../../baremetal/example/peripheral/dma/fddma_spi)
+### [通过DDMA搬运串口数据完成回环测试](../../../example/peripherals/serial/)
 
 ## 5. API参考
 

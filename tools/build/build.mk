@@ -18,6 +18,8 @@ $(IMAGE_NAME).elf : $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).elf
 $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).elf: $(BAREMETAL_LIBS) $(LIBS_OBJS) $(EXTRA_OBJS) 
 	@echo "  LD    $(IMAGE_OUT_NAME).elf"
 	@echo $(EXTRA_OBJS)
+
+	@echo $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).map
 ifeq ($(CONFIG_ENABLE_CXX),y)
 	@$(CXX) $(ARCH_CPU_MARCH) $(ARCH_CPU_FPU)  $(ARCH_DEBUG) $(ARCH_OPTIMIZATION) $(EXTRA_OBJS) -T $(LIBS_OBJS) $(LDFLAGS)  \
 		-Wl,-Map,"$(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).map" -Wl,--start-group $(LIBGCC) $(LIBC) $(LIBM) $(LIBCXX) -Wl,--whole-archive $(BAREMETAL_LIBS) \
@@ -26,9 +28,11 @@ else
 	@$(CC) $(ARCH_CPU_MARCH) $(ARCH_CPU_FPU)  $(ARCH_DEBUG) $(ARCH_OPTIMIZATION) $(EXTRA_OBJS) -T $(LIBS_OBJS) $(LDFLAGS)  \
 		-Wl,-Map,"$(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).map" -Wl,--start-group $(LIBGCC) $(LIBC) $(LIBM) -Wl,--whole-archive $(BAREMETAL_LIBS) \
 		-Wl,--no-whole-archive $(EXTRALIBS) -Wl,--end-group  -o  $@
-	
+endif
+
+ifdef CONFIG_OUTPUT_ASM_DIS
 	@echo "  COPY    $(IMAGE_OUT_NAME).bin"
-	@echo $(OBJCOPY) -v -O binary   $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).elf $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).bin
+	$(OBJCOPY) -v -O binary   $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).elf $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).bin
 	@echo "  -D    $(IMAGE_OUT_NAME).asm"
 	$(OD) -D $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).elf > $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).asm
 	@echo "  -S    $(IMAGE_OUT_NAME).dis"
@@ -37,13 +41,13 @@ else
 	@echo "	Execution state is $(CONFIG_ARCH_EXECUTION_STATE)"
 endif
 
-
 link_info:
 	@echo LDFLAGS: $(LDFLAGS)
 	@echo LIBGCC: $(LIBGCC)
 	@echo LIBC: $(LIBC)
 	@echo LIBM: $(LIBM)
 	@echo BAREMETAL_LIBS: $(BAREMETAL_LIBS)
+	
 
 clean:
 # 清除所有编译资源

@@ -34,7 +34,7 @@
 
 ## 4 应用示例
 
-### [fspim_nor_flash](../../../baremetal/example/fspim_nor_flash/README.md)
+### [fspim_nor_flash](../../../example/storage/sfud/README.md)
 
 ## 4. API参考
 

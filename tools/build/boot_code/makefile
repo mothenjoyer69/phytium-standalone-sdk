@@ -51,6 +51,7 @@ EXTRA_OBJS := $(BUILD_OUT_PATH)/$(AMP_PACK_OBJS)
 $(EXTRA_OBJS):$(AMP_PACK_FILE) $(AMP_IMG_EXPORT_IMG)
 	@rm -rf $(EXTRA_OBJS)
 	echo EXTRA_OBJS: $(EXTRA_OBJS)
+	@mkdir -p $(BUILD_OUT_PATH)/
 	$(CC) $(CFLAGS) $(INCLUDE_PATH) -c   $(AMP_PACK_FILE) -o $(EXTRA_OBJS)
 	$(OBJCOPY) --add-section .my_amp_img=$(AMP_IMG_EXPORT_IMG) --set-section-flags .my_amp_img=alloc,load,readonly $(EXTRA_OBJS)
 

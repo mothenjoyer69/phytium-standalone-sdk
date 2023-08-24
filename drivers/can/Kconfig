@@ -6,7 +6,7 @@ menu "CAN Configuration"
         default n
     if  USE_FCAN
         config FCAN_USE_CANFD
-        depends on TARGET_E2000 || TARGET_TARDIGRADE
+        depends on TARGET_E2000 || TARGET_TARDIGRADE || TARGET_PHYTIUMPI
         bool
         prompt "Use CanFD"
         default n

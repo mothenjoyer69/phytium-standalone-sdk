@@ -34,7 +34,9 @@
 
 ## 4. 应用示例
 
-### [timer定时器](../../../baremetal/example/peripheral/timer/timer_tacho/README.md)
+### [timer定时器](../../../example/peripherals/timer/README.md)
+
+### [tacho计数器](../../../example/peripherals/tacho/README.md)
 
 #### timer
 - FTimerFunctionInit     获取cmd传递进来的最基本参数

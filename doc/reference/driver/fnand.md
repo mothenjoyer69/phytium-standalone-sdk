@@ -41,6 +41,7 @@
 
 驱动组成由以下所示 :
 
+```
 .
 ├── fnand_bbm.c
 ├── fnand_bbm.h
@@ -60,6 +61,7 @@
 ├── fnand_timing.h
 ├── fnand_toggle.c
 └── fnand_toggle.h
+```
 
 其中fnand.h 为用户开发者主要使用接口，提供了以下功能:
 1. Nand 控制器初始化接口
@@ -125,7 +127,9 @@ FNAND_ERR_IRQ_OP_FAILED                 /* 等待中断回应失败 */
 FNAND_ERR_NOT_MATCH                     /* 进行flash id 检测时，检测结果与预期不符合    */
 ```
 ## 应用例程
-- baremetal/example/peripheral/nand/nand_test
+
+- 暂未重构
+
 ## API 介绍
 
 ### 1. FNandLookupConfig

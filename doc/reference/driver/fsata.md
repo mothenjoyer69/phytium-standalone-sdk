@@ -35,9 +35,9 @@ fsata
 
 ## 4 应用示例
 
-### [读写sata二进制数据](../../../baremetal/example/peripheral/sata)
+### [读写sata二进制数据](../../../example/peripherals/sata)
 
-### [通过文件系统使用sata](../../../baremetal/example/storage/sata_fatfs)
+### [通过文件系统使用sata](../../../example/storage/fatfs)
 
 ## 5. API参考
 

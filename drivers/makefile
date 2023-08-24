@@ -6,6 +6,7 @@ include dma/src.mk
 include eth/src.mk
 include gic/src.mk
 include i2c/src.mk
+include iomux/src.mk
 include ipc/src.mk
 include media/src.mk
 include mio/src.mk
@@ -25,8 +26,8 @@ include usb/src.mk
 include watchdog/src.mk
 
 
-CSRCS_FILES := $(foreach file, $(DRIVERS_CSRCS), $(wildcard */**/$(file)))
-ASRCS_FLIES := $(foreach file, $(DRIVERS_ASRCS), $(wildcard */**/$(file)))
+CSRCS_RELATIVE_FILES := $(foreach file, $(DRIVERS_CSRCS), $(wildcard */**/$(file)))
+ASRCS_RELATIVE_FILES := $(foreach file, $(DRIVERS_ASRCS), $(wildcard */**/$(file)))
 
 #LIBS_NAME ?= libdrivers
 

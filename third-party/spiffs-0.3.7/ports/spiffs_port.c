@@ -28,6 +28,7 @@
 #include "fassert.h"
 
 #include "spiffs_port.h"
+
 #ifdef CONFIG_SPIFFS_ON_FSPIM_SFUD
 #include "fspim_spiffs_port.h"
 #endif
@@ -43,15 +44,15 @@
 /***************** Macros (Inline Functions) Definitions *********************/
 
 /************************** Function Prototypes ******************************/
-int FSpiffsInitialize(FSpiffs *const instance, FSpiffsPortType type)
+int FSpiffsInitialize(FSpiffs *const instance, FSpiffsPortType type, fsize_t flash_id)
 {
 #ifdef CONFIG_SPIFFS_ON_FSPIM_SFUD
     FASSERT(FSPIFFS_PORT_TO_FSPIM == type);
-    return FSpiffsSpimInitialize(instance);
+    return FSpiffsSpimInitialize(instance, flash_id);
 #endif
 #ifdef CONFIG_SPIFFS_ON_FQSPI_SFUD
     FASSERT(FSPIFFS_PORT_TO_FQSPI == type);
-    return FSpiffsQspiInitialize(instance);
+    return FSpiffsQspiInitialize(instance, flash_id);
 #endif
 }
 

@@ -24,7 +24,7 @@ endif
 
 all: $(IMAGE_NAME).elf
 # user makefile
-include $(SDK_DIR)/tools/build/user/user_make.mk
+include $(SDK_DIR)/board/user/user_make.mk
 # linker
 include $(SDK_DIR)/tools/build/build.mk
 

@@ -1,99 +1,89 @@
 
-# To implement the above content, the higher-level makefile script needs to include the following variables:
-
-# Kconfig define
-# CONFIG_ARCH_NAME: The target architecture name, e.g. arm
-# CONFIG_ARCH_EXECUTION_STATE: The target architecture's exception handler name, e.g. armv8
-# makefile define
-# SDK_DIR: The root directory path of the SDK
-# BUILD_OUT_PATH: The build output directory path
-# LIBS_NAME: The name of the generated static library file
-# CSRCS_FILES: The list of C language source code files
-# ASRCS_FLIES: The list of assembly language source code files
-# arch/cpu architecture
-# CC: The C compiler
-# AR: The static library archiver program
-# BUILD_INC_PATH_DIR: SDK include path
 
 
 # Include necessary makefiles for building bare-metal projects
 include $(SDK_DIR)/tools/build/baremetal_include.mk
+# for other sdk depends on standalone sdk
+-include $(EXTERNAL_PATH)/include.mk
+# compiler 
 include $(SDK_DIR)/arch/$(subst ",,$(CONFIG_ARCH_NAME)/$(CONFIG_ARCH_EXECUTION_STATE))/arch_compiler.mk
-
 
 # Set the current directory to the current working directory, or the directory containing the Makefile
 CURRENT_DIR ?=  $(shell pwd)/
 # Set the build subdirectory path to the current directory
-BUILD_SUBDIRECTORY_PATH ?= 
+BUILD_SUBDIRECTORY_PATH ?=  $(shell basename $(CURRENT_DIR))
 # Define the build path as the build output path with the build subdirectory path appended to it
 BUILD_PATH := $(BUILD_OUT_PATH)/$(BUILD_SUBDIRECTORY_PATH)
 
 # Define the library name as the output path and library name
 LIBS = $(BUILD_OUT_PATH)/$(LIBS_NAME) 
 
+# need check deps
 ifdef CONFIG_CHECK_DEPS
-
 all: $(LIBS) depend
-
 $(OBJS): depend
-
 else
 all: $(LIBS)
 endif
 
-RELATIVE_PATH := $(abspath $(SDK_DIR))
-
-CSRCS_FILES := $(addprefix $(CURRENT_DIR),$(CSRCS_FILES))
-ASRCS_FLIES := $(addprefix $(CURRENT_DIR),$(ASRCS_FLIES))
-ifeq ($(CONFIG_ENABLE_CXX),y)
-CXXSRCS_FILES := $(addprefix $(CURRENT_DIR),$(CXXSRCS_FILES))
-endif
-
+# include path
 INCLUDE_PATH  += $(patsubst %, -I %, $(BUILD_INC_PATH_DIR))
 
-CFILES := $(filter %.c, $(CSRCS_FILES))
-AFILES := $(filter %.S, $(ASRCS_FLIES))
+# relative files
+CSRCS_RELATIVE_FILES := $(addprefix $(CURRENT_DIR),$(CSRCS_RELATIVE_FILES))
+ASRCS_RELATIVE_FILES := $(addprefix $(CURRENT_DIR),$(ASRCS_RELATIVE_FILES))
 ifeq ($(CONFIG_ENABLE_CXX),y)
-CXXFILES := $(filter %.cpp, $(CXXSRCS_FILES))
-CXXFILES += $(filter %.cc, $(CXXSRCS_FLIES))
+CXXSRCS_RELATIVE_FILES := $(addprefix $(CURRENT_DIR),$(CXXSRCS_RELATIVE_FILES))
 endif
 
-OBJS := $(addprefix $(BUILD_PATH)/, $(filter %.o, $(subst $(RELATIVE_PATH),,$(CSRCS_FILES:.c=.o) $(ASRCS_FLIES:.S=.o))))
+# absolute files
+ABSOLUTE_CFILES += $(filter %.c, $(CSRCS_RELATIVE_FILES))
+ABSOLUTE_AFILES += $(filter %.S, $(ASRCS_RELATIVE_FILES))
 ifeq ($(CONFIG_ENABLE_CXX),y)
-OBJS += $(addprefix $(BUILD_PATH)/, $(filter %.o, $(subst $(RELATIVE_PATH),,$(CXXSRCS_FILES:.cpp=.o) $(CXXSRCS_FILES:.cc=.o))))
+ABSOLUTE_CXXFILES += $(filter %.cpp, $(CXXSRCS_RELATIVE_FILES))
+ABSOLUTE_CXXFILES += $(filter %.cc, $(CXXSRCS_RELATIVE_FILES))
 endif
-DEPENDS_OBJS := $(addprefix $(BUILD_PATH)/, $(filter %.d, $(subst $(RELATIVE_PATH),,$(CSRCS_FILES:.c=.d) $(ASRCS_FLIES:.S=.d))))
+
+# source files targets
 
 
-CTARGET = ${2}/$(subst $(RELATIVE_PATH),,$(patsubst %.c,%.o,$(abspath ${1})))
-ATARGET = ${2}/$(subst $(RELATIVE_PATH),,$(patsubst %.S,%.o,$(abspath ${1})))
+OBJS := $(foreach file,$(filter %.c,$(ABSOLUTE_CFILES)),$(BUILD_PATH)/$(notdir $(shell dirname $(file)))/$(notdir $(file:.c=.o)))
+OBJS += $(foreach file,$(filter %.S,$(ABSOLUTE_AFILES)),$(BUILD_PATH)/$(notdir $(shell dirname $(file)))/$(notdir $(file:.S=.o)))
+
 ifeq ($(CONFIG_ENABLE_CXX),y)
-CXXTARGET = ${2}/$(subst $(RELATIVE_PATH),,$(patsubst %.cpp,%.o,$(abspath ${1})))
+OBJS += $(foreach file,$(filter %.cpp,$(ABSOLUTE_CXXFILES)),$(BUILD_PATH)/$(notdir $(shell dirname $(file)))/$(notdir $(file:.cpp=.o)))
+OBJS += $(foreach file,$(filter %.cc,$(ABSOLUTE_CXXFILES)),$(BUILD_PATH)/$(notdir $(shell dirname $(file)))/$(notdir $(file:.cc=.o)))
+endif
+
+CTARGET = ${2}/$(notdir $(shell dirname $(1)))/$(notdir $(patsubst %.c,%.o,$(abspath ${1})))
+ATARGET = ${2}/$(notdir $(shell dirname $(1)))/$(notdir $(patsubst %.S,%.o,$(abspath ${1})))
+
+ifeq ($(CONFIG_ENABLE_CXX),y)
+CXXTARGET = ${2}/$(notdir $(shell dirname $(1)))/$(notdir $(patsubst %.cpp,%.o,$(abspath ${1})))
 endif
 
 define COMPILE_C
 $(call CTARGET, ${1}, $(BUILD_PATH)) : ${1}
-	$(Q) mkdir -p $(BUILD_PATH)/$(subst $(RELATIVE_PATH),,$(dir ${1}))
-	$(Q) $(CC) $(CFLAGS) $(INCLUDE_PATH) -c -o $(call CTARGET, ${1}, $(BUILD_PATH)) ${1}
+	@mkdir -p $(BUILD_PATH)/$(notdir $(shell dirname $(1)))
+	@$(CC) $(CFLAGS) $(INCLUDE_PATH) -c -o $(call CTARGET, ${1}, $(BUILD_PATH)) ${1}
 endef
 
 define COMPILE_AS
 $(call ATARGET, ${1}, $(BUILD_PATH)) : ${1}
-	$(Q) mkdir -p $(BUILD_PATH)/$(subst $(RELATIVE_PATH),,$(dir ${1}))
-	$(Q) $(CC) $(AFLAGS) $(INCLUDE_PATH) -c -o $(call ATARGET, ${1}, $(BUILD_PATH)) ${1}
+	@mkdir -p $(BUILD_PATH)/$(notdir $(shell dirname $(1)))
+	@$(CC) $(AFLAGS) $(INCLUDE_PATH) -c -o $(call ATARGET, ${1}, $(BUILD_PATH)) ${1}
 endef
 
 define COMPILE_CXX
 $(call CXXTARGET, ${1}, $(BUILD_PATH)) : ${1} 
-	@mkdir -p $(BUILD_PATH)/$(subst $(RELATIVE_PATH),,$(dir ${1}))
-	@echo "  CXX  ${1}"
+	@mkdir -p $(BUILD_PATH)/$(notdir $(shell dirname $(1)))
 	@$(CXX) $(CXXFLAGS) $(INCLUDE_PATH) -c -o $(call CXXTARGET, ${1}, $(BUILD_PATH)) ${1}
 endef
 
-$(foreach cfile, $(CFILES), $(eval $(call COMPILE_C, $(cfile))))
-$(foreach afile, $(AFILES), $(eval $(call COMPILE_AS, $(afile))))
+$(foreach cfile, $(ABSOLUTE_CFILES), $(eval $(call COMPILE_C, $(cfile))))
+$(foreach afile, $(ABSOLUTE_AFILES), $(eval $(call COMPILE_AS, $(afile))))
 ifeq ($(CONFIG_ENABLE_CXX),y)
-$(foreach cxxfile, $(CXXFILES), $(eval $(call COMPILE_CXX, $(cxxfile))))
+$(foreach cxxfile, $(ABSOLUTE_CXXFILES), $(eval $(call COMPILE_CXX, $(cxxfile))))
 endif
 
 $(LIBS): $(OBJS)
@@ -104,82 +94,97 @@ $(LIBS): $(OBJS)
 
 # precompiler
 
+
+DEPENDS_OBJS := $(foreach file,$(filter %.c,$(ABSOLUTE_CFILES)),$(BUILD_PATH)/$(notdir $(shell dirname $(file)))/$(notdir $(file:.c=.d)))
+DEPENDS_OBJS += $(foreach file,$(filter %.S,$(ABSOLUTE_AFILES)),$(BUILD_PATH)/$(notdir $(shell dirname $(file)))/$(notdir $(file:.S=.d)))
+
+ifeq ($(CONFIG_ENABLE_CXX),y)
+DEPENDS_OBJS += $(foreach file,$(filter %.cpp,$(ABSOLUTE_CXXFILES)),$(BUILD_PATH)/$(notdir $(shell dirname $(file)))/$(notdir $(file:.cpp=.d)))
+DEPENDS_OBJS += $(foreach file,$(filter %.cc,$(ABSOLUTE_CXXFILES)),$(BUILD_PATH)/$(notdir $(shell dirname $(file)))/$(notdir $(file:.cc=.d)))
+endif
+
 define CATFILE
 	@ if [ -z "$(strip $(2))" ]; then echo '' > $(1); else cat $(2) > $1; fi
 endef
 
+CDEPS = ${2}/$(notdir $(shell dirname $(1)))/$(notdir $(patsubst %.c,%.d,$(abspath ${1})))
+ADEPS = ${2}/$(notdir $(shell dirname $(1)))/$(notdir $(patsubst %.S,%.d,$(abspath ${1})))
 
-CDEPS = ${2}/$(subst $(RELATIVE_PATH),,$(patsubst %.c,%.d,$(abspath ${1})))
-ADEPS = ${2}/$(subst $(RELATIVE_PATH),,$(patsubst %.S,%.d,$(abspath ${1})))
+
 ifeq ($(CONFIG_ENABLE_CXX),y)
-CXXDEPS = ${2}/$(subst $(RELATIVE_PATH),,$(patsubst %.cpp,%.d,$(abspath ${1})))
+CXXDEPS =  ${2}/$(notdir $(shell dirname $(1)))/$(notdir $(patsubst %.cpp,%.d,$(abspath ${1})))
 endif
 
 define DEP_C
 $(call CDEPS, ${1}, $(BUILD_PATH)) : ${1} 
-	$(Q) mkdir -p $(BUILD_PATH)/$(subst $(RELATIVE_PATH),,$(dir ${1}))
-	$(Q) $(CC) $(CFLAGS) $(INCLUDE_PATH) -M -MG -MT $(call CTARGET, ${1}, $(BUILD_PATH)) -MF $(call CDEPS, ${1}, $(BUILD_PATH)) ${1}
+	@mkdir -p $(BUILD_PATH)/$(notdir $(shell dirname $(1)))
+	@$(CC) $(CFLAGS) $(INCLUDE_PATH) -M -MG -MT $(call CTARGET, ${1}, $(BUILD_PATH)) -MF $(call CDEPS, ${1}, $(BUILD_PATH)) ${1}
 endef
 
 
 define DEP_A
 $(call ADEPS, ${1}, $(BUILD_PATH)) : ${1} 
-	$(Q) mkdir -p $(BUILD_PATH)/$(subst $(RELATIVE_PATH),,$(dir ${1}))
-	$(Q) $(CC) $(CFLAGS) $(INCLUDE_PATH) -M -MG -MT $(call ATARGET, ${1}, $(BUILD_PATH)) -MF $(call ADEPS, ${1}, $(BUILD_PATH)) ${1}
+	@mkdir -p $(BUILD_PATH)/$(notdir $(shell dirname $(1)))
+	@$(CC) $(CFLAGS) $(INCLUDE_PATH) -M -MG -MT $(call ATARGET, ${1}, $(BUILD_PATH)) -MF $(call ADEPS, ${1}, $(BUILD_PATH)) ${1}
 endef
 
 define DEP_CXX
 $(call CXXDEPS, ${1}, $(BUILD_PATH)) : ${1} 
-	@mkdir -p $(BUILD_PATH)/$(subst $(RELATIVE_PATH),,$(dir ${1}))
+	@mkdir -p $(BUILD_PATH)/$(notdir $(shell dirname $(1)))
 	@$(CXX) $(CXXFLAGS) $(INCLUDE_PATH) -M -MG -MT $(call CXXTARGET, ${1}, $(BUILD_PATH)) -MF $(call CXXDEPS, ${1}, $(BUILD_PATH)) ${1}
 endef
 
-$(foreach cfile, $(CFILES), $(eval $(call DEP_C, $(cfile))))
-$(foreach afile, $(AFILES), $(eval $(call DEP_A, $(afile))))
+$(foreach cfile, $(ABSOLUTE_CFILES), $(eval $(call DEP_C, $(cfile))))
+$(foreach afile, $(ABSOLUTE_AFILES), $(eval $(call DEP_A, $(afile))))
 ifeq ($(CONFIG_ENABLE_CXX),y)
-$(foreach cxxfile, $(CXXFILES), $(eval $(call DEP_CXX, $(cxxfile))))
+$(foreach cxxfile, $(ABSOLUTE_CXXFILES), $(eval $(call DEP_CXX, $(cxxfile))))
 endif
 
 depend: $(DEPENDS_OBJS)
+	$(Q) mkdir -p $(BUILD_PATH)
 	$(call CATFILE, $(BUILD_PATH)/Make.dep, $^)
 
 
 # debug
 
-DEBUG_OBJS := $(addprefix $(BUILD_PATH)/, $(filter %.dis, $(subst $(RELATIVE_PATH),,$(abspath $(CSRCS_FILES:.c=.dis) $(ASRCS_FLIES:.S=.dis)))))
+
+DEBUG_OBJS := $(foreach file,$(ABSOLUTE_CFILES),$(BUILD_PATH)/$(notdir $(shell dirname $(file)))/$(notdir $(file:.c=.dis)))
+DEBUG_OBJS += $(foreach file,$(ABSOLUTE_AFILES),$(BUILD_PATH)/$(notdir $(shell dirname $(file)))/$(notdir $(file:.S=.dis)))
+
+
 ifeq ($(CONFIG_ENABLE_CXX),y)
-DEBUG_OBJS += $(addprefix $(BUILD_PATH)/, $(filter %.dis, $(abspath $(CXXSRCS_FILES:.cpp=.dis) $(CXXSRCS_FILES:.cc=.dis))))
+DEBUG_OBJS += $(foreach file,$(ABSOLUTE_CXXFILES),$(BUILD_PATH)/$(notdir $(shell dirname $(file)))/$(notdir $(file:.cpp=.dis)))
 endif
 
-CDIS = ${2}/$(subst $(RELATIVE_PATH),,$(patsubst %.c,%.dis,$(abspath ${1})))
-ADIS = ${2}/$(subst $(RELATIVE_PATH),,$(patsubst %.S,%.dis,$(abspath ${1})))
+CDIS = ${2}/$(notdir $(shell dirname $(1)))/$(patsubst %.c,%.dis,$(abspath ${1}))
+ADIS = ${2}/$(notdir $(shell dirname $(1)))/$(patsubst %.S,%.dis,$(abspath ${1}))
 ifeq ($(CONFIG_ENABLE_CXX),y)
-CXXDIS = ${2}/$(subst $(RELATIVE_PATH),,$(patsubst %.cpp,%.dis,$(abspath ${1})))
-CXXDIS += ${2}/$(subst $(RELATIVE_PATH),,$(patsubst %.cc,%.dis,$(abspath ${1})))
+CXXDIS = ${2}/$(notdir $(shell dirname $(1)))/$(patsubst %.cpp,%.dis,$(abspath ${1}))
+CXXDIS += ${2}/$(notdir $(shell dirname $(1)))/$(patsubst %.cc,%.dis,$(abspath ${1}))
 endif
 
 define DEBUG_C
 $(call CDIS, ${1}, $(BUILD_PATH)) : ${1} 
-	$(Q) mkdir -p $(BUILD_PATH)/$(subst $(RELATIVE_PATH),,$(dir ${1}))
+	$(Q) mkdir -p $(BUILD_PATH)
 	$(Q) $(CC) $(CFLAGS) $(INCLUDE_PATH) -E -P -o $(call CDIS, ${1}, $(BUILD_PATH)) ${1}
 endef
 
 define DEBUG_A
 $(call ADIS, ${1}, $(BUILD_PATH)) : ${1} 
-	$(Q) mkdir -p $(BUILD_PATH)/$(subst $(RELATIVE_PATH),,$(dir ${1}))
+	$(Q) mkdir -p $(BUILD_PATH)
 	$(Q) $(CC) $(AFLAGS) $(INCLUDE_PATH) -E -P -o $(call ADIS, ${1}, $(BUILD_PATH)) ${1}
 endef
 
 define DEBUG_CXX
 $(call CXXDIS, ${1}, $(BUILD_PATH)) : ${1} 
-	@mkdir -p $(BUILD_PATH)/$(dir ${1})
+	@mkdir -p $(BUILD_PATH)/$(notdir $(shell dirname $(1)))
 	@$(CXX) $(CXXFLAGS) $(INCLUDE_PATH) -E -P -o $(call CXXDIS, ${1}, $(BUILD_PATH)) ${1}
 endef
 
-$(foreach cfile, $(CFILES), $(eval $(call DEBUG_C, $(cfile))))
-$(foreach afile, $(AFILES), $(eval $(call DEBUG_A, $(afile))))
+$(foreach cfile, $(ABSOLUTE_CFILES), $(eval $(call DEBUG_C, $(cfile))))
+$(foreach afile, $(ABSOLUTE_AFILES), $(eval $(call DEBUG_A, $(afile))))
 ifeq ($(CONFIG_ENABLE_CXX),y)
-$(foreach cxxfile, $(CXXFILES), $(eval $(call DEBUG_CXX, $(cxxfile))))
+$(foreach cxxfile, $(ABSOLUTE_CXXFILES), $(eval $(call DEBUG_CXX, $(cxxfile))))
 endif
 
 debug:  $(DEBUG_OBJS)
@@ -187,21 +192,33 @@ debug:  $(DEBUG_OBJS)
 
 compiler_info:
 	-@echo The dependent path during compilation :
-	-$(foreach include, $(INCLUDE_PATH), @echo $(include) "\r\n")
-	-@echo The C files path during compilation :
-	-$(foreach cfiles, $(CSRCS_FILES), @echo $(cfiles) "\r\n")
+	-$(foreach include, $(INCLUDE_PATH), @echo $(include) "\n")
+	-@echo The relative C files path during compilation :
+	-$(foreach cfiles, $(CSRCS_RELATIVE_FILES), @echo $(cfiles) "\n")
+	-@echo The absolute C files path during compilation :
+	-$(foreach cfiles, $(ABSOLUTE_CFILES), @echo $(cfiles) "\n")
+	-@echo The absolute asm files path during compilation :
+	-$(foreach cfiles, $(ABSOLUTE_AFILES), @echo $(cfiles) "\n")
+
+	-@echo OBJS:
+	-$(foreach cfiles, $(OBJS), @echo $(cfiles) "\n")
+	
 	-@echo The CXX files path during compilation :
-	-$(foreach cxx_files, $(CXXFILES), @echo $(cxx_files) "\r\n")
+	-$(foreach cxx_files, $(ABSOLUTE_CXXFILES), @echo $(cxx_files) "\n")
 	-@echo CXXSRCS_FLIES: $(CXXSRCS_FLIES) 
-	-@echo CFILES : $(CFLAGS)
+	-@echo CFLAGS : $(CFLAGS)
 	-@echo AFLAGS : $(AFLAGS)
 	-@echo CXXFLAGS : $(CXXFLAGS)
 	-@echo LDFLAGS : $(LDFLAGS)
 	-@echo BUILD_PATH : $(BUILD_PATH)
+	-@echo OBJS_WITH_DIRS : $(OBJS_WITH_DIRS)
+	-@echo ABSOLUTE_CXXFILES :$(ABSOLUTE_CXXFILES)
+# -@echo DEPENDS_OBJS: $(DEPENDS_OBJS)
+
 
 
 	
--include: $($(BUILD_PATH)/Make.dep)
+-include $(BUILD_PATH)/Make.dep
 
 
 .PHONY: all depend debug

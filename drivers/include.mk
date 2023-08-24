@@ -3,9 +3,9 @@ DRV_CUR_DIR := $(SDK_DIR)/drivers
 
 ##########################drivers####################################
 # gic
-ifdef CONFIG_ENABLE_GICV3
-	BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/gic/fgic
-endif
+# ifdef CONFIG_ENABLE_GICV3
+BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/gic/fgic
+# endif
 
 # timer
 ifdef CONFIG_ENABLE_TIMER_TACHO
@@ -66,8 +66,18 @@ endif
 
 # pcie
 ifdef CONFIG_ENABLE_F_PCIE
-	BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/pcie/fpcie
+	BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/pcie/fpcie_n
 endif
+
+ifdef CONFIG_ENABLE_FPCIE_ECAM
+	BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/pcie/fpcie_ecam
+endif
+
+
+ifdef CONFIG_ENABLE_FPCIEC
+	BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/pcie/fpciec
+endif
+
 
 # i2c
 ifdef CONFIG_USE_FI2C
@@ -104,6 +114,15 @@ ifdef CONFIG_ENABLE_FNAND
 	BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/nand/fnand/manufacturer
 endif
 
+#iopad
+ifdef CONFIG_ENABLE_IOPAD 
+	BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/iomux/fiopad
+endif
+
+#ioctrl
+ifdef CONFIG_ENABLE_IOCTRL
+	BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/iomux/fioctrl
+endif
 
 #rtc
 ifdef CONFIG_ENABLE_FRTC

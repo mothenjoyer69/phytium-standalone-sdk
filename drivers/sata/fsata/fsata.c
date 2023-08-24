@@ -22,6 +22,7 @@
  * 1.0   wangxiaodong  2022/2/10    first release
  * 1.1   wangxiaodong  2022/9/9     improve functions
  * 1.2   wangxiaodong  2022/10/21   improve functions
+ * 1.3   zhangyan      2023/8/14    improve functions
  */
 
 #include <string.h>
@@ -61,6 +62,7 @@
 #define WAIT_MS_DATAIO  20000
 #define WAIT_MS_LINKUP  200
 
+#define SATA_ALIGNED_BYTE 4
 
 static FError FSataAhciDataIO(FSataCtrl *instance_p, u8 port, u8 *fis,
                               int fis_len, u8 *buf, int buf_len, boolean is_ncq, boolean is_write);
@@ -701,12 +703,16 @@ static int FSataAhciFillCmdTablePrdt(FSataCtrl *instance_p, u8 port,
 {
     FASSERT(instance_p != NULL);
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    if (!IS_ALIGNED((unsigned long)buf, SATA_ALIGNED_BYTE)) 
+    {
+        FSATA_ERROR("Sata do not suopport unaligned address access.");
+        return -1;
+    }
 
     FSataAhciPorts *port_info = &(instance_p->port[port]);
     FSataAhciCommandTablePrdt *command_table_prdt = port_info->cmd_tbl_prdt;
     int item_count;
     int i;
-
     item_count = ((buf_len - 1) / MAX_DATA_BYTE_COUNT) + 1;
     if (item_count > FSATA_AHCI_PRTD_ITEM_NUM)
     {

@@ -241,7 +241,6 @@ FError FDdmaAllocateChan(FDdma *const instance, FDdmaChan *const dma_chan, const
     FDDMA_INFO("dev addr: 0x%x", FDdmaReadReg(base_addr, FDDMA_CHAN_DEV_ADDR_OFFSET(chan_idx)));
     FDDMA_INFO("transfer len: %d", FDdmaReadReg(base_addr, FDDMA_CHAN_TS_OFFSET(chan_idx)));
 
-    FDdmaSetChanTimeout(base_addr, chan_idx, 0xffff);
     FDdmaEnableChanIrq(base_addr, chan_idx);
 
     if (FDDMA_SUCCESS == ret)

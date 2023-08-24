@@ -130,7 +130,7 @@ ldr x2,.LsbssEnd
 #ifdef CONFIG_USE_AMP    
     bl SpinInit               /* init spin lock init */
 #endif
-
+    bl FEarlyUartProbe        /* init early uart */
 	bl InterruptEarlyInit
     bl FPsciInit
 #ifdef CONFIG_ENABLE_CXX

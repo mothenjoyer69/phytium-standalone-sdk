@@ -98,27 +98,50 @@ tftp> q
 ![输入图片说明](../../fig/config_tftp32.png)
 
 ### 1.2.1 编译获取.elf与.bin文件
-以WSL为例:
+以WSL Windows11 为例:
 - 进入SDK所在目录，右键打开Windows终端，输入以下指令
   ```
   wsl
   ```
+- 其他Windows版本使用Windows PowerShell输入wsl命令，进入SDK根目录也可
+
   ![输入图片说明](../../fig/wsl_teiminal.png)
 - 进入`baremetal`文件夹，选取一个希望执行的用例。以`uart测试`为例，在wsl下输入如下指令，进入测试用例所在文件夹
   ```
-  cd baremetal/example/peripheral/serial/fpl011_test
+  cd example/peripherals/serial
   ```
-- 根据需求，配置在不同芯片下32位或64位的编译模式，这里以`飞腾新四核芯片`的32位为例，输入以下指令
+
+- 已经提供好具体的编译指令，以下进行介绍：
+    1. make 将目录下的工程进行编译
+    2. make clean  将目录下的工程进行清理（更改配置项目后，因为使用增量编译，所以需要先使用此指令，再调用 make all 或者 make image）
+    3. make image  将目录下的工程进行编译，并将生成的elf 复制到目标地址
+    4. make list_kconfig 当前工程支持哪些配置文件
+    5. make load_kconfig LOAD_CONFIG_NAME=<kconfig configuration files>  将预设配置加载至工程中
+    6. make menuconfig   配置目录下的参数变量
+    7. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
+
+- 根据需求，配置在不同芯片下32位或64位的编译模式，这里以`飞腾腾珑E2000D`的32位为例，输入以下指令
   ```
-  make load_ft2004_aarch32 
+  make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch32_demo_serial
   ```
 - 编译测试用例，输入以下指令
   ```
-   make clean boot
+  make image
   ```
 - 出现如下信息，表示编译成功，编译结果.elf与.bin文件已经保存至tftboot文件夹内
 ![输入图片说明](../../fig/wsl_make_success.png)
-![输入图片说明](../../fig/bin_show.png)
+
+- 在一些例程中，可能需要编译出 .bin 以及一些调试文件,我们需要打开两个编译开关
+ ```
+ make menuconfig
+ ```
+![build_bin](../../fig/build_bin.png)
+![build_asm](../../fig/build_asm.png)
+
+- 保存选项退出，后再编译
+![bin_show](../../fig/bin_show.png)
+
+- 可以看到生成了汇编文件以及.bin文件，但是如果需要添加 `/mnt/d/tftboot/`,您可以在工程目录下的 `makeflie` 文件下的 image: 操作中，追加一条 `cp ./$(IMAGE_OUT_NAME).bin $(USR_BOOT_DIR)/baremetal.bin` 命令，或者手动复制。
 
 ### 1.2.2 配置开发板ip，连通host下载启动镜像
 - 连通开发板串口，打开windows的设备管理器，在端口栏确认串口是否成果接入
@@ -132,13 +155,21 @@ tftp> q
   setenv serverip 192.168.4.50 
   setenv gatewayip 192.168.4.1 
   ```
+
+#### .elf与.bin文件二选一
+
+- 1.对于`ELF`文件，启动地址会自动获取，需要加载到`DRAM`中一段可用的地址，这里选择`0x90100000`
 - 随后烧录`tftboot`文件夹下的文件到开发板，输入以下指令
+
   ```
   tftpboot 0x90100000 baremetal.elf
   bootelf -p 0x90100000
   ```
 
-  > 镜像启动的地址为`0x80100000`, 对于`BIN`文件，需要直接加载到`0x80100000`，对于`ELF`文件，启动地址会自动获取，需要加载到`DRAM`中一段可用的地址，这里选择`0x90100000`
+- 2.对于`BIN`文件,镜像启动的地址为`0x80100000`，需要直接加载到`0x80100000`，u-boot支持xmodem和ymodem，使用支持的串口终端调用`loadx 0x80100000`或者`loady 0x80100000`手动选择生成的`BIN`文件，待传输完成后，使用命令：
+  ```
+  go 0x80100000
+  ```
 
 - 见到如下结果，表示成功进入测试环境，可以自行浏览每个测试用例文件夹下对应的`README.md`文件，根据其中的提示，进行用例调试
 ![输入图片说明](../../fig/letter_shell.png)
@@ -172,7 +203,7 @@ tftp> q
 > 在`template_mingw64`工程中，通过定义`USR_BOOT_DIR`可以将编译的镜像自动拷贝带tftp目录下 -->
 
 
-### 1.2.3 设置板载FLASH自动启动，避免人工干预
+### 1.2.3 如果设置板载FLASH自动启动，无需人工干预
 
 - 此项设置是把bin镜像保存到和UBOOT相同的NOR FLASH芯片里。此芯片一般8MB。目前uboot里的flash读写命令，最大支持16MB
 - uboot固件一般4MB左右。以下命令例子，把前6MB给uboot，从6MB到7MB的空间给bin镜像使用，操作命令如下，

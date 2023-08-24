@@ -15,6 +15,9 @@
 - 设置 `USER_CSRC`变量，该变量应包含开发者需要添加并且参与编译的C语言源代码的名称，应使用相对于 `PROJECT_DIR`的相对路径名。
 - 设置 `USER_CXXSRC`变量，该变量应包含开发者需要添加并且参与编译的C++语言源代码的名称，应使用相对于 `PROJECT_DIR`的相对路径名。
 - 设置 `USER_ASRC`变量，该变量应包含开发者需要添加并且参与编译的汇编语言源代码的名称，应使用相对于 `PROJECT_DIR`的相对路径名。
+- 设置 `EXTEND_CSRC`变量，该变量应包含开发者需要添加并且参与编译的C语言源代码的名称，该变量为外部扩展的源代码，请使用绝对地址。
+- 设置 `EXTEND_CXXSRC`变量，该变量应包含开发者需要添加并且参与编译的C++语言源代码的名称，该变量为外部扩展的源代码，请使用绝对地址。
+- 设置 `EXTEND_ASRC`变量，该变量应包含开发者需要添加并且参与编译的汇编语言源代码的名称，该变量为外部扩展的源代码，请使用绝对地址。
 - 设置 `USER_INCLUDE`变量，该变量应包含开发者需要引用的自定义头文件的绝对路径。
 - 引用 `include $(SDK_DIR)/tools/build/makeall.mk`。
 
@@ -63,14 +66,13 @@ source "$(SDK_DIR)/standalone.kconfig"
 
 运行 `make menuconfig`命令，按照下列步骤进行配置：
 
-- 在 `Arch Configuration`中选择目标架构，例如 `armv8`。
-- 在 `Arm architecture configuration`中选择对应的执行状态。
+- 在 `Arch Configuration`中选择目标架构，例如 `armv8`,在 `Arm architecture configuration`中选择对应的执行状态，可选aarch64或者32。
 - 在 `Soc configuration`中选择对应soc，并选择调试uart。
+- 在 `Board configuration`中配置对应的开发板信息，如使用firefly对应开发板(使用fio_mux.h头文件需要选中)，也可设置board和project的命名，这两个命名将会影响kconfig备份以及镜像输出的命名。
 - 在 `Sdk common configuration`中选择 `Debug log level`，确定调试打印的等级。
 - 在 `Drivers configuration`中选择需要参与编译的外设。
 - 在 `Third-party configuration`中选择第三方仓库的配置。
-- 在 `User configuration`设置board和project的命名，这两个命名将会影响kconfig备份以及镜像输出的命名。
-- 在 `Build setup`中的 `Linker Options`中选择”Use sdk default linker script“，并根据实际情况配置。
+- 在 `Build setup`中的 `Linker Options`中选择”Use sdk default linker script“，否则无法链接成功，特殊需求请根据实际情况配置。
 
 ![1686017538445](image/how_to_use/1686017538445.png)
 

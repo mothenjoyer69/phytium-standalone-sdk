@@ -15,8 +15,8 @@
 #include "finterrupt.h"
 #include "ff.h"
 #include "diskio.h"		/* FatFs lower layer API */
-#include "fpcie.h"
-#include "fpcie_common.h"
+#include "fpcie_ecam.h"
+#include "fpcie_ecam_common.h"
 #include "fsata.h"
 #include "fsata_hw.h"
 
@@ -43,7 +43,7 @@ static boolean sata_ok = FALSE;
 static s32 host_num = 0;	/* sata host */
 static u32 port_num = 0;   /* sata link port */
 
-static FPcie pcie_obj = {0};
+static FPcieEcam pcie_obj = {0};
 
 typedef struct
 {
@@ -81,44 +81,38 @@ static void FSataPcieIrqHandler(void *param)
     FSataIrqHandler(0, param);
 }
 
-static void PCieIntxInit(FPcie* instance_p)
+static void PCieIntxInit(FPcieEcam* instance_p)
 {
-	InterruptSetPriority(FPCI_INTA_IRQ_NUM, 0);	
+	InterruptSetPriority(FPCIE_ECAM_INTA_IRQ_NUM, 0);	
     
-    InterruptInstall(FPCI_INTA_IRQ_NUM, (IrqHandler)FPcieIntxIrqHandler, instance_p, "pcieInta");
-    InterruptUmask(FPCI_INTA_IRQ_NUM);			
-    InterruptSetPriority(FPCI_INTB_IRQ_NUM, 0);
-    InterruptInstall(FPCI_INTB_IRQ_NUM, (IrqHandler)FPcieIntxIrqHandler, instance_p, "pcieIntB");
-    InterruptUmask(FPCI_INTB_IRQ_NUM);
-    InterruptSetPriority(FPCI_INTC_IRQ_NUM, 0);
-    InterruptInstall(FPCI_INTC_IRQ_NUM, (IrqHandler)FPcieIntxIrqHandler, instance_p, "pcieIntC");
-    InterruptUmask(FPCI_INTC_IRQ_NUM);
-    InterruptSetPriority(FPCI_INTD_IRQ_NUM, 0);
-    InterruptInstall(FPCI_INTD_IRQ_NUM, (IrqHandler)FPcieIntxIrqHandler, instance_p, "pcieIntD");
-    InterruptUmask(FPCI_INTD_IRQ_NUM);
+    InterruptInstall(FPCIE_ECAM_INTA_IRQ_NUM, (IrqHandler)FPcieEcamIntxIrqHandler, instance_p, "pcieInta");
+    InterruptUmask(FPCIE_ECAM_INTA_IRQ_NUM);			
+
 }
 
 static void FPcieInit()
 {	
 	/* 第一步初始化pcie_obj这个实例，初始化mem，io资源成员 */
-    FPcieCfgInitialize(&pcie_obj, FPcieLookupConfig(FPCIE0_ID));
+    FPcieEcamCfgInitialize(&pcie_obj, FPcieEcamLookupConfig(FPCIE_ECAM_INSTANCE0),NULL);
     FSATA_DEBUG("\n");
 	FSATA_DEBUG("	PCI:\n");
 	FSATA_DEBUG("	B:D:F			VID:PID			parent_BDF			class_code\n");
-    FPcieScanBus(&pcie_obj, 0, 0xffffffff);
-	PCieIntxInit(&pcie_obj);
+    FPcieEcamEnumerateBus(&pcie_obj,0) ;
+    PCieIntxInit(&pcie_obj);    /*注册pcie intx中断处理函数*/
 }
 
-static uintptr_t SataPcieIrqInstall(FSataCtrl* ahci_ctl, u32 bdf)
+static uintptr_t SataPcieIrqInstall(FSataCtrl* ahci_ctl, u8 bus, u8 device, u8 function)
 {
 	int ret = FT_SUCCESS;
 	
 	FPcieIntxFun intx_fun;
     intx_fun.IntxCallBack = FSataPcieIrqHandler;
 	intx_fun.args = ahci_ctl;
-	intx_fun.bdf = bdf;
-
-    ret = FPcieIntxRegiterIrqHandler(&pcie_obj, bdf, &intx_fun);
+	intx_fun.bus = bus;
+	intx_fun.device = device;
+	intx_fun.function = function;
+	
+    ret = FPcieEcamIntxRegister(&pcie_obj, bus,device,function, &intx_fun);
     if(ret != FT_SUCCESS)
     {
         return ret;
@@ -140,12 +134,16 @@ static int FSataInit(void)
 	u16 vid, did;
     u32 port_mem_count = 0;
 	u8 link_success = 0;
+	u8 bus;
+	u8 device;
+	u8 function;
+	u32 config_data ;
 
     const FSataConfig *config_p = NULL;
     FSataCtrl *instance_p;
     FError status = FSATA_SUCCESS;
 
-	FPcie *pcie = &pcie_obj;
+	FPcieEcam *pcie = &pcie_obj;
 
 	if (sata_ok == TRUE)
     {
@@ -167,32 +165,34 @@ static int FSataInit(void)
 	}
 
 	/* find host from pcie instance */
-	for(host = 0; host < pcie->scaned_bdf_count; host++)
+	for(host = 0; host < pcie->scans_bdf_count; host++)
 	{
-		bdf = pcie->scaned_bdf_array[host];
-		FPcieEcamReadConfig32bit(pcie->config.ecam, bdf, FPCI_CLASS_REVISION, &class) ;
-        class = (class) >> 8 ;
+		bus		= pcie->scans_bdf[host].bus		 ;
+		device	= pcie->scans_bdf[host].device	 ;
+		function= pcie->scans_bdf[host].function ;
+
+		FPcieEcamReadConfigSpace(pcie,bus,device,function,FPCIE_CCR_REV_CLASSID_REGS,&config_data) ;
+		class =  config_data >> 8;
 
 		if(class == class_code)
 		{
-			FPcieEcamReadConfig16bit(pcie->config.ecam, bdf, FPCIE_VENDOR_REG, &vid) ;
-			FPcieEcamReadConfig16bit(pcie->config.ecam, bdf, FPCIE_DEVICE_ID_REG, &did);
 
-			FSATA_DEBUG("AHCI-PCI HOST found !!!, b.d.f = %x.%x.%x\n", FPCIE_BUS(bdf), FPCIE_DEV(bdf), FPCIE_FUNC(bdf));
+			FPcieEcamReadConfigSpace(pcie,bus,device,function,FPCIE_CCR_ID_REG,&config_data) ;
+			vid = FPCIE_CCR_VENDOR_ID_MASK(config_data);
+			did = FPCIE_CCR_DEVICE_ID_MASK(config_data);
+
+			FSATA_DEBUG("AHCI-PCI HOST found !!!, b.d.f = %x.%x.%x\n", bus, device, function);
 			
-			FPcieEcamReadConfig32bit(pcie->config.ecam, bdf, FPCIE_BASE_ADDRESS_5, (u32*)&bar_addr);
+			FPcieEcamReadConfigSpace(pcie,bus,device,function,FPCIE_CCR_BAR_ADDR5_REGS,(u32 *)&bar_addr) ;
 			FSATA_DEBUG("FSataPcieIntrInstall BarAddress %p.", bar_addr);
-
+	
 			if (0x0 == bar_addr)
             {
                 FSATA_ERROR("Bar address: 0x%lx.", bar_addr);
                 return -1;
             }
-			FPcieEcamReadConfig16bit(pcie->config.ecam, bdf, FPCIE_COMMAND_REG, &pci_command);			
-			pci_command |= FPCIE_COMMAND_MASTER;
-			FPcieEcamWriteConfig16bit(pcie->config.ecam, bdf, FPCIE_COMMAND_REG, pci_command);
 
-			SataPcieIrqInstall(&sata_device[sata_host_count] ,bdf);
+			SataPcieIrqInstall(&sata_device[sata_host_count] ,bus,device,function);
 			sata_device[sata_host_count].config.base_addr = bar_addr;
 			FSATA_DEBUG("sata_device[%d].config.base_addr = 0x%x.\n", sata_host_count, sata_device[sata_host_count].config.base_addr);
 			sata_host_count++;
@@ -215,7 +215,7 @@ static int FSataInit(void)
 	        FSATA_ERROR("FSataAhciInit sata failed, ret: 0x%x.", status);
 			continue;
 	    }
-
+		instance_p->config.instance_id = host;
 		for (port = 0; port < instance_p->n_ports; port++)
 		{
 			u32 port_map = instance_p->port_map;
@@ -414,7 +414,6 @@ void ff_diskio_register_sata_pcie(BYTE pdrv)
 {
     ff_sata_pcie_disk *disk = &sata_pcie_disk;    
 
-    disk->id = FSATA0_ID;
     disk->init_ok = FALSE;
     disk->pdrv = pdrv; /* assign volume for sata pcie disk */
     ff_diskio_register(pdrv, &sata_pcie_disk_drv);

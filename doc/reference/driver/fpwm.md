@@ -38,7 +38,7 @@ perioad对应寄存器FPWM_PERIOD_OFFSET，div对应FPWM_TIM_CTRL_OFFSET寄存�
 
 ## 4 应用示例
 
-### [pwm波形输出](../../../baremetal/example/peripheral/pwm)
+### [pwm波形输出](../../../example/peripherals/pwm/)
 
 ## 5. API参考
 

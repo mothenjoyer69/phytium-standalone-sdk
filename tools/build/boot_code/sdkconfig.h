@@ -33,32 +33,48 @@
 /* CONFIG_GCC_CODE_MODEL_LARGE is not set */
 /* end of Compiler configuration */
 #define CONFIG_USE_CACHE
+#define CONFIG_USE_L3CACHE
 #define CONFIG_USE_MMU
 /* CONFIG_BOOT_WITH_FLUSH_CACHE is not set */
 /* CONFIG_MMU_DEBUG_PRINTS is not set */
+#define CONFIG_FPEN
 /* end of Arm architecture configuration */
 /* end of Arch configuration */
 
 /* Soc configuration */
 
-#define CONFIG_TARGET_E2000Q
+/* CONFIG_TARGET_PHYTIUMPI is not set */
+/* CONFIG_TARGET_E2000Q is not set */
 /* CONFIG_TARGET_E2000D is not set */
 /* CONFIG_TARGET_E2000S is not set */
-/* CONFIG_TARGET_FT2004 is not set */
+#define CONFIG_TARGET_FT2004
 /* CONFIG_TARGET_D2000 is not set */
-#define CONFIG_SOC_NAME "e2000"
-#define CONFIG_TARGET_TYPE_NAME "q"
+#define CONFIG_SOC_NAME "ft2004"
 #define CONFIG_SOC_CORE_NUM 4
 #define CONFIG_F32BIT_MEMORY_ADDRESS 0x80000000
 #define CONFIG_F32BIT_MEMORY_LENGTH 0x80000000
 #define CONFIG_F64BIT_MEMORY_ADDRESS 0x2000000000
 #define CONFIG_F64BIT_MEMORY_LENGTH 0x800000000
-#define CONFIG_TARGET_E2000
 /* CONFIG_USE_SPINLOCK is not set */
 #define CONFIG_DEFAULT_DEBUG_PRINT_UART1
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART0 is not set */
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART2 is not set */
 /* end of Soc configuration */
+
+/* Board Configuration */
+
+#define CONFIG_BOARD_NAME "DSK"
+#define CONFIG_FT2004_DSK_BOARD
+
+/* IO mux configuration when board start up */
+
+/* CONFIG_CUS_DEMO_BOARD is not set */
+
+/* Build project name */
+
+#define CONFIG_TARGET_NAME "boot"
+/* end of Build project name */
+/* end of Board Configuration */
 
 /* Sdk common configuration */
 
@@ -84,6 +100,9 @@
 
 /* Drivers configuration */
 
+#define CONFIG_USE_IOMUX
+#define CONFIG_ENABLE_IOCTRL
+/* CONFIG_ENABLE_IOPAD is not set */
 /* CONFIG_USE_SPI is not set */
 /* CONFIG_USE_QSPI is not set */
 #define CONFIG_USE_GIC
@@ -140,22 +159,10 @@
 /* CONFIG_USE_FREEMODBUS is not set */
 /* end of Third-party configuration */
 
-/* User configuration */
-
-/* Board Configuration */
-
-#define CONFIG_BOARD_NAME "test"
-/* end of Board Configuration */
-
-/* Project Configuration */
-
-#define CONFIG_TARGET_NAME "psci"
-/* end of Project Configuration */
-/* end of User configuration */
-
 /* Build setup */
 
 #define CONFIG_CHECK_DEPS
+#define CONFIG_OUTPUT_BINARY
 
 /* Optimization options */
 
@@ -177,6 +184,7 @@
 /* CONFIG_STRICT_PROTOTYPES is not set */
 #define CONFIG_DEBUG_SYMBOLS
 /* CONFIG_FRAME_POINTER is not set */
+/* CONFIG_OUTPUT_ASM_DIS is not set */
 /* CONFIG_ENABLE_WSHADOW is not set */
 /* CONFIG_ENABLE_WUNDEF is not set */
 #define CONFIG_DOWNGRADE_DIAG_WARNING

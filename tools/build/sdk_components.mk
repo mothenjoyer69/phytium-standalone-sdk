@@ -52,11 +52,11 @@ BAREMETAL_LIBS+= $(BUILD_OUT_PATH)/libcommon.a
 # soc parameters
 $(BUILD_OUT_PATH)/libsoc.a: libsoc.a
 libsoc.a: 
-	$(call invoke_make_in_directory,board,makefile,all,)
+	$(call invoke_make_in_directory,soc,makefile,all,)
 libsoc_debug:
-	$(call invoke_make_in_directory,board,makefile,debug,)
+	$(call invoke_make_in_directory,soc,makefile,debug,)
 libsoc_info:
-	$(call invoke_make_in_directory,board,makefile,compiler_info,)
+	$(call invoke_make_in_directory,soc,makefile,compiler_info,)
 BAREMETAL_LIBS+= $(BUILD_OUT_PATH)/libsoc.a
 
 # libc code
@@ -69,6 +69,10 @@ lib_syscall_info:
 	$(call invoke_make_in_directory,lib/libc,makefile,compiler_info,)
 BAREMETAL_LIBS+= $(BUILD_OUT_PATH)/lib_syscall.a
 
+# archived static
+include $(SDK_DIR)/tools/build/archived_libs.mk
+
+ifdef CONFIG_USE_BAREMETAL
 # thirdparty
 include $(SDK_DIR)/third-party/thirdparty.mk
-
+endif

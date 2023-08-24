@@ -1,4 +1,4 @@
-ifdef CONFIG_USE_FTIMER_TACHO
+ifdef CONFIG_ENABLE_TIMER_TACHO
 DRIVERS_CSRCS += \
     ftacho.c\
     ftimer.c\

@@ -27,7 +27,7 @@
 
 .globl _boot
 .globl _vector_table
-
+.weak _vector_table
 .globl FiqInterruptHandler
 .globl IrqInterruptHandler
 .globl SwInterruptHandler

@@ -311,7 +311,7 @@ FUNC_DEFINE(FGicGetICC_APR1)
 
 /**
  * @name: 
- * @msg: void FGicSetICC_EOIR0(u32 intnum) -- /* A PE writes to this register to inform the CPU interface that it has completed the processing of the specified Group 0 interrupt
+ * @msg: void FGicSetICC_EOIR0(u32 intnum) --  A PE writes to this register to inform the CPU interface that it has completed the processing of the specified Group 0 interrupt
  * @return {*}
  */
 FUNC_DEFINE(FGicSetICC_EOIR0)
@@ -321,7 +321,7 @@ FUNC_DEFINE(FGicSetICC_EOIR0)
 
 /**
  * @name: 
- * @msg: void FGicSetICC_EOIR1(u32 intnum) -- /* A PE writes to this register to inform the CPU interface that it has completed the processing of the specified Group 1 interrupt
+ * @msg: void FGicSetICC_EOIR1(u32 intnum) --  A PE writes to this register to inform the CPU interface that it has completed the processing of the specified Group 1 interrupt
  * @return {*}
  */
 FUNC_DEFINE(FGicSetICC_EOIR1)

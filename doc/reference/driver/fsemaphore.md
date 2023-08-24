@@ -28,7 +28,7 @@ fsemaphore
 
 ## 4. 应用示例
 
-### [Semaphore加锁解锁测试](../../../baremetal/example/peripheral/ipc/fsemaphore_test)
+### [Semaphore加锁解锁测试](../../../example/peripherals/ipc/semaphore)
 
 ## 5. API参考
 

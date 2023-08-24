@@ -192,7 +192,7 @@ BOOL xMBPortTimersInit(USHORT usTim1Timerout50us)
 
 	GenericTimerStart(GENERIC_TIMER_ID0);
 
-    GenericTimerInterruptDisable(GENERIC_TIMER_NS_IRQ_NUM);
+    GenericTimerInterruptDisable(GENERIC_TIMER_ID0);
 
     return TRUE;
     
@@ -240,7 +240,7 @@ vMBPortTimersDisable()
     FTIMER_INTR_S_CLEAR(&timer, intr_status);
     FTimerStop(&timer);
 #endif
-    GenericTimerInterruptDisable(GENERIC_TIMER_NS_IRQ_NUM);
+    GenericTimerInterruptDisable(GENERIC_TIMER_ID0);
 }
 
 /* Create an ISR which is called whenever the timer has expired. This function

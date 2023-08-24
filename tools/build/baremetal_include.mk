@@ -18,11 +18,16 @@ include $(SDK_DIR)/arch/include.mk
 include $(SDK_DIR)/drivers/include.mk
 
 # soc
+include $(SDK_DIR)/soc/include.mk
+
+#board
 include $(SDK_DIR)/board/include.mk
 
 # config
 BUILD_INC_PATH_DIR += $(PROJECT_DIR)
 
+ifdef CONFIG_USE_BAREMETAL
 # third party
 include $(SDK_DIR)/third-party/include.mk
 
+endif

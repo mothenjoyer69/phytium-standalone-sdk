@@ -254,7 +254,7 @@ extern "C"
 #define FXMAC_IXR_RXUSED_MASK BIT(2)      /* Rx buffer used bit read */
 #define FXMAC_IXR_RXCOMPL_MASK BIT(1)     /* Frame received ok */
 #define FXMAC_IXR_MGMNT_MASK BIT(0)       /* PHY management complete */
-#define FXMAC_IXR_ALL_MASK GENMASK(14, 0) /* Everything! */
+#define FXMAC_IXR_ALL_MASK GENMASK(31, 0) /* Everything! */
 
 #define FXMAC_IXR_TX_ERR_MASK ((u32)FXMAC_IXR_TXEXH_MASK | \
                                (u32)FXMAC_IXR_RETRY_MASK | \
@@ -353,6 +353,7 @@ extern "C"
  * @{
  */
 #define FXMAC_RXBUF_BCAST_MASK BIT(31)            /* Broadcast frame */
+#define FXMAC_RXBUF_HASH_MASK GENMASK(30, 29)
 #define FXMAC_RXBUF_MULTIHASH_MASK BIT(30)        /* Multicast hashed frame */
 #define FXMAC_RXBUF_UNIHASH_MASK BIT(29)          /* Unicast hashed frame */
 #define FXMAC_RXBUF_EXH_MASK BIT(27)              /* buffer exhausted */

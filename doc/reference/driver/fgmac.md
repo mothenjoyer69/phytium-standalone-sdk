@@ -48,17 +48,13 @@ FGMAC 驱动程序的源文件包括，
 
 ## 4 应用示例
 
-### [fgmac_link](../../../baremetal/example/fgmac_link/README.md)
+### [fgmac_link](../../../example/network/lwip_startup/README.md)
 
 启动GMAC，接收网络数据并打印
 
-### [fgmac_lwip_echo](../../../baremetal/example/fgmac_lwip_echo/README.md)
+### [fgmac_lwip_echo](../../../example/network/lwip_startup/)
 
 启动LWIP网络协议栈，通过FGMAC驱动，支持开发板和网络主机的ping通
-
-### [fgmac_lwip_tftp](../../../baremetal/example/fgmac_lwip_tftp/README.md)
-
-启动LWIP网络协议栈，通过FGMAC驱动，支持开发板通过tftp服务获取文件
 
 ## 5. API参考
 

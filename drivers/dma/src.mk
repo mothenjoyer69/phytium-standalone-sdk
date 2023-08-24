@@ -1,4 +1,4 @@
-ifdef CONFIG_USE_FDDMA
+ifdef CONFIG_ENABLE_FDDMA
 DRIVERS_CSRCS += \
     fddma.c\
     fddma_g.c\
@@ -8,7 +8,7 @@ DRIVERS_CSRCS += \
     fddma_sinit.c
 endif
 
-ifdef CONFIG_USE_FGDMA
+ifdef CONFIG_ENABLE_FGDMA
 DRIVERS_CSRCS += \
     fgdma.c\
     fgdma_g.c\

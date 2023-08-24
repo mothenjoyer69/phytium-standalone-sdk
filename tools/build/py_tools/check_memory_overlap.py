@@ -56,9 +56,11 @@ def memory_check(filename,project_name):
         
         
     # 名称
-    memory_name = all_config["CONFIG_SOC_NAME"]+ all_config["CONFIG_TARGET_TYPE_NAME"] +"_"+all_config["CONFIG_ARCH_EXECUTION_STATE"] +"_" + all_config["CONFIG_BOARD_NAME"]
     
-
+    try:
+        memory_name = all_config["CONFIG_SOC_NAME"]+ all_config["CONFIG_TARGET_TYPE_NAME"] +"_"+all_config["CONFIG_ARCH_EXECUTION_STATE"] +"_" + all_config["CONFIG_BOARD_NAME"]
+    except:
+        memory_name = all_config["CONFIG_SOC_NAME"] +"_"+all_config["CONFIG_ARCH_EXECUTION_STATE"] +"_" + all_config["CONFIG_BOARD_NAME"]
 
     # 计算地址范围
     rom_start = int(all_config["CONFIG_IMAGE_LOAD_ADDRESS"],16)

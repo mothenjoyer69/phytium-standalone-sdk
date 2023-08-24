@@ -122,11 +122,11 @@ GetTotalCount() /* OK */
 - fpinctrl.h
 typedef enum
 {
-    FPIN_PULL_NONE = 0b00,
-    FPIN_PULL_DOWN = 0b01,
-    FPIN_PULL_UP = 0b10,
+    FIOPAD_PULL_NONE = 0b00,
+    FIOPAD_PULL_DOWN = 0b01,
+    FIOPAD_PULL_UP = 0b10,
 
-    FPIN_NUM_OF_PULL
+    FIOPAD_NUM_OF_PULL
 } FPinPull; /* 引脚上下拉配置 */
 ```
 

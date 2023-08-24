@@ -49,9 +49,9 @@
 
 ## 4 应用示例
 
-### [fqspi_nor_flash](../../../baremetal/example/peripheral/qspi/qspi_nor_flash/README.md)
+### [fqspi_nor_flash](../../../example/peripherals/qspi/README.md)
 
-### [qspi_sfud](../../../baremetal/example/storage/qspi_sfud/README.md)
+### [qspi_sfud](../../../example/storage/sfud/README.md)
 
 ## 4. API参考
 
