@@ -14,7 +14,7 @@ endif
 
 # Use firefly demo board
 ifdef CONFIG_FIREFLY_DEMO_BOARD
-include phytiumpi_demo/src.mk
+include firefly/src.mk
 CSRCS_RELATIVE_FILES := $(BOARD_CSRC) 
 endif
 

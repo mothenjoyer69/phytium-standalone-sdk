@@ -71,7 +71,7 @@ choice
             config BOARD_NAME
 				string
 				default "firefly"
-            source "$SDK_DIR/board/phytiumpi_demo/phytiumpi_demo.kconfig"
+            source "$SDK_DIR/board/firefly/firefly.kconfig"
         endif
 
     config CUS_DEMO_BOARD

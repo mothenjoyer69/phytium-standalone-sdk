@@ -2,6 +2,19 @@
 
 Change Log since 2023-8-24
 
+## board
+
+- modified board name of phytiumpi
+
+## README.md
+
+- modified example table
+- add phytiumpi description
+
+# Phytium Standalone SDK 2023-8-24 ChangeLog
+
+Change Log since 2023-8-24
+
 ## README.md and install.py
 
 - modify label

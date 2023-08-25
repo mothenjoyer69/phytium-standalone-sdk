@@ -7,7 +7,7 @@ ifdef CONFIG_E2000Q_DEMO_BOARD
 endif
 
 ifdef CONFIG_FIREFLY_DEMO_BOARD
-	BUILD_INC_PATH_DIR += $(SDK_DIR)/board/phytiumpi_demo
+	BUILD_INC_PATH_DIR += $(SDK_DIR)/board/firefly
 endif
 
 ifdef CONFIG_D2000_TEST_BOARD
