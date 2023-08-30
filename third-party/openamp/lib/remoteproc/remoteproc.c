@@ -38,6 +38,8 @@ remoteproc_get_mem(struct remoteproc *rproc, const char *name,
 	struct metal_list *node;
 	struct remoteproc_mem *mem;
 
+	if (!rproc)
+		return NULL;
 	/*
 	 * Check name length to avoid overflow. This test has to be kept for
 	 * MISRA compliance
@@ -107,6 +109,9 @@ static void *remoteproc_get_rsc_table(struct remoteproc *rproc,
 	int ret;
 	void *rsc_table = NULL;
 	const void *img_data;
+
+	if (!rproc)
+		return NULL;
 
 	/* Copy the resource table to local memory,
 	 * the caller should be responsible to release the memory
@@ -289,6 +294,9 @@ remoteproc_get_io_with_name(struct remoteproc *rproc,
 	struct remoteproc_mem *mem;
 	struct remoteproc_mem buf;
 
+	if (!rproc)
+		return NULL;
+
 	mem = remoteproc_get_mem(rproc, name,
 				 METAL_BAD_PHYS, METAL_BAD_PHYS, NULL, 0, &buf);
 	if (mem)
@@ -304,6 +312,9 @@ remoteproc_get_io_with_pa(struct remoteproc *rproc,
 	struct remoteproc_mem *mem;
 	struct remoteproc_mem buf;
 
+	if (!rproc)
+		return NULL;
+
 	mem = remoteproc_get_mem(rproc, NULL, pa, METAL_BAD_PHYS, NULL, 0, &buf);
 	if (mem)
 		return mem->io;
@@ -318,6 +329,9 @@ remoteproc_get_io_with_da(struct remoteproc *rproc,
 {
 	struct remoteproc_mem *mem;
 	struct remoteproc_mem buf;
+
+	if (!rproc)
+		return NULL;
 
 	mem = remoteproc_get_mem(rproc, NULL, METAL_BAD_PHYS, da, NULL, 0, &buf);
 	if (mem) {
@@ -338,6 +352,9 @@ remoteproc_get_io_with_va(struct remoteproc *rproc, void *va)
 {
 	struct remoteproc_mem *mem;
 	struct remoteproc_mem buf;
+
+	if (!rproc)
+		return NULL;
 
 	mem = remoteproc_get_mem(rproc, NULL, METAL_BAD_PHYS, METAL_BAD_PHYS,
 				 va, 0, &buf);
@@ -875,7 +892,10 @@ static int remoteproc_virtio_notify(void *priv, uint32_t id)
 {
 	struct remoteproc *rproc = priv;
 
-	return rproc->ops->notify(rproc, id);
+	if (rproc->ops->notify)
+		return rproc->ops->notify(rproc, id);
+
+	return 0;
 }
 
 struct virtio_device *

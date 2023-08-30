@@ -76,6 +76,7 @@ struct remoteproc_priv {
 	unsigned int ipi_chn_mask; /**< IPI channel mask */
 	atomic_int ipi_nokick;/*  */
 #endif /* !RPMSG_NO_IPI */
+	unsigned int cpu_mask;
 };
 
 /************************** Function Prototypes ******************************/

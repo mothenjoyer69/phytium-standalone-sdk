@@ -24,7 +24,7 @@
 
 /***************************** Include Files *********************************/
 #include "fassert.h"
-#include "fcp15.h"
+#include "faarch32.h"
 
 /************************** Constant Definitions *****************************/
 

@@ -51,6 +51,7 @@ extern "C" {
 #define FXMAC_LWIP_PORT_CONFIG_COPY_ALL_FRAMES BIT(2) /* enable copy all frames */
 #define FXMAC_LWIP_PORT_CONFIG_CLOSE_FCS_CHECK BIT(3) /* close fcs check */
 #define FXMAC_LWIP_PORT_CONFIG_RX_POLL_RECV BIT(4)  /* select poll mode */
+#define FXMAC_LWIP_PORT_CONFIG_UNICAST_ADDRESS_FILITER BIT(5) /* Allow unicast address filtering  */
 
 /* Phy */
 #define FXMAC_PHY_SPEED_10M    10
@@ -128,6 +129,7 @@ void *FXmacLwipPortRx(FXmacLwipPort *instance_p);
 FError FXmacLwipPortTx(FXmacLwipPort *instance_p,void *tx_buf);
 void FXmacLwipPortStop(FXmacLwipPort *instance_p);
 void FXmacLwipPortStart(FXmacLwipPort *instance_p);
+void ResetDma(FXmacLwipPort *instance_p);
 enum lwip_port_link_status FXmacPhyReconnect(struct LwipPort *xmac_netif_p);
 void FXmacRecvHandler(void *arg);
 #ifdef __cplusplus

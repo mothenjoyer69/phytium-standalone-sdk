@@ -33,11 +33,21 @@ extern "C"
 {
 #endif
 /**************************** Type Definitions *******************************/
-
+typedef struct
+{
+    u32 channel;
+    u32 color_depth;
+    u32 width;
+    u32 height;
+    u32 multi_mode;
+    u8 *fb_config[FDCDP_INSTANCE_NUM];
+    u32 connect[FDCDP_INSTANCE_NUM];
+}  disp_parm;
 
 /************************** Function Prototypes ******************************/
-/*set the frambbuffer of multidisplay*/
-FError FDcDpMultiDisplayFrameBufferSet(FDcDp *instance_p, u32 channel_num,u32 mode_id, u32 multi_mode);
+/*set the frambbufferconfig*/
+
+disp_parm *FDcDpMultiDisplayFrameBufferSet(u32 channel, u32 width,u32 height,u32 color_depth,u32 multi_mode);
 
 #ifdef __cplusplus
 }

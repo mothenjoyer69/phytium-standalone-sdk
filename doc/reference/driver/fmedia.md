@@ -44,6 +44,7 @@
 
 驱动组成由以下所示 :
 
+```
 .
 ├── fdc.c
 ├── fdc.h
@@ -68,7 +69,7 @@
 ├── fdcdp_intr.c
 ├── fdcdp_multi_display.c
 ├── fdcdp_multi_display.h
-
+```
 
 其中fdcdp.h 为用户开发者主要使用接口，提供了以下功能:
 1. DC,DP 控制器控制器初始化接口
@@ -219,8 +220,8 @@ FMEDIA_REACH_MAX_VOLTAGE			/*已经达到最大电压设置 */
 
 ## 应用例程
 ``
-- baremetal/example/peripheral/media/media_test
-- baremetal/example/peripheral/media/lvgl
+[lvgl_demo_test](../../../example/media/lvgl_demo_test/)
+[media_test](../../../example/media/media_test/)
 
  其中第一个例程只是点亮屏幕；第二个例程可与lvgl库进行连接，测试
 
@@ -333,8 +334,8 @@ FMediaIntrConfig intr_event_p 中断类型
 
 ### 7. FDcDpMultiDisplayFrameBufferSet
 
-```
-FError FDcDpMultiDisplayFrameBufferSet(FDcDp *instance_p, u32 channel_num, u32 mode_id, u32 multi_mode);
+disp_parm *FDcDpMultiDisplayFrameBufferSet(u32 channel, u32 width,u32 height,u32 color_depth,u32 multi_mode);
+
 ```
 
 #### 介绍
@@ -342,12 +343,13 @@ FError FDcDpMultiDisplayFrameBufferSet(FDcDp *instance_p, u32 channel_num, u32 m
 
 #### 参数
 ```
-FDcDp *instance_p dcdp驱动实例
-u32   channel_num 通道号
-u32   mode_id   sync 模式号
-u32   multi_mode 单屏/多屏
+u32   channel 通道号
+u32   width 宽度
+u32   height 高度
+u32   color_depth 色深
+u32   multi_mode   多频模式
 ```
 #### 返回
-- FMEDIA_DP_SUCCESS
+- &disp_parm
 
 

@@ -56,6 +56,17 @@
 
     .globl _startup
 _startup:
+    TLBI    VMALLE1
+    ic      IALLU   /* Invalidate I cache to PoU */
+	bl 		InvalidateFlushDcaches
+	dsb	 	sy
+	isb
+
+	/* Disable MMU first */
+	mov	x1,#0x0
+	msr     SCTLR_EL1, x1
+	isb
+
     mov x0,#0
 
 /* clear sbss */
@@ -94,18 +105,7 @@ ldr x2,.LsbssEnd
     blt .LdataCopy
 
 .LendataCopy:
-	mov     x0, #1  /* invaildate cache */
-    TLBI    VMALLE1
-    ic      IALLU   /* Invalidate I cache to PoU */
-	bl 		InvalidateFlushDcaches
-	dsb	 	sy
-	isb
-
-	/* Disable MMU first */
-	mov	x1,#0x0
-	msr     SCTLR_EL1, x1
-	isb
-
+    /* flush dcache first */
 	bl MmuInit
 
     /* Enable SError Exception for asynchronous abort */
@@ -126,11 +126,17 @@ ldr x2,.LsbssEnd
 	msr     SCTLR_EL1, x1
 	isb
 
+
 #ifdef CONFIG_USE_AMP    
     bl SpinInit               /* init spin lock init */
 #endif
-
+    bl FEarlyUartProbe        /* init early uart */
 	bl InterruptEarlyInit
+    bl FPsciInit
+#ifdef CONFIG_ENABLE_CXX
+    /* Call constructors of all cpp global objects */
+    bl  FCxxInitGlobals
+#endif
 
 	bl FTraceCEntry
 	
@@ -140,6 +146,10 @@ ldr x2,.LsbssEnd
 	
     bl main
 
+#ifdef CONFIG_ENABLE_CXX
+    /* Call deconstructors of all cpp global objects */
+    bl  FCxxDeInitGlobals
+#endif
 
 .Lexit:	/* should never get here */
 	b .Lexit

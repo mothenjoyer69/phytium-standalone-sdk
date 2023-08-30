@@ -39,7 +39,6 @@
 /************************** Variable Definitions *****************************/
 static boolean is_sfud_ready = FALSE;
 static const sfud_flash *flash_instance = NULL;
-static const fsize_t flash_id = SFUD_FQSPI0_INDEX;
 
 /***************** Macros (Inline Functions) Definitions *********************/
 #define FQSPI_DEBUG_TAG "QSPI-SPIFFS"
@@ -119,7 +118,7 @@ static s32_t FSpiffsErase(struct spiffs_t *fs, u32_t addr, u32_t size)
     return FSPIFFS_QSPI_PORT_OK;
 }
 
-int FSpiffsQspiInitialize(FSpiffs *const instance)
+int FSpiffsQspiInitialize(FSpiffs *const instance, fsize_t flash_id)
 {
     FASSERT(instance);
     if (FT_COMPONENT_IS_READY == instance->fs_ready)
@@ -180,6 +179,7 @@ int FSpiffsQspiInitialize(FSpiffs *const instance)
 void FSpiffsQspiDeInitialize(FSpiffs *const instance)
 {
 	memset(instance, 0, sizeof(FSpiffs));
+	flash_instance = NULL;
 	is_sfud_ready = FALSE;
 	return;
 }

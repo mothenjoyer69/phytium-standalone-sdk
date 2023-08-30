@@ -39,9 +39,7 @@ frtc
 
 ## 4. 应用示例
 
-
-### [rtc_test](../../../baremetal/example/rtc_test/README.md)
-
+暂未重构
 
 ## 5. API参考
 

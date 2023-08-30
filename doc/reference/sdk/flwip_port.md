@@ -32,7 +32,7 @@ lwip_port
 
 ## 4. 应用示例
 
-### [lwip port](../../../baremetal/example/network/lwip_startup/)
+### [lwip port](../../../example/network/lwip_startup)
 
 ## 5. API参考
 

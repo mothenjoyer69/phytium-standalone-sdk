@@ -21,393 +21,220 @@
  * ----- ------     --------    --------------------------------------
  * 1.0   Huanghe     2021/7/3     first release
  * 1.1   Wangxiaodong  2021/9/24    modify sys_icc_bpr_set and sys_icc_bpr_get
+ * 1.2   Wangxiaodong  2023/6/12    restruct AArch32 System Register access mode
  */
 
-#ifndef AARCH32_ASM_H
-#define AARCH32_ASM_H
+#ifndef FAARCH32_H
+#define FAARCH32_H
 
 #ifdef __cplusplus
 extern "C"
 {
 #endif
-
+#include <stdio.h>
 #include "ftypes.h"
 
-#define __ASM __asm
-#define __STATIC_INLINE static inline
-#define __STRINGIFY(x) #x
-/* C语言实现MCR指令 */
-#define __MCR(coproc, opcode_1, src, CRn, CRm, opcode_2)                                                                                                   \
-    __ASM volatile("MCR " __STRINGIFY(p##coproc) ", " __STRINGIFY(opcode_1) ", "                                                                           \
-                   "%0, " __STRINGIFY(c##CRn) ", " __STRINGIFY(c##CRm) ", " __STRINGIFY(opcode_2) \
-                   :                                                                                                                                       \
-                   : "r"(src)                                                                                                                              \
-                   : "memory");
 
-/* C语言实现MRC指令 */
-#define __MRC(coproc, opcode_1, CRn, CRm, opcode_2)                                                                                                                \
-    (                                                                                                                                                              \
-    {                                                                                                                                                          \
-        u32 __dst;                                                                                                                                             \
-        __ASM volatile("MRC " __STRINGIFY(p##coproc) ", " __STRINGIFY(opcode_1) ", "                                                                           \
-                       "%0, " __STRINGIFY(c##CRn) ", " __STRINGIFY(c##CRm) ", " __STRINGIFY(opcode_2) \
-                       : "=r"(__dst)::"memory");                                                                                                               \
-        __dst;                                                                                                                                                 \
-    })
+/* System register defines The format is: coproc, opc1, CRn, CRm, opc2 */
+#define SCR		    15, 0, 1, 1, 0  /* Secure Configuration Register*/
+#define SCTLR		15, 0, 1, 0, 0  /* System Control Register */
+#define ACTLR		15, 0, 1, 0, 1
+#define SDCR		15, 0, 1, 3, 1
+#define MPIDR		15, 0, 0, 0, 5
+#define MIDR		15, 0, 0, 0, 0
+#define HVBAR		15, 4, 12, 0, 0
+#define VBAR		15, 0, 12, 0, 0
+#define MVBAR		15, 0, 12, 0, 1
+#define NSACR		15, 0, 1, 1, 2
+#define CPACR		15, 0, 1, 0, 2
+#define DCCIMVAC	15, 0, 7, 14, 1
+#define DCCMVAC		15, 0, 7, 10, 1 /*Data Cache line Clean by VA to PoC*/
+#define DCIMVAC		15, 0, 7, 6, 1  /*Data Cache line Invalidate by VA to PoC*/
+#define DCISW		15, 0, 7, 6, 2  /*Data Cache line Invalidate by Set/Way*/
+#define DCCISW		15, 0, 7, 14, 2 /*Data Cache line Clean and Invalidate by Set/Way*/
+#define DCCSW		15, 0, 7, 10, 2
+#define CTR		    15, 0, 0, 0, 1  /*Cache Type Register*/
+#define DACR		15, 0, 3, 0, 0  /*Domain Access Control Register*/
+#define ID_MMFR4	15, 0, 0, 2, 6
+#define ID_DFR0		15, 0, 0, 1, 2
+#define ID_DFR1		15, 0, 0, 3, 5
+#define ID_PFR0		15, 0, 0, 1, 0
+#define ID_PFR1		15, 0, 0, 1, 1
+#define MAIR0		15, 0, 10, 2, 0
+#define MAIR1		15, 0, 10, 2, 1
+#define TTBCR		15, 0, 2, 0, 2
+#define TTBR0		15, 0, 2, 0, 0  /*Translation Table Base Register 0*/
+#define TTBR1		15, 0, 2, 0, 1
+#define TLBIALL		15, 0, 8, 7, 0  /*TLB Invalidate All*/
+#define TLBIALLH	15, 4, 8, 7, 0
+#define TLBIALLIS	15, 0, 8, 3, 0
+#define TLBIMVA		15, 0, 8, 7, 1
+#define TLBIMVAA	15, 0, 8, 7, 3
+#define TLBIMVAAIS	15, 0, 8, 3, 3
+#define TLBIMVAHIS	15, 4, 8, 3, 1
+#define BPIALLIS	15, 0, 7, 1, 6
+#define BPIALL		15, 0, 7, 5, 6  /*Branch Predictor Invalidate All*/
+#define ICIALLU		15, 0, 7, 5, 0  /*Instruction Cache Invalidate All to PoU*/
+#define ICIMVAU		15, 0, 7, 5, 1  /*Instruction Cache line Invalidate by VA to PoU*/
+#define HSCTLR		15, 4, 1, 0, 0
+#define HCR		    15, 4, 1, 1, 0
+#define HCPTR		15, 4, 1, 1, 2
+#define HSTR		15, 4, 1, 1, 3
+#define CNTHCTL		15, 4, 14, 1, 0
+#define CNTKCTL		15, 0, 14, 1, 0
+#define VPIDR		15, 4, 0, 0, 0
+#define VMPIDR		15, 4, 0, 0, 5
+#define ISR		    15, 0, 12, 1, 0
+#define CLIDR		15, 1, 0, 0, 1  /*Cache Level ID Register*/
+#define CSSELR		15, 2, 0, 0, 0  /*Cache Size Selection Register*/
+#define CCSIDR		15, 1, 0, 0, 0  /* Current Cache Size ID Register*/
+#define CCSIDR2		15, 1, 0, 0, 2
+#define HTCR		15, 4, 2, 0, 2
+#define HMAIR0		15, 4, 10, 2, 0
+#define ATS1CPR		15, 0, 7, 8, 0
+#define ATS1HR		15, 4, 7, 8, 0
 
-/* C语言实现MRRC指令 */
-#define __MRRC(coproc, opcode_1, dst_1, dst_2, CRm) (                                              \
-{                                                                                              \
-    __asm__ __volatile__(                                                                      \
-            "MRRC " __STRINGIFY(p##coproc) ", " __STRINGIFY(opcode_1) ", "                         \
-            "%0,%1," __STRINGIFY(c##CRm) \
-            : "=r"(dst_1), "=r"(dst_2));                                                           \
+
+/* GICv3 CPU Interface system register defines. The format is: coproc, opc1, CRn, CRm, opc2 */
+#define ICC_BPR0	15, 0, 12, 8, 3     /* Interrupt Controller Binary Point Register 0*/
+#define ICC_BPR1	15, 0, 12, 12, 3    /* Interrupt Controller Binary Point Register 1*/
+#define ICC_CTLR	15, 0, 12, 12, 4    /* Interrupt Controller Control Register*/
+#define ICC_DIR		15, 0, 12, 11, 1    /* Interrupt Controller Deactivate Interrupt Register*/
+#define ICC_EOIR0	15, 0, 12, 8, 1     /* Interrupt Controller End Of Interrupt Register 0*/
+#define ICC_EOIR1	15, 0, 12, 12, 1    /* Interrupt Controller End Of Interrupt Register 1*/
+#define ICC_HPPIR0	15, 0, 12, 8, 2     /* Interrupt Controller Highest Priority Pending Interrupt Register 0*/
+#define ICC_HPPIR1	15, 0, 12, 12, 2    /* Interrupt Controller Highest Priority Pending Interrupt Register 1*/
+#define ICC_HSRE	15, 4, 12, 9, 5     /* Interrupt Controller Hyp System Register Enable register*/
+#define ICC_IAR0	15, 0, 12, 8, 0     /* Interrupt Controller Interrupt Acknowledge Register 0*/
+#define ICC_IAR1	15, 0, 12, 12, 0    /* Interrupt Controller Interrupt Acknowledge Register 1*/
+#define ICC_IGRPEN0	15, 0, 12, 12, 6    /* Interrupt Controller Interrupt Group 0 Enable register*/
+#define ICC_IGRPEN1	15, 0, 12, 12, 7    /* Interrupt Controller Interrupt Group 1 Enable register*/
+#define ICC_MCTLR	15, 6, 12, 12, 4    /* Interrupt Controller Monitor Control Register*/
+#define ICC_MGRPEN1	15, 6, 12, 12, 7    /* Interrupt Controller Monitor Interrupt Group 1 Enable register*/
+#define ICC_MSRE	15, 6, 12, 12, 5    /* Interrupt Controller Monitor System Register Enable register*/
+#define ICC_PMR		15, 0, 4, 6, 0      /* Interrupt Controller Interrupt Priority Mask Register*/
+#define ICC_RPR		15, 0, 12, 11, 3    /* Interrupt Controller Running Priority Register*/
+#define ICC_SRE		15, 0, 12, 12, 5    /* Interrupt Controller System Register Enable register*/
+
+/* GICv3 CPU Interface system 64 bit register defines. The format is: coproc, opc1, CRm */
+#define ICC_ASGI1R_64	15, 1, 12   /* Interrupt Controller Alias Software Generated Interrupt Group 1 Register*/
+#define ICC_SGI0R_64	15, 2, 12   /* Interrupt Controller Software Generated Interrupt Group 0 Register*/
+#define ICC_SGI1R_64	15, 0, 12   /* Interrupt Controller Software Generated Interrupt Group 1 Register*/
+
+
+/* Generic timer register defines. The format is: coproc, opc1, CRn, CRm, opc2 */
+#define CNTFRQ		15, 0, 14, 0, 0 /*Counter-timer Frequency register*/
+#define CNTP_CTL	15, 0, 14, 2, 1 /*Counter-timer Physical Timer Control register*/
+#define CNTP_TVAL	15, 0, 14, 2, 0 /*Counter-timer Physical Timer TimerValue register*/
+#define CNTV_CTL	15, 0, 14, 3, 1 /*Counter-timer Virtual Timer Control register*/
+#define CNTV_TVAL	15, 0, 14, 3, 0 /*Counter-timer Virtual Timer TimerValue register*/
+
+/* Generic timer 64 bit register defines. The format is: coproc, opc1, CRm */
+#define CNTP_CVAL_64	15, 2, 14  /*Counter-timer Physical Timer CompareValue register*/
+#define CNTPCT_64	    15, 0, 14  /*Counter-timer Physical Count register*/
+#define CNTV_CVAL_64	15, 3, 14  /*Counter-timer Virtual Timer CompareValue register*/
+#define CNTVCT_64	    15, 1, 14  /*Counter-timer Virtual Count register*/
+#define CNTVOFF_64	    15, 4, 14  /*Counter-timer Virtual Offset register*/
+
+/* Fault registers. The format is: coproc, opt1, CRn, CRm, opt2 */
+#define DFSR		15, 0, 5, 0, 0  /* Data Fault Status Register */
+#define IFSR		15, 0, 5, 0, 1  /* Instruction Fault Status Register*/
+#define DFAR		15, 0, 6, 0, 0  /* Data Fault Address Register*/
+#define IFAR		15, 0, 6, 0, 2  /* Instruction Fault Address Register*/
+
+/* Debug registers. The format is: coproc, opt1, CRn, CRm, opt2 */
+#define DBGDSCR		14, 0, 0, 1, 0  /* Debug Status and Control Register, Internal View */ 
+#define DBGOSDLR	14, 0, 1, 3, 4
+
+static _ALWAYS_INLINE u32 AARCH32_READ_SYSREG_32(const int coproc, const int opc1, const int CRn, const int CRm, const int opc2)
+{
+    u32 val = 0;
+    __asm__ __volatile__("MRC p%a[coproc], %a[opc1], %0, c%a[CRn], c%a[CRm], %a[opc2]"
+                       : "=r"(val)
+                       : [coproc] "n" (coproc), [opc1] "n" (opc1),
+                        [CRn] "n" (CRn), [CRm] "n" (CRm), [opc2] "n" (opc2)
+                       :"memory");
+    return val;
+}
+
+static _ALWAYS_INLINE void AARCH32_WRITE_SYSREG_32(const int coproc, const int opc1, const int CRn, const int CRm, const int opc2, const u32 val)
+{
+    __asm__ __volatile__("MCR p%a[coproc], %a[opc1], %0, c%a[CRn], c%a[CRm], %a[opc2]"
+                       : 
+                       : "r"(val), 
+                        [coproc] "n" (coproc), [opc1] "n" (opc1), 
+                        [CRn] "n" (CRn), [CRm] "n" (CRm), [opc2] "n" (opc2)
+                       :"memory");
+}
+
+static _ALWAYS_INLINE u64 AARCH32_READ_SYSREG_64(const int coproc, const int opc1, const int CRm)
+{
+    u64 val = 0;
+    __asm__ __volatile__("MRRC p%a[coproc], %a[opc1], %Q0, %R0, c%a[CRm]"
+                         : "=r"(val)
+                         : [coproc] "n" (coproc), [opc1] "n" (opc1), [CRm] "n" (CRm)
+                         : "memory");
+    return val;
+}
+
+static _ALWAYS_INLINE void AARCH32_WRITE_SYSREG_64(const int coproc, const int opc1, const int CRm, const u64 val)                                                               
+{
+    __asm__ __volatile__("MCRR p%a[coproc], %a[opc1], %Q0, %R0, c%a[CRm]"
+                        :
+                        : "r"(val), 
+                        [coproc] "n" (coproc), [opc1] "n" (opc1), [CRm] "n" (CRm)
+                        :"memory");
+}
+
+
+#define MFCPSR() (            \
+{                         \
+    u32 rval = 0U;        \
+    __asm__ __volatile__( \
+                          "mrs	%0, cpsr\n"  \
+                          : "=r"(rval));    \
+    rval;                 \
 })
 
-/**
- * @name: aarch32_cntp_ctl_get
- * @msg:  Read the register that holds the timer value for the EL1 physical timer.
- * @return {__STATIC_INLINEu32}: TimerValue, bits [31:0] The TimerValue view of the EL1 physical timer.
- */
-__attribute__((always_inline)) __STATIC_INLINE u32 aarch32_cntp_ctl_get(void)
-{
-    /* MRC p15(coproc) 0(opcode1) CR14(n) CR2(m)  1(opcode2) */
-    return __MRC(15, 0, 14, 2, 1);
-}
+#define MTCPSR(v) __asm__ __volatile__( \
+                                        "msr	cpsr,%0\n"                     \
+                                        :                                   \
+                                        : "r"(v)                            \
+                                        : "cc")
 
-/**
- * @name: aarch32_cntp_tlb_get
- * @msg:
- * @return {*}
- * @param {__STATIC_INLINE u32} aarch32_cntp_ctl_get
- */
-__attribute__((always_inline)) __STATIC_INLINE u32 aarch32_cntp_tlb_get(void)
-{
-    return __MRC(15, 0, 0, 2, 0);
-}
+/* Instruction Synchronization Barrier */
+#define ISB() __asm__ __volatile__("isb" \
+                                   :     \
+                                   :     \
+                                   : "memory")
 
-/**
- * @name: aarch32_cntp_ctl_set
- * @msg:  Read the register that holds the timer value for the EL1 physical timer.
- * @return {__STATIC_INLINEu32}: TimerValue, bits [31:0] The TimerValue view of the EL1 physical timer.
- */
-__attribute__((always_inline)) __STATIC_INLINE void aarch32_cntp_ctl_set(u32 regVal)
-{
-    /* MRC p15(coproc) regVal 0(opcode1) CR14(n) CR2(m)  1(opcode2) */
-    __MCR(15, 0, regVal, 14, 2, 1);
-}
+/* Data Synchronization Barrier */
+#define DSB() __asm__ __volatile__("dsb" \
+                                   :     \
+                                   :     \
+                                   : "memory")
 
-/**
- * @name: arm_aarch32_cntfrq_get
- * @msg:  This register is provided so that software can discover the frequency of the system counter.
- * @return {__STATIC_INLINEu32}:  frequency of the system counter
- */
-__attribute__((always_inline)) __STATIC_INLINE u32 aarch32_cntfrq_get(void)
-{
-    return __MRC(15, 0, 14, 0, 0);
-}
+/* Data Memory Barrier */
+#define DMB() __asm__ __volatile__("dmb" \
+                                   :     \
+                                   :     \
+                                   : "memory")
 
-/**
- * @name: aarch32_cntpct_get
- * @msg: get the 64-bit physical count value
- * @return {*}
- * @param {__STATIC_INLINE u64} aarch32_cntpct_get
- */
-__attribute__((always_inline)) __STATIC_INLINE u64 aarch32_cntpct_get()
-{
-    u64 cnt = 0;
-    u32 cnt_low = 0, cnt_high = 0;
-    __MRRC(15, 0, cnt_low, cnt_high, 14);
-    cnt = (u64)cnt_high << 32 | cnt_low;
-    return cnt;
-}
+#define WMB         DSB
 
-/**
- * @name: aarch32_cntp_tval_set
- * @msg:  write the register that control register for the EL1 physical timer.
- * @in param {u32}: TimerValue, bits [31:0] The TimerValue view of the EL1 physical timer.
- */
-__attribute__((always_inline)) __STATIC_INLINE void aarch32_cntp_tval_set(u32 RegValue)
-{
-    __MCR(15, 0, RegValue, 14, 2, 0);
-}
-
-/**
- * @name: aarch32_sctrl_get
- * @msg: read the register that control system
- */
-__attribute__((always_inline)) __STATIC_INLINE u32 aarch32_sctrl_get()
-{
-    return __MRC(15, 0, 1, 0, 0);
-}
-
-/**
-     * @name: aarch32_sctrl_set
-     * @msg: read the register that control system
-     */
-#define AARCH32_SCTRL_CACHE_BIT (1 << 2) /* 1: enable, 0: disable */
-__attribute__((always_inline)) __STATIC_INLINE void aarch32_sctrl_set(u32 RegVal)
-{
-    __MCR(15, 0, RegVal, 1, 0, 0);
-}
-
-/**********************************************/
-
-__attribute__((always_inline)) __STATIC_INLINE u32 __get_VBAR(void)
-{
-    return __MRC(15, 0, 12, 0, 0);
-}
-
-__attribute__((always_inline)) __STATIC_INLINE void __set_VBAR(u32 vbar)
-{
-    __MCR(15, 0, vbar, 12, 0, 0);
-}
-
-__attribute__((always_inline)) __STATIC_INLINE void sys_icc_igrpen0_set(u32 value)
-{
-    __MCR(15, 0, value, 12, 12, 6);
-}
-
-__attribute__((always_inline)) __STATIC_INLINE u32 sys_icc_igrpen0_get(void)
-{
-    return __MRC(15, 0, 12, 12, 6);
-}
-
-__attribute__((always_inline)) __STATIC_INLINE void sys_icc_igrpen1_set(u32 value)
-{
-    __MCR(15, 0, value, 12, 12, 7);
-}
-
-__attribute__((always_inline)) __STATIC_INLINE u32 sys_icc_igrpen1_get(void)
-{
-    return __MRC(15, 0, 12, 12, 7);
-}
-
-__attribute__((always_inline)) __STATIC_INLINE void sys_icc_ctlr_set(u32 value)
-{
-    __MCR(15, 0, value, 12, 12, 4);
-}
-
-__attribute__((always_inline)) __STATIC_INLINE u32 sys_icc_ctlr_get(void)
-{
-    return __MRC(15, 0, 12, 12, 4);
-}
-
-__attribute__((always_inline)) __STATIC_INLINE u32 sys_icc_hppir0_get(void)
-{
-    return __MRC(15, 0, 12, 8, 2);
-}
-
-__attribute__((always_inline)) __STATIC_INLINE void sys_icc_bpr_set(u32 value)
-{
-    __MCR(15, 0, value, 12, 12, 3);
-}
-
-__attribute__((always_inline)) __STATIC_INLINE u32 sys_icc_bpr_get(void)
-{
-    return __MRC(15, 0, 12, 12, 3);
-}
-
-__attribute__((always_inline)) __STATIC_INLINE u32 sys_icc_hppir1_get(void)
-{
-    return __MRC(15, 0, 12, 12, 2);
-}
-
-__attribute__((always_inline)) __STATIC_INLINE void sys_icc_eoir0_set(u32 value)
-{
-    __MCR(15, 0, value, 12, 8, 1);
-}
-
-__attribute__((always_inline)) __STATIC_INLINE void sys_icc_eoir1_set(u32 value)
-{
-    __MCR(15, 0, value, 12, 12, 1);
-}
-
-__attribute__((always_inline)) __STATIC_INLINE void sys_icc_pmr_set(u32 value)
-{
-    __MCR(15, 0, value, 4, 6, 0);
-}
-
-__attribute__((always_inline)) __STATIC_INLINE u32 sys_icc_pmr_get(void)
-{
-    return __MRC(15, 0, 4, 6, 0);
-}
-
-__attribute__((always_inline)) __STATIC_INLINE u32 sys_icc_iar1_get(void)
-{
-    return __MRC(15, 0, 12, 12, 0);
-}
-
-__attribute__((always_inline)) __STATIC_INLINE void sys_icc_sre_set(u32 value)
-{
-    __MCR(15, 0, value, 12, 12, 5);
-}
-
-__attribute__((always_inline)) __STATIC_INLINE u32 sys_icc_sre_get(void)
-{
-    return __MRC(15, 0, 12, 12, 5);
-}
-
-__attribute__((always_inline)) __STATIC_INLINE u32 sys_icc_rpr_get(void)
-{
-    return __MRC(15, 0, 12, 11, 3);
-}
-
-/*   Generic Timer registers  */
-/**
-     * @name: arm_aarch32_cntfrq_get
-     * @msg:  This register is provided so that software can discover the frequency of the system counter.
-     * @return {__STATIC_INLINEu32}:  frequency of the system counter
-     */
-__attribute__((always_inline)) __STATIC_INLINE u32 arm_aarch32_cntfrq_get(void)
-{
-    return __MRC(15, 0, 14, 0, 0);
-}
-
-/* arm_aarch32_cnttimer_set */
-__attribute__((always_inline)) __STATIC_INLINE void arm_aarch32_cnttimer_set(u32 RegValue)
-{
-    __MCR(15, 0, RegValue, 14, 2, 2);
-}
-
-/**
-     * @name: arm_aarch32_cnthv_tval_get
-     * @msg:  Provides AArch32 access to the timer value for the EL2 virtual timer.
-     * @return {__STATIC_INLINEu32}: EL2 virtual timer Cnt.
-     */
-__attribute__((always_inline)) __STATIC_INLINE u32 arm_aarch32_cnthv_tval_get(void)
-{
-    return __MRC(15, 0, 14, 3, 0);
-}
-
-/**
-     * @name: arm_aarch32_cnthv_ctl_set
-     * @msg:  Provides AArch32 access to the control register for the EL2 virtual timer.
-     * @in param {u32}: RegValue;ENABLE: bit [0] 0 Timer disabled,1 Timer enabled.
-     *                  IMASK,bit [1]: 0 Timer interrupt is not masked by the IMASK bit.   1 Timer interrupt is masked by the IMASK bit.
-     *                  ISTATUS, bit [2]:  0 Timer condition is not met. 1 Timer condition is met. rea-only
-     */
-__attribute__((always_inline)) __STATIC_INLINE void arm_aarch32_cnthv_ctl_set(u32 RegValue)
-{
-    __MCR(15, 0, RegValue, 14, 3, 1);
-}
-
-/**
-     * @name: arm_aarch32_cnthv_ctl_get
-     * @msg:  Provides AArch32 access to the control register for the EL2 virtual timer.
-     * @return {__STATIC_INLINEu32}: RegValue;ENABLE: bit [0] 0 Timer disabled,1 Timer enabled.
-     *                  IMASK,bit [1]: 0 Timer interrupt is not masked by the IMASK bit.   1 Timer interrupt is masked by the IMASK bit.
-     *                  ISTATUS, bit [2]:  0 Timer condition is not met. 1 Timer condition is met. read-only
-     */
-__attribute__((always_inline)) __STATIC_INLINE u32 arm_aarch32_cnthv_ctl_get(void)
-{
-    return __MRC(15, 0, 14, 3, 1);
-}
-
-/**
-     * @name: arm_aarch32_cnthv_tval_set
-     * @msg:  Provides AArch32 access to the timer value for the EL2 virtual timer.
-     * @in param {u32}: TimerValue, bits [31:0] The TimerValue view of the EL2 virtual timer.
-     */
-__attribute__((always_inline)) __STATIC_INLINE void arm_aarch32_cnthv_tval_set(u32 RegValue)
-{
-    __MCR(15, 0, RegValue, 14, 3, 0);
-}
-
-/**
-     * @name: arm_aarch32_cntvct_get
-     * @msg:  Read the register that holds the 64-bit virtual count value. The virtual count value is equal to the physical count value visible in CNTPCT minus the virtual offset visible in CNTVOFF.
-     * @return {__STATIC_INLINEu64}Bits [63:0] Virtual count value.
-     */
-__attribute__((always_inline)) __STATIC_INLINE u64 arm_aarch32_cntvct_get(void)
-{
-    /* "r0" --- low,
-        "r1" --- hi
-      */
-    u32 low;
-    u32 hi;
-    __asm__ volatile(
-        ".word 0xec510f1e \n" /* mrrc p15, 1, r0, r1, c14 */
-        "mov %0, r0 \n"
-        "mov %1, r1 \n"
-        : "=&r"(low), "=&r"(hi));
-    return (((u64)hi) << 32) | low;
-}
-
-/* physical */
-
-/**
-     * @name: arm_aarch32_cntp_tval_get
-     * @msg:  Read the register that holds the timer value for the EL1 physical timer.
-     * @return {__STATIC_INLINEu32}: TimerValue, bits [31:0] The TimerValue view of the EL1 physical timer.
-     */
-__attribute__((always_inline)) __STATIC_INLINE u32 arm_aarch32_cntp_tval_get(void)
-{
-    return __MRC(15, 0, 14, 2, 0);
-}
-
-/**
-     * @name: arm_aarch32_cntp_tval_set
-     * @msg:  write the register that control register for the EL1 physical timer.
-     * @in param {u32}: TimerValue, bits [31:0] The TimerValue view of the EL1 physical timer.
-     */
-__attribute__((always_inline)) __STATIC_INLINE void arm_aarch32_cntp_tval_set(u32 RegValue)
-{
-    __MCR(15, 0, RegValue, 14, 2, 0);
-}
-
-/**
-     * @name: arm_aarch32_cntp_ctl_set
-     * @msg:  write the register that control register for the EL1 physical timer.
-     * @in param {u32}: ENABLE, bit[0] Enables the timer ; IMASK, bit [1] Timer interrupt mask bit; ISTATUS, bit [2] The status of the timer.
-     */
-__attribute__((always_inline)) __STATIC_INLINE void arm_aarch32_cntp_ctl_set(u32 RegValue)
-{
-    __MCR(15, 0, RegValue, 14, 2, 1);
-}
-
-/**
-     * @name: arm_aarch32_cntp_ctl_get
-     * @msg:  Read the register that control register for the EL1 physical timer.
-     * @return {__STATIC_INLINEu32}: ENABLE, bit[0] Enables the timer ; IMASK, bit [1] Timer interrupt mask bit; ISTATUS, bit [2] The status of the timer.
-     */
-__attribute__((always_inline)) __STATIC_INLINE u32 arm_aarch32_cntp_ctl_get(void)
-{
-    return __MRC(15, 0, 14, 2, 1);
-}
-
-/**
-     * @name: arm_aarch32_cntpct_get
-     * @msg:  Read the register that holds the 64-bit physical count value.
-     * @return {__STATIC_INLINEu64} CompareValue, bits [63:0] Physical count value.
-     */
-__attribute__((always_inline)) __STATIC_INLINE u64 arm_aarch32_cntpct_get(void)
-{
-    /* "r0" --- low,
-        "r1" --- hi
-      */
-    u32 low;
-    u32 hi;
-    __asm__ volatile(
-
-        ".word 0xec510f0e \n" /* mrrc p15, 0, r0, r1, c14 */
-        "mov %0, r0 \n"
-        "mov %1, r1 \n"
-        : "=&r"(low), "=&r"(hi));
-    return (((u64)hi) << 32) | low;
-}
 
 #define INTERRUPT_DISABLE()         \
     __asm volatile("CPSID i" ::     \
                    : "memory"); \
-    __asm volatile("DSB");          \
-    __asm volatile("ISB");
+    DSB();          \
+    ISB();
 
 #define INTERRUPT_ENABLE()          \
     __asm volatile("CPSIE i" ::     \
                    : "memory"); \
-    __asm volatile("DSB");          \
-    __asm volatile("ISB");
+    DSB();          \
+    ISB();
+
 
 #ifdef __cplusplus
 }

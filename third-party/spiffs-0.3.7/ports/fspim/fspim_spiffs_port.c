@@ -42,7 +42,6 @@
 /************************** Variable Definitions *****************************/
 static boolean is_sfud_ready = FALSE;
 static const sfud_flash *flash_instance = NULL;
-static const fsize_t flash_id = SFUD_FSPIM2_INDEX;
 
 /***************** Macros (Inline Functions) Definitions *********************/
 #define FSPIM_DEBUG_TAG "SPIM-SPIFFS"
@@ -122,7 +121,7 @@ static s32_t FSpiffsErase(struct spiffs_t *fs, u32_t addr, u32_t size)
     return FSPIFFS_SPIM_PORT_OK;
 }
 
-int FSpiffsSpimInitialize(FSpiffs *const instance)
+int FSpiffsSpimInitialize(FSpiffs *const instance, fsize_t flash_id)
 {
     FASSERT(instance);
     if (FT_COMPONENT_IS_READY == instance->fs_ready)
@@ -183,6 +182,7 @@ int FSpiffsSpimInitialize(FSpiffs *const instance)
 void FSpiffsSpimDeInitialize(FSpiffs *const instance)
 {
 	memset(instance, 0, sizeof(FSpiffs));
+	flash_instance = NULL;
 	is_sfud_ready = FALSE;
 	return;
 }

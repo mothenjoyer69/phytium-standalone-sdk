@@ -103,7 +103,7 @@ void FGicDistrubutiorInit(FGic *instance_p)
 {
     FASSERT(instance_p);
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
-    u32 max_ints_mun, int_id, int_index;
+    u32 max_ints_mun, int_id;
     uintptr dis_base = instance_p->config.dis_base;
     max_ints_mun = instance_p->max_spi_num;
     /* Disable the distributor */
@@ -120,7 +120,6 @@ void FGicDistrubutiorInit(FGic *instance_p)
     /* 关闭所有中断，并将中断分组默认为group 1 */
     for (int_id = FGIC_SPI_START_ID; int_id < max_ints_mun; int_id += FGIC_GICD_32_PER_REG)
     {
-        int_index = int_id / FGIC_GICD_32_PER_REG;
         /* Disables forwarding of the corresponding interrupt. */
         FGIC_GICD_ICENABLER_WRITE_N_MASK(dis_base, int_id, FGIC_GICD_ICENABLER_DEFAULT_MASK);
         /*  Changes the state of the corresponding interrupt from pending to inactive, or from active and pending to active. */

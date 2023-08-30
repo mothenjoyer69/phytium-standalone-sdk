@@ -245,6 +245,16 @@ void LwipPortInputThread(struct netif *netif)
 		 * routine.
 		 */
 		sys_arch_sem_wait(&emac->sem_rx_data_available,0);
+#if defined(CONFIG_LWIP_FXMAC)
+		if(emac->ops.eth_poll)
+		{
+			emac->ops.eth_poll(netif);
+		}
+		else
+		{
+			LWIP_PORT_ERROR("emac->ops.eth_poll is null");
+		}
+#endif
 		/* move all received packets to lwIP */
 		if(emac->ops.eth_input)
 		{

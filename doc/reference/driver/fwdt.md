@@ -40,7 +40,7 @@ fwdt
 ## 4. 应用示例
 
 
-### [wdt_test](../../../baremetal/example/peripheral/timer/wdt_test/README.md)
+### [wdt_test](../../../example/peripherals//wdt/README.md)
 
 
 ## 5. API参考

@@ -34,7 +34,7 @@
 #include "fsleep.h"
 #include "fdebug.h"
 #include "fspim.h"
-#include "fpinctrl.h"
+
 
 #ifdef __cplusplus
 extern "C"

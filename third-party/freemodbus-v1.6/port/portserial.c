@@ -32,7 +32,7 @@
 #include "fdebug.h"
 #include "ferror_code.h"
 #include "fcpu_info.h"
-#include "fiopad_comm.h"
+#include "fiopad.h"
 /* ----------------------- modbus includes ----------------------------------*/
 #include "mb.h"
 #include "mbport.h"
@@ -45,6 +45,7 @@
 #define MODBUS_DEBUG_E(format, ...) FT_DEBUG_PRINT_E(MODBUS_DEBUG_TAG, format, ##__VA_ARGS__)
 /* ----------------------- static variables ---------------------------------*/
 static FPl011 serial;
+static FIOPadCtrl iopad_ctrl;
 static FPl011Format format;
 static CHAR data_buff[256];
 volatile CHAR rx_data;
@@ -91,8 +92,51 @@ BOOL xMBPortSerialInit( UCHAR ucPORT, ULONG ulBaudRate, UCHAR ucDataBits, eMBPar
     }
     memcpy(&config_value,config_p,sizeof(FPl011Config)) ;
 
-#if defined(CONFIG_TARGET_E2000)
-    FIOPadSetUartMux(ucPORT);
+    FIOPadCfgInitialize(&iopad_ctrl, FIOPadLookupConfig(FIOPAD0_ID));
+#if defined(CONFIG_TARGET_E2000D)
+    switch (ucPORT)
+    {
+        case FUART0_ID:
+            FIOPadSetFunc(&iopad_ctrl, FIOPAD_J33_REG0_OFFSET, FIOPAD_FUNC4);
+            FIOPadSetFunc(&iopad_ctrl, FIOPAD_J35_REG0_OFFSET, FIOPAD_FUNC4);
+            break;
+        case FUART1_ID:
+            FIOPadSetFunc(&iopad_ctrl, FIOPAD_AW47_REG0_OFFSET, FIOPAD_FUNC0);
+            FIOPadSetFunc(&iopad_ctrl, FIOPAD_AU47_REG0_OFFSET, FIOPAD_FUNC0);
+            break;
+        case FUART2_ID:
+            FIOPadSetFunc(&iopad_ctrl, FIOPAD_A43_REG0_OFFSET, FIOPAD_FUNC0);
+            FIOPadSetFunc(&iopad_ctrl, FIOPAD_A45_REG0_OFFSET, FIOPAD_FUNC0);
+            break;
+        case FUART3_ID:
+            FIOPadSetFunc(&iopad_ctrl, FIOPAD_L33_REG0_OFFSET, FIOPAD_FUNC2);
+            FIOPadSetFunc(&iopad_ctrl, FIOPAD_N31_REG0_OFFSET, FIOPAD_FUNC2);
+            break;
+        default:
+            break;
+    }
+#elif defined(CONFIG_TARGET_E2000Q)
+    switch (ucPORT)
+    {
+        case FUART0_ID:
+            FIOPadSetFunc(&iopad_ctrl, FIOPAD_J37_REG0_OFFSET, FIOPAD_FUNC4);
+            FIOPadSetFunc(&iopad_ctrl, FIOPAD_J39_REG0_OFFSET, FIOPAD_FUNC4);
+            break;
+        case FUART1_ID:
+            FIOPadSetFunc(&iopad_ctrl, FIOPAD_AW51_REG0_OFFSET, FIOPAD_FUNC0);
+            FIOPadSetFunc(&iopad_ctrl, FIOPAD_AU51_REG0_OFFSET, FIOPAD_FUNC0);
+            break;
+        case FUART2_ID:
+            FIOPadSetFunc(&iopad_ctrl, FIOPAD_A47_REG0_OFFSET, FIOPAD_FUNC0);
+            FIOPadSetFunc(&iopad_ctrl, FIOPAD_A49_REG0_OFFSET, FIOPAD_FUNC0);
+            break;
+        case FUART3_ID:
+            FIOPadSetFunc(&iopad_ctrl, FIOPAD_L37_REG0_OFFSET, FIOPAD_FUNC2);
+            FIOPadSetFunc(&iopad_ctrl, FIOPAD_N35_REG0_OFFSET, FIOPAD_FUNC2);
+            break;
+        default:
+            break;
+    }
 #endif
 
     ret = FPl011CfgInitialize(&serial, &config_value);

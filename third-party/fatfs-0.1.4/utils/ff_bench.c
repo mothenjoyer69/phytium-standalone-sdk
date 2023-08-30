@@ -271,6 +271,11 @@ static int test_diskio (
         pns++;
 
         printf("**** Single sector write test (unaligned buffer address) ****\n");
+        if (pdrv == 5||pdrv == 6) 
+        {
+            FF_ERROR("sata do not suopport unaligned address access,the test will stop.");
+            return 0;
+        }
         lba = 5;
         for (n = 0, pn(pns); n < sz_sect; n++) pbuff[n+3] = (BYTE)pn(0);
         printf(" disk_write(%u, 0x%X, %lu, 1)", pdrv, (uintptr)(pbuff+3), lba);

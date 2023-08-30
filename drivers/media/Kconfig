@@ -1,22 +1,24 @@
 
-
 menu "Media Configuration"
+    choice
+     prompt "choice fmedia driver "
+     config ENABLE_FMEDIA
+      bool
+      prompt "Use FMEDIA" 
+
+	if ENABLE_FMEDIA
     config ENABLE_FDC_DP
-        bool
-        prompt "USE FMEDIA"
-        default n
-        help
-            Select fdcdp driver component
+      bool
+      prompt "USE FMEDIA" 
 
     config ENABLE_FDC_DP_USE_LIB
-        bool
-        prompt "USE FMEDIA LIB TO LINK"
-        default n
-        help
-            Select fdcdp driver component
-    
+      bool
+      prompt "USE FMEDIA LIB TO LINK"
+
+	endif
+
+endchoice
 
 endmenu
-
 
 

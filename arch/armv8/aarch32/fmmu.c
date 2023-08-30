@@ -28,9 +28,9 @@
 #include "ftypes.h"
 #include "fmmu.h"
 #include "fcache.h"
-#include "fcp15.h"
 #include "sdkconfig.h"
 #include "fl3cache.h"
+#include "faarch32.h"
 
 #define DESC_SEC (0x2)          /* Section table select */
 
@@ -163,16 +163,13 @@ void SetMMUTable(u32 vaddrStart,
 }
 
 /* DACR, Defines the access permission for each of the sixteen memory domains. */
-unsigned long SetDomainReg(unsigned long domain_val)
+u32 SetDomainReg(u32 domain_val)
 {
-    unsigned long old_domain;
+    u32 old_domain;
 
-    asm volatile("mrc p15, 0, %0, c3, c0\r\n"
-                 : "=r"(old_domain));
-    asm volatile("mcr p15, 0, %0, c3, c0\r\n"
-                 :
-                 : "r"(domain_val)
-                 : "memory");
+    old_domain = AARCH32_READ_SYSREG_32(DACR);
+
+    AARCH32_WRITE_SYSREG_32(DACR, domain_val);
 
     return old_domain;
 }
@@ -199,15 +196,37 @@ void InitMMUTable(void)
 
 }
 
+void CpuMmuDisable(void)
+{
+    AARCH32_WRITE_SYSREG_32(TLBIALL, 0U);
+
+    u32 reg_val = AARCH32_READ_SYSREG_32(SCTLR);
+    reg_val &= ~(0x00000001U);
+    AARCH32_WRITE_SYSREG_32(SCTLR, reg_val);
+    DSB();
+}
+
+void CpuMmuEnable(void)
+{
+    u32 reg_val = AARCH32_READ_SYSREG_32(SCTLR);
+    reg_val |= (0x00000001U);
+    AARCH32_WRITE_SYSREG_32(SCTLR, reg_val);
+    DSB();
+}
+
+void CpuTlbSet(volatile unsigned long *addr)
+{
+    u32 ttbr0 = ((u32)addr | 0x6a);
+    AARCH32_WRITE_SYSREG_32(TTBR0, ttbr0);
+    DMB();
+}
 
 void InitMMU(void)
 {
-#ifdef CONFIG_USE_MMU
     CpuMmuDisable();
     SetDomainReg(0x55555555); /* refer to DACR */
     CpuTlbSet(MMUTable);
     CpuMmuEnable();
-#endif
 }
 
 
@@ -220,15 +239,15 @@ void InitMMU(void)
  */
 void InitCache(void)
 {
-    CpuDcacheCleanFlush();
-    CpuIcacheFlush();
+    FCacheDCacheFlush();
+    FCacheICacheFlush();
     FCacheL3CacheInvalidate();
-    CpuDcacheDisable();
-    CpuIcacheDisable();
+    FCacheDCacheDisable();
+    FCacheICacheDisable();
     FCacheL3CacheDisable();
     InitMMU();
-    CpuIcacheEnable();
-    CpuDcacheEnable();
+    FCacheICacheEnable();
+    FCacheDCacheEnable();
 }
 
 /**
@@ -254,9 +273,9 @@ void FSetTlbAttributes(uintptr addr, fsize_t size, u32 attrib)
 
     FCacheDCacheFlush();
     /* Invalidate all cached copies of translation table entries from TLBs that are from any level of the translation table walk. */
-    MTCP(FREG_CP15_TLBIALL, 0U) ;
+    AARCH32_WRITE_SYSREG_32(TLBIALL, 0U);
     /* Invalidate all entries from branch predictors. */
-    MTCP(FREG_CP15_BPIALL, 0U) ;
+    AARCH32_WRITE_SYSREG_32(BPIALL, 0U);
 
     DSB();
     ISB();

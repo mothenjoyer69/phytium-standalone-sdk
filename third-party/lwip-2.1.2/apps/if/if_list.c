@@ -26,7 +26,9 @@
 #include "lwip/netif.h"
 #include "lwip/dns.h"
 #include "lwip/inet.h"
+#include "lwip/init.h"
 #include "sys_arch.h"
+
 
 void ListIf(void)
 {

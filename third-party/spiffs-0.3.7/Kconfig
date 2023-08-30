@@ -1,8 +1,8 @@
-menu "SPIFFS Configuration"
+menu "Spiffs configuration"
 
 config SPIFFS_ON_FSPIM_SFUD
     bool
-    prompt "Use FSPIM(SFUD)"        
+    prompt "Use fspim(sfud)"        
     select USE_SPI
     select USE_FSPIM
     select SFUD_CTRL_FSPIM
@@ -10,7 +10,7 @@ config SPIFFS_ON_FSPIM_SFUD
 
 config SPIFFS_ON_FQSPI_SFUD
     bool
-    prompt "Use FQSPI(SFUD)"        
+    prompt "Use FQSPI(sfud)"        
     select USE_QSPI
     select USE_FQSPI
     select SFUD_CTRL_FQSPI

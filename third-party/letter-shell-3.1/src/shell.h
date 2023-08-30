@@ -14,6 +14,11 @@
 
 #include "shell_cfg.h"
 
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+
 #define SHELL_VERSION "3.0.5" /**< 版本号 */
 
 /**
@@ -485,4 +490,8 @@ signed char shellCompanionDel(Shell *shell, int id);
 void *shellCompanionGet(Shell *shell, int id);
 #endif
 
+#ifdef __cplusplus
+}
 #endif
+
+#endif // !

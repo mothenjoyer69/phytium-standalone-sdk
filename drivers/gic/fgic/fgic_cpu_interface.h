@@ -297,7 +297,7 @@ static inline s32 FGicGetICC_APR1(void)
 
 /**
  * @name:
- * @msg: static inline void FGicSetICC_EOIR0(u32 intnum) -- /* A PE writes to this register to inform the CPU interface that it has completed the processing of the specified Group 0 interrupt
+ * @msg: static inline void FGicSetICC_EOIR0(u32 intnum) --  A PE writes to this register to inform the CPU interface that it has completed the processing of the specified Group 0 interrupt
  * @return {*}
  * @param {u32} intnum
  */
@@ -311,7 +311,7 @@ static inline void FGicSetICC_EOIR0(u32 intnum)
 
 /**
  * @name:
- * @msg: static inline void FGicSetICC_EOIR1(u32 intnum) -- /* A PE writes to this register to inform the CPU interface that it has completed the processing of the specified Group 1 interrupt
+ * @msg: static inline void FGicSetICC_EOIR1(u32 intnum) --  A PE writes to this register to inform the CPU interface that it has completed the processing of the specified Group 1 interrupt
  * @return {*}
  */
 static inline void FGicSetICC_EOIR1(u32 intnum)

@@ -45,7 +45,7 @@
  * @param  addr contains the base address of the device.
  * @param  Byte contains the byte to be sent.
  */
-void FPl011SendByte(u32 addr, u8 byte)
+void FPl011SendByte(uintptr addr, u8 byte)
 {
 
     while (FUART_ISTRANSMITFULL(addr))
@@ -61,7 +61,7 @@ void FPl011SendByte(u32 addr, u8 byte)
  * and blocks until a byte has received.
  * @param  addr contains the base address of the device.
  */
-u8 FPl011RecvByte(u32 addr)
+u8 FPl011RecvByte(uintptr addr)
 {
     u32 recieved_byte;
 

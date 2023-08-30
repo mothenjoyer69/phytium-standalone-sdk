@@ -44,7 +44,7 @@
 
 ![](./figs/NotUseDefaultConfig.png)
 
-用户在这种模式下手动编写初始化代码，具体可以参考 /baremetal/example/peripheral/gic/fgic_test 下例程
+用户在这种模式下手动编写初始化代码，具体可以参考 [例程](../../../example/peripherals/gicv3/) 
 
 2.使用默认初始化的方式，此时默认以CORE0 作为主核，默认会初始化中断驱动中的所有组件，非0核 将只会初始化与多核特性相关的部分组件。具体配置如下：
 
@@ -138,7 +138,7 @@ IRQ_PRIORITY_MASK_* 中断优先级掩码一共支持以上这16个挡位，当�
 
 ## 5应用示例
 
-/baremetal/example/peripheral/gic/fgic_test  gic与interrupt 特性例程
+[例程](../../../example/peripherals/gicv3/)  gic与interrupt 特性例程
 
 ## 6API使用步骤
 

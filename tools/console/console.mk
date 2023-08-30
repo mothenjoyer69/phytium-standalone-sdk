@@ -1,19 +1,9 @@
 .PHONY: image tftp_upload serial_upload monitor
 
-CONSOLE_PY := $(STANDALONE_DIR)/tools/console/main.py
+CONSOLE_PY := $(SDK_DIR)/tools/console/main.py
 TARGET_BOOT_ELF := $(CONFIG_CONSOLE_UPLOAD_DIR)/$(CONFIG_CONSOLE_UPLOAD_IMAGE_NAME).elf
 TARGET_BOOT_BIN := $(CONFIG_CONSOLE_UPLOAD_DIR)/$(CONFIG_CONSOLE_UPLOAD_IMAGE_NAME).bin
-USER_BIN_BOOT_ADDR  ?= $(CONFIG_ROM_START_UP_ADDR)
-
-# build images and deplay to upload dir
-image:
-	@make -j
-	@cp ./$(CONFIG_TARGET_NAME).elf $(TARGET_BOOT_ELF)
-ifdef CONFIG_OUTPUT_BINARY
-	@cp ./$(CONFIG_TARGET_NAME).bin $(TARGET_BOOT_BIN)
-	@ls $(TARGET_BOOT_BIN) -l
-endif
-	@ls $(TARGET_BOOT_ELF) -l	
+USER_BIN_BOOT_ADDR ?= $(CONFIG_IMAGE_LOAD_ADDRESS)
 
 # upload image to board by tftp protocol
 tftp_upload:
@@ -37,27 +27,27 @@ tftp_upload:
 # upload image to board by ymodem protocol
 serial_upload:
 ifdef CONFIG_OUTPUT_BINARY
-	@$(STANDALONE_DIR)/tools/console/serial_access.py \
+	@$(SDK_DIR)/tools/console/serial_access.py \
 		-p "$(CONFIG_CONSOLE_PORT)" \
 		-b "$(CONFIG_CONSOLE_BAUD)" \
 		-c "loadx $(USER_BIN_BOOT_ADDR)" \
 		-r "" \
 		-t "0.5"
 
-	$(STANDALONE_DIR)/tools/console/ymodem_flash.py \
+	$(SDK_DIR)/tools/console/ymodem_flash.py \
 		-p "$(CONFIG_CONSOLE_PORT)" \
 		-b "$(CONFIG_CONSOLE_BAUD)" \
 		-f $(TARGET_BOOT_BIN)
 
 
-	$(STANDALONE_DIR)/tools/console/serial_access.py \
+	$(SDK_DIR)/tools/console/serial_access.py \
 		-p "$(CONFIG_CONSOLE_PORT)" \
 		-b "$(CONFIG_CONSOLE_BAUD)" \
 		-c "\r\n" \
 		-r "" \
 		-t "0.5"
 
-	@$(STANDALONE_DIR)/tools/console/serial_access.py \
+	@$(SDK_DIR)/tools/console/serial_access.py \
 		-p "$(CONFIG_CONSOLE_PORT)" \
 		-b "$(CONFIG_CONSOLE_BAUD)" \
 		-c "go $(USER_BIN_BOOT_ADDR)" \

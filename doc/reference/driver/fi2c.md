@@ -36,10 +36,7 @@ I2C 驱动程序管理在 I2C 总线上设备的通信，该驱动程序具备�
 
 ## 4. 应用示例
 
-### [fi2c_eeprom](../../../baremetal/example/peripheral/i2c/fi2c_eeprom/README.md)
-
-### [fi2c_slave](../../../baremetal/example/peripheral/i2c/fi2c_master_slave/README.md)
-
+### [fi2c_mio](../../../example/peripherals/i2c/README.md)
 
 ## 5. API参考
 

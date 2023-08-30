@@ -30,13 +30,13 @@
 #include "fspim_hw.h"
 #include "sdkconfig.h"
 #include "fcpu_info.h"
+#include "fio_mux.h"
+
 #ifndef SDK_CONFIG_H__
     #warning "Please include sdkconfig.h"
 #endif
 #ifdef FSPIM_VERSION_1
 #include "fgpio.h"
-#else
-#include "fiopad.h"
 #endif
  
 /* ../port/sfup_port.c */
@@ -75,7 +75,6 @@ static int SfudSpiPortSetupCs(FSpimCore *core_p)
     FGpioPin *cs_p = &core_p->cs_pin;
     FError ret = FSPIM_SUCCESS;
 
-    FPinSetFunc(FIOCTRL_SPI0_CSN0_PAD, FPIN_FUNC1); /* work as gpio */
     (void)FGpioCfgInitialize(gpio_p, &input_cfg);
     (void)FGpioPinInitialize(gpio_p, cs_p, cs_pin_id);
     FGpioSetDirection(cs_p, FGPIO_DIR_OUTPUT);
@@ -329,7 +328,7 @@ sfud_err FSpimProbe(sfud_flash *flash)
     sfud_spi *spi_p = &flash->spi; 
     sfud_err result = SFUD_SUCCESS;
     FSpim *spim_p;
-    u32 spim_id = FSPI2_ID;
+    u32 spim_id = FSPI0_ID;
 
     if (!memcmp(FSPIM0_SFUD_NAME, spi_p->name, strlen(FSPIM0_SFUD_NAME)))
     {
@@ -359,10 +358,8 @@ sfud_err FSpimProbe(sfud_flash *flash)
     spim_p = &fspim[spim_id].spim;
     FSpimConfig input_cfg = *FSpimLookupConfig(spim_id);
     u32 slave_dev = FSPIM_SLAVE_DEV_0;
-
-#if defined(FSPIM_VERSION_2) || defined(TARDIGRADE)/* E2000 */
-        FIOPadSetSpimMux(spim_id);
-#endif
+    
+    FIOPadSetSpimMux(spim_id);
 
     memset(&fspim[spim_id], 0, sizeof(fspim[spim_id]));
     if (0 != SfudSpiPortSetupCs(&fspim[spim_id]))

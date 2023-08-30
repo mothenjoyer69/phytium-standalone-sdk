@@ -64,13 +64,16 @@ EXCL_SRC += $(STANDALONE_SDK_ROOT)/common/finterrupt.c \
 EXCL_INC += $(STANDALONE_SDK_ROOT)/common/finterrupt.h \
 			$(STANDALONE_SDK_ROOT)/common/fsleep.h
 
+EXCL_SRC += $(STANDALONE_SDK_ROOT)/soc/common/fearly_uart.c
+EXCL_INC += $(STANDALONE_SDK_ROOT)/soc/common/fearly_uart.h
+
 include $(STANDALONE_SDK_ROOT)/make/build_baremetal.mk
 
 # Commit hash from git
 SDK_COMMIT=$(shell git rev-parse HEAD)
 SDK_BRANCH=$(shell git symbolic-ref --short HEAD)
 SDK_EXPORT_DATE=$(shell date '+%Y-%m-%d %H:%M:%S')
-SDK_SRC_INC_PATH := $(STANDALONE_DIR)/board \
+SDK_SRC_INC_PATH := $(STANDALONE_DIR)/soc \
 					$(STANDALONE_DIR)/drivers \
 					$(STANDALONE_DIR)/common \
 					$(STANDALONE_DIR)/doc
@@ -98,10 +101,10 @@ SDK_EXPORT_PATH := $(abspath $(PROJECT_DIR)/rtt_bsp)
 
 # delete some of the source code
 .filter_rtt_bsp:
-	@$(shell rm $(SDK_EXPORT_PATH)/board/d2000/fparameters.c -f)
-	@$(shell rm $(SDK_EXPORT_PATH)/board/e2000/fparameters.c -f)
-	@$(shell rm $(SDK_EXPORT_PATH)/board/ft2004/fparameters.c -f)
-	@$(shell rm $(SDK_EXPORT_PATH)/board/common/fsmp.* -f)
+	@$(shell rm $(SDK_EXPORT_PATH)/soc/d2000/fparameters.c -f)
+	@$(shell rm $(SDK_EXPORT_PATH)/soc/e2000/fparameters.c -f)
+	@$(shell rm $(SDK_EXPORT_PATH)/soc/ft2004/fparameters.c -f)
+	@$(shell rm $(SDK_EXPORT_PATH)/soc/common/fsmp.* -f)
 	@$(shell rm $(SDK_EXPORT_PATH)/common/finterrupt.* -f)
 	@$(shell rm $(SDK_EXPORT_PATH)/common/fsleep.* -f)
 

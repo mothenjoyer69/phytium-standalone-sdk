@@ -126,11 +126,11 @@ FError FDcDpCfgInitialize(FDcDp *instance_p);
 FError FDcDpGetDefaultConfig(FDcDp *instance_p);
 
 /*the basic params init*/
-FError FDcDpSetBasicParam(FDcDp *instance_p, u32 mode_id, u32 color_depth, u32 refresh_rate);
+FError FDcDpSetBasicParam(FDcDp *instance_p, u32 width, u32 height,u32 color_depth, u32 refresh_rate);
 
 /* init the DcDp */
-FError FDcDpInitial(FDcDp *instance_p, u32 channel_num, u32 mode_id, u32 multi_mode);
 
+FError FDcDpInitial(FDcDp *instance_p, u32 channel, u32 width, u32 height, u32 color_depth, u32 multi_mode);
 /* deinit the DcDp */
 FError FDcDpDeInitialize(FDcDp *instance_p, u32 id);
 

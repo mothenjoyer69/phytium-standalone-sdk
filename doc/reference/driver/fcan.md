@@ -32,7 +32,7 @@ CAN控制器驱动提供了CAN的控制访问方法，
 
 ## 4 应用示例
 
-### [can收发数据](../../../baremetal/example/peripheral/can)
+### [can收发数据](../../../example/peripherals/can)
 
 ## 5. API参考
 

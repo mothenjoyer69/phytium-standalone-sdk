@@ -1,3 +1,707 @@
+# Phytium Standalone SDK 2023-8-30 v1.2.0 ChangeLog
+
+Change Log since 2023-8-29
+
+## README.md
+
+- Update the doc
+
+# Phytium Standalone SDK 2023-8-30 ChangeLog
+
+Change Log since 2023-8-29
+
+## driver
+
+- modify the driver lib to adapt the new compile 
+
+## tools
+
+- add some config to generate the driver lib
+
+# Phytium Standalone SDK 2023-8-29 ChangeLog
+
+Change Log since 2023-8-25
+
+## example
+
+- modify example configs including lwip-startup,gicv3,pcie,tacho and psci.
+- add makefile about psci.
+- modify readme.md about sata.
+- add FtOut16 api call in sdio_tf_read example.
+
+# Phytium Standalone SDK 2023-8-29 ChangeLog
+
+Change Log since 2023-8-28
+
+## example
+
+- modify example configs
+
+- modify pwm, sfud example
+
+# Phytium Standalone SDK 2023-8-28 ChangeLog
+
+Change Log since 2023-8-28
+
+## example
+
+- modify example configs
+
+# Phytium Standalone SDK 2023-8-28 ChangeLog
+
+Change Log since 2023-8-24
+
+## tool
+
+- fix bug of build *.bin
+
+# Phytium Standalone SDK 2023-8-24 ChangeLog
+
+Change Log since 2023-8-24
+
+## board
+
+- modified board name of phytiumpi
+
+## README.md
+
+- modified example table
+- add phytiumpi description
+
+# Phytium Standalone SDK 2023-8-24 ChangeLog
+
+Change Log since 2023-8-24
+
+## README.md and install.py
+
+- modify label
+
+# Phytium Standalone SDK 2023-8-24 ChangeLog
+
+Change Log since 2023-8-23
+
+## baremetal
+
+- End of mission
+
+## configs
+
+- End of mission
+
+## make
+
+- End of mission,please use tools/build now
+
+## lib and third-party
+
+- remove some legacy compilation framework *.mk
+
+# Phytium Standalone SDK 2023-8-23 ChangeLog
+
+Change Log since 2023-8-22
+
+## example
+- added configs for FT2004,including ,peripherals storage and system.
+- update readme.
+
+## drivers
+- modify pcie driver
+
+# Phytium Standalone SDK 2023-8-23 ChangeLog
+
+Change Log since 2023-8-22
+
+## example
+- added configs for d2000,including network,peripherals storage and system.
+- Unified CONFIG_TARGET_NAME in network examples.
+- update psci readme.md.
+- all configs are updated.
+
+## arch
+- delete prompt "FPU trap enable" in config FPEN
+
+## tools
+-  FPsciCpuOff is replaced by while in file boot_code.
+
+# Phytium Standalone SDK 2023-8-22 ChangeLog
+
+Change Log since 2023-8-21
+
+## arch
+- add FPU trap enable
+
+## doc
+- modify document of reference
+- modify document of driver
+
+## soc
+- change define of *.h
+
+# Phytium Standalone SDK 2023-8-21 ChangeLog
+
+Change Log since 2023-8-21
+
+## example
+- adapter D2000 soc,modify fatfs, can, sfud example 
+
+## third-party
+- modify fatfs-0.1.4 port, sfud-1.0.0 ports, spiffs-0.3.7 ports
+
+# Phytium Standalone SDK 2023-8-21 ChangeLog
+
+Change Log since 2023-8-17
+
+## example
+- added configs for ft2004,including network,peripherals and storage.
+
+## drivers
+- macro definition of FDDMA_CHAN_TIMEOUT_EN is modified.
+- FDdmaSetChanTimeout was removed:This function is to be refactored.
+
+## arch
+- added cache flush before enable vfp,which can solve the problem of not being able to boot the slave in aarch32.
+
+
+# Phytium Standalone SDK 2023-8-18 ChangeLog
+
+Change Log since 2023-8-16
+
+## board
+
+- change board default config
+
+## example
+
+- modify default configs of example 
+
+# Phytium Standalone SDK 2023-8-16 ChangeLog
+
+Change Log since 2023-8-15
+
+## board
+
+- add ft2004 and d2000 spim io mux
+
+## example
+
+- modify ft2004 and d2000 configs
+
+## doc
+
+- modify how_to_use.md
+
+# Phytium Standalone SDK 2023-8-16 ChangeLog
+
+Change Log since 2023-8-15
+
+## example
+
+- solve some compile bug
+
+## tools
+
+- update console.mk with new config frame
+- solve .cpp file not include bug in compliler.mk
+
+# Phytium Standalone SDK 2023-8-15 ChangeLog
+
+Change Log since 2023-8-14
+
+## example
+
+- adds an illustrative image to the pcie routine
+
+# Phytium Standalone SDK 2023-8-14 ChangeLog
+
+Change Log since 2023-8-14
+
+## drivers
+
+* adjust the associated path to the routine in example
+
+# Phytium Standalone SDK 2023-8-14 ChangeLog
+
+Change Log since 2023-8-14
+
+## drivers
+
+* Modify sata driver
+
+# Phytium Standalone SDK 2023-8-11 ChangeLog
+
+Change Log since 2023-8-11
+
+## drivers
+
+* Modify some struct definitions in pcie
+
+# Phytium Standalone SDK 2023-8-11 ChangeLog
+
+Change Log since 2023-8-10
+
+## example
+
+- ipc, sd, pin example update with phytiumpi mode, add config
+- pin example adapt to new iomux
+
+## board
+
+- change user/makefile, modify variable name
+
+# Phytium Standalone SDK 2023-8-10 ChangeLog
+
+Change Log since 2023-8-10
+
+## example
+
+- add sfud and spiffs example
+
+# Phytium Standalone SDK 2023-8-10 ChangeLog
+
+Change Log since 2023-08-10
+
+## board
+
+- modify firefly board with io multiplexing
+
+# Phytium Standalone SDK 2023-8-10 ChangeLog
+
+Change Log since 2023-8-8
+
+## example
+
+- Adaptation of network examples to the new compilation framework is completed,including modification of the makefile and addition of related documentation,as well as the preservation of the corresponding platform configuration files.
+
+# Phytium Standalone SDK 2023-8-10 ChangeLog
+
+Change Log since 2023-08-10
+
+## board
+
+- modify firefly board with io multiplexing
+
+# Phytium Standalone SDK 2023-8-10 ChangeLog
+
+Change Log since 2023-08-10
+
+## board
+
+- modify firefly board with io multiplexing
+
+# Phytium Standalone SDK 2023-8-10 ChangeLog
+
+Change Log since 2023-08-08
+
+## arch
+
+- aarch32 boot code debug, put enable vfp operation ahead
+
+## example
+
+- update config in gicv3 and amp examples
+
+# Phytium Standalone SDK 2023-8-08 ChangeLog
+
+Change Log since 2023-08-08
+
+## drivers
+
+- add fpcie_ecam driver
+- add fpciec driver
+
+## example
+
+- alter pcie example
+
+# Phytium Standalone SDK 2023-8-08 ChangeLog
+
+Change Log since 2023-08-07
+
+## example
+
+- add new compile makefile
+- add default config
+- modify readme tutorial
+
+## board
+
+- add ft2004 d2000
+- modify e2000dq io_mux
+- change kconfig logic
+
+## drivers
+
+- add CONFIG_TARGET_PHYTIUMPI
+
+# Phytium Standalone SDK 2023-8-7 ChangeLog
+
+Change Log since 2023-08-07
+
+## example
+
+- add fatfs example, supporting tf, emmc, ram, sata
+
+# Phytium Standalone SDK 2023-8-4 ChangeLog
+
+Change Log since 2023-08-03
+
+## example
+
+- add sfud refactoring examples(sfud and spiffs examples in both spi and qspi mode)
+
+# Phytium Standalone SDK 2023-8-3 ChangeLog
+
+Change Log since 2023-07-28
+
+## example
+
+- add lwip_igmp_example ,which is used to test igmp protocol.
+
+## drivers
+
+- add FXmac_SetHash and FXmac_DeleteHash function to support hash register configuration.
+- add unicast hash enable configuration.
+- add macro definition FXMAC_BD_GET_HASH_MATCH(bd_ptr),which can indicate whether a received packet is a unicast hash or multicast hash.
+
+## third-party
+
+- add xmac_filter_update and xmac_hash_update function to support igmp_mac_filter api.
+- add macro definition FXMAC_LWIP_PORT_CONFIG_UNICAST_ADDRESS_FILITER ,which can control whether unicast hash is enabled.
+- add CONFIG_LWIP_IGMP_DEBUG,which can control whether IGMP_DEBUG is opend.
+
+# Phytium Standalone SDK 2023-7-28 ChangeLog
+
+Change Log since 2023-07-26
+
+## example
+
+- add system refactoring examples(memory_pool_test, nested_interrupt, scmi_mhu)
+
+# Phytium Standalone SDK 2023-7-26 ChangeLog
+
+Change Log since 2023-07-18
+
+## soc
+
+- rename board to soc
+
+## board
+
+- take iopad driver support demo board io mux
+- add kconfig for user Customization board
+
+# Phytium Standalone SDK 2023-7-18 ChangeLog
+
+Change Log since 2023-07-11
+
+## drivers
+
+- add iopad driver
+
+# Phytium Standalone SDK 2023-7-14 ChangeLog
+
+Change Log since 2023-07-11
+
+## tools
+
+- modify scripts to adapt freertos
+
+# Phytium Standalone SDK 2023-7-11 ChangeLog
+
+Change Log since 2023-07-11
+
+## board
+
+- modify fearly uart
+
+# Phytium Standalone SDK 2023-7-06 ChangeLog
+
+Change Log since 2023-07-03
+
+## tools
+
+- Resolved an issue where the header file could not be recognized after modification
+
+* Fixed a bug where C++ logic could not generate binary
+
+# Phytium Standalone SDK 2023-7-03 ChangeLog
+
+Change Log since 2023-06-30
+
+## arch
+
+- added new features such as smcc and psci
+- Remove the old smcc and psci methods
+
+## exampe
+
+- add psci example
+
+# Phytium Standalone SDK 2023-6-30 ChangeLog
+
+Change Log since 2023-06-28
+
+## driver
+
+- change the struct of FDcDisplayTimmingConfig
+
+# Phytium Standalone SDK 2023-6-28 ChangeLog
+
+Change Log since 2023-06-26
+
+## example
+
+- Add serial new examples
+
+## driver
+
+- Add new state clear function in fpl011_intr.c
+
+# Phytium Standalone SDK 2023-6-26 ChangeLog
+
+Change Log since 2023-06-21
+
+## arch
+
+- Add fpen choice in fboot.S to compatible with rtos startup
+
+## driver
+
+- Modify the method of reading and writing gic 64-bit registers in aarch32 mode
+
+# Phytium Standalone SDK 2023-6-20 ChangeLog
+
+Change Log since 2023-06-12
+
+## board
+
+- Added mio slave id
+
+## example
+
+- Added mio ddma example
+
+# Phytium Standalone SDK 2023-06-19 ChangeLog
+
+Change Log since 2023-06-19
+
+## third-party
+
+- add callback function eth_poll in LwipPortInputThread: to enable the NIC to send and receive packets steadily in FreeRTOS.
+
+# Phytium Standalone SDK 2023-06-19 ChangeLog
+
+Change Log since 2023-06-08
+
+## arch
+
+- restruct aarch32 system register access interface
+- delete fcp15 file
+
+## driver
+
+- add windbond qspi flash support
+
+# Phytium Standalone SDK 2023-6-16 ChangeLog
+
+Change Log since 2023-06-15
+
+## tools
+
+Added some memory check tools
+
+## doc
+
+Added user document
+
+## example
+
+Added libmetal example
+
+# Phytium Standalone SDK 2023-6-15 ChangeLog
+
+Change Log since 2023-6-12
+
+## driver
+
+- Modify the framebuffer generate method and the driver lib
+
+## driver
+
+- adjust the lvgl and the driver relation
+
+## example
+
+- adapt the driver change
+
+# Phytium Standalone SDK 2023-6-15 ChangeLog
+
+Change Log since 2023-6-12
+
+## sdmmc
+
+- Modify the variable name in sdmmc.mk to resolve the issue of variable name overloading.
+
+# Phytium Standalone SDK 2023-6-12 ChangeLog
+
+Change Log since 2023-6-12
+
+## example
+
+- modify uart ddma example
+- remove FDDMA_MAX_TRANSFER_LEN
+
+## drivers
+
+- remove FDDMA_MAX_TRANSFER_LEN
+
+# Phytium Standalone SDK 2023-6-12 ChangeLog
+
+Change Log since 2023-6-8
+
+## drivers
+
+- modify annotation and variable name in gdma driver.
+- solve customer issue in gdma.
+
+## example
+
+- modify gdma example.
+
+# Phytium Standalone SDK 2023-6-8 ChangeLog
+
+Change Log since 2023-6-8
+
+## example
+
+- modify gic example Kconfig.
+- gic example debug.
+
+# Phytium Standalone SDK 2023-6-8 ChangeLog
+
+Change Log since 2023-6-6
+
+## arch
+
+- add gcc atomic api
+
+## example
+
+- add atomic test example.
+
+# Phytium Standalone SDK 2023-6-8 ChangeLog
+
+Change Log since 2023-06-7
+
+## example
+
+- add cxx example
+- add crypto++ example
+
+## arch
+
+- support c++
+
+## lib
+
+- add some stub functions for std c++ library
+
+## third-party
+
+- add crypto++
+
+# Phytium Standalone SDK 2023-6-7 ChangeLog
+
+Change Log since 2023-6-6
+
+## example
+
+- network/raw_api/tcp_client example debug: Memory double free problem solved.
+- network/raw_api/tcp_client example modified: The new code is more robust and secure.
+
+# Phytium Standalone SDK 2023-6-7 ChangeLog
+
+Change Log since 2023-6-2
+
+## example
+
+- add wdt example.
+
+# Phytium Standalone SDK 2023-6-6 ChangeLog
+
+Change Log since 2023-6-6
+
+## arch
+
+- modify generic timer api
+
+# Phytium Standalone SDK 2023-6-05 ChangeLog
+
+Change Log since 2023-05-31
+
+## example
+
+- add timer example.
+
+# Phytium Standalone SDK 2023-6-05 ChangeLog
+
+Change Log since 2023-05-31
+
+## baremetal
+
+- modified license of libmetal demo
+- add loadelf function for openamp example
+
+## third-party
+
+- add image store file
+- complete remote processor operation ports
+
+# Phytium Standalone SDK 2023-6-2 ChangeLog
+
+Change Log since 2023-6-1
+
+## scrips
+
+- update settings.json (fileheader extentions update)
+
+# Phytium Standalone SDK 2023-5-31 ChangeLog
+
+Change Log since 2023-05-29
+
+## tools
+
+Added a new compilation framework
+
+## baremetal
+
+Added a new test code
+
+## SDK
+
+Add a series of makefile scripts
+
+# Phytium Standalone SDK 2023-5-29 ChangeLog
+
+Change Log since 2023-05-25
+
+## example
+
+- add ipc semaphore refactoring example.
+
+# Phytium Standalone SDK 2023-5-29 ChangeLog
+
+Change Log since 2023-05-23
+
+## arch
+
+- modify generic timer api, add virtual timer's use
+- delete USE_SYS_TICK kconfig
+
+## example
+
+- add generic_timer example to test physical and virtual timers
+
 # Phytium Standalone SDK 2023-05-24 v1.1.1 ChangeLog
 
 Change Log since 2023-05-23
@@ -6,7 +710,9 @@ Change Log since 2023-05-23
 
 - add developer infomation.
 - install.py update including version infomation modified.
+
 ## common
+
 - according to user issue, add a ; in fdebug.h
 
 # Phytium Standalone SDK 2023-5-23 ChangeLog
@@ -14,14 +720,17 @@ Change Log since 2023-05-23
 Change Log since 2023-05-16
 
 ## example
+
 - add LwipEthProcessLoop call in LwipTestLoop.
 - add new macro definition: CONFIG_LWIP_RX_POLL to control LwipEthProcessLoop calls.
 
 ## drivers
+
 - add new member variable: mask in struct Fxmac,which can be used to manage TX and RX interrupts.
 - add new macro definition: FXMAC_INTR_MASK,which can be used to enable TX and RX interrupts.
 
 ## third-party
+
 - delete LWIP_DEBUG_ESP_LOG in /lwip-2.1.2/Kconfig
 - add new function LwipEthProcessLoop.
 - add new callback function ethernetif_poll,which can poll network packets.
@@ -93,6 +802,14 @@ Change Log since 2023-04-20
 ## example
 
 - add new refactoring examples.
+
+# Phytium Standalone SDK 2023-4-21 ChangeLog
+
+Change Log since 2023-04-12
+
+## example
+
+- add serial refactoring example.
 
 # Phytium Standalone SDK 2023-4-20 ChangeLog
 

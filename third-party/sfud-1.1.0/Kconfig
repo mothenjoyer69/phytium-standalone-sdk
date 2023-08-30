@@ -1,16 +1,16 @@
-menu "SFUD Configuration"
+menu "Sfud configuration"
     
 
     config SFUD_CTRL_FSPIM
         bool
-        prompt "Use FSPIM"        
+        prompt "Use fspim"        
         select USE_SPI
         select USE_FSPIM
         default n
 
     if SFUD_CTRL_FSPIM
     choice SFUD_TRANS_MODE
-        prompt "Trans Mode"
+        prompt "Trans mode"
         default SFUD_TRANS_MODE_POLL_FIFO
         help
             Select Transfer Mode as Poll or Intrrupt
@@ -32,7 +32,7 @@ menu "SFUD Configuration"
             default n
     if SFUD_CTRL_FQSPI
     choice SFUD_QSPI_READ_MODE
-        prompt "QSPI Read Mode"
+        prompt "Qspi read mode"
         default SFUD_QSPI_READ_MODE_QUAD_READ
         help
             Select QSPI Read Mode as Read or Dual or Quad
@@ -41,10 +41,10 @@ menu "SFUD Configuration"
             bool "Read"
 
         config SFUD_QSPI_READ_MODE_DUAL_READ
-            bool "Dual Read"
+            bool "Dual read"
 
         config SFUD_QSPI_READ_MODE_QUAD_READ
-            bool "Quad Read"
+            bool "Quad read"
 
     endchoice #SFUD_QSPI_READ_MODE
     endif

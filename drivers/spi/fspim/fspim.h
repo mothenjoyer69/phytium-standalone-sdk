@@ -57,13 +57,13 @@ extern "C"
 #define FSPIM_CPHATYPE_OPTION  1
 #define FSPIM_FREQUENCY_OPTION  2
 
-#if defined(CONFIG_TARGET_F2000_4) || defined(CONFIG_TARGET_D2000) || defined(TARDIGRADE)
+#if defined(CONFIG_TARGET_FT2004) || defined(CONFIG_TARGET_D2000) || defined(TARDIGRADE)
 #define FSPIM_VERSION_1 /* SPIM for FT2000/4 and D2000 */
 #elif defined(CONFIG_TARGET_E2000)
 #define FSPIM_VERSION_2 /* SPIM for E2000 */
 
 #else
-#error "Invalid target board !!!"
+#error "Invalid target soc !!!"
 #endif
 
 /* add up new error code above and plust FSPIM_ERR_CODE_MAX by ONE*/

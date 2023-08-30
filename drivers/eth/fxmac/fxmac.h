@@ -124,6 +124,8 @@ extern "C"
 #define FXMAC_LOOPBACK_NO_MII_OPTION 0x00010000U
 #define FXMAC_LOOPBACK_USXGMII_OPTION 0x00020000U
 
+#define FXMAC_UNICAST_OPTION 0x00040000U
+
 #define FXMAC_GET_TXRING(instance) (instance.tx_bd_queue.bdring)
 #define FXMAC_GET_RXRING(instance) (instance.rx_bd_queue.bdring)
 
@@ -338,6 +340,9 @@ void FXmacIntrHandler(s32 vector, void *args);
 
 void FXmacClearHash(FXmac *instance_p);
 
+/* hash table set */
+FError FXmac_SetHash(FXmac *intance_p, void *mac_address);
+FError FXmac_DeleteHash(FXmac *intance_p, void *mac_address);
 
 /* debug */
 void FXmacDebugTxPrint(FXmac *instance_p);

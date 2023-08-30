@@ -107,6 +107,10 @@ struct mem_desc
 
 
 void FSetTlbAttributes(uintptr addr, fsize_t size, u32 attrib);
+void CpuMmuDisable(void);
+void CpuMmuEnable(void);
+void CpuTlbSet(volatile unsigned long *addr);
+
 
 #ifdef __cplusplus
 }

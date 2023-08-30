@@ -94,7 +94,8 @@ FGIC_CTLR_ERR_IN_GET   /* 在获取过程中出现的异常 */
 ## 5.应用示例
 
 common/interrupt.c	中断接口提供底层支持
-/baremetal/example/peripheral/gic/fgic_test  gic特性例程
+
+### [gic特性例程](../../../example/peripherals/gicv3/)
 
 ## 6.API介绍
 

@@ -78,11 +78,9 @@ XMAC 驱动程序的源文件包括，
 
 ## 4 应用示例
 
-### [fgmac_lwip_echo](../../../baremetal/example/fgmac_lwip_echo/README.md)
-
 - 启动LWIP网络协议栈，通过FXMAC驱动，支持开发板和网络主机的ping通
 
-### [lwip port](../../../third-party/lwip-2.1.2/ports/fxmac/)
+### [lwip port](../../../example/network/lwip_startup/)
 
 - fxmac 耦合lwip 功能
 

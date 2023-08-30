@@ -27,7 +27,7 @@
 #include "lwip/netif.h"
 #include "lwip/dns.h"
 #include "lwip/inet.h"
-
+#include "lwip/init.h"
 #include "shell.h"
 #include "sys_arch.h"
 int Max_mtu = -1;

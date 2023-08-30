@@ -60,7 +60,7 @@ const FI2cConfig FI2C_CONFIG_TBL[FI2C_NUM] =
         .use_7bit_addr = TRUE,
         .speed_rate = FI2C_SPEED_STANDARD_RATE
     },
-#if defined(CONFIG_TARGET_E2000) || defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_F2000_4) 
+#if defined(CONFIG_TARGET_E2000) || defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_FT2004) 
     [FI2C1_ID] =
     {
         .instance_id  = FI2C1_ID,
@@ -87,7 +87,7 @@ const FI2cConfig FI2C_CONFIG_TBL[FI2C_NUM] =
         .speed_rate = FI2C_SPEED_STANDARD_RATE
     },
 #endif      
-#if defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_F2000_4) 
+#if defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_FT2004)
     [FI2C3_ID] =
     {
         .instance_id  = FI2C3_ID,

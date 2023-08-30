@@ -33,9 +33,7 @@
 #include "fsmp.h"
 #endif
 
-#if defined(CONFIG_USE_AMP)
 #include "fcpu_info.h"
-#endif
 
 
 #ifdef __cplusplus
@@ -163,6 +161,7 @@ typedef enum
 
 void FtDumpHexWord(const u32 *ptr, u32 buflen);
 void FtDumpHexByte(const u8 *ptr, u32 buflen);
+void FtDumpHexByteDebug(const u8 *ptr, u32 buflen) ;
 
 #ifdef __cplusplus
 }

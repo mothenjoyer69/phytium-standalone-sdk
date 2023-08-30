@@ -1323,6 +1323,12 @@ static inline uint32_t timeout_from_offered(uint32_t lease, uint32_t min)
 #define ICMP_DEBUG                      LWIP_DBG_OFF
 #endif
 
+#ifdef CONFIG_LWIP_IGMP_DEBUG
+#define IGMP_DEBUG                      LWIP_DBG_ON
+#else
+#define IGMP_DEBUG                      LWIP_DBG_OFF
+#endif
+
 #ifdef CONFIG_LWIP_ICMP6_DEBUG
 #define ICMP6_DEBUG                      LWIP_DBG_ON
 #else

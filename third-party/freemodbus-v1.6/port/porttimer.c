@@ -179,9 +179,23 @@ BOOL xMBPortTimersInit(USHORT usTim1Timerout50us)
 #else
     /*20000 = 1s / 50 us*/
     tickrate_hz = (20000 / usTim1Timerout50us) - 1;
-    GenericTimerSetupSystick(tickrate_hz, FTimerExpiredISR, IRQ_PRIORITY_VALUE_11);
-    GenericTimerInterruptDisable();
+
+    /* stop timer */
+    GenericTimerStop(GENERIC_TIMER_ID0);
+    
+    /* setup and enable intrrupt */
+    InterruptSetPriority(GENERIC_TIMER_NS_IRQ_NUM, IRQ_PRIORITY_VALUE_11);
+    InterruptInstall(GENERIC_TIMER_NS_IRQ_NUM, FTimerExpiredISR, NULL, NULL);
+    InterruptUmask(GENERIC_TIMER_NS_IRQ_NUM);
+
+	GenericTimerSetTimerValue(GENERIC_TIMER_ID0, GenericTimerFrequecy() / tickrate_hz);
+
+	GenericTimerStart(GENERIC_TIMER_ID0);
+
+    GenericTimerInterruptDisable(GENERIC_TIMER_ID0);
+
     return TRUE;
+    
 #endif
 }
 
@@ -212,8 +226,8 @@ vMBPortTimersEnable()
     FTimerSetStartVal(&timer, timercfg.startcnt);
     FTimerStart(&timer);
 #else
-    GenericTimerCompare(GenericTimerFrequecy() / tickrate_hz);
-    GenericTimerInterruptEnable();
+    GenericTimerSetTimerValue(GENERIC_TIMER_ID0, GenericTimerFrequecy() / tickrate_hz);
+    GenericTimerInterruptEnable(GENERIC_TIMER_ID0);
 #endif
 }
 
@@ -226,7 +240,7 @@ vMBPortTimersDisable()
     FTIMER_INTR_S_CLEAR(&timer, intr_status);
     FTimerStop(&timer);
 #endif
-    GenericTimerInterruptDisable();
+    GenericTimerInterruptDisable(GENERIC_TIMER_ID0);
 }
 
 /* Create an ISR which is called whenever the timer has expired. This function
@@ -236,4 +250,5 @@ vMBPortTimersDisable()
 static void FTimerExpiredISR(void)
 {
     (void)pxMBPortCBTimerExpired();
+    GenericTimerSetTimerValue(GENERIC_TIMER_ID0, GenericTimerFrequecy() / tickrate_hz);
 }

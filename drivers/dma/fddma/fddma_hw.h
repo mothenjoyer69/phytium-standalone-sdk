@@ -112,7 +112,7 @@ extern "C"
 
 /** @name FDDMA_CHAN_TIMEOUT_CNT_OFFSET Register
  */
-#define FDDMA_CHAN_TIMEOUT_EN                   BIT(32)  /* 1: 使能超时机制 */
+#define FDDMA_CHAN_TIMEOUT_EN                   BIT(31)  /* 1: 使能超时机制 */
 #define FDDMA_CHAN_TIMEOUT_CNT_SET(cnt)         SET_REG32_BITS((cnt), 27, 0)  /* 超时阈值 */
 #define FDDMA_CHAN_TIMEOUT_CNT_MASK             GENMASK(27, 0)
 /**************************** Type Definitions *******************************/

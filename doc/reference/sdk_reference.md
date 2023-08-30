@@ -26,9 +26,7 @@
 
 ### I2C
 
-(./driver_reference/i2c.md)
-
-
+[](./driver/fi2c.md)
 
 ## 3. 硬件使用指南
 

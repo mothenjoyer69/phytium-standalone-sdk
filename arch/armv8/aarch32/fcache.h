@@ -49,6 +49,7 @@ void FCacheICacheDisable(void);
 void FCacheICacheInvalidate(void);
 void FCacheICacheInvalidateLine(u32 adr);
 void FCacheICacheInvalidateRange(intptr adr, u32 len);
+void FCacheICacheFlush(void);
 
 #ifdef __cplusplus
 }

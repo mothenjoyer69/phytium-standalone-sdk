@@ -88,6 +88,9 @@ _boot:
         mrs x0, hcr_el2
         orr x0, x0, #(1<<31) 
         bic x0, x0, #(1<<27) /* HCR_EL2.TGE = 0 */
+        bic x0, x0, #(1<<5)  /* HCR_EL2.AMO = 0 */
+        bic x0, x0, #(1<<4)  /* HCR_EL2.IMO = 0 */
+        bic x0, x0, #(1<<3)  /* HCR_EL2.FMO = 0 */
         /*  rw=1 el1 execution state is aarch64.*/
         msr hcr_el2, x0
         mov x0, #0b00101 
@@ -145,9 +148,15 @@ InitEl1:
 
 
     /* Trap floating point access only in case of standalone BSP */
+#ifdef CONFIG_FPEN
     mrs	x0, CPACR_EL1
 	bic	x0, x0, #(0x3 << 20)
 	msr	CPACR_EL1, x0
+#else
+    mrs	x0, CPACR_EL1
+	orr	x0, x0, #(0x3 << 20)
+	msr	CPACR_EL1, x0
+#endif
     isb
 
 

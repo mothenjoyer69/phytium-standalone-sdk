@@ -288,7 +288,7 @@ static inline int IsDescSuperset(u64 desc1, u64 desc2,
 
 static void DebugShowPte(u64 *pte, unsigned int level)
 {
-#if DUMP_PTE
+#if defined(DUMP_PTE)
     MMU_DEBUG("%d ", level);
     MMU_DEBUG("%.*s", level * 2U, ". . . ");
     MMU_DEBUG("[%d]%x: ", TableIndex(pte), pte);

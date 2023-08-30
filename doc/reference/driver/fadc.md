@@ -33,7 +33,7 @@ adc控制器驱动提供了adc的控制访问方法，
 
 ## 4 应用示例
 
-### [adc收发数据](../../../baremetal/example/peripheral/adc)
+### [adc收发数据](../../../example/peripherals/adc/)
 
 ## 5. API参考
 

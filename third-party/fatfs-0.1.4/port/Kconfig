@@ -52,7 +52,7 @@ config FATFS_SDMMC_FSDMMC_TF
 
 config FATFS_SATA_DISK
     bool "SATA"
-    default y
+    default n
     help
         Support Fatfs in SATA storage
 

@@ -219,7 +219,10 @@ extern "C"
  * Note that do not input signed int 'n'
  */
 #define LOWER_32_BITS(n) ((uint32_t)((n)&0xffffffff))
+#define UPPER_32_BITS(n) ((uint32_t)(((n) >> 16) >> 16))
 #define IS_ALIGNED(x, a) (((x) & ((typeof(x))(a)-1)) == 0)
+#define ALIGN(size, alignment) (((size) + (alignment) - 1) & ~((alignment) - 1))
+
 
 #ifndef __aligned
     #define __aligned(x) __attribute__((__aligned__(x)))

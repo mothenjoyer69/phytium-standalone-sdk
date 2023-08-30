@@ -55,7 +55,7 @@ fscmi_mhu
 ## 4. 应用示例
 
 
-### [scmi_mhu](../../../baremetal/example/system/scmi_mhu/README.md)
+### [scmi_mhu](../../../example/system/scmi_mhu/README.md)
 
 
 ## 5. API参考

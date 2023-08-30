@@ -31,7 +31,7 @@ fddma
 
 ## 4 应用示例
 
-### [通过DDMA搬运SPI数据完成回环测试](../../../baremetal/example/peripheral/dma/fddma_spi)
+### [通过DDMA搬运串口数据完成回环测试](../../../example/peripherals/serial/)
 
 ## 5. API参考
 
@@ -64,7 +64,6 @@ typedef struct
     uintptr ddr_addr;           /* DMA channel DDR address, could be source or destination */
     u32 dev_addr;               /* DMA channel Perpherial, could be source or destination */
     u32 trans_len;              /* DMA channel transfer length */
-#define FDDMA_MAX_TRANSFER_LEN      64 /* max bytes in transfer */
 #define FDDMA_MIN_TRANSFER_LEN      4  /* min bytes in transfer */
     u32 timeout;                /* timeout = 0 means no use DMA timeout */
 } FDdmaChanConfig;  /* DDMA channel instance */

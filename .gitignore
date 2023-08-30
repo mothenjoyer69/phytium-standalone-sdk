@@ -7,6 +7,9 @@
 *.ko
 *.obj
 *.elf
+*.dip
+*.bin
+*.dep
 
 # Linker output
 *.ilk

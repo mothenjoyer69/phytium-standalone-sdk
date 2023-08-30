@@ -49,7 +49,7 @@ tlsf
 
 ## 4. 应用示例
 
-### [memory pool](../../../baremetal/example/system/memory_pool_test)
+### [memory pool](../../../example/storage/memory_pool_test)
 
 ## 5. API参考
 

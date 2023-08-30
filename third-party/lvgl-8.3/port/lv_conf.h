@@ -748,15 +748,11 @@ HAL SETTINGS
 #endif
 
 /*Benchmark your system*/
-<<<<<<< HEAD
 #ifdef CONFIG_LV_USE_DEMO_BENCHMARK
     #define LV_USE_DEMO_BENCHMARK 1
 #else
     #define LV_USE_DEMO_BENCHMARK 0
 #endif
-=======
-#define LV_USE_DEMO_BENCHMARK 1
->>>>>>> public_gitlab/master
 #if LV_USE_DEMO_BENCHMARK
     /*Use RGB565A8 images with 16 bit color depth instead of ARGB8565*/
     #ifdef CONFIG_LV_DEMO_BENCHMARK_RGB565A8
@@ -767,15 +763,11 @@ HAL SETTINGS
 #endif
 
 /*Stress test for LVGL*/
-<<<<<<< HEAD
 #ifdef CONFIG_LV_USE_DEMO_STRESS
     #define LV_USE_DEMO_STRESS 1
 #else
     #define LV_USE_DEMO_STRESS 0
 #endif
-=======
-#define LV_USE_DEMO_STRESS 0
->>>>>>> public_gitlab/master
 
 /*Music player demo*/
 #ifdef CONFIG_LV_USE_DEMO_MUSIC

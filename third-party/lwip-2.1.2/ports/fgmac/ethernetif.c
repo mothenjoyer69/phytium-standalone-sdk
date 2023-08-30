@@ -50,9 +50,6 @@
 	#error "Please include sdkconfig.h first"
 #endif
 
-#ifndef CONFIG_USE_SYS_TICK
-	#error "Please enable system tick by CONFIG_USE_SYS_TICK first"
-#endif
 #include "fgeneric_timer.h"
 #include "fdebug.h"
 
