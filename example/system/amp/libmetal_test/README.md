@@ -135,11 +135,11 @@ make menuconfig_rpu
 7. 以下是调试命令窗口中载入代码的命令
 
 ```
-    setenv ipaddr 192.168.4.20              /* 设置开发板上ip */
-    setenv serverip 192.168.4.50            /* 设置目标tftp服务器ip */
-    setenv gatewayip 192.168.4.1            /* 设置网关ip */
-    tftpboot f0000000 boot.elf              /* 通过tftp通信,将例程中core0 elf 拷贝至内存中 */
-    bootelf -p f0000000                     /* 加载运行boot.elf的代码 */
+    setenv ipaddr 192.168.4.20              
+    setenv serverip 192.168.4.50            
+    setenv gatewayip 192.168.4.1            
+    tftpboot f0000000 baremetal_package.elf; 
+    bootelf -p f0000000                     
 ```
 
 ![](./fig/代码载入.png)

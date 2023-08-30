@@ -44,6 +44,12 @@ extern "C"
 /* pwm pulse amplitude of periodic variation */
 #define PWM_PULSE_CHANGE    1000
 
+#ifdef  CONFIG_TARGET_PHYTIUMPI
+#define PWM_TEST_ID FPWM2_ID
+#else
+#define PWM_TEST_ID FPWM6_ID
+#endif
+
 #ifdef __cplusplus
 }
 #endif

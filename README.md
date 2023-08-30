@@ -36,8 +36,6 @@ release 分支：发布分支，包含核心启动代码、芯片外设驱动、
 ├── README.md             --> 使用说明
 ├── arch              
 │   └── armv8             --> 架构相关
-├── baremetal
-│   └── example           --> 裸机例程
 ├── board              
 │   ├── e2000d_demo
 │   ├── e2000q_demo
@@ -50,38 +48,30 @@ release 分支：发布分支，包含核心启动代码、芯片外设驱动、
 │   ├── fprintf.h
 │   ├── fsleep.c
 │   └── fsleep.h          --> 通用方法
-├── configs
-│   ├── ft2004_aarch32_defconfig
-│   └── ft2004_aarch64_defconfig  --> 各平台默认配置
 ├── doc
 │   ├── ChangeLog.md      --> 修改记录
 │   └── reference         --> 接口说明文档
 ├── drivers
 │   ├── can
 │   ├── dma
+│   ├── ...
 │   └── watchdog          --> 外设驱动
-├── install.py            --> 安装脚本
+├── example               --> 裸机例程
 ├── lib         
 │   ├── Kconfiglib
-│   ├── lib.mk
-│   ├── libc
-│   └── nostdlib          --> 依赖库
-├── make
-│   ├── build_baremetal.mk
-│   ├── buildinfo.mk
-│   ├── complier.mk
-│   └── preconfig.mk      --> 编译脚本和链接脚本
-├── requirements.txt      --> python环境依赖组件
+│   └── libc              --> 依赖库
 ├── scripts
 ├── soc              
 │   ├── d2000
 │   ├── e2000
 │   ├── phytiumpi
 │   └── ft2004            --> soc平台相关
-├── standalone.mk
 ├── third-party
 │   └── letter-shell-3.1  --> 第三方库        
 ├── tools
+├── install.py            --> 安装脚本
+└── requirements.txt      --> python环境依赖组件
+
 ```
 
 ---
@@ -175,7 +165,7 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 - 2路 DisplayPort1.4 接口
 - 集成常用低速接口：WDT、DMAC、PWM、QSPI、SD/SDIO/eMMC、SPI Master、UART、I2C、MIO、I3C、PMBUS、GPIO、SGPIO、One-Wire、Timer、One-Wire
 
-### 3.5 PHYTIUMPI
+### 3.6 PHYTIUMPI
 
 - PHYTIUMPI 集成2个FTC664核和2个FTC310核。主要技术特征如下：
 - FTC664 核主频可达 1.8GHz，FTC310 核主频可达 1.5GHz
@@ -224,7 +214,7 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 
 | Network            | Platform Supported                        | Platform Developing                  | Component              |
 | -------------------| ------------------------------------------| ------------------------------------ | ---------------------- |
-| LWIP               | FT2000/4 <br>E2000 <br>D2000 <br>PHYTIUMPI|                                      | lwip_startup           |
+| LWIP               | FT2000/4 <br>D2000 <br>E2000 <br>PHYTIUMPI|                                      | lwip_startup           |
 | RAW                | FT2000/4 <br>E2000 <br>D2000 <br>PHYTIUMPI|                                      | raw_api                |
 
 | Storage            | Platform Supported                        | Platform Developing                  | Component              |
@@ -236,7 +226,7 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 | System             | Platform Supported                        | Platform Developing                  | Component              |
 | -------------------| ------------------------------------------| ------------------------------------ | ---------------------- |
 | LIBMETAL           | E2000 <br>D2000 <br>PHYTIUMPI             | FT2000/4                             | amp/libmetal_test      |
-| AMP                | FT2000/4 <br>E2000 <br>D2000 <br>PHYTIUMPI|                                      | amp/openamp            |
+| AMP                | E2000 <br>PHYTIUMPI                       | FT2000/4 <br>D2000                   | amp/openamp            |
 | PSCI               | FT2000/4 <br>E2000 <br>D2000 <br>PHYTIUMPI|                                      | arch/armv8/psci        |
 | SCMI               | E2000                                     |                                      | scmi_mhu               |
 | ATOMIC             | FT2000/4 <br>E2000 <br>D2000 <br>PHYTIUMPI|                                      | atomic                 |

@@ -18,16 +18,34 @@ include $(SDK_DIR)/tools/build/makeall.mk
 
 USR_BOOT_DIR		?= /mnt/d/tftboot
 
+
+load_d2000_aarch32:
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=d2000_aarch32_TEST_rpu
+
+load_d2000_aarch64:
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=d2000_aarch64_TEST_rpu
+
+load_ft2004_aarch32:
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=ft2004_aarch32_DSK_rpu
+
+load_ft2004_aarch64:
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=ft2004_aarch64_DSK_rpu
+
 load_e2000d_aarch32:
 	$(MAKE) load_kconfig LOAD_CONFIG_NAME=e2000d_aarch32_demo_rpu
+
 load_e2000d_aarch64:
 	$(MAKE) load_kconfig LOAD_CONFIG_NAME=e2000d_aarch64_demo_rpu
+
 load_e2000q_aarch32:
 	$(MAKE) load_kconfig LOAD_CONFIG_NAME=e2000q_aarch32_demo_rpu
+
 load_e2000q_aarch64:
 	$(MAKE) load_kconfig LOAD_CONFIG_NAME=e2000q_aarch64_demo_rpu
+
 load_phytiumpi_aarch32:
 	$(MAKE) load_kconfig LOAD_CONFIG_NAME=phytiumpi_aarch32_firefly_rpu
+
 load_phytiumpi_aarch64:
 	$(MAKE) load_kconfig LOAD_CONFIG_NAME=phytiumpi_aarch64_firefly_rpu
 

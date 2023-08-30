@@ -41,7 +41,7 @@
 
 #include "sfud_read_write_example.h"
 /***************** Macros (Inline Functions) Definitions *********************/
-#ifdef CONFIG_TARGET_E2000
+#if defined CONFIG_TARGET_E2000Q || defined CONFIG_TARGET_E2000D
 #define SFUD_CONTROLLER_ID  SFUD_FSPIM2_INDEX /* E2000 Default Use SPI0 id  */
 #else
 #define SFUD_CONTROLLER_ID  SFUD_FSPIM0_INDEX /* Default Use SPI0 id */
@@ -84,7 +84,7 @@ int FSfudReadWriteExample(void)
     }
     else
     {
-        printf("Sfud init success.\r\n");
+        // printf("Sfud init success.\r\n");
     }
 
     flash = sfud_get_device(SFUD_CONTROLLER_ID);

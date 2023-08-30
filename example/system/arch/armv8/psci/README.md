@@ -72,11 +72,11 @@
 3. 按照以下方式将elf 文件烧录至开发板内存种
 
 ```
-    setenv ipaddr 192.168.4.20              /* 设置开发板上ip */
-    setenv serverip 192.168.4.50            /* 设置目标tftp服务器ip */
-    setenv gatewayip 192.168.4.1            /* 设置网关ip */
-    tftpboot f0000000 e2000d_aarch32_demo_boot.elf.elf              /* 通过tftp通信,将例程中 elf 拷贝至内存中 */
-    bootelf -p f0000000                     /* 加载运行boot.elf的代码 */
+    setenv ipaddr 192.168.4.20              
+    setenv serverip 192.168.4.50            
+    setenv gatewayip 192.168.4.1           
+    tftpboot f0000000 boot.elf              
+    bootelf -p f0000000                     
 ```
 
 1. 程序内交互命令：

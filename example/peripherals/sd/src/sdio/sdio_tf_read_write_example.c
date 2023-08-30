@@ -93,9 +93,9 @@ int FSdioTfCardReadWriteExample(void)
     tf_card_config.slot = SD_CONTROLLER_ID;
     tf_card_config.type = SDMMC_HOST_TYPE_FSDIO;
     tf_card_config.flags = SDMMC_HOST_REMOVABLE_CARD; /* TF card is removable on board */
-    tf_card_config.bus_speed_mode =  SD_BUS_SPEED_MODE;
+    tf_card_config.bus_speed_mode = SD_BUS_SPEED_MODE;
 
-    FtOut32((uintptr)0x32b31178, 0x1f); /* set delay of SDIO-1 on E2000 Demo otherwise detect may fail */
+    FtOut16((uintptr)0x32b31178, 0x001f); /* set delay of SDIO-1 on E2000 Demo otherwise detect may fail */
 
     if (TF_WORK_DMA) /* data transfer type, by fifo wr or DMA */
     {

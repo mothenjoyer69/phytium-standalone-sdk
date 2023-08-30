@@ -151,15 +151,15 @@ static void FPwmIrqSet(FPwmCtrl *instance_p, u32 channel)
 int FPwmDualChannelExample()
 {
     u32 ret = FPWM_SUCCESS;
-    u32 pwm_id = FPWM2_ID;
+    u32 pwm_id = PWM_TEST_ID;
     FPwmVariableConfig pwm_cfg;
     
 #if defined(TARDIGRADE)
     FMioPwmInit();
 #else   
     /*set channel 0 and 1 iopad*/
-    FIOPadSetPwmMux(FPWM7_ID, 0);
-    FIOPadSetPwmMux(FPWM7_ID, 1);
+    FIOPadSetPwmMux(pwm_id, 0);
+    FIOPadSetPwmMux(pwm_id, 1);
 
     /*init pwm config*/
     memset(&pwm_ctrl, 0, sizeof(pwm_ctrl));

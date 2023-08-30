@@ -59,7 +59,7 @@ static FPwmConfig pwm_config;
 int FPwmDeadBandExample()
 {
     u32 ret = FPWM_SUCCESS;
-    u32 pwm_id = FPWM2_ID;
+    u32 pwm_id = PWM_TEST_ID;
     FPwmVariableConfig pwm_cfg;
     FPwmDbVariableConfig db_cfg;
     

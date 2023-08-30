@@ -30,16 +30,19 @@ else
 		-Wl,--no-whole-archive $(EXTRALIBS) -Wl,--end-group  -o  $@
 endif
 
-ifdef CONFIG_OUTPUT_ASM_DIS
+ifdef CONFIG_OUTPUT_BINARY
 	@echo "  COPY    $(IMAGE_OUT_NAME).bin"
 	$(OBJCOPY) -v -O binary   $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).elf $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).bin
+endif
+
+ifdef CONFIG_OUTPUT_ASM_DIS
 	@echo "  -D    $(IMAGE_OUT_NAME).asm"
 	$(OD) -D $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).elf > $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).asm
 	@echo "  -S    $(IMAGE_OUT_NAME).dis"
 	$(OD) -S $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).elf > $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).dis
+endif
 	@echo "	Soc is $(CONFIG_SOC_NAME)$(CONFIG_TARGET_TYPE_NAME)"
 	@echo "	Execution state is $(CONFIG_ARCH_EXECUTION_STATE)"
-endif
 
 link_info:
 	@echo LDFLAGS: $(LDFLAGS)

@@ -1,3 +1,60 @@
+# Phytium Standalone SDK 2023-8-30 v1.2.0 ChangeLog
+
+Change Log since 2023-8-29
+
+## README.md
+
+- Update the doc
+
+# Phytium Standalone SDK 2023-8-30 ChangeLog
+
+Change Log since 2023-8-29
+
+## driver
+
+- modify the driver lib to adapt the new compile 
+
+## tools
+
+- add some config to generate the driver lib
+
+# Phytium Standalone SDK 2023-8-29 ChangeLog
+
+Change Log since 2023-8-25
+
+## example
+
+- modify example configs including lwip-startup,gicv3,pcie,tacho and psci.
+- add makefile about psci.
+- modify readme.md about sata.
+- add FtOut16 api call in sdio_tf_read example.
+
+# Phytium Standalone SDK 2023-8-29 ChangeLog
+
+Change Log since 2023-8-28
+
+## example
+
+- modify example configs
+
+- modify pwm, sfud example
+
+# Phytium Standalone SDK 2023-8-28 ChangeLog
+
+Change Log since 2023-8-28
+
+## example
+
+- modify example configs
+
+# Phytium Standalone SDK 2023-8-28 ChangeLog
+
+Change Log since 2023-8-24
+
+## tool
+
+- fix bug of build *.bin
+
 # Phytium Standalone SDK 2023-8-24 ChangeLog
 
 Change Log since 2023-8-24

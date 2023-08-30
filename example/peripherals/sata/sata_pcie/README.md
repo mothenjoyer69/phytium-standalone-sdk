@@ -98,13 +98,13 @@ bootelf -p 0x90100000
 
 ><font size="1">描述输入输出情况，列出存在哪些输出，对应的输出是什么（建议附录相关现象图片）</font><br />
 
-#### 2.4.1 SATA PCIE PIO模式读写测试例程测试例程
+#### 2.4.1 SATA PCIE PIO模式读写测试例程
 ```
 $ psata pio
 ```
 ![psata_pio](./fig/psata_pio.png)
 
-#### 2.4.2 SATA PCIE FPDMA模式读写测试例程测试例程
+#### 2.4.2 SATA PCIE FPDMA模式读写测试例程
 ```
 $ psata fpdma
 ```

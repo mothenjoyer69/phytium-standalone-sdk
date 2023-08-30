@@ -50,7 +50,7 @@
 
 #include "sfud_spiffs_basic_example.h"
 /***************** Macros (Inline Functions) Definitions *********************/
-#ifdef CONFIG_TARGET_E2000
+#if defined CONFIG_TARGET_E2000Q || defined CONFIG_TARGET_E2000D
 #define MOUNT_CONTROLLER_ID  SFUD_FSPIM2_INDEX /* E2000 Default Use SPI0 id  */
 #else
 #define MOUNT_CONTROLLER_ID  SFUD_FSPIM0_INDEX /* Default Use SPI0 id */

@@ -31,7 +31,7 @@
 #include "fassert.h"
 #include "fparameters.h"
 #include "fsleep.h"
-
+#include "fio.h"
 #include "sdkconfig.h"
 #ifndef SDK_CONFIG_H__
     #warning "Please include sdkconfig.h"
@@ -74,6 +74,7 @@ int FEmmcDetectExample(void)
     emmc_card_config.slot = FSDIO0_ID;
     emmc_card_config.type = SDMMC_HOST_TYPE_FSDIO;
     emmc_card_config.bus_speed_mode = SDMMC_SDR_25;
+   
 
     if (SD_WORK_DMA) /* data transfer type, by fifo wr or DMA */
     {

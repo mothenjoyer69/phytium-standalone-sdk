@@ -16,7 +16,7 @@ BUILD_SUBDIRECTORY_PATH ?=  $(shell basename $(CURRENT_DIR))
 BUILD_PATH := $(BUILD_OUT_PATH)/$(BUILD_SUBDIRECTORY_PATH)
 
 # Define the library name as the output path and library name
-LIBS = $(BUILD_OUT_PATH)/$(LIBS_NAME) 
+LIBS ?= $(BUILD_OUT_PATH)/$(LIBS_NAME) 
 
 # need check deps
 ifdef CONFIG_CHECK_DEPS
