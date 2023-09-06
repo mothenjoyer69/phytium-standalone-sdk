@@ -1,3 +1,58 @@
+# Phytium Standalone SDK 2023-9-04 ChangeLog
+
+Change Log since 2023-9-01
+## example
+
+- rename configs of default
+
+# Phytium Standalone SDK 2023-9-01 ChangeLog
+
+Change Log since 2023-9-01
+## driver
+
+- change the fdcdp lib,and change the float abi in the aarch32 compile
+
+# Phytium Standalone SDK 2023-9-01 ChangeLog
+
+## driver
+
+- change the fdcdp lib,and change the float abi in the aarch32 compile
+# Phytium Standalone SDK 2023-9-01 ChangeLog
+
+Change Log since 2023-9-01
+
+## example
+
+- add pcie example for d2000/ft2004
+
+## tools
+
+- update compiler file for debug
+
+# Phytium Standalone SDK 2023-9-01 ChangeLog
+
+Change Log since 2023-8-31
+
+## board
+
+- use lowercase name for the board names
+
+# Phytium Standalone SDK 2023-8-31 ChangeLog
+
+Change Log since 2023-8-31
+
+## third-party
+
+- modify the sdmmc and cherryusb to adapt the rtos
+
+# Phytium Standalone SDK 2023-8-31 ChangeLog
+
+Change Log since 2023-8-25
+
+## example
+
+- add sata intr example
+
 # Phytium Standalone SDK 2023-8-30 v1.2.0 ChangeLog
 
 Change Log since 2023-8-29
@@ -12,7 +67,7 @@ Change Log since 2023-8-29
 
 ## driver
 
-- modify the driver lib to adapt the new compile 
+- modify the driver lib to adapt the new compile
 
 ## tools
 
@@ -36,7 +91,6 @@ Change Log since 2023-8-28
 ## example
 
 - modify example configs
-
 - modify pwm, sfud example
 
 # Phytium Standalone SDK 2023-8-28 ChangeLog
@@ -101,10 +155,12 @@ Change Log since 2023-8-23
 Change Log since 2023-8-22
 
 ## example
+
 - added configs for FT2004,including ,peripherals storage and system.
 - update readme.
 
 ## drivers
+
 - modify pcie driver
 
 # Phytium Standalone SDK 2023-8-23 ChangeLog
@@ -112,29 +168,35 @@ Change Log since 2023-8-22
 Change Log since 2023-8-22
 
 ## example
+
 - added configs for d2000,including network,peripherals storage and system.
 - Unified CONFIG_TARGET_NAME in network examples.
 - update psci readme.md.
 - all configs are updated.
 
 ## arch
+
 - delete prompt "FPU trap enable" in config FPEN
 
 ## tools
--  FPsciCpuOff is replaced by while in file boot_code.
+
+- FPsciCpuOff is replaced by while in file boot_code.
 
 # Phytium Standalone SDK 2023-8-22 ChangeLog
 
 Change Log since 2023-8-21
 
 ## arch
+
 - add FPU trap enable
 
 ## doc
+
 - modify document of reference
 - modify document of driver
 
 ## soc
+
 - change define of *.h
 
 # Phytium Standalone SDK 2023-8-21 ChangeLog
@@ -142,9 +204,11 @@ Change Log since 2023-8-21
 Change Log since 2023-8-21
 
 ## example
-- adapter D2000 soc,modify fatfs, can, sfud example 
+
+- adapter D2000 soc,modify fatfs, can, sfud example
 
 ## third-party
+
 - modify fatfs-0.1.4 port, sfud-1.0.0 ports, spiffs-0.3.7 ports
 
 # Phytium Standalone SDK 2023-8-21 ChangeLog
@@ -152,15 +216,17 @@ Change Log since 2023-8-21
 Change Log since 2023-8-17
 
 ## example
+
 - added configs for ft2004,including network,peripherals and storage.
 
 ## drivers
+
 - macro definition of FDDMA_CHAN_TIMEOUT_EN is modified.
 - FDdmaSetChanTimeout was removed:This function is to be refactored.
 
 ## arch
-- added cache flush before enable vfp,which can solve the problem of not being able to boot the slave in aarch32.
 
+- added cache flush before enable vfp,which can solve the problem of not being able to boot the slave in aarch32.
 
 # Phytium Standalone SDK 2023-8-18 ChangeLog
 
@@ -172,7 +238,7 @@ Change Log since 2023-8-16
 
 ## example
 
-- modify default configs of example 
+- modify default configs of example
 
 # Phytium Standalone SDK 2023-8-16 ChangeLog
 
@@ -2779,7 +2845,7 @@ Change Log since v0.0.10
 
 ## baremetal/example
 
-- add gmac_test example to support gmac 'recv intrrupt'
+- add gmac_test example to support gmac 'recv interrupt'
 - add lwip_test example to support 'host ping'
 
 ## third-party

@@ -99,7 +99,7 @@ void FGenericVirtualTimerStart(void)
 	/* stop timer */
 	GenericTimerStop(GENERIC_TIMER_ID1);
     
-    /* setup and enable intrrupt */
+    /* setup and enable interrupt */
     InterruptSetPriority(GENERIC_VTIMER_IRQ_NUM, 0);
     InterruptInstall(GENERIC_VTIMER_IRQ_NUM, FGenericVirtualTimerHandler, NULL, NULL);
     InterruptUmask(GENERIC_VTIMER_IRQ_NUM);

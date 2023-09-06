@@ -91,7 +91,7 @@ CONFIG_E2000Q_DEMO_BOARD=y
 #
 # Build project name
 #
-CONFIG_TARGET_NAME="sata_co"
+CONFIG_TARGET_NAME="sata_controller"
 # end of Build project name
 # end of Board Configuration
 

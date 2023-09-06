@@ -7,15 +7,22 @@
 注:SATA硬盘正确连接开发板后可在启动打印中查看到相关信息，参考例程中使用E2000Q TestA开发板，默认ahci_host = 0，若连接方式或开发板不同，请根据实际情况进行修改。SATA硬盘成功连接开发板后，在开发板启动打印内容中，可以查询其信息以供参考。
 
 SATA PCIE PIO模式读写测试例程 (sata_pcie_pio_example.c)
-- 初始化PCIE基本配置，初始化SATA基本配置，打开中断
+- 初始化PCIE基本配置，初始化SATA基本配置
 - 在指定起始块处使用PIO模式写入字符串
 - 在该块处使用PIO模式读取字符串内容，并打印
-- 验证读写操作成功，屏蔽中断，去初始化SATA
+- 验证读写操作成功，去初始化SATA
 
 SATA PCIE FPDMA模式读写测试例程 (sata_pcie_fpdma_example.c)
-- 初始化PCIE基本配置，初始化SATA基本配置，打开中断
+- 初始化PCIE基本配置，初始化SATA基本配置
 - 在指定起始块处使用PIO模式写入字符串
 - 在该块处使用PIO模式读取字符串内容，并打印
+- 验证读写操作成功，去初始化SATA
+
+SATA PCIE PIO中断模式读写测试例程 (sata_pcie_pio_intr_example.c)
+- 初始化PCIE基本配置，初始化SATA基本配置,打开中断
+- 在指定起始块处使用PIO模式写入字符串
+- 在该块处使用PIO模式读取字符串内容，并打印
+- 在以上过程中，根据打印信息，可判断是否触发中断
 - 验证读写操作成功，屏蔽中断，去初始化SATA
 
 ## 2. 如何使用例程
@@ -109,6 +116,12 @@ $ psata pio
 $ psata fpdma
 ```
 ![psata_fpdma](./fig/psata_fpdma.png)
+
+#### 2.4.3 SATA PCIE PIO中断模式读写测试例程
+```
+$ psata pio_intr
+```
+![psata_pio_intr](./fig/psata_pio_intr.png)
 
 ## 3. 如何解决问题
 

@@ -30,14 +30,14 @@
 #include "ftypes.h"
 #include "fpcie_ecam.h"
 #include "fpcie_ecam_common.h"
-#include "pcie_ep_rc_example.h"
+#include "pcie_enumerate_example.h"
 
 #include "sdkconfig.h"
 #ifndef SDK_CONFIG_H__
     #warning "Please include sdkconfig.h"
 #endif
 
-#include "pcie_ep_rc_example.h"
+#include "pcie_enumerate_example.h"
 
 /************************** Constant Definitions *****************************/
 

@@ -1,6 +1,8 @@
 
 include $(PROJECT_DIR)/sdkconfig
 include $(SDK_DIR)/tools/build/baremetal_include.mk
+# for other sdk depends on standalone sdk
+-include $(EXTERNAL_PATH)/include.mk
 include $(SDK_DIR)/arch/$(subst ",,$(CONFIG_ARCH_NAME)/$(CONFIG_ARCH_EXECUTION_STATE))/arch_compiler.mk
 
 LD_FILE_NAME := $(LD_NAME).ld

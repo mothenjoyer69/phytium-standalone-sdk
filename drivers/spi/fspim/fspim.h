@@ -141,8 +141,8 @@ typedef struct
 {
     u32                  instance_id;  /* Device instance id */
     uintptr              base_addr;    /* Device base address */
-    u32                  irq_num;      /* Device intrrupt id */
-    u32                  irq_prority;  /* Device intrrupt priority */
+    u32                  irq_num;      /* Device interrupt id */
+    u32                  irq_prority;  /* Device interrupt priority */
     FSpimWorkMode        work_mode;    /* Device work mode */
     FSpimSlaveDevice     slave_dev_id; /* Slave device id */
     u32                  max_freq_hz;  /* Clock frequency in Hz */

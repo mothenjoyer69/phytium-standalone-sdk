@@ -77,32 +77,12 @@ static void PCieIntxInit(FPcieEcam *instance_p)
 
 static FError FPcieInit(FPcieEcam *pcie_device)
 {
-    // FError ret = FSATA_SUCCESS;
-    // /* 第一步初始化pcie_obj这个实例，初始化mem，io资源成员 */
-    // ret = FPcieEcamCfgInitialize(pcie_device, FPcieEcamLookupConfig(FPCIE_ECAM_INSTANCE0),NULL);
-    // if (FSATA_SUCCESS != ret)
-    // {
-    //     FSATA_ERROR("FPcieEcamCfgInitialize failed.\n");
-    //     return FSATA_ERR_OPERATION;
-    // }
-
-    // FSATA_DEBUG("\n");
-    // FSATA_DEBUG("	PCI:\n");
-    // FSATA_DEBUG("	B:D:F			VID:PID			parent_BDF			class_code\n");
-
-    // ret = FPcieScanBus(pcie_device, 0, 0xffffffff);
-    // if (FSATA_SUCCESS != ret)
-    // {
-    //     FSATA_ERROR("FPcieScanBus failed.\n");
-    //     return FSATA_ERR_OPERATION;
-    // }
     FPcieEcamCfgInitialize(pcie_device, FPcieEcamLookupConfig(FPCIE_ECAM_INSTANCE0),NULL);
     FSATA_DEBUG("\n");
     FSATA_DEBUG("	PCI:\n");
     FSATA_DEBUG("	B:D:F			VID:PID			parent_BDF			class_code\n");
     FPcieEcamEnumerateBus(pcie_device,0) ;
     PCieIntxInit(pcie_device);    /*注册pcie intx中断处理函数*/
-
 }
 
 static FError SataPcieIrqInstall(FSataCtrl *sata_device, FPcieEcam *pcie_device, u8 bus, u8 device, u8 function)
@@ -117,7 +97,7 @@ static FError SataPcieIrqInstall(FSataCtrl *sata_device, FPcieEcam *pcie_device,
 	intx_fun.function = function;
 
     /*将bdf的interrupt pin和interrupt line进行初始化，并将intx_fun写入到pcie_obj成员中，初始化pcie_obj*/
-    ret = FPcieEcamIntxRegister(pcie_device, bus,device,function, &intx_fun);
+    ret = FPcieEcamIntxRegister(pcie_device, bus, device, function, &intx_fun);
     if (FSATA_SUCCESS != ret)
     {
         FSATA_ERROR("FPcieIntxRegiterIrqHandler failed.\n");
@@ -130,40 +110,43 @@ static FError SataPcieIrqInstall(FSataCtrl *sata_device, FPcieEcam *pcie_device,
 static void FSataDhrsIrq(void *args)
 {
     FSataCtrl *instance_p = (FSataCtrl *)args;
-    FSATA_DEBUG("FSataDhrsIrq.");
+    printf("Sata pcie DEVICE-TO-HOST register fis interrupt.\n");
     instance_p->dhrs_flag = 1;
 }
 
 static void FSataPssIrq(void *args)
 {
     /* pio setup fis irq handler */
+    printf("Sata pcie pio setup fis interrupt.\n");
 }
 
 static void FSataSdbIrq(void *args)
 {
     FSataCtrl *instance_p = (FSataCtrl *)args;
-    FSATA_DEBUG("FSataSdbIrq.");
+    printf("Sata pcie set device bits interrupt.\n");
     instance_p->sdb_flag = 1;
 }
 
 static void FSataConnectIrq(void *args)
 {
-    /* connnect irq handler */
+    /*connnect irq handler */
+    printf("Sata pcie port connect change status interrupt.\n");
 }
 
-static void FSataIrqInit(FSataCtrl *instance_p)
+void FSataPcieIrqInit(u32 ahci_host)
 {
-    FSataSetHandler(instance_p, FSATA_PORT_IRQ_CONNECT, FSataConnectIrq, NULL);
-    FSataSetHandler(instance_p, FSATA_PORT_IRQ_SDB_FIS, FSataSdbIrq, instance_p);
-    FSataSetHandler(instance_p, FSATA_PORT_IRQ_D2H_REG_FIS, FSataDhrsIrq, instance_p);
-    FSataSetHandler(instance_p, FSATA_PORT_IRQ_PIOS_FIS, FSataPssIrq, NULL);
-    FSataIrqEnable(instance_p, FSATA_PORT_IRQ_FREEZE);
+    u32 instance_id = ahci_host;
+    FSataSetHandler(&sata_device[instance_id], FSATA_PORT_IRQ_CONNECT, FSataConnectIrq, NULL);
+    FSataSetHandler(&sata_device[instance_id], FSATA_PORT_IRQ_SDB_FIS, FSataSdbIrq, &sata_device[instance_id]);
+    FSataSetHandler(&sata_device[instance_id], FSATA_PORT_IRQ_D2H_REG_FIS, FSataDhrsIrq, &sata_device[instance_id]);
+    FSataSetHandler(&sata_device[instance_id], FSATA_PORT_IRQ_PIOS_FIS, FSataPssIrq, NULL);
+    FSataIrqEnable(&sata_device[instance_id], FSATA_PORT_IRQ_FREEZE);
+}
 
-    FSataConfig *config = &(instance_p->config);
-    InterruptSetPriority(config->irq_num, 0);
-    /*InterruptInstall，注册中断编号，中断响应函数，及中断响应函数的参数*/
-    InterruptInstall(config->irq_num, (IrqHandler)FSataIrqHandler, instance_p, config->instance_name);
-    InterruptUmask(config->irq_num);
+void FSataPcieIrqDeInit(u32 ahci_host)
+{
+    u32 instance_id = ahci_host;
+    FSataIrqDisable(&sata_device[instance_id], FSATA_PORT_IRQ_FREEZE);
 }
 
 FError FSataPcieInit(u32 ahci_host)
@@ -200,9 +183,9 @@ FError FSataPcieInit(u32 ahci_host)
     for (host = 0; host < pcie_device.scans_bdf_count; host++)
     {
 
-        bus		= pcie_device.scans_bdf[host].bus		 ;
-		device	= pcie_device.scans_bdf[host].device	 ;
-		function= pcie_device.scans_bdf[host].function ;
+        bus		= pcie_device.scans_bdf[host].bus;
+		device	= pcie_device.scans_bdf[host].device;
+		function= pcie_device.scans_bdf[host].function;
 
         FPcieEcamReadConfigSpace(&pcie_device,bus,device,function,FPCIE_CCR_REV_CLASSID_REGS,&config_data) ;
 		class =  config_data >> 8;
@@ -275,8 +258,6 @@ FError FSataPcieInit(u32 ahci_host)
         FSATA_ERROR("FSataAhciReadInfo failed, ret: 0x%x", ret);
         return FSATA_ERR_OPERATION;     
     }
-        
-    FSataIrqInit(&sata_device[instance_id]);
 
     return ret;
 }
@@ -320,8 +301,6 @@ FError FSataPcieReadWrite(u8 ahci_host, u32 blk, int blk_num, u8 *buffer, u32 tr
 int FSataPcieDeinit(u32 ahci_host)
 {
     u32 instance_id = ahci_host;
-    /*interrupt deinit*/
-    InterruptMask(sata_device[instance_id].config.irq_num);
     /*sata deinit*/
     FSataCfgDeInitialize(&sata_device[instance_id]);
     /*reset the sata_host_count*/

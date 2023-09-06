@@ -63,7 +63,7 @@
 
 /* Board Configuration */
 
-#define CONFIG_BOARD_NAME "DSK"
+#define CONFIG_BOARD_NAME "dsk"
 #define CONFIG_FT2004_DSK_BOARD
 
 /* IO mux configuration when board start up */
@@ -72,7 +72,7 @@
 
 /* Build project name */
 
-#define CONFIG_TARGET_NAME "sata_pc"
+#define CONFIG_TARGET_NAME "sata_pcie"
 /* end of Build project name */
 /* end of Board Configuration */
 
@@ -123,7 +123,6 @@
 
 /* Pcie Configuration */
 
-/* CONFIG_ENABLE_F_PCIE is not set */
 #define CONFIG_ENABLE_FPCIE_ECAM
 /* CONFIG_ENABLE_FPCIEC is not set */
 /* end of Pcie Configuration */

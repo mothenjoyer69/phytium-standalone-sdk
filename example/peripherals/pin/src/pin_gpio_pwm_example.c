@@ -89,7 +89,7 @@ static inline void SetupSysTick(IrqHandler tick_cb)
     /* stop timer */
     GenericTimerStop(GENERIC_TIMER_ID0);
     
-    /* setup and enable intrrupt */
+    /* setup and enable interrupt */
     InterruptSetPriority(GENERIC_TIMER_NS_IRQ_NUM, SYS_TICKINTR_PRIORITY);
     InterruptInstall(GENERIC_TIMER_NS_IRQ_NUM, tick_cb, NULL, NULL);
     InterruptUmask(GENERIC_TIMER_NS_IRQ_NUM);

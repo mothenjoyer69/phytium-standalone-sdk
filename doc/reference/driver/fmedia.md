@@ -118,7 +118,7 @@ typedef struct
   u32 instance_id;         /* dc id */
   uintptr dcch_baseaddr;   /* DC channel register address*/
   uintptr dcctrl_baseaddr; /* DC control register address */
-  u32 irq_num;             /* Device intrrupt id */
+  u32 irq_num;             /* Device interrupt id */
 } FDcConfig;
 
 typedef struct

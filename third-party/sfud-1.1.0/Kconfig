@@ -13,13 +13,13 @@ menu "Sfud configuration"
         prompt "Trans mode"
         default SFUD_TRANS_MODE_POLL_FIFO
         help
-            Select Transfer Mode as Poll or Intrrupt
+            Select Transfer Mode as Poll or Interrupt
 
         config SFUD_TRANS_MODE_POLL_FIFO
             bool "Poll"
 
         config SFUD_TRANS_MODE_INTRRUPT
-            bool "Intrrupt"
+            bool "Interrupt"
 
     endchoice #SFUD_TRANS_MODE
     endif

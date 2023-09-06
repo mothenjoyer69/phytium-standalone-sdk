@@ -68,6 +68,10 @@ FError FSataPcieInit(u32 ahci_host);
 FError FSataPcieReadWrite(u8 ahci_host, u32 blk, int blk_num, u8 *buffer, u32 trans_type);
 /*sata pcie deinit funtion*/
 int FSataPcieDeinit(u32 ahci_host);
+/*set the sata interrupt*/
+void FSataPcieIrqInit(u32 ahci_host);
+/*deinit the sata interrupt*/
+void FSataPcieIrqDeInit(u32 ahci_host);
 #ifdef __cplusplus
 }
 #endif

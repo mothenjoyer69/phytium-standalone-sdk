@@ -183,7 +183,7 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 
 | Peripherals                    | Platform Supported                        | Platform Developing                  | Component            |
 | ------------------------------ | ------------------------------------------| ------------------------------------ | -------------------- |
-| Generic Intrrupt Controller v3 | FT2000/4 <br>E2000 <br>D2000 <br>PHYTIUMPI|                                      | gicv3                |
+| Generic Interrupt Controller v3 | FT2000/4 <br>E2000 <br>D2000 <br>PHYTIUMPI|                                      | gicv3                |
 | Generic Timer                  | FT2000/4 <br>E2000 <br>D2000 <br>PHYTIUMPI|                                      | generic_timer        |
 | UART (PrimeCell PL011)         | FT2000/4 <br>E2000 <br>D2000 <br>PHYTIUMPI|                                      | serial               |
 | ADC                            | E2000                                     |                                      | adc                  |
@@ -201,7 +201,7 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 | MIO                            | E2000 <br>PHYTIUMPI                       |                                      | i2c & serial         |
 | SDMMC                          | FT2000/4 <br>D2000                        |                                      | sd                   |
 | SDIO                           | E2000 <br>PHYTIUMPI                       |                                      | sd                   |
-| PCIE EP & RC                   | E2000                                     | FT2004/D2000                         | pcie/ep & rc         |
+| PCIE RC                   | E2000/FT2004/D2000                                    |                          | pcie rc         |
 | SATA                           | E2000                                     |                                      | sata/sata_controller |
 | SATA PCIE                      | FT2000/4 <br>E2000 <br>D2000              |                                      | sata/sata_pcie       |
 | PWM                            | E2000 <br>PHYTIUMPI                       |                                      | pwm                  |
@@ -275,8 +275,6 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 #### 5.1.17 [FSDIO](./doc/reference/driver/fsdio.md)
 
 #### 5.1.18 [FMEDIA](doc/reference/driver/fmedia.md)
-
-#### 5.1.19 [FPCIEC](./doc/reference/driver/fpciec.md)
 
 ### 5.2 MEMORY
 

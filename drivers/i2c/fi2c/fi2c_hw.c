@@ -422,7 +422,7 @@ u32 FI2cClearIntrBits(uintptr addr, u32 *last_err_p)
 
     const u32 stat = FI2C_READ_INTR_STAT(addr);
 
-    /* read to clr intrrupt status bits */
+    /* read to clr interrupt status bits */
     if (stat & FI2C_INTR_TX_ABRT)
     {
         *last_err_p = FI2C_READ_REG32(addr, FI2C_TX_ABRT_SOURCE_OFFSET); /* read out abort sources */

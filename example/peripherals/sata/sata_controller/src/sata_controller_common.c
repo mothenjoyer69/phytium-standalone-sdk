@@ -57,48 +57,56 @@ static u32 port = FSATA_CONTROLLER_DEFAULT_PORT;
 static void FSataDhrsIrq(void *args)
 {
     FSataCtrl *instance_p = (FSataCtrl *)args;
-    FSATA_DEBUG("FSataDhrsIrq.");
+    printf("Sata controller DEVICE-TO-HOST register fis interrupt.\n");
     instance_p->dhrs_flag = 1;
 }
 
 static void FSataPssIrq(void *args)
 {
     /* pio setup fis irq handler */
-    FSATA_DEBUG("FSataPssIrq.");
+    printf("Sata controller pio setup fis interrupt.\n");
 }
 
 static void FSataSdbIrq(void *args)
 {
     FSataCtrl *instance_p = (FSataCtrl *)args;
-    FSATA_DEBUG("FSataSdbIrq.");
+    printf("Sata controller set device bits interrupt.\n");
     instance_p->sdb_flag = 1;
 }
 
 static void FSataConnectIrq(void *args)
 {
     /* connnect irq handler */
-    FSATA_DEBUG("Port Connect Change Status.\r\n");
+    printf("Sata controller port connect change status interrupt.\n");
 }
 
 /*set the sata interrupt*/
-void FSataIrqInit(FSataCtrl *instance_p)
+void FSataControllerIrqInit(u32 ahci_host)
 {
+    u32 instance_id = ahci_host;
     u32 cpu_id;
     GetCpuId(&cpu_id);
-    FSATA_DEBUG("cpu_id is %d, irq_num=%d", cpu_id, instance_p->config.irq_num);
-    InterruptSetTargetCpus(instance_p->config.irq_num, cpu_id);
+    FSATA_DEBUG("cpu_id is %d, irq_num=%d", cpu_id, sata_device[instance_id].config.irq_num);
+    InterruptSetTargetCpus(sata_device[instance_id].config.irq_num, cpu_id);
 
-    FSataSetHandler(instance_p, FSATA_PORT_IRQ_CONNECT, FSataConnectIrq, NULL);
-    FSataSetHandler(instance_p, FSATA_PORT_IRQ_SDB_FIS, FSataSdbIrq, instance_p);
-    FSataSetHandler(instance_p, FSATA_PORT_IRQ_D2H_REG_FIS, FSataDhrsIrq, instance_p);
-    FSataSetHandler(instance_p, FSATA_PORT_IRQ_PIOS_FIS, FSataPssIrq, NULL);
-    FSataIrqEnable(instance_p, FSATA_PORT_IRQ_FREEZE);
+    FSataSetHandler(&sata_device[instance_id], FSATA_PORT_IRQ_CONNECT, FSataConnectIrq, NULL);
+    FSataSetHandler(&sata_device[instance_id], FSATA_PORT_IRQ_SDB_FIS, FSataSdbIrq, &sata_device[instance_id]);
+    FSataSetHandler(&sata_device[instance_id], FSATA_PORT_IRQ_D2H_REG_FIS, FSataDhrsIrq, &sata_device[instance_id]);
+    FSataSetHandler(&sata_device[instance_id], FSATA_PORT_IRQ_PIOS_FIS, FSataPssIrq, NULL);
+    FSataIrqEnable(&sata_device[instance_id], FSATA_PORT_IRQ_FREEZE);
 
     /* register interrupt handler*/
-    InterruptSetPriority(instance_p->config.irq_num, 0);
-    InterruptInstall(instance_p->config.irq_num, FSataIrqHandler, instance_p, instance_p->config.instance_name);
-    InterruptUmask(instance_p->config.irq_num);
+    InterruptSetPriority(sata_device[instance_id].config.irq_num, 0);
+    InterruptInstall(sata_device[instance_id].config.irq_num, FSataIrqHandler, &sata_device[instance_id], sata_device[instance_id].config.instance_name);
+    InterruptUmask(sata_device[instance_id].config.irq_num);
 
+}
+
+void FSataControllerIrqDeInit(u32 ahci_host)
+{
+    u32 instance_id = ahci_host;
+    InterruptMask(sata_device[instance_id].config.irq_num);
+    FSataIrqDisable(&sata_device[instance_id], FSATA_PORT_IRQ_FREEZE);
 }
 
 FError FSataControllerInit(u32 ahci_host)
@@ -143,7 +151,6 @@ FError FSataControllerInit(u32 ahci_host)
         FSATA_ERROR("FSataAhciReadInfo %d-%d failed, ret: 0x%x", instance_id, port, ret);
         return FSATA_ERR_OPERATION;
     }
-    FSataIrqInit(&sata_device[instance_id]);
 
     return ret;
 }

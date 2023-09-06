@@ -101,7 +101,7 @@ void FGenericPhysicalTimerStart(void)
 	/* stop timer */
 	GenericTimerStop(GENERIC_TIMER_ID0);
     
-    /* setup and enable intrrupt */
+    /* setup and enable interrupt */
     InterruptSetPriority(GENERIC_TIMER_NS_IRQ_NUM, 0);
     InterruptInstall(GENERIC_TIMER_NS_IRQ_NUM, FGenericPhysicalTimerHandler, NULL, NULL);
     InterruptUmask(GENERIC_TIMER_NS_IRQ_NUM);
