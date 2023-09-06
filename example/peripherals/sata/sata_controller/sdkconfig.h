@@ -83,7 +83,7 @@
 
 /* Build project name */
 
-#define CONFIG_TARGET_NAME "sata_co"
+#define CONFIG_TARGET_NAME "sata_controller"
 /* end of Build project name */
 /* end of Board Configuration */
 

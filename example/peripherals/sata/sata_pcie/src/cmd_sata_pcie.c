@@ -23,6 +23,7 @@
  */
 
 /***************************** Include Files *********************************/
+#include <stdio.h>
 #include <string.h>
 #include "sdkconfig.h"
 #ifndef SDK_CONFIG_H__
@@ -33,9 +34,9 @@
 #include "shell.h"
 #include "strto.h"
 
-#include "sata_pcie_common.h"
 #include "sata_pcie_pio_example.h"
 #include "sata_pcie_fpdma_example.h"
+#include "sata_pcie_pio_intr_example.h"
 
 /* usage info function for sata pcie example */
 static void FSataPcieExampleUsage(void)
@@ -45,6 +46,8 @@ static void FSataPcieExampleUsage(void)
     printf("-- run sata pcie pio example\r\n");
     printf("psata fpdma \r\n");
     printf("-- run sata pcie fpdma example\r\n");
+    printf("psata pio_intr \r\n");
+    printf("-- run sata pcie pio intr example\r\n");
 }
 
 /* entry function for sata pcie example */
@@ -67,6 +70,10 @@ static int FSataPcieExampleEntry(int argc, char *argv[])
     else if (!strcmp(argv[1], "fpdma"))
     {
     ret = FSataPcieFpdmaExample();    
+    }
+    else if (!strcmp(argv[1], "pio_intr"))
+    {
+    ret = FSataPciePioIntrExample();    
     }
 
     return ret;

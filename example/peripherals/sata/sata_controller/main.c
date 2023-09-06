@@ -34,6 +34,7 @@
 
 #include "sata_controller_fpdma_example.h"
 #include "sata_controller_pio_example.h"
+#include "sata_controller_pio_intr_example.h"
 
 
 /************************** Constant Definitions *****************************/
@@ -58,6 +59,8 @@ int main()
     FSataControllerPioExample();
 
     FSataControllerFpdmaExample();
+
+    FSataControllerPioIntrExample();
 #endif
     return 0;
 }

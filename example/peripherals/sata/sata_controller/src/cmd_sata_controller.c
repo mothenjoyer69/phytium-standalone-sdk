@@ -24,6 +24,7 @@
 
 /***************************** Include Files *********************************/
 #include <string.h>
+#include <stdio.h>
 #include "sdkconfig.h"
 #ifndef SDK_CONFIG_H__
     #warning "Please include sdkconfig.h"
@@ -33,9 +34,9 @@
 #include "shell.h"
 #include "strto.h"
 
-#include "sata_controller_common.h"
 #include "sata_controller_pio_example.h"
 #include "sata_controller_fpdma_example.h"
+#include "sata_controller_pio_intr_example.h"
 
 /* usage info function for sata controller example */
 static void FSataControllerExampleUsage(void)
@@ -45,6 +46,8 @@ static void FSataControllerExampleUsage(void)
     printf("-- run sata controller pio example\r\n");
     printf("fsata fpdma \r\n");
     printf("-- run sata controller fpdma example\r\n");
+    printf("fsata pio_intr \r\n");
+    printf("-- run sata controller pio intr example\r\n");
 }
 
 /* entry function for sata controller example */
@@ -67,6 +70,10 @@ static int FSataControllerExampleEntry(int argc, char *argv[])
     else if (!strcmp(argv[1], "fpdma"))
     {
         ret = FSataControllerFpdmaExample();    
+    }
+    else if (!strcmp(argv[1], "pio_intr"))
+    {
+        ret = FSataControllerPioIntrExample();    
     }
 
     return ret;

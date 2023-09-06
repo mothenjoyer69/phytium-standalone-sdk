@@ -219,7 +219,7 @@ FError FI2cMioSlaveInit(u32 address, u32 speed_rate)
 
     if (FI2C_SUCCESS != status)
     {
-        FI2CMS_ERROR("Setup mio slave intrrupt failed, ret: 0x%x\r\n", status);
+        FI2CMS_ERROR("Setup mio slave interrupt failed, ret: 0x%x\r\n", status);
         return status;
     }
 

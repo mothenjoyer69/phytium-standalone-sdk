@@ -106,7 +106,15 @@ SECTIONS
         . = ALIGN(4096); /* align to page size */
         _shell_code_end = .;
     }> MEMORY_SPACE
-
+#ifdef  CONFIG_USE_CHERRY_USB
+    .cherryusb (ALIGN(64)):{
+        /* section information for usbh class */
+        . = ALIGN(4);
+        __usbh_class_info_start__ = .;
+        KEEP(*(.usbh_class_info))
+        __usbh_class_info_end__ = .;
+    }> MEMORY_SPACE
+#endif
     .rodata1 (ALIGN(64)): {
     __rodata1_start = .;
     *(.rodata1)

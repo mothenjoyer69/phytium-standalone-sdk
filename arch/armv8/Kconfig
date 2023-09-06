@@ -182,7 +182,7 @@ config USE_CACHE
         config USE_L3CACHE
             bool
             prompt "Use external l3 cache"
-            depends on TARGET_F2000_4 || TARGET_D2000
+            depends on TARGET_FT2004 || TARGET_D2000
             default n
             help
                 Include L3 Cache and enable 

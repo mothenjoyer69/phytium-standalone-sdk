@@ -183,7 +183,7 @@ BOOL xMBPortTimersInit(USHORT usTim1Timerout50us)
     /* stop timer */
     GenericTimerStop(GENERIC_TIMER_ID0);
     
-    /* setup and enable intrrupt */
+    /* setup and enable interrupt */
     InterruptSetPriority(GENERIC_TIMER_NS_IRQ_NUM, IRQ_PRIORITY_VALUE_11);
     InterruptInstall(GENERIC_TIMER_NS_IRQ_NUM, FTimerExpiredISR, NULL, NULL);
     InterruptUmask(GENERIC_TIMER_NS_IRQ_NUM);

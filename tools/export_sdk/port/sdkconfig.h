@@ -56,7 +56,7 @@ extern "C" {
 #elif (CPU_TYPE == CPU_TYPE_D2000)
 #define CONFIG_TARGET_D2000
 #elif (CPU_TYPE == CPU_TYPE_FT2004)
-#define CONFIG_TARGET_F2000_4
+#define CONFIG_TARGET_FT2004
 #endif
 
 #if (LOG_TYPE == LOG_TYPE_VERBOS)

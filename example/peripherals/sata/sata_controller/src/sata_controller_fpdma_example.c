@@ -95,11 +95,11 @@ int FSataControllerFpdmaExample()
     /* print message on example run result */
     if (ret == FT_SUCCESS)
     {
-        printf("%s@%d: Sata conrtoller fpdma example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: Sata controller fpdma example success !!! \r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: Sata conrtoller fpdma example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: Sata controller fpdma example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
         return FSATA_ERR_OPERATION;
     }
     

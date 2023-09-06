@@ -19,7 +19,7 @@
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- *  * 1.0   zhangyan   2023/3/31   first release
+ * 1.0   zhangyan   2023/3/31   first release
  */
 
 /***************************** Include Files *********************************/
@@ -95,11 +95,11 @@ int FSataControllerPioExample()
     /* print message on example run result */
     if (ret == FT_SUCCESS)
     {
-        printf("%s@%d: Sata conrtoller pio example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: Sata controller pio example success !!! \r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: Sata conrtoller pio example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: Sata controller pio example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
         return FSATA_ERR_OPERATION;
     }
 

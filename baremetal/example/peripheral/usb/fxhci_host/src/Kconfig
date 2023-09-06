@@ -1,6 +1,0 @@
-config ENABLE_USB_DEVICE_DRIVER
-    bool
-    prompt "Use USB Device"
-    default y if USE_USB
-    help
-        Select USB Device driver component hub/mass-storage

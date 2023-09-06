@@ -36,6 +36,7 @@
 #define CONFIG_USE_MMU
 /* CONFIG_BOOT_WITH_FLUSH_CACHE is not set */
 /* CONFIG_MMU_DEBUG_PRINTS is not set */
+#define CONFIG_FPEN
 /* end of Arm architecture configuration */
 /* end of Arch configuration */
 
@@ -61,8 +62,9 @@
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART2 is not set */
 /* end of Soc configuration */
 
-/* board Configuration */
+/* Board Configuration */
 
+#define CONFIG_BOARD_NAME "demo"
 /* CONFIG_USE_SPI_IOPAD is not set */
 /* CONFIG_USE_GPIO_IOPAD is not set */
 /* CONFIG_USE_CAN_IOPAD is not set */
@@ -78,13 +80,12 @@
 
 /* end of IO mux configuration when board start up */
 /* CONFIG_CUS_DEMO_BOARD is not set */
-#define CONFIG_E2000Q_DEMO
-#define CONFIG_BOARD_NAME "demo"
-/* CONFIG_OTHER_BOARD_NAME is not set */
-/* CONFIG_BAREMETAL is not set */
+
+/* Build project name */
+
 #define CONFIG_TARGET_NAME "canfd"
-#define CONFIG_OTHER_TARGET_NAME
-/* end of board Configuration */
+/* end of Build project name */
+/* end of Board Configuration */
 
 /* Sdk common configuration */
 
@@ -110,6 +111,7 @@
 /* Drivers configuration */
 
 #define CONFIG_USE_IOMUX
+/* CONFIG_ENABLE_IOCTRL is not set */
 #define CONFIG_ENABLE_IOPAD
 /* CONFIG_USE_SPI is not set */
 /* CONFIG_USE_QSPI is not set */

@@ -53,7 +53,7 @@ static void GenericTimerIntrHandler(s32 vector, void *param)
     u32 timer_base_freq = (u32)(uintptr)param;
     timer_base_cnt++;
     lv_tick_inc(1);
-    GenericTimerSetTimerValue(GENERIC_TIMER_ID0, GenericTimerFrequecy() / timer_base_freq);/* clear tick intrrupt */
+    GenericTimerSetTimerValue(GENERIC_TIMER_ID0, GenericTimerFrequecy() / timer_base_freq);/* clear tick interrupt */
 }
 
 void LvglTimerLoopInit(void)
@@ -68,14 +68,14 @@ void LvglTimerLoopInit(void)
     GenericTimerSetTimerValue(GENERIC_TIMER_ID0, cnt_frq / TIMER_BASE_RATE_HZ);
     GenericTimerInterruptEnable(GENERIC_TIMER_ID0);
 
-    /* set generic timer intrrupt */
+    /* set generic timer interrupt */
     InterruptSetPriority(GENERIC_TIMER_NS_IRQ_NUM, TIMER_INTERRUPT_PRO);
 
     /* install tick handler */
     InterruptInstall(GENERIC_TIMER_NS_IRQ_NUM, GenericTimerIntrHandler,
                      (void *)TIMER_BASE_RATE_HZ, "GenericTimerTick");
 
-    /* enable intrrupt */
+    /* enable interrupt */
     InterruptUmask(GENERIC_TIMER_NS_IRQ_NUM);
     GenericTimerStart(GENERIC_TIMER_ID0);
 }

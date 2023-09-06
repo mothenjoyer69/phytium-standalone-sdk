@@ -63,7 +63,7 @@
 
 /* Board Configuration */
 
-#define CONFIG_BOARD_NAME "DSK"
+#define CONFIG_BOARD_NAME "dsk"
 #define CONFIG_FT2004_DSK_BOARD
 
 /* IO mux configuration when board start up */

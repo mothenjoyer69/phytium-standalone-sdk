@@ -1,28 +1,24 @@
 
-
-all :
-	$(MAKE) -C ./rc 
-	$(MAKE) -C ./ep 
-
-boot :
-	$(MAKE) -C ./rc boot 
-	$(MAKE) -C ./ep boot
-
-clean :
-	$(MAKE) -C ./rc clean 
-	$(MAKE) -C ./ep clean
-
-back :
-	$(MAKE) -C ./rc backup_kconfig
-	$(MAKE) -C ./ep backup_kconfig
+PROJECT_DIR = $(CURDIR)
+SDK_DIR = $(CURDIR)/../../..
 
 
-load_e2000q_aarch32 :
-	$(MAKE) -C ./rc load_kconfig LOAD_CONFIG_NAME=e2000q_aarch32_demo_baremetal_rc
-	$(MAKE) -C ./ep load_kconfig LOAD_CONFIG_NAME=e2000q_aarch32_demo_baremetal_ep
+USER_CSRC := main.c
+USER_CSRC += src/cmd_pcie.c \
+			 src/rc_enumerate_example.c
 
 
-load_e2000q_aarch64 :
-	$(MAKE) -C ./rc load_kconfig LOAD_CONFIG_NAME=e2000q_aarch64_demo_baremetal_rc
-	$(MAKE) -C ./ep load_kconfig LOAD_CONFIG_NAME=e2000q_aarch64_demo_baremetal_ep
+			
+USER_ASRC := 
+USER_CXXSRC := 
 
+USER_INCLUDE := $(PROJECT_DIR)	\
+				$(PROJECT_DIR)/inc
+
+
+include $(SDK_DIR)/tools/build/makeall.mk
+
+USR_BOOT_DIR		?= /mnt/d/tftboot
+boot:
+	make all -j
+	cp ./$(IMAGE_OUT_NAME).elf $(USR_BOOT_DIR)/baremetal.elf

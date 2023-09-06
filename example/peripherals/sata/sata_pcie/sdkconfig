@@ -68,7 +68,7 @@ CONFIG_DEFAULT_DEBUG_PRINT_UART1=y
 #
 # Board Configuration
 #
-CONFIG_BOARD_NAME="DSK"
+CONFIG_BOARD_NAME="dsk"
 CONFIG_FT2004_DSK_BOARD=y
 
 #
@@ -79,7 +79,7 @@ CONFIG_FT2004_DSK_BOARD=y
 #
 # Build project name
 #
-CONFIG_TARGET_NAME="sata_pc"
+CONFIG_TARGET_NAME="sata_pcie"
 # end of Build project name
 # end of Board Configuration
 
@@ -136,7 +136,6 @@ CONFIG_USE_PCIE=y
 #
 # Pcie Configuration
 #
-# CONFIG_ENABLE_F_PCIE is not set
 CONFIG_ENABLE_FPCIE_ECAM=y
 # CONFIG_ENABLE_FPCIEC is not set
 # end of Pcie Configuration

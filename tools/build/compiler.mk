@@ -148,30 +148,30 @@ depend: $(DEPENDS_OBJS)
 # debug
 
 
-DEBUG_OBJS := $(foreach file,$(ABSOLUTE_CFILES),$(BUILD_PATH)/$(notdir $(shell dirname $(file)))/$(notdir $(file:.c=.dis)))
-DEBUG_OBJS += $(foreach file,$(ABSOLUTE_AFILES),$(BUILD_PATH)/$(notdir $(shell dirname $(file)))/$(notdir $(file:.S=.dis)))
-
+DEBUG_OBJS := $(foreach file,$(filter %.c,$(ABSOLUTE_CFILES)),$(BUILD_PATH)/$(notdir $(shell dirname $(file)))/$(notdir $(file:.c=.dis)))
+DEBUG_OBJS += $(foreach file,$(filter %.S,$(ABSOLUTE_AFILES)),$(BUILD_PATH)/$(notdir $(shell dirname $(file)))/$(notdir $(file:.S=.dis)))
 
 ifeq ($(CONFIG_ENABLE_CXX),y)
-DEBUG_OBJS += $(foreach file,$(ABSOLUTE_CXXFILES),$(BUILD_PATH)/$(notdir $(shell dirname $(file)))/$(notdir $(file:.cpp=.dis)))
+DEBUG_OBJS += $(foreach file,$(filter %.cpp,$(ABSOLUTE_CXXFILES)),$(BUILD_PATH)/$(notdir $(shell dirname $(file)))/$(notdir $(file:.cpp=.dis)))
+DEBUG_OBJS += $(foreach file,$(filter %.cc,$(ABSOLUTE_CXXFILES)),$(BUILD_PATH)/$(notdir $(shell dirname $(file)))/$(notdir $(file:.cc=.dis)))
 endif
 
-CDIS = ${2}/$(notdir $(shell dirname $(1)))/$(patsubst %.c,%.dis,$(abspath ${1}))
-ADIS = ${2}/$(notdir $(shell dirname $(1)))/$(patsubst %.S,%.dis,$(abspath ${1}))
+CDIS = ${2}/$(notdir $(shell dirname $(1)))/$(notdir $(patsubst %.c,%.dis,$(abspath ${1})))
+ADIS = ${2}/$(notdir $(shell dirname $(1)))/$(notdir $(patsubst %.S,%.dis,$(abspath ${1})))
+
 ifeq ($(CONFIG_ENABLE_CXX),y)
-CXXDIS = ${2}/$(notdir $(shell dirname $(1)))/$(patsubst %.cpp,%.dis,$(abspath ${1}))
-CXXDIS += ${2}/$(notdir $(shell dirname $(1)))/$(patsubst %.cc,%.dis,$(abspath ${1}))
+CXXDIS =  ${2}/$(notdir $(shell dirname $(1)))/$(notdir $(patsubst %.cpp,%.dis,$(abspath ${1})))
 endif
 
 define DEBUG_C
 $(call CDIS, ${1}, $(BUILD_PATH)) : ${1} 
-	$(Q) mkdir -p $(BUILD_PATH)
+	@mkdir -p $(BUILD_PATH)/$(notdir $(shell dirname $(1)))
 	$(Q) $(CC) $(CFLAGS) $(INCLUDE_PATH) -E -P -o $(call CDIS, ${1}, $(BUILD_PATH)) ${1}
 endef
 
 define DEBUG_A
 $(call ADIS, ${1}, $(BUILD_PATH)) : ${1} 
-	$(Q) mkdir -p $(BUILD_PATH)
+	@mkdir -p $(BUILD_PATH)/$(notdir $(shell dirname $(1)))
 	$(Q) $(CC) $(AFLAGS) $(INCLUDE_PATH) -E -P -o $(call ADIS, ${1}, $(BUILD_PATH)) ${1}
 endef
 
@@ -188,7 +188,6 @@ $(foreach cxxfile, $(ABSOLUTE_CXXFILES), $(eval $(call DEBUG_CXX, $(cxxfile))))
 endif
 
 debug:  $(DEBUG_OBJS)
-
 
 compiler_info:
 	-@echo The dependent path during compilation :

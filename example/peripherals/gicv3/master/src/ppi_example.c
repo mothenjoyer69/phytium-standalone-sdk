@@ -59,7 +59,7 @@ static void GenericTimerTickIntrHandler(s32 vector, void *param)
         GenericTimerStop(GENERIC_TIMER_ID0);
     }
 
-    GenericTimerSetTimerValue(GENERIC_TIMER_ID0, GenericTimerFrequecy() / tick_rate_hz); /* clear tick intrrupt */
+    GenericTimerSetTimerValue(GENERIC_TIMER_ID0, GenericTimerFrequecy() / tick_rate_hz); /* clear tick interrupt */
 }
 
 /* early data init */
@@ -82,13 +82,13 @@ static void FGicPpiInit(u32 tick_rate_hz, u32 prority)
     GenericTimerSetTimerValue(GENERIC_TIMER_ID0, cntfrq / tick_rate_hz);
     GenericTimerInterruptEnable(GENERIC_TIMER_ID0);
 
-    /* set generic timer intrrupt */
+    /* set generic timer interrupt */
     InterruptSetPriority(GENERIC_TIMER_NS_IRQ_NUM, prority);
 
     InterruptInstall(GENERIC_TIMER_NS_IRQ_NUM, GenericTimerTickIntrHandler,
                      (void *)rate_hz, "GenericTimerTick");
 
-    /* enable intrrupt */
+    /* enable interrupt */
     InterruptUmask(GENERIC_TIMER_NS_IRQ_NUM);
 }
 

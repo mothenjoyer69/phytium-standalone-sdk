@@ -34,7 +34,7 @@ letter-shell是一个功能强大的嵌入式shell，本例程示范了baremetal
 - PhytiumPi AARCH32/AARCH64
 对应的配置项是，
 
-- CONFIG_TARGET_F2000_4
+- CONFIG_TARGET_FT2004
 - CONFIG_TARGET_D2000
 - CONFIG_TARGET_E2000Q
 - CONFIG_TARGET_E2000D

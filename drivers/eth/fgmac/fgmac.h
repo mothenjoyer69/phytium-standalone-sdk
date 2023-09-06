@@ -151,7 +151,7 @@ typedef struct
     u32     instance_id;  /* device instance id */
     uintptr base_addr;    /* device base address */
     u32     irq_num;      /* irq num */
-    u32     irq_prority;  /* device intrrupt priority */
+    u32     irq_prority;  /* device interrupt priority */
     u32     cheksum_mode; /* hardware or software checksum */
     u32     duplex_mode;         /* selects the MAC duplex mode: Half-Duplex or Full-Duplex mode */
     u32     max_packet_size;  /* max num of bytes in frame transfer */

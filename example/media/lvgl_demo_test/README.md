@@ -132,6 +132,10 @@ widgets
 
 ><font size="1">主要记录使用例程中可能会遇到的问题，给出相应的解决方案</font><br />
 
+当您使用AARCH32架构编译文件时， fdcdp_standalone_a32.a文件默认支持软件浮点运算,请确保soft float abi选项处于打开位置
+
+![aarch32_float_config](fig/aarch32_float_config.png)
+
 ## 4. 修改历史记录
 
 ><font size="1">记录例程的重大修改记录，标明修改发生的版本号 </font><br />

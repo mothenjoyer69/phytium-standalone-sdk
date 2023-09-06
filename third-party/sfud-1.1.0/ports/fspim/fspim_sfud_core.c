@@ -385,7 +385,7 @@ sfud_err FSpimProbe(sfud_flash *flash)
 #ifdef CONFIG_SFUD_TRANS_MODE_INTRRUPT
     if (FSPIM_SUCCESS != SfudSpiSetupInterrupt(spim_p))
     {
-        SFUD_DEBUG("init spi intrrupt failed");
+        SFUD_DEBUG("init spi interrupt failed");
         result = SFUD_ERR_INIT_FAILED;
         return result;               
     }

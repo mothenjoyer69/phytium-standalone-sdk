@@ -65,7 +65,11 @@ enum
 FError FSataControllerInit(u32 ahci_host);
 /*sata controller read and write funtion*/
 FError FSataControllerReadWrite(u8 ahci_host, u32 blk, u32 blk_num, u8 *buffer,  u32 trans_type);
-
+/*set the sata interrupt*/
+void FSataControllerIrqInit(u32 ahci_host);
+/*deinit the sata interrupt*/
+void FSataControllerIrqDeInit(u32 ahci_host);
+/*deinit sata controller*/
 int FSataControllerDeinit(u32 ahci_host);
 
 #ifdef __cplusplus
