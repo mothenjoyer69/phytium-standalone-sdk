@@ -80,7 +80,7 @@ static void FCanRxIrqCallback(void *args)
     {
         memset(&recv_frame, 0, sizeof(FCanFrame));
         status = FCanRecv(instance_p, &recv_frame);
-        if (FCAN_SUCCESS == status && send_frame.candlc == recv_frame.candlc)
+        if ((status == FT_SUCCESS) && (send_frame.candlc == recv_frame.candlc))
         {
             FCAN_TEST_DEBUG("can 0 recv id is %#x\r\n", recv_frame.canid);
             FCAN_TEST_DEBUG("can 0 recv dlc is %d\r\n", recv_frame.candlc);
@@ -113,7 +113,7 @@ static void FCanRxIrqCallback(void *args)
         {
             memset(&recv_frame, 0, sizeof(FCanFrame));
             status = FCanRecv(instance_p, &recv_frame);
-            if (FCAN_SUCCESS == status && send_frame.candlc == recv_frame.candlc)
+            if ((status == FT_SUCCESS) && (send_frame.candlc == recv_frame.candlc))
             {
                 FCAN_TEST_DEBUG("Can 1 recv id is %#x\r\n", recv_frame.canid);
                 FCAN_TEST_DEBUG("Can 1 recv dlc is %d\r\n", recv_frame.candlc);

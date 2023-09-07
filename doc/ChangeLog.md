@@ -1,3 +1,31 @@
+# Phytium Standalone SDK 2023-9-07 ChangeLog
+
+Change Log since 2023-9-07
+
+## tools
+
+- Fixed an issue that the win platform cannot be compiled under tools/build/ld/makefile
+
+# Phytium Standalone SDK 2023-9-07 ChangeLog
+
+Change Log since 2023-9-04
+
+## example
+
+- add some configs
+
+# Phytium Standalone SDK 2023-9-04 ChangeLog
+
+Change Log since 2023-9-01
+
+## example
+
+- modify the sending frame dlc according to can regulations 
+
+## common
+
+- add early uart FPl011SetOptions init
+
 # Phytium Standalone SDK 2023-9-04 ChangeLog
 
 Change Log since 2023-9-01

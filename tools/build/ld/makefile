@@ -26,7 +26,7 @@ $(LDS_PRESRC) :$(LD_FILE_NAME)
 	@cp -rf $(LD_FILE_NAME) $(LDS_PRESRC)
 
 $(LDS): $(LDS_PRESRC)
-	@$(CC) -P -E $< -o $@ $(patsubst %, -I %, $(BUILD_INC_PATH_DIR)) -I ./
+	@$(CC) -P -E $< -o $@ $(patsubst %, -I %, $(BUILD_INC_PATH_DIR)) -I $(CURDIR)
 	@rm -rf $(LDS_PRESRC)
 	
 

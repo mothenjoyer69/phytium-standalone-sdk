@@ -30,6 +30,17 @@ config_e2000q_aarch32:
 	$(MAKE) -C ./psci_test load_kconfig LOAD_CONFIG_NAME=e2000q_aarch32_demo_psci
 	$(MAKE) -C ./psci_test/psci_slave load_kconfig LOAD_CONFIG_NAME=e2000q_aarch32_demo_psci_slave
 
+config_phytiumpi_aarch32:
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=phytiumpi_aarch32_firefly_boot
+	$(MAKE) -C ./psci_test load_kconfig LOAD_CONFIG_NAME=phytiumpi_aarch32_firefly_psci
+	$(MAKE) -C ./psci_test/psci_slave load_kconfig LOAD_CONFIG_NAME=phytiumpi_aarch32_firefly_psci_slave
+
+
+config_phytiumpi_aarch64:
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=phytiumpi_aarch64_firefly_boot
+	$(MAKE) -C ./psci_test load_kconfig LOAD_CONFIG_NAME=phytiumpi_aarch64_firefly_psci
+	$(MAKE) -C ./psci_test/psci_slave load_kconfig LOAD_CONFIG_NAME=phytiumpi_aarch64_firefly_psci_slave
+
 boot:
 	$(MAKE) clean
 	$(MAKE) all -j
