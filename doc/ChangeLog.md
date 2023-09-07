@@ -1,5 +1,13 @@
 # Phytium Standalone SDK 2023-9-07 ChangeLog
 
+Change Log since 2023-9-07
+
+## tools
+
+- Fixed an issue that the win platform cannot be compiled under tools/build/ld/makefile
+
+# Phytium Standalone SDK 2023-9-07 ChangeLog
+
 Change Log since 2023-9-04
 
 ## example
@@ -28,7 +36,6 @@ Change Log since 2023-9-01
 # Phytium Standalone SDK 2023-9-01 ChangeLog
 
 Change Log since 2023-9-01
-
 ## driver
 
 - change the fdcdp lib,and change the float abi in the aarch32 compile
@@ -38,7 +45,6 @@ Change Log since 2023-9-01
 ## driver
 
 - change the fdcdp lib,and change the float abi in the aarch32 compile
-
 # Phytium Standalone SDK 2023-9-01 ChangeLog
 
 Change Log since 2023-9-01
