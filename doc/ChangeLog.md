@@ -1,3 +1,23 @@
+# Phytium Standalone SDK 2023-9-07 ChangeLog
+
+Change Log since 2023-9-04
+
+## example
+
+- add some configs
+
+# Phytium Standalone SDK 2023-9-04 ChangeLog
+
+Change Log since 2023-9-01
+
+## example
+
+- modify the sending frame dlc according to can regulations 
+
+## common
+
+- add early uart FPl011SetOptions init
+
 # Phytium Standalone SDK 2023-9-04 ChangeLog
 
 Change Log since 2023-9-01
@@ -8,6 +28,7 @@ Change Log since 2023-9-01
 # Phytium Standalone SDK 2023-9-01 ChangeLog
 
 Change Log since 2023-9-01
+
 ## driver
 
 - change the fdcdp lib,and change the float abi in the aarch32 compile
@@ -17,6 +38,7 @@ Change Log since 2023-9-01
 ## driver
 
 - change the fdcdp lib,and change the float abi in the aarch32 compile
+
 # Phytium Standalone SDK 2023-9-01 ChangeLog
 
 Change Log since 2023-9-01

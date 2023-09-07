@@ -149,7 +149,7 @@ int FCanfdPolledLoopbackExample()
         fsleep_millisec(CANFD_LOOPBACK_TEST_PERIAD_MS);
         instance_p = &can[FCAN1_ID];
         ret = FCanRecv(instance_p, &recv_frame);
-        if (ret == FT_SUCCESS && send_frame.candlc == recv_frame.candlc)
+        if ((ret == FT_SUCCESS) && (send_frame.candlc == recv_frame.candlc))
         {
             for (i = 0; i < recv_frame.candlc; i++)
             {
@@ -184,7 +184,7 @@ int FCanfdPolledLoopbackExample()
         fsleep_millisec(CANFD_LOOPBACK_TEST_TIMES);
         instance_p = &can[FCAN0_ID];
         ret = FCanRecv(instance_p, &recv_frame);
-        if (ret == FT_SUCCESS && send_frame.candlc == recv_frame.candlc)
+        if ((ret == FT_SUCCESS) && (send_frame.candlc == recv_frame.candlc))
         {
             for (i = 0; i < recv_frame.candlc; i++)
             {
