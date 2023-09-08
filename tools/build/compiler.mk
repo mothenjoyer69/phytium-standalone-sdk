@@ -37,6 +37,7 @@ CXXSRCS_RELATIVE_FILES := $(addprefix $(CURRENT_DIR),$(CXXSRCS_RELATIVE_FILES))
 endif
 
 # absolute files
+ABSOLUTE_SDK_DIR = $(abspath $(SDK_DIR))
 ABSOLUTE_CFILES += $(filter %.c, $(CSRCS_RELATIVE_FILES))
 ABSOLUTE_AFILES += $(filter %.S, $(ASRCS_RELATIVE_FILES))
 ifeq ($(CONFIG_ENABLE_CXX),y)
@@ -64,20 +65,35 @@ endif
 
 define COMPILE_C
 $(call CTARGET, ${1}, $(BUILD_PATH)) : ${1}
+ifndef IDE_EXPORT
+	$(Q) echo "  CC    $(subst $(ABSOLUTE_SDK_DIR)/,,${1}) "
 	@mkdir -p $(BUILD_PATH)/$(notdir $(shell dirname $(1)))
 	@$(CC) $(CFLAGS) $(INCLUDE_PATH) -c -o $(call CTARGET, ${1}, $(BUILD_PATH)) ${1}
+else
+	@echo ${1} >> $(PROJECT_DIR)/$(DRY_RUN_SRC_OUT_NAME)
+endif #IDE_EXPORT
 endef
 
 define COMPILE_AS
 $(call ATARGET, ${1}, $(BUILD_PATH)) : ${1}
+ifndef IDE_EXPORT
+	$(Q) echo "  AS    $(subst $(ABSOLUTE_SDK_DIR)/,,${1}) "
 	@mkdir -p $(BUILD_PATH)/$(notdir $(shell dirname $(1)))
 	@$(CC) $(AFLAGS) $(INCLUDE_PATH) -c -o $(call ATARGET, ${1}, $(BUILD_PATH)) ${1}
+else
+	@echo ${1} >> $(PROJECT_DIR)/$(DRY_RUN_SRC_OUT_NAME)
+endif #IDE_EXPORT
 endef
 
 define COMPILE_CXX
 $(call CXXTARGET, ${1}, $(BUILD_PATH)) : ${1} 
+ifndef IDE_EXPORT
+	$(Q) echo "  CXX   $(subst $(ABSOLUTE_SDK_DIR)/,,${1}) "
 	@mkdir -p $(BUILD_PATH)/$(notdir $(shell dirname $(1)))
 	@$(CXX) $(CXXFLAGS) $(INCLUDE_PATH) -c -o $(call CXXTARGET, ${1}, $(BUILD_PATH)) ${1}
+else
+	@echo ${1} >> $(PROJECT_DIR)/$(DRY_RUN_SRC_OUT_NAME)
+endif #IDE_EXPORT
 endef
 
 $(foreach cfile, $(ABSOLUTE_CFILES), $(eval $(call COMPILE_C, $(cfile))))
@@ -87,13 +103,18 @@ $(foreach cxxfile, $(ABSOLUTE_CXXFILES), $(eval $(call COMPILE_CXX, $(cxxfile)))
 endif
 
 $(LIBS): $(OBJS)
-	$(Q) echo "  AR    $@"
+ifndef IDE_EXPORT
+	$(Q) echo  "  AR     $(subst $(ABSOLUTE_SDK_DIR)/,,$@) "
 	$(Q) rm -f $@
 	$(Q) $(AR)  $@ $^
-
+else
+	@echo $(BUILD_INC_PATH_DIR) >> $(PROJECT_DIR)/$(DRY_RUN_INC_OUT_NAME)
+	@echo [$@] >> $(PROJECT_DIR)/$(DRY_RUN_INC_OUT_NAME)
+	@echo [$@] >> $(PROJECT_DIR)/$(DRY_RUN_SRC_OUT_NAME)
+endif #IDE_EXPORT
 
 # precompiler
-
+ifndef IDE_EXPORT
 
 DEPENDS_OBJS := $(foreach file,$(filter %.c,$(ABSOLUTE_CFILES)),$(BUILD_PATH)/$(notdir $(shell dirname $(file)))/$(notdir $(file:.c=.d)))
 DEPENDS_OBJS += $(foreach file,$(filter %.S,$(ABSOLUTE_AFILES)),$(BUILD_PATH)/$(notdir $(shell dirname $(file)))/$(notdir $(file:.S=.d)))
@@ -144,6 +165,7 @@ depend: $(DEPENDS_OBJS)
 	$(Q) mkdir -p $(BUILD_PATH)
 	$(call CATFILE, $(BUILD_PATH)/Make.dep, $^)
 
+endif #IDE_EXPORT
 
 # debug
 
@@ -181,10 +203,12 @@ $(call CXXDIS, ${1}, $(BUILD_PATH)) : ${1}
 	@$(CXX) $(CXXFLAGS) $(INCLUDE_PATH) -E -P -o $(call CXXDIS, ${1}, $(BUILD_PATH)) ${1}
 endef
 
+ifndef IDE_EXPORT
 $(foreach cfile, $(ABSOLUTE_CFILES), $(eval $(call DEBUG_C, $(cfile))))
 $(foreach afile, $(ABSOLUTE_AFILES), $(eval $(call DEBUG_A, $(afile))))
 ifeq ($(CONFIG_ENABLE_CXX),y)
 $(foreach cxxfile, $(ABSOLUTE_CXXFILES), $(eval $(call DEBUG_CXX, $(cxxfile))))
+endif
 endif
 
 debug:  $(DEBUG_OBJS)

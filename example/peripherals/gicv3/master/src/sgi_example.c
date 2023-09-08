@@ -128,7 +128,7 @@ static void FGicSgiEarlyInit(void)
 /* register 3 SGI intrs and set their priority */
 static void FGicSgiInit(void)
 {
-    InterruptSetPriorityGroupBits(IRQ_GROUP_PRIORITY_5); /* use gggg.ssss group field */
+    InterruptSetPriorityGroupBits(IRQ_GROUP_PRIORITY_5); /* use ggg.sssss group field */
     InterruptSetPriorityMask(IRQ_PRIORITY_MASK_15); /* Allow all interrupts to be answered  */
 
     InterruptMask(FGIC_SGI_0_VECT);

@@ -16,10 +16,10 @@ include $(SDK_DIR)/tools/build/sdk_components.mk
 $(IMAGE_NAME).elf : $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).elf 
 
 $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).elf: $(BAREMETAL_LIBS) $(LIBS_OBJS) $(EXTRA_OBJS) 
-	@echo "  LD    $(IMAGE_OUT_NAME).elf"
-	@echo $(EXTRA_OBJS)
-
-	@echo $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).map
+ifndef IDE_EXPORT
+	@echo "  LIBS   $(EXTRA_OBJS)"
+	@echo "  LINK   $(IMAGE_OUT_NAME).elf"
+	@echo "  DUMP   $(IMAGE_OUT_NAME).map"
 ifeq ($(CONFIG_ENABLE_CXX),y)
 	@$(CXX) $(ARCH_CPU_MARCH) $(ARCH_CPU_FPU)  $(ARCH_DEBUG) $(ARCH_OPTIMIZATION) $(EXTRA_OBJS) -T $(LIBS_OBJS) $(LDFLAGS)  \
 		-Wl,-Map,"$(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).map" -Wl,--start-group $(LIBGCC) $(LIBC) $(LIBM) $(LIBCXX) -Wl,--whole-archive $(BAREMETAL_LIBS) \
@@ -31,18 +31,22 @@ else
 endif
 
 ifdef CONFIG_OUTPUT_BINARY
-	@echo "  COPY    $(IMAGE_OUT_NAME).bin"
-	$(OBJCOPY) -v -O binary   $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).elf $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).bin
+	@echo "  COPY   $(IMAGE_OUT_NAME).bin"
+	@$(OBJCOPY) -O binary   $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).elf $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).bin
 endif
 
 ifdef CONFIG_OUTPUT_ASM_DIS
-	@echo "  -D    $(IMAGE_OUT_NAME).asm"
-	$(OD) -D $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).elf > $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).asm
-	@echo "  -S    $(IMAGE_OUT_NAME).dis"
-	$(OD) -S $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).elf > $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).dis
+	@echo "  -D     $(IMAGE_OUT_NAME).asm"
+	@$(OD) -D $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).elf > $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).asm
+	@echo "  -S     $(IMAGE_OUT_NAME).dis"
+	@$(OD) -S $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).elf > $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).dis
 endif
-	@echo "	Soc is $(CONFIG_SOC_NAME)$(CONFIG_TARGET_TYPE_NAME)"
-	@echo "	Execution state is $(CONFIG_ARCH_EXECUTION_STATE)"
+	@echo "  SOC    $(CONFIG_SOC_NAME)$(CONFIG_TARGET_TYPE_NAME)"
+	@echo "  Execution state is $(CONFIG_ARCH_EXECUTION_STATE)"
+
+else
+	@echo "  Export SDK Success !!!"
+endif #IDE_EXPORT
 
 link_info:
 	@echo LDFLAGS: $(LDFLAGS)

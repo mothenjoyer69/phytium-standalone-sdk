@@ -16,6 +16,7 @@ $(BUILD_OUT_PATH)/$(LIBS_FILE):
 # $(3) rules that need to be enforced
 # $(4) is an optional parameter
 define invoke_make_in_directory 
+	@echo "         $(1)"
     @$(MAKE) -C $(SDK_DIR)/$(1) -f $(2) SDK_DIR="$(SDK_DIR)" PROJECT_DIR="$(PROJECT_DIR)" BUILD_OUT_PATH="$(BUILD_OUT_PATH)" $(4) $(3) LIBS_NAME=$@
 endef
 

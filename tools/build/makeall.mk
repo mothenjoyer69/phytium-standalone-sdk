@@ -10,6 +10,13 @@ Q ?= @
 
 export Q
 
+MAKEFLAGS += --no-print-directory
+
+ifdef IDE_EXPORT
+export DRY_RUN_SRC_OUT_NAME ?= src.map
+export DRY_RUN_INC_OUT_NAME ?= inc.map
+endif
+
 # sdk tools path
 # config path
 SDK_KCONFIG_DIR ?= $(SDK_DIR)/tools/build/Kconfiglib

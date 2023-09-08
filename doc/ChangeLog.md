@@ -1,3 +1,30 @@
+# Phytium Standalone SDK 2023-9-08 ChangeLog
+
+Change Log since 2023-9-08
+
+## example
+
+- change annotation in gic part
+- modify doc with user suggestion
+- update configs
+
+# Phytium Standalone SDK 2023-9-08 ChangeLog
+
+Change Log since 2023-9-07
+
+## tools
+
+- add support for IDE to get building source/include files by sdkconfig
+- remove unused old export method
+
+# Phytium Standalone SDK 2023-9-07 ChangeLog
+
+Change Log since 2023-9-07
+
+## doc
+
+- add note to support phytium pi developing
+
 # Phytium Standalone SDK 2023-9-07 ChangeLog
 
 Change Log since 2023-9-07
