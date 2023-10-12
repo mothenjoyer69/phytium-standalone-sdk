@@ -11,7 +11,7 @@
  * See the Phytium Public License for more details.
  *
  *
- * FilePath: felf.c
+ * FilePath: fimage_info.c
  * Date: 2021-08-31 11:16:59
  * LastEditTime: 2022-02-17 18:05:16
  * Description:  This file is for image information of boot

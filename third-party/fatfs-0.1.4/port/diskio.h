@@ -127,25 +127,25 @@ void ff_diskio_register_ram(BYTE pdrv);
 
 #endif
 
-#ifdef CONFIG_FATFS_SDMMC_FSDIO_TF
+#ifdef CONFIG_FATFS_SDMMC_FSDIF_TF
 
 /**
  * Register tf disk
  *
  * @param   BYTE pdrv           drive number
  */
-void ff_diskio_register_fsdio_tf(BYTE pdrv);
+void ff_diskio_register_fsdif_tf(BYTE pdrv);
 
 #endif
 
-#ifdef CONFIG_FATFS_SDMMC_FSDIO_EMMC
+#ifdef CONFIG_FATFS_SDMMC_FSDIF_EMMC
 
 /**
  * Register eMMC card
  *
  * @param   BYTE pdrv           drive number
  */
-void ff_diskio_register_fsdio_emmc(BYTE pdrv);
+void ff_diskio_register_fsdif_emmc(BYTE pdrv);
 
 #endif
 

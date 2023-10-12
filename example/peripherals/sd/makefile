@@ -5,23 +5,16 @@ include $(PROJECT_DIR)/sdkconfig
 
 USER_CSRC := main.c
 USER_CSRC += src/cmd_sd.c
+USER_INCLUDE := $(PROJECT_DIR)
 
-ifdef CONFIG_SDMMC_USE_FSDIO
-
-USER_CSRC += $(wildcard  src/sdio/*.c)
-
-USER_INCLUDE := $(PROJECT_DIR)	\
-				$(PROJECT_DIR)/inc/sdio \
-
+ifdef CONFIG_FSL_SDMMC_USE_FSDIF
+USER_CSRC += $(wildcard  src/sdif/*.c)
+USER_INCLUDE += $(PROJECT_DIR)/inc/sdif
 endif
 
-ifdef CONFIG_SDMMC_USE_FSDMMC
-
+ifdef CONFIG_FSL_SDMMC_USE_FSDMMC
 USER_CSRC += $(wildcard  src/sdmmc/*.c)
-
-USER_INCLUDE := $(PROJECT_DIR)	\
-				$(PROJECT_DIR)/inc/sdmmc \
-
+USER_INCLUDE += $(PROJECT_DIR)/inc/sdmmc
 endif
 
 include $(SDK_DIR)/tools/build/makeall.mk

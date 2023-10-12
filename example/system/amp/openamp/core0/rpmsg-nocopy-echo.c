@@ -17,7 +17,7 @@
 #include "rpmsg_service.h"
 #include "fdebug.h"
 
-#define     NO_COPY_SLAVE_DEBUG_TAG "    NO_COPY_SLAVE"
+#define     NO_COPY_SLAVE_DEBUG_TAG "    SLAVE_04"
 #define     NO_COPY_SLAVE_DEBUG_I(format, ...) FT_DEBUG_PRINT_I( NO_COPY_SLAVE_DEBUG_TAG, format, ##__VA_ARGS__)
 #define     NO_COPY_SLAVE_DEBUG_W(format, ...) FT_DEBUG_PRINT_W( NO_COPY_SLAVE_DEBUG_TAG, format, ##__VA_ARGS__)
 #define     NO_COPY_SLAVE_DEBUG_E(format, ...) FT_DEBUG_PRINT_E( NO_COPY_SLAVE_DEBUG_TAG, format, ##__VA_ARGS__)

@@ -14,19 +14,19 @@
 #include <openamp/open_amp.h>
 #include <metal/alloc.h>
 #include "platform_info.h"
+#include "rpmsg_service.h"
 #include "fdebug.h"
 
-#define     VIRTIO_DEV_SLAVE_DEBUG_TAG "    VIRTIO_DEV_SLAVE"
+#define     VIRTIO_DEV_SLAVE_DEBUG_TAG "    SLAVE_02"
 #define     VIRTIO_DEV_SLAVE_DEBUG_I(format, ...) FT_DEBUG_PRINT_I( VIRTIO_DEV_SLAVE_DEBUG_TAG, format, ##__VA_ARGS__)
 #define     VIRTIO_DEV_SLAVE_DEBUG_W(format, ...) FT_DEBUG_PRINT_W( VIRTIO_DEV_SLAVE_DEBUG_TAG, format, ##__VA_ARGS__)
 #define     VIRTIO_DEV_SLAVE_DEBUG_E(format, ...) FT_DEBUG_PRINT_E( VIRTIO_DEV_SLAVE_DEBUG_TAG, format, ##__VA_ARGS__)
 
-#define RPMSG_SERV_NAME "rpmsg-client-sample"
 #define MSG_LIMIT	100
 
 static struct rpmsg_endpoint lept;
-static int shutdown_req = 0;
-static uint32_t count = 0;
+int shutdown_req = 0;
+uint32_t count = 0;
 /*-----------------------------------------------------------------------------*
  *  RPMSG endpoint callbacks
  *-----------------------------------------------------------------------------*/
@@ -40,22 +40,15 @@ static int rpmsg_endpoint_cb(struct rpmsg_endpoint *ept, void *data, size_t len,
 	/* Send data back MSG_LIMIT time to master */
 	memset(payload, 0, RPMSG_BUFFER_SIZE);
 	memcpy(payload, data, len);
-	if (++count <= MSG_LIMIT) {
-		VIRTIO_DEV_SLAVE_DEBUG_I("echo message number %u: %s\r\n",
-			(unsigned int)count, payload);
-		if (rpmsg_send(ept, (char *)data, len) < 0) {
+	if (++count <= MSG_LIMIT) 
+	{
+		VIRTIO_DEV_SLAVE_DEBUG_I("echo message number %u: %s\r\n",(unsigned int)count, payload);
+		if (rpmsg_send(ept, (char *)data, len) < 0) 
+		{
 			VIRTIO_DEV_SLAVE_DEBUG_E("rpmsg_send failed\r\n");
-			goto destroy_ept;
-		}
-
-		if (count == MSG_LIMIT) {
-			goto destroy_ept;
+			shutdown_req = 1;
 		}
 	}
-	return RPMSG_SUCCESS;
-
-destroy_ept:
-	shutdown_req = 1;
 	return RPMSG_SUCCESS;
 }
 
@@ -73,10 +66,11 @@ static int app(struct rpmsg_device *rdev, void *priv)
 {
 	int ret;
 	shutdown_req = 0;
+	count = 0;
 	/* Initialize RPMSG framework */
 	VIRTIO_DEV_SLAVE_DEBUG_I("Try to create rpmsg endpoint.\r\n");
 
-	ret = rpmsg_create_ept(&lept, rdev, RPMSG_SERV_NAME,
+	ret = rpmsg_create_ept(&lept, rdev, RPMSG_SERVICE_NAME,
 			       RPMSG_ADDR_ANY, RPMSG_ADDR_ANY,
 			       rpmsg_endpoint_cb, rpmsg_service_unbind);
 	if (ret) {
@@ -87,8 +81,10 @@ static int app(struct rpmsg_device *rdev, void *priv)
 	VIRTIO_DEV_SLAVE_DEBUG_I("Successfully created rpmsg endpoint.\r\n");
 	while (1) {
 		platform_poll(priv);
+
 		/* we got a shutdown request, exit */
-		if (shutdown_req) {
+		if (shutdown_req) 
+		{
 			break;
 		}
 	}

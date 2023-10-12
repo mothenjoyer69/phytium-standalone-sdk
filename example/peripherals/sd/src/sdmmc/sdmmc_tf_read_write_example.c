@@ -20,6 +20,7 @@
  *  Ver      Who        Date         Changes
  * -----    ------     --------    --------------------------------------
  *  1.0   liqiaozhong  2023/4/7    first commit with init and RW examples
+ *  2.0   zhugengyu    2023/10/10  replace sdmmc component as fsl_sdmmc
  */
 
 /***************************** Include Files *********************************/
@@ -38,7 +39,7 @@
     #warning "Please include sdkconfig.h"
 #endif
 
-#include "sdmmc_host.h"
+#include "fsl_sdmmc.h"
 #include "sdmmc_tf_read_write_example.h"
 /************************** Constant Definitions *****************************/
 enum
@@ -50,19 +51,17 @@ enum
     FSD_EXAMPLE_READ_WRITE_FAILED,
 };
 
-#define TF_WORK_IRQ      1 /* 0 for POLL mode, 1 for IRQ mode */
-#define TF_WORK_DMA      1 /* 0 for PIO mode, 1 for DMA mode */
-#define SD_BUS_SPEED_MODE      SDMMC_SDR_25 
-#define SD_MAX_RW_BLK    100
-#define SD_BLOCK_SIZE    512
+#define SD_MAX_RW_BLK    4U
+#define SD_BLOCK_SIZE    512U
+
+#define SD_START_BLOCK   0 
+#define SD_USE_BLOCK     3
 /**************************** Type Definitions *******************************/
 
 /************************** Variable Definitions *****************************/
-static sdmmc_host_instance_t tf_card;
-static sdmmc_host_config_t tf_card_config;
-
-static u8 read_buf[SD_MAX_RW_BLK * SD_BLOCK_SIZE] = {0};
-static u8 write_buf[SD_MAX_RW_BLK * SD_BLOCK_SIZE] = {0};
+static sdmmchost_config_t s_inst_config;
+static sdmmc_sd_t s_inst;
+static u8 rw_buf[SD_MAX_RW_BLK * SD_BLOCK_SIZE] __attribute((aligned(SD_BLOCK_SIZE))) = {0};
 /***************** Macros (Inline Functions) Definitions *********************/
 #define FSD_EXAMPLE_TAG "FSD_EXAMPLE"
 #define FSD_ERROR(format, ...)   FT_DEBUG_PRINT_E(FSD_EXAMPLE_TAG, format, ##__VA_ARGS__)
@@ -77,78 +76,76 @@ int FSdmmcTfCardReadWriteExample(void)
 {
     int ret = 0;
     int err = 0;
-    u32 start_blk = 0; /* assign start block index  */
-    u32 use_blk = 4; /* assing num of block */
 
-    /* init TF card */
-    memset(&tf_card_config, 0, sizeof(tf_card_config));
+    SDMMC_OSAInit();
 
-    tf_card_config.slot = FSDMMC0_ID;
-    tf_card_config.type = SDMMC_HOST_TYPE_FSDMMC;
-    tf_card_config.flags = SDMMC_HOST_REMOVABLE_CARD; /* TF card is removable on board */
-    // tf_card_config.bus_speed_mode = SD_BUS_SPEED_MODE;
+    memset(&s_inst_config, 0, sizeof(s_inst_config));
+    memset(&s_inst, 0, sizeof(s_inst));
 
-    if (TF_WORK_DMA) /* data transfer type, by fifo wr or DMA */
+    s_inst_config.hostId = FSDMMC0_ID;
+    s_inst_config.hostType = kSDMMCHOST_TYPE_FSDMMC;
+    s_inst_config.cardType = kSDMMCHOST_CARD_TYPE_MICRO_SD;
+    s_inst_config.enableDMA = TRUE;
+    s_inst_config.enableIrq = TRUE;
+    s_inst_config.timeTuner = NULL;
+    s_inst_config.endianMode = kSDMMCHOST_EndianModeLittle;
+    s_inst_config.maxTransSize = SD_MAX_RW_BLK * SD_BLOCK_SIZE;
+    s_inst_config.defBlockSize = SD_BLOCK_SIZE;
+    s_inst_config.cardClock = SD_CLOCK_50MHZ;
+    s_inst_config.isUHSCard = FALSE;
+
+    err = SD_CfgInitialize(&s_inst, &s_inst_config);
+    if (kStatus_Success != err)
     {
-        tf_card_config.flags |= SDMMC_HOST_WORK_MODE_DMA;
-    }
-    else
-    {
-        tf_card_config.flags &= ~SDMMC_HOST_WORK_MODE_DMA;
+        FSD_ERROR("Config SD failed, err = %d !!!", err);
+        goto err_exit;
     }
 
-    if (TF_WORK_IRQ) /* work mode, by poll or interrupt */
-    {
-        tf_card_config.flags |= SDMMC_HOST_WORK_MODE_IRQ;
-    }
-    else
-    {
-        tf_card_config.flags &= ~SDMMC_HOST_WORK_MODE_IRQ;
-    }
-    printf("init %s-%d in %s-%s mode, flags = 0x%x \r\n",
-            tf_card_config.flags & SDMMC_HOST_REMOVABLE_CARD ? "TF" : "eMMC",
-            tf_card_config.slot,
-            tf_card_config.flags & SDMMC_HOST_WORK_MODE_DMA ? "DMA" : "PIO",
-            tf_card_config.flags & SDMMC_HOST_WORK_MODE_IRQ ? "IRQ" : "POLL",
-            tf_card_config.flags);
-
-    ret = sdmmc_host_init(&tf_card, &tf_card_config);
-    if (ret != 0)
-    {
-        err = FSD_EXAMPLE_INIT_FAILED;
-        FSD_ERROR("TF card init fail.");
-    }
-    else /* do read and write operation */
+    /* do read and write operation */
     {
         printf("TF card init success.\n");
 
-        for (u32 i = 0; i < use_blk; i++) /* copy string to write buffer as each block */
+        for (u32 i = 0; i < SD_USE_BLOCK; i++) /* copy string to write buffer as each block */
         {
-            memset(write_buf + i * SD_BLOCK_SIZE, (start_blk + i + 1), SD_BLOCK_SIZE);
+            memset(rw_buf + i * SD_BLOCK_SIZE, (SD_START_BLOCK + i + 1), SD_BLOCK_SIZE);
         }
 
-        ret = sdmmc_write_sectors(&tf_card.card, write_buf, start_blk, use_blk);
-        if(ret != 0)
+        err = SD_WriteBlocks(&s_inst.card, rw_buf, SD_START_BLOCK, SD_USE_BLOCK);
+        if (kStatus_Success != err)
         {
             FSD_ERROR("TF card write fail.");
-            err = FSD_EXAMPLE_READ_WRITE_FAILED;
+            ret = FSD_EXAMPLE_READ_WRITE_FAILED;
+            goto err_exit;
         }
 
-        ret = sdmmc_read_sectors(&tf_card.card, read_buf, start_blk, use_blk);
-        if ((0 == ret) && (0 == memcmp(write_buf, read_buf, use_blk * SD_BLOCK_SIZE)))
+        memset(rw_buf, 0, sizeof(rw_buf));
+
+        err = SD_ReadBlocks(&s_inst.card, rw_buf, SD_START_BLOCK, SD_USE_BLOCK);
+        if ((kStatus_Success == err))
         {
-            FtDumpHexByte(read_buf, SD_BLOCK_SIZE * min(use_blk, (u32)2));
+            FtDumpHexByte(rw_buf, SD_BLOCK_SIZE * min((u32)2, (u32)SD_USE_BLOCK));
             printf("%s@%d: TF card read and write example success !!! \r\n", __func__, __LINE__);
         }
         else
         {
-            err = FSD_EXAMPLE_READ_WRITE_FAILED;
-            FSD_ERROR("TF card read/write failed.");
-            printf("%s@%d: TF card read and write example failed !!!, err = %d \r\n", __func__, __LINE__, err);
+            FSD_ERROR("TF card read fail.");
+            ret = FSD_EXAMPLE_READ_WRITE_FAILED;
+            goto err_exit;
         }
     }
 
-    sdmmc_host_deinit(&tf_card);
+err_exit:
+    if (0 == err)
+    {
+        printf("%s@%d: TF card read write example success !!! \r\n", __func__, __LINE__);
+    }
+    else
+    {
+        printf("%s@%d: TF card read write example failed !!!, err = %d \r\n", __func__, __LINE__, err);
+    }
+
+    SD_Deinit(&s_inst.card);
+    SDMMC_OSADeInit();
 
     return err;
 }

@@ -25,9 +25,9 @@
 #ifndef FDCDP_H
 #define FDCDP_H
 
+#include "fdc.h"
 #include "ftypes.h"
 #include "fparameters.h"
-#include "fdc.h"
 #include "fdp.h"
 
 /************************** Constant Definitions *****************************/

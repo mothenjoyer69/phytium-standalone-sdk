@@ -231,7 +231,7 @@ IRQInterruptHandler:
 
 	bl	FExceptionInterruptHandler
 
-/* Restore the ICCIAR value. */
+	/* Restore the ICCIAR value. */
 	LDP		X0, X1, [SP], #0x10
 
 	/* End IRQ processing by writing ICCIAR to the EOI register. */

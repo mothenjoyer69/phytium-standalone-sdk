@@ -2,10 +2,6 @@
 DRV_CUR_DIR := $(SDK_DIR)/drivers
 
 ##########################drivers####################################
-# gic
-# ifdef CONFIG_ENABLE_GICV3
-BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/gic/fgic
-# endif
 
 # timer
 ifdef CONFIG_ENABLE_TIMER_TACHO
@@ -84,14 +80,15 @@ ifdef CONFIG_USE_FI2C
 	BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/i2c/fi2c
 endif
 
-# fsdio
-ifdef CONFIG_ENABLE_FSDIO
-	BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/mmc/fsdio
-endif
 
 # fsdmmc
 ifdef CONFIG_ENABLE_FSDMMC
 	BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/mmc/fsdmmc
+endif
+
+# fsdif
+ifdef CONFIG_ENABLE_FSDIF
+	BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/mmc/fsdif
 endif
 
 #wdt
@@ -178,5 +175,16 @@ ifdef CONFIG_USE_MEDIA
 		endif
 		
 	endif
+
+endif
+
+#i2s
+ifdef CONFIG_USE_FI2S
+
+BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/i2s/fi2s
+
+ifdef CONFIG_USE_ES8336
+    BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/i2s/fes8336	
+endif
 
 endif

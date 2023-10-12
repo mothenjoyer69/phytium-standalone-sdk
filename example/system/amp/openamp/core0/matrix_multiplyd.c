@@ -15,7 +15,7 @@ multiplies them and returns the result to the master core. */
 #include "platform_info.h"
 #include "fdebug.h"
 
-#define     MAT_MULT_SLAVE_DEBUG_TAG "    MAT_MULT_SLAVE"
+#define     MAT_MULT_SLAVE_DEBUG_TAG "    SLAVE_03"
 #define     MAT_MULT_SLAVE_DEBUG_I(format, ...) FT_DEBUG_PRINT_I( MAT_MULT_SLAVE_DEBUG_TAG, format, ##__VA_ARGS__)
 #define     MAT_MULT_SLAVE_DEBUG_W(format, ...) FT_DEBUG_PRINT_W( MAT_MULT_SLAVE_DEBUG_TAG, format, ##__VA_ARGS__)
 #define     MAT_MULT_SLAVE_DEBUG_E(format, ...) FT_DEBUG_PRINT_E( MAT_MULT_SLAVE_DEBUG_TAG, format, ##__VA_ARGS__)

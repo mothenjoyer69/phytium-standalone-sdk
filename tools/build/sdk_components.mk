@@ -70,6 +70,15 @@ lib_syscall_info:
 	$(call invoke_make_in_directory,lib/libc,makefile,compiler_info,)
 BAREMETAL_LIBS+= $(BUILD_OUT_PATH)/lib_syscall.a
 
+$(BUILD_OUT_PATH)/lib_dcdp.a: lib_dcdp.a
+lib_dcdp.a:
+	$(call invoke_make_in_directory,drivers/media,makefile,all,)
+lib_dcdp_debug:
+	$(call invoke_make_in_directory,drivers/media,makefile,debug,)
+lib_dcdp_info:
+	$(call invoke_make_in_directory,drivers/media,makefile,compiler_info,)
+
+
 # archived static
 include $(SDK_DIR)/tools/build/archived_libs.mk
 

@@ -121,7 +121,7 @@ lwip probe <driver id> <device id> <interface id> <dhcp_en> <ipaddr> <gateway> <
 
 - 其中driver id 为驱动类型 ， 0为xmac ，1为gmac
 - device id 为控制器id
-- interface id ,0 为rgmii ,1 为sgmii
+- interface id ,0 为rgmii ,1 为sgmii ，2为 USXGMII
 - dhcp en，0 表示关闭dhcp功能，1表示开启dhcp功能，网卡将根据dhcp协议获得ip地址（当协议栈支持dhcp时，该参数才具有实际作用）
 - 输入以下命令，初始化LWIP网络协议栈, 依次设置网卡和dhcp使能，配置ip地址，子网掩码，网关地址，运行完成退出后LWIP协议栈会持续运行
 
@@ -218,43 +218,51 @@ lwiperf_test
 ![iperf_test](./pic/iperf_test.png)![iperf_test_tools](./pic/iperf_test_tools.png)
 
 #### 2.4.6 网卡巨帧模式使能(目前仅支持xmac类型网卡驱动)
-- 首先修改相应网卡的配置项初始值，按照下图提示，将相应config值 0 更改为 FXMAC_LWIP_PORT_CONFIG_JUMBO , jumbo 模式启动。
-![jumbo_en](pic/mode_en.png)
-- 开启巨帧后，注意调整内存空间大小 ，适合的内存大小为4MB 
-![memory_set](pic/memory_set.png)
 
+- 首先修改相应网卡的配置项初始值，按照下图提示，将相应config值 0 更改为 FXMAC_LWIP_PORT_CONFIG_JUMBO , jumbo 模式启动。
+  ![jumbo_en](pic/mode_en.png)
+- 开启巨帧后，注意调整内存空间大小 ，适合的内存大小为4MB
+  ![memory_set](pic/memory_set.png)
 - 开启巨帧后，我们可以使用以下命令手工调整mtu大小以适应网络传输路径上的mtu，避免出现数据发送接收问题。
+
 ```
 ifconfig <netif_name> mtu <mtu value>
 ```
+
 ![mtu_set](pic/mtuset.png)
+
 - 在进行巨帧实验时，我们要记得打开主机端网卡的巨帧模式，可以参考下图在设备管理器的网卡设置中设置，同时需要注意传输路径上不要有路由器等其他设备，保证开发板网卡和主机端直连
-![jumbo_en_hsot](pic/jumbo_en_host.png)
+  ![jumbo_en_hsot](pic/jumbo_en_host.png)
 - 在主机端使用ping -l 传输大数据帧 ，并利用wireshark进行抓包 ，可以看到开发板巨帧模式运行正确
-![jumbo_wireshark](pic/jumbo_wireshark.png)
+  ![jumbo_wireshark](pic/jumbo_wireshark.png)
 
 #### 2.4.7 网卡轮询模式使能(目前仅支持xmac类型网卡驱动)
+
 - 首先修改相应网卡的配置项初始值，按照下图提示，将相应config值 0 更改为 FXMAC_LWIP_PORT_CONFIG_RX_POLL_RECV , 轮询模式启动。
-![poll_en](pic/mode_en.png)
+  ![poll_en](pic/mode_en.png)
 - 开启轮询模式后,注意在kconfig中选上poll mode,烧录完毕后，此时网卡将以轮询模式接收处理网络数据包
-![poll_select](pic/poll_select.png)
+  ![poll_select](pic/poll_select.png)
 
 #### 2.4.8 网卡组播hash过滤(目前仅支持IPV4协议和xmac类型网卡驱动)
+
 - 首先修改相应网卡的配置项初始值，按照下图提示，将相应config值 0 更改为FXMAC_LWIP_PORT_CONFIG_MULTICAST_ADDRESS_FILITER ,组播hash过滤模式启动。
-![hash_en](pic/mode_en.png)
+  ![hash_en](pic/mode_en.png)
 - 在menuconfig中打开igmp协议使能,如下图所示：
-![igmp_en](pic/igmp_en.png)
+  ![igmp_en](pic/igmp_en.png)
 - 配置完成后，进行正常编译烧录流程，输入lwip probe 指令初始网卡后，在开发板上输入以下命令：
+
 ```
 lwip igmp
 ```
+
 ![lwip_igmp](pic/lwip_igmp.png)
+
 - 此时网卡成功添加组播地址，在主机端输入ping 指令可以收到网卡的回应。
-![ping_multicast](pic/multicast_ping.png)
+  ![ping_multicast](pic/multicast_ping.png)
 - 我们也可以在主机端利用iperf指令进行测试，开发板会在收到一定的数据包后，退出设置的组播组，此时igmp测试结束。
-![igmp_leave](pic/igmp_leave.png)
+  ![igmp_leave](pic/igmp_leave.png)
 - 关于组播地址，我们可以自行修改，只需修改源文件中的相关宏定义即可达成我们的自定义加入组播地址需求
-![multicast_macro](pic/multicast_macro.png)
+  ![multicast_macro](pic/multicast_macro.png)
 
 ## 3. 如何解决问题
 
@@ -265,8 +273,6 @@ A: 考虑自身任务创建时分配的栈空间大小，考虑tcpip_thread任�
 Q: 程序运行过程中ping大包异常
 
 A: 考虑以下两个宏的大小：PBUF_POOL_SIZE定义缓冲池的个数，PBUF_POOL_BUFSIZE定义单个缓冲区的大小
-
-
 
 ## 4. 修改历史记录
 

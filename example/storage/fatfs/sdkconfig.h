@@ -114,8 +114,6 @@
 #define CONFIG_ENABLE_IOPAD
 /* CONFIG_USE_SPI is not set */
 /* CONFIG_USE_QSPI is not set */
-#define CONFIG_USE_GIC
-#define CONFIG_ENABLE_GICV3
 #define CONFIG_USE_SERIAL
 
 /* Usart Configuration */
@@ -130,7 +128,7 @@
 /* CONFIG_USE_MIO is not set */
 #define CONFIG_USE_SDMMC
 /* CONFIG_ENABLE_FSDMMC is not set */
-#define CONFIG_ENABLE_FSDIO
+#define CONFIG_ENABLE_FSDIF
 /* CONFIG_USE_PCIE is not set */
 /* CONFIG_USE_WDT is not set */
 /* CONFIG_USE_DMA is not set */
@@ -148,6 +146,7 @@
 /* CONFIG_USE_IPC is not set */
 /* CONFIG_USE_MEDIA is not set */
 /* CONFIG_USE_SCMI_MHU is not set */
+/* CONFIG_USE_I2S is not set */
 /* end of Drivers configuration */
 
 /* Third-party configuration */
@@ -163,13 +162,6 @@
 /* CONFIG_DEFAULT_LETTER_SHELL_USE_UART2 is not set */
 /* end of Letter shell configuration */
 /* CONFIG_USE_AMP is not set */
-#define CONFIG_USE_SDMMC_CMD
-
-/* Sdmmc configuration */
-
-/* CONFIG_SDMMC_USE_FSDMMC is not set */
-#define CONFIG_SDMMC_USE_FSDIO
-/* end of Sdmmc configuration */
 /* CONFIG_USE_YMODEM is not set */
 /* CONFIG_USE_SFUD is not set */
 #define CONFIG_USE_BACKTRACE
@@ -186,8 +178,9 @@
 #define CONFIG_FATFS_RAM_DISK_SECTOR_SIZE_BYTE 512
 /* end of RAM Disk Configuration */
 #define CONFIG_FATFS_SDMMC
-#define CONFIG_FATFS_SDMMC_FSDIO_TF
-#define CONFIG_FATFS_SDMMC_FSDIO_EMMC
+#define CONFIG_FATFS_SDMMC_FSDIF_TF
+/* CONFIG_FATFS_SDMMC_FSDIF_EMMC is not set */
+#define CONFIG_FATFS_SDMMC_PARTITION 1
 /* CONFIG_FATFS_SDMMC_FSDMMC_TF is not set */
 /* CONFIG_FATFS_SATA_DISK is not set */
 /* CONFIG_FATFS_USB is not set */
@@ -207,6 +200,24 @@
 /* CONFIG_USE_LITTLE_FS is not set */
 /* CONFIG_USE_LVGL is not set */
 /* CONFIG_USE_FREEMODBUS is not set */
+#define CONFIG_USE_FSL_SDMMC
+
+/* FSL Sdmmc configuration */
+
+/* Host configuration */
+
+#define CONFIG_FSL_SDMMC_USE_FSDIF
+/* CONFIG_FSL_SDMMC_USE_FSDMMC is not set */
+/* end of Host configuration */
+
+/* Protocol configuration */
+
+#define CONFIG_FSL_SDMMC_ENABLE_SD
+#define CONFIG_FSL_SDMMC_ENABLE_MMC
+/* CONFIG_FSL_SDMMC_ENABLE_SDIO is not set */
+/* CONFIG_FSL_SDMMC_ENABLE_SD_SPI is not set */
+/* end of Protocol configuration */
+/* end of FSL Sdmmc configuration */
 /* end of Third-party configuration */
 
 /* Build setup */

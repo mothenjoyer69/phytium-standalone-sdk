@@ -517,24 +517,24 @@ enum
 
 #define FI2C_CLK_FREQ_HZ 50000000 /* 50MHz */
 
-/* SDIO */
+/* SDIF */
 #if !defined(__ASSEMBLER__)
 enum
 {
-    FSDIO0_ID = 0,
-    FSDIO1_ID = 1,
+    FSDIF0_ID = 0,
+    FSDIF1_ID = 1,
 
-    FSDIO_NUM
+    FSDIF_NUM
 };
 #endif
 
-#define FSDIO0_BASE_ADDR 0x28000000U
-#define FSDIO1_BASE_ADDR 0x28001000U
+#define FSDIF0_BASE_ADDR 0x28000000U
+#define FSDIF1_BASE_ADDR 0x28001000U
 
-#define FSDIO0_IRQ_NUM 104U
-#define FSDIO1_IRQ_NUM 105U
+#define FSDIF0_IRQ_NUM 104U
+#define FSDIF1_IRQ_NUM 105U
 
-#define FSDIO_CLK_FREQ_HZ (1200000000UL) /* 1.2GHz */
+#define FSDIF_CLK_FREQ_HZ (1200000000UL) /* 1.2GHz */
 
 /* NAND */
 #define FNAND_NUM 1U
@@ -549,12 +549,29 @@ enum
 #define FDDMA0_ID                0U
 #define FDDMA0_BASE_ADDR         0x28003000U
 #define FDDMA0_IRQ_NUM           107U
+#define FDDMA0_CAPACITY          (1U<<1) 
 
 #define FDDMA1_ID                1U
 #define FDDMA1_BASE_ADDR         0x28004000U
 #define FDDMA1_IRQ_NUM           108U
+#define FDDMA1_CAPACITY          (1U<<1) 
 
-#define FDDMA_INSTANCE_NUM       2U
+#define FDDMA2_I2S_ID            2U
+#define FDDMA2_BASE_ADDR         0x28005000U
+#define FDDMA2_IRQ_NUM           109U
+#define FDDMA2_CAPACITY          (1U<<0) 
+
+#define FDDMA3_DP0_I2S_ID        3U
+#define FDDMA3_BASE_ADDR         0x32008000U
+#define FDDMA3_IRQ_NUM           79U
+#define FDDMA3_CAPACITY          (1U<<0) 
+
+#define FDDMA4_DP1_I2S_ID        4U
+#define FDDMA4_BASE_ADDR         0x3200A000U
+#define FDDMA4_IRQ_NUM           80U
+#define FDDMA4_CAPACITY          (1U<<0) 
+
+#define FDDMA_INSTANCE_NUM       5U
 
 #define FDDMA0_UART0_TX_SLAVE_ID          2U  /* uart0 tx slave-id */
 #define FDDMA0_UART1_TX_SLAVE_ID          3U  /* uart1 tx slave-id */
@@ -708,6 +725,24 @@ typedef enum
 #define FUSB3_1_BASE_ADDR 0x31A20000U
 #define FUSB3_0_IRQ_NUM 48U
 #define FUSB3_1_IRQ_NUM 49U
+
+
+/*I2S*/
+
+#define FI2S0_ID 0U
+#define FI2S1_ID 1U
+#define FI2S2_ID 2U
+#define FI2S_NUM 3U
+
+#define FI2S0_BASE_ADDR 0x28009000 
+#define FI2S0_IRQ_NUM 112
+
+#define FI2S1_BASE_ADDR 0x32009000 /*i2s for dp0*/
+#define FI2S1_IRQ_NUM 77
+
+#define FI2S2_BASE_ADDR 0x3200B000 /*i2s for dp1*/
+#define FI2S2_IRQ_NUM 78
+
 
 /* DcDp */
 #if !defined(__ASSEMBLER__)

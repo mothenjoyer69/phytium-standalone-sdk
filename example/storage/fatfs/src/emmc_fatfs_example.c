@@ -28,13 +28,16 @@
 
 #include "ftypes.h"
 #include "ff_utils.h"
-#include "sdmmc_system.h"
 
 #include "sdkconfig.h"
 #ifndef SDK_CONFIG_H__
     #warning "Please include sdkconfig.h"
 #endif
 
+#if defined(CONFIG_FATFS_SDMMC_FSDIF_TF) || defined(CONFIG_FATFS_SDMMC_FSDIF_EMMC)
+#include "fsdif_timing.h"
+#endif
+#include "fsl_sdmmc.h"
 #include "emmc_fatfs_example.h"
 /************************** Constant Definitions *****************************/
 
@@ -63,16 +66,18 @@ int FEmmcFatfsExample()
 
 #ifdef CONFIG_FATFS_SDMMC_FSDMMC_TF
     const char *mount_point = FF_FSDMMC_TF_DISK_MOUNT_POINT;/*support FT2000/4,D2000*/
-#elif defined CONFIG_FATFS_SDMMC_FSDIO_EMMC
-    const char *mount_point = FF_FSDIO_EMMC_DISK_MOUNT_POINT;/*support E2000,PhytiumPi*/
+#elif defined CONFIG_FATFS_SDMMC_FSDIF_EMMC
+    const char *mount_point = FF_FSDIF_EMMC_DISK_MOUNT_POINT;/*support E2000,PhytiumPi*/
 #endif
+
+    FSdifTimingInit();
+    SDMMC_OSAInit();
 
     /*set the mount point*/
     const char *file_path = "logfile.txt";
     /*format option (FM_FAT, FM_FAT32, FM_EXFAT and FM_SFD)*/
     opt.fmt = FM_EXFAT;
 
-    sdmmc_sys_init();
     sprintf(path_buff, "%s", mount_point);
     /*format and set up fatfs*/
     ret = ff_setup(&emmc_fatfs, path_buff, &opt, TRUE);
@@ -105,6 +110,9 @@ int FEmmcFatfsExample()
         printf("ff_cycle_test failed.\n");
         return ret;
     }
+
+    SDMMC_OSADeInit();
+    FSdifTimingDeinit();
 
     /* print message on emmc fatfs example run result */
     if (0 == ret)

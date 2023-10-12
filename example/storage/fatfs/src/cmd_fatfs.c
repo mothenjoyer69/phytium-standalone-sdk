@@ -35,12 +35,21 @@
 #include "shell.h"
 #include "strto.h"
 
+#if defined(CONFIG_FATFS_SDMMC_FSDIF_EMMC)
 #include "emmc_fatfs_example.h"
+#endif
+#if defined(CONFIG_FATFS_RAM_DISK)
 #include "ram_fatfs_example.h"
+#endif
+#if defined(CONFIG_FATFS_FSATA)
 #include "sata_fatfs_example.h"
+#endif
+#if defined(CONFIG_FATFS_FSATA_PCIE)
 #include "sata_pcie_fatfs_example.h"
+#endif
+#if defined(CONFIG_FATFS_SDMMC_FSDMMC_TF) || defined(CONFIG_FATFS_SDMMC_FSDIF_TF)
 #include "tf_fatfs_example.h"
-
+#endif
 
 /* usage info function for fatfs example */
 static void FFatfsExampleUsage(void)
@@ -48,7 +57,7 @@ static void FFatfsExampleUsage(void)
     printf("Usage:\r\n");
     printf("fatfs <storage>\r\n");
     printf("-- run fatfs example at controller\r\n");
-    printf("-- support ram, sd, tf, emmc, fsata, psata\r\n");
+    printf("-- support ram, tf, tf-ro, emmc, fsata, psata\r\n");
 }
 
 /* entry function for fatfs example */
@@ -65,26 +74,45 @@ static int FFatfsExampleEntry(int argc, char *argv[])
     }
 
     /* parser example input args and run example */
+#if defined(CONFIG_FATFS_RAM_DISK)
     if (!strcmp(argv[1], "ram"))
     {
-        FRamFatfsExample();
+        ret = FRamFatfsExample();
     }
-    else if (!strcmp(argv[1], "tf"))
+#endif
+    
+#if defined(CONFIG_FATFS_SDMMC_FSDMMC_TF) || defined(CONFIG_FATFS_SDMMC_FSDIF_TF)
+    if (!strcmp(argv[1], "tf"))
     {
-        FTfFatfsExample();    
+        ret = FTfFatfsExample();  
     }
-    else if (!strcmp(argv[1], "emmc"))
+    
+    if (!strcmp(argv[1], "tf-ro")) /* no touch or format filesystem, just read out */
     {
-        FEmmcFatfsExample();    
+        ret = FTfFatfsReadOnlyExample();  
     }
-    else if (!strcmp(argv[1], "psata"))
+#endif
+    
+#if defined(CONFIG_FATFS_SDMMC_FSDIF_EMMC)
+    if (!strcmp(argv[1], "emmc"))
     {
-        FSataPcieFatfsExample();    
+        ret = FEmmcFatfsExample();    
     }
-    else if (!strcmp(argv[1], "fsata"))
+#endif
+    
+#if defined(CONFIG_FATFS_FSATA_PCIE)
+    if (!strcmp(argv[1], "psata"))
     {
-        FSataFatfsExample();    
+        ret = FSataPcieFatfsExample();    
     }
+#endif
+    
+#if defined(CONFIG_FATFS_FSATA)
+    if (!strcmp(argv[1], "fsata"))
+    {
+        ret = FSataFatfsExample();    
+    }
+#endif
 
     return ret;
 }

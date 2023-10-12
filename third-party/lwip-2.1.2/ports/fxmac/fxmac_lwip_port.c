@@ -1167,7 +1167,7 @@ FError FXmacLwipPortInit(FXmacLwipPort *instance_p)
         break;
     case FXMAC_LWIP_PORT_INTERFACE_USXGMII:
         FXMAC_LWIP_PORT_XMAC_PRINT_I("USXGMII select");
-        FXMAC_LWIP_PORT_XMAC_PRINT_I("************* speed is %d************* ",instance_p->mac_config.phy_speed);
+        instance_p->mac_config.phy_speed = FXMAC_PHY_SPEED_10G ;
         interface = FXMAC_PHY_INTERFACE_MODE_USXGMII;
         break;
     default:

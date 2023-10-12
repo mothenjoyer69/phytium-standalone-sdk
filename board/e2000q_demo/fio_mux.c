@@ -552,6 +552,20 @@ void FIOPadSetUartMux(u32 uart_id)
 }
 
 /**
+ * @name: FIOPadSetUartMux
+ * @msg: set iopad mux for i2s
+ * @return {*}
+ */
+void FIOPadSetI2sMux(void)
+{
+    FIOPadCfgInitialize(&iopad_ctrl, FIOPadLookupConfig(FIOPAD0_ID));
+    FIOPadSetFunc(&iopad_ctrl, FIOPAD_L51_REG0_OFFSET, FIOPAD_FUNC6);
+    FIOPadSetFunc(&iopad_ctrl, FIOPAD_L49_REG0_OFFSET, FIOPAD_FUNC6);
+}
+
+
+
+/**
  * @name: FIOPadDeInit
  * @msg: deinit io mux
  * @return {void}

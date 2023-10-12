@@ -92,15 +92,17 @@ config IMAGE_CORE
 #     int "Image priority"
 #     range 0 31
 #     depends on IMAGE_INFO
+#     default 0
 #     help
 #       This option specifies the priority of the core startup.
 
-# config IMAGE_DELAY
-#     int "Image delay (ms)"
-#     range 0 18446744073709551615
-#     depends on IMAGE_INFO
-#     help
-#       This option specifies the delay time (in milliseconds) before the image starts.
+config IMAGE_DELAY
+    int "Image delay (ms)"
+    range 0 18446744073709551615
+    depends on IMAGE_INFO
+    default 0
+    help
+      This option specifies the delay time (in milliseconds) before next image starts.
 
 
 endmenu

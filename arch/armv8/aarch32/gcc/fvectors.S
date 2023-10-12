@@ -72,8 +72,8 @@ IrqHandler: /* 0x18 IRQ */
     /* save r0 which is interrupt num, lr pushed to maintain alignment */
     PUSH	{r0, lr}
 
-    bl	FExceptionInterruptHandler	/* IRQ vector */    
-    
+    bl FExceptionInterruptHandler	/* IRQ vector */   
+
     /* get r0 value which is interrupt num */
     POP	    {r0, lr}
 

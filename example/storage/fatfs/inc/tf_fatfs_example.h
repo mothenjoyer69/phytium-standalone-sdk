@@ -44,6 +44,7 @@ extern "C"
 /************************** Function Prototypes ******************************/
 /* entry function for fatfs tf example */
 int FTfFatfsExample();
+int FTfFatfsReadOnlyExample();
 
 #ifdef __cplusplus
 }

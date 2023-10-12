@@ -31,9 +31,7 @@
 #include "fassert.h"
 #include "fprintk.h"
 #include "fdebug.h"
-#ifdef CONFIG_USE_GIC
-#include "fgic_cpu_interface.h"
-#endif
+#include "fgic_v3.h"
 
 #define MAX_HANDLERS 1024
 

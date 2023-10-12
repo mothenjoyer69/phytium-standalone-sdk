@@ -24,7 +24,7 @@ release 分支：发布分支，包含核心启动代码、芯片外设驱动、
 
 - 平台层（Platform）在整个软件框架中位于最底层，提供了基本数据结构类型定义、驱动参数标定、硬件平台耦合的寄存器自检、板级启动、CPU 内存虚拟等功能
 - 组件层（Component）在整个软件框架中位于中间位置，向下依赖于平台层提供的参数配置与内存方案，向上提供应用开发与模块测试的支持
-- 框架层（Framework）为开发主机提供了开发环境，支持SDK安装，应用工程配置和二进制文件构建及烧录等工具。
+- 接口构建层（Framework）为开发主机提供了开发环境，支持SDK安装，应用工程配置和二进制文件构建及烧录等工具。
 - 应用层（Application）提供了应用开发模板和例程，帮助开发者迅速熟悉SDK的使用，进行不同类型的应用程序开发
 
 ### 1.4 源代码结构
@@ -86,7 +86,7 @@ release 分支：发布分支，包含核心启动代码、芯片外设驱动、
 - 参考[使用说明](./doc/reference/usr/usage.md), 新建Phytium Standalone SDK的应用工程，与开发板建立连接
 - 参考[例程](./example)，开始使用SDK
 - 参考[板卡](./doc/reference/usr/how_to_add_board.md)，添加自定义板卡
-- 参考[飞腾派](./doc/reference/usr/use_in_phytium_pi.md), 在飞腾派中使用SDK进行开发
+- 参考[飞腾派](./doc/reference/usr/use_in_phytium_pi.md), 在飞腾派中使用SDK进行开发，参考[飞腾派镜像制作](./doc/reference/usr/partition_in_phytium_pi.md)，制作用于裸机开发的飞腾派镜像
 ---
 
 ## 3. 硬件参考
@@ -202,7 +202,7 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 | MIO                            | E2000 <br>PHYTIUMPI                       |                                      | i2c & serial         |
 | SDMMC                          | FT2000/4 <br>D2000                        |                                      | sd                   |
 | SDIO                           | E2000 <br>PHYTIUMPI                       |                                      | sd                   |
-| PCIE RC                   | E2000/FT2004/D2000                                    |                          | pcie rc         |
+| PCIE RC                        | E2000/FT2004/D2000                        |                                      | pcie rc              |
 | SATA                           | E2000                                     |                                      | sata/sata_controller |
 | SATA PCIE                      | FT2000/4 <br>E2000 <br>D2000              |                                      | sata/sata_pcie       |
 | PWM                            | E2000 <br>PHYTIUMPI                       |                                      | pwm                  |
@@ -226,8 +226,8 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 
 | System             | Platform Supported                        | Platform Developing                  | Component              |
 | -------------------| ------------------------------------------| ------------------------------------ | ---------------------- |
-| LIBMETAL           | E2000 <br>D2000 <br>PHYTIUMPI             | FT2000/4                             | amp/libmetal_test      |
-| AMP                | E2000 <br>PHYTIUMPI                       | FT2000/4 <br>D2000                   | amp/openamp            |
+| LIBMETAL           | E2000 <br>D2000 <br>PHYTIUMPI <br>FT2000/4|                                      | amp/libmetal_test      |
+| AMP                | E2000 <br>PHYTIUMPI <br>FT2000/4 <br>D2000|                                      | amp/openamp            |
 | PSCI               | FT2000/4 <br>E2000 <br>D2000 <br>PHYTIUMPI|                                      | arch/armv8/psci        |
 | SCMI               | E2000                                     |                                      | scmi_mhu               |
 | ATOMIC             | FT2000/4 <br>E2000 <br>D2000 <br>PHYTIUMPI|                                      | atomic                 |
@@ -273,7 +273,7 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 
 #### 5.1.16 [FPWM](./doc/reference/driver/fpwm.md)
 
-#### 5.1.17 [FSDIO](./doc/reference/driver/fsdio.md)
+#### 5.1.17 [FSDIF](./doc/reference/driver/fsdif.md)
 
 #### 5.1.18 [FMEDIA](doc/reference/driver/fmedia.md)
 

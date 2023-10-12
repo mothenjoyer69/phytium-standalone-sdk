@@ -238,6 +238,7 @@ static FError FSerialDdmaMioInit()
                      FPL011_OPTION_UARTEN | FPL011_OPTION_RXEN | 
                      FPL011_OPTION_TXEN | FPL011_OPTION_TXDMAEN | 
                      FPL011_OPTION_RXDMAEN);
+    FPl011SetOperMode(&uart_instance, FPL011_OPER_MODE_NORMAL); /* use normal mode */
 
     printf("UART init is ok ==> baudrate:%d, data_bits:%d, parity:%d, stopbits:%d \r\n", 
            uart_format.baudrate, uart_format.data_bits + 5, 

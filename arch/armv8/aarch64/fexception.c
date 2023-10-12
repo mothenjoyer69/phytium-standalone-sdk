@@ -35,7 +35,6 @@
 #ifdef CONFIG_USE_BACKTRACE
     #include "backtrace.h"
 #endif
-
 #include "fexception.h"
 
 /************************** Constant Definitions *****************************/
@@ -384,7 +383,7 @@ void FExceptionInterruptHandler(void *temp)
     }
     else
     {
-        f_printk("no handler is exist \r\n");
+        f_printk("ir = %d, no handler is exist \r\n", ir);
     }
 
 }

@@ -41,17 +41,6 @@ libsfud_info:
 BAREMETAL_LIBS+= $(BUILD_OUT_PATH)/libsfud.a
 endif #CONFIG_USE_SFUD
 
-ifdef CONFIG_USE_SDMMC_CMD
-$(BUILD_OUT_PATH)/libsdmmc.a: libsdmmc.a
-libsdmmc.a: 
-	$(call invoke_make_in_directory,third-party/sdmmc,makefile,all,)
-libsdmmc_debug:
-	$(call invoke_make_in_directory,third-party/sdmmc,makefile,debug,)
-libsdmmc_info:
-	$(call invoke_make_in_directory,third-party/sdmmc,makefile,compiler_info,)
-BAREMETAL_LIBS+= $(BUILD_OUT_PATH)/libsdmmc.a
-endif
-
 ifdef CONFIG_USE_TLSF
 $(BUILD_OUT_PATH)/libtlsf.a: libtlsf.a
 libtlsf.a:
@@ -144,4 +133,16 @@ lib_fatfs_debug:
 lib_fatfs_info:
 	$(call invoke_make_in_directory,third-party/fatfs-0.1.4,makefile,compiler_info,)
 BAREMETAL_LIBS+= $(BUILD_OUT_PATH)/lib_fatfs.a
+endif
+
+# fsl sdmmc
+ifdef CONFIG_USE_FSL_SDMMC
+$(BUILD_OUT_PATH)/libfslsdmmc.a: libfslsdmmc.a
+libfslsdmmc.a:
+	$(call invoke_make_in_directory,third-party/fsl_sdmmc,makefile,all,)
+libfslsdmmc_debug:
+	$(call invoke_make_in_directory,third-party/fsl_sdmmc,makefile,debug,)
+libfslsdmmc_info:
+	$(call invoke_make_in_directory,third-party/fsl_sdmmc,makefile,compiler_info,)
+BAREMETAL_LIBS+= $(BUILD_OUT_PATH)/libfslsdmmc.a
 endif

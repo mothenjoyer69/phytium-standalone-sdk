@@ -28,15 +28,14 @@
 #ifndef SDK_CONFIG_H__
     #warning "Please include sdkconfig.h"
 #endif
-#ifndef CONFIG_USE_LETTER_SHELL
-    #error "Please include letter shell first!!!"
-#endif
-#include "shell_port.h"
 #include "felf.h"
 #include "fparameters.h"
 #include "fcpu_info.h"
 #include "fimage_info.h"
 #include "fpsci.h"
+#include "fsleep.h"
+
+#define IMAGE_DELAY_MAX 1000000000
 
 extern  void * amp_img_start ;
 extern  void * amp_img_end ;
@@ -116,6 +115,15 @@ static FError LoadCpu(void)
         if(((1<<i) & cpu_core_mask) && (i != cpu_id))
         {
             FPsciCpuMaskOn(1 << i, (uintptr)multcore_img[i].image_start_address);
+            if (image_info.startup_delay_ms < IMAGE_DELAY_MAX)
+            {
+                fsleep_millisec(image_info.startup_delay_ms);
+            }
+            else
+            {
+                printf(" Image delay (ms) max : %d. ",IMAGE_DELAY_MAX);
+                fsleep_millisec(IMAGE_DELAY_MAX);
+            }
         }
     }
 

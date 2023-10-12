@@ -177,7 +177,7 @@ static FError FSerialIntr(FPl011 *uart_ptr)
         return ERR_GENERAL;
     }
 
-   printf("FSerialIntr is ok.\n");
+    printf("FSerialIntr is ok.\n");
 
     return FT_SUCCESS;
 }

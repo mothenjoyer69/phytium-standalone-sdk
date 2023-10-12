@@ -86,10 +86,9 @@ static void FGenericPhysicalTimerHandler(s32 vector, void *param)
 		GenericTimerStop(GENERIC_TIMER_ID0);
 		InterruptMask(GENERIC_TIMER_NS_IRQ_NUM);
 	}
-
-	f_printk("Physical Timer count: %ld, interval ticks: %ld\r\n",
-			count,
-			delta - delta_old);
+	f_printk("Physical Timer count: %ld, interval ticks: %lld\r\n",
+			 count,
+			 delta - delta_old);
 next:
 	
 	delta_old = delta;
@@ -102,7 +101,7 @@ void FGenericPhysicalTimerStart(void)
 	GenericTimerStop(GENERIC_TIMER_ID0);
     
     /* setup and enable interrupt */
-    InterruptSetPriority(GENERIC_TIMER_NS_IRQ_NUM, 0);
+    InterruptSetPriority(GENERIC_TIMER_NS_IRQ_NUM, 2);
     InterruptInstall(GENERIC_TIMER_NS_IRQ_NUM, FGenericPhysicalTimerHandler, NULL, NULL);
     InterruptUmask(GENERIC_TIMER_NS_IRQ_NUM);
 

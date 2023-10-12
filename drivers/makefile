@@ -4,7 +4,6 @@ include adc/src.mk
 include can/src.mk
 include dma/src.mk
 include eth/src.mk
-include gic/src.mk
 include i2c/src.mk
 include iomux/src.mk
 include ipc/src.mk
@@ -24,6 +23,7 @@ include spi/src.mk
 include timer/src.mk
 include usb/src.mk
 include watchdog/src.mk
+include i2s/src.mk
 
 
 CSRCS_RELATIVE_FILES := $(foreach file, $(DRIVERS_CSRCS), $(wildcard */**/$(file)))

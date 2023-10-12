@@ -85,7 +85,7 @@ static void FGenericVirtualTimerHandler(s32 vector, void *param)
 		InterruptMask(GENERIC_VTIMER_IRQ_NUM);
 	}
 		
-	f_printk("Virtual Timer count: %ld, interval ticks: %ld\r\n",
+	f_printk("Virtual Timer count: %ld, interval ticks: %lld\r\n",
 			count,
 			delta - delta_old);
 next:

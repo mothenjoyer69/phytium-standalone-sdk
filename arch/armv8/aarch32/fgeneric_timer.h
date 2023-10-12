@@ -35,6 +35,20 @@ extern "C"
 
 #include "ftypes.h"
 
+/* Generic timer register defines. The format is: coproc, opc1, CRn, CRm, opc2 */
+#define CNTFRQ		15, 0, 14, 0, 0 /*Counter-timer Frequency register*/
+#define CNTP_CTL	15, 0, 14, 2, 1 /*Counter-timer Physical Timer Control register*/
+#define CNTP_TVAL	15, 0, 14, 2, 0 /*Counter-timer Physical Timer TimerValue register*/
+#define CNTV_CTL	15, 0, 14, 3, 1 /*Counter-timer Virtual Timer Control register*/
+#define CNTV_TVAL	15, 0, 14, 3, 0 /*Counter-timer Virtual Timer TimerValue register*/
+
+/* Generic timer 64 bit register defines. The format is: coproc, opc1, CRm */
+#define CNTP_CVAL_64	15, 2, 14  /*Counter-timer Physical Timer CompareValue register*/
+#define CNTPCT_64	    15, 0, 14  /*Counter-timer Physical Count register*/
+#define CNTV_CVAL_64	15, 3, 14  /*Counter-timer Virtual Timer CompareValue register*/
+#define CNTVCT_64	    15, 1, 14  /*Counter-timer Virtual Count register*/
+#define CNTVOFF_64	    15, 4, 14  /*Counter-timer Virtual Offset register*/
+
 /* Set generic timer CompareValue */
 void GenericTimerSetTimerCompareValue(u32 id, u64 timeout);
 
@@ -64,4 +78,4 @@ void GenericTimerStop(u32 id);
 }
 #endif
 
-#endif // !
+#endif

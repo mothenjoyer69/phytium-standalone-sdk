@@ -42,7 +42,7 @@ void FIOPadSetPwmMux(u32 pwm_id, u32 pwm_channel);
 void FIOPadSetMioMux(u32 mio_id);
 void FIOPadSetTachoMux(u32 pwm_in_id);
 void FIOPadSetUartMux(u32 uart_id);
-
+void FIOPadSetI2sMux(void);
 void FIOPadDeInit(void);
 #ifdef __cplusplus
 }

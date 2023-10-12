@@ -61,10 +61,10 @@ int main()
 #ifdef CONFIG_FATFS_RAM_DISK
     FRamFatfsExample();
 #endif
-#ifdef CONFIG_FATFS_SDMMC_FSDIO_TF
+#ifdef CONFIG_FATFS_SDMMC_FSDIF_TF
     FTfFatfsExample();
 #endif
-#ifdef CONFIG_FATFS_SDMMC_FSDIO_EMMC
+#ifdef CONFIG_FATFS_SDMMC_FSDIF_EMMC
     FEmmcFatfsExample();
 #endif
 #ifdef CONFIG_FATFS_FSATA

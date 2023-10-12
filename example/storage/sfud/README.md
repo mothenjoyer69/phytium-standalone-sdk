@@ -49,7 +49,6 @@ sfud_spiffs文件系统基本功能测试例程 (sfud_spiffs_mount_example.c)
 
 ><font size="1">依赖哪些驱动、库和第三方组件，如何完成配置（列出需要使能的关键配置项）</font><br />
 - Letter Shell组件，依赖 USE_LETTER_SHELL
-- GIC组件，CONFIG_ENABLE_GICV3
 - SFUD组件，CONFIG_USE_SFUD
 - FQSPI组件
 - FSPI组件

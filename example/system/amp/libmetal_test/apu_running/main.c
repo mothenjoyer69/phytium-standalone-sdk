@@ -30,7 +30,6 @@
 
 int main(void)
 {
-    printf("Start letter shell test...\r\n");
     LSUserShellLoop();
 }
 

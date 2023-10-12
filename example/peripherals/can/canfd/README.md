@@ -42,7 +42,6 @@ CANFD过滤功能测试例程 (canfd_id_filter_example.c)
 - Letter Shell组件，依赖 USE_LETTER_SHELL
 - CAN组件，依赖CONFIG_USE_FCAN
 - CANFD组件，依赖CONFIG_FCAN_USE_CANFD
-- GIC组件，依赖CONFIG_ENABLE_GICV3
 
 对应的配置项是，
 - Use FCAN
@@ -51,7 +50,6 @@ CANFD过滤功能测试例程 (canfd_id_filter_example.c)
 ![menuconfig](./fig/menuconfig.png)
 
 - Use FIOMUX
-- Use Generic Interrupt Controller v3
 
 - 本例子已经提供好具体的编译指令，以下进行介绍：
     1. make 将目录下的工程进行编译

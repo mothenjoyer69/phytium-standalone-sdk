@@ -14,12 +14,13 @@
  * FilePath: cmd_nested_interrupt_example.c
  * Date: 2023-07-31 11:23:42
  * LastEditTime: 2023-08-1 18:47:54
- * Description:  This file is for nested interrupt basic test example cmd catalogue.
+ * Description:  This file is for nested interrupt sgi and generic timer test example cmd catalogue.
  *
  * Modify History:
  *  Ver       Who         Date           Changes
  * -----     ------     --------     --------------------------------------
- *  1.0    liqiaozhong  2023/8/1     add nested interrupt basic test example
+ *  1.0    liqiaozhong  2023/8/1     add nested interrupt sgi test example
+ *  1.0    wangxiaodong  2023/9/26     add nested interrupt generic timer test example
  */
 
 /***************************** Include Files *********************************/
@@ -35,14 +36,18 @@
 #ifdef CONFIG_USE_LETTER_SHELL
 #include "shell.h"
 
-#include "nested_interrupt_basic_example.h"
+#include "nested_interrupt_sgi_example.h"
+#include "nested_interrupt_timer_example.h"
+
 /******************************* Functions ***********************************/
 /* usage info function for nested interrupt test example */
 static void NestedIntrCmdUsage(void)
 {
     printf("Usage:\r\n");
-    printf("nestedinterrupt basic_example\r\n");
-    printf("-- Run nested interrupt basic test.\r\n");
+    printf("nestedinterrupt sgi_example\r\n");
+    printf("-- Run nested interrupt sgi test.\r\n");
+    printf("nestedinterrupt timer_example\r\n");
+    printf("-- Run nested interrupt generic timer test.\r\n");
 }
 
 /* entry function for nested interrupt test example */
@@ -58,9 +63,14 @@ static int NestedIntrCmdEntry(int argc, char *argv[])
     }
 
     /* parser example input args and run example */
-    if (!strcmp(argv[1], "basic_example"))
+    if (!strcmp(argv[1], "sgi_example"))
     {
-        ret = FNestedIntrBasicExample();
+        ret = FNestedIntrSgiExample();
+    }
+
+    if (!strcmp(argv[1], "timer_example"))
+    {
+        ret = FNestedIntrTimerExample();
     }
 
     return ret;

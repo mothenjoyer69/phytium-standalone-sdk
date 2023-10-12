@@ -89,12 +89,12 @@ int ff_diskio_get_available_volume(const TCHAR *mount_point, BYTE* out_pdrv)
         *out_pdrv = 0;
         ret = FF_VOL_FOUND;
     }
-    else if (!strcmp(mount_point, FF_FSDIO_TF_DISK_MOUNT_POINT))
+    else if (!strcmp(mount_point, FF_FSDIF_TF_DISK_MOUNT_POINT))
     {
         *out_pdrv = 1;
         ret = FF_VOL_FOUND;
     }
-    else if (!strcmp(mount_point, FF_FSDIO_EMMC_DISK_MOUNT_POINT))
+    else if (!strcmp(mount_point, FF_FSDIF_EMMC_DISK_MOUNT_POINT))
     {
 #if FF_VOLUMES > 2
         *out_pdrv = 2;

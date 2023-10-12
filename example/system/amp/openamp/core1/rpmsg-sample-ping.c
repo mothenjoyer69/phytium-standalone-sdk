@@ -16,22 +16,18 @@
 #include <openamp/open_amp.h>
 #include <metal/alloc.h>
 #include "platform_info.h"
+#include "rpmsg_service.h"
 #include "fdebug.h"
 
 /***************** Macros (Inline Functions) Definitions *********************/
-#define     VIRTIO_DEV_MASTER_DEBUG_TAG "    VIRTIO_DEV_MASTER"
+#define     VIRTIO_DEV_MASTER_DEBUG_TAG "    MASTER_02"
 #define     VIRTIO_DEV_MASTER_DEBUG_I(format, ...) FT_DEBUG_PRINT_I( VIRTIO_DEV_MASTER_DEBUG_TAG, format, ##__VA_ARGS__)
 #define     VIRTIO_DEV_MASTER_DEBUG_W(format, ...) FT_DEBUG_PRINT_W( VIRTIO_DEV_MASTER_DEBUG_TAG, format, ##__VA_ARGS__)
 #define     VIRTIO_DEV_MASTER_DEBUG_E(format, ...) FT_DEBUG_PRINT_E( VIRTIO_DEV_MASTER_DEBUG_TAG, format, ##__VA_ARGS__)
 
-#define RPMSG_SERV_NAME "rpmsg-client-sample"
-
 #define HELLO_MSG	"hello world!"
 #define BYE_MSG		"goodbye!"
 #define MSG_LIMIT	100
-
-static int err_cnt;
-
 
 /* Globals */
 static struct rpmsg_endpoint lept;
@@ -69,9 +65,12 @@ static int rpmsg_endpoint_cb(struct rpmsg_endpoint *ept, void *data, size_t len,
 		err_cnt++;
 		return RPMSG_SUCCESS;
 	}
-	VIRTIO_DEV_MASTER_DEBUG_I(" rnum %d: \r\n", rnum);
 	rnum++;
-
+	VIRTIO_DEV_MASTER_DEBUG_I(" rnum %d: \r\n", rnum);
+	if (rnum == MSG_LIMIT) 
+	{
+		ept_deleted = 1;
+	}
 	return RPMSG_SUCCESS;
 }
 
@@ -87,10 +86,10 @@ static void rpmsg_name_service_bind_cb(struct rpmsg_device *rdev,
 				       const char *name, uint32_t dest)
 {
 	VIRTIO_DEV_MASTER_DEBUG_I("new endpoint notification is received.\r\n");
-	if (strcmp(name, RPMSG_SERV_NAME))
+	if (strcmp(name, RPMSG_SERVICE_NAME))
 		VIRTIO_DEV_MASTER_DEBUG_E("Unexpected name service %s.\r\n", name);
 	else
-		(void)rpmsg_create_ept(&lept, rdev, RPMSG_SERV_NAME,
+		(void)rpmsg_create_ept(&lept, rdev, RPMSG_SERVICE_NAME,
 				       RPMSG_ADDR_ANY, dest,
 				       rpmsg_endpoint_cb,
 				       rpmsg_service_unbind);
@@ -111,8 +110,8 @@ static int app(struct rpmsg_device *rdev, void *priv)
 	VIRTIO_DEV_MASTER_DEBUG_I(" 1 - Send data to remote core, retrieve the echo");
 
 	/* Create RPMsg endpoint */
-	ret = rpmsg_create_ept(&lept, rdev, RPMSG_SERV_NAME,
-			       0x1, RPMSG_ADDR_ANY,
+	ret = rpmsg_create_ept(&lept, rdev, RPMSG_SERVICE_NAME,
+			       RPMSG_ADDR_ANY, RPMSG_ADDR_ANY,
 			       rpmsg_endpoint_cb, rpmsg_service_unbind);
 
 	if (ret) {
@@ -121,7 +120,10 @@ static int app(struct rpmsg_device *rdev, void *priv)
 	}
 
 	while (!is_rpmsg_ept_ready(&lept))
+	{
+		VIRTIO_DEV_MASTER_DEBUG_I("start to wait platform_poll \r\n");
 		platform_poll(priv);
+	}
 
 	VIRTIO_DEV_MASTER_DEBUG_I("RPMSG endpoint is binded with remote.\r\n");
 	for (i = 1; i <= MSG_LIMIT; i++) {
@@ -152,7 +154,7 @@ static int app(struct rpmsg_device *rdev, void *priv)
 	{
 		platform_poll(priv);
 	}
-
+	rpmsg_destroy_ept(&lept);
 	VIRTIO_DEV_MASTER_DEBUG_I("Quitting application .. rpmsg sample test end.\r\n");
 
 	return 0;

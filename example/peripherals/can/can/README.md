@@ -47,12 +47,10 @@ CAN过滤功能测试例程 (can_id_filter_example.c)
 使能例程所需的配置
 - Letter Shell组件，依赖 USE_LETTER_SHELL
 - CAN组件，依赖CONFIG_USE_FCAN
-- GIC组件，依赖CONFIG_ENABLE_GICV3
 
 对应的配置项是，
 - Use FCAN
 - Use FIOMUX
-- Use Generic Interrupt Controller v3
 
 - 本例子已经提供好具体的编译指令，以下进行介绍：
     1. make all 将目录下的工程进行编译

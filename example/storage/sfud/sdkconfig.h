@@ -33,6 +33,7 @@
 /* CONFIG_GCC_CODE_MODEL_LARGE is not set */
 /* end of Compiler configuration */
 #define CONFIG_USE_CACHE
+/* CONFIG_USE_L3CACHE is not set */
 #define CONFIG_USE_MMU
 /* CONFIG_BOOT_WITH_FLUSH_CACHE is not set */
 /* CONFIG_MMU_DEBUG_PRINTS is not set */
@@ -42,19 +43,18 @@
 
 /* Soc configuration */
 
-#define CONFIG_TARGET_PHYTIUMPI
+/* CONFIG_TARGET_PHYTIUMPI is not set */
 /* CONFIG_TARGET_E2000Q is not set */
 /* CONFIG_TARGET_E2000D is not set */
 /* CONFIG_TARGET_E2000S is not set */
-/* CONFIG_TARGET_FT2004 is not set */
+#define CONFIG_TARGET_FT2004
 /* CONFIG_TARGET_D2000 is not set */
-#define CONFIG_SOC_NAME "phytiumpi"
+#define CONFIG_SOC_NAME "ft2004"
 #define CONFIG_SOC_CORE_NUM 4
 #define CONFIG_F32BIT_MEMORY_ADDRESS 0x80000000
 #define CONFIG_F32BIT_MEMORY_LENGTH 0x80000000
 #define CONFIG_F64BIT_MEMORY_ADDRESS 0x2000000000
 #define CONFIG_F64BIT_MEMORY_LENGTH 0x800000000
-#define CONFIG_TARGET_E2000
 /* CONFIG_USE_SPINLOCK is not set */
 #define CONFIG_DEFAULT_DEBUG_PRINT_UART1
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART0 is not set */
@@ -63,21 +63,11 @@
 
 /* Board Configuration */
 
-#define CONFIG_BOARD_NAME "firefly"
-#define CONFIG_USE_SPI_IOPAD
-/* CONFIG_USE_GPIO_IOPAD is not set */
-/* CONFIG_USE_CAN_IOPAD is not set */
-/* CONFIG_USE_QSPI_IOPAD is not set */
-/* CONFIG_USE_PWM_IOPAD is not set */
-/* CONFIG_USE_MIO_IOPAD is not set */
-/* CONFIG_USE_TACHO_IOPAD is not set */
-/* CONFIG_USE_UART_IOPAD is not set */
-/* CONFIG_USE_THIRD_PARTY_IOPAD is not set */
-#define CONFIG_FIREFLY_DEMO_BOARD
+#define CONFIG_BOARD_NAME "dsk"
+#define CONFIG_FT2004_DSK_BOARD
 
 /* IO mux configuration when board start up */
 
-/* end of IO mux configuration when board start up */
 /* CONFIG_CUS_DEMO_BOARD is not set */
 
 /* Build project name */
@@ -110,8 +100,8 @@
 /* Drivers configuration */
 
 #define CONFIG_USE_IOMUX
-/* CONFIG_ENABLE_IOCTRL is not set */
-#define CONFIG_ENABLE_IOPAD
+#define CONFIG_ENABLE_IOCTRL
+/* CONFIG_ENABLE_IOPAD is not set */
 #define CONFIG_USE_SPI
 #define CONFIG_USE_FSPIM
 #define CONFIG_USE_QSPI
@@ -120,15 +110,14 @@
 
 #define CONFIG_USE_FQSPI
 /* end of Qspi Configuration */
-#define CONFIG_USE_GIC
-#define CONFIG_ENABLE_GICV3
 #define CONFIG_USE_SERIAL
 
 /* Usart Configuration */
 
 #define CONFIG_ENABLE_Pl011_UART
 /* end of Usart Configuration */
-/* CONFIG_USE_GPIO is not set */
+#define CONFIG_USE_GPIO
+#define CONFIG_ENABLE_FGPIO
 /* CONFIG_USE_ETH is not set */
 /* CONFIG_USE_CAN is not set */
 /* CONFIG_USE_I2C is not set */
@@ -147,6 +136,7 @@
 /* CONFIG_USE_IPC is not set */
 /* CONFIG_USE_MEDIA is not set */
 /* CONFIG_USE_SCMI_MHU is not set */
+/* CONFIG_USE_I2S is not set */
 /* end of Drivers configuration */
 
 /* Third-party configuration */
@@ -162,7 +152,6 @@
 /* CONFIG_DEFAULT_LETTER_SHELL_USE_UART2 is not set */
 /* end of Letter shell configuration */
 /* CONFIG_USE_AMP is not set */
-/* CONFIG_USE_SDMMC_CMD is not set */
 /* CONFIG_USE_YMODEM is not set */
 #define CONFIG_USE_SFUD
 
@@ -189,6 +178,7 @@
 /* CONFIG_USE_LITTLE_FS is not set */
 /* CONFIG_USE_LVGL is not set */
 /* CONFIG_USE_FREEMODBUS is not set */
+/* CONFIG_USE_FSL_SDMMC is not set */
 /* end of Third-party configuration */
 
 /* Build setup */

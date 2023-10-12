@@ -10,8 +10,8 @@ include $(SDK_DIR)/third-party/freemodbus-v1.6/include.mk
 include $(SDK_DIR)/third-party/letter-shell-3.1/include.mk
 include $(SDK_DIR)/third-party/littlefs-2.4.2/include.mk
 include $(SDK_DIR)/third-party/lwip-2.1.2/include.mk
-include $(SDK_DIR)/third-party/sdmmc/include.mk
 include $(SDK_DIR)/third-party/spiffs-0.3.7/include.mk
 include $(SDK_DIR)/third-party/tlsf-3.1.0/include.mk
 include $(SDK_DIR)/third-party/lwip-2.1.2/include.mk
 include $(SDK_DIR)/third-party/crypto++/include.mk
+include $(SDK_DIR)/third-party/fsl_sdmmc/include.mk

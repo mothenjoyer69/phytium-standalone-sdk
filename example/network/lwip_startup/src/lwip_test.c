@@ -280,6 +280,10 @@ static int LwipDeviceSet(int argc, char *argv[])
         {
             input_config.lwip_mac_config.mii_interface = LWIP_PORT_INTERFACE_RGMII;
         }
+        else if(interface_type == 2)
+        {
+            input_config.lwip_mac_config.mii_interface = LWIP_PORT_INTERFACE_USX ;
+        }
         else
         {
             input_config.lwip_mac_config.mii_interface = LWIP_PORT_INTERFACE_SGMII;
@@ -327,7 +331,7 @@ static int LwipDeviceSet(int argc, char *argv[])
     else
     {
         printf("Please enter lwip probe <dirver id> <device id> <interface id> <dhcp_en> <ipaddr> <gateway> <netmask> \r\n") ;
-        printf("        -- driver id is driver type set, 0 is xmac ,1 is gmac \r\n");
+        printf("        -- driver id is driver type set, 0 is xmac ,1 is gmac ,2 is usxgmii \r\n");
         printf("        -- device id is mac instance number \r\n");
         printf("        -- interface id is media independent interface  , 0 is rgmii ,1 is sgmii \r\n");
         printf("        -- dhcp_en is dhcp function set ,1 is enable ,0 is disable .But this depends on whether the protocol stack supports it ");

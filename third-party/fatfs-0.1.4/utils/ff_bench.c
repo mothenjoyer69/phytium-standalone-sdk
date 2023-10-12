@@ -49,11 +49,11 @@ static BYTE get_physical_drive(const TCHAR *mount_point)
     {
         pdrv = 0;
     }
-    else if (!strcmp(mount_point, FF_FSDIO_TF_DISK_MOUNT_POINT))
+    else if (!strcmp(mount_point, FF_FSDIF_TF_DISK_MOUNT_POINT))
     {
         pdrv = 1;        
     }
-    else if (!strcmp(mount_point, FF_FSDIO_EMMC_DISK_MOUNT_POINT))
+    else if (!strcmp(mount_point, FF_FSDIF_EMMC_DISK_MOUNT_POINT))
     {
         pdrv = 2;           
     }

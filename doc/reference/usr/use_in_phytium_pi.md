@@ -12,7 +12,10 @@ ARM v8 指令集,主频最高可达 1.8GHz
 
 ## 使用飞腾派裸机镜像
 
-- 下载 [镜像](https://pan.baidu.com/s/1zu7FJkmMfakQd_94y3JzaQ )，提取码 90v8 ，使用 balenaEtcher 工具烧入一张 SD 卡（>= 32G），镜像的格式如下图所示，由3个分区组成，前 64MB 是二进制无格式的启动镜像，然后 16G 是 Phytium Pi OS 的根文件系统，格式为 ext4，最后 4G 是裸机文件系统，格式为 fat32，
+- 下载 [镜像](https://pan.baidu.com/s/1CTP3eWvK-H3-Mb72xs__VQ#list/path=%2F)，提取码 tei2 
+
+- 下载之后解压，使用 sdcard.img-rtos-4g，注意 2G 版本的飞腾派只能使用 2G 版本的镜像 sdcard.img-rtos-2g
+- Windows 上使用 balenaEtcher 工具烧入一张 SD 卡（>= 32G），镜像的格式如下图所示，由3个分区组成，前 64MB 是二进制无格式的启动镜像，然后 16G 是 Phytium Pi OS 的根文件系统，格式为 ext4，最后 4G 是裸机文件系统，格式为 fat32，
 
     ![balena_etcher](./image/balena_etcher_flash.png)
 
@@ -22,6 +25,12 @@ ARM v8 指令集,主频最高可达 1.8GHz
     |  64MB (系统镜像) |   16G (Phytium Pi OS 根文件系统)    |    4G (裸机文件系统)        |
     |     （无格式）    |        （ext4格式）                |     (fat32格式）           |
     ----------------------------------------------------------------------------------
+    ```
+
+- 在 linux 系统上，可以使用 dd 命令将镜像写入 SD 卡 (/dev/sdd)
+
+    ```
+    sudo dd if=./sdcard.img-rtos-4g of=/dev/sdd bs=1M count=20000 status=progress
     ```
 
 - SD 卡烧入完成之后插入飞腾派 SD 卡槽，重启飞腾派就会自动进入裸机程序，
@@ -83,7 +92,7 @@ ARM v8 指令集,主频最高可达 1.8GHz
             6   hello.txt
 
     1 file(s), 0 dir(s)
-    Phytium-Pi#fatwrite mmc 0:2 0x90100000 baremetal.elf 0xb0000
+    Phytium-Pi#fatwrite mmc 0:2 0x90100000 standalone-images/baremetal.elf 0xb0000
     65536 bytes written in 29 ms (2.2 MiB/s)
     Phytium-Pi#fatls mmc 0:2
             6   hello.txt
@@ -99,7 +108,7 @@ ARM v8 指令集,主频最高可达 1.8GHz
     ```
     Phytium-Pi#printenv bootcmd
     bootcmd=mw 0x32b301a8 0x275;mmc dev 0;mmc read 0x90000000 0x2000 0x10000;bootm 0x90000000#phytium
-    Phytium-Pi#setenv bootcmd "fatload mmc 0:2 0xa0100000 phytiumpi_aarch64_firefly_shell.elf;dcache flush;bootelf -p 0xa0100000;"
+    Phytium-Pi#setenv bootcmd "fatload mmc 0:2 0xa0100000 standalone-images/phytiumpi_aarch64_firefly_shell.elf;dcache flush;bootelf -p 0xa0100000;"
     Phytium-Pi#saveenv
     ```
 
@@ -113,17 +122,6 @@ ARM v8 指令集,主频最高可达 1.8GHz
     Saving Environment to MMC... Writing to MMC(0)... OK
     ```
 
-- 部分飞腾派 linux 环境指定了启动分区，如果需要在 linux 系统中识别裸机用的第三个分区，可以通过修改 bootarg 完成, 如下所示，`blkdevparts` 指定了启动分区 64M：16G, 修改后，指定 linux 从第二个分区启动，启动后可以在 linux 中识别到第三个分区 `mmcblk0p2`
+## 在裸机应用中访问 SD 卡分区
 
-    ```
-    Phytium-Pi#printenv bootargs
-    bootargs=console=ttyAMA1,115200 earlycon=pl011,0x2800d000 root=/dev/mmcblk0p2 rootfstype=ext4 rootwait  rw cma=256m blkdevparts=mmcblk0:64M(boot),-(userdata);
-    Phytium-Pi#setenv bootargs "console=ttyAMA1,115200 earlycon=pl011,0x2800d000 root=/dev/mmcblk0p1 rootfstype=ext4 rootwait  rw cma=256m;"
-    Phytium-Pi#saveenv
-    ...
-    root@phytiumpi:~# lsblk
-    NAME        MAJ:MIN RM  SIZE RO TYPE MOUNTPOINT
-    mmcblk0     179:0    0 29.3G  0 disk 
-    ├─mmcblk0p1 179:1    0   16G  0 part /
-    └─mmcblk0p2 179:2    0 13.2G  0 part 
-    ```
+- 飞腾派中可以参考[fatfs例程](../../../example/storage/fatfs/README.md)，使用 SD 卡中的分区

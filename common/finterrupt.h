@@ -30,9 +30,7 @@
 #include "ferror_code.h"
 #include "sdkconfig.h"
 #include "fparameters.h"
-#ifdef CONFIG_USE_GIC
-    #include "fgic.h"
-#endif
+#include "fgic_v3.h"
 
 #ifdef __cplusplus
 extern "C"

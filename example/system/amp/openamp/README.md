@@ -157,20 +157,27 @@ core1 的 elf 文件加载地址需要修改为 0xe0100000 :
    2.2  在中断工具下输入以下命令
 
 ```
-   setenv ipaddr 192.168.4.20 ;setenv serverip 192.168.4.50;setenv gatewayip 192.168.4.1;tftpboot f0000000 openamp_core0.elf;tftpboot f1000000 openamp_core1.elf;bootelf -p f0000000       
+   setenv ipaddr 192.168.4.20 ;
+   setenv serverip 192.168.4.50;
+   setenv gatewayip 192.168.4.1;
+   tftpboot f0000000 openamp_core0.elf;
+   tftpboot f1000000 openamp_core1.elf;
+   bootelf -p f0000000       
 ```
 
 2.3 会显示如下内容
 
 ![](./fig/e2000_aarch64_openamp_startup.png)
 
-2.4 输入 'openamp' 运行openamp 命令程序示例,结果显示为:
-
-- 其中 "openamp auto [num]" 表示命令的完整格式
+- 输入下面命令加载从核的elf文件
 
 ```
    loadelf -p f1000000
 ```
+
+2.4 输入 'openamp' 运行openamp 命令程序示例,结果显示为:
+
+- 其中 "openamp auto [num]" 表示命令的完整格式
 
 ![1677585960509](./fig/1677585960509.png)
 
@@ -203,7 +210,7 @@ core1 的 elf 文件加载地址需要修改为 0xe0100000 :
 #### aarch32 裸跑程序测试 （裸机间）
 
 1. 在编译环境下，切换至 phytium-standalone-sdk/example/system/amp/openamp 目录
-   1.1 输入 'make config_amp_e2000d_aarch64' 加载默认配置信息
+   1.1 输入 'make config_amp_e2000d_aarch32' 加载默认配置信息
    1.2 输入 'make all' 编译core0 / core1 代码，并且生成对应的elf 文件
    1.3 先将 ./core0/makefile 与 ./core1/makefile 中 的 USR_BOOT_DIR 修改为您的tftp 所覆盖的目录
    1.4 输入 'make boot' 将生成的elf 拷贝至 tftp 的目录下
@@ -223,6 +230,12 @@ core1 的 elf 文件加载地址需要修改为 0xe0100000 :
 2.3 会显示如下内容
 
 ![](./fig/e2000_aarch32_openamp_startup.png)
+
+- 输入下面命令加载从核的elf文件
+
+```
+   loadelf -p f1000000
+```
 
 2.5 输入 'openamp' 运行openamp 命令程序示例
 

@@ -251,7 +251,7 @@ static void FDcDpIrqAllEnable(FDcDp *instance_p)
 }
 
 /**
- * @name: FMediaInterrupInit
+ * @name: FMediaInterruptInit
  * @msg:  test the irq
  * @param  {FDcDp} *instance_p is the instance of dcdp
  * @return Null
@@ -402,7 +402,7 @@ FError FMediaExample(void)
 {
     FError ret = FMEDIA_DCDP_SUCCESS;
     /*设置基本参数*/
-    u32 channel = 0;
+    u32 channel = 1;
     u32 width = 640;
     u32 height = 480;
     u32 multi_mode = 0;

@@ -1,3 +1,102 @@
+# Phytium Standalone SDK 2023-10-08 ChangeLog
+
+Change Log since 2023-10-07
+
+## board
+
+- add fsdif_timing to support adjusting sdif timing in e2000 and phytium pi
+
+## doc
+
+- add doc about how to make partition for phytium pi sd image
+- update driver reference
+
+## drivers
+
+- rename driver fsdio to fsdif
+- increase DMA transfer blocks to speed up read/write
+- add support for fsdif timing
+
+## example
+
+- update example sd
+- update example fatfs
+
+## third-party
+
+- remove component sdmmc
+- add component fsl_sdmmc, port for e2000, phytium pi, d2000 and ft2000-4
+
+# Phytium Standalone SDK 2023-10-9 ChangeLog
+
+Change Log since 2023-9-21
+## driver
+
+- add i2s driver
+- add audio function for dp
+- change ddma for adapting the i2s
+## example 
+
+- add i2s board example 
+- add i2s dp example
+## soc 
+
+- add i2s configs
+
+## tools 
+
+- add fdcdp.lib in archived.lib.mk
+
+# Phytium Standalone SDK 2023-10-7 ChangeLog
+
+Change Log since 2023-9-21
+
+## drivers
+
+- Restruct gic dirver access gic system registers
+- Move gic driver code to arch/common folder
+
+## example
+
+- Delete ENABLE_GICV3 in configs
+
+# Phytium Standalone SDK 2023-09-28 ChangeLog
+
+Change Log since 2023-09-21
+
+## arch
+
+- fix FInterruptNestedEnable and FInterruptNestedDisable function
+
+## example
+
+- add template example
+- add generic timer nested interrupt test example
+
+# Phytium Standalone SDK 2023-09-21 ChangeLog
+
+Change Log since 2023-09-11
+
+## example
+
+- add libmetal_test core startup delay
+- fix openamp bug
+
+# Phytium Standalone SDK 2023-9-11 ChangeLog
+
+Change Log since 2023-9-08
+
+## example
+
+- The e2000 already supports xmac
+# Phytium Standalone SDK 2023-09-11 ChangeLog
+
+Change Log since 2023-09-08
+
+## example
+
+- modify serial example
+  
 # Phytium Standalone SDK 2023-9-08 ChangeLog
 
 Change Log since 2023-9-08

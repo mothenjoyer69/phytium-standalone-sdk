@@ -53,7 +53,7 @@
     #include "lv_demo_widgets.h"
 #endif
 
-#define LV_USE_DEMO_INACTIVE_TIME    1000000
+#define LV_USE_DEMO_INACTIVE_TIME    10000
 /************************** Function Prototypes ******************************/
 
 #if LV_USE_DEMO_BENCHMARK
@@ -153,7 +153,7 @@ FError FMediaLvglExample(void)
         goto err;
     }
 
-    channel = 0;
+    channel = 1;
     width = 640;
     height = 480;
     multi_mode = 0;

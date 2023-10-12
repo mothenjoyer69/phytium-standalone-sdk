@@ -33,17 +33,6 @@ config USE_QSPI
         source "$SDK_DIR/drivers/qspi/Kconfig"
     endif
 
-config USE_GIC
-    bool
-    prompt "Use gic"
-    default y
-    help
-        Include Generic Interrupt Controllor
-    
-    if USE_GIC
-        source "$SDK_DIR/drivers/gic/Kconfig"
-    endif
-
 config USE_SERIAL
     bool
     prompt "Use serial"
@@ -265,6 +254,17 @@ config USE_SCMI_MHU
     
     if USE_SCMI_MHU
         source "$SDK_DIR/drivers/scmi/Kconfig"
+    endif
+
+config USE_I2S
+    bool
+    prompt "Use i2s"
+    default n
+    help
+        Include i2s drivers
+    
+    if USE_I2S
+         source "$SDK_DIR/drivers/i2s/Kconfig"
     endif
 
 endmenu

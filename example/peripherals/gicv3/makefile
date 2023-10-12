@@ -75,6 +75,7 @@ backupconfig:
 	$(MAKE) -C $(SLAVE_PROJECT_DIR) backup_kconfig
 
 image:
+	$(MAKE) clean
 	$(MAKE) all -j
 	cp ./*.elf /mnt/d/tftboot/baremetal_package.elf
 

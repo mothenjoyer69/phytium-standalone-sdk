@@ -31,19 +31,7 @@
 #include "shell_port.h"
 #endif
 
-#include "sdmmc_system.h"
-
-#if defined(CONFIG_SDMMC_USE_FSDIO)
-#include "emmc_detect_example.h"
-#include "emmc_read_write_example.h"
-#include "sdio_tf_detect_example.h"
-#include "sdio_tf_read_write_example.h"
-#endif
-
-#if defined(CONFIG_SDMMC_USE_FSDMMC)
-#include "sdmmc_tf_detect_example.h"
-#include "sdmmc_tf_read_write_example.h"
-#endif
+#include "fsl_sdmmc_osa.h"
 
 /************************** Constant Definitions *****************************/
 
@@ -58,24 +46,11 @@
 /************************** Function *****************************************/
 int main()
 {
-    sdmmc_sys_init(); /* init memory pool */
-
 #ifdef CONFIG_USE_LETTER_SHELL
     /* if shell command is enabled, register example entry as shell command */
     LSUserShellLoop();    
 #else
     /* if shell command is not enabled, run example one by one */
-#if defined(CONFIG_SDMMC_USE_FSDIO)
-    (void)FSdioTfCardDetectExample();
-    (void)FSdioTfCardReadWriteExample();
-    (void)FEmmcDetectExample();
-    (void)FEmmcReadWriteExample();
-#endif
-
-#if defined(CONFIG_SDMMC_USE_FSDMMC)
-    (void)FSdmmcTfCardDetectExample();
-    (void)FSdmmcTfCardReadWriteExample();
-#endif
 
 #endif
     return 0;

@@ -40,18 +40,6 @@ config USE_AMP
 
     endif
 
-
-config USE_SDMMC_CMD
-    bool
-    prompt "Use sd/mmc/sdio/emmc cmd"
-    default n
-    help
-        Include Sd/MMC/SDIO/eMMc Command framework
-
-    if USE_SDMMC_CMD
-        source "$SDK_DIR/third-party/sdmmc/Kconfig"
-    endif
-
 config USE_YMODEM
     bool
     prompt "Use ymodem"
@@ -148,5 +136,16 @@ config USE_CRYPTO_PLUS_PLUS
     prompt "Use Crypto++"
     help
         Include Crypto++ as Crypto library
+
+config USE_FSL_SDMMC
+    bool
+    default n
+    prompt "Use fsl-sdmmc"
+    help
+        Include FSL SDMMC as SDMMC Protocol
+
+    if USE_FSL_SDMMC
+        source "$SDK_DIR/third-party/fsl_sdmmc/fsl_sdmmc.kconfig"
+    endif
 
 endmenu

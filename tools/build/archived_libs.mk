@@ -3,17 +3,31 @@ include $(PROJECT_DIR)/sdkconfig
 ifdef CONFIG_ENABLE_FDC_DP_USE_LIB
 
 ifdef CONFIG_TARGET_ARMV8_AARCH64
-	DCDP_LIBS += $(SDK_DIR)/drivers/media/fdcdp_lib/fdcdp_standalone_a64.a
+	BAREMETAL_LIBS += $(SDK_DIR)/drivers/media/fdcdp_lib/fdcdp_standalone_a64.a
 else
-	DCDP_LIBS += $(SDK_DIR)/drivers/media/fdcdp_lib/fdcdp_standalone_a32.a
+	BAREMETAL_LIBS += $(SDK_DIR)/drivers/media/fdcdp_lib/fdcdp_standalone_a32.a
 endif
 
-BAREMETAL_LIBS += $(DCDP_LIBS)
+else
 
-ifneq ("$(MAKECMDGOALS)","clean")
-ifdef IDE_EXPORT
-$(shell echo $(DCDP_LIBS) >> $(PROJECT_DIR)/$(DRY_RUN_SRC_OUT_NAME))
-endif #IDE_EXPORT
+ifdef CONFIG_TARGET_ARMV8_AARCH64
+$(BUILD_OUT_PATH)/fdcdp_standalone_a64.a: fdcdp_standalone_a64.a
+fdcdp_standalone_a64.a:
+	$(call invoke_make_in_directory,drivers/media/fdcdp,makefile,all,)
+fdcdp_standalone_a64_debug:
+	$(call invoke_make_in_directory,drivers/media/fdcdp,makefile,debug,)
+fdcdp_standalone_a64_info:
+	$(call invoke_make_in_directory,drivers/media/fdcdp,makefile,compiler_info,)
+
+else
+$(BUILD_OUT_PATH)/fdcdp_standalone_a32.a: fdcdp_standalone_a32.a
+fdcdp_standalone_a32.a:
+	$(call invoke_make_in_directory,drivers/media/fdcdp,makefile,all,)
+fdcdp_standalone_a32_debug:
+	$(call invoke_make_in_directory,drivers/media/fdcdp,makefile,debug,)
+fdcdp_standalone_a32_info:
+	$(call invoke_make_in_directory,drivers/media/fdcdp,makefile,compiler_info,)
+
 endif
 
 

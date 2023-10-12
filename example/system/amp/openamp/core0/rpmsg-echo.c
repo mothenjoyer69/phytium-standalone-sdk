@@ -41,8 +41,8 @@
 /***************** Macros (Inline Functions) Definitions *********************/
 
 #define SHUTDOWN_MSG                0xEF56A55A
-#define DEMO_ADDR                   0x0
-#define     ECHO_DEV_SLAVE_DEBUG_TAG "    ECHO_DEV_SLAVE"
+
+#define     ECHO_DEV_SLAVE_DEBUG_TAG "    SLAVE_01"
 #define     ECHO_DEV_SLAVE_DEBUG_I(format, ...) FT_DEBUG_PRINT_I( ECHO_DEV_SLAVE_DEBUG_TAG, format, ##__VA_ARGS__)
 #define     ECHO_DEV_SLAVE_DEBUG_W(format, ...) FT_DEBUG_PRINT_W( ECHO_DEV_SLAVE_DEBUG_TAG, format, ##__VA_ARGS__)
 #define     ECHO_DEV_SLAVE_DEBUG_E(format, ...) FT_DEBUG_PRINT_E( ECHO_DEV_SLAVE_DEBUG_TAG, format, ##__VA_ARGS__)

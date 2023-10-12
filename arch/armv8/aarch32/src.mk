@@ -12,3 +12,4 @@ ARCH_ASRCS += $(TOOL_PATH)/fboot.S \
 				$(TOOL_PATH)/fsmccc_call.S \
 				$(TOOL_PATH)/fvectors.S \
 				$(TOOL_PATH)/ftrace_uart.S 
+			

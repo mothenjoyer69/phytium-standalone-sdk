@@ -94,48 +94,6 @@ extern "C"
 #define ATS1CPR		15, 0, 7, 8, 0
 #define ATS1HR		15, 4, 7, 8, 0
 
-
-/* GICv3 CPU Interface system register defines. The format is: coproc, opc1, CRn, CRm, opc2 */
-#define ICC_BPR0	15, 0, 12, 8, 3     /* Interrupt Controller Binary Point Register 0*/
-#define ICC_BPR1	15, 0, 12, 12, 3    /* Interrupt Controller Binary Point Register 1*/
-#define ICC_CTLR	15, 0, 12, 12, 4    /* Interrupt Controller Control Register*/
-#define ICC_DIR		15, 0, 12, 11, 1    /* Interrupt Controller Deactivate Interrupt Register*/
-#define ICC_EOIR0	15, 0, 12, 8, 1     /* Interrupt Controller End Of Interrupt Register 0*/
-#define ICC_EOIR1	15, 0, 12, 12, 1    /* Interrupt Controller End Of Interrupt Register 1*/
-#define ICC_HPPIR0	15, 0, 12, 8, 2     /* Interrupt Controller Highest Priority Pending Interrupt Register 0*/
-#define ICC_HPPIR1	15, 0, 12, 12, 2    /* Interrupt Controller Highest Priority Pending Interrupt Register 1*/
-#define ICC_HSRE	15, 4, 12, 9, 5     /* Interrupt Controller Hyp System Register Enable register*/
-#define ICC_IAR0	15, 0, 12, 8, 0     /* Interrupt Controller Interrupt Acknowledge Register 0*/
-#define ICC_IAR1	15, 0, 12, 12, 0    /* Interrupt Controller Interrupt Acknowledge Register 1*/
-#define ICC_IGRPEN0	15, 0, 12, 12, 6    /* Interrupt Controller Interrupt Group 0 Enable register*/
-#define ICC_IGRPEN1	15, 0, 12, 12, 7    /* Interrupt Controller Interrupt Group 1 Enable register*/
-#define ICC_MCTLR	15, 6, 12, 12, 4    /* Interrupt Controller Monitor Control Register*/
-#define ICC_MGRPEN1	15, 6, 12, 12, 7    /* Interrupt Controller Monitor Interrupt Group 1 Enable register*/
-#define ICC_MSRE	15, 6, 12, 12, 5    /* Interrupt Controller Monitor System Register Enable register*/
-#define ICC_PMR		15, 0, 4, 6, 0      /* Interrupt Controller Interrupt Priority Mask Register*/
-#define ICC_RPR		15, 0, 12, 11, 3    /* Interrupt Controller Running Priority Register*/
-#define ICC_SRE		15, 0, 12, 12, 5    /* Interrupt Controller System Register Enable register*/
-
-/* GICv3 CPU Interface system 64 bit register defines. The format is: coproc, opc1, CRm */
-#define ICC_ASGI1R_64	15, 1, 12   /* Interrupt Controller Alias Software Generated Interrupt Group 1 Register*/
-#define ICC_SGI0R_64	15, 2, 12   /* Interrupt Controller Software Generated Interrupt Group 0 Register*/
-#define ICC_SGI1R_64	15, 0, 12   /* Interrupt Controller Software Generated Interrupt Group 1 Register*/
-
-
-/* Generic timer register defines. The format is: coproc, opc1, CRn, CRm, opc2 */
-#define CNTFRQ		15, 0, 14, 0, 0 /*Counter-timer Frequency register*/
-#define CNTP_CTL	15, 0, 14, 2, 1 /*Counter-timer Physical Timer Control register*/
-#define CNTP_TVAL	15, 0, 14, 2, 0 /*Counter-timer Physical Timer TimerValue register*/
-#define CNTV_CTL	15, 0, 14, 3, 1 /*Counter-timer Virtual Timer Control register*/
-#define CNTV_TVAL	15, 0, 14, 3, 0 /*Counter-timer Virtual Timer TimerValue register*/
-
-/* Generic timer 64 bit register defines. The format is: coproc, opc1, CRm */
-#define CNTP_CVAL_64	15, 2, 14  /*Counter-timer Physical Timer CompareValue register*/
-#define CNTPCT_64	    15, 0, 14  /*Counter-timer Physical Count register*/
-#define CNTV_CVAL_64	15, 3, 14  /*Counter-timer Virtual Timer CompareValue register*/
-#define CNTVCT_64	    15, 1, 14  /*Counter-timer Virtual Count register*/
-#define CNTVOFF_64	    15, 4, 14  /*Counter-timer Virtual Offset register*/
-
 /* Fault registers. The format is: coproc, opt1, CRn, CRm, opt2 */
 #define DFSR		15, 0, 5, 0, 0  /* Data Fault Status Register */
 #define IFSR		15, 0, 5, 0, 1  /* Instruction Fault Status Register*/

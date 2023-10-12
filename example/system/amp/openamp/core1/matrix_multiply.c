@@ -17,7 +17,7 @@ multiplies them and returns the result to the master core. */
 #include "rpmsg_service.h"
 #include "fdebug.h"
 
-#define     MAT_MULT_MASTER_DEBUG_TAG "    MAT_MULT_MASTER"
+#define     MAT_MULT_MASTER_DEBUG_TAG "    MASTER_03"
 #define     MAT_MULT_MASTER_DEBUG_I(format, ...) FT_DEBUG_PRINT_I( MAT_MULT_MASTER_DEBUG_TAG, format, ##__VA_ARGS__)
 #define     MAT_MULT_MASTER_DEBUG_W(format, ...) FT_DEBUG_PRINT_W( MAT_MULT_MASTER_DEBUG_TAG, format, ##__VA_ARGS__)
 #define     MAT_MULT_MASTER_DEBUG_E(format, ...) FT_DEBUG_PRINT_E( MAT_MULT_MASTER_DEBUG_TAG, format, ##__VA_ARGS__)
