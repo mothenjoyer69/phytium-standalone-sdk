@@ -49,7 +49,7 @@
 #   CPPFLAG
 #   AFLAGS
 #   
-
+include $(PROJECT_DIR)/sdkconfig
 
 # This compiler prefix is a standard prefix for bare-metal program or application development for the ARMv8-A architecture, and is commonly used in embedded systems development, operating system kernel development, and related fields.
 TOOL_CHAIN_PREFIX	?= $(AARCH32_CROSS_PATH)/bin/arm-none-eabi-
@@ -58,6 +58,7 @@ TOOL_CHAIN_PREFIX	?= $(AARCH32_CROSS_PATH)/bin/arm-none-eabi-
 ARCH_CPU_MARCH += -march=armv8-a
 ARCH_CPU_MARCH += -mlittle-endian
 
+ARCH_CPU_MARCH += -marm
 
 #Optimization configuration
 ifeq ($(CONFIG_DEBUG_CUSTOMOPT),y)
@@ -83,6 +84,15 @@ endif
 ARCH_OPTIMIZATION += -pipe
 ARCH_OPTIMIZATION += -ffreestanding
 
+# ifneq ($(CONFIG_USE_COMPILE_CHAIN),y)
+# ARCH_OPTIMIZATION += -nostdlib -nostdinc
+# endif
+
+ifeq ($(CONFIG_USE_NEWLIB),y)
+  ifneq ($(CONFIG_ENABLE_CXX),y)
+    ARCH_OPTIMIZATION += -nostdlib -nostdinc
+  endif
+endif
 
 # Debug configuration
 # Add debug flags for frame pointer
@@ -133,23 +143,9 @@ ifeq ($(CONFIG_DOWNGRADE_DIAG_WARNING),y)
 endif
 
 # fpu
-# '-mfpu=' are: 
-#  auto crypto-neon-fp-armv8 fp-armv8 fpv4-sp-d16 fpv5-d16 
-#  fpv5-sp-d16 neon neon-fp-armv8 neon-fp16 neon-vfpv3 
-#  neon-vfpv4 vfp vfp3 vfpv2 vfpv3 vfpv3-d16 vfpv3-d16-fp16 
-#  vfpv3-fp16 vfpv3xd vfpv3xd-fp16 vfpv4 vfpv4-d16
-ifeq ($(CONFIG_ARCH_FPU),y)
-  ARCH_CPU_FPU := -mfpu=$(CONFIG_ARM_FPU_SYMBOL)
-  ifeq ($(CONFIG_ARM_FPU_ABI_SOFT),y)
-    ARCH_CPU_FPU += -mfloat-abi=softfp
-  else
-    ARCH_CPU_FPU += -mfloat-abi=hard
-  endif
-else
-# default hard
-ARCH_CPU_FPU := -mfloat-abi=softfp
-endif
-
+# '-mfpu=' and '-mfloat-abi='
+ARCH_CPU_FPU := -mfpu=$(CONFIG_ARM_MFPU)
+ARCH_CPU_FPU += -mfloat-abi=$(CONFIG_ARM_MFLOAT_ABI)
 
 # linker
 LDFLAGS += -nostartfiles
@@ -157,8 +153,6 @@ LDFLAGS += -nostartfiles
 ifeq ($(CONFIG_DEBUG_OPT_UNUSED_SECTIONS),y)
   LDFLAGS += -Xlinker --gc-sections
 endif
-
-# CONFIG_ARCH_FPU_VFP_V4
 
 # default toolchain
 
@@ -194,6 +188,11 @@ ifeq ($(CONFIG_USE_COMPILE_CHAIN),y)
   LIBM += -lm
   LIBGCC += -lgcc
   LIBCXX += -lstdc++
+endif
+
+ifeq ($(CONFIG_USE_NEWLIB),y)
+  LIBGCC += -lgcc
+  LIBCXX += -lstdc++  
 endif
 
 ifeq ($(CONFIG_SELECT_CXX_98),y)

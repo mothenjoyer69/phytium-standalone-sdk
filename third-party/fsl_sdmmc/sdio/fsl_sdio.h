@@ -48,7 +48,8 @@ struct _sdio_card
     sdio_usr_param_t usrParam; /*!< user parameter */
     bool noInternalAlign;      /*!< use this flag to disable sdmmc align. If disable, sdmmc will not make sure the
                               data buffer address is word align, otherwise all the transfer are align to low level driver */
-    uint8_t internalBuffer[FSL_SDMMC_CARD_INTERNAL_BUFFER_SIZE]; /*!< internal buffer */
+    uint8_t *internalBuffer;   /*!< internal buffer */
+    size_t internalBufferSize; /*!< internal buffer size */
 
     bool isHostReady;    /*!< use this flag to indicate if need host re-init or not*/
     bool memPresentFlag; /*!< indicate if memory present */

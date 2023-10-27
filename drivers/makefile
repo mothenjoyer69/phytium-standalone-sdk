@@ -24,9 +24,10 @@ include timer/src.mk
 include usb/src.mk
 include watchdog/src.mk
 include i2s/src.mk
+include port/src.mk
 
 
-CSRCS_RELATIVE_FILES := $(foreach file, $(DRIVERS_CSRCS), $(wildcard */**/$(file)))
+CSRCS_RELATIVE_FILES := $(foreach file, $(DRIVERS_CSRCS), $(wildcard */**/$(file) */$(file)))
 ASRCS_RELATIVE_FILES := $(foreach file, $(DRIVERS_ASRCS), $(wildcard */**/$(file)))
 
 #LIBS_NAME ?= libdrivers

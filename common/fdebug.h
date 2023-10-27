@@ -70,21 +70,15 @@ typedef enum
 /* select debug log level */
 #ifdef CONFIG_LOG_VERBOS
     #define LOG_LOCAL_LEVEL FT_LOG_VERBOSE
-#endif
-
-#ifdef CONFIG_LOG_ERROR
+#elif defined(CONFIG_LOG_ERROR)
     #define LOG_LOCAL_LEVEL FT_LOG_ERROR
-#endif
-
-#ifdef CONFIG_LOG_WARN
+#elif defined(CONFIG_LOG_WARN)
     #define LOG_LOCAL_LEVEL FT_LOG_WARN
-#endif
-
-#ifdef CONFIG_LOG_INFO
+#elif defined(CONFIG_LOG_INFO)
     #define LOG_LOCAL_LEVEL FT_LOG_INFO
-#endif
-
-#ifdef CONFIG_LOG_DEBUG
+#elif defined(CONFIG_LOG_DEBUG)
+    #define LOG_LOCAL_LEVEL FT_LOG_DEBUG
+#else
     #define LOG_LOCAL_LEVEL FT_LOG_DEBUG
 #endif
 

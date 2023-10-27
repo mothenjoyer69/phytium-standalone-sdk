@@ -35,6 +35,15 @@ include $(SDK_DIR)/board/user/user_make.mk
 # linker
 include $(SDK_DIR)/tools/build/build.mk
 
+ifdef CONFIG_USE_NEWLIB
+include $(SDK_DIR)/lib/newlib/makelib.mk
+endif
+
+# use the media lib
+ifdef CONFIG_ENABLE_FMEDIA
+include $(SDK_DIR)/drivers/media/make_libs.mk
+endif
+
 # make menuconfig tools
 include $(SDK_DIR)/tools/build/menuconfig/preconfig.mk
 include $(SDK_DIR)/tools/build/menuconfig/menuconfig.mk

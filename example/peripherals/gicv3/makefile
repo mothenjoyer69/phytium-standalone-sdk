@@ -1,6 +1,6 @@
 PROJECT_DIR = $(CURDIR)
 
-SDK_DIR = $(CURDIR)/../../..
+SDK_DIR ?= $(CURDIR)/../../..
 
 MASTER_PROJECT_DIR	?= $(PROJECT_DIR)/master
 SLAVE_PROJECT_DIR	?= $(PROJECT_DIR)/slave

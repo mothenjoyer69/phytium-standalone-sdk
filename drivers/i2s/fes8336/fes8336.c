@@ -24,19 +24,18 @@
 #include <string.h>
 #include <stdio.h>
 #include "ftypes.h"
-#include "fdebug.h"
-#include "fsleep.h"
+#include "fdrivers_port.h"
 #include "fes8336.h"
 #include "fiopad.h"
-#include "finterrupt.h"
-#include "fcpu_info.h"
+
+
 #include "fparameters.h"
 #include "fi2c.h"
 #include "fi2c_hw.h"
 #include "fmio_hw.h"
 #include "fmio.h"
 
-#if defined(CONFIG_TARGET_E2000)
+#if defined(SOC_TARGET_E2000)
     #define ES8336_MIO FMIO14_ID
 #elif defined(TARDIGRADE)
     #define ES8336_MIO FMIO14_ID
@@ -163,10 +162,10 @@ FError FEs8336Init(void)
 void FEs8336InitRegs(void)
 {
     FEs8336WriteByte(ES8336_RESET_REG00, 0x3f);
-    fsleep_microsec(500); /*ensure reset success*/
+    FDriverUdelay(500); /*ensure reset success*/
     FEs8336WriteByte(ES8336_RESET_REG00, 0x00);
     FEs8336WriteByte(ES8336_SYS_VMIDSEL_REG0C, 0xFF);/*vmisel config */
-    fsleep_microsec(30);
+    FDriverUdelay(30);
     FEs8336WriteByte(ES8336_CLKMGR_CLKSEL_REG02, 0x08);
     FEs8336WriteByte(ES8336_CLKMGR_ADCOSR_REG03, 0x20);
     FEs8336WriteByte(ES8336_CLKMGR_ADCDIV1_REG04, 0x11);
@@ -211,7 +210,7 @@ void FEs8336InitRegs(void)
     FEs8336WriteByte(ES8336_TEST2_REG52, 0x00);
     FEs8336WriteByte(ES8336_SYS_PDN_REG0D, 0x00);
     FEs8336WriteByte(ES8336_RESET_REG00, 0xC0);
-    fsleep_microsec(50);
+    FDriverUdelay(50);
     FEs8336WriteByte(ES8336_ADC_PGAGAIN_REG23, 0x60);
     FEs8336WriteByte(ES8336_ADC_D2SEPGA_REG24, 0x01);
     /* adc ds mode, HPF enable */
@@ -235,7 +234,7 @@ void FEs8336Reset(void)
     u8 value = 0;
     value = FEs8336ReadByte(ES8336_RESET_REG00, &value);
     FEs8336WriteByte(ES8336_RESET_REG00, 0x3F);
-    fsleep_microsec(100);
+    FDriverUdelay(100);
     FEs8336WriteByte(ES8336_RESET_REG00, 0x03);
 }
 

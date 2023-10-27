@@ -141,6 +141,7 @@ int FPwmDeadBandExample()
     if (ret == FPWM_SUCCESS)
     {
         printf("%s@%d: pwm dead band example success !!! \r\n", __func__, __LINE__);
+        printf("[system_example_pass]\r\n");
     }
     else
     {

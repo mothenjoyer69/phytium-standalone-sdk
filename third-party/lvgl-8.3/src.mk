@@ -74,13 +74,13 @@
 				$(wildcard src/widgets/win/*.c) \
 				$(wildcard demos/widgets/assets/*.c)\
 				$(wildcard demos/widgets/*.c)\
-				$(wildcard demos/stress/*.c)
+				$(wildcard demos/stress/*.c)\
+
 				  
 
 ifdef CONFIG_USE_BAREMETAL
 
-CSRCS_RELATIVE_FILES += $(wildcard port/*.c) \
-				$(wildcard port/lv_port_demo/*.c)
+CSRCS_RELATIVE_FILES += $(wildcard port/*.c) 
 
 endif #CONFIG_USE_BAREMETAL
 

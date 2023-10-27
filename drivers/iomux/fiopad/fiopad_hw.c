@@ -25,7 +25,7 @@
 /***************************** Include Files *********************************/
 #include "fparameters.h"
 #include "fiopad_hw.h"
-#include "fdebug.h"
+#include "fdrivers_port.h"
 
 #define FIOPAD_DEBUG_TAG "FIOPAD_HW"
 #define FIOPAD_ERROR(format, ...)   FT_DEBUG_PRINT_E(FIOPAD_DEBUG_TAG, format, ##__VA_ARGS__)

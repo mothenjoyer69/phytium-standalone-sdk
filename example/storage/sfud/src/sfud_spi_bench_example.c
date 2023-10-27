@@ -13,7 +13,7 @@
  *
  * FilePath: sfud_spi_bench_example.c
  * Date: 2023-07-31 11:23:42
- * LastEditTime: 2023-08-1 18:47:54
+ * LastEditTime: 2023-10-08 18:47:54
  * Description:  This file is for sfud spi bench example function implementation.
  *
  * Modify History:
@@ -43,7 +43,7 @@
 #include "sfud_spi_bench_example.h"
 /***************** Macros (Inline Functions) Definitions *********************/
 #if defined CONFIG_TARGET_E2000Q || defined CONFIG_TARGET_E2000D
-#define SFUD_CONTROLLER_ID  SFUD_FSPIM2_INDEX /* E2000 Default Use SPI0 id  */
+#define SFUD_CONTROLLER_ID  SFUD_FSPIM2_INDEX /* E2000 Default Use SPI2 id  */
 #else
 #define SFUD_CONTROLLER_ID  SFUD_FSPIM0_INDEX /* Default Use SPI0 id */
 #endif
@@ -108,10 +108,6 @@ int FSfudSpiBenchExample(void)
     {
         printf("Sfud init fail!");
         return SFUD_ERR_INIT_FAILED;
-    }
-    else
-    {
-        printf("Sfud init success.\r\n");
     }
 
     flash = sfud_get_device(SFUD_CONTROLLER_ID);
@@ -241,6 +237,7 @@ exit_free:
     if (ret == 0)
     {
         printf("%s@%d: Sfud spi bench example success !!! \r\n", __func__, __LINE__);
+        printf("[system_example_pass]\r\n");
     }
     else
     {

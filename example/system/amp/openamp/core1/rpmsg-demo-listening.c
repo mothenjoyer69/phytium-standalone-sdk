@@ -93,6 +93,7 @@ static int rpmsg_endpoint_cb(struct rpmsg_endpoint *ept, void *data, size_t len,
 static void rpmsg_service_unbind(struct rpmsg_endpoint *ept)
 {
     (void)ept;
+    rpmsg_destroy_ept(&lept);
     DEMO_LIST_SLAVE_DEBUG_I("Unexpected remote endpoint destroy.\r\n");
     flag_req = SHUTDOWN_MSG;
 }
@@ -203,7 +204,7 @@ int rpmsg_demo_listening(int argc, char *argv[])
     }
     else
     {
-        rpdev = platform_create_rpmsg_vdev(platform, 0, VIRTIO_DEV_SLAVE, NULL,NULL);
+        rpdev = platform_create_rpmsg_vdev(platform, 0, VIRTIO_DEV_DEVICE, NULL,NULL);
         if (!rpdev)
         {
             DEMO_LIST_SLAVE_DEBUG_E("Failed to create rpmsg virtio device.\r\n");

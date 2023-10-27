@@ -35,7 +35,6 @@ extern "C" {
 #include "fi2c.h"
 #include "fmio.h"
 #include "fmio_hw.h"
-#include "sdkconfig.h"
 #include "fparameters.h"
 
 

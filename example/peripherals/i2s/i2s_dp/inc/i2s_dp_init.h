@@ -36,6 +36,9 @@ extern "C" {
 
 
 /************************** Function Prototypes ******************************/
+/* set the dcdp can use*/
+FError FMediaCtrlProbe(void);
+
 /* init the media*/
 FError FMediaInit(void);
 

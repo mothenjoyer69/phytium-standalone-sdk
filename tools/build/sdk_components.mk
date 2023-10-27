@@ -80,7 +80,14 @@ lib_dcdp_info:
 
 
 # archived static
-include $(SDK_DIR)/tools/build/archived_libs.mk
+ifdef CONFIG_USE_NEWLIB
+include $(SDK_DIR)/lib/newlib/newlib.mk
+endif
+
+# use the media lib
+ifdef CONFIG_ENABLE_FDC_DP_USE_LIB
+include $(SDK_DIR)/drivers/media/include_libs.mk
+endif
 
 ifdef CONFIG_USE_BAREMETAL
 # thirdparty

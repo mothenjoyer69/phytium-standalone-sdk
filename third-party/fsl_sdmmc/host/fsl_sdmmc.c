@@ -18,6 +18,10 @@
 #ifdef CONFIG_FSL_SDMMC_USE_FSDIF
 extern status_t FSDIFHOST_SDConfig(sdmmc_sd_t *sdmmc, sdmmchost_config_t *config);
 extern status_t FSDIFHOST_MMCConfig(sdmmc_mmc_t *sdmmc, sdmmchost_config_t *config);
+#if defined(CONFIG_FSL_SDMMC_ENABLE_SDIO)
+extern status_t FSDIFHOST_SDIOConfig(sdmmc_sdio_t *sdmmc, sdmmchost_config_t *config);
+#endif
+
 extern status_t FSDIFHOST_Init(sdmmchost_t *host);
 #endif
 
@@ -129,6 +133,52 @@ status_t MMC_CfgInitialize(sdmmc_mmc_t *sdmmc, sdmmchost_config_t *config)
     }
 
     return status;    
+}
+#endif
+
+#if defined(CONFIG_FSL_SDMMC_ENABLE_SDIO)
+status_t SDIO_CfgInitialize(sdmmc_sdio_t *sdmmc, sdmmchost_config_t *config)
+{
+    assert(sdmmc);
+    assert(config);
+    status_t status = kStatus_Fail;
+    sdmmchost_t *host = &sdmmc->host;
+    sdio_card_t *card = &sdmmc->card;
+    sd_detect_card_t *card_cd = &sdmmc->cardDetect;
+
+    /* link data structures */
+    host->config = *config;
+    host->cd = card_cd;
+    card->host = host;
+    host->card = card;
+    card->usrParam.cd = card_cd;
+
+    /* allocate aligned memory from innerl buffer */
+    card->internalBuffer = SDMMC_OSAMemoryAlignedAllocate(host->config.maxTransSize, 
+                                                          host->config.defBlockSize);
+    if (NULL == card->internalBuffer)
+    {
+        return kStatus_OutOfRange;
+    }
+
+    memset(card->internalBuffer, 0U, host->config.maxTransSize);
+    card->internalBufferSize = host->config.maxTransSize;
+
+    host->capability = 0U;
+
+#if defined(CONFIG_FSL_SDMMC_USE_FSDIF)
+    if (kSDMMCHOST_TYPE_FSDIF == host->config.hostType)
+    {
+        status = FSDIFHOST_SDIOConfig(sdmmc, config);
+    }
+#endif
+
+    if (kStatus_Success == status)
+    {
+        status = SDIO_Init(card);
+    }
+
+    return status;
 }
 #endif
 

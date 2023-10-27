@@ -188,3 +188,5 @@ ifdef CONFIG_USE_ES8336
 endif
 
 endif
+
+BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/port

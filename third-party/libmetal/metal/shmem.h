@@ -13,6 +13,7 @@
 #define __METAL_SHMEM__H__
 
 #include <metal/io.h>
+#include <metal/system/generic/ft_platform/sys.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -57,7 +58,7 @@ extern int metal_shmem_open(const char *name, size_t size,
  */
 extern int metal_shmem_register_generic(struct metal_generic_shmem *shmem);
 
-#if 1
+#ifdef METAL_INTERNAL
 
 /**
  * @brief	Open a statically registered shmem segment.

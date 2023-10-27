@@ -20,7 +20,7 @@ extern "C" {
 #define METAL_VER_MAJOR		1
 
 /** Library minor version number. */
-#define METAL_VER_MINOR		0
+#define METAL_VER_MINOR		4
 
 /** Library patch level. */
 #define METAL_VER_PATCH		0

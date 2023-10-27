@@ -149,9 +149,10 @@ core1 的 elf 文件加载地址需要修改为 0xe0100000 :
 
 1. 在编译环境下，切换至 phytium-standalone-sdk/example/system/amp/openamp 目录
    1.1 输入 'make config_amp_e2000d_aarch32' 加载默认配置信息
-   1.2 输入 'make all' 编译core0 / core1 代码，并且生成对应的elf 文件
-   1.3 先将 ./core0/makefile 与 ./core1/makefile 中 的 USR_BOOT_DIR 修改为您的tftp 所覆盖的目录
-   1.4 输入 'make boot' 将生成的elf 拷贝至 tftp 的目录下
+   1.2 输入 'make clean' 清理 ./core0 ./core1 下的编译结果
+   1.3 输入 'make image' 编译core0 / core1 代码，并且生成对应的elf 文件
+   1.4 先将 ./core0/makefile 与 ./core1/makefile 中 的 USR_BOOT_DIR 修改为您的tftp 所覆盖的目录
+   1.5 输入 'make boot' 将生成的elf 拷贝至 tftp 的目录下
 2. 使用串口连接E2000开发板 ，并且打开串口终端工具
    2.1 复位开发板之后，将E2000开发板的网络与tftp 服务器在同一局域网中
    2.2  在中断工具下输入以下命令
@@ -169,51 +170,27 @@ core1 的 elf 文件加载地址需要修改为 0xe0100000 :
 
 ![](./fig/e2000_aarch64_openamp_startup.png)
 
-- 输入下面命令加载从核的elf文件
-
-```
-   loadelf -p f1000000
-```
-
 2.4 输入 'openamp' 运行openamp 命令程序示例,结果显示为:
-
-- 其中 "openamp auto [num]" 表示命令的完整格式
 
 ![1677585960509](./fig/1677585960509.png)
 
-2.5 输入 'openamp auto 1' 运行demo1程序示例
+- 其中 "openamp auto" 表示命令的完整格式，一次性测试4个demo
 
 ![20230512192325](./fig/20230512192325.png)
 
-- 其中 "Test Results:Error count =" 表示通信过程中出现错误的次数
-
-2.6 输入 'openamp auto 2' 运行demo2程序示例
-
-![20230512192902](./fig/20230512192902.png)
 
 - 其中 "Test Results:Error count =" 表示通信过程中出现错误的次数
 
-2.7 输入 'openamp auto 3' 运行demo3程序示例
-
-![20230512193203](./fig/20230512193203.png)
-
-- 其中 "Test Results:Error count =" 表示通信过程中出现错误的次数
-
-2.8 输入 'openamp auto 4' 运行demo4程序示例
-
-![20230512193411](./fig/20230512193411.png)
-
-- 其中 "Test Results:Error count =" 表示通信过程中出现错误的次数
-
-
+![20231017160632](./fig/20231017160632.png)
 
 #### aarch32 裸跑程序测试 （裸机间）
 
 1. 在编译环境下，切换至 phytium-standalone-sdk/example/system/amp/openamp 目录
    1.1 输入 'make config_amp_e2000d_aarch32' 加载默认配置信息
-   1.2 输入 'make all' 编译core0 / core1 代码，并且生成对应的elf 文件
-   1.3 先将 ./core0/makefile 与 ./core1/makefile 中 的 USR_BOOT_DIR 修改为您的tftp 所覆盖的目录
-   1.4 输入 'make boot' 将生成的elf 拷贝至 tftp 的目录下
+   1.2 输入 'make clean' 清理 ./core0 ./core1 下的编译结果
+   1.3 输入 'make image' 编译core0 / core1 代码，并且生成对应的elf 文件
+   1.4 先将 ./core0/makefile 与 ./core1/makefile 中 的 USR_BOOT_DIR 修改为您的tftp 所覆盖的目录
+   1.5 输入 'make boot' 将生成的elf 拷贝至 tftp 的目录下
 2. 使用串口连接E2000开发板 ，并且打开串口终端工具
    2.1 复位开发板之后，将E2000开发板的网络与tftp 服务器在同一局域网中
    2.2  在中断工具下输入以下命令
@@ -231,41 +208,22 @@ core1 的 elf 文件加载地址需要修改为 0xe0100000 :
 
 ![](./fig/e2000_aarch32_openamp_startup.png)
 
-- 输入下面命令加载从核的elf文件
-
-```
-   loadelf -p f1000000
-```
-
 2.5 输入 'openamp' 运行openamp 命令程序示例
-
-2.6 输入 'openamp auto 1' 运行demo1程序示例
 
 ![20230512195526](./fig/20230512195526.png)
 
-- 其中 "Test Results:Error count =" 表示通信过程中出现错误的次数
-
-2.7 输入 'openamp auto 2' 运行demo2程序示例
+2.6 输入 'openamp auto' 表示命令的完整格式，一次性测试4个demo
 
 ![20230512200435](./fig/20230512200435.png)
 
 - 其中 "Test Results:Error count =" 表示通信过程中出现错误的次数
 
-2.8 输入 'openamp auto 3' 运行demo3程序示例
-
-![20230512200527](./fig/20230512200527.png)
-
-- 其中 "Test Results:Error count =" 表示通信过程中出现错误的次数
-
-2.9 输入 'openamp auto 4' 运行demo4程序示例
-
-![20230512200621](./fig/20230512200621.png)
-
-- 其中 "Test Results:Error count =" 表示通信过程中出现错误的次数
+![20231017165755](./fig/20231017165755.png)
 
 ## 3. 如何解决问题 (Q&A)
 
 > `<font size="1">`主要记录使用例程中可能会遇到的问题，给出相应的解决方案 `</font><br />`
+在首次使用'openamp auto'命令时候，由于会有核心启动得打印，造成乱码，可以再次运行'openamp auto'来看效果
 
 ## 4. 修改历史记录
 
@@ -273,3 +231,4 @@ core1 的 elf 文件加载地址需要修改为 0xe0100000 :
 
 - 2023-05-12 ：v0.1.0 初始化项目
 - 2023-05-31 : v0.1.1 增加自动加载从核elf并启动的功能
+- 2023-10-17 : v0.1.2 更新openamp库到V1.4.0版本

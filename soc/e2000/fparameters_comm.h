@@ -21,8 +21,8 @@
  * ----- ------     --------    --------------------------------------
  */
 
-#ifndef E2000_FPARAMTERERS_COMMON_H
-#define E2000_FPARAMTERERS_COMMON_H
+#ifndef FPARAMTERERS_COMMON_H
+#define FPARAMTERERS_COMMON_H
 
 #ifdef __cplusplus
 extern "C"
@@ -34,6 +34,7 @@ extern "C"
 #include "ftypes.h"
 #endif
 
+#define SOC_TARGET_E2000
 /************************** Constant Definitions *****************************/
 /* CACHE */
 #define CACHE_LINE_ADDR_MASK 0x3FUL

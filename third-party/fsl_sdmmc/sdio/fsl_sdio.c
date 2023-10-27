@@ -19,6 +19,8 @@
 /*!@brief power reset delay */
 #define SDIO_POWER_ON_DELAY  (400U)
 #define SDIO_POWER_OFF_DELAY (100U)
+
+static const char* TAG = "sdmmc_sdio";
 /*******************************************************************************
  * Prototypes
  ******************************************************************************/
@@ -303,7 +305,7 @@ static status_t SDIO_SendOperationCondition(sdio_card_t *card, uint32_t argument
         /* if argument equal 0, then should check and save the info */
         if ((argument != 0U) && ((command.response[0U] & SDMMC_MASK(kSDIO_OcrPowerUpBusyFlag)) == 0U))
         {
-            continue;
+            continue; /* card power-up is busy, try again */
         }
         else if (argument == 0U)
         {
@@ -468,6 +470,7 @@ status_t SDIO_IO_Write_Extended(
     bool blockMode               = false;
     bool opCode                  = false;
     status_t error               = kStatus_Success;
+    uint8_t *alignedBuffer       = (uint8_t *)FSL_SDMMC_CARD_INTERNAL_BUFFER_ALIGN_ADDR(card->internalBuffer);
 
     (void)SDMMC_OSAMutexLock(&card->lock, osaWaitForever_c);
 
@@ -534,7 +537,17 @@ status_t SDIO_IO_Write_Extended(
             data.blockSize  = count;
             data.blockCount = 1U;
         }
-        data.txData = (uint32_t *)(uintptr_t)buffer;
+    
+        if ((!card->noInternalAlign) && ((uintptr_t)buffer % data.blockSize))
+        {
+            /* use aligned buffer like SD, MMC, copy content to be write to that aligned buffer */
+            memcpy((void *)alignedBuffer, (void *)buffer, data.blockSize * data.blockCount);
+            data.txData = (uint32_t *)(uintptr_t)alignedBuffer;
+        }
+        else
+        {
+            data.txData = (uint32_t *)(uintptr_t)buffer;
+        }
 
         content.command = &command;
         content.data    = &data;
@@ -563,6 +576,7 @@ status_t SDIO_IO_Read_Extended(
     bool blockMode               = false;
     bool opCode                  = false;
     status_t error               = kStatus_Success;
+    uint8_t *alignedBuffer       = (uint8_t *)FSL_SDMMC_CARD_INTERNAL_BUFFER_ALIGN_ADDR(card->internalBuffer);
 
     (void)SDMMC_OSAMutexLock(&card->lock, osaWaitForever_c);
 
@@ -632,7 +646,16 @@ status_t SDIO_IO_Read_Extended(
             data.blockSize  = count;
             data.blockCount = 1U;
         }
-        data.rxData = (uint32_t *)(uintptr_t)buffer;
+
+        if ((!card->noInternalAlign) && ((uintptr_t)buffer % data.blockSize))
+        {
+            /* use aligned buffer */
+            data.rxData = (uint32_t *)(uintptr_t)alignedBuffer;
+        }
+        else
+        {
+            data.rxData = (uint32_t *)(uintptr_t)buffer;
+        }
 
         content.command = &command;
         content.data    = &data;
@@ -640,6 +663,14 @@ status_t SDIO_IO_Read_Extended(
         if (kStatus_Success != error)
         {
             error = kStatus_SDMMC_TransferFailed;
+        }
+        else
+        {
+            if ((uintptr_t)data.rxData != (uintptr_t)buffer)
+            {
+                /* copy content just read from aligned buffer to user input buffer */
+                memcpy((void *)buffer, (void *)data.rxData, (data.blockSize * data.blockCount));
+            }
         }
     }
 
@@ -778,6 +809,11 @@ status_t SDIO_GetCardCapability(sdio_card_t *card, sdio_func_num_t func)
 
     (void)memset(tempBuffer, 0, SDIO_CCCR_REG_NUMBER);
 
+    /*
+      FBR (function 1), 0x100 ~ 0x1ff
+      ...
+      FBR (function 7), 0x700 ~ 0x7ff
+    */
     for (i = 0U; i <= SDIO_CCCR_REG_NUMBER; i++)
     {
         error = SDIO_IO_Access_Direct(card, kSDIO_IORead, kSDIO_FunctionNum0, SDIO_FBR_BASE((uint32_t)func) + i, 0U,
@@ -788,52 +824,53 @@ status_t SDIO_GetCardCapability(sdio_card_t *card, sdio_func_num_t func)
         }
     }
 
+    /* parse FBR value */
     switch (func)
     {
         case kSDIO_FunctionNum0:
 
-            card->sdVersion    = tempBuffer[kSDIO_RegSDVersion];
-            card->sdioVersion  = tempBuffer[kSDIO_RegCCCRSdioVer] >> 4U;
-            card->cccrVersioin = tempBuffer[kSDIO_RegCCCRSdioVer] & 0xFU;
+            card->sdVersion    = tempBuffer[kSDIO_RegSDVersion]; /* 0x1, SD Specification Revision */
+            card->sdioVersion  = tempBuffer[kSDIO_RegCCCRSdioVer] >> 4U; /* 0x0, SDIO Revision */
+            card->cccrVersioin = tempBuffer[kSDIO_RegCCCRSdioVer] & 0xFU; /* 0x0, CCCR Revision */
             /* continuous SPI interrupt */
-            if ((tempBuffer[kSDIO_RegBusInterface] & 0x40U) != 0U)
+            if ((tempBuffer[kSDIO_RegBusInterface] & 0x40U) != 0U) /* 0x7, Bus Interface Control */
             {
-                card->cccrflags |= (uint32_t)kSDIO_CCCRSupportContinuousSPIInt;
+                card->cccrflags |= (uint32_t)kSDIO_CCCRSupportContinuousSPIInt; /* 1, SCSI */
             }
             /* 8bit data bus */
             if ((tempBuffer[kSDIO_RegBusInterface] & 0x4U) != 0U)
             {
-                card->cccrflags |= SDIO_CCCR_SUPPORT_8BIT_BUS;
+                card->cccrflags |= SDIO_CCCR_SUPPORT_8BIT_BUS; /* 1, 8-bit support */
             }
 
             /* card capability register */
-            card->cccrflags |= (tempBuffer[kSDIO_RegCardCapability] & 0xDFUL);
+            card->cccrflags |= (tempBuffer[kSDIO_RegCardCapability] & 0xDFUL); /* 0x8, Card Capability */
             /* master power control */
-            if ((tempBuffer[kSDIO_RegPowerControl] & 0x01U) != 0U)
+            if ((tempBuffer[kSDIO_RegPowerControl] & 0x01U) != 0U) /* 0x12, Power Control */
             {
-                card->cccrflags |= (uint32_t)kSDIO_CCCRSupportMasterPowerControl;
+                card->cccrflags |= (uint32_t)kSDIO_CCCRSupportMasterPowerControl; /* 1, SMPC */
             }
             /* high speed flag */
-            if ((tempBuffer[kSDIO_RegBusSpeed] & 0x01U) != 0U)
+            if ((tempBuffer[kSDIO_RegBusSpeed] & 0x01U) != 0U) /* 0x13, Bus Speed Select */
             {
-                card->cccrflags |= SDIO_CCCR_SUPPORT_HIGHSPEED;
+                card->cccrflags |= SDIO_CCCR_SUPPORT_HIGHSPEED; /* 1, SHS */
             }
             /* uhs mode flag */
-            card->cccrflags |= (tempBuffer[kSDIO_RegUHSITimingSupport] & 7UL) << 11U;
+            card->cccrflags |= (tempBuffer[kSDIO_RegUHSITimingSupport] & 7UL) << 11U; /* 0x14, UHS-I Support */
             /* driver type flag */
-            card->cccrflags |= (tempBuffer[kSDIO_RegDriverStrength] & 7UL) << 14U;
+            card->cccrflags |= (tempBuffer[kSDIO_RegDriverStrength] & 7UL) << 14U; /* 0x15, Driver Strength */
             /* low speed 4bit */
-            if ((tempBuffer[kSDIO_RegCardCapability] & 0x80U) != 0U)
+            if ((tempBuffer[kSDIO_RegCardCapability] & 0x80U) != 0U) /* 0x8, Card Capability */
             {
-                card->cccrflags |= (uint32_t)kSDIO_CCCRSupportLowSpeed4Bit;
+                card->cccrflags |= (uint32_t)kSDIO_CCCRSupportLowSpeed4Bit; /* 1, 4BLS */
             }
             /* common CIS pointer */
-            card->commonCISPointer = tempBuffer[kSDIO_RegCommonCISPointer] |
+            card->commonCISPointer = tempBuffer[kSDIO_RegCommonCISPointer] | /* 0x9 ~ 0xb, Common CIS Pointer */
                                      ((uint32_t)tempBuffer[(uint32_t)kSDIO_RegCommonCISPointer + 1U] << 8U) |
                                      ((uint32_t)tempBuffer[(uint32_t)kSDIO_RegCommonCISPointer + 2U] << 16U);
 
             /* check card capability of support async interrupt */
-            if ((tempBuffer[kSDIO_RegInterruptExtension] & SDIO_CCCR_ASYNC_INT_MASK) == SDIO_CCCR_ASYNC_INT_MASK)
+            if ((tempBuffer[kSDIO_RegInterruptExtension] & SDIO_CCCR_ASYNC_INT_MASK) == SDIO_CCCR_ASYNC_INT_MASK) /* 0x16, Interrupt Extension */
             {
                 card->cccrflags |= SDIO_CCCR_SUPPORT_ASYNC_INT;
             }
@@ -1424,7 +1461,11 @@ status_t SDIO_ReadCIS(sdio_card_t *card, sdio_func_num_t func, const uint32_t *t
     bool tupleMatch = false;
     status_t error  = kStatus_Success;
 
-    uint8_t dataBuffer[255U] = {0U};
+    uint8_t *dataBuffer = SDMMC_OSAMemoryAllocate(255U);
+    if (NULL == dataBuffer)
+    {
+        return kStatus_SDMMC_SDIO_ReadCISFail;
+    }
 
     /* get the CIS pointer for each function */
     if (func == kSDIO_FunctionNum0)
@@ -1438,6 +1479,7 @@ status_t SDIO_ReadCIS(sdio_card_t *card, sdio_func_num_t func, const uint32_t *t
 
     if (0U == cisPtr)
     {
+        SDMMC_OSAMemoryFree(dataBuffer);
         return kStatus_SDMMC_SDIO_ReadCISFail;
     }
 
@@ -1446,6 +1488,7 @@ status_t SDIO_ReadCIS(sdio_card_t *card, sdio_func_num_t func, const uint32_t *t
         error = SDIO_IO_Access_Direct(card, kSDIO_IORead, kSDIO_FunctionNum0, cisPtr++, 0U, &tplCode, false);
         if (kStatus_Success != error)
         {
+            SDMMC_OSAMemoryFree(dataBuffer);
             return kStatus_SDMMC_TransferFailed;
         }
         /* end of chain tuple */
@@ -1471,6 +1514,7 @@ status_t SDIO_ReadCIS(sdio_card_t *card, sdio_func_num_t func, const uint32_t *t
         error = SDIO_IO_Access_Direct(card, kSDIO_IORead, kSDIO_FunctionNum0, cisPtr++, 0U, &tplLink, false);
         if (kStatus_Success != error)
         {
+            SDMMC_OSAMemoryFree(dataBuffer);
             return kStatus_SDMMC_TransferFailed;
         }
         /* end of chain tuple */
@@ -1488,6 +1532,7 @@ status_t SDIO_ReadCIS(sdio_card_t *card, sdio_func_num_t func, const uint32_t *t
                     SDIO_IO_Access_Direct(card, kSDIO_IORead, kSDIO_FunctionNum0, cisPtr++, 0U, &dataBuffer[i], false);
                 if (kStatus_Success != error)
                 {
+                    SDMMC_OSAMemoryFree(dataBuffer);
                     return kStatus_SDMMC_TransferFailed;
                 }
             }
@@ -1508,6 +1553,8 @@ status_t SDIO_ReadCIS(sdio_card_t *card, sdio_func_num_t func, const uint32_t *t
             continue;
         }
     } while (true);
+
+    SDMMC_OSAMemoryFree(dataBuffer);
     return kStatus_Success;
 }
 
@@ -1552,14 +1599,14 @@ static status_t SDIO_ProbeBusVoltage(sdio_card_t *card)
 
     do
     {
-        /* card go idle */
+        /* card go idle, CMD0 */
         if (kStatus_Success != SDIO_GoIdle(card))
         {
             return kStatus_SDMMC_GoIdleFailed;
         }
 
-        /* Get IO OCR-CMD5 with arg0 ,set new voltage if needed*/
-        if (kStatus_Success != SDIO_SendOperationCondition(card, 0U, NULL))
+        /* Get IO OCR-CMD5 with arg0 ,set new voltage if needed, CMD5 */
+        if (kStatus_Success != SDIO_SendOperationCondition(card, 0U, NULL)) /* OCR = 0, just probing, do a single pass */
         {
             return kStatus_SDMMC_HandShakeOperationConditionFailed;
         }
@@ -1601,7 +1648,56 @@ static status_t SDIO_ProbeBusVoltage(sdio_card_t *card)
     return error;
 }
 
-static status_t sdiocard_init(sdio_card_t *card)
+static void SDIO_DumpCard(sdio_card_t *card)
+{
+    SDMMC_LOG("Manufacturer: 0x%x-0x%x-0x%x\r\n", 
+              card->commonCIS.mID, 
+              card->commonCIS.mInfo,
+              card->commonCIS.funcID);
+
+    switch (card->sdVersion)
+    {
+        case 0x0:
+            SDMMC_LOG(" SD 1.0");
+            break;
+        case 0x1:
+            SDMMC_LOG(" SD 1.1");
+            break;
+        case 0x2:
+            SDMMC_LOG(" SD 2.0");
+            break;
+        case 0x3:
+            SDMMC_LOG(" SD 3.0");
+            break;
+    }
+
+    switch (card->sdioVersion)
+    {
+        case 0x00:
+            SDMMC_LOG(" SDIO 1.0");
+            break;
+        case 0x01:
+            SDMMC_LOG(" SDIO 1.1");
+            break;
+        case 0x02:
+            SDMMC_LOG(" SDIO 1.2");
+            break;
+        case 0x03:
+            SDMMC_LOG(" SDIO 2.0");
+            break;
+        case 0x04:
+            SDMMC_LOG(" SDIO 3.0");
+            break;  
+    }
+    SDMMC_LOG("\r\n");
+
+    /* CCCR, card common control register */
+    SDMMC_LOG(" Block size: %d\r\n", card->commonCIS.fn0MaxBlkSize);          
+    SDMMC_LOG(" Max speed: %ld MHz\r\n", card->commonCIS.maxTransSpeed);
+    SDMMC_LOG(" IO function num: %d\r\n", card->ioTotalNumber);
+}
+
+static status_t SDIO_CardInitProc(sdio_card_t *card)
 {
     assert(card != NULL);
 
@@ -1627,18 +1723,18 @@ static status_t sdiocard_init(sdio_card_t *card)
         return kStatus_SDMMC_SDIO_InvalidCard;
     }
 
-    /* send relative address ,cmd3*/
+    /* send relative address CMD3 */
     if (kStatus_Success != SDIO_SendRca(card))
     {
         return kStatus_SDMMC_SendRelativeAddressFailed;
     }
-    /* select card cmd7 */
+    /* select card CMD7 */
     if (kStatus_Success != SDIO_SelectCard(card, true))
     {
         return kStatus_SDMMC_SelectCardFailed;
     }
 
-    /* get card capability */
+    /* get card capability (CCCR), CMD52 */
     if (kStatus_Success != SDIO_GetCardCapability(card, kSDIO_FunctionNum0))
     {
         return kStatus_SDMMC_TransferFailed;
@@ -1662,6 +1758,7 @@ static status_t sdiocard_init(sdio_card_t *card)
         return kStatus_SDMMC_SDIO_SwitchHighSpeedFail;
     }
 
+    SDIO_DumpCard(card);
     return kStatus_Success;
 }
 
@@ -1676,7 +1773,7 @@ status_t SDIO_CardInit(sdio_card_t *card)
 
     SDIO_SetCardPower(card, true);
 
-    error = sdiocard_init(card);
+    error = SDIO_CardInitProc(card);
 
     (void)SDMMC_OSAMutexUnlock(&card->lock);
 

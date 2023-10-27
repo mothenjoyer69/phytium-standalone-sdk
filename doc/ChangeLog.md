@@ -1,3 +1,152 @@
+# Phytium Standalone SDK 2023-10-26 ChangeLog
+
+Change Log since 2023-10-25
+
+## driver
+
+- Add fdrivers_port.c and fdrivers_port.h for driver layer code decoupling
+
+## SOC
+
+- Add SOC_TARGET_XXXX to fparameters.h as a basis for differentiation during startup
+
+
+## common
+
+- Adjust the default use of printf for print methods in common/fassert.c
+
+
+## arch
+
+- Aarch64 uses __asm__ instead of asm for the llvm compilation environment
+- Example Change the data type of the fcache.c parameter passed in aarch64
+
+
+# Phytium Standalone SDK 2023-10-25 ChangeLog
+
+Change Log since 2023-10-25
+
+## driver
+
+- support sdio interrupt
+
+## example
+
+- support detect sdio card
+
+## third-party
+
+- support sdio card in fsl_sdmmc
+
+# Phytium Standalone SDK 2023-10-25 ChangeLog
+
+Change Log since 2023-10-20
+
+## driver
+
+- Modify the fdcdp driver , change the functions to get the framebuffer
+- test the fdcdp mmu virtual and phy address to get the framebuffer, pass
+- change the main fdcdp.c functions to users
+
+## example
+
+- change the example to adapt the driver
+
+## third-party
+
+- delete the lvgl unused folder
+
+# Phytium Standalone SDK 2023-10-24 ChangeLog
+
+Change Log since 2023-10-16
+
+## example
+
+- lwip iperf example added,which can show how fast the network port sends and receives packets.
+- solving the problem of rawapi examples not compiling properly.
+
+## third-party
+
+- add lwiperf_reset api,which can reset all iperf sessions.
+
+# Phytium Standalone SDK 2023-10-20 ChangeLog
+
+Change Log since 2023-10-17
+
+## arch
+
+- Modify the configuration options for -mfpu and -mfloat-abi
+
+## lib
+
+- Add newlib  libc and libm source code
+
+# Phytium Standalone SDK 2023-10-17 ChangeLog
+
+Change Log since 2023-10-02
+
+## example
+
+- update rpmsg-demo-manager_cmd.c for OpenAMP V1.4.0
+
+## third-party
+
+- OpenAMP v1.0.0 -> v1.4.0
+- Libmetal v1.0.0 -> v1.4.0
+
+# Phytium Standalone SDK 2023-10-12 ChangeLog
+
+Change Log since 2023-10-08
+
+## drivers
+
+- Update fdcdp library files
+
+## lib
+
+- Add aarch32 and aarch64 libc.a and libm.a library files
+- Support for compiler and newlib c library selection
+- Support for soft and hard floating-point computation options
+
+# Phytium Standalone SDK 2023-10-12 ChangeLog
+
+Change Log since 2023-10-12
+
+## example
+
+- modify example/***/makefile
+- modify example/*****/configs/*.config
+
+# Phytium Standalone SDK 2023-10-12 ChangeLog
+
+Change Log since 2023-10-08
+
+## example
+
+- pwm readme add e2000 demo board hardware configure method
+- separate spiffs examples from sfud examples
+- divide spiffs and sfud examples into qspi and spi parts
+
+## third-party
+
+- solve a spiffs bug
+
+# Phytium Standalone SDK 2023-10-10 ChangeLog
+
+Change Log since 2023-9-25
+
+## board
+
+- eth-board.h added, which indicates the details of network interface in corresponding board.
+
+## example
+
+- lwip-startup example reconfigure:the process of mac controller initialization has been optimised and recoding.
+
+## third-party
+
+- lwip-port api simplify:delete redundant code and convert some statements into a function.
+
 # Phytium Standalone SDK 2023-10-08 ChangeLog
 
 Change Log since 2023-10-07
@@ -30,20 +179,23 @@ Change Log since 2023-10-07
 # Phytium Standalone SDK 2023-10-9 ChangeLog
 
 Change Log since 2023-9-21
+
 ## driver
 
 - add i2s driver
 - add audio function for dp
 - change ddma for adapting the i2s
-## example 
 
-- add i2s board example 
+## example
+
+- add i2s board example
 - add i2s dp example
-## soc 
+
+## soc
 
 - add i2s configs
 
-## tools 
+## tools
 
 - add fdcdp.lib in archived.lib.mk
 
@@ -89,6 +241,7 @@ Change Log since 2023-9-08
 ## example
 
 - The e2000 already supports xmac
+
 # Phytium Standalone SDK 2023-09-11 ChangeLog
 
 Change Log since 2023-09-08
@@ -96,7 +249,7 @@ Change Log since 2023-09-08
 ## example
 
 - modify serial example
-  
+
 # Phytium Standalone SDK 2023-9-08 ChangeLog
 
 Change Log since 2023-9-08
@@ -146,7 +299,7 @@ Change Log since 2023-9-01
 
 ## example
 
-- modify the sending frame dlc according to can regulations 
+- modify the sending frame dlc according to can regulations
 
 ## common
 
@@ -155,6 +308,7 @@ Change Log since 2023-9-01
 # Phytium Standalone SDK 2023-9-04 ChangeLog
 
 Change Log since 2023-9-01
+
 ## example
 
 - rename configs of default
@@ -162,6 +316,7 @@ Change Log since 2023-9-01
 # Phytium Standalone SDK 2023-9-01 ChangeLog
 
 Change Log since 2023-9-01
+
 ## driver
 
 - change the fdcdp lib,and change the float abi in the aarch32 compile
@@ -171,6 +326,7 @@ Change Log since 2023-9-01
 ## driver
 
 - change the fdcdp lib,and change the float abi in the aarch32 compile
+
 # Phytium Standalone SDK 2023-9-01 ChangeLog
 
 Change Log since 2023-9-01

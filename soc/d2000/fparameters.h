@@ -33,6 +33,8 @@ extern "C"
 #include "ftypes.h"
 #endif
 
+#define SOC_TARGET_D2000
+
 #define CORE0_AFF 0x0
 #define CORE1_AFF 0x1
 #define CORE2_AFF 0x100

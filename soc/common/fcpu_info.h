@@ -31,7 +31,7 @@ extern "C"
 
 #include "ftypes.h"
 #include "ferror_code.h"
-u32 GetAffinity(void);
+
 FError GetCpuId(u32 *cpu_id_p);
 FError GetCpuAffinity(u32 cpu_id, u64 *cluster_value_p);
 FError GetCpuAffinityByMask(u32 cpu_id, u64 *affinity_level_p);

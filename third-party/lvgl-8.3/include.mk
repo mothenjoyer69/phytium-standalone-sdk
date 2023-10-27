@@ -78,7 +78,7 @@ ifdef CONFIG_USE_LVGL
 				  $(SDK_DIR)/third-party/lvgl-8.3/src/widgets/win \
 				  $(SDK_DIR)/third-party/lvgl-8.3/demos/widgets/assets\
 				  $(SDK_DIR)/third-party/lvgl-8.3/demos/widgets\
-				  $(SDK_DIR)/third-party/lvgl-8.3/demos/stress
+                  $(SDK_DIR)/third-party/lvgl-8.3/demos/stress \
 
 
 ifdef CONFIG_USE_BAREMETAL

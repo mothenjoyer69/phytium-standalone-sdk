@@ -27,7 +27,7 @@
 #include "fpciec.h"
 #include "fassert.h"
 
-#include "fdebug.h"
+#include "fdrivers_port.h"
 
 
 #define FPCIE_MISC_DEBUG_TAG "FPCIE_MISC"

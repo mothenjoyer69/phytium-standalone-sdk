@@ -29,7 +29,7 @@
 #include "fio.h"
 #include "fkernel.h"
 #include "fassert.h"
-#include "fdebug.h"
+#include "fdrivers_port.h"
 
 #include "fioctrl_hw.h"
 #include "fioctrl.h"

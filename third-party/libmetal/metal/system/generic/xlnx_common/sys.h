@@ -10,7 +10,7 @@
  */
 
 #ifndef __METAL_GENERIC_SYS__H__
-#error "Include metal/sys.h instead of metal/generic/ft_platform/sys.h"
+#error "Include metal/sys.h instead of metal/generic/@PROJECT_MACHINE@/sys.h"
 #endif
 
 #ifndef __METAL_GENERIC_XLNX_COMMON_SYS__H__

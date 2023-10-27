@@ -37,6 +37,8 @@
 extern "C" {
 #endif
 
+
+#define LWIP_PORT_CAPS(nr) (1ULL << (nr)) 
 /* network interface device status */
 
 enum lwip_port_link_status {
@@ -46,9 +48,14 @@ enum lwip_port_link_status {
 	ETH_LINK_NEGOTIATING
 };
 
-
-/* config */
-
+/* capability code */
+#define LWIP_PORT_MODE_NAIVE  0
+#define LWIP_PORT_MODE_JUMBO  LWIP_PORT_CAPS(0)
+#define LWIP_PORT_MODE_MULTICAST_ADDRESS_FILITER  LWIP_PORT_CAPS(1) /* Allow multicast address filtering  */
+#define LWIP_PORT_MODE_COPY_ALL_FRAMES LWIP_PORT_CAPS(2) /* enable copy all frames */
+#define LWIP_PORT_MODE_CLOSE_FCS_CHECK LWIP_PORT_CAPS(3) /* close fcs check */
+#define LWIP_PORT_MODE_RX_POLL_RECV LWIP_PORT_CAPS(4)  /* select poll mode */
+#define LWIP_PORT_MODE_UNICAST_ADDRESS_FILITER LWIP_PORT_CAPS(5) /* Allow unicast address filtering  */
 /* driver type */
 #define LWIP_PORT_TYPE_XMAC 0
 #define LWIP_PORT_TYPE_GMAC 1
@@ -81,6 +88,7 @@ typedef struct
     u32 autonegotiation; /* 1 is autonegotiation ,0 is manually set */
     u32 phy_speed;  /* LWIP_PORT_SPEED_XXX */
     u32 phy_duplex; /* LWIP_PORT_XXX_DUPLEX */
+	u32 capability; /* LWIP_PORT_MODE_XXX */
 } UserConfig;
 
 #define LWIP_PORT_CONFIG_DEFAULT_INIT(config)           \
@@ -93,6 +101,7 @@ typedef struct
 		config.autonegotiation = 1;                       \
 		config.phy_speed = LWIP_PORT_SPEED_1000M;         \
 		config.phy_duplex = LWIP_PORT_FULL_DUPLEX; \
+		config.capability = LWIP_PORT_MODE_NAIVE; \
 }while(0)
 
 
@@ -121,7 +130,7 @@ struct LwipPort {
 struct netif *LwipPortAdd(struct netif *netif,
 							ip_addr_t *ipaddr, ip_addr_t *netmask, ip_addr_t *gw,
 							unsigned char *mac_ethernet_address,
-							UserConfig *user_config, u32 dhcp_en);
+							UserConfig *user_config);
 void LwipPortInput(struct netif *netif);
 
 #if !NO_SYS
@@ -131,7 +140,7 @@ void LwipEthProcessLoop(struct netif *netif);
 void LinkDetectLoop(struct netif *netif);
 #endif
 
-void LwipPortStop(struct netif *netif);
+void LwipPortStop(struct netif *netif,u32 dhcp_en);
 struct netif *LwipPortGetByName(const char *name);
 void LwipPortDhcpSet(struct netif *netif, boolean is_enabled);
 

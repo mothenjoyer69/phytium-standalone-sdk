@@ -58,14 +58,12 @@ Windows 10 SDK开发环境集成了，
 - 打印下列环境变量，观察各变量是否存在，指向的目录是否正确
     >`PHYTIUM_DEV_PATH`指向DEV目录
 
-    >`STANDALONE_SDK_ROOT`指向SDK源文件目录
-
     >`AARCH32_CROSS_PATH`指向32位交叉编译链目录
 
     >`AARCH64_CROSS_PATH`指向64位交叉编译链目录
 
     ```
-    echo $PHYTIUM_DEV_PATH $STANDALONE_SDK_ROOT $AARCH32_CROSS_PATH $AARCH64_CROSS_PATH 
+    echo $PHYTIUM_DEV_PATH $AARCH32_CROSS_PATH $AARCH64_CROSS_PATH 
     ```
 
 - 环境变量打印正确无误，表示**安装成功**

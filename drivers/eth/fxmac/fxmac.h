@@ -273,7 +273,7 @@ typedef struct
     u32 is_started;
     u32 link_status; /* indicates link status ,FXMAC_LINKUP is link up ,FXMAC_LINKDOWN is link down,FXMAC_NEGOTIATING is need to negotiating*/
     u32 options; 
-    u32 mask; /*indicate intr mask */
+    u32 mask; /* indicates intr mask */
     u32 caps; /*  Capability mask bits */
 
     FXmacQueue tx_bd_queue; /* Transmit Queue */

@@ -114,9 +114,6 @@ config USE_LVGL
     help
         Include USE_LVGL
     
-    if USE_LVGL
-        source "$SDK_DIR/third-party/lvgl-8.3/Kconfig"
-    endif
 
 config USE_FREEMODBUS
     bool

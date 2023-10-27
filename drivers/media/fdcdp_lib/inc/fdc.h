@@ -37,14 +37,7 @@ extern "C"
 /************************** Constant Definitions *****************************/
 #define FMEDIA_DC_SUCCESS FT_SUCCESS
 
-#define FDC_FALSE 0
-#define FDC_TRUE 1
-
-
 #define FDC_GOP_MAX_MODENUM 11
-
-#define FDC_PCCON_BUFFER_SIZE (1 * 1024 * 1024)
-
 /**************************** Type Definitions *******************************/
 typedef enum
 {
@@ -145,7 +138,7 @@ typedef struct
 {
     FDcDisplayTimmingConfig horizontal;
     FDcDisplayTimmingConfig vertical;
-    boolean timing_dirty;      /* if value is FDC_TRUE , when using the FDcCoreCommit interface, the parameters will be updated  */
+    boolean timing_dirty;      /* if value is TRUE , when using the FDcCoreCommit interface, the parameters will be updated  */
 } FDcSyncParameter; /* horizontal and vertical  timing parameter */
 
 typedef struct
@@ -156,7 +149,7 @@ typedef struct
     u32 yuv_type;          /* unused , reserved */
     u32 stride;            /* memory image line span , --- FDcWidthToStride */
     u32 a_stride;          /* Processing is consistent with memory image line spans */
-    boolean fb_dirty;      /* if value is FDC_TRUE , when using the FDcCoreCommit interface, the parameters will be updated  */
+    boolean fb_dirty;      /* if value is TRUE , when using the FDcCoreCommit interface, the parameters will be updated  */
 } FDcDisplayFramebuffer;
 
 typedef struct
@@ -164,7 +157,7 @@ typedef struct
     boolean data_enable_polarity; /* Data Enable polarity , 1 - positive , 0 - negative. */
     boolean data_polarity;        /* Data polarity , 1 - positive , 0 - negative. */
     boolean clock_polarity;       /* Clock polarity , 1 - positive , 0 - negative. */
-    boolean panel_dirty;          /* if value is FDC_TRUE , when using the FDcCoreCommit interface, the parameters will be updated  */
+    boolean panel_dirty;          /* if value is TRUE , when using the FDcCoreCommit interface, the parameters will be updated  */
 } FDcDisplayPanel;
 
 typedef struct
@@ -172,7 +165,7 @@ typedef struct
 #define gama_index_max 256
     boolean gamma_enable; /*enable the gamma*/
     u32 gamma;
-    boolean gamma_dirty; /* if value is FDC_TRUE , when using the FDcCoreCommit interface, the parameters will be updated  */
+    boolean gamma_dirty; /* if value is TRUE , when using the FDcCoreCommit interface, the parameters will be updated  */
 } FDcDisplayGamma;
 
 typedef struct
@@ -183,7 +176,7 @@ typedef struct
     u32 blue_channel;     /* blue channel of dither*/
     u32 table_low;        /* the low level of dither*/
     u32 table_high;       /* the high level of dither*/
-    boolean dither_dirty; /* if value is FDC_TRUE , when using the FDcCoreCommit interface, the parameters will be updated  */
+    boolean dither_dirty; /* if value is TRUE , when using the FDcCoreCommit interface, the parameters will be updated  */
 } FDcDisplayDither;
 
 typedef struct
@@ -202,7 +195,7 @@ typedef struct
     u32 dpi_eor_assert[2]; /* params, unused*/
     u32 dpi_cs_assert[2];  /* params, unused*/
     boolean dpi_polarity;  /*the polarity of output data */
-    boolean output_dirty;  /* if value is FDC_TRUE , when using the FDcCoreCommit interface, the parameters will be updated  */
+    boolean output_dirty;  /* if value is TRUE , when using the FDcCoreCommit interface, the parameters will be updated  */
 
 } FDcDisplayDpMode;
 
@@ -217,7 +210,7 @@ typedef struct
     u32 hot_y;            /* Horizontal offset to cursor hotspot. */
     u32 bg_color;         /* The background color for Masked cursors . Format is ARGB8888. */
     u32 fg_color;         /* The foreground color for Masked cursors . Format is ARGB8888. */
-    boolean cursor_dirty; /* if value is FDC_TRUE , when using the FDcCoreCommit interface, the parameters will be updated  */
+    boolean cursor_dirty; /* if value is TRUE , when using the FDcCoreCommit interface, the parameters will be updated  */
 } FDcDisplayCursor;
 
 typedef struct

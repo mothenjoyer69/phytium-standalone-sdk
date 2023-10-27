@@ -265,6 +265,9 @@ typedef struct _sdmmchost_config_
     uint32_t cardClock;
     bool     isUHSCard;
     void     *timeTuner;
+    /* for SDIO card, to support card customized interrupt handling */
+    void    (*sdioCardInt)(void *userData);
+    void     *sdioCardIntArg;
 } sdmmchost_config_t;
 
 /*!@brief sdmmc host handler  */

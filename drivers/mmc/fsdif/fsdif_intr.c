@@ -21,11 +21,12 @@
  * ----- ------     --------    --------------------------------------
  * 1.1   zhugengyu  2022/6/6     modify according to tech manual.
  * 2.0   zhugengyu  2023/9/16    rename as sdif, support SD 3.0 and rework clock timing
+ * 2.1   zhugengyu  2023/10/23   add sdio interrupt handler
  */
 /***************************** Include Files *********************************/
 
 #include "fio.h"
-#include "fdebug.h"
+#include "fdrivers_port.h"
 #include "fassert.h"
 #include "ftypes.h"
 
@@ -176,7 +177,8 @@ void FSdifInterruptHandler(s32 vector, void *param)
     /* handle sdio irq */
     if ((events & event_mask) & FSDIF_INT_SDIO_BIT)
     {
-        FSDIF_DEBUG("SDIF interrupt here !");
+        FSDIF_DEBUG("SDIO interrupt here !");
+        FSDIF_CALL_EVT_HANDLER(instance_p, FSDIF_EVT_SDIO_IRQ, events, dmac_events);
     }
 
     /* handle card detect event */

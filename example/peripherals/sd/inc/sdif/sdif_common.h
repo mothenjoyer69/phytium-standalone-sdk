@@ -54,7 +54,8 @@ extern "C"
 #endif
 
 #define SD_BENCH_SIZE          (u64)SZ_1M * 200ULL          
-#define SD_BLOCK_SIZE          512UL
+#define SD_BLOCK_SIZE          512UL /* most tested sd memory cards have 512 block size by default */
+#define SDIO_BLOCK_SIZE        256UL /* most tested sdio cards have 256 block size by default */
 #define SD_START_BLOCK         0 /* assing start block index \
                                     at least start from 500M address to protect firmware */
 #define SD_USE_BLOCK           3

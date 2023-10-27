@@ -130,7 +130,9 @@ extern "C"
     #define BITS_PER_LONG_LONG 64
 #endif
 
+#ifndef BIT /* in case third-party project also defined marco BIT */
 #define BIT(nr) (1ULL << (nr))
+#endif
 #define BIT_ULL(nr) (1ULL << (nr))
 #define BIT_MASK(nr) (BIT(nr) - 1UL)
 #define BIT_WORD(nr) ((nr) / BITS_PER_LONG)

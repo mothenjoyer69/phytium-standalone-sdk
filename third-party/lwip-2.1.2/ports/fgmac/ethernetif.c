@@ -216,7 +216,7 @@ static void ethernetif_deinit(struct netif *netif)
 
     FGmacLwipPort *instance_p = (FGmacLwipPort *)(gmac_netif_p->state);
 
-    FGmacStopTrans(&instance_p->instance);
+    FGmacLwipPortStop(instance_p);
    
 }
 
@@ -265,7 +265,7 @@ static err_t low_level_init(struct netif *netif)
         return ERR_ARG;
     }
 
-    for (int i = 0; i < 6; i++)
+    for (int i = 0; i < FGMAX_MAX_HARDWARE_ADDRESS_LENGTH; i++)
     {
         instance_p->hwaddr[i] = netif->hwaddr[i];
     }

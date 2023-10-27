@@ -20,6 +20,7 @@
  *  Ver   Who    Date           Changes
  * ----- ------  --------       --------------------------------------
  * 1.0   liusm   2023/7/24      first release
+ * 1.1   zhugengyu 2023/10/23   add sd mux
  */
 #include "fio_mux.h"
 #include "fiopad_hw.h"
@@ -566,6 +567,25 @@ void FIOPadSetI2sMux(void)
     FIOPadSetFunc(&iopad_ctrl, FIOPAD_L45_REG0_OFFSET, FIOPAD_FUNC6);
 }
 
+/**
+ * @name: FIOPadSetSdMux
+ * @msg: set iopad mux for sd
+ * @return {*}
+ */
+void FIOPadSetSdMux(u32 sd_id)
+{
+    FIOPadCfgInitialize(&iopad_ctrl, FIOPadLookupConfig(FIOPAD0_ID));
+    /* set mux for int pin, card_int_n_0 card_int_n_1 */
+    switch (sd_id)
+    {
+        case FSDIF0_ID:
+            FIOPadSetFunc(&iopad_ctrl, FIOPAD_AN45_REG0_OFFSET, FIOPAD_FUNC0);
+            break;
+        case FSDIF1_ID:
+            FIOPadSetFunc(&iopad_ctrl, FIOPAD_N41_REG0_OFFSET, FIOPAD_FUNC5);
+            break;
+    }
+}
 
 /**
  * @name: FIOPadDeInit

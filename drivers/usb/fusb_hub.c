@@ -24,7 +24,7 @@
  */
 
 #include "fkernel.h"
-#include "fdebug.h"
+#include "fdrivers_port.h"
 #include "fassert.h"
 
 #include "fusb_private.h"

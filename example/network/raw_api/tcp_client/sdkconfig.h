@@ -20,11 +20,7 @@
 #define CONFIG_TOOLCHAIN_NAME "gcc"
 #define CONFIG_TARGET_ARMV8_AARCH64
 #define CONFIG_ARCH_EXECUTION_STATE "aarch64"
-
-/* Fpu configuration */
-
 #define CONFIG_ARM_NEON
-/* end of Fpu configuration */
 #define CONFIG_ARM_CRC
 #define CONFIG_ARM_CRYPTO
 #define CONFIG_ARM_FLOAT_POINT
@@ -34,7 +30,7 @@
 /* end of Compiler configuration */
 #define CONFIG_USE_CACHE
 #define CONFIG_USE_MMU
-/* CONFIG_BOOT_WITH_FLUSH_CACHE is not set */
+#define CONFIG_BOOT_WITH_FLUSH_CACHE
 /* CONFIG_MMU_DEBUG_PRINTS is not set */
 #define CONFIG_FPEN
 /* end of Arm architecture configuration */
@@ -147,6 +143,7 @@
 /* CONFIG_USE_IPC is not set */
 /* CONFIG_USE_MEDIA is not set */
 /* CONFIG_USE_SCMI_MHU is not set */
+/* CONFIG_USE_I2S is not set */
 /* end of Drivers configuration */
 
 /* Third-party configuration */
@@ -159,6 +156,7 @@
 
 #define CONFIG_LWIP_FXMAC
 /* CONFIG_LWIP_FGMAC is not set */
+/* CONFIG_LWIP_FSDIF is not set */
 /* CONFIG_LWIP_RX_POLL is not set */
 /* end of LWIP Port Configuration */
 #define CONFIG_LWIP_NO_SYS
@@ -369,8 +367,9 @@
 
 /* Lib */
 
-/* CONFIG_USE_COMPILE_CHAIN is not set */
-#define CONFIG_USB_USER_DEFINED
+#define CONFIG_USE_COMPILE_CHAIN
+/* CONFIG_USE_NEWLIB is not set */
+/* CONFIG_USE_USER_DEFINED is not set */
 /* end of Lib */
 /* CONFIG_ENABLE_CXX is not set */
 

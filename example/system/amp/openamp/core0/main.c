@@ -16,6 +16,7 @@
 /***************************** Include Files *********************************/
 #include <openamp/version.h>
 #include <metal/version.h>
+#include <stdio.h>
 #include "ftypes.h"
 #include "fsleep.h"
 #include "fprintk.h"
@@ -24,7 +25,7 @@
 #include "finterrupt.h"
 #include "fcache.h"
 #include "sdkconfig.h"
-
+#include "shell_port.h"
 /************************** Constant Definitions *****************************/
 
 /**************************** Type Definitions *******************************/
@@ -40,8 +41,7 @@
 
 
 /************************** Function Prototypes ******************************/
-
-extern void TestLetterShell() ;
+extern int FOpenampExample(void);
 
 int main(void)
 {
@@ -55,6 +55,15 @@ int main(void)
     OPENAMP_MAIN_DEBUG_I("Major: %d, ", metal_ver_major());
     OPENAMP_MAIN_DEBUG_I("Minor: %d, ", metal_ver_minor());
     OPENAMP_MAIN_DEBUG_I("Patch: %d)\r\n", metal_ver_patch());
-    TestLetterShell() ;
+#ifdef CONFIG_USE_LETTER_SHELL
+    /* if shell command is enabled, register example entry as shell command */
+    printf("start letter shell test...\r\n");
+    LSUserShellLoop();  
+#else
+    /*run the atomic example*/
+    FOpenampExample();
+#endif
+    return 0;
+    
 }
 

@@ -28,7 +28,7 @@
 /***************************** Include Files *********************************/
 
 #include "ftypes.h"
-#include "fparameters_comm.h"
+#include "fparameters.h"
 #include "fdc.h"
 #include "ferror_code.h"
 #ifdef __cplusplus

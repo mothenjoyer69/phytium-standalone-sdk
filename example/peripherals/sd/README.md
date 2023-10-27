@@ -26,6 +26,13 @@
     | 1.0某品牌 | <img src="./figs/tf_card_1_0_128m.jpg" width = "40" height = "40"/> | 128MB | SDSC | | | 通过 | 不通过
 
 
+- SDIO 卡支持：
+
+1. Marvell8801 SDIO Wifi 卡 
+
+![](./figs/marvell8801_sdio_wifi.jpeg)
+
+
 ## 2. 如何使用例程
 
 ><font size="1">描述开发平台准备，使用例程配置，构建和下载镜像的过程</font><br />
@@ -154,6 +161,21 @@ sd sdif_emmc_bench_example
 
 ![emmc_bench_example_result](./figs/sdif_emmc_bench.png)
 
+
+- SD-1 控制器 SDIO 卡识别例程序 (sdif_sdio_detect_example.c)
+
+> 如下图所示，测试平台是 E2000D Demo 板，测试卡是 Marvel 88MW8801 系列 SDIO WIFI 卡，通过 TF 卡扩展卡槽引出引脚接 88MW8801，88MW8801 上的 PDN 脚接 GPIO 1-4 脚，通过 GPIO 1-4 脚的上升沿控制 88MW8801 的重置
+
+![](./figs/connect_marvel8801.jpeg)
+
+```
+sd sdif_sdio_detect_example
+```
+
+![sdio_detect_result](./figs/show_marvell8801_info.png)
+
+> 如上图所示，0x2df 是 Marvell 的 vendor id，0x9139/0x9139 是 Marvell 8801 的 proudct id，0xc 是 function id
+
 #### 2.4.2 D2000/FT2000-4
 
 - SD-0控制器TF卡识别测试例程 (sdmmc_tf_detect_example.c)
@@ -193,5 +215,5 @@ sd sdmmc_tf_read_write_example
 
 ><font size="1">记录例程的重大修改记录，标明修改发生的版本号 </font><br />
 
-
+- v1.2.0 支持 SDIO 卡识别
 

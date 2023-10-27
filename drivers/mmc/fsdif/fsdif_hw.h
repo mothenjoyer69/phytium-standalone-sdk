@@ -35,11 +35,7 @@
 #include "fassert.h"
 #include "fkernel.h"
 
-#ifdef __aarch64__
-#include "faarch64.h"
-#else
-#include "faarch32.h"
-#endif
+#include "fdrivers_port.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -171,7 +167,7 @@ extern "C"
 #define FSDIF_INT_SBE_BCI_BIT BIT(13) /* RW Start-bit error (SBE) */
 #define FSDIF_INT_ACD_BIT BIT(14)     /* RW Auto command done (ACD) */
 #define FSDIF_INT_EBE_BIT BIT(15)     /* RW End-bit error (read)/Write no CRC (EBE) */
-#define FSDIF_INT_SDIO_BIT BIT(16)    /* RW SDIF interrupt for card */
+#define FSDIF_INT_SDIO_BIT BIT(16)    /* RW SDIO interrupt for card */
 
 #define FSDIF_INT_ALL_BITS GENMASK(16, 0)
 #define FSDIF_INTS_CMD_MASK (FSDIF_INT_RE_BIT | FSDIF_INT_CMD_BIT | FSDIF_INT_RCRC_BIT | \
@@ -372,7 +368,7 @@ enum
 #define FSDIF_CLR_BIT(addr, reg_off, bits)      FtClearBit32((addr) + (u32)(reg_off), bits)
 #define FSDIF_SET_BIT(addr, reg_off, bits)      FtSetBit32((addr) + (u32)(reg_off), bits)
 
-#define FSDIF_DATA_BARRIER()                    WMB()
+#define FSDIF_DATA_BARRIER()                    FDRIVER_DSB()
 /************************** Function Prototypes ******************************/
 FError FSdifSendPrivateCmd(uintptr base_addr, u32 cmd, u32 arg);
 FError FSdifSendPrivateCmd11(uintptr base_addr, u32 cmd);

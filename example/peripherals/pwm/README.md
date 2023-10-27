@@ -40,11 +40,15 @@ PWM双通道测试例程 (pwm_dual_channel_example.c)
 
 > `<font size="1">`哪些硬件平台是支持的，需要哪些外设，例程与开发板哪些IO口相关等（建议附录开发板照片，展示哪些IO口被引出）`</font><br />`
 
+E2000 DS TESTC板：
 - 如下图所示PWM7控制器的CHANNEL0(pwm0)和CHANNEL1(pwm1)，对应E2000 TEST C开发板J152的18和20号引脚
   ![pwm_channel](./fig/pwm_channel.png)
 - 如下图所示，将逻辑分析仪信号输入引脚与J152 18和20号引脚连接，接地引脚与J184 2号连接
   ![logic_analyzer_connect](./fig/logic_analyzer_connect.png)
 
+E2000 DEMO板：
+- PWM6的channel0对应J30引脚组内侧的第4个引脚，连接这个引脚与逻辑分析仪，逻辑分析仪还需要接地：
+![e2000_demo_pwm](./fig/e2000_demo_pwm.jpg)
 ### 2.2 SDK配置方法
 
 > `<font size="1">`依赖哪些驱动、库和第三方组件，如何完成配置（列出需要使能的关键配置项）`</font><br />`
@@ -118,6 +122,7 @@ $ pwm dead_band
 ![pwm_dead_band](./fig/pwm_dead_band.png)
 
 pwm死区测试对应波形,参考时钟 FPWM_CLK_FREQ_HZ = 50MHz，上升沿延迟寄存器配置为800，延迟时间为 (1/50MHz)*800 = 16μs
+>注意：在e2000 demo板上测试时，由于只有一个引出的PWM口，只能看到一半的图形
 
 ![pwm_dead_band_waveform](./fig/pwm_dead_band_waveform.png)
 
@@ -130,6 +135,7 @@ $ pwm dual_channel
 ![pwm_dual_channel](./fig/pwm_dual_channel.png)
 
 pwm双通道测试对应波形
+>注意：在e2000 demo板上测试时，由于只有一个引出的PWM口，只能看到一半的图形
 
 ![pwm_dual_channel_waveform](./fig/pwm_dual_channel_waveform.png)
 
@@ -137,6 +143,7 @@ pwm双通道测试对应波形
 
 > `<font size="1">`主要记录使用例程中可能会遇到的问题，给出相应的解决方案`</font><br />`
 
+- E2000 DEMO V0.8板无法使用PWM4至PWM7，故无法进行本用例
 ## 4. 修改历史记录
 
 > `<font size="1">`记录例程的重大修改记录，标明修改发生的版本号 `</font><br />`

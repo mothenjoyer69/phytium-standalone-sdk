@@ -23,7 +23,6 @@
  */
 
 
-#include "sdkconfig.h"
 #include "fpciec.h"
 #include "fparameters.h"
 

@@ -385,24 +385,6 @@ void *sbrk(ptrdiff_t nbytes)
 #ifdef __cplusplus
 extern "C"
 {
-clock_t clock(void);
-}
-#endif
-/*
- * clock -- It supposed to return processor time. We are not implementing
- *          this function, as timekeeping is tightly coupled with system, hence
- *          always returning 0. Users can override this with their system
- *          specific implementation.
- *
- */
-clock_t clock(void)
-{
-    return (0);
-}
-
-#ifdef __cplusplus
-extern "C"
-{
 s32 unlink(char *path);
 }
 #endif

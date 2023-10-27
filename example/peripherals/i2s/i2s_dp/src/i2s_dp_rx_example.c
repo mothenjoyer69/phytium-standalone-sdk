@@ -13,7 +13,7 @@
  *
  * FilePath: i2s_dp_rx_example.c
  * Created Date: 2023-07-10 10:25:00
- * Last Modified: 2023-10-08 15:01:48
+ * Last Modified: 2023-10-23 11:18:15
  * Description:  This file is for
  *
  * Modify History:
@@ -52,7 +52,6 @@
 #include "fdp_hw.h"
 #include "fdc_hw.h"
 #include "fdc_common_hw.h"
-#include "fdcdp_multi_display.h"
 
 /***************** Macros (Inline Functions) Definitions *********************/
 

@@ -21,6 +21,7 @@
  * -----    ------     --------    --------------------------------------
  *  1.0   liqiaozhong  2023/4/7    first commit with init and RW examples
  *  2.0   zhugengyu    2023/10/10  replace sdmmc component as fsl_sdmmc
+ *  2.1   zhugengyu    2023/10/23  add sdio card detect examples 
  */
 
 /***************************** Include Files *********************************/
@@ -51,6 +52,8 @@
 #include "sdif_emmc_detect_example.h"
 #include "sdif_emmc_read_write_example.h"
 #include "sdif_emmc_bench_example.h"
+
+#include "sdif_sdio_detect_example.h"
 #endif
 
 enum
@@ -80,6 +83,8 @@ static void FSdExampleUsage(void)
     printf("-- run sdif eMMC card read and write example.\r\n");
     printf("sd sdif_emmc_bench_example\r\n");
     printf("-- speed bench of sdif eMMC card read and write example.\r\n");
+    printf("sd sdif_sdio_detect_example\r\n");
+    printf("-- run sdif SDIO card detect example.\r\n");
 #endif
 #if defined(CONFIG_FSL_SDMMC_USE_FSDMMC)
     printf("sd sdmmc_tf_detect_example\r\n");
@@ -142,6 +147,10 @@ static int FSdExampleEntry(int argc, char *argv[])
     else if (!strcmp(argv[1], "sdif_emmc_bench_example"))
     {
         ret = FSdifEmmcBenchExample();
+    }
+    else if (!strcmp(argv[1], "sdif_sdio_detect_example"))
+    {
+        ret = FSdifSdioCardDetectExample();
     }
 #endif
 

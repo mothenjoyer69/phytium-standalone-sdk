@@ -17,12 +17,13 @@
 #define __METAL_GENERIC_IO__H__
 
 #include <stdlib.h>
+#include "./ft_platform/sys.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-#if 1
+#ifdef METAL_INTERNAL
 
 /**
  * @brief memory mapping for an I/O region

@@ -20,6 +20,7 @@ static const char* TAG = "SDMMC:FSdif";
 
 typedef struct _fsdiohost_dev_
 {
+    sdmmchost_t *instance;
     FSdif hc;
     FSdifConfig hc_cfg;
     FSdifCmdData cmd_pkg;
@@ -121,9 +122,13 @@ static uint32_t FSDIFHOST_GetSignalLineStatus(sdmmchost_t *host, uint32_t signal
     return FSdifCheckIfCardBusy(base_addr) ? false : true;
 }
 
-static void FSDIFCHOST_EnableCardInt(sdmmchost_t *host, bool enable)
+static void FSDIFHOST_EnableCardInt(sdmmchost_t *host, bool enable)
 {
-    SDMMC_LOGE(TAG, "%s not implmented", __func__);
+    fsdifhost_dev_t *dev = (fsdifhost_dev_t *)host->dev;
+    if (kSDMMCHOST_CARD_TYPE_SDIO == host->config.cardType)
+    {
+        FSdifSetInterruptMask(&dev->hc, FSDIF_GENERAL_INTR, FSDIF_INT_SDIO_BIT, enable);
+    }
 }
 
 static void FSDIFHOST_EnableDDRMode(sdmmchost_t *host, bool enable, uint32_t nibblePos)
@@ -169,8 +174,7 @@ static void FSDIFHOST_EnableBoot(sdmmchost_t *host, bool enable)
 
 static status_t FSDIFHOST_CardIntInit(sdmmchost_t *host, void *sdioInt)
 {
-    SDMMC_LOGE(TAG, "%s not implmented", __func__);
-    return kStatus_Fail;    
+    return kStatus_Success;    
 }
 
 static void FSDIFHOST_ForceClockOn(sdmmchost_t *host, bool enable)
@@ -282,6 +286,13 @@ static void FSDIFHOST_CovertCommandInfo(sdmmchost_t *host, sdmmchost_transfer_t 
     if (kSDMMC_GoIdleState == in_cmd->index)
     {
         out_cmd->flag |= FSDIF_CMD_FLAG_NEED_INIT;
+    }
+
+    if ((kSDMMC_GoInactiveState == in_cmd->index) ||
+        ((kSDIO_RWIODirect == in_cmd->index) && 
+        ((in_cmd->argument >> 9) & 0x1FFFF) == kSDIO_RegIOAbort))
+    {
+        out_cmd->flag |= FSDIF_CMD_FLAG_ABORT;
     }
 
     if (kCARD_ResponseTypeNone != in_cmd->responseType)
@@ -698,6 +709,23 @@ static void FSDIFHOST_ErrorOccur(FSdif *const instance_p, void *args, u32 status
     dev->err_occur = TRUE;
 }
 
+static void FSDIFHOST_SdioInterrupt(FSdif *const instance_p, void *args, u32 status, u32 dmac_status)
+{
+#if defined(CONFIG_FSL_SDMMC_ENABLE_SDIO)
+    assert(args);
+    fsdifhost_dev_t *dev = (fsdifhost_dev_t *)args;
+    assert(dev->instance);
+    sdmmchost_t *host = dev->instance;
+    assert(host->card);
+    sdio_card_t *card = (sdio_card_t *)host->card;
+
+    if ((card->usrParam.sdioInt) && (card->usrParam.sdioInt->cardInterrupt))
+    {
+        card->usrParam.sdioInt->cardInterrupt(card->usrParam.sdioInt->userData);
+    }
+#endif
+}
+
 static status_t FSDIFHOST_Reset(sdmmchost_t *host)
 {
     fsdifhost_dev_t *dev = (fsdifhost_dev_t *)host->dev;
@@ -757,6 +785,7 @@ static status_t FSDIFHOST_DoInit(sdmmchost_t *host)
         FSdifRegisterEvtHandler(&dev->hc, FSDIF_EVT_ERR_OCCURE, FSDIFHOST_ErrorOccur, (void *)dev);
         FSdifRegisterEvtHandler(&dev->hc, FSDIF_EVT_CMD_DONE, FSDIFHOST_CmdDone, (void *)dev);
         FSdifRegisterEvtHandler(&dev->hc, FSDIF_EVT_DATA_DONE, FSDIFHOST_DataDone, (void *)dev);
+        FSdifRegisterEvtHandler(&dev->hc, FSDIF_EVT_SDIO_IRQ, FSDIFHOST_SdioInterrupt, (void *)dev);
     }
 
     if (host->config.enableDMA)
@@ -800,7 +829,7 @@ static const sdmmchost_ops_t sdio_ops =
 
     .cardDetectInit = FSDIFHOST_CardDetectInit,
     .cardSetPower = FSDIFHOST_SetCardPower,
-    .cardEnableInt = FSDIFCHOST_EnableCardInt,
+    .cardEnableInt = FSDIFHOST_EnableCardInt,
     .cardIntInit = FSDIFHOST_CardIntInit,
     .cardSetBusWidth = FSDIFHOST_SetCardBusWidth,
     .cardPollingDetectStatus = FSDIFHOST_PollingCardDetectStatus,
@@ -832,6 +861,7 @@ status_t FSDIFHOST_Init(sdmmchost_t *host)
     }
 
     memset(dev, 0U, sizeof(*dev));
+    dev->instance = host;
 
     /* find aligned space for dma descriptor buffer */
     dev->rw_desc = SDMMC_OSAMemoryAlignedAllocate(sizeof(FSdifIDmaDesc) * num_of_desc, 
@@ -952,3 +982,42 @@ status_t FSDIFHOST_SDConfig(sdmmc_sd_t *sdmmc, sdmmchost_config_t *config)
 
     return kStatus_Success;
 }
+
+#if defined(CONFIG_FSL_SDMMC_ENABLE_SDIO)
+status_t FSDIFHOST_SDIOConfig(sdmmc_sdio_t *sdmmc, sdmmchost_config_t *config)
+{
+    assert(sdmmc);
+    assert(config);
+    sdmmchost_t *host = &sdmmc->host;
+    sdio_card_t *card = &sdmmc->card;
+    sd_detect_card_t *card_cd = &sdmmc->cardDetect;
+    sdio_card_int_t *card_int = &sdmmc->sdioInt;
+
+    card_cd->type = kSD_DetectCardByHostCD;
+    card_cd->cdDebounce_ms = 10;
+
+    card->usrParam.pwr = NULL;
+    card->usrParam.powerOnDelayMS = 0U;
+    card->usrParam.powerOffDelayMS = 0U;
+
+    card->usrParam.ioStrength = NULL;
+    card->usrParam.maxFreq = config->cardClock;
+    card->usrParam.capability = 0U;
+    card->usrParam.ioVoltage = NULL;
+
+    card->noInternalAlign = FALSE;
+
+    card_int->cardInterrupt = config->sdioCardInt;
+    card_int->userData = config->sdioCardIntArg;
+    card->usrParam.sdioInt = card_int;
+
+    host->capability |= (uint32_t)kSDMMCHOST_SupportVoltage3v3 | 
+                        (uint32_t)kSDMMCHOST_SupportHighSpeed |
+                        (uint32_t)kSDMMCHOST_Support4BitDataWidth;
+    host->maxBlockCount = host->config.maxTransSize / host->config.defBlockSize;
+    host->maxBlockSize  = SDMMCHOST_SUPPORT_MAX_BLOCK_LENGTH;
+    host->sourceClock_Hz = FSDIF_CLK_FREQ_HZ; /* 1.2GHz */
+
+    return kStatus_Success;    
+}
+#endif

@@ -26,6 +26,8 @@
 #include "fparameters.h"
 #include "fprintk.h"
 
+extern u32 GetAffinity(void); 
+
 FError GetCpuId(u32 *cpu_id_p)
 {
     u32 affinity = GetAffinity();

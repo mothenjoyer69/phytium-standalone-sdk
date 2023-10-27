@@ -1,6 +1,6 @@
 PROJECT_DIR = $(CURDIR)
 
-SDK_DIR = $(CURDIR)/../../../..
+SDK_DIR ?= $(CURDIR)/../../../..
 
 
 AMP_PATH += $(PROJECT_DIR)/apu_running

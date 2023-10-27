@@ -33,7 +33,6 @@
 #include "ftypes.h"
 #include "fassert.h"
 #include "ferror_code.h"
-#include "sdkconfig.h"
 
 #ifdef __cplusplus
 extern "C"

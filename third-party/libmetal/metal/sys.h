@@ -17,6 +17,7 @@
 
 #include <metal/log.h>
 #include <metal/list.h>
+#include <metal/system/generic/ft_platform/sys.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -114,7 +115,7 @@ extern int metal_init(const struct metal_init_params *params);
  */
 extern void metal_finish(void);
 
-#if 1
+#ifdef METAL_INTERNAL
 
 /**
  * @brief	libmetal system initialization.

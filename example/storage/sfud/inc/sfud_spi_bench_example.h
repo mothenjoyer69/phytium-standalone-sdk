@@ -35,7 +35,7 @@ extern "C"
 /************************** Variable Definitions *****************************/
 
 /************************** Function Prototypes ******************************/
-/* entry function for sfud spi bench example */
+/* entry function */
 int FSfudSpiBenchExample(void);
 
 #ifdef __cplusplus

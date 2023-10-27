@@ -98,7 +98,6 @@ config IMAGE_CORE
 
 config IMAGE_DELAY
     int "Image delay (ms)"
-    range 0 18446744073709551615
     depends on IMAGE_INFO
     default 0
     help

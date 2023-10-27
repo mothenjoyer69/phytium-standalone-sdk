@@ -113,7 +113,7 @@ static metal_phys_addr_t linux_share_buffer;
 
 static struct remoteproc rproc_inst;
 /* notification operation and remote processor managementi operations. */
-extern struct remoteproc_ops phytium_proc_ops;
+extern const struct remoteproc_ops phytium_proc_ops;
 /* RPMsg virtio shared buffer pool */
 static struct rpmsg_virtio_shm_pool shpool;
 

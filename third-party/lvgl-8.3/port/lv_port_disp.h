@@ -41,14 +41,14 @@ extern "C" {
 #else
 #include "lvgl-8.3/lvgl.h"
 #endif
-#include "fdcdp_multi_display.h"
+#include "fdcdp.h"
 
 
 /* Initialize low level display driver */
-void FMediaLvgldispInit(disp_parm *disp_config);
+void FMediaLvgldispInit(FDcDp *instance);
 /* Enable updating the screen (the flushing process) when disp_flush() is called by LVGL*/
 
- void FMediaDispFramebuffer(disp_parm *disp_config);
+ void FMediaDispFramebuffer(FDcDp *instance);
 
 void disp_enable_update(void);
 

@@ -45,7 +45,8 @@
 #define     DEMO_MANG_MASTER_DEBUG_E(format, ...) FT_DEBUG_PRINT_E( DEMO_MANG_MASTER_DEBUG_TAG, format, ##__VA_ARGS__)
 /**************************** Type Definitions *******************************/
 
-#define PAYLOAD_MIN_SIZE    1
+#define MANAGE_READ 1
+#define MANAGE_WAIT 0
 
 #define DEMO_MANAGER_ADDR   RPMSG_RESERVED_ADDRESSES - 1
 
@@ -61,12 +62,12 @@
 /* Globals */
 
 static struct rpmsg_endpoint lept;
-void *platform = NULL;
-struct rpmsg_device *rpdev = NULL;
+static struct rpmsg_device *rpdev = NULL;
 
-static int volatile cmd_ok = 0;
-static u32 demo_flag = 0;
-static int elf_boot_flag = 0;
+static int volatile cmd_ok = MANAGE_WAIT;
+static u32 demo_flag = RPMSG_PING_DEMO;
+static void *platform = NULL;
+static u32 elf_boot_flag = 0;
 
 extern struct image_store_ops mem_image_store_ops;
 struct mem_file {
@@ -82,17 +83,53 @@ extern int rpmsg_echo(struct rpmsg_device *rdev, void *priv);
 extern int rpmsg_sample_echo(struct rpmsg_device *rdev, void *priv) ;
 extern int matrix_multiplyd(struct rpmsg_device *rdev, void *priv) ;
 extern int rpmsg_nocopy_echo(struct rpmsg_device *rdev, void *priv) ;
-static int openampclose(void);
+static int FOpenampClose(void *platform);
 
 static void FOpenampCmdUsage()
 {
     printf("Usage:\r\n");
-    printf("openamp auto [num]\r\n");
-    printf("-- Auto running,[num] use base demo number.\r\n");
+    printf("openamp auto \r\n");
+    printf("-- Auto running.\r\n");
     printf("-- [1] This application echoes back data that was sent to it by the master core.\r\n");
     printf("-- [2] This application simulate sample rpmsg driver. For this it echo 100 time message sent by the rpmsg sample client available in distribution.\r\n");
     printf("-- [3] This application receives two matrices from the master, multiplies them and returns the result to the master core.\r\n");
     printf("-- [4] This application echoes back data that was sent to it by the master core.\r\n");
+}
+
+/*-----------------------------------------------------------------------------*
+ *  Image Function
+ *-----------------------------------------------------------------------------*/
+static int FLoadelfRemoteproc(struct image_store_ops *store_ops,void *platform)
+{
+    int ret = 0;
+    struct remoteproc *rproc = platform;
+    struct remoteproc_priv *prproc = rproc->priv;
+
+    prproc->cpu_mask = REMOTEPROC_MASK;
+    if (rproc == NULL)
+        return -1;
+    /* Configure remoteproc to get ready to load executable */
+	remoteproc_config(rproc, NULL);
+
+    /* Load remoteproc executable */
+	DEMO_MANG_MASTER_DEBUG_I("Start to load executable with remoteproc_load(0x%x) \r\n",(unsigned long)image.base);
+
+    rproc->bootaddr = ElfLoadElfImagePhdr((unsigned long)image.base);
+    if (!rproc->bootaddr)
+    {
+        rproc->state = RPROC_READY;
+    }
+    /* Start the processor */
+    ret = remoteproc_start(rproc);
+	if (ret) 
+    {
+        remoteproc_shutdown(rproc);
+		DEMO_MANG_MASTER_DEBUG_E("failed to start processor\r\n");
+		return ret;
+	}
+	DEMO_MANG_MASTER_DEBUG_I("successfully started the processor\r\n");
+
+    return ret;
 }
 
 /*-----------------------------------------------------------------------------*
@@ -115,7 +152,7 @@ static int rpmsg_endpoint_cb(struct rpmsg_endpoint *ept, void *data, size_t len,
         DEMO_MANG_MASTER_DEBUG_I("Want data is %d.\r\n", demo_flag);
         return RPMSG_ERROR_BASE;
     }
-    cmd_ok = 1;
+    cmd_ok = MANAGE_READ;
     return RPMSG_SUCCESS;
 }
 
@@ -144,39 +181,46 @@ static void rpmsg_name_service_bind_cb(struct rpmsg_device *rdev,
 /*-----------------------------------------------------------------------------*
  *  Application
  *-----------------------------------------------------------------------------*/
-static int app(struct rpmsg_device *rdev, void *priv)
+static int FManageEptCreat(struct rpmsg_device *rdev, void *priv)
 {
-    int ret;
+    int ret = 0;
 
     /* Create RPMsg endpoint */
     ret = rpmsg_create_ept(&lept, rdev, DEMO_SERVICE_NAME,
-                           DEMO_MANAGER_ADDR, RPMSG_ADDR_ANY,
-                           rpmsg_endpoint_cb, rpmsg_service_unbind);
+                            DEMO_MANAGER_ADDR, RPMSG_ADDR_ANY,
+                            rpmsg_endpoint_cb, rpmsg_service_unbind);
+    if (ret)
+    {
+        DEMO_MANG_MASTER_DEBUG_E("Failed to create endpoint. %d \r\n", ret);
+        return -1;
+    }
     while (!is_rpmsg_ept_ready(&lept))
     {
         DEMO_MANG_MASTER_DEBUG_I("start to wait platform_poll \r\n");
         platform_poll(priv);
     }
+    DEMO_MANG_MASTER_DEBUG_I("Manage rpmsg_ept_ready!!!");
+    return ret;
+}
+
+int FRunningApp(struct rpmsg_device *rdev, void *priv)
+{
+    int ret = 0;
+
     ret = rpmsg_send(&lept, &demo_flag, sizeof(u32));
     if (ret < 0)
     {
         DEMO_MANG_MASTER_DEBUG_E("Failed to send data,ret:%d...\r\n",ret);
+        return ret;
     }
-
-    cmd_ok = 0;
+    cmd_ok = MANAGE_WAIT;
     do
     {
         platform_poll(priv);
     }
-    while ( cmd_ok == 0 );
-    DEMO_MANG_MASTER_DEBUG_I("Quitting application ...\r\n");
-    return 0;
-}
+    while ( cmd_ok == MANAGE_WAIT );
 
-int demo_app(struct rpmsg_device *rdev, void *priv)
-{
-    int ret;
-    if (demo_flag != 0 && cmd_ok == 1)
+    if (demo_flag != 0 && cmd_ok == MANAGE_READ)
     {
         if (demo_flag == RPMSG_PING_DEMO)
         {
@@ -187,7 +231,7 @@ int demo_app(struct rpmsg_device *rdev, void *priv)
             if (ret != 0)
             {
                 DEMO_MANG_MASTER_DEBUG_E("rpmsg_echo running error,ecode:%d.",ret);
-                return 0;
+                return ret;
             }
         }
 
@@ -201,6 +245,7 @@ int demo_app(struct rpmsg_device *rdev, void *priv)
             if (ret != 0)
             {
                 DEMO_MANG_MASTER_DEBUG_E("rpmsg_sample_echo running error,ecode:%d.",ret);
+                return ret;
             }
         }
 
@@ -214,6 +259,7 @@ int demo_app(struct rpmsg_device *rdev, void *priv)
             if (ret != 0)
             {
                 DEMO_MANG_MASTER_DEBUG_E("matrix_multiplyd running error,ecode:%d.",ret);
+                return ret;
             }
         }
         
@@ -227,132 +273,39 @@ int demo_app(struct rpmsg_device *rdev, void *priv)
             if (ret != 0)
             {
                 DEMO_MANG_MASTER_DEBUG_E("rpmsg_nocopy_echo running error,ecode:%d.",ret);
+                return ret;
             }
         }
-        cmd_ok = 0;
-        DEMO_MANG_MASTER_DEBUG_I(" Demo running over...");
+        cmd_ok = MANAGE_WAIT;
+        DEMO_MANG_MASTER_DEBUG_I(" Demo %d running over...",demo_flag);
+        demo_flag++;
+        return ret;
     }
-}
-
-static int loadelf_start_remoteproc(struct image_store_ops *store_ops)
-{
-    int ret = 0;
-    struct remoteproc *rproc = platform;
-    struct remoteproc_priv *prproc = rproc->priv;
-
-    prproc->cpu_mask = REMOTEPROC_MASK;
-    if (rproc == NULL)
-        return -1;
-    /* Configure remoteproc to get ready to load executable */
-	remoteproc_config(rproc, NULL);
-
-    /* Load remoteproc executable */
-	DEMO_MANG_MASTER_DEBUG_I("Start to load executable with remoteproc_load(0x%x) \r\n",(unsigned long)image.base);
-
-#ifndef CONFIG_USER_LOADELF
-    rproc->bootaddr = ElfLoadElfImagePhdr((unsigned long)image.base);
-    if (!rproc->bootaddr)
-    {
-        rproc->state = RPROC_READY;
-    }
-#else
-    ret = remoteproc_load(rproc, NULL, store, store_ops, NULL);
-    if (ret) {
-    	DEMO_MANG_MASTER_DEBUG_E("failed to load firmware\r\n");
-    	return ret;
-    }
-#endif
-    /* Start the processor */
-    ret = remoteproc_start(rproc);
-	if (ret) 
-    {
-        remoteproc_shutdown(rproc);
-		DEMO_MANG_MASTER_DEBUG_E("failed to start processor\r\n");
-		return ret;
-	}
-	DEMO_MANG_MASTER_DEBUG_I("successfully started the processor\r\n");
-
-    return ret;
 }
 
 /*-----------------------------------------------------------------------------*
  *  Application entry point
  *-----------------------------------------------------------------------------*/
-static int rpmsg_demo_manager(void)
+static int FRpmsgDemoManager(void *platform)
 {
     int ret = 0;
-    rpdev = platform_create_rpmsg_vdev(platform, 0, VIRTIO_DEV_MASTER, NULL, rpmsg_name_service_bind_cb);
+    rpdev = platform_create_rpmsg_vdev(platform, 0, VIRTIO_DEV_DRIVER, NULL, rpmsg_name_service_bind_cb);
     if (!rpdev)
     {
         DEMO_MANG_MASTER_DEBUG_E("Failed to create rpmsg virtio device.\r\n");
-        ret = -1;
-        platform_cleanup(platform);
+        ret = platform_cleanup(platform);
         return ret;
     }
     else
     {
-        ret = app(rpdev, platform);
-        ret = demo_app(rpdev, platform);
+        ret = FManageEptCreat(rpdev, platform);
     }
-    
     return ret;
 }
 
-static int get_shell_para(int argc,char *argv[])
-{
-    int ret;
 
-    if (argc < 3)
-    {
-        FOpenampCmdUsage();
-        return -1;
-    }
 
-    if (!strcmp(argv[1], "auto"))
-    {
-        demo_flag = (int)simple_strtoul(argv[2], NULL, 16);
-        if (demo_flag >= RPMSG_DEMO_MAX || demo_flag == 0)
-        {
-            DEMO_MANG_MASTER_DEBUG_I("Input demo_flag error.error flag:0x%x",demo_flag);
-            return -1;
-        }
-        DEMO_MANG_MASTER_DEBUG_I("Set demo_flag:0x%x.",demo_flag);
-    }
-    else if (!strcmp(argv[1], "openampclose"))
-    {
-        return openampclose();
-    }
-    else
-    {
-        FOpenampCmdUsage();
-        return -1;
-    }
-
-    while (!is_rpmsg_ept_ready(&lept))
-    {
-        DEMO_MANG_MASTER_DEBUG_I("start to wait platform_poll. \r\n");
-        platform_poll(platform);
-    }
-
-    ret = rpmsg_send(&lept, &demo_flag, sizeof(u32));
-    if (ret < 0)
-    {
-        DEMO_MANG_MASTER_DEBUG_E("Failed to send data...\r\n");
-    }
-
-    cmd_ok = 0;
-    DEMO_MANG_MASTER_DEBUG_I("start to wait platform_poll. \r\n");
-    do
-    {
-        platform_poll(platform);
-    }
-    while ( cmd_ok == 0 );
-    
-    ret = demo_app(rpdev, platform);
-    return ret;
-}
-
-static int openampclose(void)
+static int FOpenampClose(void *platform)
 {
     int ret = 0;
     struct remoteproc *rproc = platform;
@@ -360,7 +313,9 @@ static int openampclose(void)
         return -1;
     if (rpdev == NULL)
         return -1;
-
+    
+    rpmsg_destroy_ept(&lept);
+    
     platform_release_rpmsg_vdev(rpdev, platform);
 
     ret = remoteproc_shutdown(rproc);
@@ -378,58 +333,70 @@ static int openampclose(void)
     return ret;
 }
 
-static int openamptest(int argc,char *argv[])
+int FOpenampExample(void)
 {
     int ret = 0;
-    demo_flag = 0;
-    if (argc < 3)
+    
+    demo_flag = RPMSG_PING_DEMO;
+
+    if (elf_boot_flag == 0)
+    {
+        /* Initialize platform */
+        ret = platform_init(1, 0, &platform);
+        if (ret)
+        {
+            DEMO_MANG_MASTER_DEBUG_E("Failed to initialize platform.\r\n");
+            platform_cleanup(platform);
+            return -1;
+        }
+
+        ret = FLoadelfRemoteproc(&mem_image_store_ops,platform);
+        if (ret)
+        {
+            DEMO_MANG_MASTER_DEBUG_E("Failed to FLoadelfRemoteproc.\r\n");
+            platform_cleanup(platform);
+            return -1;
+        }
+    
+        ret = FRpmsgDemoManager(platform);
+        if (ret)
+        {
+            return FOpenampClose(platform);
+        }
+        elf_boot_flag = 1;
+    }
+    if (elf_boot_flag == 1)
+    {
+        while (demo_flag < RPMSG_DEMO_MAX)
+        {
+            ret = FRunningApp(rpdev, platform);
+            if (ret)
+            {
+                return FOpenampClose(platform);
+            }
+        }
+    }
+    return ret;
+}
+
+static int FOpenampTest(int argc,char *argv[])
+{
+    int ret = 0;
+    if (argc != 2)
     {
         FOpenampCmdUsage();
         return -1;
     }
-    if (elf_boot_flag == 0)
+    if (!strcmp(argv[1], "auto"))
     {
-        elf_boot_flag = 1;
-        if (!strcmp(argv[1], "auto"))
-        {
-            demo_flag = (int)simple_strtoul(argv[2], NULL, 16);
-            if (demo_flag >= RPMSG_DEMO_MAX || demo_flag == 0)
-            {
-                DEMO_MANG_MASTER_DEBUG_I("Input demo_flag error.error flag:0x%x",demo_flag);
-                return -1;
-            }
-            DEMO_MANG_MASTER_DEBUG_I("Set demo_flag:0x%x.",demo_flag);
-            
-            /* Initialize platform */
-            ret = platform_init(1, 0, &platform);
-            if (ret)
-            {
-                DEMO_MANG_MASTER_DEBUG_E("Failed to initialize platform.\r\n");
-                platform_cleanup(platform);
-                return -1;
-            }
-
-            ret = loadelf_start_remoteproc(&mem_image_store_ops);
-            if (ret)
-            {
-                DEMO_MANG_MASTER_DEBUG_E("Failed to loadelf_start_remoteproc.\r\n");
-                platform_cleanup(platform);
-                return -1;
-            }
-            return rpmsg_demo_manager();
-        }
-        else
-        {
-            FOpenampCmdUsage();
-            return -1;
-        }
+        ret = FOpenampExample();
     }
     else
     {
-        get_shell_para(argc, argv);
+        FOpenampCmdUsage();
+        return -1;
     }
-
     return ret;
 }
 
-SHELL_EXPORT_CMD(SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN), openamp, openamptest, openamptest);
+SHELL_EXPORT_CMD(SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN), openamp, FOpenampTest, openamptest);

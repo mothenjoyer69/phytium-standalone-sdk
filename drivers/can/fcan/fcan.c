@@ -31,10 +31,9 @@
 #include "fcan.h"
 #include "fcan_hw.h"
 #include "fassert.h"
-#include "fdebug.h"
 #include "fswap.h"
 #include "fparameters.h"
-#include "fsleep.h"
+#include "fdrivers_port.h"
 
 
 #define FT_CAN_DEBUG_TAG "FT_CAN"
@@ -871,7 +870,7 @@ FError FCanBaudrateSet(FCanCtrl *instance_p, FCanBaudrateConfig *baudrate_p)
     u32 sample_point = baudrate_p->sample_point;
     if (baudrate_p->auto_calc == TRUE)
     {
-#if defined(CONFIG_TARGET_FT2004) || defined(CONFIG_TARGET_D2000)
+#if defined(SOC_TARGET_FT2004) || defined(SOC_TARGET_D2000)
         if ((segment == FCAN_ARB_SEGMENT) && ((baudrate > FCAN_BAUDRATE_1000K) || (baudrate < FCAN_BAUDRATE_50K)))
         {
             FCAN_ERROR("FCanBaudrateSet FCAN_ARB_SEGMENT baudrate = %d invalid", baudrate);
@@ -882,7 +881,7 @@ FError FCanBaudrateSet(FCanCtrl *instance_p, FCanBaudrateConfig *baudrate_p)
             FCAN_ERROR("FCanBaudrateSet FCAN_DATA_SEGMENT baudrate = %d invalid", baudrate);
             return FCAN_INVAL_PARAM;
         }
-#elif defined(CONFIG_TARGET_E2000) || defined(TARDIGRADE)
+#elif defined(SOC_TARGET_E2000) || defined(TARDIGRADE) || defined(SOC_TARGET_PHYTIUMPI)
         if ((segment == FCAN_ARB_SEGMENT) && ((baudrate > FCAN_BAUDRATE_1000K) || (baudrate < FCAN_BAUDRATE_10K)))
         {
             FCAN_ERROR("FCanBaudrateSet FCAN_ARB_SEGMENT baudrate = %d invalid", baudrate);

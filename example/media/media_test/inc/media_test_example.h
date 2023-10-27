@@ -43,25 +43,12 @@ typedef struct
     u8 reserve;
 } GraphicsTest;
 
-typedef struct
-{
-    u32 channel;
-    u32 width;
-    u32 height;
-    u32 multi_mode;
-    u32 color_depth;
-    u32 refresh_rate;
-} InputParm;
-
 /************************** Function Prototypes ******************************/
 /*detect the hpd status*/
 void FMediaHpdDetect(void);
 
 /*init the media control*/
 FError FMediaCtrlProbe(void);
-
-/* init the media*/
-FError FMediaInit(u32 channel, u32 width, u32 height, u32 multi_mode,u32 color_depth,u32 refresh_rate);
 
 /*init the irq*/
 void FMediaInterruptInit(void);

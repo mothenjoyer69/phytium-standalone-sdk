@@ -28,7 +28,7 @@
 #include "fxmac_hw.h"
 #include "stdio.h"
 
-#include "fdebug.h"
+#include "fdrivers_port.h"
 
 
 #define FXMAC_DEBUG_TAG "FXMAC"
@@ -267,7 +267,7 @@ void FXmacSelectClk(FXmac *instance_p)
         FXMAC_PRINT_I("FXMAC_PHY_INTERFACE_MODE_SGMII init");
         if ((speed == FXMAC_SPEED_100) || (speed == FXMAC_SPEED_10))
         {
-            FXMAC_PRINT_I("speed IS %d \r\n",speed);
+            FXMAC_PRINT_I("speed is %d \r\n",speed);
             FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_DIV_SEL1_LN, 0x1);
             FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_SRC_SEL_LN, 0x1);
         }

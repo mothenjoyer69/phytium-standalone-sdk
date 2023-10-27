@@ -30,7 +30,7 @@
 #include "fparameters.h"
 #include "ftypes.h"
 #include "fio.h"
-#include "sdkconfig.h"
+
 
 #ifdef __cplusplus
 extern "C"
@@ -174,7 +174,7 @@ extern "C"
 #define FTCAN_INTR_EN (FTCAN_INTR_TEIE_MASK | FTCAN_INTR_REIE_MASK | FTCAN_INTR_RFIE_MASK)
 
 /* Can timming */
-#if defined(CONFIG_TARGET_FT2004) || defined(CONFIG_TARGET_D2000)
+#if defined(SOC_TARGET_FT2004) || defined(SOC_TARGET_D2000)
 
     #define FCAN_ARB_TSEG1_MIN  1
     #define FCAN_ARB_TSEG1_MAX  16
@@ -194,7 +194,7 @@ extern "C"
     #define FCAN_DATA_BRP_MAX   512
     #define FCAN_DATA_BRP_INC   1
 
-#elif defined(CONFIG_TARGET_E2000) || defined(TARDIGRADE) || defined(CONFIG_TARGET_PHYTIUMPI)
+#elif defined(SOC_TARGET_E2000) || defined(TARDIGRADE) || defined(SOC_TARGET_PHYTIUMPI)
 
     #define FCAN_ARB_TSEG1_MIN  1
     #define FCAN_ARB_TSEG1_MAX  16

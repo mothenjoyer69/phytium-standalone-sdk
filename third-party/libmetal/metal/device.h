@@ -17,6 +17,7 @@
 #include <metal/list.h>
 #include <metal/dma.h>
 #include <metal/sys.h>
+#include <metal/system/generic/ft_platform/sys.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -153,7 +154,7 @@ metal_device_io_region(struct metal_device *device, unsigned int index)
 
 /** @} */
 
-#if 1
+#ifdef METAL_INTERNAL
 extern int metal_generic_dev_sys_open(struct metal_device *dev);
 extern int metal_generic_dev_open(struct metal_bus *bus, const char *dev_name,
 				  struct metal_device **device);

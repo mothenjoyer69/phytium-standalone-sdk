@@ -28,10 +28,9 @@
 #include "fkernel.h"
 #include <stdio.h>
 #include <string.h>
-#include "fdebug.h"
+#include "fdrivers_port.h"
 
 
-#define CONFIG_SYS_PCI_CACHE_LINE_SIZE  8
 #define upper_32_bits(n) ((u32)(((n) >> 16) >> 16))
 
 

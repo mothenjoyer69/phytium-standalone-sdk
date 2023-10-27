@@ -100,6 +100,8 @@
 完成基础配置后，可以使用以下命令对代码进行编译和调试：
 - 使用 `make + 'table'`按键可以查看支持哪些目标。
 
+- 参考[c库的编译方法](../libc/usage.md), 编译newlib c库文件
+
 - 使用 `make backup_kconfig`备份已经完成的配置项。
 
 - 使用 `make list_kconfig`查看当前工程支持哪些已经备份好的配置项，kconfig配置项的命名方式为 `soc名称_执行状态_板子命名_项目命名`。

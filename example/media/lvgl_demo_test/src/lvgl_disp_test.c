@@ -13,7 +13,7 @@
  *
  * FilePath: lvgl_disp_test.c
  * Created Date: 2023-06-07 09:19:18
- * Last Modified: 2023-08-11 14:27:01
+ * Last Modified: 2023-10-25 10:08:43
  * Description:  This file is for test the lvgl demo
  *
  * Modify History:
@@ -36,10 +36,14 @@
 #include "fdp_hw.h"
 #include "fdc_hw.h"
 #include "fdc_common_hw.h"
-#include "fdcdp_multi_display.h"
 #include "lv_port_disp.h"
 
 #include "lvgl_disp_test.h"
+
+
+/************************** static definition ******************************/
+static FDcDp dcdp_config;
+static u8 *static_frame_buffer_address = 0xa0000000 ;
 
 static void FMediaHpdBreakCallback(void *args, u32 index);
 static void FMediaHpdConnectCallback(void *args, u32 index);
@@ -47,10 +51,6 @@ static void FMediaAuxTimeoutCallback(void *args, u32 index);
 static void FMediaAuxErrorCallback(void *args, u32 index);
 static void FMediaIrqSet(FDcDp *instance_p);
 
-
-static FDcDp dcdp_config;
-static InputParm input_config;
-static disp_parm *disp_config;
 /************************** Function Prototypes ******************************/
 /**
  * @name: lv_hpd_detect
@@ -68,14 +68,11 @@ void lv_hpd_detect(void)
     {
         if (instance_p->connect_flg[index] == 1)
         {
-                mode_id = FDcResToModeNum(input_config.width, input_config.height);
-                ret = FDcDpInitial(instance_p, index, input_config.width, input_config.height, input_config.color_depth, input_config.multi_mode);
-                FMediaDispFramebuffer(disp_config);
-                if (ret != FMEDIA_DP_SUCCESS)
-                {
-                    printf("Initial failed\r\n");
-                }
-            
+            ret = FDcDpHotPlugConnect(instance_p, index);
+            if (ret != FMEDIA_DP_SUCCESS)
+            {
+                printf("Hotplug failed\r\n");
+            }
             instance_p->connect_flg[index] = 0;
         }
     }
@@ -165,14 +162,13 @@ static void FMediaAuxRecievedCallback(void *args, u32 index)
  */
 FError FMediaCtrlProbe(void)
 {
-    u32 mode_id;
     FError ret;
+    u32 index;
     FDcDpCfgInitialize(&dcdp_config);
-    ret = FDcDpGetDefaultConfig(&dcdp_config);
-    if (ret != FMEDIA_DP_SUCCESS)
+    for (index = 0; index < FDCDP_INSTANCE_NUM; index ++)
     {
-        printf("Get default failed\r\n");
-        return FMEDIA_DEFAULT_PARAM_ERR;
+        dcdp_config.dc_instance_p[index].config = *FDcLookupConfig(index);
+        dcdp_config.dp_instance_p[index].config = *FDpLookupConfig(index);
     }
     return ret;
 }
@@ -293,47 +289,54 @@ void FMediaDebug(u32 id)
  * @param {u32} multi_mode is the multi_mode of sync
  * @return ret,FMEDIA_DP_SUCCESS means success
  */
-FError FMediaDispInit(u32 channel, u32 width, u32 height, u32 multi_mode, u32 color_depth, u32 refresh_rate)
+FError FMediaDispInit(void)
 {
-    u32 mode_id;
-    FError ret;
-    u32 index ;
+    FError ret = FMEDIA_DCDP_SUCCESS;
+    u32 index;
     u32 start_index;
     u32 end_index;
-
-    mode_id = FDcResToModeNum(width, height);
-
-    ret = FDcDpSetBasicParam(&dcdp_config, width, height, color_depth, refresh_rate);
-    if (ret != FMEDIA_DP_SUCCESS)
+    /*设置用户参数*/
+    u32 channel = 2;/* 0 or 1 or 2*/
+    if (channel == FDCDP_INSTANCE_NUM)
     {
-        printf("Set basic parameters failed\r\n");
-        return FMEDIA_DEFAULT_PARAM_ERR;
+        start_index = 0;
+        end_index = FDCDP_INSTANCE_NUM;
+    }
+    else
+    {
+        start_index = channel;
+        end_index = channel + 1;
+    }
+    for (index = start_index; index < end_index; index ++)
+    {
+
+        dcdp_config.user_config[index].color_depth = 32;
+        dcdp_config.user_config[index].width = 640;
+        dcdp_config.user_config[index].height = 480;
+        dcdp_config.user_config[index].refresh_rate = 60;
+        dcdp_config.user_config[index].multi_mode = 0;
+        dcdp_config.user_config[index].fb_phy = (uintptr)static_frame_buffer_address;
+        dcdp_config.user_config[index].fb_virtual = (uintptr)static_frame_buffer_address;
     }
 
-    ret = FDcDpInitial(&dcdp_config, channel, width, height, color_depth, multi_mode);
-    if (ret != FMEDIA_DP_SUCCESS)
+    ret = FMediaCtrlProbe();
+    if (ret != FMEDIA_DCDP_SUCCESS)
     {
-        printf("FDcDpInitial failed\r\n ");
-        return ret;
+        printf("FMediaCtrlProbe probe error!\n");
     }
-    FMediaInterruptInit();
-
-    /*save the parm for detect or other function*/
-    input_config.channel = channel;
-    input_config.width = width;
-    input_config.height = height;
-    input_config.multi_mode = multi_mode;
-    input_config.color_depth = color_depth;
-    input_config.refresh_rate = refresh_rate;
-
+    ret = FDcDpInitialize(&dcdp_config, channel);
+    if (ret != FMEDIA_DCDP_SUCCESS)
+    {
+        printf("FMediaCtrlProbe probe error!\n");
+    }
+     FMediaInterruptInit();
     return ret;
 }
 
 FError FMediaLvConfig(void)
 {
     FError ret = FMEDIA_DP_SUCCESS;
-    disp_config = FDcDpMultiDisplayFrameBufferSet(input_config.channel, input_config.width, input_config.height, input_config.color_depth, input_config.multi_mode);
-    FMediaLvgldispInit(disp_config);
+    FMediaLvgldispInit(&dcdp_config);
 
     return ret;
 }

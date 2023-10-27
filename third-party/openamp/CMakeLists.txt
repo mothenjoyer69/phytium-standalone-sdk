@@ -36,4 +36,6 @@ if (WITH_APPS)
   add_subdirectory (apps)
 endif (WITH_APPS)
 
-# vim: expandtab:ts=2:sw=2:smartindent
+if (WITH_DOC)
+  add_subdirectory (doc)
+endif (WITH_DOC)

@@ -29,6 +29,7 @@
 #include "rsc_table.h"
 #include "stdio.h"
 #include "sdkconfig.h"
+#include "rpmsg_virtio.h"
 
 /***************** Macros (Inline Functions) Definitions *********************/
 
@@ -42,9 +43,7 @@
 #define VIRTIO_ID_RPMSG_             7
 
 /* notifyid is a unique rproc-wide notify index for this vdev */
-#define VDEV_NOTIFYID				0
-/* Remote supports Name Service announcement */
-#define VIRTIO_RPMSG_F_NS           0
+#define VDEV_NOTIFYID				31
 
 #define NUM_VRINGS                  0x02
 #define VRING_ALIGN                 0x1000

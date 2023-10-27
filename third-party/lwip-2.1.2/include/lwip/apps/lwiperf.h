@@ -91,6 +91,7 @@ void* lwiperf_start_tcp_client_default(const ip_addr_t* remote_addr,
                                lwiperf_report_fn report_fn, void* report_arg);
 
 void  lwiperf_abort(void* lwiperf_session);
+void  lwiperf_reset(void);
 
 
 #ifdef __cplusplus

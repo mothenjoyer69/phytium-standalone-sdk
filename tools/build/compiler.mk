@@ -8,6 +8,8 @@ include $(SDK_DIR)/tools/build/baremetal_include.mk
 # compiler 
 include $(SDK_DIR)/arch/$(subst ",,$(CONFIG_ARCH_NAME)/$(CONFIG_ARCH_EXECUTION_STATE))/arch_compiler.mk
 
+
+
 # Set the current directory to the current working directory, or the directory containing the Makefile
 CURRENT_DIR ?=  $(shell pwd)/
 # Set the build subdirectory path to the current directory
@@ -102,11 +104,11 @@ ifeq ($(CONFIG_ENABLE_CXX),y)
 $(foreach cxxfile, $(ABSOLUTE_CXXFILES), $(eval $(call COMPILE_CXX, $(cxxfile))))
 endif
 
-$(LIBS): $(OBJS)
+$(LIBS): $(OBJS) $(USR_EXTRA_OBJS)
 ifndef IDE_EXPORT
 	$(Q) echo  "  AR     $(subst $(ABSOLUTE_SDK_DIR)/,,$@) "
 	$(Q) rm -f $@
-	$(Q) $(AR)  $@ $^
+	$(Q) $(AR)  $@ $(OBJS) $(foreach extra_objs, $(USR_EXTRA_OBJS), $(BUILD_PATH)/$(notdir $(shell dirname $(extra_objs)))/$(notdir $(patsubst %.o,%.o,$(abspath ${extra_objs}))) )
 else
 	@echo $(BUILD_INC_PATH_DIR) >> $(PROJECT_DIR)/$(DRY_RUN_INC_OUT_NAME)
 	@echo [$@] >> $(PROJECT_DIR)/$(DRY_RUN_INC_OUT_NAME)

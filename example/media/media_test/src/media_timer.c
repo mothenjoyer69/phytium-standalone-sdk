@@ -77,8 +77,6 @@ void MediaTimerLoopInit(void)
     GenericTimerStart(GENERIC_TIMER_ID0);
 }
 
-
-
 void MediaTimerLoop(void)
 {
     static u32 _5ms_appear = 0;

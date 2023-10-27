@@ -33,6 +33,7 @@
 #include "fparameters.h"
 #include "fkernel.h"
 #include "fcan_hw.h"
+#include "sdkconfig.h"
 
 #ifdef __cplusplus
 extern "C"

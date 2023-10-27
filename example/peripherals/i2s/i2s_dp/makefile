@@ -2,7 +2,7 @@
 
 # 指定工程项目根目录为当前
 PROJECT_DIR = $(CURDIR)
-SDK_DIR = $(CURDIR)/../../../..
+SDK_DIR ?= $(CURDIR)/../../../..
 
 
 USER_CSRC := main.c

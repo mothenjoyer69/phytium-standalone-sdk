@@ -27,10 +27,19 @@
 #include "ftypes.h"
 #include "shell_port.h"
 
+extern int FLibmetalExample(void);
 
 int main(void)
 {
-    LSUserShellLoop();
+#ifdef CONFIG_USE_LETTER_SHELL
+    /* if shell command is enabled, register example entry as shell command */
+    printf("start letter shell test...\r\n");
+    LSUserShellLoop();  
+#else
+    /*run the atomic example*/
+    FLibmetalExample();
+#endif
+    return 0;
 }
 
 

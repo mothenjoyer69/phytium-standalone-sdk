@@ -258,11 +258,15 @@ lwiperf_tcp_close(lwiperf_state_tcp_t *conn, enum lwiperf_report_type report_typ
     tcp_sent(conn->conn_pcb, NULL);
     tcp_recv(conn->conn_pcb, NULL);
     tcp_err(conn->conn_pcb, NULL);
-    err = tcp_close(conn->conn_pcb);
-    if (err != ERR_OK) {
+    if(conn->conn_pcb->state!=SYN_SENT)
+    {
+      err = tcp_close(conn->conn_pcb);
+       if (err != ERR_OK) {
       /* don't want to wait for free memory here... */
       tcp_abort(conn->conn_pcb);
+      }
     }
+
   } else {
     /* no conn pcb, this is the listener pcb */
     err = tcp_close(conn->server_pcb);
@@ -837,5 +841,30 @@ lwiperf_abort(void *lwiperf_session)
     }
   }
 }
+
+void lwiperf_reset(void)
+{
+  lwiperf_state_base_t *i, *dealloc, *last = NULL;
+  for (i = lwiperf_all_connections; i != NULL;i=i->next ) 
+  {
+    lwiperf_state_tcp_t * tmp = (lwiperf_state_tcp_t*) i;
+    if(tmp->base.server)
+    {
+      tcp_close(tmp->server_pcb);
+    }
+    else
+    {
+      tcp_arg(tmp->conn_pcb, NULL);
+      tcp_poll(tmp->conn_pcb, NULL, 0);
+      tcp_sent(tmp->conn_pcb, NULL);
+      tcp_recv(tmp->conn_pcb, NULL);
+      tcp_err(tmp->conn_pcb, NULL);
+      tcp_close(tmp->conn_pcb);
+    }
+  lwiperf_list_remove(i);
+  LWIPERF_FREE(lwiperf_state_tcp_t, i); /* @todo: type? */
+  }
+}
+
 
 #endif /* LWIP_TCP && LWIP_CALLBACK_API */

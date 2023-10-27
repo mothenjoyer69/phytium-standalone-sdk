@@ -13,14 +13,16 @@
 #include "rpmsg_internal.h"
 
 /**
- * rpmsg_get_address
+ * @internal
+ *
+ * @brief rpmsg_get_address
  *
  * This function provides unique 32 bit address.
  *
- * @param bitmap - bit map for addresses
- * @param size   - size of bitmap
+ * @param bitmap	Bit map for addresses
+ * @param size		Size of bitmap
  *
- * return - a unique address
+ * @return A unique address
  */
 static uint32_t rpmsg_get_address(unsigned long *bitmap, int size)
 {
@@ -37,13 +39,13 @@ static uint32_t rpmsg_get_address(unsigned long *bitmap, int size)
 }
 
 /**
- * rpmsg_release_address
+ * @internal
  *
- * Frees the given address.
+ * @brief Frees the given address.
  *
- * @param bitmap - bit map for addresses
- * @param size   - size of bitmap
- * @param addr   - address to free
+ * @param bitmap	Bit map for addresses
+ * @param size		Size of bitmap
+ * @param addr		Address to free
  */
 static void rpmsg_release_address(unsigned long *bitmap, int size,
 				  int addr)
@@ -54,15 +56,15 @@ static void rpmsg_release_address(unsigned long *bitmap, int size,
 }
 
 /**
- * rpmsg_is_address_set
+ * @internal
  *
- * Checks whether address is used or free.
+ * @brief Checks whether address is used or free.
  *
- * @param bitmap - bit map for addresses
- * @param size   - size of bitmap
- * @param addr   - address to free
+ * @param bitmap	Bit map for addresses
+ * @param size		Size of bitmap
+ * @param addr		Address to free
  *
- * return - TRUE/FALSE
+ * @return TRUE/FALSE
  */
 static int rpmsg_is_address_set(unsigned long *bitmap, int size, int addr)
 {
@@ -74,15 +76,15 @@ static int rpmsg_is_address_set(unsigned long *bitmap, int size, int addr)
 }
 
 /**
- * rpmsg_set_address
+ * @internal
  *
- * Marks the address as consumed.
+ * @brief Marks the address as consumed.
  *
- * @param bitmap - bit map for addresses
- * @param size   - size of bitmap
- * @param addr   - address to free
+ * @param bitmap	Bit map for addresses
+ * @param size		Size of bitmap
+ * @param addr		Address to free
  *
- * return - none
+ * @return 0 on success, otherwise error code
  */
 static int rpmsg_set_address(unsigned long *bitmap, int size, int addr)
 {
@@ -95,27 +97,13 @@ static int rpmsg_set_address(unsigned long *bitmap, int size, int addr)
 	}
 }
 
-/**
- * This function sends rpmsg "message" to remote device.
- *
- * @param ept     - pointer to end point
- * @param src     - source address of channel
- * @param dst     - destination address of channel
- * @param data    - data to transmit
- * @param len     - size of data
- * @param wait    - boolean, wait or not for buffer to become
- *                  available
- *
- * @return - size of data sent or negative value for failure.
- *
- */
 int rpmsg_send_offchannel_raw(struct rpmsg_endpoint *ept, uint32_t src,
 			      uint32_t dst, const void *data, int len,
 			      int wait)
 {
 	struct rpmsg_device *rdev;
 
-	if (!ept || !ept->rdev || !data || dst == RPMSG_ADDR_ANY)
+	if (!ept || !ept->rdev || !data || dst == RPMSG_ADDR_ANY || len < 0)
 		return RPMSG_ERR_PARAM;
 
 	rdev = ept->rdev;
@@ -170,6 +158,21 @@ void rpmsg_release_rx_buffer(struct rpmsg_endpoint *ept, void *rxbuf)
 		rdev->ops.release_rx_buffer(rdev, rxbuf);
 }
 
+int rpmsg_release_tx_buffer(struct rpmsg_endpoint *ept, void *buf)
+{
+	struct rpmsg_device *rdev;
+
+	if (!ept || !ept->rdev || !buf)
+		return RPMSG_ERR_PARAM;
+
+	rdev = ept->rdev;
+
+	if (rdev->ops.release_tx_buffer)
+		return rdev->ops.release_tx_buffer(rdev, buf);
+
+	return RPMSG_ERR_PERM;
+}
+
 void *rpmsg_get_tx_payload_buffer(struct rpmsg_endpoint *ept,
 				  uint32_t *len, int wait)
 {
@@ -191,7 +194,7 @@ int rpmsg_send_offchannel_nocopy(struct rpmsg_endpoint *ept, uint32_t src,
 {
 	struct rpmsg_device *rdev;
 
-	if (!ept || !ept->rdev || !data || dst == RPMSG_ADDR_ANY)
+	if (!ept || !ept->rdev || !data || dst == RPMSG_ADDR_ANY || len < 0)
 		return RPMSG_ERR_PARAM;
 
 	rdev = ept->rdev;
@@ -216,9 +219,6 @@ struct rpmsg_endpoint *rpmsg_get_endpoint(struct rpmsg_device *rdev,
 		ept = metal_container_of(node, struct rpmsg_endpoint, node);
 		/* try to get by local address only */
 		if (addr != RPMSG_ADDR_ANY && ept->addr == addr)
-			return ept;
-		/* try to find match on local end remote address */
-		if (addr == ept->addr && dest_addr == ept->dest_addr)
 			return ept;
 		/* else use name service and destination address */
 		if (name)
@@ -250,8 +250,17 @@ static void rpmsg_unregister_endpoint(struct rpmsg_endpoint *ept)
 }
 
 void rpmsg_register_endpoint(struct rpmsg_device *rdev,
-			     struct rpmsg_endpoint *ept)
+			     struct rpmsg_endpoint *ept,
+			     const char *name,
+			     uint32_t src, uint32_t dest,
+			     rpmsg_ept_cb cb,
+			     rpmsg_ns_unbind_cb ns_unbind_cb)
 {
+	strncpy(ept->name, name ? name : "", sizeof(ept->name));
+	ept->addr = src;
+	ept->dest_addr = dest;
+	ept->cb = cb;
+	ept->ns_unbind_cb = ns_unbind_cb;
 	ept->rdev = rdev;
 	metal_list_add_tail(&rdev->endpoints, &ept->node);
 }
@@ -263,7 +272,7 @@ int rpmsg_create_ept(struct rpmsg_endpoint *ept, struct rpmsg_device *rdev,
 	int status = RPMSG_SUCCESS;
 	uint32_t addr = src;
 
-	if (!ept)
+	if (!ept || !rdev || !cb)
 		return RPMSG_ERR_PARAM;
 
 	metal_mutex_acquire(&rdev->lock);
@@ -293,12 +302,12 @@ int rpmsg_create_ept(struct rpmsg_endpoint *ept, struct rpmsg_device *rdev,
 		 */
 	}
 
-	rpmsg_initialize_ept(ept, name, addr, dest, cb, unbind_cb);
-	rpmsg_register_endpoint(rdev, ept);
+	rpmsg_register_endpoint(rdev, ept, name, addr, dest, cb, unbind_cb);
 	metal_mutex_release(&rdev->lock);
-	
+
 	/* Send NS announcement to remote processor */
-	if (ept->name[0] && rdev->support_ns && ept->dest_addr == RPMSG_ADDR_ANY)
+	if (ept->name[0] && rdev->support_ns &&
+	    ept->dest_addr == RPMSG_ADDR_ANY)
 		status = rpmsg_send_ns_message(ept, RPMSG_NS_CREATE);
 
 	if (status)
@@ -310,24 +319,14 @@ ret_status:
 	return status;
 }
 
-/**
- * rpmsg_destroy_ept
- *
- * This function deletes rpmsg endpoint and performs cleanup.
- *
- * @param ept - pointer to endpoint to destroy
- *
- */
 void rpmsg_destroy_ept(struct rpmsg_endpoint *ept)
 {
 	struct rpmsg_device *rdev;
 
-	if (!ept)
+	if (!ept || !ept->rdev)
 		return;
 
 	rdev = ept->rdev;
-	if (!rdev)
-		return;
 
 	if (ept->name[0] && rdev->support_ns &&
 	    ept->addr >= RPMSG_RESERVED_ADDRESSES)

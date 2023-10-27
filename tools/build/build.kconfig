@@ -213,10 +213,15 @@ menu "Lib"
 		help
 			when using the compilation chain, "libc.a" or "libc.so" can be selected based on actual needs. 
 
-	config USB_USER_DEFINED
+	config USE_NEWLIB
+		bool "Using newlib library"
+		help
+			The user uses newlib libc in sdk as a library file for the project by adding related variables.
+
+	config USE_USER_DEFINED
 		bool "User defined"
 		help
-			The user uses an external libc as a library file for the project by adding related variables
+			The user uses an external libc as a library file for the project by adding related variables.
 	endchoice
 endmenu # lib
 

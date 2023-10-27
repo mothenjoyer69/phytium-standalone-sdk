@@ -97,16 +97,7 @@ rm_line('### PHYTIUM STANDALONE SDK SETTING END', sdk_profile_path)
 
 print("[2]: Reset environment")
 
-## STEP 3: write environment variables
-os.environ['STANDALONE_SDK_ROOT'] = standalone_sdk_path
-os.environ['STANDALONE_SDK_VERSION'] = sdk_version
-
-ap_line('### PHYTIUM STANDALONE SDK SETTING START', sdk_profile_path)
-ap_line('export STANDALONE_SDK_ROOT={}'.format(standalone_sdk_path), sdk_profile_path)
-ap_line('export STANDALONE_SDK_VERSION={}'.format(sdk_version), sdk_profile_path)
-ap_line('### PHYTIUM STANDALONE SDK SETTING END', sdk_profile_path)
-
-## STEP 5: display success message and enable environment
-print("[5]: Success!!! Standalone SDK {} is Install at {}".format(sdk_version, standalone_sdk_path))
-print("[5]: SDK Environment Variables is in {}".format(sdk_profile_path))
-print("[5]: Input 'source {}' or Reboot System to Active SDK".format(sdk_profile_path))
+## STEP 3: display success message and enable environment
+print("[3]: Success!!! Standalone SDK {} is Install at {}".format(sdk_version, standalone_sdk_path))
+print("[3]: SDK Environment Variables is in {}".format(sdk_profile_path))
+print("[3]: Input 'source {}' or Reboot System to Active SDK".format(sdk_profile_path))

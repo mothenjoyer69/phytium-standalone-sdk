@@ -21,15 +21,16 @@
  * ----- ------     --------    --------------------------------------
  * 1.1   zhugengyu  2022/6/6     modify according to tech manual.
  * 2.0   zhugengyu  2023/9/16    rename as sdif, support SD 3.0 and rework clock timing
+ * 2.1   zhugengyu  2023/10/23   add sdio interrupt handler 
  */
 /***************************** Include Files *********************************/
 
 #include "fio.h"
-#include "fdebug.h"
+#include "fdrivers_port.h"
 #include "fassert.h"
 #include "ftypes.h"
 
-#include "fcache.h"
+
 
 #include "fsdif_hw.h"
 #include "fsdif.h"
@@ -130,6 +131,11 @@ FError FSdifTransferCmd(FSdif *const instance_p, FSdifCmdData *const cmd_data_p)
     if ((instance_p->curr_timing == NULL) || (instance_p->curr_timing->use_hold))
     {
         raw_cmd |= FSDIF_CMD_USE_HOLD_REG;
+    }
+
+    if (FSDIF_CMD_FLAG_ABORT & cmd_flag)
+    {
+        raw_cmd |= FSDIF_CMD_STOP_ABORT;
     }
 
     /* 命令需要进行卡初始化，如CMD-0 */

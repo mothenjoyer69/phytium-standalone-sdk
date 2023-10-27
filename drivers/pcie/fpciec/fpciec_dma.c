@@ -25,7 +25,7 @@
 #include "fpciec.h"
 #include "fpciec_hw.h"
 #include "fassert.h"
-#include "fdebug.h"
+#include "fdrivers_port.h"
 
 
 #define FPCIE_DMA_DEBUG_TAG "FPCIE_DMA"

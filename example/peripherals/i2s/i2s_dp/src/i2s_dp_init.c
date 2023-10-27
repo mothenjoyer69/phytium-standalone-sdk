@@ -13,7 +13,7 @@
  *
  * FilePath: i2s_dp_init.c
  * Created Date: 2023-10-07 16:48:37
- * Last Modified: 2023-10-08 16:42:41
+ * Last Modified: 2023-10-25 10:09:02
  * Description:  This file is for enable the dp for i2s
  *
  * Modify History:
@@ -43,39 +43,75 @@
 #include "fdp_hw.h"
 #include "fdc_hw.h"
 #include "fdc_common_hw.h"
-#include "fdcdp_multi_display.h"
 
 #include "i2s_dp_init.h"
 
 /***************** Macros (Inline Functions) Definitions *********************/
 static FDcDp dcdp_config;
+static u8 *static_frame_buffer_address = 0xa0000000 ;
 
 /***************** functions*************************************************/
-
+/**
+ * @name: FMediaCtrlProbe
+ * @msg:  init the media control
+ * @return ret,FMEDIA_DP_SUCCESS means success
+ */
+FError FMediaCtrlProbe(void)
+{
+    FError ret;
+    u32 index;
+    FDcDpCfgInitialize(&dcdp_config);
+    for (index = 0; index < FDCDP_INSTANCE_NUM; index ++)
+    {
+        dcdp_config.dc_instance_p[index].config = *FDcLookupConfig(index);
+        dcdp_config.dp_instance_p[index].config = *FDpLookupConfig(index);
+    }
+    return ret;
+}
 
 /**
  * @name: FMediaCtrlProbe
  * @msg:  init the media control
  * @return ret,FMEDIA_DP_SUCCESS means success
  */
-
 FError FMediaInit(void)
 {
     FError ret = FMEDIA_DCDP_SUCCESS;
-    u32 mode_id;
-    /*设置基本参数*/
-    u32 channel = 1;
-    u32 width = 640;
-    u32 height = 480;
-    u32 multi_mode = 0;
-    u32 color_depth = 32;
-    u32 refresh_rate = 60;
+    u32 index;
+    u32 start_index;
+    u32 end_index;
+    /*设置用户参数*/
+    u32 channel = 2;/* 0 or 1 or 2*/
+    if (channel == FDCDP_INSTANCE_NUM)
+    {
+        start_index = 0;
+        end_index = FDCDP_INSTANCE_NUM;
+    }
+    else
+    {
+        start_index = channel;
+        end_index = channel + 1;
+    }
+    for (index = start_index; index < end_index; index ++)
+    {
+        dcdp_config.user_config[index].color_depth = 32;
+        dcdp_config.user_config[index].width = 640;
+        dcdp_config.user_config[index].height = 480;
+        dcdp_config.user_config[index].refresh_rate = 60;
+        dcdp_config.user_config[index].multi_mode = 0;
+        dcdp_config.user_config[index].fb_phy = (uintptr)static_frame_buffer_address;
+        dcdp_config.user_config[index].fb_virtual = (uintptr)static_frame_buffer_address;
+    }
 
-    FDcDpCfgInitialize(&dcdp_config);
-    ret = FDcDpGetDefaultConfig(&dcdp_config);
-    mode_id = FDcResToModeNum(width, height);
-    ret = FDcDpSetBasicParam(&dcdp_config, width, height, color_depth, refresh_rate);
-    ret = FDcDpInitial(&dcdp_config, channel, width, height, color_depth, multi_mode);
-
+    ret = FMediaCtrlProbe();
+    if (ret != FMEDIA_DCDP_SUCCESS)
+    {
+        printf("FMediaCtrlProbe probe error!\n");
+    }
+    ret = FDcDpInitialize(&dcdp_config, channel);
+    if (ret != FMEDIA_DCDP_SUCCESS)
+    {
+        printf("FMediaCtrlProbe probe error!\n");
+    }
     return ret;
 }

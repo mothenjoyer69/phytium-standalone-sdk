@@ -20,7 +20,7 @@
  *  Ver   Who       Date       Changes
  * ----- ------  --------      --------------------------------------
  * 1.0   liusm    2023/7/28    init commit
- * 
+ * 1.1   zhugengyu 2023/10/23   add sd mux
  */
 
 #ifndef  FIO_MUX_H
@@ -42,6 +42,7 @@ void FIOPadSetPwmMux(u32 pwm_id, u32 pwm_channel);
 void FIOPadSetMioMux(u32 mio_id);
 void FIOPadSetTachoMux(u32 pwm_in_id);
 void FIOPadSetUartMux(u32 uart_id);
+void FIOPadSetSdMux(u32 sd_id);
 
 void FIOPadDeInit(void);
 #ifdef __cplusplus

@@ -13,7 +13,7 @@
  *
  * FilePath: lvgl_disp_test.h
  * Created Date: 2023-06-07 09:19:18
- * Last Modified: Fri Jun 16 2023
+ * Last Modified: Mon Oct 23 2023
  * Description:  This file is for providing the lvgl test config
  *
  * Modify History:
@@ -46,7 +46,7 @@ typedef struct
 void lv_hpd_detect(void);
 
 /*init the media*/
-FError FMediaDispInit(u32 channel, u32 width, u32 height, u32 multi_mode, u32 color_depth, u32 refresh_rate);
+FError FMediaDispInit(void);
 /*init the irq*/
 void FMediaInterruptInit(void);
 

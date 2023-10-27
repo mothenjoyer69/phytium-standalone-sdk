@@ -44,35 +44,29 @@
 /***************** Macros (Inline Functions) Definitions *********************/
 
 /************************** Function Prototypes ******************************/
-int FSpiffsInitialize(FSpiffs *const instance, FSpiffsPortType type, fsize_t flash_id)
+int FSpiffsInitialize(FSpiffs *const instance, fsize_t flash_id)
 {
-#ifdef CONFIG_SPIFFS_ON_FSPIM_SFUD
-    FASSERT(FSPIFFS_PORT_TO_FSPIM == type);
-    return FSpiffsSpimInitialize(instance, flash_id);
-#endif
-#ifdef CONFIG_SPIFFS_ON_FQSPI_SFUD
-    FASSERT(FSPIFFS_PORT_TO_FQSPI == type);
-    return FSpiffsQspiInitialize(instance, flash_id);
-#endif
+    if (FSPIFFS_PORT_TO_FSPIM == instance->type)
+        return FSpiffsSpimInitialize(instance, flash_id);
+
+    if (FSPIFFS_PORT_TO_FQSPI == instance->type)
+        return FSpiffsQspiInitialize(instance, flash_id);
 }
 
 void FSpiffsDeInitialize(FSpiffs *const instance)
 {
-#ifdef CONFIG_SPIFFS_ON_FSPIM_SFUD
-    FSpiffsSpimDeInitialize(instance);
-    return;
-#endif
-#ifdef CONFIG_SPIFFS_ON_FQSPI_SFUD
-    return FSpiffsQspiDeInitialize(instance);
-#endif
+    if (FSPIFFS_PORT_TO_FSPIM == instance->type)
+        return FSpiffsSpimDeInitialize(instance);
+
+    if (FSPIFFS_PORT_TO_FQSPI == instance->type)
+        return FSpiffsQspiDeInitialize(instance);
 }
 
-const spiffs_config *FSpiffsGetDefaultConfig(void)
+const spiffs_config *FSpiffsGetDefaultConfig(FSpiffsPortType type)
 {
-#ifdef CONFIG_SPIFFS_ON_FSPIM_SFUD
-    return FSpiffsSpimGetDefaultConfig();
-#endif
-#ifdef CONFIG_SPIFFS_ON_FQSPI_SFUD
-    return FSpiffsQspiGetDefaultConfig();
-#endif
+    if (FSPIFFS_PORT_TO_FSPIM == type)
+        return FSpiffsSpimGetDefaultConfig();
+
+    if (FSPIFFS_PORT_TO_FQSPI == type)
+        return FSpiffsQspiGetDefaultConfig();
 }

@@ -24,6 +24,7 @@
  * 1.2   zhugengyu  2022/7/15    adopt to e2000
  * 1.3   zhugengyu  2022/11/23   fix multi-block rw issues
  * 2.0   zhugengyu  2023/9/16    rename as sdif, support SD 3.0 and rework clock timing
+ * 2.1   zhugengyu  2023/10/23   add sdio interrupt handler
  */
 
 #ifndef  FSDIF_H
@@ -72,6 +73,7 @@ typedef enum
     FSDIF_EVT_CARD_DETECTED = 0, /* card detected event */
     FSDIF_EVT_CMD_DONE, /* cmd transfer finish event */
     FSDIF_EVT_DATA_DONE, /* cmd with data transfer finish event */
+    FSDIF_EVT_SDIO_IRQ, /* sdio card customized event */
     FSDIF_EVT_ERR_OCCURE, /* error occurred in transfer */
 
     FSDIF_NUM_OF_EVT

@@ -57,10 +57,12 @@ static void EthLinkPhyStatusChecker(void *param)
     {
         FGmacPhyCfgInitialize(instance_p);
         FGMAC_LWIP_PORT_GMAC_DEBUG_I("link is up");
+        instance_p->phy_link_status = FGMAC_LINKUP;
     }
     else
     {
         FGMAC_LWIP_PORT_GMAC_DEBUG_I("link is down");
+        instance_p->phy_link_status = FGMAC_LINKDOWN;
     }
     
     return;
@@ -586,9 +588,7 @@ enum lwip_port_link_status FGmacPhyStatus(struct LwipPort *gmac_netif_p)
 	}
 
 	/* read gmac phy link status */
-	phy_link_status = FGmacPhyLinkDetect(gmac_p, gmac_p->phy_addr);
-
-    if(phy_link_status)
+    if(gmac_p->phy_link_status)
     {
         return ETH_LINK_UP;
     }
@@ -610,6 +610,13 @@ void FGmacLwipPortStart(FGmacLwipPort *instance_p)
 void FGmacLwipPortStop(FGmacLwipPort *instance_p)
 {
     FASSERT(instance_p != NULL);
-    /* step 1 close mac controler  */
+    FGmac * gmac_p;
+
+    gmac_p= &instance_p->instance;
+    /* disable all gmac & dma intr   */
+    FGmacSetInterruptMask(gmac_p, FGMAC_CTRL_INTR, FGMAC_ISR_MASK_ALL_BITS);
+    FGmacSetInterruptMask(gmac_p, FGMAC_DMA_INTR, FGMAC_DMA_INTR_ENA_ALL_MASK);
+    /* stop gmac/dma tx and rx */
+    FGmacStop(gmac_p);
     FGmacStopTrans(&instance_p->instance);
 }

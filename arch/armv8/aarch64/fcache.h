@@ -39,10 +39,10 @@ void FCacheDCacheEnable(void);
 void FCacheDCacheDisable(void);
 void FCacheDCacheInvalidate(void);
 void FCacheDCacheInvalidateLine(intptr adr);
-void FCacheDCacheInvalidateRange(intptr adr, intptr len);
+void FCacheDCacheInvalidateRange(intptr adr, fsize_t len);
 void FCacheDCacheFlush(void);
 void FCacheDCacheFlushLine(intptr adr);
-void FCacheDCacheFlushRange(intptr adr, intptr len);
+void FCacheDCacheFlushRange(intptr adr, fsize_t len);
 
 void FCacheICacheEnable(void);
 void FCacheICacheDisable(void);

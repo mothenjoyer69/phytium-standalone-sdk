@@ -108,6 +108,7 @@ void *FGmacLwipPortRx(FGmacLwipPort *instance_p);
 FError FGmacLwipPortTx(FGmacLwipPort *instance_p,void *tx_buf);
 enum lwip_port_link_status FGmacPhyStatus(struct LwipPort *gmac_netif_p);
 void FGmacLwipPortStart(FGmacLwipPort *instance_p);
+void FGmacLwipPortStop(FGmacLwipPort *instance_p);
 
 #ifdef __cplusplus
 }

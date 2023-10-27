@@ -35,7 +35,7 @@ static u32 fsleep_general(u32 ticks, u32 div)
     u64 cur_time;
     GenericTimerStart(GENERIC_TIMER_ID0);
     cur_time = GenericTimerRead(GENERIC_TIMER_ID0);
-    end_time = cur_time + ((u64)ticks * GenericTimerFrequecy() / div);
+    end_time = cur_time + (u64)(ticks * GenericTimerFrequecy() / div);
 
     do
     {
