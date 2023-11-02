@@ -165,7 +165,7 @@ def main():
     # 通过传参获取工程名，以及是否链接
     islink = False
     example_path = os.path.relpath(currentPath, sdkpath + "/example")
-    proj_path = sdkpath + "/ide/" + example_path
+    proj_path = sdkpath + "/../example_ide/" + example_path
 
     for i in range(len(sys.argv)):
         if sys.argv[i] == "-l":
