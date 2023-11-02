@@ -207,7 +207,8 @@ FError FTachoFunctionInit(u8 id, boolean tacho_mode)
     {
         tachocfg.work_mode = FTIMER_WORK_MODE_CAPTURE;
     }
-
+    /*init iomux*/
+    FIOMuxInit();
     FIOPadSetTachoMux(TIMER_TACHO_ID);
     ret = FTachoCfgInit(&tachocfg);
     if (ret != FT_SUCCESS)
@@ -254,7 +255,7 @@ void FTachoDeinitTest(void)
     TachoDisableIntr(&tacho);
     FTimerStop(&tacho);
     FTachoDeInit(&tacho);
-    /*iopad deinit */
-    FIOPadDeInit();
+    /*init iomux */
+    FIOMuxDeInit();
     return;
 }

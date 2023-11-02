@@ -207,6 +207,7 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 | SATA PCIE                      | FT2000/4 <br>E2000 <br>D2000              |                                      | sata/sata_pcie       |
 | PWM                            | E2000 <br>PHYTIUMPI                       |                                      | pwm                  |
 | WDT                            | FT2000/4 <br>D2000 <br>E2000 <br>PHYTIUMPI|                                      | wdt                  |
+| FJTAG                          | E2000 |                                    | jtag_debugging                  |
 
 | Media              | Platform Supported  | Platform Developing   | Component              |
 | -------------------| --------------------| ----------------------| ---------------------- |

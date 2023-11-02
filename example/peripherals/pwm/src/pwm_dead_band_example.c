@@ -62,7 +62,8 @@ int FPwmDeadBandExample()
     u32 pwm_id = PWM_TEST_ID;
     FPwmVariableConfig pwm_cfg;
     FPwmDbVariableConfig db_cfg;
-    
+    /*init iomux*/
+    FIOMuxInit();   
     FIOPadSetPwmMux(pwm_id, 0);
     FIOPadSetPwmMux(pwm_id, 1);
     /*init pwm config*/
@@ -136,7 +137,7 @@ int FPwmDeadBandExample()
     /*deinit pwm*/
     FPwmDeInitialize(&pwm_ctrl);
     /*deinit iopad*/
-    FIOPadDeInit();
+    FIOMuxDeInit();
     /* print message on example run result */
     if (ret == FPWM_SUCCESS)
     {

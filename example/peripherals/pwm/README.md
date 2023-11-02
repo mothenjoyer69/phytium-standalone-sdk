@@ -2,7 +2,7 @@
 
 ## 1. 例程介绍
 
-> `<font size="1">`介绍例程的用途，使用场景，相关基本概念，描述用户可以使用例程完成哪些工作`</font><br />`
+><font size="1">介绍例程的用途，使用场景，相关基本概念，描述用户可以使用例程完成哪些工作</font><br />
 
 注:E2000共有8个PWM控制器(PWM0~PWM7)，每个PWM控制器对应两路pwm，默认选择PWM7进行测试，输出方式为比较模式。若使用逻辑分析仪，请在上位机下载相关驱动。
 
@@ -27,7 +27,7 @@ PWM双通道测试例程 (pwm_dual_channel_example.c)
 
 ## 2. 如何使用例程
 
-> `<font size="1">`描述开发平台准备，使用例程配置，构建和下载镜像的过程`</font><br />`
+><font size="1">描述开发平台准备，使用例程配置，构建和下载镜像的过程</font><br />
 
 本例程需要以下硬件，
 
@@ -38,7 +38,7 @@ PWM双通道测试例程 (pwm_dual_channel_example.c)
 
 ### 2.1 硬件配置方法
 
-> `<font size="1">`哪些硬件平台是支持的，需要哪些外设，例程与开发板哪些IO口相关等（建议附录开发板照片，展示哪些IO口被引出）`</font><br />`
+><font size="1">哪些硬件平台是支持的，需要哪些外设，例程与开发板哪些IO口相关等（建议附录开发板照片，展示哪些IO口被引出）</font><br />
 
 E2000 DS TESTC板：
 - 如下图所示PWM7控制器的CHANNEL0(pwm0)和CHANNEL1(pwm1)，对应E2000 TEST C开发板J152的18和20号引脚
@@ -51,7 +51,7 @@ E2000 DEMO板：
 ![e2000_demo_pwm](./fig/e2000_demo_pwm.jpg)
 ### 2.2 SDK配置方法
 
-> `<font size="1">`依赖哪些驱动、库和第三方组件，如何完成配置（列出需要使能的关键配置项）`</font><br />`
+><font size="1">依赖哪些驱动、库和第三方组件，如何完成配置（列出需要使能的关键配置项）</font><br />
 
 - 使能PWM `CONFIG_USE_PWM`， 然后选择FPWM驱动 `CONFIG_USE_FPWM`
 - 使能Letter Shell `CONFIG_USE_LETTER_SHELL`, 然后选择UART驱动 `CONFIG_LS_PL011_UART`
@@ -77,11 +77,11 @@ E2000 DEMO板：
 
 ### 2.3 构建和下载
 
-> `<font size="1">`描述构建、烧录下载镜像的过程，列出相关的命令`</font><br />`
+><font size="1">描述构建、烧录下载镜像的过程，列出相关的命令</font><br />
 
 - 在host侧完成配置
 
-> 配置成E2000D，对于其它平台，使用对应的默认配置，如E2000d 32位:
+配置成E2000D，对于其它平台，使用对应的默认配置，如E2000d 32位:
 
 ```
 $ make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch32_demo_pwm
@@ -111,7 +111,7 @@ bootelf -p 0x90100000
 
 ### 2.4 输出与实验现象
 
-> `<font size="1">`描述输入输出情况，列出存在哪些输出，对应的输出是什么（建议附录相关现象图片）`</font><br />`
+><font size="1">描述输入输出情况，列出存在哪些输出，对应的输出是什么（建议附录相关现象图片）`</font><br />`
 
 #### 2.4.1 PWM死区测试例程
 
@@ -122,7 +122,7 @@ $ pwm dead_band
 ![pwm_dead_band](./fig/pwm_dead_band.png)
 
 pwm死区测试对应波形,参考时钟 FPWM_CLK_FREQ_HZ = 50MHz，上升沿延迟寄存器配置为800，延迟时间为 (1/50MHz)*800 = 16μs
->注意：在e2000 demo板上测试时，由于只有一个引出的PWM口，只能看到一半的图形
+注意：在e2000 demo板上测试时，由于只有一个引出的PWM口，只能看到一半的图形
 
 ![pwm_dead_band_waveform](./fig/pwm_dead_band_waveform.png)
 
@@ -135,15 +135,15 @@ $ pwm dual_channel
 ![pwm_dual_channel](./fig/pwm_dual_channel.png)
 
 pwm双通道测试对应波形
->注意：在e2000 demo板上测试时，由于只有一个引出的PWM口，只能看到一半的图形
+注意：在e2000 demo板上测试时，由于只有一个引出的PWM口，只能看到一半的图形
 
 ![pwm_dual_channel_waveform](./fig/pwm_dual_channel_waveform.png)
 
 ## 3. 如何解决问题
 
-> `<font size="1">`主要记录使用例程中可能会遇到的问题，给出相应的解决方案`</font><br />`
+><font size="1">主要记录使用例程中可能会遇到的问题，给出相应的解决方案</font><br />
 
 - E2000 DEMO V0.8板无法使用PWM4至PWM7，故无法进行本用例
 ## 4. 修改历史记录
 
-> `<font size="1">`记录例程的重大修改记录，标明修改发生的版本号 `</font><br />`
+><font size="1">记录例程的重大修改记录，标明修改发生的版本号</font><br />

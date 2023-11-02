@@ -145,8 +145,6 @@
 
 /* Media Configuration */
 
-#define CONFIG_ENABLE_FMEDIA
-/* CONFIG_ENABLE_FDC_DP is not set */
 #define CONFIG_ENABLE_FDC_DP_USE_LIB
 /* end of Media Configuration */
 /* CONFIG_USE_SCMI_MHU is not set */

@@ -27,9 +27,9 @@
 #include "fparameters.h"
 
 #include "fassert.h"
-#include "fdebug.h"
+#include "fboard_port.h"
 
-static FIOCtrl ioctrl;
+FIOCtrl ioctrl;
 #define FBOARD_IO_DEBUG_TAG "FBOARD_IO-CFG"
 #define FBOARD_IO_ERROR(format, ...)   FT_DEBUG_PRINT_E(FBOARD_IO_DEBUG_TAG, format, ##__VA_ARGS__)
 /*****************************************************************************/
@@ -42,7 +42,6 @@ static FIOCtrl ioctrl;
  */
 void FIOPadSetSpimMux(u32 spim_id)
 {
-    FIOCtrlCfgInitialize(&ioctrl, FIOCtrlLookupConfig(FIOCTRL0_ID));
     if (spim_id == FSPI0_ID)
     {
         FIOCtrlSetFunc(&ioctrl, FIOCTRL_SPI0_CSN0_PAD, FIOCTRL_FUNC1); /* work as gpio */
@@ -51,8 +50,6 @@ void FIOPadSetSpimMux(u32 spim_id)
 
 void FIOPadSetI2cMux(u32 i2c_id)
 {
-    FIOCtrlCfgInitialize(&ioctrl, FIOCtrlLookupConfig(FIOCTRL0_ID));
-
     switch (i2c_id)
     {
         case FI2C0_ID:
@@ -79,8 +76,6 @@ void FIOPadSetI2cMux(u32 i2c_id)
 
 void FIOPadSetCanMux(u32 can_id)
 {
-    FIOCtrlCfgInitialize(&ioctrl, FIOCtrlLookupConfig(FIOCTRL0_ID));
-
     if (can_id == FCAN0_ID)
     {
         FIOCtrlSetFunc(&ioctrl, FIOCTRL_TJTAG_TDI_PAD, FIOCTRL_FUNC1); /* can0-tx: func 1 */
@@ -101,7 +96,12 @@ void FIOPadSetCanMux(u32 can_id)
     }
 }
 
-void FIOPadDeInit(void)
+_WEAK void FIOMuxInit(void)
+{
+    FIOCtrlCfgInitialize(&ioctrl, FIOCtrlLookupConfig(FIOCTRL0_ID));
+}
+
+_WEAK void FIOMuxDeInit(void)
 {
     FIOCtrlDeInitialize(&ioctrl);
 }

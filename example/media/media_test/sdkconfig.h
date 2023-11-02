@@ -29,7 +29,7 @@
 /* CONFIG_GCC_CODE_MODEL_LARGE is not set */
 /* end of Compiler configuration */
 /* CONFIG_USE_CACHE is not set */
-/* CONFIG_BOOT_WITH_FLUSH_CACHE is not set */
+#define CONFIG_BOOT_WITH_FLUSH_CACHE
 /* CONFIG_MMU_DEBUG_PRINTS is not set */
 #define CONFIG_FPEN
 /* end of Arm architecture configuration */
@@ -136,8 +136,6 @@
 
 /* Media Configuration */
 
-#define CONFIG_ENABLE_FMEDIA
-/* CONFIG_ENABLE_FDC_DP is not set */
 #define CONFIG_ENABLE_FDC_DP_USE_LIB
 /* end of Media Configuration */
 /* CONFIG_USE_SCMI_MHU is not set */

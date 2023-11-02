@@ -113,6 +113,8 @@ int FQspiDualFlashStackExample()
 
 
 #ifdef CONFIG_TARGET_E2000
+    /*init iomux*/
+    FIOMuxInit();
     FIOPadSetQspiMux(FQSPI0_ID, FQSPI_CS_0);
     FIOPadSetQspiMux(FQSPI0_ID, FQSPI_CS_1);
 #endif
@@ -163,7 +165,7 @@ int FQspiDualFlashStackExample()
     /*qspi deinit */
     FQspiDeInitialize(&qspi_ctrl);
 #ifdef CONFIG_TARGET_E2000
-    FIOPadDeInit(); /*iopad deinit */
+    FIOMuxDeInit(); /*init iomux */
 #endif
     /* print message on example run result */
     if (ret == FT_SUCCESS)

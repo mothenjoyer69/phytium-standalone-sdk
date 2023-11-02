@@ -22,14 +22,14 @@
  * 1.0   liusm   2023/7/28      first release
  */
 #include "strto.h"
-#include "fdebug.h"
+#include "fboard_port.h"
 #include "fboard_init.h"
 #include "fio_mux.h"
 #include "fparameters.h"
 
 int FBoardStatusInit(void *para)
 {
-    int ret;
     FIOPadSetUartMux(FUART1_ID);
-    return ret;
+    
+    return 0;
 }

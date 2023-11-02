@@ -13,7 +13,7 @@
  *
  * FilePath: lvgl_disp_test.c
  * Created Date: 2023-06-07 09:19:18
- * Last Modified: 2023-10-25 10:08:43
+ * Last Modified: 2023-10-31 16:45:42
  * Description:  This file is for test the lvgl demo
  *
  * Modify History:
@@ -43,7 +43,7 @@
 
 /************************** static definition ******************************/
 static FDcDp dcdp_config;
-static u8 *static_frame_buffer_address = 0xa0000000 ;
+static u8 *static_frame_buffer_address = (u8 *)0xa0000000 ;
 
 static void FMediaHpdBreakCallback(void *args, u32 index);
 static void FMediaHpdConnectCallback(void *args, u32 index);
@@ -327,16 +327,22 @@ FError FMediaDispInit(void)
     ret = FDcDpInitialize(&dcdp_config, channel);
     if (ret != FMEDIA_DCDP_SUCCESS)
     {
-        printf("FMediaCtrlProbe probe error!\n");
+        printf("FDcDpInitialize  error!\n");
     }
-     FMediaInterruptInit();
+    FMediaInterruptInit();
     return ret;
 }
 
 FError FMediaLvConfig(void)
 {
     FError ret = FMEDIA_DP_SUCCESS;
-    FMediaLvgldispInit(&dcdp_config);
+    u32 index;
+    FMediaLvgldispInit();
+    for (index = 0; index < FDCDP_INSTANCE_NUM; index ++)
+    {
+        FMediaDispFramebuffer(&dcdp_config);
+    }
+
 
     return ret;
 }

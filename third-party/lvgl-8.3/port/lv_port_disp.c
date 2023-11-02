@@ -45,21 +45,6 @@
 
 #include "fdcdp.h"
 
-
-
-#if LV_USE_DEMO_BENCHMARK
-    #include "../benchmark/lv_demo_benchmark.h"
-
-#endif
-
-#if LV_USE_DEMO_STRESS
-    #include "../stress/lv_demo_stress.h"
-#endif
-
-#if LV_USE_DEMO_WIDGETS
-    #include "../widgets/lv_demo_widgets.h"
-#endif
-
 /*********************
  *      DEFINES
  *********************/
@@ -79,34 +64,22 @@ static void FMediaDispFlush(lv_disp_drv_t *disp_drv, const lv_area_t *area, lv_c
  */
 void FMediaDispFramebuffer(FDcDp *instance)
 {
-    u32 index;
-
-    for (index = 0; index < FDCDP_INSTANCE_NUM; index ++)
+    FASSERT(instance != NULL);
+  
+    if ((rtt_fbp[0] == NULL))
     {
-        if (instance->dp_instance_p[index].fdp_current_config.status.dp_connect == 0)
-        {
-            multi_mode = instance->user_config[index].multi_mode;
-            if ((rtt_fbp[0] == NULL))
-            {
-
-                rtt_fbp[0] = (lv_color_int_t *)instance->user_config[index].fb_virtual;
-            }
-            else
-            {
-                rtt_fbp[1] = (lv_color_int_t *)instance->user_config[index].fb_virtual;
-            }
-
-        }
-        else
-        {
-            printf("the dp %d is not conneted ,the screen can not open\r\n",index);
-        }
-
+        rtt_fbp[0] = (lv_color_int_t *)instance->user_config[0].fb_virtual;
+        multi_mode = instance->user_config[0].multi_mode;
     }
-
+    else
+    {
+        rtt_fbp[1] = (lv_color_int_t *)instance->user_config[1].fb_virtual;
+    }
+    return;
 }
 
-void FMediaLvgldispInit(FDcDp *instance)
+
+void FMediaLvgldispInit(void)
 {
     static lv_disp_draw_buf_t draw_buf_dsc_1;
     static lv_color_t buf_1[LV_HOR_RES_MAX * 10];                             /*A buffer for 10 rows*/
@@ -122,8 +95,6 @@ void FMediaLvgldispInit(FDcDp *instance)
     disp_drv.draw_buf = &draw_buf_dsc_1;
     /*Finally register the driver*/
     lv_disp_drv_register(&disp_drv);
-
-   FMediaDispFramebuffer(instance);
 
     return;
 }

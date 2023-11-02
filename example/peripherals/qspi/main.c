@@ -55,11 +55,11 @@ int main()
     LSUserShellLoop();    
 #else
     /* if shell command is not enabled, run example one by one */
-        FQspiFlashConnectCheckExample();
-  
-        FQspiFlashPolledExample();
-   
-        FQspiDualFlashStackExample();
+    FQspiFlashConnectCheckExample();
+
+    FQspiFlashPolledExample();
+
+    FQspiDualFlashStackExample();
     
 #endif
     return 0;

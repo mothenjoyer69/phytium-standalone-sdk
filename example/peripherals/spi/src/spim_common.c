@@ -64,7 +64,8 @@ static FGpioPin cs_pin;
 static void FSpimSetupCs(void)
 {
     FGpioConfig input_cfg = *FGpioLookupConfig(cs_pin_id.ctrl);
-
+    /*init iomux*/
+    FIOMuxInit();
     FIOPadSetSpimMux(FSPIM_TEST_ID);
     (void)FGpioCfgInitialize(&gpio, &input_cfg);
     (void)FGpioPinInitialize(&gpio, &cs_pin, cs_pin_id);
@@ -195,7 +196,7 @@ int FSpimOpsDeInit(void)
     FSpimDeInitialize(spim_p);
     /*deinit iopad*/
 #if defined(CONFIG_TARGET_E2000)
-    FIOPadDeInit();
+    FIOMuxDeInit();
 #endif
 #if defined(FSPIM_VERSION_1)
 if (FT_COMPONENT_IS_READY == cs_pin.is_ready)

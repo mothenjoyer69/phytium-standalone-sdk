@@ -204,7 +204,8 @@ static FError FSerialMioInit()
         FSERIAL_ERROR("MIO initialize error.");
         return ERR_GENERAL;
     }
-
+    /*init iomux*/
+    FIOMuxInit();
     FIOPadSetMioMux(MIO_CONTROLLER_ID);
     /* UART init and connect to MIO */
     uart_config = *FPl011LookupConfig(UART_CONTROLLER_ID);
@@ -296,7 +297,7 @@ int FSerialMioExample()
         FSERIAL_ERROR("FSerialMioDeinit() erroe ==> mio_id: %d", MIO_CONTROLLER_ID);
     }
     /*deinit iopad*/
-    FIOPadDeInit();
+    FIOMuxDeInit();
     /* print message on example run result */
     if (0 == ret)
     {

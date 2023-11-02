@@ -11,19 +11,20 @@
  * See the Phytium Public License for more details.
  *
  *
- * FilePath: gdma_performance_test_example.h
+ * FilePath: gdma_performance_example.h
  * Date: 2023-03-27 14:54:41
- * LastEditTime: 2023-03-28 17:46:17
+ * Last Modified: 2023-10-27 15:35:04
  * Description:  This file is for the gdma performace test example function definition.
  *
  * Modify History:
  *  Ver      Who         Date         Changes
  * -----   ------      --------     --------------------------------------
  *  1.0  liqiaozhong   2023/3/28    first commit
+ *  2.0  liqiaozhong   2023/10/20   adapt to modified driver
  */
 
-#ifndef  GDMA_PERFORMANCE_TEST_EXAMPLE_H
-#define  GDMA_PERFORMANCE_TEST_EXAMPLE_H
+#ifndef GDMA_PERFORMANCE_EXAMPLE_H
+#define GDMA_PERFORMANCE_EXAMPLE_H
 
 /***************************** Include Files *********************************/
 #include "ftypes.h"
@@ -42,8 +43,8 @@ extern "C"
 /***************** Macros (Inline Functions) Definitions *********************/
 
 /************************** Function Prototypes ******************************/
-/* entry function for yyy example */
-int FGdmaPerformanceTestExample(void);
+/* entry function */
+int FGdmaPerformanceExample(void);
 
 #ifdef __cplusplus
 }

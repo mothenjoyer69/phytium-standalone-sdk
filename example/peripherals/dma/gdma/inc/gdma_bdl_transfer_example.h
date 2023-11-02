@@ -13,7 +13,7 @@
  *
  * FilePath: gdma_bdl_transfer_example.h
  * Date: 2023-03-27 14:54:41
- * LastEditTime: 2023-03-28 17:46:17
+ * Last Modified: 2023-10-27 15:34:55
  * Description:  This file is for the gdma BDL transfer example function definition.
  *
  * Modify History:
@@ -22,9 +22,8 @@
  *  1.0  liqiaozhong   2023/3/28    first commit
  */
 
-#ifndef  GDMA_BDL_TRANSFER_EXAMPLE_H
-#define  GDMA_BDL_TRANSFER_EXAMPLE_H
-
+#ifndef GDMA_BDL_TRANSFER_EXAMPLE_H
+#define GDMA_BDL_TRANSFER_EXAMPLE_H
 /***************************** Include Files *********************************/
 #include "ftypes.h"
 
@@ -42,7 +41,7 @@ extern "C"
 /***************** Macros (Inline Functions) Definitions *********************/
 
 /************************** Function Prototypes ******************************/
-/* entry function for xxx example */
+/* entry function */
 int FGdmaBDLTransferExample(void);
 
 #ifdef __cplusplus

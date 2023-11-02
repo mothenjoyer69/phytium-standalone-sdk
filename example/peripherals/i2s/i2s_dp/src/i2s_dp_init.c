@@ -13,7 +13,7 @@
  *
  * FilePath: i2s_dp_init.c
  * Created Date: 2023-10-07 16:48:37
- * Last Modified: 2023-10-25 10:09:02
+ * Last Modified: 2023-10-31 16:55:25
  * Description:  This file is for enable the dp for i2s
  *
  * Modify History:
@@ -48,7 +48,7 @@
 
 /***************** Macros (Inline Functions) Definitions *********************/
 static FDcDp dcdp_config;
-static u8 *static_frame_buffer_address = 0xa0000000 ;
+static u8 *static_frame_buffer_address = (u8 *)0xb0000000 ;
 
 /***************** functions*************************************************/
 /**
@@ -70,7 +70,7 @@ FError FMediaCtrlProbe(void)
 }
 
 /**
- * @name: FMediaCtrlProbe
+ * @name: FMediaInit
  * @msg:  init the media control
  * @return ret,FMEDIA_DP_SUCCESS means success
  */
@@ -111,7 +111,7 @@ FError FMediaInit(void)
     ret = FDcDpInitialize(&dcdp_config, channel);
     if (ret != FMEDIA_DCDP_SUCCESS)
     {
-        printf("FMediaCtrlProbe probe error!\n");
+        printf("FDcDpInitialize probe error!\n");
     }
     return ret;
 }

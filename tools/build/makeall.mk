@@ -39,12 +39,8 @@ ifdef CONFIG_USE_NEWLIB
 include $(SDK_DIR)/lib/newlib/makelib.mk
 endif
 
-# use the media lib
-ifdef CONFIG_ENABLE_FMEDIA
-include $(SDK_DIR)/drivers/media/make_libs.mk
-endif
-
 # make menuconfig tools
 include $(SDK_DIR)/tools/build/menuconfig/preconfig.mk
 include $(SDK_DIR)/tools/build/menuconfig/menuconfig.mk
+include $(SDK_DIR)/tools/export_ide/gen_proj.mk
 

@@ -153,7 +153,8 @@ int FPwmDualChannelExample()
     u32 ret = FPWM_SUCCESS;
     u32 pwm_id = PWM_TEST_ID;
     FPwmVariableConfig pwm_cfg;
-    
+    /*init iomux*/
+    FIOMuxInit(); 
 #if defined(TARDIGRADE)
     FMioPwmInit();
 #else   
@@ -238,7 +239,7 @@ int FPwmDualChannelExample()
     /*deinit pwm*/
     FPwmDeInitialize(&pwm_ctrl);
     /*deinit iopad*/
-    FIOPadDeInit();
+    FIOMuxDeInit();
     /* print message on example run result */
     if (ret == FPWM_SUCCESS)
     {

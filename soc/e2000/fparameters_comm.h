@@ -154,15 +154,10 @@ extern "C"
 #define FSATA0_IRQ_NUM   74
 #define FSATA1_IRQ_NUM   75
 
-#if !defined(__ASSEMBLER__)
-enum
-{
-    FSATA0_ID = 0,
-    FSATA1_ID = 1,
+#define FSATA0_ID  0
+#define FSATA1_ID  1
+#define FSATA_NUM  2
 
-    FSATA_NUM
-};
-#endif
 
 /* SCMI and MHU */
 #define FSCMI_MHU_BASE_ADDR 0x32a00000
@@ -233,19 +228,14 @@ enum
 #define FT_GICV3_VECTORTABLE_NUM GIC_INT_MAX_NUM
 
 /* GPIO */
-#if !defined(__ASSEMBLER__)
-enum
-{
-    FGPIO0_ID = 0,
-    FGPIO1_ID = 1,
-    FGPIO2_ID,
-    FGPIO3_ID,
-    FGPIO4_ID,
-    FGPIO5_ID,
+#define FGPIO0_ID   0
+#define FGPIO1_ID   1
+#define FGPIO2_ID   2   
+#define FGPIO3_ID   3
+#define FGPIO4_ID   4
+#define FGPIO5_ID   5
+#define FGPIO_NUM   6
 
-    FGPIO_NUM
-};
-#endif
 
 #define FGPIO_WITH_PIN_IRQ              2U /* max id of gpio assign irq for each pin */
 
@@ -346,38 +336,22 @@ enum
 
 #define FXMAC_CLK_TYPE_0
 
-#if !defined(__ASSEMBLER__)
 /* IOPAD */
-enum
-{
-    FIOPAD0_ID = 0,
-
-    FIOPAD_NUM
-};
-#endif
+#define FIOPAD0_ID 0
+#define FIOPAD_NUM 1
 
 /* QSPI */
-#if !defined(__ASSEMBLER__)
-enum
-{
-    FQSPI0_ID = 0,
-
-    FQSPI_NUM
-};
-
-#define FQSPI_BASE_ADDR 0x028008000U
+#define FQSPI0_ID   0
+#define FQSPI_NUM   1
 
 /* FQSPI cs 0_3, chip number */
-enum
-{
-    FQSPI_CS_0 = 0,
-    FQSPI_CS_1 = 1,
-    FQSPI_CS_2 = 2,
-    FQSPI_CS_3 = 3,
-    FQSPI_CS_NUM
-};
 
-#endif
+#define FQSPI_CS_0    0
+#define FQSPI_CS_1    1
+#define FQSPI_CS_2    2
+#define FQSPI_CS_3    3
+#define FQSPI_CS_NUM     4
+#define FQSPI_BASE_ADDR 0x028008000U
 
 #define FQSPI_MEM_START_ADDR 0x0U
 #define FQSPI_MEM_END_ADDR 0x0FFFFFFFU /* 256MB */
@@ -391,29 +365,24 @@ enum
 #define FTIMER_TACHO_IRQ_NUM(n) (226U + (n))
 #define FTIMER_TACHO_BASE_ADDR(n) (0x28054000U + 0x1000U * (n))
 
-#if !defined(__ASSEMBLER__)
-enum
-{
-    FTACHO0_ID = 0,
-    FTACHO1_ID = 1,
-    FTACHO2_ID,
-    FTACHO3_ID,
-    FTACHO4_ID,
-    FTACHO5_ID,
-    FTACHO6_ID,
-    FTACHO7_ID,
-    FTACHO8_ID,
-    FTACHO9_ID,
-    FTACHO10_ID,
-    FTACHO11_ID,
-    FTACHO12_ID,
-    FTACHO13_ID,
-    FTACHO14_ID,
-    FTACHO15_ID,
 
-    FTACHO_NUM
-} ;
-#endif
+#define FTACHO0_ID 0 
+#define FTACHO1_ID 1 
+#define FTACHO2_ID 2 
+#define FTACHO3_ID 3 
+#define FTACHO4_ID 4 
+#define FTACHO5_ID 5 
+#define FTACHO6_ID 6 
+#define FTACHO7_ID 7 
+#define FTACHO8_ID 8 
+#define FTACHO9_ID 9 
+#define FTACHO10_ID 10 
+#define FTACHO11_ID 11 
+#define FTACHO12_ID 12 
+#define FTACHO13_ID 13 
+#define FTACHO14_ID 14 
+#define FTACHO15_ID 15 
+#define FTACHO_NUM  16
 
 /* GDMA */
 #define FGDMA0_ID           0U
@@ -432,26 +401,16 @@ enum
 #define FCAN0_IRQ_NUM 113U
 #define FCAN1_IRQ_NUM 114U
 
-#if !defined(__ASSEMBLER__)
-enum
-{
-    FCAN0_ID = 0,
-    FCAN1_ID = 1,
 
-    FCAN_NUM
-};
-#endif
+#define  FCAN0_ID  0
+#define  FCAN1_ID  1
+#define  FCAN_NUM  2
 
 /* WDT */
-#if !defined(__ASSEMBLER__)
-enum
-{
-    FWDT0_ID = 0,
-    FWDT1_ID,
 
-    FWDT_NUM
-};
-#endif
+#define FWDT0_ID    0
+#define FWDT1_ID    1
+#define FWDT_NUM    2
 
 #define FWDT0_REFRESH_BASE_ADDR 0x28040000U
 #define FWDT1_REFRESH_BASE_ADDR 0x28042000U
@@ -469,44 +428,35 @@ enum
 #define FMIO_IRQ_NUM(n) (124+n)
 #define FMIO_CLK_FREQ_HZ 50000000 /* 50MHz */
 
-#if !defined(__ASSEMBLER__)
-enum
-{
-    FMIO0_ID = 0,
-    FMIO1_ID = 1,
-    FMIO2_ID,
-    FMIO3_ID,
-    FMIO4_ID,
-    FMIO5_ID,
-    FMIO6_ID,
-    FMIO7_ID,
-    FMIO8_ID,
-    FMIO9_ID,
-    FMIO10_ID,
-    FMIO11_ID,
-    FMIO12_ID,
-    FMIO13_ID,
-    FMIO14_ID,
-    FMIO15_ID,
 
-    FMIO_NUM
-};
-#endif
+#define  FMIO0_ID 0 
+#define  FMIO1_ID 1 
+#define  FMIO2_ID 2 
+#define  FMIO3_ID 3 
+#define  FMIO4_ID 4 
+#define  FMIO5_ID 5 
+#define  FMIO6_ID 6 
+#define  FMIO7_ID 7 
+#define  FMIO8_ID 8 
+#define  FMIO9_ID 9 
+#define  FMIO10_ID 10 
+#define  FMIO11_ID 11 
+#define  FMIO12_ID 12 
+#define  FMIO13_ID 13 
+#define  FMIO14_ID 14 
+#define  FMIO15_ID 15 
+#define  FMIO_NUM 16
 
-#if !defined(__ASSEMBLER__)
 /*I2C0 -> PMBUS0
 * I2C1 -> PMBUS1
 * I2C2 -> SMBUS0
 */
-enum
-{
-    FI2C0_ID = 0,
-    FI2C1_ID,
-    FI2C2_ID,
 
-    FI2C_NUM
-};
-#endif
+
+#define FI2C0_ID 0
+#define FI2C1_ID 1
+#define FI2C2_ID 2
+#define FI2C_NUM 3
 
 #define FI2C0_BASE_ADDR 0x28011000
 #define FI2C1_BASE_ADDR 0x28012000
@@ -519,15 +469,10 @@ enum
 #define FI2C_CLK_FREQ_HZ 50000000 /* 50MHz */
 
 /* SDIF */
-#if !defined(__ASSEMBLER__)
-enum
-{
-    FSDIF0_ID = 0,
-    FSDIF1_ID = 1,
+#define FSDIF0_ID  0
+#define FSDIF1_ID  1
+#define FSDIF_NUM  2
 
-    FSDIF_NUM
-};
-#endif
 
 #define FSDIF0_BASE_ADDR 0x28000000U
 #define FSDIF1_BASE_ADDR 0x28001000U
@@ -633,14 +578,10 @@ enum
 #define FDDMA_MAX_SLAVE_ID               31U
 
 /* ADC */
+#define  FADC0_ID    0
+#define  FADC_NUM    1
+
 #if !defined(__ASSEMBLER__)
-enum
-{
-    FADC0_ID = 0,
-
-    FADC_NUM
-};
-
 typedef enum
 {
     FADC_CHANNEL_0 = 0,
@@ -662,29 +603,20 @@ typedef enum
 #define FADC0_IRQ_NUM 264U
 
 /* PWM */
-#if !defined(__ASSEMBLER__)
-enum
-{
-    FPWM0_ID = 0,
-    FPWM1_ID = 1,
-    FPWM2_ID,
-    FPWM3_ID,
-    FPWM4_ID,
-    FPWM5_ID,
-    FPWM6_ID,
-    FPWM7_ID,
+#define FPWM0_ID    0
+#define FPWM1_ID    1
+#define FPWM2_ID    2
+#define FPWM3_ID    3
+#define FPWM4_ID    4
+#define FPWM5_ID    5
+#define FPWM6_ID    6
+#define FPWM7_ID    7
+#define FPWM_NUM    8
 
-    FPWM_NUM
-};
+#define FPWM_CHANNEL_0  0
+#define FPWM_CHANNEL_1  1
+#define FPWM_CHANNEL_NUM 2
 
-typedef enum
-{
-    FPWM_CHANNEL_0 = 0,
-    FPWM_CHANNEL_1,
-
-    FPWM_CHANNEL_NUM
-} FPwmChannel;
-#endif
 
 #define FPWM_BASE_ADDR 0x2804A000U
 
@@ -778,15 +710,10 @@ typedef enum
 /* virtual timer int id */
 #define GENERIC_VTIMER_IRQ_NUM 27U
 
-#if !defined(__ASSEMBLER__)
-enum
-{
-    GENERIC_TIMER_ID0 = 0, /* non-secure physical timer */
-    GENERIC_TIMER_ID1 = 1, /* virtual timer */
 
-    GENERIC_TIMER_NUM
-};
-#endif
+#define GENERIC_TIMER_ID0   0 /* non-secure physical timer */
+#define GENERIC_TIMER_ID1   1 /* virtual timer */
+#define GENERIC_TIMER_NUM   2
 
 /*****************************************************************************/
 

@@ -117,17 +117,12 @@ extern "C"
 #define AHCI_IRQ_4      0
 
 /* UART */
-#if !defined(__ASSEMBLER__)
-enum
-{
-    FUART0_ID = 0,
-    FUART1_ID,
-    FUART2_ID,
-    FUART3_ID,
+#define FUART0_ID 0
+#define FUART1_ID 1
+#define FUART2_ID 2
+#define FUART3_ID 3
+#define FUART_NUM 4
 
-    FUART_NUM
-};
-#endif
 
 #define FUART0_IRQ_NUM 38
 #define FUART0_BASE_ADDR 0x28000000
@@ -149,24 +144,16 @@ enum
 #define FT_STDIN_BASE_ADDR FUART1_BASE_ADDR
 
 /* QSPI */
-#if !defined(__ASSEMBLER__)
-enum
-{
-    FQSPI0_ID = 0,
-
-    FQSPI_NUM
-};
+#define FQSPI0_ID   0
+#define FQSPI_NUM   1
 
 /* FQSPI cs 0_3, chip number */
-enum
-{
-    FQSPI_CS_0 = 0,
-    FQSPI_CS_1 = 1,
-    FQSPI_CS_2 = 2,
-    FQSPI_CS_3 = 3,
-    FQSPI_CS_NUM
-};
-#endif
+
+#define FQSPI_CS_0    0
+#define FQSPI_CS_1    1
+#define FQSPI_CS_2    2
+#define FQSPI_CS_3    3
+#define FQSPI_CS_NUM     4
 
 #define FQSPI_BASE_ADDR 0x28014000
 #define FQSPI_MEM_START_ADDR 0x0
@@ -210,15 +197,9 @@ enum
 /* IOCTRL */
 #define FIOCTRL_BASE_ADDR  0x28180000
 
-#if !defined(__ASSEMBLER__)
-/* IOPAD */
-enum
-{
-    FIOCTRL0_ID = 0,
+#define FIOCTRL0_ID  0
+#define FIOCTRL_NUM  1
 
-    FIOCTRL_NUM
-};
-#endif
 
 #define FIOCTRL_INDEX(offset, func_beg) \
     { \
@@ -268,17 +249,14 @@ enum
 #define FSPI1_IRQ_NUM 51
 
 /* I2C */
-#if !defined(__ASSEMBLER__)
-enum
-{
-    FI2C0_ID = 0,
-    FI2C1_ID = 1,
-    FI2C2_ID,
-    FI2C3_ID,
 
-    FI2C_NUM
-};
-#endif
+#define FI2C0_ID 0
+#define FI2C1_ID 1
+#define FI2C2_ID 2
+#define FI2C3_ID 3
+#define FI2C_NUM 4
+
+
 
 #define FI2C0_BASE_ADDR 0x28006000
 #define FI2C1_BASE_ADDR 0x28007000
@@ -293,15 +271,12 @@ enum
 #define FI2C_CLK_FREQ_HZ 48000000 /* 48MHz */
 
 /* WDT */
-#if !defined(__ASSEMBLER__)
-enum
-{
-    FWDT0_ID = 0,
-    FWDT1_ID = 1,
 
-    FWDT_NUM
-};
-#endif
+
+#define FWDT0_ID    0
+#define FWDT1_ID    1
+#define FWDT_NUM    2
+
 
 #define FWDT0_REFRESH_BASE_ADDR 0x2800a000
 #define FWDT1_REFRESH_BASE_ADDR 0x28016000
@@ -314,14 +289,9 @@ enum
 #define FWDT_CLK_FREQ_HZ 48000000 /* 48MHz */
 
 /* SDCI */
-#if !defined(__ASSEMBLER__)
-enum
-{
-    FSDMMC0_ID = 0,
 
-    FSDMMC_NUM
-};
-#endif
+#define FSDMMC0_ID  0
+#define FSDMMC_NUM  1
 
 #define FSDMMC0_BASE_ADDR 0x28207C00
 
@@ -334,15 +304,10 @@ enum
 /* GMAC */
 #define FGMAC_PUB_REG_BASE_ADDR 0x2820B000 /* 公共寄存器基地址 */
 
-#if !defined(__ASSEMBLER__)
-enum
-{
-    FGMAC0_ID = 0,
-    FGMAC1_ID,
 
-    FGMAC_NUM
-};
-#endif
+#define FGMAC0_ID   0
+#define FGMAC1_ID   1
+#define FGMAC_NUM   2
 
 #define FGMAC0_BASE_ADDR 0x2820C000
 #define FGMAC1_BASE_ADDR 0x28210000
@@ -371,16 +336,10 @@ enum
 #define FCAN1_IRQ_NUM 123
 #define FCAN2_IRQNUM 124
 
-#if !defined(__ASSEMBLER__)
-enum
-{
-    FCAN0_ID = 0,
-    FCAN1_ID = 1,
-    FCAN2_ID = 2,
-
-    FCAN_NUM
-};
-#endif
+#define  FCAN0_ID  0
+#define  FCAN1_ID  1
+#define  FCAN2_ID  2
+#define  FCAN_NUM  3
 
 /* generic timer */
 /* non-secure physical timer int id */
@@ -389,15 +348,10 @@ enum
 /* virtual timer int id */
 #define GENERIC_VTIMER_IRQ_NUM 27U
 
-#if !defined(__ASSEMBLER__)
-enum
-{
-    GENERIC_TIMER_ID0 = 0, /* non-secure physical timer */
-    GENERIC_TIMER_ID1 = 1, /* virtual timer */
 
-    GENERIC_TIMER_NUM
-};
-#endif
+#define GENERIC_TIMER_ID0   0 /* non-secure physical timer */
+#define GENERIC_TIMER_ID1   1 /* virtual timer */
+#define GENERIC_TIMER_NUM   2
 
 #ifdef __cplusplus
 }

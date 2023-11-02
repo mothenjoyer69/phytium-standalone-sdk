@@ -45,10 +45,10 @@ extern "C" {
 
 
 /* Initialize low level display driver */
-void FMediaLvgldispInit(FDcDp *instance);
+void FMediaLvgldispInit();
 /* Enable updating the screen (the flushing process) when disp_flush() is called by LVGL*/
 
- void FMediaDispFramebuffer(FDcDp *instance);
+void FMediaDispFramebuffer(FDcDp *instance);
 
 void disp_enable_update(void);
 

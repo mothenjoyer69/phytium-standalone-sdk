@@ -194,6 +194,7 @@ AR = $(TOOL_CHAIN_PREFIX)ar rcs
 NM = $(TOOL_CHAIN_PREFIX)nm
 OD = $(TOOL_CHAIN_PREFIX)objdump
 FILTER = $(TOOL_CHAIN_PREFIX)c++filt
+GDB = $(TOOL_CHAIN_PREFIX)gdb
 # 
 
 ARCHCFLAGS += -fno-common

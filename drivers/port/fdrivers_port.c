@@ -13,7 +13,7 @@
  * 
  * FilePath: fdrivers_port.c
  * Created Date: 2023-10-17 08:29:18
- * Last Modified: 2023-10-26 10:49:19
+ * Last Modified: 2023-11-01 11:10:18
  * Description:  This file is for drive layer code decoupling
  * 
  * Modify History:
@@ -29,18 +29,18 @@
 /* cache */
 void FDriverDCacheRangeFlush(uintptr_t adr,size_t len)
 {
-    FCacheDCacheFlushRange(adr,len) ;
+    FCacheDCacheFlushRange(adr,len);
 }
 
 void FDriverDCacheRangeInvalidate(uintptr_t adr,size_t len)
 {
-    FCacheDCacheInvalidateRange(adr,len) ;
+    FCacheDCacheInvalidateRange(adr,len);
 }
 
 
 void FDriverICacheRangeInvalidate(void)
 {
-    FCacheICacheInvalidate() ;
+    FCacheICacheInvalidate();
 }
 
 
@@ -48,15 +48,15 @@ void FDriverICacheRangeInvalidate(void)
 
 void FDriverUdelay(u32 usec)
 {
-    fsleep_microsec(usec) ;
+    fsleep_microsec(usec);
 }
 
 void FDriverMdelay(u32 msec)
 {
-    fsleep_millisec(msec) ;
+    fsleep_millisec(msec);
 }
 
 void FDriverSdelay(u32 sec)
 {
-    fsleep_seconds(sec) ;
+    fsleep_seconds(sec);
 }

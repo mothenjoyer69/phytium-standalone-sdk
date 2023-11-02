@@ -58,6 +58,8 @@ int FQspiFlashConnectCheckExample()
     u32 ret = FQSPI_SUCCESS;
 
 #ifdef CONFIG_TARGET_E2000
+    /*init iomux*/
+    FIOMuxInit();
     FIOPadSetQspiMux(FQSPI0_ID, FQSPI_CS_0);
     FIOPadSetQspiMux(FQSPI0_ID, FQSPI_CS_1);
 #endif
@@ -94,7 +96,7 @@ int FQspiFlashConnectCheckExample()
     /*qspi deinit */
     FQspiDeInitialize(&qspi_ctrl);
 #ifdef CONFIG_TARGET_E2000
-    FIOPadDeInit(); /*iopad deinit */
+    FIOMuxDeInit(); /*init iomux */
 #endif
 
     /* print message on example run result */

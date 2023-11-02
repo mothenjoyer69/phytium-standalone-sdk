@@ -169,7 +169,9 @@ int FAdcThExceedsWarnExample(u32 adc_id)
     memset(&threshold_config, 0, sizeof(threshold_config));
     threshold_config.high_threshold = 1000;
     threshold_config.low_threshold = 100;
-
+    /*init iomux*/
+    FIOMuxInit();
+    
     FIOPadSetAdcMux(FADC0_ID, FADC_CHANNEL_0);
     FIOPadSetAdcMux(FADC0_ID, FADC_CHANNEL_1);
 
@@ -219,7 +221,7 @@ int FAdcThExceedsWarnExample(u32 adc_id)
     /* deinit adc */
     FAdcDeInitialize(&adc_ctrl);
 
-    FIOPadDeInit();/*iopad deinit */
+    FIOMuxDeInit();/*init iomux */
 
     /* print message on example run result */
     if (ret == FT_SUCCESS)

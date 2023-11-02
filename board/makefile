@@ -30,4 +30,7 @@ include ft2004_dsk/src.mk
 CSRCS_RELATIVE_FILES := $(BOARD_CSRC) 
 endif
 
+include port/src.mk
+CSRCS_RELATIVE_FILES := $(BOARD_CSRC) 
+
 include $(SDK_DIR)/tools/build/compiler.mk

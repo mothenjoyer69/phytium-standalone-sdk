@@ -64,11 +64,13 @@
 ├── fdp_g.c
 ├── fdp_aux.c
 ├── fdp_aux.h
+├── fdp_edid.c
+├── fdp_edia.h
+├── fdp_audio.c
+├── fdp_audio.h
 ├── fdcdp.c
 ├── fdcdp.h
 ├── fdcdp_intr.c
-├── fdcdp_audio.c
-├── fdcdp_audio.h
 ```
 
 其中fdcdp.h 为用户开发者主要使用接口，提供了以下功能:
@@ -133,18 +135,22 @@ dp 相关结构体
 
 typedef struct
 {
-  /* 设置参数 */
-  FDpSyncParameter sync_parameter[DP_GOP_MAX_MODENUM];
+    /* set the parameters of sync */
+    FDpSyncParameter sync_parameter[DP_GOP_MAX_MODENUM];
 
-  FDpTransmissionConfig transmission_config;
+    /*the trans config*/
+    FDpTransmissionConfig transmission_config;
 
-  /* 当前状态 */
-  FDpStatus status;
+    /*audio config*/
+    FDpAudioConfig audio_config;
 
-  u8 down_spread_enable;
+    /* 当前状态 */
+    FDpStatus status;
+
+    u8 down_spread_enable;
 #define DTD_MAX 4
-  /* edid 缓冲数据 */
-  FDpDtdTable dtd_table[DTD_MAX]; /* the max dtd num is 4 */
+    /* edid 缓冲数据 */
+    FDpDtdTable dtd_table[DTD_MAX]; /* the max dtd num is 4 */
 
 } FDpCurrentConfig;
 
@@ -315,7 +321,7 @@ FMediaIntrConfig intr_event_p 中断类型
 ### 6. FDcConfigInit
 
 ```
-FError FDcConfigInit(FDcCtrl *instance_p, FDcDisplaySetting *gop_mode, u32 mode_id);
+FError FDcConfigInit(FDcCtrl *instance_p);
 ```
 
 #### 介绍
@@ -324,8 +330,7 @@ FError FDcConfigInit(FDcCtrl *instance_p, FDcDisplaySetting *gop_mode, u32 mode_
 #### 参数
 ```
 FDcCtrl *instance_p dc驱动实例
-FDcDisplaySetting *gop_mode   显示时序参数
-u32 mode_id 显示参数模式号
+
 ```
 #### 返回
 - FError :FMEDIA_DC_SUCCESS 为初始成功

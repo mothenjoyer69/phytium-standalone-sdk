@@ -147,6 +147,8 @@ int FAdcIntrReadExample(u32 adc_id)
     threshold_config.high_threshold = 1000;
     threshold_config.low_threshold = 0;
 
+    /*init iomux*/
+    FIOMuxInit();
     FIOPadSetAdcMux(FADC0_ID, FADC_CHANNEL_0);
     FIOPadSetAdcMux(FADC0_ID, FADC_CHANNEL_1);
     FIOPadSetAdcMux(FADC0_ID, FADC_CHANNEL_2);
@@ -201,7 +203,7 @@ int FAdcIntrReadExample(u32 adc_id)
     /* deinit adc */
     FAdcDeInitialize(&adc_ctrl);
 
-    FIOPadDeInit();/*iopad deinit */
+    FIOMuxDeInit();/*init iomux */
 
     if (ret == FT_SUCCESS)
     {

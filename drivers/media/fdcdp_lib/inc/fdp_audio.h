@@ -13,15 +13,15 @@
  * 
  * FilePath: fdcdp_audio.c
  * Created Date: 2023-09-11 09:19:16
- * Last Modified: 2023-09-15 09:58:15
+ * Last Modified: Tue Oct 31 2023
  * Description:  This file is for
  * 
  * Modify History:
  *   Ver      Who        Date               Changes
  * -----  ----------  --------  ----------------------------- ----
  */
-#ifndef FDCDP_AUDIO_H
-#define FDCDP_AUDIO_H
+#ifndef FDP_AUDIO_H
+#define FDP_AUDIO_H
 
 /***************************** Include Files *********************************/
 
@@ -33,12 +33,6 @@ extern "C"
 {
 #endif
 /**************************** Type Definitions *******************************/
-typedef struct 
-{
- u32 sample_rate;
- u32 sample_width;
- u32 channel;
-}FDcDpAudioConfig;
 
 typedef struct 
 {
@@ -51,13 +45,13 @@ typedef struct
 /************************** Function Prototypes ******************************/
 
 /*get the m and n value with the link_rate*/
-const FDcDpAudioMN *FDcDpGetMN(FDcDpAudioConfig *audio_config, u32 link_rate);
+const FDcDpAudioMN *FDpAudioGetMN(FDpCtrl *instance, u32 link_rate);
 
 /*set the audio config */
-FError FDcDpAudioSetPara(FDpCtrl *instance, FDcDpAudioConfig *audio_cfg);
+FError FDpAudioSetPara(FDpCtrl *instance);
 
 /*enable the audio*/
-FError FDcDpAudioEnable(FDpCtrl *instance);
+FError FDpAudioEnable(FDpCtrl *instance);
 
 #ifdef __cplusplus
 }

@@ -13,7 +13,7 @@
  *
  * FilePath: main.c
  * Date: 2023-03-27 14:54:41
- * LastEditTime: 2023-03-28 17:46:17
+ * Last Modified: 2023-10-27 15:35:44
  * Description:  This file is for gdma main function.
  *
  * Modify History:
@@ -32,10 +32,11 @@
 #include "shell_port.h"
 #endif
 
-#include "common_gdma.h"
-#include "gdma_bdl_transfer_example.h"
 #include "gdma_direct_transfer_example.h"
-#include "gdma_performance_test_example.h"
+#include "gdma_bdl_transfer_example.h"
+#include "gdma_performance_example.h"
+#include "gdma_abort_example.h"
+#include "gdma_multi_channel_example.h"
 /************************** Constant Definitions *****************************/
 
 /**************************** Type Definitions *******************************/
@@ -55,17 +56,11 @@ int main()
     LSUserShellLoop();    
 #else
     /* if shell command is not enabled, run example one by one */
-    {
-        FGdmaDirectTransferExample();
-    }
-
-    {
-        FGdmaBDLTransferExample(); 
-    }
-
-    {
-        FGdmaPerformanceTestExample();
-    }
+    FGdmaDirectTransferExample();
+    FGdmaBDLTransferExample(); 
+    FGdmaPerformanceTestExample();
+    FGdmaAbortExample();
+    FGdmaMultiChannelExample();
 #endif
     return 0;
 }

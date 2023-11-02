@@ -389,7 +389,8 @@ static FError FSerialDdmaMioDeinit()
 int FSerialDdmaMioExample()
 {
     int ret = 0;
-
+    /*init iomux*/
+    FIOMuxInit();
     /* hardware init */
     ret = FSerialDdmaMioInit();
     if (ret != FT_SUCCESS)
@@ -431,7 +432,7 @@ int FSerialDdmaMioExample()
         FSERIAL_ERROR("FSerialDdmaDeinit() erroe ==> UART id: %d", UART_CONTROLLER_ID);
     }
     /*deinit iopad*/
-    FIOPadDeInit();
+    FIOMuxDeInit();
     /* print message on example run result */
     if (0 == ret)
     {

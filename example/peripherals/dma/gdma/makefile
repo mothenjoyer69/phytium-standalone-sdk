@@ -2,13 +2,11 @@
 PROJECT_DIR = $(CURDIR)
 SDK_DIR ?= $(CURDIR)/../../../..
 
-
 USER_CSRC := main.c
 USER_CSRC += $(wildcard  src/*.c)
 
 USER_INCLUDE := $(PROJECT_DIR)	\
 				$(PROJECT_DIR)/inc \
-
 
 include $(SDK_DIR)/tools/build/makeall.mk
 
@@ -17,3 +15,6 @@ image:
 	make clean
 	make all -j
 	cp ./$(IMAGE_OUT_NAME).elf $(USR_BOOT_DIR)/baremetal.elf
+ifdef CONFIG_OUTPUT_BINARY
+	cp ./$(IMAGE_OUT_NAME).bin $(USR_BOOT_DIR)/baremetal.bin
+endif

@@ -26,9 +26,10 @@
 #ifndef  FSDIF_TIMING_H
 #define  FSDIF_TIMING_H
 
-#include "sdkconfig.h"
+#include "fboard_port.h"
 #include "ftypes.h"
 #include "fsdif.h"
+
 
 #ifdef __cplusplus
 extern "C"

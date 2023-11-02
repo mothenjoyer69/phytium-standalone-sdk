@@ -26,12 +26,14 @@
 #define FDCDP_H
 
 #include "fdc.h"
+#include "fdp.h"
 #include "ftypes.h"
 #include "fparameters.h"
-#include "fdp.h"
+
 
 /************************** Constant Definitions *****************************/
 #define FMEDIA_DEFAULT_PARAM_ERR FT_MAKE_ERRCODE(ErrModBsp, ErrBspMEDIA, 1)
+#define FMEDIA_ERR_PARA FT_MAKE_ERRCODE(ErrModBsp, ErrBspMEDIA, 2)
 #define FMEDIA_ERR_PIXEL FT_MAKE_ERRCODE(ErrModBsp, ErrBspMEDIA, 3)
 #define FMEDIA_ERR_EDID FT_MAKE_ERRCODE(ErrModBsp, ErrBspMEDIA, 4)
 #define FMEDIA_ERR_HPD_DISCONNECTED  FT_MAKE_ERRCODE(ErrModBsp, ErrBspMEDIA, 5)
@@ -57,6 +59,7 @@
 #define FDP_LIGHT_ADJUST_CMD 0x1
 #define FDP_CMD_STATE_OFFSET 28
 #define FDP_LIGHT_VALUE_OFFSET 21
+
 
 #ifdef __cplusplus
 extern "C"

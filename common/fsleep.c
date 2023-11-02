@@ -29,19 +29,32 @@
 #include "fparameters.h"
 #include "ftypes.h"
 
-static u32 fsleep_general(u32 ticks, u32 div)
-{
-    u64 end_time;
-    u64 cur_time;
-    GenericTimerStart(GENERIC_TIMER_ID0);
-    cur_time = GenericTimerRead(GENERIC_TIMER_ID0);
-    end_time = cur_time + (u64)(ticks * GenericTimerFrequecy() / div);
+#define TIMER_COUNT_MAX  -1ULL
 
-    do
+static u32 fsleep_general(u32 delay_time, u32 resolution)
+{
+    volatile u64 cur_tick;
+    volatile u64 old_tick;
+    volatile u64 pass_tick = 0;
+    volatile u64 need_tick;
+
+    GenericTimerStart(GENERIC_TIMER_ID0);
+    need_tick = (u64)(delay_time * GenericTimerFrequecy() / resolution);
+    old_tick = GenericTimerRead(GENERIC_TIMER_ID0);
+
+    while (pass_tick < need_tick)
     {
-        cur_time = GenericTimerRead(GENERIC_TIMER_ID0);
+        cur_tick = GenericTimerRead(GENERIC_TIMER_ID0);
+
+        if (cur_tick == old_tick)
+            continue;
+        else if (cur_tick > old_tick)
+            pass_tick += cur_tick - old_tick;
+        else
+            pass_tick += cur_tick + TIMER_COUNT_MAX - old_tick;
+
+        old_tick = cur_tick;
     }
-    while (cur_time < end_time);
 
     return 0;
 }

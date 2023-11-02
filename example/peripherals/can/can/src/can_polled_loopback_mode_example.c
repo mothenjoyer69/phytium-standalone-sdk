@@ -62,7 +62,8 @@ int FCanPolledLoopbackExample()
     FCanCtrl *instance_p;
     int send_times = 0;
     int i = 0;
-
+    /*init iomux*/
+    FIOMuxInit();
     for (can_id = FCAN0_ID; can_id < FCAN_NUM ; can_id++)
     {
         FIOPadSetCanMux(can_id);
@@ -207,7 +208,7 @@ int FCanPolledLoopbackExample()
         FCanDeInitialize(&can[can_id]);
     }
 
-    FIOPadDeInit();/*iopad deinit */
+    FIOMuxDeInit();/*init iomux */
     
     /* print message on example run result */
     if (ret == FT_SUCCESS)

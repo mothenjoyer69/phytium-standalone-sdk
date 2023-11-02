@@ -43,7 +43,7 @@
 static FDcDp dcdp_config;
 static GraphicsTest blt_buffer;
 
-static u8 *static_frame_buffer_address = 0xa0000000 ;
+static u8 *static_frame_buffer_address = (u8 *)0xa0000000 ;
 
 static void FMediaHpdBreakCallback(void *args, u32 index);
 static void FMediaHpdConnectCallback(void *args, u32 index);
@@ -391,7 +391,7 @@ FError FMediaExample(void)
     ret = FDcDpInitialize(&dcdp_config, channel);
     if (ret != FMEDIA_DCDP_SUCCESS)
     {
-        printf("FMediaCtrlProbe probe error!\n");
+        printf("FDcDpInitialize  error!\n");
         goto err;
     }
 

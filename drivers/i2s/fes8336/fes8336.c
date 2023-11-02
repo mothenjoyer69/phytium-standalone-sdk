@@ -28,7 +28,6 @@
 #include "fes8336.h"
 #include "fiopad.h"
 
-
 #include "fparameters.h"
 #include "fi2c.h"
 #include "fi2c_hw.h"

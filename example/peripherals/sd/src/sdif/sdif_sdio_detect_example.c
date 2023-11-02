@@ -137,7 +137,8 @@ int FSdifSdioCardDetectExample(void)
     s_inst_config.isUHSCard = FALSE;
     s_inst_config.sdioCardInt = FSdifSdioCardIntCallback;
     s_inst_config.sdioCardIntArg = NULL;
-
+    /*init iomux*/
+    FIOMuxInit();
     /* set SDIO interrupt pin mux */
     FIOPadSetSdMux(s_inst_config.hostId);
 
@@ -161,7 +162,7 @@ err_exit:
     SDIO_Deinit(&s_inst.card);
     SDMMC_OSADeInit();
     FSdifTimingDeinit();
-    FIOPadDeInit();
+    FIOMuxDeInit();
 
     return err;
 }

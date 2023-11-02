@@ -195,6 +195,8 @@ static FError FSerialIntrInit(u32 id, FPl011Format *format, FPl011 *uart_p)
     }
     memcpy(&config_value, config_p, sizeof(FPl011Config)) ;
 #ifdef CONFIG_TARGET_E2000
+    /*init iomux*/
+    FIOMuxInit();
     FIOPadSetUartMux(id);
 #endif
     ret = FPl011CfgInitialize(uart_p, &config_value);
@@ -287,7 +289,7 @@ int FSerialIntrExample()
     }
     /*deinit iopad*/
 #ifdef CONFIG_TARGET_E2000
-    FIOPadDeInit();
+    FIOMuxDeInit();
 #endif
     if (0 == ret)
     {

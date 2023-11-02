@@ -138,6 +138,7 @@ FIOCtrlFunc FIOCtrlGetFunc(FIOCtrl *instance_p, const FIOCtrlPinIndex pin)
 FError FIOCtrlSetFunc(FIOCtrl *instance_p, const FIOCtrlPinIndex pin, FIOCtrlFunc func)
 {
     FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     FIOCTRL_ASSERT_REG_OFF(pin);
     FIOCTRL_ASSERT_FUNC(func);
 

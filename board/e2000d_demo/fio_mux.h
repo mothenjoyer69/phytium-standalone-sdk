@@ -25,8 +25,8 @@
 #ifndef  FIO_MUX_H
 #define  FIO_MUX_H
 
-#include "sdkconfig.h"
 #include "ftypes.h"
+#include "fboard_port.h"
 #ifdef __cplusplus
 extern "C"
 {
@@ -44,7 +44,8 @@ void FIOPadSetUartMux(u32 uart_id);
 void FIOPadSetI2sMux(void);
 void FIOPadSetSdMux(u32 sd_id);
 
-void FIOPadDeInit(void);
+_WEAK void FIOMuxInit(void);
+_WEAK void FIOMuxDeInit(void);
 #ifdef __cplusplus
 }
 #endif

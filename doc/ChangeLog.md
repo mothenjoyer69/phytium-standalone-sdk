@@ -1,3 +1,66 @@
+# Phytium Standalone SDK 2023-11-02 ChangeLog
+
+Change Log since 2023-11-02
+
+## example
+
+- Add jtag debugging example and gdb scripts
+
+## tools
+
+- Add openocd scripts
+
+# Phytium Standalone SDK 2023-11-02 ChangeLog
+
+Change Log since 2023-11-02
+
+## IDE
+
+- Add IDE related script files
+
+# Phytium Standalone SDK 2023-11-1 ChangeLog
+
+Change Log since 2023-10-31
+
+## example
+
+- add gdma abort and multi-channel examples
+- modify direct, bdl, performance examples
+
+## drivers
+
+- important corrections in gdma driver
+
+# Phytium Standalone SDK 2023-10-31 ChangeLog
+
+Change Log since 2023-10-31
+
+## driver
+
+- Modify the media driver, delete the kconfig ,only use the lib 
+- Change the example to adapt the driver
+
+# Phytium Standalone SDK 2023-10-31 ChangeLog
+
+Change Log since 2023-10-31
+
+## parameters
+
+- Modify the definition method of bit macros in the parameter descriptions in can, i2c, and mio
+
+# Phytium Standalone SDK 2023-10-31 ChangeLog
+
+Change Log since 2023-10-31
+
+## board
+
+- Add fboard_port.c and fboard_port.h
+- modify iomux logic
+
+## example
+
+- Adapt to the iomux modifications
+
 # Phytium Standalone SDK 2023-10-26 ChangeLog
 
 Change Log since 2023-10-25
