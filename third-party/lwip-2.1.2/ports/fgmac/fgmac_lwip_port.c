@@ -293,7 +293,10 @@ FError FGmacLwipPortInit(FGmacLwipPort * instance_p)
         /* code */
         FGMAC_LWIP_PORT_GMAC_DEBUG_W("mac addr[%d] is %x ",i,instance_p->hwaddr[i]);
     }
-
+    if(instance_p->feature & FGMAC_LWIP_PORT_CONFIG_MULTICAST_ADDRESS_FILITER)
+    {
+       FGmacMulticastHashEnable(gmac_p);
+    }
     FGmacSetMacAddr(instance_p->instance.config.base_addr, (void *)(instance_p->hwaddr));
     
     /* step 4: initialize phy */

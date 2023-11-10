@@ -22,6 +22,7 @@
  * 1.0   wangxiaodong  2022/5/26  first release
  * 1.1   wangxiaodong  2022/9/23  improve functions
  * 1.2   zhangyan      2022/12/7  improve functions
+ * 1.3   huangjin      2023/10/31 improve functions
  */
 
 #include "string.h"
@@ -658,6 +659,20 @@ FError FCanSend(FCanCtrl *instance_p, FCanFrame *frame_p)
     while (FCAN_TX_FIFO_FULL(instance_p));
 
     u32 can_send_dlc = FCanSetDlcLen(frame_p->candlc);
+    /* 根据use_canfd判断dlc是否有效 */
+    if (instance_p->use_canfd == FALSE)
+    {
+        if(can_send_dlc <= 8)
+        {
+            FCAN_DEBUG("FCanSend protocol is:%s\n", "can");
+            FASSERT(can_send_dlc <= 8);
+        }
+    }
+    else
+    {
+        FCAN_DEBUG("FCanSend protocol is:%s\n", "canfd");
+        FASSERT(instance_p->use_canfd == TRUE);
+    }
 
     if (frame_p->canid & CAN_EFF_FLAG)
     {
@@ -930,7 +945,7 @@ FError FCanBaudrateSet(FCanCtrl *instance_p, FCanBaudrateConfig *baudrate_p)
 }
 
 /**
- * @name: FCanFdEnable
+ * @name: FCanEnable
  * @msg:  Enable or disable can.
  * @param {FCanCtrl} *instance_p, instance of FCanCtrl controller
  * @param {boolean} enable, TRUE-enable canfd, FALSE-disable canfd.
@@ -1002,7 +1017,12 @@ FError FCanIdMaskFilterSet(FCanCtrl *instance_p, FCanIdMaskConfig *id_mask_p)
         id = id_mask_p->id << FCAN_ACC_IDN_SHIFT;
         mask = id_mask_p->mask << FCAN_ACC_IDN_SHIFT;
     }
-
+    else
+    {
+        id = id_mask_p->id;
+        mask = id_mask_p->mask;
+    }
+    
     FCAN_WRITE_REG32(base_address, id_reg_offset, id);
     FCAN_WRITE_REG32(base_address, mask_reg_offset, mask);
 
@@ -1149,4 +1169,3 @@ FError FCanSetMode(FCanCtrl *instance_p, u32 tran_mode)
 
     return FCAN_SUCCESS;
 }
-

@@ -1,3 +1,52 @@
+# Phytium Standalone SDK 2023-11-9 ChangeLog
+
+Change Log since 2023-11-9
+
+## driver
+
+- Code specification modification
+
+
+# Phytium Standalone SDK 2023-11-6 ChangeLog
+
+Change Log since 2023-10-26
+
+## driver
+
+- add FGmac_SetHash and FGmac_DeleteHash function to support gmac hash register configuration.
+
+## example
+
+- lwip multicast example added,which can show multicast hash feature of mac controller.
+
+## third-party
+
+- add gmac_filter_update api to support gmac hash fitering multicast frame.
+
+# Phytium Standalone SDK 2023-11-6 ChangeLog
+
+Change Log since 2023-11-6
+
+## example
+
+- modify can and canfd
+
+# Phytium Standalone SDK 2023-11-6 ChangeLog
+
+Change Log since 2023-11-6
+
+## soc
+
+- add fmmu_table.c and fcpu_affinity_mask.c
+
+# Phytium Standalone SDK 2023-11-3 ChangeLog
+
+Change Log since 2023-11-3
+
+## example
+
+- sd example debug
+
 # Phytium Standalone SDK 2023-11-02 ChangeLog
 
 Change Log since 2023-11-02

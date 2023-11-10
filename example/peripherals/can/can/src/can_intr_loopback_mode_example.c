@@ -20,6 +20,7 @@
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  * 1.0   zhangyan   2023/2/24   first release
+ * 1.1   huangjin   2023/11/01  improve functions
  */
 
 /***************************** Include Files *********************************/
@@ -103,7 +104,10 @@ static void FCanRxIrqCallback(void *args)
         can0_recv_times++;
         if (can0_recv_times == CAN_LOOPBACK_TEST_TIMES)
         {
-            printf("\r\nCan 0 recv is equal to can 1 send, can0_recv_times=%d\r\n", can0_recv_times);
+            if((recv_frame.canid & CAN_EFF_FLAG) == 0)
+                printf("Can 0 recv is equal to can 1 send, use standard frame, can0_recv_times=%d.\n", can0_recv_times);
+            else
+                printf("Can 0 recv is equal to can 1 send, use extern frame, can0_recv_times=%d.\n", can0_recv_times);
             can0_recv_irq_flag = 1;
             can0_recv_times = 0;
         }
@@ -136,7 +140,10 @@ static void FCanRxIrqCallback(void *args)
             can1_recv_times++;
             if (can1_recv_times == CAN_LOOPBACK_TEST_TIMES)
             {
-                printf("\r\nCan 1 recv is equal to can 0 send, can1_recv_times=%d\r\n", can1_recv_times);
+                if((recv_frame.canid & CAN_EFF_FLAG) == 0)
+                    printf("Can 1 recv is equal to can 0 send, use standard frame, can1_recv_times=%d.\n", can1_recv_times);
+                else
+                    printf("Can 1 recv is equal to can 0 send, use extern frame, can1_recv_times=%d.\n", can1_recv_times);
                 can1_recv_irq_flag = 1;
                 can1_recv_times = 0;
             }
@@ -254,6 +261,8 @@ int FCanIntrLoopbackExample()
     FCanCtrl *instance_p;
     int send_times = 0;
     int i = 0;
+    printf("Use can2.0 protocol!\n");
+
     /*init iomux*/
     FIOMuxInit();
     for (can_id = FCAN0_ID; can_id < FCAN_NUM ; can_id++)
@@ -271,7 +280,7 @@ int FCanIntrLoopbackExample()
         /*set to normal mode*/
         FCanSetMode(&can[can_id], FCAN_PROBE_NORMAL_MODE);
     }
-    /*Baud rate is configured as 1M*/
+    /*Baud rate is configured as 500K*/
     FCanBaudrateConfig arb_segment_config;
     FCanBaudrateConfig data_segment_config;
     memset(&arb_segment_config, 0, sizeof(arb_segment_config));
@@ -301,71 +310,100 @@ int FCanIntrLoopbackExample()
             return FCAN_FAILURE;
 
         }
-        /* set filter */
-        FCanIdMaskConfig id_mask;
-        memset(&id_mask, 0, sizeof(id_mask));
-        for (int i = 0; i < FCAN_ACC_ID_REG_NUM; i++)
+    }
+    /* 首先测试标准帧，再测试扩展帧 */
+    u8 ide_flag = 0;
+    for(ide_flag = 0 ; ide_flag < 2; ide_flag++)
+    {
+        for (can_id = FCAN0_ID; can_id < FCAN_NUM; can_id++)
         {
-            id_mask.filter_index = i;
-            id_mask.id = 0;
-            id_mask.mask = FCAN_ACC_IDN_MASK;
-            ret |= FCanIdMaskFilterSet(&can[can_id], &id_mask);
+            /* set filter */
+            FCanIdMaskConfig id_mask;
+            FCanEnable(&can[can_id], FALSE);
+            memset(&id_mask, 0, sizeof(id_mask));
+            for (int i = 0; i < FCAN_ACC_ID_REG_NUM; i++)
+            {
+                id_mask.filter_index = i;
+                id_mask.id = 0;
+                id_mask.mask = FCAN_ACC_IDN_MASK;
+                if ( ide_flag == 1 )
+                {
+                    id_mask.type = EXTEND_FRAME;
+                }
+                ret |= FCanIdMaskFilterSet(&can[can_id], &id_mask);
+            }
+
+            if (ret != FCAN_SUCCESS)
+            {
+                FCAN_TEST_ERROR("Can%d set mask filter error", can_id);
+                return FCAN_FAILURE;
+
+            }
+            /* Identifier mask enable */
+            FCanIdMaskFilterEnable(&can[can_id]);
+            /* init interrupt */
+            FCanIrqSet(&can[can_id]);
+            /*can enable*/
+            FCanEnable(&can[can_id], TRUE);
         }
 
-        if (ret != FCAN_SUCCESS)
-        {
-            FCAN_TEST_ERROR("Can%d set mask filter error", can_id);
-            return FCAN_FAILURE;
+        fsleep_millisec(CAN_LOOPBACK_TEST_PERIAD_MS);
+        memset(&send_frame, 0, sizeof(FCanFrame));
+        send_frame.canid = CAN_TEST_SEND_ID;
+        send_frame.candlc = CAN_TEST_SEND_STID_LENGTH;
 
-        }
-        /* Identifier mask enable */
-        FCanIdMaskFilterEnable(&can[can_id]);
-        /* init interrupt */
-        FCanIrqSet(&can[can_id]);
-        /*can enable*/
-        FCanEnable(&can[can_id], TRUE);
-    }
-    
-    fsleep_millisec(CAN_LOOPBACK_TEST_PERIAD_MS);
-    memset(&send_frame, 0, sizeof(FCanFrame));
-    send_frame.canid = CAN_TEST_SEND_ID;
-    send_frame.canid &= CAN_SFF_MASK;
-    send_frame.candlc = CAN_TEST_SEND_LENGTH;
-    /* can 0 send, can 1 receive */
-    for (send_times = 0; send_times < CAN_LOOPBACK_TEST_TIMES; send_times++)
-    {
-        for (i = 0; i < send_frame.candlc; i++)
+        if (ide_flag == 0)
         {
-            send_frame.data[i] = i + send_times;
+            send_frame.canid &= CAN_SFF_MASK;
         }
-        instance_p = &can[FCAN0_ID];
-        ret = FCanSend(instance_p, &send_frame);
-        if (ret != 0)
+        else
         {
-            FCAN_TEST_ERROR("Can%d send %d times error.", FCAN0_ID, send_times);
-            return FCAN_FAILURE;
+            send_frame.canid |= CAN_EFF_FLAG;
         }
-        fsleep_millisec(CAN_LOOPBACK_TEST_PERIAD_MS);
-    }
-    
-    memset(&send_frame, 0, sizeof(FCanFrame));
-    send_frame.canid = CAN_TEST_SEND_ID;
-    send_frame.canid &= CAN_SFF_MASK;
-    send_frame.candlc = CAN_TEST_SEND_LENGTH;
-    for (send_times = 0; send_times < CAN_LOOPBACK_TEST_TIMES; send_times++)
-    {
-        for (i = 0; i < send_frame.candlc; i++)
+        /* can 0 send, can 1 receive */
+        for (send_times = 0; send_times < CAN_LOOPBACK_TEST_TIMES; send_times++)
         {
-            send_frame.data[i] = i + send_times;
+            for (i = 0; i < send_frame.candlc; i++)
+            {
+                send_frame.data[i] = i + send_times;
+            }
+            instance_p = &can[FCAN0_ID];
+            ret = FCanSend(instance_p, &send_frame);
+            if (ret != 0)
+            {
+                FCAN_TEST_ERROR("Can%d send %d times error.", FCAN0_ID, send_times);
+                return FCAN_FAILURE;
+            }
+            fsleep_millisec(CAN_LOOPBACK_TEST_PERIAD_MS);
         }
-        instance_p = &can[FCAN1_ID];
-        ret = FCanSend(instance_p, &send_frame);
-        if (ret != 0)
+        
+        memset(&send_frame, 0, sizeof(FCanFrame));
+        send_frame.canid = CAN_TEST_SEND_ID;
+        send_frame.candlc = CAN_TEST_SEND_STID_LENGTH;
+
+        if (ide_flag == FALSE)
         {
-            FCAN_TEST_ERROR("Can%d send %d times error.", FCAN1_ID, send_times);
-            return FCAN_FAILURE;
+            send_frame.canid &= CAN_SFF_MASK;
         }
-        fsleep_millisec(CAN_LOOPBACK_TEST_PERIAD_MS);
+        else
+        {
+            send_frame.canid |= CAN_EFF_FLAG;
+        }
+        for (send_times = 0; send_times < CAN_LOOPBACK_TEST_TIMES; send_times++)
+        {
+            for (i = 0; i < send_frame.candlc; i++)
+            {
+                send_frame.data[i] = i + send_times;
+            }
+            instance_p = &can[FCAN1_ID];
+            ret = FCanSend(instance_p, &send_frame);
+            if (ret != 0)
+            {
+                FCAN_TEST_ERROR("Can%d send %d times error.", FCAN1_ID, send_times);
+                return FCAN_FAILURE;
+            }
+            fsleep_millisec(CAN_LOOPBACK_TEST_PERIAD_MS);
+        }
     }
 
     for (can_id = FCAN0_ID; can_id < FCAN_NUM; can_id++)

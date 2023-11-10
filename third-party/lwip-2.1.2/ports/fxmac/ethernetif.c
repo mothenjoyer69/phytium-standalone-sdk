@@ -52,7 +52,7 @@
 #endif
 
 #if LWIP_IGMP
-static err_t xmac_filter_update (struct netif *netif,const ip_addr_t *group, enum netif_mac_filter_action action);
+static err_t xmac_filter_update (struct netif *netif,const ip4_addr_t *group, enum netif_mac_filter_action action);
 static u8_t xmac_multicast_entry_mask = 0;
 #endif
 
@@ -514,7 +514,7 @@ static void xmac_hash_update (struct netif *netif, u8_t *ip_addr,
 	SYS_ARCH_UNPROTECT(lev);
 }
 
-static err_t xmac_filter_update (struct netif *netif, const ip_addr_t *group,enum netif_mac_filter_action action)
+static err_t xmac_filter_update (struct netif *netif, const ip4_addr_t *group,enum netif_mac_filter_action action)
 {
 	u8_t temp_mask;
 	unsigned int i;

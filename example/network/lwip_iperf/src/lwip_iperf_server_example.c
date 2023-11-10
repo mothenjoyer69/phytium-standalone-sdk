@@ -187,9 +187,9 @@ void LwipIperfServerDeinit(void)
     printf("Reset all active iperf session complete! \r\n");
     for (int i = 0; i < MAC_NUM; i++)
     {
-    struct netif *netif_p = NULL;
-    netif_p=&board_mac_config[i].netif;
-    LwipPortStop(netif_p,board_mac_config[i].dhcp_en); 
+        struct netif *netif_p = NULL;
+        netif_p=&board_mac_config[i].netif;
+        LwipPortStop(netif_p,board_mac_config[i].dhcp_en); 
     }
 
 }

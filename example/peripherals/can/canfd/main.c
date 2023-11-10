@@ -19,7 +19,7 @@
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * 1.0   zhangyan   2023/2/24   first release
+ * 1.0   zhangyan   2023/2/17   first release
  */
 /***************************** Include Files *********************************/
 
@@ -32,6 +32,7 @@
 #include "shell_port.h"
 #endif
 
+#include "canfd_intr_loopback_mode_example.h"
 #include "canfd_polled_loopback_mode_example.h"
 #include "canfd_id_filter_example.h"
 
@@ -55,6 +56,7 @@ int main()
 #else
     /* if shell command is not enabled, run example one by one */
     {
+        FCanfdIntrLoopbackExample();
 
         FCanfdPolledLoopbackExample();
 

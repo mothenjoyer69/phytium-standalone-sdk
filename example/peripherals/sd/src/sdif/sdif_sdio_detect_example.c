@@ -113,12 +113,11 @@ int FSdifSdioCardDetectExample(void)
 {
     int ret = 0;
     status_t err = 0;
-
+    
+    FSdifTimingInit();
 #ifndef CONFIG_TARGET_PHYTIUMPI /* phytium pi embedded rtl8821cs sdio instead */
     FSdifSdioMW8801PowerUp();
 #endif
-
-    FSdifTimingInit();
     SDMMC_OSAInit();
 
     memset(&s_inst_config, 0, sizeof(s_inst_config));
@@ -137,8 +136,6 @@ int FSdifSdioCardDetectExample(void)
     s_inst_config.isUHSCard = FALSE;
     s_inst_config.sdioCardInt = FSdifSdioCardIntCallback;
     s_inst_config.sdioCardIntArg = NULL;
-    /*init iomux*/
-    FIOMuxInit();
     /* set SDIO interrupt pin mux */
     FIOPadSetSdMux(s_inst_config.hostId);
 
@@ -162,7 +159,6 @@ err_exit:
     SDIO_Deinit(&s_inst.card);
     SDMMC_OSADeInit();
     FSdifTimingDeinit();
-    FIOMuxDeInit();
 
     return err;
 }

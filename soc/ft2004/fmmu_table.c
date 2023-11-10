@@ -11,22 +11,20 @@
  * See the Phytium Public License for more details.
  *
  *
- * FilePath: parameters.c
- * Date: 2022-02-10 14:53:42
- * LastEditTime: 2022-02-17 18:01:06
+ * FilePath: fmmu_table.c
+ * Date: 2023-11-6 10:33:28
+ * LastEditTime: 2023-11-6 10:33:28
  * Description:  This file is for
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
+ * 1.0   zhangyan    2023/11/6       init commit
  */
-
 #include "fmmu.h"
-#include "ftypes.h"
-#include "sdkconfig.h"
 #include "fparameters.h"
 
-#ifdef CONFIG_TARGET_ARMV8_AARCH64
+#ifdef __aarch64__
 
 const struct ArmMmuRegion mmu_regions[] =
 {
@@ -116,60 +114,3 @@ struct mem_desc platform_mem_desc[] =
 const u32 platform_mem_desc_size = sizeof(platform_mem_desc) / sizeof(platform_mem_desc[0]);
 
 #endif
-
-u32 GetCpuMaskToAffval(u32 *cpu_mask, u32 *cluster_id, u32 *target_list)
-{
-    if (*cpu_mask == 0)
-    {
-        return 0;
-    }
-
-    *target_list = 0;
-    *cluster_id = 0;
-
-    if (*cpu_mask & 0x3)
-    {
-        if ((*cpu_mask & 0x3) == 0x3)
-        {
-            *target_list = 3;
-        }
-        else if ((*cpu_mask & 0x1))
-        {
-            *target_list = 1;
-        }
-        else
-        {
-            *target_list = 2;
-        }
-        *cpu_mask &= ~0x3;
-    }
-    else if (*cpu_mask & 0xc)
-    {
-        *cluster_id = 0x100;
-        if ((*cpu_mask & 0xc) == 0xc)
-        {
-            *target_list = 3;
-        }
-        else if ((*cpu_mask & 0x4))
-        {
-            *target_list = 1;
-        }
-        else
-        {
-            *target_list = 2;
-        }
-        *cpu_mask &= ~0xc;
-    }
-    else
-    {
-        *cpu_mask = 0;
-        return 0;
-    }
-
-    return 1;
-}
-
-u64 GetMainCpuAffval(void)
-{
-    return 0;
-}

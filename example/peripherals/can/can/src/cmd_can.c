@@ -46,8 +46,10 @@ static void FCanExampleUsage(void)
     printf("-- run can interrupt loopback mode example at controller \r\n");
     printf("can polled \r\n");
     printf("-- run can polled loopback mode example at controller\r\n");
+#if defined(CONFIG_TARGET_E2000)
     printf("can filter \r\n");
     printf("-- run can id filter example at controller\r\n");
+#endif
 }
 
 /* entry function for can example */
@@ -74,10 +76,12 @@ static int FCanExampleEntry(int argc, char *argv[])
         ret = FCanPolledLoopbackExample();
     }
 
+#if defined(CONFIG_TARGET_E2000)
     if (!strcmp(argv[1], "filter"))
     {
         ret = FCanIdFilterExample();
     }
+#endif
 
     return ret;
 }

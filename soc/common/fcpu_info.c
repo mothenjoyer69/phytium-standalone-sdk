@@ -24,7 +24,6 @@
 #include "fcpu_info.h"
 #include "ferror_code.h"
 #include "fparameters.h"
-#include "fprintk.h"
 
 extern u32 GetAffinity(void); 
 

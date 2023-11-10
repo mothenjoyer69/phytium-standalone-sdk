@@ -217,6 +217,9 @@ const FGmacConfig *FGmacLookupConfig(u32 instance_id);
 /* 完成FGMAC驱动实例的初始化，使之可以使用 */
 FError FGmacCfgInitialize(FGmac *instance_p, const FGmacConfig *cofig_p);
 
+/* 完成FGMAC驱动实例散列组播帧过滤使能*/
+FError FGmacMulticastHashEnable(FGmac *instance_p);
+
 /* 完成FGMAC驱动实例去使能，清零实例数据 */
 FError FGmacDeInitialize(FGmac *instance_p);
 
@@ -252,14 +255,23 @@ void FGmacSetInterruptMask(FGmac *instance_p, u32 intr_type, u32 mask);
 /* 设置FGMAC中断使能位 */
 void FGmacSetInterruptUmask(FGmac *instance_p, u32 intr_type, u32 mask);
 
-/*fgmac deplex mode configuration */
+/*fgmac duplex mode configuration */
 void FGmacControllerDuplexConfig(FGmac *instance_p, u32 duplex);
 
 /*fgmac speed configuration */
 void FGmacControllerSpeedConfig(FGmac *instance_p, u32 speed);
 
-/* 停止FGMAC控制器寄存器 */
+/* 停止FGMAC控制器 */
 void FGmacStop(FGmac *instance_p);
+
+/* 复位FGMAC中断状态寄存器 */
+void FGmacClearIntrStatus(FGmac *instance_p);
+
+/* 在FGMAC散列表中添加Mac地址 */
+FError FGmac_SetHash(FGmac *instance_p, void *mac_address);
+/* 在FGMAC散列表中删除Mac地址 */
+FError FGmac_DeleteHash(FGmac *instance_p, void *mac_address);
+
 #ifdef __cplusplus
 }
 #endif

@@ -60,8 +60,9 @@ int main()
 
         FCanPolledLoopbackExample();
 
-        FCanIdFilterExample();
-
+#if defined(CONFIG_TARGET_E2000)
+    FCanIdFilterExample();
+#endif
     }
 
 #endif

@@ -26,11 +26,12 @@
 #include "fassert.h"
 #include "fiopad.h"
 #include "fsdif_timing.h"
+#include "fio_mux.h"
 
 #define FSDIF_0_SD_CCLK_OUT_DELAY     FIOPAD_AJ45_REG1_OFFSET
 #define FSDIF_1_SD_CCLK_OUT_DELAY     FIOPAD_J53_REG1_OFFSET
 
-static FIOPadCtrl iopad_ctrl;
+extern FIOPadCtrl iopad_ctrl;
 
 static void FSdifSetSDIFDelay(u32 sdif_id)
 {
@@ -146,6 +147,8 @@ const FSdifTiming *FSdifGetTimingSetting(FSdifClkSpeed clock_freq, boolean non_r
                 tuning = &mmc_52mhz;
                 break;
             /* TODO: more clock freq for tuning */
+            default:
+                break;
         }
     }
     else
@@ -163,6 +166,8 @@ const FSdifTiming *FSdifGetTimingSetting(FSdifClkSpeed clock_freq, boolean non_r
                 tuning = &sd_100mhz;
                 break;
             /* TODO: more clock freq for tuning */
+            default:
+                break;
         }
     }
 
@@ -171,10 +176,10 @@ const FSdifTiming *FSdifGetTimingSetting(FSdifClkSpeed clock_freq, boolean non_r
 
 void FSdifTimingInit(void)
 {
-    (void)FIOPadCfgInitialize(&iopad_ctrl, FIOPadLookupConfig(FIOPAD0_ID));
+    FIOMuxInit();
 }
 
 void FSdifTimingDeinit(void)
 {
-    FIOPadDeInitialize(&iopad_ctrl);
+    FIOMuxDeInit();
 }

@@ -78,6 +78,9 @@ extern "C"
 #define GMAC_RX_DESCNUM     128
 #define GMAC_TX_DESCNUM     128
 
+
+#define FGMAC_LWIP_PORT_CONFIG_MULTICAST_ADDRESS_FILITER  BIT(1) /* Allow multicast address hash filtering  */
+
 typedef struct
 {
     u32 instance_id;
@@ -98,6 +101,7 @@ typedef struct
 
     u8 is_ready;   /* Ft_LwipPort_Gmac Object first need Init use Ft_LwipPort_GmacObjec_Init */
     struct LwipPort *stack_pointer; /* Docking data stack data structure */
+    u32 feature;
     u8 hwaddr[FGMAX_MAX_HARDWARE_ADDRESS_LENGTH];
 } FGmacLwipPort;
 

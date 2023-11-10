@@ -27,7 +27,6 @@
 #include "fparameters.h"
 #include "fgeneric_timer.h"
 #include "faarch64.h"
-#include "sdkconfig.h"
 #include "fassert.h"
 #include "fkernel.h"
 
