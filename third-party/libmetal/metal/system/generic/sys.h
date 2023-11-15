@@ -40,7 +40,7 @@ struct metal_state {
 	struct metal_common_state common;
 };
 
-#ifdef METAL_INTERNAL
+#if 1
 
 /**
  * @brief restore interrupts to state before disable_global_interrupt()

@@ -36,6 +36,51 @@ extern "C"
 #define FAARCH64_USE __aarch64__
 #endif
 
+#ifndef ASM
+#define ASM                                         __asm
+#endif
+
+#ifndef INLINE
+#define INLINE                                      __inline
+#endif
+
+#ifndef STATIC_INLINE
+#define STATIC_INLINE                               static inline
+#endif
+
+#ifndef USED
+#define USED                                        __attribute__((used))
+#endif
+
+#ifndef WEAK
+#define WEAK                                        __attribute__((weak))
+#endif
+
+#ifndef CLZ
+#define CLZ(value)                                  (__builtin_clz(value))
+#endif
+
+#ifndef CLZL
+#define CLZL(value)                                  (__builtin_clzl(value))
+#endif
+
+#ifndef CTZ
+#define CTZ(value)                                  (__builtin_ctz(value))
+#endif
+
+#ifndef CTZL
+#define CTZL(value)                                  (__builtin_ctzl(value))
+#endif
+
+#ifndef NORETURN
+#define NORETURN                                    __attribute__ ((__noreturn__))
+#endif
+
+#ifndef DEPRECATED
+#define DEPRECATED                                  __attribute__((deprecated))
+#endif
+
+
 #ifdef __cplusplus
 }
 #endif

@@ -195,7 +195,7 @@ u64 GenericTimerRead(u32 id)
     FASSERT_MSG((id == GENERIC_TIMER_ID0) || (id == GENERIC_TIMER_ID1), "Please use correct int id");
 
     if(id == GENERIC_TIMER_ID0)
-    {
+    {        
 	    return AARCH64_READ_SYSREG(cntpct_el0);
     }
     else

@@ -37,7 +37,7 @@
   5. make load_kconfig LOAD_CONFIG_NAME=`<kconfig configuration files>` 基于“make list_kconfig”列举的配置文件进行加载。对于psci_test、psci_slave这两个工程需要在各自的根路径下使用此指令，保持两个目录加载配置的两个工程SOC型号以及AARCHxx一致。在此文档同目录下使用此指令，加载的是boot程序的配置文件,也需要保持SOC型号以及AARCHxx一致。
 - 具体使用方法为：
 
-  - 在次文档的根目录下
+  - 在此文档的根目录下
   - make + 以上指令
 
 ### 2.3 构建和下载
@@ -72,11 +72,11 @@
 3. 按照以下方式将elf 文件烧录至开发板内存种
 
 ```
-    setenv ipaddr 192.168.4.20              
-    setenv serverip 192.168.4.50            
-    setenv gatewayip 192.168.4.1           
-    tftpboot f0000000 boot.elf              
-    bootelf -p f0000000                     
+    setenv ipaddr 192.168.4.20            
+    setenv serverip 192.168.4.50          
+    setenv gatewayip 192.168.4.1         
+    tftpboot f0000000 boot.elf            
+    bootelf -p f0000000                   
 ```
 
 1. 程序内交互命令：

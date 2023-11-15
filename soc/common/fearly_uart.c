@@ -37,7 +37,7 @@ void FEarlyUartProbe(void)
 {
     FPl011Config config;
     config = *FPl011LookupConfig(EARLY_UART_CTRL_ID);
-    FPl011CfgInitialize(&early_uart, &config);
+    FPl011CfgGeneralInitialize(&early_uart, &config);
     FPl011SetOptions(&early_uart, FPL011_OPTION_UARTEN | FPL011_OPTION_RXEN | FPL011_OPTION_TXEN | FPL011_OPTION_FIFOEN );
     return;
 }

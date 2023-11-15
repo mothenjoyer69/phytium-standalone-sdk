@@ -204,7 +204,7 @@ int rpmsg_demo_listening(int argc, char *argv[])
     }
     else
     {
-        rpdev = platform_create_rpmsg_vdev(platform, 0, VIRTIO_DEV_DEVICE, NULL,NULL);
+        rpdev = platform_create_rpmsg_vdev(platform, 0, VIRTIO_DEV_SLAVE, NULL,NULL);
         if (!rpdev)
         {
             DEMO_LIST_SLAVE_DEBUG_E("Failed to create rpmsg virtio device.\r\n");

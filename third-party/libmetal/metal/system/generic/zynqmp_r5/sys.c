@@ -1,6 +1,5 @@
 /*
  * Copyright (c) 2016, Xilinx Inc. and Contributors. All rights reserved.
- * Copyright (C) 2022, Advanced Micro Devices, Inc.
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -21,6 +20,8 @@
 #include "xreg_cortexr5.h"
 #include "xscugic.h"
 
+#define MPU_REGION_SIZE_MIN 0x20
+
 void sys_irq_restore_enable(unsigned int flags)
 {
 	Xil_ExceptionEnableMask(~flags);
@@ -30,7 +31,8 @@ unsigned int sys_irq_save_disable(void)
 {
 	unsigned int state = mfcpsr() & XIL_EXCEPTION_ALL;
 
-	if (state != XIL_EXCEPTION_ALL) {
+	if (state != XIL_EXCEPTION_ALL)
+	{
 		Xil_ExceptionDisableMask(XIL_EXCEPTION_ALL);
 	}
 	return state;
@@ -60,16 +62,32 @@ void metal_weak metal_generic_default_poll(void)
 	metal_asm volatile("wfi");
 }
 
-/**
- * The code moved to cortexr5/xil_mpu.c:Xil_MemMap()
- * NULL in pa masks possible Xil_MemMap() errors.
- */
 void *metal_machine_io_mem_map(void *va, metal_phys_addr_t pa,
-			       size_t size, unsigned int flags)
+							   size_t size, unsigned int flags)
 {
-	void *__attribute__((unused)) physaddr;
+	size_t rsize = MPU_REGION_SIZE_MIN;
+	metal_phys_addr_t base_pa;
 
-	physaddr = Xil_MemMap(pa, size, flags);
-	metal_assert(physaddr == (void *)pa);
+	if (!flags)
+		return va;
+	while (1)
+	{
+		if (rsize < size)
+		{
+			rsize <<= 1;
+			continue;
+		}
+		else
+		{
+			base_pa = pa & ~(rsize - 1);
+			if ((base_pa + rsize) < (pa + size))
+			{
+				rsize <<= 1;
+				continue;
+			}
+			break;
+		}
+	}
+	Xil_SetMPURegion(base_pa, rsize, flags);
 	return va;
 }

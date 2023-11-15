@@ -27,10 +27,8 @@
 #include "ftypes.h"
 #include "fassert.h"
 #include "fparameters.h"
-#include "fcompiler.h"
-
 #include "fdrivers_port.h"
-
+#include "fcompiler.h"
 #ifdef __cplusplus
 extern "C"
 {

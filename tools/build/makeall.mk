@@ -29,7 +29,9 @@ ifneq ($(wildcard $(SDK_DIR)/tools/build_baremetal.mk),)
 $(error SDK_DIR/tools/build_baremetal.mk dose not exist)
 endif
 
-all: $(IMAGE_NAME).elf
+
+
+all: check_sdkconfig $(IMAGE_NAME).elf
 # user makefile
 include $(SDK_DIR)/board/user/user_make.mk
 # linker

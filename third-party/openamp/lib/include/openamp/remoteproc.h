@@ -20,7 +20,7 @@
 extern "C" {
 #endif
 
-#define RSC_NOTIFY_ID_ANY 0xFFFFFFFFU
+#define RSC_NOTIFY_ID_ANY 0xFFFFFFFFUL
 
 #define RPROC_MAX_NAME_LEN 32
 
@@ -233,7 +233,7 @@ struct fw_rsc_trace {
  * @da: device address
  * @align: the alignment between the consumer and producer parts of the vring
  * @num: num of buffers supported by this vring (must be power of two)
- * @notifyid is a unique rproc-wide notify index for this vring. This notify
+ * @notifyid: is a unique rproc-wide notify index for this vring. This notify
  * index is used when kicking a remote remoteproc, to let it know that this
  * vring is triggered.
  * @reserved: reserved (must be zero)
@@ -371,9 +371,9 @@ struct remoteproc {
 	struct metal_list mems;
 	struct metal_list vdevs;
 	unsigned long bitmap;
-	const struct remoteproc_ops *ops;
+	struct remoteproc_ops *ops;
 	metal_phys_addr_t bootaddr;
-	const struct loader_ops *loader;
+	struct loader_ops *loader;
 	unsigned int state;
 	void *priv;
 };
@@ -399,7 +399,7 @@ struct remoteproc {
  */
 struct remoteproc_ops {
 	struct remoteproc *(*init)(struct remoteproc *rproc,
-				   const struct remoteproc_ops *ops, void *arg);
+				   struct remoteproc_ops *ops, void *arg);
 	void (*remove)(struct remoteproc *rproc);
 	void *(*mmap)(struct remoteproc *rproc,
 		      metal_phys_addr_t *pa, metal_phys_addr_t *da,
@@ -423,7 +423,6 @@ struct remoteproc_ops {
 	 * @da - device address
 	 * @va - virtual address
 	 * @size - memory size
-	 * @buf - pointer to remoteproc_mem struct object to store result
 	 *
 	 * @returns remoteproc memory pointed by buf if success, otherwise NULL
 	 */
@@ -493,43 +492,48 @@ enum remoteproc_state {
 };
 
 /**
- * @brief Initializes remoteproc resource.
+ * remoteproc_init
  *
- * @param rproc	Pointer to remoteproc instance
- * @param ops	Pointer to remoteproc operations
- * @param priv	Pointer to private data
+ * Initializes remoteproc resource.
  *
- * @return Created remoteproc pointer
+ * @rproc - pointer to remoteproc instance
+ * @ops - pointer to remoteproc operations
+ * @priv - pointer to private data
+ *
+ * @returns created remoteproc pointer
  */
 struct remoteproc *remoteproc_init(struct remoteproc *rproc,
-				   const struct remoteproc_ops *ops,
-				   void *priv);
+				   struct remoteproc_ops *ops, void *priv);
 
 /**
- * @brief Remove remoteproc resource
+ * remoteproc_remove
  *
- * @param rproc	Pointer to remoteproc instance
+ * Remove remoteproc resource
  *
- * @return 0 for success, negative value for failure
+ * @rproc - pointer to remoteproc instance
+ *
+ * returns 0 for success, negative value for failure
  */
 int remoteproc_remove(struct remoteproc *rproc);
 
 /**
- * @brief Initialize remoteproc memory
+ * remoteproc_init_mem
  *
- * @param mem	Pointer to remoteproc memory
- * @param name	Memory name
- * @param pa	Physical address
- * @param da	Device address
- * @param size	Memory size
- * @param io	Pointer to the I/O region
+ * Initialize remoteproc memory
+ *
+ * @mem - pointer to remoteproc memory
+ * @name - memory name
+ * @pa - physical address
+ * @da - device address
+ * @size - memory size
+ * @io - pointer to the I/O region
  */
 static inline void
 remoteproc_init_mem(struct remoteproc_mem *mem, const char *name,
 		    metal_phys_addr_t pa, metal_phys_addr_t da,
 		    size_t size, struct metal_io_region *io)
 {
-	if (!mem || !io || size == 0)
+	if (!mem)
 		return;
 	if (name)
 		strncpy(mem->name, name, sizeof(mem->name));
@@ -542,10 +546,12 @@ remoteproc_init_mem(struct remoteproc_mem *mem, const char *name,
 }
 
 /**
- * @brief Add remoteproc memory
+ * remoteproc_add_mem
  *
- * @param rproc	Pointer to remoteproc
- * @param mem	Pointer to remoteproc memory
+ * Add remoteproc memory
+ *
+ * @rproc - pointer to remoteproc
+ * @mem - pointer to remoteproc memory
  */
 static inline void
 remoteproc_add_mem(struct remoteproc *rproc, struct remoteproc_mem *mem)
@@ -556,37 +562,44 @@ remoteproc_add_mem(struct remoteproc *rproc, struct remoteproc_mem *mem)
 }
 
 /**
- * @brief Get remoteproc memory I/O region with name
+ * remoteproc_get_io_with_name
  *
- * @param rproc	Pointer to the remote processor
- * @param name	Name of the shared memory
+ * get remoteproc memory I/O region with name
  *
- * @return Metal I/O region pointer, NULL for failure
+ * @rproc - pointer to the remote processor
+ * @name - name of the shared memory
+ * @io - pointer to the pointer of the I/O region
+ *
+ * returns metal I/O region pointer, NULL for failure
  */
 struct metal_io_region *
 remoteproc_get_io_with_name(struct remoteproc *rproc,
 			    const char *name);
 
 /**
- * @brief Get remoteproc memory I/O region with physical address
+ * remoteproc_get_io_with_pa
  *
- * @param rproc	Pointer to the remote processor
- * @param pa	Physical address
+ * get remoteproc memory I/O region with physical address
  *
- * @return Metal I/O region pointer, NULL for failure
+ * @rproc - pointer to the remote processor
+ * @pa - physical address
+ *
+ * returns metal I/O region pointer, NULL for failure
  */
 struct metal_io_region *
 remoteproc_get_io_with_pa(struct remoteproc *rproc,
 			  metal_phys_addr_t pa);
 
 /**
- * @brief Get remoteproc memory I/O region with device address
+ * remoteproc_get_io_with_da
  *
- * @param rproc		Pointer to the remote processor
- * @param da		Device address
- * @param offset	I/O region offset of the device address
+ * get remoteproc memory I/O region with device address
  *
- * @return Metal I/O region pointer, NULL for failure
+ * @rproc - pointer to the remote processor
+ * @da - device address
+ * @offset - I/O region offset of the device address
+ *
+ * returns metal I/O region pointer, NULL for failure
  */
 struct metal_io_region *
 remoteproc_get_io_with_da(struct remoteproc *rproc,
@@ -594,28 +607,32 @@ remoteproc_get_io_with_da(struct remoteproc *rproc,
 			  unsigned long *offset);
 
 /**
- * @brief Get remoteproc memory I/O region with virtual address
+ * remoteproc_get_io_with_va
  *
- * @param rproc	Pointer to the remote processor
- * @param va	Virtual address
+ * get remoteproc memory I/O region with virtual address
  *
- * @return Metal I/O region pointer, NULL for failure
+ * @rproc - pointer to the remote processor
+ * @va - virtual address
+ *
+ * returns metal I/O region pointer, NULL for failure
  */
 struct metal_io_region *
 remoteproc_get_io_with_va(struct remoteproc *rproc,
 			  void *va);
 
 /**
- * @brief Remoteproc mmap memory
+ * remoteproc_mmap
  *
- * @param rproc		Pointer to the remote processor
- * @param pa		Physical address pointer
- * @param da		Device address pointer
- * @param size		Size of the memory
- * @param attribute	Memory attribute
- * @param io		Pointer to the I/O region
+ * remoteproc mmap memory
  *
- * @return Pointer to the memory
+ * @rproc - pointer to the remote processor
+ * @pa - physical address pointer
+ * @da - device address pointer
+ * @size - size of the memory
+ * @attribute - memory attribute
+ * @io - pointer to the I/O region
+ *
+ * returns pointer to the memory
  */
 void *remoteproc_mmap(struct remoteproc *rproc,
 		      metal_phys_addr_t *pa, metal_phys_addr_t *da,
@@ -623,83 +640,93 @@ void *remoteproc_mmap(struct remoteproc *rproc,
 		      struct metal_io_region **io);
 
 /**
- * @brief Parse and set resource table of remoteproc
+ * remoteproc_set_rsc_table
  *
- * @param rproc		Pointer to remoteproc instance
- * @param rsc_table	Pointer to resource table
- * @param rsc_size	Resource table size
+ * Parse and set resource table of remoteproc
  *
- * @return 0 for success and negative value for errors
+ * @rproc - pointer to remoteproc instance
+ * @rsc_table - pointer to resource table
+ * @rsc_size - resource table size
+ *
+ * returns 0 for success and negative value for errors
  */
 int remoteproc_set_rsc_table(struct remoteproc *rproc,
 			     struct resource_table *rsc_table,
 			     size_t rsc_size);
 
 /**
- * @brief This function configures the remote processor to get it
+ * remoteproc_config
+ *
+ * This function configures the remote processor to get it
  * ready to load and run executable.
  *
- * @param rproc	Pointer to remoteproc instance to start
- * @param data	Configuration data
+ * @rproc - pointer to remoteproc instance to start
+ * @data - configuration data
  *
- * @return 0 for success and negative value for errors
+ * returns 0 for success and negative value for errors
  */
 int remoteproc_config(struct remoteproc *rproc, void *data);
 
 /**
- * @brief This function starts the remote processor.
- * It assumes the firmware is already loaded.
+ * remoteproc_start
  *
- * @param rproc	Pointer to remoteproc instance to start
+ * This function starts the remote processor.
+ * It assumes the firmware is already loaded,
  *
- * @return 0 for success and negative value for errors
+ * @rproc - pointer to remoteproc instance to start
+ *
+ * returns 0 for success and negative value for errors
  */
 int remoteproc_start(struct remoteproc *rproc);
 
 /**
- * @brief This function stops the remote processor but it
+ * remoteproc_stop
+ *
+ * This function stops the remote processor but it
  * will not release its resource.
  *
- * @param rproc	Pointer to remoteproc instance
+ * @rproc - pointer to remoteproc instance
  *
- * @return 0 for success and negative value for errors
+ * returns 0 for success and negative value for errors
  */
 int remoteproc_stop(struct remoteproc *rproc);
 
 /**
- * @brief This function shuts down the remote processor and
- * releases its resources.
+ * remoteproc_shutdown
  *
- * @param rproc	Pointer to remoteproc instance
+ * This function shutdown the remote processor and
+ * release its resources.
  *
- * @return 0 for success and negative value for errors
+ * @rproc - pointer to remoteproc instance
+ *
+ * returns 0 for success and negative value for errors
  */
 int remoteproc_shutdown(struct remoteproc *rproc);
 
 /**
- * @brief Loads the executable
+ * remoteproc_load
  *
- * Expects the user application defines how to open the executable file and how
- * to get data from the executable file and how to load data to the target
- * memory.
+ * load executable, it expects the user application defines how to
+ * open the executable file and how to get data from the executable file
+ * and how to load data to the target memory.
  *
- * @param rproc		Pointer to the remoteproc instance
- * @param path		Optional path to the image file
- * @param store		Pointer to user defined image store argument
- * @param store_ops	Pointer to image store operations
- * @param img_info	Pointer to memory which stores image information used
- *			by remoteproc loader
+ * @rproc: pointer to the remoteproc instance
+ * @path: optional path to the image file
+ * @store: pointer to user defined image store argument
+ * @store_ops: pointer to image store operations
+ * @image_info: pointer to memory which stores image information used
+ *              by remoteproc loader
  *
- * @return 0 for success and negative value for failure
+ * return 0 for success and negative value for failure
  */
 int remoteproc_load(struct remoteproc *rproc, const char *path,
-		    void *store, const struct image_store_ops *store_ops,
+		    void *store, struct image_store_ops *store_ops,
 		    void **img_info);
 
 /**
- * @brief Loads the executable
+ * remoteproc_load_noblock
  *
- * Expects the caller has loaded image data to local
+ * load executable, it expects the caller has loaded image data to local
  * memory and passed to the this function. If the function needs more
  * image data it will return the next expected image data offset and
  * the next expected image data length. If the function requires the
@@ -716,35 +743,35 @@ int remoteproc_load(struct remoteproc *rproc, const char *path,
  * this function will parse the resource table after it loads the binary
  * to target memory.
  *
- * @param rproc		Pointer to the remoteproc instance
- * @param img_data	Pointer to image data for remoteproc loader to parse
- * @param offset	Image data offset to the beginning of the image file
- * @param len		Image data length
- * @param img_info	Pointer to memory which stores image information used
- *			by remoteproc loader
- * @param pa		Pointer to the target memory physical address. If the
- *			next expected data doesn't need to load to the target
- *			memory, the function will set it to ANY.
- * @param io		Pointer to the io region. If the next expected data
- *			doesn't need to load to the target memory, the function
- *			will set it to NULL.
- * @param noffset	Pointer to the next image data offset to the beginning
- *			of the image file needs to load to local or to the
- *			target memory.
- * @param nlen		Pointer to the next image data length needs to load to
- *			local or to the target memory.
- * @param nmlen		Pointer to the memory size. It is only used when the
- *			next expected data is going to be loaded to the target
- *			memory. E.g. in ELF, it is possible that loadable
- *			segment in memory is larger that the segment data in
- *			the ELF file. In this case, application will need to
- *			pad the rest of the memory with padding.
- * @param padding	Pointer to the padding value. It is only used when the
- *			next expected data is going to be loaded to the target
- *			memory and the target memory size is larger than the
- *			segment data in the executable file.
+ * @rproc: pointer to the remoteproc instance
+ * @img_data: pointer to image data for remoteproc loader to parse
+ * @offset: image data offset to the beginning of the image file
+ * @len: image data length
+ * @image_info: pointer to memory which stores image information used
+ *              by remoteproc loader
+ * @pa: pointer to the target memory physical address. If the next expected
+ *      data doesn't need to load to the target memory, the function will
+ *      set it to ANY.
+ * @io: pointer to the io region. If the next expected
+ *      data doesn't need to load to the target memory, the function will
+ *      set it to NULL.
+ * @noffset: pointer to the next image data offset to the beginning of
+ *           the image file needs to load to local or to the target
+ *           memory.
+ * @nlen: pointer to the next image data length needs to load to local
+ *        or to the target memory.
+ * @nmlen: pointer to the memory size. It is only used when the next
+ *         expected data is going to be loaded to the target memory. E.g.
+ *         in ELF, it is possible that loadable segment in memory is
+ *         larger that the segment data in the ELF file. In this case,
+ *         application will need to pad the rest of the memory with
+ *         padding.
+ * @padding: pointer to the padding value. It is only used when the next
+ *           expected data is going to be loaded to the target memory.
+ *           and the target memory size is larger than the segment data in
+ *           the executable file.
  *
- * @return 0 for success and negative value for failure
+ * return 0 for success and negative value for failure
  */
 int remoteproc_load_noblock(struct remoteproc *rproc,
 			    const void *img_data, size_t offset, size_t len,
@@ -754,51 +781,56 @@ int remoteproc_load_noblock(struct remoteproc *rproc,
 			    size_t *nmlen, unsigned char *padding);
 
 /**
- * @brief Allocate notifyid for resource
+ * remoteproc_allocate_id
  *
- * @param rproc	Pointer to the remoteproc instance
- * @param start	Start of the id range
- * @param end	End of the id range
+ * allocate notifyid for resource
  *
- * @return Allocated notify id
+ * @rproc - pointer to the remoteproc instance
+ * @start - start of the id range
+ * @end - end of the id range
+ *
+ * return allocated notify id
  */
 unsigned int remoteproc_allocate_id(struct remoteproc *rproc,
 				    unsigned int start,
 				    unsigned int end);
 
-/**
- * @brief Create virtio device, it returns pointer to the created virtio
- * device.
+/* remoteproc_create_virtio
  *
- * @param rproc		Pointer to the remoteproc instance
- * @param vdev_id	virtio device ID
- * @param role		virtio device role
- * @param rst_cb	virtio device reset callback
+ * create virtio device, it returns pointer to the created virtio device.
  *
- * @return Pointer to the created virtio device, NULL for failure.
+ * @rproc: pointer to the remoteproc instance
+ * @vdev_id: virtio device ID
+ * @role: virtio device role
+ * @rst_cb: virtio device reset callback
+ *
+ * return pointer to the created virtio device, NULL for failure.
  */
 struct virtio_device *
 remoteproc_create_virtio(struct remoteproc *rproc,
 			 int vdev_id, unsigned int role,
 			 void (*rst_cb)(struct virtio_device *vdev));
 
-/**
- * @brief Remove virtio device
+/* remoteproc_remove_virtio
  *
- * @param rproc	Pointer to the remoteproc instance
- * @param vdev	Pointer to the virtio device
+ * Remove virtio device
+ *
+ * @rproc: pointer to the remoteproc instance
+ * @vdev: pointer to the virtio device
+ *
  */
 void remoteproc_remove_virtio(struct remoteproc *rproc,
 			      struct virtio_device *vdev);
 
-/**
- * @brief remoteproc is got notified, it will check its subdevices
+/* remoteproc_get_notification
+ *
+ * remoteproc is got notified, it will check its subdevices
  * for the notification
  *
- * @param rproc		Pointer to the remoteproc instance
- * @param notifyid	Notification id
+ * @rproc -  pointer to the remoteproc instance
+ * @notifyid - notification id
  *
- * @return 0 for succeed, negative value for failure
+ * return 0 for succeed, negative value for failure
  */
 int remoteproc_get_notification(struct remoteproc *rproc,
 				uint32_t notifyid);

@@ -1,3 +1,55 @@
+# Phytium Standalone SDK 2023-11-15 ChangeLog
+
+Change Log since 2023-11-15
+
+## drivers
+
+- Modify the dcdp driver, fix the virtual address bug in the aarch64
+
+# Phytium Standalone SDK 2023-11-15 ChangeLog
+
+Change Log since 2023-11-15
+
+## drives
+
+- Add drivers FPl011CfgGeneralInitialize
+
+## example
+
+- Add amp for linux example
+
+## soc
+
+- fix bug
+
+# Phytium Standalone SDK 2023-11-15 ChangeLog
+
+Change Log since 2023-11-09
+
+## arch
+
+- Add pmu drivers for aarch32 and aarch64
+
+## example
+
+- Add pmu counter test example
+
+## build
+
+- Added sdkconfig check script to resolve the case that the project cannot be properly initialized after deleting sdkconfig
+
+# Phytium Standalone SDK 2023-11-14 ChangeLog
+
+Change Log since 2023-11-14
+
+## board
+
+- Modify the Kconfig file format
+
+## common
+
+- Modify the Kconfig file format
+
 # Phytium Standalone SDK 2023-11-9 ChangeLog
 
 Change Log since 2023-11-9
@@ -5,7 +57,6 @@ Change Log since 2023-11-9
 ## driver
 
 - Code specification modification
-
 
 # Phytium Standalone SDK 2023-11-6 ChangeLog
 
@@ -86,7 +137,7 @@ Change Log since 2023-10-31
 
 ## driver
 
-- Modify the media driver, delete the kconfig ,only use the lib 
+- Modify the media driver, delete the kconfig ,only use the lib
 - Change the example to adapt the driver
 
 # Phytium Standalone SDK 2023-10-31 ChangeLog
@@ -122,17 +173,14 @@ Change Log since 2023-10-25
 
 - Add SOC_TARGET_XXXX to fparameters.h as a basis for differentiation during startup
 
-
 ## common
 
 - Adjust the default use of printf for print methods in common/fassert.c
-
 
 ## arch
 
 - Aarch64 uses __asm__ instead of asm for the llvm compilation environment
 - Example Change the data type of the fcache.c parameter passed in aarch64
-
 
 # Phytium Standalone SDK 2023-10-25 ChangeLog
 

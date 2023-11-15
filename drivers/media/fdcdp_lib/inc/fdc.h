@@ -36,7 +36,8 @@ extern "C"
 
 /************************** Constant Definitions *****************************/
 #define FMEDIA_DC_SUCCESS FT_SUCCESS
-
+#define FDC_FALSE 0
+#define FDC_TRUE 1
 #define FDC_GOP_MAX_MODENUM 11 /*the max num of dc sync table */
 /**************************** Type Definitions *******************************/
 typedef enum

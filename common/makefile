@@ -10,7 +10,8 @@ CSRCS_RELATIVE_FILES := fassert.c \
 				fprintf.c \
 				fprintk.c \
 				fsleep.c  \
-				fimage_info.c
+				fimage_info.c \
+				fbitmap.c
 #LIBS_NAME ?= libcommon
 
 include $(SDK_DIR)/tools/build/compiler.mk

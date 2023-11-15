@@ -6,7 +6,7 @@
 
 /*
  * @file	cpu.h
- * @brief	CPU specific primitives
+ * @brief	CPU specific primatives
  */
 
 #ifndef __METAL_ARM_CPU__H__

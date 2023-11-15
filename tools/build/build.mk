@@ -3,7 +3,7 @@
 
 EXTRA_OBJS ?=
 
-include $(PROJECT_DIR)/sdkconfig
+-include $(PROJECT_DIR)/sdkconfig
 ifneq ($(CONFIG_ARCH_NAME)/$(CONFIG_ARCH_EXECUTION_STATE),/)
 include $(SDK_DIR)/arch/$(subst ",,$(CONFIG_ARCH_NAME)/$(CONFIG_ARCH_EXECUTION_STATE))/arch_compiler.mk
 endif

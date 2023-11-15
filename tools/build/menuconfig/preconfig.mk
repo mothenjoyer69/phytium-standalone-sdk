@@ -27,8 +27,8 @@ ifeq (FILE_EXISTS, "notexist")
 $(error error, please type in 'make lddefconfig DEF_KCONFIG=<file_name>' first!!)
 endif
 
-$(shell if [ ! -d $(KCONFIG_CONFIG) ]; then touch ./$(KCONFIG_CONFIG); fi)
-include $(PROJECT_DIR)/$(KCONFIG_CONFIG)
+# $(shell if [ ! -d $(KCONFIG_CONFIG) ]; then touch ./$(KCONFIG_CONFIG); fi)
+# include $(PROJECT_DIR)/$(KCONFIG_CONFIG)
 else
 
 ifndef DEF_KCONFIG
@@ -73,4 +73,27 @@ list_kconfig:
 	done
 	@echo "${RED}you can use '${GREEN}make load_kconfig LOAD_CONFIG_NAME=<kconfig configuration files>${RED}' to load the kconfig.${NC}"
 
+
+# 检查 'sdkconfig' 文件是否存在，并在不存在时加载默认配置
+check_sdkconfig:
+	@if [ ! -f sdkconfig ]; then \
+		echo "sdkconfig 文件不存在，加载默认配置..."; \
+		$(MAKE) load_default_config; \
+		echo "${RED}当前项目中不包含任何配置文件，参考本目录README进行配置加载！${NC}"; \
+		exit 1; \
+	else \
+		echo "sdkconfig 文件已存在。"; \
+	fi
+
+# 加载默认配置
+load_default_config:
+	$(eval DEFAULT_CONFIG_FULL := $(firstword $(wildcard configs/*)))
+	$(eval DEFAULT_CONFIG := $(notdir $(basename $(DEFAULT_CONFIG_FULL))))
+	@if [ -z "$(DEFAULT_CONFIG_FULL)" ]; then \
+		echo "未找到默认配置文件。"; \
+	else \
+		echo "加载配置文件 $(DEFAULT_CONFIG)..."; \
+		$(MAKE) load_kconfig LOAD_CONFIG_NAME=$(DEFAULT_CONFIG); \
+		exit 1; \
+	fi
 

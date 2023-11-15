@@ -16,8 +16,6 @@
 extern "C" {
 #endif
 
-#include <metal/system/generic/alloc.h>
-
 /** \defgroup Memory Allocation Interfaces
  *  @{
  */
@@ -37,6 +35,8 @@ static inline void *metal_allocate_memory(unsigned int size);
  * @param[in]  ptr       pointer to memory
  */
 static inline void metal_free_memory(void *ptr);
+
+#include <metal/system/generic/alloc.h>
 
 /** @} */
 

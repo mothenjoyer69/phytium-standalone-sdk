@@ -530,7 +530,7 @@ FError FGicSetSpiAffinityRouting(FGic *instance_p, s32 int_id, SPI_ROUTING_MODE 
 
     if ((int_id > instance_p->max_spi_num)  || (int_id <= FGIC_PPI_END_ID))
     {
-        FGIC_DEBUG_E("int_id %d is out of range.", int_id);
+        FGIC_DEBUG_E("%s:int_id %d is out of range.", __func__,int_id);
         return FGIC_CTLR_ERR_IN_SET;
     }
 
@@ -561,7 +561,7 @@ FError FGicGetAffinityRouting(FGic *instance_p, s32 int_id, SPI_ROUTING_MODE *ro
 
     if ((int_id > instance_p->max_spi_num)  || (int_id <= FGIC_PPI_END_ID))
     {
-        FGIC_DEBUG_E("int_id %d is out of range.", int_id);
+        FGIC_DEBUG_E("%s:int_id %d is out of range.", __func__, int_id);
         return (u32)FGIC_CTLR_ERR_IN_GET;
     }
 
@@ -591,7 +591,7 @@ FError FGicGenerateSgi(FGic *instance_p, s32 int_id, u32 target_list, SGI_ROUTIN
 
     if (int_id > FGIC_SGI_END_ID)
     {
-        FGIC_DEBUG_E("int_id %d is out of range.", int_id);
+        FGIC_DEBUG_E("%s:int_id %d is out of range.",__func__,  int_id);
         return FGIC_CTLR_ERR_IN_SET;
     }
 

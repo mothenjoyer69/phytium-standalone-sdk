@@ -42,7 +42,6 @@ extern "C" {
 #define RPMSG_ERR_BUFF_SIZE		(RPMSG_ERROR_BASE - 5)
 #define RPMSG_ERR_INIT			(RPMSG_ERROR_BASE - 6)
 #define RPMSG_ERR_ADDR			(RPMSG_ERROR_BASE - 7)
-#define RPMSG_ERR_PERM			(RPMSG_ERROR_BASE - 8)
 
 struct rpmsg_endpoint;
 struct rpmsg_device;
@@ -88,7 +87,6 @@ struct rpmsg_endpoint {
  * @release_rx_buffer: release RPMsg RX buffer
  * @get_tx_payload_buffer: get RPMsg TX buffer
  * @send_offchannel_nocopy: send RPMsg data without copy
- * @release_tx_buffer: release RPMsg TX buffer
  */
 struct rpmsg_device_ops {
 	int (*send_offchannel_raw)(struct rpmsg_device *rdev,
@@ -101,7 +99,6 @@ struct rpmsg_device_ops {
 	int (*send_offchannel_nocopy)(struct rpmsg_device *rdev,
 				      uint32_t src, uint32_t dst,
 				       const void *data, int len);
-	int (*release_tx_buffer)(struct rpmsg_device *rdev, void *txbuf);
 };
 
 /**
@@ -112,8 +109,6 @@ struct rpmsg_device_ops {
  * @lock: mutex lock for rpmsg management
  * @ns_bind_cb: callback handler for name service announcement without local
  *              endpoints waiting to bind.
- * @ns_unbind_cb: callback handler for name service announcement, called when
- *                remote ept is destroyed.
  * @ops: RPMsg device operations
  * @support_ns: create/destroy namespace message
  */
@@ -123,35 +118,33 @@ struct rpmsg_device {
 	unsigned long bitmap[metal_bitmap_longs(RPMSG_ADDR_BMP_SIZE)];
 	metal_mutex_t lock;
 	rpmsg_ns_bind_cb ns_bind_cb;
-	rpmsg_ns_bind_cb ns_unbind_cb;
 	struct rpmsg_device_ops ops;
 	bool support_ns;
 };
 
 /**
- * @brief Send a message across to the remote processor,
+ * rpmsg_send_offchannel_raw() - send a message across to the remote processor,
  * specifying source and destination address.
+ * @ept: the rpmsg endpoint
+ * @data: payload of the message
+ * @len: length of the payload
  *
  * This function sends @data of length @len to the remote @dst address from
  * the source @src address.
  * The message will be sent to the remote processor which the channel belongs
  * to.
  *
- * @param ept	The rpmsg endpoint
- * @param src	Source endpoint address of the message
- * @param dst	Destination endpoint address of the message
- * @param data	Payload of the message
- * @param len	Length of the payload
- * @param wait	Boolean value indicating whether to wait on buffers
- *
- * @return Number of bytes it has sent or negative error value on failure.
+ * Returns number of bytes it has sent or negative error value on failure.
  */
 int rpmsg_send_offchannel_raw(struct rpmsg_endpoint *ept, uint32_t src,
 			      uint32_t dst, const void *data, int len,
 			      int wait);
 
 /**
- * @brief Send a message across to the remote processor
+ * rpmsg_send() - send a message across to the remote processor
+ * @ept: the rpmsg endpoint
+ * @data: payload of the message
+ * @len: length of the payload
  *
  * This function sends @data of length @len based on the @ept.
  * The message will be sent to the remote processor which the channel belongs
@@ -160,24 +153,21 @@ int rpmsg_send_offchannel_raw(struct rpmsg_endpoint *ept, uint32_t src,
  * one becomes available, or a timeout of 15 seconds elapses. When the latter
  * happens, -ERESTARTSYS is returned.
  *
- * @param ept	The rpmsg endpoint
- * @param data	Payload of the message
- * @param len	Length of the payload
- *
- * @return Number of bytes it has sent or negative error value on failure.
+ * Returns number of bytes it has sent or negative error value on failure.
  */
 static inline int rpmsg_send(struct rpmsg_endpoint *ept, const void *data,
 			     int len)
 {
-	if (!ept)
-		return RPMSG_ERR_PARAM;
-
 	return rpmsg_send_offchannel_raw(ept, ept->addr, ept->dest_addr, data,
 					 len, true);
 }
 
 /**
- * @brief Send a message across to the remote processor, specify dst
+ * rpmsg_sendto() - send a message across to the remote processor, specify dst
+ * @ept: the rpmsg endpoint
+ * @data: payload of message
+ * @len: length of payload
+ * @dst: destination address
  *
  * This function sends @data of length @len to the remote @dst address.
  * The message will be sent to the remote processor which the @ept
@@ -186,24 +176,21 @@ static inline int rpmsg_send(struct rpmsg_endpoint *ept, const void *data,
  * one becomes available, or a timeout of 15 seconds elapses. When the latter
  * happens, -ERESTARTSYS is returned.
  *
- * @param ept	The rpmsg endpoint
- * @param data	Payload of message
- * @param len	Length of payload
- * @param dst	Destination address
- *
- * @return Number of bytes it has sent or negative error value on failure.
+ * Returns number of bytes it has sent or negative error value on failure.
  */
 static inline int rpmsg_sendto(struct rpmsg_endpoint *ept, const void *data,
 			       int len, uint32_t dst)
 {
-	if (!ept)
-		return RPMSG_ERR_PARAM;
-
 	return rpmsg_send_offchannel_raw(ept, ept->addr, dst, data, len, true);
 }
 
 /**
- * @brief Send a message using explicit src/dst addresses
+ * rpmsg_send_offchannel() - send a message using explicit src/dst addresses
+ * @ept: the rpmsg endpoint
+ * @src: source address
+ * @dst: destination address
+ * @data: payload of message
+ * @len: length of payload
  *
  * This function sends @data of length @len to the remote @dst address,
  * and uses @src as the source address.
@@ -213,13 +200,7 @@ static inline int rpmsg_sendto(struct rpmsg_endpoint *ept, const void *data,
  * one becomes available, or a timeout of 15 seconds elapses. When the latter
  * happens, -ERESTARTSYS is returned.
  *
- * @param ept	The rpmsg endpoint
- * @param src	Source address
- * @param dst	Destination address
- * @param data	Payload of message
- * @param len	Length of payload
- *
- * @return Number of bytes it has sent or negative error value on failure.
+ * Returns number of bytes it has sent or negative error value on failure.
  */
 static inline int rpmsg_send_offchannel(struct rpmsg_endpoint *ept,
 					uint32_t src, uint32_t dst,
@@ -229,7 +210,10 @@ static inline int rpmsg_send_offchannel(struct rpmsg_endpoint *ept,
 }
 
 /**
- * @brief Send a message across to the remote processor
+ * rpmsg_trysend() - send a message across to the remote processor
+ * @ept: the rpmsg endpoint
+ * @data: payload of message
+ * @len: length of payload
  *
  * This function sends @data of length @len on the @ept channel.
  * The message will be sent to the remote processor which the @ept
@@ -237,24 +221,22 @@ static inline int rpmsg_send_offchannel(struct rpmsg_endpoint *ept,
  * In case there are no TX buffers available, the function will immediately
  * return -ENOMEM without waiting until one becomes available.
  *
- * @param ept	The rpmsg endpoint
- * @param data	Payload of message
- * @param len	Length of payload
- *
- * @return Number of bytes it has sent or negative error value on failure.
+ * Returns number of bytes it has sent or negative error value on failure.
  */
 static inline int rpmsg_trysend(struct rpmsg_endpoint *ept, const void *data,
 				int len)
 {
-	if (!ept)
-		return RPMSG_ERR_PARAM;
-
 	return rpmsg_send_offchannel_raw(ept, ept->addr, ept->dest_addr, data,
 					 len, false);
 }
 
 /**
- * @brief Send a message across to the remote processor, specify dst
+ * rpmsg_trysendto() - send a message across to the remote processor,
+ * specify dst
+ * @ept: the rpmsg endpoint
+ * @data: payload of message
+ * @len: length of payload
+ * @dst: destination address
  *
  * This function sends @data of length @len to the remote @dst address.
  * The message will be sent to the remote processor which the @ept
@@ -262,24 +244,21 @@ static inline int rpmsg_trysend(struct rpmsg_endpoint *ept, const void *data,
  * In case there are no TX buffers available, the function will immediately
  * return -ENOMEM without waiting until one becomes available.
  *
- * @param ept	The rpmsg endpoint
- * @param data	Payload of message
- * @param len	Length of payload
- * @param dst	Destination address
- *
- * @return Number of bytes it has sent or negative error value on failure.
+ * Returns number of bytes it has sent or negative error value on failure.
  */
 static inline int rpmsg_trysendto(struct rpmsg_endpoint *ept, const void *data,
 				  int len, uint32_t dst)
 {
-	if (!ept)
-		return RPMSG_ERR_PARAM;
-
 	return rpmsg_send_offchannel_raw(ept, ept->addr, dst, data, len, false);
 }
 
 /**
- * @brief Send a message using explicit src/dst addresses
+ * rpmsg_trysend_offchannel() - send a message using explicit src/dst addresses
+ * @ept: the rpmsg endpoint
+ * @src: source address
+ * @dst: destination address
+ * @data: payload of message
+ * @len: length of payload
  *
  * This function sends @data of length @len to the remote @dst address,
  * and uses @src as the source address.
@@ -288,13 +267,7 @@ static inline int rpmsg_trysendto(struct rpmsg_endpoint *ept, const void *data,
  * In case there are no TX buffers available, the function will immediately
  * return -ENOMEM without waiting until one becomes available.
  *
- * @param ept	The rpmsg endpoint
- * @param src	Source address
- * @param dst	Destination address
- * @param data	Payload of message
- * @param len	Length of payload
- *
- * @return Number of bytes it has sent or negative error value on failure.
+ * Returns number of bytes it has sent or negative error value on failure.
  */
 static inline int rpmsg_trysend_offchannel(struct rpmsg_endpoint *ept,
 					   uint32_t src, uint32_t dst,
@@ -315,8 +288,8 @@ static inline int rpmsg_trysend_offchannel(struct rpmsg_endpoint *ept,
  * buffer for future reuse in vring by calling the rpmsg_release_rx_buffer()
  * function.
  *
- * @param ept	The rpmsg endpoint
- * @param rxbuf RX buffer with message payload
+ * @param: ept The rpmsg endpoint
+ * @param: rxbuf RX buffer with message payload
  *
  * @see rpmsg_release_rx_buffer
  */
@@ -328,8 +301,8 @@ void rpmsg_hold_rx_buffer(struct rpmsg_endpoint *ept, void *rxbuf);
  * This API can be called at process context when the message in rx buffer is
  * processed.
  *
- * @param ept	The rpmsg endpoint
- * @param rxbuf	rx buffer with message payload
+ * @ept: the rpmsg endpoint
+ * @rxbuf: rx buffer with message payload
  *
  * @see rpmsg_hold_rx_buffer
  */
@@ -345,9 +318,9 @@ void rpmsg_release_rx_buffer(struct rpmsg_endpoint *ept, void *rxbuf);
  * buffer by data and passing correct parameters to the rpmsg_send_nocopy() or
  * rpmsg_sendto_nocopy() function to perform data no-copy-send mechanism.
  *
- * @param ept	Pointer to rpmsg endpoint
- * @param len	Pointer to store tx buffer size
- * @param wait	Boolean, wait or not for buffer to become available
+ * @ept:  Pointer to rpmsg endpoint
+ * @len:  Pointer to store tx buffer size
+ * @wait: Boolean, wait or not for buffer to become available
  *
  * @return The tx buffer address on success and NULL on failure
  *
@@ -359,30 +332,7 @@ void *rpmsg_get_tx_payload_buffer(struct rpmsg_endpoint *ept,
 				  uint32_t *len, int wait);
 
 /**
- * @brief Releases unused buffer.
- *
- * This API can be called when the Tx buffer reserved by
- * rpmsg_get_tx_payload_buffer needs to be released without having been sent to
- * the remote side.
- *
- * Note that the rpmsg virtio is not able to detect if a buffer has already
- * been released. The user must prevent a double release (e.g. by resetting its
- * buffer pointer to zero after the release).
- *
- * @param ept	The rpmsg endpoint
- * @param txbuf	tx buffer with message payload
- *
- * @return
- *   - RPMSG_SUCCESS on success
- *   - RPMSG_ERR_PARAM on invalid parameter
- *   - RPMSG_ERR_PERM if service not implemented
- *
- * @see rpmsg_get_tx_payload_buffer
- */
-int rpmsg_release_tx_buffer(struct rpmsg_endpoint *ept, void *txbuf);
-
-/**
- * @brief Send a message in tx buffer reserved by
+ * rpmsg_send_offchannel_nocopy() - send a message in tx buffer reserved by
  * rpmsg_get_tx_payload_buffer() across to the remote processor.
  *
  * This function sends buf of length len to the remote dst address,
@@ -401,13 +351,13 @@ int rpmsg_release_tx_buffer(struct rpmsg_endpoint *ept, void *txbuf);
  * case application should try to re-issue the rpmsg_send_offchannel_nocopy()
  * again.
  *
- * @param ept	The rpmsg endpoint
- * @param src	The rpmsg endpoint local address
- * @param dst	The rpmsg endpoint remote address
- * @param data	TX buffer with message filled
- * @param len	Length of payload
+ * @ept:  The rpmsg endpoint
+ * @src:  The rpmsg endpoint local address
+ * @dst:  The rpmsg endpoint remote address
+ * @data: TX buffer with message filled
+ * @len:  Length of payload
  *
- * @return Number of bytes it has sent or negative error value on failure.
+ * @return number of bytes it has sent or negative error value on failure.
  *
  * @see rpmsg_get_tx_payload_buffer
  * @see rpmsg_sendto_nocopy
@@ -417,7 +367,7 @@ int rpmsg_send_offchannel_nocopy(struct rpmsg_endpoint *ept, uint32_t src,
 				 uint32_t dst, const void *data, int len);
 
 /**
- * @brief Sends a message in tx buffer allocated by
+ * @brief rpmsg_sendto_nocopy() - sends a message in tx buffer allocated by
  * rpmsg_get_tx_payload_buffer() across to the remote processor, specify dst.
  *
  * This function sends buf of length len to the remote dst address.
@@ -434,12 +384,12 @@ int rpmsg_send_offchannel_nocopy(struct rpmsg_endpoint *ept, uint32_t src,
  * rpmsg_sendto_nocopy() function fails and returns an error. In that case the
  * application should try to re-issue the rpmsg_sendto_nocopy() again.
  *
- * @param ept	The rpmsg endpoint
- * @param data	TX buffer with message filled
- * @param len	Length of payload
- * @param dst	Destination address
+ * @ept:  The rpmsg endpoint
+ * @data: TX buffer with message filled
+ * @len:  Length of payload
+ * @dst:  Destination address
  *
- * @return Number of bytes it has sent or negative error value on failure.
+ * @return number of bytes it has sent or negative error value on failure.
  *
  * @see rpmsg_get_tx_payload_buffer
  * @see rpmsg_send_offchannel_nocopy
@@ -448,14 +398,11 @@ int rpmsg_send_offchannel_nocopy(struct rpmsg_endpoint *ept, uint32_t src,
 static inline int rpmsg_sendto_nocopy(struct rpmsg_endpoint *ept,
 				      const void *data, int len, uint32_t dst)
 {
-	if (!ept)
-		return RPMSG_ERR_PARAM;
-
 	return rpmsg_send_offchannel_nocopy(ept, ept->addr, dst, data, len);
 }
 
 /**
- * @brief Send a message in tx buffer reserved by
+ * rpmsg_send_nocopy() - send a message in tx buffer reserved by
  * rpmsg_get_tx_payload_buffer() across to the remote processor.
  *
  * This function sends buf of length len on the ept endpoint.
@@ -472,11 +419,11 @@ static inline int rpmsg_sendto_nocopy(struct rpmsg_endpoint *ept,
  * rpmsg_send_nocopy() function fails and returns an error. In that case the
  * application should try to re-issue the rpmsg_send_nocopy() again.
  *
- * @param ept	The rpmsg endpoint
- * @param data	TX buffer with message filled
- * @param len	Length of payload
+ * @ept:  The rpmsg endpoint
+ * @data: TX buffer with message filled
+ * @len:  Length of payload
  *
- * @return Number of bytes it has sent or negative error value on failure.
+ * @return number of bytes it has sent or negative error value on failure.
  *
  * @see rpmsg_get_tx_payload_buffer
  * @see rpmsg_send_offchannel_nocopy
@@ -485,19 +432,53 @@ static inline int rpmsg_sendto_nocopy(struct rpmsg_endpoint *ept,
 static inline int rpmsg_send_nocopy(struct rpmsg_endpoint *ept,
 				    const void *data, int len)
 {
-	if (!ept)
-		return RPMSG_ERR_PARAM;
-
 	return rpmsg_send_offchannel_nocopy(ept, ept->addr,
 					    ept->dest_addr, data, len);
 }
 
 /**
- * @brief Create rpmsg endpoint and register it to rpmsg device
+ * rpmsg_init_ept - initialize rpmsg endpoint
+ *
+ * Initialize an RPMsg endpoint with a name, source address,
+ * remoteproc address, endpoint callback, and destroy endpoint callback.
+ *
+ * API deprecated since release v2020.10
+ *
+ * @ept: pointer to rpmsg endpoint
+ * @name: service name associated to the endpoint
+ * @src: local address of the endpoint
+ * @dest: target address of the endpoint
+ * @cb: endpoint callback
+ * @ns_unbind_cb: end point service unbind callback, called when remote ept is
+ *                destroyed.
+ */
+__deprecated static inline void rpmsg_init_ept(struct rpmsg_endpoint *ept,
+					       const char *name,
+					       uint32_t src, uint32_t dest,
+					       rpmsg_ept_cb cb,
+					       rpmsg_ns_unbind_cb ns_unbind_cb)
+{
+	strncpy(ept->name, name ? name : "", sizeof(ept->name));
+	ept->addr = src;
+	ept->dest_addr = dest;
+	ept->cb = cb;
+	ept->ns_unbind_cb = ns_unbind_cb;
+}
+
+/**
+ * rpmsg_create_ept - create rpmsg endpoint and register it to rpmsg device
  *
  * Create a RPMsg endpoint, initialize it with a name, source address,
  * remoteproc address, endpoint callback, and destroy endpoint callback,
  * and register it to the RPMsg device.
+ *
+ * @ept: pointer to rpmsg endpoint
+ * @name: service name associated to the endpoint
+ * @src: local address of the endpoint
+ * @dest: target address of the endpoint
+ * @cb: endpoint callback
+ * @ns_unbind_cb: end point service unbind callback, called when remote ept is
+ *                destroyed.
  *
  * In essence, an rpmsg endpoint represents a listener on the rpmsg bus, as
  * it binds an rpmsg address with an rx callback handler.
@@ -508,38 +489,29 @@ static inline int rpmsg_send_nocopy(struct rpmsg_endpoint *ept,
  *
  * As an option Some rpmsg clients can specify an endpoint with a specific
  * source address.
- *
- * @param ept		Pointer to rpmsg endpoint
- * @param rdev		RPMsg device associated with the endpoint
- * @param name		Service name associated to the endpoint
- * @param src		Local address of the endpoint
- * @param dest		Target address of the endpoint
- * @param cb		Endpoint callback
- * @param ns_unbind_cb	Endpoint service unbind callback, called when remote
- *			ept is destroyed.
- *
- * @return 0 on success, or negative error value on failure.
  */
+
 int rpmsg_create_ept(struct rpmsg_endpoint *ept, struct rpmsg_device *rdev,
 		     const char *name, uint32_t src, uint32_t dest,
 		     rpmsg_ept_cb cb, rpmsg_ns_unbind_cb ns_unbind_cb);
 
 /**
- * @brief Destroy rpmsg endpoint and unregister it from rpmsg device
+ * rpmsg_destroy_ept - destroy rpmsg endpoint and unregister it from rpmsg
+ *                     device
+ *
+ * @ept: pointer to the rpmsg endpoint
  *
  * It unregisters the rpmsg endpoint from the rpmsg device and calls the
  * destroy endpoint callback if it is provided.
- *
- * @param ept	Pointer to the rpmsg endpoint
  */
 void rpmsg_destroy_ept(struct rpmsg_endpoint *ept);
 
 /**
- * @brief Check if the rpmsg endpoint ready to send
+ * is_rpmsg_ept_ready - check if the rpmsg endpoint ready to send
  *
- * @param ept	Pointer to rpmsg endpoint
+ * @ept: pointer to rpmsg endpoint
  *
- * @return 1 if the rpmsg endpoint has both local addr and destination
+ * Returns 1 if the rpmsg endpoint has both local addr and destination
  * addr set, 0 otherwise
  */
 static inline unsigned int is_rpmsg_ept_ready(struct rpmsg_endpoint *ept)

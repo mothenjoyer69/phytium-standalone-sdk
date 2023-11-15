@@ -91,7 +91,8 @@ static void PhytiumIrqhandler(s32 vector, void *param)
 #endif
 
 static struct remoteproc *
-PhytiumProcInit(struct remoteproc *rproc,const struct remoteproc_ops *ops,void *arg)
+PhytiumProcInit(struct remoteproc *rproc, struct remoteproc_ops *ops,
+			void *arg)
 {
     struct remoteproc_priv *prproc = arg;
 	struct metal_device *kick_dev;
@@ -296,7 +297,7 @@ static int PhytiumProcShutdown(struct remoteproc *rproc)
 	return 0;
 }
 
-const struct remoteproc_ops phytium_proc_ops = {
+struct remoteproc_ops phytium_proc_ops = {
 	.init = PhytiumProcInit,
 	.remove = PhytiumProcRemove,
 	.mmap = PhytiumProcMmap,

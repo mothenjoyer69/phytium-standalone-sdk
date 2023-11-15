@@ -27,7 +27,7 @@
 #include "fpsci.h"
 #include "stdio.h"
 #include "fcpu_info.h"
-#include "../psci_slave/sdkconfig.h"
+#include "sdkconfig.h"
 
 
 void FPsciFeatureTest(void)

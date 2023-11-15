@@ -3,8 +3,7 @@
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
-
-#include <version_def.h>
+#include "version.h"
 
 int openamp_version_major(void)
 {

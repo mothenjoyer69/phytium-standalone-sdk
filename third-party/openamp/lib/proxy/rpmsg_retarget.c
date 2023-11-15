@@ -17,7 +17,7 @@
 
 /*************************************************************************
  *	Description
- *	This files contains rpmsg based redefinitions for C RTL system calls
+ *	This file contains rpmsg based redefinitions for C RTL system calls
  *	such as _open, _read, _write, _close.
  *************************************************************************/
 static struct rpmsg_rpc_data *rpmsg_default_rpc;
@@ -85,8 +85,7 @@ int rpmsg_rpc_init(struct rpmsg_rpc_data *rpc,
 	rpc->ept_destroyed = 0;
 	rpc->respbuf = NULL;
 	rpc->respbuf_len = 0;
-	rpc->nacked = (atomic_flag)ATOMIC_FLAG_INIT;
-	atomic_flag_test_and_set(&rpc->nacked);
+	atomic_init(&rpc->nacked, 1);
 	ret = rpmsg_create_ept(&rpc->ept, rdev,
 			       ept_name, ept_addr, ept_raddr,
 			       rpmsg_rpc_ept_cb, rpmsg_service_unbind);
@@ -179,7 +178,7 @@ int _open(const char *filename, int flags, int mode)
 		return -EINVAL;
 
 	/* Construct rpc payload */
-	syscall = (void *)tmpbuf;
+	syscall = (struct rpmsg_rpc_syscall *)tmpbuf;
 	syscall->id = OPEN_SYSCALL_ID;
 	syscall->args.int_field1 = flags;
 	syscall->args.int_field2 = mode;
@@ -229,7 +228,7 @@ int _read(int fd, char *buffer, int buflen)
 	syscall.args.int_field2 = buflen;
 	syscall.args.data_len = 0;	/*not used */
 
-	resp = (void *)tmpbuf;
+	resp = (struct rpmsg_rpc_syscall *)tmpbuf;
 	resp->id = 0;
 	ret = rpmsg_rpc_send(rpc, (void *)&syscall, payload_size,
 			     tmpbuf, sizeof(tmpbuf));
@@ -282,7 +281,7 @@ int _write(int fd, const char *ptr, int len)
 	if (fd == 1)
 		null_term = 1;
 
-	syscall = (void *)tmpbuf;
+	syscall = (struct rpmsg_rpc_syscall *)tmpbuf;
 	syscall->id = WRITE_SYSCALL_ID;
 	syscall->args.int_field1 = fd;
 	syscall->args.int_field2 = len;

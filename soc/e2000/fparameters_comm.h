@@ -715,6 +715,11 @@ typedef enum
 #define GENERIC_TIMER_ID1   1 /* virtual timer */
 #define GENERIC_TIMER_NUM   2
 
+
+/* PMU */
+#define FPMU_IRQ_NUM    23
+
+
 /*****************************************************************************/
 
 #ifdef __cplusplus

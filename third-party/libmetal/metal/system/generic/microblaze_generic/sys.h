@@ -10,10 +10,10 @@
  */
 
 #ifndef __METAL_GENERIC_SYS__H__
-#error "Include metal/sys.h instead of metal/generic/@PROJECT_MACHINE@/sys.h"
+#error "Include metal/sys.h instead of metal/generic/ft_platform/sys.h"
 #endif
 
-#include <metal/system/@PROJECT_SYSTEM@/xlnx_common/sys.h>
+#include <metal/system/generic/xlnx_common/sys.h>
 
 #ifndef __METAL_GENERIC_MICROBLAZE_SYS__H__
 #define __METAL_GENERIC_MICROBLAZE_SYS__H__
@@ -24,7 +24,7 @@
 extern "C" {
 #endif
 
-#ifdef METAL_INTERNAL
+#if 1
 
 #ifndef XLNX_MAXIRQS
 #define XLNX_MAXIRQS 32
