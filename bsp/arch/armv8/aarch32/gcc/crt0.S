@@ -1,7 +1,0 @@
-.file	"crt0.S"
-.align	2
-.text
-.globl	c_startup
-c_startup:
-    bl main /* continue running in case the main function */
-    b Abort_Exception /* indicate an error, never execute when main contains infinite loop */
