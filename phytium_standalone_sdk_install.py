@@ -3,7 +3,7 @@ import subprocess
 
 def clone_repository(branch, commit_hash):
     repository_url = "https://gitee.com/phytium_embedded/phytium-standalone-sdk.git"
-    target_folder = "../../libraries/phytium_standalone_sdk"
+    target_folder = "../libraries/phytium_standalone_sdk"
 
     # Check if the target folder already exists
     if os.path.exists(target_folder):
