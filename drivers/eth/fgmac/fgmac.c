@@ -530,6 +530,46 @@ FError FGmacMulticastHashEnable(FGmac *instance_p)
 
 }
 
+FError FGmacJumboEnable(FGmac *instance_p)
+{
+    FASSERT(instance_p);
+    uintptr base_addr = instance_p->config.base_addr;
+    FError ret = FGMAC_SUCCESS;
+    u32 reg_val = 0;
+
+    /********MAC配置寄存器*********/
+    reg_val = FGMAC_READ_REG32(base_addr, FGMAC_CONF_OFFSET);
+
+    /* 启用jumbo */
+    reg_val |= FGMAC_CONF_JE;
+
+    FGMAC_WRITE_REG32(base_addr, FGMAC_CONF_OFFSET, reg_val);
+
+    /********MAC帧过滤寄存器*********/
+    reg_val = FGMAC_READ_REG32(base_addr, FGMAC_FRAME_FILTER_OFFSET);
+
+    /* 去使能全部接收RA */
+    reg_val &= (~FGMAC_FRAME_FILTER_RA);
+
+    FGMAC_WRITE_REG32(base_addr, FGMAC_FRAME_FILTER_OFFSET, reg_val);
+
+    /********DMA操作模式寄存器*********/
+    reg_val  = FGMAC_READ_REG32(base_addr, FGMAC_DMA_OP_OFFSET);
+
+    /* 关闭接收存储转发模式 RSF */
+    reg_val  &= ~FGMAC_DMA_OP_RSF;
+
+    /* 禁止刷新正在接收的帧 DFF */
+    reg_val |= FGMAC_DMA_OP_DFF;
+
+    /* 关闭发送存储和转发模式 TSF */
+    reg_val  &= ~FGMAC_DMA_OP_TSF;
+
+    FGMAC_WRITE_REG32(base_addr, FGMAC_DMA_OP_OFFSET, reg_val);
+    return ret;
+
+}
+
 void FGmacClearIntrStatus(FGmac *instance_p)
 {
     FASSERT(instance_p);

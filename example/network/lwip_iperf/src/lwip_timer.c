@@ -131,7 +131,7 @@ void TimerLoop(void)
     TimerLoopInit();
     LSUserShellInit();
 
-    lwip_init(); /*lwip only init 1 times*/
+    lwip_init(); /* lwip only init once */
     
     while (1)
     {
@@ -158,7 +158,7 @@ void TimerLoop(void)
 void TimerStaticInit(void)
 {
     TimerLoopInit();
-    lwip_init(); /*lwip only init 1 times*/
+    lwip_init(); /* lwip only init once */
 }
 void TimerStaticLoop(u32 time)
 {

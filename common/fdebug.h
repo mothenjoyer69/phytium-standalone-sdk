@@ -26,11 +26,12 @@
 #define FDEBUG_H
 
 #include <stdio.h>
+#include <string.h>
 #include "sdkconfig.h"
 #include "ftypes.h"
 #include "fprintk.h"
 #ifdef CONFIG_USE_AMP
-#include "fsmp.h"
+    #include "fsmp.h"
 #endif
 
 #include "fcpu_info.h"
@@ -69,25 +70,25 @@ typedef enum
 
 /* select debug log level */
 #ifdef CONFIG_LOG_VERBOS
-    #define LOG_LOCAL_LEVEL FT_LOG_VERBOSE
+#define LOG_LOCAL_LEVEL FT_LOG_VERBOSE
 #elif defined(CONFIG_LOG_ERROR)
-    #define LOG_LOCAL_LEVEL FT_LOG_ERROR
+#define LOG_LOCAL_LEVEL FT_LOG_ERROR
 #elif defined(CONFIG_LOG_WARN)
-    #define LOG_LOCAL_LEVEL FT_LOG_WARN
+#define LOG_LOCAL_LEVEL FT_LOG_WARN
 #elif defined(CONFIG_LOG_INFO)
-    #define LOG_LOCAL_LEVEL FT_LOG_INFO
+#define LOG_LOCAL_LEVEL FT_LOG_INFO
 #elif defined(CONFIG_LOG_DEBUG)
-    #define LOG_LOCAL_LEVEL FT_LOG_DEBUG
+#define LOG_LOCAL_LEVEL FT_LOG_DEBUG
 #else
-    #define LOG_LOCAL_LEVEL FT_LOG_DEBUG
+#define LOG_LOCAL_LEVEL FT_LOG_DEBUG
 #endif
 
 #define LOG_FORMAT(letter, format) LOG_COLOR_##letter " %s: " format LOG_RESET_COLOR "\r\n"
 
 #define PORT_KPRINTF f_printk
 
-#if defined(CONFIG_LOG_DISPALY_CORE_NUM)    
-    #define DISPALY_CORE_NUM() \
+#if defined(CONFIG_LOG_DISPALY_CORE_NUM)
+#define DISPALY_CORE_NUM() \
         do {u32 cpu_id;                                                           \
         GetCpuId(&cpu_id);                                                    \
         PORT_KPRINTF("cpu%d:", cpu_id);                                      } while(0)
@@ -104,55 +105,39 @@ typedef enum
 #define LOG_SPIN_UNLOCK()
 #endif
 
-
 #ifndef CONFIG_LOG_EXTRA_INFO
-#define LOG_EARLY_IMPL(tag, format, log_level, log_tag_letter, ...)           \
-    do                                                                        \
-    {                                                                         \
-        if (LOG_LOCAL_LEVEL < log_level)                                      \
-            break;                                                            \
-        LOG_SPIN_LOCK();                                                      \
-        DISPALY_CORE_NUM();                                                   \
-        PORT_KPRINTF(LOG_FORMAT(log_tag_letter, format), tag, ##__VA_ARGS__); \
-        LOG_SPIN_UNLOCK();                                                    \
-    } while (0)
+#define EARLY_LOGE(tag, format, ...) FtDumpLogInfo(tag, FT_LOG_ERROR, LOG_COLOR_RED,format,##__VA_ARGS__)
+#define EARLY_LOGI(tag, format, ...) FtDumpLogInfo(tag, FT_LOG_INFO,  LOG_COLOR_GREEN,format, ##__VA_ARGS__)
+#define EARLY_LOGD(tag, format, ...) FtDumpLogInfo(tag, FT_LOG_DEBUG, LOG_COLOR_CYAN,format, ##__VA_ARGS__)
+#define EARLY_LOGW(tag, format, ...) FtDumpLogInfo(tag, FT_LOG_WARN, LOG_COLOR_BROWN,format, ##__VA_ARGS__)
+#define EARLY_LOGV(tag, format, ...) FtDumpLogInfo(tag, FT_LOG_VERBOSE, LOG_COLOR_PURPLE, format,##__VA_ARGS__)
 #else
-#include <string.h>
 #define __FILENAME__ (strrchr(__FILE__, '/') ? (strrchr(__FILE__, '/') + 1):__FILE__)
-/* print debug information with source file name and source code line num. */
-#define LOG_EARLY_IMPL(tag, format, log_level, log_tag_letter, ...)           \
-    do                                                                        \
-    {                                                                         \
-        if (LOG_LOCAL_LEVEL < log_level)                                      \
-            break;                                                            \
-        DISPALY_CORE_NUM(); \
-        PORT_KPRINTF(LOG_FORMAT(log_tag_letter, format" @%s:%d"), tag, ##__VA_ARGS__, __FILENAME__, __LINE__); \
-    } while (0)
+#define EARLY_LOGE(tag, format, ...) FtDumpExtraLogInfo(tag, FT_LOG_ERROR, LOG_COLOR_RED,__FILENAME__, __LINE__,format,##__VA_ARGS__)
+#define EARLY_LOGI(tag, format, ...) FtDumpExtraLogInfo(tag, FT_LOG_INFO,  LOG_COLOR_GREEN, __FILENAME__,__LINE__,format, ##__VA_ARGS__)
+#define EARLY_LOGD(tag, format, ...) FtDumpExtraLogInfo(tag, FT_LOG_DEBUG, LOG_COLOR_CYAN,__FILENAME__, __LINE__,format, ##__VA_ARGS__)
+#define EARLY_LOGW(tag, format, ...) FtDumpExtraLogInfo(tag, FT_LOG_WARN, LOG_COLOR_BROWN,__FILENAME__, __LINE__,format, ##__VA_ARGS__)
+#define EARLY_LOGV(tag, format, ...) FtDumpExtraLogInfo(tag, FT_LOG_VERBOSE, LOG_COLOR_PURPLE,__FILENAME__,__LINE__, format,##__VA_ARGS__)
 #endif
-
-#define EARLY_LOGE(tag, format, ...) LOG_EARLY_IMPL(tag, format, FT_LOG_ERROR, E, ##__VA_ARGS__)
-#define EARLY_LOGI(tag, format, ...) LOG_EARLY_IMPL(tag, format, FT_LOG_INFO, I, ##__VA_ARGS__)
-#define EARLY_LOGD(tag, format, ...) LOG_EARLY_IMPL(tag, format, FT_LOG_DEBUG, D, ##__VA_ARGS__)
-#define EARLY_LOGW(tag, format, ...) LOG_EARLY_IMPL(tag, format, FT_LOG_WARN, W, ##__VA_ARGS__)
-#define EARLY_LOGV(tag, format, ...) LOG_EARLY_IMPL(tag, format, FT_LOG_VERBOSE, W, ##__VA_ARGS__)
-
 /* do not compile log if define CONFIG_LOG_NONE */
 #ifndef CONFIG_LOG_NONE
-    #define FT_DEBUG_PRINT_I(TAG, format, ...) EARLY_LOGI(TAG, format, ##__VA_ARGS__)
-    #define FT_DEBUG_PRINT_E(TAG, format, ...) EARLY_LOGE(TAG, format, ##__VA_ARGS__)
-    #define FT_DEBUG_PRINT_D(TAG, format, ...) EARLY_LOGD(TAG, format, ##__VA_ARGS__)
-    #define FT_DEBUG_PRINT_W(TAG, format, ...) EARLY_LOGW(TAG, format, ##__VA_ARGS__)
-    #define FT_DEBUG_PRINT_V(TAG, format, ...) EARLY_LOGV(TAG, format, ##__VA_ARGS__)
+#define FT_DEBUG_PRINT_I(TAG, format, ...) EARLY_LOGI(TAG, format, ##__VA_ARGS__)
+#define FT_DEBUG_PRINT_E(TAG, format, ...) EARLY_LOGE(TAG, format, ##__VA_ARGS__)
+#define FT_DEBUG_PRINT_D(TAG, format, ...) EARLY_LOGD(TAG, format, ##__VA_ARGS__)
+#define FT_DEBUG_PRINT_W(TAG, format, ...) EARLY_LOGW(TAG, format, ##__VA_ARGS__)
+#define FT_DEBUG_PRINT_V(TAG, format, ...) EARLY_LOGV(TAG, format, ##__VA_ARGS__)
 #else
-    #define FT_DEBUG_PRINT_I(TAG, format, ...)
-    #define FT_DEBUG_PRINT_E(TAG, format, ...)
-    #define FT_DEBUG_PRINT_D(TAG, format, ...)
-    #define FT_DEBUG_PRINT_W(TAG, format, ...)
-    #define FT_DEBUG_PRINT_V(TAG, format, ...)
+#define FT_DEBUG_PRINT_I(TAG, format, ...)t
+#define FT_DEBUG_PRINT_E(TAG, format, ...)
+#define FT_DEBUG_PRINT_D(TAG, format, ...)
+#define FT_DEBUG_PRINT_W(TAG, format, ...)
+#define FT_DEBUG_PRINT_V(TAG, format, ...)
 #endif
 
 #define FT_RAW_PRINTF(format, ...) PORT_KPRINTF(format, ##__VA_ARGS__)
 
+_WEAK void FtDumpLogInfo(const char *tag,  u32 log_level, const char *log_tag_letter,const char *fmt, ...);
+_WEAK void FtDumpExtraLogInfo(const char *tag,  u32 log_level, const char *log_tag_letter,const char *FILENAME,u32 line,const char *fmt, ...);
 void FtDumpHexWord(const u32 *ptr, u32 buflen);
 void FtDumpHexByte(const u8 *ptr, u32 buflen);
 void FtDumpHexByteDebug(const u8 *ptr, u32 buflen) ;

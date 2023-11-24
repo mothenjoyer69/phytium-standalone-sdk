@@ -48,6 +48,11 @@ void FIOPadSetSpimMux(u32 spim_id)
     }
 }
 
+void FIOPadSetQspiMux(u32 qspi_id, u32 cs_id)
+{
+    /* QspiMux has been set in uboot */
+}
+
 void FIOPadSetI2cMux(u32 i2c_id)
 {
     switch (i2c_id)

@@ -48,6 +48,11 @@ void FIOPadSetSpimMux(u32 spim_id)
     }
 }
 
+void FIOPadSetQspiMux(u32 qspi_id, u32 cs_id)
+{
+    /* QspiMux has been set in uboot */
+}
+
 void FIOPadSetGpioMux(u32 gpio_id, u32 pin_id)
 {
     FIOCtrlSetFunc(&ioctrl, FIOCTRL_LPC_LAD0_PAD, FIOCTRL_FUNC1);

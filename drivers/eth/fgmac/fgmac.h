@@ -113,7 +113,7 @@ extern "C"
 #define FGMAC_DMA_RDES0_FRAME_LEN_SHIFT           16
 #define FGMAC_DMA_RDES0_DA_FILTER_FAIL            BIT(30)
 #define FGMAC_DMA_RDES0_OWN                       BIT(31)
-
+#define FGMAC_DMA_RDES0_LAST_OR_FIRST_FLAG        (FGMAC_DMA_RDES0_FIRST_DESCRIPTOR | FGMAC_DMA_RDES0_LAST_DESCRIPTOR)
 /* RDES1 包含缓冲区大小和控制描述符链/环的其他位 */
 #define FGMAC_DMA_RDES1_BUFFER1_SIZE_MASK         GENMASK(10, 0)
 #define FGMAC_DMA_RDES1_BUFFER2_SIZE_MASK         GENMASK(21, 11)
@@ -184,6 +184,7 @@ typedef struct
 {
     u32 desc_idx;       /* For Current Desc position */
     u32 desc_buf_idx;   /* For Current Desc buffer buf position */
+    u32 desc_first_buf_idx; /* For Identifing the first buffer the frame is in */
     u32 desc_max_num;   /* Max Number for Desc and Desc buffer */
     u8 *desc_buf_base;  /*  Desc buffer Base */
 } FGmacRingDescData; /* FGMAC DMA描述符表(链式)相关数据 */
@@ -219,6 +220,9 @@ FError FGmacCfgInitialize(FGmac *instance_p, const FGmacConfig *cofig_p);
 
 /* 完成FGMAC驱动实例散列组播帧过滤使能*/
 FError FGmacMulticastHashEnable(FGmac *instance_p);
+
+/* 完成FGMAC驱动实例JUMBO帧接收使能*/
+FError FGmacJumboEnable(FGmac *instance_p);
 
 /* 完成FGMAC驱动实例去使能，清零实例数据 */
 FError FGmacDeInitialize(FGmac *instance_p);

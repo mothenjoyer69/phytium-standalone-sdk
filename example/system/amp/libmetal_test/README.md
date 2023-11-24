@@ -10,7 +10,7 @@
 
 2. 应用于本裸机sdk，多核共用内存的一种方式，了解更多可以参阅doc文档
 
-[libmetal_doc](../../../doc/reference/cpu/libmetal.md)
+[libmetal_doc](../../../../doc/reference/cpu/libmetal.md)
 
 1. 提供无锁内存共享 、内存原子操作、ipi 内存共享 、ipi中断通信时间、共享内存操作时间、吞吐量等6个示例（具体操作流程可在例程代码顶部说明获得）（ipi_waking_up_demo仅仅作为主核唤醒从核同步使用）
 

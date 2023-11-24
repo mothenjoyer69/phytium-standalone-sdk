@@ -428,7 +428,6 @@ FError FQspiFlashReadDataConfig(FQspiCtrl *pctrl, u8 command)
     switch (command)
     {
         case FQSPI_FLASH_CMD_READ:
-            FQspiFlashReset(pctrl);
             pctrl->rd_cfg.rd_addr_sel = FQSPI_ADDR_SEL_3;
             pctrl->rd_cfg.rd_transfer = FQSPI_TRANSFER_1_1_1;
             break;

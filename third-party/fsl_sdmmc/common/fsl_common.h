@@ -39,14 +39,12 @@
 /*******************************************************************************
  * Debugger
  ******************************************************************************/
-
-#define SDMMC_LOGE( tag, format, ... ) LOG_EARLY_IMPL(tag, format, FT_LOG_ERROR, E, ##__VA_ARGS__)
-#define SDMMC_LOGW( tag, format, ... ) LOG_EARLY_IMPL(tag, format, FT_LOG_WARN, W, ##__VA_ARGS__)
-#define SDMMC_LOGI( tag, format, ... ) LOG_EARLY_IMPL(tag, format, FT_LOG_INFO, I, ##__VA_ARGS__)
-#define SDMMC_LOGD( tag, format, ... ) LOG_EARLY_IMPL(tag, format, FT_LOG_DEBUG, D, ##__VA_ARGS__)
-#define SDMMC_LOGV( tag, format, ... ) LOG_EARLY_IMPL(tag, format, FT_LOG_VERBOSE, W, ##__VA_ARGS__)
-#define SDMMC_LOG(...)                 PORT_KPRINTF(__VA_ARGS__)
-#define SDMMC_LOG_BUFFER_HEXDUMP( tag, buffer, buff_len, level ) FtDumpHexWord((u32 *)(buffer), (u32)(buff_len))
+#define FT_SDMMC_DEBUG_TAG "FT_SDMMC"
+#define FSDMMC_DEBUG( format, ... ) FT_DEBUG_PRINT_D(FT_SDMMC_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FSDMMC_INFO( format, ... ) FT_DEBUG_PRINT_I(FT_SDMMC_DEBUG_TAG, format,  ##__VA_ARGS__)
+#define FSDMMC_WARN( format, ... ) FT_DEBUG_PRINT_W(FT_SDMMC_DEBUG_TAG, format,  ##__VA_ARGS__)
+#define FSDMMC_ERROR( format, ... ) FT_DEBUG_PRINT_E(FT_SDMMC_DEBUG_TAG, format,  ##__VA_ARGS__)
+#define FSDMMC_LOG_BUFFER_HEXDUMP( tag, buffer, buff_len, level ) FtDumpHexWord((u32 *)(buffer), (u32)(buff_len))
 
 /*******************************************************************************
  * Definitions

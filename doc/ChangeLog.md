@@ -1,3 +1,55 @@
+# Phytium Standalone SDK 2023-11-24 ChangeLog
+
+Change Log since 2023-11-24
+
+## common
+
+- fsleep api debug
+
+# Phytium Standalone SDK 2023-11-24 ChangeLog
+
+Change Log since 2023-11-21
+
+## common 
+
+- change the print log to adapt the differert system with function
+- change the name of dcdp lib
+- change the lvgl-8.3 src ,delete some unused folder
+
+# Phytium Standalone SDK 2023-11-21 ChangeLog
+
+Change Log since 2023-11-17
+
+## example
+
+- update libmetal configs
+
+# Phytium Standalone SDK 2023-11-17 ChangeLog
+
+Change Log since 2023-11-8
+
+## driver
+
+- Refactoring the function:FGmacRecvFrame to support gmac receiving jumbo frames. 
+- Added function:FGmacJumboEnable to enable jumbo capability of gmac.
+
+## example
+
+- lwip jumbo example added,which can demonstrate the feature of mac receiving jumbo frames.
+- update default config of lwip iperf example to ensure default config can achieve the max bandwidth when running iperf test.
+
+## third-party
+
+- Refactoring the packet receiving code of gmac to support receiving jumbo frames. 
+
+# Phytium Standalone SDK 2023-11-16 ChangeLog
+
+Change Log since 2023-11-15
+
+## example
+
+- Added qspi indirect mode test examples to fix read and write address
+
 # Phytium Standalone SDK 2023-11-15 ChangeLog
 
 Change Log since 2023-11-15

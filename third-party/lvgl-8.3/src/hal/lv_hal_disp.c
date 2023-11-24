@@ -28,7 +28,7 @@
 #endif
 
 #if LV_USE_THEME_DEFAULT
-    #include "../themes/default/lv_theme_default.h"
+    #include "../themes/lv_theme_default.h"
 #endif
 
 /*********************

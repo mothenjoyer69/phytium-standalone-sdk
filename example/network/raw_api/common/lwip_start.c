@@ -124,7 +124,7 @@ void LwipTestCreate(void *args)
     /* 初始化LwIP堆 */
     if (init_flag == FALSE)
     {
-        lwip_init(); /*lwip only init 1 times*/
+        lwip_init(); /* lwip only init once */
         init_flag = TRUE;
     }
 

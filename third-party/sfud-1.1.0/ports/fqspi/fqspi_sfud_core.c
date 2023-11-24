@@ -29,6 +29,7 @@
 #ifndef SDK_CONFIG_H__
     #warning "Please include sdkconfig.h"
 #endif
+#include "fio_mux.h"
 
 /* ../port/sfup_port.c */
 extern void sfud_log_debug(const char *file, const long line, const char *format, ...);
@@ -210,6 +211,9 @@ sfud_err FQspiProbe(sfud_flash *flash)
     sfud_err result = SFUD_SUCCESS;
     if(!memcmp(FQSPI0_SFUD_NAME, spi_p->name, strlen(FQSPI0_SFUD_NAME)))
     {
+        FIOMuxInit();
+        FIOPadSetQspiMux(FQSPI0_ID, FQSPI_CS_0);
+        FIOPadSetQspiMux(FQSPI0_ID, FQSPI_CS_1);
         FQspiConfig config_p= *FQspiLookupConfig(FQSPI0_ID);
         
         if (FQSPI_SUCCESS != FQspiCfgInitialize(&fqspi[FQSPI0_ID].qspi, &config_p))

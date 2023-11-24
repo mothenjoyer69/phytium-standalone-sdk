@@ -11,6 +11,7 @@ include $(SDK_DIR)/tools/build/amp_makeall.mk
 USR_BOOT_DIR	?= /mnt/d/tftboot
 
 image:
+	$(MAKE) clean
 	$(MAKE) all -j
 	cp ./*.elf /mnt/d/tftboot/baremetal_package.elf
 

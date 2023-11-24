@@ -13,7 +13,7 @@
  * 
  * FilePath: eth_board.h
  * Created Date: 2023-10-07 15:46:09
- * Last Modified: 2023-10-11 15:00:53
+ * Last Modified: 2023-11-16 15:36:17
  * Description:  This file is for recording the mac config on the d2000-test board.
  * 
  * Modify History:

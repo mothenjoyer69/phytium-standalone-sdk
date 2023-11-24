@@ -54,6 +54,7 @@
 
 #include "fgeneric_timer.h"
 #include "fdebug.h"
+#include "lwip/arch.h"
 
 /* The time to block waiting for input. */
 #define TIME_WAITING_FOR_INPUT (portMAX_DELAY)
@@ -131,50 +132,63 @@ static void ethernetif_input(struct netif *netif)
 {
     struct eth_hdr *ethhdr;
     struct pbuf *p;
-  
-    /* move received packet into a new pbuf */
-    p = low_level_input(netif);
-    /* no packet could be read, silently ignore this */
-    if (p == NULL)
+    struct LwipPort *gmac_netif_p = (struct LwipPort *)(netif->state);
+    FASSERT(gmac_netif_p != NULL);
+    FGmacLwipPort *instance_p = NULL;
+    instance_p = (FGmacLwipPort *)(gmac_netif_p->state) ;
+
+   
+    if(FGmacLwipPortRxComplete(instance_p))
     {
-        return;
-    }
-
-    /* points to packet payload, which starts with an Ethernet header */
-    ethhdr = p->payload;
-#if LINK_STATS
-    lwip_stats.link.recv++;
-#endif /* LINK_STATS */
-    switch (htons(ethhdr->type))
+        while (1)
         {
-        /* IP or ARP packet? */
-            case ETHTYPE_IP:
-            case ETHTYPE_ARP:
-        #if LWIP_IPV6
-            /*IPv6 Packet?*/
-            case ETHTYPE_IPV6:
-        #endif
-        #if PPPOE_SUPPORT
-                /* PPPoE packet? */
-            case ETHTYPE_PPPOEDISC:
-            case ETHTYPE_PPPOE:
-        #endif /* PPPOE_SUPPORT */
+            /* move received packet into a new pbuf */
+            p = low_level_input(netif);
 
-                /* full packet send to tcpip_thread to process */
-                if (netif->input(p, netif) != ERR_OK)  
-                {
-                    LWIP_DEBUGF(NETIF_DEBUG, ("ethernetif_input: IP input error\r\n"));
+            /* no packet could be read, silently ignore this */
+            if (p == NULL)
+            {
+                return;
+            }
+            
+            /* points to packet payload, which starts with an Ethernet header */
+            ethhdr = p->payload;
+            
+        #if LINK_STATS
+            lwip_stats.link.recv++;
+        #endif /* LINK_STATS */
+            switch (htons(ethhdr->type))
+            {
+            /* IP or ARP packet? */
+                case ETHTYPE_IP:
+                case ETHTYPE_ARP:
+            #if LWIP_IPV6
+                /*IPv6 Packet?*/
+                case ETHTYPE_IPV6:
+            #endif
+            #if PPPOE_SUPPORT
+                    /* PPPoE packet? */
+                case ETHTYPE_PPPOEDISC:
+                case ETHTYPE_PPPOE:
+            #endif /* PPPOE_SUPPORT */
+
+                    /* full packet send to tcpip_thread to process */
+                    if (netif->input(p, netif) != ERR_OK)  
+                    {
+                        LWIP_DEBUGF(NETIF_DEBUG, ("ethernetif_input: IP input error\r\n"));
+                        pbuf_free(p);
+                        p = NULL;
+                    }
+                    break;
+
+                default:
                     pbuf_free(p);
                     p = NULL;
-                }
-                break;
-
-            default:
-                pbuf_free(p);
-                p = NULL;
-                break;
-        }
-    
+                    break;
+            }
+        }     
+    }
+       
     
     return;
 }
@@ -275,7 +289,7 @@ static err_t low_level_init(struct netif *netif)
         instance_p->hwaddr[i] = netif->hwaddr[i];
     }
     
-    instance_p->feature=config_p->capability;
+    instance_p->feature = config_p->capability;
 
     ret = FGmacLwipPortInit(instance_p);
 
@@ -290,7 +304,15 @@ static err_t low_level_init(struct netif *netif)
     instance_p->stack_pointer = gmac_netif_p;
 
     /* maximum transfer unit */
-    netif->mtu = GMAC_MTU;
+    if(instance_p->feature & FGMAC_LWIP_PORT_CONFIG_JUMBO)
+    {
+        netif->mtu = GMAC_MTU_JUMBO;
+    }
+    else
+    {
+        netif->mtu = GMAC_MTU;
+    }
+    
 
     netif->flags = NETIF_FLAG_BROADCAST | NETIF_FLAG_ETHARP |
                    NETIF_FLAG_LINK_UP;

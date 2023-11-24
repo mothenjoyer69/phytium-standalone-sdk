@@ -35,6 +35,7 @@
 #include "fdebug.h"
 #include "lwip_port.h"
 #include "fparameters.h"
+#include "../include/lwip/sys.h"
 
 #define FGMAC_LWIP_PORT_GMAC_DEBUG_TAG "FGMAC_LWIP_PORT_GMAC"
 
@@ -44,7 +45,6 @@
 #define FGMAC_LWIP_PORT_GMAC_DEBUG_W(format, ...) FT_DEBUG_PRINT_W(FGMAC_LWIP_PORT_GMAC_DEBUG_TAG, format, ##__VA_ARGS__)
 
 static FGmacLwipPort fgmac_Lwip_Port_instace[FGMAC_NUM] = {0};
-
 static void EthLinkPhyStatusChecker(void *param)
 {
     FASSERT(param != NULL);
@@ -182,6 +182,7 @@ static void GmacReceiveCallBack(void *args)
     struct LwipPort *gmac_netif_p;
     FGmacLwipPort *instance_p = (FGmacLwipPort *)args;
     gmac_netif_p = (struct LwipPort *)instance_p->stack_pointer;
+    instance_p->ri_is_call=1;
 }
 
 
@@ -201,8 +202,6 @@ static int FGmacSetupIsr(FGmac *gmac_p)
     FGmacSetInterruptMask(gmac_p, FGMAC_CTRL_INTR, FGMAC_ISR_MASK_ALL_BITS);
     FGmacSetInterruptMask(gmac_p, FGMAC_DMA_INTR, FGMAC_DMA_INTR_ENA_ALL_MASK);
 
-    InterruptSetPriority(irq_num, irq_priority);
-    InterruptInstall(irq_num, FGmacInterruptHandler, gmac_p, "GMAC-IRQ");
 
     /* register intr callback */
     FGmacRegisterEvtHandler(gmac_p, FGMAC_PHY_STATUS_EVT, EthLinkPhyStatusChecker);
@@ -217,6 +216,10 @@ static int FGmacSetupIsr(FGmac *gmac_p)
     FGmacSetInterruptUmask(gmac_p, FGMAC_CTRL_INTR, FGMAC_ISR_MASK_RSIM);
     FGmacSetInterruptUmask(gmac_p, FGMAC_DMA_INTR, 
 							FGMAC_DMA_INTR_ENA_NIE | FGMAC_DMA_INTR_ENA_RIE | FGMAC_DMA_INTR_ENA_AIE);
+
+    InterruptSetPriority(irq_num, irq_priority);
+    InterruptInstall(irq_num, FGmacInterruptHandler, gmac_p, "GMAC-IRQ");
+
 
     /* umask intr */
     InterruptUmask(irq_num); 
@@ -293,10 +296,17 @@ FError FGmacLwipPortInit(FGmacLwipPort * instance_p)
         /* code */
         FGMAC_LWIP_PORT_GMAC_DEBUG_W("mac addr[%d] is %x ",i,instance_p->hwaddr[i]);
     }
+
     if(instance_p->feature & FGMAC_LWIP_PORT_CONFIG_MULTICAST_ADDRESS_FILITER)
     {
        FGmacMulticastHashEnable(gmac_p);
     }
+
+    if(instance_p->feature & FGMAC_LWIP_PORT_CONFIG_JUMBO)
+    {
+       FGmacJumboEnable(gmac_p);
+    }
+
     FGmacSetMacAddr(instance_p->instance.config.base_addr, (void *)(instance_p->hwaddr));
     
     /* step 4: initialize phy */
@@ -326,8 +336,6 @@ FError FGmacLwipPortInit(FGmacLwipPort * instance_p)
     /* step 6: initialize interrupt */
     FGmacSetupIsr(gmac_p);
 
-
-
     return FT_SUCCESS ; 
 }
 
@@ -346,112 +354,111 @@ FGmacLwipPort *FGmacLwipPortGetInstancePointer(FtLwipPortGmacPhyControl *config_
     return instance_p;
 }
 
-
-
-
+int FGmacLwipPortRxComplete(FGmacLwipPort *instance_p)
+{   
+    u32 temp=0;
+    SYS_ARCH_DECL_PROTECT(lev);
+    SYS_ARCH_PROTECT(lev);
+    temp=instance_p->ri_is_call;
+    instance_p->ri_is_call=0;
+    SYS_ARCH_UNPROTECT(lev);
+    return temp;
+}
 
 void *FGmacLwipPortRx(FGmacLwipPort *instance_p)
 {
-  struct pbuf *p = NULL;
-  struct pbuf *q = NULL;
-  u16 length = 0;
-  u8 *buffer;
-  volatile FGmacDmaDesc *dma_rx_desc;
-  u32 buffer_offset = 0;
-  u32 pay_load_offset = 0;
-  u32 bytes_left_to_copy = 0;
+    struct pbuf *p = NULL;
+    struct pbuf *q = NULL;
+    u16 length = 0;
+    u8 *buffer;
+    volatile FGmacDmaDesc *dma_rx_desc;
+    u32 pay_load_offset = 0;
+    u32 bytes_left_to_copy = 0;
 
-  u32 desc_buffer_index; /* For Current Desc buffer buf position */
-  FGmacLwipPort *os_gmac;
-  FGmac *gmac_p;
+    u32 desc_buffer_index; /* For Current Desc buffer buf position */
+    u32 desc_buffer_last_index;/* For Last Desc buffer buf position */
 
-  gmac_p = &instance_p->instance;
+    u32 rx_buffer_size = FGMAC_MAX_PACKET_SIZE & GENMASK(10, 0); /* Size of a rx buffer */
+    FGmac *gmac_p;
 
-  /* get received frame */
-  if (FGmacRecvFrame(gmac_p) != FT_SUCCESS)
-  {
-    return NULL;
-  }
+    gmac_p = &instance_p->instance;
 
-  desc_buffer_index = gmac_p->rx_ring.desc_buf_idx;
-  length = (gmac_p->rx_desc[desc_buffer_index].status & FGMAC_DMA_RDES0_FRAME_LEN_MASK) >> FGMAC_DMA_RDES0_FRAME_LEN_SHIFT;
-  buffer = (u8 *)(intptr)(gmac_p->rx_desc[desc_buffer_index].buf_addr);
 
+    /* get received frame */
+    if (FGmacRecvFrame(gmac_p) != FT_SUCCESS)
+    {
+        return NULL;
+    }
+
+    desc_buffer_last_index = gmac_p->rx_ring.desc_buf_idx;
+    length = (gmac_p->rx_desc[desc_buffer_last_index].status & FGMAC_DMA_RDES0_FRAME_LEN_MASK) >> FGMAC_DMA_RDES0_FRAME_LEN_SHIFT;
+    buffer = (u8 *)(intptr)(gmac_p->rx_desc[gmac_p->rx_ring.desc_first_buf_idx].buf_addr);
+  
 #if ETH_PAD_SIZE
   length += ETH_PAD_SIZE; /* allow room for Ethernet padding */
 #endif
 
-  if (length > 0)
-  {
-	  /* We allocate a pbuf chain of pbufs from the Lwip buffer pool */
-	  p = pbuf_alloc(PBUF_RAW, length, PBUF_POOL);
-  }
-
-#ifdef RAW_DATA_PRINT
-  dump_hex(Buffer, (u32)length);
-#endif
-  if (p != NULL)
-  {
-#if ETH_PAD_SIZE
-    pbuf_header(p, -ETH_PAD_SIZE); /* drop the padding word */
-#endif
-    dma_rx_desc = &gmac_p->rx_desc[desc_buffer_index];
-    buffer_offset = 0;
-    for (q = p; q != NULL; q = q->next)
+    if (length > 0)
     {
-      bytes_left_to_copy = q->len;
-      pay_load_offset = 0;
-      /* Check if the length of bytes to copy in current pbuf is bigger than Rx buffer size*/
-      while ((bytes_left_to_copy + buffer_offset) > FGMAC_MAX_PACKET_SIZE)
-      {
-        /* Copy data to pbuf */
-        memcpy((u8 *)((u8 *)q->payload + pay_load_offset), (u8 *)((u8 *)buffer + buffer_offset), (FGMAC_MAX_PACKET_SIZE - buffer_offset));
-
-        /* Point to next descriptor */
-        FGMAC_DMA_INC_DESC(desc_buffer_index, gmac_p->rx_ring.desc_max_num);
-        if (desc_buffer_index == gmac_p->rx_ring.desc_idx)
-        {
-          break;
-        }
-
-        dma_rx_desc = &gmac_p->rx_desc[desc_buffer_index];
-        buffer = (u8 *)(intptr)(dma_rx_desc->buf_addr);
-
-        bytes_left_to_copy = bytes_left_to_copy - (FGMAC_MAX_PACKET_SIZE - buffer_offset);
-        pay_load_offset = pay_load_offset + (FGMAC_MAX_PACKET_SIZE - buffer_offset);
-        buffer_offset = 0;
-      }
-      /* Copy remaining data in pbuf */
-	  memcpy((u8 *)((u8 *)q->payload + pay_load_offset), (u8 *)((u8 *)buffer + buffer_offset), bytes_left_to_copy);
-	  buffer_offset = buffer_offset + bytes_left_to_copy;
+        p = pbuf_alloc(PBUF_RAW, length, PBUF_RAM);
     }
 
-#if ETH_PAD_SIZE
-    pbuf_header(p, ETH_PAD_SIZE); /* reclaim the padding word */
-#endif
-  }
-  else
-  {
-	  FGMAC_LWIP_PORT_GMAC_DEBUG_E("error: pbuf alloc failed the alloc length is %d",length);
-  }
+    #ifdef RAW_DATA_PRINT
+    dump_hex(Buffer, (u32)length);
+    #endif
+    if (p != NULL)
+    {
+    #if ETH_PAD_SIZE
+        pbuf_header(p, -ETH_PAD_SIZE); /* drop the padding word */
+    #endif
+        desc_buffer_index = gmac_p->rx_ring.desc_first_buf_idx;
+        dma_rx_desc = &gmac_p->rx_desc[desc_buffer_index];
 
-  /* Release descriptors to DMA */
-  /* Point to first descriptor */
-  dma_rx_desc = &gmac_p->rx_desc[desc_buffer_index];
-  /* Set Own bit in Rx descriptors: gives the buffers back to DMA */
-  for (desc_buffer_index = gmac_p->rx_ring.desc_buf_idx; desc_buffer_index != gmac_p->rx_ring.desc_idx; FGMAC_DMA_INC_DESC(desc_buffer_index, gmac_p->rx_ring.desc_max_num))
-  {
-    dma_rx_desc->status |= FGMAC_DMA_RDES0_OWN;
-    dma_rx_desc = &gmac_p->rx_desc[desc_buffer_index];
-  }
 
-  /* Sync index */
-  gmac_p->rx_ring.desc_buf_idx = gmac_p->rx_ring.desc_idx;
-  
-  FGmacResumeDmaRecv(gmac_p->config.base_addr);
+        bytes_left_to_copy = p->len;
+        pay_load_offset = 0;
+        /* Check if the length of bytes to copy in current pbuf is bigger than Rx buffer size*/
+        while (bytes_left_to_copy > rx_buffer_size)
+        {
+            /* Copy data to pbuf */
+            memcpy((u8 *)((u8 *)p->payload + pay_load_offset), (u8 *)buffer, rx_buffer_size);
 
-  return p;
+            bytes_left_to_copy = bytes_left_to_copy - rx_buffer_size;
+            pay_load_offset = pay_load_offset + rx_buffer_size;
 
+            /* Point to next descriptor */
+            FGMAC_DMA_INC_DESC(desc_buffer_index, gmac_p->rx_ring.desc_max_num);
+
+            dma_rx_desc = &gmac_p->rx_desc[desc_buffer_index];
+            buffer = (u8 *)(intptr)(dma_rx_desc->buf_addr);
+        }
+        /* Copy remaining data to pbuf */
+        memcpy((u8 *)((u8 *)p->payload + pay_load_offset),(u8 *)buffer, bytes_left_to_copy);
+
+    #if ETH_PAD_SIZE
+        pbuf_header(p, ETH_PAD_SIZE); /* reclaim the padding word */
+    #endif
+    }
+    else
+    {
+        FGMAC_LWIP_PORT_GMAC_DEBUG_E("error: pbuf alloc failed the alloc length is %d",length);
+    }
+
+    /* Release descriptors to DMA */
+    /* Point to first descriptor */
+    /* Set Own bit in Rx descriptors: gives the buffers back to DMA */
+    for (desc_buffer_index = gmac_p->rx_ring.desc_first_buf_idx; desc_buffer_index != gmac_p->rx_ring.desc_idx; FGMAC_DMA_INC_DESC(desc_buffer_index, gmac_p->rx_ring.desc_max_num))
+    {
+        dma_rx_desc = &gmac_p->rx_desc[desc_buffer_index];
+        dma_rx_desc->status |= FGMAC_DMA_RDES0_OWN;
+    }
+
+    /* Sync index */
+    gmac_p->rx_ring.desc_buf_idx = gmac_p->rx_ring.desc_idx;
+    
+    FGmacResumeDmaRecv(gmac_p->config.base_addr);
+ 
+    return p;
 }
 
 FError FGmacLwipPortTx(FGmacLwipPort *instance_p,void *tx_buf)

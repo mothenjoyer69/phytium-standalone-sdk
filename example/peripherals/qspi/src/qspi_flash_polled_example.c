@@ -107,7 +107,7 @@ int FQspiFlashPolledExample()
     memcpy(&write_buf, write_content, len);
 
     /*set the flash rw addr*/
-    rw_start_addr = qspi_ctrl.config.capacity - FLASH_WR_OFFSET;
+    rw_start_addr = qspi_ctrl.flash_size - FLASH_WR_OFFSET;
     /* erase norflash */
     ret = FQspiFlashErase(&qspi_ctrl, FQSPI_FLASH_CMD_SE, rw_start_addr);
     if (FQSPI_SUCCESS != ret)

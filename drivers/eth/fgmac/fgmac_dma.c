@@ -73,9 +73,8 @@ FError FGmacSetupRxDescRing(FGmac *instance_p, volatile FGmacDmaDesc *rx_desc_tb
     uintptr base_addr = instance_p->config.base_addr;
     void *desc_end = (void *)(rx_desc_tbl + rx_buf_num * sizeof(FGmacDmaDesc));
     void *buf_end = (void *)(rx_buf + rx_buf_num * rx_pre_buf_len);
-
     /* check if end address of descriptor or buffer is in 64 bit memory,
-        if TRUE, return error because DMA register can only hold 32 bit memory address */
+    if TRUE, return error because DMA register can only hold 32 bit memory address */
     if ((FGMAC_DMA_IS_64_BIT_MEMORY(desc_end)) || (FGMAC_DMA_IS_64_BIT_MEMORY(buf_end)))
     {
         FGMAC_ERROR("Invalid rx descriptor memory %p or rx dma buf memory %p",
@@ -88,6 +87,7 @@ FError FGmacSetupRxDescRing(FGmac *instance_p, volatile FGmacDmaDesc *rx_desc_tb
     rx_ring_p->desc_max_num = rx_buf_num; /* total num of rx desc and rx buf */
     rx_ring_p->desc_idx = 0; /* idx of rx desc */
     rx_ring_p->desc_buf_idx = 0; /* idx of rx buf */
+    rx_ring_p->desc_first_buf_idx=0; /* idx of first rx buf */
     rx_ring_p->desc_buf_base = rx_buf; /* base addr of rx buf */
 
     /* init rx dma descriptor table */
@@ -225,30 +225,41 @@ FError FGmacRecvFrame(FGmac *instance_p)
     FGmacRingDescData *rx_ring = &instance_p->rx_ring;
     volatile FGmacDmaDesc *cur_rx_desc = &instance_p->rx_desc[rx_ring->desc_idx];
     u32 desc_cnt = 0;
-    u32 flag = (FGMAC_DMA_RDES0_FIRST_DESCRIPTOR | FGMAC_DMA_RDES0_LAST_DESCRIPTOR);
+    u32 first_flag = 0; /* to monitor whether the value of rx_ring->desc_first_buf_idx is valid or not*/
 
     while ((0 == (FGMAC_DMA_RDES0_OWN & cur_rx_desc->status)) &&
            (desc_cnt < rx_ring->desc_max_num))
     {
         desc_cnt++;
 
-        if (FGMAC_DMA_RDES0_FIRST_DESCRIPTOR == (flag & cur_rx_desc->status))
+        /* cur_rx_desc is only the first descriptor to receive data */
+        if (FGMAC_DMA_RDES0_FIRST_DESCRIPTOR == (FGMAC_DMA_RDES0_LAST_OR_FIRST_FLAG & cur_rx_desc->status))
+        {
+            rx_ring->desc_first_buf_idx = rx_ring->desc_idx;
+            first_flag = 1;  
+        }
+         /* cur_rx_desc is the last descriptor to receive data */
+        else if(FGMAC_DMA_RDES0_LAST_DESCRIPTOR == (FGMAC_DMA_RDES0_LAST_DESCRIPTOR & cur_rx_desc->status))
         {
             rx_ring->desc_buf_idx = rx_ring->desc_idx;
-            FGMAC_DMA_INC_DESC(rx_ring->desc_idx, rx_ring->desc_max_num);
-            cur_rx_desc = &instance_p->rx_desc[rx_ring->desc_idx];
-        }
-        else if (0 == (flag & cur_rx_desc->status))
-        {
-            FGMAC_DMA_INC_DESC(rx_ring->desc_idx, rx_ring->desc_max_num);
-            cur_rx_desc = &instance_p->rx_desc[rx_ring->desc_idx];
-        }
-        else
-        {
-            rx_ring->desc_buf_idx = rx_ring->desc_idx;
+            /* cur_rx_desc is the first and last descriptor to receive data */
+            if(FGMAC_DMA_RDES0_LAST_OR_FIRST_FLAG == (FGMAC_DMA_RDES0_LAST_OR_FIRST_FLAG & cur_rx_desc->status))
+            {
+                 rx_ring->desc_first_buf_idx = rx_ring->desc_idx;
+                 first_flag = 1;
+            }
+            /* cur_rx_desc is only the last descriptor to receive data */
+            else
+            {
+                /* No need to do anything */        
+            }
+
+            FASSERT(first_flag==1);
             FGMAC_DMA_INC_DESC(rx_ring->desc_idx, rx_ring->desc_max_num);
             return FGMAC_SUCCESS;
         }
+        FGMAC_DMA_INC_DESC(rx_ring->desc_idx, rx_ring->desc_max_num);
+        cur_rx_desc = &instance_p->rx_desc[rx_ring->desc_idx];
     }
 
     return FGMAC_ERR_TRANS_FAILED;

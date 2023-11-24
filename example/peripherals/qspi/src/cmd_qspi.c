@@ -36,6 +36,7 @@
 #include "qspi_flash_connection_check_example.h"
 #include "qspi_flash_polled_example.h"
 #include "qspi_dual_flash_stack_example.h"
+#include "qspi_flash_indirect_example.h"
 
 /* usage info function for qspi example */
 static void FQspiExampleUsage(void)
@@ -47,6 +48,8 @@ static void FQspiExampleUsage(void)
     printf("-- run qspi flash polled example at controller\r\n");
     printf("qspi dual_flash_test \r\n");
     printf("-- run qspi dual flash stack example at controller\r\n");
+    printf("qspi indirect \r\n");
+    printf("-- run qspi flash indirect example at controller\r\n");
 }
 
 /* entry function for qspi example */
@@ -77,6 +80,11 @@ static int FQspiExampleEntry(int argc, char *argv[])
         ret = FQspiDualFlashStackExample();
     }
 
+    if (!strcmp(argv[1], "indirect"))
+    {
+        ret = FQspiFlashIndirectExample();
+    }
+    
     return ret;
 }
 

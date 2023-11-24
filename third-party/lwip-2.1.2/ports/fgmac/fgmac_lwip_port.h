@@ -55,9 +55,8 @@ extern "C"
   * @{
   */
 
-
-
 #define GMAC_MTU            1500U
+#define GMAC_MTU_JUMBO            10240U
 
 /* Common PHY Registers (AR8035) */
 #define PHY_INTERRUPT_ENABLE_OFFSET ((u16)0x12)
@@ -78,7 +77,7 @@ extern "C"
 #define GMAC_RX_DESCNUM     128
 #define GMAC_TX_DESCNUM     128
 
-
+#define FGMAC_LWIP_PORT_CONFIG_JUMBO  BIT(0)
 #define FGMAC_LWIP_PORT_CONFIG_MULTICAST_ADDRESS_FILITER  BIT(1) /* Allow multicast address hash filtering  */
 
 typedef struct
@@ -100,6 +99,7 @@ typedef struct
     u8 rx_desc[GMAC_RX_DESCNUM * sizeof(FGmacDmaDesc)] __aligned(FGMAC_DMA_MIN_ALIGN);
 
     u8 is_ready;   /* Ft_LwipPort_Gmac Object first need Init use Ft_LwipPort_GmacObjec_Init */
+    volatile u8 ri_is_call; /* Indicates that frame reception is complete, and the receive interrupt function is called */
     struct LwipPort *stack_pointer; /* Docking data stack data structure */
     u32 feature;
     u8 hwaddr[FGMAX_MAX_HARDWARE_ADDRESS_LENGTH];
@@ -113,7 +113,7 @@ FError FGmacLwipPortTx(FGmacLwipPort *instance_p,void *tx_buf);
 enum lwip_port_link_status FGmacPhyStatus(struct LwipPort *gmac_netif_p);
 void FGmacLwipPortStart(FGmacLwipPort *instance_p);
 void FGmacLwipPortStop(FGmacLwipPort *instance_p);
-
+int FGmacLwipPortRxComplete(FGmacLwipPort *instance_p);
 #ifdef __cplusplus
 }
 #endif

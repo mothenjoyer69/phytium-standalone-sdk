@@ -13,7 +13,7 @@
  * 
  * FilePath: lwip_timer.c
  * Created Date: 2023-09-20 11:29:05
- * Last Modified: 2023-11-07 10:55:40
+ * Last Modified: 2023-11-17 17:02:20
  * Description:  This file is for lwip timer function implementation.
  * 
  * Modify History:
@@ -131,7 +131,7 @@ void TimerLoop(void)
     TimerLoopInit();
     LSUserShellInit();
 
-    lwip_init(); /*lwip only init 1 times*/
+    lwip_init(); /* lwip only init once */
     
     while (1)
     {
@@ -158,7 +158,7 @@ void TimerLoop(void)
 void TimerStaticInit(void)
 {
     TimerLoopInit();
-    lwip_init(); /*lwip only init 1 times*/
+    lwip_init(); /* lwip only init once */
 }
 
 /**

@@ -148,7 +148,7 @@ int FQspiDualFlashStackExample()
     char *cs1_write_content= "CSN1 write content successfully";
    
     /*set the flash rw addr*/
-    rw_start_addr = qspi_ctrl.config.capacity - FLASH_WR_OFFSET;
+    rw_start_addr = qspi_ctrl.flash_size - FLASH_WR_OFFSET;
 
     /*set the CSN0 write buffer content*/
     u8 len = strlen(cs0_write_content) + 1;

@@ -1,7 +1,7 @@
-@rem Copyright : (C) 2023 Phytium Information Technology, Inc. 
-@rem All Rights Reserved.
-@rem  
-@rem 批量转换SKD工程为PhyStudio工程
+rem Copyright : (C) 2023 Phytium Information Technology, Inc. 
+rem All Rights Reserved.
+rem  
+rem 批量转换SKD工程为PhyStudio工程
 
 @echo off
 setlocal enabledelayedexpansion

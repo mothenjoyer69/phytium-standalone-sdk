@@ -359,6 +359,7 @@ sfud_err FSpimProbe(sfud_flash *flash)
     FSpimConfig input_cfg = *FSpimLookupConfig(spim_id);
     u32 slave_dev = FSPIM_SLAVE_DEV_0;
     
+    FIOMuxInit();
     FIOPadSetSpimMux(spim_id);
 
     memset(&fspim[spim_id], 0, sizeof(fspim[spim_id]));
