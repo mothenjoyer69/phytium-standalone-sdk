@@ -85,6 +85,6 @@ tags
 *.tar
 *.tar.gz
 
-#config
-sdkconfig.h
-sdkconfig
+
+#ide files
+*.json

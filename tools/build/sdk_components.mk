@@ -29,6 +29,11 @@ libdrivers_debug:
 libdrivers_info:
 	$(call invoke_make_in_directory,drivers,makefile,compiler_info,)
 BAREMETAL_LIBS+= $(BUILD_OUT_PATH)/libdrivers.a
+$(BUILD_OUT_PATH)/libdrivers.json: libdrivers.json
+libdrivers.json:
+	$(call invoke_make_in_directory,drivers,makefile,json,SDK_PYTHON_TOOLS_DIR="$(SDK_PYTHON_TOOLS_DIR)")
+BAREMETAL_IDE_JSON += $(BUILD_OUT_PATH)/libdrivers.json
+
 
 # soc arch code
 $(BUILD_OUT_PATH)/libarch.a: libarch.a
@@ -39,6 +44,10 @@ libarch_debug:
 libarch_info:
 	$(call invoke_make_in_directory,arch/armv8,makefile,compiler_info,)
 BAREMETAL_LIBS+= $(BUILD_OUT_PATH)/libarch.a
+$(BUILD_OUT_PATH)/libarch.json: libarch.json
+libarch.json:
+	$(call invoke_make_in_directory,arch/armv8,makefile,json,SDK_PYTHON_TOOLS_DIR="$(SDK_PYTHON_TOOLS_DIR)")
+BAREMETAL_IDE_JSON += $(BUILD_OUT_PATH)/libarch.json
 
 # common function
 $(BUILD_OUT_PATH)/libcommon.a: libcommon.a
@@ -49,6 +58,10 @@ libcommon_debug:
 libcommon_info:
 	$(call invoke_make_in_directory,common,makefile,compiler_info,)
 BAREMETAL_LIBS+= $(BUILD_OUT_PATH)/libcommon.a
+$(BUILD_OUT_PATH)/libcommon.json: libcommon.json
+libcommon.json:
+	$(call invoke_make_in_directory,common,makefile,json,SDK_PYTHON_TOOLS_DIR="$(SDK_PYTHON_TOOLS_DIR)")
+BAREMETAL_IDE_JSON += $(BUILD_OUT_PATH)/libcommon.json
 
 # soc parameters
 $(BUILD_OUT_PATH)/libsoc.a: libsoc.a
@@ -59,6 +72,10 @@ libsoc_debug:
 libsoc_info:
 	$(call invoke_make_in_directory,soc,makefile,compiler_info,)
 BAREMETAL_LIBS+= $(BUILD_OUT_PATH)/libsoc.a
+$(BUILD_OUT_PATH)/libsoc.json: libsoc.json
+libsoc.json:
+	$(call invoke_make_in_directory,soc,makefile,json,SDK_PYTHON_TOOLS_DIR="$(SDK_PYTHON_TOOLS_DIR)")
+BAREMETAL_IDE_JSON += $(BUILD_OUT_PATH)/libsoc.json
 
 # libc code
 $(BUILD_OUT_PATH)/lib_syscall.a: lib_syscall.a
@@ -69,14 +86,11 @@ lib_syscall_debug:
 lib_syscall_info:
 	$(call invoke_make_in_directory,lib/libc,makefile,compiler_info,)
 BAREMETAL_LIBS+= $(BUILD_OUT_PATH)/lib_syscall.a
+$(BUILD_OUT_PATH)/lib_syscall.json: lib_syscall.json
+lib_syscall.json:
+	$(call invoke_make_in_directory,lib/libc,makefile,json,SDK_PYTHON_TOOLS_DIR="$(SDK_PYTHON_TOOLS_DIR)")
+BAREMETAL_IDE_JSON += $(BUILD_OUT_PATH)/lib_syscall.json
 
-$(BUILD_OUT_PATH)/lib_dcdp.a: lib_dcdp.a
-lib_dcdp.a:
-	$(call invoke_make_in_directory,drivers/media,makefile,all,)
-lib_dcdp_debug:
-	$(call invoke_make_in_directory,drivers/media,makefile,debug,)
-lib_dcdp_info:
-	$(call invoke_make_in_directory,drivers/media,makefile,compiler_info,)
 
 
 # archived static
@@ -84,10 +98,11 @@ ifdef CONFIG_USE_NEWLIB
 include $(SDK_DIR)/lib/newlib/newlib.mk
 endif
 
-# use the media lib
-ifdef CONFIG_ENABLE_FDC_DP_USE_LIB
+# source use lib
+# sdk 自定义静态文件库
+SOURCE_DEFINED_LIBS ?= 
 include $(SDK_DIR)/drivers/media/include_libs.mk
-endif
+BAREMETAL_LIBS += $(SOURCE_DEFINED_LIBS)
 
 ifdef CONFIG_USE_BAREMETAL
 # thirdparty

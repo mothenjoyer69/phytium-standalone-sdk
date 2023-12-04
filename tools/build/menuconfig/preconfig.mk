@@ -62,7 +62,7 @@ endif
 load_kconfig:$(CONFIGS_OUTPUT_PATH)/configs/$(LOAD_CONFIG_NAME).config
 	cp -rf $(CONFIGS_OUTPUT_PATH)/configs/$(LOAD_CONFIG_NAME).config $(PROJECT_DIR)/sdkconfig 
 	@echo "${GREEN}load $(LOAD_CONFIG_NAME) config is right${NC}"
-	$(SDK_KCONFIG_DIR)/genconfig.py
+	$(PYTHON) $(SDK_KCONFIG_DIR)/genconfig.py
 
 list_kconfig:
 	@echo The following kconfig configuration files are supported
@@ -74,26 +74,6 @@ list_kconfig:
 	@echo "${RED}you can use '${GREEN}make load_kconfig LOAD_CONFIG_NAME=<kconfig configuration files>${RED}' to load the kconfig.${NC}"
 
 
-# 检查 'sdkconfig' 文件是否存在，并在不存在时加载默认配置
-check_sdkconfig:
-	@if [ ! -f sdkconfig ]; then \
-		echo "sdkconfig 文件不存在，加载默认配置..."; \
-		$(MAKE) load_default_config; \
-		echo "${RED}当前项目中不包含任何配置文件，参考本目录README进行配置加载！${NC}"; \
-		exit 1; \
-	else \
-		echo "sdkconfig 文件已存在。"; \
-	fi
 
-# 加载默认配置
-load_default_config:
-	$(eval DEFAULT_CONFIG_FULL := $(firstword $(wildcard configs/*)))
-	$(eval DEFAULT_CONFIG := $(notdir $(basename $(DEFAULT_CONFIG_FULL))))
-	@if [ -z "$(DEFAULT_CONFIG_FULL)" ]; then \
-		echo "未找到默认配置文件。"; \
-	else \
-		echo "加载配置文件 $(DEFAULT_CONFIG)..."; \
-		$(MAKE) load_kconfig LOAD_CONFIG_NAME=$(DEFAULT_CONFIG); \
-		exit 1; \
-	fi
+
 

@@ -657,7 +657,7 @@ FError FPwmVariableSet(FPwmCtrl *pctrl, u32 channel, FPwmVariableConfig *pwm_cfg
 
 #if defined(FLSD_CONFIG_BASE)
     /* enable lsd pwm syn */
-    FPwmLsdEnable(FLSD_CONFIG_BASE, pctrl->config.instance_id);
+    FPwmLsdEnable(pctrl->config.lsd_config_addr, pctrl->config.instance_id);
 #endif
     /* bit[0]:set pwm_tim_ctrl SW_RST */
     ret = FPwmReset(pctrl, channel);

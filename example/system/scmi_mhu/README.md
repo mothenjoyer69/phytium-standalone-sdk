@@ -9,7 +9,7 @@
 - 此例程已在E2000D Demo 板上完成测试
 ### 1.1 获取SE状态例程 (scmi_mhu_search_example.c)
 - SCMI是用于系统管理的一组独立于操作系统的软件接口，包括电源域管理、时钟管理、性能管理等几个方面;
-- MHU是一段用于AP与SE交互的共享内存；
+- MHU（Message Handling Unit）是一段用于AP与SE交互的共享内存,属性是寄存器类型，不支持memcpy；
 
 ## 2. 如何使用例程
 ><font size="1">描述开发平台准备，使用例程配置，构建和下载镜像的过程</font><br />
@@ -18,7 +18,6 @@
 
 - E2000D Demo 板
 - 串口线和串口上位机
-- 逻辑分析仪
 
 ### 2.1 硬件配置方法
 
@@ -52,6 +51,10 @@
 ```
 $ make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch32_demo_scmi
 ```
+>配置成E2000D，对于其它平台，使用对应的默认配置，如E2000d 64位:
+```
+$ make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch64_demo_scmi
+```
 
 - 在host侧完成构建
 
@@ -77,13 +80,22 @@ bootelf -p 0x90100000
 
 ### 2.4 输出与实验现象
 
-><font size="1">描述输入输出情况，列出存在哪些输出，对应的输出是什么（建议附录相关现象图片）</font><br />
+><font size="1">描述输入输出情况，列出存在哪些输出，对应的输出是什么（建议附录相关现象图片）</font><br/>
 
 #### 2.4.1 获取SE状态测试
+
+1.运行编译出32位执行模式镜像
+
+- 在开发板串口shell输入命令：
+
 ```
-scmi mhu_search_example
+scmi mhu_auto
 ```
-![scmi_mhu_search_result](./figs/scmi_mhu_search_result.png)
+
+- 因为E2000Q与D SE的一致性，我们在E2000D中也可以看到两个大核性能域支持的4个频率分别是250M/500M/1000M/2000MHz
+- 在E2000D中，只有两个小核心，我们可以看到两个小核心不支持分开调频，使用同一性能域，支持的频率分别是187M/375M/750M/1500MHz
+
+![scmi_mhu32](./figs/scmi_mhu_32.png)
 
 ## 3. 如何解决问题
 
@@ -93,5 +105,4 @@ scmi mhu_search_example
 
 ><font size="1">记录例程的重大修改记录，标明修改发生的版本号 </font><br />
 
-
-
+v0.1.0  新增性能域打印，新增频率的调整

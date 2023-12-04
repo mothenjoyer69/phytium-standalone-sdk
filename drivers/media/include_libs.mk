@@ -1,5 +1,5 @@
 
-include $(PROJECT_DIR)/sdkconfig
+-include $(PROJECT_DIR)/sdkconfig
 
 ifdef CONFIG_ENABLE_FDC_DP_USE_LIB
 

@@ -29,7 +29,7 @@ all: $(LIBS)
 endif
 
 # include path
-INCLUDE_PATH  += $(patsubst %, -I %, $(BUILD_INC_PATH_DIR))
+INCLUDE_PATH  += $(patsubst %, -I%, $(BUILD_INC_PATH_DIR))
 
 # relative files
 CSRCS_RELATIVE_FILES := $(addprefix $(CURRENT_DIR),$(CSRCS_RELATIVE_FILES))
@@ -215,6 +215,29 @@ endif
 
 debug:  $(DEBUG_OBJS)
 
+
+IDE_COMMAND += $(CXX)
+IDE_COMMAND += $(ARCHCFLAGS)
+IDE_COMMAND += $(ARCH_OPTIMIZATION)
+IDE_COMMAND += $(ARCH_DEBUG)
+IDE_COMMAND += $(ARCH_CPU_MARCH)
+IDE_COMMAND += -std=gnu99
+IDE_COMMAND += -pipe
+IDE_COMMAND += $(ARCHCXXFLAGS)
+IDE_COMMAND += $(ARCH_CXX_DEBUG)
+IDE_COMMAND += $(ARCH_CXX_STD)
+IDE_COMMAND += $(INCLUDE_PATH)
+
+IDE_SOURCE  += $(ABSOLUTE_CFILES)
+IDE_SOURCE  += $(ABSOLUTE_AFILES)
+IDE_SOURCE  += $(ABSOLUTE_CXXFILES)
+
+
+
+json:
+	@$(PYTHON) $(SDK_PYTHON_TOOLS_DIR)/ide_export_json.py  "$(CURRENT_DIR)" "$(IDE_COMMAND)" "$(IDE_SOURCE)" $(LIBS) 
+
+
 compiler_info:
 	-@echo The dependent path during compilation :
 	-$(foreach include, $(INCLUDE_PATH), @echo $(include) "\n")
@@ -238,7 +261,6 @@ compiler_info:
 	-@echo BUILD_PATH : $(BUILD_PATH)
 	-@echo OBJS_WITH_DIRS : $(OBJS_WITH_DIRS)
 	-@echo ABSOLUTE_CXXFILES :$(ABSOLUTE_CXXFILES)
-# -@echo DEPENDS_OBJS: $(DEPENDS_OBJS)
 
 
 

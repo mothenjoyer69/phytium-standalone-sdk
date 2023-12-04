@@ -41,7 +41,7 @@
 static void FScmiCmdUsage()
 {
     printf("Usage:\r\n");
-    printf("scmi mhu_search_example\r\n");
+    printf("scmi mhu_auto\r\n");
     printf("-- Run AP search SE by SCMI-MHU example.\r\n");
 }
 
@@ -56,7 +56,7 @@ static int FScmiMhuExampleEntry(int argc, char *argv[])
     }
 
     /* parser example input args and run example */
-    if (!strcmp(argv[1], "mhu_search_example"))
+    if (!strcmp(argv[1], "mhu_auto"))
     {
         ret = FScmiMhuSearchExample();
     }

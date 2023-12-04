@@ -6,6 +6,7 @@ IMAGE_NAME ?= baremetal
 # 
 IMAGE_OUTPUT ?=.
 
+
 Q ?= @
 
 export Q
@@ -20,6 +21,8 @@ endif
 # sdk tools path
 # config path
 SDK_KCONFIG_DIR ?= $(SDK_DIR)/tools/build/Kconfiglib
+# Pyhthon 工具目录
+SDK_PYTHON_TOOLS_DIR ?= $(SDK_DIR)/tools/build/py_tools
 # 编译中间文件输出的路径
 BUILD_OUT_PATH ?= $(PROJECT_DIR)/build
 
@@ -31,7 +34,8 @@ endif
 
 
 
-all: check_sdkconfig $(IMAGE_NAME).elf
+
+all: $(IMAGE_NAME).elf
 # user makefile
 include $(SDK_DIR)/board/user/user_make.mk
 # linker

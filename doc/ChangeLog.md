@@ -1,3 +1,50 @@
+# Phytium Standalone SDK 2023-12-1 ChangeLog
+
+Change Log since 2023-12-1
+
+## drivers
+
+- add pwm config lsd_config_addr
+
+# Phytium Standalone SDK 2023-12-01 ChangeLog
+
+Change Log since 2023-11-30
+
+## example
+
+- update SCMI example
+
+# Phytium Standalone SDK 2023-11-30 ChangeLog
+
+Change Log since 2023-11-30
+
+## example
+
+- flush config file in psci example
+
+
+# Phytium Standalone SDK 2023-11-30 ChangeLog
+
+Change Log since 2023-11-28
+
+## example
+
+- Change the frequency of the timeout interface set in wdt
+
+
+# Phytium Standalone SDK 2023-11-28 ChangeLog
+
+Change Log since 2023-11-24
+
+## build
+
+- add export_ide target for ide
+
+## example
+
+- To be compatible with the win build environment, reply to the sdkconfig file
+
+
 # Phytium Standalone SDK 2023-11-24 ChangeLog
 
 Change Log since 2023-11-24
@@ -10,7 +57,7 @@ Change Log since 2023-11-24
 
 Change Log since 2023-11-21
 
-## common 
+## common
 
 - change the print log to adapt the differert system with function
 - change the name of dcdp lib
@@ -30,7 +77,7 @@ Change Log since 2023-11-8
 
 ## driver
 
-- Refactoring the function:FGmacRecvFrame to support gmac receiving jumbo frames. 
+- Refactoring the function:FGmacRecvFrame to support gmac receiving jumbo frames.
 - Added function:FGmacJumboEnable to enable jumbo capability of gmac.
 
 ## example
@@ -40,7 +87,7 @@ Change Log since 2023-11-8
 
 ## third-party
 
-- Refactoring the packet receiving code of gmac to support receiving jumbo frames. 
+- Refactoring the packet receiving code of gmac to support receiving jumbo frames.
 
 # Phytium Standalone SDK 2023-11-16 ChangeLog
 

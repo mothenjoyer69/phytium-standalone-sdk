@@ -55,6 +55,7 @@
 #include "fdrivers_port.h"
 #include "fwdt.h"
 #include "fwdt_hw.h"
+#include "fgeneric_timer.h"
 
 #define FWDT_DEBUG_TAG "FWDT"
 #define FWDT_ERROR(format, ...)   FT_DEBUG_PRINT_E(FWDT_DEBUG_TAG, format, ##__VA_ARGS__)
@@ -135,8 +136,7 @@ FError FWdtSetTimeout(FWdtCtrl *pctrl, u32 timeout)
         return FWDT_ERR_INVAL_PARM;
     }
     uintptr base_addr = pctrl->config.control_base_addr;
-
-    FWDT_WRITE_REG32(base_addr, FWDT_GWDT_WOR, (u32)(FWDT_CLK_FREQ_HZ * timeout));
+    FWDT_WRITE_REG32(base_addr, FWDT_GWDT_WOR, (u32)(GenericTimerFrequecy() * timeout));
 
     return FWDT_SUCCESS;
 }

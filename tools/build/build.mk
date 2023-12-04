@@ -48,6 +48,14 @@ else
 	@echo "  Export SDK Success !!!"
 endif #IDE_EXPORT
 
+
+EXTRA_EXTRA_LIBS_JSON:
+	@$(PYTHON) $(SDK_PYTHON_TOOLS_DIR)/ide_export_json_libs.py "$(SOURCE_DEFINED_LIBS) $(EXTRALIBS)"  "$(BUILD_OUT_PATH)/" "extral_libs.json"
+
+export_ide: $(BAREMETAL_IDE_JSON) $(EXTRA_EXTRA_LIBS_JSON)
+	@$(PYTHON) $(SDK_PYTHON_TOOLS_DIR)/ide_export_json_pack.py "$(BUILD_OUT_PATH)/" "compile_commands"
+	
+
 link_info:
 	@echo LDFLAGS: $(LDFLAGS)
 	@echo LIBGCC: $(LIBGCC)
