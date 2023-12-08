@@ -30,10 +30,8 @@
 #include "fprintk.h"
 #include "faarch32.h"
 #include "ftypes.h"
-#ifdef CONFIG_USE_BACKTRACE
-    #include "backtrace.h"
-#endif
 #include "finterrupt.h"
+#include "funwind.h"
 
 /************************** Constant Definitions *****************************/
 /* DBGDSCR Register Definitions */
@@ -207,11 +205,19 @@ void FExceptionInterruptHandler(void *temp)
 
 _WEAK void FiqInterruptHandler(FExcFrame *regs_p)
 {
+    struct FUnwindStackFrame stack_frame  = {0};
     f_printk("Fiq interrupt:\r\n");
     ShowRegister(regs_p);
-#ifdef CONFIG_USE_BACKTRACE
-    backtrace(__func__);
-#endif
+// #ifdef CONFIG_USE_BACKTRACE
+//     backtrace(__func__);
+// #endif
+
+    stack_frame.fp = regs_p->r11 ;
+    stack_frame.sp = regs_p->sp ;
+    stack_frame.lr = regs_p->lr ;
+    stack_frame.pc = regs_p->pc - 4 ;
+    
+    FUnwindBacktrace(&stack_frame) ;
     while (1)
     {
     }
@@ -219,11 +225,21 @@ _WEAK void FiqInterruptHandler(FExcFrame *regs_p)
 
 _WEAK void SwInterruptHandler(FExcFrame *regs_p)
 {
+    struct FUnwindStackFrame stack_frame  = {0};
     f_printk("Svc interrupt:\r\n");
     ShowRegister(regs_p);
-#ifdef CONFIG_USE_BACKTRACE
-    backtrace(__func__);
-#endif
+// #ifdef CONFIG_USE_BACKTRACE
+//     backtrace(__func__);
+// #endif
+
+    stack_frame.fp = regs_p->r11 ;
+    stack_frame.sp = regs_p->sp ;
+    stack_frame.lr = regs_p->lr ;
+    stack_frame.pc = regs_p->pc - 4 ;
+    
+    FUnwindBacktrace(&stack_frame) ;
+
+
     while (1)
     {
     }
@@ -233,6 +249,10 @@ _WEAK void DataAbortInterruptHandler(FExcFrame *regs_p)
 {
     u32 dfsr, dfar;
     u32 fs;
+
+    struct FUnwindStackFrame stack_frame  = {0};
+
+
 
     /* data fault status register */
     dfsr = AARCH32_READ_SYSREG_32(DFSR);
@@ -248,9 +268,12 @@ _WEAK void DataAbortInterruptHandler(FExcFrame *regs_p)
     ShowRegister(regs_p);
     DumpFault(fs, dfar);
 
-#ifdef CONFIG_USE_BACKTRACE
-    backtrace(__func__);
-#endif
+    stack_frame.fp = regs_p->r11 ;
+    stack_frame.sp = regs_p->sp ;
+    stack_frame.lr = regs_p->lr ;
+    stack_frame.pc = regs_p->pc - 4 ;
+    
+    FUnwindBacktrace(&stack_frame) ;
 
     if (data_abort_handler)
     {
@@ -263,6 +286,10 @@ _WEAK void PrefetchAbortInterruptHandler(FExcFrame *regs_p)
     u32 ifsr, ifar;
     u32 fs;
     
+    struct FUnwindStackFrame stack_frame  = {0};
+
+
+
     ifsr = AARCH32_READ_SYSREG_32(IFSR);
     ifar = AARCH32_READ_SYSREG_32(IFAR);
     fs = (ifsr & 0xf) | ((ifsr & (1 << 10)) >> 6);
@@ -271,9 +298,14 @@ _WEAK void PrefetchAbortInterruptHandler(FExcFrame *regs_p)
     f_printk("ifar %x \r\n", ifar);
     ShowRegister(regs_p);
     DumpFault(fs, ifar);
-#ifdef CONFIG_USE_BACKTRACE
-    backtrace(__func__);
-#endif
+
+    stack_frame.fp = regs_p->r11 ;
+    stack_frame.sp = regs_p->sp ;
+    stack_frame.lr = regs_p->lr ;
+    stack_frame.pc = regs_p->pc - 4 ;
+    
+    FUnwindBacktrace(&stack_frame) ;
+
     while (1)
     {
     }
@@ -281,12 +313,21 @@ _WEAK void PrefetchAbortInterruptHandler(FExcFrame *regs_p)
 
 _WEAK void UndefineInterruptHandler(FExcFrame *regs_p)
 {
+    struct FUnwindStackFrame stack_frame  = {0};
+
     f_printk("Undefined instruction:\r\n");
     ShowRegister(regs_p);
 
-#ifdef CONFIG_USE_BACKTRACE
-    backtrace(__func__);
-#endif
+    stack_frame.fp = regs_p->r11 ;
+    stack_frame.sp = regs_p->sp ;
+    stack_frame.lr = regs_p->lr ;
+    stack_frame.pc = regs_p->pc - 4 ;
+    
+    FUnwindBacktrace(&stack_frame) ;
+
+// #ifdef CONFIG_USE_BACKTRACE
+//     backtrace(__func__);
+// #endif
     while (1)
     {
     }

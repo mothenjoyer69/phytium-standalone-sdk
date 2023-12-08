@@ -104,7 +104,7 @@ void FCacheDCacheInvalidateLine(intptr adr)
     MTCPSR(currmask);
 }
 
-extern s32 _supervisor_stack_end ;
+extern s32 __supervisor_stack_end ;
 extern s32 __undef_stack ;
 
 void FCacheDCacheInvalidate(void)
@@ -126,7 +126,7 @@ void FCacheDCacheInvalidate(void)
     u32 stack_end;
     u32 stack_size;
 
-    stack_end = (u32)&_supervisor_stack_end;
+    stack_end = (u32)&__supervisor_stack_end;
     stack_start = (u32)&__undef_stack;
     stack_size = stack_start - stack_end;
 

@@ -62,6 +62,7 @@ link_info:
 	@echo LIBC: $(LIBC)
 	@echo LIBM: $(LIBM)
 	@echo BAREMETAL_LIBS: $(BAREMETAL_LIBS)
+	@echo CFLAGS : $(CFLAGS) 
 	
 
 clean:

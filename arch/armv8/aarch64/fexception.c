@@ -32,10 +32,8 @@
 #include "faarch64.h"
 #include "finterrupt.h"
 #include "sdkconfig.h"
-#ifdef CONFIG_USE_BACKTRACE
-    #include "backtrace.h"
-#endif
 #include "fexception.h"
+#include "funwind.h"
 
 /************************** Constant Definitions *****************************/
 
@@ -317,6 +315,7 @@ void SynchronousInterrupt(FExcFrame *exc)
 {
     u64 esr, far;
     u64 ec, iss;
+
     f_printk("\r\n Synchronous exception:\r\n");
     esr = AARCH64_READ_SYSREG(esr_el1);
     far = AARCH64_READ_SYSREG(far_el1);
@@ -327,10 +326,7 @@ void SynchronousInterrupt(FExcFrame *exc)
     FExcPrintEcCause(ec);
     FExcShowRegister(exc);
 
-#ifdef CONFIG_USE_BACKTRACE
-    backtrace(__func__);
-#endif
-
+    FUnwindBacktrace(NULL) ;
     if (sync_end_handler)
     {
         sync_end_handler();
@@ -341,6 +337,7 @@ void SErrorInterrupt(FExcFrame *exc)
 {
     u64 esr, far;
     u64 ec, iss;
+
     f_printk("\r\n SError exception:\r\n");
     esr = AARCH64_READ_SYSREG(esr_el1);
     far = AARCH64_READ_SYSREG(far_el1);
@@ -350,9 +347,7 @@ void SErrorInterrupt(FExcFrame *exc)
     FExcPrintEcCause(ec);
     FExcShowRegister(exc);
 
-#ifdef CONFIG_USE_BACKTRACE
-    backtrace(__func__);
-#endif
+    FUnwindBacktrace(NULL) ;
 
     if (serr_end_handler)
     {

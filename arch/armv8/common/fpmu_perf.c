@@ -405,13 +405,13 @@ FError FPmuCounterDisable(FPmu *instance_p,u32 counter_id)
     /*
     * Disable counter
     */
-    FPmuDisableCounterMask(counter_id<<1) ;
+    FPmuDisableCounterMask(1 << counter_id) ;
 
 
 	/*
 	 * Disable interrupt for this counter
 	 */
-    FPmuDisableIntens(counter_id<<1) ;    
+    FPmuDisableIntens(1 << counter_id) ;    
 
     return FPMU_SUCCESS; 
 }

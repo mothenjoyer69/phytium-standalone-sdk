@@ -14,19 +14,6 @@ lib_letter_shell.json:
 BAREMETAL_IDE_JSON += $(BUILD_OUT_PATH)/lib_letter_shell.json
 endif
 
-$(BUILD_OUT_PATH)/lib_backtrace.a: lib_backtrace.a
-lib_backtrace.a: 
-	$(call invoke_make_in_directory,third-party/backtrace,makefile,all,)
-lib_backtrace_debug:
-	$(call invoke_make_in_directory,third-party/backtrace,makefile,debug,)
-lib_backtrace_info:
-	$(call invoke_make_in_directory,third-party/backtrace,makefile,compiler_info,)
-BAREMETAL_LIBS+= $(BUILD_OUT_PATH)/lib_backtrace.a
-$(BUILD_OUT_PATH)/lib_backtrace.json:lib_backtrace.json
-lib_backtrace.json:
-	$(call invoke_make_in_directory,third-party/backtrace,makefile,json,SDK_PYTHON_TOOLS_DIR="$(SDK_PYTHON_TOOLS_DIR)")
-BAREMETAL_IDE_JSON += $(BUILD_OUT_PATH)/lib_backtrace.json
-
 ifdef CONFIG_USE_LWIP
 $(BUILD_OUT_PATH)/liblwip.a: liblwip.a
 liblwip.a: 

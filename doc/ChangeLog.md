@@ -1,7 +1,90 @@
+# Phytium Standalone SDK 2023-12-06 ChangeLog
+
+Change Log since 2023-11-21
+
+## third-party
+
+- Remove the backtrace function
+
+## arch
+
+- Add unwind code for aarch32/aarch64
+- Fixed bugs in the FPmuCounterDisable interface
+# Phytium Standalone SDK 2023-12-5 ChangeLog
+
+Change Log since 2023-12-4
+
+## third-party
+
+- add new macro __BSD_VISIBLE to undef LITTLE_ENDIAN for redefine problems when using newlib compile tools chain.
+
 # Phytium Standalone SDK 2023-12-1 ChangeLog
 
 Change Log since 2023-12-1
 
+<<<<<<< .mine
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+=======
 ## drivers
 
 - add pwm config lsd_config_addr
@@ -63,6 +146,7 @@ Change Log since 2023-11-21
 - change the name of dcdp lib
 - change the lvgl-8.3 src ,delete some unused folder
 
+>>>>>>> .theirs
 # Phytium Standalone SDK 2023-11-21 ChangeLog
 
 Change Log since 2023-11-17

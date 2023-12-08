@@ -27,9 +27,6 @@
 #include <stdio.h>
 #include "fprintk.h"
 #include "sdkconfig.h"
-#ifdef CONFIG_USE_BACKTRACE
-    #include "backtrace.h"
-#endif
 #include "fparameters.h"
 #include "fearly_uart.h"
 
@@ -37,10 +34,6 @@
 void SyncDoubleIn(void)
 {
     f_printk("SyncDoubleIn \r\n") ;
-
-#ifdef CONFIG_USE_BACKTRACE
-    backtrace(__func__);
-#endif
 
     while (1)
     {
