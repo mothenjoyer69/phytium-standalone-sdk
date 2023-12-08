@@ -719,6 +719,51 @@ typedef enum
 /* PMU */
 #define FPMU_IRQ_NUM    23
 
+/* USB2 OTG */
+#if !defined(__ASSEMBLER__)
+
+enum
+{
+    FUSB2_ID_VHUB_0 = 0,
+    FUSB2_ID_VHUB_1,
+    FUSB2_ID_VHUB_2,
+    FUSB2_ID0,
+    FUSB2_ID1,
+
+    FUSB2_INSTANCE_NUM
+};
+
+#endif
+
+#define FUSB2_0_VHUB_BASE_ADDR  0x31800000U
+#define FUSB2_1_VHUB_BASE_ADDR  0x31880000U
+#define FUSB2_2_VHUB_BASE_ADDR  0x31900000U
+
+#define FUSB2_VHUB_CFG_BASE_ADDR  0x319C0000U
+#define FUSB2_DEV_1_CFG_BASE_ADDR 0x31990000U
+#define FUSB2_DEV_2_CFG_BASE_ADDR 0x319A0000U
+#define FUSB2_DEV_3_CFG_BASE_ADDR 0x319B0000U
+
+#define FUSB2_0_VHUB_IRQ_NUM    64U
+#define FUSB2_1_VHUB_IRQ_NUM    65U
+#define FUSB2_2_VHUB_IRQ_NUM    66U
+
+#define FUSB2_0_VHUB_WAKEUP_IRQ_NUM        67U
+#define FUSB2_1_VHUB_WAKEUP_IRQ_NUM        68U
+#define FUSB2_2_VHUB_WAKEUP_IRQ_NUM        69U
+
+#define FUSB2_0_BASE_ADDR       0x32800000U
+#define FUSB2_1_BASE_ADDR       0x32840000U
+#define FUSB2_0_UIB_BASE_ADDR   0x32880000U
+#define FUSB2_1_UIB_BASE_ADDR   0x328C0000U
+#define FUSB2_MMIO_SIZE         0x00200000U /* 2MB */
+
+#define FUSB2_0_IRQ_NUM         48U
+#define FUSB2_1_IRQ_NUM         49U
+
+#define FUSB2_0_WAKEUP_IRQ_NUM  50U
+#define FUSB2_1_WAKEUP_IRQ_NUM  51U
+
 
 /*****************************************************************************/
 

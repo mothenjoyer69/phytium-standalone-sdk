@@ -13,7 +13,7 @@
  * 
  * FilePath: psci_test.c
  * Created Date: 2023-06-25 09:27:28
- * Last Modified: 2023-06-30 13:11:40
+ * Last Modified: 2023-12-08 18:33:32
  * Description:  This file is for
  * 
  * Modify History:
@@ -27,7 +27,7 @@
 #include "fpsci.h"
 #include "stdio.h"
 #include "fcpu_info.h"
-#include "sdkconfig.h"
+#include "../psci_slave/sdkconfig.h"
 
 
 void FPsciFeatureTest(void)

@@ -1,3 +1,11 @@
+# Phytium Standalone SDK 2023-12-08 ChangeLog
+
+Change Log since 2023-12-06
+
+## example
+
+- Fixed bugs in psci example
+
 # Phytium Standalone SDK 2023-12-06 ChangeLog
 
 Change Log since 2023-11-21
@@ -10,6 +18,7 @@ Change Log since 2023-11-21
 
 - Add unwind code for aarch32/aarch64
 - Fixed bugs in the FPmuCounterDisable interface
+
 # Phytium Standalone SDK 2023-12-5 ChangeLog
 
 Change Log since 2023-12-4
@@ -22,69 +31,6 @@ Change Log since 2023-12-4
 
 Change Log since 2023-12-1
 
-<<<<<<< .mine
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-=======
 ## drivers
 
 - add pwm config lsd_config_addr
@@ -105,7 +51,6 @@ Change Log since 2023-11-30
 
 - flush config file in psci example
 
-
 # Phytium Standalone SDK 2023-11-30 ChangeLog
 
 Change Log since 2023-11-28
@@ -113,7 +58,6 @@ Change Log since 2023-11-28
 ## example
 
 - Change the frequency of the timeout interface set in wdt
-
 
 # Phytium Standalone SDK 2023-11-28 ChangeLog
 
@@ -126,7 +70,6 @@ Change Log since 2023-11-24
 ## example
 
 - To be compatible with the win build environment, reply to the sdkconfig file
-
 
 # Phytium Standalone SDK 2023-11-24 ChangeLog
 
@@ -146,7 +89,6 @@ Change Log since 2023-11-21
 - change the name of dcdp lib
 - change the lvgl-8.3 src ,delete some unused folder
 
->>>>>>> .theirs
 # Phytium Standalone SDK 2023-11-21 ChangeLog
 
 Change Log since 2023-11-17
