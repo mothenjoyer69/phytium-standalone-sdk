@@ -144,6 +144,7 @@ typedef enum
 {
     FGMAC_LINKDOWN = 0,
     FGMAC_LINKUP = 1,
+    FGMAC_NEGOTIATION = 2,
 } FGmacLinkStatus;
 
 /**************************** Type Definitions *******************************/
@@ -202,7 +203,6 @@ typedef struct
     volatile FGmacDmaDesc *tx_desc; /* TX DMA descriptor table in ring */
     FGmacEvtHandler evt_handler[FGMAC_INTR_EVT_NUM]; /* User registered interrupt handler */
     u32 phy_valid_mask;     /* phy valid addr sequence mask */
-    u32 phy_speed;
     u32 phy_addr;            /* phy max valid addr, or the unique value */
     u16 phy_id1;            /*phy tag,only value to identify phy*/
 } FGmac; /* FGMAC 驱动控制数据 */

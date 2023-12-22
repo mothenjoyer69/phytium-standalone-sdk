@@ -86,6 +86,8 @@ release 分支：发布分支，包含核心启动代码、芯片外设驱动、
 - 参考[使用说明](./doc/reference/usr/usage.md), 新建Phytium Standalone SDK的应用工程，与开发板建立连接
 - 参考[例程](./example)，开始使用SDK
 - 参考[板卡](./doc/reference/usr/how_to_add_board.md)，添加自定义板卡
+- 参考[体系架构](./doc/reference/usr/how_to_set_architecture.md)，配置工程体系架构
+- 参考[编译选项](./doc/reference/usr/how_to_build_project.md)，配置工程编译选项
 - 参考[飞腾派](./doc/reference/usr/use_in_phytium_pi.md), 在飞腾派中使用SDK进行开发，参考[飞腾派镜像制作](./doc/reference/usr/partition_in_phytium_pi.md)，制作用于裸机开发的飞腾派镜像
 ---
 

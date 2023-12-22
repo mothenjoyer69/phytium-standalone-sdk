@@ -89,7 +89,7 @@ void FtDumpHexByteDebug(const u8 *ptr, u32 buflen)
 _WEAK void FtDumpExtraLogInfo(const char *tag,  u32 log_level, const char *log_tag_letter, const char *file_name, u32 line, const char *fmt, ...)
 {
     va_list ap;
-    char buf[1024] = {0};
+    char buf[256] = {0};
     va_start(ap, fmt);
     vsnprintf(buf, sizeof(buf), fmt, ap);
     va_end(ap);
@@ -128,7 +128,7 @@ _WEAK void FtDumpExtraLogInfo(const char *tag,  u32 log_level, const char *log_t
 _WEAK void FtDumpLogInfo(const char *tag,  u32 log_level, const char *log_tag_letter, const char *fmt, ...)
 {
     va_list ap;
-    char buf[1024] = {0};
+    char buf[256] = {0};
     va_start(ap, fmt);
     vsnprintf(buf, sizeof(buf), fmt, ap);
     va_end(ap);

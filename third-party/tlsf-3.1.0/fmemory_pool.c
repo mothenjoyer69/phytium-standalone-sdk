@@ -477,7 +477,7 @@ void *FMempMallocAlign(FMemp *memp, fsize_t size, fsize_t align)
  * @param {FMemp} *memp 内存池控制数据
  * @param {fsize_t} count 数据成员格式
  * @param {fsize_t} size 单个数据成员的字节数
- * @note 需要初始化后才能调用，申请的空间再不再使用后需要调用FMempFree释放
+ * @note 需要初始化后才能调用，申请的空间不再使用后需要调用FMempFree释放
  */
 void *FMempCalloc(FMemp *memp, fsize_t count, fsize_t size)
 {

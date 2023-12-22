@@ -13,7 +13,7 @@
  * 
  * FilePath: lwip_jumbo_example.c
  * Created Date: 2023-11-08 16:05:47
- * Last Modified: 2023-11-08 17:32:16
+ * Last Modified: 2023-12-08 14:59:37
  * Description:  This file is for lwip jumbo example function implementation.
  * 
  * Modify History:
@@ -43,7 +43,7 @@
 #include "lwip/netif.h"
 #include "lwip/tcpip.h"
 #include "lwip/inet.h"
-#include "lwip/igmp.h"
+
 
 #define ETH_NAME_PREFIX 'e'
 

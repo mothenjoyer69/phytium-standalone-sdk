@@ -81,6 +81,7 @@ int FPinGpioLowLevelExample(void)
     u32 set_level = FGPIO_PIN_HIGH;
 
     /* init pin */
+    FIOMuxInit();
     FIOPadSetGpioMux(ctrl_id, input_pin);
     FIOPadSetGpioMux(ctrl_id, output_pin);
 

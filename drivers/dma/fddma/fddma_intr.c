@@ -45,11 +45,14 @@
 #define FDDMA_INFO(format, ...)    FT_DEBUG_PRINT_I(FDDMA_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FDDMA_DEBUG(format, ...)   FT_DEBUG_PRINT_D(FDDMA_DEBUG_TAG, format, ##__VA_ARGS__)
 
-#define FDDMA_CALL_EVT_HANDLER(express, dma_chan, args) \
-    if (express)                                       \
-    {                                                  \
-        express(dma_chan, args);                       \
-    }
+#define FDDMA_CALL_EVT_HANDLER(express, chan_irq_info_p, args) \
+    do                                                         \
+	{                                                          \
+		if (express)                                           \
+		{                                                      \
+			express(chan_irq_info_p, args);                    \
+		}                                                      \
+	} while (0)                                                \
 /************************** Function Prototypes ******************************/
 
 /****************************************************************************/
@@ -57,31 +60,36 @@
  * @name: FDdmaChanIrqHandler
  * @msg: DDMA通道中断处理函数
  * @return {*}
- * @param {FDdma} *instance, DDMA实例
+ * @param {FDdma} *instance_p, DDMA实例
  * @param {FDdmaChanIndex} chan_idx, DDMA通道号
  */
-static void FDdmaChanIrqHandler(FDdma *const instance, FDdmaChanIndex chan_idx)
+static void FDdmaChanIrqHandler(FDdmaChanIrq *const chan_irq_info_p)
 {
-    FASSERT(instance && instance->chan[chan_idx]);
+	FASSERT(chan_irq_info_p);
 
-    FDdmaChan *const dma_chan = instance->chan[chan_idx];
-    uintptr base_addr = instance->config.base_addr;
-    u32 status = FDdmaReadChanStatus(base_addr, chan_idx);
+	FDdmaChanIndex channel_id = chan_irq_info_p->channel_id;
+	FDdma *instance_p = chan_irq_info_p->ddma_instance_p;
+	uintptr base_addr = instance_p->config.base_addr;
 
-    FDDMA_INFO("chan-%d irq status: 0x%x", chan_idx, status);
-    FDDMA_CALL_EVT_HANDLER(dma_chan->evt_handler[FDDMA_CHAN_EVT_REQ_DONE], dma_chan,
-                           dma_chan->evt_handler_args[FDDMA_CHAN_EVT_REQ_DONE]);
+    u32 chan_status = FDdmaReadChanStatus(base_addr, channel_id);
+    FDDMA_INFO("channel-%d irq status: 0x%x", channel_id, chan_status);
 
-    if (FDDMA_CHAN_STS_FIFO_EMPTY & status)
+    FDDMA_CALL_EVT_HANDLER(chan_irq_info_p->evt_handlers[FDDMA_CHAN_EVT_REQ_DONE],
+						   chan_irq_info_p,
+						   chan_irq_info_p->evt_handler_args[FDDMA_CHAN_EVT_REQ_DONE]);
+
+    if (FDDMA_CHAN_STS_FIFO_EMPTY & chan_status)
     {
-        FDDMA_CALL_EVT_HANDLER(dma_chan->evt_handler[FDDMA_CHAN_EVT_FIFO_EMPTY], dma_chan,
-                               dma_chan->evt_handler_args[FDDMA_CHAN_EVT_FIFO_EMPTY]);
+        FDDMA_CALL_EVT_HANDLER(chan_irq_info_p->evt_handlers[FDDMA_CHAN_EVT_FIFO_EMPTY],
+        					   chan_irq_info_p,
+        			           chan_irq_info_p->evt_handler_args[FDDMA_CHAN_EVT_FIFO_EMPTY]);
     }
 
-    if (FDDMA_CHAN_STS_FIFO_FULL & status)
+    if (FDDMA_CHAN_STS_FIFO_FULL & chan_status)
     {
-        FDDMA_CALL_EVT_HANDLER(dma_chan->evt_handler[FDDMA_CHAN_EVT_FIFO_FULL], dma_chan,
-                               dma_chan->evt_handler_args[FDDMA_CHAN_EVT_FIFO_FULL]);
+        FDDMA_CALL_EVT_HANDLER(chan_irq_info_p->evt_handlers[FDDMA_CHAN_EVT_FIFO_FULL],
+        		               chan_irq_info_p,
+        		               chan_irq_info_p->evt_handler_args[FDDMA_CHAN_EVT_FIFO_FULL]);
     }
 
     return;
@@ -97,43 +105,43 @@ static void FDdmaChanIrqHandler(FDdma *const instance, FDdmaChanIndex chan_idx)
 void FDdmaIrqHandler(s32 vector, void *args)
 {
     FASSERT(NULL != args);
-    FDdma *const instance = (FDdma * const)args;
-    uintptr base_addr = instance->config.base_addr;
+    FDdma *const instance_p = (FDdma * const)args;
+    uintptr base_addr = instance_p->config.base_addr;
     u32 status = FDdmaReadStatus(base_addr);
-    u32 chan ;
-    FDDMA_INFO("ddma irq 0x%x", status);
-    /*DDMA 2 的中断与DDMA的使能是相反的情况*/
+
+    FDDMA_INFO("Into DDMA total irq handler, status: 0x%x", status);
+
+    /* DDMA-2与DDMA-0的中断使能寄存器的规则不同 */
     /* poll, clear and process every chanel interrupt status */
-    FDdmaDisableGlobalIrq(base_addr, instance->config.caps); /* disable interrupt from occur again */
-    if (instance->config.caps & FDDMA_CAP_W1_ENABLE_IRQ)
+    FDdmaDisableGlobalIrq(base_addr, instance_p->config.caps); /* disable interrupt from occur again */
+    if (instance_p->config.caps & FDDMA_CAP_W1_ENABLE_IRQ)
     {
-        for (chan = FDDMA_CHAN_0; chan < FDDMA_NUM_OF_CHAN; chan++)
+        for (fsize_t chan_id = FDDMA_CHAN_0; chan_id < FDDMA_NUM_OF_CHAN; chan_id++)
         {
-            if (0 == (FDDMA_STA_CHAN_REQ_DONE(chan) & status))
+            if (0 == (FDDMA_STA_CHAN_REQ_DONE(chan_id) & status))
             {
                 continue;
             }
-            FDDMA_INFO("handle chan %d", chan);
-            FDdmaClearChanIrq(base_addr, chan, instance->config.caps);  /* clear interrupt status */
-            FDdmaChanIrqHandler(instance, chan); /* channel interrupt handle */
+            FDDMA_INFO("Into channel-%d irq handler", chan_id);
+            FDdmaClearChanIrq(base_addr, chan_id, instance_p->config.caps);
+            FDdmaChanIrqHandler(&instance_p->chan_irq_info[chan_id]);
         }
     }
     else
     {
-        for (chan = FDDMA_CHAN_0; chan < FDDMA_NUM_OF_CHAN; chan++)
+        for (fsize_t chan_id = FDDMA_CHAN_0; chan_id < FDDMA_NUM_OF_CHAN; chan_id++)
         {
-            if (0 == (FDDMA_BDL_STA_CHAN_REQ_DONE(chan) & status))
+            if (0 == (FDDMA_BDL_STA_CHAN_REQ_DONE(chan_id) & status))
             {
                 continue;
             }
-            FDDMA_INFO("handle chan %d", chan);
-            FDdmaClearChanIrq(base_addr, chan, instance->config.caps);  /* clear interrupt status */
-            FDdmaChanIrqHandler(instance, chan); /* channel interrupt handle */
-
+            FDDMA_INFO("Into channel-%d irq handler", chan_id);
+            FDdmaClearChanIrq(base_addr, chan_id, instance_p->config.caps);
+            FDdmaChanIrqHandler(&instance_p->chan_irq_info[chan_id]);
         }
     }
 
-    FDdmaEnableGlobalIrq(base_addr, instance->config.caps); /* re-enable interrupt */
+    FDdmaEnableGlobalIrq(base_addr, instance_p->config.caps); /* re-enable interrupt */
     return;
 }
 
@@ -141,15 +149,24 @@ void FDdmaIrqHandler(s32 vector, void *args)
  * @name: FDdmaRegisterChanEvtHandler
  * @msg: 注册DDMA通道中断响应事件函数
  * @return {无}
- * @param {FDdmaChan} *dma_chan, DDMA通道
+ * @param {FDdma} *instance_p, DDMA控制器实例
+ * @param {FDdmaChanIndex} channel_id, 通道号
  * @param {FDdmaChanEvt} evt, 中断事件
  * @param {FDdmaChanEvtHandler} handler, 中断响应事件函数
  * @param {void} *handler_arg, 中断响应事件函数输入参数
  */
-void FDdmaRegisterChanEvtHandler(FDdmaChan *const dma_chan, FDdmaChanEvt evt, FDdmaChanEvtHandler handler, void *handler_arg)
+void FDdmaRegisterChanEvtHandler(FDdma *const instance_p,
+		                         FDdmaChanIndex channel_id,
+								 FDdmaChanEvt evt,
+								 FDdmaChanEvtHandler handler,
+								 void *handler_arg)
 {
-    FASSERT(dma_chan);
-    dma_chan->evt_handler[evt] = handler;
-    dma_chan->evt_handler_args[evt] = handler_arg;
+	FASSERT(instance_p);
+	FASSERT(channel_id < FDDMA_NUM_OF_CHAN);
+	FASSERT(evt < FDDMA_NUM_OF_CHAN_EVT);
+
+    instance_p->chan_irq_info[channel_id].evt_handlers[evt] = handler;
+    instance_p->chan_irq_info[channel_id].evt_handler_args[evt] = handler_arg;
+
     return;
 }

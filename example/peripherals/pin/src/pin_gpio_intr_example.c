@@ -171,6 +171,7 @@ int FPinGpioIntrExample(void)
     FGpioConfig input_cfg = *FGpioLookupConfig(ctrl_id);
     ret = FGpioCfgInitialize(&ctrl_instance, &input_cfg);
 
+    FIOMuxInit();
     FIOPadSetGpioMux(input_pin_index.ctrl, (u32)input_pin_index.pin);
     FIOPadSetGpioMux(output_pin_index.ctrl, (u32)output_pin_index.pin);
 

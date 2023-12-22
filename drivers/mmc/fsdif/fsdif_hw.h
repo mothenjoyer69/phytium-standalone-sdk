@@ -504,7 +504,7 @@ static inline void FSdifClearDMAStatus(uintptr base_addr)
  */
 static inline void FSdifSetDescriptor(uintptr base_addr, uintptr descriptor)
 {
-#ifdef __aarch64___
+#ifdef __aarch64__
     FSDIF_WRITE_REG(base_addr, FSDIF_DESC_LIST_ADDRH_OFFSET, UPPER_32_BITS(descriptor));
     FSDIF_WRITE_REG(base_addr, FSDIF_DESC_LIST_ADDRL_OFFSET, LOWER_32_BITS(descriptor));
 #else

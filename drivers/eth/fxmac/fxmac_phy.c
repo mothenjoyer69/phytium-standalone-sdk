@@ -41,6 +41,7 @@
 static FXmac *instance_b;
 static u32 phy_addr_b;
 
+
 static FError FXmacDetect(FXmac *instance_p, u32 *phy_addr_p)
 {
     u32 phy_addr = 0, i = 0, index;
@@ -61,8 +62,7 @@ static FError FXmacDetect(FXmac *instance_p, u32 *phy_addr_p)
         {
             ret = FXmacPhyRead(instance_p, phy_addr, PHY_IDENTIFIER_1_REG, &phy_id1_reg);
             ret |= FXmacPhyRead(instance_p, phy_addr, PHY_IDENTIFIER_2_REG, &phy_id2_reg);
-            FXMAC_INFO("Phy id1 reg is 0x%x", phy_id1_reg);
-            FXMAC_INFO("Phy id2 reg is 0x%x", phy_id2_reg);
+            FXMAC_INFO("Phy id1 reg is 0x%x, Phy id2 reg is 0x%x", phy_id1_reg , phy_id2_reg);
             if ((ret == FT_SUCCESS) && (phy_id2_reg != 0) && (phy_id1_reg != 0xffff) && (phy_id1_reg != 0xffff))
             {
                 *phy_addr_p = phy_addr;
@@ -76,6 +76,48 @@ static FError FXmacDetect(FXmac *instance_p, u32 *phy_addr_p)
     return FT_SUCCESS;
 }
 
+/**
+ * @name: FXmacPhyReset
+ * @msg: Perform phy software reset
+ * @param {FXmac} *instance_p, instance of FXmac controller
+ * @param {u32} phy_addr, phy address connect to fxmac
+ * @return err code information, FT_SUCCESS indicates success，others indicates failed
+ */
+static FError FXmacPhyReset(FXmac *instance_p, u32 phy_addr)
+{
+    u16 control;
+    FError ret;
+
+    ret = FXmacPhyRead(instance_p, phy_addr, PHY_CONTROL_REG_OFFSET, &control);
+    if (ret != FT_SUCCESS)
+    {
+        FXMAC_ERROR("%s:%d,read PHY_CONTROL_REG_OFFSET is error", __func__, __LINE__);
+        return ret;
+    }
+
+    control |= PHY_CONTROL_RESET_MASK;
+
+    ret = FXmacPhyWrite(instance_p, phy_addr, PHY_CONTROL_REG_OFFSET, control);
+    if (ret != FT_SUCCESS)
+    {
+        FXMAC_ERROR("%s:%d,write PHY_CONTROL_REG_OFFSET is error", __func__, __LINE__);
+        return ret;
+    }
+     
+    do
+    {   
+        ret = FXmacPhyRead(instance_p, phy_addr, PHY_CONTROL_REG_OFFSET, &control);
+        if (ret != FT_SUCCESS)
+        {
+            FXMAC_ERROR("%s:%d,read PHY_CONTROL_REG_OFFSET is error", __func__, __LINE__);
+            return ret;
+        }
+
+    }while(control & PHY_CONTROL_RESET_MASK != 0);
+    
+    FXMAC_INFO(" Phy reset end.");
+    return ret;
+}
 static FError FXmacGetIeeePhySpeed(FXmac *instance_p, u32 phy_addr)
 {
     u16 temp, temp2;
@@ -88,23 +130,6 @@ static FError FXmacGetIeeePhySpeed(FXmac *instance_p, u32 phy_addr)
 
     FXMAC_INFO("Start phy auto negotiation.");
 
-    ret = FXmacPhyRead(instance_p, phy_addr, PHY_CONTROL_REG_OFFSET, &control);
-    if (ret != FT_SUCCESS)
-    {
-        FXMAC_ERROR("%s:%d,read PHY_CONTROL_REG_OFFSET is error", __func__, __LINE__);
-        return ret;
-    }
-    control |= PHY_CONTROL_RESET_MASK;
-
-    ret = FXmacPhyWrite(instance_p, phy_addr, PHY_CONTROL_REG_OFFSET, control);
-    if (ret != FT_SUCCESS)
-    {
-        FXMAC_ERROR("%s:%d,write PHY_CONTROL_REG_OFFSET is error", __func__, __LINE__);
-        return ret;
-    }
-    for (wait = 0; wait < 100000; wait++)
-        ;
-    FXMAC_INFO(" Phy reset end.");
     ret = FXmacPhyRead(instance_p, phy_addr, PHY_CONTROL_REG_OFFSET, &control);
     if (ret != FT_SUCCESS)
     {
@@ -198,15 +223,6 @@ static FError FXmacGetIeeePhySpeed(FXmac *instance_p, u32 phy_addr)
     return FT_SUCCESS;
 }
 
-void FxmaxLinkupCheck(void)
-{
-    u16 temp;
-    FXmacPhyRead(instance_b, phy_addr_b, PHY_SPECIFIC_STATUS_REG, &temp);
-    FXMAC_INFO("Reg 0x17 value is 0x%x", temp);
-    FXMAC_INFO("Linkup status is 0x%x", temp & (1 << 10));
-}
-
-
 static FError FXmacConfigureIeeePhySpeed(FXmac *instance_p, u32 phy_addr, u32 speed, u32 duplex_mode)
 {
     u16 control;
@@ -247,11 +263,7 @@ static FError FXmacConfigureIeeePhySpeed(FXmac *instance_p, u32 phy_addr, u32 sp
     control &= ~PHY_CONTROL_LINKSPEED_100M;
     control &= ~PHY_CONTROL_LINKSPEED_10M;
 
-    if (speed == 1000)
-    {
-        control |= PHY_CONTROL_LINKSPEED_1000M;
-    }
-    else if (speed == 100)
+    if (speed == 100)
     {
         control |= PHY_CONTROL_LINKSPEED_100M;
     }
@@ -280,8 +292,7 @@ static FError FXmacConfigureIeeePhySpeed(FXmac *instance_p, u32 phy_addr, u32 sp
         return ret;
     }
 
-    for (wait = 0; wait < 100000; wait++)
-        ;
+    FDriverMdelay(1500);
 
     FXMAC_INFO("Manual selection completed.");
 
@@ -305,12 +316,7 @@ static FError FXmacConfigureIeeePhySpeed(FXmac *instance_p, u32 phy_addr, u32 sp
         instance_p->config.duplex = 0;
     }
 
-    if ((specific_reg & 0xC000) == PHY_SPECIFIC_STATUS_SPEED_1000M)
-    {
-        FXMAC_INFO("Speed is 1000M.");
-        instance_p->config.speed = 1000;
-    }
-    else if ((specific_reg & 0xC000) == PHY_SPECIFIC_STATUS_SPEED_100M)
+    if ((specific_reg & 0xC000) == PHY_SPECIFIC_STATUS_SPEED_100M)
     {
         FXMAC_INFO("Speed is 100M.");
         instance_p->config.speed = 100;
@@ -321,6 +327,7 @@ static FError FXmacConfigureIeeePhySpeed(FXmac *instance_p, u32 phy_addr, u32 sp
         instance_p->config.speed = 10;
     }
 
+    
     return FT_SUCCESS;
 }
 
@@ -332,9 +339,10 @@ static FError FXmacConfigureIeeePhySpeed(FXmac *instance_p, u32 phy_addr, u32 sp
  * @param {u32} phy_addr is the address of the PHY to be read (supports multiple PHYs)
  * @param {u32} duplex_mode is The duplex mode can be selected via either the Auto-Negotiation process or manual duplex selection.
  * @param {u32} autonegotiation_en is an auto-negotiated flag . 1 is enable auto ,0 is manual
+ * @param {u32} reset_flag is a flag which indicates whether to reset xmac.
  * @return {FError}
  */
-FError FXmacPhyInit(FXmac *instance_p, u32 speed, u32 duplex_mode, u32 autonegotiation_en)
+FError FXmacPhyInit(FXmac *instance_p, u32 speed, u32 duplex_mode, u32 autonegotiation_en,u32 reset_flag)
 {
     FError ret;
     u32 index = 0, phy_mask;
@@ -346,8 +354,14 @@ FError FXmacPhyInit(FXmac *instance_p, u32 speed, u32 duplex_mode, u32 autonegot
         FXMAC_ERROR("Phy is not found.");
         return FXMAC_PHY_IS_NOT_FOUND;
     }
+
     FXMAC_INFO("Setting phy addr is %d.", phy_addr);
     instance_p->phy_address = phy_addr;
+    if(reset_flag)
+    {
+        FXmacPhyReset(instance_p,phy_addr);
+    }
+   
     if (autonegotiation_en)
     {
         ret = FXmacGetIeeePhySpeed(instance_p, phy_addr);
@@ -359,12 +373,13 @@ FError FXmacPhyInit(FXmac *instance_p, u32 speed, u32 duplex_mode, u32 autonegot
     else
     {
         FXMAC_INFO("Set the communication speed manually.");
+        FASSERT_MSG(speed != FXMAC_SPEED_1000,"The speed must be 100M or 10M!");
         ret = FXmacConfigureIeeePhySpeed(instance_p, phy_addr, speed, duplex_mode);
         if (ret != FT_SUCCESS)
         {
             FXMAC_ERROR("Failed to manually set the phy.");
             return ret;
-        }
+        }    
 
     }
 

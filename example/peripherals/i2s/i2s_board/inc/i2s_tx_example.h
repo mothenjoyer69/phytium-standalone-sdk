@@ -14,12 +14,13 @@
  * FilePath: i2s_tx_example.h
  * Date: 2023-05-23 09:15:16
  * LastEditTime: 2023-05-23 17:15:16
- * Description:  This file is for i2s test 
+ * Description: This file is for the I2S board TX example function definition. 
  *
  * Modify History:
- *  Ver   Who        Date         Changes
- * ----- ------     --------    --------------------------------------
- * 1.0  wangzongqiang    2023/07/23     init
+ *  Ver       Who             Date         Changes
+ * -----   ----------       --------     ---------------------------------
+ *  1.0   wangzongqiang    2023/07/23    init
+ *  1.1   liqiaozhong      2023/12/19    solve bdl miss intr issue
  */
 
 #ifndef I2S_TX_EXAMPLE_H
@@ -33,22 +34,11 @@ extern "C" {
 #include "ftypes.h"
 #include "ferror_code.h"
 
-#include "fddma.h"
-#include "fi2s.h"
-
-FError FI2sTxEs8336Init(u32 work_mode, u32 word_length);
-
-FError FI2sTxInit(u32 work_mode, u32 word_length);
-
-FError FI2sTxDdmaInit(u32 id);
-
-FError FI2sDdmaDeviceToMemoryCopy(u32 chan_id, u32 work_mode, uintptr src, fsize_t total_bytes, fsize_t per_buff_len);
-
 FError FI2sDdmaTxExample(void);
+FError FI2sDdmaTxStopWork(void);
 
 /* This structure holds the Real-Time Clock configuration values */
 #ifdef __cplusplus
 }
 #endif /* __cplusplus */
 #endif
-

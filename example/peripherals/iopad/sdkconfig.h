@@ -153,7 +153,6 @@
 /* CONFIG_USE_AMP is not set */
 /* CONFIG_USE_YMODEM is not set */
 /* CONFIG_USE_SFUD is not set */
-#define CONFIG_USE_BACKTRACE
 /* CONFIG_USE_FATFS_0_1_4 is not set */
 #define CONFIG_USE_TLSF
 /* CONFIG_USE_SPIFFS is not set */
@@ -173,7 +172,6 @@
 /* CONFIG_DEBUG_NOOPT is not set */
 /* CONFIG_DEBUG_CUSTOMOPT is not set */
 #define CONFIG_DEBUG_FULLOPT
-/* CONFIG_DEBUG_ENABLE_ALL_WARNING is not set */
 #define CONFIG_DEBUG_OPT_UNUSED_SECTIONS
 #define CONFIG_DEBUG_LINK_MAP
 /* CONFIG_CCACHE is not set */
@@ -183,6 +181,7 @@
 
 /* Debug options */
 
+/* CONFIG_DEBUG_ENABLE_ALL_WARNING is not set */
 /* CONFIG_WALL_WARNING_ERROR is not set */
 /* CONFIG_STRICT_PROTOTYPES is not set */
 /* CONFIG_DEBUG_SYMBOLS is not set */
