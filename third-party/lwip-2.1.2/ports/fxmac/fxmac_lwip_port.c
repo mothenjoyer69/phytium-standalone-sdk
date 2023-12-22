@@ -832,9 +832,6 @@ void FXmacLinkChange(void *args)
 {
     u32 ctrl;
     u32 link, link_status;
-    u32 speed;
-    u32 speed_bit;
-    u32 duplex;
     u32 status = FT_SUCCESS;
 
     FXmac *xmac_p;
@@ -845,66 +842,23 @@ void FXmacLinkChange(void *args)
 
     if (xmac_p->config.interface == FXMAC_PHY_INTERFACE_MODE_SGMII)
     {
-        FXMAC_LWIP_PORT_XMAC_PRINT_I("xmac_p->config.base_address is %p \r\n", xmac_p->config.base_address);
+        FXMAC_LWIP_PORT_XMAC_PRINT_I("xmac_p->config.base_address is %p", xmac_p->config.base_address);
         ctrl = FXMAC_READREG32(xmac_p->config.base_address, FXMAC_PCS_AN_LP_OFFSET);
-        link = (ctrl & FXMAC_PCS_LINK_PARTNER_NEXT_PAGE_STATUS) >> 15;
-        FXMAC_LWIP_PORT_XMAC_PRINT_I("link status is 0x%x\r\n", link);
+        link = (ctrl & FXMAC_PCS_LINK_PARTNER_NEXT_PAGE_STATUS) >> FXMAC_PCS_LINK_PARTNER_NEXT_PAGE_OFFSET;
 
         switch (link)
         {
         case 0:
+            FXMAC_LWIP_PORT_XMAC_PRINT_I("link status is down");
             link_status = FXMAC_LINKDOWN;
             break;
         case 1:
+            FXMAC_LWIP_PORT_XMAC_PRINT_I("link status is up");
             link_status = FXMAC_LINKUP;
             break;
         default:
             FXMAC_LWIP_PORT_XMAC_PRINT_E("link status is error 0x%x \r\n", link);
             return;
-        }
-
-        if (xmac_p->config.auto_neg == 0)
-        {
-            if (link_status == FXMAC_LINKUP)
-            {
-                FXMAC_LWIP_PORT_XMAC_PRINT_I("No neg link up (%d/%s)\r\n", xmac_p->config.speed, xmac_p->config.duplex == 1 ? "FULL" : "Half");
-                xmac_p->link_status = FXMAC_NEGOTIATING;
-            }
-            else
-            {
-                FXMAC_LWIP_PORT_XMAC_PRINT_I("No neg link down \r\n");
-                xmac_p->link_status = FXMAC_LINKDOWN;
-            }
-        }
-
-        /* read sgmii reg to get status */
-        ctrl = FXMAC_READREG32(xmac_p->config.base_address, FXMAC_PCS_AN_LP_OFFSET);
-        speed_bit = (ctrl & FXMAC_PCS_AN_LP_SPEED) >> FXMAC_PCS_AN_LP_SPEED_OFFSET;
-        duplex = (ctrl & FXMAC_PCS_AN_LP_DUPLEX) >> FXMAC_PCS_AN_LP_DUPLEX_OFFSET;
-
-        if (speed_bit == 2)
-        {
-            speed = FXMAC_SPEED_1000;
-        }
-        else if (speed_bit == 1)
-        {
-            speed = FXMAC_SPEED_100;
-        }
-        else
-        {
-            speed = FXMAC_SPEED_10;
-        }
-
-        if (link_status != xmac_p->link_status)
-        {
-            FXMAC_LWIP_PORT_XMAC_PRINT_I("sgmii link_status has changed \r\n");
-        }
-
-        /* add erase NCFGR config */
-        if ((speed != xmac_p->config.speed) || (duplex != xmac_p->config.duplex))
-        {
-            FXMAC_LWIP_PORT_XMAC_PRINT_I("sgmii link_status has changed \r\n");
-            FXMAC_LWIP_PORT_XMAC_PRINT_I("new speed is %d, duplex is %d\r\n", speed, duplex);
         }
 
         if (link_status == FXMAC_LINKUP)
@@ -917,8 +871,7 @@ void FXmacLinkChange(void *args)
         }
         else
         {
-            xmac_p->link_status = link_status;
-            FXMAC_LWIP_PORT_XMAC_PRINT_I("change status is 0x%x", link_status);
+            xmac_p->link_status = FXMAC_LINKDOWN;
         }
     }
 }
@@ -989,7 +942,7 @@ enum lwip_port_link_status FXmacLwipPortLinkDetect(FXmacLwipPort *instance_p)
         if ((phy_link_status == FXMAC_LINKUP) && phy_autoneg_status(xmac_p, xmac_p->phy_address))
         {
             err_t phy_ret;
-            phy_ret = FXmacPhyInit(xmac_p, xmac_p->config.speed, xmac_p->config.duplex, xmac_p->config.auto_neg);
+            phy_ret = FXmacPhyInit(xmac_p, xmac_p->config.speed, xmac_p->config.duplex, xmac_p->config.auto_neg,XMAC_PHY_RESET_DISABLE);
 
             if (phy_ret != FT_SUCCESS)
             {
@@ -1030,7 +983,7 @@ enum lwip_port_link_status FXmacPhyReconnect(struct LwipPort *xmac_netif_p)
         {
             /* 重新自协商 */
             err_t phy_ret;
-            phy_ret = FXmacPhyInit(xmac_p, xmac_p->config.speed, xmac_p->config.duplex, xmac_p->config.auto_neg);
+            phy_ret = FXmacPhyInit(xmac_p, xmac_p->config.speed, xmac_p->config.duplex, xmac_p->config.auto_neg,XMAC_PHY_RESET_DISABLE);
             if (phy_ret != FT_SUCCESS)
             {
                 FXMAC_LWIP_PORT_XMAC_PRINT_E("FXmacPhyInit is error \r\n");
@@ -1289,7 +1242,7 @@ FError FXmacLwipPortInit(FXmacLwipPort *instance_p)
     if(mac_config.interface != FXMAC_PHY_INTERFACE_MODE_USXGMII)
     {
         /* initialize phy */
-        status = FXmacPhyInit(xmac_p, xmac_p->config.speed, xmac_p->config.duplex, xmac_p->config.auto_neg);
+        status = FXmacPhyInit(xmac_p, xmac_p->config.speed, xmac_p->config.duplex, xmac_p->config.auto_neg,XMAC_PHY_RESET_ENABLE);
         if (status != FT_SUCCESS)
         {
             FXMAC_LWIP_PORT_XMAC_PRINT_W("FXmacPhyInit is error \r\n");

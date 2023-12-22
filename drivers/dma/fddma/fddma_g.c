@@ -27,7 +27,6 @@
 
 #include "fddma_hw.h"
 #include "fddma.h"
-
 /************************** Constant Definitions *****************************/
 
 /**************************** Type Definitions *******************************/
@@ -77,7 +76,6 @@ const FDdmaConfig fddma_cfg_tbl[FDDMA_INSTANCE_NUM] =
         .caps = FDDMA4_CAPACITY
     }
 }; /* DDMA控制器默认配置 */
-
 /***************** Macros (Inline Functions) Definitions *********************/
 
 /************************** Function Prototypes ******************************/

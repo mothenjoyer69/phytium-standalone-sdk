@@ -128,7 +128,7 @@ static FError FGmacPhyAutoNegotiation(FGmac *instance_p, u32 phy_address)
     do
     {
         reg_val = 0;
-        ret = FGmacReadPhyReg(instance_p, phy_address, FGMAC_PHY_MII_STATUS_REG, &reg_val);
+        ret = FGmacReadPhyReg(instance_p, phy_address, FGMAC_PHY_MII_PHY_SPECIAL_REG, &reg_val);
         if (FGMAC_SUCCESS != ret)
         {
             break;
@@ -136,7 +136,7 @@ static FError FGmacPhyAutoNegotiation(FGmac *instance_p, u32 phy_address)
         FDriverMdelay(20);
 
     }
-    while (!(reg_val & FGMAC_PHY_MII_SR_LSTATUS) && (0 <= --timeout));
+    while (!(reg_val & FGMAC_PHY_SPECIFIC_STATUS_LINK_MASK) && (0 <= --timeout));
 
     if (0 >= timeout)
     {
@@ -194,7 +194,7 @@ static FError FGmacPhyNoneNegotiation(FGmac *instance_p, u32 phy_address)
         return ret;
     }
 
-    /* 设置半双工模式 */
+    /* 设置双工模式 */
     if (FGMAC_PHY_MODE_FULLDUPLEX == instance_p->config.duplex_mode)
     {
         control_reg |= FGMAC_PHY_MII_CR_DUPLEX_MODE;
@@ -204,13 +204,9 @@ static FError FGmacPhyNoneNegotiation(FGmac *instance_p, u32 phy_address)
         control_reg &= ~(FGMAC_PHY_MII_CR_DUPLEX_MODE);
     }
 
-    /* 设置速度bit6|bit13, 10b-1000M, 01b-100M, 00b-10M */
+    /* 设置速度bit6|bit13,01b-100M, 00b-10M */
     switch (instance_p->config.speed)
     {
-        case FGMAC_PHY_SPEED_1000:
-            control_reg |= FGMAC_PHY_MII_CR_SPEED_SEL_MSB;
-            control_reg &= ~(FGMAC_PHY_MII_CR_SPEED_SEL_LSB);
-            break;
         case FGMAC_PHY_SPEED_100:
             control_reg &= ~(FGMAC_PHY_MII_CR_SPEED_SEL_MSB);
             control_reg |= FGMAC_PHY_MII_CR_SPEED_SEL_LSB;
@@ -220,6 +216,7 @@ static FError FGmacPhyNoneNegotiation(FGmac *instance_p, u32 phy_address)
             control_reg &= ~(FGMAC_PHY_MII_CR_SPEED_SEL_LSB);
             break;
         default:
+            FGMAC_ERROR("The speed must be 100M or 10M after disabling auto negotiation.");
             FASSERT(0);
             break;
     }
@@ -373,13 +370,28 @@ FError FGmacPhyDetect(FGmac *instance_p)
 FError FGmacPhyReset(FGmac *instance_p, u32 phy_address)
 {
     FError ret = FGMAC_ERR_PHY_NOT_SUPPORT;
+    u16 control;
     uintptr base_addr = instance_p->config.base_addr;
     ret = FGmacWritePhyReg(instance_p, phy_address, FGMAC_PHY_MII_CTRL_REG, FGMAC_PHY_MII_CR_RESET);
     if (FGMAC_SUCCESS != ret)
     {
-        FGMAC_ERROR("Reset phy failed.");
+        FGMAC_ERROR("Reset phy failed when writing.");
         return ret;
+    }  
+
+    while(1)
+    {
+        FDriverMdelay(500);
+        ret  = FGmacReadPhyReg(instance_p, phy_address, FGMAC_PHY_MII_CTRL_REG, &control);
+        if (FGMAC_SUCCESS != ret)
+        {
+            FGMAC_ERROR("Reset phy failed when reading.");
+            return ret;
+        }
+        if(control & FGMAC_PHY_MII_CR_RESET == 0)
+            break;
     }
+
     return FGMAC_SUCCESS;
 }
 
@@ -432,9 +444,10 @@ static FError FGmacGetPhySpecialStatus(FGmac *instance_p, u32 phy_address)
  * @name: FGmacPhyCfgInitialize
  * @msg: fgmac phy configuration
  * @param {FGmac} *instance_p, instance of FGmac controller
+ * @param {u32} reset_flag, a flag which indicates whether to perform gmac reset
  * @return err code information, FGMAC_SUCCESS indicates success，others indicates failed
  */
-FError FGmacPhyCfgInitialize(FGmac *instance_p)
+FError FGmacPhyCfgInitialize(FGmac *instance_p,u32 reset_flag)
 {
     FASSERT(instance_p);
     uintptr base_addr = instance_p->config.base_addr;
@@ -454,8 +467,13 @@ FError FGmacPhyCfgInitialize(FGmac *instance_p)
         /* 计算出当前位置 */
         if (instance_p->phy_valid_mask & (1 << phy_addr))
         {
+            
+            if(reset_flag)
+            {
             /* set phy power down and set phy Normal operation  */
-            FGmacPhyReset(instance_p, phy_addr);
+                FGmacPhyReset(instance_p, phy_addr);
+            }
+           
 
             /* auto negotiation */
             if (instance_p->config.en_auto_negtiation)
@@ -476,6 +494,7 @@ FError FGmacPhyCfgInitialize(FGmac *instance_p)
                     FGMAC_ERROR("Negotiation phy failed.");
                     return ret;
                 }
+              
             }
 
             /* read phy special status register to get speed and duplex mode */

@@ -45,11 +45,8 @@ extern "C"
 
 #define FGMAX_MAX_HARDWARE_ADDRESS_LENGTH 6
 
-#define FT_OS_GMAC0_ID FGMAC0_ID
-#define FT_OS_GMAC1_ID FGMAC1_ID
-
-#define FT_NETIF_LINKUP 0x1U
-#define FT_NETIF_DOWN 0x2U
+#define GMAC_PHY_RESET_ENABLE 1
+#define GMAC_PHY_RESET_DISABLE 0
 
 /** @defgroup ENET_Buffers_setting
   * @{

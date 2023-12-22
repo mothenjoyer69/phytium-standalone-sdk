@@ -119,6 +119,7 @@ FError FDs1339RtcInit(void)
     FI2cConfig i2cconfig;
 
     /* init mio fuction */
+    FIOMuxInit();
     FIOPadSetMioMux(DS_1339_MIO);
     mioconfig_p = FMioLookupConfig(DS_1339_MIO);
     if (NULL == mioconfig_p)

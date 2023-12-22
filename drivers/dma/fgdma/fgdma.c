@@ -358,7 +358,7 @@ FError FGdmaBDLSetDesc(FGdmaBdlDesc *const first_desc_addr_p, FGdmaBdlDescConfig
         return FGDMA_ERR_INVALID_SIZE;
     }
 
-#ifdef __aarch64___
+#ifdef __aarch64__
     bdl_desc_p->src_addr_h = UPPER_32_BITS(src_addr);
     bdl_desc_p->src_addr_l = LOWER_32_BITS(src_addr);
     bdl_desc_p->dst_addr_h = UPPER_32_BITS(dst_addr);

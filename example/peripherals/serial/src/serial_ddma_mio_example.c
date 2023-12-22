@@ -73,8 +73,6 @@ static FDdmaConfig ddma_config;
 static FDdma ddma_instance;
 static FDdmaChanConfig tx_chan_config;
 static FDdmaChanConfig rx_chan_config;
-static FDdmaChan tx_chan_instance;
-static FDdmaChan rx_chan_instance;
 static FPl011Format uart_format =
 {
     .baudrate = FPL011_BAUDRATE,
@@ -143,31 +141,16 @@ static FError FSerialDdmaMioTest()
         FDdmaIsChanRunning(ddma_instance.config.base_addr, RX_CHAN_ID))
     {
         FSERIAL_ERROR("RX or TX chan is already running!");
-        return FDDMA_ERR_CHAN_BINDED;
+        return FDDMA_ERR_IS_USED;
     }
     
     /* enable tx channel and ready for use */
-    ret = FDdmaActiveChan(&tx_chan_instance);
-    if (FDDMA_SUCCESS != ret)
-    {
-        FSERIAL_ERROR("TX channel start failed: 0x%x", ret);
-        return ret;
-    }
+    FDdmaChanActive(&ddma_instance, TX_CHAN_ID);
 
     /* enable rx channel and ready for use */
-    ret = FDdmaActiveChan(&rx_chan_instance);
-    if (FDDMA_SUCCESS != ret)
-    {
-        FSERIAL_ERROR("RX channel start failed: 0x%x", ret);
-        return ret;
-    }
+    FDdmaChanActive(&ddma_instance, RX_CHAN_ID);
 
-    ret = FDdmaStart(&ddma_instance);
-    if (FDDMA_SUCCESS != ret)
-    {
-        FSERIAL_ERROR("Start ddma failed: 0x%x", ret);
-        return ret;
-    }
+    FDdmaStart(&ddma_instance);
 
     /* wait in interrupt mode until tx and rx all finished or timeout */
     while (FALSE == tx_dma_done)
@@ -183,8 +166,8 @@ static FError FSerialDdmaMioTest()
     {
         FSERIAL_ERROR("Wait DDMA TX end timeout %d!", timeout);
         FDdmaDumpRegisters(ddma_instance.config.base_addr);
-        FDdmaDumpChanRegisters(ddma_instance.config.base_addr, tx_chan_instance.config.id);
-        FDdmaDumpChanRegisters(ddma_instance.config.base_addr, rx_chan_instance.config.id);
+        FDdmaDumpChanRegisters(ddma_instance.config.base_addr, TX_CHAN_ID);
+        FDdmaDumpChanRegisters(ddma_instance.config.base_addr, RX_CHAN_ID);
         return FDDMA_ERR_WAIT_TIMEOUT;
     }
 
@@ -247,7 +230,7 @@ static FError FSerialDdmaMioInit()
     /* DDMA init */
     ddma_config = *FDdmaLookupConfig(DDMA_CONTROLLER_ID);
     ddma_config.irq_prority = IRQ_PRIORITY_VALUE_0;
-    ret = FDdmaCfgInitialization(&ddma_instance, &ddma_config);
+    ret = FDdmaCfgInitialize(&ddma_instance, &ddma_config);
     if (FDDMA_SUCCESS != ret)
     {
         FSERIAL_ERROR("Init ddma-%d failed, err: 0x%x", DDMA_CONTROLLER_ID, ret);
@@ -256,7 +239,6 @@ static FError FSerialDdmaMioInit()
     
     /* DDMA chan allocate */
     /* TX */
-    tx_chan_config.id = TX_CHAN_ID;
     tx_chan_config.slave_id = TX_SLAVE_ID;
     tx_chan_config.ddr_addr = (uintptr)tx_buf;
     tx_chan_config.dev_addr = uart_instance.config.base_address + FPL011DR_OFFSET; /* pl011 fifo */
@@ -265,14 +247,14 @@ static FError FSerialDdmaMioInit()
     tx_chan_config.trans_len = trans_size * 4; /* u8 data, but u32 register */
 
     printf("tx channel: %d, slave id: %d, ddr: 0x%x, dev: 0x%x, req mode: %s, trans len: %d \r\n",
-           tx_chan_config.id,
+           TX_CHAN_ID,
            tx_chan_config.slave_id,
            tx_chan_config.ddr_addr,
            tx_chan_config.dev_addr,
            (FDDMA_CHAN_REQ_TX == tx_chan_config.req_mode) ? "mem => dev" : "dev => mem",
            tx_chan_config.trans_len);
     
-    ret = FDdmaAllocateChan(&ddma_instance, &tx_chan_instance, &tx_chan_config);
+    ret = FDdmaChanConfigure(&ddma_instance, TX_CHAN_ID, &tx_chan_config);
     if (FDDMA_SUCCESS != ret)
     {
         FSERIAL_ERROR("TX channel allocate failed: 0x%x.", ret);
@@ -280,7 +262,6 @@ static FError FSerialDdmaMioInit()
     }
 
     /* RX */
-    rx_chan_config.id = RX_CHAN_ID;
     rx_chan_config.slave_id = RX_SLAVE_ID;
     rx_chan_config.ddr_addr = (uintptr)rx_buf;
     rx_chan_config.dev_addr = uart_instance.config.base_address + FPL011DR_OFFSET; /* pl011 fifo */
@@ -289,14 +270,14 @@ static FError FSerialDdmaMioInit()
     rx_chan_config.trans_len = trans_size * 4;
 
     printf("RX channel: %d, slave id: %d, ddr: 0x%x, dev: 0x%x, req mode: %s, trans len: %d \r\n",
-           rx_chan_config.id,
+           RX_CHAN_ID,
            rx_chan_config.slave_id,
            rx_chan_config.ddr_addr,
            rx_chan_config.dev_addr,
            (FDDMA_CHAN_REQ_TX == rx_chan_config.req_mode) ? "mem => dev" : "dev => mem",
            rx_chan_config.trans_len);
     
-    ret = FDdmaAllocateChan(&ddma_instance, &rx_chan_instance, &rx_chan_config);
+    ret = FDdmaChanConfigure(&ddma_instance, RX_CHAN_ID, &rx_chan_config);
     if (FDDMA_SUCCESS != ret)
     {
         FSERIAL_ERROR("RX channel allocate failed: 0x%x.", ret);
@@ -307,8 +288,8 @@ static FError FSerialDdmaMioInit()
     rx_dma_done = FALSE;
 
     /* DDMA interrupt set */
-    FDdmaRegisterChanEvtHandler(&tx_chan_instance, FDDMA_CHAN_EVT_REQ_DONE, FDdmaPl011TxDMADone, NULL);
-    FDdmaRegisterChanEvtHandler(&rx_chan_instance, FDDMA_CHAN_EVT_REQ_DONE, FDdmaPl011RxDMADone, NULL);
+    FDdmaRegisterChanEvtHandler(&ddma_instance, TX_CHAN_ID, FDDMA_CHAN_EVT_REQ_DONE, FDdmaPl011TxDMADone, NULL);
+    FDdmaRegisterChanEvtHandler(&ddma_instance, RX_CHAN_ID, FDDMA_CHAN_EVT_REQ_DONE, FDdmaPl011RxDMADone, NULL);
 
     u32 cpu_id = 0;
     GetCpuId(&cpu_id);
@@ -357,30 +338,25 @@ static FError FSerialDdmaMioDeinit()
     /* DDMA deinit */
     InterruptMask(ddma_instance.config.irq_num);
 
-    ret = FDdmaStop(&ddma_instance);
-    if (ret != FT_SUCCESS)
-    {
-        FSERIAL_ERROR("DDMA stop deinit is error. ");
-        return ret;
-    }
+    FDdmaStop(&ddma_instance);
 
-    ret = FDdmaDeactiveChan(&tx_chan_instance);
-    ret = FDdmaDellocateChan(&tx_chan_instance);
+    ret = FDdmaChanDeactive(&ddma_instance, TX_CHAN_ID);
+    ret = FDdmaChanDeconfigure(&ddma_instance, TX_CHAN_ID);
     if (FDDMA_SUCCESS != ret)
     {
         FSERIAL_ERROR("TX channel revoke failed: 0x%x", ret);
-        return FDDMA_ERR_CHAN_RUNNING;
+        return FDDMA_ERR_IS_USED;
     }
 
-    ret = FDdmaDeactiveChan(&rx_chan_instance);
-    ret = FDdmaDellocateChan(&rx_chan_instance);
+    ret = FDdmaChanDeactive(&ddma_instance, RX_CHAN_ID);
+    ret = FDdmaChanDeconfigure(&ddma_instance, RX_CHAN_ID);
     if (FDDMA_SUCCESS != ret)
     {
         FSERIAL_ERROR("RX channel revoke failed: 0x%x", ret);
-        return FDDMA_ERR_CHAN_RUNNING;
+        return FDDMA_ERR_IS_USED;
     }
 
-    FDdmaDeInitialization(&ddma_instance);
+    FDdmaDeInitialize(&ddma_instance);
     
     return FT_SUCCESS;
 }

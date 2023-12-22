@@ -2,7 +2,7 @@
 eclipse_proj_link:	IS_LINK = -l
 eclipse_proj: IS_LINK = 
 
-eclipse_proj eclipse_proj_link: all
+eclipse_proj eclipse_proj_link: 
 	$(PYTHON) $(SDK_DIR)/tools/export_ide/gen_proj.py $(IS_LINK)
 
 

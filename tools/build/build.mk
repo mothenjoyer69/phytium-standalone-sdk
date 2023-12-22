@@ -48,14 +48,12 @@ else
 	@echo "  Export SDK Success !!!"
 endif #IDE_EXPORT
 
-
-EXTRA_EXTRA_LIBS_JSON:
-	@$(PYTHON) $(SDK_PYTHON_TOOLS_DIR)/ide_export_json_libs.py "$(SOURCE_DEFINED_LIBS) $(EXTRALIBS)"  "$(BUILD_OUT_PATH)/" "extral_libs.json"
-
-export_ide: $(BAREMETAL_IDE_JSON) $(EXTRA_EXTRA_LIBS_JSON)
+export_ide: $(BAREMETAL_IDE_JSON)
+# 打包所有源码的配置
 	@$(PYTHON) $(SDK_PYTHON_TOOLS_DIR)/ide_export_json_pack.py "$(BUILD_OUT_PATH)/" "compile_commands"
+# 插入自定义库的配置
+	@$(PYTHON) $(SDK_PYTHON_TOOLS_DIR)/ide_export_json_libs.py "$(SOURCE_DEFINED_LIBS) $(EXTRALIBS)"  "$(BUILD_OUT_PATH)/" "compile_commands.json"
 	
-
 link_info:
 	@echo LDFLAGS: $(LDFLAGS)
 	@echo LIBGCC: $(LIBGCC)
@@ -64,7 +62,6 @@ link_info:
 	@echo BAREMETAL_LIBS: $(BAREMETAL_LIBS)
 	@echo CFLAGS : $(CFLAGS) 
 	
-
 clean:
 # 清除所有编译资源
 	@rm -rf $(BUILD_OUT_PATH)

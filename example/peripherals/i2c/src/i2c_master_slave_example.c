@@ -371,6 +371,8 @@ FError FI2cMasterSlaveExample(void)
     u32 address = 0x01;
     u32 speed_rate = FI2C_SPEED_STANDARD_RATE;/*kb/s*/
 
+    FIOMuxInit();
+
     ret = FI2cMioSlaveInit(address, speed_rate);
     if (ret != FT_SUCCESS)
     {

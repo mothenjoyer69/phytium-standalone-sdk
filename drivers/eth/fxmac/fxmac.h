@@ -330,7 +330,7 @@ FError FXmacPhyWrite(FXmac *instance_p, u32 phy_address,
 FError FXmacPhyRead(FXmac *instance_p, u32 phy_address,
                     u32 register_num, u16 *phydat_aptr);
 
-FError FXmacPhyInit(FXmac *instance_p, u32 speed, u32 duplex_mode, u32 autonegotiation_en);
+FError FXmacPhyInit(FXmac *instance_p, u32 speed, u32 duplex_mode, u32 autonegotiation_en,u32 reset_flag);
 
 void FXmacSelectClk(FXmac *instance_p);
 

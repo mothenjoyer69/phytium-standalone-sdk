@@ -560,7 +560,8 @@ matched */
 #define FXMAC_PCS_AN_LP_SPEED    (0x3U << FXMAC_PCS_AN_LP_SPEED_OFFSET) /* SGMII 11 : Reserved 10 : 1000 Mbps 01 : 100Mbps 00 : 10 Mbps */
 #define FXMAC_PCS_AN_LP_DUPLEX_OFFSET  12
 #define FXMAC_PCS_AN_LP_DUPLEX   (0x3U << FXMAC_PCS_AN_LP_DUPLEX_OFFSET) /* SGMII Bit 13: Reserved. read as 0. Bit 12 : 0 : half-duplex. 1: Full Duplex." */
-#define FXMAC_PCS_LINK_PARTNER_NEXT_PAGE_STATUS (1U<<15) /* In sgmii mode, 0 is link down . 1 is link up */
+#define FXMAC_PCS_LINK_PARTNER_NEXT_PAGE_STATUS (1U << 15) /* In sgmii mode, 0 is link down . 1 is link up */
+#define FXMAC_PCS_LINK_PARTNER_NEXT_PAGE_OFFSET 15
 
 
 /* USXGMII Status Register */

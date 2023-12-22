@@ -13,13 +13,16 @@
  *
  * FilePath: fddma_bdl.c
  * Created Date: 2023-08-08 15:46:34
- * Last Modified: 2023-10-07 14:37:24
- * Description:  This file is for
+ * Last Modified: 2023-12-21 11:12:11
+ * Description:  This file is for DDMA BDL transfer interface implementation which is only used in I2S examples.
  *
  * Modify History:
- *   Ver      Who        Date               Changes
- * -----  ----------  --------  ---------------------------------
+ *  Ver       Who             Date         Changes
+ * -----   ----------       --------     ---------------------------------
+ *  1.0  wangzongqiang     2023/07/23    init
+ *  1.1  liqiaozhong       2023/12/12    an overhaul
  */
+
 #include <string.h>
 
 #include "fkernel.h"
@@ -29,235 +32,174 @@
 
 #include "fddma_hw.h"
 #include "fddma.h"
-
+#include "fddma_bdl.h"
 /***************** Macros (Inline Functions) Definitions *********************/
 #define FDDMA_DEBUG_TAG "DDMA"
 #define FDDMA_ERROR(format, ...)   FT_DEBUG_PRINT_E(FDDMA_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FDDMA_WARN(format, ...)   FT_DEBUG_PRINT_W(FDDMA_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FDDMA_INFO(format, ...)    FT_DEBUG_PRINT_I(FDDMA_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FDDMA_DEBUG(format, ...)   FT_DEBUG_PRINT_D(FDDMA_DEBUG_TAG, format, ##__VA_ARGS__)
-
-
+/*****************************************************************************/
 /**
- * @name: FDdmaAppendBDLEntry
- * @msg:  创建DDMA描述符
- * @param {FDdmaChan } *const chan_p， DDMA通道配置
- * @param {uintptr} src_addr, DDMA传输源地址
- * @param {fsize_t} data_len, DDMA每一个描述符传输长度
- * @return {FError} FDDMA_SUCCESS表示重置成功，其它返回值表示失败
+ * @name FDdmaBDLSetDesc
+ * @msg: 设置一个BDL描述符，仅在支持BDL模式的DDMA控制器有效，目前仅在I2S用例中使用
+ * @return {FError} FGDMA_SUCCESS 表示设置成功
+ * @param FGdmaBdlDesc *const first_desc_addr_p BDL描述符列表首地址
+ * @param FGdmaBdlDescConfig const *bdl_desc_config_p BDL描述符配置
+ * @note 在BDL模式通道配置前应该先完成BDL描述符配置
  */
-FError FDdmaAppendBDLEntry(FDdmaChan *const chan_p, uintptr src_addr,  fsize_t data_len)
+FError FDdmaBDLSetDesc(FDdmaBdlDesc *const first_desc_addr_p, FDdmaBdlDescConfig const *bdl_desc_config_p)
 {
-    FASSERT(chan_p != NULL);
-    FASSERT(chan_p->config.descs);
-    FASSERT(chan_p->config.total_desc_num > 0);
+	FASSERT(first_desc_addr_p);
+	FASSERT(bdl_desc_config_p);
 
-    u32 desc_idx = chan_p->config.valid_desc_num;
-    FDdmaBdlDesc *desc_entry = &(chan_p->config.descs[desc_idx]);
-
-    if (chan_p->config.valid_desc_num >= chan_p->config.total_desc_num)
-    {
-        FDDMA_ERROR("The total BDL descriptor num is %d and has been used up", chan_p->config.total_desc_num);
-        return FDDMA_ERR_BDL_NOT_ENOUGH;
-    }
+	FDdmaBdlDesc *bdl_desc_p = &first_desc_addr_p[bdl_desc_config_p->current_desc_num];
+	uintptr src_addr = bdl_desc_config_p->src_addr;
 
 #ifdef __aarch64__
-    desc_entry->src_addr_l = LOWER_32_BITS(src_addr);
-    desc_entry->src_addr_h = UPPER_32_BITS(src_addr);
+	bdl_desc_p->src_addr_l = LOWER_32_BITS(src_addr);
+	bdl_desc_p->src_addr_h = UPPER_32_BITS(src_addr);
 #else
-    desc_entry->src_addr_h = 0U;
-    desc_entry->src_addr_l = src_addr;
+	bdl_desc_p->src_addr_h = 0U;
+	bdl_desc_p->src_addr_l = src_addr;
 #endif
-    desc_entry->total_bytes = data_len ;
-    desc_entry->ioc = 1U;
-  
-    chan_p->config.valid_desc_num++;
-    return FDDMA_SUCCESS;
-}
+	bdl_desc_p->total_bytes = bdl_desc_config_p->trans_length;
+	bdl_desc_p->ioc = bdl_desc_config_p->ioc;
 
-/**
- * @name: FDdmaBDLTransfer
- * @msg:  通过DDMA描述符传输数据
- * @param {FDdmaChan } *const chan_p， DDMA通道配置
- * @return {FError} FDDMA_SUCCESS表示重置成功，其它返回值表示失败
- */
-FError FDdmaBDLTransfer(FDdmaChan *const chan_p)
-{
-    FASSERT(chan_p);
-    FASSERT(chan_p->dma);
-
-    u32 reg_val;
-    u32 chan_index = chan_p->config.id;
-    FDdma *const instance_p = chan_p->dma;
-    uintptr base_addr = instance_p->config.base_addr;
-
-    if (FT_COMPONENT_IS_READY != instance_p->is_ready)
-    {
-        FDDMA_ERROR("The dma instance is not initialized !!!");
-        return FDDMA_ERR_NOT_INIT;
-    }
-
-    if (0 == chan_p->config.valid_desc_num)
-    {
-        FDDMA_WARN("First, the BDL entries need to be allocated !!!");
-        return FDDMA_ERR_BDL_NO_INVALID_BLOCK;
-    }
-    if (((uintptr)(void *)chan_p->config.descs % FDDMA_BDL_ADDR_ALIGMENT))
-    {
-        FDDMA_ERROR("BDL addr %p not aligned with %d bytes", chan_p, FDDMA_BDL_ADDR_ALIGMENT);
-        return FDDMA_ERR_BDL_INVALID_ADDR;
-    }
-    u32 desc_idx = chan_p->config.valid_desc_num - 1;
-    FDdmaBdlDesc *descs = chan_p->config.descs; /* get the first BDL entry */
-
-    chan_p->config.descs[desc_idx].ioc = 1U;/* get the last BDL entry */
-
-#ifdef __aarch64__
-    FDdmaWriteReg(base_addr, FDDMA_CHAN_DDR_LOW_ADDR_OFFSET(chan_index),LOWER_32_BITS ((uintptr)descs));
-    FDdmaWriteReg(base_addr, FDDMA_CHAN_DDR_UP_ADDR_OFFSET(chan_index), UPPER_32_BITS((uintptr)descs));
-#else
-    FDdmaWriteReg(base_addr, FDDMA_CHAN_DDR_UP_ADDR_OFFSET(chan_index), 0x0U);
-    FDdmaWriteReg(base_addr, FDDMA_CHAN_DDR_LOW_ADDR_OFFSET(chan_index), (u32)((uintptr)descs));
-#endif
-    if (0 != (chan_p->config.trans_len % FDDMA_BDL_VALID_NUM))
-    {
-        FDDMA_ERROR("BDL addr %p not aligned with %d bytes", chan_p, FDDMA_BDL_VALID_NUM);
-        return FDDMA_ERR_BDL_INVALID_SIZE;
-    }
-   FDdmaWriteReg(base_addr, FDDMA_CHAN_DEV_ADDR_OFFSET(chan_index), chan_p->config.dev_addr);
-    FDdmaWriteReg(base_addr, FDDMA_CHAN_BUFFER_SIZE(chan_index), chan_p->config.trans_len);
-    FDdmaWriteReg(base_addr, FDDMA_CHAN_BDL_VALID_NUM(chan_index),chan_p->config.valid_desc_num - 1);
-
-    if (chan_p->config.req_mode == FDDMA_CHAN_REQ_TX)
-    {
-        /*通道信号线源选择，通道0做发送端，通道1做接收端*/
-        reg_val = FDdmaReadReg(base_addr, FDDMA_CHAN_0_3_CFG_OFFSET);
-        reg_val |= FDDMA_CHAN_0_3_SEL_EN(chan_index);
-        reg_val &= ~ FDDMA_CHAN_0_3_SEL_BDL(chan_index);
-        FDdmaWriteReg(base_addr, FDDMA_CHAN_0_3_CFG_OFFSET, reg_val);
-
-        /*AXI读写每次传输字节长度*/
-        reg_val = FDdmaReadReg(base_addr, FDDMA_CHAN_DSIZE(chan_index));
-        reg_val |= FDDMA_CHAN_AXI_READ_SIZE0_SET(FDDMA_BURST_SIZE_4_BYTE);
-        reg_val |= FDDMA_CHAN_AXI_WRITE_SIZE0_SET(FDDMA_BURST_SIZE_2_BYTE);
-        FDdmaWriteReg(base_addr, FDDMA_CHAN_DSIZE(chan_index), reg_val);
-
-        /*AXI读写每次传输长度*/
-        reg_val = FDdmaReadReg(base_addr, FDDMA_CHAN_DLENTH(chan_index));
-        reg_val |= FDDMA_CHAN_AXI_READ_LENTH_SET(FDDMA_BURST_LENTH_1);
-        reg_val |= FDDMA_CHAN_AXI_WRITE_SIZE0_SET(FDDMA_BURST_LENTH_1);
-        FDdmaWriteReg(base_addr, FDDMA_CHAN_DLENTH(chan_index), reg_val);
-
-        /*配置通道DMA->device传输模式*/
-        reg_val = FDdmaReadReg(base_addr, FDDMA_CHAN_CTL_OFFSET(chan_index));
-        reg_val &= ~FDDMA_CHAN_CTL_RXTX_MODE;
-        FDdmaWriteReg(base_addr, FDDMA_CHAN_CTL_OFFSET(chan_index), reg_val);
-        /*打开通道 DMA请求传输完成中断*/
-    }
-
-    else
-    {
-        /*通道信号线源选择，通道0做发送端，通道1做接收端*/
-        reg_val = FDdmaReadReg(base_addr, FDDMA_CHAN_0_3_CFG_OFFSET);
-        reg_val |= FDDMA_CHAN_0_3_SEL_EN(chan_index);
-        reg_val |= FDDMA_CHAN_0_3_SEL_BDL(chan_index);
-        FDdmaWriteReg(base_addr, FDDMA_CHAN_0_3_CFG_OFFSET, reg_val);
-
-        /*AXI读写每次传输字节长度*/
-        reg_val = FDdmaReadReg(base_addr, FDDMA_CHAN_DSIZE(chan_index));
-        reg_val |= FDDMA_CHAN_AXI_READ_SIZE0_SET(FDDMA_BURST_SIZE_2_BYTE);
-        reg_val |= FDDMA_CHAN_AXI_WRITE_SIZE0_SET(FDDMA_BURST_SIZE_4_BYTE);
-        FDdmaWriteReg(base_addr, FDDMA_CHAN_DSIZE(chan_index), reg_val);
-
-        /*AXI读写每次传输长度*/
-        reg_val = FDdmaReadReg(base_addr, FDDMA_CHAN_DLENTH(chan_index));
-        reg_val |= FDDMA_CHAN_AXI_READ_LENTH_SET(FDDMA_BURST_LENTH_1);
-        reg_val |= FDDMA_CHAN_AXI_WRITE_SIZE0_SET(FDDMA_BURST_LENTH_1);
-        FDdmaWriteReg(base_addr, FDDMA_CHAN_DLENTH(chan_index), reg_val);
-        /*配置通道device - > DMA传输模式*/
-        reg_val = FDdmaReadReg(base_addr, FDDMA_CHAN_CTL_OFFSET(chan_index));
-        reg_val |= FDDMA_CHAN_CTL_RXTX_MODE;
-        FDdmaWriteReg(base_addr, FDDMA_CHAN_CTL_OFFSET(chan_index), reg_val);
-
-    }
-    FDdmaClearChanIrq(base_addr, chan_index, instance_p->config.caps);  /* clear interrupt status */
-    FDdmaEnableChanIrq(base_addr, chan_index, instance_p->config.caps);
-    FDdmaEnableChan(base_addr, chan_index);
-    FDdmaEnableGlobalIrq(base_addr, instance_p->config.caps);
-    /*使能整个DMA控制器*/
-    FDdmaEnable(base_addr);
-    return FDDMA_SUCCESS;
+	return FDDMA_SUCCESS;
 }
 
 /**
  * @name: FDdmaBdlSetChan
- * @msg:  检查并设置用于DDMA BDL模式的通道
- * @param {FDdma} *instance, DDMA控制器实例
+ * @msg:  检查并设置用于DDMA BDL模式的通道，仅在支持BDL模式的DDMA控制器有效，目前仅在I2S用例中使用
+ * @param {FDdma} *instance_p, DDMA控制器实例
  * @param {FDdmaChan} *dma_chan, DDMA通道实例
- * @param {FDdmaChanConfig} *dma_chan_config, DDMA通道配置
+ * @param {FDdmaChanConfig} *channel_config_p, DDMA通道配置
  * @return {FError} FDDMA_SUCCESS表示重置成功，其它返回值表示失败
  */
-FError FDdmaBdlSetChan(FDdma *const instance, FDdmaChan *const dma_chan, const FDdmaChanConfig *dma_chan_config)
+FError FDdmaChanBdlConfigure(FDdma *const instance_p, FDdmaChanIndex channel_id, const FDdmaChanConfig *channel_config_p)
 {
+    FASSERT(instance_p);
+    FASSERT(channel_id < FDDMA_NUM_OF_CHAN);
+    FASSERT(channel_config_p);
 
-    FASSERT(instance && dma_chan && dma_chan_config);
     FError ret = FDDMA_SUCCESS;
-    const FDdmaChanIndex chan_idx = dma_chan_config->id;
+    uintptr base_addr = instance_p->config.base_addr;
+    FDdmaBdlDesc *first_desc_addr_p = (FDdmaBdlDesc *)channel_config_p->first_desc_addr;
     u32 reg_val;
-    uintptr base_addr = instance->config.base_addr;
 
-    if (FT_COMPONENT_IS_READY != instance->is_ready)
+    if (FDdmaIsChanRunning(base_addr, channel_id))
+	{
+		FDDMA_WARN("Channel-%d is still running.", channel_id);
+		return FDDMA_ERR_IS_USED;
+	}
+
+    if (instance_p->bind_status & BIT(channel_id))
+	{
+		FDDMA_WARN("Channel-%d has already been used.", channel_id);
+		return FDDMA_ERR_IS_USED;
+	}
+
+    if (channel_config_p->ddr_addr % FDDMA_DDR_ADDR_ALIGMENT)
     {
-        FDDMA_ERROR("The Dma instance is not initialized !!!");
-        return FDDMA_ERR_NOT_INIT;
+        FDDMA_ERROR("DDR addr 0x%x must be aligned with %d bytes.", channel_config_p->ddr_addr, FDDMA_DDR_ADDR_ALIGMENT);
+        return FDDMA_ERR_INVALID_INPUT;
     }
 
-    if ((TRUE == dma_chan->is_used) || (BIT(chan_idx) & instance->bind_status))
+    if ((FDDMA_MIN_TRANSFER_LEN > channel_config_p->trans_len) ||
+        (0 != channel_config_p->trans_len % FDDMA_MIN_TRANSFER_LEN))
     {
-        FDDMA_ERROR("Channel -%d has already been used !!!", chan_idx);
-        return FDDMA_ERR_CHAN_BINDED;
+        FDDMA_ERROR("Invalid transfer size %d bytes, it should be an integer multiple of 4 bytes.", channel_config_p->trans_len);
+        return FDDMA_ERR_INVALID_INPUT;
     }
 
-    if (FDdmaIsChanRunning(base_addr, chan_idx))
+    /* check BDL desc list */
+    for (fsize_t loop = 0; loop < channel_config_p->valid_desc_num; loop++)
     {
-        FDDMA_ERROR("Channel -%d is running !!!", chan_idx);
-        return FDDMA_ERR_CHAN_BINDED;
+        if (first_desc_addr_p[loop].src_addr_l == 0 && first_desc_addr_p[loop].src_addr_h == 0)
+        {
+            FDDMA_ERROR("BDL descriptor-%d has not been set.", loop + 1);
+            return FDDMA_ERR_INVALID_INPUT;
+        }
     }
+    FDDMA_INFO("BDL descriptor list has been completely set.");
 
-    if (dma_chan_config->ddr_addr % FDDMA_DDR_ADDR_ALIGMENT)
-    {
-        FDDMA_ERROR("DDR addr 0x%x must be aligned with %d bytes",
-                    dma_chan_config->ddr_addr, FDDMA_DDR_ADDR_ALIGMENT);
-        return FDDMA_ERR_INVALID_DDR_ADDR;
-    }
+    /* disable DDMA controller */
+    FDdmaStop(instance_p);
 
-    if ((FDDMA_MIN_TRANSFER_LEN > dma_chan_config->trans_len) ||
-        (0 != dma_chan_config->trans_len % FDDMA_MIN_TRANSFER_LEN))
-    {
-        FDDMA_ERROR("Invalid transfer size %d bytes !!!", dma_chan_config->trans_len);
-        return FDDMA_ERR_INVALID_TRANS_SIZE;
-    }
+    /* step1: pause and reset channel */
+    FDdmaChanDeconfigure(instance_p, channel_id);
 
-    dma_chan->dma = instance;
-    instance->chan[chan_idx] = dma_chan;
+    /* step2: write first address of BDL descrip list to corresponding REG */
+#ifdef __aarch64__
+    FDdmaWriteReg(base_addr, FDDMA_CHAN_DDR_UP_ADDR_OFFSET(channel_id), UPPER_32_BITS((uintptr)first_desc_addr_p));
+    FDdmaWriteReg(base_addr, FDDMA_CHAN_DDR_LOW_ADDR_OFFSET(channel_id), LOWER_32_BITS((uintptr)first_desc_addr_p));
+#else
+    FDdmaWriteReg(base_addr, FDDMA_CHAN_DDR_UP_ADDR_OFFSET(channel_id), 0x0U);
+    FDdmaWriteReg(base_addr, FDDMA_CHAN_DDR_LOW_ADDR_OFFSET(channel_id), (u32)((uintptr)first_desc_addr_p));
+#endif
 
-    if (&(dma_chan->config) != dma_chan_config)
-    {
-        dma_chan->config = *dma_chan_config;
-    }
+    /* step3: basic transfer REG set */
+    FDdmaWriteReg(base_addr, FDDMA_CHAN_DEV_ADDR_OFFSET(channel_id), channel_config_p->dev_addr);
+    FDdmaWriteReg(base_addr, FDDMA_CHAN_BUFFER_SIZE(channel_id), channel_config_p->trans_len);
+    FDdmaWriteReg(base_addr, FDDMA_CHAN_BDL_VALID_NUM(channel_id), channel_config_p->valid_desc_num - 1); /* 寄存器要求填入的数值为有效BDL描述个数减一 */
 
-    FDdmaStop(instance); /* disable irq */
+    if (channel_config_p->req_mode == FDDMA_CHAN_REQ_TX)
+	{
+		/*通道信号线源选择，通道0做发送端，通道1做接收端*/
+		reg_val = FDdmaReadReg(base_addr, FDDMA_CHAN_0_3_CFG_OFFSET);
+		reg_val |= FDDMA_CHAN_0_3_SEL_EN(channel_id);
+		reg_val &= ~ FDDMA_CHAN_0_3_SEL_BDL(channel_id);
+		FDdmaWriteReg(base_addr, FDDMA_CHAN_0_3_CFG_OFFSET, reg_val);
 
-    if (FDDMA_SUCCESS != FDdmaDisableChan(base_addr, chan_idx))
-    {
-        FDDMA_ERROR("Failed to disable DDMA@0x%x channel %d !!!", base_addr, chan_idx);
-        return FDDMA_ERR_WAIT_TIMEOUT;
-    }
+		/*AXI读写每次传输字节长度*/
+		reg_val = FDdmaReadReg(base_addr, FDDMA_CHAN_DSIZE(channel_id));
+		reg_val |= FDDMA_CHAN_AXI_READ_SIZE_SET(FDDMA_BURST_SIZE_4_BYTE);
+		reg_val |= FDDMA_CHAN_AXI_WRITE_SIZE_SET(FDDMA_BURST_SIZE_2_BYTE);
+		FDdmaWriteReg(base_addr, FDDMA_CHAN_DSIZE(channel_id), reg_val);
 
-    FDdmaResetChan(base_addr, chan_idx); /* reset channel */
-    FDdmaEnableChanIrq(base_addr, chan_idx, instance->config.caps);
+		/*AXI读写每次传输长度*/
+		reg_val = FDdmaReadReg(base_addr, FDDMA_CHAN_DLENTH(channel_id));
+		reg_val |= FDDMA_CHAN_AXI_READ_LENGTH_SET(FDDMA_BURST_LENGTH_1);
+		reg_val |= FDDMA_CHAN_AXI_WRITE_LENGTH_SET(FDDMA_BURST_LENGTH_1);
+		FDdmaWriteReg(base_addr, FDDMA_CHAN_DLENTH(channel_id), reg_val);
+
+		/*配置通道DMA->device传输模式*/
+		reg_val = FDdmaReadReg(base_addr, FDDMA_CHAN_CTL_OFFSET(channel_id));
+		reg_val &= ~FDDMA_CHAN_CTL_RXTX_MODE;
+		FDdmaWriteReg(base_addr, FDDMA_CHAN_CTL_OFFSET(channel_id), reg_val);
+	}
+
+	else
+	{
+		/*通道信号线源选择，通道0做发送端，通道1做接收端*/
+		reg_val = FDdmaReadReg(base_addr, FDDMA_CHAN_0_3_CFG_OFFSET);
+		reg_val |= FDDMA_CHAN_0_3_SEL_EN(channel_id);
+		reg_val |= FDDMA_CHAN_0_3_SEL_BDL(channel_id);
+		FDdmaWriteReg(base_addr, FDDMA_CHAN_0_3_CFG_OFFSET, reg_val);
+
+		/*AXI读写每次传输字节长度*/
+		reg_val = FDdmaReadReg(base_addr, FDDMA_CHAN_DSIZE(channel_id));
+		reg_val |= FDDMA_CHAN_AXI_READ_SIZE_SET(FDDMA_BURST_SIZE_2_BYTE);
+		reg_val |= FDDMA_CHAN_AXI_WRITE_SIZE_SET(FDDMA_BURST_SIZE_4_BYTE);
+		FDdmaWriteReg(base_addr, FDDMA_CHAN_DSIZE(channel_id), reg_val);
+
+		/*AXI读写每次传输长度*/
+		reg_val = FDdmaReadReg(base_addr, FDDMA_CHAN_DLENTH(channel_id));
+		reg_val |= FDDMA_CHAN_AXI_READ_LENGTH_SET(FDDMA_BURST_LENGTH_1);
+		reg_val |= FDDMA_CHAN_AXI_WRITE_LENGTH_SET(FDDMA_BURST_LENGTH_1);
+		FDdmaWriteReg(base_addr, FDDMA_CHAN_DLENTH(channel_id), reg_val);
+		/*配置通道device - > DMA传输模式*/
+		reg_val = FDdmaReadReg(base_addr, FDDMA_CHAN_CTL_OFFSET(channel_id));
+		reg_val |= FDDMA_CHAN_CTL_RXTX_MODE;
+		FDdmaWriteReg(base_addr, FDDMA_CHAN_CTL_OFFSET(channel_id), reg_val);
+	}
+
+    if (ret == FDDMA_SUCCESS)
+	{
+		instance_p->bind_status |= BIT(channel_id);
+		FDDMA_INFO("Channel-%d has been successfully configured.", channel_id);
+	}
 
     return ret;
 }
-
-

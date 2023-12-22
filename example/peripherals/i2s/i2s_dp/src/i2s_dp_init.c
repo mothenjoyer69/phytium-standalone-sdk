@@ -13,27 +13,25 @@
  *
  * FilePath: i2s_dp_init.c
  * Created Date: 2023-10-07 16:48:37
- * Last Modified: 2023-10-31 16:55:25
- * Description:  This file is for enable the dp for i2s
+ * Last Modified: 2023-12-21 16:21:06
+ * Description:  This file is for the I2S DP init example function implmentation.
  *
  * Modify History:
- *   Ver      Who        Date               Changes
- * -----  ----------  --------  ---------------------------------
+ *  Ver       Who             Date         Changes
+ * -----   ----------       --------     ---------------------------------
+ *  1.0   wangzongqiang    2023/07/23    init
+ *  1.1   liqiaozhong      2023/12/19    solve bdl miss intr issue
  */
 
 #include <string.h>
 #include <stdio.h>
 #include "strto.h"
 
-#include "fio.h"
 #include "fparameters.h"
-#include "fdebug.h"
-#include "fkernel.h"
+
 #include "fparameters_comm.h"
-#include "fassert.h"
 
 #include "finterrupt.h"
-#include "fsleep.h"
 #include "fcache.h"
 #include "fmemory_pool.h"
 #include "fcpu_info.h"
@@ -45,11 +43,9 @@
 #include "fdc_common_hw.h"
 
 #include "i2s_dp_init.h"
-
 /***************** Macros (Inline Functions) Definitions *********************/
 static FDcDp dcdp_config;
-static u8 *static_frame_buffer_address = (u8 *)0xb0000000 ;
-
+static u8 *static_frame_buffer_address = (u8 *)0xb0000000;
 /***************** functions*************************************************/
 /**
  * @name: FMediaCtrlProbe
@@ -60,12 +56,14 @@ FError FMediaCtrlProbe(void)
 {
     FError ret;
     u32 index;
+
     FDcDpCfgInitialize(&dcdp_config);
     for (index = 0; index < FDCDP_INSTANCE_NUM; index ++)
     {
         dcdp_config.dc_instance_p[index].config = *FDcLookupConfig(index);
         dcdp_config.dp_instance_p[index].config = *FDpLookupConfig(index);
     }
+
     return ret;
 }
 
@@ -80,6 +78,7 @@ FError FMediaInit(void)
     u32 index;
     u32 start_index;
     u32 end_index;
+
     /*设置用户参数*/
     u32 channel = 2;/* 0 or 1 or 2*/
     if (channel == FDCDP_INSTANCE_NUM)
@@ -106,12 +105,14 @@ FError FMediaInit(void)
     ret = FMediaCtrlProbe();
     if (ret != FMEDIA_DCDP_SUCCESS)
     {
-        printf("FMediaCtrlProbe probe error!\n");
+        printf("FMediaCtrlProbe probe error.\r\n");
     }
+
     ret = FDcDpInitialize(&dcdp_config, channel);
     if (ret != FMEDIA_DCDP_SUCCESS)
     {
-        printf("FDcDpInitialize probe error!\n");
+        printf("FDcDpInitialize probe error.\r\n");
     }
+
     return ret;
 }

@@ -13,84 +13,89 @@
  *
  * FilePath: cmd_i2s.c
  * Created Date: 2023-08-03 10:51:32
- * Last Modified: 2023-10-07 16:01:25
- * Description:  This file is for
+ * Last Modified: 2023-12-21 16:20:17
+ * Description:  This file is for the I2S board example cmd catalogue.
  *
  * Modify History:
- *   Ver      Who        Date               Changes
- * -----  ----------  --------  ---------------------------------
- * 1.0  wangzongqiang    2023/07/23     init
+ *  Ver       Who             Date         Changes
+ * -----   ----------       --------     ---------------------------------
+ *  1.0   wangzongqiang    2023/07/23    init
+ *  1.1   liqiaozhong      2023/12/19    solve bdl miss intr issue
  */
+
 #include <stdio.h>
+#include "shell.h"
+#include "strto.h"
+#include <string.h>
+
 #include "sdkconfig.h"
 #include "ferror_code.h"
 #ifndef SDK_CONFIG_H__
     #warning "Please include sdkconfig.h"
 #endif
+
 #ifdef CONFIG_USE_LETTER_SHELL
-#include "shell.h"
-#include "strto.h"
-#include <string.h>
 #include "i2s_tx_example.h"
 #include "i2s_rx_example.h"
-
 
 /* usage info function for i2s example */
 static void FI2sExampleUsage(void)
 {
     printf("Usage:\r\n");
     printf("i2s rx_example\r\n");
-    printf("-- use i2s rx example.\r\n");
-    printf("i2s rx_example\r\n");
-    printf("-- use i2s rx example.\r\n");
-
+    printf("-- run I2S RX example.\r\n");
+    printf("i2s tx_example\r\n");
+    printf("-- run I2S TX example.\r\n");
+    printf("i2s stop\r\n");
+    printf("-- stop I2S RX and TX task.\r\n");
 }
 
 static int FI2SCmdEntry(int argc, char *argv[])
 {
-
     FError ret = 0;
+
     /* check input args of example, exit if invaild */
     if (argc < 2)
     {
         FI2sExampleUsage();
         return -1;
     }
-#if defined(CONFIG_TARGET_E2000)
 
     if (!strcmp(argv[1], "rx_example"))
     {
         ret = FI2sDdmaRxExample();
         if (ret != FT_SUCCESS)
         {
-            printf("FI2s transmmit error :0x%x!\n", ret);
+            printf("I2S transmmit error: 0x%x\r\n", ret);
             return ret;
         }
     }
+
     if (!strcmp(argv[1], "tx_example"))
     {
         ret = FI2sDdmaTxExample();
         if (ret != FT_SUCCESS)
         {
-            printf("FI2s transmmit error :0x%x!\n", ret);
-            return ret;
-        }
-    }
-        if (!strcmp(argv[1], "stop"))
-    {
-        ret = FI2sDdmaStopWork();
-        if (ret != FT_SUCCESS)
-        {
-            printf("FI2s stop error :0x%x!\n", ret);
+            printf("I2S transmmit error: 0x%x\r\n", ret);
             return ret;
         }
     }
 
-#endif
+    if (!strcmp(argv[1], "stop"))
+    {
+        ret = FI2sDdmaRxStopWork();
+        ret = FI2sDdmaTxStopWork();
+
+        if (ret != FT_SUCCESS)
+        {
+            printf("I2S stop error: 0x%x\r\n", ret);
+            return ret;
+        }
+    }
+
     return ret;
 }
 
-
 /* register command for i2s example */
-SHELL_EXPORT_CMD(SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN), i2s, FI2SCmdEntry, i2s example);
+SHELL_EXPORT_CMD(SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN), i2s, FI2SCmdEntry, I2S board example);
 #endif

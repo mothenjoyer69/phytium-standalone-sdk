@@ -55,9 +55,10 @@ static void EthLinkPhyStatusChecker(void *param)
 
     if (FGMAC_RGSMIIIS_LNKSTS_UP == (FGMAC_RGSMIIIS_LNKSTS & status))
     {
-        FGmacPhyCfgInitialize(instance_p);
         FGMAC_LWIP_PORT_GMAC_DEBUG_I("link is up");
-        instance_p->phy_link_status = FGMAC_LINKUP;
+
+        if(instance_p->phy_link_status != FGMAC_LINKUP)
+            instance_p->phy_link_status = FGMAC_NEGOTIATION;
     }
     else
     {
@@ -299,18 +300,18 @@ FError FGmacLwipPortInit(FGmacLwipPort * instance_p)
 
     if(instance_p->feature & FGMAC_LWIP_PORT_CONFIG_MULTICAST_ADDRESS_FILITER)
     {
-       FGmacMulticastHashEnable(gmac_p);
+        FGmacMulticastHashEnable(gmac_p);
     }
 
     if(instance_p->feature & FGMAC_LWIP_PORT_CONFIG_JUMBO)
     {
-       FGmacJumboEnable(gmac_p);
+        FGmacJumboEnable(gmac_p);
     }
 
     FGmacSetMacAddr(instance_p->instance.config.base_addr, (void *)(instance_p->hwaddr));
     
     /* step 4: initialize phy */
-    status = FGmacPhyCfgInitialize(gmac_p);
+    status = FGmacPhyCfgInitialize(gmac_p,GMAC_PHY_RESET_ENABLE);
 	if(status!=FGMAC_SUCCESS)  
 	{	
 		FGMAC_LWIP_PORT_GMAC_DEBUG_W("FGmacPhyCfgInitialize: init phy failed \r\n");
@@ -335,7 +336,7 @@ FError FGmacLwipPortInit(FGmacLwipPort * instance_p)
 
     /* step 6: initialize interrupt */
     FGmacSetupIsr(gmac_p);
-
+    
     return FT_SUCCESS ; 
 }
 
@@ -583,7 +584,7 @@ enum lwip_port_link_status FGmacPhyStatus(struct LwipPort *gmac_netif_p)
 {
     FGmac *gmac_p;
     FGmacLwipPort *instance_p;
-    u32  phy_link_status;
+    err_t phy_ret;
     FASSERT(gmac_netif_p != NULL);
     FASSERT(gmac_netif_p->state != NULL);
 
@@ -597,9 +598,21 @@ enum lwip_port_link_status FGmacPhyStatus(struct LwipPort *gmac_netif_p)
 		return ETH_LINK_DOWN;
 	}
 
-	/* read gmac phy link status */
-    if(gmac_p->phy_link_status)
+    if(gmac_p->phy_link_status == FGMAC_NEGOTIATION)
     {
+       
+        phy_ret = FGmacPhyCfgInitialize(gmac_p,GMAC_PHY_RESET_DISABLE);
+        if (phy_ret != FT_SUCCESS)
+        {
+            FGMAC_LWIP_PORT_GMAC_DEBUG_E("FGmacPhyCfgInitialize is error \r\n");
+            return ETH_LINK_DOWN;
+        }
+        gmac_p->phy_link_status = FGMAC_LINKUP;
+    }
+
+	/* read gmac phy link status */
+    if(gmac_p->phy_link_status == FGMAC_LINKUP)
+    {       
         return ETH_LINK_UP;
     }
     else

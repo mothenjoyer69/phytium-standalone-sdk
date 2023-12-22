@@ -214,6 +214,7 @@ int FPinGpioPwmExample(void)
     ret = FGpioCfgInitialize(&pwm_ctrl_instance, &input_cfg);
     
     /* init pins */
+    FIOMuxInit();
     FIOPadSetGpioMux(output_pin_index_1.ctrl, (u32)output_pin_index_1.pin);
     FIOPadSetGpioMux(output_pin_index_2.ctrl, (u32)output_pin_index_2.pin);
 
