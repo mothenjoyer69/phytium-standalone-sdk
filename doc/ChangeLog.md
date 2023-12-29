@@ -1,3 +1,11 @@
+# Phytium Standalone SDK 2023-12-29 ChangeLog
+
+Change Log since 2023-12-29
+
+## drivers
+
+- fix bug:dead cycle when executing FGmacPhyReset.
+
 # Phytium Standalone SDK 2023-12-22 ChangeLog
 
 Change Log since 2023-12-11

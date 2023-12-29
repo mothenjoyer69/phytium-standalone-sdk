@@ -113,7 +113,7 @@ static FError FXmacPhyReset(FXmac *instance_p, u32 phy_addr)
             return ret;
         }
 
-    }while(control & PHY_CONTROL_RESET_MASK != 0);
+    }while((control & PHY_CONTROL_RESET_MASK) != 0);
     
     FXMAC_INFO(" Phy reset end.");
     return ret;

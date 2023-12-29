@@ -388,7 +388,7 @@ FError FGmacPhyReset(FGmac *instance_p, u32 phy_address)
             FGMAC_ERROR("Reset phy failed when reading.");
             return ret;
         }
-        if(control & FGMAC_PHY_MII_CR_RESET == 0)
+        if((control & FGMAC_PHY_MII_CR_RESET) == 0)
             break;
     }
 
