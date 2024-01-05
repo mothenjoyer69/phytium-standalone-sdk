@@ -29,9 +29,6 @@
 #include "fdrivers_port.h"
 #include "fassert.h"
 #include "ftypes.h"
-
-
-
 #include "fsdif_hw.h"
 #include "fsdif.h"
 

@@ -274,6 +274,12 @@ el1_mode:
 	msr	cpsr, r2
 	ldr	r13,=_undef_stack		/* Undefine stack pointer */
     
+	mrs	r0, cpsr			/* get the current PSR */
+	mvn	r1, #0x1f			/* set up the system stack pointer */
+	and	r2, r1, r0
+	orr	r2, r2, #0x1F			/* SYS mode */
+	msr	cpsr, r2
+	ldr	r13,=_sys_stack			/* SYS stack pointer */
 
     mrs	r0, cpsr			    /* get the current PSR */
 	mvn	r1, #0x1f			    /* set up the supervisor stack pointer */
@@ -281,13 +287,6 @@ el1_mode:
 	orr	r2, r2, #0x13			/* supervisor mode */
 	msr	cpsr, r2
 	ldr	r13,=_svc_stack			/* Supervisor stack pointer */
-
-	mrs	r0, cpsr			/* get the current PSR */
-	mvn	r1, #0x1f			/* set up the system stack pointer */
-	and	r2, r1, r0
-	orr	r2, r2, #0x1F			/* SYS mode */
-	msr	cpsr, r2
-	ldr	r13,=_sys_stack			/* SYS stack pointer */
 	
     bl 	 _startup		/* jump to start */
 

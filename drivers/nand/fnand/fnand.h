@@ -31,8 +31,6 @@
 #include "fnand_dma.h"
 #include "fnand_timing.h"
 #include "fparameters.h"
-#include "fkernel.h"
-
 
 #ifdef __cplusplus
 extern "C"

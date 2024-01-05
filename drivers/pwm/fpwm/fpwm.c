@@ -23,7 +23,6 @@
  */
 
 #include <string.h>
-#include "fkernel.h"
 #include "ftypes.h"
 #include "ferror_code.h"
 #include "fdrivers_port.h"

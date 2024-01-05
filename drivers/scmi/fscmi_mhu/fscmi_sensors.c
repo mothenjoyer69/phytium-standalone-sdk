@@ -30,7 +30,6 @@
 #include "fdrivers_port.h"
 #include "ftypes.h"
 #include "fswap.h"
-#include "fkernel.h"
 #include "fassert.h"
 
 #define FSCMI_SENSOR_DEBUG_TAG "FSCMI_SENSOR"

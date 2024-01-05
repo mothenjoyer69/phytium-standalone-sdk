@@ -26,7 +26,6 @@
 /***************************** Include Files *********************************/
 #include <string.h>
 
-#include "fkernel.h"
 #include "fparameters.h"
 #include "fassert.h"
 #include "fdrivers_port.h"

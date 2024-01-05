@@ -26,7 +26,6 @@
 #include "fparameters.h"
 #include <string.h>
 #include "fio.h"
-#include "fkernel.h"
 #include "fassert.h"
 #include "fdrivers_port.h"
 #include "stdio.h"

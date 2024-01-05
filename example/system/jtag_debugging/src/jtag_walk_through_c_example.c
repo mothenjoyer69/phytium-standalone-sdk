@@ -134,6 +134,6 @@ int JtagWalkThroughCExample(void)
 int JtagUnhandledSoftBrk(void)
 {
     printf("Unhandled software breakpoints:\n");
-    __asm__ __volatile__ ("brk 0x1234");
+    __asm__ __volatile__ ("udf #1");
     return 0;
 }

@@ -80,7 +80,7 @@ extern "C" {
 #include "src/others/lv_monkey.h"
 #include "src/others/lv_gridnav.h"
 #include "src/others/lv_fragment.h"
-#include "src/others/Lv_imgfont.h"
+#include "src/others/lv_imgfont.h"
 #include "src/others/lv_msg.h"
 #include "src/others/lv_ime_pinyin.h"
 

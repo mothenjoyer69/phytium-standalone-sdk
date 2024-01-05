@@ -28,7 +28,7 @@
 #include "fassert.h"
 #include "ftypes.h"
 #include "fio.h"
-#include "fkernel.h"
+#include "fdrivers_port.h"
 
 #ifdef __cplusplus
 extern "C"

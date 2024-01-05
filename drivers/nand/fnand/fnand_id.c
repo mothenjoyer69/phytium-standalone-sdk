@@ -26,9 +26,6 @@
 #include "fnand_id.h"
 #include "fnand_common_cmd.h"
 #include "fdrivers_port.h"
-#include "fkernel.h"
-
-
 
 #define FNAND_ID_DEBUG_TAG "FNAND_ID"
 

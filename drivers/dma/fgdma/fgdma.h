@@ -29,8 +29,7 @@
 #include "ftypes.h"
 #include "fassert.h"
 #include "ferror_code.h"
-#include "fkernel.h"
-
+#include "fdrivers_port.h"
 #include "fparameters.h"
 
 #ifdef __cplusplus

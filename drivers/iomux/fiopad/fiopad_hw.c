@@ -46,23 +46,20 @@ void FIOPadDump(uintptr base_addr)
     FIOPadFunc pin_func;
     FIOPadDrive pin_drv;
     FIOPadPull pin_pull;
-    u32 pin_reg_off;
-    const char *pull_state[FIOPAD_NUM_OF_PULL] = {"none", "down", "up"};
 
     FIOPAD_DEBUG("Pad Func Info...");
     for (off = beg_off; off <= end_off; off += 4U)
     {
-        pin_reg_off = off;
-        u32 reg_val = FIOPAD_READ_REG32(base_addr, pin_reg_off);
+        u32 reg_val = FIOPAD_READ_REG32(base_addr, off);
         pin_func = FIOPAD_REG0_FUNC_GET(reg_val);
         pin_pull = FIOPAD_REG0_PULL_GET(reg_val);
         pin_drv = FIOPAD_REG0_DRIVE_GET(reg_val);
 
-        FIOPAD_DEBUG("  [0x%x] func: %d, ds: %d, pull: %s ",
-                     pin_reg_off,
+        FIOPAD_DEBUG("  [0x%x] func: %d, drive: %d, res: %d ",
+                     off,
                      pin_func,
                      pin_drv,
-                     pull_state[pin_pull]);
+                     pin_pull);
     }
 
     return;

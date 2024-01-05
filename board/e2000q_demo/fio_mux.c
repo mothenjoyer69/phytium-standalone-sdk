@@ -29,7 +29,6 @@
 #include "fio_mux.h"
 #include "fparameters.h"
 #include "fboard_port.h"
-
 #include "fassert.h"
 
 #define FBOARD_IO_DEBUG_TAG "FBOARD_IO-CFG"

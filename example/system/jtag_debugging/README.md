@@ -10,12 +10,13 @@
 - 1. 硬件断点：当 CPU 去某个地址取址时，硬件会自动暂停 CPU 的运行，硬件断点由 CPU 内部单元提供支持，硬件断点一般有限定的个数
 - 2. 软件断点：当软件程序在某个指令上打断点时，调试代理会去取得断点的地址，然后在断点处将值替换为某个特殊值，当 CPU 取得这个特殊值时，就会暂停，去除断点后，特殊值会把替换回原有的值，软件断点的数目通常没有限制
 - 通常用户不能直接使用调试功能，而需要对调试功能进行某种封装实现，OpenOCD 是一个典型的调试代理，GDB 是一个典型的调试软件，它们配合在一起可以实现某种调试功能，许多 IDE 如 Eclipse 还会对调试功能进一步封装，加上一层更方便使用的 GUI
-
 - 本例程演示了如何在命令行环境下，使用 GDB、OpenOCD 和 JTAG 调试器对飞腾 CPU 开发板进行片上调试，整个例程分为三个部分
 - 1. `jtag debug_c`，运行 c 代码，开始调试，这是最常用的功能，本例程用一段冒泡排序的实现来演示 c 代码调试
 - 2. `jtag debug_cxx`，运行 cxx 代码，开始调试，本例程用一段冒泡排序的实现来演示 c++ 代码调试
+
 > 由于 c++ 代码中有大量符号表，加载速度比较慢，因此默认没有打开，需要调试 c++ 代码时需要先使能 `CONFIG_ENABLE_CXX`
-- 3. `jtag brk`，手动插入一条未作处理的软件断点，触发同步异常 
+
+- 3. `jtag brk`，手动插入一条未作处理的软件断点，触发同步异常
 
 ## 2. 如何使用例程
 
@@ -32,7 +33,7 @@
 > `<font size="1">`哪些硬件平台是支持的，需要哪些外设，例程与开发板哪些IO口相关等（建议附录开发板照片，展示哪些IO口被引出）`</font><br />`
 
 - 本例程在 E2000D Demo 板完成测试，使用固件和硬件设计开源的 [nanoDAP](https://github.com/wuxx/nanoDAP)进行测试，理论上其他兼容 CMSIS DAP 的调试器件也能使用
-- 如果需要使用 Jlink 进行调试，需要修改本例程 makefile 中的 OPENOCD_CMD 
+- 如果需要使用 Jlink 进行调试，需要修改本例程 makefile 中的 OPENOCD_CMD
 
 ```makefile
 OPENOCD_CMD := $(SDK_DIR)/tools/debugging/run_openocd_jlink.sh
@@ -69,10 +70,12 @@ adaptor    | TDO  -- (6)        (5)GND         (6)TDO
 下载安装SDK开发环境（Windows Msys2 或 Ubuntu 环境）
 
 - Windows 下使用[env_msys64.exe](https://pan.baidu.com/s/1UIiYRHWjx15fHjj8nJX0Zw)
+
 > 提取码： PHYT
 
 - Ubuntu 和其他 Linux 使用[env_ubuntu_x64.tar.gz](https://pan.baidu.com/s/1UIiYRHWjx15fHjj8nJX0Zw)
-> 提取码： PHYT 
+
+> 提取码： PHYT
 
 > 注意 WSL/WSL2 环境下使用 OpenOCD 调试需要额外配置 USB 设备驱动，具体可以[参考](https://blog.csdn.net/qq_41867145/article/details/126330935)，推荐在 Windows 环境下直接使用 env_msys64.exe 解压包
 
@@ -91,7 +94,6 @@ adaptor    | TDO  -- (6)        (5)GND         (6)TDO
 
   - 在当前目录下
   - 执行以上指令
-
 - 进行调试前，需要进行调整配置，具体地，
 - 1. 使能 CONFIG_DEBUG_SYMBOLS，将调试符号完整地编译进入 ELF 镜像
 - 2. 使能 CONFIG_OUTPUT_ASM_DIS，CONFIG_DEBUG_LINK_MAP，输出反汇编文件方便调试时查阅符号
@@ -156,7 +158,7 @@ $ make run_gdb
 
 ![](./fig/run_gdb.png)
 
-#### 2.4.3 设置断点并命中 
+#### 2.4.3 设置断点并命中
 
 - 如图所示，在 GDB 启动过程中添加了 4 个断点
 
@@ -257,6 +259,7 @@ break _boot
 break *0x801007c0
 break El1Entry
 ```
+
 > 注意地址上打断点要按照实际情况编译出的地址
 
 ```
@@ -272,8 +275,7 @@ info reg ELR_EL2
 #### 2.4.6 调试C++代码
 
 - 有时候可能需要调试 C++ 代码，C++ 的符号表规模远远大于C，可能需要额外的时间加载，首先打开配置 CONFIG_ENABLE_CXX，然后按 2.4.1 和 2.4.2 的流程启动镜像，
-
-- 在 C++ 代码中添加断点 
+- 在 C++ 代码中添加断点
 
 ```
 (gdb) break bubbleSortCXX
@@ -300,9 +302,6 @@ jtag debug_cxx
 ## 3. 如何解决问题
 
 > `<font size="1">`主要记录使用例程中可能会遇到的问题，给出相应的解决方案 `</font><br />`
-
-- Q: 如何调试 AARCH32 代码
-- A: 目前只支持 AARCH64 代码调试，AARCH32 尚未支持
 
 - Q: 如何飞腾派上进行调试
 - A: 飞腾派没有引出 FJTAG 接口，目前尚不支持本例程中的调试方法

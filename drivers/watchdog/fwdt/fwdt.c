@@ -47,8 +47,6 @@
  */
 
 #include <string.h>
-
-#include "fkernel.h"
 #include "fparameters.h"
 #include "ftypes.h"
 #include "ferror_code.h"

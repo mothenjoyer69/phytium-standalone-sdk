@@ -37,10 +37,10 @@ extern "C"
 /***************************** Include Files *********************************/
 
 #include "fparameters.h"
-#include "fkernel.h"
 #include "fio.h"
 #include "ftypes.h"
 #include "fspim.h"
+#include "fdrivers_port.h"
 
 /************************** Constant Definitions *****************************/
 /** @name Register Map

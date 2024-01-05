@@ -34,8 +34,9 @@ extern "C"
 #include "ftypes.h"
 #include "ferror_code.h"
 #include "fio.h"
-#include "fkernel.h"
 #include "fi2s.h"
+#include "fdrivers_port.h"
+
 /****************************** Type Definitions *******************************/
 
 #define FI2S_READ_REG32(addr, reg_offset) FtIn32((addr) + (u32)(reg_offset))

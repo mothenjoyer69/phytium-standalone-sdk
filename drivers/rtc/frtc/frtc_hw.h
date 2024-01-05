@@ -25,8 +25,6 @@
 #ifndef DRIVERS_RTC_FRTC_HW_H
 #define DRIVERS_RTC_FRTC_HW_H
 
-
-#include "fkernel.h"
 #include "ftypes.h"
 #include "fio.h"
 

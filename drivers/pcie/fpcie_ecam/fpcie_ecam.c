@@ -22,12 +22,11 @@
  * 1.0     huanghe    2023/08/06        first release
  */
 
+#include <stdio.h>
+#include <string.h>
 #include "fpcie_ecam.h"
 #include "fpcie_ecam_common.h"
 #include "fparameters.h"
-#include "fkernel.h"
-#include <stdio.h>
-#include <string.h>
 #include "fdrivers_port.h"
 
 

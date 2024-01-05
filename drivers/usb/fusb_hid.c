@@ -23,11 +23,7 @@
  */
 
 #include <string.h>
-
-#include "fkernel.h"
 #include "fdrivers_port.h"
-
-
 #include "fusb.h"
 #include "fusb_hid.h"
 

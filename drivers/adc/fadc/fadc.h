@@ -28,9 +28,7 @@
 #include "ftypes.h"
 #include "fdrivers_port.h"
 #include "ferror_code.h"
-#include "fkernel.h"
 #include "fparameters.h"
-
 
 #ifdef __cplusplus
 extern "C"

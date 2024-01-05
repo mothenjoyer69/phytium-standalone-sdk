@@ -24,7 +24,6 @@
  */
 
 #include <string.h>
-#include "fkernel.h"
 #include "fassert.h"
 #include "fqspi_flash.h"
 #include "fqspi_hw.h"

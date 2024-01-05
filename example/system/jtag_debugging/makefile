@@ -12,8 +12,8 @@ endif
 USER_INCLUDE := $(PROJECT_DIR) \
 				$(PROJECT_DIR)/inc
 
-#OPENOCD_CMD := $(SDK_DIR)/tools/debugging/run_openocd_jlink.sh
-OPENOCD_CMD := $(SDK_DIR)/tools/debugging/run_openocd_dap.sh
+OPENOCD_CMD := $(SDK_DIR)/tools/debugging/run_openocd_jlink.sh
+# OPENOCD_CMD := $(SDK_DIR)/tools/debugging/run_openocd_dap.sh
 
 include $(SDK_DIR)/tools/build/makeall.mk
 
@@ -25,4 +25,7 @@ run_openocd: image
 	$(OPENOCD_CMD)
 
 run_gdb:
+ifdef CONFIG_TARGET_ARMV8_AARCH32
+	@$(PYTHON) ./.aarch32_mode_change 
+endif
 	$(GDB) -x ./.gdbinit

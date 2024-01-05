@@ -28,7 +28,6 @@
 #include "ftypes.h"
 #include "fdrivers_port.h"
 #include "ferror_code.h"
-#include "fkernel.h"
 #include "fassert.h"
 #include "fparameters.h"
 

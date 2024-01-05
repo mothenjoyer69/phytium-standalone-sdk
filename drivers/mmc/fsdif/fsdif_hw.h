@@ -33,8 +33,6 @@
 #include "fio.h"
 #include "ftypes.h"
 #include "fassert.h"
-#include "fkernel.h"
-
 #include "fdrivers_port.h"
 
 #ifdef __cplusplus
@@ -546,7 +544,7 @@ static inline void FSdifSetBlockSize(uintptr base_addr, u32 block_size)
  */
 static inline void FSdifSetBusWidth(uintptr base_addr, u32 width)
 {
-    u32 reg_val;
+    u32 reg_val = 0;
 
     switch (width)
     {

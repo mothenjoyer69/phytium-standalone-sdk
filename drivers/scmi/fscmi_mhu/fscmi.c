@@ -25,7 +25,6 @@
 #include "fscmi.h"
 #include "fmhu_hw.h"
 #include "fio.h"
-#include "fkernel.h"
 #include "fdrivers_port.h"
 #include "fassert.h"
 #include "fscmi_base.h"

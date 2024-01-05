@@ -29,7 +29,6 @@
 #include "fdrivers_port.h"
 #include "ftypes.h"
 #include "fswap.h"
-#include "fkernel.h"
 
 #define FSCMI_BASE_DEBUG_TAG "FSCMI_BASE"
 #define FSCMI_BASE_ERROR(format, ...)   FT_DEBUG_PRINT_E(FSCMI_BASE_DEBUG_TAG, format, ##__VA_ARGS__)

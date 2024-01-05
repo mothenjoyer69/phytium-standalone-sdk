@@ -40,6 +40,7 @@ endif
 
 backup_kconfig:
 	@mkdir -p $(CONFIGS_OUTPUT_PATH)/$(CONFIGS_PATH_NAME)
+	@echo $(CONFIGS_OUTPUT_PATH)/$(CONFIGS_PATH_NAME)
 	@cp sdkconfig $(CONFIGS_OUTPUT_PATH)/$(CONFIGS_PATH_NAME)/$(CONFIG_SOC_NAME)$(CONFIG_TARGET_TYPE_NAME)_$(CONFIG_ARCH_EXECUTION_STATE)_$(CONFIG_BOARD_NAME)_$(CONFIG_TARGET_NAME).config
 	@echo "${GREEN}The configuration file of $(CONFIG_SOC_NAME)$(CONFIG_TARGET_TYPE_NAME)_$(CONFIG_ARCH_EXECUTION_STATE)_$(CONFIG_BOARD_NAME)_$(CONFIG_TARGET_NAME) is successfully backed up.${NC}" 
 
@@ -74,6 +75,8 @@ list_kconfig:
 	@echo "${RED}you can use '${GREEN}make load_kconfig LOAD_CONFIG_NAME=<kconfig configuration files>${RED}' to load the kconfig.${NC}"
 
 
+gen_kconfig:
+	$(PYTHON) $(SDK_KCONFIG_DIR)/genconfig.py
 
 
 

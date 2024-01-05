@@ -25,8 +25,8 @@
 #ifndef FWDT_HW_H
 #define FWDT_HW_H
 
-#include "fkernel.h"
 #include "fio.h"
+#include "fdrivers_port.h"
 
 #ifdef __cplusplus
 extern "C"

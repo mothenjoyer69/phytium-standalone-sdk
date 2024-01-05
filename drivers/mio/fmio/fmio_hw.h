@@ -26,7 +26,6 @@
 
 #include "fparameters.h"
 #include "fio.h"
-#include "fkernel.h"
 #include "fdrivers_port.h"
 #include "ferror_code.h"
 

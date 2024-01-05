@@ -26,8 +26,6 @@
 
 #include <string.h>
 #include "fassert.h"
-#include "fkernel.h"
-
 #include "fgmac.h"
 #include "fgmac_hw.h"
 #include "fdrivers_port.h"

@@ -32,10 +32,10 @@
     #include "faarch32.h"
 #endif
 
-#include "fkernel.h"
 #include "fio.h"
 #include "fassert.h"
 #include "fusb.h"
+#include "fdrivers_port.h"
 
 #ifdef __cplusplus
 extern "C"

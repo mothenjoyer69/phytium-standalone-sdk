@@ -29,7 +29,6 @@
 #include "ftypes.h"
 #include "fparameters.h"
 #include "fio.h"
-#include "fkernel.h"
 #include "fassert.h"
 #include "fdrivers_port.h"
 #include "stdio.h"

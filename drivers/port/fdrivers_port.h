@@ -32,10 +32,9 @@
 #include "faarch32.h"
 #endif
 
+#include "fkernel.h"
 #include "fdebug.h"
-
 #include "sdkconfig.h"
-
 
 /***************************** Include Files *********************************/
 #ifdef __cplusplus

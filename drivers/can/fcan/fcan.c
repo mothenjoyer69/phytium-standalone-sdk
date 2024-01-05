@@ -28,7 +28,6 @@
 #include "string.h"
 #include <limits.h>
 #include <stdlib.h>
-#include "fkernel.h"
 #include "fcan.h"
 #include "fcan_hw.h"
 #include "fassert.h"

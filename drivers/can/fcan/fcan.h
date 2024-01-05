@@ -32,7 +32,6 @@
 #include "ftypes.h"
 #include "ferror_code.h"
 #include "fparameters.h"
-#include "fkernel.h"
 #include "fcan_hw.h"
 
 #ifdef __cplusplus

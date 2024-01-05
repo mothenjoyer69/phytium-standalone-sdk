@@ -1,3 +1,35 @@
+# Phytium Standalone SDK 2024-01-05 ChangeLog
+
+Change Log since 2024-01-02
+
+## example
+
+- example\system\jtag_debugging support aarch32
+
+## arch
+
+- aarch32 Changes the running mode from system to supervisor
+
+# Phytium Standalone SDK 2024-01-04 ChangeLog
+
+Change Log since 2024-01-02
+
+## example
+
+- add amp tools example
+
+## tools
+
+- add tools to boot and package elf files
+
+# Phytium Standalone SDK 2024-01-02 ChangeLog
+
+Change Log since 2024-01-02
+
+## drivers
+
+- Change the header reference in the driver file to adapt to rtos.
+
 # Phytium Standalone SDK 2023-12-29 ChangeLog
 
 Change Log since 2023-12-29

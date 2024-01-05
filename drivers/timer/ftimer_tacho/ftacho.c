@@ -26,7 +26,6 @@
 
 #include <string.h>
 #include "fassert.h"
-#include "fkernel.h"
 #include "fdrivers_port.h"
 #include "ftimer_tacho_hw.h"
 #include "ftimer_tacho.h"
