@@ -1,3 +1,15 @@
+# Phytium Standalone SDK 2024-01-09 ChangeLog
+
+Change Log since 2024-01-05
+
+## example
+
+- example/system/amp/openamp README.md add PHYTIUMPI
+
+## tools
+
+- fix bug
+
 # Phytium Standalone SDK 2024-01-05 ChangeLog
 
 Change Log since 2024-01-02
