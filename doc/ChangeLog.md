@@ -1,3 +1,15 @@
+# Phytium Standalone SDK 2024-01-10 ChangeLog
+
+Change Log since 2024-01-08
+
+## drivers
+
+- Change the header include in fcan_hw.h
+
+## lib
+
+- Add the use of some mathematical library interfaces in newlib libm
+
 # Phytium Standalone SDK 2024-01-09 ChangeLog
 
 Change Log since 2024-01-05

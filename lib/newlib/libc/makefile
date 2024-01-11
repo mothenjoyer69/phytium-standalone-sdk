@@ -14,9 +14,44 @@ include stdlib/src.mk
 include string/src.mk
 include time/src.mk
 
+CSRCS_RELATIVE_FILES := $(foreach file, $(LIBS_CSRCS), $(wildcard argz/$(file)))
+ASRCS_RELATIVE_FILES := $(foreach file, $(LIBS_CSRCS), $(wildcard argz/$(file)))
 
-CSRCS_RELATIVE_FILES = $(foreach file, $(LIBS_CSRCS), $(wildcard **/$(file)) $(wildcard */**/$(file)))
-ASRCS_RELATIVE_FILES = $(foreach file, $(LIBS_ASRCS), $(wildcard **/$(file)) $(wildcard */**/$(file)))
+CSRCS_RELATIVE_FILES += $(foreach file, $(LIBS_CSRCS), $(wildcard ctype/$(file)))
+ASRCS_RELATIVE_FILES += $(foreach file, $(LIBS_CSRCS), $(wildcard ctype/$(file)))
+
+CSRCS_RELATIVE_FILES += $(foreach file, $(LIBS_CSRCS), $(wildcard errno/$(file)))
+ASRCS_RELATIVE_FILES += $(foreach file, $(LIBS_CSRCS), $(wildcard errno/$(file)))
+
+CSRCS_RELATIVE_FILES += $(foreach file, $(LIBS_CSRCS), $(wildcard locale/$(file)))
+ASRCS_RELATIVE_FILES += $(foreach file, $(LIBS_CSRCS), $(wildcard locale/$(file)))
+
+CSRCS_RELATIVE_FILES += $(foreach file, $(LIBS_CSRCS), $(wildcard misc/$(file)))
+ASRCS_RELATIVE_FILES += $(foreach file, $(LIBS_CSRCS), $(wildcard misc/$(file)))
+
+CSRCS_RELATIVE_FILES += $(foreach file, $(LIBS_CSRCS), $(wildcard reent/$(file)))
+ASRCS_RELATIVE_FILES += $(foreach file, $(LIBS_CSRCS), $(wildcard reent/$(file)))
+
+CSRCS_RELATIVE_FILES += $(foreach file, $(LIBS_CSRCS), $(wildcard search/$(file)))
+ASRCS_RELATIVE_FILES += $(foreach file, $(LIBS_CSRCS), $(wildcard search/$(file)))
+
+CSRCS_RELATIVE_FILES += $(foreach file, $(LIBS_CSRCS), $(wildcard signal/$(file)))
+ASRCS_RELATIVE_FILES += $(foreach file, $(LIBS_CSRCS), $(wildcard signal/$(file)))
+
+CSRCS_RELATIVE_FILES += $(foreach file, $(LIBS_CSRCS), $(wildcard ssp/$(file)))
+ASRCS_RELATIVE_FILES += $(foreach file, $(LIBS_CSRCS), $(wildcard ssp/$(file)))
+
+CSRCS_RELATIVE_FILES += $(foreach file, $(LIBS_CSRCS), $(wildcard stdio/$(file)))
+ASRCS_RELATIVE_FILES += $(foreach file, $(LIBS_CSRCS), $(wildcard stdio/$(file)))
+
+CSRCS_RELATIVE_FILES += $(foreach file, $(LIBS_CSRCS), $(wildcard stdlib/$(file)))
+ASRCS_RELATIVE_FILES += $(foreach file, $(LIBS_CSRCS), $(wildcard stdlib/$(file)))
+
+CSRCS_RELATIVE_FILES += $(foreach file, $(LIBS_CSRCS), $(wildcard string/$(file)))
+ASRCS_RELATIVE_FILES += $(foreach file, $(LIBS_CSRCS), $(wildcard string/$(file)))
+
+CSRCS_RELATIVE_FILES += $(foreach file, $(LIBS_CSRCS), $(wildcard time/$(file)))
+ASRCS_RELATIVE_FILES += $(foreach file, $(LIBS_CSRCS), $(wildcard time/$(file)))
 
 
 stdio/vfprintf.o:

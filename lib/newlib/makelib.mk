@@ -18,10 +18,15 @@ else
 	endif
 endif
 
-
 newlibc.a:
 	$(call invoke_make_in_directory,lib/newlib/libc,makefile,all,)
 	cp -rf $(BUILD_OUT_PATH)/newlibc.a $(NEWLIB_DIR)/$(CONFIG_ARCH_EXECUTION_STATE)_newlibc_standalone.a
+
+newlibc_debug:
+	$(call invoke_make_in_directory,lib/newlib/libc,makefile,debug,)
+	
+newlibc_info:
+	$(call invoke_make_in_directory,lib/newlib/libc,makefile,compiler_info,)
 
 newlibc_clean:
 	rm -rf $(BUILD_OUT_PATH)/newlibc.a
@@ -31,6 +36,13 @@ newlibm.a:
 	$(call invoke_make_in_directory,lib/newlib/libm,makefile,all,)
 	cp -rf $(BUILD_OUT_PATH)/newlibm.a $(NEWLIB_DIR)/$(CONFIG_ARCH_EXECUTION_STATE)_newlibm_standalone.a
 
+newlibm_debug:
+	$(call invoke_make_in_directory,lib/newlib/libm,makefile,debug,)
+
+newlibm_info:
+	$(call invoke_make_in_directory,lib/newlib/libm,makefile,compiler_info,)
+
 newlibm_clean:
 	rm -rf $(BUILD_OUT_PATH)/newlibm.a
 	rm -rf $(NEWLIB_DIR)/$(CONFIG_ARCH_EXECUTION_STATE)_newlibm_standalone.a
+	
