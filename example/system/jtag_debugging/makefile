@@ -12,8 +12,13 @@ endif
 USER_INCLUDE := $(PROJECT_DIR) \
 				$(PROJECT_DIR)/inc
 
-OPENOCD_CMD := $(SDK_DIR)/tools/debugging/run_openocd_jlink.sh
-# OPENOCD_CMD := $(SDK_DIR)/tools/debugging/run_openocd_dap.sh
+ifeq ($(OS),Windows_NT)
+# OPENOCD_CMD := $(SDK_DIR)/tools/debugging/run_openocd_jlink.bat
+OPENOCD_CMD := $(SDK_DIR)/tools/debugging/run_openocd_dap.bat
+else
+# OPENOCD_CMD := $(SDK_DIR)/tools/debugging/run_openocd_jlink.sh
+OPENOCD_CMD := $(SDK_DIR)/tools/debugging/run_openocd_dap.sh
+endif
 
 include $(SDK_DIR)/tools/build/makeall.mk
 

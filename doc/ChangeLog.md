@@ -1,3 +1,19 @@
+# Phytium Standalone SDK 2024-01-12 ChangeLog
+
+Change Log since 2024-01-10
+
+## example
+
+- example/system/jtag_debugging add support for windows shell
+
+## tools
+
+- add openocd script for windows shell
+
+## doc
+
+- add readme for windows shell environtment install and usage
+
 # Phytium Standalone SDK 2024-01-10 ChangeLog
 
 Change Log since 2024-01-08

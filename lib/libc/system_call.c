@@ -499,3 +499,8 @@ void __sync_synchronize(void)
 {
 
 }
+
+void _fini(void)
+{
+    
+}

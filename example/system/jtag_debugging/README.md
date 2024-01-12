@@ -38,6 +38,9 @@
 ```makefile
 OPENOCD_CMD := $(SDK_DIR)/tools/debugging/run_openocd_jlink.sh
 #OPENOCD_CMD := $(SDK_DIR)/tools/debugging/run_openocd_dap.sh
+
+OPENOCD_CMD := $(SDK_DIR)/tools/debugging/run_openocd_jlink.bat
+#OPENOCD_CMD := $(SDK_DIR)/tools/debugging/run_openocd_dap.bat
 ```
 
 ![](./fig/board.jpeg)
@@ -68,14 +71,6 @@ adaptor    | TDO  -- (6)        (5)GND         (6)TDO
 > `<font size="1">`依赖哪些驱动、库和第三方组件，如何完成配置（列出需要使能的关键配置项）`</font><br />`
 
 下载安装SDK开发环境（Windows Msys2 或 Ubuntu 环境）
-
-- Windows 下使用[env_msys64.exe](https://pan.baidu.com/s/1UIiYRHWjx15fHjj8nJX0Zw)
-
-> 提取码： PHYT
-
-- Ubuntu 和其他 Linux 使用[env_ubuntu_x64.tar.gz](https://pan.baidu.com/s/1UIiYRHWjx15fHjj8nJX0Zw)
-
-> 提取码： PHYT
 
 > 注意 WSL/WSL2 环境下使用 OpenOCD 调试需要额外配置 USB 设备驱动，具体可以[参考](https://blog.csdn.net/qq_41867145/article/details/126330935)，推荐在 Windows 环境下直接使用 env_msys64.exe 解压包
 

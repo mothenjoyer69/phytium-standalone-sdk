@@ -11,12 +11,19 @@ CONFIGS_OUTPUT_PATH ?= $(PROJECT_DIR)
 
 .PHONY: load_kconfig
 
+ifeq ($(OS),Windows_NT)
+RED=
+GREEN=
+NC=
+else
 # 红色字体
 RED=\033[0;31m
 # 绿色字体
 GREEN=\033[0;32m
 # 重置字体颜色
 NC=\033[0m
+endif
+
 
 
 #if sdkconfig not exits, prompt user to load default sdkconfig first
