@@ -104,8 +104,6 @@
 
 - `Stack Size(Byte)`在链接脚本中分配栈大小，默认0x400
 
-- `Fpu stack Size(Byte)` 在链接脚本中分配FPU(浮点运算单元)栈大小，默认0x1000
-
 以下配置仅在开启Aarch32时可配置
 
 ![aarch32_linker_options](image/how_to_use/aarch32_linker_options.png)

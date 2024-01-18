@@ -33,12 +33,7 @@
 #include "fkernel.h"
 #include "fcpu_info.h"
 #include "fparameters.h"
-
-#ifdef __aarch64__
-#include "faarch64.h"
-#else
-#include "faarch32.h"
-#endif
+#include "faarch.h"
 
 #include "sdkconfig.h"
 #ifndef SDK_CONFIG_H__

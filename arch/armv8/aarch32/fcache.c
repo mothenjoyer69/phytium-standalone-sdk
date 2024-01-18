@@ -25,7 +25,7 @@
 
 #include "ftypes.h"
 #include "fcache.h"
-#include "faarch32.h"
+#include "faarch.h"
 
 #define FREG_CONTROL_DCACHE_BIT (0x00000001U << 2U)
 #define FREG_CONTROL_ICACHE_BIT (0x00000001U << 12U)

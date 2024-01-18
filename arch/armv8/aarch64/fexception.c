@@ -29,7 +29,7 @@
 #include "fdebug.h"
 #include "fprintk.h"
 #include "fkernel.h"
-#include "faarch64.h"
+#include "faarch.h"
 #include "finterrupt.h"
 #include "sdkconfig.h"
 #include "fexception.h"
@@ -83,7 +83,7 @@ static void FExcShowRegister(FExcFrame *regs)
     f_printk("x16:0x%llx x17:0x%llx x18:0x%llx x19:0x%llx\r\n", regs->x16, regs->x17, regs->x18, regs->x19);
     f_printk("x29:0x%llx x30:0x%llx\r\n", regs->x29, regs->x30);
     f_printk("CPACR_EL1 0x%x\r\n", regs->cpacr);
-    f_printk("SPSR_EL1 0x%x\r\n", regs->pstate);
+    f_printk("SPSR_EL1 0x%x\r\n", regs->spsr);
     f_printk("ELR_EL1 0x%x\r\n", regs->elr);
     f_printk("SP 0x%x\r\n", regs->sp);
 }

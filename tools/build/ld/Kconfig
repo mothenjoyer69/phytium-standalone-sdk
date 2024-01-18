@@ -50,13 +50,6 @@ if DEFAULT_LINKER_SCRIPT
         help
             Assign Stack size in Linkscript  
 
-    config FPU_STACK_SIZE
-        hex "Fpu stack Size (Byte)"
-        default "0x1000"
-        depends on ARCH_ARMV8_AARCH64
-        help
-            Assign Fpu stack size in Linkscript
-
     config SVC_STACK_SIZE
         hex "Aarch32 supervisor stack size (Byte)"
         default "0x1000"

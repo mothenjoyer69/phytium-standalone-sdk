@@ -24,7 +24,7 @@
 
 #include "fcache.h"
 #include "ftypes.h"
-#include "faarch64.h"
+#include "faarch.h"
 #include "fparameters.h"
 
 

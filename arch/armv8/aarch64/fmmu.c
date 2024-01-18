@@ -24,7 +24,7 @@
  */
 
 
-#include "faarch64.h"
+#include "faarch.h"
 #include "fcache.h"
 #include <sys/errno.h>
 #include "ftypes.h"

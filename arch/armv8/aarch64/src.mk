@@ -5,7 +5,6 @@ ARCH_CSRCS := fcache.c \
 				fexception.c \
 				fgeneric_timer.c \
 				fmmu.c \
-				$(TOOL_PATH)/fvectors_g.c \
 				$(TOOL_PATH)/fgcc_debug.c \
 				fsmcc.c \
 				funwind.c

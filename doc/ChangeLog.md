@@ -1,3 +1,38 @@
+# Phytium Standalone SDK 2024-01-17 ChangeLog
+
+Change Log since 2024-01-16
+
+## arch
+
+- merged as faarch.h
+- delete an unused interface
+
+# Phytium Standalone SDK 2024-01-16 ChangeLog
+
+Change Log since 2024-01-15
+
+## arch
+
+- Simplifies floating-point operations in aarch64 fvectors.S
+- Remove FPU_STACK_SIZE config in aarch64 fboot.S
+- Remove fvectors_g.c
+
+## tools
+
+- Remove FPU_STACK_SIZE config
+
+# Phytium Standalone SDK 2024-01-12 ChangeLog
+
+Change Log since 2024-01-12
+
+## example
+
+- example/python,add folder named python，and add test example
+
+## third-party
+
+- add micropython lib
+
 # Phytium Standalone SDK 2024-01-12 ChangeLog
 
 Change Log since 2024-01-10

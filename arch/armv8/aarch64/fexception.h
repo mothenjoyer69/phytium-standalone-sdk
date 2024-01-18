@@ -30,7 +30,7 @@
 /***************************** Include Files *********************************/
 #include "ftypes.h"
 #include "fassert.h"
-#include "faarch64.h"
+#include "faarch.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -38,7 +38,7 @@ extern "C"
 #endif
 
 /************************** Constant Definitions *****************************/
-#define FEXC_FRAME_SIZE         208U
+#define FEXC_FRAME_SIZE         720U
 
 /****************************************************************************/
 /**
@@ -81,10 +81,11 @@ static inline void FInterruptNestedDisable(fsize_t *value)
 /**************************** Type Definitions *******************************/
 typedef struct
 {
+    u64 spsr;
     u64 sp;
-    u64 pstate;
     u64 cpacr;
     u64 elr;
+    u64 q[64];
     u64 x29;
     u64 x30;
     u64 x18;

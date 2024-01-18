@@ -28,6 +28,7 @@
 #include "ftypes.h"
 #include "ferror_code.h"
 #include "fio.h"
+#include "faarch.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -181,8 +182,6 @@ typedef enum
 
 
 #ifdef __aarch64__
-
-#include "faarch64.h"
 
 #define ICC_SRE_EL1 "S3_0_C12_C12_5"
 #define ICC_SRE_EL2 "S3_4_C12_C9_5"
@@ -488,8 +487,6 @@ static inline void FGicSetICC_ASGI1R(u32 int_num, u32 target_list, GICC_SGIR_IRM
 }
 
 #else /* aarch32 */
-
-#include "faarch32.h"
 
 /* GICv3 CPU Interface system register defines. The format is: coproc, opc1, CRn, CRm, opc2 */
 #define ICC_BPR0	15, 0, 12, 8, 3     /* Interrupt Controller Binary Point Register 0*/

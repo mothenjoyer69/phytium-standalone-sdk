@@ -31,7 +31,6 @@
 /* CONFIG_USE_CACHE is not set */
 #define CONFIG_BOOT_WITH_FLUSH_CACHE
 /* CONFIG_MMU_DEBUG_PRINTS is not set */
-#define CONFIG_FPEN
 /* end of Arm architecture configuration */
 /* end of Arch configuration */
 
@@ -227,7 +226,6 @@
 #define CONFIG_IMAGE_MAX_LENGTH 0x10000000
 #define CONFIG_HEAP_SIZE 1
 #define CONFIG_STACK_SIZE 0x400
-#define CONFIG_FPU_STACK_SIZE 0x1000
 /* end of Linker Options */
 /* end of Build setup */
 

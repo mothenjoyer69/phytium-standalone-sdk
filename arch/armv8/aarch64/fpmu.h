@@ -28,7 +28,7 @@
 #include "ftypes.h"
 #include "ferror_code.h"
 
-#include "faarch64.h"
+#include "faarch.h"
 #include "fdebug.h"
 
 

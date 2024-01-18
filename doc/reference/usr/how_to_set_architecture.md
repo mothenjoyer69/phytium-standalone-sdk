@@ -58,8 +58,6 @@
 
 - `MMU debug`是否启用MMU调试输出打印
 
-- `FPU trap enable`是否启用FPU访问陷阱
-
 
 
 

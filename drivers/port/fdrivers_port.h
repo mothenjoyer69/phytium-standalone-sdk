@@ -26,11 +26,7 @@
 #define FDRIVERS_PORT_H
 
 #include "ftypes.h"
-#ifdef __aarch64__
-#include "faarch64.h"
-#else
-#include "faarch32.h"
-#endif
+#include "faarch.h"
 
 #include "fkernel.h"
 #include "fdebug.h"

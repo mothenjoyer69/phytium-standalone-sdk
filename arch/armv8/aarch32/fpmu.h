@@ -27,7 +27,7 @@
 
 #include "ftypes.h"
 #include "ferror_code.h"
-#include "faarch32.h"
+#include "faarch.h"
 
 
 #ifdef __cplusplus

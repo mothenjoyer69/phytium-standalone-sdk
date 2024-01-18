@@ -30,7 +30,7 @@
 #include "fcache.h"
 #include "sdkconfig.h"
 #include "fl3cache.h"
-#include "faarch32.h"
+#include "faarch.h"
 
 #define DESC_SEC (0x2)          /* Section table select */
 

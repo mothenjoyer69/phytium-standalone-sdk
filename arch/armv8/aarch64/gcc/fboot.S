@@ -146,19 +146,11 @@ InitEl1:
     ldr x1,=vector_base
     msr VBAR_EL1,x1
 
-
-    /* Trap floating point access only in case of standalone BSP */
-#ifdef CONFIG_FPEN
-    mrs	x0, CPACR_EL1
-	bic	x0, x0, #(0x3 << 20)
-	msr	CPACR_EL1, x0
-#else
+    /* floating point access does not cause execution of any instructions to be trapped. */
     mrs	x0, CPACR_EL1
 	orr	x0, x0, #(0x3 << 20)
 	msr	CPACR_EL1, x0
-#endif
     isb
-
 
     /* Define stack pointer for current exception level */
     ldr x2,=el1_stack

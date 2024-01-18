@@ -32,13 +32,7 @@
 #include "eth_ieee_reg.h"
 #include "fcpu_info.h"
 #include "sys_arch.h"
-
-#ifdef __aarch64__
-#include "faarch64.h"
-#else
-#include "faarch32.h"
-#endif
-
+#include "faarch.h"
 #include "finterrupt.h"
 #include "fdebug.h"
 

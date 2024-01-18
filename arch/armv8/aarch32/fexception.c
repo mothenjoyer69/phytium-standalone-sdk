@@ -28,7 +28,7 @@
 #include "sdkconfig.h"
 #include "fexception.h"
 #include "fprintk.h"
-#include "faarch32.h"
+#include "faarch.h"
 #include "ftypes.h"
 #include "finterrupt.h"
 #include "funwind.h"
