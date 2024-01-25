@@ -190,6 +190,8 @@ Q(RuntimeError)
 
 Q(RuntimeError)
 
+Q(SD)
+
 Q(Signal)
 
 Q(Signal)
@@ -359,6 +361,10 @@ Q(__main__)
 Q(__main__)
 
 Q(__module__)
+
+Q(__name__)
+
+Q(__name__)
 
 Q(__name__)
 
@@ -684,6 +690,8 @@ Q(default)
 
 Q(degrees)
 
+Q(deinit)
+
 Q(delattr)
 
 Q(deleter)
@@ -834,6 +842,8 @@ Q(getcwd)
 
 Q(getcwd)
 
+Q(getrandbits)
+
 Q(getter)
 
 Q(getvalue)
@@ -890,6 +900,8 @@ Q(index)
 
 Q(index)
 
+Q(init)
+
 Q(input)
 
 Q(insert)
@@ -909,6 +921,8 @@ Q(invert)
 Q(io)
 
 Q(io)
+
+Q(ioctl)
 
 Q(ioctl)
 
@@ -949,6 +963,8 @@ Q(issuperset)
 Q(isupper)
 
 Q(items)
+
+Q(itemsize)
 
 Q(iter)
 
@@ -1170,11 +1186,17 @@ Q(r)
 
 Q(radians)
 
-Q(range)
+Q(random)
+
+Q(random)
 
 Q(range)
 
 Q(range)
+
+Q(range)
+
+Q(rb)
 
 Q(re)
 
@@ -1185,6 +1207,8 @@ Q(re)
 Q(read)
 
 Q(read)
+
+Q(readblocks)
 
 Q(readblocks)
 
@@ -1254,9 +1278,15 @@ Q(rsplit)
 
 Q(rstrip)
 
+Q(sd)
+
+Q(sd)
+
 Q(search)
 
 Q(search)
+
+Q(seed)
 
 Q(seek)
 
@@ -1449,6 +1479,8 @@ Q(version_info)
 Q(write)
 
 Q(write)
+
+Q(writeblocks)
 
 Q(writeblocks)
 

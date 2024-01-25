@@ -10,8 +10,11 @@ CSRCS_RELATIVE_FILES := fassert.c \
 				fprintf.c \
 				fprintk.c \
 				fsleep.c  \
-				fimage_info.c \
 				fbitmap.c
-#LIBS_NAME ?= libcommon
+
+ifneq ($(strip $(BUILD_IMAGE_CORE_NUM)),0x1000) # 0x1000 是未定义初始化值，
+CSRCS_RELATIVE_FILES += fimage_info.c
+MODULE_AMP_DEFINED_CFLAGS += -DCONFIG_IMAGE_CORE=$(BUILD_IMAGE_CORE_NUM) -DCONFIG_IMAGE_DELAY=$(BUILD_IMAGE_DELAY_NUM) -DCONFIG_IMAGE_INFO
+endif
 
 include $(SDK_DIR)/tools/build/compiler.mk

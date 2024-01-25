@@ -68,7 +68,6 @@ Linux x86_64安装包集成了，
 - 环境变量打印正确无误，表示**安装成功**
 ## 1.4 卸载开发环境
 
-- 在DEV目录运行`./uninstall.py`完成SDK卸载
 
 - 运行`rm /etc/profile.d/phytium_standalone_sdk.sh`，删除SDK配置文件
 

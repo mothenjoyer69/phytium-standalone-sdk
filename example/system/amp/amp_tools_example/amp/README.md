@@ -36,7 +36,7 @@
 
 - 本例程提供AMP相关的命令：
   
-  1. make amp_make AMP_CONFIG=configs[num] 将amp_config.conf文件中configs[num]引用的配置编译打包
+  1. make amp_make AMP_CONFIG=config[num] 将amp_config.json文件中config[num]引用的配置编译打包
 
 - 具体使用方法为：
 
@@ -49,10 +49,10 @@
 
 - 在host侧完成配置
 
-> 配置成E2000D，如E2000d 32位,根据amp_config.conf文件的配置，为configs4:
+> 配置成E2000D，如E2000d 32位,根据amp_config.conf文件的配置，为config2:
 
 ```
-$ make amp_make AMP_CONFIG=configs4
+$ make amp_make AMP_CONFIG=config2
 ```
 
 - host侧设置重启host侧tftp服务器

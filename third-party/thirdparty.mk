@@ -185,3 +185,18 @@ libfslsdmmc.json:
 	$(call invoke_make_in_directory,third-party/fsl_sdmmc,makefile,json,SDK_PYTHON_TOOLS_DIR="$(SDK_PYTHON_TOOLS_DIR)")
 BAREMETAL_IDE_JSON += $(BUILD_OUT_PATH)/libfslsdmmc.json
 endif
+
+ifdef CONFIG_USE_MICROPYTHON
+$(BUILD_OUT_PATH)/lib_mpy.a: lib_mpy.a
+lib_mpy.a:
+	$(call invoke_make_in_directory,third-party/micropython,makefile,all,)
+lib_mpy_debug:
+	$(call invoke_make_in_directory,third-party/micropython,makefile,debug,)
+lib_mpy_info:
+	$(call invoke_make_in_directory,third-party/micropython,makefile,compiler_info,)
+BAREMETAL_LIBS+= $(BUILD_OUT_PATH)/lib_mpy.a
+$(BUILD_OUT_PATH)/lib_mpy.json:lib_mpy.json
+lib_mpy.json:
+	$(call invoke_make_in_directory,third-party/micropython,makefile,json,SDK_PYTHON_TOOLS_DIR="$(SDK_PYTHON_TOOLS_DIR)")
+BAREMETAL_IDE_JSON += $(BUILD_OUT_PATH)/lib_mpy.json
+endif

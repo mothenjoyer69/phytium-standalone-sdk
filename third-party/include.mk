@@ -14,3 +14,4 @@ include $(SDK_DIR)/third-party/tlsf-3.1.0/include.mk
 include $(SDK_DIR)/third-party/lwip-2.1.2/include.mk
 include $(SDK_DIR)/third-party/crypto++/include.mk
 include $(SDK_DIR)/third-party/fsl_sdmmc/include.mk
+include $(SDK_DIR)/third-party/micropython/include.mk

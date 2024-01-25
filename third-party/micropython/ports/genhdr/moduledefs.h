@@ -40,6 +40,10 @@ extern const struct _mp_obj_module_t mp_module_os;
 #undef MODULE_DEF_OS
 #define MODULE_DEF_OS { MP_ROM_QSTR(MP_QSTR_os), MP_ROM_PTR(&mp_module_os) },
 
+extern const struct _mp_obj_module_t mp_module_random;
+#undef MODULE_DEF_RANDOM
+#define MODULE_DEF_RANDOM { MP_ROM_QSTR(MP_QSTR_random), MP_ROM_PTR(&mp_module_random) },
+
 extern const struct _mp_obj_module_t mp_module_re;
 #undef MODULE_DEF_RE
 #define MODULE_DEF_RE { MP_ROM_QSTR(MP_QSTR_re), MP_ROM_PTR(&mp_module_re) },
@@ -72,6 +76,10 @@ extern const struct _mp_obj_module_t mp_module_math;
 #undef MODULE_DEF_MATH
 #define MODULE_DEF_MATH { MP_ROM_QSTR(MP_QSTR_math), MP_ROM_PTR(&mp_module_math) },
 
+extern const struct _mp_obj_module_t mp_module_sd;
+#undef MODULE_DEF_SD
+#define MODULE_DEF_SD { MP_ROM_QSTR(MP_QSTR_sd), MP_ROM_PTR(&mp_module_sd) },
+
 extern const struct _mp_obj_module_t mp_module_sys;
 #undef MODULE_DEF_SYS
 #define MODULE_DEF_SYS { MP_ROM_QSTR(MP_QSTR_sys), MP_ROM_PTR(&mp_module_sys) },
@@ -81,6 +89,7 @@ extern const struct _mp_obj_module_t mp_module_sys;
     MODULE_DEF_BUILTINS \
     MODULE_DEF_GC \
     MODULE_DEF_MATH \
+    MODULE_DEF_SD \
     MODULE_DEF_SYS \
     MODULE_DEF__ASYNCIO \
     MODULE_DEF___MAIN__ \
@@ -97,6 +106,7 @@ extern const struct _mp_obj_module_t mp_module_sys;
     MODULE_DEF_JSON \
     MODULE_DEF_MACHINE \
     MODULE_DEF_OS \
+    MODULE_DEF_RANDOM \
     MODULE_DEF_RE \
     MODULE_DEF_SELECT \
     MODULE_DEF_STRUCT \

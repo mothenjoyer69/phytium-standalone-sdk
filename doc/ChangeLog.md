@@ -1,3 +1,25 @@
+# Phytium Standalone SDK 2024-01-22 ChangeLog
+
+Change Log since 2024-01-19
+
+## third-party
+
+- add the micropython.mk into the thirdparty.mk
+
+# Phytium Standalone SDK 2024-01-19 ChangeLog
+
+Change Log since 2024-01-17
+
+## example
+
+- Use the new way to build amp_tools_example
+- add *.json file to configure
+
+# build
+
+- update amp python tool
+- fix bug
+
 # Phytium Standalone SDK 2024-01-17 ChangeLog
 
 Change Log since 2024-01-16

@@ -101,9 +101,7 @@
 
 /* Image information configuration */
 
-#define CONFIG_IMAGE_INFO
-#define CONFIG_IMAGE_CORE 2
-#define CONFIG_IMAGE_DELAY 0
+/* CONFIG_IMAGE_INFO is not set */
 /* end of Image information configuration */
 
 /* Drivers configuration */

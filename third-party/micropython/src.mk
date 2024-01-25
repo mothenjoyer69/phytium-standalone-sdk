@@ -10,6 +10,7 @@ ifdef CONFIG_USE_MICROPYTHON
 	CSRCS_RELATIVE_FILES += $(wildcard ports/*.c) \
 				+= $(wildcard py/*.c) \
 				+= $(wildcard ports/genhdr/*.c) \
+				+= $(wildcard ports/user/*.c) \
 				+= $(wildcard extmod/*.c) \
 				+= $(wildcard lib/oofatfs/*.c) \
 				+= $(wildcard lib/libm/*.c) 

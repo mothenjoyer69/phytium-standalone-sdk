@@ -32,8 +32,6 @@
 
 #if MICROPY_PY_MACHINE
 
-#include "drivers/bus/spi.h"
-
 // Whether to enable the ADC.init() method.
 // Requires a port to implement mp_machine_adc_init_helper().
 #ifndef MICROPY_PY_MACHINE_ADC_INIT

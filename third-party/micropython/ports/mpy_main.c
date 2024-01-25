@@ -1,26 +1,27 @@
 /*
  * Copyright : (C) 2023 Phytium Information Technology, Inc.
  * All Rights Reserved.
- * 
+ *
  * This program is OPEN SOURCE software: you can redistribute it and/or modify it
  * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
  * either version 1.0 of the License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  * See the Phytium Public License for more details.
- * 
- * 
+ *
+ *
  * FilePath: mpy_main.c
  * Created Date: 2023-12-01 15:22:57
- * Last Modified: 2024-01-05 16:45:59
+ * Last Modified: 2024-01-23 09:18:25
  * Description:  This file is for the main function of micropython
- * 
+ *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  *  1.0  Wangzq     2023/12/07   Modify the format and establish the version
  */
+
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -34,25 +35,13 @@
 #include "shared/runtime/pyexec.h"
 #include "mpy_uart.h"
 
-#if MICROPY_ENABLE_COMPILER
-void do_str(const char *src, mp_parse_input_kind_t input_kind)
-{
-    nlr_buf_t nlr;
-    if (nlr_push(&nlr) == 0)
-    {
-        mp_lexer_t *lex = mp_lexer_new_from_str_len(MP_QSTR__lt_stdin_gt_, src, strlen(src), 0);
-        qstr source_name = lex->source_name;
-        mp_parse_tree_t parse_tree = mp_parse(lex, input_kind);
-        mp_obj_t module_fun = mp_compile(&parse_tree, source_name, true);
-        mp_call_function_0(module_fun);
-        nlr_pop();
-    }
-    else
-    {
-        // uncaught exception
-        mp_obj_print_exception(&mp_plat_print, (mp_obj_t)nlr.ret_val);
-    }
-}
+#if MICROPY_VFS
+#include "extmod/vfs_fat.h"
+#include "lib/oofatfs/ff.h"
+#include "extmod/vfs.h"
+#include "mpy_sd.h"
+static mp_init__filesystem(void);
+static const char fresh_boot_py[] = "# hello.py -- run hello.py\r\n";
 #endif
 
 static char *stack_top;
@@ -66,6 +55,11 @@ void main_py(void)
     gc_init(heap, heap + sizeof(heap));
     mp_init();
     MpySerialConfig();
+#if MICROPY_VFS
+    {
+        mp_init__filesystem();
+    }
+#endif
     pyexec_friendly_repl();
     gc_sweep_all();
     mp_deinit();
@@ -85,16 +79,6 @@ void gc_collect(void)
 }
 #endif
 
-mp_lexer_t *mp_lexer_new_from_file(qstr filename)
-{
-    mp_raise_OSError(MP_ENOENT);
-}
-
-// mp_import_stat_t mp_import_stat(const char *path)
-// {
-//     return MP_IMPORT_STAT_NO_EXIST;
-// }
-
 void nlr_jump_fail(void *val)
 {
     while (1)
@@ -103,4 +87,84 @@ void nlr_jump_fail(void *val)
     }
 }
 
+void NORETURN __fatal_error(const char *msg)
+{
+    while (1)
+    {
+        ;
+    }
+}
 
+#ifndef NDEBUG
+void MP_WEAK __assert_func(const char *file, int line, const char *func, const char *expr)
+{
+    printf("Assertion '%s' failed, at file %s:%d\n", expr, file, line);
+    __fatal_error("Assertion failed");
+}
+#endif
+
+#if MICROPY_VFS
+static mp_init__filesystem(void)
+{
+    fs_user_mount_t *vfs_fat = m_new_obj_maybe(fs_user_mount_t);
+    mp_vfs_mount_t *vfs = m_new_obj_maybe(mp_vfs_mount_t);
+    if (vfs == NULL || vfs_fat == NULL)
+    {
+        mp_printf(&mp_plat_print, "MPY: can't create vfs filesystem\n");
+    }
+    vfs_fat->blockdev.flags = MP_BLOCKDEV_FLAG_FREE_OBJ;
+    pyb_sd_init_vfs(vfs_fat);
+    FRESULT res = f_mount(&vfs_fat->fatfs);
+    if (res != FR_OK)
+    {
+        uint8_t working_buf[FF_MAX_SS];
+        res = f_mkfs(&vfs_fat->fatfs, FM_ANY, 0, working_buf, sizeof(working_buf));
+        if (res != FR_OK)
+        {
+            mp_printf(&mp_plat_print, "MPY: can't create sd filesystem\n");
+            return -MP_ENODEV;
+        }
+    }
+    vfs->str = "/sd";
+    vfs->len = 3;//the length of str
+    vfs->obj = MP_OBJ_FROM_PTR(vfs_fat);
+    vfs->next = NULL;
+    MP_STATE_VM(vfs_mount_table) = vfs;
+    MP_STATE_PORT(vfs_cur) = vfs;
+
+    // create /sd/sys, /sd/lib and /sd/cert if they don't exist
+    if (FR_OK != f_chdir(&vfs_fat->fatfs, "/sys"))
+    {
+        f_mkdir(&vfs_fat->fatfs, "/sys");
+    }
+    if (FR_OK != f_chdir(&vfs_fat->fatfs, "/lib"))
+    {
+        f_mkdir(&vfs_fat->fatfs, "/lib");
+    }
+    if (FR_OK != f_chdir(&vfs_fat->fatfs, "/cert"))
+    {
+        f_mkdir(&vfs_fat->fatfs, "/cert");
+    }
+    f_chdir(&vfs_fat->fatfs, "/");
+
+    FILINFO fno;
+    // make sure we have a /sd/hello.py.  Create it if needed.
+    res = f_stat(&vfs_fat->fatfs, "/hello.py", &fno);
+    if (res == FR_OK)
+    {
+        mp_printf(&mp_plat_print, "MPY:  find hello.py\n");
+    }
+    else
+    {
+        // doesn't exist, create sd file
+        FIL fp;
+        f_open(&vfs_fat->fatfs, &fp, "/hello.py", FA_WRITE | FA_CREATE_ALWAYS);
+        UINT n;
+        f_write(&fp, fresh_boot_py, sizeof(fresh_boot_py) - 1 /* don't count null terminator */, &n);
+        // TODO check we could write n bytes
+        f_close(&fp);
+        mp_printf(&mp_plat_print, "MPY: creat hello.py\n");
+    }
+
+}
+#endif

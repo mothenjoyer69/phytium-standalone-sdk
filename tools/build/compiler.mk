@@ -65,6 +65,15 @@ ifeq ($(CONFIG_ENABLE_CXX),y)
 CXXTARGET = ${2}/$(notdir $(shell dirname $(1)))/$(notdir $(patsubst %.cpp,%.o,$(abspath ${1})))
 endif
 
+# BUILD_AMP_CORE define by amp_parse_config.py tools
+ifdef BUILD_AMP_CORE
+BUILD_IMAGE_CORE_NUM ?= 0x1000
+export BUILD_IMAGE_CORE_NUM
+BUILD_IMAGE_DELAY_NUM ?= 0x0
+export BUILD_IMAGE_DELAY_NUM
+CFLAGS += $(MODULE_AMP_DEFINED_CFLAGS)
+endif
+
 define COMPILE_C
 $(call CTARGET, ${1}, $(BUILD_PATH)) : ${1}
 ifndef IDE_EXPORT
