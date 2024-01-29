@@ -31,6 +31,7 @@
 #include "ferror_code.h"
 #include "fxmac_hw.h"
 #include "fxmac_bdring.h"
+#include "fxmac_phy.h"
 #include "fparameters.h"
 
 #ifdef __cplusplus
@@ -257,7 +258,6 @@ typedef struct
     u32 dma_brust_length; /*  burst length */
     u32 network_default_config;
     u32 queue_irq_num[FXMAC_QUEUE_MAX_NUM]; /* mac0 8个 ，其他的 4个 */
-    u32 caps; /*  */
 } FXmacConfig;
 
 typedef struct

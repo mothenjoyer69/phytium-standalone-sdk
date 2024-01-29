@@ -45,9 +45,6 @@ extern "C"
 
 #define FGMAX_MAX_HARDWARE_ADDRESS_LENGTH 6
 
-#define GMAC_PHY_RESET_ENABLE 1
-#define GMAC_PHY_RESET_DISABLE 0
-
 /** @defgroup ENET_Buffers_setting
   * @{
   */
@@ -95,7 +92,6 @@ typedef struct
     u8 tx_desc[GMAC_TX_DESCNUM * sizeof(FGmacDmaDesc)] __aligned(FGMAC_DMA_MIN_ALIGN);
     u8 rx_desc[GMAC_RX_DESCNUM * sizeof(FGmacDmaDesc)] __aligned(FGMAC_DMA_MIN_ALIGN);
 
-    u8 is_ready;   /* Ft_LwipPort_Gmac Object first need Init use Ft_LwipPort_GmacObjec_Init */
     volatile u8 ri_is_call; /* Indicates that frame reception is complete, and the receive interrupt function is called */
     struct LwipPort *stack_pointer; /* Docking data stack data structure */
     u32 feature;

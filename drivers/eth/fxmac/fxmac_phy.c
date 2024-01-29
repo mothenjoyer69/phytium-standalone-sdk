@@ -126,7 +126,6 @@ static FError FXmacGetIeeePhySpeed(FXmac *instance_p, u32 phy_addr)
     u16 partner_capabilities;
     u32 negotitation_timeout_cnt = 0;
     FError ret;
-    volatile s32 wait;
 
     FXMAC_INFO("Start phy auto negotiation.");
 
@@ -148,18 +147,9 @@ static FError FXmacGetIeeePhySpeed(FXmac *instance_p, u32 phy_addr)
 
     FXMAC_INFO("Waiting for phy to complete auto negotiation.");
 
-    ret = FXmacPhyRead(instance_p, phy_addr, PHY_STATUS_REG_OFFSET, &status);
-    if (ret != FT_SUCCESS)
+    do
     {
-        FXMAC_ERROR("%s:%d,read PHY_CONTROL_REG_OFFSET is error", __func__, __LINE__);
-        return ret;
-    }
-
-
-    while (!(status & PHY_STATUS_AUTONEGOTIATE_COMPLETE))
-    {
-        for (wait = 0; wait < 1000000; wait++)
-            ;
+        FDriverMdelay(50);
         ret = FXmacPhyRead(instance_p, phy_addr, PHY_STATUS_REG_OFFSET, &status);
         if (ret != FT_SUCCESS)
         {
@@ -168,12 +158,13 @@ static FError FXmacGetIeeePhySpeed(FXmac *instance_p, u32 phy_addr)
         }
 
 
-        if (negotitation_timeout_cnt++ >= 0xfff)
+        if (negotitation_timeout_cnt++ >= 0xff)
         {
             FXMAC_ERROR("Auto negotiation is error.");
             return FXMAC_PHY_AUTO_AUTONEGOTIATION_FAILED;
         }
-    }
+    } while (!(status & PHY_STATUS_AUTONEGOTIATE_COMPLETE));
+    
     FXMAC_INFO("Auto negotiation complete.");
 
     ret = FXmacPhyRead(instance_p, phy_addr, PHY_SPECIFIC_STATUS_REG, &temp);
@@ -227,7 +218,6 @@ static FError FXmacConfigureIeeePhySpeed(FXmac *instance_p, u32 phy_addr, u32 sp
 {
     u16 control;
     u16 autonereg;
-    volatile s32 wait;
     FError ret;
     u16 specific_reg = 0;
 
@@ -339,7 +329,7 @@ static FError FXmacConfigureIeeePhySpeed(FXmac *instance_p, u32 phy_addr, u32 sp
  * @param {u32} phy_addr is the address of the PHY to be read (supports multiple PHYs)
  * @param {u32} duplex_mode is The duplex mode can be selected via either the Auto-Negotiation process or manual duplex selection.
  * @param {u32} autonegotiation_en is an auto-negotiated flag . 1 is enable auto ,0 is manual
- * @param {u32} reset_flag is a flag which indicates whether to reset xmac.
+ * @param {u32} reset_flag is a flag which indicates whether to reset xmac phy.
  * @return {FError}
  */
 FError FXmacPhyInit(FXmac *instance_p, u32 speed, u32 duplex_mode, u32 autonegotiation_en,u32 reset_flag)

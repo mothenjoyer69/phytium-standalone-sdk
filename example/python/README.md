@@ -73,7 +73,7 @@
 
 ### 1.3 MicroPython例程结构介绍
 
-- 本例程在E2000环境下，实现在终端中进入MicroPython repl控制台的功能，并通过文件系统访问E2000 SD卡，可利用import或open等接口访问各类格式文件。
+- 本例程在在Phytium 系列 CPU，即E2000 D/Q和FT2000/4 与 D2000环境下，实现在终端中进入MicroPython repl控制台的功能，并通过文件系统访问板载SD卡，可利用import或open等接口访问各类格式文件。
 - 在repl交互环境中，可进行基本MicroPython语法操作及调用MicroPython内置组件，实现MicroPython编程。
 - Micropython裸机环境运行初始图：
 ![Micropython_repl](figs/micropython_repl.png)
@@ -99,6 +99,9 @@ https://docs.micropython.org/en/latest/
 本例程需要以下硬件，
 
 - E2000 D/Q Demo
+- FT2000/4板或D2000板
+
+注：micropython文件系统依赖于裸机SD卡驱动，如遇到无法正常驱动问题，请查看example\peripherals\sd\README.md相关说明。
 
 ### 2.1 硬件配置方法
 

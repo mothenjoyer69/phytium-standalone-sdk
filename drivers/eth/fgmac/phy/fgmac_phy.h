@@ -41,6 +41,9 @@ extern "C"
 /***************************** Include Files *********************************/
 
 /************************** Constant Definitions *****************************/
+#define GMAC_PHY_RESET_ENABLE       1
+#define GMAC_PHY_RESET_DISABLE      0
+
 #define FGMAC_PHY_MAX_NUM                         32U
 
 /* Generic MII registers. */

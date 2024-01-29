@@ -51,7 +51,7 @@ enum
     FSD_EXAMPLE_READ_WRITE_FAILED,
 };
 
-#define SD_MAX_RW_BLK    4U
+#define SD_MAX_RW_BLK    1024U
 #define SD_BLOCK_SIZE    512U
 
 #define SD_START_BLOCK   0 

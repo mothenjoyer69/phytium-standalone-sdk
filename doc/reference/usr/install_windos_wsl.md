@@ -70,7 +70,6 @@ Linux x86_64安装包集成了：
     python3 setup_dev.py
     ```
 
-    >指令执行完毕后，请关注回执信息中[5]，按要求输入`source /etc/profile.d/phytium_dev.sh`指令获取环境变量或者重启系统
 
 - (3). 安装完成后重启系统，或者关闭当前终端，新开一个终端继续后面的操作
 
@@ -85,6 +84,8 @@ Linux x86_64安装包集成了：
     ```
     cd ./phytium-standalone-sdk
     ./install.py
+    
+    >指令执行完毕后,按要求输入`source /etc/profile.d/phytium_dev.sh`指令获取环境变量或者重启系统
     ```
 
     ![安装完成](../../fig/install_for_x86.png)

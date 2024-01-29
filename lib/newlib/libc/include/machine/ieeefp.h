@@ -1,6 +1,8 @@
 #ifndef __IEEE_BIG_ENDIAN
 #ifndef __IEEE_LITTLE_ENDIAN
 
+#include <newlib.h>
+
 /* This file can define macros to choose variations of the IEEE float
    format:
 

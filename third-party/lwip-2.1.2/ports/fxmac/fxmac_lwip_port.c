@@ -49,7 +49,7 @@ static void FXmacInitOnError(FXmacLwipPort *instance_p);
 static void FXmacSetupIsr(FXmacLwipPort *instance_p);
 
 static FXmacLwipPort fxmac_lwip_port_instance[FXMAC_NUM] =
-    {
+{
         [FXMAC0_ID] = {0},
         [FXMAC1_ID] = {0},
 #if defined(FXMAC2_ID)

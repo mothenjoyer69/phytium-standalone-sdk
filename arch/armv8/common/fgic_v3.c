@@ -196,7 +196,7 @@ void FGicDistrubutiorInit(FGic *instance_p)
  * @param {FGic} *instance_p is a pointer to the FGic instance.
  * @return {FError} FGIC_SUCCESS is success ,FGIC_ERR_IN_TIMEOUT is timeout
  */
-FError FGicRedistrubutiorInit(FGic *instance_p)
+FError __attribute__((optimize("O0"))) FGicRedistrubutiorInit(FGic *instance_p)
 {
     FASSERT(instance_p);
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);

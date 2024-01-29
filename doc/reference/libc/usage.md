@@ -41,5 +41,15 @@
 ## 3. 配置方法
 
 - 目前在lib\newlib目录下已经生成了aarch32和aarch64版本的libc.a和libm.a，在编译工程时会自动引用对应的库文件。
-- 如果有自行编译的需要，在某个example project下，比如example/template下，使用`make menuconfig`配置好aarch32/aarch64模式，如果是aarch32，还需要配置-mfloat-abi是使用softfp还是hard，然后执行 `make newlibc.a` 和`make newlibm.a`完成编译，生成的库文件会自动拷贝至lib\newlib目录，具体的命令执行见[c库的编译命令](../../../lib/newlib/makelib.mk)，库文件生成后，再进行工程的正常编译即可自动引用。
+- 如果有自行编译的需要，请按以下步骤进行编译：
+1. 进入example/system/newlib_test例程目录
+
+2. 使用`make menuconfig`配置aarch32/aarch64模式，注意是aarch32，还需要配置-mfloat-abi是使用softfp还是hard
+![](./figs/aarch_select.png)
+![](./figs/mfloat_abi.png)
+
+3. lib库选择`Using newlib library`
+![](./figs/lib_select.png)
+
+4. 执行 `make newlibc.a` 和`make newlibm.a`完成编译，生成的库文件会自动拷贝至lib\newlib的相应目录，具体的命令执行见[c库的编译命令](../../../lib/newlib/makelib.mk)，库文件生成后，再进行应用工程的正常编译即可。
 

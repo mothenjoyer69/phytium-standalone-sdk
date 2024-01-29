@@ -205,5 +205,8 @@
 /* #undef _ICONV_FROM_ENCODING_WIN_1257 */
 /* #undef _ICONV_FROM_ENCODING_WIN_1258 */
 
+#define __OBSOLETE_MATH 1
+
+
 #endif /* !__NEWLIB_H__ */
 

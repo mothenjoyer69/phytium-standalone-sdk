@@ -81,10 +81,14 @@ dkms.conf
 tags
 
 #tar
-
 *.tar
 *.tar.gz
 
-
 #ide files
-*.json
+#*.json
+
+#ecilpse
+*.cproject
+*.project
+language.settings.xml
+/example_ide

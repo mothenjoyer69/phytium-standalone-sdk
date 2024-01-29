@@ -67,7 +67,9 @@ static sdmmc_sd_t s_inst;
 #define FSD_INFO(format, ...)    FT_DEBUG_PRINT_I(FSD_EXAMPLE_TAG, format, ##__VA_ARGS__)
 #define FSD_DEBUG(format, ...)   FT_DEBUG_PRINT_D(FSD_EXAMPLE_TAG, format, ##__VA_ARGS__)
 /************************** Function Prototypes ******************************/
-
+#ifdef CONFIG_TARGET_PHYTIUMPI
+#error "Do not use this example in PhytiumPI, firmware in SD card might be damaged !!!"
+#endif
 /************************** Function *****************************************/
 /* function of TF card read and write example */
 int FSdifTfCardReadWriteExample(boolean is_uhs_card, uint32_t card_clock)

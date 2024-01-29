@@ -1,3 +1,51 @@
+# Phytium Standalone SDK 2024-01-29 ChangeLog
+
+Change Log since 2024-01-29
+
+## arch
+
+- update FGicRedistrubutiorInit function to accommodate jailhouse
+
+# Phytium Standalone SDK 2024-01-26 ChangeLog
+
+Change Log since 2024-01-16
+
+## lib
+
+- update newlib mathematical function implementation and library files
+
+## example
+
+- add newlib test example
+
+# Phytium Standalone SDK 2024-01-26 ChangeLog
+
+Change Log since 2024-01-26
+
+## example
+
+- spi example debug
+- delete the SD phytium-pi config
+- add the d2000/ft2004 config of micropython
+
+## third-party
+
+- change the micropython ports of sd.c, and adapt to the d2000
+
+# Phytium Standalone SDK 2024-01-25 ChangeLog
+
+Change Log since 2024-01-19
+
+## drivers
+
+- add detailed description for reset_flag in gmac and xmac.
+- delete unused member variable in struct.
+- modify code for xmac to wait for auto-negotiation.
+
+## third-party
+
+- delete macro controlling phy reset(eg:XMAC_PHY_RESET_ENABLE) and move it to drivers module.
+
 # Phytium Standalone SDK 2024-01-22 ChangeLog
 
 Change Log since 2024-01-19

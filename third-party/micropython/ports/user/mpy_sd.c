@@ -11,14 +11,14 @@
  * See the Phytium Public License for more details.
  *
  *
- * FilePath: pybsd.c
+ * FilePath: mpy_sd.c
  * Created Date: 2023-12-01 15:22:57
- * Last Modified: 2024-01-18 19:50:11
+ * Last Modified: 2024-01-25 20:05:44
  * Description:  This file is for the sd function of micropython
  *
- * Modify History:
- *  Ver   Who        Date         Changes
- * ----- ------     --------    --------------------------------------
+ * Modify History:
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
  *  1.0  Wangzq     2023/12/07   Modify the format and establish the version
  */
 #include <stdint.h>
@@ -33,11 +33,13 @@
 #include "lib/oofatfs/ff.h"
 #include "lib/oofatfs/diskio.h"
 #include "extmod/vfs_fat.h"
-#include "mpy_sd.h"
 
-#include "fsdif_timing.h"
-#include "fsl_sdmmc.h"
+#include "mpy_sd.h"
 #include "fparameters.h"
+#include "fsl_sdmmc.h"
+#if defined(SOC_TARGET_E2000) 
+    #include "fsdif_timing.h"
+#endif
 
 static sdmmchost_config_t s_inst_config;
 static sdmmc_sd_t s_inst;
@@ -51,6 +53,7 @@ static sdmmc_sd_t s_inst;
 #define SD_SECTOR_SIZE          512
 #define SD_MAX_RW_BLK    1024U
 #define  FSDIF1_ID      1
+#define  FSDIF0_ID      0
 /******************************************************************************
  DECLARE PRIVATE DATA
  ******************************************************************************/
@@ -70,16 +73,24 @@ STATIC status_t pyb_ft_sd_hw_init(pybsd_obj_t *self)
 {
     int ret = 0;
     status_t err = 0;
-    FSdifTimingInit();
     SDMMC_OSAInit();
     memset(&s_inst_config, 0, sizeof(s_inst_config));
     memset(&s_inst, 0, sizeof(s_inst));
+#if defined(SOC_TARGET_E2000) 
+    FSdifTimingInit();
     s_inst_config.hostId = FSDIF1_ID;
-    s_inst_config.hostType = kSDMMCHOST_TYPE_FSDIF;
+        s_inst_config.hostType = kSDMMCHOST_TYPE_FSDIF;
+    s_inst_config.timeTuner = FSdifGetTimingSetting;
+#elif defined(SOC_TARGET_FT2004) || defined(SOC_TARGET_D2000)
+    s_inst_config.hostId = FSDMMC0_ID;
+s_inst_config.hostType = kSDMMCHOST_TYPE_FSDMMC;
+    s_inst_config.timeTuner = NULL;
+#endif
+    
     s_inst_config.cardType = kSDMMCHOST_CARD_TYPE_MICRO_SD;
     s_inst_config.enableDMA = TRUE;
     s_inst_config.enableIrq = TRUE;
-    s_inst_config.timeTuner = FSdifGetTimingSetting;
+
     s_inst_config.endianMode = kSDMMCHOST_EndianModeLittle;
     s_inst_config.maxTransSize = SD_MAX_RW_BLK * SD_SECTOR_SIZE;
     s_inst_config.defBlockSize = SD_SECTOR_SIZE;

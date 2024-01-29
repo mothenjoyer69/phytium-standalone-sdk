@@ -444,7 +444,7 @@ static FError FGmacGetPhySpecialStatus(FGmac *instance_p, u32 phy_address)
  * @name: FGmacPhyCfgInitialize
  * @msg: fgmac phy configuration
  * @param {FGmac} *instance_p, instance of FGmac controller
- * @param {u32} reset_flag, a flag which indicates whether to perform gmac reset
+ * @param {u32} reset_flag, a flag which indicates whether to perform gmac phy reset
  * @return err code information, FGMAC_SUCCESS indicates success，others indicates failed
  */
 FError FGmacPhyCfgInitialize(FGmac *instance_p,u32 reset_flag)

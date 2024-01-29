@@ -30,6 +30,8 @@ extern "C"
 {
 #endif
 
+#define XMAC_PHY_RESET_ENABLE  1
+#define XMAC_PHY_RESET_DISABLE 0
 
 #ifdef __cplusplus
 }

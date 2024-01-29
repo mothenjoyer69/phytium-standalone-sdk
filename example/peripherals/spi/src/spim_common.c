@@ -195,9 +195,7 @@ int FSpimOpsDeInit(void)
     /*spim deinit*/
     FSpimDeInitialize(spim_p);
     /*deinit iopad*/
-#if defined(CONFIG_TARGET_E2000)
     FIOMuxDeInit();
-#endif
 #if defined(FSPIM_VERSION_1)
 if (FT_COMPONENT_IS_READY == cs_pin.is_ready)
 {
@@ -210,9 +208,9 @@ if (FT_COMPONENT_IS_READY == cs_pin.is_ready)
 
 int FSpimOpsInit(u32 spi_id, boolean test_mode, boolean en_dma, boolean bit_16)
 {
+    FError ret = FSPIM_SUCCESS;
     /*deinit the spi first*/
     FSpimOpsDeInit();
-
     if (TRUE == is_ready)
     {
         return FSPIM_OPS_ALREADY_INIT;
@@ -222,12 +220,8 @@ int FSpimOpsInit(u32 spi_id, boolean test_mode, boolean en_dma, boolean bit_16)
     {
         return FSPIM_OPS_INVALID_PARA;
     }
-
-    FError ret = FSPIM_SUCCESS;
+    FSpimSetupCs();
     FSpim *spim_p = &spim;
-#if defined(CONFIG_TARGET_E2000)
-    FIOPadSetSpimMux(FSPI2_ID);
-#endif
     spim_config = *FSpimLookupConfig(spi_id);
     spim_config.slave_dev_id = FSPIM_SLAVE_DEV_0;
     spim_config.cpha = FSPIM_CPHA_2_EDGE;
@@ -241,8 +235,6 @@ int FSpimOpsInit(u32 spi_id, boolean test_mode, boolean en_dma, boolean bit_16)
     {
         return FSPIM_OPS_INIT_FAILED;
     }
-
-    FSpimSetupCs();
 
     FSPIM_INFO("Initialization of spi-%d was successful !!!", spi_id);
     is_ready = TRUE;
