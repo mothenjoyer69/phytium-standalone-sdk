@@ -1,3 +1,24 @@
+# Phytium Standalone SDK 2024-01-30 ChangeLog
+
+Change Log since 2024-01-25
+
+## drivers
+
+- delete macro:FXMAC_TXQSEGALLOC_QLOWER_CLEAN_MASK.
+- remove the code that writes a 0 to FXMAC_TXQSEGALLOC_QLOWER_OFFSET register when we are executing FXmacClearOptions.
+
+# Phytium Standalone SDK 2024-01-30 ChangeLog
+
+Change Log since 2024-01-30
+
+## arch
+
+- Move the GetAffinity function to faarch.h and remove fcpu_asm.S
+
+## common
+
+- Change the obtaining mode of the gic redistrubutior base address
+
 # Phytium Standalone SDK 2024-01-29 ChangeLog
 
 Change Log since 2024-01-29

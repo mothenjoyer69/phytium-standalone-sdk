@@ -169,7 +169,7 @@ extern "C"
 #define GICV3_DISTRIBUTOR_BASE_ADDR (GICV3_BASE_ADDR + 0)
 #define GICV3_RD_BASE_ADDR (GICV3_BASE_ADDR + 0x100000U)
 #define GICV3_RD_OFFSET (2U << 16)
-#define FT_GICV3_VECTORTABLE_NUM GIC_INT_MAX_NUM
+#define GICV3_RD_SIZE   (16U << 16)
 
 /*
  * The maximum priority value that can be used in the GIC.

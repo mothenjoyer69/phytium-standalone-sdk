@@ -306,13 +306,15 @@ typedef struct
 /* fxmac_sinit.c */
 const FXmacConfig *FXmacLookupConfig(u32 instance_id);
 
-/* fgmac.c */
+/* fxmac.c */
 FError FXmacCfgInitialize(FXmac *instance_p, const FXmacConfig *config_p);
 
 void FXmacInitInterface(FXmac *instance_p);
 
 void FXmacGetMacAddress(FXmac *instance_p, u8 *address_ptr, u8 index);
 FError FXmacSetMacAddress(FXmac *instance_p, u8 *address_ptr, u8 index);
+
+FError FXmacSegmentSetToQueue0(FXmac *instance_p, u32 value);
 
 FError FXmacSetOptions(FXmac *instance_p, u32 options, u32 queue_num);
 FError FXmacClearOptions(FXmac *instance_p, u32 options, u32 queue_num);

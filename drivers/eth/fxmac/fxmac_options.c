@@ -155,6 +155,43 @@ FError FXmacSetTypeIdCheck(FXmac *instance_p, u32 id_check, u8 index)
     return status;
 }
 
+/**
+ * This function allows the user to distribute the Transmit SRAM used by the DMA across 
+ * the priority queues, for queues 0 to 7.The SRAM itself is split into a number of evenly 
+ * sized segments,the total number of segments was set to '16'.
+ * Those segments can then be freely distributed across the active queues, in powers of 2.
+ * a value of 0 would mean 1 segment has been allocated to the queue. 
+ * A value of 1 would mean 2 segments, a value of 2 means 4 segments and so on.
+ * The device must be stopped before calling this function.
+ *
+ * @param instance_p is a pointer to the instance to be worked on.
+ * @param value is a index is the index of how many segments are assigned to queue 0.
+ *
+ * @return
+ * - FT_SUCCESS if the MAC address was set successfully
+ * - FXMAC_ERR_MAC_IS_PROCESSING if the device has not yet been stopped
+ *
+ */
+FError FXmacSegmentSetToQueue0(FXmac *instance_p, u32 value)
+{
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
+    FASSERT(value>=0 && value<=4);
+    FXmacConfig * config_p = &instance_p->config;
+    FError status;
+    /* Be sure device has been stopped */
+    if (instance_p->is_started == (u32)FT_COMPONENT_IS_STARTED)
+    {
+        status = (FError)(FXMAC_ERR_MAC_IS_PROCESSING);
+    }
+    else
+    {
+        FXMAC_WRITEREG32(config_p->base_address,FXMAC_TXQSEGALLOC_QLOWER_OFFSET, value);
+        status = (FError)(FT_SUCCESS);
+    }
+
+    return status;   
+}
 
 /**
  * Set options for the driver/device. The driver should be stopped with
@@ -273,7 +310,7 @@ FError FXmacSetOptions(FXmac *instance_p, u32 options, u32 queue_num)
             FXMAC_WRITEREG32(config_p->base_address,
                              FXMAC_JUMBOMAXLEN_OFFSET, FXMAC_MAX_FRAME_SIZE_JUMBO);
             FXMAC_WRITEREG32(config_p->base_address,
-                            FXMAC_TXQSEGALLOC_QLOWER_OFFSET,FXMAC_TXQSEGALLOC_QLOWER_MASK);
+                            FXMAC_TXQSEGALLOC_QLOWER_OFFSET,FXMAC_TXQSEGALLOC_QLOWER_JUMBO_MASK);
             if (queue_num == 0)
             {
                 u32 rx_buf_size = 0;
@@ -483,8 +520,6 @@ FError FXmacClearOptions(FXmac *instance_p, u32 options, u32 queue_num)
             reg = FXMAC_READREG32(instance_p->config.base_address,
                                   FXMAC_DMACR_OFFSET);
             reg &= ~FXMAC_DMACR_RXBUF_MASK;
-            FXMAC_WRITEREG32(config_p->base_address,
-                            FXMAC_TXQSEGALLOC_QLOWER_OFFSET,FXMAC_TXQSEGALLOC_QLOWER_CLEAN_MASK);
 
             if (queue_num == 0)
             {

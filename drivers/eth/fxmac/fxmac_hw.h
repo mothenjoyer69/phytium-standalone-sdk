@@ -483,8 +483,7 @@ matched */
 /** @name transmit SRAM segment allocation by queue 0 to 7  register bit definitions
  * @{
  */                                
-#define FXMAC_TXQSEGALLOC_QLOWER_MASK BIT(2)  /* 16 segments are distributed to queue 0*/
-#define FXMAC_TXQSEGALLOC_QLOWER_CLEAN_MASK 0x0U
+#define FXMAC_TXQSEGALLOC_QLOWER_JUMBO_MASK BIT(2)  /* 16 segments are distributed to queue 0*/
 /**
  * @name Interrupt Q1 status register bit definitions
  * @{

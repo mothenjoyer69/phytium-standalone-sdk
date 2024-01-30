@@ -266,6 +266,12 @@ extern "C"
         : "memory")
 
 
+static inline fsize_t GetAffinity(void)
+{
+   u64 mpidr = AARCH64_READ_SYSREG(MPIDR_EL1);
+   return mpidr;
+}
+
 #ifdef __cplusplus
 }
 #endif
