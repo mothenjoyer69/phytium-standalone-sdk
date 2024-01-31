@@ -131,6 +131,7 @@ typedef struct
 /* Initialization */
 FGicConfig *FGicLookupConfig(u32 instance_id);
 FError FGicCfgInitialize(FGic *instance_p, const FGicConfig *input_config_p, uintptr redis_base);
+uintptr FGicRedistrubutiorIterate(void);
 void FGicDistrubutiorInit(FGic *instance_p);
 FError FGicRedistrubutiorInit(FGic *instance_p);
 void FGicCpuInterfaceInit(void);
@@ -1200,6 +1201,7 @@ static inline u32 FGicGetSpiSecurity(uintptr dist_base, u32 spi_id)
 #define FGIC_GICR_TYPER_BYTE_WIDTH 4
 #define FGIC_GICR_TYPER_L_READ(redis_base) FGIC_READREG32(redis_base , FGIC_GICR_TYPER_OFFSET)
 #define FGIC_GICR_TYPER_H_READ(redis_base) FGIC_READREG32(redis_base , FGIC_GICR_TYPER_OFFSET + FGIC_GICR_TYPER_BYTE_WIDTH)
+#define FGIC_GICR_TYPER_READ(redis_base)   FGIC_READREG64(redis_base , FGIC_GICR_TYPER_OFFSET)
 
 /* FGIC_GICR_WAKER_OFFSET ---  Permits software to control the behavior of the WakeRequest power management signal corresponding to the Redistributor */
 #define FGIC_GICR_WAKER_PROCESSOR_SLEEP_MASK BIT(1)

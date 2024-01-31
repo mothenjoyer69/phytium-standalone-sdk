@@ -194,6 +194,11 @@ static _ALWAYS_INLINE void AARCH32_WRITE_SYSREG_64(const int coproc, const int o
     DSB();          \
     ISB();
 
+static inline fsize_t GetAffinity(void)
+{
+   u32 mpidr = AARCH32_READ_SYSREG_32(MPIDR);
+   return mpidr;
+}
 
 #ifdef __cplusplus
 }

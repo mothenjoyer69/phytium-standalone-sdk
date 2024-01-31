@@ -212,6 +212,7 @@
 /* CONFIG_FSL_SDMMC_ENABLE_SD_SPI is not set */
 /* end of Protocol configuration */
 /* end of FSL Sdmmc configuration */
+/* CONFIG_USE_MICROPYTHON is not set */
 /* end of Third-party configuration */
 
 /* Build setup */

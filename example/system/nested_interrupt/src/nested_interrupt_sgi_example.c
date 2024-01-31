@@ -169,7 +169,7 @@ int FNestedIntrSgiExample(void)
     for (int i = 0; i < 10; i++)
     {
         FNestedInterruptTrigger(i);
-        fsleep_seconds(1);
+        fsleep_millisec(200);
     }
 
     printf("%s@%d: Nested interrupt sgi test done.\r\n", __func__, __LINE__);

@@ -272,11 +272,36 @@ void FGicCpuInterfaceInit(void)
 }
 
 /**
+ * @name: uintptr FGicRedistrubutiorIterate(void)
+ * @msg:  Get gic redistrubutior base address of current core
+ * @param {void}  
+ * @return {uintptr} redistributor address
+ */
+uintptr FGicRedistrubutiorIterate(void)
+{
+    uintptr redis_base = 0;
+    fsize_t mpidr_aff = (GetAffinity() & 0xfff);
+    u32 gicr_typer_aff = 0;
+
+    for(redis_base = GICV3_RD_BASE_ADDR; redis_base < GICV3_RD_BASE_ADDR + GICV3_RD_SIZE; redis_base += GICV3_RD_OFFSET)
+    {
+        gicr_typer_aff = FGIC_GICR_TYPER_H_READ(redis_base);
+        if (mpidr_aff == gicr_typer_aff)
+        {
+            return redis_base;
+        }
+    }
+
+    FASSERT_MSG(0, "mpidr_aff and gicr_typer_aff is not match");
+    return 0;
+}
+
+/**
  * @name: FError FGicCfgInitialize(FGic *instance_p, const FGicConfig *input_config_p , uintptr redis_base)
  * @msg:  Initialize the GIC driver instance based on the incoming configuration
  * @param {FGic} *instance_p is a pointer to the FGic instance.
  * @param {FGicConfig} *input_config_p Configuration items that need to be applied in the instance
- * @param {uintptr} redis_base is the redistributor adress of current core
+ * @param {uintptr} redis_base is the redistributor address of current core
  * @return {*}
  */
 FError FGicCfgInitialize(FGic *instance_p, const FGicConfig *input_config_p, uintptr redis_base)
@@ -284,8 +309,8 @@ FError FGicCfgInitialize(FGic *instance_p, const FGicConfig *input_config_p, uin
     u32 max_ints_mun;
     uintptr dis_base;
 
-    FASSERT(instance_p && input_config_p);
-
+    FASSERT(instance_p && input_config_p && redis_base);
+    
     instance_p->config = *input_config_p;
     instance_p->redis_base = redis_base ;
     instance_p->is_ready = FT_COMPONENT_IS_READY;

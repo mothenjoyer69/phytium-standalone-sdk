@@ -195,8 +195,8 @@
 
 /* Lib */
 
-/* CONFIG_USE_COMPILE_CHAIN is not set */
-#define CONFIG_USE_NEWLIB
+#define CONFIG_USE_COMPILE_CHAIN
+/* CONFIG_USE_NEWLIB is not set */
 /* CONFIG_USE_USER_DEFINED is not set */
 /* end of Lib */
 /* CONFIG_ENABLE_CXX is not set */
