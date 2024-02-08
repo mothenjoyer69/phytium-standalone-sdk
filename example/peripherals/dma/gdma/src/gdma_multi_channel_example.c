@@ -13,7 +13,7 @@
  *
  * FilePath: gdma_multi_channel_example.c
  * Date: 2023-03-27 14:54:41
- * Last Modified: 2023-11-01 13:45:47
+ * Last Modified: 2024-02-04 09:59:37
  * Description:  This file is for gdma multi-channel example function implmentation.
  *
  * Modify History:
@@ -57,12 +57,10 @@
 /* user-define */
 #define FGDMA_CONTROLLER_ID    FGDMA0_ID
 #define FGDMA_WAIT_MODE        FGDMA_WAIT_INTR
-
 #define FGDMA_CHAN_ID_0        0
 #define FGDMA_CHAN_SRC_ADDR_0  0Xa0100000 /* should be aligned with both read and write burst size, defalut: 16-byte */
 #define FGDMA_CHAN_DST_ADDR_0  0Xa0200000 /* should be aligned with both read and write burst size */
 #define FGDMA_CHAN_TRANS_LEN_0 1024       /* should be aligned with both read and write burst size */
-
 #define FGDMA_CHAN_ID_1        1
 #define FGDMA_CHAN_SRC_ADDR_1  0Xa0300000
 #define FGDMA_CHAN_DST_ADDR_1  0Xa0400000
@@ -70,7 +68,7 @@
 /**************************** Type Definitions *******************************/
 
 /************************** Variable Definitions *****************************/
-/* variables used in example */
+/* system-define */
 static FGdma gdma_instance;
 static FGdmaConfig gdma_config;
 static FGdmaChanConfig chan_config[FGDMA_NUM_OF_CHAN];
@@ -319,13 +317,14 @@ exit:
     /* print message on example run result */
     if (ret == FGDMA_SUCCESS)
     {
-        printf("%s@%d: GDMA muti-channel example success!!!\r\n", __func__, __LINE__);
-        printf("[system_example_pass]\r\n");
+        printf("%s@%d: GDMA muti-channel example success.\r\n", __func__, __LINE__);
+        printf("[system_example_success]\r\n");
+        return 0;
     }
     else
     {
-        printf("%s@%d: GDMA muti-channel example failed!!!, ret = %d\r\n", __func__, __LINE__, ret);
+        printf("%s@%d: GDMA muti-channel example failed., ret = %d\r\n", __func__, __LINE__, ret);
+        printf("[system_example_failure]\r\n");
+        return 1;
     }
-
-    return 0;
 }

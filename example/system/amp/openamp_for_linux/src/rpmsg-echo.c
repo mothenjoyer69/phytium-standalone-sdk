@@ -67,10 +67,6 @@ static int rpmsg_endpoint_cb(struct rpmsg_endpoint *ept, void *data, size_t len,
         return RPMSG_SUCCESS;
     }
 
-#ifdef CONFIG_MEM_NORMAL
-    FCacheDCacheInvalidateRange((intptr)data, len);
-#endif
-
     /* Send data back to master */
     if (rpmsg_send(ept, data, len) < 0)
     {

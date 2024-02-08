@@ -514,6 +514,9 @@ static void rpmsg_virtio_rx_callback(struct virtqueue *vq)
 				 */
 				ept->dest_addr = rp_hdr->src;
 			}
+#ifdef VIRTIO_CACHED_BUFFERS
+			metal_cache_flush(RPMSG_LOCATE_DATA(rp_hdr),rp_hdr->len);
+#endif
 			status = ept->cb(ept, RPMSG_LOCATE_DATA(rp_hdr),
 					 rp_hdr->len, rp_hdr->src, ept->priv);
 

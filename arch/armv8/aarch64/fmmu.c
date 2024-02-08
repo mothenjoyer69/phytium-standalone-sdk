@@ -562,7 +562,7 @@ static u64 GetRegionDesc(u32 attrs)
 
             if (mem_type == MT_NORMAL)
             {
-                desc |= PTE_BLOCK_DESC_OUTER_SHARE;
+                desc |= PTE_BLOCK_DESC_INNER_SHARE;
             }
             else
             {

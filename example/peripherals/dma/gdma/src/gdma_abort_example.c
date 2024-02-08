@@ -13,7 +13,7 @@
  *
  * FilePath: gdma_abort_example.c
  * Date: 2023-03-27 14:54:41
- * Last Modified: 2023-11-02 09:50:37
+ * Last Modified: 2024-02-04 10:00:02
  * Description:  This file is for gdma abort example function implmentation.
  *
  * Modify History:
@@ -64,7 +64,7 @@
 /**************************** Type Definitions *******************************/
 
 /************************** Variable Definitions *****************************/
-/* variables used in example */
+/* system-define */
 static FGdma gdma_instance;
 static FGdmaConfig gdma_config;
 static FGdmaChanConfig chan_config;
@@ -315,13 +315,14 @@ exit:
     /* print message on example run result */
     if (ret == FGDMA_SUCCESS)
     {
-        printf("%s@%d: GDMA abort example success!!!\r\n", __func__, __LINE__);
-        printf("[system_example_pass]\r\n");
+        printf("%s@%d: GDMA abort example success.\r\n", __func__, __LINE__);
+        printf("[system_example_success]\r\n");
+        return 0;
     }
     else
     {
-        printf("%s@%d: GDMA abort example failed!!!, ret = %d\r\n", __func__, __LINE__, ret);
+        printf("%s@%d: GDMA abort example failed., ret = %d\r\n", __func__, __LINE__, ret);
+        printf("[system_example_failure]\r\n");
+        return 1;
     }
-
-    return 0;
 }

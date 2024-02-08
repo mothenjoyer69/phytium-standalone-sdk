@@ -1,3 +1,38 @@
+# Phytium Standalone SDK 2024-02-07 ChangeLog
+
+Change Log since 2024-02-06
+
+## example
+
+- modify openamp example role name，add configuration introduction
+- remove cache flush in app
+
+## third-party
+
+- add cache flush in rpmsg rx callback
+
+# Phytium Standalone SDK 2024-02-06 ChangeLog
+
+Change Log since 2024-02-05
+
+## arch
+
+- PTE_BLOCK_DESC_OUTER_SHARE -> PTE_BLOCK_DESC_INNER_SHARE  in armv8/aarch64/fmmu.c
+
+## drivers
+
+- rx_used_bit intr is clear when set which can avoid endless error intr.
+- set bit 24 in dma config register which can enable auto discard rx frames during lack of rx buffers.
+
+# Phytium Standalone SDK 2024-02-05 ChangeLog
+
+Change Log since 2024-01-30
+
+## example
+
+- update GDMA examples with new system example coding specification.
+- solve "spim intr" command multiple error in SPI examples.
+
 # Phytium Standalone SDK 2024-01-30 ChangeLog
 
 Change Log since 2024-01-25

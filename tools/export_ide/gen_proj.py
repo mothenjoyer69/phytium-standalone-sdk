@@ -68,11 +68,13 @@ def main():
     # 拷贝模板工程，并修改工程名
     copy_template_proj(template_path, proj_path)
     # 拷贝链接脚本模板
-    ldfile = sdkpath + "/tools/build/ld/aarch64_ram.ld"
+    ldfile32 = sdkpath + "/tools/build/ld/aarch32_ram.ld"
+    ldfile64 = sdkpath + "/tools/build/ld/aarch64_ram.ld"
     ldfile1 = sdkpath + "/tools/build/ld/image_in.ld"
     ldpath = proj_path + "/linkscripts"
 
-    copy_if_exists(ldfile, ldpath + "/aarch64_ram.ld")
+    copy_if_exists(ldfile32, ldpath + "/aarch32_ram.ld")
+    copy_if_exists(ldfile64, ldpath + "/aarch64_ram.ld")
     copy_if_exists(ldfile1, ldpath + "/image_in.ld")
 
     # 源文件夹路径

@@ -13,7 +13,7 @@
  *
  * FilePath: gdma_direct_transfer_example.c
  * Date: 2023-03-27 14:54:41
- * Last Modified: 2023-11-01 13:45:47
+ * Last Modified: 2024-02-04 09:59:27
  * Description:  This file is for gdma direct mode transfer example function implmentation.
  *
  * Modify History:
@@ -65,7 +65,7 @@
 /**************************** Type Definitions *******************************/
 
 /************************** Variable Definitions *****************************/
-/* variables used in example */
+/* system-define */
 static FGdma gdma_instance;
 static FGdmaConfig gdma_config;
 static FGdmaChanConfig chan_config;
@@ -240,9 +240,9 @@ int FGdmaDirectTransferExample(void)
     printf("<GDMA transfer in direct mode>\r\n");
     printf("before transfer ...\r\n");
     printf("src buf...\r\n");
-    FtDumpHexByte((const u8 *)(chan_config.src_addr + chan_config.trans_length - 128), MIN(128, chan_config.trans_length)); 
+    FtDumpHexByte((const u8 *)(chan_config.src_addr + chan_config.trans_length - 64), MIN(64, chan_config.trans_length)); 
     printf("dst buf...\r\n");
-    FtDumpHexByte((const u8 *)(chan_config.dst_addr + chan_config.trans_length - 128), MIN(128, chan_config.trans_length));
+    FtDumpHexByte((const u8 *)(chan_config.dst_addr + chan_config.trans_length - 64), MIN(64, chan_config.trans_length));
 
     /* start GDMA chan transfer */
     FGdmaChanStartTrans(&gdma_instance, FGDMA_CHAN_ID);
@@ -265,9 +265,9 @@ int FGdmaDirectTransferExample(void)
     DSB(); /* memory barrier operation */
     printf("after transfer ...\r\n");
     printf("src buf...\r\n");
-    FtDumpHexByte((const u8 *)(chan_config.src_addr + chan_config.trans_length - 128), MIN(128, chan_config.trans_length));
+    FtDumpHexByte((const u8 *)(chan_config.src_addr + chan_config.trans_length - 64), MIN(64, chan_config.trans_length));
     printf("dst buf...\r\n");
-    FtDumpHexByte((const u8 *)(chan_config.dst_addr + chan_config.trans_length - 128), MIN(128, chan_config.trans_length));
+    FtDumpHexByte((const u8 *)(chan_config.dst_addr + chan_config.trans_length - 64), MIN(64, chan_config.trans_length));
 
     /* check if the transfer result is right */
     if ((0 == memcmp((void *)chan_config.src_addr, (void *)ref_buf, chan_config.trans_length)) &&
@@ -289,13 +289,14 @@ exit:
     /* print message on example run result */
     if (ret == FGDMA_SUCCESS)
     {
-        printf("%s@%d: GDMA direct transfer example success!!!\r\n", __func__, __LINE__);
-        printf("[system_example_pass]\r\n");
+        printf("%s@%d: GDMA direct transfer example success.\r\n", __func__, __LINE__);
+        printf("[system_example_success]\r\n");
+        return 0;
     }
     else
     {
-        printf("%s@%d: GDMA direct transfer example failed!!!, ret = %d\r\n", __func__, __LINE__, ret);
+        printf("%s@%d: GDMA direct transfer example failed., ret = %d\r\n", __func__, __LINE__, ret);
+        printf("[system_example_failure]\r\n");
+        return 1;
     }
-
-    return 0;
 }

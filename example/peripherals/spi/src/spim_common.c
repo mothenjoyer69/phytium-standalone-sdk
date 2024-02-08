@@ -168,6 +168,7 @@ static FError FSpimSetupInterrupt(FSpim *instance_p)
   
     InterruptSetTargetCpus(config_p->irq_num, cpu_id);
 
+    rx_done = FALSE;
     FSpimRegisterIntrruptHandler(instance_p, FSPIM_INTR_EVT_RX_DONE, FSpimSendRxDoneEvent, &rx_done);
     FSpimRegisterIntrruptHandler(instance_p, FSPIM_INTR_EVT_TX_OVERFLOW, FSpimTxFifoOverflowCallback, NULL);
     FSpimRegisterIntrruptHandler(instance_p, FSPIM_INTR_EVT_RX_UNDERFLOW, FSpimRxFifoUnderflowCallback, NULL);

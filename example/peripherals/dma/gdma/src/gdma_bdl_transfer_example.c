@@ -13,7 +13,7 @@
  *
  * FilePath: gdma_direct_transfer_example.c
  * Date: 2023-03-27 14:54:41
- * Last Modified: 2023-11-01 18:04:41
+ * Last Modified: 2024-02-04 10:00:07
  * Description:  This file is for gdma BDL mode transfer example function implmentation.
  *
  * Modify History:
@@ -64,7 +64,7 @@
 /**************************** Type Definitions *******************************/
 
 /************************** Variable Definitions *****************************/
-/* variables used in example */
+/* system-define */
 static FGdma gdma_instance;
 static FGdmaConfig gdma_config;
 static FGdmaChanConfig chan_config;
@@ -73,7 +73,8 @@ static FGdmaBdlDescConfig bdl_desc_config[FGDMA_MAX_DESC_NUM];
 static u8 ref_buf[1024 * 1024]; /* to completely insure if transfer result is correct or not */
 static volatile u32 trans_end_flag = 0U;
 
-/* creat discrete desc config data */
+/* user-define */
+/* desc config data */
 static uintptr desc_src_addr[FGDMA_MAX_DESC_NUM] = {0Xa0100000, 0Xa0300000, 0Xa0500000, 0Xa0700000};
 static uintptr desc_dst_addr[FGDMA_MAX_DESC_NUM] = {0Xb0100000, 0Xb0300000, 0Xb0500000, 0Xb0700000};
 static fsize_t desc_trans_length[FGDMA_MAX_DESC_NUM] = {1024 * 1024, 512 * 1024, 256 * 1024, 128 * 1024};
@@ -287,9 +288,9 @@ int FGdmaBDLTransferExample(void)
     printf("<GDMA transfer in BDL mode>\r\n");
     printf("before transfer ...\r\n");
     printf("src buf...\r\n");
-    FtDumpHexByte((const u8 *)(desc_src_addr[3] + desc_trans_length[3] - 128), MIN(128, desc_trans_length[3]));
+    FtDumpHexByte((const u8 *)(desc_src_addr[3] + desc_trans_length[3] - 64), MIN(64, desc_trans_length[3]));
     printf("dst buf...\r\n");
-    FtDumpHexByte((const u8 *)(desc_dst_addr[3] + desc_trans_length[3] - 128), MIN(128, desc_trans_length[3]));
+    FtDumpHexByte((const u8 *)(desc_dst_addr[3] + desc_trans_length[3] - 64), MIN(64, desc_trans_length[3]));
 
     /* start GDMA chan transfer */
     FGdmaChanStartTrans(&gdma_instance, FGDMA_CHAN_ID);
@@ -304,7 +305,7 @@ int FGdmaBDLTransferExample(void)
     if (ret != FGDMA_SUCCESS)
     {
         FGDMA_ERROR("chan-%d wait transfer end TIMEOUT.", FGDMA_CHAN_ID);
-        //goto exit;
+        goto exit;
     }
 
     /* disable channel after transfer end */
@@ -314,9 +315,9 @@ int FGdmaBDLTransferExample(void)
     /* show last 128-byte transfer result, take desciptor-3 for example */
     printf("after transfer ...\r\n");
     printf("src buf...\r\n");
-    FtDumpHexByte((const u8 *)(desc_src_addr[3] + desc_trans_length[3] - 128), MIN(128, desc_trans_length[3])); 
+    FtDumpHexByte((const u8 *)(desc_src_addr[3] + desc_trans_length[3] - 64), MIN(64, desc_trans_length[3])); 
     printf("dst buf...\r\n");
-    FtDumpHexByte((const u8 *)(desc_dst_addr[3] + desc_trans_length[3] - 128), MIN(128, desc_trans_length[3]));
+    FtDumpHexByte((const u8 *)(desc_dst_addr[3] + desc_trans_length[3] - 64), MIN(64, desc_trans_length[3]));
 
     /* check if the transfer results are right */
     for (fsize_t loop = 0; loop < FGDMA_MAX_DESC_NUM; loop++)
@@ -330,7 +331,7 @@ int FGdmaBDLTransferExample(void)
         {
             FGDMA_ERROR("Descriptor-%d transfer result WRONG.", loop);
             ret = FGDMA_ERR_COMMON;
-            //goto exit;
+            goto exit;
         }
     }
 
@@ -341,13 +342,14 @@ exit:
     /* print message on example run result */
     if (ret == FGDMA_SUCCESS)
     {
-        printf("%s@%d: GDMA bdl transfer example success!!!\r\n", __func__, __LINE__);
-        printf("[system_example_pass]\r\n");
+        printf("%s@%d: GDMA bdl transfer example success.\r\n", __func__, __LINE__);
+        printf("[system_example_success]\r\n");
+        return 0;
     }
     else
     {
-        printf("%s@%d: GDMA bdl transfer example failed!!!, ret = %d\r\n", __func__, __LINE__, ret);
+        printf("%s@%d: GDMA bdl transfer example failed., ret = %d\r\n", __func__, __LINE__, ret);
+        printf("[system_example_failure]\r\n");
+        return 1;
     }
-
-    return 0;
 }

@@ -13,7 +13,7 @@
  *
  * FilePath: gdma_direct_transfer_example.c
  * Date: 2023-03-27 14:54:41
- * Last Modified: 2023-11-01 15:40:58
+ * Last Modified: 2024-02-04 10:00:22
  * Description:  This file is for gdma performance test example function implmentation.
  *
  * Modify History:
@@ -71,7 +71,7 @@
 /**************************** Type Definitions *******************************/
 
 /************************** Variable Definitions *****************************/
-/* variables used in example */
+/* system-define */
 static FGdma gdma_instance;
 static FGdmaConfig gdma_config;
 static FGdmaChanConfig chan_config;
@@ -241,11 +241,11 @@ int FGdmaPerformanceExample(void)
     printf("transfer %.2fKB data FROM source address: 0x%x TO destination address: 0x%x\r\n", (float)chan_config.trans_length / 1024, 
                                                                                                chan_config.src_addr, 
                                                                                                chan_config.dst_addr);
-    printf("rd burst type: %s AND wr burst type: %s\r\n", ((chan_config.rd_type == FGDMA_BURST_TYPE_INCR) ? "INCR" : "FIXED"),
+    printf("rd burst type: %s and wr burst type: %s\r\n", ((chan_config.rd_type == FGDMA_BURST_TYPE_INCR) ? "INCR" : "FIXED"),
                                                           ((chan_config.wr_type == FGDMA_BURST_TYPE_INCR) ? "INCR" : "FIXED"));
-    printf("rd burst size: %d AND wr burst size: %d\r\n", FGDMA_GET_BURST_BYTE(chan_config.rd_size), 
+    printf("rd burst size: %d and wr burst size: %d\r\n", FGDMA_GET_BURST_BYTE(chan_config.rd_size), 
                                                           FGDMA_GET_BURST_BYTE(chan_config.wr_size));
-    printf("rd burst legth: %d AND wr burst length: %d\r\n", chan_config.rd_length + 1, chan_config.wr_length + 1);
+    printf("rd burst legth: %d and wr burst length: %d\r\n", chan_config.rd_length + 1, chan_config.wr_length + 1);
 
     memset((void *)FGDMA_CHAN_SRC_ADDR, 0xaa, chan_config.trans_length); /* transfer data set */
     memset((void *)FGDMA_CHAN_DST_ADDR, 0xff, chan_config.trans_length);
@@ -320,7 +320,7 @@ int FGdmaPerformanceExample(void)
     /* data handle */
     trans_time = (float)time_cost / GenericTimerFrequecy();
     trans_speed = (float)chan_config.trans_length * FGDMA_TRANS_TIMES / 1024 / 1024 / trans_time;
-    printf("transfer cost time: %.5fs AND transfer speed: %.2fMB/s\r\n", trans_time, trans_speed);
+    printf("transfer cost time: %.5fs and transfer speed: %.2fMB/s\r\n", trans_time, trans_speed);
 
 exit:
     FGdmaGlobalStop(&gdma_instance);
@@ -329,13 +329,14 @@ exit:
     /* print message on example run result */
     if (ret == FGDMA_SUCCESS)
     {
-        printf("%s@%d: GDMA performance example success!!!\r\n", __func__, __LINE__);
-        printf("[system_example_pass]\r\n");
+        printf("%s@%d: GDMA performance example success.\r\n", __func__, __LINE__);
+        printf("[system_example_success]\r\n");
+        return 0;
     }
     else
     {
-        printf("%s@%d: GDMA performance example failed!!!, ret = %d\r\n", __func__, __LINE__, ret);
+        printf("%s@%d: GDMA performance example failed., ret = %d\r\n", __func__, __LINE__, ret);
+        printf("[system_example_failure]\r\n");
+        return 1;
     }
-
-    return 0;
 }

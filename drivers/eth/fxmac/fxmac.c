@@ -540,6 +540,11 @@ static void FXmacDmaReset(FXmac *instance_p)
 
         dmacfg &= ~FXMAC_DMACR_ADDR_WIDTH_64;
         dmacfg |= FXMAC_DMACR_RXSIZE_MASK | FXMAC_DMACR_TXSIZE_MASK;
+        /*  
+            set this bit can enable auto discard rx frame when lack of receive source,
+            which avoid endless rx buffer not available error intrrupts.
+        */
+        dmacfg |= FXMAC_DMACR_ORCE_DISCARD_ON_ERR_MASK; /* force_discard_on_rx_err */
 #if defined(__aarch64__) || defined(__arch64__)
         dmacfg |= FXMAC_DMACR_ADDR_WIDTH_64;
 #endif
@@ -558,6 +563,11 @@ static void FXmacDmaReset(FXmac *instance_p)
 
         dmacfg &= ~FXMAC_DMACR_ADDR_WIDTH_64;
         dmacfg |= FXMAC_DMACR_RXSIZE_MASK | FXMAC_DMACR_TXSIZE_MASK;
+        /*  
+            set this bit can enable auto discard rx frame when lack of receive source,
+            which avoid endless rx buffer not available error intrrupts.
+        */
+        dmacfg |= FXMAC_DMACR_ORCE_DISCARD_ON_ERR_MASK; /* force_discard_on_rx_err */
 #if defined(__aarch64__) || defined(__arch64__)
         dmacfg |= FXMAC_DMACR_ADDR_WIDTH_64;
 #endif
