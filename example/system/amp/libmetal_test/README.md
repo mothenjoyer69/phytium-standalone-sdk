@@ -125,14 +125,17 @@ make menuconfig_rpu
 
 #### 操作步骤
 
-1. 在Ubuntu环境下搭建好tftp 环境
+1. 按照SDK根目录操作指引搭建好 tftp 环境，简单测试可直接跳到第5点完成配置
 2. 分别在./apu_running ./rpu_running 目录下修改好需要放置的路径,默认放置本子目录
-3. 在./ 目录下 执行make clean
+3. 在./ 目录下 执行 `make clean`
 4. 根据需要编译的cpu 位数、芯片型号，在主目录./或者./apu_running ./rpu_running 目录下执行
    make load_kconfig LOAD_CONFIG_NAME=`<kconfig configuration files>`加载已经备份好configs目录的配置项
-5. 执行make all 对所有工程进行编译
-6. 执行make boot 将目标elf 放置到设置路径下/mnt/d/tftboot/boot.elf（boot.elf为打包后的三个镜像集合）
-7. 以下是调试命令窗口中载入代码的命令
+5. 当第4步配置出现问题，造成编译报错（不同目录soc、地址、架构 不匹配时），建议采用makefile中的一键配置命令 以 phytiumpi_aarch64 为例` make load_phytiumpi_aarch64 `
+   其他芯片架构具体可以查阅makefile文件，或者 `make load_` 后使用tab键索引命令条目
+   配置完成后再进入子目录对条目如外设、第三方库的配置
+6. 执行 `make all` 对所有工程进行编译
+7. 执行 `make image` 将目标elf 放置到设置路径下/mnt/d/tftboot/boot.elf（boot.elf为打包后的三个镜像集合）
+8. 以下是调试命令窗口中载入代码的命令
 
 ```
     setenv ipaddr 192.168.4.20              

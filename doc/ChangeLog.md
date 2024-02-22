@@ -1,3 +1,19 @@
+# Phytium Standalone SDK 2024-02-22 ChangeLog
+
+Change Log since 2024-02-08
+
+## example
+
+- fix timer bug and modify the libmetal document
+
+# Phytium Standalone SDK 2024-02-08 ChangeLog
+
+Change Log since 2024-02-07
+
+## example
+
+- add ddma spim_lookback example
+
 # Phytium Standalone SDK 2024-02-07 ChangeLog
 
 Change Log since 2024-02-06

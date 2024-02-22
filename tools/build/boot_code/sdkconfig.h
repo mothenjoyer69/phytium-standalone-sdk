@@ -32,7 +32,6 @@
 #define CONFIG_USE_MMU
 #define CONFIG_BOOT_WITH_FLUSH_CACHE
 /* CONFIG_MMU_DEBUG_PRINTS is not set */
-#define CONFIG_FPEN
 /* end of Arm architecture configuration */
 /* end of Arch configuration */
 
@@ -156,7 +155,6 @@
 /* CONFIG_USE_AMP is not set */
 /* CONFIG_USE_YMODEM is not set */
 /* CONFIG_USE_SFUD is not set */
-#define CONFIG_USE_BACKTRACE
 /* CONFIG_USE_FATFS_0_1_4 is not set */
 #define CONFIG_USE_TLSF
 /* CONFIG_USE_SPIFFS is not set */
@@ -164,6 +162,7 @@
 /* CONFIG_USE_LVGL is not set */
 /* CONFIG_USE_FREEMODBUS is not set */
 /* CONFIG_USE_FSL_SDMMC is not set */
+/* CONFIG_USE_MICROPYTHON is not set */
 /* end of Third-party configuration */
 
 /* Build setup */
@@ -176,7 +175,6 @@
 /* CONFIG_DEBUG_NOOPT is not set */
 #define CONFIG_DEBUG_CUSTOMOPT
 /* CONFIG_DEBUG_FULLOPT is not set */
-/* CONFIG_DEBUG_ENABLE_ALL_WARNING is not set */
 #define CONFIG_DEBUG_OPTLEVEL "-O3"
 #define CONFIG_DEBUG_OPT_UNUSED_SECTIONS
 #define CONFIG_DEBUG_LINK_MAP
@@ -187,6 +185,7 @@
 
 /* Debug options */
 
+/* CONFIG_DEBUG_ENABLE_ALL_WARNING is not set */
 /* CONFIG_WALL_WARNING_ERROR is not set */
 /* CONFIG_STRICT_PROTOTYPES is not set */
 #define CONFIG_DEBUG_SYMBOLS
@@ -213,7 +212,6 @@
 #define CONFIG_IMAGE_MAX_LENGTH 0x1000000
 #define CONFIG_HEAP_SIZE 1
 #define CONFIG_STACK_SIZE 0x400
-#define CONFIG_FPU_STACK_SIZE 0x1000
 /* end of Linker Options */
 /* end of Build setup */
 

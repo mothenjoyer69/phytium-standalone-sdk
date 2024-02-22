@@ -13,13 +13,14 @@
  *
  * FilePath: timer_common.c
  * Date: 2022-02-10 14:53:42
- * LastEditTime: 2022-02-17 17:46:03
+ * LastEditTime: 2024-02-19 14:51:22
  * Description:  This file is for timer example common functions
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  * 1.0   zhangyan   2023/3/31   first release
+ * 1.1   liusm      2024/2/19   fix bug of bit64
  */
 
 /***************************** Include Files *********************************/
@@ -201,16 +202,15 @@ FError FTimerFunctionInit(u8 id, boolean timer_mode, u64 times)
     if (CntTick > 0xffffffff)
     {
         timercfg.bits32 = FALSE;
-        timercfg.startcnt = MAX_64_VAL - CntTick;
+        timercfg.startcnt = 0;
+        timercfg.cmptick64 = CntTick;
     }
     else
     {
         timercfg.bits32 = TRUE;
         timercfg.startcnt = MAX_32_VAL - CntTick;
+        timercfg.cmptick32 = MAX_32_VAL;/* Set CmpTick max value ,that we can easy to trigger RolloverIntr. */
     }
-    /* Set CmpTick max value ,that we can easy to trigger RolloverIntr. */
-    timercfg.cmptick32 = MAX_32_VAL;
-    timercfg.cmptick64 = MAX_64_VAL;
 
     return FTimerCfgInit(&timercfg);
 }
@@ -234,7 +234,7 @@ FError FTimerStartTest(u64 times, boolean forceLoad)
         if (CntTick > 0xffffffff)
         {
             timer.config.timer_bits = FTIMER_64_BITS;
-            timercfg.startcnt = MAX_64_VAL - CntTick;
+            timercfg.startcnt = 0;
         }
         else
         {
@@ -265,7 +265,7 @@ FError FTimerStartTest(u64 times, boolean forceLoad)
         for (size_t i = 0; i < 5; i++)
         {
             /* code */
-            printf("The cur 32cnt: %u\n", FTimerGetCurCnt32(&timer));
+            printf("The cur 32cnt: %x\n", FTimerGetCurCnt32(&timer));
             fsleep_millisec(500);
         }
     }
@@ -274,7 +274,7 @@ FError FTimerStartTest(u64 times, boolean forceLoad)
         for (size_t i = 0; i < 5; i++)
         {
             /* code */
-            printf("The cur 64cnt: %u\n", FTimerGetCurCnt64(&timer));
+            printf("The cur 64cnt: %llx\n", FTimerGetCurCnt64(&timer));
             fsleep_millisec(500);
         }
     }
