@@ -112,11 +112,11 @@ int FWdtPolledExample()
 
     if (FT_SUCCESS == ret)
     {
-        printf("%s@%d: wdt polled example test successfully !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: wdt polled example test [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: wdt polled example test failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: wdt polled example test [failure].\r\n", __func__, __LINE__);
     }
 
     return ret;

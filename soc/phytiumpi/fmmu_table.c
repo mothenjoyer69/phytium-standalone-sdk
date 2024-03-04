@@ -53,11 +53,9 @@ const struct ArmMmuRegion mmu_regions[] =
                           MT_NORMAL | MT_RW | MT_NS),
 };
 
-const uint32_t mmu_regions_size = ARRAY_SIZE(mmu_regions);
-
 const struct ArmMmuConfig mmu_config =
 {
-    .num_regions = mmu_regions_size,
+    .num_regions = ARRAY_SIZE(mmu_regions),
     .mmu_regions = mmu_regions,
 };
 

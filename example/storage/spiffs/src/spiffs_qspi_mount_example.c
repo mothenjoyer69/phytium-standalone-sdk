@@ -200,14 +200,14 @@ int FSpiffsQspiMountExample(void)
     ret = SfudSpiffsInit();
     if (ret != FSPIFFS_EXAMPLE_OK)
     {
-        FSFUD_ERROR("SfudSpiffsInit failed\n");
+        FSFUD_ERROR("SfudSpiffsInit failed.\n");
     }
 
     /*sfud spiffs momunt*/
     ret = SfudSpiffMount();
     if (ret != FSPIFFS_EXAMPLE_OK)
     {
-        FSFUD_ERROR("SfudSpiffMount failed\n");
+        FSFUD_ERROR("SfudSpiffMount failed.\n");
     }
 
     /*sfud spiffs unmount*/
@@ -218,12 +218,11 @@ int FSpiffsQspiMountExample(void)
 
     if (ret == 0)
     {
-        printf("%s@%d: Sfud qspi spiffs mount example success !!! \r\n", __func__, __LINE__);
-        printf("[system_example_pass]\r\n");
+        printf("%s@%d: Sfud qspi spiffs mount example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: Sfud qspi spiffs mount example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: Sfud qspi spiffs mount example [failure].\r\n", __func__, __LINE__);
     }
 
     return ret;

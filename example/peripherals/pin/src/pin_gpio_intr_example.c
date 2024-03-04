@@ -264,11 +264,11 @@ int FPinGpioIntrExample(void)
     /* print message on example run result */
     if (1 == intr_flag)
     {
-        printf("%s@%d: example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: pin GPIO intr example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: pin GPIO intr example [failure].\r\n", __func__, __LINE__);
     }
 
     return 0;

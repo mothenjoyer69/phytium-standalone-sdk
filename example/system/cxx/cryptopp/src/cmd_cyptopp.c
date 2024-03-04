@@ -81,11 +81,11 @@ static int FCryptoExampleEntry(int argc, char *argv[])
 
     if (0 == ret)
     {
-        printf("\r\n%s@%d: crypto++ example success !!! \r\n", __func__, __LINE__);
+        printf("\r\n%s@%d: crypto++ example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("\r\n%s@%d: crypto++ example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("\r\n%s@%d: crypto++ example [failure].\r\n", __func__, __LINE__);
     }
 
     return ret;

@@ -40,7 +40,6 @@
 #endif
 
 typedef int (*cbprintf_cb)(int c, void *ctx);
-
 typedef intmax_t int_value_type;
 typedef uintmax_t uint_value_type;
 #define DIGITS_BUFLEN 21
@@ -59,7 +58,7 @@ static int char_out(int c, void *ctx_p)
     struct str_context *ctx = ctx_p;
 
     ctx->count++;
-    OutByte((s8)c);
+    printf_call((s8)c);
     return 1;
 }
 

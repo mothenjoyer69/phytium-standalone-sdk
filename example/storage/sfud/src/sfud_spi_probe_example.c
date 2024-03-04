@@ -59,28 +59,30 @@ static const sfud_flash *flash = NULL;
 /************************** Function Prototypes ******************************/
 
 /******************************* Function ************************************/
-static void SfudInfo(void)
+static int SfudInfo(void)
 {
     flash = sfud_get_device(SFUD_CONTROLLER_ID);
     if (flash == NULL || !flash->init_ok)
     {
         FSFUD_WARRN("Flash on spi-%d is not found!", SFUD_CONTROLLER_ID);
-        return;
+        return 1;
     }
 
     printf("Flash info on spi-%d:\r\n", SFUD_CONTROLLER_ID);
-    printf("    manufacturer id: 0x%x \r\n", flash->chip.mf_id);
-    printf("    memory-type id: 0x%x \r\n", flash->chip.type_id);
-    printf("    capacity id: 0x%x \r\n", flash->chip.capacity_id);
+    printf("manufacturer id: 0x%x \r\n", flash->chip.mf_id);
+    printf("memory-type id: 0x%x \r\n", flash->chip.type_id);
+    printf("capacity id: 0x%x \r\n", flash->chip.capacity_id);
     if (flash->chip.capacity < SZ_1M)
     {
-        printf("    capacity: %d KB \r\n", flash->chip.capacity / SZ_1K);
+        printf("capacity: %d KB \r\n", flash->chip.capacity / SZ_1K);
     }
     else
     {
-        printf("    capacity: %d MB\r\n", flash->chip.capacity / SZ_1M);
+        printf("capacity: %d MB\r\n", flash->chip.capacity / SZ_1M);
     }
-    printf("    Erase granularity: %d Bytes\r\n", flash->chip.erase_gran);
+    printf("Erase granularity: %d Bytes\r\n", flash->chip.erase_gran);
+
+    return 0;
 }
 
 /* function of sfud probe example */
@@ -92,19 +94,18 @@ int FSfudSpiProbeExample(void)
     if (sfud_init())
     {
         printf("Sfud init fail!");
-        return SFUD_ERR_INIT_FAILED;
+        ret = 1;
     }
 
-    SfudInfo();
+    ret = SfudInfo();
 
     if (ret == 0)
     {
-        printf("%s@%d: Sfud spi probe example success !!! \r\n", __func__, __LINE__);
-        printf("[system_example_pass]\r\n");
+        printf("%s@%d: SFUD spi probe example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: Sfud spi probe example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: SFUD spi probe example [failure].\r\n", __func__, __LINE__);
     }
 
     return ret;

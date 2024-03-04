@@ -19,16 +19,16 @@ include $(SDK_DIR)/tools/build/makeall.mk
 USR_BOOT_DIR		?= /mnt/d/tftboot
 
 load_d2000_aarch32:
-	$(MAKE) load_kconfig LOAD_CONFIG_NAME=d2000_aarch32_TEST_apu
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=d2000_aarch32_test_apu
 
 load_d2000_aarch64:
-	$(MAKE) load_kconfig LOAD_CONFIG_NAME=d2000_aarch64_TEST_apu
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=d2000_aarch64_test_apu
 
 load_ft2004_aarch32:
-	$(MAKE) load_kconfig LOAD_CONFIG_NAME=ft2004_aarch32_DSK_apu
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=ft2004_aarch32_dsk_apu
 
 load_ft2004_aarch64:
-	$(MAKE) load_kconfig LOAD_CONFIG_NAME=ft2004_aarch64_DSK_apu
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=ft2004_aarch64_dsk_apu
 
 load_e2000d_aarch32:
 	$(MAKE) load_kconfig LOAD_CONFIG_NAME=e2000d_aarch32_demo_apu

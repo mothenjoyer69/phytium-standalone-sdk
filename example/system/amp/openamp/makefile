@@ -18,20 +18,20 @@ clean: clean_driver_core clean_device_core
 boot: boot_driver_core boot_device_core
 
 config_d2000_aarch64:
-	$(MAKE) -C ./driver_core load_kconfig LOAD_CONFIG_NAME=d2000_aarch64_TEST_openamp_driver_core
-	$(MAKE) -C ./device_core load_kconfig LOAD_CONFIG_NAME=d2000_aarch64_TEST_openamp_device_core
+	$(MAKE) -C ./driver_core load_kconfig LOAD_CONFIG_NAME=d2000_aarch64_test_openamp_driver_core
+	$(MAKE) -C ./device_core load_kconfig LOAD_CONFIG_NAME=d2000_aarch64_test_openamp_device_core
 
 config_d2000_aarch32:
-	$(MAKE) -C ./driver_core load_kconfig LOAD_CONFIG_NAME=d2000_aarch32_TEST_openamp_driver_core
-	$(MAKE) -C ./device_core load_kconfig LOAD_CONFIG_NAME=d2000_aarch32_TEST_openamp_device_core
+	$(MAKE) -C ./driver_core load_kconfig LOAD_CONFIG_NAME=d2000_aarch32_test_openamp_driver_core
+	$(MAKE) -C ./device_core load_kconfig LOAD_CONFIG_NAME=d2000_aarch32_test_openamp_device_core
 
 config_ft2004_aarch64:
-	$(MAKE) -C ./driver_core load_kconfig LOAD_CONFIG_NAME=ft2004_aarch64_DSK_openamp_driver_core
-	$(MAKE) -C ./device_core load_kconfig LOAD_CONFIG_NAME=ft2004_aarch64_DSK_openamp_device_core
+	$(MAKE) -C ./driver_core load_kconfig LOAD_CONFIG_NAME=ft2004_aarch64_dsk_openamp_driver_core
+	$(MAKE) -C ./device_core load_kconfig LOAD_CONFIG_NAME=ft2004_aarch64_dsk_openamp_device_core
 
 config_ft2004_aarch32:
-	$(MAKE) -C ./driver_core load_kconfig LOAD_CONFIG_NAME=ft2004_aarch32_DSK_openamp_driver_core
-	$(MAKE) -C ./device_core load_kconfig LOAD_CONFIG_NAME=ft2004_aarch32_DSK_openamp_device_core
+	$(MAKE) -C ./driver_core load_kconfig LOAD_CONFIG_NAME=ft2004_aarch32_dsk_openamp_driver_core
+	$(MAKE) -C ./device_core load_kconfig LOAD_CONFIG_NAME=ft2004_aarch32_dsk_openamp_device_core
 
 config_e2000d_aarch64:
 	$(MAKE) -C ./driver_core load_kconfig LOAD_CONFIG_NAME=e2000d_aarch64_demo_openamp_driver_core

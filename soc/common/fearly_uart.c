@@ -29,16 +29,32 @@
 #include "fparameters.h"
 #include "fearly_uart.h"
 #include "fpl011.h"
-
 /**************************** Type Definitions *******************************/
 static FPl011 early_uart;
+FPrintfCall printf_call = NULL;
+
+static void OutByte(s8 byte)
+{
+    FPl011BlockSend(&early_uart, &byte, 1);
+}
+
+char GetByte(void)
+{
+    return (char)(FPl011BlockReceive(&early_uart));
+}
+
+void FInitializePrintf(FPrintfCall func)
+{
+    printf_call = func;
+}
 
 void FEarlyUartProbe(void)
 {
     FPl011Config config;
+    FInitializePrintf(&OutByte);
     config = *FPl011LookupConfig(EARLY_UART_CTRL_ID);
     FPl011CfgGeneralInitialize(&early_uart, &config);
-    FPl011SetOptions(&early_uart, FPL011_OPTION_UARTEN | FPL011_OPTION_RXEN | FPL011_OPTION_TXEN | FPL011_OPTION_FIFOEN );
+    FPl011SetOptions(&early_uart, FPL011_OPTION_UARTEN | FPL011_OPTION_RXEN | FPL011_OPTION_TXEN | FPL011_OPTION_FIFOEN);
     return;
 }
 /************************** Constant Definitions *****************************/
@@ -48,12 +64,3 @@ void FEarlyUartProbe(void)
 /***************** Macros (Inline Functions) Definitions *********************/
 
 /*****************************************************************************/
-void OutByte(s8 byte)
-{
-    FPl011BlockSend(&early_uart, &byte, 1);
-}
-
-char GetByte(void)
-{
-    return (char)(FPl011BlockReceive(&early_uart));
-}

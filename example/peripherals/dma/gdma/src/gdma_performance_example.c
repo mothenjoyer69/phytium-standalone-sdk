@@ -13,7 +13,7 @@
  *
  * FilePath: gdma_direct_transfer_example.c
  * Date: 2023-03-27 14:54:41
- * Last Modified: 2024-02-04 10:00:22
+ * Last Modified: 2024-02-19 10:34:20
  * Description:  This file is for gdma performance test example function implmentation.
  *
  * Modify History:
@@ -329,14 +329,12 @@ exit:
     /* print message on example run result */
     if (ret == FGDMA_SUCCESS)
     {
-        printf("%s@%d: GDMA performance example success.\r\n", __func__, __LINE__);
-        printf("[system_example_success]\r\n");
+        printf("%s@%d: GDMA performance example [success].\r\n", __func__, __LINE__);
         return 0;
     }
     else
     {
-        printf("%s@%d: GDMA performance example failed., ret = %d\r\n", __func__, __LINE__, ret);
-        printf("[system_example_failure]\r\n");
+        printf("%s@%d: GDMA performance example [failure].\r\n", __func__, __LINE__);
         return 1;
     }
 }

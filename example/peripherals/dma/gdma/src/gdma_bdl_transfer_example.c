@@ -13,7 +13,7 @@
  *
  * FilePath: gdma_direct_transfer_example.c
  * Date: 2023-03-27 14:54:41
- * Last Modified: 2024-02-04 10:00:07
+ * Last Modified: 2024-02-19 10:33:58
  * Description:  This file is for gdma BDL mode transfer example function implmentation.
  *
  * Modify History:
@@ -342,14 +342,12 @@ exit:
     /* print message on example run result */
     if (ret == FGDMA_SUCCESS)
     {
-        printf("%s@%d: GDMA bdl transfer example success.\r\n", __func__, __LINE__);
-        printf("[system_example_success]\r\n");
+        printf("%s@%d: GDMA bdl transfer example [success].\r\n", __func__, __LINE__);
         return 0;
     }
     else
     {
-        printf("%s@%d: GDMA bdl transfer example failed., ret = %d\r\n", __func__, __LINE__, ret);
-        printf("[system_example_failure]\r\n");
+        printf("%s@%d: GDMA bdl transfer example [failure].\r\n", __func__, __LINE__);
         return 1;
     }
 }

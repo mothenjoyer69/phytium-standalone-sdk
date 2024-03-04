@@ -13,25 +13,25 @@ include $(SDK_DIR)/tools/build/amp_makeall.mk
 USR_BOOT_DIR	?= /mnt/d/tftboot
 
 config_d2000_aarch64:
-	$(MAKE) load_kconfig LOAD_CONFIG_NAME=d2000_aarch64_TEST_boot
-	$(MAKE) -C $(MASTER_PROJECT_DIR) load_kconfig LOAD_CONFIG_NAME=d2000_aarch64_TEST_gic_master
-	$(MAKE) -C $(SLAVE_PROJECT_DIR) load_kconfig LOAD_CONFIG_NAME=d2000_aarch64_TEST_gic_slave
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=d2000_aarch64_test_boot
+	$(MAKE) -C $(MASTER_PROJECT_DIR) load_kconfig LOAD_CONFIG_NAME=d2000_aarch64_test_gic_master
+	$(MAKE) -C $(SLAVE_PROJECT_DIR) load_kconfig LOAD_CONFIG_NAME=d2000_aarch64_test_gic_slave
 
 config_d2000_aarch32:
-	$(MAKE) load_kconfig LOAD_CONFIG_NAME=d2000_aarch32_TEST_boot
-	$(MAKE) -C $(MASTER_PROJECT_DIR) load_kconfig LOAD_CONFIG_NAME=d2000_aarch32_TEST_gic_master
-	$(MAKE) -C $(SLAVE_PROJECT_DIR) load_kconfig LOAD_CONFIG_NAME=d2000_aarch32_TEST_gic_slave
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=d2000_aarch32_test_boot
+	$(MAKE) -C $(MASTER_PROJECT_DIR) load_kconfig LOAD_CONFIG_NAME=d2000_aarch32_test_gic_master
+	$(MAKE) -C $(SLAVE_PROJECT_DIR) load_kconfig LOAD_CONFIG_NAME=d2000_aarch32_test_gic_slave
 
 
 config_ft2004_aarch64:
-	$(MAKE) load_kconfig LOAD_CONFIG_NAME=ft2004_aarch64_DSK_boot
-	$(MAKE) -C $(MASTER_PROJECT_DIR) load_kconfig LOAD_CONFIG_NAME=ft2004_aarch64_DSK_gic_master
-	$(MAKE) -C $(SLAVE_PROJECT_DIR) load_kconfig LOAD_CONFIG_NAME=ft2004_aarch64_DSK_gic_slave
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=ft2004_aarch64_dsk_boot
+	$(MAKE) -C $(MASTER_PROJECT_DIR) load_kconfig LOAD_CONFIG_NAME=ft2004_aarch64_dsk_gic_master
+	$(MAKE) -C $(SLAVE_PROJECT_DIR) load_kconfig LOAD_CONFIG_NAME=ft2004_aarch64_dsk_gic_slave
 	
 config_ft2004_aarch32:
-	$(MAKE) load_kconfig LOAD_CONFIG_NAME=ft2004_aarch32_DSK_boot
-	$(MAKE) -C $(MASTER_PROJECT_DIR) load_kconfig LOAD_CONFIG_NAME=ft2004_aarch32_DSK_gic_master
-	$(MAKE) -C $(SLAVE_PROJECT_DIR) load_kconfig LOAD_CONFIG_NAME=ft2004_aarch32_DSK_gic_slave
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=ft2004_aarch32_dsk_boot
+	$(MAKE) -C $(MASTER_PROJECT_DIR) load_kconfig LOAD_CONFIG_NAME=ft2004_aarch32_dsk_gic_master
+	$(MAKE) -C $(SLAVE_PROJECT_DIR) load_kconfig LOAD_CONFIG_NAME=ft2004_aarch32_dsk_gic_slave
 
 config_e2000d_aarch64:
 	$(MAKE) load_kconfig LOAD_CONFIG_NAME=e2000d_aarch64_demo_boot

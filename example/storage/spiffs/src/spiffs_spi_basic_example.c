@@ -115,7 +115,7 @@ static int SfudSpiffsInit(void)
 
     if (ret)
     {
-        FSFUD_ERROR("initialize spiffs failed");
+        FSFUD_ERROR("initialize spiffs failed.");
         return FSPIFFS_EXAMPLE_INIT_FAILED;
     }
 
@@ -149,7 +149,7 @@ static int SfudSpiffMount(void)
         /* must be unmounted prior to formatting */
         SPIFFS_unmount(&spiffs_instance.fs);
 
-        printf("Format spiffs in progress ...\r\n");
+        printf("Format spiffs in progress...\r\n");
         ret = SPIFFS_format(&spiffs_instance.fs);
         if (SPIFFS_OK != ret)
         {
@@ -186,7 +186,7 @@ static void SpiffsUnmount(void)
 {
     SPIFFS_unmount(&spiffs_instance.fs);
     spiffs_instance.fs_ready = FALSE;
-    printf("spiffs is unmounted\r\n");
+    printf("spiffs is unmounted.\r\n");
 }
 
 static int SpiffsCreateFile(const char *file_name)
@@ -194,7 +194,7 @@ static int SpiffsCreateFile(const char *file_name)
     FASSERT((file_name) && (strlen(file_name) > 0));
     if (FALSE == spiffs_instance.fs_ready)
     {
-        printf("Please mount file system first !!!\r\n");
+        printf("Please mount file system first!!!\r\n");
         return FSPIFFS_EXAMPLE_NOT_YET_MOUNT;
     }
 
@@ -290,7 +290,7 @@ static int SpiffsWriteFile(const char *file_name, const char *str)
 
     /* flush all pending writes from cache to flash */
     (void)SPIFFS_fflush(&spiffs_instance.fs, fd);
-    printf("Write file %s with %d bytes success !!!\r\n", file_name, wr_len);
+    printf("Write file %s with %d bytes success!!!\r\n", file_name, wr_len);
 err_exit:
     (void)SPIFFS_close(&spiffs_instance.fs, fd);
     return ret;
@@ -305,7 +305,7 @@ static int SpiffsReadFile(const char *file_name)
 
     if (FALSE == spiffs_instance.fs_ready)
     {
-        printf("Please mount file system first !!!\r\n");
+        printf("Please mount file system first!!!\r\n");
         return FSPIFFS_EXAMPLE_NOT_YET_MOUNT;
     }
 
@@ -363,7 +363,7 @@ static int SpiffsReadFile(const char *file_name)
         goto err_exit;
     }
 
-    printf("Read file %s with %d bytes successfully !!!\r\n",
+    printf("Read file %s with %d bytes successfully!!!\r\n",
            file_name, read_bytes);
     FtDumpHexByte(spiffs_rw_buf, read_bytes);
 
@@ -380,7 +380,7 @@ static int SpiffsListAll(void)
 
     if (FALSE == spiffs_instance.fs_ready)
     {
-        printf("Please mount file system first !!!\r\n");
+        printf("Please mount file system first!!!\r\n");
         return FSPIFFS_EXAMPLE_NOT_YET_MOUNT;
     }
 
@@ -414,7 +414,7 @@ static int SpiffsRemoveFile(const char *file_prefix_name)
 
     if (FALSE == spiffs_instance.fs_ready)
     {
-        printf("Please mount file system first !!!\r\n");
+        printf("Please mount file system first!!!\r\n");
         return FSPIFFS_EXAMPLE_NOT_YET_MOUNT;
     }
 
@@ -494,7 +494,7 @@ static int SpiffsStatus(void)
 static void SpiffsDeInit(void)
 {
     FSpiffsDeInitialize(&spiffs_instance);
-    printf("spiffs is deinited !!!\r\n");
+    printf("spiffs is deinited!!!\r\n");
 }
 
 /* example fucntion used in cmd */
@@ -507,49 +507,49 @@ int FSpiffsSpiBasicExample(void)
     ret = SfudSpiffsInit();
     if (ret != FSPIFFS_EXAMPLE_OK)
     {
-        FSFUD_ERROR("SfudSpiffsInit failed\n");
+        FSFUD_ERROR("SfudSpiffsInit failed.\n");
     }
 
     ret = SfudSpiffMount();
     if (ret != FSPIFFS_EXAMPLE_OK)
     {
-        FSFUD_ERROR("SfudSpiffMount failed\n");
+        FSFUD_ERROR("SfudSpiffMount failed.\n");
     }
 
     ret = SpiffsCreateFile(file_name);
     if (ret != FSPIFFS_EXAMPLE_OK)
     {
-        FSFUD_ERROR("SpiffsCreateFile failed\n");
+        FSFUD_ERROR("SpiffsCreateFile failed.\n");
     }
 
     ret = SpiffsWriteFile(file_name, str);
     if (ret != FSPIFFS_EXAMPLE_OK)
     {
-        FSFUD_ERROR("SpiffsWriteFile failed\n");
+        FSFUD_ERROR("SpiffsWriteFile failed.\n");
     }
     
     ret = SpiffsReadFile(file_name);
     if (ret != FSPIFFS_EXAMPLE_OK)
     {
-        FSFUD_ERROR("SpiffsReadFile failed\n");
+        FSFUD_ERROR("SpiffsReadFile failed.\n");
     }
 
     ret =SpiffsListAll();
     if (ret != FSPIFFS_EXAMPLE_OK)
     {
-        FSFUD_ERROR("SpiffsListAll failed\n");
+        FSFUD_ERROR("SpiffsListAll failed.\n");
     }
 
     ret =SpiffsStatus();
     if (ret != FSPIFFS_EXAMPLE_OK)
     {
-        FSFUD_ERROR("SpiffsStatus failed\n");
+        FSFUD_ERROR("SpiffsStatus failed.\n");
     }
 
     ret =SpiffsRemoveFile(file_name);
     if (ret != FSPIFFS_EXAMPLE_OK)
     {
-        FSFUD_ERROR("SpiffsRemoveFile failed\n");
+        FSFUD_ERROR("SpiffsRemoveFile failed.\n");
     }
 
     /*sfud spiffs unmount*/
@@ -560,12 +560,12 @@ int FSpiffsSpiBasicExample(void)
 
     if (ret == 0)
     {
-        printf("%s@%d: Sfud spi spiffs basic example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: Sfud spi spiffs basic example [success].\r\n", __func__, __LINE__);
         printf("[system_example_pass]\r\n");
     }
     else
     {
-        printf("%s@%d: Sfud spi spiffs basic example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: Sfud spi spiffs basic example [failure].\r\n", __func__, __LINE__);
     }
 
     return ret;

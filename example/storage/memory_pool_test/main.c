@@ -28,10 +28,9 @@
 #ifndef SDK_CONFIG_H__
     #warning "Please include sdkconfig.h"
 #endif
-#ifndef CONFIG_USE_LETTER_SHELL
-    #error "Please include letter shell first!!!"
-#endif
+#ifdef CONFIG_USE_LETTER_SHELL
 #include "shell_port.h"
+#endif
 
 #include "memory_pool_basic_example.h"
 /******************************* Functions ***********************************/

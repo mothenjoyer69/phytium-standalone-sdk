@@ -101,11 +101,11 @@ int FRamFatfsExample()
     /* print message on ram fatfs example run result */
     if (0 == ret)
     {
-        printf("%s@%d: ram fatfs example successfully !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: ram fatfs example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: ram fatfs example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: ram fatfs example [failure].\r\n", __func__, __LINE__);
     }
 
     return 0;

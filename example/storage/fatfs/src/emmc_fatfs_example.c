@@ -117,11 +117,11 @@ int FEmmcFatfsExample()
     /* print message on emmc fatfs example run result */
     if (0 == ret)
     {
-        printf("%s@%d: emmc fatfs example successfully !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: emmc fatfs example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: emmc fatfs example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: emmc fatfs example [failure].\r\n", __func__, __LINE__);
     }
 
     return 0;

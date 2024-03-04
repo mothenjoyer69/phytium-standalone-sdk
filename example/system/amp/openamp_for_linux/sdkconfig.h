@@ -155,15 +155,7 @@
 /* Third-party configuration */
 
 /* CONFIG_USE_LWIP is not set */
-#define CONFIG_USE_LETTER_SHELL
-
-/* Letter shell configuration */
-
-#define CONFIG_LS_PL011_UART
-#define CONFIG_DEFAULT_LETTER_SHELL_USE_UART1
-/* CONFIG_DEFAULT_LETTER_SHELL_USE_UART0 is not set */
-/* CONFIG_DEFAULT_LETTER_SHELL_USE_UART2 is not set */
-/* end of Letter shell configuration */
+/* CONFIG_USE_LETTER_SHELL is not set */
 #define CONFIG_USE_AMP
 #define CONFIG_USE_LIBMETAL
 
@@ -205,9 +197,9 @@
 
 /* Optimization options */
 
-#define CONFIG_DEBUG_NOOPT
+/* CONFIG_DEBUG_NOOPT is not set */
 /* CONFIG_DEBUG_CUSTOMOPT is not set */
-/* CONFIG_DEBUG_FULLOPT is not set */
+#define CONFIG_DEBUG_FULLOPT
 #define CONFIG_DEBUG_OPT_UNUSED_SECTIONS
 #define CONFIG_DEBUG_LINK_MAP
 /* CONFIG_CCACHE is not set */
@@ -243,7 +235,7 @@
 #define CONFIG_IMAGE_LOAD_ADDRESS 0xb0100000
 #define CONFIG_IMAGE_MAX_LENGTH 0x1000000
 #define CONFIG_HEAP_SIZE 1
-#define CONFIG_STACK_SIZE 0x400
+#define CONFIG_STACK_SIZE 0x1000
 /* end of Linker Options */
 /* end of Build setup */
 

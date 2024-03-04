@@ -31,11 +31,9 @@
 #ifdef CONFIG_USE_LETTER_SHELL
 #include "shell_port.h"
 #else
-extern void FPmuEventIdExample(void)  ;
-extern void FPmuCycleCntExample(void)  ;
+extern void FPmuEventIdExample(void);
+extern void FPmuCycleCntExample(void);
 #endif
-
-
 /************************** Constant Definitions *****************************/
 
 /**************************** Type Definitions *******************************/
@@ -47,15 +45,15 @@ extern void FPmuCycleCntExample(void)  ;
 /************************** Function Prototypes ******************************/
 
 /************************** Function *****************************************/
-
 int main()
 {
 #ifdef CONFIG_USE_LETTER_SHELL
     /* if shell command is enabled, register example entry as shell command */
     LSUserShellLoop();    
 #else
-    FPmuEventIdExample() ;
-    FPmuCycleCntExample() ;
+    FPmuEventIdExample();
+    FPmuCycleCntExample();
 #endif
+
     return 0;
 }

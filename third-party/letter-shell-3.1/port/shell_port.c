@@ -54,7 +54,7 @@ void LSUserShellLoop(void)
     u32 reg_val;
 
     LSSerialConfig();
-
+    shell_object.echo = 1;
     shell_object.write = LSUserShellWrite;
     shell_object.read = LSUserShellRead;
     shellInit(&shell_object, shell_buffer, sizeof(shell_buffer));
@@ -65,7 +65,7 @@ void LSUserShellLoop(void)
 void LSUserShellInit(void)
 {
     u32 reg_val;
-
+    shell_object.echo = 1;
     LSSerialConfig();
 
     shell_object.write = LSUserShellWrite;

@@ -53,9 +53,10 @@ extern "C"
 /***************** Macros (Inline Functions) Definitions *********************/
 
 /*****************************************************************************/
-void OutByte(s8 byte);
 char GetByte(void);
-
+typedef void (*FPrintfCall)(s8 c) ;
+extern FPrintfCall printf_call;
+void FInitializePrintf(FPrintfCall func);/*注意，当定义printf输出接口时，请确保输出接口准备就绪，例如此时应确保FPl011Block对应的接口已可以使用*/
 #ifdef __cplusplus
 }
 #endif

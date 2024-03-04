@@ -100,10 +100,10 @@ static int FCxxExampleEntry(int argc, char *argv[])
         RUN_CASE(FStlSortExample, failed);
     }
 
-    printf("\r\n%s@%d: cxx example success !!! \r\n", __func__, __LINE__);
+    printf("\r\n%s@%d: cxx example [success].\r\n", __func__, __LINE__);
     return ret;
 failed:
-    printf("\r\n%s@%d: cxx example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+    printf("\r\n%s@%d: cxx example [failure].\r\n", __func__, __LINE__);
     return ret;
 }
 

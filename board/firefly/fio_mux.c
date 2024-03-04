@@ -61,10 +61,6 @@ void FIOPadSetSpimMux(u32 spim_id)
                     FIOPadGetFunc(&iopad_ctrl, FIOPAD_W53_REG0_OFFSET), FIOPadGetFunc(&iopad_ctrl, FIOPAD_U55_REG0_OFFSET),
                     FIOPadGetFunc(&iopad_ctrl, FIOPAD_U53_REG0_OFFSET));
     }
-    else
-    {
-        FBOARD_IO_ERROR("Spim id error.");
-    }
 }
 
 /**
@@ -211,10 +207,6 @@ void FIOPadSetQspiMux(u32 qspi_id, u32 cs_id)
     if (cs_id == FQSPI_CS_0)
     {
         FIOPadSetFunc(&iopad_ctrl, FIOPAD_AR55_REG0_OFFSET, FIOPAD_FUNC0);
-    }
-    else
-    {
-        FBOARD_IO_ERROR("cs id is error.\r\n");
     }
 }
 

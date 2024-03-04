@@ -727,7 +727,6 @@ void MmuInit(void)
 {
     unsigned int flags = 0U;
     u64 val = 0U;
-    FCacheL3CacheFlush();
     /* 增加粒度判断 */
     val = AARCH64_READ_SYSREG(ID_AA64MMFR0_EL1);
 
@@ -746,6 +745,7 @@ void MmuInit(void)
 
     kernel_ptables.base_xlat_table = NewTable();
     SetupPageTables(&kernel_ptables);
+    FCacheL3CacheFlush();
     FCacheL3CacheDisable();
     /* currently only EL1 is supported */
     EnableMmuEl1(&kernel_ptables, flags);

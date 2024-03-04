@@ -13,7 +13,7 @@
  *
  * FilePath: rpmsg-echo.c
  * Date: 2022-03-08 22:00:15
- * LastEditTime: 2022-03-09 10:01:19
+ * LastEditTime: 2024-02-27 17:08:19
  * Description:  This is a sample demonstration application that showcases usage of rpmsg
  *  This application is meant to run on the remote CPU running baremetal code.
  *  This application echoes back data that was sent to it by the master core.
@@ -22,6 +22,7 @@
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  * 1.0   huanghe    2022/06/20      first release
+ * 1.1   liusm      2024/02/27      fix bug
  */
 
 /***************************** Include Files *********************************/
@@ -33,7 +34,6 @@
 #include "rpmsg_service.h"
 #include <metal/sleep.h>
 #include "rsc_table.h"
-#include "shell.h"
 #include "fcache.h"
 #include "fdebug.h"
 
@@ -54,11 +54,12 @@ static int shutdown_req = 0;
 /*-----------------------------------------------------------------------------*
  *  RPMSG endpoint callbacks
  *-----------------------------------------------------------------------------*/
+static char temp_data[RPMSG_BUFFER_SIZE];
+
 static int rpmsg_endpoint_cb(struct rpmsg_endpoint *ept, void *data, size_t len, uint32_t src, void *priv)
 {
     (void)priv;
     (void)src;
-
     /* On reception of a shutdown we signal the application to terminate */
     if ((*(unsigned int *)data) == SHUTDOWN_MSG)
     {
@@ -67,8 +68,12 @@ static int rpmsg_endpoint_cb(struct rpmsg_endpoint *ept, void *data, size_t len,
         return RPMSG_SUCCESS;
     }
 
-    /* Send data back to master */
-    if (rpmsg_send(ept, data, len) < 0)
+    memset(temp_data,0,len) ;
+    memcpy(temp_data,data,len) ;
+
+    /* Send temp_data back to master */
+    /* 请勿直接对data指针对应的内存进行写操作，操作vring中remoteproc发送通道分配的内存，引发错误的问题*/
+    if (rpmsg_send(ept, temp_data, len) < 0)
     {
         ECHO_DEV_SLAVE_DEBUG_E("rpmsg_send failed.\r\n");
     }
@@ -102,9 +107,6 @@ static int FRpmsgEchoApp(struct rpmsg_device *rdev, void *priv)
     }
 
     ECHO_DEV_SLAVE_DEBUG_I("Successfully created rpmsg endpoint.\r\n");
-    // static u32 test_data = 1 ; 
-
-
 
     while (1)
     {

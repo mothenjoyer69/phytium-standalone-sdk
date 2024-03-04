@@ -127,7 +127,7 @@ typedef enum
 #define FT_DEBUG_PRINT_W(TAG, format, ...) EARLY_LOGW(TAG, format, ##__VA_ARGS__)
 #define FT_DEBUG_PRINT_V(TAG, format, ...) EARLY_LOGV(TAG, format, ##__VA_ARGS__)
 #else
-#define FT_DEBUG_PRINT_I(TAG, format, ...)t
+#define FT_DEBUG_PRINT_I(TAG, format, ...)
 #define FT_DEBUG_PRINT_E(TAG, format, ...)
 #define FT_DEBUG_PRINT_D(TAG, format, ...)
 #define FT_DEBUG_PRINT_W(TAG, format, ...)

@@ -126,12 +126,12 @@ int FSfudQspiWRExample(void)
     
     if (ret == 0)
     {
-        printf("%s@%d: Sfud qspi read write example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: Sfud qspi read write example [success].\r\n", __func__, __LINE__);
         printf("[system_example_pass]\r\n");
     }
     else
     {
-        printf("%s@%d: Sfud qspi read write example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: Sfud qspi read write example [failure].\r\n", __func__, __LINE__);
     }
 
     return ret;

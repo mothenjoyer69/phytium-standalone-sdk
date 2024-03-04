@@ -74,11 +74,11 @@ int FTimerOnceTimingExample()
     /* print message on example run result */
     if (FTIMER_TACHO_SUCCESS == ret)
     {
-        printf("%s@%d: timer once timing example test successfully !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: timer once timing example test [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: timer once timing example test failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: timer once timing example test [failure].\r\n", __func__, __LINE__);
     }
 
     return 0;

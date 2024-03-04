@@ -47,11 +47,16 @@ int main()
     LSUserShellLoop();    
 #else
     /* if shell command is not enabled, run example one by one */
+#if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_FIREFLY_DEMO_BOARD)
     FSfudSpiProbeExample();
-    FSfudQspiProbeExample();
     FSfudSpiWRExample();
-    FSfudQspiWRExample();
     FSfudSpiBenchExample();
 #endif
+#if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD)
+    FSfudQspiProbeExample();
+    FSfudQspiWRExample();
+#endif
+#endif
+
     return 0;
 }

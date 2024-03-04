@@ -263,12 +263,13 @@ int FPinGpioPwmExample(void)
     /* print message on example run result */
     if (0 == ret)
     {
-        printf("%s@%d: example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: pin GPIO pwm signal send [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: pin GPIO pwm signal send [failure].\r\n", __func__, __LINE__);
     }
+    printf("Console part finish, you should check the actual pwm wave on oscilloscope.\r\n");
 
     return 0;
 }

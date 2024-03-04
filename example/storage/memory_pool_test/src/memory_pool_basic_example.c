@@ -111,6 +111,7 @@ int MemoryPoolBasicExample(void)
     else
     {
         FMEMP_ERROR("FMempMalloc() failed.");
+        ret = 1;
         goto err_ret;
     }
 
@@ -125,6 +126,7 @@ int MemoryPoolBasicExample(void)
     else
     {
         FMEMP_ERROR("FMempMallocAlign() failed.");
+        ret = 1;
         goto err_ret;
     }
 
@@ -138,6 +140,7 @@ int MemoryPoolBasicExample(void)
     else
     {
         FMEMP_ERROR("FMempMallocAlign() failed.");
+        ret = 1;
         goto err_ret;
     }
 
@@ -151,6 +154,7 @@ int MemoryPoolBasicExample(void)
     else
     {
         FMEMP_ERROR("FMempMallocAlign() failed.");
+        ret = 1;
         goto err_ret;
     }
 
@@ -163,6 +167,7 @@ int MemoryPoolBasicExample(void)
     else
     {
         FMEMP_ERROR("FMempCalloc() failed.");
+        ret = 1;
         goto err_ret;
     }
 
@@ -175,7 +180,8 @@ int MemoryPoolBasicExample(void)
     }
     else
     {
-        FMEMP_ERROR("FMempRealloc() failed");
+        FMEMP_ERROR("FMempRealloc() failed.");
+        ret = 1;
         goto err_ret;
     }
 
@@ -203,11 +209,11 @@ err_ret:
 
     if (ret == 0)
     {
-        printf("%s@%d: Memory pool basic example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: Memory pool basic example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: Memory pool basic example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: Memory pool basic example [failure].\r\n", __func__, __LINE__);
     }
 
     return ret;

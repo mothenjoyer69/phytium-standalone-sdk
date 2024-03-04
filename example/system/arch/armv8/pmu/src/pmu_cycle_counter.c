@@ -13,7 +13,7 @@
  * 
  * FilePath: pmu_cycle_counter.c
  * Created Date: 2023-11-06 15:49:49
- * Last Modified: 2023-11-13 15:04:22
+ * Last Modified: 2024-03-01 10:57:38
  * Description:  This file is for cycle counter test
  * 
  * Modify History:
@@ -63,7 +63,7 @@ void FPmuCycleCntExample(void)
     /* Initialize the PMU */
     error = FPmuCfgInitialize(&instance);
     if (error != FPMU_SUCCESS) {
-        printf("Failed to initialize PMU: error %d\n", error);
+        printf("[failure] to initialize PMU: error %d\n", error);
         return; /* Early return on failure */
     }
 
@@ -87,14 +87,14 @@ void FPmuCycleCntExample(void)
         /* Configure and enable the counter with the event ID. */
         error = FPmuCounterConfig(&instance, counter_id, event_id, FPmuEventDemoCB, (void *)counter_id);
         if (error != FPMU_SUCCESS) {
-            printf("Failed to configure counter %u with event ID %u: error %d\n", counter_id, event_id, error);
+            printf("[failure] to configure counter %u with event ID %u: error %d\n", counter_id, event_id, error);
             return; /* Early return on failure */
         }
 
         /* Enable the counter */
         error = FPmuCounterEnable(&instance, counter_id);
         if (error != FPMU_SUCCESS) {
-            printf("Failed to enable counter %u with event ID %u: error %d\n", counter_id, event_id, error);
+            printf("[failure] to enable counter %u with event ID %u: error %d\n", counter_id, event_id, error);
             return; /* Early return on failure */
         }
 
@@ -102,7 +102,7 @@ void FPmuCycleCntExample(void)
         
         error = FPmuWriteCounter(&instance, counter_id, FPMU_PERIOD_CALC_64BIT(1000));
         if (error != FPMU_SUCCESS) {
-            printf("Failed to write counter %u: error %d\n", counter_id, error);
+            printf("[failure] to write counter %u: error %d\n", counter_id, error);
             return; /* Early return on failure */
         }
 
@@ -121,13 +121,13 @@ void FPmuCycleCntExample(void)
         /* Read the counter after the interrupt */
         error = FPmuReadCounter(&instance, counter_id, &value_after);
         if (error != FPMU_SUCCESS) {
-            printf("Failed to read counter %u after interrupt: error %d\n", counter_id, error);
+            printf("[failure] to read counter %u after interrupt: error %d\n", counter_id, error);
             return; /* Early return on failure */
         }
 
         /* The value after should reflect the increments */
-        printf("Counter %u incremented successfully. Final value: %llx\n", counter_id, value_after);
+        printf("Counter %u incremented [success]. Final value: %llx\n", counter_id, value_after);
     } else {
-        printf("Event ID %u is not supported.\n", event_id);
+        printf("[failure]: Event ID %u is not supported.\n", event_id);
     }
 }

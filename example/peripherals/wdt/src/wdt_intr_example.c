@@ -138,11 +138,11 @@ int FWdtIntrExample()
 
     if (FT_SUCCESS == ret)
     {
-        printf("%s@%d: wdt interrupt example test successfully !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: wdt interrupt example test [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: wdt interrupt example test failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: wdt interrupt example test [failure].\r\n", __func__, __LINE__);
     }
 
     return ret;

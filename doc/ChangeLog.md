@@ -1,3 +1,62 @@
+# Phytium Standalone SDK 2024-03-04 ChangeLog
+
+Change Log since 2024-03-01
+
+## example
+
+- modify several examples according to the new specification
+
+## drivers
+
+- solve GDMA driver wr clerical error
+ 
+## arch
+
+- add end print func
+
+# Phytium Standalone SDK 2024-03-01 ChangeLog
+
+Change Log since 2024-02-28
+
+## example
+
+- remove openamp_for_linux shell portt
+- modify all configs，open D2000 and FT2004 L3 cache
+
+## arch
+
+- adjust FCacheL3CacheFlush
+
+# Phytium Standalone SDK 2024-02-28 ChangeLog
+
+Change Log since 2024-02-28
+
+## soc
+
+- printf may not be use uart,so change the printf function and add *FPrintfCall 
+
+## third-party
+
+- add echo control for shell
+
+# Phytium Standalone SDK 2024-02-28 ChangeLog
+
+Change Log since 2024-02-23
+
+## example
+
+- fix bug: openamp for linux Run out of time
+
+# Phytium Standalone SDK 2024-02-23 ChangeLog
+
+Change Log since 2024-02-22
+
+## example
+
+- Solve the problem of capitalization of compiled files
+- openamp for linux add DCacheInvalidate
+- remove error configs
+
 # Phytium Standalone SDK 2024-02-22 ChangeLog
 
 Change Log since 2024-02-08

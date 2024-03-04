@@ -417,11 +417,11 @@ FError FI2cMasterSlaveExample(void)
 err:
     if (0 == ret)
     {
-        printf("%s@%d: Serial mio example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: I2C master-slave example [success]\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: Serial mio example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: I2C master-slave example [failure]\r\n", __func__, __LINE__);
     }
 
     return 0;

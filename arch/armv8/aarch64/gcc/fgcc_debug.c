@@ -50,14 +50,14 @@ void FloatSave(void)
 
 void HangPrint(void)
 {
-    OutByte('h') ;
-    OutByte('a') ;
-    OutByte('n') ;
-    OutByte('g') ;
+    printf_call('h') ;
+    printf_call('a') ;
+    printf_call('n') ;
+    printf_call('g') ;
     while (1);
 }
 
 void TestCode(void)
 {
-    OutByte('h') ;
+    printf_call('h') ;
 }

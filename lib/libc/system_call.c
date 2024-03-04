@@ -428,9 +428,9 @@ __attribute__((weak)) _READ_WRITE_RETURN_TYPE write(int fd, const void *buf, siz
         {
             if (*LocalBuf == '\n')
             {
-                OutByte('\r');
+                printf_call('\r');
             }
-            OutByte(*LocalBuf);
+            printf_call(*LocalBuf);
         }
         if (LocalBuf != NULL)
         {
@@ -467,9 +467,9 @@ __attribute__((weak)) s32 _write(s32 fd, char *buf, s32 nbytes)
             if (*LocalBuf == '\n')
             {
 
-                OutByte('\r');
+                printf_call('\r');
             }
-            OutByte(*LocalBuf);
+            printf_call(*LocalBuf);
         }
         if (LocalBuf != NULL)
         {
@@ -502,5 +502,5 @@ void __sync_synchronize(void)
 
 void _fini(void)
 {
-    
+
 }

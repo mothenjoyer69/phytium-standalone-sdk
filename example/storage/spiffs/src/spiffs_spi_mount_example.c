@@ -114,7 +114,7 @@ static int SfudSpiffsInit(void)
 
     if (ret)
     {
-        FSFUD_ERROR("initialize spiffs failed");
+        FSFUD_ERROR("initialize spiffs failed.");
         return FSPIFFS_EXAMPLE_INIT_FAILED;
     }
 
@@ -148,7 +148,7 @@ static int SfudSpiffMount(void)
         /* must be unmounted prior to formatting */
         SPIFFS_unmount(&spiffs_instance.fs);
 
-        printf("Format spiffs in progress ...\r\n");
+        printf("Format spiffs in progress...\r\n");
         ret = SPIFFS_format(&spiffs_instance.fs);
         if (SPIFFS_OK != ret)
         {
@@ -184,14 +184,14 @@ static void SpiffsUnmount(void)
 {
     SPIFFS_unmount(&spiffs_instance.fs);
     spiffs_instance.fs_ready = FALSE;
-    printf("spiffs is unmounted\r\n");
+    printf("spiffs is unmounted.\r\n");
     return;
 }
 
 static void SpiffsDeInit(void)
 {
     FSpiffsDeInitialize(&spiffs_instance);
-    printf("spiffs is deinited !!!\r\n");
+    printf("spiffs is deinited!!!\r\n");
     return;
 }
 
@@ -204,14 +204,14 @@ int FSpiffsSpiMountExample(void)
     ret = SfudSpiffsInit();
     if (ret != FSPIFFS_EXAMPLE_OK)
     {
-        FSFUD_ERROR("SfudSpiffsInit failed\n");
+        FSFUD_ERROR("SfudSpiffsInit failed.\n");
     }
 
     /*sfud spiffs momunt*/
     ret = SfudSpiffMount();
     if (ret != FSPIFFS_EXAMPLE_OK)
     {
-        FSFUD_ERROR("SfudSpiffMount failed\n");
+        FSFUD_ERROR("SfudSpiffMount failed.\n");
     }
 
     /*sfud spiffs unmount*/
@@ -222,12 +222,11 @@ int FSpiffsSpiMountExample(void)
 
     if (ret == 0)
     {
-        printf("%s@%d: Sfud spi spiffs mount example success !!! \r\n", __func__, __LINE__);
-        printf("[system_example_pass]\r\n");
+        printf("%s@%d: Sfud spi spiffs mount example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: Sfud spi spiffs mount example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: Sfud spi spiffs mount example [failure].\r\n", __func__, __LINE__);
     }
 
     return ret;

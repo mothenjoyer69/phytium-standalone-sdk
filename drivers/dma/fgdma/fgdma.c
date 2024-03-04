@@ -255,7 +255,7 @@ static FError FGdmaChanDirectSetBasic(FGdma *const instance_p, FGdmaChanIndex ch
 
     reg_val |= FGDMA_CHX_XFER_CFG_AW_LEN_SET((u32)channel_config_p->wr_length) |
                FGDMA_CHX_XFER_CFG_AW_SIZE_SET((u32)channel_config_p->wr_size) |
-               FGDMA_CHX_XFER_CFG_AW_BRUST_SET((u32)channel_config_p->rd_type);
+               FGDMA_CHX_XFER_CFG_AW_BRUST_SET((u32)channel_config_p->wr_type);
     FGDMA_WRITEREG(base_addr, FGDMA_CHX_XFER_CFG_OFFSET(channel_id), reg_val);
     FGDMA_INFO("DMA_Cx_XFER_CFG(0x48): 0x%x", FGDMA_READREG(base_addr, FGDMA_CHX_XFER_CFG_OFFSET(channel_id)));
 

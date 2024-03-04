@@ -7,7 +7,8 @@ ARCH_CSRCS := fcache.c \
 				fmmu.c \
 				$(TOOL_PATH)/fgcc_debug.c \
 				fsmcc.c \
-				funwind.c
+				funwind.c \
+				fend_print.c
 
 ARCH_ASRCS += $(TOOL_PATH)/fboot.S \
 				$(TOOL_PATH)/fcrt0.S \
