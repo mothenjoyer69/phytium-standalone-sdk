@@ -21,7 +21,9 @@ menu "Soc configuration"
 
         config TARGET_D2000
             bool "D2000"
-        
+
+        config TARGET_PD2308
+            bool "PD2308"
     endchoice
 
 
@@ -31,6 +33,7 @@ menu "Soc configuration"
         default "ft2004"  if TARGET_FT2004
         default "d2000"   if TARGET_D2000
         default "phytiumpi"   if TARGET_PHYTIUMPI
+        default "pd2308"   if TARGET_PD2308
 
     config TARGET_TYPE_NAME
         string
@@ -45,37 +48,31 @@ menu "Soc configuration"
         default 4 if TARGET_E2000Q || TARGET_FT2004 || TARGET_PHYTIUMPI
         default 2 if TARGET_E2000D
         default 1 if TARGET_E2000S
-        default 8 if TARGET_D2000
+        default 8 if TARGET_D2000 || TARGET_PD2308
         default 0
 
 
     config  F32BIT_MEMORY_ADDRESS    
         hex
-        default 0x80000000 if TARGET_E2000Q || TARGET_FT2004 || TARGET_E2000D || TARGET_E2000S || TARGET_D2000 || TARGET_PHYTIUMPI
+        default 0x80000000 if TARGET_E2000Q || TARGET_FT2004 || TARGET_E2000D || TARGET_E2000S || TARGET_D2000 || TARGET_PHYTIUMPI || TARGET_PD2308
 
     config  F32BIT_MEMORY_LENGTH
         hex
-        default 0x80000000 if TARGET_E2000Q || TARGET_FT2004 || TARGET_E2000D || TARGET_E2000S || TARGET_D2000 || TARGET_PHYTIUMPI
+        default 0x80000000 if TARGET_E2000Q || TARGET_FT2004 || TARGET_E2000D || TARGET_E2000S || TARGET_D2000 || TARGET_PHYTIUMPI || TARGET_PD2308
 
     config  F64BIT_MEMORY_ADDRESS    
         hex
-        default 0x2000000000 if TARGET_E2000Q || TARGET_FT2004 || TARGET_E2000D || TARGET_E2000S || TARGET_D2000 || TARGET_PHYTIUMPI
+        default 0x2000000000 if TARGET_E2000Q || TARGET_FT2004 || TARGET_E2000D || TARGET_E2000S || TARGET_D2000 || TARGET_PHYTIUMPI || TARGET_PD2308
 
     config  F64BIT_MEMORY_LENGTH     
         hex 
-        default 0x800000000 if TARGET_E2000Q || TARGET_FT2004 || TARGET_E2000D || TARGET_E2000S || TARGET_D2000 || TARGET_PHYTIUMPI
+        default 0x800000000 if TARGET_E2000Q || TARGET_FT2004 || TARGET_E2000D || TARGET_E2000S || TARGET_D2000 || TARGET_PHYTIUMPI || TARGET_PD2308
 
 
     # an invisible config to define common code of E2000 Q/D/S
     config TARGET_E2000
             bool
             default y if TARGET_E2000Q || TARGET_E2000D || TARGET_E2000S || TARGET_PHYTIUMPI
-
-
-    config USE_SPINLOCK
-        prompt "Use spinlock"
-        bool
-        default n
 
 
     # debug print

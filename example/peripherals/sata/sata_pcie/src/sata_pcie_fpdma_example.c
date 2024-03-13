@@ -62,7 +62,7 @@ int FSataPcieFpdmaExample()
     if (ret != FT_SUCCESS)
     {
         FSATA_ERROR("Sata init failed, please check if the sata is successfully connected\r\n");
-        return FSATA_UNKNOWN_DEVICE;
+        goto exit;
     }
 
     printf("Test sata read and write in host %d  block %d\n", ahci_host, start_blk);
@@ -73,7 +73,7 @@ int FSataPcieFpdmaExample()
     if (ret != FT_SUCCESS)
     {
         FSATA_ERROR("Sata pcie fpdma write failed !!! \r\n");
-        return FSATA_ERR_OPERATION;
+        goto exit;
     }
     
     /*read data*/
@@ -82,21 +82,31 @@ int FSataPcieFpdmaExample()
     if (ret != FT_SUCCESS)
     {
         FSATA_ERROR("Sata pcie fpdma read failed !!! \r\n");
-        return FSATA_ERR_OPERATION;
+        goto exit;
     }
+    for (u32 i = 0; i < FSATA_BLOCK_SIZE; i++)
+    {
+        if (read_buf[i] != write_buf[i])
+        {
+            FSATA_ERROR("\nReading data does not equal the data already written\r\n");
+            ret = FSATA_ERR_INVALID_PARAMETER;
+            goto exit;
+        }
+    }  
     /*printf the read_buf*/
     FtDumpHexByte(read_buf, FSATA_BLOCK_SIZE * blk_num);
     /*deinit sata and pcie*/
     FSataPcieDeinit(ahci_host);
+
+exit:
     /* print message on example run result */
     if (ret == FT_SUCCESS)
     {
-        printf("%s@%d: Sata pcie fpdma example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: Sata pcie fpdma example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: Sata pcie fpdma example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
-        return FSATA_ERR_OPERATION;
+        printf("%s@%d: Sata pcie fpdma example [failure], ret = %d \r\n", __func__, __LINE__, ret);
     }
 
     return ret;

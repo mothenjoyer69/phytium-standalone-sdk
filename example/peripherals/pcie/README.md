@@ -66,7 +66,8 @@
 
 输入 "pcie enum_test"  得到以下结果
 
-![1691465092833](image/README/1691465092833.png)
+![pcie enum_test](<figs/pcie enum_test.png>)
+
 
 ## 3. 如何解决问题 (Q&A)
 

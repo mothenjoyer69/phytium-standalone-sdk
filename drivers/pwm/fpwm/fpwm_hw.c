@@ -39,11 +39,11 @@ void FPwmLsdEnable(uintptr lsd_addr, u8 pwm_id)
     FASSERT(pwm_id < FPWM_NUM);
     u32 reg_val = 0;
 
-    reg_val = FPWM_READ_REG32(lsd_addr, FLSD_MIO_PWM_SYN_OFFSET);
+    reg_val = FPWM_READ_REG32(lsd_addr, FLSD_PWM_HADDR);
 
-    reg_val |= (FLSD_MIO_PWM_SYN_MASK & (1 << pwm_id));
+    reg_val |= BIT(pwm_id);
 
-    FPWM_WRITE_REG32(lsd_addr, FLSD_MIO_PWM_SYN_OFFSET, reg_val);
+    FPWM_WRITE_REG32(lsd_addr, FLSD_PWM_HADDR, reg_val);
 }
 
 /**
@@ -58,11 +58,11 @@ void FPwmLsdDisable(uintptr lsd_addr, u8 pwm_id)
     FASSERT(pwm_id < FPWM_NUM);
     u32 reg_val = 0;
 
-    reg_val = FPWM_READ_REG32(lsd_addr, FLSD_MIO_PWM_SYN_OFFSET);
+    reg_val = FPWM_READ_REG32(lsd_addr, FLSD_PWM_HADDR);
 
-    reg_val &= (~(FLSD_MIO_PWM_SYN_MASK & (1 << pwm_id)));
+    reg_val &= (~BIT(pwm_id));
 
-    FPWM_WRITE_REG32(lsd_addr, FLSD_MIO_PWM_SYN_OFFSET, reg_val);
+    FPWM_WRITE_REG32(lsd_addr, FLSD_PWM_HADDR, reg_val);
 }
 
 
@@ -97,7 +97,7 @@ void FPwmDump(uintptr base_addr)
     printf("Off[0x%x]: FPWM_CCR_OFFSET  = 0x%08x\r\n", pwm_base_addr + FPWM_CCR_OFFSET, FPWM_READ_REG32(pwm_base_addr, FPWM_CCR_OFFSET));
 	
 #if defined(FLSD_CONFIG_BASE)
-    printf("Off[0x%x]: FPWM_LSD_OFFSET  = 0x%08x\r\n", FLSD_CONFIG_BASE + FLSD_MIO_PWM_SYN_OFFSET, FPWM_READ_REG32(FLSD_CONFIG_BASE, FLSD_MIO_PWM_SYN_OFFSET));
+    printf("Off[0x%x]: FPWM_LSD_OFFSET  = 0x%08x\r\n", FLSD_CONFIG_BASE + FLSD_PWM_HADDR, FPWM_READ_REG32(FLSD_CONFIG_BASE, FLSD_PWM_HADDR));
 #endif
     printf("\r\n");
    

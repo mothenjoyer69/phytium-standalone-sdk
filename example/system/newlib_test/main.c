@@ -33,6 +33,8 @@
 #include <stdio.h>
 #endif
 
+#include "test.h"
+
 int main()
 {
 
@@ -41,7 +43,12 @@ int main()
     LSUserShellLoop();
 #else
     /* if shell command is not enabled, run example one by one */
-    printf("Hello, Phytium Standalone SDk!\r\n");
+    test_math();
+    test_math2();
+
+    test_string();
+    test_is();
+    
 #endif
 
     return 0;

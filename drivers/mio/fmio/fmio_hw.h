@@ -55,9 +55,6 @@ enum
 {
     FMIO_FUNC_SET_I2C = 0b00,
     FMIO_FUNC_SET_UART = 0b01,
-#if defined(TARDIGRADE)
-    FMIO_FUNC_SET_PWM = 0b10,
-#endif
     FMIO_NUM_OF_MIO_FUNC
 };
 

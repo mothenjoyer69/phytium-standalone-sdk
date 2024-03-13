@@ -79,10 +79,18 @@ static void FGenericVirtualTimerHandler(s32 vector, void *param)
 	if(count == 1)
 		goto next;
 
+	if((delta - delta_old - GenericTimerFrequecy()) > 50)
+	{
+		GenericTimerStop(GENERIC_TIMER_ID0);
+		InterruptMask(GENERIC_TIMER_NS_IRQ_NUM);
+		printf("\nvirtual_counter example [failure].\r\n");
+	}
+
 	if(count == 20)
 	{
 		GenericTimerStop(GENERIC_TIMER_ID1);
 		InterruptMask(GENERIC_VTIMER_IRQ_NUM);
+		printf("\nvirtual_counter example [success].\r\n");
 	}
 		
 	f_printk("Virtual Timer count: %ld, interval ticks: %lld\r\n",
@@ -104,7 +112,7 @@ void FGenericVirtualTimerStart(void)
     InterruptInstall(GENERIC_VTIMER_IRQ_NUM, FGenericVirtualTimerHandler, NULL, NULL);
     InterruptUmask(GENERIC_VTIMER_IRQ_NUM);
 
-	f_printk("Initializing virtual timer, freq = %ld...\n", GenericTimerFrequecy());
+	f_printk("Initializing virtual timer, freq = %ld...\r\n", GenericTimerFrequecy());
 
 	ticks_per_beat = GenericTimerFrequecy() / BEATS_PER_SEC;
 

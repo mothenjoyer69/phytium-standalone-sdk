@@ -24,6 +24,9 @@ load_d2000_aarch32:
 load_d2000_aarch64:
 	$(MAKE) load_kconfig LOAD_CONFIG_NAME=d2000_aarch64_test_apu
 
+load_pd2308_aarch64:
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=pd2308_aarch64_demo_apu
+
 load_ft2004_aarch32:
 	$(MAKE) load_kconfig LOAD_CONFIG_NAME=ft2004_aarch32_dsk_apu
 

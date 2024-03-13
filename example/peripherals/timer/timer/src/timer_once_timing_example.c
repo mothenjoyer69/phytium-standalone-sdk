@@ -58,19 +58,19 @@ int FTimerOnceTimingExample()
     ret = FTimerFunctionInit(id, 0, 2000000); 
     if (FTIMER_TACHO_SUCCESS != ret)
     {
-        return ret;
+        goto exit;
     }
 
     /*Using initialization values, immediately take effect timer*/
     ret = FTimerStartTest(0, TRUE);
     if (FTIMER_TACHO_SUCCESS != ret)
     {
-        return ret;
+        goto exit;
     }
 
     /*interrupt deinit and timer control deinit*/
     FTimerDeInitTest();
-
+exit:
     /* print message on example run result */
     if (FTIMER_TACHO_SUCCESS == ret)
     {
@@ -81,5 +81,5 @@ int FTimerOnceTimingExample()
         printf("%s@%d: timer once timing example test [failure].\r\n", __func__, __LINE__);
     }
 
-    return 0;
+    return ret;
 }

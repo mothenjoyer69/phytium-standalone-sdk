@@ -80,15 +80,22 @@ const FXmacConfig fxmac_cfg_tbl[FXMAC_NUM] =
 #if defined(FXMAC0_QUEUE7_IRQ_NUM)
             FXMAC0_QUEUE7_IRQ_NUM
 #endif
-        }
+        },
+#if defined(FXMAC_CAPS)
+       .caps = FXMAC_CAPS ,
+#endif
     },
 #ifdef FXMAC1_ID
     [FXMAC1_ID] =
     {
         .instance_id = (u32)FXMAC1_ID,               /* Device ID */
         .base_address = (uintptr)FXMAC1_BASE_ADDR, /* Device base address */
+    #if defined(FXMAC0_LOOPBACK_SEL_BASE_ADDR)
         .extral_mode_base = FXMAC1_MODE_SEL_BASE_ADDR,
+    #endif
+    #if defined(FXMAC1_LOOPBACK_SEL_BASE_ADDR)
         .extral_loopback_base = FXMAC1_LOOPBACK_SEL_BASE_ADDR,
+    #endif
         .interface = FXMAC_PHY_INTERFACE_MODE_SGMII,
         .speed = 1000,
         .duplex = 1,
@@ -108,7 +115,10 @@ const FXmacConfig fxmac_cfg_tbl[FXMAC_NUM] =
             FXMAC1_QUEUE1_IRQ_NUM,
             FXMAC1_QUEUE2_IRQ_NUM,
             FXMAC1_QUEUE3_IRQ_NUM
-        }
+        },
+#if defined(FXMAC_CAPS)
+       .caps = FXMAC_CAPS ,
+#endif
     },
 #endif
 #ifdef FXMAC2_ID

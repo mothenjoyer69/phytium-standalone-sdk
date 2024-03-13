@@ -19,9 +19,9 @@
  * Modify History:
  *  Ver       Who        Date         Changes
  * -----    ------     --------    --------------------------------------
- *  1.0   liqiaozhong  2023/5/9    add basic three examples, finish PCIe probe, config 
+ *  1.0   liqiaozhong  2023/5/9    add basic three examples, finish PCIe probe, config
  *                                 space reading and writing function
- *  1.1   huangheng    2023/8/6    it is implemented with fpcie_ecam interface
+ *  1.1   huanghe     2023/8/6    it is implemented with fpcie_ecam interface
  */
 
 /***************************** Include Files *********************************/
@@ -42,7 +42,7 @@
 /************************** Constant Definitions *****************************/
 
 /**************************** Type Definitions *******************************/
-#define FPCIE_CAP_TYPE0 0   /* PCI Express Capabilities */   
+#define FPCIE_CAP_TYPE0 0   /* PCI Express Capabilities */
 #define FPCIE_CAP_TYPE1 1   /* PCI Express Extended Capabilities */
 
 /************************** Variable Definitions *****************************/
@@ -50,7 +50,7 @@ static FPcieEcam pcie_ecam_obj;
 /* list of PCIe register info */
 
 
-static struct FPcieRegInfo regs_start[] = 
+static struct FPcieRegInfo regs_start[] =
 {
     {"Device ID [31:16] | Vendor ID [15:0]", FPCIE_CCR_ID_REG},
     {"Status [31:16] | Command [15:0]", FPCIE_CCR_CMD_STATUS_REGS},
@@ -59,7 +59,7 @@ static struct FPcieRegInfo regs_start[] =
 } ;
 
 
-static struct FPcieRegInfo regs_endpoint[] = 
+static struct FPcieRegInfo regs_endpoint[] =
 {
     {"Base Address 0 [31:0]", FPCIE_CCR_BAR_ADDR0_REGS},
     {"Base Address 1 [31:0]", FPCIE_CCR_BAR_ADDR1_REGS},
@@ -158,25 +158,25 @@ static struct FPcieCapabilityInfo extend_capability_list[] =
 /************************** Function *****************************************/
 
 
-static void FPcieShowRegs(FPcieEcam *instance_p,u8 bus, u8 device, u8 function, struct FPcieRegInfo *regs,u32 regs_num)
+static void FPcieShowRegs(FPcieEcam *instance_p, u8 bus, u8 device, u8 function, struct FPcieRegInfo *regs, u32 regs_num)
 {
     u8  val_8 = 0;
     u16 val_16 = 0;
     u32 val_32 = 0;
     u32 config_data;
-    u32 cnt ; 
+    u32 cnt ;
 
     for (cnt = 0; cnt < regs_num; cnt++)
     {
-        if(FPcieEcamReadConfigSpace(instance_p,bus,device,function,regs[cnt].offset,&config_data)) 
+        if (FPcieEcamReadConfigSpace(instance_p, bus, device, function, regs[cnt].offset, &config_data))
         {
             printf("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
             return ;
         }
-        printf("\t0x%0*lx :",8,config_data) ;
-        printf("\t%d :",regs[cnt].offset) ;
-        printf("\t%s \r\n",regs[cnt].name) ;
-        
+        printf("\t0x%0*lx :", 8, config_data) ;
+        printf("\t%d :", regs[cnt].offset) ;
+        printf("\t%s \r\n", regs[cnt].name) ;
+
     }
 }
 
@@ -185,17 +185,17 @@ static void FPcieHeaderShow(FPcieEcam *instance_p, u8 bus, u8 device, u8 functio
     u32 class_code ;
     u32 config_reg ;
     u8 header_type;
-    
-    if(FPcieEcamReadConfigSpace(instance_p,bus,device,function,FPCIE_CCR_REV_CLASSID_REGS,&config_reg) != FT_SUCCESS)
+
+    if (FPcieEcamReadConfigSpace(instance_p, bus, device, function, FPCIE_CCR_REV_CLASSID_REGS, &config_reg) != FT_SUCCESS)
     {
         printf("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
         return ;
-    } 
- 
+    }
+
     class_code = FPCIE_CCR_CLASS_CODE_MASK(config_reg) ;
 
     /* read header type */
-    if(FPcieEcamReadConfigSpace(instance_p,bus,device,function,FPCIE_CCR_CLS_LT_HT_REGS,&config_reg))
+    if (FPcieEcamReadConfigSpace(instance_p, bus, device, function, FPCIE_CCR_CLS_LT_HT_REGS, &config_reg))
     {
         printf("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
         return ;
@@ -203,19 +203,19 @@ static void FPcieHeaderShow(FPcieEcam *instance_p, u8 bus, u8 device, u8 functio
     header_type = FPCIE_CCR_HEAD_TYPE_MASK(config_reg) ;
 
 
-    printf("\n\n\tFind an endpoint device %x:%x:%x\n\tHeader info:\r\n",bus,device,function );
+    printf("\n\n\tFind an endpoint device %x:%x:%x\n\tHeader info:\r\n", bus, device, function);
     printf("\n\n\tClass code =                  0x%.2x (%s)", (int)class_code, FPcieEcamClassStr(class_code));
-    FPcieShowRegs(instance_p, bus, device, function, regs_start,sizeof(regs_start)/sizeof(struct FPcieRegInfo));
+    FPcieShowRegs(instance_p, bus, device, function, regs_start, sizeof(regs_start) / sizeof(struct FPcieRegInfo));
 
 
     switch (header_type & 0x03)
     {
         case FPCIE_CCR_HEAD_TYPE0:  /* "normal" PCI device */
-            FPcieShowRegs(instance_p, bus, device, function, regs_endpoint,sizeof(regs_endpoint)/sizeof(struct FPcieRegInfo));
+            FPcieShowRegs(instance_p, bus, device, function, regs_endpoint, sizeof(regs_endpoint) / sizeof(struct FPcieRegInfo));
             break;
 
         case FPCIE_CCR_HEAD_TYPE1:  /* PCI-to-PCI bridge */
-            FPcieShowRegs(instance_p, bus, device, function, regs_bridge,sizeof(regs_bridge)/sizeof(struct FPcieRegInfo));
+            FPcieShowRegs(instance_p, bus, device, function, regs_bridge, sizeof(regs_bridge) / sizeof(struct FPcieRegInfo));
             break;
 
         case FPCIE_CCR_HEAD_TYPE2: /* PCI-to-CardBus bridge */
@@ -226,23 +226,23 @@ static void FPcieHeaderShow(FPcieEcam *instance_p, u8 bus, u8 device, u8 functio
 }
 
 
-static void FPcieScanCapability(FPcieEcam *instance_p,u8 bus, u8 device, u8 function,u32 cap_type,struct FPcieCapabilityInfo *cap_list,u32 cap_list_num)
+static void FPcieScanCapability(FPcieEcam *instance_p, u8 bus, u8 device, u8 function, u32 cap_type, struct FPcieCapabilityInfo *cap_list, u32 cap_list_num)
 {
     u8 cid;
     for (u32 i = 0; i < cap_list_num; i++)
     {
         cid = cap_list[i].cid ;
-        if(FPCIE_CAP_TYPE0 == cap_type)
+        if (FPCIE_CAP_TYPE0 == cap_type)
         {
-            if(FPcieEcamHasCapability(instance_p,bus, device, function,cap_list[i].cid))
+            if (FPcieEcamHasCapability(instance_p, bus, device, function, cap_list[i].cid))
             {
                 printf("	%s %*s", cap_list[i].name, (int)(36 - strlen(cap_list[i].name)), "");
                 printf("	cid = 0x%x\n", cid);
             }
         }
-        else 
+        else
         {
-            if(FPcieEcamHasExtendCapability(instance_p,bus, device, function,cap_list[i].cid))
+            if (FPcieEcamHasExtendCapability(instance_p, bus, device, function, cap_list[i].cid))
             {
                 printf("	%s %*s", cap_list[i].name, (int)(36 - strlen(cap_list[i].name)), "");
                 printf("	cid = 0x%x\n", cid);
@@ -254,12 +254,21 @@ static void FPcieScanCapability(FPcieEcam *instance_p,u8 bus, u8 device, u8 func
 /* function of PCIe config space read example */
 int FPcieConfigReadExample(void)
 {
-    u8 bus,dev,function;
+    FError ret = FT_SUCCESS;
+    u8 bus, dev, function;
     /* PCIe probe */
-    FPcieEcamCfgInitialize(&pcie_ecam_obj, FPcieEcamLookupConfig(FPCIE_ECAM_INSTANCE0),NULL); /* load base addr information of MMIO and IO space */
+    ret =  FPcieEcamCfgInitialize(&pcie_ecam_obj, FPcieEcamLookupConfig(FPCIE_ECAM_INSTANCE0), NULL); /* load base addr information of MMIO and IO space */
     printf("\n\tPCI:\n");
+    if (ret != FT_SUCCESS)
+    {
+        goto exit;
+    }
 
-    FPcieEcamEnumerateBus(&pcie_ecam_obj, 0); /* scan bus0 and print BDF information of found devices */
+    ret =   FPcieEcamEnumerateBus(&pcie_ecam_obj, 0); /* scan bus0 and print BDF information of found devices */
+    if (ret != FT_SUCCESS)
+    {
+        goto exit;
+    }
 
     for (u32 i = 0; i < pcie_ecam_obj.scans_bdf_count; i++)
     {
@@ -268,13 +277,21 @@ int FPcieConfigReadExample(void)
         function = pcie_ecam_obj.scans_bdf[i].function;
         FPcieHeaderShow(&pcie_ecam_obj, bus, dev, function) ;
         printf("\r\n\tPCie capability: \r\n") ;
-        FPcieScanCapability(&pcie_ecam_obj, bus, dev, function,FPCIE_CAP_TYPE0,capability_list,sizeof(capability_list)/sizeof(struct FPcieCapabilityInfo)) ;
+        FPcieScanCapability(&pcie_ecam_obj, bus, dev, function, FPCIE_CAP_TYPE0, capability_list, sizeof(capability_list) / sizeof(struct FPcieCapabilityInfo)) ;
         printf("\r\n\tPCie extend capability \r\n") ;
-        FPcieScanCapability(&pcie_ecam_obj, bus, dev, function,FPCIE_CAP_TYPE1,extend_capability_list,sizeof(extend_capability_list)/sizeof(struct FPcieCapabilityInfo)) ;
+        FPcieScanCapability(&pcie_ecam_obj, bus, dev, function, FPCIE_CAP_TYPE1, extend_capability_list, sizeof(extend_capability_list) / sizeof(struct FPcieCapabilityInfo)) ;
     }
 
     /* print message on example run result */
-    printf("\n%s@%d: PCIe config space read example finish.\r\n", __func__, __LINE__);
-
-    return 0;
+exit:
+    if (ret == FT_SUCCESS)
+    {
+        printf("\n%s@%d: PCIe config space read example [success].\r\n", __func__, __LINE__);
+        return 0;
+    }
+    else
+    {
+        printf("\n%s@%d: PCIe config space read example [failure].\r\n", __func__, __LINE__);
+        return 1;
+    }
 }

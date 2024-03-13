@@ -253,6 +253,26 @@ void FXmacSelectClk(FXmac *instance_p)
 
     FXmacHighSpeedConfiguration(instance_p,speed);
 }
+
+#elif defined(FXMAC_CLK_TYPE_2)
+void FXmacSelectClk(FXmac *instance_p)
+{
+    u32 reg_value;
+
+    u32 speed = instance_p->config.speed;
+    FASSERT(instance_p != NULL);
+    FASSERT((speed == FXMAC_SPEED_10) || (speed == FXMAC_SPEED_100) || (speed == FXMAC_SPEED_1000) || (speed == FXMAC_SPEED_2500) || (speed == FXMAC_SPEED_10000));
+
+    if(speed == FXMAC_SPEED_10000)
+    {
+        FXMAC_PRINT_I("FXMAC_SPEED_10000 is not set high speed\r\n");
+    }
+    else
+    {
+        FXmacHighSpeedConfiguration(instance_p,speed);
+    }
+}
+
 #else
 void FXmacSelectClk(FXmac *instance_p)
 {

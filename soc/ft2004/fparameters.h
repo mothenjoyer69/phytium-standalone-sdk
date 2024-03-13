@@ -150,12 +150,26 @@ extern "C"
 #define GICV3_RD_SIZE   (8U << 16)
 
 /* GPIO */
+#define FGPIO_PORT_A_B_TYPE /* include A and B port */
 #define FGPIO0_BASE_ADDR  0x28004000
 #define FGPIO1_BASE_ADDR  0x28005000
 
 #define FGPIO0_ID      0
 #define FGPIO1_ID      1
 #define FGPIO_NUM      2
+
+/* gpio特性
+bit0： 中断类型，1表示单独中断，0表示合成中断
+bit1： port分组，1表示有port a/b分组，0表示无分组
+ */
+#define FGPIO_CAPACITY_IRQ_TYPE   BIT(0)
+#define FGPIO_CAPACITY_PORT_TYPE  BIT(1)
+
+#define FGPIO0_CAPACITY FGPIO_CAPACITY_PORT_TYPE
+#define FGPIO1_CAPACITY FGPIO_CAPACITY_PORT_TYPE
+
+#define FGPIO_CTRL_PIN_NUM              8U
+#define FGPIO_PIN_IRQ_BASE              42U
 
 #define FGPIO0_IRQ_NUM 42 /* gpio0 irq number */
 #define FGPIO1_IRQ_NUM 43 /* gpio1 irq number */
@@ -169,6 +183,10 @@ extern "C"
 #define FSPI_NUM 2
 #define FSPI0_IRQ_NUM 50
 #define FSPI1_IRQ_NUM 51
+
+#define FSPI_DMA_CAPACITY       BIT(0)
+#define FSPIM0_DMA_CAPACITY     0
+#define FSPIM1_DMA_CAPACITY     0
 
 /* QSPI */
 #define FQSPI0_ID   0

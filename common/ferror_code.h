@@ -73,6 +73,7 @@ typedef enum
     ErrBspQSpi,
     ErrBspMio,
     ErrBspI2c,
+    ErrBspI3c,
     ErrBspMmc,
     ErrBspWdt,
     ErrGic,

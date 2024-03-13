@@ -156,6 +156,10 @@ int FOpenampExample(void)
         ECHO_DEV_SLAVE_DEBUG_E("Failed to running echoapp");
         return platform_cleanup(platform);
     }
+    
+    platform_release_rpmsg_vdev(rpdev, platform);
     ECHO_DEV_SLAVE_DEBUG_I("Stopping application...");
+    platform_cleanup(platform);
+    
     return ret;
 }

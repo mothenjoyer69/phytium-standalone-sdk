@@ -117,10 +117,6 @@ extern "C"
 #define FPWM_CCR_MASK           GENMASK(15, 0)
 #define FPWM_CCR_GPIO	        BIT(16)
 
-/* pwm lsd cfg, lsd pwm sync control */
-#define FLSD_MIO_PWM_SYN_OFFSET 0x20
-#define FLSD_MIO_PWM_SYN_MASK   GENMASK(7, 0)
-
 /***************** Macros (Inline Functions) Definitions *********************/
 
 /* 读FPWM寄存器 */

@@ -1,3 +1,127 @@
+# Phytium Standalone SDK 2024-03-13 ChangeLog
+
+Change Log since 2024-03-08
+
+## example 
+
+- Modify gic and gpio example to fit pd2308
+
+# Phytium Standalone SDK 2024-03-08 ChangeLog
+
+Change Log since 2024-03-08
+
+## example 
+
+- Modify can,i3c example to automate testing
+
+# Phytium Standalone SDK 2024-03-12 ChangeLog
+
+Change Log since 2024-03-12
+
+## soc 
+
+- delete the config of CONFIG_USE_SPINLOCK
+
+## common 
+
+- add exit func for loginfo to avoid spinlock locked in fdebug.c
+
+# Phytium Standalone SDK 2024-03-12 ChangeLog
+
+Change Log since 2024-03-12
+
+## arch
+
+- Update L3 cache policy
+
+## example 
+
+- Update readme
+
+## third-party
+
+- Add openamp cache policy
+
+##tools
+
+- Update L3 cache policy of new boot code
+
+# Phytium Standalone SDK 2024-03-12 ChangeLog
+
+Change Log since 2024-03-11
+
+## example 
+
+- Modify ipc && pcie && pmu && psci example to automate auto_testing.
+
+
+# Phytium Standalone SDK 2024-03-11 ChangeLog
+
+Change Log since 2024-03-11
+
+## example 
+
+- Modify ipc example to automate auto_testing.
+- Modify network example to automate auto_testing.
+
+# Phytium Standalone SDK 2024-03-08 ChangeLog
+
+Change Log since 2024-03-08
+
+## example 
+
+- Modify example to automate testing
+
+# Phytium Standalone SDK 2024-03-08 ChangeLog
+
+Change Log since 2024-03-08
+
+## example 
+
+- Fix some examples error and update default configs
+
+# Phytium Standalone SDK 2024-03-08 ChangeLog
+
+Change Log since 2024-03-07
+
+## board
+
+- Add pd2308 demo board
+
+## drivers
+
+- Add i3c driver
+- Modify gpio, spim driver
+
+## example 
+
+- Add i3c and pmbus examples
+- Modify i2c, gpio examples
+
+# Phytium Standalone SDK 2024-03-08 ChangeLog
+
+Change Log since 2024-03-07
+
+## example
+
+- Modify some test examples for automated testing
+
+# Phytium Standalone SDK 2024-03-05 ChangeLog
+
+Change Log since 2024-03-02
+
+## common 
+
+- Modify fdebug.c to avoid the stack overflow
+
+# Phytium Standalone SDK 2024-03-05 ChangeLog
+
+Change Log since 2024-03-02
+
+## drivers
+
+- Modify non-standard code
+
 # Phytium Standalone SDK 2024-03-04 ChangeLog
 
 Change Log since 2024-03-01
@@ -2227,18 +2351,6 @@ Change Log since 2023-02-07
 ## script
 
 - add script to support ymodem flash and serial access
-
-# Phytium Standalone SDK 2023-01-30 ChangeLog
-
-Change Log since 2023-01-10
-
-## example
-
-- Adapt to tardigrade
-
-## driver
-
-- Adapt to tardigrade
 
 # Phytium Standalone SDK 2023-01-18 v1.0.0 ChangeLog
 

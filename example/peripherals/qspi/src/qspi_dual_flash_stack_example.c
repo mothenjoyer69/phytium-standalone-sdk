@@ -91,10 +91,15 @@ static FError FQspiFlashWriteThenRead(FQspiCtrl *pctrl, u8 channel, u32 chip_add
         FQSPI_ERROR("Failed to read CSN%d mem, read len = %d.\r\n", channel, read_len);
         return FQSPI_NOT_READY;
     }
-    else
+    /*Check if read_buf and write_buf are equal */
+    for (u32 i = 0; i < DAT_LENGTH; i++)
     {
-        printf("Read CSN%d norflash successfully!\r\n", channel);
-    }
+        if (read_buf[i] != write_buf[i])
+        {
+            return FQSPI_INVAL_PARAM;
+        }
+    }  
+    printf("Read CSN%d norflash successfully!\r\n", channel);
     /*print the read content*/
     FtDumpHexByte(read_buf, DAT_LENGTH);
 
@@ -107,12 +112,10 @@ int FQspiDualFlashStackExample()
     u32 qspi_id = FQSPI0_ID;
     u32 ret = FQSPI_SUCCESS;
     u32 rw_start_addr;
-    u8 read_buf[DAT_LENGTH];
     u8 write_buf[DAT_LENGTH] = {0};
     size_t read_len;
 
-
-#ifdef CONFIG_TARGET_E2000
+#if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_PD2308_DEMO_BOARD)
     /*init iomux*/
     FIOMuxInit();
     FIOPadSetQspiMux(FQSPI0_ID, FQSPI_CS_0);
@@ -125,7 +128,7 @@ int FQspiDualFlashStackExample()
     if (FQSPI_SUCCESS != ret)
     {
         FQSPI_ERROR("Qspi init failed !\r\n");
-        return FQSPI_NOT_READY;
+        goto exit;
     }
     else
     {
@@ -137,7 +140,7 @@ int FQspiDualFlashStackExample()
     if (FQSPI_SUCCESS != ret)
     {
         FQSPI_ERROR("Qspi flash detect failed !\r\n");
-        return FQSPI_NOT_READY;
+        goto exit;
     }
     else
     {
@@ -164,19 +167,20 @@ int FQspiDualFlashStackExample()
 
     /*qspi deinit */
     FQspiDeInitialize(&qspi_ctrl);
-#ifdef CONFIG_TARGET_E2000
+#if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_PD2308_DEMO_BOARD)
     FIOMuxDeInit(); /*init iomux */
 #endif
+
+exit:
     /* print message on example run result */
     if (ret == FT_SUCCESS)
     {
-        printf("%s@%d: qspi dual flash stack example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: qspi dual flash stack example [success].\r\n", __func__, __LINE__);;
     }
     else
     {
-        printf("%s@%d: qspi dual flash stack example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
-        return FQSPI_NOT_SUPPORT;
+        printf("%s@%d: qspi dual flash stack example [failure], ret = %d \r\n", __func__, __LINE__, ret);
     }
-    
+
     return ret;
 }

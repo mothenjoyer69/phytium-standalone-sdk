@@ -108,14 +108,15 @@ static void FAdcIrqAllDisable(FAdcCtrl *instance_p)
 /* function of adc intr mode get vol example */
 int FAdcIntrReadExample(u32 adc_id)
 {
+    FError ret = FADC_SUCCESS;
     /* Exit with message if adc_id is un-usable in target board */
     if (! adc_id < FADC_NUM)
     {
         FADC_TEST_ERROR("The adc_id can not be used.\n");
-        return FADC_ERR_CMD_FAILED;
+        ret = FADC_ERR_INVAL_PARM;
+        goto exit;
     }
     
-    FError ret = FADC_SUCCESS;
     /* init FAdc instance */
     memset(&adc_ctrl, 0, sizeof(adc_ctrl));
     memset(&adc_config, 0, sizeof(adc_config));
@@ -124,7 +125,7 @@ int FAdcIntrReadExample(u32 adc_id)
     if (ret != FADC_SUCCESS)
     {
         FADC_TEST_ERROR("FAdcCfgInitialize failed.\n");
-        return FADC_ERR_CMD_FAILED;
+        goto exit;
     }
 
     /* adc convert config */
@@ -138,7 +139,7 @@ int FAdcIntrReadExample(u32 adc_id)
     if (ret != FADC_SUCCESS)
     {
         FADC_TEST_ERROR("FAdcVariableConfig failed.\n");
-        return FADC_ERR_CMD_FAILED;
+        goto exit;
     }
 
     /* adc channel threshold config */
@@ -164,7 +165,7 @@ int FAdcIntrReadExample(u32 adc_id)
         if (ret != FADC_SUCCESS)
         {
             FADC_TEST_ERROR("FAdcChannelThresholdSet failed.\n");
-            return FADC_ERR_CMD_FAILED;
+            goto exit;
         }
 
         /*adc channel enable*/
@@ -204,15 +205,14 @@ int FAdcIntrReadExample(u32 adc_id)
     FAdcDeInitialize(&adc_ctrl);
 
     FIOMuxDeInit();/*init iomux */
-
+exit:
     if (ret == FT_SUCCESS)
     {
-        printf("%s@%d: adc intr mode get vol example test success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: adc intr mode get vol example [success]. \r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: adc intr mode get vol example test failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
-        return FADC_ERR_CMD_FAILED;
+        printf("%s@%d: adc intr mode get vol example [failure], ret = %d \r\n", __func__, __LINE__, ret);
     }
 
     return ret;

@@ -22,6 +22,7 @@
  * 1.0   zhugengyu  2021/12/2    init
  * 1.1   zhugengyu  2022/6/6     modify according to tech manual.
  * 2.0   zhugengyu  2023/9/16    rename as sdif, support SD 3.0 and rework clock timing
+ * 2.1   huangjin   2023/12/22   modify according to tech manual
  */
 
 /***************************** Include Files *********************************/
@@ -53,6 +54,7 @@ const FSdifConfig FSDIF_CONFIG_TBL[FSDIF_NUM] =
         .get_tuning   = NULL,
     },
 
+#ifdef FSDIF1_ID
     [FSDIF1_ID] =
     {
         .instance_id = FSDIF1_ID,
@@ -62,6 +64,7 @@ const FSdifConfig FSDIF_CONFIG_TBL[FSDIF_NUM] =
         .non_removable  = FALSE,
         .get_tuning  = NULL,
     }
+#endif
 };
 
 

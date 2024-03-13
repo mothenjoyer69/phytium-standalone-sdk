@@ -36,11 +36,6 @@
 #include "fsleep.h"
 #include "fio_mux.h"
 
-#if defined(TARDIGRADE)
-#include "fmio_hw.h"
-#include "fmio.h"
-#endif
-
 #include "sdkconfig.h"
 #ifndef SDK_CONFIG_H__
     #warning "Please include sdkconfig.h"
@@ -61,67 +56,6 @@ static FPwmConfig pwm_config;
 /************************** Function Prototypes ******************************/
 
 /************************** Function *****************************************/
-
-#if defined(TARDIGRADE)
-static FMioCtrl mio_ctrl;
-
-static FError FMioPwmInit(void)
-{
-    FError ret = FT_SUCCESS;
-    FPwmCtrl *pwm_instance_p = &pwm_ctrl;
-    FMioCtrl *mio_instance_p = &mio_ctrl;
-
-    const FMioConfig *mio_config_p ;
-
-    FPwmConfig pwm_config;
-
-    FIOPadSetMioMux(FMIO1_ID);
-
-    mio_config_p = FMioLookupConfig(PWM_MIO);
-    if (NULL == mio_config_p)
-    {
-        printf("Mio error inval parameters.\r\n");
-        return FMIO_ERR_INVAL_PARM;
-    }
-
-    mio_instance_p->config = *mio_config_p;
-
-    printf("mio_base_addr=%p.\r\n", mio_instance_p->config.mio_base_addr);
-    ret = FMioFuncInit(mio_instance_p, FMIO_FUNC_SET_PWM);
-    if (ret != FT_SUCCESS)
-    {
-        printf("Pwm mio init error.\r\n");
-        return ret;
-    }
-    else
-    {
-        printf("Pwm mio function init ok.\r\n");
-    }
-
-
-    /* get standard config of pwm */
-    pwm_config = *FPwmLookupConfig(FPWM0_ID);
-
-    /* Modify configuration */
-    pwm_config.pwm_base_addr = FMioFuncGetAddress(mio_instance_p, FMIO_FUNC_SET_PWM);
-    pwm_config.irq_num[FPWM_CHANNEL_0] = FMioFuncGetIrqNum(mio_instance_p, FMIO_FUNC_SET_PWM);
-
-    FPwmDeInitialize(pwm_instance_p);
-    /* Initialization */
-    ret = FPwmCfgInitialize(pwm_instance_p, &pwm_config);
-    if(ret != FT_SUCCESS)
-    {
-        return ret;
-    }
-
-    /*  callback function for interrupt  */
- 
-    printf("Pwm channel base addr:0x%x.\r\n",
-            pwm_instance_p->config.pwm_base_addr);
-    
-    return ret;
-}
-#endif
 
 static void FPwmCounterIrqCallback(void *args)
 {
@@ -155,9 +89,7 @@ int FPwmDualChannelExample()
     FPwmVariableConfig pwm_cfg;
     /*init iomux*/
     FIOMuxInit(); 
-#if defined(TARDIGRADE)
-    FMioPwmInit();
-#else   
+
     /*set channel 0 and 1 iopad*/
     FIOPadSetPwmMux(pwm_id, 0);
     FIOPadSetPwmMux(pwm_id, 1);
@@ -170,10 +102,8 @@ int FPwmDualChannelExample()
     if (ret != FPWM_SUCCESS)
     {
         FPWM_ERROR("FPwmCfgInitialize failed.");
-        return FPWM_ERR_CMD_FAILED;
+        goto exit;
     }
-
-#endif
 
     /*set pwm channel_0 configuration*/
     memset(&pwm_cfg, 0, sizeof(pwm_cfg));
@@ -188,7 +118,7 @@ int FPwmDualChannelExample()
     if (ret != FPWM_SUCCESS)
     {
         FPWM_ERROR("FPwmVariableSet failed.");
-        return FPWM_ERR_CMD_FAILED;
+        goto exit;
     }
 
     /*set pwm channel_1 configuration*/
@@ -204,7 +134,7 @@ int FPwmDualChannelExample()
     if (ret != FPWM_SUCCESS)
     {
         FPWM_ERROR("FPwmVariableSet failed.");
-        return FPWM_ERR_CMD_FAILED;
+        goto exit;
     }
 
     /*enable channel_0 interrupt*/
@@ -223,14 +153,13 @@ int FPwmDualChannelExample()
         pwm_cfg.pwm_pulse = (pwm_cfg.pwm_pulse + PWM_PULSE_CHANGE) % pwm_cfg.pwm_period;
         FPwmPulseSet(&pwm_ctrl, FPWM_CHANNEL_0, pwm_cfg.pwm_pulse);
         FPwmPulseSet(&pwm_ctrl, FPWM_CHANNEL_1, pwm_cfg.pwm_pulse);
-		#if defined(TARDIGRADE)
-        /* toggle gpio output */
-        FPwmGpioSet(&pwm_ctrl, FPWM_CHANNEL_0, (i%2));
-        FPwmGpioSet(&pwm_ctrl, FPWM_CHANNEL_1, (i%2));
-		#endif
         printf("count= %d, pwm_pulse = %d\n", i, pwm_cfg.pwm_pulse);
         fsleep_seconds(1);
     }
+
+    /* interrupt deinit */
+    InterruptMask(pwm_ctrl.config.irq_num[FPWM_CHANNEL_0]);
+    InterruptMask(pwm_ctrl.config.irq_num[FPWM_CHANNEL_1]);    
 
     /*disable pwm*/
     FPwmDisable(&pwm_ctrl, FPWM_CHANNEL_0);
@@ -240,16 +169,16 @@ int FPwmDualChannelExample()
     FPwmDeInitialize(&pwm_ctrl);
     /*deinit iopad*/
     FIOMuxDeInit();
+
+exit:
     /* print message on example run result */
     if (ret == FPWM_SUCCESS)
     {
-        printf("%s@%d: pwm dual channel example success !!! \r\n", __func__, __LINE__);
-        printf("[system_example_pass]\r\n");
+        printf("%s@%d: pwm dual channel example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: pwm dual channel example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
-        return FPWM_ERR_CMD_FAILED;
+        printf("%s@%d: pwm dual channel example [failure], ret = %d \r\n", __func__, __LINE__, ret);
     }
 
     return ret;

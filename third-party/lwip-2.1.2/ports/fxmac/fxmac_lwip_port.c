@@ -277,6 +277,11 @@ FError FXmacSgsend(FXmacLwipPort *instance_p, struct pbuf *p)
         txbd = FXMAC_BD_RING_NEXT(txring, txbd);
     }
     FXMAC_BD_SET_LAST(last_txbd);
+    /* The bdindex always points to the first free_head in tx_bdrings */
+    if ((instance_p->instance).config.caps & FXMAC_CAPS_TAILPTR)
+    {   
+         bdindex = FXMAC_BD_TO_INDEX(txring, txbd);
+    }
     /* For fragmented packets, remember the 1st BD allocated for the 1st
        packet fragment. The used bit for this BD should be cleared at the end
        after clearing out used bits for other fragments. For packets without
@@ -301,6 +306,12 @@ FError FXmacSgsend(FXmacLwipPort *instance_p, struct pbuf *p)
         FXMAC_LWIP_PORT_XMAC_PRINT_E("sgsend: Error submitting TxBD\r\n");
         return ERR_GENERAL;
     }
+
+    if ((instance_p->instance).config.caps & FXMAC_CAPS_TAILPTR)
+    {   
+        FXMAC_WRITEREG32((instance_p->instance).config.base_address, FXMAC_TAIL_QUEUE(0), BIT(31)|bdindex);
+    }
+
     /* Start transmit */
     FXMAC_WRITEREG32((instance_p->instance).config.base_address,
                      FXMAC_NWCTRL_OFFSET,
@@ -640,6 +651,11 @@ FError FXmacInitDma(FXmacLwipPort *instance_p)
     FXmacSetQueuePtr(&(instance_p->instance), instance_p->instance.tx_bd_queue.bdring.phys_base_addr, 0, (u16)FXMAC_SEND);
     FXmacSetQueuePtr(&(instance_p->instance), instance_p->instance.rx_bd_queue.bdring.phys_base_addr, 0, (u16)FXMAC_RECV);
     
+    if ((instance_p->instance).config.caps & FXMAC_CAPS_TAILPTR)
+    {   
+        FXMAC_WRITEREG32((instance_p->instance).config.base_address, FXMAC_TAIL_QUEUE(0), BIT(31)|0);
+    }
+
     return 0;
 }
 
@@ -1224,6 +1240,13 @@ FError FXmacLwipPortInit(FXmacLwipPort *instance_p)
     {
         xmac_p->mask &= (~FXMAC_IXR_RXCOMPL_MASK);
     }
+
+    if ((instance_p->instance).config.caps & FXMAC_CAPS_TAILPTR)
+    {   
+        FXmacSetOptions(xmac_p, FXMAC_TAIL_PTR_OPTION, 0);
+        xmac_p->mask &= (~FXMAC_IXR_TXUSED_MASK);
+    }
+
 
     FxmacFeatureSetOptions(instance_p->feature,xmac_p);
 

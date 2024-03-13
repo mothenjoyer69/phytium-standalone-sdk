@@ -273,7 +273,7 @@ int FCanIntrLoopbackExample()
         if (ret != FCAN_SUCCESS)
         {
             FCAN_TEST_DEBUG("Can%d Initialize error.", can_id);
-            return FCAN_FAILURE;
+            goto exit;
         }
         /*disable canfd, configured as can mode*/
         FCanFdEnable(&can[can_id], FALSE);
@@ -300,14 +300,14 @@ int FCanIntrLoopbackExample()
         if (ret != FCAN_SUCCESS)
         {
             FCAN_TEST_ERROR("Can%d set arb segment baudrate error.", can_id);
-            return FCAN_FAILURE;
+            goto exit;
         }
 
         ret = FCanBaudrateSet(&can[can_id], &data_segment_config);
         if (ret != FCAN_SUCCESS)
         {
             FCAN_TEST_ERROR("Can%d set data segment baudrate error.", can_id);
-            return FCAN_FAILURE;
+            goto exit;
 
         }
     }
@@ -336,7 +336,7 @@ int FCanIntrLoopbackExample()
             if (ret != FCAN_SUCCESS)
             {
                 FCAN_TEST_ERROR("Can%d set mask filter error", can_id);
-                return FCAN_FAILURE;
+                goto exit;
 
             }
             /* Identifier mask enable */
@@ -372,7 +372,7 @@ int FCanIntrLoopbackExample()
             if (ret != 0)
             {
                 FCAN_TEST_ERROR("Can%d send %d times error.", FCAN0_ID, send_times);
-                return FCAN_FAILURE;
+                goto exit;
             }
             fsleep_millisec(CAN_LOOPBACK_TEST_PERIAD_MS);
         }
@@ -400,7 +400,7 @@ int FCanIntrLoopbackExample()
             if (ret != 0)
             {
                 FCAN_TEST_ERROR("Can%d send %d times error.", FCAN1_ID, send_times);
-                return FCAN_FAILURE;
+                goto exit;
             }
             fsleep_millisec(CAN_LOOPBACK_TEST_PERIAD_MS);
         }
@@ -415,15 +415,16 @@ int FCanIntrLoopbackExample()
     }
     
     FIOMuxDeInit();/*init iomux */
+    
+exit:
     /* print message on example run result */
     if (ret == FT_SUCCESS && can0_recv_irq_flag == 1 && can1_recv_irq_flag == 1)
     {
-        printf("%s@%d: can interrupt loopback mode example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: can interrupt loopback mode example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: can interrupt loopback mode example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
-        return FCAN_FAILURE;
+        printf("%s@%d: can interrupt loopback mode example [failure], ret = %d \r\n", __func__, __LINE__, ret);
     }
 
     return ret;

@@ -25,6 +25,10 @@ config_d2000_aarch32:
 	$(MAKE) -C ./driver_core load_kconfig LOAD_CONFIG_NAME=d2000_aarch32_test_openamp_driver_core
 	$(MAKE) -C ./device_core load_kconfig LOAD_CONFIG_NAME=d2000_aarch32_test_openamp_device_core
 
+config_pd2308_aarch64:
+	$(MAKE) -C ./core0 load_kconfig LOAD_CONFIG_NAME=pd2308_aarch64_demo_openamp_core0
+	$(MAKE) -C ./core1 load_kconfig LOAD_CONFIG_NAME=pd2308_aarch64_demo_openamp_core1
+
 config_ft2004_aarch64:
 	$(MAKE) -C ./driver_core load_kconfig LOAD_CONFIG_NAME=ft2004_aarch64_dsk_openamp_driver_core
 	$(MAKE) -C ./device_core load_kconfig LOAD_CONFIG_NAME=ft2004_aarch64_dsk_openamp_device_core

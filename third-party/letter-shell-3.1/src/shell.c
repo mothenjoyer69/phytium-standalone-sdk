@@ -96,6 +96,8 @@ enum
 #define SHELL_PLATFORM      "E2000S  "
 #elif defined(CONFIG_TARGET_PHYTIUMPI) 
 #define SHELL_PLATFORM      "PHYTIUMPI  "
+#elif defined(CONFIG_TARGET_PD2308) 
+#define SHELL_PLATFORM      "PD2308  "
 #else
 #define SHELL_PLATFORM      "Unkonwn  "
 #endif

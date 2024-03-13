@@ -139,20 +139,21 @@ const FPwmConfig FPwmConfigTbl[FPWM_NUM] =
 
 };
 
-#elif defined(TARDIGRADE) 
+#elif defined(SOC_TARGET_PD2308) 
 /* default configs of pwm ctrl */
 const FPwmConfig FPwmConfigTbl[FPWM_NUM] =
 {
     [FPWM0_ID] = 
     {
         .instance_id = FPWM0_ID,
-        .pwm_base_addr = FPWM0_BASE_ADR,
+        .db_base_addr = FPWM0_BASE_ADR,
+        .pwm_base_addr = FPWM0_BASE_ADR + FPWM_OFFSET,
         .base_clk = FPWM_CLK_FREQ_HZ,
         .irq_num[FPWM_CHANNEL_0] = FPWM0_IRQ_NUM,
+        .irq_num[FPWM_CHANNEL_1] = FPWM1_IRQ_NUM,
         .irq_prority[FPWM_CHANNEL_0] = 0,
+        .irq_prority[FPWM_CHANNEL_1] = 0,
         .instance_name = "PWM_CTRL0",
     },
-
 };
-
 #endif

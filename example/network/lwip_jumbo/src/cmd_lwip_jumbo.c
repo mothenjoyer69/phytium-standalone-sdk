@@ -13,7 +13,7 @@
  * 
  * FilePath: cmd_lwip_jumbo.c
  * Created Date: 2023-11-08 16:05:47
- * Last Modified: 2023-11-08 17:32:36
+ * Last Modified: 2024-03-11 11:45:04
  * Description:  This file is for lwip jumbo example cmd catalogue.
  * 
  * Modify History:
@@ -61,7 +61,7 @@ static void LwipJumboExampleUsage(void)
 {
     printf("Usage:\r\n");
     printf("lwip jumbo\r\n");
-    printf("-- run lwip ipv4 mode example to initialize mac controller and enable jumbo capability of mac \r\n");
+    printf("-- run lwip ipv4 mode example to initialize mac controller and enable jumbo capability of mac\r\n");
 }
 
 /* entry function for lwip jumbo example */

@@ -795,14 +795,14 @@ FError FPwmCfgInitialize(FPwmCtrl *pctrl, const FPwmConfig *input_config_p)
     FPwmDeInitialize(pctrl);
 
     pctrl->config = *input_config_p;
-#if defined(SOC_TARGET_E2000) 
+    
     ret = FPwmDbReset(pctrl);
     if (ret != FPWM_SUCCESS)
     {
         FPWM_ERROR("%s ,The FPwmDbReset call failed");
         return FPWM_ERR_CMD_FAILED;
     }
-#endif
+
     pctrl->is_ready = FT_COMPONENT_IS_READY;
 
     return ret;

@@ -63,6 +63,11 @@ config_phytiumpi_aarch32:
 	$(MAKE) -C $(MASTER_PROJECT_DIR) load_kconfig LOAD_CONFIG_NAME=phytiumpi_aarch32_firefly_gic_master
 	$(MAKE) -C $(SLAVE_PROJECT_DIR) load_kconfig LOAD_CONFIG_NAME=phytiumpi_aarch32_firefly_gic_slave
 
+config_pd2308_aarch64:
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=pd2308_aarch64_demo_boot
+	$(MAKE) -C $(MASTER_PROJECT_DIR) load_kconfig LOAD_CONFIG_NAME=pd2308_aarch64_demo_gic_master
+	$(MAKE) -C $(SLAVE_PROJECT_DIR) load_kconfig LOAD_CONFIG_NAME=pd2308_aarch64_demo_gic_slave
+
 menuconfig_master:
 	$(MAKE) -C $(MASTER_PROJECT_DIR) menuconfig
 

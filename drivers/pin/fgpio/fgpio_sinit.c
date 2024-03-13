@@ -39,38 +39,11 @@
 /************************** Function Prototypes ******************************/
 
 /************************** Variable Definitions *****************************/
-#if defined(FGPIO_VERSION_1)|| defined(TARDIGRADE) /* FT2000-4, D2000 */
-extern const FGpioConfig fgpio_cfg_tbl[FGPIO_NUM];
-#elif defined(FGPIO_VERSION_2) /* E2000 GPIO 0 ~ 5 */
 extern FGpioConfig fgpio_cfg_tbl[FGPIO_NUM];
-#endif
 
 /*****************************************************************************/
 
-#if defined(FGPIO_VERSION_1) || defined(TARDIGRADE) /* FT2000-4, D2000 */
-/**
- * @name: FGpioLookupConfig
- * @msg: 获取GPIO控制器的默认配置
- * @return {const FGpioConfig *} GPIO控制器的默认配置
- * @param {u32} instance_id, GPIO控制器实例号
- */
-const FGpioConfig *FGpioLookupConfig(u32 instance_id)
-{
-    const FGpioConfig *ptr = NULL;
-    u32 index;
 
-    for (index = 0; index < FGPIO_NUM; index++)
-    {
-        if (fgpio_cfg_tbl[index].instance_id == instance_id)
-        {
-            ptr = &fgpio_cfg_tbl[index];
-            break;
-        }
-    }
-
-    return ptr;
-}
-#elif defined(FGPIO_VERSION_2) /* E2000 GPIO 0 ~ 5 */
 /**
  * @name: FGpioSetIrqNum
  * @msg: 设置GPIO控制器各引脚的中断号
@@ -78,13 +51,15 @@ const FGpioConfig *FGpioLookupConfig(u32 instance_id)
  * @param {u32} instance_id, GPIO控制器实例号
  * @param {FGpioConfig} *ptr, GPIO控制器的默认配置
  */
-static void FGpioSetIrqNum(u32 instance_id, FGpioConfig *ptr)
+static void FGpioSetIrqNum(FGpioConfig *ptr)
 {
     u32 pin_id;
     u32 irq_num;
+    u32 instance_id = ptr->instance_id;
 
-    if (FGPIO_WITH_PIN_IRQ >= instance_id) /* GPIO 0 ~ 2 */
+    if(ptr->caps & FGPIO_CAPACITY_IRQ_TYPE)
     {
+#define FGPIO_PIN_IRQ_NUM_GET(id, pin)  (FGPIO_PIN_IRQ_BASE + FGPIO_CTRL_PIN_NUM * (id) + (pin))
         /* each pin has its own interrupt id */
         for (pin_id = FGPIO_PIN_0; pin_id < FGPIO_PIN_NUM; pin_id++)
         {
@@ -93,19 +68,42 @@ static void FGpioSetIrqNum(u32 instance_id, FGpioConfig *ptr)
     }
     else
     {
+#if defined(FGPIO_0_IRQ_NUM)
+        if (FGPIO0_ID == instance_id)
+        {
+            irq_num = FGPIO_0_IRQ_NUM;
+        }
+#endif
+#if defined(FGPIO_1_IRQ_NUM)
+        if (FGPIO1_ID == instance_id)
+        {
+            irq_num = FGPIO_1_IRQ_NUM;
+        }
+#endif
+#if defined(FGPIO_2_IRQ_NUM) 
+        if (FGPIO2_ID == instance_id)
+        {
+            irq_num = FGPIO_2_IRQ_NUM;
+        }
+#endif
+#if defined(FGPIO_3_IRQ_NUM)      
         if (FGPIO3_ID == instance_id)
         {
             irq_num = FGPIO_3_IRQ_NUM;
         }
-        else if (FGPIO4_ID == instance_id)
+#endif        
+#if defined(FGPIO_4_IRQ_NUM)  
+        if (FGPIO4_ID == instance_id)
         {
             irq_num = FGPIO_4_IRQ_NUM;
         }
-        else if (FGPIO5_ID == instance_id)
+#endif
+#if defined(FGPIO_5_IRQ_NUM)  
+        if (FGPIO5_ID == instance_id)
         {
             irq_num = FGPIO_5_IRQ_NUM;
         }
-
+#endif
         /* all pins in the controller share the same interrupt id */
         for (pin_id = FGPIO_PIN_0; pin_id < FGPIO_PIN_NUM; pin_id++)
         {
@@ -124,18 +122,10 @@ static void FGpioSetIrqNum(u32 instance_id, FGpioConfig *ptr)
  */
 const FGpioConfig *FGpioLookupConfig(u32 instance_id)
 {
-    const FGpioConfig *ptr = NULL;
+    FGpioConfig *ptr = NULL;
     u32 index;
     static boolean irq_num_set = FALSE;
-
-    if (FALSE == irq_num_set) /* set irq num in the first time */
-    {
-        for (index = 0; index < FGPIO_NUM; index++)
-        {
-            FGpioSetIrqNum(index, &fgpio_cfg_tbl[index]);
-        }
-        irq_num_set = TRUE;
-    }
+    FASSERT_MSG((instance_id < FGPIO_NUM), "Instance_id is invalid.");
 
     for (index = 0; index < FGPIO_NUM; index++) /* find configs of controller */
     {
@@ -145,8 +135,13 @@ const FGpioConfig *FGpioLookupConfig(u32 instance_id)
             break;
         }
     }
+    FASSERT_MSG((index < FGPIO_NUM), "Index is invalid.");
+
+    if (FALSE == irq_num_set) /* set irq num in the first time */
+    {
+        FGpioSetIrqNum(ptr);
+        irq_num_set = TRUE;
+    }
 
     return ptr;
 }
-
-#endif

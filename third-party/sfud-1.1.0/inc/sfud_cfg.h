@@ -56,7 +56,7 @@ enum {
 };
 #endif
 
-#if defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_FT2004)
+#if defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_FT2004) || defined(CONFIG_TARGET_PD2308)
 enum {
     SFUD_FSPIM0_INDEX = 0,
     SFUD_FSPIM1_INDEX = 1,
@@ -84,7 +84,7 @@ enum {
 }
 #endif
 
-#if defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_FT2004)
+#if defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_FT2004) || defined(CONFIG_TARGET_PD2308)
 #define SFUD_FLASH_DEVICE_TABLE                                                 \
 {                                                                               \
     [SFUD_FSPIM0_INDEX] = {.name = "SPI0-FLASH", .spi.name = FSPIM0_SFUD_NAME}, \

@@ -7,6 +7,7 @@
 本例程示范了example中SD功能的使用:
 
 - 此例程已在 E2000 Demo 板上完成测试
+- 此例程已在 PD2308 Demo 板上完成测试
 - 此例程已在 FT2000/4 与 D2000 板上完成测试
 
 - TF卡兼容性表格：
@@ -40,9 +41,11 @@
 本例程需要以下硬件，
 
 - E2000D/Q Demo 板
+- PD2308 Demo板
 - FT2000/4板或D2000板
 - 串口线和串口上位机
 - 在 E2000 平台，测试需要一张 SDHC/SDXC 存储卡，也可以用板载的 eMMC 颗粒完成，在 E2000 Q Demo 板上，SD-0 控制器连接 eMMC 颗粒，SD-1 控制器连接 MicroSD 卡槽
+- 在 PD2308 平台，测试需要一张 SDHC/SDXC 存储卡，SD-0 控制器连接 MicroSD 卡槽
 - 在 FT2000/4或D2000 平台，测试需要一张 SDHC/SDXC 存储卡，SD-0 控制器连接 MicroSD 卡槽
 
 ### 2.1 硬件配置方法
@@ -164,7 +167,7 @@ sd sdif_emmc_bench_example
 
 - SD-1 控制器 SDIO 卡识别例程序 (sdif_sdio_detect_example.c)
 
-> 如下图所示，测试平台是 E2000D Demo 板，测试卡是 Marvel 88MW8801 系列 SDIO WIFI 卡，通过 TF 卡扩展卡槽引出引脚接 88MW8801，88MW8801 上的 PDN 脚接 GPIO 1-4 脚，通过 GPIO 1-4 脚的上升沿控制 88MW8801 的重置
+> 如下图所示，测试平台是 E2000D Demo 板，测试卡是 Marvel 88MW8801 系列 SDIO WIFI 卡，通过 TF 卡扩展卡槽引出引脚接 88MW8801，88MW8801 上的 PDN 脚接 GPIO 1-4 脚（如果使用PD2308 Demo板进行测试则接GPIO 0-8脚），通过 GPIO 1-4 脚的上升沿控制 88MW8801 的重置
 
 ![](./figs/connect_marvel8801.jpeg)
 

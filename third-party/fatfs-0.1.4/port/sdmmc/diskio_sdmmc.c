@@ -21,6 +21,7 @@
  * ----- ------     --------    --------------------------------------
  * 1.0   zhugengyu  2022/12/3   init commit
  * 2.0   zhugengyu  2023/9/27   adaptor to fsl_sdmmc
+ * 2.1   huangjin   2023/12/22  update according to pd2308
  */
 
 /*-----------------------------------------------------------------------*/
@@ -313,7 +314,7 @@ void ff_diskio_register_fsdif_tf(BYTE pdrv)
     memset(config, 0, sizeof(*config));
     memset(tf, 0, sizeof(*tf));
 
-#if defined(CONFIG_TARGET_PHYTIUMPI)
+#if defined(CONFIG_FIREFLY_DEMO_BOARD) || defined(CONFIG_PD2308_DEMO_BOARD)
     config->hostId = FSDIF0_ID;
 #else
     config->hostId = FSDIF1_ID;
@@ -368,7 +369,7 @@ void ff_diskio_register_fsdif_tf(BYTE pdrv)
         disk->sector_sz = tf->card.blockSize;  
     }
   
-#if defined(CONFIG_TARGET_PHYTIUMPI)
+#if defined(CONFIG_TARGET_PHYTIUMPI) || defined(CONFIG_TARGET_PD2308)
     disk->id = FSDIF0_ID;
 #else
     disk->id = FSDIF1_ID;

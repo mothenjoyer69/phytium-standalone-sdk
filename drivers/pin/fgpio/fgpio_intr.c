@@ -93,15 +93,13 @@ void FGpioSetInterruptMask(FGpioPin *const pin, boolean enable)
     u32 mask_bits = 0;
     u32 enable_bits = 0;
     FGpioPinId index = pin->index;
-
-#if defined(FGPIO_VERSION_1) /* FT2000-4, D2000 */
+#if defined(FGPIO_PORT_A_B_TYPE)
     if (FGPIO_PORT_B == index.port)
     {
         FGPIO_ERROR("None interrupt support for PORT-B !!!");
         return;
     }
 #endif
-
     if (FGPIO_DIR_OUTPUT == FGpioGetDirection(pin))
     {
         FGPIO_ERROR("None interrupt support for output GPIO !!!");
@@ -172,15 +170,13 @@ void FGpioSetInterruptType(FGpioPin *const pin, const FGpioIrqType type)
     u32 level = 0;
     u32 polarity = 0;
     FGpioPinId index = pin->index;
-
-#if defined(FGPIO_VERSION_1) /* FT2000-4, D2000 */
+#if defined(FGPIO_PORT_A_B_TYPE)
     if (FGPIO_PORT_B == index.port)
     {
         FGPIO_ERROR("None interrupt support for PORT-B !!!");
         return;
     }
 #endif
-
     FGpioGetInterruptType(instance, &level, &polarity);
 
     switch (type)
@@ -229,10 +225,6 @@ void FGpioInterruptHandler(s32 vector, void *param)
     u32 status = FGpioReadReg32(base_addr, FGPIO_INTSTATUS_OFFSET);
     u32 raw_status = FGpioReadReg32(base_addr, FGPIO_RAW_INTSTATUS_OFFSET);
 
-#if defined(FGPIO_VERSION_2) /* E2000 gpio 3 ~ 5 */
-    FASSERT_MSG(FGPIO_WITH_PIN_IRQ < instance->config.instance_id, "Handle interrupt through pin !!!")
-#endif
-
     FGPIO_INFO("status: 0x%x, raw_status: 0x%x.", status, raw_status);
     for (loop = FGPIO_PIN_0; loop < FGPIO_PIN_NUM; loop++)
     {
@@ -267,50 +259,6 @@ void FGpioInterruptHandler(s32 vector, void *param)
     FGpioWriteReg32(base_addr, FGPIO_PORTA_EOI_OFFSET, status);
     return;
 }
-
-#if defined(FGPIO_VERSION_2) /* E2000 GPIO 0 ~ 2 */
-/**
- * @name: FGpioPinInterruptHandler
- * @msg: GPIO引脚中断处理函数
- * @return {NONE}
- * @param {s32} vector, 中断输入参数1
- * @param {void} *param, 中断输入参数2
- */
-void FGpioPinInterruptHandler(s32 vector, void *param)
-{
-    FGpioPin *const pin = (FGpioPin * const)param;
-    FASSERT(pin);
-    FGpio *const instance = pin->instance;
-    FASSERT(instance);
-    uintptr base_addr = instance->config.base_addr;
-
-    u32 status = FGpioReadReg32(base_addr, FGPIO_INTSTATUS_OFFSET);
-    u32 raw_status = FGpioReadReg32(base_addr, FGPIO_RAW_INTSTATUS_OFFSET);
-
-    FGPIO_INFO("status: 0x%x, raw_status: 0x%x.", status, raw_status);
-    if (pin->irq_cb)
-    {
-        pin->irq_cb(0U, pin->irq_cb_params);
-
-        /* disable pin interrupt after triggered */
-        if (TRUE == pin->irq_one_time)
-        {
-            FGpioSetInterruptMask(pin, FALSE);
-        }
-    }
-    else
-    {
-        FGPIO_WARN("No irq handler callback for GPIO-%d-A-%d.",
-                   pin->index.ctrl,
-                   pin->index.pin);
-    }
-
-
-    /* clear interrupt status */
-    FGpioWriteReg32(base_addr, FGPIO_PORTA_EOI_OFFSET, status);
-    return;
-}
-#endif
 
 /**
  * @name: FGpioRegisterInterruptCB

@@ -28,12 +28,13 @@
 #include "fprintk.h"
 #include "ftypes.h"
 #include "fgeneric_timer.h"
+#include "fsleep.h"
 
 /* timer beats per second */
 #define PBEATS_PER_SEC	10
 
 /* timer beats per second */
-#define VBEATS_PER_SEC	10
+#define VBEATS_PER_SEC	50
 
 #define TEST_TIMES 10
 
@@ -42,6 +43,9 @@ static u32 p_count = 0;
 
 static u32 v_ticks_per_beat;
 static u32 v_count = 0;
+
+static boolean physical_intr_calling = FALSE;
+static boolean nest_occur = FALSE;
 
 static unsigned long FEmulDivision(u64 val, u64 div)
 {
@@ -64,9 +68,7 @@ static u64 FTicksToNs(u64 ticks)
 
 static void FGenericPhysicalTimerFunc(void)
 {
-
-	f_printk("Physical Timer in\r\n");
-
+	physical_intr_calling = TRUE;
 	GenericTimerStart(GENERIC_TIMER_ID1);
 	p_count++;
 
@@ -77,15 +79,12 @@ static void FGenericPhysicalTimerFunc(void)
 		GenericTimerStop(GENERIC_TIMER_ID0);
 		InterruptMask(GENERIC_TIMER_NS_IRQ_NUM);
 	}
-
-	f_printk("Physical Timer out\r\n");
-
+	physical_intr_calling = FALSE;
 }
 
 
 static void FGenericPhysicalTimerHandler(s32 vector, void *param)
 {
-	
 	static fsize_t value[3] = {0};
 
 	if (vector != GENERIC_TIMER_NS_IRQ_NUM)
@@ -104,8 +103,11 @@ static void FGenericVirtualTimerHandlerFunc(void)
 	static u64 delta_old;
 	u64 delta;
 
-	f_printk("Virtual Timer in\r\n");
-
+	if(physical_intr_calling == TRUE)
+	{
+		nest_occur = TRUE;
+	}
+	
 	v_count++;
 
 	GenericTimerSetTimerValue(GENERIC_TIMER_ID1, v_ticks_per_beat);
@@ -117,8 +119,6 @@ static void FGenericVirtualTimerHandlerFunc(void)
 	}
 
 	GenericTimerStop(GENERIC_TIMER_ID1);	
-	f_printk("Virtual Timer out\r\n");
-
 }
 
 
@@ -142,6 +142,9 @@ void FNestedIntrTimerExample(void)
 	p_count = 0;
 	v_count = 0;
 
+	physical_intr_calling = FALSE;
+	nest_occur = FALSE;
+
 	/* stop timer */
 	GenericTimerStop(GENERIC_TIMER_ID0);
 	GenericTimerStop(GENERIC_TIMER_ID1);
@@ -156,13 +159,9 @@ void FNestedIntrTimerExample(void)
     InterruptUmask(GENERIC_TIMER_NS_IRQ_NUM);
 	InterruptUmask(GENERIC_VTIMER_IRQ_NUM);
 
-	f_printk("Initializing physical timer, freq = %ld...\r\n", GenericTimerFrequecy());
-
 	p_ticks_per_beat = GenericTimerFrequecy() / PBEATS_PER_SEC;
 
-	f_printk("Initializing virtual timer, freq = %ld...\r\n", GenericTimerFrequecy());
-
-	v_ticks_per_beat = 200;
+	v_ticks_per_beat = 200;/* GENERIC_TIMER_ID1 immediate trigger interrupt */
 
 	GenericTimerSetTimerValue(GENERIC_TIMER_ID0, p_ticks_per_beat);
 	GenericTimerInterruptEnable(GENERIC_TIMER_ID0);
@@ -170,6 +169,18 @@ void FNestedIntrTimerExample(void)
 
 	GenericTimerSetTimerValue(GENERIC_TIMER_ID1, v_ticks_per_beat);
 	GenericTimerInterruptEnable(GENERIC_TIMER_ID1);
-	
-	
+
+	/* Execution time */
+	u32 time_delay = TEST_TIMES / PBEATS_PER_SEC + 1;
+
+	fsleep_seconds(time_delay);
+
+	if(nest_occur == TRUE)
+	{
+		printf("\n%s@%d:nested_interrupt_timer_example [success].\r\n",__func__,__LINE__);
+	}
+	else
+	{
+		printf("\n%s@%d:nested_interrupt_timer_example [failure].\r\n",__func__,__LINE__);
+	}
 }

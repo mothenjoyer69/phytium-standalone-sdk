@@ -22,6 +22,7 @@
  *  1.0   liqiaozhong  2023/4/7    first commit with init and RW examples
  *  2.0   zhugengyu    2023/10/10  replace sdmmc component as fsl_sdmmc
  *  2.1   zhugengyu    2023/10/23  add sdio card detect examples 
+ *  2.2   huangjin     2023/12/22  update according to pd2308
  */
 
 /***************************** Include Files *********************************/
@@ -77,12 +78,14 @@ static void FSdExampleUsage(void)
     printf("-- run sdif TF card partition detect example.\r\n");
     printf("sd sdif_tf_bench_example [uhs]\r\n");
     printf("-- speed bench of sdif TF card read and write example.\r\n");
+#ifndef CONFIG_PD2308_DEMO_BOARD
     printf("sd sdif_emmc_detect_example\r\n");
     printf("-- run sdif eMMC card detect example.\r\n");
     printf("sd sdif_emmc_read_write_example\r\n");
     printf("-- run sdif eMMC card read and write example.\r\n");
     printf("sd sdif_emmc_bench_example\r\n");
     printf("-- speed bench of sdif eMMC card read and write example.\r\n");
+#endif
     printf("sd sdif_sdio_detect_example\r\n");
     printf("-- run sdif SDIO card detect example.\r\n");
 #endif
@@ -136,6 +139,7 @@ static int FSdExampleEntry(int argc, char *argv[])
         else
             ret = FSdifSDHCCardDetectPartitionExample();
     }
+#ifndef CONFIG_PD2308_DEMO_BOARD
     else if (!strcmp(argv[1], "sdif_emmc_detect_example"))
     {
         ret = FSdifEmmcDetectExample(); 
@@ -148,6 +152,7 @@ static int FSdExampleEntry(int argc, char *argv[])
     {
         ret = FSdifEmmcBenchExample();
     }
+#endif
     else if (!strcmp(argv[1], "sdif_sdio_detect_example"))
     {
         ret = FSdifSdioCardDetectExample();

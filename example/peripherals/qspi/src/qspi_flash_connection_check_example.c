@@ -57,15 +57,11 @@ int FQspiFlashConnectCheckExample()
     u32 qspi_id = FQSPI0_ID;
     u32 ret = FQSPI_SUCCESS;
 
-#ifdef CONFIG_TARGET_E2000
+#if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_PD2308_DEMO_BOARD)
     /*init iomux*/
     FIOMuxInit();
     FIOPadSetQspiMux(FQSPI0_ID, FQSPI_CS_0);
     FIOPadSetQspiMux(FQSPI0_ID, FQSPI_CS_1);
-#endif
-
-#if defined(TARDIGRADE)
- 
 #endif
 
     FQspiConfig pconfig = *FQspiLookupConfig(qspi_id);
@@ -74,7 +70,7 @@ int FQspiFlashConnectCheckExample()
     if (FQSPI_SUCCESS != ret)
     {
         FQSPI_ERROR("Qspi init failed !\r\n");
-        return FQSPI_NOT_READY;
+        goto exit;
     }
     else
     {
@@ -86,7 +82,7 @@ int FQspiFlashConnectCheckExample()
     if (FQSPI_SUCCESS != ret)
     {
         FQSPI_ERROR("Qspi flash detect failed !\r\n");
-        return FQSPI_NOT_READY;
+        goto exit;
     }
     else
     {
@@ -95,19 +91,19 @@ int FQspiFlashConnectCheckExample()
     
     /*qspi deinit */
     FQspiDeInitialize(&qspi_ctrl);
-#ifdef CONFIG_TARGET_E2000
+
+#if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_PD2308_DEMO_BOARD)
     FIOMuxDeInit(); /*init iomux */
 #endif
-
+exit:
     /* print message on example run result */
     if (ret == FT_SUCCESS)
     {
-        printf("%s@%d: qspi flash connection check example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: qspi flash connection check example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: qspi flash connection check example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
-        return FQSPI_NOT_SUPPORT;
+        printf("%s@%d: qspi flash connection check example [failure], ret = %d \r\n", __func__, __LINE__, ret);
     }
 
     return ret;

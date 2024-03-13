@@ -63,15 +63,11 @@ int FQspiFlashIndirectExample()
     u32 array_index = 0;
     int i = 0;
 
-#ifdef CONFIG_TARGET_E2000
+#if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_PD2308_DEMO_BOARD)
     /*init iomux*/
     FIOMuxInit();
     FIOPadSetQspiMux(FQSPI0_ID, FQSPI_CS_0);
     FIOPadSetQspiMux(FQSPI0_ID, FQSPI_CS_1);
-#endif
-
-#if defined(TARDIGRADE)
-    
 #endif
 
     FQspiConfig pconfig = *FQspiLookupConfig(qspi_id);
@@ -80,7 +76,7 @@ int FQspiFlashIndirectExample()
     if (FQSPI_SUCCESS != ret)
     {
         FQSPI_ERROR("Qspi init failed !\r\n");
-        return FQSPI_NOT_READY;
+        goto exit;
     }
     else
     {
@@ -91,7 +87,7 @@ int FQspiFlashIndirectExample()
     if (FQSPI_SUCCESS != ret)
     {
         FQSPI_ERROR("Qspi flash detect failed !\r\n");
-        return FQSPI_NOT_READY;
+        goto exit;
     }
     else
     {
@@ -107,7 +103,7 @@ int FQspiFlashIndirectExample()
     if (FQSPI_SUCCESS != ret)
     {
         FQSPI_ERROR("Failed to erase mem, test result 0x%x.\r\n", ret);
-        return FQSPI_NOT_READY;
+        goto exit;
     }
 
     /* Write norflash data */
@@ -132,7 +128,7 @@ int FQspiFlashIndirectExample()
     if (FQSPI_SUCCESS != ret)
     {
         FQSPI_ERROR("Failed to write mem, test result 0x%x.\r\n", ret);
-        return FQSPI_NOT_READY;
+        goto exit;
     }
     else
     {
@@ -144,7 +140,7 @@ int FQspiFlashIndirectExample()
     if (FQSPI_SUCCESS != ret)
     {
         FQSPI_ERROR("Failed to read mem, read len = %d.\r\n", DAT_LENGTH);
-        return FQSPI_NOT_READY;
+        goto exit;
     }
     else
     {
@@ -156,26 +152,26 @@ int FQspiFlashIndirectExample()
         if (read_buf[i] != Text_Buffer[i])
         {
             FQSPI_ERROR("The read and write data is inconsistent.\r\n");
-            return FQSPI_NOT_SUPPORT;
+            ret = FQSPI_INVAL_PARAM;
+            goto exit;
         }
     }
 
     /*qspi deinit */
     FQspiDeInitialize(&qspi_ctrl);
-#ifdef CONFIG_TARGET_E2000
+#if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_PD2308_DEMO_BOARD)
     FIOMuxDeInit(); /*deinit iomux */
 #endif
-
+exit:
     /* print message on example run result */
     if (ret == FT_SUCCESS)
     {
-        printf("%s@%d: qspi flash indirect example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: qspi flash indirect example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: qspi flash indirect example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
-        return FQSPI_NOT_SUPPORT;
+        printf("%s@%d: qspi flash indirect example [failure], ret = %d \r\n", __func__, __LINE__, ret);
     }
-    
+
     return ret;
 }

@@ -47,19 +47,17 @@
 - 以E2000D aarch32 为例按照以下步骤配置以及编译测试程序：
 
 1. 在example\arch\armv8\psci 目录下输入"make list_kconfig",查看已经支持的配置项：
-
-![1687845125010](image/README/list_kconfig.png)
+![list_kconfig](figs/list_kconfig.png)
 
 2. 在example\arch\armv8\psci 目录下输入"make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch32_demo_boot",选择引导程序加载为e2000d aarch32 工作模式
 3. 进入example\arch\armv8\psci\psci_test 目录，输入"make list_kconfig",查看已经支持的配置项：
-   ![1687845482248](image/README/1687845482248.png)
+![support_kconfig](figs/support_kconfig.png)
 4. 在example\arch\armv8\psci\psci_test 目录下，输入"make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch32_demo_psci",选择主核对应的工作模式
 5. 进入example\arch\armv8\psci\psci_test\psci_slave 目录,输入"make list_kconfig"",查看已经从核支持的配置项：
-   ![1687845783346](image/README/1687845783346.png)
+![slave_support_kconfig](figs/slave_support_kconfig.png)
 6. 在example\arch\armv8\psci\psci_test\psci_slave 目录下，输入"make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch32_demo_psci_slave",选择从核对应的工作模式。
 7. 返回example\arch\armv8\psci 目录，依次输入"make clean" "make all" ,则可以对整个多核工程进行编译了
-
-![1687846827431](image/README/1687846827431.png)
+![make_psci](figs/make_psci.png)
 
 ### 2.4 输出与实验现象
 
@@ -86,15 +84,14 @@
 ```
 
 - 此命令用于查看当前psci 例程支持的特性
-  ![1687846309119](image/README/1687846309119.png)
-
+![psci_feature](figs/psci_feature.png)
 ```c
   psci amp
 ```
 
 - 此命令用于主核与从核之间进行cpu hotplug 操作的特性
+![master_slave_test](figs/master_slave_test.png)
 
-![1687846745617](image/README/1687846745617.png)
 
 ## 3. 如何解决问题 (Q&A)
 

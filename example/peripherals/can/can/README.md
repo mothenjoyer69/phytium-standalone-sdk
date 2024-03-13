@@ -29,6 +29,13 @@ CAN过滤功能测试例程 (can_id_filter_example.c)
 - CAN0向CAN1发送id=0x02的扩展帧，CAN1接收成功，然后发送id=0x01的扩展帧，CAN1接收失败，表示id=0x01成功被过滤
 - 以上收发测试完成后，去初始化CAN0,CAN1
 
+CAN单独收发功能测试例程 (can_box_example.c)
+
+- 初始化CAN1基本配置,仲裁域波特率和数据域波特率均配置为 1M/S
+- CAN1向CAN盒子发送id=0x123的标准帧，CAN盒子上位机软件显示接收成功
+- CAN1等待10S，期间操作CAN盒子上位机软件发送标准帧或扩展帧，串口打印输出来自CAN盒子的数据
+- 以上收发测试完成后，去初始化CAN1
+
 ## 2. 如何使用例程
 
 > `<font size="1">`描述开发平台准备，使用例程配置，构建和下载镜像的过程 `</font><br />`
@@ -141,6 +148,17 @@ $ can filter
 
 can2.0协议下测试
 ![can_filter](./fig/can_filter.png)
+
+#### 2.4.4 CAN单独收发功能测试例程
+
+```
+$ can box 1 1000000 1000000 0 1 1
+```
+
+can2.0协议下测试   
+![can_box](./fig/can_box.png)   
+can盒子上位机显示如下图   
+![can_upper_computer](./fig/can_upper_computer.png)   
 
 ## 3. 如何解决问题
 

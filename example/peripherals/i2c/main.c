@@ -28,10 +28,11 @@
 #ifndef SDK_CONFIG_H__
     #warning "Please include sdkconfig.h"
 #endif
-#ifndef CONFIG_USE_LETTER_SHELL
-    #error "Please include letter shell first!!!"
-#endif
+
+#ifdef CONFIG_USE_LETTER_SHELL
 #include "shell_port.h"
+#endif
+
 #include "i2c_ds1339_rtc_example.h"
 #include "i2c_master_slave_example.h"
 
@@ -45,7 +46,8 @@ int main()
 #if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD)
     FI2cRtcExample();
 #endif
-#if defined(CONFIG_FIREFLY_DEMO_BOARD)
+
+#if defined(CONFIG_FIREFLY_DEMO_BOARD) || defined(CONFIG_PD2308_DEMO_BOARD)
     FI2cMasterSlaveExample();
 #endif
 

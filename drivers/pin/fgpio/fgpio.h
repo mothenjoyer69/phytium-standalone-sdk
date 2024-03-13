@@ -32,7 +32,6 @@
 #include "fassert.h"
 #include "ferror_code.h"
 
-
 #ifdef __cplusplus
 extern "C"
 {
@@ -45,23 +44,12 @@ extern "C"
 #define FGPIO_ERR_NOT_INIT       FT_MAKE_ERRCODE(ErrModBsp, ErrBspGpio, 0x2)
 #define FGPIO_ERR_ALREADY_INIT   FT_MAKE_ERRCODE(ErrModBsp, ErrBspGpio, 0x3)
 
-#if defined(SOC_TARGET_FT2004) || defined(SOC_TARGET_D2000)
-#define FGPIO_VERSION_1 /* 用于FT2000/4和D2000平台的GPIO 0 ~ 1 */
-#elif defined(SOC_TARGET_E2000) || defined(SOC_TARGET_PHYTIUMPI)
-#define FGPIO_VERSION_2 /* 用于E2000平台的GPIO 3 ~ 5 */
-#elif defined(TARDIGRADE)
-
-#else
-#error "Invalid target soc !!!"
-#endif
-
 typedef enum
 {
     FGPIO_PORT_A = 0,
-#if defined(FGPIO_VERSION_1) /* FT2000-4, D2000 */
+#if defined(FGPIO_PORT_A_B_TYPE)
     FGPIO_PORT_B,
 #endif
-
     FGPIO_PORT_NUM
 } FGpioPortIndex; /* GPIO引脚所在的组 */
 
@@ -75,7 +63,7 @@ typedef enum
     FGPIO_PIN_5,
     FGPIO_PIN_6,
     FGPIO_PIN_7,
-#if defined(FGPIO_VERSION_2) || defined(TARDIGRADE)/* E2000 GPIO 0 ~ 5 */
+#if !defined (FGPIO_PORT_A_B_TYPE)
     FGPIO_PIN_8,
     FGPIO_PIN_9,
     FGPIO_PIN_10,
@@ -85,17 +73,9 @@ typedef enum
     FGPIO_PIN_14,
     FGPIO_PIN_15,
 #endif
-
     FGPIO_PIN_NUM
 } FGpioPinIndex; /* GPIO引脚号 */
 
-#if defined(FGPIO_VERSION_1) /* FT2000-4, D2000 */
-FASSERT_STATIC(8 == FGPIO_PIN_NUM); /* pin 0 ~ 7 */
-FASSERT_STATIC(2 == FGPIO_PORT_NUM); /* port a/b */
-#elif defined(FGPIO_VERSION_2) /* E2000 GPIO 0 ~ 5 */
-FASSERT_STATIC(16 == FGPIO_PIN_NUM); /* pin 0 ~ 15 */
-FASSERT_STATIC(1 == FGPIO_PORT_NUM); /* port a */
-#endif
 typedef enum
 {
     FGPIO_DIR_INPUT = 0, /* 输入 */
@@ -112,11 +92,9 @@ typedef enum
 
 typedef enum
 {
-    FGPIO_IRQ_NOT_SUPPORT, /* 不支持引脚中断 */
+    FGPIO_IRQ_NOT_SUPPORT = 0, /* 不支持引脚中断 */
     FGPIO_IRQ_BY_CONTROLLER, /* 引脚中断控制器合并上报 */
-#if defined(FGPIO_VERSION_2) /* E2000 GPIO 0 ~ 5 */
-    FGPIO_IRQ_BY_PIN, /* 引脚中断单独上报 */
-#endif
+    FGPIO_IRQ_BY_PIN /* 引脚中断单独上报 */
 } FGpioIrqSourceType;
 
 typedef enum
@@ -133,12 +111,9 @@ typedef struct
 {
     u32 instance_id; /* GPIO实例ID */
     uintptr base_addr; /* GPIO控制器基地址 */
-#if defined(FGPIO_VERSION_1) || defined(TARDIGRADE)  /* FT2000-4, D2000 */
-    u32 irq_num; /* GPIO控制器中断号 */
-#elif defined(FGPIO_VERSION_2) /* E2000 GPIO 0 ~ 5 */
     u32 irq_num[FGPIO_PIN_NUM]; /* GPIO各引脚的中断号，如果是控制器中断，则数组所有值一致 */
-#endif
     u32 irq_priority; /* 中断优先级 */
+    u32 caps;
 } FGpioConfig; /* GPIO控制器配置 */
 
 typedef struct
@@ -191,7 +166,7 @@ FError FGpioPinInitialize(FGpio *const instance, FGpioPin *const pin,
 void FGpioPinDeInitialize(FGpioPin *const pin);
 
 /* 获取引脚中断的上报方式 */
-FGpioIrqSourceType FGpioGetPinIrqSourceType(FGpioPinId pin_id);
+FGpioIrqSourceType FGpioGetPinIrqSourceType(FGpioPin pin_id);
 
 /* 去初始化GPIO控制器实例 */
 void FGpioDeInitialize(FGpio *const instance);
@@ -222,11 +197,6 @@ void FGpioSetInterruptType(FGpioPin *const pin, const FGpioIrqType type);
 
 /* GPIO控制器中断处理函数 */
 void FGpioInterruptHandler(s32 vector, void *param);
-
-#if defined(FGPIO_VERSION_2) /* E2000 GPIO 0 ~ 2 */
-/* GPIO引脚中断处理函数 */
-void FGpioPinInterruptHandler(s32 vector, void *param);
-#endif
 
 /* 注册GPIO A组引脚中断回调函数 */
 void FGpioRegisterInterruptCB(FGpioPin *const pin, FGpioInterruptCallback cb,

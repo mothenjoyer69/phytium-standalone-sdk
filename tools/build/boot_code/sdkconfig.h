@@ -32,29 +32,30 @@
 #define CONFIG_USE_MMU
 #define CONFIG_BOOT_WITH_FLUSH_CACHE
 /* CONFIG_MMU_DEBUG_PRINTS is not set */
+#define CONFIG_FPEN
 /* end of Arm architecture configuration */
 /* end of Arch configuration */
 
 /* Soc configuration */
 
 /* CONFIG_TARGET_PHYTIUMPI is not set */
-#define CONFIG_TARGET_E2000Q
+/* CONFIG_TARGET_E2000Q is not set */
 /* CONFIG_TARGET_E2000D is not set */
 /* CONFIG_TARGET_E2000S is not set */
 /* CONFIG_TARGET_FT2004 is not set */
 /* CONFIG_TARGET_D2000 is not set */
-#define CONFIG_SOC_NAME "e2000"
-#define CONFIG_TARGET_TYPE_NAME "q"
-#define CONFIG_SOC_CORE_NUM 4
+#define CONFIG_TARGET_PD2308
+#define CONFIG_SOC_NAME "pd2308"
+#define CONFIG_SOC_CORE_NUM 8
 #define CONFIG_F32BIT_MEMORY_ADDRESS 0x80000000
 #define CONFIG_F32BIT_MEMORY_LENGTH 0x80000000
 #define CONFIG_F64BIT_MEMORY_ADDRESS 0x2000000000
 #define CONFIG_F64BIT_MEMORY_LENGTH 0x800000000
-#define CONFIG_TARGET_E2000
-/* CONFIG_USE_SPINLOCK is not set */
+#define CONFIG_USE_SPINLOCK
 #define CONFIG_DEFAULT_DEBUG_PRINT_UART1
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART0 is not set */
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART2 is not set */
+#define CONFIG_SPIN_MEM 0x80000000
 /* end of Soc configuration */
 
 /* Board Configuration */
@@ -65,11 +66,10 @@
 /* CONFIG_USE_CAN_IOPAD is not set */
 /* CONFIG_USE_QSPI_IOPAD is not set */
 /* CONFIG_USE_PWM_IOPAD is not set */
-/* CONFIG_USE_MIO_IOPAD is not set */
 /* CONFIG_USE_TACHO_IOPAD is not set */
 /* CONFIG_USE_UART_IOPAD is not set */
 /* CONFIG_USE_THIRD_PARTY_IOPAD is not set */
-#define CONFIG_E2000Q_DEMO_BOARD
+#define CONFIG_PD2308_DEMO_BOARD
 
 /* IO mux configuration when board start up */
 
@@ -138,6 +138,7 @@
 /* CONFIG_USE_MEDIA is not set */
 /* CONFIG_USE_SCMI_MHU is not set */
 /* CONFIG_USE_I2S is not set */
+/* CONFIG_USE_I3C is not set */
 /* end of Drivers configuration */
 
 /* Third-party configuration */
@@ -152,9 +153,16 @@
 /* CONFIG_DEFAULT_LETTER_SHELL_USE_UART0 is not set */
 /* CONFIG_DEFAULT_LETTER_SHELL_USE_UART2 is not set */
 /* end of Letter shell configuration */
-/* CONFIG_USE_AMP is not set */
+#define CONFIG_USE_AMP
+/* CONFIG_USE_LIBMETAL is not set */
+
+/* OpenAmp */
+
+/* CONFIG_USE_OPENAMP is not set */
+/* end of OpenAmp */
 /* CONFIG_USE_YMODEM is not set */
 /* CONFIG_USE_SFUD is not set */
+#define CONFIG_USE_BACKTRACE
 /* CONFIG_USE_FATFS_0_1_4 is not set */
 #define CONFIG_USE_TLSF
 /* CONFIG_USE_SPIFFS is not set */
@@ -162,7 +170,6 @@
 /* CONFIG_USE_LVGL is not set */
 /* CONFIG_USE_FREEMODBUS is not set */
 /* CONFIG_USE_FSL_SDMMC is not set */
-/* CONFIG_USE_MICROPYTHON is not set */
 /* end of Third-party configuration */
 
 /* Build setup */
@@ -172,10 +179,10 @@
 
 /* Optimization options */
 
-/* CONFIG_DEBUG_NOOPT is not set */
-#define CONFIG_DEBUG_CUSTOMOPT
+#define CONFIG_DEBUG_NOOPT
+/* CONFIG_DEBUG_CUSTOMOPT is not set */
 /* CONFIG_DEBUG_FULLOPT is not set */
-#define CONFIG_DEBUG_OPTLEVEL "-O3"
+/* CONFIG_DEBUG_ENABLE_ALL_WARNING is not set */
 #define CONFIG_DEBUG_OPT_UNUSED_SECTIONS
 #define CONFIG_DEBUG_LINK_MAP
 /* CONFIG_CCACHE is not set */
@@ -185,7 +192,6 @@
 
 /* Debug options */
 
-/* CONFIG_DEBUG_ENABLE_ALL_WARNING is not set */
 /* CONFIG_WALL_WARNING_ERROR is not set */
 /* CONFIG_STRICT_PROTOTYPES is not set */
 #define CONFIG_DEBUG_SYMBOLS
@@ -208,10 +214,11 @@
 
 #define CONFIG_DEFAULT_LINKER_SCRIPT
 /* CONFIG_USER_DEFINED_LD is not set */
-#define CONFIG_IMAGE_LOAD_ADDRESS 0x91000000
+#define CONFIG_IMAGE_LOAD_ADDRESS 0x80100000
 #define CONFIG_IMAGE_MAX_LENGTH 0x1000000
 #define CONFIG_HEAP_SIZE 1
 #define CONFIG_STACK_SIZE 0x400
+#define CONFIG_FPU_STACK_SIZE 0x1000
 /* end of Linker Options */
 /* end of Build setup */
 

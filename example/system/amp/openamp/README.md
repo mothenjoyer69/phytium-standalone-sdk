@@ -63,14 +63,14 @@ openamp初始化运行图：
 
 > `<font size="1">`哪些硬件平台是支持的，需要哪些外设，例程与开发板哪些IO口相关等（建议附录开发板照片，展示哪些IO口被引出）`</font><br />`
 
-1. 准备一块ft2000/4 或者d2000/E2000D、Q 开发板(E2000S为单核不支持)
+1. 准备一块d2000 或者 E2000Q/D 或者 firefly 或者FT2004开发板
 2. 将串口连接好电脑，波特率设为 115200-8-1-N
 
 ### 2.2 SDK配置方法
 
 > `<font size="1">`依赖哪些驱动、库和第三方组件，如何完成配置（列出需要使能的关键配置项）`</font><br />`
 
-- 本例子已经提供好具体的编译指令，以下进行介绍：
+- 本例子已经提供好具体的编译指令，以下进行介绍(快速测试，使用默认部署请看2.4)：
 
   1. make boot_driver_core 将./driver_core 目录下的工程进行编译并将目录下的编译后的 .elf 文件复制到目标地址
   2. make boot_device_core 将./device_core 目录下的工程进行编译并将目录下的编译后的 .elf 文件复制到目标地址
@@ -91,6 +91,7 @@ openamp初始化运行图：
   17. make backupconfig 将 ./driver_core ./device_core 的当前配置保存为 config 文件
   18. make clean 清理 ./driver_core ./device_core 下的编译结果
   19. make image 将 ./driver_core ./device_core 下的工程清理、编译并将目录下的编译后的 .elf 文件复制到目标路径下
+
 - 具体使用方法为：
 
   - 在 /example/system/amp/openamp 下
@@ -102,7 +103,7 @@ openamp初始化运行图：
 
 #### OpenAMP 配置
 
-- 以E2000Q 管理核为例：``` make menuconfig_driver_core ```
+- 以driver_core管理核为例：` make menuconfig_driver_core `
 
 ![OpenAMP配置](./fig/OpenAMPConfig.png)
 
@@ -117,6 +118,8 @@ e2000q driver_core配置,`Destination CPU id`=3设置启动core3核心(小核)�
 ![1677487287860](./fig/1677487287860.png)
 
 #### device_core 构建配置
+
+以 device_core 性能核为例：` make menuconfig_driver_core `
 
 e2000d device_core配置,上面e2000q driver_core运行在core0，所以`Destination CPU id` = 0,`Destination IPI mask` = 1 表示 1 << `Destination CPU id`
 
@@ -151,15 +154,20 @@ device_core 的 elf 文件加载地址需要修改为 0xe0100000 :
 
 #### aarch64 裸跑程序测试 （裸机间）
 
+以E2000D为例
+
 1. 在编译环境下，切换至 phytium-standalone-sdk/example/system/amp/openamp 目录
-   1.1 输入 'make config_amp_e2000d_aarch32' 加载默认配置信息
-   1.2 输入 'make clean' 清理 ./driver_core ./device_core 下的编译结果
-   1.3 输入 'make image' 编译driver_core / device_core 代码，并且生成对应的elf 文件
-   1.4 先将 ./driver_core/makefile 与 ./device_core/makefile 中 的 USR_BOOT_DIR 修改为您的tftp 所覆盖的目录
-   1.5 输入 'make boot' 将生成的elf 拷贝至 tftp 的目录下
+
+- 1.1 输入 'make config_e2000d_aarch64' 加载默认配置信息
+- 1.2 输入 'make clean' 清理 ./driver_core ./device_core 下的编译结果
+- 1.3 输入 'make image' 编译driver_core / device_core 代码，并且生成对应的elf 文件
+- 1.4 先将 ./driver_core/makefile 与 ./device_core/makefile 中 的 USR_BOOT_DIR 修改为您的tftp 所覆盖的目录
+- 1.5 输入 'make boot' 将生成的elf 拷贝至 tftp 的目录下
+
 2. 使用串口连接E2000开发板 ，并且打开串口终端工具
-   2.1 复位开发板之后，将E2000开发板的网络与tftp 服务器在同一局域网中
-   2.2  在中断工具下输入以下命令
+
+- 2.1 复位开发板之后，将E2000开发板的网络与tftp 服务器在同一局域网中
+- 2.2  在板子串口终端工具下输入以下命令
 
 ```
    setenv ipaddr 192.168.4.20 ;
@@ -172,7 +180,7 @@ device_core 的 elf 文件加载地址需要修改为 0xe0100000 :
 
 2.3 会显示如下内容
 
-![](./fig/e2000_aarch64_openamp_startup.png)
+![e2000_aarch64_openamp_startup](./fig/e2000_aarch64_openamp_startup.png)
 
 2.4 输入 'openamp' 运行openamp 命令程序示例,结果显示为:
 
@@ -189,15 +197,17 @@ device_core 的 elf 文件加载地址需要修改为 0xe0100000 :
 
 #### aarch32 裸跑程序测试 （裸机间）
 
+以E2000D为例
+
 1. 在编译环境下，切换至 phytium-standalone-sdk/example/system/amp/openamp 目录
-   1.1 输入 'make config_amp_e2000d_aarch32' 加载默认配置信息
+   1.1 输入 'make config_e2000d_aarch32' 加载默认配置信息
    1.2 输入 'make clean' 清理 ./driver_core ./device_core 下的编译结果
    1.3 输入 'make image' 编译driver_core / device_core 代码，并且生成对应的elf 文件
    1.4 先将 ./driver_core/makefile 与 ./device_core/makefile 中 的 USR_BOOT_DIR 修改为您的tftp 所覆盖的目录
    1.5 输入 'make boot' 将生成的elf 拷贝至 tftp 的目录下
 2. 使用串口连接E2000开发板 ，并且打开串口终端工具
    2.1 复位开发板之后，将E2000开发板的网络与tftp 服务器在同一局域网中
-   2.2  在中断工具下输入以下命令
+   2.2  在板子串口终端工具下输入以下命令
 
 ```
     setenv ipaddr 192.168.4.20    
@@ -210,7 +220,7 @@ device_core 的 elf 文件加载地址需要修改为 0xe0100000 :
 
 2.3 会显示如下内容
 
-![](./fig/e2000_aarch32_openamp_startup.png)
+![e2000_aarch32_openamp_startup](./fig/e2000_aarch32_openamp_startup.png)
 
 2.5 输入 'openamp' 运行openamp 命令程序示例
 

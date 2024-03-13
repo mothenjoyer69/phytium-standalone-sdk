@@ -13,7 +13,7 @@
  * 
  * FilePath: cmd_lwip_multicast.c
  * Created Date: 2023-10-26 11:30:40
- * Last Modified: 2023-10-31 11:00:32
+ * Last Modified: 2024-03-11 11:45:19
  * Description:  This file is for lwip multicast example cmd catalogue.
  * 
  * Modify History:
@@ -61,7 +61,7 @@ static void LwipMulticastExampleUsage(void)
 {
     printf("Usage:\r\n");
     printf("lwip multicast\r\n");
-    printf("-- run lwip ipv4 mode example to initialize mac controller and open multicast test \r\n");
+    printf("-- run lwip ipv4 mode example to initialize mac controller and open multicast test\r\n");
 }
 
 /* entry function for lwip multicast example */

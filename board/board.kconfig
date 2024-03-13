@@ -74,6 +74,20 @@ choice
             source "$SDK_DIR/board/firefly/firefly.kconfig"
         endif
 
+    config PD2308_DEMO_BOARD
+        select USE_IOMUX
+        bool
+        prompt "Use PD2308 demo board"
+        depends on TARGET_PD2308
+        help
+            select PD2308 demo board config
+        if PD2308_DEMO_BOARD
+            config BOARD_NAME
+				string
+				default "demo"
+            source "$SDK_DIR/board/pd2308_demo/pd2308_demo.kconfig"
+        endif
+
     config CUS_DEMO_BOARD
         select USE_IOMUX
         bool

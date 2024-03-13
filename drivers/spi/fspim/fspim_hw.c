@@ -151,13 +151,9 @@ FError FSpimSetSpeed(uintptr base_addr, u32 speed)
  * @msg: 获取SPI传输速度
  * @return {u32}FSPIM传输频率
  * @param {uintptr} base_addr, SPI控制器基地址
- * @param {u32} speed, SPI传输速度设置
  */
 u32 FSpimGetSpeed(uintptr base_addr)
 {
-    u32 clk_div;
-    u32 spim_speed;
-    
     return FSPIM_READ_REG32(base_addr, FSPIM_BAUD_R_OFFSET);
 }
 

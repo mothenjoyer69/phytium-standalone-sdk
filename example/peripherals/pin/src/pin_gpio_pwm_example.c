@@ -50,21 +50,20 @@
 #define SYS_TICK_DELAY   10000U
 #define SYS_TICKINTR_PRIORITY  IRQ_PRIORITY_VALUE_11
 
-#if defined(CONFIG_TARGET_E2000)
-#if defined(CONFIG_TARGET_PHYTIUMPI)
+#if defined(CONFIG_FIREFLY_DEMO_BOARD)
 static const u32 pwm_ctrl_id = FGPIO3_ID;
 static const FGpioPinId output_pin_index_1 = {FGPIO3_ID, FGPIO_PORT_A, FGPIO_PIN_1};
 static const FGpioPinId output_pin_index_2 = {FGPIO3_ID, FGPIO_PORT_A, FGPIO_PIN_2};
-#else
+#elif defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_E2000D_DEMO_BOARD)
 static const u32 pwm_ctrl_id = FGPIO4_ID;
 static const FGpioPinId output_pin_index_1 = {FGPIO4_ID, FGPIO_PORT_A, FGPIO_PIN_11};
 static const FGpioPinId output_pin_index_2 = {FGPIO4_ID, FGPIO_PORT_A, FGPIO_PIN_12};
+#elif defined(CONFIG_PD2308_DEMO_BOARD)
+static const u32 pwm_ctrl_id = FGPIO0_ID;
+static const FGpioPinId output_pin_index_1 = {FGPIO0_ID, FGPIO_PORT_A, FGPIO_PIN_8};
+static const FGpioPinId output_pin_index_2 = {FGPIO0_ID, FGPIO_PORT_A, FGPIO_PIN_9};
 #endif
-#elif defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_FT2004)
-static const u32 pwm_ctrl_id = FGPIO1_ID;
-static const FGpioPinId output_pin_index_1 = {FGPIO1_ID, FGPIO_PORT_A, FGPIO_PIN_3};
-static const FGpioPinId output_pin_index_2 = {FGPIO1_ID, FGPIO_PORT_A, FGPIO_PIN_4};
-#endif
+
 /**************************** Type Definitions *******************************/
 
 /************************** Variable Definitions *****************************/

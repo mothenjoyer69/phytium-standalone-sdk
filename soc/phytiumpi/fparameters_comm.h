@@ -198,7 +198,19 @@ extern "C"
 #define FGPIO5_ID   5
 #define FGPIO_NUM   6
 
-#define FGPIO_WITH_PIN_IRQ              2U /* max id of gpio assign irq for each pin */
+/* gpio特性
+bit0： 中断类型，1表示单独中断，0表示合成中断
+bit1： port分组，1表示有port a/b分组，0表示无分组
+ */
+#define FGPIO_CAPACITY_IRQ_TYPE   BIT(0)
+#define FGPIO_CAPACITY_PORT_TYPE  BIT(1)
+
+#define FGPIO0_CAPACITY FGPIO_CAPACITY_IRQ_TYPE
+#define FGPIO1_CAPACITY FGPIO_CAPACITY_IRQ_TYPE
+#define FGPIO2_CAPACITY FGPIO_CAPACITY_IRQ_TYPE
+#define FGPIO3_CAPACITY 0
+#define FGPIO4_CAPACITY 0
+#define FGPIO5_CAPACITY 0
 
 #define FGPIO0_BASE_ADDR               0x28034000U
 #define FGPIO1_BASE_ADDR               0x28035000U
@@ -208,9 +220,8 @@ extern "C"
 #define FGPIO5_BASE_ADDR               0x28039000U
 
 #define FGPIO_CTRL_PIN_NUM              16U
-
 #define FGPIO_PIN_IRQ_BASE              140U
-#define FGPIO_PIN_IRQ_NUM_GET(id, pin)  (FGPIO_PIN_IRQ_BASE + FGPIO_CTRL_PIN_NUM * (id) + (pin))
+
 
 #define FGPIO_3_IRQ_NUM                 188U
 #define FGPIO_4_IRQ_NUM                 189U
@@ -221,8 +232,8 @@ extern "C"
 /* SPI */
 #define FSPI0_BASE_ADDR 0x2803A000U
 #define FSPI1_BASE_ADDR 0x2803B000U
-#define FSPI2_BASE 0x2803C000U
-#define FSPI3_BASE 0x2803D000U
+#define FSPI2_BASE_ADDR 0x2803C000U
+#define FSPI3_BASE_ADDR 0x2803D000U
 #define FSPI0_ID   0U
 #define FSPI1_ID   1U
 #define FSPI2_ID   2U
@@ -235,6 +246,12 @@ extern "C"
 
 #define FSPI_CLK_FREQ_HZ 50000000U
 #define FSPI_NUM 4U
+
+#define FSPI_DMA_CAPACITY       BIT(0)
+#define FSPIM0_DMA_CAPACITY     FSPI_DMA_CAPACITY
+#define FSPIM1_DMA_CAPACITY     FSPI_DMA_CAPACITY
+#define FSPIM2_DMA_CAPACITY     FSPI_DMA_CAPACITY
+#define FSPIM3_DMA_CAPACITY     FSPI_DMA_CAPACITY
 
 /* XMAC */
 #define FXMAC_NUM 4U
@@ -607,6 +624,7 @@ typedef enum
 #define FLSD_CONFIG_BASE            0x2807E000U
 #define FLSD_NAND_MMCSD_HADDR       0xC0U
 #define FLSD_CK_STOP_CONFIG0_HADDR  0x10U
+#define FLSD_PWM_HADDR              0x20    /* bit0-bit7 corresponds to pwm0-pwm7 */
 
 /* USB3 */
 #define FUSB3_ID_0 0U

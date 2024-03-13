@@ -267,5 +267,16 @@ config USE_I2S
          source "$SDK_DIR/drivers/i2s/Kconfig"
     endif
 
+config USE_I3C
+    bool
+    prompt "Use I3C"
+    default n
+    help
+        Include I3C drivers
+    
+    if USE_I3C
+        source "$SDK_DIR/drivers/i3c/Kconfig"
+    endif
+    
 endmenu
 

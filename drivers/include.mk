@@ -80,6 +80,10 @@ ifdef CONFIG_USE_FI2C
 	BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/i2c/fi2c
 endif
 
+# i3c
+ifdef CONFIG_USE_FI3C
+	BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/i3c/fi3c
+endif
 
 # fsdmmc
 ifdef CONFIG_ENABLE_FSDMMC

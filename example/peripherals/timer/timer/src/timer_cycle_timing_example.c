@@ -58,21 +58,21 @@ int FTimerCycleTimingExample()
     ret = FTimerFunctionInit(id, 1, 1000000); 
     if (FTIMER_TACHO_SUCCESS != ret)
     {
-        return ret;
+        goto exit;
     }
 
     /*Using initialization values, immediately take effect timer*/
     ret = FTimerStartTest(0, TRUE);
     if (FTIMER_TACHO_SUCCESS != ret)
     {
-        return ret;
+        goto exit;
     }
     /*5.1s*/
     fsleep_millisec(5100);
 
     /*interrupt deinit and timer control deinit*/
     FTimerDeInitTest();
-
+exit:
     /*print message on example run result */
     if (FTIMER_TACHO_SUCCESS == ret)
     {
@@ -83,5 +83,5 @@ int FTimerCycleTimingExample()
         printf("%s@%d: timer cycle timing example test [failure].\r\n", __func__, __LINE__);
     }
 
-    return 0;
+    return ret;
 }

@@ -5,6 +5,7 @@ include can/src.mk
 include dma/src.mk
 include eth/src.mk
 include i2c/src.mk
+include i3c/src.mk
 include iomux/src.mk
 include ipc/src.mk
 include media/src.mk

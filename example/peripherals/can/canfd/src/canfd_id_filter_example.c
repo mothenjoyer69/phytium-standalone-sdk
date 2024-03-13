@@ -76,7 +76,7 @@ int FCanfdIdFilterExample()
         if (ret != FCAN_SUCCESS)
         {
             FCAN_TEST_DEBUG("Can%d Initialize error.", can_id);
-            return FCAN_FAILURE;
+            goto exit;
         }
         /*enable canfd*/
         FCanFdEnable(&can[can_id], TRUE);
@@ -103,14 +103,14 @@ int FCanfdIdFilterExample()
         if (ret != FCAN_SUCCESS)
         {
             FCAN_TEST_ERROR("Can%d set arb segment baudrate error.", can_id);
-            return FCAN_FAILURE;
+            goto exit;
         }
 
         ret = FCanBaudrateSet(&can[can_id], &data_segment_config);
         if (ret != FCAN_SUCCESS)
         {
             FCAN_TEST_ERROR("Can%d set data segment baudrate error.", can_id);
-            return FCAN_FAILURE;
+            goto exit;
         }
     }
 
@@ -139,7 +139,7 @@ int FCanfdIdFilterExample()
             if (ret != FCAN_SUCCESS)
             {
                 FCAN_TEST_ERROR("Can%d set mask filter error", can_id);
-                return FCAN_FAILURE;
+                goto exit;
             }
             /* Identifier mask enable */
             FCanIdMaskFilterEnable(&can[can_id]);
@@ -173,7 +173,7 @@ int FCanfdIdFilterExample()
             if (ret != FT_SUCCESS)
             {
                 printf("Can%d send %d times error.", FCAN0_ID, send_times);
-                return FCAN_FAILURE;
+                goto exit;
             }
             fsleep_millisec(CAN_LOOPBACK_TEST_PERIAD_MS);
             memset(&recv_frame, 0, sizeof(FCanFrame));
@@ -196,7 +196,8 @@ int FCanfdIdFilterExample()
             else
             {
                 FCAN_TEST_ERROR("Recv frame failed.\n");
-                return FCAN_FAILURE;
+                ret = FCAN_FAILURE;
+                goto exit;
             }
             
             if (filter_flag == 1)
@@ -249,16 +250,15 @@ int FCanfdIdFilterExample()
     }
 
     FIOMuxDeInit();/*init iomux */
-
+exit:
     /* print message on example run result */
     if (ret == FT_SUCCESS)
     {
-        printf("%s@%d: canfd id filter example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: canfd id filter example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: canfd id filter example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
-        return FCAN_FAILURE;
+        printf("%s@%d: canfd id filter example [failure], ret = %d \r\n", __func__, __LINE__, ret);
     }
 
     return ret;

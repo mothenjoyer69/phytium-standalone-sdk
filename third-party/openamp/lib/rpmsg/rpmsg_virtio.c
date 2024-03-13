@@ -70,6 +70,11 @@ static void rpmsg_virtio_return_buffer(struct rpmsg_virtio_device *rvdev,
 				       uint16_t idx)
 {
 	unsigned int role = rpmsg_virtio_get_role(rvdev);
+
+#ifdef VIRTIO_CACHED_BUFFERS
+	metal_cache_invalidate(buffer, len);
+#endif
+
 #ifndef VIRTIO_SLAVE_ONLY
 	if (role == RPMSG_MASTER) {
 		struct virtqueue_buf vqbuf;
@@ -201,11 +206,6 @@ static void *rpmsg_virtio_get_rx_buffer(struct rpmsg_virtio_device *rvdev,
 		    virtqueue_get_available_buffer(rvdev->rvq, idx, len);
 	}
 #endif /*!VIRTIO_MASTER_ONLY*/
-
-#ifdef VIRTIO_CACHED_BUFFERS
-	/* Invalidate the buffer before returning it */
-	metal_cache_invalidate(data, *len);
-#endif /* VIRTIO_CACHED_BUFFERS */
 
 	return data;
 }
@@ -343,7 +343,12 @@ static void *rpmsg_virtio_get_tx_payload_buffer(struct rpmsg_device *rdev,
 
 	if (!rp_hdr)
 		return NULL;
-
+#ifdef VIRTIO_CACHED_BUFFERS
+	if(rp_hdr)
+	{
+		metal_cache_invalidate(rp_hdr, *len);
+	}
+#endif /* VIRTIO_CACHED_BUFFERS */
 	/* Store the index into the reserved field to be used when sending */
 	rp_hdr->reserved = idx;
 
@@ -499,6 +504,10 @@ static void rpmsg_virtio_rx_callback(struct virtqueue *vq)
 	metal_mutex_release(&rdev->lock);
 
 	while (rp_hdr) {
+/* VIRTIO_CACHED_BUFFERS */
+#ifdef VIRTIO_CACHED_BUFFERS
+		metal_cache_invalidate(rp_hdr, len);
+#endif 
 		rp_hdr->reserved = idx;
 
 		/* Get the channel node from the remote device channels list. */
@@ -514,9 +523,6 @@ static void rpmsg_virtio_rx_callback(struct virtqueue *vq)
 				 */
 				ept->dest_addr = rp_hdr->src;
 			}
-#ifdef VIRTIO_CACHED_BUFFERS
-			metal_cache_invalidate(RPMSG_LOCATE_DATA(rp_hdr),rp_hdr->len);
-#endif
 			status = ept->cb(ept, RPMSG_LOCATE_DATA(rp_hdr),
 					 rp_hdr->len, rp_hdr->src, ept->priv);
 
@@ -735,6 +741,7 @@ int rpmsg_init_vdev(struct rpmsg_virtio_device *rvdev,
 			if (status != RPMSG_SUCCESS) {
 				return status;
 			}
+			metal_cache_flush(vqbuf.buf, vqbuf.len);
 		}
 	}
 #endif /*!VIRTIO_SLAVE_ONLY*/

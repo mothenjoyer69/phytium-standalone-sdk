@@ -20,6 +20,7 @@
  *  Ver      Who        Date         Changes
  * -----    ------     --------    --------------------------------------
  *  1.0   zhugengyu   2023/10/10    first commit
+ *  1.1   huangjin    2023/12/22    update according to pd2308
  */
 
 /***************************** Include Files *********************************/
@@ -82,7 +83,11 @@ int FSdifTFCardPartitionExample(boolean is_uhs_card, uint32_t card_clock)
     memset(&s_inst, 0, sizeof(s_inst));
     memset(&s_part, 0, sizeof(s_part));
 
+#ifdef CONFIG_PD2308_DEMO_BOARD
+    s_inst_config.hostId = FSDIF0_ID;
+#else
     s_inst_config.hostId = FSDIF1_ID;
+#endif
     s_inst_config.hostType = kSDMMCHOST_TYPE_FSDIF;
     s_inst_config.cardType = kSDMMCHOST_CARD_TYPE_MICRO_SD;
     s_inst_config.enableDMA = SD_WORK_DMA;
@@ -137,9 +142,9 @@ int FSdifSDHCCardDetectPartitionExample(void)
 
 int FSdifUHSICardDetectPartitionExample(void)
 {
-#if defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_E2000D_DEMO_BOARD)
-    return -1; /* uhs mode is not supported in e2000 demo board */
-#else
+#if defined(CONFIG_PD2308_DEMO_BOARD)
     return FSdifTFCardPartitionExample(TRUE, SD_CLOCK_100MHZ);
+#else
+    return -1; /* uhs mode is not supported in E2000/D2000/FT2004 demo board */
 #endif
 }

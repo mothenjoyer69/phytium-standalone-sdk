@@ -34,11 +34,7 @@
 #include "fmio_hw.h"
 #include "fmio.h"
 
-#if defined(SOC_TARGET_E2000)
-    #define ES8336_MIO FMIO14_ID
-#elif defined(TARDIGRADE)
-    #define ES8336_MIO FMIO14_ID
-#endif
+#define ES8336_MIO FMIO14_ID
 
 /*i2s slave address*/
 #define ES8336_ADDR 0x10

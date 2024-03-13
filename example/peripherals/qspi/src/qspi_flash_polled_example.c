@@ -62,16 +62,13 @@ int FQspiFlashPolledExample()
     u8 write_buf[DAT_LENGTH] = {0};
     size_t read_len;
 
-#ifdef CONFIG_TARGET_E2000
+#if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_PD2308_DEMO_BOARD)
     /*init iomux*/
     FIOMuxInit();
     FIOPadSetQspiMux(FQSPI0_ID, FQSPI_CS_0);
     FIOPadSetQspiMux(FQSPI0_ID, FQSPI_CS_1);
 #endif
 
-#if defined(TARDIGRADE)
-    
-#endif
 
     FQspiConfig pconfig = *FQspiLookupConfig(qspi_id);
     /* norflash init, include reset and read flash_size */
@@ -79,7 +76,7 @@ int FQspiFlashPolledExample()
     if (FQSPI_SUCCESS != ret)
     {
         FQSPI_ERROR("Qspi init failed !\r\n");
-        return FQSPI_NOT_READY;
+        goto exit;
     }
     else
     {
@@ -91,7 +88,7 @@ int FQspiFlashPolledExample()
     if (FQSPI_SUCCESS != ret)
     {
         FQSPI_ERROR("Qspi flash detect failed !\r\n");
-        return FQSPI_NOT_READY;
+        goto exit;;
     }
     else
     {
@@ -113,7 +110,7 @@ int FQspiFlashPolledExample()
     if (FQSPI_SUCCESS != ret)
     {
         FQSPI_ERROR("Failed to erase mem, test result 0x%x.\r\n", ret);
-        return FQSPI_NOT_READY;
+        goto exit;
     }
 
     /* write norflash data */
@@ -121,7 +118,7 @@ int FQspiFlashPolledExample()
     if (FQSPI_SUCCESS != ret)
     {
         FQSPI_ERROR("Failed to write mem, test result 0x%x.\r\n", ret);
-        return FQSPI_NOT_READY;
+        goto exit;
     }
     else
     {
@@ -133,13 +130,14 @@ int FQspiFlashPolledExample()
     if (FQSPI_SUCCESS != ret)
     {
         FQSPI_ERROR("Failed to config read, test result 0x%x.\r\n", ret);
-        return FQSPI_NOT_READY;
+        goto exit;
     }
     read_len = FQspiFlashReadData(&qspi_ctrl,rw_start_addr, read_buf, DAT_LENGTH);
     if (read_len != sizeof(read_buf))
     {
         FQSPI_ERROR("Failed to read mem, read len = %d.\r\n", read_len);
-        return FQSPI_NOT_READY;
+        ret = FQSPI_INVAL_PARAM;
+        goto exit;
     }
     else
     {
@@ -149,8 +147,9 @@ int FQspiFlashPolledExample()
     {
         if (read_buf[i] != write_buf[i])
         {
-            FQSPI_ERROR("The read and write data is inconsistent.\r\n");
-            return FQSPI_NOT_SUPPORT;
+            FQSPI_ERROR("The 1-1-1 read and write data is inconsistent.\r\n");
+            ret = FQSPI_INVAL_PARAM;
+            goto exit;
         }
     }
 
@@ -159,13 +158,13 @@ int FQspiFlashPolledExample()
     if (FQSPI_SUCCESS != ret)
     {
         FQSPI_ERROR("Failed to config read, test result 0x%x.\r\n", ret);
-        return FQSPI_NOT_READY;
+        goto exit;
     }
     read_len = FQspiFlashReadData(&qspi_ctrl,rw_start_addr, read_buf, DAT_LENGTH);
     if (read_len != sizeof(read_buf))
     {
         FQSPI_ERROR("Failed to read mem, read len = %d.\r\n", read_len);
-        return FQSPI_NOT_READY;
+        goto exit;
     }
     else
     {
@@ -175,8 +174,8 @@ int FQspiFlashPolledExample()
     {
         if (read_buf[i] != write_buf[i])
         {
-            FQSPI_ERROR("The read and write data is inconsistent.\r\n");
-            return FQSPI_NOT_SUPPORT;
+            FQSPI_ERROR("The 1-1-2 read and write data is inconsistent.\r\n");
+            goto exit;
         }
     }
 
@@ -185,13 +184,13 @@ int FQspiFlashPolledExample()
     if (FQSPI_SUCCESS != ret)
     {
         FQSPI_ERROR("Failed to config read, test result 0x%x.\r\n", ret);
-        return FQSPI_NOT_READY;
+        goto exit;
     }
     read_len = FQspiFlashReadData(&qspi_ctrl,rw_start_addr, read_buf, DAT_LENGTH);
     if (read_len != sizeof(read_buf))
     {
         FQSPI_ERROR("Failed to read mem, read len = %d.\r\n", read_len);
-        return FQSPI_NOT_READY;
+        goto exit;
     }
     else
     {
@@ -201,8 +200,8 @@ int FQspiFlashPolledExample()
     {
         if (read_buf[i] != write_buf[i])
         {
-            FQSPI_ERROR("The read and write data is inconsistent.\r\n");
-            return FQSPI_NOT_SUPPORT;
+            FQSPI_ERROR("The 1-1-4 read and write data is inconsistent.\r\n");
+            goto exit;
         }
     }
 
@@ -210,20 +209,19 @@ int FQspiFlashPolledExample()
     FtDumpHexByte(read_buf, DAT_LENGTH);
     /*qspi deinit */
     FQspiDeInitialize(&qspi_ctrl);
-#ifdef CONFIG_TARGET_E2000
+#if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_PD2308_DEMO_BOARD)
     FIOMuxDeInit(); /*init iomux */
 #endif
-
+exit:
     /* print message on example run result */
     if (ret == FT_SUCCESS)
     {
-        printf("%s@%d: qspi flash polled example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: qspi flash polled example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: qspi flash polled example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
-        return FQSPI_NOT_SUPPORT;
+        printf("%s@%d: qspi flash polled example [failure], ret = %d \r\n", __func__, __LINE__, ret);
     }
-    
+
     return ret;
 }

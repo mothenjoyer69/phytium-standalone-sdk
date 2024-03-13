@@ -68,7 +68,7 @@ int FWdtPolledExample()
     if (FWDT_SUCCESS != ret)
     {
         printf("The wdt init failed\n");
-        return FWDT_NOT_READY;
+        goto exit;
     }
 
     memset(&wdt_identify, 0, sizeof(wdt_identify));
@@ -76,7 +76,7 @@ int FWdtPolledExample()
     if (FWDT_SUCCESS != ret)
     {
         printf("The wdt init failed!!!\n");
-        return FWDT_NOT_READY;
+        goto exit;
     }
     else
     {
@@ -91,7 +91,7 @@ int FWdtPolledExample()
     if (FWDT_SUCCESS != ret)
     {
         printf("set timeout failed\n");
-        return FWDT_ERR_INVAL_PARM;
+        goto exit;
     }
 
     /*watchdog start timing*/
@@ -109,7 +109,7 @@ int FWdtPolledExample()
     FWdtStop(&wdt_ctrl);
     /* watchdog deinit */
     FWdtDeInitialize(&wdt_ctrl);
-
+exit:
     if (FT_SUCCESS == ret)
     {
         printf("%s@%d: wdt polled example test [success].\r\n", __func__, __LINE__);

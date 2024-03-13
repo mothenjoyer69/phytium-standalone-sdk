@@ -71,7 +71,7 @@ int FRamFatfsExample()
     if (ret != 0)
     {
         printf("ff_setup failed.\n");
-        return ret;
+        goto exit;
     }
     /*print relevant information after successful set up fatfs*/
     ff_dump_info(path_buff);
@@ -81,23 +81,23 @@ int FRamFatfsExample()
     if (ret != 0)
     {
         printf("ff_speed_bench failed.\n");
-        return ret;
+        goto exit;
     }
     /*basic test*/
     ret = ff_basic_test(mount_point, file_path);
     if (ret != 0)
     {
         printf("mount_point failed.\n");
-        return ret;
+        goto exit;
     }
     /*cycle test*/
     ret = ff_cycle_test(path_buff, cyc);
     if (ret != 0)
     {
         printf("ff_cycle_test failed.\n");
-        return ret;
+        goto exit;
     }
-
+exit:
     /* print message on ram fatfs example run result */
     if (0 == ret)
     {
@@ -108,5 +108,5 @@ int FRamFatfsExample()
         printf("%s@%d: ram fatfs example [failure].\r\n", __func__, __LINE__);
     }
 
-    return 0;
+    return ret;
 }

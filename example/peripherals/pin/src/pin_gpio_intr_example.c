@@ -48,21 +48,20 @@
 #include "pin_common.h"
 #include "pin_gpio_intr_example.h"
 /************************** Constant Definitions *****************************/
-#if defined(CONFIG_TARGET_E2000)
-#if defined(CONFIG_TARGET_PHYTIUMPI)
+#if defined(CONFIG_FIREFLY_DEMO_BOARD)
 static const u32 ctrl_id = FGPIO3_ID;
 static const FGpioPinId input_pin_index = {FGPIO3_ID, FGPIO_PORT_A, FGPIO_PIN_1};
 static const FGpioPinId output_pin_index = {FGPIO3_ID, FGPIO_PORT_A, FGPIO_PIN_2};
-#else
+#elif defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_E2000D_DEMO_BOARD)
 static const u32 ctrl_id = FGPIO4_ID;
 static const FGpioPinId input_pin_index = {FGPIO4_ID, FGPIO_PORT_A, FGPIO_PIN_11};
 static const FGpioPinId output_pin_index = {FGPIO4_ID, FGPIO_PORT_A, FGPIO_PIN_12};
+#elif defined(CONFIG_PD2308_DEMO_BOARD)
+static const u32 ctrl_id = FGPIO0_ID;
+static const FGpioPinId input_pin_index = {FGPIO0_ID, FGPIO_PORT_A, FGPIO_PIN_8};
+static const FGpioPinId output_pin_index = {FGPIO0_ID, FGPIO_PORT_A, FGPIO_PIN_10};
 #endif
-#elif defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_FT2004)
-static const u32 ctrl_id = FGPIO1_ID;
-static const FGpioPinId input_pin_index = {FGPIO1_ID, FGPIO_PORT_A, FGPIO_PIN_3};
-static const FGpioPinId output_pin_index = {FGPIO1_ID, FGPIO_PORT_A, FGPIO_PIN_4};
-#endif
+
 static FGpioIrqType irq_type = FGPIO_IRQ_TYPE_LEVEL_HIGH;
 static const char *irq_type_names[] = 
 {
@@ -175,27 +174,6 @@ int FPinGpioIntrExample(void)
     FIOPadSetGpioMux(input_pin_index.ctrl, (u32)input_pin_index.pin);
     FIOPadSetGpioMux(output_pin_index.ctrl, (u32)output_pin_index.pin);
 
-// #if defined(CONFIG_ENABLE_IOPAD)
-//     /* init pins */
-//     FIOPadCfgInitialize(&iopad_ctrl, FIOPadLookupConfig(FIOPAD0_ID));
-// #if defined(CONFIG_TARGET_E2000D)
-//     FIOPadSetFunc(&iopad_ctrl, FIOPAD_AC45_REG0_OFFSET, FIOPAD_FUNC6);
-//     FIOPadSetFunc(&iopad_ctrl, FIOPAD_AE43_REG0_OFFSET, FIOPAD_FUNC6);
-// #endif
-// #endif /* CONFIG_ENABLE_IOPAD */
-
-// #if defined(CONFIG_ENABLE_IOCTRL)
-//     FIOCtrlCfgInitialize(&ioctrl, FIOCtrlLookupConfig(FIOCTRL0_ID));
-// #if defined(CONFIG_TARGET_D2000)
-//     FIOCtrlSetFunc(&ioctrl, FIOCTRL_LPC_LAD0_PAD, FIOCTRL_FUNC1);
-//     FIOCtrlSetFunc(&ioctrl, FIOCTRL_LPC_LAD1_PAD, FIOCTRL_FUNC1);
-// #endif
-// #endif /* CONFIG_ENABLE_IOCTRL */
-
-// #if defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_FT2004)
-    
-// #endif
-
     ret = FGpioPinInitialize(&ctrl_instance, &input_pin_instance, input_pin_index);
     ret = FGpioPinInitialize(&ctrl_instance, &output_pin_instance, output_pin_index);
 
@@ -210,15 +188,20 @@ int FPinGpioIntrExample(void)
 
     /* input pin irq set */
     FGpioSetInterruptMask(&input_pin_instance, FALSE); /* disable pin irq */
-    FASSERT_MSG((FGPIO_IRQ_BY_CONTROLLER == FGpioGetPinIrqSourceType(input_pin_instance.index)), 
+    if (input_pin_instance.instance->config.caps & FGPIO_CAPACITY_IRQ_TYPE)//单独中断号上报
+    {
+        FASSERT_MSG((FGPIO_IRQ_BY_PIN == FGpioGetPinIrqSourceType(input_pin_instance)), 
+                 "Irq is not reported by pin.");
+    }
+    else//合成中断号上报
+    {
+        FASSERT_MSG((FGPIO_IRQ_BY_CONTROLLER == FGpioGetPinIrqSourceType(input_pin_instance)), 
                  "Irq is not reported by controller.");
+    }
+
     u32 cpu_id;
     u32 irq_num;
-#if defined(FGPIO_VERSION_1)
-    irq_num = ctrl_instance.config.irq_num;
-#elif defined(FGPIO_VERSION_2)
-    irq_num = ctrl_instance.config.irq_num[0];
-#endif
+    irq_num = ctrl_instance.config.irq_num[input_pin_index.pin];
     GetCpuId(&cpu_id);
     FPIN_TEST_INFO("cpu_id is cpu_id %d, irq_num %d", cpu_id, irq_num);
     InterruptSetTargetCpus(irq_num, cpu_id);
@@ -252,7 +235,7 @@ int FPinGpioIntrExample(void)
     }
 
     /* wait interrupt handle done */
-    fsleep_millisec(1000);
+    fsleep_millisec(10);
 
     FGpioSetInterruptMask(&input_pin_instance, FALSE);
 

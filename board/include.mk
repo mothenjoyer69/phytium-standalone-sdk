@@ -18,4 +18,8 @@ ifdef CONFIG_FT2004_DSK_BOARD
 	BUILD_INC_PATH_DIR += $(SDK_DIR)/board/ft2004_dsk
 endif
 
-	BUILD_INC_PATH_DIR += $(SDK_DIR)/board/port
+ifdef CONFIG_PD2308_DEMO_BOARD
+	BUILD_INC_PATH_DIR += $(SDK_DIR)/board/pd2308_demo
+endif
+
+BUILD_INC_PATH_DIR += $(SDK_DIR)/board/port

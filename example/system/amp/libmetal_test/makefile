@@ -25,6 +25,11 @@ load_d2000_aarch64:
 	$(MAKE) -C ./apu_running load_d2000_aarch64
 	$(MAKE) -C ./rpu_running load_d2000_aarch64
 
+load_pd2308_aarch64:
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=pd2308_aarch64_demo_boot
+	$(MAKE) -C ./apu_running load_pd2308_aarch64
+	$(MAKE) -C ./rpu_running load_pd2308_aarch64
+
 load_ft2004_aarch32:
 	$(MAKE) load_kconfig LOAD_CONFIG_NAME=ft2004_aarch32_dsk_boot
 	$(MAKE) -C ./apu_running load_ft2004_aarch32

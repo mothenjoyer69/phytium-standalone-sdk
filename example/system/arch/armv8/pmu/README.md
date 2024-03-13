@@ -78,16 +78,15 @@ bootelf -p 0x90100000
 ```
 pmu cycle
 ```
-
-![1699859674312](fig/README/1699859674312.png)
+![pmu_cycle](figs/pmu_cycle.png)
 
 3. 查看event id 特性，输入：
 
 ```
 pmu event
 ```
+![pmu_event](figs/pmu_event.png)
 
-![1699859719684](fig/README/1699859719684.png)
 
 ## 3. 如何解决问题
 

@@ -38,6 +38,7 @@
 #include "fsleep.h"
 #include "ftypes.h"
 #include "fdebug.h"
+#include "math.h"
 
 #include "nested_interrupt_sgi_example.h"
 
@@ -85,7 +86,6 @@ static void FLowPriorityHandlerFunc(void)
 	/* Wait till interrupts from counter configured with high priority interrupt */
 	while(high_priority_intr_flag == 0);
 
-    printf("low_priority_intr_flag is %d, val_low=%f\r\n", low_priority_intr_flag, val_low);
 }
 
 
@@ -109,7 +109,6 @@ static void FHighPriorityHandlerFunc(void)
 
     val_high = val_high * 2.0;
 
-    printf("high_priority_intr_flag is %d, val_high=%f\r\n", high_priority_intr_flag, val_high);
 }
 
 
@@ -152,8 +151,6 @@ static void FNestedInterruptTrigger(int count)
     low_priority_intr_flag = 0;
 
     high_priority_intr_flag = 0;
-
-    printf("Nested Interrupt Test %d.\r\n", count);
     
     InterruptCoreInterSend(INTERRUPT_LOW_ID, (1 << cpu_id));
 }
@@ -170,9 +167,12 @@ int FNestedIntrSgiExample(void)
     {
         FNestedInterruptTrigger(i);
         fsleep_millisec(200);
-    }
-
-    printf("%s@%d: Nested interrupt sgi test done.\r\n", __func__, __LINE__);
-
+    }   
+    /* final value of val_high and val_low */
+    if((floor(val_high) == 102) && (floor(val_low) == 307))
+        printf("%s@%d: Nested interrupt sgi test [success].\r\n", __func__, __LINE__);
+    else
+        printf("%s@%d: Nested interrupt sgi test [failure].\r\n", __func__, __LINE__);
+        
     return 0;
 }

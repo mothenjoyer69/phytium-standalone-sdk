@@ -208,9 +208,6 @@ _WEAK void FiqInterruptHandler(FExcFrame *regs_p)
     struct FUnwindStackFrame stack_frame  = {0};
     f_printk("Fiq interrupt:\r\n");
     ShowRegister(regs_p);
-// #ifdef CONFIG_USE_BACKTRACE
-//     backtrace(__func__);
-// #endif
 
     stack_frame.fp = regs_p->r11 ;
     stack_frame.sp = regs_p->sp ;
@@ -228,9 +225,6 @@ _WEAK void SwInterruptHandler(FExcFrame *regs_p)
     struct FUnwindStackFrame stack_frame  = {0};
     f_printk("Svc interrupt:\r\n");
     ShowRegister(regs_p);
-// #ifdef CONFIG_USE_BACKTRACE
-//     backtrace(__func__);
-// #endif
 
     stack_frame.fp = regs_p->r11 ;
     stack_frame.sp = regs_p->sp ;
@@ -238,7 +232,6 @@ _WEAK void SwInterruptHandler(FExcFrame *regs_p)
     stack_frame.pc = regs_p->pc - 4 ;
     
     FUnwindBacktrace(&stack_frame) ;
-
 
     while (1)
     {
@@ -251,8 +244,6 @@ _WEAK void DataAbortInterruptHandler(FExcFrame *regs_p)
     u32 fs;
 
     struct FUnwindStackFrame stack_frame  = {0};
-
-
 
     /* data fault status register */
     dfsr = AARCH32_READ_SYSREG_32(DFSR);
@@ -287,8 +278,6 @@ _WEAK void PrefetchAbortInterruptHandler(FExcFrame *regs_p)
     u32 fs;
     
     struct FUnwindStackFrame stack_frame  = {0};
-
-
 
     ifsr = AARCH32_READ_SYSREG_32(IFSR);
     ifar = AARCH32_READ_SYSREG_32(IFAR);
@@ -325,9 +314,6 @@ _WEAK void UndefineInterruptHandler(FExcFrame *regs_p)
     
     FUnwindBacktrace(&stack_frame) ;
 
-// #ifdef CONFIG_USE_BACKTRACE
-//     backtrace(__func__);
-// #endif
     while (1)
     {
     }

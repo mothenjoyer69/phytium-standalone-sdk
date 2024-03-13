@@ -38,15 +38,11 @@
 #include "ferror_code.h"
 #include "fio_mux.h"
 
-#ifndef CONFIG_TARGET_E2000
-    #error "This example support only E2000 D/Q/S !!!"
+#if !defined(CONFIG_E2000D_DEMO_BOARD) && !defined(CONFIG_E2000Q_DEMO_BOARD)
+    #error "This example support only E2000 D/Q demo !!!"
 #endif
 
-#if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_FIREFLY_DEMO_BOARD)
 #define DS_1339_MIO FMIO9_ID
-#else
-#define DS_1339_MIO FMIO0_ID
-#endif
 
 #define DS_1339_ADDR 0x68
 #define FDSRTC_SUCCESS FT_SUCCESS
@@ -325,7 +321,7 @@ FError FI2cRtcExample(void)
                 date_time.day_of_week,
                 date_time.hour,
                 date_time.minute,
-                date_time.second); /* 从FRtcGetDateTime获取当前时间 */
+                date_time.second); /* 从FDs1339RtcGet获取当前时间 */
         fsleep_millisec(1000);
     }
 
@@ -333,11 +329,11 @@ FError FI2cRtcExample(void)
 err:
     if (0 == ret)
     {
-        printf("%s@%d: I2C DS1339 RTC example [success]\r\n", __func__, __LINE__);
+        printf("%s@%d: I2C DS1339 RTC example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: I2C DS1339 RTC example [failure]\r\n", __func__, __LINE__);
+        printf("%s@%d: I2C DS1339 RTC example [failure].\r\n", __func__, __LINE__);
     }
 
     return 0;

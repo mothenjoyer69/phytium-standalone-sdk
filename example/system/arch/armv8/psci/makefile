@@ -10,6 +10,11 @@ include $(SDK_DIR)/tools/build/amp_makeall.mk
 
 USR_BOOT_DIR	?= /mnt/d/tftboot
 
+config_pd2308_aarch64:
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=pd2308_aarch64_demo_boot
+	$(MAKE) -C ./psci_test load_kconfig LOAD_CONFIG_NAME=pd2308_aarch64_demo_psci
+	$(MAKE) -C ./psci_test/psci_slave load_kconfig LOAD_CONFIG_NAME=pd2308_aarch64_demo_psci_slave
+
 config_e2000d_aarch64:
 	$(MAKE) load_kconfig LOAD_CONFIG_NAME=e2000d_aarch64_demo_boot
 	$(MAKE) -C ./psci_test load_kconfig LOAD_CONFIG_NAME=e2000d_aarch64_demo_psci
@@ -41,7 +46,7 @@ config_phytiumpi_aarch64:
 	$(MAKE) -C ./psci_test load_kconfig LOAD_CONFIG_NAME=phytiumpi_aarch64_firefly_psci
 	$(MAKE) -C ./psci_test/psci_slave load_kconfig LOAD_CONFIG_NAME=phytiumpi_aarch64_firefly_psci_slave
 
-boot:
+image:
 	$(MAKE) clean
 	$(MAKE) all -j
 	cp ./*.elf /mnt/d/tftboot/boot.elf

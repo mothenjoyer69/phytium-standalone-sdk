@@ -13,7 +13,7 @@
  * 
  * FilePath: lwip_iperf_client_example.c
  * Created Date: 2023-10-18 14:30:04
- * Last Modified: 2023-10-25 17:02:37
+ * Last Modified: 2024-03-11 11:30:12
  * Description:  This file is for lwip iperf client example function implementation.
  * 
  * Modify History:
@@ -130,7 +130,8 @@ int LwipIperfClientCreate(void)
         if (!LwipPortAdd(netif_p, &ipaddr, &netmask, &gw, board_mac_config[i].mac_address, (UserConfig *)&board_mac_config[i]))
         {
             printf("Error adding N/W interface %d.\n\r",board_mac_config[i].lwip_mac_config.mac_instance);
-            return ERR_GENERAL;
+            ret = ERR_GENERAL;
+            goto exit;
         }
         printf("LwipPortAdd mac_instance %d is over.\n\r",board_mac_config[i].lwip_mac_config.mac_instance);
 
@@ -164,20 +165,20 @@ int LwipIperfClientCreate(void)
     else
     {   
         printf("Start iperf client test failed !!! \r\n");
-        return ERR_GENERAL;
+        ret = ERR_GENERAL;
     }     
   
-
+exit:
     if (ret == FT_SUCCESS)
     {
-        printf("%s@%d: Lwip iperf example success !!! \r\n", __func__, __LINE__);
-        printf("[system_example_pass]\r\n");
+        printf("%s@%d: Lwip iperf client example [success].\r\n", __func__, __LINE__);
+        return 0;
     }
     else
     {
-        printf("%s@%d: Lwip iperf example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: Lwip iperf client example [failure].\r\n", __func__, __LINE__);
+        return 1;
     }
-    return 0;
 }
 
 void LwipIperfClientDeinit(void)

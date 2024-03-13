@@ -77,7 +77,6 @@ static void SlaveCoreSpiHandler(s32 vector, void *param)
         }
 
         *share_flg_pointor   = SHARE_BUFFER_FLG_FROM_SLAVE;
-        FCacheDCacheFlushLine((intptr)share_flg_pointor);
     }
 
     /* Clear the interrupt status. */
@@ -88,6 +87,6 @@ void SlaveCoreSpiEarlyInit(void)
 {
     share_flg_pointor = (u32 *)SHARE_BUFFER_BASE;
     share_recv_buffer = (u8 *)(SHARE_BUFFER_BASE + SHARE_BUFFER_DATA_OFFSET);
-    FSetTlbAttributes((uintptr)uart_p, sizeof(FPl011), (MT_NORMAL_NC | MT_P_RW_U_RW));
+    FSetTlbAttributes((uintptr)uart_p, sizeof(FPl011), (MT_NORMAL | MT_P_RW_U_NA));
     InterruptInstall(FGIC_SPI_UART_IRQ_VECTOR, SlaveCoreSpiHandler, uart_p, "slave_uart");
 }

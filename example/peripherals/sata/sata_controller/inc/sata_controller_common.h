@@ -56,7 +56,11 @@ enum
 /*sata test default port num*/
 #define FSATA_CONTROLLER_DEFAULT_PORT 0
 /*sata test default ahci host*/
+#if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD)
 #define FSATA_CONTROLLER_TEST_AHCI_HOST 1
+#elif defined(CONFIG_TARGET_PD2308)
+#define FSATA_CONTROLLER_TEST_AHCI_HOST 0
+#endif
 /*sata controller test used start block*/
 #define FSATA_CONTROLLER_TEST_BLOCK 100
 /*sata controller test used block num*/

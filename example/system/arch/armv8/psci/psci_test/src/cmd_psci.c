@@ -11,9 +11,9 @@
  * See the Phytium Public License for more details.
  * 
  * 
- * FilePath: smcc_smc.c
+ * FilePath: cmd_psci.c
  * Created Date: 2023-06-16 13:35:21
- * Last Modified: 2023-06-28 16:42:24
+ * Last Modified: 2024-03-08 15:32:00
  * Description:  This file is for
  * 
  * Modify History:
@@ -30,7 +30,10 @@
 
 #ifdef CONFIG_USE_LETTER_SHELL
 
-static void FLibmetalCmdUsage(void)
+#include "shell.h"
+#include "psci_test.h"
+
+static void FPsciCmdUsage(void)
 {
     printf("Usage:\r\n") ;
     printf("psci feature\r\n") ;
@@ -39,10 +42,6 @@ static void FLibmetalCmdUsage(void)
     printf("-- The cpu hotplug function was tested using psci protocol \r\n") ;
 }
 
-
-
-#include "shell.h"
-#include "psci_test.h"
 static int FPsciExampleEntry(int argc, char *argv[])
 {
     int ret = 0;
@@ -50,7 +49,7 @@ static int FPsciExampleEntry(int argc, char *argv[])
     /* check input args of example, exit if invaild */
     if (argc < 2)
     {
-        FLibmetalCmdUsage() ;
+        FPsciCmdUsage() ;
         return -1;
     }
 

@@ -74,7 +74,7 @@ int FCanfdPolledLoopbackExample()
         if (ret != FCAN_SUCCESS)
         {
             FCAN_TEST_DEBUG("Can%d Initialize error.", can_id);
-            return FCAN_FAILURE;
+            goto exit;
         }
         /*enable canfd*/
         FCanFdEnable(&can[can_id], TRUE);
@@ -101,13 +101,13 @@ int FCanfdPolledLoopbackExample()
         if (ret != FCAN_SUCCESS)
         {
             FCAN_TEST_ERROR("Canfd%d set arb segment baudrate error.", can_id);
-            return FCAN_FAILURE;
+            goto exit;
         }
         ret = FCanBaudrateSet(&can[can_id], &data_segment_config);
         if (ret != FCAN_SUCCESS)
         {
             FCAN_TEST_ERROR("Canfd%d set data segment baudrate error.", can_id);
-            return FCAN_FAILURE;
+            goto exit;
         }
     }
     /* 首先测试标准帧，再测试扩展帧 */
@@ -134,7 +134,7 @@ int FCanfdPolledLoopbackExample()
             if (ret != FCAN_SUCCESS)
             {
                 FCAN_TEST_ERROR("Can%d set mask filter error", can_id);
-                return FCAN_FAILURE;
+                goto exit;
             }
             /* Identifier mask enable */
             FCanIdMaskFilterEnable(&can[can_id]);
@@ -166,7 +166,7 @@ int FCanfdPolledLoopbackExample()
             if (ret != 0)
             {
                 FCAN_TEST_ERROR("Can%d send %d times error.", FCAN0_ID, send_times);
-                return FCAN_FAILURE;
+                goto exit;
             }
             fsleep_millisec(CAN_LOOPBACK_TEST_PERIAD_MS);
             instance_p = &can[FCAN1_ID];
@@ -178,14 +178,15 @@ int FCanfdPolledLoopbackExample()
                     if (recv_frame.data[i] != send_frame.data[i])
                     {
                         FCAN_TEST_ERROR("\n Can 1 recv is not equal to can 0 send,times= %d.\r\n", send_times);
-                        return FCAN_FAILURE;
+                        ret = FCAN_FAILURE;
+                        goto exit;
                     }
                 }  
             }
             else
             {
                 FCAN_TEST_ERROR("Recv frame failed.\n");
-                return FCAN_FAILURE;
+                goto exit;
             }
         }
         if(ide_flag == 0)
@@ -204,7 +205,7 @@ int FCanfdPolledLoopbackExample()
             if (ret != 0)
             {
                 FCAN_TEST_ERROR("Can%d send %d times error.", FCAN1_ID, send_times);
-                return FCAN_FAILURE;
+                goto exit;
             }
             fsleep_millisec(CAN_LOOPBACK_TEST_TIMES);
             instance_p = &can[FCAN0_ID];
@@ -216,14 +217,15 @@ int FCanfdPolledLoopbackExample()
                     if (recv_frame.data[i] != send_frame.data[i])
                     {
                         FCAN_TEST_ERROR("\nCan 0 recv is not equal to can 1 send,times= %d\r\n", send_times);
-                        return FCAN_FAILURE;
+                        ret = FCAN_FAILURE;
+                        goto exit;
                     }
                 }  
             }
             else
             {
                 FCAN_TEST_ERROR("Recv frame failed.\n");
-                return FCAN_FAILURE;
+                goto exit;
             }
         }
         if(ide_flag == 0)
@@ -239,16 +241,15 @@ int FCanfdPolledLoopbackExample()
     }
 
     FIOMuxDeInit();/*init iomux */
-    
+exit:
     /* print message on example run result */
     if (ret == FT_SUCCESS)
     {
-        printf("%s@%d: can polled loopback mode example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: can polled loopback mode example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: can polled loopback mode example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
-        return FCAN_FAILURE;
+        printf("%s@%d: can polled loopback mode example [failure], ret = %d \r\n", __func__, __LINE__, ret);
     }
 
     return ret;

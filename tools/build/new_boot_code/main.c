@@ -111,8 +111,6 @@ static FError LoadCpu(void)
         printf("Error: Failed to get CPU ID \r\n");
         return -3;
     }
-    FCacheL3CacheFlush();
-    FCacheL3CacheDisable();
     for (int i = 0; i< FCORE_NUM; i++)
     {
         if(((1<<i) & cpu_core_mask) && (i != cpu_id))

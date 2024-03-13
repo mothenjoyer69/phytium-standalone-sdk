@@ -29,10 +29,10 @@
 #ifndef SDK_CONFIG_H__
     #warning "Please include sdkconfig.h"
 #endif
-#ifndef CONFIG_USE_LETTER_SHELL
-    #error "Please include letter shell first!!!"
-#endif
+
+#ifdef CONFIG_USE_LETTER_SHELL
 #include "shell_port.h"
+#endif
 
 #include "nested_interrupt_sgi_example.h"
 #include "nested_interrupt_timer_example.h"
@@ -44,7 +44,7 @@ int main()
     LSUserShellLoop();    
 #else
     /* if shell command is not enabled, run example one by one */
-    FNestedIntSgiExample();
+    FNestedIntrSgiExample();
     FNestedIntrTimerExample();
 #endif
     return 0;

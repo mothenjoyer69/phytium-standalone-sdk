@@ -74,7 +74,7 @@ int FPwmDeadBandExample()
     if (ret != FPWM_SUCCESS)
     {
         FPWM_ERROR("FPwmCfgInitialize failed.");
-        return FPWM_ERR_CMD_FAILED;
+        goto exit;
     }
 
     /*set pwm db configuration*/
@@ -88,7 +88,7 @@ int FPwmDeadBandExample()
     if (ret != FPWM_SUCCESS)
     {
         FPWM_ERROR("FPwmDbVariableSet failed.");
-        return FPWM_ERR_CMD_FAILED;
+        goto exit;
     }
  
     /*set pwm channel configuration*/
@@ -104,7 +104,7 @@ int FPwmDeadBandExample()
     if (ret != FPWM_SUCCESS)
     {
         FPWM_ERROR("FPwmVariableSet failed.");
-        return FPWM_ERR_CMD_FAILED;
+        goto exit;
     }
 
     /*get pwm channel configuration*/
@@ -138,16 +138,16 @@ int FPwmDeadBandExample()
     FPwmDeInitialize(&pwm_ctrl);
     /*deinit iopad*/
     FIOMuxDeInit();
+
+exit:
     /* print message on example run result */
     if (ret == FPWM_SUCCESS)
     {
-        printf("%s@%d: pwm dead band example success !!! \r\n", __func__, __LINE__);
-        printf("[system_example_pass]\r\n");
+        printf("%s@%d: pwm dead band example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: pwm dead band example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
-        return FPWM_ERR_CMD_FAILED;
+        printf("%s@%d: pwm dead band example [failure], ret = %d \r\n", __func__, __LINE__, ret);
     }
 
     return ret;

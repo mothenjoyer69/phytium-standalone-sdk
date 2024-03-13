@@ -31,19 +31,16 @@ extern "C"
 #endif
 
 #include "ftypes.h"
-#include "fi2c.h"
+#include "ferror_code.h"
 #include "sdkconfig.h"
-#if defined(CONFIG_TARGET_E2000)
-#include "fmio_hw.h"
-#include "fmio.h"
-#include "fiopad.h"
-#endif
 
 #define VIRTUAL_EEPROM_MEM_BYTE_LEN 1 /*1->8bit ~ 4->32bit*/
 
 #define IO_BUF_LEN 256
 
+#if defined(CONFIG_FIREFLY_DEMO_BOARD) || defined(CONFIG_PD2308_DEMO_BOARD)
 FError FI2cMasterSlaveExample(void);
+#endif
 
 #ifdef __cplusplus
 }

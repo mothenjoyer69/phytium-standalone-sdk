@@ -127,6 +127,8 @@ extern "C"
 
 #define FXMAC_UNICAST_OPTION 0x00040000U
 
+#define FXMAC_TAIL_PTR_OPTION 0x00080000U
+
 #define FXMAC_GET_TXRING(instance) (instance.tx_bd_queue.bdring)
 #define FXMAC_GET_RXRING(instance) (instance.rx_bd_queue.bdring)
 
@@ -194,7 +196,7 @@ typedef enum
 
 /*  Capability mask bits */
 #define FXMAC_CAPS_ISR_CLEAR_ON_WRITE   0x00000001 /* irq status parameters need to be written to clear after they have been read */
-
+#define FXMAC_CAPS_TAILPTR              0x00000002 /* use tail ptr */
 
 /** @name Direction identifiers
  *
@@ -258,6 +260,7 @@ typedef struct
     u32 dma_brust_length; /*  burst length */
     u32 network_default_config;
     u32 queue_irq_num[FXMAC_QUEUE_MAX_NUM]; /* mac0 8个 ，其他的 4个 */
+    u32 caps; /* used to configure tail ptr feature */
 } FXmacConfig;
 
 typedef struct

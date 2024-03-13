@@ -13,7 +13,7 @@
  * 
  * FilePath: lwip_multicast_example.c
  * Created Date: 2023-10-26 11:30:40
- * Last Modified: 2023-11-06 16:12:32
+ * Last Modified: 2024-03-11 11:41:02
  * Description:  This file is for lwip multicast example function implementation.
  * 
  * Modify History:
@@ -130,7 +130,8 @@ int LwipMulticastCreate(void)
         if (!LwipPortAdd(netif_p, &ipaddr, &netmask, &gw, board_mac_config[i].mac_address, (UserConfig *)&board_mac_config[i]))
         {
             printf("Error adding N/W interface %d.\n\r",board_mac_config[i].lwip_mac_config.mac_instance);
-            return ERR_GENERAL;
+            ret = ERR_GENERAL;
+            goto exit;
         }
         printf("LwipPortAdd mac_instance %d is over.\n\r",board_mac_config[i].lwip_mac_config.mac_instance);
 
@@ -155,30 +156,33 @@ int LwipMulticastCreate(void)
     printf("Network setup complete.\n");
 
     ret = inet_aton(IGMP_MULTICAST_IP_ADDRESS, &multicast_ip);
-	if (!ret) {
-		printf("igmp_app: Invalid Server IP address: %d\r\n",
-				ret);
-		return ERR_GENERAL;
+	if (!ret) 
+    {
+		printf("igmp_app: Invalid Server IP address: %d\r\n",ret);
+        ret = ERR_GENERAL;
+        goto exit;
 	}
     ret = igmp_joingroup(&ip4_addr_any, (ip4_addr_t *)(&multicast_ip));
-	if (ret) {
-		printf("igmp_app: igmp_joingroup failed with  ");
-		printf("error: %d\n\r", ret);
-		return  ERR_GENERAL;
+	if (ret) 
+    {
+		printf("igmp_app: igmp_joingroup failed with error: %d\r\n", ret);
+        ret = ERR_GENERAL;
+        goto exit;
 	}
 	printf("IGMP application joined group : %s\n\r",
 			IGMP_MULTICAST_IP_ADDRESS);
 
+exit:
     if (ret == FT_SUCCESS)
     {
-        printf("%s@%d: Lwip multicast example success !!! \r\n", __func__, __LINE__);
-        printf("[system_example_pass]\r\n");
+        printf("%s@%d: Lwip multicast example [success].\r\n", __func__, __LINE__);
+        return 0;
     }
     else
     {
-        printf("%s@%d: Lwip multicast example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: Lwip multicast example [failure].\r\n", __func__, __LINE__);
+        return 1;
     }
-    return 0;
 }
 
 void LwipMulticastDeinit(void)

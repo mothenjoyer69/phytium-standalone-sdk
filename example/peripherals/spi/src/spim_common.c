@@ -38,9 +38,6 @@
 
 #include "fspim_hw.h" /* include low-level header file for internal probe */
 
-#if defined(FSPIM_VERSION_1)
-#include "fgpio.h"
-#endif
 /************************** Variable Definitions *****************************/
 static u8 tx_data[FSPIM_TX_RX_LENGTH] = {0}; /* SPI tx buffer */
 static u8 rx_data[FSPIM_TX_RX_LENGTH] = {0}; /* SPI rx buffer */
@@ -49,7 +46,8 @@ static FSpim spim;
 static boolean rx_done = FALSE;
 static boolean is_ready = FALSE;
 
-#if defined(FSPIM_VERSION_1)
+#if defined(CONFIG_D2000_TEST_BOARD) || defined(CONFIG_FT2004_DSK_BOARD)
+#include "fgpio.h"
 /* D2000/FT2000-4 使用GPIO引脚控制片选信号 */
 static FGpioPinId cs_pin_id =
 {
@@ -64,9 +62,6 @@ static FGpioPin cs_pin;
 static void FSpimSetupCs(void)
 {
     FGpioConfig input_cfg = *FGpioLookupConfig(cs_pin_id.ctrl);
-    /*init iomux*/
-    FIOMuxInit();
-    FIOPadSetSpimMux(FSPIM_TEST_ID);
     (void)FGpioCfgInitialize(&gpio, &input_cfg);
     (void)FGpioPinInitialize(&gpio, &cs_pin, cs_pin_id);
     FGpioSetDirection(&cs_pin, FGPIO_DIR_OUTPUT);
@@ -85,8 +80,7 @@ void FSpimCsOnOff(boolean on)
         FGpioSetOutputValue(&cs_pin, FGPIO_PIN_HIGH);
     }
 }
-
-#elif defined(FSPIM_VERSION_2) || defined(TARDIGRADE)
+#else
 /* E2000 使用FSpimSetChipSelection控制片选信号 */
 static void FSpimSetupCs(void)
 {
@@ -197,7 +191,7 @@ int FSpimOpsDeInit(void)
     FSpimDeInitialize(spim_p);
     /*deinit iopad*/
     FIOMuxDeInit();
-#if defined(FSPIM_VERSION_1)
+#if defined(CONFIG_D2000_TEST_BOARD) || defined(CONFIG_FT2004_DSK_BOARD)
 if (FT_COMPONENT_IS_READY == cs_pin.is_ready)
 {
     FGpioPinDeInitialize(&cs_pin);
@@ -221,6 +215,11 @@ int FSpimOpsInit(u32 spi_id, boolean test_mode, boolean en_dma, boolean bit_16)
     {
         return FSPIM_OPS_INVALID_PARA;
     }
+    
+    /*init iomux*/
+    FIOMuxInit();
+    FIOPadSetSpimMux(FSPIM_TEST_ID);
+
     FSpimSetupCs();
     FSpim *spim_p = &spim;
     spim_config = *FSpimLookupConfig(spi_id);
@@ -277,7 +276,6 @@ int FSpimLoopBack(u32 bytes, FSpimOpsLoopBackType type)
         {
             return FSPIM_OPS_INIT_FAILED;
         }
-
     }
 
     for (loop = 0; loop < bytes; loop++)

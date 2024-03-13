@@ -224,6 +224,10 @@ extern "C"
 #define FXMAC_GEM_MODE_SEL_OFFSET 0xDC00
 #define FXMAC_LOOPBACK_SEL_OFFSET 0xDC04
 
+#define FXMAC_TAIL_ENABLE 0xe7c  /*Enable tail Register*/ 
+#define FXMAC_TAIL_QUEUE(queue)		(0x0e80 + ((queue) << 2))
+
+
 /**
  * @name interrupts bit definitions
  * Bits definitions are same in FXMAC_ISR_OFFSET,

@@ -42,6 +42,7 @@
 /* CONFIG_TARGET_E2000S is not set */
 /* CONFIG_TARGET_FT2004 is not set */
 /* CONFIG_TARGET_D2000 is not set */
+/* CONFIG_TARGET_PD2308 is not set */
 #define CONFIG_SOC_NAME "e2000"
 #define CONFIG_TARGET_TYPE_NAME "q"
 #define CONFIG_SOC_CORE_NUM 4
@@ -50,7 +51,6 @@
 #define CONFIG_F64BIT_MEMORY_ADDRESS 0x2000000000
 #define CONFIG_F64BIT_MEMORY_LENGTH 0x800000000
 #define CONFIG_TARGET_E2000
-/* CONFIG_USE_SPINLOCK is not set */
 #define CONFIG_DEFAULT_DEBUG_PRINT_UART1
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART0 is not set */
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART2 is not set */
@@ -154,6 +154,7 @@
 #define CONFIG_USE_ES8336
 #define CONFIG_USE_FI2S
 /* end of I2S Configuration */
+/* CONFIG_USE_I3C is not set */
 /* end of Drivers configuration */
 
 /* Third-party configuration */

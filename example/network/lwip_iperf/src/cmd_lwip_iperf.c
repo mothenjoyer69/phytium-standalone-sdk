@@ -13,7 +13,7 @@
  * 
  * FilePath: cmd_lwip_iperf.c
  * Created Date: 2023-10-16 15:16:18
- * Last Modified: 2023-10-24 10:30:46
+ * Last Modified: 2024-03-11 11:28:22
  * Description:  This file is for lwip iperf example cmd catalogue.
  * 
  * Modify History:
@@ -71,9 +71,9 @@ static void  LwipIperfExampleCheckState(void)
 static void LwipIperfExampleUsage(void)
 {
     printf("Usage:\r\n");
-    printf("lwip iperfc \r\n");
+    printf("lwip iperfc\r\n");
     printf("-- run lwip ipv4 mode example to initialize mac controller and run iperf client test\r\n");
-    printf("lwip iperfs \r\n");
+    printf("lwip iperfs\r\n");
     printf("-- run lwip ipv4 mode example to initialize mac controller and run iperf server test\r\n");
 }
 

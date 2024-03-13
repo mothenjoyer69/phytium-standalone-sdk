@@ -84,7 +84,7 @@ int FTfFatfsExample()
     if (ret != 0)
     {
         printf("ff_setup failed.\n");
-        return ret;
+        goto exit;
     }
     /*print relevant information after successful set up fatfs*/
     ff_dump_info(path_buff);
@@ -94,21 +94,21 @@ int FTfFatfsExample()
     if (ret != 0)
     {
         printf("ff_speed_bench failed.\n");
-        return ret;
+        goto exit;
     }
     /*basic test*/
     ret = ff_basic_test(mount_point, file_path);
     if (ret != 0)
     {
         printf("mount_point failed.\n");
-        return ret;
+        goto exit;
     }
     /*cycle test*/
     ret = ff_cycle_test(path_buff, cyc);
     if (ret != 0)
     {
         printf("ff_cycle_test failed.\n");
-        return ret;
+        goto exit;
     }
 
     SDMMC_OSADeInit();
@@ -116,6 +116,7 @@ int FTfFatfsExample()
     FSdifTimingDeinit();
 #endif
 
+exit:
     /* print message on tf fatfs example run result */
     if (0 == ret)
     {
@@ -126,7 +127,7 @@ int FTfFatfsExample()
         printf("%s@%d: tf fatfs example [failure].\r\n", __func__, __LINE__);
     }
 
-    return 0;
+    return ret;
 }
 
 /* function of tf fatfs example use one partition of card*/
@@ -162,7 +163,7 @@ int FTfFatfsReadOnlyExample()
     if (ret != 0)
     {
         printf("ff_setup failed.\n");
-        return ret;
+        goto exit;
     }
 
     /*print relevant information after successful set up fatfs*/
@@ -173,7 +174,7 @@ int FTfFatfsReadOnlyExample()
     if (fr != FR_OK)
     {
         printf("ff_list_test %s failed, err = %d  !!! \r\n", path, fr);
-        return fr;
+        goto exit;
     }
 
     SDMMC_OSADeInit();
@@ -181,6 +182,7 @@ int FTfFatfsReadOnlyExample()
     FSdifTimingDeinit();
 #endif
 
+exit:
     /* print message on tf fatfs example run result */
     if (0 == ret)
     {
@@ -191,5 +193,5 @@ int FTfFatfsReadOnlyExample()
         printf("%s@%d: tf fatfs example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
     }
 
-    return 0;
+    return ret;
 }

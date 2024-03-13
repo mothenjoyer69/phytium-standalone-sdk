@@ -169,7 +169,7 @@ static void rpmsg_name_service_bind_cb(struct rpmsg_device *rdev,
     DEMO_MANG_MASTER_DEBUG_I("New endpoint notification is received.\r\n");
     if (strcmp(name, DEMO_SERVICE_NAME))
     {
-        DEMO_MANG_MASTER_DEBUG_E("Unexpected name service %s.\r\n", name);
+        DEMO_MANG_MASTER_DEBUG_E("Unexpected name service %s,dest:0x%x.\r\n", name,dest);
     }
     else
         (void)rpmsg_create_ept(&lept, rdev, DEMO_SERVICE_NAME,

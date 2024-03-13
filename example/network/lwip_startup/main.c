@@ -40,7 +40,7 @@ int main()
 
 #ifdef CONFIG_USE_LETTER_SHELL
     /* if shell command is enabled, register example entry as shell command */
-   TimerLoop();    
+    TimerLoop();    
 #else
     TimerStaticInit();
     

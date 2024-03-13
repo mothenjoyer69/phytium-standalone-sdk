@@ -54,7 +54,8 @@ const FSpimConfig FSPIM_CONFIG_TBL[FSPI_NUM] =
         .max_freq_hz  = 4000000,
         .n_bytes      = 1,
         .en_test = FALSE,
-        .en_dma  = FALSE
+        .en_dma  = FALSE,
+        .caps = FSPIM0_DMA_CAPACITY
     },
     [FSPI1_ID] =
     {
@@ -67,13 +68,14 @@ const FSpimConfig FSPIM_CONFIG_TBL[FSPI_NUM] =
         .max_freq_hz  = 4000000,
         .n_bytes      = 1,
         .en_test = FALSE,
-        .en_dma  = FALSE
+        .en_dma  = FALSE,
+        .caps = FSPIM1_DMA_CAPACITY
     },
 #if defined(FSPI2_ID)
     [FSPI2_ID] =
     {
         .instance_id  = FSPI2_ID, /* Id of device*/
-        .base_addr = FSPI2_BASE,
+        .base_addr = FSPI2_BASE_ADDR,
         .irq_num = FSPI2_IRQ_NUM,
         .irq_prority = 0,
         .work_mode = FSPIM_DEV_MASTER_MODE,
@@ -81,7 +83,8 @@ const FSpimConfig FSPIM_CONFIG_TBL[FSPI_NUM] =
         .max_freq_hz  = 4000000,
         .n_bytes      = 1,
         .en_test = FALSE,
-        .en_dma  = FALSE
+        .en_dma  = FALSE,
+        .caps = FSPIM2_DMA_CAPACITY
     },
 #endif
 
@@ -89,7 +92,7 @@ const FSpimConfig FSPIM_CONFIG_TBL[FSPI_NUM] =
     [FSPI3_ID] =
     {
         .instance_id  = FSPI3_ID, /* Id of device*/
-        .base_addr = FSPI3_BASE,
+        .base_addr = FSPI3_BASE_ADDR,
         .irq_num = FSPI3_IRQ_NUM,
         .irq_prority = 0,
         .work_mode = FSPIM_DEV_MASTER_MODE,
@@ -97,7 +100,8 @@ const FSpimConfig FSPIM_CONFIG_TBL[FSPI_NUM] =
         .max_freq_hz  = 4000000,
         .n_bytes      = 1,
         .en_test = FALSE,
-        .en_dma  = FALSE
+        .en_dma  = FALSE,
+        .caps = FSPIM3_DMA_CAPACITY
     },
 #endif
 };

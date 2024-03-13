@@ -98,6 +98,10 @@ _boot:
         msr spsr_el2, x0 
         /*  m[4:0]=00101 el1h must match hcr_el2.rw.*/
 
+        /* access generic timer registers */
+        mov x0, 0x3
+        msr CNTHCTL_EL2, x0
+
         bl  FTraceEL2
         adr x0, El1Entry 
         /*  El1Entry points to the first instruction of */

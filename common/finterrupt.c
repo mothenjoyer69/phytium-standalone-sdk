@@ -405,6 +405,9 @@ void InterruptInit(InterruptDrvType *int_driver_p, u32 instance_id, INTERRUPT_RO
     FASSERT(FGicRedistrubutiorInit(interrupt_handler_p) == FGIC_SUCCESS);
     FGicCpuInterfaceInit();
 
+    /* ICC_BPR1_EL1 use gggg.ssss group field */
+    InterruptSetPriorityGroupBits(IRQ_GROUP_PRIORITY_3); 
+
     FGicSetICC_PMR(0xff);
     int mask = FGicGetICC_PMR();
 

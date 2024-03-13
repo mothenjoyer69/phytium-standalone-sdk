@@ -23,6 +23,7 @@
  * 1.1   zhugengyu  2022/4/15   support test mode
  * 1.2   zhugengyu  2022/5/13   support spi dma
  * 1.3 liqiaozhong 2022/12/30 add check func and spim option func
+ * 1.4   huangjin   2023/12/26  adaptive pd2308
  */
 
 
@@ -56,17 +57,8 @@ extern "C"
 #define FSPIM_CPHATYPE_OPTION  1
 #define FSPIM_FREQUENCY_OPTION  2
 
-#if defined(SOC_TARGET_FT2004) || defined(SOC_TARGET_D2000) || defined(TARDIGRADE)
-#define FSPIM_VERSION_1 /* SPIM for FT2000/4 and D2000 */
-#elif defined(SOC_TARGET_E2000) || defined(SOC_TARGET_PHYTIUMPI)
-#define FSPIM_VERSION_2 /* SPIM for E2000 */
-
-#else
-#error "Invalid target soc !!!"
-#endif
-
 /* add up new error code above and plust FSPIM_ERR_CODE_MAX by ONE*/
-#define FSPIM_ERR_CODE_PREFIX  FSPIM_ERR_TRANS_FAIL & (FT_ERRCODE_SYS_MODULE_MASK | FT_ERRCODE_SUB_MODULE_MASK)
+#define FSPIM_ERR_CODE_PREFIX  (FSPIM_ERR_TRANS_FAIL & (FT_ERRCODE_SYS_MODULE_MASK | FT_ERRCODE_SUB_MODULE_MASK))
 #define FSPIM_NUM_OF_ERR_CODE  8
 
 typedef enum
@@ -150,6 +142,7 @@ typedef struct
     FSpimCphaType        cpha;         /* Phase of the clock */
     boolean              en_test;      /* Enable test mode */
     boolean              en_dma;       /* Enable DMA */
+    u32                  caps;
 } FSpimConfig;
 
 typedef void (*FSpimEvtHandler)(void *instance_p, void *param);
@@ -199,14 +192,11 @@ u32 FSpimGetOption(FSpim *instance_p, u32 option);
 /* 先发送后接收数据 (阻塞处理)，利用Fifo进行处理 */
 FError FSpimTransferPollFifo(FSpim *instance_p, const void *tx_buf, void *rx_buf, fsize_t len);
 
-#if defined(FSPIM_VERSION_2)/* E2000 */
-
 /* 启动SPIM DMA数据传输 */
 FError FSpimTransferDMA(FSpim *instance_p, boolean tx, boolean rx);
 
 /* 设置片选信号 */
 void FSpimSetChipSelection(FSpim *instance_p, boolean on);
-#endif
 
 /* 获取FSPIM模块错误码对应的错误信息 */
 const char *FSpimErrorToMessage(FError error);

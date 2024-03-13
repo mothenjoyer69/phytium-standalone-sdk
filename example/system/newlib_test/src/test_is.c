@@ -2023,4 +2023,5 @@ test_is (void)
   test_to_set(toascii, "toascii function", &setascii, 0,255);
   test_to_set(tolower, "tolower function", &setlower, 0,255);
   test_to_set(toupper, "toupper function", &setupper, 0,255);
+  printf("\nnewlib test [success].\r\n");
 }

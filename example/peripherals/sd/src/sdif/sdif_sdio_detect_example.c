@@ -20,6 +20,7 @@
  *  Ver      Who        Date         Changes
  * -----    ------     --------    --------------------------------------
  *  1.0     zhugengyu  2023/10/23    first commit with detect examples
+ *  1.1     huangjin   2023/12/22    update according to pd2308
  */
 
 /***************************** Include Files *********************************/
@@ -55,10 +56,10 @@
 /** Device ID for SD8801 */
 #define SD_DEVICE_ID_8801   (0x9139)
 
-#ifndef CONFIG_TARGET_PHYTIUMPI
-#define SDIO_HOST_ID FSDIF1_ID;
-#else
+#if defined(CONFIG_FIREFLY_DEMO_BOARD) || defined(CONFIG_PD2308_DEMO_BOARD)
 #define SDIO_HOST_ID FSDIF0_ID;
+#else
+#define SDIO_HOST_ID FSDIF1_ID;
 #endif
 
 /**************************** Type Definitions *******************************/
@@ -83,12 +84,22 @@ static FGpioPin PDn; /* external PDn assertion */
 /* according to mw8801 tech manual, extern PDn assertion is a way to reset the module */
 static void FSdifSdioMW8801PowerUp(void)
 {
+#ifdef CONFIG_PD2308_DEMO_BOARD
+    gpio_config = *FGpioLookupConfig(FGPIO0_ID);
+#else
     gpio_config = *FGpioLookupConfig(FGPIO4_ID);
+#endif 
     (void)FGpioCfgInitialize(&gpio, &gpio_config);
 
+#ifdef CONFIG_PD2308_DEMO_BOARD
+    PDn_index.ctrl = FGPIO0_ID;
+    PDn_index.port = FGPIO_PORT_A;
+    PDn_index.pin  = FGPIO_PIN_8;
+#else
     PDn_index.ctrl = FGPIO4_ID;
     PDn_index.port = FGPIO_PORT_A;
     PDn_index.pin  = FGPIO_PIN_11;
+#endif
 
     FIOPadSetGpioMux(PDn_index.ctrl, (u32)PDn_index.pin);
 

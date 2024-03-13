@@ -13,7 +13,7 @@
  * 
  * FilePath: lwip_ipv6.c
  * Created Date: 2023-09-28 09:49:14
- * Last Modified: 2023-10-25 16:56:10
+ * Last Modified: 2024-03-11 11:44:10
  * Description:  This file is for lwip ipv6 example function implementation.
  * 
  * Modify History:
@@ -129,7 +129,8 @@ int LwipIpv6TestCreate(void)
         if (!LwipPortAdd(netif_p, &ipaddr, &netmask, &gw, board_mac_config[i].mac_address, (UserConfig *)&board_mac_config[i]))
         {
             printf("Error adding N/W interface %d.\n\r",board_mac_config[i].lwip_mac_config.mac_instance);
-            return ERR_GENERAL;
+            ret = ERR_GENERAL;
+            goto exit;
         }
         printf("LwipPortAdd mac_instance %d is over.\n\r",board_mac_config[i].lwip_mac_config.mac_instance);
 
@@ -160,16 +161,17 @@ int LwipIpv6TestCreate(void)
 
     printf("Network setup complete.\n");
 
+exit:
     if (ret == FT_SUCCESS)
     {
-        printf("%s@%d: Lwip ipv6 example success !!! \r\n", __func__, __LINE__);
-        printf("[system_example_pass]\r\n");
+        printf("%s@%d: Lwip ipv6 example [success].\r\n", __func__, __LINE__);
+        return 0;
     }
     else
     {
-        printf("%s@%d: Lwip ipv6 example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: Lwip ipv6 example [failure].\r\n", __func__, __LINE__);
+        return 1;
     }
-    return 0;
 }
 
 
