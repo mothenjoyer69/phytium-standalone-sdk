@@ -1,19 +1,19 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc.
+ * Copyright : (C) 2024 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *
+ * 
  * This program is OPEN SOURCE software: you can redistribute it and/or modify it
  * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
  * either version 1.0 of the License, or (at your option) any later version.
- *
+ * 
  * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  * See the Phytium Public License for more details.
- *
- *
+ * 
+ * 
  * FilePath: fmmu.c
- * Date: 2022-02-10 14:53:41
- * LastEditTime: 2022-02-17 17:33:35
+ * Created Date: 2022-02-10 14:53:41
+ * Last Modified: 2024-03-07 10:21:56
  * Description:  This file provides APIs for enabling/disabling MMU and setting the memory
  * attributes for sections, in the MMU translation table.
  *
@@ -23,8 +23,7 @@
  * 1.0   huanghe     2021/7/3     first release
  */
 
-
-#include "faarch64.h"
+#include "faarch.h"
 #include "fcache.h"
 #include <sys/errno.h>
 #include "ftypes.h"
@@ -562,7 +561,7 @@ static u64 GetRegionDesc(u32 attrs)
 
             if (mem_type == MT_NORMAL)
             {
-                desc |= PTE_BLOCK_DESC_OUTER_SHARE;
+                desc |= PTE_BLOCK_DESC_INNER_SHARE;
             }
             else
             {
@@ -716,7 +715,14 @@ static void EnableMmuEl1(struct ArmMmuPtables *ptables, unsigned int flags)
 
 static struct ArmMmuPtables kernel_ptables;
 
-
+_WEAK void FCacheL3CacheFlush(void)
+{
+    return;
+}
+_WEAK void FCacheL3CacheDisable(void)
+{
+    return;
+}
 /**
  * @name: MmuInit
  * @msg:  This function provides the default configuration mechanism for the Memory
@@ -727,7 +733,6 @@ void MmuInit(void)
 {
     unsigned int flags = 0U;
     u64 val = 0U;
-    FCacheL3CacheFlush();
     /* 增加粒度判断 */
     val = AARCH64_READ_SYSREG(ID_AA64MMFR0_EL1);
 
@@ -746,7 +751,7 @@ void MmuInit(void)
 
     kernel_ptables.base_xlat_table = NewTable();
     SetupPageTables(&kernel_ptables);
-    FCacheL3CacheDisable();
+    FCacheL3CacheFlush();
     /* currently only EL1 is supported */
     EnableMmuEl1(&kernel_ptables, flags);
 

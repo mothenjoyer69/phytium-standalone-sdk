@@ -20,6 +20,8 @@
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  * 1.0   zhugengyu  2022/12/3   init commit
+ * 2.0   zhugengyu  2023/9/27   adaptor to fsl_sdmmc
+ * 2.1   huangjin   2023/12/22  update according to pd2308
  */
 
 /*-----------------------------------------------------------------------*/
@@ -40,15 +42,16 @@
 #include "ffconf.h"
 #include "ff.h"
 
-#if defined(CONFIG_USE_BAREMETAL)
-#include "sdmmc_host.h"
+#include "sdkconfig.h"
 
-#elif defined(CONFIG_USE_FREERTOS)
-#include "sdmmc_host_os.h"
+#if defined(CONFIG_FATFS_SDMMC_FSDIF_TF) || defined(CONFIG_FATFS_SDMMC_FSDIF_EMMC)
+#include "fsdif_timing.h"
 #endif
 
+#include "fsl_partition.h"
+#include "fsl_sdmmc.h"
 
-#define FF_DEBUG_TAG "DISKIO-SDIO"
+#define FF_DEBUG_TAG "DISKIO-SDMMC"
 #define FF_ERROR(format, ...)   FT_DEBUG_PRINT_E(FF_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FF_INFO(format, ...)    FT_DEBUG_PRINT_I(FF_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FF_DEBUG(format, ...)   FT_DEBUG_PRINT_D(FF_DEBUG_TAG, format, ##__VA_ARGS__)
@@ -57,20 +60,27 @@
 typedef struct
 {
     DWORD id;
-    DWORD start_blk;
-    DWORD sector_sz;
-    DWORD sector_cnt;
     DWORD pdrv;
+    DWORD sector_beg; /* start sector used in filesystem */
+    DWORD sector_sz;  /* size of each sector */
+    DWORD sector_cnt; /* total num of sectors used in filesystem */
     boolean init_ok;
-    sdmmc_host_instance_t sd;
+    sdmmchost_config_t config;
+    /* two type of instances, only one is valid */
+#if defined(CONFIG_FATFS_SDMMC_FSDIF_EMMC)
+    sdmmc_mmc_t mmc;
+#endif
+#if defined(CONFIG_FATFS_SDMMC_FSDMMC_TF) || defined(CONFIG_FATFS_SDMMC_FSDIF_TF)
+    sdmmc_sd_t sd;
+#endif
 } ff_sdmmc_disk;
 
-static ff_sdmmc_disk sdio_tf_disk = 
+static ff_sdmmc_disk sdif_tf_disk = 
 {
     .pdrv = FF_DRV_NOT_USED
 };
 
-static ff_sdmmc_disk sdio_emmc_disk = 
+static ff_sdmmc_disk sdif_emmc_disk = 
 {
     .pdrv = FF_DRV_NOT_USED
 };
@@ -80,15 +90,15 @@ static ff_sdmmc_disk sdmmc_tf_disk =
     .pdrv = FF_DRV_NOT_USED
 };
 
-static ff_sdmmc_disk * get_sdio_disk(BYTE pdrv)
+static ff_sdmmc_disk * get_sdmmc_disk(BYTE pdrv)
 {
-    if (sdio_tf_disk.pdrv == pdrv)
+    if (sdif_tf_disk.pdrv == pdrv)
     {
-        return &sdio_tf_disk;
+        return &sdif_tf_disk;
     }
-    else if (sdio_emmc_disk.pdrv == pdrv)
+    else if (sdif_emmc_disk.pdrv == pdrv)
     {
-        return &sdio_emmc_disk;
+        return &sdif_emmc_disk;
     }
     else if (sdmmc_tf_disk.pdrv == pdrv)
     {
@@ -104,11 +114,11 @@ static ff_sdmmc_disk * get_sdio_disk(BYTE pdrv)
 /* Get Drive Status                                                      */
 /*-----------------------------------------------------------------------*/
 
-static DSTATUS sdio_disk_status (
+static DSTATUS sdmmc_disk_status (
 	BYTE pdrv		/* Physical drive nmuber to identify the drive */
 )
 {
-    ff_sdmmc_disk *disk = get_sdio_disk(pdrv);
+    ff_sdmmc_disk *disk = get_sdmmc_disk(pdrv);
 
     if (NULL == disk)
     {
@@ -122,27 +132,15 @@ static DSTATUS sdio_disk_status (
 /* Inidialize a Drive                                                    */
 /*-----------------------------------------------------------------------*/
 
-static DSTATUS sdio_disk_initialize(
+static DSTATUS sdmmc_disk_initialize(
 	BYTE pdrv				/* Physical drive nmuber to identify the drive */
 )
 {
-    ff_sdmmc_disk *disk = get_sdio_disk(pdrv);
+    ff_sdmmc_disk *disk = get_sdmmc_disk(pdrv);
 
     if (FALSE == disk->init_ok) /* TODO: why will fatfs try to init disk twice */
     {
-        if (SDMMC_OK != sdmmc_host_init(&(disk->sd), &(disk->sd.config))) /* init sdio ctrl, start send init cmd */
-        {
-            FF_ERROR("sdmmc host init failed");
-            return RES_ERROR;
-        }
-
-        disk->sector_cnt = disk->sd.card.csd.capacity;
-        disk->sector_sz = disk->sd.card.csd.sector_size;
-        disk->init_ok = TRUE;
-        printf("drv-%d init ok, disk capacity %.0fMB, sector size %d\r\n", 
-                pdrv,
-                ((double)disk->sector_cnt * (double)disk->sector_sz) / SZ_1M , 
-                disk->sd.card.csd.sector_size);
+        return RES_ERROR;
     }
     
 	return RES_OK;
@@ -152,37 +150,51 @@ static DSTATUS sdio_disk_initialize(
 /* Read Sector(s)                                                        */
 /*-----------------------------------------------------------------------*/
 
-static DRESULT sdio_disk_read (
+static DRESULT sdmmc_disk_read (
                 BYTE pdrv,		/* Physical drive nmuber to identify the drive */
                 BYTE *buff,		/* Data buffer to store read data */
                 DWORD sector,	/* Start sector in LBA */
                 UINT count		/* Number of sectors to read */
 )
 {
-    ff_sdmmc_disk *disk = get_sdio_disk(pdrv);
+    ff_sdmmc_disk *disk = get_sdmmc_disk(pdrv);
     DRESULT status = RES_PARERR;
 
     if ((NULL != disk) && (disk->init_ok) && (sector < disk->sector_cnt))
     {
-#if defined(CONFIG_USE_BAREMETAL)
-        /* read sectors from card */
-        if (SDMMC_OK != sdmmc_read_sectors(&(disk->sd.card), buff, sector, count))
+        if ((kSDMMCHOST_CARD_TYPE_STANDARD_SD == disk->config.cardType) ||
+            (kSDMMCHOST_CARD_TYPE_MICRO_SD == disk->config.cardType))
         {
-            FF_ERROR("read sdmmc sector [%d-%d] failed", sector, sector + count);
-            status = RES_ERROR;
-        }
-
-#elif defined(CONFIG_USE_FREERTOS)
-        /* read sectors from card */
-        if (SDMMC_OK != sdmmc_os_read_sectors(&(disk->sd.card), buff, sector, count))
-        {
-            FF_ERROR("read sdmmc sector [%d-%d] failed", sector, sector + count);
-            status = RES_ERROR;
-        }
-
+#if defined(CONFIG_FATFS_SDMMC_FSDMMC_TF) || defined(CONFIG_FATFS_SDMMC_FSDIF_TF)
+            if ((kStatus_Success != SD_ReadBlocks(&(disk->sd.card), buff, sector + disk->sector_beg, count)))
+            {
+                FF_ERROR("read sdmmc sector [%d-%d] failed", 
+                         sector + disk->sector_beg, 
+                         sector + count);
+                status = RES_ERROR;                
+            }
+            else
+            {
+                status = RES_OK;
+            }
 #endif
-
-        status = RES_OK;
+        }
+        else if (kSDMMCHOST_CARD_TYPE_EMMC == disk->config.cardType)
+        {
+#if defined(CONFIG_FATFS_SDMMC_FSDIF_EMMC)
+            if ((kStatus_Success != MMC_ReadBlocks(&(disk->mmc.card), buff, sector + disk->sector_beg , count)))
+            {
+                FF_ERROR("read sdmmc sector [%d-%d] failed", 
+                         sector + disk->sector_beg, 
+                         sector + disk->sector_beg + count);
+                status = RES_ERROR;                
+            }
+            else
+            {
+                status = RES_OK;
+            }
+#endif
+        }
     }
 
     return status;
@@ -192,35 +204,47 @@ static DRESULT sdio_disk_read (
 /* Write Sector(s)                                                       */
 /*-----------------------------------------------------------------------*/
 
-static DRESULT sdio_disk_write (
+static DRESULT sdmmc_disk_write (
                     BYTE pdrv,			/* Physical drive nmuber to identify the drive */
                     const BYTE *buff,	/* Data to be written */
                     DWORD sector,		/* Start sector in LBA */
                     UINT count			/* Number of sectors to write */
 )
 {
-    ff_sdmmc_disk *disk = get_sdio_disk(pdrv);
+    ff_sdmmc_disk *disk = get_sdmmc_disk(pdrv);
     DRESULT status = RES_PARERR;
 
     if ((NULL != disk) && (disk->init_ok) && (sector < disk->sector_cnt))
     {
-#if defined(CONFIG_USE_BAREMETAL)
-        /* write sectors from card */
-        if (SDMMC_OK != sdmmc_write_sectors(&(disk->sd.card), buff, sector, count))
+        if ((kSDMMCHOST_CARD_TYPE_STANDARD_SD == disk->config.cardType) ||
+            (kSDMMCHOST_CARD_TYPE_MICRO_SD == disk->config.cardType))
         {
-            FF_ERROR("write sdmmc sector [%d-%d] failed", sector, sector + count);
-            status = RES_ERROR;
-        }
-#elif defined(CONFIG_USE_FREERTOS)
-        /* write sectors from card */
-        if (SDMMC_OK != sdmmc_os_write_sectors(&(disk->sd.card), buff, sector, count))
-        {
-            FF_ERROR("write sdmmc sector [%d-%d] failed", sector, sector + count);
-            status = RES_ERROR;
-        }
+#if defined(CONFIG_FATFS_SDMMC_FSDMMC_TF) || defined(CONFIG_FATFS_SDMMC_FSDIF_TF)
+            if ((kStatus_Success != SD_WriteBlocks(&(disk->sd.card), buff, sector, count)))
+            {
+                FF_ERROR("write sdmmc sector [%d-%d] failed", sector, sector + count);
+                status = RES_ERROR;                
+            }
+            else
+            {
+                status = RES_OK;
+            }
 #endif
-
-        status = RES_OK;
+        }
+        else if (kSDMMCHOST_CARD_TYPE_EMMC == disk->config.cardType)
+        {
+#if defined(CONFIG_FATFS_SDMMC_FSDIF_EMMC)
+            if ((kStatus_Success != MMC_WriteBlocks(&(disk->mmc.card), buff, sector, count)))
+            {
+                FF_ERROR("write sdmmc sector [%d-%d] failed", sector, sector + count);
+                status = RES_ERROR;                
+            }
+            else
+            {
+                status = RES_OK;
+            }
+#endif
+        }
     }
 
     return status;
@@ -230,14 +254,14 @@ static DRESULT sdio_disk_write (
 /* Miscellaneous Functions                                               */
 /*-----------------------------------------------------------------------*/
 
-DRESULT sdio_disk_ioctl (
+DRESULT sdmmc_disk_ioctl (
             BYTE pdrv,		/* Physical drive nmuber (0..) */
             BYTE cmd,		/* Control code */
             void *buff		/* Buffer to send/receive control data */
 )
 {
 	DRESULT res;
-    ff_sdmmc_disk *disk = get_sdio_disk(pdrv);
+    ff_sdmmc_disk *disk = get_sdmmc_disk(pdrv);
 
 	res = RES_PARERR;
     if (NULL == disk)
@@ -270,59 +294,145 @@ DRESULT sdio_disk_ioctl (
     return res;
 }
 
-static const ff_diskio_driver_t sdio_disk_drv = 
+static const ff_diskio_driver_t sdmmc_disk_drv = 
 {
-    .init = &sdio_disk_initialize,
-    .status = &sdio_disk_status,
-    .read = &sdio_disk_read,
-    .write = &sdio_disk_write,
-    .ioctl = &sdio_disk_ioctl
+    .init = &sdmmc_disk_initialize,
+    .status = &sdmmc_disk_status,
+    .read = &sdmmc_disk_read,
+    .write = &sdmmc_disk_write,
+    .ioctl = &sdmmc_disk_ioctl
 };
 
-#ifdef CONFIG_FATFS_SDMMC_FSDIO_TF
+#ifdef CONFIG_FATFS_SDMMC_FSDIF_TF
 
-void ff_diskio_register_fsdio_tf(BYTE pdrv)
+void ff_diskio_register_fsdif_tf(BYTE pdrv)
 {
-    ff_sdmmc_disk *disk = &sdio_tf_disk; 
-    sdmmc_host_instance_t *sd = &disk->sd;
-    sdmmc_host_config_t *sd_config = &(sd->config);
+    ff_sdmmc_disk *disk = &sdif_tf_disk; 
+    sdmmc_sd_t *tf = &(disk->sd);
+    sdmmchost_config_t *config = &(disk->config);
 
-    memset(sd, 0, sizeof(*sd));
+    memset(config, 0, sizeof(*config));
+    memset(tf, 0, sizeof(*tf));
 
-    disk->id = FSDIO1_ID;
-    disk->pdrv = pdrv; /* assign volume for ram disk */
-    disk->init_ok = FALSE;
+#if defined(CONFIG_FIREFLY_DEMO_BOARD) || defined(CONFIG_PD2308_DEMO_BOARD)
+    config->hostId = FSDIF0_ID;
+#else
+    config->hostId = FSDIF1_ID;
+#endif
+    config->hostType = kSDMMCHOST_TYPE_FSDIF;
+    config->cardType = kSDMMCHOST_CARD_TYPE_MICRO_SD;
+    config->enableDMA = TRUE;
+    config->enableIrq = TRUE;
+    config->timeTuner = FSdifGetTimingSetting;
+    config->endianMode = kSDMMCHOST_EndianModeLittle;
+    config->maxTransSize = 1024 * 512;
+    config->defBlockSize = 512;
+    config->cardClock = SD_CLOCK_50MHZ;
+    config->isUHSCard = FALSE;
 
-    sd_config->slot = FSDIO1_ID;
-    sd_config->type = SDMMC_HOST_TYPE_FSDIO;
-    sd_config->flags = SDMMC_HOST_WORK_MODE_DMA | SDMMC_HOST_WORK_MODE_IRQ | SDMMC_HOST_REMOVABLE_CARD;
-    ff_diskio_register(pdrv, &sdio_disk_drv);
+    if (kStatus_Success != SD_CfgInitialize(tf, config))
+    {
+        FF_ERROR("Init SD failed!!!");
+        return;
+    }    
+    
+    /* for phytium-pi, use the 3rd partiton for filesystem */
+    if (CONFIG_FATFS_SDMMC_PARTITION > 0)
+    {
+        static sdmmc_partition_info s_part_info;
+
+        memset(&s_part_info, 0, sizeof(s_part_info));
+
+        if (kStatus_Success != SDMMC_LookupPartition(&(tf->host), &s_part_info))
+        {
+            FF_ERROR("Check SD Partition failed !!!");
+            return;      
+        }
+
+        if ((CONFIG_FATFS_SDMMC_PARTITION > FSL_PARTITION_MAX_NUM) || 
+            (s_part_info.parts[CONFIG_FATFS_SDMMC_PARTITION].blk_count == 0))
+        {
+            FF_ERROR("Invalid SD Partition !!!");
+            return;             
+        }
+
+        /* use the selected partion in filesystem */
+        disk->sector_beg = s_part_info.parts[CONFIG_FATFS_SDMMC_PARTITION].blk_offset;
+        disk->sector_cnt = s_part_info.parts[CONFIG_FATFS_SDMMC_PARTITION].blk_count;
+        disk->sector_sz = tf->card.blockSize;  
+    }
+    else
+    {
+        /* use the while storage in filesystem */
+        disk->sector_beg = 0U;
+        disk->sector_cnt = tf->card.blockCount;
+        disk->sector_sz = tf->card.blockSize;  
+    }
+  
+#if defined(CONFIG_TARGET_PHYTIUMPI) || defined(CONFIG_TARGET_PD2308)
+    disk->id = FSDIF0_ID;
+#else
+    disk->id = FSDIF1_ID;
+#endif
+    disk->pdrv = pdrv; /* assign volume for disk */
+    disk->init_ok = TRUE;
+
+    ff_diskio_register(pdrv, &sdmmc_disk_drv);
 
     FF_INFO("Create tf disk as driver-%d", disk->pdrv);
+    printf("drv-%d init ok, disk capacity %.0fMB, sector size %d\r\n", 
+            pdrv,
+            ((double)disk->sector_cnt * (double)disk->sector_sz) / SZ_1M , 
+            disk->sector_sz);    
 }
 
 #endif
 
-#ifdef CONFIG_FATFS_SDMMC_FSDIO_EMMC
+#ifdef CONFIG_FATFS_SDMMC_FSDIF_EMMC
 
-void ff_diskio_register_fsdio_emmc(BYTE pdrv)
+void ff_diskio_register_fsdif_emmc(BYTE pdrv)
 {
-    ff_sdmmc_disk *disk = &sdio_emmc_disk; 
-    sdmmc_host_instance_t *emmc = &disk->sd;
-    sdmmc_host_config_t *emmc_config = &(emmc->config);
+    ff_sdmmc_disk *disk = &sdif_emmc_disk; 
 
+    sdmmc_mmc_t *emmc = &(disk->mmc);
+    sdmmchost_config_t *config = &(disk->config);
+
+    memset(config, 0, sizeof(*config));
     memset(emmc, 0, sizeof(*emmc));
 
-    disk->id = FSDIO0_ID;
-    disk->pdrv = pdrv; /* assign volume for ram disk */
-    disk->init_ok = FALSE;
+    config->hostId = FSDIF0_ID;
+    config->hostType = kSDMMCHOST_TYPE_FSDIF;
+    config->cardType = kSDMMCHOST_CARD_TYPE_EMMC;
+    config->enableDMA = TRUE;
+    config->enableIrq = TRUE;
+    config->timeTuner = FSdifGetTimingSetting;
+    config->endianMode = kSDMMCHOST_EndianModeLittle;
+    config->maxTransSize = 10 * 512;
+    config->defBlockSize = 512;
+    config->cardClock = MMC_CLOCK_HS200;
 
-    emmc_config->slot = FSDIO0_ID;
-    emmc_config->type = SDMMC_HOST_TYPE_FSDIO;
-    emmc_config->flags = SDMMC_HOST_WORK_MODE_DMA | SDMMC_HOST_WORK_MODE_IRQ;
-    ff_diskio_register(pdrv, &sdio_disk_drv);
+    if (kStatus_Success != MMC_CfgInitialize(emmc, config))
+    {
+        FF_ERROR("Init eMMC failed !!!");
+        return;
+    }
+
+    disk->id = FSDIF0_ID;
+    disk->pdrv = pdrv; /* assign volume for ram disk */
+
+    disk->sector_beg = 0U;
+    disk->sector_cnt = emmc->card.userPartitionBlocks;
+    disk->sector_sz = emmc->card.blockSize;
+
+    disk->init_ok = TRUE;
+
+    ff_diskio_register(pdrv, &sdmmc_disk_drv);
 
     FF_INFO("Create emmc disk as driver-%d", disk->pdrv);
+    printf("drv-%d init ok, disk capacity %.0fMB, sector size %d\r\n", 
+            pdrv,
+            ((double)disk->sector_cnt * (double)disk->sector_sz) / SZ_1M , 
+            disk->sector_sz);    
 }
 
 #endif
@@ -332,21 +442,46 @@ void ff_diskio_register_fsdio_emmc(BYTE pdrv)
 void ff_diskio_register_fsdmmc_tf(BYTE pdrv)
 {
     ff_sdmmc_disk *disk = &sdmmc_tf_disk; 
-    sdmmc_host_instance_t *tf = &disk->sd;
-    sdmmc_host_config_t *tf_config = &(tf->config);
+    sdmmc_sd_t *tf = &disk->sd;
+    sdmmchost_config_t *tf_config = &(disk->config);
 
+    memset(tf_config, 0, sizeof(*tf_config));
     memset(tf, 0, sizeof(*tf));
+
+    tf_config->hostId = FSDMMC0_ID;
+    tf_config->hostType = kSDMMCHOST_TYPE_FSDMMC;
+    tf_config->cardType = kSDMMCHOST_CARD_TYPE_MICRO_SD;
+    tf_config->enableDMA = TRUE;
+    tf_config->enableIrq = TRUE;
+    tf_config->timeTuner = NULL;
+    tf_config->endianMode = kSDMMCHOST_EndianModeLittle;
+    tf_config->maxTransSize = 1 * 512;
+    tf_config->defBlockSize = 512;
+    tf_config->cardClock = SD_CLOCK_50MHZ;
+    tf_config->isUHSCard = FALSE;    
+
+    if (kStatus_Success != SD_CfgInitialize(tf, tf_config))
+    {
+        FF_ERROR("Init SD failed !!!");
+        return;
+    }
 
     disk->id = FSDMMC0_ID;
     disk->pdrv = pdrv; /* assign volume for ram disk */
-    disk->init_ok = FALSE;
 
-    tf_config->slot = FSDMMC0_ID;
-    tf_config->type = SDMMC_HOST_TYPE_FSDMMC;
-    tf_config->flags = SDMMC_HOST_WORK_MODE_DMA | SDMMC_HOST_WORK_MODE_IRQ | SDMMC_HOST_REMOVABLE_CARD;
-    ff_diskio_register(pdrv, &sdio_disk_drv);
+    disk->sector_beg = 0U;
+    disk->sector_cnt = tf->card.blockCount;
+    disk->sector_sz = tf->card.blockSize;
 
-    FF_INFO("Create tf card as driver-%d", disk->pdrv);    
+    disk->init_ok = TRUE;
+
+    ff_diskio_register(pdrv, &sdmmc_disk_drv);
+
+    FF_INFO("Create tf card as driver-%d", disk->pdrv);
+    printf("drv-%d init ok, disk capacity %.0fMB, sector size %d\r\n", 
+            pdrv,
+            ((double)disk->sector_cnt * (double)disk->sector_sz) / SZ_1M , 
+            disk->sector_sz);    
 }
 
 #endif

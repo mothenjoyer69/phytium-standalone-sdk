@@ -28,7 +28,6 @@
 #include "lwip/dns.h"
 #include "lwip/inet.h"
 #include "lwip/init.h"
-#include "shell.h"
 #include "sys_arch.h"
 int Max_mtu = -1;
 void SetIf(char* netif_name, char* ip_addr, char* gw_addr, char* nm_addr)

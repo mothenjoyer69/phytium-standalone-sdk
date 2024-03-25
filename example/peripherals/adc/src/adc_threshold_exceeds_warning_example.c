@@ -131,14 +131,15 @@ static void FAdcIrqAllDisable(FAdcCtrl *instance_p)
 /* function of adc threshold exceeds warning example */
 int FAdcThExceedsWarnExample(u32 adc_id)
 {
+    FError ret = FADC_SUCCESS;
     /* Exit with message if adc_id is un-usable in target board */
     if (! adc_id < FADC_NUM)
     {
         FADC_TEST_ERROR("The adc_id can not be used.\n");
-        return FADC_ERR_CMD_FAILED;
+        ret = FADC_ERR_INVAL_PARM;
+        goto exit;
     }
     
-    FError ret = FADC_SUCCESS;
     /* init FAdc instance */
     memset(&adc_ctrl, 0, sizeof(adc_ctrl));
     memset(&adc_config, 0, sizeof(adc_config));
@@ -147,7 +148,7 @@ int FAdcThExceedsWarnExample(u32 adc_id)
     if (ret != FADC_SUCCESS)
     {
         FADC_TEST_ERROR("FAdcCfgInitialize failed.\n");
-        return FADC_ERR_CMD_FAILED;
+        goto exit;
     }
 
     /* adc convert config */
@@ -161,7 +162,7 @@ int FAdcThExceedsWarnExample(u32 adc_id)
     if (ret != FADC_SUCCESS)
     {
         FADC_TEST_ERROR("FAdcVariableConfig failed.\n");
-        return FADC_ERR_CMD_FAILED;
+        goto exit;
     }
 
     /* adc channel threshold config */
@@ -169,7 +170,9 @@ int FAdcThExceedsWarnExample(u32 adc_id)
     memset(&threshold_config, 0, sizeof(threshold_config));
     threshold_config.high_threshold = 1000;
     threshold_config.low_threshold = 100;
-
+    /*init iomux*/
+    FIOMuxInit();
+    
     FIOPadSetAdcMux(FADC0_ID, FADC_CHANNEL_0);
     FIOPadSetAdcMux(FADC0_ID, FADC_CHANNEL_1);
 
@@ -179,7 +182,7 @@ int FAdcThExceedsWarnExample(u32 adc_id)
         if (ret != FADC_SUCCESS)
         {
             FADC_TEST_ERROR("FAdcChannelThresholdSet failed.\n");
-            return FADC_ERR_CMD_FAILED;
+            goto exit;
         }
 
         /*adc channel enable*/
@@ -219,17 +222,17 @@ int FAdcThExceedsWarnExample(u32 adc_id)
     /* deinit adc */
     FAdcDeInitialize(&adc_ctrl);
 
-    FIOPadDeInit();/*iopad deinit */
+    FIOMuxDeInit();/*init iomux */
 
+exit:
     /* print message on example run result */
     if (ret == FT_SUCCESS)
     {
-        printf("%s@%d: adc threshold exceeds warning example test success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: adc threshold exceeds warning example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: adc threshold exceeds warning example test failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
-        return FADC_ERR_CMD_FAILED;
+        printf("%s@%d: adc threshold exceeds warning example [failure], ret = %d \r\n", __func__, __LINE__, ret);
     }
 
     return ret;

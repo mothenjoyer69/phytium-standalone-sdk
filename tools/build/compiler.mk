@@ -8,6 +8,8 @@ include $(SDK_DIR)/tools/build/baremetal_include.mk
 # compiler 
 include $(SDK_DIR)/arch/$(subst ",,$(CONFIG_ARCH_NAME)/$(CONFIG_ARCH_EXECUTION_STATE))/arch_compiler.mk
 
+
+
 # Set the current directory to the current working directory, or the directory containing the Makefile
 CURRENT_DIR ?=  $(shell pwd)/
 # Set the build subdirectory path to the current directory
@@ -27,7 +29,7 @@ all: $(LIBS)
 endif
 
 # include path
-INCLUDE_PATH  += $(patsubst %, -I %, $(BUILD_INC_PATH_DIR))
+INCLUDE_PATH  += $(patsubst %, -I%, $(BUILD_INC_PATH_DIR))
 
 # relative files
 CSRCS_RELATIVE_FILES := $(addprefix $(CURRENT_DIR),$(CSRCS_RELATIVE_FILES))
@@ -37,6 +39,7 @@ CXXSRCS_RELATIVE_FILES := $(addprefix $(CURRENT_DIR),$(CXXSRCS_RELATIVE_FILES))
 endif
 
 # absolute files
+ABSOLUTE_SDK_DIR = $(abspath $(SDK_DIR))
 ABSOLUTE_CFILES += $(filter %.c, $(CSRCS_RELATIVE_FILES))
 ABSOLUTE_AFILES += $(filter %.S, $(ASRCS_RELATIVE_FILES))
 ifeq ($(CONFIG_ENABLE_CXX),y)
@@ -62,22 +65,46 @@ ifeq ($(CONFIG_ENABLE_CXX),y)
 CXXTARGET = ${2}/$(notdir $(shell dirname $(1)))/$(notdir $(patsubst %.cpp,%.o,$(abspath ${1})))
 endif
 
+# BUILD_AMP_CORE define by amp_parse_config.py tools
+ifdef BUILD_AMP_CORE
+BUILD_IMAGE_CORE_NUM ?= 0x1000
+export BUILD_IMAGE_CORE_NUM
+BUILD_IMAGE_DELAY_NUM ?= 0x0
+export BUILD_IMAGE_DELAY_NUM
+CFLAGS += $(MODULE_AMP_DEFINED_CFLAGS)
+endif
+
 define COMPILE_C
 $(call CTARGET, ${1}, $(BUILD_PATH)) : ${1}
+ifndef IDE_EXPORT
+	$(Q) echo "  CC    $(subst $(ABSOLUTE_SDK_DIR)/,,${1}) "
 	@mkdir -p $(BUILD_PATH)/$(notdir $(shell dirname $(1)))
 	@$(CC) $(CFLAGS) $(INCLUDE_PATH) -c -o $(call CTARGET, ${1}, $(BUILD_PATH)) ${1}
+else
+	@echo ${1} >> $(PROJECT_DIR)/$(DRY_RUN_SRC_OUT_NAME)
+endif #IDE_EXPORT
 endef
 
 define COMPILE_AS
 $(call ATARGET, ${1}, $(BUILD_PATH)) : ${1}
+ifndef IDE_EXPORT
+	$(Q) echo "  AS    $(subst $(ABSOLUTE_SDK_DIR)/,,${1}) "
 	@mkdir -p $(BUILD_PATH)/$(notdir $(shell dirname $(1)))
 	@$(CC) $(AFLAGS) $(INCLUDE_PATH) -c -o $(call ATARGET, ${1}, $(BUILD_PATH)) ${1}
+else
+	@echo ${1} >> $(PROJECT_DIR)/$(DRY_RUN_SRC_OUT_NAME)
+endif #IDE_EXPORT
 endef
 
 define COMPILE_CXX
 $(call CXXTARGET, ${1}, $(BUILD_PATH)) : ${1} 
+ifndef IDE_EXPORT
+	$(Q) echo "  CXX   $(subst $(ABSOLUTE_SDK_DIR)/,,${1}) "
 	@mkdir -p $(BUILD_PATH)/$(notdir $(shell dirname $(1)))
 	@$(CXX) $(CXXFLAGS) $(INCLUDE_PATH) -c -o $(call CXXTARGET, ${1}, $(BUILD_PATH)) ${1}
+else
+	@echo ${1} >> $(PROJECT_DIR)/$(DRY_RUN_SRC_OUT_NAME)
+endif #IDE_EXPORT
 endef
 
 $(foreach cfile, $(ABSOLUTE_CFILES), $(eval $(call COMPILE_C, $(cfile))))
@@ -86,14 +113,19 @@ ifeq ($(CONFIG_ENABLE_CXX),y)
 $(foreach cxxfile, $(ABSOLUTE_CXXFILES), $(eval $(call COMPILE_CXX, $(cxxfile))))
 endif
 
-$(LIBS): $(OBJS)
-	$(Q) echo "  AR    $@"
+$(LIBS): $(OBJS) $(USR_EXTRA_OBJS)
+ifndef IDE_EXPORT
+	$(Q) echo  "  AR     $(subst $(ABSOLUTE_SDK_DIR)/,,$@) "
 	$(Q) rm -f $@
-	$(Q) $(AR)  $@ $^
-
+	$(Q) $(AR)  $@ $(OBJS) $(foreach extra_objs, $(USR_EXTRA_OBJS), $(BUILD_PATH)/$(notdir $(shell dirname $(extra_objs)))/$(notdir $(patsubst %.o,%.o,$(abspath ${extra_objs}))) )
+else
+	@echo $(BUILD_INC_PATH_DIR) >> $(PROJECT_DIR)/$(DRY_RUN_INC_OUT_NAME)
+	@echo [$@] >> $(PROJECT_DIR)/$(DRY_RUN_INC_OUT_NAME)
+	@echo [$@] >> $(PROJECT_DIR)/$(DRY_RUN_SRC_OUT_NAME)
+endif #IDE_EXPORT
 
 # precompiler
-
+ifndef IDE_EXPORT
 
 DEPENDS_OBJS := $(foreach file,$(filter %.c,$(ABSOLUTE_CFILES)),$(BUILD_PATH)/$(notdir $(shell dirname $(file)))/$(notdir $(file:.c=.d)))
 DEPENDS_OBJS += $(foreach file,$(filter %.S,$(ABSOLUTE_AFILES)),$(BUILD_PATH)/$(notdir $(shell dirname $(file)))/$(notdir $(file:.S=.d)))
@@ -144,6 +176,7 @@ depend: $(DEPENDS_OBJS)
 	$(Q) mkdir -p $(BUILD_PATH)
 	$(call CATFILE, $(BUILD_PATH)/Make.dep, $^)
 
+endif #IDE_EXPORT
 
 # debug
 
@@ -181,13 +214,38 @@ $(call CXXDIS, ${1}, $(BUILD_PATH)) : ${1}
 	@$(CXX) $(CXXFLAGS) $(INCLUDE_PATH) -E -P -o $(call CXXDIS, ${1}, $(BUILD_PATH)) ${1}
 endef
 
+ifndef IDE_EXPORT
 $(foreach cfile, $(ABSOLUTE_CFILES), $(eval $(call DEBUG_C, $(cfile))))
 $(foreach afile, $(ABSOLUTE_AFILES), $(eval $(call DEBUG_A, $(afile))))
 ifeq ($(CONFIG_ENABLE_CXX),y)
 $(foreach cxxfile, $(ABSOLUTE_CXXFILES), $(eval $(call DEBUG_CXX, $(cxxfile))))
 endif
+endif
 
 debug:  $(DEBUG_OBJS)
+
+
+IDE_COMMAND += $(CXX)
+IDE_COMMAND += $(ARCHCFLAGS)
+IDE_COMMAND += $(ARCH_OPTIMIZATION)
+IDE_COMMAND += $(ARCH_DEBUG)
+IDE_COMMAND += $(ARCH_CPU_MARCH)
+IDE_COMMAND += -std=gnu99
+IDE_COMMAND += -pipe
+IDE_COMMAND += $(ARCHCXXFLAGS)
+IDE_COMMAND += $(ARCH_CXX_DEBUG)
+IDE_COMMAND += $(ARCH_CXX_STD)
+IDE_COMMAND += $(INCLUDE_PATH)
+
+IDE_SOURCE  += $(ABSOLUTE_CFILES)
+IDE_SOURCE  += $(ABSOLUTE_AFILES)
+IDE_SOURCE  += $(ABSOLUTE_CXXFILES)
+
+
+
+json:
+	@$(PYTHON) $(SDK_PYTHON_TOOLS_DIR)/ide_export_json.py  "$(CURRENT_DIR)" "$(IDE_COMMAND)" "$(IDE_SOURCE)" $(LIBS) 
+
 
 compiler_info:
 	-@echo The dependent path during compilation :
@@ -212,7 +270,6 @@ compiler_info:
 	-@echo BUILD_PATH : $(BUILD_PATH)
 	-@echo OBJS_WITH_DIRS : $(OBJS_WITH_DIRS)
 	-@echo ABSOLUTE_CXXFILES :$(ABSOLUTE_CXXFILES)
-# -@echo DEPENDS_OBJS: $(DEPENDS_OBJS)
 
 
 

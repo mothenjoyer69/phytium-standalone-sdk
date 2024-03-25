@@ -29,14 +29,11 @@
 #include "fdebug.h"
 #include "fprintk.h"
 #include "fkernel.h"
-#include "faarch64.h"
+#include "faarch.h"
 #include "finterrupt.h"
 #include "sdkconfig.h"
-#ifdef CONFIG_USE_BACKTRACE
-    #include "backtrace.h"
-#endif
-
 #include "fexception.h"
+#include "funwind.h"
 
 /************************** Constant Definitions *****************************/
 
@@ -86,7 +83,7 @@ static void FExcShowRegister(FExcFrame *regs)
     f_printk("x16:0x%llx x17:0x%llx x18:0x%llx x19:0x%llx\r\n", regs->x16, regs->x17, regs->x18, regs->x19);
     f_printk("x29:0x%llx x30:0x%llx\r\n", regs->x29, regs->x30);
     f_printk("CPACR_EL1 0x%x\r\n", regs->cpacr);
-    f_printk("SPSR_EL1 0x%x\r\n", regs->pstate);
+    f_printk("SPSR_EL1 0x%x\r\n", regs->spsr);
     f_printk("ELR_EL1 0x%x\r\n", regs->elr);
     f_printk("SP 0x%x\r\n", regs->sp);
 }
@@ -318,6 +315,7 @@ void SynchronousInterrupt(FExcFrame *exc)
 {
     u64 esr, far;
     u64 ec, iss;
+
     f_printk("\r\n Synchronous exception:\r\n");
     esr = AARCH64_READ_SYSREG(esr_el1);
     far = AARCH64_READ_SYSREG(far_el1);
@@ -328,10 +326,7 @@ void SynchronousInterrupt(FExcFrame *exc)
     FExcPrintEcCause(ec);
     FExcShowRegister(exc);
 
-#ifdef CONFIG_USE_BACKTRACE
-    backtrace(__func__);
-#endif
-
+    FUnwindBacktrace(NULL) ;
     if (sync_end_handler)
     {
         sync_end_handler();
@@ -342,6 +337,7 @@ void SErrorInterrupt(FExcFrame *exc)
 {
     u64 esr, far;
     u64 ec, iss;
+
     f_printk("\r\n SError exception:\r\n");
     esr = AARCH64_READ_SYSREG(esr_el1);
     far = AARCH64_READ_SYSREG(far_el1);
@@ -351,9 +347,7 @@ void SErrorInterrupt(FExcFrame *exc)
     FExcPrintEcCause(ec);
     FExcShowRegister(exc);
 
-#ifdef CONFIG_USE_BACKTRACE
-    backtrace(__func__);
-#endif
+    FUnwindBacktrace(NULL) ;
 
     if (serr_end_handler)
     {
@@ -384,7 +378,7 @@ void FExceptionInterruptHandler(void *temp)
     }
     else
     {
-        f_printk("no handler is exist \r\n");
+        f_printk("ir = %d, no handler is exist \r\n", ir);
     }
 
 }

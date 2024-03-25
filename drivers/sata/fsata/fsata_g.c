@@ -25,7 +25,7 @@
 
 #include "fparameters.h"
 #include "fsata.h"
-#include "sdkconfig.h"
+
 
 /************************** Constant Definitions *****************************/
 
@@ -78,12 +78,13 @@ const FSataConfig FSataPcieConfigTbl[PLAT_AHCI_HOST_MAX_COUNT] =
     },
 };
 
-#if defined(CONFIG_TARGET_E2000)
-
+#if defined(FSATA_NUM)
 /* configs of controller ahci ctrl */
 const FSataConfig FSataControllerConfigTbl[FSATA_NUM] =
 {
-    [0] =
+    
+#if defined(FSATA0_ID)
+    [FSATA0_ID] =
     {
         .instance_id = FSATA0_ID,
         .base_addr = FSATA0_BASE_ADDR,
@@ -91,7 +92,10 @@ const FSataConfig FSataControllerConfigTbl[FSATA_NUM] =
         .irq_num = FSATA0_IRQ_NUM     /* Irq number */
 
     },
-    [1] =
+#endif
+
+#if defined(FSATA1_ID)
+    [FSATA1_ID] =
     {
         .instance_id = FSATA1_ID,
         .base_addr = FSATA1_BASE_ADDR,
@@ -99,7 +103,8 @@ const FSataConfig FSataControllerConfigTbl[FSATA_NUM] =
         .irq_num = FSATA1_IRQ_NUM     /* Irq number */
 
     },
+#endif
 
 };
-
 #endif
+

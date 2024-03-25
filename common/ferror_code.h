@@ -53,6 +53,7 @@ typedef enum
     ErrCommMemp,
     ErrInterrupt,
     ErrElf,
+    ErrPmu,
 } FtErrCodeCommMask;
 
 /* BSP模块的错误子模块定义 */
@@ -72,6 +73,7 @@ typedef enum
     ErrBspQSpi,
     ErrBspMio,
     ErrBspI2c,
+    ErrBspI3c,
     ErrBspMmc,
     ErrBspWdt,
     ErrGic,
@@ -88,7 +90,7 @@ typedef enum
     ErrBspMEDIA,
     ErrBspMhu,
     ErrBspIOPad,
-	
+	ErrBspI2s,
     ErrBspModMaxMask = 255
 } FtErrCodeBspMask;
 

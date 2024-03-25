@@ -39,9 +39,9 @@ note: 本文件不能引用fooxx.h
 
 /***************************** Include Files *********************************/
 
-#include "fkernel.h"
 #include "fio.h"
 #include "ftypes.h"
+#include "fdrivers_port.h"
 
 #ifdef __cplusplus
 extern "C"

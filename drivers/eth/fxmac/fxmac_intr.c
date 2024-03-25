@@ -277,6 +277,11 @@ void FXmacIntrHandler(s32 vector, void *args)
                     reg_ctrl |= (u32)FXMAC_NWCTRL_RXEN_MASK;
                     FXMAC_WRITEREG32(instance_p->config.base_address,
                                      FXMAC_NWCTRL_OFFSET, reg_ctrl);
+                                     
+                    if(instance_p->caps& FXMAC_CAPS_ISR_CLEAR_ON_WRITE)
+                    {
+                        FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_ISR_OFFSET, FXMAC_IXR_RXUSED_MASK);
+                    }
                 }
 
                 /* add */
@@ -296,6 +301,7 @@ void FXmacIntrHandler(s32 vector, void *args)
                         FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_ISR_OFFSET, FXMAC_IXR_HRESPNOK_MASK);
                     }
                 }
+
 
                 if (reg_temp != 0)
                 {

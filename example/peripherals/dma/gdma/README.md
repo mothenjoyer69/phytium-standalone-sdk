@@ -4,32 +4,32 @@
 
 ><font size="1">介绍例程的用途，使用场景，相关基本概念，描述用户可以使用例程完成哪些工作</font><br />
 
-本例程示范了example中的PIN功能使用:
+本例程示范了example中的GDMA功能使用:
 
-- 此例程已在E2000 TESTA 板上完成测试
+- 此例程已在E2000上完成测试
 
-### 1.1 GDMA Direct 模式传输测试例程 (gdma_direct_transfer_example.c)
 - E2000最多支持 16 个独立通道，共享一组对外总线，各通道支持独立时钟关断
 - 每个通道读写支持 16 个 Outstanding，全局读写支持 16 个 Outstanding
-- 支持直接操作模式
 - 支持任意地址和任意数据量的读写，软件配置报文 size 和 lenth，读写独立
-- 支持可配置中断上报，各通道可独立控制，对外输出一个中断线
-- 本测试的主要目的是，测试直接操作模式能否正常传输数据
+### 1.1 GDMA Direct 模式传输测试例程 (gdma_direct_transfer_example.c)
+- 支持直接操作模式
 
 ### 1.2 GDMA BDL 模式传输测试例程 (gdma_bdl_transfer_example.c)
-- E2000最多支持 16 个独立通道，共享一组对外总线，各通道支持独立时钟关断
-- 每个通道读写支持 16 个 Outstanding，全局读写支持 16 个 Outstanding
 - 支持链表 BDL 模式，链表模式支持单次/循环操作，各通道独立
-- 支持任意地址和任意数据量的读写，软件配置报文 size 和 lenth，读写独立
-- 支持可配置中断上报，各通道可独立控制，对外输出一个中断线
-- 本测试的主要目的是，测试 BDL 操作模式能否正常传输数据
-  
-### 1.3 GDMA 性能对比测试 (gdma_performance_test_example.c)
-- 对于不同数据量大小，GDMA的拷贝速度可能存在差异
-- GDMA应用在片上SRAM与在DRAM上所表现的性能可能存在差异
-- C库memcpy函数的功能是从源内存地址的起始位置开始拷贝若干个字节到目标内存地址中，与GDMA表现出的功能类似，而GDMA支持整块拷贝，理论上性能高于memcpy函数
-- 支持可配置中断上报，各通道可独立控制，对外输出一个中断线
-- 本测试的主要目的是，控制变量，对比如上不同情况下，GDMA的性能差异
+- 链表模式多应用于处理离散的数据的情况
+
+### 1.3 GDMA 性能对比测试 (gdma_performance_example.c)
+- 对于不同数据量大小，GDMA的读写速度可能存在差异
+- 对于不同的burst size与burst length配置，GDMA读写速度可能存在差异
+
+### 1.4 GDMA abort测试 (gdma_abort_example.c)
+- 通道支持abort操作，可以暂停正在进行的传输
+- abort后，可以选择不复位继续进行剩下的传输
+- abort后，也可以选择进行通道软复位，此前没有传输的数据将不能继续传输
+- abort的验证方法：暂停通道后，通道busy位是否置为0，且数据是否真的停止传输
+
+### 1.5 GDMA 多通道测试 (gdma_multi_channel_example.c)
+- 控制器支持多个通道同时开始传输
 
 ## 2. 如何使用例程
 
@@ -37,7 +37,7 @@
 
 本例程需要以下硬件，
 
-- E2000D/Q TESTA 板
+- E2000D/Q TESTA 或 D2000 D/Q DEMO 板 
 - 串口线和串口上位机
 
 ### 2.1 硬件配置方法
@@ -101,34 +101,49 @@ bootelf -p 0x90100000
 
 ><font size="1">描述输入输出情况，列出存在哪些输出，对应的输出是什么（建议附录相关现象图片）</font><br />
 
+- 所有用例均提供一系列可变配置，可在例程全局变量中修改
 #### 2.4.1 GDMA Direct 模式传输测试例程
 ```
 gdma direct_transfer_example
 ```
-![direct_transfer_result](./figs/direct_transfer_result.png)
+![gdma direct_transfer_example](./figs/gdma_direct_transfer_result.png)
 
 #### 2.4.2 GDMA BDL 模式传输测试例程
 ```
-gdma bdl_transfer_example
+gdma bdl_transfer_example_example
 ```
-![bdl_transfer_result](./figs/bdl_transfer_result.png)
+![gdma_bdl_transfer_result](./figs/gdma_bdl_transfer_result.png)
 
 #### 2.4.3 GDMA 性能对比测试
-提供一系列可变参数，可在例程全局变量中修改
 ```
-gdma performance_test_example
+gdma performance_example
 ```
-![performance_test_result](./figs/performance_test_result.png)
+![gdma_performance_result](./figs/gdma_performance_result.png)
+
+#### 2.4.4 GDMA abort测试
+```
+gdma abort_example
+```
+![gdma_abort_result](./figs/gdma_abort_result.png)
+
+#### 2.4.5 GDMA 多通道测试
+```
+gdma multi_channel_example
+```
+![gdma_multi_channel_result](./figs/gdma_multi_channel_result.png)
 
 
 ## 3. 如何解决问题
 
 ><font size="1">主要记录使用例程中可能会遇到的问题，给出相应的解决方案</font><br />
-- 在GDMA 性能对比测试中，设置FGDMA_TRANS_BYTE与FGDMA_BDL_NUM_PRE_CHANNEL时请注意代码相关注释，否则会出现不对齐与越界的情况；
-- 为保障GDMA 性能对比测试例程顺利运行，建议FGDMA_TRANS_BYTE不超过256KB ，且是4096对齐，并能整除FGDMA_BDL_NUM_PRE_CHANNEL；
+
+- 在设置传输源地址与目标地址以及传输数据时，请留意注释中给出的对齐要求；
+- 在设置BDL描述符时，请注意需要128字节对齐；
+- E2000上SRAM的起始位置为0x30C00000，总大小为512KB；如果有测试SRAM的需要，可以将用例中传输起始地址修改为SRAM的地址；
 - 如果需要测试超大规模的数据传输，请不要在SRAM段上进行，并提前预留好空间；
-- 如果FGDMA_USE_CACHE为0，受到SRAM的传输限制， 则FGDMA_TRANS_BYTE不能超过28KB；
-- 某些配置下，进行多轮大规模测试时，BDL模式会出现偶然的timeout报错，通过修改FGDMA_TRANS_BYTE与FGDMA_BDL_NUM_PRE_CHANNEL可以解决这个问题；
+- 某些配置下，进行多轮大规模测试时，BDL模式或多通道传输会出现timeout报错，通过修改传输配置、关闭编译优化、删除fsleep相关API可以解决这个问题, 不使用间断函数作等待的情况下，确保timeout参数足够大以稳定接收中断；
+- 对于从第二次传输出现timeout的情况，可能是由于固件版本不正确导致，请确保您的固件更新到了合适的版本；
+- BDL描述中ioc特性需要数据量达到一定程度才能稳定触发中断（单个描述符1024KB以上），否则传输时间过短会导致无法捕获中断；
 - 图片所给数据仅供参考，具体参数配置、开发板型号、内存条读写性能等因素都会影响到传输速率；
 
 ## 4. 修改历史记录

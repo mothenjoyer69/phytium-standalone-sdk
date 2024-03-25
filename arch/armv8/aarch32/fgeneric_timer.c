@@ -27,8 +27,7 @@
 
 #include "fparameters.h"
 #include "fgeneric_timer.h"
-#include "faarch32.h"
-#include "sdkconfig.h"
+#include "faarch.h"
 #include "fassert.h"
 #include "fkernel.h"
 
@@ -203,10 +202,12 @@ u64 GenericTimerRead(u32 id)
 
     if(id == GENERIC_TIMER_ID0)
     {
+        ISB();
 	    return AARCH32_READ_SYSREG_64(CNTPCT_64);
     }
     else
     {
+        ISB();
         return AARCH32_READ_SYSREG_64(CNTVCT_64);
     }
 }

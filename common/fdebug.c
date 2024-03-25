@@ -21,11 +21,14 @@
  * ----- ------     --------    --------------------------------------
  *  1.0  zhugengyu  2022/10/27   rename file name
  */
-
+#include <string.h>
+#include <stdarg.h>
 #include "fdebug.h"
 #include "fprintk.h"
 #include "stdio.h"
 
+#define ELOG_LINE_BUF_SIZE               256
+static char log_buf[ELOG_LINE_BUF_SIZE] = { 0 };
 #define __is_print(ch) ((unsigned int)((ch) - ' ') < 127u - ' ')
 void FtDumpHexByte(const u8 *ptr, u32 buflen)
 {
@@ -85,6 +88,92 @@ void FtDumpHexByteDebug(const u8 *ptr, u32 buflen)
     }
 }
 
+_WEAK void FtDumpExtraLogInfo(const char *tag,  u32 log_level, const char *log_tag_letter, const char *file_name, u32 line, const char *fmt, ...)
+{
+    LOG_SPIN_LOCK();
+    va_list ap;
+    va_start(ap, fmt);
+    vsnprintf(log_buf, sizeof(log_buf), fmt, ap);
+    va_end(ap);
+    do
+    {
+        if (LOG_LOCAL_LEVEL < log_level)
+        {
+            goto exit;
+        }
+        DISPALY_CORE_NUM();
+        if (strcmp(log_tag_letter, "31") == 0)
+        {
+            PORT_KPRINTF("\033[31m%s:%s @%s:%d\033[0m \r\n", tag, log_buf, file_name, line);
+        }
+        else if (strcmp(log_tag_letter, "32") == 0)
+        {
+            PORT_KPRINTF("\033[32m%s:%s @%s:%d\033[0m \r\n", tag, log_buf, file_name, line);
+        }
+        else if (strcmp(log_tag_letter, "33") == 0)
+        {
+            PORT_KPRINTF("\033[33m%s:%s @%s:%d\033[0m \r\n", tag, log_buf, file_name, line);
+        }
+        else if (strcmp(log_tag_letter, "36") == 0)
+        {
+            PORT_KPRINTF("\033[36m%s:%s @%s:%d\033[0m \r\n", tag, log_buf, file_name, line);
+        }
+        else
+        {
+            PORT_KPRINTF("\033[35m%s:%s @%s:%d\033[0m \r\n", tag, log_buf, file_name, line);
+        }
+
+  
+    }
+    while (0);
+exit:
+    memset(log_buf, 0, sizeof(log_buf));
+      LOG_SPIN_UNLOCK();
+
+}
+_WEAK void FtDumpLogInfo(const char *tag,  u32 log_level, const char *log_tag_letter, const char *fmt, ...)
+{
+    LOG_SPIN_LOCK();
+    va_list ap;
+    va_start(ap, fmt);
+    vsnprintf(log_buf, sizeof(log_buf), fmt, ap);
+    va_end(ap);
+
+    do
+    {
+        if (LOG_LOCAL_LEVEL < log_level)
+        {
+            goto exit;
+        }
+        DISPALY_CORE_NUM();
+        if (strcmp(log_tag_letter, "31") == 0)
+        {
+            PORT_KPRINTF("\033[31m%s:%s\033[0m \r\n", tag, log_buf);
+        }
+        else if (strcmp(log_tag_letter, "32") == 0)
+        {
+            PORT_KPRINTF("\033[32m%s:%s\033[0m \r\n", tag, log_buf);
+        }
+        else if (strcmp(log_tag_letter, "33") == 0)
+        {
+            PORT_KPRINTF("\033[33m%s:%s\033[0m \r\n", tag, log_buf);
+        }
+        else if (strcmp(log_tag_letter, "36") == 0)
+        {
+            PORT_KPRINTF("\033[36m%s:%s\033[0m \r\n", tag, log_buf);
+        }
+        else
+        {
+            PORT_KPRINTF("\033[35m%s:%s\033[0m \r\n", tag, log_buf);
+        }
+
+    }
+    while (0);
+exit :
+        memset(log_buf, 0, sizeof(log_buf));
+        LOG_SPIN_UNLOCK();
+
+}
 
 void FtDumpHexWord(const u32 *ptr, u32 buflen)
 {

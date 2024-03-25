@@ -32,11 +32,8 @@ extern "C" {
 /* includes */
 
 #include "ftypes.h"
-#include "fi2c.h"
-#include "fmio.h"
-#include "fmio_hw.h"
+#include "ferror_code.h"
 #include "sdkconfig.h"
-#include "fparameters.h"
 /* This structure holds the Real-Time Clock configuration values */
 
 typedef struct
@@ -74,8 +71,9 @@ typedef struct
 
 
 /* global functions */
-
+#if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD)
 FError FI2cRtcExample(void);
+#endif
 
 #ifdef __cplusplus
 }

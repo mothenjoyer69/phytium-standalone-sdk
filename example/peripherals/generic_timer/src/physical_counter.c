@@ -81,15 +81,24 @@ static void FGenericPhysicalTimerHandler(s32 vector, void *param)
 	if(count == 1)
 		goto next;
 
+	if((delta - delta_old - GenericTimerFrequecy()) > 50)
+	{
+		GenericTimerStop(GENERIC_TIMER_ID0);
+		InterruptMask(GENERIC_TIMER_NS_IRQ_NUM);
+		printf("\nphysical_counter example [failure].\r\n");
+		goto next;
+	}
+
 	if(count == 20)
 	{
 		GenericTimerStop(GENERIC_TIMER_ID0);
 		InterruptMask(GENERIC_TIMER_NS_IRQ_NUM);
+		printf("\nphysical_counter example [success].\r\n");
 	}
-
-	f_printk("Physical Timer count: %ld, interval ticks: %ld\r\n",
-			count,
-			delta - delta_old);
+	f_printk("Physical Timer count: %ld, interval ticks: %lld\r\n",
+			 count,
+			 delta - delta_old);
+	
 next:
 	
 	delta_old = delta;
@@ -102,11 +111,11 @@ void FGenericPhysicalTimerStart(void)
 	GenericTimerStop(GENERIC_TIMER_ID0);
     
     /* setup and enable interrupt */
-    InterruptSetPriority(GENERIC_TIMER_NS_IRQ_NUM, 0);
+    InterruptSetPriority(GENERIC_TIMER_NS_IRQ_NUM, 2);
     InterruptInstall(GENERIC_TIMER_NS_IRQ_NUM, FGenericPhysicalTimerHandler, NULL, NULL);
     InterruptUmask(GENERIC_TIMER_NS_IRQ_NUM);
 
-	f_printk("Initializing physical timer, freq = %ld...\n", GenericTimerFrequecy());
+	f_printk("Initializing physical timer, freq = %ld...\r\n", GenericTimerFrequecy());
 
 	ticks_per_beat = GenericTimerFrequecy() / BEATS_PER_SEC;
 
@@ -115,7 +124,7 @@ void FGenericPhysicalTimerStart(void)
 	GenericTimerSetTimerValue(GENERIC_TIMER_ID0, ticks_per_beat);
 	GenericTimerInterruptEnable(GENERIC_TIMER_ID0);
 	GenericTimerStart(GENERIC_TIMER_ID0);
-	
+	fsleep_millisec(500);
 }
 
 void FGenericPhysicalTimerStop(void)

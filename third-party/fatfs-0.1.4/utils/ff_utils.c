@@ -105,22 +105,22 @@ FRESULT ff_setup(ff_fatfs *fatfs, const TCHAR *mount_point , const MKFS_PARM *op
         return -1;
 #endif
     }
-    else if (!strcmp(mount_point, FF_FSDIO_TF_DISK_MOUNT_POINT))
+    else if (!strcmp(mount_point, FF_FSDIF_TF_DISK_MOUNT_POINT))
     {
-#ifdef CONFIG_FATFS_SDMMC_FSDIO_TF
+#ifdef CONFIG_FATFS_SDMMC_FSDIF_TF
         /* register tf disk */
-        ff_diskio_register_fsdio_tf(pvol);
+        ff_diskio_register_fsdif_tf(pvol);
         sprintf(label, "%s", "1:tf");
         FF_INFO("Register TF card success.");
 #else
         return -1;
 #endif
     }
-    else if (!strcmp(mount_point, FF_FSDIO_EMMC_DISK_MOUNT_POINT))
+    else if (!strcmp(mount_point, FF_FSDIF_EMMC_DISK_MOUNT_POINT))
     {
-#ifdef CONFIG_FATFS_SDMMC_FSDIO_EMMC
+#ifdef CONFIG_FATFS_SDMMC_FSDIF_EMMC
         /* register emmc disk */
-        ff_diskio_register_fsdio_emmc(pvol);
+        ff_diskio_register_fsdif_emmc(pvol);
         sprintf(label, "%s", "2:emmc");
         FF_INFO("Register eMMC success.");
 #else
@@ -131,6 +131,7 @@ FRESULT ff_setup(ff_fatfs *fatfs, const TCHAR *mount_point , const MKFS_PARM *op
     {
 #ifdef CONFIG_FATFS_SDMMC_FSDMMC_TF
         /* register tf card */
+        FF_INFO("Register TF card ...");
         ff_diskio_register_fsdmmc_tf(pvol);
         sprintf(label, "%s", "3:tf");
         FF_INFO("Register TF card success.");
@@ -175,7 +176,7 @@ else if (!strcmp(mount_point, FF_SATA_PCIE_DISK_MOUNT_POINT))
     printf("About to mount. \r\n");
     res = f_mount(fs, mount_point, 1);
     FF_INFO("Mount fatfs at %s, ret = %d", mount_point, res);
-    if ((res == FR_NO_FILESYSTEM) || (force_format))
+    if ((res == FR_NO_FILESYSTEM) && (force_format))
     {
         printf("No file system, formatting ...\r\n");
 

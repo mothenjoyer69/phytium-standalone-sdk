@@ -25,7 +25,7 @@
 
 
 /***************************** Include Files *********************************/
-#include "fdebug.h"
+#include "fdrivers_port.h"
 #include "fparameters.h"
 
 #include "fgpio_hw.h"
@@ -117,8 +117,8 @@ FError FGpioPinInitialize(FGpio *const instance, FGpioPin *const pin_instance,
                           const FGpioPinId index)
 {
     FASSERT(instance && pin_instance);
-    FASSERT_MSG(index.port < FGPIO_PORT_NUM, "Invalid gpio port %d", index);
-    FASSERT_MSG(index.pin < FGPIO_PIN_NUM, "Invalid gpio pin %d", index);
+    FASSERT_MSG(index.port < FGPIO_PORT_NUM, "Invalid gpio port %d", index.port);
+    FASSERT_MSG(index.pin < FGPIO_PIN_NUM, "Invalid gpio pin %d", index.pin);
 
     if (FT_COMPONENT_IS_READY != instance->is_ready)
     {
@@ -181,27 +181,20 @@ void FGpioPinDeInitialize(FGpioPin *const pin)
  * @return {FGpioIrqSourceType} 引脚中断的上报方式
  * @param {FGpioPin} *pin, GPIO引脚实例
  */
-FGpioIrqSourceType FGpioGetPinIrqSourceType(FGpioPinId pin_id)
+FGpioIrqSourceType FGpioGetPinIrqSourceType(FGpioPin pin_id)
 {
-#if defined(FGPIO_VERSION_1) /* FT2000-4, D2000 */
-    if (FGPIO_PORT_B == pin_id.port)
+    if(FGPIO_PORT_A == pin_id.index.port)
     {
-        return FGPIO_IRQ_NOT_SUPPORT;
-    }
-#endif
-
-    if (FGPIO_PORT_A == pin_id.port)
-    {
-#if defined(FGPIO_VERSION_2) /* E2000 GPIO 0 ~ 5 */
-        if (pin_id.ctrl <= FGPIO_WITH_PIN_IRQ) /* 0 ~ 2 中断单独上报 */
+        if (pin_id.instance->config.caps & FGPIO_CAPACITY_IRQ_TYPE)
         {
             return FGPIO_IRQ_BY_PIN;
         }
-#endif
-
-        return FGPIO_IRQ_BY_CONTROLLER;
+        else
+        {
+            return FGPIO_IRQ_BY_CONTROLLER;
+        }  
     }
-
+    /* port b not support interrupt */
     return FGPIO_IRQ_NOT_SUPPORT;
 }
 
@@ -220,7 +213,7 @@ static u32 FGpioReadRegDir(uintptr base_addr, const FGpioPortIndex port)
     {
         reg_val = FGpioReadReg32(base_addr, FGPIO_SWPORTA_DDR_OFFSET);
     }
-#if defined(FGPIO_VERSION_1) /* FT2000-4, D2000 */
+#if defined(FGPIO_PORT_A_B_TYPE)
     else if (FGPIO_PORT_B == port)
     {
         reg_val = FGpioReadReg32(base_addr, FGPIO_SWPORTB_DDR_OFFSET);
@@ -248,12 +241,12 @@ static void FGpioWriteRegDir(uintptr base_addr, const FGpioPortIndex port, const
     {
         FGpioWriteReg32(base_addr, FGPIO_SWPORTA_DDR_OFFSET, reg_val);
     }
-#if defined(FGPIO_VERSION_1) /* FT2000-4, D2000 */
+#if defined(FGPIO_PORT_A_B_TYPE)
     else if (FGPIO_PORT_B == port)
     {
         FGpioWriteReg32(base_addr, FGPIO_SWPORTB_DDR_OFFSET, reg_val);
     }
-#endif
+#endif    
     else
     {
         FASSERT(0);
@@ -335,7 +328,7 @@ static u32 FGpioReadRegVal(uintptr base_addr, const FGpioPortIndex port)
     {
         reg_val = FGpioReadReg32(base_addr, FGPIO_SWPORTA_DR_OFFSET);
     }
-#if defined(FGPIO_VERSION_1) /* FT2000-4, D2000 */
+#if defined(FGPIO_PORT_A_B_TYPE)
     else if (FGPIO_PORT_B == port)
     {
         reg_val = FGpioReadReg32(base_addr, FGPIO_SWPORTB_DR_OFFSET);
@@ -363,7 +356,7 @@ void FGpioWriteRegVal(uintptr base_addr, const FGpioPortIndex port, const u32 re
     {
         FGpioWriteReg32(base_addr, FGPIO_SWPORTA_DR_OFFSET, reg_val);
     }
-#if defined(FGPIO_VERSION_1) /* FT2000-4, D2000 */
+#if defined(FGPIO_PORT_A_B_TYPE)
     else if (FGPIO_PORT_B == port)
     {
         FGpioWriteReg32(base_addr, FGPIO_SWPORTB_DR_OFFSET, reg_val);
@@ -438,7 +431,7 @@ FGpioPinVal FGpioGetInputValue(FGpioPin *const pin)
     FASSERT(instance->is_ready == FT_COMPONENT_IS_READY);
     FGpioPinId index = pin->index;
     uintptr base_addr = instance->config.base_addr;
-    u32 reg_val;
+    u32 reg_val = 0;
 
     if (FGPIO_DIR_INPUT != FGpioGetDirection(pin))
     {
@@ -450,12 +443,12 @@ FGpioPinVal FGpioGetInputValue(FGpioPin *const pin)
     {
         reg_val = FGpioReadReg32(base_addr, FGPIO_EXT_PORTA_OFFSET);
     }
-#if defined(FGPIO_VERSION_1) /* FT2000-4, D2000 */
+#if defined(FGPIO_PORT_A_B_TYPE)
     else if (FGPIO_PORT_B == index.port)
     {
         reg_val = FGpioReadReg32(base_addr, FGPIO_EXT_PORTB_OFFSET);
     }
-#endif
+#endif    
     else
     {
         FASSERT(0);

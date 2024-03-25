@@ -64,11 +64,13 @@
 ├── fdp_g.c
 ├── fdp_aux.c
 ├── fdp_aux.h
+├── fdp_edid.c
+├── fdp_edia.h
+├── fdp_audio.c
+├── fdp_audio.h
 ├── fdcdp.c
 ├── fdcdp.h
 ├── fdcdp_intr.c
-├── fdcdp_multi_display.c
-├── fdcdp_multi_display.h
 ```
 
 其中fdcdp.h 为用户开发者主要使用接口，提供了以下功能:
@@ -86,8 +88,8 @@ typedef struct
     FDcCtrl dc_instance_p[FDCDP_INSTANCE_NUM];
     /* fdp instace object */
     FDpCtrl dp_instance_p[FDCDP_INSTANCE_NUM];
-    /* uintptr fb_config[FDCDP_INSTANCE_NUM];*/
-    uintptr fb_config[FDCDP_INSTANCE_NUM];
+    /* user config;*/
+    FDcDpUserConfig  user_config[FDCDP_INSTANCE_NUM];
    /*the intr config of dcdp*/
     FMediaIntrConfig intr_event[FDCDP_INTR_MAX_NUM];
     /*connect status ,1 :connected,0:disconnected*/
@@ -133,18 +135,22 @@ dp 相关结构体
 
 typedef struct
 {
-  /* 设置参数 */
-  FDpSyncParameter sync_parameter[DP_GOP_MAX_MODENUM];
+    /* set the parameters of sync */
+    FDpSyncParameter sync_parameter[DP_GOP_MAX_MODENUM];
 
-  FDpTransmissionConfig transmission_config;
+    /*the trans config*/
+    FDpTransmissionConfig transmission_config;
 
-  /* 当前状态 */
-  FDpStatus status;
+    /*audio config*/
+    FDpAudioConfig audio_config;
 
-  u8 down_spread_enable;
+    /* 当前状态 */
+    FDpStatus status;
+
+    u8 down_spread_enable;
 #define DTD_MAX 4
-  /* edid 缓冲数据 */
-  FDpDtdTable dtd_table[DTD_MAX]; /* the max dtd num is 4 */
+    /* edid 缓冲数据 */
+    FDpDtdTable dtd_table[DTD_MAX]; /* the max dtd num is 4 */
 
 } FDpCurrentConfig;
 
@@ -178,7 +184,7 @@ typedef void (*FDcDpIntrHandler )(void *param, u32 index);
 
 typedef struct 
 {
-  FMediaIntrConfigtype;  /* data */
+  FDcDpIntrEventType;  /* data */
   FDcDpIntrHandler   handler;
   void *param;
 } FMediaIntrConfig;
@@ -192,7 +198,7 @@ FMEDIA_ERR_EDID						/* EDID参数获取错误*/
 FMEDIA_AUX_CONNECT_FAILED						/* AUX连接失败 */
 FMEDIA_TRAIN_TIME_ERR						/* dp train次数超过5次还未能连接 */
 FMEDIA_REACH_MAX_VOLTAGE			/*已经达到最大电压设置 */
-
+FMEDIA_ERR_HPD_DISCONNECTED    /* HPD 连接错误 */
 ``
 ## 关键配置参数介绍
 
@@ -220,8 +226,8 @@ FMEDIA_REACH_MAX_VOLTAGE			/*已经达到最大电压设置 */
 
 ## 应用例程
 ``
-[lvgl_demo_test](../../../example/media/lvgl_demo_test/)
 [media_test](../../../example/media/media_test/)
+[lvgl_demo_test](../../../example/media/lvgl_demo_test/)
 
  其中第一个例程只是点亮屏幕；第二个例程可与lvgl库进行连接，测试
 
@@ -246,43 +252,23 @@ FDcConfig * :dc静态默认配置
 FDpConfig * :dp静态默认配置
 
 
-### 2. FDcDpSetBasicParam
+### 2. FDcDpInitial
 
 ```
-FError FDcDpSetBasicParam(FDcDp *instance_p, u32 mode_id, u32 color_depth, u32 refresh_rate);
-```
-#### 介绍
-- 根据传入配置，初始化MEDIA驱动实例，设置基本参数
-
-#### 参数
-- FDcDp *instance_p  FDcDp 控制器实例的指针
-- u32 channel_num DP通道号
-- u32 mode_id sync时序模式
-- u32 color_depth 色深
--u32 refresh_rate 刷新率
-
-#### 返回
-- FError :FMEDIA_DP_SUCCESS 为初始成功
-
-### 3. FDcDpInitial
-
-```
-FError FDcDpInitial(FDcDp *instance_p, u32 channel_num, u32 mode_id, u32 multi_mode);
+FError FDcDpInitial(FDcDp *instance_p,u32 channel);
 ```
 #### 介绍
 - 初始化DC,DP，设置参数，包括dc,dp的初始化和连接
 
 #### 参数
 - FDcDp *instance_p  FDcDp 控制器实例的指针
-- u32 channel_num DP通道号
-- u32 mode_id sync时序模式
-- u32 multi_mode 单屏/多屏
+- u32 channel DP通道号
 
 #### 返回
 - FError :FMEDIA_DP_SUCCESS 为初始成功
 
 
-### 4. FDcDpRegisterHandler
+### 3. FDcDpRegisterHandler
 
 ```
 void FDcDpRegisterHandler(FDcDp *instance_p, FDcDpIntrEventType type,FMediaIntrHandler  handler,void *param)
@@ -297,7 +283,7 @@ void FDcDpRegisterHandler(FDcDp *instance_p, FDcDpIntrEventType type,FMediaIntrH
 - FMediaIntrHandler  中断事件响应函数
 - void *param        回调函数参数
 
-### 5. FDcDpInterruptHandler
+### 4. FDcDpInterruptHandler
 
 ```
 void FDcDpInterruptHandler(s32 vector, void *args);
@@ -314,7 +300,7 @@ void *irq_args 回调结构体指针
 #### 返回
 - NULL
 
-### 6. FDcDpIrqEnable
+### 5. FDcDpIrqEnable
 
 ```
 void FDcDpIrqEnable(FDcDp *instance_p,u32 index, FDcDpIntrEventType intr_event_p);
@@ -332,24 +318,40 @@ FMediaIntrConfig intr_event_p 中断类型
 #### 返回
 - NULL
 
-### 7. FDcDpMultiDisplayFrameBufferSet
+### 6. FDcConfigInit
 
-disp_parm *FDcDpMultiDisplayFrameBufferSet(u32 channel, u32 width,u32 height,u32 color_depth,u32 multi_mode);
+```
+FError FDcConfigInit(FDcCtrl *instance_p);
+```
+
+#### 介绍
+- DC初始化函数接口
+
+#### 参数
+```
+FDcCtrl *instance_p dc驱动实例
+
+```
+#### 返回
+- FError :FMEDIA_DC_SUCCESS 为初始成功
+
+### 7. FDpInit
+
+```
+FError FDpInit(FDcCtrl *dc_config, FDpCtrl *dp_config, FDcDisplaySetting *gop_mode, u32 mode_id);
 
 ```
 
 #### 介绍
--设置多屏模式下framebuffer参数
+- DP初始化函数接口
 
 #### 参数
 ```
-u32   channel 通道号
-u32   width 宽度
-u32   height 高度
-u32   color_depth 色深
-u32   multi_mode   多频模式
+FDcCtrl *dc_config dc驱动实例
+FDpCtrl *dp_config dp驱动实例
+FDcDisplaySetting *gop_mode   显示时序参数
+u32 mode_id 显示参数模式号
 ```
 #### 返回
-- &disp_parm
-
+- FError :FMEDIA_DP_SUCCESS 为初始成功
 

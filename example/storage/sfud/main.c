@@ -13,13 +13,14 @@
  *
  * FilePath: main.c
  * Date: 2023-07-31 11:23:42
- * LastEditTime: 2023-08-1 18:47:54
+ * LastEditTime: 2023-10-08 18:47:54
  * Description:  This file is for memory pool basic test example main function.
  *
  * Modify History:
  *  Ver       Who         Date           Changes
  * -----     ------     --------     --------------------------------------
  *  1.0    liqiaozhong  2023/8/1     add memory pool basic test example
+ *  1.2    liqiaozhong  2023/10/8    divide example into spi and qspi parts
  */
 
 /***************************** Include Files *********************************/
@@ -32,11 +33,11 @@
 #include "shell_port.h"
 #endif
 
-#include "sfud_probe_example.h"
-#include "sfud_read_write_example.h"
+#include "sfud_spi_probe_example.h"
+#include "sfud_qspi_probe_example.h"
+#include "sfud_spi_wr_example.h"
+#include "sfud_qspi_wr_example.h"
 #include "sfud_spi_bench_example.h"
-#include "sfud_spiffs_mount_example.h"
-#include "sfud_spiffs_basic_example.h"
 /***************** Macros (Inline Functions) Definitions *********************/
 /******************************* Functions ***********************************/
 int main()
@@ -46,11 +47,16 @@ int main()
     LSUserShellLoop();    
 #else
     /* if shell command is not enabled, run example one by one */
-    FSfudProbeExample();
-    FSfudReadWriteExample();
+#if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_FIREFLY_DEMO_BOARD)
+    FSfudSpiProbeExample();
+    FSfudSpiWRExample();
     FSfudSpiBenchExample();
-    FSfudSpiffsBasicExample();
-    FSfudSpiffsMountExample();
 #endif
+#if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD)
+    FSfudQspiProbeExample();
+    FSfudQspiWRExample();
+#endif
+#endif
+
     return 0;
 }

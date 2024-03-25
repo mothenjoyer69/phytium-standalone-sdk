@@ -43,14 +43,11 @@ ADC阈值报警测试例程(adc_intr_get_voltage_example.c)
 
 - 使能ADC `CONFIG_USE_ADC`， 然后选择FADC驱动 `CONFIG_USE_FADC`
 
-- 使能GIC `CONFIG_USE_GIC`， 然后使能GICV3 `CONFIG_ENABLE_GICV3`
-
 - 使能Letter Shell `CONFIG_USE_LETTER_SHELL`, 然后选择UART驱动 `CONFIG_LS_PL011_UART`
 
 对应的配置项是，
 
 - Use FADC
-- Use Generic Interrupt Controller v3
 - Use Letter Shell
 
 本例子已经提供好具体的编译指令，以下进行介绍:

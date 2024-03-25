@@ -1,19 +1,19 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc.
+ * Copyright : (C) 2024 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *
+ * 
  * This program is OPEN SOURCE software: you can redistribute it and/or modify it
  * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
  * either version 1.0 of the License, or (at your option) any later version.
- *
+ * 
  * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  * See the Phytium Public License for more details.
- *
- *
+ * 
+ * 
  * FilePath: fmmu.c
- * Date: 2022-02-10 14:53:41
- * LastEditTime: 2022-02-17 17:30:19
+ * Created Date: 2022-02-10 14:53:41
+ * Last Modified: 2024-03-11 19:06:30
  * Description:  This file provides APIs for enabling/disabling MMU and setting the memory
  * attributes for sections, in the MMU translation table.
  *
@@ -30,7 +30,7 @@
 #include "fcache.h"
 #include "sdkconfig.h"
 #include "fl3cache.h"
-#include "faarch32.h"
+#include "faarch.h"
 
 #define DESC_SEC (0x2)          /* Section table select */
 
@@ -229,6 +229,25 @@ void InitMMU(void)
     CpuMmuEnable();
 }
 
+_WEAK void FCacheL3CacheEnable(void)
+{
+    return;
+}
+
+_WEAK void FCacheL3CacheDisable(void)
+{
+    return;
+}
+
+_WEAK void FCacheL3CacheInvalidate(void)
+{
+    return;
+}
+
+_WEAK void FCacheL3CacheFlush(void)
+{
+    return;
+}
 
 /**
  * @name: InitCache
@@ -239,12 +258,11 @@ void InitMMU(void)
  */
 void InitCache(void)
 {
+    FCacheL3CacheFlush();
     FCacheDCacheFlush();
     FCacheICacheFlush();
-    FCacheL3CacheInvalidate();
     FCacheDCacheDisable();
     FCacheICacheDisable();
-    FCacheL3CacheDisable();
     InitMMU();
     FCacheICacheEnable();
     FCacheDCacheEnable();

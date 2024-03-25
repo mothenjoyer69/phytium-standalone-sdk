@@ -13,13 +13,14 @@
  *
  * FilePath: gdma_direct_transfer_example.c
  * Date: 2023-03-27 14:54:41
- * LastEditTime: 2023-03-28 17:46:17
+ * Last Modified: 2024-02-26 16:42:13
  * Description:  This file is for gdma direct mode transfer example function implmentation.
  *
  * Modify History:
  *  Ver      Who         Date         Changes
  * -----   ------      --------     --------------------------------------
  *  1.0  liqiaozhong   2023/3/28    first commit
+ *  2.0  liqiaozhong   2023/10/20   adapt to modified driver
  */
 
 /***************************** Include Files *********************************/
@@ -29,13 +30,11 @@
 #include "fio.h"
 #include "finterrupt.h"
 #include "fsleep.h"
+#include "fdebug.h"
+#include "fkernel.h"
 #include "fcpu_info.h"
-
-#ifdef __aarch64__
-#include "faarch64.h"
-#else
-#include "faarch32.h"
-#endif
+#include "fparameters.h"
+#include "faarch.h"
 
 #include "sdkconfig.h"
 #ifndef SDK_CONFIG_H__
@@ -44,337 +43,258 @@
 
 #include "fgdma.h"
 #include "fgdma_hw.h"
-#include "common_gdma.h"
-#include "gdma_direct_transfer_example.h"
+#include "gdma_bdl_transfer_example.h"
 /************************** Constant Definitions *****************************/
 
 /***************** Macros (Inline Functions) Definitions *********************/
 #define MIN(a, b) (((a) > (b)) ? (b) : (a))
-#define FGDMA_CONTROLLER_ID FGDMA0_ID
-#define FGDMA_TRANS_BYTE 256
-#define FGDMA_CHANNEL_ID 0
-#define FGDMA_WAIT_MODE 1 /* 0 for poll mode, 1 for interrput mode */
-#define FGDMA_TEST_BURST_SIZE FGDMA_BURST_SIZE_4_BYTE 
+
+#define FGDMA_DEBUG_TAG "GDMA-EXAMPLE"
+#define FGDMA_ERROR(format, ...)   FT_DEBUG_PRINT_E(FGDMA_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FGDMA_WARN(format, ...)    FT_DEBUG_PRINT_W(FGDMA_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FGDMA_INFO(format, ...)    FT_DEBUG_PRINT_I(FGDMA_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FGDMA_DEBUG(format, ...)   FT_DEBUG_PRINT_D(FGDMA_DEBUG_TAG, format, ##__VA_ARGS__)
+
+/* user-define */
+#define FGDMA_CONTROLLER_ID  FGDMA0_ID
+#define FGDMA_WAIT_MODE      FGDMA_WAIT_INTR
+#define FGDMA_CHAN_ID        0
+#define FGDMA_CHAN_SRC_ADDR  0Xa0100000 /* should be aligned with both read and write burst size, defalut: 16-byte */
+#define FGDMA_CHAN_DST_ADDR  0Xa0200000 /* should be aligned with both read and write burst size */
+#define FGDMA_CHAN_TRANS_LEN 1024 * 1024      /* should be aligned with both read and write burst size */
 /**************************** Type Definitions *******************************/
 
 /************************** Variable Definitions *****************************/
-/* variables used in example */
+/* system-define */
 static FGdma gdma_instance;
 static FGdmaConfig gdma_config;
-static FGdmaChan gdma_chan;
-static FGdmaChanConfig gdma_chan_config;
-static u8 src_buf[FGDMA_TRANS_BYTE] __attribute__((aligned(FGDMA_GET_BURST_BYTE(FGDMA_TEST_BURST_SIZE)))) = {0};
-static u8 dst_buf[FGDMA_TRANS_BYTE] __attribute__((aligned(FGDMA_GET_BURST_BYTE(FGDMA_TEST_BURST_SIZE)))) = {0};
-static u8 ref_buf[FGDMA_TRANS_BYTE] __attribute__((aligned(FGDMA_GET_BURST_BYTE(FGDMA_TEST_BURST_SIZE)))) = {0};
+static FGdmaChanConfig chan_config;
+static u8 ref_buf[FGDMA_CHAN_TRANS_LEN]; /* to completely insure if transfer result is correct or not */
 static u32 trans_end_flag = 0U;
 /************************** Function Prototypes ******************************/
 
 /************************** Function *****************************************/
-static void FGdmaChannelTransferEnd(FGdmaChan *const chan, void *args)
-{
-    FGDMA_INFO("Channel: %d Transfer completed.\n", chan->config.chan_id);
-    trans_end_flag |= BIT(chan->config.chan_id);
+static void FGdmaChannelTransferEnd(FGdmaChanIrq *const chan_irq_info_p, void *args)
+{   
+    FGdmaChanIndex channel_id = chan_irq_info_p->chan_id;
+    FGDMA_INFO("Channel: %d Transfer completed.\n", channel_id);
+    trans_end_flag |= BIT(channel_id);
 }
 
+/* for GIC register */
 /* if GDMA chennels share the same intr num of the controller */
-static void FGdmaSetupShareInterrupt(FGdma *const instance)
+static void FGdmaSetupShareInterrupt(FGdma *const gdma_instance_p)
 {
-    FASSERT(instance);
-    const FGdmaConfig *config = &instance->config;
-    uintptr base_addr = config->base_addr;
-    u32 cpu_id = 0;
+    FASSERT(gdma_instance_p);
+    FASSERT(gdma_instance_p->gdma_ready);
 
+    u32 cpu_id = 0;
     GetCpuId(&cpu_id);
-    FGDMA_INFO("cpu id is %d", cpu_id) ;
-    InterruptSetTargetCpus(config->irq_num[0], cpu_id);
-    InterruptSetPriority(config->irq_num[0], config->irq_prority);
+    FGDMA_INFO("cpu id is %d", cpu_id);
+
+    FGdmaConfig gdma_config_p = gdma_instance_p->config;
+
+    InterruptSetTargetCpus(gdma_config_p.irq_num[0], cpu_id);
+    InterruptSetPriority(gdma_config_p.irq_num[0], gdma_config_p.irq_prority);
 
     /* register intr callback */
-    InterruptInstall(config->irq_num[0],
+    InterruptInstall(gdma_config_p.irq_num[0],
                      FGdmaIrqHandler,
-                     instance,
+                     gdma_instance_p,
                      NULL);
+
     /* enable gdma irq */
-    InterruptUmask(config->irq_num[0]);
-    FGDMA_INFO("The Gdma interrupt configuration is complete !!!");
+    InterruptUmask(gdma_config_p.irq_num[0]);
+    FGDMA_INFO("GDMA GIC interrupt register FINISH.");
 
     return;
 }
+
 /* if GDMA chennels have their own intr nums */
-static void FGdmaSetupPrivateInterrupt(FGdmaChan *const chan)
+static void FGdmaSetupPrivateInterrupt(FGdma *const gdma_instance_p, FGdmaChanIndex channel_id)
 {
-    FASSERT(chan);
-    
-    FGdmaChanIndex chan_id = chan->config.chan_id;
-    FGdma *instance = chan->gdma;
-    const FGdmaConfig *config = &instance->config;
-    uintptr base_addr = config->base_addr;
-    u32 cpu_id = 0;
+    FASSERT(gdma_instance_p);
+    FASSERT(gdma_instance_p->gdma_ready);
+    FASSERT(channel_id < FGDMA_NUM_OF_CHAN);
 
-    FGDMA_INFO("FGdmaOpsSetupPrivateInterrupt start to create channel");
-    FGDMA_INFO("config->irq_num[%d] is %d",chan_id, config->irq_num[chan_id]);
-    InterruptSetTargetCpus(config->irq_num[chan_id], cpu_id);
-    InterruptSetPriority(config->irq_num[chan_id], config->irq_prority);
-    FASSERT(instance->chans[chan_id]);
+    u32 cpu_id = 0;
+    FGdmaConfig gdma_config_p = gdma_instance_p->config;
+
+    InterruptSetTargetCpus(gdma_config_p.irq_num[channel_id], cpu_id);
+    InterruptSetPriority(gdma_config_p.irq_num[channel_id], gdma_config_p.irq_prority);
+
     /* register intr callback */
-    InterruptInstall(config->irq_num[chan_id],
+    InterruptInstall(gdma_config_p.irq_num[channel_id],
                      FGdmaIrqHandlerPrivateChannel,
-                     instance->chans[chan_id],
+                     &gdma_instance_p->chan_irq_info[channel_id],
                      NULL);
+
     /* enable gdma irq */
-    InterruptUmask(config->irq_num[chan_id]);
-    FGDMA_INFO("The Gdma interrupt configuration is complete !!!");
+    InterruptUmask(gdma_config_p.irq_num[channel_id]);
+    FGDMA_INFO("GDMA GIC interrupt register FINISH.");
 
     return;
 }
 
-static int FGdmaDirectChannelAlloc(FGdma *const instance, 
-                                   FGdmaChan *const chan, 
-                                   FGdmaChanConfig *const chan_config, 
-                                   FGdmaChanIndex chan_id,
-                                   FGdmaWaitEnd wait_mode)
+static FError FGdmaChanPollWaitTransEnd(FGdma *const gdma_instance_p, FGdmaChanIndex channel_id)
 {
-    FASSERT(instance);
-    FASSERT(chan);
-    FASSERT(chan_config);
+    int timeout = 1000000000;
+    u32 chan_status;
 
-    int ret = 0;
-
-    *chan_config = FGDMA_DEFAULT_DIRECT_CHAN_CONFIG(chan_id);
-    chan_config->wait_mode = wait_mode;
-    chan_config->rd_qos = (FGdmaOperPriority)((s32)FGDMA_OPER_PRIORITY0); /* set the read/write priority */
-    chan_config->wr_qos = (FGdmaOperPriority)((s32)FGDMA_OPER_PRIORITY0);
-
-    ret = FGdmaAllocateChan(instance, chan, chan_config); /* request channel alloc */
-    if (FGDMA_SUCCESS != ret)
+    while (TRUE) /* wait in poll */
     {
-        return FGDMA_EXAMPLE_CREATE_CHAN_FAILED;
+        chan_status = FGdmaReadChanStatus(gdma_instance.config.base_addr, channel_id);
+        if (chan_status & FGDMA_CHX_INT_STATE_TRANS_END) /* wait transfer end status */
+        {
+            break;
+        }
+        if (--timeout <= 0)
+        {
+            FGDMA_ERROR("Wait for a GDMA transfer TIMEOUT, DMA_Cx_STATE(0x2C): 0x%x.", chan_status);
+            return FGDMA_ERR_COMMON;
+        }
+        __asm__ __volatile__("NOP");
+    }
+    FGDMA_INFO("Transfer FINISH.");
+
+    return FGDMA_SUCCESS;
+}
+
+static FError FGdmaChanIntrWaitTransEnd(FGdma *const gdma_instance_p, FGdmaChanIndex channel_id)
+{
+    int timeout = 1000000000;
+    u32 chan_status;
+
+    while (TRUE) /* wait trans_end_intr until timeout */
+    {
+        if (trans_end_flag & BIT(channel_id))
+        {
+            trans_end_flag &= ~BIT(channel_id);
+            break;
+        }
+        if (--timeout <= 0)
+        {
+            FGDMA_ERROR("Wait for a GDMA transfer TIMEOUT, DMA_Cx_STATE(0x2C): 0x%x.", chan_status);
+            return FGDMA_ERR_COMMON;
+        }
+        __asm__ __volatile__("NOP");
+    }
+    FGDMA_INFO("Transfer FINISH.");
+
+    return FGDMA_SUCCESS;
+}
+
+/* example function used in cmd */
+int FGdmaDirectTransferExample(void)
+{
+    FError ret = FGDMA_SUCCESS;
+
+    /* setup GDMA controller */
+    gdma_config = *FGdmaLookupConfig(FGDMA_CONTROLLER_ID);
+    gdma_config.wait_mode = FGDMA_WAIT_MODE;
+    ret = FGdmaCfgInitialize(&gdma_instance, &gdma_config);
+    if (ret != FGDMA_SUCCESS)
+    {
+        FGDMA_ERROR("Failed to initialize gdma-%d. ret = 0x%x", FGDMA_CONTROLLER_ID, ret);
+        goto exit;
     }
 
-    if (chan_config->wait_mode == FGDMA_WAIT_INTR)
+    /* setup GDMA chan */
+    chan_config = FGDMA_DEFAULT_CHAN_CONFIG(); /* chan_config here cannot be pointer format */
+    chan_config.trans_mode = FGDMA_OPER_DIRECT;
+    chan_config.wait_mode = FGDMA_WAIT_MODE;
+    chan_config.src_addr = FGDMA_CHAN_SRC_ADDR;
+    chan_config.dst_addr = FGDMA_CHAN_DST_ADDR;
+    chan_config.trans_length = FGDMA_CHAN_TRANS_LEN;
+
+    memset((void *)chan_config.src_addr, 0xaa, chan_config.trans_length); /* transfer data set */
+    memset((void *)chan_config.dst_addr, 0xff, chan_config.trans_length);
+    memset((void *)ref_buf, 0xaa, chan_config.trans_length);
+    
+    ret = FGdmaChanConfigure(&gdma_instance, FGDMA_CHAN_ID, &chan_config);
+    if (ret != FGDMA_SUCCESS)
     {
-        if (gdma_instance.config.caps & FGDMA_IRQ2_MASK )
+        FGDMA_ERROR("FAILURE to configure chan-%d. ret = 0x%x", FGDMA_CHAN_ID, ret);
+        goto exit;
+    }
+
+    /* register GIC interrupt */
+    if (chan_config.wait_mode == FGDMA_WAIT_INTR)
+    {
+        if (gdma_instance.config.caps & FGDMA_IRQ2_MASK)
         {
-            FGdmaSetupPrivateInterrupt(chan);
+            FGdmaSetupPrivateInterrupt(&gdma_instance, FGDMA_CHAN_ID);
         }
-        trans_end_flag &= ~BIT(chan_id);
-        FGdmaChanRegisterEvtHandler(chan,
+        else if (gdma_config.caps & FGDMA_IRQ1_MASK)
+        {
+            FGdmaSetupShareInterrupt(&gdma_instance);
+        }
+        FGdmaChanRegisterEvtHandler(&gdma_instance,
+                                    FGDMA_CHAN_ID,
                                     FGDMA_CHAN_EVT_TRANS_END,
                                     FGdmaChannelTransferEnd,
                                     NULL);
     }
-    
-    return ret;
-}
 
-static int FGdmaDirectChannelTransfer(FGdmaChan *const chan, const u8 *src, u8 *dst, fsize_t trans_len)
-{
-    FASSERT(chan);
-    FASSERT(src);
-    FASSERT(dst);
-    
-    int ret = 0;
-    u32 status;
-    u32 chan_status;
-    int timeout = 10000;
-    FGdma *const instance_p = chan->gdma;
-    uintptr base_addr = instance_p->config.base_addr;
-    FGdmaChanIndex chan_id = chan->config.chan_id;
+    /* as a contrast to transfer result */
+    printf("<GDMA transfer in direct mode>\r\n");
+    printf("before transfer ...\r\n");
+    printf("src buf...\r\n");
+    FtDumpHexByte((const u8 *)(chan_config.src_addr + chan_config.trans_length - 64), MIN(64, chan_config.trans_length)); 
+    printf("dst buf...\r\n");
+    FtDumpHexByte((const u8 *)(chan_config.dst_addr + chan_config.trans_length - 64), MIN(64, chan_config.trans_length));
 
-    FGdmaDumpRegisterVals(base_addr, 0);
-    ret = FGdmaDirectTransfer(chan, (uintptr)src, (uintptr)dst, trans_len);
-    if (FGDMA_SUCCESS != ret)
+    /* start GDMA chan transfer */
+    FGdmaChanStartTrans(&gdma_instance, FGDMA_CHAN_ID);
+
+    /* wait transfer end */
+    if (chan_config.wait_mode == FGDMA_WAIT_INTR)
+        ret = FGdmaChanIntrWaitTransEnd(&gdma_instance, FGDMA_CHAN_ID);
+    else if (chan_config.wait_mode == FGDMA_WAIT_POLL)
+        ret = FGdmaChanPollWaitTransEnd(&gdma_instance, FGDMA_CHAN_ID);
+    if (ret != FGDMA_SUCCESS)
     {
-        FGDMA_ERROR("Transfer failed in channel: %d", chan_id);
-        return FGDMA_EXAMPLE_CHAN_TRANS_FAILED;
-    }
-
-    if (chan->config.wait_mode == FGDMA_WAIT_INTR)
-    {
-        /* wait trans_end_intr until timeout */
-        while (TRUE)
-        {
-            if ((trans_end_flag & BIT(chan_id)) == BIT(chan_id))
-            {
-                trans_end_flag &= ~BIT(chan_id);
-                break;
-            }
-
-            if (--timeout <= 0)
-            {
-                break;
-            }
-            fsleep_microsec(10);
-        }
-    } 
-    else if (chan->config.wait_mode == FGDMA_WAIT_POLL)
-    {
-        /* wait DMA end by poll */
-        while (TRUE)
-        {
-            status = FGdmaReadStatus(base_addr);
-            chan_status = FGdmaReadChanStatus(base_addr, chan_id);
-            if (chan_status & FGDMA_CHX_INT_STATE_TRANS_END) /* wait transfer end status */
-            {
-                break;
-            }
-
-            if (--timeout <= 0)
-            {
-                break;
-            }
-            fsleep_microsec(10);
-        }            
-    }
-
-    if (timeout > 0)
-    {
-        FGDMA_INFO("DMA transfer finished !!!");
-    }
-    else
-    {
-        ret = FGDMA_EXAMPLE_CHAN_TRANS_FAILED;
-        FGDMA_ERROR("Wait for a DMA transfer to time out !!! status: 0x%x chan status: 0x%x",
-                    FGdmaReadStatus(base_addr),
-                    FGdmaReadChanStatus(base_addr, chan_id));
-    }
-
-    DSB(); /* memory barrier operation */
-
-    return ret;
-}
-/* function of GDMA direct transfer example, 
-   Note: make sure all resource allocated in FGdmaDirectTransferExample() has been de-allocated before exit */
-int FGdmaDirectTransferExample(void)
-{
-    int ret = FGDMA_EXAMPLE_OK;
-
-    /* setup GDMA controller */
-    gdma_config = *FGdmaLookupConfig(FGDMA_CONTROLLER_ID);
-    ret = FGdmaCfgInitialize(&gdma_instance, &gdma_config); /* init GDMA controller */
-    if (FGDMA_SUCCESS != ret)
-    {
-        FGDMA_ERROR("Failed to initialize gdma-%d. 0x%x", FGDMA_CONTROLLER_ID, ret);
-        return FGDMA_EXAMPLE_INIT_FAILED;
-    }
-
-    if(gdma_config.caps & FGDMA_IRQ1_MASK)
-    {
-        FGdmaSetupShareInterrupt(&gdma_instance); /* setup interrupt when all GDMA channels share a single interrupt num */
-    }
-
-    ret = FGdmaStart(&gdma_instance); /* enable GDMA controller */
-    if (FGDMA_SUCCESS != ret)
-    {
-        ret = FGDMA_EXAMPLE_CHAN_TRANS_FAILED;
-        FGdmaStop(&gdma_instance);
+        FGDMA_ERROR("chan-%d wait transfer end TIMEOUT.", FGDMA_CHAN_ID);
         goto exit;
     }
 
-    /* channel alloc */
-    if (FGDMA_WAIT_MODE == 1)
+    /* disable channel after transfer end */
+    FGdmaChanAbort(&gdma_instance, FGDMA_CHAN_ID);
+
+    /* show last 128-byte transfer result */
+    DSB(); /* memory barrier operation */
+    printf("after transfer ...\r\n");
+    printf("src buf...\r\n");
+    FtDumpHexByte((const u8 *)(chan_config.src_addr + chan_config.trans_length - 64), MIN(64, chan_config.trans_length));
+    printf("dst buf...\r\n");
+    FtDumpHexByte((const u8 *)(chan_config.dst_addr + chan_config.trans_length - 64), MIN(64, chan_config.trans_length));
+
+    /* check if the transfer result is right */
+    if ((0 == memcmp((void *)chan_config.src_addr, (void *)ref_buf, chan_config.trans_length)) &&
+        (0 == memcmp((void *)chan_config.dst_addr, (void *)ref_buf, chan_config.trans_length)))
     {
-        ret = FGdmaDirectChannelAlloc(&gdma_instance, &gdma_chan, &gdma_chan_config, FGDMA_CHANNEL_ID, FGDMA_WAIT_INTR);
+        FGDMA_INFO("Transfer SUCCESS.");
     }
     else
     {
-        ret = FGdmaDirectChannelAlloc(&gdma_instance, &gdma_chan, &gdma_chan_config, FGDMA_CHANNEL_ID, FGDMA_WAIT_POLL);
+        FGDMA_ERROR("Transfer result WRONG.");
+        ret = FGDMA_ERR_COMMON;
+        goto exit;
     }
 
-    if (FGDMA_SUCCESS != ret)
-    {
-        ret = FGDMA_EXAMPLE_ALLOCATE_FAILED;
-        FGDMA_ERROR("Direct mode channel alloc error!!!");
-        goto deinit;
-    }
-
-    /* first transfer operation */
-    memset((void *)src_buf, 0xaa, FGDMA_TRANS_BYTE);
-    memset((void *)ref_buf, 0xaa, FGDMA_TRANS_BYTE);
-    memset((void *)dst_buf, 0xff, FGDMA_TRANS_BYTE);
-    
-    printf("<GDMA transfer with one channel>\r\n");
-    printf("before dma transfer ...\r\n");
-    printf("src buf...\r\n");
-    FtDumpHexByte((const u8 *)src_buf, MIN(256, FGDMA_TRANS_BYTE));
-    printf("dst buf...\r\n");
-    FtDumpHexByte((const u8 *)dst_buf, MIN(256, FGDMA_TRANS_BYTE));
-
-    ret = FGdmaDirectChannelTransfer(&gdma_chan, (u8 *)src_buf, (u8 *)dst_buf, FGDMA_TRANS_BYTE);
-    if (FGDMA_SUCCESS != ret)
-    {
-        ret = FGDMA_EXAMPLE_ALLOCATE_FAILED;
-        FGDMA_ERROR("The first direct transfer failed!!!");
-    }
-
-    printf("after dma transfer ...\r\n");
-    printf("src buf...\r\n");
-    FtDumpHexByte((const u8 *)src_buf, MIN(256, FGDMA_TRANS_BYTE));
-    printf("dst buf...\r\n");
-    FtDumpHexByte((const u8 *)dst_buf, MIN(256, FGDMA_TRANS_BYTE));
-
-    if ((0 == memcmp((void *)src_buf, (void *)ref_buf, FGDMA_TRANS_BYTE)) && (0 == memcmp((void *)dst_buf, (void *)ref_buf, FGDMA_TRANS_BYTE)))
-    {
-        printf("The first direct transfer finish!!!\r\n");
-    }
-    else
-    {
-        FGDMA_ERROR("The first direct transfer result is wrong!!!");
-        ret = FGDMA_EXAMPLE_MEMCPY_TEST_FAILED;
-    }
-
-    /* second  transfer */
-    memset((void *)src_buf, 0xbb, FGDMA_TRANS_BYTE);
-    memset((void *)ref_buf, 0xbb, FGDMA_TRANS_BYTE);
-    memset((void *)dst_buf, 0xcc, FGDMA_TRANS_BYTE);
-
-    printf("<GDMA transfer with one channel>\r\n");
-    printf("before dma transfer ...\r\n");
-    printf("src buf...\r\n");
-    FtDumpHexByte((const u8 *)src_buf, MIN(256, FGDMA_TRANS_BYTE));
-    printf("dst buf...\r\n");
-    FtDumpHexByte((const u8 *)dst_buf, MIN(256, FGDMA_TRANS_BYTE));
-
-    ret = FGdmaDirectChannelTransfer(&gdma_chan, (u8 *)src_buf, (u8 *)dst_buf, FGDMA_TRANS_BYTE);
-    if (FGDMA_SUCCESS != ret)
-    {
-        ret = FGDMA_EXAMPLE_ALLOCATE_FAILED;
-        FGDMA_ERROR("The second direct transfer failed!!!");
-    }
-
-    printf("after dma transfer ...\r\n");
-    printf("src buf...\r\n");
-    FtDumpHexByte((const u8 *)src_buf, MIN(256, FGDMA_TRANS_BYTE));
-    printf("dst buf...\r\n");
-    FtDumpHexByte((const u8 *)dst_buf, MIN(256, FGDMA_TRANS_BYTE));
-
-    if ((0 == memcmp((void *)src_buf, (void *)ref_buf, FGDMA_TRANS_BYTE)) && (0 == memcmp((void *)dst_buf, (void *)ref_buf, FGDMA_TRANS_BYTE)))
-    {
-        printf("The second direct transfer finish!!!\r\n");
-    }
-    else
-    {
-        FGDMA_ERROR("The second direct transfer result is wrong!!!");
-        ret = FGDMA_EXAMPLE_MEMCPY_TEST_FAILED;
-    }
-
-deinit:
-    /* deinit */
-    FGdmaStop(&gdma_instance);
-    (void)FGdmaDellocateChan(&gdma_chan);
 exit:
+    FGdmaGlobalStop(&gdma_instance);
     FGdmaDeInitialize(&gdma_instance);
-    InterruptMask(gdma_config.irq_num[0]);
     
     /* print message on example run result */
-    if (0 == ret)
+    if (ret == FGDMA_SUCCESS)
     {
-        printf("%s@%d: GDMA direct transfer example success!!!\r\n", __func__, __LINE__);
+        printf("%s@%d: GDMA direct transfer example [success].\r\n", __func__, __LINE__);
+        return 0;
     }
     else
     {
-        printf("%s@%d: GDMA direct transfer example failed!!!, ret = %d\r\n", __func__, __LINE__, ret);
+        printf("%s@%d: GDMA direct transfer example [failure].\r\n", __func__, __LINE__);
+        return 1;
     }
-
-    return 0;
 }

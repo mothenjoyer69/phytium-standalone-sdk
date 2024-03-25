@@ -20,11 +20,7 @@
 #define CONFIG_TOOLCHAIN_NAME "gcc"
 #define CONFIG_TARGET_ARMV8_AARCH64
 #define CONFIG_ARCH_EXECUTION_STATE "aarch64"
-
-/* Fpu configuration */
-
 #define CONFIG_ARM_NEON
-/* end of Fpu configuration */
 #define CONFIG_ARM_CRC
 #define CONFIG_ARM_CRYPTO
 #define CONFIG_ARM_FLOAT_POINT
@@ -33,9 +29,8 @@
 /* CONFIG_GCC_CODE_MODEL_LARGE is not set */
 /* end of Compiler configuration */
 /* CONFIG_USE_CACHE is not set */
-/* CONFIG_BOOT_WITH_FLUSH_CACHE is not set */
+#define CONFIG_BOOT_WITH_FLUSH_CACHE
 /* CONFIG_MMU_DEBUG_PRINTS is not set */
-#define CONFIG_FPEN
 /* end of Arm architecture configuration */
 /* end of Arch configuration */
 
@@ -47,6 +42,7 @@
 /* CONFIG_TARGET_E2000S is not set */
 /* CONFIG_TARGET_FT2004 is not set */
 /* CONFIG_TARGET_D2000 is not set */
+/* CONFIG_TARGET_PD2308 is not set */
 #define CONFIG_SOC_NAME "phytiumpi"
 #define CONFIG_SOC_CORE_NUM 4
 #define CONFIG_F32BIT_MEMORY_ADDRESS 0x80000000
@@ -54,7 +50,6 @@
 #define CONFIG_F64BIT_MEMORY_ADDRESS 0x2000000000
 #define CONFIG_F64BIT_MEMORY_LENGTH 0x800000000
 #define CONFIG_TARGET_E2000
-/* CONFIG_USE_SPINLOCK is not set */
 #define CONFIG_DEFAULT_DEBUG_PRINT_UART1
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART0 is not set */
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART2 is not set */
@@ -88,10 +83,10 @@
 /* Sdk common configuration */
 
 /* CONFIG_LOG_VERBOS is not set */
-/* CONFIG_LOG_DEBUG is not set */
+#define CONFIG_LOG_DEBUG
 /* CONFIG_LOG_INFO is not set */
 /* CONFIG_LOG_WARN is not set */
-#define CONFIG_LOG_ERROR
+/* CONFIG_LOG_ERROR is not set */
 /* CONFIG_LOG_NONE is not set */
 /* CONFIG_LOG_EXTRA_INFO is not set */
 /* CONFIG_LOG_DISPALY_CORE_NUM is not set */
@@ -113,8 +108,6 @@
 #define CONFIG_ENABLE_IOPAD
 /* CONFIG_USE_SPI is not set */
 /* CONFIG_USE_QSPI is not set */
-#define CONFIG_USE_GIC
-#define CONFIG_ENABLE_GICV3
 #define CONFIG_USE_SERIAL
 
 /* Usart Configuration */
@@ -142,11 +135,11 @@
 
 /* Media Configuration */
 
-#define CONFIG_ENABLE_FMEDIA
-/* CONFIG_ENABLE_FDC_DP is not set */
 #define CONFIG_ENABLE_FDC_DP_USE_LIB
 /* end of Media Configuration */
 /* CONFIG_USE_SCMI_MHU is not set */
+/* CONFIG_USE_I2S is not set */
+/* CONFIG_USE_I3C is not set */
 /* end of Drivers configuration */
 
 /* Third-party configuration */
@@ -162,16 +155,16 @@
 /* CONFIG_DEFAULT_LETTER_SHELL_USE_UART2 is not set */
 /* end of Letter shell configuration */
 /* CONFIG_USE_AMP is not set */
-/* CONFIG_USE_SDMMC_CMD is not set */
 /* CONFIG_USE_YMODEM is not set */
 /* CONFIG_USE_SFUD is not set */
-#define CONFIG_USE_BACKTRACE
 /* CONFIG_USE_FATFS_0_1_4 is not set */
 #define CONFIG_USE_TLSF
 /* CONFIG_USE_SPIFFS is not set */
 /* CONFIG_USE_LITTLE_FS is not set */
 /* CONFIG_USE_LVGL is not set */
 /* CONFIG_USE_FREEMODBUS is not set */
+/* CONFIG_USE_FSL_SDMMC is not set */
+/* CONFIG_USE_MICROPYTHON is not set */
 /* end of Third-party configuration */
 
 /* Build setup */
@@ -181,10 +174,9 @@
 
 /* Optimization options */
 
-/* CONFIG_DEBUG_NOOPT is not set */
+#define CONFIG_DEBUG_NOOPT
 /* CONFIG_DEBUG_CUSTOMOPT is not set */
-#define CONFIG_DEBUG_FULLOPT
-/* CONFIG_DEBUG_ENABLE_ALL_WARNING is not set */
+/* CONFIG_DEBUG_FULLOPT is not set */
 #define CONFIG_DEBUG_OPT_UNUSED_SECTIONS
 #define CONFIG_DEBUG_LINK_MAP
 /* CONFIG_CCACHE is not set */
@@ -194,6 +186,7 @@
 
 /* Debug options */
 
+/* CONFIG_DEBUG_ENABLE_ALL_WARNING is not set */
 /* CONFIG_WALL_WARNING_ERROR is not set */
 /* CONFIG_STRICT_PROTOTYPES is not set */
 /* CONFIG_DEBUG_SYMBOLS is not set */
@@ -207,7 +200,8 @@
 /* Lib */
 
 #define CONFIG_USE_COMPILE_CHAIN
-/* CONFIG_USB_USER_DEFINED is not set */
+/* CONFIG_USE_NEWLIB is not set */
+/* CONFIG_USE_USER_DEFINED is not set */
 /* end of Lib */
 /* CONFIG_ENABLE_CXX is not set */
 
@@ -219,7 +213,6 @@
 #define CONFIG_IMAGE_MAX_LENGTH 0x10000000
 #define CONFIG_HEAP_SIZE 1
 #define CONFIG_STACK_SIZE 0x400
-#define CONFIG_FPU_STACK_SIZE 0x1000
 /* end of Linker Options */
 /* end of Build setup */
 

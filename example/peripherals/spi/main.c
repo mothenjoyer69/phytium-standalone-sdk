@@ -33,8 +33,6 @@
 
 #include "spim_polled_loopback_mode_example.h"
 #include "spim_intr_loopback_mode_example.h"
-
-
 /************************** Constant Definitions *****************************/
 
 /**************************** Type Definitions *******************************/
@@ -46,18 +44,15 @@
 /************************** Function Prototypes ******************************/
 
 /************************** Function *****************************************/
-
 int main()
 {
 #ifdef CONFIG_USE_LETTER_SHELL
     /* if shell command is enabled, register example entry as shell command */
     LSUserShellLoop();    
 #else
-
     FSpimPolledLoopbackExample();
-
     FSpimIntrLoopbackExample();
-
 #endif
+
     return 0;
 }

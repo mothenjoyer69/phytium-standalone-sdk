@@ -20,10 +20,10 @@
  *  Ver      Who        Date               Changes
  * -----  ----------  --------  ---------------------------------
  * 1.0     huanghe    2023/08/06        first release
+ * 1.1     huangjin   2023/12/26        Adaptive pd2308
  */
 
 
-#include "sdkconfig.h"
 #include "fpciec.h"
 #include "fparameters.h"
 
@@ -61,7 +61,7 @@ FPcieCConfig FPcieCConfigTable[FPCIEC_INSTANCE_NUM] =
         .control_space = FPCIEC_INSTANCE2_CONTROL_BASE, /* control base */
 
         .dma_engine_base = FPCIEC_INSTANCE2_DMABASE ,
-        .dma_max_num =  FPCIEC_INSTANCE2_DMA_NUM, 
+        .dma_max_num =  FPCIEC_INSTANCE2_DMA_NUM,
         .misc_irq_num = FPCIEC_INSTANCE3_MISC_IRQ_NUM,
     } ,
     #endif

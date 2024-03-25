@@ -30,4 +30,13 @@ include ft2004_dsk/src.mk
 CSRCS_RELATIVE_FILES := $(BOARD_CSRC) 
 endif
 
+include port/src.mk
+CSRCS_RELATIVE_FILES := $(BOARD_CSRC) 
+
+# Use pd2308 demo board
+ifdef CONFIG_PD2308_DEMO_BOARD
+include pd2308_demo/src.mk
+CSRCS_RELATIVE_FILES := $(BOARD_CSRC) 
+endif
+
 include $(SDK_DIR)/tools/build/compiler.mk

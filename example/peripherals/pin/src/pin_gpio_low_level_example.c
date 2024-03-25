@@ -50,23 +50,21 @@
 /************************** Variable Definitions *****************************/
 
 /***************** Macros (Inline Functions) Definitions *********************/
-#if defined(CONFIG_TARGET_E2000)
-#if defined(CONFIG_TARGET_PHYTIUMPI)
+#if defined(CONFIG_FIREFLY_DEMO_BOARD)
 static uintptr gpio_base = FGPIO3_BASE_ADDR;
 static const u32 ctrl_id = FGPIO3_ID;
 static u32 input_pin = (u32)FGPIO_PIN_1;
 static u32 output_pin = (u32)FGPIO_PIN_2;
-#else
+#elif defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_E2000D_DEMO_BOARD)
 static uintptr gpio_base = FGPIO4_BASE_ADDR;
 static const u32 ctrl_id = FGPIO4_ID;
 static u32 input_pin = (u32)FGPIO_PIN_11;
 static u32 output_pin = (u32)FGPIO_PIN_12;
-#endif
-#elif defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_FT2004)
-static uintptr gpio_base = FGPIO1_BASE_ADDR;
-static const u32 ctrl_id = FGPIO1_ID;
-static u32 input_pin = (u32)FGPIO_PIN_3;
-static u32 output_pin = (u32)FGPIO_PIN_4;
+#elif defined(CONFIG_PD2308_DEMO_BOARD)
+static uintptr gpio_base = FGPIO0_BASE_ADDR;
+static const u32 ctrl_id = FGPIO0_ID;
+static u32 input_pin = (u32)FGPIO_PIN_8;
+static u32 output_pin = (u32)FGPIO_PIN_10;
 #endif
 
 /************************** Function Prototypes ******************************/
@@ -81,6 +79,7 @@ int FPinGpioLowLevelExample(void)
     u32 set_level = FGPIO_PIN_HIGH;
 
     /* init pin */
+    FIOMuxInit();
     FIOPadSetGpioMux(ctrl_id, input_pin);
     FIOPadSetGpioMux(ctrl_id, output_pin);
 
@@ -127,12 +126,12 @@ int FPinGpioLowLevelExample(void)
     /* print message on example run result */
     if (1 == flag)
     {
-        printf("%s@%d: example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: pin GPIO low level example [success].\r\n", __func__, __LINE__);
+        return 0;
     }
     else
     {
-        printf("%s@%d: example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: pin GPIO low level example [failure].\r\n", __func__, __LINE__);
+        return 1;
     }
-
-    return 0;
 }

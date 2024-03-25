@@ -61,20 +61,9 @@ static void FLibmetalCmdUsage(void)
     printf("        A single running supports starting one core,and one of them is the main core.\r\n");
 }
 
-static int FLibmetalApu(int argc, char *argv[])
+int FLibmetalExample(void)
 {
-    s32 ret ;
-
-    if (argc > 1)
-    {
-        core_data = (u32)simple_strtoul(argv[1], NULL, 16);
-    }
-
-    if (argc > 2)
-    {
-        FLibmetalCmdUsage();
-        return -1;
-    }
+    int ret ;
 
     ret = FLibmetalSysInit() ;
     if (ret)
@@ -177,7 +166,27 @@ static int FLibmetalApu(int argc, char *argv[])
     }
 out:
     FLibmetalSysCleanup();
-    return 0;
+    return ret;
+}
+
+static int FLibmetalApu(int argc, char *argv[])
+{
+    int ret ;
+
+    if (argc > 1)
+    {
+        core_data = (u32)simple_strtoul(argv[1], NULL, 16);
+    }
+
+    if (argc > 2)
+    {
+        FLibmetalCmdUsage();
+        return -1;
+    }
+
+    ret = FLibmetalExample();
+    
+    return ret;
 }
 
 SHELL_EXPORT_CMD(SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN), libmetalapu, FLibmetalApu,test libmetalapu);

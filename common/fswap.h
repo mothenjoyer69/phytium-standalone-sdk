@@ -25,6 +25,8 @@
 #ifndef FSWAP_H
 #define FSWAP_H
 
+#include "ftypes.h"
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -34,12 +36,12 @@ extern "C"
 #define __swab32(x) (uint32_t)__builtin_bswap32((uint32_t)(x))
 #define __swab64(x) (uint64_t)__builtin_bswap64((uint64_t)(x))
 
-#define cpu_to_le64(x) ((__u64)(x))
-#define le64_to_cpu(x) ((__le64)(x))
-#define cpu_to_le32(x) ((__u32)(x))
-#define le32_to_cpu(x) ((__le32)(x))
-#define cpu_to_le16(x) ((__u16)(x))
-#define le16_to_cpu(x) ((__le16)(x))
+#define cpu_to_le64(x) ((uint64_t)(x))
+#define le64_to_cpu(x) ((uint64_t)(x))
+#define cpu_to_le32(x) ((uint32_t)(x))
+#define le32_to_cpu(x) ((uint32_t)(x))
+#define cpu_to_le16(x) ((uint16_t)(x))
+#define le16_to_cpu(x) ((uint16_t)(x))
 #define cpu_to_be64(x) __swab64((x))
 #define be64_to_cpu(x) __swab64((x))
 #define cpu_to_be32(x) __swab32((x))

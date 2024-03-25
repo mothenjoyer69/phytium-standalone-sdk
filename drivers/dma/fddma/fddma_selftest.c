@@ -25,14 +25,12 @@
 /***************************** Include Files *********************************/
 #include <string.h>
 
-#include "fkernel.h"
 #include "fparameters.h"
 #include "fassert.h"
-#include "fdebug.h"
+#include "fdrivers_port.h"
 
 #include "fddma_hw.h"
 #include "fddma.h"
-
 /************************** Constant Definitions *****************************/
 
 /**************************** Type Definitions *******************************/
@@ -51,8 +49,6 @@
 /************************** Function Prototypes ******************************/
 
 /****************************************************************************/
-
-
 void FDdmaDumpRegisters(uintptr base_addr)
 {
     FDDMA_DEBUG("ddma@0x%x", base_addr);
@@ -82,4 +78,3 @@ void FDdmaDumpChanRegisters(uintptr base_addr, FDdmaChanIndex chan)
     FDDMA_DUMPER(base_addr, FDDMA_CHAN_STS_OFFSET(chan), "sts");
     FDDMA_DUMPER(base_addr, FDDMA_CHAN_TIMEOUT_CNT_OFFSET(chan), "cnt");
 }
-

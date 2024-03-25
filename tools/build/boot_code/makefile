@@ -35,6 +35,10 @@ libboot_debug:
 libboot_info:
 	$(call invoke_make_in_directory,/tools/build/boot_code,makeboot.mk,compiler_info, USER_INCLUDE_PATH="$(USER_INCLUDE)")
 BAREMETAL_LIBS+= $(BUILD_OUT_PATH)/libboot.a
+$(BUILD_OUT_PATH)/libboot.json: libboot.json
+libboot.json:
+	$(call invoke_make_in_directory,/tools/build/boot_code,makefile,json,SDK_PYTHON_TOOLS_DIR="$(SDK_PYTHON_TOOLS_DIR)")
+BAREMETAL_IDE_JSON += $(BUILD_OUT_PATH)/libboot.json
 
 boot_memory_check:
 	@python3 $(SDK_DIR)/tools/build/py_tools/boot_memory_check.py

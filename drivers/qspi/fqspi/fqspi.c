@@ -25,12 +25,11 @@
  */
 
 #include <string.h>
-#include "fkernel.h"
 #include "fassert.h"
 #include "fqspi.h"
 #include "fqspi_hw.h"
-#include "fsleep.h"
 #include "fqspi_flash.h"
+#include "fdrivers_port.h"
 
 #define FQSPI_DEBUG_TAG "FQSPI"
 #define FQSPI_ERROR(format, ...)    FT_DEBUG_PRINT_E(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)

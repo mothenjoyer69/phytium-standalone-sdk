@@ -64,7 +64,7 @@ static int FPcieExampleEntry(int argc, char *argv[])
     }
     else
     {
-         FPcieExampleUsage();
+        FPcieExampleUsage();
     }
 
     return ret;

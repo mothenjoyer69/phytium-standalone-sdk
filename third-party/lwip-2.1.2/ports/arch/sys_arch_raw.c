@@ -23,12 +23,7 @@
  */
 #include "arch/cc.h"
 #include "lwip/sys.h"
-
-#ifdef __aarch64__
-#include "faarch64.h"
-#else
-#include "faarch32.h"
-#endif
+#include "faarch.h"
 
 /*
  * This optional function does a "fast" critical region protection and returns

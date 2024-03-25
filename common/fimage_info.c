@@ -11,7 +11,7 @@
  * See the Phytium Public License for more details.
  *
  *
- * FilePath: felf.c
+ * FilePath: fimage_info.c
  * Date: 2021-08-31 11:16:59
  * LastEditTime: 2022-02-17 18:05:16
  * Description:  This file is for image information of boot
@@ -44,6 +44,7 @@ FImageInfo fimage_info FCOMPILER_SECTION(".my_image_info") =
         /* boot parameters */
         .use_boot_parameters = 1,
         .process_core = CONFIG_IMAGE_CORE,
+        .startup_delay_ms = CONFIG_IMAGE_DELAY,
 };
 
 #endif

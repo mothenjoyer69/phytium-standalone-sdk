@@ -13,7 +13,7 @@
  * 
  * FilePath: pcie_ep_rc_example.h
  * Created Date: 2023-08-03 13:28:35
- * Last Modified: 2023-08-08 09:00:19
+ * Last Modified: 2024-03-20 19:14:19
  * Description:  This file is for ep and rc test configurations
  * 
  * Modify History:
@@ -111,6 +111,8 @@ struct FPcieCapabilityInfo
 #define PCIE_ECAM_INSTANCE_ID FPCIE_ECAM_INSTANCE0
 #define PCIEC_RC_INSTANCE_ID  FPCIEC_INSTANCE2_INDEX
 
+/* entry function */
+int FPcieConfigReadExample(void);
 
 #ifdef __cplusplus
 }

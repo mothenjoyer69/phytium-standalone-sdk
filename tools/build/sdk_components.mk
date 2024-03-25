@@ -16,6 +16,7 @@ $(BUILD_OUT_PATH)/$(LIBS_FILE):
 # $(3) rules that need to be enforced
 # $(4) is an optional parameter
 define invoke_make_in_directory 
+	@echo "         $(1)"
     @$(MAKE) -C $(SDK_DIR)/$(1) -f $(2) SDK_DIR="$(SDK_DIR)" PROJECT_DIR="$(PROJECT_DIR)" BUILD_OUT_PATH="$(BUILD_OUT_PATH)" $(4) $(3) LIBS_NAME=$@
 endef
 
@@ -28,6 +29,11 @@ libdrivers_debug:
 libdrivers_info:
 	$(call invoke_make_in_directory,drivers,makefile,compiler_info,)
 BAREMETAL_LIBS+= $(BUILD_OUT_PATH)/libdrivers.a
+$(BUILD_OUT_PATH)/libdrivers.json: libdrivers.json
+libdrivers.json:
+	$(call invoke_make_in_directory,drivers,makefile,json,SDK_PYTHON_TOOLS_DIR="$(SDK_PYTHON_TOOLS_DIR)")
+BAREMETAL_IDE_JSON += $(BUILD_OUT_PATH)/libdrivers.json
+
 
 # soc arch code
 $(BUILD_OUT_PATH)/libarch.a: libarch.a
@@ -38,6 +44,10 @@ libarch_debug:
 libarch_info:
 	$(call invoke_make_in_directory,arch/armv8,makefile,compiler_info,)
 BAREMETAL_LIBS+= $(BUILD_OUT_PATH)/libarch.a
+$(BUILD_OUT_PATH)/libarch.json: libarch.json
+libarch.json:
+	$(call invoke_make_in_directory,arch/armv8,makefile,json,SDK_PYTHON_TOOLS_DIR="$(SDK_PYTHON_TOOLS_DIR)")
+BAREMETAL_IDE_JSON += $(BUILD_OUT_PATH)/libarch.json
 
 # common function
 $(BUILD_OUT_PATH)/libcommon.a: libcommon.a
@@ -48,6 +58,10 @@ libcommon_debug:
 libcommon_info:
 	$(call invoke_make_in_directory,common,makefile,compiler_info,)
 BAREMETAL_LIBS+= $(BUILD_OUT_PATH)/libcommon.a
+$(BUILD_OUT_PATH)/libcommon.json: libcommon.json
+libcommon.json:
+	$(call invoke_make_in_directory,common,makefile,json,SDK_PYTHON_TOOLS_DIR="$(SDK_PYTHON_TOOLS_DIR)")
+BAREMETAL_IDE_JSON += $(BUILD_OUT_PATH)/libcommon.json
 
 # soc parameters
 $(BUILD_OUT_PATH)/libsoc.a: libsoc.a
@@ -58,6 +72,10 @@ libsoc_debug:
 libsoc_info:
 	$(call invoke_make_in_directory,soc,makefile,compiler_info,)
 BAREMETAL_LIBS+= $(BUILD_OUT_PATH)/libsoc.a
+$(BUILD_OUT_PATH)/libsoc.json: libsoc.json
+libsoc.json:
+	$(call invoke_make_in_directory,soc,makefile,json,SDK_PYTHON_TOOLS_DIR="$(SDK_PYTHON_TOOLS_DIR)")
+BAREMETAL_IDE_JSON += $(BUILD_OUT_PATH)/libsoc.json
 
 # libc code
 $(BUILD_OUT_PATH)/lib_syscall.a: lib_syscall.a
@@ -68,9 +86,23 @@ lib_syscall_debug:
 lib_syscall_info:
 	$(call invoke_make_in_directory,lib/libc,makefile,compiler_info,)
 BAREMETAL_LIBS+= $(BUILD_OUT_PATH)/lib_syscall.a
+$(BUILD_OUT_PATH)/lib_syscall.json: lib_syscall.json
+lib_syscall.json:
+	$(call invoke_make_in_directory,lib/libc,makefile,json,SDK_PYTHON_TOOLS_DIR="$(SDK_PYTHON_TOOLS_DIR)")
+BAREMETAL_IDE_JSON += $(BUILD_OUT_PATH)/lib_syscall.json
+
+
 
 # archived static
-include $(SDK_DIR)/tools/build/archived_libs.mk
+ifdef CONFIG_USE_NEWLIB
+include $(SDK_DIR)/lib/newlib/newlib.mk
+endif
+
+# source use lib
+# sdk 自定义静态文件库
+SOURCE_DEFINED_LIBS ?= 
+include $(SDK_DIR)/drivers/media/include_libs.mk
+BAREMETAL_LIBS += $(SOURCE_DEFINED_LIBS)
 
 ifdef CONFIG_USE_BAREMETAL
 # thirdparty

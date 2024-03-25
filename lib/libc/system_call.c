@@ -385,24 +385,6 @@ void *sbrk(ptrdiff_t nbytes)
 #ifdef __cplusplus
 extern "C"
 {
-clock_t clock(void);
-}
-#endif
-/*
- * clock -- It supposed to return processor time. We are not implementing
- *          this function, as timekeeping is tightly coupled with system, hence
- *          always returning 0. Users can override this with their system
- *          specific implementation.
- *
- */
-clock_t clock(void)
-{
-    return (0);
-}
-
-#ifdef __cplusplus
-extern "C"
-{
 s32 unlink(char *path);
 }
 #endif
@@ -446,9 +428,9 @@ __attribute__((weak)) _READ_WRITE_RETURN_TYPE write(int fd, const void *buf, siz
         {
             if (*LocalBuf == '\n')
             {
-                OutByte('\r');
+                printf_call('\r');
             }
-            OutByte(*LocalBuf);
+            printf_call(*LocalBuf);
         }
         if (LocalBuf != NULL)
         {
@@ -485,9 +467,9 @@ __attribute__((weak)) s32 _write(s32 fd, char *buf, s32 nbytes)
             if (*LocalBuf == '\n')
             {
 
-                OutByte('\r');
+                printf_call('\r');
             }
-            OutByte(*LocalBuf);
+            printf_call(*LocalBuf);
         }
         if (LocalBuf != NULL)
         {
@@ -514,6 +496,11 @@ int _gettimeofday(void)
 }
 
 void __sync_synchronize(void)
+{
+
+}
+
+void _fini(void)
 {
 
 }

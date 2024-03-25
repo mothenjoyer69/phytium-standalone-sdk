@@ -28,14 +28,12 @@
 
 #include "fddma_hw.h"
 #include "fddma.h"
-
 /************************** Constant Definitions *****************************/
 
 /**************************** Type Definitions *******************************/
 
 /************************** Variable Definitions *****************************/
 extern const FDdmaConfig fddma_cfg_tbl[FDDMA_INSTANCE_NUM];
-
 /***************** Macros (Inline Functions) Definitions *********************/
 
 /************************** Function Prototypes ******************************/

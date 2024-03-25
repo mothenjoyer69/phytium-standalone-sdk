@@ -11,10 +11,10 @@
 # without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 # See the Phytium Public License for more details. 
  
-# FilePath: uninstall.py
+# FilePath: unsetup.py
 # Date: 2021-10-14 08:19:30
 # LastEditTime: 2022-02-18 09:27:33
-# Description:  This file is for uninstall phytium standalone sdk
+# Description:  This file is for unsetup phytium standalone sdk
 
 # Modify History: 
 #  Ver   Who        Date         Changes

@@ -20,6 +20,7 @@
  *  Ver      Who        Date         Changes
  * -----    ------     --------    --------------------------------------
  *  1.0   liqiaozhong  2023/4/7    first commit with init and RW examples
+ *  2.0   zhugengyu    2023/10/10  replace sdmmc component as fsl_sdmmc
  */
 
 /***************************** Include Files *********************************/
@@ -37,7 +38,7 @@
     #warning "Please include sdkconfig.h"
 #endif
 
-#include "sdmmc_host.h"
+#include "fsl_sdmmc.h"
 #include "sdmmc_tf_detect_example.h"
 /************************** Constant Definitions *****************************/
 enum
@@ -51,12 +52,13 @@ enum
 
 #define SD_WORK_IRQ      1 /* 0 for POLL mode, 1 for IRQ mode */
 #define SD_WORK_DMA      1 /* 0 for PIO mode, 1 for DMA mode */
-#define SD_BUS_SPEED_MODE      SDMMC_SDR_25
+#define SD_MAX_RW_BLK    4U
+#define SD_BLOCK_SIZE    512U
 /**************************** Type Definitions *******************************/
 
 /************************** Variable Definitions *****************************/
-static sdmmc_host_instance_t tf_card;
-static sdmmc_host_config_t tf_card_config;
+static sdmmchost_config_t s_inst_config;
+static sdmmc_sd_t s_inst;
 /***************** Macros (Inline Functions) Definitions *********************/
 #define FSD_EXAMPLE_TAG "FSD_EXAMPLE"
 #define FSD_ERROR(format, ...)   FT_DEBUG_PRINT_E(FSD_EXAMPLE_TAG, format, ##__VA_ARGS__)
@@ -72,55 +74,42 @@ int FSdmmcTfCardDetectExample(void)
     int ret = 0;
     int err = 0;
 
-    memset(&tf_card_config, 0, sizeof(tf_card_config));
+    SDMMC_OSAInit();
 
-    tf_card_config.slot = FSDMMC0_ID;
-    tf_card_config.type = SDMMC_HOST_TYPE_FSDMMC;
-    tf_card_config.flags = SDMMC_HOST_REMOVABLE_CARD; /* TF card is removable on board */
-    //tf_card_config.bus_speed_mode = SD_BUS_SPEED_MODE;
+    memset(&s_inst_config, 0, sizeof(s_inst_config));
+    memset(&s_inst, 0, sizeof(s_inst));
 
-    if (SD_WORK_DMA) /* data transfer type, by fifo wr or DMA */
-    {
-        tf_card_config.flags |= SDMMC_HOST_WORK_MODE_DMA;
-    }
-    else
-    {
-        tf_card_config.flags &= ~SDMMC_HOST_WORK_MODE_DMA;
-    }
+    s_inst_config.hostId = FSDMMC0_ID;
+    s_inst_config.hostType = kSDMMCHOST_TYPE_FSDMMC;
+    s_inst_config.cardType = kSDMMCHOST_CARD_TYPE_MICRO_SD;
+    s_inst_config.enableDMA = TRUE;
+    s_inst_config.enableIrq = TRUE;
+    s_inst_config.timeTuner = NULL;
+    s_inst_config.endianMode = kSDMMCHOST_EndianModeLittle;
+    s_inst_config.maxTransSize = SD_MAX_RW_BLK * SD_BLOCK_SIZE;
+    s_inst_config.defBlockSize = SD_BLOCK_SIZE;
+    s_inst_config.cardClock = SD_CLOCK_50MHZ;
+    s_inst_config.isUHSCard = FALSE;
 
-    if (SD_WORK_IRQ) /* work mode, by poll or interrupt */
+    err = SD_CfgInitialize(&s_inst, &s_inst_config);
+    if (kStatus_Success != err)
     {
-        tf_card_config.flags |= SDMMC_HOST_WORK_MODE_IRQ;
-    }
-    else
-    {
-        tf_card_config.flags &= ~SDMMC_HOST_WORK_MODE_IRQ;
-    }
-
-    printf("init %s-%d in %s-%s mode, flags = 0x%x \r\n",
-            tf_card_config.flags & SDMMC_HOST_REMOVABLE_CARD ? "TF" : "eMMC",
-            tf_card_config.slot,
-            tf_card_config.flags & SDMMC_HOST_WORK_MODE_DMA ? "DMA" : "PIO",
-            tf_card_config.flags & SDMMC_HOST_WORK_MODE_IRQ ? "IRQ" : "POLL",
-            tf_card_config.flags);
-
-    ret = sdmmc_host_init(&tf_card, &tf_card_config);
-    if (ret != 0)
-    {
-        err = FSD_EXAMPLE_INIT_FAILED;
-        FSD_ERROR("TF card init fail.");
+        FSD_ERROR("Init SD failed, err = %d !!!", err);
+        goto err_exit;
     }
 
+err_exit:
     if (0 == err)
     {
-        printf("%s@%d: TF card detect example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: SD TF card detect example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: TF card detect example failed !!!, err = %d \r\n", __func__, __LINE__, err);
+        printf("%s@%d: SD TF card detect example [failure].\r\n", __func__, __LINE__);
     }
 
-    sdmmc_host_deinit(&tf_card);
-   
+    SD_Deinit(&s_inst.card);
+    SDMMC_OSADeInit();
+
     return err;
 }

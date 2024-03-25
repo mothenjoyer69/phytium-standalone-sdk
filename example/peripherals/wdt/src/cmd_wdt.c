@@ -44,7 +44,7 @@ static void FWdtExampleUsage(void)
     printf("Usage:\r\n");
     printf("wdt polled\r\n");
     printf("-- run wdt polled example at controller\r\n");
-    printf("wdt intr  \r\n");
+    printf("wdt intr\r\n");
     printf("-- run wdt intr example at controller \r\n");
 }
 

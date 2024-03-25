@@ -21,6 +21,7 @@
  * ----- ------     --------    --------------------------------------
  * 1.0   zhugengyu    2021/12/10   first commit
  * 1.0.1 wangxiaodong 2022/12/1    parameter naming change
+ * 1.0.2 huangjin     2023/12/26   cancel the use of the FGPIO_VERSION_1 and FGPIO_VERSION_2 macros
  */
 
 #include "fspim_sfud_core.h"
@@ -35,7 +36,7 @@
 #ifndef SDK_CONFIG_H__
     #warning "Please include sdkconfig.h"
 #endif
-#ifdef FSPIM_VERSION_1
+#if defined(CONFIG_D2000_TEST_BOARD) || defined(CONFIG_FT2004_DSK_BOARD)
 #include "fgpio.h"
 #endif
  
@@ -50,7 +51,7 @@ extern void sfud_log_info(const char *format, ...);
 typedef struct 
 {
     FSpim spim;
-#ifdef FSPIM_VERSION_1
+#if defined(CONFIG_D2000_TEST_BOARD) || defined(CONFIG_FT2004_DSK_BOARD)
     FGpio gpio;
     FGpioPin cs_pin;
 #endif
@@ -59,8 +60,8 @@ typedef struct
 static u32 device_select_mask ; /* 每一位用于指示那个设备被选择，如0x3 ,则 fspim0 ，fspim1 被选择 */
 static FSpimCore fspim[FSPI_NUM] = {0} ;
 
-#if defined(FSPIM_VERSION_1)
-/* D2000/FT2000-4 使用GPIO引脚控制片选信号 */
+#if defined(CONFIG_D2000_TEST_BOARD) || defined(CONFIG_FT2004_DSK_BOARD)
+/* 使用GPIO引脚控制片选信号 */
 static FGpioPinId cs_pin_id = 
 {
     .ctrl = FGPIO1_ID,
@@ -91,8 +92,8 @@ static void SfudSpiPortCsOnOff(FSpimCore *core_p, boolean on)
         FGpioSetOutputValue(cs_p, FGPIO_PIN_HIGH);
 }
 
-#elif defined(FSPIM_VERSION_2) || defined (TARDIGRADE)
-/* E2000 使用FSpimSetChipSelection控制片选信号 */
+#else
+/* 使用FSpimSetChipSelection控制片选信号 */
 static int SfudSpiPortSetupCs(FSpimCore *core_p)
 {
     return SFUD_SUCCESS;
@@ -359,6 +360,7 @@ sfud_err FSpimProbe(sfud_flash *flash)
     FSpimConfig input_cfg = *FSpimLookupConfig(spim_id);
     u32 slave_dev = FSPIM_SLAVE_DEV_0;
     
+    FIOMuxInit();
     FIOPadSetSpimMux(spim_id);
 
     memset(&fspim[spim_id], 0, sizeof(fspim[spim_id]));

@@ -26,7 +26,7 @@
 #define FPCIE_H
 
 #include "ftypes.h"
-#include "fdebug.h"
+#include "fdrivers_port.h"
 #include "ferror_code.h"
 #include "fparameters.h"
 #include "fcompiler.h"

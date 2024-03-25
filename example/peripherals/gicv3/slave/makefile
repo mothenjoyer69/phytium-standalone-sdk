@@ -1,6 +1,6 @@
 
 PROJECT_DIR = $(CURDIR)
-SDK_DIR = $(CURDIR)/../../../..
+SDK_DIR ?= $(CURDIR)/../../../..
 
 
 USER_CSRC := main.c

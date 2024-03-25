@@ -25,7 +25,7 @@
 #ifndef  FBOARD_INIT_H
 #define  FBOARD_INIT_H
 
-#include "sdkconfig.h"
+#include "fboard_port.h"
 
 #ifdef __cplusplus
 extern "C"

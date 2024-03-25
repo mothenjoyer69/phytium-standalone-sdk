@@ -29,7 +29,7 @@
 #include "fparameters.h"
 #include "fio.h"
 #include "ftypes.h"
-#include "fkernel.h"
+#include "fdrivers_port.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -224,6 +224,10 @@ extern "C"
 #define FXMAC_GEM_MODE_SEL_OFFSET 0xDC00
 #define FXMAC_LOOPBACK_SEL_OFFSET 0xDC04
 
+#define FXMAC_TAIL_ENABLE 0xe7c  /*Enable tail Register*/ 
+#define FXMAC_TAIL_QUEUE(queue)		(0x0e80 + ((queue) << 2))
+
+
 /**
  * @name interrupts bit definitions
  * Bits definitions are same in FXMAC_ISR_OFFSET,
@@ -294,7 +298,7 @@ extern "C"
 
 
 
-/** @name network configuration register bit definitions
+/** @name network configuration register bit definitions FXMAC_NWCFG_OFFSET
  * @{
  */
 #define FXMAC_NWCFG_BADPREAMBEN_MASK BIT(29)       /* disable rejection of non-standard preamble */
@@ -483,8 +487,7 @@ matched */
 /** @name transmit SRAM segment allocation by queue 0 to 7  register bit definitions
  * @{
  */                                
-#define FXMAC_TXQSEGALLOC_QLOWER_MASK BIT(2)  /* 16 segments are distributed to queue 0*/
-#define FXMAC_TXQSEGALLOC_QLOWER_CLEAN_MASK 0x0U
+#define FXMAC_TXQSEGALLOC_QLOWER_JUMBO_MASK BIT(2)  /* 16 segments are distributed to queue 0*/
 /**
  * @name Interrupt Q1 status register bit definitions
  * @{
@@ -531,7 +534,7 @@ matched */
  */
 #define FXMAC_GEM_SAB_MASK GENMASK(15, 0) /* Address bits[47:32] bit[31:0] are in BOTTOM */
 
-/* USXGMII control register */
+/* USXGMII control register FXMAC_GEM_USX_CONTROL_OFFSET */
 #define FXMAC_GEM_USX_HS_MAC_SPEED_100M (0x0 << 14) /* 100M operation */
 #define FXMAC_GEM_USX_HS_MAC_SPEED_1G (0x1 << 14)   /* 1G operation */
 #define FXMAC_GEM_USX_HS_MAC_SPEED_2_5G (0x2 << 14) /* 2.5G operation */
@@ -560,7 +563,8 @@ matched */
 #define FXMAC_PCS_AN_LP_SPEED    (0x3U << FXMAC_PCS_AN_LP_SPEED_OFFSET) /* SGMII 11 : Reserved 10 : 1000 Mbps 01 : 100Mbps 00 : 10 Mbps */
 #define FXMAC_PCS_AN_LP_DUPLEX_OFFSET  12
 #define FXMAC_PCS_AN_LP_DUPLEX   (0x3U << FXMAC_PCS_AN_LP_DUPLEX_OFFSET) /* SGMII Bit 13: Reserved. read as 0. Bit 12 : 0 : half-duplex. 1: Full Duplex." */
-#define FXMAC_PCS_LINK_PARTNER_NEXT_PAGE_STATUS (1U<<15) /* In sgmii mode, 0 is link down . 1 is link up */
+#define FXMAC_PCS_LINK_PARTNER_NEXT_PAGE_STATUS (1U << 15) /* In sgmii mode, 0 is link down . 1 is link up */
+#define FXMAC_PCS_LINK_PARTNER_NEXT_PAGE_OFFSET 15
 
 
 /* USXGMII Status Register */

@@ -53,15 +53,16 @@ typedef struct
     u32    fs_ready;
     u32    fs_addr;
     u32    fs_size;
+    FSpiffsPortType type;
 } FSpiffs;
 /************************** Variable Definitions *****************************/
 
 /***************** Macros (Inline Functions) Definitions *********************/
 
 /************************** Function Prototypes ******************************/
-int FSpiffsInitialize(FSpiffs *const instance, FSpiffsPortType type, fsize_t flash_id);
+int FSpiffsInitialize(FSpiffs *const instance, fsize_t flash_id);
 void FSpiffsDeInitialize(FSpiffs *const instance);
-const spiffs_config *FSpiffsGetDefaultConfig(void);
+const spiffs_config *FSpiffsGetDefaultConfig(FSpiffsPortType type);
 
 #ifdef __cplusplus
 }

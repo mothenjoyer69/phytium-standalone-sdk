@@ -46,11 +46,6 @@
 #include "lwip/inet.h"
 #include "shell_port.h"
 
-
-#if defined(CONFIG_TARGET_E2000)
-    extern int FXmacPhyGpioInit(u32 instance_id, u32 interface_type);
-#endif
-
 #if LWIP_IPV6
     #include "lwip/ip.h"
     #include "lwip/ip6_addr.h"
@@ -129,12 +124,12 @@ void LwipTestCreate(void *args)
     /* 初始化LwIP堆 */
     if (init_flag == FALSE)
     {
-        lwip_init(); /*lwip only init 1 times*/
+        lwip_init(); /* lwip only init once */
         init_flag = TRUE;
     }
 
     /* Add network interface to the netif_list, and set it as default */
-    if (!LwipPortAdd(netif_p, &ipaddr, &netmask, &gw, mac_address, (UserConfig *)args, 0))
+    if (!LwipPortAdd(netif_p, &ipaddr, &netmask, &gw, mac_address, (UserConfig *)args))
     {
         printf("Error adding N/W interface\n\r");
         return ;
@@ -261,9 +256,6 @@ static int LwipDeviceSet(int argc, char *argv[])
             }
         }
 
-#if defined(CONFIG_TARGET_E2000)
-        FXmacPhyGpioInit(id, interface_type);
-#endif
         input_config.lwip_mac_config.mac_instance = id;
         input_config.lwip_mac_config.name[0] = 'e';
         itoa(id, &input_config.lwip_mac_config.name[1], 10);
@@ -313,7 +305,7 @@ static int LwipDeviceSet(int argc, char *argv[])
         }
 
         /* close netif */
-        LwipPortStop(netif_p);
+        LwipPortStop(netif_p,input_config.dhcp_en);
         free(netif_p);
     }
     else

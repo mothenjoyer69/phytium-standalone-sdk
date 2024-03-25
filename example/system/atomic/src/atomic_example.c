@@ -54,28 +54,28 @@ void FAtomicExample(void)
     {
         ret = FATOMIC_ADD(count, 1);
     }
-    FASSERT_MSG(count == 10, "FATOMIC_ADD error\r\n");
+    FASSERT_MSG(count == 10, "FATOMIC_ADD [failure].\r\n");
 
     i = 0;
     while (i++ < 10) 
     {
         ret = FATOMIC_INC(count);
     }
-    FASSERT_MSG(count == 20, "FATOMIC_INC error\r\n");
+    FASSERT_MSG(count == 20, "FATOMIC_INC [failure].\r\n");
 
     i = 0;
     while (i++ < 10) 
     {
         ret = FATOMIC_SUB(count, 1);
     }
-    FASSERT_MSG(count == 10, "FATOMIC_SUB error\r\n");
+    FASSERT_MSG(count == 10, "FATOMIC_SUB [failure].\r\n");
 
     i = 0;
     while (i++ < 10) 
     {
         ret = FATOMIC_DEC(count);
     }
-    FASSERT_MSG(count == 0, "FATOMIC_DEC error\r\n");
+    FASSERT_MSG(count == 0, "FATOMIC_DEC [failure].\r\n");
 
     i = 0;
     count = 0;
@@ -83,7 +83,7 @@ void FAtomicExample(void)
     {
         ret = FATOMIC_OR(count, BIT(i-1));
     }
-    FASSERT_MSG(count == 0xFFFF, "FATOMIC_OR error\r\n");
+    FASSERT_MSG(count == 0xFFFF, "FATOMIC_OR [failure].\r\n");
 
     i = 0;
     count = 0xFFFF;
@@ -91,20 +91,20 @@ void FAtomicExample(void)
     {
         ret = FATOMIC_AND(count, ~BIT(i-1));
     }
-    FASSERT_MSG(count == 0, "FATOMIC_AND error\r\n");
+    FASSERT_MSG(count == 0, "FATOMIC_AND [failure].\r\n");
 
     FATOMIC_CAS_BOOL(count, 0, 1);
-    FASSERT_MSG(count == 1, "FATOMIC_CAS_BOOL error\r\n");
+    FASSERT_MSG(count == 1, "FATOMIC_CAS_BOOL [failure].\r\n");
 
     FATOMIC_CAS_VAL(count, 0xFF, 0);
-    FASSERT_MSG(count == 1, "FATOMIC_CAS_VAL error\r\n");
+    FASSERT_MSG(count == 1, "FATOMIC_CAS_VAL [failure].\r\n");
 
     FATOMIC_LOCK(count, 1);
-    FASSERT_MSG(count == 1, "FATOMIC_LOCK error\r\n");
+    FASSERT_MSG(count == 1, "FATOMIC_LOCK [failure].\r\n");
 
     FATOMIC_UNLOCK(count);
-    FASSERT_MSG(count == 0, "FATOMIC_UNLOCK error\r\n");
+    FASSERT_MSG(count == 0, "FATOMIC_UNLOCK [failure].\r\n");
 
-    printf("Atomic example test success !!! \r\n");
+    printf("Atomic example test [success].\r\n");
 
 }

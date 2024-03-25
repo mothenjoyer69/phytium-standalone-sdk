@@ -31,6 +31,7 @@
 #include "ferror_code.h"
 #include "fxmac_hw.h"
 #include "fxmac_bdring.h"
+#include "fxmac_phy.h"
 #include "fparameters.h"
 
 #ifdef __cplusplus
@@ -126,6 +127,8 @@ extern "C"
 
 #define FXMAC_UNICAST_OPTION 0x00040000U
 
+#define FXMAC_TAIL_PTR_OPTION 0x00080000U
+
 #define FXMAC_GET_TXRING(instance) (instance.tx_bd_queue.bdring)
 #define FXMAC_GET_RXRING(instance) (instance.rx_bd_queue.bdring)
 
@@ -193,7 +196,7 @@ typedef enum
 
 /*  Capability mask bits */
 #define FXMAC_CAPS_ISR_CLEAR_ON_WRITE   0x00000001 /* irq status parameters need to be written to clear after they have been read */
-
+#define FXMAC_CAPS_TAILPTR              0x00000002 /* use tail ptr */
 
 /** @name Direction identifiers
  *
@@ -257,7 +260,7 @@ typedef struct
     u32 dma_brust_length; /*  burst length */
     u32 network_default_config;
     u32 queue_irq_num[FXMAC_QUEUE_MAX_NUM]; /* mac0 8个 ，其他的 4个 */
-    u32 caps; /*  */
+    u32 caps; /* used to configure tail ptr feature */
 } FXmacConfig;
 
 typedef struct
@@ -273,7 +276,7 @@ typedef struct
     u32 is_started;
     u32 link_status; /* indicates link status ,FXMAC_LINKUP is link up ,FXMAC_LINKDOWN is link down,FXMAC_NEGOTIATING is need to negotiating*/
     u32 options; 
-    u32 mask; /*indicate intr mask */
+    u32 mask; /* indicates intr mask */
     u32 caps; /*  Capability mask bits */
 
     FXmacQueue tx_bd_queue; /* Transmit Queue */
@@ -306,13 +309,15 @@ typedef struct
 /* fxmac_sinit.c */
 const FXmacConfig *FXmacLookupConfig(u32 instance_id);
 
-/* fgmac.c */
+/* fxmac.c */
 FError FXmacCfgInitialize(FXmac *instance_p, const FXmacConfig *config_p);
 
 void FXmacInitInterface(FXmac *instance_p);
 
 void FXmacGetMacAddress(FXmac *instance_p, u8 *address_ptr, u8 index);
 FError FXmacSetMacAddress(FXmac *instance_p, u8 *address_ptr, u8 index);
+
+FError FXmacSegmentSetToQueue0(FXmac *instance_p, u32 value);
 
 FError FXmacSetOptions(FXmac *instance_p, u32 options, u32 queue_num);
 FError FXmacClearOptions(FXmac *instance_p, u32 options, u32 queue_num);
@@ -330,7 +335,7 @@ FError FXmacPhyWrite(FXmac *instance_p, u32 phy_address,
 FError FXmacPhyRead(FXmac *instance_p, u32 phy_address,
                     u32 register_num, u16 *phydat_aptr);
 
-FError FXmacPhyInit(FXmac *instance_p, u32 speed, u32 duplex_mode, u32 autonegotiation_en);
+FError FXmacPhyInit(FXmac *instance_p, u32 speed, u32 duplex_mode, u32 autonegotiation_en,u32 reset_flag);
 
 void FXmacSelectClk(FXmac *instance_p);
 

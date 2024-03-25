@@ -31,9 +31,7 @@
 #include "fassert.h"
 #include "fprintk.h"
 #include "fdebug.h"
-#ifdef CONFIG_USE_GIC
-#include "fgic_cpu_interface.h"
-#endif
+#include "fgic_v3.h"
 
 #define MAX_HANDLERS 1024
 
@@ -385,25 +383,16 @@ void InterruptEarlyInit(void)
  */
 void InterruptInit(InterruptDrvType *int_driver_p, u32 instance_id, INTERRUPT_ROLE_SELECT role_select)
 {
-    u32 cpu_id;
     FGicConfig *config_p = FGicLookupConfig(0);
     FASSERT(int_driver_p != NULL);
     FASSERT(role_select <= INTERRUPT_ROLE_SLAVE);
 
     interrupt_handler_p = (void *)int_driver_p;
-    GetCpuId(&cpu_id);
-    if (GetCpuId(&cpu_id) != ERR_SUCCESS)
-    {
-        f_printk("%s, GetCpuId is fail \r\n", __func__) ;
-        FASSERT(0) ;
-    }
 
-#ifdef FT_GIC_REDISTRUBUTIOR_OFFSET
-    FGicCfgInitialize(interrupt_handler_p, config_p, GICV3_RD_BASE_ADDR + (cpu_id + FT_GIC_REDISTRUBUTIOR_OFFSET) * GICV3_RD_OFFSET);
-#else
-    FGicCfgInitialize(interrupt_handler_p, config_p, GICV3_RD_BASE_ADDR + (cpu_id) * GICV3_RD_OFFSET);
-#endif
-
+    /* get gic redistrubutior base address of current core */
+    uintptr redis_base = FGicRedistrubutiorIterate();
+    
+    FGicCfgInitialize(interrupt_handler_p, config_p, redis_base);
 
     if (INTERRUPT_ROLE_MASTER == role_select)
     {
@@ -411,11 +400,13 @@ void InterruptInit(InterruptDrvType *int_driver_p, u32 instance_id, INTERRUPT_RO
         memset(isr_table, 0x00, sizeof(isr_table));
         /* per cpu core need to run */
         FGicDistrubutiorInit(interrupt_handler_p);
-
     }
 
     FASSERT(FGicRedistrubutiorInit(interrupt_handler_p) == FGIC_SUCCESS);
     FGicCpuInterfaceInit();
+
+    /* ICC_BPR1_EL1 use gggg.ssss group field */
+    InterruptSetPriorityGroupBits(IRQ_GROUP_PRIORITY_3); 
 
     FGicSetICC_PMR(0xff);
     int mask = FGicGetICC_PMR();

@@ -40,18 +40,6 @@ config USE_AMP
 
     endif
 
-
-config USE_SDMMC_CMD
-    bool
-    prompt "Use sd/mmc/sdio/emmc cmd"
-    default n
-    help
-        Include Sd/MMC/SDIO/eMMc Command framework
-
-    if USE_SDMMC_CMD
-        source "$SDK_DIR/third-party/sdmmc/Kconfig"
-    endif
-
 config USE_YMODEM
     bool
     prompt "Use ymodem"
@@ -70,11 +58,6 @@ config USE_SFUD
     if USE_SFUD
         source "$SDK_DIR/third-party/sfud-1.1.0/Kconfig"
     endif
-
-config USE_BACKTRACE
-    bool
-    prompt "Display a backtrace."
-    default y
     
 
 config USE_FATFS_0_1_4
@@ -126,9 +109,6 @@ config USE_LVGL
     help
         Include USE_LVGL
     
-    if USE_LVGL
-        source "$SDK_DIR/third-party/lvgl-8.3/Kconfig"
-    endif
 
 config USE_FREEMODBUS
     bool
@@ -149,4 +129,21 @@ config USE_CRYPTO_PLUS_PLUS
     help
         Include Crypto++ as Crypto library
 
+config USE_FSL_SDMMC
+    bool
+    default n
+    prompt "Use fsl-sdmmc"
+    help
+        Include FSL SDMMC as SDMMC Protocol
+
+    if USE_FSL_SDMMC
+        source "$SDK_DIR/third-party/fsl_sdmmc/fsl_sdmmc.kconfig"
+    endif
+    
+config USE_MICROPYTHON
+    bool
+    default n
+    prompt "Use micropython"
+    help
+        Include USE_MICROPYTHON
 endmenu

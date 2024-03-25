@@ -26,8 +26,8 @@
 #define FIOPAD_HW_H
 
 #include "fparameters.h"
-#include "fkernel.h"
 #include "fiopad.h"
+#include "fdrivers_port.h"
 
 #ifdef __cplusplus
 extern "C"

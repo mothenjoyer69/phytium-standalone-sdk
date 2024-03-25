@@ -41,7 +41,7 @@
 #include "fparameters.h"
 #include "fio.h"
 #include "ferror_code.h"
-#include "fkernel.h"
+#include "fdrivers_port.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -162,6 +162,7 @@ extern "C"
 #define FI2C_INTR_STOP_DET (0x1 << 9)   /* I2C 总线接口上是否产生了 STOP */
 #define FI2C_INTR_START_DET (0x1 << 10) /* I2C 总线接口上是否产生了 START 或 RESTART */
 #define FI2C_INTR_GEN_CALL (0x1 << 11)  /* I2C 总线接口上接收并识别到General Call格式 */
+#define FI2C_INTR_ALERT_IN (0x1 << 17)  /* 警报中断 */
 
 #define FI2C_INTR_ALL_MASK 0x8FF
 

@@ -20,6 +20,7 @@
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  * 1.0   zhangyan   2023/2/17   first release
+ * 1.1   huangjin   2023/11/01  add macro definition
  */
 #ifndef  CAN_COMMON_H
 #define  CAN_COMMON_H
@@ -39,12 +40,14 @@ extern "C"
 
 #define CAN_TEST_SEND_ID 0x23
 #define CAN_TEST_SEND_LENGTH 8
+#define CAN_TEST_SEND_STID_LENGTH 8
+#define CAN_TEST_SEND_EXID_LENGTH 16
 #define CAN_LOOPBACK_TEST_TIMES 30
 #define CAN_LOOPBACK_TEST_PERIAD_MS 100
 #define CAN_ID_FILTER_TEST_TIMES 2
 
-#define CAN_TEST_ARB_BAUD_RATE 1000000
-#define CAN_TEST_DATA_BAUD_RATE 1000000
+#define CAN_TEST_ARB_BAUD_RATE 500000
+#define CAN_TEST_DATA_BAUD_RATE 500000
 
 #ifdef __cplusplus
 }

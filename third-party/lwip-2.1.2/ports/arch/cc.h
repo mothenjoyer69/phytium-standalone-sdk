@@ -74,8 +74,10 @@ typedef u32_t         mem_ptr_t;
 #define SZT_F     "uz"
 #endif
 
+#ifndef __BSD_VISIBLE
 #ifndef BYTE_ORDER
 #define BYTE_ORDER LITTLE_ENDIAN
+#endif
 #endif
 
 #define LWIP_TIMEVAL_PRIVATE 0

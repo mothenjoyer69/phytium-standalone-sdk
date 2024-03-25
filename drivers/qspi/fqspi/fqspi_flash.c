@@ -24,12 +24,10 @@
  */
 
 #include <string.h>
-#include "fkernel.h"
 #include "fassert.h"
 #include "fqspi_flash.h"
 #include "fqspi_hw.h"
 #include "fqspi.h"
-#include "sdkconfig.h"
 
 #define FQSPI_DEBUG_TAG "FQSPI_FLASH"
 #define FQSPI_ERROR(format, ...)    FT_DEBUG_PRINT_E(FQSPI_DEBUG_TAG, format, ##__VA_ARGS__)
@@ -429,7 +427,6 @@ FError FQspiFlashReadDataConfig(FQspiCtrl *pctrl, u8 command)
     switch (command)
     {
         case FQSPI_FLASH_CMD_READ:
-            FQspiFlashReset(pctrl);
             pctrl->rd_cfg.rd_addr_sel = FQSPI_ADDR_SEL_3;
             pctrl->rd_cfg.rd_transfer = FQSPI_TRANSFER_1_1_1;
             break;

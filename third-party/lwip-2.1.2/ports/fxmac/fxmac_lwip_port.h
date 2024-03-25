@@ -83,7 +83,7 @@ extern "C" {
         FXMAC_LWIP_PORT_INTERFACE_RGMII ,
         FXMAC_LWIP_PORT_INTERFACE_USXGMII ,
         FXMAC_LWIP_PORT_INTERFACE_LENGTH
-    }FXmacFreeRtosInterface;
+    }FXmacLwipPortInterface;
 
 typedef struct
 {
@@ -98,16 +98,16 @@ typedef struct
 typedef struct
 {
     u32 instance_id;
-    FXmacFreeRtosInterface interface;
+    FXmacLwipPortInterface interface;
     u32 autonegotiation; /* 1 is autonegotiation ,0 is manually set */
     u32 phy_speed;  /* FXMAC_PHY_SPEED_XXX */
     u32 phy_duplex; /* FXMAC_PHY_XXX_DUPLEX */
-} FXmacLwipPortControl;
+} FXmacLwipPortConfig;
 
 typedef struct
 {
     FXmac instance;
-    FXmacLwipPortControl mac_config;
+    FXmacLwipPortConfig xmac_port_config;
 
     FXmacNetifBuffer buffer;
 
@@ -116,15 +116,14 @@ typedef struct
 	PqQueue send_q;
 
     /* configuration */
-    u32 config;
+    u32 feature;
 
     struct LwipPort *stack_pointer; /* Docking data stack data structure */
     u8 hwaddr[FXMAX_MAX_HARDWARE_ADDRESS_LENGTH];
 }FXmacLwipPort;
 
-FXmacLwipPort *FXmacLwipPortGetInstancePointer(FXmacLwipPortControl *config_p);
+FXmacLwipPort * FXmacLwipPortGetInstancePointer(u32 FXmacLwipPortInstanceID);
 FError FXmacLwipPortInit(FXmacLwipPort *instance_p);
-FError FXmacLwipPortConfig(FXmacLwipPort *instance_p,int cmd ,void *arg);
 void *FXmacLwipPortRx(FXmacLwipPort *instance_p);
 FError FXmacLwipPortTx(FXmacLwipPort *instance_p,void *tx_buf);
 void FXmacLwipPortStop(FXmacLwipPort *instance_p);

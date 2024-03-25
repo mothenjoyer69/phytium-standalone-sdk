@@ -35,6 +35,7 @@
 #include "qspi_flash_connection_check_example.h"
 #include "qspi_flash_polled_example.h"
 #include "qspi_dual_flash_stack_example.h"
+#include "qspi_flash_indirect_example.h"
 
 /************************** Constant Definitions *****************************/
 
@@ -55,11 +56,13 @@ int main()
     LSUserShellLoop();    
 #else
     /* if shell command is not enabled, run example one by one */
-        FQspiFlashConnectCheckExample();
-  
-        FQspiFlashPolledExample();
-   
-        FQspiDualFlashStackExample();
+    FQspiFlashConnectCheckExample();
+
+    FQspiFlashPolledExample();
+
+    FQspiFlashIndirectExample();
+
+    FQspiDualFlashStackExample();
     
 #endif
     return 0;

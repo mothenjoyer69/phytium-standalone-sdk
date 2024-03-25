@@ -73,15 +73,6 @@ static void FWdtIntrEnable()
     InterruptSetPriority(pconfig->irq_num, pconfig->irq_prority);
     InterruptInstall(pconfig->irq_num, FWdtHandler, (void *)&wdt_ctrl, pconfig->instance_name);
     InterruptUmask(pconfig->irq_num);
-
-    #if defined(TARDIGRADE)
-    InterruptSetTargetCpus(wdt_ctrl.config.irq_twice_num, cpu_id);
-
-    /* twice interrupt init */
-    InterruptSetPriority(pconfig->irq_num, pconfig->irq_twice_prority);
-    InterruptInstall(pconfig->irq_twice_num, FWdtHandler, (void *)&wdt_ctrl, pconfig->instance_name);
-    InterruptUmask(pconfig->irq_twice_num);
-    #endif
 }
 
 int FWdtIntrExample()
@@ -96,7 +87,7 @@ int FWdtIntrExample()
     if (FWDT_SUCCESS != ret)
     {
         printf("The wdt init failed\n");
-        return FWDT_NOT_READY;
+        goto exit;
     }
 
     memset(&wdt_identify, 0, sizeof(wdt_identify));
@@ -105,7 +96,7 @@ int FWdtIntrExample()
     if (FWDT_SUCCESS != ret)
     {
         printf("The wdt init failed!!!\n");
-        return FWDT_NOT_READY;
+        goto exit;
     }
     else
     {
@@ -123,7 +114,7 @@ int FWdtIntrExample()
     if (FWDT_SUCCESS != ret)
     {
         printf("set timeout failed\n");
-        return FWDT_ERR_INVAL_PARM;
+        goto exit;
     }
     /*watchdog start timing*/
     FWdtStart(&wdt_ctrl);
@@ -135,14 +126,14 @@ int FWdtIntrExample()
     InterruptMask(wdt_ctrl.config.irq_num);
     /* watchdog deinit */
     FWdtDeInitialize(&wdt_ctrl);
-
+exit:
     if (FT_SUCCESS == ret)
     {
-        printf("%s@%d: wdt interrupt example test successfully !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: wdt interrupt example test [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: wdt interrupt example test failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: wdt interrupt example test [failure].\r\n", __func__, __LINE__);
     }
 
     return ret;

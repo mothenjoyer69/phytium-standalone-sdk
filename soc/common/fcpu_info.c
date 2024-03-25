@@ -20,15 +20,14 @@
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
-
+#include "faarch.h"
 #include "fcpu_info.h"
 #include "ferror_code.h"
 #include "fparameters.h"
-#include "fprintk.h"
 
 FError GetCpuId(u32 *cpu_id_p)
 {
-    u32 affinity = GetAffinity();
+    fsize_t affinity = GetAffinity();
     FError ret = ERR_SUCCESS ;
 
     switch (affinity & 0xfff)

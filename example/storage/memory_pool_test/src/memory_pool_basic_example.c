@@ -111,6 +111,7 @@ int MemoryPoolBasicExample(void)
     else
     {
         FMEMP_ERROR("FMempMalloc() failed.");
+        ret = FMEMP_ERR_BAD_MALLOC;
         goto err_ret;
     }
 
@@ -125,6 +126,7 @@ int MemoryPoolBasicExample(void)
     else
     {
         FMEMP_ERROR("FMempMallocAlign() failed.");
+        ret = FMEMP_ERR_BAD_MALLOC;
         goto err_ret;
     }
 
@@ -138,6 +140,7 @@ int MemoryPoolBasicExample(void)
     else
     {
         FMEMP_ERROR("FMempMallocAlign() failed.");
+        ret = FMEMP_ERR_BAD_MALLOC;
         goto err_ret;
     }
 
@@ -151,6 +154,7 @@ int MemoryPoolBasicExample(void)
     else
     {
         FMEMP_ERROR("FMempMallocAlign() failed.");
+        ret = FMEMP_ERR_BAD_MALLOC;
         goto err_ret;
     }
 
@@ -163,6 +167,7 @@ int MemoryPoolBasicExample(void)
     else
     {
         FMEMP_ERROR("FMempCalloc() failed.");
+        ret = FMEMP_ERR_BAD_MALLOC;
         goto err_ret;
     }
 
@@ -175,12 +180,14 @@ int MemoryPoolBasicExample(void)
     }
     else
     {
-        FMEMP_ERROR("FMempRealloc() failed");
+        FMEMP_ERROR("FMempRealloc() failed.");
+        ret = FMEMP_ERR_BAD_MALLOC;
         goto err_ret;
     }
 
     /* test FMempFree api */
     FMemListAll(&memp);
+
 err_ret:
     if (&memp)
     {
@@ -203,12 +210,12 @@ err_ret:
 
     if (ret == 0)
     {
-        printf("%s@%d: Memory pool basic example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: Memory pool basic example [success].\r\n", __func__, __LINE__);
+        return 0;
     }
     else
     {
-        printf("%s@%d: Memory pool basic example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: Memory pool basic example [failure].\r\n", __func__, __LINE__);
+        return 1;
     }
-
-    return ret;
 }

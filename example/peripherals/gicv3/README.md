@@ -78,6 +78,7 @@
 - make config_e2000q_aarch32 将预设32bit E2000Q 下的配置加载至主核与从核的工程中
 - make config_phytiumpi_aarch64 将预设64bit phytiumpi 下的配置加载至主核与从核的工程中
 - make config_phytiumpi_aarch32 将预设32bit phytiumpi 下的配置加载至主核与从核的工程中
+- make config_pd2308_aarch64 将预设64bit pd2308 下的配置加载至主核与从核的工程中
 - make image 根据预设的参数，生成的ELF 执行文件拷贝至对应的TFTP目录下
 - make menuconfig_master 配置主核中的相关参数
 - make menuconfig_slave 配置从核中的相关参数

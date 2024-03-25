@@ -28,7 +28,7 @@
 /***************************** Include Files *********************************/
 #include "fio.h"
 #include "fassert.h"
-#include "fkernel.h"
+#include "fdrivers_port.h"
 
 #ifdef __cplusplus
 extern "C"

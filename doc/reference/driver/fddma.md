@@ -6,13 +6,15 @@ DDMA(Device Direct Memory Access)是E2000提供的一个通用DMA控制模块，
 
 ## 2. 功能
 
-FDDMA 驱动程序主要完成 DDMA 模块的初始化，DDMA通道的分配与释放，
+FDDMA 驱动程序主要完成 DDMA 模块的初始化，DDMA通道的分配与释放。
 相关源文件为：
 ```
 fddma
     .
     ├── fddma.c
     ├── fddma.h
+    ├── fddma_bdl.c
+    ├── fddma_bdl.h
     ├── fddma_g.c
     ├── fddma_hw.c
     ├── fddma_hw.h
@@ -20,6 +22,7 @@ fddma
     ├── fddma_selftest.c
     └── fddma_sinit.c
 ```
+其中fddma_bdl.c与fddma_bdl.h是用于I2S相关用例的，仅在DDMA2等控制器上才能使用BDL功能
 
 ## 3. 配置方法
 
@@ -48,6 +51,7 @@ typedef struct
     uintptr base_addr;          /* DDMA ctrl base address */
     u32 irq_num;                /* DDMA ctrl interrupt id */
     u32 irq_prority;            /* DDMA ctrl interrupt priority */
+    u32 caps;
 } FDdmaConfig; /* DDMA instance configuration */
 ```
 
@@ -58,30 +62,31 @@ typedef struct
 ```c
 typedef struct
 {
-    FDdmaChanIndex id;          /* DMA channel index */
     u32 slave_id;               /* Perpherial slave id for DDMA */
-    FDdmaChanRequst req_mode;   /* DMA transfer direction */
-    uintptr ddr_addr;           /* DMA channel DDR address, could be source or destination */
-    u32 dev_addr;               /* DMA channel Perpherial, could be source or destination */
-    u32 trans_len;              /* DMA channel transfer length */
+    FDdmaChanRequst req_mode;   /* DDMA transfer direction */
+    uintptr ddr_addr;           /* DDMA channel DDR address, could be source or destination, physical address */
+    u32 dev_addr;               /* DDMA channel Perpherial base address, could be source or destination */
+    u32 trans_len;              /* DDMA channel transfer length */
 #define FDDMA_MIN_TRANSFER_LEN      4  /* min bytes in transfer */
     u32 timeout;                /* timeout = 0 means no use DMA timeout */
+    /* BDL模式，目前只针对I2S */
+    uintptr  first_desc_addr;   /* BDL描述符列表首地址-物理地址 */
+    u32      valid_desc_num;    /* 需要使用的BDL描述符个数，从BDL描述符列表第一个描述符开始计数 */
 } FDdmaChanConfig;  /* DDMA channel instance */
 ```
 
-#### FDdmaChan
+#### FDdmaChanIrq
 
-- DDMA 通道实例
+- DDMA通道回调信息
 
 ```c
-typedef struct FDdmaChan_
+typedef struct _FDdmaChanIrq
 {
-    FDdmaChanConfig config; /* DDMA channel configuration */
-    boolean is_used;        /* TRUE means channel is in use */
-    FDdma *dma;             /* DMA instance of this channel */
-    FDdmaChanEvtHandler evt_handler[FDDMA_NUM_OF_CHAN_EVT]; /* interrupt evt */
-    void *evt_handler_args[FDDMA_NUM_OF_CHAN_EVT]; /* interrupt evt args */
-} FDdmaChan; /* DDMA channel instance */
+	FDdmaChanIndex      channel_id;                               /* 信息所属DDMA通道的ID */
+    FDdma               *ddma_instance_p;                         /* 信息所属DDMA通道所属的DDMA控制器实例 */
+    void                *evt_handler_args[FDDMA_NUM_OF_CHAN_EVT]; /* DDMA通道事件回调函数输入参数 */
+    FDdmaChanEvtHandler evt_handlers[FDDMA_NUM_OF_CHAN_EVT];      /* DDMA通道事件回调函数 */
+} FDdmaChanIrq; /* DDMA通道中断回调信息 */
 ```
 
 #### FDdma
@@ -89,30 +94,26 @@ typedef struct FDdmaChan_
 - DDMA 控制器实例
 
 ```c
-typedef struct FDdma_
+typedef struct _FDdma
 {
-    FDdmaConfig config;  /* DDMA instance configuration */
-    FDdmaChan   *chan[FDDMA_NUM_OF_CHAN];  /* DDMA channel instance, NULL means channel not yet allocate */
-    u32 is_ready;        /* TRUE means DDMA init ok */
-    u32 bind_status;     /* channel bind status, BIT(n) = 1 means channel n is allocated */
+    FDdmaConfig config;  /* DDMA控制器配置 */
+    u32 is_ready;        /* DDMA控制器初始化是否完成 */
+    u32 bind_status;     /* DDMA通道绑定标志位，第几位表示第几通道已经被外设绑定并进行过相关配置 */
+    FDdmaChanIrq chan_irq_info[FDDMA_NUM_OF_CHAN]; /* DDMA通道事件回调信息集合 */
 } FDdma; /* DDMA instance */
 ```
 
 ### 5.2  错误码定义
 
-
 - FDDMA_SUCCESS                   : 成功  
 - FDDMA_ERR_NOT_INIT              ：驱动未初始化
-- FDDMA_ERR_CHAN_BINDED           ：通道已经绑定无法分配
-- FDDMA_ERR_CHAN_RUNNING          : 通道正在工作无法分配
-- FDDMA_ERR_INVALID_TRANS_SIZE    : DMA传输字节数不合法
+- FFDDMA_ERR_IS_USED              ：通道已被占用
+- FDDMA_ERR_INVALID_INPUT         : 非法输入
 - FDDMA_ERR_WAIT_TIMEOUT          : DMA等待超时
-- FDDMA_ERR_INVALID_DDR_ADDR      : DMA传输地址不合法
 
 ### 5.3. 用户API接口
 
 #### FDdmaLookupConfig
-
 
 ```c
 const FDdmaConfig *FDdmaLookupConfig(u32 instance_id);
@@ -130,11 +131,10 @@ Return:
 
 - {const FDdmaConfig *} DDMA控制器默认配置
 
-#### FDdmaCfgInitialization
-
+#### FDdmaCfgInitialize
 
 ```c
-FError FDdmaCfgInitialization(FDdma *const instance, const FDdmaConfig *input_config);
+FError FDdmaCfgInitialize(FDdma *const instance, const FDdmaConfig *controller_config);
 ```
 
 Note:
@@ -144,17 +144,16 @@ Note:
 Input:
 
 - {FDdma} *instance, DDMA控制器实例
-- {FDdmaConfig} *input_config, DDMA控制器配置
+- {FDdmaConfig} *controller_config, DDMA控制器配置
 
 Return:
 
 - {FError} FDDMA_SUCCESS表示初始化成功，其它返回值表示初始化失败
 
-#### FDdmaDeInitialization
-
+#### FDdmaDeInitialize
 
 ```c
-void FDdmaDeInitialization(FDdma *const instance);
+void FDdmaDeInitialize(FDdma *const instance_p);
 ```
 
 Note:
@@ -163,16 +162,16 @@ Note:
 
 Input:
 
-- {FDdma} *instance, DDMA控制器实例
+- {FDdma} *instance_p, DDMA控制器实例
 
 Return:
 
 - 无
 
-#### FDdmaAllocateChan
+#### FDdmaChanConfigure
 
 ```c
-FError FDdmaAllocateChan(FDdma *const instance, FDdmaChan *const dma_chan, const FDdmaChanConfig *dma_chan_config);
+FError FDdmaChanConfigure(FDdma *const instance_p, FDdmaChanIndex channel_id , const FDdmaChanConfig *channel_config);
 ```
 
 Note:
@@ -181,18 +180,18 @@ Note:
 
 Input:
 
-- {FDdma} *instance, DDMA控制器实例
-- {FDdmaChan} *dma_chan, DDMA通道实例
-- {FDdmaChanConfig} *dma_chan_config, DDMA通道配置
+- {FDdma} *instance_p, DDMA控制器实例
+- {FDdmaChanIndex} channel_id, 通道号
+- {FDdmaChanConfig} *channel_config, DDMA通道配置
 
 Return:
 
-- {FError} FDDMA_SUCCESS表示分配成功，其它返回值表示分配失败
+- {FError} FDDMA_SUCCESS表示配置成功，其它返回值表示配置失败
 
-#### FDdmaDellocateChan
+#### FDdmaChanDeconfigure
 
 ```c
-FError FDdmaDellocateChan(FDdmaChan *const dma_chan);
+FError FDdmaChanDeconfigure(FDdma *const instance_p, FDdmaChanIndex channel_id);
 ```
 
 Note:
@@ -201,34 +200,68 @@ Note:
 
 Input:
 
-- {FDdmaChan} *dma_chan, DDMA控制器实例
+- {FDdma} *instance_p, DDMA控制器实例
+- {FDdmaChanIndex} channel_id, 通道号
 
 Return:
 
 - {FError} FDDMA_SUCCESS表示释放成功，其它返回值表示释放失败
 
-#### FDdmaStart
+#### FDdmaChanActive
 
 ```c
-FError FDdmaStart(FDdma *const instance);
+void FDdmaChanActive(FDdma *const instance_p, FDdmaChanIndex channel_id);
 ```
 
 Note:
 
-- 启动DDMA控制器，开始传输
+- 使能指定的DDMA通道
 
 Input:
 
-- {FDdma} *instance, DDMA控制器实例
+- {FDdma} *instance_p, DDMA控制器实例
+- {FDdmaChanIndex} channel_id, 通道号
 
 Return:
 
-- {FError} FDDMA_SUCCESS表示启动成功，其它返回值表示启动失败
+#### FDdmaChanDeactive
+
+```c
+void FDdmaChanDeactive(FDdma *const instance_p, FDdmaChanIndex channel_id);
+```
+
+Note:
+
+- 去使能指定的DDMA通道
+
+Input:
+
+- {FDdma} *instance_p, DDMA控制器实例
+- {FDdmaChanIndex} channel_id, 通道号
+
+Return:
+
+#### FDdmaStart
+
+```c
+void FDdmaStart(FDdma *const instance_p);
+```
+
+Note:
+
+- 启动DDMA控制器并开始传输，请确保FDdmaChanConfigure()与FDdmaChanActive()步骤已完成
+
+Input:
+
+- {FDdma} *instance_p, DDMA控制器实例
+
+Return:
+
 
 #### FDdmaStop
 
 ```c
-FError FDdmaStop(FDdma *const instance);
+void FDdmaStop(FDdma *const instance_p);
 ```
 
 Note:
@@ -237,11 +270,9 @@ Note:
 
 Input:
 
-- {FDdma} *instance, DDMA控制器实例
+- {FDdma} *instance_p, DDMA控制器实例
 
 Return:
-
-- {FError} FDDMA_SUCCESS表示停止成功，其它返回值表示停止失败
 
 #### FDdmaIrqHandler
 
@@ -265,10 +296,11 @@ Return:
 #### FDdmaRegisterChanEvtHandler
 
 ```c
-void FDdmaRegisterChanEvtHandler(FDdmaChan *const dma_chan,
-                                 FDdmaChanEvt evt, 
-                                 FDdmaChanEvtHandler handler, 
-                                 void *handler_arg);
+void FDdmaRegisterChanEvtHandler(FDdma *const instance_p,
+								 FDdmaChanIndex channel_id,
+								 FDdmaChanEvt evt,
+								 FDdmaChanEvtHandler handler,
+								 void *handler_arg);
 ```
 
 Note:
@@ -277,7 +309,8 @@ Note:
 
 Input:
 
-- {FDdmaChan} *dma_chan, DDMA通道
+- {FDdma} *instance_p, DDMA控制器实例
+- {FDdmaChanIndex} channel_id, 通道号
 - {FDdmaChanEvt} evt, 中断事件
 - {FDdmaChanEvtHandler} handler, 中断响应事件函数
 - {void} *handler_arg, 中断响应事件函数输入参数
@@ -285,3 +318,42 @@ Input:
 Return:
 
 - 无
+
+#### FDdmaBDLSetDesc
+
+```c
+FError FDdmaBDLSetDesc(FDdmaBdlDesc *const first_desc_addr_p, FDdmaBdlDescConfig const *bdl_desc_config_p);
+```
+
+Note:
+
+- 停止DDMA控制器
+
+Input:
+
+- {DdmaBdlDesc} *first_desc_addr_p, BDL描述符列表首地址
+- {FGdmaBdlDescConfig} *first_desc_addr_p, BDL描述符配置
+
+Return:
+
+- {FError} FDDMA_SUCCESS表示配置成功，其它返回值表示配置失败
+
+#### FDdmaChanBdlConfigure
+
+```c
+FError FDdmaChanBdlConfigure(FDdma *const instance, FDdmaChanIndex channel_id, const FDdmaChanConfig *channel_config_p);
+```
+
+Note:
+
+- 检查并设置用于DDMA BDL模式的通道
+
+Input:
+
+- {FDdma} *instance_p, DDMA控制器实例
+- {FDdmaChanIndex} channel_id, 通道号
+- {FDdmaChanConfig} *channel_config, DDMA通道配置
+
+Return:
+
+- {FError} FDDMA_SUCCESS表示配置成功，其它返回值表示配置失败

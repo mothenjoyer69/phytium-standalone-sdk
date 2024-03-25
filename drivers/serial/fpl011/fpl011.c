@@ -98,6 +98,55 @@ FError FPl011CfgInitialize(FPl011 *uart_p, FPl011Config *config)
     return FT_SUCCESS;
 }
 
+FError FPl011CfgGeneralInitialize(FPl011 *uart_p, FPl011Config *config)
+{
+    u32 reg_value = 0;
+    FError ret ;
+    FASSERT(uart_p != NULL);
+    FASSERT(config != NULL);
+
+    uart_p->config.instance_id = config->instance_id;
+    uart_p->config.base_address = config->base_address;
+    uart_p->config.ref_clock_hz = config->ref_clock_hz;
+    uart_p->config.irq_num = config->irq_num;
+    uart_p->config.baudrate = config->baudrate;
+
+    uart_p->handler = FPl011StubHandler;
+
+    uart_p->send_buffer.byte_p = NULL;
+    uart_p->send_buffer.requested_bytes = 0;
+    uart_p->send_buffer.remaining_bytes = 0;
+
+    uart_p->receive_buffer.byte_p = NULL;
+    uart_p->receive_buffer.requested_bytes = 0;
+    uart_p->receive_buffer.remaining_bytes = 0;
+    uart_p->rxbs_error = 0;
+
+    uart_p->is_ready = FT_COMPONENT_IS_READY;
+    ret = FPl011SetBaudRate(uart_p, uart_p->config.baudrate);
+    if (ret != FT_SUCCESS)
+    {
+        uart_p->is_ready = 0U;
+    }
+    else
+    {
+        /*
+        * Set up the default data format: 8 bit data, 1 stop bit, no
+        * parity
+        */
+        reg_value = ((FPL011_FORMAT_WORDLENGTH_8BIT << 5) & FPL011LCR_H_WLEN); //<! 8bit word length
+        reg_value |= (0 << 3) & FPL011LCR_H_STP2;                             //<! 1 stopbit
+        reg_value |= (0 << 1) & FPL011LCR_H_PEN;                              //<! no parity
+        reg_value |= (1 << 4) & FPL011LCR_H_FEN;                              //<! fifo en
+        FUART_WRITEREG32(uart_p->config.base_address, FPL011LCR_H_OFFSET, reg_value);
+
+        /* Set the RX FIFO trigger at 8 data bytes.Tx FIFO trigger is 8 data bytes*/
+        reg_value = (1 << 3) | (1 << 0);
+        FUART_WRITEREG32(uart_p->config.base_address, FPL011IFLS_OFFSET, reg_value);
+    }
+
+    return FT_SUCCESS;
+}
 
 /**
  * @name: FPl011Send

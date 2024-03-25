@@ -20,6 +20,7 @@
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  * 1.0   zhangyan   2023/2/24   first release
+ * 1.1   huangjin   2023/11/01  improve functions
  */
 
 /***************************** Include Files *********************************/
@@ -64,7 +65,10 @@ int FCanIdFilterExample()
     int filter_flag = 0;
     int send_times = 0;
     int i = 0;
-
+    printf("Use can2.0 protocol!\n");
+    
+    /*init iomux*/
+    FIOMuxInit();
     for (can_id = FCAN0_ID; can_id < FCAN_NUM ; can_id++)
     {
         FIOPadSetCanMux(can_id);
@@ -73,9 +77,8 @@ int FCanIdFilterExample()
         if (ret != FCAN_SUCCESS)
         {
             FCAN_TEST_DEBUG("Can%d Initialize error.", can_id);
-            return FCAN_FAILURE;
+            goto exit;
         }
-
         /*disable canfd, configured as can mode*/
         FCanFdEnable(&can[can_id], FALSE);
         /*set to normal mode*/
@@ -101,93 +104,143 @@ int FCanIdFilterExample()
         if (ret != FCAN_SUCCESS)
         {
             FCAN_TEST_ERROR("Can%d set arb segment baudrate error.", can_id);
-            return FCAN_FAILURE;
+            goto exit;
         }
 
         ret = FCanBaudrateSet(&can[can_id], &data_segment_config);
         if (ret != FCAN_SUCCESS)
         {
             FCAN_TEST_ERROR("Can%d set data segment baudrate error.", can_id);
-            return FCAN_FAILURE;
+            goto exit;
         }
-
-        /* set filter,and configured can to receive only ID 0x02 frame*/
-        FCanIdMaskConfig id_mask;
-        memset(&id_mask, 0, sizeof(id_mask));
-        for (int i = 0; i < FCAN_ACC_ID_REG_NUM; i++)
-        {
-            id_mask.filter_index = i;
-            id_mask.id = 0x02;
-            id_mask.mask = 0;
-            ret |= FCanIdMaskFilterSet(&can[can_id], &id_mask);
-        }
-        if (ret != FCAN_SUCCESS)
-        {
-            FCAN_TEST_ERROR("Can%d set mask filter error", can_id);
-            return FCAN_FAILURE;
-        }
-
-        /*Identifier mask enable*/
-        FCanIdMaskFilterEnable(&can[can_id]);
-        /*can enable*/
-        FCanEnable(&can[can_id], TRUE);
     }
 
-    for (send_times = 0; send_times < CAN_ID_FILTER_TEST_TIMES; send_times++)
+    /* 首先测试标准帧，再测试扩展帧 */
+    u8 ide_flag = 0;
+    for(ide_flag = 0 ; ide_flag < 2; ide_flag++)
     {
-        memset(&send_frame, 0, sizeof(FCanFrame));
-        /*set the canid = 0x02 first time ,and set the canid = 0x01 second time */
-        send_frame.canid = (send_times == 0)? 0x02:0x01;
-        send_frame.canid &= CAN_SFF_MASK;
-        send_frame.candlc = CAN_TEST_SEND_LENGTH;
-        for (i = 0; i < send_frame.candlc; i++)
+        for (can_id = FCAN0_ID; can_id < FCAN_NUM; can_id++)
         {
-            send_frame.data[i] = i + 0x01 ;
-        }
-        /* can 0 send, can 1 receive */
-        instance_p = &can[FCAN0_ID];
-        ret = FCanSend(instance_p, &send_frame);
-        if (ret != FT_SUCCESS)
-        {
-            printf("Can%d send %d times error.", FCAN0_ID, send_times);
-            return FCAN_FAILURE;
-        }
-        fsleep_millisec(CAN_LOOPBACK_TEST_PERIAD_MS);
-        memset(&recv_frame, 0, sizeof(FCanFrame));
-        instance_p = &can[FCAN1_ID];
-        ret = FCanRecv(instance_p, &recv_frame);
-        if (ret == FT_SUCCESS)
-        {
-            for (i = 0; i < CAN_TEST_SEND_LENGTH; i++)
+            /* set filter,and configured can to receive only ID 0x02 frame*/
+            FCanIdMaskConfig id_mask;
+            FCanEnable(&can[can_id], FALSE);
+            memset(&id_mask, 0, sizeof(id_mask));
+            for (int i = 0; i < FCAN_ACC_ID_REG_NUM; i++)
             {
-                if (recv_frame.data[i] != send_frame.data[i])
+                id_mask.filter_index = i;
+                /* 只接收发送id=0x02的帧 */
+                id_mask.id = 0x02;
+                id_mask.mask = 0;
+                if ( ide_flag == 1 )
                 {
-                    filter_flag = 1;
+                    id_mask.type = EXTEND_FRAME;
                 }
-            }  
-        }
-        else
-        {
-            FCAN_TEST_ERROR("Recv frame failed.\n");
-            return FCAN_FAILURE;
-        }
-        
-        if (filter_flag == 1)
-        {
-            if (send_frame.canid == 1)
+                ret |= FCanIdMaskFilterSet(&can[can_id], &id_mask);
+            }
+            if (ret != FCAN_SUCCESS)
             {
-                printf("The frame id %x was filtered successfully.\n", send_frame.canid);
+                FCAN_TEST_ERROR("Can%d set mask filter error", can_id);
+                goto exit;
+            }
+            /* Identifier mask enable */
+            FCanIdMaskFilterEnable(&can[can_id]);
+            /*can enable*/
+            FCanEnable(&can[can_id], TRUE);
+        }
+
+        for (send_times = 0; send_times < CAN_ID_FILTER_TEST_TIMES; send_times++)
+        {
+            memset(&send_frame, 0, sizeof(FCanFrame));
+            /*set the canid = 0x02 first time ,and set the canid = 0x01 second time */
+            send_frame.canid = (send_times == 0)? 0x02:0x01;
+            send_frame.candlc = CAN_TEST_SEND_STID_LENGTH;
+
+            if (ide_flag == 0)
+            {
+                send_frame.canid &= CAN_SFF_MASK;
             }
             else
             {
-                FCAN_TEST_ERROR("Test failed, the frame id %x should not be filtered!\n",send_frame.canid);
-                ret = FCAN_FAILURE;
-                break;
+                send_frame.canid |= CAN_EFF_FLAG;
             }
-        }
-        else
-        {
-            printf("The frame id %x was receved successfully.\n",  send_frame.canid);
+
+            for (i = 0; i < send_frame.candlc; i++)
+            {
+                send_frame.data[i] = i + 0x01 ;
+            }
+            /* can 0 send, can 1 receive */
+            instance_p = &can[FCAN0_ID];
+            ret = FCanSend(instance_p, &send_frame);
+            if (ret != FT_SUCCESS)
+            {
+                printf("Can%d send %d times error.", FCAN0_ID, send_times);
+                goto exit;
+            }
+            fsleep_millisec(CAN_LOOPBACK_TEST_PERIAD_MS);
+            memset(&recv_frame, 0, sizeof(FCanFrame));
+            instance_p = &can[FCAN1_ID];
+            ret = FCanRecv(instance_p, &recv_frame);
+            if (ret == FT_SUCCESS)
+            {
+                for (i = 0; i < send_frame.candlc; i++)
+                {
+                    if (recv_frame.data[i] != send_frame.data[i])
+                    {
+                        filter_flag = 1;
+                    }
+                    else
+                    {
+                        filter_flag = 0;
+                    }
+                }  
+            }
+            else
+            {
+                FCAN_TEST_ERROR("Recv frame failed.\n");
+                ret = FCAN_FAILURE;
+                goto exit;
+            }
+            
+            if (filter_flag == 1)
+            {
+                if (ide_flag == 0)
+                {
+                    if (send_frame.canid == 0x01)
+                    {
+                        printf("The standard frame id 0x%02x was filtered successfully.\n", send_frame.canid);
+                    }
+                    else
+                    {
+                        FCAN_TEST_ERROR("Test failed, the standard frame id 0x%02x should not be filtered!\n",send_frame.canid);
+                        ret = FCAN_FAILURE;
+                        break;
+                    }
+                }
+                else
+                {
+                    if (send_frame.canid == 0x80000001)
+                    {
+                        printf("The extern frame id 0x%02x was filtered successfully.\n", send_frame.canid);
+                    }
+                    else
+                    {
+                        FCAN_TEST_ERROR("Test failed, the extern frame id 0x%02x should not be filtered!\n",send_frame.canid);
+                        ret = FCAN_FAILURE;
+                        break;
+                    }
+                }
+            }
+            else
+            {
+                if (ide_flag == 0)
+                {
+                    printf("The standard frame id 0x%02x was receved successfully.\n",  send_frame.canid);
+                }
+                else
+                {
+                    printf("The extern frame id 0x%02x was receved successfully.\n",  send_frame.canid);
+                }
+            }
         }
     }
 
@@ -197,17 +250,16 @@ int FCanIdFilterExample()
         FCanDeInitialize(&can[can_id]);
     }
 
-    FIOPadDeInit();/*iopad deinit */
-
+    FIOMuxDeInit();/*init iomux */
+exit:
     /* print message on example run result */
     if (ret == FT_SUCCESS)
     {
-        printf("%s@%d: can id filter example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: can id filter example [success]. \r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: can id filter example example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
-        return FCAN_FAILURE;
+        printf("%s@%d: can id filter example [failure], ret = %d \r\n", __func__, __LINE__, ret);
     }
 
     return ret;

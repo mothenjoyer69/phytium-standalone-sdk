@@ -25,10 +25,10 @@
 #define FMHU_HW_H
 
 #include "fio.h"
-#include "fkernel.h"
 #include "ftypes.h"
 #include "ferror_code.h"
 #include "fassert.h"
+#include "fdrivers_port.h"
 
 #ifdef __cplusplus
 extern "C"

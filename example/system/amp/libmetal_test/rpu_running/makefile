@@ -1,5 +1,5 @@
 PROJECT_DIR = $(CURDIR)
-SDK_DIR = $(CURDIR)/../../../../..
+SDK_DIR ?= $(CURDIR)/../../../../..
 
 
 USER_CSRC := main.c
@@ -20,16 +20,19 @@ USR_BOOT_DIR		?= /mnt/d/tftboot
 
 
 load_d2000_aarch32:
-	$(MAKE) load_kconfig LOAD_CONFIG_NAME=d2000_aarch32_TEST_rpu
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=d2000_aarch32_test_rpu
 
 load_d2000_aarch64:
-	$(MAKE) load_kconfig LOAD_CONFIG_NAME=d2000_aarch64_TEST_rpu
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=d2000_aarch64_test_rpu
+
+load_pd2308_aarch64:
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=pd2308_aarch64_demo_rpu
 
 load_ft2004_aarch32:
-	$(MAKE) load_kconfig LOAD_CONFIG_NAME=ft2004_aarch32_DSK_rpu
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=ft2004_aarch32_dsk_rpu
 
 load_ft2004_aarch64:
-	$(MAKE) load_kconfig LOAD_CONFIG_NAME=ft2004_aarch64_DSK_rpu
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=ft2004_aarch64_dsk_rpu
 
 load_e2000d_aarch32:
 	$(MAKE) load_kconfig LOAD_CONFIG_NAME=e2000d_aarch32_demo_rpu

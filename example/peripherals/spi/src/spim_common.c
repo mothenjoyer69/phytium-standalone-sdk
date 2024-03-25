@@ -38,9 +38,6 @@
 
 #include "fspim_hw.h" /* include low-level header file for internal probe */
 
-#if defined(FSPIM_VERSION_1)
-#include "fgpio.h"
-#endif
 /************************** Variable Definitions *****************************/
 static u8 tx_data[FSPIM_TX_RX_LENGTH] = {0}; /* SPI tx buffer */
 static u8 rx_data[FSPIM_TX_RX_LENGTH] = {0}; /* SPI rx buffer */
@@ -49,7 +46,8 @@ static FSpim spim;
 static boolean rx_done = FALSE;
 static boolean is_ready = FALSE;
 
-#if defined(FSPIM_VERSION_1)
+#if defined(CONFIG_D2000_TEST_BOARD) || defined(CONFIG_FT2004_DSK_BOARD)
+#include "fgpio.h"
 /* D2000/FT2000-4 使用GPIO引脚控制片选信号 */
 static FGpioPinId cs_pin_id =
 {
@@ -64,8 +62,6 @@ static FGpioPin cs_pin;
 static void FSpimSetupCs(void)
 {
     FGpioConfig input_cfg = *FGpioLookupConfig(cs_pin_id.ctrl);
-
-    FIOPadSetSpimMux(FSPIM_TEST_ID);
     (void)FGpioCfgInitialize(&gpio, &input_cfg);
     (void)FGpioPinInitialize(&gpio, &cs_pin, cs_pin_id);
     FGpioSetDirection(&cs_pin, FGPIO_DIR_OUTPUT);
@@ -84,8 +80,7 @@ void FSpimCsOnOff(boolean on)
         FGpioSetOutputValue(&cs_pin, FGPIO_PIN_HIGH);
     }
 }
-
-#elif defined(FSPIM_VERSION_2) || defined(TARDIGRADE)
+#else
 /* E2000 使用FSpimSetChipSelection控制片选信号 */
 static void FSpimSetupCs(void)
 {
@@ -167,6 +162,7 @@ static FError FSpimSetupInterrupt(FSpim *instance_p)
   
     InterruptSetTargetCpus(config_p->irq_num, cpu_id);
 
+    rx_done = FALSE;
     FSpimRegisterIntrruptHandler(instance_p, FSPIM_INTR_EVT_RX_DONE, FSpimSendRxDoneEvent, &rx_done);
     FSpimRegisterIntrruptHandler(instance_p, FSPIM_INTR_EVT_TX_OVERFLOW, FSpimTxFifoOverflowCallback, NULL);
     FSpimRegisterIntrruptHandler(instance_p, FSPIM_INTR_EVT_RX_UNDERFLOW, FSpimRxFifoUnderflowCallback, NULL);
@@ -194,10 +190,8 @@ int FSpimOpsDeInit(void)
     /*spim deinit*/
     FSpimDeInitialize(spim_p);
     /*deinit iopad*/
-#if defined(CONFIG_TARGET_E2000)
-    FIOPadDeInit();
-#endif
-#if defined(FSPIM_VERSION_1)
+    FIOMuxDeInit();
+#if defined(CONFIG_D2000_TEST_BOARD) || defined(CONFIG_FT2004_DSK_BOARD)
 if (FT_COMPONENT_IS_READY == cs_pin.is_ready)
 {
     FGpioPinDeInitialize(&cs_pin);
@@ -209,9 +203,9 @@ if (FT_COMPONENT_IS_READY == cs_pin.is_ready)
 
 int FSpimOpsInit(u32 spi_id, boolean test_mode, boolean en_dma, boolean bit_16)
 {
+    FError ret = FSPIM_SUCCESS;
     /*deinit the spi first*/
     FSpimOpsDeInit();
-
     if (TRUE == is_ready)
     {
         return FSPIM_OPS_ALREADY_INIT;
@@ -221,12 +215,13 @@ int FSpimOpsInit(u32 spi_id, boolean test_mode, boolean en_dma, boolean bit_16)
     {
         return FSPIM_OPS_INVALID_PARA;
     }
+    
+    /*init iomux*/
+    FIOMuxInit();
+    FIOPadSetSpimMux(FSPIM_TEST_ID);
 
-    FError ret = FSPIM_SUCCESS;
+    FSpimSetupCs();
     FSpim *spim_p = &spim;
-#if defined(CONFIG_TARGET_E2000)
-    FIOPadSetSpimMux(FSPI2_ID);
-#endif
     spim_config = *FSpimLookupConfig(spi_id);
     spim_config.slave_dev_id = FSPIM_SLAVE_DEV_0;
     spim_config.cpha = FSPIM_CPHA_2_EDGE;
@@ -240,8 +235,6 @@ int FSpimOpsInit(u32 spi_id, boolean test_mode, boolean en_dma, boolean bit_16)
     {
         return FSPIM_OPS_INIT_FAILED;
     }
-
-    FSpimSetupCs();
 
     FSPIM_INFO("Initialization of spi-%d was successful !!!", spi_id);
     is_ready = TRUE;
@@ -283,7 +276,6 @@ int FSpimLoopBack(u32 bytes, FSpimOpsLoopBackType type)
         {
             return FSPIM_OPS_INIT_FAILED;
         }
-
     }
 
     for (loop = 0; loop < bytes; loop++)

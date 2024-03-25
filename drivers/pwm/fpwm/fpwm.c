@@ -23,14 +23,12 @@
  */
 
 #include <string.h>
-#include "fkernel.h"
 #include "ftypes.h"
 #include "ferror_code.h"
-#include "fdebug.h"
+#include "fdrivers_port.h"
 #include "fpwm.h"
 #include "fpwm_hw.h"
 #include "fparameters.h"
-#include "fsleep.h"
 
 #define FPWM_DEBUG_TAG "PWM"
 #define FPWM_ERROR(format, ...)     FT_DEBUG_PRINT_E(FPWM_DEBUG_TAG, format, ##__VA_ARGS__)
@@ -658,7 +656,7 @@ FError FPwmVariableSet(FPwmCtrl *pctrl, u32 channel, FPwmVariableConfig *pwm_cfg
 
 #if defined(FLSD_CONFIG_BASE)
     /* enable lsd pwm syn */
-    FPwmLsdEnable(FLSD_CONFIG_BASE, pctrl->config.instance_id);
+    FPwmLsdEnable(pctrl->config.lsd_config_addr, pctrl->config.instance_id);
 #endif
     /* bit[0]:set pwm_tim_ctrl SW_RST */
     ret = FPwmReset(pctrl, channel);
@@ -797,14 +795,14 @@ FError FPwmCfgInitialize(FPwmCtrl *pctrl, const FPwmConfig *input_config_p)
     FPwmDeInitialize(pctrl);
 
     pctrl->config = *input_config_p;
-#if defined(CONFIG_TARGET_E2000) 
+    
     ret = FPwmDbReset(pctrl);
     if (ret != FPWM_SUCCESS)
     {
         FPWM_ERROR("%s ,The FPwmDbReset call failed");
         return FPWM_ERR_CMD_FAILED;
     }
-#endif
+
     pctrl->is_ready = FT_COMPONENT_IS_READY;
 
     return ret;

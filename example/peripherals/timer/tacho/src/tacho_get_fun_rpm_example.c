@@ -55,7 +55,7 @@ int FTachoGetFunRpmExample()
     ret = FTachoFunctionInit(TIMER_TACHO_ID, 1);
     if (FTIMER_TACHO_SUCCESS != ret)
     {
-        return ret;
+        goto exit;
     }
 
     fsleep_millisec(10);
@@ -64,20 +64,20 @@ int FTachoGetFunRpmExample()
     ret = FTachoGetRPM();
     if (FTIMER_TACHO_SUCCESS != ret)
     {
-        return ret;
+        goto exit;
     }
 
     /*interrupt deinit and tacho control deinit*/
     FTachoDeinitTest();
-
+exit:
     if (FT_SUCCESS == ret)
     {
-        printf("%s@%d: tacho get fun rpm example test successfully !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: tacho get fun rpm example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: tacho get fun rpm example test failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: tacho get fun rpm example [failure], ret = %d \r\n", __func__, __LINE__, ret);
     }
 
-    return 0;
+    return ret;
 }

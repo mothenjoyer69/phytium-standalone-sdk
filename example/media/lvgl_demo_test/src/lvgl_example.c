@@ -1,22 +1,22 @@
 /*
- * @Copyright : (C) 2022 Phytium Information Technology, Inc. 
+ * @Copyright : (C) 2022 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * @FilePath: lvgl_example.c
  * @Date: 2023-07-13 19:40:14
  * @LastEditTime: 2023-07-13 19:40:15
- * @Description:  This file is for 
- * 
- * @Modify History: 
+ * @Description:  This file is for
+ *
+ * @Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  *  1.0  liusm      2023/07/12    example test init
@@ -53,7 +53,7 @@
     #include "lv_demo_widgets.h"
 #endif
 
-#define LV_USE_DEMO_INACTIVE_TIME    1000000
+#define LV_USE_DEMO_INACTIVE_TIME    100000
 /************************** Function Prototypes ******************************/
 
 #if LV_USE_DEMO_BENCHMARK
@@ -74,6 +74,7 @@ void benchmark(void)
     lv_demo_benchmark_set_max_speed(true);
     lv_demo_benchmark();
     disp_enable_update();
+    printf("lvgl benchmark is running \r\n");
     while (1)
     {
         if (lv_disp_get_inactive_time(NULL) < LV_USE_DEMO_INACTIVE_TIME)
@@ -83,7 +84,7 @@ void benchmark(void)
         }
         else
         {
-            printf("task is over \r\n");
+            printf("lvgl benchmark  is over \r\n");
             break;
         }
     }
@@ -97,6 +98,7 @@ void stress(void)
     lv_demo_stress();
     /* loop once to allow objects to be created */
     disp_enable_update();
+    printf("lvgl stress is running \r\n");
     while (1)
     {
         if (lv_disp_get_inactive_time(NULL) < LV_USE_DEMO_INACTIVE_TIME)
@@ -106,7 +108,7 @@ void stress(void)
         }
         else
         {
-            printf("task is over \r\n");
+            printf("lvgl stress is over \r\n");
             break;
         }
     }
@@ -122,7 +124,7 @@ void stress(void)
 void widgets(void)
 {
     lv_demo_widgets();
-
+    printf("lvgl widgets is running \r\n");
     while (1)
     {
         if (lv_disp_get_inactive_time(NULL) < LV_USE_DEMO_INACTIVE_TIME)
@@ -132,7 +134,7 @@ void widgets(void)
         }
         else
         {
-            printf("task is over \r\n");
+            printf("lvgl widgets is over \r\n");
             break;
         }
 
@@ -144,22 +146,8 @@ void widgets(void)
 FError FMediaLvglExample(void)
 {
     FError ret = FMEDIA_DCDP_SUCCESS;
-    u32 id, channel, width,height, multi_mode, color_depth, refresh_rate;
-    
-    ret = FMediaCtrlProbe();
-    if (ret != FMEDIA_DCDP_SUCCESS)
-    {
-        printf("FMediaCtrlProbe probe error!\n");
-        goto err;
-    }
 
-    channel = 0;
-    width = 640;
-    height = 480;
-    multi_mode = 0;
-    color_depth = 32;
-    refresh_rate = 60;
-    ret = FMediaDispInit(channel, width, height, multi_mode, color_depth, refresh_rate);
+    ret = FMediaDispInit();
     if (ret != FMEDIA_DCDP_SUCCESS)
     {
         printf("FMediaDispInit running error!\n");
@@ -178,11 +166,7 @@ FError FMediaLvglExample(void)
 #if LV_USE_DEMO_WIDGETS
     widgets();
 #endif
-    if (ret != FMEDIA_DCDP_SUCCESS)
-    {
-        printf("FMediaChannelDeinit error!\n");
-        goto err;
-    }
+
 err:
     /* print message on example run result */
     if (0 == ret)
@@ -194,5 +178,5 @@ err:
         printf("%s@%d: Serial poll example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
     }
 
-    return 0;
+    return ret;
 }

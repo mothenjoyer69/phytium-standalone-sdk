@@ -5,12 +5,17 @@ include $(SDK_DIR)/tools/build/baremetal_include.mk
 -include $(EXTERNAL_PATH)/include.mk
 include $(SDK_DIR)/arch/$(subst ",,$(CONFIG_ARCH_NAME)/$(CONFIG_ARCH_EXECUTION_STATE))/arch_compiler.mk
 
+ifndef IDE_EXPORT
 LD_FILE_NAME := $(LD_NAME).ld
 LDS := $(BUILD_OUT_PATH)/$(LD_NAME).ld.o
 LDS_PRESRC := $(BUILD_OUT_PATH)/$(LD_NAME).ld.c
+else
+LD_FILE_NAME := 
+LDS := 
+LDS_PRESRC :=
+endif #IDE_EXPORT
 
 all:$(LDS) 
-
 
 ifneq ($(wildcard ./$(LD_FILE_NAME)),)
 # 文件存在的操作
@@ -21,7 +26,7 @@ else
 endif
 
 $(LDS_PRESRC) :$(LD_FILE_NAME)
-	@echo "ready to copy" $(LD_FILE_NAME)
+	$(Q) echo "  COPY   $(LD_FILE_NAME)"
 	@mkdir -p $(BUILD_OUT_PATH)
 	@cp -rf $(LD_FILE_NAME) $(LDS_PRESRC)
 

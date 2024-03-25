@@ -31,7 +31,6 @@
 #   ARCH_DEBUG	    Debug options for the compile process,
 #					          optimized content for the code execution phase	
 #   ARCH_CPU_MARCH	Tells the compiler to compile with a specific CPU architecture.
-#   ARCH_CPU_FPU	  Fpu options for the compile process
 #
 #
 #	Global value
@@ -121,6 +120,12 @@ ARCH_OPTIMIZATION += -ffreestanding
 
 ARCH_OPTIMIZATION += -DGUEST
 
+ifeq ($(CONFIG_USE_NEWLIB),y)
+  ifneq ($(CONFIG_ENABLE_CXX),y)
+    ARCH_OPTIMIZATION += -nostdlib -nostdinc -fno-inline-atomics
+  endif
+endif
+
 # Debug configuration
 # Add debug flags for frame pointer
 ifeq ($(CONFIG_FRAME_POINTER),y)
@@ -169,20 +174,6 @@ ifeq ($(CONFIG_DOWNGRADE_DIAG_WARNING),y)
   ARCH_CXX_DEBUG += -fpermissive
 endif
 
-# fpu
-# ifeq ($(CONFIG_ARCH_FPU),y)
-# ARCH_CPU_FPU := -mfpu=$(CONFIG_ARM_FPU_SYMBOL)
-# ifeq ($(CONFIG_ARM_FPU_ABI_SOFT),y)
-# ARCH_CPU_FPU += -mfloat-abi=softfp
-# else
-# ARCH_CPU_FPU += -mfloat-abi=hard
-# endif
-# else
-# # default hard
-# ARCH_CPU_FPU := 
-# endif
-ARCH_CPU_FPU := 
-
 # linker
 LDFLAGS += -nostartfiles
 
@@ -203,6 +194,7 @@ AR = $(TOOL_CHAIN_PREFIX)ar rcs
 NM = $(TOOL_CHAIN_PREFIX)nm
 OD = $(TOOL_CHAIN_PREFIX)objdump
 FILTER = $(TOOL_CHAIN_PREFIX)c++filt
+GDB = $(TOOL_CHAIN_PREFIX)gdb
 # 
 
 ARCHCFLAGS += -fno-common
@@ -221,12 +213,16 @@ endif
 
 
 # libc
-
 ifeq ($(CONFIG_USE_COMPILE_CHAIN),y)
   LIBC += -lc
   LIBM += -lm
   LIBGCC += -lgcc
-  LIBCXX += -lstdc++ 
+  LIBCXX += -lstdc++
+endif
+
+ifeq ($(CONFIG_USE_NEWLIB),y)
+  LIBGCC += -lgcc
+  LIBCXX += -lstdc++  
 endif
 
 ifeq ($(CONFIG_SELECT_CXX_98),y)

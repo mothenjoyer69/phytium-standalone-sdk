@@ -25,10 +25,10 @@
 #ifndef FPWM_HW_H
 #define FPWM_HW_H
 
-#include "fkernel.h"
 #include "ftypes.h"
 #include "fio.h"
 #include "fparameters.h"
+#include "fdrivers_port.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -116,10 +116,6 @@ extern "C"
 /* pwm_ccr field */
 #define FPWM_CCR_MASK           GENMASK(15, 0)
 #define FPWM_CCR_GPIO	        BIT(16)
-
-/* pwm lsd cfg, lsd pwm sync control */
-#define FLSD_MIO_PWM_SYN_OFFSET 0x20
-#define FLSD_MIO_PWM_SYN_MASK   GENMASK(7, 0)
 
 /***************** Macros (Inline Functions) Definitions *********************/
 

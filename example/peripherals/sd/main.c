@@ -28,23 +28,24 @@
 #endif
 
 #ifdef CONFIG_USE_LETTER_SHELL
-#include "shell_port.h"
+    #include "shell_port.h"
 #endif
 
-#include "sdmmc_system.h"
+#include "fsl_sdmmc_osa.h"
 
-#if defined(CONFIG_SDMMC_USE_FSDIO)
-#include "emmc_detect_example.h"
-#include "emmc_read_write_example.h"
-#include "sdio_tf_detect_example.h"
-#include "sdio_tf_read_write_example.h"
+#if defined(CONFIG_FSL_SDMMC_USE_FSDIF)
+    #include "sdif_tf_detect_example.h"
+    #include "sdif_tf_read_write_example.h"
+    #include "sdif_tf_bench_example.h"
+    #include "sdif_emmc_detect_example.h"
+    #include "sdif_emmc_read_write_example.h"
+    #include "sdif_emmc_bench_example.h"
 #endif
 
-#if defined(CONFIG_SDMMC_USE_FSDMMC)
-#include "sdmmc_tf_detect_example.h"
-#include "sdmmc_tf_read_write_example.h"
+#if defined(CONFIG_FSL_SDMMC_USE_FSDMMC)
+    #include "sdmmc_tf_detect_example.h"
+    #include "sdmmc_tf_read_write_example.h"
 #endif
-
 /************************** Constant Definitions *****************************/
 
 /**************************** Type Definitions *******************************/
@@ -58,25 +59,27 @@
 /************************** Function *****************************************/
 int main()
 {
-    sdmmc_sys_init(); /* init memory pool */
-
 #ifdef CONFIG_USE_LETTER_SHELL
     /* if shell command is enabled, register example entry as shell command */
     LSUserShellLoop();    
 #else
     /* if shell command is not enabled, run example one by one */
-#if defined(CONFIG_SDMMC_USE_FSDIO)
-    (void)FSdioTfCardDetectExample();
-    (void)FSdioTfCardReadWriteExample();
-    (void)FEmmcDetectExample();
-    (void)FEmmcReadWriteExample();
+
+#if defined(CONFIG_FSL_SDMMC_USE_FSDIF)
+    FSdifSDHCCardDetectExample();
+    FSdifSDHCCardReadWriteExample();
+    FSdifSDHCCardBenchExample();
+    FSdifEmmcDetectExample();
+    FSdifEmmcReadWriteExample();
+    FSdifEmmcBenchExample();
 #endif
 
-#if defined(CONFIG_SDMMC_USE_FSDMMC)
-    (void)FSdmmcTfCardDetectExample();
-    (void)FSdmmcTfCardReadWriteExample();
+#if defined(CONFIG_FSL_SDMMC_USE_FSDMMC)
+    FSdmmcTfCardDetectExample();
+    FSdmmcTfCardReadWriteExample();
 #endif
 
 #endif
+
     return 0;
 }

@@ -13,7 +13,7 @@
  * 
  * FilePath: main.c
  * Created Date: 2023-06-16 13:26:03
- * Last Modified: 2023-08-31 16:05:17
+ * Last Modified: 2024-03-20 19:12:46
  * Description:  This file shows us the main source code of rc
  * 
  * Modify History:
@@ -27,11 +27,12 @@
 #include <stdio.h>
 #include "sdkconfig.h"
 #include "ftypes.h"
-#if defined(CONFIG_USE_LETTER_SHELL)
+
+#ifdef CONFIG_USE_LETTER_SHELL
 #include "shell_port.h"
 #endif
 
-
+#include "pcie_enumerate_example.h"
 
 int main(void)
 {

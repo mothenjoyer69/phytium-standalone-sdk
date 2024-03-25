@@ -25,14 +25,12 @@
 /***************************** Include Files *********************************/
 #include <string.h>
 
-#include "fkernel.h"
 #include "fparameters.h"
 #include "fassert.h"
-#include "fdebug.h"
+#include "fdrivers_port.h"
 
 #include "fddma_hw.h"
 #include "fddma.h"
-
 /************************** Constant Definitions *****************************/
 
 /**************************** Type Definitions *******************************/
@@ -45,7 +43,6 @@
 #define FDDMA_WARN(format, ...)   FT_DEBUG_PRINT_W(FDDMA_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FDDMA_INFO(format, ...)    FT_DEBUG_PRINT_I(FDDMA_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FDDMA_DEBUG(format, ...)   FT_DEBUG_PRINT_D(FDDMA_DEBUG_TAG, format, ##__VA_ARGS__)
-
 /************************** Function Prototypes ******************************/
 
 /****************************************************************************/
@@ -60,7 +57,9 @@ void FDdmaDisable(uintptr base_addr)
     u32 reg_val = FDdmaReadReg(base_addr, FDDMA_CTL_OFFSET);
     reg_val &= ~FDDMA_CTL_ENABLE;
     FDdmaWriteReg(base_addr, FDDMA_CTL_OFFSET, reg_val);
-    FDDMA_DEBUG("ddma @%p disabled : 0x%x", base_addr, FDdmaReadReg(base_addr, FDDMA_CTL_OFFSET));
+
+    FDDMA_DEBUG("DDMA@%p disabled: 0x%x", base_addr, FDdmaReadReg(base_addr, FDDMA_CTL_OFFSET));
+
     return;
 }
 
@@ -75,30 +74,30 @@ void FDdmaEnable(uintptr base_addr)
     u32 reg_val = FDdmaReadReg(base_addr, FDDMA_CTL_OFFSET);
     reg_val |= FDDMA_CTL_ENABLE;
     FDdmaWriteReg(base_addr, FDDMA_CTL_OFFSET, reg_val);
-    FDDMA_DEBUG("ddma @%p enabled : 0x%x", base_addr, FDdmaReadReg(base_addr, FDDMA_CTL_OFFSET));
+    FDDMA_DEBUG("DDMA@%p enabled: 0x%x", base_addr, FDdmaReadReg(base_addr, FDDMA_CTL_OFFSET));
     return;
 }
 
 /**
- * @name: FDdmaSoftwareReset
+ * @name: FDdmaSoftReset
  * @msg: 复位DDMA控制器
  * @return {*}
  * @param {uintptr} base_addr, DDMA控制器基地址
  */
-void FDdmaSoftwareReset(uintptr base_addr)
+void FDdmaSoftReset(uintptr base_addr)
 {
     int delay = 10000;
     u32 reg_val = FDdmaReadReg(base_addr, FDDMA_CTL_OFFSET);
     reg_val |= FDDMA_CTL_SRST;
     FDdmaWriteReg(base_addr, FDDMA_CTL_OFFSET, reg_val);
-    FDDMA_DEBUG("ddma @%p soft reset start : 0x%x", base_addr, FDdmaReadReg(base_addr, FDDMA_CTL_OFFSET));
+    FDDMA_DEBUG("DDMA@%p soft reset start: 0x%x", base_addr, FDdmaReadReg(base_addr, FDDMA_CTL_OFFSET));
 
     while (--delay > 0) /* wait a while to do reset */
         ;
 
     reg_val &= ~FDDMA_CTL_SRST;
     FDdmaWriteReg(base_addr, FDDMA_CTL_OFFSET, reg_val); /* exit from software reset */
-    FDDMA_DEBUG("ddma @%p soft reset end : 0x%x", base_addr, FDdmaReadReg(base_addr, FDDMA_CTL_OFFSET));
+    FDDMA_DEBUG("DDMA@%p soft reset end: 0x%x", base_addr, FDdmaReadReg(base_addr, FDDMA_CTL_OFFSET));
     return;
 }
 
@@ -107,12 +106,22 @@ void FDdmaSoftwareReset(uintptr base_addr)
  * @msg: 关闭DDMA全局中断
  * @return {*}
  * @param {uintptr} base_addr, DDMA控制器基地址
+ * @param {u32} caps, DDMA中断控制特性
  */
-void FDdmaDisableGlobalIrq(uintptr base_addr)
+void FDdmaDisableGlobalIrq(uintptr base_addr, u32 caps)
 {
-    u32 reg_val = FDdmaReadReg(base_addr, FDDMA_MASK_INTR_OFFSET);
-    reg_val |= FDDMA_MASK_EN_GLOBAL_INTR; /* write 1 and disable interrupt */
-    FDdmaWriteReg(base_addr, FDDMA_MASK_INTR_OFFSET, reg_val);
+    if (caps & FDDMA_CAP_W1_ENABLE_IRQ)
+    {
+        u32 reg_val = FDdmaReadReg(base_addr, FDDMA_MASK_INTR_OFFSET);
+        reg_val |= FDDMA_MASK_EN_GLOBAL_INTR; 
+        FDdmaWriteReg(base_addr, FDDMA_MASK_INTR_OFFSET, reg_val);
+    }
+    else
+    {
+        u32 reg_val = FDdmaReadReg(base_addr, FDDMA_MASK_INTR_OFFSET);
+        reg_val &= ~ FDDMA_MASK_EN_GLOBAL_INTR; 
+        FDdmaWriteReg(base_addr, FDDMA_MASK_INTR_OFFSET, reg_val);
+    }
     return;
 }
 
@@ -121,12 +130,23 @@ void FDdmaDisableGlobalIrq(uintptr base_addr)
  * @msg: 打开DDMA全局中断
  * @return {*}
  * @param {uintptr} base_addr, DDMA控制器基地址
+ * @param {u32} caps, DDMA中断控制特性
  */
-void FDdmaEnableGlobalIrq(uintptr base_addr)
+void FDdmaEnableGlobalIrq(uintptr base_addr, u32 caps)
 {
-    u32 reg_val = FDdmaReadReg(base_addr, FDDMA_MASK_INTR_OFFSET);
-    reg_val &= ~FDDMA_MASK_EN_GLOBAL_INTR; /* write 0 and enable interrupt */
-    FDdmaWriteReg(base_addr, FDDMA_MASK_INTR_OFFSET, reg_val);
+    if (caps & FDDMA_CAP_W1_ENABLE_IRQ)
+    {
+        u32 reg_val = FDdmaReadReg(base_addr, FDDMA_MASK_INTR_OFFSET);
+        reg_val &= ~ FDDMA_MASK_EN_GLOBAL_INTR; 
+        FDdmaWriteReg(base_addr, FDDMA_MASK_INTR_OFFSET, reg_val);
+    }
+    else
+    {
+        u32 reg_val = FDdmaReadReg(base_addr, FDDMA_MASK_INTR_OFFSET);
+        reg_val |= FDDMA_MASK_EN_GLOBAL_INTR; 
+        FDdmaWriteReg(base_addr, FDDMA_MASK_INTR_OFFSET, reg_val);
+    }
+
     return;
 }
 
@@ -135,14 +155,26 @@ void FDdmaEnableGlobalIrq(uintptr base_addr)
  * @msg: 关闭DDMA通道中断
  * @return {*}
  * @param {uintptr} base_addr, DDMA控制器基地址
- * @param {u32} chan, DDMA通道号
+ * @param {u32} channel_id, DDMA通道号
+ * @param {u32} caps, DDMA中断控制特性
  */
-void FDdmaDisableChanIrq(uintptr base_addr, u32 chan)
+void FDdmaDisableChanIrq(uintptr base_addr, u32 channel_id, u32 caps)
 {
-    FASSERT_MSG((FDDMA_NUM_OF_CHAN > chan), "Channel %d is not supported", chan);
-    u32 reg_val = FDdmaReadReg(base_addr, FDDMA_MASK_INTR_OFFSET);
-    reg_val |= FDDMA_MASK_EN_CHAN_INTR(chan);
-    FDdmaWriteReg(base_addr, FDDMA_MASK_INTR_OFFSET, reg_val);
+    FASSERT_MSG((FDDMA_NUM_OF_CHAN > channel_id), "Channel %d is not supported.", channel_id);
+
+    if (caps & FDDMA_CAP_W1_ENABLE_IRQ)
+    {
+        u32 reg_val = FDdmaReadReg(base_addr, FDDMA_MASK_INTR_OFFSET);
+        reg_val |= FDDMA_MASK_EN_CHAN_INTR(channel_id);
+        FDdmaWriteReg(base_addr, FDDMA_MASK_INTR_OFFSET, reg_val);
+    }
+    else
+    {
+        u32 reg_val = FDdmaReadReg(base_addr, FDDMA_MASK_INTR_OFFSET);
+        reg_val &= ~FDDMA_MASK_EN_CHAN_INTR(channel_id);
+        FDdmaWriteReg(base_addr, FDDMA_MASK_INTR_OFFSET, reg_val);
+    }
+
     return;
 }
 
@@ -151,36 +183,49 @@ void FDdmaDisableChanIrq(uintptr base_addr, u32 chan)
  * @msg: 打开DDMA通道中断
  * @return {*}
  * @param {uintptr} base_addr, DDMA控制器基地址
- * @param {u32} chan, DDMA通道号
+ * @param {u32} channel_id, DDMA通道号
+ * @param {u32} caps, DDMA中断控制特性
  */
-void FDdmaEnableChanIrq(uintptr base_addr, u32 chan)
+void FDdmaEnableChanIrq(uintptr base_addr, u32 channel_id, u32 caps)
 {
-    FASSERT_MSG((FDDMA_NUM_OF_CHAN > chan), "Channel %d is not supported", chan);
-    u32 reg_val  = FDdmaReadReg(base_addr, FDDMA_MASK_INTR_OFFSET);
-    reg_val &= ~FDDMA_MASK_EN_CHAN_INTR(chan); /* write 0 and enable  */
-    FDdmaWriteReg(base_addr, FDDMA_MASK_INTR_OFFSET, reg_val);
+    FASSERT_MSG((FDDMA_NUM_OF_CHAN > channel_id), "Channel %d is not supported.", channel_id);
+
+    if (caps & FDDMA_CAP_W1_ENABLE_IRQ)
+    {
+        u32 reg_val = FDdmaReadReg(base_addr, FDDMA_MASK_INTR_OFFSET);
+        reg_val &= ~ FDDMA_MASK_EN_CHAN_INTR(channel_id);
+        FDdmaWriteReg(base_addr, FDDMA_MASK_INTR_OFFSET, reg_val);
+    }
+    else
+    {
+        u32 reg_val = FDdmaReadReg(base_addr, FDDMA_MASK_INTR_OFFSET);
+        reg_val |= FDDMA_MASK_EN_CHAN_INTR(channel_id);
+        FDdmaWriteReg(base_addr, FDDMA_MASK_INTR_OFFSET, reg_val);
+    }
     return;
 }
 
 /**
  * @name: FDdmaDisableChan
- * @msg: 去使能DDMA通道
+ * @msg: 去使能(暂停)DDMA通道
  * @return {FError} FDDMA_SUCCESS 表示去使能成功
  * @param {uintptr} base_addr, DDMA控制器基地址
- * @param {u32} chan, DDMA通道号
+ * @param {u32} channel_id, DDMA通道号
  */
-FError FDdmaDisableChan(uintptr base_addr, u32 chan)
+FError FDdmaDisableChan(uintptr base_addr, u32 channel_id)
 {
-    FASSERT_MSG((FDDMA_NUM_OF_CHAN > chan), "Channel %d is not supported", chan);
-    int delay = 1000;
-    u32 reg_val = FDdmaReadReg(base_addr, FDDMA_CHAN_CTL_OFFSET(chan));
-    reg_val &= ~FDDMA_CHAN_CTL_EN;
-    FDdmaWriteReg(base_addr, FDDMA_CHAN_CTL_OFFSET(chan), reg_val);
+    FASSERT_MSG((channel_id < FDDMA_NUM_OF_CHAN), "Channel %d is not supported.", channel_id);
 
-    /* 先写该位 1’b0，随后读取到该位是 1’b0 的时候，才能复位该通道 */
+    int delay = 1000;
+    u32 reg_val = FDdmaReadReg(base_addr, FDDMA_CHAN_CTL_OFFSET(channel_id));
+
+    /* 先写dma_chal_ctl[0]为 1’b0，等待一段时间，读取到该位是 1’b0后，才能进行后续复位等操作 */
+    reg_val &= ~FDDMA_CHAN_CTL_EN;
+    FDdmaWriteReg(base_addr, FDDMA_CHAN_CTL_OFFSET(channel_id), reg_val);
+
     do
     {
-        reg_val = FDdmaReadReg(base_addr, FDDMA_CHAN_CTL_OFFSET(chan));
+        reg_val = FDdmaReadReg(base_addr, FDDMA_CHAN_CTL_OFFSET(channel_id));
         if (delay-- <= 0)
         {
             break;
@@ -188,7 +233,8 @@ FError FDdmaDisableChan(uintptr base_addr, u32 chan)
     }
     while (reg_val & FDDMA_CHAN_CTL_EN);
 
-    FDDMA_DEBUG("ddma@ %p channel %d is disabled : 0x%x", base_addr, chan, FDdmaReadReg(base_addr, FDDMA_CHAN_CTL_OFFSET(chan)));
+    FDDMA_DEBUG("DDMA@%p channel_idnel %d is disabled: 0x%x", base_addr, channel_id, FDdmaReadReg(base_addr, FDDMA_CHAN_CTL_OFFSET(channel_id)));
+
     return (delay > 0) ? FDDMA_SUCCESS : FDDMA_ERR_WAIT_TIMEOUT;
 }
 
@@ -197,15 +243,15 @@ FError FDdmaDisableChan(uintptr base_addr, u32 chan)
  * @msg: 使能DDMA通道
  * @return {*}
  * @param {uintptr} base_addr, DDMA控制器基地址
- * @param {u32} chan, DDMA通道号
+ * @param {u32} channel_id, DDMA通道号
  */
-void FDdmaEnableChan(uintptr base_addr, u32 chan)
+void FDdmaEnableChan(uintptr base_addr, u32 channel_id)
 {
-    FASSERT_MSG((FDDMA_NUM_OF_CHAN > chan), "Channel %d is not supported", chan);
-    u32 reg_val = FDdmaReadReg(base_addr, FDDMA_CHAN_CTL_OFFSET(chan));
+    FASSERT_MSG((FDDMA_NUM_OF_CHAN > channel_id), "Channel %d is not supported.", channel_id);
+    u32 reg_val = FDdmaReadReg(base_addr, FDDMA_CHAN_CTL_OFFSET(channel_id));
     reg_val |= FDDMA_CHAN_CTL_EN;
-    FDdmaWriteReg(base_addr, FDDMA_CHAN_CTL_OFFSET(chan), reg_val);
-    FDDMA_DEBUG("ddma @%p chan %d enabled : 0x%x", base_addr, chan, FDdmaReadReg(base_addr, FDDMA_CHAN_CTL_OFFSET(chan)));
+    FDdmaWriteReg(base_addr, FDDMA_CHAN_CTL_OFFSET(channel_id), reg_val);
+    FDDMA_DEBUG("DDMA@%p channel_id %d enabled: 0x%x", base_addr, channel_id, FDdmaReadReg(base_addr, FDDMA_CHAN_CTL_OFFSET(channel_id)));
     return;
 }
 
@@ -214,43 +260,52 @@ void FDdmaEnableChan(uintptr base_addr, u32 chan)
  * @msg: 清除DDMA通道中断状态
  * @return {*}
  * @param {uintptr} base_addr, DDMA控制器基地址
- * @param {u32} chan, DDMA通道号
+ * @param {u32} channel_id, DDMA通道号
+ * @param {u32} caps, DDMA中断控制特性
  */
-void FDdmaClearChanIrq(uintptr base_addr, u32 chan)
+void FDdmaClearChanIrq(uintptr base_addr, u32 channel_id, u32 caps)
 {
-    FASSERT_MSG((FDDMA_NUM_OF_CHAN > chan), "Channel %d is not supported", chan);
-    /* write 1 to clear irq status of channel */
-    FDdmaWriteReg(base_addr, FDDMA_STA_OFFSET, FDDMA_STA_CHAN_REQ_DONE(chan));
+    FASSERT_MSG((FDDMA_NUM_OF_CHAN > channel_id), "Channel %d is not supported.", channel_id);
+    /* write 1 to clear irq status of channel_idnel */
+      if (caps & FDDMA_CAP_W1_ENABLE_IRQ)
+      {
+        FDdmaWriteReg(base_addr, FDDMA_STA_OFFSET, FDDMA_STA_CHAN_REQ_DONE(channel_id));
+      }
+      else
+      {
+       FDdmaWriteReg(base_addr, FDDMA_STA_OFFSET, FDDMA_BDL_STA_CHAN_REQ_DONE(channel_id));
+      }
 }
 
 /**
- * @name: FDdmaResetChan
- * @msg: 重置DDMA通道
+ * @name: FDdmaChanSoftReset
+ * @msg: DDMA通道软复位，通道相关寄存器(但不包括0x4，0x20，以及中断相关的寄存器)与FIFO都会复位
  * @return {*}
  * @param {uintptr} base_addr, DDMA控制器基地址
- * @param {u32} chan, DDMA通道号
+ * @param {u32} channel_id, DDMA通道号
  */
-void FDdmaResetChan(uintptr base_addr, u32 chan)
+void FDdmaChanSoftReset(uintptr base_addr, u32 channel_id)
 {
-    FASSERT_MSG((FDDMA_NUM_OF_CHAN > chan), "Channel %d is not supported", chan);
+    FASSERT_MSG((FDDMA_NUM_OF_CHAN > channel_id), "Channel-%d is not supported.", channel_id);
     int delay = 1000;
     u32 reg_val;
 
-    if (FDdmaIsChanRunning(base_addr, chan)) /* disable channel if running */
+    if (FDdmaIsChanRunning(base_addr, channel_id))
     {
-        (void)FDdmaDisableChan(base_addr, chan);
+    	FDDMA_ERROR("DDMA channel-%d is working, please pause it before soft reset.", channel_id);
     }
 
-    reg_val  = FDdmaReadReg(base_addr, FDDMA_CHAN_CTL_OFFSET(chan));
+    reg_val = FDdmaReadReg(base_addr, FDDMA_CHAN_CTL_OFFSET(channel_id));
     reg_val |= FDDMA_CHAN_CTL_SRST;
-    FDdmaWriteReg(base_addr, FDDMA_CHAN_CTL_OFFSET(chan), reg_val);
+    FDdmaWriteReg(base_addr, FDDMA_CHAN_CTL_OFFSET(channel_id), reg_val);
 
-    while (--delay > 0) /* wait a while to do reset */
+    while (--delay > 0) /* wait a while to do soft reset */
         ;
 
     reg_val &= ~FDDMA_CHAN_CTL_SRST;
-    FDdmaWriteReg(base_addr, FDDMA_CHAN_CTL_OFFSET(chan), reg_val);
-    FDDMA_DEBUG("Channel reset done, ctrl: 0x%x", FDdmaReadReg(base_addr, FDDMA_CHAN_CTL_OFFSET(chan)));
+    FDdmaWriteReg(base_addr, FDDMA_CHAN_CTL_OFFSET(channel_id), reg_val);
+    FDDMA_DEBUG("Channel reset done, ctrl: 0x%x", FDdmaReadReg(base_addr, FDDMA_CHAN_CTL_OFFSET(channel_id)));
+
     return;
 }
 
@@ -259,47 +314,79 @@ void FDdmaResetChan(uintptr base_addr, u32 chan)
  * @msg: 检查通道是否在工作中
  * @return {boolean} TRUE: 在工作中
  * @param {uintptr} base_addr, DDMA控制器基地址
- * @param {u32} chan, DDMA通道号
+ * @param {u32} channel_id, DDMA通道号
  */
-boolean FDdmaIsChanRunning(uintptr base_addr, u32 chan)
+boolean FDdmaIsChanRunning(uintptr base_addr, u32 channel_id)
 {
-    FASSERT_MSG((FDDMA_NUM_OF_CHAN > chan), "Channel %d is not supported", chan);
-    u32 reg_val = FDdmaReadReg(base_addr, FDDMA_CHAN_CTL_OFFSET(chan));
+    FASSERT_MSG((FDDMA_NUM_OF_CHAN > channel_id), "Channel %d is not supported.", channel_id);
+    u32 reg_val = FDdmaReadReg(base_addr, FDDMA_CHAN_CTL_OFFSET(channel_id));
     return (FDDMA_CHAN_CTL_EN & reg_val) ? TRUE : FALSE;
 }
 
 /**
- * @name: FDdmaSetChanSelection
+ * @name: FDdmaSetChanSelect
  * @msg: 将DDMA通道与外设绑定
  * @return {*}
  * @param {uintptr} base_addr, DDMA控制器基地址
- * @param {u32} chan, DDMA通道号
+ * @param {u32} channel_id, DDMA通道号
  * @param {u32} slave_id, 外设对应的slave id
  */
-void FDdmaSetChanSelection(uintptr base_addr, u32 chan, u32 slave_id)
+void FDdmaSetChanSelect(uintptr base_addr, u32 channel_id, u32 slave_id)
 {
-    FASSERT_MSG((FDDMA_NUM_OF_CHAN > chan), "Channel %d is not supported", chan);
+    FASSERT_MSG((FDDMA_NUM_OF_CHAN > channel_id), "Channel %d is not supported.", channel_id);
     FASSERT_MSG((FDDMA_MAX_SLAVE_ID >= slave_id), "Invalid slave id %d", slave_id);
+
     u32 reg_val;
 
-    if (FDDMA_CHAN_4 > chan)
+    if (FDDMA_CHAN_4 > channel_id)
     {
         reg_val = FDdmaReadReg(base_addr, FDDMA_CHAN_0_3_CFG_OFFSET);
-        reg_val &= ~FDDMA_CHAN_0_3_SEL_MASK(chan);
-        reg_val |= FDDMA_CHAN_0_3_SEL(chan, slave_id);
-        reg_val |= FDDMA_CHAN_0_3_SEL_EN(chan);
+        reg_val &= ~FDDMA_CHAN_0_3_SEL_MASK(channel_id);
+        reg_val |= FDDMA_CHAN_0_3_SEL(channel_id, slave_id);
+        reg_val |= FDDMA_CHAN_0_3_SEL_EN(channel_id);
         FDdmaWriteReg(base_addr, FDDMA_CHAN_0_3_CFG_OFFSET, reg_val);
-        FDDMA_DEBUG("ddma%p sets the slaveid of chan-%d to %d, 0x%x", base_addr, chan, slave_id, FDdmaReadReg(base_addr, FDDMA_CHAN_0_3_CFG_OFFSET));
+        FDDMA_DEBUG("DDMA@%p sets the slave id of channel_id-%d to %d, 0x%x", base_addr, channel_id, slave_id, FDdmaReadReg(base_addr, FDDMA_CHAN_0_3_CFG_OFFSET));
     }
     else
     {
         reg_val = FDdmaReadReg(base_addr, FDDMA_CHAN_4_7_CFG_OFFSET);
-        reg_val &= ~FDDMA_CHAN_4_7_SEL_MASK(chan);
-        reg_val |= FDDMA_CHAN_4_7_SEL(chan, slave_id);
-        reg_val |= FDDMA_CHAN_4_7_SEL_EN(chan);
+        reg_val &= ~FDDMA_CHAN_4_7_SEL_MASK(channel_id);
+        reg_val |= FDDMA_CHAN_4_7_SEL(channel_id, slave_id);
+        reg_val |= FDDMA_CHAN_4_7_SEL_EN(channel_id);
         FDdmaWriteReg(base_addr, FDDMA_CHAN_4_7_CFG_OFFSET, reg_val);
-        FDDMA_DEBUG("ddma%p sets the slaveid of chan-%d to %d, 0x%x", base_addr, chan, slave_id, FDdmaReadReg(base_addr, FDDMA_CHAN_4_7_CFG_OFFSET));
+        FDDMA_DEBUG("DDMA@%p sets the slave id of channel_id-%d to %d, 0x%x", base_addr, channel_id, slave_id, FDdmaReadReg(base_addr, FDDMA_CHAN_4_7_CFG_OFFSET));
     }
+
+    return;
+}
+
+/**
+ * @name: FDdmaSetChanDeselect
+ * @msg: 取消DDMA通道与外设的绑定
+ * @return {*}
+ * @param {uintptr} base_addr, DDMA控制器基地址
+ * @param {u32} channel_id, DDMA通道号
+ * @param {u32} slave_id, 外设对应的slave id
+ */
+void FDdmaSetChanDeselect(uintptr base_addr, u32 channel_id)
+{
+    FASSERT_MSG((FDDMA_NUM_OF_CHAN > channel_id), "Channel %d is not supported.", channel_id);
+
+    u32 reg_val;
+
+    if (FDDMA_CHAN_4 > channel_id)
+    {
+        reg_val = FDdmaReadReg(base_addr, FDDMA_CHAN_0_3_CFG_OFFSET);
+        reg_val &= ~FDDMA_CHAN_0_3_SEL_MASK(channel_id);
+        FDdmaWriteReg(base_addr, FDDMA_CHAN_0_3_CFG_OFFSET, reg_val);
+    }
+    else
+    {
+        reg_val = FDdmaReadReg(base_addr, FDDMA_CHAN_4_7_CFG_OFFSET);
+        reg_val &= ~FDDMA_CHAN_4_7_SEL_MASK(channel_id);
+        FDdmaWriteReg(base_addr, FDDMA_CHAN_4_7_CFG_OFFSET, reg_val);
+    }
+    FDDMA_INFO("DDMA channel-%d set deselection done.", channel_id);
 
     return;
 }
@@ -309,25 +396,27 @@ void FDdmaSetChanSelection(uintptr base_addr, u32 chan, u32 slave_id)
  * @msg: 修改通道的绑定状态
  * @return {*}
  * @param {uintptr} base_addr, DDMA控制器基地址
- * @param {u32} chan, DDMA通道号
+ * @param {u32} channel_id, DDMA通道号
  * @param {boolean} bind, TRUE: 绑定，FALSE: 解除绑定
  */
-void FDdmaSetChanBind(uintptr base_addr, u32 chan, boolean bind)
+void FDdmaSetChanBind(uintptr base_addr, u32 channel_id, boolean bind)
 {
-    FASSERT_MSG((FDDMA_NUM_OF_CHAN > chan), "Channel %d is not supported", chan);
+    FASSERT_MSG((FDDMA_NUM_OF_CHAN > channel_id), "Channel %d is not supported.", channel_id);
+
     u32 reg_val = FDdmaReadReg(base_addr, FDDMA_CHAN_BIND_OFFSET);
 
     if (bind)
     {
-        reg_val |= BIT(chan);
+        reg_val |= BIT(channel_id);
     }
     else
     {
-        reg_val &= ~BIT(chan);
+        reg_val &= ~BIT(channel_id);
     }
 
-    FDDMA_DEBUG("ddma@%p %s chan-%d, 0x%x", base_addr, bind ? "bind" : "unbind", chan, FDdmaReadReg(base_addr, FDDMA_CHAN_BIND_OFFSET));
+    FDDMA_DEBUG("DDMA@%p %s channel_id-%d, 0x%x", base_addr, bind ? "bind" : "unbind", channel_id, FDdmaReadReg(base_addr, FDDMA_CHAN_BIND_OFFSET));
     FDdmaWriteReg(base_addr, FDDMA_CHAN_BIND_OFFSET, reg_val);
+
     return;
 }
 
@@ -336,13 +425,14 @@ void FDdmaSetChanBind(uintptr base_addr, u32 chan, boolean bind)
  * @msg: 设置通道的方向
  * @return {*}
  * @param {uintptr} base_addr, DDMA控制器基地址
- * @param {u32} chan, DDMA通道号
+ * @param {u32} channel_id, DDMA通道号
  * @param {boolean} is_rx, TRUE: 接收, FALSE: 发送
  */
-void FDdmaSetChanDirection(uintptr base_addr, u32 chan, boolean is_rx)
+void FDdmaSetChanDirection(uintptr base_addr, u32 channel_id, boolean is_rx)
 {
-    FASSERT_MSG((FDDMA_NUM_OF_CHAN > chan), "Channel %d is not supported", chan);
-    u32 reg_val = FDdmaReadReg(base_addr, FDDMA_CHAN_CTL_OFFSET(chan));
+    FASSERT_MSG((FDDMA_NUM_OF_CHAN > channel_id), "Channel %d is not supported.", channel_id);
+
+    u32 reg_val = FDdmaReadReg(base_addr, FDDMA_CHAN_CTL_OFFSET(channel_id));
     if (is_rx)
     {
         reg_val |= FDDMA_CHAN_CTL_RX_MODE;    /* device to memory */
@@ -351,34 +441,7 @@ void FDdmaSetChanDirection(uintptr base_addr, u32 chan, boolean is_rx)
     {
         reg_val &= ~FDDMA_CHAN_CTL_RX_MODE;    /* memory to device */
     }
-    FDdmaWriteReg(base_addr, FDDMA_CHAN_CTL_OFFSET(chan), reg_val);
-    return;
-}
+    FDdmaWriteReg(base_addr, FDDMA_CHAN_CTL_OFFSET(channel_id), reg_val);
 
-/**
- * @name: FDdmaSetChanTimeout
- * @msg: 设置通道超时
- * @return {*}
- * @param {uintptr} base_addr, DDMA控制器基地址
- * @param {u32} chan, DDMA通道号
- * @param {u32} timeout, 超时设置，0表示不启用超时
- */
-void FDdmaSetChanTimeout(uintptr base_addr, u32 chan, u32 timeout)
-{
-    FASSERT_MSG((FDDMA_NUM_OF_CHAN > chan), "Channel %d is not supported", chan);
-    u32 reg_val = FDdmaReadReg(base_addr, FDDMA_CHAN_TIMEOUT_CNT_OFFSET(chan));
-
-    if (0 < timeout)
-    {
-        reg_val &= ~FDDMA_CHAN_TIMEOUT_CNT_MASK;
-        reg_val |= FDDMA_CHAN_TIMEOUT_CNT_SET(timeout);
-        reg_val |= FDDMA_CHAN_TIMEOUT_EN;
-    }
-    else
-    {
-        reg_val &= ~FDDMA_CHAN_TIMEOUT_EN;
-    }
-
-    FDdmaWriteReg(base_addr, FDDMA_CHAN_TIMEOUT_CNT_OFFSET(chan), reg_val);
     return;
 }

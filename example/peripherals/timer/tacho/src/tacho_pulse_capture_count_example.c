@@ -60,7 +60,7 @@ int FTachoPulseCaptureCountExample()
     ret = FTachoFunctionInit(TIMER_TACHO_ID, 0);
     if (FTIMER_TACHO_SUCCESS != ret)
     {
-        return ret;
+        goto exit;
     }
     for (size_t i = 0; i < 5; i++)
     {
@@ -71,14 +71,16 @@ int FTachoPulseCaptureCountExample()
 
     /*interrupt deinit and tacho control deinit*/
     FTachoDeinitTest();
-
+    
+exit:
     if (FT_SUCCESS == ret)
     {
-        printf("%s@%d: tacho pulse capture count example test successfully !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: tacho pulse capture count example [success]. \r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: tacho pulse capture count example test failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: tacho pulse capture count example [failure], ret = %d \r\n", __func__, __LINE__, ret);
     }
-    return 0;
+    
+    return ret;
 }

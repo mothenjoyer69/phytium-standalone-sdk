@@ -5,7 +5,8 @@ DRIVERS_CSRCS += \
     fddma_hw.c\
     fddma_intr.c\
     fddma_selftest.c\
-    fddma_sinit.c
+    fddma_sinit.c\
+    fddma_bdl.c
 endif
 
 ifdef CONFIG_ENABLE_FGDMA

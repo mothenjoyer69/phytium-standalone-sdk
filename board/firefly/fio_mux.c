@@ -20,6 +20,7 @@
  *  Ver   Who        Date       Changes
  * ----- ------     --------    --------------------------------------
  * 1.0   liusm    2023/7/28     init commit
+ * 1.1   zhugengyu 2023/10/23   add sd mux
  */
 
 /***************************** Include Files *********************************/
@@ -27,7 +28,7 @@
 #include "fiopad.h"
 #include "fio_mux.h"
 #include "fparameters.h"
-#include "fdebug.h"
+#include "fboard_port.h"
 #include "fassert.h"
 
 #define FBOARD_IO_DEBUG_TAG "FBOARD_IO-CFG"
@@ -36,7 +37,7 @@
 #define FBOARD_IO_INFO(format, ...)    FT_DEBUG_PRINT_I(FBOARD_IO_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FBOARD_IO_DEBUG(format, ...)   FT_DEBUG_PRINT_D(FBOARD_IO_DEBUG_TAG, format, ##__VA_ARGS__)
 
-static FIOPadCtrl iopad_ctrl;
+FIOPadCtrl iopad_ctrl;
 
 /*****************************************************************************/
 /**
@@ -47,7 +48,6 @@ static FIOPadCtrl iopad_ctrl;
  */
 void FIOPadSetSpimMux(u32 spim_id)
 {
-    FIOPadCfgInitialize(&iopad_ctrl, FIOPadLookupConfig(FIOPAD0_ID));
     if (FSPI0_ID == spim_id)
     {
         FBOARD_IO_INFO("%d-%d-%d-%d", FIOPadGetFunc(&iopad_ctrl, FIOPAD_W55_REG0_OFFSET),
@@ -63,7 +63,7 @@ void FIOPadSetSpimMux(u32 spim_id)
     }
     else
     {
-        FBOARD_IO_ERROR("Spim id error.");
+        FBOARD_IO_DEBUG("No preconfiguration for SPI-%d iopad mux info.\r\n", spim_id);
     }
 }
 
@@ -76,8 +76,6 @@ void FIOPadSetSpimMux(u32 spim_id)
  */
 void FIOPadSetGpioMux(u32 gpio_id, u32 pin_id)
 {
-    FIOPadCfgInitialize(&iopad_ctrl, FIOPadLookupConfig(FIOPAD0_ID));
-
     if (FGPIO0_ID == gpio_id)
     {
         switch (pin_id)
@@ -86,7 +84,7 @@ void FIOPadSetGpioMux(u32 gpio_id, u32 pin_id)
                 FIOPadSetFunc(&iopad_ctrl, FIOPAD_N43_REG0_OFFSET, FIOPAD_FUNC6);
                 break;
             default:
-                FBOARD_IO_ERROR("pin_id error.");
+                FBOARD_IO_DEBUG("No preconfiguration for GPIO-%d pin-%d iopad mux info.\r\n", gpio_id, pin_id);
                 break;
             }
     }
@@ -110,7 +108,7 @@ void FIOPadSetGpioMux(u32 gpio_id, u32 pin_id)
                 FIOPadSetFunc(&iopad_ctrl, FIOPAD_AW55_REG0_OFFSET, FIOPAD_FUNC5);
                 break;
             default:
-                FBOARD_IO_ERROR("pin_id error.");
+                FBOARD_IO_DEBUG("No preconfiguration for GPIO-%d pin-%d iopad mux info.\r\n", gpio_id, pin_id);
                 break;
         }
     }
@@ -122,7 +120,7 @@ void FIOPadSetGpioMux(u32 gpio_id, u32 pin_id)
                 FIOPadSetFunc(&iopad_ctrl, FIOPAD_A37_REG0_OFFSET, FIOPAD_FUNC6);
                 break;
             default:
-                FBOARD_IO_ERROR("pin_id error.");
+                FBOARD_IO_DEBUG("No preconfiguration for GPIO-%d pin-%d iopad mux info.\r\n", gpio_id, pin_id);
                 break;
         }
     }
@@ -137,7 +135,7 @@ void FIOPadSetGpioMux(u32 gpio_id, u32 pin_id)
                 FIOPadSetFunc(&iopad_ctrl, FIOPAD_A51_REG0_OFFSET, FIOPAD_FUNC6);
                 break;
             default:
-                FBOARD_IO_ERROR("pin_id error.");
+                FBOARD_IO_DEBUG("No preconfiguration for GPIO-%d pin-%d iopad mux info.\r\n", gpio_id, pin_id);
                 break;
         }
     }
@@ -156,13 +154,13 @@ void FIOPadSetGpioMux(u32 gpio_id, u32 pin_id)
                 FIOPadSetFunc(&iopad_ctrl, FIOPAD_AA47_REG0_OFFSET, FIOPAD_FUNC6);
                 break;
             default:
-                FBOARD_IO_ERROR("pin_id error.");
+                FBOARD_IO_DEBUG("No preconfiguration for GPIO-%d pin-%d iopad mux info.\r\n", gpio_id, pin_id);
                 break;
         }
     }
     else
     {
-        FBOARD_IO_ERROR("Gpio id error.");
+        FBOARD_IO_DEBUG("No preconfiguration for GPIO-%d iopad mux info.\r\n", gpio_id);
     }
 }
 
@@ -174,7 +172,6 @@ void FIOPadSetGpioMux(u32 gpio_id, u32 pin_id)
  */
 void FIOPadSetCanMux(u32 can_id)
 {
-    FIOPadCfgInitialize(&iopad_ctrl, FIOPadLookupConfig(FIOPAD0_ID));
     if (can_id == FCAN0_ID)
     {
 		/* can0 */
@@ -189,7 +186,7 @@ void FIOPadSetCanMux(u32 can_id)
     }
     else
     {
-        FBOARD_IO_ERROR("can id is error.\r\n");
+        FBOARD_IO_DEBUG("No preconfiguration for CAN-%d iopad mux info.\r\n", can_id);
     }
 }
 
@@ -202,23 +199,18 @@ void FIOPadSetCanMux(u32 can_id)
  */
 void FIOPadSetQspiMux(u32 qspi_id, u32 cs_id)
 {
-    FIOPadCfgInitialize(&iopad_ctrl, FIOPadLookupConfig(FIOPAD0_ID));
     if (qspi_id == FQSPI0_ID)
     {
         /* add sck, io0-io3 iopad multiplex */
     }
     else
     {
-        FBOARD_IO_ERROR("qspi id id is error.\r\n");
+        FBOARD_IO_DEBUG("No preconfiguration for QSPI-%d iopad mux info.\r\n", qspi_id);
     }
 
     if (cs_id == FQSPI_CS_0)
     {
         FIOPadSetFunc(&iopad_ctrl, FIOPAD_AR55_REG0_OFFSET, FIOPAD_FUNC0);
-    }
-    else
-    {
-        FBOARD_IO_ERROR("cs id is error.\r\n");
     }
 }
 
@@ -233,7 +225,7 @@ void FIOPadSetPwmMux(u32 pwm_id, u32 pwm_channel)
 {
     FASSERT(pwm_id < FPWM_NUM);
     FASSERT(pwm_channel < FPWM_CHANNEL_NUM);
-    FIOPadCfgInitialize(&iopad_ctrl, FIOPadLookupConfig(FIOPAD0_ID));
+
     switch (pwm_id)
     {
         case FPWM2_ID:
@@ -243,11 +235,11 @@ void FIOPadSetPwmMux(u32 pwm_id, u32 pwm_channel)
             }
             else
             {
-                FBOARD_IO_ERROR("pwm channel is error.\r\n");
+                FBOARD_IO_DEBUG("No preconfiguration for PWM-%d channel-%d iopad mux info.\r\n", pwm_id, pwm_channel);
             }
             break;
         default:
-            FBOARD_IO_ERROR("pwm id is error.\r\n");
+            FBOARD_IO_DEBUG("No preconfiguration for PWM-%d iopad mux info.\r\n", pwm_id);
             break;
     }
 }
@@ -260,7 +252,6 @@ void FIOPadSetPwmMux(u32 pwm_id, u32 pwm_channel)
  */
 void FIOPadSetMioMux(u32 mio_id)
 {
-    FIOPadCfgInitialize(&iopad_ctrl, FIOPadLookupConfig(FIOPAD0_ID));
     switch (mio_id)
     {
         case FMIO0_ID:
@@ -288,7 +279,7 @@ void FIOPadSetMioMux(u32 mio_id)
         }
         break;
         default:
-            FBOARD_IO_ERROR("mio id is error.\r\n");
+            FBOARD_IO_DEBUG("No preconfiguration for MIO-%d iopad mux info.\r\n", mio_id);
             break;
     }
 }
@@ -301,7 +292,6 @@ void FIOPadSetMioMux(u32 mio_id)
  */
 void FIOPadSetTachoMux(u32 pwm_in_id)
 {
-    FIOPadCfgInitialize(&iopad_ctrl, FIOPadLookupConfig(FIOPAD0_ID));
     switch (pwm_in_id)
     {
         case FTACHO1_ID:
@@ -311,7 +301,7 @@ void FIOPadSetTachoMux(u32 pwm_in_id)
             FIOPadSetFunc(&iopad_ctrl, FIOPAD_AE59_REG0_OFFSET, FIOPAD_FUNC1);
             break;
         default:
-            FBOARD_IO_ERROR("pwm_in id is error.\r\n");
+            FBOARD_IO_DEBUG("No preconfiguration for pwm-in-%d iopad mux info.\r\n", pwm_in_id);
             break;
     }
 }
@@ -324,7 +314,6 @@ void FIOPadSetTachoMux(u32 pwm_in_id)
  */
 void FIOPadSetUartMux(u32 uart_id)
 {
-    FIOPadCfgInitialize(&iopad_ctrl, FIOPadLookupConfig(FIOPAD0_ID));
     switch (uart_id)
     {
         case FUART1_ID:
@@ -336,18 +325,50 @@ void FIOPadSetUartMux(u32 uart_id)
             FIOPadSetFunc(&iopad_ctrl, FIOPAD_A49_REG0_OFFSET, FIOPAD_FUNC0);
             break;
         default:
-            FBOARD_IO_ERROR("Uart id is error.\r\n");
+            FBOARD_IO_DEBUG("No preconfiguration for UART-%d iopad mux info.\r\n", uart_id);
             break;
     }
 }
 
 /**
- * @name: FIOPadDeInit
+ * @name: FIOPadSetSdMux
+ * @msg: set iopad mux for sd
+ * @return {*}
+ */
+void FIOPadSetSdMux(u32 sd_id)
+{
+    /* set mux for int pin, card_int_n_0 card_int_n_1 */
+    switch (sd_id)
+    {
+        case FSDIF0_ID:
+            FIOPadSetFunc(&iopad_ctrl, FIOPAD_AN49_REG0_OFFSET, FIOPAD_FUNC0);
+            break;
+        case FSDIF1_ID:
+            FIOPadSetFunc(&iopad_ctrl, FIOPAD_N45_REG0_OFFSET, FIOPAD_FUNC5);
+            break;
+    }    
+}
+
+/**
+ * @name: FIOMuxInit
+ * @msg: init io mux
+ * @return {void}
+ * @note: 
+ */
+_WEAK void FIOMuxInit(void)
+{
+    FIOPadCfgInitialize(&iopad_ctrl, FIOPadLookupConfig(FIOPAD0_ID));
+    
+    return;
+}
+
+/**
+ * @name: FIOMuxDeInit
  * @msg: deinit io mux
  * @return {void}
  * @note: 
  */
-void FIOPadDeInit(void)
+_WEAK void FIOMuxDeInit(void)
 {
     FIOPadDeInitialize(&iopad_ctrl);
 }

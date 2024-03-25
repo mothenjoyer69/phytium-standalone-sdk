@@ -29,6 +29,7 @@
 #include "fkernel.h"
 #include "ftypes.h"
 #include "fearly_uart.h"
+#include "sdkconfig.h"
 
 #ifndef __fallthrough
     #if __GNUC__ >= 7
@@ -39,17 +40,9 @@
 #endif
 
 typedef int (*cbprintf_cb)(int c, void *ctx);
-#define CONFIG_CBPRINTF_FULL_INTEGRAL
-
-#ifdef CONFIG_CBPRINTF_FULL_INTEGRAL
-    typedef intmax_t int_value_type;
-    typedef uintmax_t uint_value_type;
-    #define DIGITS_BUFLEN 21
-#else
-    typedef s32 int_value_type;
-    typedef u32 uint_value_type;
-    #define DIGITS_BUFLEN 10
-#endif
+typedef intmax_t int_value_type;
+typedef uintmax_t uint_value_type;
+#define DIGITS_BUFLEN 21
 
 #define ALPHA(fmt) (((fmt)&0x60) - '0' - 10 + 1)
 
@@ -65,7 +58,7 @@ static int char_out(int c, void *ctx_p)
     struct str_context *ctx = ctx_p;
 
     ctx->count++;
-    OutByte((s8)c);
+    printf_call((s8)c);
     return 1;
 }
 
@@ -74,7 +67,6 @@ static inline int convert_value(uint_value_type num, unsigned int base,
                                 unsigned int alpha, char *buftop)
 {
     int i = 0;
-
     do
     {
         unsigned int c = num % base;
@@ -84,9 +76,9 @@ static inline int convert_value(uint_value_type num, unsigned int base,
         }
         buftop[--i] = c + '0';
         num /= base;
+        
     }
     while (num);
-
     return -i;
 }
 
@@ -119,7 +111,7 @@ int cbvprintf(cbprintf_cb out, void *ctx, const char *fmt, va_list ap)
 
     /* we pre-increment in the loop  afterwards */
     fmt--;
-
+    
 start:
     while (*++fmt != '%')
     {

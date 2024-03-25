@@ -24,7 +24,7 @@
 
 #include "fcache.h"
 #include "ftypes.h"
-#include "faarch64.h"
+#include "faarch.h"
 #include "fparameters.h"
 
 
@@ -298,10 +298,10 @@ void FCacheDCacheInvalidateLine(intptr adr)
  * @param {intptr} len Length of the range to be invalidated in bytes.
  * @note:
  */
-void FCacheDCacheInvalidateRange(intptr adr, intptr len)
+void FCacheDCacheInvalidateRange(intptr adr, fsize_t len)
 {
     const intptr cacheline = CACHE_LINE;
-    intptr end = adr + len;
+    intptr end = adr + (intptr)len;
     adr = adr & (~CACHE_LINE_ADDR_MASK);
     u32 currmask = MFCPSR();
     MTCPSR(currmask | IRQ_FIQ_MASK);
@@ -433,10 +433,10 @@ void FCacheDCacheFlushLine(intptr adr)
 }
 
 
-void FCacheDCacheFlushRange(intptr adr, intptr len)
+void FCacheDCacheFlushRange(intptr adr, fsize_t len)
 {
     const intptr cacheline = CACHE_LINE;
-    intptr end = adr + len;
+    intptr end = adr + (intptr)len;
     adr = adr & (~CACHE_LINE_ADDR_MASK);
     u32 currmask = MFCPSR();
     MTCPSR(currmask | IRQ_FIQ_MASK);

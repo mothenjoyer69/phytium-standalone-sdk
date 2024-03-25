@@ -13,18 +13,18 @@
  *
  * FilePath: gdma_direct_transfer_example.h
  * Date: 2023-03-27 14:54:41
- * LastEditTime: 2023-03-28 17:46:17
+ * Last Modified: 2023-10-27 15:34:58
  * Description:  This file is for the gdma direct transfer example function definition.
  *
  * Modify History:
  *  Ver      Who         Date         Changes
  * -----   ------      --------     --------------------------------------
  *  1.0  liqiaozhong   2023/3/28    first commit
+ *  2.0  liqiaozhong   2023/10/20   adapt to modified driver
  */
 
-#ifndef  GDMA_DIRECT_TRANSFER_EXAMPLE_H
-#define  GDMA_DIRECT_TRANSFER_EXAMPLE_H
-
+#ifndef GDMA_DIRECT_TRANSFER_EXAMPLE_H
+#define GDMA_DIRECT_TRANSFER_EXAMPLE_H
 /***************************** Include Files *********************************/
 #include "ftypes.h"
 
@@ -32,7 +32,6 @@
 extern "C"
 {
 #endif
-
 /************************** Constant Definitions *****************************/
 
 /**************************** Type Definitions *******************************/
@@ -42,7 +41,7 @@ extern "C"
 /***************** Macros (Inline Functions) Definitions *********************/
 
 /************************** Function Prototypes ******************************/
-/* entry function for yyy example */
+/* entry function */
 int FGdmaDirectTransferExample(void);
 
 #ifdef __cplusplus

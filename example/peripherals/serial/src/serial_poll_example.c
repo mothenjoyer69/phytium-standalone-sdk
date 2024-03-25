@@ -119,6 +119,8 @@ static FError FSerialPollInit(u32 id, FPl011Format *format, FPl011 *uart_p)
     memcpy(&config_value, config_p, sizeof(FPl011Config));
 
 #ifdef CONFIG_TARGET_E2000
+    /*init iomux*/
+    FIOMuxInit();
     FIOPadSetUartMux(id);
 #endif
     ret = FPl011CfgInitialize(uart_p, &config_value);
@@ -209,17 +211,19 @@ int FSerialPollExample()
             break;
         }
     }
+
 #ifdef CONFIG_TARGET_E2000
-    FIOPadDeInit();
+    FIOMuxDeInit();
 #endif
+
     /* print message on example run result */
     if (0 == ret)
     {
-        printf("%s@%d: Serial poll example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: Serial poll example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: Serial poll example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: Serial poll example [failure].\r\n", __func__, __LINE__);
     }
 
     return 0;

@@ -36,8 +36,8 @@
 static void FSemaExampleUsage(void)
 {
     printf("Usage:\r\n");
-    printf("sema lock \r\n");
-    printf("-- run semaphore overall test \r\n");
+    printf("sema lock\r\n");
+    printf("-- run semaphore overall test\r\n");
 }
 
 /* entry function for ipc example */

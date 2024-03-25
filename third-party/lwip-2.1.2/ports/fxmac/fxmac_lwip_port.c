@@ -32,13 +32,7 @@
 #include "eth_ieee_reg.h"
 #include "fcpu_info.h"
 #include "sys_arch.h"
-
-#ifdef __aarch64__
-#include "faarch64.h"
-#else
-#include "faarch32.h"
-#endif
-
+#include "faarch.h"
 #include "finterrupt.h"
 #include "fdebug.h"
 
@@ -55,15 +49,14 @@ static void FXmacInitOnError(FXmacLwipPort *instance_p);
 static void FXmacSetupIsr(FXmacLwipPort *instance_p);
 
 static FXmacLwipPort fxmac_lwip_port_instance[FXMAC_NUM] =
-    {
-        [FXMAC0_ID] = {
-            .config = (0)},
-        [FXMAC1_ID] = {.config = (0)},
+{
+        [FXMAC0_ID] = {0},
+        [FXMAC1_ID] = {0},
 #if defined(FXMAC2_ID)
-        [FXMAC2_ID] = {.config = (0)},
+        [FXMAC2_ID] = {0},
 #endif
 #if defined(FXMAC3_ID)
-        [FXMAC3_ID] = {.config = (0)},
+        [FXMAC3_ID] = {0},
 #endif
 };
 
@@ -220,10 +213,7 @@ FError FXmacSgsend(FXmacLwipPort *instance_p, struct pbuf *p)
     FError status;
     FXmacBdRing *txring;
     u32 bdindex;
-    sys_prot_t lev;
     u32 max_fr_size;
-
-    lev = sys_arch_protect();
     
     txring = &(FXMAC_GET_TXRING(instance_p->instance));
 
@@ -235,7 +225,6 @@ FError FXmacSgsend(FXmacLwipPort *instance_p, struct pbuf *p)
     status = FXmacBdRingAlloc(txring, n_pbufs, &txbdset);
     if (status != FT_SUCCESS)
     {
-        sys_arch_unprotect(lev);
         FXMAC_LWIP_PORT_XMAC_PRINT_E("sgsend: Error allocating TxBD\r\n");
         return ERR_GENERAL;
     }
@@ -246,9 +235,8 @@ FError FXmacSgsend(FXmacLwipPort *instance_p, struct pbuf *p)
 
         if (instance_p->buffer.tx_pbufs_storage[bdindex])
         {
-            sys_arch_unprotect(lev);
             FXMAC_LWIP_PORT_XMAC_PRINT_E("PBUFS not available\r\n");
-            return ERR_GENERAL;
+            goto err;
         }
 
         /* Send the data from the pbuf to the interface, one pbuf at a
@@ -257,7 +245,7 @@ FError FXmacSgsend(FXmacLwipPort *instance_p, struct pbuf *p)
         FCacheDCacheFlushRange((uintptr)q->payload, (uintptr)q->len);
         FXMAC_BD_SET_ADDRESS_TX(txbd, (uintptr)q->payload);
 
-        if (instance_p->config & FXMAC_LWIP_PORT_CONFIG_JUMBO)
+        if (instance_p->feature & FXMAC_LWIP_PORT_CONFIG_JUMBO)
         {
             max_fr_size = FXMAC_MAX_FRAME_SIZE_JUMBO;
         }
@@ -284,6 +272,11 @@ FError FXmacSgsend(FXmacLwipPort *instance_p, struct pbuf *p)
         txbd = FXMAC_BD_RING_NEXT(txring, txbd);
     }
     FXMAC_BD_SET_LAST(last_txbd);
+    /* The bdindex always points to the first free_head in tx_bdrings */
+    if ((instance_p->instance).config.caps & FXMAC_CAPS_TAILPTR)
+    {   
+         bdindex = FXMAC_BD_TO_INDEX(txring, txbd);
+    }
     /* For fragmented packets, remember the 1st BD allocated for the 1st
        packet fragment. The used bit for this BD should be cleared at the end
        after clearing out used bits for other fragments. For packets without
@@ -304,10 +297,15 @@ FError FXmacSgsend(FXmacLwipPort *instance_p, struct pbuf *p)
     status = FXmacBdRingToHw(txring, n_pbufs, txbdset);
     if (status != FT_SUCCESS)
     {
-        sys_arch_unprotect(lev);
         FXMAC_LWIP_PORT_XMAC_PRINT_E("sgsend: Error submitting TxBD\r\n");
-        return ERR_GENERAL;
+        goto err;
     }
+
+    if ((instance_p->instance).config.caps & FXMAC_CAPS_TAILPTR)
+    {   
+        FXMAC_WRITEREG32((instance_p->instance).config.base_address, FXMAC_TAIL_QUEUE(0), BIT(31)|bdindex);
+    }
+
     /* Start transmit */
     FXMAC_WRITEREG32((instance_p->instance).config.base_address,
                      FXMAC_NWCTRL_OFFSET,
@@ -315,8 +313,9 @@ FError FXmacSgsend(FXmacLwipPort *instance_p, struct pbuf *p)
                                       FXMAC_NWCTRL_OFFSET) |
                       FXMAC_NWCTRL_STARTTX_MASK));
 
-    sys_arch_unprotect(lev);
-
+    return FT_SUCCESS;
+err:
+    FXmacBdRingUnAlloc(txring, n_pbufs, txbdset);
     return status;
 }
 
@@ -333,7 +332,7 @@ void SetupRxBds(FXmacLwipPort *instance_p, FXmacBdRing *rxring)
     {
         freebds--;
 
-        if (instance_p->config & FXMAC_LWIP_PORT_CONFIG_JUMBO)
+        if (instance_p->feature & FXMAC_LWIP_PORT_CONFIG_JUMBO)
         {
             p = pbuf_alloc(PBUF_RAW, FXMAC_MAX_FRAME_SIZE_JUMBO, PBUF_RAM);
         }
@@ -376,7 +375,7 @@ void SetupRxBds(FXmacLwipPort *instance_p, FXmacBdRing *rxring)
             return;
         }
 
-        if (instance_p->config & FXMAC_LWIP_PORT_CONFIG_JUMBO)
+        if (instance_p->feature & FXMAC_LWIP_PORT_CONFIG_JUMBO)
         {
             FCacheDCacheInvalidateRange((uintptr)p->payload, (uintptr)FXMAC_MAX_FRAME_SIZE_JUMBO);
         }
@@ -444,7 +443,7 @@ void FXmacRecvHandler(void *arg)
             /*
              * Adjust the buffer size to the actual number of bytes received.
              */
-            if (instance_p->config & FXMAC_LWIP_PORT_CONFIG_JUMBO)
+            if (instance_p->feature & FXMAC_LWIP_PORT_CONFIG_JUMBO)
             {
                 rx_bytes = FXMAC_GET_RX_FRAME_SIZE(curbdptr);
             }
@@ -585,7 +584,7 @@ FError FXmacInitDma(FXmacLwipPort *instance_p)
     FXMAC_LWIP_PORT_XMAC_PRINT_I("Allocate RX descriptors, 1 RxBD at a time.");
     for (i = 0; i < FXMAX_RX_PBUFS_LENGTH; i++)
     {
-        if (instance_p->config & FXMAC_LWIP_PORT_CONFIG_JUMBO)
+        if (instance_p->feature & FXMAC_LWIP_PORT_CONFIG_JUMBO)
         {
             p = pbuf_alloc(PBUF_RAW, FXMAC_MAX_FRAME_SIZE_JUMBO, PBUF_RAM);
         }
@@ -631,7 +630,7 @@ FError FXmacInitDma(FXmacLwipPort *instance_p)
         *temp = 0; /* Clear word 1 in  descriptor */
         DSB();
 
-        if (instance_p->config & FXMAC_LWIP_PORT_CONFIG_JUMBO)
+        if (instance_p->feature & FXMAC_LWIP_PORT_CONFIG_JUMBO)
         {
             FCacheDCacheInvalidateRange((uintptr)p->payload, (uintptr)FXMAC_MAX_FRAME_SIZE_JUMBO);
         }
@@ -647,6 +646,11 @@ FError FXmacInitDma(FXmacLwipPort *instance_p)
     FXmacSetQueuePtr(&(instance_p->instance), instance_p->instance.tx_bd_queue.bdring.phys_base_addr, 0, (u16)FXMAC_SEND);
     FXmacSetQueuePtr(&(instance_p->instance), instance_p->instance.rx_bd_queue.bdring.phys_base_addr, 0, (u16)FXMAC_RECV);
     
+    if ((instance_p->instance).config.caps & FXMAC_CAPS_TAILPTR)
+    {   
+        FXMAC_WRITEREG32((instance_p->instance).config.base_address, FXMAC_TAIL_QUEUE(0), BIT(31)|0);
+    }
+
     return 0;
 }
 
@@ -833,9 +837,6 @@ void FXmacLinkChange(void *args)
 {
     u32 ctrl;
     u32 link, link_status;
-    u32 speed;
-    u32 speed_bit;
-    u32 duplex;
     u32 status = FT_SUCCESS;
 
     FXmac *xmac_p;
@@ -846,66 +847,23 @@ void FXmacLinkChange(void *args)
 
     if (xmac_p->config.interface == FXMAC_PHY_INTERFACE_MODE_SGMII)
     {
-        FXMAC_LWIP_PORT_XMAC_PRINT_I("xmac_p->config.base_address is %p \r\n", xmac_p->config.base_address);
+        FXMAC_LWIP_PORT_XMAC_PRINT_I("xmac_p->config.base_address is %p", xmac_p->config.base_address);
         ctrl = FXMAC_READREG32(xmac_p->config.base_address, FXMAC_PCS_AN_LP_OFFSET);
-        link = (ctrl & FXMAC_PCS_LINK_PARTNER_NEXT_PAGE_STATUS) >> 15;
-        FXMAC_LWIP_PORT_XMAC_PRINT_I("link status is 0x%x\r\n", link);
+        link = (ctrl & FXMAC_PCS_LINK_PARTNER_NEXT_PAGE_STATUS) >> FXMAC_PCS_LINK_PARTNER_NEXT_PAGE_OFFSET;
 
         switch (link)
         {
         case 0:
+            FXMAC_LWIP_PORT_XMAC_PRINT_I("link status is down");
             link_status = FXMAC_LINKDOWN;
             break;
         case 1:
+            FXMAC_LWIP_PORT_XMAC_PRINT_I("link status is up");
             link_status = FXMAC_LINKUP;
             break;
         default:
             FXMAC_LWIP_PORT_XMAC_PRINT_E("link status is error 0x%x \r\n", link);
             return;
-        }
-
-        if (xmac_p->config.auto_neg == 0)
-        {
-            if (link_status == FXMAC_LINKUP)
-            {
-                FXMAC_LWIP_PORT_XMAC_PRINT_I("No neg link up (%d/%s)\r\n", xmac_p->config.speed, xmac_p->config.duplex == 1 ? "FULL" : "Half");
-                xmac_p->link_status = FXMAC_NEGOTIATING;
-            }
-            else
-            {
-                FXMAC_LWIP_PORT_XMAC_PRINT_I("No neg link down \r\n");
-                xmac_p->link_status = FXMAC_LINKDOWN;
-            }
-        }
-
-        /* read sgmii reg to get status */
-        ctrl = FXMAC_READREG32(xmac_p->config.base_address, FXMAC_PCS_AN_LP_OFFSET);
-        speed_bit = (ctrl & FXMAC_PCS_AN_LP_SPEED) >> FXMAC_PCS_AN_LP_SPEED_OFFSET;
-        duplex = (ctrl & FXMAC_PCS_AN_LP_DUPLEX) >> FXMAC_PCS_AN_LP_DUPLEX_OFFSET;
-
-        if (speed_bit == 2)
-        {
-            speed = FXMAC_SPEED_1000;
-        }
-        else if (speed_bit == 1)
-        {
-            speed = FXMAC_SPEED_100;
-        }
-        else
-        {
-            speed = FXMAC_SPEED_10;
-        }
-
-        if (link_status != xmac_p->link_status)
-        {
-            FXMAC_LWIP_PORT_XMAC_PRINT_I("sgmii link_status has changed \r\n");
-        }
-
-        /* add erase NCFGR config */
-        if ((speed != xmac_p->config.speed) || (duplex != xmac_p->config.duplex))
-        {
-            FXMAC_LWIP_PORT_XMAC_PRINT_I("sgmii link_status has changed \r\n");
-            FXMAC_LWIP_PORT_XMAC_PRINT_I("new speed is %d, duplex is %d\r\n", speed, duplex);
         }
 
         if (link_status == FXMAC_LINKUP)
@@ -918,8 +876,7 @@ void FXmacLinkChange(void *args)
         }
         else
         {
-            xmac_p->link_status = link_status;
-            FXMAC_LWIP_PORT_XMAC_PRINT_I("change status is 0x%x", link_status);
+            xmac_p->link_status = FXMAC_LINKDOWN;
         }
     }
 }
@@ -990,7 +947,7 @@ enum lwip_port_link_status FXmacLwipPortLinkDetect(FXmacLwipPort *instance_p)
         if ((phy_link_status == FXMAC_LINKUP) && phy_autoneg_status(xmac_p, xmac_p->phy_address))
         {
             err_t phy_ret;
-            phy_ret = FXmacPhyInit(xmac_p, xmac_p->config.speed, xmac_p->config.duplex, xmac_p->config.auto_neg);
+            phy_ret = FXmacPhyInit(xmac_p, xmac_p->config.speed, xmac_p->config.duplex, xmac_p->config.auto_neg,XMAC_PHY_RESET_DISABLE);
 
             if (phy_ret != FT_SUCCESS)
             {
@@ -1031,7 +988,7 @@ enum lwip_port_link_status FXmacPhyReconnect(struct LwipPort *xmac_netif_p)
         {
             /* 重新自协商 */
             err_t phy_ret;
-            phy_ret = FXmacPhyInit(xmac_p, xmac_p->config.speed, xmac_p->config.duplex, xmac_p->config.auto_neg);
+            phy_ret = FXmacPhyInit(xmac_p, xmac_p->config.speed, xmac_p->config.duplex, xmac_p->config.auto_neg,XMAC_PHY_RESET_DISABLE);
             if (phy_ret != FT_SUCCESS)
             {
                 FXMAC_LWIP_PORT_XMAC_PRINT_E("FXmacPhyInit is error \r\n");
@@ -1121,37 +1078,22 @@ static void FXmacInitOnError(FXmacLwipPort *instance_p)
         FXMAC_LWIP_PORT_XMAC_PRINT_E("In %s:Emac Mac Address set failed...\r\n", __func__);
     }
 }
-
-/* step 1: initialize instance */
-/* step 2: depend on config set some options : JUMBO / IGMP */
-/* step 3: FXmacSelectClk */
-/* step 4: FXmacInitInterface */
-/* step 5: initialize phy */
-/* step 6: initialize dma */
-/* step 7: initialize interrupt */
-/* step 8: start mac */
-
-FError FXmacLwipPortInit(FXmacLwipPort *instance_p)
+static FError FXmacLwipPortConfigConvert(FXmacLwipPort *instance_p,FXmacConfig* xmac_config_p)
 {
-    FXmacConfig mac_config;
+    
     const FXmacConfig *mac_config_p;
     FXmacPhyInterface interface = FXMAC_PHY_INTERFACE_MODE_SGMII;
-    FXmac *xmac_p;
-    u32 dmacrreg;
-    FError status;
-    FASSERT(instance_p != NULL);
-    FASSERT(instance_p->mac_config.instance_id < FXMAC_NUM);
 
-    xmac_p = &instance_p->instance;
-    FXMAC_LWIP_PORT_XMAC_PRINT_I("instance_id IS %d \r\n", instance_p->mac_config.instance_id);
-    mac_config_p = FXmacLookupConfig(instance_p->mac_config.instance_id);
+    mac_config_p = FXmacLookupConfig(instance_p->xmac_port_config.instance_id);
     if (mac_config_p == NULL)
     {
-        FXMAC_LWIP_PORT_XMAC_PRINT_E("FXmacLookupConfig is error , instance_id is %d", instance_p->mac_config.instance_id);
+        FXMAC_LWIP_PORT_XMAC_PRINT_E("FXmacLookupConfig is error , instance_id is %d", instance_p->xmac_port_config.instance_id);
         return FREERTOS_XMAC_INIT_ERROR;
     }
-    mac_config = *mac_config_p;
-    switch (instance_p->mac_config.interface)
+    
+    memcpy(xmac_config_p,mac_config_p,sizeof (FXmacConfig));
+
+    switch (instance_p->xmac_port_config.interface)
     {
     case FXMAC_LWIP_PORT_INTERFACE_SGMII:
         interface = FXMAC_PHY_INTERFACE_MODE_SGMII;
@@ -1167,52 +1109,120 @@ FError FXmacLwipPortInit(FXmacLwipPort *instance_p)
         break;
     case FXMAC_LWIP_PORT_INTERFACE_USXGMII:
         FXMAC_LWIP_PORT_XMAC_PRINT_I("USXGMII select");
-        FXMAC_LWIP_PORT_XMAC_PRINT_I("************* speed is %d************* ",instance_p->mac_config.phy_speed);
+        instance_p->xmac_port_config.phy_speed = FXMAC_PHY_SPEED_10G ;
         interface = FXMAC_PHY_INTERFACE_MODE_USXGMII;
         break;
     default:
-        FXMAC_LWIP_PORT_XMAC_PRINT_E("update interface is error , interface is %d", instance_p->mac_config.instance_id);
+        FXMAC_LWIP_PORT_XMAC_PRINT_E("update interface is error , interface is %d", instance_p->xmac_port_config.instance_id);
         return FREERTOS_XMAC_INIT_ERROR;
     }
-    mac_config.interface = interface;
+    xmac_config_p->interface = interface;
 
-    if (instance_p->mac_config.autonegotiation)
+    if (instance_p->xmac_port_config.autonegotiation)
     {
-        mac_config.auto_neg = 1;
+        xmac_config_p->auto_neg = 1;
     }
     else
     {
-        mac_config.auto_neg = 0;
+        xmac_config_p->auto_neg = 0;
     }
 
-    switch (instance_p->mac_config.phy_speed)
+    switch (instance_p->xmac_port_config.phy_speed)
     {
     case FXMAC_PHY_SPEED_10M:
-        mac_config.speed = FXMAC_SPEED_10;
+        xmac_config_p->speed = FXMAC_SPEED_10;
         break;
     case FXMAC_PHY_SPEED_100M:
-        mac_config.speed = FXMAC_SPEED_100;
+        xmac_config_p->speed = FXMAC_SPEED_100;
         break;
     case FXMAC_PHY_SPEED_1000M:
-        mac_config.speed = FXMAC_SPEED_1000;
+        xmac_config_p->speed = FXMAC_SPEED_1000;
         break;
     case FXMAC_PHY_SPEED_10G:
         FXMAC_LWIP_PORT_XMAC_PRINT_I("select FXMAC_PHY_SPEED_10G");
-        mac_config.speed = FXMAC_SPEED_10000;
+        xmac_config_p->speed = FXMAC_SPEED_10000;
         break;
     default:
-        FXMAC_LWIP_PORT_XMAC_PRINT_E("setting speed is not valid , speed is %d", instance_p->mac_config.phy_speed);
+        FXMAC_LWIP_PORT_XMAC_PRINT_E("setting speed is not valid , speed is %d", instance_p->xmac_port_config.phy_speed);
         return FREERTOS_XMAC_INIT_ERROR;
     }
 
-    switch (instance_p->mac_config.phy_duplex)
+    switch (instance_p->xmac_port_config.phy_duplex)
     {
     case FXMAC_PHY_HALF_DUPLEX:
-        mac_config.duplex = 0;
+        xmac_config_p->duplex = 0;
         break;
     case FXMAC_PHY_FULL_DUPLEX:
-        mac_config.duplex = 1;
+        xmac_config_p->duplex = 1;
         break;
+    }
+
+    return FT_SUCCESS;
+
+}
+
+
+void FxmacFeatureSetOptions(u32 feature,FXmac* xmac_p)
+{
+    u32 options=0;
+    if (feature & FXMAC_LWIP_PORT_CONFIG_JUMBO)
+    {
+        FXMAC_LWIP_PORT_XMAC_PRINT_I("FXMAC_JUMBO_ENABLE_OPTION is ok");
+        options |= FXMAC_JUMBO_ENABLE_OPTION;
+    }
+    
+    if (feature & FXMAC_LWIP_PORT_CONFIG_UNICAST_ADDRESS_FILITER)
+    {
+        FXMAC_LWIP_PORT_XMAC_PRINT_I("FXMAC_UNICAST_OPTION is ok");
+        options |= FXMAC_UNICAST_OPTION;
+    }
+
+    if (feature & FXMAC_LWIP_PORT_CONFIG_MULTICAST_ADDRESS_FILITER)
+    {
+        FXMAC_LWIP_PORT_XMAC_PRINT_I("FXMAC_MULTICAST_OPTION is ok");
+        options |= FXMAC_MULTICAST_OPTION;
+    }
+    /* enable copy all frames */
+    if (feature & FXMAC_LWIP_PORT_CONFIG_COPY_ALL_FRAMES)
+    {
+        FXMAC_LWIP_PORT_XMAC_PRINT_I("FXMAC_PROMISC_OPTION is ok");
+        options |= FXMAC_PROMISC_OPTION;
+    }
+      /* close fcs check */
+    if (feature & FXMAC_LWIP_PORT_CONFIG_CLOSE_FCS_CHECK)
+    {
+        FXMAC_LWIP_PORT_XMAC_PRINT_I("FXMAC_FCS_STRIP_OPTION is ok");
+        options |= FXMAC_FCS_STRIP_OPTION;
+    }
+    FXmacSetOptions(xmac_p, options, 0);
+    
+}
+/* step 1: initialize instance */
+/* step 2: depend on config set some options : JUMBO / IGMP */
+/* step 3: FXmacSelectClk */
+/* step 4: FXmacInitInterface */
+/* step 5: initialize phy */
+/* step 6: initialize dma */
+/* step 7: initialize interrupt */
+/* step 8: start mac */
+
+FError FXmacLwipPortInit(FXmacLwipPort *instance_p)
+{
+    FXmacConfig mac_config;
+    FXmac *xmac_p;
+    u32 dmacrreg;
+    FError status;
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->xmac_port_config.instance_id < FXMAC_NUM);
+
+    xmac_p = &instance_p->instance; 
+    FXMAC_LWIP_PORT_XMAC_PRINT_I("instance_id IS %d \r\n", instance_p->xmac_port_config.instance_id);
+    
+
+    status = FXmacLwipPortConfigConvert(instance_p,&mac_config);
+    if (status != FT_SUCCESS)
+    {
+        FXMAC_LWIP_PORT_XMAC_PRINT_E("In %s: FXmacLwipPortControl Convert to FXmacConfig Failed....\r\n", __func__);
     }
 
     status = FXmacCfgInitialize(xmac_p, &mac_config);
@@ -1221,34 +1231,19 @@ FError FXmacLwipPortInit(FXmacLwipPort *instance_p)
         FXMAC_LWIP_PORT_XMAC_PRINT_E("In %s:EmacPs Configuration Failed....\r\n", __func__);
     }
 
-    if (instance_p->config & FXMAC_LWIP_PORT_CONFIG_JUMBO)
-    {
-        FXMAC_LWIP_PORT_XMAC_PRINT_I("FXMAC_JUMBO_ENABLE_OPTION is ok");
-        FXmacSetOptions(xmac_p, FXMAC_JUMBO_ENABLE_OPTION, 0);
-    }
-    
-    if (instance_p->config & FXMAC_LWIP_PORT_CONFIG_UNICAST_ADDRESS_FILITER)
-    {
-        FXMAC_LWIP_PORT_XMAC_PRINT_I("FXMAC_UNICAST_OPTION is ok");
-        FXmacSetOptions(xmac_p, FXMAC_UNICAST_OPTION, 0);
-    }
-
-    if (instance_p->config & FXMAC_LWIP_PORT_CONFIG_MULTICAST_ADDRESS_FILITER)
-    {
-        FXMAC_LWIP_PORT_XMAC_PRINT_I("FXMAC_MULTICAST_OPTION is ok");
-        FXmacSetOptions(xmac_p, FXMAC_MULTICAST_OPTION, 0);
-    }
-    
-    if (instance_p->config & FXMAC_LWIP_PORT_CONFIG_RX_POLL_RECV)
+    if (instance_p->feature & FXMAC_LWIP_PORT_CONFIG_RX_POLL_RECV)
     {
         xmac_p->mask &= (~FXMAC_IXR_RXCOMPL_MASK);
     }
 
-    /* enable copy all frames */
-    if (instance_p->config & FXMAC_LWIP_PORT_CONFIG_COPY_ALL_FRAMES)
-    {
-        FXmacSetOptions(xmac_p, FXMAC_PROMISC_OPTION, 0);
+    if ((instance_p->instance).config.caps & FXMAC_CAPS_TAILPTR)
+    {   
+        FXmacSetOptions(xmac_p, FXMAC_TAIL_PTR_OPTION, 0);
+        xmac_p->mask &= (~FXMAC_IXR_TXUSED_MASK);
     }
+
+
+    FxmacFeatureSetOptions(instance_p->feature,xmac_p);
 
     status = FXmacSetMacAddress(xmac_p, (void *)(instance_p->hwaddr), 0);
     if (status != FT_SUCCESS)
@@ -1256,16 +1251,10 @@ FError FXmacLwipPortInit(FXmacLwipPort *instance_p)
         FXMAC_LWIP_PORT_XMAC_PRINT_E("In %s:Emac Mac Address set failed...\r\n", __func__);
     }
 
-    /* close fcs check */
-    if (instance_p->config & FXMAC_LWIP_PORT_CONFIG_CLOSE_FCS_CHECK)
-    {
-        FXmacSetOptions(xmac_p, FXMAC_FCS_STRIP_OPTION, 0);
-    }
-
-    if(interface != FXMAC_PHY_INTERFACE_MODE_USXGMII)
+    if(mac_config.interface != FXMAC_PHY_INTERFACE_MODE_USXGMII)
     {
         /* initialize phy */
-        status = FXmacPhyInit(xmac_p, xmac_p->config.speed, xmac_p->config.duplex, xmac_p->config.auto_neg);
+        status = FXmacPhyInit(xmac_p, xmac_p->config.speed, xmac_p->config.duplex, xmac_p->config.auto_neg,XMAC_PHY_RESET_ENABLE);
         if (status != FT_SUCCESS)
         {
             FXMAC_LWIP_PORT_XMAC_PRINT_W("FXmacPhyInit is error \r\n");
@@ -1292,10 +1281,6 @@ FError FXmacLwipPortInit(FXmacLwipPort *instance_p)
     return FT_SUCCESS;
 }
 
-FError FXmacLwipPortConfig(FXmacLwipPort *instance_p, int cmd, void *arg)
-{
-    return FT_SUCCESS;
-}
 
 /**
  * @name: FXmacLwipPortRx
@@ -1350,7 +1335,8 @@ FError FXmacLwipPortTx(FXmacLwipPort *instance_p, void *tx_buf)
     }
 
     p = tx_buf;
-
+    sys_prot_t lev;
+    lev=sys_arch_protect();
     /* check if space is available to send */
     freecnt = IsTxSpaceAvailable(instance_p);
 
@@ -1362,8 +1348,7 @@ FError FXmacLwipPortTx(FXmacLwipPort *instance_p, void *tx_buf)
 
     if (IsTxSpaceAvailable(instance_p))
     {
-        FXmacLwipPortOutput(instance_p, p);
-        ret = FT_SUCCESS;
+        ret = FXmacLwipPortOutput(instance_p, p);
     }
     else
     {
@@ -1373,22 +1358,16 @@ FError FXmacLwipPortTx(FXmacLwipPort *instance_p, void *tx_buf)
         FXMAC_LWIP_PORT_XMAC_PRINT_E("pack dropped, no space\r\n");
         ret = FREERTOS_XMAC_NO_VALID_SPACE;
     }
-
+    sys_arch_unprotect(lev);
     return ret;
 }
 
-FXmacLwipPort *FXmacLwipPortGetInstancePointer(FXmacLwipPortControl *config_p)
+FXmacLwipPort * FXmacLwipPortGetInstancePointer(u32 FXmacLwipPortInstanceID)
 {
+    FASSERT(FXmacLwipPortInstanceID < FXMAC_NUM);
+    
     FXmacLwipPort *instance_p;
-    FASSERT(config_p != NULL);
-    FASSERT(config_p->instance_id < FXMAC_NUM);
-    FASSERT_MSG(config_p->interface < FXMAC_LWIP_PORT_INTERFACE_LENGTH, "config_p->interface %d is over %d", config_p->interface, FXMAC_LWIP_PORT_INTERFACE_LENGTH);
-    FASSERT_MSG(config_p->autonegotiation <= 1, "config_p->autonegotiation %d is over 1", config_p->autonegotiation);
-    FASSERT_MSG(config_p->phy_speed <= FXMAC_PHY_SPEED_10G, "config_p->phy_speed %d is over 1000", config_p->phy_speed);
-    FASSERT_MSG(config_p->phy_duplex <= FXMAC_PHY_FULL_DUPLEX, "config_p->phy_duplex %d is over FXMAC_PHY_FULL_DUPLEX", config_p->phy_duplex);
-
-    instance_p = &fxmac_lwip_port_instance[config_p->instance_id];
-    memcpy(&instance_p->mac_config, config_p, sizeof(FXmacLwipPortControl));
+    instance_p = &fxmac_lwip_port_instance[FXmacLwipPortInstanceID];
     return instance_p;
 }
 

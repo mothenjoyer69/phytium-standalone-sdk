@@ -52,7 +52,7 @@
 #endif
 
 #if LWIP_IGMP
-static err_t xmac_filter_update (struct netif *netif,const ip_addr_t *group, enum netif_mac_filter_action action);
+static err_t xmac_filter_update (struct netif *netif,const ip4_addr_t *group, enum netif_mac_filter_action action);
 static u8_t xmac_multicast_entry_mask = 0;
 #endif
 
@@ -266,41 +266,16 @@ static void ethernetif_input(struct netif *netif)
     return;
 }
 
-static err_t low_level_init(struct netif *netif)
+static void UserConfigConvert(FXmacLwipPort * instance_p, UserConfig * config_p)
 {
-    uintptr mac_address = (uintptr)(netif->state);
-    struct LwipPort *lwip_port;
-    FXmacLwipPort *instance_p;
-    FXmac *xmac_p = NULL;
-    FError ret;
-    u32 dmacrreg;
-    FXmacLwipPortControl mac_lwip_port_config;
-    s32_t status = FT_SUCCESS;
-    FASSERT(netif != NULL);
-    FASSERT(netif->state != NULL);
-    UserConfig *config_p;
+
+    FASSERT(config_p != NULL);
+    FASSERT_MSG(config_p->autonegotiation <= 1, "config_p->autonegotiation %d is over 1", config_p->autonegotiation);
+    FASSERT_MSG(config_p->phy_speed <= FXMAC_PHY_SPEED_10G, "config_p->phy_speed %d is over 1000", config_p->phy_speed);
+    FASSERT_MSG(config_p->phy_duplex <= FXMAC_PHY_FULL_DUPLEX, "config_p->phy_duplex %d is over FXMAC_PHY_FULL_DUPLEX", config_p->phy_duplex);
+
+    FXmacLwipPortConfig mac_lwip_port_config;
     
-    /* step 1：malloc lwip port object */
-    lwip_port = mem_malloc(sizeof *lwip_port);
-    if (lwip_port == NULL)
-    {
-        LWIP_DEBUGF(NETIF_DEBUG, ("lwip_port init: out of memory\r\n"));
-        return ERR_MEM;
-    }
-
-
-    /* obtain config of this emac */
-    FXMAC_LWIP_NET_PRINT_I("netif->state is %p \r\n ",netif->state);
-
-    config_p = (UserConfig *)netif->state;
-    if(config_p == NULL)
-    {
-        FXMAC_LWIP_NET_PRINT_E("UserConfig is NULL");
-        goto failed;
-    }
-
-    mac_lwip_port_config.instance_id = config_p->mac_instance;
-
     switch (config_p->mii_interface)
     {
         case LWIP_PORT_INTERFACE_RGMII:
@@ -317,31 +292,65 @@ static err_t low_level_init(struct netif *netif)
             break;
     }
 
+    mac_lwip_port_config.instance_id = config_p->mac_instance;
     mac_lwip_port_config.autonegotiation = config_p->autonegotiation; /* 1 is autonegotiation ,0 is manually set */
     mac_lwip_port_config.phy_speed = config_p->phy_speed;  /* FXMAC_PHY_SPEED_XXX */
     mac_lwip_port_config.phy_duplex = config_p->phy_duplex; /* FXMAC_PHY_XXX_DUPLEX */
 
-    instance_p = FXmacLwipPortGetInstancePointer(&mac_lwip_port_config);
+    instance_p->xmac_port_config= mac_lwip_port_config;
+    instance_p->feature = config_p->capability;
+
+}
+static err_t low_level_init(struct netif *netif)
+{
+    struct LwipPort *lwip_port;
+    FXmacLwipPort *instance_p;
+    FError ret;
+    FXmacLwipPortConfig mac_lwip_port_config;
+    UserConfig * user_config;
+    
+    FASSERT(netif != NULL);
+    FASSERT(netif->state != NULL);
+    /* step 1：malloc lwip port object */
+    lwip_port = mem_malloc(sizeof *lwip_port);
+    if (lwip_port == NULL)
+    {
+        LWIP_DEBUGF(NETIF_DEBUG, ("lwip_port init: out of memory\r\n"));
+        return ERR_MEM;
+    }
+
+
+    /* obtain config of this emac */
+    FXMAC_LWIP_NET_PRINT_I("netif->state is %p \r\n ",netif->state);
+
+    user_config = (UserConfig *)netif->state;
+    if(user_config == NULL)
+    {
+        FXMAC_LWIP_NET_PRINT_E("UserConfig is NULL");
+        mem_free(lwip_port);
+        return ERR_MEM;
+    }
+
+    instance_p = FXmacLwipPortGetInstancePointer(user_config->mac_instance);
     if(instance_p == NULL)
     {
         FXMAC_LWIP_NET_PRINT_E("FXmacLwipPortGetInstancePointer is error\r\n");
+        mem_free(lwip_port);
         return ERR_ARG;
     }
 
-    for (int i = 0; i < 6; i++)
+    UserConfigConvert(instance_p,user_config);
+
+    for (int i = 0; i < FXMAX_MAX_HARDWARE_ADDRESS_LENGTH; i++)
     {
         instance_p->hwaddr[i] = netif->hwaddr[i];
     }
 
-#if LWIP_IPV6
-    instance_p->config = FXMAC_LWIP_PORT_CONFIG_COPY_ALL_FRAMES;
-#endif
-
     ret = FXmacLwipPortInit(instance_p);
-
     if (ret != FT_SUCCESS)
     {
         FXMAC_LWIP_NET_PRINT_E("FXmacLwipPortInit is error\r\n");
+        mem_free(lwip_port);
         return ERR_ARG;
     }
 
@@ -350,7 +359,7 @@ static err_t low_level_init(struct netif *netif)
     instance_p->stack_pointer = lwip_port;
 
     /* maximum transfer unit */
-    if(instance_p->config & FXMAC_LWIP_PORT_CONFIG_JUMBO) 
+    if(instance_p->feature & FXMAC_LWIP_PORT_CONFIG_JUMBO) 
     {
         netif->mtu = FXMAC_MTU_JUMBO;
     }
@@ -359,10 +368,16 @@ static err_t low_level_init(struct netif *netif)
         netif->mtu = FXMAC_MTU;
     }
 
-    if(instance_p->config & FXMAC_LWIP_PORT_CONFIG_UNICAST_ADDRESS_FILITER) 
+    if(instance_p->feature & FXMAC_LWIP_PORT_CONFIG_UNICAST_ADDRESS_FILITER) 
     {
-       LWIP_DEBUGF(NETIF_DEBUG, ("Set unicast hash table!!\n"));
-       FXmac_SetHash(&instance_p->instance, netif->hwaddr);
+        LWIP_DEBUGF(NETIF_DEBUG, ("Set unicast hash table!!\n"));
+        ret = FXmac_SetHash(&instance_p->instance, netif->hwaddr);
+        if (ret != FT_SUCCESS)
+        {
+            FXMAC_LWIP_NET_PRINT_E("Set unicast hash table is error\r\n");
+            mem_free(lwip_port);
+            return ERR_ARG;
+        }
     }
 
     netif->flags = NETIF_FLAG_BROADCAST | NETIF_FLAG_ETHARP |
@@ -385,9 +400,6 @@ static err_t low_level_init(struct netif *netif)
     lwip_port->ops.eth_poll = ethernetif_poll;
     FXMAC_LWIP_NET_PRINT_I("ready to leave netif \r\n");
     return ERR_OK;
-failed:
-    mem_free(lwip_port);
-    return ERR_MEM;
 }
 
 #if !LWIP_ARP
@@ -502,7 +514,7 @@ static void xmac_hash_update (struct netif *netif, u8_t *ip_addr,
 	SYS_ARCH_UNPROTECT(lev);
 }
 
-static err_t xmac_filter_update (struct netif *netif, const ip_addr_t *group,enum netif_mac_filter_action action)
+static err_t xmac_filter_update (struct netif *netif, const ip4_addr_t *group,enum netif_mac_filter_action action)
 {
 	u8_t temp_mask;
 	unsigned int i;

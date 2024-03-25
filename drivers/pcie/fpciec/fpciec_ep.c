@@ -26,7 +26,7 @@
 #include <string.h>
 #include <stdint.h>
 #include "fassert.h"
-#include "fdebug.h"
+#include "fdrivers_port.h"
 
 
 #define FPCIEC_EP_DEBUG_TAG "FPCIEC_EP"

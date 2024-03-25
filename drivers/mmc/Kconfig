@@ -5,13 +5,11 @@ config ENABLE_FSDMMC
     depends on USE_SDMMC
     help
         Select FSdmmc driver component
-
-config ENABLE_FSDIO
+	
+config ENABLE_FSDIF
     bool
-    prompt "Use FSdio"
+    prompt "Use FSdif"
     default n
     depends on USE_SDMMC
     help
-        Select FSdio driver component
-	
-	
+        Select FSdif driver component

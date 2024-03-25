@@ -71,7 +71,7 @@ int FSataFatfsExample()
     if (ret != 0)
     {
         printf("ff_setup failed.\n");
-        return ret;
+        goto exit;
     }
     /*print relevant information after successful set up fatfs*/
     ff_dump_info(path_buff);
@@ -81,32 +81,33 @@ int FSataFatfsExample()
     if (ret != 0)
     {
         printf("ff_speed_bench failed.\n");
-        return ret;
+        goto exit;
     }
     /*basic test*/
     ret = ff_basic_test(mount_point, file_path);
     if (ret != 0)
     {
         printf("mount_point failed.\n");
-        return ret;
+        goto exit;
     }
     /*cycle test*/
     ret = ff_cycle_test(path_buff, cyc);
     if (ret != 0)
     {
         printf("ff_cycle_test failed.\n");
-        return ret;
+        goto exit;
     }
 
+exit:
     /* print message on sata fatfs example run result */
     if (0 == ret)
     {
-        printf("%s@%d: sata fatfs example successfully !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: sata fatfs example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: sata fatfs example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: sata fatfs example [failure].\r\n", __func__, __LINE__);
     }
 
-    return 0;
+    return ret;
 }

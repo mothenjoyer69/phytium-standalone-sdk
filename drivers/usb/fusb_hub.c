@@ -23,8 +23,7 @@
  * 1.0   zhugengyu  2022/2/7    init commit
  */
 
-#include "fkernel.h"
-#include "fdebug.h"
+#include "fdrivers_port.h"
 #include "fassert.h"
 
 #include "fusb_private.h"

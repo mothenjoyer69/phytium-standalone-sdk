@@ -181,13 +181,6 @@ SECTIONS
         HeapLimit = .;
     } > MEMORY_SPACE
 
-    .fpu_stack(NOLOAD):{
-        . = ALIGN(64);
-        _fpu_stack_end = .;
-        . += CONFIG_FPU_STACK_SIZE;
-        __fpu_stack = .;
-    } > MEMORY_SPACE
-
     .stack (NOLOAD) : {
         . = ALIGN(64);
         _el1_stack_end = .;

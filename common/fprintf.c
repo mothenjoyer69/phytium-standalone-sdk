@@ -26,10 +26,8 @@
 #include <stdarg.h>
 #include "fearly_uart.h"
 
-#define putchar(c) OutByte(c)
 #define PAD_RIGHT 1
 #define PAD_ZERO 2
-
 static void printchar(char **str, int c)
 {
     if (str)
@@ -39,7 +37,7 @@ static void printchar(char **str, int c)
     }
     else
     {
-        (void)putchar((const char)c);
+        printf_call((const char)c);
     }
 }
 

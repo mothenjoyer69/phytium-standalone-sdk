@@ -27,9 +27,8 @@
 #include <string.h>
 #include "fparameters.h"
 #include "fio.h"
-#include "fkernel.h"
 #include "fassert.h"
-#include "fdebug.h"
+#include "fdrivers_port.h"
 
 #include "fioctrl_hw.h"
 #include "fioctrl.h"
@@ -138,6 +137,7 @@ FIOCtrlFunc FIOCtrlGetFunc(FIOCtrl *instance_p, const FIOCtrlPinIndex pin)
 FError FIOCtrlSetFunc(FIOCtrl *instance_p, const FIOCtrlPinIndex pin, FIOCtrlFunc func)
 {
     FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     FIOCTRL_ASSERT_REG_OFF(pin);
     FIOCTRL_ASSERT_FUNC(func);
 

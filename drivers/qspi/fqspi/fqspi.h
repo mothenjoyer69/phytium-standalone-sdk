@@ -32,10 +32,9 @@ extern "C"
 {
 #endif
 
-#include "fkernel.h"
 #include "ftypes.h"
 #include "ferror_code.h"
-#include "fdebug.h"
+#include "fdrivers_port.h"
 #include "fparameters.h"
 
 #define FQSPI_SUCCESS      FT_SUCCESS
@@ -135,7 +134,7 @@ typedef struct
     u32 instance_id;  /* Id of device */
     uintptr base_addr; /* Base address of qspi */
     uintptr mem_start; /* Start address of qspi memory */
-    u32 capacity;    /* Flash capacity */
+    u32 capacity;    /* Id of flash capacity */
     u32 dev_num;      /* Qspi device number */
     u32 channel;     /* channel number, cs number */
 } FQspiConfig;

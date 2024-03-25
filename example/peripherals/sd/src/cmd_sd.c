@@ -20,6 +20,9 @@
  *  Ver      Who        Date         Changes
  * -----    ------     --------    --------------------------------------
  *  1.0   liqiaozhong  2023/4/7    first commit with init and RW examples
+ *  2.0   zhugengyu    2023/10/10  replace sdmmc component as fsl_sdmmc
+ *  2.1   zhugengyu    2023/10/23  add sdio card detect examples 
+ *  2.2   huangjin     2023/12/22  update according to pd2308
  */
 
 /***************************** Include Files *********************************/
@@ -36,19 +39,22 @@
 
 #include "ftypes.h"
 
-#if defined(CONFIG_TARGET_E2000)
-#include "emmc_detect_example.h"
-#include "emmc_read_write_example.h"
-#endif
-
-#if defined(CONFIG_SDMMC_USE_FSDIO)
-#include "sdio_tf_detect_example.h"
-#include "sdio_tf_read_write_example.h"
-#endif
-
-#if defined(CONFIG_SDMMC_USE_FSDMMC)
+#if defined(CONFIG_FSL_SDMMC_USE_FSDMMC)
 #include "sdmmc_tf_detect_example.h"
 #include "sdmmc_tf_read_write_example.h"
+#endif
+
+#if defined(CONFIG_FSL_SDMMC_USE_FSDIF)
+#include "sdif_tf_detect_example.h"
+#include "sdif_tf_read_write_example.h"
+#include "sdif_tf_bench_example.h"
+#include "sdif_tf_partition_example.h"
+
+#include "sdif_emmc_detect_example.h"
+#include "sdif_emmc_read_write_example.h"
+#include "sdif_emmc_bench_example.h"
+
+#include "sdif_sdio_detect_example.h"
 #endif
 
 enum
@@ -63,19 +69,27 @@ enum
 static void FSdExampleUsage(void)
 {
     printf("Usage:\r\n");
-#if defined(CONFIG_SDMMC_USE_FSDIO)
-    printf("sd sdio_tf_detect_example\r\n");
-    printf("-- run sdio TF card detect example.\r\n");
-    printf("sd sdio_tf_read_write_example\r\n");
-    printf("-- run sdio TF card read and write example.\r\n");
-    #ifndef CONFIG_TARGET_PHYTIUMPI
-    printf("sd emmc_detect_example\r\n");
-    printf("-- run eMMC detect example.\r\n");
-    printf("sd emmc_read_write_example\r\n");
-    printf("-- run eMMC read and write example.\r\n");
-    #endif
+#if defined(CONFIG_FSL_SDMMC_USE_FSDIF)
+    printf("sd sdif_tf_detect_example [uhs]\r\n");
+    printf("-- run sdif TF card detect example.\r\n");
+    printf("sd sdif_tf_read_write_example [uhs]\r\n");
+    printf("-- run sdif TF card read and write example.\r\n");
+    printf("sd sdif_tf_partition_example [uhs]\r\n");
+    printf("-- run sdif TF card partition detect example.\r\n");
+    printf("sd sdif_tf_bench_example [uhs]\r\n");
+    printf("-- speed bench of sdif TF card read and write example.\r\n");
+#ifndef CONFIG_PD2308_DEMO_BOARD
+    printf("sd sdif_emmc_detect_example\r\n");
+    printf("-- run sdif eMMC card detect example.\r\n");
+    printf("sd sdif_emmc_read_write_example\r\n");
+    printf("-- run sdif eMMC card read and write example.\r\n");
+    printf("sd sdif_emmc_bench_example\r\n");
+    printf("-- speed bench of sdif eMMC card read and write example.\r\n");
 #endif
-#if defined(CONFIG_SDMMC_USE_FSDMMC)
+    printf("sd sdif_sdio_detect_example\r\n");
+    printf("-- run sdif SDIO card detect example.\r\n");
+#endif
+#if defined(CONFIG_FSL_SDMMC_USE_FSDMMC)
     printf("sd sdmmc_tf_detect_example\r\n");
     printf("-- run sdmmc TF card detect example.\r\n");
     printf("sd sdmmc_tf_read_write_example\r\n");
@@ -95,30 +109,58 @@ static int FSdExampleEntry(int argc, char *argv[])
         return FSD_EXAMPLE_INVALID_PARAM;
     }
 
+#if defined(CONFIG_FSL_SDMMC_USE_FSDIF)
     /* parser example input args and run example */
-#if defined(CONFIG_SDMMC_USE_FSDIO)
-    else if (!strcmp(argv[1], "sdio_tf_detect_example"))
+    if (!strcmp(argv[1], "sdif_tf_detect_example"))
     {
-        ret = FSdioTfCardDetectExample();
+        if ((argc >= 3) && (!strcmp(argv[2], "uhs")))
+            ret = FSdifUHSICardDetectExample();
+        else
+            ret = FSdifSDHCCardDetectExample();
     }
-    else if (!strcmp(argv[1], "sdio_tf_read_write_example"))
+    else if (!strcmp(argv[1], "sdif_tf_read_write_example"))
     {
-        ret = FSdioTfCardReadWriteExample();
+        if ((argc >= 3) && (!strcmp(argv[2], "uhs")))
+            ret = FSdifUHSICardReadWriteExample();
+        else
+            ret = FSdifSDHCCardReadWriteExample();
     }
-    #ifndef CONFIG_TARGET_PHYTIUMPI
-    else if (!strcmp(argv[1], "emmc_detect_example"))
+    else if (!strcmp(argv[1], "sdif_tf_bench_example"))
     {
-        ret = FEmmcDetectExample(); 
+        if ((argc >= 3) && (!strcmp(argv[2], "uhs")))
+            ret = FSdifUHSICardBenchExample();
+        else
+            ret = FSdifSDHCCardBenchExample();
     }
-    else if (!strcmp(argv[1], "emmc_read_write_example"))
+    else if (!strcmp(argv[1], "sdif_tf_partition_example"))
     {
-        ret = FEmmcReadWriteExample(); 
+        if ((argc >= 3) && (!strcmp(argv[2], "uhs")))
+            ret = FSdifUHSICardDetectPartitionExample();
+        else
+            ret = FSdifSDHCCardDetectPartitionExample();
     }
-    #endif
+#ifndef CONFIG_PD2308_DEMO_BOARD
+    else if (!strcmp(argv[1], "sdif_emmc_detect_example"))
+    {
+        ret = FSdifEmmcDetectExample();
+    }
+    else if (!strcmp(argv[1], "sdif_emmc_read_write_example"))
+    {
+        ret = FSdifEmmcReadWriteExample();
+    }
+    else if (!strcmp(argv[1], "sdif_emmc_bench_example"))
+    {
+        ret = FSdifEmmcBenchExample();
+    }
+#endif
+    else if (!strcmp(argv[1], "sdif_sdio_detect_example"))
+    {
+        ret = FSdifSdioCardDetectExample();
+    }
 #endif
 
-#if defined(CONFIG_SDMMC_USE_FSDMMC)
-    else if (!strcmp(argv[1], "sdmmc_tf_detect_example"))
+#if defined(CONFIG_FSL_SDMMC_USE_FSDMMC)
+    if (!strcmp(argv[1], "sdmmc_tf_detect_example"))
     {
         ret = FSdmmcTfCardDetectExample();
     }

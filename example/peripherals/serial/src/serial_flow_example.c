@@ -192,6 +192,7 @@ static FError FSerialFlowInit()
                      FPL011_OPTION_UARTEN | FPL011_OPTION_RXEN | 
                      FPL011_OPTION_TXEN | FPL011_OPTION_RTSEN | 
                      FPL011_OPTION_CTSEN);
+    FPl011SetOperMode(&uart_instance, FPL011_OPER_MODE_NORMAL); /* use normal mode */
 
     printf("UART init is ok ==> baudrate:%d, data_bits:%d, parity:%d, stopbits:%d \r\n", 
            uart_format.baudrate, uart_format.data_bits + 5, 
@@ -256,12 +257,12 @@ int FSerialFlowExample()
     /* print message on example run result */
     if (0 == ret)
     {
-        printf("%s@%d: Serial flow example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: Serial flow example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: Serial flow example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: Serial flow example [failure].\r\n", __func__, __LINE__);
     }
 
-    return 0;
+    return ret;
 }

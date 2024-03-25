@@ -40,7 +40,6 @@ int main(void)
     struct metal_device *device;
 	struct metal_io_region *io;
     int ret = 0;
-    fsleep_millisec(50);/* wait apu core start*/
     ret = FLibmetalSysInit();
     if (ret)
     {

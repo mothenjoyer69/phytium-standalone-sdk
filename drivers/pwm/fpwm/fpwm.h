@@ -26,9 +26,8 @@
 #define FPWM_H
 
 #include "ftypes.h"
-#include "fdebug.h"
+#include "fdrivers_port.h"
 #include "ferror_code.h"
-#include "fkernel.h"
 #include "fassert.h"
 #include "fparameters.h"
 
@@ -152,6 +151,7 @@ typedef struct
     u8 instance_id;/* pwm id */
     uintptr db_base_addr;
     uintptr pwm_base_addr;
+    uintptr lsd_config_addr;
 
     u64 base_clk;
     u32 irq_num[FPWM_CHANNEL_NUM];      /* pwm irq num */

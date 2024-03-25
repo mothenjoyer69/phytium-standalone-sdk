@@ -25,9 +25,9 @@
 #include "fparameters.h"
 #include "fpwm.h"
 #include "fpwm_hw.h"
-#include "sdkconfig.h"
 
-#if defined(CONFIG_TARGET_E2000) 
+
+#if defined(SOC_TARGET_E2000) || defined(SOC_TARGET_PHYTIUMPI)
 /* default configs of pwm ctrl */
 const FPwmConfig FPwmConfigTbl[FPWM_NUM] =
 {
@@ -37,6 +37,7 @@ const FPwmConfig FPwmConfigTbl[FPWM_NUM] =
         .db_base_addr = FPWM0_BASE_ADR,
         .pwm_base_addr = FPWM0_BASE_ADR + FPWM_OFFSET,
         .base_clk = FPWM_CLK_FREQ_HZ,
+        .lsd_config_addr = FLSD_CONFIG_BASE,
         .irq_num[FPWM_CHANNEL_0] = FPWM0_IRQ_NUM,
         .irq_num[FPWM_CHANNEL_1] = FPWM1_IRQ_NUM,
         .irq_prority[FPWM_CHANNEL_0] = 0,
@@ -49,6 +50,7 @@ const FPwmConfig FPwmConfigTbl[FPWM_NUM] =
         .db_base_addr = FPWM1_BASE_ADR,
         .pwm_base_addr = FPWM1_BASE_ADR + FPWM_OFFSET,
         .base_clk = FPWM_CLK_FREQ_HZ,
+        .lsd_config_addr = FLSD_CONFIG_BASE,
         .irq_num[FPWM_CHANNEL_0] = FPWM2_IRQ_NUM,
         .irq_num[FPWM_CHANNEL_1] = FPWM3_IRQ_NUM,
         .irq_prority[FPWM_CHANNEL_0] = 0,
@@ -61,6 +63,7 @@ const FPwmConfig FPwmConfigTbl[FPWM_NUM] =
         .db_base_addr = FPWM2_BASE_ADR,
         .pwm_base_addr = FPWM2_BASE_ADR + FPWM_OFFSET,
         .base_clk = FPWM_CLK_FREQ_HZ,
+        .lsd_config_addr = FLSD_CONFIG_BASE,
         .irq_num[FPWM_CHANNEL_0] = FPWM4_IRQ_NUM,
         .irq_num[FPWM_CHANNEL_1] = FPWM5_IRQ_NUM,
         .irq_prority[FPWM_CHANNEL_0] = 0,
@@ -73,6 +76,7 @@ const FPwmConfig FPwmConfigTbl[FPWM_NUM] =
         .db_base_addr = FPWM3_BASE_ADR,
         .pwm_base_addr = FPWM3_BASE_ADR + FPWM_OFFSET,
         .base_clk = FPWM_CLK_FREQ_HZ,
+        .lsd_config_addr = FLSD_CONFIG_BASE,
         .irq_num[FPWM_CHANNEL_0] = FPWM6_IRQ_NUM,
         .irq_num[FPWM_CHANNEL_1] = FPWM7_IRQ_NUM,
         .irq_prority[FPWM_CHANNEL_0] = 0,
@@ -85,6 +89,7 @@ const FPwmConfig FPwmConfigTbl[FPWM_NUM] =
         .db_base_addr = FPWM4_BASE_ADR,
         .pwm_base_addr = FPWM4_BASE_ADR + FPWM_OFFSET,
         .base_clk = FPWM_CLK_FREQ_HZ,
+        .lsd_config_addr = FLSD_CONFIG_BASE,
         .irq_num[FPWM_CHANNEL_0] = FPWM8_IRQ_NUM,
         .irq_num[FPWM_CHANNEL_1] = FPWM9_IRQ_NUM,
         .irq_prority[FPWM_CHANNEL_0] = 0,
@@ -97,6 +102,7 @@ const FPwmConfig FPwmConfigTbl[FPWM_NUM] =
         .db_base_addr = FPWM5_BASE_ADR,
         .pwm_base_addr = FPWM5_BASE_ADR + FPWM_OFFSET,
         .base_clk = FPWM_CLK_FREQ_HZ,
+        .lsd_config_addr = FLSD_CONFIG_BASE,
         .irq_num[FPWM_CHANNEL_0] = FPWM10_IRQ_NUM,
         .irq_num[FPWM_CHANNEL_1] = FPWM11_IRQ_NUM,
         .irq_prority[FPWM_CHANNEL_0] = 0,
@@ -109,6 +115,7 @@ const FPwmConfig FPwmConfigTbl[FPWM_NUM] =
         .db_base_addr = FPWM6_BASE_ADR,
         .pwm_base_addr = FPWM6_BASE_ADR + FPWM_OFFSET,
         .base_clk = FPWM_CLK_FREQ_HZ,
+        .lsd_config_addr = FLSD_CONFIG_BASE,
         .irq_num[FPWM_CHANNEL_0] = FPWM12_IRQ_NUM,
         .irq_num[FPWM_CHANNEL_1] = FPWM13_IRQ_NUM,
         .irq_prority[FPWM_CHANNEL_0] = 0,
@@ -121,6 +128,7 @@ const FPwmConfig FPwmConfigTbl[FPWM_NUM] =
         .db_base_addr = FPWM7_BASE_ADR,
         .pwm_base_addr = FPWM7_BASE_ADR + FPWM_OFFSET,
         .base_clk = FPWM_CLK_FREQ_HZ,
+        .lsd_config_addr = FLSD_CONFIG_BASE,
         .irq_num[FPWM_CHANNEL_0] = FPWM14_IRQ_NUM,
         .irq_num[FPWM_CHANNEL_1] = FPWM15_IRQ_NUM,
         .irq_prority[FPWM_CHANNEL_0] = 0,
@@ -131,20 +139,21 @@ const FPwmConfig FPwmConfigTbl[FPWM_NUM] =
 
 };
 
-#elif defined(TARDIGRADE) 
+#elif defined(SOC_TARGET_PD2308) 
 /* default configs of pwm ctrl */
 const FPwmConfig FPwmConfigTbl[FPWM_NUM] =
 {
     [FPWM0_ID] = 
     {
         .instance_id = FPWM0_ID,
-        .pwm_base_addr = FPWM0_BASE_ADR,
+        .db_base_addr = FPWM0_BASE_ADR,
+        .pwm_base_addr = FPWM0_BASE_ADR + FPWM_OFFSET,
         .base_clk = FPWM_CLK_FREQ_HZ,
         .irq_num[FPWM_CHANNEL_0] = FPWM0_IRQ_NUM,
+        .irq_num[FPWM_CHANNEL_1] = FPWM1_IRQ_NUM,
         .irq_prority[FPWM_CHANNEL_0] = 0,
+        .irq_prority[FPWM_CHANNEL_1] = 0,
         .instance_name = "PWM_CTRL0",
     },
-
 };
-
 #endif

@@ -27,10 +27,9 @@
 #include "fscmi.h"
 #include "fscmi_base.h"
 #include "fio.h"
-#include "fdebug.h"
+#include "fdrivers_port.h"
 #include "ftypes.h"
 #include "fswap.h"
-#include "fkernel.h"
 #include "fassert.h"
 
 #define FSCMI_PERF_DEBUG_TAG "FSCMI_PERF"

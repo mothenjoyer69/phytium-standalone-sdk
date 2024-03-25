@@ -1,15 +1,3 @@
-ifdef CONFIG_ENABLE_FSDIO
-DRIVERS_CSRCS += \
-    fsdio.c\
-    fsdio_cmd.c\
-    fsdio_dma.c\
-    fsdio_g.c\
-    fsdio_intr.c\
-    fsdio_pio.c\
-    fsdio_selftest.c\
-    fsdio_sinit.c
-endif
-
 ifdef CONFIG_ENABLE_FSDMMC
 DRIVERS_CSRCS += \
     fsdmmc.c\
@@ -20,3 +8,14 @@ DRIVERS_CSRCS += \
     fsdmmc_sinit.c
 endif
 
+ifdef CONFIG_ENABLE_FSDIF
+DRIVERS_CSRCS += \
+    fsdif.c\
+    fsdif_cmd.c\
+    fsdif_dma.c\
+    fsdif_g.c\
+    fsdif_intr.c\
+    fsdif_pio.c\
+    fsdif_selftest.c\
+    fsdif_sinit.c
+endif

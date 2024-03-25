@@ -23,7 +23,7 @@
  * 2.0   zhugengyu  2022/7/1     support e2000
  */
 /***************************** Include Files *********************************/
-#include "fdebug.h"
+#include "fdrivers_port.h"
 #include "fassert.h"
 
 #include "fgpio_hw.h"
@@ -62,7 +62,7 @@ void FGpioDumpRegisters(uintptr base_addr)
     FGPIO_DUMPER(base_addr, FGPIO_SWPORTA_DR_OFFSET, "dr");
     FGPIO_DUMPER(base_addr, FGPIO_SWPORTA_DDR_OFFSET, "ddr");
     FGPIO_DUMPER(base_addr, FGPIO_EXT_PORTA_OFFSET, "ext_porta");
-#if defined(FGPIO_VERSION_1) /* D2000 FT2000/4 */
+#if defined(FGPIO_PORT_A_B_TYPE)
     FGPIO_DUMPER(base_addr, FGPIO_SWPORTB_DR_OFFSET, "portb_dr");
     FGPIO_DUMPER(base_addr, FGPIO_SWPORTB_DDR_OFFSET, "portb_ddr");
     FGPIO_DUMPER(base_addr, FGPIO_EXT_PORTB_OFFSET, "ext_portb");

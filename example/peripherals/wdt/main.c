@@ -52,11 +52,9 @@ int main()
     /* if shell command is enabled, register example entry as shell command */
     LSUserShellLoop();    
 #else
- 
     FWdtPolledExample();
- 
     FWdtIntrExample();
-    
 #endif
+
     return 0;
 }

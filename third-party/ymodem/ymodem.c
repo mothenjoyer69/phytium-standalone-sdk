@@ -35,7 +35,6 @@
 #define FYMODEM_WARN(format, ...)    FT_DEBUG_PRINT_W(FYMODEM_DEBUG_TAG, format, ##__VA_ARGS__)
 
 #define YMODEM_USING_CRC_TABLE
-
 #ifdef YMODEM_USING_CRC_TABLE
 static const u16 ccitt_table[256] =
 {
@@ -186,7 +185,7 @@ static void YmodemSend(u8 *p_buf, u16 length)
     u16 i = 0;
     for (i = 0; i < length; i++)
     {
-        OutByte(p_buf[i]);
+        printf_call(p_buf[i]);
     }
 }
 
@@ -368,7 +367,7 @@ int YmodemTransmit(u8 *p_buf, const u8 *p_file_name, u32 file_size )
     ack_recpt = 0;
     a_rx_ctrl[0] = 0x00;
 
-    OutByte(FYM_CODE_EOT);
+    printf_call(FYM_CODE_EOT);
     if(YmodemRecv(&a_rx_ctrl[0], 1) == 1)
     {
         if (a_rx_ctrl[0] != FYM_CODE_NAK)
@@ -379,7 +378,7 @@ int YmodemTransmit(u8 *p_buf, const u8 *p_file_name, u32 file_size )
 
     while (!ack_recpt)
     {
-        OutByte(FYM_CODE_EOT);
+        printf_call(FYM_CODE_EOT);
         /* wait ACK */
         if(YmodemRecv(&a_rx_ctrl[0], 1) == 1)
         {

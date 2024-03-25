@@ -23,7 +23,7 @@
  */
 
 
-
+#include "sdkconfig.h"
 
 .globl _boot
 .globl _vector_table
@@ -57,8 +57,12 @@ _vector_table:
 
 IrqHandler: /* 0x18 IRQ */
     stmdb	sp!,{r0-r3,r12,lr}		/* state save from compiled code*/
+
+
     vpush {d0-d7}
+#if defined(CONFIG_CRYPTO_NEON_FP_ARMV8) || defined(CONFIG_VFPV4) || defined(CONFIG_VFPV3)
 	vpush {d16-d31}
+#endif
 	vmrs r1, FPSCR
 	push {r1}
 	vmrs r1, FPEXC
@@ -72,8 +76,8 @@ IrqHandler: /* 0x18 IRQ */
     /* save r0 which is interrupt num, lr pushed to maintain alignment */
     PUSH	{r0, lr}
 
-    bl	FExceptionInterruptHandler	/* IRQ vector */    
-    
+    bl FExceptionInterruptHandler	/* IRQ vector */   
+
     /* get r0 value which is interrupt num */
     POP	    {r0, lr}
 
@@ -85,8 +89,11 @@ IrqHandler: /* 0x18 IRQ */
 	vmsr    FPEXC, r1
 	pop 	{r1}
 	vmsr    FPSCR, r1
+#if defined(CONFIG_CRYPTO_NEON_FP_ARMV8) || defined(CONFIG_VFPV4) || defined(CONFIG_VFPV3)
 	vpop    {d16-d31}
+#endif
 	vpop    {d0-d7}
+
 
 	ldmia	sp!,{r0-r3,r12,lr}		/* state restore from compiled code */
 

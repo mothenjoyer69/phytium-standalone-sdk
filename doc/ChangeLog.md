@@ -1,3 +1,1130 @@
+# Phytium Standalone SDK 2024-03-25 v1.3.0 ChangeLog
+
+Change Log since 2024-3-19
+
+## example
+
+- solve compile problem when use no-letter-shell mode
+- solve fp print err in SD examples
+- solve print err in SERIAL exmaples
+- README update
+- solve the oversize interval problem in generic_timer physical example
+
+## board
+
+- update iomux err output into debug form
+
+# Phytium Standalone SDK 2024-03-19 ChangeLog
+
+Change Log since 2024-03-18
+
+## driver
+
+- modify function FXmacDetect:return error when phy_status is not a standard value.
+
+## third-party
+
+- add FXmacBdRingUnAlloc call when system run into some problems after FXmacBdRingAlloc.
+- adjusted the location of interrupt protection code, which make the system more robust.
+- Changing the order in which resources are released, which solved problems with tx buffers not being cleared in time.
+- add the code which can clear the netif when call function LwipPortAdd.
+
+# Phytium Standalone SDK 2024-03-14 ChangeLog
+
+Change Log since 2024-03-19
+
+## IDE
+
+- Add IDE related document
+
+Change Log since 2024-03-13
+
+## example 
+
+- update I2C, PIN, SD, SFUD, SPIFFS, SPI, SERIAL etc. examples to adapt to new auto test tool
+
+# Phytium Standalone SDK 2024-03-13 ChangeLog
+
+Change Log since 2024-03-08
+
+## example 
+
+- Modify gic and gpio example to fit pd2308
+
+# Phytium Standalone SDK 2024-03-08 ChangeLog
+
+Change Log since 2024-03-08
+
+## example 
+
+- Modify can,i3c example to automate testing
+
+# Phytium Standalone SDK 2024-03-12 ChangeLog
+
+Change Log since 2024-03-12
+
+## soc 
+
+- delete the config of CONFIG_USE_SPINLOCK
+
+## common 
+
+- add exit func for loginfo to avoid spinlock locked in fdebug.c
+
+# Phytium Standalone SDK 2024-03-12 ChangeLog
+
+Change Log since 2024-03-12
+
+## arch
+
+- Update L3 cache policy
+
+## example 
+
+- Update readme
+
+## third-party
+
+- Add openamp cache policy
+
+##tools
+
+- Update L3 cache policy of new boot code
+
+# Phytium Standalone SDK 2024-03-12 ChangeLog
+
+Change Log since 2024-03-11
+
+## example 
+
+- Modify ipc && pcie && pmu && psci example to automate auto_testing.
+
+
+# Phytium Standalone SDK 2024-03-11 ChangeLog
+
+Change Log since 2024-03-11
+
+## example 
+
+- Modify ipc example to automate auto_testing.
+- Modify network example to automate auto_testing.
+
+# Phytium Standalone SDK 2024-03-08 ChangeLog
+
+Change Log since 2024-03-08
+
+## example 
+
+- Modify example to automate testing
+
+# Phytium Standalone SDK 2024-03-08 ChangeLog
+
+Change Log since 2024-03-08
+
+## example 
+
+- Fix some examples error and update default configs
+
+# Phytium Standalone SDK 2024-03-08 ChangeLog
+
+Change Log since 2024-03-07
+
+## board
+
+- Add pd2308 demo board
+
+## drivers
+
+- Add i3c driver
+- Modify gpio, spim driver
+
+## example 
+
+- Add i3c and pmbus examples
+- Modify i2c, gpio examples
+
+# Phytium Standalone SDK 2024-03-08 ChangeLog
+
+Change Log since 2024-03-07
+
+## example
+
+- Modify some test examples for automated testing
+
+# Phytium Standalone SDK 2024-03-05 ChangeLog
+
+Change Log since 2024-03-02
+
+## common 
+
+- Modify fdebug.c to avoid the stack overflow
+
+# Phytium Standalone SDK 2024-03-05 ChangeLog
+
+Change Log since 2024-03-02
+
+## drivers
+
+- Modify non-standard code
+
+# Phytium Standalone SDK 2024-03-04 ChangeLog
+
+Change Log since 2024-03-01
+
+## example
+
+- modify several examples according to the new specification
+
+## drivers
+
+- solve GDMA driver wr clerical error
+ 
+## arch
+
+- add end print func
+
+# Phytium Standalone SDK 2024-03-01 ChangeLog
+
+Change Log since 2024-02-28
+
+## example
+
+- remove openamp_for_linux shell portt
+- modify all configs，open D2000 and FT2004 L3 cache
+
+## arch
+
+- adjust FCacheL3CacheFlush
+
+# Phytium Standalone SDK 2024-02-28 ChangeLog
+
+Change Log since 2024-02-28
+
+## soc
+
+- printf may not be use uart,so change the printf function and add *FPrintfCall 
+
+## third-party
+
+- add echo control for shell
+
+# Phytium Standalone SDK 2024-02-28 ChangeLog
+
+Change Log since 2024-02-23
+
+## example
+
+- fix bug: openamp for linux Run out of time
+
+# Phytium Standalone SDK 2024-02-23 ChangeLog
+
+Change Log since 2024-02-22
+
+## example
+
+- Solve the problem of capitalization of compiled files
+- openamp for linux add DCacheInvalidate
+- remove error configs
+
+# Phytium Standalone SDK 2024-02-22 ChangeLog
+
+Change Log since 2024-02-08
+
+## example
+
+- fix timer bug and modify the libmetal document
+
+# Phytium Standalone SDK 2024-02-08 ChangeLog
+
+Change Log since 2024-02-07
+
+## example
+
+- add ddma spim_lookback example
+
+# Phytium Standalone SDK 2024-02-07 ChangeLog
+
+Change Log since 2024-02-06
+
+## example
+
+- modify openamp example role name，add configuration introduction
+- remove cache flush in app
+
+## third-party
+
+- add cache flush in rpmsg rx callback
+
+# Phytium Standalone SDK 2024-02-06 ChangeLog
+
+Change Log since 2024-02-05
+
+## arch
+
+- PTE_BLOCK_DESC_OUTER_SHARE -> PTE_BLOCK_DESC_INNER_SHARE  in armv8/aarch64/fmmu.c
+
+## drivers
+
+- rx_used_bit intr is clear when set which can avoid endless error intr.
+- set bit 24 in dma config register which can enable auto discard rx frames during lack of rx buffers.
+
+# Phytium Standalone SDK 2024-02-05 ChangeLog
+
+Change Log since 2024-01-30
+
+## example
+
+- update GDMA examples with new system example coding specification.
+- solve "spim intr" command multiple error in SPI examples.
+
+# Phytium Standalone SDK 2024-01-30 ChangeLog
+
+Change Log since 2024-01-25
+
+## drivers
+
+- delete macro:FXMAC_TXQSEGALLOC_QLOWER_CLEAN_MASK.
+- remove the code that writes a 0 to FXMAC_TXQSEGALLOC_QLOWER_OFFSET register when we are executing FXmacClearOptions.
+
+# Phytium Standalone SDK 2024-01-30 ChangeLog
+
+Change Log since 2024-01-30
+
+## arch
+
+- Move the GetAffinity function to faarch.h and remove fcpu_asm.S
+
+## common
+
+- Change the obtaining mode of the gic redistrubutior base address
+
+# Phytium Standalone SDK 2024-01-29 ChangeLog
+
+Change Log since 2024-01-29
+
+## arch
+
+- update FGicRedistrubutiorInit function to accommodate jailhouse
+
+# Phytium Standalone SDK 2024-01-26 ChangeLog
+
+Change Log since 2024-01-16
+
+## lib
+
+- update newlib mathematical function implementation and library files
+
+## example
+
+- add newlib test example
+
+# Phytium Standalone SDK 2024-01-26 ChangeLog
+
+Change Log since 2024-01-26
+
+## example
+
+- spi example debug
+- delete the SD phytium-pi config
+- add the d2000/ft2004 config of micropython
+
+## third-party
+
+- change the micropython ports of sd.c, and adapt to the d2000
+
+# Phytium Standalone SDK 2024-01-25 ChangeLog
+
+Change Log since 2024-01-19
+
+## drivers
+
+- add detailed description for reset_flag in gmac and xmac.
+- delete unused member variable in struct.
+- modify code for xmac to wait for auto-negotiation.
+
+## third-party
+
+- delete macro controlling phy reset(eg:XMAC_PHY_RESET_ENABLE) and move it to drivers module.
+
+# Phytium Standalone SDK 2024-01-22 ChangeLog
+
+Change Log since 2024-01-19
+
+## third-party
+
+- add the micropython.mk into the thirdparty.mk
+
+# Phytium Standalone SDK 2024-01-19 ChangeLog
+
+Change Log since 2024-01-17
+
+## example
+
+- Use the new way to build amp_tools_example
+- add *.json file to configure
+
+# build
+
+- update amp python tool
+- fix bug
+
+# Phytium Standalone SDK 2024-01-17 ChangeLog
+
+Change Log since 2024-01-16
+
+## arch
+
+- merged as faarch.h
+- delete an unused interface
+
+# Phytium Standalone SDK 2024-01-16 ChangeLog
+
+Change Log since 2024-01-15
+
+## arch
+
+- Simplifies floating-point operations in aarch64 fvectors.S
+- Remove FPU_STACK_SIZE config in aarch64 fboot.S
+- Remove fvectors_g.c
+
+## tools
+
+- Remove FPU_STACK_SIZE config
+
+# Phytium Standalone SDK 2024-01-12 ChangeLog
+
+Change Log since 2024-01-12
+
+## example
+
+- example/python,add folder named python，and add test example
+
+## third-party
+
+- add micropython lib
+
+# Phytium Standalone SDK 2024-01-12 ChangeLog
+
+Change Log since 2024-01-10
+
+## example
+
+- example/system/jtag_debugging add support for windows shell
+
+## tools
+
+- add openocd script for windows shell
+
+## doc
+
+- add readme for windows shell environtment install and usage
+
+# Phytium Standalone SDK 2024-01-10 ChangeLog
+
+Change Log since 2024-01-08
+
+## drivers
+
+- Change the header include in fcan_hw.h
+
+## lib
+
+- Add the use of some mathematical library interfaces in newlib libm
+
+# Phytium Standalone SDK 2024-01-09 ChangeLog
+
+Change Log since 2024-01-05
+
+## example
+
+- example/system/amp/openamp README.md add PHYTIUMPI
+
+## tools
+
+- fix bug
+
+# Phytium Standalone SDK 2024-01-05 ChangeLog
+
+Change Log since 2024-01-02
+
+## example
+
+- example\system\jtag_debugging support aarch32
+
+## arch
+
+- aarch32 Changes the running mode from system to supervisor
+
+# Phytium Standalone SDK 2024-01-04 ChangeLog
+
+Change Log since 2024-01-02
+
+## example
+
+- add amp tools example
+
+## tools
+
+- add tools to boot and package elf files
+
+# Phytium Standalone SDK 2024-01-02 ChangeLog
+
+Change Log since 2024-01-02
+
+## drivers
+
+- Change the header reference in the driver file to adapt to rtos.
+
+# Phytium Standalone SDK 2023-12-29 ChangeLog
+
+Change Log since 2023-12-29
+
+## drivers
+
+- fix bug:dead cycle when executing FGmacPhyReset.
+
+# Phytium Standalone SDK 2023-12-22 ChangeLog
+
+Change Log since 2023-12-11
+
+## common
+
+- reduce local variable array space to reduce the possibility of stack overflows:1024->256.
+
+## drivers
+
+- update xmac and gmac phy,add reset flag to make it possible to reset phy only when the mac is initialised.
+- delete 1000M speed configure in xmac and gmac when they disabled auto-negotiation.
+
+## example
+
+- update all example configs.
+
+## third-party
+
+- update gmac link change intr funtion,the function now only does link status set, without any extra operations on the phy.
+- update xmac link change intr funtion,delete redundant code in intr funtion,only saved link status set.
+
+# Phytium Standalone SDK 2023-12-21 ChangeLog
+
+Change Log since 2023-12-18
+
+## drivers
+
+- update DDMA driver
+
+## example
+
+- solve the issue that BDL data loss in I2S-oriented examples
+
+# Phytium Standalone SDK 2023-12-18 ChangeLog
+
+Change Log since 2023-12-18
+
+## IDE
+
+- change gen_proj.py
+
+# Phytium Standalone SDK 2023-12-15 ChangeLog
+
+Change Log since 2023-12-15
+
+## tools
+
+- Resolved a bug in the ide where custom C libraries could not be loaded into json files
+
+# Phytium Standalone SDK 2023-12-15 ChangeLog
+
+Change Log since 2023-12-13
+
+## example
+
+- iomux issue solve, add init function before iopad set
+
+# Phytium Standalone SDK 2023-12-13 ChangeLog
+
+Change Log since 2023-12-08
+
+## doc
+
+- add how_to_build_project.md and how_to_set_architecture.md
+
+# Phytium Standalone SDK 2023-12-13 ChangeLog
+
+Change Log since 2023-12-08
+
+## drivers
+
+- an overhaul to DDMA, delete chan instance, optimize code logic, simplify BDL api, etc.
+
+## example
+
+- sync modification to DDMA-oriented examples
+
+# Phytium Standalone SDK 2023-12-08 ChangeLog
+
+Change Log since 2023-12-06
+
+## example
+
+- Fixed bugs in psci example
+
+# Phytium Standalone SDK 2023-12-06 ChangeLog
+
+Change Log since 2023-11-21
+
+## third-party
+
+- Remove the backtrace function
+
+## arch
+
+- Add unwind code for aarch32/aarch64
+- Fixed bugs in the FPmuCounterDisable interface
+
+# Phytium Standalone SDK 2023-12-5 ChangeLog
+
+Change Log since 2023-12-4
+
+## third-party
+
+- add new macro __BSD_VISIBLE to undef LITTLE_ENDIAN for redefine problems when using newlib compile tools chain.
+
+# Phytium Standalone SDK 2023-12-1 ChangeLog
+
+Change Log since 2023-12-1
+
+## drivers
+
+- add pwm config lsd_config_addr
+
+# Phytium Standalone SDK 2023-12-01 ChangeLog
+
+Change Log since 2023-11-30
+
+## example
+
+- update SCMI example
+
+# Phytium Standalone SDK 2023-11-30 ChangeLog
+
+Change Log since 2023-11-30
+
+## example
+
+- flush config file in psci example
+
+# Phytium Standalone SDK 2023-11-30 ChangeLog
+
+Change Log since 2023-11-28
+
+## example
+
+- Change the frequency of the timeout interface set in wdt
+
+# Phytium Standalone SDK 2023-11-28 ChangeLog
+
+Change Log since 2023-11-24
+
+## build
+
+- add export_ide target for ide
+
+## example
+
+- To be compatible with the win build environment, reply to the sdkconfig file
+
+# Phytium Standalone SDK 2023-11-24 ChangeLog
+
+Change Log since 2023-11-24
+
+## common
+
+- fsleep api debug
+
+# Phytium Standalone SDK 2023-11-24 ChangeLog
+
+Change Log since 2023-11-21
+
+## common
+
+- change the print log to adapt the differert system with function
+- change the name of dcdp lib
+- change the lvgl-8.3 src ,delete some unused folder
+
+# Phytium Standalone SDK 2023-11-21 ChangeLog
+
+Change Log since 2023-11-17
+
+## example
+
+- update libmetal configs
+
+# Phytium Standalone SDK 2023-11-17 ChangeLog
+
+Change Log since 2023-11-8
+
+## driver
+
+- Refactoring the function:FGmacRecvFrame to support gmac receiving jumbo frames.
+- Added function:FGmacJumboEnable to enable jumbo capability of gmac.
+
+## example
+
+- lwip jumbo example added,which can demonstrate the feature of mac receiving jumbo frames.
+- update default config of lwip iperf example to ensure default config can achieve the max bandwidth when running iperf test.
+
+## third-party
+
+- Refactoring the packet receiving code of gmac to support receiving jumbo frames.
+
+# Phytium Standalone SDK 2023-11-16 ChangeLog
+
+Change Log since 2023-11-15
+
+## example
+
+- Added qspi indirect mode test examples to fix read and write address
+
+# Phytium Standalone SDK 2023-11-15 ChangeLog
+
+Change Log since 2023-11-15
+
+## drivers
+
+- Modify the dcdp driver, fix the virtual address bug in the aarch64
+
+# Phytium Standalone SDK 2023-11-15 ChangeLog
+
+Change Log since 2023-11-15
+
+## drives
+
+- Add drivers FPl011CfgGeneralInitialize
+
+## example
+
+- Add amp for linux example
+
+## soc
+
+- fix bug
+
+# Phytium Standalone SDK 2023-11-15 ChangeLog
+
+Change Log since 2023-11-09
+
+## arch
+
+- Add pmu drivers for aarch32 and aarch64
+
+## example
+
+- Add pmu counter test example
+
+## build
+
+- Added sdkconfig check script to resolve the case that the project cannot be properly initialized after deleting sdkconfig
+
+# Phytium Standalone SDK 2023-11-14 ChangeLog
+
+Change Log since 2023-11-14
+
+## board
+
+- Modify the Kconfig file format
+
+## common
+
+- Modify the Kconfig file format
+
+# Phytium Standalone SDK 2023-11-9 ChangeLog
+
+Change Log since 2023-11-9
+
+## driver
+
+- Code specification modification
+
+# Phytium Standalone SDK 2023-11-6 ChangeLog
+
+Change Log since 2023-10-26
+
+## driver
+
+- add FGmac_SetHash and FGmac_DeleteHash function to support gmac hash register configuration.
+
+## example
+
+- lwip multicast example added,which can show multicast hash feature of mac controller.
+
+## third-party
+
+- add gmac_filter_update api to support gmac hash fitering multicast frame.
+
+# Phytium Standalone SDK 2023-11-6 ChangeLog
+
+Change Log since 2023-11-6
+
+## example
+
+- modify can and canfd
+
+# Phytium Standalone SDK 2023-11-6 ChangeLog
+
+Change Log since 2023-11-6
+
+## soc
+
+- add fmmu_table.c and fcpu_affinity_mask.c
+
+# Phytium Standalone SDK 2023-11-3 ChangeLog
+
+Change Log since 2023-11-3
+
+## example
+
+- sd example debug
+
+# Phytium Standalone SDK 2023-11-02 ChangeLog
+
+Change Log since 2023-11-02
+
+## example
+
+- Add jtag debugging example and gdb scripts
+
+## tools
+
+- Add openocd scripts
+
+# Phytium Standalone SDK 2023-11-02 ChangeLog
+
+Change Log since 2023-11-02
+
+## IDE
+
+- Add IDE related script files
+
+# Phytium Standalone SDK 2023-11-1 ChangeLog
+
+Change Log since 2023-10-31
+
+## example
+
+- add gdma abort and multi-channel examples
+- modify direct, bdl, performance examples
+
+## drivers
+
+- important corrections in gdma driver
+
+# Phytium Standalone SDK 2023-10-31 ChangeLog
+
+Change Log since 2023-10-31
+
+## driver
+
+- Modify the media driver, delete the kconfig ,only use the lib
+- Change the example to adapt the driver
+
+# Phytium Standalone SDK 2023-10-31 ChangeLog
+
+Change Log since 2023-10-31
+
+## parameters
+
+- Modify the definition method of bit macros in the parameter descriptions in can, i2c, and mio
+
+# Phytium Standalone SDK 2023-10-31 ChangeLog
+
+Change Log since 2023-10-31
+
+## board
+
+- Add fboard_port.c and fboard_port.h
+- modify iomux logic
+
+## example
+
+- Adapt to the iomux modifications
+
+# Phytium Standalone SDK 2023-10-26 ChangeLog
+
+Change Log since 2023-10-25
+
+## driver
+
+- Add fdrivers_port.c and fdrivers_port.h for driver layer code decoupling
+
+## SOC
+
+- Add SOC_TARGET_XXXX to fparameters.h as a basis for differentiation during startup
+
+## common
+
+- Adjust the default use of printf for print methods in common/fassert.c
+
+## arch
+
+- Aarch64 uses __asm__ instead of asm for the llvm compilation environment
+- Example Change the data type of the fcache.c parameter passed in aarch64
+
+# Phytium Standalone SDK 2023-10-25 ChangeLog
+
+Change Log since 2023-10-25
+
+## driver
+
+- support sdio interrupt
+
+## example
+
+- support detect sdio card
+
+## third-party
+
+- support sdio card in fsl_sdmmc
+
+# Phytium Standalone SDK 2023-10-25 ChangeLog
+
+Change Log since 2023-10-20
+
+## driver
+
+- Modify the fdcdp driver , change the functions to get the framebuffer
+- test the fdcdp mmu virtual and phy address to get the framebuffer, pass
+- change the main fdcdp.c functions to users
+
+## example
+
+- change the example to adapt the driver
+
+## third-party
+
+- delete the lvgl unused folder
+
+# Phytium Standalone SDK 2023-10-24 ChangeLog
+
+Change Log since 2023-10-16
+
+## example
+
+- lwip iperf example added,which can show how fast the network port sends and receives packets.
+- solving the problem of rawapi examples not compiling properly.
+
+## third-party
+
+- add lwiperf_reset api,which can reset all iperf sessions.
+
+# Phytium Standalone SDK 2023-10-20 ChangeLog
+
+Change Log since 2023-10-17
+
+## arch
+
+- Modify the configuration options for -mfpu and -mfloat-abi
+
+## lib
+
+- Add newlib  libc and libm source code
+
+# Phytium Standalone SDK 2023-10-17 ChangeLog
+
+Change Log since 2023-10-02
+
+## example
+
+- update rpmsg-demo-manager_cmd.c for OpenAMP V1.4.0
+
+## third-party
+
+- OpenAMP v1.0.0 -> v1.4.0
+- Libmetal v1.0.0 -> v1.4.0
+
+# Phytium Standalone SDK 2023-10-12 ChangeLog
+
+Change Log since 2023-10-08
+
+## drivers
+
+- Update fdcdp library files
+
+## lib
+
+- Add aarch32 and aarch64 libc.a and libm.a library files
+- Support for compiler and newlib c library selection
+- Support for soft and hard floating-point computation options
+
+# Phytium Standalone SDK 2023-10-12 ChangeLog
+
+Change Log since 2023-10-12
+
+## example
+
+- modify example/***/makefile
+- modify example/*****/configs/*.config
+
+# Phytium Standalone SDK 2023-10-12 ChangeLog
+
+Change Log since 2023-10-08
+
+## example
+
+- pwm readme add e2000 demo board hardware configure method
+- separate spiffs examples from sfud examples
+- divide spiffs and sfud examples into qspi and spi parts
+
+## third-party
+
+- solve a spiffs bug
+
+# Phytium Standalone SDK 2023-10-10 ChangeLog
+
+Change Log since 2023-9-25
+
+## board
+
+- eth-board.h added, which indicates the details of network interface in corresponding board.
+
+## example
+
+- lwip-startup example reconfigure:the process of mac controller initialization has been optimised and recoding.
+
+## third-party
+
+- lwip-port api simplify:delete redundant code and convert some statements into a function.
+
+# Phytium Standalone SDK 2023-10-08 ChangeLog
+
+Change Log since 2023-10-07
+
+## board
+
+- add fsdif_timing to support adjusting sdif timing in e2000 and phytium pi
+
+## doc
+
+- add doc about how to make partition for phytium pi sd image
+- update driver reference
+
+## drivers
+
+- rename driver fsdio to fsdif
+- increase DMA transfer blocks to speed up read/write
+- add support for fsdif timing
+
+## example
+
+- update example sd
+- update example fatfs
+
+## third-party
+
+- remove component sdmmc
+- add component fsl_sdmmc, port for e2000, phytium pi, d2000 and ft2000-4
+
+# Phytium Standalone SDK 2023-10-9 ChangeLog
+
+Change Log since 2023-9-21
+
+## driver
+
+- add i2s driver
+- add audio function for dp
+- change ddma for adapting the i2s
+
+## example
+
+- add i2s board example
+- add i2s dp example
+
+## soc
+
+- add i2s configs
+
+## tools
+
+- add fdcdp.lib in archived.lib.mk
+
+# Phytium Standalone SDK 2023-10-7 ChangeLog
+
+Change Log since 2023-9-21
+
+## drivers
+
+- Restruct gic dirver access gic system registers
+- Move gic driver code to arch/common folder
+
+## example
+
+- Delete ENABLE_GICV3 in configs
+
+# Phytium Standalone SDK 2023-09-28 ChangeLog
+
+Change Log since 2023-09-21
+
+## arch
+
+- fix FInterruptNestedEnable and FInterruptNestedDisable function
+
+## example
+
+- add template example
+- add generic timer nested interrupt test example
+
+# Phytium Standalone SDK 2023-09-21 ChangeLog
+
+Change Log since 2023-09-11
+
+## example
+
+- add libmetal_test core startup delay
+- fix openamp bug
+
+# Phytium Standalone SDK 2023-9-11 ChangeLog
+
+Change Log since 2023-9-08
+
+## example
+
+- The e2000 already supports xmac
+
+# Phytium Standalone SDK 2023-09-11 ChangeLog
+
+Change Log since 2023-09-08
+
+## example
+
+- modify serial example
+
+# Phytium Standalone SDK 2023-9-08 ChangeLog
+
+Change Log since 2023-9-08
+
+## example
+
+- change annotation in gic part
+- modify doc with user suggestion
+- update configs
+
+# Phytium Standalone SDK 2023-9-08 ChangeLog
+
+Change Log since 2023-9-07
+
+## tools
+
+- add support for IDE to get building source/include files by sdkconfig
+- remove unused old export method
+
+# Phytium Standalone SDK 2023-9-07 ChangeLog
+
+Change Log since 2023-9-07
+
+## doc
+
+- add note to support phytium pi developing
+
 # Phytium Standalone SDK 2023-9-07 ChangeLog
 
 Change Log since 2023-9-07
@@ -20,7 +1147,7 @@ Change Log since 2023-9-01
 
 ## example
 
-- modify the sending frame dlc according to can regulations 
+- modify the sending frame dlc according to can regulations
 
 ## common
 
@@ -29,6 +1156,7 @@ Change Log since 2023-9-01
 # Phytium Standalone SDK 2023-9-04 ChangeLog
 
 Change Log since 2023-9-01
+
 ## example
 
 - rename configs of default
@@ -36,6 +1164,7 @@ Change Log since 2023-9-01
 # Phytium Standalone SDK 2023-9-01 ChangeLog
 
 Change Log since 2023-9-01
+
 ## driver
 
 - change the fdcdp lib,and change the float abi in the aarch32 compile
@@ -45,6 +1174,7 @@ Change Log since 2023-9-01
 ## driver
 
 - change the fdcdp lib,and change the float abi in the aarch32 compile
+
 # Phytium Standalone SDK 2023-9-01 ChangeLog
 
 Change Log since 2023-9-01
@@ -1266,18 +2396,6 @@ Change Log since 2023-02-07
 ## script
 
 - add script to support ymodem flash and serial access
-
-# Phytium Standalone SDK 2023-01-30 ChangeLog
-
-Change Log since 2023-01-10
-
-## example
-
-- Adapt to tardigrade
-
-## driver
-
-- Adapt to tardigrade
 
 # Phytium Standalone SDK 2023-01-18 v1.0.0 ChangeLog
 

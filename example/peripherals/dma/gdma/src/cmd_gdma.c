@@ -12,14 +12,15 @@
  *
  *
  * FilePath: cmd_gdma.c
- * Date: 2023-03-27 14:54:41
- * LastEditTime: 2023-03-28 17:46:17
+ * Created Date: 2023-08-15 13:58:06
+ * Last Modified: 2023-10-27 15:22:59
  * Description:  This file is for the gdma cmd catalogue.
  *
  * Modify History:
  *  Ver      Who         Date         Changes
  * -----   ------      --------     --------------------------------------
  *  1.0  liqiaozhong   2023/3/28    first commit
+ *  2.0  liqiaozhong   2023/10/20   adapt to modified driver
  */
 
 /***************************** Include Files *********************************/
@@ -34,23 +35,28 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "common_gdma.h"
-#include "gdma_bdl_transfer_example.h"
 #include "gdma_direct_transfer_example.h"
-#include "gdma_performance_test_example.h"
-/* usage info function for GDMA example */
+#include "gdma_bdl_transfer_example.h"
+#include "gdma_performance_example.h"
+#include "gdma_abort_example.h"
+#include "gdma_multi_channel_example.h"
+/* usage info function */
 static void FGdmaExampleUsage(void)
 {
     printf("Usage:\r\n");
     printf("gdma direct_transfer_example\r\n");
-    printf("-- use direct mode to transfer twice\r\n");
+    printf("-- use direct mode to transfer\r\n");
     printf("gdma bdl_transfer_example\r\n");
-    printf("-- use bdl mode to transfer twice\r\n");
-    printf("gdma performance_test_example\r\n");
+    printf("-- use bdl mode to transfer\r\n");
+    printf("gdma performance_example\r\n");
     printf("-- gdma performance test\r\n");
+    printf("gdma abort_example\r\n");
+    printf("-- gdma abort operation\r\n");
+    printf("gdma multi_channel_example\r\n");
+    printf("-- gdma mutli-channel transfer\r\n");
 }
 
-/* entry function for GDMA example */
+/* entry function */
 static int FGdmaExampleEntry(int argc, char *argv[])
 {
     int ret = 0;
@@ -71,14 +77,21 @@ static int FGdmaExampleEntry(int argc, char *argv[])
     {
         ret = FGdmaBDLTransferExample(); 
     }
-    else if (!strcmp(argv[1], "performance_test_example"))
+    else if (!strcmp(argv[1], "performance_example"))
     {
-        ret = FGdmaPerformanceTestExample(); 
+        ret = FGdmaPerformanceExample(); 
     }
-
+    else if (!strcmp(argv[1], "abort_example"))
+    {
+        ret = FGdmaAbortExample(); 
+    }
+    else if (!strcmp(argv[1], "multi_channel_example"))
+    {
+        ret = FGdmaMultiChannelExample(); 
+    }
     return ret;
 }
 
-/* register command for GDMA example */
+/* register command */
 SHELL_EXPORT_CMD(SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN), gdma, FGdmaExampleEntry, gdma example);
 #endif

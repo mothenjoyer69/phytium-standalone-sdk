@@ -24,7 +24,6 @@
 
 #include "fpcie_ecam.h"
 #include "fparameters.h"
-#include "sdkconfig.h"
 
 
 

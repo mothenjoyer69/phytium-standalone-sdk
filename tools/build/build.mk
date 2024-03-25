@@ -3,7 +3,7 @@
 
 EXTRA_OBJS ?=
 
-include $(PROJECT_DIR)/sdkconfig
+-include $(PROJECT_DIR)/sdkconfig
 ifneq ($(CONFIG_ARCH_NAME)/$(CONFIG_ARCH_EXECUTION_STATE),/)
 include $(SDK_DIR)/arch/$(subst ",,$(CONFIG_ARCH_NAME)/$(CONFIG_ARCH_EXECUTION_STATE))/arch_compiler.mk
 endif
@@ -16,10 +16,10 @@ include $(SDK_DIR)/tools/build/sdk_components.mk
 $(IMAGE_NAME).elf : $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).elf 
 
 $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).elf: $(BAREMETAL_LIBS) $(LIBS_OBJS) $(EXTRA_OBJS) 
-	@echo "  LD    $(IMAGE_OUT_NAME).elf"
-	@echo $(EXTRA_OBJS)
-
-	@echo $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).map
+ifndef IDE_EXPORT
+	@echo "  LIBS   $(EXTRA_OBJS)"
+	@echo "  LINK   $(IMAGE_OUT_NAME).elf"
+	@echo "  DUMP   $(IMAGE_OUT_NAME).map"
 ifeq ($(CONFIG_ENABLE_CXX),y)
 	@$(CXX) $(ARCH_CPU_MARCH) $(ARCH_CPU_FPU)  $(ARCH_DEBUG) $(ARCH_OPTIMIZATION) $(EXTRA_OBJS) -T $(LIBS_OBJS) $(LDFLAGS)  \
 		-Wl,-Map,"$(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).map" -Wl,--start-group $(LIBGCC) $(LIBC) $(LIBM) $(LIBCXX) -Wl,--whole-archive $(BAREMETAL_LIBS) \
@@ -31,27 +31,37 @@ else
 endif
 
 ifdef CONFIG_OUTPUT_BINARY
-	@echo "  COPY    $(IMAGE_OUT_NAME).bin"
-	$(OBJCOPY) -v -O binary   $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).elf $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).bin
+	@echo "  COPY   $(IMAGE_OUT_NAME).bin"
+	@$(OBJCOPY) -O binary   $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).elf $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).bin
 endif
 
 ifdef CONFIG_OUTPUT_ASM_DIS
-	@echo "  -D    $(IMAGE_OUT_NAME).asm"
-	$(OD) -D $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).elf > $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).asm
-	@echo "  -S    $(IMAGE_OUT_NAME).dis"
-	$(OD) -S $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).elf > $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).dis
+	@echo "  -D     $(IMAGE_OUT_NAME).asm"
+	@$(OD) -D $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).elf > $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).asm
+	@echo "  -S     $(IMAGE_OUT_NAME).dis"
+	@$(OD) -S $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).elf > $(IMAGE_OUTPUT)/$(IMAGE_OUT_NAME).dis
 endif
-	@echo "	Soc is $(CONFIG_SOC_NAME)$(CONFIG_TARGET_TYPE_NAME)"
-	@echo "	Execution state is $(CONFIG_ARCH_EXECUTION_STATE)"
+	@echo "  SOC    $(CONFIG_SOC_NAME)$(CONFIG_TARGET_TYPE_NAME)"
+	@echo "  Execution state is $(CONFIG_ARCH_EXECUTION_STATE)"
 
+else
+	@echo "  Export SDK Success !!!"
+endif #IDE_EXPORT
+
+export_ide: $(BAREMETAL_IDE_JSON)
+# 打包所有源码的配置
+	@$(PYTHON) $(SDK_PYTHON_TOOLS_DIR)/ide_export_json_pack.py "$(BUILD_OUT_PATH)/" "compile_commands"
+# 插入自定义库的配置
+	@$(PYTHON) $(SDK_PYTHON_TOOLS_DIR)/ide_export_json_libs.py "$(SOURCE_DEFINED_LIBS) $(EXTRALIBS)"  "$(BUILD_OUT_PATH)/" "compile_commands.json"
+	
 link_info:
 	@echo LDFLAGS: $(LDFLAGS)
 	@echo LIBGCC: $(LIBGCC)
 	@echo LIBC: $(LIBC)
 	@echo LIBM: $(LIBM)
 	@echo BAREMETAL_LIBS: $(BAREMETAL_LIBS)
+	@echo CFLAGS : $(CFLAGS) 
 	
-
 clean:
 # 清除所有编译资源
 	@rm -rf $(BUILD_OUT_PATH)

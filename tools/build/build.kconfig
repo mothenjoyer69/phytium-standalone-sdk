@@ -7,7 +7,7 @@ config CHECK_DEPS
 		Dependency Tracking and Automatic Recompilation
 
 config OUTPUT_BINARY
-	bool "Build *.bin as Ouput"
+	bool "Build *.bin as Output"
 	default y
 	help
 		Build binary files *.bin as Outputs
@@ -37,14 +37,6 @@ config DEBUG_FULLOPT
 		firmware.
 
 endchoice # Optimization Level
-
-config DEBUG_ENABLE_ALL_WARNING
-	bool "Enable all warnings"
-	default true
-	help 
-		This enables all the warnings about constructions that some users consider 
-		questionable, and that are easy to avoid (or modify to prevent the warning),
-		even in conjunction with macros.
 
 config DEBUG_OPTLEVEL
 	string "Custom optimization level"
@@ -117,6 +109,14 @@ endmenu # Optimization Options
 
 menu "Debug options"
 
+config DEBUG_ENABLE_ALL_WARNING
+	bool "Enable all warnings"
+	default true
+	help 
+		This enables all the warnings about constructions that some users consider 
+		questionable, and that are easy to avoid (or modify to prevent the warning),
+		even in conjunction with macros.
+
 config WALL_WARNING_ERROR
 	bool "All warnings is errors."
 	default n
@@ -179,20 +179,6 @@ config ENABLE_WUNDEF
         This option warns if an undefined identifier is evaluated 
         in an #if directive.
 
-
-config DEBUG_OPT_UNUSED_SECTIONS
-	bool "Optimization to eliminate the unused input sections"
-	default y
-	# depends on ARCH_TOOLCHAIN_GNU
-	help
-		Use these options on systems where the linker can perform optimizations
-		to improve locality of reference in the instruction space.  Most systems
-		using the ELF object format have linkers with such optimizations.
-
-		Enable this option to optimization the unused input sections with the
-		linker by compiling with " -ffunction-sections -fdata-sections ", and
-		linking with " --gc-sections ".
-
 config DOWNGRADE_DIAG_WARNING
 	bool  "Downgrade some diagnostics from errors to warning(-fpermissive)"
 	default y
@@ -213,10 +199,15 @@ menu "Lib"
 		help
 			when using the compilation chain, "libc.a" or "libc.so" can be selected based on actual needs. 
 
-	config USB_USER_DEFINED
+	config USE_NEWLIB
+		bool "Using newlib library"
+		help
+			The user uses newlib libc in sdk as a library file for the project by adding related variables.
+
+	config USE_USER_DEFINED
 		bool "User defined"
 		help
-			The user uses an external libc as a library file for the project by adding related variables
+			The user uses an external libc as a library file for the project by adding related variables.
 	endchoice
 endmenu # lib
 

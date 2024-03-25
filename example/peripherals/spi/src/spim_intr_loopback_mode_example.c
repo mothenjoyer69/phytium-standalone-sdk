@@ -84,7 +84,7 @@ int FSpimIntrLoopbackExample()
     if (ret != FT_SUCCESS)
     {
         FSPIM_ERROR("Spim init failed!!!\r\n");
-        return FSPIM_ERR_NOT_READY;
+        goto exit;
     }
 
     /*spim interrupt init and loopback mode test*/
@@ -92,21 +92,21 @@ int FSpimIntrLoopbackExample()
     if (ret != FT_SUCCESS)
     {
         FSPIM_ERROR(" Spim intr loopback test failed!!!\r\n");
-        return FSPIM_ERR_TRANS_FAIL;
+        goto exit;
     }
 
     /*spim deinit*/
     FSpimOpsDeInit();
 
+exit:
     if (ret == FT_SUCCESS)
     {
-        printf("%s@%d: Spim intr loopback mode example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: Spim intr loopback mode example [success].\r\n", __func__, __LINE__);
+        return 0;
     }
     else
     {
-        printf("%s@%d: Spim intr loopback mode example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
-        return FSPIM_ERR_TRANS_FAIL;
+        printf("%s@%d: Spim intr loopback mode example [failure].\r\n", __func__, __LINE__);
+        return 1;
     }
-
-    return 0;
 }

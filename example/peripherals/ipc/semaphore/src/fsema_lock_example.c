@@ -1,21 +1,21 @@
 /*
- * Copyright : (C) 2023 Phytium Information Technology, Inc. 
+ * Copyright : (C) 2023 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
- *  
- * 
+ * See the Phytium Public License for more details.
+ *
+ *
  * FilePath: fsema_lock_example.c
  * Date: 2023-05-25 16:03:21
  * LastEditTime: 2023-05-31 15:56:57
- * Description:  This file is for semaphore lock example function implementation. 
- * 
+ * Description:  This file is for semaphore lock example function implementation.
+ *
  * Modify History:
  *  Ver    Who         Date            Changes
  * -----  ------      --------    --------------------------------------
@@ -280,7 +280,7 @@ static int FSemaOpsDeinit(void)
 
 
 
-/* function of fsema lock example, 
+/* function of fsema lock example,
    Note: make sure all resource allocated in FSemaLockExample has been de-allocated before exit */
 int FSemaLockExample()
 {
@@ -311,7 +311,7 @@ int FSemaLockExample()
         goto exit;
     }
 
-     /* owener_x 获取锁 apple */
+    /* owener_x 获取锁 apple */
     printf("Owner 0x%x take locker %s, should success.\r\n", owener_x, locker_apple);
     ret = FSemaOpsTakeLocker(locker_apple, owener_x);
     if (FSEMA_OPS_OK != ret)
@@ -352,21 +352,21 @@ int FSemaLockExample()
 
     /* print message on example run result */
 exit:
-    if(init_flag)
+    if (init_flag)
     {
         FSemaOpsDeinit();
-    }     
+    }
 
     if (0 == ret)
     {
-        printf("%s@%d: fsema lock example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: fsema lock example [success]. \r\n", __func__, __LINE__);
+        return 0;
     }
     else
     {
-        printf("%s@%d: fsema lock example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: fsema lock example [failure], ret = %d \r\n", __func__, __LINE__, ret);
+        return 1;
     }
-
-    return 0;
 }
 
 

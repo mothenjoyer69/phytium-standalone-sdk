@@ -41,95 +41,56 @@
 /************************** Variable Definitions *****************************/
 
 /*****************************************************************************/
-#if defined(FGPIO_VERSION_1) /* FT2000-4, D2000 */
 const FGpioConfig fgpio_cfg_tbl[FGPIO_NUM] =
 {
     [FGPIO0_ID] =
     {
         .instance_id = FGPIO0_ID,
         .base_addr = FGPIO0_BASE_ADDR,
-        .irq_num = FGPIO0_IRQ_NUM,
-        .irq_priority = 0
+        .irq_priority = 0,
+        .caps = FGPIO0_CAPACITY
     },
     [FGPIO1_ID] =
     {
         .instance_id = FGPIO1_ID,
         .base_addr = FGPIO1_BASE_ADDR,
-        .irq_num = FGPIO1_IRQ_NUM,
-        .irq_priority = 0
-    }
-};
-#elif defined(FGPIO_VERSION_2) /* E2000 GPIO 0 ~ 5 */
-FGpioConfig fgpio_cfg_tbl[FGPIO_NUM] =
-{
-    [FGPIO0_ID] =
-    {
-        .instance_id = FGPIO0_ID,
-        .base_addr = FGPIO0_BASE_ADDR,
-        .irq_priority = 0
+        .irq_priority = 0,
+        .caps = FGPIO1_CAPACITY
     },
-    [FGPIO1_ID] =
-    {
-        .instance_id = FGPIO1_ID,
-        .base_addr = FGPIO1_BASE_ADDR,
-        .irq_priority = 0
-    },
+#if defined(FGPIO2_ID)
     [FGPIO2_ID] =
     {
         .instance_id = FGPIO2_ID,
         .base_addr = FGPIO2_BASE_ADDR,
-        .irq_priority = 0
+        .irq_priority = 0,
+        .caps = FGPIO2_CAPACITY
     },
+#endif
+#if defined(FGPIO3_ID)
     [FGPIO3_ID] =
     {
         .instance_id = FGPIO3_ID,
         .base_addr = FGPIO3_BASE_ADDR,
-        .irq_priority = 0
+        .irq_priority = 0,
+        .caps = FGPIO3_CAPACITY
     },
+#endif
+#if defined(FGPIO4_ID)
     [FGPIO4_ID] =
     {
         .instance_id = FGPIO4_ID,
         .base_addr = FGPIO4_BASE_ADDR,
-        .irq_priority = 0
+        .irq_priority = 0,
+        .caps = FGPIO4_CAPACITY
     },
+#endif
+#if defined(FGPIO5_ID)
     [FGPIO5_ID] =
     {
         .instance_id = FGPIO5_ID,
         .base_addr = FGPIO5_BASE_ADDR,
-        .irq_priority = 0
-    },
-};
-#elif defined(TARDIGRADE) /* TARDIGRADE */
-const FGpioConfig fgpio_cfg_tbl[FGPIO_NUM] =
-{
-    [FGPIO0_ID] =
-    {
-        .instance_id = FGPIO0_ID,
-        .base_addr = FGPIO0_BASE_ADDR,
-        .irq_num = FGPIO0_IRQ_NUM,
-        .irq_priority = 0
-    },
-    [FGPIO1_ID] =
-    {
-        .instance_id = FGPIO1_ID,
-        .base_addr = FGPIO1_BASE_ADDR,
-        .irq_num = FGPIO1_IRQ_NUM,
-        .irq_priority = 0
-    },
-    [FGPIO2_ID] =
-    {
-        .instance_id = FGPIO2_ID,
-        .base_addr = FGPIO2_BASE_ADDR,
-        .irq_num = FGPIO2_IRQ_NUM,
-        .irq_priority = 0
-    },
-    [FGPIO3_ID] =
-    {
-        .instance_id = FGPIO3_ID,
-        .base_addr = FGPIO3_BASE_ADDR,
-        .irq_num = FGPIO3_IRQ_NUM,
-        .irq_priority = 0
+        .irq_priority = 0,
+        .caps = FGPIO5_CAPACITY 
     }
-
-};
 #endif
+};

@@ -28,7 +28,7 @@
 #include "fxmac_hw.h"
 #include "stdio.h"
 
-#include "fdebug.h"
+#include "fdrivers_port.h"
 
 
 #define FXMAC_DEBUG_TAG "FXMAC"
@@ -103,6 +103,13 @@ void FXmacSelectClk(FXmac *instance_p)
             FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_DIV_SEL0_LN, 0x4);
             FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_DIV_SEL1_LN, 0x1);
             FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_PMA_XCVR_POWER_STATE, 0x1);
+        }
+        else if(speed == FXMAC_SPEED_5000)
+        {
+            FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_SRC_SEL_LN, 0x1);
+            FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_DIV_SEL0_LN, 0x8);
+            FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_DIV_SEL1_LN, 0x2);
+            FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_PMA_XCVR_POWER_STATE, 0);
         }
     }
     else if(instance_p->config.interface == FXMAC_PHY_INTERFACE_MODE_5GBASER)
@@ -246,6 +253,26 @@ void FXmacSelectClk(FXmac *instance_p)
 
     FXmacHighSpeedConfiguration(instance_p,speed);
 }
+
+#elif defined(FXMAC_CLK_TYPE_2)
+void FXmacSelectClk(FXmac *instance_p)
+{
+    u32 reg_value;
+
+    u32 speed = instance_p->config.speed;
+    FASSERT(instance_p != NULL);
+    FASSERT((speed == FXMAC_SPEED_10) || (speed == FXMAC_SPEED_100) || (speed == FXMAC_SPEED_1000) || (speed == FXMAC_SPEED_2500) || (speed == FXMAC_SPEED_10000));
+
+    if(speed == FXMAC_SPEED_10000)
+    {
+        FXMAC_PRINT_I("FXMAC_SPEED_10000 is not set high speed\r\n");
+    }
+    else
+    {
+        FXmacHighSpeedConfiguration(instance_p,speed);
+    }
+}
+
 #else
 void FXmacSelectClk(FXmac *instance_p)
 {
@@ -260,7 +287,7 @@ void FXmacSelectClk(FXmac *instance_p)
         FXMAC_PRINT_I("FXMAC_PHY_INTERFACE_MODE_SGMII init");
         if ((speed == FXMAC_SPEED_100) || (speed == FXMAC_SPEED_10))
         {
-            FXMAC_PRINT_I("speed IS %d \r\n",speed);
+            FXMAC_PRINT_I("speed is %d \r\n",speed);
             FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_DIV_SEL1_LN, 0x1);
             FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_SRC_SEL_LN, 0x1);
         }
@@ -533,6 +560,11 @@ static void FXmacDmaReset(FXmac *instance_p)
 
         dmacfg &= ~FXMAC_DMACR_ADDR_WIDTH_64;
         dmacfg |= FXMAC_DMACR_RXSIZE_MASK | FXMAC_DMACR_TXSIZE_MASK;
+        /*  
+            set this bit can enable auto discard rx frame when lack of receive source,
+            which avoid endless rx buffer not available error intrrupts.
+        */
+        dmacfg |= FXMAC_DMACR_ORCE_DISCARD_ON_ERR_MASK; /* force_discard_on_rx_err */
 #if defined(__aarch64__) || defined(__arch64__)
         dmacfg |= FXMAC_DMACR_ADDR_WIDTH_64;
 #endif
@@ -551,6 +583,11 @@ static void FXmacDmaReset(FXmac *instance_p)
 
         dmacfg &= ~FXMAC_DMACR_ADDR_WIDTH_64;
         dmacfg |= FXMAC_DMACR_RXSIZE_MASK | FXMAC_DMACR_TXSIZE_MASK;
+        /*  
+            set this bit can enable auto discard rx frame when lack of receive source,
+            which avoid endless rx buffer not available error intrrupts.
+        */
+        dmacfg |= FXMAC_DMACR_ORCE_DISCARD_ON_ERR_MASK; /* force_discard_on_rx_err */
 #if defined(__aarch64__) || defined(__arch64__)
         dmacfg |= FXMAC_DMACR_ADDR_WIDTH_64;
 #endif

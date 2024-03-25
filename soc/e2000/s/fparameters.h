@@ -37,9 +37,6 @@ extern "C"
 
 #define FT_CPUS_NR 1U
 
-/*  GIC offset */
-#define FT_GIC_REDISTRUBUTIOR_OFFSET 2
-
 /* register offset of iopad function / pull / driver strength */
 #define FIOPAD_AN55_REG0_OFFSET       0x0000U       
 #define FIOPAD_AW43_REG0_OFFSET       0x0004U

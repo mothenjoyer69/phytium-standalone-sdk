@@ -50,9 +50,9 @@ void UdpClient(void)
     /*bind the local port and local ip */
     ip_addr_t ipaddr;
 
-    IP_ADDR4(&ipaddr,  192, 168,   4, 10);
+    IP_ADDR4(&ipaddr, 192, 168, 4, 10);
     udp_bind(client_pcb, &ipaddr, UDP_ECHO_PORT);
-    IP_ADDR4(&ipaddr,  192, 168,   4, 50);
+    IP_ADDR4(&ipaddr, 192, 168, 4, 50);
     udp_connect(client_pcb, &ipaddr, 5002);
 
     /*applying for memory resources*/

@@ -32,6 +32,7 @@ extern "C"
 
 #include <stdint.h>
 #include "ftypes.h"
+#include "faarch.h"
 
 #if defined(__aarch64__)
 
@@ -48,7 +49,7 @@ extern "C"
 	__asm volatile("ISB SY");
 
 #else
-#include "faarch32.h"
+
 #define ENTER_CRITICAL_SECTION() \
 	do                           \
 	{                            \

@@ -27,12 +27,11 @@
 #ifndef  FGPIO_HW_H
 #define  FGPIO_HW_H
 
-#include "fio.h"
-#include "fkernel.h"
 
 /***************************** Include Files *********************************/
+#include "fparameters.h"
 #include "fio.h"
-#include "fkernel.h"
+#include "fdrivers_port.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -48,9 +47,12 @@ extern "C"
 #define FGPIO_SWPORTA_DR_OFFSET 0x00    /* WR Port A Output Data Register */
 #define FGPIO_SWPORTA_DDR_OFFSET 0x04   /* WR Port A Data Direction Register */
 #define FGPIO_EXT_PORTA_OFFSET 0x08     /* RO Port A Input Data Register */
+
+#if defined(FGPIO_PORT_A_B_TYPE)
 #define FGPIO_SWPORTB_DR_OFFSET 0x0c    /* WR Port B Output Data Register */
 #define FGPIO_SWPORTB_DDR_OFFSET 0x10   /* WR Port B Data Direction Register */
 #define FGPIO_EXT_PORTB_OFFSET 0x14     /* RO Port B Input Data Register */
+#endif
 
 #define FGPIO_INTEN_OFFSET 0x18         /* WR Port A Interrput Enable Register */
 #define FGPIO_INTMASK_OFFSET 0x1c       /* WR Port A Interrupt Mask Register */

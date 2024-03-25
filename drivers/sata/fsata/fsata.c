@@ -29,9 +29,8 @@
 #include <stdlib.h>
 #include "ftypes.h"
 #include "fassert.h"
-#include "fcache.h"
-#include "fdebug.h"
-#include "fsleep.h"
+
+#include "fdrivers_port.h"
 #include "fswap.h"
 #include "fsata.h"
 #include "fsata_hw.h"
@@ -93,7 +92,7 @@ static int FSataWaitCmdCompleted(uintptr reg, int timeout_msec, u32 sign)
 
     for (i = 0; (FtIn32(reg)& sign) && (i < timeout_msec); i++)
     {
-        fsleep_millisec(1);
+        FDriverMdelay(1);
     }
 
     return (i < timeout_msec) ? 0 : -1;
@@ -124,7 +123,7 @@ static FError FSataAhciLinkUp(FSataCtrl *instance_p, u8 port)
         {
             return FSATA_SUCCESS;
         }
-        fsleep_microsec(1000);
+        FDriverUdelay(1000);
         i++;
     }
 
@@ -470,7 +469,7 @@ static FError FSataAhciReset(FSataCtrl *instance_p)
     /* reset must complete within 1 millisecond, or the hardware should be considered fried.*/
     do
     {
-        fsleep_microsec(1000);
+        FDriverUdelay(1000);
         reg_val = FSATA_READ_REG32(base_addr, FSATA_HOST_CTL);
         i--;
     }
@@ -543,7 +542,7 @@ FError FSataAhciInit(FSataCtrl *instance_p)
             FSATA_WRITE_REG32(port_base_addr, FSATA_PORT_CMD, reg_val);
 
             /* spec says 500 msecs for each bit, so this is slightly incorrect.*/
-            fsleep_millisec(500);
+            FDriverMdelay(500);
         }
 
         /* Add the spinup command to whatever mode bits may
@@ -808,8 +807,8 @@ static FError FSataAhciDataIO(FSataCtrl *instance_p, u8 port, u8 *fis,
     /* copy data to command list struct */
     FSataAhciFillCmdList(port_info, description_info);
 
-    FCacheDCacheFlushRange((unsigned long)port_info->cmd_list, FSATA_AHCI_PORT_PRIV_DMA_SZ);
-    FCacheDCacheFlushRange((unsigned long)buf, (unsigned long)buf_len);
+    FDriverDCacheRangeFlush((unsigned long)port_info->cmd_list, FSATA_AHCI_PORT_PRIV_DMA_SZ);
+    FDriverDCacheRangeFlush((unsigned long)buf, (unsigned long)buf_len);
 
     /* set tag bit in SACT register before write CI register when use native cmd */
     if (is_ncq == TRUE)

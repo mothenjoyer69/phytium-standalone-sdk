@@ -30,8 +30,8 @@
 
 #include "ftypes.h"
 #include "fassert.h"
-#include "fkernel.h"
 #include "fgmac.h"
+#include "fdrivers_port.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -41,6 +41,9 @@ extern "C"
 /***************************** Include Files *********************************/
 
 /************************** Constant Definitions *****************************/
+#define GMAC_PHY_RESET_ENABLE       1
+#define GMAC_PHY_RESET_DISABLE      0
+
 #define FGMAC_PHY_MAX_NUM                         32U
 
 /* Generic MII registers. */
@@ -151,6 +154,7 @@ extern "C"
 #define FGMAC_PHY_SPECIFIC_STATUS_SPEED_10M (0L << 14)
 
 #define FGMAC_PHY_SPECIFIC_STATUS_DUPLEX_MASK BIT(13)
+#define FGMAC_PHY_SPECIFIC_STATUS_LINK_MASK BIT(10)
 
 enum
 {
@@ -199,7 +203,7 @@ enum
 /************************** Function Prototypes ******************************/
 
 /* init phy device */
-FError FGmacPhyCfgInitialize(FGmac *instance_p);
+FError FGmacPhyCfgInitialize(FGmac *instance_p,u32 reset_flag);
 /* write phy register */
 FError FGmacWritePhyReg(FGmac *instance_p, u32 phy_address, u16 phy_reg, u16 phy_reg_val);
 /* read phy register */

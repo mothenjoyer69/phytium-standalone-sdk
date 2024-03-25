@@ -151,8 +151,14 @@ ldr x2,.LsbssEnd
     bl  FCxxDeInitGlobals
 #endif
 
-.Lexit:	/* should never get here */
-	b .Lexit
+/* print after main.c end */
+.weak FEndPrint
+
+.Lexit: /* should never get here */
+    b FEndPrint
+
+.end:
+    b .end
 
 /* flush or invalidate dcache, refer to rt-thread __asm_flush_dcache_all */
 InvalidateFlushDcacheLevel:

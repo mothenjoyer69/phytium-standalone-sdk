@@ -37,10 +37,10 @@ extern "C"
 /***************************** Include Files *********************************/
 
 #include "fparameters.h"
-#include "fkernel.h"
 #include "fio.h"
 #include "ftypes.h"
 #include "fspim.h"
+#include "fdrivers_port.h"
 
 /************************** Constant Definitions *****************************/
 /** @name Register Map
@@ -119,7 +119,7 @@ enum
     FSPIM_SRL_NORAML = 0,
     FSPIM_SRL_TEST = 1
 };
-#define FSPIM_CTRL_R0_CFS(x)         (GENMASK(5, 12) & ((x) << 12)) /* 数据大小控制位，用于 Microwire 模式 */
+#define FSPIM_CTRL_R0_CFS(x)         (GENMASK(15, 12) & ((x) << 12)) /* 数据大小控制位，用于 Microwire 模式 */
 
 /** @name FSPIM_CTRL_R1_OFFSET Register
  */

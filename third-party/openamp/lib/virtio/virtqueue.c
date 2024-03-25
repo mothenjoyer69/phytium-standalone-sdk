@@ -284,7 +284,7 @@ void *virtqueue_get_available_buffer(struct virtqueue *vq, uint16_t *avail_idx,
 	/* Invalidate the desc entry written by master before accessing it */
 	VRING_INVALIDATE(vq->vq_ring.desc[*avail_idx]);
 #ifdef CONFIG_SKIP_SHBUF_IO_WRITE
-	buffer = (void *)(vq->vq_ring.desc[*avail_idx].addr);
+	buffer = (void *)((metal_phys_addr_t)vq->vq_ring.desc[*avail_idx].addr);
 #else
 	buffer = virtqueue_phys_to_virt(vq, vq->vq_ring.desc[*avail_idx].addr);
 #endif

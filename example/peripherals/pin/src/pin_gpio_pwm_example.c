@@ -50,21 +50,20 @@
 #define SYS_TICK_DELAY   10000U
 #define SYS_TICKINTR_PRIORITY  IRQ_PRIORITY_VALUE_11
 
-#if defined(CONFIG_TARGET_E2000)
-#if defined(CONFIG_TARGET_PHYTIUMPI)
+#if defined(CONFIG_FIREFLY_DEMO_BOARD)
 static const u32 pwm_ctrl_id = FGPIO3_ID;
 static const FGpioPinId output_pin_index_1 = {FGPIO3_ID, FGPIO_PORT_A, FGPIO_PIN_1};
 static const FGpioPinId output_pin_index_2 = {FGPIO3_ID, FGPIO_PORT_A, FGPIO_PIN_2};
-#else
+#elif defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_E2000D_DEMO_BOARD)
 static const u32 pwm_ctrl_id = FGPIO4_ID;
 static const FGpioPinId output_pin_index_1 = {FGPIO4_ID, FGPIO_PORT_A, FGPIO_PIN_11};
 static const FGpioPinId output_pin_index_2 = {FGPIO4_ID, FGPIO_PORT_A, FGPIO_PIN_12};
+#elif defined(CONFIG_PD2308_DEMO_BOARD)
+static const u32 pwm_ctrl_id = FGPIO0_ID;
+static const FGpioPinId output_pin_index_1 = {FGPIO0_ID, FGPIO_PORT_A, FGPIO_PIN_8};
+static const FGpioPinId output_pin_index_2 = {FGPIO0_ID, FGPIO_PORT_A, FGPIO_PIN_9};
 #endif
-#elif defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_FT2004)
-static const u32 pwm_ctrl_id = FGPIO1_ID;
-static const FGpioPinId output_pin_index_1 = {FGPIO1_ID, FGPIO_PORT_A, FGPIO_PIN_3};
-static const FGpioPinId output_pin_index_2 = {FGPIO1_ID, FGPIO_PORT_A, FGPIO_PIN_4};
-#endif
+
 /**************************** Type Definitions *******************************/
 
 /************************** Variable Definitions *****************************/
@@ -214,6 +213,7 @@ int FPinGpioPwmExample(void)
     ret = FGpioCfgInitialize(&pwm_ctrl_instance, &input_cfg);
     
     /* init pins */
+    FIOMuxInit();
     FIOPadSetGpioMux(output_pin_index_1.ctrl, (u32)output_pin_index_1.pin);
     FIOPadSetGpioMux(output_pin_index_2.ctrl, (u32)output_pin_index_2.pin);
 
@@ -223,7 +223,7 @@ int FPinGpioPwmExample(void)
     if (ret != 0)
     {
         printf("Fail to init ctrl or pins.");
-        return FGPIO_ERR_NOT_INIT;
+        goto exit;
     }
 
     FGpioSetDirection(&output_pin_instance_1, FGPIO_DIR_OUTPUT);
@@ -259,15 +259,17 @@ int FPinGpioPwmExample(void)
     FPwmStop(&pwm_output_2);
     FGpioDeInitialize(&pwm_ctrl_instance);
 
+exit:
     /* print message on example run result */
     if (0 == ret)
     {
-        printf("%s@%d: example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: pin GPIO pwm signal send [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: pin GPIO pwm signal send [failure].\r\n", __func__, __LINE__);
     }
+    printf("Console part finish, you should check the actual pwm wave on oscilloscope.\r\n");
 
-    return 0;
+    return ret;
 }

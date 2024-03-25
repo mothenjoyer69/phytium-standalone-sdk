@@ -14,12 +14,13 @@
  * FilePath: main.c
  * Date: 2023-07-31 11:23:42
  * LastEditTime: 2023-08-1 18:47:54
- * Description:  This file is for nested interrupt basic test example main function.
+ * Description:  This file is for nested interrupt basic and timer test example main function.
  *
  * Modify History:
  *  Ver       Who         Date           Changes
  * -----     ------     --------     --------------------------------------
- *  1.0    liqiaozhong  2023/8/1     add nested interrupt basic test example
+ *  1.0    liqiaozhong  2023/8/1     add sgi interrupt test example
+ *  1.1    liqiaozhong  2023/9/28    add timer interrupt test example
  */
 
 /***************************** Include Files *********************************/
@@ -28,12 +29,13 @@
 #ifndef SDK_CONFIG_H__
     #warning "Please include sdkconfig.h"
 #endif
-#ifndef CONFIG_USE_LETTER_SHELL
-    #error "Please include letter shell first!!!"
-#endif
-#include "shell_port.h"
 
-#include "nested_interrupt_basic_example.h"
+#ifdef CONFIG_USE_LETTER_SHELL
+#include "shell_port.h"
+#endif
+
+#include "nested_interrupt_sgi_example.h"
+#include "nested_interrupt_timer_example.h"
 /******************************* Functions ***********************************/
 int main()
 {
@@ -42,7 +44,8 @@ int main()
     LSUserShellLoop();    
 #else
     /* if shell command is not enabled, run example one by one */
-    FNestedIntrBasicExample();
+    FNestedIntrSgiExample();
+    FNestedIntrTimerExample();
 #endif
     return 0;
 }

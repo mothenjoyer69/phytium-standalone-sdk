@@ -13,7 +13,7 @@
  *
  * FilePath: main.c
  * Date: 2023-03-27 14:54:41
- * LastEditTime: 2023-03-28 17:46:17
+ * Last Modified: 2024-02-19 10:27:14
  * Description:  This file is for gdma main function.
  *
  * Modify History:
@@ -21,7 +21,6 @@
  * -----   ------      --------     --------------------------------------
  *  1.0  liqiaozhong   2023/3/28    first commit
  */
-/***************************** Include Files *********************************/
 
 #include "sdkconfig.h"
 #ifndef SDK_CONFIG_H__
@@ -32,22 +31,12 @@
 #include "shell_port.h"
 #endif
 
-#include "common_gdma.h"
-#include "gdma_bdl_transfer_example.h"
 #include "gdma_direct_transfer_example.h"
-#include "gdma_performance_test_example.h"
-/************************** Constant Definitions *****************************/
-
-/**************************** Type Definitions *******************************/
-
-/************************** Variable Definitions *****************************/
-
-/***************** Macros (Inline Functions) Definitions *********************/
-
-/************************** Function Prototypes ******************************/
-
-/************************** Function *****************************************/
-
+#include "gdma_bdl_transfer_example.h"
+#include "gdma_performance_example.h"
+#include "gdma_abort_example.h"
+#include "gdma_multi_channel_example.h"
+/******************************* Main Function *******************************/
 int main()
 {
 #ifdef CONFIG_USE_LETTER_SHELL
@@ -55,17 +44,11 @@ int main()
     LSUserShellLoop();    
 #else
     /* if shell command is not enabled, run example one by one */
-    {
-        FGdmaDirectTransferExample();
-    }
-
-    {
-        FGdmaBDLTransferExample(); 
-    }
-
-    {
-        FGdmaPerformanceTestExample();
-    }
+    FGdmaDirectTransferExample();
+    FGdmaBDLTransferExample(); 
+    FGdmaPerformanceExample();
+    FGdmaAbortExample();
+    FGdmaMultiChannelExample();
 #endif
     return 0;
 }

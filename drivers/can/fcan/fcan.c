@@ -22,19 +22,18 @@
  * 1.0   wangxiaodong  2022/5/26  first release
  * 1.1   wangxiaodong  2022/9/23  improve functions
  * 1.2   zhangyan      2022/12/7  improve functions
+ * 1.3   huangjin      2023/10/31 improve functions
  */
 
 #include "string.h"
 #include <limits.h>
 #include <stdlib.h>
-#include "fkernel.h"
 #include "fcan.h"
 #include "fcan_hw.h"
 #include "fassert.h"
-#include "fdebug.h"
 #include "fswap.h"
 #include "fparameters.h"
-#include "fsleep.h"
+#include "fdrivers_port.h"
 
 
 #define FT_CAN_DEBUG_TAG "FT_CAN"
@@ -167,6 +166,32 @@ static FError FCanCalcBittiming(FCanBaudrateConfig *bt_p, u32 target_baudrate, u
     }
     else
     {
+#if defined(SOC_TARGET_PD2308)
+        if (target_baudrate > 4000000)
+        {
+            sample_point_nominal = 650;
+        }
+        else if (target_baudrate > 2000000)
+        {
+            sample_point_nominal = 680;
+        }
+        else if (target_baudrate > 1000000)
+        {
+            sample_point_nominal = 830;
+        }
+        else if (target_baudrate > 800000)
+        {
+            sample_point_nominal = 830;
+        }
+        else if (target_baudrate > 500000)
+        {
+            sample_point_nominal = 850;
+        }
+        else
+        {
+            sample_point_nominal = 875;
+        }
+#else
         if (target_baudrate > 4000000)
         {
             sample_point_nominal = 650;
@@ -191,6 +216,7 @@ static FError FCanCalcBittiming(FCanBaudrateConfig *bt_p, u32 target_baudrate, u
         {
             sample_point_nominal = 875;
         }
+#endif
     }
 
     for (tseg = (btc->tseg1_max + btc->tseg2_max) * 2 + 1;
@@ -317,36 +343,18 @@ static FError FCanCalcBittiming(FCanBaudrateConfig *bt_p, u32 target_baudrate, u
 static u32 FCanGetDlcLen(u32 dlc)
 {
     u32 dlc_len = 0;
-    if (dlc == 0)
-    {
-        dlc_len = 8;
-    }
 
     switch (dlc)
     {
         case 1:
-            dlc_len = 1;
-            break;
         case 2:
-            dlc_len = 2;
-            break;
         case 3:
-            dlc_len = 3;
-            break;
-        case 4:
-            dlc_len = 4;
-            break;
-        case 5:
-            dlc_len = 5;
-            break;
-        case 6:
-            dlc_len = 6;
-            break;
+        case 4: 
+        case 5:  
+        case 6: 
         case 7:
-            dlc_len = 7;
-            break;
         case 8:
-            dlc_len = 8;
+            dlc_len = dlc;
             break;
         case 9:
             dlc_len = 12;
@@ -371,6 +379,7 @@ static u32 FCanGetDlcLen(u32 dlc)
             break;
         default :
             dlc_len = 0;
+            FCAN_ERROR("The value of dlc is not supported.\n");
             break;
     }
 
@@ -378,44 +387,49 @@ static u32 FCanGetDlcLen(u32 dlc)
 
 }
 
-static u32 FCanSetDlcLen(u32 len)
+static u32 FCanSetDlcLen(u32 dlc_len)
 {
-    if (len <= 8)
+    u32 dlc = 0;
+
+    switch (dlc_len)
     {
-        return len;
+        case 1:
+        case 2:
+        case 3:
+        case 4: 
+        case 5:  
+        case 6: 
+        case 7:
+        case 8:
+            dlc = dlc_len;
+            break;
+        case 12:
+            dlc = 9;
+            break;
+        case 16:
+            dlc = 10;
+            break;
+        case 20:
+            dlc = 11;
+            break;
+        case 24:
+            dlc = 12;
+            break;
+        case 32:
+            dlc = 13;
+            break;
+        case 48:
+            dlc = 14;
+            break;
+        case 64:
+            dlc = 15;
+            break;
+        default :
+            FCAN_ERROR("The value of dlc is not supported.\n");
+            break;
     }
-    else if (len <= 12)
-    {
-        return 9;
-    }
-    else if (len <= 16)
-    {
-        return 10;
-    }
-    else if (len <= 20)
-    {
-        return 11;
-    }
-    else if (len <= 24)
-    {
-        return 12;
-    }
-    else if (len <= 32)
-    {
-        return 13;
-    }
-    else if (len <= 48)
-    {
-        return 14;
-    }
-    else if (len <= 64)
-    {
-        return 15;
-    }
-    else
-    {
-        return 0;
-    }
+
+    return dlc;
 }
 
 /**
@@ -659,6 +673,20 @@ FError FCanSend(FCanCtrl *instance_p, FCanFrame *frame_p)
     while (FCAN_TX_FIFO_FULL(instance_p));
 
     u32 can_send_dlc = FCanSetDlcLen(frame_p->candlc);
+    /* 根据use_canfd判断dlc是否有效 */
+    if (instance_p->use_canfd == FALSE)
+    {
+        if(can_send_dlc <= 8)
+        {
+            FCAN_DEBUG("FCanSend protocol is:%s\n", "can");
+            FASSERT(can_send_dlc <= 8);
+        }
+    }
+    else
+    {
+        FCAN_DEBUG("FCanSend protocol is:%s\n", "canfd");
+        FASSERT(instance_p->use_canfd == TRUE);
+    }
 
     if (frame_p->canid & CAN_EFF_FLAG)
     {
@@ -871,7 +899,7 @@ FError FCanBaudrateSet(FCanCtrl *instance_p, FCanBaudrateConfig *baudrate_p)
     u32 sample_point = baudrate_p->sample_point;
     if (baudrate_p->auto_calc == TRUE)
     {
-#if defined(CONFIG_TARGET_FT2004) || defined(CONFIG_TARGET_D2000)
+#if defined(SOC_TARGET_FT2004) || defined(SOC_TARGET_D2000)
         if ((segment == FCAN_ARB_SEGMENT) && ((baudrate > FCAN_BAUDRATE_1000K) || (baudrate < FCAN_BAUDRATE_50K)))
         {
             FCAN_ERROR("FCanBaudrateSet FCAN_ARB_SEGMENT baudrate = %d invalid", baudrate);
@@ -882,7 +910,7 @@ FError FCanBaudrateSet(FCanCtrl *instance_p, FCanBaudrateConfig *baudrate_p)
             FCAN_ERROR("FCanBaudrateSet FCAN_DATA_SEGMENT baudrate = %d invalid", baudrate);
             return FCAN_INVAL_PARAM;
         }
-#elif defined(CONFIG_TARGET_E2000) || defined(TARDIGRADE)
+#elif defined(SOC_TARGET_E2000) || defined(SOC_TARGET_PHYTIUMPI) || defined(SOC_TARGET_PD2308)
         if ((segment == FCAN_ARB_SEGMENT) && ((baudrate > FCAN_BAUDRATE_1000K) || (baudrate < FCAN_BAUDRATE_10K)))
         {
             FCAN_ERROR("FCanBaudrateSet FCAN_ARB_SEGMENT baudrate = %d invalid", baudrate);
@@ -931,7 +959,7 @@ FError FCanBaudrateSet(FCanCtrl *instance_p, FCanBaudrateConfig *baudrate_p)
 }
 
 /**
- * @name: FCanFdEnable
+ * @name: FCanEnable
  * @msg:  Enable or disable can.
  * @param {FCanCtrl} *instance_p, instance of FCanCtrl controller
  * @param {boolean} enable, TRUE-enable canfd, FALSE-disable canfd.
@@ -1003,7 +1031,12 @@ FError FCanIdMaskFilterSet(FCanCtrl *instance_p, FCanIdMaskConfig *id_mask_p)
         id = id_mask_p->id << FCAN_ACC_IDN_SHIFT;
         mask = id_mask_p->mask << FCAN_ACC_IDN_SHIFT;
     }
-
+    else
+    {
+        id = id_mask_p->id;
+        mask = id_mask_p->mask;
+    }
+    
     FCAN_WRITE_REG32(base_address, id_reg_offset, id);
     FCAN_WRITE_REG32(base_address, mask_reg_offset, mask);
 
@@ -1150,4 +1183,3 @@ FError FCanSetMode(FCanCtrl *instance_p, u32 tran_mode)
 
     return FCAN_SUCCESS;
 }
-

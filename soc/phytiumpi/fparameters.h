@@ -31,7 +31,7 @@ extern "C"
 
 /***************************** Include Files *********************************/
 #include "fparameters_comm.h"
-
+#define SOC_TARGET_PHYTIUMPI
 /************************** Constant Definitions *****************************/
 #define CORE0_AFF 0x000U
 #define CORE1_AFF 0x100U

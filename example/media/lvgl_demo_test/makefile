@@ -1,6 +1,6 @@
 # 指定工程项目根目录为当前
 PROJECT_DIR = $(CURDIR)
-SDK_DIR = $(CURDIR)/../../..
+SDK_DIR ?= $(CURDIR)/../../..
 
 
 USER_CSRC := main.c
@@ -23,3 +23,4 @@ image:
 	make clean
 	make all -j
 	cp ./$(IMAGE_OUT_NAME).elf $(USR_BOOT_DIR)/baremetal.elf
+	cp ./$(IMAGE_OUT_NAME).bin $(USR_BOOT_DIR)/baremetal.bin

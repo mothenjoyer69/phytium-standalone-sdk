@@ -29,7 +29,7 @@
 #include "ftypes.h"
 #include "fassert.h"
 #include "ferror_code.h"
-#include "fkernel.h"
+#include "fdrivers_port.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -113,7 +113,7 @@ extern "C"
 #define FGMAC_DMA_RDES0_FRAME_LEN_SHIFT           16
 #define FGMAC_DMA_RDES0_DA_FILTER_FAIL            BIT(30)
 #define FGMAC_DMA_RDES0_OWN                       BIT(31)
-
+#define FGMAC_DMA_RDES0_LAST_OR_FIRST_FLAG        (FGMAC_DMA_RDES0_FIRST_DESCRIPTOR | FGMAC_DMA_RDES0_LAST_DESCRIPTOR)
 /* RDES1 包含缓冲区大小和控制描述符链/环的其他位 */
 #define FGMAC_DMA_RDES1_BUFFER1_SIZE_MASK         GENMASK(10, 0)
 #define FGMAC_DMA_RDES1_BUFFER2_SIZE_MASK         GENMASK(21, 11)
@@ -140,6 +140,12 @@ enum
     FGMAC_INTR_EVT_NUM
 }; /* interrupt event type */
 
+typedef enum
+{
+    FGMAC_LINKDOWN = 0,
+    FGMAC_LINKUP = 1,
+    FGMAC_NEGOTIATION = 2,
+} FGmacLinkStatus;
 
 /**************************** Type Definitions *******************************/
 
@@ -179,6 +185,7 @@ typedef struct
 {
     u32 desc_idx;       /* For Current Desc position */
     u32 desc_buf_idx;   /* For Current Desc buffer buf position */
+    u32 desc_first_buf_idx; /* For Identifing the first buffer the frame is in */
     u32 desc_max_num;   /* Max Number for Desc and Desc buffer */
     u8 *desc_buf_base;  /*  Desc buffer Base */
 } FGmacRingDescData; /* FGMAC DMA描述符表(链式)相关数据 */
@@ -189,13 +196,13 @@ typedef struct
 {
     FGmacConfig config;      /* Current active configs */
     u32         is_ready;    /* Device is initialized and ready */
+    u32         phy_link_status;/* indicates link status ,FGMAC_LINKUP is link up ,FGMAC_LINKDOWN is link down*/
     FGmacRingDescData rx_ring;  /* RX DMA descriptor data (idx, length) */
     volatile FGmacDmaDesc *rx_desc;  /* RX DMA descriptor table in ring */
     FGmacRingDescData tx_ring; /* TX DMA descriptor data (idx, length) */
     volatile FGmacDmaDesc *tx_desc; /* TX DMA descriptor table in ring */
     FGmacEvtHandler evt_handler[FGMAC_INTR_EVT_NUM]; /* User registered interrupt handler */
     u32 phy_valid_mask;     /* phy valid addr sequence mask */
-    u32 phy_speed;
     u32 phy_addr;            /* phy max valid addr, or the unique value */
     u16 phy_id1;            /*phy tag,only value to identify phy*/
 } FGmac; /* FGMAC 驱动控制数据 */
@@ -210,6 +217,12 @@ const FGmacConfig *FGmacLookupConfig(u32 instance_id);
 
 /* 完成FGMAC驱动实例的初始化，使之可以使用 */
 FError FGmacCfgInitialize(FGmac *instance_p, const FGmacConfig *cofig_p);
+
+/* 完成FGMAC驱动实例散列组播帧过滤使能*/
+FError FGmacMulticastHashEnable(FGmac *instance_p);
+
+/* 完成FGMAC驱动实例JUMBO帧接收使能*/
+FError FGmacJumboEnable(FGmac *instance_p);
 
 /* 完成FGMAC驱动实例去使能，清零实例数据 */
 FError FGmacDeInitialize(FGmac *instance_p);
@@ -246,11 +259,22 @@ void FGmacSetInterruptMask(FGmac *instance_p, u32 intr_type, u32 mask);
 /* 设置FGMAC中断使能位 */
 void FGmacSetInterruptUmask(FGmac *instance_p, u32 intr_type, u32 mask);
 
-/*fgmac deplex mode configuration */
+/*fgmac duplex mode configuration */
 void FGmacControllerDuplexConfig(FGmac *instance_p, u32 duplex);
 
 /*fgmac speed configuration */
 void FGmacControllerSpeedConfig(FGmac *instance_p, u32 speed);
+
+/* 停止FGMAC控制器 */
+void FGmacStop(FGmac *instance_p);
+
+/* 复位FGMAC中断状态寄存器 */
+void FGmacClearIntrStatus(FGmac *instance_p);
+
+/* 在FGMAC散列表中添加Mac地址 */
+FError FGmac_SetHash(FGmac *instance_p, void *mac_address);
+/* 在FGMAC散列表中删除Mac地址 */
+FError FGmac_DeleteHash(FGmac *instance_p, void *mac_address);
 
 #ifdef __cplusplus
 }

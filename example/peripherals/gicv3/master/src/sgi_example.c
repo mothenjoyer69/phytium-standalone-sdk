@@ -65,6 +65,7 @@ static FGIC_SGI_TEST_MODE test_mode;
 /************************** Function *****************************************/
 void FSgiTestIrqHandler(s32 vector, void *param)
 {
+    
     FGIC_INFO("FSgiTestIrqHandler:");
     if (test_mode == FGIC_SGI_PREEMPT_TEST)
     {
@@ -76,34 +77,35 @@ void FSgiTestIrqHandler(s32 vector, void *param)
         }
         else if (vector == FGIC_SGI_1_VECT)
         {
+            static fsize_t value_sgi1[3] = {0};
             FGIC_INFO("GET sgi 1 irq.");
 
-            /* Enable the nested interrupts to allow preemption */ 
-            INTERRUPT_NESTED_ENABLE();
+            /* Enable the nested interrupts to allow preemption */     
+            FInterruptNestedEnable(value_sgi1);
 
             InterruptCoreInterSend(FGIC_SGI_2_VECT, 1 << MASTER_CORE_ID);
             while (sgi_preempt_state != 2)
                 ;
             sgi_preempt_state = 1;
             /* Disable the nested interrupt before exiting IRQ mode */
-            INTERRUPT_NESTED_DISABLE();
+            FInterruptNestedDisable(value_sgi1);
             
             FGIC_INFO("Exit sgi1 is out.");
         }
         else if (vector == FGIC_SGI_0_VECT)
         {
-
+            static fsize_t value_sgi0[3] = {0};
             FGIC_INFO("GET sgi 0 irq.");
 
             /* Enable the nested interrupts to allow preemption */     
-            INTERRUPT_NESTED_ENABLE();
+            FInterruptNestedEnable(value_sgi0);
 
             InterruptCoreInterSend(FGIC_SGI_1_VECT, 1 << MASTER_CORE_ID);
             while (sgi_preempt_state != 1)
                 ;
 
             /* Disable the nested interrupt before exiting IRQ mode */
-            INTERRUPT_NESTED_DISABLE();
+            FInterruptNestedDisable(value_sgi0);
 
             FGIC_INFO("Exit sgi0.");
         }
@@ -128,7 +130,7 @@ static void FGicSgiEarlyInit(void)
 /* register 3 SGI intrs and set their priority */
 static void FGicSgiInit(void)
 {
-    InterruptSetPriorityGroupBits(IRQ_GROUP_PRIORITY_5); /* use gggg.ssss group field */
+    InterruptSetPriorityGroupBits(IRQ_GROUP_PRIORITY_5); /* use ggg.sssss group field */
     InterruptSetPriorityMask(IRQ_PRIORITY_MASK_15); /* Allow all interrupts to be answered  */
 
     InterruptMask(FGIC_SGI_0_VECT);

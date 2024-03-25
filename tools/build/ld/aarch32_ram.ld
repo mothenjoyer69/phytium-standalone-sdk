@@ -98,7 +98,9 @@ SECTIONS
     } > MEMORY_SPACE
 
     .ARM.extab :{
+        __extab_start = .;
         *(.ARM.extab* .gnu.linkonce.armextab.*)
+        __extab_end = .;
     } > MEMORY_SPACE
 
     .ARM.exidx :{
@@ -181,32 +183,31 @@ SECTIONS
     .stack (NOLOAD):{
 
         . = ALIGN(16); 
-        _supervisor_stack_end = .;
+        __supervisor_stack_end = .;
         . += CONFIG_SVC_STACK_SIZE;
-        _supervisor_stack = .;
-        __supervisor_stack = _supervisor_stack;
+        __supervisor_stack = .;
 
         . = ALIGN(16);
-        _irq_stack_end = .;
+        __irq_stack_end = .;
         . += CONFIG_IRQ_STACK_SIZE;
         __irq_stack = .;
 
-        __sys_stack = .;
+        __sys_stack_end = .;
         . += CONFIG_SYS_STACK_SIZE;
         . = ALIGN(16);
         __sys_stack = .;
 
-        _abort_stack_end = .;
+        __abort_stack_end = .;
         . += CONFIG_ABORT_STACK_SIZE;
         . = ALIGN(16);
         __abort_stack = .;
 
-        _fiq_stack_end = .;
+        __fiq_stack_end = .;
         . += CONFIG_FIQ_STACK_SIZE;
         . = ALIGN(16);
         __fiq_stack = .;
 
-        _undef_stack_end = .;
+        __undef_stack_end = .;
         . += CONFIG_UNDEF_STACK_SIZE;
         . = ALIGN(16);
         __undef_stack = .;

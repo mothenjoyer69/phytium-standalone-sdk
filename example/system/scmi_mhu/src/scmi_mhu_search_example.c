@@ -20,16 +20,19 @@
  *  Ver     Who          Date             Changes
  * -----   ------      --------    --------------------------------------
  *  1.0   liqiaozhong  2023/7/27   add scmi mhu search example
+ *  1.1   liusm        2023/12/01  Change the performance domain
  */
 
 /***************************** Include Files *********************************/
-#include "string.h"
-#include "stdio.h"
+#include <string.h>
+#include <stdio.h>
+#include <stdbool.h>
 
 #include "fsleep.h"
 #include "fdebug.h"
 #include "fmmu.h"
 #include "fprintk.h"
+#include "fgeneric_timer.h"
 
 #include "fmhu.h"
 #include "fscmi.h"
@@ -41,16 +44,12 @@
 #include "fscmi_perf.h"
 
 #include "scmi_mhu_search_example.h"
-/************************** Constant Definitions *****************************/
 
-/**************************** Type Definitions *******************************/
-
-/************************** Variable Definitions *****************************/
-static FScmi scmi;
-static struct FScmiConfig scmi_config;
-/***************** Macros (Inline Functions) Definitions *********************/
 #define SCMI_MHU_FCHAN_ID   (1U << 0)
 #define SCMI_MHU_POLL_MODE  TRUE
+
+static FScmi scmi;
+static struct FScmiConfig scmi_config;
 /************************** Function Prototypes ******************************/
 
 /************************** Function *****************************************/
@@ -64,7 +63,12 @@ int FScmiMhuSearchExample(void)
     u32 min_perf = 0;
     u32 opp_num = 0; /* opp_num 0-3 ,You can get frequency from scmi.perf->dom_info->opp when you init first. Open menuconfig debug opp_num on INFO */
     u64 freq = 0; /* Save CPU frequency to printf */
+    struct FScmiPerfInfo *pinfo;
+    pinfo = &scmi.perf;
+    u32 cpu_id = 0;
 
+    GetCpuId(&cpu_id);
+    printf("cpu_id:%d.\r\n",cpu_id);
     memset(&scmi, 0, sizeof(FScmi));
     scmi_config.mbox_type = FSCMI_MBOX_MHU_TYPE;
     scmi_config.share_mem = FSCMI_SHR_MEM_ADDR;
@@ -99,22 +103,41 @@ int FScmiMhuSearchExample(void)
     printf("Found perf num_domains:%d,power_scale_mw:%d.\r\n",scmi.perf.num_domains,scmi.perf.power_scale_mw);
     for (i = 0; i < scmi.perf.num_domains; i++)
     {
-        FScmiDvfsFreqSet(&scmi, i, FScmiPerfGetOppFreq(&scmi,i,opp_num), TRUE);
-        if (ret != FT_SUCCESS)
+        struct FPerfDomInfo *dom = pinfo->dom_info + i;
+        printf("SCMI Perf opp_count:%d,sustained_freq_khz:%d KHz,sustained_perf_level:%d KHz,mult_factor:%d Hz,name:%s.\n", dom->opp_count,
+                                                                                                                            dom->sustained_freq_khz,
+                                                                                                                            dom->sustained_perf_level,
+                                                                                                                            dom->mult_factor,
+                                                                                                                            dom->name);
+        for (opp_num = 0; opp_num < dom->opp_count ; opp_num++)
         {
-            return -2;
+            FScmiDvfsFreqGet(&scmi, i, &freq, TRUE);
+            printf("FreqNow domains_id:%d,frep:%dMHz.\r\n",i,freq/1000000);
+            FScmiDvfsFreqSet(&scmi, i, FScmiPerfGetOppFreq(&scmi,i,opp_num), TRUE);
+            if (ret != FT_SUCCESS)
+            {
+                return -2;
+            }
+            else
+            {
+                fsleep_millisec(2);/*等待频率设置生效,延时量参考opp[opp_num].trans_latency_us*/
+                printf("FreqSet domains_id:%d,frep:%dMHz.\r\n",i,FScmiPerfGetOppFreq(&scmi,i,opp_num)/1000000);
+                FScmiDvfsFreqGet(&scmi, i, &freq, TRUE);
+                if (ret != FT_SUCCESS)
+                {
+                    return -2;
+                }
+                else/* 运行性能检测程序 */
+                {
+                    if (i == 2)/* cpuid == 0 为小核心 domains_id 为 2，两个小核心属于CLUSTER2 */
+                    {
+                        /*code*/
+                    }
+                    printf("FreqGet domains_id:%d,frep:%dMHz.\r\n", i , freq/1000000);
+                }
+            }
+            printf("\r\n");
         }
-        printf("FScmiDvfsFreqSet domains_id:%d,frep:%dHz.\r\n",i,FScmiPerfGetOppFreq(&scmi,i,opp_num));
-    }
-    fsleep_millisec(2);/*等待频率设置生效,延时量参考opp[opp_num].trans_latency_us*/
-    for (i = 0; i < scmi.perf.num_domains; i++)
-    {
-        FScmiDvfsFreqGet(&scmi, i, &freq, TRUE);
-        if (ret != FT_SUCCESS)
-        {
-            return -2;
-        }
-        f_printk("FScmiDvfsFreqGet domains_id:%d,frep:%lldhz.\r\n", i , freq);
     }
     return ret;
 }

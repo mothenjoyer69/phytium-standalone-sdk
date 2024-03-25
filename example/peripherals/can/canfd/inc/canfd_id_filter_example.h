@@ -11,7 +11,7 @@
  * See the Phytium Public License for more details.
  *
  *
- * FilePath: canfd_intr_loopback_mode_example.h
+ * FilePath: canfd_id_filter_example.h
  * Date: 2022-02-10 14:53:42
  * LastEditTime: 2022-02-17 17:46:03
  * Description:  This file is for canfd id filter example function definition

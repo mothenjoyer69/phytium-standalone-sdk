@@ -4,7 +4,7 @@
 
 > `<font size="1">`介绍例程的用途，使用场景，相关基本概念，描述用户可以使用例程完成哪些工作`</font><br />`
 
-本例程通过对接FGMAC驱动和LWIP网络协议栈，利用raw api，实现了下述功能，
+本例程利用LWIP网络协议栈中的raw api实现了下述功能：
 
 - LWIP网络协议栈初始化
 - 建立开发板到主机的tcp连接
@@ -39,7 +39,8 @@ DEMO开发板图片示例如下所示
 
 本例程需要，
 
-- 使能LWIP
+- LWIP组件，依赖 USE_LWIP
+- Letter Shell组件，依赖 USE_LETTER_SHELL
 
 对应的配置项是，
 
@@ -48,15 +49,13 @@ DEMO开发板图片示例如下所示
 
 - 本例子已经提供好具体的编译指令，以下进行介绍：
 
-  - make 将目录下的工程进行编译
-  - make clean  将目录下的工程进行清理
-  - make image   将目录下的工程进行编译，并将生成的elf 复制到目标地址
-  - make list_kconfig  将支持的配置文件罗列出来
-  - make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch32_demo_baremetal 预设32bit e2000d demo板下的配置加载至工程中
-  - make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch64_demo_baremetal 预设64bit e2000d demo板下的配置加载至工程中
-  - make menuconfig   配置目录下的参数变量
-  - make backup_kconfig 将目录下的sdkconfig 备份到./configs下
-
+  1. make 将目录下的工程进行编译
+  2. make clean  将目录下的工程进行清理
+  3. make image   将目录下的工程进行编译，并将生成的elf 复制到目标地址
+  4. make list_kconfig 当前工程支持哪些配置文件
+  5. make load_kconfig LOAD_CONFIG_NAME=`<kconfig configuration files>`  将预设配置加载至工程中
+  6. make menuconfig   配置目录下的参数变量
+  7. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
 - 具体使用方法为：
 
   - 在当前目录下
@@ -74,7 +73,7 @@ DEMO开发板图片示例如下所示
 - 选择目标平台
 
 ```
-make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch64_demo_baremetal
+make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch64_demo_tcpclient
 ```
 
 - 选择例程需要的配置
@@ -175,22 +174,18 @@ $ tcpclientclose
 - Q: 如果先在开发板输入tcp_client，再开启服务器端是否可行？
 - A: 不可行！此时开发板程序会自我终止tcp连接，释放tcp相关资源。如果想重新连接服务器，需要先打开tcp服务器，再在开发板中输入tcp_client命令，确保例程正常运行；
 
-- Q: 为什么ping包的延时会在2ms左右？
-- A: 因为mac ping指令中，读取外部网络包的执行周期为2ms，可以在LwipEchoPing函数中自行修改；
-- Q: 如何指定开发板的ip地址？
-- A: ipv4下在LwipEchoInit函数中修改如下变量即可：
+- Q: 如何配置tcp client的local ip与local port以及remote ip 与remote port？
+- A: 在tcp_client.c中修改如下变量tmp_ip以及修改宏定义TCP_CLIENT_PORT,TCP_SERVER_PORT即可：
 
 ```
-    IP4_ADDR(&ipaddr,  192, 168,   4, 10);
-    IP4_ADDR(&netmask, 255, 255, 255,  0);
-    IP4_ADDR(&gw,      192, 168,   4,  1);
-```
+  #define TCP_CLIENT_PORT 0
+  #define TCP_SERVER_PORT 5001
+  ......
 
-- A: 从ipv6的probe和ping包的ip地址来看，ipv6的地址是根据其mac地址来设置的，在LwipEchoInit函数中修改如下变量即可：
-
-```
-    unsigned char mac_ethernet_address[] =
-	{0x00, 0x04, 0x66, 0x00, 0x11, 0x22};
+    IP_ADDR4(&tmp_ip, 192, 168, 4, 10);
+    tcp_bind(client_pcb, &tmp_ip, TCP_CLIENT_PORT);
+    IP_ADDR4(&tmp_ip, 192, 168, 4, 50);
+    ret = tcp_connect(client_pcb, &tmp_ip, TCP_SERVER_PORT, client_connected); 
 ```
 
 ## 4. 修改历史记录

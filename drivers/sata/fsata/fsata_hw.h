@@ -26,9 +26,9 @@
 #ifndef FSATA_HW_H
 #define FSATA_HW_H
 
-#include "fkernel.h"
 #include "ftypes.h"
 #include "fio.h"
+#include "fdrivers_port.h"
 
 #ifdef __cplusplus
 extern "C"

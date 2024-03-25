@@ -21,6 +21,7 @@
  * -----     ------     --------     --------------------------------------
  *  1.0    liqiaozhong  2023/8/1     first release
  *  1.1    zhangyan     2023/8/8     modify
+ *  1.2    liqiaozhong  2023/10/8    divide example into spi and qspi parts
  */
 
 /***************************** Include Files *********************************/
@@ -35,26 +36,26 @@
 #ifdef CONFIG_USE_LETTER_SHELL
 #include "shell.h"
 
-#include "sfud_probe_example.h"
-#include "sfud_read_write_example.h"
+#include "sfud_spi_probe_example.h"
+#include "sfud_qspi_probe_example.h"
+#include "sfud_spi_wr_example.h"
+#include "sfud_qspi_wr_example.h"
 #include "sfud_spi_bench_example.h"
-#include "sfud_spiffs_mount_example.h"
-#include "sfud_spiffs_basic_example.h"
 /******************************* Functions ***********************************/
 /* usage info function for sfud example */
 static void SfudCmdUsage(void)
 {
     printf("Usage:\r\n");
-    printf("sfud probe_example \r\n");
-    printf("-- Run sfud probe at all qspi and spi controllers.\r\n");
-    printf("sfud read_write_example \r\n");
-    printf("-- Run read write example at one qspi or spi controller.\r\n");
+    printf("sfud spi_probe_example \r\n");
+    printf("-- Run sfud probe example at one spi controllers.\r\n");
+    printf("sfud qspi_probe_example \r\n");
+    printf("-- Run sfud probe example at one qspi controllers.\r\n");
+    printf("sfud spi_wr_example \r\n");
+    printf("-- Run read write example at one spi controller.\r\n");
+    printf("sfud qspi_wr_example \r\n");
+    printf("-- Run read write example at one qspi controller.\r\n");
     printf("sfud spi_bench_example \r\n");
-    printf("-- Run spi bench example at controller.\r\n");
-    printf("sfud spiffs_mount_example \r\n");
-    printf("-- Run spiffs mount example at controller.\r\n");
-    printf("sfud spiffs_basic_example \r\n");
-    printf("-- Run spiffs basic example at controller.\r\n");
+    printf("-- Run spi bench example at one spi controller.\r\n");
 }
 
 /* entry function for sfud example */
@@ -70,25 +71,25 @@ static int SfudCmdEntry(int argc, char *argv[])
     }
 
     /* parser example input args and run example */
-    if (!strcmp(argv[1], "probe_example"))
+    if (!strcmp(argv[1], "spi_probe_example"))
     {
-        ret = FSfudProbeExample();
+        ret = FSfudSpiProbeExample();
     }
-    else if (!strcmp(argv[1], "read_write_example"))
+    else if (!strcmp(argv[1], "qspi_probe_example"))
     {
-        ret = FSfudReadWriteExample();
+        ret = FSfudQspiProbeExample();
+    }
+    else if (!strcmp(argv[1], "spi_wr_example"))
+    {
+        ret = FSfudSpiWRExample();
+    }
+    else if (!strcmp(argv[1], "qspi_wr_example"))
+    {
+        ret = FSfudQspiWRExample();
     }
     else if (!strcmp(argv[1], "spi_bench_example"))
     {
         ret = FSfudSpiBenchExample();
-    }
-    else if (!strcmp(argv[1], "spiffs_mount_example"))
-    {
-        ret = FSfudSpiffsMountExample();
-    }
-    else if (!strcmp(argv[1], "spiffs_basic_example"))
-    {
-        ret = FSfudSpiffsBasicExample();
     }
 
     return ret;

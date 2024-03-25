@@ -28,13 +28,16 @@
 
 #include "ftypes.h"
 #include "ff_utils.h"
-#include "sdmmc_system.h"
 
 #include "sdkconfig.h"
 #ifndef SDK_CONFIG_H__
     #warning "Please include sdkconfig.h"
 #endif
 
+#if defined(CONFIG_FATFS_SDMMC_FSDIF_TF) || defined(CONFIG_FATFS_SDMMC_FSDIF_EMMC)
+#include "fsdif_timing.h"
+#endif
+#include "fsl_sdmmc.h"
 #include "tf_fatfs_example.h"
 /************************** Constant Definitions *****************************/
 
@@ -60,25 +63,28 @@ int FTfFatfsExample()
     /*cyc test time*/
     u32 cyc = 3;
 
-/*set the mount point*/
-#ifdef CONFIG_FATFS_SDMMC_FSDMMC_TF
+    /*set the mount point*/
+#if defined(CONFIG_FATFS_SDMMC_FSDMMC_TF)
     const char *mount_point = FF_FSDMMC_TF_DISK_MOUNT_POINT;/*support FT2000/4,D2000*/
-#elif defined CONFIG_FATFS_SDMMC_FSDIO_TF
-    const char *mount_point = FF_FSDIO_TF_DISK_MOUNT_POINT;/*support E2000,PhytiumPi*/
+#elif defined(CONFIG_FATFS_SDMMC_FSDIF_TF)
+    const char *mount_point = FF_FSDIF_TF_DISK_MOUNT_POINT;/*support E2000,PhytiumPi*/
+
+    FSdifTimingInit();
 #endif
     
+    SDMMC_OSAInit();
+
     const char *file_path = "logfile.txt";
     /*format option (FM_FAT, FM_FAT32, FM_EXFAT and FM_SFD)*/
     opt.fmt = FM_EXFAT;
 
-    sdmmc_sys_init();
     sprintf(path_buff, "%s", mount_point);
     /*format and set up fatfs*/
     ret = ff_setup(&tf_fatfs, path_buff, &opt, TRUE);
     if (ret != 0)
     {
         printf("ff_setup failed.\n");
-        return ret;
+        goto exit;
     }
     /*print relevant information after successful set up fatfs*/
     ff_dump_info(path_buff);
@@ -88,23 +94,95 @@ int FTfFatfsExample()
     if (ret != 0)
     {
         printf("ff_speed_bench failed.\n");
-        return ret;
+        goto exit;
     }
     /*basic test*/
     ret = ff_basic_test(mount_point, file_path);
     if (ret != 0)
     {
         printf("mount_point failed.\n");
-        return ret;
+        goto exit;
     }
     /*cycle test*/
     ret = ff_cycle_test(path_buff, cyc);
     if (ret != 0)
     {
         printf("ff_cycle_test failed.\n");
-        return ret;
+        goto exit;
     }
 
+    SDMMC_OSADeInit();
+#if defined CONFIG_FATFS_SDMMC_FSDIF_TF
+    FSdifTimingDeinit();
+#endif
+
+exit:
+    /* print message on tf fatfs example run result */
+    if (0 == ret)
+    {
+        printf("%s@%d: tf fatfs example [success].\r\n", __func__, __LINE__);
+    }
+    else
+    {
+        printf("%s@%d: tf fatfs example [failure].\r\n", __func__, __LINE__);
+    }
+
+    return ret;
+}
+
+/* function of tf fatfs example use one partition of card*/
+int FTfFatfsReadOnlyExample()
+{
+    int ret = 0;
+    FRESULT fr = FR_OK;
+    static BYTE path[256];
+
+    MKFS_PARM opt = {0};
+
+    /*set the mount point*/
+#if defined(CONFIG_FATFS_SDMMC_FSDMMC_TF)
+    const char *mount_point = FF_FSDMMC_TF_DISK_MOUNT_POINT;/*support FT2000/4,D2000*/
+#elif defined(CONFIG_FATFS_SDMMC_FSDIF_TF)
+    const char *mount_point = FF_FSDIF_TF_DISK_MOUNT_POINT;/*support E2000,PhytiumPi*/
+
+    FSdifTimingInit();
+#endif
+    
+    SDMMC_OSAInit();
+
+    /*format option (FM_FAT, FM_FAT32, FM_EXFAT and FM_SFD)*/
+#if defined(CONFIG_TARGET_PHYTIUMPI)
+    opt.fmt = FM_FAT32; /* use the 3rd partition of tf card, which is fat32 format */
+#else
+    opt.fmt = FM_EXFAT;
+#endif
+
+    sprintf(path_buff, "%s", mount_point);
+    /*no format and just read filesystem*/
+    ret = ff_setup(&tf_fatfs, path_buff, &opt, FALSE);
+    if (ret != 0)
+    {
+        printf("ff_setup failed.\n");
+        goto exit;
+    }
+
+    /*print relevant information after successful set up fatfs*/
+    ff_dump_info(path_buff);
+
+    sprintf(path, "%s", mount_point); /* append dir */
+    fr = ff_list_test(path);
+    if (fr != FR_OK)
+    {
+        printf("ff_list_test %s failed, err = %d  !!! \r\n", path, fr);
+        goto exit;
+    }
+
+    SDMMC_OSADeInit();
+#if defined CONFIG_FATFS_SDMMC_FSDIF_TF
+    FSdifTimingDeinit();
+#endif
+
+exit:
     /* print message on tf fatfs example run result */
     if (0 == ret)
     {
@@ -115,5 +193,5 @@ int FTfFatfsExample()
         printf("%s@%d: tf fatfs example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
     }
 
-    return 0;
+    return ret;
 }

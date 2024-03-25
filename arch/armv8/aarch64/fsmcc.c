@@ -13,7 +13,7 @@
  * 
  * FilePath: fsmcc.c
  * Created Date: 2023-06-19 11:12:23
- * Last Modified: 2023-06-30 13:17:16
+ * Last Modified: 2023-10-25 11:28:58
  * Description:  This file is for
  * 
  * Modify History:
@@ -46,16 +46,16 @@ void FSmcccSmcCall(unsigned long arg0, unsigned long arg1,
                                    unsigned long arg6, unsigned long arg7,
                                    struct FSmcccRes *res)
 {
-    register unsigned long x0 asm("x0") = arg0;
-    register unsigned long x1 asm("x1") = arg1;
-    register unsigned long x2 asm("x2") = arg2;
-    register unsigned long x3 asm("x3") = arg3;
-    register unsigned long x4 asm("x4") = arg4;
-    register unsigned long x5 asm("x5") = arg5;
-    register unsigned long x6 asm("x6") = arg6;
-    register unsigned long x7 asm("x7") = arg7;
+    register unsigned long x0 __asm__("x0") = arg0;
+    register unsigned long x1 __asm__("x1") = arg1;
+    register unsigned long x2 __asm__("x2") = arg2;
+    register unsigned long x3 __asm__("x3") = arg3;
+    register unsigned long x4 __asm__("x4") = arg4;
+    register unsigned long x5 __asm__("x5") = arg5;
+    register unsigned long x6 __asm__("x6") = arg6;
+    register unsigned long x7 __asm__("x7") = arg7;
 
-    asm volatile(
+    __asm__ volatile(
         "smc #0\n"
         : "+r"(x0), "+r"(x1), "+r"(x2), "+r"(x3),
           "+r"(x4), "+r"(x5), "+r"(x6), "+r"(x7)
@@ -88,16 +88,16 @@ void FSmcccHvcCall(unsigned long arg0, unsigned long arg1,
                                    unsigned long arg6, unsigned long arg7,
                                    struct FSmcccRes *res)
 {
-    register unsigned long x0 asm("x0") = arg0;
-    register unsigned long x1 asm("x1") = arg1;
-    register unsigned long x2 asm("x2") = arg2;
-    register unsigned long x3 asm("x3") = arg3;
-    register unsigned long x4 asm("x4") = arg4;
-    register unsigned long x5 asm("x5") = arg5;
-    register unsigned long x6 asm("x6") = arg6;
-    register unsigned long x7 asm("x7") = arg7;
+    register unsigned long x0 __asm__("x0") = arg0;
+    register unsigned long x1 __asm__("x1") = arg1;
+    register unsigned long x2 __asm__("x2") = arg2;
+    register unsigned long x3 __asm__("x3") = arg3;
+    register unsigned long x4 __asm__("x4") = arg4;
+    register unsigned long x5 __asm__("x5") = arg5;
+    register unsigned long x6 __asm__("x6") = arg6;
+    register unsigned long x7 __asm__("x7") = arg7;
 
-    asm volatile(
+    __asm__ volatile(
         "hvc #0\n"
         : "+r"(x0), "+r"(x1), "+r"(x2), "+r"(x3),
           "+r"(x4), "+r"(x5), "+r"(x6), "+r"(x7)

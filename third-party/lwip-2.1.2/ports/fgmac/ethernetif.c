@@ -31,6 +31,8 @@
 #include "../include/netif/ethernet.h"
 #include "../include/lwip/etharp.h"
 #include "../include/lwip/debug.h"
+#include "../include/lwip/sys.h"
+#include "../include/lwip/igmp.h"
 #include "sdkconfig.h"
 #include "fparameters.h"
 #include "lwip_port.h"
@@ -52,6 +54,7 @@
 
 #include "fgeneric_timer.h"
 #include "fdebug.h"
+#include "lwip/arch.h"
 
 /* The time to block waiting for input. */
 #define TIME_WAITING_FOR_INPUT (portMAX_DELAY)
@@ -62,6 +65,9 @@
 #define ETHNETIF_DEBUG_E(format, ...) FT_DEBUG_PRINT_E(ETHNETIF_DEBUG_TAG, format, ##__VA_ARGS__)
 #define ETHNETIF_DEBUG_W(format, ...) FT_DEBUG_PRINT_W(ETHNETIF_DEBUG_TAG, format, ##__VA_ARGS__)
 
+#if LWIP_IGMP
+static err_t gmac_filter_update (struct netif *netif,const ip4_addr_t *group, enum netif_mac_filter_action action);
+#endif
 /**
  * This function should do the actual transmission of the packet. The packet is
  * contained in the pbuf that is passed to the function. This pbuf
@@ -126,50 +132,63 @@ static void ethernetif_input(struct netif *netif)
 {
     struct eth_hdr *ethhdr;
     struct pbuf *p;
-  
-    /* move received packet into a new pbuf */
-    p = low_level_input(netif);
-    /* no packet could be read, silently ignore this */
-    if (p == NULL)
+    struct LwipPort *gmac_netif_p = (struct LwipPort *)(netif->state);
+    FASSERT(gmac_netif_p != NULL);
+    FGmacLwipPort *instance_p = NULL;
+    instance_p = (FGmacLwipPort *)(gmac_netif_p->state) ;
+
+   
+    if(FGmacLwipPortRxComplete(instance_p))
     {
-        return;
-    }
-
-    /* points to packet payload, which starts with an Ethernet header */
-    ethhdr = p->payload;
-#if LINK_STATS
-    lwip_stats.link.recv++;
-#endif /* LINK_STATS */
-    switch (htons(ethhdr->type))
+        while (1)
         {
-        /* IP or ARP packet? */
-            case ETHTYPE_IP:
-            case ETHTYPE_ARP:
-        #if LWIP_IPV6
-            /*IPv6 Packet?*/
-            case ETHTYPE_IPV6:
-        #endif
-        #if PPPOE_SUPPORT
-                /* PPPoE packet? */
-            case ETHTYPE_PPPOEDISC:
-            case ETHTYPE_PPPOE:
-        #endif /* PPPOE_SUPPORT */
+            /* move received packet into a new pbuf */
+            p = low_level_input(netif);
 
-                /* full packet send to tcpip_thread to process */
-                if (netif->input(p, netif) != ERR_OK)  
-                {
-                    LWIP_DEBUGF(NETIF_DEBUG, ("ethernetif_input: IP input error\r\n"));
+            /* no packet could be read, silently ignore this */
+            if (p == NULL)
+            {
+                return;
+            }
+            
+            /* points to packet payload, which starts with an Ethernet header */
+            ethhdr = p->payload;
+            
+        #if LINK_STATS
+            lwip_stats.link.recv++;
+        #endif /* LINK_STATS */
+            switch (htons(ethhdr->type))
+            {
+            /* IP or ARP packet? */
+                case ETHTYPE_IP:
+                case ETHTYPE_ARP:
+            #if LWIP_IPV6
+                /*IPv6 Packet?*/
+                case ETHTYPE_IPV6:
+            #endif
+            #if PPPOE_SUPPORT
+                    /* PPPoE packet? */
+                case ETHTYPE_PPPOEDISC:
+                case ETHTYPE_PPPOE:
+            #endif /* PPPOE_SUPPORT */
+
+                    /* full packet send to tcpip_thread to process */
+                    if (netif->input(p, netif) != ERR_OK)  
+                    {
+                        LWIP_DEBUGF(NETIF_DEBUG, ("ethernetif_input: IP input error\r\n"));
+                        pbuf_free(p);
+                        p = NULL;
+                    }
+                    break;
+
+                default:
                     pbuf_free(p);
                     p = NULL;
-                }
-                break;
-
-            default:
-                pbuf_free(p);
-                p = NULL;
-                break;
-        }
-    
+                    break;
+            }
+        }     
+    }
+       
     
     return;
 }
@@ -216,7 +235,7 @@ static void ethernetif_deinit(struct netif *netif)
 
     FGmacLwipPort *instance_p = (FGmacLwipPort *)(gmac_netif_p->state);
 
-    FGmacStopTrans(&instance_p->instance);
+    FGmacLwipPortStop(instance_p);
    
 }
 
@@ -265,10 +284,12 @@ static err_t low_level_init(struct netif *netif)
         return ERR_ARG;
     }
 
-    for (int i = 0; i < 6; i++)
+    for (int i = 0; i < FGMAX_MAX_HARDWARE_ADDRESS_LENGTH; i++)
     {
         instance_p->hwaddr[i] = netif->hwaddr[i];
     }
+    
+    instance_p->feature = config_p->capability;
 
     ret = FGmacLwipPortInit(instance_p);
 
@@ -283,7 +304,15 @@ static err_t low_level_init(struct netif *netif)
     instance_p->stack_pointer = gmac_netif_p;
 
     /* maximum transfer unit */
-    netif->mtu = GMAC_MTU;
+    if(instance_p->feature & FGMAC_LWIP_PORT_CONFIG_JUMBO)
+    {
+        netif->mtu = GMAC_MTU_JUMBO;
+    }
+    else
+    {
+        netif->mtu = GMAC_MTU;
+    }
+    
 
     netif->flags = NETIF_FLAG_BROADCAST | NETIF_FLAG_ETHARP |
                    NETIF_FLAG_LINK_UP;
@@ -342,6 +371,11 @@ err_t ethernetif_gmac_init(struct netif *netif)
 	netif->output = low_level_output_arp_off;
 #endif /* LWIP_ARP */
 #endif /* LWIP_ARP || LWIP_ETHERNET */
+
+#if LWIP_IGMP
+	netif_set_igmp_mac_filter(netif,gmac_filter_update);
+#endif
+
 #endif /* LWIP_IPV4 */
 
     netif->linkoutput = low_level_output;
@@ -354,4 +388,88 @@ err_t ethernetif_gmac_init(struct netif *netif)
     return ERR_OK;
 }
 
+#if LWIP_IGMP
+static void gmac_hash_update (struct netif *netif, u8_t *ip_addr,
+		u8_t action)
+{
+	u8_t multicast_mac_addr[6];
+    struct LwipPort *lwip_port;
+    FGmacLwipPort *instance_p;
+
+	lwip_port = (struct LwipPort *) (netif->state);
+    instance_p = (FGmacLwipPort *)lwip_port->state;
+
+	multicast_mac_addr[0] = 0x01;
+	multicast_mac_addr[1] = 0x00;
+	multicast_mac_addr[2] = 0x5E;
+	multicast_mac_addr[3] = ip_addr[1] & 0x7F;
+	multicast_mac_addr[4] = ip_addr[2];
+	multicast_mac_addr[5] = ip_addr[3];
+
+	SYS_ARCH_DECL_PROTECT(lev);
+
+	SYS_ARCH_PROTECT(lev);
+    /* Stop Intr */
+    FGmacSetInterruptMask(&instance_p->instance, FGMAC_CTRL_INTR, FGMAC_ISR_MASK_ALL_BITS);
+    FGmacSetInterruptMask(&instance_p->instance, FGMAC_DMA_INTR, FGMAC_DMA_INTR_ENA_ALL_MASK);
+	/* Stop Ethernet */
+	FGmacStop(&instance_p->instance);
+
+	if (action == IGMP_ADD_MAC_FILTER) 
+    {
+		/* Set Mulitcast mac address in hash table */
+		FGmac_SetHash(&instance_p->instance, multicast_mac_addr);
+
+	} 
+    else if (action == IGMP_DEL_MAC_FILTER) 
+    {
+		/* Remove Mulitcast mac address in hash table */
+		FGmac_DeleteHash(&instance_p->instance, multicast_mac_addr);
+	}
+
+    /* Clear any existed intr status */
+    FGmacClearIntrStatus(&instance_p->instance);
+	/* Start Ethernet */
+    FGmacStartTrans(&instance_p->instance);
+    /* Start Intr */
+    FGmacSetInterruptUmask(&instance_p->instance, FGMAC_CTRL_INTR, FGMAC_ISR_MASK_RSIM);
+    FGmacSetInterruptUmask(&instance_p->instance, FGMAC_DMA_INTR, 
+							FGMAC_DMA_INTR_ENA_NIE | FGMAC_DMA_INTR_ENA_RIE | FGMAC_DMA_INTR_ENA_AIE);
+
+	SYS_ARCH_UNPROTECT(lev);
+}
+
+static err_t gmac_filter_update (struct netif *netif, const ip4_addr_t *group,enum netif_mac_filter_action action)
+{
+	u8_t temp_mask;
+	unsigned int i;
+	u8_t * ip_addr = (u8_t *) group;
+
+	if ((ip_addr[0] < 224) && (ip_addr[0] > 239)) 
+    {
+		LWIP_DEBUGF(NETIF_DEBUG,
+				("%s: The requested MAC address is not a multicast address.\r\n", __func__));
+		LWIP_DEBUGF(NETIF_DEBUG,
+				("Multicast address add operation failure !!\r\n"));
+
+		return ERR_ARG;
+	}
+	if (action == IGMP_ADD_MAC_FILTER) 
+    {	
+        /* Update mac address in hash table */
+        gmac_hash_update(netif, ip_addr, action);
+        LWIP_DEBUGF(NETIF_DEBUG,
+                ("%s: Multicast MAC address successfully added.\r\n", __func__));
+        return ERR_OK;
+	} 
+    else if (action == IGMP_DEL_MAC_FILTER) 
+    {					
+        /* Update mac address in hash table */
+        gmac_hash_update(netif, ip_addr, action);
+        LWIP_DEBUGF(NETIF_DEBUG,
+                ("%s: Multicast MAC address successfully removed.\r\n", __func__));
+        return ERR_OK;
+	}
+}
+#endif
 
