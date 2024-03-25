@@ -71,14 +71,16 @@ int FSfudQspiWRExample(void)
     if (sfud_init())
     {
         printf("Sfud init fail!");
-        return SFUD_ERR_INIT_FAILED;
+        ret = SFUD_ERR_INIT_FAILED;
+        goto exit;
     }
 
     flash = sfud_get_device(SFUD_CONTROLLER_ID);
     if (flash == NULL || !flash->init_ok)
     {
         FSFUD_ERROR("Flash on qspi controller %d is not found!", SFUD_CONTROLLER_ID);
-        return SFUD_ERR_NOT_FOUND;
+        ret = SFUD_ERR_NOT_FOUND;
+        goto exit;
     }
 
     rw_start_addr = flash->chip.capacity - FLASH_WR_OFFSET;
@@ -88,7 +90,7 @@ int FSfudQspiWRExample(void)
     if (ret)
     {
         FSFUD_ERROR("Sfud erase fail.");
-        return SFUD_ERR_WRITE;
+        goto exit;
     }
 
     ret = sfud_read(flash, rw_start_addr, SFUD_FLASH_LEN, read_buf);
@@ -100,7 +102,7 @@ int FSfudQspiWRExample(void)
     else
     {
         FSFUD_ERROR("Sfud read fail.");
-        return SFUD_ERR_READ;
+        goto exit;
     }
 
     sprintf(write_buf, "write whatever u like to 0x%x", rw_start_addr);
@@ -109,7 +111,7 @@ int FSfudQspiWRExample(void)
     if (ret)
     {
         FSFUD_ERROR("Sfud write fail.");
-        return SFUD_ERR_WRITE;
+        goto exit;
     }
 
     ret = sfud_read(flash, rw_start_addr, SFUD_FLASH_LEN, read_buf);
@@ -121,13 +123,13 @@ int FSfudQspiWRExample(void)
     else
     {
         FSFUD_ERROR("Sfud read fail.");
-        return SFUD_ERR_READ;
+        goto exit;
     }
-    
+
+exit:
     if (ret == 0)
     {
         printf("%s@%d: Sfud qspi read write example [success].\r\n", __func__, __LINE__);
-        printf("[system_example_pass]\r\n");
     }
     else
     {

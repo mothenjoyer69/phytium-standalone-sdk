@@ -79,29 +79,29 @@ int FSpimPolledLoopbackExample()
     if (ret != FT_SUCCESS)
     {
         FSPIM_ERROR("Spim init failed!!!\r\n");
-        return FSPIM_ERR_NOT_READY;
+        goto exit;
     }
 
     /*spim loopback mode test*/
     ret = FSpimLoopBack(bytes, FSPIM_OPS_LOOPBACK_POLL_FIFO);
     if (ret != FT_SUCCESS)
     {
-        FSPIM_ERROR(" Spim polled loopback test failed!!!\r\n");
-        return FSPIM_ERR_TRANS_FAIL;
+        FSPIM_ERROR("Spim polled loopback test failed!!!\r\n");
+        goto exit;
     }
 
     /*spim deinit*/
     FSpimOpsDeInit();
 
+exit:
     if (ret == FT_SUCCESS)
     {
-        printf("%s@%d: Spim polled loopback mode example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: Spim polled loopback mode example [success].\r\n", __func__, __LINE__);
+        return 0;
     }
     else
     {
-        printf("%s@%d: Spim polled loopback mode example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
-        return FSPIM_ERR_TRANS_FAIL;
+        printf("%s@%d: Spim polled loopback mode example [failure].\r\n", __func__, __LINE__);
+        return 1;
     }
-
-    return ret;
 }

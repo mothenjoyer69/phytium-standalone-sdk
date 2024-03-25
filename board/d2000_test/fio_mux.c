@@ -32,6 +32,9 @@
 FIOCtrl ioctrl;
 #define FBOARD_IO_DEBUG_TAG "FBOARD_IO-CFG"
 #define FBOARD_IO_ERROR(format, ...)   FT_DEBUG_PRINT_E(FBOARD_IO_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FBOARD_IO_WARN(format, ...)    FT_DEBUG_PRINT_W(FBOARD_IO_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FBOARD_IO_INFO(format, ...)    FT_DEBUG_PRINT_I(FBOARD_IO_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FBOARD_IO_DEBUG(format, ...)   FT_DEBUG_PRINT_D(FBOARD_IO_DEBUG_TAG, format, ##__VA_ARGS__)
 /*****************************************************************************/
 
 /**
@@ -97,13 +100,9 @@ void FIOPadSetCanMux(u32 can_id)
         FIOCtrlSetFunc(&ioctrl, FIOCTRL_NTRST_SWJ_PAD, FIOCTRL_FUNC1); /* can1-tx: func 1 */
         FIOCtrlSetFunc(&ioctrl, FIOCTRL_SWDO_SWJ_PAD, FIOCTRL_FUNC1); /* can1-rx: func 1 */
     }
-    else if (can_id == FCAN2_ID)
-    {
-
-    }
     else
     {
-        FBOARD_IO_ERROR("Can id error");
+        FBOARD_IO_DEBUG("No preconfiguration for CAN-%d iopad mux info.\r\n", can_id);
     }
 }
 

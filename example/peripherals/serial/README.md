@@ -132,6 +132,7 @@ bootelf -p 0x90100000
 > `<font size="1">`描述输入输出情况，列出存在哪些输出，对应的输出是什么（建议附录相关现象图片）`</font><br />`
 
 #### 2.4.1 UART中断模式测试例程 (serial_intr_example.c)
+> 该用例不需要额外接串口，可以使用内回环模式进行测试
 
 ```
 uart intr_example
@@ -140,6 +141,7 @@ uart intr_example
 ![intr_example_result](./fig/intr_example_result.png)
 
 #### 2.4.2 UART轮询模式测试例程 (serial_poll_example.c)
+> 该用例不需要额外接串口，可以使用内回环模式进行测试
 
 ```
 uart poll_example
@@ -148,6 +150,7 @@ uart poll_example
 ![poll_example_result](./fig/poll_example_result.png)
 
 #### 2.4.3 MIO复用测试例程 (serial_mio_example.c)
+> 默认使用三线串口进行测试
 
 需要配合使用XCOM软件，查看串口接收，点击发送
 
@@ -161,6 +164,7 @@ XCOM界面显示
 ![mio_example_result_2](./fig/mio_example_result_2.png)
 
 #### 2.4.4 SERIAL流控测试例程 (serial_flow_example.c)
+> 只能使用五线串口进行测试
 
 需要配合使用XCOM软件，查看串口接收，点击发送
 
@@ -174,6 +178,7 @@ XCOM界面显示
 ![flow_example_result_2](./fig/flow_example_result_2.png)
 
 #### 2.4.5 DDMA传输测试例程 (serial_ddma_example.c)
+> 默认使用五线串口进行测试
 
 需要配合使用XCOM软件，查看串口接收，点击发送
 
@@ -187,6 +192,7 @@ XCOM界面显示
 ![ddma_example_result_2](./fig/ddma_example_result_2.png)
 
 #### 2.4.6 DDMA传输流控测试例程 (serial_ddma_flow_example.c)
+> 只能使用五线串口进行测试
 
 需要配合使用XCOM软件，查看串口接收，点击发送
 
@@ -199,7 +205,8 @@ SHELL界面显示
 XCOM界面显示
 ![ddma_flow_example_result_2](./fig/ddma_flow_example_result_2.png)
 
-#### 2.4.4 DDMA与MIO复用配合传输测试例程 (serial_ddma_mio_example.c)
+#### 2.4.7 DDMA与MIO复用配合传输测试例程 (serial_ddma_mio_example.c)
+> 默认使用五线串口进行测试
 
 需要配合使用XCOM软件，查看串口接收，点击发送
 

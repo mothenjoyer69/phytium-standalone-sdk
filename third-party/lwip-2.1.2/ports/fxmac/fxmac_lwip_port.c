@@ -213,10 +213,7 @@ FError FXmacSgsend(FXmacLwipPort *instance_p, struct pbuf *p)
     FError status;
     FXmacBdRing *txring;
     u32 bdindex;
-    sys_prot_t lev;
     u32 max_fr_size;
-
-    lev = sys_arch_protect();
     
     txring = &(FXMAC_GET_TXRING(instance_p->instance));
 
@@ -228,7 +225,6 @@ FError FXmacSgsend(FXmacLwipPort *instance_p, struct pbuf *p)
     status = FXmacBdRingAlloc(txring, n_pbufs, &txbdset);
     if (status != FT_SUCCESS)
     {
-        sys_arch_unprotect(lev);
         FXMAC_LWIP_PORT_XMAC_PRINT_E("sgsend: Error allocating TxBD\r\n");
         return ERR_GENERAL;
     }
@@ -239,9 +235,8 @@ FError FXmacSgsend(FXmacLwipPort *instance_p, struct pbuf *p)
 
         if (instance_p->buffer.tx_pbufs_storage[bdindex])
         {
-            sys_arch_unprotect(lev);
             FXMAC_LWIP_PORT_XMAC_PRINT_E("PBUFS not available\r\n");
-            return ERR_GENERAL;
+            goto err;
         }
 
         /* Send the data from the pbuf to the interface, one pbuf at a
@@ -302,9 +297,8 @@ FError FXmacSgsend(FXmacLwipPort *instance_p, struct pbuf *p)
     status = FXmacBdRingToHw(txring, n_pbufs, txbdset);
     if (status != FT_SUCCESS)
     {
-        sys_arch_unprotect(lev);
         FXMAC_LWIP_PORT_XMAC_PRINT_E("sgsend: Error submitting TxBD\r\n");
-        return ERR_GENERAL;
+        goto err;
     }
 
     if ((instance_p->instance).config.caps & FXMAC_CAPS_TAILPTR)
@@ -319,8 +313,9 @@ FError FXmacSgsend(FXmacLwipPort *instance_p, struct pbuf *p)
                                       FXMAC_NWCTRL_OFFSET) |
                       FXMAC_NWCTRL_STARTTX_MASK));
 
-    sys_arch_unprotect(lev);
-
+    return FT_SUCCESS;
+err:
+    FXmacBdRingUnAlloc(txring, n_pbufs, txbdset);
     return status;
 }
 
@@ -1340,7 +1335,8 @@ FError FXmacLwipPortTx(FXmacLwipPort *instance_p, void *tx_buf)
     }
 
     p = tx_buf;
-
+    sys_prot_t lev;
+    lev=sys_arch_protect();
     /* check if space is available to send */
     freecnt = IsTxSpaceAvailable(instance_p);
 
@@ -1352,8 +1348,7 @@ FError FXmacLwipPortTx(FXmacLwipPort *instance_p, void *tx_buf)
 
     if (IsTxSpaceAvailable(instance_p))
     {
-        FXmacLwipPortOutput(instance_p, p);
-        ret = FT_SUCCESS;
+        ret = FXmacLwipPortOutput(instance_p, p);
     }
     else
     {
@@ -1363,7 +1358,7 @@ FError FXmacLwipPortTx(FXmacLwipPort *instance_p, void *tx_buf)
         FXMAC_LWIP_PORT_XMAC_PRINT_E("pack dropped, no space\r\n");
         ret = FREERTOS_XMAC_NO_VALID_SPACE;
     }
-
+    sys_arch_unprotect(lev);
     return ret;
 }
 

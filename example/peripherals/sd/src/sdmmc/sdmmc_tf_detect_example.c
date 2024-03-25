@@ -101,11 +101,11 @@ int FSdmmcTfCardDetectExample(void)
 err_exit:
     if (0 == err)
     {
-        printf("%s@%d: TF card detect example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: SD TF card detect example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: TF card detect example failed !!!, err = %d \r\n", __func__, __LINE__, err);
+        printf("%s@%d: SD TF card detect example [failure].\r\n", __func__, __LINE__);
     }
 
     SD_Deinit(&s_inst.card);

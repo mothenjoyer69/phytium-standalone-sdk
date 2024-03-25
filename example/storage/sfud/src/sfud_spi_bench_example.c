@@ -100,21 +100,24 @@ int FSfudSpiBenchExample(void)
     if (SFUD_CONTROLLER_ID == SFUD_FQSPI0_INDEX)
     {
         FSFUD_ERROR("Cannot bench on qspi to avoid damaging firmware.");
-        return SFUD_ERR_NOT_FOUND;
+        ret = SFUD_ERR_NOT_FOUND;
+        goto exit_free;
     }
 
     /* this function will probe all spi and qspi controllers on board */
     if (sfud_init())
     {
         printf("Sfud init fail!");
-        return SFUD_ERR_INIT_FAILED;
+        ret = SFUD_ERR_INIT_FAILED;
+        goto exit_free;
     }
 
     flash = sfud_get_device(SFUD_CONTROLLER_ID);
     if (flash == NULL || !flash->init_ok)
     {
         FSFUD_ERROR("Flash on spi-%d is not found!", SFUD_CONTROLLER_ID);
-        return SFUD_ERR_NOT_FOUND;
+        ret = SFUD_ERR_NOT_FOUND;
+        goto exit_free;
     }
     u32 size = flash->chip.capacity;
 
@@ -225,6 +228,7 @@ int FSfudSpiBenchExample(void)
     else
     {
         FSFUD_ERROR("Allocate buffer failed.");
+        ret = SFUD_ERR_TX_BUF_OUT_OF_BOUND;
         goto exit_free;
     }
 
@@ -236,12 +240,11 @@ exit_free:
 
     if (ret == 0)
     {
-        printf("%s@%d: Sfud spi bench example success !!! \r\n", __func__, __LINE__);
-        printf("[system_example_pass]\r\n");
+        printf("%s@%d: Sfud spi bench example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: Sfud spi bench example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: Sfud spi bench example [failure].\r\n", __func__, __LINE__);
     }
 
     return ret;

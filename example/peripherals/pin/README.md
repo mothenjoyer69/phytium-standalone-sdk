@@ -45,7 +45,7 @@
 > `<font size="1">`哪些硬件平台是支持的，需要哪些外设，例程与开发板哪些IO口相关等（建议附录开发板照片，展示哪些IO口被引出）`</font><br />`
 
 ![pin_gpio_intr_board](./figs/pin_gpio_intr_board.png)
-对于GPIO中断触发测试用例（pin_gpio_intr_example），利用杜邦线短接 GPIO 4-A-11与 GPIO 4-A-12 ,即将上图红色框内的第二排排从右往左数第 4 与第 5 个引脚用杜邦线短接。
+对于GPIO中断触发测试用例（pin_gpio_intr_example）和寄存器操作测试例程 (pin_gpio_low_level_example.c)，利用杜邦线短接 GPIO 4-A-11与 GPIO 4-A-12 ,即将上图红色框内的第二排排从右往左数第 4 与第 5 个引脚用杜邦线短接。
 ![pin_gpio_pwm_board](./figs/pin_gpio_pwm_board.png)
 对于GPIO脉冲宽度调制测试（pin_gpio_pwm_example），需要将中断测试中使用到的两个引脚与逻辑分析仪连接。注意，逻辑分析仪需要接地（见红色杜邦线）。
 

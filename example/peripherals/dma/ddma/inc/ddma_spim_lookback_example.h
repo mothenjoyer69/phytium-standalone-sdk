@@ -82,7 +82,7 @@ extern "C"
 #define FSPIM_BIT_16_DISABLE        FALSE
 
 /*spim test mode enable or disable*/
-#define SPIM_TEST_MODE_ENABLE       FALSE
+#define SPIM_TEST_MODE_ENABLE       TRUE
 
 enum
 {

@@ -50,10 +50,12 @@ int main()
     FSpiffsSpiMountExample();
     FSpiffsSpiBasicExample();
 #endif
+
 #if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD)
     FSpiffsQspiMountExample();
     FSpiffsQspiBasicExample();
 #endif
+
 #endif
     return 0;
 }

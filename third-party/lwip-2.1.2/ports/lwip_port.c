@@ -137,7 +137,7 @@ struct netif *LwipPortAdd(struct netif *netif,
 		return NULL;
 	}
 
-
+	memset(netif,0,sizeof(struct netif));
 	/* set mac address */
 	netif->hwaddr_len = 6;
 	for (i = 0; i < 6; i++)
@@ -375,6 +375,9 @@ void LwipPortStop(struct netif *netif,u32 dhcp_en)
 #endif
 	}
 
+	printf("netif_remove\n");
+	netif_remove(netif);
+
 	if (emac->ops.eth_deinit)
 	{
 		/* remove mac controler resource */
@@ -385,8 +388,6 @@ void LwipPortStop(struct netif *netif,u32 dhcp_en)
 	{
 		LWIP_PORT_ERROR("emac->ops.eth_deinit is null");
 	}
-	printf("netif_remove\n");
-	netif_remove(netif);
 #if !NO_SYS
 	/* delete rx thread */
 	sys_thread_delete(emac->rx_thread_handle);

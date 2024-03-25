@@ -61,6 +61,10 @@ void FIOPadSetSpimMux(u32 spim_id)
                     FIOPadGetFunc(&iopad_ctrl, FIOPAD_W53_REG0_OFFSET), FIOPadGetFunc(&iopad_ctrl, FIOPAD_U55_REG0_OFFSET),
                     FIOPadGetFunc(&iopad_ctrl, FIOPAD_U53_REG0_OFFSET));
     }
+    else
+    {
+        FBOARD_IO_DEBUG("No preconfiguration for SPI-%d iopad mux info.\r\n", spim_id);
+    }
 }
 
 /**
@@ -80,7 +84,7 @@ void FIOPadSetGpioMux(u32 gpio_id, u32 pin_id)
                 FIOPadSetFunc(&iopad_ctrl, FIOPAD_N43_REG0_OFFSET, FIOPAD_FUNC6);
                 break;
             default:
-                FBOARD_IO_ERROR("pin_id error.");
+                FBOARD_IO_DEBUG("No preconfiguration for GPIO-%d pin-%d iopad mux info.\r\n", gpio_id, pin_id);
                 break;
             }
     }
@@ -104,7 +108,7 @@ void FIOPadSetGpioMux(u32 gpio_id, u32 pin_id)
                 FIOPadSetFunc(&iopad_ctrl, FIOPAD_AW55_REG0_OFFSET, FIOPAD_FUNC5);
                 break;
             default:
-                FBOARD_IO_ERROR("pin_id error.");
+                FBOARD_IO_DEBUG("No preconfiguration for GPIO-%d pin-%d iopad mux info.\r\n", gpio_id, pin_id);
                 break;
         }
     }
@@ -116,7 +120,7 @@ void FIOPadSetGpioMux(u32 gpio_id, u32 pin_id)
                 FIOPadSetFunc(&iopad_ctrl, FIOPAD_A37_REG0_OFFSET, FIOPAD_FUNC6);
                 break;
             default:
-                FBOARD_IO_ERROR("pin_id error.");
+                FBOARD_IO_DEBUG("No preconfiguration for GPIO-%d pin-%d iopad mux info.\r\n", gpio_id, pin_id);
                 break;
         }
     }
@@ -131,7 +135,7 @@ void FIOPadSetGpioMux(u32 gpio_id, u32 pin_id)
                 FIOPadSetFunc(&iopad_ctrl, FIOPAD_A51_REG0_OFFSET, FIOPAD_FUNC6);
                 break;
             default:
-                FBOARD_IO_ERROR("pin_id error.");
+                FBOARD_IO_DEBUG("No preconfiguration for GPIO-%d pin-%d iopad mux info.\r\n", gpio_id, pin_id);
                 break;
         }
     }
@@ -150,13 +154,13 @@ void FIOPadSetGpioMux(u32 gpio_id, u32 pin_id)
                 FIOPadSetFunc(&iopad_ctrl, FIOPAD_AA47_REG0_OFFSET, FIOPAD_FUNC6);
                 break;
             default:
-                FBOARD_IO_ERROR("pin_id error.");
+                FBOARD_IO_DEBUG("No preconfiguration for GPIO-%d pin-%d iopad mux info.\r\n", gpio_id, pin_id);
                 break;
         }
     }
     else
     {
-        FBOARD_IO_ERROR("Gpio id error.");
+        FBOARD_IO_DEBUG("No preconfiguration for GPIO-%d iopad mux info.\r\n", gpio_id);
     }
 }
 
@@ -182,7 +186,7 @@ void FIOPadSetCanMux(u32 can_id)
     }
     else
     {
-        FBOARD_IO_ERROR("can id is error.\r\n");
+        FBOARD_IO_DEBUG("No preconfiguration for CAN-%d iopad mux info.\r\n", can_id);
     }
 }
 
@@ -201,7 +205,7 @@ void FIOPadSetQspiMux(u32 qspi_id, u32 cs_id)
     }
     else
     {
-        FBOARD_IO_ERROR("qspi id id is error.\r\n");
+        FBOARD_IO_DEBUG("No preconfiguration for QSPI-%d iopad mux info.\r\n", qspi_id);
     }
 
     if (cs_id == FQSPI_CS_0)
@@ -231,11 +235,11 @@ void FIOPadSetPwmMux(u32 pwm_id, u32 pwm_channel)
             }
             else
             {
-                FBOARD_IO_ERROR("pwm channel is error.\r\n");
+                FBOARD_IO_DEBUG("No preconfiguration for PWM-%d channel-%d iopad mux info.\r\n", pwm_id, pwm_channel);
             }
             break;
         default:
-            FBOARD_IO_ERROR("pwm id is error.\r\n");
+            FBOARD_IO_DEBUG("No preconfiguration for PWM-%d iopad mux info.\r\n", pwm_id);
             break;
     }
 }
@@ -275,7 +279,7 @@ void FIOPadSetMioMux(u32 mio_id)
         }
         break;
         default:
-            FBOARD_IO_ERROR("mio id is error.\r\n");
+            FBOARD_IO_DEBUG("No preconfiguration for MIO-%d iopad mux info.\r\n", mio_id);
             break;
     }
 }
@@ -297,7 +301,7 @@ void FIOPadSetTachoMux(u32 pwm_in_id)
             FIOPadSetFunc(&iopad_ctrl, FIOPAD_AE59_REG0_OFFSET, FIOPAD_FUNC1);
             break;
         default:
-            FBOARD_IO_ERROR("pwm_in id is error.\r\n");
+            FBOARD_IO_DEBUG("No preconfiguration for pwm-in-%d iopad mux info.\r\n", pwm_in_id);
             break;
     }
 }
@@ -321,7 +325,7 @@ void FIOPadSetUartMux(u32 uart_id)
             FIOPadSetFunc(&iopad_ctrl, FIOPAD_A49_REG0_OFFSET, FIOPAD_FUNC0);
             break;
         default:
-            FBOARD_IO_ERROR("Uart id is error.\r\n");
+            FBOARD_IO_DEBUG("No preconfiguration for UART-%d iopad mux info.\r\n", uart_id);
             break;
     }
 }

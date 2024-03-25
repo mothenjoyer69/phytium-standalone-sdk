@@ -1,3 +1,48 @@
+# Phytium Standalone SDK 2024-03-25 v1.3.0 ChangeLog
+
+Change Log since 2024-3-19
+
+## example
+
+- solve compile problem when use no-letter-shell mode
+- solve fp print err in SD examples
+- solve print err in SERIAL exmaples
+- README update
+- solve the oversize interval problem in generic_timer physical example
+
+## board
+
+- update iomux err output into debug form
+
+# Phytium Standalone SDK 2024-03-19 ChangeLog
+
+Change Log since 2024-03-18
+
+## driver
+
+- modify function FXmacDetect:return error when phy_status is not a standard value.
+
+## third-party
+
+- add FXmacBdRingUnAlloc call when system run into some problems after FXmacBdRingAlloc.
+- adjusted the location of interrupt protection code, which make the system more robust.
+- Changing the order in which resources are released, which solved problems with tx buffers not being cleared in time.
+- add the code which can clear the netif when call function LwipPortAdd.
+
+# Phytium Standalone SDK 2024-03-14 ChangeLog
+
+Change Log since 2024-03-19
+
+## IDE
+
+- Add IDE related document
+
+Change Log since 2024-03-13
+
+## example 
+
+- update I2C, PIN, SD, SFUD, SPIFFS, SPI, SERIAL etc. examples to adapt to new auto test tool
+
 # Phytium Standalone SDK 2024-03-13 ChangeLog
 
 Change Log since 2024-03-08

@@ -180,7 +180,7 @@ const FSpimConfig *FSpimLookupConfig(u32 instance_id);
 /* 完成FSPIM驱动实例的初始化，使之可以使用*/
 FError FSpimCfgInitialize(FSpim *instance_p, const FSpimConfig *cofig_p);
 
-/* 完成I2C驱动实例去使能，清零实例数据 */
+/* 完成FSPIM驱动实例去使能，清零实例数据 */
 void FSpimDeInitialize(FSpim *instance_p);
 
 /* FSPIM临时修改参数操作 */

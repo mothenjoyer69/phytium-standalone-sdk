@@ -160,11 +160,11 @@ int FSdifSdioCardDetectExample(void)
 err_exit:
     if (0 == err)
     {
-        printf("%s@%d: SDIO card detect example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: SDIO card detect example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: SDIO card detect example failed !!!, err = %d \r\n", __func__, __LINE__, err);
+        printf("%s@%d: SDIO card detect example [failure].\r\n", __func__, __LINE__);
     }
 
     SDIO_Deinit(&s_inst.card);

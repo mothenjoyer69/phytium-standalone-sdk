@@ -95,7 +95,12 @@ int FIopadGetCurrentSettingExample(void)
     int ret = 0;
     uintptr iopad_off;
 
-    FIOPadCfgInitialize(&iopad_ctrl, FIOPadLookupConfig(FIOPAD0_ID));
+    ret = FIOPadCfgInitialize(&iopad_ctrl, FIOPadLookupConfig(FIOPAD0_ID));
+    if (ret)
+    {
+        printf("IOPAD init fail.\n");
+        goto exit;
+    }
     /* iopad is in continuous array */
     for (iopad_off = beg_off; iopad_off <= end_off; iopad_off += sizeof(u32))
     {
@@ -107,14 +112,15 @@ int FIopadGetCurrentSettingExample(void)
 
     FIOPadDeInitialize(&iopad_ctrl);
 
+exit:
     if (0 == ret)
     {
-        printf("%s@%d: get pin setting example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: IOPAD get pin setting example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: get pin setting example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: IOPAD get pin setting example [failure].\r\n", __func__, __LINE__);
     }
 
-    return 0;
+    return ret;
 }

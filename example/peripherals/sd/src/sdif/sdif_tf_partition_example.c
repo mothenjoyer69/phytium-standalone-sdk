@@ -121,11 +121,11 @@ int FSdifTFCardPartitionExample(boolean is_uhs_card, uint32_t card_clock)
 err_exit:
     if (0 == err)
     {
-        printf("%s@%d: TF card partiton detect example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: SD TF card partiton detect example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: TF card partiton detect example failed !!!, err = %d \r\n", __func__, __LINE__, err);
+        printf("%s@%d: SD TF card partiton detect example [failure].\r\n", __func__, __LINE__);
     }
 
     SD_Deinit(&s_inst.card);

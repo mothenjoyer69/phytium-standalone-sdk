@@ -407,17 +407,19 @@ int FSerialDdmaMioExample()
     {
         FSERIAL_ERROR("FSerialDdmaDeinit() erroe ==> UART id: %d", UART_CONTROLLER_ID);
     }
+
     /*deinit iopad*/
     FIOMuxDeInit();
+
     /* print message on example run result */
     if (0 == ret)
     {
-        printf("%s@%d: Serial ddma example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: Serial ddma example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: Serial ddma example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: Serial ddma example [failure].\r\n", __func__, __LINE__);
     }
 
-    return 0;
+    return ret;
 }

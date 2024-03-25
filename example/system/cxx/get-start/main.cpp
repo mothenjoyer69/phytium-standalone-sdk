@@ -39,12 +39,10 @@ using namespace std;
 int main()
 {
     int ret = 0;
-
 #ifdef CONFIG_USE_LETTER_SHELL
     /* if shell command is enabled, register example entry as shell command */
     LSUserShellLoop();    
 #else
-
     /* if shell command is not enabled, run example one by one */
     cout << "Hello baremetal C++" << endl;
 
@@ -82,7 +80,7 @@ int main()
     RUN_CASE(FStlStringExample, failed);
     RUN_CASE(FStlSortExample, failed);
 
-    cout << "C++ test finished !!!" << endl;
+    cout << "C++ test [success]." << endl;
 failed:
 #endif
 

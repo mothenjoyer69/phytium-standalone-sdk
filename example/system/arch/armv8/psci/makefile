@@ -10,6 +10,26 @@ include $(SDK_DIR)/tools/build/amp_makeall.mk
 
 USR_BOOT_DIR	?= /mnt/d/tftboot
 
+config_d2000_aarch64:
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=d2000_aarch64_test_boot
+	$(MAKE) -C ./psci_test load_kconfig LOAD_CONFIG_NAME=d2000_aarch64_test_psci
+	$(MAKE) -C ./psci_test/psci_slave load_kconfig LOAD_CONFIG_NAME=d2000_aarch64_test_psci_slave
+
+config_d2000_aarch32:
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=d2000_aarch32_test_boot
+	$(MAKE) -C ./psci_test load_kconfig LOAD_CONFIG_NAME=d2000_aarch32_test_psci
+	$(MAKE) -C ./psci_test/psci_slave load_kconfig LOAD_CONFIG_NAME=d2000_aarch32_test_psci_slave
+
+config_ft2004_aarch64:
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=ft2004_aarch64_dsk_boot
+	$(MAKE) -C ./psci_test load_kconfig LOAD_CONFIG_NAME=ft2004_aarch64_dsk_psci
+	$(MAKE) -C ./psci_test/psci_slave load_kconfig LOAD_CONFIG_NAME=ft2004_aarch64_dsk_psci_slave
+
+config_ft2004_aarch32:
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=ft2004_aarch32_dsk_boot
+	$(MAKE) -C ./psci_test load_kconfig LOAD_CONFIG_NAME=ft2004_aarch32_dsk_psci
+	$(MAKE) -C ./psci_test/psci_slave load_kconfig LOAD_CONFIG_NAME=ft2004_aarch32_dsk_psci_slave
+
 config_pd2308_aarch64:
 	$(MAKE) load_kconfig LOAD_CONFIG_NAME=pd2308_aarch64_demo_boot
 	$(MAKE) -C ./psci_test load_kconfig LOAD_CONFIG_NAME=pd2308_aarch64_demo_psci

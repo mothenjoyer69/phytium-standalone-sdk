@@ -84,6 +84,7 @@ static void FGenericVirtualTimerHandler(s32 vector, void *param)
 		GenericTimerStop(GENERIC_TIMER_ID0);
 		InterruptMask(GENERIC_TIMER_NS_IRQ_NUM);
 		printf("\nvirtual_counter example [failure].\r\n");
+		goto next;
 	}
 
 	if(count == 20)
@@ -121,6 +122,7 @@ void FGenericVirtualTimerStart(void)
 	GenericTimerSetTimerValue(GENERIC_TIMER_ID1, ticks_per_beat);
 	GenericTimerInterruptEnable(GENERIC_TIMER_ID1);
 	GenericTimerStart(GENERIC_TIMER_ID1);
+	fsleep_millisec(500);
 }
 
 void FGenericVirtualTimerStop(void)

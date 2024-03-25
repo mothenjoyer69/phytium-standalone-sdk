@@ -67,7 +67,7 @@ void UdpServerInit(void)
     }
     /* 绑定端口号 */
     ip_addr_t ipaddr;
-    IP_ADDR4(&ipaddr,  192, 168,   4, 10);
+    IP_ADDR4(&ipaddr, 192, 168, 4, 10);
     udp_bind(server_pcb, &ipaddr, UDP_ECHO_PORT);
 
     /* 注册接收数据回调函数 */

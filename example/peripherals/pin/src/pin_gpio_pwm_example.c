@@ -223,7 +223,7 @@ int FPinGpioPwmExample(void)
     if (ret != 0)
     {
         printf("Fail to init ctrl or pins.");
-        return FGPIO_ERR_NOT_INIT;
+        goto exit;
     }
 
     FGpioSetDirection(&output_pin_instance_1, FGPIO_DIR_OUTPUT);
@@ -259,6 +259,7 @@ int FPinGpioPwmExample(void)
     FPwmStop(&pwm_output_2);
     FGpioDeInitialize(&pwm_ctrl_instance);
 
+exit:
     /* print message on example run result */
     if (0 == ret)
     {
@@ -270,5 +271,5 @@ int FPinGpioPwmExample(void)
     }
     printf("Console part finish, you should check the actual pwm wave on oscilloscope.\r\n");
 
-    return 0;
+    return ret;
 }

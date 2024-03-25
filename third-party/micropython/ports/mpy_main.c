@@ -13,7 +13,7 @@
  *
  * FilePath: mpy_main.c
  * Created Date: 2023-12-01 15:22:57
- * Last Modified: 2024-01-23 09:18:25
+ * Last Modified: 2024-03-22 16:57:58
  * Description:  This file is for the main function of micropython
  *
  * Modify History:
@@ -34,13 +34,14 @@
 #include "py/mperrno.h"
 #include "shared/runtime/pyexec.h"
 #include "mpy_uart.h"
+#include "py/stackctrl.h"
 
 #if MICROPY_VFS
 #include "extmod/vfs_fat.h"
 #include "lib/oofatfs/ff.h"
 #include "extmod/vfs.h"
 #include "mpy_sd.h"
-static mp_init__filesystem(void);
+static void mp_init__filesystem(void);
 static const char fresh_boot_py[] = "# hello.py -- run hello.py\r\n";
 #endif
 
@@ -104,13 +105,14 @@ void MP_WEAK __assert_func(const char *file, int line, const char *func, const c
 #endif
 
 #if MICROPY_VFS
-static mp_init__filesystem(void)
+static void mp_init__filesystem(void)
 {
     fs_user_mount_t *vfs_fat = m_new_obj_maybe(fs_user_mount_t);
     mp_vfs_mount_t *vfs = m_new_obj_maybe(mp_vfs_mount_t);
     if (vfs == NULL || vfs_fat == NULL)
     {
         mp_printf(&mp_plat_print, "MPY: can't create vfs filesystem\n");
+           return;
     }
     vfs_fat->blockdev.flags = MP_BLOCKDEV_FLAG_FREE_OBJ;
     pyb_sd_init_vfs(vfs_fat);
@@ -122,7 +124,7 @@ static mp_init__filesystem(void)
         if (res != FR_OK)
         {
             mp_printf(&mp_plat_print, "MPY: can't create sd filesystem\n");
-            return -MP_ENODEV;
+            return;
         }
     }
     vfs->str = "/sd";
