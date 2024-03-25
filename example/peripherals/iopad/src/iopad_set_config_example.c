@@ -109,7 +109,7 @@ int FIopadModifySettingExample(void)
     FPinGetIoPadSetting(FIOPAD_AW47_REG0_OFFSET);
 
     FIOPadDeInitialize(&iopad_ctrl);
-    printf("%s@%d: set pin setting example success !!! \r\n", __func__, __LINE__);
+    printf("%s@%d: IOPAD set pin setting example [success].\r\n", __func__, __LINE__);
     printf("Failed if you cannot input char by uart-1 \r\n");
     return 0;
 }

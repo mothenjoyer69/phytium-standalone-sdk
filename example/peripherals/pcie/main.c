@@ -13,7 +13,7 @@
  * 
  * FilePath: main.c
  * Created Date: 2023-06-16 13:26:03
- * Last Modified: 2024-03-08 14:41:13
+ * Last Modified: 2024-03-20 19:12:46
  * Description:  This file shows us the main source code of rc
  * 
  * Modify History:
@@ -32,7 +32,7 @@
 #include "shell_port.h"
 #endif
 
-
+#include "pcie_enumerate_example.h"
 
 int main(void)
 {

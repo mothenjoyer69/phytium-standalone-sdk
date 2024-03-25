@@ -54,8 +54,8 @@ int main()
     LSUserShellLoop();    
 #else
     /* if shell command is not enabled, run example one by one */
-    FPinGetCurrentSettingExample();
-    FPinModifySettingExample(); 
+    FIopadGetCurrentSettingExample();
+    FIopadModifySettingExample(); 
 #endif
     return 0;
 }

@@ -384,12 +384,12 @@ int FSerialDdmaFlowExample()
     /* print message on example run result */
     if (0 == ret)
     {
-        printf("%s@%d: Serial ddma in flow mode example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: Serial ddma in flow mode example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: Serial ddma in flow mode example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: Serial ddma in flow mode example [failure].\r\n", __func__, __LINE__);
     }
 
-    return 0;
+    return ret;
 }

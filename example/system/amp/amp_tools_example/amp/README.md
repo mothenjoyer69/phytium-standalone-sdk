@@ -49,10 +49,10 @@
 
 - 在host侧完成配置
 
-> 配置成E2000D，如E2000d 32位,根据amp_config.conf文件的配置，为config2:
+> 配置成E2000D，如E2000d 32位,根据amp_config.conf文件的配置，为config3:
 
 ```
-$ make amp_make AMP_CONFIG=config2
+$ make amp_make AMP_CONFIG=config3
 ```
 
 - host侧设置重启host侧tftp服务器

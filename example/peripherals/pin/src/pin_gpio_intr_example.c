@@ -44,7 +44,6 @@
 
 #include "fgpio.h"
 
-
 #include "pin_common.h"
 #include "pin_gpio_intr_example.h"
 /************************** Constant Definitions *****************************/
@@ -180,7 +179,7 @@ int FPinGpioIntrExample(void)
     if (ret != 0)
     {
         printf("Fail to init ctrl or pins.");
-        return FGPIO_ERR_NOT_INIT;
+        goto exit;
     }
 
     FGpioSetDirection(&input_pin_instance, FGPIO_DIR_INPUT);
@@ -244,15 +243,16 @@ int FPinGpioIntrExample(void)
 
     InterruptMask(irq_num);
 
+exit:
     /* print message on example run result */
     if (1 == intr_flag)
     {
         printf("%s@%d: pin GPIO intr example [success].\r\n", __func__, __LINE__);
+        return 0;
     }
     else
     {
         printf("%s@%d: pin GPIO intr example [failure].\r\n", __func__, __LINE__);
-    }
-
-    return 0;
+        return 1;
+    } 
 }

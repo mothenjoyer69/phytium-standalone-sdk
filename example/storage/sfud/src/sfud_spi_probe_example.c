@@ -94,11 +94,13 @@ int FSfudSpiProbeExample(void)
     if (sfud_init())
     {
         printf("Sfud init fail!");
-        ret = 1;
+        ret = SFUD_ERR_INIT_FAILED;
+        goto exit;
     }
 
     ret = SfudInfo();
 
+exit:
     if (ret == 0)
     {
         printf("%s@%d: SFUD spi probe example [success].\r\n", __func__, __LINE__);

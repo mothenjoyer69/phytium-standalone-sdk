@@ -34,7 +34,6 @@
 
 #include "serial_poll_example.h"
 #include "serial_intr_example.h"
-
 /************************** Constant Definitions *****************************/
 
 /**************************** Type Definitions *******************************/

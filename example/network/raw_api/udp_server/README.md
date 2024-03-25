@@ -4,7 +4,7 @@
 
 > `<font size="1">`介绍例程的用途，使用场景，相关基本概念，描述用户可以使用例程完成哪些工作`</font><br />`
 
-本例程通过对接FGMAC驱动和LWIP网络协议栈，利用raw api，实现了下述功能，
+本例程利用LWIP网络协议栈中的raw api实现了下述功能：
 
 - LWIP网络协议栈初始化
 - 开发板上建立一个UDP服务端，监听网络中的udp数据
@@ -37,9 +37,9 @@ DEMO开发板图片示例如下所示
 
 > `<font size="1">`依赖哪些驱动、库和第三方组件，如何完成配置（列出需要使能的关键配置项）`</font><br />`
 
-本例程需要，
-
-- 使能LWIP
+本例程需要：
+- LWIP组件，依赖 USE_LWIP
+- Letter Shell组件，依赖 USE_LETTER_SHELL
 
 对应的配置项是，
 
@@ -48,14 +48,13 @@ DEMO开发板图片示例如下所示
 
 - 本例子已经提供好具体的编译指令，以下进行介绍：
 
-  - make 将目录下的工程进行编译
-  - make clean  将目录下的工程进行清理
-  - make image   将目录下的工程进行编译，并将生成的elf 复制到目标地址
-  - make list_kconfig  将支持的配置文件罗列出来
-  - make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch32_demo_baremetal 预设32bit e2000d demo板下的配置加载至工程中
-  - make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch64_demo_baremetal 预设64bit e2000d demo板下的配置加载至工程中
-  - make menuconfig   配置目录下的参数变量
-  - make backup_kconfig 将目录下的sdkconfig 备份到./configs下
+  1. make 将目录下的工程进行编译
+  2. make clean  将目录下的工程进行清理
+  3. make image   将目录下的工程进行编译，并将生成的elf 复制到目标地址
+  4. make list_kconfig 当前工程支持哪些配置文件
+  5. make load_kconfig LOAD_CONFIG_NAME=`<kconfig configuration files>`  将预设配置加载至工程中
+  6. make menuconfig   配置目录下的参数变量
+  7. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
 - 具体使用方法为：
 
   - 在当前目录下
@@ -73,7 +72,7 @@ DEMO开发板图片示例如下所示
 - 选择目标平台
 
 ```
-make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch64_demo_baremetal
+make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch64_demo_udpserver
 ```
 
 - 选择例程需要的配置
@@ -157,30 +156,23 @@ nc -u 192.168.4.10 5001
 ![udpserver](./fig/udp_server.png)
 
 - 主机端实验输出结果
-  ![host-udp](./fig/host_udp.png)
+![host-udp](./fig/host_udp.png)
 
 ## 3. 如何解决问题
 
 > `<font size="1">`主要记录使用例程中可能会遇到的问题，给出相应的解决方案`</font><br />`
 
-- Q: 为什么ping包的延时会在2ms左右？
-- A: 因为mac ping指令中，读取外部网络包的执行周期为2ms，可以在LwipEchoPing函数中自行修改；
-- Q: 如何指定开发板的ip地址？
-- A: ipv4下在LwipEchoInit函数中修改如下变量即可：
+- Q: 如何配置udp server的ip地址以及监听端口？
+- A: 在udp_server.c中修改如下变量ipaddr以及修改宏定义UDP_ECHO_PORT即可：
 
 ```
-    IP4_ADDR(&ipaddr,  192, 168,   4, 10);
-    IP4_ADDR(&netmask, 255, 255, 255,  0);
-    IP4_ADDR(&gw,      192, 168,   4,  1);
+  #define UDP_ECHO_PORT 5001
+  ......
+  
+    ip_addr_t ipaddr;
+    IP_ADDR4(&ipaddr,  192, 168,   4, 10);
+    udp_bind(server_pcb, &ipaddr, UDP_ECHO_PORT);
 ```
-
-- A: 从ipv6的probe和ping包的ip地址来看，ipv6的地址是根据其mac地址来设置的，在LwipEchoInit函数中修改如下变量即可：
-
-```
-    unsigned char mac_ethernet_address[] =
-	{0x00, 0x04, 0x66, 0x00, 0x11, 0x22};
-```
-
 ## 4. 修改历史记录
 
 > `<font size="1">`记录例程的重大修改记录，标明修改发生的版本号 `</font><br />`

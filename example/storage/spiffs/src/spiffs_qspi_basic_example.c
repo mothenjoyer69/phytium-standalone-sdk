@@ -504,48 +504,56 @@ int FSpiffsQspiBasicExample(void)
     if (ret != FSPIFFS_EXAMPLE_OK)
     {
         FSFUD_ERROR("SfudSpiffsInit failed.\n");
+        goto exit;
     }
 
     ret = SfudSpiffMount();
     if (ret != FSPIFFS_EXAMPLE_OK)
     {
         FSFUD_ERROR("SfudSpiffMount failed.\n");
+        goto exit;
     }
 
     ret = SpiffsCreateFile(file_name);
     if (ret != FSPIFFS_EXAMPLE_OK)
     {
         FSFUD_ERROR("SpiffsCreateFile failed.\n");
+        goto exit;
     }
 
     ret = SpiffsWriteFile(file_name, str);
     if (ret != FSPIFFS_EXAMPLE_OK)
     {
         FSFUD_ERROR("SpiffsWriteFile failed.\n");
+        goto exit;
     }
     
     ret = SpiffsReadFile(file_name);
     if (ret != FSPIFFS_EXAMPLE_OK)
     {
         FSFUD_ERROR("SpiffsReadFile failed.\n");
+        goto exit;
     }
 
     ret =SpiffsListAll();
     if (ret != FSPIFFS_EXAMPLE_OK)
     {
         FSFUD_ERROR("SpiffsListAll failed.\n");
+        goto exit;
     }
 
     ret =SpiffsStatus();
     if (ret != FSPIFFS_EXAMPLE_OK)
     {
         FSFUD_ERROR("SpiffsStatus failed.\n");
+        goto exit;
     }
 
     ret =SpiffsRemoveFile(file_name);
     if (ret != FSPIFFS_EXAMPLE_OK)
     {
         FSFUD_ERROR("SpiffsRemoveFile failed.\n");
+        goto exit;
     }
 
     /*sfud spiffs unmount*/
@@ -554,13 +562,14 @@ int FSpiffsQspiBasicExample(void)
     /*sfud spiffs deinit*/
     SpiffsDeInit();
 
+exit:
     if (ret == 0)
     {
-        printf("%s@%d: Sfud qspi spiffs basic example [success].\r\n", __func__, __LINE__);
+        printf("%s@%d: SPIFFS qspi basic example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: Sfud qspi spiffs basic example [failure].\r\n", __func__, __LINE__);
+        printf("%s@%d: SPIFFS qspi basic example [failure].\r\n", __func__, __LINE__);
     }
 
     return ret;

@@ -1,6 +1,6 @@
 # Phytium-Standalone-SDK
 
-**v1.2.0** [ReleaseNote](./doc/ChangeLog.md)
+**v1.3.0** [ReleaseNote](./doc/ChangeLog.md)
 
 ## 1. 项目概要
 
@@ -80,15 +80,16 @@ release 分支：发布分支，包含核心启动代码、芯片外设驱动、
 
 - 目前支持在Windows和Linux上使用SDK，支持在x86_64和ARM AARCH64设备上完成交叉编译
 
-![windows](./doc/fig/windows.png)![linux](./doc/fig/linux.png)![输入图片说明](./doc/fig/kylin.png)
+![windows](./doc/fig/windows.png)![linux](./doc/fig/linux.png)![输入图片说明](./doc/fig/kylin.png)![phystudio](./doc/reference/ide/figs/phystudio_brand.png)
 
-- 参考[Windows10 WSL快速入门](./doc/reference/usr/install_windos_wsl.md),[Windows10 快速入门](./doc/reference/usr/install_windows.md),[Linux aarch64 快速入门](./doc/reference/usr/install_linux_aarch64.md), [Linux x86_64 快速入门](./doc/reference/usr/install_linux_x86_64.md)
+- 参考[Windows10 WSL快速入门](./doc/reference/usr/install_windos_wsl.md),[Windows10 快速入门](./doc/reference/usr/install_windows.md),[Linux aarch64 快速入门](./doc/reference/usr/install_linux_aarch64.md), [Linux x86_64 快速入门](./doc/reference/usr/install_linux_x86_64.md), [PhyStudio用户手册快速入门](./doc/reference/ide/ide.md)
 - 参考[使用说明](./doc/reference/usr/usage.md), 新建Phytium Standalone SDK的应用工程，与开发板建立连接
 - 参考[例程](./example)，开始使用SDK
 - 参考[板卡](./doc/reference/usr/how_to_add_board.md)，添加自定义板卡
 - 参考[体系架构](./doc/reference/usr/how_to_set_architecture.md)，配置工程体系架构
 - 参考[编译选项](./doc/reference/usr/how_to_build_project.md)，配置工程编译选项
 - 参考[飞腾派](./doc/reference/usr/use_in_phytium_pi.md), 在飞腾派中使用SDK进行开发，参考[飞腾派镜像制作](./doc/reference/usr/partition_in_phytium_pi.md)，制作用于裸机开发的飞腾派镜像
+![](./doc/reference/ide/figs/phystudio_main.png)
 ---
 
 ## 3. 硬件参考

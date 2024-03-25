@@ -134,6 +134,7 @@ sd sdif_tf_bench_example
 ![sdif_tf_bench_example_result](./figs/sdif_tf_bench.png)
 
 - SD-1 控制器 TF 卡分区识别测试例程 (sdif_tf_partition_example)
+>注意：需要提前在卡中导入分区表才能使用该用例
 
 ```
 sd sdif_tf_partition_example

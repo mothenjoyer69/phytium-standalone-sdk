@@ -123,6 +123,7 @@ lwip ipv4
 ```
 
 ![ipv4_example_result](./fig/ipv4_example_result.png)
+![ipv4_example_ping](./fig/ipv4_ping.png)
 
 #### 2.4.2 网卡ipv6模式初始化测试例程 (lwip_ipv6_example.c)
 
@@ -131,6 +132,7 @@ lwip ipv6
 ```
 
 ![ipv6_example_result](./fig/ipv6_example_result.png)
+![ipv6_example_ping](./fig/ipv6_ping.png)
 
 #### 2.4.3 网卡dhcp模式初始化测试例程 (lwip_dhcp_example.c)
 
@@ -139,10 +141,26 @@ lwip dhcp
 ```
 
 ![dhcp_example_result](./fig/dhcp_example_result.png)
+![dhcp_example_ping](./fig/dhcp_ping.png)
 
 ## 3. 如何解决问题
 
 ><font size="1">主要记录使用例程中可能会遇到的问题，给出相应的解决方案</font><br />
+
+- Q: 如何静态配置开发板的ip地址？
+- A: ipv4地址在board_mac_config静态变量中修改如下成员变量即可：
+
+```
+      .ipaddr="192.168.4.10",
+      .gw="192.168.4.1",
+      .netmask="255.255.255.0",
+```
+
+- A: ipv6地址在board_mac_config静态变量中修改如下成员变量即可：
+
+```
+      .mac_address={0x98, 0x0e, 0x24, 0x00, 0x11, 0x1},
+```
 
 ## 4. 修改历史记录
 

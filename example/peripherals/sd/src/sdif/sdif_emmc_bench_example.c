@@ -135,11 +135,11 @@ int FSdifEmmcBenchExample(void)
         time_cast = FSdifGetTick() - start_time;
         trans_time = (double)time_cast / GenericTimerFrequecy();
         trans_speed = (double)SD_BENCH_SIZE / SZ_1M / trans_time;
-        printf("Write benchmark success, total time: %d.%03dSec, total size: %ld MB, speed: %f MB/sec\r\n",
+        printf("Write benchmark success, total time: %d.%03dSec, total size: %d MB, speed: %d MB/sec\r\n",
                 FSdifTickCastSeconds(time_cast),
                 FSdifTickCastMilliSec(time_cast),
-                SD_BENCH_SIZE / SZ_1M,
-                trans_speed);
+                (int)(SD_BENCH_SIZE / SZ_1M),
+                (int)trans_speed); /* this forced type casting is to avoid floating-point printing error */
     }
     
     /* do read bench */
@@ -174,17 +174,20 @@ int FSdifEmmcBenchExample(void)
         time_cast = FSdifGetTick() - start_time;
         trans_time = (double)time_cast / GenericTimerFrequecy();
         trans_speed = (double)SD_BENCH_SIZE / SZ_1M / trans_time;
-        printf("Read benchmark success, total time: %d.%03dSec, total size: %ld MB, speed: %f MB/sec\r\n",
+        printf("Read benchmark success, total time: %d.%03dSec, total size: %d MB, speed: %d MB/sec\r\n",
                 FSdifTickCastSeconds(time_cast),
                 FSdifTickCastMilliSec(time_cast),
-                SD_BENCH_SIZE / SZ_1M,
-                trans_speed);
+                (int)(SD_BENCH_SIZE / SZ_1M),
+                (int)trans_speed); /* this forced type casting is to avoid floating-point printing error */
     }
+
+    printf("%s@%d: SD eMMC bench example [success].\r\n", __func__, __LINE__);
 
 err_exit:
     if (kStatus_Success != err)
     {
-        FSD_ERROR("TF card read/write failed.");
+        FSD_ERROR("eMMC bench fail.");
+        printf("%s@%d: SD eMMC bench example [failure].\r\n", __func__, __LINE__);
     }
 
     MMC_Deinit(&s_inst.card);

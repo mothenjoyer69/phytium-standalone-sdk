@@ -127,11 +127,11 @@ int FPinGpioLowLevelExample(void)
     if (1 == flag)
     {
         printf("%s@%d: pin GPIO low level example [success].\r\n", __func__, __LINE__);
+        return 0;
     }
     else
     {
         printf("%s@%d: pin GPIO low level example [failure].\r\n", __func__, __LINE__);
+        return 1;
     }
-
-    return 0;
 }

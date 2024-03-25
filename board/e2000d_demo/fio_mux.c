@@ -144,7 +144,7 @@ void FIOPadSetCanMux(u32 can_id)
     }
     else
     {
-        FBOARD_IO_ERROR("can id is error.\r\n");
+        FBOARD_IO_DEBUG("No preconfiguration for CAN-%d iopad mux info.\r\n", can_id);
     }
 }
 
@@ -179,7 +179,7 @@ void FIOPadSetQspiMux(u32 qspi_id, u32 cs_id)
     }
     else
     {
-        FBOARD_IO_ERROR("qspi cs id is error.\r\n");
+        FBOARD_IO_DEBUG("No preconfiguration for QSPI cs-%d iopad mux info.\r\n", cs_id);
     }
 }
 
@@ -287,7 +287,7 @@ void FIOPadSetPwmMux(u32 pwm_id, u32 pwm_channel)
             break;
 
         default:
-            FBOARD_IO_ERROR("pwm id is error.\r\n");
+            FBOARD_IO_DEBUG("No preconfiguration for PWM-%d iopad mux info.\r\n", pwm_id);
             break;
     }
 }
@@ -331,13 +331,13 @@ void FIOPadSetAdcMux(u32 adc_id, u32 adc_channel)
                 FIOPadSetFunc(&iopad_ctrl, FIOPAD_E43_REG0_OFFSET, FIOPAD_FUNC7);/* adc0-7: func 7 */
                 break;
             default:
-                FBOARD_IO_ERROR("adc %d channel %d is error.\r\n", adc_id, adc_channel);
+                FBOARD_IO_DEBUG("No preconfiguration for ADC-%d channel-%d iopad mux info.\r\n", adc_id, adc_channel);
                 break;
         }
     }
     else
     {
-        FBOARD_IO_ERROR("adc %d channel %d is error.\r\n", adc_id, adc_channel);
+        FBOARD_IO_DEBUG("No preconfiguration for ADC-%d iopad mux info.\r\n", adc_id);
     }
 }
 

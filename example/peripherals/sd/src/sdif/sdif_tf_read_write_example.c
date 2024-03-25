@@ -130,7 +130,7 @@ int FSdifTfCardReadWriteExample(boolean is_uhs_card, uint32_t card_clock)
         if ((kStatus_Success == err))
         {
             FtDumpHexByte(rw_buf, SD_BLOCK_SIZE * min((u32)2, (u32)SD_USE_BLOCK));
-            printf("%s@%d: TF card read and write example success !!! \r\n", __func__, __LINE__);
+            printf("%s@%d: SD TF card read and write example [success].\r\n", __func__, __LINE__);
         }
         else
         {
@@ -144,7 +144,7 @@ err_exit:
     if (kStatus_Success != err)
     {
         FSD_ERROR("TF card read/write failed.");
-        printf("%s@%d: TF card read and write example failed !!!, err = %d \r\n", __func__, __LINE__, err);
+        printf("%s@%d: SD TF card read and write example [failure].\r\n", __func__, __LINE__, err);
     }
 
     SD_Deinit(&s_inst.card);

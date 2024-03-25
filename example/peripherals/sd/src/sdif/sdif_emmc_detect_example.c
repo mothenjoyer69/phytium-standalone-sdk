@@ -98,11 +98,11 @@ int FSdifEmmcDetectExample(void)
 err_exit:
     if (0 == err)
     {
-        printf("%s@%d: eMMC detect example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: SD eMMC detect example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: eMMC detect example failed !!!, ret = %d \r\n", __func__, __LINE__, err);
+        printf("%s@%d: SD eMMC detect example [failure].\r\n", __func__, __LINE__);
     }
 
     MMC_Deinit(&s_inst.card);

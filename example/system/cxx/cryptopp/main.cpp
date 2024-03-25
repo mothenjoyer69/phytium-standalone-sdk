@@ -38,7 +38,6 @@ using namespace std;
 
 int main()
 {
-
 #ifdef CONFIG_USE_LETTER_SHELL
     /* if shell command is enabled, register example entry as shell command */
     LSUserShellLoop();    
@@ -49,7 +48,7 @@ int main()
     (void)FCryptoPPMd5Example();
     (void)FCryptoPPMd4Example();
     (void)FCryptoPPAdler32Example();
-    cout << "Crypto++ test finished !!!" << endl;
+    cout << "Crypto++ test [success]." << endl;
 #endif
 
     return 0;

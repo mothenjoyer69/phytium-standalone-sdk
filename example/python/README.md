@@ -167,7 +167,7 @@ bootelf -p 0x90100000
 
 - 启动后串口可以直接使用shell
 
-![template_test](./fig/template_test.png)
+![repl](figs/micropython_repl.png)
 
 ## 3. 如何解决问题
 

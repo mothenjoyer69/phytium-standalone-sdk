@@ -1,4 +1,4 @@
-# Example Template
+# Semaphore Example
 
 ## 1. 例程介绍
 

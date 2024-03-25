@@ -115,7 +115,7 @@ int FSdifEmmcReadWriteExample(void)
         if ((kStatus_Success == err))
         {
             FtDumpHexByte(rw_buf, SD_BLOCK_SIZE * min((u32)2, (u32)3));
-            printf("%s@%d: eMMC read and write example success !!! \r\n", __func__, __LINE__);
+            printf("%s@%d: SD eMMC read and write example [success].\r\n", __func__, __LINE__);
         }
         else
         {
@@ -126,13 +126,9 @@ int FSdifEmmcReadWriteExample(void)
     }
 
 err_exit:
-    if (0 == err)
+    if (err)
     {
-        printf("%s@%d: eMMC detect example success !!! \r\n", __func__, __LINE__);
-    }
-    else
-    {
-        printf("%s@%d: eMMC detect example failed !!!, ret = %d \r\n", __func__, __LINE__, err);
+        printf("%s@%d: SD eMMC read and write example [failure].\r\n", __func__, __LINE__);
     }
 
     MMC_Deinit(&s_inst.card);

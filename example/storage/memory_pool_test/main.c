@@ -43,5 +43,6 @@ int main()
     /* if shell command is not enabled, run example one by one */
     MemoryPoolBasicExample();
 #endif
+
     return 0;
 }

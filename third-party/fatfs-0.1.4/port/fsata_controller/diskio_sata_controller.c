@@ -111,7 +111,7 @@ static int FSataInit(void)
 	    if (FSATA_SUCCESS != ret)
 	    {
 	        FSataCfgDeInitialize(instance_p);
-	        FSATA_ERROR("FSataAhciInit sata failed, ret: 0x%x.", ret);
+	        FSATA_DEBUG("FSataAhciInit sata failed, ret: 0x%x.", ret);
 			continue;
 	    }
 

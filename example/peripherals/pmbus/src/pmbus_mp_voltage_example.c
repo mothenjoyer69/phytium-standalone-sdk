@@ -343,12 +343,11 @@ int FPmbusMpVoltageExample(void)
 end:
     if (0 == err)
     {
-        printf("\r\n%s@%d: PMBus MP-chip voltage change example success !!! \r\n", __func__, __LINE__);
-        printf("[system_example_pass]\r\n");
+        printf("\r\n%s@%d: PMBus MP-chip voltage change example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("\r\n%s@%d: PMBus MP-chip voltage change example failed !!!, err = %d \r\n", __func__, __LINE__, err);
+        printf("\r\n%s@%d: PMBus MP-chip voltage change example [failure].\r\n", __func__, __LINE__);
     }
    
     return err;

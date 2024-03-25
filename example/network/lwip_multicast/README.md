@@ -112,11 +112,33 @@ lwip multicast
 ```
 
 ![multicast_example_result](./fig/multicast_example_result.png)
+![multicast_example_ping](./fig/multicast_ping.png)
 
 
 ## 3. 如何解决问题
 
 ><font size="1">主要记录使用例程中可能会遇到的问题，给出相应的解决方案</font><br />
+
+- Q: 如何静态配置开发板的ip地址？
+- A: ipv4下在board_mac_config静态变量中修改如下成员变量即可：
+
+```
+      .ipaddr="192.168.4.10",
+      .gw="192.168.4.1",
+      .netmask="255.255.255.0",
+```
+
+- A: ipv6下在board_mac_config静态变量中修改如下成员变量即可：
+
+```
+      .mac_address={0x98, 0x0e, 0x24, 0x00, 0x11, 0x1},
+```
+
+- Q: 如何静态配置例程中网卡要加入的组播地址？
+- A: lwip_multicast_example.c中修改如下宏定义IGMP_MULTICAST_IP_ADDRESS即可：
+```
+    #define IGMP_MULTICAST_IP_ADDRESS "224.10.10.3"
+```
 
 ## 4. 修改历史记录
 

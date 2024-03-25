@@ -13,7 +13,7 @@
  *
  * FilePath: mpy_sd.c
  * Created Date: 2023-12-01 15:22:57
- * Last Modified: 2024-01-25 20:05:44
+ * Last Modified: 2024-03-22 16:51:54
  * Description:  This file is for the sd function of micropython
  *
  * Modify History:
@@ -111,7 +111,7 @@ s_inst_config.hostType = kSDMMCHOST_TYPE_FSDMMC;
 /******************************************************************************
  DEFINE PRIVATE FUNCTIONS
  ******************************************************************************/
-STATIC mp_obj_t pyb_sd_init_helper(pybsd_obj_t *self, const mp_arg_val_t *args)
+STATIC mp_obj_t pyb_sd_init_helper(pybsd_obj_t *self, const mp_map_t  *args)
 {
     status_t err = 0;
     err = pyb_ft_sd_hw_init(self);
@@ -139,11 +139,9 @@ STATIC mp_obj_t pyb_sd_make_new(const mp_obj_type_t *type, size_t n_args, size_t
     mp_map_t kw_args;
     mp_map_init_fixed_table(&kw_args, n_kw, all_args + n_args);
 
-    // setup and initialize the object
-    mp_obj_t self = &pyb_sd_type;
-    pyb_sd_init_helper(self, &kw_args);
-    // return self;
-    return (mp_obj_t)self;
+    mp_obj_t self = MP_OBJ_NULL;
+
+    return self;
 }
 
 STATIC mp_obj_t pyb_sd_init(size_t n_args, const mp_obj_t *pos_args, mp_map_t *kw_args)

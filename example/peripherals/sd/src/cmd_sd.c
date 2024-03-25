@@ -142,7 +142,7 @@ static int FSdExampleEntry(int argc, char *argv[])
 #ifndef CONFIG_PD2308_DEMO_BOARD
     else if (!strcmp(argv[1], "sdif_emmc_detect_example"))
     {
-        ret = FSdifEmmcDetectExample(); 
+        ret = FSdifEmmcDetectExample();
     }
     else if (!strcmp(argv[1], "sdif_emmc_read_write_example"))
     {

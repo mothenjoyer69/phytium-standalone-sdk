@@ -345,6 +345,7 @@ int FSerialDdmaExample()
     }
 
     memset(rx_buf, 0, sizeof(rx_buf));
+    memset(rx_recv_data, 0, sizeof(rx_recv_data));
     FU8buff2U32buff(tx_buf, tx_send_data, trans_size); /* DDMA only support 32-bit data, but UART tx and rx registers are 8-bit */
 
     printf("Uart DDMA test \r\n");
@@ -364,7 +365,6 @@ int FSerialDdmaExample()
     FU32buff2U8buff(rx_recv_data, rx_buf, trans_size);
     printf("After test ..... \r\n");
     printf("tx buf ===> \r\n");
-    printf("tx buf ===> \r\n");
     FtDumpHexByte((u8 *)tx_send_data, trans_size);
     printf("rx buf <=== \r\n");
     FtDumpHexByte((u8 *)rx_recv_data, trans_size);
@@ -380,12 +380,12 @@ int FSerialDdmaExample()
     /* print message on example run result */
     if (0 == ret)
     {
-        printf("%s@%d: Serial ddma example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: Serial ddma example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: Serial ddma example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: Serial ddma example [failure].\r\n", __func__, __LINE__);
     }
 
-    return 0;
+    return ret;
 }

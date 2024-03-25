@@ -13,7 +13,7 @@
  *
  * FilePath: mpy_uart.c
  * Created Date: 2023-12-01 15:22:57
- * Last Modified: 2024-01-18 19:50:33
+ * Last Modified: 2024-03-22 16:53:09
  * Description:  This file is for the uart of micropython
  *
  * Modify History:
@@ -59,7 +59,7 @@ int mp_hal_stdin_rx_chr(void)
 }
 
 // Send string of given length
-void mp_hal_stdout_tx_strn(const char *str, mp_uint_t len)
+void mp_hal_stdout_tx_strn(char *str, mp_uint_t len)
 {
     FPl011BlockSend(&serial, str, len);
 }

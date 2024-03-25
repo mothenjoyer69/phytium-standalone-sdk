@@ -28,11 +28,24 @@
 #endif
 
 #ifdef CONFIG_USE_LETTER_SHELL
-#include "shell_port.h"
+    #include "shell_port.h"
 #endif
 
 #include "fsl_sdmmc_osa.h"
 
+#if defined(CONFIG_FSL_SDMMC_USE_FSDIF)
+    #include "sdif_tf_detect_example.h"
+    #include "sdif_tf_read_write_example.h"
+    #include "sdif_tf_bench_example.h"
+    #include "sdif_emmc_detect_example.h"
+    #include "sdif_emmc_read_write_example.h"
+    #include "sdif_emmc_bench_example.h"
+#endif
+
+#if defined(CONFIG_FSL_SDMMC_USE_FSDMMC)
+    #include "sdmmc_tf_detect_example.h"
+    #include "sdmmc_tf_read_write_example.h"
+#endif
 /************************** Constant Definitions *****************************/
 
 /**************************** Type Definitions *******************************/
@@ -52,6 +65,21 @@ int main()
 #else
     /* if shell command is not enabled, run example one by one */
 
+#if defined(CONFIG_FSL_SDMMC_USE_FSDIF)
+    FSdifSDHCCardDetectExample();
+    FSdifSDHCCardReadWriteExample();
+    FSdifSDHCCardBenchExample();
+    FSdifEmmcDetectExample();
+    FSdifEmmcReadWriteExample();
+    FSdifEmmcBenchExample();
 #endif
+
+#if defined(CONFIG_FSL_SDMMC_USE_FSDMMC)
+    FSdmmcTfCardDetectExample();
+    FSdmmcTfCardReadWriteExample();
+#endif
+
+#endif
+
     return 0;
 }

@@ -63,7 +63,7 @@ static FError FXmacDetect(FXmac *instance_p, u32 *phy_addr_p)
             ret = FXmacPhyRead(instance_p, phy_addr, PHY_IDENTIFIER_1_REG, &phy_id1_reg);
             ret |= FXmacPhyRead(instance_p, phy_addr, PHY_IDENTIFIER_2_REG, &phy_id2_reg);
             FXMAC_INFO("Phy id1 reg is 0x%x, Phy id2 reg is 0x%x", phy_id1_reg , phy_id2_reg);
-            if ((ret == FT_SUCCESS) && (phy_id2_reg != 0) && (phy_id1_reg != 0xffff) && (phy_id1_reg != 0xffff))
+            if ((ret == FT_SUCCESS) && (phy_id2_reg != 0) && (phy_id2_reg != 0xffff) && (phy_id1_reg != 0xffff))
             {
                 *phy_addr_p = phy_addr;
                 phy_addr_b = phy_addr;
@@ -73,7 +73,7 @@ static FError FXmacDetect(FXmac *instance_p, u32 *phy_addr_p)
         }
     }
 
-    return FT_SUCCESS;
+    return FXMAC_PHY_IS_NOT_FOUND;
 }
 
 /**

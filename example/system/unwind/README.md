@@ -37,11 +37,11 @@
 - 本例子已经提供好具体的编译指令，以下进行介绍：
 
   1. make 将目录下的工程进行编译
-  2. make clean  将目录下的工程进行清理
-  3. make image   将目录下的工程进行编译，并将生成的elf 复制到目标地址
+  2. make clean 将目录下的工程进行清理
+  3. make image 将目录下的工程进行编译，并将生成的elf 复制到目标地址
   4. make list_kconfig 当前工程支持哪些配置文件
   5. make load_kconfig LOAD_CONFIG_NAME=`<kconfig configuration files>`  将预设配置加载至工程中
-  6. make menuconfig   配置目录下的参数变量
+  6. make menuconfig 配置目录下的参数变量
   7. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
 - 具体使用方法为：
 
@@ -54,10 +54,10 @@
 
 - 在host侧完成配置
 
-> 配置成E2000D，对于其它平台，使用对应的默认配置，如E2000d 32位:
+> 配置成E2000D，对于其它平台，使用对应的默认配置，如E2000D 64位:
 
 ```
-$ make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch32_demo_unwind
+$ make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch64_demo_unwind
 ```
 
 - 在host侧完成构建
@@ -125,6 +125,7 @@ addr2line -e <project name>.elf -a -f 80103cd0 80100e00 80100de4 80100dcc 80100b
 #### 2.4.3 当出现指令未定义时使用unwind 功能
 
 - 注意此指令使用之后，程序将会陷入异常中，只能通过复位之后才能使用
+- aarch32与aarch64下的地址输出可能不一样
 
 ```
 unwind undef

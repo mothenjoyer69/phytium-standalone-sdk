@@ -287,18 +287,21 @@ int FSerialIntrExample()
         }
 
     }
-    /*deinit iopad*/
+
 #ifdef CONFIG_TARGET_E2000
+    /*deinit iopad*/
     FIOMuxDeInit();
 #endif
+
     if (0 == ret)
     {
-        printf("%s@%d: Serial intr example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: Serial intr example [success].\r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: Serial intr example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: Serial intr example [failure].\r\n", __func__, __LINE__);
     }
-    return 0;
+
+    return ret;
 }
 
