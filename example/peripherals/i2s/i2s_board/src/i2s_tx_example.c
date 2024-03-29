@@ -13,7 +13,7 @@
  *
  * FilePath: i2s_tx_example.c
  * Created Date: 2023-10-07 15:13:39
- * Last Modified: 2023-12-21 16:22:32
+ * Last Modified: 2024-03-22 14:34:09
  * Description:  This file is for I2S TX example function implmentation.
  *
  * Modify History:
@@ -133,7 +133,7 @@ static void FDdmaSetupInterrupt(FDdma *const instance)
     return;
 }
 
-FError FI2sTxEs8336Init(u32 work_mode, u32 word_length)
+FError FI2sTxEs8336Init(u32 word_length)
 {
     FError ret = FES8336_SUCCESS;
 
@@ -148,25 +148,19 @@ FError FI2sTxEs8336Init(u32 work_mode, u32 word_length)
     }
 
     FEs8336RegsProbe(); /* 寄存器默认值 */
+    FEs8336Startup();
 
-    ret =  FEs8336Startup(work_mode);
-    if (FES8336_SUCCESS != ret)
-    {
-        printf("Set the es8336 work mode failed.\r\n");
-        return ret;
-    }
-
-    ret = FEs8336SetFormat(word_length, work_mode); /* 设置ES8336工作模式 */
+    ret = FEs8336SetFormat(word_length); /* 设置ES8336工作模式 */
     if (FES8336_SUCCESS != ret)
     {
         printf("Set the es8336 word length failed.\r\n");
         return ret;
     }
-    
+
     return ret;
 }
 
-FError FI2sTxInit(u32 work_mode, u32 word_length)
+FError FI2sTxInit(u32 word_length)
 {
     FError ret = FI2S_SUCCESS;
     FI2s *instance = &i2s_ctrl;
@@ -174,7 +168,6 @@ FError FI2sTxInit(u32 work_mode, u32 word_length)
 
     memset(instance, 0, sizeof(*instance));
     memset(instance, 0, sizeof(i2s_config));
-    instance->data_config.work_mode = work_mode;
     instance->data_config.word_length = word_length;
 
     i2s_config = *FI2sLookupConfig(i2s_id);
@@ -217,74 +210,74 @@ FError FI2sTxDdmaInit(u32 id)
 
 FError FI2sDdmaMemoryToDeviceCopy(u32 chan_id, u32 work_mode, uintptr src, fsize_t total_bytes, fsize_t per_buff_len)
 {
-	FError ret = FI2S_SUCCESS;
-	fsize_t bdl_num = total_bytes / per_buff_len;
+    FError ret = FI2S_SUCCESS;
+    fsize_t bdl_num = total_bytes / per_buff_len;
     FDdmaChanConfig ddma_chan_config;
 
-	FCacheDCacheFlushRange((uintptr)src, total_bytes);
-	FDdmaSetupInterrupt(&ddmac);
-	for (u32 chan = FDDMA_CHAN_0; chan < FDDMA_NUM_OF_CHAN; chan++) /* 清除中断 */
-	{
+    FCacheDCacheFlushRange((uintptr)src, total_bytes);
+    FDdmaSetupInterrupt(&ddmac);
+    for (u32 chan = FDDMA_CHAN_0; chan < FDDMA_NUM_OF_CHAN; chan++) /* 清除中断 */
+    {
 
-		FDdmaClearChanIrq(ddmac_config.base_addr, chan, ddmac_config.caps);
-		u32 status = FDdmaReadReg(ddmac_config.base_addr, FDDMA_STA_OFFSET);
-	}
+        FDdmaClearChanIrq(ddmac_config.base_addr, chan, ddmac_config.caps);
+        u32 status = FDdmaReadReg(ddmac_config.base_addr, FDDMA_STA_OFFSET);
+    }
 
-	FDdmaBdlDesc *bdl_desc_list = FMempMallocAlign(&memp, bdl_num * sizeof(FDdmaBdlDesc), FDDMA_BDL_ADDR_ALIGMENT); /* DDMA描述符首地址需128字节对齐 */
-	if ((NULL == bdl_desc_list))
-	{
-		printf("FDdmaBdlDesc allocate failed.\r\n");
-		return FDDMA_ERR_IS_USED;
-	}
-	memset(bdl_desc_list, 0, bdl_num * sizeof(FDdmaBdlDesc));
+    FDdmaBdlDesc *bdl_desc_list = FMempMallocAlign(&memp, bdl_num * sizeof(FDdmaBdlDesc), FDDMA_BDL_ADDR_ALIGMENT); /* DDMA描述符首地址需128字节对齐 */
+    if ((NULL == bdl_desc_list))
+    {
+        printf("FDdmaBdlDesc allocate failed.\r\n");
+        return FDDMA_ERR_IS_USED;
+    }
+    memset(bdl_desc_list, 0, bdl_num * sizeof(FDdmaBdlDesc));
     bdl_desc_list_g = bdl_desc_list;
 
-	FDdmaBdlDescConfig *bdl_desc_config = FMempCalloc(&memp, 1, bdl_num * sizeof(FDdmaBdlDescConfig));
-	if ((NULL == bdl_desc_config))
-	{
-		printf("FDdmaBdlDescConfig allocate failed.\r\n");
-		return FDDMA_ERR_IS_USED;
-	}
+    FDdmaBdlDescConfig *bdl_desc_config = FMempCalloc(&memp, 1, bdl_num * sizeof(FDdmaBdlDescConfig));
+    if ((NULL == bdl_desc_config))
+    {
+        printf("FDdmaBdlDescConfig allocate failed.\r\n");
+        return FDDMA_ERR_IS_USED;
+    }
 
-	/* set BDL descriptors */
-	for (fsize_t loop = 0; loop < bdl_num; loop++)
-	{
-		bdl_desc_config[loop].current_desc_num = loop;
-		bdl_desc_config[loop].src_addr = (uintptr)(src + per_buff_len * loop);
-		bdl_desc_config[loop].trans_length = per_buff_len;
-		bdl_desc_config[loop].ioc = TRUE;
-	}
+    /* set BDL descriptors */
+    for (fsize_t loop = 0; loop < bdl_num; loop++)
+    {
+        bdl_desc_config[loop].current_desc_num = loop;
+        bdl_desc_config[loop].src_addr = (uintptr)(src + per_buff_len * loop);
+        bdl_desc_config[loop].trans_length = per_buff_len;
+        bdl_desc_config[loop].ioc = TRUE;
+    }
 
-	/* set BDL descriptor list with descriptor configs */
-	for (fsize_t loop = 0; loop <  bdl_num; loop++)
-	{
-		FDdmaBDLSetDesc(bdl_desc_list, &bdl_desc_config[loop]);
-	}
+    /* set BDL descriptor list with descriptor configs */
+    for (fsize_t loop = 0; loop <  bdl_num; loop++)
+    {
+        FDdmaBDLSetDesc(bdl_desc_list, &bdl_desc_config[loop]);
+    }
 
-	ddma_chan_config.slave_id = 0U,
-	ddma_chan_config.req_mode = work_mode;
-	ddma_chan_config.ddr_addr = (uintptr)src;
-	ddma_chan_config.dev_addr = i2s_config.base_addr + FI2S_TXDMA ;
-	ddma_chan_config.trans_len = total_bytes;
-	ddma_chan_config.timeout = 0xffff,
-	ddma_chan_config.first_desc_addr = (uintptr)bdl_desc_list;
-	ddma_chan_config.valid_desc_num = bdl_num;
+    ddma_chan_config.slave_id = 0U,
+    ddma_chan_config.req_mode = work_mode;
+    ddma_chan_config.ddr_addr = (uintptr)src;
+    ddma_chan_config.dev_addr = i2s_config.base_addr + FI2S_TXDMA ;
+    ddma_chan_config.trans_len = total_bytes;
+    ddma_chan_config.timeout = 0xffff,
+    ddma_chan_config.first_desc_addr = (uintptr)bdl_desc_list;
+    ddma_chan_config.valid_desc_num = bdl_num;
 
-	FDdmaRegisterChanEvtHandler(&ddmac, chan_id, FDDMA_CHAN_EVT_REQ_DONE, FDdmaTxDMADone, NULL);
+    FDdmaRegisterChanEvtHandler(&ddmac, chan_id, FDDMA_CHAN_EVT_REQ_DONE, FDdmaTxDMADone, NULL);
 
-	ret = FDdmaChanBdlConfigure(&ddmac, chan_id, &ddma_chan_config);
-	if (ret !=  FI2S_SUCCESS)
-	{
-		printf("DDMA BDL configure failer.\r\n");
-		return ret;
-	}
+    ret = FDdmaChanBdlConfigure(&ddmac, chan_id, &ddma_chan_config);
+    if (ret !=  FI2S_SUCCESS)
+    {
+        printf("DDMA BDL configure failer.\r\n");
+        return ret;
+    }
 
-	FDdmaChanActive(&ddmac, chan_id);
-	FDdmaStart(&ddmac);
+    FDdmaChanActive(&ddmac, chan_id);
+    FDdmaStart(&ddmac);
 
-	FMempFree(&memp, bdl_desc_config);
+    FMempFree(&memp, bdl_desc_config);
 
-	return ret;
+    return ret;
 }
 
 FError FI2sDdmaTxExample(void)
@@ -297,7 +290,7 @@ FError FI2sDdmaTxExample(void)
     u32 work_mode = AUDIO_PCM_STREAM_PLAYBACK; /* playback mode */
     u32 word_length = AUDIO_PCM_STREAM_WORD_LENGTH_16; /* 16-bits word length */
 
-    ret = FI2sTxEs8336Init(work_mode, word_length);
+    ret = FI2sTxEs8336Init(word_length);
     if (FES8336_SUCCESS != ret)
     {
         printf("Init the es8336 failed.\r\n");
@@ -311,13 +304,13 @@ FError FI2sDdmaTxExample(void)
         return ret;
     }
 
-    ret = FI2sTxInit(work_mode, word_length);
+    ret = FI2sTxInit(word_length);
     if (FI2S_SUCCESS != ret)
     {
         printf("Init the I2S failed.\r\n");
         return ret;
     }
-    
+
     FI2sDdmaMemoryToDeviceCopy(channel, work_mode, (uintptr)tx_buf, total_byte, per_buffer_len);
 
     return ret;

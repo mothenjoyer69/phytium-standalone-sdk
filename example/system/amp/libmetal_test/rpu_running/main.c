@@ -23,7 +23,6 @@
  */
 
 
-#include "sys_init.h"
 #include "ftypes.h"
 #include "../common/sys_init.h"
 #include "./inc/rpu_running.h"

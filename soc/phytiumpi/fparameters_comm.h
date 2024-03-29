@@ -615,6 +615,8 @@ typedef enum
 #define FPWM14_IRQ_NUM 219U
 #define FPWM15_IRQ_NUM 220U
 
+#define FPWM_CYCLE_PROCESSING(reg_val) ((reg_val) - 0x1)
+
 /* Semaphore */
 #define FSEMA0_ID               0U
 #define FSEMA0_BASE_ADDR        0x32B36000U

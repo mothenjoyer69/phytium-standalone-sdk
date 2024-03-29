@@ -51,9 +51,9 @@
 #include <metal/io.h>
 #include <metal/alloc.h>
 #include "common.h"
-#include "sys_init.h"
 #include "sdkconfig.h"
 #include "rpu_running.h"
+#include "../common/sys_init.h"
 
 #include "fdebug.h"
 #define LIBMETAL_SH_RPU_DEBUG_TAG "LIBMETAL_SH_RPU"

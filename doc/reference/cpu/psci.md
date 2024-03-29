@@ -133,7 +133,7 @@ void FPsciSystemReset(u32 reset_type)
 - 该函数用于重置系统。通过 reset_type 参数指定重置的类型。
 - 在调用此函数之前，请确保 PSCI 驱动已经初始化。
 - 函数内部通过调用 f_psci_invoke 函数实现 PSCI 接口的调用，并传递相应的参数。
-- 使用 FASSERT 宏来检查相关条件是否满足，例如检查 fpsci_ringt_bit_flg 和 f_psci_invoke 是否已经初始化。
+- 使用 FASSERT 宏来检查相关条件是否满足，例如检查 fpsci_support_bit_flg 和 f_psci_invoke 是否已经初始化。
 
 注意：
 

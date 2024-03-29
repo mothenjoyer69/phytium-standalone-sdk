@@ -26,11 +26,13 @@
 #include "sdkconfig.h"
 #include "ftypes.h"
 #include "shell_port.h"
+#include "fsleep.h"
 
 extern int FLibmetalExample(void);
 
 int main(void)
 {
+    fsleep_millisec(100);
 #ifdef CONFIG_USE_LETTER_SHELL
     /* if shell command is enabled, register example entry as shell command */
     printf("start letter shell test...\r\n");

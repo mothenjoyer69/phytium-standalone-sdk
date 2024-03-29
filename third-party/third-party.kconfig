@@ -146,4 +146,16 @@ config USE_MICROPYTHON
     prompt "Use micropython"
     help
         Include USE_MICROPYTHON
+
+config USE_TINYMAIX
+    bool
+    default n
+    prompt "Use TinyMaix"
+    help
+        Include TinyMaix AI inference framework
+
+    if USE_TINYMAIX
+        source "$SDK_DIR/third-party/TinyMaix/tinymaix.kconfig"
+    endif
+
 endmenu

@@ -13,7 +13,7 @@
  *
  * FilePath: i2s_rx_example.c
  * Created Date: 2023-07-10 10:25:00
- * Last Modified: 2023-12-21 16:22:15
+ * Last Modified: 2024-03-22 14:34:06
  * Description:  This file is for I2S RX example function implmentation.
  *
  * Modify History:
@@ -106,7 +106,7 @@ static void FI2sIrqAllEnable(FI2s *instance_p)
 
 static void FDdmaRxDMADone()
 {
-	/* RX done */
+    /* RX done */
     return;
 }
 
@@ -133,7 +133,7 @@ static void FDdmaSetupInterrupt(FDdma *const instance)
     return;
 }
 
-FError FI2sRxEs8336Init(u32 work_mode, u32 word_length)
+FError FI2sRxEs8336Init(u32 word_length)
 {
     FError ret = FES8336_SUCCESS;
 
@@ -149,14 +149,9 @@ FError FI2sRxEs8336Init(u32 work_mode, u32 word_length)
 
     FEs8336RegsProbe(); /* 寄存器默认值 */
 
-    ret = FEs8336Startup(work_mode);
-    if (FES8336_SUCCESS != ret)
-    {
-        printf("Set the es8336 work mode failed.\r\n");
-        return ret;
-    }
+    FEs8336Startup();
 
-    ret = FEs8336SetFormat(word_length, work_mode); /* 设置ES8336工作模式 */
+    ret = FEs8336SetFormat(word_length); /* 设置ES8336工作模式 */
     if (FES8336_SUCCESS != ret)
     {
         printf("Set the es8336 word length failed.\r\n");
@@ -166,7 +161,7 @@ FError FI2sRxEs8336Init(u32 work_mode, u32 word_length)
     return ret;
 }
 
-FError FI2sRxInit(u32 work_mode, u32 word_length)
+FError FI2sRxInit(u32 word_length)
 {
     FError ret = FI2S_SUCCESS;
     FI2s *instance = &i2s_ctrl;
@@ -174,7 +169,6 @@ FError FI2sRxInit(u32 work_mode, u32 word_length)
 
     memset(instance, 0, sizeof(*instance));
     memset(instance, 0, sizeof(i2s_config));
-    instance->data_config.work_mode = work_mode;
     instance->data_config.word_length = word_length;
 
     i2s_config = *FI2sLookupConfig(i2s_id);
@@ -232,34 +226,34 @@ FError FI2sDdmaDeviceToMemoryCopy(u32 chan_id, u32 work_mode, uintptr src, fsize
 
     FDdmaBdlDesc *bdl_desc_list = FMempMallocAlign(&memp, bdl_num * sizeof(FDdmaBdlDesc), FDDMA_BDL_ADDR_ALIGMENT); /* DDMA描述符首地址需128字节对齐 */
     if ((NULL == bdl_desc_list))
-	{
-		printf("FDdmaBdlDesc allocate failed.\r\n");
-		return FDDMA_ERR_IS_USED;
-	}
+    {
+        printf("FDdmaBdlDesc allocate failed.\r\n");
+        return FDDMA_ERR_IS_USED;
+    }
     memset(bdl_desc_list, 0, bdl_num * sizeof(FDdmaBdlDesc));
     bdl_desc_list_g = bdl_desc_list;
 
     FDdmaBdlDescConfig *bdl_desc_config = FMempCalloc(&memp, 1, bdl_num * sizeof(FDdmaBdlDescConfig));
-	if ((NULL == bdl_desc_config))
-	{
-		printf("FDdmaBdlDescConfig allocate failed.\r\n");
-		return FDDMA_ERR_IS_USED;
-	}
+    if ((NULL == bdl_desc_config))
+    {
+        printf("FDdmaBdlDescConfig allocate failed.\r\n");
+        return FDDMA_ERR_IS_USED;
+    }
 
     /* set BDL descriptors */
-	for (fsize_t loop = 0; loop < bdl_num; loop++)
-	{
-		bdl_desc_config[loop].current_desc_num = loop;
-		bdl_desc_config[loop].src_addr = (uintptr)(src + per_buff_len * loop);
-		bdl_desc_config[loop].trans_length = per_buff_len;
-		bdl_desc_config[loop].ioc = TRUE;
-	}
+    for (fsize_t loop = 0; loop < bdl_num; loop++)
+    {
+        bdl_desc_config[loop].current_desc_num = loop;
+        bdl_desc_config[loop].src_addr = (uintptr)(src + per_buff_len * loop);
+        bdl_desc_config[loop].trans_length = per_buff_len;
+        bdl_desc_config[loop].ioc = TRUE;
+    }
 
-	/* set BDL descriptor list with descriptor configs */
-	for (fsize_t loop = 0; loop <  bdl_num; loop++)
-	{
-		FDdmaBDLSetDesc(bdl_desc_list, &bdl_desc_config[loop]);
-	}
+    /* set BDL descriptor list with descriptor configs */
+    for (fsize_t loop = 0; loop <  bdl_num; loop++)
+    {
+        FDdmaBDLSetDesc(bdl_desc_list, &bdl_desc_config[loop]);
+    }
 
     ddma_chan_config.slave_id = 0U,
     ddma_chan_config.req_mode = work_mode;
@@ -297,7 +291,7 @@ FError FI2sDdmaRxExample(void)
     u32 work_mode = AUDIO_PCM_STREAM_CAPTURE; /* capture mode */
     u32 word_length = AUDIO_PCM_STREAM_WORD_LENGTH_16; /* 16-bits word length */
 
-    ret = FI2sRxEs8336Init(work_mode, word_length);
+    ret = FI2sRxEs8336Init(word_length);
     if (FES8336_SUCCESS != ret)
     {
         printf("Init the es8336 failed.\r\n");
@@ -311,7 +305,7 @@ FError FI2sDdmaRxExample(void)
         return ret;
     }
 
-    ret = FI2sRxInit(work_mode, word_length);
+    ret = FI2sRxInit(word_length);
     if (FI2S_SUCCESS != ret)
     {
         printf("Init the I2S failed.\r\n");

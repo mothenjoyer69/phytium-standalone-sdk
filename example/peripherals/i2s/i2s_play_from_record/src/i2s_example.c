@@ -1,0 +1,357 @@
+/*
+ * Copyright : (C) 2023 Phytium Information Technology, Inc.
+ * All Rights Reserved.
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details.
+ *
+ *
+ * FilePath: i2s_rx_example.c
+ * Created Date: 2023-07-10 10:25:00
+ * Last Modified: 2024-03-22 14:51:22
+ * Description:  This file is for I2S RX example function implmentation.
+ *
+ * Modify History:
+ *  Ver       Who             Date         Changes
+ * -----   ----------       --------     ---------------------------------
+ *  1.0   wangzongqiang    2023/07/23    init
+ *  1.1   liqiaozhong      2023/12/19    solve bdl miss intr issue
+ */
+
+#include <string.h>
+#include <stdio.h>
+#include "strto.h"
+
+#include "fparameters.h"
+#include "fparameters_comm.h"
+
+#include "fassert.h"
+#include "finterrupt.h"
+#include "fcache.h"
+#include "fmemory_pool.h"
+#include "fcpu_info.h"
+#include "fio_mux.h"
+#include"fsleep.h"
+
+#include "fddma.h"
+#include "fddma_hw.h"
+#include "fddma_bdl.h"
+#include "fes8336.h"
+#include "fi2s.h"
+#include "fi2s_hw.h"
+
+#include "i2s_example.h"
+/***************** Macros (Inline Functions) Definitions *********************/
+static FI2s i2s_ctrl;
+static FI2sConfig i2s_config;
+static FDdma ddmac;
+static FDdmaConfig ddmac_config;
+static FDdmaBdlDesc *bdl_desc_list_g;
+static FMemp memp;
+static u8 memp_buf[SZ_4M] = {0};
+static FDdmaChanConfig rx_config = {0};
+static FDdmaChanConfig tx_config = {0};
+/* 音频文件存放地址 */
+#define buffer_length 16384
+static u32 rx_buf = 0xa0000000;
+static uint8_t Data_Buff[2][buffer_length];
+volatile static uint8_t buff_using_num = 0;
+
+FError FI2sDdmaDeviceRX(u32 chan_id, u32 work_mode, uintptr src, fsize_t total_bytes, fsize_t per_buff_len);
+
+FError FI2sDdmaDeviceTx(u32 chan_id, u32 work_mode, uintptr src, fsize_t total_bytes, fsize_t per_buff_len);
+/************************** Function *****************************************/
+static void FDdmaRxDMADone()
+{
+    FI2sDdmaDeviceRX(1, 0, (uintptr)Data_Buff[!buff_using_num], buffer_length, buffer_length);
+    FI2sDdmaDeviceTx(0, 1, (uintptr)Data_Buff[buff_using_num], buffer_length, buffer_length);
+    buff_using_num = !buff_using_num;
+    return;
+}
+
+static void FDdmaSetupInterrupt(FDdma *const instance)
+{
+    FASSERT(instance);
+    FDdmaConfig *config = &instance->config;
+    uintptr base_addr = config->base_addr;
+    u32 cpu_id = 0;
+
+    GetCpuId(&cpu_id);
+    InterruptSetTargetCpus(config->irq_num, cpu_id);
+    InterruptSetPriority(config->irq_num, config->irq_prority);
+
+    /* register intr callback */
+    InterruptInstall(config->irq_num,
+                     FDdmaIrqHandler,
+                     instance,
+                     NULL);
+
+    /* enable ddma0 irq */
+    InterruptUmask(config->irq_num);
+
+    return;
+}
+
+FError FI2sRxEs8336Init(u32 word_length)
+{
+    FError ret = FES8336_SUCCESS;
+
+    FIOMuxInit();
+    FIOPadSetI2sMux();
+
+    ret = FEs8336Init(); /* es8336初始化，I2C slave设置 */
+    if (FES8336_SUCCESS != ret)
+    {
+        printf("Es8336 init failed.\r\n");
+        return ret;
+    }
+
+    FEs8336RegsProbe(); /* 寄存器默认值 */
+
+    FEs8336Startup();
+
+    ret = FEs8336SetFormat(word_length); /* 设置ES8336工作模式 */
+    if (FES8336_SUCCESS != ret)
+    {
+        printf("Set the es8336 word length failed.\r\n");
+        return ret;
+    }
+    FEs8336SetVolumel(0x1);
+    return ret;
+}
+
+FError FI2sRxInit(u32 word_length)
+{
+    FError ret = FI2S_SUCCESS;
+    FI2s *instance = &i2s_ctrl;
+    u32 i2s_id = FI2S0_ID;/* 默认使用I2S-0 */
+
+    memset(instance, 0, sizeof(*instance));
+    memset(instance, 0, sizeof(i2s_config));
+    instance->data_config.word_length = word_length;
+
+    i2s_config = *FI2sLookupConfig(i2s_id);
+    ret = FI2sCfgInitialize(instance, &i2s_config);
+    if (FI2S_SUCCESS != ret)
+    {
+        printf("Init the i2s failed.\r\n");
+        return ret;
+    }
+
+    FI2sClkOutDiv(instance); /* 默认16-bits采集 */
+    FI2sTxRxEnable(instance, TRUE); /* 模块使能 */
+    return ret;
+}
+
+FError FI2sRxDdmaInit(u32 id)
+{
+    FError ret = FI2S_SUCCESS;
+
+    ddmac_config = *FDdmaLookupConfig(id);
+    ret = FDdmaCfgInitialize(&ddmac, &ddmac_config);
+    if (FI2S_SUCCESS != ret)
+    {
+        printf("DDMA config initialization failed.\r\n");
+        return ret;
+    }
+
+    ret = FMempInit(&memp, memp_buf, memp_buf + sizeof(memp_buf)); /* 申请内存 */
+    if (FI2S_SUCCESS != ret)
+    {
+        printf("I2S memp failed.\r\n");
+        return ret;
+    }
+
+    return ret;
+}
+
+FError FI2sDdmaDeviceTx(u32 chan_id, u32 work_mode, uintptr src, fsize_t total_bytes, fsize_t per_buff_len)
+{
+    FError ret = FI2S_SUCCESS;
+    fsize_t bdl_num = total_bytes / per_buff_len;
+
+    FCacheDCacheFlushRange((uintptr)src, total_bytes);
+
+    for (u32 chan = FDDMA_CHAN_0; chan < FDDMA_NUM_OF_CHAN; chan++) /* 清除中断 */
+    {
+
+        FDdmaClearChanIrq(ddmac_config.base_addr, chan, ddmac_config.caps);
+        u32 status = FDdmaReadReg(ddmac_config.base_addr, FDDMA_STA_OFFSET);
+    }
+    FDdmaBdlDesc *bdl_desc_list = FMempMallocAlign(&memp, bdl_num * sizeof(FDdmaBdlDesc), FDDMA_BDL_ADDR_ALIGMENT); /* DDMA描述符首地址需128字节对齐 */
+    if ((NULL == bdl_desc_list))
+    {
+        printf("FDdmaBdlDesc allocate failed.\r\n");
+        return FDDMA_ERR_IS_USED;
+    }
+    memset(bdl_desc_list, 0, bdl_num * sizeof(FDdmaBdlDesc));
+    bdl_desc_list_g = bdl_desc_list;
+
+    FDdmaBdlDescConfig *bdl_desc_config = FMempCalloc(&memp, 1, bdl_num * sizeof(FDdmaBdlDescConfig));
+    if ((NULL == bdl_desc_config))
+    {
+        printf("FDdmaBdlDescConfig allocate failed.\r\n");
+        return FDDMA_ERR_IS_USED;
+    }
+    /* set BDL descriptors */
+    for (fsize_t loop = 0; loop < bdl_num; loop++)
+    {
+        bdl_desc_config[loop].current_desc_num = loop;
+        bdl_desc_config[loop].src_addr = (uintptr)(src + per_buff_len * loop);
+        bdl_desc_config[loop].trans_length = per_buff_len;
+        bdl_desc_config[loop].ioc = TRUE;
+    }
+    /* set BDL descriptor list with descriptor configs */
+    for (fsize_t loop = 0; loop <  bdl_num; loop++)
+    {
+        FDdmaBDLSetDesc(bdl_desc_list, &bdl_desc_config[loop]);
+    }
+
+    tx_config.slave_id = 0U,
+    tx_config.req_mode = 1;
+    tx_config.ddr_addr = (uintptr)src;
+    tx_config.dev_addr = i2s_config.base_addr + FI2S_TXDMA ;
+    tx_config.trans_len = total_bytes;
+    tx_config.timeout = 0xffff,
+    tx_config.first_desc_addr = (uintptr)bdl_desc_list;
+    tx_config.valid_desc_num = bdl_num;
+
+    ret = FDdmaChanBdlConfigure(&ddmac, 0, &tx_config);
+    if (ret !=  FI2S_SUCCESS)
+    {
+        printf("DDMA BDL configure failer.\r\n");
+        return ret;
+    }
+
+    FMempFree(&memp, bdl_desc_config);
+    return ret;
+}
+
+
+FError FI2sDdmaDeviceRX(u32 chan_id, u32 work_mode, uintptr src, fsize_t total_bytes, fsize_t per_buff_len)
+{
+    FError ret = FI2S_SUCCESS;
+    fsize_t bdl_num = total_bytes / per_buff_len;
+
+    FCacheDCacheFlushRange((uintptr)src, total_bytes);
+
+    for (u32 chan = FDDMA_CHAN_0; chan < FDDMA_NUM_OF_CHAN; chan++) /* 清除中断 */
+    {
+
+        FDdmaClearChanIrq(ddmac_config.base_addr, chan, ddmac_config.caps);
+        u32 status = FDdmaReadReg(ddmac_config.base_addr, FDDMA_STA_OFFSET);
+    }
+
+    FDdmaBdlDesc *bdl_desc_list = FMempMallocAlign(&memp, bdl_num * sizeof(FDdmaBdlDesc), FDDMA_BDL_ADDR_ALIGMENT); /* DDMA描述符首地址需128字节对齐 */
+    if ((NULL == bdl_desc_list))
+    {
+        printf("FDdmaBdlDesc allocate failed.\r\n");
+        return FDDMA_ERR_IS_USED;
+    }
+    memset(bdl_desc_list, 0, bdl_num * sizeof(FDdmaBdlDesc));
+    bdl_desc_list_g = bdl_desc_list;
+
+    FDdmaBdlDescConfig *bdl_desc_config = FMempCalloc(&memp, 1, bdl_num * sizeof(FDdmaBdlDescConfig));
+    if ((NULL == bdl_desc_config))
+    {
+        printf("FDdmaBdlDescConfig allocate failed.\r\n");
+        return FDDMA_ERR_IS_USED;
+    }
+    /* set BDL descriptors */
+    for (fsize_t loop = 0; loop < bdl_num; loop++)
+    {
+        bdl_desc_config[loop].current_desc_num = loop;
+        bdl_desc_config[loop].src_addr = (uintptr)(src + per_buff_len * loop);
+        bdl_desc_config[loop].trans_length = per_buff_len;
+        bdl_desc_config[loop].ioc = TRUE;
+    }
+
+    /* set BDL descriptor list with descriptor configs */
+    for (fsize_t loop = 0; loop <  bdl_num; loop++)
+    {
+        FDdmaBDLSetDesc(bdl_desc_list, &bdl_desc_config[loop]);
+    }
+
+    rx_config.slave_id = 0U,
+    rx_config.req_mode = 0;
+    rx_config.ddr_addr = (uintptr)src;
+    rx_config.dev_addr = i2s_config.base_addr + FI2S_RXDMA ;
+    rx_config.trans_len = total_bytes;
+    rx_config.timeout = 0xffff,
+    rx_config.first_desc_addr = (uintptr)bdl_desc_list;
+    rx_config.valid_desc_num = bdl_num;
+
+    ret = FDdmaChanBdlConfigure(&ddmac, 1, &rx_config);
+
+    if (ret !=  FI2S_SUCCESS)
+    {
+        printf("DDMA BDL configure failer.\r\n");
+        return ret;
+    }
+    FMempFree(&memp, bdl_desc_config);
+    return ret;
+}
+
+FError FI2sDdmaPlayExample(void)
+{
+    FError ret = FES8336_SUCCESS;
+    const u32 ddma_id = FDDMA2_I2S_ID; /* I2S所绑定的DDMA默认是DDMA-2 */
+    const u32 channel = 1; /* 接收通道为DDMA通道1 */
+    u32 total_byte =  buffer_length; /* 接收音频的最大长度，超过此长度将覆盖原有音频，此值为自定义 */
+    u32 per_buffer_len = buffer_length; /* 每一个BDL描述符所负责的数据长度，请保持total_byte是per_buffer_len的倍数 */
+    u32 work_mode = AUDIO_PCM_STREAM_CAPTURE; /* capture mode */
+    u32 word_length = AUDIO_PCM_STREAM_WORD_LENGTH_16; /* 16-bits word length */
+
+    ret = FI2sRxEs8336Init(word_length);
+    if (FES8336_SUCCESS != ret)
+    {
+        printf("Init the es8336 failed.\r\n");
+        return ret;
+    }
+
+    ret = FI2sRxDdmaInit(ddma_id);
+    if (FES8336_SUCCESS != ret)
+    {
+        printf("Init DDMA-2 failed.\r\n");
+        return ret;
+    }
+
+    ret = FI2sRxInit(word_length);
+    if (FI2S_SUCCESS != ret)
+    {
+        printf("Init the I2S failed.\r\n");
+        return ret;
+    }
+    ret = FI2sDdmaDeviceRX(1, 0, (uintptr)Data_Buff[0], total_byte, per_buffer_len);
+    ret = FI2sDdmaDeviceTx(0, 1, (uintptr)Data_Buff[1], total_byte, per_buffer_len);
+    if (FI2S_SUCCESS != ret)
+    {
+        printf("I2S trans failed.\r\n");
+        return ret;
+    }
+    FDdmaSetupInterrupt(&ddmac);
+    FDdmaRegisterChanEvtHandler(&ddmac, 1, FDDMA_CHAN_EVT_REQ_DONE, FDdmaRxDMADone, NULL);
+    FDdmaChanActive(&ddmac, 1);
+    FDdmaChanActive(&ddmac, 0);
+    FDdmaStart(&ddmac);
+    return ret;
+}
+
+FError FI2sDdmaPlayStopWork(void)
+{
+    FError ret = FES8336_SUCCESS;
+
+    FDdmaStop(&ddmac);
+    FDdmaDeInitialize(&ddmac);
+
+    FI2sStopWork(&i2s_ctrl);
+    FEs8336Reset();
+
+    printf("DDMA and I2S RX stop.\r\n");
+    return ret;
+}

@@ -447,6 +447,12 @@ static inline void FSpimSetRxDMALevel(uintptr base_addr, u32 level)
 }
 
 
+
+static inline void FSpimDisenableDdmaChannel(uintptr base_addr)
+{
+    FSPIM_WRITE_REG32(base_addr, FSPIM_DMA_CR_OFFSET, 0x0);
+}
+
 /**
  * @name: FSpimGetEnable
  * @msg: 获取FSPIM控制器的使能状态

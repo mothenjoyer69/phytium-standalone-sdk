@@ -13,7 +13,7 @@
  *
  * FilePath: main.c
  * Date: 2023-01-25 14:53:41
- * LastEditTime: 2023-02-04 17:36:17
+ * LastEditTime: 2023-03-04 17:36:17
  * Description:  This file is for ddma example main functions.
  *
  * Modify History:
@@ -32,6 +32,8 @@
 #else
 #include <stdio.h>
 #include "ddma_spim_lookback_example.h"
+#include "ddma_sfud_probe_example.h"
+#include "ddma_sfud_wr_example.h"
 #endif
 
 int main()
@@ -42,7 +44,9 @@ int main()
     LSUserShellLoop();    
 #else
     /* if shell command is not enabled, run example one by one */
-    FDdmaSpimExample();
+    FDdmaSpimLookbackExample();
+    FDdmaSfudProbeExample();
+    FDdmaSfudWRExample();
 #endif
     return 0;
 }

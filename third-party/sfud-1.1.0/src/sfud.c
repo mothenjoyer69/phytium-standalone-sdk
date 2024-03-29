@@ -116,8 +116,9 @@ sfud_err sfud_init(void) {
     SFUD_DEBUG("Start initialize Serial Flash Universal Driver(SFUD) V%s.", SFUD_SW_VERSION);
     SFUD_DEBUG("You can get the latest version on https://github.com/armink/SFUD .");
     /* initialize all flash device in flash device table */
+
     for (i = 0; i < sizeof(flash_table) / sizeof(sfud_flash); i++) {
-        /* initialize flash device index of flash device information table */
+        /* initialize flash device index of flash device information table  */
         flash_table[i].index = i;
         cur_flash_result = sfud_device_init(&flash_table[i]);
 
@@ -125,7 +126,7 @@ sfud_err sfud_init(void) {
             all_flash_result = cur_flash_result;
         }
     }
-
+    
     return all_flash_result;
 }
 
@@ -367,7 +368,6 @@ static sfud_err hardware_init(sfud_flash *flash) {
     } else {
         flash->addr_in_4_byte = false;
     }
-
     return result;
 }
 
@@ -857,6 +857,7 @@ static sfud_err read_jedec_id(sfud_flash *flash) {
     SFUD_ASSERT(flash);
 
     cmd_data[0] = SFUD_CMD_JEDEC_ID;
+
     result = spi->wr(spi, cmd_data, sizeof(cmd_data), recv_data, sizeof(recv_data));
     if (result == SFUD_SUCCESS) {
         flash->chip.mf_id = recv_data[0];

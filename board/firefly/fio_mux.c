@@ -212,6 +212,7 @@ void FIOPadSetQspiMux(u32 qspi_id, u32 cs_id)
     {
         FIOPadSetFunc(&iopad_ctrl, FIOPAD_AR55_REG0_OFFSET, FIOPAD_FUNC0);
     }
+
 }
 
 /**

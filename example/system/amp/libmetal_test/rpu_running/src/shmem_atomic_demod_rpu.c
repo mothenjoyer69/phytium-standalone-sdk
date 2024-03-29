@@ -30,11 +30,12 @@
 #include <sys/time.h>
 #include <stdio.h>
 #include "common.h"
-#include "sys_init.h"
 #include "finterrupt.h"
 #include "sdkconfig.h"
 #include "fsleep.h"
 #include "rpu_running.h"
+#include "../common/sys_init.h"
+
 #include "fdebug.h"
 #define LIBMETAL_ATSH_RPU_DEBUG_TAG "LIBMETAL_ATSH_RPU"
 #define LIBMETAL_ATSH_RPU_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(LIBMETAL_ATSH_RPU_DEBUG_TAG, format, ##__VA_ARGS__)

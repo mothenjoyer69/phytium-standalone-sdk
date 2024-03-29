@@ -240,7 +240,7 @@ void FEs8336Reset(void);
 void FEs8336RegsProbe(void);
 
 /*shut down the es8336*/
-FError FEs8336ShutDown(FEs8336WorkFormat work_mode);
+FError FEs8336ShutDown(void);
 
 /*mute down the es8336*/
 FError FEs8336MuteDown(u32 mute);
@@ -249,13 +249,13 @@ FError FEs8336MuteDown(u32 mute);
 FError FEs8336SetBiasLevel(FEs8336BiasLevel level);
 
 /*set the es8336 word lenth*/
-FError FEs8336SetFormat(FEs8336PcmWordLength length, FEs8336WorkFormat format);
+FError FEs8336SetFormat(FEs8336PcmWordLength length);
 
 void FEs8336InitRegs(void);
 
-FError FEs8336SetVolumel(FEs8336WorkFormat work_mode, u32 value);
+FError FEs8336SetVolumel(u32 value);
 /*start up the es8336*/
-FError FEs8336Startup(FEs8336WorkFormat format);
+void FEs8336Startup(void);
 
 #endif
 

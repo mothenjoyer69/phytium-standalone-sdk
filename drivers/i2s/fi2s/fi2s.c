@@ -13,7 +13,7 @@
  *
  * FilePath: fi2s.c
  * Created Date: 2023-05-09 17:23:55
- * Last Modified: 2023-09-14 15:09:01
+ * Last Modified: 2024-03-22 14:03:06
  * Description:  This file is for
  *
  * Modify History:
@@ -116,14 +116,8 @@ void FI2sSetHwconfig(FI2s *instance)
             instance->data_config.resolution = 0x02;
             break;
     }
-    if (instance->data_config.work_mode == FI2S_CAPTURE)
-    {
-        FI2S_WRITE_REG32(instance->config.base_addr, FI2S_RCR0(0), instance->data_config.resolution);/*设置字长*/
-    }
-    else
-    {
-        FI2S_WRITE_REG32(instance->config.base_addr, FI2S_TCR0(0), instance->data_config.resolution);/*设置字长*/
-    }
+    FI2S_WRITE_REG32(instance->config.base_addr, FI2S_RCR0(0), instance->data_config.resolution);/*设置字长*/
+    FI2S_WRITE_REG32(instance->config.base_addr, FI2S_TCR0(0), instance->data_config.resolution);/*设置字长*/
 }
 
 /**
@@ -139,14 +133,8 @@ void FI2sTxRxEnable(FI2s *instance, boolean enable)
     u32 reg;
     if (enable)
     {
-        if (instance->data_config.work_mode == FI2S_CAPTURE)
-        {
-            FI2sRxHwEnable(instance);
-        }
-        else
-        {
-            FI2sTxHwEnable(instance);
-        }
+        FI2sRxHwEnable(instance);
+        FI2sTxHwEnable(instance);
     }
     else
     {
@@ -347,19 +335,13 @@ void FI2sStopWork(FI2s *instance_p)
 {
     FASSERT(instance_p != NULL);
     u32 reg;
+    reg = FI2S_READ_REG32(instance_p->config.base_addr, FI2S_ITER);
+    reg &= ~ FI2S_ITER_CTRL;
+    FI2S_WRITE_REG32(instance_p->config.base_addr, FI2S_ITER, reg);
 
-    if (instance_p->data_config.work_mode == FI2S_PALYBACK)
-    {
-        reg = FI2S_READ_REG32(instance_p->config.base_addr, FI2S_ITER);
-        reg &= ~ FI2S_ITER_CTRL;
-        FI2S_WRITE_REG32(instance_p->config.base_addr, FI2S_ITER, reg);
-    }
-    else
-    {
-        reg = FI2S_READ_REG32(instance_p->config.base_addr, FI2S_IRER);
-        reg &= ~ FI2S_IRER_CTRL;
-        FI2S_WRITE_REG32(instance_p->config.base_addr, FI2S_IRER, reg);
-    }
+    reg = FI2S_READ_REG32(instance_p->config.base_addr, FI2S_IRER);
+    reg &= ~ FI2S_IRER_CTRL;
+    FI2S_WRITE_REG32(instance_p->config.base_addr, FI2S_IRER, reg);
 
     reg = FI2S_READ_REG32(instance_p->config.base_addr, FI2S_CER);
     reg &= ~FI2S_CER_CTRL;
@@ -368,7 +350,6 @@ void FI2sStopWork(FI2s *instance_p)
     reg = FI2S_READ_REG32(instance_p->config.base_addr, FI2S_IER);
     reg &= ~FI2S_IER_CTRL;
     FI2S_WRITE_REG32(instance_p->config.base_addr, FI2S_IER, reg);
-
     return ;
 }
 

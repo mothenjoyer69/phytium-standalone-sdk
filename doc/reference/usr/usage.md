@@ -372,7 +372,7 @@
 如果您希望自己建立一个应用工程，可以参考下面的流程
 ### 1.3.1 选择工程模板
 
-- 复制`~/standalone-sdk/example/template`目录，作为 baremetal 应用工程
+- 复制`~/standalone-sdk/example/system/template`目录，作为 baremetal 应用工程
 
     > `*` 表示可选文件/目录
 

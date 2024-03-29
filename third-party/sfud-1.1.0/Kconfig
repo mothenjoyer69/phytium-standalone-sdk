@@ -20,6 +20,9 @@ menu "Sfud configuration"
 
         config SFUD_TRANS_MODE_INTRRUPT
             bool "Interrupt"
+			
+		config SFUD_TRANS_MODE_DDMA
+            bool "Ddma"
 
     endchoice #SFUD_TRANS_MODE
     endif

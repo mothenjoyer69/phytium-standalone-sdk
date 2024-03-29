@@ -165,6 +165,7 @@
 #define CONFIG_SFUD_CTRL_FSPIM
 #define CONFIG_SFUD_TRANS_MODE_POLL_FIFO
 /* CONFIG_SFUD_TRANS_MODE_INTRRUPT is not set */
+/* CONFIG_SFUD_TRANS_MODE_DDMA is not set */
 #define CONFIG_SFUD_CTRL_FQSPI
 /* CONFIG_SFUD_QSPI_READ_MODE_READ is not set */
 /* CONFIG_SFUD_QSPI_READ_MODE_DUAL_READ is not set */
@@ -184,6 +185,7 @@
 /* CONFIG_USE_FREEMODBUS is not set */
 /* CONFIG_USE_FSL_SDMMC is not set */
 /* CONFIG_USE_MICROPYTHON is not set */
+/* CONFIG_USE_TINYMAIX is not set */
 /* end of Third-party configuration */
 
 /* Build setup */

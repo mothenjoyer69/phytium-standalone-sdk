@@ -13,7 +13,7 @@
  *
  * FilePath: fddma_bdl.c
  * Created Date: 2023-08-08 15:46:34
- * Last Modified: 2023-12-21 11:12:11
+ * Last Modified: 2024-03-22 14:12:24
  * Description:  This file is for DDMA BDL transfer interface implementation which is only used in I2S examples.
  *
  * Modify History:
@@ -86,18 +86,6 @@ FError FDdmaChanBdlConfigure(FDdma *const instance_p, FDdmaChanIndex channel_id,
     FDdmaBdlDesc *first_desc_addr_p = (FDdmaBdlDesc *)channel_config_p->first_desc_addr;
     u32 reg_val;
 
-    if (FDdmaIsChanRunning(base_addr, channel_id))
-	{
-		FDDMA_WARN("Channel-%d is still running.", channel_id);
-		return FDDMA_ERR_IS_USED;
-	}
-
-    if (instance_p->bind_status & BIT(channel_id))
-	{
-		FDDMA_WARN("Channel-%d has already been used.", channel_id);
-		return FDDMA_ERR_IS_USED;
-	}
-
     if (channel_config_p->ddr_addr % FDDMA_DDR_ADDR_ALIGMENT)
     {
         FDDMA_ERROR("DDR addr 0x%x must be aligned with %d bytes.", channel_config_p->ddr_addr, FDDMA_DDR_ADDR_ALIGMENT);
@@ -122,13 +110,8 @@ FError FDdmaChanBdlConfigure(FDdma *const instance_p, FDdmaChanIndex channel_id,
     }
     FDDMA_INFO("BDL descriptor list has been completely set.");
 
-    /* disable DDMA controller */
-    FDdmaStop(instance_p);
 
-    /* step1: pause and reset channel */
-    FDdmaChanDeconfigure(instance_p, channel_id);
-
-    /* step2: write first address of BDL descrip list to corresponding REG */
+    /* step1: write first address of BDL descrip list to corresponding REG */
 #ifdef __aarch64__
     FDdmaWriteReg(base_addr, FDDMA_CHAN_DDR_UP_ADDR_OFFSET(channel_id), UPPER_32_BITS((uintptr)first_desc_addr_p));
     FDdmaWriteReg(base_addr, FDDMA_CHAN_DDR_LOW_ADDR_OFFSET(channel_id), LOWER_32_BITS((uintptr)first_desc_addr_p));
@@ -137,7 +120,7 @@ FError FDdmaChanBdlConfigure(FDdma *const instance_p, FDdmaChanIndex channel_id,
     FDdmaWriteReg(base_addr, FDDMA_CHAN_DDR_LOW_ADDR_OFFSET(channel_id), (u32)((uintptr)first_desc_addr_p));
 #endif
 
-    /* step3: basic transfer REG set */
+    /* step2: basic transfer REG set */
     FDdmaWriteReg(base_addr, FDDMA_CHAN_DEV_ADDR_OFFSET(channel_id), channel_config_p->dev_addr);
     FDdmaWriteReg(base_addr, FDDMA_CHAN_BUFFER_SIZE(channel_id), channel_config_p->trans_len);
     FDdmaWriteReg(base_addr, FDDMA_CHAN_BDL_VALID_NUM(channel_id), channel_config_p->valid_desc_num - 1); /* 寄存器要求填入的数值为有效BDL描述个数减一 */

@@ -778,7 +778,6 @@ FError FCanSend(FCanCtrl *instance_p, FCanFrame *frame_p)
     if (!(frame_p->canid & CAN_RTR_FLAG))
     {
         j = 0;
-        FCAN_DEBUG("frame_p->canid=%#x, frame_p->candlc = %d\n", frame_p->canid, frame_p->candlc);
         for (i = frame_p->candlc; i > 0; i -= 4)
         {
             FCAN_WRITE_REG32(base_address, FCAN_TX_FIFO_OFFSET, *(u32 *)(frame_p->data + j));
@@ -795,8 +794,6 @@ FError FCanSend(FCanCtrl *instance_p, FCanFrame *frame_p)
     /* triggers tranmission */
     if (FCAN_READ_REG32(base_address, FCAN_CTRL_OFFSET) & FCAN_CTRL_TXREQ_MASK)
     {
-        FCAN_CLEARBIT(base_address, FCAN_CTRL_OFFSET, FCAN_CTRL_XFER_MASK);
-        FCAN_SETBIT(base_address, FCAN_CTRL_OFFSET, FCAN_CTRL_TXREQ_MASK | FCAN_CTRL_XFER_MASK);
         return FCAN_SUCCESS;
     }
     else

@@ -200,3 +200,18 @@ lib_mpy.json:
 	$(call invoke_make_in_directory,third-party/micropython,makefile,json,SDK_PYTHON_TOOLS_DIR="$(SDK_PYTHON_TOOLS_DIR)")
 BAREMETAL_IDE_JSON += $(BUILD_OUT_PATH)/lib_mpy.json
 endif
+
+ifdef CONFIG_USE_TINYMAIX
+$(BUILD_OUT_PATH)/lib_tinymaix.a: lib_tinymaix.a
+lib_tinymaix.a:
+	$(call invoke_make_in_directory,third-party/TinyMaix,makefile,all,)
+lib_tinymaix_debug:
+	$(call invoke_make_in_directory,third-party/TinyMaix,makefile,debug,)
+lib_tinymaix_info:
+	$(call invoke_make_in_directory,third-party/TinyMaix,makefile,compiler_info,)
+BAREMETAL_LIBS+= $(BUILD_OUT_PATH)/lib_tinymaix.a
+$(BUILD_OUT_PATH)/lib_tinymaix.json:TinyMaix.json
+lib_tinymaix.json:
+	$(call invoke_make_in_directory,third-party/TinyMaix,makefile,json,SDK_PYTHON_TOOLS_DIR="$(SDK_PYTHON_TOOLS_DIR)")
+BAREMETAL_IDE_JSON += $(BUILD_OUT_PATH)/lib_tinymaix.json
+endif
