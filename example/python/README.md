@@ -169,6 +169,7 @@ bootelf -p 0x90100000
 
 ![repl](figs/micropython_repl.png)
 
+
 ## 3. 如何解决问题
 
 > `<font size="1">`主要记录使用例程中可能会遇到的问题，给出相应的解决方案 `</font><br />`

@@ -66,8 +66,12 @@
 #define FPSCI_SYSTEM_OFF_BIT                 (1 << 9)
 #define FPSCI_SYSTEM_RESET_BIT               (1 << 10)
 
+#define FPSCI_SUPPORT   (FPSCI_PSCI_VERSION_BIT | FPSCI_PSCI_FEATURES_BIT | FPSCI_CPU_OFF_BIT |FPSCI_SYSTEM_OFF_BIT | FPSCI_SYSTEM_RESET_BIT)
+#define FPSCI_AARCH32_INIT_STATE (FPSCI_SUPPORT | FPSCI_CPU_SUSPEND_AARCH32_BIT | FPSCI_CPU_ON_AARCH32_BIT | FPSCI_AFFINITY_INFO_AARCH32_BIT)
+#define FPSCI_AARCH64_INIT_STATE (FPSCI_SUPPORT | FPSCI_CPU_SUSPEND_AARCH64_BIT | FPSCI_CPU_ON_AARCH64_BIT | FPSCI_AFFINITY_INFO_AARCH64_BIT)
 
-static int fpsci_ringt_bit_flg = 0;
+
+static int fpsci_support_bit_flg = 0;
 
 /* 定义函数指针 */
 typedef void (*FPsciInvokeFun)(unsigned long arg0, unsigned long arg1,
@@ -118,7 +122,7 @@ int FPsciFeatures(u32 psci_fid) {
  */
 int FPsciCpuSuspend(u32 power_state, unsigned long entry_point_address, unsigned long context_id) {
     struct FSmcccRes res;
-    FASSERT((fpsci_ringt_bit_flg & FPSCI_CPU_SUSPEND_AARCH32_BIT) != 0);
+    FASSERT((fpsci_support_bit_flg & FPSCI_CPU_SUSPEND_AARCH32_BIT) != 0);
     FASSERT((*f_psci_invoke));
     (*f_psci_invoke)(FPSCI_CPU_SUSPEND_AARCH32, power_state, entry_point_address, context_id, 0, 0, 0, 0, &res);
     return res.a0;
@@ -144,7 +148,7 @@ int FPsciCpuOn(unsigned long target_cpu, unsigned long entry_point_address, unsi
         cpu_on_id = FPSCI_CPU_ON_AARCH32;
     #endif
 
-    FASSERT((fpsci_ringt_bit_flg & (FPSCI_CPU_ON_AARCH32_BIT|FPSCI_CPU_ON_AARCH64_BIT)) != 0);
+    FASSERT((fpsci_support_bit_flg & (FPSCI_CPU_ON_AARCH32_BIT|FPSCI_CPU_ON_AARCH64_BIT)) != 0);
     FASSERT((*f_psci_invoke));
     (*f_psci_invoke)(cpu_on_id, target_cpu, entry_point_address, context_id, 0, 0, 0, 0, &res);
     return res.a0;
@@ -158,7 +162,7 @@ int FPsciCpuOn(unsigned long target_cpu, unsigned long entry_point_address, unsi
  */
 int FPsciCpuOff(void) {
     struct FSmcccRes res;
-    FASSERT((fpsci_ringt_bit_flg & FPSCI_CPU_OFF_BIT) != 0);
+    FASSERT((fpsci_support_bit_flg & FPSCI_CPU_OFF_BIT) != 0);
     FASSERT((*f_psci_invoke));
     (*f_psci_invoke)(FPSCI_CPU_OFF, 0, 0, 0, 0, 0, 0, 0, &res);
     return res.a0;
@@ -176,7 +180,7 @@ int FPsciCpuOff(void) {
  */
 int FPsciAffinityInfo(unsigned long target_affinity, u32 lowest_affinity_level) {
     struct FSmcccRes res;
-    FASSERT((fpsci_ringt_bit_flg & (FPSCI_AFFINITY_INFO_AARCH32_BIT|FPSCI_AFFINITY_INFO_AARCH64_BIT)) != 0);
+    FASSERT((fpsci_support_bit_flg & (FPSCI_AFFINITY_INFO_AARCH32_BIT|FPSCI_AFFINITY_INFO_AARCH64_BIT)) != 0);
     FASSERT((*f_psci_invoke));
     unsigned long cpu_on_id  ;
 
@@ -198,7 +202,7 @@ int FPsciAffinityInfo(unsigned long target_affinity, u32 lowest_affinity_level) 
  */
 void FPsciSystemReset(u32 reset_type) {
     struct FSmcccRes res;
-    FASSERT((fpsci_ringt_bit_flg & FPSCI_SYSTEM_RESET_BIT) != 0);
+    FASSERT((fpsci_support_bit_flg & FPSCI_SYSTEM_RESET_BIT) != 0);
     FASSERT((*f_psci_invoke));
     (*f_psci_invoke)(FPSCI_SYSTEM_RESET, reset_type, 0, 0, 0, 0, 0, 0, &res);
 }
@@ -206,16 +210,16 @@ void FPsciSystemReset(u32 reset_type) {
 
 /**
  * @name: FPsciCheckFeatures
- * @msg: This function checks for the availability of various PSCI features and sets the corresponding bits in the 'fpsci_ringt_bit_flg' global flag accordingly. 
+ * @msg: This function checks for the availability of various PSCI features and sets the corresponding bits in the 'fpsci_support_bit_flg' global flag accordingly. 
  * @return: This function does not return a value.
  */
 static void FPsciCheckFeatures(void)
 {
     FPSCI_INFO("Checking PSCI features...\r\n");
-    fpsci_ringt_bit_flg = 0 ;
+    fpsci_support_bit_flg = 0 ;
     if (FPsciFeatures(FPSCI_CPU_SUSPEND_AARCH32)) 
     {
-        fpsci_ringt_bit_flg |= FPSCI_CPU_SUSPEND_AARCH32_BIT;
+        fpsci_support_bit_flg |= FPSCI_CPU_SUSPEND_AARCH32_BIT;
         FPSCI_INFO("CPU_SUSPEND_AARCH32 supported.\r\n");
     } 
     else 
@@ -225,7 +229,7 @@ static void FPsciCheckFeatures(void)
 
     if (FPsciFeatures(FPSCI_CPU_OFF)) 
     {
-        fpsci_ringt_bit_flg |= FPSCI_CPU_OFF_BIT;
+        fpsci_support_bit_flg |= FPSCI_CPU_OFF_BIT;
         FPSCI_INFO("CPU_OFF supported.\r\n");
     } 
     else 
@@ -236,7 +240,7 @@ static void FPsciCheckFeatures(void)
 #if defined(FAARCH64_USE)
     if (FPsciFeatures(FPSCI_CPU_ON_AARCH64)) 
     {
-        fpsci_ringt_bit_flg |= FPSCI_CPU_ON_AARCH64_BIT;
+        fpsci_support_bit_flg |= FPSCI_CPU_ON_AARCH64_BIT;
         FPSCI_INFO("CPU_ON_AARCH64 supported.\r\n");
     } 
     else 
@@ -246,7 +250,7 @@ static void FPsciCheckFeatures(void)
 #else
     if (FPsciFeatures(FPSCI_CPU_ON_AARCH32)) 
     {
-        fpsci_ringt_bit_flg |= FPSCI_CPU_ON_AARCH32_BIT;
+        fpsci_support_bit_flg |= FPSCI_CPU_ON_AARCH32_BIT;
         FPSCI_INFO("CPU_ON_AARCH32 supported.\r\n");
     } 
     else 
@@ -259,7 +263,7 @@ static void FPsciCheckFeatures(void)
 #if defined(FAARCH64_USE)
     if (FPsciFeatures(FPSCI_FAFFINITY_INFO_AARCH64)) 
     {
-        fpsci_ringt_bit_flg |= FPSCI_AFFINITY_INFO_AARCH64_BIT;
+        fpsci_support_bit_flg |= FPSCI_AFFINITY_INFO_AARCH64_BIT;
         FPSCI_INFO("AFFINITY_INFO_AARCH64 supported.\r\n");
     } 
     else 
@@ -270,7 +274,7 @@ static void FPsciCheckFeatures(void)
 #else
     if (FPsciFeatures(FPSCI_FAFFINITY_INFO_AARCH32)) 
     {
-        fpsci_ringt_bit_flg |= FPSCI_AFFINITY_INFO_AARCH32_BIT;
+        fpsci_support_bit_flg |= FPSCI_AFFINITY_INFO_AARCH32_BIT;
         FPSCI_INFO("FPSCI_AFFINITY_INFO_AARCH32 supported.\r\n");
     } 
     else 
@@ -281,7 +285,7 @@ static void FPsciCheckFeatures(void)
 
     if (FPsciFeatures(FPSCI_SYSTEM_OFF)) 
     {
-        fpsci_ringt_bit_flg |= FPSCI_SYSTEM_OFF_BIT;
+        fpsci_support_bit_flg |= FPSCI_SYSTEM_OFF_BIT;
         FPSCI_INFO("SYSTEM_OFF supported.\r\n");
     } 
     else 
@@ -291,7 +295,7 @@ static void FPsciCheckFeatures(void)
 
     if (FPsciFeatures(FPSCI_SYSTEM_RESET)) 
     {
-        fpsci_ringt_bit_flg |= FPSCI_SYSTEM_RESET_BIT;
+        fpsci_support_bit_flg |= FPSCI_SYSTEM_RESET_BIT;
         FPSCI_INFO("SYSTEM_RESET supported.\r\n");
     } 
     else 
@@ -334,9 +338,11 @@ static void FSmccInit(int method) {
 int FPsciInit(void) {
     int psci_version = 0;
     FSmccInit(0);
-    psci_version = FPsciVersion() ;
-    FPSCI_INFO("major is 0x%x,minor is 0x%x \r\n", FPSCI_MAJOR_VERSION(psci_version),FPSCI_MINOR_VERSION(psci_version)) ;
-    FPsciCheckFeatures();
+#if defined(FAARCH64_USE)
+    fpsci_support_bit_flg |= FPSCI_AARCH64_INIT_STATE;
+#else
+    fpsci_support_bit_flg |= FPSCI_AARCH32_INIT_STATE;
+#endif
     return 0;
 }
 

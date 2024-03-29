@@ -151,6 +151,7 @@
 /* CONFIG_USE_FREEMODBUS is not set */
 /* CONFIG_USE_FSL_SDMMC is not set */
 /* CONFIG_USE_MICROPYTHON is not set */
+/* CONFIG_USE_TINYMAIX is not set */
 /* end of Third-party configuration */
 
 /* Build setup */

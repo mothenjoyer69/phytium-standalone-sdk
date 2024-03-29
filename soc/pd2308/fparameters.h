@@ -414,6 +414,7 @@ typedef enum
 #define FLSD_CONFIG_BASE     0x28020000U
 #define FLSD_PWM_HADDR       0x10
 
+#define FPWM_CYCLE_PROCESSING(reg_val) ((reg_val) - 0x1)
 
 /* TIMER and TACHO */
 #define FTIMER_NUM 4U

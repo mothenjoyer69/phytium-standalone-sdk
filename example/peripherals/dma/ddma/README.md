@@ -1,24 +1,38 @@
-# DDMA 测试
+# DDMA 例程
 
 ## 1\. 例程介绍
 
 > 介绍例程的用途，使用场景，相关基本概念，描述用户可以使用例程完成哪些工作
 
-本例程示范了使用DDMA进行spi外设数据传输。
+本例程示范了使用spi外设以DDMA方式进行数据环回读写和flash读写。
 
 - 此例程在E2000D\\Q DEMO板和Phytiumpi上均通过测试。
+
+- 支持软件配置数据传输量。
+
+包括以下子例程：
+
+SPI DDMA模式环回例程（ddma_spim_lookback_example.c）
 
 - 该例程支持测试模式（无需接线，数据内部换回）和接线模式（数据外部环回）。通过修改宏定义SPIM_TEST_MODE_ENABLE进行模式切换（TRUE：测试模式；FALSE：接线模式）
 
 - 支持软件配置数据传输量。
 
-SPI DMA模式环回测试（ddma_spim_lookback_example.c）
-
-- spi外设传输数据时使用DMA模式。
-
 - DDMA发送通道将数据从内存传输到外设；DDMA接收通道将数据从外设传输到内存。
 
 - 对比发送数据和接收数据是否相同，以此确认DDMA模式的环回测试是否成功。
+
+DDMA flash芯片探测例程（ddma_sfud_probe_example.c）
+
+- 通过DDMA方式检测spi外设连接的flash芯片，并打印flash芯片信息。
+
+DDMA SFUD读写测试例程（ddma_sfud_wr_example.c）
+
+- 获取spi连接的flash芯片信息。
+
+- 擦除flash指定区域。
+
+- 向flash指定区域写入数据，然后读取该块区域，判断读写数据是否一致，从而判断ddma方式下的flash读写是否成功。
 
 ## 2\. 如何使用例程
 
@@ -30,11 +44,15 @@ SPI DMA模式环回测试（ddma_spim_lookback_example.c）
 
 - 串口线和串口上位机
 
-- 杜邦线（接线模式下需要）
+- 杜邦线
+
+- 已适配的flash芯片(该测试使用的芯片型号：W25Q64CV)
 
 ### 2\.1 硬件配置方法
 
 > 哪些硬件平台是支持的，需要哪些外设，例程与开发板哪些IO口相关等（建议附录开发板照片，展示哪些IO口被引出）
+
+ddma spi环回测试接线方法：
 
 - E2000D\\Q接线方法：测试使用SPI2。若使用接线模式测试，测试前需按照下图，通过杜邦线连接SPI的TX口（9号引脚）和RX口（5号引脚）。
 
@@ -44,6 +62,14 @@ SPI DMA模式环回测试（ddma_spim_lookback_example.c）
 <div align="center">
 <img src="./figs/phytiumpi.png" width="20%">
 </div>
+
+ddma sfud探测和读写测试接线方法：
+
+- 此接线方法针对E2000D/Q Demo板
+
+- flash芯片VCC引脚接P1V8或P3V3。flash D1引脚接spi tx引脚；DO引脚接spi rx引脚。
+
+![alt text](./figs/e2000demo_flash.jpg)
 
 ### 2\.2 SDK配置方法
 
@@ -60,6 +86,10 @@ SPI DMA模式环回测试（ddma_spim_lookback_example.c）
 - Use sata
 
 - Use IOMux
+
+- Use Sfud -------> Sfud configuration ---------> Ddma
+
+- Use Qspi
 
 本例子已经提供好具体的编译指令，以下进行介绍：
 
@@ -92,7 +122,7 @@ SPI DMA模式环回测试（ddma_spim_lookback_example.c）
 > 配置成E2000D，对于其它平台，使用对应的默认配置，如E2000d 32位:
 
 ```csharp
-$ make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch32_demo_ddma_spim
+$ make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch32_demo_ddma
 ```
 
 - 在host侧完成配置
@@ -124,9 +154,26 @@ bootelf -p 0x90100000
 #### 2\.4.1 ddma spim环回测试
 
 ```csharp
-$ ddma spim_lookback
+$ ddma spim_lookback_example
 ```
-![alt text](./figs/result.png)
+![alt text](./figs/result_lookback.png)
+
+
+#### 2\.4.1 ddma sfud探测测试
+
+```csharp
+$ ddma sfud_probe_example
+```
+![alt text](./figs/result_probe.png)
+
+
+#### 2\.4.1 ddma sfud 读写测试
+
+```csharp
+$ ddma sfud_wr_example
+```
+![alt text](./figs/result_wr.png)
+
 
 ## 3\. 如何解决问题
 

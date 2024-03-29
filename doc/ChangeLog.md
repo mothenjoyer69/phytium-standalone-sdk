@@ -1,3 +1,87 @@
+# Phytium Standalone SDK 2024-03-29 ChangeLog
+
+Change Log since 2024-3-28
+
+## arch
+
+- modify FPsciInit function
+
+## tool
+
+- modify aarch32_ram.ld
+
+# Phytium Standalone SDK 2024-03-29 ChangeLog
+
+Change Log since 2024-3-29
+
+## example
+
+- add ai TinyMaix example
+
+## third party
+
+- add TinyMaix
+
+# Phytium Standalone SDK 2024-03-28 ChangeLog
+
+Change Log since 2024-3-27
+
+## example
+
+- modify libmetal example, adopt a new way of construction
+
+# Phytium Standalone SDK 2024-03-27 ChangeLog
+
+Change Log since 2024-3-27
+
+## example
+
+- solve the problem of pwm cycle and duty deviation
+
+# Phytium Standalone SDK 2024-03-27 ChangeLog
+
+Change Log since 2024-3-27
+
+## driver
+
+- delete can triggers tranmission code
+
+# Phytium Standalone SDK 2024-03-26 ChangeLog
+
+Change Log since 2024-03-26
+
+## example
+
+- add ddma sfud_probe_example
+- add ddma sfud_wr_example
+- normalize ddma spim_lookback_example
+- add content in readme
+
+## third party
+
+- add ddma_sufd transfer api
+
+## board
+
+- modify some error info to warn info in firefly
+- add sfud_board cfg files in board
+
+## drivers
+
+- optimize spi poll transfert api
+
+# Phytium Standalone SDK 2024-03-26 ChangeLog
+
+Change Log since 2024-3-25
+
+## example
+
+- add i2s_play_from_recod example 
+
+## driver
+
+- modify the i2s and es8336 driver
+
 # Phytium Standalone SDK 2024-03-25 v1.3.0 ChangeLog
 
 Change Log since 2024-3-19

@@ -22,7 +22,6 @@
  * 1.0  liushengming    2023/03/06  init
  */
 
-#include "sys_init.h"
 #include "strto.h"
 #include "ftypes.h"
 #include "fpsci.h"
@@ -40,25 +39,13 @@
 #define LIBMETAL_MAIN_DEBUG_E(format, ...) FT_DEBUG_PRINT_E(LIBMETAL_MAIN_DEBUG_TAG, format, ##__VA_ARGS__)
 
 static int flag = 0;
-static u32 core_data = 0x0;
 static u32 core_mask = 0x0;
 
 static void FLibmetalCmdUsage(void)
 {
     printf("Usage:\r\n");
-    printf("    libmetalapu [core_mask]\r\n");
+    printf("    libmetalapu \r\n");
     printf("        -- Running libmetal test.\r\n");
-    printf("        -- [core_mask],optional parameters,default by Kconfig.\r\n");
-    printf("                       Please read the CPU manual carefully before configuration.\r\n");
-    printf("        -- [core0] = 0x0001.\r\n");
-    printf("        -- [core1] = 0x0002.\r\n");
-    printf("        -- [core2] = 0x0004.\r\n");
-    printf("        -- [core3] = 0x0008.\r\n");
-    printf("        -- [core4] = 0x0010.\r\n");
-    printf("        -- [core5] = 0x0020.\r\n");
-    printf("        -- [core6] = 0x0040.\r\n");
-    printf("        -- [core7] = 0x0080.\r\n");
-    printf("        A single running supports starting one core,and one of them is the main core.\r\n");
 }
 
 int FLibmetalExample(void)
@@ -174,11 +161,6 @@ static int FLibmetalApu(int argc, char *argv[])
     int ret ;
 
     if (argc > 1)
-    {
-        core_data = (u32)simple_strtoul(argv[1], NULL, 16);
-    }
-
-    if (argc > 2)
     {
         FLibmetalCmdUsage();
         return -1;

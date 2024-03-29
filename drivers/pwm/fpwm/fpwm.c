@@ -229,6 +229,7 @@ static void FPwmPeriodSet(FPwmCtrl *pctrl, u32 channel, u16 pwm_period)
     reg_val = FPWM_READ_REG32(base_addr, FPWM_PERIOD_OFFSET);
     reg_val &= (~FPWM_PERIOD_CCR_MASK);
     reg_val |= (pwm_period & FPWM_PERIOD_CCR_MASK);
+    reg_val = FPWM_CYCLE_PROCESSING(reg_val);
 
     FPWM_WRITE_REG32(base_addr, FPWM_PERIOD_OFFSET, reg_val);
 }
@@ -310,6 +311,7 @@ FError FPwmPulseSet(FPwmCtrl *pctrl, u32 channel, u16 pwm_ccr)
     reg_val = FPWM_READ_REG32(base_addr, FPWM_CCR_OFFSET);
     reg_val &= (~FPWM_CCR_MASK);
     reg_val |= (pwm_ccr & FPWM_CCR_MASK);
+    reg_val = FPWM_CYCLE_PROCESSING(reg_val);
 
     FPWM_WRITE_REG32(base_addr, FPWM_CCR_OFFSET, reg_val);
 

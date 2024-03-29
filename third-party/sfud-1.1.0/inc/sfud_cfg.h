@@ -45,52 +45,8 @@
 #define SFUD_USING_QSPI
 #endif
 
-#if defined(CONFIG_TARGET_E2000)
-enum {
-    SFUD_FSPIM0_INDEX = 0,
-    SFUD_FSPIM1_INDEX = 1,
-    SFUD_FSPIM2_INDEX = 2,
-    SFUD_FSPIM3_INDEX = 3,
-    SFUD_FQSPI0_INDEX = 4,
-    SFUD_DEVICE_INDEX
-};
-#endif
 
-#if defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_FT2004) || defined(CONFIG_TARGET_PD2308)
-enum {
-    SFUD_FSPIM0_INDEX = 0,
-    SFUD_FSPIM1_INDEX = 1,
-    SFUD_FQSPI0_INDEX = 2,
-    SFUD_DEVICE_INDEX
-};
-#endif
+#include"sfud_board.h"
 
-#define FSPIM0_SFUD_NAME "FSPIM0"
-#define FSPIM1_SFUD_NAME "FSPIM1"
-#if defined(CONFIG_TARGET_E2000)
-#define FSPIM2_SFUD_NAME "FSPIM2"
-#define FSPIM3_SFUD_NAME "FSPIM3"
-#endif
-#define FQSPI0_SFUD_NAME "FQSPI0"
-
-#if defined(CONFIG_TARGET_E2000)
-#define SFUD_FLASH_DEVICE_TABLE                                                 \
-{                                                                               \
-    [SFUD_FSPIM0_INDEX] = {.name = "SPI0-FLASH", .spi.name = FSPIM0_SFUD_NAME}, \
-    [SFUD_FSPIM1_INDEX] = {.name = "SPI1-FLASH", .spi.name = FSPIM1_SFUD_NAME}, \
-    [SFUD_FSPIM2_INDEX] = {.name = "SPI2-FLASH", .spi.name = FSPIM2_SFUD_NAME}, \
-    [SFUD_FSPIM3_INDEX] = {.name = "SPI3-FLASH", .spi.name = FSPIM3_SFUD_NAME}, \
-    [SFUD_FQSPI0_INDEX] = {.name = "QSPI0-FLASH", .spi.name = FQSPI0_SFUD_NAME} \
-}
-#endif
-
-#if defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_FT2004) || defined(CONFIG_TARGET_PD2308)
-#define SFUD_FLASH_DEVICE_TABLE                                                 \
-{                                                                               \
-    [SFUD_FSPIM0_INDEX] = {.name = "SPI0-FLASH", .spi.name = FSPIM0_SFUD_NAME}, \
-    [SFUD_FSPIM1_INDEX] = {.name = "SPI1-FLASH", .spi.name = FSPIM1_SFUD_NAME}, \
-    [SFUD_FQSPI0_INDEX] = {.name = "QSPI0-FLASH", .spi.name = FQSPI0_SFUD_NAME} \
-}
-#endif
-
+#define SFUD_FLASH_DEVICE_TABLE     SFUD_FLASH_DEVICE_TABLE_BOARD
 #endif /* _SFUD_CFG_H_ */

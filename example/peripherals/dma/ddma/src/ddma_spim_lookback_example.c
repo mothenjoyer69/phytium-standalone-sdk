@@ -13,7 +13,7 @@
  *
  * FilePath: ddma_spim_lookback_example.c
  * Date: 2024-01-25 14:53:41
- * LastEditTime: 2024-02-04 17:36:17
+ * LastEditTime: 2024-03-01 17:36:17
  * Description:  This file is for ddma spim lookback example function implmentation
  *
  * Modify History:
@@ -29,6 +29,20 @@
 
 #include "ddma_spim_lookback_example.h"
 
+#include <stdio.h>
+#include <string.h>
+
+#include "finterrupt.h"
+#include "fdebug.h"
+#include "fddma.h"
+#include "fddma_hw.h"
+
+#include "fspim_hw.h"
+#include "fspim.h"
+#include "ferror_code.h"
+#include "fparameters.h"
+#include "fsleep.h"
+#include "fio_mux.h"
 
 /* FT-defined print form */
 #define FDDMA_SPIM_DEBUG_TAG "FDDMA_SPIM_EXAMPLE"
@@ -36,6 +50,49 @@
 #define FDDMA_SPIM_WARRN(format, ...) FT_DEBUG_PRINT_W(FDDMA_SPIM_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FDDMA_SPIM_INFO(format, ...) FT_DEBUG_PRINT_I(FDDMA_SPIM_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FDDMA_SPIM_DEBUG(format, ...) FT_DEBUG_PRINT_D(FDDMA_SPIM_DEBUG_TAG, format, ##__VA_ARGS__)
+
+/* user-defined parameters */
+#define DDMA_CONTROLLER_ID  FDDMA0_ID
+
+#if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD)
+#define TX_SLAVE_ID			FDDMA0_SPIM2_TX_SLAVE_ID
+#define RX_SLAVE_ID			FDDMA0_SPIM2_RX_SLAVE_ID
+
+#define FSPIM_TEST_ID       2     /*default spim test id*/
+
+#else
+#define TX_SLAVE_ID 		FDDMA0_SPIM0_TX_SLAVE_ID
+#define RX_SLAVE_ID 		FDDMA0_SPIM0_RX_SLAVE_ID
+#define FSPIM_TEST_ID       0    /*default spim test id*/
+#endif
+
+#define TX_CHAN_ID			0
+#define RX_CHAN_ID			1
+
+#define TRANS_DATA_SIZE		32
+#define TX_ON				TRUE
+#define RX_ON				TRUE
+
+
+
+#define FSPIM_TX_RX_LENGTH          256   /*default spim tx and rx length */
+
+#define FSPIM_TEST_BYTES_LENGTH     32    /*default spim test bytes_length*/
+#define FSPIM_DELAY_MS              100   /*timer Delay in milli-seconds */
+                 
+/*spim test mode enable or disable*/
+#define SPIM_TEST_MODE_ENABLE       TRUE
+
+#define	FSPIM_DMA_ENABLE			TRUE
+#define FSPIM_BIT_16_ENABLE			TRUE
+
+enum
+{
+	FDDMA_SPIM_OK = 0,
+	FDDMA_SPIM_INIT_FAILED,
+	FDDMA_SPIM_TEST_ABORT,
+	FDDMA_SPIM_TEST_FAILED,
+};
 
 static FSpim spim_instance;
 static FDdma ddma_instance;
@@ -47,7 +104,7 @@ static FDdmaChanConfig rx_chan_config;
 
 
 static u32 tx_buff[TRANS_DATA_SIZE] __attribute__((aligned(FDDMA_DDR_ADDR_ALIGMENT))) = {0};
-static u32 rx_buff[TRANS_DATA_SIZE]	__attribute__((aligned(FDDMA_DDR_ADDR_ALIGMENT))) = {0};
+static u32 rx_buff[TRANS_DATA_SIZE] __attribute__((aligned(FDDMA_DDR_ADDR_ALIGMENT))) = {0};
 
 static volatile boolean rx_dma_done = FALSE;
 static volatile boolean tx_dma_done = FALSE;
@@ -82,7 +139,7 @@ void FSpimOpsDeInit(void)
 
 int FSpimOpsInit(u32 spi_id, boolean test_mode, boolean en_dma, boolean bit_16)
 {
-	FSpim *spim_p = &spim_instance;
+    FSpim *spim_p = &spim_instance;
     FError ret = FSPIM_SUCCESS;
     /*deinit the spi first*/
     FSpimOpsDeInit();
@@ -116,7 +173,7 @@ int FSpimOpsInit(u32 spi_id, boolean test_mode, boolean en_dma, boolean bit_16)
 
 }
 
-FError FDdmaDeinit(void)
+static FError FDdmaDeinit(void)
 {
 	FError ret;
 	InterruptMask(ddma_instance.config.irq_num);
@@ -159,7 +216,7 @@ static FError FDdmaSpimDeinit(void)
 
 }
 
-FError FDdmaInit(void)
+static FError FDdmaInit(void)
 {
 	FError ret;
 	FSpim *spim_p = &spim_instance;
@@ -168,8 +225,8 @@ FError FDdmaInit(void)
 	ret = FDdmaCfgInitialize(&ddma_instance, &ddma_config);
 	if(FDDMA_SUCCESS != ret)
 	{
-		FDDMA_SPIM_ERROR("Ddma init error: Init ddma-%d configuration failed.", DDMA_CONTROLLER_ID);
-		return ret;
+	    FDDMA_SPIM_ERROR("Ddma init error: Init ddma-%d configuration failed.", DDMA_CONTROLLER_ID);
+	    return ret;
 	}
 
 	tx_chan_config.slave_id = TX_SLAVE_ID;
@@ -190,8 +247,8 @@ FError FDdmaInit(void)
 	ret = FDdmaChanConfigure(&ddma_instance, TX_CHAN_ID, &tx_chan_config);
 	if (FDDMA_SUCCESS != ret)
 	{
-		FDDMA_SPIM_ERROR("Ddma init error: tx channel allocate failed: 0x%x.", ret);
-		return ret;
+	    FDDMA_SPIM_ERROR("Ddma init error: tx channel allocate failed: 0x%x.", ret);
+	    return ret;
 	}
 
 	rx_chan_config.slave_id =RX_SLAVE_ID;
@@ -234,16 +291,16 @@ static FError FDdmaSpimInit(void)
 	ret = FSpimOpsInit(spi_id, SPIM_TEST_MODE_ENABLE, FSPIM_DMA_ENABLE, FSPIM_BIT_16_ENABLE);
 	if(ret != FT_SUCCESS)
 	{
-		FDDMA_SPIM_ERROR("Spim init error, error code %d",ret);
-		return ERR_GENERAL;
+	    FDDMA_SPIM_ERROR("Spim init error, error code %d",ret);
+	    return ERR_GENERAL;
 	}
 
 	/* init and set ddma */
 	ret = FDdmaInit();
 	if(ret != FT_SUCCESS)
 	{
-		FDDMA_SPIM_ERROR("Ddma init error, error code %d",ret);
-		return ERR_GENERAL;
+	    FDDMA_SPIM_ERROR("Ddma init error, error code %d",ret);
+	    return ERR_GENERAL;
 	}
 	return FT_SUCCESS;
 }
@@ -268,13 +325,12 @@ FError FDdmaTest(void)
     //FSpimCsOnOff(&spim_instance, TRUE);
 
     printf("\nStart transfer and receive data.\n");
-    ret = FSpimTransferDMA(&spim_instance, TX_ON, RX_ON);
+    ret = FSpimTransferDMA(&spim_instance);
     if(ret != FDDMA_SPIM_OK)
     {
     	FDDMA_SPIM_ERROR("transfer failed, test abort");
     	return FDDMA_SPIM_TEST_ABORT;
     }
-
 
     /* wait in interrupt mode until tx and rx all finished or timeout */
     while (FALSE == tx_dma_done)
@@ -305,7 +361,7 @@ FError FDdmaTest(void)
     return FT_SUCCESS;
 }
 
-int FDdmaSpimExample(void)
+int FDdmaSpimLookbackExample(void)
 {
 	FError ret=0;
 	u32 loop;

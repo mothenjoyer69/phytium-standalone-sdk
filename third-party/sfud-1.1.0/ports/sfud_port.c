@@ -94,7 +94,7 @@ sfud_err sfud_spi_port_init(sfud_flash *flash)
         result = FQspiProbe(flash);
         if (result != SFUD_SUCCESS)
         {
-            SFUD_ERROR("FQspiProbe failed\n");
+            SFUD_ERROR("FQspiProbe failed.\n");
             return result;
         }
         else if(result == SFUD_SUCCESS)
@@ -110,7 +110,7 @@ sfud_err sfud_spi_port_init(sfud_flash *flash)
         result = FSpimProbe(flash);
         if (result != SFUD_SUCCESS)
         {
-            SFUD_ERROR("FQspiProbe failed\n");
+            SFUD_ERROR("FSpimProbe failed.\n");
             return result;
         }
         else if(result == SFUD_SUCCESS)
@@ -125,10 +125,8 @@ sfud_err sfud_spi_port_init(sfud_flash *flash)
 ret:
     flash->spi.lock = spi_lock;
     flash->spi.unlock = spi_unlock;
-    /* about 100 microsecond delay */
-    flash->retry.delay = retry_delay_100us;
-    /* adout 60 seconds timeout */
-    flash->retry.times = 60 * 10000;
+    flash->retry.delay = retry_delay_100us; /* about 100 microsecond delay */
+    flash->retry.times = 60 * 10000; /* adout 60 seconds timeout */
 
     return result;
 }

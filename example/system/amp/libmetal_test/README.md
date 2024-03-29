@@ -6,11 +6,11 @@
 
 1. 基于 开源libmetal项目
 
-[libmetal](https://github.com/OpenAMP/libmetal)
+[libmetal网址](https://github.com/OpenAMP/libmetal)
 
 2. 应用于本裸机sdk，多核共用内存的一种方式，了解更多可以参阅doc文档
 
-[libmetal_doc](../../../../doc/reference/cpu/libmetal.md)
+[libmetal_doc手册](../../../../doc/reference/cpu/libmetal.md)
 
 1. 提供无锁内存共享 、内存原子操作、ipi 内存共享 、ipi中断通信时间、共享内存操作时间、吞吐量等6个示例（具体操作流程可在例程代码顶部说明获得）（ipi_waking_up_demo仅仅作为主核唤醒从核同步使用）
 
@@ -18,13 +18,15 @@
 
 > `<font size="1">`描述开发平台准备，使用例程配置，构建和下载镜像的过程 `</font><br />`
 >
-> - 具体的配置方案可以参考文档 doc/reference/usr/how_to_use.md
+> - 本例程采用多元异构系统部署的方式，具体使用说明参阅例程[多元异构系统部署](../amp_tools_example/README.md)
+> - 配置文件[amp_config](./amp_config.json)
+> - 组合操作命令可以查阅[makefile](./makefile)
 
 ### 2.1 硬件配置方法
 
 > `<font size="1">`哪些硬件平台是支持的，需要哪些外设，例程与开发板哪些IO口相关等（建议附录开发板照片，展示哪些IO口被引出）`</font><br />`
 
-1. 准备一块E2000Q/D开发板
+1. 准备一块E2000Q/D、飞腾派开发板
 2. 将串口连接好电脑，波特率设为 115200-8-1-N
 
 ### 2.2 SDK配置方法
@@ -35,14 +37,12 @@
 
   1. make menuconfig_apu      配置./apu_running 目录下的配置变量
   2. make menuconfig_rpu      配置./rpu_running 目录下的配置变量
-  3. make all                 编译./apu_running ./rpu_running 下的项目工程
-  4. make clean               清理./apu_running ./rpu_running 下的编译结果
-  5. make image               清理./apu_running ./rpu_running 下的编译结果，重新编译打包并复制到目标路径下
-  6. make list_kconfig	当前工程支持哪些配置文件，对于apu_running、rpu_running这两个工程需要在各自的根路径下使用此指令，在此根目录下查看的是boot程序的配置文件
-  7. make load_kconfig LOAD_CONFIG_NAME=`<kconfig configuration files>` 基于“make list_kconfig”列举的配置文件进行加载。对于apu_running、rpu_running这两个工程需要在各自的根路径下使用此指令，在此文档同目录下使用此指令，加载的是boot程序的配置文件
+  3. make backup_kconfig      如果对上述的项目配置修改后需要分别重新保存到默认配置目录中
+  4. make clean               清理./下的编译结果
+  5. make amp_make AMP_CONFIG=config[num] 将当前目录下的amp_config.json定义的配置项编译打包,config[num]为配置项的名称
 - 具体使用方法为：
-  8. 为了方便快速配置测试，增加 load_e2000d_aarch32 load_e2000d_aarch64 load_e2000q_aarch32 load_e2000q_aarch64 load_phytiumpi_aarch32 load_phytiumpi_aarch64 6个默认配置项目，会同时加载apu、rpu以及boot的默认配置，然后使用make image命令进行编译
-  - 在SDK\example\amp\libmetal_test 目录下
+  6. 为了方便快速配置测试，本项目配置文件列举了10个默认配置项目，会同时加载apu、rpu的默认配置，然后使用make amp_make AMP_CONFIG=config[num] 命令进行对应soc的对应aarch编译
+  - 在SDK\example\system\amp\libmetal_test 目录下
   - make + 以上指令
 
 ### 2.3 构建和下载
@@ -51,37 +51,22 @@
 
 - 以E2000D为例：
 
-！！！配置时，请务必保持三个构建配置的arch**、以及芯片型号一致，推荐使用如下一键配置：
+通过amp_config.json我们可以看到config2，config3分别代表apu、rpu目录下的aarch64、aarch32配置项，输入：
 
 ```
-make load_e2000d_aarch32
+make amp_make AMP_CONFIG=config2
 ```
 
-然后进行编译,在目标目录下生成 boot.elf 文件
-
-```
-make image
-```
+然后进行编译,在目标目录下/mnt/d/tftboot/生成 baremetal.elf 文件，如果您没有此路径，可自行使用packed_image.elf即可
 
 #### boot 构建配置
 
-在SDK\example\amp\libmetal_test目录下，当出现boot与amp镜像冲突时可以更改
-
-```
-make menuconfig
-```
-
-当使用0x81000000时：
-
-![boot_error](./fig/boot_error.png)
-
-变更为available space range - start: 0x91000000, end: 0xffffffff:
-
-![boot配置](./fig/boot配置.png)
+在SDK\example\system\amp\libmetal_test目录下，当出现不同核心镜像配置项目冲突时可以更改
 
 #### APU 构建配置
 
-在SDK\example\amp\libmetal_test目录下，注意与RPU的镜像启动core id匹配
+- 在SDK\example\system\amp\libmetal_test目录下，注意 Destination CPU communication id 与 RPU的镜像启动core id 也就是amp_config.json中配置匹配
+- 如"path1":["./rpu_running",1,0,"e2000d_aarch64_demo_rpu.config"] RPU目录编译出的镜像被配置放在 core1 启动，Destination CPU communication id设置为1
 
 ```
 make menuconfig_apu
@@ -94,14 +79,10 @@ make menuconfig_apu
 - Priority of internuclear commucation interruption : ipi中断优先级
 - Destination CPU communication id : ipi 通信 目标核id
 
-![core0配置1](./fig/core0配置1.png)
-
-- Image core 表示，确定apu 工程工作在那个核心处，下图显示工作在核0位置
-  ![core0配置2](./fig/core0配置2.png)
-
 #### RPU 构建配置
 
-在SDK\example\amp\libmetal_test目录下，注意与APU的镜像启动core id匹配
+- 在SDK\example\system\amp\libmetal_test目录下，注意 Destination CPU communication id 与 APU的镜像启动core id 也就是amp_config.json中配置匹配
+- 如"path0":["./apu_running",0,0,"e2000d_aarch64_demo_apu.config"] APU目录编译出的镜像被配置放在 core0 启动，Destination CPU communication id设置为0
 
 ```
 make menuconfig_rpu
@@ -114,11 +95,6 @@ make menuconfig_rpu
 - Priority of internuclear commucation interruption : ipi中断优先级
 - Destination CPU communication id : ipi 通信 目标核id
 
-![core1配置1](./fig/core1配置1.png)
-
-- Image core 表示，确定apu 工程工作在那个核心处，下图显示工作在核1位置
-  ![core1配置2](./fig/core1配置2.png)
-
 ### 2.4 输出与实验现象
 
 > `<font size="1">`描述输入输出情况，列出存在哪些输入，对应的输出是什么（建议附录相关现象图片）`</font><br />`
@@ -126,26 +102,19 @@ make menuconfig_rpu
 #### 操作步骤
 
 1. 按照SDK根目录操作指引搭建好 tftp 环境，简单测试可直接跳到第5点完成配置
-2. 分别在./apu_running ./rpu_running 目录下修改好需要放置的路径,默认放置本子目录
-3. 在./ 目录下 执行 `make clean`
-4. 根据需要编译的cpu 位数、芯片型号，在主目录./或者./apu_running ./rpu_running 目录下执行
-   make load_kconfig LOAD_CONFIG_NAME=`<kconfig configuration files>`加载已经备份好configs目录的配置项
-5. 当第4步配置出现问题，造成编译报错（不同目录soc、地址、架构 不匹配时），建议采用makefile中的一键配置命令 以 phytiumpi_aarch64 为例` make load_phytiumpi_aarch64 `
-   其他芯片架构具体可以查阅makefile文件，或者 `make load_` 后使用tab键索引命令条目
-   配置完成后再进入子目录对条目如外设、第三方库的配置
-6. 执行 `make all` 对所有工程进行编译
-7. 执行 `make image` 将目标elf 放置到设置路径下/mnt/d/tftboot/boot.elf（boot.elf为打包后的三个镜像集合）
-8. 以下是调试命令窗口中载入代码的命令
+2. 分别在 ./apu_running ./rpu_running 目录下修改好需要的配置,如需要编译的cpu 位数、芯片型号，移植需要添加外设或者第三方库，都可在./apu_running ./rpu_running 目录下执行`make menuconfig`添加后`make backup_kconfig`，保存好配置到configs，方便脚本调用
+3. 使用 `make amp_make AMP_CONFIG=config<num>`来调用对应的 amp_config.json 配置项 config[num]的内容,amp_config.json文件的编写和描述查阅amp_tools_example
+4. 执行 `make amp_make AMP_CONFIG=config2` 对两个目录的E2000D aarch64位工程进行编译，打包成组合镜像
 
 ```
     setenv ipaddr 192.168.4.20              
     setenv serverip 192.168.4.50            
     setenv gatewayip 192.168.4.1            
-    tftpboot f0000000 baremetal_package.elf; 
+    tftpboot f0000000 baremetal.elf; 
     bootelf -p f0000000                     
 ```
 
-![](./fig/代码载入.png)
+![镜像](./fig/代码载入.png)
 
 8. 程序内交互命令：
 
@@ -153,7 +122,7 @@ make menuconfig_rpu
     libmetalapu                           /* 执行例子  */
 ```
 
-![](./fig/运行图.png)
+![测试](./fig/运行图.png)
 
 ## 3. 如何解决问题 (Q&A)
 
@@ -169,3 +138,4 @@ make menuconfig_rpu
 - 2023-03-22 ：新增E2000支持，修改部分bug，新增例程测试
 - 2023-06-07 ：支持新框架启动运行
 - 2023-08-07 : 更新新编译框架、新增默认配置项、一键配置soc
+- 2024-03-19 ：使用多元异构系统部署框架构建

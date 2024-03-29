@@ -5,18 +5,12 @@
 
 
 mainmenu "Phytium Baremetal Configuration"
-
-	menu "Project Configuration"
-
-
 	
+	menu "Amp Config"
+
 		config SHM_BASE_ADDR
 			hex "Share memory address set"
 			default 0xc0000000
-
-
-
-	menu "Amp Config"
 
 		config IPI_IRQ_NUM
 			int "Communication interruption number between multiple cores"
@@ -25,17 +19,13 @@ mainmenu "Phytium Baremetal Configuration"
 		config IPI_IRQ_NUM_PRIORITY
 			int "Priority of internuclear communication interruption"
 			default 16
-		
-		config SPIN_MEM
-			hex "Spin-lock shared memory"
-			default 0x80000000
 
 		config TARGET_CPU_ID
 			int "Destination CPU communication id"
 			default 2
 
 	endmenu
-endmenu
+
 
 
 

@@ -179,6 +179,7 @@
 /* end of Protocol configuration */
 /* end of FSL Sdmmc configuration */
 /* CONFIG_USE_MICROPYTHON is not set */
+/* CONFIG_USE_TINYMAIX is not set */
 /* end of Third-party configuration */
 
 /* Build setup */

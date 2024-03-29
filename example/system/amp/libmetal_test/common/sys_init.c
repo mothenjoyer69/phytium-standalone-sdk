@@ -52,7 +52,7 @@
 
 #define SHM_BASE_ADDR CONFIG_SHM_BASE_ADDR
 #define TTC0_BASE_ADDR SHM_BASE_ADDR+SHM_MEM_REGIONS_SIZE
-#define IPI_BASE_ADDR SHM_BASE_ADDR+TTC_MEM_REGIONS_SIZE
+#define IPI_BASE_ADDR TTC0_BASE_ADDR+TTC_MEM_REGIONS_SIZE
 
 /* Default generic I/O region page shift */
 /* Each I/O region can contain multiple pages.

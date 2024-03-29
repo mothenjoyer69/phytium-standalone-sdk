@@ -254,90 +254,72 @@ void FEs8336RegsProbe(void)
     FEs8336WriteByte(ES8336_CPHP_PDN1_REG19, 0x06);
     FEs8336WriteByte(ES8336_HPMIX_SWITCH_REG14, 0x00);
     FEs8336WriteByte(ES8336_HPMIX_PDN_REG15, 0x33);
-    FEs8336WriteByte(ES8336_HPMIX_VOL_REG16, 0x00);
+    FEs8336WriteByte(ES8336_HPMIX_VOL_REG16, 0x00);//此寄存器在播放和录音同时开启时，需设置为0
     FEs8336WriteByte(ES8336_SYS_LP1_REG0E, 0xFF);
     FEs8336WriteByte(ES8336_SYS_LP2_REG0F, 0xFF);
     FEs8336WriteByte(ES8336_CLKMGR_CLKSW_REG01, 0xF3);
-    FEs8336WriteByte(ES8336_ADC_PDN_LINSEL_REG22, 0xD0);
-
+    FEs8336WriteByte(ES8336_ADC_PDN_LINSEL_REG22, 0xD0);//the source init 
     return ;
 }
 
 /**
  * @name: FEs8336Startup
  * @msg:  start up the es8336
- * @param (FEs8336WorkFormat} format ,the workmode of  PCM
- * @return FES8336_SUCCESS
+ * @return Null
  */
 
-FError FEs8336Startup(FEs8336WorkFormat format)
+void FEs8336Startup(void)
 {
     FError ret = FES8336_SUCCESS;
     FEs8336WriteByte(ES8336_RESET_REG00, 0xC0);
     FEs8336WriteByte(ES8336_SYS_PDN_REG0D, 0x00);
-
-    if (format == AUDIO_PCM_STREAM_PLAYBACK)
-    {
-        FEs8336WriteByte(ES8336_CLKMGR_CLKSW_REG01, 0x77);
-        FEs8336WriteByte(ES8336_SYS_LP1_REG0E, 0x3F);
-        FEs8336WriteByte(ES8336_SYS_LP2_REG0F, 0x1F);
-        FEs8336WriteByte(ES8336_HPMIX_SWITCH_REG14, 0x88);
-        FEs8336WriteByte(ES8336_HPMIX_PDN_REG15, 0x00);
-        FEs8336WriteByte(ES8336_HPMIX_VOL_REG16, 0xBB);
-        FEs8336WriteByte(ES8336_CPHP_PDN2_REG1A, 0x10);
-        FEs8336WriteByte(ES8336_CPHP_LDOCTL_REG1B, 0x30);
-        FEs8336WriteByte(ES8336_CPHP_PDN1_REG19, 0x02);
-        FEs8336WriteByte(ES8336_DAC_PDN_REG2F, 0x00);
-        FEs8336WriteByte(ES8336_CPHP_OUTEN_REG17, 0x66);
-        FEs8336WriteByte(ES8336_RESET_REG00, 0xc0);
-        FEs8336WriteByte(ES8336_DAC_VOLL_REG33, 0x0);
-        FEs8336WriteByte(ES8336_DAC_VOLR_REG34, 0x28);
-        FEs8336WriteByte(ES8336_ADC_PDN_LINSEL_REG22, 0xf0);
-    }
-    else
-    {
-        FEs8336WriteByte(ES8336_CLKMGR_CLKSW_REG01, 0x7f);
-        FEs8336WriteByte(ES8336_ADC_PDN_LINSEL_REG22, 0x30);
-    }
-
-    return ret;
+    FEs8336WriteByte(ES8336_CLKMGR_CLKSW_REG01, 0x7f); //set the clock 
+    FEs8336WriteByte(ES8336_SYS_LP1_REG0E, 0x3F); //low power mode of ADC
+    FEs8336WriteByte(ES8336_SYS_LP2_REG0F, 0x1F);//low power mode of output
+    FEs8336WriteByte(ES8336_HPMIX_SWITCH_REG14, 0x88);//headphone mixer
+    FEs8336WriteByte(ES8336_HPMIX_PDN_REG15, 0x00);
+    FEs8336WriteByte(ES8336_HPMIX_VOL_REG16, 0x00);//the gain of headphone mixer
+    FEs8336WriteByte(ES8336_CPHP_PDN2_REG1A, 0x10);//Power down charge pump circuits
+    FEs8336WriteByte(ES8336_CPHP_LDOCTL_REG1B, 0x30);//set the voltage
+    FEs8336WriteByte(ES8336_CPHP_PDN1_REG19, 0x02);
+    FEs8336WriteByte(ES8336_DAC_PDN_REG2F, 0x00);
+    FEs8336WriteByte(ES8336_CPHP_OUTEN_REG17, 0x66);
+    FEs8336WriteByte(ES8336_RESET_REG00, 0xc0);
+    FEs8336WriteByte(ES8336_DAC_VOLL_REG33, 0x0);
+    FEs8336WriteByte(ES8336_DAC_VOLR_REG34, 0x28);
+    FEs8336WriteByte(ES8336_ADC_PDN_LINSEL_REG22, 0x30);//select the output and input source
+    return ;
 }
 
 /**
  * @name: FEs8336ShutDown
  * @msg:  shut down the es8336
- * @param (FEs8336WorkFormat} work_mode ,the type of workmode of PCM
  * @return FES8336_SUCCESS
  */
-FError FEs8336ShutDown(FEs8336WorkFormat work_mode)
+FError FEs8336ShutDown(void)
 {
     FError ret = FES8336_SUCCESS;
     u8 value = 0;
-    if (work_mode == AUDIO_PCM_STREAM_PLAYBACK)
-    {
-        FEs8336WriteByte(ES8336_CPHP_OUTEN_REG17, 0x00);
-        FEs8336WriteByte(ES8336_DAC_PDN_REG2F, 0x11);
-        FEs8336WriteByte(ES8336_CPHP_LDOCTL_REG1B, 0x03);
-        FEs8336WriteByte(ES8336_CPHP_PDN2_REG1A, 0x22);
-        FEs8336WriteByte(ES8336_CPHP_PDN1_REG19, 0x06);
-        FEs8336WriteByte(ES8336_HPMIX_SWITCH_REG14, 0x00);
-        FEs8336WriteByte(ES8336_HPMIX_PDN_REG15, 0x33);
-        FEs8336WriteByte(ES8336_HPMIX_VOL_REG16, 0x00);
-        FEs8336WriteByte(ES8336_SYS_PDN_REG0D, 0x00);
-        FEs8336WriteByte(ES8336_SYS_LP1_REG0E, 0xFF);
-        FEs8336ReadByte(ES8336_CLKMGR_CLKSW_REG01, &value);
-        value &= (~ES8336_CLKMGR_DAC_ANALOG_EN) ;
-        FEs8336WriteByte(ES8336_CLKMGR_CLKSW_REG01, value);
-    }
-    else
-    {
-        FEs8336WriteByte(ES8336_SYS_LP1_REG0E, 0xC0);
-        FEs8336ReadByte(ES8336_CLKMGR_CLKSW_REG01, &value);
-        value &= (~ES8336_CLKMGR_ADC_MCLK_EN);
-        value &= (~ES8336_CLKMGR_ADC_ANALOG_EN);
-        FEs8336WriteByte(ES8336_CLKMGR_CLKSW_REG01, value);
 
-    }
+    FEs8336WriteByte(ES8336_CPHP_OUTEN_REG17, 0x00);
+    FEs8336WriteByte(ES8336_DAC_PDN_REG2F, 0x11);
+    FEs8336WriteByte(ES8336_CPHP_LDOCTL_REG1B, 0x03);
+    FEs8336WriteByte(ES8336_CPHP_PDN2_REG1A, 0x22);
+    FEs8336WriteByte(ES8336_CPHP_PDN1_REG19, 0x06);
+    FEs8336WriteByte(ES8336_HPMIX_SWITCH_REG14, 0x00);
+    FEs8336WriteByte(ES8336_HPMIX_PDN_REG15, 0x33);
+    FEs8336WriteByte(ES8336_HPMIX_VOL_REG16, 0x00);
+    FEs8336WriteByte(ES8336_SYS_PDN_REG0D, 0x00);
+    FEs8336WriteByte(ES8336_SYS_LP1_REG0E, 0xFF);
+    FEs8336ReadByte(ES8336_CLKMGR_CLKSW_REG01, &value);
+    value &= (~ES8336_CLKMGR_DAC_ANALOG_EN) ;
+    FEs8336WriteByte(ES8336_CLKMGR_CLKSW_REG01, value);
+
+    FEs8336WriteByte(ES8336_SYS_LP1_REG0E, 0xC0);
+    FEs8336ReadByte(ES8336_CLKMGR_CLKSW_REG01, &value);
+    value &= (~ES8336_CLKMGR_ADC_MCLK_EN);
+    value &= (~ES8336_CLKMGR_ADC_ANALOG_EN);
+    FEs8336WriteByte(ES8336_CLKMGR_CLKSW_REG01, value);
     return ret;
 }
 
@@ -362,23 +344,17 @@ FError FEs8336MuteDown(u32 mute)
 /**
  * @name: FEs8336SetVolumel
  * @msg:  set the vilumel of es8336
- * @param (FEs8336WorkFormat} work_mode ,the type of workmode of PCM
  * @param (u32} value ,the volumel value
  * @return FES8336_SUCCESS
  */
-FError FEs8336SetVolumel(FEs8336WorkFormat work_mode, u32 value)
+FError FEs8336SetVolumel(u32 value)
 {
     FError ret = FES8336_SUCCESS;
-    if (work_mode == AUDIO_PCM_STREAM_PLAYBACK)
-    {
-        FEs8336WriteByte(ES8336_DAC_VOLL_REG33, value);
-        FEs8336WriteByte(ES8336_DAC_VOLR_REG34, value);
-    }
-    else
-    {
-        FEs8336WriteByte(ES8336_ADC_VOLUME_REG27, value);
-        FEs8336WriteByte(ES8336_ADC_VOLUME_REG28, value);
-    }
+
+    FEs8336WriteByte(ES8336_DAC_VOLL_REG33, value);
+    FEs8336WriteByte(ES8336_DAC_VOLR_REG34, value);
+    FEs8336WriteByte(ES8336_ADC_VOLUME_REG27, value);
+    FEs8336WriteByte(ES8336_ADC_VOLUME_REG28, value);
     return ret;
 }
 
@@ -386,10 +362,9 @@ FError FEs8336SetVolumel(FEs8336WorkFormat work_mode, u32 value)
  * @name: FEs8336SetFormat
  * @msg:  set the es8336 word lenth
  * @param (u32} length ,the es8336 word lenth
- * @param (FEs8336WorkFormat} format ,the type of workmode of PCM
  * @return FES8336_SUCCESS
  */
-FError FEs8336SetFormat(FEs8336PcmWordLength length, FEs8336WorkFormat format)
+FError FEs8336SetFormat(FEs8336PcmWordLength length)
 {
     FError ret = FES8336_SUCCESS;
     u8 value = 0;
@@ -414,20 +389,11 @@ FError FEs8336SetFormat(FEs8336PcmWordLength length, FEs8336WorkFormat format)
     }
     FEs8336ReadByte(ES8336_SDP_ADCFMT_REG0A, &reg_value);
     FEs8336WriteByte(ES8336_SDP_ADCFMT_REG0A, reg_value | value);
-    if (format == AUDIO_PCM_STREAM_PLAYBACK)
-    {
-        FEs8336ReadByte(ES8336_SDP_DACFMT_REG0B, &reg_value);
-        FEs8336WriteByte(ES8336_SDP_DACFMT_REG0B, reg_value | value);
-        FEs8336WriteByte(ES8336_DAC_SET1_REG30, 0x00);
-    }
-    else
-    {
-        FEs8336WriteByte(ES8336_SDP_DACFMT_REG0B, 0x0c);
-        FEs8336WriteByte(ES8336_DAC_SET1_REG30, 0x00);
-        FEs8336WriteByte(ES8336_DAC_VOLL_REG33, 0x0);
-        FEs8336WriteByte(ES8336_DAC_VOLR_REG34, 0x28);
-    }
-
+    FEs8336ReadByte(ES8336_SDP_DACFMT_REG0B, &reg_value);
+    FEs8336WriteByte(ES8336_SDP_DACFMT_REG0B, reg_value | value);
+    FEs8336WriteByte(ES8336_DAC_SET1_REG30, 0x00);//the connect of Lin,Lout,Rin,Rout
+    FEs8336WriteByte(ES8336_DAC_VOLL_REG33, 0x0);//digital volume control
+    FEs8336WriteByte(ES8336_DAC_VOLR_REG34, 0x28);
     return ret;
 }
 
@@ -460,7 +426,6 @@ FError FEs8336SetBiasLevel(FEs8336BiasLevel level)
             FEs8336WriteByte(ES8336_HPMIX_VOL_REG16, 0x00);
             FEs8336WriteByte(ES8336_ADC_PDN_LINSEL_REG22, 0xC0);
             FEs8336WriteByte(ES8336_SYS_LP1_REG0E, 0x3F);
-
             FEs8336WriteByte(ES8336_SYS_LP2_REG0F, 0x1F);
             FEs8336WriteByte(ES8336_RESET_REG00, 0x00);
             break;

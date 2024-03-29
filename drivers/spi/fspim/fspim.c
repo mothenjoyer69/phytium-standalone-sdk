@@ -388,7 +388,7 @@ void FSpimFifoTx(FSpim *instance_p)
 
     while (tx_round)
     {
-        if (instance_p->tx_buff_end - instance_p->length)
+	if(instance_p->tx_buff)
         {
             if (FSPIM_1_BYTE == data_width)
             {
@@ -452,7 +452,7 @@ void FSpimFifoRx(FSpim *instance_p)
     while (rx_round)
     {
         data = FSpimReadData(base_addr);
-        if ((fsize_t)(instance_p->rx_buff_end - instance_p->length))
+	if(instance_p->rx_buff)
         {
             if (FSPIM_1_BYTE == data_width)
             {
@@ -628,13 +628,17 @@ FError FSpimTransferByInterrupt(FSpim *instance_p, const void *tx_buf, void *rx_
  * @param {boolean} tx, TRUE: 启动发送DMA
  * @param {boolean} rx, TRUE: 启动接收DMA
  */
-FError FSpimTransferDMA(FSpim *instance_p, boolean tx, boolean rx)
+FError FSpimTransferDMA(FSpim *instance_p)
 {
     FASSERT(instance_p);
     FASSERT(instance_p->config.caps & FSPI_DMA_CAPACITY);
     u32 reg_val;
     uintptr base_addr = instance_p->config.base_addr;
     u32 data_width = instance_p->config.n_bytes;
+
+    /* disable ddma */
+    FSpimDisenableDdmaChannel(base_addr);
+     
 
     if (FT_COMPONENT_IS_READY != instance_p->is_ready)
     {
@@ -650,44 +654,25 @@ FError FSpimTransferDMA(FSpim *instance_p, boolean tx, boolean rx)
     reg_val |= FSPIM_CTRL_R0_DFS((data_width << 3) - 1);
 
     reg_val &= ~FSPIM_CTRL_R0_TMOD_MASK;
-    if (tx && rx)
-    {
-        reg_val |= FSPIM_CTRL_R0_TMOD(FSPIM_TMOD_RX_TX);
-    }
-    else if (rx)
-    {
-        reg_val |= FSPIM_CTRL_R0_TMOD(FSPIM_TMOD_RX_ONLY);
-    }
-    else
-    {
-        reg_val |= FSPIM_CTRL_R0_TMOD(FSPIM_TMOD_RX_TX);
-    }
+
+    reg_val |= FSPIM_CTRL_R0_TMOD(FSPIM_TMOD_RX_TX);
 
     FSpimSetCtrlR0(base_addr, reg_val);
 
     FSpimMaskIrq(base_addr, FSPIM_IMR_ALL_BITS); /* mask all interrupts */
 
+
+
     FSpimSetEnable(base_addr, TRUE);
 
     /* enable DMA tx / rx */
-    reg_val = FSPIM_READ_REG32(base_addr, FSPIM_DMA_CR_OFFSET);
-    if (tx)
-    {
-        reg_val |= FSPIM_DMA_CR_TDMAE;
-    }
-    else
-    {
-        reg_val &= ~FSPIM_DMA_CR_TDMAE;
-    }
 
-    if (rx)
-    {
-        reg_val |= FSPIM_DMA_CR_RDMAE;
-    }
-    else
-    {
-        reg_val &= ~FSPIM_DMA_CR_RDMAE;
-    }
+    
+
+    reg_val = FSPIM_READ_REG32(base_addr, FSPIM_DMA_CR_OFFSET);
+
+    reg_val |= FSPIM_DMA_CR_TDMAE;
+    reg_val |= FSPIM_DMA_CR_RDMAE;
     FSPIM_WRITE_REG32(base_addr, FSPIM_DMA_CR_OFFSET, reg_val);
 
     FSpimSelSlaveDev(base_addr, instance_p->config.slave_dev_id);

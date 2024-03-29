@@ -193,7 +193,7 @@ u32 FSpimGetOption(FSpim *instance_p, u32 option);
 FError FSpimTransferPollFifo(FSpim *instance_p, const void *tx_buf, void *rx_buf, fsize_t len);
 
 /* 启动SPIM DMA数据传输 */
-FError FSpimTransferDMA(FSpim *instance_p, boolean tx, boolean rx);
+FError FSpimTransferDMA(FSpim *instance_p);
 
 /* 设置片选信号 */
 void FSpimSetChipSelection(FSpim *instance_p, boolean on);

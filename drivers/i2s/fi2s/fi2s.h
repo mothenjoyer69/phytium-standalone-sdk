@@ -13,7 +13,7 @@
  *
  * FilePath: fi2s.h
  * Created Date: 2023-05-09 11:15:39
- * Last Modified: 2023-09-27 19:05:39
+ * Last Modified: 2024-03-22 14:27:09
  * Description:  This file is for
  *
  * Modify History:
@@ -42,8 +42,6 @@ extern "C"
 
 /**************************** Type Definitions *******************************/
 #define FI2s_Clk_Base  600000000
-
-
 typedef enum
 {
     FI2S_INTR_TRANS_FO = 0, /*trans fifo overflow*/
@@ -53,13 +51,6 @@ typedef enum
 
     FI2S_INTR_EVENT_NUM
 } FI2SIntrEventType;
-
-typedef enum
-{
-    FI2S_CAPTURE = 0,      /* i2s capture mode */
-    FI2S_PALYBACK = 1,     /* i2s playback mode */
-} FI2sWorkMode;
-
 typedef enum
 {
     FI2S_12BIT_LR = 1, /*the bit length of resplution*/
@@ -93,7 +84,6 @@ typedef struct
     u32 data_length;  /*the data length of i2s data*/
     u32 sample_rate;   /*the sample rate of i2s data*/
     u32 resolution;    /*the resolution i2s data*/
-    u32 work_mode;     /*the work mode of i2s*/
 } FI2sData;
 
 typedef void (*FI2SIntrEventHandler)(void *param);

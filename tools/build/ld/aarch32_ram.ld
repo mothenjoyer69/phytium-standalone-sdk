@@ -154,11 +154,14 @@ SECTIONS
 
     /* unitialized data segment, variables explicitly initialized with zero to BSS */
     .bss (NOLOAD): {
-        __bss_start__ = .;
-        _bss_start = __bss_start__;        
-        *(.bss)
-        __bss_end__ = .;
-        _bss_end = __bss_end__;                
+    . = ALIGN(64);
+    __bss_start__ = .;
+    *(.bss)
+    *(.bss.*)
+    *(.gnu.linkonce.b.*)
+    *(COMMON)
+    . = ALIGN(64);
+    __bss_end__ = .;                
     } > MEMORY_SPACE
 
     .sbss (NOLOAD) : {

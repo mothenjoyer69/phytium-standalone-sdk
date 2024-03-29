@@ -13,7 +13,7 @@
  * 
  * FilePath: fspim_sfud_core.c
  * Date: 2022-02-10 14:53:44
- * LastEditTime: 2022-03-01 09:01:56
+ * LastEditTime: 2022-03-13 09:01:56
  * Description:  This file is for providing sfud func based on spi.
  * 
  * Modify History: 
@@ -22,6 +22,8 @@
  * 1.0   zhugengyu    2021/12/10   first commit
  * 1.0.1 wangxiaodong 2022/12/1    parameter naming change
  * 1.0.2 huangjin     2023/12/26   cancel the use of the FGPIO_VERSION_1 and FGPIO_VERSION_2 macros
+ * 2.0   liyilun      2024/2/20    add ddma transfer way
+ * 2.0.1 liqiaozhong  2024/3/11    optimize DDMA-SFUD tranfer api
  */
 
 #include "fspim_sfud_core.h"
@@ -39,7 +41,13 @@
 #if defined(CONFIG_D2000_TEST_BOARD) || defined(CONFIG_FT2004_DSK_BOARD)
 #include "fgpio.h"
 #endif
- 
+
+
+#ifdef CONFIG_SFUD_TRANS_MODE_DDMA
+#include "fddma.h"
+#include "fddma_hw.h"
+#endif
+
 /* ../port/sfup_port.c */
 extern void sfud_log_debug(const char *file, const long line, const char *format, ...);
 extern void sfud_log_info(const char *format, ...);
@@ -47,6 +55,37 @@ extern void sfud_log_info(const char *format, ...);
 #define SFUD_SPI_CS_ON       TRUE
 #define SFUD_SPI_CS_OFF      FALSE 
 #define SFUD_TX_BUF_LEN      256
+
+
+#if defined CONFIG_TARGET_E2000Q || defined CONFIG_TARGET_E2000D
+#define SFUD_CONTROLLER_ID  SFUD_FSPIM2_INDEX /* E2000 Default Use SPI2 id  */
+
+#define TX_SLAVE_ID			FDDMA0_SPIM2_TX_SLAVE_ID
+#define RX_SLAVE_ID			FDDMA0_SPIM2_RX_SLAVE_ID
+
+#else
+#define SFUD_CONTROLLER_ID  SFUD_FSPIM0_INDEX /* Default Use SPI0 id */
+
+#define TX_SLAVE_ID 		FDDMA0_SPIM0_TX_SLAVE_ID
+#define RX_SLAVE_ID 		FDDMA0_SPIM0_RX_SLAVE_ID
+
+#endif
+
+#ifdef CONFIG_SFUD_TRANS_MODE_DDMA
+#define DDMA_CONTROLLER_ID  FDDMA0_ID
+#define FDDMA_TX_MAX_LEN    300 /* 目前SFUD实现方案中单次最大需要spi写入到flash的数据量为（256 + 5）字节 */
+#define FDDMA_RX_MAX_LEN    512 /* 目前SFUD实现方案中单次最大需要spi从flash读取的数据量上限为flash自身容量，这里为了减少控制器负载，人为定为512字节 */
+#define TX_CHAN_ID			0
+#define RX_CHAN_ID			1
+
+static FDdma ddma_instance;
+static FDdmaConfig ddma_config;
+static FDdmaChanConfig tx_chan_config;
+static FDdmaChanConfig rx_chan_config;
+
+static volatile boolean rx_dma_done = FALSE;
+static volatile boolean tx_dma_done = FALSE;
+#endif
 
 typedef struct 
 {
@@ -200,7 +239,7 @@ static int SfudSpiPortWaitRxDone(int timeout)
 {
     while (TRUE != sfud_spi_rx_done)
     {
-        fsleep_microsec(10);
+	FDriverMdelay(10);
         if (0 >= --timeout)
             break;
     }
@@ -291,6 +330,208 @@ err_ret:
 }
 #endif
 
+#ifdef CONFIG_SFUD_TRANS_MODE_DDMA
+static void FU8buff2U32buff(u32 *buff1, const u8 *buff2, u32 size)
+{
+    FASSERT(buff1 && buff2);
+
+    for (size_t i = 0; i < size; i++)
+    {
+        buff1[i] = buff2[i];
+    }
+
+    return;
+}
+
+static void FU32buff2U8buff(u8 *buff1, u32 *buff2, u32 size)
+{
+    FASSERT(buff1 && buff2);
+
+    for (size_t i = 0; i < size; i++)
+    {
+        buff1[i] = buff2[i];
+    }
+
+    return;
+}
+
+static void FDdmaSpimTxDMADone()
+{
+    tx_dma_done = TRUE;
+    return;
+}
+
+static void FDdmaSpimRxDMADone()
+{
+    rx_dma_done = TRUE;
+    return;
+}
+
+static FError FDdmaCtrlInit()
+{   
+    /* controller init */
+    FError ret = FT_SUCCESS;
+    ddma_config = *FDdmaLookupConfig(DDMA_CONTROLLER_ID);
+    ret = FDdmaCfgInitialize(&ddma_instance, &ddma_config);
+    if(FDDMA_SUCCESS != ret)
+    {
+        SFUD_ERROR("Ddma-%d init error: configuration failed.", DDMA_CONTROLLER_ID);
+	return ret;
+    }
+
+    /* irq set */
+    FDdmaRegisterChanEvtHandler(&ddma_instance, TX_CHAN_ID, FDDMA_CHAN_EVT_REQ_DONE, FDdmaSpimTxDMADone, NULL);
+    FDdmaRegisterChanEvtHandler(&ddma_instance, RX_CHAN_ID, FDDMA_CHAN_EVT_REQ_DONE, FDdmaSpimRxDMADone, NULL);
+
+    u32 cpu_id = 0;
+    GetCpuId(&cpu_id);
+    InterruptSetTargetCpus(ddma_instance.config.irq_num, cpu_id);
+    InterruptSetPriority(ddma_instance.config.irq_num, ddma_instance.config.irq_prority);
+    InterruptInstall(ddma_instance.config.irq_num, FDdmaIrqHandler, &ddma_instance, NULL); /* register intr callback */
+
+    return ret;
+}
+
+
+static FError FDdmaChanReset(FSpim *spim_p, u32* tx_buff, u32 tx_size, u32* rx_buff, u32 rx_size)
+{   
+    /* irq flag reset */
+    FError ret = FT_SUCCESS;
+    tx_dma_done = FALSE;
+    rx_dma_done = FALSE;
+
+    /* disable DDMA irq in gic */
+    InterruptMask(ddma_instance.config.irq_num);
+
+    FDdmaStop(&ddma_instance);
+
+    /* tx and rx channel deconfigure */
+    ret = FDdmaChanDeactive(&ddma_instance, TX_CHAN_ID);
+    ret = FDdmaChanDeconfigure(&ddma_instance, TX_CHAN_ID);
+    if (ret)
+    {
+    SFUD_ERROR("TX channel FDdmaChanDeconfigure failed: 0x%x", ret);
+    return FDDMA_ERR_IS_USED;
+    }
+
+    ret = FDdmaChanDeactive(&ddma_instance, RX_CHAN_ID);
+    ret = FDdmaChanDeconfigure(&ddma_instance, RX_CHAN_ID);
+    if (ret)
+    {
+        SFUD_ERROR("RX channel FDdmaChanDeconfigure failed: 0x%x", ret);
+	    return FDDMA_ERR_IS_USED;
+    }
+
+    /* tx channel reset */
+    tx_chan_config.slave_id = TX_SLAVE_ID;
+    tx_chan_config.ddr_addr = (uintptr)tx_buff;
+    tx_chan_config.dev_addr = spim_p->config.base_addr + FSPIM_DR_OFFSET;
+    tx_chan_config.req_mode = FDDMA_CHAN_REQ_TX;
+    tx_chan_config.timeout = 0xffff;
+    tx_chan_config.trans_len = tx_size * 4;
+
+    ret = FDdmaChanConfigure(&ddma_instance, TX_CHAN_ID, &tx_chan_config);
+    if (FDDMA_SUCCESS != ret)
+    {
+        SFUD_ERROR("Ddma init error: tx FDdmaChanConfigure failed: 0x%x.", ret);
+        return ret;
+    }
+
+    /* rx channel reset */
+    rx_chan_config.slave_id = RX_SLAVE_ID;
+    rx_chan_config.ddr_addr = (uintptr)rx_buff;
+    rx_chan_config.dev_addr = spim_p->config.base_addr + FSPIM_DR_OFFSET;
+    rx_chan_config.req_mode = FDDMA_CHAN_REQ_RX;
+    rx_chan_config.timeout = 0xffff;
+    rx_chan_config.trans_len = rx_size * 4;
+
+    ret = FDdmaChanConfigure(&ddma_instance, RX_CHAN_ID, &rx_chan_config);
+    if (FDDMA_SUCCESS != ret)
+    {
+        SFUD_ERROR("Ddma init error: rx FDdmaChanConfigure failed: 0x%x.", ret);
+        return ret;
+    }
+
+    InterruptUmask(ddma_instance.config.irq_num); /* enable DDMA irq */
+
+    if (FDdmaIsChanRunning(ddma_instance.config.base_addr, TX_CHAN_ID) || 
+        FDdmaIsChanRunning(ddma_instance.config.base_addr, RX_CHAN_ID))
+    {
+        SFUD_ERROR("RX or TX channel is already running!");
+	    return FDDMA_ERR_IS_USED;
+    }
+    
+	/* enable tx and rx channel and ready for use */
+    FDdmaChanActive(&ddma_instance, TX_CHAN_ID);
+    FDdmaChanActive(&ddma_instance, RX_CHAN_ID);
+
+    return ret;
+}
+
+static u32 temp_tx[FDDMA_TX_MAX_LEN] __attribute__((aligned(FDDMA_DDR_ADDR_ALIGMENT)));
+static u32 temp_rx[FDDMA_RX_MAX_LEN] __attribute__((aligned(FDDMA_DDR_ADDR_ALIGMENT)));
+
+static FError SfudSpiPortDdmaTransfer(FSpim *spim_p, const uint8_t *write_buf, size_t write_size, uint8_t *read_buf, size_t read_size)
+{   
+
+    if (write_size > FDDMA_TX_MAX_LEN || read_size > FDDMA_RX_MAX_LEN)
+    {
+        SFUD_ERROR("TX or RX single tranfer size error.");
+        return FDDMA_ERR_INVALID_INPUT;
+    }
+
+    SFUD_DEBUG("spim@%p beg+++++++++++++++++++++++++++++++++++++++++++++++++++", spim_p);
+    SFUD_DEBUG("++++  Write %d Bytes @%p: 0x%x, 0x%x, 0x%x",
+               write_size, write_buf,
+               ((NULL != write_buf) && (write_size > 0)) ? write_buf[0] : 0xff,
+               ((NULL != write_buf) && (write_size > 1)) ? write_buf[1] : 0xff,
+               ((NULL != write_buf) && (write_size > 2)) ? write_buf[2] : 0xff);
+    SFUD_DEBUG("++++  Read %d Bytes @%p: 0x%x, 0x%x, 0x%x",
+               read_size, read_buf,
+               ((NULL != read_buf) && (read_size > 0)) ? read_buf[0] : 0xff,
+               ((NULL != read_buf) && (read_size > 1)) ? read_buf[1] : 0xff,
+               ((NULL != read_buf) && (read_size > 2)) ? read_buf[2] : 0xff);
+    SFUD_DEBUG("spim@%p end+++++++++++++++++++++++++++++++++++++++++++++++++++", spim_p);
+
+    sfud_err result = SFUD_SUCCESS;
+    int timeout = 1000;
+     size_t total_size = write_size + read_size;
+    memset(temp_tx, 0x0, sizeof(temp_tx));
+    memset(temp_rx, 0x0, sizeof(temp_rx));
+    
+    if (write_size)
+    {   
+        FU8buff2U32buff(temp_tx, write_buf, write_size);
+    }
+    
+    FDdmaChanReset(spim_p, temp_tx, total_size, temp_rx, total_size);
+    result = FSpimTransferDMA(spim_p);
+    if(result != FT_SUCCESS)
+    {
+        SFUD_ERROR("Dma transfer failed.");
+    }
+    FDdmaStart(&ddma_instance);
+    /* wait for DDMA tx and rx done */
+    while (!tx_dma_done || !rx_dma_done)
+    {
+        if (--timeout <= 0)
+        {
+            SFUD_DEBUG("DDMA wait irq timeout, tx_dma_done: %s, rx_dma_done: %s", (tx_dma_done ? "TRUE" : "FALSE"), 
+                                                                                   (rx_dma_done ? "TRUE" : "FALSE"));
+            break;
+        }
+	FDriverMdelay(1);
+    }
+
+    if (read_size)
+    {
+        FU32buff2U8buff(read_buf, (temp_rx + write_size), read_size);
+    }
+
+    return result;
+}
+
+#endif
 
 static sfud_err FspiWriteRead(const sfud_spi *spi, const uint8_t *write_buf, size_t write_size, uint8_t *read_buf,
         size_t read_size) {
@@ -317,6 +558,11 @@ static sfud_err FspiWriteRead(const sfud_spi *spi, const uint8_t *write_buf, siz
 #ifdef CONFIG_SFUD_TRANS_MODE_INTRRUPT
     result = SfudSpiPortInterruptTransfer(spim_p, write_buf, write_size, read_buf, read_size);
 #endif
+
+#ifdef CONFIG_SFUD_TRANS_MODE_DDMA
+    result = SfudSpiPortDdmaTransfer(spim_p, write_buf, write_size, read_buf, read_size);
+#endif
+
     SfudSpiPortCsOnOff(spi_p,SFUD_SPI_CS_OFF);
 
 
@@ -376,6 +622,12 @@ sfud_err FSpimProbe(sfud_flash *flash)
     input_cfg.cpol = FSPIM_CPOL_LOW;
     input_cfg.n_bytes = FSPIM_1_BYTE; /* sfud only support 1 bytes read/write */
     input_cfg.max_freq_hz = 12000000;
+
+
+#ifdef CONFIG_SFUD_TRANS_MODE_DDMA
+    input_cfg.en_dma = TRUE;
+    FDdmaCtrlInit();
+#endif
 
     if (FSPIM_SUCCESS != FSpimCfgInitialize(spim_p, &input_cfg))
     {
