@@ -1,3 +1,33 @@
+# Phytium Standalone SDK 2024-04-02 ChangeLog
+
+Change Log since 2024-04-02
+
+## doc
+
+- Update the download link in use_in_phytium_pi.md
+
+
+# Phytium Standalone SDK 2024-04-01 ChangeLog
+
+Change Log since 2024-04-01
+
+## third-party
+
+- Clear redundant codes in FSDIFHOST_TransferFunction_Irq
+
+# Phytium Standalone SDK 2024-04-01 ChangeLog
+
+Change Log since 2024-3-29
+
+# example
+
+- change ai example with format
+- change i2s example with defined
+
+# third-party
+
+- change lvgl src.mk for solving issue 98
+
 # Phytium Standalone SDK 2024-03-29 ChangeLog
 
 Change Log since 2024-3-28
@@ -76,7 +106,7 @@ Change Log since 2024-3-25
 
 ## example
 
-- add i2s_play_from_recod example 
+- add i2s_play_from_recod example
 
 ## driver
 
@@ -123,7 +153,7 @@ Change Log since 2024-03-19
 
 Change Log since 2024-03-13
 
-## example 
+## example
 
 - update I2C, PIN, SD, SFUD, SPIFFS, SPI, SERIAL etc. examples to adapt to new auto test tool
 
@@ -131,7 +161,7 @@ Change Log since 2024-03-13
 
 Change Log since 2024-03-08
 
-## example 
+## example
 
 - Modify gic and gpio example to fit pd2308
 
@@ -139,7 +169,7 @@ Change Log since 2024-03-08
 
 Change Log since 2024-03-08
 
-## example 
+## example
 
 - Modify can,i3c example to automate testing
 
@@ -147,11 +177,11 @@ Change Log since 2024-03-08
 
 Change Log since 2024-03-12
 
-## soc 
+## soc
 
 - delete the config of CONFIG_USE_SPINLOCK
 
-## common 
+## common
 
 - add exit func for loginfo to avoid spinlock locked in fdebug.c
 
@@ -163,7 +193,7 @@ Change Log since 2024-03-12
 
 - Update L3 cache policy
 
-## example 
+## example
 
 - Update readme
 
@@ -179,16 +209,15 @@ Change Log since 2024-03-12
 
 Change Log since 2024-03-11
 
-## example 
+## example
 
 - Modify ipc && pcie && pmu && psci example to automate auto_testing.
-
 
 # Phytium Standalone SDK 2024-03-11 ChangeLog
 
 Change Log since 2024-03-11
 
-## example 
+## example
 
 - Modify ipc example to automate auto_testing.
 - Modify network example to automate auto_testing.
@@ -197,7 +226,7 @@ Change Log since 2024-03-11
 
 Change Log since 2024-03-08
 
-## example 
+## example
 
 - Modify example to automate testing
 
@@ -205,7 +234,7 @@ Change Log since 2024-03-08
 
 Change Log since 2024-03-08
 
-## example 
+## example
 
 - Fix some examples error and update default configs
 
@@ -222,7 +251,7 @@ Change Log since 2024-03-07
 - Add i3c driver
 - Modify gpio, spim driver
 
-## example 
+## example
 
 - Add i3c and pmbus examples
 - Modify i2c, gpio examples
@@ -239,7 +268,7 @@ Change Log since 2024-03-07
 
 Change Log since 2024-03-02
 
-## common 
+## common
 
 - Modify fdebug.c to avoid the stack overflow
 
@@ -262,7 +291,7 @@ Change Log since 2024-03-01
 ## drivers
 
 - solve GDMA driver wr clerical error
- 
+
 ## arch
 
 - add end print func
@@ -286,7 +315,7 @@ Change Log since 2024-02-28
 
 ## soc
 
-- printf may not be use uart,so change the printf function and add *FPrintfCall 
+- printf may not be use uart,so change the printf function and add *FPrintfCall
 
 ## third-party
 

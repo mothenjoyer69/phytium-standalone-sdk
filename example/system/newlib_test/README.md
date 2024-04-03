@@ -48,7 +48,7 @@ Newlib是一个面向嵌入式系统的c运行库。
 > 配置成E2000D，对于其它平台，使用对应的默认配置，如E2000d 32位:
 
 ```
-$ make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch32_demo_template
+$ make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch32_demo_newlib
 ```
 
 - 在host侧完成构建

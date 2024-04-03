@@ -541,15 +541,6 @@ static status_t FSDIFHOST_TransferFunction_Irq(sdmmchost_t *host, sdmmchost_tran
     if (!dev->err_occur)
     {
         /* in IRQ mode, read PIO data after recv DTO flag */
-        if (!(host->config.enableDMA) && (NULL != content->data) && (NULL != content->data->rxData))
-        {
-            assert (FSDIF_PIO_TRANS_MODE == dev->hc.config.trans_mode);
-            if (FSDIF_SUCCESS != FSdifPIOReadData(&dev->hc, cmd_data->data_p))
-            {
-                status = kStatus_NoData;
-                return status; 
-            }
-        }
 
         if (FSDIF_SUCCESS != FSdifGetCmdResponse(&dev->hc, cmd_data))
         {
