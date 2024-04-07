@@ -402,6 +402,18 @@ void SetupRxBds(FXmacLwipPort *instance_p, FXmacBdRing *rxring)
     }
 }
 
+void FXmacRecvIsrHandler(void *arg)
+{
+    FXmacLwipPort *instance_p;
+    FXmacConfig *config_p;
+    FASSERT(arg != NULL);
+    
+    instance_p = (FXmacLwipPort *)arg;
+    config_p = &instance_p->instance.config ;
+    FXMAC_WRITEREG32(config_p->base_address, FXMAC_IDR_OFFSET, BIT(1));
+    instance_p->recv_flg ++;
+}
+
 void FXmacRecvHandler(void *arg)
 {
     struct pbuf *p;
@@ -1054,7 +1066,7 @@ static void FXmacSetupIsr(FXmacLwipPort *instance_p)
     InterruptSetTargetCpus(instance_p->instance.config.queue_irq_num[0], cpu_id);
     /* Setup callbacks */
     FXmacSetHandler(&instance_p->instance, FXMAC_HANDLER_DMASEND, FXmacSendHandler, instance_p);
-    FXmacSetHandler(&instance_p->instance, FXMAC_HANDLER_DMARECV, FXmacRecvHandler, instance_p);
+    FXmacSetHandler(&instance_p->instance, FXMAC_HANDLER_DMARECV, FXmacRecvIsrHandler, instance_p);
     FXmacSetHandler(&instance_p->instance, FXMAC_HANDLER_ERROR, FXmacErrorHandler, instance_p);
     FXmacSetHandler(&instance_p->instance, FXMAC_HANDLER_LINKCHANGE, FXmacLinkChange, instance_p);
 

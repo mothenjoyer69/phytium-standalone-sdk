@@ -120,6 +120,7 @@ typedef struct
 
     struct LwipPort *stack_pointer; /* Docking data stack data structure */
     u8 hwaddr[FXMAX_MAX_HARDWARE_ADDRESS_LENGTH];
+    u32 recv_flg; /* Indicating how many receive interrupts have been triggered */
 }FXmacLwipPort;
 
 FXmacLwipPort * FXmacLwipPortGetInstancePointer(u32 FXmacLwipPortInstanceID);

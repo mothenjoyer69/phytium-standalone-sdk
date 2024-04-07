@@ -1,3 +1,3 @@
 
-DRIVERS_CSRCS += fdrivers_port.c
+CSRCS_RELATIVE_FILES += fdrivers_port.c
 

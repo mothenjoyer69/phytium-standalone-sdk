@@ -2,7 +2,7 @@
 
 menu "Linker Options"
 
-    choice 
+    choice SELECT_LINKER_SCRIPT_TYPE
         prompt "Select Linker Script Template"
         optional
         default DEFAULT_LINKER_SCRIPT

@@ -17,7 +17,6 @@ endif
 include $(SDK_DIR)/arch/include.mk
 
 # drivers
-
 include $(SDK_DIR)/drivers/include.mk
 
 # soc
@@ -32,5 +31,5 @@ BUILD_INC_PATH_DIR += $(PROJECT_DIR)
 ifdef CONFIG_USE_BAREMETAL
 # third party
 include $(SDK_DIR)/third-party/include.mk
-
+include $(SDK_DIR)/drivers/port/include.mk
 endif

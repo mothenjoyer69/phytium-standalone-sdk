@@ -62,12 +62,6 @@ typedef u64 tick_t;
 typedef u32 tick_t;
 #endif
 
-/** @}*/
-#if !defined(LONG) || !defined(ULONG)
-typedef long LONG;
-typedef unsigned long ULONG;
-#endif
-
 #define ULONG64_HI_MASK 0xFFFFFFFF00000000U
 #define ULONG64_LO_MASK ~ULONG64_HI_MASK
 

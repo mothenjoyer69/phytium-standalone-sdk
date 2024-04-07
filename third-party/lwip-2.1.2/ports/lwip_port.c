@@ -52,6 +52,7 @@
 #include "fprintk.h"
 #include "fdebug.h"
 #include "fassert.h"
+#include "fdrivers_port.h"
 #if !NO_SYS
 #include "lwip/tcpip.h"
 #endif
@@ -228,7 +229,7 @@ void LwipPortInputThread(struct netif *netif)
 	struct LwipPort *emac;
 	FASSERT(netif != NULL);
 	emac = (struct LwipPort *)netif->state;
-	vTaskDelay(1000);
+	FDriverSdelay(1);
 	while (1)
 	{
 		/* sleep until there are packets to process

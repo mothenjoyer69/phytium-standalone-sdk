@@ -222,6 +222,7 @@ a lot of data that needs to be copied, this should be set high. */
  */
 #ifdef CONFIG_ARP_QUEUEING_EN
         #define ARP_QUEUEING                    1
+        #define ARP_QUEUE_LEN         CONFIG_IP_REASS_MAX_PBUFS
 #else
         #define ARP_QUEUEING                    0
 #endif

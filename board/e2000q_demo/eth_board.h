@@ -13,7 +13,7 @@
  * 
  * FilePath: eth_board.h
  * Created Date: 2023-09-27 10:00:53
- * Last Modified: 2023-10-11 14:57:36
+ * Last Modified: 2024-04-02 17:04:15
  * Description:  This file is for recording the mac config on the e2000q-demo board.
  * 
  * Modify History:

@@ -13,7 +13,7 @@
  * 
  * FilePath: lwip_timer.c
  * Created Date: 2023-09-20 11:29:05
- * Last Modified: 2023-11-17 17:02:20
+ * Last Modified: 2024-04-02 15:10:11
  * Description:  This file is for lwip timer function implementation.
  * 
  * Modify History:
@@ -74,9 +74,7 @@ void LwipTestLoop(void)
     {
         if (netif->state)
         {
-#ifdef CONFIG_LWIP_RX_POLL
             LwipEthProcessLoop(netif);
-#endif
             LwipPortInput(netif);
             LinkDetectLoop(netif);
         }

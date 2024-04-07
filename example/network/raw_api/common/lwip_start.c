@@ -190,9 +190,7 @@ void LwipTestLoop(void)
     {
         if (netif->state)
         {
-#ifdef CONFIG_LWIP_RX_POLL
             LwipEthProcessLoop(netif);
-#endif
             LwipPortInput(netif);
             LinkDetectLoop(netif);
         }

@@ -106,7 +106,7 @@ static FError FSdifSetupDMADescriptor(FSdif *const instance_p, FSdifData *data_p
     if (data_p->datalen > instance_p->desc_list.desc_trans_sz)
     {
         desc_num = ((data_p->datalen / instance_p->desc_list.desc_trans_sz) +
-                (data_p->datalen % instance_p->desc_list.desc_trans_sz));
+                   (data_p->datalen % instance_p->desc_list.desc_trans_sz) ? 1 : 0);
     }
 
     if (desc_num > desc_list->desc_num)

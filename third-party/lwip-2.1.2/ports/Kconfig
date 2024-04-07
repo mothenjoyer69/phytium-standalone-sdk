@@ -18,9 +18,4 @@ menu "LWIP Port Configuration"
             bool "FSDIF"
 
     endchoice # LWIP_GMAC_CTRL_TYPE
-
-    config LWIP_RX_POLL
-        bool "RX_POLL_MODE"
-        default n
-    
 endmenu

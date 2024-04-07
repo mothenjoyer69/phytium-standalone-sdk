@@ -34,6 +34,21 @@ libdrivers.json:
 	$(call invoke_make_in_directory,drivers,makefile,json,SDK_PYTHON_TOOLS_DIR="$(SDK_PYTHON_TOOLS_DIR)")
 BAREMETAL_IDE_JSON += $(BUILD_OUT_PATH)/libdrivers.json
 
+# drivers port
+ifdef CONFIG_USE_BAREMETAL
+$(BUILD_OUT_PATH)/libdrivers_port.a: libdrivers_port.a
+libdrivers_port.a: 
+	$(call invoke_make_in_directory,drivers/port,makefile,all,)
+libdrivers_port_debug:
+	$(call invoke_make_in_directory,drivers/port,makefile,debug,)
+libdrivers_port_info:
+	$(call invoke_make_in_directory,drivers/port,makefile,compiler_info,)
+BAREMETAL_LIBS+= $(BUILD_OUT_PATH)/libdrivers_port.a
+$(BUILD_OUT_PATH)/libdrivers_port.json: libdrivers_port.json
+libdrivers_port.json:
+	$(call invoke_make_in_directory,drivers/port,makefile,json,SDK_PYTHON_TOOLS_DIR="$(SDK_PYTHON_TOOLS_DIR)")
+BAREMETAL_IDE_JSON += $(BUILD_OUT_PATH)/libdrivers_port.json
+endif
 
 # soc arch code
 $(BUILD_OUT_PATH)/libarch.a: libarch.a

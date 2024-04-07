@@ -13,7 +13,7 @@
  * 
  * FilePath: lwip_cmd.c
  * Created Date: 2023-09-28 11:25:44
- * Last Modified: 2023-10-24 10:31:45
+ * Last Modified: 2024-04-03 15:41:48
  * Description:  This file is for lwip startup example cmd catalogue.
  * 
  * Modify History:
@@ -51,7 +51,7 @@ static void  LwipStartupExampleCheckState(void)
     switch(init_flag_mask)
     {
         case IPV4_EXAMPLE_RUNNING:
-            printf("Lwip ipv4 example is running, we need to deinitialize it first! \r\n ");
+            printf("Lwip ipv4 example is running, we need to deinitialize it first! \r\n");
             LwipIpv4TestDeinit();
             init_flag_mask=EXAMPLE_IDLE;
             break;

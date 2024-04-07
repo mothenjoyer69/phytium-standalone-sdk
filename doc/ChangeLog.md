@@ -1,3 +1,37 @@
+# Phytium Standalone SDK 2024-04-07 ChangeLog
+
+Change Log since 2024-04-03
+
+## common
+
+- remove unused data type
+
+## drivers
+
+- compile drviers/port only for baremental
+- fix sdif driver oversize bug when buffer size not times of 0x1000
+
+## third-party
+
+- fix lwip delay calls
+
+
+# Phytium Standalone SDK 2024-04-03 ChangeLog
+
+Change Log since 2024-03-25
+
+## example
+
+- delete CONFIG_LWIP_RX_POLL,which means interrupt context have been used in packet receiving
+- change CONFIG_IP_REASS_MAX_PBUFS:16->32
+- all network example config are updated
+
+## third-party
+
+- modify function ethernetif_input to increase packet processing speed
+- interrupt handling packet changed to interrupt context handling packet,which solved high load ping timeout problems
+- add macro ARP_QUEUE_LEN in lwipopts.h,which solved first ping a big packet timeout problem
+
 # Phytium Standalone SDK 2024-04-02 ChangeLog
 
 Change Log since 2024-04-02

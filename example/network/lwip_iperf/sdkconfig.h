@@ -157,7 +157,6 @@
 #define CONFIG_LWIP_FXMAC
 /* CONFIG_LWIP_FGMAC is not set */
 /* CONFIG_LWIP_FSDIF is not set */
-/* CONFIG_LWIP_RX_POLL is not set */
 /* end of LWIP Port Configuration */
 #define CONFIG_LWIP_NO_SYS
 #define CONFIG_LWIP_LOCAL_HOSTNAME "phytium"
@@ -195,7 +194,7 @@
 #define CONFIG_LWIP_IP4_REASSEMBLY
 #define CONFIG_LWIP_IP4_FRAG
 /* CONFIG_LWIP_IP_FORWARD is not set */
-#define CONFIG_IP_REASS_MAX_PBUFS 16
+#define CONFIG_IP_REASS_MAX_PBUFS 32
 /* end of IPV4 */
 
 /* ICMP */
