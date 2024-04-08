@@ -58,7 +58,7 @@ extern "C"
 #define SDIO_BLOCK_SIZE        256UL /* most tested sdio cards have 256 block size by default */
 #define SD_START_BLOCK         0 /* assing start block index \
                                     at least start from 500M address to protect firmware */
-#define SD_USE_BLOCK           3
+#define SD_USE_BLOCK           10
 #define SD_TOTAL_BLOCKS        (SD_BENCH_SIZE / SD_BLOCK_SIZE)
 
 /**************************** Type Definitions *******************************/

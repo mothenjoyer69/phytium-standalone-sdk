@@ -1,3 +1,15 @@
+# Phytium Standalone SDK 2024-04-08 ChangeLog
+
+Change Log since 2024-04-07
+
+## drivers
+
+- fix sdif descriptor num calculation
+
+## example
+
+- put more blocks in sdif read-write test
+
 # Phytium Standalone SDK 2024-04-07 ChangeLog
 
 Change Log since 2024-04-03
