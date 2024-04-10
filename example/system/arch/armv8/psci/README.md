@@ -1,5 +1,8 @@
 # PSCI 测试
 
+- 本例程已经经过多元异构系统部署方案整改，`amp_config.json`具体配置方式含义参考[多元异构系统部署](../../../../system/amp/amp_tools_example/README.md)
+- 新的方案只生成一个组合镜像(包含多个子镜像),由引导程序进行镜像解析,多核启动.
+
 ## 1. 例程介绍
 
 `<font size="1">`介绍例程的用途，使用场景，相关基本概念，描述用户可以使用例程完成哪些工作 `</font><br />`
@@ -28,54 +31,49 @@
 
 > `<font size="1">`依赖哪些驱动、库和第三方组件，如何完成配置（列出需要使能的关键配置项）`</font><br />`
 
-- 本例子已经提供好具体的编译指令，以下进行介绍:
+本例程提供独特的编译指令，具体如下：
 
-  1. make all                 编译./psci_test  ./psci_slave 下的项目工程
-  2. make clean               清理./psci_test  ./psci_slave 下的编译结果
-  3. make image                将 ./psci_test  ./psci_slave 下的目标elf 打包并复制到目标路径下
-  4. make list_kconfig	当前工程支持哪些配置文件，对于psci_test、psci_slave这两个工程需要在各自的根路径下使用此指令，在此根目录下查看的是boot程序的配置文件
-  5. make load_kconfig LOAD_CONFIG_NAME=`<kconfig configuration files>` 基于“make list_kconfig”列举的配置文件进行加载。对于psci_test、psci_slave这两个工程需要在各自的根路径下使用此指令，保持两个目录加载配置的两个工程SOC型号以及AARCHxx一致。在此文档同目录下使用此指令，加载的是boot程序的配置文件,也需要保持SOC型号以及AARCHxx一致。
-- 具体使用方法为：
-
-  - 在此文档的根目录下
+  1. make menuconfig_test   配置主核中的相关参数
+  2. make menuconfig_slave    配置从核中的相关参数
+  3. make backupconfig        将配置的主核与从核参数保存
+  4. make clean               清理./下的编译结果
+  5. make amp_make AMP_CONFIG=config[num] 将当前目录下的amp_config.json定义的配置项编译打包,config[num]为配置项的名称
+  6. 具体使用方法为：
+  - 为了方便快速配置测试，本项目配置文件列举了11个默认配置项目，会同时加载apu、rpu的默认配置，然后使用`make amp_make AMP_CONFIG=config[num]`命令进行对应soc的对应aarch编译
+  - 在当前 makefile 目录下
   - make + 以上指令
 
 ### 2.3 构建和下载
 
 > `<font size="1">`描述构建、烧录下载镜像的过程，列出相关的命令 `</font><br />`
 
-- 以E2000D aarch32 为例按照以下步骤配置以及编译测试程序：
+- 以E2000Q为例：
 
-1. 在example\arch\armv8\psci 目录下输入"make list_kconfig",查看已经支持的配置项：
-![list_kconfig](figs/list_kconfig.png)
+通过amp_config.json我们可以看到config0，config1分别代表目录下的aarch64、aarch32配置项，输入：
 
-2. 在example\arch\armv8\psci 目录下输入"make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch32_demo_boot",选择引导程序加载为e2000d aarch32 工作模式
-3. 进入example\arch\armv8\psci\psci_test 目录，输入"make list_kconfig",查看已经支持的配置项：
-![support_kconfig](figs/support_kconfig.png)
-4. 在example\arch\armv8\psci\psci_test 目录下，输入"make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch32_demo_psci",选择主核对应的工作模式
-5. 进入example\arch\armv8\psci\psci_test\psci_slave 目录,输入"make list_kconfig"",查看已经从核支持的配置项：
-![slave_support_kconfig](figs/slave_support_kconfig.png)
-6. 在example\arch\armv8\psci\psci_test\psci_slave 目录下，输入"make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch32_demo_psci_slave",选择从核对应的工作模式。
-7. 返回example\arch\armv8\psci 目录，依次输入"make clean" "make all" ,则可以对整个多核工程进行编译了
-![make_psci](figs/make_psci.png)
+```
+make amp_make AMP_CONFIG=config0
+```
+
+然后进行编译,在目标目录下/mnt/d/tftboot/生成 baremetal.elf 文件，如果您没有此路径，可自行使用packed_image.elf即可
+
+- 网口烧录请参考：
+  [SDK 使用说明](https://gitee.com/phytium_embedded/phytium-standalone-sdk/blob/release/doc/reference/usr/usage.md)
+- 利用串口终端工具,烧录镜像
+
+```
+setenv ipaddr 192.168.4.20;
+setenv serverip 192.168.4.50;
+setenv gatewayip 192.168.4.1;
+tftpboot f0000000 baremetal.elf;
+bootelf -p f0000000
+```
 
 ### 2.4 输出与实验现象
 
 > `<font size="1">`描述输入输出情况，列出存在哪些输入，对应的输出是什么（建议附录相关现象图片）`</font><br />`
 
 #### 操作步骤
-
-1. 在Ubuntu环境下搭建好tftp 环境
-2. 在完成2.3 步骤之后会在example\arch\armv8\psci 的目录下生成 e2000d_aarch32_demo_boot.elf
-3. 按照以下方式将elf 文件烧录至开发板内存种
-
-```
-    setenv ipaddr 192.168.4.20            
-    setenv serverip 192.168.4.50          
-    setenv gatewayip 192.168.4.1         
-    tftpboot f0000000 boot.elf            
-    bootelf -p f0000000                   
-```
 
 1. 程序内交互命令：
 
@@ -84,12 +82,15 @@
 ```
 
 - 此命令用于查看当前psci 例程支持的特性
+
 ![psci_feature](figs/psci_feature.png)
+
 ```c
   psci amp
 ```
 
 - 此命令用于主核与从核之间进行cpu hotplug 操作的特性
+
 ![master_slave_test](figs/master_slave_test.png)
 
 

@@ -29,6 +29,11 @@
 #include "fsleep.h"
 
 extern int FLibmetalExample(void);
+/*需要加锁时候定义(无特殊保护情况不建议开启)*/
+void SpinInit(void)
+{
+    SpinlLockSet(0x80000000);
+}
 
 int main(void)
 {

@@ -68,7 +68,6 @@
 #define CONFIG_DEFAULT_DEBUG_PRINT_UART1
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART0 is not set */
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART2 is not set */
-#define CONFIG_SPIN_MEM 0x80000000
 /* end of Soc configuration */
 
 /* Board Configuration */
@@ -98,10 +97,10 @@
 /* Sdk common configuration */
 
 /* CONFIG_LOG_VERBOS is not set */
-#define CONFIG_LOG_DEBUG
+/* CONFIG_LOG_DEBUG is not set */
 /* CONFIG_LOG_INFO is not set */
 /* CONFIG_LOG_WARN is not set */
-/* CONFIG_LOG_ERROR is not set */
+#define CONFIG_LOG_ERROR
 /* CONFIG_LOG_NONE is not set */
 /* CONFIG_LOG_EXTRA_INFO is not set */
 #define CONFIG_LOG_DISPALY_CORE_NUM

@@ -34,6 +34,12 @@
 #define LIBMETAL_MAIN_DEBUG_W(format, ...) FT_DEBUG_PRINT_W(LIBMETAL_MAIN_DEBUG_TAG, format, ##__VA_ARGS__)
 #define LIBMETAL_MAIN_DEBUG_E(format, ...) FT_DEBUG_PRINT_E(LIBMETAL_MAIN_DEBUG_TAG, format, ##__VA_ARGS__)
 
+/*需要加锁时候定义(无特殊保护情况不建议开启)*/
+void SpinInit(void)
+{
+    SpinlLockSet(0x80000000);
+}
+
 int main(void)
 {
     struct metal_device *device;

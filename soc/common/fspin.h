@@ -11,55 +11,37 @@
  * See the Phytium Public License for more details.
  *
  *
- * FilePath: fsmp.c
+ * FilePath: fspin.h
  * Date: 2022-02-10 14:53:42
- * LastEditTime: 2022-02-17 17:58:14
- * Description:  This files is for a way to provide spinlocks for multicore operations
+ * LastEditTime: 2022-02-17 17:58:18
+ * Description:  This file is for spinlock function
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * v1.1   carl      2022-12-30   add init function
- * v1.2   cark      2023-02-28   Use GCC built-in functions to implement spinlock 
+ *  1.0   carl       2023-02-28   Use GCC built-in functions to implement spinlock
  */
 
-#include "fsmp.h"
-#include "sdkconfig.h"
+
+#ifndef COMMON_FSMP_H
+#define COMMON_FSMP_H
+
 #include "ftypes.h"
-#include "fatomic.h"
 
 
-typedef struct  
+#ifdef __cplusplus
+extern "C"
 {
-	int v;
-}FCpuLock;
+#endif
 
+void SpinInit(void);
+void SpinLock(void);
+void SpinUnlock(void);
+void SpinlLockSet(uintptr addr);
 
-#ifdef CONFIG_SPIN_MEM
-    FCpuLock *_lock = (FCpuLock *)CONFIG_SPIN_MEM;
-#else
-    FCpuLock _static_lock ;
-    FCpuLock *_lock = &_static_lock ;
+#ifdef __cplusplus
+}
 #endif
 
 
-void SpinUnlock(void)
-{
-    FATOMIC_UNLOCK(_lock->v);
-}
-
-void SpinLock(void)
-{
-
-    while(FATOMIC_LOCK(_lock->v,1))
-    {
-
-    }
-   
-}
-
-void SpinInit(void)
-{
-    FATOMIC_UNLOCK(_lock->v);
-}
-
+#endif // DEBUG

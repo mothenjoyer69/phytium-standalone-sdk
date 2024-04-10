@@ -12,7 +12,6 @@
 
 #define CONFIG_IPI_IRQ_NUM 9
 #define CONFIG_IPI_IRQ_NUM_PRIORITY 1
-#define CONFIG_SPIN_MEM 0x80000000
 #define CONFIG_IPI_CHN_BITMASK 4
 /* end of Amp Config */
 /* end of Project Configuration */

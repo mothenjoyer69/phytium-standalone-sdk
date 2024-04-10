@@ -1,5 +1,8 @@
 # GIC测试
 
+- 本例程已经经过多元异构系统部署方案整改，`amp_config.json`具体配置方式含义参考[多元异构系统部署](../../system/amp/amp_tools_example/README.md)
+- 新的方案只生成一个组合镜像(包含多个子镜像),由引导程序进行镜像解析,多核启动.
+
 ## 1. 例程介绍
 
 > `<font size="1">`介绍例程的用途，使用场景，相关基本概念，描述用户可以使用例程完成哪些工作 `</font><br />`
@@ -57,7 +60,6 @@
 
 项目相关配置参数如下：
 
-- CONFIG_SPIN_MEM（Spin-lock shared memory）： 多核打印时自选锁检查的地址
 - CONFIG_SHARE_BUFFER_BASE（Destination CPU communication mask）：主核与从核共享内存地址
 - CONFIG_SLAVE_ELF_ADDRESS（Wake up the function address from the core）：从核ELF 执行问价加载地址
 - CONFIG_SLAVE_CORE_ID（Slave target core）：从核ID
@@ -72,21 +74,29 @@
 
 本例程提供独特的编译指令，具体如下：
 
-- make config_e2000d_aarch64 将预设64bit E2000D 下的配置加载至主核与从核的工程中
-- make config_e2000d_aarch32 将预设32bit E2000D 下的配置加载至主核与从核的工程中
-- make config_e2000q_aarch64 将预设64bit E2000Q 下的配置加载至主核与从核的工程中
-- make config_e2000q_aarch32 将预设32bit E2000Q 下的配置加载至主核与从核的工程中
-- make config_phytiumpi_aarch64 将预设64bit phytiumpi 下的配置加载至主核与从核的工程中
-- make config_phytiumpi_aarch32 将预设32bit phytiumpi 下的配置加载至主核与从核的工程中
-- make config_pd2308_aarch64 将预设64bit pd2308 下的配置加载至主核与从核的工程中
-- make image 根据预设的参数，生成的ELF 执行文件拷贝至对应的TFTP目录下
-- make menuconfig_master 配置主核中的相关参数
-- make menuconfig_slave 配置从核中的相关参数
-- make backupconfig 将配置的主核与从核参数保存
+  1. make menuconfig_master   配置主核中的相关参数
+  2. make menuconfig_slave    配置从核中的相关参数
+  3. make backupconfig        将配置的主核与从核参数保存
+  4. make clean               清理./下的编译结果
+  5. make amp_make AMP_CONFIG=config[num] 将当前目录下的amp_config.json定义的配置项编译打包,config[num]为配置项的名称
+  6. 具体使用方法为：
+  - 为了方便快速配置测试，本项目配置文件列举了11个默认配置项目，会同时加载apu、rpu的默认配置，然后使用`make amp_make AMP_CONFIG=config[num]`命令进行对应soc的对应aarch编译
+  - 在当前 makefile 目录下
+  - make + 以上指令
 
 ### 2.3 构建和下载
 
 > `<font size="1">`描述构建、烧录下载镜像的过程，列出相关的命令 `</font><br />`
+
+- 以E2000Q为例：
+
+通过amp_config.json我们可以看到config0，config1分别代表目录下的aarch64、aarch32配置项，输入：
+
+```
+make amp_make AMP_CONFIG=config0
+```
+
+然后进行编译,在目标目录下/mnt/d/tftboot/生成 baremetal.elf 文件，如果您没有此路径，可自行使用packed_image.elf即可
 
 - 网口烧录请参考：
   [SDK 使用说明](https://gitee.com/phytium_embedded/phytium-standalone-sdk/blob/release/doc/reference/usr/usage.md)
@@ -96,7 +106,7 @@
 setenv ipaddr 192.168.4.20;
 setenv serverip 192.168.4.50;
 setenv gatewayip 192.168.4.1;
-tftpboot f0000000 baremetal_package.elf;
+tftpboot f0000000 baremetal.elf;
 bootelf -p f0000000
 ```
 

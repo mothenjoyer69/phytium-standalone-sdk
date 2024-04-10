@@ -30,9 +30,9 @@
 #include "sdkconfig.h"
 #include "ftypes.h"
 #include "fprintk.h"
-#ifdef CONFIG_USE_AMP
-    #include "fsmp.h"
-#endif
+
+#include "fspin.h"
+
 
 #include "fcpu_info.h"
 
@@ -97,13 +97,8 @@ typedef enum
 #endif
 
 
-#ifdef CONFIG_USE_AMP
 #define LOG_SPIN_LOCK() SpinLock();
-#define LOG_SPIN_UNLOCK() SpinUnlock() ;
-#else
-#define LOG_SPIN_LOCK()
-#define LOG_SPIN_UNLOCK()
-#endif
+#define LOG_SPIN_UNLOCK() SpinUnlock();
 
 #ifndef CONFIG_LOG_EXTRA_INFO
 #define EARLY_LOGE(tag, format, ...) FtDumpLogInfo(tag, FT_LOG_ERROR, LOG_COLOR_RED,format,##__VA_ARGS__)

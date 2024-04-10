@@ -77,7 +77,7 @@ static const FI2cSpeedModeInfo I2C_SPEED_CFG[FI2C_SPEED_MODE_MAX] =
 #define FI2C_INFO(format, ...) FT_DEBUG_PRINT_I(FI2C_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FI2C_DEBUG(format, ...) FT_DEBUG_PRINT_D(FI2C_DEBUG_TAG, format, ##__VA_ARGS__)
 
-#define FI2C_TIMEOUT 500
+#define FI2C_TIMEOUT 50000
 
 /************************** Function Prototypes ******************************/
 /**
@@ -282,11 +282,10 @@ FError FI2cWaitStatus(uintptr addr, u32 stat_bit)
     u32 timeout = 0;
 
     /* wait until statbit was set or timeout */
-    do
+    while (!((FI2C_READ_REG32(addr, FI2C_STATUS_OFFSET)) & stat_bit) && (FI2C_TIMEOUT > ++timeout))
     {
-        FDriverMdelay(2); /*wait 2 ms*/
+        FDriverUdelay(1); /*wait 1 us*/
     }
-    while (!((FI2C_READ_REG32(addr, FI2C_STATUS_OFFSET)) & stat_bit) && (FI2C_TIMEOUT > ++timeout));
 
     if (FI2C_TIMEOUT <= timeout)
     {

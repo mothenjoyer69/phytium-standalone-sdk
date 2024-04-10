@@ -43,6 +43,12 @@
 /************************** Function Prototypes ******************************/
 extern int FOpenampExample(void);
 
+/*需要加锁时候定义(无特殊保护情况不建议开启)*/
+void SpinInit(void)
+{
+    SpinlLockSet(0x80000000);
+}
+
 int main(void)
 {
     OPENAMP_MAIN_DEBUG_I("complier %s ,%s \r\n", __DATE__, __TIME__);

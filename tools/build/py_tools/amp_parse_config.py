@@ -469,5 +469,5 @@ if __name__ == "__main__":
     pack_elf_files(elf_files)
     
     sdk_path = os.environ.get('SDK_DIR')
-    select_and_replace_config(config_values,sdk_path + f'/tools/build/new_boot_code/configs',sdk_path + f'/tools/build/new_boot_code')
+    select_and_replace_config(config_values,sdk_path + f'/tools/build/boot_code/configs',sdk_path + f'/tools/build/boot_code')
     

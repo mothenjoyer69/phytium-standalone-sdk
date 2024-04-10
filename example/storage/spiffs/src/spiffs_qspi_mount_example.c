@@ -100,12 +100,6 @@ static int SfudSpiffsInit(void)
     spiffs_instance.fs_size = SPIFFS_SIZE;
     spiffs_instance.type = FSPIFFS_PORT_TO_FQSPI;
 
-    if (MOUNT_CONTROLLER_ID >= FSPI_NUM + FQSPI_NUM || MOUNT_CONTROLLER_ID < FSPI_NUM)
-    {
-        FSFUD_ERROR("MOUNT_CONTROLLER_ID wrong.");
-        return FSPIFFS_EXAMPLE_INVALID_PRAR;
-    }
-
     ret = FSpiffsInitialize(&spiffs_instance, MOUNT_CONTROLLER_ID);
 
     if (ret)

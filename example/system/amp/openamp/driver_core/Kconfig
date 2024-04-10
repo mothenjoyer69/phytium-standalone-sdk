@@ -27,10 +27,6 @@ mainmenu "Phytium Baremetal Configuration"
 		config IPI_IRQ_NUM_PRIORITY
 			int "Priority of internuclear communication interruption"
 			default 16
-		
-		config SPIN_MEM
-			hex "Spin-lock shared memory"
-			default 0x80000000
 
 		config TARGET_CPU_MASK
 			int "Destination CPU id"

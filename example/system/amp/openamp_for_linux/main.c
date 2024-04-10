@@ -25,6 +25,7 @@
 #include "finterrupt.h"
 #include "fcache.h"
 #include "sdkconfig.h"
+#include "fspin.h"
 /************************** Constant Definitions *****************************/
 
 /**************************** Type Definitions *******************************/

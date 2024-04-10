@@ -13,7 +13,7 @@
  * 
  * FilePath: main.c
  * Created Date: 2023-06-16 13:26:03
- * Last Modified: 2023-07-05 18:43:58
+ * Last Modified: 2024-04-09 19:23:34
  * Description:  This file is for
  * 
  * Modify History:
@@ -36,7 +36,7 @@
 
 int main(void)
 {
-    fsleep_seconds(2) ;
+    fsleep_seconds(6) ;/*wait slave core shutdown*/
 #if defined(CONFIG_USE_LETTER_SHELL)
     LSUserShellLoop();
 #else

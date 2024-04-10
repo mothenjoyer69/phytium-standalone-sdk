@@ -1,3 +1,44 @@
+# Phytium Standalone SDK 2024-04-10 ChangeLog
+
+Change Log since 2024-04-07
+
+## arch
+
+- remove CONFIG_USE_AMP
+
+## common
+
+- remove CONFIG_USE_AMP
+
+## doc
+
+- update how_to_use.md
+
+## drivers
+
+- fix IIC bug
+
+## example
+
+- update gicv3 and psci example
+
+## soc
+
+- fspin replace fsmp
+
+## tools
+
+- remove boot_code
+- rename new_boot_code to boot_code
+
+# Phytium Standalone SDK 2024-04-09 ChangeLog
+
+Change Log since 2024-04-09
+
+## example
+
+- spiffs example debug
+
 # Phytium Standalone SDK 2024-04-08 ChangeLog
 
 Change Log since 2024-04-07

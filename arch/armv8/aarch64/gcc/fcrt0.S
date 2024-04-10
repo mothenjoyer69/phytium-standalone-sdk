@@ -127,9 +127,9 @@ ldr x2,.LsbssEnd
 	isb
 
 
-#ifdef CONFIG_USE_AMP    
-    bl SpinInit               /* init spin lock init */
-#endif
+   
+    bl SpinInit               /* init spin lock if define */
+
     bl FEarlyUartProbe        /* init early uart */
 	bl InterruptEarlyInit
     bl FPsciInit

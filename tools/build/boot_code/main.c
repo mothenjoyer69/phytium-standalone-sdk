@@ -33,6 +33,7 @@
 #include "fcpu_info.h"
 #include "fimage_info.h"
 #include "fpsci.h"
+#include "fl3cache.h"
 #include "fsleep.h"
 
 #define IMAGE_DELAY_MAX 1000000000
@@ -63,6 +64,7 @@ static void * CheckElfStartAddress(void * address)
 static FError LoadCpu(void)
 {
     void * temp_address = &amp_img_start;
+    printf("amp_img_start:0x%x \n",amp_img_start);
     FImageInfo image_info ;
     u32 cpu_core_mask = 0 ;
     u32 cpu_id;
@@ -109,7 +111,6 @@ static FError LoadCpu(void)
         printf("Error: Failed to get CPU ID \r\n");
         return -3;
     }
-
     for (int i = 0; i< FCORE_NUM; i++)
     {
         if(((1<<i) & cpu_core_mask) && (i != cpu_id))

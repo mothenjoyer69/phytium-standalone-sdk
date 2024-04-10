@@ -138,7 +138,7 @@
 
 ### 1. 编写makefile文件
 
-在一个独立的目录下创建一个新的 `makefile`文件，并进行如下配置：
+在一个独立的目录下创建一个新的 `makefile`文件，以`example/system/amp/libmetal_test`为例 并进行如下配置：
 
 - 设置 `PROJECT_DIR`变量，该变量应指向当前工程的路径,需要使用绝对路径。
 
@@ -146,51 +146,38 @@
 
 - 设置 `AMP_PATH`变量，该变量表示需要参与多核构建的工程路径。
 
-- 引用 `include $(SDK_DIR)/tools/build/amp_makeall.mk`
+- 引用 `include $(SDK_DIR)/tools/build/makeall.mk`
   
     ```makefile
     PROJECT_DIR = $(CURDIR)
 
-    SDK_DIR = $(CURDIR)/../../..
+    SDK_DIR ?= $(CURDIR)/../../../..
 
 
     AMP_PATH += $(PROJECT_DIR)/apu_running
     AMP_PATH += $(PROJECT_DIR)/rpu_running
 
-    include $(SDK_DIR)/tools/build/amp_makeall.mk
+    include $(SDK_DIR)/tools/build/makeall.mk
 
     USR_BOOT_DIR	?= /mnt/d/tftboot
     ```
 
-如图5 所示，如果需要建立多核异构工程，可以按照图中的结构构建
-
-![1686018381398](image/how_to_use/1686018381398.png)
-
-图5. 多核异构程序文件结构
-
 ### 2. 配置工程
+
+配置工程之前，可以先阅读此[多元异构系统部署](../../../example/system/amp/amp_tools_example/README.md)教程说明
 
 多核工程会引入一个boot 程序会根据每个多核工程中配置信息自动将工程加载至指定的核心之上,多核工程的配置需要按照以下几个步骤进行：
 
-1. 在每个参与构建的工程中，使用make menuconfig ，配置当前工程工作的核心位置，以及当前工程特定的链接加载地址
+1. 在构建的工程中，创建一个新的 `amp_config.json`文件,按照教程说明修改配置
 
-    ![1686019565525](image/how_to_use/1686019565525.png)
+2. 在每个参与构建的工程中,将所需要参与构建工程（也就是json文件描述需要启动path路径下工程）`configs/`目录下的 CONFIG_IMAGE_LOAD_ADDRESS 配置内容进行区分
 
-    图6. 镜像工作核心配置
+3. 在每个参与构建的工程中，将所有参与构建工程配置的cpu 类型和架构内容进行统一
 
-2. 在每个参与构建的工程中，使用make menuconfig ,将所有参与构建的工程的soc 内容进行统一
-
-    ![1686019757548](image/how_to_use/1686019757548.png)
-
-    图7. 镜像soc配置
-
-3. 在每个参与构建的工程中，使用make menuconfig ,将所有参与构建的工程的cpu 架构 内容进行统一
-
-    ![1686019830855](image/how_to_use/1686019830855.png)
-
-    图8. 执行架构配置
-
-4. 在多核工程的根目录下通过,make menuconfig 配置boot 程序,要求与其他参与构建的工程在soc 与 cpu架构方面保持一致
+- 在参与多核工程的子目录下通过,可以采用如下更新配置：
+    1. 加载就配置：make load_kconfig LOAD_CONFIG_NAME=<kconfig configuration files>
+    2. 打开配置并修改：make menuconfig 
+    3. 保存修改配置到`./configs`下：make backup_kconfig
 
 ### 3. 编译调试过程
 

@@ -21,7 +21,7 @@
 
 $(SDK_DIR)/tools/build/
 .
-├── new_boot_code
+├── boot_code
 │   └── main.c              --> 解析镜像，启动处理器多核镜像
 ├── py_tools
 │   └── amp_parse_config.py --> 解析json配置文件，并进行编译打包
@@ -164,13 +164,13 @@ make amp_make AMP_CONFIG=config0
 amp_make:
 # 基于当前目录下current_config.config 进行amp 操作
 	@$(PYTHON) $(SDK_PYTHON_TOOLS_DIR)/amp_parse_config.py
-	$(MAKE) -C  $(SDK_DIR)/tools/build/new_boot_code all -j AMP_IMG_EXPORT_IMG=$(PROJECT_DIR)/packed.bin BUILD_OUT_PATH=$(PROJECT_DIR)/build/boot_build IMAGE_OUT_NAME=packed_image IMAGE_OUTPUT=$(PROJECT_DIR)/
+	$(MAKE) -C  $(SDK_DIR)/tools/build/boot_code all -j AMP_IMG_EXPORT_IMG=$(PROJECT_DIR)/packed.bin BUILD_OUT_PATH=$(PROJECT_DIR)/build/boot_build IMAGE_OUT_NAME=packed_image IMAGE_OUTPUT=$(PROJECT_DIR)/
 	cp ./packed_image.elf $(USR_BOOT_DIR)/baremetal.elf
 ```
 
 1. 通过 ` tools/build/py_tools/amp_parse_config.py `文件，对amp_path[*]指向的目录进行自动化编译
 
-2. 将编译好的多个例程可执行文件与启动引导程序` tools/build/new_boot_code `进行编译打包整合
+2. 将编译好的多个例程可执行文件与启动引导程序` tools/build/boot_code `进行编译打包整合
 
 
 ## 4. 如何解决问题

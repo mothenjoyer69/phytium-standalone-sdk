@@ -91,12 +91,4 @@ menu "Soc configuration"
     endchoice # DEBUG_PRINT_UART
 
 
-    # spinlock
-
-    config SPIN_MEM
-        hex "Spin-lock shared memory"
-        depends on USE_AMP
-        default 0x80000000
-
-
 endmenu
