@@ -50,7 +50,6 @@ extern "C" {
 #define FXMAC_LWIP_PORT_CONFIG_MULTICAST_ADDRESS_FILITER  BIT(1) /* Allow multicast address filtering  */
 #define FXMAC_LWIP_PORT_CONFIG_COPY_ALL_FRAMES BIT(2) /* enable copy all frames */
 #define FXMAC_LWIP_PORT_CONFIG_CLOSE_FCS_CHECK BIT(3) /* close fcs check */
-#define FXMAC_LWIP_PORT_CONFIG_RX_POLL_RECV BIT(4)  /* select poll mode */
 #define FXMAC_LWIP_PORT_CONFIG_UNICAST_ADDRESS_FILITER BIT(5) /* Allow unicast address filtering  */
 
 /* Phy */

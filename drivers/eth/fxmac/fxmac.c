@@ -75,7 +75,7 @@ static void FXmacHighSpeedConfiguration(FXmac *instance_p,u32 speed)
 
     reg_value = FXMAC_READREG32(instance_p->config.base_address, FXMAC_GEM_HSMAC);
 
-    FXMAC_PRINT_I("FXMAC_GEM_HSMAC is %x \r\n ", reg_value);
+    FXMAC_PRINT_I("FXMAC_GEM_HSMAC is %x \r\n", reg_value);
 }
 
 #if defined(FXMAC_CLK_TYPE_0)
@@ -89,7 +89,6 @@ static void FXmacHighSpeedConfiguration(FXmac *instance_p,u32 speed)
  */
 void FXmacSelectClk(FXmac *instance_p)
 {
-    u32 reg_value;
 
     u32 speed = instance_p->config.speed;
     FASSERT(instance_p != NULL);
@@ -163,7 +162,7 @@ void FXmacSelectClk(FXmac *instance_p)
         }
         else if (speed == FXMAC_SPEED_1000)
         {
-            FXMAC_PRINT_I("sgmii FXMAC_SPEED_1000 \r\n ");
+            FXMAC_PRINT_I("sgmii FXMAC_SPEED_1000 \r\n");
             FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_SRC_SEL_LN, 1);
             FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_DIV_SEL0_LN, 0x4);
             FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_GEM_DIV_SEL1_LN, 0x8);
@@ -257,7 +256,6 @@ void FXmacSelectClk(FXmac *instance_p)
 #elif defined(FXMAC_CLK_TYPE_2)
 void FXmacSelectClk(FXmac *instance_p)
 {
-    u32 reg_value;
 
     u32 speed = instance_p->config.speed;
     FASSERT(instance_p != NULL);
@@ -276,7 +274,6 @@ void FXmacSelectClk(FXmac *instance_p)
 #else
 void FXmacSelectClk(FXmac *instance_p)
 {
-    u32 reg_value;
 
     u32 speed = instance_p->config.speed;
     FASSERT(instance_p != NULL);
@@ -333,7 +330,6 @@ void FXmacSelectClk(FXmac *instance_p)
 void FXmacStart(FXmac *instance_p)
 {
     u32 reg_val;
-    u32 reg = 0;
 
     /* Assert bad arguments and conditions */
     FASSERT(instance_p != NULL);
@@ -363,7 +359,7 @@ void FXmacStart(FXmac *instance_p)
 
         reg_val = FXMAC_READREG32(instance_p->config.base_address,
                                   FXMAC_NWCTRL_OFFSET);
-        FXMAC_PRINT_I("endable receiver 0x%x \r\n ", reg_val);
+        FXMAC_PRINT_I("endable receiver 0x%x \r\n", reg_val);
         if ((!(reg_val & FXMAC_NWCTRL_RXEN_MASK)) == TRUE)
         {
             FXMAC_WRITEREG32(instance_p->config.base_address,
@@ -481,7 +477,7 @@ static u32 FXmacClkDivGet(FXmac *instance_p)
     }
 }
 
-static u32 FXmacConfigureCaps(FXmac *instance_p)
+static void FXmacConfigureCaps(FXmac *instance_p)
 {
     u32 read_regs = 0;
     FXmacConfig *config_p;
@@ -633,7 +629,6 @@ static void FXmacReset(FXmac *instance_p)
     u32 reg_val, write_reg = 0;
     u8 i;
     s8 mac_addr[6] = {0x0, 0x0, 0x0, 0x0, 0x0, 0x0};
-    u32 rx_buf_num;
 
     FASSERT(instance_p != NULL);
 
@@ -1010,7 +1005,7 @@ void FXmacSetQueuePtr(FXmac *instance_p, uintptr queue_p, u8 queue_num,
         else
         {
             FXMAC_WRITEREG32(instance_p->config.base_address,
-                             FXMAC_QUEUE_REGISTER_OFFSET(FXMAC_TXQ1BASE_OFFSET, queue_num),
+                             FXMAC_QUEUE_REGISTER_OFFSET(FXMAC_RXQ1BASE_OFFSET, queue_num),
                              (queue_p & ULONG64_LO_MASK) | (((queue_p == (uintptr)0)) ? 1 : 0));
         }
     }

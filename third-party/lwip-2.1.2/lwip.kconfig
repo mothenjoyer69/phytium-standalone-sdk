@@ -16,9 +16,6 @@ menu "LWIP Configuration"
         config USE_LWIP_APP_LWIPERF
             bool "Enable lwiperf func"
             default n
-        config USE_LWIP_APP_PING
-            bool "Enable ping func"
-            default n
         config USE_LWIP_APP_TFTP
             bool "Enable tftp func"
             default n
@@ -186,6 +183,13 @@ menu "LWIP Configuration"
                     The maximum number of simultaneously active LWIP
                     RAW protocol control blocks. The practical maximum
                     limit is determined by available heap memory at runtime.
+        config LWIP_RAW_RECVMBOX_SIZE
+        int "Default RAW receive mail box size"
+        depends on !LWIP_NO_SYS
+        default 6
+        range 6 64
+        help
+            Set RAW receive mail box size. The recommended value is 6.
 
     endmenu
 

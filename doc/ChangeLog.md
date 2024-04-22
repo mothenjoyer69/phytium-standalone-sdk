@@ -1,3 +1,62 @@
+# Phytium Standalone SDK 2024-04-22 ChangeLog
+
+Change Log since 2024-04-22
+
+## example
+
+- add pwm single channel example 
+
+- modify pwm example README
+
+## board
+
+- add PhytiumPI FIOPadSetPwmMux
+
+# Phytium Standalone SDK 2024-04-15 ChangeLog
+
+Change Log since 2024-04-15
+
+- add .gitlab-ci.yml file to start gitlab CI/CD func
+
+# Phytium Standalone SDK 2024-04-12 ChangeLog
+
+Change Log since 2024-04-12
+
+## drivers
+
+- modify fpciec_ep.c 
+
+## arch
+
+- modify faarch.h clz definition
+
+# Phytium Standalone SDK 2024-04-11 ChangeLog
+
+Change Log since 2024-04-11
+
+## drivers
+
+- remove some unused variables from xmac
+
+# Phytium Standalone SDK 2024-04-10 ChangeLog
+
+Change Log since 2024-04-07
+
+## drivers
+
+- delete redundant code and adjust code format
+
+## example
+
+- update all network example configs, which make ping app added by default when compiling code
+- adjust code format:delete redundant space after \r\n when using function printf
+
+## third-party
+
+- modified code of ping.c,which support ping host with ipv4
+- delete redundant code and adjust code format
+- add new macro DEFAULT_RAW_RECVMBOX_SIZE in lwipopts.h,which solved freertos can not ping using socket problem
+
 # Phytium Standalone SDK 2024-04-10 ChangeLog
 
 Change Log since 2024-04-07

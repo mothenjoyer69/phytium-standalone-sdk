@@ -164,7 +164,6 @@
 /* LWIP_APP */
 
 /* CONFIG_USE_LWIP_APP_LWIPERF is not set */
-/* CONFIG_USE_LWIP_APP_PING is not set */
 /* CONFIG_USE_LWIP_APP_TFTP is not set */
 /* end of LWIP_APP */
 

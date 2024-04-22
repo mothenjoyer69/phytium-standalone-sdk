@@ -112,7 +112,6 @@ FError FXmacBdRingCreate(FXmacBdRing *ring_ptr, uintptr phys_addr,
 {
     u32 i;
     uintptr bd_virt_addr;
-    uintptr bd_phy_addr;
     uintptr virt_addr_loc = virt_addr;
 
     /* In case there is a failure prior to creating list, make sure the
@@ -167,11 +166,9 @@ FError FXmacBdRingCreate(FXmacBdRing *ring_ptr, uintptr phys_addr,
     (void)memset((void *)virt_addr_loc, 0, (ring_ptr->separation * bd_count));
 
     bd_virt_addr = virt_addr_loc;
-    bd_phy_addr = phys_addr + ring_ptr->separation;
     for (i = 1U; i < bd_count; i++)
     {
         bd_virt_addr += ring_ptr->separation;
-        bd_phy_addr += ring_ptr->separation;
     }
 
     /* Setup and initialize pointers and counters */

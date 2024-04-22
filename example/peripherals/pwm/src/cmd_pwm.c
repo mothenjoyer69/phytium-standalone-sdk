@@ -36,15 +36,20 @@
 
 #include "pwm_dead_band_example.h"
 #include "pwm_dual_channel_example.h"
+#include "pwm_single_channel_example.h"
 
 /* usage info function for pwm example */
 static void FPwmExampleUsage(void)
 {
     printf("Usage:\r\n");
+    printf("pwm single_channel\r\n");
+    printf("-- run pwm single channel at controller \r\n");
+#ifdef CONFIG_FIREFLY_DEMO_BOARD
     printf("pwm dead_band\r\n");
     printf("-- run pwm dead band example at controller \r\n");
     printf("pwm dual_channel\r\n");
     printf("-- run pwm dual channel at controller \r\n");
+#endif
 }
 
 /* entry function for pwm example */
@@ -58,8 +63,12 @@ static int FPwmExampleEntry(int argc, char *argv[])
         FPwmExampleUsage();
         return -1;
     }
-
     /* parser example input args and run example */
+    if (!strcmp(argv[1], "single_channel"))
+    {
+        ret = FPwmSingleChannelExample();
+    }
+#ifdef CONFIG_FIREFLY_DEMO_BOARD
     if (!strcmp(argv[1], "dead_band"))
     {
         ret = FPwmDeadBandExample();
@@ -69,7 +78,7 @@ static int FPwmExampleEntry(int argc, char *argv[])
     {
         ret = FPwmDualChannelExample();
     }
-
+#endif
     return ret;
 }
 

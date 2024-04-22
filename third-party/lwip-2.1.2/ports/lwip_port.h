@@ -54,7 +54,6 @@ enum lwip_port_link_status {
 #define LWIP_PORT_MODE_MULTICAST_ADDRESS_FILITER  LWIP_PORT_CAPS(1) /* Allow multicast address filtering  */
 #define LWIP_PORT_MODE_COPY_ALL_FRAMES LWIP_PORT_CAPS(2) /* enable copy all frames */
 #define LWIP_PORT_MODE_CLOSE_FCS_CHECK LWIP_PORT_CAPS(3) /* close fcs check */
-#define LWIP_PORT_MODE_RX_POLL_RECV LWIP_PORT_CAPS(4)  /* select poll mode */
 #define LWIP_PORT_MODE_UNICAST_ADDRESS_FILITER LWIP_PORT_CAPS(5) /* Allow unicast address filtering  */
 /* driver type */
 #define LWIP_PORT_TYPE_XMAC 0

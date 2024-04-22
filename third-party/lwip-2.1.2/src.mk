@@ -6,8 +6,8 @@ LWIP_FILES += $(wildcard api/*.c) \
 				$(wildcard core/*.c) \
 				$(wildcard core/ipv4/*.c) \
 				$(wildcard core/ipv6/*.c) \
-				$(wildcard apps/if/*.c)
-
+				$(wildcard apps/if/*.c)   \
+				$(wildcard apps/ping/*.c)
 LWIP_FILES += netif/bridgeif.c \
 				netif/bridgeif_fdb.c \
 				netif/ethernet.c \
@@ -22,10 +22,6 @@ LWIP_FILES += netif/bridgeif.c \
 	ifdef CONFIG_USE_LWIP_APP_TFTP # src code of tftp app
 		LWIP_FILES += $(wildcard apps/tftp/*.c)
 	endif #CONFIG_USE_LWIP_APP_TFTP
-
-	ifdef CONFIG_USE_LWIP_APP_PING # src code of ping app
-		LWIP_FILES += $(wildcard apps/ping/*.c)
-	endif #CONFIG_USE_LWIP_APP_PING
 
 	ifdef CONFIG_USE_LWIP_APP_LWIPERF # src code of lwiperf app
 		LWIP_FILES += $(wildcard apps/lwiperf/*.c)

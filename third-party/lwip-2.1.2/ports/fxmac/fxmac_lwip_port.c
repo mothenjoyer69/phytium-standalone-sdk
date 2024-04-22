@@ -472,6 +472,7 @@ void FXmacRecvHandler(void *arg)
                3: Reserved, the value is not legal
            */
             hash_match = FXMAC_BD_GET_HASH_MATCH(curbdptr);
+            FXMAC_LWIP_PORT_XMAC_PRINT_I("hash_match is %d\r\n", hash_match);
     
             /* Invalidate RX frame before queuing to handle
              * L1 cache prefetch conditions on any architecture.
@@ -804,14 +805,12 @@ void FXmacErrorHandler(void *arg, u8 direction, u32 error_word)
             if (error_word & FXMAC_RXSR_RXOVR_MASK)
             {
                 FXMAC_LWIP_PORT_XMAC_PRINT_E("Receive over run\r\n");
-                FXmacRecvHandler(instance_p);
-                SetupRxBds(instance_p, rxring);
+                FXmacRecvHandler(arg);
             }
             if (error_word & FXMAC_RXSR_BUFFNA_MASK)
             {
                 FXMAC_LWIP_PORT_XMAC_PRINT_E("Receive buffer not available\r\n");
                 FXmacRecvHandler(arg);
-                SetupRxBds(instance_p, rxring);
             }
             break;
         case FXMAC_SEND:
@@ -1084,7 +1083,7 @@ static void FXmacInitOnError(FXmacLwipPort *instance_p)
     xmac_p = &instance_p->instance;
 
     /* set mac address */
-    status = FXmacSetMacAddress(xmac_p, (void *)(instance_p->hwaddr), 1);
+    status = FXmacSetMacAddress(xmac_p, (void *)(instance_p->hwaddr), 0);
     if (status != FT_SUCCESS)
     {
         FXMAC_LWIP_PORT_XMAC_PRINT_E("In %s:Emac Mac Address set failed...\r\n", __func__);
@@ -1241,11 +1240,6 @@ FError FXmacLwipPortInit(FXmacLwipPort *instance_p)
     if (status != FT_SUCCESS)
     {
         FXMAC_LWIP_PORT_XMAC_PRINT_E("In %s:EmacPs Configuration Failed....\r\n", __func__);
-    }
-
-    if (instance_p->feature & FXMAC_LWIP_PORT_CONFIG_RX_POLL_RECV)
-    {
-        xmac_p->mask &= (~FXMAC_IXR_RXCOMPL_MASK);
     }
 
     if ((instance_p->instance).config.caps & FXMAC_CAPS_TAILPTR)

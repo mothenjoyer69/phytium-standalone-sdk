@@ -41,6 +41,10 @@
     #warning "Please include sdkconfig.h"
 #endif
 
+#if !defined(CONFIG_FIREFLY_DEMO_BOARD)
+    #error "This example support only PhytiumPi !!!"
+#endif
+
 #include "pwm_common.h"
 #include "pwm_dual_channel_example.h"
 /************************** Constant Definitions *****************************/

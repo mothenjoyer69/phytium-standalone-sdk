@@ -102,7 +102,6 @@ FError FXmacSetHandler(FXmac *instance_p, u32 handler_type,
 void FXmacIntrHandler(s32 vector, void *args)
 {
     u32 reg_isr;
-    u32 reg_qx_isr;
     u32 reg_temp;
     u32 reg_ctrl;
     u32 tx_queue_id; /* 0 ~ FXMAC_QUEUE_MAX_NUM ,Index queue number */
@@ -259,13 +258,10 @@ void FXmacIntrHandler(s32 vector, void *args)
                 FXMAC_WRITEREG32(instance_p->config.base_address,
                                  FXMAC_RXSR_OFFSET, reg_temp);
 
-                /* Fix for CR # 692702. Write to bit 18 of net_ctrl
-                 * register to flush a packet out of Rx SRAM upon
-                 * an error for receive buffer not available. */
                 if ((reg_isr & FXMAC_IXR_RXUSED_MASK) != 0x00000000U)
                 {
                     reg_ctrl = FXMAC_READREG32(instance_p->config.base_address,
-                                               FXMAC_NWCTRL_OFFSET);
+                                                FXMAC_NWCTRL_OFFSET);
                     reg_ctrl |= (u32)FXMAC_NWCTRL_FLUSH_DPRAM_MASK;
 
                     /* add  */
@@ -344,14 +340,10 @@ void FXmacIntrHandler(s32 vector, void *args)
                 FXMAC_WRITEREG32(instance_p->config.base_address,
                                  FXMAC_RXSR_OFFSET, reg_temp);
 
-                /* Fix for CR # 692702. Write to bit 18 of net_ctrl
-                 * register to flush a packet out of Rx SRAM upon
-                 * an error for receive buffer not available. */
                 if ((reg_isr & FXMAC_IXR_RXUSED_MASK) != 0x00000000U)
                 {
-                    reg_ctrl =
-                        FXMAC_READREG32(instance_p->config.base_address,
-                                        FXMAC_NWCTRL_OFFSET);
+                    reg_ctrl = FXMAC_READREG32(instance_p->config.base_address,
+                                                FXMAC_NWCTRL_OFFSET);
                     reg_ctrl |= (u32)FXMAC_NWCTRL_FLUSH_DPRAM_MASK;
 
                     FXMAC_WRITEREG32(instance_p->config.base_address,

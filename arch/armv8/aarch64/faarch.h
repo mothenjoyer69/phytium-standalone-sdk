@@ -224,6 +224,7 @@ extern "C"
                            : "memory")
 
 /* Count leading zeroes (clz) */
+#ifndef CLZ
 #define CLZ(arg) (            \
 {                         \
     uint32_t rval;        \
@@ -233,6 +234,7 @@ extern "C"
                           : "r"(arg));      \
     rval;                 \
 })
+#endif
 
 #define MTCPDC(reg, val) __asm__ __volatile__("dc " #reg ",%0" \
         :                \

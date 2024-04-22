@@ -34,6 +34,7 @@
 
 #include "pwm_dead_band_example.h"
 #include "pwm_dual_channel_example.h"
+#include "pwm_single_channel_example.h"
 
 /************************** Constant Definitions *****************************/
 
@@ -54,10 +55,14 @@ int main()
     LSUserShellLoop();    
 #else
     /* if shell command is not enabled, run example one by one */
+    FPwmSingleChannelExample()
+    
+#ifdef CONFIG_FIREFLY_DEMO_BOARD
     FPwmDeadBandExample();
 
     FPwmDualChannelExample();
- 
+#endif
+
 #endif
     return 0;
 }

@@ -1,0 +1,159 @@
+/*
+ * Copyright : (C) 2023 Phytium Information Technology, Inc.
+ * All Rights Reserved.
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details.
+ *
+ *
+ * FilePath: pwm_single_channel_example.c
+ * Date: 2022-02-10 14:53:42
+ * LastEditTime: 2022-02-17 17:46:03
+ * Description:  This file is for pwm single channel example function implmentation
+ *
+ * Modify History:
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
+ * 1.0   zhangyan   2024/4/22   first release
+ */
+
+/***************************** Include Files *********************************/
+#include <stdio.h>
+#include <string.h>
+#include "ftypes.h"
+#include "fgeneric_timer.h"
+#include "fassert.h"
+#include "finterrupt.h"
+#include "fparameters.h"
+#include "fpwm.h"
+#include "fpwm_hw.h"
+#include "fcpu_info.h"
+#include "fsleep.h"
+#include "fio_mux.h"
+
+#include "sdkconfig.h"
+#ifndef SDK_CONFIG_H__
+    #warning "Please include sdkconfig.h"
+#endif
+
+#include "pwm_common.h"
+#include "pwm_single_channel_example.h"
+/************************** Constant Definitions *****************************/
+
+/**************************** Type Definitions *******************************/
+
+/************************** Variable Definitions *****************************/
+static FPwmCtrl pwm_ctrl;
+static FPwmConfig pwm_config;
+
+/***************** Macros (Inline Functions) Definitions *********************/
+
+/************************** Function Prototypes ******************************/
+
+/************************** Function *****************************************/
+
+static void FPwmCounterIrqCallback(void *args)
+{
+    FPwmCtrl *instance_p = (FPwmCtrl *)args;
+    FPWM_INFO("Pwm%d irq counter callback.", instance_p->config.instance_id);
+}
+
+static void FPwmFifoEmptyIrqCallback(void *args)
+{
+    FPwmCtrl *instance_p = (FPwmCtrl *)args;
+    FPWM_INFO("Pwm%d irq fifo empty callback", instance_p->config.instance_id);
+}
+
+static void FPwmIrqSet(FPwmCtrl *instance_p, u32 channel)
+{
+    u32 cpu_id;
+    GetCpuId(&cpu_id);
+    InterruptSetTargetCpus(instance_p->config.irq_num[channel], cpu_id);
+    FPwmRegisterInterruptHandler(instance_p, FPWM_INTR_EVENT_COUNTER,FPwmCounterIrqCallback, (void *)instance_p);
+    FPwmRegisterInterruptHandler(instance_p, FPWM_INTR_EVENT_FIFO_EMPTY,FPwmFifoEmptyIrqCallback, (void *)instance_p);
+
+    InterruptSetPriority(instance_p->config.irq_num[channel], instance_p->config.irq_prority[channel]);
+    InterruptInstall(instance_p->config.irq_num[channel], FPwmIntrHandler, (void *)instance_p, "pwm");
+    InterruptUmask(instance_p->config.irq_num[channel]);
+}
+
+int FPwmSingleChannelExample()
+{
+    u32 ret = FPWM_SUCCESS;
+    u32 pwm_id = PWM_TEST_ID;
+    FPwmVariableConfig pwm_cfg;
+    /*init iomux*/
+    FIOMuxInit(); 
+
+    /*set channel 0 and 1 iopad*/
+    FIOPadSetPwmMux(pwm_id, PWM_TEST_CHANNEL);
+
+    /*init pwm config*/
+    memset(&pwm_ctrl, 0, sizeof(pwm_ctrl));
+    memset(&pwm_config, 0, sizeof(pwm_config));
+    pwm_config = *FPwmLookupConfig(pwm_id);
+    ret = FPwmCfgInitialize(&pwm_ctrl, &pwm_config);
+    if (ret != FPWM_SUCCESS)
+    {
+        FPWM_ERROR("FPwmCfgInitialize failed.");
+        goto exit;
+    }
+
+    /*set pwm channel_0 configuration*/
+    memset(&pwm_cfg, 0, sizeof(pwm_cfg));
+    pwm_cfg.tim_ctrl_mode = FPWM_MODULO;
+    pwm_cfg.tim_ctrl_div = 500-1;
+    pwm_cfg.pwm_period = 10000;
+    pwm_cfg.pwm_pulse = 2000;
+    pwm_cfg.pwm_mode = FPWM_OUTPUT_COMPARE;
+    pwm_cfg.pwm_polarity = FPWM_POLARITY_NORMAL;
+    pwm_cfg.pwm_duty_source_mode = FPWM_DUTY_CCR;
+    ret = FPwmVariableSet(&pwm_ctrl, PWM_TEST_CHANNEL, &pwm_cfg);
+    if (ret != FPWM_SUCCESS)
+    {
+        FPWM_ERROR("FPwmVariableSet failed.");
+        goto exit;
+    }
+
+    /*enable channel_0 interrupt*/
+    FPwmIrqSet(&pwm_ctrl, PWM_TEST_CHANNEL);
+    /*enable pwm channel_0*/
+    FPwmEnable(&pwm_ctrl, PWM_TEST_CHANNEL);
+    for (int i = 0; i < PWM_PULSE_CHANGE_TIME; i++)
+    {
+        fsleep_seconds(1);
+        pwm_cfg.pwm_pulse = (pwm_cfg.pwm_pulse + PWM_PULSE_CHANGE) % pwm_cfg.pwm_period;
+        FPwmPulseSet(&pwm_ctrl, PWM_TEST_CHANNEL, pwm_cfg.pwm_pulse);
+        printf("count= %d, pwm_pulse = %d\n", i, pwm_cfg.pwm_pulse);
+        fsleep_seconds(1);
+    }
+
+    /* interrupt deinit */
+    InterruptMask(pwm_ctrl.config.irq_num[PWM_TEST_CHANNEL]);  
+
+    /*disable pwm*/
+    FPwmDisable(&pwm_ctrl, PWM_TEST_CHANNEL);
+
+    /*deinit pwm*/
+    FPwmDeInitialize(&pwm_ctrl);
+    /*deinit iopad*/
+    FIOMuxDeInit();
+
+exit:
+    /* print message on example run result */
+    if (ret == FPWM_SUCCESS)
+    {
+        printf("%s@%d: pwm single channel example [success].\r\n", __func__, __LINE__);
+    }
+    else
+    {
+        printf("%s@%d: pwm single channel example [failure], ret = %d \r\n", __func__, __LINE__, ret);
+    }
+
+    return ret;
+}

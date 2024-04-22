@@ -38,6 +38,10 @@
     #warning "Please include sdkconfig.h"
 #endif
 
+#if !defined(CONFIG_FIREFLY_DEMO_BOARD)
+    #error "This example support only PhytiumPi !!!"
+#endif
+
 #include "pwm_common.h"
 #include "pwm_dead_band_example.h"
 /************************** Constant Definitions *****************************/
@@ -48,9 +52,6 @@
 static FPwmCtrl pwm_ctrl;
 static FPwmConfig pwm_config;
 /***************** Macros (Inline Functions) Definitions *********************/
-
-/* pwm channel use, 0/1 */
-#define PWM_CHANNEL_USE     FPWM_CHANNEL_0
 
 /************************** Function Prototypes ******************************/
 
@@ -82,7 +83,7 @@ int FPwmDeadBandExample()
     db_cfg.db_rise_cycle = 800;
     db_cfg.db_fall_cycle = 800;
     db_cfg.db_polarity_sel = FPWM_DB_AH;
-    db_cfg.db_in_mode = FPWM_DB_IN_MODE_PWM0;
+    db_cfg.db_in_mode = PWM_TEST_CHANNEL == FPWM_CHANNEL_0 ? FPWM_DB_IN_MODE_PWM0 : FPWM_DB_IN_MODE_PWM1;
     db_cfg.db_out_mode = FPWM_DB_OUT_MODE_ENABLE_RISE_FALL;
     ret = FPwmDbVariableSet(&pwm_ctrl, &db_cfg);
     if (ret != FPWM_SUCCESS)
@@ -100,7 +101,7 @@ int FPwmDeadBandExample()
     pwm_cfg.pwm_mode = FPWM_OUTPUT_COMPARE;
     pwm_cfg.pwm_polarity = FPWM_POLARITY_NORMAL;
     pwm_cfg.pwm_duty_source_mode = FPWM_DUTY_CCR;
-    ret = FPwmVariableSet(&pwm_ctrl, PWM_CHANNEL_USE, &pwm_cfg);
+    ret = FPwmVariableSet(&pwm_ctrl, PWM_TEST_CHANNEL, &pwm_cfg);
     if (ret != FPWM_SUCCESS)
     {
         FPWM_ERROR("FPwmVariableSet failed.");
@@ -109,7 +110,7 @@ int FPwmDeadBandExample()
 
     /*get pwm channel configuration*/
     memset(&pwm_cfg, 0, sizeof(pwm_cfg));
-    FPwmVariableGet(&pwm_ctrl, PWM_CHANNEL_USE, &pwm_cfg);
+    FPwmVariableGet(&pwm_ctrl, PWM_TEST_CHANNEL, &pwm_cfg);
     FPWM_DEBUG("FPwmVariableGet:\n");
     FPWM_DEBUG("pwm_cfg.tim_ctrl_mode = %d\n", pwm_cfg.tim_ctrl_mode);
     FPWM_DEBUG("pwm_cfg.tim_ctrl_div = %d\n", pwm_cfg.tim_ctrl_div);
@@ -120,19 +121,19 @@ int FPwmDeadBandExample()
     FPWM_DEBUG("pwm_cfg.pwm_duty_source_mode = %d\n", pwm_cfg.pwm_duty_source_mode);
 
     /*enable pwm*/
-    FPwmEnable(&pwm_ctrl, PWM_CHANNEL_USE);
+    FPwmEnable(&pwm_ctrl, PWM_TEST_CHANNEL);
 
     for (int i = 0; i < PWM_PULSE_CHANGE_TIME; i++)
     {
         fsleep_seconds(1);
         pwm_cfg.pwm_pulse = (pwm_cfg.pwm_pulse + PWM_PULSE_CHANGE) % pwm_cfg.pwm_period;
-        FPwmPulseSet(&pwm_ctrl, PWM_CHANNEL_USE, pwm_cfg.pwm_pulse);
+        FPwmPulseSet(&pwm_ctrl, PWM_TEST_CHANNEL, pwm_cfg.pwm_pulse);
         printf("count= %d, pwm_pulse = %d, pwm_period=%d\n", i, pwm_cfg.pwm_pulse, pwm_cfg.pwm_period);
         fsleep_seconds(1);
     }
 
     /*disable pwm*/
-    FPwmDisable(&pwm_ctrl, PWM_CHANNEL_USE);
+    FPwmDisable(&pwm_ctrl, PWM_TEST_CHANNEL);
 
     /*deinit pwm*/
     FPwmDeInitialize(&pwm_ctrl);

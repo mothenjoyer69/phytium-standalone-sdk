@@ -118,12 +118,16 @@ extern "C"
     __x - (__x % (y));   \
 })
 
+#ifndef DIV_ROUND_UP
 #define DIV_ROUND_UP(n, d) (((n) + (d)-1) / (d))
+#endif
 
+#ifndef BITS_PER_LONG
 #if defined(__aarch64__)
     #define BITS_PER_LONG 64
 #else
     #define BITS_PER_LONG 32
+#endif
 #endif
 
 #ifndef BITS_PER_LONG_LONG
@@ -134,7 +138,9 @@ extern "C"
 #define BIT(nr) (1ULL << (nr))
 #endif
 #define BIT_ULL(nr) (1ULL << (nr))
+#ifndef BIT_MASK
 #define BIT_MASK(nr) (BIT(nr) - 1UL)
+#endif
 #define BIT_WORD(nr) ((nr) / BITS_PER_LONG)
 #define BIT_ULL_MASK(nr) (1ULL << ((nr) % BITS_PER_LONG_LONG))
 #define BIT_ULL_WORD(nr) ((nr) / BITS_PER_LONG_LONG)
@@ -230,12 +236,14 @@ extern "C"
     #define __aligned(x) __attribute__((__aligned__(x)))
 #endif
 
+#ifndef CONTAINER_OF
 /**
  * CONTAINER_OF - return the member address of ptr, if the type of ptr is the
  * struct type.
  */
 #define CONTAINER_OF(ptr, type, member) \
     ((type *)((char *)(ptr) - (unsigned long)(&((type *)0)->member)))
+#endif
 
 #ifndef ARRAY_SIZE
     #define ARRAY_SIZE(a) (sizeof(a) / sizeof((a)[0]))
@@ -336,12 +344,13 @@ extern "C"
  * FIELD_PREP() masks and shifts up the value.  The result should
  * be combined with other fields of the bitfield using logical OR.
  */
+#ifndef FIELD_PREP
 #define FIELD_PREP(mask, val)						\
 	({								\
 		BF_FIELD_CHECK(mask, 0ULL, val, "FIELD_PREP: ");	\
 		((typeof(mask))(val) << BF_SHF(mask)) & (mask);	\
 	})
-
+#endif
 #ifdef __cplusplus
 }
 #endif

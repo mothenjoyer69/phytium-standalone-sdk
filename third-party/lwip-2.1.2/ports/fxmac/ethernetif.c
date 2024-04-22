@@ -337,7 +337,7 @@ static err_t low_level_init(struct netif *netif)
 
 
     /* obtain config of this emac */
-    FXMAC_LWIP_NET_PRINT_I("netif->state is %p \r\n ",netif->state);
+    FXMAC_LWIP_NET_PRINT_I("netif->state is %p \r\n",netif->state);
 
     user_config = (UserConfig *)netif->state;
     if(user_config == NULL)

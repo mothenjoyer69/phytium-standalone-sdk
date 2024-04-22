@@ -53,10 +53,10 @@
 #include "lwip/inet_chksum.h"
 #include "lwip/prot/ip4.h"
 #include "lwip/inet.h"
+#include <string.h>
 #if PING_USE_SOCKETS
 #include "lwip/sockets.h"
 #include <lwip/netdb.h>
-#include <string.h>
 #endif /* PING_USE_SOCKETS */
 
 #include "../src/shell.h"
@@ -267,7 +267,7 @@ ping_thread(void *arg)
   printf("times: %d\n", times);
 #if LWIP_IPV6
   if(IP_IS_V4(ping_target) || ip6_addr_isipv4mappedipv6(ip_2_ip6(ping_target))) {
-    s = lwip_socket(AF_INET6, SOCK_RAW, IP_PROTO_ICMP);
+    s = lwip_socket(AF_INET, SOCK_RAW, IP_PROTO_ICMP);
   } else {
     s = lwip_socket(AF_INET6, SOCK_RAW, IP6_NEXTH_ICMP6);
   }
@@ -316,14 +316,23 @@ static u8_t
 ping_recv(void *arg, struct raw_pcb *pcb, struct pbuf *p, const ip_addr_t *addr)
 {
   struct icmp_echo_hdr *iecho;
+  u32 pbuf_ip_hlen;
   static char buffer[32];
   LWIP_UNUSED_ARG(arg);
   LWIP_UNUSED_ARG(pcb);
   LWIP_UNUSED_ARG(addr);
   LWIP_ASSERT("p != NULL", p != NULL);
 
-  if ((p->tot_len >= (PBUF_IP_HLEN + sizeof(struct icmp_echo_hdr))) &&
-      pbuf_remove_header(p, PBUF_IP_HLEN) == 0) {
+  if (IP_HDR_GET_VERSION(p->payload) == 6) 
+  { 
+    pbuf_ip_hlen=40;
+  }
+  else
+  {
+    pbuf_ip_hlen=20;
+  }
+  if ((p->tot_len >= (pbuf_ip_hlen + sizeof(struct icmp_echo_hdr))) && pbuf_remove_header(p, pbuf_ip_hlen) == 0) 
+  {
     iecho = (struct icmp_echo_hdr *)p->payload;
 
     if ((iecho->id == PING_ID) && (iecho->seqno == lwip_htons(ping_seq_num)))
@@ -337,7 +346,7 @@ ping_recv(void *arg, struct raw_pcb *pcb, struct pbuf *p, const ip_addr_t *addr)
       return 1; /* eat the packet */
     }
     /* not eaten, restore original packet */
-    pbuf_add_header(p, PBUF_IP_HLEN);
+    pbuf_add_header(p, pbuf_ip_hlen);
   }
 
   return 0; /* don't eat the packet */
@@ -378,19 +387,18 @@ ping_timeout(void *arg)
     struct raw_pcb *pcb = (struct raw_pcb *)arg;
 
     LWIP_ASSERT("ping_timeout: no pcb given!", pcb != NULL);
-
-    ping_send(pcb, ping_target);
-
-    sys_timeout(PING_DELAY, ping_timeout, pcb);
-
-    ping_currnet_cnt++;
-    
     if(ping_currnet_cnt >=ping_count)
     {
         sys_untimeout(ping_timeout, ping_pcb);
         raw_disconnect(pcb);
         raw_remove(pcb);
+        return;
     }
+    ping_send(pcb, ping_target);
+
+    sys_timeout(PING_DELAY, ping_timeout, pcb);
+
+    ping_currnet_cnt++;
 }
 
 static void
@@ -464,25 +472,13 @@ static int ping(int argc, char *argv[])
     }
 
     printf("%s\n", target_name);
+    memset(&target_addr,0x0,sizeof(ip_addr_t));
 
-
-    if (inet_aton(target_name, &target_addr) == 0)
-    {
-        printf("ping: unknown host %s\n", target_name);
-        #if (LWIP_IPV6==1)
-        return -1;
-        #endif
-    }
-
-#if (LWIP_IPV6==1)
-    if (inet6_aton(target_name, &target_addr) == 0)
+    if(ipaddr_aton(target_name, &target_addr) == 0)
     {
         printf("ping: unknown host %s\n", target_name);
         return -1;
     }
-
-#endif
-
     ping_init(&target_addr,times);
 
     return 0;

@@ -13,7 +13,7 @@
  * 
  * FilePath: cmd_lwip_multicast.c
  * Created Date: 2023-10-26 11:30:40
- * Last Modified: 2024-03-11 11:45:19
+ * Last Modified: 2024-04-10 17:36:35
  * Description:  This file is for lwip multicast example cmd catalogue.
  * 
  * Modify History:
@@ -48,7 +48,7 @@ static void  LwipMulticastExampleCheckState(void)
     switch(init_flag_mask)
     {
         case MULTICAST_EXAMPLE_RUNNING:
-            printf("Lwip multicast example is running, we need to deinitialize it first! \r\n ");
+            printf("Lwip multicast example is running, we need to deinitialize it first! \r\n");
             LwipMulticastDeinit();
             init_flag_mask=EXAMPLE_IDLE;
             break;

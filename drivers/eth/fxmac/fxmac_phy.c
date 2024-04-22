@@ -44,7 +44,7 @@ static u32 phy_addr_b;
 
 static FError FXmacDetect(FXmac *instance_p, u32 *phy_addr_p)
 {
-    u32 phy_addr = 0, i = 0, index;
+    u32 phy_addr = 0;
     u16 phy_reg = 0, phy_id1_reg, phy_id2_reg;
     FError ret;
     instance_b = instance_p;
@@ -123,7 +123,6 @@ static FError FXmacGetIeeePhySpeed(FXmac *instance_p, u32 phy_addr)
     u16 temp, temp2;
     u16 control;
     u16 status;
-    u16 partner_capabilities;
     u32 negotitation_timeout_cnt = 0;
     FError ret;
 
@@ -335,8 +334,6 @@ static FError FXmacConfigureIeeePhySpeed(FXmac *instance_p, u32 phy_addr, u32 sp
 FError FXmacPhyInit(FXmac *instance_p, u32 speed, u32 duplex_mode, u32 autonegotiation_en,u32 reset_flag)
 {
     FError ret;
-    u32 index = 0, phy_mask;
-    u16 phy_identity;
     u32 phy_addr;
 
     if (FXmacDetect(instance_p, &phy_addr) != FT_SUCCESS)

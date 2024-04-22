@@ -117,7 +117,7 @@ FError FPcieCSetEpBar(FPcieC *instance_p,u32 fun_num ,FPcieCEpBar *ep_bar)
     bar_no = ep_bar->bar_no ;
     flags  = ep_bar->flags ;
     
-    if((bar_no & 1) && (flags&FPCIEC_STANDARD_CONFIG_BAR_MEM64))
+    if((bar_no & 1) && (flags & FPCIEC_EP_MEM_64_TYPE))
     {
         return FPCIEC_ENDPOINT_BOUND_SELECT_OVERRANGE ;
     }

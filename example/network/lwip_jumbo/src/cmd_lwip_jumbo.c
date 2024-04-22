@@ -13,7 +13,7 @@
  * 
  * FilePath: cmd_lwip_jumbo.c
  * Created Date: 2023-11-08 16:05:47
- * Last Modified: 2024-03-11 11:45:04
+ * Last Modified: 2024-04-10 17:36:35
  * Description:  This file is for lwip jumbo example cmd catalogue.
  * 
  * Modify History:
@@ -48,7 +48,7 @@ static void  LwipJumboExampleCheckState(void)
     switch(init_flag_mask)
     {
         case JUMBO_EXAMPLE_RUNNING:
-            printf("Lwip jumbo example is running, we need to deinitialize it first! \r\n ");
+            printf("Lwip jumbo example is running, we need to deinitialize it first! \r\n");
             LwipJumboDeinit();
             init_flag_mask=EXAMPLE_IDLE;
             break;

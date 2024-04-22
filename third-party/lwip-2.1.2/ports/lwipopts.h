@@ -344,6 +344,14 @@ a lot of data that needs to be copied, this should be set high. */
         #define LWIP_RAW                        0
 #endif
 
+/**
+ * DEFAULT_RAW_RECVMBOX_SIZE: The mailbox size for the incoming packets on a
+ * NETCONN_RAW. The queue size value itself is platform-dependent, but is passed
+ * to sys_mbox_new() when the recvmbox is created.
+ */
+#ifdef CONFIG_LWIP_RAW_RECVMBOX_SIZE
+#define     DEFAULT_RAW_RECVMBOX_SIZE     CONFIG_LWIP_RAW_RECVMBOX_SIZE
+#endif
 
 /*
    ------------------------------------

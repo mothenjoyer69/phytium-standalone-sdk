@@ -13,7 +13,7 @@
  * 
  * FilePath: cmd_lwip_iperf.c
  * Created Date: 2023-10-16 15:16:18
- * Last Modified: 2024-03-11 11:28:22
+ * Last Modified: 2024-04-10 17:36:18
  * Description:  This file is for lwip iperf example cmd catalogue.
  * 
  * Modify History:
@@ -53,12 +53,12 @@ static void  LwipIperfExampleCheckState(void)
     switch(init_flag_mask)
     {
         case CLIENT_EXAMPLE_RUNNING:
-            printf("Lwip iperf client example is running, we need to deinitialize it first! \r\n ");
+            printf("Lwip iperf client example is running, we need to deinitialize it first! \r\n");
             LwipIperfClientDeinit();
             init_flag_mask=EXAMPLE_IDLE;
             break;
         case SERVER_EXAMPLE_RUNNING:
-            printf("Lwip iperf server example is running, we need to deinitialize it first! \r\n ");
+            printf("Lwip iperf server example is running, we need to deinitialize it first! \r\n");
             LwipIperfServerDeinit();
             init_flag_mask=EXAMPLE_IDLE;
             break;
