@@ -628,7 +628,7 @@ static void FXmacReset(FXmac *instance_p)
 {
     u32 reg_val, write_reg = 0;
     u8 i;
-    s8 mac_addr[6] = {0x0, 0x0, 0x0, 0x0, 0x0, 0x0};
+    u8 mac_addr[6] = {0x0, 0x0, 0x0, 0x0, 0x0, 0x0};
 
     FASSERT(instance_p != NULL);
 

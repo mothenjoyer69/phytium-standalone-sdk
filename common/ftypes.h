@@ -81,6 +81,8 @@ typedef u32 tick_t;
 #define _ALWAYS_INLINE  inline __attribute__((always_inline))
 #define _WEAK __attribute__((weak))
 
+#define FUNUSED(x) ((void)x)
+
 typedef void (*FIrqHandler)(void *InstancePtr);
 
 typedef void (*FExceptionHandler)(void *InstancePtr);

@@ -75,6 +75,14 @@ extern "C"
 #define FGMAC_MAC_ADDR1_LOWER32BIT_OFFSET 0x4CU   /* 第二个 MAC 地址的低 32 位。。 */
 #define FGMAC_MAC_PHY_STATUS 0xD8U                /* MAC PHY 状态 */
 
+/**** FGMAC MMC CTRL ****/
+#define FGMAC_MMC_CR_OFFSET 0x0100U   /* 以太网 MMC 控制寄存器 */
+#define FGMAC_MMC_RX_INTR_OFFSET 0x0104U   /* 以太网 MMC 接收中断寄存器 */
+#define FGMAC_MMC_TX_INTR_OFFSET 0x0108U   /* 以太网 MMC 发送中断寄存器 */
+#define FGMAC_MMC_RX_INTR_MASK_OFFSET 0x010CU   /* 以太网 MMC 接收中断屏蔽寄存器 */
+#define FGMAC_MMC_TX_INTR_MASK_OFFSET 0x0110U   /* 以太网 MMC 发送中断屏蔽寄存器 */
+#define FGMAC_MMC_RX_IPC_INTR_MASK 0x0200U   /* 以太网 MMC 接收校验和卸载中断屏蔽寄存器 */
+#define FGMAC_MMC_DEFAULT_MASK  GENMASK(31, 0)
 /**** FGMAC DMA CTRL ****/
 #define FGMAC_DMA_BUS_MODE_OFFSET 0x1000U           /* 总线模式寄存器 */
 #define FGMAC_DMA_TX_POLL_REQ_OFFSET 0x1004U        /* 发送轮询请求寄存器 */

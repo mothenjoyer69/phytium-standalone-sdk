@@ -190,7 +190,7 @@ void LwipTestLoop(void)
     {
         if (netif->state)
         {
-            LwipEthProcessLoop(netif);
+            
             LwipPortInput(netif);
             LinkDetectLoop(netif);
         }

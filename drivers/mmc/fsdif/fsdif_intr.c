@@ -153,7 +153,8 @@ void FSdifInterruptHandler(s32 vector, void *param)
     dmac_events = FSDIF_READ_REG(base_addr, FSDIF_DMAC_STATUS_OFFSET);
     event_mask = FSDIF_READ_REG(base_addr, FSDIF_INT_MASK_OFFSET);
     dmac_evt_mask = FSDIF_READ_REG(base_addr, FSDIF_DMAC_INT_EN_OFFSET);
-
+    FUNUSED(dmac_evt_mask);
+    
     if (!(events & FSDIF_INT_ALL_BITS) &&
         !(dmac_events & FSDIF_DMAC_STATUS_ALL_BITS))
     {

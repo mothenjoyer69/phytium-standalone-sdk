@@ -38,7 +38,7 @@ void FXmacDebugTxPrint(FXmac *instance_p)
 {
     FXmacConfig *config_p;
     config_p = &instance_p->config;
-
+    FUNUSED(config_p);
     FXMAC_INFO("octets_txed_bottom is 0x%x",FtIn32(config_p->base_address+FXMAC_OCTTXL_OFFSET));
     FXMAC_INFO("octets_txed_top is 0x%x",FtIn32(config_p->base_address+FXMAC_OCTTXH_OFFSET));
     FXMAC_INFO("frames_txed_ok is 0x%x",FtIn32(config_p->base_address+FXMAC_TXCNT_OFFSET));
@@ -66,7 +66,7 @@ void FXmacDebugRxPrint(FXmac *instance_p)
 {
     FXmacConfig *config_p;
     config_p = &instance_p->config;
-
+    FUNUSED(config_p);
     FXMAC_INFO("octets_rxed_bottom is 0x%x",FtIn32(config_p->base_address+FXMAC_OCTRXL_OFFSET));
     FXMAC_INFO("octets_rxed_top is 0x%x",FtIn32(config_p->base_address+FXMAC_OCTRXH_OFFSET));
     FXMAC_INFO("frames_rxed_ok is 0x%x",FtIn32(config_p->base_address+FXMAC_RXCNT_OFFSET));
@@ -99,6 +99,7 @@ void FXmacDebugUsxPrint(FXmac *instance_p)
 {
     FXmacConfig *config_p;
     config_p = &instance_p->config;
+    FUNUSED(config_p);
 
     FXMAC_INFO("USXGMII control register is 0x%x",FtIn32(config_p->base_address+FXMAC_GEM_USX_CONTROL_OFFSET));
     FXMAC_INFO("USXGMII Status Register is 0x%x",FtIn32(config_p->base_address+FXMAC_GEM_USX_STATUS_OFFSET));

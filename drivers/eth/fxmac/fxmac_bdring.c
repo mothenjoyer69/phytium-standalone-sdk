@@ -499,7 +499,6 @@ u32 FXmacBdRingFromHwTx(FXmacBdRing *ring_ptr, u32 bd_limit,
     u32 bd_str = 0U;
     u32 bd_count;
     u32 bd_partial_count;
-    u32 Sop = 0U;
     u32 status;
     u32 bd_limitLoc = bd_limit;
     cur_bd_ptr = ring_ptr->hw_head;
@@ -533,11 +532,7 @@ u32 FXmacBdRingFromHwTx(FXmacBdRing *ring_ptr, u32 bd_limit,
                 bd_str = FXMAC_BD_READ(cur_bd_ptr, FXMAC_BD_STAT_OFFSET);
             }
 
-            if ((Sop == 0x00000000U) && ((bd_str & FXMAC_TXBUF_USED_MASK) != 0x00000000U))
-            {
-                Sop = 1U;
-            }
-            if (Sop == 0x00000001U)
+            if ((bd_str & FXMAC_TXBUF_USED_MASK) != 0x00000000U)
             {
                 bd_count++;
                 bd_partial_count++;
@@ -547,9 +542,8 @@ u32 FXmacBdRingFromHwTx(FXmacBdRing *ring_ptr, u32 bd_limit,
              * If it is clear, then there are more BDs for the current
              * packet. Keep a count of these partial packet BDs.
              */
-            if ((Sop == 0x00000001U) && ((bd_str & FXMAC_TXBUF_LAST_MASK) != 0x00000000U))
+            if ((bd_str & FXMAC_TXBUF_LAST_MASK) != 0x00000000U)
             {
-                Sop = 0U;
                 bd_partial_count = 0U;
             }
 

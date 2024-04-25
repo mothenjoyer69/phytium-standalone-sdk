@@ -404,9 +404,9 @@ void *FGmacLwipPortRx(FGmacLwipPort *instance_p)
         p = pbuf_alloc(PBUF_RAW, length, PBUF_RAM);
     }
 
-    #ifdef RAW_DATA_PRINT
+#ifdef RAW_DATA_PRINT
     dump_hex(Buffer, (u32)length);
-    #endif
+#endif
     if (p != NULL)
     {
     #if ETH_PAD_SIZE

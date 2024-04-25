@@ -1,3 +1,45 @@
+# Phytium Standalone SDK 2024-04-25 ChangeLog
+
+Change Log since 2024-04-25
+
+## third-party
+
+- add default define of macro SEMAPHORE_MAXCOUNT,which solved problem that example wlan in freertos can not compile
+
+# Phytium Standalone SDK 2024-04-25 ChangeLog
+
+Change Log since 2024-04-22
+
+## drivers
+
+- modify some unused variable in xmac and sdif drivers
+
+# Phytium Standalone SDK 2024-04-24 ChangeLog
+
+Change Log since 2024-04-24
+
+## drivers
+
+- modify qspi driver
+
+# Phytium Standalone SDK 2024-04-23 ChangeLog
+
+Change Log since 2024-04-18
+
+## drivers
+
+- add api and macro to mask gmac mmc intr,which solved issue #86
+- simplified the code of FXmacBdRingFromHwTx
+
+## example
+
+- delete LwipEthProcessLoop in all network examples,because gmac can not call this function
+
+## third-party
+
+- delete eth_poll in fxmac,the operations performed by eth_poll are merged into eth_input
+- adjust lwip_port.c which support gmac and xmac well in rtos 
+
 # Phytium Standalone SDK 2024-04-22 ChangeLog
 
 Change Log since 2024-04-22

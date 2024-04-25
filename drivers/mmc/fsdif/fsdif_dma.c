@@ -60,7 +60,7 @@ static void FSdifDumpDMADescriptor(FSdif *const instance_p, u32 desc_in_use)
 {
     u32 loop;
     volatile FSdifIDmaDesc *cur_desc = NULL;
-
+    FUNUSED(cur_desc);
     if (instance_p->desc_list.first_desc)
     {
         for (loop = 0; loop < desc_in_use; loop++)

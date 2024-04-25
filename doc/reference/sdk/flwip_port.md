@@ -59,7 +59,6 @@ typedef struct
 	enum lwip_port_link_status (*eth_detect)(struct netif *netif);
 	void (*eth_deinit)(struct netif *netif);
 	void (*eth_start)(struct netif *netif);
-	void (*eth_poll)(struct netif *netif);
 } LwipPortOps; /*  lwip port 网卡注册函数*/
 
 struct LwipPort {
@@ -178,27 +177,6 @@ Input:
 - {struct netif} *netif 网卡对象
 - {boolean} is_enabled DHCP使能控制参数
 
-
-Return:
-
-- 无
-
-
-#### LwipEthProcessLoop
-
-- 网卡接收数据包底层处理
-
-```c
-void LwipEthProcessLoop(struct netif *netif);
-```
-
-Note:
-
-- 在main函数中循环调用，轮询处理到来的网络数据包
-
-Input:
-
-- {struct netif} *netif 网卡对象
 
 Return:
 

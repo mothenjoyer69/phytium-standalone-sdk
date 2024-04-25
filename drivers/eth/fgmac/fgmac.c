@@ -165,6 +165,23 @@ FError FGmacDeInitialize(FGmac *instance_p)
 }
 
 /**
+ * @name: FGmacMmcIntrMask
+ * @msg: Mask mmc irq 
+ * @param {FGmac} *instance_p, instance of FGmac controller
+ * @return {*}
+ */
+ static void FGmacMmcIntrMask(FGmac *instance_p)
+ {
+    FASSERT(instance_p);
+    uintptr base_addr = instance_p->config.base_addr;
+
+    FGMAC_WRITE_REG32(base_addr,FGMAC_MMC_TX_INTR_MASK_OFFSET,FGMAC_MMC_DEFAULT_MASK);
+    FGMAC_WRITE_REG32(base_addr,FGMAC_MMC_RX_INTR_MASK_OFFSET,FGMAC_MMC_DEFAULT_MASK);
+    FGMAC_WRITE_REG32(base_addr,FGMAC_MMC_RX_IPC_INTR_MASK,FGMAC_MMC_DEFAULT_MASK);
+ }
+
+
+/**
  * @name: FGmacReset
  * @msg: reset FGMAC controller
  * @param {FGmac} *instance_p, instance of FGmac controller
@@ -192,8 +209,8 @@ static FError FGmacReset(FGmac *instance_p)
 
     /* do software reset per init */
     ret = FGmacSoftwareReset(base_addr, FGMAC_RETRY_TIMES);
-
-
+   /* To mask all mmc interrupts */
+    FGmacMmcIntrMask(instance_p);
     /* disable gmac & dma interrupts */
     FGmacSetInterruptMask(instance_p, FGMAC_CTRL_INTR, FGMAC_ISR_MASK_ALL_BITS);
     FGmacSetInterruptMask(instance_p, FGMAC_DMA_INTR, FGMAC_DMA_INTR_ENA_ALL_MASK);

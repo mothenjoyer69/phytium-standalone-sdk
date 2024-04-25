@@ -137,7 +137,7 @@ bootelf -p 0x90100000
 $ pwm single_channel
 ```
 
-![pwm_dual_channel](./fig/pwm_dual_channel.png)
+![pwm_single_channel](./fig/pwm_single_channel.png)
 
 pwm单通道测试对应波形
 

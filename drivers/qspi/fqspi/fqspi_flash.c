@@ -494,7 +494,12 @@ FError FQspiFlashReadDataConfig(FQspiCtrl *pctrl, u8 command)
 
         case FQSPI_FLASH_CMD_QIOR:
             /* set SR1V and CR1V */
-            FQspiFlashEnableWrite(pctrl);
+            ret = FQspiFlashEnableWrite(pctrl);
+            if (ret != FT_SUCCESS)
+            {
+                FQSPI_ERROR("FQspiFlashEnableWrite failed!");
+                return ret;
+            }
 
             pctrl->rd_cfg.rd_addr_sel = FQSPI_ADDR_SEL_3;
             pctrl->rd_cfg.rd_transfer = FQSPI_TRANSFER_1_4_4;
@@ -510,7 +515,7 @@ FError FQspiFlashReadDataConfig(FQspiCtrl *pctrl, u8 command)
                 if (FQSPI_SUCCESS != ret)
                 {
                     FQSPI_ERROR("Failed to write cmd wrr, test result 0x%x", ret);
-                    return 0;
+                    return ret;
                 }
             }
             else if (pctrl->mf_id == FQSPI_FLASH_MF_ID_GIGADEVICE)
@@ -521,7 +526,7 @@ FError FQspiFlashReadDataConfig(FQspiCtrl *pctrl, u8 command)
                 if (FQSPI_SUCCESS != ret)
                 {
                     FQSPI_ERROR("Failed to write cmd wrr, test result 0x%x", ret);
-                    return 0;
+                    return ret;
                 }
             }
             else if (pctrl->mf_id == FQSPI_FLASH_MF_ID_BOYA)
@@ -531,7 +536,7 @@ FError FQspiFlashReadDataConfig(FQspiCtrl *pctrl, u8 command)
                 if (FQSPI_SUCCESS != ret)
                 {
                     FQSPI_ERROR("Failed to write cmd wrr, test result 0x%x", ret);
-                    return 0;
+                    return ret;
                 }
             }
 
@@ -597,7 +602,12 @@ FError FQspiFlashWriteData(FQspiCtrl *pctrl, u8 command, u32 chip_addr, const u8
     }
 
     /* Flash write enable */
-    FQspiFlashEnableWrite(pctrl);
+    ret = FQspiFlashEnableWrite(pctrl);
+    if (ret != FT_SUCCESS)
+    {
+        FQSPI_ERROR("FQspiFlashEnableWrite failed!");
+        return ret;
+    }
 
     memset(&pctrl->wr_cfg, 0, sizeof(pctrl->wr_cfg));
     /* set cmd region, command */
@@ -779,7 +789,12 @@ FError FQspiFlashPortWriteData(FQspiCtrl *pctrl, u8 cmd, u32 chip_addr, u8 *buf,
     uintptr base_addr = pctrl->config.base_addr;
 
     /* Flash write enable */
-    FQspiFlashEnableWrite(pctrl);
+    ret = FQspiFlashEnableWrite(pctrl);
+    if (ret != FT_SUCCESS)
+    {
+        FQSPI_ERROR("FQspiFlashEnableWrite failed!");
+        return ret;
+    }
 
     memset(&pctrl->cmd_def, 0, sizeof(pctrl->cmd_def));
     pctrl->cmd_def.cmd = cmd;
@@ -837,7 +852,13 @@ FError FQspiFlashErase(FQspiCtrl *pctrl, u8 command, u32 offset)
     uintptr base_addr = pctrl->config.base_addr;
 
     /* Flash write enable */
-    FQspiFlashEnableWrite(pctrl);
+    ret = FQspiFlashEnableWrite(pctrl);
+    if (ret != FT_SUCCESS)
+    {
+        FQSPI_ERROR("FQspiFlashEnableWrite failed!");
+        return ret;
+    }
+
 
     memset(&pctrl->cmd_def, 0, sizeof(pctrl->cmd_def));
     pctrl->cmd_def.cmd = command;
@@ -1095,7 +1116,13 @@ FError FQspiFlashWProtectSet(FQspiCtrl *pctrl, boolean wprotect, u8 channel)
     FError ret = FQSPI_SUCCESS;
     u8 wp_block[2] = {FQSPI_FLASH_WP_ENABLE, FQSPI_FLASH_WP_DISABLE};
     FQspiChannelSet(pctrl, channel);
+    /* Flash write enable */
     ret = FQspiFlashEnableWrite(pctrl);
+    if (ret != FT_SUCCESS)
+    {
+        FQSPI_ERROR("FQspiFlashEnableWrite failed!");
+        return ret;
+    }
     if (wprotect == TRUE)
     {
         ret = FQspiFlashWriteReg(pctrl, FQSPI_FLASH_CMD_WRR, &wp_block[0], 1);
@@ -1104,5 +1131,6 @@ FError FQspiFlashWProtectSet(FQspiCtrl *pctrl, boolean wprotect, u8 channel)
     {
         ret = FQspiFlashWriteReg(pctrl, FQSPI_FLASH_CMD_WRR, &wp_block[1], 1);
     }
+    
     return ret;
 }
