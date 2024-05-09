@@ -61,7 +61,7 @@ typedef struct
 #define CAPTURE_MAX 0x7f
 
 /*init tacho */
-FError FTachoFunctionInit(u8 id, boolean tacho_mode);
+FError FTachoFunctionInit(u8 id, u32 tacho_mode);
 /*get the rpm*/
 FError FTachoGetRPM(void);
 /*deinit tacho*/

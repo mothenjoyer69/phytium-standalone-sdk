@@ -13,7 +13,7 @@
  *
  * FilePath: fi2s.h
  * Created Date: 2023-05-09 11:15:39
- * Last Modified: 2024-03-22 14:27:09
+ * Last Modified: 2024-04-19 15:14:43
  * Description:  This file is for
  *
  * Modify History:
@@ -30,6 +30,7 @@
 
 #include "ftypes.h"
 #include "ferror_code.h"
+#include "fparameters.h"
 #ifdef __cplusplus
 extern "C"
 {
@@ -41,7 +42,15 @@ extern "C"
 #define FI2S_ERR_CONFIG_SET_FAILED                     FT_MAKE_ERRCODE(ErrModBsp, ErrBspI2s, 1)
 
 /**************************** Type Definitions *******************************/
+#if defined(SOC_TARGET_E2000) || defined(SOC_TARGET_PHYTIUMPI)
+
 #define FI2s_Clk_Base  600000000
+
+#elif defined(SOC_TARGET_PD2308)
+
+#define FI2s_Clk_Base  1200000000
+
+#endif
 typedef enum
 {
     FI2S_INTR_TRANS_FO = 0, /*trans fifo overflow*/

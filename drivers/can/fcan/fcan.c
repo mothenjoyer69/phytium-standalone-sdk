@@ -670,7 +670,11 @@ FError FCanSend(FCanCtrl *instance_p, FCanFrame *frame_p)
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     uintptr base_address = instance_p->config.base_address;
 
-    while (FCAN_TX_FIFO_FULL(instance_p));
+    if(FCAN_TX_FIFO_FULL(instance_p))
+    {
+        FCAN_ERROR("FCanSend error, tx fifo is full.");
+        return FCAN_FAILURE;
+    }
 
     u32 can_send_dlc = FCanSetDlcLen(frame_p->candlc);
     /* 根据use_canfd判断dlc是否有效 */

@@ -705,6 +705,25 @@ enum
 #define FIOPAD_REG1_BEG_OFFSET        FIOPAD_CK19_REG1_OFFSET
 #define FIOPAD_REG1_END_OFFSET        FIOPAD_CH65_REG1_OFFSET
 
+/* DDMA */
+
+#define FDDMA_MIN_SLAVE_ID               0U
+#define FDDMA_MAX_SLAVE_ID               31U
+
+#define FDDMA_INSTANCE_NUM       6U
+#define FDDMA5_I2S_ID                5U
+#define FDDMA5_BASE_ADDR         0x28001000U
+#define FDDMA5_IRQ_NUM           97U
+#define FDDMA5_CAPACITY          (1U<<0) 
+
+/* I2S */
+
+#define FI2S_NUM 4U
+#define FI2S3_ID               3U
+#define FI2S3_BASE_ADDR 0x28005000 
+#define FI2S3_GPIO_BASE_ADDR 0x28005D00 
+#define FI2S3_IRQ_NUM 100
+
 
 #ifdef __cplusplus
 }

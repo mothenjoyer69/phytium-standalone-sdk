@@ -42,7 +42,7 @@ extern "C"
 
 /****************************************************************************/
 /**
-* @brief	Enable nested interrupts by setting the IRQ not mask bit, and the PE mode to Supervisor in CPSR.
+* @brief	Enable nested interrupts by setting the IRQ not mask bit, and the PE mode to System in CPSR.
 * @note     Caution: 
             This macro must be used in interrupt handler.
             The value parameter must be a global or static variable, not a local variable.
@@ -50,7 +50,7 @@ extern "C"
 #define FInterruptNestedEnable(value)\
     __asm__ __volatile__("mov %0, lr" : "=r" (value[0]));\
     __asm__ __volatile__("mrs %0, spsr" : "=r" (value[1]));\
-    __asm__ __volatile__("msr cpsr_c, #0x13");\
+    __asm__ __volatile__("msr cpsr_c, #0x1F");\
     __asm__ __volatile__("mov %0, lr" : "=r" (value[2]));
 
 

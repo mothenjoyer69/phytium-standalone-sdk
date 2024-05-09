@@ -81,6 +81,7 @@ static FError FEs8336WriteByte(u32 mem_addr, u8 value)
     FError ret = FES8336_SUCCESS;
     FI2c *instance_p = &master_device;
     ret = FI2cMasterWritePoll(instance_p, mem_addr, ONE_BYTE_OF_MEMORY, &value, 1);
+    FDriverUdelay(4);//Bus Free Time Between Transmissions
     return ret;
 }
 
@@ -95,6 +96,7 @@ static FError FEs8336ReadByte(u32 mem_addr, u8 *value)
     FError ret = FES8336_SUCCESS;
     FI2c *instance_p = &master_device;
     ret = FI2cMasterReadPoll(instance_p, mem_addr, ONE_BYTE_OF_MEMORY, value, 1);
+    FDriverUdelay(4);//Bus Free Time Between Transmissions
     return ret;
 }
 

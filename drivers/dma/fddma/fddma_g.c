@@ -34,6 +34,7 @@
 /************************** Variable Definitions *****************************/
 const FDdmaConfig fddma_cfg_tbl[FDDMA_INSTANCE_NUM] =
 {
+#if defined(FDDMA0_ID)
     [FDDMA0_ID] =
     {
         .id = FDDMA0_ID,
@@ -42,7 +43,8 @@ const FDdmaConfig fddma_cfg_tbl[FDDMA_INSTANCE_NUM] =
         .irq_prority = 0,
         .caps = FDDMA0_CAPACITY
     },
-
+#endif
+#if defined(FDDMA1_ID)
     [FDDMA1_ID] =
     {
         .id = FDDMA1_ID,
@@ -51,6 +53,8 @@ const FDdmaConfig fddma_cfg_tbl[FDDMA_INSTANCE_NUM] =
         .irq_prority = 0,
         .caps = FDDMA1_CAPACITY
     },
+#endif
+#if defined(FDDMA2_I2S_ID)
     [FDDMA2_I2S_ID] =
     {
         .id = FDDMA2_I2S_ID,
@@ -59,6 +63,8 @@ const FDdmaConfig fddma_cfg_tbl[FDDMA_INSTANCE_NUM] =
         .irq_prority = 1,
         .caps = FDDMA2_CAPACITY
     },
+#endif
+#if defined(FDDMA3_DP0_I2S_ID)
     [FDDMA3_DP0_I2S_ID] =
     {
         .id = FDDMA3_DP0_I2S_ID,
@@ -67,6 +73,8 @@ const FDdmaConfig fddma_cfg_tbl[FDDMA_INSTANCE_NUM] =
         .irq_prority = 1,
         .caps = FDDMA3_CAPACITY
     },
+#endif
+#if defined(FDDMA4_DP1_I2S_ID)
     [FDDMA4_DP1_I2S_ID] =
     {
         .id = FDDMA4_DP1_I2S_ID,
@@ -74,7 +82,18 @@ const FDdmaConfig fddma_cfg_tbl[FDDMA_INSTANCE_NUM] =
         .irq_num = FDDMA4_IRQ_NUM,
         .irq_prority = 1,
         .caps = FDDMA4_CAPACITY
+    },
+#endif
+#if defined(FDDMA5_I2S_ID)
+        [FDDMA5_I2S_ID] =
+    {
+        .id = FDDMA5_I2S_ID,
+        .base_addr = FDDMA5_BASE_ADDR,
+        .irq_num = FDDMA5_IRQ_NUM,
+        .irq_prority = 1,
+        .caps = FDDMA5_CAPACITY
     }
+#endif
 }; /* DDMA控制器默认配置 */
 /***************** Macros (Inline Functions) Definitions *********************/
 

@@ -14,5 +14,5 @@ USER_BOOT_IMAGE    ?= openamp_driver_core
 
 # 完成编译
 boot:
-	make all -j
+	make all -s -j
 	@cp ./$(IMAGE_OUT_NAME).elf $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).elf

@@ -13,7 +13,7 @@
  *
  * FilePath: fi2s_g.c
  * Created Date: 2023-05-09 09:59:03
- * Last Modified: 2023-09-27 19:33:55
+ * Last Modified: 2024-04-19 10:12:52
  * Description:  This file is for
  *
  * Modify History:
@@ -27,6 +27,7 @@
 
 const FI2sConfig FI2S_CONFIG_TBL[FI2S_NUM] =
 {
+#if defined(FI2S0_ID)
     [FI2S0_ID] =
     {
         .instance_id = FI2S0_ID,                  /* i2s id */
@@ -34,6 +35,8 @@ const FI2sConfig FI2S_CONFIG_TBL[FI2S_NUM] =
         .irq_num = FI2S0_IRQ_NUM,                 /* Device intrrupt id */
         .irq_prority = 0,
     },
+#endif
+#if defined(FI2S1_ID)
     [FI2S1_ID] =
     {
         .instance_id = FI2S1_ID,                  /* i2s id */
@@ -41,6 +44,8 @@ const FI2sConfig FI2S_CONFIG_TBL[FI2S_NUM] =
         .irq_num = FI2S1_IRQ_NUM,                 /* Device intrrupt id */
         .irq_prority = 0,
     },
+#endif
+#if defined(FI2S2_ID)
     [FI2S2_ID] =
     {
         .instance_id = FI2S2_ID,                  /* i2s id */
@@ -48,4 +53,14 @@ const FI2sConfig FI2S_CONFIG_TBL[FI2S_NUM] =
         .irq_num = FI2S2_IRQ_NUM,                 /* Device intrrupt id */
         .irq_prority = 0,
     },
+#endif
+#if defined(FI2S3_ID)
+    [FI2S3_ID] =
+    {
+        .instance_id = FI2S3_ID,                  /* i2s id */
+        .base_addr = FI2S3_BASE_ADDR,              /* i2s address*/
+        .irq_num = FI2S3_IRQ_NUM,                 /* Device intrrupt id */
+        .irq_prority = 0,
+    }
+#endif
 };

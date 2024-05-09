@@ -22,7 +22,7 @@ AMP_PACK_OBJS :=  $(AMP_PACK_FILE:.c=.o)
 $(BUILD_OUT_PATH)/$(AMP_PACK_OBJS):$(AMP_PACK_FILE) $(AMP_IMG_EXPORT_IMG)
 	@echo $(BUILD_OUT_PATH)/$(AMP_PACK_OBJS)	
 	@mkdir -p $(BUILD_OUT_PATH)/
-	$(CC) $(CFLAGS) $(INCLUDE_PATH) -c   $(AMP_PACK_FILE) -o $(BUILD_OUT_PATH)/$(AMP_PACK_OBJS)
+	$(CC) $(CFLAGS) $(INCLUDE_PATH) -s -c   $(AMP_PACK_FILE) -o $(BUILD_OUT_PATH)/$(AMP_PACK_OBJS)
 	$(OBJCOPY) --add-section .my_amp_img=$(AMP_IMG_EXPORT_IMG) --set-section-flags .my_amp_img=alloc,load,readonly $(BUILD_OUT_PATH)/$(AMP_PACK_OBJS)
 
 EXTRA_OBJS += $(BUILD_OUT_PATH)/$(AMP_PACK_OBJS)

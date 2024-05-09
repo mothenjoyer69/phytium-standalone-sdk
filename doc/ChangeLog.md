@@ -1,3 +1,49 @@
+# Phytium Standalone SDK 2024-05-07 ChangeLog
+
+Change Log since 2024-04-30
+
+## arch
+
+- Set PE mode to System in FInterruptNestedEnable macro definition
+
+## drivers
+
+- fix FCAN_TX_FIFO_FULL judgment condition
+
+# Phytium Standalone SDK 2024-04-30 ChangeLog
+
+Change Log since 2024-04-29
+
+## examle
+
+- add i2s example for supporting es8388 and pd2308
+
+## drivers
+
+- add es8388 driver and change i2s driver to support es8388
+
+# Phytium Standalone SDK 2024-04-29 ChangeLog
+
+Change Log since 2024-04-29
+
+- solve problem that network example can not compile successfully with ping.c in no letter-shell mode
+
+# Phytium Standalone SDK 2024-04-28 ChangeLog
+
+Change Log since 2024-04-26
+
+## examle
+
+- change tacho example so that it can be set with different work mode parameters
+
+# Phytium Standalone SDK 2024-04-26 ChangeLog
+
+Change Log since 2024-04-26
+
+## tools
+
+- Unified rtos and standalone compilation printing information
+
 # Phytium Standalone SDK 2024-04-25 ChangeLog
 
 Change Log since 2024-04-25

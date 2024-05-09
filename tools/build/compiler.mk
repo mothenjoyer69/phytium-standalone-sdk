@@ -5,10 +5,9 @@
 include $(SDK_DIR)/tools/build/baremetal_include.mk
 # for other sdk depends on standalone sdk
 -include $(EXTERNAL_PATH)/include.mk
+PRI_SDK_RELATIVE_DIR ?=
 # compiler 
 include $(SDK_DIR)/arch/$(subst ",,$(CONFIG_ARCH_NAME)/$(CONFIG_ARCH_EXECUTION_STATE))/arch_compiler.mk
-
-
 
 # Set the current directory to the current working directory, or the directory containing the Makefile
 CURRENT_DIR ?=  $(shell pwd)/
@@ -39,7 +38,7 @@ CXXSRCS_RELATIVE_FILES := $(addprefix $(CURRENT_DIR),$(CXXSRCS_RELATIVE_FILES))
 endif
 
 # absolute files
-ABSOLUTE_SDK_DIR = $(abspath $(SDK_DIR))
+ABSOLUTE_SDK_DIR = $(abspath $(SDK_DIR)/$(PRI_SDK_RELATIVE_DIR))
 ABSOLUTE_CFILES += $(filter %.c, $(CSRCS_RELATIVE_FILES))
 ABSOLUTE_AFILES += $(filter %.S, $(ASRCS_RELATIVE_FILES))
 ifeq ($(CONFIG_ENABLE_CXX),y)

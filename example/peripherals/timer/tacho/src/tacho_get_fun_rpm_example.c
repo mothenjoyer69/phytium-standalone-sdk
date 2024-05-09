@@ -66,10 +66,9 @@ int FTachoGetFunRpmExample()
     {
         goto exit;
     }
-
+exit:
     /*interrupt deinit and tacho control deinit*/
     FTachoDeinitTest();
-exit:
     if (FT_SUCCESS == ret)
     {
         printf("%s@%d: tacho get fun rpm example [success].\r\n", __func__, __LINE__);

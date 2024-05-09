@@ -40,6 +40,7 @@
 
 #include "lwip/opt.h"
 #include "strto.h"
+#ifdef CONFIG_USE_LETTER_SHELL
 #if LWIP_RAW /* don't build if not configured for use in lwipopts.h */
 
 #include "ping.h"
@@ -487,6 +488,6 @@ static int ping(int argc, char *argv[])
 
 
 SHELL_EXPORT_CMD(SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN), ping, ping, processing ping task);
-
+#endif
 
 #endif

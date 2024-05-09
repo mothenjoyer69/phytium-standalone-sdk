@@ -13,7 +13,7 @@
  *
  * FilePath: i2s_dp_rx_example.c
  * Created Date: 2023-07-10 10:25:00
- * Last Modified: 2024-03-22 14:33:55
+ * Last Modified: 2024-04-19 18:17:20
  * Description:  This file is for the I2S DP RX example function implmentation.
  *
  * Modify History:
@@ -171,7 +171,7 @@ FError FI2sRxInit(u32 word_length)
 {
     FError ret = FI2S_SUCCESS;
     FI2s *instance = &i2s_ctrl;
-    u32 i2s_id = FI2S0_ID; /* 默认使用I2S-0 */
+    u32 i2s_id = FI2S0_ID; 
 
     memset(instance, 0, sizeof(*instance));
     memset(instance, 0, sizeof(i2s_config));
@@ -185,7 +185,7 @@ FError FI2sRxInit(u32 word_length)
         return ret;
     }
 
-    FI2sClkOutDiv(instance); /* 默认16-bits采集 */
+    FI2sClkOutDiv(instance); 
     FI2sIrqSet(instance);
     FI2sIrqAllEnable(instance);
     FI2sTxRxEnable(instance, TRUE); /* 模块使能 */
@@ -293,7 +293,7 @@ FError FI2sDdmaDpRxExample(void)
     u32 total_byte = 4096 * 16384; /* 接收音频的最大长度，超过此长度将覆盖原有音频，此值为自定义 */
     u32 per_buffer_len = 16384; /* 每一个BDL描述符所负责的数据长度，请保持total_byte是per_buffer_len的倍数 */
     u32 work_mode = AUDIO_PCM_STREAM_CAPTURE; /* capture mode */
-    u32 word_length = AUDIO_PCM_STREAM_WORD_LENGTH_16; /* 16-bits word length */
+    u32 word_length = AUDIO_PCM_STREAM_WORD_LENGTH_24; /* 24-bits word length */
 
     ret = FI2sRxEs8336Init(word_length);
     if (FES8336_SUCCESS != ret)

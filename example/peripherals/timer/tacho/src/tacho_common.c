@@ -34,11 +34,6 @@
 #include "fio_mux.h"
 
 static FTimerTachoCtrl tacho;
-static TachoTestConfigs tachocfg;\
-
-
-
-
 /************************** Function Prototypes ******************************/
 static void TachOverIntrHandler(void *param)
 {
@@ -102,127 +97,63 @@ void TachoEnableIntr(FTimerTachoCtrl *instance_p)
     return;
 }
 
-static FError FTachoCfgInit(const TachoTestConfigs *tachocfg_p)
-{
-    u32 ret = FTIMER_TACHO_SUCCESS;
-
-    FTimerTachoConfig *pconfig = &tacho.config;
-    memset(&tacho, 0, sizeof(tacho));
-    /* tacho  */
-    FTachoGetDefConfig(tachocfg_p->id, pconfig);
-
-    if (tachocfg_p->work_mode == FTIMER_WORK_MODE_TACHO)
-    {
-        pconfig->work_mode = FTIMER_WORK_MODE_TACHO;
-
-        if (tachocfg_p->bits32 == FTIMER_32_BITS)
-        {
-            pconfig->timer_bits = FTIMER_32_BITS;
-        }
-        else
-        {
-            pconfig->timer_bits = FTIMER_64_BITS;
-        }
-
-        if (tachocfg_p->restart_mode)
-        {
-            pconfig->timer_mode = FTIMER_RESTART;
-        }
-        else
-        {
-            pconfig->timer_mode = FTIMER_FREE_RUN;
-        }
-
-        FTimerRegisterEvtCallback(&tacho, FTACHO_EVENT_OVER, TachOverIntrHandler);
-        FTimerRegisterEvtCallback(&tacho, FTACHO_EVENT_UNDER, TachUnderIntrHandler);
-    }
-    else
-    {
-        pconfig->work_mode = FTIMER_WORK_MODE_CAPTURE;
-        pconfig->captue_cnt = tachocfg.captue_cnt;/* 边沿检测计数默认值 */
-        FTimerRegisterEvtCallback(&tacho, FTACHO_EVENT_CAPTURE, CapIntrHandler);
-    }
-
-    if (tachocfg_p->edge_mode == FTACHO_RISING_EDGE)
-    {
-        pconfig->edge_mode = FTACHO_RISING_EDGE;
-    }
-    else if (tachocfg_p->edge_mode == FTACHO_FALLING_EDGE)
-    {
-        pconfig->edge_mode = FTACHO_FALLING_EDGE;
-    }
-    else
-    {
-        pconfig->edge_mode = FTACHO_DOUBLE_EDGE;
-    }
-
-    switch (tachocfg_p->jitter_level)
-    {
-        case FTACHO_JITTER_LEVEL0:
-            pconfig->jitter_level = FTACHO_JITTER_LEVEL0;
-            break;
-        case FTACHO_JITTER_LEVEL1:
-            pconfig->jitter_level = FTACHO_JITTER_LEVEL1;
-            break;
-        case FTACHO_JITTER_LEVEL2:
-            pconfig->jitter_level = FTACHO_JITTER_LEVEL2;
-            break;
-        case FTACHO_JITTER_LEVEL3:
-            pconfig->jitter_level = FTACHO_JITTER_LEVEL3;
-            break;
-        default:
-            pconfig->jitter_level = FTACHO_JITTER_LEVEL0;
-            break;
-    }
-
-    if (tachocfg_p->plus_num != 0)
-    {
-        pconfig->plus_num = tachocfg_p->plus_num;
-    }
-
-    ret = FTachoInit(&tacho, pconfig);
-}
-
 static void FTachoSetMaxMin(u32 over_limt, u32 under_limt)
 {
     FTachoSetOverLimit(&tacho, over_limt);
     FTachoSetUnderLimit(&tacho, under_limt);
 }
 
-FError FTachoFunctionInit(u8 id, boolean tacho_mode)
+FError FTachoFunctionInit(u8 id, u32 tacho_mode)
 {
     u32 ret;
-    tachocfg.id = id;
-    tachocfg.edge_mode = FTACHO_RISING_EDGE;/* Not open operation interface for cmd */
-    tachocfg.jitter_level = FTACHO_JITTER_LEVEL0;/* Not open operation interface for cmd */
-    tachocfg.bits32 = FTIMER_32_BITS;/* Not open operation interface for cmd.*/
-    tachocfg.restart_mode = FTIMER_RESTART;/* Not open operation interface for cmd.*/
-    tachocfg.captue_cnt = CAPTURE_MAX;/* Not open operation interface for cmd.*/
-    tachocfg.plus_num = TACHO_PERIOD;
-    if (tacho_mode)
-    {
-        tachocfg.work_mode = FTIMER_WORK_MODE_TACHO;
-    }
-    else
-    {
-        tachocfg.work_mode = FTIMER_WORK_MODE_CAPTURE;
-    }
+    FTimerTachoConfig *tachocfg = &tacho.config;
+    memset(&tacho, 0, sizeof(tacho));
+
+    FTachoGetDefConfig(id, tachocfg);
+    /*set the config for tachometer*/
+    tachocfg->id = id;
+    tachocfg->work_mode = tacho_mode;
+    tachocfg->edge_mode = FTACHO_RISING_EDGE;
+    tachocfg->jitter_level = FTACHO_JITTER_LEVEL0;
+    tachocfg->timer_bits = FTIMER_32_BITS;
+    tachocfg->timer_mode = FTIMER_RESTART;
+    tachocfg->captue_cnt = CAPTURE_MAX;
+    tachocfg->plus_num = TACHO_PERIOD;
+
     /*init iomux*/
     FIOMuxInit();
     FIOPadSetTachoMux(TIMER_TACHO_ID);
-    ret = FTachoCfgInit(&tachocfg);
+
     if (ret != FT_SUCCESS)
     {
         return ret;
     }
 
-    if (tacho_mode)
+    if (tacho_mode == FTIMER_WORK_MODE_TACHO)
     {
         FTachoSetMaxMin(TACHO_MAX, TACHO_MIN); /* Not open operation interface for cmd */
+        FTimerRegisterEvtCallback(&tacho, FTACHO_EVENT_OVER, TachOverIntrHandler);
+        FTimerRegisterEvtCallback(&tacho, FTACHO_EVENT_UNDER, TachUnderIntrHandler);
+    }
+    else if (tacho_mode == FTIMER_WORK_MODE_CAPTURE)
+    {
+        FTimerRegisterEvtCallback(&tacho, FTACHO_EVENT_CAPTURE, CapIntrHandler);
+    }
+    else
+    {
+        printf("Tachometer mode error,please check init\r\n");
+    }
+
+    ret = FTachoInit(&tacho, tachocfg);
+    if (ret != FT_SUCCESS)
+    {
+        printf("Tachometer init error,please check init\r\n");
+        return ret;
     }
     TachoEnableIntr(&tacho);
-
     FTimerStart(&tacho);
+
+    return ret;
 }
 
 FError FTachoGetRPM(void)

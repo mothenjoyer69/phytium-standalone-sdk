@@ -2,16 +2,16 @@
 .PHONY: all clean boot menuconfig_driver_core menuconfig_device_core 
 
 clean_driver_core:
-	$(MAKE) -C ./driver_core clean
+	$(MAKE) -s -C ./driver_core clean
 
 clean_device_core:
-	$(MAKE) -C ./device_core clean
+	$(MAKE) -s -C ./device_core clean
 
 boot_driver_core:
-	$(MAKE) -C ./driver_core boot	
+	$(MAKE) -s -C ./driver_core boot	
 
 boot_device_core:
-	$(MAKE) -C ./device_core boot
+	$(MAKE) -s -C ./device_core boot
 
 clean: clean_driver_core clean_device_core
 
@@ -68,7 +68,7 @@ menuconfig_device_core:
 	$(MAKE) -C ./device_core menuconfig
 
 image:
-	$(MAKE) boot
+	$(MAKE) -s boot
 
 backupconfig:
 	$(MAKE) -C ./driver_core backup_kconfig

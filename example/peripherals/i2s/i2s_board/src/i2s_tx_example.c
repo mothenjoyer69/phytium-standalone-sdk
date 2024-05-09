@@ -13,7 +13,7 @@
  *
  * FilePath: i2s_tx_example.c
  * Created Date: 2023-10-07 15:13:39
- * Last Modified: 2024-03-22 14:34:09
+ * Last Modified: 2024-04-19 18:17:13
  * Description:  This file is for I2S TX example function implmentation.
  *
  * Modify History:
@@ -28,8 +28,6 @@
 #include "strto.h"
 
 #include "fparameters.h"
-#include "fparameters_comm.h"
-
 #include "fassert.h"
 #include "finterrupt.h"
 #include "fcache.h"
@@ -40,10 +38,9 @@
 #include "fddma.h"
 #include "fddma_hw.h"
 #include "fddma_bdl.h"
-#include "fes8336.h"
 #include "fi2s.h"
 #include "fi2s_hw.h"
-
+#include <math.h>
 #include "i2s_tx_example.h"
 /***************** Macros (Inline Functions) Definitions *********************/
 static FI2s i2s_ctrl;
@@ -56,6 +53,16 @@ static u8 memp_buf[SZ_4M] = {0};
 
 /* 音频文件存放地址 */
 static u32 tx_buf = 0xa0000000;
+
+#if defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_E2000D_DEMO_BOARD)
+    #include "fes8336.h"
+    static const u32 ddma_ctrl_id = FDDMA2_I2S_ID;
+    static const u32 i2s_ctrl_id = FI2S0_ID;
+#elif defined(CONFIG_PD2308_DEMO_BOARD)
+    #include "fes8388.h"
+    static const u32 ddma_ctrl_id = FDDMA5_I2S_ID;
+    static const u32 i2s_ctrl_id = FI2S3_ID;
+#endif
 /************************** Function *****************************************/
 static void FI2sTransFlowCallback(void *param)
 {
@@ -133,15 +140,35 @@ static void FDdmaSetupInterrupt(FDdma *const instance)
     return;
 }
 
-FError FI2sTxEs8336Init(u32 word_length)
+#if defined(CONFIG_PD2308_DEMO_BOARD)
+static FError FI2sEs8388Init(u32 word_length)
 {
-    FError ret = FES8336_SUCCESS;
+    FError ret = FT_SUCCESS;
+    FIOMuxInit();
+    FIOPadSetI2sMux();
+
+    ret = FEs8388ConfigI2c(); /* es8388初始化，I2C slave设置 */
+    if (FT_SUCCESS != ret)
+    {
+        printf("Es8388 init failed.\r\n");
+        return ret;
+    }
+    FEs8388Init();
+    FEs8388SetWordlength(word_length);
+    return ret;
+}
+#endif
+
+#if defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_E2000D_DEMO_BOARD)
+FError FI2sEs8336Init(u32 word_length)
+{
+    FError ret = FT_SUCCESS;
 
     FIOMuxInit();
     FIOPadSetI2sMux();
 
     ret =  FEs8336Init(); /* es8336初始化，I2C slave设置 */
-    if (FES8336_SUCCESS != ret)
+    if (FT_SUCCESS != ret)
     {
         printf("Es8336 init failed\r\n");
         return ret;
@@ -151,7 +178,7 @@ FError FI2sTxEs8336Init(u32 word_length)
     FEs8336Startup();
 
     ret = FEs8336SetFormat(word_length); /* 设置ES8336工作模式 */
-    if (FES8336_SUCCESS != ret)
+    if (FT_SUCCESS != ret)
     {
         printf("Set the es8336 word length failed.\r\n");
         return ret;
@@ -159,12 +186,13 @@ FError FI2sTxEs8336Init(u32 word_length)
 
     return ret;
 }
+#endif
 
 FError FI2sTxInit(u32 word_length)
 {
     FError ret = FI2S_SUCCESS;
     FI2s *instance = &i2s_ctrl;
-    u32 i2s_id = FI2S0_ID; /* 默认使用I2S-0 */
+    u32 i2s_id = i2s_ctrl_id;
 
     memset(instance, 0, sizeof(*instance));
     memset(instance, 0, sizeof(i2s_config));
@@ -178,7 +206,7 @@ FError FI2sTxInit(u32 word_length)
         return ret;
     }
 
-    FI2sClkOutDiv(instance); /* 默认16-bits采集 */
+    FI2sClkOutDiv(instance); 
     FI2sIrqSet(instance);
     FI2sIrqAllEnable(instance);
     FI2sTxRxEnable(instance, TRUE); /* 模块使能 */
@@ -283,17 +311,20 @@ FError FI2sDdmaMemoryToDeviceCopy(u32 chan_id, u32 work_mode, uintptr src, fsize
 FError FI2sDdmaTxExample(void)
 {
     FError ret = FI2S_SUCCESS;
-    const u32 ddma_id = FDDMA2_I2S_ID; /* I2S所绑定的DDMA默认是DDMA-2 */
+    const u32 ddma_id = ddma_ctrl_id; /* I2S所绑定的DDMA */
     const u32 channel = 0; /* 发送通道为DDMA通道0 */
-    u32 total_byte = 4096 * 16384; /* 播放音频的最大长度，此值为自定义 */
+    u32 total_byte = 100 * 16384; /* 播放音频的最大长度，此值为自定义 */
     u32 per_buffer_len = 16384; /* 每一个BDL描述符所负责的数据长度，请保持total_byte是per_buffer_len的倍数 */
     u32 work_mode = AUDIO_PCM_STREAM_PLAYBACK; /* playback mode */
-    u32 word_length = AUDIO_PCM_STREAM_WORD_LENGTH_16; /* 16-bits word length */
-
-    ret = FI2sTxEs8336Init(word_length);
-    if (FES8336_SUCCESS != ret)
+    u32 word_length = AUDIO_PCM_STREAM_WORD_LENGTH_24; /* 24-bits word length */
+#if defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_E2000D_DEMO_BOARD)
+    ret = FI2sEs8336Init(word_length);
+#elif defined(CONFIG_PD2308_DEMO_BOARD)
+    ret = FI2sEs8388Init(word_length);
+#endif
+    if (FT_SUCCESS != ret)
     {
-        printf("Init the es8336 failed.\r\n");
+        printf("Init the escodec failed.\r\n");
         return ret;
     }
 
@@ -318,13 +349,17 @@ FError FI2sDdmaTxExample(void)
 
 FError FI2sDdmaTxStopWork(void)
 {
-    FError ret = FES8336_SUCCESS;
+    FError ret = FT_SUCCESS;
 
     FDdmaStop(&ddmac);
     FDdmaDeInitialize(&ddmac);
 
     FI2sStopWork(&i2s_ctrl);
+#if defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_E2000D_DEMO_BOARD)
     FEs8336Reset();
+#elif defined(CONFIG_PD2308_DEMO_BOARD)
+    FEs8388DeInit();
+#endif
 
     FMempFree(&memp, bdl_desc_list_g);
 

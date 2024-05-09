@@ -191,4 +191,8 @@ ifdef CONFIG_USE_ES8336
     BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/i2s/fes8336	
 endif
 
+ifdef CONFIG_USE_ES8388
+    BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/i2s/fes8388	
+endif
+
 endif

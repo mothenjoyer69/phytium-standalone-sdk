@@ -1,9 +1,17 @@
 ifdef CONFIG_USE_I2S
+
 ifdef CONFIG_USE_ES8336
 DRIVERS_CSRCS += \
-    fes8336.c\
+    fes8336.c
 
 endif
+
+ifdef CONFIG_USE_ES8388
+DRIVERS_CSRCS += \
+    fes8388.c
+
+endif
+
 ifdef CONFIG_USE_FI2S
 DRIVERS_CSRCS += \
     fi2s.c\
@@ -13,4 +21,7 @@ DRIVERS_CSRCS += \
 endif
 
 endif
+
+
+
 

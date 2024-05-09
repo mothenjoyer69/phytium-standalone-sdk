@@ -42,6 +42,7 @@ void FIOPadSetPwmMux(u32 pwm_id, u32 pwm_channel);
 void FIOPadSetTachoMux(u32 tacho_id);
 void FIOPadSetUartMux(u32 uart_id);
 void FIOPadSetI2CMux(u32 i2c_id);
+void FIOPadSetI2sMux(void);
 void FIOPadSetSdMux(u32 sd_id);
 _WEAK void FIOMuxInit(void);
 _WEAK void FIOMuxDeInit(void);

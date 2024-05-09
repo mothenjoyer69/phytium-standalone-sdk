@@ -315,6 +315,17 @@ void FIOPadSetSdMux(u32 sd_id)
 }
 
 /**
+ * @name: FIOPadSetI2sMux
+ * @msg: set iopad mux for i2s
+ * @return {*}
+ */
+void FIOPadSetI2sMux(void)
+{
+     FIOPadSetFunc(&iopad_ctrl, FIOPAD_AN17_REG0_OFFSET, FIOPAD_FUNC0); /* clk */
+     FIOPadSetFunc(&iopad_ctrl, FIOPAD_AR17_REG0_OFFSET, FIOPAD_FUNC0); /* data */
+}
+
+/**
  * @name: FIOMuxInit
  * @msg: init io mux
  * @return {void}
