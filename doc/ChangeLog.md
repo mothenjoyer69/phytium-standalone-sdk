@@ -1,4 +1,4 @@
-# Phytium Standalone SDK 2024-05-07 ChangeLog
+# Phytium Standalone SDK 2024-05-07 v1.3.1 ChangeLog
 
 Change Log since 2024-04-30
 
