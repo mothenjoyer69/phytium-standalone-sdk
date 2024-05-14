@@ -85,9 +85,9 @@
 
 /* CONFIG_LOG_VERBOS is not set */
 /* CONFIG_LOG_DEBUG is not set */
-/* CONFIG_LOG_INFO is not set */
+#define CONFIG_LOG_INFO
 /* CONFIG_LOG_WARN is not set */
-#define CONFIG_LOG_ERROR
+/* CONFIG_LOG_ERROR is not set */
 /* CONFIG_LOG_NONE is not set */
 /* CONFIG_LOG_EXTRA_INFO is not set */
 /* CONFIG_LOG_DISPALY_CORE_NUM is not set */

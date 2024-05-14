@@ -146,7 +146,7 @@ can2.0协议下测试
 $ can filter
 ```
 
-can2.0协议下测试
+can2.0协议下测试，can_id=0x01的帧被硬件成功过滤掉从而无法收到
 ![can_filter](./fig/can_filter.png)
 
 #### 2.4.4 CAN单独收发功能测试例程

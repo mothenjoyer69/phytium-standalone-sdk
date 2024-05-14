@@ -404,13 +404,10 @@ void SetupRxBds(FXmacLwipPort *instance_p, FXmacBdRing *rxring)
 
 void FXmacRecvIsrHandler(void *arg)
 {
-    FXmacLwipPort *instance_p;
-    FXmacConfig *config_p;
     FASSERT(arg != NULL);
-    
-    instance_p = (FXmacLwipPort *)arg;
-    config_p = &instance_p->instance.config ;
-    FXMAC_WRITEREG32(config_p->base_address, FXMAC_IDR_OFFSET, BIT(1));
+
+    FXmacLwipPort *instance_p = (FXmacLwipPort *)arg;
+    FXMAC_WRITEREG32(instance_p->instance.config.base_address, FXMAC_IDR_OFFSET, FXMAC_IXR_RXCOMPL_MASK);
     instance_p->recv_flg ++;
 }
 
@@ -472,7 +469,7 @@ void FXmacRecvHandler(void *arg)
                3: Reserved, the value is not legal
            */
             hash_match = FXMAC_BD_GET_HASH_MATCH(curbdptr);
-            FXMAC_LWIP_PORT_XMAC_PRINT_I("hash_match is %d\r\n", hash_match);
+            FXMAC_LWIP_PORT_XMAC_PRINT_D("hash_match is %d\r\n", hash_match);
     
             /* Invalidate RX frame before queuing to handle
              * L1 cache prefetch conditions on any architecture.

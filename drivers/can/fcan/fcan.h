@@ -52,10 +52,12 @@ typedef enum
     FCAN_INTR_EVENT_NUM
 } FCanIntrEventType;
 
-#define FCAN_SUCCESS        FT_SUCCESS /* SUCCESS */
-#define FCAN_NOT_READY      FT_MAKE_ERRCODE(ErrModBsp, ErrBspCan, 1)
-#define FCAN_FAILURE        FT_MAKE_ERRCODE(ErrModBsp, ErrBspCan, 2)   /* failed */
-#define FCAN_INVAL_PARAM    FT_MAKE_ERRCODE(ErrModBsp, ErrBspCan, 3)  /* invalid parameters */
+#define FCAN_SUCCESS            FT_SUCCESS /* SUCCESS */
+#define FCAN_NOT_READY          FT_MAKE_ERRCODE(ErrModBsp, ErrBspCan, 1)
+#define FCAN_FAILURE            FT_MAKE_ERRCODE(ErrModBsp, ErrBspCan, 2)  /* failed */
+#define FCAN_INVAL_PARAM        FT_MAKE_ERRCODE(ErrModBsp, ErrBspCan, 3)  /* invalid parameters */
+#define FCAN_TX_FIFO_FULL_ERR   FT_MAKE_ERRCODE(ErrModBsp, ErrBspCan, 4)  /* tx fifo full */
+#define FCAN_RX_FIFO_EMPTY_ERR  FT_MAKE_ERRCODE(ErrModBsp, ErrBspCan, 5)  /* rx fifo empty */
 
 #define FCAN_DATA_LENGTH 64U
 

@@ -32,18 +32,6 @@ extern "C"
 {
 #endif
 
-typedef struct
-{
-    u32     id;             /* id of timer */
-    boolean bits32;         /*otherwise 64 bit*/
-    boolean restartmode;    /*otherwise free-run*/
-    boolean cyc_cmp;         /*otherwise once cmp*/
-    boolean clear_cnt;       /*otherwise not clear*/
-    boolean forceload;      /*otherwise not force-load*/
-    u32 startcnt;           /*start cnt num*/
-    u32 cmptick32;          /*32bit cnt num*/
-    u64 cmptick64;          /*64bit cnt num*/
-} TimerTestConfigs;
 
 #define MAX_32_VAL GENMASK(31, 0)
 #define MAX_64_VAL GENMASK_ULL(63, 0)
@@ -56,7 +44,7 @@ typedef struct
 /*init timer*/
 FError FTimerFunctionInit(u8 id, boolean timer_mode, u64 times);
 /*start timer */
-FError FTimerStartTest(u64 times, boolean forceLoad);
+FError FTimerStartTest(void);
 /*deinit timer*/
 void FTimerDeInitTest(void);
 

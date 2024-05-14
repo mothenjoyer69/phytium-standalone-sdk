@@ -62,7 +62,7 @@ int FTimerCycleTimingExample()
     }
 
     /*Using initialization values, immediately take effect timer*/
-    ret = FTimerStartTest(0, TRUE);
+    ret = FTimerStartTest();
     if (FTIMER_TACHO_SUCCESS != ret)
     {
         goto exit;

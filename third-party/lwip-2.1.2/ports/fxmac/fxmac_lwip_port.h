@@ -62,6 +62,7 @@ extern "C" {
 #define FXMAC_PHY_HALF_DUPLEX   0
 #define FXMAC_PHY_FULL_DUPLEX   1
 
+#define FXMAC_RECV_MAX_COUNT 10
 
 /* Byte alignment of BDs */
 #define BD_ALIGNMENT (FXMAC_DMABD_MINIMUM_ALIGNMENT*2)

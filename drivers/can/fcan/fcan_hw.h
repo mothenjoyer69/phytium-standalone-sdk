@@ -228,7 +228,11 @@ extern "C"
 #endif
 
 
-#define FCAN_FIFO_DEPTH     64
+#define FCAN_FIFO_DEPTH             64
+#define CAN_FIFO_BYTE_LEN           (FCAN_FIFO_DEPTH * 4)
+
+#define KEEP_CAN_FIFO_MIN_LEN       16
+#define KEEP_CANFD_FIFO_MIN_LEN	    128
 
 /**
 * This macro reads the given register.
@@ -254,9 +258,11 @@ extern "C"
 
 #define FCAN_CLEARBIT(base_addr, reg_offset, data)     FtClearBit32((base_addr) + (u32)(reg_offset), (u32)(data))
 
-#define FCAN_TX_FIFO_FULL(instance_p) (FCAN_FIFO_DEPTH <= FCAN_FIFO_CNT_TFN_GET(FCAN_READ_REG32(instance_p->config.base_address, FCAN_FIFO_CNT_OFFSET)))
+#define FCAN_TX_FIFO_FULL(base_addr) ((CAN_FIFO_BYTE_LEN) - (4 * (FCAN_FIFO_CNT_TFN_GET(FCAN_READ_REG32(base_addr, FCAN_FIFO_CNT_OFFSET)))) < KEEP_CAN_FIFO_MIN_LEN)
 
-#define FCAN_RX_FIFO_EMPTY(instance_p) (0 == FCAN_FIFO_CNT_RFN_GET(FCAN_READ_REG32(instance_p->config.base_address, FCAN_FIFO_CNT_OFFSET)))
+#define FCANFD_TX_FIFO_FULL(base_addr) ((CAN_FIFO_BYTE_LEN) - (4 * (FCAN_FIFO_CNT_TFN_GET(FCAN_READ_REG32(base_addr, FCAN_FIFO_CNT_OFFSET)))) < KEEP_CANFD_FIFO_MIN_LEN)
+
+#define FCAN_RX_FIFO_EMPTY(base_addr) (0 == FCAN_FIFO_CNT_RFN_GET(FCAN_READ_REG32(base_addr, FCAN_FIFO_CNT_OFFSET)))
 
 
 void FCanDump(uintptr base_addr);

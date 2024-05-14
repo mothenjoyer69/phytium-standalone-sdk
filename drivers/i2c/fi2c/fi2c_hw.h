@@ -229,7 +229,7 @@ enum
 {
     FI2C_STANDARD_SPEED = 0,
     FI2C_FAST_SPEED,
-
+    FI2C_HIGH_SPEED,
     FI2C_SPEED_MODE_MAX
 };
 /***************** Macros (Inline Functions) Definitions *********************/

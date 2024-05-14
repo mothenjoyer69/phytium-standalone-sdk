@@ -1,3 +1,53 @@
+# Phytium Standalone SDK 2024-05-14 ChangeLog
+
+Change Log since 2024-05-14
+
+## drivers
+
+- change timer driver to support  restart and free_run mode
+- change driver to support roll interrupt mode
+
+## example
+
+- delete some unused code in tacho example
+- change tacho example to support driver
+
+# Phytium Standalone SDK 2024-05-14 ChangeLog
+
+Change Log since 2024-05-13
+
+## drivers
+
+- added the condition judgment when can sends and receives
+
+## example
+
+- modify filter example
+
+# Phytium Standalone SDK 2024-05-13 ChangeLog
+
+Change Log since 2024-05-06
+
+## drivers
+
+- synchronised with linux on the FXmacSelectClk function, which allows mac to work nomally in rgmii 100M mode.
+
+## third-party
+
+- add recv_count to avoid endless FXmacRecvHandler call when dealing with a large influx of packets, causing packet not to go into lwip stack.
+
+# Phytium Standalone SDK 2024-05-09 ChangeLog
+
+Change Log since 2024-05-07
+
+## drivers
+
+- add high speed mode for i2c
+
+## example
+
+- change i2c and readme for adding high speed mode
+
 # Phytium Standalone SDK 2024-05-07 v1.3.1 ChangeLog
 
 Change Log since 2024-04-30
@@ -84,7 +134,7 @@ Change Log since 2024-04-18
 ## third-party
 
 - delete eth_poll in fxmac,the operations performed by eth_poll are merged into eth_input
-- adjust lwip_port.c which support gmac and xmac well in rtos 
+- adjust lwip_port.c which support gmac and xmac well in rtos
 
 # Phytium Standalone SDK 2024-04-22 ChangeLog
 
@@ -92,8 +142,7 @@ Change Log since 2024-04-22
 
 ## example
 
-- add pwm single channel example 
-
+- add pwm single channel example
 - modify pwm example README
 
 ## board
@@ -112,7 +161,7 @@ Change Log since 2024-04-12
 
 ## drivers
 
-- modify fpciec_ep.c 
+- modify fpciec_ep.c
 
 ## arch
 
@@ -215,7 +264,6 @@ Change Log since 2024-04-03
 
 - fix lwip delay calls
 
-
 # Phytium Standalone SDK 2024-04-03 ChangeLog
 
 Change Log since 2024-03-25
@@ -239,7 +287,6 @@ Change Log since 2024-04-02
 ## doc
 
 - Update the download link in use_in_phytium_pi.md
-
 
 # Phytium Standalone SDK 2024-04-01 ChangeLog
 

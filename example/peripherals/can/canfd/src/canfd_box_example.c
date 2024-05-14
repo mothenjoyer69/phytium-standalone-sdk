@@ -72,7 +72,6 @@ static FError SendFrame(FCanCtrl *instance_p, boolean ide)
 		printf("%#x ", frame.data[i]);
     }
 	printf("\r\n");
-    while (1 == FCAN_TX_FIFO_FULL(instance_p));
 
     ret = FCanSend(instance_p, &frame);
 
@@ -85,7 +84,7 @@ static FError RecvFrame(FCanCtrl *instance_p)
     FError ret;
 	int timeout = 100;
 	FCanFrame frame = {0};
-	while (FCAN_RX_FIFO_EMPTY(instance_p) && (timeout > 0))
+	while (FCAN_RX_FIFO_EMPTY(instance_p->config.base_address) && (timeout > 0))
 	{
 		timeout--;
 		fsleep_millisec(100);
@@ -209,6 +208,7 @@ u32 FCanfdBoxTestExample(u32 can_id, u32 arb_baud, u32 data_baud, boolean ide, u
 			FCAN_TEST_DEBUG("can%d send %d times error", can_id, i);
 			goto exit;
 		}
+		printf("Send canfd frame %d times.\r\n", i + 1);
 		fsleep_millisec(20);
 	}
 

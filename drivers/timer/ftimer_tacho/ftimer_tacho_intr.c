@@ -174,8 +174,7 @@ void FTimerTachoSetIntr(FTimerTachoCtrl *instance_p)
                 FTimerRegisterEvtCallback(instance_p, FTIMER_EVENT_CYC_CMP, FTimerDefaultEvtCallback);
             }
         }
-        /*暂时屏蔽不开启翻转中断，因为cmp设置触发就是最大值，等同于翻转中断*/
-        /*FTimerSetInterruptMask(instance_p, FTIMER_EVENT_ROLL_OVER, TRUE);*/
+        FTimerSetInterruptMask(instance_p, FTIMER_EVENT_ROLL_OVER, TRUE);
         if (instance_p->evt_handlers[FTIMER_EVENT_ROLL_OVER] == NULL)
         {
             FTimerRegisterEvtCallback(instance_p, FTIMER_EVENT_ROLL_OVER, FTimerDefaultEvtCallback);

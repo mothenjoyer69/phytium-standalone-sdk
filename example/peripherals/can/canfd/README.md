@@ -146,7 +146,7 @@ canfd协议下测试
 $ canfd filter
 ```
 
-canfd协议下测试
+canfd协议下测试，can_id=0x01的帧被硬件成功过滤掉从而无法收到
 ![can_filter](./fig/canfd_filter.png)
 
 #### 2.4.4 CANFD单独收发功能测试例程

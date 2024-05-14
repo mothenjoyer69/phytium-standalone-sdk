@@ -196,7 +196,7 @@ static void ethernetif_input(struct netif *netif)
     struct eth_hdr *ethhdr;
     struct pbuf *p;
     struct LwipPort *lwip_port = (struct LwipPort *)(netif->state);    
-    
+    u32 recv_count = 0;
     if(lwip_port == NULL)
     {
         FXMAC_LWIP_NET_PRINT_E("%s,lwip_port is NULL\n", __FUNCTION__);
@@ -224,6 +224,13 @@ static void ethernetif_input(struct netif *netif)
             SYS_ARCH_UNPROTECT(lev);
             FXMAC_WRITEREG32(instance_p->config.base_address, FXMAC_IER_OFFSET,instance_p->mask);
             FXmacRecvHandler(instance_p->recv_args);
+           
+            if(recv_count++ >= FXMAC_RECV_MAX_COUNT)
+            {
+                FXMAC_LWIP_NET_PRINT_W("%s,FXmacRecvHandler call too many times", __FUNCTION__);
+                break;
+            }
+                
         }
         else
         {

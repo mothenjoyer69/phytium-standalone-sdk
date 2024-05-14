@@ -393,7 +393,14 @@ FError FTimerInit(FTimerTachoCtrl *instance_p, const FTimerTachoConfig *config_p
     {
         instance_p->config = *config_p;
     }
-
+    if (config_p->timer_mode == FTIMER_FREE_RUN)
+    {
+        reg_val |= FTIMER_REG_CNT_FREERUN;
+    }
+    else
+    {
+        reg_val |=  FTIMER_REG_CNT_RESTART;
+    }
     FTIMER_CTRL_WRITE(instance_p, reg_val);
     instance_p->isready = FT_COMPONENT_IS_READY;
 

@@ -34,16 +34,16 @@ release 分支：发布分支，包含核心启动代码、芯片外设驱动、
 ├── standalone.kconfig    --> 配置定义
 ├── LICENSE               --> 版权声明
 ├── README.md             --> 使用说明
-├── arch              
+├── arch            
 │   └── armv8             --> 架构相关
-├── board              
+├── board            
 │   ├── e2000d_demo
 │   ├── e2000q_demo
 │   ├── d2000_test
 │   ├── ft2004_dsk
 │   ├── firefly
 │   └── user              --> 板级IO复用,初始化和用户定义相关
-├── common            
+├── common          
 │   ├── fprintf.c
 │   ├── fprintf.h
 │   ├── fsleep.c
@@ -57,17 +57,17 @@ release 分支：发布分支，包含核心启动代码、芯片外设驱动、
 │   ├── ...
 │   └── watchdog          --> 外设驱动
 ├── example               --> 裸机例程
-├── lib         
+├── lib       
 │   ├── Kconfiglib
 │   └── libc              --> 依赖库
 ├── scripts
-├── soc              
+├── soc            
 │   ├── d2000
 │   ├── e2000
 │   ├── phytiumpi
 │   └── ft2004            --> soc平台相关
 ├── third-party
-│   └── letter-shell-3.1  --> 第三方库        
+│   └── letter-shell-3.1  --> 第三方库      
 ├── tools
 ├── install.py            --> 安装脚本
 └── requirements.txt      --> python环境依赖组件
@@ -89,7 +89,8 @@ release 分支：发布分支，包含核心启动代码、芯片外设驱动、
 - 参考[体系架构](./doc/reference/usr/how_to_set_architecture.md)，配置工程体系架构
 - 参考[编译选项](./doc/reference/usr/how_to_build_project.md)，配置工程编译选项
 - 参考[飞腾派](./doc/reference/usr/use_in_phytium_pi.md), 在飞腾派中使用SDK进行开发，参考[飞腾派镜像制作](./doc/reference/usr/partition_in_phytium_pi.md)，制作用于裸机开发的飞腾派镜像
-![](./doc/reference/ide/figs/phystudio_main.png)
+  ![](./doc/reference/ide/figs/phystudio_main.png)
+
 ---
 
 ## 3. 硬件参考
@@ -185,59 +186,59 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 
 ## 4 例程支持情况
 
-| Peripherals                    | Platform Supported                        | Platform Developing                  | Component            |
-| ------------------------------ | ------------------------------------------| ------------------------------------ | -------------------- |
-| Generic Interrupt Controller v3 | FT2000/4 <br>E2000 <br>D2000 <br>PHYTIUMPI|                                      | gicv3                |
-| Generic Timer                  | FT2000/4 <br>E2000 <br>D2000 <br>PHYTIUMPI|                                      | generic_timer        |
-| UART (PrimeCell PL011)         | FT2000/4 <br>E2000 <br>D2000 <br>PHYTIUMPI|                                      | serial               |
-| ADC                            | E2000                                     |                                      | adc                  |
-| CAN                            | FT2000/4 <br>E2000 <br>D2000              |                                      | can/can              |
-| CANFD                          | E2000                                     |                                      | can/canfd            |
-| DDMA                           | E2000 <br>PHYTIUMPI                       |                                      | seria/ddma           |
-| GDMA                           | E2000 <br>PHYTIUMPI                       |                                      | dma/gdma             |
-| IOPAD                          | E2000 <br>PHYTIUMPI                       |                                      | iopad                |
-| IPC                            | E2000 <br>PHYTIUMPI                       |                                      | ipc/semaphore        |
-| I2C                            | E2000 <br>PHYTIUMPI                       | FT2004/D2000                         | i2c                  |
-| PIN                            | E2000 <br>PHYTIUMPI                       | FT2004/D2000                         | pin                  |
-| QSPI (Nor Flash)               | FT2000/4 <br>E2000 <br>D2000              |                                      | qspi                 |
-| SPI                            | FT2000/4 <br>E2000 <br>D2000              |                                      | spi                  |
-| TIMER & TACHO                  | E2000 <br>PHYTIUMPI                       |                                      | timer&tacho          |
-| MIO                            | E2000 <br>PHYTIUMPI                       |                                      | i2c & serial         |
-| SDMMC                          | FT2000/4 <br>D2000                        |                                      | sd                   |
-| SDIO                           | E2000 <br>PHYTIUMPI                       |                                      | sd                   |
-| PCIE RC                        | E2000/FT2004/D2000                        |                                      | pcie rc              |
-| SATA                           | E2000                                     |                                      | sata/sata_controller |
-| SATA PCIE                      | FT2000/4 <br>E2000 <br>D2000              |                                      | sata/sata_pcie       |
-| PWM                            | E2000 <br>PHYTIUMPI                       |                                      | pwm                  |
-| WDT                            | FT2000/4 <br>D2000 <br>E2000 <br>PHYTIUMPI|                                      | wdt                  |
-| FJTAG                          | E2000 |                                    | jtag_debugging                  |
+| Peripherals                     | Platform Supported                                    | Platform Developing | Component            |
+| ------------------------------- | ----------------------------------------------------- | ------------------- | -------------------- |
+| Generic Interrupt Controller v3 | FT2000/4`<br>`E2000 `<br>`D2000 `<br>`PHYTIUMPI |                     | gicv3                |
+| Generic Timer                   | FT2000/4`<br>`E2000 `<br>`D2000 `<br>`PHYTIUMPI |                     | generic_timer        |
+| UART (PrimeCell PL011)          | FT2000/4`<br>`E2000 `<br>`D2000 `<br>`PHYTIUMPI |                     | serial               |
+| ADC                             | E2000                                                 |                     | adc                  |
+| CAN                             | FT2000/4`<br>`E2000 `<br>`D2000                   |                     | can/can              |
+| CANFD                           | E2000                                                 |                     | can/canfd            |
+| DDMA                            | E2000`<br>`PHYTIUMPI                                |                     | seria/ddma           |
+| GDMA                            | E2000`<br>`PHYTIUMPI                                |                     | dma/gdma             |
+| IOPAD                           | E2000`<br>`PHYTIUMPI                                |                     | iopad                |
+| IPC                             | E2000`<br>`PHYTIUMPI                                |                     | ipc/semaphore        |
+| I2C                             | E2000`<br>`PHYTIUMPI                                | FT2004/D2000        | i2c                  |
+| PIN                             | E2000`<br>`PHYTIUMPI                                | FT2004/D2000        | pin                  |
+| QSPI (Nor Flash)                | FT2000/4`<br>`E2000 `<br>`D2000                   |                     | qspi                 |
+| SPI                             | FT2000/4`<br>`E2000 `<br>`D2000                   |                     | spi                  |
+| TIMER & TACHO                   | E2000`<br>`PHYTIUMPI                                |                     | timer&tacho          |
+| MIO                             | E2000`<br>`PHYTIUMPI                                |                     | i2c & serial         |
+| SDMMC                           | FT2000/4`<br>`D2000                                 |                     | sd                   |
+| SDIO                            | E2000`<br>`PHYTIUMPI                                |                     | sd                   |
+| PCIE RC                         | E2000/FT2004/D2000                                    |                     | pcie rc              |
+| SATA                            | E2000                                                 |                     | sata/sata_controller |
+| SATA PCIE                       | FT2000/4`<br>`E2000 `<br>`D2000                   |                     | sata/sata_pcie       |
+| PWM                             | E2000`<br>`PHYTIUMPI                                |                     | pwm                  |
+| WDT                             | FT2000/4`<br>`D2000 `<br>`E2000 `<br>`PHYTIUMPI |                     | wdt                  |
+| FJTAG                           | E2000                                                 |                     | jtag_debugging       |
 
-| Media              | Platform Supported  | Platform Developing   | Component              |
-| -------------------| --------------------| ----------------------| ---------------------- |
-| DP                 | E2000 <br>PHYTIUMPI |                       | media_test             |
-| LVGL               | E2000 <br>PHYTIUMPI |                       | lvgl_demo_test         |
+| Media | Platform Supported     | Platform Developing | Component      |
+| ----- | ---------------------- | ------------------- | -------------- |
+| DP    | E2000`<br>`PHYTIUMPI |                     | media_test     |
+| LVGL  | E2000`<br>`PHYTIUMPI |                     | lvgl_demo_test |
 
-| Network            | Platform Supported                        | Platform Developing                  | Component              |
-| -------------------| ------------------------------------------| ------------------------------------ | ---------------------- |
-| LWIP               | FT2000/4 <br>D2000 <br>E2000 <br>PHYTIUMPI|                                      | lwip_startup           |
-| RAW                | FT2000/4 <br>E2000 <br>D2000 <br>PHYTIUMPI|                                      | raw_api                |
+| Network | Platform Supported                                    | Platform Developing | Component    |
+| ------- | ----------------------------------------------------- | ------------------- | ------------ |
+| LWIP    | FT2000/4`<br>`D2000 `<br>`E2000 `<br>`PHYTIUMPI |                     | lwip_startup |
+| RAW     | FT2000/4`<br>`E2000 `<br>`D2000 `<br>`PHYTIUMPI |                     | raw_api      |
 
-| Storage            | Platform Supported                        | Platform Developing                  | Component              |
-| -------------------| ------------------------------------------| ------------------------------------ | ---------------------- |
-| FATFS              | FT2000/4 <br>E2000 <br>D2000 <br>PHYTIUMPI|                                      | fatfs                  |
-| MEMORY_POOL        | FT2000/4 <br>E2000 <br>D2000 <br>PHYTIUMPI|                                      | memory_pool_test       |
-| SFUD               | FT2000/4 <br>E2000 <br>PHYTIUMPI          | D2000                                | sfud                   |
+| Storage     | Platform Supported                                    | Platform Developing | Component        |
+| ----------- | ----------------------------------------------------- | ------------------- | ---------------- |
+| FATFS       | FT2000/4`<br>`E2000 `<br>`D2000 `<br>`PHYTIUMPI |                     | fatfs            |
+| MEMORY_POOL | FT2000/4`<br>`E2000 `<br>`D2000 `<br>`PHYTIUMPI |                     | memory_pool_test |
+| SFUD        | FT2000/4`<br>`E2000 `<br>`PHYTIUMPI               | D2000               | sfud             |
 
-| System             | Platform Supported                        | Platform Developing                  | Component              |
-| -------------------| ------------------------------------------| ------------------------------------ | ---------------------- |
-| LIBMETAL           | E2000 <br>D2000 <br>PHYTIUMPI <br>FT2000/4|                                      | amp/libmetal_test      |
-| AMP                | E2000 <br>PHYTIUMPI <br>FT2000/4 <br>D2000|                                      | amp/openamp            |
-| PSCI               | FT2000/4 <br>E2000 <br>D2000 <br>PHYTIUMPI|                                      | arch/armv8/psci        |
-| SCMI               | E2000                                     |                                      | scmi_mhu               |
-| ATOMIC             | FT2000/4 <br>E2000 <br>D2000 <br>PHYTIUMPI|                                      | atomic                 |
-| C++                | FT2000/4 <br>E2000 <br>D2000 <br>PHYTIUMPI|                                      | cxx/cryptopp&get-start |
-| SHELL              | FT2000/4 <br>E2000 <br>D2000              | PHYTIUMPI                            | letter_shell_test      |
-| NESTED INTERRUPT   | FT2000/4 <br>E2000 <br>D2000 <br>PHYTIUMPI|                                      | nested_interrupt       |
+| System           | Platform Supported                                    | Platform Developing | Component              |
+| ---------------- | ----------------------------------------------------- | ------------------- | ---------------------- |
+| LIBMETAL         | E2000`<br>`D2000 `<br>`PHYTIUMPI `<br>`FT2000/4 |                     | amp/libmetal_test      |
+| AMP              | E2000`<br>`PHYTIUMPI `<br>`FT2000/4 `<br>`D2000 |                     | amp/openamp            |
+| PSCI             | FT2000/4`<br>`E2000 `<br>`D2000 `<br>`PHYTIUMPI |                     | arch/armv8/psci        |
+| SCMI             | E2000                                                 |                     | scmi_mhu               |
+| ATOMIC           | FT2000/4`<br>`E2000 `<br>`D2000 `<br>`PHYTIUMPI |                     | atomic                 |
+| C++              | FT2000/4`<br>`E2000 `<br>`D2000 `<br>`PHYTIUMPI |                     | cxx/cryptopp&get-start |
+| SHELL            | FT2000/4`<br>`E2000 `<br>`D2000                   | PHYTIUMPI           | letter_shell_test      |
+| NESTED INTERRUPT | FT2000/4`<br>`E2000 `<br>`D2000 `<br>`PHYTIUMPI |                     | nested_interrupt       |
 
 ---
 
@@ -319,7 +320,7 @@ liushengming1118@phytium.com.cn
 - ARM System Developers Guide Designing and Optimizing System Software
 - FT-2000／4 软件编程手册-V1.4
 - D2000 软件编程手册-V1.0
-- 飞腾腾珑E2000系列处理器软件编程手册V0.8.1 
+- 飞腾腾珑E2000系列处理器软件编程手册V0.8.1
 - 飞腾派软件开发手册-V1.0
 - Bare-metal programming for ARM —— A hands-on guide
 - Using the GNU Compiler Collection

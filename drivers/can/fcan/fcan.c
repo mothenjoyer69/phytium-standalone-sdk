@@ -561,6 +561,16 @@ FError FCanRecv(FCanCtrl *instance_p, FCanFrame *frame_p)
     FASSERT(frame_p != NULL);
     uintptr base_address = instance_p->config.base_address;
 
+    /* 判断接收FIFO是否还有可用数据 */
+    if(FCAN_RX_FIFO_EMPTY(base_address))
+    {
+        FCAN_ERROR("FCanRecv error, rx fifo is empty.");
+        FCAN_ERROR("Off[0x%x]: FCAN_FIFO_CNT_OFFSET = 0x%08x", 
+                    base_address + FCAN_FIFO_CNT_OFFSET, 
+                    FCAN_READ_REG32(base_address, FCAN_FIFO_CNT_OFFSET));
+        return FCAN_RX_FIFO_EMPTY_ERR;
+    }
+
     memset(frame_p, 0, sizeof(FCanFrame));
 
     /* Read a frame from Phytium CAN */
@@ -670,10 +680,28 @@ FError FCanSend(FCanCtrl *instance_p, FCanFrame *frame_p)
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     uintptr base_address = instance_p->config.base_address;
 
-    if(FCAN_TX_FIFO_FULL(instance_p))
+    /* 判断发送FIFO是否还有可用空间 */
+    if (instance_p->use_canfd == FALSE)
     {
-        FCAN_ERROR("FCanSend error, tx fifo is full.");
-        return FCAN_FAILURE;
+        if(FCAN_TX_FIFO_FULL(base_address))
+        {
+            FCAN_ERROR("FCanSend error, tx fifo is full.");
+            FCAN_ERROR("Off[0x%x]: FCAN_FIFO_CNT_OFFSET = 0x%08x\r\n", 
+                        base_address + FCAN_FIFO_CNT_OFFSET, 
+                        FCAN_READ_REG32(base_address, FCAN_FIFO_CNT_OFFSET));
+            return FCAN_TX_FIFO_FULL_ERR;
+        }
+    }
+    else
+    {
+        if(FCANFD_TX_FIFO_FULL(base_address))
+        {
+            FCAN_ERROR("FCanSend error, tx fifo is full.");
+            FCAN_ERROR("Off[0x%x]: FCAN_FIFO_CNT_OFFSET = 0x%08x\r\n",
+                        base_address + FCAN_FIFO_CNT_OFFSET,
+                        FCAN_READ_REG32(base_address, FCAN_FIFO_CNT_OFFSET));
+            return FCAN_TX_FIFO_FULL_ERR;
+        }
     }
 
     u32 can_send_dlc = FCanSetDlcLen(frame_p->candlc);

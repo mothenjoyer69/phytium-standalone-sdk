@@ -68,7 +68,8 @@ enum
 enum
 {
     FI2C_SPEED_STANDARD_RATE = 100000, /* 100kb/s */
-    FI2C_SPEED_FAST_RATE = 400000      /* 400kb/s */
+    FI2C_SPEED_FAST_RATE = 400000,      /* 400kb/s */
+    FI2C_SPEED_HIGH_RATE = 1000000      /* 1Mkb/s */
 };
 
 enum

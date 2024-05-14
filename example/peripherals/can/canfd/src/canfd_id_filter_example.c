@@ -175,6 +175,10 @@ int FCanfdIdFilterExample()
                 printf("Can%d send %d times error.", FCAN0_ID, send_times);
                 goto exit;
             }
+            else
+            {
+                printf("Canfd%d send canid 0x%02x.\n", FCAN0_ID, send_frame.canid);
+            } 
             fsleep_millisec(CAN_LOOPBACK_TEST_PERIAD_MS);
             memset(&recv_frame, 0, sizeof(FCanFrame));
             instance_p = &can[FCAN1_ID];
@@ -195,9 +199,8 @@ int FCanfdIdFilterExample()
             }
             else
             {
-                FCAN_TEST_ERROR("Recv frame failed.\n");
-                ret = FCAN_FAILURE;
-                goto exit;
+                filter_flag = 1;
+                FCAN_TEST_ERROR("Recv frame failed.");
             }
             
             if (filter_flag == 1)
@@ -207,10 +210,11 @@ int FCanfdIdFilterExample()
                     if (send_frame.canid == 0x01)
                     {
                         printf("The standard frame id 0x%02x was filtered successfully.\n", send_frame.canid);
+                        ret = FCAN_SUCCESS;
                     }
                     else
                     {
-                        FCAN_TEST_ERROR("Test failed, the standard frame id 0x%02x should not be filtered!\n",send_frame.canid);
+                        FCAN_TEST_ERROR("Test failed, the standard frame id 0x%02x should not be filtered!",send_frame.canid);
                         ret = FCAN_FAILURE;
                         break;
                     }
@@ -220,10 +224,11 @@ int FCanfdIdFilterExample()
                     if (send_frame.canid == 0x80000001)
                     {
                         printf("The extern frame id 0x%02x was filtered successfully.\n", send_frame.canid);
+                        ret = FCAN_SUCCESS;
                     }
                     else
                     {
-                        FCAN_TEST_ERROR("Test failed, the extern frame id 0x%02x should not be filtered!\n",send_frame.canid);
+                        FCAN_TEST_ERROR("Test failed, the extern frame id 0x%02x should not be filtered!",send_frame.canid);
                         ret = FCAN_FAILURE;
                         break;
                     }
@@ -234,15 +239,18 @@ int FCanfdIdFilterExample()
                 if (ide_flag == 0)
                 {
                     printf("The standard frame id 0x%02x was receved successfully.\n",  send_frame.canid);
+                    ret = FCAN_SUCCESS;
                 }
                 else
                 {
                     printf("The extern frame id 0x%02x was receved successfully.\n",  send_frame.canid);
+                    ret = FCAN_SUCCESS;
                 }
             }
         }
     }
 
+exit:
     for (can_id = FCAN0_ID; can_id < FCAN_NUM; can_id++)
     {
         /* can deinit */
@@ -250,7 +258,7 @@ int FCanfdIdFilterExample()
     }
 
     FIOMuxDeInit();/*init iomux */
-exit:
+
     /* print message on example run result */
     if (ret == FT_SUCCESS)
     {

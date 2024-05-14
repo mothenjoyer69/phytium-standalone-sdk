@@ -39,7 +39,6 @@
 /************************** Variable Definitions *****************************/
 u64 CntTick = 0;
 static FTimerTachoCtrl timer;
-static TimerTestConfigs timercfg;
 volatile int timerflag;
 
 /************************** Function Prototypes ******************************/
@@ -60,7 +59,6 @@ static void OnceCmpIntrHandler(void *param)
     timerflag = 1;
 }
 
-/*此中断已经在驱动层进行了屏蔽，由于我们设置的cmp值已经是翻转值，所以等同于中断计数中断，此处可作为用法的拓展*/
 static void RolloverIntrHandler(void *param)
 {
     FTimerTachoCtrl *instance_p = (FTimerTachoCtrl *)param;
@@ -118,74 +116,6 @@ void TimerEnableIntr(FTimerTachoCtrl *instance_p)
 }
 
 /**
- * @name: FTimerCfgInit
- * @msg: 加载转换后配置项，并完成初始化操作，定时器处于就绪状态
- * @return {FError} 驱动初始化的错误码信息，FTIMER_TACHO_SUCCESS 表示初始化成功，其它返回值表示初始化失败
- * @param {TimerTestConfigs} *timercfg_p 可操作的配置参数结构体
- */
-static FError FTimerCfgInit(const TimerTestConfigs *timercfg_p)
-{
-    u32 ret = FTIMER_TACHO_SUCCESS;
-
-    FTimerTachoConfig *pconfig = &timer.config;
-
-    memset(&timer, 0, sizeof(timer));
-    FTimerGetDefConfig(timercfg_p->id, pconfig);
-
-    if (timercfg_p->restartmode)
-    {
-        pconfig->timer_mode = FTIMER_RESTART;
-    }
-    else
-    {
-        pconfig->timer_mode = FTIMER_FREE_RUN;
-    }
-
-    if (timercfg_p->bits32)
-    {
-        pconfig->timer_bits = FTIMER_32_BITS;
-    }
-    else
-    {
-        pconfig->timer_bits = FTIMER_64_BITS;
-    }
-
-    if (timercfg_p->cyc_cmp)
-    {
-        pconfig->cmp_type = FTIMER_CYC_CMP;
-        FTimerRegisterEvtCallback(&timer, FTIMER_EVENT_CYC_CMP, CycCmpIntrHandler);
-    }
-    else
-    {
-        pconfig->cmp_type = FTIMER_ONCE_CMP;
-        FTimerRegisterEvtCallback(&timer, FTIMER_EVENT_ONCE_CMP, OnceCmpIntrHandler);
-    }
-
-    FTimerRegisterEvtCallback(&timer, FTIMER_EVENT_ROLL_OVER, RolloverIntrHandler);
-
-    ret = FTimerInit(&timer, pconfig);
-    if (FTIMER_TACHO_SUCCESS != ret)
-    {
-        return ret;
-    }
-
-    /*将时间参数us装换成计时器的ticks，我们设置StartTick，将CmpTick设置为最大*/
-    FTimerSetStartVal(&timer, timercfg.startcnt);
-
-    if (timercfg_p->bits32)
-    {
-        ret |= FTimerSetPeriod32(&timer, timercfg.cmptick32);
-    }
-    else
-    {
-        ret |= FTimerSetPeriod64(&timer, timercfg.cmptick64);
-    }
-
-    printf("Timer Init finished\r\n");
-    return ret;
-}
-
-/**
  * @name: FTimerFunctionInit
  * @msg:  timer init.
  * @param {u8}id :use 0~37 timer
@@ -195,24 +125,54 @@ static FError FTimerCfgInit(const TimerTestConfigs *timercfg_p)
  */
 FError FTimerFunctionInit(u8 id, boolean timer_mode, u64 times)
 {
-    timercfg.id = id;
-    timercfg.cyc_cmp = timer_mode;
+    u32 ret = FTIMER_TACHO_SUCCESS;
+    FTimerTachoConfig *pconfig = &timer.config;
+    memset(&timer, 0, sizeof(timer));
+
+    FTimerGetDefConfig(id, pconfig);
+    pconfig->id = id;
+    pconfig->cmp_type = timer_mode;
+    pconfig->force_load = TRUE;/*force load*/
     CntTick = US2TICKS(times);
     printf("\n***CntTick: %llu\r\n", CntTick);
     if (CntTick > 0xffffffff)
     {
-        timercfg.bits32 = FALSE;
-        timercfg.startcnt = 0;
-        timercfg.cmptick64 = CntTick;
+        pconfig->timer_bits = FTIMER_64_BITS;
     }
     else
     {
-        timercfg.bits32 = TRUE;
-        timercfg.startcnt = MAX_32_VAL - CntTick;
-        timercfg.cmptick32 = MAX_32_VAL;/* Set CmpTick max value ,that we can easy to trigger RolloverIntr. */
+        pconfig->timer_bits = FTIMER_32_BITS;
+    }
+    if (pconfig->cmp_type == FTIMER_CYC_CMP)
+    {
+        pconfig->timer_mode  = FTIMER_RESTART;/*循环模式应该工作在restart模式下*/
+        FTimerRegisterEvtCallback(&timer, FTIMER_EVENT_CYC_CMP, CycCmpIntrHandler);
+    }
+    else
+    {
+        pconfig->timer_mode = FTIMER_FREE_RUN;/*单次定时模式应该工作在free run模式下*/
+        FTimerRegisterEvtCallback(&timer, FTIMER_EVENT_ROLL_OVER, RolloverIntrHandler);/*翻转中断在free run模式下作用*/
+        FTimerRegisterEvtCallback(&timer, FTIMER_EVENT_ONCE_CMP, OnceCmpIntrHandler);
     }
 
-    return FTimerCfgInit(&timercfg);
+    ret = FTimerInit(&timer, pconfig);
+    if (FTIMER_TACHO_SUCCESS != ret)
+    {
+        printf("Timer Init failed\r\n");
+        return ret;
+    }
+    /*将时间参数us装换成计时器的ticks，我们设置StartTick，将CmpTick设置为CntTick*/
+    FTimerSetStartVal(&timer, 0);/*start from 0 - CntTick, this value can be set by user.*/
+
+    if (pconfig->timer_bits == FTIMER_32_BITS)
+    {
+        ret |= FTimerSetPeriod32(&timer, CntTick);
+    }
+    else
+    {
+        ret |= FTimerSetPeriod64(&timer,CntTick);/* Set CmpTick max value ,that we can easy to trigger RolloverIntr. */
+    }
+    return ret;
 }
 
 /**
@@ -221,35 +181,9 @@ FError FTimerFunctionInit(u8 id, boolean timer_mode, u64 times)
  * @param {u64 times,boolean forceLoad}
  * @return {FError}
  */
-FError FTimerStartTest(u64 times, boolean forceLoad)
+FError FTimerStartTest(void)
 {
     u32 ret = FTIMER_TACHO_SUCCESS;
-
-    /* 如果使用单次模式，可以传递参数，进行二次或者多次定时 */
-    if (0 != times && (timer.config.cmp_type == FTIMER_ONCE_CMP))
-    {
-        timer.config.force_load = forceLoad;
-        /*32bit 64bit,可能发生动态切换，定时超过 85.899346 s = 85899.346 ms = 85899346 us*/
-        CntTick = US2TICKS(times);
-        if (CntTick > 0xffffffff)
-        {
-            timer.config.timer_bits = FTIMER_64_BITS;
-            timercfg.startcnt = 0;
-        }
-        else
-        {
-            timer.config.timer_bits = FTIMER_32_BITS;
-            timercfg.startcnt = MAX_32_VAL - CntTick;
-        }
-
-        ret = FTimerSetStartVal(&timer, timercfg.startcnt);
-
-        if (FTIMER_TACHO_SUCCESS != ret)
-        {
-            return ret;
-        }
-    }
-
     /*unmask intr*/
     TimerEnableIntr(&timer);
 
