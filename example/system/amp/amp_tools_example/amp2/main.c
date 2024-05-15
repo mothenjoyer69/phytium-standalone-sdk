@@ -31,19 +31,40 @@
 #include <stdio.h>
 #include "fcpu_info.h"
 #include "fsleep.h"
+#include "fcache.h"
+#include "fspin.h"
+#include "fatomic.h"
 
+#define PRINT_CNT 10
+#define FSPIN_LOCK_ADDR 0xC0000000 /*与 ../amp/main.c 中的地址保持一致*/
+
+static FCpuLock *lock_private = (FCpuLock *)FSPIN_LOCK_ADDR;
 
 int main()
 {
     u32 cpu_id ;
+    u32 cnt = 0 ; 
     GetCpuId(&cpu_id);
+
+    fsleep_millisec(10) ;/* 等待10ms，确保核心启动完毕，避免打印收到干扰 */
+
+    while (cnt < PRINT_CNT)
+    {
+        while(FATOMIC_LOCK(lock_private->v,1));
+        printf("lock test core[%d] Hello %d, Phytium Standalone SDk!\r\n",cpu_id,cnt);
+        cnt ++ ;
+        FATOMIC_UNLOCK(lock_private->v);
+    }
+
+    /* 无等待，因为是第三个启动核心，确保能与其他核心的打印任务冲突 */
+
+    cnt = 0;
+    while (cnt < PRINT_CNT)
+    {
+        printf("not lock test core[%d] Hello %d, Phytium Standalone SDk!\r\n",cpu_id,cnt);
+        cnt ++ ;
+    }
+    printf("core[%d] test is over **********\n",cpu_id);
     
-    fsleep_seconds(3);
-
-    /* if shell command is not enabled, run example one by one */
-    printf("\n\n*********************************************************\n");
-    printf("core[%d] Hello 2, Phytium Standalone SDk!\r\n",cpu_id);
-    printf("*********************************************************\n");
-
     return 0;
 }
