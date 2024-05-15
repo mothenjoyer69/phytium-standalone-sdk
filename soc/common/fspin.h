@@ -34,6 +34,12 @@ extern "C"
 {
 #endif
 
+typedef struct  
+{
+	int v;
+}FCpuLock;
+
+
 void SpinInit(void);
 void SpinLock(void);
 void SpinUnlock(void);

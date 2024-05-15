@@ -4,7 +4,10 @@
 
 > `<font size="1">`介绍例程的用途，使用场景，相关基本概念，描述用户可以使用例程完成哪些工作 `</font><br />`
 
-本例程示范了standalone环境下的工程模板。本例程作为AMP打包部署的主例程，主要起到运行脚本，编译打包其他例程的作用，您也可在其他例程中按照上层目录README.md的描述配置主例程
+- 本例程作为AMP打包部署的主例程，主要起到运行脚本，编译打包其他例程的作用，您也可在其他例程中按照上层目录README.md的描述配置主例程
+- 本例程与其他例程测试多核自旋锁，通过串口打印信息测试可以验证standalone环境下多核自旋锁的正确性。
+- 注意多个核心自旋锁的FSPIN_LOCK_ADDR地址需要保持一致,并且使用地址避免与其他镜像加载以及运行地址冲突，否则会导致自旋锁失效。
+- spinlock用于在多核环境下，确保同一时刻只有核心可以访问共享资源，比如使用FSPIN_LOCK_ADDR位置的自旋锁保护串口1打印，其他核心当使用串口1前，需要判断其他核心是否存在占有。本机测试通过串口打印信息验证多核自旋锁的正确性，当一个core拿到自旋锁后，其他核只能等待当前拿到自旋锁的core释放自旋锁后才能拿到自旋锁，保证了打印信息的正确性。
 
 ## 2. 如何使用例程
 
@@ -13,6 +16,7 @@
 本例程需要以下硬件，
 
 - E2000D/Q Demo，D2000，FT2000/4，PhytiumPi
+- 串口连接电脑，USB转串口模块
 
 ### 2.1 硬件配置方法
 
@@ -26,13 +30,9 @@
 
 - 本例子已经提供好具体的编译指令，以下进行介绍：
 
-  1. make 将目录下的工程进行编译
-  2. make clean  将目录下的工程进行清理
-  3. make image   将目录下的工程进行编译，并将生成的elf 复制到目标地址
-  4. make list_kconfig 当前工程支持哪些配置文件
-  5. make load_kconfig LOAD_CONFIG_NAME=`<kconfig configuration files>`  将预设配置加载至工程中
-  6. make menuconfig   配置目录下的参数变量
-  7. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
+  1. make clean  将目录下的工程进行清理
+  2. make menuconfig   配置目录下的参数变量
+  3. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
 
 - 本例程提供AMP相关的命令：
   
@@ -49,10 +49,10 @@
 
 - 在host侧完成配置
 
-> 配置成E2000D，如E2000d 32位,根据amp_config.conf文件的配置，为config3:
+> 配置成E2000Q，如E2000Q 64位,根据amp_config.conf文件的配置，为config0:
 
 ```
-$ make amp_make AMP_CONFIG=config3
+$ make amp_make AMP_CONFIG=config0
 ```
 
 - host侧设置重启host侧tftp服务器
@@ -78,6 +78,9 @@ bootelf -p 0x90100000
 - 启动后可以看到多核打印信息
 
 ![template_test](./fig/template_test.png)
+
+- 通过串口查看多核自旋锁的输出,可以看到打印信息,在图中红色框内，各个核心拿到自旋锁后打印信息，然后释放自旋锁，各个核打印信息交替出现。
+- 结束自旋锁打印阶段后，各个核打印信息出现了相互抢占串口的现象。
 
 ## 3. 如何解决问题
 

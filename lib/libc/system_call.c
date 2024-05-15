@@ -34,7 +34,6 @@
 #include <stdio.h>
 #include "fearly_uart.h"
 #include "sdkconfig.h"
-#include "fspin.h"
 #include "ftypes.h"
 
 /* _exit - Simple implementation. Does not return.
@@ -454,8 +453,6 @@ __attribute__((weak)) s32 _write(s32 fd, char *buf, s32 nbytes)
     char *LocalBuf = buf;
     (void)fd;
 
-    SpinLock();
-
     for (i = 0; i < nbytes; i++)
     {
         if (LocalBuf != NULL)
@@ -477,7 +474,6 @@ __attribute__((weak)) s32 _write(s32 fd, char *buf, s32 nbytes)
         }
     }
 
-    SpinUnlock();
     return (nbytes);
 #else
     (void)fd;

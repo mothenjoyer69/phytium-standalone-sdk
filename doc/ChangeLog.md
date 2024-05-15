@@ -1,3 +1,15 @@
+# Phytium Standalone SDK 2024-05-15 ChangeLog
+
+Change Log since 2024-05-14
+
+## example
+
+- add spinlock in amp_tools_example
+
+## soc
+
+- fix spinlock bug in fspin
+
 # Phytium Standalone SDK 2024-05-14 ChangeLog
 
 Change Log since 2024-05-14

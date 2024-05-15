@@ -29,10 +29,6 @@
 #include "fatomic.h"
 
 
-typedef struct  
-{
-	int v;
-}FCpuLock;
 
 static FCpuLock *_lock = NULL;
 
@@ -56,5 +52,5 @@ _WEAK void SpinInit(void)
 void SpinlLockSet(uintptr addr)
 {
     _lock = (FCpuLock *)addr ;
-    _lock->v = 0;
+    FATOMIC_UNLOCK(_lock->v);
 }
