@@ -1,14 +1,15 @@
 @echo off
 setlocal enabledelayedexpansion
-set current=%CD%
-if not defined PYTHON (
-  set PYTHON=%current%\..\..\..\phytium-rtos-dev-tools\Python38\python
-)
-set make_path=%current%\..\..\..\phytium-rtos-dev-tools\xpack-windows-build-tools-4.3.0-1\bin
-set PATH=%PATH%;%make_path%
-set "root_dir=../../example"
+set BAT_PATH=%~dp0
 
-call :traverseSubfolders "%root_dir%"
+if not defined PYTHON (
+  set PYTHON=%BAT_PATH%\..\..\..\phytium-rtos-dev-tools\Python38\python
+)
+set make_path=%BAT_PATH%\..\..\..\phytium-rtos-dev-tools\xpack-windows-build-tools-4.3.0-1\bin
+set PATH=%PATH%;%make_path%
+set "example_path=%BAT_PATH%../../example"
+
+call :traverseSubfolders "%example_path%"
 goto :eof
 
 :traverseSubfolders

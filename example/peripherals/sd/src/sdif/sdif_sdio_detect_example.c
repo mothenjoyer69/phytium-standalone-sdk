@@ -67,10 +67,13 @@
 /************************** Variable Definitions *****************************/
 static sdmmchost_config_t s_inst_config;
 static sdmmc_sdio_t s_inst;
-static FGpio gpio;
+static FGpio gpio_power;
+#ifdef CONFIG_PD2308_DEMO_BOARD
+static u32 gpio_power_index = FGPIO_ID(FGPIO_CTRL_0, FGPIO_PIN_8);
+#else
+static u32 gpio_power_index = FGPIO_ID(FGPIO_CTRL_4, FGPIO_PIN_11);
+#endif
 static FGpioConfig gpio_config;
-static FGpioPinId PDn_index;
-static FGpioPin PDn; /* external PDn assertion */
 /***************** Macros (Inline Functions) Definitions *********************/
 #define FSD_EXAMPLE_TAG "FSD_EXAMPLE"
 #define FSD_ERROR(format, ...)   FT_DEBUG_PRINT_E(FSD_EXAMPLE_TAG, format, ##__VA_ARGS__)
@@ -84,35 +87,21 @@ static FGpioPin PDn; /* external PDn assertion */
 /* according to mw8801 tech manual, extern PDn assertion is a way to reset the module */
 static void FSdifSdioMW8801PowerUp(void)
 {
-#ifdef CONFIG_PD2308_DEMO_BOARD
-    gpio_config = *FGpioLookupConfig(FGPIO0_ID);
-#else
-    gpio_config = *FGpioLookupConfig(FGPIO4_ID);
-#endif 
-    (void)FGpioCfgInitialize(&gpio, &gpio_config);
+    gpio_config = *FGpioLookupConfig(gpio_power_index);
 
-#ifdef CONFIG_PD2308_DEMO_BOARD
-    PDn_index.ctrl = FGPIO0_ID;
-    PDn_index.port = FGPIO_PORT_A;
-    PDn_index.pin  = FGPIO_PIN_8;
-#else
-    PDn_index.ctrl = FGPIO4_ID;
-    PDn_index.port = FGPIO_PORT_A;
-    PDn_index.pin  = FGPIO_PIN_11;
-#endif
+    (void)FGpioCfgInitialize(&gpio_power, &gpio_config);
 
-    FIOPadSetGpioMux(PDn_index.ctrl, (u32)PDn_index.pin);
+    FIOPadSetGpioMux(gpio_config.ctrl, (u32)gpio_config.pin);
 
-    (void)FGpioPinInitialize(&gpio, &PDn, PDn_index);
-    (void)FGpioSetDirection(&PDn, FGPIO_DIR_OUTPUT);
+    (void)FGpioSetDirection(&gpio_power, FGPIO_DIR_OUTPUT);
 
     /* transitions from low to high for PDn pin to reset sdio card */
-    FGpioSetOutputValue(&PDn, FGPIO_PIN_LOW);
+    FGpioSetOutputValue(&gpio_power, FGPIO_PIN_LOW);
     SDMMC_OSADelay(50);
-    FGpioSetOutputValue(&PDn, FGPIO_PIN_HIGH);
+    FGpioSetOutputValue(&gpio_power, FGPIO_PIN_HIGH);
     SDMMC_OSADelay(50);
 
-    FGpioDeInitialize(&gpio);
+    FGpioDeInitialize(&gpio_power);
 }
 
 void FSdifSdioCardIntCallback(void *data)

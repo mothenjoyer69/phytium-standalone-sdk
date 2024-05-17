@@ -33,6 +33,7 @@ extern "C"
 
 void FIOPadSetSpimMux(u32 spim_id);
 void FIOPadSetQspiMux(u32 qspi_id, u32 cs_id);
+void FIOPadSetGpioMux(u32 gpio_id, u32 port_id, u32 pin_id);
 void FIOPadSetCanMux(u32 can_id);
 void FIOPadSetI2cMux(u32 i2c_id);
 

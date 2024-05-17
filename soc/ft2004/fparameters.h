@@ -149,30 +149,36 @@ extern "C"
 #define GICV3_RD_OFFSET (2U << 16)
 #define GICV3_RD_SIZE   (8U << 16)
 
+
 /* GPIO */
-#define FGPIO_PORT_A_B_TYPE /* include A and B port */
-#define FGPIO0_BASE_ADDR  0x28004000
-#define FGPIO1_BASE_ADDR  0x28005000
+#define FGPIO0_BASE_ADDR (0x28004000)
+#define FGPIO1_BASE_ADDR (0x28005000)
 
-#define FGPIO0_ID      0
-#define FGPIO1_ID      1
-#define FGPIO_NUM      2
+#define FGPIO_CTRL_0     0
+#define FGPIO_CTRL_1     1
+#define FGPIO_CTRL_NUM   2U
 
-/* gpio特性
-bit0： 中断类型，1表示单独中断，0表示合成中断
-bit1： port分组，1表示有port a/b分组，0表示无分组
- */
-#define FGPIO_CAPACITY_IRQ_TYPE   BIT(0)
-#define FGPIO_CAPACITY_PORT_TYPE  BIT(1)
+#define FGPIO_PORT_A     0U
+#define FGPIO_PORT_B     1U
+#define FGPIO_PORT_NUM   2U
 
-#define FGPIO0_CAPACITY FGPIO_CAPACITY_PORT_TYPE
-#define FGPIO1_CAPACITY FGPIO_CAPACITY_PORT_TYPE
+#define FGPIO_PIN_0      0U
+#define FGPIO_PIN_1      1U
+#define FGPIO_PIN_2      2U
+#define FGPIO_PIN_3      3U
+#define FGPIO_PIN_4      4U
+#define FGPIO_PIN_5      5U
+#define FGPIO_PIN_6      6U
+#define FGPIO_PIN_7      7U
+#define FGPIO_PIN_NUM    8U
 
-#define FGPIO_CTRL_PIN_NUM              8U
-#define FGPIO_PIN_IRQ_BASE              42U
+#define FGPIO_NUM        (FGPIO_CTRL_NUM * FGPIO_PORT_NUM * FGPIO_PIN_NUM) 
 
-#define FGPIO0_IRQ_NUM 42 /* gpio0 irq number */
-#define FGPIO1_IRQ_NUM 43 /* gpio1 irq number */
+#define FGPIO_CAP_IRQ_BY_PIN            (1 << 0) /* 支持外部中断，每个引脚有单独上报的中断 */
+#define FGPIO_CAP_IRQ_BY_CTRL           (1 << 1) /* 支持外部中断，引脚中断统一上报 */
+#define FGPIO_CAP_IRQ_NONE              (1 << 2) /* 不支持外部中断 */
+
+#define FGPIO_ID(ctrl, port, pin)      (((ctrl) * FGPIO_PORT_NUM * FGPIO_PIN_NUM) + ((port) * FGPIO_PIN_NUM) + (pin))
 
 /* SPI */
 #define FSPI0_BASE_ADDR 0x2800c000

@@ -1,3 +1,32 @@
+# Phytium Standalone SDK 2024-05-16 ChangeLog
+
+Change Log since 2024-05-15
+
+## soc
+
+- add gpio table to define the gpio pin config
+
+## board
+
+- update io mux for used gpio
+
+## drivers
+
+- re-work fgpio, undef gpio ctrl, use gpio pin as instance
+
+## example
+
+- update pin example following gpio drivers
+
+# Phytium Standalone SDK 2024-05-15 ChangeLog
+
+Change Log since 2024-05-15
+
+## IDE
+
+- Modify the sample project script
+- Modify user documentation
+
 # Phytium Standalone SDK 2024-05-15 ChangeLog
 
 Change Log since 2024-05-14
@@ -146,6 +175,7 @@ Change Log since 2024-04-18
 ## third-party
 
 - delete eth_poll in fxmac,the operations performed by eth_poll are merged into eth_input
+
 - adjust lwip_port.c which support gmac and xmac well in rtos
 
 # Phytium Standalone SDK 2024-04-22 ChangeLog
@@ -155,6 +185,7 @@ Change Log since 2024-04-22
 ## example
 
 - add pwm single channel example
+
 - modify pwm example README
 
 ## board

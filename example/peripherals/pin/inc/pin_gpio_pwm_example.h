@@ -19,6 +19,7 @@
  *  Ver      Who        Date         Changes
  * -----   -------    --------     --------------------------------------
  *  1.0  liqiaozhong  2023/03/05   first commit
+ *  2.0  zhugengyu    2024/5/8     update interface to use gpio by pin
  */
 
 #ifndef  PIN_GPIO_PWM_EXAMPLE_H
@@ -35,11 +36,11 @@ extern "C"
 /**************************** Type Definitions *******************************/
 typedef struct /* pwm instance */
 {
-    FGpioPin *pin_instance;
+    FGpio *pin_instance;
     u32 range;
     volatile boolean is_running;
     u32 duty;
-    FGpioPinVal level;
+    FGpioVal level;
     u32 count;
 } FSoftPwm; 
 

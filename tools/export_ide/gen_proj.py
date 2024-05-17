@@ -60,6 +60,47 @@ def copy_if_exists(src_file, dest_file):
             os.makedirs(path)
         shutil.copy2(src_file, dest_file)
 
+
+def copy_folder_contents(source_folder, destination_folder):
+    # 检查源文件夹是否存在
+    if not os.path.exists(source_folder):
+        print(f"源文件夹 '{source_folder}' 不存在")
+        return
+
+    # 创建目标文件夹（如果不存在）
+    if not os.path.exists(destination_folder):
+        os.makedirs(destination_folder)
+
+    # 获取源文件夹中的所有文件和文件夹
+    items = os.listdir(source_folder)
+
+    # 遍历源文件夹中的每个项目
+    for item in items:
+        # 构建源路径和目标路径
+        source_path = os.path.join(source_folder, item)
+        destination_path = os.path.join(destination_folder, item)
+
+        # 如果是文件，直接复制
+        if os.path.isfile(source_path):
+            shutil.copy2(source_path, destination_path)
+        # 如果是文件夹，递归地复制它的内容
+        elif os.path.isdir(source_path):
+            copy_folder_contents(source_path, destination_path)
+
+def copy_makefile(make_file, dest_file):
+    need_copy = False
+    # 打开原始文件和目标文件
+    with open(make_file, 'r', encoding='utf-8') as f_input, open(dest_file, 'w', encoding='utf-8') as f_output:
+        # 读取原始文件内容
+        file_contents = f_input.read()
+        if '../common/inc' in file_contents or '../common/*.c' in file_contents:
+            need_copy = True
+        # 替换字符串并写入目标文件
+        replaced_contents = file_contents.replace('../common', './common')
+        f_output.write(replaced_contents)
+
+    return need_copy
+
 def main():
     template_path = sdkpath + "/tools/export_ide/templates/template_proj"
     example_path = os.path.relpath(currentPath, sdkpath + "/example")
@@ -82,16 +123,23 @@ def main():
     # 需要更名的文件路径
     make_file = os.path.join(source_dir, 'makefile')
     config_file = os.path.join(source_dir, 'configs')
-
+    # 如果makefile中引用了上层的common，则需要拷贝
+    need_copy = copy_makefile(make_file, os.path.join(proj_path, '.mkfile'))
+    if need_copy:
+        copy_folder_contents(source_dir + "../common", proj_path + "/common")
     # 如果只想拷贝文件，而不是整个文件夹，可以使用 shutil.copy() 方法
     # 注意：这种方法不能拷贝文件夹结构
     for root, dirs, files in os.walk(source_dir):
+        if root in ["./build"]:
+            continue
         for file in files:
             if file in [".project", ".cproject", "language.settings.xml"]:
                 continue
+
             src_file = os.path.join(root, file)
             if os.path.normcase(make_file) == os.path.normcase(src_file):
-                dst_file = os.path.join(proj_path, '.mkfile')
+                # dst_file = os.path.join(proj_path, '.mkfile')
+                continue
             #elif os.path.normcase(config_file) == os.path.normcase(root):
             #    dst_file = os.path.join(proj_path, os.path.join('.configs', file))
             else:

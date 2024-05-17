@@ -39,6 +39,7 @@
 
 #include "pin_common.h"
 #include "pin_gpio_intr_example.h"
+#include "pin_gpio_multi_input_example.h"
 #include "pin_gpio_low_level_example.h"
 #include "pin_gpio_pwm_example.h"
 
@@ -48,6 +49,8 @@ static void FPinExampleUsage(void)
     printf("Usage:\r\n");
     printf("pin gpio_intr_example\r\n");
     printf("-- run pin gpio interrupt trigger example on defult controller\r\n");
+    printf("pin gpio_multi_input_example\r\n");
+    printf("-- run pin gpio multi input interrupt example on defult controller\r\n");
     printf("pin gpio_low_level_example\r\n");
     printf("-- run pin gpio register operation example on defult controller\r\n");
     printf("pin gpio_pwm_example\r\n");
@@ -70,6 +73,10 @@ static int FPinExampleEntry(int argc, char *argv[])
     if (!strcmp(argv[1], "gpio_intr_example"))
     {
         ret = FPinGpioIntrExample();
+    }
+    else if (!strcmp(argv[1], "gpio_multi_input_example"))
+    {
+        ret = FPinGpioMultiInputExample();
     }
     else if (!strcmp(argv[1], "gpio_low_level_example"))
     {

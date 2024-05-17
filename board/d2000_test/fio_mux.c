@@ -56,10 +56,41 @@ void FIOPadSetQspiMux(u32 qspi_id, u32 cs_id)
     /* QspiMux has been set in uboot */
 }
 
-void FIOPadSetGpioMux(u32 gpio_id, u32 pin_id)
+void FIOPadSetGpioMux(u32 gpio_id, u32 port_id, u32 pin_id)
 {
-    FIOCtrlSetFunc(&ioctrl, FIOCTRL_LPC_LAD0_PAD, FIOCTRL_FUNC1);
-    FIOCtrlSetFunc(&ioctrl, FIOCTRL_LPC_LAD1_PAD, FIOCTRL_FUNC1);
+    if (gpio_id == FGPIO_CTRL_1)
+    {
+        if (port_id == FGPIO_PORT_A)
+        {
+            switch (pin_id)
+            {
+            case 5: /* gpio 1-a-5 */
+                FIOCtrlSetFunc(&ioctrl, FIOCTRL_SPI0_CSN0_PAD, FIOCTRL_FUNC1);
+                break;
+            case 6: /* gpio 1-a-6 */
+                FIOCtrlSetFunc(&ioctrl, FIOCTRL_SPI0_SCK_PAD, FIOCTRL_FUNC1);         
+                break;
+            case 7: /* gpio 1-a-7 */
+                FIOCtrlSetFunc(&ioctrl, FIOCTRL_SPI0_SO_PAD, FIOCTRL_FUNC1);       
+                break;
+            default:
+                break;
+            }
+        }
+        else if (port_id == FGPIO_PORT_B)
+        {
+            switch (pin_id)
+            {
+            case 0: /* gpio 1-b-0 */
+                FIOCtrlSetFunc(&ioctrl, FIOCTRL_SPI0_SI_PAD, FIOCTRL_FUNC2);
+                break;
+            default:
+                break;
+            }            
+        }
+
+    }
+
 }
 
 void FIOPadSetI2cMux(u32 i2c_id)

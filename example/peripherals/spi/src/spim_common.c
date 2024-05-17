@@ -49,22 +49,14 @@ static boolean is_ready = FALSE;
 #if defined(CONFIG_D2000_TEST_BOARD) || defined(CONFIG_FT2004_DSK_BOARD)
 #include "fgpio.h"
 /* D2000/FT2000-4 使用GPIO引脚控制片选信号 */
-static FGpioPinId cs_pin_id =
-{
-    .ctrl = FGPIO1_ID,
-    .port = FGPIO_PORT_A,
-    .pin = FGPIO_PIN_5
-};
-
+static u32 cs_pin_id = FGPIO_ID(FGPIO_CTRL_1, FGPIO_PORT_A, FGPIO_PIN_5);
 static FGpio gpio;
-static FGpioPin cs_pin;
 
 static void FSpimSetupCs(void)
 {
-    FGpioConfig input_cfg = *FGpioLookupConfig(cs_pin_id.ctrl);
+    FGpioConfig input_cfg = *FGpioLookupConfig(cs_pin_id);
     (void)FGpioCfgInitialize(&gpio, &input_cfg);
-    (void)FGpioPinInitialize(&gpio, &cs_pin, cs_pin_id);
-    FGpioSetDirection(&cs_pin, FGPIO_DIR_OUTPUT);
+    FGpioSetDirection(&gpio, FGPIO_DIR_OUTPUT);
 
     return;
 }
@@ -73,11 +65,11 @@ void FSpimCsOnOff(boolean on)
 {
     if (on)
     {
-        FGpioSetOutputValue(&cs_pin, FGPIO_PIN_LOW);
+        FGpioSetOutputValue(&gpio, FGPIO_PIN_LOW);
     }
     else
     {
-        FGpioSetOutputValue(&cs_pin, FGPIO_PIN_HIGH);
+        FGpioSetOutputValue(&gpio, FGPIO_PIN_HIGH);
     }
 }
 #else
@@ -192,9 +184,9 @@ int FSpimOpsDeInit(void)
     /*deinit iopad*/
     FIOMuxDeInit();
 #if defined(CONFIG_D2000_TEST_BOARD) || defined(CONFIG_FT2004_DSK_BOARD)
-if (FT_COMPONENT_IS_READY == cs_pin.is_ready)
+if (FT_COMPONENT_IS_READY == gpio.is_ready)
 {
-    FGpioPinDeInitialize(&cs_pin);
+    FGpioDeInitialize(&gpio);
 }
 #endif
     is_ready = FALSE;

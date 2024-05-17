@@ -92,7 +92,6 @@ typedef struct
     FSpim spim;
 #if defined(CONFIG_D2000_TEST_BOARD) || defined(CONFIG_FT2004_DSK_BOARD)
     FGpio gpio;
-    FGpioPin cs_pin;
 #endif
 } FSpimCore;
 
@@ -101,34 +100,27 @@ static FSpimCore fspim[FSPI_NUM] = {0} ;
 
 #if defined(CONFIG_D2000_TEST_BOARD) || defined(CONFIG_FT2004_DSK_BOARD)
 /* 使用GPIO引脚控制片选信号 */
-static FGpioPinId cs_pin_id = 
-{
-    .ctrl = FGPIO1_ID,
-    .port = FGPIO_PORT_A,
-    .pin = FGPIO_PIN_5
-};
+static u32 cs_pin_id = FGPIO_ID(FGPIO_CTRL_1, FGPIO_PORT_A, FGPIO_PIN_5);
 
 static int SfudSpiPortSetupCs(FSpimCore *core_p)
 {
-    FGpioConfig input_cfg = *FGpioLookupConfig(FGPIO1_ID);
+    FGpioConfig input_cfg = *FGpioLookupConfig(cs_pin_id);
     FGpio *gpio_p = &core_p->gpio;
-    FGpioPin *cs_p = &core_p->cs_pin;
     FError ret = FSPIM_SUCCESS;
 
     (void)FGpioCfgInitialize(gpio_p, &input_cfg);
-    (void)FGpioPinInitialize(gpio_p, cs_p, cs_pin_id);
-    FGpioSetDirection(cs_p, FGPIO_DIR_OUTPUT);
+    FGpioSetDirection(gpio_p, FGPIO_DIR_OUTPUT);
 
     return SFUD_SUCCESS;
 }
 
 static void SfudSpiPortCsOnOff(FSpimCore *core_p, boolean on)
 {
-    FGpioPin *cs_p = &core_p->cs_pin;
+    FGpio *gpio = &core_p->gpio;
     if (on)
-        FGpioSetOutputValue(cs_p, FGPIO_PIN_LOW);
+        FGpioSetOutputValue(gpio, FGPIO_PIN_LOW);
     else
-        FGpioSetOutputValue(cs_p, FGPIO_PIN_HIGH);
+        FGpioSetOutputValue(gpio, FGPIO_PIN_HIGH);
 }
 
 #else

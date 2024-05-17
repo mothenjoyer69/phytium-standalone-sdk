@@ -215,8 +215,13 @@ PhyStudio支持通过sdkconfig配置工程，`Makefile工程`类型支持绝大�
 
 ![](./figs/com5.png)
 ![](./figs/e2000_terminal.png)
-
 > 注意有些开发板启动后默认会进入 Linux 环境，要进行后续开发和调试，需要在 U-Boot 界面中修改 bootcmd 使得开发板启动后停留在 U-Boot 界面
+
+- 串口视图支持命令快捷键，可以为一连串命令创建快捷键，在成功连接串口之后在底部点击右键->Add Action，在弹出的对话框中输入名称和命令，完成之后会在底部显示快捷键，点击快捷键按钮直接发送命令，编辑和删除的操作跟添加类似。
+
+![](./figs/terminal_addaction.png)
+![](./figs/terminal_action.png)
+
 
 ### 1.8 通过网络下载程序
 
@@ -315,10 +320,25 @@ bootelf -p 0xa0100000
 - 通过 Windows > Show View > Memory 查看运行实时内存
 
 ![](./figs/memory.png)
+### 1.10 无工程调试
+PhyStudio支持无工程调试，顾名思义也就是在没有创建工程的情况下进行调试，这主要是针对只想使用PhyStudio调试功能的用户，用户选择一个外部的elf文件，然后导入PhyStudio进行调试
+#### 1.10.1 创建调试配置
+- 点击工具栏的调试菜单下拉箭头->Debug Configurations..
 
-### 1.10 Git版本控制
+![](./figs/add_noproj_debugconfig.png)
+
+- 在弹出的对话框中双击Phytium GDB OpenOCD No-Proj Debugging选项创建一个新的调试配置，输入名字，选择Aarch类型，然后选择需要调试的elf文件，在Debugger页签选择好调试接口类型后点击Debug按钮进行调试
+
+![](./figs/edit_noproj_debugconfig.png)
+#### 1.10.2 配置源码
+- 无工程调试启动后默认是没有关联源码的，需要手动添加，先从①处复制elf文件编译路径->点击Edit Source Lookup Path，按照下图所示步骤添加源码路径映射，把编译所在的源码路径和本机所在的源码路径关联起来，完成后就可以查看源码了，调试方式跟有工程调试一样
+
+![](./figs/noproj_debug_source.png)
+![](./figs/noproj_debug.png)
+
+### 1.11 Git版本控制
 - PhyStudio加入了EGit插件，支持git版本控制，具体使用方法参照官方文档[EGit用户指导](https://wiki.eclipse.org/EGit/User_Guide "EGit用户指导")，这里介绍一些基本的用法
-#### 1.10.1 从远程仓库克隆
+#### 1.11.1 从远程仓库克隆
 - 点击右上角的按钮，切换到Git透视图，如下图所示，或者点击菜单栏的Window->Show View->Other..->Git->Git Repositories
 
 ![](./figs/git_perspective.png)
@@ -336,7 +356,7 @@ bootelf -p 0xa0100000
 ![](./figs/gitclone_finish.png)
 ![](./figs/gitview.png)
 
-#### 1.10.2 创建一个新的Git仓库
+#### 1.11.2 创建一个新的Git仓库
 - 在Git视图中点击创建Git新仓库按钮，选择仓库目录，点击`Create`按钮
 
 ![](./figs/gitrepos_create.png)
@@ -353,7 +373,7 @@ bootelf -p 0xa0100000
 
 ![](./figs/git_remotes.png)
 
-#### 1.10.3 把代码推送到远程仓库
+#### 1.11.3 把代码推送到远程仓库
 
 - 如果代码还没有加入到git仓库里面，需要右键点击工程->Team->Share Project..
 
@@ -374,8 +394,8 @@ bootelf -p 0xa0100000
 ![](./figs/git_pushresult.png)
 
 
-### 1.11 开发技巧
-#### 1.11.1 常用快捷键
+### 1.12 开发技巧
+#### 1.12.1 常用快捷键
 	Alt+/                     代码提示
 	F3或者Ctrl+鼠标左键        查看定义或声明
 	F4                        查看继承关系

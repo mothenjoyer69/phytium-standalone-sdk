@@ -80,9 +80,9 @@ void FIOPadSetSpimMux(u32 spim_id)
 void FIOPadSetGpioMux(u32 gpio_id, u32 pin_id)
 {
     FASSERT(gpio_id < FGPIO_NUM);
-    FASSERT(pin_id < FGPIO_CTRL_PIN_NUM);
+    FASSERT(pin_id < FGPIO_PIN_NUM);
 
-    if (FGPIO0_ID == gpio_id)
+    if (FGPIO_CTRL_0 == gpio_id)
     {
         switch (pin_id)
         {

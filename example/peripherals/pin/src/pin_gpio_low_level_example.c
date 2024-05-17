@@ -21,6 +21,7 @@
  * -----   -------    --------     --------------------------------------
  *  1.0  liqiaozhong  2023/03/05   first commit
  *  1.1  liqiaozhong  2023/8/11    adapt to new iomux
+ *  2.0  zhugengyu    2024/5/8     update interface to use gpio by pin
  */
 
 /***************************** Include Files *********************************/
@@ -39,6 +40,8 @@
 #include "fsleep.h"
 #include "fio_mux.h"
 
+#include "fparameters.h"
+
 #include "fgpio_hw.h"
 
 #include "pin_common.h"
@@ -51,20 +54,35 @@
 
 /***************** Macros (Inline Functions) Definitions *********************/
 #if defined(CONFIG_FIREFLY_DEMO_BOARD)
-static uintptr gpio_base = FGPIO3_BASE_ADDR;
-static const u32 ctrl_id = FGPIO3_ID;
-static u32 input_pin = (u32)FGPIO_PIN_1;
-static u32 output_pin = (u32)FGPIO_PIN_2;
+static uintptr input_base = FGPIO0_BASE_ADDR;
+static const u32 input_ctrl = FGPIO_CTRL_0;
+static u32 input_pin = (u32)FGPIO_PIN_0;
+static uintptr output_base = FGPIO4_BASE_ADDR;
+static const u32 output_ctrl = FGPIO_CTRL_4;
+static u32 output_pin = (u32)FGPIO_PIN_13;
 #elif defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_E2000D_DEMO_BOARD)
-static uintptr gpio_base = FGPIO4_BASE_ADDR;
-static const u32 ctrl_id = FGPIO4_ID;
+static uintptr input_base = FGPIO4_BASE_ADDR;
+static const u32 input_ctrl = FGPIO_CTRL_4;
 static u32 input_pin = (u32)FGPIO_PIN_11;
+static uintptr output_base = FGPIO4_BASE_ADDR;
+static const u32 output_ctrl = FGPIO_CTRL_4;
 static u32 output_pin = (u32)FGPIO_PIN_12;
 #elif defined(CONFIG_PD2308_DEMO_BOARD)
-static uintptr gpio_base = FGPIO0_BASE_ADDR;
-static const u32 ctrl_id = FGPIO0_ID;
+static uintptr input_base = FGPIO0_BASE_ADDR;
+static const u32 input_ctrl = FGPIO_CTRL_0;
 static u32 input_pin = (u32)FGPIO_PIN_8;
+static uintptr output_base = FGPIO0_BASE_ADDR;
+static const u32 output_ctrl = FGPIO_CTRL_0;
 static u32 output_pin = (u32)FGPIO_PIN_10;
+#elif defined(CONFIG_D2000_TEST_BOARD)
+static uintptr input_base = FGPIO1_BASE_ADDR;
+static const u32 input_ctrl = FGPIO_CTRL_1;
+static u32 input_port = FGPIO_PORT_A;
+static u32 input_pin = (u32)FGPIO_PIN_6;
+static uintptr output_base = FGPIO1_BASE_ADDR;
+static const u32 output_ctrl = FGPIO_CTRL_1;
+static u32 output_port = FGPIO_PORT_A;
+static u32 output_pin = (u32)FGPIO_PIN_7;
 #endif
 
 /************************** Function Prototypes ******************************/
@@ -80,23 +98,31 @@ int FPinGpioLowLevelExample(void)
 
     /* init pin */
     FIOMuxInit();
-    FIOPadSetGpioMux(ctrl_id, input_pin);
-    FIOPadSetGpioMux(ctrl_id, output_pin);
+#if defined(CONFIG_D2000_TEST_BOARD)
+    FIOPadSetGpioMux(input_ctrl, input_port, input_pin);
+    FIOPadSetGpioMux(output_ctrl, output_port, output_pin);
+#else
+    FIOPadSetGpioMux(input_ctrl, input_pin);
+    FIOPadSetGpioMux(output_ctrl, output_pin);
+#endif
 
-    reg_val = FGpioReadReg32(gpio_base, FGPIO_SWPORTA_DDR_OFFSET); /* set direction */
+    reg_val = FGpioReadReg32(input_base, FGPIO_SWPORTA_DDR_OFFSET); /* set direction */
     reg_val &= ~BIT(input_pin); /* 0-input */
+    FGpioWriteReg32(input_base, FGPIO_SWPORTA_DDR_OFFSET, reg_val);
+
+    reg_val = FGpioReadReg32(output_base, FGPIO_SWPORTA_DDR_OFFSET); /* set direction */
     reg_val |= BIT(output_pin); /* 1-output */
-    FGpioWriteReg32(gpio_base, FGPIO_SWPORTA_DDR_OFFSET, reg_val);
+    FGpioWriteReg32(output_base, FGPIO_SWPORTA_DDR_OFFSET, reg_val);
 
     /* operations */
-    reg_val = FGpioReadReg32(gpio_base, FGPIO_SWPORTA_DR_OFFSET); /* set output pin to low-level */
+    reg_val = FGpioReadReg32(output_base, FGPIO_SWPORTA_DR_OFFSET); /* set output pin to low-level */
     reg_val &= ~BIT(output_pin);
-    FGpioWriteReg32(gpio_base, FGPIO_SWPORTA_DR_OFFSET, reg_val);
+    FGpioWriteReg32(output_base, FGPIO_SWPORTA_DR_OFFSET, reg_val);
 
-    reg_val = FGpioReadReg32(gpio_base, FGPIO_SWPORTA_DR_OFFSET); /* set output pin to high-level */
+    reg_val = FGpioReadReg32(output_base, FGPIO_SWPORTA_DR_OFFSET); /* set output pin to high-level */
     reg_val |= BIT(output_pin); 
-    FGpioWriteReg32(gpio_base, FGPIO_SWPORTA_DR_OFFSET, reg_val);
-    reg_val = FGpioReadReg32(gpio_base, FGPIO_EXT_PORTA_OFFSET); /* get input pin level */
+    FGpioWriteReg32(output_base, FGPIO_SWPORTA_DR_OFFSET, reg_val);
+    reg_val = FGpioReadReg32(input_base, FGPIO_EXT_PORTA_OFFSET); /* get input pin level */
     if (((BIT(input_pin) & reg_val) ? FGPIO_PIN_HIGH : FGPIO_PIN_LOW) == FGPIO_PIN_HIGH)
     {
         printf("Low level operation works for the first time.\n");
@@ -109,10 +135,10 @@ int FPinGpioLowLevelExample(void)
 
     fsleep_millisec(10); /* delay 10ms */
 
-    reg_val = FGpioReadReg32(gpio_base, FGPIO_SWPORTA_DR_OFFSET); /* set output pin to low-level */
+    reg_val = FGpioReadReg32(output_base, FGPIO_SWPORTA_DR_OFFSET); /* set output pin to low-level */
     reg_val &= ~BIT(output_pin);
-    FGpioWriteReg32(gpio_base, FGPIO_SWPORTA_DR_OFFSET, reg_val);
-    reg_val = FGpioReadReg32(gpio_base, FGPIO_EXT_PORTA_OFFSET); /* get input pin level */
+    FGpioWriteReg32(output_base, FGPIO_SWPORTA_DR_OFFSET, reg_val);
+    reg_val = FGpioReadReg32(input_base, FGPIO_EXT_PORTA_OFFSET); /* get input pin level */
     if (((BIT(input_pin) & reg_val) ? FGPIO_PIN_HIGH : FGPIO_PIN_LOW) == FGPIO_PIN_LOW)
     {
         printf("Low level operation works for the second time.\n");

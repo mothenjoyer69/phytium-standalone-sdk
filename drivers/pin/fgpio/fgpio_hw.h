@@ -48,11 +48,9 @@ extern "C"
 #define FGPIO_SWPORTA_DDR_OFFSET 0x04   /* WR Port A Data Direction Register */
 #define FGPIO_EXT_PORTA_OFFSET 0x08     /* RO Port A Input Data Register */
 
-#if defined(FGPIO_PORT_A_B_TYPE)
 #define FGPIO_SWPORTB_DR_OFFSET 0x0c    /* WR Port B Output Data Register */
 #define FGPIO_SWPORTB_DDR_OFFSET 0x10   /* WR Port B Data Direction Register */
 #define FGPIO_EXT_PORTB_OFFSET 0x14     /* RO Port B Input Data Register */
-#endif
 
 #define FGPIO_INTEN_OFFSET 0x18         /* WR Port A Interrput Enable Register */
 #define FGPIO_INTMASK_OFFSET 0x1c       /* WR Port A Interrupt Mask Register */
@@ -64,41 +62,44 @@ extern "C"
 #define FGPIO_DEBOUNCE_OFFSET 0x34      /* WR Debounce Enable Register */
 #define FGPIO_PORTA_EOI_OFFSET 0x38     /* WO Port A Clear Interrupt Register */
 
+/* Valid bits for each port registers, e.g 7, 15 */
+#define FGPIO_PIN_MSB                       (FGPIO_PIN_NUM - 1)
+
 /** @name FGPIO_SWPORTA_DR_OFFSET Register
  */
-#define FGPIO_SWPORTA_DR_SET(dir)          SET_REG32_BITS((dir), 7, 0)
-#define FGPIO_SWPORTA_DR_GET(reg_val)      GET_REG32_BITS((reg_val), 7, 0)
-#define FGPIO_SWPORTA_DR_MASK              GENMASK(7, 0)
+#define FGPIO_SWPORTA_DR_SET(dir)          SET_REG32_BITS((dir), FGPIO_PIN_MSB, 0)
+#define FGPIO_SWPORTA_DR_GET(reg_val)      GET_REG32_BITS((reg_val), FGPIO_PIN_MSB, 0)
+#define FGPIO_SWPORTA_DR_MASK              GENMASK(FGPIO_PIN_MSB, 0)
 
 /** @name FGPIO_SWPORTA_DDR_OFFSET Register
  */
-#define FGPIO_SWPORTA_DDR_SET(dir)          SET_REG32_BITS((dir), 7, 0)
-#define FGPIO_SWPORTA_DDR_GET(reg_val)      GET_REG32_BITS((reg_val), 7, 0)
-#define FGPIO_SWPORTA_DDR_MASK              GENMASK(7, 0)
+#define FGPIO_SWPORTA_DDR_SET(dir)          SET_REG32_BITS((dir), FGPIO_PIN_MSB, 0)
+#define FGPIO_SWPORTA_DDR_GET(reg_val)      GET_REG32_BITS((reg_val), FGPIO_PIN_MSB, 0)
+#define FGPIO_SWPORTA_DDR_MASK              GENMASK(FGPIO_PIN_MSB, 0)
 
 /** @name FGPIO_EXT_PORTA_OFFSET Register
  */
-#define FGPIO_EXT_PORTA_SET(dir)          SET_REG32_BITS((dir), 7, 0)
-#define FGPIO_EXT_PORTA_GET(reg_val)      GET_REG32_BITS((reg_val), 7, 0)
-#define FGPIO_EXT_PORTA_MASK              GENMASK(7, 0)
+#define FGPIO_EXT_PORTA_SET(dir)          SET_REG32_BITS((dir), FGPIO_PIN_MSB, 0)
+#define FGPIO_EXT_PORTA_GET(reg_val)      GET_REG32_BITS((reg_val), FGPIO_PIN_MSB, 0)
+#define FGPIO_EXT_PORTA_MASK              GENMASK(FGPIO_PIN_MSB, 0)
 
 /** @name FGPIO_SWPORTB_DR_OFFSET Register
  */
-#define FGPIO_SWPORTB_DR_SET(dir)          SET_REG32_BITS((dir), 7, 0)
-#define FGPIO_SWPORTB_DR_GET(reg_val)      GET_REG32_BITS((reg_val), 7, 0)
-#define FGPIO_SWPORTB_DR_MASK              GENMASK(7, 0)
+#define FGPIO_SWPORTB_DR_SET(dir)          SET_REG32_BITS((dir), FGPIO_PIN_MSB, 0)
+#define FGPIO_SWPORTB_DR_GET(reg_val)      GET_REG32_BITS((reg_val), FGPIO_PIN_MSB, 0)
+#define FGPIO_SWPORTB_DR_MASK              GENMASK(FGPIO_PIN_MSB, 0)
 
 /** @name FGPIO_SWPORTB_DDR_OFFSET Register
  */
-#define FGPIO_SWPORTB_DDR_SET(dir)        SET_REG32_BITS((dir), 7, 0)
-#define FGPIO_SWPORTB_DDR_GET(reg_val)    GET_REG32_BITS((reg_val), 7, 0)
-#define FGPIO_SWPORTB_DDR_MASK            GENMASK(7, 0)
+#define FGPIO_SWPORTB_DDR_SET(dir)        SET_REG32_BITS((dir), FGPIO_PIN_MSB, 0)
+#define FGPIO_SWPORTB_DDR_GET(reg_val)    GET_REG32_BITS((reg_val), FGPIO_PIN_MSB, 0)
+#define FGPIO_SWPORTB_DDR_MASK            GENMASK(FGPIO_PIN_MSB, 0)
 
 /** @name FGPIO_EXT_PORTB_OFFSET Register
  */
-#define FGPIO_EXT_PORTB_SET(dir)          SET_REG32_BITS((dir), 7, 0)
-#define FGPIO_EXT_PORTB_GET(reg_val)      GET_REG32_BITS((reg_val), 7, 0)
-#define FGPIO_EXT_PORTB_MASK              GENMASK(7, 0)
+#define FGPIO_EXT_PORTB_SET(dir)          SET_REG32_BITS((dir), FGPIO_PIN_MSB, 0)
+#define FGPIO_EXT_PORTB_GET(reg_val)      GET_REG32_BITS((reg_val), FGPIO_PIN_MSB, 0)
+#define FGPIO_EXT_PORTB_MASK              GENMASK(FGPIO_PIN_MSB, 0)
 
 /** @name FGPIO_INTEN_OFFSET Register
  */
@@ -107,7 +108,7 @@ extern "C"
 /** @name FGPIO_INTMASK_OFFSET Register
  */
 #define FGPIO_INTR_PORTA_MASK(n)          BIT(n) /* 1: disable the intr of n-th port in group-a */
-#define FGPIO_INTR_PORTA_MASKALL          GENMASK(15, 0)
+#define FGPIO_INTR_PORTA_MASKALL          GENMASK(FGPIO_PIN_MSB, 0)
 
 /** @name FGPIO_INTTYPE_LEVEL_OFFSET Register
  */
@@ -128,13 +129,6 @@ extern "C"
 /** @name FGPIO_LS_SYNC_OFFSET Register
  */
 #define FGPIO_PCLK_INTR_SYNC(n)           BIT(n) /* 1: sync to pclk_intr */
-
-/** @name FGPIO_DEBOUNCE_OFFSET Register
- */
-#define FGPIO_DEBOUNCE_CLK_CONFIG_SET(clk)          SET_REG32_BITS((clk), 15, 7)
-#define FGPIO_DEBOUNCE_CLK_CONFIG_GET(reg_val)      GET_REG32_BITS((reg_val), 15, 7)
-#define FGPIO_DEBOUNCE_CLK_CONFIG_MASK              GENMASK(15, 7)
-#define FGPIO_DEBOUNCE_EN(n)                        BIT(n) /* 1: enable debounce */
 
 /** @name FGPIO_PORTA_EOI_OFFSET Register
  */

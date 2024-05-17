@@ -21,6 +21,7 @@
  * -----   -------    --------     --------------------------------------
  *  1.0  liqiaozhong  2023/03/05   first commit
  *  1.1  liqiaozhong  2023/8/11    adapt to new iomux
+ *  2.0  zhugengyu    2024/5/8     update interface to use gpio by pin
  */
 
 
@@ -42,23 +43,25 @@
 #include "fcpu_info.h"
 #include "fio_mux.h"
 
+#include "fparameters.h"
+
 #include "fgpio.h"
 
 #include "pin_common.h"
 #include "pin_gpio_intr_example.h"
 /************************** Constant Definitions *****************************/
 #if defined(CONFIG_FIREFLY_DEMO_BOARD)
-static const u32 ctrl_id = FGPIO3_ID;
-static const FGpioPinId input_pin_index = {FGPIO3_ID, FGPIO_PORT_A, FGPIO_PIN_1};
-static const FGpioPinId output_pin_index = {FGPIO3_ID, FGPIO_PORT_A, FGPIO_PIN_2};
+static const u32 input_pin_index = FGPIO_ID(FGPIO_CTRL_0, FGPIO_PIN_0);
+static const u32 output_pin_index = FGPIO_ID(FGPIO_CTRL_4, FGPIO_PIN_13);
 #elif defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_E2000D_DEMO_BOARD)
-static const u32 ctrl_id = FGPIO4_ID;
-static const FGpioPinId input_pin_index = {FGPIO4_ID, FGPIO_PORT_A, FGPIO_PIN_11};
-static const FGpioPinId output_pin_index = {FGPIO4_ID, FGPIO_PORT_A, FGPIO_PIN_12};
+static const u32 input_pin_index = FGPIO_ID(FGPIO_CTRL_4, FGPIO_PIN_11);
+static const u32 output_pin_index = FGPIO_ID(FGPIO_CTRL_4, FGPIO_PIN_12);
 #elif defined(CONFIG_PD2308_DEMO_BOARD)
-static const u32 ctrl_id = FGPIO0_ID;
-static const FGpioPinId input_pin_index = {FGPIO0_ID, FGPIO_PORT_A, FGPIO_PIN_8};
-static const FGpioPinId output_pin_index = {FGPIO0_ID, FGPIO_PORT_A, FGPIO_PIN_10};
+static const u32 input_pin_index = FGPIO_ID(FGPIO_CTRL_0, FGPIO_PIN_8);
+static const u32 output_pin_index = FGPIO_ID(FGPIO_CTRL_0, FGPIO_PIN_10);
+#elif defined(CONFIG_D2000_TEST_BOARD)
+static const u32 input_pin_index = FGPIO_ID(FGPIO_CTRL_1, FGPIO_PORT_A, FGPIO_PIN_6);
+static const u32 output_pin_index = FGPIO_ID(FGPIO_CTRL_1, FGPIO_PORT_A, FGPIO_PIN_7);
 #endif
 
 static FGpioIrqType irq_type = FGPIO_IRQ_TYPE_LEVEL_HIGH;
@@ -72,9 +75,8 @@ static const char *irq_type_names[] =
 /**************************** Type Definitions *******************************/
 static int intr_flag = 0;
 /************************** Variable Definitions *****************************/
-static FGpio ctrl_instance; 
-static FGpioPin input_pin_instance;
-static FGpioPin output_pin_instance;
+static FGpio input_pin_instance;
+static FGpio output_pin_instance;
 /***************** Macros (Inline Functions) Definitions *********************/
 
 /************************** Function Prototypes ******************************/
@@ -84,9 +86,9 @@ static void FPinAckIrq(s32 vector, void *param)
 {
     printf("Assert %s for gpio %d-%c-%d !!!\n", 
           irq_type_names[irq_type], 
-          input_pin_index.ctrl,
-          (input_pin_index.port == FGPIO_PORT_A)?'a':'b',
-          input_pin_index.pin);
+          input_pin_instance.config.ctrl,
+          (input_pin_instance.config.port == FGPIO_PORT_A)?'a':'b',
+          input_pin_instance.config.pin);
 
     intr_flag = 1;
 
@@ -99,6 +101,11 @@ static void FPinAckIrq(s32 vector, void *param)
     else if ((FGPIO_IRQ_TYPE_EDGE_RISING == irq_type) || (FGPIO_IRQ_TYPE_LEVEL_HIGH == irq_type))
     {
         FGpioSetOutputValue(&output_pin_instance, FGPIO_PIN_LOW);
+    }
+
+    if ((FGPIO_IRQ_TYPE_LEVEL_LOW == irq_type) || (FGPIO_IRQ_TYPE_LEVEL_HIGH == irq_type))
+    {
+        FGpioSetInterruptMask(&input_pin_instance, FALSE); /* disable pin irq */
     }
 }
 
@@ -162,59 +169,63 @@ static void FPinTriggerLevelHighIrq(void)
 int FPinGpioIntrExample(void)
 {
     int ret = 0;
-    input_pin_instance.index = input_pin_index;
-    output_pin_instance.index = output_pin_index;
+    u32 cpu_id;
+    u32 irq_num;
+    u32 irq_priority = 0U;
+
+    memset(&input_pin_instance, 0, sizeof(input_pin_instance));
+    memset(&output_pin_instance, 0, sizeof(output_pin_instance));
 
     /* init ctrl */
-    FGpioConfig input_cfg = *FGpioLookupConfig(ctrl_id);
-    ret = FGpioCfgInitialize(&ctrl_instance, &input_cfg);
+    FGpioConfig input_cfg = *FGpioLookupConfig(input_pin_index);
+    FGpioConfig output_cfg = *FGpioLookupConfig(output_pin_index);
 
     FIOMuxInit();
-    FIOPadSetGpioMux(input_pin_index.ctrl, (u32)input_pin_index.pin);
-    FIOPadSetGpioMux(output_pin_index.ctrl, (u32)output_pin_index.pin);
 
-    ret = FGpioPinInitialize(&ctrl_instance, &input_pin_instance, input_pin_index);
-    ret = FGpioPinInitialize(&ctrl_instance, &output_pin_instance, output_pin_index);
+    ret = FGpioCfgInitialize(&input_pin_instance, &input_cfg);
+    FASSERT(ret == FT_SUCCESS);
 
-    if (ret != 0)
-    {
-        printf("Fail to init ctrl or pins.");
-        goto exit;
-    }
+    ret = FGpioCfgInitialize(&output_pin_instance, &output_cfg);
+    FASSERT(ret == FT_SUCCESS);    
+
+#if defined(CONFIG_D2000_TEST_BOARD)
+    FIOPadSetGpioMux(input_pin_instance.config.ctrl, input_pin_instance.config.port, (u32)input_pin_instance.config.pin);
+    FIOPadSetGpioMux(output_pin_instance.config.ctrl, output_pin_instance.config.port, (u32)output_pin_instance.config.pin);   
+#else
+    FIOPadSetGpioMux(input_pin_instance.config.ctrl, (u32)input_pin_instance.config.pin);
+    FIOPadSetGpioMux(output_pin_instance.config.ctrl, (u32)output_pin_instance.config.pin);
+#endif
 
     FGpioSetDirection(&input_pin_instance, FGPIO_DIR_INPUT);
     FGpioSetDirection(&output_pin_instance, FGPIO_DIR_OUTPUT);
 
     /* input pin irq set */
-    FGpioSetInterruptMask(&input_pin_instance, FALSE); /* disable pin irq */
-    if (input_pin_instance.instance->config.caps & FGPIO_CAPACITY_IRQ_TYPE)//单独中断号上报
+    if (input_pin_instance.config.cap & FGPIO_CAP_IRQ_NONE)
     {
-        FASSERT_MSG((FGPIO_IRQ_BY_PIN == FGpioGetPinIrqSourceType(input_pin_instance)), 
-                 "Irq is not reported by pin.");
-    }
-    else//合成中断号上报
-    {
-        FASSERT_MSG((FGPIO_IRQ_BY_CONTROLLER == FGpioGetPinIrqSourceType(input_pin_instance)), 
-                 "Irq is not reported by controller.");
+        printf("input gpio %u-%u-%u do not support interrupt\r\n", 
+                                input_pin_instance.config.ctrl,
+                                input_pin_instance.config.port,
+                                input_pin_instance.config.pin);
+        intr_flag = 0;
+        goto exit;
     }
 
-    u32 cpu_id;
-    u32 irq_num;
-    irq_num = ctrl_instance.config.irq_num[input_pin_index.pin];
+    irq_num = input_pin_instance.config.irq_num;
     GetCpuId(&cpu_id);
     FPIN_TEST_INFO("cpu_id is cpu_id %d, irq_num %d", cpu_id, irq_num);
     InterruptSetTargetCpus(irq_num, cpu_id);
-    InterruptSetPriority(irq_num, ctrl_instance.config.irq_priority); /* setup interrupt */
-    InterruptInstall(irq_num,
-                     FGpioInterruptHandler,
-                     &ctrl_instance,
-                     NULL); /* register intr handler */
-    InterruptUmask(irq_num);
-
+    InterruptSetPriority(irq_num, irq_priority); /* setup interrupt */
+    
     FGpioRegisterInterruptCB(&input_pin_instance, 
                              FPinAckIrq, 
-                             NULL, 
-                             FALSE); /* register intr callback */
+                             NULL); /* register intr callback to intr map */
+
+    InterruptInstall(irq_num,
+                    FGpioInterruptHandler,
+                    NULL,
+                    NULL); /* register intr handler */
+
+    InterruptUmask(irq_num);
 
     /* trigger irq as one of four types */
     switch (irq_type)
@@ -239,7 +250,8 @@ int FPinGpioIntrExample(void)
     FGpioSetInterruptMask(&input_pin_instance, FALSE);
 
     /* deinit ctrl and pin instance */  
-    FGpioDeInitialize(&ctrl_instance);
+    FGpioDeInitialize(&input_pin_instance);
+    FGpioDeInitialize(&output_pin_instance);
 
     InterruptMask(irq_num);
 

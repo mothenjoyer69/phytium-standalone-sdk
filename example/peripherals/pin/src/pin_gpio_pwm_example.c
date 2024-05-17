@@ -21,6 +21,7 @@
  * -----   -------    --------     --------------------------------------
  *  1.0  liqiaozhong  2023/03/05   first commit
  *  1.1  liqiaozhong  2023/8/11    adapt to new iomux
+ *  2.0  zhugengyu    2024/5/8     update interface to use gpio by pin
  */
 
 
@@ -42,6 +43,8 @@
 #include "fgeneric_timer.h"
 #include "fio_mux.h"
 
+#include "fparameters.h"
+
 #include "fgpio.h"
 
 #include "pin_common.h"
@@ -51,25 +54,24 @@
 #define SYS_TICKINTR_PRIORITY  IRQ_PRIORITY_VALUE_11
 
 #if defined(CONFIG_FIREFLY_DEMO_BOARD)
-static const u32 pwm_ctrl_id = FGPIO3_ID;
-static const FGpioPinId output_pin_index_1 = {FGPIO3_ID, FGPIO_PORT_A, FGPIO_PIN_1};
-static const FGpioPinId output_pin_index_2 = {FGPIO3_ID, FGPIO_PORT_A, FGPIO_PIN_2};
+static const u32 output_pin_index_1 = FGPIO_ID(FGPIO_CTRL_0, FGPIO_PIN_0);
+static const u32 output_pin_index_2 = FGPIO_ID(FGPIO_CTRL_4, FGPIO_PIN_13);
 #elif defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_E2000D_DEMO_BOARD)
-static const u32 pwm_ctrl_id = FGPIO4_ID;
-static const FGpioPinId output_pin_index_1 = {FGPIO4_ID, FGPIO_PORT_A, FGPIO_PIN_11};
-static const FGpioPinId output_pin_index_2 = {FGPIO4_ID, FGPIO_PORT_A, FGPIO_PIN_12};
+static const u32 output_pin_index_1 = FGPIO_ID(FGPIO_CTRL_4, FGPIO_PIN_11);
+static const u32 output_pin_index_2 = FGPIO_ID(FGPIO_CTRL_4, FGPIO_PIN_12);
 #elif defined(CONFIG_PD2308_DEMO_BOARD)
-static const u32 pwm_ctrl_id = FGPIO0_ID;
-static const FGpioPinId output_pin_index_1 = {FGPIO0_ID, FGPIO_PORT_A, FGPIO_PIN_8};
-static const FGpioPinId output_pin_index_2 = {FGPIO0_ID, FGPIO_PORT_A, FGPIO_PIN_9};
+static const u32 output_pin_index_1 = FGPIO_ID(FGPIO_CTRL_0, FGPIO_PIN_8);
+static const u32 output_pin_index_2 = FGPIO_ID(FGPIO_CTRL_0, FGPIO_PIN_9);
+#elif defined(CONFIG_D2000_TEST_BOARD)
+static const u32 output_pin_index_1 = FGPIO_ID(FGPIO_CTRL_1, FGPIO_PORT_A, FGPIO_PIN_6);
+static const u32 output_pin_index_2 = FGPIO_ID(FGPIO_CTRL_1, FGPIO_PORT_A, FGPIO_PIN_7);
 #endif
 
 /**************************** Type Definitions *******************************/
 
 /************************** Variable Definitions *****************************/
-static FGpio pwm_ctrl_instance; 
-static FGpioPin output_pin_instance_1;
-static FGpioPin output_pin_instance_2;
+static FGpio output_pin_instance_1;
+static FGpio output_pin_instance_2;
 static FSoftPwm pwm_output_1;
 static FSoftPwm pwm_output_2;
 /* pwm related parameters */
@@ -125,7 +127,7 @@ static void PwmStart(FSoftPwm *const pwm)
 
 }
 
-static int FSoftPwmSetup(FSoftPwm *const pwm, FGpioPin *pin_instance, u32 range)
+static int FSoftPwmSetup(FSoftPwm *const pwm, FGpio *pin_instance, u32 range)
 {
     FASSERT(pwm);
 
@@ -168,7 +170,7 @@ static void FPwmTickInterruptHandler(FSoftPwm *const pwm)
     FASSERT(pwm);
     if (pwm->is_running)
     {
-        FGpioPinVal new_level = FGPIO_PIN_LOW;
+        FGpioVal new_level = FGPIO_PIN_LOW;
         if (pwm->duty > 0)
         {
             if (pwm->duty < pwm->range) /*duty means PWM duty ratio*/
@@ -208,23 +210,31 @@ static void PwmClkHandler()
 int FPinGpioPwmExample(void)
 {
     int ret = 0;
+
+    memset(&output_pin_instance_1, 0, sizeof(output_pin_instance_1));
+    memset(&output_pin_instance_2, 0, sizeof(output_pin_instance_2));
+
+    printf("pin1: %d pin2: %d \r\n", output_pin_index_1, output_pin_index_2);
+
     /* init ctrl */
-    FGpioConfig input_cfg = *FGpioLookupConfig(pwm_ctrl_id);
-    ret = FGpioCfgInitialize(&pwm_ctrl_instance, &input_cfg);
+    FGpioConfig output_pin_1_cfg = *FGpioLookupConfig(output_pin_index_1);
+    FGpioConfig output_pin_2_cfg = *FGpioLookupConfig(output_pin_index_2);
+
+    ret = FGpioCfgInitialize(&output_pin_instance_1, &output_pin_1_cfg);
+    FASSERT(ret == FT_SUCCESS);
     
+    ret = FGpioCfgInitialize(&output_pin_instance_2, &output_pin_2_cfg);
+    FASSERT(ret == FT_SUCCESS);    
+
     /* init pins */
     FIOMuxInit();
-    FIOPadSetGpioMux(output_pin_index_1.ctrl, (u32)output_pin_index_1.pin);
-    FIOPadSetGpioMux(output_pin_index_2.ctrl, (u32)output_pin_index_2.pin);
-
-    ret = FGpioPinInitialize(&pwm_ctrl_instance, &output_pin_instance_1, output_pin_index_1);
-    ret = FGpioPinInitialize(&pwm_ctrl_instance, &output_pin_instance_2, output_pin_index_2);
-
-    if (ret != 0)
-    {
-        printf("Fail to init ctrl or pins.");
-        goto exit;
-    }
+#if defined(CONFIG_D2000_TEST_BOARD)
+    FIOPadSetGpioMux(output_pin_1_cfg.ctrl, output_pin_1_cfg.port, (u32)output_pin_1_cfg.pin);
+    FIOPadSetGpioMux(output_pin_2_cfg.ctrl, output_pin_1_cfg.port, (u32)output_pin_2_cfg.pin);
+#else
+    FIOPadSetGpioMux(output_pin_1_cfg.ctrl, (u32)output_pin_1_cfg.pin);
+    FIOPadSetGpioMux(output_pin_2_cfg.ctrl, (u32)output_pin_2_cfg.pin);
+#endif
 
     FGpioSetDirection(&output_pin_instance_1, FGPIO_DIR_OUTPUT);
     FGpioSetDirection(&output_pin_instance_2, FGPIO_DIR_OUTPUT);
@@ -257,7 +267,8 @@ int FPinGpioPwmExample(void)
     RevokeSysTick();
     FPwmStop(&pwm_output_1);
     FPwmStop(&pwm_output_2);
-    FGpioDeInitialize(&pwm_ctrl_instance);
+    FGpioDeInitialize(&output_pin_instance_1);
+    FGpioDeInitialize(&output_pin_instance_2);
 
 exit:
     /* print message on example run result */

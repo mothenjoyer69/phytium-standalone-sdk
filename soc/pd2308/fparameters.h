@@ -451,44 +451,47 @@ enum
 
 
 /* GPIO */
-#if !defined(__ASSEMBLER__)
-enum
-{
-    FGPIO0_ID = 0,
-    FGPIO1_ID = 1,
-    FGPIO2_ID,
-    FGPIO3_ID,
-
-    FGPIO_NUM
-};
-#endif
-
-/* gpio特性
-bit0： 中断类型，1表示单独中断，0表示合成中断
-bit1： port分组，1表示有port a/b分组，0表示无分组
- */
-#define FGPIO_CAPACITY_IRQ_TYPE   BIT(0)
-#define FGPIO_CAPACITY_PORT_TYPE  BIT(1)
-
-#define FGPIO0_CAPACITY FGPIO_CAPACITY_IRQ_TYPE
-#define FGPIO1_CAPACITY FGPIO_CAPACITY_IRQ_TYPE
-#define FGPIO2_CAPACITY 0
-#define FGPIO3_CAPACITY 0
-
 #define FGPIO0_BASE_ADDR               0x2800E000U
 #define FGPIO1_BASE_ADDR               0x2800F000U
 #define FGPIO2_BASE_ADDR               0x28010000U
 #define FGPIO3_BASE_ADDR               0x28011000U
 
-#define FGPIO_CTRL_PIN_NUM              16U
-#define FGPIO_PIN_IRQ_BASE              128U
+#define FGPIO_CTRL_0     0
+#define FGPIO_CTRL_1     1
+#define FGPIO_CTRL_2     2
+#define FGPIO_CTRL_3     3
+#define FGPIO_CTRL_NUM   4U
 
+#define FGPIO_PORT_A     0U
+#define FGPIO_PORT_NUM   1U
 
-#define FGPIO_2_IRQ_NUM                 160U
-#define FGPIO_3_IRQ_NUM                 161U
+#define FGPIO_PIN_0      0U
+#define FGPIO_PIN_1      1U
+#define FGPIO_PIN_2      2U
+#define FGPIO_PIN_3      3U
+#define FGPIO_PIN_4      4U
+#define FGPIO_PIN_5      5U
+#define FGPIO_PIN_6      6U
+#define FGPIO_PIN_7      7U
+#define FGPIO_PIN_8      8U
+#define FGPIO_PIN_9      9U
+#define FGPIO_PIN_10     10U
+#define FGPIO_PIN_11     11U
+#define FGPIO_PIN_12     12U
+#define FGPIO_PIN_13     13U
+#define FGPIO_PIN_14     14U
+#define FGPIO_PIN_15     15U
+#define FGPIO_PIN_NUM    16U
 
-#define FGPIO_PIN_IRQ_TOTAL             34U
+#define FGPIO_NUM        (FGPIO_CTRL_NUM * FGPIO_PORT_NUM * FGPIO_PIN_NUM)
 
+#define FGPIO_CAP_IRQ_BY_PIN            (1 << 0) /* 支持外部中断，每个引脚有单独上报的中断 */
+#define FGPIO_CAP_IRQ_BY_CTRL           (1 << 1) /* 支持外部中断，引脚中断统一上报 */
+#define FGPIO_CAP_IRQ_NONE              (1 << 2) /* 不支持外部中断 */
+
+#define FGPIO_ID(ctrl, pin)      (((ctrl) * FGPIO_PORT_NUM * FGPIO_PIN_NUM) + ((FGPIO_PORT_A) * FGPIO_PIN_NUM) + (pin))
+
+#define FGPIO_CLK_FREQ_HZ (50000000UL) /* 50MHz */
 
 /* generic timer */
 /* non-secure physical timer int id */

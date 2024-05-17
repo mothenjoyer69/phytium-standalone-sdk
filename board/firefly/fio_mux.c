@@ -76,19 +76,25 @@ void FIOPadSetSpimMux(u32 spim_id)
  */
 void FIOPadSetGpioMux(u32 gpio_id, u32 pin_id)
 {
-    if (FGPIO0_ID == gpio_id)
+    if (FGPIO_CTRL_0 == gpio_id)
     {
         switch (pin_id)
         {
+            case 0: /* gpio 0-0 */
+                FIOPadSetFunc(&iopad_ctrl, FIOPAD_AN59_REG0_OFFSET, FIOPAD_FUNC5);
+                break;
             case 5: /* gpio 0-5 */
                 FIOPadSetFunc(&iopad_ctrl, FIOPAD_N43_REG0_OFFSET, FIOPAD_FUNC6);
+                break;
+            case 14: /* gpio 0-14 */
+                FIOPadSetFunc(&iopad_ctrl, FIOPAD_AJ59_REG0_OFFSET, FIOPAD_FUNC5);
                 break;
             default:
                 FBOARD_IO_DEBUG("No preconfiguration for GPIO-%d pin-%d iopad mux info.\r\n", gpio_id, pin_id);
                 break;
             }
     }
-    else if (FGPIO1_ID == gpio_id)
+    else if (FGPIO_CTRL_1 == gpio_id)
     {
         switch (pin_id)
         {
@@ -112,7 +118,7 @@ void FIOPadSetGpioMux(u32 gpio_id, u32 pin_id)
                 break;
         }
     }
-    else if (FGPIO2_ID == gpio_id)
+    else if (FGPIO_CTRL_2 == gpio_id)
     {
         switch (pin_id)
         {
@@ -124,7 +130,7 @@ void FIOPadSetGpioMux(u32 gpio_id, u32 pin_id)
                 break;
         }
     }
-    else if (FGPIO3_ID == gpio_id)
+    else if (FGPIO_CTRL_3 == gpio_id)
     {
         switch (pin_id)
         {
@@ -139,18 +145,18 @@ void FIOPadSetGpioMux(u32 gpio_id, u32 pin_id)
                 break;
         }
     }
-    else if (FGPIO4_ID == gpio_id)
+    else if (FGPIO_CTRL_4 == gpio_id)
     {
         switch (pin_id)
         {
 
-            case 11: /* gpio 4-a-11 */
+            case 11: /* gpio 4-11 */
                 FIOPadSetFunc(&iopad_ctrl, FIOPAD_AC49_REG0_OFFSET, FIOPAD_FUNC6);
                 break;
-            case 12: /* gpio 4-a-12 */
+            case 12: /* gpio 4-12 */
                 FIOPadSetFunc(&iopad_ctrl, FIOPAD_AE47_REG0_OFFSET, FIOPAD_FUNC6);
                 break;
-            case 13: /* gpio 4-a-13 */
+            case 13: /* gpio 4-13 */
                 FIOPadSetFunc(&iopad_ctrl, FIOPAD_AA47_REG0_OFFSET, FIOPAD_FUNC6);
                 break;
             default:

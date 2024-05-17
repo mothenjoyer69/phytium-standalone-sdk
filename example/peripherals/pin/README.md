@@ -16,13 +16,19 @@
 - 本测试中短接两个 GPIO 引脚，一个作为输出，另一个为输入，通过多次改变输出引脚的电平，在输入引脚上触发中断，进行中断处理
 - 本测试的主要目的就是提供外部信号给GPIO引脚，测试引脚是否能正常上报中断以及控制器是否能正常处理中断
 
-### 1.2 GPIO寄存器操作测试例程 (pin_gpio_low_level_example.c)
+### 1.2 GPIO多路输入中断触发测试 (pin_gpio_multi_input_example.c)
+
+- 板上的 GPIO 引脚往往被设置了复用功能，使用前需要通过软件编程手册查阅复用设置
+- 本测试中使用两个 GPIO 引脚，都作为输入，中断触发模式设置为低电平触发，将两个输入 GPIO 引脚和板子上的 GDN (接地脚) 短接，中断使用后会 GPIO 中断会被立即触发，进行中断处理
+- 本测试的主要目的是测试多路 GPIO 引脚能够正常上报中断并进行处理
+
+### 1.3 GPIO寄存器操作测试例程 (pin_gpio_low_level_example.c)
 
 - 板上的 GPIO 引脚往往被设置了复用功能，使用前需要通过软件编程手册查阅复用设置
 - 本测试中短接两个 GPIO 引脚，一个作为输出，另一个为输入，多次变化输出引脚的电平，判断输入电平是否跟随变化
 - 本测试的主要目的是测试对GPIO相关寄存器直接操作是否能产生对应效果
 
-### 1.3 GPIO脉冲宽度调制测试例程 (pin_gpio_pwm_example.c)
+### 1.4 GPIO脉冲宽度调制测试例程 (pin_gpio_pwm_example.c)
 
 - 板上的 GPIO 引脚往往被设置了复用功能，使用前需要通过软件编程手册查阅复用设置
 - 现有驱动可以完成对某个 GPIO 初始化、引脚上下拉、改变输出方向等操作
@@ -36,7 +42,7 @@
 
 本例程需要以下硬件，
 
-- E2000D Demo 板,PhytiumPi.
+- E2000D Demo 板,PhytiumPi,D2000 Test 板
 - 串口线和串口上位机
 - 逻辑分析仪
 
@@ -44,10 +50,31 @@
 
 > `<font size="1">`哪些硬件平台是支持的，需要哪些外设，例程与开发板哪些IO口相关等（建议附录开发板照片，展示哪些IO口被引出）`</font><br />`
 
+#### 2.1.1 E2000 D/Q Demo 板
+
 ![pin_gpio_intr_board](./figs/pin_gpio_intr_board.png)
-对于GPIO中断触发测试用例（pin_gpio_intr_example）和寄存器操作测试例程 (pin_gpio_low_level_example.c)，利用杜邦线短接 GPIO 4-A-11与 GPIO 4-A-12 ,即将上图红色框内的第二排排从右往左数第 4 与第 5 个引脚用杜邦线短接。
+
+对于GPIO中断触发测试用例（pin_gpio_intr_example）和寄存器操作测试例程 
+
+#### 2.1.2 飞腾派
+
+> 如果是飞腾派，可以使用 40 针引脚中的几个 GPIO，如下图所示，连接了 GPIO 0-0 和 GPIO 4-13, 如下图所示
+
+![alt text](./figs/firefly.png)
+
+#### 2.1.3 D2000 测试板
+
+> 如果是 D2000 测试板，可以用 SPI 插槽的引脚复用成 GPIO 进行测试，使用左侧排线的最下面脚（SPI0-SO 对应 GPIO 1-A-7）和右侧排线的最上面脚（SPI0-SCK 对应 GPIO 1-A-6）
+
+![d2000_gpio_pin](./figs/d2000_gpio_pin.png)
+
+(pin_gpio_low_level_example.c)，利用杜邦线短接 GPIO 4-A-11与 GPIO 4-A-12 ,即将上图红色框内的第二排排从右往左数第 4 与第 5 个引脚用杜邦线短接。
 ![pin_gpio_pwm_board](./figs/pin_gpio_pwm_board.png)
 对于GPIO脉冲宽度调制测试（pin_gpio_pwm_example），需要将中断测试中使用到的两个引脚与逻辑分析仪连接。注意，逻辑分析仪需要接地（见红色杜邦线）。
+
+- 也可以使用其它的逻辑分析仪，比如
+
+![nanodla_pwm](./figs/nanodla_pwm.jpg)
 
 ### 2.2 SDK配置方法
 
@@ -107,13 +134,54 @@ bootelf -p 0x90100000
 
 #### 2.4.1 GPIO中断触发测试
 
+- 按照 2.1 硬件配置方法 进行连线
+
 ```
 pin gpio_intr_example
 ```
 
 ![pin_gpio_intr_result](./figs/pin_gpio_intr_result.png)
 
-#### 2.4.2 GPIO寄存器操作测试
+> 对于 D2000 测试板
+
+![d2000_pin_gpio_intr_result](./figs/d2000_pin_gpio_intr_result.png)
+
+#### 2.4.2 GPIO多路中断测试
+
+- 如下图所示, 如果是 E2000 D/Q Demo 板 参考原理图将两路 GPIO 引脚接地，然后输入下列命令
+
+![two_input_gpio](./figs/two_input_gpio.png)
+
+- 如果是飞腾派，可以按照下图联想，分别将 GPIO 4-13 GPIO 4-12 和 GPIO 0-0 接地
+
+![alt text](./figs/firefly_two_gpio.png)
+
+
+- 如果是 D2000 测试板，可以按照下面连线，用 SPI 插槽的引脚复用成 GPIO 进行测试，使用左侧排线的最下面脚（SPI0-SO 对应 GPIO 1-A-7）和右侧排线的最上面脚（SPI0-SCK 对应 GPIO 1-A-6），都连接板子上的一个 GND 脚
+
+![d2000_two_gpio](./figs/d2000_two_gpio.png)
+
+- 连线完成后输入下面的命令
+
+```
+pin gpio_multi_input_example
+```
+
+- 对于 E2000 D/Q Demo 板
+
+![two_gpio_intr_result](./figs/two_gpio_intr_result.png)
+
+- 对于飞腾派
+
+![firefly_two_gpio_intr_result](./figs/firefly_two_gpio_intr_result.png)
+
+- 对于 D2000 测试板
+
+![d2000_two_gpio_intr_result](./figs/d2000_two_gpio_intr_result.png)
+
+#### 2.4.3 GPIO寄存器操作测试
+
+- 按照 2.1 硬件配置方法 进行连线
 
 ```
 pin gpio_low_level_example
@@ -121,16 +189,16 @@ pin gpio_low_level_example
 
 ![pin_gpio_low_level_result](./figs/pin_gpio_low_level_result.png)
 
-#### 2.4.3 GPIO脉冲宽度调制测试
+#### 2.4.4 GPIO脉冲宽度调制测试
 
 ```
 pin gpio_pwm_example
 ```
 
-- 打开逻辑分析仪配套的logic软件，提前观测波形
-- 进入 shell 界面，输入上述指令，会显示如下内容：
+打开逻辑分析仪配套的logic软件，提前观测波形
+进入 shell 界面，输入上述指令，会显示如下内容：
   ![pin_gpio_pwm_result_1](./figs/pin_gpio_pwm_result_1.png)
-- 观察逻辑分析仪结果是否出现如下波形：
+观察逻辑分析仪结果是否出现如下波形：
   ![pin_gpio_pwm_result_2](./figs/pin_gpio_pwm_result_2.png)
 
 ## 3. 如何解决问题
@@ -141,6 +209,7 @@ pin gpio_pwm_example
 
 > `<font size="1">`记录例程的重大修改记录，标明修改发生的版本号 `</font><br />`
 
-v1.0.0 首次合入
-v1.1.1 支持 D2000
-v1.3.0 删除 D2000支持
+- v1.0.0 首次合入
+- v1.1.1 支持 D2000
+- v1.3.0 删除 D2000支持
+- v1.3.1 适配重构后的 GPIO 驱动接口, 支持 D2000 测试板

@@ -21,6 +21,7 @@
  * ----- ------     --------    --------------------------------------
  * 1.0   zhugengyu  2022/3/1     init commit
  * 2.0   zhugengyu  2022/7/1     support e2000
+ * 3.0   zhugengyu  2024/5/7     modify interface to use gpio by pin
  */
 /***************************** Include Files *********************************/
 #include "fdrivers_port.h"
@@ -62,7 +63,7 @@ void FGpioDumpRegisters(uintptr base_addr)
     FGPIO_DUMPER(base_addr, FGPIO_SWPORTA_DR_OFFSET, "dr");
     FGPIO_DUMPER(base_addr, FGPIO_SWPORTA_DDR_OFFSET, "ddr");
     FGPIO_DUMPER(base_addr, FGPIO_EXT_PORTA_OFFSET, "ext_porta");
-#if defined(FGPIO_PORT_A_B_TYPE)
+#if defined(FGPIO_PORT_B)
     FGPIO_DUMPER(base_addr, FGPIO_SWPORTB_DR_OFFSET, "portb_dr");
     FGPIO_DUMPER(base_addr, FGPIO_SWPORTB_DDR_OFFSET, "portb_ddr");
     FGPIO_DUMPER(base_addr, FGPIO_EXT_PORTB_OFFSET, "ext_portb");

@@ -99,67 +99,67 @@ void FIOPadSetSpimMux(u32 spim_id)
  */
 void FIOPadSetGpioMux(u32 gpio_id, u32 pin_id)
 {
-    if (FGPIO2_ID == gpio_id)
+    if (FGPIO_CTRL_2 == gpio_id)
     {
         switch (pin_id)
         {
-            case 11: /* gpio 2-a-11 */
+            case 11: /* gpio 2-11 */
                 FIOPadSetFunc(&iopad_ctrl, FIOPAD_N49_REG0_OFFSET, FIOPAD_FUNC0);
                 break;
-            case 12: /* gpio 2-a-12 */
+            case 12: /* gpio 2-12 */
                 FIOPadSetFunc(&iopad_ctrl, FIOPAD_L51_REG0_OFFSET, FIOPAD_FUNC0);
                 break;
-            case 13: /* gpio 2-a-13 */
+            case 13: /* gpio 2-13 */
                 FIOPadSetFunc(&iopad_ctrl, FIOPAD_L49_REG0_OFFSET, FIOPAD_FUNC0);
                 break;
-            case 14: /* gpio 2-a-14 */
+            case 14: /* gpio 2-14 */
                 FIOPadSetFunc(&iopad_ctrl, FIOPAD_N53_REG0_OFFSET, FIOPAD_FUNC0);
                 break;
-            case 15: /* gpio 2-a-15 */
+            case 15: /* gpio 2-15 */
                 FIOPadSetFunc(&iopad_ctrl, FIOPAD_J53_REG0_OFFSET, FIOPAD_FUNC0);
                 break;
         }
     }
-    else if (FGPIO3_ID == gpio_id)
+    else if (FGPIO_CTRL_3 == gpio_id)
     {
         switch (pin_id)
         {
-            case 3: /* gpio 3-a-3 */
+            case 3: /* gpio 3-3 */
                 FIOPadSetFunc(&iopad_ctrl, FIOPAD_A33_REG0_OFFSET, FIOPAD_FUNC6);
                 break;
-            case 4: /* gpio 3-a-4 */
+            case 4: /* gpio 3-4 */
                 FIOPadSetFunc(&iopad_ctrl, FIOPAD_C33_REG0_OFFSET, FIOPAD_FUNC6);
                 break;
-            case 5: /* gpio 3-a-5 */
+            case 5: /* gpio 3-5 */
                 FIOPadSetFunc(&iopad_ctrl, FIOPAD_C31_REG0_OFFSET, FIOPAD_FUNC6);
                 break;
-            case 6: /* gpio 3-a-6 */
+            case 6: /* gpio 3-6 */
                 FIOPadSetFunc(&iopad_ctrl, FIOPAD_A31_REG0_OFFSET, FIOPAD_FUNC6);
                 break;
             default:
                 break;
         }
     }
-    else if (FGPIO4_ID == gpio_id)
+    else if (FGPIO_CTRL_4 == gpio_id)
     {
         switch (pin_id)
         {
-            case 5: /* gpio 4-a-5 */
+            case 5: /* gpio 4-5 */
                 FIOPadSetFunc(&iopad_ctrl, FIOPAD_W51_REG0_OFFSET, FIOPAD_FUNC6);
                 break;
-            case 9: /* gpio 4-a-9 */
+            case 9: /* gpio 4-9 */
                 FIOPadSetFunc(&iopad_ctrl, FIOPAD_U53_REG0_OFFSET, FIOPAD_FUNC6);
                 break;
-            case 10: /* gpio 4-a-10 */
+            case 10: /* gpio 4-10 */
                 FIOPadSetFunc(&iopad_ctrl, FIOPAD_AE49_REG0_OFFSET, FIOPAD_FUNC6);
                 break;
-            case 11: /* gpio 4-a-11 */
+            case 11: /* gpio 4-11 */
                 FIOPadSetFunc(&iopad_ctrl, FIOPAD_AC49_REG0_OFFSET, FIOPAD_FUNC6);
                 break;
-            case 12: /* gpio 4-a-12 */
+            case 12: /* gpio 4-12 */
                 FIOPadSetFunc(&iopad_ctrl, FIOPAD_AE47_REG0_OFFSET, FIOPAD_FUNC6);
                 break;
-            case 13: /* gpio 4-a-13 */
+            case 13: /* gpio 4-13 */
                 FIOPadSetFunc(&iopad_ctrl, FIOPAD_AA47_REG0_OFFSET, FIOPAD_FUNC6);
                 break;
             default:
