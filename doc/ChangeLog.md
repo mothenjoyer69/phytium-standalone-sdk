@@ -1,3 +1,32 @@
+# Phytium Standalone SDK 2024-05-21 ChangeLog
+
+Change Log since 2024-05-21
+
+## tools
+
+- add refresh_config.py
+
+# Phytium Standalone SDK 2024-05-21 ChangeLog
+
+Change Log since 2024-05-20
+
+## drivers
+
+- added 8-byte access
+- update gpio intr driver
+
+## example
+
+- update qspi example following qspi drivers
+
+# Phytium Standalone SDK 2024-05-20 ChangeLog
+
+Change Log since 2024-05-20
+
+## common
+
+- add common.kconfig ELOG_LINE_BUF_SIZE
+
 # Phytium Standalone SDK 2024-05-16 ChangeLog
 
 Change Log since 2024-05-15

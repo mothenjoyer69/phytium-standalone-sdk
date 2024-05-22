@@ -162,6 +162,11 @@ typedef enum
 /* FQSPI Data Operations */
 #define FQSPI_DAT_WRITE(addr, dat)              FtOut32((addr), (u32)(dat))
 
+/* read port data */
+void FQspiGetPortData(uintptr base_addr, u8 *buf, size_t len);
+
+/* set port data */
+void FQspiSetPortData(uintptr base_addr, const u8 *buf, size_t len);
 
 /* read ld port data */
 void FQspiGetLdPortData(uintptr base_addr, u8 *buf, size_t len);

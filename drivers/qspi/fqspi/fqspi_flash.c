@@ -739,7 +739,7 @@ FError FQspiFlashPortReadData(FQspiCtrl *pctrl, u8 cmd, u32 chip_addr, u8 *buf, 
     pctrl->cmd_def.data_transfer = FQSPI_CMD_DATA_ENABLE;
     pctrl->cmd_def.addr_sel = FQSPI_ADDR_SEL_3;
     pctrl->cmd_def.dummy = 0;
-    pctrl->cmd_def.p_buffer = FQSPI_USE_BUFFER_ENABLE;
+    pctrl->cmd_def.p_buffer = FQSPI_USE_BUFFER_DISABLE;
     pctrl->cmd_def.rw_num = (len - 1);
     pctrl->cmd_def.sck_sel = FQSPI_SCK_DIV_128;
 
@@ -755,7 +755,8 @@ FError FQspiFlashPortReadData(FQspiCtrl *pctrl, u8 cmd, u32 chip_addr, u8 *buf, 
 
     FQspiCommandPortSend(base_addr);
 
-    FQspiGetLdPortData(base_addr, buf, len);
+    /* read data from data port */
+    FQspiGetPortData(base_addr, buf, len);
 
     /* wait SR1V bit0 WIP is ready, not device busy */
     ret = FQspiFlashWaitForCmd(pctrl);
@@ -822,7 +823,8 @@ FError FQspiFlashPortWriteData(FQspiCtrl *pctrl, u8 cmd, u32 chip_addr, u8 *buf,
     /* write addr port register */
     FQspiAddrPortConfig(base_addr, addr);
 
-    FQspiSetLdPortData(base_addr, buf, len);
+    /* 使用 port 传输数据 */
+    FQspiSetPortData(base_addr, buf, len);
 
     /* wait SR1V bit0 WIP is ready, not device busy */
     ret = FQspiFlashWaitForCmd(pctrl);

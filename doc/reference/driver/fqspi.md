@@ -407,3 +407,53 @@ Input:
 Return:
 
 - FError, 错误码信息，FQSPI_SUCCESS 表示数据写入成功，其它返回值表示写入失败
+
+#### FQspiSetPortData
+
+- 通过数据端口寄存器写数据
+
+```c
+void FQspiSetPortData(uintptr base_addr, const u8 *buf, size_t len)
+```
+
+Note:
+
+- 使用此函数前需要确保FQSPI驱动初始化成功
+- 一次性访问的字节数不能大于8
+
+Input:
+
+- uintptr base_addr, QSPI控制器基地址
+
+- const u8 *buf 写缓存, 存储要写入的数据
+
+- size_t len, 要写入的buf长度
+
+Return:
+
+- 无
+
+#### FQspiGetPortData
+
+- 通过数据端口寄存器读数据
+
+```c
+void FQspiGetPortData(uintptr base_addr, u8 *buf, size_t len)
+```
+
+Note:
+
+- 使用此函数前需要确保FQSPI驱动初始化成功
+- 一次性访问的字节数不能大于8
+
+Input:
+
+- uintptr base_addr, QSPI控制器基地址
+
+- const u8 *buf 读缓存, 存储读出的数据
+
+- size_t len, 要读取的buf长度
+
+Return:
+
+- 无

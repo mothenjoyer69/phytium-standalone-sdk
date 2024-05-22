@@ -1,4 +1,5 @@
 .PHONY: menuconfig oldconfig alldefconfig savedefconfig lddefconfig genconfig setconfig ldconfig
+
 menuconfig:
 	$(PYTHON) $(SDK_KCONFIG_DIR)/menuconfig.py
 	$(PYTHON) $(SDK_KCONFIG_DIR)/genconfig.py
@@ -37,4 +38,7 @@ ldconfig:
 	cp $(LDCONFIG_ARG) ./$(KCONFIG_CONFIG) -f
 	@echo "get configs at " $(LDCONFIG_ARG)
 	$(PYTHON) $(SDK_KCONFIG_DIR)/genconfig.py
+
+refresh_config:
+	python3 $(SDK_OTHERS_TOOLS_DIR)/refresh_config.py
 

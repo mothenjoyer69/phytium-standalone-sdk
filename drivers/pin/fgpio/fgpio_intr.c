@@ -227,7 +227,6 @@ static void FGpioSharedInterruptHandler(u32 ctrl_num)
     FGpioIntrMap *map = &fgpio_intr_map[ctrl_num];
     uintptr base_addr = map->base_addr;
     FASSERT(base_addr != 0U);
-    u32 status = FGpioReadReg32(base_addr, FGPIO_INTSTATUS_OFFSET);
     u32 raw_status = FGpioReadReg32(base_addr, FGPIO_RAW_INTSTATUS_OFFSET);    
     u32 enable_bits = FGpioReadReg32(base_addr, FGPIO_INTEN_OFFSET);
     u32 pin_num;
@@ -264,11 +263,10 @@ static void FGpioPinInterruptHandler(u32 ctrl_num, u32 pin_num)
     FGpioIntrMap *map = &fgpio_intr_map[ctrl_num];
     uintptr base_addr = map->base_addr;
     FASSERT(base_addr != 0U);
-    u32 status = FGpioReadReg32(base_addr, FGPIO_INTSTATUS_OFFSET);
     u32 raw_status = FGpioReadReg32(base_addr, FGPIO_RAW_INTSTATUS_OFFSET);  
     u32 enable_bits = FGpioReadReg32(base_addr, FGPIO_INTEN_OFFSET);
 
-    if ((raw_status == 0) || ((enable_bits & BIT(pin_num) == 0)))
+    if ((raw_status == 0) || ((enable_bits & BIT(pin_num)) == 0))
     {
         return;
     }

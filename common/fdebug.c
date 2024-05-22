@@ -26,9 +26,9 @@
 #include "fdebug.h"
 #include "fprintk.h"
 #include "stdio.h"
+#include "sdkconfig.h"
 
-#define ELOG_LINE_BUF_SIZE               256
-static char log_buf[ELOG_LINE_BUF_SIZE] = { 0 };
+static char log_buf[CONFIG_ELOG_LINE_BUF_SIZE] = { 0 };
 #define __is_print(ch) ((unsigned int)((ch) - ' ') < 127u - ' ')
 void FtDumpHexByte(const u8 *ptr, u32 buflen)
 {

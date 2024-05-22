@@ -175,6 +175,7 @@ int FQspiFlashPolledExample()
         if (read_buf[i] != write_buf[i])
         {
             FQSPI_ERROR("The 1-1-2 read and write data is inconsistent.\r\n");
+            ret = FQSPI_INVAL_PARAM;
             goto exit;
         }
     }
@@ -201,6 +202,7 @@ int FQspiFlashPolledExample()
         if (read_buf[i] != write_buf[i])
         {
             FQSPI_ERROR("The 1-1-4 read and write data is inconsistent.\r\n");
+            ret = FQSPI_INVAL_PARAM;
             goto exit;
         }
     }

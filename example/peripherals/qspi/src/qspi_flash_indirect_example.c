@@ -41,8 +41,9 @@
 
 #include "qspi_flash_indirect_example.h"
 
+#define WR_LENGTH 4
 /************************** Constant Definitions *****************************/
-const u8 Text_Buffer[]={"qspi flash indirect example test!!!"};
+const u8 text_buffer[]={"qspi flash indirect example test!!!"};
 /**************************** Type Definitions *******************************/
 
 /************************** Variable Definitions *****************************/
@@ -59,8 +60,9 @@ int FQspiFlashIndirectExample()
     u32 ret = FQSPI_SUCCESS;
     u32 rw_start_addr;
     u32 write_addr;
-    u8 read_buf[DAT_LENGTH];
+    u8 read_buf[DAT_LENGTH] = {0};
     u32 array_index = 0;
+    u8 read_index = 0;
     int i = 0;
 
 #if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_PD2308_DEMO_BOARD)
@@ -107,14 +109,14 @@ int FQspiFlashIndirectExample()
     }
 
     /* Write norflash data */
-    while (array_index < sizeof(Text_Buffer))
+    while (array_index < sizeof(text_buffer))
     {
-        u8 data_to_write[4] = {0};
-        for (i = 0; i < 4; i++)
+        u8 data_to_write[WR_LENGTH] = {0};
+        for (i = 0; i < WR_LENGTH; i++)
         {
-            if (array_index < sizeof(Text_Buffer))
+            if (array_index < sizeof(text_buffer))
             {
-                data_to_write[i] = Text_Buffer[array_index];
+                data_to_write[i] = text_buffer[array_index];
                 array_index++;
             }
             else
@@ -122,8 +124,8 @@ int FQspiFlashIndirectExample()
                 break;
             }
         }
-        ret = FQspiFlashPortWriteData(&qspi_ctrl, FQSPI_FLASH_CMD_PP, write_addr, (u8 *)(data_to_write), 4);
-        write_addr += 4;
+        ret = FQspiFlashPortWriteData(&qspi_ctrl, FQSPI_FLASH_CMD_PP, write_addr, (u8 *)(data_to_write), WR_LENGTH);
+        write_addr += WR_LENGTH;
     }
     if (FQSPI_SUCCESS != ret)
     {
@@ -136,7 +138,11 @@ int FQspiFlashIndirectExample()
     }
 
     /* Read norflash through 1-1-1 normal reading data */
-    ret = FQspiFlashPortReadData(&qspi_ctrl, FQSPI_FLASH_CMD_READ, rw_start_addr, read_buf, DAT_LENGTH);
+    while ( read_index < sizeof(text_buffer) )
+    {
+        ret = FQspiFlashPortReadData(&qspi_ctrl, FQSPI_FLASH_CMD_READ, rw_start_addr + read_index, read_buf + read_index, WR_LENGTH);
+        read_index += WR_LENGTH;
+    }
     if (FQSPI_SUCCESS != ret)
     {
         FQSPI_ERROR("Failed to read mem, read len = %d.\r\n", DAT_LENGTH);
@@ -147,9 +153,9 @@ int FQspiFlashIndirectExample()
         printf("Read norflash through 0x03 instructs (normal read) successfully!\r\n");
     }
     FtDumpHexByte(read_buf, DAT_LENGTH);
-    for (u8 i = 0; i < sizeof(Text_Buffer); i++)
+    for (u8 i = 0; i < sizeof(text_buffer); i++)
     {
-        if (read_buf[i] != Text_Buffer[i])
+        if (read_buf[i] != text_buffer[i])
         {
             FQSPI_ERROR("The read and write data is inconsistent.\r\n");
             ret = FQSPI_INVAL_PARAM;

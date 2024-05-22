@@ -187,31 +187,31 @@ SECTIONS
 
         . = ALIGN(16); 
         __supervisor_stack_end = .;
-        . += CONFIG_SVC_STACK_SIZE;
+        . += CONFIG_SVC_STACK_SIZE + CONFIG_ELOG_LINE_BUF_SIZE;
         __supervisor_stack = .;
 
         . = ALIGN(16);
         __irq_stack_end = .;
-        . += CONFIG_IRQ_STACK_SIZE;
+        . += CONFIG_IRQ_STACK_SIZE + CONFIG_ELOG_LINE_BUF_SIZE;
         __irq_stack = .;
 
         __sys_stack_end = .;
-        . += CONFIG_SYS_STACK_SIZE;
+        . += CONFIG_SYS_STACK_SIZE + CONFIG_ELOG_LINE_BUF_SIZE;
         . = ALIGN(16);
         __sys_stack = .;
 
         __abort_stack_end = .;
-        . += CONFIG_ABORT_STACK_SIZE;
+        . += CONFIG_ABORT_STACK_SIZE + CONFIG_ELOG_LINE_BUF_SIZE;
         . = ALIGN(16);
         __abort_stack = .;
 
         __fiq_stack_end = .;
-        . += CONFIG_FIQ_STACK_SIZE;
+        . += CONFIG_FIQ_STACK_SIZE + CONFIG_ELOG_LINE_BUF_SIZE;
         . = ALIGN(16);
         __fiq_stack = .;
 
         __undef_stack_end = .;
-        . += CONFIG_UNDEF_STACK_SIZE;
+        . += CONFIG_UNDEF_STACK_SIZE + CONFIG_ELOG_LINE_BUF_SIZE;
         . = ALIGN(16);
         __undef_stack = .;
 

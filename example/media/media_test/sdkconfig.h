@@ -82,6 +82,7 @@
 
 /* Sdk common configuration */
 
+#define CONFIG_ELOG_LINE_BUF_SIZE 0x100
 /* CONFIG_LOG_VERBOS is not set */
 #define CONFIG_LOG_DEBUG
 /* CONFIG_LOG_INFO is not set */

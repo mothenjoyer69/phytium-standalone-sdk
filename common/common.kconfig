@@ -1,5 +1,12 @@
 
 menu "Sdk common configuration"
+
+config ELOG_LINE_BUF_SIZE
+    hex
+    default 0x100
+    help
+        the buffer size for debug printf
+
 choice DEBUG_LOG_LEVEL
     prompt "Debug log level"
     default LOG_ERROR

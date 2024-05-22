@@ -35,6 +35,57 @@
 
 
 /**
+ * @name: FQspiGetPortData
+ * @msg:  read low and high data port register data
+ * @param {uintptr} base_addr, FQSPI controller base address
+ * @param {u8} *buf, read buffer
+ * @param {size_t} len, read length
+ * @return
+ */
+void FQspiGetPortData(uintptr base_addr, u8 *buf, size_t len)
+{
+    FASSERT(buf);
+    FASSERT((len <= FQSPI_CMD_PORT_CMD_RW_MAX) && (len));
+    u32 loop = 0;
+    u32 bouncebuf[2] = { 0 };
+
+	/* Dummy write to LD_PORT register and issue READ ops */
+	FQSPI_WRITE_REG32(base_addr, FQSPI_REG_LD_PORT_OFFSET, 0x0);
+
+	/* Read data */
+	bouncebuf[0] = FQSPI_READ_REG32(base_addr, FQSPI_REG_LD_PORT_OFFSET);
+	if (len > 4)
+    {
+        bouncebuf[1] = FQSPI_READ_REG32(base_addr, FQSPI_REG_HD_PORT_OFFSET);
+    }
+
+	memcpy(buf, bouncebuf, len);
+}
+
+/**
+ * @name: FQspiSetPortData
+ * @msg:  set low and high data port register data
+ * @param {uintptr} base_addr, FQSPI controller base address
+ * @param {u8} *buf, write buffer
+ * @param {size_t} len, write length
+ * @return
+ */
+void FQspiSetPortData(uintptr base_addr, const u8 *buf, size_t len)
+{
+    FASSERT(buf);
+    FASSERT((len <= FQSPI_CMD_PORT_CMD_RW_MAX) && (len));
+    u32 bouncebuf[2] = { 0 };
+
+    memcpy(bouncebuf, buf, len);
+
+	if (len > 4)
+    {
+        FQSPI_WRITE_REG32(base_addr, FQSPI_REG_HD_PORT_OFFSET, bouncebuf[1]);
+    }
+    FQSPI_WRITE_REG32(base_addr, FQSPI_REG_LD_PORT_OFFSET, bouncebuf[0]);
+}
+
+/**
  * @name: FQspiGetLdPortData
  * @msg:  read low data port register data
  * @param {uintptr} base_addr, FQSPI controller base address

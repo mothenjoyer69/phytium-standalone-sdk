@@ -26,6 +26,8 @@ SDK_PYTHON_TOOLS_DIR ?= $(SDK_DIR)/tools/build/py_tools
 # 编译中间文件输出的路径
 BUILD_OUT_PATH ?= $(PROJECT_DIR)/build
 
+SDK_OTHERS_TOOLS_DIR ?= $(SDK_DIR)/tools/others
+
 # export BUILD_OUT_PATH
 export SDK_DIR
 ifneq ($(wildcard $(SDK_DIR)/tools/build_baremetal.mk),)

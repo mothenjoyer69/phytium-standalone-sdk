@@ -184,7 +184,7 @@ SECTIONS
     .stack (NOLOAD) : {
         . = ALIGN(64);
         _el1_stack_end = .;
-        . += CONFIG_STACK_SIZE;
+        . += CONFIG_STACK_SIZE + CONFIG_ELOG_LINE_BUF_SIZE;
         __el1_stack = .;
     } > MEMORY_SPACE
 
