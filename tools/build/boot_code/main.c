@@ -51,7 +51,7 @@ typedef struct
 static amp_pack_img multcore_img[FCORE_NUM] = {0};
 
 
-
+/*检查给定地址是否为有效的ELF镜像起始地址*/
 static void * CheckElfStartAddress(void * address)
 {
     if(ElfIsImageValid((unsigned long)address))
@@ -72,27 +72,31 @@ static FError LoadCpu(void)
     
     while (temp_address < (void *)&amp_img_end)
     {
+        /*检查每个地址是否为有效的ELF镜像起始地址。*/
         void * boot_elf_address = CheckElfStartAddress((void *)temp_address);
         if(boot_elf_address != NULL)
         {
             u32 length = sizeof(FImageInfo);
             memset(&image_info,0,sizeof(image_info));
+            /*获取 ELF 文件中指定节的内容,写入image_info中*/
             ret = ElfGetSection((unsigned long)boot_elf_address, ".image_info", (u8 *)&image_info, &length);
             if(!ret)
             {
+                /*核心是否分配其他镜像*/
                 if(cpu_core_mask & (1 << image_info.process_core) )
                 {
                     printf("Error: Multiple programs for a single core \r\n");
                     return -4;
                 }
-
+                /*核心是否超出范围*/
                 if(image_info.process_core >= FCORE_NUM)
                 {
                     printf("Error: process_core is over max core number %d \r\n",image_info.process_core);
                     return -5;
                 }
-
+                /*记录核心分配镜像情况*/
                 cpu_core_mask |= (1 << image_info.process_core);
+                /*将elf文件头加载到 multcore_img[image_info.process_core].image_start_address */
                 multcore_img[image_info.process_core].image_start_address = (void * )ElfLoadElfImagePhdr((unsigned long)boot_elf_address);
             }
         }

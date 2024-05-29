@@ -582,7 +582,7 @@ u32 FSpimGetRxFifoDepth(uintptr base_addr);
 void FSpimSelSlaveDev(uintptr base_addr, u32 slave_dev_id);
 
 /* 设置SPI传输速度 */
-FError FSpimSetSpeed(uintptr base_addr, u32 speed);
+FError FSpimSetSpeed(uintptr base_addr,  u32 clk_freq);
 
 /* 读取SPI传输速度 */
 u32 FSpimGetSpeed(uintptr base_addr);

@@ -53,10 +53,6 @@ extern "C"
 #define FSPIM_ERR_TRANS_FAIL    FT_MAKE_ERRCODE(ErrModBsp, ErrBspSpi, 6)
 #define FSPIM_ERR_DMA_INIT      FT_MAKE_ERRCODE(ErrModBsp, ErrBspSpi, 6)
 
-#define FSPIM_CPOLTYPE_OPTION  0
-#define FSPIM_CPHATYPE_OPTION  1
-#define FSPIM_FREQUENCY_OPTION  2
-
 /* add up new error code above and plust FSPIM_ERR_CODE_MAX by ONE*/
 #define FSPIM_ERR_CODE_PREFIX  (FSPIM_ERR_TRANS_FAIL & (FT_ERRCODE_SYS_MODULE_MASK | FT_ERRCODE_SUB_MODULE_MASK))
 #define FSPIM_NUM_OF_ERR_CODE  8
@@ -123,6 +119,15 @@ typedef enum
     FSPIM_INTR_EVT_NUM
 } FSpimIntrEvtType;
 
+
+typedef enum
+{
+    FSPIM_CPOLTYPE_OPTION = 0,
+    FSPIM_CPHATYPE_OPTION,
+    FSPIM_FREQUENCY_OPTION,
+    FSPIM_SLAVE_ID_OPTION, /* 修改config中的slave id，并激活控制器相应片选 */
+} FSpimOption;
+ 
 /**************************** Type Definitions *******************************/
 
 /**
@@ -136,7 +141,7 @@ typedef struct
     u32                  irq_prority;  /* Device interrupt priority */
     FSpimWorkMode        work_mode;    /* Device work mode */
     FSpimSlaveDevice     slave_dev_id; /* Slave device id */
-    u32                  max_freq_hz;  /* Clock frequency in Hz */
+    u32                  freq_hz;      /* Clock frequency in Hz */
     FSpimTransByte       n_bytes;      /* Bytes in transfer */
     FSpimCpolType        cpol;         /* Polarity of the clock */
     FSpimCphaType        cpha;         /* Phase of the clock */
@@ -184,10 +189,10 @@ FError FSpimCfgInitialize(FSpim *instance_p, const FSpimConfig *cofig_p);
 void FSpimDeInitialize(FSpim *instance_p);
 
 /* FSPIM临时修改参数操作 */
-FError FSpimSetOption(FSpim *instance_p, u32 option, u32 value);
+FError FSpimSetOption(FSpim *instance_p, FSpimOption option, u32 value);
 
 /* FSPIM获取某些参数 */
-u32 FSpimGetOption(FSpim *instance_p, u32 option);
+u32 FSpimGetOption(FSpim *instance_p, FSpimOption option);
 
 /* 先发送后接收数据 (阻塞处理)，利用Fifo进行处理 */
 FError FSpimTransferPollFifo(FSpim *instance_p, const void *tx_buf, void *rx_buf, fsize_t len);
@@ -195,7 +200,7 @@ FError FSpimTransferPollFifo(FSpim *instance_p, const void *tx_buf, void *rx_buf
 /* 启动SPIM DMA数据传输 */
 FError FSpimTransferDMA(FSpim *instance_p);
 
-/* 设置片选信号 */
+/* 控制片选信号 */
 void FSpimSetChipSelection(FSpim *instance_p, boolean on);
 
 /* 获取FSPIM模块错误码对应的错误信息 */
@@ -217,6 +222,5 @@ void FSpimDumpRegister(uintptr base_addr);
 #ifdef __cplusplus
 }
 #endif
-
 
 #endif

@@ -26,6 +26,7 @@
 
 
 #include "sdkconfig.h"
+#include "fcpumode.h"
 
 .global _boot
 .global _vector_table
@@ -249,42 +250,42 @@ el1_mode:
     mrs	r0, cpsr			/* get the current PSR */
 	mvn	r1, #0x1f			/* set up the irq stack pointer */
 	and	r2, r1, r0
-	orr	r2, r2, #0x12			/* IRQ mode */
+	orr	r2, r2, #ARM_IRQ_MODE			/* IRQ mode */
 	msr	cpsr, r2
 	ldr	r13,=_irq_stack			/* IRQ stack pointer */
 
 	mrs	r0, cpsr			/* get the current PSR */
 	mvn	r1, #0x1f			/* set up the Abort  stack pointer */
 	and	r2, r1, r0
-	orr	r2, r2, #0x17			/* Abort mode */
+	orr	r2, r2, #ARM_ABT_MODE			/* Abort mode */
 	msr	cpsr, r2
 	ldr	r13,=_abort_stack		/* Abort stack pointer */
 
 	mrs	r0, cpsr			/* get the current PSR */
 	mvn	r1, #0x1f			/* set up the FIQ stack pointer */
 	and	r2, r1, r0
-	orr	r2, r2, #0x11			/* FIQ mode */
+	orr	r2, r2, #ARM_FIQ_MODE			/* FIQ mode */
 	msr	cpsr, r2
 	ldr	r13,=_fiq_stack			/* FIQ stack pointer */
 
 	mrs	r0, cpsr			/* get the current PSR */
 	mvn	r1, #0x1f			/* set up the Undefine stack pointer */
 	and	r2, r1, r0
-	orr	r2, r2, #0x1b			/* Undefine mode */
+	orr	r2, r2, #ARM_UND_MODE			/* Undefine mode */
 	msr	cpsr, r2
 	ldr	r13,=_undef_stack		/* Undefine stack pointer */
-    
+
 	mrs	r0, cpsr			/* get the current PSR */
 	mvn	r1, #0x1f			/* set up the system stack pointer */
 	and	r2, r1, r0
-	orr	r2, r2, #0x1F			/* SYS mode */
+	orr	r2, r2, #ARM_SYS_MODE			/* SYS mode */
 	msr	cpsr, r2
 	ldr	r13,=_sys_stack			/* SYS stack pointer */
 
     mrs	r0, cpsr			    /* get the current PSR */
 	mvn	r1, #0x1f			    /* set up the supervisor stack pointer */
 	and	r2, r1, r0
-	orr	r2, r2, #0x13			/* supervisor mode */
+	orr	r2, r2, #ARM_SVC_MODE			/* supervisor mode */
 	msr	cpsr, r2
 	ldr	r13,=_svc_stack			/* Supervisor stack pointer */
 	

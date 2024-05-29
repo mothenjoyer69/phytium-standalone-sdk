@@ -18,6 +18,10 @@ spim 中断模式回环测试例程 (spim_intr_loopback_mode_example.c)
 - 对比收发数据是否相同
 - 去初始化spi
 
+spim flash读取id测试例程 (spim_flash_example.c)
+- 使用spi对flash发送读取id的指令
+- 使用spi接收flash返回的信号
+
 ## 2. 如何使用例程
 
 ><font size="1">描述开发平台准备，使用例程配置，构建和下载镜像的过程</font><br />
@@ -29,10 +33,12 @@ spim 中断模式回环测试例程 (spim_intr_loopback_mode_example.c)
 ### 2.1 硬件配置方法
 
 ><font size="1">哪些硬件平台是支持的，需要哪些外设，例程与开发板哪些IO口相关等（建议附录开发板照片，展示哪些IO口被引出）</font><br />
-- 本例程在 E2000 Q Demo 板上完成测试，测试使用 SPI-2，测试前需要按照下图连接SPI-2的RX脚和TX脚
+- 本例程在 E2000 Q Demo 板上完成测试，测试使用 SPI-2，对于轮询模式回环测试例程与中断模式回环测试例程，测试前需要按照下图连接SPI-2的RX脚和TX脚
 - CPU_IO(J30),SPI-2的RX对应5号引脚，TX对应9号引脚
-
 ![spi2_pin_connect](./fig/spi2_pin_connect.jpg)        ![e2000_demo_spi2_pin](./fig/e2000_demo_spi2_pin.png)
+
+- 对于 flash读取id测试例程，需要外接flash，VCC接P1V8或P3V3，建议从P1V8开始尝试，使用用例测试后，flash没有反应再连接P3V3，J30引脚组内侧第3号到第6号引脚分别为：SPI2_RXD、SPI2_CSN0、SPI2_TXD、SPI2_SCLK
+![e2000demo_flash](./fig/e2000demo_flash.jpg)
 
 ### 2.2 SDK配置方法
 
@@ -105,6 +111,12 @@ $ spim polled
 $ spim intr
 ```
 ![spim_intr](./fig/spim_intr.png)
+
+#### 2.4.3 spim flash读取id测试例程
+```
+$ spim flash
+```
+![spim_intr](./fig/flash_example.png)
 
 ## 3. 如何解决问题
 

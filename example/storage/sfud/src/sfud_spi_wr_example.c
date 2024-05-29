@@ -130,6 +130,16 @@ int FSfudSpiWRExample(void)
         goto exit;
     }
 
+    if (memcmp((void *)read_buf, (void *)write_buf, SFUD_FLASH_LEN) == 0)
+    {
+        FSFUD_INFO("Sfud wr examle result is correct.");
+    }
+    else
+    {
+        ret = SFUD_ERR_WRITE;
+        FSFUD_ERROR("Sfud wr examle result is wrong.");
+    }
+
 exit:
     if (ret == 0)
     {

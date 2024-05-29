@@ -74,7 +74,7 @@ typedef struct
     u32                  irq_num;      /* Device interrupt id */
     u32                  irq_prority;  /* Device interrupt priority */    
     FSpimSlaveDevice     slave_dev_id; /* Slave device id */
-    u32                  max_freq_hz;  /* Clock frequency in Hz */
+    u32                  freq_hz;      /* Clock frequency in Hz */
     FSpimTransByte       n_bytes;      /* Bytes in transfer */
     FSpimCpolType        cpol;         /* Polarity of the clock */
     FSpimCphaType        cpha;         /* Phase of the clock */
@@ -86,11 +86,11 @@ typedef struct
 ```c
 typedef struct
 {
-    FSpimConfig         config;      /* Current active configs */
-    u32                 is_ready;    /* Device is initialized and ready */
-    u32                 length;      /* Data length in transfer */
-    const void          *tx_buff;    /* Tx buffer beg */
-    void                *rx_buff;    /* Rx buffer beg */
+    FSpimConfig         config;       /* Current active configs */
+    u32                 is_ready;     /* Device is initialized and ready */
+    u32                 length;       /* Data length in transfer */
+    const void          *tx_buff;     /* Tx buffer beg */
+    void                *rx_buff;     /* Rx buffer beg */
     const void          *tx_buff_end; /* Tx buffer end */
     void                *rx_buff_end; /* Rx buffer end */
     u32                 tx_fifo_len;  /* Depth of tx fifo */
@@ -229,6 +229,28 @@ Return:
 
 无
 
+#### FSpimSetOption
+
+- 动态修改某些spi参数，如：频率、切换不同的cs输出
+
+```c
+FError FSpimSetOption(FSpim *instance_p, FSpimOption option, u32 value)
+```
+
+Note:
+
+- 此函数会重置FSPIM控制数据
+
+Input:
+
+- FSpim *instance_p FSPIM驱动控制数据
+- u32 option FSPIM操作标识数
+- u32 value FSPIM用户自定参数
+
+Return:
+
+- FSPIM驱动错误码 
+
 #### FSpimTransferPollFifo
 - 先发送后接收数据 (阻塞处理)，利用Fifo进行处理
 
@@ -306,6 +328,7 @@ Return:
 无
 
 #### FSpimRegisterIntrruptHandler
+
 - SPIM中断事件注册函数
 
 ```c
@@ -352,7 +375,8 @@ const char *, FSPIM模块错误码对应的信息
 
 #### FSpimSetChipSelection
 
-- 获取FSPIM驱动错误码 
+- 依据控制器config中的slave device id，控制相应cs上下拉
+- 配合FSpimSetOption一起使用，可以做到控制任一cs上下拉
 
 ```c
 void FSpimSetChipSelection(FSpim *instance_p, boolean on);

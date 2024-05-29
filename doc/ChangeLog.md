@@ -1,3 +1,24 @@
+# Phytium Standalone SDK 2024-05-23 ChangeLog
+
+Change Log since 2024-05-23
+
+## soc
+
+- Refactoring spin lock
+
+# Phytium Standalone SDK 2024-05-27 ChangeLog
+
+Change Log since 2024-05-21
+
+## drivers
+
+- modify spi driver, add cs change api
+- solve FSpimSetSpeed() func
+
+## example
+
+- add spi_flash_example and sfud_spi_multi_slave_example
+
 # Phytium Standalone SDK 2024-05-21 ChangeLog
 
 Change Log since 2024-05-21

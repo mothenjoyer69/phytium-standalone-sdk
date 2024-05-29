@@ -20,6 +20,7 @@
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  */
+
 /***************************** Include Files *********************************/
 
 #include "sdkconfig.h"
@@ -33,6 +34,7 @@
 
 #include "spim_polled_loopback_mode_example.h"
 #include "spim_intr_loopback_mode_example.h"
+#include "spim_flash_example.h"
 /************************** Constant Definitions *****************************/
 
 /**************************** Type Definitions *******************************/
@@ -52,6 +54,7 @@ int main()
 #else
     FSpimPolledLoopbackExample();
     FSpimIntrLoopbackExample();
+    FSpimFlashExample();
 #endif
 
     return 0;

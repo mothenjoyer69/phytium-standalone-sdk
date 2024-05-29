@@ -210,7 +210,7 @@ int FSpimOpsInit(u32 spi_id, boolean test_mode, boolean en_dma, boolean bit_16)
     
     /*init iomux*/
     FIOMuxInit();
-    FIOPadSetSpimMux(FSPIM_TEST_ID);
+    FIOPadSetSpimMux(spi_id);
 
     FSpimSetupCs();
     FSpim *spim_p = &spim;

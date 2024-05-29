@@ -28,29 +28,25 @@
 #include "ftypes.h"
 #include "fatomic.h"
 
-
-
-static FCpuLock *_lock = NULL;
-
-void SpinUnlock(void)
+void SpinLockInit(FSpinLock *lock)
 {
-    if(_lock)
-        FATOMIC_UNLOCK(_lock->v);
+    FATOMIC_UNLOCK(lock->lock);
 }
 
-void SpinLock(void)
+void SpinLock(FSpinLock *lock)
 {
-    if(_lock)
-        while(FATOMIC_LOCK(_lock->v,1));
+    if(lock)
+        while(FATOMIC_LOCK(lock->lock,1));
 }
 
-_WEAK void SpinInit(void)
+void SpinUnlock(FSpinLock *lock)
 {
-    /**/
+    if(lock)
+        FATOMIC_UNLOCK(lock->lock);
 }
 
-void SpinlLockSet(uintptr addr)
+int SpinTryLock(FSpinLock *lock)
 {
-    _lock = (FCpuLock *)addr ;
-    FATOMIC_UNLOCK(_lock->v);
+    return __sync_lock_test_and_set(&(lock->lock), 1) == 0;
 }
+

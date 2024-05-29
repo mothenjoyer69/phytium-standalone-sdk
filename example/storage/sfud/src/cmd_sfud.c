@@ -37,10 +37,11 @@
 #include "shell.h"
 
 #include "sfud_spi_probe_example.h"
-#include "sfud_qspi_probe_example.h"
 #include "sfud_spi_wr_example.h"
-#include "sfud_qspi_wr_example.h"
 #include "sfud_spi_bench_example.h"
+#include "sfud_spi_multi_slave_example.h"
+#include "sfud_qspi_probe_example.h"
+#include "sfud_qspi_wr_example.h"
 /******************************* Functions ***********************************/
 /* usage info function for sfud example */
 static void SfudCmdUsage(void)
@@ -56,6 +57,8 @@ static void SfudCmdUsage(void)
     printf("-- Run read write example at one qspi controller.\r\n");
     printf("sfud spi_bench_example \r\n");
     printf("-- Run spi bench example at one spi controller.\r\n");
+    printf("sfud spi_multi_slave_example \r\n");
+    printf("-- Run spi wr example at one spi controller but different slave devices.\r\n");
 }
 
 /* entry function for sfud example */
@@ -90,6 +93,10 @@ static int SfudCmdEntry(int argc, char *argv[])
     else if (!strcmp(argv[1], "spi_bench_example"))
     {
         ret = FSfudSpiBenchExample();
+    }
+    else if (!strcmp(argv[1], "spi_multi_example"))
+    {
+        ret = FSfudSpiMultiSlaveExample();
     }
 
     return ret;

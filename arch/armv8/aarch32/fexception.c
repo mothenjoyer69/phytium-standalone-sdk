@@ -33,6 +33,7 @@
 #include "finterrupt.h"
 #include "funwind.h"
 
+#include "fcpumode.h"
 /************************** Constant Definitions *****************************/
 /* DBGDSCR Register Definitions */
 #define DBGDSCR_MOE_POS         (2U)

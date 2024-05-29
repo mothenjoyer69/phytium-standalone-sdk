@@ -22,6 +22,8 @@ menu "Sfud configuration"
             bool "Interrupt"
 			
 		config SFUD_TRANS_MODE_DDMA
+            select USE_DMA
+            select ENABLE_FDDMA
             bool "Ddma"
 
     endchoice #SFUD_TRANS_MODE

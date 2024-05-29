@@ -126,10 +126,6 @@ ldr x2,.LsbssEnd
 	msr     SCTLR_EL1, x1
 	isb
 
-
-   
-    bl SpinInit               /* init spin lock if define */
-
     bl FEarlyUartProbe        /* init early uart */
 	bl InterruptEarlyInit
     bl FPsciInit

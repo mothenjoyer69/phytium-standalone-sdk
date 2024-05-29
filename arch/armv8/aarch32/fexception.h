@@ -36,9 +36,11 @@ extern "C"
 /***************************** Include Files *********************************/
 #include "ftypes.h"
 #include "fassert.h"
+#include "fcpumode.h"
 
 /************************** Constant Definitions *****************************/
 #define  FEXC_FRAME_SIZE  68U /* sizeof(FExcFrame) */
+#define  FEXC_IRQ_MASK    0x80 /* bit 7 of CPSR */
 
 /****************************************************************************/
 /**
@@ -50,9 +52,8 @@ extern "C"
 #define FInterruptNestedEnable(value)\
     __asm__ __volatile__("mov %0, lr" : "=r" (value[0]));\
     __asm__ __volatile__("mrs %0, spsr" : "=r" (value[1]));\
-    __asm__ __volatile__("msr cpsr_c, #0x1F");\
+    __asm__ __volatile__("msr cpsr_c, %0" :: "i" ( (~FEXC_IRQ_MASK) & ARM_SYS_MODE));\
     __asm__ __volatile__("mov %0, lr" : "=r" (value[2]));
-
 
 /****************************************************************************/
 /**
@@ -63,7 +64,7 @@ extern "C"
 ******************************************************************************/
 #define FInterruptNestedDisable(value)\
     __asm__ __volatile__("mov lr,%0 " :: "r" (value[2]));\
-    __asm__ __volatile__("msr cpsr_c, #0x92");\
+    __asm__ __volatile__("msr cpsr_c, %0" :: "i" ( FEXC_IRQ_MASK | NESTED_IRQ_MODE));\
     __asm__ __volatile__("msr spsr, %0" :: "r" (value[1]));\
     __asm__ __volatile__("mov lr,%0 " :: "r" (value[0]));
 

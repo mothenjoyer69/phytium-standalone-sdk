@@ -23,8 +23,8 @@
  */
 
 
-#ifndef COMMON_FSMP_H
-#define COMMON_FSMP_H
+#ifndef COMMON_FSPIN_H
+#define COMMON_FSPIN_H
 
 #include "ftypes.h"
 
@@ -36,14 +36,18 @@ extern "C"
 
 typedef struct  
 {
-	int v;
-}FCpuLock;
+	volatile int flag;
+	volatile int lock;
+}FSpinLock;
 
-
-void SpinInit(void);
-void SpinLock(void);
-void SpinUnlock(void);
-void SpinlLockSet(uintptr addr);
+/* Initialize the spinlock */
+void SpinLockInit(FSpinLock *lock);
+/* Acquire the spinlock */
+void SpinLock(FSpinLock *lock);
+/* Release the spinlock */
+void SpinUnlock(FSpinLock *lock);
+/* Try to acquire the spinlock */
+int SpinTryLock(FSpinLock *lock);
 
 #ifdef __cplusplus
 }

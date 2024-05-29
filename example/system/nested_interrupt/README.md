@@ -82,7 +82,7 @@ nestedinterrupt sgi_example
 
 #### 2.4.2 Nested Interrupt 定时器测试例程 (nested_interrupt_timer_example.c)
 
-两个中断中的浮点计算相互独立且结果正确，说明中断嵌套正常运行
+两个定时器中断中的计数正常，结果相互独立且都正确，说明中断嵌套正常运行
 
 ```
 nestedinterrupt timer_example

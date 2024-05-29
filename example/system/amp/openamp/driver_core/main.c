@@ -33,6 +33,7 @@
 /************************** Variable Definitions *****************************/
 
 /***************** Macros (Inline Functions) Definitions *********************/
+#define FSPIN_LOCK_ADDR 0x80000000 /*自旋锁地址*/
 
 #define OPENAMP_MAIN_DEBUG_TAG "OPENAMP_SLAVE_MAIN"
 #define OPENAMP_MAIN_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(OPENAMP_MAIN_DEBUG_TAG, format, ##__VA_ARGS__)
@@ -43,14 +44,11 @@
 /************************** Function Prototypes ******************************/
 extern int FOpenampExample(void);
 
-/*需要加锁时候定义(无特殊保护情况不建议开启)*/
-void SpinInit(void)
-{
-    SpinlLockSet(0x80000000);
-}
-
 int main(void)
 {
+    /*Initialize spin lock in the startup core*/
+    LOG_SPIN_INIT(FSPIN_LOCK_ADDR);
+
     OPENAMP_MAIN_DEBUG_I("complier %s ,%s \r\n", __DATE__, __TIME__);
     OPENAMP_MAIN_DEBUG_I("openamp lib version: %s (", openamp_version());
     OPENAMP_MAIN_DEBUG_I("Major: %d, ", openamp_version_major());

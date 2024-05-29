@@ -29,34 +29,46 @@
 
 
 #include <stdio.h>
+#include "fspin.h"
 #include "fcpu_info.h"
 #include "fsleep.h"
 #include "fcache.h"
-#include "fspin.h"
 #include "fatomic.h"
+#include "fdebug.h"
 
 #define PRINT_CNT 10
-#define FSPIN_LOCK_ADDR 0xC0000000 /*与 ../amp/main.c 中的地址保持一致*/
+#define FSPIN_LOCK_ADDR 0xC0000000 /* 自旋锁地址 */
 
-static FCpuLock *lock_private = (FCpuLock *)FSPIN_LOCK_ADDR;
+#define FAMP_TEST_DEBUG_TAG "FAMP_TEST"
+#define FAMP_TEST_ERROR(format, ...)     FT_DEBUG_PRINT_E(FAMP_TEST_DEBUG_TAG, format, ##__VA_ARGS__)
 
 int main()
 {
+    /*set spin lock address*/
+    LOG_SPIN_SET(FSPIN_LOCK_ADDR);
     u32 cpu_id ;
     u32 cnt = 0 ; 
     GetCpuId(&cpu_id);
-    fsleep_millisec(10) ;/* 等待10ms，确保核心启动完毕，避免打印收到干扰 */
+
+    fsleep_millisec(10) ;/* 等待10ms，确保其他核心启动完毕,避免打印收到干扰 */
 
     while (cnt < PRINT_CNT)
     {
-        while(FATOMIC_LOCK(lock_private->v,1));
-        printf("lock test core[%d] Hello %d, Phytium Standalone SDk!\r\n",cpu_id,cnt);
+        LOG_SPIN_LOCK();/* 等待锁空闲，再进行上锁操作 */
+        printf("lock printf test core[%d] Hello %d, Phytium Standalone SDk!\r\n",cpu_id,cnt);
         cnt ++ ;
-        FATOMIC_UNLOCK(lock_private->v);
+        LOG_SPIN_UNLOCK();
+    }
+    
+    cnt = 0;
+    while (cnt < PRINT_CNT)
+    {
+        FAMP_TEST_ERROR("lock FT_DEBUG_PRINT_I test core[%d] Hello %d, Phytium Standalone SDk!",cpu_id,cnt);
+        cnt ++ ;
     }
 
-    fsleep_millisec(50) ;/* 等待50ms，确保打印任务都执行完毕，因为是第二个启动核心，所以延时缩短，确保能其他核心的打印任务冲突 */
-
+    fsleep_millisec(100) ;/* 等待100ms，确保其他核心自旋锁阶段打印完毕 */
+    
     cnt = 0;
     while (cnt < PRINT_CNT)
     {

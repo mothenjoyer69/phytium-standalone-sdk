@@ -29,19 +29,18 @@
 #include "fsleep.h"
 
 #include "fdebug.h"
+
+#define FSPIN_LOCK_ADDR 0x80000000 /* 自旋锁地址 */
+
 #define LIBMETAL_MAIN_DEBUG_TAG "LIBMETAL_MAIN"
 #define LIBMETAL_MAIN_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(LIBMETAL_MAIN_DEBUG_TAG, format, ##__VA_ARGS__)
 #define LIBMETAL_MAIN_DEBUG_W(format, ...) FT_DEBUG_PRINT_W(LIBMETAL_MAIN_DEBUG_TAG, format, ##__VA_ARGS__)
 #define LIBMETAL_MAIN_DEBUG_E(format, ...) FT_DEBUG_PRINT_E(LIBMETAL_MAIN_DEBUG_TAG, format, ##__VA_ARGS__)
 
-/*需要加锁时候定义(无特殊保护情况不建议开启)*/
-void SpinInit(void)
-{
-    SpinlLockSet(0x80000000);
-}
-
 int main(void)
 {
+    /*set spin lock address*/
+    LOG_SPIN_SET(FSPIN_LOCK_ADDR);
     struct metal_device *device;
 	struct metal_io_region *io;
     int ret = 0;

@@ -24,6 +24,7 @@
 
 
 #include "sdkconfig.h"
+#include "fcpumode.h"
 
 .globl _boot
 .globl _vector_table
@@ -109,7 +110,7 @@ IrqHandler: /* 0x18 IRQ */
     mrs     r6, spsr                /* Save CPSR                       */
     str     lr, [r0, #15*4]         /* Push PC                         */
     str     r6, [r0, #16*4]         /* Push CPSR                       */
-    cps     #0x1F                   /* C运行环境所运行的模式             */
+    cps     #CURRENT_PE_MODE                   /* C运行环境所运行的模式           */
     str     sp, [r0, #13*4]         /* Save calling SP                 */
     str     lr, [r0, #14*4]         /* Save calling PC                 */
 .endm

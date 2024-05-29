@@ -9,18 +9,8 @@ sfud spi初始化测试例程 (sfud_spi_probe_example.c)
 - 检测SPI0或SPI2（可根据开发板修改）连接的flash芯片，若检测到已适配的flash芯片型号，则打印相关信息
 - 若未检测到则给予相关提示
 
-sfud qspi初始化测试例程 (sfud_qspi_probe_example.c)
-- 对Flash芯片进行检测和初始化
-- 检测QSPI0（可根据开发板修改）连接的flash芯片，若检测到已适配的flash芯片型号，则打印相关信息
-- 若未检测到则给予相关提示
-
 sfud_flash spi读写测试例程 (sfud_spi_wr_example.c)
 - 对SPI0或SPI2（可根据开发板修改）连接的Flash芯片进行初始化
-- 擦除flash指定区域，读取该区域的内容，验证擦除成功
-- 对flash指定区域写入，读取该区域内容，验证写入成功
-
-sfud_flash qspi读写测试例程 (sfud_qspi_wr_example.c)
-- 对QSPI0（可根据开发板修改）连接的Flash芯片进行初始化
 - 擦除flash指定区域，读取该区域的内容，验证擦除成功
 - 对flash指定区域写入，读取该区域内容，验证写入成功
 
@@ -30,6 +20,21 @@ sfud_flash读写速率测试例程 (sfud_spi_bench_example.c)
 - 将数据分块写入闪存。测量这些操作所需的时间，并打印结果。
 - 分块从闪存中读取数据。检查读取的数据是否与先前写入的数据匹配。测量读取操作所需的时间，并打印结果。
 - 在完成基准测试后，释放用于写入和读取数据缓冲区的分配内存
+
+sfud_flash多个从设备片选控制例程 (sfud_spi_multi_example.c)
+- 对SPI0或SPI2（可根据开发板修改）连接的Flash芯片进行初始化
+- 分别对片选0、1连接的flash进行擦、读、写操作
+- 验证两个flash的擦、读、写操作均成功以证明片选控制是否成功
+
+sfud qspi初始化测试例程 (sfud_qspi_probe_example.c)
+- 对Flash芯片进行检测和初始化
+- 检测QSPI0（可根据开发板修改）连接的flash芯片，若检测到已适配的flash芯片型号，则打印相关信息
+- 若未检测到则给予相关提示
+
+sfud_flash qspi读写测试例程 (sfud_qspi_wr_example.c)
+- 对QSPI0（可根据开发板修改）连接的Flash芯片进行初始化
+- 擦除flash指定区域，读取该区域的内容，验证擦除成功
+- 对flash指定区域写入，读取该区域内容，验证写入成功
 
 ## 2. 如何使用例程
 
@@ -48,6 +53,9 @@ sfud_flash读写速率测试例程 (sfud_spi_bench_example.c)
 E2000 demo spi2外接flash示例，VCC接P1V8或P3V3，建议从P1V8开始尝试，使用用例测试后，flash没有反应再连接P3V3，J30引脚组内侧第3号到第6号引脚分别为：SPI2_RXD、SPI2_CSN0、SPI2_TXD、SPI2_SCLK
 ![e2000demo_flash](./fig/e2000demo_flash.jpg)
 
+针对sfud_flash多个从设备片选控制例程 (sfud_spi_multi_example.c)，需要按如下示意图将多个flash连接至测试板（依据实际情况改变flash个数与连接的片选，例程默认是连接cs0与cs1）：
+![spi_multi_cs](./fig/spi_multi_cs.png)
+
 ### 2.2 SDK配置方法
 
 ><font size="1">依赖哪些驱动、库和第三方组件，如何完成配置（列出需要使能的关键配置项）</font><br />
@@ -58,11 +66,11 @@ E2000 demo spi2外接flash示例，VCC接P1V8或P3V3，建议从P1V8开始尝试
 
 - 本例子已经提供好具体的编译指令，以下进行介绍：
     1. make 将目录下的工程进行编译
-    2. make clean  将目录下的工程进行清理
-    3. make image   将目录下的工程进行编译，并将生成的elf 复制到目标地址
+    2. make clean 将目录下的工程进行清理
+    3. make image 将目录下的工程进行编译，并将生成的elf 复制到目标地址
     4. make list_kconfig 当前工程支持哪些配置文件
-    5. make load_kconfig LOAD_CONFIG_NAME=<kconfig configuration files>  将预设配置加载至工程中
-    6. make menuconfig   配置目录下的参数变量
+    5. make load_kconfig LOAD_CONFIG_NAME=[kconfig configuration files] 将预设配置加载至工程中
+    6. make menuconfig 配置目录下的参数变量
     7. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
 
 - 具体使用方法为：
@@ -84,11 +92,6 @@ E2000 demo spi2外接flash示例，VCC接P1V8或P3V3，建议从P1V8开始尝试
 $ sfud spi probe_example
 ```
 ![spi_probe_example](./fig/spi_probe_example.png)
-#### 2.4.2 sfud qspi初始化测试例程
-```
-$ sfud qspi probe_example
-```
-![qspi_probe_example](./fig/qspi_probe_example.png)
 
 #### 2.4.3 sfud_flash spi读写测试例程
 ```
@@ -96,17 +99,33 @@ $ sfud spi_wr_example
 ```
 ![spi_wr_example](./fig/spi_wr_example.png)
 
-#### 2.4.4 sfud_flash qspi读写测试例程
-```
-$ sfud qspi_wr_example
-```
-![qspi_wr_example](./fig/qspi_wr_example.png)
-
-#### 2.4.5 sfud_flash读写速率测试例程
+#### 2.4.3 sfud_flash spi读写速率测试例程
 ```
 $ sfud spi_bench_example
 ```
 ![spi_bench_example](./fig/spi_bench_example.png)
+
+#### 2.4.4 sfud_flash spi多个从设备片选控制测试例程
+```
+$ sfud spi_multi_example
+```
+![spi_multi_example_1](./fig/spi_multi_example_1.png)
+
+注意本例程仅在测试板上通过，由于E2000 DEMO板上未将spi2的其他cs脚引出，仅能接一个slave device 0，测试打印如下：
+
+![spi_multi_example_2](./fig/spi_multi_example_2.png)
+
+#### 2.4.5 sfud qspi初始化测试例程
+```
+$ sfud qspi probe_example
+```
+![qspi_probe_example](./fig/qspi_probe_example.png)
+
+#### 2.4.6 sfud_flash qspi读写测试例程
+```
+$ sfud qspi_wr_example
+```
+![qspi_wr_example](./fig/qspi_wr_example.png)
 
 ## 3. 如何解决问题
 
@@ -115,6 +134,3 @@ $ sfud spi_bench_example
 ## 4. 修改历史记录
 
 ><font size="1">记录例程的重大修改记录，标明修改发生的版本号 </font><br />
-
-
-

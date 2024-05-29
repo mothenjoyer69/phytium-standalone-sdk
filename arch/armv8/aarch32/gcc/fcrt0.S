@@ -112,9 +112,7 @@ ldr r2,.LsbssEnd
     bl InitMMUTable
     bl InitCache
     bl FEarlyUartProbe
- 
-    bl SpinInit               /* init spin lock if define */
-
+    
     bl InterruptEarlyInit
     bl FPsciInit
     cpsie   i                   /* enable irq */

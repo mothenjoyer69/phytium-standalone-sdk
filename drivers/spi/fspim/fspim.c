@@ -170,7 +170,7 @@ FError FSpimReset(FSpim *instance_p)
     /* 设置传输模式 */
     FSpimSetTransMode(base_addr, FSPIM_TRANS_MODE_RX_TX);
 
-    /* 禁用slave */
+    /* 禁用spi的slave模式输出 */
     FSpimSetSlaveEnable(base_addr, FALSE);
 
     /* 禁用SPI 中断，设置slave设备 */
@@ -180,7 +180,7 @@ FError FSpimReset(FSpim *instance_p)
     /* 获取SPI RX/TX FIFO 深度 */
     if (0 == instance_p->tx_fifo_len)
     {
-        fifo = FSpimGetTxFifoDepth(base_addr);
+        fifo = FSpimGetTxFifoDepth(base_addr); /* 检测fifo深度 */
         instance_p->tx_fifo_len = ((fifo == 1) ? 0 : fifo);
         FSPIM_INFO("The fifo depth is %d ,tx effective length bits %d", fifo, instance_p->tx_fifo_len);
     }
@@ -218,7 +218,7 @@ FError FSpimReset(FSpim *instance_p)
     }
 
 
-    ret = FSpimSetSpeed(base_addr, instance_p->config.max_freq_hz);
+    ret = FSpimSetSpeed(base_addr, instance_p->config.freq_hz);
     if (FSPIM_SUCCESS != ret)
     {
         return ret;
@@ -237,7 +237,7 @@ FError FSpimReset(FSpim *instance_p)
  * @param {u32} value FSPIM用户自定参数
  * @return 驱动初始化的错误码信息，FSPIM_SUCCESS 表示设置成功，其它返回值表示设置失败
  */
-FError FSpimSetOption(FSpim *instance_p, u32 option, u32 value)
+FError FSpimSetOption(FSpim *instance_p, FSpimOption option, u32 value)
 {
     FASSERT(instance_p);
     uintptr base_addr = instance_p->config.base_addr;
@@ -291,12 +291,27 @@ FError FSpimSetOption(FSpim *instance_p, u32 option, u32 value)
             {
                 return ret;
             }
-            instance_p->config.max_freq_hz = value;
+            instance_p->config.freq_hz = value;
             FSPIM_INFO("Set spim freqency to %d", value);
         }
         else
         {
-            FSPIM_ERROR("Input error, spim freqency value should be less than 24M.");
+            FSPIM_ERROR("Input error, spim freqency value should be no more than 25M.");
+            return FSPIM_ERR_INVAL_PARAM;
+        }
+    }
+
+    if (option == FSPIM_SLAVE_ID_OPTION) /* 切换当前使能的cs */
+    {
+        if (value >= FSPIM_SLAVE_DEV_0 && value < FSPIM_NUM_OF_SLAVE_DEV)
+        {
+            instance_p->config.slave_dev_id = value;
+            FSpimSelSlaveDev(base_addr, value);
+            FSPIM_INFO("Set spi slave device id to %d", value);
+        }
+        else
+        {
+            FSPIM_ERROR("Input error, spi slave device id can only be one of 0, 1, 2, 3");
             return FSPIM_ERR_INVAL_PARAM;
         }
     }
@@ -316,7 +331,7 @@ FError FSpimSetOption(FSpim *instance_p, u32 option, u32 value)
  * @param {u32} option FSPIM操作标识数
  * @return {u32} 获取到的参数值
  */
-u32 FSpimGetOption(FSpim *instance_p, u32 option)
+u32 FSpimGetOption(FSpim *instance_p, FSpimOption option)
 {
     FASSERT(instance_p);
     uintptr base_addr = instance_p->config.base_addr;
@@ -661,21 +676,14 @@ FError FSpimTransferDMA(FSpim *instance_p)
 
     FSpimMaskIrq(base_addr, FSPIM_IMR_ALL_BITS); /* mask all interrupts */
 
-
-
     FSpimSetEnable(base_addr, TRUE);
 
     /* enable DMA tx / rx */
-
-    
-
     reg_val = FSPIM_READ_REG32(base_addr, FSPIM_DMA_CR_OFFSET);
 
     reg_val |= FSPIM_DMA_CR_TDMAE;
     reg_val |= FSPIM_DMA_CR_RDMAE;
     FSPIM_WRITE_REG32(base_addr, FSPIM_DMA_CR_OFFSET, reg_val);
-
-    FSpimSelSlaveDev(base_addr, instance_p->config.slave_dev_id);
 
     return FSPIM_SUCCESS;
 }

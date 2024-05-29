@@ -192,10 +192,12 @@
 #define CONFIG_HEAP_SIZE 1
 #define CONFIG_STACK_SIZE 0x400
 #define CONFIG_FPU_STACK_SIZE 0x1000
+#define CONFIG_ELOG_LINE_BUF_SIZE 0x100
 /* end of Linker Options */
 /* end of Build setup */
-#define CONFIG_SOC_NAME "phytiumpi"
-#define CONFIG_SOC_CORE_NUM 4
-#define CONFIG_BOARD_NAME "firefly"
+#define CONFIG_SOC_NAME "e2000"
+#define CONFIG_TARGET_TYPE_NAME "d"
+#define CONFIG_SOC_CORE_NUM 2
+#define CONFIG_BOARD_NAME "demo"
 
 #endif

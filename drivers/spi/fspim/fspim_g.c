@@ -46,45 +46,45 @@ const FSpimConfig FSPIM_CONFIG_TBL[FSPI_NUM] =
     [FSPI0_ID] =
     {
         .instance_id  = FSPI0_ID, /* Id of device*/
-        .base_addr = FSPI0_BASE_ADDR,
-        .irq_num = FSPI0_IRQ_NUM,
-        .irq_prority = 0,
-        .work_mode = FSPIM_DEV_MASTER_MODE,
+        .base_addr    = FSPI0_BASE_ADDR,
+        .irq_num      = FSPI0_IRQ_NUM,
+        .irq_prority  = 0,
+        .work_mode    = FSPIM_DEV_MASTER_MODE,
         .slave_dev_id = FSPIM_SLAVE_DEV_0,
-        .max_freq_hz  = 4000000,
+        .freq_hz      = 5000000,
         .n_bytes      = 1,
-        .en_test = FALSE,
-        .en_dma  = FALSE,
-        .caps = FSPIM0_DMA_CAPACITY
+        .en_test      = FALSE,
+        .en_dma       = FALSE,
+        .caps         = FSPIM0_DMA_CAPACITY
     },
     [FSPI1_ID] =
     {
         .instance_id  = FSPI1_ID, /* Id of device*/
-        .base_addr = FSPI1_BASE_ADDR,
-        .irq_num = FSPI1_IRQ_NUM,
-        .irq_prority = 0,
-        .work_mode = FSPIM_DEV_MASTER_MODE,
+        .base_addr    = FSPI1_BASE_ADDR,
+        .irq_num      = FSPI1_IRQ_NUM,
+        .irq_prority  = 0,
+        .work_mode    = FSPIM_DEV_MASTER_MODE,
         .slave_dev_id = FSPIM_SLAVE_DEV_0,
-        .max_freq_hz  = 4000000,
+        .freq_hz      = 5000000,
         .n_bytes      = 1,
-        .en_test = FALSE,
-        .en_dma  = FALSE,
-        .caps = FSPIM1_DMA_CAPACITY
+        .en_test      = FALSE,
+        .en_dma       = FALSE,
+        .caps         = FSPIM1_DMA_CAPACITY
     },
 #if defined(FSPI2_ID)
     [FSPI2_ID] =
     {
         .instance_id  = FSPI2_ID, /* Id of device*/
-        .base_addr = FSPI2_BASE_ADDR,
-        .irq_num = FSPI2_IRQ_NUM,
-        .irq_prority = 0,
-        .work_mode = FSPIM_DEV_MASTER_MODE,
+        .base_addr    = FSPI2_BASE_ADDR,
+        .irq_num      = FSPI2_IRQ_NUM,
+        .irq_prority  = 0,
+        .work_mode    = FSPIM_DEV_MASTER_MODE,
         .slave_dev_id = FSPIM_SLAVE_DEV_0,
-        .max_freq_hz  = 4000000,
+        .freq_hz      = 5000000,
         .n_bytes      = 1,
-        .en_test = FALSE,
-        .en_dma  = FALSE,
-        .caps = FSPIM2_DMA_CAPACITY
+        .en_test      = FALSE,
+        .en_dma       = FALSE,
+        .caps         = FSPIM2_DMA_CAPACITY
     },
 #endif
 
@@ -92,16 +92,16 @@ const FSpimConfig FSPIM_CONFIG_TBL[FSPI_NUM] =
     [FSPI3_ID] =
     {
         .instance_id  = FSPI3_ID, /* Id of device*/
-        .base_addr = FSPI3_BASE_ADDR,
-        .irq_num = FSPI3_IRQ_NUM,
-        .irq_prority = 0,
-        .work_mode = FSPIM_DEV_MASTER_MODE,
+        .base_addr    = FSPI3_BASE_ADDR,
+        .irq_num      = FSPI3_IRQ_NUM,
+        .irq_prority  = 0,
+        .work_mode    = FSPIM_DEV_MASTER_MODE,
         .slave_dev_id = FSPIM_SLAVE_DEV_0,
-        .max_freq_hz  = 4000000,
+        .freq_hz      = 5000000,
         .n_bytes      = 1,
-        .en_test = FALSE,
-        .en_dma  = FALSE,
-        .caps = FSPIM3_DMA_CAPACITY
+        .en_test      = FALSE,
+        .en_dma       = FALSE,
+        .caps         = FSPIM3_DMA_CAPACITY
     },
 #endif
 };

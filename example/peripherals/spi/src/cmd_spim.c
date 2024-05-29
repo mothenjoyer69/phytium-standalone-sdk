@@ -37,6 +37,7 @@
 
 #include "spim_polled_loopback_mode_example.h"
 #include "spim_intr_loopback_mode_example.h"
+#include "spim_flash_example.h"
 
 /* usage info function for spim example */
 static void FSpimExampleUsage(void)
@@ -46,6 +47,8 @@ static void FSpimExampleUsage(void)
     printf("-- run spim polled loopback mode example at controller\r\n");
     printf("spim intr\r\n");
     printf("-- run spim intr loopback mode example at controller\r\n");
+    printf("spim flash_example\r\n");
+    printf("-- run spim flash example at controller\r\n");
 }
 
 /* entry function for spim example */
@@ -68,6 +71,10 @@ static int FSpimExampleEntry(int argc, char *argv[])
     else if (!strcmp(argv[1], "intr"))
     {
         ret = FSpimIntrLoopbackExample();    
+    }
+    else if (!strcmp(argv[1], "flash_example"))
+    {
+        ret = FSpimFlashExample();
     }
 
     return ret;

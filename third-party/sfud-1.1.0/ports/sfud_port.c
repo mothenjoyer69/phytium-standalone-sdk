@@ -126,7 +126,7 @@ ret:
     flash->spi.lock = spi_lock;
     flash->spi.unlock = spi_unlock;
     flash->retry.delay = retry_delay_100us; /* about 100 microsecond delay */
-    flash->retry.times = 60 * 10000; /* adout 60 seconds timeout */
+    flash->retry.times = 50000; 
 
     return result;
 }

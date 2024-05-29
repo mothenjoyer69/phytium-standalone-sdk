@@ -58,7 +58,7 @@ u32 FSpimGetTxFifoDepth(uintptr base_addr)
     u32 fifo_depth;
     for (fifo_depth = 1; fifo_depth < FSPIM_MAX_FIFO_DEPTH; fifo_depth++)
     {
-        FSpimSetTxFifoThreshold(base_addr, fifo_depth);
+        FSpimSetTxFifoThreshold(base_addr, fifo_depth); /* 不断尝试设置一个更大的值，直到不能再设置 */
         if (fifo_depth != FSpimGetTxFifoThreshold(base_addr))
         {
             FSPIM_INFO("The Tx fifo threshold is %d", fifo_depth);
@@ -108,6 +108,7 @@ void FSpimSelSlaveDev(uintptr base_addr, u32 slave_dev_id)
 
     reg_val = (FSPIM_SER_SELECT << slave_dev_id);
     FSPIM_WRITE_REG32(base_addr, FSPIM_SER_OFFSET, reg_val);
+
     return;
 }
 
@@ -116,34 +117,40 @@ void FSpimSelSlaveDev(uintptr base_addr, u32 slave_dev_id)
  * @msg: 设置SPI传输速度
  * @return {FError}
  * @param {uintptr} base_addr, SPI控制器基地址
- * @param {u32} speed, SPI传输速度设置
+ * @param {u32} clk_div, SPI期望配置的频率
  */
-FError FSpimSetSpeed(uintptr base_addr, u32 speed)
-{   
-    FASSERT(speed != 0);
-    u32 clk_div;
-    boolean enabled = FSpimGetEnable(base_addr);
+FError FSpimSetSpeed(uintptr base_addr,  u32 clk_freq)
+{
+    u32 clk_div; /* 分频系数 */
 
-    if (enabled)
+    if (clk_freq == 0)
     {
-        FSpimSetEnable(base_addr, FALSE);
-    }
-
-    clk_div = FSPI_CLK_FREQ_HZ / speed;
-    if (clk_div < FSPIM_BAUD_R_SCKDV_MIN || clk_div > FSPIM_BAUD_R_SCKDV_MAX)
-    {
-        FSPIM_ERROR("Clk div is %d => do not support, this parameter should be set as an even from 2 to 65534.", clk_div);
+        FSPIM_ERROR("Input spi clock frequency is %d => do not support, this parameter should not be 0.");
         return FSPIM_ERR_NOT_SUPPORT;
     }
-    FSPIM_INFO("Set clk div as %d", clk_div);
-    FSPIM_WRITE_REG32(base_addr, FSPIM_BAUD_R_OFFSET, clk_div);
-
-    if (enabled)
+    else
     {
-        FSpimSetEnable(base_addr, TRUE);
+        clk_div = FSPI_CLK_FREQ_HZ / clk_freq;
     }
 
-    return FSPIM_SUCCESS;
+    if ((clk_div >= FSPIM_BAUD_R_SCKDV_MIN) && (clk_div <= FSPIM_BAUD_R_SCKDV_MAX))
+    {
+        if ((clk_div % 2) != 0)
+        {
+            clk_div += 1; /* 如果不是偶数则替换为一个大于目前值的最小的偶数 */
+        }
+
+        FSpimSetEnable(base_addr, FALSE);
+        FSPIM_INFO("Set spi clock divider as %d", clk_div);
+        FSPIM_WRITE_REG32(base_addr, FSPIM_BAUD_R_OFFSET, clk_div);
+        FSpimSetEnable(base_addr, TRUE);
+        return FSPIM_SUCCESS;
+    }
+    else
+    {  
+        FSPIM_ERROR("Input spi clock divider is %d => do not support, this parameter should be set as an even from 2 to 65534.", clk_div);
+        return FSPIM_ERR_NOT_SUPPORT;
+    }
 }
 
 /**

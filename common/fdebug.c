@@ -28,6 +28,29 @@
 #include "stdio.h"
 #include "sdkconfig.h"
 
+static FSpinLock *cpu_lock = NULL;
+
+void FDebugSpinLockInit(uintptr addr)
+{
+    cpu_lock = (FSpinLock *)addr;
+    SpinLockInit(cpu_lock);
+}
+
+void FDebugSpinLockSet(uintptr addr)
+{
+    cpu_lock = (FSpinLock *)addr;
+}
+
+void FDebugSpinLock()
+{
+    SpinLock(cpu_lock);
+}
+
+void FDebugSpinUnlock()
+{
+    SpinUnlock(cpu_lock);
+}
+
 static char log_buf[CONFIG_ELOG_LINE_BUF_SIZE] = { 0 };
 #define __is_print(ch) ((unsigned int)((ch) - ' ') < 127u - ' ')
 void FtDumpHexByte(const u8 *ptr, u32 buflen)
