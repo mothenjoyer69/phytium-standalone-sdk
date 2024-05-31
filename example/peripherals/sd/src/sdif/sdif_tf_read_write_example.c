@@ -144,7 +144,7 @@ err_exit:
     if (kStatus_Success != err)
     {
         FSD_ERROR("TF card read/write failed.");
-        printf("%s@%d: SD TF card read and write example [failure].\r\n", __func__, __LINE__, err);
+        printf("%s@%d: SD TF card read and write example [failure].err = %d\r\n", __func__, __LINE__, err);
     }
 
     SD_Deinit(&s_inst.card);

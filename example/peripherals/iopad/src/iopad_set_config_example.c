@@ -94,8 +94,6 @@ static void FPinRecoverIoPadSetting(u32 pin_reg_off)
 /* function of iopad set config example */
 int FIopadModifySettingExample(void)
 {
-    uintptr iopad_off;
-
     FIOPadCfgInitialize(&iopad_ctrl, FIOPadLookupConfig(FIOPAD0_ID));
     printf("[uart-1 rx pin] \r\n");
     FPinGetIoPadSetting(FIOPAD_AW47_REG0_OFFSET);

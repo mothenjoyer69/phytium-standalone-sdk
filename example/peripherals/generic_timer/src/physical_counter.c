@@ -51,7 +51,7 @@ static unsigned long FEmulDivision(u64 val, u64 div)
 	return cnt;
 }
 
-static u64 FTicksToNs(u64 ticks)
+_UNUSED static u64 FTicksToNs(u64 ticks)
 {
 	return FEmulDivision(ticks * 1000,
 			     GenericTimerFrequecy() / 1000 / 1000);

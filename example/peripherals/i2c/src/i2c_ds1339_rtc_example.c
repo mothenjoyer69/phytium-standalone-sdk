@@ -208,7 +208,7 @@ FError FDs1339RtcSet(FRtcDateTimer *rtc_time)
 
     data_buf[6] = BIN_TO_BCD(rtc_time->year % 100);
 
-    /*FI2cMasterWriteIntr*/
+    /*FI2cMasterWritePoll*/
     ret = FI2cMasterWritePoll(instance_p, 0, 1, data_buf, sizeof(data_buf));
     if (ret != FDSRTC_SUCCESS)
     {
@@ -239,10 +239,9 @@ FError FDs1339RtcGet(FRtcDateTimer *rtc_time)
     data_buf[5] u8 monCent;
     data_buf[6] u8 year;
     */
-    u8 century;
     u8 data_buf[7] = {0};
 
-    /*FI2cMasterWriteIntr*/
+    /*FI2cMasterReadPoll*/
     ret = FI2cMasterReadPoll(instance_p, 0, 1, data_buf, sizeof(data_buf));
     if (ret != FDSRTC_SUCCESS)
     {

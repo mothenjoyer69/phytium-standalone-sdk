@@ -91,7 +91,6 @@ FError InterruptSetTargetCpus(int int_id, u32 cpu_id)
 {
     u64 cluster, temp_cluster;
     FError ret;
-    u32 cluster_id, target_list;
 
     FASSERT_MSG(interrupt_handler_p != NULL, "Please init interrupt component");
 
@@ -217,7 +216,6 @@ void InterruptSetPriority(int int_id, unsigned int priority)
  */
 unsigned int InterruptGetPriority(int int_id)
 {
-    u32 priority;
     FASSERT_MSG(interrupt_handler_p != NULL, "Please init interrupt component");
     return FGicGetPriority(interrupt_handler_p, int_id);
 }
@@ -311,12 +309,9 @@ unsigned int InterruptGetPriorityGroupBits(void)
  */
 void InterruptInstall(int int_id, IrqHandler handler, void *param, const char *name)
 {
-    IrqHandler old_handler = NULL;
     (void)name;
     if (int_id < MAX_HANDLERS)
     {
-        old_handler = isr_table[int_id].handler;
-
         if (handler != NULL)
         {
             isr_table[int_id].handler = handler;

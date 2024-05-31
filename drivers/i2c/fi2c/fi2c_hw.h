@@ -206,6 +206,30 @@ extern "C"
 #define FI2C_SLV_DISABLED_WHILE_BUSY (0x1 << 1)
 #define FI2C_SLV_RX_DATA_LOST (0x1 << 2)
 
+/** @name FI2C_DMA_CR_OFFSET Register
+ */
+#define FI2C_DMA_CR_TDMA_EN (0x1 << 0)
+#define FI2C_DMA_CR_RDMA_EN (0x1 << 1)
+
+/** @name FI2C_TX_ABRT_SOURCE_OFFSET Register
+ */
+#define FI2C_ABRT_7B_ADDR_NOACK (0x1 << 0) /*7位地址模式下，地址发送没有被任何从机承认*/
+#define FI2C_ABRT_10ADDR1_NOACK (0x1 << 1) /*10位地址模式下，第一个地址发送没有被任何从机承认*/
+#define FI2C_ABRT_10ADDR2_NOACK (0x1 << 2) /*10位地址模式下，第二个地址发送没有被任何从机承认*/
+#define FI2C_ABRT_TXDATA_NOACK (0x1 << 3) /*数据发送没有被任何从机承认*/
+#define FI2C_ABRT_GCALL_NOACK (0x1 << 4) /*General Call格式的I2C通信没有被任何从机承认*/
+#define FI2C_ABRT_GCALL_READ (0x1 << 5) /*General Call格式的I2C通信，但用户在CALL之后的字节被编程为读*/
+#define FI2C_ABRT_HS_ACKDET (0x1 << 6) /*高速模式下，从机响应超时，或主机未响应*/
+#define FI2C_ABRT_SBYTE_ACKDET (0x1 << 7)/*主机发送一个start字节，但start字节已被发送*/
+#define FI2C_ABRT_HS_NORSTRT (0x1 << 8)/*高速模式下，主机未产生START或RESTART信号*/
+#define FI2C_ABRT_SBYTE_NORSTRT (0x1 << 9) /*restart信号未被发送*/
+#define FI2C_ABRT_10B_RD_NORSTRT (0x1 << 10) /*10位地址模式下，从机未产生START或RESTART信号*/
+#define FI2C_ABRT_MASTER_DIS (0x1 << 11)/*主机禁止I2C通信*/
+#define FI2C_ABRT_LOST (0x1 << 12) /*I2C总线忙，无法响应I2C命令，失去仲裁*/
+#define FI2C_ABRT_SLVFLUSH_TXFIFO (0x1 << 13) /*从机收到读命令并且发送fifo中有数据，从设备发出TX_ABRT中断刷新发送fifo*/
+#define FI2C_ABRT_SLV_ARBLOST (0x1 << 14)/*从机丢失仲裁，无法响应I2C命令*/
+#define FI2C_ABRT_SLVRD_INTX (0x1 << 15) /*从模式下，请求将数据传到主机，用户在DATA数据寄存器写1*/
+
 /* High and low times in different speed modes (in ns) */
 #define FI2C_MIN_SS_SCL_HIGHTIME 4000
 #define FI2C_MIN_SS_SCL_LOWTIME 4700
@@ -267,6 +291,7 @@ FError FI2cSetTar(uintptr addr, u32 tar_addr);
 FError FI2cSetSar(uintptr addr, u32 sar_addr);
 FError FI2cFlushRxFifo(uintptr addr);
 u32 FI2cClearIntrBits(uintptr addr, u32 *last_err_p);
+void FI2cClearAbort(uintptr addr);
 
 #ifdef __cplusplus
 }

@@ -291,7 +291,6 @@ static FError FScmiPerfLimitsGet(FScmi *instance_p, u32 domain, u32 *max_perf, u
     FASSERT(domain < instance_p->perf.num_domains);
 
     FError ret;
-    s32 status;
     struct FScmiTransferInfo *info;
     struct FScmiPerfGetLimits *limits;
 
@@ -319,7 +318,7 @@ static FError FScmiPerfLimitsGet(FScmi *instance_p, u32 domain, u32 *max_perf, u
         return ret;
     }
     limits = (struct FScmiPerfGetLimits *)info->rx.buf;
-    //status = limits->status;
+
     *max_perf = limits->max_level;
     *min_perf = limits->min_level;
     FSCMI_PERF_INFO("FScmiPerfLimitsGet domain:%d, max_level:%d KHz, min_level:%d KHz.",domain,*max_perf,*min_perf);

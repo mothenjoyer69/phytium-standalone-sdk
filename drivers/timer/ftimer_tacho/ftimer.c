@@ -311,7 +311,6 @@ FError FTimerInit(FTimerTachoCtrl *instance_p, const FTimerTachoConfig *config_p
     FASSERT(instance_p && config_p);
 
     u32 reg_val = 0;
-    u32 Ret = FTIMER_TACHO_SUCCESS;
 
     if ((FTIMER_ONCE_CMP == config_p->cmp_type) &&
         (FTIMER_FREE_RUN != config_p->timer_mode))

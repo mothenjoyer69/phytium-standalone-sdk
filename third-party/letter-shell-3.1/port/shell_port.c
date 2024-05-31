@@ -51,8 +51,6 @@ extern void LSSerialBNoWaitLoop();
  */
 void LSUserShellLoop(void)
 {
-    u32 reg_val;
-
     LSSerialConfig();
     shell_object.echo = 1;
     shell_object.write = LSUserShellWrite;
@@ -64,7 +62,6 @@ void LSUserShellLoop(void)
 
 void LSUserShellInit(void)
 {
-    u32 reg_val;
     shell_object.echo = 1;
     LSSerialConfig();
 

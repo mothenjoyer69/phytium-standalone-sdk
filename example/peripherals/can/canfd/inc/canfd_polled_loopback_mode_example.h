@@ -43,7 +43,7 @@ extern "C"
 
 /************************** Function Prototypes ******************************/
 /*function for canfd polled loopback mode example */
-int FCanfdPolledLoopbackExample();
+int FCanfdPolledLoopbackExample(void);
 
 #ifdef __cplusplus
 }

@@ -109,7 +109,6 @@ int FSpimWaitRxDone(int timeout)
 static void FSpimSendRxDoneEvent(void *instance_p, void *param)
 {
     FASSERT(instance_p && param);
-    FSpim *spim_p = (FSpim *)instance_p;
     boolean *done_flag = (boolean *)param;
 
     FSPIM_DEBUG("Spim send Rx done !!!\n");
@@ -122,7 +121,6 @@ static void FSpimSendRxDoneEvent(void *instance_p, void *param)
 static void FSpimTxFifoOverflowCallback(void *instance_p, void *param)
 {
     FASSERT(instance_p);
-    FSpim *spim_p = (FSpim *)instance_p;
     FSPIM_WARN("Spim tx fifo overflow!!!\n");
 
 }
@@ -130,14 +128,12 @@ static void FSpimTxFifoOverflowCallback(void *instance_p, void *param)
 static void FSpimRxFifoUnderflowCallback(void *instance_p, void *param)
 {
     FASSERT(instance_p);
-    FSpim *spim_p = (FSpim *)instance_p;
     FSPIM_WARN("Spim rx fifo underflow!!!\n");
 }
 
 static void FSpimRxFifoOverflowCallback(void *instance_p, void *param)
 {
     FASSERT(instance_p);
-    FSpim *spim_p = (FSpim *)instance_p;
     FSPIM_WARN("Spim rx fifo overflow!!!\n");
 }
 
@@ -146,8 +142,6 @@ static FError FSpimSetupInterrupt(FSpim *instance_p)
     FASSERT(instance_p);
     FSpimConfig *config_p = &instance_p->config;
     uintptr base_addr = config_p->base_addr;
-    u32 evt;
-    u32 mask;
     u32 cpu_id = 0;
 
     GetCpuId(&cpu_id);
@@ -176,7 +170,6 @@ static FError FSpimSetupInterrupt(FSpim *instance_p)
 int FSpimOpsDeInit(void)
 {
     FSpim *spim_p = &spim;
-    FError ret = FSPIM_SUCCESS;
     /*interrupt deinit*/
     InterruptMask(spim_p->config.irq_num);
     /*spim deinit*/

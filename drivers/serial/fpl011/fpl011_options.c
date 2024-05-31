@@ -409,7 +409,7 @@ void FPl011ProgramCtlReg(FPl011 *uart_p, u32 ctrl_reg)
     u32 line_ctrl_reg;
     u32 temp_ctrl_reg;
     u32 isbusy;
-    u32 addr = uart_p->config.base_address;
+    uintptr addr = uart_p->config.base_address;
     FASSERT(uart_p);
 
     /*

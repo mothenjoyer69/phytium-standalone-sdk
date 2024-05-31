@@ -280,7 +280,7 @@ FIOCtrlDelay FIOCtrlGetDelay(FIOCtrl *instance_p, const FIOCtrlPinIndex pin, FIO
     u8 delay = 0;
     uintptr base_addr = instance_p->config.base_address;
     const u32 reg_val = FtIn32(base_addr + pin.reg_off);
-    u32 delay_beg = 0, delay_end = 0;
+    u32 delay_beg = 0;
 
     if (FIOCTRL_OUTPUT_DELAY == dir)
     {
@@ -329,7 +329,7 @@ FError FIOCtrlSetDelay(FIOCtrl *instance_p, const FIOCtrlPinIndex pin, FIOCtrlDe
     FIOCTRL_ASSERT_DELAY(delay);
     uintptr base_addr = instance_p->config.base_address;
     u32 reg_val = FtIn32(base_addr + pin.reg_off);
-    u32 delay_beg = 0, delay_end = 0;
+    u32 delay_beg = 0;
 
     if (FIOCTRL_OUTPUT_DELAY == dir)
     {
@@ -378,7 +378,7 @@ FError FIOCtrlSetDelayEn(FIOCtrl *instance_p, const FIOCtrlPinIndex pin, FIOCtrl
     FIOCTRL_ASSERT_DELAY_REG_OFF(pin);
     uintptr base_addr = instance_p->config.base_address;
     u32 reg_val = FtIn32(base_addr + pin.reg_off);
-    u32 delay_beg = 0, delay_end = 0;
+    u32 delay_beg = 0;
 
     if (FIOCTRL_OUTPUT_DELAY == dir)
     {

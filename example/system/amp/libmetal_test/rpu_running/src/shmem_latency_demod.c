@@ -166,7 +166,6 @@ int shmem_latency_demod()
 	struct metal_device *ipi_dev = NULL;
     struct metal_device *shm_dev = NULL;
     struct metal_device *ttc_dev = NULL;
-	int ipi_irq;
 	int ret = 0;
 
 	memset(&ch, 0, sizeof(ch));

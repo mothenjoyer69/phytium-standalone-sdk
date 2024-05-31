@@ -101,7 +101,6 @@ int ipi_waking_up_demod()
 {
 	struct channel_s ch;
     struct metal_device *ipi_dev = NULL;
-	int ipi_irq;
 	int ret = 0;
 
     /* Open IPI device */

@@ -182,13 +182,6 @@ int FPsciAffinityInfo(unsigned long target_affinity, u32 lowest_affinity_level) 
     struct FSmcccRes res;
     FASSERT((fpsci_support_bit_flg & (FPSCI_AFFINITY_INFO_AARCH32_BIT|FPSCI_AFFINITY_INFO_AARCH64_BIT)) != 0);
     FASSERT((*f_psci_invoke));
-    unsigned long cpu_on_id  ;
-
-    #if defined(FAARCH64_USE)
-        cpu_on_id = FPSCI_CPU_ON_AARCH64 ;
-    #else
-        cpu_on_id = FPSCI_CPU_ON_AARCH32;
-    #endif
 
     (*f_psci_invoke)(FPSCI_FAFFINITY_INFO_AARCH32, target_affinity, lowest_affinity_level, 0, 0, 0, 0, 0, &res);
     return res.a0;
@@ -213,7 +206,7 @@ void FPsciSystemReset(u32 reset_type) {
  * @msg: This function checks for the availability of various PSCI features and sets the corresponding bits in the 'fpsci_support_bit_flg' global flag accordingly. 
  * @return: This function does not return a value.
  */
-static void FPsciCheckFeatures(void)
+_UNUSED static void FPsciCheckFeatures(void)
 {
     FPSCI_INFO("Checking PSCI features...\r\n");
     fpsci_support_bit_flg = 0 ;
@@ -336,7 +329,6 @@ static void FSmccInit(int method) {
 }
 
 int FPsciInit(void) {
-    int psci_version = 0;
     FSmccInit(0);
 #if defined(FAARCH64_USE)
     fpsci_support_bit_flg |= FPSCI_AARCH64_INIT_STATE;

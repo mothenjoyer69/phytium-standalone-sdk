@@ -207,7 +207,7 @@ static void FExcPrintEcCause(u32 ec)
     f_printk("\r\n");
 }
 
-static void FExcPrintIssDfsc(u32 dfsc)
+_UNUSED static void FExcPrintIssDfsc(u32 dfsc)
 {
     switch (dfsc)
     {

@@ -242,7 +242,6 @@ void FEs8336Reset(void)
  */
 void FEs8336RegsProbe(void)
 {
-    u8 value = 0;
     FEs8336Reset();
     FEs8336InitRegs();
     FEs8336WriteByte(ES8336_GPIO_SEL_REG4D, 0x02);
@@ -272,7 +271,6 @@ void FEs8336RegsProbe(void)
 
 void FEs8336Startup(void)
 {
-    FError ret = FES8336_SUCCESS;
     FEs8336WriteByte(ES8336_RESET_REG00, 0xC0);
     FEs8336WriteByte(ES8336_SYS_PDN_REG0D, 0x00);
     FEs8336WriteByte(ES8336_CLKMGR_CLKSW_REG01, 0x7f); //set the clock 
@@ -334,7 +332,6 @@ FError FEs8336ShutDown(void)
 FError FEs8336MuteDown(u32 mute)
 {
     FError ret = FES8336_SUCCESS;
-    u8 value = 0;
     if (mute)
     {
         FEs8336WriteByte(ES8336_DAC_SET1_REG30, 0x20);

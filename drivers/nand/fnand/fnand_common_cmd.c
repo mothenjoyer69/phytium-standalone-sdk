@@ -471,7 +471,6 @@ static FError FNandPageReadHwEcc(FNand *instance_p, u32 page_addr, u8 *buf, u32 
     u32 nand_state = 0;
     u8 addr_buf[5] = {0};
     u32 memcpy_length = 0;
-    volatile u32 wait_cnt;
     /* read operation */
     addr_buf[2] = page_addr;
     addr_buf[3] = page_addr >> 8;

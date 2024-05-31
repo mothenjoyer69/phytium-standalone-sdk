@@ -113,7 +113,6 @@ int FQspiDualFlashStackExample()
     u32 ret = FQSPI_SUCCESS;
     u32 rw_start_addr;
     u8 write_buf[DAT_LENGTH] = {0};
-    size_t read_len;
 
 #if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_PD2308_DEMO_BOARD)
     /*init iomux*/

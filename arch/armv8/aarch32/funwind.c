@@ -66,9 +66,6 @@ extern u32 __undef_stack;
         (u32)(ptr) + offset;			\
     })
 
-
-static const struct FUnwindIndexEntries * __origin_unwind_idx = NULL ;
-// const struct FUnwindIndexEntries * origin  = NULL ;
 extern const struct FUnwindIndexEntries __exidx_start[] ;
 extern const struct FUnwindIndexEntries __exidx_end[] ;
 
@@ -361,7 +358,6 @@ static const struct FUnwindIndexEntries *FUnwindSearchIndex(uintptr addr,
                                                         const struct FUnwindIndexEntries ** origin,
                                                         const struct FUnwindIndexEntries * stop)
 {
-    uintptr addr_prel31 ;
     const struct FUnwindIndexEntries * idx ;
 	
     if(*origin == NULL)

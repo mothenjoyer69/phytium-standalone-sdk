@@ -260,7 +260,6 @@ static FError FNandWriteBbt(FNand *instance_p,
                             FNandBbtDesc *mirror_desc_p,
                             u32 chip_addr)
 {
-    u64 offset;
     u32 block = instance_p->nand_geometry[chip_addr].num_blocks - 1;
     u8 buf[FNAND_MAX_BLOCKS >> FNAND_BBT_BLOCK_SHIFT];
     u8 sparebuf[FNAND_MAX_SPARE_SIZE];
@@ -528,7 +527,6 @@ FError FNandSearchBbt(FNand *instance_p, FNandBbtDesc *desc, u32 chip_addr)
  */
 FError FNandReadBbt(FNand *instance_p, u32 chip_addr)
 {
-    u64 offset;
     u8 buf[FNAND_MAX_BLOCKS >> FNAND_BBT_BLOCK_SHIFT];
     FError status1;
     FError status2;

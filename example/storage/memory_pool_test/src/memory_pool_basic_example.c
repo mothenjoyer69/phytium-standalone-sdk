@@ -81,7 +81,6 @@ static boolean MemoryPoolIsAligned(void *addr, u32 alignment)
 /* function of memory pool basic test example */
 int MemoryPoolBasicExample(void)
 {
-    tlsf_t *tlsf;
     FError ret = FMEMP_SUCCESS;
     FMemp memp;
     Dummy *dummy1;

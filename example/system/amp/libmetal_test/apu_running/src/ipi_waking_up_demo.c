@@ -95,7 +95,6 @@ int ipi_waking_up_demo(u32 core_mask)
 	struct metal_device *dev;
 	struct metal_io_region *io;
 	struct channel_s ch;
-	int ipi_irq;
 	int ret = 0;
 
 	memset(&ch, 0, sizeof(ch));

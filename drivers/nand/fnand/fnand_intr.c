@@ -46,7 +46,6 @@
  */
 void FNandIsrEnable(FNand *instance_p, u32 int_mask)
 {
-    u32 reg_value;
     FASSERT(instance_p != NULL);
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     FNandConfig *config_p;
@@ -65,7 +64,6 @@ void FNandIsrEnable(FNand *instance_p, u32 int_mask)
  */
 void FNandIrqDisable(FNand *instance_p, u32 int_mask)
 {
-    u32 reg_value;
     FASSERT(instance_p != NULL);
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     FNandConfig *config_p;

@@ -135,7 +135,6 @@ const FNandManuFacturer *FNandGetManuFacturer(u8 id)
 static FError FNandIdDetect(FNand *instance_p, u32 chip_addr)
 {
     FError ret;
-    u32 i;
     FNandId nand_id;
     u8 *id_data = (u8 *)&nand_id.data;
     u8 maf_id, dev_id;

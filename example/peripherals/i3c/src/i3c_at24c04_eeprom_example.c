@@ -48,7 +48,6 @@ static FI3c master_device;
 
 static void FI3cCmddEmpCallback(void *args)
 {
-    FI3c *instance_p = (FI3c *)args;
     printf("I3C AT24C04 eeprom example.I3C cmd descriptor queun empty intr callback.\n");
 }
 

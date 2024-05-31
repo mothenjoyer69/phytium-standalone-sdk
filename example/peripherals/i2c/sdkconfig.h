@@ -64,7 +64,7 @@
 /* CONFIG_USE_CAN_IOPAD is not set */
 /* CONFIG_USE_QSPI_IOPAD is not set */
 /* CONFIG_USE_PWM_IOPAD is not set */
-#define CONFIG_USE_MIO_IOPAD
+/* CONFIG_USE_MIO_IOPAD is not set */
 /* CONFIG_USE_TACHO_IOPAD is not set */
 #define CONFIG_USE_UART_IOPAD
 /* CONFIG_USE_THIRD_PARTY_IOPAD is not set */

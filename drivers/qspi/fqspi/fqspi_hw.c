@@ -46,7 +46,6 @@ void FQspiGetPortData(uintptr base_addr, u8 *buf, size_t len)
 {
     FASSERT(buf);
     FASSERT((len <= FQSPI_CMD_PORT_CMD_RW_MAX) && (len));
-    u32 loop = 0;
     u32 bouncebuf[2] = { 0 };
 
 	/* Dummy write to LD_PORT register and issue READ ops */

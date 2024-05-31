@@ -81,7 +81,6 @@ static void FI2sIrqSet(FI2s *instance_p)
     FASSERT(instance_p != NULL);
 
     u32 cpu_id;
-    u32 index;
 
     GetCpuId(&cpu_id);
     InterruptSetTargetCpus(instance_p->config.irq_num, cpu_id);

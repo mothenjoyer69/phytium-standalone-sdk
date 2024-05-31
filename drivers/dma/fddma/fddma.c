@@ -155,7 +155,6 @@ FError FDdmaChanConfigure(FDdma *const instance_p, FDdmaChanIndex channel_id , c
 
     FError ret = FDDMA_SUCCESS;
     uintptr base_addr = instance_p->config.base_addr;
-    u32 reg_val;
 
     if (FDdmaIsChanRunning(base_addr, channel_id))
 	{
@@ -325,7 +324,6 @@ void FDdmaStart(FDdma *const instance_p)
 void FDdmaStop(FDdma *const instance_p)
 {
     FASSERT(instance_p);
-    FError ret = FDDMA_SUCCESS;
     uintptr base_addr = instance_p->config.base_addr;
 
     FDdmaDisable(base_addr);

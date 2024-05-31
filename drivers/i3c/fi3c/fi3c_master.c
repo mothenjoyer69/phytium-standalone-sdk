@@ -643,7 +643,7 @@ FError FI3cMasterDisableIBI(FI3c *instance_p, u32 dev_id)
     FASSERT(instance_p);
     FError ret = FI3C_SUCCESS;
     uintptr base_addr = instance_p->config.base_addr;
-    u32 sir_map_reg = 0, sir_config = 0;
+    u32 sir_map_reg = 0;
 
     FI3cMasterSendCCC(instance_p, FI3C_DISEC_DC_CCC_CMD, instance_p->dev[dev_id].dev_cfg.slave_addr, 0, 0, NULL, 0);
     if (ret != FI3C_SUCCESS)

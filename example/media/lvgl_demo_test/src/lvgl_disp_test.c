@@ -62,7 +62,6 @@ void lv_hpd_detect(void)
     FDcDp *instance_p = &dcdp_config;
     u32 ret;
     u32 index;
-    u32 mode_id;
 
     for (index = 0; index < FDCDP_INSTANCE_NUM; index++)
     {
@@ -147,7 +146,7 @@ static void FMediaAuxErrorCallback(void *args, u32 index)
  * @param  {u32} index is the channel
  * @return Null
  */
-static void FMediaAuxRecievedCallback(void *args, u32 index)
+_UNUSED static void FMediaAuxRecievedCallback(void *args, u32 index)
 {
     FASSERT(args != NULL);
     FDcDp *instance_p = (FDcDp *)args;
@@ -162,7 +161,7 @@ static void FMediaAuxRecievedCallback(void *args, u32 index)
  */
 FError FMediaCtrlProbe(void)
 {
-    FError ret;
+    FError ret = FT_SUCCESS;
     u32 index;
     FDcDpCfgInitialize(&dcdp_config);
     for (index = 0; index < FDCDP_INSTANCE_NUM; index ++)
@@ -184,7 +183,6 @@ static void FMediaIrqSet(FDcDp *instance_p)
     FASSERT(instance_p != NULL);
 
     u32 cpu_id;
-    u32 index;
     FMediaIntrConfig intr_config;
     memset(&intr_config, 0, sizeof(intr_config));
     GetCpuId(&cpu_id);
@@ -212,7 +210,7 @@ static void FDcDpIrqAllEnable(FDcDp *instance_p)
     FDcDpIntrEventType event_type = FDCDP_HPD_IRQ_CONNECTED;
     for (index = 0; index < FDCDP_INSTANCE_NUM; index++)
     {
-        for (event_type = 0; event_type < FDCDP_INSTANCE_NUM; event_type++)
+        for (event_type = 0; event_type < FDCDP_INTR_MAX_NUM; event_type++)
         {
             FDcDpIrqEnable(instance_p, index, event_type);
         }

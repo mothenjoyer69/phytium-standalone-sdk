@@ -47,7 +47,6 @@ static FI3c master_device;
 
 static void FI3cCmddEmpCallback(void *args)
 {
-    FI3c *instance_p = (FI3c *)args;
     printf("I3C DS1339 rtc example.I3C cmd descriptor queun empty intr callback.\n");
 }
 
@@ -201,7 +200,6 @@ FError FDs1339RtcGet(FRtcDateTimer *rtc_time)
     data_buf[5] u8 monCent;
     data_buf[6] u8 year;
     */
-    u8 century;
     u8 data_buf[7] = {0};
 
     /*FI2cMasterWriteIntr*/

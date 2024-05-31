@@ -55,7 +55,7 @@
  * @param {u8} mem_byte_len, Size of internal memory address 1->8bit ~ 4->32bit
  * @param {u8} flag ,for cmd reg STOP,RESTART.
  */
-static FError FI2cMasterStartTrans(FI2c *instance_p, u32 mem_addr, u8 mem_byte_len, u16 flag)
+FError FI2cMasterStartTrans(FI2c *instance_p, u32 mem_addr, u8 mem_byte_len, u16 flag)
 {
     FASSERT(instance_p);
     uintptr base_addr = instance_p->config.base_addr;
@@ -77,6 +77,12 @@ static FError FI2cMasterStartTrans(FI2c *instance_p, u32 mem_addr, u8 mem_byte_l
         ret = FI2cWaitStatus(base_addr, FI2C_STATUS_TFNF);
         if (FI2C_SUCCESS != ret)
         {
+            break;
+        }
+        if (FI2C_READ_REG32(base_addr, FI2C_TX_ABRT_SOURCE_OFFSET) != 0)
+        {
+            ret = FI2C_ERR_TRANS_STATE;
+            FI2C_ERROR("abort source: 0x%x,please see the FI2C_TX_ABRT_SOURCE_OFFSET register", FI2C_READ_REG32(base_addr, FI2C_TX_ABRT_SOURCE_OFFSET));
             break;
         }
         if (FI2C_GET_STATUS(base_addr) & FI2C_STATUS_TFNF)
@@ -108,7 +114,7 @@ static FError FI2cMasterStopTrans(FI2c *instance_p)
     FASSERT(instance_p);
     FError ret = FI2C_SUCCESS;
     uintptr base_addr = instance_p->config.base_addr;
-    u32 reg_val;
+    u32 reg_val = 0;
     u32 timeout = 0;
 
     FI2C_INFO("GET MASTER STOP, stat: 0x%x, 0x%x", FI2C_READ_INTR_STAT(base_addr),
@@ -150,7 +156,6 @@ FError FI2cMasterReadPoll(FI2c *instance_p, u32 mem_addr, u8 mem_byte_len, u8 *b
 {
     FError ret = FI2C_SUCCESS;
     FASSERT(instance_p);
-    u32 mask;
     u32 reg_val;
     u32 tx_len = buf_len;
     u32 rx_len = buf_len;
@@ -178,11 +183,17 @@ FError FI2cMasterReadPoll(FI2c *instance_p, u32 mem_addr, u8 mem_byte_len, u8 *b
     /*for trigger rx intr*/
     while (tx_len > 0 || rx_len > 0)
     {
+        if (FI2C_READ_REG32(base_addr, FI2C_TX_ABRT_SOURCE_OFFSET) != 0)
+        {
+            ret = FI2C_ERR_TRANS_STATE;
+            FI2C_ERROR("abort source: 0x%x,please see the FI2C_TX_ABRT_SOURCE_OFFSET register", FI2C_READ_REG32(base_addr, FI2C_TX_ABRT_SOURCE_OFFSET));
+            break;
+        }
         /* code */
         rx_limit = FI2C_IIC_FIFO_MAX_LV - FI2C_READ_REG32(base_addr, FI2C_RXFLR_OFFSET);
         tx_limit = FI2C_IIC_FIFO_MAX_LV - FI2C_READ_REG32(base_addr, FI2C_TXFLR_OFFSET);
 
-        while (tx_len > 0 & rx_limit > 0 & tx_limit > 0)
+        while ((tx_len > 0) && (rx_limit > 0) && (tx_limit > 0))
         {
             /* code */
             if (tx_len == 1)
@@ -202,7 +213,7 @@ FError FI2cMasterReadPoll(FI2c *instance_p, u32 mem_addr, u8 mem_byte_len, u8 *b
         }
 
         u8 rx_tem = FI2C_READ_REG32(base_addr, FI2C_RXFLR_OFFSET);
-        while (rx_tem > 0 & rx_len > 0)
+        while ((rx_tem > 0) && (rx_len > 0))
         {
             /* code */
             if (FI2C_GET_STATUS(base_addr) & FI2C_STATUS_RFNE)
@@ -266,8 +277,14 @@ FError FI2cMasterWritePoll(FI2c *instance_p, u32 mem_addr, u8 mem_byte_len, cons
     }
     while (buf_idx)
     {
+        if (FI2C_READ_REG32(base_addr, FI2C_TX_ABRT_SOURCE_OFFSET) != 0)
+        {
+            ret = FI2C_ERR_TRANS_STATE;
+            FI2C_ERROR("abort source: 0x%x,please see the FI2C_TX_ABRT_SOURCE_OFFSET register", FI2C_READ_REG32(base_addr, FI2C_TX_ABRT_SOURCE_OFFSET));
+            break;
+        }
         tx_limit = FI2C_IIC_FIFO_MAX_LV - FI2C_READ_REG32(base_addr, FI2C_TXFLR_OFFSET);
-        while (tx_limit > 0 & buf_idx > 0)
+        while ((tx_limit > 0) && (buf_idx > 0))
         {
             if (FI2C_GET_STATUS(base_addr) & FI2C_STATUS_TFNF)
             {
@@ -295,6 +312,7 @@ FError FI2cMasterWritePoll(FI2c *instance_p, u32 mem_addr, u8 mem_byte_len, cons
                 FI2C_ERROR("Timeout in i2c master write.");
                 break;
             }
+
         }
     }
     if (FI2C_SUCCESS == ret)
@@ -319,7 +337,6 @@ FError FI2cMasterReadIntr(FI2c *instance_p, u32 mem_addr, u8 mem_byte_len, u8 *b
     FError ret = FI2C_SUCCESS;
     FASSERT(instance_p);
     u32 mask;
-    u32 reg_val;
     u32 trans_timeout = 0;
 
     if (FT_COMPONENT_IS_READY != instance_p->is_ready)
@@ -332,7 +349,11 @@ FError FI2cMasterReadIntr(FI2c *instance_p, u32 mem_addr, u8 mem_byte_len, u8 *b
         FI2C_ERROR("i2c work mode shall be master.");
         return FI2C_ERR_INVAL_STATE;
     }
-
+    if (instance_p->status == STATUS_ERROR)
+    {
+        FI2C_ERROR("abort source: 0x%x,please see the FI2C_TX_ABRT_SOURCE_OFFSET register", FI2C_READ_REG32(instance_p->config.base_addr, FI2C_TX_ABRT_SOURCE_OFFSET));
+        return FI2C_ERR_TRANS_STATE;
+    }
     while (instance_p->status != STATUS_IDLE)
     {
         /* code */
@@ -344,6 +365,7 @@ FError FI2cMasterReadIntr(FI2c *instance_p, u32 mem_addr, u8 mem_byte_len, u8 *b
             break;
         }
     }
+
     instance_p->rxframe.data_buff = buf_p;
     instance_p->rxframe.rx_total_num = buf_len;
     instance_p->txframe.tx_total_num = buf_len;
@@ -391,6 +413,11 @@ FError FI2cMasterWriteIntr(FI2c *instance_p, u32 mem_addr, u8 mem_byte_len, cons
     {
         FI2C_ERROR("i2c work mode shall be master.");
         return FI2C_ERR_INVAL_STATE;
+    }
+    if (instance_p->status == STATUS_ERROR)
+    {
+        FI2C_ERROR("abort source: 0x%x,please see the FI2C_TX_ABRT_SOURCE_OFFSET register", FI2C_READ_REG32(instance_p->config.base_addr, FI2C_TX_ABRT_SOURCE_OFFSET));
+        return FI2C_ERR_TRANS_STATE;
     }
     while (instance_p->status != STATUS_IDLE)
     {

@@ -375,7 +375,6 @@ FError FMempInit(FMemp *memp, void *begin_addr, void *end_addr)
     memp->tags_list = NULL;
 #endif
 
-err_ret:
     if (FMEMP_SUCCESS != ret)
     {
         if (memp->tlsf_ptr)

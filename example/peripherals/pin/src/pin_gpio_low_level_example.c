@@ -91,10 +91,8 @@ static u32 output_pin = (u32)FGPIO_PIN_7;
 /* function of gpio low level example */
 int FPinGpioLowLevelExample(void)
 {
-    int ret = 0;
     int flag = 1;
     u32 reg_val;
-    u32 set_level = FGPIO_PIN_HIGH;
 
     /* init pin */
     FIOMuxInit();

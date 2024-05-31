@@ -51,7 +51,6 @@ static void FGenericCmdUsage(void)
 static int FGenericCmdEntry(int argc, char *argv[])
 {
 
-    u32 times = 0;
     if (argc < 3)
     {
         FGenericCmdUsage();

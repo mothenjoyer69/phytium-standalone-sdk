@@ -36,8 +36,13 @@
 #include "i2c_ds1339_rtc_example.h"
 #endif
 
-#if defined(CONFIG_FIREFLY_DEMO_BOARD) || defined(CONFIG_PD2308_DEMO_BOARD)
+#if defined(CONFIG_PD2308_DEMO_BOARD)
 #include "i2c_master_slave_example.h"
+#endif
+
+#if defined(CONFIG_FIREFLY_DEMO_BOARD) 
+#include "i2c_master_slave_example.h"
+
 #endif
 
 /* usage info function for i2c example */
@@ -48,7 +53,11 @@ static void FI2cExampleUsage(void)
     printf("i2c rtc_example\r\n");
     printf("-- use rtc example.\r\n");
 #endif
-#if defined(CONFIG_FIREFLY_DEMO_BOARD) || defined(CONFIG_PD2308_DEMO_BOARD)
+#if defined(CONFIG_PD2308_DEMO_BOARD)
+    printf("i2c ms_example\r\n");
+    printf("-- use master and slave communicate example.\r\n");
+#endif
+#if defined(CONFIG_FIREFLY_DEMO_BOARD)
     printf("i2c ms_example\r\n");
     printf("-- use master and slave communicate example.\r\n");
 #endif
@@ -78,7 +87,7 @@ static int FI2cCmdEntry(int argc, char *argv[])
     }
 #endif
 
-#if defined(CONFIG_FIREFLY_DEMO_BOARD) || defined(CONFIG_PD2308_DEMO_BOARD)
+#if defined(CONFIG_PD2308_DEMO_BOARD)
     else if (!strcmp(argv[1], "ms_example"))
     {
         ret = FI2cMasterSlaveExample();
@@ -88,6 +97,19 @@ static int FI2cCmdEntry(int argc, char *argv[])
             return ret;
         }
     }
+
+#endif
+#if defined(CONFIG_FIREFLY_DEMO_BOARD)
+    else if (!strcmp(argv[1], "ms_example"))
+    {
+        ret = FI2cMasterSlaveExample();
+        if (ret != FT_SUCCESS)
+        {
+            printf("FI2cMasterSlaveExample error :0x%x!\n",ret);
+            return ret;
+        }
+    }
+
 #endif
     return ret;
 }

@@ -260,7 +260,6 @@ FError FQspiFlashReadReg(FQspiCtrl *pctrl, u32 offset, u8 *buf, size_t len)
 {
     FASSERT(pctrl && buf);
     FError ret = FQSPI_SUCCESS;
-    u32 cmd_reg = 0;
     uintptr base_addr = pctrl->config.base_addr;
 
     if (FT_COMPONENT_IS_READY != pctrl->is_ready)
@@ -327,7 +326,7 @@ size_t FQspiFlashReadData(FQspiCtrl *pctrl, u32 chip_addr, u8 *buf, size_t len)
     const size_t remain = len % FQSPI_ALIGNED_BYTE; /* remain number of 1-byte not aligned */
     u8 align_buf[FQSPI_ALIGNED_BYTE];
     size_t copy_len = 0;
-    u32 addr = pctrl->config.mem_start + pctrl->config.channel * pctrl->flash_size + chip_addr;
+    uintptr addr = pctrl->config.mem_start + pctrl->config.channel * pctrl->flash_size + chip_addr;
     intptr src_addr = (intptr)addr; /* conver to 32/64 bit addr */
     intptr dst_addr = (intptr)buf;
 
@@ -592,7 +591,7 @@ FError FQspiFlashWriteData(FQspiCtrl *pctrl, u8 command, u32 chip_addr, const u8
     u32 aligned_bit = 0;
 
     u8 tmp[FQSPI_ALIGNED_BYTE] = {0xff, 0xff, 0xff, 0xff};
-    u32 addr = pctrl->config.mem_start + pctrl->config.channel * pctrl->flash_size + chip_addr;
+    uintptr addr = pctrl->config.mem_start + pctrl->config.channel * pctrl->flash_size + chip_addr;
     uintptr base_addr = pctrl->config.base_addr;
 
     if (FT_COMPONENT_IS_READY != pctrl->is_ready)
@@ -723,7 +722,7 @@ FError FQspiFlashPortReadData(FQspiCtrl *pctrl, u8 cmd, u32 chip_addr, u8 *buf, 
     }
 
     FError ret = FQSPI_SUCCESS;
-    u32 addr = chip_addr + pctrl->config.channel * pctrl->flash_size;
+    uintptr addr = chip_addr + pctrl->config.channel * pctrl->flash_size;
     uintptr base_addr = pctrl->config.base_addr;
 
     FQspiXIPModeSet(base_addr, FQSPI_XIP_EXIT);
@@ -786,7 +785,7 @@ FError FQspiFlashPortWriteData(FQspiCtrl *pctrl, u8 cmd, u32 chip_addr, u8 *buf,
     }
 
     FError ret = FQSPI_SUCCESS;
-    u32 addr = chip_addr + pctrl->config.channel * pctrl->flash_size;
+    uintptr addr = chip_addr + pctrl->config.channel * pctrl->flash_size;
     uintptr base_addr = pctrl->config.base_addr;
 
     /* Flash write enable */
@@ -936,7 +935,6 @@ FError FQspiFlashEnableWrite(FQspiCtrl *pctrl)
 {
     FASSERT(pctrl);
     FError ret = FQSPI_SUCCESS;
-    u32 timeout = FQSPI_BUSY_TIMEOUT_US;
 
     if (FT_COMPONENT_IS_READY != pctrl->is_ready)
     {
@@ -1016,7 +1014,6 @@ FError FQspiFlashWriteReg(FQspiCtrl *pctrl, u8 command, const u8 *buf, size_t le
 {
     FASSERT(pctrl);
     FError ret = FQSPI_SUCCESS;
-    u8 sr1_v = 0;
 
     if (FT_COMPONENT_IS_READY != pctrl->is_ready)
     {

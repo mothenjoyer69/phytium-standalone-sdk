@@ -142,7 +142,6 @@ static FError FSataAhciInquiry(FSataCtrl *instance_p, u8 port)
     FASSERT(instance_p != NULL);
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     FError ret = FSATA_SUCCESS;
-    u16 *idbuf;
 
     /* 64位需要预留给内存池更大的空间 */
     static u16 tmpid[FSATA_ID_WORDS] __attribute__((aligned(128))) = {0};
@@ -346,9 +345,6 @@ static FError FSataAhciReadCapacity(FSataCtrl *instance_p, u8 port,
 {
     FASSERT(instance_p != NULL);
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
-    FError ret = FSATA_SUCCESS;
-
-    u32 transfer_size; /* number of bytes per iteration */
 
     if (!instance_p->ataid[port])
     {
@@ -390,7 +386,6 @@ FError FSataAhciReadInfo(FSataCtrl *instance_p, u8 port)
 {
     FASSERT(instance_p != NULL);
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
-    uintptr base_addr = instance_p->config.base_addr;
     FError ret = FSATA_SUCCESS;
 
     u16 *idbuf;
@@ -629,7 +624,6 @@ FError FSataAhciPortStart(FSataCtrl *instance_p, u8 port, uintptr mem)
     FASSERT(instance_p != NULL);
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     FASSERT(mem);
-    uintptr base_addr = instance_p->config.base_addr;
 
     FError ret = FSATA_SUCCESS;
     FSataAhciPorts *port_info = &(instance_p->port[port]);
@@ -774,7 +768,6 @@ static FError FSataAhciDataIO(FSataCtrl *instance_p, u8 port, u8 *fis,
 
     FSataAhciPorts *port_info = &(instance_p->port[port]);
 
-    uintptr base_addr = instance_p->config.base_addr;
     uintptr port_base_addr = instance_p->port[port].port_base_addr;
 
     if (port >= instance_p->n_ports)
@@ -846,7 +839,6 @@ FError FSataReadWrite(FSataCtrl *instance_p, u8 port, u32 start,
     FASSERT(instance_p != NULL);
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     FASSERT(blk_cnt);
-    uintptr base_addr = instance_p->config.base_addr;
     FError ret = FSATA_SUCCESS;
 
     u16 now_blocks; /* number of blocks per iteration */

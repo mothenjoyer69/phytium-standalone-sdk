@@ -154,9 +154,7 @@ FError FSataPcieInit(u32 ahci_host)
     FError ret = FSATA_SUCCESS;
     u32 instance_id = ahci_host;
     s32 host;
-    u32 bdf;
     u32 class;
-    u16 pci_command;
     const u32 class_code = PCI_CLASS_STORAGE_SATA_AHCI;
     uintptr bar_addr = 0;
     u16 vid, did;

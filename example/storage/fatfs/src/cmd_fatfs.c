@@ -64,7 +64,6 @@ static void FFatfsExampleUsage(void)
 static int FFatfsExampleEntry(int argc, char *argv[])
 {
     int ret = 0;
-    u32 id = 0U;
     
     /* check input args of example, exit if invaild */
     if (argc < 2)

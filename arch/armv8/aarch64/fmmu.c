@@ -224,7 +224,7 @@ static inline unsigned int TableIndex(u64 *pte)
 {
     unsigned int i = (pte - xlat_tables) / LN_XLAT_NUM_ENTRIES;
 
-    FASSERT_MSG(i < CONFIG_MAX_XLAT_TABLES, "table %x out of range", pte);
+    FASSERT_MSG(i < CONFIG_MAX_XLAT_TABLES, "table %p out of range", pte);
     return i;
 }
 
@@ -368,7 +368,7 @@ static u64 *ExpandToTable(u64 *pte, unsigned int level)
 
         MMU_DEBUG("expanding PTE 0x%016llx into table [%d]%x\r\n",
                   desc, TableIndex(table), table);
-        FASSERT_MSG(IsBlockDesc(desc), "");
+        FASSERT_MSG(IsBlockDesc(desc), " ");
 
         if (level + 1 == XLAT_LAST_LEVEL)
         {
@@ -683,8 +683,6 @@ static u64 GetTcr(int el)
 
 static void EnableMmuEl1(struct ArmMmuPtables *ptables, unsigned int flags)
 {
-    u64 val;
-
     /* Set MAIR, TCR and TBBR registers */
     __asm__ volatile("msr mair_el1, %0"
                      :
@@ -777,7 +775,7 @@ static fsize_t MemRegionAlign(uintptr *aligned_addr, fsize_t *aligned_size,
 
     *aligned_addr = rounddown(addr, align) ;
     addr_offset   = addr - *aligned_addr  ;
-    *aligned_size = roundup(size +, align);
+    *aligned_size = roundup(size, align);
 
     return addr_offset;
 }
@@ -793,7 +791,7 @@ static fsize_t MemRegionAlign(uintptr *aligned_addr, fsize_t *aligned_size,
  */
 void FSetTlbAttributes(uintptr addr, fsize_t size, u32 attrib)
 {
-    uintptr_t aligned_phys, addr_offset;
+    uintptr_t aligned_phys;
     size_t aligned_size;
     MemRegionAlign(&aligned_phys, &aligned_size,
                    addr, size, CONFIG_MMU_PAGE_SIZE);
@@ -825,7 +823,6 @@ void ArchMemUnmap(uintptr addr, fsize_t size)
 int ArchPagePhysGet(uintptr virt, uintptr *phys)
 {
     u64 par;
-    int key;
 
     __asm__ volatile("at S1E1R, %0"
                      :

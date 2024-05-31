@@ -301,8 +301,6 @@ FError FScmiSensorGetTemp(FScmi *instance_p, u32 sensor_id,s64 *temp)
     FASSERT(temp != NULL);
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
 
-    FError ret;
-
     if(instance_p->sensors.num_sensors > 0 && instance_p->sensors.num_sensors > sensor_id)
     {
         if (instance_p->sensors.sensor_info[sensor_id].type == DEGRESS_C)
@@ -327,9 +325,10 @@ FError FScmiSensorGetTemp(FScmi *instance_p, u32 sensor_id,s64 *temp)
 FError FScmiSensorInit(FScmi *instance_p)
 {
 	u32 version;
-    FError ret;
     struct FScmiSensorsInfo *sinfo;
     sinfo = &instance_p->sensors;
+    
+    FError ret;
 
     ret = FScmiSensorGetVersion(instance_p,&instance_p->sensors.version);
     if(ret != FT_SUCCESS)

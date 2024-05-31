@@ -160,7 +160,6 @@ static FError FScmiBaseGetImplementVersion(FScmi *instance_p, u32 *impl_ver)
 {
     FError ret;
     struct FScmiTransferInfo *info;
-    struct FScmiBaseAttributes *attr_info;
 
     info = FScmiGetInfo(instance_p, SCMI_PROTOCOL_BASE);
     if (info == NULL)
@@ -195,7 +194,6 @@ static FError FScmiBaseGetImplementList(FScmi *instance_p , u8 *protocols_imp)
 {
     FError ret;
     struct FScmiTransferInfo *info;
-    struct FScmiBaseAttributes *attr_info;
 
     u32 *num_skip, *num_ret;
     u8 *list;
@@ -255,7 +253,6 @@ static FError FScmiBaseGetAgent(FScmi *instance_p,int id,char *name)
 {
     FError ret;
     struct FScmiTransferInfo *info;
-    struct FScmiBaseAttributes *attr_info;
 
     info = FScmiGetInfo(instance_p, SCMI_PROTOCOL_BASE);
     if (info == NULL)

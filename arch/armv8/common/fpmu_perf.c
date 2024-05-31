@@ -154,7 +154,6 @@ void FPmuFeatureProbeDebugPrint(const FPmu *instance_p)
  */
 static FError FPmuFeatureProbe(FPmu *instance_p)
 {
-    int pmuver ;
     u32 pmceid[2] ;
     
 
@@ -451,7 +450,6 @@ void FPmuIrqHandler(s32 vector, void *args)
     FASSERT(instance_p != NULL); 
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     u32 overflowed_flg ;
-    u32 i ;
     /*
 	* Get and reset the IRQ flags
 	*/

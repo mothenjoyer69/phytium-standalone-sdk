@@ -46,9 +46,10 @@ extern "C"
 #define FI2C_ERR_TIMEOUT      FT_MAKE_ERRCODE(ErrModBsp, ErrBspI2c, 3)
 #define FI2C_ERR_NOT_SUPPORT  FT_MAKE_ERRCODE(ErrModBsp, ErrBspI2c, 4)
 #define FI2C_ERR_INVAL_STATE  FT_MAKE_ERRCODE(ErrModBsp, ErrBspI2c, 5)
+#define FI2C_ERR_TRANS_STATE  FT_MAKE_ERRCODE(ErrModBsp, ErrBspI2c, 6)
 
 /* add up new error code above and plust FI2C_ERR_CODE_MAX by ONE*/
-#define FI2C_ERR_CODE_MAX     FT_MAKE_ERRCODE(ErrModBsp, ErrBspI2c, 6)
+#define FI2C_ERR_CODE_MAX     FT_MAKE_ERRCODE(ErrModBsp, ErrBspI2c, 7)
 #define FI2C_ERR_CODE_PREFIX  FI2C_ERR_CODE_MAX & (FT_ERRCODE_SYS_MODULE_MASK | FT_ERRCODE_SUB_MODULE_MASK)
 #define FI2C_NUM_OF_ERR_CODE  FI2C_ERR_CODE_MAX & FT_ERRCODE_TAIL_VALUE_MASK
 
@@ -58,7 +59,7 @@ extern "C"
 #define STATUS_IDLE                 0x0
 #define STATUS_WRITE_IN_PROGRESS    0x1
 #define STATUS_READ_IN_PROGRESS     0x2
-
+#define STATUS_ERROR                0x3
 enum
 {
     FI2C_MASTER = 0, /* i2c主设备 */
@@ -88,6 +89,7 @@ enum/*slave模式回调函数事件值*/
     FI2C_EVT_SLAVE_READ_PROCESSED,      /*在Slave发送模式下，发送完数据的最后一个字节后，在规定时间内没有收到 Master 端的回应*/
     FI2C_EVT_SLAVE_WRITE_RECEIVED,      /*Slave收到主机发送的数据，需要存下*/
     FI2C_EVT_SLAVE_STOP,                /*I2C总线接口上是否产生了STOP。与控制器工作在Master模式还是 Slave 模式无关。*/
+    FI2C_EVT_SLAVE_ABORT,                /*I2C总线接口上是否产生了ABORT*/
 
     FI2C_SLAVE_INTR_EVT_NUM
 }; /* slave mode evt */
@@ -196,6 +198,9 @@ void FI2cSlaveIntrHandler(s32 vector, void *param);
 
 /* 注册I2C从机中断事件函数 */
 void FI2cSlaveRegisterIntrHandler(FI2c *instance_p, u32 evt, FI2cEvtHandler handler);
+
+/* 主机模式发送数据 */
+FError FI2cMasterStartTrans(FI2c *instance_p, u32 mem_addr, u8 mem_byte_len, u16 flag);
 
 #ifdef __cplusplus
 }

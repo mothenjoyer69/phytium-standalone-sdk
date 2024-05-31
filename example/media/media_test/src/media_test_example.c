@@ -60,8 +60,8 @@ void FMediaHpdDetect(void)
 {
     FDcDp *instance_p = &dcdp_config;
     u32 ret;
-    u32 index;
     u32 mode_id;
+    u32 index;
 
     for (index = 0; index < FDCDP_INSTANCE_NUM; index++)
     {
@@ -79,7 +79,7 @@ void FMediaHpdDetect(void)
 }
 
 /**
- * @name: BltVideoToFill
+ * @name: PhyFramebufferWrite
  * @msg:  write the rgb to the dc
  * @param {FDcCtrl} *instance_p is the struct of dc
  * @param {uintptr} offset is the addr
@@ -115,8 +115,6 @@ static void BltVideoToFill(FDcCtrl *instance_p, GraphicsTest *config, u32 width,
     FASSERT(instance_p  != NULL);
     FASSERT(config  != NULL);
 
-    u32  ResWidth;
-    u32  ResHeight;
     u32  Stride;
     u32  I;
     u32  J;
@@ -218,7 +216,6 @@ static void FMediaIrqSet(FDcDp *instance_p)
     FASSERT(instance_p != NULL);
 
     u32 cpu_id;
-    u32 index;
     FMediaIntrConfig intr_config;
     memset(&intr_config, 0, sizeof(intr_config));
 
@@ -247,7 +244,7 @@ static void FDcDpIrqAllEnable(FDcDp *instance_p)
     FDcDpIntrEventType event_type = FDCDP_HPD_IRQ_CONNECTED;
     for (index = 0; index < FDCDP_INSTANCE_NUM; index++)
     {
-        for (event_type = 0; event_type < FDCDP_INSTANCE_NUM; event_type++)
+        for (event_type = 0; event_type < FDCDP_INTR_MAX_NUM; event_type++)
         {
             FDcDpIrqEnable(instance_p, index, event_type);
         }

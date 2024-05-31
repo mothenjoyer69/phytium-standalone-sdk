@@ -40,8 +40,6 @@ static void LoadElfCmdUsage()
 static int LoadElfCmdEntry(int argc, char *argv[])
 {
 	unsigned long addr; /* Address of the ELF image */
-	unsigned long rc;	/* Return value from user code */
-	unsigned long load_flg = 0;
 	char *sload = NULL;
 
 	if (argc < 2)

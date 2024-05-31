@@ -117,7 +117,6 @@ u32 FCanBoxTestExample(u32 can_id, u32 arb_baud, u32 data_baud, boolean ide, u32
 	FASSERT(data_baud >= FCAN_BAUDRATE_50K);
 	FASSERT(data_baud <= FCAN_BAUDRATE_5000K);
     FError ret = FCAN_SUCCESS;
-    FCanCtrl *instance_p;
     int i = 0;
 
     printf("Use can2.0 protocol!\n");

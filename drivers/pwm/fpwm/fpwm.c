@@ -223,7 +223,6 @@ static void FPwmPeriodSet(FPwmCtrl *pctrl, u32 channel, u16 pwm_period)
 {
     FASSERT(pctrl != NULL);
     u32 reg_val = 0;
-    u64 cycles = 0;
     uintptr base_addr = pctrl->config.pwm_base_addr + FPWM_N(channel);
 
     reg_val = FPWM_READ_REG32(base_addr, FPWM_PERIOD_OFFSET);
@@ -280,7 +279,6 @@ FError FPwmPulseSet(FPwmCtrl *pctrl, u32 channel, u16 pwm_ccr)
     FASSERT(pctrl != NULL);
     FASSERT(channel < FPWM_CHANNEL_NUM);
     u32 reg_val = 0;
-    u64 cycles = 0;
     u32 state = 0;
     u16 pwm_period_ccr = 0;
 

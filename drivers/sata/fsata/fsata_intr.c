@@ -53,7 +53,6 @@
  */
 void FSataIrqEnable(FSataCtrl *instance_p, u32 int_mask)
 {
-    u32 reg_value;
     FASSERT(instance_p != NULL);
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     u32 port = instance_p->private_data;
@@ -79,7 +78,6 @@ void FSataIrqEnable(FSataCtrl *instance_p, u32 int_mask)
  */
 void FSataIrqDisable(FSataCtrl *instance_p, u32 int_mask)
 {
-    u32 reg_value;
     FASSERT(instance_p != NULL);
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     u32 port = instance_p->private_data;
@@ -151,7 +149,6 @@ FError FSataSetHandler(FSataCtrl *instance_p, u32 irq_type, void *func_pointer, 
 void FSataIrqHandler(s32 vector, void *param)
 {
     FSataCtrl *instance_p = (FSataCtrl *)param;
-    FSataConfig *config_p;
 
     FASSERT(instance_p != NULL);
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);

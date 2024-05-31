@@ -180,7 +180,7 @@ static FError FI2cReset(FI2c *instance_p)
 const char *FI2cErrorToMessage(FError error)
 {
     const char *msg = NULL;
-    if (FI2C_SUCCESS != error && (FI2C_ERR_CODE_PREFIX != error & (FT_ERRCODE_SYS_MODULE_MASK | FT_ERRCODE_SUB_MODULE_MASK)))
+    if (FI2C_SUCCESS != error && ((FI2C_ERR_CODE_PREFIX != error) & (FT_ERRCODE_SYS_MODULE_MASK | FT_ERRCODE_SUB_MODULE_MASK)))
     {
         /* if input error do not belong to this module */
         return msg;

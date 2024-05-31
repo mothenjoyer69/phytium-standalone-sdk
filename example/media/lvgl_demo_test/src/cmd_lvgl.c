@@ -48,7 +48,7 @@ static void FMediaCmdUsage(void)
 
 static FError FMediaCmdEntry(int argc, char *argv[])
 {
-    FError ret ;
+    FError ret = FT_SUCCESS ;
     if (argc < 2)
     {
         FMediaCmdUsage();

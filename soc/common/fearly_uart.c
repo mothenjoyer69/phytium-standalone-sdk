@@ -35,7 +35,7 @@ FPrintfCall printf_call = NULL;
 
 static void OutByte(s8 byte)
 {
-    FPl011BlockSend(&early_uart, &byte, 1);
+    FPl011BlockSend(&early_uart, (u8 *)&byte, 1);
 }
 
 char GetByte(void)

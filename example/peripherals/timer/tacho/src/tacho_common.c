@@ -124,11 +124,6 @@ FError FTachoFunctionInit(u8 id, u32 tacho_mode)
     FIOMuxInit();
     FIOPadSetTachoMux(TIMER_TACHO_ID);
 
-    if (ret != FT_SUCCESS)
-    {
-        return ret;
-    }
-
     if (tacho_mode == FTIMER_WORK_MODE_TACHO)
     {
         FTachoSetMaxMin(TACHO_MAX, TACHO_MIN); /* Not open operation interface for cmd */

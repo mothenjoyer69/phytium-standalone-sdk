@@ -53,7 +53,6 @@ static void FCryptoExampleUsage(void)
 static int FCryptoExampleEntry(int argc, char *argv[])
 {
     int ret = 0;
-    u32 id; 
     /* check input args of example, exit if invaild */
     if (argc < 2)
     {

@@ -129,7 +129,7 @@ static FError FI2cCalcTiming(u32 bus_clk_hz, u32 spk_cnt, FI2cSpeedCfg *speed_cf
     const FI2cSpeedModeInfo *info_p = &I2C_SPEED_CFG[speed_mode];
     int fall_cnt, rise_cnt, min_t_low_cnt, min_t_high_cnt;
     int hcnt, lcnt, period_cnt, diff, tot;
-    int sda_hold_time_ns, scl_rise_time_ns, scl_fall_time_ns;
+    int scl_rise_time_ns, scl_fall_time_ns;
 
     period_cnt = bus_clk_hz / info_p->speed;
     scl_rise_time_ns = info_p->def_risetime_ns;
@@ -320,7 +320,6 @@ FError FI2cWaitStatus(uintptr addr, u32 stat_bit)
  */
 FError FI2cWaitBusBusy(uintptr addr)
 {
-    u32 timeout = FI2C_TIMEOUT;
     u32 ret = FI2C_SUCCESS;
 
     if (((FI2C_READ_REG32(addr, FI2C_STATUS_OFFSET)) & FI2C_STATUS_MST_ACTIVITY) &&
@@ -344,7 +343,6 @@ FError FI2cSetTar(uintptr addr, u32 tar_addr)
 {
     u32 enable_status = FI2cGetEnable(addr);
     u32 ret = FI2C_SUCCESS;
-    u32 reg_val = 0;
 
     if (FI2C_IC_ENABLE == enable_status)
     {
@@ -375,7 +373,6 @@ FError FI2cSetSar(uintptr addr, u32 sar_addr)
 {
     u32 enable_status = FI2cGetEnable(addr);
     u32 ret = FI2C_SUCCESS;
-    u32 reg_val = 0;
 
     if (FI2C_IC_ENABLE == enable_status)
     {
@@ -484,4 +481,23 @@ u32 FI2cClearIntrBits(uintptr addr, u32 *last_err_p)
     }
 
     return stat;
+}
+
+void FI2cClearAbort(uintptr addr)
+{
+    u32 reg_val;
+    u32 timeout = FI2C_TIMEOUT;
+
+    do
+    {
+        FI2C_CLEAR_INTR_STATUS(addr);
+        if ((FI2C_READ_REG32(addr, FI2C_TX_ABRT_SOURCE_OFFSET))  == 0)
+        {
+            return;
+        }
+
+    }
+    while (0 != timeout--);
+    FI2C_ERROR("Timeout when clear abort.");
+    return;
 }

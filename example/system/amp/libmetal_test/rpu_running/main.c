@@ -41,8 +41,7 @@ int main(void)
 {
     /*set spin lock address*/
     LOG_SPIN_SET(FSPIN_LOCK_ADDR);
-    struct metal_device *device;
-	struct metal_io_region *io;
+
     int ret = 0;
     ret = FLibmetalSysInit();
     if (ret)

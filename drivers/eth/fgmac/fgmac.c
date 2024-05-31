@@ -193,8 +193,6 @@ static FError FGmacReset(FGmac *instance_p)
     FGmacMacAddr mac_addr;
     uintptr base_addr = instance_p->config.base_addr;
     FError ret = FGMAC_SUCCESS;
-    u32 reg_val;
-
 
     /* backup mac address before software reset */
     memset(mac_addr, 0, sizeof(mac_addr));

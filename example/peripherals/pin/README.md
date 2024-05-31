@@ -152,10 +152,9 @@ pin gpio_intr_example
 
 ![two_input_gpio](./figs/two_input_gpio.png)
 
-- 如果是飞腾派，可以按照下图联想，分别将 GPIO 4-13 GPIO 4-12 和 GPIO 0-0 接地
+- 如果是飞腾派，可以按照下图连线，分别将 GPIO 4-13 GPIO 4-12 和 GPIO 0-0 接地
 
-![alt text](./figs/firefly_two_gpio.png)
-
+![firefly_three_gpio](figs/firefly_three_gpio.png)
 
 - 如果是 D2000 测试板，可以按照下面连线，用 SPI 插槽的引脚复用成 GPIO 进行测试，使用左侧排线的最下面脚（SPI0-SO 对应 GPIO 1-A-7）和右侧排线的最上面脚（SPI0-SCK 对应 GPIO 1-A-6），都连接板子上的一个 GND 脚
 

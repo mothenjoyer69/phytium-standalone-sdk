@@ -320,7 +320,7 @@ int FCanfdIntrLoopbackExample()
             FCanIdMaskConfig id_mask;
             FCanEnable(&can[can_id], FALSE);
             memset(&id_mask, 0, sizeof(id_mask));
-            for (int i = 0; i < FCAN_ACC_ID_REG_NUM; i++)
+            for (i = 0; i < FCAN_ACC_ID_REG_NUM; i++)
             {
                 id_mask.filter_index = i;
                 id_mask.id = 0;

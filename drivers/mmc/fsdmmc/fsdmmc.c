@@ -333,7 +333,6 @@ static FError FSdmmcTransferDataPoll(uintptr base_addr, FSdmmcCmd *cmd_p)
 {
     FASSERT(cmd_p);
     FError ret = FSDMMC_SUCCESS;
-    FSdmmcData *dat_p = cmd_p->data_p;
     const boolean read = (FSDMMC_CMD_FLAG_READ_DATA == (cmd_p->flag & FSDMMC_CMD_FLAG_READ_DATA));
 
     ret = FSdmmcSendData(base_addr, read, cmd_p);

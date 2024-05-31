@@ -80,6 +80,7 @@ typedef u32 tick_t;
 #define _INLINE inline
 #define _ALWAYS_INLINE  inline __attribute__((always_inline))
 #define _WEAK __attribute__((weak))
+#define _UNUSED __attribute__((unused))
 
 #define FUNUSED(x) ((void)x)
 

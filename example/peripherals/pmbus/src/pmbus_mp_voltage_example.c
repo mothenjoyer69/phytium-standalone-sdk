@@ -101,7 +101,6 @@ static int PmbusInit(void)
 
 static int MpchipInfoGet(void)
 {
-    FError ret = FT_SUCCESS;
     u8 data_buf[2]; /* [0] for low 8-bits and [1] for high 8-bits */
 
     /* set to Page 0 */
@@ -150,7 +149,7 @@ static int MpchipRail1Voltage(void)
     data_buf[0] = 0;
     data_buf[1] = 0;
     FI2cMasterReadPoll(&pmbus_instance, MFR_DC_LOOP_CTRL, 1, data_buf, sizeof(u16));
-    if (!GET_REG16_BITS((u16)(data_buf[0] + (data_buf[1] << 8)), 15, 15));
+    if (!GET_REG16_BITS((u16)(data_buf[0] + (data_buf[1] << 8)), 15, 15))
     {
         printf("\r\nRail 1 voltage will show in direct format, 1mV/LSB.\r\n");
     }
@@ -241,7 +240,7 @@ static int MpchipRail2Voltage(void)
     data_buf[0] = 0;
     data_buf[1] = 0;
     FI2cMasterReadPoll(&pmbus_instance, MFR_DC_LOOP_CTRL, 1, data_buf, sizeof(u16));
-    if (!GET_REG16_BITS((u16)(data_buf[0] + (data_buf[1] << 8)), 15, 15));
+    if (!GET_REG16_BITS((u16)(data_buf[0] + (data_buf[1] << 8)), 15, 15))
     {
         printf("\r\nRail 2 voltage will show in direct format, 1mV/LSB.\r\n");
     }

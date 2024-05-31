@@ -37,7 +37,6 @@
  */
 FError FNandSetOption(FNand *instance_p, u32 options, u32 value)
 {
-    u32 reg_value;
     FNandConfig *config_p;
     FASSERT(instance_p != NULL);
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);

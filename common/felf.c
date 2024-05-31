@@ -761,18 +761,6 @@ static unsigned long ElfLoadElf64ImagePhdr(unsigned long addr)
         ++phdr;
     }
 
-    if (ehdr->e_machine == EM_PPC64 && (ehdr->e_flags & EF_PPC64_ELFV1_ABI))
-    {
-        /*
-         * For the 64-bit PowerPC ELF V1 ABI, e_entry is a function
-         * descriptor pointer with the first double word being the
-         * address of the entry point of the function.
-         */
-        uintptr_t addr = ehdr->e_entry;
-
-        return *(Elf64_Addr *)addr;
-    }
-
     return ehdr->e_entry;
 }
 
@@ -830,19 +818,6 @@ static unsigned long ElfLoadElf64ImageShdr(unsigned long addr)
                    (const void *)image, shdr->sh_size);
         }
         FCacheDCacheFlushRange((uintptr)shdr->sh_addr, shdr->sh_size);
-    }
-
-    if (ehdr->e_machine == EM_PPC64 && (ehdr->e_flags &
-                                        EF_PPC64_ELFV1_ABI))
-    {
-        /*
-         * For the 64-bit PowerPC ELF V1 ABI, e_entry is a function
-         * descriptor pointer with the first double word being the
-         * address of the entry point of the function.
-         */
-        uintptr addr = ehdr->e_entry;
-
-        return *(Elf64_Addr *)addr;
     }
 
     return ehdr->e_entry;
@@ -1036,7 +1011,7 @@ static FError Elf64GetTargetSection(unsigned long addr,char *section_name ,u8 *d
             continue;
         }
 
-        if(strcmp(section_name, &strtab[shdr->sh_name]) == 0)
+        if(strcmp(section_name, (const char *)&strtab[shdr->sh_name]) == 0)
         {
             f_printk("%sing %s @ 0x%08lx (%ld bytes) \r\n",
                 (shdr->sh_type == SHT_NOBITS) ? "Clear" : "Load",
@@ -1116,7 +1091,7 @@ static FError Elf32GetTargetSection(unsigned long addr,char *section_name ,u8 *d
             continue;
         }
 
-        if (strcmp(section_name, &strtab[shdr->sh_name]) == 0)
+        if (strcmp(section_name, (const char *)&strtab[shdr->sh_name]) == 0)
         {
             printf("%sing %s @ 0x%08lx (%ld bytes)",
                 (shdr->sh_type == SHT_NOBITS) ? "Clear" : "Load",
@@ -1161,10 +1136,6 @@ static FError Elf32GetTargetSection(unsigned long addr,char *section_name ,u8 *d
 FError ElfGetSection(unsigned long addr, char *section_name, u8 *data_get, u32 *length_p)
 {
     Elf32_Ehdr *ehdr;          /* ELF 文件头指针 */
-    Elf32_Shdr *shdr;          /* 节头指针 */
-    unsigned char *strtab = 0; /* 字符串表指针 */
-    unsigned char *image;      /* 二进制映像指针 */
-    int i;                     /* 循环计数器 */
 
     /* 检查 ELF 文件的类型 */
     ehdr = (Elf32_Ehdr *)addr;

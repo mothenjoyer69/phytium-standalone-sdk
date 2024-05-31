@@ -306,7 +306,6 @@ int ipi_shmem_demo(u32 core_mask)
 	target_cpu_mask = core_mask;
 	struct metal_device *ipi_dev = NULL, *shm_dev = NULL;
 	struct metal_io_region *ipi_io = NULL, *shm_io = NULL;
-	int ipi_irq;
 	int ret = 0;
 
 	/* Open shared memory device */

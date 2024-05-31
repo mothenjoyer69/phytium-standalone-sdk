@@ -95,7 +95,6 @@ FError FMioFuncDeinit(FMioCtrl *instance_p)
 uintptr FMioFuncGetAddress(FMioCtrl *instance_p,u32 mio_type)
 {
 	FASSERT(instance_p);
-	FError ret = FMIO_SUCCESS;
 	
 	if (instance_p->is_ready != FT_COMPONENT_IS_READY)
 	{
@@ -121,7 +120,6 @@ uintptr FMioFuncGetAddress(FMioCtrl *instance_p,u32 mio_type)
 u32 FMioFuncGetIrqNum(FMioCtrl *instance_p,u32 mio_type)
 {
 	FASSERT(instance_p);
-	FError ret = FMIO_SUCCESS;
 	
 	if (instance_p->is_ready != FT_COMPONENT_IS_READY)
 	{

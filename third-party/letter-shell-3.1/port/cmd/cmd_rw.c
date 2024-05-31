@@ -122,7 +122,7 @@ static int RwCmdEntry(int argc, char *argv[])
 		reg_addr = strtoul(argv[3], NULL, 0);
 		reg_val = 0;
 
-		if (argc = 4)
+		if (argc == 4)
 		{
 			read_cnt = strtoul(argv[4], NULL, 0);
 		}

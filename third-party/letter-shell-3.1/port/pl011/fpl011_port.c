@@ -53,7 +53,7 @@ extern Shell shell_object;
  */
 void LSUserShellWrite(char data)
 {
-    FPl011BlockSend(&serial, &data, 1);
+    FPl011BlockSend(&serial, (u8 *)&data, 1);
 }
 
 /**
@@ -65,7 +65,7 @@ void LSUserShellWrite(char data)
 signed char LSUserShellRead(char *data)
 {
     u32 length = 0;
-    length = FPl011Receive(&serial,data,1);
+    length = FPl011Receive(&serial,(u8 *)data,1);
     return (length > 0)? 1:0;
 }
 
@@ -76,7 +76,7 @@ signed char LSUserShellRead(char *data)
  * @return char 状态
  */
 
-static void LSUartIrqHandler(s32 vector, void *param)
+_UNUSED static void LSUartIrqHandler(s32 vector, void *param)
 {
     FPl011InterruptHandler(vector,param);
 }
@@ -123,7 +123,7 @@ void LSSerialWaitLoop(void)
 
 void LSSerialBNoWaitLoop(void)
 {
-    char data[16] = {0};
+    u8 data[16] = {0};
     u32 get_length = 0,index = 0;
     get_length = FPl011Receive(&serial, data, 16);
     

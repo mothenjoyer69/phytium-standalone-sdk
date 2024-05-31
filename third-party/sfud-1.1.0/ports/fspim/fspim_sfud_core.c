@@ -196,8 +196,6 @@ static FError SfudSpiSetupInterrupt(FSpim *instance_p)
 	FASSERT(instance_p);
     FSpimConfig *config_p = &instance_p->config;
     uintptr base_addr = config_p->base_addr;
-    u32 evt;
-    u32 mask;
     u32 cpu_id;
 
 	if (FT_COMPONENT_IS_READY != instance_p->is_ready)
@@ -528,7 +526,6 @@ static FError SfudSpiPortDdmaTransfer(FSpim *spim_p, const uint8_t *write_buf, s
 static sfud_err FspiWriteRead(const sfud_spi *spi, const uint8_t *write_buf, size_t write_size, uint8_t *read_buf,
         size_t read_size) {
     sfud_err result = SFUD_SUCCESS;
-    uint8_t send_data, read_data;
     FSpimCore *spi_p = (FSpimCore *)spi->user_data ;
     FSpim * spim_p = &spi_p->spim ;
     if (write_size) {
@@ -596,7 +593,6 @@ sfud_err FSpimProbe(sfud_flash *flash)
     
     spim_p = &fspim[spim_id].spim;
     FSpimConfig input_cfg = *FSpimLookupConfig(spim_id);
-    u32 slave_dev = FSPIM_SLAVE_DEV_0;
     
     FIOMuxInit();
     FIOPadSetSpimMux(spim_id);

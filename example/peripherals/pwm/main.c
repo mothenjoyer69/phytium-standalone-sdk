@@ -55,7 +55,7 @@ int main()
     LSUserShellLoop();    
 #else
     /* if shell command is not enabled, run example one by one */
-    FPwmSingleChannelExample()
+    FPwmSingleChannelExample();
     
 #ifdef CONFIG_FIREFLY_DEMO_BOARD
     FPwmDeadBandExample();

@@ -48,7 +48,6 @@ FError FI2sCfgInitialize(FI2s *instance, const FI2sConfig *config_p)
 {
     FASSERT(instance && config_p);
     FError ret = FI2S_SUCCESS;
-    u32 reg;
     if (FT_COMPONENT_IS_READY == instance->is_ready)
     {
         FI2S_ERROR("Device is already initialized!!!");
@@ -217,7 +216,6 @@ void FI2sDeInitialize(FI2s *instance)
 FError FI2sClkOutDiv(FI2s *instance)
 {
     FASSERT(instance != NULL);
-    FError ret = FI2S_SUCCESS;
     u64 fix, point;
     u32 reg, cfg;
 

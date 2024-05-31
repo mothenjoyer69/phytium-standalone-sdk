@@ -100,9 +100,6 @@ static void FGenericPhysicalTimerHandler(s32 vector, void *param)
 
 static void FGenericVirtualTimerHandlerFunc(void)
 {
-	static u64 delta_old;
-	u64 delta;
-
 	if(physical_intr_calling == TRUE)
 	{
 		nest_occur = TRUE;

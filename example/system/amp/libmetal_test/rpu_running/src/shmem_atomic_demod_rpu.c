@@ -102,7 +102,6 @@ int atomic_shmem_demod(void)
     struct metal_device *ipi_dev = NULL;
     struct metal_device *shm_dev = NULL;
     struct metal_io_region *ipi_io = NULL, *shm_io = NULL;
-    int ipi_irq;
     int ret = 0;
 
     LIBMETAL_ATSH_RPU_DEBUG_I("atomic operation over shared memory.");

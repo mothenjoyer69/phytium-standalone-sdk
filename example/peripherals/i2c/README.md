@@ -134,6 +134,7 @@ bootelf -p 0x90100000
 | --------------- | --------------------------- |
 | i2c rtc_example | E2000Q ，E2000D             |
 | i2c ms_example  | phytiumpi(firefly) ，PD2308 |
+| i2c ms_ddma_example  | phytiumpi(firefly) ，PD2308 |
 
 注：请仔细查看例程中所定义的板卡型号，命令与板卡请确认适配。例如：在firefly板卡中无rtc，则使用i2c rtc_example时，可能出现卡死或运行不正确的现象。
 
@@ -152,6 +153,7 @@ i2c ms_example
 ```
 
 ![一键运行](./fig/ms_example.png "ms_example.png")
+
 
 ## 3. 如何解决问题
 

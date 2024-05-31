@@ -1,3 +1,21 @@
+# Phytium Standalone SDK 2024-05-31 ChangeLog
+
+Change Log since 2024-05-23
+
+## example
+
+- add i2c example for solving i2c communication problem without device
+
+## drivers
+
+- add some config for adding abort status
+
+# Phytium Standalone SDK 2024-05-23 ChangeLog
+
+Change Log since 2024-05-23
+
+- Eliminating Partial Compilation Warnings
+
 # Phytium Standalone SDK 2024-05-23 ChangeLog
 
 Change Log since 2024-05-23

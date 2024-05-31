@@ -98,18 +98,17 @@ static void FI2cMasterIntrTxEmptyHandler(FI2c *instance_p)
 {
     FASSERT(instance_p);
     uintptr base_addr = instance_p->config.base_addr;
-    const u8 *buf_p = instance_p->txframe.data_buff;
 
     u32 intr_mask;
     u32 buf_len;
-    u32 reg_val;
+    u32 reg_val = 0;
     u32 rx_limit, tx_limit;
 
     buf_len = instance_p->txframe.tx_total_num - instance_p->txframe.tx_cnt;
 
     rx_limit = FI2C_IIC_FIFO_MAX_LV - FI2C_READ_REG32(base_addr, FI2C_RXFLR_OFFSET);
     tx_limit = FI2C_IIC_FIFO_MAX_LV - FI2C_READ_REG32(base_addr, FI2C_TXFLR_OFFSET);
-    while (buf_len > 0 & rx_limit > 0 & tx_limit > 0)
+    while ((buf_len > 0) && (rx_limit > 0) && (tx_limit > 0))
     {
         if (1 == buf_len)
         {
@@ -171,8 +170,7 @@ static void FI2cMasterIntrRxFullHandler(FI2c *instance_p)
     u32 intr_mask;
     uintptr base_addr = instance_p->config.base_addr;
     u8 emptyfifo = FI2C_READ_REG32(base_addr, FI2C_RXFLR_OFFSET);
-    u32 i = 0u;
-    u32 reg_val;
+    u32 i = 0U;
     for (i = 0; i < emptyfifo; i++)
     {
         *((u8 *)(instance_p->rxframe.data_buff++)) = FI2C_READ_DATA(base_addr);
@@ -215,8 +213,8 @@ void FI2cMasterIntrHandler(s32 vector, void *param)
     if (stat & FI2C_INTR_TX_ABRT) /* trans abort error */
     {
         FI2C_ERROR("last error: 0x%x", last_err);
-        FI2C_ERROR("abort source: 0x%x", FI2C_READ_REG32(base_addr, FI2C_TX_ABRT_SOURCE_OFFSET));
-        instance_p->status = STATUS_IDLE;
+        FI2C_ERROR("abort source: 0x%x,please see the FI2C_TX_ABRT_SOURCE_OFFSET register", FI2C_READ_REG32(base_addr, FI2C_TX_ABRT_SOURCE_OFFSET));
+        instance_p->status = STATUS_ERROR;
         FI2C_SET_INTRRUPT_MASK(base_addr, 0); /* disable all intr */
         FI2C_READ_REG32(base_addr, FI2C_CLR_TX_ABRT_OFFSET);
         FI2C_WRITE_REG32(base_addr, FI2C_ENABLE_OFFSET, 1);
@@ -299,8 +297,8 @@ FError FI2cMasterSetupIntr(FI2c *instance_p, u32 mask)
         return FI2C_ERR_INVAL_STATE;
     }
 
-    /* disable all i2c irq */
-    FI2C_CLEAR_INTR_STATUS(base_addr);
+    /* disable all i2c irq and abort*/
+    FI2cClearAbort(base_addr);
 
     for (evt = FI2C_EVT_MASTER_TRANS_ABORTED; evt < FI2C_MASTER_INTR_EVT_NUM; evt++)
     {
@@ -382,8 +380,10 @@ void FI2cSlaveIntrHandler(s32 vector, void *param)
 
     if (stat & FI2C_INTR_TX_ABRT) /* trans abort error */
     {
+        instance_p->status = STATUS_ERROR;
+        FI2cSlaveCallEvtHandler(instance_p, FI2C_EVT_SLAVE_ABORT, &val);
         FI2C_ERROR("last error: 0x%x", last_err);
-        FI2C_ERROR("abort source: 0x%x", FI2C_READ_REG32(base_addr, FI2C_TX_ABRT_SOURCE_OFFSET));
+        FI2C_ERROR("abort source: 0x%x,please see the FI2C_TX_ABRT_SOURCE_OFFSET register", FI2C_READ_REG32(base_addr, FI2C_TX_ABRT_SOURCE_OFFSET));
     }
 
     return;
@@ -429,8 +429,8 @@ FError FI2cSlaveSetupIntr(FI2c *instance_p)
         return FI2C_ERR_INVAL_STATE;
     }
 
-    /* disable all i2c irq */
-    FI2C_CLEAR_INTR_STATUS(base_addr);
+    /* disable all i2c irq and abort*/
+    FI2cClearAbort(base_addr);
 
     for (evt = FI2C_EVT_SLAVE_READ_REQUESTED; evt < FI2C_SLAVE_INTR_EVT_NUM; evt++)
     {

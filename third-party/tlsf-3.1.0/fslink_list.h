@@ -60,7 +60,7 @@ static void FSListInit(FSListNode *l)
  * @param {FSListNode} *l the single list
  * @param {FSListNode} *n the node to append
  */
-static void FSListAppend(FSListNode *l, FSListNode *n)
+_UNUSED static void FSListAppend(FSListNode *l, FSListNode *n)
 {
     FSListNode *node;
 
@@ -79,7 +79,7 @@ static void FSListAppend(FSListNode *l, FSListNode *n)
  * @param {FSListNode} *l the single list node at list
  * @param {FSListNode} *n the node to append
  */
-static void FSListInsert(FSListNode *l, FSListNode *n)
+_UNUSED static void FSListInsert(FSListNode *l, FSListNode *n)
 {
     n->next = l->next;
     l->next = n;
@@ -110,7 +110,7 @@ static unsigned int FSListLen(const FSListNode *l)
  * @return {*}
  * @param {FSListNode} *l the single list
  */
-static FSListNode *FSListFirst(FSListNode *l)
+_UNUSED static FSListNode *FSListFirst(FSListNode *l)
 {
     return l->next;
 }
@@ -121,7 +121,7 @@ static FSListNode *FSListFirst(FSListNode *l)
  * @return {*}
  * @param {FSListNode} *l the single list
  */
-static FSListNode *FSListTail(FSListNode *l)
+_UNUSED static FSListNode *FSListTail(FSListNode *l)
 {
     while (l->next) l = l->next;
 
@@ -134,7 +134,7 @@ static FSListNode *FSListTail(FSListNode *l)
  * @return {*}
  * @param {FSListNode} *l the single list
  */
-static FSListNode *FSListNext(FSListNode *n)
+_UNUSED static FSListNode *FSListNext(FSListNode *n)
 {
     return n->next;
 }
@@ -145,7 +145,7 @@ static FSListNode *FSListNext(FSListNode *n)
  * @return {*}
  * @param {FSListNode} *l the single list
  */
-static boolean FSListIsEmpty(FSListNode *l)
+_UNUSED static boolean FSListIsEmpty(FSListNode *l)
 {
     return l->next == NULL;
 }

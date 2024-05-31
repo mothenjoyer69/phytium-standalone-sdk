@@ -117,7 +117,6 @@ u32 FCanfdBoxTestExample(u32 can_id, u32 arb_baud, u32 data_baud, boolean ide, u
 	FASSERT(data_baud >= FCAN_BAUDRATE_50K);
 	FASSERT(data_baud <= FCAN_BAUDRATE_5000K);
     FError ret = FCAN_SUCCESS;
-    FCanCtrl *instance_p;
     int i = 0;
 
     printf("Use canfd protocol!\n");
@@ -171,7 +170,7 @@ u32 FCanfdBoxTestExample(u32 can_id, u32 arb_baud, u32 data_baud, boolean ide, u
 	FCanIdMaskConfig id_mask;
 	FCanEnable(&can[can_id], FALSE);
 	memset(&id_mask, 0, sizeof(id_mask));
-	for (int i = 0; i < FCAN_ACC_ID_REG_NUM; i++)
+	for (i = 0; i < FCAN_ACC_ID_REG_NUM; i++)
 	{
 		id_mask.filter_index = i;
 		id_mask.id = 0;
@@ -241,7 +240,7 @@ exit:
     }
     else
     {
-        printf("%s@%d: canfd box example [failure], status = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: canfd box example [failure], status = %ld \r\n", __func__, __LINE__, ret);
     }
 
 	return ret;

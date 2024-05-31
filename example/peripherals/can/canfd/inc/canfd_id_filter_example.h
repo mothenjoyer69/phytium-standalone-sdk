@@ -43,7 +43,7 @@ extern "C"
 
 /************************** Function Prototypes ******************************/
 /* entry function for canfd id filter example */
-int FCanfdIdFilterExample();
+int FCanfdIdFilterExample(void);
 
 #ifdef __cplusplus
 }

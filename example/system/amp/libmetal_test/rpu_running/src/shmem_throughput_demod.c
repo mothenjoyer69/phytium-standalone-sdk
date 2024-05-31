@@ -132,7 +132,7 @@ static int measure_shmem_throughputd(struct channel_s *ch)
 	void *lbuf = NULL;
 	int ret = 0;
 	u64 s, i;
-	u64 tstart,tend,tdiff;
+	u64 tstart,tend;
 	u32 rx_count, rx_avail, tx_count, iterations;
 	unsigned long tx_avail_offset, rx_avail_offset;
 	unsigned long tx_addr_offset, rx_addr_offset;
@@ -304,7 +304,6 @@ int shmem_throughput_demod()
 	struct metal_device *ipi_dev = NULL;
     struct metal_device *shm_dev = NULL;
     struct metal_device *ttc_dev = NULL;
-	int ipi_irq;
 	int ret = 0;
 
 	/* Open shared memory device */

@@ -48,7 +48,7 @@
 
 /************************** Function *****************************************/
 
-int main()
+int main(void)
 {
 #ifdef CONFIG_USE_LETTER_SHELL
     /* if shell command is enabled, register example entry as shell command */

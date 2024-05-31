@@ -136,7 +136,6 @@ static inline boolean FSemaHwGetStatus(uintptr base_addr, u32 locker_idx)
  */
 static inline boolean FSemaTryLockOnce(uintptr base_addr, u32 locker_idx)
 {
-    boolean lock_success = FALSE;
     u32 reg_val = FSemaReadReg(base_addr, FSEMA_RLOCK_X_REG_OFFSET(locker_idx)); /* 读寄存器，尝试上锁 */
 
     /* 读返回 1：信号量之前已经被锁定，本次锁定失败

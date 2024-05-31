@@ -65,7 +65,6 @@ void FPwmRegisterInterruptHandler(FPwmCtrl *instance_p, FPwmIntrEventType event_
 void FPwmIntrHandler(s32 vector, void *args)
 {
     u32 status;
-    static int i = 0;
     FPwmCtrl *pctrl = (FPwmCtrl *)args;
 
     FASSERT(pctrl != NULL);

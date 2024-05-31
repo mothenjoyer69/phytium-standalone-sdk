@@ -274,12 +274,10 @@ static void FSDIFHOST_SetCardPower(sdmmchost_t *host, bool enable)
 
 static void FSDIFHOST_CovertCommandInfo(sdmmchost_t *host, sdmmchost_transfer_t *in_trans, FSdifCmdData *out_trans)
 {
-    fsdifhost_dev_t *dev = (fsdifhost_dev_t *)host->dev;
     sdmmchost_cmd_t *in_cmd = in_trans->command;
     sdmmchost_data_t *in_data = in_trans->data;
     FSdifCmdData *out_cmd = out_trans;
     FSdifData *out_data = out_trans->data_p;
-    sd_card_t *card = host->card;
     assert(in_cmd);
     assert(out_cmd);
 

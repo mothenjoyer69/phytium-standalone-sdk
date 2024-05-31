@@ -75,8 +75,6 @@ static FGpio output_pin_instance_2;
 static FSoftPwm pwm_output_1;
 static FSoftPwm pwm_output_2;
 /* pwm related parameters */
-static u32 tick_delay = SYS_TICK_DELAY;
-static u32 tick_level = 0;
 static u32 pwm_clk_hz = 10000; /* pwm system tick rate */
 static u32 pwm_total_ms; /* represents the time pwm will lasting */
 static u32 pwm_range; /* freq_hz = pwm_clk_hz / pwm_range ==> pwm_range = pwm_clk_hz / freq_hz */ 
@@ -250,7 +248,7 @@ int FPinGpioPwmExample(void)
     if (FGPIO_SW_PWM_OK != ret)
     {
         printf("Pwm instance init failed.\r\n");
-        return ret;
+        goto exit;
     }
 
     FPwmSetDuty(&pwm_output_1, (u32)(pwm_range * (1 - pwm_duty)));

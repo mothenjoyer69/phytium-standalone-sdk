@@ -182,7 +182,6 @@ run_vector_1 (int vector,
        char *args)
 {
   FILE *f;
-  int mag;
   double result;  
   
   if (vector)
@@ -235,9 +234,6 @@ run_vector_1 (int vector,
     double arg1 = thedouble(p->qs[1].msw, p->qs[1].lsw);
     double arg2 = thedouble(p->qs[2].msw, p->qs[2].lsw);
 
-    double r;
-    double rf;
-    
     errno = 0;
     merror = 0;
     mname = 0;
@@ -261,7 +257,6 @@ run_vector_1 (int vector,
     else  if (strcmp(args,"ff")==0)
     {
       float arga;
-      double a;
       
       typedef float (*pdblfunc) (float);
       
@@ -283,8 +278,6 @@ run_vector_1 (int vector,
      }  
      else  if (strcmp(args,"fff")==0)
      {
-       double a,b;
-       
        float arga;
        float argb;
       
@@ -308,8 +301,6 @@ run_vector_1 (int vector,
      }  
      else  if (strcmp(args,"fif")==0)
      {
-       double a,b;
-       
        float arga;
        float argb;
       

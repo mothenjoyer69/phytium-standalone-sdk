@@ -43,7 +43,7 @@ extern "C"
 
 /************************** Function Prototypes ******************************/
 /* function for canfd interrupt loopback mode example */
-int FCanfdIntrLoopbackExample();
+int FCanfdIntrLoopbackExample(void);
 
 #ifdef __cplusplus
 }

@@ -188,7 +188,6 @@ static sfud_err FQspiWriteRead(const sfud_spi *spi, const uint8_t *write_buf,
                                 size_t write_size, uint8_t *read_buf,
                                 size_t read_size) {
     sfud_err result = SFUD_SUCCESS;
-    uint8_t send_data, read_data;
   
     if (write_size) 
     {
