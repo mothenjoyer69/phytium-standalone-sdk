@@ -40,20 +40,58 @@
     #warning "Please include sdkconfig.h"
 #endif
 
-#define FCAN_SEND_ID 0x123
-#define FCAN_SEND_LENGTH 8
-
 static u32 SendFrame(FCanCtrl *instance_p, boolean ide);
 static u32 RecvFrame(FCanCtrl *instance_p);
 /************************** Variable Definitions ****************************/
 static FCanCtrl can[FCAN_NUM];
+
+/*Configuring interrupt service functions*/
+static void FCanTxIrqCallback(void *args)
+{
+    FCanCtrl *instance_p = (FCanCtrl *)args;
+    FCAN_TEST_DEBUG("Can%d irq send frame is ok.", instance_p->config.instance_id);
+	printf("Send can frame down.\r\n");
+}
+
+static void FCanRxIrqCallback(void *args)
+{
+    FCanCtrl *instance_p = (FCanCtrl *)args;
+    FCAN_TEST_DEBUG("Can%d irq recv frame callback", instance_p->config.instance_id);
+}
+
+static void FCanIrqSet(FCanCtrl *instance_p)
+{
+    u32 cpu_id;
+    GetCpuId(&cpu_id);
+    InterruptSetTargetCpus(instance_p->config.irq_num, cpu_id);
+
+    /* Enable interrupts, tx over, rx over */
+    FCanIntrEventConfig intr_event;
+    memset(&intr_event, 0, sizeof(intr_event));
+
+    intr_event.type = FCAN_INTR_EVENT_SEND;
+    intr_event.handler = FCanTxIrqCallback;
+    intr_event.param = (void *)instance_p;
+    FCanRegisterInterruptHandler(instance_p, &intr_event);
+    FCanInterruptEnable(instance_p, intr_event.type);
+
+    intr_event.type = FCAN_INTR_EVENT_RECV;
+    intr_event.handler = FCanRxIrqCallback;
+    intr_event.param = (void *)instance_p;
+    FCanRegisterInterruptHandler(instance_p, &intr_event);
+    FCanInterruptEnable(instance_p, intr_event.type);
+
+    InterruptSetPriority(instance_p->config.irq_num, 0);
+    InterruptInstall(instance_p->config.irq_num, FCanIntrHandler, instance_p, "can");
+    InterruptUmask(instance_p->config.irq_num);
+}
 
 static FError SendFrame(FCanCtrl *instance_p, boolean ide)
 {
     u8 i = 0;
     FError ret;
 	FCanFrame frame;
-	frame.canid = FCAN_SEND_ID;
+	frame.canid = CAN_TEST_SEND_ID;
 	if (ide == 1)
 	{
 		frame.canid |= CAN_EFF_FLAG;
@@ -62,16 +100,15 @@ static FError SendFrame(FCanCtrl *instance_p, boolean ide)
 	{
 		frame.canid &= CAN_SFF_MASK;
 	}
-    frame.candlc = FCAN_SEND_LENGTH;
-	printf("can send id is %#x\r\n", frame.canid);
-	printf("can send dlc is %d\r\n", frame.candlc);   
-	printf("can send data is ");
+    frame.candlc = CAN_TEST_SEND_LENGTH;
+	FCAN_TEST_DEBUG("can send id is %#x", frame.canid);
+	FCAN_TEST_DEBUG("can send dlc is %d", frame.candlc);   
+	FCAN_TEST_DEBUG("can send data is ");
     for (i = 0; i < frame.candlc; i++)
     {
         frame.data[i] = i;
-		printf("%#x ", frame.data[i]);
+		FCAN_TEST_DEBUG("%#x ", frame.data[i]);
     }
-	printf("\r\n");
 
     ret = FCanSend(instance_p, &frame);
 
@@ -92,7 +129,7 @@ static FError RecvFrame(FCanCtrl *instance_p)
 	if(timeout <= 0)
 	{
 		printf("Can recv wait timeout, please send can frame.\r\n");
-		return 0;
+		return FCAN_FAILURE;
 	}
 	ret = FCanRecv(instance_p, &frame);
     if (FCAN_SUCCESS == ret)
@@ -105,6 +142,11 @@ static FError RecvFrame(FCanCtrl *instance_p)
 			printf("%#x ", frame.data[i]);
 		}
 		printf("\r\n");
+	}
+	else
+	{
+		printf("Can recv error, please check the hardware.\r\n");
+		return FCAN_FAILURE;
 	}
     return ret;
 }
@@ -185,7 +227,8 @@ u32 FCanBoxTestExample(u32 can_id, u32 arb_baud, u32 data_baud, boolean ide, u32
 	}
 	/* Identifier mask enable */
 	FCanIdMaskFilterEnable(&can[can_id]);
-
+	/* init interrupt */
+    FCanIrqSet(&can[can_id]);
 	/*can enable*/
 	FCanEnable(&can[can_id], TRUE);
 
@@ -208,7 +251,6 @@ u32 FCanBoxTestExample(u32 can_id, u32 arb_baud, u32 data_baud, boolean ide, u32
 			FCAN_TEST_DEBUG("can%d send %d times error", can_id, i);
 			goto exit;
 		}
-		printf("Send can frame %d times.\r\n", i + 1);
 		fsleep_millisec(20);
 	}
 
@@ -229,7 +271,8 @@ u32 FCanBoxTestExample(u32 can_id, u32 arb_baud, u32 data_baud, boolean ide, u32
 		}
 		fsleep_millisec(1);
 	}
-
+	/* interrupt deinit */
+	InterruptMask(can[can_id].config.irq_num);  
 	/* deinit can */
 	FCanDeInitialize(&can[can_id]);
 exit:

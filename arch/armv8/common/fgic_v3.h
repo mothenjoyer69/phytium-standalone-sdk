@@ -295,6 +295,13 @@ static inline void FGicDisableGroup1_EL1(void)
     ISB();  
 }
 
+static inline u32 FGicGetICC_IGRPEN1_EL1(void)
+{
+    u32 reg;
+    reg = AARCH64_READ_GIC_SYSREG(ICC_IGRPEN1_EL1);
+    return reg;
+}
+
 static inline void FGicEnableGroup1_EL3(void)
 {
     AARCH64_WRITE_GIC_SYSREG(ICC_IGRPEN1_EL3, 1);

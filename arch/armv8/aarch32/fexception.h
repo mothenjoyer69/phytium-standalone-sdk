@@ -48,6 +48,7 @@ extern "C"
 * @note     Caution: 
             This macro must be used in interrupt handler.
             The value parameter must be a global or static variable, not a local variable.
+            Use simple operations between FInterruptNestedEnable and FInterruptNestedDisable.
 ******************************************************************************/
 #define FInterruptNestedEnable(value)\
     __asm__ __volatile__("mov %0, lr" : "=r" (value[0]));\
@@ -61,6 +62,7 @@ extern "C"
 * @note     Caution: 
             This macro must be used in interrupt handler.
             The value parameter must be a global or static variable, not a local variable.
+            Use simple operations between FInterruptNestedEnable and FInterruptNestedDisable.
 ******************************************************************************/
 #define FInterruptNestedDisable(value)\
     __asm__ __volatile__("mov lr,%0 " :: "r" (value[2]));\

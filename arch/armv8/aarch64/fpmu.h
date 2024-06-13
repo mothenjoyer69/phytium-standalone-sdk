@@ -13,7 +13,7 @@
  * 
  * FilePath: fpmu.h
  * Created Date: 2023-10-31 08:59:10
- * Last Modified: 2023-11-13 19:35:29
+ * Last Modified: 2024-06-03 17:55:23
  * Description:  This file is for
  * 
  * Modify History:
@@ -125,8 +125,8 @@ static inline void FPmuWriteEventType(u32 counter_id,u32 event_type_config)
 
 static inline u32 FPmuReadEventType(u32 counter_id)
 {
-
     FPMU_SWITCH(counter_id,READ_FPMUEVTYPERN)  ;
+	return 0 ;
 }
 
 
@@ -135,6 +135,7 @@ static inline u32 FPmuReadEventType(u32 counter_id)
 static inline u32 FPmuReadCycleCnt(u32 counter_id)
 {
     FPMU_SWITCH(counter_id,RETURN_READ_PMEVCNTR) ;
+	return 0 ;
 }
 
 #define RETURN_WRITE_PMEVCNTR(n) return AARCH64_WRITE_SYSREG(pmevcntr##n##_el0,value)

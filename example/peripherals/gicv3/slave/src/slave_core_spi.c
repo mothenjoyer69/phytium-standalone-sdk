@@ -87,6 +87,7 @@ void SlaveCoreSpiEarlyInit(void)
 {
     share_flg_pointor = (u32 *)SHARE_BUFFER_BASE;
     share_recv_buffer = (u8 *)(SHARE_BUFFER_BASE + SHARE_BUFFER_DATA_OFFSET);
-    FSetTlbAttributes((uintptr)uart_p, sizeof(FPl011), (MT_NORMAL | MT_P_RW_U_NA));
+    FMmuMap((uintptr)uart_p,(uintptr)uart_p, 0x1000, (MT_NORMAL | MT_P_RW_U_NA));
+    FMmuMap((uintptr)SHARE_BUFFER_BASE,(uintptr)SHARE_BUFFER_BASE, 0x1000, (MT_NORMAL | MT_P_RW_U_NA));
     InterruptInstall(FGIC_SPI_UART_IRQ_VECTOR, SlaveCoreSpiHandler, uart_p, "slave_uart");
 }

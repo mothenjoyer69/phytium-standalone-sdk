@@ -238,7 +238,8 @@ static status_t FSDIFHOST_PollingCardDetectStatus(sdmmchost_t *host, uint32_t wa
 
     sd_detect_card_t *cd = host->cd;
     bool isCardInserted  = false;
-
+    uint32_t retry_time = 100;
+    
     /* Wait card inserted. */
     do
     {
@@ -252,13 +253,17 @@ static status_t FSDIFHOST_PollingCardDetectStatus(sdmmchost_t *host, uint32_t wa
             }
         }
 
-        if ((isCardInserted == false) && (waitCardStatus == (uint32_t)kSD_Removed) && (--timeout > 0))
+        if ((isCardInserted == false) && (waitCardStatus == (uint32_t)kSD_Removed))
+        {
+            break;
+        }
+        if(--retry_time == 0)
         {
             break;
         }
     } while (true);
         
-    if (timeout == 0)
+    if (retry_time == 0)
     {
         SDMMC_LOGE(TAG, "Wait card insert timeout !!!");
         return kStatus_Timeout;
@@ -520,10 +525,9 @@ static status_t FSDIFHOST_TransferFunction_Irq(sdmmchost_t *host, sdmmchost_tran
             return status; 
         }     
     }
-
     while ((TRUE != dev->cmd_done) || 
-        (TRUE != dev->data_done) || 
-        (--timeout < 0)) 
+        (TRUE != dev->data_done) && 
+        (--timeout <= 0)) 
     {
         FSDIFHOST_Relax();
     }
@@ -694,6 +698,7 @@ static void FSDIFHOST_ErrorOccur(FSdif *const instance_p, void *args, u32 status
         SDMMC_LOGE(TAG, "Data CRC error. 0x%x", FSDIF_INT_RCRC_BIT);
 
     FSdifDumpRegister(instance_p->config.base_addr);
+
     dev->cmd_done = TRUE;
     dev->err_occur = TRUE;
 }
@@ -728,7 +733,6 @@ static status_t FSDIFHOST_Reset(sdmmchost_t *host)
         return kStatus_Success;
     }
 }
-
 static status_t FSDIFHOST_DoInit(sdmmchost_t *host)
 {
     status_t ret = kStatus_Success;
@@ -801,6 +805,7 @@ static void FSDIFHOST_Deinit(sdmmchost_t *host)
     memset(dev, 0, sizeof(*dev));
 
     SDMMC_LOG("Sdio ctrl deinited !!!");
+    return;
 }
 
 static const sdmmchost_ops_t sdio_ops = 

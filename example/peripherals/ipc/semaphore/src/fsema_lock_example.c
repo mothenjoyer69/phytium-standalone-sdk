@@ -346,10 +346,6 @@ int FSemaLockExample()
     {
         goto exit;
     }
-
-    /* 去初始化控制器 */
-    ret = FSemaOpsDeinit();
-
     /* print message on example run result */
 exit:
     if (init_flag)

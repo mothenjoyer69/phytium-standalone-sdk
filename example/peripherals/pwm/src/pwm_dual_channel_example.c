@@ -169,12 +169,11 @@ int FPwmDualChannelExample()
     FPwmDisable(&pwm_ctrl, FPWM_CHANNEL_0);
     FPwmDisable(&pwm_ctrl, FPWM_CHANNEL_1);
 
+exit:
     /*deinit pwm*/
     FPwmDeInitialize(&pwm_ctrl);
     /*deinit iopad*/
     FIOMuxDeInit();
-
-exit:
     /* print message on example run result */
     if (ret == FPWM_SUCCESS)
     {

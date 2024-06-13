@@ -655,7 +655,7 @@ FError FGdmaChanDeconfigure(FGdma *const instance_p, FGdmaChanIndex channel_id)
     FASSERT(channel_id < FGDMA_NUM_OF_CHAN);
 
     if (!(instance_p->chan_ready_flag & BIT(channel_id))) /* if chan not init, directly return */
-        return 0;
+        return FGDMA_ERR_NOT_INIT;
 
     uintptr base_addr = instance_p->config.base_addr;
 

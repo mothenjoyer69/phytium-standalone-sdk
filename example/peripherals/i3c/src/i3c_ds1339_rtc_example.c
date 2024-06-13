@@ -318,11 +318,12 @@ int FI3cDs1339RtcExample(void)
                 date_time.second); /* 从FDs1339RtcGet获取当前时间 */
         fsleep_millisec(1000);
     }
+
+exit:
     /* interrupt deinit */
     InterruptMask(master_device.config.irq_num);
     /* i3c deinit */
     FI3cDeInitialize(&master_device);
-exit:
     /* print message on example run result */
     if (ret == FT_SUCCESS)
     {

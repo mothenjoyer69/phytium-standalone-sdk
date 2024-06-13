@@ -35,6 +35,7 @@
 #include "fpsci.h"
 #include "fl3cache.h"
 #include "fsleep.h"
+#include "fmmu.h"
 
 #define IMAGE_DELAY_MAX 1000000000
 
@@ -70,6 +71,14 @@ static FError LoadCpu(void)
     u32 cpu_id;
     FError ret ;
     
+    /* 暂时开启所有的DDR 映射 */
+    FMmuMap((void *)CONFIG_F32BIT_MEMORY_ADDRESS,CONFIG_F32BIT_MEMORY_ADDRESS,CONFIG_F32BIT_MEMORY_LENGTH,MT_NORMAL | MT_P_RWX_U_NA | MT_NS) ;
+
+    #ifdef __aarch64__ 
+    FMmuMap((void *)CONFIG_F64BIT_MEMORY_ADDRESS,CONFIG_F64BIT_MEMORY_ADDRESS,CONFIG_F64BIT_MEMORY_LENGTH,MT_NORMAL | MT_P_RWX_U_NA | MT_NS) ;
+    
+    #endif
+
     while (temp_address < (void *)&amp_img_end)
     {
         /*检查每个地址是否为有效的ELF镜像起始地址。*/
@@ -102,7 +111,7 @@ static FError LoadCpu(void)
         }
         temp_address++;
     }
-    
+
     if(cpu_core_mask == 0 || __builtin_popcount(cpu_core_mask) > FCORE_NUM)
     {
         printf("Error: No valid ELF image found or the number of found images exceeds the limit of FCORE_NUM \r\n");
@@ -131,7 +140,8 @@ static FError LoadCpu(void)
             }
         }
     }
-
+    printf("CPU ID: %d \r\n",cpu_id);
+    printf("start to run the program \r\n") ;
     if(cpu_core_mask & (1<<cpu_id))
     {
         void (*boot_code)(void) = multcore_img[cpu_id].image_start_address;

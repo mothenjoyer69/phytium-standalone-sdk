@@ -20,44 +20,34 @@
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  * 1.0   zhangyan    2023/11/6       init commit
+ * 1.1   huanghe     2024/05/21      Unified aarch32 and aarch64 mmu tables
  */
 
 #include "fmmu.h"
-#include "ftypes.h"
 
-static const struct ArmMmuRegion mmu_ranges[] =
+const struct ArmMmuRegion mmu_regions[] =
 {
-
     MMU_REGION_FLAT_ENTRY("DEVICE_REGION",
                           0x00, 0x40000000,
-                          MT_DEVICE_NGNRE | MT_RW | MT_NS),
+                          MT_DEVICE_NGNRNE | MT_P_RW_U_NA | MT_NS),
 
     MMU_REGION_FLAT_ENTRY("PCIE_CONFIG_REGION",
                           0x40000000, 0x10000000,
-                          MT_DEVICE_NGNRNE | MT_RW | MT_NS),
+                          MT_DEVICE_NGNRNE | MT_P_RW_U_NA | MT_NS),
 
-    MMU_REGION_FLAT_ENTRY("PCIE_REGION",
+    MMU_REGION_FLAT_ENTRY("PCIE_CONFIG_REGION",
                           0x50000000, 0x30000000,
-                          MT_DEVICE_NGNRE | MT_RW | MT_NS),
+                          MT_DEVICE_NGNRNE | MT_P_RW_U_NA | MT_NS),
 
-    MMU_REGION_FLAT_ENTRY("DDR_2G_REGION",
-                            0x80000000, 0x80000000,
-                            MT_NORMAL | MT_RW | MT_NS),
-
-    MMU_REGION_FLAT_ENTRY("PCIE_REGION",
+#ifdef __aarch64__
+    MMU_REGION_FLAT_ENTRY("PCIE_MEM64_REGION",
                           0x1000000000, 0x1000000000,
-                          MT_DEVICE_NGNRE | MT_RW | MT_NS),
-
-    MMU_REGION_FLAT_ENTRY("DDR_EXTEND_REGION",
-                          0x2000000000, 0x2000000000,
-                          MT_NORMAL | MT_RW | MT_NS),
-
+                          MT_DEVICE_NGNRNE | MT_P_RW_U_NA | MT_NS),
+#endif
 };
-
-const uint32_t mmu_regions_size = ARRAY_SIZE(mmu_ranges);
 
 const struct ArmMmuConfig mmu_config =
 {
-    .num_regions = mmu_regions_size,
-    .mmu_regions = mmu_ranges,
+    .num_regions = ARRAY_SIZE(mmu_regions),
+    .mmu_regions = mmu_regions,
 };

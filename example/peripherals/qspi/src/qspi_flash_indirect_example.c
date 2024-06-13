@@ -163,12 +163,12 @@ int FQspiFlashIndirectExample()
         }
     }
 
+exit:
     /*qspi deinit */
     FQspiDeInitialize(&qspi_ctrl);
 #if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_PD2308_DEMO_BOARD)
     FIOMuxDeInit(); /*deinit iomux */
 #endif
-exit:
     /* print message on example run result */
     if (ret == FT_SUCCESS)
     {

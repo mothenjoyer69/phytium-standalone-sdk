@@ -23,6 +23,7 @@
  * 1.1   wangxiaodong  2022/9/23  improve functions
  * 1.2   zhangyan      2022/12/7  improve functions
  * 1.3   huangjin      2023/11/01 improve functions
+ * 1.4   huangjin      2024/5/24 improve functions
  */
 
 
@@ -237,6 +238,9 @@ void FCanRegisterInterruptHandler(FCanCtrl *instance_p, FCanIntrEventConfig *int
 /* receive can message by specific can instance */
 FError FCanRecv(FCanCtrl *instance_p, FCanFrame *frame_p);
 
+/* convert data frames to buf */
+u32 FCanFrameToBuf(FCanCtrl *instance_p, FCanFrame *frame_p, u32 *buf);
+
 /* send can message by specific can instance */
 FError FCanSend(FCanCtrl *instance_p, FCanFrame *frame_p);
 
@@ -263,6 +267,9 @@ FError FCanFdEnable(FCanCtrl *instance_p, boolean enable);
 
 /* Set the transmit mode  */
 FError FCanSetMode(FCanCtrl *instance_p, u32 tran_mode);
+
+/* Enable or disable can dma */
+void FCanDmaEnable(FCanCtrl *instance_p, u32 enable_mode);
 
 #ifdef __cplusplus
 }

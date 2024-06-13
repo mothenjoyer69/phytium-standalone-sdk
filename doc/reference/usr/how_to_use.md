@@ -159,7 +159,7 @@
 
     include $(SDK_DIR)/tools/build/makeall.mk
 
-    USR_BOOT_DIR	?= /mnt/d/tftboot
+    USR_BOOT_DIR	?= /mnt/d/tftpboot
     ```
 
 ### 2. 配置工程

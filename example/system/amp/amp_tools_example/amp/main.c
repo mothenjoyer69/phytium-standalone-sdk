@@ -35,9 +35,12 @@
 #include "fcache.h"
 #include "fatomic.h"
 #include "fdebug.h"
+#include "fmmu.h"
+#include "fgeneric_timer.h"
 
 #define PRINT_CNT 10
 #define FSPIN_LOCK_ADDR 0xC0000000 /* 自旋锁地址 */
+#define FSPIN_LOCK_SIZE 0x1000 /* 自旋锁大小 */
 
 #define FAMP_TEST_DEBUG_TAG "FAMP_TEST"
 #define FAMP_TEST_ERROR(format, ...)     FT_DEBUG_PRINT_E(FAMP_TEST_DEBUG_TAG, format, ##__VA_ARGS__)
@@ -45,6 +48,7 @@
 int main()
 {
     /*Initialize spin lock in the startup core*/
+    FMmuMap(FSPIN_LOCK_ADDR,FSPIN_LOCK_ADDR,FSPIN_LOCK_SIZE,MT_NORMAL | MT_P_RW_U_RW | MT_NS) ;
     LOG_SPIN_INIT(FSPIN_LOCK_ADDR);
     u32 cpu_id ;
     u32 cnt = 0 ; 

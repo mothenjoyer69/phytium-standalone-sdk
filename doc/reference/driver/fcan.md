@@ -246,3 +246,40 @@ Input:
 
 Return:
 - {FError} 驱动初始化的错误码信息，FCAN_SUCCESS 表示初始化成功，其它返回值表示初始化失败
+
+#### FCanDmaEnable
+
+- can dma使能设置
+
+```c
+void FCanDmaEnable(FCanCtrl *instance_p, u32 enable_mode);
+```
+
+Note:
+- 设置CAN控制器接收端/发送端发送DMA请求使能
+
+Input:
+- {FCanCtrl} *instance_p, fcan驱动控制数据
+- {u32} enable_mode, 可选值：FCAN_DMA_CTRL_TFRE_SET / FCAN_DMA_CTRL_RFRE_SET
+
+Return:
+- 无
+
+#### FCanFrameToBuf
+
+- can帧格式转换
+
+```c
+u32 FCanFrameToBuf(FCanCtrl *instance_p, FCanFrame *frame_p, u32 *buf);
+```
+
+Note:
+- 根据帧格式，将数据帧转换写入fifo时的格式
+
+Input:
+- {FCanCtrl} *instance_p, fcan驱动控制数据
+- {FCanFrame} *frame_p，can数据
+- {u32} *buf，写入fifo的buf
+
+Return:
+- {u32} 写入fifo时的buf长度

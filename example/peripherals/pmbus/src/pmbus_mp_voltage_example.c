@@ -340,6 +340,7 @@ int FPmbusMpVoltageExample(void)
     }
 
 end:
+    FI2cDeInitialize(&pmbus_instance);
     if (0 == err)
     {
         printf("\r\n%s@%d: PMBus MP-chip voltage change example [success].\r\n", __func__, __LINE__);

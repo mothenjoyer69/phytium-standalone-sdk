@@ -207,6 +207,7 @@ int FQspiFlashPolledExample()
         }
     }
 
+exit:
     /*print the read content*/
     FtDumpHexByte(read_buf, DAT_LENGTH);
     /*qspi deinit */
@@ -214,7 +215,6 @@ int FQspiFlashPolledExample()
 #if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_PD2308_DEMO_BOARD)
     FIOMuxDeInit(); /*init iomux */
 #endif
-exit:
     /* print message on example run result */
     if (ret == FT_SUCCESS)
     {

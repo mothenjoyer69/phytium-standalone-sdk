@@ -32,6 +32,8 @@
 #include "fprintk.h"
 #include "fdebug.h"
 #include "fgic_v3.h"
+#include "fgeneric_timer.h"
+#include "fsleep.h"
 
 #define MAX_HANDLERS 1024
 
@@ -368,6 +370,62 @@ void InterruptEarlyInit(void)
 
 }
 
+#define TIMER_PRIORITY 8
+
+u32 rpr_array[2] = {0};
+
+/**
+ * @name: InterruptStepHandler
+ * @msg:  Generic timer interrupt handler function, executed twice
+ * @param vector Irq num, Don't need attention
+ * @param param  contains a pointer to the driver instance
+ * @return void
+ */
+static void InterruptStepHandler(s32 vector, void *param)
+{
+    static u16 interrupt_count = 0;
+    if (vector != GENERIC_TIMER_NS_IRQ_NUM)
+		return;
+    
+    rpr_array[interrupt_count] = FGicGetICC_RPR();
+
+    interrupt_count ++;
+    InterruptSetPriority(GENERIC_TIMER_NS_IRQ_NUM, TIMER_PRIORITY + 1);
+    GenericTimerSetTimerValue(GENERIC_TIMER_ID0, 1000);
+
+	if(interrupt_count == 2)
+	{
+		GenericTimerStop(GENERIC_TIMER_ID0);
+		InterruptMask(GENERIC_TIMER_NS_IRQ_NUM);
+	}
+}
+
+/**
+ * @name: InterruptStep
+ * @msg:  Get interrupt rpr step, used for priority conversion under different firmware
+ * @param void
+ * @return {u32} interrupt rpr step
+ */
+static u32 InterruptStep(void)
+{
+	/* stop timer */
+	GenericTimerStop(GENERIC_TIMER_ID0);
+    
+    /* setup and enable interrupt */
+    InterruptSetPriority(GENERIC_TIMER_NS_IRQ_NUM, TIMER_PRIORITY);
+    InterruptInstall(GENERIC_TIMER_NS_IRQ_NUM, InterruptStepHandler, NULL, NULL);
+    InterruptUmask(GENERIC_TIMER_NS_IRQ_NUM);
+
+	GenericTimerSetTimerValue(GENERIC_TIMER_ID0, 1000);
+	GenericTimerInterruptEnable(GENERIC_TIMER_ID0);
+	GenericTimerStart(GENERIC_TIMER_ID0);
+    INTERRUPT_ENABLE();
+    fsleep_millisec(5);
+    INTERRUPT_DISABLE();
+    u32 step = rpr_array[1] - rpr_array[0];
+    return step;
+
+}
 
 /**
  * @name: InterruptInit
@@ -401,15 +459,22 @@ void InterruptInit(InterruptDrvType *int_driver_p, u32 instance_id, INTERRUPT_RO
     FGicCpuInterfaceInit();
 
     /* ICC_BPR1_EL1 use gggg.ssss group field */
-    InterruptSetPriorityGroupBits(IRQ_GROUP_PRIORITY_3); 
+    InterruptSetPriorityGroupBits(IRQ_GROUP_PRIORITY_4); 
+    
+    u32 step = InterruptStep();
 
-    FGicSetICC_PMR(0xff);
-    int mask = FGicGetICC_PMR();
-
-    if(mask == 0xf8)
+    if (step == 8)
+    {
         need_translate = 1;
-    else
+    }
+    else if (step == 16)
+    {
         need_translate = 0;
+    }
+    else
+    {
+        printf("rpr step is invalid.\n");
+    }
 }
 
 /**

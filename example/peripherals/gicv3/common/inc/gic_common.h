@@ -28,6 +28,7 @@
 #include "fparameters.h"
 #include "sdkconfig.h"
 #include "fdebug.h"
+#include "fmmu.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -78,6 +79,12 @@ enum
 #define FGIC_WARRN(format, ...) FT_DEBUG_PRINT_W(FGIC_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FGIC_INFO(format, ...) FT_DEBUG_PRINT_I(FGIC_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FGIC_DEBUG(format, ...) FT_DEBUG_PRINT_D(FGIC_DEBUG_TAG, format, ##__VA_ARGS__)
+
+static inline void FGicV3TestInit(void)
+{
+    FMmuMap((uintptr)CONFIG_FGIC_SPI_UART_INSTANCE_ADDRESS,(uintptr)CONFIG_FGIC_SPI_UART_INSTANCE_ADDRESS, 0x1000, (MT_NORMAL | MT_P_RW_U_NA)) ;  
+    FMmuMap((uintptr)SHARE_BUFFER_BASE,(uintptr)SHARE_BUFFER_BASE, 0x1000, (MT_NORMAL | MT_P_RW_U_NA)) ;  
+}
 
 #ifdef __cplusplus
 }

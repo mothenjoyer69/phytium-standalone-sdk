@@ -60,7 +60,8 @@ static FError FSerialPolled(FPl011 *uart_ptr)
 {
     int i = 0;
     u32 poll_total_send_count, recv_count, poll_bad_byte_count = 0;
-
+    int timeout = 1000;
+    FError ret = FT_SUCCESS;
     /* Use local loopback mode. */
     FPl011SetOperMode(uart_ptr, FPL011_OPER_MODE_LOCAL_LOOP);
     for (i = 0; i < POLL_TEST_BUFFER_SIZE; i++)
@@ -71,7 +72,17 @@ static FError FSerialPolled(FPl011 *uart_ptr)
 
     poll_total_send_count = FPl011Send(uart_ptr, send_buffer_p, POLL_TEST_BUFFER_SIZE);
     while (FUART_ISTRANSMITBUSY(uart_ptr->config.base_address))
-        ;
+    {
+        if (--timeout == 0)
+        {
+            break;
+        }     
+    }
+    if(timeout == 0)
+    {
+        printf("TX timeout! \r\n");
+        return ERR_GENERAL;
+    }
     if (poll_total_send_count != POLL_TEST_BUFFER_SIZE)
     {
         printf("Polled send is error %d!\n", poll_total_send_count);
@@ -82,8 +93,16 @@ static FError FSerialPolled(FPl011 *uart_ptr)
     while (recv_count < POLL_TEST_BUFFER_SIZE)
     {
         recv_count += FPl011Receive(uart_ptr, &recv_buffer_p[recv_count], (POLL_TEST_BUFFER_SIZE - recv_count));
+        if (--timeout == 0)
+        {
+            break;
+        }     
     }
-
+    if(timeout == 0)
+    {
+        printf("RX timeout! \r\n");
+        return ERR_GENERAL;
+    }
     /* Verify the entire receive buffer was successfully received */
     for (i = 0; i < POLL_TEST_BUFFER_SIZE; i++)
     {
@@ -193,7 +212,7 @@ int FSerialPollExample()
             printf("FSerialPollInit uart_id :%d is error!\n",id);
             break;
         }
-           
+        
         /* poll mode enable */
         ret = FSerialPolled(&uart_p);
         if (ret != FT_SUCCESS)

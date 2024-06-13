@@ -170,7 +170,7 @@ static inline void FGpioWriteRegDir(FGpio *const pin, const u32 reg_val)
 void FGpioSetDirection(FGpio *const pin, FGpioDirection dir)
 {
     FASSERT(pin);
-    FASSERT_MSG(pin->is_ready == FT_COMPONENT_IS_READY, "gpio instance not is yet inited !!!");
+    FASSERT_MSG(pin->is_ready == FT_COMPONENT_IS_READY, "gpio instance is not yet inited !!!");
     u32 reg_val;
 
     reg_val = FGpioReadRegDir(pin);
@@ -202,7 +202,7 @@ void FGpioSetDirection(FGpio *const pin, FGpioDirection dir)
 FGpioDirection FGpioGetDirection(FGpio *const pin)
 {
     FASSERT(pin);
-    FASSERT_MSG(pin->is_ready == FT_COMPONENT_IS_READY, "gpio instance not is yet inited !!!");
+    FASSERT_MSG(pin->is_ready == FT_COMPONENT_IS_READY, "gpio instance is not yet inited !!!");
     u32 reg_val = FGpioReadRegDir(pin);
     return (BIT(pin->config.pin) & reg_val) ? FGPIO_DIR_OUTPUT : FGPIO_DIR_INPUT;
 }
@@ -301,7 +301,7 @@ static inline u32 FGpioReadRegInput(FGpio *const pin)
 FError FGpioSetOutputValue(FGpio *const pin, const FGpioVal output)
 {
     FASSERT(pin);
-    FASSERT_MSG(pin->is_ready == FT_COMPONENT_IS_READY, "gpio instance not is yet inited !!!");
+    FASSERT_MSG(pin->is_ready == FT_COMPONENT_IS_READY, "gpio instance is not yet inited !!!");
 
     u32 reg_val;
 
@@ -325,9 +325,7 @@ FError FGpioSetOutputValue(FGpio *const pin, const FGpioVal output)
         FASSERT(0);
     }
 
-    FGPIO_INFO("Output val 0x%x", reg_val);
     FGpioWriteRegVal(pin, reg_val);
-    FGPIO_INFO("Output val 0x%x", FGpioReadRegVal(pin));
     return FGPIO_SUCCESS;    
 }
 

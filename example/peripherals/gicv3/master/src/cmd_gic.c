@@ -33,6 +33,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "gic_common.h"
 #include "ppi_example.h"
 #include "sgi_example.h"
 #include "spi_example.h"
@@ -54,7 +55,12 @@ static void FGicExampleUsage(void)
 static int FGicExampleEntry(int argc, char *argv[])
 {
     int ret = 0;
-
+    static int init_flg = 0 ;
+    if(init_flg == 0)
+    {
+        FGicV3TestInit() ;
+        init_flg = 1 ;
+    }
     /* check input args of example, exit if invaild */
     if (argc < 2)
     {

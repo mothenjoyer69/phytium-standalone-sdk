@@ -125,8 +125,8 @@ sfud_err sfud_spi_port_init(sfud_flash *flash)
 ret:
     flash->spi.lock = spi_lock;
     flash->spi.unlock = spi_unlock;
-    flash->retry.delay = retry_delay_100us; /* about 100 microsecond delay */
-    flash->retry.times = 50000; 
+    flash->retry.delay = retry_delay_100us; /* about 100 microsecond delay for once try */
+    flash->retry.times = 100 * 10000; /* default 100s delay */
 
     return result;
 }

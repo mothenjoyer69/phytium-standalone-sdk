@@ -29,6 +29,7 @@
 #include "fcache.h"
 #include "fdebug.h"
 #include "fprintk.h"
+#include "ftypes.h"
 /* This version doesn't work for 64-bit ABIs - Erik */
 
 /* These typedefs need to be handled better */
@@ -1024,12 +1025,12 @@ static FError Elf64GetTargetSection(unsigned long addr,char *section_name ,u8 *d
                 f_printk("There is no space section \r\n");
                 return FELF_SECTION_NO_SPACE;
             }
-            printf("*length_p is %d \r\n",*length_p);
+            printf("*length_p is %"PRIu32" \r\n",*length_p);
             if (shdr->sh_size < *length_p)
             {
                 *length_p = shdr->sh_size;
             }
-
+            
             image = (unsigned char *)addr + (unsigned long)shdr->sh_offset;
             memcpy((void *)(uintptr)data_get,
                    (const void *)image, *length_p);
@@ -1100,7 +1101,7 @@ static FError Elf32GetTargetSection(unsigned long addr,char *section_name ,u8 *d
                 (long)shdr->sh_size);
 
             printf("copy num is \r\n");
-            printf("*length_p is %d \r\n",*length_p);
+            printf("*length_p is %"PRIu32"\r\n",*length_p);
             if(shdr->sh_size < *length_p)
             {
                 *length_p = shdr->sh_size;

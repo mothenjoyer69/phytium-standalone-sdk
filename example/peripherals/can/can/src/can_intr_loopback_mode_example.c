@@ -406,6 +406,7 @@ int FCanIntrLoopbackExample()
         }
     }
 
+exit:
     for (can_id = FCAN0_ID; can_id < FCAN_NUM; can_id++)
     {
         /* interrupt deinit */
@@ -413,10 +414,8 @@ int FCanIntrLoopbackExample()
         /* can deinit */
         FCanDeInitialize(&can[can_id]);
     }
-    
     FIOMuxDeInit();/*init iomux */
     
-exit:
     /* print message on example run result */
     if (ret == FT_SUCCESS && can0_recv_irq_flag == 1 && can1_recv_irq_flag == 1)
     {

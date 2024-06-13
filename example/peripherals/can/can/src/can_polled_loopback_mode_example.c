@@ -234,6 +234,7 @@ int FCanPolledLoopbackExample()
             printf("Can 0 recv is equal to can 1 send, use extern frame.\n");  
     }
     
+exit:
     for (can_id = FCAN0_ID; can_id < FCAN_NUM; can_id++)
     {
         /*can deinit */
@@ -242,7 +243,6 @@ int FCanPolledLoopbackExample()
 
     FIOMuxDeInit();/*init iomux */
     
-exit:
     /* print message on example run result */
     if (ret == FT_SUCCESS)
     {

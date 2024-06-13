@@ -69,11 +69,11 @@ struct IrqDesc
 #define IRQ_MODE_TRIG_LEVEL (0x00) /* Trigger: level triggered interrupt */
 #define IRQ_MODE_TRIG_EDGE (0x01)  /* Trigger: edge triggered interrupt */
 
-#define IRQ_GROUP_PRIORITY_3    3 /* group priority valid mask is bit[7:4], subpriority valid mask is bit[3:0] */
-#define IRQ_GROUP_PRIORITY_4    4 /* group priority valid mask is bit[7:5], subpriority valid mask is bit[4:0] */
-#define IRQ_GROUP_PRIORITY_5    5 /* group priority valid mask is bit[7:6], subpriority valid mask is bit[5:0] */
-#define IRQ_GROUP_PRIORITY_6    6 /* group priority valid mask is bit[7],   subpriority valid mask is bit[6:0] */
-#define IRQ_GROUP_PRIORITY_7    7 /* No preemption */
+#define IRQ_GROUP_PRIORITY_3    3 /* group priority valid mask is bit[7:3], subpriority valid mask is bit[2:0] */
+#define IRQ_GROUP_PRIORITY_4    4 /* group priority valid mask is bit[7:4], subpriority valid mask is bit[3:0] */
+#define IRQ_GROUP_PRIORITY_5    5 /* group priority valid mask is bit[7:5], subpriority valid mask is bit[4:0] */
+#define IRQ_GROUP_PRIORITY_6    6 /* group priority valid mask is bit[7:6], subpriority valid mask is bit[5:0] */
+#define IRQ_GROUP_PRIORITY_7    7 /* group priority valid mask is bit[7],   subpriority valid mask is bit[6:0] */
 
 
 #define IRQ_PRIORITY_OFFSET     4   /* implemented priority bit offset  */

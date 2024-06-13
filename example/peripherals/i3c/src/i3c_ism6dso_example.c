@@ -126,10 +126,10 @@ int FI3cIsm6dsoExample()
         }
     }
     printf("I3c ism6dso read data test successfully.\n");
-    
+
+exit:
     /* i3c deinit */
     FI3cDeInitialize(&i3c_ctrl);
-exit:
     /* print message on example run result */
     if (ret == FT_SUCCESS)
     {

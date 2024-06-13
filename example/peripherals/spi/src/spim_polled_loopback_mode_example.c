@@ -90,10 +90,9 @@ int FSpimPolledLoopbackExample()
         goto exit;
     }
 
+exit:
     /*spim deinit*/
     FSpimOpsDeInit();
-
-exit:
     if (ret == FT_SUCCESS)
     {
         printf("%s@%d: Spim polled loopback mode example [success].\r\n", __func__, __LINE__);

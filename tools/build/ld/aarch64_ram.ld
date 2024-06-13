@@ -1,5 +1,10 @@
 #include "sdkconfig.h"
 
+#ifndef CONFIG_MMU_PAGE_SIZE
+#define CONFIG_MMU_PAGE_SIZE 0x1000
+#endif
+
+
 MEMORY
 {
     MEMORY_SPACE (rwx) : ORIGIN = CONFIG_IMAGE_LOAD_ADDRESS, LENGTH = CONFIG_IMAGE_MAX_LENGTH
@@ -12,6 +17,7 @@ ENTRY(_vector_table)
 SECTIONS
 {
     .text : {
+        __text_region_start = .;
         KEEP (*(.vectors))
         *(.boot)
         *(.text)
@@ -25,6 +31,32 @@ SECTIONS
         *(.ARM.extab)
         *(.gnu.linkonce.armextab.*)
     } > MEMORY_SPACE
+
+    . = ALIGN(CONFIG_MMU_PAGE_SIZE);
+    __text_region_end = .;
+    __text_region_size = __text_region_end - __text_region_start ;  
+
+    __rodata_region_start = .;
+    .rodata (ALIGN(64)): {
+    __rodata_start = .;
+    *(.rodata)
+    *(.rodata.*)
+    *(.gnu.linkonce.r.*)
+    __rodata_end = .;
+    } > MEMORY_SPACE
+
+    .rodata1 (ALIGN(64)): {
+    __rodata1_start = .;
+    *(.rodata1)
+    *(.rodata1.*)
+    __rodata1_end = .;
+    } > MEMORY_SPACE
+
+    . = ALIGN(CONFIG_MMU_PAGE_SIZE);
+    __rodata_region_end = .;
+    __rodata_region_size = __rodata_region_end - __rodata_region_start ;
+
+    _image_ram_start = .;
 
     .got : {
     *(.got)
@@ -90,14 +122,6 @@ SECTIONS
     __exidx_end = .;
     } > MEMORY_SPACE
 
-    .rodata (ALIGN(64)): {
-    __rodata_start = .;
-    *(.rodata)
-    *(.rodata.*)
-    *(.gnu.linkonce.r.*)
-    __rodata_end = .;
-    } > MEMORY_SPACE
-
     .le_shell  (ALIGN(64)):{
         . = ALIGN(4096);
         _shell_command_start = .;
@@ -115,12 +139,7 @@ SECTIONS
         __usbh_class_info_end__ = .;
     }> MEMORY_SPACE
 #endif
-    .rodata1 (ALIGN(64)): {
-    __rodata1_start = .;
-    *(.rodata1)
-    *(.rodata1.*)
-    __rodata1_end = .;
-    } > MEMORY_SPACE
+
 
     /* 定义 amp_img section */
     .amp_img :
@@ -182,14 +201,20 @@ SECTIONS
     } > MEMORY_SPACE
 
     .stack (NOLOAD) : {
-        . = ALIGN(64);
-        _el1_stack_end = .;
-        . += CONFIG_STACK_SIZE + CONFIG_ELOG_LINE_BUF_SIZE;
+        __el1_stack_end = .;
+        . += CONFIG_STACK_SIZE;
         __el1_stack = .;
+
     } > MEMORY_SPACE
+
+    . = ALIGN(CONFIG_MMU_PAGE_SIZE);
+    _image_ram_end = .;
+    _image_ram_size = _image_ram_end - _image_ram_start ;
+
 
 #ifdef  CONFIG_USE_OPENAMP
 #include "ft_openamp.ld"
 #endif
+
     
 }

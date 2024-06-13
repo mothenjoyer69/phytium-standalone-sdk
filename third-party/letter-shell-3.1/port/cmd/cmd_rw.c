@@ -31,7 +31,7 @@
 #include "ftypes.h"
 #include "fdebug.h"
 
-static int RwWriteRegister(u32 reg_addr, u32 reg_val, u32 bit_width)
+static int RwWriteRegister(uintptr reg_addr, fsize_t reg_val, u32 bit_width)
 {
 	if (bit_width > 4)
 		return -1;
@@ -46,7 +46,7 @@ static int RwWriteRegister(u32 reg_addr, u32 reg_val, u32 bit_width)
 	return 0;
 }
 
-static int RwReadRegister(u32 reg_addr, u32 *reg_val_p, u32 bit_width, u32 len)
+static int RwReadRegister(u32 reg_addr, fsize_t *reg_val_p, u32 bit_width, u32 len)
 {
 	if ((bit_width > 4) || (NULL == reg_val_p))
 		return -1;
@@ -74,11 +74,13 @@ static void RwCmdUsage()
 	printf("	rw -r [bit width] [address] [cnt=1]: read bits from address and print, by default read 1 bits\r\n");
 }
 
+
+
 static int RwCmdEntry(int argc, char *argv[])
 {
 	int ret = 0;
-	u32 reg_addr = 0;
-	u32 reg_val = 0;
+	uintptr reg_addr = 0;
+	fsize_t reg_val = 0;
 	u32 bit_width = 0;
 	u32 read_cnt = 1;
 
@@ -97,7 +99,7 @@ static int RwCmdEntry(int argc, char *argv[])
 		}
 
 		bit_width = strtoul(argv[2], NULL, 0);
-		reg_addr = strtoul(argv[3], NULL, 0);
+		reg_addr = (uintptr)strtoul(argv[3], NULL, 0);
 		reg_val = strtoul(argv[4], NULL, 0);
 		ret = RwWriteRegister(reg_addr, reg_val, bit_width);
 
@@ -107,7 +109,7 @@ static int RwCmdEntry(int argc, char *argv[])
 		}
 		else
 		{
-			LSUserPrintf("set 0x%x = 0x%x\r\n", reg_addr, reg_val);
+			LSUserPrintf("set 0x%p =%zx \r\n", (void *)reg_addr, reg_val);
 		}
 	}
 	else if (!strcmp(argv[1], "-r"))
@@ -135,7 +137,7 @@ static int RwCmdEntry(int argc, char *argv[])
 		}
 		else
 		{
-			LSUserPrintf("get 0x%x = 0x%x\r\n", reg_addr, reg_val);
+			LSUserPrintf("get 0x%p = %zx\r\n", (void *)reg_addr, reg_val);
 			LSUserSetResult(reg_val);
 		}
 	}

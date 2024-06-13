@@ -23,6 +23,7 @@
  * 1.1   wangxiaodong  2022/9/23  improve functions
  * 1.2   zhangyan      2022/12/7  improve functions
  * 1.3   huangjin      2023/10/31 improve functions
+ * 1.4   huangjin      2024/5/24 improve functions
  */
 
 #include "string.h"
@@ -664,6 +665,146 @@ FError FCanRecv(FCanCtrl *instance_p, FCanFrame *frame_p)
 }
 
 /**
+ * @name: FCanFrameToBuf
+ * @msg: convert data frames to buf.
+ * @param {FCanCtrl} *instance_p, pointer to a FCanCtrl structure that contains
+ *                the configuration information for the specific can module.
+ * @param {FCanFrame} *frame_p, can message send struct.
+ * @param {u32} *buf, can tx fifo value.
+ * @return returns the register value needed to write len.
+ */
+u32 FCanFrameToBuf(FCanCtrl *instance_p, FCanFrame *frame_p, u32 *buf)
+{
+    int i = 0, j = 0;
+    u32 id = 0, dlc = 0, len = 0;
+    
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+
+    /* 获取发送数据长度 */
+    u32 can_send_dlc = FCanSetDlcLen(frame_p->candlc);
+
+    /* 根据use_canfd判断dlc是否有效 */
+    if (instance_p->use_canfd == FALSE)
+    {
+        if(can_send_dlc <= 8)
+        {
+            FCAN_DEBUG("FCanSend protocol is:%s\n", "can");
+            FASSERT(can_send_dlc <= 8);
+        }
+    }
+    else
+    {
+        FCAN_DEBUG("FCanSend protocol is:%s\n", "canfd");
+        FASSERT(instance_p->use_canfd == TRUE);
+    }
+
+    /* 扩展帧数据转换为id和dlc */
+    if (frame_p->canid & CAN_EFF_FLAG)
+    {
+        /* id */
+        id = FCAN_IDR_ID2_SET(frame_p->canid & CAN_EFF_MASK);
+        id |= FCAN_IDR_ID1_SET((frame_p->canid & CAN_EFF_MASK) >> (CAN_EFF_ID_BITS - CAN_SFF_ID_BITS));
+        /* The substibute remote TX request bit should be "1"
+         * for extended frames as in the Phytium CAN datasheet
+         */
+        id |= FCAN_IDR_IDE_MASK | FCAN_IDR_SRR_MASK;
+        if (frame_p->canid & CAN_RTR_FLAG)
+        {
+            id |= FCAN_IDR_RTR_MASK;
+        }
+        buf[len++] = be32_to_cpu(id);
+
+        /* dlc */
+        /* CAN-FD协议 扩展帧 */
+        if (instance_p->use_canfd == TRUE)
+        {
+            dlc = can_send_dlc << FCANFD_IDR_EDLC_SHIFT;
+            dlc |= FTCANFD_ID2_FDL_MASK;
+
+            /* enable brs-Bit Rate Switch  */
+            frame_p->flags |= CANFD_BRS;
+
+            if (frame_p->flags & CANFD_BRS)
+            {
+                dlc |= FTCANFD_ID2_BRS_MASK;
+            }
+
+            if (frame_p->flags & CANFD_ESI)
+            {
+                dlc |= FTCANFD_ID2_ESI_MASK;
+            }
+        }
+        /* CAN2.0协议 扩展帧 */
+        else
+        {
+            dlc = can_send_dlc << FCAN_IDR_EDLC_SHIFT;
+        }
+        buf[len++] = be32_to_cpu(dlc);
+    }
+    /* 标准帧数据转换为dlc */
+    else
+    {
+        /* id */
+        id = FCAN_IDR_ID1_SET(frame_p->canid & CAN_SFF_MASK);
+        if (frame_p->canid & CAN_RTR_FLAG)
+        {
+            id |= FCAN_IDR_SRR_MASK;
+        }
+        FCAN_DEBUG("FCanSend id = %#x\n", id);
+
+        /* dlc */
+        /* CAN-FD协议 标准帧 */
+        if (instance_p->use_canfd == TRUE)
+        {
+            dlc = ((can_send_dlc << FCANFD_IDR1_SDLC_SHIFT) | FTCANFD_IDR_PAD_MASK);
+
+            dlc |= FTCANFD_ID1_FDL_MASK;
+
+            /* enable brs-Bit Rate Switch  */
+            frame_p->flags |= CANFD_BRS;
+
+            if (frame_p->flags & CANFD_BRS)
+            {
+                dlc |= FTCANFD_ID1_BRS_MASK;
+            }
+
+            if (frame_p->flags & CANFD_ESI)
+            {
+                dlc |= FTCANFD_ID1_ESI_MASK;
+            }
+        }
+        /* CAN2.0协议 标准帧 */
+        else
+        {
+            dlc = ((can_send_dlc << FCAN_IDR_SDLC_SHIFT) | FCAN_IDR_PAD_MASK);
+        }
+        FCAN_DEBUG("FCanSend dlc = %#x\n", dlc);
+
+        id |= dlc;
+        buf[len++] = be32_to_cpu(id);
+    }
+
+    /* 数据帧 */
+    if ( !(frame_p->canid & CAN_RTR_FLAG) )
+    {
+        j = 0;
+        for (i = frame_p->candlc; i > 0; i -= 4)
+        {
+            buf[len++] = *(u32 *)(frame_p->data + j);
+            j += 4;
+        }
+
+        if (i > 0)
+        {
+            buf[len++] = *(u32 *)(frame_p->data + j);
+        }
+    }
+
+    return len;
+}
+
+/**
  * @name: FCanSend
  * @msg: send can message by specific can instance.
  * @param {FCanCtrl} *instance_p, pointer to a FCanCtrl structure that contains
@@ -673,11 +814,13 @@ FError FCanRecv(FCanCtrl *instance_p, FCanFrame *frame_p)
  */
 FError FCanSend(FCanCtrl *instance_p, FCanFrame *frame_p)
 {
-    u32 id, dlc;
+    u32 len;
+    int i = 0;
+    u32 buf[ ((FCAN_DATA_LENGTH / 4) + 2) ] = {0};
 
-    int i = 0, j = 0;
     FASSERT(instance_p != NULL);
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+
     uintptr base_address = instance_p->config.base_address;
 
     /* 判断发送FIFO是否还有可用空间 */
@@ -704,136 +847,14 @@ FError FCanSend(FCanCtrl *instance_p, FCanFrame *frame_p)
         }
     }
 
-    u32 can_send_dlc = FCanSetDlcLen(frame_p->candlc);
-    /* 根据use_canfd判断dlc是否有效 */
-    if (instance_p->use_canfd == FALSE)
+    /* 将can数据转化为对应的帧格式 */
+    len = FCanFrameToBuf(instance_p, frame_p, buf);
+    for (i = 0; i < len; i++)
     {
-        if(can_send_dlc <= 8)
-        {
-            FCAN_DEBUG("FCanSend protocol is:%s\n", "can");
-            FASSERT(can_send_dlc <= 8);
-        }
+        FCAN_WRITE_REG32(base_address, FCAN_TX_FIFO_OFFSET, buf[i]);
     }
-    else
-    {
-        FCAN_DEBUG("FCanSend protocol is:%s\n", "canfd");
-        FASSERT(instance_p->use_canfd == TRUE);
-    }
-
-    if (frame_p->canid & CAN_EFF_FLAG)
-    {
-        /* Extended CAN id format */
-        id = FCAN_IDR_ID2_SET(frame_p->canid & CAN_EFF_MASK);
-        id |= FCAN_IDR_ID1_SET((frame_p->canid & CAN_EFF_MASK) >>
-                               (CAN_EFF_ID_BITS - CAN_SFF_ID_BITS));
-
-        /* The substibute remote TX request bit should be "1"
-         * for extended frames as in the Phytium CAN datasheet
-         */
-        id |= FCAN_IDR_IDE_MASK | FCAN_IDR_SRR_MASK;
-        if (frame_p->canid & CAN_RTR_FLAG)
-        {
-            id |= FCAN_IDR_RTR_MASK;
-        }
-
-        if (instance_p->use_canfd == TRUE)
-        {
-            dlc = can_send_dlc << FCANFD_IDR_EDLC_SHIFT;
-            dlc |= FTCANFD_ID2_FDL_MASK;
-
-            /* enable brs-Bit Rate Switch  */
-            frame_p->flags |= CANFD_BRS;
-
-            if (frame_p->flags & CANFD_BRS)
-            {
-                dlc |= FTCANFD_ID2_BRS_MASK;
-            }
-
-            if (frame_p->flags & CANFD_ESI)
-            {
-                dlc |= FTCANFD_ID2_ESI_MASK;
-            }
-        }
-        else
-        {
-            dlc = can_send_dlc << FCAN_IDR_EDLC_SHIFT;
-        }
-
-        FCAN_DEBUG("FCanSend id = %#x\n", id);
-        FCAN_DEBUG("FCanSend dlc = %#x\n", dlc);
-        FCAN_WRITE_REG32(base_address, FCAN_TX_FIFO_OFFSET, be32_to_cpu(id));
-        FCAN_WRITE_REG32(base_address, FCAN_TX_FIFO_OFFSET, be32_to_cpu(dlc));
-    }
-    else
-    {
-        /* Standard CAN id format */
-        id = FCAN_IDR_ID1_SET(frame_p->canid & CAN_SFF_MASK);
-
-        if (frame_p->canid & CAN_RTR_FLAG)
-        {
-            id |= FCAN_IDR_SRR_MASK;
-        }
-
-        FCAN_DEBUG("instance_p->use_canfd = %d, can_send_dlc = %d \n",
-                   instance_p->use_canfd, can_send_dlc);
-
-        if (instance_p->use_canfd == TRUE)
-        {
-            dlc = ((can_send_dlc << FCANFD_IDR1_SDLC_SHIFT) | FTCANFD_IDR_PAD_MASK);
-
-            dlc |= FTCANFD_ID1_FDL_MASK;
-
-            /* enable brs-Bit Rate Switch  */
-            frame_p->flags |= CANFD_BRS;
-
-            if (frame_p->flags & CANFD_BRS)
-            {
-                dlc |= FTCANFD_ID1_BRS_MASK;
-            }
-
-            if (frame_p->flags & CANFD_ESI)
-            {
-                dlc |= FTCANFD_ID1_ESI_MASK;
-            }
-        }
-        else
-        {
-            dlc = ((can_send_dlc << FCAN_IDR_SDLC_SHIFT) | FCAN_IDR_PAD_MASK);
-        }
-
-        id |= dlc;
-        FCAN_DEBUG("FCanSend id = %#x\n", id);
-        FCAN_WRITE_REG32(base_address, FCAN_TX_FIFO_OFFSET, be32_to_cpu(id));
-
-    }
-
-    if (!(frame_p->canid & CAN_RTR_FLAG))
-    {
-        j = 0;
-        for (i = frame_p->candlc; i > 0; i -= 4)
-        {
-            FCAN_WRITE_REG32(base_address, FCAN_TX_FIFO_OFFSET, *(u32 *)(frame_p->data + j));
-            j += 4;
-        }
-
-        if (i > 0)
-        {
-            FCAN_WRITE_REG32(base_address, FCAN_TX_FIFO_OFFSET, *(u32 *)(frame_p->data + j));
-        }
-
-    }
-
-    /* triggers tranmission */
-    if (FCAN_READ_REG32(base_address, FCAN_CTRL_OFFSET) & FCAN_CTRL_TXREQ_MASK)
-    {
-        return FCAN_SUCCESS;
-    }
-    else
-    {
-        FCAN_WARN("Monitoring mode cannot send message!!!");
-        return FCAN_FAILURE;
-    }
-
+    
+    return FCAN_SUCCESS;
 }
 
 /**
@@ -1085,6 +1106,22 @@ void FCanIdMaskFilterEnable(FCanCtrl *instance_p)
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     config_p = &instance_p->config;
     FCAN_SETBIT(config_p->base_address, FCAN_CTRL_OFFSET, FCAN_CTRL_AIME_MASK);
+}
+
+/**
+ * @name: FCanDmaEnable
+ * @msg:  Set the can dma enable.
+ * @param {FCanCtrl} *instance_p, instance of FCanCtrl controller
+ * @param {u32} enable_mode,FCAN_DMA_CTRL_TFRE_SET or FCAN_DMA_CTRL_RFRE_SET
+ * @return {*}
+ */
+void FCanDmaEnable(FCanCtrl *instance_p, u32 enable_mode)
+{
+    FCanConfig *config_p;
+    FASSERT(instance_p != NULL);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    config_p = &instance_p->config;
+    FCAN_SETBIT(config_p->base_address, FCAN_DMA_CTRL_OFFSET, enable_mode);
 }
 
 /**

@@ -308,6 +308,11 @@ static sfud_err hardware_init(sfud_flash *flash) {
                     flash->chip.write_mode = flash_chip_table[i].write_mode;
                     flash->chip.erase_gran = flash_chip_table[i].erase_gran;
                     flash->chip.erase_gran_cmd = flash_chip_table[i].erase_gran_cmd;
+                    flash->chip.chip_erase_time = flash_chip_table[i].chip_erase_time;
+                    if (flash->chip.chip_erase_time != -1)
+                    {
+                        flash->retry.times = flash->chip.chip_erase_time * 10000; /* unit is 100us */
+                    }
                     break;
                 }
             }

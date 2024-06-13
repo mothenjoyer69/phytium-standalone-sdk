@@ -126,7 +126,7 @@ int FPpiExample(void)
 
     FGicPpiEarlyInit();
     FGicPpiInit(tick_rate_hz, priority);
-    FGicPpiTest();
+    err = FGicPpiTest();
 
     /* print message on example run result */
     if (FGIC_EXAMPLE_OK == err)

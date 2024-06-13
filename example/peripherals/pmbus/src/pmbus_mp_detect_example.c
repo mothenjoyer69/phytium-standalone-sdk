@@ -221,6 +221,7 @@ int FPmbusMpDetectExample(void)
     }
 
 end:
+    FI2cDeInitialize(&pmbus_instance);
     if (0 == err)
     {
         printf("\r\n%s@%d: PMBus MP-chip detect example [success].\r\n", __func__, __LINE__);

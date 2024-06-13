@@ -147,6 +147,8 @@ int FPinGpioLowLevelExample(void)
         flag = 0;
     }
 
+    /* deinit pin */
+    FIOMuxDeInit();
     /* print message on example run result */
     if (1 == flag)
     {

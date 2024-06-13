@@ -261,6 +261,8 @@ int FPinGpioPwmExample(void)
     fsleep_millisec(pwm_total_ms);
     printf("Pwm output done.\r\n");
 
+exit:
+    FIOMuxDeInit();
     /* tick revoke and deinit */
     RevokeSysTick();
     FPwmStop(&pwm_output_1);
@@ -268,7 +270,6 @@ int FPinGpioPwmExample(void)
     FGpioDeInitialize(&output_pin_instance_1);
     FGpioDeInitialize(&output_pin_instance_2);
 
-exit:
     /* print message on example run result */
     if (0 == ret)
     {

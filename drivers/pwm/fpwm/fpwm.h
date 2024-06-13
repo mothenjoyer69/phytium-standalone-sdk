@@ -200,7 +200,7 @@ FError FPwmDbVariableGet(FPwmCtrl *pctrl, FPwmDbVariableConfig *db_cfg_p);
 FError FPwmVariableSet(FPwmCtrl *pctrl, u32 channel, FPwmVariableConfig *pwm_cfg_p);
 
 /* get pwm channel configuration */
-FError FPwmVariableGet(FPwmCtrl *pctrl, u32 channel, FPwmVariableConfig *pwm_cfg_p);
+void FPwmVariableGet(FPwmCtrl *pctrl, u32 channel, FPwmVariableConfig *pwm_cfg_p);
 
 /* config pwm pulse, pwm_ccr is less than pwm_period */
 FError FPwmPulseSet(FPwmCtrl *pctrl, u32 channel, u16 pwm_ccr);

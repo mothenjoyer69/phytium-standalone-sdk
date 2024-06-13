@@ -526,7 +526,7 @@ _WEAK void FUnwindBacktrace(void * regs)
 		__asm__ volatile ("mov %0, pc":"=r"(frame.pc));
 	}
     
-    printf("please use: addr2line -e <project name>.elf -a -f %08x", frame.pc);
+    printf("please use: addr2line -e <project name>.elf -a -f %08lx", frame.pc);
 	while (1)
 	{
 		/* Determine the sp_high */
@@ -542,7 +542,7 @@ _WEAK void FUnwindBacktrace(void * regs)
 		{
 			break;
 		}
-		printf(" %08x", frame.pc);
+		printf(" %08lx", frame.pc);
 	}
 	printf("\n") ;
 }

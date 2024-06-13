@@ -28,6 +28,7 @@
 #include "ftypes.h"
 #include "finterrupt.h"
 #include "fcache.h"
+#include "fmmu.h"
 
 #include "sdkconfig.h"
 #ifndef SDK_CONFIG_H__

@@ -13,7 +13,7 @@
  * 
  * FilePath: fpmu.h
  * Created Date: 2023-10-31 08:59:10
- * Last Modified: 2023-11-13 19:34:52
+ * Last Modified: 2024-06-03 15:39:11
  * Description:  This file is for aarch32 pmu base interface
  * 
  * Modify History:
@@ -191,12 +191,12 @@ static inline u32 FPmuPmceid1(void)
 
 static inline void FPmuPmccfiltrSet(u32 event_type_config)
 {
-    AARCH32_WRITE_SYSREG_32(FPMU_PMCCFILTR,event_type_config) ;
+    (void)AARCH32_WRITE_SYSREG_32(FPMU_PMCCFILTR,event_type_config) ;
 }
 
 static inline u32 FPmuPmccfiltrGet(void)
 {
-    AARCH32_READ_SYSREG_32(FPMU_PMCCFILTR) ;
+    return AARCH32_READ_SYSREG_32(FPMU_PMCCFILTR) ;
 }
 
 

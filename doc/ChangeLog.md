@@ -1,3 +1,76 @@
+# Phytium Standalone SDK 2024-06-13 ChangeLog
+
+Change Log since 2024-06-11
+
+## arch
+
+- add some el2 registers for trace
+
+## common
+
+- get rpr steps in interrupt initialization
+
+# Phytium Standalone SDK 2024-06-12 ChangeLog
+
+## example
+
+- change some example and deinit function
+
+# Phytium Standalone SDK 2024-06-11 ChangeLog
+
+Change Log since 2024-06-11
+
+## third-party
+
+- add sfud chip erase time feature
+
+# Phytium Standalone SDK 2024-06-11 ChangeLog
+
+Change Log since 2024-06-06
+
+## example
+
+- change tftboot to tftpboot
+- change some example for no device
+
+## thir-party
+
+- change sd retry time 
+
+- change FSDIFHOST_PollingCardDetectStatus function to support no sd card detect
+
+# Phytium Standalone SDK 2024-06-06 ChangeLog
+
+Change Log since 2024-06-03
+
+## arch
+
+- add the mmu function
+
+## example
+
+- add mmu example
+
+# Phytium Standalone SDK 2024-06-03 ChangeLog
+
+Change Log since 2024-05-31
+
+## example
+
+- add can_dma_example
+
+## drivers
+
+- modify can driver to support dma mode
+
+# Phytium Standalone SDK 2024-05-31 ChangeLog
+
+Change Log since 2024-05-31
+
+## example
+
+- add example to test delay interface
+
 # Phytium Standalone SDK 2024-05-31 ChangeLog
 
 Change Log since 2024-05-23

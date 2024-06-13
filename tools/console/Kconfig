@@ -89,7 +89,7 @@
 
     config CONSOLE_UPLOAD_DIR
         string "Folder to save uploading image"
-        default "/mnt/d/tftboot"
+        default "/mnt/d/tftpboot"
         help
             Set where to put bin/elf image before upload
 

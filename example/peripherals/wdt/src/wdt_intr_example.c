@@ -122,11 +122,12 @@ int FWdtIntrExample()
     fsleep_seconds(8);
     /*watchdog stop timing*/
     FWdtStop(&wdt_ctrl);
+
+exit:
     /* interrupt deinit */
     InterruptMask(wdt_ctrl.config.irq_num);
     /* watchdog deinit */
     FWdtDeInitialize(&wdt_ctrl);
-exit:
     if (FT_SUCCESS == ret)
     {
         printf("%s@%d: wdt interrupt example test [success].\r\n", __func__, __LINE__);

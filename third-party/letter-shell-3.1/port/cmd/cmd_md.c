@@ -99,13 +99,13 @@ static int MdCmdEntry(int argc, char *argv[])
 	while (n > 0)
 	{
 		len = (n > 16) ? 16 : n;
-		printf("%08lx: ", addr);
+		printf("%p: ", (void *)addr);
 		if (size == 1)
 		{
 			for (i = 0; i < len; i += size)
 			{
 				FtOut8((uintptr)(&buf[i]), (b = FtIn8(addr + i)));
-				printf(" %02lx", b);
+				printf(" %02x", b);
 			}
 		}
 		else if (size == 2)
@@ -113,7 +113,7 @@ static int MdCmdEntry(int argc, char *argv[])
 			for (i = 0; i < len; i += size)
 			{
 				FtOut16((uintptr)(&buf[i]), (w = FtIn16(addr + i)));
-				printf(" %04lx", w);
+				printf(" %04x", w);
 			}
 		}
 		else if (size == 4)
@@ -121,7 +121,7 @@ static int MdCmdEntry(int argc, char *argv[])
 			for (i = 0; i < len; i += size)
 			{
 				FtOut32((uintptr)(&buf[i]), (l = FtIn32(addr + i)));
-				printf(" %08lx", l);
+				printf(" %08" PRIx32, l);
 			}
 		}
 		else if (size == 8)
@@ -129,7 +129,7 @@ static int MdCmdEntry(int argc, char *argv[])
 			for (i = 0; i < len; i += size)
 			{
 				FtOut64((uintptr)(&buf[i]), (q = FtIn64(addr + i)));
-				printf(" %016llx", q);
+				printf(" %016" PRIx64, q);
 			}
 		}
 		printf("%*s", (16 - len) * 2 + (16 - len) / size + 4, "");

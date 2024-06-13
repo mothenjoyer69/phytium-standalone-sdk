@@ -139,12 +139,11 @@ int FPwmSingleChannelExample()
     /*disable pwm*/
     FPwmDisable(&pwm_ctrl, PWM_TEST_CHANNEL);
 
+exit:
     /*deinit pwm*/
     FPwmDeInitialize(&pwm_ctrl);
     /*deinit iopad*/
     FIOMuxDeInit();
-
-exit:
     /* print message on example run result */
     if (ret == FPWM_SUCCESS)
     {

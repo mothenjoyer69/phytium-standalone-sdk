@@ -44,9 +44,9 @@
 #define UART_CONTROLLER_ID  FUART1_ID /* as a reference for MIO config */
 
 #ifdef CONFIG_TARGET_PHYTIUMPI
-#define MIO_CONTROLLER_ID       FMIO2_ID
+    #define MIO_CONTROLLER_ID       FMIO2_ID
 #else
-#define MIO_CONTROLLER_ID       FMIO15_ID
+    #define MIO_CONTROLLER_ID       FMIO15_ID
 #endif
 
 /* FT-defined print form */
@@ -136,11 +136,11 @@ static void IntrTestHandler(void *args, u32 event, u32 event_data)
 }
 
 static FError FSerialMioTest()
-{    
+{
     int i;
     u32 intr_mask;
     u32 cpu_id;
-
+    u32 timeout = 10000000;
     total_received_count = 0;
     total_error_count = 0;
 
@@ -149,14 +149,14 @@ static FError FSerialMioTest()
     InterruptSetTargetCpus(uart_instance.config.irq_num, cpu_id);
     InterruptInstall(uart_instance.config.irq_num, (IrqHandler)FPl011InterruptHandler, &uart_instance, "uart");
     InterruptUmask(uart_instance.config.irq_num);
-	FPl011SetHandler(&uart_instance, IntrTestHandler, NULL);
-	FPl011SetRxFifoThreadhold(&uart_instance, FPL011IFLS_RXIFLSEL_1_4);
+    FPl011SetHandler(&uart_instance, IntrTestHandler, NULL);
+    FPl011SetRxFifoThreadhold(&uart_instance, FPL011IFLS_RXIFLSEL_1_4);
     FPl011SetTxFifoThreadHold(&uart_instance, FPL011IFLS_TXIFLSEL_1_2);
 
     intr_mask = (FPL011IMSC_RXIM | FPL011IMSC_TXIM |
-				 FPL011IMSC_RTIM | FPL011IMSC_FEIM |
-	             FPL011IMSC_PEIM | FPL011IMSC_BEIM |
-				 FPL011IMSC_OEIM);
+                 FPL011IMSC_RTIM | FPL011IMSC_FEIM |
+                 FPL011IMSC_PEIM | FPL011IMSC_BEIM |
+                 FPL011IMSC_OEIM);
     FPl011SetInterruptMask(&uart_instance, intr_mask);
 
     printf("UART intr init ==> base = %p, irq= %d \r\n", uart_instance.config.base_address, uart_instance.config.irq_num);
@@ -177,7 +177,15 @@ static FError FSerialMioTest()
 
     while ((total_error_count == 0) && ((total_send_count != TEST_BUFFER_SIZE) || (total_received_count != TEST_BUFFER_SIZE)))
     {
-        ;
+        if (--timeout ==  0)
+        {
+            break;
+        };
+    }
+    if(timeout == 0)
+    {
+        printf("TX timeout! \r\n");
+        return ERR_GENERAL;
     }
     for (i = 0; i < total_received_count; i++)
     {
@@ -197,7 +205,7 @@ static FError FSerialMioInit()
 
     /* MIO init */
     mio_ctrl.config = *FMioLookupConfig(MIO_CONTROLLER_ID);
-    
+
     ret = FMioFuncInit(&mio_ctrl, FMIO_FUNC_SET_UART);
     if (ret != FT_SUCCESS)
     {
@@ -228,12 +236,12 @@ static FError FSerialMioInit()
     }
 
     /* set UART */
-    FPl011SetOptions(&uart_instance, 
-                     FPL011_OPTION_UARTEN | FPL011_OPTION_FIFOEN | 
-                     FPL011_OPTION_RXEN | FPL011_OPTION_TXEN | 
+    FPl011SetOptions(&uart_instance,
+                     FPL011_OPTION_UARTEN | FPL011_OPTION_FIFOEN |
+                     FPL011_OPTION_RXEN | FPL011_OPTION_TXEN |
                      FPL011_OPTION_DTR | FPL011_OPTION_RTS);
-    printf("UART init is ok ==> baudrate:%d, data_bits:%d, parity:%d, stopbits:%d \r\n", 
-           uart_format.baudrate, uart_format.data_bits + 5, 
+    printf("UART init is ok ==> baudrate:%d, data_bits:%d, parity:%d, stopbits:%d \r\n",
+           uart_format.baudrate, uart_format.data_bits + 5,
            uart_format.parity, uart_format.stopbits + 1);
 
     return FT_SUCCESS;
@@ -267,7 +275,7 @@ static FError FSerialMioDeinit()
     /* set is_ready to no_ready */
     uart_instance.is_ready = 0U;
     printf("FSerialMioDeinit is ok.\r\n");
-    
+
     return FT_SUCCESS;
 }
 
@@ -282,7 +290,7 @@ int FSerialMioExample()
     {
         FSERIAL_ERROR("FSerialMioInit() error ==> mio_id: %d", MIO_CONTROLLER_ID);
     }
-        
+
     /* poll mode enable */
     ret = FSerialMioTest();
     if (ret != FT_SUCCESS)

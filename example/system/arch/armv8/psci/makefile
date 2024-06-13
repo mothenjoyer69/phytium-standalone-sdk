@@ -8,7 +8,7 @@ AMP_PATH += $(PROJECT_DIR)/psci_test/psci_slave
 
 include $(SDK_DIR)/tools/build/makeall.mk
 
-USR_BOOT_DIR	?= /mnt/d/tftboot
+USR_BOOT_DIR	?= /mnt/d/tftpboot
 
 backupconfig:
 	$(MAKE) -C ./psci_test backup_kconfig

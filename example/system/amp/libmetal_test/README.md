@@ -57,7 +57,7 @@
 make amp_make AMP_CONFIG=config2
 ```
 
-然后进行编译,在目标目录下/mnt/d/tftboot/生成 baremetal.elf 文件，如果您没有此路径，可自行使用packed_image.elf即可
+然后进行编译,在目标目录下/mnt/d/tftpboot/生成 baremetal.elf 文件，如果您没有此路径，可自行使用packed_image.elf即可
 
 #### boot 构建配置
 

@@ -21,6 +21,7 @@
  * ----- ------     --------    --------------------------------------
  * 1.0   zhangyan   2023/2/24   first release
  * 2.0   huangjin   2023/12/06  add can box test
+ * 2.1   huangjin   2024/5/24  add can dma example
  */
 
 /***************************** Include Files *********************************/
@@ -39,6 +40,7 @@
 #include "can_polled_loopback_mode_example.h"
 #include "can_id_filter_example.h"
 #include "can_box_example.h"
+#include "can_ddma_example.h"
 
 /* usage info function for can example */
 static void FCanExampleUsage(void)
@@ -48,7 +50,7 @@ static void FCanExampleUsage(void)
     printf("-- run can interrupt loopback mode example at controller \r\n");
     printf("can polled \r\n");
     printf("-- run can polled loopback mode example at controller\r\n");
-#if defined(CONFIG_TARGET_E2000)
+#if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD)
     printf("can filter \r\n");
     printf("-- run can id filter example at controller\r\n");
 #endif
@@ -60,6 +62,10 @@ static void FCanExampleUsage(void)
     printf("-- <ide> 0/1, default ide=0\r\n");
     printf("-- <send_times> send number of times, default times=1\r\n");
     printf("-- <recv_times> recv number of times, default times=1\r\n");
+#if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD)
+    printf("can dma \r\n");
+    printf("-- run can dma example at controller\r\n");
+#endif
 }
 
 /* entry function for can example */
@@ -91,7 +97,7 @@ static int FCanExampleEntry(int argc, char *argv[])
         ret = FCanPolledLoopbackExample();
     }
 
-#if defined(CONFIG_TARGET_E2000)
+#if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD)
     if (!strcmp(argv[1], "filter"))
     {
         ret = FCanIdFilterExample();
@@ -121,6 +127,13 @@ static int FCanExampleEntry(int argc, char *argv[])
 
         ret = FCanBoxTestExample(can_id, arb_baud, data_baud, ide, send_times, recv_times);
     }
+
+#if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD)
+    if (!strcmp(argv[1], "dma"))
+    {
+        ret = FCanDdmaExample();
+    }
+#endif
 
     return ret;
 }

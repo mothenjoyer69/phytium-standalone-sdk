@@ -13,7 +13,7 @@
  *
  * FilePath: gdma_direct_transfer_example.c
  * Date: 2023-03-27 14:54:41
- * Last Modified: 2024-02-19 10:33:58
+ * Last Modified: 2024-06-07 10:08:31
  * Description:  This file is for gdma BDL mode transfer example function implmentation.
  *
  * Modify History:
@@ -35,6 +35,7 @@
 #include "fcpu_info.h"
 #include "fparameters.h"
 #include "faarch.h"
+#include "fmmu.h"
 
 #include "sdkconfig.h"
 #ifndef SDK_CONFIG_H__
@@ -206,7 +207,17 @@ static FError FGdmaChanIntrWaitTransEnd(FGdma *const gdma_instance_p, FGdmaChanI
 int FGdmaBDLTransferExample(void)
 {
     FError ret = FGDMA_SUCCESS;
-
+    /* map */
+    FMmuMap(0Xa0100000,0Xa0100000,1024 * 1024,MT_NORMAL|MT_P_RW_U_NA|MT_NS) ;
+    FMmuMap(0Xa0300000,0Xa0300000,512 * 1024,MT_NORMAL|MT_P_RW_U_NA|MT_NS) ;
+    FMmuMap(0Xa0500000,0Xa0500000,256 * 1024,MT_NORMAL|MT_P_RW_U_NA|MT_NS) ;
+    FMmuMap(0Xa0700000,0Xa0700000,128 * 1024,MT_NORMAL|MT_P_RW_U_NA|MT_NS) ;
+    
+    FMmuMap(0Xb0100000,0Xb0100000,1024 * 1024,MT_NORMAL|MT_P_RW_U_NA|MT_NS) ;
+    FMmuMap(0Xb0300000,0Xb0300000,512 * 1024,MT_NORMAL|MT_P_RW_U_NA|MT_NS) ;
+    FMmuMap(0Xb0500000,0Xb0500000,256 * 1024,MT_NORMAL|MT_P_RW_U_NA|MT_NS) ;
+    FMmuMap(0Xb0700000,0Xb0700000,128 * 1024,MT_NORMAL|MT_P_RW_U_NA|MT_NS) ;
+    
     /* setup GDMA controller */
     gdma_config = *FGdmaLookupConfig(FGDMA_CONTROLLER_ID);
     gdma_config.wait_mode = FGDMA_WAIT_MODE;
@@ -338,6 +349,16 @@ int FGdmaBDLTransferExample(void)
 exit:
     FGdmaGlobalStop(&gdma_instance);
     FGdmaDeInitialize(&gdma_instance);
+    /* unmap */
+    FMmuUnMap(0Xa0100000,1024 * 1024) ;
+    FMmuUnMap(0Xa0300000,512 * 1024) ;
+    FMmuUnMap(0Xa0500000,256 * 1024) ;
+    FMmuUnMap(0Xa0700000,128 * 1024) ;
+    
+    FMmuUnMap(0Xb0100000,1024 * 1024) ;
+    FMmuUnMap(0Xb0300000,512 * 1024) ;
+    FMmuUnMap(0Xb0500000,256 * 1024) ;
+    FMmuUnMap(0Xb0700000,128 * 1024) ;
     
     /* print message on example run result */
     if (ret == FGDMA_SUCCESS)

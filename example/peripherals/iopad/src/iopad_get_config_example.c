@@ -110,9 +110,8 @@ int FIopadGetCurrentSettingExample(void)
     /* iopad is not in continuous array */
     FPinGetIoPadDelaySetting(FIOPAD_AE55_REG1_OFFSET);
 
-    FIOPadDeInitialize(&iopad_ctrl);
-
 exit:
+    FIOPadDeInitialize(&iopad_ctrl);
     if (0 == ret)
     {
         printf("%s@%d: IOPAD get pin setting example [success].\r\n", __func__, __LINE__);

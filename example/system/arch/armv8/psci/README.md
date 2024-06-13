@@ -55,7 +55,7 @@
 make amp_make AMP_CONFIG=config0
 ```
 
-然后进行编译,在目标目录下/mnt/d/tftboot/生成 baremetal.elf 文件，如果您没有此路径，可自行使用packed_image.elf即可
+然后进行编译,在目标目录下/mnt/d/tftpboot/生成 baremetal.elf 文件，如果您没有此路径，可自行使用packed_image.elf即可
 
 - 网口烧录请参考：
   [SDK 使用说明](https://gitee.com/phytium_embedded/phytium-standalone-sdk/blob/release/doc/reference/usr/usage.md)

@@ -29,6 +29,7 @@ image:
 run_openocd: image
 	$(OPENOCD_CMD)
 
+GDB := gdb-multiarch
 run_gdb:
 ifdef CONFIG_TARGET_ARMV8_AARCH32
 	@$(PYTHON) ./.aarch32_mode_change 

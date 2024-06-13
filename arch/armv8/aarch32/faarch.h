@@ -194,6 +194,24 @@ static _ALWAYS_INLINE void AARCH32_WRITE_SYSREG_64(const int coproc, const int o
     DSB();          \
     ISB();
 
+
+static inline u32 FArchIrqLock(void)
+{
+    u32 key ;
+
+    key = MFCPSR();
+	MTCPSR(key | 0x80);
+
+	return key;
+}
+
+
+static inline void FArchIrqUnLock(u32 key)
+{
+    MTCPSR(key);
+}
+
+
 static inline fsize_t GetAffinity(void)
 {
    u32 mpidr = AARCH32_READ_SYSREG_32(MPIDR);

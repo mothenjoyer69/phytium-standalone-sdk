@@ -713,12 +713,11 @@ FError FPwmVariableSet(FPwmCtrl *pctrl, u32 channel, FPwmVariableConfig *pwm_cfg
  * @param {FPwmVariableConfig} *pwm_cfg_p, pwm config parameters, include mode and duty
  * @return err code information, FPWM_SUCCESS indicates success，others indicates failed
  */
-FError FPwmVariableGet(FPwmCtrl *pctrl, u32 channel, FPwmVariableConfig *pwm_cfg_p)
+void FPwmVariableGet(FPwmCtrl *pctrl, u32 channel, FPwmVariableConfig *pwm_cfg_p)
 {
     FASSERT(pctrl != NULL);
     FASSERT(channel < FPWM_CHANNEL_NUM);
     FASSERT(pwm_cfg_p != NULL);
-    FError ret = FPWM_SUCCESS;
 
     uintptr pwm_base_addr = pctrl->config.pwm_base_addr + FPWM_N(channel);
 
@@ -749,7 +748,7 @@ FError FPwmVariableGet(FPwmCtrl *pctrl, u32 channel, FPwmVariableConfig *pwm_cfg
     u32 pwm_ccr = FPWM_READ_REG32(pwm_base_addr, FPWM_CCR_OFFSET);
     pwm_cfg_p->pwm_pulse = (u16)(pwm_ccr & FPWM_CCR_MASK);
 
-    return ret;
+    return ;
 }
 
 /**

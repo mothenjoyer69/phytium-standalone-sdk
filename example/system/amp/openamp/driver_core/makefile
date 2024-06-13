@@ -7,7 +7,7 @@ USER_INCLUDE := $(PROJECT_DIR)
 
 include $(SDK_DIR)/tools/build/makeall.mk
 
-USR_BOOT_DIR		?= /mnt/d/tftboot
+USR_BOOT_DIR		?= /mnt/d/tftpboot
 
 # 设置启动镜像名
 USER_BOOT_IMAGE    ?= openamp_driver_core

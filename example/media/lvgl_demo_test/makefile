@@ -16,7 +16,7 @@ include $(SDK_DIR)/tools/build/makeall.mk
 ifeq ($(OS),Windows_NT)
 	USR_BOOT_DIR		?= $(subst \,/, $(PHYTIUM_DEV_PATH))/tftp
 else
-	USR_BOOT_DIR		?= /mnt/d/tftboot
+	USR_BOOT_DIR		?= /mnt/d/tftpboot
 endif
 
 image:

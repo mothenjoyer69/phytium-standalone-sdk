@@ -13,7 +13,7 @@
  *
  * FilePath: gdma_direct_transfer_example.c
  * Date: 2023-03-27 14:54:41
- * Last Modified: 2024-02-19 10:34:20
+ * Last Modified: 2024-06-07 09:25:54
  * Description:  This file is for gdma performance test example function implmentation.
  *
  * Modify History:
@@ -36,6 +36,7 @@
 #include "fgeneric_timer.h"
 #include "fparameters.h"
 #include "faarch.h"
+#include "fmmu.h"
 
 #include "sdkconfig.h"
 #ifndef SDK_CONFIG_H__
@@ -66,6 +67,7 @@
 #define FGDMA_CHAN_SRC_ADDR  0Xa0100000 /* should be aligned with both read and write burst size, defalut: 16-byte */
 #define FGDMA_CHAN_DST_ADDR  0Xb0100000 /* should be aligned with both read and write burst size */
 #define FGDMA_CHAN_TRANS_LEN 1024 * 100  /* should be aligned with both read and write burst size */
+#define FGDMA_CHAN_MAP_SIZE  FGDMA_CHAN_TRANS_LEN 
 #define FGDMA_CHAN_WR_BURST_SIZE FGDMA_BURST_SIZE_2_BYTE
 #define FGDMA_CHAN_RD_BURST_LEN  FGDMA_BURST_LENGTH_4
 /**************************** Type Definitions *******************************/
@@ -212,7 +214,8 @@ int FGdmaPerformanceExample(void)
     time_cost = 0;
     trans_time = 0.0;
     trans_speed = 0.0;
-
+    FMmuMap(FGDMA_CHAN_SRC_ADDR,FGDMA_CHAN_SRC_ADDR,FGDMA_CHAN_MAP_SIZE,MT_NORMAL|MT_P_RW_U_NA|MT_NS) ;
+    FMmuMap(FGDMA_CHAN_DST_ADDR,FGDMA_CHAN_DST_ADDR,FGDMA_CHAN_MAP_SIZE,MT_NORMAL|MT_P_RW_U_NA|MT_NS) ;
     FGdmaSetupSystick(); /* enable system tick function */
 
     /* setup GDMA controller */
@@ -325,6 +328,8 @@ int FGdmaPerformanceExample(void)
 exit:
     FGdmaGlobalStop(&gdma_instance);
     FGdmaDeInitialize(&gdma_instance);
+    FMmuUnMap(FGDMA_CHAN_SRC_ADDR,FGDMA_CHAN_MAP_SIZE) ;
+    FMmuUnMap(FGDMA_CHAN_DST_ADDR,FGDMA_CHAN_MAP_SIZE) ;
     
     /* print message on example run result */
     if (ret == FGDMA_SUCCESS)

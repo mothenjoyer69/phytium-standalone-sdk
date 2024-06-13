@@ -10,7 +10,7 @@ AMP_PATH += $(PROJECT_DIR)/slave
 
 include $(SDK_DIR)/tools/build/makeall.mk
 
-USR_BOOT_DIR	?= /mnt/d/tftboot
+USR_BOOT_DIR	?= /mnt/d/tftpboot
 
 menuconfig_master:
 	$(MAKE) -C $(MASTER_PROJECT_DIR) menuconfig

@@ -540,6 +540,8 @@ extern "C"
 
 #define FDDMA_INSTANCE_NUM       5U
 
+#define FDDMA0_CAN0_TX_SLAVE_ID           0U  /* can0 tx slave-id */
+#define FDDMA0_CAN1_TX_SLAVE_ID           1U  /* can1 tx slave-id */
 #define FDDMA0_UART0_TX_SLAVE_ID          2U  /* uart0 tx slave-id */
 #define FDDMA0_UART1_TX_SLAVE_ID          3U  /* uart1 tx slave-id */
 #define FDDMA0_UART2_TX_SLAVE_ID          4U  /* uart2 tx slave-id */
@@ -550,6 +552,8 @@ extern "C"
 #define FDDMA0_SPIM2_TX_SLAVE_ID          8U  /* spi2 tx slave-id */
 #define FDDMA0_SPIM3_TX_SLAVE_ID          9U  /* spi3 tx slave-id */
 
+#define FDDMA0_CAN0_RX_SLAVE_ID           13U  /* can0 rx slave-id */
+#define FDDMA0_CAN1_RX_SLAVE_ID           14U  /* can1 rx slave-id */
 #define FDDMA0_UART0_RX_SLAVE_ID          15U  /* uart0 rx slave-id */
 #define FDDMA0_UART1_RX_SLAVE_ID          16U  /* uart1 rx slave-id */
 #define FDDMA0_UART2_RX_SLAVE_ID          17U  /* uart2 rx slave-id */

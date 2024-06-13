@@ -1,5 +1,10 @@
 #include "sdkconfig.h"
 
+
+#ifndef CONFIG_MMU_PAGE_SIZE
+#define CONFIG_MMU_PAGE_SIZE 0x1000
+#endif
+
 OUTPUT_FORMAT("elf32-littlearm", "elf32-littlearm", "elf32-littlearm")
 OUTPUT_ARCH(arm)
 
@@ -13,7 +18,9 @@ MEMORY
 
 SECTIONS
 {
+
     .vectors : {
+        __text_region_start = .;
         *(.boot)
         . = ALIGN(64);
         KEEP(*(.vectors))
@@ -33,15 +40,12 @@ SECTIONS
         *(.gnu.linkonce.armextab.*)
         *(.note.gnu.build-id)
      } > MEMORY_SPACE /* .text should linked to MEMORY_SPACE */
-    . = ALIGN(8);
 
-    .interp : {
-        KEEP (*(.interp))
-    } > MEMORY_SPACE
+    . = ALIGN(CONFIG_MMU_PAGE_SIZE);
+    __text_region_end = .;
+    __text_region_size = __text_region_end - __text_region_start ;  
 
-    .note-ABI-tag : {
-        KEEP (*(.note-ABI-tag))
-    } > MEMORY_SPACE
+    __rodata_region_start = .;
 
     .rodata :{
         __rodata_start = .;
@@ -56,6 +60,20 @@ SECTIONS
         *(.rodata1)
         *(.rodata1.*)
         __rodata1_end = .;
+    } > MEMORY_SPACE
+
+    . = ALIGN(CONFIG_MMU_PAGE_SIZE);
+    __rodata_region_end = .;
+    __rodata_region_size = __rodata_region_end - __rodata_region_start ;
+
+    _image_ram_start = .;
+
+    .interp : {
+        KEEP (*(.interp))
+    } > MEMORY_SPACE
+
+    .note-ABI-tag : {
+        KEEP (*(.note-ABI-tag))
     } > MEMORY_SPACE
 
     /* 定义 amp_img section */
@@ -216,6 +234,10 @@ SECTIONS
         __undef_stack = .;
 
     } > MEMORY_SPACE
+
+    . = ALIGN(CONFIG_MMU_PAGE_SIZE);
+    _image_ram_end = .;
+    _image_ram_size = _image_ram_end - _image_ram_start ;
 
 #ifdef  CONFIG_USE_OPENAMP
 #include "ft_openamp.ld"

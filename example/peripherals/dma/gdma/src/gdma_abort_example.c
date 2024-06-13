@@ -13,7 +13,7 @@
  *
  * FilePath: gdma_abort_example.c
  * Date: 2023-03-27 14:54:41
- * Last Modified: 2024-02-19 10:33:50
+ * Last Modified: 2024-06-07 10:24:29
  * Description:  This file is for gdma abort example function implmentation.
  *
  * Modify History:
@@ -34,6 +34,7 @@
 #include "fcpu_info.h"
 #include "fparameters.h"
 #include "faarch.h"
+#include "fmmu.h"
 
 #include "sdkconfig.h"
 #ifndef SDK_CONFIG_H__
@@ -186,7 +187,9 @@ static FError FGdmaChanIntrWaitTransEnd(FGdma *const gdma_instance_p, FGdmaChanI
 int FGdmaAbortExample(void)
 {
     FError ret = FGDMA_SUCCESS;
-
+    FMmuMap(FGDMA_CHAN_SRC_ADDR,FGDMA_CHAN_SRC_ADDR,FGDMA_CHAN_TRANS_LEN,MT_NORMAL|MT_P_RW_U_NA|MT_NS) ;
+    FMmuMap(FGDMA_CHAN_DST_ADDR,FGDMA_CHAN_DST_ADDR,FGDMA_CHAN_TRANS_LEN,MT_NORMAL|MT_P_RW_U_NA|MT_NS) ;
+    
     /* setup GDMA controller */
     gdma_config = *FGdmaLookupConfig(FGDMA_CONTROLLER_ID);
     gdma_config.wait_mode = FGDMA_WAIT_MODE;
@@ -311,7 +314,10 @@ int FGdmaAbortExample(void)
 exit:
     FGdmaGlobalStop(&gdma_instance);
     FGdmaDeInitialize(&gdma_instance);
+    FMmuUnMap(FGDMA_CHAN_SRC_ADDR,FGDMA_CHAN_TRANS_LEN) ;
+    FMmuUnMap(FGDMA_CHAN_DST_ADDR,FGDMA_CHAN_TRANS_LEN) ;
     
+
     /* print message on example run result */
     if (ret == FGDMA_SUCCESS)
     {

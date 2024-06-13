@@ -188,6 +188,7 @@ int FPinGpioMultiInputExample(void)
     /* wait interrupt handle done */
     fsleep_millisec(10);
 
+exit:
     for (int i = 0; i < GPIO_INPUT_PIN_NUM; i++)
     {
         FGpioSetInterruptMask(&pin_array[i], FALSE);
@@ -198,8 +199,6 @@ int FPinGpioMultiInputExample(void)
     }
 
     FIOMuxDeInit();
-
-exit:
     /* print message on example run result */
     if (intr_count == GPIO_INPUT_PIN_NUM)
     {

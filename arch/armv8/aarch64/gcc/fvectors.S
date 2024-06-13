@@ -32,6 +32,8 @@
 .globl SynchronousInterrupt
 .globl SErrorInterruptHandler
 
+#define EXCEPTION_FRAME_SIZE 704 /* 704 = 22*8 + 32*16 + 2*8, except sp and spsr in FExcFrame */
+
 .macro SaveRegister
 	stp	X0,X1, [sp,#-0x10]!
 	stp	X2,X3, [sp,#-0x10]!
@@ -125,7 +127,7 @@ SynchronousInterruptHandler:
 	mrs		x2, SPSR_EL1
 	stp	    x0, x1, [sp,#-0x10]!
 	mov		x21, sp 	
-	add		x21, x21, #704 /* 704 = 22*8 + 32*16 + 2*8  */
+	add		x21, x21, #EXCEPTION_FRAME_SIZE 
 	stp		x2,x21, [sp,#-0x10]!
 	mov 	x0, sp
 
@@ -188,7 +190,7 @@ SErrorInterruptHandler:
 	mrs		x2, SPSR_EL1
 	stp	    x0, x1, [sp,#-0x10]!
 	mov		x21, sp 	
-	add		x21, x21, #704
+	add		x21, x21, #EXCEPTION_FRAME_SIZE
 	stp		x21,x21, [sp,#-0x10]!
 	mov 	x0, sp
 

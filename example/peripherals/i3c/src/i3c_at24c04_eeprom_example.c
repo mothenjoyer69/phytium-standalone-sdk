@@ -135,11 +135,11 @@ int FAt24c04EepromExample()
             printf("read_buf[%d] == 0x%x\n",i , read_buf[i]);
         }
     }
+exit:
     /* interrupt deinit */
     InterruptMask(master_device.config.irq_num);
     /* i3c deinit */
     FI3cDeInitialize(&master_device);
-exit:
     /* print message on example run result */
     if (ret == FT_SUCCESS)
     {

@@ -56,6 +56,7 @@ int main()
 #else
     /* if shell command is not enabled, run example one by one */
     FPinGpioIntrExample();
+    FPinGpioMultiInputExample();
     FPinGpioLowLevelExample();    
     FPinGpioPwmExample();    
 #endif

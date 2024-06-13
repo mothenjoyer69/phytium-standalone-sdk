@@ -8,7 +8,7 @@ AMP_PATH += $(PROJECT_DIR)/rpu_running
 
 include $(SDK_DIR)/tools/build/makeall.mk
 
-USR_BOOT_DIR	?= /mnt/d/tftboot
+USR_BOOT_DIR	?= /mnt/d/tftpboot
 
 backupconfig:
 	$(MAKE) -C ./apu_running backup_kconfig

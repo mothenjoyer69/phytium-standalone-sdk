@@ -127,7 +127,7 @@ static void IntrTestHandler(void *args, u32 event, u32 event_data)
 static FError FSerialFlowTest()
 {    
     int i;
-
+    int timeout = 1000;
     total_send_count = 0;
     total_received_count = 0;
     total_error_count = 0;
@@ -145,6 +145,15 @@ static FError FSerialFlowTest()
         total_send_count += FPl011Send(&uart_instance, 
                                        &send_buffer[total_send_count], 
                                        (TEST_BUFFER_SIZE - total_send_count));
+        if (--timeout == 0)
+        {
+            break;
+        }                                   
+    }
+    if(timeout == 0)
+    {
+        printf("TX timeout! \r\n");
+        return ERR_GENERAL;
     }
     printf("UART send A~%c characters. \r\n", 'A' + TEST_BUFFER_SIZE - 1);   
 
@@ -154,8 +163,16 @@ static FError FSerialFlowTest()
         total_received_count += FPl011Receive(&uart_instance, 
                                               &recv_buffer[total_received_count], 
                                               (TEST_BUFFER_SIZE - total_received_count));
+        if (--timeout == 0)
+        {
+            break;
+        }                                           
     }
-
+    if(timeout == 0)
+    {
+        printf("RX timeout! \r\n");
+        return ERR_GENERAL;
+    }
     /* verify the entire receive buffer was successfully received */
     for (i = 0; i < total_received_count; i++)
     {

@@ -8,7 +8,7 @@ USER_INCLUDE := $(PROJECT_DIR)
 
 include $(SDK_DIR)/tools/build/makeall.mk
 
-USR_BOOT_DIR		?= /mnt/d/tftboot
+USR_BOOT_DIR		?= /mnt/d/tftpboot
 
 # 设置启动镜像名
 USER_BOOT_IMAGE    ?= openamp_core0
@@ -50,4 +50,4 @@ image:
 	cp ./$(IMAGE_OUT_NAME).elf $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).elf
 	
 scp:
-	scp /mnt/d/tftboot/openamp_core0.elf root@192.168.4.51:/lib/firmware/
+	scp /mnt/d/tftpboot/openamp_core0.elf root@192.168.4.51:/lib/firmware/

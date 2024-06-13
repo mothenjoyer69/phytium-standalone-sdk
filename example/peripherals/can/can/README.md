@@ -32,9 +32,17 @@ CAN过滤功能测试例程 (can_id_filter_example.c)
 CAN单独收发功能测试例程 (can_box_example.c)
 
 - 初始化CAN1基本配置,仲裁域波特率和数据域波特率均配置为 1M/S
-- CAN1向CAN盒子发送id=0x123的标准帧，CAN盒子上位机软件显示接收成功
-- CAN1等待10S，期间操作CAN盒子上位机软件发送标准帧或扩展帧，串口打印输出来自CAN盒子的数据
+- CAN1向can分析仪发送id=0x123的标准帧，can分析仪上位机软件显示接收成功
+- CAN1等待10S，期间操作can分析仪上位机软件发送标准帧或扩展帧，串口打印输出来自can分析仪的数据
 - 以上收发测试完成后，去初始化CAN1
+
+CAN DMA功能测试例程 (can_dma_example.c)
+
+- 初始化CAN0基本配置,仲裁域波特率和数据域波特率均配置为 1M/S
+- 初始化DDMA0基本配置,使能CAN0的接收和发送DMA通道
+- CAN0通过DMA向can分析仪发送10帧id=0x23的标准帧，can分析仪上位机软件显示接收成功
+- CAN0等待can分析仪发送10帧can消息，期间操作can分析仪上位机软件发送标准帧，通过DMA接收RX FIFO中的数据到内存中，串口打印输出来自can分析仪的数据
+- 以上收发测试完成后，去初始化CAN0和DDMA0
 
 ## 2. 如何使用例程
 
@@ -43,6 +51,7 @@ CAN单独收发功能测试例程 (can_box_example.c)
 本例程需要以下硬件
 
 - E2000D Demo，FT2000/4，D2000
+- CAN分析仪(USBCANFD-200U)
 - 串口线和串口上位机
 - CAN连接头
 - 杜邦线
@@ -56,6 +65,11 @@ CAN单独收发功能测试例程 (can_box_example.c)
 - 如下图所示
 
 ![can_connect](./fig/can_connect.png)
+
+- can box例子、can dma例子需要与can分析仪对接进行测试
+- 如下图所示
+
+![can_connect2](./fig/can_connect2.jpg)
 
 ### 2.2 SDK配置方法
 
@@ -157,8 +171,19 @@ $ can box 1 1000000 1000000 0 1 1
 
 can2.0协议下测试   
 ![can_box](./fig/can_box.png)   
-can盒子上位机显示如下图   
+can分析仪上位机显示如下图   
 ![can_upper_computer](./fig/can_upper_computer.png)   
+
+#### 2.4.5 CAN DMA功能测试例程
+
+```
+$ can dma
+```
+
+can2.0协议下测试   
+![can_dma](./fig/can_dma.png)   
+使能can dma功能发送数据，can分析仪上位机接收10帧数据，接收情况显示如下图   
+![can_dma_computer](./fig/can_dma_computer.png)   
 
 ## 3. 如何解决问题
 

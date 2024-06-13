@@ -38,6 +38,7 @@
 #include "diskio.h"
 #include "ffconf.h"
 #include "ff.h"
+#include "fmmu.h"
 
 #define FF_DEBUG_TAG "DISKIO-RAM"
 #define FF_ERROR(format, ...)   FT_DEBUG_PRINT_E(FF_DEBUG_TAG, format, ##__VA_ARGS__)
@@ -50,6 +51,7 @@ typedef struct
     void  *base;
     DWORD sector_sz;
     DWORD sector_cnt;
+    u32   mem_attr ;
     BYTE pdrv;
 } ff_ram_disk;
 
@@ -59,6 +61,7 @@ static ff_ram_disk ram_disk =
     .sector_sz = CONFIG_FATFS_RAM_DISK_SECTOR_SIZE_BYTE,
     .sector_cnt = CONFIG_FATFS_RAM_DISK_SIZE_MB * SZ_1M / 
                                     CONFIG_FATFS_RAM_DISK_SECTOR_SIZE_BYTE,
+    .mem_attr = (MT_NORMAL | MT_P_RW_U_RW | MT_NS),
     .pdrv = FF_DRV_NOT_USED
 };
 
@@ -191,7 +194,7 @@ static const ff_diskio_driver_t ram_disk_drv =
 void ff_diskio_register_ram(BYTE pdrv)
 {
     ff_ram_disk *disk = &ram_disk;    
-
+    FMmuMap(ram_disk.base,ram_disk.base,ram_disk.sector_cnt * ram_disk.sector_sz,ram_disk.mem_attr) ;
     disk->pdrv = pdrv; /* assign volume for ram disk */
     ff_diskio_register(pdrv, &ram_disk_drv);
 

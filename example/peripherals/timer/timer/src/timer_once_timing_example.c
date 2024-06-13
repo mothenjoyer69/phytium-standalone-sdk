@@ -67,10 +67,10 @@ int FTimerOnceTimingExample()
     {
         goto exit;
     }
-
+    
+exit:
     /*interrupt deinit and timer control deinit*/
     FTimerDeInitTest();
-exit:
     /* print message on example run result */
     if (FTIMER_TACHO_SUCCESS == ret)
     {

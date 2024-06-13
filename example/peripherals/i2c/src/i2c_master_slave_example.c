@@ -563,7 +563,7 @@ err:
     ret = FI2cMasterDeinit();
     if (ret != FT_SUCCESS)
     {
-        FI2CMS_ERROR("FI2cDdmaMasterDeinit error!\n");
+        FI2CMS_ERROR("FI2cMasterDeinit error!\n");
     }
     
     ret = FI2cSlaveDeinit();

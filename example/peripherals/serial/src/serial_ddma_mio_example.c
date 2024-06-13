@@ -155,28 +155,32 @@ static FError FSerialDdmaMioTest()
     /* wait in interrupt mode until tx and rx all finished or timeout */
     while (FALSE == tx_dma_done)
     {
-        if (--timeout <= 0)
+        if (--timeout == 0)
         {
             break;
         }
 
         fsleep_millisec(1);
     }
-    if (0 >= timeout)
+        if(timeout == 0)
     {
-        FSERIAL_ERROR("Wait DDMA TX end timeout %d!", timeout);
-        FDdmaDumpRegisters(ddma_instance.config.base_addr);
-        FDdmaDumpChanRegisters(ddma_instance.config.base_addr, TX_CHAN_ID);
-        FDdmaDumpChanRegisters(ddma_instance.config.base_addr, RX_CHAN_ID);
+        printf("TX timeout! \r\n");
         return FDDMA_ERR_WAIT_TIMEOUT;
     }
-
     printf("Wait for data comming in, put at least %d bytes data to trigger DDMA RX end intr... \r\n", trans_size);
     while (FALSE == rx_dma_done)
     {
+        if (--timeout == 0)
+        {
+            break;
+        }
         fsleep_millisec(1);
     }
-
+    if(timeout == 0)
+    {
+        printf("RX timeout! \r\n");
+        return FDDMA_ERR_WAIT_TIMEOUT;
+    }
     return FT_SUCCESS;
 }
 

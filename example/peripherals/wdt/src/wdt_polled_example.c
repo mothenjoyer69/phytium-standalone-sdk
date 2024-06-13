@@ -107,9 +107,10 @@ int FWdtPolledExample()
 
     /*watchdog stop timing*/
     FWdtStop(&wdt_ctrl);
+
+exit:
     /* watchdog deinit */
     FWdtDeInitialize(&wdt_ctrl);
-exit:
     if (FT_SUCCESS == ret)
     {
         printf("%s@%d: wdt polled example test [success].\r\n", __func__, __LINE__);

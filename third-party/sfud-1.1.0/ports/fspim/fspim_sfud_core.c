@@ -638,8 +638,6 @@ sfud_err FSpimProbe(sfud_flash *flash)
 
     flash->spi.wr = FspiWriteRead;
     flash->spi.user_data = &fspim[spim_id];
-    /* adout 200 seconds timeout */
-    flash->retry.times = 200 * 10000;
 
     device_select_mask |= 0x1 ;
 

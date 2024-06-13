@@ -121,7 +121,7 @@ static FError FSerialIntr(FPl011 *uart_ptr)
     int i;
     int bad_byte_count = 0;
     total_received_count = 0;
-
+    int timeout = 1000;
     u32 cpu_id;
     GetCpuId(&cpu_id);
     InterruptSetTargetCpus(uart_ptr->config.irq_num, cpu_id);
@@ -156,8 +156,17 @@ static FError FSerialIntr(FPl011 *uart_ptr)
     total_sent_count = FPl011Send(uart_ptr, send_buffer_i, INTR_TEST_BUFFER_SIZE);
 
     while ((total_error_count == 0) && ((total_sent_count != INTR_TEST_BUFFER_SIZE) || (total_received_count != INTR_TEST_BUFFER_SIZE)))
-        ;
-
+    {
+        if (--timeout == 0)
+        {
+            break;
+        }
+    }
+    if(timeout == 0)
+    {
+        printf("TX timeout! \r\n");
+        return ERR_GENERAL;
+    }
     for (i = 0; i < INTR_TEST_BUFFER_SIZE; i++)
     {
         if (recv_buffer_i[i] != send_buffer_i[i])

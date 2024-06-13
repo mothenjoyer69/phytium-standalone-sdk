@@ -214,7 +214,7 @@ int FAdcThExceedsWarnExample(u32 adc_id)
         }
         fsleep_millisec(100);
     }
-
+exit:
     /* disable adc irq */
     FAdcIrqAllDisable(&adc_ctrl);
     /* stop adc convert */
@@ -223,8 +223,6 @@ int FAdcThExceedsWarnExample(u32 adc_id)
     FAdcDeInitialize(&adc_ctrl);
 
     FIOMuxDeInit();/*init iomux */
-
-exit:
     /* print message on example run result */
     if (ret == FT_SUCCESS)
     {

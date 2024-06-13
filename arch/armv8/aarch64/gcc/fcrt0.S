@@ -108,12 +108,6 @@ ldr x2,.LsbssEnd
     /* flush dcache first */
 	bl MmuInit
 
-    /* Enable SError Exception for asynchronous abort */
-	mrs 	x1,DAIF
-    bic	x1,x1,#(0x1<<8) /* clear SError interrupt mask bit */
-	bic	x1,x1,#(0x1<<7)	/* clear IRQ mask bit */
-    msr	DAIF,x1
-
     /*Enable MMU */ 
 	mov	x1,#0x0
 	orr     x1, x1, #(1 << 18)     /* Set WFE non trapping */
@@ -129,6 +123,13 @@ ldr x2,.LsbssEnd
     bl FEarlyUartProbe        /* init early uart */
 	bl InterruptEarlyInit
     bl FPsciInit
+
+    /* Enable SError Exception for asynchronous abort */
+	mrs x1,DAIF
+    bic	x1,x1,#(0x1<<8) /* clear SError interrupt mask bit */
+	bic	x1,x1,#(0x1<<7)	/* clear IRQ mask bit */
+    msr	DAIF,x1
+
 #ifdef CONFIG_ENABLE_CXX
     /* Call constructors of all cpp global objects */
     bl  FCxxInitGlobals

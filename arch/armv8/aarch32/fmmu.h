@@ -1,119 +1,199 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc.
+ * Copyright : (C) 2024 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *
+ * 
  * This program is OPEN SOURCE software: you can redistribute it and/or modify it
  * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
  * either version 1.0 of the License, or (at your option) any later version.
- *
+ * 
  * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  * See the Phytium Public License for more details.
- *
- *
+ * 
+ * 
  * FilePath: fmmu.h
- * Date: 2022-02-10 14:53:41
- * LastEditTime: 2022-02-17 17:30:29
- * Description:  This file is for
- *
- * Modify History:
- *  Ver   Who        Date         Changes
- * ----- ------     --------    --------------------------------------
+ * Created Date: 2024-05-11 11:58:19
+ * Last Modified: 2024-06-06 09:36:27
+ * Description:  This file is for mmu map and unmap function.
+ * 
+ * Modify History:
+ *  Ver      Who        Date               Changes
+ * -----  ----------  --------  ---------------------------------
+ *  1.0  huanghe	2024-06-06			initialization
  */
 
+#ifndef FMMU_H
+#define FMMU_H
 
-#ifndef ARCH_AARCH32_MMU_H
-#define ARCH_AARCH32_MMU_H
+#include "ftypes.h"
+#include "fprintk.h"
+#include "ferror_code.h"
 
 #ifdef __cplusplus
 extern "C"
 {
 #endif
 
-#include "ftypes.h"
-
-/* mmu Short-descriptor translation table section(TTB)  */
-#define  TTB_SETC_SIZE (1024*1024)
-#define  TTB_SETC_SIZE_MASK (~(TTB_SETC_SIZE - 1UL))
 
 
-#define MT_XN (1 << 4)                    /* eXecute Never */
-#define MT_NS (1 << 19)
-#define MT_NG (1 << 17)
+#ifdef CONFIG_MMU_DEBUG_PRINTS
+/* To dump page table entries while filling them, set DUMP_PTE macro */
+#define DUMP_PTE 1
+#define MMU_DEBUG(fmt, ...) f_printk(fmt, ##__VA_ARGS__)
+#else
+#define MMU_DEBUG(...)
+#endif
 
-#define AP_0_1_00   (0<<10)
-#define AP_0_1_01   (1<<10)
-#define AP_0_1_10   (2<<10)
-#define AP_0_1_11   (3<<10)
-#define AP_2_0      (0<<15)
-#define AP_2_1      (1<<15)
+#define MMU_WRNING(fmt, ...) f_printk(fmt, ##__VA_ARGS__)
 
-/* only SCTRL.AFE == 0 */
-#define MT_P_NA_U_NA   (AP_0_1_00 | AP_2_0)   /* PL1 access=NA, user=NA */
-#define MT_P_RW_U_NA   (AP_0_1_01 | AP_2_0)   /* PL1 access=RW, user=NA */
-#define MT_P_RW_U_RO   (AP_0_1_10 | AP_2_0)   /* PL1 access=RW, user=RO */
-#define MT_P_RW_U_RW   (AP_0_1_11 | AP_2_0)   /* PL1 access=RW, user=RW */
 
-#define MT_P_RO_U_NA   (AP_0_1_01 | AP_2_1)   /* PL1 access=RO, user=NA */
-#define MT_P_RO_U_RO   (AP_0_1_11 | AP_2_1)   /* PL1 access=RO, user=RO */
+#define FMMU_SUCCESS FT_SUCCESS
+#define FMMU_L2_PAGE_NOT_INVALID (FMMU_SUCCESS + 1)
+#define FMMU_L1_PAGE_NOT_INVALID (FMMU_SUCCESS + 2)
+#define FMMU_VIRT_ADDR_NOT_INVALID (FMMU_SUCCESS + 3)
+#define FMMU_SIZE_NOT_INVALID (FMMU_SUCCESS + 4)
 
-#define MT_SHAREABLE (1 << 16)                  /* shareable */
 
-/* only SCTRL.TRE == 0 ,Close TEX  */
-#define TREN_TEX2_0_000 (0<<12)
-#define TREN_TEX2_0_001 (1<<12)
-#define TREN_TEX2_0_010 (2<<12)
-#define TREN_TEX2_0_011 (3<<12)
-#define TREN_TEX2_0_111 (7<<12)
-#define TREN_TEX2_0_110 (6<<12)
-#define TREN_TEX2_0_101 (5<<12)
-#define TREN_TEX2_0_100 (4<<12)
+#ifndef ARRAY_SIZE
+#define ARRAY_SIZE(array) \
+    ((long)((sizeof(array) / sizeof((array)[0]))))
+#endif
 
-#define CACHEABLE (1<<3)
-#define BUFFERABLE (1<<2)
 
-#define MT_DEVICE_NGNRNE   (TREN_TEX2_0_000)             /* Device-nGnRnE , Outer Shareable */
-#define MT_DEVICE_NGNRE    (TREN_TEX2_0_000|BUFFERABLE)  /* Device-nGnRE , Outer Shareable */
-#define MT_DEVICE_NGNRE_2  (TREN_TEX2_0_010)             /* Device-nGnRE , Outer Shareable */
+/* 0~5  bit 0-bit2 */
+#define MT_STRONGLY_ORDERED_INDEX 0U
+#define MT_DEVICE_INDEX   1U
+#define MT_NORMAL_INDEX   2U
+#define MT_MASK 3
 
-#define MT_NORMAL_WT       (TREN_TEX2_0_000|CACHEABLE|MT_SHAREABLE) /* Outer and Inner Write-Through, Read-Allocate No Write-Allocate , Outer Shareable  */
 
-#define MT_NORMAL_WB_WCN   (TREN_TEX2_0_000|CACHEABLE|BUFFERABLE|MT_SHAREABLE) /* Outer and Inner Write-Back, Read-Allocate No Write-Allocate , Outer Shareable  */
+/* bit 3-bit14 */
+/* Bit positions for memory attributes */
+#define MT_SHAREABLE_SHIFT 3U  // 定义共享属性的位位置（第3位）
+#define MT_CACHE_OUTER_SHIFT 4U // 定义外部缓存属性的起始位位置（第4位），位大小为2
+#define MT_CACHE_INNER_SHIFT 6U // 定义内部缓存属性的起始位位置（第6位），位大小为2
+#define MT_NON_SECURE_SHIFT 8U      // 定义非安全属性的位位置（第8位）
+#define MT_NERVER_EXECUTE_SHIFT 9U     // 定义执行权限的位位置（第9位）
+#define MT_WRITE_SHIFT 10U      // 定义写权限的位位置（第10位）
+#define MT_READ_SHIFT 11U       // 定义读权限的位位置（第11位）
+#define MT_USERUNPRIVILEGED_SHIFT 12U // 定义用户非特权模式的位位置（第12位）
+#define MT_NON_GLOBAL_SHIFT 13U // 定义非全局属性的位位置（第13位）
+#define MT_MAP_L1_SECTION_SHIFT 14U // 使用映射L1段的位位置（第14位）
+#define MT_MAP_L1_NO_OVERWRITE_SHIFT 15U // 使用映射L1覆盖的位位置（第15位）
 
-#define MT_NORMAL_NC       (TREN_TEX2_0_001|MT_SHAREABLE) /* Outer and Inner Non-cacheable , Outer Shareable ,  For compatibility with ARMv7 software should set SHAREABLE to 1 , Outer Shareable */
-#define MT_NORMAL          (TREN_TEX2_0_001|BUFFERABLE|CACHEABLE|MT_SHAREABLE) /* Outer and Inner Write-Back, Read-Allocate Write-Allocate , Outer Shareable , Outer Shareable  */
+/* Definitions for setting specific memory attributes */
+#define MT_SHAREABLE (1U << MT_SHAREABLE_SHIFT) // 设置共享属性的位掩码
+#define MT_CACHE_OUTER_WB_WA (0U << MT_CACHE_OUTER_SHIFT) // 设置外部缓存为Write-Back, Write-Allocate
+#define MT_CACHE_OUTER_WT_NWA (1U << MT_CACHE_OUTER_SHIFT) // 设置外部缓存为Write-Through, No Write-Allocate
+#define MT_CACHE_OUTER_WB_NWA (2U << MT_CACHE_OUTER_SHIFT) // 设置外部缓存为Write-Back, No Write-Allocate
 
-#define DOMAIN_FAULT  (0x0)
-#define DOMAIN_CHK    (0x1)
-#define DOMAIN_NOTCHK (0x3)
-#define DOMAIN0       (0x0 << 5)
-#define DOMAIN1       (0x1 << 5)
+#define MT_CACHE_INNER_WB_WA (0U << MT_CACHE_INNER_SHIFT) // 设置内部缓存为Write-Back, Write-Allocate
+#define MT_CACHE_INNER_WT_NWA (1U << MT_CACHE_INNER_SHIFT) // 设置内部缓存为Write-Through, No Write-Allocate
+#define MT_CACHE_INNER_WB_NWA (2U << MT_CACHE_INNER_SHIFT) // 设置内部缓存为Write-Back, No Write-Allocate
 
-#define DOMAIN0_ATTR (DOMAIN_CHK << 0)
-#define DOMAIN1_ATTR (DOMAIN_FAULT << 2)
+#define MT_NON_SECURE (1U << MT_NON_SECURE_SHIFT) // 设置安全属性的位掩码
+#define MT_NERVER_EXECUTE (1U << MT_NERVER_EXECUTE_SHIFT) // 设置执行权限的位掩码
+#define MT_WRITE (1U << MT_WRITE_SHIFT) // 设置写权限的位掩码
+#define MT_READ (1U << MT_READ_SHIFT) // 设置读权限的位掩码
+#define MT_USERUNPRIVILEGED (1U << MT_USERUNPRIVILEGED_SHIFT) // 设置用户非特权模式的位掩码
 
-/* device mapping type */
-#define DEVICE_MEM (MT_DEVICE_NGNRNE | MT_P_RW_U_RW | MT_XN)
-/* normal memory mapping type */
-#define NORMAL_MEM (MT_NORMAL_WB_WCN|MT_P_RW_U_RW)
+#define MT_NON_GLOBAL (1U << MT_NON_GLOBAL_SHIFT) // 设置全局属性的位掩码
 
-struct mem_desc
+#define MT_MAP_L1_SECTION (1U << MT_MAP_L1_SECTION_SHIFT) // 设置映射L1段的位掩码
+
+
+/* MT_P_RW_U_RW: Read/Write permissions for both privileged and unprivileged levels,
+ * no execution allowed in any mode. */
+#define MT_P_RW_U_RW (MT_WRITE | MT_READ | MT_NERVER_EXECUTE | MT_USERUNPRIVILEGED) 
+/* MT_P_RW_U_NA: Read/Write permissions for privileged level only, no access from
+ * unprivileged level, no execution allowed in any mode. */
+#define MT_P_RW_U_NA (MT_WRITE | MT_READ | MT_NERVER_EXECUTE )  
+/* MT_P_RO_U_RO: Read-Only permissions for both privileged and unprivileged levels,
+ * no execution allowed in any mode. */
+#define MT_P_RO_U_RO (MT_READ | MT_NERVER_EXECUTE | MT_USERUNPRIVILEGED)
+/* MT_P_RO_U_NA: Read-Only permission for privileged level only, no access from
+ * unprivileged level, no execution allowed in any mode. */
+#define MT_P_RO_U_NA (MT_READ | MT_NERVER_EXECUTE)
+/* MT_P_RX_U_RX: Read and Execute permissions for both privileged and unprivileged levels. */
+#define MT_P_RX_U_RX    (MT_READ |MT_USERUNPRIVILEGED)
+/* MT_P_RX_U_NA: Read and Execute permissions for privileged level, no access for
+ * unprivileged level, execution allowed only in privileged mode. */
+#define MT_P_RX_U_NA (MT_READ )
+
+#define MT_P_RWX_U_NA (MT_READ | MT_WRITE )
+
+
+
+#define MT_DEVICE_NGNRNE (MT_STRONGLY_ORDERED_INDEX) 
+#define MT_NORMAL           (MT_NORMAL_INDEX | MT_SHAREABLE )
+#define MT_NS   MT_NON_SECURE
+#define MT_NO_OVERWRITE (1U << MT_MAP_L1_NO_OVERWRITE_SHIFT)
+
+/* Convenience macros to represent the ARMv8-A-specific
+* configuration for memory access permission and
+* cache-ability attribution.
+*/
+
+#define MMU_REGION_ENTRY(_name, _base_pa, _base_va, _size, _attrs) \
+    {                                                              \
+        .name = _name,                                             \
+        .base_pa = _base_pa,                                       \
+        .base_va = _base_va,                                       \
+        .size = _size,                                             \
+        .attrs = _attrs,                                           \
+    }
+
+#define MMU_REGION_FLAT_ENTRY(name, adr, sz, attrs) \
+    MMU_REGION_ENTRY(name, adr, adr, sz, attrs)
+
+
+struct ArmMmuRegion
 {
-    u32 vaddr_start;
-    u32 vaddr_end;
-    u32 paddr_start;
-    u32 attr;
+    /* Region Base Physical Address */
+    uintptr_t base_pa;
+    /* Region Base Virtual Address */
+    uintptr_t base_va;
+    /* Region size */
+    size_t size;
+    /* Region Name */
+    const char *name;
+    /* Region Attributes */
+    fsize_t attrs;
 };
 
+/* MMU configuration data structure */
+struct ArmMmuConfig
+{
+    /* Number of regions */
+    unsigned int num_regions;
+    /* Regions */
+    const struct ArmMmuRegion *mmu_regions;
+};
 
-void FSetTlbAttributes(uintptr addr, fsize_t size, u32 attrib);
-void CpuMmuDisable(void);
-void CpuMmuEnable(void);
-void CpuTlbSet(volatile unsigned long *addr);
+void MmuInit(void) ;
+int FMmuMap(uintptr virt, uintptr_t phys, fsize_t size, u32 flags) ;
+int FMmuUnMap(uintptr addr, fsize_t size) ;
 
+
+/* debug print */
+int FMmuPrintReconstructedTables(int print_detailed ) ;
+void DisplayMmuUsage(void) ;
+
+
+static inline void FMmuMapRetopology(void)
+{
+
+}
+
+fsize_t FMmuGetMappingByVA(uintptr va, struct ArmMmuRegion *mmu_region) ;
+fsize_t FMmuGetMappingsByPA(uintptr pa,struct ArmMmuRegion *mmu_region , int max_ranges)  ;
+
+fsize_t FMmuGetAllVaByPA(uintptr_t pa, uintptr_t *va_out, fsize_t max_mappings) ;
+fsize_t FMmuGetPAByVA(uintptr_t va, uintptr_t *pa_out) ;
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif
+
+#endif /* FMMU_H */

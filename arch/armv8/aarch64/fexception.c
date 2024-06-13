@@ -78,7 +78,7 @@ static void FExcShowRegister(FExcFrame *regs)
     f_printk("Execption:\r\n");
     f_printk("x00:0x%llx x01:0x%llx x02:0x%llx x03:0x%llx\r\n", regs->x0, regs->x1, regs->x2, regs->x3);
     f_printk("x04:0x%llx x05:0x%llx x06:0x%llx x07:0x%llx\r\n", regs->x4, regs->x5, regs->x6, regs->x7);
-    f_printk("x08:0x%llx r09:0x%llx x10:0x%llx x11:0x%llx\r\n", regs->x8, regs->x9, regs->x10, regs->x11);
+    f_printk("x08:0x%llx x09:0x%llx x10:0x%llx x11:0x%llx\r\n", regs->x8, regs->x9, regs->x10, regs->x11);
     f_printk("x12:0x%llx x13:0x%llx x14:0x%llx x15:0x%llx\r\n", regs->x12, regs->x13, regs->x14, regs->x15);
     f_printk("x16:0x%llx x17:0x%llx x18:0x%llx x19:0x%llx\r\n", regs->x16, regs->x17, regs->x18, regs->x19);
     f_printk("x29:0x%llx x30:0x%llx\r\n", regs->x29, regs->x30);

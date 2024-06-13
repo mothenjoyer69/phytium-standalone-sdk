@@ -16,7 +16,7 @@ USER_INCLUDE := $(PROJECT_DIR)	\
 
 include $(SDK_DIR)/tools/build/makeall.mk
 
-USR_BOOT_DIR		?= /mnt/d/tftboot
+USR_BOOT_DIR		?= /mnt/d/tftpboot
 
 load_d2000_aarch32:
 	$(MAKE) load_kconfig LOAD_CONFIG_NAME=d2000_aarch32_test_apu

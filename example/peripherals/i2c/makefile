@@ -25,7 +25,7 @@ endif
 USER_INCLUDE := $(PROJECT_DIR)	\
 				$(PROJECT_DIR)/inc \
 
-USR_BOOT_DIR		?= /mnt/d/tftboot
+USR_BOOT_DIR		?= /mnt/d/tftpboot
 image:
 	make clean
 	make all -j

@@ -64,7 +64,7 @@ static const u32 input_pin_index = FGPIO_ID(FGPIO_CTRL_1, FGPIO_PORT_A, FGPIO_PI
 static const u32 output_pin_index = FGPIO_ID(FGPIO_CTRL_1, FGPIO_PORT_A, FGPIO_PIN_7);
 #endif
 
-static FGpioIrqType irq_type = FGPIO_IRQ_TYPE_LEVEL_HIGH;
+static FGpioIrqType irq_type = FGPIO_IRQ_TYPE_EDGE_RISING;
 static const char *irq_type_names[] = 
 {
     [FGPIO_IRQ_TYPE_EDGE_FALLING] = "falling edge",
@@ -247,6 +247,8 @@ int FPinGpioIntrExample(void)
     /* wait interrupt handle done */
     fsleep_millisec(10);
 
+exit:
+    FIOMuxDeInit();
     FGpioSetInterruptMask(&input_pin_instance, FALSE);
 
     /* deinit ctrl and pin instance */  
@@ -254,8 +256,6 @@ int FPinGpioIntrExample(void)
     FGpioDeInitialize(&output_pin_instance);
 
     InterruptMask(irq_num);
-
-exit:
     /* print message on example run result */
     if (1 == intr_flag)
     {

@@ -39,28 +39,17 @@ extern "C"
 
 /***************** Macros (Inline Functions) Definitions *********************/
 
+
+/******************************
+ *  mmu config define
+ ******************************/
+#define CONFIG_ARM64_VA_BITS 42
+#define CONFIG_ARM64_PA_BITS 42
+
+
 /* 对外提供接口 */
 
-/* Following Memory types supported through MAIR encodings can be passed
- * by user through "attrs"(attributes) field of specified memory region.
- * As MAIR supports such 8 encodings, we will reserve attrs[2:0];
- * so that we can provide encodings upto 7 if needed in future.
- */
-#define MT_TYPE_MASK 0x7U
-#define MT_TYPE(attr) (attr & MT_TYPE_MASK)
-#define MT_DEVICE_NGNRNE 0U
-#define MT_DEVICE_NGNRE 1U
-#define MT_DEVICE_GRE 2U
-#define MT_NORMAL_NC 3U
-#define MT_NORMAL 4U
-#define MT_NORMAL_WT 5U
 
-#define MEMORY_ATTRIBUTES ((0x00 << (MT_DEVICE_NGNRNE * 8)) | \
-                           (0x04 << (MT_DEVICE_NGNRE * 8)) |  \
-                           (0x0c << (MT_DEVICE_GRE * 8)) |    \
-                           (0x44 << (MT_NORMAL_NC * 8)) |     \
-                           (0xffUL << (MT_NORMAL * 8)) |      \
-                           (0xbbUL << (MT_NORMAL_WT * 8)))
 
 /* More flags from user's perpective are supported using remaining bits
  * of "attrs" field, i.e. attrs[31:3], underlying code will take care
@@ -99,41 +88,42 @@ extern "C"
 
 #define MT_NO_OVERWRITE (1U << MT_NO_OVERWRITE_SHIFT)
 
+/* MT_P_RW_U_RW: Read/Write permissions for both privileged and unprivileged levels,
+ * no execution allowed in any mode. */
 #define MT_P_RW_U_RW (MT_RW | MT_RW_AP_ELX | MT_P_EXECUTE_NEVER | MT_U_EXECUTE_NEVER)
+/* MT_P_RW_U_NA: Read/Write permissions for privileged level only, no access from
+ * unprivileged level, no execution allowed in any mode. */
 #define MT_P_RW_U_NA (MT_RW | MT_RW_AP_EL_HIGHER | MT_P_EXECUTE_NEVER | MT_U_EXECUTE_NEVER)
+/* MT_P_RO_U_RO: Read-Only permissions for both privileged and unprivileged levels,
+ * no execution allowed in any mode. */
 #define MT_P_RO_U_RO (MT_RO | MT_RW_AP_ELX | MT_P_EXECUTE_NEVER | MT_U_EXECUTE_NEVER)
+/* MT_P_RO_U_NA: Read-Only permission for privileged level only, no access from
+ * unprivileged level, no execution allowed in any mode. */
 #define MT_P_RO_U_NA (MT_RO | MT_RW_AP_EL_HIGHER | MT_P_EXECUTE_NEVER | MT_U_EXECUTE_NEVER)
+/* MT_P_RO_U_RX: Read-Only for privileged, Read and Execute for unprivileged,
+ * execution allowed only in unprivileged mode. */
 #define MT_P_RO_U_RX (MT_RO | MT_RW_AP_ELX | MT_P_EXECUTE_NEVER | MT_U_EXECUTE)
+/* MT_P_RX_U_RX: Read and Execute permissions for both privileged and unprivileged levels. */
 #define MT_P_RX_U_RX (MT_RO | MT_RW_AP_ELX | MT_P_EXECUTE | MT_U_EXECUTE)
+/* MT_P_RX_U_NA: Read and Execute permissions for privileged level, no access for
+ * unprivileged level, execution allowed only in privileged mode. */
 #define MT_P_RX_U_NA (MT_RO | MT_RW_AP_EL_HIGHER | MT_P_EXECUTE | MT_U_EXECUTE_NEVER)
 
+#define MT_P_RWX_U_NA (MT_RW | MT_RW_AP_EL_HIGHER)
 
-/*
- * PTE descriptor can be Block descriptor or Table descriptor
- * or Page descriptor.
+/* Following Memory types supported through MAIR encodings can be passed
+ * by user through "attrs"(attributes) field of specified memory region.
+ * As MAIR supports such 8 encodings, we will reserve attrs[2:0];
+ * so that we can provide encodings upto 7 if needed in future.
  */
-#define PTE_DESC_TYPE_MASK 3U
-#define PTE_BLOCK_DESC 1U
-#define PTE_TABLE_DESC 3U
-#define PTE_PAGE_DESC 3U
-#define PTE_INVALID_DESC 0U
 
-/*
- * Block and Page descriptor attributes fields
- */
-#define PTE_BLOCK_DESC_MEMTYPE(x) (x << 2)
-#define PTE_BLOCK_DESC_NS (1ULL << 5)
-#define PTE_BLOCK_DESC_AP_ELx (1ULL << 6)
-#define PTE_BLOCK_DESC_AP_EL_HIGHER (0ULL << 6)
-#define PTE_BLOCK_DESC_AP_RO (1ULL << 7)
-#define PTE_BLOCK_DESC_AP_RW (0ULL << 7)
-#define PTE_BLOCK_DESC_NON_SHARE (0ULL << 8)
-#define PTE_BLOCK_DESC_OUTER_SHARE (2ULL << 8)
-#define PTE_BLOCK_DESC_INNER_SHARE (3ULL << 8)
-#define PTE_BLOCK_DESC_AF (1ULL << 10)
-#define PTE_BLOCK_DESC_NG (1ULL << 11)
-#define PTE_BLOCK_DESC_PXN (1ULL << 53)
-#define PTE_BLOCK_DESC_UXN (1ULL << 54)
+#define MT_DEVICE_NGNRNE 0U
+#define MT_DEVICE_NGNRE 1U
+#define MT_DEVICE_GRE 2U
+#define MT_NORMAL_NC 3U
+#define MT_NORMAL 4U
+#define MT_NORMAL_WT 5U
+
 
 /* Convenience macros to represent the ARMv8-A-specific
 * configuration for memory access permission and
@@ -143,17 +133,16 @@ extern "C"
 #define MMU_REGION_ENTRY(_name, _base_pa, _base_va, _size, _attrs) \
     {                                                              \
         .name = _name,                                             \
-                .base_pa = _base_pa,                                       \
-                           .base_va = _base_va,                                       \
-                                      .size = _size,                                             \
-                                              .attrs = _attrs,                                           \
+        .base_pa = _base_pa,                                       \
+        .base_va = _base_va,                                       \
+        .size = _size,                                             \
+        .attrs = _attrs,                                           \
     }
 
 #define MMU_REGION_FLAT_ENTRY(name, adr, sz, attrs) \
     MMU_REGION_ENTRY(name, adr, adr, sz, attrs)
 
-/*  模块内配置 */
-#define CONFIG_MMU_PAGE_SIZE 0x1000 /* log2 resualt is 12 */
+
 
 
 #ifdef CONFIG_MMU_DEBUG_PRINTS
@@ -166,15 +155,11 @@ extern "C"
 
 #define MMU_WRNING(fmt, ...) f_printk(fmt, ##__VA_ARGS__)
 
+
 #ifndef ARRAY_SIZE
 #define ARRAY_SIZE(array) \
     ((long)((sizeof(array) / sizeof((array)[0]))))
 #endif
-
-/* KB, MB, GB */
-#define KB(x) ((x) << 10)
-#define MB(x) (KB(x) << 10)
-#define GB(x) (MB(x) << 10)
 
 /**************************** Type Definitions *******************************/
 
@@ -218,6 +203,23 @@ extern const struct ArmMmuConfig mmu_config;
 void MmuInit(void);
 
 void FSetTlbAttributes(uintptr addr, fsize_t size, u32 attrib);
+
+int FMmuMap(uintptr virt ,uintptr phys, fsize_t size, u32 flags);
+
+int FMmuUnMap(uintptr virt , fsize_t size);
+
+
+int FMmuPrintReconstructedTables(int print_detailed) ;
+void DisplayMmuUsage(void)  ;
+
+void FMmuMapRetopology(void) ;
+
+fsize_t FMmuGetMappingsByPA(uintptr_t pa, struct ArmMmuRegion *mmu_region_out,fsize_t max_mappings) ;
+fsize_t FMmuGetMappingByVA(uintptr_t va, struct ArmMmuRegion *mmu_region_out)  ;
+
+
+fsize_t FMmuGetAllVaByPA(uintptr_t pa, uintptr_t *va_out, fsize_t max_va) ;
+fsize_t FMmuGetPAByVA(uintptr_t va, uintptr_t *pa_out) ;
 
 #ifdef __cplusplus
 }

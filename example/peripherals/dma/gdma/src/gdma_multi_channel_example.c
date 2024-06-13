@@ -13,7 +13,7 @@
  *
  * FilePath: gdma_multi_channel_example.c
  * Date: 2023-03-27 14:54:41
- * Last Modified: 2024-02-19 10:34:12
+ * Last Modified: 2024-06-07 09:17:18
  * Description:  This file is for gdma multi-channel example function implmentation.
  *
  * Modify History:
@@ -34,6 +34,7 @@
 #include "fcpu_info.h"
 #include "fparameters.h"
 #include "faarch.h"
+#include "fmmu.h"
 
 #include "sdkconfig.h"
 #ifndef SDK_CONFIG_H__
@@ -61,10 +62,12 @@
 #define FGDMA_CHAN_SRC_ADDR_0  0Xa0100000 /* should be aligned with both read and write burst size, defalut: 16-byte */
 #define FGDMA_CHAN_DST_ADDR_0  0Xa0200000 /* should be aligned with both read and write burst size */
 #define FGDMA_CHAN_TRANS_LEN_0 1024       /* should be aligned with both read and write burst size */
+#define FGDMA_CHAN_MAP_LENGTH_0 0x100000 
 #define FGDMA_CHAN_ID_1        1
 #define FGDMA_CHAN_SRC_ADDR_1  0Xa0300000
 #define FGDMA_CHAN_DST_ADDR_1  0Xa0400000
 #define FGDMA_CHAN_TRANS_LEN_1 1024
+#define FGDMA_CHAN_MAP_LENGTH_1 0x100000 
 /**************************** Type Definitions *******************************/
 
 /************************** Variable Definitions *****************************/
@@ -190,6 +193,11 @@ static FError FGdmaChanIntrWaitTransEnd(FGdma *const gdma_instance_p, FGdmaChanI
 int FGdmaMultiChannelExample(void)
 {
     FError ret = FGDMA_SUCCESS;
+    /* map */
+    FMmuMap(FGDMA_CHAN_SRC_ADDR_0,FGDMA_CHAN_SRC_ADDR_0,FGDMA_CHAN_MAP_LENGTH_0,MT_NORMAL|MT_P_RW_U_NA|MT_NS) ;
+    FMmuMap(FGDMA_CHAN_DST_ADDR_0,FGDMA_CHAN_DST_ADDR_0,FGDMA_CHAN_MAP_LENGTH_0,MT_NORMAL|MT_P_RW_U_NA|MT_NS) ;
+    FMmuMap(FGDMA_CHAN_SRC_ADDR_1,FGDMA_CHAN_SRC_ADDR_1,FGDMA_CHAN_MAP_LENGTH_0,MT_NORMAL|MT_P_RW_U_NA|MT_NS) ;
+    FMmuMap(FGDMA_CHAN_DST_ADDR_1,FGDMA_CHAN_DST_ADDR_1,FGDMA_CHAN_MAP_LENGTH_0,MT_NORMAL|MT_P_RW_U_NA|MT_NS) ;
 
     /* setup GDMA controller */
     gdma_config = *FGdmaLookupConfig(FGDMA_CONTROLLER_ID);
@@ -313,6 +321,12 @@ int FGdmaMultiChannelExample(void)
 exit:
     FGdmaGlobalStop(&gdma_instance);
     FGdmaDeInitialize(&gdma_instance);
+    /* unmap region */
+    FMmuUnMap(FGDMA_CHAN_SRC_ADDR_0,FGDMA_CHAN_MAP_LENGTH_0) ;
+    FMmuUnMap(FGDMA_CHAN_DST_ADDR_0,FGDMA_CHAN_MAP_LENGTH_0) ;
+    FMmuUnMap(FGDMA_CHAN_SRC_ADDR_1,FGDMA_CHAN_MAP_LENGTH_0) ;
+    FMmuUnMap(FGDMA_CHAN_DST_ADDR_1,FGDMA_CHAN_MAP_LENGTH_0) ;
+
     
     /* print message on example run result */
     if (ret == FGDMA_SUCCESS)

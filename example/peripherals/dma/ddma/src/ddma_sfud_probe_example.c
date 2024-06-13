@@ -58,9 +58,6 @@ static const sfud_flash *flash = NULL;
 /************************** Function Prototypes ******************************/
 
 /******************************* Function ************************************/
-static int DdmaCtrInit();
-
-
 static int SfudInfo(void)
 {
     flash = sfud_get_device(SFUD_CONTROLLER_ID);

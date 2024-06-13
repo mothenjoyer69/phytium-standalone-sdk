@@ -70,9 +70,9 @@ int FTimerCycleTimingExample()
     /*5.1s*/
     fsleep_millisec(5100);
 
+exit:
     /*interrupt deinit and timer control deinit*/
     FTimerDeInitTest();
-exit:
     /*print message on example run result */
     if (FTIMER_TACHO_SUCCESS == ret)
     {

@@ -98,9 +98,10 @@ int FSataControllerFpdmaExample()
     }  
     /*printf the read_buf*/
     FtDumpHexByte(read_buf, FSATA_BLOCK_SIZE * blk_num);
+
+exit:
     /*deinit sata controller*/
     FSataControllerDeinit(ahci_host);
-exit:
     /* print message on example run result */
     if (ret == FT_SUCCESS)
     {

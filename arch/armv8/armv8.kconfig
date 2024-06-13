@@ -186,29 +186,15 @@ endif
 
 endmenu
 
-config USE_CACHE
+
+config USE_L3CACHE
     bool
-    prompt "Use cache"
+    prompt "Use external l3 cache"
+    depends on TARGET_FT2004 || TARGET_D2000
     default n
     help
-        Activate the MMU and TLB functions
-    
-    if USE_CACHE
-        config USE_L3CACHE
-            bool
-            prompt "Use external l3 cache"
-            depends on TARGET_FT2004 || TARGET_D2000
-            default n
-            help
-                Include L3 Cache and enable 
+        Include L3 Cache and enable 
 
-        config USE_MMU
-            bool
-            prompt "Use mmu"
-            default n
-            help
-                Include platform mmu setting
-    endif
 
 if TARGET_ARMV8_AARCH32
 
@@ -241,4 +227,25 @@ config MMU_DEBUG_PRINTS
     help
         Enable MMU debug printing 
 
+
+
 endmenu
+
+
+config MMU_PAGE_SIZE
+    hex
+    default 0x1000
+    
+config MAX_XLAT_TABLES
+    int
+    prompt "Max mmu tables number"
+    default 256
+    depends on TARGET_ARMV8_AARCH64
+
+config FMMU_NUM_L2_TABLES
+    int
+    prompt "FMMU number of L2 tables"
+    default 256
+    depends on TARGET_ARMV8_AARCH32
+
+

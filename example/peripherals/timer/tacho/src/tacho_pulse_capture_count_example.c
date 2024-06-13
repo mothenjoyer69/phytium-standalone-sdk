@@ -57,7 +57,7 @@ int FTachoPulseCaptureCountExample()
     FError ret = FT_SUCCESS;
 
     /*init capture mode*/
-    ret = FTachoFunctionInit(TIMER_TACHO_ID, 0);
+    ret = FTachoFunctionInit(TIMER_TACHO_ID, FTIMER_WORK_MODE_CAPTURE);
     if (FTIMER_TACHO_SUCCESS != ret)
     {
         goto exit;
@@ -69,10 +69,9 @@ int FTachoPulseCaptureCountExample()
     }
     fsleep_millisec(800);
 
+exit:
     /*interrupt deinit and tacho control deinit*/
     FTachoDeinitTest();
-    
-exit:
     if (FT_SUCCESS == ret)
     {
         printf("%s@%d: tacho pulse capture count example [success]. \r\n", __func__, __LINE__);

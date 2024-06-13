@@ -326,6 +326,8 @@ FError FI2cRtcExample(void)
 
     /* print message on example run result */
 err:
+    FIOMuxDeInit();
+    FI2cDeInitialize(&master_device);
     if (0 == ret)
     {
         printf("%s@%d: I2C DS1339 RTC example [success].\r\n", __func__, __LINE__);

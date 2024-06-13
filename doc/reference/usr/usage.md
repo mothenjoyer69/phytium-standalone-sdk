@@ -11,7 +11,7 @@
     sudo apt-get install xinetd
     ```
 
-- 新建 `tftboot`目录, `/mnt/d/tftboot`, 此目录应与项目编译脚本makefile中的USR_BOOT_DIR一致, 并确保 tftboot 目录有执行权限`chmod 777 /**/tftboot`
+- 新建 `tftpboot`目录, `/mnt/d/tftpboot`, 此目录应与项目编译脚本makefile中的USR_BOOT_DIR一致, 并确保 tftpboot 目录有执行权限`chmod 777 /**/tftpboot`
 
 - 配置主机 tftpboot 服务, 新建并配置文件`/etc/xinetd.d/tftp`
   
@@ -25,7 +25,7 @@
     wait = yes
     user = root
     server =  /usr/sbin/in.tftpd
-    server_args = -s /mnt/d/tftboot
+    server_args = -s /mnt/d/tftpboot
     disable = no
     per_source = 11
     cps = 100 2
@@ -45,7 +45,7 @@
     $ sudo service tftpd-hpa start
     ```
 
-- 修改主机`tftp`配置，指向`tftboot`目录，修改/etc/default/tftpd-hpa
+- 修改主机`tftp`配置，指向`tftpboot`目录，修改/etc/default/tftpd-hpa
   
     ```
     vim /etc/default/tftpd-hpa
@@ -56,7 +56,7 @@
     # /etc/default/tftpd-hpa
 
     TFTP_USERNAME="tftp"
-    TFTP_DIRECTORY="/mnt/d/tftboot"
+    TFTP_DIRECTORY="/mnt/d/tftpboot"
     TFTP_ADDRESS=":69"
     TFTP_OPTIONS="-l -c -s"
     ```
@@ -69,7 +69,7 @@
 
     >注意，每次进入Linux系统时都需要使用该代码重启主机`tftp`服务
 - 测试主机`tftp`服务的可用性
-登录`tftp`服务，获取`tftboot`目录下的一个文件
+登录`tftp`服务，获取`tftpboot`目录下的一个文件
 
     ```
     $ tftp 192.168.4.50
@@ -148,7 +148,7 @@
     make image
     ```
 
-- 出现如下信息，表示编译成功，编译结果.elf与.bin文件已经保存至tftboot文件夹内
+- 出现如下信息，表示编译成功，编译结果.elf与.bin文件已经保存至tftpboot文件夹内
     ![输入图片说明](../../fig/wsl_make_success.png)
 
 - 在一些例程中，可能需要编译出 .bin 以及一些调试文件,我们需要打开两个编译开关
@@ -165,7 +165,7 @@
 
     ![bin_show](../../fig/bin_show.png)
 
-- 可以看到生成了汇编文件以及.bin文件，但是如果需要添加 `/mnt/d/tftboot/`,您可以在工程目录下的 `makeflie` 文件下的 image: 操作中，追加一条 `cp ./$(IMAGE_OUT_NAME).bin $(USR_BOOT_DIR)/baremetal.bin` 命令，或者手动复制。
+- 可以看到生成了汇编文件以及.bin文件，但是如果需要添加 `/mnt/d/tftpboot/`,您可以在工程目录下的 `makeflie` 文件下的 image: 操作中，追加一条 `cp ./$(IMAGE_OUT_NAME).bin $(USR_BOOT_DIR)/baremetal.bin` 命令，或者手动复制。
 
 ### 1.2.2 配置开发板ip，连通host下载启动镜像
 - 连通开发板串口，打开windows的设备管理器，在端口栏确认串口是否成果接入
@@ -185,7 +185,7 @@
 #### .elf与.bin文件二选一
 
 - 1.对于`ELF`文件，启动地址会自动获取，需要加载到`DRAM`中一段可用的地址，这里选择`0x90100000`
-- 随后烧录`tftboot`文件夹下的文件到开发板，输入以下指令
+- 随后烧录`tftpboot`文件夹下的文件到开发板，输入以下指令
 
     ```
     tftpboot 0x90100000 baremetal.elf
@@ -419,8 +419,8 @@
 - 将`BIN`文件或者`ELF`文件复制到`tftpboot`目录
 
   ```
-  $ cp ./baremetal.bin /mnt/d/tftboot
-  $ cp ./baremetal.elf /mnt/d/tftboot
+  $ cp ./baremetal.bin /mnt/d/tftpboot
+  $ cp ./baremetal.elf /mnt/d/tftpboot
   ```
 
   > ~/standalone-sdk/example/aarch32_hello_world

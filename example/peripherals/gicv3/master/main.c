@@ -59,6 +59,7 @@ int main()
     /* if shell command is enabled, register example entry as shell command */
     LSUserShellLoop();  
 #else
+    FGicV3TestInit() ;
     /* if shell command is not enabled, run example one by one */
     FPpiExample();
 #ifdef SLAVE_CORE_ID

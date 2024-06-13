@@ -109,8 +109,7 @@ ldr r2,.LsbssEnd
 	vmsr	FPEXC, r1			/* write back the exception register */
 
 	/* enable MMU and cache */
-    bl InitMMUTable
-    bl InitCache
+	bl MmuInit
     bl FEarlyUartProbe
     
     bl InterruptEarlyInit

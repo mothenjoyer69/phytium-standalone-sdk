@@ -235,8 +235,6 @@ sfud_err FQspiProbe(sfud_flash *flash)
         
         flash->spi.wr = FQspiWriteRead;
         flash->spi.user_data = &fqspi[FQSPI0_ID].qspi;
-        /* adout 60 seconds timeout */
-        flash->retry.times = 60 * 10000;
 
 #ifdef SFUD_USING_QSPI
         flash->spi.qspi_read = FQspiFastRead;

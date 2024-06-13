@@ -282,6 +282,8 @@ int FSpimLoopBack(u32 bytes, FSpimOpsLoopBackType type)
             FSPIM_ERROR("loopback test failed: %d != %d", tx_data[loop], rx_data[loop]);
             return FSPIM_OPS_TEST_FAILED;
         }
+        printf("tx data: 0x%x, rx data: 0x%x\r\n", tx_data[loop], rx_data[loop]);
+
     }
 
     printf("%s test with %d-round success !!!\r\n", test_types[type], bytes);

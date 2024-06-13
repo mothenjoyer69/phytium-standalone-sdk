@@ -189,7 +189,7 @@ FError FSdifTransferCmd(FSdif *const instance_p, FSdifCmdData *const cmd_data_p)
 
     ret = FSdifSendPrivateCmd(base_addr, raw_cmd, cmd_data_p->cmdarg);
     FSDIF_INFO("cmd send done ...");
-    return ret;
+    return ret; 
 }
 
 /**

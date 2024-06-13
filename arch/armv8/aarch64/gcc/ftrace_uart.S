@@ -85,11 +85,31 @@ ttbr1_el1_str:
 vbar_el1_str:
 	.string "\tVBAR_EL1:\t"
 
+/* ICC EL2 start */
 hcr_el2_str:
 	.string "\tHCR_EL2:\t"
 
 sctlr_el2_str:
 	.string "\tSCTLR_EL2:\t"
+
+hcrx_el2_str:
+	.string "\tHCRX_EL2:\t"
+
+icc_sre_el2_str:
+	.string "\tICC_SRE_EL2:\t"
+
+ich_misr_el2_str:
+	.string "\tICH_MISR_EL2:\t"
+
+ich_hcr_el2_str:
+	.string "\tICH_HCR_EL2:\t"
+
+ich_vmcr_el2_str:
+	.string "\tICH_VMCR_EL2:\t"
+
+ich_vtr_el2_str:
+	.string "\tICH_VTR_EL2:\t"	
+/* ICC EL2 end */
 
 xzr_str:
 	.string "\tXZR:\t\t"
@@ -326,6 +346,7 @@ loop_4_bits:
 	bl FTracePutHex
 .endm
 
+
 .macro FTraceSCTLR_EL2
 	FTraceLabel sctlr_el2_str
     mrs  x0, SCTLR_EL2
@@ -337,6 +358,38 @@ loop_4_bits:
     mrs  x0, HCR_EL2
 	bl FTracePutHex
 .endm
+
+.macro FTraceICC_SRE_EL2
+	FTraceLabel icc_sre_el2_str
+    mrs  x0, S3_4_C12_C9_5
+	bl FTracePutHex
+.endm
+
+.macro FTraceICH_MISR_EL2
+	FTraceLabel ich_misr_el2_str
+    mrs  x0, S3_4_C12_C11_2
+	bl FTracePutHex
+.endm
+
+.macro FTraceICH_HCR_EL2
+	FTraceLabel ich_hcr_el2_str
+    mrs  x0, S3_4_C12_C11_0
+	bl FTracePutHex
+.endm
+
+.macro FTraceICH_VMCR_EL2
+	FTraceLabel ich_vmcr_el2_str
+    mrs  x0, S3_4_C12_C11_7
+	bl FTracePutHex
+.endm
+
+.macro FTraceICH_VTR_EL2
+	FTraceLabel ich_vtr_el2_str
+    mrs  x0, S3_4_C12_C11_1
+	bl FTracePutHex
+.endm
+	
+
 
 .macro FTraceMPIDR_EL1
 	FTraceLabel mpidr_el1_str
@@ -477,6 +530,16 @@ FTraceEL2:
     FTraceHCR_EL2
 
 	FTraceSCTLR_EL2
+
+	FTraceICC_SRE_EL2
+
+	FTraceICH_MISR_EL2
+
+	FTraceICH_HCR_EL2
+	
+	FTraceICH_VMCR_EL2
+
+	FTraceICH_VTR_EL2
 
 	FTraceLabel end_str
 

@@ -197,6 +197,8 @@ int FAdcIntrReadExample(u32 adc_id)
         }
         fsleep_millisec(100);
     }
+
+exit:
     /* stop adc convert */
     FAdcConvertStop(&adc_ctrl);
     /* disable adc irq */
@@ -205,7 +207,6 @@ int FAdcIntrReadExample(u32 adc_id)
     FAdcDeInitialize(&adc_ctrl);
 
     FIOMuxDeInit();/*init iomux */
-exit:
     if (ret == FT_SUCCESS)
     {
         printf("%s@%d: adc intr mode get vol example [success]. \r\n", __func__, __LINE__);
