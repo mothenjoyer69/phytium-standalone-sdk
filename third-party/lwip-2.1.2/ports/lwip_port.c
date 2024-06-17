@@ -184,16 +184,18 @@ struct netif *LwipPortAdd(struct netif *netif,
 	/* Start thread to detect link periodically for Hot Plug autodetect */
 	if(netif_p)
 	{
+		lwip_port = (struct LwipPort *)netif_p->state;
+		
 		#if defined(CONFIG_LWIP_PORT_USE_LINK_DETECT_THREAD)
 			memcpy(detect_thread_name, netif->name, 2);
 			strcpy(&detect_thread_name[2], LWIP_PHY_DETECT_THREAD_NAME);
 
-			lwip_port = (struct LwipPort *)netif_p->state;
 			lwip_port->detect_thread_handle = sys_thread_new(detect_thread_name, link_detect_thread, netif,
 						CONFIG_LWIP_PORT_LINK_DETECT_STACKSIZE, CONFIG_LWIP_PORT_LINK_DETECT_PRIORITY);
 		#endif
-			/* create semaphore for rx thread */
+			
 		#if defined(CONFIG_LWIP_PORT_USE_RECEIVE_THREAD)
+			/* create semaphore for rx thread */
 			sys_countingsem_create(&lwip_port->sem_rx_data_available,SEMAPHORE_MAXCOUNT,SEMAPHORE_INITIALCOUNT);
 
 			memcpy(rx_thread_name, netif->name, 2);

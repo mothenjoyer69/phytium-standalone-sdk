@@ -212,7 +212,13 @@
 
 /* DHCP */
 
-/* CONFIG_LWIP_DHCP_ENABLE is not set */
+#define CONFIG_LWIP_DHCP_ENABLE
+/* CONFIG_LWIP_DHCP_DOES_ARP_CHECK is not set */
+/* CONFIG_LWIP_DHCP_GET_NTP_SRV is not set */
+/* CONFIG_LWIP_DHCP_DISABLE_CLIENT_ID is not set */
+/* CONFIG_LWIP_DHCP_RESTORE_LAST_IP is not set */
+#define CONFIG_LWIP_DHCP_OPTIONS_LEN 68
+#define CONFIG_LWIP_DHCP_DISABLE_VENDOR_CLASS_ID
 /* end of DHCP */
 
 /* AUTOIP */
@@ -222,7 +228,7 @@
 
 /* IGMP */
 
-#define CONFIG_LWIP_IGMP_EN
+/* CONFIG_LWIP_IGMP_EN is not set */
 /* end of IGMP */
 
 /* DNS */

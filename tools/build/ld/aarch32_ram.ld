@@ -24,7 +24,8 @@ SECTIONS
         *(.boot)
         . = ALIGN(64);
         KEEP(*(.vectors))
-
+        . = ALIGN(64);
+        KEEP(*(.rtos_vectors_*))
     } > MEMORY_SPACE
 
     .text : {

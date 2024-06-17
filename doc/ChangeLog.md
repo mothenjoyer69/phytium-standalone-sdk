@@ -1,3 +1,23 @@
+# Phytium Standalone SDK 2024-06-14 ChangeLog
+
+Change Log since 2024-06-13
+
+## tools
+
+- refine vector address in ld file
+
+## drivers
+
+- fix mmu config
+
+# Phytium Standalone SDK 2024-06-14 ChangeLog
+
+Change Log since 2024-06-05
+
+## example
+
+- network examples reconfigure to adapt to auto test including lwip-startup and raw-api examples.
+
 # Phytium Standalone SDK 2024-06-13 ChangeLog
 
 Change Log since 2024-06-11

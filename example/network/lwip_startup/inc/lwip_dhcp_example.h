@@ -44,6 +44,7 @@ extern "C"
 /* entry function for lwip dhcp example */
 int LwipDhcpTestCreate(void);
 void LwipDhcpTestDeinit(void);
+void LwipDhcpTestCheck(void);
 
 #ifdef __cplusplus
 }

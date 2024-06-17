@@ -1,40 +1,64 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc.
+ * Copyright : (C) 2024 Phytium Information Technology, Inc.
  * All Rights Reserved.
- *
+ * 
  * This program is OPEN SOURCE software: you can redistribute it and/or modify it
  * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
  * either version 1.0 of the License, or (at your option) any later version.
- *
+ * 
  * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
  * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  * See the Phytium Public License for more details.
- *
- *
+ * 
+ * 
  * FilePath: main.c
- * Date: 2022-02-10 14:53:41
- * LastEditTime: 2022-02-17 17:38:03
- * Description:  This file is for creating a main loop from which the programme will start.
- *
- * Modify History:
- *  Ver     Who           Date                  Changes
- * -----   ------       --------     --------------------------------------
- *  1.0  liuzhihong    2022/11/16            first release
+ * Created Date: 2024-05-30 19:05:18
+ * Last Modified: 2024-06-12 17:55:39
+ * Description:  This file is for udp client example main functions.
+ * 
+ * Modify History:
+ *  Ver      Who        Date               Changes
+ * -----  ----------  --------  ---------------------------------
+ *  1.0   liuzhihong  2024/06/03         first release
  */
 
-#include <string.h>
-#include <stdio.h>
-#include "sdkconfig.h"
 
+#include "sdkconfig.h"
 #ifndef SDK_CONFIG_H__
     #warning "Please include sdkconfig.h"
 #endif
-#ifndef CONFIG_USE_LETTER_SHELL
-    #error "Please include letter shell first!!!"
+
+#ifdef CONFIG_USE_LETTER_SHELL
+#include "shell_port.h"
 #endif
-extern void TimerLoop(void);
+
+#include "udp_client_example.h"
+#include "lwip_timer.h"
+
+/************************** Constant Definitions *****************************/
+
+/**************************** Type Definitions *******************************/
+
+/************************** Variable Definitions *****************************/
+
+/***************** Macros (Inline Functions) Definitions *********************/
+
+/************************** Function Prototypes ******************************/
+
+/************************** Function *****************************************/
+
 int main()
 {
-    TimerLoop();
+#ifdef CONFIG_USE_LETTER_SHELL
+    /* if shell command is enabled, register example entry as shell command */
+    TimerLoop();  
+#else
+    TimerStaticInit();
+    
+    TimerStaticLoop(3);
+    UdpClientCreate();
+    TimerStaticLoop(3);
+    UdpClientDeinit();
+#endif
     return 0;
 }

@@ -52,7 +52,7 @@ const struct ArmMmuRegion  code_mmu_regions[] =
 
     MMU_REGION_FLAT_ENTRY("CODE_RAM",
                           (uintptr_t)_image_ram_start, (uintptr_t)_image_ram_size,
-                          MT_NORMAL | MT_P_RW_U_RW | MT_NS),
+                          MT_NORMAL | MT_P_RW_U_NA | MT_NS),
 
 
 };

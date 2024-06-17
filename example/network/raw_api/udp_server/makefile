@@ -3,7 +3,6 @@ SDK_DIR ?= $(CURDIR)/../../../..
 
 USER_CSRC := main.c
 USER_CSRC += $(wildcard  src/*.c)
-USER_CSRC += $(wildcard  ../common/*.c)
 
 
 USER_INCLUDE := $(PROJECT_DIR)	\

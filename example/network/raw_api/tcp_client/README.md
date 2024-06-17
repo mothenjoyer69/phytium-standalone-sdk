@@ -4,46 +4,43 @@
 
 > `<font size="1">`介绍例程的用途，使用场景，相关基本概念，描述用户可以使用例程完成哪些工作`</font><br />`
 
-本例程利用LWIP网络协议栈中的raw api实现了下述功能：
+本例程示范了MAC控制器在lwip ipv4模式下的初始化流程，同时通过LWIP网络协议栈中的raw api，可以实现网卡作为client，利用tcp与外界进行通信。
 
-- LWIP网络协议栈初始化
+### 1.1 TCP Client特性测试例程 (tcp_client_example.c)
+- ipv4模式下初始化开发板上所有网口以及对应网卡控制器
 - 建立开发板到主机的tcp连接
-- 开发板周期性向网络主机发送数据包
+- 开发板向网络主机发送数据包
 - 网络主机在屏幕端打印收到的数据
+- 开发板发送一次数据后，主动断开与主机的tcp连接
 
 ## 2. 如何使用例程
 
 > `<font size="1">`描述开发平台准备，使用例程配置，构建和下载镜像的过程`</font><br />`
 
-- 本例程在E2000上测试通过，您可以参考以下方法配置本例程所需要的硬件和软件环境
+本例程需要以下硬件:
+
+- E2000D/Q Demo板，FT2000/4开发板，D2000开发板，PhytiumPi
+- 串口线和串口上位机
 
 ### 2.1 硬件配置方法
 
 > `<font size="1">`哪些硬件平台是支持的，需要哪些外设，例程与开发板哪些IO口相关等（建议附录开发板照片，展示哪些IO口被引出）`</font><br />`
 
-本例程支持以下硬件平台
-
-- FT2000/4
-- D2000开发板
-- E2000 系列开发板
-
-D2000开发板图片示例如下：
+D2000开发板图片示例
 ![board](./fig/board.png)
 
-DEMO开发板图片示例如下所示
+E2000Q DEMO开发板图片示例
 ![demo_board](./fig/demo_board.jpg)
 
 ### 2.2 SDK配置方法
 
 > `<font size="1">`依赖哪些驱动、库和第三方组件，如何完成配置（列出需要使能的关键配置项）`</font><br />`
 
-本例程需要，
-
+本例程需要:
 - LWIP组件，依赖 USE_LWIP
 - Letter Shell组件，依赖 USE_LETTER_SHELL
 
-对应的配置项是，
-
+对应的配置项是:
 - CONFIG_USE_LWIP
 - CONFIG_USE_LETTER_SHELL
 
@@ -67,7 +64,7 @@ DEMO开发板图片示例如下所示
 
 #### 2.3.1 构建过程
 
-本文档将以E2000demo开发板为例，对于其它平台，使用对应的默认配置
+本文档将以E2000d demo开发板为例，对于其它平台，使用对应的默认配置
 
 - 在host端完成配置
 - 选择目标平台
@@ -116,28 +113,7 @@ bootelf -p 0x90100000
 
 > `<font size="1">`描述输入输出情况，列出存在哪些输出，对应的输出是什么（建议附录相关现象图片）`</font><br />`
 
-- 启动进入后，根据连接的网口，输入指令完成网口初始化
-
-#### 2.4.1 初始化LWIP网络协议栈
-
-- 输入以下命令，初始化LWIP网络协议栈, 依次设置网卡和dhcp使能，配置ip地址，子网掩码，网关地址，运行完成退出后LWIP协议栈会持续运行
-- lwip probe 指令介绍
-
-```
-lwip probe <driver id> <device id> <interface id> <dhcp_en> <ipaddr> <gateway> <netmask>
-```
-
-- 其中driver id 为驱动类型 ， 0为xmac ，1为gmac
-- device id 为控制器id
-- interface id ,0 为rgmii ,1 为sgmii
-- dhcp en，0 表示关闭dhcp功能，1表示开启dhcp功能，网卡将根据dhcp协议获得ip地址（当协议栈支持dhcp时，该参数才具有实际作用）
-- 输入以下命令，初始化LWIP网络协议栈, 依次设置网卡和dhcp使能，配置ip地址，子网掩码，网关地址，运行完成退出后LWIP协议栈会持续运行
-
-```
-$ lwip probe 0 0 1 0 192.168.4.10 192.168.4.1 255.255.255.0
-```
-
-#### 2.4.2 开启tcpclient
+#### 2.4.1 TCP Client特性测试例程 (tcp_client_example.c)
 
 - 首先在host端开启tcp服务器，输入以下命令
 
@@ -147,25 +123,13 @@ nc -l 192.168.4.50 5001
 - 接着在开发板端输入以下命令，开始tcp client 测试
 
 ```
-$ tcpclient
+tcpclient
 ```
-- tcpclient 周期发送数据到主机的tcp服务器
+- tcpclient 发送数据到主机的tcp服务器，并在发送数据后，主动断开连接
 - 开发板实验输出结果
   ![tcpclient](./fig/tcp_client.png)
 - 主机端实验输出结果
   ![host-tcp](./fig/host_tcp.png)
-
-#### 2.4.3 关闭tcpclient
-
-- 输入以下命令，关闭tcp client 测试 结束tcp连接
-
-```
-$ tcpclientclose
-```
-
-- 开发板实验结果
-
-![tcpclientclose](./fig/tcp_client_close.png)
 
 ## 3. 如何解决问题
 
@@ -175,17 +139,17 @@ $ tcpclientclose
 - A: 不可行！此时开发板程序会自我终止tcp连接，释放tcp相关资源。如果想重新连接服务器，需要先打开tcp服务器，再在开发板中输入tcp_client命令，确保例程正常运行；
 
 - Q: 如何配置tcp client的local ip与local port以及remote ip 与remote port？
-- A: 在tcp_client.c中修改如下变量tmp_ip以及修改宏定义TCP_CLIENT_PORT,TCP_SERVER_PORT即可：
+- A: 在tcp_client_example.c中修改变量local_ip、remote_ip以及修改宏定义TCP_CLIENT_PORT,TCP_SERVER_PORT即可：
 
 ```
-  #define TCP_CLIENT_PORT 0
-  #define TCP_SERVER_PORT 5001
+#define TCP_CLIENT_PORT 5001
+#define TCP_SERVER_PORT 5001
   ......
 
-    IP_ADDR4(&tmp_ip, 192, 168, 4, 10);
-    tcp_bind(client_pcb, &tmp_ip, TCP_CLIENT_PORT);
-    IP_ADDR4(&tmp_ip, 192, 168, 4, 50);
-    ret = tcp_connect(client_pcb, &tmp_ip, TCP_SERVER_PORT, client_connected); 
+    IP_ADDR4(&local_ip, 192, 168, 4, 10);
+    tcp_bind(client_pcb, &local_ip, TCP_CLIENT_PORT);
+    IP_ADDR4(&remote_ip, 192, 168, 4, 50);
+    ret = tcp_connect(client_pcb, &remote_ip, TCP_SERVER_PORT, client_connected_callback);  
 ```
 
 ## 4. 修改历史记录

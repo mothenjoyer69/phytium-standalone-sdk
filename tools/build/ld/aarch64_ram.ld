@@ -18,7 +18,10 @@ SECTIONS
 {
     .text : {
         __text_region_start = .;
+        . = ALIGN(64);
         KEEP (*(.vectors))
+        . = ALIGN(64);
+        KEEP (*(.rtos_vectors_*))
         *(.boot)
         *(.text)
         *(.text.*)

@@ -102,7 +102,8 @@ int FSpimFlashExample()
 
     FSpimSetChipSelection(&spim, FALSE); /* 将cs脚上拉 */
 
-    if ((recv_data[0] == 0xff) && (recv_data[1] == 0xff) && (recv_data[2] == 0xff))
+    if (((recv_data[0] == 0xff) && (recv_data[1] == 0xff) && (recv_data[2] == 0xff)) || \
+    ((recv_data[0] == 0) && (recv_data[1] == 0) && (recv_data[2] == 0)))
     {
         ret = FSPIM_ERR_TRANS_FAIL;
         FSPIM_ERROR("Receive data from flash is wrong.");

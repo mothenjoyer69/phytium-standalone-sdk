@@ -109,6 +109,22 @@ static void SetIP(ip_addr_t* ipaddr,ip_addr_t* gw,ip_addr_t* netmask,u32 mac_id)
 
 }
 
+static int DhcpService_Is_Sucess()
+{
+    struct netif *netif;
+    char * ip_addr;
+    for (int i = 0; i < MAC_NUM; i++)
+    {
+        netif = LwipPortGetByName(board_mac_config[i].lwip_mac_config.name);
+        ip_addr = ipaddr_ntoa(&(netif->ip_addr));
+
+        if(strcmp(ip_addr,board_mac_config[i].ipaddr) == 0)
+            return 0; 
+    }
+   
+    return 1;
+}
+
 int LwipDhcpTestCreate(void)
 {    
     FError ret = FT_SUCCESS;
@@ -159,17 +175,27 @@ int LwipDhcpTestCreate(void)
 exit:    
     if (ret == FT_SUCCESS)
     {
-        printf("%s@%d: Lwip dhcp example [success].\r\n", __func__, __LINE__);
+        printf("%s@%d: Lwip dhcp init [success].\r\n", __func__, __LINE__);
         return 0;
     }
     else
     {
-        printf("%s@%d: Lwip dhcp example [failure].\r\n", __func__, __LINE__);
+        printf("%s@%d: Lwip dhcp init [failure].\r\n", __func__, __LINE__);
         return 1;
     }
 }
 
-
+void LwipDhcpTestCheck(void)
+{
+    if(DhcpService_Is_Sucess())
+    {
+        printf("%s@%d: Lwip dhcp example [success].\r\n", __func__, __LINE__);
+    }
+    else
+    {
+        printf("%s@%d: Lwip dhcp example [failure].\r\n", __func__, __LINE__);
+    }   
+}
 
 void LwipDhcpTestDeinit(void)
 {

@@ -13,13 +13,14 @@
  * 
  * FilePath: main.c
  * Created Date: 2023-09-20 11:29:05
- * Last Modified: 2023-10-11 15:09:18
+ * Last Modified: 2024-06-13 16:15:01
  * Description:  This file is for lwip startup example main functions.
  * 
  * Modify History:
  *  Ver      Who         Date               Changes
  * -----  ----------   --------  ---------------------------------
  *  1.0   liuzhihong   2023/10/8          first release
+ *  1.1   liuzhihong   2024/5/30 add no letter-shell to adapt to auto test
  */
 
 
@@ -45,15 +46,14 @@ int main()
     TimerStaticInit();
     
     LwipIpv4TestCreate();
-    TimerStaticLoop(10);
     LwipIpv4TestDeinit();
 
     LwipIpv6TestCreate();
-    TimerStaticLoop(10);
     LwipIpv6TestDeinit();
 
     LwipDhcpTestCreate();
-    TimerStaticLoop(10);
+    TimerStaticLoop(5);
+    LwipDhcpTestCheck();
     LwipDhcpTestDeinit();
 
 #endif

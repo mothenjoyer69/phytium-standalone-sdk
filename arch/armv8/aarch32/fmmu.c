@@ -666,11 +666,6 @@ static void FMmuRemapL1SectionToL2Table(u32 va,
 
 	lock_key = FArchIrqLock();
 
-
-
-	reg_val = AARCH32_READ_SYSREG_32(SCTLR);
-	AARCH32_WRITE_SYSREG_32(SCTLR,reg_val & (~FMMU_SCTLR_MMU_ENABLE_BIT));
-
 	/*
 	 * Clear the entire L1 PTE & re-configure it as a L2 PT reference
 	 * -> already sets the correct values for: zero0, zero1, impl_def.
@@ -695,7 +690,6 @@ static void FMmuRemapL1SectionToL2Table(u32 va,
 	/* Remap complete, re-enable the MMU, unlock the interrupts. */
 
 	FMmuInvalidateTlb();
-	AARCH32_WRITE_SYSREG_32(SCTLR,reg_val);
 	
 	FArchIrqUnLock(lock_key);
 }
