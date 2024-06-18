@@ -638,7 +638,6 @@ static void FMmuRemapL1SectionToL2Table(u32 va,
 	u32 l1_index = (va >> FMMU_PTE_L1_INDEX_PA_SHIFT) &
 			    FMMU_PTE_L1_INDEX_MASK;
 	u32 rem_size = MB(1);
-	u32 reg_val;
 	int lock_key;
 
 	/*

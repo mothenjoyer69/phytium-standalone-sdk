@@ -257,6 +257,7 @@ static fsize_t map_num = 0 ;
 
 static u64 xlat_tables[CONFIG_MAX_XLAT_TABLES * LN_XLAT_NUM_ENTRIES] __aligned(LN_XLAT_NUM_ENTRIES *sizeof(u64));
 static u16 xlat_use_count[CONFIG_MAX_XLAT_TABLES];
+static struct MappingInfo compressed_mappings[1000];
 
 /************************** Function Prototypes ******************************/
 extern void AsmInvalidateTlbAll();
@@ -1131,7 +1132,6 @@ int FMmuPrintReconstructedTables(int print_detailed)
     FMmuReverseSetMapping(all_mappings, &count);
     printf("address                              physical                               sec  d   size        permissions                              glb  shr  pageflags (remapped)\n\n");
     if (print_detailed == 0) {
-        struct MappingInfo compressed_mappings[1000];
         fsize_t compressed_count = FMmuCompressMappingInfo(all_mappings, count, compressed_mappings);
 
         for (fsize_t i = 0; i < compressed_count; i++) 
