@@ -4,7 +4,9 @@ SDK_DIR ?= $(CURDIR)/../../../..
 USER_CSRC := main.c
 USER_CSRC += $(wildcard  src/*.c)
 
-USER_INCLUDE := $(PROJECT_DIR)
+USER_INCLUDE += $(PROJECT_DIR) \
+				$(PROJECT_DIR)/inc \
+				$(PROJECT_DIR)/common
 
 include $(SDK_DIR)/tools/build/makeall.mk
 

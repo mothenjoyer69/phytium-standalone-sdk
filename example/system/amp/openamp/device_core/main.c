@@ -29,33 +29,14 @@
 #include "fprintk.h"
 #include "fdebug.h"
 
-
-
-/************************** Constant Definitions *****************************/
-
-/**************************** Type Definitions *******************************/
-
-/************************** Variable Definitions *****************************/
-
-/***************** Macros (Inline Functions) Definitions *********************/
-#define FSPIN_LOCK_ADDR 0x80000000 /* 自旋锁地址 */
-
-#define OPENAMP_MAIN_DEBUG_TAG "OPENAMP_MASTER_MAIN"
-#define OPENAMP_MAIN_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(OPENAMP_MAIN_DEBUG_TAG, format, ##__VA_ARGS__)
-#define OPENAMP_MAIN_DEBUG_W(format, ...) FT_DEBUG_PRINT_W(OPENAMP_MAIN_DEBUG_TAG, format, ##__VA_ARGS__)
-#define OPENAMP_MAIN_DEBUG_E(format, ...) FT_DEBUG_PRINT_E(OPENAMP_MAIN_DEBUG_TAG, format, ##__VA_ARGS__)
-
-
 /************************** Function Prototypes ******************************/
 
 extern int rpmsg_demo_listening(int argc, char *argv[]);
 
 int main(void)
 {
-    /*set spin lock address*/
-    LOG_SPIN_SET(FSPIN_LOCK_ADDR);
     int ret = 0;
-    
+
     while (!ret)
     {
         ret = rpmsg_demo_listening(0,NULL);

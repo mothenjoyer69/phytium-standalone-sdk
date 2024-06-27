@@ -130,7 +130,8 @@ void GenericTimerInterruptDisable(u32 id)
 
 /**
  * @name: GenericTimerStart
- * @msg:  Enable generic timer
+ * @msg:  Enable generic timer, set this bit to 1 enables the timer output signal, 
+ *          cooperate with GenericTimerInterruptEnable function generate interrupts.
  * @param {u32} id, id of generic timer, non-secoure physical timer or virtual timer
  * @return {void}
  */
@@ -155,7 +156,8 @@ void GenericTimerStart(u32 id)
 
 /**
  * @name: GenericTimerStop
- * @msg:  Disable generic timer
+ * @msg:  Disable generic timer, set this bit to 0 disables the timer output signal, 
+ *          GenericTimerRead function is still available.
  * @param {u32} id, id of generic timer, non-secoure physical timer or virtual timer
  * @return {void}
  */

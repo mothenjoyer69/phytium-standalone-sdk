@@ -7,7 +7,7 @@ LIBS_FILE ?= $(CONFIG_ARCH_EXECUTION_STATE)_ram.ld.o
 LIBS_OBJS = $(BUILD_OUT_PATH)/$(LIBS_FILE)
 
 $(BUILD_OUT_PATH)/$(LIBS_FILE):
-	@$(MAKE) -s -C $(SDK_DIR)/tools/build/ld SDK_DIR="$(SDK_DIR)" PROJECT_DIR="$(PROJECT_DIR)" LD_NAME="$(LIBS_NAME)" BUILD_OUT_PATH="$(BUILD_OUT_PATH)"  all
+	@$(MAKE) -s -C $(SDK_DIR)/tools/build/ld SDK_DIR="$(SDK_DIR)" PROJECT_DIR="$(PROJECT_DIR)" LD_NAME="$(LIBS_NAME)" BUILD_OUT_PATH="$(BUILD_OUT_PATH)" USER_INCLUDE_PATH="$(USER_INCLUDE)"  all
 
 # Defines a multi-line macro called "invoke_make_in_directory" 
 # Invokes Make in the specified directory, using the specified Makefile, and passing the variables and flags specified as arguments

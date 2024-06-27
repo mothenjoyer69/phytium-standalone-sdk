@@ -2,8 +2,11 @@ PROJECT_DIR = $(CURDIR)
 SDK_DIR ?= $(CURDIR)/../../../../..
 
 USER_CSRC := $(wildcard  ./*.c)
+USER_CSRC += $(wildcard  src/*.c)
 
-USER_INCLUDE := $(PROJECT_DIR)
+USER_INCLUDE += $(PROJECT_DIR) \
+				$(PROJECT_DIR)/inc \
+				$(PROJECT_DIR)/../common
 
 include $(SDK_DIR)/tools/build/makeall.mk
 
@@ -16,5 +19,3 @@ USER_BOOT_IMAGE    ?= openamp_device_core
 boot:
 	make all -s -j
 	@cp ./$(IMAGE_OUT_NAME).elf $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).elf
-
-

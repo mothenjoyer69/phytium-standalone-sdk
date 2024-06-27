@@ -100,11 +100,6 @@
 /* CONFIG_INTERRUPT_ROLE_SLAVE is not set */
 /* end of Sdk common configuration */
 
-/* Image information configuration */
-
-/* CONFIG_IMAGE_INFO is not set */
-/* end of Image information configuration */
-
 /* Drivers configuration */
 
 #define CONFIG_USE_IOMUX

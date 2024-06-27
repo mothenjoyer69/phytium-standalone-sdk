@@ -1,3 +1,46 @@
+# Phytium Standalone SDK 2024-06-26 ChangeLog
+
+Change Log since 2024-06-26
+
+## drivers
+
+- modify spi FSpimFifoTx bug
+
+# Phytium Standalone SDK 2024-06-26 ChangeLog
+
+Change Log since 2024-06-20
+
+## board
+
+- add support for AMP_PACK 
+
+## common
+
+- remove config menu "Image information configuration"
+
+## example
+
+- update defalut config for all examples
+- add example to test openamp life cycle management
+- all amp examples support packed-image mode
+
+## third-party
+
+- adjust the openamp port function to support packed-image mode
+
+## tools
+
+- modifed the pythontools to support packed-image mode
+- adjust the bootcode tool to support packed-image mode
+
+# Phytium Standalone SDK 2024-06-20 ChangeLog
+
+Change Log since 2024-06-19
+
+## common
+
+- remove GenericTimerStart in some unnecessary functions
+
 # Phytium Standalone SDK 2024-06-18 ChangeLog
 
 Change Log since 2024-06-17

@@ -18,7 +18,7 @@
 
 > `<font size="1">`描述开发平台准备，使用例程配置，构建和下载镜像的过程 `</font><br />`
 >
-> - 本例程采用多元异构系统部署的方式，具体使用说明参阅例程[多元异构系统部署](../amp_tools_example/README.md)
+> - 本例程采用多元异构系统部署的方式，具体使用说明参阅例程[多元异构系统部署](../README.md)
 > - 配置文件[amp_config](./amp_config.json)
 > - 组合操作命令可以查阅[makefile](./makefile)
 
@@ -103,14 +103,14 @@ make menuconfig_rpu
 
 1. 按照SDK根目录操作指引搭建好 tftp 环境，简单测试可直接跳到第5点完成配置
 2. 分别在 ./apu_running ./rpu_running 目录下修改好需要的配置,如需要编译的cpu 位数、芯片型号，移植需要添加外设或者第三方库，都可在./apu_running ./rpu_running 目录下执行`make menuconfig`添加后`make backup_kconfig`，保存好配置到configs，方便脚本调用
-3. 使用 `make amp_make AMP_CONFIG=config<num>`来调用对应的 amp_config.json 配置项 config[num]的内容,amp_config.json文件的编写和描述查阅amp_tools_example
+3. 使用 `make amp_make AMP_CONFIG=config<num>`来调用对应的 amp_config.json 配置项 config[num]的内容,amp_config.json文件的编写可参考查阅具体例程
 4. 执行 `make amp_make AMP_CONFIG=config2` 对两个目录的E2000D aarch64位工程进行编译，打包成组合镜像
 
 ```
     setenv ipaddr 192.168.4.20              
     setenv serverip 192.168.4.50            
     setenv gatewayip 192.168.4.1            
-    tftpboot f0000000 baremetal.elf; 
+    tftpboot f0000000 baremetal.elf
     bootelf -p f0000000                     
 ```
 

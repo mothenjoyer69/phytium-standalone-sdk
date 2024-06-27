@@ -19,3 +19,8 @@ menuconfig_apu:
 
 menuconfig_rpu:
 	$(MAKE) -C ./rpu_running menuconfig
+
+clean_all:
+	$(MAKE) -C ./ clean
+	$(MAKE) -C ./apu_running clean
+	$(MAKE) -C ./rpu_running clean

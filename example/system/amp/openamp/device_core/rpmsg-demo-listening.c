@@ -32,9 +32,13 @@
 #include <metal/alloc.h>
 #include "platform_info.h"
 #include "rpmsg_service.h"
+#include "rsc_table.h"
 #include "fcache.h"
 #include "fdebug.h"
-
+#include "helper.h"
+#include "openamp_configs.h"
+#include "libmetal_configs.h"
+#include "fsleep.h"
 /************************** Constant Definitions *****************************/
 /***************** Macros (Inline Functions) Definitions *********************/
 
@@ -46,14 +50,63 @@
 #define     DEMO_LIST_SLAVE_DEBUG_W(format, ...) FT_DEBUG_PRINT_W( DEMO_LIST_SLAVE_DEBUG_TAG, format, ##__VA_ARGS__)
 #define     DEMO_LIST_SLAVE_DEBUG_E(format, ...) FT_DEBUG_PRINT_E( DEMO_LIST_SLAVE_DEBUG_TAG, format, ##__VA_ARGS__)
 
-#define DEMO_LISTENING_ADDR   RPMSG_RESERVED_ADDRESSES - 2
-
 #define RPMSG_PING_DEMO     0x1
 #define RPMSG_SAM_PING_DEMO 0X2
 #define RPMSG_MAT_MULT_DEMO 0X3
 #define RPMSG_NO_COPY_DEMO  0X4
 
-static struct rpmsg_endpoint lept;
+static struct remote_resource_table __resource resources __attribute__((used)) = {
+	/* Version */
+	1,
+
+	/* NUmber of table entries */
+	NUM_TABLE_ENTRIES,
+	/* reserved fields */
+	{0, 0,},
+
+	/* Offsets of rsc entries */
+	{
+	 offsetof(struct remote_resource_table, rpmsg_vdev),
+	 },
+
+	/* Virtio device entry */
+	{
+	 RSC_VDEV, VIRTIO_ID_RPMSG_, VDEV_NOTIFYID, RPMSG_IPU_C0_FEATURES, 0, 0, 0,
+	 NUM_VRINGS, {0, 0},
+	},
+    
+	/* Vring rsc entry - part of vdev rsc entry */
+	{SLAVE00_TX_VRING_ADDR, VRING_ALIGN, SLAVE00_VRING_NUM, 1, 0},
+	{SLAVE00_RX_VRING_ADDR, VRING_ALIGN, SLAVE00_VRING_NUM, 2, 0},
+};
+
+struct metal_device kick_driver_00 = {
+    .name = SLAVE_00_KICK_DEV_NAME,
+	.bus = NULL,
+    .irq_num = 1,/* Number of IRQs per device */
+	.irq_info = (void *)SLAVE_00_SGI,
+} ;
+
+
+struct remoteproc_priv slave_00_priv = {
+    .kick_dev_name =           SLAVE_00_KICK_DEV_NAME  ,
+	.kick_dev_bus_name =        KICK_BUS_NAME ,
+    .cpu_id        = MASTER_CORE ,
+
+	.src_table_attribute = SLAVE00_SOURCE_TABLE_ATTRIBUTE ,
+	
+	/* |rx vring|tx vring|share buffer| */
+	.share_mem_va = SLAVE00_SHARE_MEM_ADDR ,
+	.share_mem_pa = SLAVE00_SHARE_MEM_ADDR ,
+	.share_buffer_offset =  SLAVE00_VRING_SIZE ,
+	.share_mem_size = SLAVE00_SHARE_MEM_SIZE ,
+	.share_mem_attribute = SLAVE00_SHARE_BUFFER_ATTRIBUTE
+} ;
+
+struct remoteproc remoteproc_slave_00;
+static struct rpmsg_device *rpdev_slave_00 = NULL;
+struct rpmsg_endpoint ept_slave_00;
+
 static volatile u32 flag_req = 0;
 static volatile int demo_flag = 0;
 /************************** Function Prototypes ******************************/
@@ -90,7 +143,7 @@ static int rpmsg_endpoint_cb(struct rpmsg_endpoint *ept, void *data, size_t len,
 static void rpmsg_service_unbind(struct rpmsg_endpoint *ept)
 {
     (void)ept;
-    rpmsg_destroy_ept(&lept);
+    rpmsg_destroy_ept(&ept_slave_00);
     DEMO_LIST_SLAVE_DEBUG_I("Unexpected remote endpoint destroy.\r\n");
     flag_req = SHUTDOWN_MSG;
 }
@@ -102,7 +155,7 @@ static int app(struct rpmsg_device *rdev, void *priv)
 {
     int ret;
     /* Initialize RPMSG framework */
-    ret = rpmsg_create_ept(&lept, rdev, DEMO_SERVICE_NAME, DEMO_LISTENING_ADDR, RPMSG_ADDR_ANY, rpmsg_endpoint_cb, rpmsg_service_unbind);
+    ret = rpmsg_create_ept(&ept_slave_00, rdev, RPMSG_SERVICE_00_NAME, SLAVE_DEVICE_00_EPT_ADDR, MASTER_DRIVER_EPT_ADDR, rpmsg_endpoint_cb, rpmsg_service_unbind);
     if (ret)
     {
         DEMO_LIST_SLAVE_DEBUG_E("Failed to create endpoint. %d \r\n", ret);
@@ -185,42 +238,58 @@ static int app(struct rpmsg_device *rdev, void *priv)
     return ret;
 }
 
+int slave_init(void)
+{
+    init_system();  // Initialize the system resources and environment
+    
+    if (!platform_create_proc(&remoteproc_slave_00, &slave_00_priv, &kick_driver_00)) 
+    {
+        DEMO_LIST_SLAVE_DEBUG_E("Failed to create remoteproc instance for slave 00\r\n");
+        return -1;  // Return with an error if creation fails
+    }
+    /* Setup resource tables for the created remoteproc instances */
+    remoteproc_slave_00.rsc_table = &resources;
+    /* 在主核创建rpmsg之前，保证从核已经初始化资源表，否则会导致主核发送中断，从核进入中断服务函数后，获取异常指针资源表 */
+    if (platform_setup_src_table(&remoteproc_slave_00,remoteproc_slave_00.rsc_table)) 
+    {
+        DEMO_LIST_SLAVE_DEBUG_E("Failed to setup src table for slave 00\r\n");
+        return -1;  // Return with an error if setup fails
+    }
+    
+    DEMO_LIST_SLAVE_DEBUG_I("Setup resource tables for the created remoteproc instances is over \r\n");
+
+    if (platform_setup_share_mems(&remoteproc_slave_00)) 
+    {
+        DEMO_LIST_SLAVE_DEBUG_E("Failed to setup shared memory for slave 00\r\n");
+        return -1;  // Return with an error if setup fails
+    }
+
+    DEMO_LIST_SLAVE_DEBUG_I("Setup shared memory regions for both remoteproc instances is over \r\n");
+
+    rpdev_slave_00 = platform_create_rpmsg_vdev(&remoteproc_slave_00, 0, VIRTIO_DEV_SLAVE, NULL, NULL);
+    if (!rpdev_slave_00) 
+    {
+        DEMO_LIST_SLAVE_DEBUG_E("Failed to create rpmsg vdev for slave 00\r\n");
+        return -1;  // Return with an error if creation fails
+    }
+
+    return 0 ;   
+}
+
 int rpmsg_demo_listening(int argc, char *argv[])
 {
-    void *platform;
-    struct rpmsg_device *rpdev;
-    int ret;
-
     DEMO_LIST_SLAVE_DEBUG_I("Starting application...\r\n");
-    /* Initialize platform */
-    ret = platform_init(argc, argv, &platform);
-    if (ret)
+    if(!slave_init())
     {
-        DEMO_LIST_SLAVE_DEBUG_E("Failed to initialize platform.\r\n");
-        ret = -1;
+        app(rpdev_slave_00,&remoteproc_slave_00) ;
     }
     else
     {
-        rpdev = platform_create_rpmsg_vdev(platform, 0, VIRTIO_DEV_SLAVE, NULL,NULL);
-        if (!rpdev)
-        {
-            DEMO_LIST_SLAVE_DEBUG_E("Failed to create rpmsg virtio device.\r\n");
-            ret = -1;
-        }
-        else
-        {
-            ret = app(rpdev, platform);
-            if (ret != 0)
-            {
-                DEMO_LIST_SLAVE_DEBUG_E("App listening running error.");
-            }
-            platform_release_rpmsg_vdev(rpdev, platform);
-        }
+        DEMO_LIST_SLAVE_DEBUG_E("Failed to init remoteproc.\r\n");
     }
-
+    platform_release_rpmsg_vdev(rpdev_slave_00, &remoteproc_slave_00);
     DEMO_LIST_SLAVE_DEBUG_I("Stopping application...\r\n");
-    platform_cleanup(platform);
-
-    return ret;
+    platform_cleanup(&remoteproc_slave_00);
+    return 0 ;
 }
 

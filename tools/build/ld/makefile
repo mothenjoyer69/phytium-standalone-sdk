@@ -15,6 +15,8 @@ LDS :=
 LDS_PRESRC :=
 endif #IDE_EXPORT
 
+BUILD_INC_PATH_DIR += $(USER_INCLUDE_PATH)
+
 all:$(LDS) 
 
 ifneq ($(wildcard ./$(LD_FILE_NAME)),)

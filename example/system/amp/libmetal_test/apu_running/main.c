@@ -29,15 +29,11 @@
 #include "fsleep.h"
 #include "fdebug.h"
 
-#define FSPIN_LOCK_ADDR 0x80000000 /* 自旋锁地址 */
 
 extern int FLibmetalExample(void);
 
 int main(void)
 {
-    /*Initialize spin lock in the startup core*/
-    LOG_SPIN_INIT(FSPIN_LOCK_ADDR);
-    fsleep_millisec(100);
 #ifdef CONFIG_USE_LETTER_SHELL
     /* if shell command is enabled, register example entry as shell command */
     printf("start letter shell test...\r\n");

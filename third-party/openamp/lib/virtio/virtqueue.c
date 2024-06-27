@@ -30,7 +30,7 @@ static int virtqueue_nused(struct virtqueue *vq);
 static int virtqueue_navail(struct virtqueue *vq);
 #endif
 
-#ifdef CONFIG_MEM_NORMAL
+#ifdef CONFIG_USE_CACHE_COHERENCY
 #define VIRTIO_CACHED_VRINGS
 #endif
 

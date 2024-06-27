@@ -124,11 +124,6 @@ DWORD get_fattime(void)
             | (WORD)(31 >> 1);
 }
 
-void ff_systimer_start(void)
-{
-    GenericTimerStart(GENERIC_TIMER_ID0);
-}
-
 QWORD ff_systimer_get_tick(void)
 {
     return (QWORD)GenericTimerRead(GENERIC_TIMER_ID0);

@@ -98,13 +98,6 @@
 /* CONFIG_INTERRUPT_ROLE_SLAVE is not set */
 /* end of Sdk common configuration */
 
-/* Image information configuration */
-
-#define CONFIG_IMAGE_INFO
-#define CONFIG_IMAGE_CORE 1
-#define CONFIG_IMAGE_DELAY 0
-/* end of Image information configuration */
-
 /* Drivers configuration */
 
 #define CONFIG_USE_IOMUX

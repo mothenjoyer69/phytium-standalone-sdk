@@ -13,8 +13,8 @@
 
 - 本例程基于开源openamp项目
   [OpenAMP](https://github.com/OpenAMP/open-amp.git)
-- 本例程主要提供了D2000/FT2004/E2000D/E2000Q/PHYTIUMPI RTOS与RTOS之间的测试例程 ，RTOS 与 linux kernel 的测试例程
-- 本例程演示rpmsg用法的示例演示应用程序。此应用core0 中的程序为从机程序，core1 中的程序为主机程序，其目标是从核程序工作在echo 模式下，主核主动发送数据之后，从机程序会将收到的数据重新回复回来
+- 本例程主要提供了D2000/FT2004/E2000D/E2000Q/PHYTIUMPI 裸机与 linux 系统之间的测试例程
+- 本例程通过使用rpmsg来实现核间通信的应用程序。此例程为从机程序，linux 中的程序为主核程序，其目标是主核主动发送数据之后，从机程序会将收到的数据重新发生给主核
 
 ## 2. 如何使用例程
 
@@ -26,7 +26,7 @@
 
 1. 准备一块 D2000 、FT2004 、 E2000Q/D 、firefly开发板中任意一款
 2. 将串口连接好电脑，波特率设为 115200-8-1-N
-3. 参阅《飞腾嵌入式OpenAMP技术解决方案与用户操作手册v1.0》配置好linux环境，本例程只提供编译镜像
+3. 参阅《飞腾嵌入式OpenAMP技术解决方案与用户操作手册v1.4》 [open-amp](https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/open-amp) 配置好linux环境，本例程只提供编译镜像
 4. 注意linux4.19内核只支持aarch32编译的镜像 *.elf 文件。
 
 ### 2.2 SDK配置方法
@@ -52,22 +52,18 @@
 
 #### OpenAMP 配置
 
-- 以E2000D为例,加载E2000D aarch32位，输入 `` make config_e2000d_aarch32 ` 
-
-![OpenAMP配置](./figs/OpenAmpConfig.png)
+- 以E2000D为例,加载E2000D的默认配置项目， aarch32位，输入 ` make config_e2000d_aarch32 ` 
 
 #### core0 构建配置
 
+输入 ` make menuconfig ` 进入配置界面，配置路径如下：
+
 ![Core0构建](figs/Core0_BUILD_.png)
 
-- Destination IPI mask               : ipi 中断中，用于唤醒其他核心的掩码
-- Select mem default attribute       : 提供内存属性选择
-
 - Remoteproc use ipi       : 使用ipi 中断模式进行提醒
-- Openamp resource address : OpenAMP 中共享资源表中地址
-- Vring tx address         : 共享发送缓冲区的起始地址，同时也是共享buffer 区域的起始地址
-- Vring rx address         : 共享接收缓冲区的起始地址
-- table of base physical address of each of the pages in the I/O region : 用于核心间提醒机制的共享内存初始点
+- Skip local rvdev->shbuf_io
+- Use the Vring definition in the master
+- Use cache coherency
 
 ### 2.4 输出与实验现象
 
@@ -79,7 +75,7 @@
 
 1. 进入amp/openamp_for_linux 目录
 2. 输入 `` make config_e2000d_aarch32 `` 加载E2000D默认配置项目，其他配置项可以输入 ` make config_ ` 后按tab键查看支持哪些默认配置项目
-3. 在 Sdk common configuration → Use default interrupt configuration → Interrupt role select  选项中选择 use slave role
+3. 在自己配置过程中，需在 Sdk common configuration → Use default interrupt configuration → Interrupt role select  选项中选择 use slave role
 
    ![interrupt_set](./figs/interrupt_set.png)
 
@@ -93,7 +89,7 @@
 
 1. 进入amp/openamp_for_linux 目录
 2. 输入 `` make config_e2000d_aarch64 `` 加载E2000D默认配置项目，其他配置项可以输入 ` make config_ ` 后按tab键查看支持哪些默认配置项目
-3. 在 Sdk common configuration → Use default interrupt configuration → Interrupt role select  选项中选择 use slave role
+3. 在自己配置过程中，需在 Sdk common configuration → Use default interrupt configuration → Interrupt role select  选项中选择 use slave role
 
    ![interrupt_set](./figs/interrupt_set.png)
 
@@ -110,3 +106,4 @@
 - 2021-03-21 ：v0.1.0 初始化项目
 - 2023-03-09 : v0.2.0 增加对e2000 的支持
 - 2023-11-14 ：v0.3.0 重新适配
+- 2024-06-19 ：v0.4.0 支持新的启动配置方式

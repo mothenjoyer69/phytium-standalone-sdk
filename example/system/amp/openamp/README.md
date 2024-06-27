@@ -25,25 +25,23 @@
 
 1. 例程结构介绍：
 
-- 本例程主要提供了D2000/FT2004/E2000/firefly开发板 裸机与裸机之间的测试例程。
+- 本例程主要提供了D2000/E2000/firefly开发板 裸机与裸机之间的测试例程。
+
+#### 系统架构
+
 - 角色介绍：管理核作为交互管理的核心，主要进行任务分配，也承担一部分的任务反馈功能，性能核作为任务的运算执行核心，主要承担接受管理核的指令和任务运算的工作。
-- 本例程中 `driver_core` 目录下的程序为管理核程序、`device_core`目录下为性能核程序。管理核程序功能为初始化创建platform和rpmsg_device（主VIRTIO_DEV_MASTER），创建成功后，创建管理endpoint节点与性能核构建通信机制。性能核功能为初始化创建platform和与管理核绑定的rpmsg_device（从VIRTIO_DEV_SLAVE），创建成功后，创建监听endpoint节点接收管理核的命令来运行相关的例程。
+- 本例程中 `driver_core` 目录下的程序为管理核（模拟）程序、`device_core`目录下为性能核（模拟）程序。管理核程序功能为初始化创建platform和rpmsg_device（主VIRTIO_DEV_MASTER），创建成功后，创建管理endpoint节点与性能核构建通信机制。性能核功能为初始化创建platform和与管理核绑定的rpmsg_device（从VIRTIO_DEV_SLAVE），创建成功后，创建监听endpoint节点接收管理核的命令来运行相关的例程。
+- 核心的分配以及架构参考amp_config.json文件
+- common目录下为公共配置文件，方便管理核和性能核共用，也方便了解使用的资源以及修改配置。
 - 创建流程以及参考文档
 
 remoteproc-design:
-   [remoteproc-design](../../../../../third-party/openamp/docs/remoteproc-design.md)
+   [remoteproc-design](../../../../third-party/openamp/docs/remoteproc-design.md)
 
 rpmsg-design:
-   [rpmsg-design](../../../../../third-party/openamp/docs/rpmsg-design.md)
+   [rpmsg-design](../../../../third-party/openamp/docs/rpmsg-design.md)
 
-OpenAMP回调与中断通知机制:
-   ![OpenAMP回调与中断通知机制](../openamp/fig/OpenAMP回调与中断通知机制.svg)
-
-openamp初始化运行图：
-   ![openamp运行图](../openamp/fig/openamp运行图.svg)
-
-
-2.demo介绍：
+2.demo介绍(模拟角色)：
 
 - demo1：管理核rpmsg-echo.c与性能核rpmsg-ping.c
 
@@ -63,7 +61,7 @@ openamp初始化运行图：
 
 > `<font size="1">`哪些硬件平台是支持的，需要哪些外设，例程与开发板哪些IO口相关等（建议附录开发板照片，展示哪些IO口被引出）`</font><br />`
 
-1. 准备一块d2000 或者 E2000Q/D 或者 firefly 或者FT2004开发板
+1. 准备一块d2000 或者 E2000Q/D 或者 firefly 开发板
 2. 将串口连接好电脑，波特率设为 115200-8-1-N
 
 ### 2.2 SDK配置方法
@@ -72,25 +70,13 @@ openamp初始化运行图：
 
 - 本例子已经提供好具体的编译指令，以下进行介绍(快速测试，使用默认部署请看2.4)：
 
-  1. make boot_driver_core 将./driver_core 目录下的工程进行编译并将目录下的编译后的 .elf 文件复制到目标地址
-  2. make boot_device_core 将./device_core 目录下的工程进行编译并将目录下的编译后的 .elf 文件复制到目标地址
-  3. make clean_driver_core 将./driver_core 目录下的工程进行清理
-  4. make clean_device_core 将./device_core 目录下的工程进行清理
-  5. make config_d2000_aarch64 将预设64bit d2000 下的配置分别加载至 ./driver_core ./device_core
-  6. make config_d2000_aarch32 将预设32bit d2000 下的配置分别加载至 ./driver_core ./device_core
-  7. make config_ft2004_aarch64 将预设64bit ft2004 下的配置分别加载至 ./driver_core ./device_core
-  8. make config_ft2004_aarch32 将预设32bit ft2004 下的配置分别加载至 ./driver_core ./device_core
-  9. make config_e2000d_aarch64 将预设64bit e2000d 下的配置分别加载至 ./driver_core ./device_core
-  10. make config_e2000d_aarch32 将预设32bit e2000d 下的配置分别加载至 ./driver_core ./device_core
-  11. make config_e2000q_aarch64 将预设64bit e2000q 下的配置分别加载至 ./driver_core ./device_core
-  12. make config_e2000q_aarch32 将预设32bit e2000q 下的配置分别加载至 ./driver_core ./device_core
-  13. make config_phytiumpi_aarch64 将预设64bit phytiumpi 下的配置分别加载至 ./driver_core ./device_core
-  14. make config_phytiumpi_aarch32 将预设32bit phytiumpi 下的配置分别加载至 ./driver_core ./device_core
-  15. make menuconfig_driver_core 配置 ./driver_core 目录下的配置变量
-  16. make menuconfig_device_core 配置 ./device_core 目录下的配置变量
-  17. make backupconfig 将 ./driver_core ./device_core 的当前配置保存为 config 文件
-  18. make clean 清理 ./driver_core ./device_core 下的编译结果
-  19. make image 将 ./driver_core ./device_core 下的工程清理、编译并将目录下的编译后的 .elf 文件复制到目标路径下
+  1. make menuconfig_dev      配置./device_core 目录下的配置变量
+  2. make menuconfig_drv      配置./driver_core 目录下的配置变量
+  3. make backup_kconfig      如果对上述的项目配置修改后需要分别重新保存到默认配置目录中，注意区分`make backupconfig`
+  4. make clean_all           清理 ./下和 ./device_core 、./driver_core下的编译结果
+  5. make amp_make AMP_CONFIG=config[num] 将当前目录下的amp_config.json定义的配置项编译打包,config[num]为配置项的名称
+- 具体使用方法为：
+  6. 为了方便快速配置测试，本项目配置文件列举了8个默认配置项目，会同时加载apu、rpu的默认配置，然后使用make amp_make AMP_CONFIG=config[num] 命令进行对应soc的对应aarch编译
 
 - 具体使用方法为：
 
@@ -101,52 +87,40 @@ openamp初始化运行图：
 
 > `<font size="1">`描述构建、烧录下载镜像的过程，列出相关的命令 `</font><br />`
 
-#### OpenAMP 配置
+#### driver_core 构建配置
 
-- 以driver_core管理核为例：` make menuconfig_driver_core `
+- 以driver_core管理核为例：` make menuconfig_drv `
 
 ![OpenAMP配置](./fig/OpenAMPConfig.png)
 
-#### driver_core 构建配置
-
-e2000d driver_core配置,`Destination CPU id`=1设置启动core1核心（自身运行在core0），`Destination IPI cpu mask` = 2 表示 1 << `Destination CPU id`
-
-![coreconfig_1](./fig/coreconfig_1.png)
-
-e2000q driver_core配置,`Destination CPU id`=3设置启动core3核心(小核)（自身运行在core2(小核)），`Destination IPI cpu mask` = 8 表示 1 << `Destination CPU id`
-
-![1677487287860](./fig/1677487287860.png)
+- 选择要编译的配置项，如上图所示，选择配置项后，保存并退出。
 
 #### device_core 构建配置
 
-以 device_core 性能核为例：` make menuconfig_driver_core `
+- 以 device_core 管理核为例：` make menuconfig_dev `
 
-e2000d device_core配置,上面e2000q driver_core运行在core0，所以`Destination CPU id` = 0,`Destination IPI mask` = 1 表示 1 << `Destination CPU id`
+![OpenAMP配置](./fig/OpenAMPConfig1.png)
 
-![coreconfig_2](./fig/coreconfig_2.png)
+- 选择要编译的配置项，如上图所示，选择配置项后，保存并退出。
 
-e2000q device_core配置,上面e2000q driver_core运行在core2，所以`Destination CPU id` = 2,`Destination IPI mask` = 4 表示 1 << `Destination CPU id`
+#### 保存配置项
 
-![1677487330884](./fig/1677487330884.png)
+- 因为多核采用的是脚本自动寻找 `amp_config.json` 文件描述的工程目录，加载配置好的配置项（在目标路径的 configs 目录下），进行编译。所以，需要先保存修改好的配置项到默认配置目录中，输入：` make backupkconfig `，可以同时将两个修改好的配置项保存到默认配置目录中，修改一个也可以执行此命令。
 
-aarch32状态下还需要在 device_core 的 config 中关闭 CONFIG_USE_AARCH64_L1_TO_AARCH32 选项：
+- 可以单个进入子工程目录中，单个调试完工程后再组合编译（遇到启动问题，推荐此构建方式排查调试多核启动问题）（注意：aarch32模式单个调试启动需要打开CONFIG_USE_AARCH64_L1_TO_AARCH32）。
 
-![coreconfig_3](./fig/coreconfig_3.png)
+> aarch32需要注意的点
 
-device_core 的 elf 文件加载地址需要修改为 0xe0100000 :
+![USE_AARCH64_L1_TO_AARCH32](./fig/OpenAMPConfig0.png)
 
-![coreconfig_4](./fig/coreconfig_4.png)
+- 单工程中使用`make backupconfig`保存调试好的AARCH32配置到默认配置，别忘了在工程中关闭CONFIG_USE_AARCH64_L1_TO_AARCH32，否则会导致启动失败。
+- 注意：混合异构部署启动中，各个工程都不需要打开（可以看工程的configs目录下凡是aarch32的配置都没打开），否则会导致启动失败，因为bootcode启动阶段已经做了此转换操作。
 
-- Remoteproc use ipi       : 使用ipi 中断模式进行提醒
-- Openamp resource address : OpenAMP 中共享资源表中地址
-- Vring tx address         : 共享发送缓冲区的起始地址，同时也是共享buffer 区域的起始地址
-- Vring rx address         : 共享接收缓冲区的起始地址
-- table of base physical address of each of the pages in the I/O region : 用于核心间提醒机制的共享内存初始点
-- DEBUG_CODE                         : 增加裸跑shell 功能
-- Destination CPU communication mask : 主核心用于唤醒从核的掩码
-- Destination IPI mask               : ipi 中断中，用于唤醒其他核心的掩码
-- Spin-lock shared memory            : 互斥锁中关注的共享内存
-- Select mem default attribute       : 提供内存属性选择
+#### 编译
+
+- 输入 `make clean_all` 清理 `./` 、 `./driver_core` 、 `./device_core` 下的编译结果
+- 编译指令：` make amp_make AMP_CONFIG=config[num] `
+- 其中，config[num]为配置项的名称，如上述步骤中选择的配置项名称。
 
 ### 2.4 输出与实验现象
 
@@ -154,15 +128,12 @@ device_core 的 elf 文件加载地址需要修改为 0xe0100000 :
 
 #### aarch64 裸跑程序测试 （裸机间）
 
-以E2000D为例
+以E2000Q为例
 
 1. 在编译环境下，切换至 phytium-standalone-sdk/example/system/amp/openamp 目录
 
-- 1.1 输入 'make config_e2000d_aarch64' 加载默认配置信息
-- 1.2 输入 'make clean' 清理 ./driver_core ./device_core 下的编译结果
-- 1.3 输入 'make image' 编译driver_core / device_core 代码，并且生成对应的elf 文件
-- 1.4 先将 ./driver_core/makefile 与 ./device_core/makefile 中 的 USR_BOOT_DIR 修改为您的tftp 所覆盖的目录
-- 1.5 输入 'make boot' 将生成的elf 拷贝至 tftp 的目录下
+- 1.1 输入` make clean_all ` 清理 ./ 、 `./driver_core` 、 `./device_core` 下的编译结果
+- 1.2 输入` make amp_make AMP_CONFIG=config0 ` 编译config0配置项代码，并且生成对应的elf 文件
 
 2. 使用串口连接E2000开发板 ，并且打开串口终端工具
 
@@ -170,11 +141,10 @@ device_core 的 elf 文件加载地址需要修改为 0xe0100000 :
 - 2.2  在板子串口终端工具下输入以下命令
 
 ```
-   setenv ipaddr 192.168.4.20 ;
-   setenv serverip 192.168.4.50;
-   setenv gatewayip 192.168.4.1;
-   tftpboot f0000000 openamp_driver_core.elf;
-   tftpboot f1000000 openamp_device_core.elf;
+   setenv ipaddr 192.168.4.20
+   setenv serverip 192.168.4.50
+   setenv gatewayip 192.168.4.1
+   tftpboot f0000000 baremetal.elf
    bootelf -p f0000000       
 ```
 
@@ -186,7 +156,7 @@ device_core 的 elf 文件加载地址需要修改为 0xe0100000 :
 
 ![1677585960509](./fig/1677585960509.png)
 
-- 其中 "openamp auto" 表示命令的完整格式，一次性测试4个demo
+- 其中 "openamp auto" 表示命令的完整格式，一次性测试4个demo，红色方框为核2调用函数启动核心0的过程
 
 ![20230512192325](./fig/20230512192325.png)
 
@@ -197,25 +167,24 @@ device_core 的 elf 文件加载地址需要修改为 0xe0100000 :
 
 #### aarch32 裸跑程序测试 （裸机间）
 
-以E2000D为例
+以E2000Q为例
 
 1. 在编译环境下，切换至 phytium-standalone-sdk/example/system/amp/openamp 目录
-   1.1 输入 'make config_e2000d_aarch32' 加载默认配置信息
-   1.2 输入 'make clean' 清理 ./driver_core ./device_core 下的编译结果
-   1.3 输入 'make image' 编译driver_core / device_core 代码，并且生成对应的elf 文件
-   1.4 先将 ./driver_core/makefile 与 ./device_core/makefile 中 的 USR_BOOT_DIR 修改为您的tftp 所覆盖的目录
-   1.5 输入 'make boot' 将生成的elf 拷贝至 tftp 的目录下
+
+- 1.1 输入` make clean_all ` 清理 ./ 、 `./driver_core` 、 `./device_core` 下的编译结果
+- 1.2 输入` make amp_make AMP_CONFIG=config1 ` 编译config1配置项代码，并且生成对应的elf 文件
+
 2. 使用串口连接E2000开发板 ，并且打开串口终端工具
-   2.1 复位开发板之后，将E2000开发板的网络与tftp 服务器在同一局域网中
-   2.2  在板子串口终端工具下输入以下命令
+
+- 2.1 复位开发板之后，将E2000开发板的网络与tftp 服务器在同一局域网中
+- 2.2  在板子串口终端工具下输入以下命令
 
 ```
-    setenv ipaddr 192.168.4.20    
-    setenv serverip 192.168.4.50   
-    setenv gatewayip 192.168.4.1  
-    tftpboot f0000000 openamp_driver_core.elf  
-    tftpboot f1000000 openamp_device_core.elf  
-    bootelf -p f0000000          
+   setenv ipaddr 192.168.4.20
+   setenv serverip 192.168.4.50
+   setenv gatewayip 192.168.4.1
+   tftpboot f0000000 baremetal.elf
+   bootelf -p f0000000       
 ```
 
 2.3 会显示如下内容
@@ -245,3 +214,4 @@ device_core 的 elf 文件加载地址需要修改为 0xe0100000 :
 
 - 2023-05-12 ：v0.1.0 初始化项目
 - 2023-05-31 : v0.1.1 增加自动加载从核elf并启动的功能
+- 2024-06-18 : v0.1.2 完善openamp生命周期管理，修改配置方式

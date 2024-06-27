@@ -8,11 +8,11 @@ import re
 import subprocess
 import shutil
 class ConfigManager:
-    def __init__(self, file_path, required_vars, second_person, amp_config_env):
+    def __init__(self, file_path, required_vars, combined_data, bootstrap):
         self.file_path = file_path
         self.required_vars = required_vars
-        self.combined_data = second_person["configs"][amp_config_env][1]
-        self.bootstrap = second_person["configs"][amp_config_env][0]["bootstrap"]
+        self.combined_data = combined_data
+        self.bootstrap = bootstrap
         self.overlap_code = None
         self.config_file_path = None
         
@@ -259,48 +259,6 @@ class ConfigManager:
 
 
 #*****************************************************************************************************
-def execute_make_commands(combined_configs, configs_key, additional_config):
-    if configs_key in combined_configs:
-        combined_data = combined_configs[configs_key][1]
-        for name, data in combined_data.items():
-            path = data[0]
-            core = data[1]
-            reserve = 0
-            file = data[3]
-
-            config_name = file.replace('.config', '')
-
-            commands = [
-                "make clean",
-                f"make load_kconfig LOAD_CONFIG_NAME={config_name}"
-            ]
-
-            # 执行命令并检查结果
-            for command in commands:
-                result = subprocess.call(command, shell=True, cwd=path)
-                if result != 0:
-                    print(f"Error: Command '{command}' failed with exit code {result}", file=sys.stderr)
-                    sys.exit(result)
-
-            # 特定处理逻辑
-            if additional_config.get('CONFIG_ARCH_EXECUTION_STATE') == '"aarch32"':
-                print("CONFIG_USE_AARCH64_L1_TO_AARCH32=y is remove")
-                remove_config_line(path, "CONFIG_USE_AARCH64_L1_TO_AARCH32=y","sdkconfig")
-                result = subprocess.call("make gen_kconfig", shell=True, cwd=path)
-                if result != 0:
-                    print(f"Error: Command 'make gen_kconfig' failed with exit code {result}", file=sys.stderr)
-                    sys.exit(result)
-
-            # 继续执行 make all
-            cmd = [f"make all -j BUILD_IMAGE_CORE_NUM={core} BUILD_IMAGE_DELAY_NUM={reserve} BUILD_AMP_CORE=y"]
-            result = subprocess.call(cmd, shell=True, cwd=path)
-            if result != 0:
-                print(f"Error: Command 'make all -j' failed with exit code {result}", file=sys.stderr)
-                sys.exit(result)
-
-    else:
-        print(f"未找到配置项 {configs_key}")
-
 def remove_config_line(path, line_to_remove,file_name):
     config_file_path = os.path.join(path, file_name)
     print(config_file_path)
@@ -312,9 +270,8 @@ def remove_config_line(path, line_to_remove,file_name):
                 file.write(line)
 
         
-def find_elf_files(config_data, configs_key):
+def find_elf_files(combined_data):
     elf_files = []
-    combined_data = combined_configs[configs_key][1]
     for name, data in combined_data.items():
         path = data[0]
         file = data[3]
@@ -334,14 +291,125 @@ def find_elf_files(config_data, configs_key):
 
     return elf_files
 
-def pack_elf_files(elf_files, output_file='packed.bin'):
+def pack_elf_files(elf_files, output_file):
     with open(output_file, 'wb') as packed:
         for elf_file in elf_files:
             with open(elf_file, 'rb') as file:
                 packed.write(file.read())
-            print(f"{elf_file} 已添加到 {output_file}。")
+            print(f"将{elf_file} 已添加到 {output_file}。")
 
+def create_build_and_file(build_path, filename):
+    # 检查 build 文件夹是否存在，如果不存在则创建它
+    build_path = os.path.abspath(f"{build_path}/build")
+    if not os.path.exists(build_path):
+        os.makedirs(build_path)
+        print(f"Created directory: {build_path}")
+    else:
+        print(f"Directory already exists: {build_path}")
+        shutil.rmtree(build_path)
+        os.makedirs(build_path)
+        print(f"Removed and created directory: {build_path}")
 
+    # 创建 amp_pack.c 文件的完整路径
+    file_path = os.path.join(build_path, filename)
+    if os.path.exists(file_path):  # 检查文件是否存在
+        print(f"{filename} exists in {build_path}.")
+    else:
+        with open(file_path, 'w') as f:
+            pass
+        print(f"Creating file: {file_path}")
+
+def execute_make_commands(combined_group, additional_config):
+    master_flag = 0 # master_flag = 1 表示该combined_group已经有host core
+    out_elf_path = []
+    for name, data in combined_group.items():
+        path = data[0]
+        core = data[1]
+        master = data[2]
+        file = data[3]
+        config_name = file.replace('.config', '')
+
+        commands = [
+            "make clean",
+            f"make load_kconfig LOAD_CONFIG_NAME={config_name}"
+        ]
+
+        # 执行命令并检查结果
+        for command in commands:
+            result = subprocess.call(command, shell=True, cwd=path)
+            if result != 0:
+                print(f"Error: Command '{command}' failed with exit code {result}", file=sys.stderr)
+                sys.exit(result)
+
+        # 特定处理逻辑
+        if additional_config.get('CONFIG_ARCH_EXECUTION_STATE') == '"aarch32"':
+            print(f"{path}:CONFIG_USE_AARCH64_L1_TO_AARCH32=y is remove")
+            remove_config_line(path, "CONFIG_USE_AARCH64_L1_TO_AARCH32=y","sdkconfig")
+            result = subprocess.call("make gen_kconfig", shell=True, cwd=path)
+            if result != 0:
+                print(f"Error: Command 'make gen_kconfig' failed with exit code {result}", file=sys.stderr)
+                sys.exit(result)
+
+        if (master == 1):
+            master_flag = master_flag + 1
+            if core == 10000:
+                print(f"Error: {name}:{path}")
+                print(f"master = {master} ,master core need to select a core.")
+                sys.exit(result)
+            if (master_flag > 1):
+                print(f"Error: {name}:{path}")
+                print(f"master_flag = {master_flag} ,master core need to select only one core.")
+                sys.exit(result)
+            master_path = path
+            master_core = core
+            master_config_name = config_name
+            continue
+
+        # 继续执行 make all
+        cmd = [f"make all -j BUILD_IMAGE_CORE_NUM={core} BUILD_AMP_CORE=y"]
+        result = subprocess.call(cmd, shell=True, cwd=path)
+        if result != 0:
+            print(f"Error: Command 'make all -j' failed with exit code {result}", file=sys.stderr)
+            sys.exit(result)
+    # 找到组的所有子镜像的elf文件
+    out_elf_path = find_elf_files(combined_group)        
+    if master_flag == 1:#需要进行第一轮主从核的打包
+        print("****************************************************************.")
+        print(f"master_flag = {master_flag}, master core need to build now.")
+        print(f"master_path = {master_path}, master_core = {master_core}, master_config_name = {master_config_name}")
+        print("****************************************************************.")
+        # 创建特征文件 user_make.mk 会检查
+        pack_group_bin_file_name = f"{master_path}/packed.bin" #组的多个子镜像打包后elf文件名
+        # 打包组的elf文件
+        pack_elf_files(out_elf_path,pack_group_bin_file_name)
+        # 创建特征文件 user_make.mk 会检查
+        create_build_and_file(master_path,'amp_packed.c')
+        # 继续执行 make all
+        cmd = [f"make all -j BUILD_IMAGE_CORE_NUM={master_core} BUILD_AMP_CORE=y"]
+        result = subprocess.call(cmd, shell=True, cwd=master_path)
+        if result != 0:
+            print(f"Error: Command 'make all -j' failed with exit code {result}", file=sys.stderr)
+            sys.exit(result)
+        out_elf_path.clear()
+        # 检查每个路径下的所有文件
+        full_path = os.path.abspath(master_path)
+        if os.path.isdir(full_path):
+            for file in os.listdir(full_path):
+                if file.endswith('.elf'):
+                    elf_file_path = os.path.join(full_path, file)
+                    out_elf_path.append(elf_file_path)
+        else:
+            sys.exit(f"错误：路径 {full_path} 不存在。")
+    else:#非主从核的打包组，每个镜像需要配置核心id
+        for name, data in combined_group.items():
+            core = data[1]
+            path = data[0]
+            if (core == 10000):
+                print(f"Error: {name}:{path}")
+                print(f"master = {master} ,master core need to select a core.")
+                sys.exit(result)
+    print(f"out_elf_path:{out_elf_path}")
+    return out_elf_path
 
 def replace_config_values(config_path, config_data):
     # 读取配置文件
@@ -412,7 +480,6 @@ def make_clean_commands(config_data, configs_key):
     else:
         print(f"未找到配置项 {configs_key}")
 
-#****************
 
 def check_amp_config_in_json(second_person, amp_config_env):
     if amp_config_env in second_person["configs"]:
@@ -420,8 +487,8 @@ def check_amp_config_in_json(second_person, amp_config_env):
     return None
 
 if __name__ == "__main__":
-    file_path = './amp_config.json'
-
+    build_path = os.getcwd()
+    file_path = os.path.join(build_path, 'amp_config.json')
     # 检查amp_config.json是否存在
     if not os.path.exists(file_path):
         sys.exit("amp_config.json 文件不存在。")
@@ -457,17 +524,54 @@ if __name__ == "__main__":
     # 配置文件解析
     # 需要对比提取的规则
     required_vars = ["CONFIG_ARCH_NAME", "CONFIG_BOARD_NAME", "CONFIG_ARCH_EXECUTION_STATE", "CONFIG_SOC_NAME", "CONFIG_TARGET_TYPE_NAME","CONFIG_SOC_CORE_NUM"]
-    config_manager = ConfigManager(file_path, required_vars, second_person, amp_config_env)
-    overlap_code,config_file_path,config_values = config_manager.prase_and_check_configs()
-    combined_configs = second_person["configs"]
-    ## 开始根据  中对应的配置进行逐个加载与编译进行
-    execute_make_commands(combined_configs,amp_config_env,config_values)
+    num_members = len(second_person["configs"][amp_config_env])
 
-    ## 开始对已经生成elf文件进行打包
-    elf_files = find_elf_files(combined_configs, amp_config_env)
-    print(elf_files)
-    pack_elf_files(elf_files)
+    bootstrap = second_person["configs"][amp_config_env][0]["bootstrap"]
+    if (bootstrap == None):
+        sys.exit("error:  boot 加载地址未配置。请配置。(error: Boot loading address is not configured. Please configure.)")
+    combined_data = {}
+    for i in range(1,num_members):#合并配置项，用于统一检查
+        print(f"开始解析第{i}个配置项")
+        combined_data.update(second_person["configs"][amp_config_env][i])
+    print(combined_data)
+    # 实例化配置管理器
+    config_manager = ConfigManager(file_path, required_vars, combined_data, bootstrap)
+    overlap_code,config_file_path,config_values = config_manager.prase_and_check_configs()
+    
+
+    # 新建一个list，用于存储所有配置项的路径
+    build_elf_paths = []
+    # 开始根据规则对配置进行逐个加载与编译进行
+    for i in range(1,num_members):
+        combined_group = second_person["configs"][amp_config_env][i]
+        build_elf_paths.extend(execute_make_commands(combined_group,config_values))
+        
+    print(f"编译完成，生成的elf文件路径：{build_elf_paths}")
+    pack_elf_file_name = "packed.bin"
+    if os.path.exists(pack_elf_file_name):
+        os.remove(pack_elf_file_name)
+        # 之前的打包文件已经打包完成，删除
+        print(f"已删除旧的{pack_elf_file_name}文件")
+    
+    print(f"开始将{build_elf_paths}打包进{pack_elf_file_name}文件")
+    pack_elf_files(build_elf_paths,pack_elf_file_name)
     
     sdk_path = os.environ.get('SDK_DIR')
     select_and_replace_config(config_values,sdk_path + f'/tools/build/boot_code/configs',sdk_path + f'/tools/build/boot_code')
+    
+    # 创建特征文件 user_make.mk 会检查
+    create_build_and_file(build_path,'amp_packed.c')
+    print(f"build_out_path:{build_path}")
+    # 更新sdkconfig.h文件
+    cmd = [f"make -C {sdk_path}/tools/build/boot_code gen_kconfig"]
+    result = subprocess.call(cmd, shell=True, cwd=build_path)
+    if result != 0:
+        print(f"Error: Command 'make -C {sdk_path}/tools/build/boot_code gen_kconfig' failed with exit code {result}", file=sys.stderr)
+        sys.exit(result)
+                
+    cmd = [f"make -C {sdk_path}/tools/build/boot_code all -j AMP_IMG_EXPORT_IMG={build_path}/packed.bin BUILD_OUT_PATH={build_path}/build/ IMAGE_OUTPUT={build_path}/ IMAGE_OUT_NAME=packed_image"]
+    result = subprocess.call(cmd, shell=True, cwd=build_path)
+    if result != 0:
+        print(f"Error: Command 'make all -j' failed with exit code {result}", file=sys.stderr)
+        sys.exit(result)
     

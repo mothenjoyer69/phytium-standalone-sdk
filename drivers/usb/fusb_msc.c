@@ -44,12 +44,6 @@ static inline tick_t FUsbMscGetTick(void)
     return GenericTimerRead(GENERIC_TIMER_ID0);
 }
 
-static inline tick_t FUsbMscStartTick(void)
-{
-    GenericTimerStart(GENERIC_TIMER_ID0);
-    return FUsbMscGetTick();
-}
-
 static inline void FUsbMscStopTick(void)
 {
     GenericTimerStop(GENERIC_TIMER_ID0);
@@ -679,7 +673,7 @@ static int FUsbMscWaitReady(FUsbDev *dev)
 
     /* Initially mark the device ready. */
     MSC_INST(dev)->ready = FUSB_MSC_READY;
-    tick_t start_tick = FUsbMscStartTick();
+    tick_t start_tick = FUsbMscGetTick();
 
     do
     {

@@ -396,6 +396,7 @@ static void InterruptStepHandler(s32 vector, void *param)
 	if(interrupt_count == 2)
 	{
 		GenericTimerStop(GENERIC_TIMER_ID0);
+        GenericTimerInterruptDisable(GENERIC_TIMER_ID0);
 		InterruptMask(GENERIC_TIMER_NS_IRQ_NUM);
 	}
 }

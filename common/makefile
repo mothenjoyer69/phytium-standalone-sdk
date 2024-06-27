@@ -11,10 +11,11 @@ CSRCS_RELATIVE_FILES := fassert.c \
 				fprintk.c \
 				fsleep.c  \
 				fbitmap.c
-
-ifneq ($(strip $(BUILD_IMAGE_CORE_NUM)),0x1000) # 0x1000 是未定义初始化值，
+ifdef BUILD_AMP_CORE
+ifneq ($(strip $(BUILD_IMAGE_CORE_NUM)),0x1000) # 0x1000 是未定义初始化值，不为初值时有设置才会编译，会在amp_config.json中的设置对应
 CSRCS_RELATIVE_FILES += fimage_info.c
-MODULE_AMP_DEFINED_CFLAGS += -DCONFIG_IMAGE_CORE=$(BUILD_IMAGE_CORE_NUM) -DCONFIG_IMAGE_DELAY=$(BUILD_IMAGE_DELAY_NUM) -DCONFIG_IMAGE_INFO
+MODULE_AMP_DEFINED_CFLAGS += -DCONFIG_IMAGE_CORE=$(BUILD_IMAGE_CORE_NUM)
+endif
 endif
 
 include $(SDK_DIR)/tools/build/compiler.mk

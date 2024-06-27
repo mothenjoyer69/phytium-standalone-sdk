@@ -16,7 +16,7 @@
 #include "stdio.h"
 #include "rpmsg_internal.h"
 #include "sdkconfig.h"
-#ifdef CONFIG_MEM_NORMAL
+#ifdef CONFIG_USE_CACHE_COHERENCY
 #define VIRTIO_CACHED_BUFFERS
 #endif
 

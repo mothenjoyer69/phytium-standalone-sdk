@@ -13,7 +13,7 @@
  *
  * FilePath: psci_test.c
  * Created Date: 2023-06-25 09:27:28
- * Last Modified: 2024-04-09 20:02:58
+ * Last Modified: 2024-06-27 09:58:17
  * Description:  This file is for
  *
  * Modify History:
@@ -27,8 +27,9 @@
 #include "fpsci.h"
 #include "stdio.h"
 #include "fcpu_info.h"
-#include "../psci_slave/sdkconfig.h"
+#include "../psci_slave/sdkconfig.h"//此处采用从核的sdkconfig.h文件中获取配置信息
 
+#define CONFIG_IMAGE_CORE 1 /* 与amp_config.h中配置的core编号保持一致 */
 
 int FPsciFeatureTest(void)
 {
@@ -51,6 +52,7 @@ int FPsciFeatureTest(void)
 
 int FPsciHotplugTest(void)
 {
+    printf("core %d is hotunplugged , load address is 0x%x \r\n", CONFIG_IMAGE_CORE, CONFIG_IMAGE_LOAD_ADDRESS) ;
     FPsciCpuMaskOn(1 << CONFIG_IMAGE_CORE, CONFIG_IMAGE_LOAD_ADDRESS) ;
     printf("\n%s@%d: FPsciHotplugTest example [success].\r\n", __func__, __LINE__);
 }

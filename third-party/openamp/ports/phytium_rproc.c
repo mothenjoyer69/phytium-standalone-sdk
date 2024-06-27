@@ -57,34 +57,35 @@
 
 /************************** Function Prototypes ******************************/
 
-
-#ifdef CONFIG_MEM_NORMAL
-#define DEFAULT_MEM_ATTRIBUTE (MT_NORMAL|MT_P_RW_U_RW|MT_NS)
-#endif
-
-#ifdef CONFIG_MEM_WRITE_THROUGH
-#define DEFAULT_MEM_ATTRIBUTE (MT_NORMAL_WT|MT_P_RW_U_RW|MT_NS)
-#endif
-
-#ifdef CONFIG_MEM_NO_CACHE
-#define DEFAULT_MEM_ATTRIBUTE (MT_NORMAL_NC|MT_P_RW_U_RW|MT_NS)
-#endif
-
 #ifdef  CONFIG_USE_OPENAMP_IPI
 
 static void PhytiumIrqhandler(s32 vector, void *param)
 {
     struct remoteproc *rproc = param;
 	struct remoteproc_priv *prproc;
-	u32 cpu_id;
+	prproc = rproc->priv;
     (void)vector;
 
-    if(!rproc) {
+    if(!rproc)
+	{
 		PHYTIUM_RPROC_MAIN_DEBUG_E("rproc is empty.") ;
         return ;
     }
+	
+	if (prproc->src_table_ready_flag != 1)
+	{
+		goto exit;
+	}
 
-	prproc = rproc->priv;
+	if (rproc_check_rsc_table_stop(rproc))
+	{
+        PHYTIUM_RPROC_MAIN_DEBUG_E("stop flag found, cpu down!.\n\r") ;
+        rproc_set_stop_flag();
+		FPsciCpuOff();
+		return;
+    }
+
+exit:
 	atomic_flag_clear(&prproc->ipi_nokick);
 }
 
@@ -101,6 +102,7 @@ PhytiumProcInit(struct remoteproc *rproc, struct remoteproc_ops *ops,
 
     if (!rproc || !prproc || !ops)
 		return NULL;
+	
 	ret = metal_device_open(prproc->kick_dev_bus_name,
 				prproc->kick_dev_name,
 				&kick_dev);
@@ -110,9 +112,7 @@ PhytiumProcInit(struct remoteproc *rproc, struct remoteproc_ops *ops,
 	}
     rproc->priv = prproc;
 	prproc->kick_dev = kick_dev;
-	prproc->kick_io = metal_device_io_region(kick_dev, 0);
-    if (!prproc->kick_io)
-        goto err1;
+
 
 #ifdef CONFIG_USE_OPENAMP_IPI
 	u32 cpu_id;
@@ -126,6 +126,9 @@ PhytiumProcInit(struct remoteproc *rproc, struct remoteproc_ops *ops,
 	PHYTIUM_RPROC_MAIN_DEBUG_I("irq_vect is %d",irq_vect) ;
     InterruptUmask(irq_vect) ;
 #else
+	prproc->kick_io = metal_device_io_region(kick_dev, 0);
+    if (!prproc->kick_io)
+        goto err1;
 	(void)irq_vect;
 	metal_io_write32(prproc->kick_io, 0, !POLL_STOP);
 #endif /* !CONFIG_USE_OPENAMP_IPI */
@@ -160,7 +163,6 @@ static void PhytiumProcRemove(struct remoteproc *rproc)
 	(void)dev;
 #endif /* !RPMSG_NO_IPI */
 	metal_device_close(prproc->kick_dev);
-
 }
 
 static void *
@@ -183,7 +185,7 @@ PhytiumProcMmap(struct remoteproc *rproc, metal_phys_addr_t *pa,
 		lda = lpa;
 
 	if (!attribute)
-		attribute = DEFAULT_MEM_ATTRIBUTE;
+		attribute = (MT_NORMAL|MT_P_RW_U_RW);
 
 	mem = metal_allocate_memory(sizeof(*mem));
 	if (!mem)
@@ -235,11 +237,12 @@ static int PhytiumProcNotify(struct remoteproc *rproc, uint32_t id)
 #ifndef CONFIG_USE_OPENAMP_IPI
 	metal_io_write32(prproc->kick_io, 0, POLL_STOP);
 #else
-	u32 cpu_id;
-	GetCpuId(&cpu_id);
-	InterruptCoreInterSend((uintptr)(prproc->kick_dev->irq_info), prproc->ipi_chn_mask);
+#ifdef CONFIG_USE_MASTER_VRING_DEFINE
+	InterruptCoreInterSend((uintptr)(prproc->kick_dev->irq_info), prproc->cpu_id);
+#else
+	InterruptCoreInterSend((uintptr)(prproc->kick_dev->irq_info), 1 << prproc->cpu_id);
+#endif
 #endif /* RPMSG_NO_IPI */
-
 	return 0;
 }
 
@@ -250,9 +253,9 @@ static int Phytium_rproc_start(struct remoteproc *rproc)
 
 	priv = rproc->priv;
 	FCacheDCacheFlush();
-	ret = FPsciCpuMaskOn(priv->cpu_mask, (uintptr_t)rproc->bootaddr);
+	ret = FPsciCpuMaskOn(1 << priv->cpu_id , (uintptr_t)rproc->bootaddr);
 	if (ret != 0) {
-		PHYTIUM_RPROC_MAIN_DEBUG_E("Failed to start core mask 0x%x, ret=0x%x\n\r", priv->cpu_mask, ret);
+		PHYTIUM_RPROC_MAIN_DEBUG_E("Failed to start core id 0x%x, ret=0x%x\n\r", priv->cpu_id, ret);
 		return -1;
 	} 
 
@@ -289,8 +292,6 @@ static int PhytiumProcShutdown(struct remoteproc *rproc)
 /*
 	if (rproc->state == RPROC_RUNNING)
 	{
-		ret = XPm_ForcePowerDown(priv->cpu_id, REQUEST_ACK_NO);
-		if (ret != XST_SUCCESS)
 		return -1;
 	}
 */

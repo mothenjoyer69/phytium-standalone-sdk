@@ -289,6 +289,9 @@ enum
 
 #define FSPIM_TX_DMA_LEVEL             0x10
 #define FSPIM_RX_DMA_LEVEL             0xf
+
+#define FSPIM_ONE_BYTE_DATA_MASK       0xff
+#define FSPIM_TWO_BYTE_DATA_MASK       0xffff
 /**************************** Type Definitions *******************************/
 
 /************************** Variable Definitions *****************************/

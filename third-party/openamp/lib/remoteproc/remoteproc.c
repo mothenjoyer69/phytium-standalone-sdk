@@ -556,6 +556,14 @@ int remoteproc_load(struct remoteproc *rproc, const char *path,
 			img_data = NULL;
 			/* get the I/O region from remoteproc */
 			pa = METAL_BAD_PHYS;
+			size_t temp_nmemsize;
+			if(nmemsize % 0x1000)
+			{
+				// 让temp_nmemsize按照4K 向上对其
+				temp_nmemsize = (nmemsize / 0x1000 + 1) * 0x1000;
+				printf("load: nmemsize 0x%lx, temp_nmemsize 0x%lx\r\n", nmemsize, temp_nmemsize);
+				nmemsize = temp_nmemsize;
+			}
 			(void)remoteproc_mmap(rproc, &pa, &da, nmemsize, 0,
 					      &io);
 			if (pa == METAL_BAD_PHYS || !io) {
@@ -627,6 +635,14 @@ int remoteproc_load(struct remoteproc *rproc, const char *path,
 
 		metal_log(METAL_LOG_DEBUG,
 			  "%s, update resource table\r\n", __func__);
+		size_t temp_rsc_size;
+		if(temp_rsc_size % 0x1000)
+		{
+			// 让temp_rsc_size按照4K 向上对其
+			temp_rsc_size = (rsc_size / 0x1000 + 1) * 0x1000;
+			printf("load: rsc_size 0x%lx, temp_rsc_size 0x%lx\r\n", rsc_size, temp_rsc_size);
+			rsc_size = temp_rsc_size;
+		}
 		rsc_table = remoteproc_mmap(rproc, NULL, &rsc_da,
 					    rsc_size, 0, &io);
 		if (rsc_table) {

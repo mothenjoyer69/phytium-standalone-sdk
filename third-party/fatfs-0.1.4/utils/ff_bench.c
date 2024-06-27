@@ -36,7 +36,6 @@
 #define FF_DEBUG(format, ...)   FT_DEBUG_PRINT_D(FF_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FF_WARN(format, ...)    FT_DEBUG_PRINT_W(FF_DEBUG_TAG, format, ##__VA_ARGS__)
 
-void ff_systimer_start(void);
 QWORD ff_systimer_get_tick(void);
 void ff_systimer_stop(void);
 void ff_systimer_tick_to_time(QWORD ticks, DWORD *sec, DWORD *msec);
@@ -417,8 +416,6 @@ static int ff_raw_speed_test (
 #else
     ss = FF_MAX_SS;
 #endif
-
-    ff_systimer_start();
 
     printf("Starting raw write test at sector %lu in %u bytes of data chunks...", lba, sz_buff);
     tmr = ff_systimer_get_tick();

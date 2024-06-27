@@ -399,11 +399,20 @@ void FSpimFifoTx(FSpim *instance_p)
     FSPIM_DEBUG("tx round: %d", tx_round);
     uintptr base_addr = instance_p->config.base_addr;
     u32 data_width = instance_p->config.n_bytes;
-    u16 data = 0xff;
+    u16 data = 0;
 
+    if (FSPIM_2_BYTE == data_width)
+    {
+        data = FSPIM_TWO_BYTE_DATA_MASK;
+    }
+    else
+    {
+        data = FSPIM_ONE_BYTE_DATA_MASK;
+    }
+    
     while (tx_round)
     {
-	if(instance_p->tx_buff)
+	    if(instance_p->tx_buff)
         {
             if (FSPIM_1_BYTE == data_width)
             {
@@ -423,11 +432,12 @@ void FSpimFifoTx(FSpim *instance_p)
             {
                 FASSERT(0);
             }
+
+            instance_p->tx_buff += data_width;
         }
 
         FSpimWriteData(base_addr, data);
         FSPIM_DEBUG("  send 0x%x", data);
-        instance_p->tx_buff += data_width;
         tx_round--;
     }
 }

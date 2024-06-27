@@ -76,39 +76,3 @@ config USE_DEFAULT_INTERRUPT_CONFIG
     endif
 
 endmenu
-
-
-
-menu "Image information configuration"
-
-
-config IMAGE_INFO
-    bool "Enable image information"
-    default n
-    help
-      This option enables the image information feature.
-
-config IMAGE_CORE
-    int "Image core"
-    depends on IMAGE_INFO
-    help
-      This option specifies the core on which the image runs.
-      The maximum number.
-
-# config IMAGE_PRIORITY
-#     int "Image priority"
-#     range 0 31
-#     depends on IMAGE_INFO
-#     default 0
-#     help
-#       This option specifies the priority of the core startup.
-
-config IMAGE_DELAY
-    int "Image delay (ms)"
-    depends on IMAGE_INFO
-    default 0
-    help
-      This option specifies the delay time (in milliseconds) before next image starts.
-
-
-endmenu

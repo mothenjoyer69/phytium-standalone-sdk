@@ -86,11 +86,6 @@ static float trans_speed = 0.0;
 /************************** Function Prototypes ******************************/
 
 /************************** Function *****************************************/
-static inline void FGdmaSetupSystick()
-{
-    GenericTimerStart(GENERIC_TIMER_ID0);
-}
-
 static inline u32 FGdmaGetTick()
 {
     return GenericTimerRead(GENERIC_TIMER_ID0);
@@ -216,7 +211,6 @@ int FGdmaPerformanceExample(void)
     trans_speed = 0.0;
     FMmuMap(FGDMA_CHAN_SRC_ADDR,FGDMA_CHAN_SRC_ADDR,FGDMA_CHAN_MAP_SIZE,MT_NORMAL|MT_P_RW_U_NA|MT_NS) ;
     FMmuMap(FGDMA_CHAN_DST_ADDR,FGDMA_CHAN_DST_ADDR,FGDMA_CHAN_MAP_SIZE,MT_NORMAL|MT_P_RW_U_NA|MT_NS) ;
-    FGdmaSetupSystick(); /* enable system tick function */
 
     /* setup GDMA controller */
     gdma_config = *FGdmaLookupConfig(FGDMA_CONTROLLER_ID);

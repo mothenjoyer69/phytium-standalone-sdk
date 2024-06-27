@@ -24,7 +24,7 @@
 
 #include <string.h>
 #include <stdio.h>
-#include "sdkconfig.h"
+#include "./sdkconfig.h"
 #ifndef SDK_CONFIG_H__
     #warning "Please include sdkconfig.h"
 #endif
@@ -52,7 +52,7 @@ typedef struct
 static amp_pack_img multcore_img[FCORE_NUM] = {0};
 
 
-/*检查给定地址是否为有效的ELF镜像起始地址*/
+
 static void * CheckElfStartAddress(void * address)
 {
     if(ElfIsImageValid((unsigned long)address))
@@ -65,48 +65,52 @@ static void * CheckElfStartAddress(void * address)
 static FError LoadCpu(void)
 {
     void * temp_address = &amp_img_start;
-    printf("amp_img_start:0x%x \n",amp_img_start);
+    printf("amp_img_start is 0x%x \r\n",&amp_img_start);
+    printf("amp_img_end is 0x%x \r\n",&amp_img_end);
     FImageInfo image_info ;
     u32 cpu_core_mask = 0 ;
     u32 cpu_id;
     FError ret ;
     
     /* 暂时开启所有的DDR 映射 */
-    FMmuMap((void *)CONFIG_F32BIT_MEMORY_ADDRESS,CONFIG_F32BIT_MEMORY_ADDRESS,CONFIG_F32BIT_MEMORY_LENGTH,MT_NORMAL | MT_P_RWX_U_NA | MT_NS) ;
+    FMmuMap((uintptr)CONFIG_F32BIT_MEMORY_ADDRESS,(uintptr)CONFIG_F32BIT_MEMORY_ADDRESS,CONFIG_F32BIT_MEMORY_LENGTH,MT_NORMAL | MT_P_RWX_U_NA | MT_NS) ;
 
     #ifdef __aarch64__ 
-    FMmuMap((void *)CONFIG_F64BIT_MEMORY_ADDRESS,CONFIG_F64BIT_MEMORY_ADDRESS,CONFIG_F64BIT_MEMORY_LENGTH,MT_NORMAL | MT_P_RWX_U_NA | MT_NS) ;
+    FMmuMap((uintptr)CONFIG_F64BIT_MEMORY_ADDRESS,(uintptr)CONFIG_F64BIT_MEMORY_ADDRESS,CONFIG_F64BIT_MEMORY_LENGTH,MT_NORMAL | MT_P_RWX_U_NA | MT_NS) ;
     
     #endif
 
     while (temp_address < (void *)&amp_img_end)
     {
-        /*检查每个地址是否为有效的ELF镜像起始地址。*/
         void * boot_elf_address = CheckElfStartAddress((void *)temp_address);
         if(boot_elf_address != NULL)
         {
+            printf("Found ELF image at address 0x%x \r\n",boot_elf_address);
             u32 length = sizeof(FImageInfo);
             memset(&image_info,0,sizeof(image_info));
-            /*获取 ELF 文件中指定节的内容,写入image_info中*/
             ret = ElfGetSection((unsigned long)boot_elf_address, ".image_info", (u8 *)&image_info, &length);
             if(!ret)
             {
-                /*核心是否分配其他镜像*/
-                if(cpu_core_mask & (1 << image_info.process_core) )
+                printf("image_info.process_core is %d, cpu_core_mask is %d \r\n",image_info.process_core,cpu_core_mask);
+                if(image_info.process_core == 10000)
                 {
-                    printf("Error: Multiple programs for a single core \r\n");
-                    return -4;
+                    printf("AMP image: process_core is 10000, skip this image. \r\n");
                 }
-                /*核心是否超出范围*/
-                if(image_info.process_core >= FCORE_NUM)
+                else if(image_info.process_core >= FCORE_NUM)
                 {
                     printf("Error: process_core is over max core number %d \r\n",image_info.process_core);
                     return -5;
                 }
-                /*记录核心分配镜像情况*/
-                cpu_core_mask |= (1 << image_info.process_core);
-                /*将elf文件头加载到 multcore_img[image_info.process_core].image_start_address */
-                multcore_img[image_info.process_core].image_start_address = (void * )ElfLoadElfImagePhdr((unsigned long)boot_elf_address);
+                else if(cpu_core_mask & (1 << image_info.process_core))
+                {
+                    printf("Error: Multiple programs for a single core \r\n");
+                    return -4;
+                }
+                else
+                {
+                    cpu_core_mask |= (1 << image_info.process_core);
+                    multcore_img[image_info.process_core].image_start_address = (void *)ElfLoadElfImagePhdr((unsigned long)boot_elf_address);
+                }
             }
         }
         temp_address++;
@@ -129,33 +133,19 @@ static FError LoadCpu(void)
         if(((1<<i) & cpu_core_mask) && (i != cpu_id))
         {
             FPsciCpuMaskOn(1 << i, (uintptr)multcore_img[i].image_start_address);
-            if (image_info.startup_delay_ms < IMAGE_DELAY_MAX)
-            {
-                fsleep_millisec(image_info.startup_delay_ms);
-            }
-            else
-            {
-                printf(" Image delay (ms) max : %d. ",IMAGE_DELAY_MAX);
-                fsleep_millisec(IMAGE_DELAY_MAX);
-            }
+            printf("Start core %d, address 0x%x \r\n",i,multcore_img[i].image_start_address);
         }
     }
     printf("CPU ID: %d \r\n",cpu_id);
-    printf("start to run the program \r\n") ;
     if(cpu_core_mask & (1<<cpu_id))
     {
+        printf("start to run the program \r\n") ;
         void (*boot_code)(void) = multcore_img[cpu_id].image_start_address;
         boot_code();
     }
-
-    while (1)
-    {
-        asm volatile("wfi" \
-                           :     \
-                           :     \
-                           : "memory") ;
-    }
-
+    printf("LoadCpu is end,FPsciCpuOff() \r\n");
+    /* 如果当前核心不需要启动，则关闭当前的boot core */
+    FPsciCpuOff();
 } 
 
 

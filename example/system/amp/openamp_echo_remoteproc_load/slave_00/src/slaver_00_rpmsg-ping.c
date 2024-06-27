@@ -1,0 +1,333 @@
+/*
+ * Copyright : (C) 2024 Phytium Information Technology, Inc.
+ * All Rights Reserved.
+ * 
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details.
+ * 
+ * 
+ * FilePath: slaver_00_rpmsg-ping.c
+ * Created Date: 2024-05-09 19:50:06
+ * Last Modified: 2024-06-19 10:56:36
+ * Description:  This file is for 
+ * 
+ * Modify History:
+ *  Ver      Who        Date               Changes
+ * -----  ----------  --------  ---------------------------------
+ */
+
+/***************************** Include Files *********************************/
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <openamp/open_amp.h>
+#include <metal/alloc.h>
+#include <metal/device.h>
+#include "fpsci.h"
+#include "fdebug.h"
+#include "fsleep.h"
+#include "platform_info.h"
+#include "helper.h"
+#include "rpmsg_service.h"
+#include "openamp_configs.h"
+#include "rsc_table.h"
+#include "libmetal_configs.h"
+#include "slaver_00_example.h"
+/************************** Constant Definitions *****************************/
+
+/***************** Macros (Inline Functions) Definitions *********************/
+#define     SLAVER_00_DEBUG_TAG "    SLAVER_00"
+#define     SLAVER_00_DEBUG_I(format, ...) FT_DEBUG_PRINT_I( SLAVER_00_DEBUG_TAG, format, ##__VA_ARGS__)
+#define     SLAVER_00_DEBUG_W(format, ...) FT_DEBUG_PRINT_W( SLAVER_00_DEBUG_TAG, format, ##__VA_ARGS__)
+#define     SLAVER_00_DEBUG_E(format, ...) FT_DEBUG_PRINT_E( SLAVER_00_DEBUG_TAG, format, ##__VA_ARGS__)
+/**************************** Type Definitions *******************************/
+
+#define PAYLOAD_MIN_SIZE            1
+#define DEMO_ADDR                   0x1
+
+/************************** Variable Definitions *****************************/
+struct _payload
+{
+    unsigned long num;
+    unsigned long size;
+    unsigned char data[];
+};
+
+static char flg_cnt;
+/* Globals */
+static struct _payload *i_payload;
+static int rnum = 0;
+static int err_cnt = 0;
+static int ept_deleted = 0;
+
+
+static struct remote_resource_table __resource resources __attribute__((used)) = {
+	/* Version */
+	1,
+
+	/* NUmber of table entries */
+	NUM_TABLE_ENTRIES,
+	/* reserved fields */
+	{0, 0,},
+
+	/* Offsets of rsc entries */
+	{
+	 offsetof(struct remote_resource_table, rpmsg_vdev),
+	 },
+
+	/* Virtio device entry */
+	{
+	 RSC_VDEV, VIRTIO_ID_RPMSG_, VDEV_NOTIFYID, RPMSG_IPU_C0_FEATURES, 0, 0, 0,
+	 NUM_VRINGS, {0, 0},
+	 },
+    
+	/* Vring rsc entry - part of vdev rsc entry */
+	{SLAVE00_TX_VRING_ADDR, VRING_ALIGN, SLAVE00_VRING_NUM, 1, 0},
+	{SLAVE00_RX_VRING_ADDR, VRING_ALIGN, SLAVE00_VRING_NUM, 2, 0},
+};
+
+struct metal_device kick_driver_00 = {
+    .name = SLAVE_00_KICK_DEV_NAME,
+	.bus = NULL,
+    .irq_num = 1,/* Number of IRQs per device */
+	.irq_info = (void *)SLAVE_00_SGI,
+} ;
+
+
+struct remoteproc_priv slave_00_priv = {
+    .kick_dev_name =           SLAVE_00_KICK_DEV_NAME  ,
+	.kick_dev_bus_name =        KICK_BUS_NAME ,
+    .cpu_id        = MASTER_CORE ,
+
+	.src_table_attribute = SLAVE00_SOURCE_TABLE_ATTRIBUTE ,
+	
+	/* |rx vring|tx vring|share buffer| */
+	.share_mem_va = SLAVE00_SHARE_MEM_ADDR ,
+	.share_mem_pa = SLAVE00_SHARE_MEM_ADDR ,
+	.share_buffer_offset = SLAVE00_VRING_SIZE ,
+	.share_mem_size = SLAVE00_SHARE_MEM_SIZE ,
+	.share_mem_attribute = SLAVE00_SHARE_BUFFER_ATTRIBUTE
+} ;
+
+struct remoteproc remoteproc_slave_00;
+static struct rpmsg_device *rpdev_slave_00 = NULL;
+struct rpmsg_endpoint ept_slave_00;
+
+/************************** Function Prototypes ******************************/
+
+/*-----------------------------------------------------------------------------*
+ *  RPMSG endpoint callbacks
+ *-----------------------------------------------------------------------------*/
+static int rpmsg_endpoint_cb(struct rpmsg_endpoint *ept, void *data, size_t len,
+                             uint32_t src, void *priv)
+{
+    int i;
+    struct _payload *r_payload = (struct _payload *)data;
+
+    (void)ept;
+    (void)src;
+    (void)priv;
+
+    if (r_payload->size == 0)
+    {
+        SLAVER_00_DEBUG_E(" Invalid size of package is received.\r\n");
+        err_cnt++;
+        return RPMSG_SUCCESS;
+    }
+    /* Validate data buffer integrity. */
+    for (i = 0; i < (int)r_payload->size; i++)
+    {
+        if (r_payload->data[i] != flg_cnt)
+        {
+            SLAVER_00_DEBUG_I("Data corruption at index %d.\r\n", i);
+            SLAVER_00_DEBUG_I("Want data is %d.\r\n", flg_cnt);
+            SLAVER_00_DEBUG_I("Get data is %d.\r\n", r_payload->data[i]);
+            err_cnt++;
+            break;
+        }
+    }
+    rnum = r_payload->num + 1;
+    return RPMSG_SUCCESS;
+}
+
+static void rpmsg_service_unbind(struct rpmsg_endpoint *ept)
+{
+    (void)ept;
+    rpmsg_destroy_ept(&ept_slave_00);
+    SLAVER_00_DEBUG_I("Echo test: service is destroyed.\r\n");
+    ept_deleted = 1;
+
+}
+
+static void rpmsg_name_service_bind_cb(struct rpmsg_device *rdev,
+                                       const char *name, uint32_t dest)
+{
+    SLAVER_00_DEBUG_I("New endpoint notification is received.\r\n");
+    if (strcmp(name, RPMSG_SERVICE_00_NAME))
+    {
+        SLAVER_00_DEBUG_E("Unexpected name service %s.\r\n", name);
+    }
+    else
+        (void)rpmsg_create_ept(&ept_slave_00, rdev, RPMSG_SERVICE_00_NAME,
+                               SLAVE_DEVICE_00_EPT_ADDR, dest,
+                               rpmsg_endpoint_cb,
+                               rpmsg_service_unbind);
+}
+
+        
+int slave_init(void)
+{
+    init_system();  // Initialize the system resources and environment
+    
+    if (!platform_create_proc(&remoteproc_slave_00, &slave_00_priv, &kick_driver_00)) 
+    {
+        SLAVER_00_DEBUG_E("Failed to create remoteproc instance for slave 00\r\n");
+        return -1;  // Return with an error if creation fails
+    }
+    
+    remoteproc_slave_00.rsc_table = &resources;
+
+    if (platform_setup_src_table(&remoteproc_slave_00,remoteproc_slave_00.rsc_table)) 
+    {
+        SLAVER_00_DEBUG_E("Failed to setup src table for slave 00\r\n");
+        return -1;  // Return with an error if setup fails
+    }
+    
+    SLAVER_00_DEBUG_I("Setup resource tables for the created remoteproc instances is over \r\n");
+
+    if (platform_setup_share_mems(&remoteproc_slave_00)) 
+    {
+        SLAVER_00_DEBUG_E("Failed to setup shared memory for slave 00\r\n");
+        return -1;  // Return with an error if setup fails
+    }
+
+    SLAVER_00_DEBUG_I("Setup shared memory regions for both remoteproc instances is over \r\n");
+
+    rpdev_slave_00 = platform_create_rpmsg_vdev(&remoteproc_slave_00, 0, VIRTIO_DEV_SLAVE, NULL, NULL);
+    if (!rpdev_slave_00) 
+    {
+        SLAVER_00_DEBUG_E("Failed to create rpmsg vdev for slave 00\r\n");
+        return -1;  // Return with an error if creation fails
+    }
+
+    return 0 ;   
+}
+
+
+/*-----------------------------------------------------------------------------*
+ *  Application
+ *-----------------------------------------------------------------------------*/
+
+static int app(struct rpmsg_device *rdev, void *priv)
+{
+    int ret;
+    int i;
+    int size, max_size, num_payloads;
+    int expect_rnum = 0;
+    rnum = 0;
+    err_cnt = 0;
+    ept_deleted = 0;
+
+    SLAVER_00_DEBUG_I("Send data to remote core, retrieve the echo.");
+    SLAVER_00_DEBUG_I(" and validate its integrity ..\r\n");
+
+    max_size = rpmsg_virtio_get_buffer_size(rdev);
+    if (max_size < 0)
+    {
+        SLAVER_00_DEBUG_E("No avaiable buffer size.\r\n");
+        return -1;
+    }
+    max_size -= sizeof(struct _payload);
+    num_payloads = max_size - PAYLOAD_MIN_SIZE + 1;
+    i_payload =
+        (struct _payload *)metal_allocate_memory(2 * sizeof(unsigned long) +
+                max_size);
+
+    if (!i_payload)
+    {
+        SLAVER_00_DEBUG_E("Memory allocation failed.\r\n");
+        return -1;
+    }
+
+    /* Create RPMsg endpoint */
+    ret = rpmsg_create_ept(&ept_slave_00, rdev, RPMSG_SERVICE_00_NAME,
+                           SLAVE_DEVICE_00_EPT_ADDR, MASTER_DRIVER_EPT_ADDR,
+                           rpmsg_endpoint_cb, rpmsg_service_unbind);
+
+    if (ret)
+    {
+        SLAVER_00_DEBUG_E("Failed to create RPMsg endpoint.\r\n");
+        metal_free_memory(i_payload);
+        return ret;
+    }
+    while (!is_rpmsg_ept_ready(&ept_slave_00))
+    {
+        SLAVER_00_DEBUG_I("start to wait platform_poll \r\n");
+        platform_poll(priv);
+    }
+
+    SLAVER_00_DEBUG_I("RPMSG endpoint is binded with remote.\r\n");
+    for (i = 0, size = PAYLOAD_MIN_SIZE; i < num_payloads; i++, size++)
+    {
+        i_payload->num  = i;
+        i_payload->size = size;
+        flg_cnt++;
+        /* Mark the data buffer. */
+        memset(&(i_payload->data[0]), flg_cnt, size);
+
+        ret = rpmsg_send(&ept_slave_00, i_payload, (2 * sizeof(unsigned long)) + size);
+        if (ret < 0)
+        {
+            SLAVER_00_DEBUG_E("Failed to send data...\r\n");
+            break;
+        }
+
+        expect_rnum++;
+        
+        do
+        {
+            platform_poll(priv);
+        }
+        while ((rnum < expect_rnum) && !err_cnt && !ept_deleted);
+    }
+
+    SLAVER_00_DEBUG_I("**********************************\r\n");
+    SLAVER_00_DEBUG_I(" Test Results: Received number = %d \r\n", i);
+    SLAVER_00_DEBUG_I(" Test Results: Error count = %d \r\n", err_cnt);
+    SLAVER_00_DEBUG_I("**********************************\r\n");
+
+    // metal_free_memory(i_payload);
+    while (1)
+    {
+        /* code */
+        platform_poll(priv);
+        if(ept_deleted)
+        {
+            SLAVER_00_DEBUG_I("Power off.\r\n");
+            FPsciCpuOff() ;
+        }
+    }
+    return 0;
+}
+
+
+int slave00_rpmsg_echo_process(void)
+{
+    if(!slave_init())
+    {
+        app(rpdev_slave_00,&remoteproc_slave_00) ;
+    }
+    else
+    {
+        platform_cleanup(&remoteproc_slave_00);
+        SLAVER_00_DEBUG_E("Failed to init remoteproc.\r\n");
+    }
+
+    return 0 ;
+} 

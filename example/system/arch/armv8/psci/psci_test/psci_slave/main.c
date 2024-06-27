@@ -13,7 +13,7 @@
  * 
  * FilePath: main.c
  * Created Date: 2023-06-16 13:26:03
- * Last Modified: 2024-04-09 19:23:27
+ * Last Modified: 2024-06-27 09:57:30
  * Description:  This file is for
  * 
  * Modify History:
@@ -50,8 +50,6 @@ void SlaveTestCode(void)
 
 int main(void)
 {
-    // LSUserShellLoop();
-
     SlaveTestCode() ;
 }
 

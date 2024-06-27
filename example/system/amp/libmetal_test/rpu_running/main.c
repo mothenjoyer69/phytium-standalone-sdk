@@ -22,15 +22,11 @@
  * 
  */
 
-
 #include "ftypes.h"
 #include "../common/sys_init.h"
 #include "./inc/rpu_running.h"
 #include "fsleep.h"
-
 #include "fdebug.h"
-
-#define FSPIN_LOCK_ADDR 0x80000000 /* 自旋锁地址 */
 
 #define LIBMETAL_MAIN_DEBUG_TAG "LIBMETAL_MAIN"
 #define LIBMETAL_MAIN_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(LIBMETAL_MAIN_DEBUG_TAG, format, ##__VA_ARGS__)
@@ -39,9 +35,6 @@
 
 int main(void)
 {
-    /*set spin lock address*/
-    LOG_SPIN_SET(FSPIN_LOCK_ADDR);
-
     int ret = 0;
     ret = FLibmetalSysInit();
     if (ret)

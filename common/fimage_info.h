@@ -49,8 +49,6 @@ typedef struct
     /* boot parameters */
     u64 use_boot_parameters;    /* 是否使用 boot 参数 */
     u64 process_core;           /* image 运行的核心 */
-    u64 startup_priority;       /* image 启动的优先级 */
-    u64 startup_delay_ms;       /* image 启动的延迟时间（毫秒）*/
 } FImageInfo;
 
 
