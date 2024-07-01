@@ -164,12 +164,12 @@ typedef struct
     u32                 length;      /* Data length in transfer */
     const void          *tx_buff;    /* Tx buffer beg */
     void                *rx_buff;    /* Rx buffer beg */
-    const void          *tx_buff_end; /* Tx buffer end */
-    void                *rx_buff_end; /* Rx buffer end */
     u32                 tx_fifo_len;  /* Depth of tx fifo */
     u32                 rx_fifo_len;  /* Depth of rx fifo */
     FSpimEvtHandler     evt_handler[FSPIM_INTR_EVT_NUM];  /* event handler for interrupt */
     void                *evt_param[FSPIM_INTR_EVT_NUM];   /* parameters ptr of event handler */
+    u32                 tx_count;
+    u32                 rx_count;
 } FSpim;
 
 /************************** Variable Definitions *****************************/

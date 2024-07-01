@@ -1,3 +1,11 @@
+#Phytium Standalone SDK 2024-06-28 ChangeLog
+
+Change Log since 2024-06-26
+
+## drivers
+
+- repair spim driver bug
+
 # Phytium Standalone SDK 2024-06-26 ChangeLog
 
 Change Log since 2024-06-26

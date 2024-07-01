@@ -70,7 +70,6 @@ void FSpimInterruptHandler(s32 vector, void *param)
     FSpim *instance_p = (FSpim *)param;
     uintptr base_addr = instance_p->config.base_addr;
     u32 intr_status = FSPIM_RIS_R_ALL_BITS & FSPIM_READ_REG32(base_addr, FSPIM_RIS_R_OFFSET);
-
     if (0 == intr_status)
     {
         return;
@@ -99,8 +98,7 @@ void FSpimInterruptHandler(s32 vector, void *param)
     }
 
     FSpimFifoRx(instance_p); /* 检查 RX Fifo是否为空，如果不为空则接收数据 */
-
-    if (instance_p->rx_buff_end == instance_p->rx_buff) /* RX 缓冲区已满，停止填入发送数据 */
+    if(instance_p->rx_count >= instance_p->length)       /* RX 缓冲区已满，停止填入发送数据 */
     {
         FSpimMaskIrq(base_addr, FSPIM_IMR_TXEIS);
         FSPIM_CALL_INTR_EVT_HANDLDER(instance_p, FSPIM_INTR_EVT_RX_DONE);
@@ -113,7 +111,6 @@ void FSpimInterruptHandler(s32 vector, void *param)
         FSpimFifoTx(instance_p);
         FSpimUmaskIrq(base_addr, FSPIM_IMR_TXEIS);
     }
-
     return;
 }
 
