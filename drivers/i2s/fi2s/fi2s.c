@@ -31,6 +31,7 @@
 #include "ferror_code.h"
 #include "fi2s_hw.h"
 #include "fi2s.h"
+#include "fparameters.h"
 
 #define FI2S_DEBUG_TAG "I2S"
 #define FI2S_ERROR(format, ...) FT_DEBUG_PRINT_E(FI2S_DEBUG_TAG, format, ##__VA_ARGS__)
@@ -240,8 +241,8 @@ FError FI2sClkOutDiv(FI2s *instance)
             FI2S_WRITE_REG32(instance->config.base_addr, FI2S_CCR, 0x0);
             break;
     }
-    fix = FI2s_Clk_Base / instance->data_config.sample_rate / instance->data_config.data_length / 32;
-    point = (FI2s_Clk_Base / instance->data_config.sample_rate) << 10 / instance->data_config.data_length / 32;
+    fix = FI2S_CLK_FREQ_HZ / instance->data_config.sample_rate / instance->data_config.data_length / 32;
+    point = (FI2S_CLK_FREQ_HZ / instance->data_config.sample_rate) << 10 / instance->data_config.data_length / 32;
     point = (point - (fix << 10)) * 10;
     cfg = ((u16) fix << 16) | (u16) point;
 

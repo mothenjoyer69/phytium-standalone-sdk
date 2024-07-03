@@ -271,6 +271,10 @@ extern "C"
 #define FCAN1_IRQ_NUM 123
 #define FCAN2_IRQNUM 124
 
+/* can capacity */
+#define FCAN_FD_CAPACITY    BIT(0)   /* Whether canfd is supported */
+#define FCAN_CAPACITY       0
+
 /* I2C */
 #define FI2C0_ID 0
 #define FI2C1_ID 1
@@ -338,8 +342,6 @@ extern "C"
 
 /*RTC*/
 #define RTC_CONTROL_BASE 0x2800D000
-
-#define FT_CPUS_NR FCORE_NUM
 
 /* generic timer */
 /* non-secure physical timer int id */

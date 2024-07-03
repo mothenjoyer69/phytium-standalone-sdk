@@ -205,7 +205,7 @@ extern "C"
     #define FCAN_DATA_BRP_MAX   512
     #define FCAN_DATA_BRP_INC   1
 
-#elif defined(SOC_TARGET_E2000) || defined(SOC_TARGET_PHYTIUMPI) || defined(SOC_TARGET_PD2308)
+#elif defined(SOC_TARGET_E2000Q) || defined(SOC_TARGET_E2000D) || defined(SOC_TARGET_PHYTIUMPI) || defined(SOC_TARGET_PD2308)
 
     #define FCAN_ARB_TSEG1_MIN  1
     #define FCAN_ARB_TSEG1_MAX  16

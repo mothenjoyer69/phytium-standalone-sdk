@@ -172,6 +172,7 @@ typedef struct
     uintptr base_address; /* Can base Address */
     u32 irq_num;    /* interrupt number */
     u32 irq_prority;/* interrupt priority*/
+    u32 caps;
 } FCanConfig;
 
 typedef struct

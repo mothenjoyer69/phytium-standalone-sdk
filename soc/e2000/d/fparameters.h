@@ -21,8 +21,8 @@
  * ----- ------     --------    --------------------------------------
  */
 
-#ifndef E2000D_FPARAMTERERS_H
-#define E2000D_FPARAMTERERS_H
+#ifndef E2000D_FPARAMETERS_H
+#define E2000D_FPARAMETERS_H
 
 #ifdef __cplusplus
 extern "C"
@@ -33,11 +33,83 @@ extern "C"
 #include "fparameters_comm.h"
 
 /************************** Constant Definitions *****************************/
+#define SOC_TARGET_E2000D
+
 #define CORE0_AFF 0x200U
 #define CORE1_AFF 0x201U
 #define FCORE_NUM 2
 
-#define FT_CPUS_NR 2U
+/* PWM */
+#define FPWM0_ID    0
+#define FPWM1_ID    1
+#define FPWM2_ID    2
+#define FPWM3_ID    3
+#define FPWM_NUM    4
+
+#define FPWM_CHANNEL_0  0
+#define FPWM_CHANNEL_1  1
+#define FPWM_CHANNEL_NUM 2
+
+#define FPWM_BASE_ADDR 0x2804A000U
+
+#define FPWM_CLK_FREQ_HZ 50000000U /* 50MHz */
+
+#define FPWM0_IRQ_NUM 205U
+#define FPWM1_IRQ_NUM 206U
+#define FPWM2_IRQ_NUM 207U
+#define FPWM3_IRQ_NUM 208U
+#define FPWM4_IRQ_NUM 209U
+#define FPWM5_IRQ_NUM 210U
+#define FPWM6_IRQ_NUM 211U
+#define FPWM7_IRQ_NUM 212U
+
+#define FPWM_CYCLE_PROCESSING(reg_val) ((reg_val) - 0x1)
+
+/* I2S */
+
+#define FI2S0_ID 0U
+#define FI2S1_ID 1U
+#define FI2S2_ID 2U
+#define FI2S_NUM 3U
+
+#define FI2S0_BASE_ADDR 0x28009000 
+#define FI2S0_IRQ_NUM 112
+
+#define FI2S1_BASE_ADDR 0x32009000 /*i2s for dp0*/
+#define FI2S1_IRQ_NUM 77
+
+#define FI2S2_BASE_ADDR 0x3200B000 /*i2s for dp1*/
+#define FI2S2_IRQ_NUM 78
+
+#define FI2S_CLK_FREQ_HZ 600000000 /* 600MHz */
+
+/* sata controller */
+#define FSATA0_BASE_ADDR 0x31A40000U
+#define FSATA1_BASE_ADDR 0x32014000U
+
+#define FSATA0_IRQ_NUM   74
+#define FSATA1_IRQ_NUM   75
+
+#define FSATA0_ID  0
+#define FSATA1_ID  1
+#define FSATA_NUM  2
+
+/* CANFD */
+#define FCAN_CLK_FREQ_HZ 200000000U
+
+#define FCAN0_BASE_ADDR 0x2800A000U
+#define FCAN1_BASE_ADDR 0x2800B000U
+
+#define FCAN0_IRQ_NUM 113U
+#define FCAN1_IRQ_NUM 114U
+
+#define  FCAN0_ID  0
+#define  FCAN1_ID  1
+#define  FCAN_NUM  2
+
+/* can capacity */
+#define FCAN_FD_CAPACITY    BIT(0)   /* Whether canfd is supported */
+#define FCAN_CAPACITY       FCAN_FD_CAPACITY
 
 /* register offset of iopad function / pull / driver strength */
 #define FIOPAD_AN55_REG0_OFFSET       0x0000U

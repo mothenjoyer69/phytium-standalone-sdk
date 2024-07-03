@@ -21,8 +21,8 @@
  * ----- ------     --------    --------------------------------------
  */
 
-#ifndef PD2308_PARAMETERS_H
-#define PD2308_PARAMETERS_H
+#ifndef PD2308_FPARAMETERS_H
+#define PD2308_FPARAMETERS_H
 
 #ifdef __cplusplus
 extern "C"
@@ -314,6 +314,10 @@ enum
     FCAN_NUM
 };
 #endif
+
+/* can capacity */
+#define FCAN_FD_CAPACITY    BIT(0)   /* Whether canfd is supported */
+#define FCAN_CAPACITY       FCAN_FD_CAPACITY
 
 /* UART */
 #define FUART_NUM 4U
@@ -727,6 +731,7 @@ enum
 #define FI2S3_GPIO_BASE_ADDR 0x28005D00 
 #define FI2S3_IRQ_NUM 100
 
+#define FI2S_CLK_FREQ_HZ 1200000000 /* 1200MHz */
 
 #ifdef __cplusplus
 }

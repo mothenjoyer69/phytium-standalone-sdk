@@ -21,8 +21,8 @@
  * ----- ------     --------    --------------------------------------
  */
 
-#ifndef E2000S_FPARAMTERERS_H
-#define E2000S_FPARAMTERERS_H
+#ifndef E2000S_FPARAMETERS_H
+#define E2000S_FPARAMETERS_H
 
 #ifdef __cplusplus
 extern "C"
@@ -32,10 +32,74 @@ extern "C"
 #include "fparameters_comm.h"
 
 /************************** Constant Definitions *****************************/
+#define SOC_TARGET_E2000S
+
 #define CORE0_AFF 0x200U
 #define FCORE_NUM 1
 
-#define FT_CPUS_NR 1U
+/* ADC */
+#define  FADC0_ID    0
+#define  FADC_NUM    1
+
+#if !defined(__ASSEMBLER__)
+typedef enum
+{
+    FADC_CHANNEL_0 = 0,
+    FADC_CHANNEL_1 = 1,
+    FADC_CHANNEL_2,
+    FADC_CHANNEL_3,
+    FADC_CHANNEL_4,
+    FADC_CHANNEL_5,
+    FADC_CHANNEL_6,
+    FADC_CHANNEL_7,
+
+    FADC_CHANNEL_NUM
+} FAdcChannel;
+
+#endif
+
+#define FADC0_BASE_ADDR 0x2807B000U
+
+#define FADC0_IRQ_NUM 264U
+
+/* PWM */
+#define FPWM0_ID    0
+#define FPWM1_ID    1
+#define FPWM2_ID    2
+#define FPWM3_ID    3
+#define FPWM4_ID    4
+#define FPWM5_ID    5
+#define FPWM6_ID    6
+#define FPWM7_ID    7
+#define FPWM_NUM    8
+
+#define FPWM_CHANNEL_0  0
+#define FPWM_CHANNEL_1  1
+#define FPWM_CHANNEL_NUM 2
+
+
+#define FPWM_BASE_ADDR 0x2804A000U
+
+#define FPWM_CLK_FREQ_HZ 50000000U /* 50MHz */
+
+#define FPWM0_IRQ_NUM 205U
+#define FPWM1_IRQ_NUM 206U
+#define FPWM2_IRQ_NUM 207U
+#define FPWM3_IRQ_NUM 208U
+#define FPWM4_IRQ_NUM 209U
+#define FPWM5_IRQ_NUM 210U
+#define FPWM6_IRQ_NUM 211U
+#define FPWM7_IRQ_NUM 212U
+#define FPWM8_IRQ_NUM 213U
+#define FPWM9_IRQ_NUM 214U
+#define FPWM10_IRQ_NUM 215U
+#define FPWM11_IRQ_NUM 216U
+#define FPWM12_IRQ_NUM 217U
+#define FPWM13_IRQ_NUM 218U
+#define FPWM14_IRQ_NUM 219U
+#define FPWM15_IRQ_NUM 220U
+
+#define FPWM_CYCLE_PROCESSING(reg_val) ((reg_val) - 0x1)
 
 /* register offset of iopad function / pull / driver strength */
 #define FIOPAD_AN55_REG0_OFFSET       0x0000U       

@@ -21,8 +21,8 @@
  * ----- ------     --------    --------------------------------------
  */
 
-#ifndef BOARD_PHYTIUMPI_PARAMTERERS_H
-#define BOARD_PHYTIUMPI_PARAMTERERS_H
+#ifndef PHYTIUMPI_FPARAMTERERS_H
+#define PHYTIUMPI_FPARAMTERERS_H
 
 #ifdef __cplusplus
 extern "C"
@@ -31,7 +31,9 @@ extern "C"
 
 /***************************** Include Files *********************************/
 #include "fparameters_comm.h"
+
 #define SOC_TARGET_PHYTIUMPI
+
 /************************** Constant Definitions *****************************/
 #define CORE0_AFF 0x000U
 #define CORE1_AFF 0x100U
@@ -39,7 +41,6 @@ extern "C"
 #define CORE3_AFF 0x201U
 #define FCORE_NUM 4
 
-#define FT_CPUS_NR 4U
 /*****************************************************************************/
 /* register offset of iopad function / pull / driver strength */
 #define FIOPAD_AN59_REG0_OFFSET       0x0000U          

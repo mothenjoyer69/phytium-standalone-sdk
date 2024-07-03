@@ -32,17 +32,20 @@ const FCanConfig FCanConfigTbl[FCAN_NUM] =
         .instance_id = FCAN0_ID, /* Id of device */
         .base_address = FCAN0_BASE_ADDR,  /* Can base Address */
         .irq_num = FCAN0_IRQ_NUM,
+        .caps = FCAN_CAPACITY,
     },
     {
         .instance_id = FCAN1_ID, /* Id of device */
         .base_address = FCAN1_BASE_ADDR,  /* Can base Address */
         .irq_num = FCAN1_IRQ_NUM,
+        .caps = FCAN_CAPACITY,
     },
 #if defined(FCAN2_ID)
     {
         .instance_id = FCAN2_ID,  /* Id of device */
         .base_address = FCAN2_BASE_ADDR, /* Can base Address */
         .irq_num = FCAN2_IRQNUM,
+        .caps = FCAN_CAPACITY,
     }
 #endif
 

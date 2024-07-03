@@ -22,13 +22,14 @@
  * ----- ------     --------    --------------------------------------
  * 1.0   huanghe    2022/05/10    first release
  */
-#include "fnand.h"
-#include "fnand_hw.h"
 #include <stdio.h>
 #include <string.h>
+#include "fnand.h"
+#include "fnand_hw.h"
 #include "fnand_id.h"
 #include "fnand_common_cmd.h"
 #include "fdrivers_port.h"
+
 #define FNAND_DEBUG_TAG "FNAND"
 #define FNAND_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(FNAND_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FNAND_DEBUG_W(format, ...) FT_DEBUG_PRINT_W(FNAND_DEBUG_TAG, format, ##__VA_ARGS__)
@@ -234,7 +235,7 @@ FError FNandCfgInitialize(FNand *instance_p,
     instance_p->is_ready = FT_COMPONENT_IS_READY;
 
     /* lsd config */
-    FNAND_CLEARBIT(FLSD_CONFIG_BASE, 0xc0, 1);
+    FNAND_CLEARBIT(FLSD_CONFIG_BASE, FLSD_NAND_MMCSD_HADDR, BIT(0));
 
     instance_p->work_mode = FNAND_WORK_MODE_ISR ; /* 默认采用中断模式 */
     for (i = 0; i < FNAND_CONNECT_MAX_NUM; i++)

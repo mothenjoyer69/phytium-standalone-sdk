@@ -2,9 +2,9 @@
 
 ## 1. 例程介绍
 
-><font size="1">介绍例程的用途，使用场景，相关基本概念，描述用户可以使用例程完成哪些工作</font><br />
+> `<font size="1">`介绍例程的用途，使用场景，相关基本概念，描述用户可以使用例程完成哪些工作 `</font><br />`
 
-注:E2000共有8个PWM控制器(PWM0~PWM7)，每个PWM控制器对应两路CHANNEL
+注:E2000Q和E2000D各有4个PWM控制器(PWM0-PWM3)，E2000S有8个PWM控制器(PWM0-PWM7)，每个PWM控制器对应两路CHANNEL。
 
 PWM单通道测试例程 (pwm_single_channel_example.c)
 
@@ -35,41 +35,43 @@ PWM双通道测试例程 (pwm_dual_channel_example.c)
 
 ## 2. 如何使用例程
 
-><font size="1">描述开发平台准备，使用例程配置，构建和下载镜像的过程</font><br />
+> `<font size="1">`描述开发平台准备，使用例程配置，构建和下载镜像的过程 `</font><br />`
 
 本例程需要以下硬件，
 
-- E2000D TEST C开发板
+- E2000 DEMO板，飞腾派
 - 串口线和串口上位机
 - 逻辑分析仪/示波器
 - 杜邦线
 
 ### 2.1 硬件配置方法
 
-><font size="1">哪些硬件平台是支持的，需要哪些外设，例程与开发板哪些IO口相关等（建议附录开发板照片，展示哪些IO口被引出）</font><br />
+> `<font size="1">`哪些硬件平台是支持的，需要哪些外设，例程与开发板哪些IO口相关等（建议附录开发板照片，展示哪些IO口被引出）`</font><br />`
+
+PhytiumPI: 飞腾派有以下引脚可供PWM使用
+
+| **引脚** | **控制器与通道** |
+| :------------: | :--------------------- |
+|   J1 PIN_32   | PWM1 channel0          |
+|   J1 PIN_33   | PWM2 channel1          |
+|    J1 PIN_7    | PWM3 channel0          |
+|    J2 PIN_4    | PWM3 channel1          |
+
+测试用例默认选择PWM3的channel0（J1 PIN_7）和channel1（J2 PIN_4），以实现双通道和死区测试，GND为J2 PIN12。
 
 ![phytiumpi_pwm](./fig/phytiumpi_pwm.png)
 
-PhytiumPI:飞腾派引出多个引脚可供PWM使用，测试用例默认选择PWM4 CHANNEL0/1
-
-|   **引脚**    | **控制器与通道** |
-| :----------:  | :----------------- |
-|  J1 PIN_32    | PWM1 CHANNEL0 |
-|  J1 PIN_33    | PWM2 CHANNEL1 |
-|  J1 PIN_7     | PWM3 CHANNEL0 |
-|  J2 PIN_4     | PWM3 CHANNEL1 |
-|  J1 PIN_3     | PWM4 CHANNEL0 |
-|  J1 PIN_8     | PWM4 CHANNEL1 |
-|  J1 PIN_16    | PWM5 CHANNEL0 |
-|  J1 PIN_27    | PWM6 CHANNEL1 |
-
-
 E2000 DEMO板：
-- PWM6的channel0对应J30引脚组内侧的第4个引脚，连接该引脚与逻辑分析仪，逻辑分析仪还需要接地：
-![e2000_demo_pwm](./fig/e2000_demo_pwm.jpg)
+
+- 测试用例默认选择PWM2的channel1（J30 PIN3）进行测试，GND为J30 PIN19。
+
+![e2000_demo_pwm](./fig/e2000_demo_pwm.png)
+
+使用逻辑分析仪/示波器连接channel引脚和GND，开始测试。
+
 ### 2.2 SDK配置方法
 
-><font size="1">依赖哪些驱动、库和第三方组件，如何完成配置（列出需要使能的关键配置项）</font><br />
+> `<font size="1">`依赖哪些驱动、库和第三方组件，如何完成配置（列出需要使能的关键配置项）`</font><br />`
 
 - 使能PWM `CONFIG_USE_PWM`， 然后选择FPWM驱动 `CONFIG_USE_FPWM`
 - 使能Letter Shell `CONFIG_USE_LETTER_SHELL`, 然后选择UART驱动 `CONFIG_LS_PL011_UART`
@@ -95,7 +97,7 @@ E2000 DEMO板：
 
 ### 2.3 构建和下载
 
-><font size="1">描述构建、烧录下载镜像的过程，列出相关的命令</font><br />
+> `<font size="1">`描述构建、烧录下载镜像的过程，列出相关的命令 `</font><br />`
 
 - 在host侧完成配置
 
@@ -129,7 +131,7 @@ bootelf -p 0x90100000
 
 ### 2.4 输出与实验现象
 
-><font size="1">描述输入输出情况，列出存在哪些输出，对应的输出是什么（建议附录相关现象图片）`</font><br />`
+> `<font size="1">`描述输入输出情况，列出存在哪些输出，对应的输出是什么（建议附录相关现象图片）`</font><br />`
 
 #### 2.4.1 PWM单通道测试例程
 
@@ -140,7 +142,6 @@ $ pwm single_channel
 ![pwm_single_channel](./fig/pwm_single_channel.png)
 
 pwm单通道测试对应波形
-
 
 ![pwm_single_channel_waveform](./fig/pwm_single_channel_waveform.png)
 
@@ -170,15 +171,14 @@ pwm双通道测试对应波形
 
 ## 3. 如何解决问题
 
-><font size="1">主要记录使用例程中可能会遇到的问题，给出相应的解决方案</font><br />
+> `<font size="1">`主要记录使用例程中可能会遇到的问题，给出相应的解决方案 `</font><br />`
 
 ### 3.1 如何选择的PWM控制器和通道进行测试
 
-- 如默认用例无法使用或无波形输出，请根据不同的开发板，修改`pwm_common.h`文件中`PWM_TEST_ID`和`PWM_TEST_CHANNEL`两个宏定义，确保`FIOPadSetPwmMux`引脚复用设置正确
+- 如默认用例无法使用或无波形输出，请根据不同的开发板，修改 `pwm_common.h`文件中 `PWM_TEST_ID`和 `PWM_TEST_CHANNEL`两个宏定义，确保 `FIOPadSetPwmMux`引脚复用设置正确
 - PWM双通道测试例程，默认使用两个通道观测。
-- PWM死区测试例程中，`PWM_TEST_CHANNEL`决定死区输入源，另一个CHANNEL作为输出源。
+- PWM死区测试例程中，`PWM_TEST_CHANNEL`是死区输入PWM源。
 
-- E2000 DEMO V0.8板无法使用PWM4至PWM7，故无法进行本用例
 ## 4. 修改历史记录
 
-><font size="1">记录例程的重大修改记录，标明修改发生的版本号</font><br />
+> `<font size="1">`记录例程的重大修改记录，标明修改发生的版本号 `</font><br />`

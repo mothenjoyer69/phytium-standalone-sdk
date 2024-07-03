@@ -21,8 +21,8 @@
  * ----- ------     --------    --------------------------------------
  */
 
-#ifndef PHYTIUMPI_FPARAMTERERS_COMMON_H
-#define PHYTIUMPI_FPARAMTERERS_COMMON_H
+#ifndef PHYTIUMPI_FPARAMETERS_COMMON_H
+#define PHYTIUMPI_FPARAMETERS_COMMON_H
 
 #ifdef __cplusplus
 extern "C"
@@ -386,12 +386,13 @@ extern "C"
 #define FCAN0_IRQ_NUM 113U
 #define FCAN1_IRQ_NUM 114U
 
-
-
 #define  FCAN0_ID  0
 #define  FCAN1_ID  1
 #define  FCAN_NUM  2
 
+/* can capacity */
+#define FCAN_FD_CAPACITY    BIT(0)   /* Whether canfd is supported */
+#define FCAN_CAPACITY       FCAN_FD_CAPACITY
 
 /* WDT */
 #define FWDT0_ID    0
@@ -588,16 +589,11 @@ typedef enum
 #define FPWM1_ID    1
 #define FPWM2_ID    2
 #define FPWM3_ID    3
-#define FPWM4_ID    4
-#define FPWM5_ID    5
-#define FPWM6_ID    6
-#define FPWM7_ID    7
-#define FPWM_NUM    8
+#define FPWM_NUM    4
 
 #define FPWM_CHANNEL_0  0
 #define FPWM_CHANNEL_1  1
 #define FPWM_CHANNEL_NUM 2
-
 
 #define FPWM_BASE_ADDR 0x2804A000U
 
@@ -611,14 +607,6 @@ typedef enum
 #define FPWM5_IRQ_NUM 210U
 #define FPWM6_IRQ_NUM 211U
 #define FPWM7_IRQ_NUM 212U
-#define FPWM8_IRQ_NUM 213U
-#define FPWM9_IRQ_NUM 214U
-#define FPWM10_IRQ_NUM 215U
-#define FPWM11_IRQ_NUM 216U
-#define FPWM12_IRQ_NUM 217U
-#define FPWM13_IRQ_NUM 218U
-#define FPWM14_IRQ_NUM 219U
-#define FPWM15_IRQ_NUM 220U
 
 #define FPWM_CYCLE_PROCESSING(reg_val) ((reg_val) - 0x1)
 

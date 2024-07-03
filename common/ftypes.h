@@ -29,6 +29,7 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include <sys/_stdint.h>
 #include <inttypes.h>
 
 #ifdef __cplusplus

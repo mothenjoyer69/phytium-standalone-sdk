@@ -20,6 +20,7 @@
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  * 1.0   zhangyan   2023/3/14   first release
+ * 1.1   wangxiaodong   2024/7/1   modify PWM_TEST_ID
  */
 #ifndef  PWM_COMMON_H
 #define  PWM_COMMON_H
@@ -45,14 +46,14 @@ extern "C"
 #define PWM_PULSE_CHANGE    1000
 
 #ifdef  CONFIG_FIREFLY_DEMO_BOARD
-#define PWM_TEST_ID FPWM4_ID
+#define PWM_TEST_ID FPWM3_ID
 #define PWM_TEST_CHANNEL FPWM_CHANNEL_0
 #elif defined CONFIG_PD2308_DEMO_BOARD
 #define PWM_TEST_ID FPWM0_ID
 #define PWM_TEST_CHANNEL FPWM_CHANNEL_0
 #else
-#define PWM_TEST_ID FPWM6_ID
-#define PWM_TEST_CHANNEL FPWM_CHANNEL_0
+#define PWM_TEST_ID FPWM2_ID
+#define PWM_TEST_CHANNEL FPWM_CHANNEL_1
 #endif
 
 #ifdef __cplusplus

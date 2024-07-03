@@ -1,4 +1,26 @@
-#Phytium Standalone SDK 2024-06-28 ChangeLog
+
+# Phytium Standalone SDK 2024-07-03 ChangeLog
+
+Change Log since 2024-06-27
+
+## common
+
+add <sys/_stdint.h> in ftypes.h to avoid build error in xpack compiler chain.
+
+# Phytium Standalone SDK 2024-06-28 ChangeLog
+
+Change Log since 2024-06-27
+
+## example
+
+- modify default pwm id in firefly board
+- remove adc example
+
+## soc
+
+- refine soc parameters
+
+# Phytium Standalone SDK 2024-06-28 ChangeLog
 
 Change Log since 2024-06-26
 

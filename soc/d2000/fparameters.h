@@ -349,10 +349,6 @@ extern "C"
 /* rtc base address */
 #define RTC_CONTROL_BASE 0x2800D000
 
-#define FT_CPUS_NR FCORE_NUM
-
-
-
 /* can */
 #define FCAN_CLK_FREQ_HZ 600000000
 
@@ -368,6 +364,10 @@ extern "C"
 #define  FCAN1_ID  1
 #define  FCAN2_ID  2
 #define  FCAN_NUM  3
+
+/* can capacity */
+#define FCAN_FD_CAPACITY    BIT(0)   /* Whether canfd is supported */
+#define FCAN_CAPACITY       0
 
 /* generic timer */
 /* non-secure physical timer int id */

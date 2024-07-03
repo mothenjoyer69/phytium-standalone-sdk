@@ -949,29 +949,32 @@ FError FCanBaudrateSet(FCanCtrl *instance_p, FCanBaudrateConfig *baudrate_p)
     u32 sample_point = baudrate_p->sample_point;
     if (baudrate_p->auto_calc == TRUE)
     {
-#if defined(SOC_TARGET_FT2004) || defined(SOC_TARGET_D2000)
-        if ((segment == FCAN_ARB_SEGMENT) && ((baudrate > FCAN_BAUDRATE_1000K) || (baudrate < FCAN_BAUDRATE_50K)))
+        if(instance_p->config.caps & FCAN_FD_CAPACITY)/* support canfd and support baudrate >= 10K */
         {
-            FCAN_ERROR("FCanBaudrateSet FCAN_ARB_SEGMENT baudrate = %d invalid", baudrate);
-            return FCAN_INVAL_PARAM;
+            if ((segment == FCAN_ARB_SEGMENT) && ((baudrate > FCAN_BAUDRATE_1000K) || (baudrate < FCAN_BAUDRATE_10K)))
+            {
+                FCAN_ERROR("FCanBaudrateSet FCAN_ARB_SEGMENT baudrate = %d invalid", baudrate);
+                return FCAN_INVAL_PARAM;
+            }
+            if ((segment == FCAN_DATA_SEGMENT) && ((baudrate > FCAN_BAUDRATE_5000K) || (baudrate < FCAN_BAUDRATE_10K)))
+            {
+                FCAN_ERROR("FCanBaudrateSet FCAN_DATA_SEGMENT baudrate = %d invalid", baudrate);
+                return FCAN_INVAL_PARAM;
+            }
         }
-        if ((segment == FCAN_DATA_SEGMENT) && ((baudrate > FCAN_BAUDRATE_1000K) || (baudrate < FCAN_BAUDRATE_50K)))
+        else/* not support canfd and support baudrate >= 50K */
         {
-            FCAN_ERROR("FCanBaudrateSet FCAN_DATA_SEGMENT baudrate = %d invalid", baudrate);
-            return FCAN_INVAL_PARAM;
+            if ((segment == FCAN_ARB_SEGMENT) && ((baudrate > FCAN_BAUDRATE_1000K) || (baudrate < FCAN_BAUDRATE_50K)))
+            {
+                FCAN_ERROR("FCanBaudrateSet FCAN_ARB_SEGMENT baudrate = %d invalid", baudrate);
+                return FCAN_INVAL_PARAM;
+            }
+            if ((segment == FCAN_DATA_SEGMENT) && ((baudrate > FCAN_BAUDRATE_1000K) || (baudrate < FCAN_BAUDRATE_50K)))
+            {
+                FCAN_ERROR("FCanBaudrateSet FCAN_DATA_SEGMENT baudrate = %d invalid", baudrate);
+                return FCAN_INVAL_PARAM;
+            }
         }
-#elif defined(SOC_TARGET_E2000) || defined(SOC_TARGET_PHYTIUMPI) || defined(SOC_TARGET_PD2308)
-        if ((segment == FCAN_ARB_SEGMENT) && ((baudrate > FCAN_BAUDRATE_1000K) || (baudrate < FCAN_BAUDRATE_10K)))
-        {
-            FCAN_ERROR("FCanBaudrateSet FCAN_ARB_SEGMENT baudrate = %d invalid", baudrate);
-            return FCAN_INVAL_PARAM;
-        }
-        if ((segment == FCAN_DATA_SEGMENT) && ((baudrate > FCAN_BAUDRATE_5000K) || (baudrate < FCAN_BAUDRATE_10K)))
-        {
-            FCAN_ERROR("FCanBaudrateSet FCAN_DATA_SEGMENT baudrate = %d invalid", baudrate);
-            return FCAN_INVAL_PARAM;
-        }
-#endif
     }
 
     FError ret = FCAN_SUCCESS;

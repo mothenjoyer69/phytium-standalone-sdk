@@ -41,7 +41,7 @@
 
 extern const FSataConfig FSataPcieConfigTbl[PLAT_AHCI_HOST_MAX_COUNT];
 
-#if defined(SOC_TARGET_E2000)  || defined (SOC_TARGET_PD2308)
+#if defined(SOC_TARGET_E2000Q) || defined(SOC_TARGET_E2000D) || defined (SOC_TARGET_PD2308)
     extern const FSataConfig FSataControllerConfigTbl[FSATA_NUM];
 #endif
 
@@ -58,7 +58,7 @@ const FSataConfig *FSataLookupConfig(u32 instance_id, u8 type)
 
     if (type == FSATA_TYPE_CONTROLLER)
     {
-#if defined(SOC_TARGET_E2000) || defined (SOC_TARGET_PD2308)
+#if defined(SOC_TARGET_E2000Q) || defined(SOC_TARGET_E2000D) || defined (SOC_TARGET_PD2308)
         FASSERT(instance_id < FSATA_NUM);
         pconfig = &FSataControllerConfigTbl[instance_id];
 #else

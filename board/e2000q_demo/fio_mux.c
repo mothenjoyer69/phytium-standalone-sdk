@@ -290,50 +290,6 @@ void FIOPadSetPwmMux(u32 pwm_id, u32 pwm_channel)
             }
             break;
 
-        case FPWM4_ID:
-            if (pwm_channel == 0)
-            {
-                FIOPadSetFunc(&iopad_ctrl, FIOPAD_C45_REG0_OFFSET, FIOPAD_FUNC2); /* PWM8_OUT: func 2 */
-            }
-            if (pwm_channel == 1)
-            {
-                FIOPadSetFunc(&iopad_ctrl, FIOPAD_A49_REG0_OFFSET, FIOPAD_FUNC2); /* PWM9_OUT: func 2 */
-            }
-            break;
-
-        case FPWM5_ID:
-            if (pwm_channel == 0)
-            {
-                FIOPadSetFunc(&iopad_ctrl, FIOPAD_A51_REG0_OFFSET, FIOPAD_FUNC2); /* PWM10_OUT: func 2 */
-            }
-            if (pwm_channel == 1)
-            {
-                FIOPadSetFunc(&iopad_ctrl, FIOPAD_C33_REG0_OFFSET, FIOPAD_FUNC2); /* PWM11_OUT: func 2 */
-            }
-            break;
-
-        case FPWM6_ID:
-            if (pwm_channel == 0)
-            {
-                FIOPadSetFunc(&iopad_ctrl, FIOPAD_A31_REG0_OFFSET, FIOPAD_FUNC2); /* PWM12_OUT: func 2 */
-            }
-            if (pwm_channel == 1)
-            {
-                FIOPadSetFunc(&iopad_ctrl, FIOPAD_J39_REG0_OFFSET, FIOPAD_FUNC3); /* PWM13_OUT: func 3 */
-            }
-            break;
-
-        case FPWM7_ID:
-            if (pwm_channel == 0)
-            {
-                FIOPadSetFunc(&iopad_ctrl, FIOPAD_E43_REG0_OFFSET, FIOPAD_FUNC3); /* PWM14_OUT: func 3 */
-            }
-            if (pwm_channel == 1)
-            {
-                FIOPadSetFunc(&iopad_ctrl, FIOPAD_C43_REG0_OFFSET, FIOPAD_FUNC3); /* PWM15_OUT: func 3 */
-            }
-            break;
-
         default:
             FBOARD_IO_DEBUG("No preconfiguration for PWM-%d iopad mux info.\r\n", pwm_id);
             break;

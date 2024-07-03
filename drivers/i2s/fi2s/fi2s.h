@@ -42,15 +42,7 @@ extern "C"
 #define FI2S_ERR_CONFIG_SET_FAILED                     FT_MAKE_ERRCODE(ErrModBsp, ErrBspI2s, 1)
 
 /**************************** Type Definitions *******************************/
-#if defined(SOC_TARGET_E2000) || defined(SOC_TARGET_PHYTIUMPI)
 
-#define FI2s_Clk_Base  600000000
-
-#elif defined(SOC_TARGET_PD2308)
-
-#define FI2s_Clk_Base  1200000000
-
-#endif
 typedef enum
 {
     FI2S_INTR_TRANS_FO = 0, /*trans fifo overflow*/
