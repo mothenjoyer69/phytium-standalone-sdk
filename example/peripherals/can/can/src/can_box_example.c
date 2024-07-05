@@ -13,13 +13,14 @@
  * 
  * FilePath: can_box_example.c
  * Date: 2023-12-05 16:05:49
- * LastEditTime: 2023-12-05 16:05:49
+ * LastEditTime: 2024-06-24 16:05:49
  * Description:  This file is for can box test 
  * 
  * Modify History: 
  *  Ver Who      Date        Changes
  * ----- ------     --------    --------------------------------------
  * 1.0   huangjin   2023/12/05  first release
+ * 1.1   huangjin   2024/06/24  added interrupt callback function
  */
 
 #include <stdio.h>
@@ -46,6 +47,18 @@ static u32 RecvFrame(FCanCtrl *instance_p);
 static FCanCtrl can[FCAN_NUM];
 
 /*Configuring interrupt service functions*/
+static void FCanRxFifoFullCallback(void *args)
+{
+    FCanCtrl *instance_p = (FCanCtrl *)args;
+    FCAN_TEST_DEBUG("Can %d rx_fifo full callback", instance_p->config.instance_id);
+}
+
+static void FCanTxFifoEmptyCallback(void *args)
+{
+    FCanCtrl *instance_p = (FCanCtrl *)args;
+    FCAN_TEST_DEBUG("Can %d tx_fifo empty callback", instance_p->config.instance_id);
+}
+
 static void FCanTxIrqCallback(void *args)
 {
     FCanCtrl *instance_p = (FCanCtrl *)args;
@@ -57,6 +70,30 @@ static void FCanRxIrqCallback(void *args)
 {
     FCanCtrl *instance_p = (FCanCtrl *)args;
     FCAN_TEST_DEBUG("Can%d irq recv frame callback", instance_p->config.instance_id);
+}
+
+static void FCanErrorCallback(void *args)
+{
+    FCanCtrl *instance_p = (FCanCtrl *)args;
+    FCAN_TEST_DEBUG("Can %d is under error", instance_p->config.instance_id);
+}
+
+static void FCanBusoffCallback(void *args)
+{
+    FCanCtrl *instance_p = (FCanCtrl *)args;
+    FCAN_TEST_DEBUG("Can %d bus off", instance_p->config.instance_id);
+}
+
+static void FCanPerrorCallback(void *args)
+{
+    FCanCtrl *instance_p = (FCanCtrl *)args;
+    FCAN_TEST_DEBUG("Can %d passion error callback", instance_p->config.instance_id);	
+}
+
+static void FCanPwarnCallback(void *args)
+{
+    FCanCtrl *instance_p = (FCanCtrl *)args;
+    FCAN_TEST_DEBUG("Can %d passion warn callback", instance_p->config.instance_id);
 }
 
 static void FCanIrqSet(FCanCtrl *instance_p)
@@ -77,6 +114,42 @@ static void FCanIrqSet(FCanCtrl *instance_p)
 
     intr_event.type = FCAN_INTR_EVENT_RECV;
     intr_event.handler = FCanRxIrqCallback;
+    intr_event.param = (void *)instance_p;
+    FCanRegisterInterruptHandler(instance_p, &intr_event);
+    FCanInterruptEnable(instance_p, intr_event.type);
+
+    intr_event.type = FCAN_INTR_EVENT_ERROR;
+    intr_event.handler = FCanErrorCallback;
+    intr_event.param = (void *)instance_p;
+    FCanRegisterInterruptHandler(instance_p, &intr_event);
+    FCanInterruptEnable(instance_p, intr_event.type);
+
+    intr_event.type = FCAN_INTR_EVENT_BUSOFF;
+    intr_event.handler = FCanBusoffCallback;
+    intr_event.param = (void *)instance_p;
+    FCanRegisterInterruptHandler(instance_p, &intr_event);
+    FCanInterruptEnable(instance_p, intr_event.type);
+
+    intr_event.type = FCAN_INTR_EVENT_PERROE;
+    intr_event.handler = FCanPerrorCallback;
+    intr_event.param = (void *)instance_p;
+    FCanRegisterInterruptHandler(instance_p, &intr_event);
+    FCanInterruptEnable(instance_p, intr_event.type);
+
+    intr_event.type = FCAN_INTR_EVENT_PWARN;
+    intr_event.handler = FCanPwarnCallback;
+    intr_event.param = (void *)instance_p;
+    FCanRegisterInterruptHandler(instance_p, &intr_event);
+    FCanInterruptEnable(instance_p, intr_event.type);
+
+    intr_event.type = FCAN_INTR_EVENT_FIFOFULL;
+    intr_event.handler = FCanRxFifoFullCallback;
+    intr_event.param = (void *)instance_p;
+    FCanRegisterInterruptHandler(instance_p, &intr_event);
+    FCanInterruptEnable(instance_p, intr_event.type);
+
+    intr_event.type = FCAN_INTR_EVENT_FIFOEMPTY;
+    intr_event.handler = FCanTxFifoEmptyCallback;
     intr_event.param = (void *)instance_p;
     FCanRegisterInterruptHandler(instance_p, &intr_event);
     FCanInterruptEnable(instance_p, intr_event.type);

@@ -153,6 +153,11 @@ i2c ms_example
 
 ![一键运行](./fig/ms_example.png "ms_example.png")
 
+i2c 速率设置为1M时，实测读写速率：![1M](fig/speed_rate_1M.png)
+i2c 速率设置为400k时，实测读写速率：![400k](fig/speed_rate_400k.png)
+i2c 速率设置为100k时，实测读写速率：![100k](fig/speed_rate_100k.png)
+
+注：在使用i2c 例程中，因外部元器件或测量工具影响，可能导致读写速率存在一定偏差
 
 ## 3. 如何解决问题
 

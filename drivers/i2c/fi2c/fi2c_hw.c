@@ -71,10 +71,10 @@ static const FI2cSpeedModeInfo I2C_SPEED_CFG[FI2C_SPEED_MODE_MAX] =
     },
     [FI2C_HIGH_SPEED] = {
         FI2C_SPEED_HIGH_RATE,
+        390,
+        460,
         60,
         160,
-        20,
-        20,
     }
 };
 
@@ -203,22 +203,25 @@ static FError FI2cCalcSpeedCfg(uintptr addr, u32 speed, u32 bus_clk_hz, FI2cSpee
     if (FI2C_SPEED_HIGH_RATE <= speed)
     {
         speed_cfg_p->speed_mode = FI2C_HIGH_SPEED;
+        spk_cnt = FI2C_READ_REG32(addr, FI2C_HS_SPKLEN_OFFSET);
     }
 
-    if (FI2C_SPEED_FAST_RATE <= speed)
+    else if (FI2C_SPEED_FAST_RATE <= speed)
     {
         speed_cfg_p->speed_mode = FI2C_FAST_SPEED;
+        spk_cnt = FI2C_READ_REG32(addr, FI2C_FS_SPKLEN_OFFSET);
     }
     else if (FI2C_SPEED_STANDARD_RATE <= speed)
     {
         speed_cfg_p->speed_mode = FI2C_STANDARD_SPEED;
+        spk_cnt = FI2C_READ_REG32(addr, FI2C_FS_SPKLEN_OFFSET);
     }
     else
     {
         return FI2C_ERR_INVAL_PARM;
     }
 
-    spk_cnt = FI2C_READ_REG32(addr, FI2C_FS_SPKLEN_OFFSET);
+
     return FI2cCalcTiming(bus_clk_hz, spk_cnt, speed_cfg_p);
 }
 
@@ -264,6 +267,7 @@ FError FI2cSetSpeed(uintptr addr, u32 speed_rate)
             reg_val |= FI2C_CON_HIGH_SPEED;
             FI2C_WRITE_REG32(addr, FI2C_HS_SCL_HCNT_OFFSET, speed_cfg.scl_hcnt);
             FI2C_WRITE_REG32(addr, FI2C_HS_SCL_LCNT_OFFSET, speed_cfg.scl_lcnt);
+            break;
         default:
             ret |= FI2C_ERR_INVAL_PARM;
             break;

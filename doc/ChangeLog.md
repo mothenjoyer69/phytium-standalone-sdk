@@ -1,3 +1,25 @@
+# Phytium Standalone SDK 2024-07-05 ChangeLog
+
+Change Log since 2024-07-03
+
+## drivrs
+
+- modify the I2C driver to support 1M speed
+## example
+
+- modify the doc and readme for i2c example
+
+# Phytium Standalone SDK 2024-07-03 ChangeLog
+
+Change Log since 2024-07-03
+
+## drivers
+
+- modify the FCanIntrHandler function
+
+## example
+
+- can box example to add interrupt callback function
 
 # Phytium Standalone SDK 2024-07-03 ChangeLog
 
