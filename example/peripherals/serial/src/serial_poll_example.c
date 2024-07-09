@@ -50,6 +50,7 @@ FPl011Format format_default_poll =
 
 /***************** Macros (Inline Functions) Definitions *********************/
 #define POLL_TEST_BUFFER_SIZE   26
+#define TIMEOUT_MS 1000
 /************************** Constant Definitions *****************************/
 static u8 send_buffer_p[POLL_TEST_BUFFER_SIZE]; /*poll Buffer for Transmitting Data */
 static u8 recv_buffer_p[POLL_TEST_BUFFER_SIZE]; /*poll Buffer for Receiving Data */
@@ -60,7 +61,7 @@ static FError FSerialPolled(FPl011 *uart_ptr)
 {
     int i = 0;
     u32 poll_total_send_count, recv_count, poll_bad_byte_count = 0;
-    int timeout = 1000;
+    u32 timeout = TIMEOUT_MS; /*由传输的波特率与传输数据量决定，与fsleep_millisec构成等待1000ms超时时间*/
     FError ret = FT_SUCCESS;
     /* Use local loopback mode. */
     FPl011SetOperMode(uart_ptr, FPL011_OPER_MODE_LOCAL_LOOP);
@@ -76,7 +77,8 @@ static FError FSerialPolled(FPl011 *uart_ptr)
         if (--timeout == 0)
         {
             break;
-        }     
+        }
+        fsleep_millisec(1);     
     }
     if(timeout == 0)
     {
@@ -96,7 +98,8 @@ static FError FSerialPolled(FPl011 *uart_ptr)
         if (--timeout == 0)
         {
             break;
-        }     
+        }
+        fsleep_millisec(1);     
     }
     if(timeout == 0)
     {

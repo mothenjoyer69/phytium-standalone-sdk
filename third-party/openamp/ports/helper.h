@@ -13,7 +13,7 @@
  * 
  * FilePath: helper.h
  * Created Date: 2024-05-14 10:51:06
- * Last Modified: 2024-05-14 10:57:33
+ * Last Modified: 2024-07-03 11:21:58
  * Description:  This file is for helper functions.
  * 
  * Modify History:
@@ -25,7 +25,17 @@
 #ifndef HELPER_H_
 #define HELPER_H_
 
+#include "ftypes.h"
+
+#if defined __cplusplus
+extern "C" {
+#endif
+
 int init_system(void);
 void cleanup_system(void);
+
+#if defined __cplusplus
+}
+#endif
 
 #endif /*  */

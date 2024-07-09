@@ -1,3 +1,19 @@
+# Phytium Standalone SDK 2024-07-09 ChangeLog
+
+Change Log since 2024-07-08
+
+## example
+
+- fix bug: uart example timeout
+
+# Phytium Standalone SDK 2024-07-08 ChangeLog
+
+Change Log since 2024-07-05
+
+## example
+
+- modify the amp example to support auto-test mode
+
 # Phytium Standalone SDK 2024-07-05 ChangeLog
 
 Change Log since 2024-07-03

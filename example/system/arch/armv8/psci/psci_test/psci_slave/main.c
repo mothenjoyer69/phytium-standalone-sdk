@@ -13,7 +13,7 @@
  * 
  * FilePath: main.c
  * Created Date: 2023-06-16 13:26:03
- * Last Modified: 2024-06-27 09:57:30
+ * Last Modified: 2024-07-05 10:09:50
  * Description:  This file is for
  * 
  * Modify History:
@@ -27,7 +27,6 @@
 #include <stdio.h>
 #include "sdkconfig.h"
 #include "ftypes.h"
-#include "shell_port.h"
 #include "fpsci.h"
 #include "fsleep.h"
 

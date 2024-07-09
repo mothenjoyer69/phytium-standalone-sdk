@@ -79,6 +79,5 @@ int main()
         cnt ++ ;
     }
     printf("core[%d] test is over **********\n",cpu_id);
-    
     return 0;
 }

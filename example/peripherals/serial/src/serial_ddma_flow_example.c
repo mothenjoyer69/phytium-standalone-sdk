@@ -40,6 +40,7 @@
 /***************** Macros (Inline Functions) Definitions *********************/
 /* user-defined parameters */
 #define FDDMA_TX_RX_BUF_LEN 1024 /* change timeout when face large data */
+#define TIMEOUT_MS 10000 
 #define UART_CONTROLLER_ID  FUART2_ID
 #define DDMA_CONTROLLER_ID  FDDMA0_ID
 #define TX_CHAN_ID          0
@@ -129,7 +130,7 @@ static void FU32buff2U8buff(u8 *buff1, u32 *buff2, u32 size)
 static FError FSerialDdmaFlowTest()
 {
     FError ret = FT_SUCCESS;
-    int timeout = 1000;
+    u32 timeout = TIMEOUT_MS; /*传输超时时间，由传输的波特率与传输数据量决定，但是此例程需要主动输入数据，与fsleep_millisec构成等待10000ms超时时间*/
 
     if (FDdmaIsChanRunning(ddma_instance.config.base_addr, TX_CHAN_ID) ||
         FDdmaIsChanRunning(ddma_instance.config.base_addr, RX_CHAN_ID))
@@ -160,7 +161,7 @@ static FError FSerialDdmaFlowTest()
         printf("TX timeout! \r\n");
         return FDDMA_ERR_WAIT_TIMEOUT;
     }
-    printf("Wait for data comming in, put at least %d bytes data to trigger DDMA RX end intr... \r\n", trans_size);
+    printf("Wait %d ms for data comming in, put at least %d bytes data to trigger DDMA RX end intr... \r\n", timeout, trans_size);
     while (FALSE == rx_dma_done)
     {
         if (--timeout == 0)

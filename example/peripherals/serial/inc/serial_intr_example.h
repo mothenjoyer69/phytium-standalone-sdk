@@ -31,6 +31,7 @@
 #include "fcpu_info.h"
 #include "finterrupt.h"
 #include "ftypes.h"
+#include "fsleep.h"
 #if defined(CONFIG_TARGET_E2000)
 #endif
 #include "fparameters.h"

@@ -25,8 +25,8 @@
                     "bootstrap":"0xb0120000"
                 },
                 {
-                    "path1":["./psci_test",0,0,"e2000q_aarch64_demo_psci.config"],
-                    "path2":["./psci_test/psci_slave",1,0,"e2000q_aarch64_demo_psci_slave.config"]
+                    "path0":["./psci_test",0,0,"e2000q_aarch64_demo_psci.config"],
+                    "path1":["./psci_test/psci_slave",1,0,"e2000q_aarch64_demo_psci_slave.config"]
                 }
             ],
             "config1":[
@@ -34,8 +34,8 @@
                     "bootstrap":"0xb0120000"
                 },
                 {
-                    "path1":["./psci_test",0,0,"e2000q_aarch32_demo_psci.config"],
-                    "path2":["./psci_test/psci_slave",1,0,"e2000q_aarch32_demo_psci_slave.config"]
+                    "path0":["./psci_test",0,0,"e2000q_aarch32_demo_psci.config"],
+                    "path1":["./psci_test/psci_slave",1,0,"e2000q_aarch32_demo_psci_slave.config"]
                 }
             ],
             "config2":[
@@ -61,8 +61,8 @@
                     "bootstrap":"0xb0120000"
                 },
                 {
-                    "path1":["./psci_test",0,0,"phytiumpi_aarch64_firefly_psci.config"],
-                    "path2":["./psci_test/psci_slave",1,0,"phytiumpi_aarch64_firefly_psci_slave.config"]
+                    "path0":["./psci_test",0,0,"phytiumpi_aarch64_firefly_psci.config"],
+                    "path1":["./psci_test/psci_slave",1,0,"phytiumpi_aarch64_firefly_psci_slave.config"]
                 }
             ],
             "config5":[
@@ -70,8 +70,8 @@
                     "bootstrap":"0xb0120000"
                 },
                 {
-                    "path1":["./psci_test",0,0,"phytiumpi_aarch32_firefly_psci.config"],
-                    "path2":["./psci_test/psci_slave",1,0,"phytiumpi_aarch32_firefly_psci_slave.config"]
+                    "path0":["./psci_test",0,0,"phytiumpi_aarch32_firefly_psci.config"],
+                    "path1":["./psci_test/psci_slave",1,0,"phytiumpi_aarch32_firefly_psci_slave.config"]
                 }
             ],
             "config6":[
@@ -79,8 +79,8 @@
                     "bootstrap":"0xb0120000"
                 },
                 {
-                    "path1":["./psci_test",0,0,"d2000_aarch64_test_psci.config"],
-                    "path2":["./psci_test/psci_slave",1,0,"d2000_aarch64_test_psci_slave.config"]
+                    "path0":["./psci_test",0,0,"d2000_aarch64_test_psci.config"],
+                    "path1":["./psci_test/psci_slave",1,0,"d2000_aarch64_test_psci_slave.config"]
                 }
             ],
             "config7":[
@@ -88,8 +88,8 @@
                     "bootstrap":"0xb0120000"
                 },
                 {
-                    "path1":["./psci_test",0,0,"d2000_aarch32_test_psci.config"],
-                    "path2":["./psci_test/psci_slave",1,0,"d2000_aarch32_test_psci_slave.config"]
+                    "path0":["./psci_test",0,0,"d2000_aarch32_test_psci.config"],
+                    "path1":["./psci_test/psci_slave",1,0,"d2000_aarch32_test_psci_slave.config"]
                 }
             ]
         }    

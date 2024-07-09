@@ -80,6 +80,7 @@ int main()
         cnt ++ ;
     }
     printf("core[%d] test is over **********\n",cpu_id);
-    
+    fsleep_millisec(1000) ;/* 等待1000ms，确保其他核心打印完毕 */
+    printf("%s@%d: amp_tools_example example [success] !!! \r\n", __func__, __LINE__);
     return 0;
 }

@@ -158,9 +158,12 @@ uart poll_example
 uart mio_example
 ```
 
-SHELL界面显示
+- SHELL界面显示
+
 ![mio_example_result_1](./fig/mio_example_result_1.png)
-XCOM界面显示
+
+- XCOM界面显示
+
 ![mio_example_result_2](./fig/mio_example_result_2.png)
 
 #### 2.4.4 SERIAL流控测试例程 (serial_flow_example.c)
@@ -172,9 +175,12 @@ XCOM界面显示
 uart flow_example
 ```
 
-SHELL界面显示
+- SHELL界面显示
+
 ![flow_example_result_1](./fig/flow_example_result_1.png)
-XCOM界面显示
+
+- XCOM界面显示
+
 ![flow_example_result_2](./fig/flow_example_result_2.png)
 
 #### 2.4.5 DDMA传输测试例程 (serial_ddma_example.c)
@@ -186,9 +192,12 @@ XCOM界面显示
 uart ddma_example
 ```
 
-SHELL界面显示
+- SHELL界面显示
+
 ![ddma_example_result_1](./fig/ddma_example_result_1.png)
-XCOM界面显示
+
+- XCOM界面显示
+
 ![ddma_example_result_2](./fig/ddma_example_result_2.png)
 
 #### 2.4.6 DDMA传输流控测试例程 (serial_ddma_flow_example.c)
@@ -200,23 +209,29 @@ XCOM界面显示
 uart ddma_flow_example
 ```
 
-SHELL界面显示
+- SHELL界面显示
+
 ![ddma_flow_example_result_1](./fig/ddma_flow_example_result_1.png)
-XCOM界面显示
+
+- XCOM界面显示
+
 ![ddma_flow_example_result_2](./fig/ddma_flow_example_result_2.png)
 
 #### 2.4.7 DDMA与MIO复用配合传输测试例程 (serial_ddma_mio_example.c)
-> 默认使用五线串口进行测试
+> 默认使用三线串口进行测试
 
-需要配合使用XCOM软件，查看串口接收，点击发送
+需要配合使用XCOM软件,需要特定固件支持，查看串口接收，点击发送
 
 ```
 uart ddma_mio_example
 ```
 
-SHELL界面显示
+- SHELL界面显示
+
 ![ddma_mio_example_result_1](./fig/ddma_mio_example_result_1.png)
-XCOM界面显示
+
+- XCOM界面显示
+
 ![ddma_mio_example_result_2](./fig/ddma_mio_example_result_2.png)
 
 ## 3. 如何解决问题

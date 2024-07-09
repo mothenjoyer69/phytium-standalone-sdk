@@ -25,10 +25,11 @@
 #include <stdio.h>
 #include "sdkconfig.h"
 #include "ftypes.h"
-#include "shell_port.h"
 #include "fsleep.h"
 #include "fdebug.h"
-
+#ifdef CONFIG_USE_LETTER_SHELL
+#include "shell_port.h"
+#endif
 
 extern int FLibmetalExample(void);
 

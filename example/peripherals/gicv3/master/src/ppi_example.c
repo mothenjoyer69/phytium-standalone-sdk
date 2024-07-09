@@ -131,11 +131,11 @@ int FPpiExample(void)
     /* print message on example run result */
     if (FGIC_EXAMPLE_OK == err)
     {
-        printf("%s@%d: ppi example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: ppi example [success] !!! \r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: ppi example failed !!!, err = %d \r\n", __func__, __LINE__, err);
+        printf("%s@%d: ppi example [failure] !!!, err = %d \r\n", __func__, __LINE__, err);
     }
 
     return FGIC_EXAMPLE_OK;

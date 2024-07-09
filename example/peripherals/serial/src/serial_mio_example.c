@@ -41,6 +41,7 @@
 /***************** Macros (Inline Functions) Definitions *********************/
 /* user-defined parameters */
 #define TEST_BUFFER_SIZE    10
+#define TIMEOUT_MS 10000 
 #define UART_CONTROLLER_ID  FUART1_ID /* as a reference for MIO config */
 
 #ifdef CONFIG_TARGET_PHYTIUMPI
@@ -140,7 +141,7 @@ static FError FSerialMioTest()
     int i;
     u32 intr_mask;
     u32 cpu_id;
-    u32 timeout = 10000000;
+    u32 timeout = TIMEOUT_MS; /*传输超时时间，由传输的波特率与传输数据量决定，但是此例程需要主动输入数据，与fsleep_millisec构成等待10000ms超时时间*/
     total_received_count = 0;
     total_error_count = 0;
 
@@ -170,7 +171,7 @@ static FError FSerialMioTest()
         recv_buffer[i] = 0;
     }
     printf("UART send A~%c characters. \r\n", 'A' + TEST_BUFFER_SIZE - 1);
-    printf("UART recv begin, you can put %d characters from uart to test. \r\n", TEST_BUFFER_SIZE);
+    printf("UART recv begin,wait %d ms for data comming in, you can put %d characters from uart to test. \r\n", timeout, TEST_BUFFER_SIZE);
 
     FPl011Receive(&uart_instance, recv_buffer, TEST_BUFFER_SIZE);
     total_send_count = FPl011Send(&uart_instance, send_buffer, TEST_BUFFER_SIZE);
@@ -181,6 +182,7 @@ static FError FSerialMioTest()
         {
             break;
         };
+        fsleep_millisec(1);
     }
     if(timeout == 0)
     {

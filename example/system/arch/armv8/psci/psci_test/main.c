@@ -13,7 +13,7 @@
  * 
  * FilePath: main.c
  * Created Date: 2023-06-16 13:26:03
- * Last Modified: 2024-04-09 19:23:34
+ * Last Modified: 2024-06-28 17:18:41
  * Description:  This file is for
  * 
  * Modify History:
@@ -36,13 +36,23 @@
 
 int main(void)
 {
+    int ret = 0 ;
     fsleep_seconds(6) ;/*wait slave core shutdown*/
 #if defined(CONFIG_USE_LETTER_SHELL)
     LSUserShellLoop();
 #else
     FPsciFeatureTest() ;
-    fsleep_seconds(10) ;
-    FPsciHotplugTest() ;
+    fsleep_seconds(1) ;
+    ret = FPsciHotplugTest() ;
+    fsleep_millisec(10) ;/*等待从核启动打印完成*/
+    if (ret < 0)
+    {
+        printf("\n%s@%d: FPsciHotplugTest example [failure] !!!, err = %d \r\n", __func__, __LINE__, ret);
+    }
+    else
+    {
+        printf("\n%s@%d: FPsciHotplugTest example [success].\r\n", __func__, __LINE__);
+    }
 #endif
 }
 

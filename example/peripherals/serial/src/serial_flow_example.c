@@ -38,6 +38,7 @@
 /***************** Macros (Inline Functions) Definitions *********************/
 /* user-defined parameters */
 #define TEST_BUFFER_SIZE    10
+#define TIMEOUT_MS 10000 /*传输超时时间，由传输的波特率与传输数据量决定，但是此例程需要主动输入数据，与fsleep_millisec构成等待10000ms超时时间*/
 #define UART_CONTROLLER_ID  FUART2_ID
 
 /* FT-defined print form */
@@ -127,7 +128,7 @@ static void IntrTestHandler(void *args, u32 event, u32 event_data)
 static FError FSerialFlowTest()
 {    
     int i;
-    int timeout = 1000;
+    u32 timeout = TIMEOUT_MS; /*传输超时时间，由传输的波特率与传输数据量决定，但是此例程需要主动输入数据，与fsleep_millisec构成等待10000ms超时时间*/
     total_send_count = 0;
     total_received_count = 0;
     total_error_count = 0;
@@ -148,7 +149,8 @@ static FError FSerialFlowTest()
         if (--timeout == 0)
         {
             break;
-        }                                   
+        }
+        fsleep_millisec(1);                                   
     }
     if(timeout == 0)
     {
@@ -157,7 +159,7 @@ static FError FSerialFlowTest()
     }
     printf("UART send A~%c characters. \r\n", 'A' + TEST_BUFFER_SIZE - 1);   
 
-    printf("Flow control RX start, please wait > 10 byte data coming in... \r\n");
+    printf("Flow control RX start, wait %d ms for data comming in,please put > 10 byte data coming in... \r\n",timeout);
     while (total_received_count < TEST_BUFFER_SIZE)
     {
         total_received_count += FPl011Receive(&uart_instance, 
@@ -166,7 +168,8 @@ static FError FSerialFlowTest()
         if (--timeout == 0)
         {
             break;
-        }                                           
+        }
+        fsleep_millisec(1);                                           
     }
     if(timeout == 0)
     {

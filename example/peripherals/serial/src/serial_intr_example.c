@@ -52,6 +52,7 @@ FPl011Format format_default_intr =
 
 /***************** Macros (Inline Functions) Definitions *********************/
 #define INTR_TEST_BUFFER_SIZE   10000
+#define TIMEOUT_MS 1000
 /************************** Constant Definitions *****************************/
 static u8 send_buffer_i[INTR_TEST_BUFFER_SIZE]; /*intr Buffer for Transmitting Data */
 static u8 recv_buffer_i[INTR_TEST_BUFFER_SIZE]; /*intr Buffer for Receiving Data */
@@ -121,7 +122,7 @@ static FError FSerialIntr(FPl011 *uart_ptr)
     int i;
     int bad_byte_count = 0;
     total_received_count = 0;
-    int timeout = 1000;
+    u32 timeout = TIMEOUT_MS; /*由传输的波特率与传输数据量决定，与fsleep_millisec构成等待1000ms超时时间*/
     u32 cpu_id;
     GetCpuId(&cpu_id);
     InterruptSetTargetCpus(uart_ptr->config.irq_num, cpu_id);
@@ -161,6 +162,7 @@ static FError FSerialIntr(FPl011 *uart_ptr)
         {
             break;
         }
+        fsleep_millisec(1);
     }
     if(timeout == 0)
     {

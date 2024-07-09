@@ -21,7 +21,9 @@
 #include "fsleep.h"
 #include "fdebug.h"
 #include "sdkconfig.h"
+#ifdef CONFIG_USE_LETTER_SHELL
 #include "shell_port.h"
+#endif
 /************************** Function Prototypes ******************************/
 extern int FOpenampExample(void);
 

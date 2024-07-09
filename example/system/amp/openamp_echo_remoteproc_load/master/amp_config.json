@@ -71,7 +71,7 @@
                 },
                 {
                     "path0":["../slave_00",10000,0,"e2000d_aarch64_demo_openamp_device_core.config"],
-                    "path2":["./",1,1,"e2000d_aarch64_demo_openamp_driver_core.config"]
+                    "path1":["./",1,1,"e2000d_aarch64_demo_openamp_driver_core.config"]
                 }
             ],
             "config5":
@@ -81,7 +81,7 @@
                 },
                 {
                     "path0":["../slave_00",10000,0,"e2000d_aarch32_demo_openamp_device_core.config"],
-                    "path2":["./",1,1,"e2000d_aarch32_demo_openamp_driver_core.config"]
+                    "path1":["./",1,1,"e2000d_aarch32_demo_openamp_driver_core.config"]
                 }
             ],
             "config6":

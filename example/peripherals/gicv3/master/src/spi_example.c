@@ -318,11 +318,11 @@ exit:
     /* print message on example run result */
     if (0 == err)
     {
-        printf("%s@%d: spi example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: spi example [success] !!! \r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: spi example failed !!!, ret = %d \r\n", __func__, __LINE__, err);
+        printf("%s@%d: spi example [failure] !!!, ret = %d \r\n", __func__, __LINE__, err);
     }
 
     return 0;

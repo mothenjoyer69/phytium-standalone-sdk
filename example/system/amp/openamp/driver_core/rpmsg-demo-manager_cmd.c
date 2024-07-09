@@ -28,7 +28,6 @@
 #include <metal/alloc.h>
 #include <string.h>
 #include "strto.h"
-#include "shell.h"
 #include "fparameters.h"
 #include "platform_info.h"
 #include "rpmsg_service.h"
@@ -37,9 +36,20 @@
 #include "helper.h"
 #include "fdebug.h"
 #include "felf.h"
+#include "fsleep.h"
 #include "sdkconfig.h"
 #include "libmetal_configs.h"
 #include "openamp_configs.h"
+
+#ifndef SDK_CONFIG_H__
+    #warning "Please include sdkconfig.h"
+#endif
+
+#ifdef CONFIG_USE_LETTER_SHELL
+
+#include "shell.h"
+
+#endif
 /************************** Constant Definitions *****************************/
 
 /***************** Macros (Inline Functions) Definitions *********************/
@@ -381,8 +391,19 @@ int FOpenampExample(void)
             }
         }
     }
+    fsleep_millisec(100);
+    if (ret != 0 && elf_boot_flag == 1 && demo_flag == (RPMSG_DEMO_MAX-1))
+    {
+        printf("%s@%d: openamp example [failure] !!! \r\n", __func__, __LINE__);
+    }
+    else
+    {
+        printf("%s@%d: openamp example [success] !!! \r\n", __func__, __LINE__);
+    }
     return ret;
 }
+
+#ifdef CONFIG_USE_LETTER_SHELL
 
 static int FOpenampTest(int argc,char *argv[])
 {
@@ -405,3 +426,5 @@ static int FOpenampTest(int argc,char *argv[])
 }
 
 SHELL_EXPORT_CMD(SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN), openamp, FOpenampTest, openamptest);
+
+#endif

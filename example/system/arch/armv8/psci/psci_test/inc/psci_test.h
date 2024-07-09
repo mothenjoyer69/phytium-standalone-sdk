@@ -13,7 +13,7 @@
  * 
  * FilePath: psci_test.h
  * Created Date: 2023-06-16 15:42:14
- * Last Modified: 2023-07-05 20:04:40
+ * Last Modified: 2024-06-28 17:14:23
  * Description:  This file is for example header.
  * 
  * Modify History:
@@ -29,8 +29,8 @@ extern "C"
 {
 #endif
 
-void FPsciFeatureTest(void) ;
-void FPsciHotplugTest(void) ;
+int FPsciFeatureTest(void) ;
+int FPsciHotplugTest(void) ;
 
 #ifdef __cplusplus
 }

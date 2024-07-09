@@ -79,8 +79,8 @@
                     "bootstrap":"0xb0120000"
                 },
                 {
-                    "path1":["./apu_running",0,0,"d2000_aarch64_test_apu.config"],
-                    "path2":["./rpu_running",1,0,"d2000_aarch64_test_rpu.config"]
+                    "path0":["./apu_running",0,0,"d2000_aarch64_test_apu.config"],
+                    "path1":["./rpu_running",1,0,"d2000_aarch64_test_rpu.config"]
                 }
             ],
             "config7":[
@@ -88,8 +88,8 @@
                     "bootstrap":"0xb0120000"
                 },
                 {
-                    "path1":["./apu_running",0,0,"d2000_aarch32_test_apu.config"],
-                    "path2":["./rpu_running",1,0,"d2000_aarch32_test_rpu.config"]
+                    "path0":["./apu_running",0,0,"d2000_aarch32_test_apu.config"],
+                    "path1":["./rpu_running",1,0,"d2000_aarch32_test_rpu.config"]
                 }
             ],
             "config8":[
@@ -97,8 +97,8 @@
                     "bootstrap":"0xb0120000"
                 },
                 {
-                    "path1":["./apu_running",0,0,"ft2004_aarch64_dsk_apu.config"],
-                    "path2":["./rpu_running",1,0,"ft2004_aarch64_dsk_rpu.config"]
+                    "path0":["./apu_running",0,0,"ft2004_aarch64_dsk_apu.config"],
+                    "path1":["./rpu_running",1,0,"ft2004_aarch64_dsk_rpu.config"]
                 }
             ],
             "config9":[
@@ -106,8 +106,8 @@
                     "bootstrap":"0xb0120000"
                 },
                 {
-                    "path1":["./apu_running",0,0,"ft2004_aarch32_dsk_apu.config"],
-                    "path2":["./rpu_running",1,0,"ft2004_aarch32_dsk_rpu.config"]
+                    "path0":["./apu_running",0,0,"ft2004_aarch32_dsk_apu.config"],
+                    "path1":["./rpu_running",1,0,"ft2004_aarch32_dsk_rpu.config"]
                 }
             ],
             "config10":[
@@ -115,8 +115,8 @@
                     "bootstrap":"0xb0120000"
                 },
                 {
-                    "path1":["./apu_running",0,0,"pd2308_aarch64_demo_apu.config"],
-                    "path2":["./rpu_running",1,0,"pd2308_aarch64_demo_rpu.config"]
+                    "path0":["./apu_running",0,0,"pd2308_aarch64_demo_apu.config"],
+                    "path1":["./rpu_running",1,0,"pd2308_aarch64_demo_rpu.config"]
                 }
             ]
         }    

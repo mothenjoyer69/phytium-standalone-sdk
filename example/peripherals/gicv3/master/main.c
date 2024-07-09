@@ -41,15 +41,7 @@
 #include "ppi_example.h"
 #include "sgi_example.h"
 #include "spi_example.h"
-/************************** Constant Definitions *****************************/
-
-/**************************** Type Definitions *******************************/
-
-/************************** Variable Definitions *****************************/
-
-/***************** Macros (Inline Functions) Definitions *********************/
-
-/************************** Function Prototypes ******************************/
+#include "fsleep.h"
 
 /************************** Function *****************************************/
 
@@ -62,8 +54,10 @@ int main()
     FGicV3TestInit() ;
     /* if shell command is not enabled, run example one by one */
     FPpiExample();
+    fsleep_millisec(50);
 #ifdef SLAVE_CORE_ID
     FSgiExample();
+    fsleep_millisec(50);
     FSpiExample();
 #endif
 #endif

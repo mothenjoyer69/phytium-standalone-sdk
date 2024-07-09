@@ -13,7 +13,7 @@
  *
  * FilePath: psci_test.c
  * Created Date: 2023-06-25 09:27:28
- * Last Modified: 2024-06-27 09:58:17
+ * Last Modified: 2024-06-28 17:20:24
  * Description:  This file is for
  *
  * Modify History:
@@ -53,7 +53,6 @@ int FPsciFeatureTest(void)
 int FPsciHotplugTest(void)
 {
     printf("core %d is hotunplugged , load address is 0x%x \r\n", CONFIG_IMAGE_CORE, CONFIG_IMAGE_LOAD_ADDRESS) ;
-    FPsciCpuMaskOn(1 << CONFIG_IMAGE_CORE, CONFIG_IMAGE_LOAD_ADDRESS) ;
-    printf("\n%s@%d: FPsciHotplugTest example [success].\r\n", __func__, __LINE__);
+    return FPsciCpuMaskOn(1 << CONFIG_IMAGE_CORE, CONFIG_IMAGE_LOAD_ADDRESS) ;
 }
 

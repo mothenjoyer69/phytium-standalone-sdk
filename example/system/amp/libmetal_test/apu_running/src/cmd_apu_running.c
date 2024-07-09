@@ -25,13 +25,20 @@
 #include "strto.h"
 #include "ftypes.h"
 #include "fpsci.h"
-#include "shell.h"
 #include "fdebug.h"
 #include "fsleep.h"
 #include "fprintk.h"
 #include "../sdkconfig.h"
 #include "../common/sys_init.h"
 #include "../inc/apu_running.h"
+
+#ifndef SDK_CONFIG_H__
+    #warning "Please include sdkconfig.h"
+#endif
+
+#ifdef CONFIG_USE_LETTER_SHELL
+#include "shell.h"
+#endif
 
 #define LIBMETAL_MAIN_DEBUG_TAG "LIBMETAL_MAIN"
 #define LIBMETAL_MAIN_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(LIBMETAL_MAIN_DEBUG_TAG, format, ##__VA_ARGS__)
@@ -40,13 +47,6 @@
 
 static int flag = 0;
 static u32 core_mask = 0x0;
-
-static void FLibmetalCmdUsage(void)
-{
-    printf("Usage:\r\n");
-    printf("    libmetalapu \r\n");
-    printf("        -- Running libmetal test.\r\n");
-}
 
 int FLibmetalExample(void)
 {
@@ -153,7 +153,25 @@ int FLibmetalExample(void)
     }
 out:
     FLibmetalSysCleanup();
+    fsleep_millisec(500);
+    if (ret != 0)
+    {
+        printf("%s@%d: libmetal example [failure] !!! \r\n", __func__, __LINE__);
+    }
+    else
+    {
+        printf("%s@%d: libmetal example [success] !!! \r\n", __func__, __LINE__);
+    }
     return ret;
+}
+
+#ifdef CONFIG_USE_LETTER_SHELL
+
+static void FLibmetalCmdUsage(void)
+{
+    printf("Usage:\r\n");
+    printf("    libmetalapu \r\n");
+    printf("        -- Running libmetal test.\r\n");
 }
 
 static int FLibmetalApu(int argc, char *argv[])
@@ -172,3 +190,5 @@ static int FLibmetalApu(int argc, char *argv[])
 }
 
 SHELL_EXPORT_CMD(SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN), libmetalapu, FLibmetalApu,test libmetalapu);
+
+#endif

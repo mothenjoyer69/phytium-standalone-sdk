@@ -248,11 +248,11 @@ exit:
     /* print message on example run result */
     if (err == FGIC_EXAMPLE_OK )
     {
-        printf("%s@%d: sgi example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: sgi example [success] !!! \r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: sgi example failed !!!, err = %d \r\n", __func__, __LINE__, err);
+        printf("%s@%d: sgi example [failure] !!!, err = %d \r\n", __func__, __LINE__, err);
     }
 
     return 0;
