@@ -286,7 +286,7 @@ DRESULT sdmmc_disk_ioctl (
         break;
 
         case GET_BLOCK_SIZE:
-            *(DWORD*)buff = 4 * disk->sector_sz; /* This is not flash storage that can be erase by command, return 1 */
+            *(DWORD*)buff = disk->sector_sz; /* This is not flash storage that can be erase by command, return 1 */
             res = RES_OK;
         break;
     }
@@ -407,9 +407,9 @@ void ff_diskio_register_fsdif_emmc(BYTE pdrv)
     config->enableIrq = TRUE;
     config->timeTuner = FSdifGetTimingSetting;
     config->endianMode = kSDMMCHOST_EndianModeLittle;
-    config->maxTransSize = 10 * 512;
+    config->maxTransSize = 1024 * 512;
     config->defBlockSize = 512;
-    config->cardClock = MMC_CLOCK_HS200;
+    config->cardClock = FSDIF_CLK_SPEED_100_MHZ;
 
     if (kStatus_Success != MMC_CfgInitialize(emmc, config))
     {

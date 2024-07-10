@@ -86,8 +86,8 @@ typedef enum
     FSDIF_CLK_SPEED_26_MHZ = 26000000U, /* mmc */
     FSDIF_CLK_SPEED_50_MHZ = 50000000U,
     FSDIF_CLK_SPEED_52_MHZ = 52000000U, /* mmc */
-    FSDIF_CLK_SPEED_100_MHZ = 100000000U,
-    FSDIF_CLK_SPEED_200_MHZ = 200000000U,    
+    FSDIF_CLK_SPEED_66_MHZ = 66000000U, /* mmc */
+    FSDIF_CLK_SPEED_100_MHZ = 100000000U,   
 } FSdifClkSpeed;
 
 /**************************** Type Definitions *******************************/
@@ -154,6 +154,7 @@ typedef struct
 #define FSDIF_CMD_FLAG_ADTC              BIT(9) /* need ADTC */
 #define FSDIF_CMD_FLAG_SWITCH_VOLTAGE    BIT(10) /* need switch voltage */
 #define FSDIF_CMD_FLAG_ABORT             BIT(11) 
+#define FSDIF_CMD_FLAG_AUTO_CMD12        BIT(12)
     FSdifData *data_p; /* SDIF trans data */
     volatile boolean success; /* TRUE: comand and data transfer success */
 } FSdifCmdData; /* SDIF trans command and data */

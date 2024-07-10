@@ -37,8 +37,8 @@
 #define FF_WARN(format, ...)    FT_DEBUG_PRINT_W(FF_DEBUG_TAG, format, ##__VA_ARGS__)
 
 QWORD ff_systimer_get_tick(void);
-void ff_systimer_stop(void);
 void ff_systimer_tick_to_time(QWORD ticks, DWORD *sec, DWORD *msec);
+QWORD ff_systimer_get_tick_rate(void);
 
 static BYTE get_physical_drive(const TCHAR *mount_point)
 {
@@ -394,19 +394,24 @@ int ff_cycle_test (const TCHAR *mount_point, UINT ncyc)
     return rc;
 }
 
-static int ff_raw_speed_test (
-            BYTE pdrv,      /* Physical drive number */
-            DWORD lba,      /* Start LBA for read/write test */
-            DWORD len,      /* Number of bytes to read/write (must be multiple of sz_buff) */
-            void* buff,     /* Read/write buffer */
-            UINT sz_buff    /* Size of read/write buffer (must be multiple of FF_MAX_SS) */
-)
+int ff_diskio_speed_bench(const TCHAR *mount_point, DWORD start_sector, BYTE *test_buf, QWORD test_buf_len, QWORD test_tot_len)
 {
+    FRESULT fr = FR_OK;
+    BYTE pdrv = 0;  /* Physical drive number */
+    QWORD test_len = test_buf_len;
+    FASSERT((test_tot_len % test_len) == 0);
     WORD ss;
     DWORD ofs;
     QWORD tmr;
     DWORD sec = 0U;
     DWORD msec = 0U;
+    double speed;
+    DWORD lba = start_sector;      /* Start LBA for read/write test */
+    DWORD len = test_tot_len;      /* Number of bytes to read/write (must be multiple of sz_buff) */
+    void* buff = test_buf;         /* Read/write buffer */
+    UINT sz_buff = test_buf_len;   /* Size of read/write buffer (must be multiple of FF_MAX_SS) */
+
+    pdrv = get_physical_drive(mount_point);
 
 #if FF_MIN_SS != FF_MAX_SS
     if (disk_ioctl(pdrv, GET_SECTOR_SIZE, &ss) != RES_OK) {
@@ -417,7 +422,7 @@ static int ff_raw_speed_test (
     ss = FF_MAX_SS;
 #endif
 
-    printf("Starting raw write test at sector %lu in %u bytes of data chunks...", lba, sz_buff);
+    printf("Starting disk write test at sector %lu in %u bytes of data chunks...\r\n", lba, sz_buff);
     tmr = ff_systimer_get_tick();
     for (ofs = 0; ofs < len / ss; ofs += sz_buff / ss) {
         if (disk_write(pdrv, buff, lba + ofs, sz_buff / ss) != RES_OK) {
@@ -432,10 +437,11 @@ static int ff_raw_speed_test (
 
     tmr = ff_systimer_get_tick() - tmr;
     ff_systimer_tick_to_time(tmr, &sec, &msec);
-    printf("\n%lu bytes written and it took %lu timer ticks, total time: %d.%03dS.\n", 
-            len, tmr, sec, msec);
+    speed = ((double)test_tot_len / SZ_1M) / ((double)tmr / ff_systimer_get_tick_rate()); 
+    printf("%"PRId64" bytes write and it took %"PRId64" timer ticks, total time: %d.%03dS., speed: %.2fMB/s\n", 
+            test_tot_len, tmr, sec, msec, speed);
 
-    printf("Starting raw read test at sector %lu in %u bytes of data chunks...", lba, sz_buff);
+    printf("Starting disk read test at sector %lu in %u bytes of data chunks...\r\n", lba, sz_buff);
     tmr = ff_systimer_get_tick();
     for (ofs = 0; ofs < len / ss; ofs += sz_buff / ss) {
         if (disk_read(pdrv, buff, lba + ofs, sz_buff / ss) != RES_OK) {
@@ -446,24 +452,108 @@ static int ff_raw_speed_test (
     tmr = ff_systimer_get_tick() - tmr;
 
     ff_systimer_tick_to_time(tmr, &sec, &msec);
-    printf("\n%lu bytes read and it took %lu timer ticks, total time: %d.%03dS.\n", 
-            len, tmr, sec, msec);
+    speed = ((double)test_tot_len / SZ_1M) / ((double)tmr / ff_systimer_get_tick_rate()); 
+    printf("%lu bytes read and it took %lu timer ticks, total time: %d.%03dS., speed: %.2fMB/s\n", 
+            test_tot_len, tmr, sec, msec, speed);
 
-    ff_systimer_stop();
-
-    printf("Test completed.\n");
     return 0;
 }
 
-int ff_speed_bench(const TCHAR *mount_point, DWORD sectors)
+int ff_fileio_speed_test(const TCHAR *mount_point, BYTE *test_buf, QWORD test_buf_len, QWORD test_tot_len)
 {
-    BYTE pdrv = 0;  /* Physical drive number */
-    DWORD lba = 0;  /* Start LBA for read/write test */
-    DWORD len = sectors * FF_MAX_SS;       /* Number of bytes to read/write (must be multiple of sz_buff) */
-    static BYTE buff[FF_MAX_SS] = {0};     /* Read/write buffer */
-    UINT sz_buff = FF_MAX_SS;              /* Size of read/write buffer (must be multiple of FF_MAX_SS) */
+    FRESULT fr = FR_OK;
+    static BYTE path[256];
+    static BYTE cnt = 0;
+    QWORD test_len = test_buf_len;
+    FASSERT((test_tot_len % test_len) == 0);
+    QWORD cur_size = 0;
+    UINT rw_len;
+    FIL file_handler;
+    QWORD tmr;
+    const TCHAR* file_name = "file_read_speed.txt";
+    DWORD sec = 0U;
+    DWORD msec = 0U;
+    double speed;
 
-    pdrv = get_physical_drive(mount_point);
+	sprintf(path, "%s/%s-%d", mount_point, file_name, cnt++); /* append dir */
 
-    return ff_raw_speed_test(pdrv, lba, len, buff, sz_buff);
+    fr = f_open(&file_handler, path, FA_CREATE_ALWAYS | FA_WRITE | FA_READ);
+    if (fr != FR_OK)
+    {
+        printf("Open file %s failed !!!\r\n", path);
+        return fr;
+    }
+
+    /* file write bench */
+    printf("Starting file write test...\r\n");
+    tmr = ff_systimer_get_tick();
+
+    cur_size = test_tot_len;
+    while (cur_size > 0) 
+    {
+        rw_len = test_len;
+        fr = f_write(&file_handler, test_buf, rw_len, &rw_len);
+        if (fr != FR_OK) 
+        {
+            printf("Write file %s failed, err = %d  !!! \r\n", path, fr);
+            f_close(&file_handler);
+            return fr;
+        }
+
+        if (rw_len == 0)
+            break;
+
+        cur_size -= test_len;
+    }
+
+    f_sync(&file_handler);
+
+    f_close(&file_handler);
+
+    tmr = ff_systimer_get_tick() - tmr;
+    ff_systimer_tick_to_time(tmr, &sec, &msec);
+    speed = ((double)test_tot_len / SZ_1M) / ((double)tmr / ff_systimer_get_tick_rate()); 
+    printf("%"PRId64" bytes write and it took %"PRId64" timer ticks, total time: %d.%03dS., speed: %.2fMB/s\n", 
+            test_tot_len, tmr, sec, msec, speed);
+
+    /* file read bench */
+    memset(test_buf, 0, sizeof(test_buf));
+
+    fr = f_open(&file_handler, path, FA_READ);
+    if (fr != FR_OK)
+    {
+        printf("Open file %s failed !!!\r\n", path);
+        return fr;
+    }
+
+    printf("Starting file read test...\r\n");
+    tmr = ff_systimer_get_tick();
+
+    cur_size = test_tot_len;
+    while (cur_size > 0) 
+    {
+        rw_len = test_len;
+        fr = f_read(&file_handler, test_buf, rw_len, &rw_len);
+        if (fr != FR_OK) 
+        {
+            printf("Read file %s failed, err = %d  !!! \r\n", path, fr);
+            f_close(&file_handler);
+            return fr;
+        }
+
+        if (rw_len == 0)
+            break;
+
+        cur_size -= test_len;
+    }
+
+    tmr = ff_systimer_get_tick() - tmr;
+    ff_systimer_tick_to_time(tmr, &sec, &msec);
+    speed = ((double)test_tot_len / SZ_1M) / ((double)tmr / ff_systimer_get_tick_rate()); 
+    printf("%"PRId64" bytes Read and it took %"PRId64" timer ticks, total time: %d.%03dS., speed: %.2fMB/s\n", 
+            test_tot_len, tmr, sec, msec, speed);
+
+    f_unlink(path); /* delete file here */
+
+    return FR_OK;
 }

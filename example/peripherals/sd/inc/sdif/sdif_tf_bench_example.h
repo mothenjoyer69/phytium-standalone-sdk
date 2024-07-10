@@ -43,8 +43,8 @@ extern "C"
 
 /************************** Function Prototypes ******************************/
 /* entry function for TF card speed bench example */
-int FSdifSDHCCardBenchExample(void);
-int FSdifUHSICardBenchExample(void);
+int FSdifSDHCCardBenchExample(uint64_t start_mb);
+int FSdifUHSICardBenchExample(uint64_t start_mb);
 
 #ifdef __cplusplus
 }

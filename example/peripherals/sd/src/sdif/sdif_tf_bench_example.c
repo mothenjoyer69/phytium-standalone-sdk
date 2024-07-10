@@ -52,7 +52,8 @@ enum
     FSD_EXAMPLE_READ_WRITE_FAILED,
 };
 
-
+#define SDIF_BENCH_WRITE  1
+#define SDIF_BENCH_READ   1
 /**************************** Type Definitions *******************************/
 
 /************************** Variable Definitions *****************************/
@@ -68,15 +69,17 @@ static sdmmc_sd_t s_inst;
 
 /************************** Function *****************************************/
 /* function of TF card speed bench example */
-int FSdifTfCardBenchExample(boolean is_uhs_card, uint32_t card_clock)
+int FSdifTfCardBenchExample(boolean is_uhs_card, uint32_t card_clock, uint64_t start_mb)
 {
     int ret = 0;
     status_t err = 0;
     s64 bench_rw = 0;
-    u64 bench_blk = SD_START_BLOCK;
+    u64 bench_blk = 0;
+    int run_times = SD_BENCH_TIMES;
     u32 start_time;
     u32 time_cast;
     double trans_time, trans_speed;
+    u64 start_blk = (start_mb * SZ_1M) / SD_BLOCK_SIZE;
 
     FSdifTimingInit();
     SDMMC_OSAInit();
@@ -109,83 +112,103 @@ int FSdifTfCardBenchExample(boolean is_uhs_card, uint32_t card_clock)
     
     printf("TF card init success.\n");
 
-    FSdifSetupSystick();
-
-    /* do write bench */
+    while (run_times-- > 0)
     {
-        for (u32 i = 0; i < SD_MAX_RW_BLK; i++) /* copy string to write buffer as each block */
+       if ((start_blk + SD_MAX_RW_BLK) > s_inst.card.blockCount)
         {
-            memset(rw_buf + i * SD_BLOCK_SIZE, ((SD_START_BLOCK + i) & 0xff), SD_BLOCK_SIZE);
+            start_blk = 0; /* disk read finished, restart */
         }
 
-        printf("Writing the %s %ld MB data (%ld Blocks), waiting...\r\n", 
-                s_inst.card.cid.productName, SD_BENCH_SIZE / SZ_1M, SD_TOTAL_BLOCKS);
-        start_time = FSdifGetTick();
-        
-        while (bench_blk < (SD_START_BLOCK + SD_TOTAL_BLOCKS))
+#if SDIF_BENCH_WRITE
+        /* do write bench */
         {
-            /* how many blocks to be wrote this time */
-            bench_rw = (bench_blk + SD_MAX_RW_BLK) <= (SD_START_BLOCK + SD_TOTAL_BLOCKS) ?
-                        SD_MAX_RW_BLK : (SD_START_BLOCK + SD_TOTAL_BLOCKS - bench_blk);
-
-            err = SD_WriteBlocks(&s_inst.card, rw_buf, bench_blk, bench_rw);
-            if (kStatus_Success != err)
+            for (u32 i = 0; i < SD_MAX_RW_BLK; i++) /* copy string to write buffer as each block */
             {
-                FSD_ERROR("TF card write fail.");
-                ret = FSD_EXAMPLE_READ_WRITE_FAILED;
-                goto err_exit;
+                memset(rw_buf + i * SD_BLOCK_SIZE, ((start_blk + i) & 0xff), SD_BLOCK_SIZE);
             }
 
-            bench_blk += bench_rw;
-        }
+            printf("Writing the %s %"PRId64" MB data (Blocks: %"PRId64" ~ %"PRId64"), waiting...\r\n", 
+                    s_inst.card.cid.productName, 
+                    SD_BENCH_SIZE / SZ_1M, 
+                    start_blk,
+                    start_blk + SD_TOTAL_BLOCKS);
+            start_time = FSdifGetTick();
+            
+            bench_blk = start_blk;
 
-        time_cast = FSdifGetTick() - start_time;
-        trans_time = (double)time_cast / GenericTimerFrequecy();
-        trans_speed = (double)SD_BENCH_SIZE / SZ_1M / trans_time;
-        printf("Write benchmark success, total time: %d.%03dSec, total size: %d MB, speed: %d MB/sec\r\n",
-                FSdifTickCastSeconds(time_cast),
-                FSdifTickCastMilliSec(time_cast),
-                (int)(SD_BENCH_SIZE / SZ_1M),
-                (int)trans_speed); /* this forced type casting is to avoid floating-point printing error */
-    }
-    
-    /* do read bench */
-    {
-        printf("Reading the %s %ld MB data (%ld Blocks), waiting...\r\n", 
-                s_inst.card.cid.productName, SD_BENCH_SIZE / SZ_1M, SD_TOTAL_BLOCKS);
-        start_time = FSdifGetTick();
-
-        bench_blk = SD_START_BLOCK;
-
-        while (bench_blk < (SD_START_BLOCK + SD_TOTAL_BLOCKS))
-        {
-            /* how many blocks to be wrote this time */
-            bench_rw = (bench_blk + SD_MAX_RW_BLK) <= (SD_START_BLOCK + SD_TOTAL_BLOCKS) ?
-                        SD_MAX_RW_BLK : (SD_START_BLOCK + SD_TOTAL_BLOCKS - bench_blk);
-
-            err = SD_ReadBlocks(&s_inst.card, rw_buf, bench_blk, bench_rw);
-            if ((kStatus_Success != err) /*|| 
-                (rw_buf[0] != (bench_blk & 0xff)) || 
-                (rw_buf[bench_rw * SD_BLOCK_SIZE - 1] != ((bench_blk + bench_rw - 1) & 0xff))*/)
+            while (bench_blk < (start_blk + SD_TOTAL_BLOCKS))
             {
-                FSD_ERROR("TF card read fail. 0x%x != 0x%x, 0x%x != 0x%x",
-                        rw_buf[0], (bench_blk & 0xff),
-                        rw_buf[bench_rw * SD_BLOCK_SIZE - 1], ((bench_blk + bench_rw) & 0xff));
-                ret = FSD_EXAMPLE_READ_WRITE_FAILED;
-                goto err_exit;
+                /* how many blocks to be wrote this time */
+                bench_rw = (bench_blk + SD_MAX_RW_BLK) <= (start_blk + SD_TOTAL_BLOCKS) ?
+                            SD_MAX_RW_BLK : (start_blk + SD_TOTAL_BLOCKS - bench_blk);
+
+                err = SD_WriteBlocks(&s_inst.card, rw_buf, bench_blk, bench_rw);
+                if (kStatus_Success != err)
+                {
+                    FSD_ERROR("Tf write fail.");
+                    ret = FSD_EXAMPLE_READ_WRITE_FAILED;
+                    goto err_exit;
+                }
+
+                bench_blk += bench_rw;
             }
 
-            bench_blk += bench_rw;
+            time_cast = FSdifGetTick() - start_time;
+            trans_time = (double)time_cast / GenericTimerFrequecy();
+            trans_speed = (double)SD_BENCH_SIZE / SZ_1M / trans_time;
+            printf("Write benchmark success, total time: %d.%03dSec, total size: %d MB, speed: %d MB/sec\r\n",
+                    FSdifTickCastSeconds(time_cast),
+                    FSdifTickCastMilliSec(time_cast),
+                    (int)(SD_BENCH_SIZE / SZ_1M),
+                    (int)trans_speed); /* this forced type casting is to avoid floating-point printing error */
         }
+#endif
 
-        time_cast = FSdifGetTick() - start_time;
-        trans_time = (double)time_cast / GenericTimerFrequecy();
-        trans_speed = (double)SD_BENCH_SIZE / SZ_1M / trans_time;
-        printf("Read benchmark success, total time: %d.%03dSec, total size: %d MB, speed: %d MB/sec\r\n",
-                FSdifTickCastSeconds(time_cast),
-                FSdifTickCastMilliSec(time_cast),
-                (int)(SD_BENCH_SIZE / SZ_1M),
-                (int)trans_speed); /* this forced type casting is to avoid floating-point printing error */
+#if SDIF_BENCH_READ
+        /* do read bench */
+        {
+            printf("Reading the %s %"PRId64" MB data (Blocks: %"PRId64" ~ %"PRId64"), waiting...\r\n", 
+                    s_inst.card.cid.productName, 
+                    SD_BENCH_SIZE / SZ_1M,
+                    start_blk,
+                    start_blk + SD_TOTAL_BLOCKS);
+            start_time = FSdifGetTick();
+
+            bench_blk = start_blk;
+
+            while (bench_blk < (start_blk + SD_TOTAL_BLOCKS))
+            {
+                /* how many blocks to be wrote this time */
+                bench_rw = (bench_blk + SD_MAX_RW_BLK) <= (start_blk + SD_TOTAL_BLOCKS) ?
+                            SD_MAX_RW_BLK : (start_blk + SD_TOTAL_BLOCKS - bench_blk);
+
+                err = SD_ReadBlocks(&s_inst.card, rw_buf, bench_blk, bench_rw);
+                if ((kStatus_Success != err) /*|| 
+                    (rw_buf[0] != (bench_blk & 0xff)) || 
+                    (rw_buf[bench_rw * SD_BLOCK_SIZE - 1] != ((bench_blk + bench_rw - 1) & 0xff))*/)
+                {
+                    FSD_ERROR("TF read fail. 0x%x != 0x%x, 0x%x != 0x%x",
+                            rw_buf[0], (bench_blk & 0xff),
+                            rw_buf[bench_rw * SD_BLOCK_SIZE - 1], ((bench_blk + bench_rw) & 0xff));
+                    ret = FSD_EXAMPLE_READ_WRITE_FAILED;
+                    goto err_exit;
+                }
+
+                bench_blk += bench_rw;
+            }
+
+            time_cast = FSdifGetTick() - start_time;
+            trans_time = (double)time_cast / GenericTimerFrequecy();
+            trans_speed = (double)SD_BENCH_SIZE / SZ_1M / trans_time;
+            printf("Read benchmark success, total time: %d.%03dSec, total size: %d MB, speed: %d MB/sec\r\n",
+                    FSdifTickCastSeconds(time_cast),
+                    FSdifTickCastMilliSec(time_cast),
+                    (int)(SD_BENCH_SIZE / SZ_1M),
+                    (int)trans_speed); /* this forced type casting is to avoid floating-point printing error */
+        }
+#endif
+
+        start_blk += SD_TOTAL_BLOCKS; /* move to read and write next group of blocks */        
     }
 
     printf("%s@%d: SD TF bench example [success].\r\n", __func__, __LINE__);
@@ -198,22 +221,21 @@ err_exit:
     }
 
     SD_Deinit(&s_inst.card);
-    FSdifDeinitSystick();
     SDMMC_OSADeInit();
     FSdifTimingDeinit();
 
     return err;
 }
 
-int FSdifSDHCCardBenchExample(void)
+int FSdifSDHCCardBenchExample(uint64_t start_mb)
 {
-    return FSdifTfCardBenchExample(FALSE, SD_CLOCK_50MHZ);
+    return FSdifTfCardBenchExample(FALSE, SD_CLOCK_50MHZ, start_mb);
 }
 
-int FSdifUHSICardBenchExample(void)
+int FSdifUHSICardBenchExample(uint64_t start_mb)
 {
 #if defined(CONFIG_PD2308_DEMO_BOARD)
-    return FSdifTfCardBenchExample(TRUE, SD_CLOCK_100MHZ);
+    return FSdifTfCardBenchExample(TRUE, SD_CLOCK_100MHZ, start_mb);
 #else
     return -1; /* uhs mode is not supported in E2000/D2000/FT2004 demo board */
 #endif

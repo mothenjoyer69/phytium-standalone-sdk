@@ -33,7 +33,7 @@
 
 #ifdef CONFIG_USE_LETTER_SHELL
 #include "shell.h"
-#include "strto.h"
+#include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
 
@@ -69,7 +69,7 @@ enum
 static void FSdExampleUsage(void)
 {
     printf("Usage:\r\n");
-#if defined(CONFIG_FSL_SDMMC_USE_FSDIF)
+#if defined(CONFIG_FSL_SDMMC_ENABLE_SD) && defined(CONFIG_FSL_SDMMC_USE_FSDIF)
     printf("sd sdif_tf_detect_example [uhs]\r\n");
     printf("-- run sdif TF card detect example.\r\n");
     printf("sd sdif_tf_read_write_example [uhs]\r\n");
@@ -78,7 +78,8 @@ static void FSdExampleUsage(void)
     printf("-- run sdif TF card partition detect example.\r\n");
     printf("sd sdif_tf_bench_example [uhs]\r\n");
     printf("-- speed bench of sdif TF card read and write example.\r\n");
-#ifndef CONFIG_PD2308_DEMO_BOARD
+#endif
+#if defined(CONFIG_FSL_SDMMC_ENABLE_MMC) && defined(CONFIG_FSL_SDMMC_USE_FSDIF)
     printf("sd sdif_emmc_detect_example\r\n");
     printf("-- run sdif eMMC card detect example.\r\n");
     printf("sd sdif_emmc_read_write_example\r\n");
@@ -86,6 +87,7 @@ static void FSdExampleUsage(void)
     printf("sd sdif_emmc_bench_example\r\n");
     printf("-- speed bench of sdif eMMC card read and write example.\r\n");
 #endif
+#if defined(CONFIG_FSL_SDMMC_ENABLE_SDIO) && defined(CONFIG_FSL_SDMMC_USE_FSDIF)
     printf("sd sdif_sdio_detect_example\r\n");
     printf("-- run sdif SDIO card detect example.\r\n");
 #endif
@@ -101,6 +103,7 @@ static void FSdExampleUsage(void)
 static int FSdExampleEntry(int argc, char *argv[])
 {
     int ret = 0;
+    u64 start_mb = 0U;
 
     /* check input args of example, exit if invaild */
     if (argc < 2)
@@ -109,7 +112,7 @@ static int FSdExampleEntry(int argc, char *argv[])
         return FSD_EXAMPLE_INVALID_PARAM;
     }
 
-#if defined(CONFIG_FSL_SDMMC_USE_FSDIF)
+#if defined(CONFIG_FSL_SDMMC_ENABLE_SD) && defined(CONFIG_FSL_SDMMC_USE_FSDIF)
     /* parser example input args and run example */
     if (!strcmp(argv[1], "sdif_tf_detect_example"))
     {
@@ -127,10 +130,15 @@ static int FSdExampleEntry(int argc, char *argv[])
     }
     else if (!strcmp(argv[1], "sdif_tf_bench_example"))
     {
-        if ((argc >= 3) && (!strcmp(argv[2], "uhs")))
-            ret = FSdifUHSICardBenchExample();
+        if ((argc >= 4))
+            start_mb = (u64)strtoul(argv[3], NULL, 0);
         else
-            ret = FSdifSDHCCardBenchExample();
+            start_mb = 0;
+
+        if ((argc >= 3) && (!strcmp(argv[2], "uhs")))
+            ret = FSdifUHSICardBenchExample(start_mb);
+        else
+            ret = FSdifSDHCCardBenchExample(start_mb);
     }
     else if (!strcmp(argv[1], "sdif_tf_partition_example"))
     {
@@ -139,7 +147,8 @@ static int FSdExampleEntry(int argc, char *argv[])
         else
             ret = FSdifSDHCCardDetectPartitionExample();
     }
-#ifndef CONFIG_PD2308_DEMO_BOARD
+#endif
+#if defined(CONFIG_FSL_SDMMC_ENABLE_MMC) && defined(CONFIG_FSL_SDMMC_USE_FSDIF)
     else if (!strcmp(argv[1], "sdif_emmc_detect_example"))
     {
         ret = FSdifEmmcDetectExample();
@@ -150,9 +159,15 @@ static int FSdExampleEntry(int argc, char *argv[])
     }
     else if (!strcmp(argv[1], "sdif_emmc_bench_example"))
     {
-        ret = FSdifEmmcBenchExample();
+        if ((argc >= 3))
+            start_mb = (u64)strtoul(argv[2], NULL, 0);
+        else
+            start_mb = 0;
+
+        ret = FSdifEmmcBenchExample(start_mb);
     }
 #endif
+#if defined(CONFIG_FSL_SDMMC_ENABLE_SDIO) && defined(CONFIG_FSL_SDMMC_USE_FSDIF)
     else if (!strcmp(argv[1], "sdif_sdio_detect_example"))
     {
         ret = FSdifSdioCardDetectExample();

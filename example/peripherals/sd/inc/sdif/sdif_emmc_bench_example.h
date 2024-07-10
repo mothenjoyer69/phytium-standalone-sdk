@@ -43,7 +43,7 @@ extern "C"
 
 /************************** Function Prototypes ******************************/
 /* entry function for eMMC detect example */
-int FSdifEmmcBenchExample(void);
+int FSdifEmmcBenchExample(u64 start_mb);
 
 #ifdef __cplusplus
 }

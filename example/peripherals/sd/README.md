@@ -165,7 +165,6 @@ sd sdif_emmc_bench_example
 
 ![emmc_bench_example_result](./figs/sdif_emmc_bench.png)
 
-
 - SD-1 控制器 SDIO 卡识别例程序 (sdif_sdio_detect_example.c)
 
 > 如下图所示，测试平台是 E2000D Demo 板，测试卡是 Marvel 88MW8801 系列 SDIO WIFI 卡，通过 TF 卡扩展卡槽引出引脚接 88MW8801，88MW8801 上的 PDN 脚接 GPIO 1-4 脚（如果使用PD2308 Demo板进行测试则接GPIO 0-8脚），通过 GPIO 1-4 脚的上升沿控制 88MW8801 的重置

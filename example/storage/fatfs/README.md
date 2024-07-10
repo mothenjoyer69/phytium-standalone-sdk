@@ -94,7 +94,10 @@ $ fatfs tf-ro
 ```
 $ fatfs emmc
 ```
+
 ![fatfs_emmc_test](./fig/fatfs_emmc_test.png)
+
+![fatfs_emmc_bench](./fig/fatfs_emmc_bench.png)
 
 ## 3. 如何解决问题
 
@@ -102,6 +105,9 @@ $ fatfs emmc
 
 Q： 飞腾派中如何使用 TF 卡中的文件系统
 A： 飞腾派启动前需要参考[飞腾派中使用裸机](../../../doc/reference/usr/use_in_phytium_pi.md)先烧入镜像到 TF 卡，然后使用 `fatfs tf-ro`进行文件系统测试，注意不要使用`fatfs tf`格式化 TF 卡，否则可能会造成无法启动
+
+Q:  eMMC 写速度的问题
+A:  eMMC 的读写速度在不同 eMMC 物料间存在较大的差异，同时写入速度和控制器时钟频率、模式eMMC 的容量相关以及写入方式都有关系
 
 ## 4. 修改历史记录
 

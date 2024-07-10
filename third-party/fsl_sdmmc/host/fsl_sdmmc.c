@@ -16,8 +16,12 @@
  * Prototypes
  ******************************************************************************/
 #ifdef CONFIG_FSL_SDMMC_USE_FSDIF
+#if defined(CONFIG_FSL_SDMMC_ENABLE_SD)
 extern status_t FSDIFHOST_SDConfig(sdmmc_sd_t *sdmmc, sdmmchost_config_t *config);
+#endif
+#if defined(CONFIG_FSL_SDMMC_ENABLE_MMC)
 extern status_t FSDIFHOST_MMCConfig(sdmmc_mmc_t *sdmmc, sdmmchost_config_t *config);
+#endif
 #if defined(CONFIG_FSL_SDMMC_ENABLE_SDIO)
 extern status_t FSDIFHOST_SDIOConfig(sdmmc_sdio_t *sdmmc, sdmmchost_config_t *config);
 #endif

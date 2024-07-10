@@ -68,10 +68,10 @@ int main()
 #if defined(CONFIG_FSL_SDMMC_USE_FSDIF)
     FSdifSDHCCardDetectExample();
     FSdifSDHCCardReadWriteExample();
-    FSdifSDHCCardBenchExample();
+    FSdifSDHCCardBenchExample(0U);
     FSdifEmmcDetectExample();
     FSdifEmmcReadWriteExample();
-    FSdifEmmcBenchExample();
+    FSdifEmmcBenchExample(0U);
 #endif
 
 #if defined(CONFIG_FSL_SDMMC_USE_FSDMMC)

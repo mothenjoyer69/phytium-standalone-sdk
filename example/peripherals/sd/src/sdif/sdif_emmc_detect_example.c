@@ -86,7 +86,7 @@ int FSdifEmmcDetectExample(void)
     s_inst_config.endianMode = kSDMMCHOST_EndianModeLittle;
     s_inst_config.maxTransSize = SD_MAX_RW_BLK * SD_BLOCK_SIZE;
     s_inst_config.defBlockSize = SD_BLOCK_SIZE;
-    s_inst_config.cardClock = MMC_CLOCK_HS200;
+    s_inst_config.cardClock = FSDIF_CLK_SPEED_100_MHZ; /* clock <= 100MHz for this controller */
 
     err = MMC_CfgInitialize(&s_inst, &s_inst_config);
     if (kStatus_Success != err)

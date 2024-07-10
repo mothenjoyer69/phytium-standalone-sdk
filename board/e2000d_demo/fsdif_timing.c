@@ -126,6 +126,24 @@ static FSdifTiming mmc_52mhz =
     .pad_delay = FSdifSetSDIFDelay,
 };
 
+static FSdifTiming mmc_66mhz =
+{
+    .use_hold = 0,
+    .clk_div = 0x010002,
+    .clk_src = 0x000202,
+    .shift   = 0x0,
+    .pad_delay = NULL,
+};
+
+static FSdifTiming mmc_100mhz =
+{
+    .use_hold = 0,
+    .clk_div = 0x010002,
+    .clk_src = 0x000202,
+    .shift   = 0x0,
+    .pad_delay = FSdifSetSDIFDelay,
+}; 
+
 const FSdifTiming *FSdifGetTimingSetting(FSdifClkSpeed clock_freq, boolean non_removable)
 {
     const FSdifTiming * tuning = NULL;
@@ -146,6 +164,12 @@ const FSdifTiming *FSdifGetTimingSetting(FSdifClkSpeed clock_freq, boolean non_r
             case FSDIF_CLK_SPEED_52_MHZ:
                 tuning = &mmc_52mhz;
                 break;
+            case FSDIF_CLK_SPEED_66_MHZ:
+                tuning = &mmc_66mhz;
+                break;
+            case FSDIF_CLK_SPEED_100_MHZ:
+                tuning = &mmc_100mhz;
+                break; 
             /* TODO: more clock freq for tuning */
             default:
                 break;

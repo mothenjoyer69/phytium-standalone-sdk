@@ -129,6 +129,11 @@ QWORD ff_systimer_get_tick(void)
     return (QWORD)GenericTimerRead(GENERIC_TIMER_ID0);
 }
 
+QWORD ff_systimer_get_tick_rate(void)
+{
+    return (QWORD)GenericTimerFrequecy();
+}
+
 void ff_systimer_tick_to_time(QWORD ticks, DWORD *sec, DWORD *msec)
 {
     if (sec)
@@ -141,9 +146,4 @@ void ff_systimer_tick_to_time(QWORD ticks, DWORD *sec, DWORD *msec)
         *msec = (DWORD)(ticks % (DWORD) GenericTimerFrequecy() / 
                 (((DWORD)GenericTimerFrequecy() * 1 + 999) / 1000));
     }
-}
-
-void ff_systimer_stop(void)
-{
-    GenericTimerStop(GENERIC_TIMER_ID0);
 }

@@ -2315,7 +2315,7 @@ static status_t MMC_CardInitProc(mmc_card_t *card)
     }
 
     /* trying to enable the cache */
-    (void)MMC_EnableCacheControl(card, true);
+    (void)MMC_EnableCacheControl(card, /*true*/false);
 
     /* Set card default to access non-boot partition */
     card->currentPartition = kMMC_AccessPartitionUserAera;

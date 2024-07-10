@@ -40,6 +40,10 @@
 #include "fsl_sdmmc.h"
 #include "emmc_fatfs_example.h"
 /************************** Constant Definitions *****************************/
+#define EMMC_BLK_SIZE       512U
+#define EMMC_TRANS_BLK      256U
+#define EMMC_START_SECTOR   0U
+#define EMMC_BENCH_CYC      5U
 
 /**************************** Type Definitions *******************************/
 
@@ -47,6 +51,8 @@
 /* variables used in example */
 static ff_fatfs emmc_fatfs;
 static TCHAR path_buff[256];
+static BYTE test_buf[EMMC_BLK_SIZE * EMMC_TRANS_BLK] __attribute((aligned(EMMC_BLK_SIZE))) = {0xCF};
+static const QWORD test_tot_len = SZ_1M * 200;
 /***************** Macros (Inline Functions) Definitions *********************/
 
 /************************** Function Prototypes ******************************/
@@ -60,8 +66,8 @@ int FEmmcFatfsExample()
 
     MKFS_PARM opt = {0};
     u32 sectors = 1000;
-    /*cyc test time*/
-    u32 cyc = 3;
+    /*bench test cycle*/
+    u32 cyc;
     /*set the mount point*/
 
 #ifdef CONFIG_FATFS_SDMMC_FSDMMC_TF
@@ -77,6 +83,10 @@ int FEmmcFatfsExample()
     const char *file_path = "logfile.txt";
     /*format option (FM_FAT, FM_FAT32, FM_EXFAT and FM_SFD)*/
     opt.fmt = FM_EXFAT;
+    opt.align = EMMC_BLK_SIZE;
+    /* set allocate unit as 512KB to speed up read/write, 
+     if not set. cluster size is 32KB(32768) by default */
+    opt.au_size = 512 * 1024;
 
     sprintf(path_buff, "%s", mount_point);
     /*format and set up fatfs*/
@@ -89,13 +99,6 @@ int FEmmcFatfsExample()
     /*print relevant information after successful set up fatfs*/
     ff_dump_info(path_buff);
 
-    /*speed bench*/
-    ret = ff_speed_bench(path_buff, sectors);
-    if (ret != 0)
-    {
-        printf("ff_speed_bench failed.\n");
-        goto exit;
-    }
     /*basic test*/
     ret = ff_basic_test(mount_point, file_path);
     if (ret != 0)
@@ -110,6 +113,31 @@ int FEmmcFatfsExample()
         printf("ff_cycle_test failed.\n");
         goto exit;
     }
+
+    cyc = EMMC_BENCH_CYC;
+    while (cyc--)
+    {
+        /*fileio speed bench*/
+        ret = ff_fileio_speed_test(path_buff, test_buf, sizeof(test_buf), test_tot_len);
+        if (ret != 0)
+        {
+            printf("ff_fileio_speed_test failed.\n");
+            goto exit;
+        }
+    }
+
+    cyc = EMMC_BENCH_CYC;
+    while (cyc--)
+    {
+        /*diskio speed bench*/
+        ret = ff_diskio_speed_bench(path_buff, EMMC_START_SECTOR, test_buf, sizeof(test_buf), test_tot_len);
+        if (ret != 0)
+        {
+            printf("ff_diskio_speed_bench failed.\n");
+            goto exit;
+        }
+    }
+    
 
     SDMMC_OSADeInit();
     FSdifTimingDeinit();

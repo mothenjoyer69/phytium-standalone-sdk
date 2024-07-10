@@ -176,7 +176,7 @@ else if (!strcmp(mount_point, FF_SATA_PCIE_DISK_MOUNT_POINT))
     printf("About to mount. \r\n");
     res = f_mount(fs, mount_point, 1);
     FF_INFO("Mount fatfs at %s, ret = %d", mount_point, res);
-    if ((res == FR_NO_FILESYSTEM) && (force_format))
+    if ((res == FR_NO_FILESYSTEM) || (force_format))
     {
         printf("No file system, formatting ...\r\n");
 

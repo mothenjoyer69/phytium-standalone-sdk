@@ -16,6 +16,11 @@
 /*******************************************************************************
  * Definitions
  ******************************************************************************/
+#define FSDIF_COMMAND_TIMEOUT       5000U /* 5 seconds timeout in sd spec. */
+#define FSDIF_TRANS_ERR_EVENTS      (SDMMC_OSA_EVENT_TRANSFER_CMD_FAIL | \
+                                     SDMMC_OSA_EVENT_TRANSFER_DATA_FAIL | \
+                                     SDMMC_OSA_EVENT_CARD_REMOVED)
+
 static const char* TAG = "SDMMC:FSdif";
 
 typedef struct _fsdiohost_dev_
@@ -27,9 +32,7 @@ typedef struct _fsdiohost_dev_
     FSdifData dat_pkg;
     FSdifIDmaDesc *rw_desc;
     uint32_t desc_num;
-    volatile boolean cmd_done;
-    volatile boolean data_done;
-    volatile boolean err_occur;
+    sdmmc_osa_event_t hc_evt;
 } fsdifhost_dev_t;
 /*******************************************************************************
  * Prototypes
@@ -45,7 +48,7 @@ typedef struct _fsdiohost_dev_
  ******************************************************************************/
 static void FSDIFHOST_Relax(void)
 {
-    SDMMC_OSADelay(1);
+    SDMMC_OSADelayUs(10);
 }
 
 static void FSDIFHOST_SetCardBusWidth(sdmmchost_t *host, uint32_t dataBusWidth)
@@ -402,18 +405,13 @@ static status_t FSDIFHOST_TransferFunction_Poll(sdmmchost_t *host, sdmmchost_tra
     {
         memset(trans_data, 0, sizeof(*trans_data));
         cmd_data->data_p = trans_data;
-        dev->data_done = FALSE;
     }
     else
     {
         cmd_data->data_p = NULL;
-        dev->data_done = TRUE; /* no need to wait for data */
     }
 
     FSDIFHOST_CovertCommandInfo(host, content, cmd_data);
-
-    dev->cmd_done = FALSE;
-    dev->err_occur = FALSE;
 
     if (host->config.enableDMA)
     {
@@ -444,24 +442,35 @@ static status_t FSDIFHOST_TransferFunction_Poll(sdmmchost_t *host, sdmmchost_tra
         }   
     }
 
-    if (!dev->err_occur)
+    if (FSDIF_SUCCESS != FSdifGetCmdResponse(&dev->hc, cmd_data))
     {
-        if (FSDIF_SUCCESS != FSdifGetCmdResponse(&dev->hc, cmd_data))
-        {
-            SDMMC_LOGE(TAG, "Transfer cmd and data failed !!!");
-            status = kStatus_Timeout;
-            return status;
-        }
+        SDMMC_LOGE(TAG, "Transfer cmd and data failed !!!");
+        status = kStatus_Timeout;
+        return status;
+    }
 
-        if (kCARD_ResponseTypeNone != content->command->responseType)
-        {
-            memcpy(content->command->response, cmd_data->response, sizeof(u32) * 4);
-        }
+    /* check if any error events */
+    uint32_t err_events = SDMMC_OSA_EVENT_TRANSFER_CMD_FAIL | SDMMC_OSA_EVENT_TRANSFER_DATA_FAIL |
+                          SDMMC_OSA_EVENT_CARD_REMOVED;
+    uint32_t events = 0;
+    (void)SDMMC_OSAEventWait(&dev->hc_evt, err_events, 0, &events, SDMMC_OSA_EVENT_FLAG_OR);
+    if (events)
+    {
+        SDMMC_LOGE(TAG, "Finish command with error 0x%x!!!", events);
+        status = kStatus_Timeout;
+        FSdifDumpRegister(dev->hc.config.base_addr);
+        (void)SDMMC_OSAEventClear(&dev->hc_evt, events);
+        return status;
+    }
 
-        if (content->command->response[0U] & content->command->responseErrorFlags)
-        {
-            status = kStatus_Fail;
-        }
+    if (kCARD_ResponseTypeNone != content->command->responseType)
+    {
+        memcpy(content->command->response, cmd_data->response, sizeof(u32) * 4);
+    }
+
+    if (content->command->response[0U] & content->command->responseErrorFlags)
+    {
+        status = kStatus_Fail;
     }
 
     return status; 
@@ -474,7 +483,7 @@ static status_t FSDIFHOST_TransferFunction_Irq(sdmmchost_t *host, sdmmchost_tran
     fsdifhost_dev_t *dev = (fsdifhost_dev_t *)host->dev;
     FSdifCmdData *cmd_data = &(dev->cmd_pkg);
     FSdifData *trans_data = &(dev->dat_pkg);
-    uint32_t timeout = 100;
+    int32_t timeout = FSDIF_COMMAND_TIMEOUT;
 
     status = FSDIFHOST_PreCommand(host, content);
     if (kStatus_Success != status)
@@ -488,25 +497,19 @@ static status_t FSDIFHOST_TransferFunction_Irq(sdmmchost_t *host, sdmmchost_tran
     {
         memset(trans_data, 0, sizeof(*trans_data));
         cmd_data->data_p = trans_data;
-        dev->data_done = FALSE;
 
         if (!(host->config.enableDMA) && (content->data->rxData))
         {
             /* for PIO mode, we just read data after finish transfer,
                therefore no need to check if data done */
-            dev->data_done = TRUE;
         }
     }
     else
     {
         cmd_data->data_p = NULL;
-        dev->data_done = TRUE; /* no need to wait for data */
     }
 
     FSDIFHOST_CovertCommandInfo(host, content, cmd_data);
-
-    dev->cmd_done = FALSE;
-    dev->err_occur = FALSE;
 
     if (host->config.enableDMA)
     {
@@ -515,7 +518,6 @@ static status_t FSDIFHOST_TransferFunction_Irq(sdmmchost_t *host, sdmmchost_tran
             status = kStatus_NoData;
             return status; 
         }
-
     }
     else
     {
@@ -525,41 +527,52 @@ static status_t FSDIFHOST_TransferFunction_Irq(sdmmchost_t *host, sdmmchost_tran
             return status; 
         }     
     }
-    while ((TRUE != dev->cmd_done) || 
-        (TRUE != dev->data_done) && 
-        (--timeout <= 0)) 
-    {
-        FSDIFHOST_Relax();
-    }
 
-    if (timeout-- <= 0) 
+    uint32_t complete_events = (cmd_data->data_p) ? 
+                         (SDMMC_OSA_EVENT_TRANSFER_CMD_SUCCESS | SDMMC_OSA_EVENT_TRANSFER_DATA_SUCCESS) : 
+                         SDMMC_OSA_EVENT_TRANSFER_CMD_SUCCESS;
+    uint32_t events = 0;
+    if ((SDMMC_OSAEventWait(&dev->hc_evt, complete_events, timeout, &events, SDMMC_OSA_EVENT_FLAG_AND) != kStatus_Success) ||
+        (events != complete_events))
     {
         SDMMC_LOGE(TAG, "Wait command done timeout !!!");
         status = kStatus_Timeout;
         FSdifDumpRegister(dev->hc.config.base_addr);
+        (void)SDMMC_OSAEventClear(&dev->hc_evt, events);
         return status;
-    }  
+    }
+    
+    (void)SDMMC_OSAEventClear(&dev->hc_evt, events);
 
-    if (!dev->err_occur)
+    /* check if any error events */
+    uint32_t err_events = FSDIF_TRANS_ERR_EVENTS;
+    events = 0;
+    (void)SDMMC_OSAEventWait(&dev->hc_evt, err_events, 0, &events, SDMMC_OSA_EVENT_FLAG_OR);
+    if (events)
     {
-        /* in IRQ mode, read PIO data after recv DTO flag */
+        SDMMC_LOGE(TAG, "Finish command with error 0x%x!!!", events);
+        status = kStatus_Timeout;
+        FSdifDumpRegister(dev->hc.config.base_addr);
+        (void)SDMMC_OSAEventClear(&dev->hc_evt, events);
+        return status;        
+    }
 
-        if (FSDIF_SUCCESS != FSdifGetCmdResponse(&dev->hc, cmd_data))
-        {
-            SDMMC_LOGE(TAG, "Transfer cmd and data failed !!!");
-            status = kStatus_Timeout;
-            return status;
-        }
+    /* in IRQ mode, read PIO data after recv DTO flag */
+    if (FSDIF_SUCCESS != FSdifGetCmdResponse(&dev->hc, cmd_data))
+    {
+        SDMMC_LOGE(TAG, "Transfer cmd and data failed !!!");
+        status = kStatus_Timeout;
+        return status;
+    }
 
-        if (kCARD_ResponseTypeNone != content->command->responseType)
-        {
-            memcpy(content->command->response, cmd_data->response, sizeof(u32) * 4);
-        }
+    if (kCARD_ResponseTypeNone != content->command->responseType)
+    {
+        memcpy(content->command->response, cmd_data->response, sizeof(u32) * 4);
+    }
 
-        if (content->command->response[0U] & content->command->responseErrorFlags)
-        {
-            status = kStatus_Fail;
-        }
+    if (content->command->response[0U] & content->command->responseErrorFlags)
+    {
+        status = kStatus_Fail;
     }
 
     return status;
@@ -638,13 +651,14 @@ static void FSDIFHOST_CardDetected(FSdif *const instance_p, void *args, u32 stat
 {
     fsdifhost_dev_t *dev = (fsdifhost_dev_t *)args;
     SDMMC_LOGD(TAG, "Card detected !!!");
+    (void)SDMMC_OSAEventSet(&dev->hc_evt, SDMMC_OSA_EVENT_CARD_INSERTED);
 }
 
 static void FSDIFHOST_CmdDone(FSdif *const instance_p, void *args, u32 status, u32 dmac_status)
 {
     fsdifhost_dev_t *dev = (fsdifhost_dev_t *)args;
     SDMMC_LOGD(TAG, "CMD done !!!");
-    dev->cmd_done = TRUE;
+    (void)SDMMC_OSAEventSet(&dev->hc_evt, SDMMC_OSA_EVENT_TRANSFER_CMD_SUCCESS);
 }
 
 static void FSDIFHOST_DataDone(FSdif *const instance_p, void *args, u32 status, u32 dmac_status)
@@ -660,13 +674,13 @@ static void FSDIFHOST_DataDone(FSdif *const instance_p, void *args, u32 status, 
 
     if (NULL == dev->cmd_pkg.data_p) 
     {
-        dev->data_done = TRUE;
+        (void)SDMMC_OSAEventSet(&dev->hc_evt, SDMMC_OSA_EVENT_TRANSFER_DATA_SUCCESS);
     } 
     else if (check_status | check_dmac) 
     {
         if (check_status & FSDIF_INT_DTO_BIT) 
         {
-            dev->data_done = TRUE;
+            (void)SDMMC_OSAEventSet(&dev->hc_evt, SDMMC_OSA_EVENT_TRANSFER_DATA_SUCCESS);
         } 
         else 
         {
@@ -699,8 +713,11 @@ static void FSDIFHOST_ErrorOccur(FSdif *const instance_p, void *args, u32 status
 
     FSdifDumpRegister(instance_p->config.base_addr);
 
-    dev->cmd_done = TRUE;
-    dev->err_occur = TRUE;
+    if ((status & FSDIF_INT_RE_BIT) || (status & FSDIF_INT_RTO_BIT))
+        (void)SDMMC_OSAEventSet(&dev->hc_evt, SDMMC_OSA_EVENT_TRANSFER_CMD_FAIL);
+
+    if ((dmac_status & FSDIF_DMAC_STATUS_DU) || (status & FSDIF_INT_DCRC_BIT) || (status & FSDIF_INT_RCRC_BIT))
+        (void)SDMMC_OSAEventSet(&dev->hc_evt, SDMMC_OSA_EVENT_TRANSFER_DATA_FAIL);
 }
 
 static void FSDIFHOST_SdioInterrupt(FSdif *const instance_p, void *args, u32 status, u32 dmac_status)
@@ -761,6 +778,11 @@ static status_t FSDIFHOST_DoInit(sdmmchost_t *host)
 
     dev->hc_cfg.get_tuning = host->config.timeTuner;
 
+    if (kStatus_Success != SDMMC_OSAEventCreate(&dev->hc_evt))
+    {
+        return kStatus_Fail;
+    }
+
     memset(&dev->hc, 0, sizeof(dev->hc));
     if (FSDIF_SUCCESS != FSdifCfgInitialize(&dev->hc, &dev->hc_cfg)) 
     {
@@ -800,6 +822,7 @@ static void FSDIFHOST_Deinit(sdmmchost_t *host)
 
     FSDIFHOST_RevokeIrq(&dev->hc);
     FSdifDeInitialize(&dev->hc);
+    SDMMC_OSAEventDestroy(&dev->hc_evt);
 
     memset(&dev->hc, 0, sizeof(dev->hc));
     memset(dev, 0, sizeof(*dev));
@@ -884,6 +907,7 @@ status_t FSDIFHOST_Init(sdmmchost_t *host)
     return FSDIFHOST_DoInit(host); 
 }
 
+#if defined(CONFIG_FSL_SDMMC_ENABLE_MMC)
 status_t FSDIFHOST_MMCConfig(sdmmc_mmc_t *sdmmc, sdmmchost_config_t *config)
 {
     assert(sdmmc);
@@ -896,13 +920,11 @@ status_t FSDIFHOST_MMCConfig(sdmmc_mmc_t *sdmmc, sdmmchost_config_t *config)
     card->usrParam.capability = (uint32_t)kSDMMC_Support8BitWidth |
                                 (uint32_t)kMMC_SupportHighSpeed26MHZFlag |
                                 (uint32_t)kMMC_SupportHighSpeed52MHZFlag |
-                                (uint32_t)kMMC_SupportHS200200MHZ180VFlag |
-                                (uint32_t)kMMC_SupportHighCapacityFlag;
-    card->hostVoltageWindowVCC = (uint32_t)kMMC_VoltageWindows270to360 |
-                                 (uint32_t)kMMC_VoltageWindow170to195;
-    card->hostVoltageWindowVCCQ = (uint32_t)kMMC_VoltageWindows270to360 |
-                                 (uint32_t)kMMC_VoltageWindow170to195;
+                                (uint32_t)kMMC_SupportHS200200MHZ180VFlag;
+    card->hostVoltageWindowVCC = (uint32_t)kMMC_VoltageWindow170to195;
+    card->hostVoltageWindowVCCQ = (uint32_t)kMMC_VoltageWindow170to195;
     card->noInteralAlign = FALSE;
+    card->enablePreDefinedBlockCount = TRUE;
 
     host->capability |= (uint32_t)kSDMMCHOST_Support8BitDataWidth |
                         (uint32_t)kSDMMCHOST_Support4BitDataWidth |
@@ -910,14 +932,16 @@ status_t FSDIFHOST_MMCConfig(sdmmc_mmc_t *sdmmc, sdmmchost_config_t *config)
                         (uint32_t)kSDMMCHOST_SupportVoltage1v8 |
                         (uint32_t)kSDMMCHOST_SupportHighSpeed |
                         (uint32_t)kSDMMCHOST_SupportHS200 |
-                        (uint32_t)kSDMMCHOST_SupportVoltage1v8;
+                        (uint32_t)kSDMMCHOST_SupportAutoCmd12;
     host->maxBlockCount = host->config.maxTransSize / host->config.defBlockSize;
     host->maxBlockSize  = SDMMCHOST_SUPPORT_MAX_BLOCK_LENGTH;
     host->sourceClock_Hz = FSDIF_CLK_FREQ_HZ; /* 1.2GHz */
 
     return kStatus_Success;
 }
+#endif
 
+#if defined(CONFIG_FSL_SDMMC_ENABLE_SD)
 status_t FSDIFHOST_SDConfig(sdmmc_sd_t *sdmmc, sdmmchost_config_t *config)
 {
     assert(sdmmc);
@@ -976,6 +1000,7 @@ status_t FSDIFHOST_SDConfig(sdmmc_sd_t *sdmmc, sdmmchost_config_t *config)
 
     return kStatus_Success;
 }
+#endif
 
 #if defined(CONFIG_FSL_SDMMC_ENABLE_SDIO)
 status_t FSDIFHOST_SDIOConfig(sdmmc_sdio_t *sdmmc, sdmmchost_config_t *config)

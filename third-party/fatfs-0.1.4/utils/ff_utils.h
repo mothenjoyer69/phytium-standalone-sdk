@@ -49,7 +49,8 @@ FRESULT ff_list_test (TCHAR* path);
 
 FRESULT ff_basic_test (const TCHAR* mount_point, const TCHAR* file_name);
 int ff_cycle_test (const TCHAR *mount_point, UINT ncyc);
-int ff_speed_bench(const TCHAR *mount_point, DWORD sectors);
+int ff_diskio_speed_bench(const TCHAR *mount_point, DWORD start_sector, BYTE *test_buf, QWORD test_buf_len, QWORD test_tot_len);
+int ff_fileio_speed_test(const TCHAR *mount_point, BYTE *test_buf, QWORD test_buf_len, QWORD test_tot_len);
 FRESULT ff_big_file_test(const TCHAR* path, UINT sz_mb);
 
 #ifdef __cplusplus

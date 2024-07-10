@@ -89,13 +89,6 @@ int FTfFatfsExample()
     /*print relevant information after successful set up fatfs*/
     ff_dump_info(path_buff);
 
-    /*speed bench*/
-    ret = ff_speed_bench(path_buff, sectors);
-    if (ret != 0)
-    {
-        printf("ff_speed_bench failed.\n");
-        goto exit;
-    }
     /*basic test*/
     ret = ff_basic_test(mount_point, file_path);
     if (ret != 0)

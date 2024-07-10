@@ -53,6 +53,7 @@ extern "C"
 #define SD_MAX_RW_BLK          4U
 #endif
 
+#define SD_BENCH_TIMES         5U
 #define SD_BENCH_SIZE          (u64)SZ_1M * 200ULL          
 #define SD_BLOCK_SIZE          512UL /* most tested sd memory cards have 512 block size by default */
 #define SDIO_BLOCK_SIZE        256UL /* most tested sdio cards have 256 block size by default */
@@ -68,18 +69,6 @@ extern "C"
 extern uint8_t s_dma_buffer[SZ_1M * 4];
 extern u8 rw_buf[SD_MAX_RW_BLK * SD_BLOCK_SIZE];
 /***************** Macros (Inline Functions) Definitions *********************/
-static inline void FSdifSetupSystick(void)
-{    
-    GenericTimerStop(GENERIC_TIMER_ID0);
-	GenericTimerSetTimerValue(GENERIC_TIMER_ID0, GenericTimerFrequecy() / SYS_TICKRATE_HZ);
-	GenericTimerStart(GENERIC_TIMER_ID0);
-}
-
-static inline void FSdifDeinitSystick(void)
-{
-    GenericTimerStop(GENERIC_TIMER_ID0);
-}
-
 static inline u32 FSdifGetTick(void)
 {
     return GenericTimerRead(GENERIC_TIMER_ID0);

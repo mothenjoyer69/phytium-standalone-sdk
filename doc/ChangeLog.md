@@ -1,3 +1,25 @@
+# Phytium Standalone SDK 2024-07-10 ChangeLog
+
+Change Log since 2024-07-08
+
+## drivers
+
+- modify sdif driver with 100MHz
+
+## board
+
+- add 66MHz、100MHz sdif timing
+
+## example
+
+- modify sdif tf、emmc disk bench
+- add fatfs diskio、fileio bench
+
+## third-party
+
+- modify sdif diskio
+- modify fsl sdmmc porting for disk bench
+
 # Phytium Standalone SDK 2024-07-09 ChangeLog
 
 Change Log since 2024-07-08
