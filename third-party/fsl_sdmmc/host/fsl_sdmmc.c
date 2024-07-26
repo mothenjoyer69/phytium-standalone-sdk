@@ -33,11 +33,6 @@ extern status_t FSDIFHOST_Init(sdmmchost_t *host);
 extern status_t FSDMMCHOST_SDConfig(sdmmc_sd_t *sdmmc, sdmmchost_config_t *config);
 extern status_t FSDMMCHOST_Init(sdmmchost_t *host);
 #endif
-/*!
-/*******************************************************************************
- * Variables
- ******************************************************************************/
-static const char* TAG = "SDMMC";
 
 /*******************************************************************************
  * Code

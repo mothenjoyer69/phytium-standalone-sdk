@@ -35,6 +35,7 @@
 #include "faarch.h"
 #include "finterrupt.h"
 #include "fdebug.h"
+#include "fxmac_phy.h"
 
 #define FXMAC_LWIP_PORT_XMAC_DEBUG_TAG "FXMAC_LWIP_PORT_XMAC"
 #define FXMAC_LWIP_PORT_XMAC_PRINT_E(format, ...) FT_DEBUG_PRINT_E(FXMAC_LWIP_PORT_XMAC_DEBUG_TAG, format, ##__VA_ARGS__)
@@ -50,13 +51,13 @@ static void FXmacSetupIsr(FXmacLwipPort *instance_p);
 
 static FXmacLwipPort fxmac_lwip_port_instance[FXMAC_NUM] =
 {
-        [FXMAC0_ID] = {0},
-        [FXMAC1_ID] = {0},
+    [FXMAC0_ID] = {{{0}}},
+    [FXMAC1_ID] = {{{0}}},
 #if defined(FXMAC2_ID)
-        [FXMAC2_ID] = {0},
+    [FXMAC2_ID] = {{{0}}},
 #endif
 #if defined(FXMAC3_ID)
-        [FXMAC3_ID] = {0},
+    [FXMAC3_ID] = {{{0}}},
 #endif
 };
 
@@ -135,7 +136,7 @@ void FXmacProcessSentBds(FXmacLwipPort *instance_p, FXmacBdRing *txring)
     u32 n_bds;
     FError status;
     u32 n_pbufs_freed = 0;
-    u32 bdindex;
+    u32 bdindex = 0;
     struct pbuf *p;
     u32 *temp;
 
@@ -212,7 +213,7 @@ FError FXmacSgsend(FXmacLwipPort *instance_p, struct pbuf *p)
     FXmacBd *temp_txbd;
     FError status;
     FXmacBdRing *txring;
-    u32 bdindex;
+    u32 bdindex = 0;
     u32 max_fr_size;
     
     txring = &(FXMAC_GET_TXRING(instance_p->instance));
@@ -325,7 +326,7 @@ void SetupRxBds(FXmacLwipPort *instance_p, FXmacBdRing *rxring)
     FError status;
     struct pbuf *p;
     u32 freebds;
-    u32 bdindex;
+    u32 bdindex = 0;
     u32 *temp;
     freebds = FXMAC_BD_RING_GET_FREE_CNT(rxring);
     while (freebds > 0)
@@ -415,20 +416,16 @@ void FXmacRecvHandler(void *arg)
 {
     struct pbuf *p;
     FXmacBd *rxbdset, *curbdptr;
-    struct LwipPort *xmac_netif_p;
     FXmacBdRing *rxring;
     volatile u32 bd_processed;
     u32 rx_bytes, k;
-    u32 bdindex;
+    u32 bdindex = 0;
     u32 regval;
-    u32 index;
-    u32 gigeversion;
     u32 hash_match;
     FXmacLwipPort *instance_p;
     FASSERT(arg != NULL);
 
     instance_p = (FXmacLwipPort *)arg;
-    xmac_netif_p = (struct LwipPort *)instance_p->stack_pointer;
     rxring = &FXMAC_GET_RXRING(instance_p->instance);
 
     /* If Reception done interrupt is asserted, call RX call back function
@@ -524,11 +521,7 @@ FError FXmacInitDma(FXmacLwipPort *instance_p)
     struct pbuf *p;
     FError status;
     int i;
-    u32 bdindex;
-    volatile uintptr tempaddress;
-    u32 gigeversion;
-    FXmacBd *bdtxterminate;
-    FXmacBd *bdrxterminate;
+    u32 bdindex = 0;
     u32 *temp;
 
     /*
@@ -667,7 +660,6 @@ FError FXmacInitDma(FXmacLwipPort *instance_p)
 static void FreeOnlyTxPbufs(FXmacLwipPort *instance_p)
 {
     u32 index;
-    u32 index1;
     struct pbuf *p;
 
     for (index = 0; index < (FXMAX_TX_PBUFS_LENGTH); index++)
@@ -684,7 +676,6 @@ static void FreeOnlyTxPbufs(FXmacLwipPort *instance_p)
 static void FreeOnlyRxPbufs(FXmacLwipPort *instance_p)
 {
     u32 index;
-    u32 index1;
     struct pbuf *p;
 
     for (index = 0; index < (FXMAX_RX_PBUFS_LENGTH); index++)
@@ -724,9 +715,6 @@ static void FreeTxRxPbufs(FXmacLwipPort *instance_p)
 /* Reset Tx and Rx DMA pointers after FXmacStop */
 void ResetDma(FXmacLwipPort *instance_p)
 {
-    u8 txqueuenum;
-    u32 gigeversion;
-
     FXmacBdRing *txringptr = &FXMAC_GET_TXRING(instance_p->instance);
     FXmacBdRing *rxringptr = &FXMAC_GET_RXRING(instance_p->instance);
 
@@ -781,12 +769,10 @@ void FXmacHandleTxErrors(FXmacLwipPort *instance_p)
 
 void FXmacErrorHandler(void *arg, u8 direction, u32 error_word)
 {
-    FXmacBdRing *rxring;
     FXmacBdRing *txring;
     FXmacLwipPort *instance_p;
 
     instance_p = (FXmacLwipPort *)(arg);
-    rxring = &FXMAC_GET_RXRING((instance_p->instance));
     txring = &FXMAC_GET_TXRING((instance_p->instance));
 
     if (error_word != 0)
@@ -845,7 +831,6 @@ void FXmacLinkChange(void *args)
 {
     u32 ctrl;
     u32 link, link_status;
-    u32 status = FT_SUCCESS;
 
     FXmac *xmac_p;
     FXmacLwipPort *instance_p;
@@ -930,7 +915,7 @@ static u32 phy_autoneg_status(FXmac *xmac_p, u32 phy_addr)
 
 enum lwip_port_link_status FXmacLwipPortLinkDetect(FXmacLwipPort *instance_p)
 {
-    u32 link_speed, phy_link_status;
+    u32 phy_link_status;
     FXmac *xmac_p = &instance_p->instance;
 
     if (xmac_p->is_ready != (u32)FT_COMPONENT_IS_READY)

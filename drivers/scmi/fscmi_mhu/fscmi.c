@@ -47,7 +47,6 @@ FError FScmiDoTransport(FScmi *instance_p,struct FScmiTransferInfo *info, u32 pr
 {
     FError ret;
     u32 tx_done = 0;
-    u32 chan_status = 0;
     u32 delay_out = 0;
     FMhuConfig *mhu_config = &instance_p->scmi_mhu.mhu.config;
 
@@ -63,7 +62,6 @@ FError FScmiDoTransport(FScmi *instance_p,struct FScmiTransferInfo *info, u32 pr
     {
         instance_p->scmi_mhu.send_data(mhu_config->base_addr,mhu_config->mhu_chan_id);
     }
-    chan_status = FMhuGetChanStatus(mhu_config->base_addr);
     /* 等待发送完成 */
     while (tx_done == 0)
     {   

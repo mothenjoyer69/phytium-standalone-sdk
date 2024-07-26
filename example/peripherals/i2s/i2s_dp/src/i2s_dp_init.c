@@ -45,7 +45,7 @@
 #include "i2s_dp_init.h"
 /***************** Macros (Inline Functions) Definitions *********************/
 static FDcDp dcdp_config;
-static u8 *static_frame_buffer_address = (u8 *)0xb0000000;
+static u8 static_frame_buffer_address[1920 * 1080 * 4] __attribute__((aligned(128))) = {0};/*Framebuffer 大小 (字节) = 屏幕宽度 (像素) × 屏幕高度 (像素) × 每像素位数 (bpp) / 8*/
 /***************** functions*************************************************/
 /**
  * @name: FMediaCtrlProbe
@@ -54,7 +54,7 @@ static u8 *static_frame_buffer_address = (u8 *)0xb0000000;
  */
 FError FMediaCtrlProbe(void)
 {
-    FError ret;
+    FError ret = FMEDIA_DCDP_SUCCESS;
     u32 index;
 
     FDcDpCfgInitialize(&dcdp_config);

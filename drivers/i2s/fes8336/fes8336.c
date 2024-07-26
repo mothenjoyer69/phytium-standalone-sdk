@@ -39,10 +39,8 @@
 /*i2s slave address*/
 #define ES8336_ADDR 0x10
 
-static FIOPadCtrl iopad_ctrl;
-
 /*es8336 register default value*/
-static const struct  reg_default es8336_reg_defaults[] =
+_UNUSED static const struct  reg_default es8336_reg_defaults[] =
 {
     {0x00, 0x03}, {0x01, 0x03}, {0x02, 0x00}, {0x03, 0x20},
     {0x04, 0x11}, {0x05, 0x00}, {0x06, 0x11}, {0x07, 0x00},
@@ -427,6 +425,7 @@ FError FEs8336SetBiasLevel(FEs8336BiasLevel level)
             FEs8336WriteByte(ES8336_SYS_LP1_REG0E, 0x3F);
             FEs8336WriteByte(ES8336_SYS_LP2_REG0F, 0x1F);
             FEs8336WriteByte(ES8336_RESET_REG00, 0x00);
+        default:
             break;
     }
     return ret;

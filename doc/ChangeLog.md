@@ -1,3 +1,63 @@
+# Phytium Standalone SDK 2024-07-25 ChangeLog
+
+Change Log since 2024-07-25
+
+## example
+
+- add spi pressure, intr_trigger test
+- simplify spi intr, poll example
+- repair some compile error under no letter shell mode
+
+## driver
+
+- modify spim data struct
+
+# Phytium Standalone SDK 2024-07-25 ChangeLog
+
+Change Log since 2024-07-23
+
+## example
+
+- Add the example of sending and receiving mac frames in phy loopback mode
+
+
+# Phytium Standalone SDK 2024-07-23 ChangeLog
+
+Change Log since 2024-07-23
+
+## example
+
+- Eliminate example compilation warnings
+
+# Phytium Standalone SDK 2024-07-17 ChangeLog
+
+Change Log since 2024-07-17
+
+## driver
+
+- Eliminating Partial Compilation Warnings
+
+## example
+
+- Eliminating Partial Compilation Warnings
+
+
+# Phytium Standalone SDK 2024-07-12 ChangeLog
+
+Change Log since 2024-07-10
+
+## example
+
+- modify the static addr using the _attribute__((packed)),include the media and i2s
+
+# Phytium Standalone SDK 2024-07-10 ChangeLog
+
+Change Log since 2024-07-10
+
+## example
+
+- modify qspi dual flash stack example
+
 # Phytium Standalone SDK 2024-07-10 ChangeLog
 
 Change Log since 2024-07-08

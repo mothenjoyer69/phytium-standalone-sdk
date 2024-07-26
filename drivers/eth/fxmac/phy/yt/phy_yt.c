@@ -31,9 +31,6 @@
 #define PHY_YT_DEBUG(format, ...) FT_DEBUG_PRINT_D(PHY_YT_DEBUG_TAG, format, ##__VA_ARGS__)
 #define PHY_YT_WARN(format, ...) FT_DEBUG_PRINT_W(PHY_YT_DEBUG_TAG, format, ##__VA_ARGS__)
 
-#define PHY_YT_REG0_LOOPBACK 0x4000
-
-
 FError PhyYtCheckConnectStatus(void *instance_p, u32 phy_addr, EthPhyWrite write_p, EthPhyRead read_p)
 {
     u16 phy_reg0 = 0;
@@ -74,7 +71,7 @@ FError PhyYtSetLoopBack(void *instance_p, u32 phy_addr, EthPhyWrite write_p, Eth
     /*
      * Enable loopback
      */
-    phy_reg0 |= PHY_YT_REG0_LOOPBACK;
+    phy_reg0 |= PHY_CONTROL_LOOPBACK_MASK;
     status = write_p(instance_p, phy_addr, 0, phy_reg0);
 
     status = read_p(instance_p, phy_addr, 0, &phy_reg0);

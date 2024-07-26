@@ -82,7 +82,7 @@ static int  SetIfCmd(int argc, char *argv[])
     return 0;
 }
 
-static int if_cmd(int argc, char *argv[])
+static void if_cmd(int argc, char *argv[])
 {
     if (argc <= 1)
     {

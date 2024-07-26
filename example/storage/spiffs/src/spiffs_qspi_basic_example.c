@@ -217,7 +217,7 @@ static int SpiffsCreateFile(const char *file_name)
         goto err_exit;
     }
 
-    if (0 != strcmp(status.name, file_name))
+    if (0 != strcmp((char *)status.name, file_name))
     {
         printf("Created file name %s != %s\r\n", status.name, file_name);
         ret = FSPIFFS_EXAMPLE_OPEN_FILE_FAILED;
@@ -366,7 +366,6 @@ err_exit :
 static int SpiffsListAll(void)
 {
     int ret = FSPIFFS_EXAMPLE_OK;
-    int result = SPIFFS_OK;
 
     if (FALSE == spiffs_instance.fs_ready)
     {

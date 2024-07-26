@@ -35,20 +35,26 @@
 #include "shell.h"
 #include "strto.h"
 
+#include "spim_flash_example.h"
+#include "spim_pressure_test.h"
+#include "spim_intr_trigger_test.h"
 #include "spim_polled_loopback_mode_example.h"
 #include "spim_intr_loopback_mode_example.h"
-#include "spim_flash_example.h"
 
 /* usage info function for spim example */
 static void FSpimExampleUsage(void)
 {
     printf("Usage:\r\n");
-    printf("spim polled\r\n");
-    printf("-- run spim polled loopback mode example at controller\r\n");
+    printf("spim poll\r\n");
+    printf("-- run spim poll loopback mode example at controller\r\n");
     printf("spim intr\r\n");
     printf("-- run spim intr loopback mode example at controller\r\n");
     printf("spim flash_example\r\n");
     printf("-- run spim flash example at controller\r\n");
+    printf("spim intr_trigger_test\r\n");
+    printf("-- run spim intr trigger test at controller.\r\n");
+    printf("spim pressure_test\r\n");
+    printf("-- run spim pressure_test at controller.\r\n");
 }
 
 /* entry function for spim example */
@@ -64,17 +70,26 @@ static int FSpimExampleEntry(int argc, char *argv[])
     }
 
     /* parser example input args and run example */
-    if (!strcmp(argv[1], "polled"))
+
+    if (!strcmp(argv[1], "flash_example"))
+    {
+        ret = FSpimFlashExample();
+    }
+    else if(!strcmp(argv[1], "pressure_test"))
+    {
+        ret = FSpimPressureTest();
+    }
+    else if(!strcmp(argv[1], "intr_trigger_test"))
+    {
+        ret = FSpimIntrTriggerTest();
+    }
+    else if(!strcmp(argv[1], "poll"))
     {
         ret = FSpimPolledLoopbackExample();
     }
-    else if (!strcmp(argv[1], "intr"))
+    else if(!strcmp(argv[1], "intr"))
     {
-        ret = FSpimIntrLoopbackExample();    
-    }
-    else if (!strcmp(argv[1], "flash_example"))
-    {
-        ret = FSpimFlashExample();
+        ret = FSpimIntrLoopbackExample();
     }
 
     return ret;

@@ -68,7 +68,6 @@ static u32 tx_buf[FDDMA_TX_RX_BUF_LEN] __attribute__((aligned(FDDMA_DDR_ADDR_ALI
 static u32 rx_buf[FDDMA_TX_RX_BUF_LEN] __attribute__((aligned(FDDMA_DDR_ADDR_ALIGMENT))) = {0};
 static FPl011Config uart_config;
 static FPl011 uart_instance;
-static FMioConfig mio_config;
 static FMioCtrl mio_ctrl;
 static FDdmaConfig ddma_config;
 static FDdma ddma_instance;
@@ -135,7 +134,6 @@ static void FU32buff2U8buff(u8 *buff1, u32 *buff2, u32 size)
 
 static FError FSerialDdmaMioTest()
 {
-    FError ret = FT_SUCCESS;
     u32 timeout = TIMEOUT_MS; /*传输超时时间，由传输的波特率与传输数据量决定，但是此例程需要主动输入数据，与fsleep_millisec构成等待10000ms超时时间*/
 
     if (FDdmaIsChanRunning(ddma_instance.config.base_addr, TX_CHAN_ID) ||

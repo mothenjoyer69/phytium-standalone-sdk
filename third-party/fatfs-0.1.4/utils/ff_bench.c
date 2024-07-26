@@ -396,7 +396,6 @@ int ff_cycle_test (const TCHAR *mount_point, UINT ncyc)
 
 int ff_diskio_speed_bench(const TCHAR *mount_point, DWORD start_sector, BYTE *test_buf, QWORD test_buf_len, QWORD test_tot_len)
 {
-    FRESULT fr = FR_OK;
     BYTE pdrv = 0;  /* Physical drive number */
     QWORD test_len = test_buf_len;
     FASSERT((test_tot_len % test_len) == 0);
@@ -475,9 +474,9 @@ int ff_fileio_speed_test(const TCHAR *mount_point, BYTE *test_buf, QWORD test_bu
     DWORD msec = 0U;
     double speed;
 
-	sprintf(path, "%s/%s-%d", mount_point, file_name, cnt++); /* append dir */
+	sprintf((char *)path, "%s/%s-%d", mount_point, file_name, cnt++); /* append dir */
 
-    fr = f_open(&file_handler, path, FA_CREATE_ALWAYS | FA_WRITE | FA_READ);
+    fr = f_open(&file_handler, (char *)path, FA_CREATE_ALWAYS | FA_WRITE | FA_READ);
     if (fr != FR_OK)
     {
         printf("Open file %s failed !!!\r\n", path);
@@ -519,7 +518,7 @@ int ff_fileio_speed_test(const TCHAR *mount_point, BYTE *test_buf, QWORD test_bu
     /* file read bench */
     memset(test_buf, 0, sizeof(test_buf));
 
-    fr = f_open(&file_handler, path, FA_READ);
+    fr = f_open(&file_handler, (char *)path, FA_READ);
     if (fr != FR_OK)
     {
         printf("Open file %s failed !!!\r\n", path);
@@ -553,7 +552,7 @@ int ff_fileio_speed_test(const TCHAR *mount_point, BYTE *test_buf, QWORD test_bu
     printf("%"PRId64" bytes Read and it took %"PRId64" timer ticks, total time: %d.%03dS., speed: %.2fMB/s\n", 
             test_tot_len, tmr, sec, msec, speed);
 
-    f_unlink(path); /* delete file here */
+    f_unlink((char *)path); /* delete file here */
 
     return FR_OK;
 }

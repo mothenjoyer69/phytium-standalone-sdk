@@ -63,13 +63,6 @@ struct _payload
     unsigned char data[];
 };
 
-static char flg_cnt;
-/* Globals */
-static struct _payload *i_payload;
-static int rnum = 0;
-static int err_cnt = 0;
-static int ept_deleted = 0;
-
 /************************** 资源表定义，与linux协商一致 **********/
 static struct remote_resource_table __resource resources __attribute__((used)) = {
 	/* Version */

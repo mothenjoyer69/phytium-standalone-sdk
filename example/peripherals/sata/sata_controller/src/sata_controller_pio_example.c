@@ -71,7 +71,7 @@ int FSataControllerPioExample()
     printf("Test sata read and write in host %d block %d\n", ahci_host, start_blk);
 
     /*write data*/
-    char write_buf[FSATA_BLOCK_SIZE] = "Sata Controller Pio Write Successfully!!!";
+    u8 write_buf[FSATA_BLOCK_SIZE] = "Sata Controller Pio Write Successfully!!!";
     ret = FSataControllerReadWrite(ahci_host, start_blk, blk_num, write_buf, SATA_PIO_WRITE_MODE);
     if (ret != FT_SUCCESS)
     {
@@ -80,7 +80,7 @@ int FSataControllerPioExample()
     }
 
     /*read data*/
-    char read_buf[FSATA_BLOCK_SIZE];
+    u8 read_buf[FSATA_BLOCK_SIZE];
     ret = FSataControllerReadWrite(ahci_host, start_blk, blk_num, read_buf, SATA_PIO_READ_MODE);
     if (ret != FT_SUCCESS)
     {

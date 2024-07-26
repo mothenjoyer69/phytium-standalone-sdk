@@ -32,9 +32,13 @@
 #include "shell_port.h"
 #endif
 
-#include "spim_polled_loopback_mode_example.h"
-#include "spim_intr_loopback_mode_example.h"
+
 #include "spim_flash_example.h"
+#include "spim_intr_trigger_test.h"
+#include "spim_intr_loopback_mode_example.h"
+#include "spim_polled_loopback_mode_example.h"
+#include "spim_pressure_test.h"
+
 /************************** Constant Definitions *****************************/
 
 /**************************** Type Definitions *******************************/
@@ -55,6 +59,9 @@ int main()
     FSpimPolledLoopbackExample();
     FSpimIntrLoopbackExample();
     FSpimFlashExample();
+    FSpimIntrTriggerTest();
+    FSpimPressureTest();
+    
 #endif
 
     return 0;

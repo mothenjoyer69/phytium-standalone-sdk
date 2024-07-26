@@ -371,7 +371,6 @@ FError FGmacPhyReset(FGmac *instance_p, u32 phy_address)
 {
     FError ret = FGMAC_ERR_PHY_NOT_SUPPORT;
     u16 control;
-    uintptr base_addr = instance_p->config.base_addr;
     ret = FGmacWritePhyReg(instance_p, phy_address, FGMAC_PHY_MII_CTRL_REG, FGMAC_PHY_MII_CR_RESET);
     if (FGMAC_SUCCESS != ret)
     {
@@ -450,7 +449,6 @@ static FError FGmacGetPhySpecialStatus(FGmac *instance_p, u32 phy_address)
 FError FGmacPhyCfgInitialize(FGmac *instance_p,u32 reset_flag)
 {
     FASSERT(instance_p);
-    uintptr base_addr = instance_p->config.base_addr;
     FError ret = FGMAC_SUCCESS;
     u32 phy_addr;
 
@@ -520,7 +518,6 @@ FError FGmacPhyCfgInitialize(FGmac *instance_p,u32 reset_flag)
 FError FGmacPhyCfgDeInitialize(FGmac *instance_p)
 {
     FASSERT(instance_p);
-    uintptr base_addr = instance_p->config.base_addr;
     FError ret = FGMAC_SUCCESS;
     u32 phy_addr;
 

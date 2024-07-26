@@ -178,7 +178,7 @@ static void FPwmTimInterruptEnable(FPwmCtrl *pctrl, u32 channel)
  * @param {u32} channel, pwm module's channel, 0/1
  * @return
  */
-static void FPwmTimInterruptDisable(FPwmCtrl *pctrl, u32 channel)
+_UNUSED static void FPwmTimInterruptDisable(FPwmCtrl *pctrl, u32 channel)
 {
     FASSERT(pctrl != NULL);
     u32 reg_val = 0;
@@ -426,10 +426,7 @@ static void FPwmDbFallCycleSet(FPwmCtrl *pctrl, u16 fall_edge_delay)
     FASSERT(pctrl != NULL);
     FASSERT(fall_edge_delay < FPWM_DB_DLY_MAX);
     u32 reg_val = 0;
-    uintptr pwm_base_addr = pctrl->config.pwm_base_addr;
     uintptr db_base_addr = pctrl->config.db_base_addr;
-
-    u32 pwm_period = FPWM_READ_REG32(pwm_base_addr, FPWM_PERIOD_OFFSET);
 
     reg_val = FPWM_READ_REG32(db_base_addr, FPWM_DB_DLY_OFFSET);
     reg_val &= (~FPWM_DB_DLY_FALL_MASK);
@@ -449,10 +446,7 @@ static void FPwmDbRiseCycleSet(FPwmCtrl *pctrl, u16 rise_edge_delay)
     FASSERT(pctrl != NULL);
     FASSERT(rise_edge_delay < FPWM_DB_DLY_MAX);
     u32 reg_val = 0;
-    uintptr pwm_base_addr = pctrl->config.pwm_base_addr;
     uintptr db_base_addr = pctrl->config.db_base_addr;
-
-    u32 pwm_period = FPWM_READ_REG32(pwm_base_addr, FPWM_PERIOD_OFFSET);
 
     reg_val = FPWM_READ_REG32(db_base_addr, FPWM_DB_DLY_OFFSET);
     reg_val &= (~FPWM_DB_DLY_RISE_MASK);

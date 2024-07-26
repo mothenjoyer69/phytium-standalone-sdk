@@ -180,7 +180,7 @@ static void EthLinkTransDoneCallback(void *param)
 static void GmacReceiveCallBack(void *args)
 {
     LWIP_ASSERT("args != NULL", (args != NULL));
-    struct LwipPort *gmac_netif_p;
+    _UNUSED struct LwipPort *gmac_netif_p;
     FGmacLwipPort *instance_p = (FGmacLwipPort *)args;
     gmac_netif_p = (struct LwipPort *)instance_p->stack_pointer;
     instance_p->ri_is_call=1;
@@ -369,7 +369,6 @@ int FGmacLwipPortRxComplete(FGmacLwipPort *instance_p)
 void *FGmacLwipPortRx(FGmacLwipPort *instance_p)
 {
     struct pbuf *p = NULL;
-    struct pbuf *q = NULL;
     u16 length = 0;
     u8 *buffer;
     volatile FGmacDmaDesc *dma_rx_desc;
@@ -564,7 +563,7 @@ error:
 }
 
 
-static u32 FGmacPhyLinkDetect(FGmac *instance_p, u32 phy_addr)
+_UNUSED static u32 FGmacPhyLinkDetect(FGmac *instance_p, u32 phy_addr)
 {
 	u16 status;
 

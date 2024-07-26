@@ -48,15 +48,6 @@
 static FError FI2cReset(FI2c *instance_p);
 
 /************************** Variable Definitions *****************************/
-static const char *FI2C_ERROR_CODE_MSG[FI2C_NUM_OF_ERR_CODE] =
-{
-    "FI2C_SUCCESS : fi2c success",
-    "FI2C_ERR_INVAL_PARM : fi2c invalid input parameters",
-    "FI2C_ERR_NOT_READY : fi2c driver is not ready",
-    "FI2C_ERR_TIMEOUT : fi2c wait timeout",
-    "FI2C_ERR_NOT_SUPPORT : fi2c not support operation",
-    "FI2C_ERR_INVAL_STATE : fi2c invalid state"
-};
 
 /**
  * @name: FI2cCfgInitialize
@@ -169,28 +160,4 @@ static FError FI2cReset(FI2c *instance_p)
     }
 
     return ret;
-}
-
-/**
- * @name: FI2cErrorToMessage
- * @msg: 获取I2C模块错误码对应的错误信息
- * @return {const char *}, 错误码信息，NULL表示失败
- * @param {FError} error, I2C输入错误码
- */
-const char *FI2cErrorToMessage(FError error)
-{
-    const char *msg = NULL;
-    if (FI2C_SUCCESS != error && ((FI2C_ERR_CODE_PREFIX != error) & (FT_ERRCODE_SYS_MODULE_MASK | FT_ERRCODE_SUB_MODULE_MASK)))
-    {
-        /* if input error do not belong to this module */
-        return msg;
-    }
-    u32 index = error & FT_ERRCODE_TAIL_VALUE_MASK;
-
-    if (index < FI2C_NUM_OF_ERR_CODE)
-    {
-        msg = FI2C_ERROR_CODE_MSG[index];
-    }
-
-    return msg;
 }

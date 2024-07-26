@@ -27,6 +27,7 @@
 
 /***************************** Include Files *********************************/
 #include "ferror_code.h"
+#include "fxmac.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -54,6 +55,7 @@ extern "C"
 #define PHY_CONTROL_LINKSPEED_100M 0x2000
 #define PHY_CONTROL_LINKSPEED_10M 0x0000
 #define PHY_CONTROL_RESET_MASK 0x8000
+#define PHY_CONTROL_LOOPBACK_MASK 0x4000
 
 #define PHY_CONTROL_AUTONEGOTIATE_ENABLE 0x1000
 #define PHY_CONTROL_AUTONEGOTIATE_RESTART 0x0200
@@ -91,8 +93,8 @@ extern "C"
 
 /**************************** Type Definitions *******************************/
 
-typedef FError(*EthPhyWrite)(void *instance_p, u32 phy_address, u32 phy_reg_offset, u16 phy_data);
-typedef FError(*EthPhyRead)(void *instance_p, u32 phy_address, u32 phy_reg_offset, u16 *phy_data_p);
+typedef FError(*EthPhyWrite)(FXmac *instance_p, u32 phy_address, u32 phy_reg_offset, u16 phy_data);
+typedef FError(*EthPhyRead)(FXmac *instance_p, u32 phy_address, u32 phy_reg_offset, u16 *phy_data_p);
 
 /************************** Variable Definitions *****************************/
 

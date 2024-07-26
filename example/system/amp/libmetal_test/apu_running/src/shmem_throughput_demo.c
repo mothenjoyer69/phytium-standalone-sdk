@@ -154,7 +154,7 @@ static int measure_shmem_throughput(struct channel_s *ch)
 	void *lbuf = NULL;
 	int ret = 0;
 	u64 s=0, i=0;
-	u64 tstart=0,tend=0,tdiff=0;
+	u64 tstart=0,tend=0;
 	u32 rx_count, rx_avail, tx_count, iterations;
 	unsigned long tx_avail_offset, rx_avail_offset;
 	unsigned long tx_addr_offset, rx_addr_offset;

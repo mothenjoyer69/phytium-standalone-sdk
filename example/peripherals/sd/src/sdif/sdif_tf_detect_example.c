@@ -71,7 +71,6 @@ static sdmmc_sd_t s_inst;
 /* function of TF card detect example */
 int FSdifTFCardDetectExample(boolean is_uhs_card, uint32_t card_clock)
 {
-    int ret = 0;
     status_t err = 0;
 
     FSdifTimingInit();

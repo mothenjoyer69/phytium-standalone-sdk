@@ -49,7 +49,9 @@ void SlaveTestCode(void)
 
 int main(void)
 {
-    SlaveTestCode() ;
+    SlaveTestCode();
+
+    return 0;
 }
 
 

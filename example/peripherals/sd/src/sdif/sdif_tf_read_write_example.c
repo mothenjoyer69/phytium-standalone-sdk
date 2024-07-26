@@ -75,7 +75,6 @@ static sdmmc_sd_t s_inst;
 /* function of TF card read and write example */
 int FSdifTfCardReadWriteExample(boolean is_uhs_card, uint32_t card_clock)
 {
-    int ret = 0;
     status_t err = 0;
 
     FSdifTimingInit();
@@ -120,7 +119,7 @@ int FSdifTfCardReadWriteExample(boolean is_uhs_card, uint32_t card_clock)
         if (kStatus_Success != err)
         {
             FSD_ERROR("TF card write fail.");
-            ret = FSD_EXAMPLE_READ_WRITE_FAILED;
+            err = FSD_EXAMPLE_READ_WRITE_FAILED;
             goto err_exit;
         }
 
@@ -135,7 +134,7 @@ int FSdifTfCardReadWriteExample(boolean is_uhs_card, uint32_t card_clock)
         else
         {
             FSD_ERROR("TF card read fail.");
-            ret = FSD_EXAMPLE_READ_WRITE_FAILED;
+            err = FSD_EXAMPLE_READ_WRITE_FAILED;
             goto err_exit;
         }
     }

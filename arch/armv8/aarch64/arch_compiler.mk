@@ -158,6 +158,7 @@ endif
 # Enable all warnings if enabled
 ifeq ($(CONFIG_DEBUG_ENABLE_ALL_WARNING),y)
   ARCH_DEBUG += -Wall
+  ARCH_DEBUG += -Wno-format
 endif
 
 

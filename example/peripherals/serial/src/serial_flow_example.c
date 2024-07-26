@@ -70,7 +70,7 @@ static volatile int total_error_count;
 /************************** Function Prototypes ******************************/
 
 /******************************* Functions ***********************************/
-static void IntrTestHandler(void *args, u32 event, u32 event_data)
+_UNUSED static void IntrTestHandler(void *args, u32 event, u32 event_data)
 {
     /* All of the data has been sent */
     if (event == FPL011_EVENT_SENT_DATA)

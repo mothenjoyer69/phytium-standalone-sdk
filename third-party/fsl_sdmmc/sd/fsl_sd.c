@@ -2514,7 +2514,6 @@ status_t FSDMMCHOST_CmdSwitch(sd_card_t *card)
 
     sdmmchost_transfer_t content = {0};
     sdmmchost_cmd_t command      = {0};
-    sdmmchost_data_t data        = {0};
     status_t error               = kStatus_Success;
 
     if (kStatus_Success != SD_SendApplicationCmd(card, card->relativeAddress))

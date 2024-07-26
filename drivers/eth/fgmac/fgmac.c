@@ -298,7 +298,6 @@ void FGmacControllerDuplexConfig(FGmac *instance_p, u32 duplex)
 static FError FGmacControllerConfigure(FGmac *instance_p)
 {
     FASSERT(instance_p);
-    FGmacMacAddr mac_addr;
     uintptr base_addr = instance_p->config.base_addr;
     FError ret = FGMAC_SUCCESS;
     u32 reg_val = 0;

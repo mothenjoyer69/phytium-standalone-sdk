@@ -136,7 +136,6 @@ FError FSataControllerInit(u32 ahci_host)
         FSATA_ERROR("FSataAhciInit sata failed, ret: 0x%x", ret);
         return FSATA_ERR_OPERATION;
     }
-    u32 port_map = sata_device[instance_id].port_map;
     /* command list address must be 1K-byte aligned */
     ret = FSataAhciPortStart(&sata_device[instance_id], port, (uintptr)mem);
     if (FSATA_SUCCESS != ret)
@@ -157,7 +156,7 @@ FError FSataControllerInit(u32 ahci_host)
 
 FError FSataControllerReadWrite(u8 ahci_host, u32 blk, u32 blk_num, u8 *buffer, u32 trans_type)
 {
-    FError ret;
+    FError ret = FT_SUCCESS;
     u32 instance_id = ahci_host;
 
     if (ahci_host >= FSATA_NUM)

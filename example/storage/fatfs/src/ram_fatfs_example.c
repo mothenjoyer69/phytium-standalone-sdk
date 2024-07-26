@@ -55,7 +55,6 @@ int FRamFatfsExample()
     int ret = 0;
 
     MKFS_PARM opt = {0};
-    u32 sectors = 30000;
     /*cyc test time*/
     u32 cyc = 3;
     /*set the mount point*/

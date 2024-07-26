@@ -33,7 +33,6 @@
 #include "fi2c_hw.h"
 #include "fes8388.h"
 
-static FIOPadCtrl iopad_ctrl;
 static FI2c master_i2c_instance;
 
 

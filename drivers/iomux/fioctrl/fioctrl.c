@@ -45,12 +45,12 @@
 #define FIOCTRL_INFO(format, ...)  FT_DEBUG_PRINT_I(FIOCTRL_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FIOCTRL_DEBUG(format, ...) FT_DEBUG_PRINT_D(FIOCTRL_DEBUG_TAG, format, ##__VA_ARGS__)
 
-#define FIOCTRL_ASSERT_REG_OFF(pin) FASSERT_MSG(((pin.reg_off >= FIOCTRL_REG_OFFSET_MIN) && (pin.reg_off <= FIOCTRL_REG_OFFSET_MAX)), "invalid pin register off @%d", (pin.reg_off))
-#define FIOCTRL_ASSERT_FUNC(func) FASSERT_MSG((func < FIOCTRL_NUM_OF_FUNC), "invalid func as %d", (func))
-#define FIOCTRL_ASSERT_PULL(pull) FASSERT_MSG((pull < FIOCTRL_NUM_OF_PULL), "invalid pull as %d", (pull))
+#define FIOCTRL_ASSERT_REG_OFF(pin) FASSERT_MSG(((pin.reg_off >= FIOCTRL_REG_OFFSET_MIN) && (pin.reg_off <= FIOCTRL_REG_OFFSET_MAX)), "invalid pin register off @%d", (unsigned int)(pin.reg_off))
+#define FIOCTRL_ASSERT_FUNC(func) FASSERT_MSG((func < FIOCTRL_NUM_OF_FUNC), "invalid func as %d", (unsigned int)(func))
+#define FIOCTRL_ASSERT_PULL(pull) FASSERT_MSG((pull < FIOCTRL_NUM_OF_PULL), "invalid pull as %d", (unsigned int)(pull))
 
-#define FIOCTRL_ASSERT_DELAY_REG_OFF(pin) FASSERT_MSG(((pin.reg_off >= FIOCTRL_DELAY_REG_OFFSET_MIN) && (pin.reg_off <= FIOCTRL_DELAY_REG_OFFSET_MAX)), "invalid delay pin register off @%d", (pin.reg_off))
-#define FIOCTRL_ASSERT_DELAY(delay) FASSERT_MSG(((delay) < FIOCTRL_NUM_OF_DELAY), "invalid delay as %d", (delay));
+#define FIOCTRL_ASSERT_DELAY_REG_OFF(pin) FASSERT_MSG(((pin.reg_off >= FIOCTRL_DELAY_REG_OFFSET_MIN) && (pin.reg_off <= FIOCTRL_DELAY_REG_OFFSET_MAX)), "invalid delay pin register off @%d", (unsigned int)(pin.reg_off))
+#define FIOCTRL_ASSERT_DELAY(delay) FASSERT_MSG(((delay) < FIOCTRL_NUM_OF_DELAY), "invalid delay as %d", (unsigned int)(delay));
 
 /************************** Function Prototypes ******************************/
 

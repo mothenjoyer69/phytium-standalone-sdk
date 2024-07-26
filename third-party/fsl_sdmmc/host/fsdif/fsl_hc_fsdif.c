@@ -37,7 +37,6 @@ typedef struct _fsdiohost_dev_
 /*******************************************************************************
  * Prototypes
  ******************************************************************************/
-/*!
 
 /*******************************************************************************
  * Variables
@@ -391,7 +390,6 @@ static status_t FSDIFHOST_TransferFunction_Poll(sdmmchost_t *host, sdmmchost_tra
     fsdifhost_dev_t *dev = (fsdifhost_dev_t *)host->dev;
     FSdifCmdData *cmd_data = &(dev->cmd_pkg);
     FSdifData *trans_data = &(dev->dat_pkg);
-    uint32_t timeout = 100;
 
     status = FSDIFHOST_PreCommand(host, content);
     if (kStatus_Success != status)
@@ -621,7 +619,6 @@ static void FSDIFHOST_ConvertDataToLittleEndian(sdmmchost_t *host, uint32_t *dat
 
 static void FSDIFHOST_SetupIrq(FSdif *ctrl_p)
 {
-    uintptr base_addr = ctrl_p->config.base_addr;
     u32 cpu_id = 0;
 
     GetCpuId(&cpu_id);

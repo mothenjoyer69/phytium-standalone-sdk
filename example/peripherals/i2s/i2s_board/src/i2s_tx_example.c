@@ -52,7 +52,9 @@ static FMemp memp;
 static u8 memp_buf[SZ_4M] = {0};
 
 /* 音频文件存放地址 */
-static u32 tx_buf = 0xa0000000;
+#define PER_BUFFER_SIZE  16384/*录制时每个buffer的大小，单位字节*/
+#define TX_RX_BUF_LEN         100* 16384/*录制时总buffer的大小，一共10个buff,单位字节*/
+static u32 tx_buf[TX_RX_BUF_LEN] __attribute__((aligned(FDDMA_DDR_ADDR_ALIGMENT))) = {0};
 
 #if defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_E2000D_DEMO_BOARD)
     #include "fes8336.h"
@@ -66,13 +68,13 @@ static u32 tx_buf = 0xa0000000;
 /************************** Function *****************************************/
 static void FI2sTransFlowCallback(void *param)
 {
-    FI2s *instance_p = (FI2s *)param;
+    _UNUSED FI2s *instance_p = (FI2s *)param;
     return;
 }
 
 static void FI2sTransIdleCallback(void *param)
 {
-    FI2s *instance_p = (FI2s *)param;
+    _UNUSED FI2s *instance_p = (FI2s *)param;
     return;
 }
 
@@ -97,9 +99,6 @@ static void FI2sIrqSet(FI2s *instance_p)
 
 static void FI2sIrqAllEnable(FI2s *instance_p)
 {
-    int channel = 0;
-    uintptr address = instance_p->config.base_addr;
-    u32 id = instance_p->config.instance_id;
     FI2SIntrEventType event_type = FI2S_INTR_TRANS_FO;
 
     for (event_type = 0; event_type <= FI2S_INTR_TRANS_FE; event_type++)
@@ -120,7 +119,6 @@ static void FDdmaSetupInterrupt(FDdma *const instance)
 {
     FASSERT(instance);
     FDdmaConfig *config = &instance->config;
-    uintptr base_addr = config->base_addr;
     u32 cpu_id = 0;
 
     GetCpuId(&cpu_id);
@@ -247,7 +245,6 @@ FError FI2sDdmaMemoryToDeviceCopy(u32 chan_id, u32 work_mode, uintptr src, fsize
     {
 
         FDdmaClearChanIrq(ddmac_config.base_addr, chan, ddmac_config.caps);
-        u32 status = FDdmaReadReg(ddmac_config.base_addr, FDDMA_STA_OFFSET);
     }
 
     FDdmaBdlDesc *bdl_desc_list = FMempMallocAlign(&memp, bdl_num * sizeof(FDdmaBdlDesc), FDDMA_BDL_ADDR_ALIGMENT); /* DDMA描述符首地址需128字节对齐 */
@@ -312,8 +309,6 @@ FError FI2sDdmaTxExample(void)
     FError ret = FI2S_SUCCESS;
     const u32 ddma_id = ddma_ctrl_id; /* I2S所绑定的DDMA */
     const u32 channel = 0; /* 发送通道为DDMA通道0 */
-    u32 total_byte = 100 * 16384; /* 播放音频的最大长度，此值为自定义 */
-    u32 per_buffer_len = 16384; /* 每一个BDL描述符所负责的数据长度，请保持total_byte是per_buffer_len的倍数 */
     u32 work_mode = AUDIO_PCM_STREAM_PLAYBACK; /* playback mode */
     u32 word_length = AUDIO_PCM_STREAM_WORD_LENGTH_24; /* 24-bits word length */
 #if defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_E2000D_DEMO_BOARD)
@@ -341,7 +336,7 @@ FError FI2sDdmaTxExample(void)
         return ret;
     }
 
-    FI2sDdmaMemoryToDeviceCopy(channel, work_mode, (uintptr)tx_buf, total_byte, per_buffer_len);
+    FI2sDdmaMemoryToDeviceCopy(channel, work_mode, (uintptr)tx_buf, TX_RX_BUF_LEN, PER_BUFFER_SIZE);
 
     return ret;
 }

@@ -127,6 +127,8 @@ enum
 #define FSPIM_CTRL_R1_NDF(x)         (GENMASK(15, 0) & ((x) << 0))
 #define FSPIM_CTRL_R1_NDF_64KB       0b11
 
+#define FSPIM_CTRL_R1_NDF_MAX         0x10000
+
 /** @name FSPIM_SSIENR_OFFSET Register
  */
 #define FSPIM_SSIENR_SSI_EN(x)       ((x) << 0) /* SPI 使能启用和禁用所有 SPI 操作 */
@@ -287,8 +289,8 @@ enum
 #define FSPIM_MAX_FIFO_DEPTH           256
 #define FSPIM_TIMEOUT                  256
 
-#define FSPIM_TX_DMA_LEVEL             0x10
-#define FSPIM_RX_DMA_LEVEL             0xf
+#define FSPIM_TX_DMA_LEVEL             0x0
+#define FSPIM_RX_DMA_LEVEL             0x0
 
 #define FSPIM_ONE_BYTE_DATA_MASK       0xff
 #define FSPIM_TWO_BYTE_DATA_MASK       0xffff

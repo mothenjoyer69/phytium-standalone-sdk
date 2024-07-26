@@ -111,7 +111,6 @@ void FSdifSdioCardIntCallback(void *data)
 
 int FSdifSdioCardDetectExample(void)
 {
-    int ret = 0;
     status_t err = 0;
     
     FSdifTimingInit();

@@ -101,7 +101,7 @@ static void rpmsg_service_unbind(struct rpmsg_endpoint *ept)
 	ept_deleted = 1;
 }
 
-static void rpmsg_name_service_bind_cb(struct rpmsg_device *rdev,
+_UNUSED static void rpmsg_name_service_bind_cb(struct rpmsg_device *rdev,
 				       const char *name, uint32_t dest)
 {
 	NO_COPY_MASTER_DEBUG_I("new endpoint notification is received.\r\n");

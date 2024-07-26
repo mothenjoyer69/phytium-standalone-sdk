@@ -25,5 +25,10 @@ DRIVERS_CSRCS += \
     fxmac_options.c\
     fxmac_phy.c\
     fxmac_sinit.c
+
+ifdef CONFIG_FXMAC_PHY_YT
+    DRIVERS_CSRCS += phy/yt/phy_yt.c
+endif
+
 endif
 

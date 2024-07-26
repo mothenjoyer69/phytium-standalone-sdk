@@ -32,9 +32,6 @@
 extern "C" {
 #endif
 
-/*记录当前系统中有多少个remoteproc设备*/
-static u32 remoteproc_online_mask = 0 ;
-
 #define MASTER_DRIVER_EPT_ADDR    (0x3 + 1024)
 #define SLAVE_DEVICE_00_EPT_ADDR   (0x4 + 1024)
 

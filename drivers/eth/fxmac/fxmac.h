@@ -31,7 +31,6 @@
 #include "ferror_code.h"
 #include "fxmac_hw.h"
 #include "fxmac_bdring.h"
-#include "fxmac_phy.h"
 #include "fparameters.h"
 
 #ifdef __cplusplus
@@ -328,20 +327,13 @@ void FXmacStop(FXmac *instance_p);
 void FXmacSetQueuePtr(FXmac *instance_p, uintptr QPtr, u8 QueueNum,
                       u32 direction);
 
-/* phy interface */
-FError FXmacPhyWrite(FXmac *instance_p, u32 phy_address,
-                     u32 register_num, u16 phy_data);
-
-FError FXmacPhyRead(FXmac *instance_p, u32 phy_address,
-                    u32 register_num, u16 *phydat_aptr);
-
-FError FXmacPhyInit(FXmac *instance_p, u32 speed, u32 duplex_mode, u32 autonegotiation_en,u32 reset_flag);
-
 void FXmacSelectClk(FXmac *instance_p);
 
 FError FXmacSetHandler(FXmac *instance_p, u32 handler_type, void *func_pointer, void *call_back_ref);
 /* interrupt */
 void FXmacIntrHandler(s32 vector, void *args);
+
+void FXmacQueueIrqDisable(FXmac *instance_p, u32 queue_num, u32 mask);
 
 void FXmacClearHash(FXmac *instance_p);
 

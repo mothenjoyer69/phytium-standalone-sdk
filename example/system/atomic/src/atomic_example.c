@@ -43,9 +43,9 @@
 
 /************************** Function *****************************************/
 
-void FAtomicExample(void)
+int FAtomicExample(void)
 {
-    int ret;
+    int ret = 0;
     int i = 0;
     u32 count = 0;
 
@@ -107,4 +107,5 @@ void FAtomicExample(void)
 
     printf("Atomic example test [success].\r\n");
 
+    return ret;
 }

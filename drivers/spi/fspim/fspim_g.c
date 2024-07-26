@@ -55,7 +55,12 @@ const FSpimConfig FSPIM_CONFIG_TBL[FSPI_NUM] =
         .n_bytes      = 1,
         .en_test      = FALSE,
         .en_dma       = FALSE,
-        .caps         = FSPIM0_DMA_CAPACITY
+        .caps         = FSPIM0_DMA_CAPACITY,
+        .tx_fifo_threshold  = 0,
+        .rx_fifo_threshold  = 0,
+        .rx_dma_level       = FSPIM_RX_DMA_LEVEL,
+        .tx_dma_level       = FSPIM_TX_DMA_LEVEL,
+
     },
     [FSPI1_ID] =
     {
@@ -69,7 +74,11 @@ const FSpimConfig FSPIM_CONFIG_TBL[FSPI_NUM] =
         .n_bytes      = 1,
         .en_test      = FALSE,
         .en_dma       = FALSE,
-        .caps         = FSPIM1_DMA_CAPACITY
+        .caps         = FSPIM1_DMA_CAPACITY,
+        .tx_fifo_threshold  = 0,
+        .rx_fifo_threshold  = 0,
+        .rx_dma_level       = FSPIM_RX_DMA_LEVEL,
+        .tx_dma_level       = FSPIM_TX_DMA_LEVEL,
     },
 #if defined(FSPI2_ID)
     [FSPI2_ID] =
@@ -84,7 +93,11 @@ const FSpimConfig FSPIM_CONFIG_TBL[FSPI_NUM] =
         .n_bytes      = 1,
         .en_test      = FALSE,
         .en_dma       = FALSE,
-        .caps         = FSPIM2_DMA_CAPACITY
+        .caps         = FSPIM2_DMA_CAPACITY,
+        .tx_fifo_threshold  = 0,
+        .rx_fifo_threshold  = 0,
+        .rx_dma_level       = FSPIM_RX_DMA_LEVEL,
+        .tx_dma_level       = FSPIM_TX_DMA_LEVEL,
     },
 #endif
 
@@ -101,7 +114,11 @@ const FSpimConfig FSPIM_CONFIG_TBL[FSPI_NUM] =
         .n_bytes      = 1,
         .en_test      = FALSE,
         .en_dma       = FALSE,
-        .caps         = FSPIM3_DMA_CAPACITY
+        .caps         = FSPIM3_DMA_CAPACITY,
+        .tx_fifo_threshold  = 0,
+        .rx_fifo_threshold  = 0,
+        .rx_dma_level       = FSPIM_RX_DMA_LEVEL,
+        .tx_dma_level       = FSPIM_TX_DMA_LEVEL,
     },
 #endif
 };

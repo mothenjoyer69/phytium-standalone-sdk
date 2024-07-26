@@ -194,7 +194,7 @@ static const ff_diskio_driver_t ram_disk_drv =
 void ff_diskio_register_ram(BYTE pdrv)
 {
     ff_ram_disk *disk = &ram_disk;    
-    FMmuMap(ram_disk.base,ram_disk.base,ram_disk.sector_cnt * ram_disk.sector_sz,ram_disk.mem_attr) ;
+    FMmuMap((uintptr_t)ram_disk.base, (uintptr_t)ram_disk.base, ram_disk.sector_cnt * ram_disk.sector_sz,ram_disk.mem_attr) ;
     disk->pdrv = pdrv; /* assign volume for ram disk */
     ff_diskio_register(pdrv, &ram_disk_drv);
 

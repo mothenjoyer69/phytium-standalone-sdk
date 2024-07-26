@@ -248,14 +248,10 @@ static void ethernetif_deinit(struct netif *netif)
  */
 static err_t low_level_init(struct netif *netif)
 {
-    uintptr mac_address = (uintptr)(netif->state);
     struct LwipPort *gmac_netif_p;
     FGmacLwipPort *instance_p;
-    FGmac *gmac_p = NULL;
     FError ret;
-    u32 dmacrreg;
     FtLwipPortGmacPhyControl os_config;
-    s32_t status = FT_SUCCESS;
     FASSERT(netif != NULL);
     FASSERT(netif->state != NULL);
     UserConfig *config_p;
@@ -441,8 +437,6 @@ static void gmac_hash_update (struct netif *netif, u8_t *ip_addr,
 
 static err_t gmac_filter_update (struct netif *netif, const ip4_addr_t *group,enum netif_mac_filter_action action)
 {
-	u8_t temp_mask;
-	unsigned int i;
 	u8_t * ip_addr = (u8_t *) group;
 
 	if ((ip_addr[0] < 224) && (ip_addr[0] > 239)) 
@@ -470,6 +464,8 @@ static err_t gmac_filter_update (struct netif *netif, const ip4_addr_t *group,en
                 ("%s: Multicast MAC address successfully removed.\r\n", __func__));
         return ERR_OK;
 	}
+
+    return ERR_ARG;
 }
 #endif
 

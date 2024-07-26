@@ -499,9 +499,7 @@ void LwipPortDhcpLoop(u32 period_msec_cnt)
 void LwipPortDhcpSet(struct netif *netif ,boolean is_enabled) 
 {
 	#if LWIP_DHCP
-	struct LwipPort *emac;
 	FASSERT(netif != NULL);
-	emac = (struct LwipPort *)netif->state;
 
     if(TRUE == is_enabled)
     {

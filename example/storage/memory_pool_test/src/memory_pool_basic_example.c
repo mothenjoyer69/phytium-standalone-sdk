@@ -71,7 +71,7 @@ static void MemoryPoolUsage(FMemp *memp)
 }
 
 /* to tell if addr is aligned */
-static boolean MemoryPoolIsAligned(void *addr, u32 alignment)
+static void MemoryPoolIsAligned(void *addr, u32 alignment)
 {
     printf("%p %s by %d\r\n", addr,
            ((uintptr)addr % alignment == 0) ? "is aligned" : "is not aligned",
@@ -83,12 +83,12 @@ int MemoryPoolBasicExample(void)
 {
     FError ret = FMEMP_SUCCESS;
     FMemp memp;
-    Dummy *dummy1;
-    u8 *dummy0;
-    u8 *dummy2;
-    u8 *dummy4;
+    Dummy *dummy1 = NULL;
+    u8 *dummy0 = NULL;
+    u8 *dummy2 = NULL;
+    u8 *dummy4 = NULL;
     u32 alignment;
-    u64 *dummy3;
+    u64 *dummy3 = NULL;
 
     /* memory pool init */
     memset(&memp, 0, sizeof(memp));
@@ -188,24 +188,23 @@ int MemoryPoolBasicExample(void)
     FMemListAll(&memp);
 
 err_ret:
-    if (&memp)
-    {
-        if (dummy0) /* free all memroy */
-            FMEMP_FREE(&memp, dummy0);
-        if (dummy1)
-            FMEMP_FREE(&memp, dummy1);
-        if (dummy2)
-            FMEMP_FREE(&memp, dummy2);
-        if (dummy3)
-            FMEMP_FREE(&memp, dummy3);
-        if (dummy4)
-            FMEMP_FREE(&memp, dummy4);
 
-        printf("FMempFree() done.\r\n");
-        FMemListAll(&memp);
+    if (dummy0) /* free all memroy */
+        FMEMP_FREE(&memp, dummy0);
+    if (dummy1)
+        FMEMP_FREE(&memp, dummy1);
+    if (dummy2)
+        FMEMP_FREE(&memp, dummy2);
+    if (dummy3)
+        FMEMP_FREE(&memp, dummy3);
+    if (dummy4)
+        FMEMP_FREE(&memp, dummy4);
+    
+    printf("FMempFree() done.\r\n");
 
-        FMempRemove(&memp); /* destory memory pool */
-    }
+    FMemListAll(&memp);
+
+    FMempRemove(&memp); /* destory memory pool */
 
     if (ret == 0)
     {

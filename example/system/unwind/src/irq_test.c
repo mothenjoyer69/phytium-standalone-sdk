@@ -77,7 +77,6 @@ static void FGenericPhysicalTimerHandler(s32 vector, void *param)
 	printf("Physical Timer count: %ld, interval ticks: %lld\r\n",
 			 count,
 			 delta - delta_old);
-next:
 	
 	delta_old = delta;
 }

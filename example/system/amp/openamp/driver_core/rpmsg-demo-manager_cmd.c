@@ -270,6 +270,10 @@ int FRunningApp(struct rpmsg_device *rdev, void *priv)
         demo_flag++;
         return ret;
     }
+    else
+    {
+        return -1;
+    }
 }
 
 /*-----------------------------------------------------------------------------*

@@ -160,9 +160,6 @@ static struct FPcieCapabilityInfo extend_capability_list[] =
 
 static void FPcieShowRegs(FPcieEcam *instance_p, u8 bus, u8 device, u8 function, struct FPcieRegInfo *regs, u32 regs_num)
 {
-    u8  val_8 = 0;
-    u16 val_16 = 0;
-    u32 val_32 = 0;
     u32 config_data;
     u32 cnt ;
 

@@ -77,12 +77,16 @@ static void PCieIntxInit(FPcieEcam *instance_p)
 
 static FError FPcieInit(FPcieEcam *pcie_device)
 {
+    FError ret = FSATA_SUCCESS;
+
     FPcieEcamCfgInitialize(pcie_device, FPcieEcamLookupConfig(FPCIE_ECAM_INSTANCE0),NULL);
     FSATA_DEBUG("\n");
     FSATA_DEBUG("	PCI:\n");
     FSATA_DEBUG("	B:D:F			VID:PID			parent_BDF			class_code\n");
     FPcieEcamEnumerateBus(pcie_device,0) ;
     PCieIntxInit(pcie_device);    /*注册pcie intx中断处理函数*/
+
+    return ret;
 }
 
 static FError SataPcieIrqInstall(FSataCtrl *sata_device, FPcieEcam *pcie_device, u8 bus, u8 device, u8 function)
@@ -157,7 +161,6 @@ FError FSataPcieInit(u32 ahci_host)
     u32 class;
     const u32 class_code = PCI_CLASS_STORAGE_SATA_AHCI;
     uintptr bar_addr = 0;
-    u16 vid, did;
     const FSataConfig *config_p = NULL;
     u8 bus,device,function;
     u32 config_data ;
@@ -191,8 +194,6 @@ FError FSataPcieInit(u32 ahci_host)
         if (class == class_code)
         {
             FPcieEcamReadConfigSpace(&pcie_device,bus,device,function,FPCIE_CCR_ID_REG,&config_data) ;
-			vid = FPCIE_CCR_VENDOR_ID_MASK(config_data);
-			did = FPCIE_CCR_DEVICE_ID_MASK(config_data);
 
             FSATA_DEBUG("AHCI-PCI HOST found !!!, b.d.f = %x.%x.%x\n", bus, device, function);
 
@@ -262,7 +263,7 @@ FError FSataPcieInit(u32 ahci_host)
 
 FError FSataPcieReadWrite(u8 ahci_host, u32 blk, int blk_num, u8 *buffer, u32 trans_type)
 {
-    FError ret;
+    FError ret = FT_SUCCESS;
     u32 instance_id = ahci_host;
 
     if (ahci_host >= sata_host_count)

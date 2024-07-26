@@ -72,8 +72,6 @@ static sdmmc_partition_info s_part;
 /* function of TF card detect example */
 int FSdifTFCardPartitionExample(boolean is_uhs_card, uint32_t card_clock)
 {
-    int ret = 0;
-    int part_type = 0;
     status_t err = 0;
 
     FSdifTimingInit();

@@ -130,7 +130,6 @@ static void ipi_irq_handler(s32 vect_id, void *priv)
  */
 static int measure_shmem_latency(struct channel_s *ch)
 {
-	uint32_t apu_to_rpu_sum = 0, rpu_to_apu_sum = 0;
 	int i;
 	size_t s;
 	struct msg_hdr_s *msg_hdr;

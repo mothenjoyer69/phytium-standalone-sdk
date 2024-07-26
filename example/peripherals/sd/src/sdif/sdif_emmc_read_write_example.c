@@ -68,7 +68,6 @@ static sdmmc_mmc_t s_inst;
 /* function of eMMC detect example */
 int FSdifEmmcReadWriteExample(void)
 {
-    int ret = 0;
     status_t err = 0;
 
     FSdifTimingInit();
@@ -107,7 +106,7 @@ int FSdifEmmcReadWriteExample(void)
         if (kStatus_Success != err)
         {
             FSD_ERROR("TF card write fail.");
-            ret = FSD_EXAMPLE_READ_WRITE_FAILED;
+            err = FSD_EXAMPLE_READ_WRITE_FAILED;
             goto err_exit;
         }
 
@@ -120,7 +119,7 @@ int FSdifEmmcReadWriteExample(void)
         else
         {
             FSD_ERROR("eMMC read fail.");
-            ret = FSD_EXAMPLE_READ_WRITE_FAILED;
+            err = FSD_EXAMPLE_READ_WRITE_FAILED;
             goto err_exit;
         }
     }

@@ -121,7 +121,6 @@ static int FGicPpiTest(void)
 /* function of PPI intr example */
 int FPpiExample(void)
 {
-    int ret = FGIC_EXAMPLE_OK;
     int err = FGIC_EXAMPLE_OK;
 
     FGicPpiEarlyInit();

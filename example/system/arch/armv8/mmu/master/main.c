@@ -34,6 +34,7 @@
 extern void FMmuPageManagerTest(void) ;
 extern void FMmuVaGetPaSmallPageTest(void) ;
 extern void FMmuVaGetPaSectionBlockTest(void) ;
+extern void FMmuPaGetVaSmallPageTest(void) ;
 extern void FMmuPaGetVaSectionBlockTest(void) ;
 
 #endif

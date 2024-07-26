@@ -37,6 +37,7 @@
 #include "pin_gpio_intr_example.h"
 #include "pin_gpio_low_level_example.h"
 #include "pin_gpio_pwm_example.h"
+#include "pin_gpio_multi_input_example.h"
 /************************** Constant Definitions *****************************/
 
 /**************************** Type Definitions *******************************/

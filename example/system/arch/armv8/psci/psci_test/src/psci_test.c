@@ -47,6 +47,7 @@ int FPsciFeatureTest(void)
     printf("current core power state is 0x%x \r\n", affinity_power_state) ;
     printf("\n%s@%d: FPsciFeatureTest example [success].\r\n", __func__, __LINE__);
 
+    return 0;
 }
 
 

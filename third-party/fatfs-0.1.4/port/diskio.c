@@ -139,7 +139,6 @@ void ff_diskio_register(BYTE pdrv, const ff_diskio_driver_t* diskio_drv)
 
     if (diskio_drv_list[pdrv]) /* remove exist driver */
 	{
-        const ff_diskio_driver_t* im = diskio_drv_list[pdrv];
         diskio_drv_list[pdrv] = NULL;
     }
 

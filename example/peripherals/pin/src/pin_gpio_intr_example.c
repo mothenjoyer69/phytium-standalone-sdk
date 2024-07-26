@@ -185,6 +185,8 @@ int FPinGpioIntrExample(void)
     ret = FGpioCfgInitialize(&input_pin_instance, &input_cfg);
     FASSERT(ret == FT_SUCCESS);
 
+    irq_num = input_pin_instance.config.irq_num;
+    
     ret = FGpioCfgInitialize(&output_pin_instance, &output_cfg);
     FASSERT(ret == FT_SUCCESS);    
 
@@ -210,8 +212,8 @@ int FPinGpioIntrExample(void)
         goto exit;
     }
 
-    irq_num = input_pin_instance.config.irq_num;
     GetCpuId(&cpu_id);
+
     FPIN_TEST_INFO("cpu_id is cpu_id %d, irq_num %d", cpu_id, irq_num);
     InterruptSetTargetCpus(irq_num, cpu_id);
     InterruptSetPriority(irq_num, irq_priority); /* setup interrupt */

@@ -186,8 +186,8 @@
 
 /* Debug options */
 
-/* CONFIG_DEBUG_ENABLE_ALL_WARNING is not set */
-/* CONFIG_WALL_WARNING_ERROR is not set */
+#define CONFIG_DEBUG_ENABLE_ALL_WARNING
+#define CONFIG_WALL_WARNING_ERROR
 /* CONFIG_STRICT_PROTOTYPES is not set */
 /* CONFIG_DEBUG_SYMBOLS is not set */
 /* CONFIG_FRAME_POINTER is not set */

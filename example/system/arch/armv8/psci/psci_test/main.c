@@ -36,11 +36,11 @@
 
 int main(void)
 {
-    int ret = 0 ;
     fsleep_seconds(6) ;/*wait slave core shutdown*/
 #if defined(CONFIG_USE_LETTER_SHELL)
     LSUserShellLoop();
 #else
+    int ret;
     FPsciFeatureTest() ;
     fsleep_seconds(1) ;
     ret = FPsciHotplugTest() ;
@@ -54,6 +54,8 @@ int main(void)
         printf("\n%s@%d: FPsciHotplugTest example [success].\r\n", __func__, __LINE__);
     }
 #endif
+
+    return 0;
 }
 
 

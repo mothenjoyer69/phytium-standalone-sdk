@@ -53,8 +53,6 @@ extern "C"
 #define FSPIM_ERR_TRANS_FAIL    FT_MAKE_ERRCODE(ErrModBsp, ErrBspSpi, 6)
 #define FSPIM_ERR_DMA_INIT      FT_MAKE_ERRCODE(ErrModBsp, ErrBspSpi, 6)
 
-/* add up new error code above and plust FSPIM_ERR_CODE_MAX by ONE*/
-#define FSPIM_ERR_CODE_PREFIX  (FSPIM_ERR_TRANS_FAIL & (FT_ERRCODE_SYS_MODULE_MASK | FT_ERRCODE_SUB_MODULE_MASK))
 #define FSPIM_NUM_OF_ERR_CODE  8
 
 typedef enum
@@ -128,6 +126,14 @@ typedef enum
     FSPIM_SLAVE_ID_OPTION, /* 修改config中的slave id，并激活控制器相应片选 */
 } FSpimOption;
  
+
+typedef enum
+{
+    TRANS_WAY_POLL = 0,
+    TRANS_WAY_INTERRUPT,
+    TRANS_WAY_DDMA,
+    TRANS_WAY_END
+} FSpimTransWay;
 /**************************** Type Definitions *******************************/
 
 /**
@@ -148,6 +154,11 @@ typedef struct
     boolean              en_test;      /* Enable test mode */
     boolean              en_dma;       /* Enable DMA */
     u32                  caps;
+    FSpimTransWay        trans_way;    /*transfer way: poll, interrupt, ddma*/
+    u32                  tx_fifo_threshold;
+    u32                  rx_fifo_threshold;
+    u32                  rx_dma_level;
+    u32                  tx_dma_level;
 } FSpimConfig;
 
 typedef void (*FSpimEvtHandler)(void *instance_p, void *param);
@@ -202,9 +213,6 @@ FError FSpimTransferDMA(FSpim *instance_p);
 
 /* 控制片选信号 */
 void FSpimSetChipSelection(FSpim *instance_p, boolean on);
-
-/* 获取FSPIM模块错误码对应的错误信息 */
-const char *FSpimErrorToMessage(FError error);
 
 /* fspim_intr.c */
 /* 先发送后接收数据 (中断处理)，利用Fifo进行处理  */

@@ -126,7 +126,7 @@ int FSfudSpiMultiSlaveExample(void)
             goto exit;
         }
 
-        sprintf(write_buf, "write whatever u like to 0x%x", rw_start_addr);
+        sprintf((char *)write_buf, "write whatever u like to 0x%x", rw_start_addr);
         printf("%s\r\n", write_buf);
         ret = sfud_erase_write(flash, rw_start_addr, SFUD_FLASH_LEN, write_buf);
         if (ret)

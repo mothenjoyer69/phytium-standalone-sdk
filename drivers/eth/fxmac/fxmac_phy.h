@@ -25,6 +25,10 @@
 #ifndef FXMAC_PHY_H
 #define FXMAC_PHY_H
 
+#include "ftypes.h"
+#include "ferror_code.h"
+#include "fxmac.h"
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -32,6 +36,23 @@ extern "C"
 
 #define XMAC_PHY_RESET_ENABLE  1
 #define XMAC_PHY_RESET_DISABLE 0
+
+enum
+{
+    FXMAC_PHY_AUTONEGOTIATION_DISABLE = 0,
+    FXMAC_PHY_AUTONEGOTIATION_ENABLE
+};
+
+enum
+{
+    FXMAC_PHY_MODE_HALFDUPLEX = 0,
+    FXMAC_PHY_MODE_FULLDUPLEX
+};
+
+/* phy interface */
+FError FXmacPhyWrite(FXmac *instance_p, u32 phy_address, u32 register_num, u16 phy_data);
+FError FXmacPhyRead(FXmac *instance_p, u32 phy_address, u32 register_num, u16 *phydat_aptr);
+FError FXmacPhyInit(FXmac *instance_p, u32 speed, u32 duplex_mode, u32 autonegotiation_en, u32 reset_flag);
 
 #ifdef __cplusplus
 }

@@ -50,8 +50,6 @@ extern "C"
 
 /* add up new error code above and plust FI2C_ERR_CODE_MAX by ONE*/
 #define FI2C_ERR_CODE_MAX     FT_MAKE_ERRCODE(ErrModBsp, ErrBspI2c, 7)
-#define FI2C_ERR_CODE_PREFIX  FI2C_ERR_CODE_MAX & (FT_ERRCODE_SYS_MODULE_MASK | FT_ERRCODE_SUB_MODULE_MASK)
-#define FI2C_NUM_OF_ERR_CODE  FI2C_ERR_CODE_MAX & FT_ERRCODE_TAIL_VALUE_MASK
 
 /*
  * status codes
@@ -161,9 +159,6 @@ FError FI2cCfgInitialize(FI2c *instance_p, const FI2cConfig *cofig_p);
 
 /* 完成I2C驱动实例去使能，清零实例数据 */
 void FI2cDeInitialize(FI2c *instance_p);
-
-/* 获取I2C模块错误码对应的错误信息 */
-const char *FI2cErrorToMessage(FError error);
 
 /* fi2c_master.c */
 /* I2C主机读，阻塞直到完成读操作或失败 */

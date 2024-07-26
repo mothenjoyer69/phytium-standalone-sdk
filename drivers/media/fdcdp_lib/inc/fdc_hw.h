@@ -147,8 +147,8 @@ DC Ctrl Register*/
 /* FDC_GCREG_CURSOR_CONFIG */
 #define FDC_GCREG_CURSOR_CONFIG_HOT_SPOT_X_SET(x) SET_REG32_BITS((x), 20, 16) /* horizontal offset to the cursor hotspot */
 #define FDC_GCREG_CURSOR_CONFIG_HOT_SPOT_Y_SET(x) SET_REG32_BITS((x), 12, 8)  /* vertical offset to the cursor hotspot */
-#define FDC_GCREG_CURSOR_CONFIG_HOT_FORMAT_SET(x) SET_REG32_BITS((x), 1, 0)   /* format of the cursor,0: disabled, 1:masked, 2:ARGB888   \
-                                                                                                                                       \ \
+#define FDC_GCREG_CURSOR_CONFIG_HOT_FORMAT_SET(x) SET_REG32_BITS((x), 1, 0)   /* format of the cursor,0: disabled, 1:masked, 2:ARGB888 */
+                                                                                                                                      
 /* FDC_GCREG_CURSOR_LOCATION */
 #define FDC_GCREG_CURSOR_LOCATION_Y_SET(x) SET_REG32_BITS((x), 31, 16)        /* Y location of cursor hotspot */
 #define FDC_GCREG_CURSOR_LOCATION_X_SET(x) SET_REG32_BITS((x), 15, 0)         /* X location of cursor hotspot */

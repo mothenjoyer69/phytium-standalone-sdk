@@ -71,7 +71,6 @@ static sdmmc_sd_t s_inst;
 /* function of TF card speed bench example */
 int FSdifTfCardBenchExample(boolean is_uhs_card, uint32_t card_clock, uint64_t start_mb)
 {
-    int ret = 0;
     status_t err = 0;
     s64 bench_rw = 0;
     u64 bench_blk = 0;
@@ -146,7 +145,7 @@ int FSdifTfCardBenchExample(boolean is_uhs_card, uint32_t card_clock, uint64_t s
                 if (kStatus_Success != err)
                 {
                     FSD_ERROR("Tf write fail.");
-                    ret = FSD_EXAMPLE_READ_WRITE_FAILED;
+                    err = FSD_EXAMPLE_READ_WRITE_FAILED;
                     goto err_exit;
                 }
 
@@ -190,7 +189,7 @@ int FSdifTfCardBenchExample(boolean is_uhs_card, uint32_t card_clock, uint64_t s
                     FSD_ERROR("TF read fail. 0x%x != 0x%x, 0x%x != 0x%x",
                             rw_buf[0], (bench_blk & 0xff),
                             rw_buf[bench_rw * SD_BLOCK_SIZE - 1], ((bench_blk + bench_rw) & 0xff));
-                    ret = FSD_EXAMPLE_READ_WRITE_FAILED;
+                    err = FSD_EXAMPLE_READ_WRITE_FAILED;
                     goto err_exit;
                 }
 

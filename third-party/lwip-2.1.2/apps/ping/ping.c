@@ -427,9 +427,9 @@ ping_init(const ip_addr_t* ping_addr,u32 cnt)
 {
   ping_target = ping_addr;
   
+#if PING_USE_SOCKETS
   static u32 times = 0;
   times = cnt;
-#if PING_USE_SOCKETS
   sys_thread_t ret;
   ret = sys_thread_new("ping_thread", ping_thread, &times, DEFAULT_THREAD_STACKSIZE, DEFAULT_THREAD_PRIO);
   printf("sys_thread_new is %p \r\n",ret);
@@ -451,9 +451,6 @@ ping_deinit(void)
 static ip_addr_t target_addr;
 static int ping(int argc, char *argv[])
 {
-    u32 id = 0;
-    u32 type = 0;
-    struct sockaddr_in *h = NULL;
     char *target_name;
     int times = 4;
 

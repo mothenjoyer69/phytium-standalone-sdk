@@ -734,7 +734,7 @@ FError FPcieEcamSkipType0(FPcieEcam *instance_p,u8 bus,u8 device,u8 function)
             }
 
         }
-        pos + 1 ;
+        pos ++;
     }
 
     return FT_SUCCESS;
@@ -906,7 +906,6 @@ FError FPcieEcamEnumerateBus(FPcieEcam *instance_p,u8 bus)
 FError FPcieEcamCfgInitialize(FPcieEcam *instance_p, FPcieEcamConfig *config_p,FPcieEcamNeedSkip need_skip_fun) //用于从全局配置数据中获取数据，初始化instance_p
 {
     struct FPcieRegion mem_region = {0} ;
-    struct FPcieRegion prefetch_region = {0} ;
     struct FPcieRegion io_region = {0} ;
 
     /* Assert arguments */
@@ -924,12 +923,6 @@ FError FPcieEcamCfgInitialize(FPcieEcam *instance_p, FPcieEcamConfig *config_p,F
     mem_region.size = instance_p->config.npmem_size ;
     mem_region.flags = FPCIE_REGION_MEM ;
 
-    /* mem64 地址 */          
-    prefetch_region.phys_start = instance_p->config.pmem_base_addr ;
-    prefetch_region.bus_start = instance_p->config.pmem_base_addr ;
-    prefetch_region.size  = instance_p->config.pmem_size ;
-    prefetch_region.flags = (PCI_REGION_PREFETCH | FPCIE_REGION_MEM);
-
     /* memio 地址 */          
     io_region.phys_start = instance_p->config.io_base_addr ;
     io_region.bus_start = instance_p->config.io_base_addr ;
@@ -943,9 +936,19 @@ FError FPcieEcamCfgInitialize(FPcieEcam *instance_p, FPcieEcamConfig *config_p,F
     instance_p->need_skip_fun = need_skip_fun ;
 
     FPcieRegionConfigInit(instance_p, &mem_region, 1) ;
+
 #if defined(FAARCH64_USE)
+    struct FPcieRegion prefetch_region = {0} ;
+
+    /* mem64 地址 */          
+    prefetch_region.phys_start = instance_p->config.pmem_base_addr ;
+    prefetch_region.bus_start = instance_p->config.pmem_base_addr ;
+    prefetch_region.size  = instance_p->config.pmem_size ;
+    prefetch_region.flags = (PCI_REGION_PREFETCH | FPCIE_REGION_MEM);
+
     FPcieRegionConfigInit(instance_p, &prefetch_region, 1) ;
 #endif
+
     FPcieRegionConfigInit(instance_p, &io_region, 1) ;
 
     instance_p->is_ready = FT_COMPONENT_IS_READY;

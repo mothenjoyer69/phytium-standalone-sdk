@@ -123,7 +123,7 @@ FError FQspiFlashDetect(FQspiCtrl *pctrl)
  * @param {FQspiCtrl} *pctrl, instance of FQSPI controller
  * @return {FError} err code information, FQSPI_SUCCESS indicates success，others indicates failed
  */
-static FError FQspiFlashReset(FQspiCtrl *pctrl)
+_UNUSED static FError FQspiFlashReset(FQspiCtrl *pctrl)
 {
     FASSERT(pctrl);
     FError ret = FQSPI_SUCCESS;

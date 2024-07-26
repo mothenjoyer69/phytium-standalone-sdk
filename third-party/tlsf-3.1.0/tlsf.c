@@ -922,7 +922,7 @@ int tlsf_check(tlsf_t tlsf)
 static void default_walker(void *ptr, size_t size, int used, void *user)
 {
     (void)user;
-    printf("\t%x %s size: %x (%x)\n", ptr, used ? "used" : "free", (unsigned int)size, block_from_ptr(ptr));
+    printf("\t%p %s size: %x (%p)\n", ptr, used ? "used" : "free", (unsigned int)size, block_from_ptr(ptr));
 }
 
 void tlsf_walk_pool(pool_t pool, tlsf_walker walker, void *user)
@@ -1022,12 +1022,12 @@ pool_t tlsf_add_pool(tlsf_t tlsf, void *mem, size_t bytes)
         printf("tlsf_add_pool[64]: Memory size must be between 0x%x and 0x%x00 bytes. current %u\n",
                (unsigned int)(pool_overhead + block_size_min),
                (unsigned int)((pool_overhead + block_size_max) / 256),
-               pool_bytes);
+               (unsigned int)pool_bytes);
 #else
         printf("tlsf_add_pool[32]: Memory size must be between %u and %u bytes. current %u\n",
                (unsigned int)(pool_overhead + block_size_min),
                (unsigned int)(pool_overhead + block_size_max),
-               pool_bytes);
+               (unsigned int)pool_bytes);
 #endif
         return 0;
     }

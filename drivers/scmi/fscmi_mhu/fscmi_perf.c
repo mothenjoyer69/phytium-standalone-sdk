@@ -157,12 +157,12 @@ static FError FScmiPerfDomainAttributesGet(FScmi *instance_p, u32 domain, struct
         dom_info->mult_factor =
                 (dom_info->sustained_freq_khz * 1000) /
                 dom_info->sustained_perf_level;
-    strlcpy(dom_info->name, attr->name, FSCMI_MAX_STR_SIZE);
+    strlcpy(dom_info->name, (char *)attr->name, FSCMI_MAX_STR_SIZE);
     
     return FT_SUCCESS;
 }
 
-static int opp_cmp_func(const void *opp1, const void *opp2)
+_UNUSED static int opp_cmp_func(const void *opp1, const void *opp2)
 {
 	const struct FScmiOpp *t1 = opp1, *t2 = opp2;
 
@@ -241,7 +241,7 @@ static FError FScmiPerfDescribeLevelsGet(FScmi *instance_p, u32 domain, struct F
     return FT_SUCCESS;
 }
 
-static FError FScmiPerfLimitsSet(FScmi *instance_p, u32 domain, u32 max_perf, u32 min_perf)
+_UNUSED static FError FScmiPerfLimitsSet(FScmi *instance_p, u32 domain, u32 max_perf, u32 min_perf)
 {
     FASSERT(instance_p != NULL);
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
@@ -283,7 +283,7 @@ static FError FScmiPerfLimitsSet(FScmi *instance_p, u32 domain, u32 max_perf, u3
     return FT_SUCCESS;
 }
 
-static FError FScmiPerfLimitsGet(FScmi *instance_p, u32 domain, u32 *max_perf, u32 *min_perf)
+_UNUSED static FError FScmiPerfLimitsGet(FScmi *instance_p, u32 domain, u32 *max_perf, u32 *min_perf)
 {
     FASSERT(instance_p != NULL);
     FASSERT(max_perf != NULL);

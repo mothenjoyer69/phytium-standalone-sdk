@@ -103,7 +103,7 @@ static void FSdExampleUsage(void)
 static int FSdExampleEntry(int argc, char *argv[])
 {
     int ret = 0;
-    u64 start_mb = 0U;
+    _UNUSED u64 start_mb = 0U;
 
     /* check input args of example, exit if invaild */
     if (argc < 2)

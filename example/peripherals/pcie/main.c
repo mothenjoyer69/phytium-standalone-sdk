@@ -41,8 +41,9 @@ int main(void)
     LSUserShellLoop();    
 #else
     /* if shell command is not enabled, run example one by one */
-    (void )FPcieConfigReadExample() ;
+    (void )FPcieConfigReadExample();
 #endif
+    return 0;
 }
 
 

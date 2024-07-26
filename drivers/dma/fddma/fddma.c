@@ -74,7 +74,7 @@ static FError FDdmaReset(FDdma *const instance_p)
 
 		if (instance_p->bind_status & BIT(chan_id))
 		{
-			instance_p->bind_status |~ BIT(chan_id);
+			instance_p->bind_status &= ~BIT(chan_id);
 		}
 	}
 	FDDMA_INFO("Finish to reset all DDMA channels.");

@@ -52,7 +52,7 @@ void MpySerialConfig(void)
 // Receive single character
 int mp_hal_stdin_rx_chr(void)
 {
-    char data = 0;
+    u8 data = 0;
     int length = FPl011Receive(&serial, &data, 1);
     (void)length;
     return data;
@@ -61,7 +61,7 @@ int mp_hal_stdin_rx_chr(void)
 // Send string of given length
 void mp_hal_stdout_tx_strn(char *str, mp_uint_t len)
 {
-    FPl011BlockSend(&serial, str, len);
+    FPl011BlockSend(&serial, (u8 *)str, len);
 }
 
 

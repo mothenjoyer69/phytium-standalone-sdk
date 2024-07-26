@@ -41,6 +41,8 @@ int main(void)
     {
         ret = rpmsg_demo_listening(0,NULL);
     }
+
+    return ret;
 }
 
 

@@ -48,7 +48,7 @@ typedef struct FSListNode_ FSListNode;                /**< Type for single list.
  * @return {*}
  * @param {FSListNode} *l the single list to be initialized
  */
-static void FSListInit(FSListNode *l)
+_UNUSED static void FSListInit(FSListNode *l)
 {
     l->next = NULL;
 }
@@ -91,7 +91,7 @@ _UNUSED static void FSListInsert(FSListNode *l, FSListNode *n)
  * @return {*}
  * @param {FSListNode} *l the single list
  */
-static unsigned int FSListLen(const FSListNode *l)
+_UNUSED static unsigned int FSListLen(const FSListNode *l)
 {
     unsigned int len = 0;
     const FSListNode *list = l->next;
@@ -157,7 +157,7 @@ _UNUSED static boolean FSListIsEmpty(FSListNode *l)
  * @param {FSListNode} *l the single list
  * @param {FSListNode} *n node to remove
  */
-static FSListNode *FSListRemove(FSListNode *l, FSListNode *n)
+_UNUSED static FSListNode *FSListRemove(FSListNode *l, FSListNode *n)
 {
     /* remove slist head */
     FSListNode *node = l;

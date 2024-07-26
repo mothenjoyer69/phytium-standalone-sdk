@@ -59,7 +59,6 @@ int FTfFatfsExample()
     int ret = 0;
 
     MKFS_PARM opt = {0};
-    u32 sectors = 1000;
     /*cyc test time*/
     u32 cyc = 3;
 
@@ -78,7 +77,7 @@ int FTfFatfsExample()
     /*format option (FM_FAT, FM_FAT32, FM_EXFAT and FM_SFD)*/
     opt.fmt = FM_EXFAT;
 
-    sprintf(path_buff, "%s", mount_point);
+    sprintf((char *)path_buff, "%s", mount_point);
     /*format and set up fatfs*/
     ret = ff_setup(&tf_fatfs, path_buff, &opt, TRUE);
     if (ret != 0)
@@ -162,8 +161,8 @@ int FTfFatfsReadOnlyExample()
     /*print relevant information after successful set up fatfs*/
     ff_dump_info(path_buff);
 
-    sprintf(path, "%s", mount_point); /* append dir */
-    fr = ff_list_test(path);
+    sprintf((char *)path, "%s", mount_point); /* append dir */
+    fr = ff_list_test((char *)path);
     if (fr != FR_OK)
     {
         printf("ff_list_test %s failed, err = %d  !!! \r\n", path, fr);

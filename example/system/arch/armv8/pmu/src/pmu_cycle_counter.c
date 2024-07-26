@@ -52,7 +52,7 @@ static void FPmuEventDemoCB(void *args)
 }
 
 
-void FPmuCycleCntExample(void) 
+int FPmuCycleCntExample(void) 
 {
     FError error;
     u64 value_after;

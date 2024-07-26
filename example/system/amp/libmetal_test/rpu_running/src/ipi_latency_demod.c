@@ -95,7 +95,7 @@ static void ipi_irq_handler(s32 vect_id, void *priv)
  */
 static int measure_ipi_latencyd(struct channel_s *ch)
 {
-    u32 i=0,j=0;
+    u32 i=0;
     u64 tstart,tend,tdiff;
 	u64 temp;
 

@@ -456,15 +456,6 @@ static inline uint32_t timeout_from_offered(uint32_t lease, uint32_t min)
         timeout_from_offered((dhcp)->offered_t1_renew, (dhcp)->t0_timeout>>1 /* 50% */ )
 #define DHCP_CALC_TIMEOUT_FROM_OFFERED_T2_REBIND(dhcp) \
         timeout_from_offered((dhcp)->offered_t2_rebind, ((dhcp)->t0_timeout/8)*7 /* 87.5% */ )
-
-// #define LWIP_HOOK_DHCP_PARSE_OPTION(netif, dhcp, state, msg, msg_type, option, len, pbuf, offset)   \
-//         do {    LWIP_UNUSED_ARG(msg);                                           \
-//                 dhcp_parse_extra_opts(dhcp, state, option, len, pbuf, offset);  \
-//             } while(0)
-
-// #define LWIP_HOOK_DHCP_APPEND_OPTIONS(netif, dhcp, state, msg, msg_type, options_len_ptr) \
-//         dhcp_append_extra_opts(netif, state, msg, options_len_ptr);
-
 /*
    ------------------------------------
    --------   AUTOIP options  ---------
@@ -1241,16 +1232,6 @@ static inline uint32_t timeout_from_offered(uint32_t lease, uint32_t min)
 #define LWIP_ND6_NUM_NEIGHBORS          CONFIG_LWIP_IPV6_ND6_NUM_NEIGHBORS
 
 /* Hook options */
-
-
-// #define LWIP_HOOK_FILENAME              "lwip_default_hooks.h"
-// #define LWIP_HOOK_IP4_ROUTE_SRC         ip4_route_src_hook
-// #include "sockets_ext.h"
-// #define LWIP_HOOK_SOCKETS_GETSOCKOPT(s, sock, level, optname, optval, optlen, err)    \
-//         lwip_getsockopt_impl_ext(sock, level, optname, optval, optlen, err)?(done_socket(sock), 1): 0
-
-// #define LWIP_HOOK_SOCKETS_SETSOCKOPT(s, sock, level, optname, optval, optlen, err)    \
-//         lwip_setsockopt_impl_ext(sock, level, optname, optval, optlen, err)?(done_socket(sock), 1): 0
 
 #if (LWIP_IPV6 == 1 )
 

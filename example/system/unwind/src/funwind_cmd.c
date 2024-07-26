@@ -44,8 +44,6 @@ static void FUnwindCmdUsage(void)
 
 static int FUnwindCmdEntry(int argc, char *argv[])
 {
-
-    u32 times = 0;
     if (argc < 2)
     {
         FUnwindCmdUsage();

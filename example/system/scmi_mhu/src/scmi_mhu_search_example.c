@@ -59,8 +59,6 @@ int FScmiMhuSearchExample(void)
     FError ret;
     s64 temp;
     u32 i;
-    u32 max_perf = 0;
-    u32 min_perf = 0;
     u32 opp_num = 0; /* opp_num 0-3 ,You can get frequency from scmi.perf->dom_info->opp when you init first. Open menuconfig debug opp_num on INFO */
     u64 freq = 0; /* Save CPU frequency to printf */
     struct FScmiPerfInfo *pinfo;

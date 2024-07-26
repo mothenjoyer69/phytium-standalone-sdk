@@ -46,11 +46,18 @@
 /************************** Function Prototypes ******************************/
 int FSpiffsInitialize(FSpiffs *const instance, fsize_t flash_id)
 {
-    if (FSPIFFS_PORT_TO_FSPIM == instance->type)
-        return FSpiffsSpimInitialize(instance, flash_id);
+    int ret = -1;
 
-    if (FSPIFFS_PORT_TO_FQSPI == instance->type)
-        return FSpiffsQspiInitialize(instance, flash_id);
+    if (FSPIFFS_PORT_TO_FSPIM == instance->type)
+    {
+        ret = FSpiffsSpimInitialize(instance, flash_id);
+    }
+    else if (FSPIFFS_PORT_TO_FQSPI == instance->type)
+    {
+        ret =  FSpiffsQspiInitialize(instance, flash_id);
+    }
+
+    return ret;
 }
 
 void FSpiffsDeInitialize(FSpiffs *const instance)
@@ -64,9 +71,17 @@ void FSpiffsDeInitialize(FSpiffs *const instance)
 
 const spiffs_config *FSpiffsGetDefaultConfig(FSpiffsPortType type)
 {
-    if (FSPIFFS_PORT_TO_FSPIM == type)
-        return FSpiffsSpimGetDefaultConfig();
+    const spiffs_config *pconfig= NULL;
 
-    if (FSPIFFS_PORT_TO_FQSPI == type)
-        return FSpiffsQspiGetDefaultConfig();
+    if (FSPIFFS_PORT_TO_FSPIM == type)
+    {
+        pconfig = FSpiffsSpimGetDefaultConfig();
+    }
+    else if (FSPIFFS_PORT_TO_FQSPI == type)
+    {
+        pconfig = FSpiffsQspiGetDefaultConfig();
+    }
+
+    return pconfig;
+    
 }

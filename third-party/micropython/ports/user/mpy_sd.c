@@ -71,7 +71,6 @@ STATIC const mp_obj_base_t pyb_sd_obj = {&pyb_sd_type};
 /// Initializes the sd card hardware driver
 STATIC status_t pyb_ft_sd_hw_init(pybsd_obj_t *self)
 {
-    int ret = 0;
     status_t err = 0;
     SDMMC_OSAInit();
     memset(&s_inst_config, 0, sizeof(s_inst_config));

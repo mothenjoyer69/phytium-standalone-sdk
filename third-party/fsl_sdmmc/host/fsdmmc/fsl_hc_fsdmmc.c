@@ -34,7 +34,6 @@ typedef struct _fsdmmchost_dev_
  * Prototypes
  ******************************************************************************/
 extern status_t FSDMMCHOST_CmdSwitch(sd_card_t *card);
-/*!
 /*******************************************************************************
  * Variables
  ******************************************************************************/
@@ -50,7 +49,7 @@ static void FSDMMCHOST_Relax(void)
 static void FSDMMCHOST_RemoveCardCB(void *para)
 {
     assert(para);
-    fsdmmchost_dev_t *dev = (fsdmmchost_dev_t *)para;
+    _UNUSED fsdmmchost_dev_t *dev = (fsdmmchost_dev_t *)para;
 
     SDMMC_LOG("Card removed !!!");
 }
@@ -94,7 +93,6 @@ static void FSDMMCHOST_SetupIrq(fsdmmchost_dev_t *dev)
     FSdmmc *ctrl_p = &(dev->hc);
     FSdmmcConfig *config_p = &ctrl_p->config;
     uintptr base_addr = config_p->base_addr;
-    u32 reg_val;
 
     /* disable all interrupt */
     FSdmmcSetInterruptMask(base_addr, FSDMMC_CMD_INTR, FSDMCC_NORMAL_INT_ALL_BITS, FALSE);
@@ -429,7 +427,6 @@ static status_t FSDMMCHOST_TransferFunction_Poll(sdmmchost_t *host, sdmmchost_tr
     fsdmmchost_dev_t *dev = (fsdmmchost_dev_t *)host->dev;
     FSdmmcCmd *cmd_data = &(dev->cmd_pkg);
     FSdmmcData *trans_data = &(dev->dat_pkg);
-    uint32_t timeout = 5000;
 
     status = FSDMMCHOST_PreCommand(host, content);
     if (kStatus_Success != status)
@@ -622,7 +619,6 @@ status_t FSDMMCHOST_SDConfig(sdmmc_sd_t *sdmmc, sdmmchost_config_t *config)
     sdmmchost_t *host = &sdmmc->host;
     sd_card_t *card = &sdmmc->card;
     sd_detect_card_t *card_cd = &sdmmc->cardDetect;
-    sd_io_voltage_t *io_voltage = &sdmmc->ioVoltage;
 
     card_cd->type = kSD_DetectCardByHostCD;
     card_cd->cdDebounce_ms = 10;

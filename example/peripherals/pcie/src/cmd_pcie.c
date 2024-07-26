@@ -50,7 +50,6 @@ static void FPcieExampleUsage(void)
 static int FPcieExampleEntry(int argc, char *argv[])
 {
     int ret = 0;
-    int index = 0 ;
     /* check input args of example, exit if invaild */
     if (argc < 2)
     {

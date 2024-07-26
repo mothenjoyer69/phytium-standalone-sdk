@@ -64,7 +64,7 @@ static void RolloverIntrHandler(void *param)
     FTimerTachoCtrl *instance_p = (FTimerTachoCtrl *)param;
     if (timerflag == 1 && instance_p->config.cmp_type == FTIMER_ONCE_CMP)
     {
-        timerflag == 0;
+        timerflag = 0;
     }
     else
     {

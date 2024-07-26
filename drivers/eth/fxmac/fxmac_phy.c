@@ -25,6 +25,7 @@
 #include "fxmac.h"
 #include "eth_ieee_reg.h"
 #include "fdrivers_port.h"
+#include "fxmac_phy.h"
 
 #if defined(CONFIG_FXMAC_PHY_YT)
     #include "phy_yt.h"
@@ -40,6 +41,162 @@
 static FXmac *instance_b;
 static u32 phy_addr_b;
 
+/**
+ * Write data to the specified PHY register. The Ethernet driver does not
+ * require the device to be stopped before writing to the PHY.  Although it is
+ * probably a good idea to stop the device, it is the responsibility of the
+ * application to deem this necessary. The MAC provides the driver with the
+ * ability to talk to a PHY that adheres to the Media Independent Interface
+ * (MII) as defined in the IEEE 802.3 standard.
+ *
+ * Prior to PHY access with this function, the user should have setup the MDIO
+ * clock with FXmacSetMdioDivisor().
+ *
+ * @param instance_p is a pointer to the FXmac instance to be worked on.
+ * @param phy_address is the address of the PHY to be written (supports multiple
+ *        PHYs)
+ * @param register_num is the register number, 0-31, of the specific PHY register
+ *        to write
+ * @param phy_data is the 16-bit value that will be written to the register
+ *
+ * @return
+ *
+ * - FT_SUCCESS if the PHY was written to successfully. Since there is no error
+ *   status from the MAC on a write, the user should read the PHY to verify the
+ *   write was successful.
+ * - FXMAC_ERR_PHY_BUSY if there is another PHY operation in progress
+ *
+ * @note
+ *
+ * This function is not thread-safe. The user must provide mutually exclusive
+ * access to this function if there are to be multiple threads that can call it.
+ *
+ * There is the possibility that this function will not return if the hardware
+ * is broken (i.e., it never sets the status bit indicating that the write is
+ * done). If this is of concern to the user, the user should provide a mechanism
+ * suitable to their needs for recovery.
+ *
+ * For the duration of this function, all host interface reads and writes are
+ * blocked to the current FXmac instance.
+ *
+ ******************************************************************************/
+FError FXmacPhyWrite(FXmac *instance_p, u32 phy_address, u32 register_num, u16 phy_data)
+{
+    u32 mgtcr;
+    volatile u32 ipisr;
+    u32 ip_write_temp;
+    FError status;
+
+    FASSERT(instance_p != NULL);
+
+    /* Make sure no other PHY operation is currently in progress */
+    if ((!(FXMAC_READREG32(instance_p->config.base_address,
+                           FXMAC_NWSR_OFFSET) &
+           FXMAC_NWSR_MDIOIDLE_MASK)) == TRUE)
+    {
+        status = (FError)(FXMAC_ERR_PHY_BUSY);
+    }
+    else
+    {
+        /* Construct mgtcr mask for the operation */
+        mgtcr = FXMAC_PHYMNTNC_OP_MASK | FXMAC_PHYMNTNC_OP_W_MASK |
+                (phy_address << FXMAC_PHYMNTNC_PHAD_SHFT_MSK) |
+                (register_num << FXMAC_PHYMNTNC_PREG_SHFT_MSK) | (u32)phy_data;
+
+        /* Write mgtcr and wait for completion */
+        FXMAC_WRITEREG32(instance_p->config.base_address,
+                         FXMAC_PHYMNTNC_OFFSET, mgtcr);
+
+        do
+        {
+            ipisr = FXMAC_READREG32(instance_p->config.base_address,
+                                    FXMAC_NWSR_OFFSET);
+            ip_write_temp = ipisr;
+        }
+        while ((ip_write_temp & FXMAC_NWSR_MDIOIDLE_MASK) == 0x00000000U);
+
+        status = (FError)(FT_SUCCESS);
+    }
+    return status;
+}
+
+/**
+ * Read the current value of the PHY register indicated by the phy_address and
+ * the register_num parameters. The MAC provides the driver with the ability to
+ * talk to a PHY that adheres to the Media Independent Interface (MII) as
+ * defined in the IEEE 802.3 standard.
+ *
+ *
+ * @param instance_p is a pointer to the FXmac instance to be worked on.
+ * @param phy_address is the address of the PHY to be read (supports multiple
+ *        PHYs)
+ * @param register_num is the register number, 0-31, of the specific PHY register
+ *        to read
+ * @param phydat_aptr is an output parameter, and points to a 16-bit buffer into
+ *        which the current value of the register will be copied.
+ *
+ * @return
+ *
+ * - FT_SUCCESS if the PHY was read from successfully
+ * - FXMAC_ERR_PHY_BUSY if there is another PHY operation in progress
+ *
+ * @note
+ *
+ * This function is not thread-safe. The user must provide mutually exclusive
+ * access to this function if there are to be multiple threads that can call it.
+ *
+ * There is the possibility that this function will not return if the hardware
+ * is broken (i.e., it never sets the status bit indicating that the read is
+ * done). If this is of concern to the user, the user should provide a mechanism
+ * suitable to their needs for recovery.
+ *
+ * For the duration of this function, all host interface reads and writes are
+ * blocked to the current FXmac instance.
+ *
+ ******************************************************************************/
+FError FXmacPhyRead(FXmac *instance_p, u32 phy_address,
+                    u32 register_num, u16 *phydat_aptr)
+{
+    u32 mgtcr;
+    volatile u32 ipisr;
+    u32 IpReadTemp;
+    FError status;
+
+    FASSERT(instance_p != NULL);
+
+    /* Make sure no other PHY operation is currently in progress */
+    if ((!(FXMAC_READREG32(instance_p->config.base_address,
+                           FXMAC_NWSR_OFFSET) &
+           FXMAC_NWSR_MDIOIDLE_MASK)) == TRUE)
+    {
+        status = (FError)(FXMAC_ERR_PHY_BUSY);
+    }
+    else
+    {
+        /* Construct mgtcr mask for the operation */
+        mgtcr = FXMAC_PHYMNTNC_OP_MASK | FXMAC_PHYMNTNC_OP_R_MASK |
+                (phy_address << FXMAC_PHYMNTNC_PHAD_SHFT_MSK) |
+                (register_num << FXMAC_PHYMNTNC_PREG_SHFT_MSK);
+
+        /* Write mgtcr and wait for completion */
+        FXMAC_WRITEREG32(instance_p->config.base_address,
+                         FXMAC_PHYMNTNC_OFFSET, mgtcr);
+
+        do
+        {
+            ipisr = FXMAC_READREG32(instance_p->config.base_address,
+                                    FXMAC_NWSR_OFFSET);
+            IpReadTemp = ipisr;
+        }
+        while ((IpReadTemp & FXMAC_NWSR_MDIOIDLE_MASK) == 0x00000000U);
+
+        /* Read data */
+        *phydat_aptr = (u16)FXMAC_READREG32(instance_p->config.base_address,
+                                            FXMAC_PHYMNTNC_OFFSET);
+        status = (FError)(FT_SUCCESS);
+    }
+    return status;
+}
 
 static FError FXmacDetect(FXmac *instance_p, u32 *phy_addr_p)
 {
@@ -330,7 +487,7 @@ static FError FXmacConfigureIeeePhySpeed(FXmac *instance_p, u32 phy_addr, u32 sp
  * @param {u32} reset_flag is a flag which indicates whether to reset xmac phy.
  * @return {FError}
  */
-FError FXmacPhyInit(FXmac *instance_p, u32 speed, u32 duplex_mode, u32 autonegotiation_en,u32 reset_flag)
+FError FXmacPhyInit(FXmac *instance_p, u32 speed, u32 duplex_mode, u32 autonegotiation_en, u32 reset_flag)
 {
     FError ret;
     u32 phy_addr;

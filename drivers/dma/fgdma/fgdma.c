@@ -127,7 +127,7 @@ static void FGdmaReset(FGdma *const instance_p)
             FGdmaClearChanStatus(base_addr, chan_id, FGDMA_CHX_INT_STATE_ALL);
             FGdmaChanSoftReset(base_addr, chan_id);
             FGdmaSetChanClock(base_addr, chan_id, FALSE);
-            instance_p->chan_ready_flag |~ BIT(chan_id);
+            instance_p->chan_ready_flag &= ~BIT(chan_id);
         }
     }
     FGDMA_INFO("Reset all GDMA chans.");

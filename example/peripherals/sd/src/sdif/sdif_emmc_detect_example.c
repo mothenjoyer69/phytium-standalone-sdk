@@ -68,7 +68,6 @@ static sdmmc_mmc_t s_inst;
 /* function of eMMC detect example */
 int FSdifEmmcDetectExample(void)
 {
-    int ret = 0;
     status_t err = 0;
 
     FSdifTimingInit();

@@ -55,7 +55,7 @@ static FQspiCtrl qspi_ctrl;
 static FError FQspiFlashWriteThenRead(FQspiCtrl *pctrl, u8 channel, u32 chip_addr, u8 write_command, u8 read_command, u8 *write_buf, u8 len)
 {
     u32 ret = FQSPI_SUCCESS;
-    u8 read_buf[DAT_LENGTH];
+    u8 read_buf[len];
     size_t read_len;
 
     FQspiChannelSet(pctrl, channel);
@@ -85,14 +85,14 @@ static FError FQspiFlashWriteThenRead(FQspiCtrl *pctrl, u8 channel, u32 chip_add
         FQSPI_ERROR("Failed to config read CSN%d, test result 0x%x.\r\n", channel, ret);
         return FQSPI_NOT_READY;
     }
-    read_len = FQspiFlashReadData(pctrl,chip_addr, read_buf, DAT_LENGTH);
+    read_len = FQspiFlashReadData(pctrl,chip_addr, read_buf, len);
     if (read_len != sizeof(read_buf))
     {
         FQSPI_ERROR("Failed to read CSN%d mem, read len = %d.\r\n", channel, read_len);
         return FQSPI_NOT_READY;
     }
     /*Check if read_buf and write_buf are equal */
-    for (u32 i = 0; i < DAT_LENGTH; i++)
+    for (u32 i = 0; i < len; i++)
     {
         if (read_buf[i] != write_buf[i])
         {
@@ -101,7 +101,7 @@ static FError FQspiFlashWriteThenRead(FQspiCtrl *pctrl, u8 channel, u32 chip_add
     }  
     printf("Read CSN%d norflash successfully!\r\n", channel);
     /*print the read content*/
-    FtDumpHexByte(read_buf, DAT_LENGTH);
+    FtDumpHexByte(read_buf, len);
 
     return ret;
 }
@@ -156,13 +156,23 @@ int FQspiDualFlashStackExample()
     u8 len = strlen(cs0_write_content) + 1;
     memcpy(&write_buf, cs0_write_content, len);
     /*Use CSN0 for reading and writing*/
-    FQspiFlashWriteThenRead(&qspi_ctrl, FQSPI_CS_0, rw_start_addr,FQSPI_FLASH_CMD_QPP, FQSPI_FLASH_CMD_QIOR, write_buf, len);
+    ret = FQspiFlashWriteThenRead(&qspi_ctrl, FQSPI_CS_0, rw_start_addr,FQSPI_FLASH_CMD_QPP, FQSPI_FLASH_CMD_QIOR, write_buf, len);
+    if (FQSPI_SUCCESS != ret)
+    {
+        FQSPI_ERROR("Qspi flash write then read CSN%d failed !\r\n", FQSPI_CS_0);
+        goto exit;
+    }
     
     /*set the CSN1 write buffer content*/
     len = strlen(cs1_write_content) + 1;
     memcpy(&write_buf, cs1_write_content, len);
     /*Use CSN1 for reading and writing*/
-    FQspiFlashWriteThenRead(&qspi_ctrl, FQSPI_CS_1, rw_start_addr,FQSPI_FLASH_CMD_QPP, FQSPI_FLASH_CMD_QIOR, write_buf, len);
+    ret = FQspiFlashWriteThenRead(&qspi_ctrl, FQSPI_CS_1, rw_start_addr,FQSPI_FLASH_CMD_QPP, FQSPI_FLASH_CMD_QIOR, write_buf, len);
+    if (FQSPI_SUCCESS != ret)
+    {
+        FQSPI_ERROR("Qspi flash write then read CSN%d failed !\r\n", FQSPI_CS_1);
+        goto exit;
+    }
 
 exit:
     /*qspi deinit */

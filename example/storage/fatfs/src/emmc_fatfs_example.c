@@ -65,9 +65,8 @@ int FEmmcFatfsExample()
     int ret = 0;
 
     MKFS_PARM opt = {0};
-    u32 sectors = 1000;
     /*bench test cycle*/
-    u32 cyc;
+    u32 cyc = 3;
     /*set the mount point*/
 
 #ifdef CONFIG_FATFS_SDMMC_FSDMMC_TF

@@ -26,12 +26,13 @@
 #include "fmmu.h"
 #include "memory_layout.h"
 #include "sdkconfig.h"
+#include "ftypes.h"
 
 #if defined __cplusplus
 extern "C" {
 #endif
 
-static u32 remoteproc_online_mask = 0 ;
+_UNUSED static u32 remoteproc_online_mask = 0 ;
 
 #define MASTER_DRIVER_EPT_ADDR    (0x3 + 1024)
 #define SLAVE_DEVICE_00_EPT_ADDR   (0x4 + 1024)

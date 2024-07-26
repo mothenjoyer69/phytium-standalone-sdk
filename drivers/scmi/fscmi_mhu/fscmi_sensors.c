@@ -162,7 +162,7 @@ static FError FScmiSensorDescriptionGet(FScmi *instance_p,struct FScmiSensorsInf
 			s = &si->sensor_info[desc_index + cnt];
 			s->id = (u32)(buf->desc[cnt].id);
 			s->type = SENSOR_TYPE(attrh);
-			strlcpy(s->name, buf->desc[cnt].name, FSCMI_MAX_STR_SIZE);
+			strlcpy(s->name, (char *)buf->desc[cnt].name, FSCMI_MAX_STR_SIZE);
             FSCMI_SENSOR_INFO("DescriptionGet:id:%d,type:%d,name:%s.\n",s->id,s->type,s->name);
         }
 
@@ -175,7 +175,7 @@ static FError FScmiSensorDescriptionGet(FScmi *instance_p,struct FScmiSensorsInf
 	return ret;
 }
 
-static int FScmiSensorsTripPointSet(FScmi *instance_p,u32 sensor_id, u8 trip_id, u64 trip_value)
+_UNUSED static int FScmiSensorsTripPointSet(FScmi *instance_p,u32 sensor_id, u8 trip_id, u64 trip_value)
 {
     FError ret;
     u32 evt_cntl = SENSOR_TP_BOTH;
@@ -212,7 +212,7 @@ static int FScmiSensorsTripPointSet(FScmi *instance_p,u32 sensor_id, u8 trip_id,
     
     return FT_SUCCESS;
 }
-static FError FScmiSensorsConfigurationSet(FScmi *instance_p,u32 sensor_id)
+_UNUSED static FError FScmiSensorsConfigurationSet(FScmi *instance_p,u32 sensor_id)
 {
     FError ret;
     u32 evt_cntl = BIT(0);
@@ -324,7 +324,6 @@ FError FScmiSensorGetTemp(FScmi *instance_p, u32 sensor_id,s64 *temp)
  */
 FError FScmiSensorInit(FScmi *instance_p)
 {
-	u32 version;
     struct FScmiSensorsInfo *sinfo;
     sinfo = &instance_p->sensors;
     

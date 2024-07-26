@@ -43,7 +43,7 @@ extern "C"
 
 /************************** Function Prototypes ******************************/
 /* entry function for spim polled loopback mode example */
-int FSpimFlashExample();
+int FSpimFlashExample(void);
 
 #ifdef __cplusplus
 }

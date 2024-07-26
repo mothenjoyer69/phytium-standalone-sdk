@@ -285,7 +285,6 @@ static FError FDdmaInit(void)
 static FError FDdmaSpimInit(void)
 {
 	FError ret;
-	FSpim *spim_p = &spim_instance;
 
 	/* init and set spi */
 	ret = FSpimOpsInit(spi_id, SPIM_TEST_MODE_ENABLE, FSPIM_DMA_ENABLE, FSPIM_BIT_16_ENABLE);

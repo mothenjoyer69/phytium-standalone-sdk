@@ -404,14 +404,13 @@ FError FI2cSetSar(uintptr addr, u32 sar_addr)
  */
 FError FI2cFlushRxFifo(uintptr addr)
 {
-    u8 data;
     int timeout = 0;
     FError ret = FI2C_SUCCESS;
 
     /* read data to trigger trans until fifo empty */
     while (FI2C_GET_STATUS(addr) & FI2C_STATUS_RFNE)
     {
-        data = FI2C_READ_DATA(addr);
+        (void)FI2C_READ_DATA(addr);
 
         if (FI2C_TIMEOUT < ++timeout)
         {
@@ -489,7 +488,6 @@ u32 FI2cClearIntrBits(uintptr addr, u32 *last_err_p)
 
 void FI2cClearAbort(uintptr addr)
 {
-    u32 reg_val;
     u32 timeout = FI2C_TIMEOUT;
 
     do

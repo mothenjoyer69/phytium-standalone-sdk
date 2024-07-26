@@ -328,7 +328,6 @@ static err_t low_level_init(struct netif *netif)
     struct LwipPort *lwip_port;
     FXmacLwipPort *instance_p;
     FError ret;
-    FXmacLwipPortConfig mac_lwip_port_config;
     UserConfig * user_config;
     
     FASSERT(netif != NULL);

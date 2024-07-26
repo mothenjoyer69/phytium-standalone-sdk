@@ -38,20 +38,18 @@
 /* Soc configuration */
 
 /* CONFIG_TARGET_PHYTIUMPI is not set */
-#define CONFIG_TARGET_E2000Q
+/* CONFIG_TARGET_E2000Q is not set */
 /* CONFIG_TARGET_E2000D is not set */
 /* CONFIG_TARGET_E2000S is not set */
 /* CONFIG_TARGET_FT2004 is not set */
 /* CONFIG_TARGET_D2000 is not set */
-/* CONFIG_TARGET_PD2308 is not set */
-#define CONFIG_SOC_NAME "e2000"
-#define CONFIG_TARGET_TYPE_NAME "q"
-#define CONFIG_SOC_CORE_NUM 4
+#define CONFIG_TARGET_PD2308
+#define CONFIG_SOC_NAME "pd2308"
+#define CONFIG_SOC_CORE_NUM 8
 #define CONFIG_F32BIT_MEMORY_ADDRESS 0x80000000
 #define CONFIG_F32BIT_MEMORY_LENGTH 0x80000000
 #define CONFIG_F64BIT_MEMORY_ADDRESS 0x2000000000
 #define CONFIG_F64BIT_MEMORY_LENGTH 0x800000000
-#define CONFIG_TARGET_E2000
 #define CONFIG_DEFAULT_DEBUG_PRINT_UART1
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART0 is not set */
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART2 is not set */
@@ -65,11 +63,10 @@
 /* CONFIG_USE_CAN_IOPAD is not set */
 /* CONFIG_USE_QSPI_IOPAD is not set */
 /* CONFIG_USE_PWM_IOPAD is not set */
-/* CONFIG_USE_MIO_IOPAD is not set */
 /* CONFIG_USE_TACHO_IOPAD is not set */
 /* CONFIG_USE_UART_IOPAD is not set */
 /* CONFIG_USE_THIRD_PARTY_IOPAD is not set */
-#define CONFIG_E2000Q_DEMO_BOARD
+#define CONFIG_PD2308_DEMO_BOARD
 
 /* IO mux configuration when board start up */
 
@@ -172,7 +169,7 @@
 /* Protocol configuration */
 
 #define CONFIG_FSL_SDMMC_ENABLE_SD
-#define CONFIG_FSL_SDMMC_ENABLE_MMC
+/* CONFIG_FSL_SDMMC_ENABLE_MMC is not set */
 #define CONFIG_FSL_SDMMC_ENABLE_SDIO
 /* CONFIG_FSL_SDMMC_ENABLE_SD_SPI is not set */
 /* end of Protocol configuration */
@@ -200,8 +197,8 @@
 
 /* Debug options */
 
-/* CONFIG_DEBUG_ENABLE_ALL_WARNING is not set */
-/* CONFIG_WALL_WARNING_ERROR is not set */
+#define CONFIG_DEBUG_ENABLE_ALL_WARNING
+#define CONFIG_WALL_WARNING_ERROR
 /* CONFIG_STRICT_PROTOTYPES is not set */
 /* CONFIG_DEBUG_SYMBOLS is not set */
 /* CONFIG_FRAME_POINTER is not set */

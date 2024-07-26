@@ -75,7 +75,6 @@ static int FSataInit(void)
     const FSataConfig *config_p = NULL;
     FSataCtrl *instance_p;
     FError ret = FSATA_SUCCESS;
-    boolean host_valid = FALSE;
 
     if (sata_ok == TRUE)
     {
@@ -85,7 +84,6 @@ static int FSataInit(void)
 
 	for (instance_id = 0; instance_id < FSATA_NUM; instance_id++)
 	{
-        host_valid = FALSE;
 		config_p = FSataLookupConfig(instance_id, FSATA_TYPE_CONTROLLER);
 		if(config_p != NULL)
         {
@@ -140,10 +138,6 @@ static int FSataInit(void)
 		        FSATA_ERROR("FSataAhciReadInfo %d-%d failed, ret: 0x%x.", instance_id, port, ret);
 				continue;
 		    }
-            if(FSATA_SUCCESS == ret)
-            {
-                host_valid = TRUE;
-            }
 		}
 	    
 	}

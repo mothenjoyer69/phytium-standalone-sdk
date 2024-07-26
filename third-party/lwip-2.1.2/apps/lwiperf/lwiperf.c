@@ -844,7 +844,7 @@ lwiperf_abort(void *lwiperf_session)
 
 void lwiperf_reset(void)
 {
-  lwiperf_state_base_t *i, *dealloc, *last = NULL;
+  lwiperf_state_base_t *i;
   for (i = lwiperf_all_connections; i != NULL;i=i->next ) 
   {
     lwiperf_state_tcp_t * tmp = (lwiperf_state_tcp_t*) i;

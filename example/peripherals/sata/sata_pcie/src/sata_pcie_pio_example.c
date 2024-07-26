@@ -77,7 +77,7 @@ int FSataPciePioExample()
     }
     
     /*read data*/
-    char read_buf[FSATA_BLOCK_SIZE];
+    u8 read_buf[FSATA_BLOCK_SIZE];
     ret = FSataPcieReadWrite(ahci_host, start_blk, blk_num, read_buf, SATA_PIO_READ_MODE);
     if (ret != FT_SUCCESS)
     {

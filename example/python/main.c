@@ -46,6 +46,8 @@ int main()
     extern void main_py(void);
       /* 启动 MicroPython */
       main_py();
+    
+    return 0;
 }
 
 

@@ -26,7 +26,6 @@
 
 #include "sdkconfig.h"
 .set FPEXC_EN,		0x40000000		/* FPU enable bit, (1 << 30) */
-    .file "crt0.S"
     .section ".got2","aw"
     .align 2
 

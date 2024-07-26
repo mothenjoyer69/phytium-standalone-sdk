@@ -4,7 +4,7 @@
 
 ><font size="1">介绍例程的用途，使用场景，相关基本概念，描述用户可以使用例程完成哪些工作</font><br />
 
-注：参考例程在E2000D/Q Demo开发板上实现，该开发板引出了SPI-2引脚，若开发板没有引出SPI接口，可以采用SPI测试模式进行测试，不需要进行连线操作。通过修改宏定义 SPIM_TEST_MODE_ENABLE 进行模式切换
+注：参考例程在E2000D/Q Demo开发板上实现，该开发板引出了SPI-2引脚，若开发板没有引出SPI接口，可以采用SPI测试模式进行测试，不需要进行连线操作。通过修改宏定义 EN_TEST 进行模式切换(TRUE: 测试模式，无需接线； FALSE:需要连接spi tx和rx引脚)。
 
 spim 轮询模式回环测试例程 (spim_polled_loopback_mode_example.c)
 - 初始化spi基本配置，配置单次收发数据宽度为1字节(8bit)
@@ -18,9 +18,19 @@ spim 中断模式回环测试例程 (spim_intr_loopback_mode_example.c)
 - 对比收发数据是否相同
 - 去初始化spi
 
+
 spim flash读取id测试例程 (spim_flash_example.c)
 - 使用spi对flash发送读取id的指令
 - 使用spi接收flash返回的信号
+
+spim中断触发测试（spim_intr_trigger_test.c）
+- tx_fifo为空时，触发发送FIFO空中断。
+- 接收fifo为空时，尝试读取rx_fifo中数据，触发接收下溢中断。
+- rx_fifo中的数据等于接收阈值（RX_THRESHOLD）+1时，触发接收满中断。
+- 当rx_fifo中的有效数据等于接收队列深度时，再往rx_fifo中填数据，将触发接收上溢中断。
+- 当tx_fifo中的有效数据等于发送队列深度时，，继续往tx_fifo中写数据，，将触发发送上溢中断。
+
+
 
 ## 2. 如何使用例程
 
@@ -49,6 +59,7 @@ spim flash读取id测试例程 (spim_flash_example.c)
 
 对应的配置项是，
 - Use FSPIM
+- Use FDDMA (仅E2000D/Q)
 
 - 本例子已经提供好具体的编译指令，以下进行介绍：
     1. make 将目录下的工程进行编译
@@ -102,15 +113,16 @@ bootelf -p 0x90100000
 
 #### 2.4.1 spim 轮询模式回环测试例程
 ```
-$ spim polled
+$ spim poll
 ```
-![spim_polled](./fig/spim_polled.png)
+
+![Alt text](./fig/spim_poll.png)
 
 #### 2.4.2 spim 中断模式回环测试例程
 ```
 $ spim intr
 ```
-![spim_intr](./fig/spim_intr.png)
+![Alt text](./fig/spim_intr.png)
 
 #### 2.4.3 spim flash读取id测试例程
 ```
@@ -118,9 +130,27 @@ $ spim flash
 ```
 ![spim_intr](./fig/flash_example.png)
 
+
+#### 2.4.4 spim 压力测试测试例程
+```
+$ spim pressure_test
+```
+![Alt text](./fig/pressure_test.png)
+
+
+#### 2.4.5 spim 中断触发测试例程
+
+```
+$ spim intr_trigger_test
+```
+
+![Alt text](./fig/intr_trigger.png)
+
+
 ## 3. 如何解决问题
 
 ><font size="1">主要记录使用例程中可能会遇到的问题，给出相应的解决方案</font><br />
+ 
 
 ## 4. 修改历史记录
 

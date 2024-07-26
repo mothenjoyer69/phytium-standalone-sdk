@@ -49,7 +49,7 @@ static void FPmuEventDemoCB(void *args)
 }
 
 
-void FPmuEventIdExample(void) 
+int FPmuEventIdExample(void) 
 {
     FError error;
     u64 valueAfter;

@@ -48,9 +48,7 @@
     #include "fmio_hw.h"
     #include "fmio.h"
     #define I2C_USE_MIO
-    static FMioConfig master_mio_config;
     static FMioCtrl master_mio_ctrl;
-    static FMioConfig slave_mio_config;
     static FMioCtrl slave_mio_ctrl;
     #define MASTER_MIO         FMIO1_ID
     #define SLAVE_MIO          FMIO2_ID
@@ -447,9 +445,8 @@ FError FI2cMasterRead(u8 *buf_p, u32 buf_len, u32 inchip_offset)
 
 FError FI2cSlaveDeinit(void)
 {
-    FError ret;
-
 #if defined(I2C_USE_MIO)
+    FError ret;
     /* deinit mio func */
     ret = FMioFuncDeinit(&slave_mio_ctrl);
     if (ret != FT_SUCCESS)
@@ -470,9 +467,8 @@ FError FI2cSlaveDeinit(void)
 
 FError FI2cMasterDeinit(void)
 {
-    FError ret;
-
 #if defined(I2C_USE_MIO)
+    FError ret;
     /* deinit mio func */
     ret = FMioFuncDeinit(&master_mio_ctrl);
     if (ret != FT_SUCCESS)
@@ -540,7 +536,7 @@ FError FI2cMasterSlaveExample(void)
     u32 offset = 0x05;
     const char input[] = {"0123456789"};
     u32 input_len = strlen(input);
-    strncpy(write_buf, input, input_len);
+    strncpy((char *)write_buf, input, input_len);
     printf("write 0x%x len %d\r\n", offset, input_len);
     ret = FI2cMasterwrite(write_buf, input_len, offset);
     if (FI2C_SUCCESS != ret)

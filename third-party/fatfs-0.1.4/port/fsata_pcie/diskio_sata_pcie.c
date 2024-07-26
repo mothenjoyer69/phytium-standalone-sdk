@@ -126,12 +126,9 @@ static int FSataInit(void)
 	int ret;
 	s32 host = 0;
 	u32	port = 0;
-	u32 bdf;
 	u32 class;
-	u16 pci_command;
 	const u32 class_code = PCI_CLASS_STORAGE_SATA_AHCI;
 	uintptr bar_addr = 0;
-	u16 vid, did;
     u32 port_mem_count = 0;
 	u8 link_success = 0;
 	u8 bus;
@@ -178,8 +175,6 @@ static int FSataInit(void)
 		{
 
 			FPcieEcamReadConfigSpace(pcie,bus,device,function,FPCIE_CCR_ID_REG,&config_data) ;
-			vid = FPCIE_CCR_VENDOR_ID_MASK(config_data);
-			did = FPCIE_CCR_DEVICE_ID_MASK(config_data);
 
 			FSATA_DEBUG("AHCI-PCI HOST found !!!, b.d.f = %x.%x.%x\n", bus, device, function);
 			

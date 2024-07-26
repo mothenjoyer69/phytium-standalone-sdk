@@ -37,15 +37,14 @@
 
 /* Soc configuration */
 
-/* CONFIG_TARGET_PHYTIUMPI is not set */
-#define CONFIG_TARGET_E2000Q
+#define CONFIG_TARGET_PHYTIUMPI
+/* CONFIG_TARGET_E2000Q is not set */
 /* CONFIG_TARGET_E2000D is not set */
 /* CONFIG_TARGET_E2000S is not set */
 /* CONFIG_TARGET_FT2004 is not set */
 /* CONFIG_TARGET_D2000 is not set */
 /* CONFIG_TARGET_PD2308 is not set */
-#define CONFIG_SOC_NAME "e2000"
-#define CONFIG_TARGET_TYPE_NAME "q"
+#define CONFIG_SOC_NAME "phytiumpi"
 #define CONFIG_SOC_CORE_NUM 4
 #define CONFIG_F32BIT_MEMORY_ADDRESS 0x80000000
 #define CONFIG_F32BIT_MEMORY_LENGTH 0x80000000
@@ -59,7 +58,7 @@
 
 /* Board Configuration */
 
-#define CONFIG_BOARD_NAME "demo"
+#define CONFIG_BOARD_NAME "firefly"
 /* CONFIG_USE_SPI_IOPAD is not set */
 /* CONFIG_USE_GPIO_IOPAD is not set */
 /* CONFIG_USE_CAN_IOPAD is not set */
@@ -69,7 +68,7 @@
 /* CONFIG_USE_TACHO_IOPAD is not set */
 /* CONFIG_USE_UART_IOPAD is not set */
 /* CONFIG_USE_THIRD_PARTY_IOPAD is not set */
-#define CONFIG_E2000Q_DEMO_BOARD
+#define CONFIG_FIREFLY_DEMO_BOARD
 
 /* IO mux configuration when board start up */
 
@@ -171,16 +170,10 @@
 /* end of RAM Disk Configuration */
 #define CONFIG_FATFS_SDMMC
 #define CONFIG_FATFS_SDMMC_FSDIF_TF
-#define CONFIG_FATFS_SDMMC_FSDIF_EMMC
-#define CONFIG_FATFS_SDMMC_PARTITION 0
+/* CONFIG_FATFS_SDMMC_FSDIF_EMMC is not set */
+#define CONFIG_FATFS_SDMMC_PARTITION 1
 /* CONFIG_FATFS_SDMMC_FSDMMC_TF is not set */
-#define CONFIG_FATFS_SATA_DISK
-
-/* SATA Disk Configuration */
-
-#define CONFIG_FATFS_FSATA
-/* CONFIG_FATFS_FSATA_PCIE is not set */
-/* end of SATA Disk Configuration */
+/* CONFIG_FATFS_SATA_DISK is not set */
 /* CONFIG_FATFS_USB is not set */
 #define CONFIG_FATFS_VOLUME_COUNT 10
 /* CONFIG_FATFS_LFN_NONE is not set */
@@ -239,8 +232,8 @@
 
 /* Debug options */
 
-/* CONFIG_DEBUG_ENABLE_ALL_WARNING is not set */
-/* CONFIG_WALL_WARNING_ERROR is not set */
+#define CONFIG_DEBUG_ENABLE_ALL_WARNING
+#define CONFIG_WALL_WARNING_ERROR
 /* CONFIG_STRICT_PROTOTYPES is not set */
 /* CONFIG_DEBUG_SYMBOLS is not set */
 /* CONFIG_FRAME_POINTER is not set */

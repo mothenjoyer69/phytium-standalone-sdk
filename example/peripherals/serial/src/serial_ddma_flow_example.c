@@ -129,7 +129,6 @@ static void FU32buff2U8buff(u8 *buff1, u32 *buff2, u32 size)
 
 static FError FSerialDdmaFlowTest()
 {
-    FError ret = FT_SUCCESS;
     u32 timeout = TIMEOUT_MS; /*传输超时时间，由传输的波特率与传输数据量决定，但是此例程需要主动输入数据，与fsleep_millisec构成等待10000ms超时时间*/
 
     if (FDdmaIsChanRunning(ddma_instance.config.base_addr, TX_CHAN_ID) ||

@@ -67,7 +67,7 @@ extern FError FSdmmcSendData(uintptr base_addr, boolean read, FSdmmcCmd *cmd_p);
  */
 u32 FSdmmcGetInterruptMask(uintptr base_addr, u32 intr_type)
 {
-    u32 mask;
+    u32 mask = 0;
 
     switch (intr_type)
     {

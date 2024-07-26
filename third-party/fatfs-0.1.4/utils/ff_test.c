@@ -100,7 +100,6 @@ FRESULT ff_append_test (
 )
 {
     FRESULT fr;
-    FATFS fs;
     FIL fil;
     static int cnt = 0;
     FILINFO fno;
@@ -150,8 +149,8 @@ FRESULT ff_append_test (
     } 
 
     /* Append a line */
-	sprintf(buff, "cnt = %02u\n", cnt++); /* append dir */
-    fr = f_write(&fil, buff, strlen(buff) + 1, &bytes_wr);
+	sprintf((char *)buff, "cnt = %02u\n", cnt++); /* append dir */
+    fr = f_write(&fil, buff, strlen((char *)buff) + 1, &bytes_wr);
     if (fr != FR_OK)
     {
         printf("Append file %s failed, err = %d  !!! \r\n", path, fr);
@@ -263,7 +262,6 @@ static FRESULT delete_node (
 FRESULT ff_delete_test (const TCHAR* path)
 {
     FRESULT fr;
-    FATFS fs;
     static TCHAR buff[256] = {0};
     FILINFO fno;
 
@@ -325,7 +323,6 @@ FRESULT ff_contiguous_file_test (
 FRESULT ff_big_file_test(const TCHAR* path, UINT sz_mb)
 {
     FRESULT fr;
-    FATFS fs;
     FIL fil;
     static BYTE buff[32];
     UINT bytes_wr = 0;
@@ -349,8 +346,8 @@ FRESULT ff_big_file_test(const TCHAR* path, UINT sz_mb)
     }          
 
     /* Append a line */
-	sprintf(buff, "%s\r\n", "this is a big file"); /* append dir */
-    fr = f_write(&fil, buff, strlen(buff) + 1, &bytes_wr);
+	sprintf((char *)buff, "%s\r\n", "this is a big file"); /* append dir */
+    fr = f_write(&fil, buff, strlen((char *)buff) + 1, &bytes_wr);
     if (fr != FR_OK)
     {
         printf("Append file %s failed, err = %d  !!! \r\n", path, fr);
@@ -374,48 +371,48 @@ FRESULT ff_basic_test (const TCHAR* mount_point, const TCHAR* file_name)
     FRESULT fr = FR_OK;
     static BYTE path[256];
 
-	sprintf(path, "%s/%s", mount_point, file_name); /* append dir */
-    fr = ff_append_test(path);
+	sprintf((char *)path, "%s/%s", mount_point, file_name); /* append dir */
+    fr = ff_append_test((char *)path);
     if (fr != FR_OK)
     {
         printf("ff_append_test %s failed, err = %d  !!! \r\n", path, fr);
         return fr;
     }
 
-	sprintf(path, "%s/%s", mount_point, file_name);
-    fr = ff_append_test(path);
+	sprintf((char *)path, "%s/%s", mount_point, file_name);
+    fr = ff_append_test((char *)path);
     if (fr != FR_OK)
     {
         printf("ff_append_test %s failed, err = %d  !!! \r\n", path, fr);
         return fr;
     }
 
-	sprintf(path, "%s/%s", mount_point, file_name);
-    fr = ff_read_test(path);
+	sprintf((char *)path, "%s/%s", mount_point, file_name);
+    fr = ff_read_test((char *)path);
     if (fr != FR_OK)
     {
         printf("ff_read_test %s failed, err = %d  !!! \r\n", path, fr);
         return fr;
     }
 
-	sprintf(path, "%s/%s", mount_point, file_name);
-    fr = ff_big_file_test(path, 50);
+	sprintf((char *)path, "%s/%s", mount_point, file_name);
+    fr = ff_big_file_test((char *)path, 50);
     if (fr != FR_OK)
     {
         printf("ff_big_file_test %s failed, err = %d  !!! \r\n", path, fr);
         return fr;
     }
 
-	sprintf(path, "%s", mount_point); /* append dir */
-    fr = ff_list_test(path);
+	sprintf((char *)path, "%s", mount_point); /* append dir */
+    fr = ff_list_test((char *)path);
     if (fr != FR_OK)
     {
         printf("ff_list_test %s failed, err = %d  !!! \r\n", path, fr);
         return fr;
     }
 
-	sprintf(path, "%s/%s", mount_point, file_name);
-    fr = ff_read_test(path);
+	sprintf((char *)path, "%s/%s", mount_point, file_name);
+    fr = ff_read_test((char *)path);
     if (fr != FR_OK)
     {
         printf("ff_read_test %s failed, err = %d  !!! \r\n", path, fr);

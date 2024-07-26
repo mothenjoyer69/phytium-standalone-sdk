@@ -64,7 +64,6 @@
 static volatile u8 spiffs_work_buf[FSPIFFS_LOG_PAGE_SIZE * 2] = {0};
 static volatile u8 spiffs_fds_buf[32 * 4] = {0};
 static volatile u8 spiffs_cache_buf[(FSPIFFS_LOG_PAGE_SIZE + 32) * 4] = {0};
-static u8 spiffs_rw_buf[SPIFFS_RW_BUF_SIZE] = {0};
 static FSpiffs spiffs_instance;
 static spiffs_config spiffs_config_p;
 

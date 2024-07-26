@@ -160,25 +160,7 @@ Input:
 Return:
 
     无
-
-```c
-const char *FI2cErrorToMessage(FError error);
-```
-
-- 获取I2C模块错误码对应的错误信息
-
-Note:
-
-    - 请输入属于FI2C模块的错误码，否则返回的错误信息为空
-
-Input:
-
-    - {FError} error, I2C输入错误码
-
-Return:
-
-    - {const char *}, 错误码信息，NULL表示失败
-
+    
 ```c
 FError FI2cMasterReadPoll(FI2c *instance_p, u32 mem_addr, u8 mem_byte_len, u8 *buf_p, u32 buf_len);
 ```

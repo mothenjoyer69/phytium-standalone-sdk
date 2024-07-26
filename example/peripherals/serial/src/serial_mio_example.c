@@ -61,7 +61,6 @@ static u8 send_buffer[TEST_BUFFER_SIZE]; /* poll buffer for transmitting data */
 static u8 recv_buffer[TEST_BUFFER_SIZE]; /* poll buffer for receiving data */
 static FPl011Config uart_config;
 static FPl011 uart_instance;
-static FMioConfig mio_config;
 static FMioCtrl mio_ctrl;
 static FPl011Format uart_format =
 {

@@ -62,7 +62,6 @@ static FError FSerialPolled(FPl011 *uart_ptr)
     int i = 0;
     u32 poll_total_send_count, recv_count, poll_bad_byte_count = 0;
     u32 timeout = TIMEOUT_MS; /*由传输的波特率与传输数据量决定，与fsleep_millisec构成等待1000ms超时时间*/
-    FError ret = FT_SUCCESS;
     /* Use local loopback mode. */
     FPl011SetOperMode(uart_ptr, FPL011_OPER_MODE_LOCAL_LOOP);
     for (i = 0; i < POLL_TEST_BUFFER_SIZE; i++)

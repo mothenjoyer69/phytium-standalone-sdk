@@ -74,7 +74,6 @@ static u8 rw_buf[SD_MAX_RW_BLK * SD_BLOCK_SIZE] __attribute((aligned(SD_BLOCK_SI
 /* function of TF card read and write example */
 int FSdmmcTfCardReadWriteExample(void)
 {
-    int ret = 0;
     int err = 0;
 
     SDMMC_OSAInit();
@@ -114,7 +113,7 @@ int FSdmmcTfCardReadWriteExample(void)
         if (kStatus_Success != err)
         {
             FSD_ERROR("TF card write fail.");
-            ret = FSD_EXAMPLE_READ_WRITE_FAILED;
+            err = FSD_EXAMPLE_READ_WRITE_FAILED;
             goto err_exit;
         }
 
@@ -129,7 +128,7 @@ int FSdmmcTfCardReadWriteExample(void)
         else
         {
             FSD_ERROR("TF card read fail.");
-            ret = FSD_EXAMPLE_READ_WRITE_FAILED;
+            err = FSD_EXAMPLE_READ_WRITE_FAILED;
             goto err_exit;
         }
     }

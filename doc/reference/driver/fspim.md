@@ -79,6 +79,12 @@ typedef struct
     FSpimCpolType        cpol;         /* Polarity of the clock */
     FSpimCphaType        cpha;         /* Phase of the clock */
     boolean              en_test;      /* Enable test mode */
+    boolean              en_dma;       /* Enable DMA */
+    FSpimTransWay        trans_way;    /*transfer way: poll, interrupt, ddma*/
+    u32                  tx_fifo_threshold;   /*set tx fifo threshold */
+    u32                  rx_fifo_threshold;   /* set rx fifo threshold */
+    u32                  rx_dma_level;        /* set rx dma level */
+    u32                  tx_dma_level;       /*set tx dma level */
 } FSpimConfig;
 ```
 
@@ -352,26 +358,6 @@ Input:
 Return:
 
 无
-
-#### FSpimErrorToMessage
-
-- 获取FSPIM驱动错误码 
-
-```c
-const char *FSpimErrorToMessage(FError error);
-```
-
-Note:
-
-无
-
-Input:
-
-- FError error, FSPIM模块错误码
-
-Return:
-
-const char *, FSPIM模块错误码对应的信息
 
 #### FSpimSetChipSelection
 

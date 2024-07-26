@@ -53,6 +53,20 @@
 #define FSPIM_CMD_JEDEC_ID      0x9F
 /**************************** Type Definitions *******************************/
 
+enum
+{
+    FSPIM_OPS_OK = 0,
+    FSPIM_OPS_ALREADY_INIT,
+    FSPIM_OPS_NOT_YET_INIT,
+    FSPIM_OPS_INVALID_PARA,
+    FSPIM_OPS_NOT_SUPPORT,
+    FSPIM_OPS_INIT_FAILED,
+    FSPIM_OPS_TEST_ABORT,
+    FSPIM_OPS_TEST_FAILED,
+    FSPIM_OPS_TRANS_TIMEOUT,
+    FSPIM_OPS_TRANS_FAILED,
+};
+
 /************************** Variable Definitions *****************************/
 static FSpimConfig spim_config;
 static FSpim spim;

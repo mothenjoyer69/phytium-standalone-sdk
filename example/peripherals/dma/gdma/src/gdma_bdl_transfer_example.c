@@ -181,7 +181,7 @@ static FError FGdmaChanPollWaitTransEnd(FGdma *const gdma_instance_p, FGdmaChanI
 static FError FGdmaChanIntrWaitTransEnd(FGdma *const gdma_instance_p, FGdmaChanIndex channel_id)
 {
     int timeout = 1000000000;
-    u32 chan_status;
+    u32 chan_status = 0;
 
     while (TRUE) /* wait trans_end_intr until timeout */
     {
@@ -192,6 +192,7 @@ static FError FGdmaChanIntrWaitTransEnd(FGdma *const gdma_instance_p, FGdmaChanI
         }
         if (--timeout <= 0)
         {
+            chan_status = FGdmaReadChanStatus(gdma_instance.config.base_addr, channel_id);
             FGDMA_ERROR("Wait for a GDMA transfer TIMEOUT, DMA_Cx_STATE(0x2C): 0x%x.", chan_status);
             return FGDMA_ERR_COMMON;
         }

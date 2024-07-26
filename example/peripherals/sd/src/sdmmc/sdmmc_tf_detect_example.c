@@ -71,7 +71,6 @@ static sdmmc_sd_t s_inst;
 /* function of TF card detect example */
 int FSdmmcTfCardDetectExample(void)
 {
-    int ret = 0;
     int err = 0;
 
     SDMMC_OSAInit();

@@ -24,7 +24,6 @@
  *  1.2  zhugengyu 2023/02/23   support dcache flush for early boot
  */
 #include "sdkconfig.h"
-    .file "fcrt0.S"
     .section ".got2","aw"
     .align 2
 

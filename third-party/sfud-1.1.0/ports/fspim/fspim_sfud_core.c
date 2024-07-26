@@ -106,7 +106,6 @@ static int SfudSpiPortSetupCs(FSpimCore *core_p)
 {
     FGpioConfig input_cfg = *FGpioLookupConfig(cs_pin_id);
     FGpio *gpio_p = &core_p->gpio;
-    FError ret = FSPIM_SUCCESS;
 
     (void)FGpioCfgInitialize(gpio_p, &input_cfg);
     FGpioSetDirection(gpio_p, FGPIO_DIR_OUTPUT);

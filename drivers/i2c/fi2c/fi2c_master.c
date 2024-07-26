@@ -114,7 +114,6 @@ static FError FI2cMasterStopTrans(FI2c *instance_p)
     FASSERT(instance_p);
     FError ret = FI2C_SUCCESS;
     uintptr base_addr = instance_p->config.base_addr;
-    u32 reg_val = 0;
     u32 timeout = 0;
 
     FI2C_INFO("GET MASTER STOP, stat: 0x%x, 0x%x", FI2C_READ_INTR_STAT(base_addr),
@@ -124,7 +123,7 @@ static FError FI2cMasterStopTrans(FI2c *instance_p)
     {
         if (FI2C_READ_RAW_INTR_STAT(base_addr) & FI2C_INTR_STOP_DET)
         {
-            reg_val = FI2C_READ_REG32(base_addr, FI2C_CLR_STOP_DET_OFFSET); /* read to clr intr status */
+            (void)FI2C_READ_REG32(base_addr, FI2C_CLR_STOP_DET_OFFSET); /* read to clr intr status */
             break;
         }
         else if (FI2C_TIMEOUT < ++timeout)
