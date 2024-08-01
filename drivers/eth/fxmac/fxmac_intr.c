@@ -151,7 +151,7 @@ void FXmacIntrHandler(s32 vector, void *args)
 
             /* Transmit error conditions interrupt */
             if (((reg_isr & FXMAC_IXR_TX_ERR_MASK) != 0x00000000U) &&
-                (!(reg_isr & FXMAC_IXR_TXCOMPL_MASK) != 0x00000000U))
+                ((reg_isr & FXMAC_IXR_TXCOMPL_MASK) == 0x00000000U))
             {
                 /* Clear TX status register */
                 reg_txsr = FXMAC_READREG32(instance_p->config.base_address, FXMAC_TXSR_OFFSET);
@@ -326,8 +326,7 @@ void FXmacIntrHandler(s32 vector, void *args)
             if ((reg_isr & FXMAC_IXR_RX_ERR_MASK) != 0x00000000U)
             {
 
-                reg_ctrl =
-                    FXMAC_READREG32(instance_p->config.base_address,
+                reg_ctrl = FXMAC_READREG32(instance_p->config.base_address,
                                     FXMAC_NWCTRL_OFFSET);
                 reg_ctrl &= ~(u32)FXMAC_NWCTRL_RXEN_MASK;
 

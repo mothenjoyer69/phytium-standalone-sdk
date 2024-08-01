@@ -20,6 +20,7 @@
  *  Ver      Who        Date               Changes
  * -----  ----------  --------  ---------------------------------
  *  1.0  huanghe	2024-06-06			initialization
+ *  1.2   huanghe   2024-07-24    add mmu init for secondary cpu
  */
 
 #include "fmmu.h"
@@ -271,7 +272,7 @@ struct FMmuPermsAttrs {
 };
 
 /* Level 1 page table: always required, must be 16k-aligned */
-static struct FMmuL1PageTable
+struct FMmuL1PageTable
 	l1_page_table __aligned(KB(16)) = {0};
 /*
  * Array of level 2 page tables with 4k granularity:

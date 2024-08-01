@@ -1,3 +1,28 @@
+# Phytium Standalone SDK 2024-07-31 ChangeLog
+
+Change Log since 2024-07-30
+
+## .gitlab-ci
+
+- Migrate Jenkins Pipeline Functionality to GitLab Native CI/CD Pipeline
+
+# Phytium Standalone SDK 2024-07-30 ChangeLog
+
+Change Log since 2024-07-30
+
+## driver
+
+- refine operator judgment in fxmac_intr.c
+
+# Phytium Standalone SDK 2024-07-29 ChangeLog
+
+Change Log since 2024-07-25
+
+## arch
+
+- make alignment for vector
+- extern mmu table for rtos usage
+
 # Phytium Standalone SDK 2024-07-25 ChangeLog
 
 Change Log since 2024-07-25

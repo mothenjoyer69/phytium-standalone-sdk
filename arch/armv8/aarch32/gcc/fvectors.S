@@ -45,6 +45,7 @@
 /* allocatable and executable */
 .section .vectors, "a"
 
+.align 11
 _vector_table:
     B	_boot
 	B	Undefined

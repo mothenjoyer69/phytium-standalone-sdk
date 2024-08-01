@@ -102,6 +102,7 @@
 
 .section .vectors, "a"
 
+.align 11
 _vector_table:
 .set	VBAR, _vector_table
 .org 	VBAR

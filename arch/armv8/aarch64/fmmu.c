@@ -22,6 +22,7 @@
  * ----- ------     --------    --------------------------------------
  * 1.0   huanghe     2021/7/3     first release
  * 1.1   huanghe     2024/06/06   add support for 4K granule size
+ * 1.2   huanghe     2024/7/24    add mmu init for secondary cpu
  */
 
 #include "faarch.h"
@@ -737,7 +738,7 @@ static void SetupPageTables(struct ArmMmuPtables *ptables)
 }
 
 /* Translation table control register settings */
-static u64 GetTcr(int el)
+u64 GetTcr(int el)
 {
     u64 tcr;
     u64 va_bits = CONFIG_ARM64_VA_BITS;
@@ -800,7 +801,7 @@ static void EnableMmuEl1(struct ArmMmuPtables *ptables, u32 flags)
 
 /* ARM MMU Driver Initial Setup */
 
-static struct ArmMmuPtables kernel_ptables;
+struct ArmMmuPtables kernel_ptables;
 
 _WEAK void FCacheL3CacheFlush(void)
 {
