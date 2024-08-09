@@ -29,6 +29,12 @@
 !aarch32_newlibm_standalone.a
 !aarch64_newlibc_standalone.a
 !aarch64_newlibm_standalone.a
+!third-party/cherryusb/port/pusb2/libpusb2_dc_a32*.a
+!third-party/cherryusb/port/pusb2/libpusb2_dc_a64*.a
+!third-party/cherryusb/port/pusb2/libpusb2_hc_a32*.a
+!third-party/cherryusb/port/pusb2/libpusb2_hc_a64*.a
+!third-party/cherryusb/port/xhci/phytium/libxhci_a32*.a
+!third-party/cherryusb/port/xhci/phytium/libxhci_a64*.a
 *.la
 *.lo
 
@@ -92,3 +98,6 @@ tags
 *.project
 language.settings.xml
 /example_ide
+
+/tools/others/misrac_cppcheck/cppcheck
+/tools/others/misrac_cppcheck/output.txt

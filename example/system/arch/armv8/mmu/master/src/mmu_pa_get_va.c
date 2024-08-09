@@ -227,7 +227,7 @@ void FMmuPaGetVaSmallPageTest(void)
 
     FMmuMapRetopology() ;
 
-    int match_found ,temp_found;
+    u32 match_found ,temp_found;
     pa = MMU_PA_RW_NORMAL_MAP_BASE_ADDR;
     for (i = 0; i < MMU_RW_NORMAL_MAP_SIZE / MMU_SMALL_PAGE_SIZE; i++) 
     {
@@ -630,7 +630,7 @@ void FMmuPaGetVaSectionBlockTest(void)
 
     FMmuMapRetopology() ;
 
-    int match_found ,temp_found;
+    u32 match_found ,temp_found;
     pa = MMU_PA_RW_NORMAL_MAP_BASE_ADDR;
     for (i = 0; i < MMU_RW_NORMAL_MAP_SIZE / MMU_SECTION_SIZE; i++) 
     {

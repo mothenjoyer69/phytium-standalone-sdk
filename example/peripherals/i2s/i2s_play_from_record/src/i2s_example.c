@@ -81,7 +81,7 @@ static void FDdmaRxDMADone()
 {
     FI2sDdmaDeviceRX(rx_channel, AUDIO_PCM_STREAM_CAPTURE, (uintptr)rx_buf[!buff_using_num], TX_RX_BUF_LEN, PER_BUFFER_SIZE);
     FI2sDdmaDeviceTx(tx_channel, AUDIO_PCM_STREAM_PLAYBACK, (uintptr)rx_buf[buff_using_num], TX_RX_BUF_LEN, PER_BUFFER_SIZE);
-    buff_using_num = !buff_using_num;
+    buff_using_num = (buff_using_num == 0)? 1 : 0;
     return;
 }
 

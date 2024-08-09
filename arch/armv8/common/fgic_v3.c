@@ -99,11 +99,11 @@ static FError FGicWaitRwp(uintptr ctrl_base, WAIT_RWP_MODE wait_mode)
     u32 timeout_cnt = 0;
     if (GICD_CTLR_RWP_WAIT == wait_mode)
     {
-        rwp_mask = FGIC_GICD_CTLR_RWP_MASK;
+        rwp_mask = (u32)FGIC_GICD_CTLR_RWP_MASK;
     }
     else if (GICR_CTLR_RWP_WAIT == wait_mode)
     {
-        rwp_mask = FGIC_GICR_CTLR_RWP_MASK;
+        rwp_mask = (u32)FGIC_GICR_CTLR_RWP_MASK;
     }
     else
     {

@@ -303,7 +303,7 @@ static void FreeTable(u64 *table)
 static inline int FMmuBlcokAligned(u64 desc, u32 level_size)
 {
 	u64 mask = GENMASK(47, PAGE_SIZE_SHIFT);
-	int aligned = !((desc & mask) & (level_size - 1));
+	int aligned = (int)(!((desc & mask) & (level_size - 1)));
 
 	if (!aligned) {
 		MMU_DEBUG("misaligned desc 0x%016llx for block size 0x%x\n",
@@ -659,7 +659,7 @@ static int AddMap(struct ArmMmuPtables *ptables, const char *name,
                   uintptr phys, uintptr virt, fsize_t size, u32 attrs)
 {
     u64 desc = GetRegionDesc(attrs);
-    int may_overwrite = !(attrs & MT_NO_OVERWRITE);
+    int may_overwrite = (int)(!(attrs & MT_NO_OVERWRITE));
 
     MMU_DEBUG("mmap [%s]: virt %p phys %p size %p attr %p\r\n",
               name, virt, phys, size, desc);
@@ -1316,7 +1316,7 @@ fsize_t FMmuGetMappingByVA(uintptr_t va, struct ArmMmuRegion *mmu_region_out)
     }
 
     // Perform binary search to find the mapping
-    int left = 0, right = map_num - 1;
+    int left = 0, right = (int)(map_num - 1);
     while (left <= right) 
     {
         int mid = left + (right - left) / 2;

@@ -19,6 +19,9 @@ menu "LWIP Configuration"
         config USE_LWIP_APP_TFTP
             bool "Enable tftp func"
             default n
+        config USE_LWIP_APP_SNTP
+            bool "Enable sntp func"
+            default n            
     endmenu
 # Lwip Memory config
     menu "Memory configuration"

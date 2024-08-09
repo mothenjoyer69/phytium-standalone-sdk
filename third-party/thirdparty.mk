@@ -215,3 +215,18 @@ lib_tinymaix.json:
 	$(call invoke_make_in_directory,third-party/TinyMaix,makefile,json,SDK_PYTHON_TOOLS_DIR="$(SDK_PYTHON_TOOLS_DIR)")
 BAREMETAL_IDE_JSON += $(BUILD_OUT_PATH)/lib_tinymaix.json
 endif
+
+ifdef CONFIG_USE_CHERRY_USB
+$(BUILD_OUT_PATH)/lib_cherryusb.a: lib_cherryusb.a
+lib_cherryusb.a:
+	$(call invoke_make_in_directory,third-party/cherryusb,makefile,all,)
+lib_cherryusb_debug:
+	$(call invoke_make_in_directory,third-party/cherryusb,makefile,debug,)
+lib_cherryusb_info:
+	$(call invoke_make_in_directory,third-party/cherryusb,makefile,compiler_info,)
+BAREMETAL_LIBS+= $(BUILD_OUT_PATH)/lib_cherryusb.a
+$(BUILD_OUT_PATH)/lib_cherryusb.json:lib_cherryusb.json
+lib_cherryusb.json:
+	$(call invoke_make_in_directory,third-party/cherryusb,makefile,json,SDK_PYTHON_TOOLS_DIR="$(SDK_PYTHON_TOOLS_DIR)")
+BAREMETAL_IDE_JSON += $(BUILD_OUT_PATH)/lib_cherryusb.json
+endif

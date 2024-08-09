@@ -21,6 +21,10 @@ BUILD_INC_PATH_DIR += $(SDK_DIR)/third-party/lwip-2.1.2 \
 	ifdef CONFIG_USE_LWIP_APP_LWIPERF # src code of lwiperf app
 		BUILD_INC_PATH_DIR += $(SDK_DIR)/third-party/lwip-2.1.2/apps/lwiperf
 	endif #CONFIG_USE_LWIP_APP_LWIPERF
+
+	ifdef CONFIG_USE_LWIP_APP_SNTP # src code of sntp app
+		BUILD_INC_PATH_DIR += $(SDK_DIR)/third-party/lwip-2.1.2/apps/sntp
+	endif #CONFIG_USE_LWIP_APP_SNTP
 	BUILD_INC_PATH_DIR += $(SDK_DIR)/third-party/lwip-2.1.2/ports
 
 ifdef CONFIG_USE_BAREMETAL

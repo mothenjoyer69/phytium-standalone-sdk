@@ -43,7 +43,7 @@ static void printchar(char **str, int c)
 
 static int prints(char **out, const char *string, int width, int pad)
 {
-    register int pc = 0, padchar = ' ';
+    register int pc = 0, padchar = (int)' ';
 
     if (width > 0)
     {
@@ -63,7 +63,7 @@ static int prints(char **out, const char *string, int width, int pad)
         }
         if (pad & PAD_ZERO)
         {
-            padchar = '0';
+            padchar = (int)'0';
         }
     }
     if (!(pad & PAD_RIGHT))

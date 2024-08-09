@@ -189,17 +189,6 @@ config USE_SATA
         source "$SDK_DIR/drivers/sata/Kconfig"
     endif
        
-config USE_USB
-    bool
-    prompt "Use usb"
-    default n
-    help
-        Include USB Subsystem
-
-    if USE_USB
-        source "$SDK_DIR/drivers/usb/Kconfig"
-    endif   
-    
 config USE_ADC
     bool
     prompt "Use adc"

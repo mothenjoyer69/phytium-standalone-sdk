@@ -22,7 +22,6 @@ include scmi/src.mk
 include serial/src.mk
 include spi/src.mk
 include timer/src.mk
-include usb/src.mk
 include watchdog/src.mk
 include i2s/src.mk
 

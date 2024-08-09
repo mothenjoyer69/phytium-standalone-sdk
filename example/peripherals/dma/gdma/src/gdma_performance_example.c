@@ -317,7 +317,7 @@ int FGdmaPerformanceExample(void)
 
     /* data handle */
     trans_time = (float)time_cost / GenericTimerFrequecy();
-    trans_speed = (float)chan_config.trans_length * FGDMA_TRANS_TIMES / 1024 / 1024 / trans_time;
+    trans_speed = ((float)chan_config.trans_length * (float)FGDMA_TRANS_TIMES) / 1024.0f / 1024.0f / trans_time;
     printf("transfer cost time: %.5fs and transfer speed: %.2fMB/s\r\n", trans_time, trans_speed);
 
 exit:

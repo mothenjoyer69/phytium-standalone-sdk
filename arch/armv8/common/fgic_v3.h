@@ -253,21 +253,21 @@ static inline void FGicSetICC_SRE_EL1(GICC_SRE_BITS bits)
 static inline u32 FGicGetICC_SRE_EL3(void)
 {
     u32 reg_val;
-    reg_val = AARCH64_READ_GIC_SYSREG(ICC_SRE_EL3);
+    reg_val = (u32)AARCH64_READ_GIC_SYSREG(ICC_SRE_EL3);
     return reg_val;
 }
 
 static inline u32 FGicGetICC_SRE_EL2(void)
 {
     u32 reg_val;
-    reg_val = AARCH64_READ_GIC_SYSREG(ICC_SRE_EL2);
+    reg_val = (u32)AARCH64_READ_GIC_SYSREG(ICC_SRE_EL2);
     return reg_val;
 }
 
 static inline u32 FGicGetICC_SRE_EL1(void)
 {
     u32 reg_val;
-    reg_val = AARCH64_READ_GIC_SYSREG(ICC_SRE_EL1);
+    reg_val = (u32)AARCH64_READ_GIC_SYSREG(ICC_SRE_EL1);
     return reg_val;
 }
 
@@ -298,7 +298,7 @@ static inline void FGicDisableGroup1_EL1(void)
 static inline u32 FGicGetICC_IGRPEN1_EL1(void)
 {
     u32 reg;
-    reg = AARCH64_READ_GIC_SYSREG(ICC_IGRPEN1_EL1);
+    reg = (u32)AARCH64_READ_GIC_SYSREG(ICC_IGRPEN1_EL1);
     return reg;
 }
 
@@ -329,7 +329,7 @@ static inline void FGicSetICC_CTLR_EL3(GICC_CTLR_BITS reg_bits)
 static inline u32 FGicGetICC_CTLR_EL1(void)
 {
     u32 reg_val;
-    reg_val = AARCH64_READ_GIC_SYSREG(ICC_CTLR_EL1);
+    reg_val = (u32)AARCH64_READ_GIC_SYSREG(ICC_CTLR_EL1);
     return reg_val;
 }
 
@@ -337,7 +337,7 @@ static inline u32 FGicGetICC_CTLR_EL1(void)
 static inline u32 FGicGetICC_CTLR_EL3(void)
 {
     u32 reg_val;
-    reg_val = AARCH64_READ_GIC_SYSREG(ICC_CTLR_EL3);
+    reg_val = (u32)AARCH64_READ_GIC_SYSREG(ICC_CTLR_EL3);
     return reg_val;
 }
 
@@ -345,7 +345,7 @@ static inline u32 FGicGetICC_CTLR_EL3(void)
 static inline u32 FGicGetICC_IAR0(void)
 {
     u32 reg_val;
-    reg_val = AARCH64_READ_GIC_SYSREG(ICC_IAR0_EL1);
+    reg_val = (u32)AARCH64_READ_GIC_SYSREG(ICC_IAR0_EL1);
     return reg_val;
 }
 
@@ -353,7 +353,7 @@ static inline u32 FGicGetICC_IAR0(void)
 static inline u32 FGicGetICC_IAR1(void)
 {
     u32 reg_val;
-    reg_val = AARCH64_READ_GIC_SYSREG(ICC_IAR1_EL1);
+    reg_val = (u32)AARCH64_READ_GIC_SYSREG(ICC_IAR1_EL1);
     return reg_val;
 }
 
@@ -388,7 +388,7 @@ static inline void FGicSetICC_BPR0(u32 binary_point)
 static inline u32 FGicGetICC_BPR0(void)
 {
     u32 reg_val;
-    reg_val = AARCH64_READ_GIC_SYSREG(ICC_BPR0_EL1);
+    reg_val = (u32)AARCH64_READ_GIC_SYSREG(ICC_BPR0_EL1);
     return reg_val;
 }
 
@@ -402,7 +402,7 @@ static inline void FGicSetICC_BPR1(u32 binary_point)
 static inline u32 FGicGetICC_BPR1(void)
 {
     u32 reg_val;
-    reg_val = AARCH64_READ_GIC_SYSREG(ICC_BPR1_EL1);
+    reg_val = (u32)AARCH64_READ_GIC_SYSREG(ICC_BPR1_EL1);
     return reg_val;
 }
 
@@ -416,7 +416,7 @@ static inline void FGicSetICC_HPPIR0(u32 binary_point)
 static inline u32 FGicGetICC_HPPIR0(void)
 {
     u32 reg_val;
-    reg_val = AARCH64_READ_GIC_SYSREG(ICC_HPPIR0_EL1);
+    reg_val = (u32)AARCH64_READ_GIC_SYSREG(ICC_HPPIR0_EL1);
     return reg_val;
 }
 
@@ -430,7 +430,7 @@ static inline void FGicSetICC_HPPIR1(u32 binary_point)
 static inline u32 FGicGetICC_HPPIR1(void)
 {
     u32 reg_val;
-    reg_val = AARCH64_READ_GIC_SYSREG(ICC_HPPIR1_EL1);
+    reg_val = (u32)AARCH64_READ_GIC_SYSREG(ICC_HPPIR1_EL1);
     return reg_val;
 }
 
@@ -444,7 +444,7 @@ static inline void FGicSetICC_PMR(u32 priority_mask)
 static inline u32 FGicGetICC_PMR(void)
 {
     u32 reg_val;
-    reg_val = AARCH64_READ_GIC_SYSREG(ICC_PMR_EL1);
+    reg_val = (u32)AARCH64_READ_GIC_SYSREG(ICC_PMR_EL1);
     return reg_val;
 }
 
@@ -453,7 +453,7 @@ static inline u32 FGicGetICC_PMR(void)
 static inline u32 FGicGetICC_RPR(void)
 {
     u32 reg_val;
-    reg_val = AARCH64_READ_GIC_SYSREG(ICC_RPR_EL1);
+    reg_val = (u32)AARCH64_READ_GIC_SYSREG(ICC_RPR_EL1);
     return reg_val;
 }
 

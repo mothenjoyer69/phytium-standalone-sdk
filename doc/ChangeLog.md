@@ -1,3 +1,59 @@
+# Phytium Standalone SDK 2024-08-09 ChangeLog
+
+Change Log since 2024-08-09
+
+## third-party
+
+- Add more xhci/pusb2 statis lib for rtos with different fpu setting
+
+# Phytium Standalone SDK 2024-08-09 ChangeLog
+
+Change Log since 2024-08-06
+
+## arch
+
+- Modify code to comply with misra_c_2012_rule_10_3
+
+## driver
+
+- Modify some of the code to comply with misra_c_2012_rule_10_3
+
+# Phytium Standalone SDK 2024-08-09 ChangeLog
+
+Change Log since 2024-08-06
+
+## drivers
+
+- Remove unused fxhci drivers
+
+## example
+
+- Add pusb2 (device mode) example
+
+## third-party
+
+- Move cherryusb from freertos to standalone
+
+# Phytium Standalone SDK 2024-08-06 ChangeLog
+
+Change Log since 2024-08-05
+
+## example
+
+- add lwip sntp example
+
+## third-party
+
+- add lwip sntp application
+
+# Phytium Standalone SDK 2024-08-05 ChangeLog
+
+Change Log since 2024-08-01
+
+## .gitlab-ci
+
+- add board test pipeline
+
 # Phytium Standalone SDK 2024-07-31 ChangeLog
 
 Change Log since 2024-07-30
@@ -187,7 +243,7 @@ Change Log since 2024-06-20
 
 ## board
 
-- add support for AMP_PACK 
+- add support for AMP_PACK
 
 ## common
 
@@ -281,7 +337,7 @@ Change Log since 2024-06-06
 
 ## thir-party
 
-- change sd retry time 
+- change sd retry time
 
 - change FSDIFHOST_PollingCardDetectStatus function to support no sd card detect
 

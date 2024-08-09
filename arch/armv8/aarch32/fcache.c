@@ -187,7 +187,7 @@ void FCacheDCacheInvalidateRange(intptr adr, intptr len)
 {
     const u32 cacheline = FCacheDcacheLineSize();
     u32 end;
-    u32 tempadr = adr;
+    u32 tempadr = (u32)adr;
     u32 tempend;
     u32 currmask;
 
@@ -195,7 +195,7 @@ void FCacheDCacheInvalidateRange(intptr adr, intptr len)
     MTCPSR(currmask | IRQ_FIQ_MASK);
     if (len != 0U)
     {
-        end = tempadr + len;
+        end = tempadr + (u32)len;
         tempend = end;
 
         if ((tempadr & (cacheline - 1U)) != 0U)
@@ -302,7 +302,7 @@ void FCacheDCacheFlushRange(intptr adr, intptr len)
 {
     const u32 cacheline = FCacheDcacheLineSize();
     u32 end;
-    u32 tempadr = adr;
+    u32 tempadr = (u32)adr;
     u32 tempend;
     u32 currmask;
 
@@ -310,7 +310,7 @@ void FCacheDCacheFlushRange(intptr adr, intptr len)
     MTCPSR(currmask | IRQ_FIQ_MASK);
     if (len != 0U)
     {
-        end = tempadr + len;
+        end = tempadr + (u32)len;
         tempend = end;
 
         if ((tempadr & (cacheline - 1U)) != 0U)
@@ -403,7 +403,7 @@ void FCacheICacheInvalidateRange(intptr adr, u32 len)
 {
     const u32 cacheline = FCacheIcacheLineSize();
     u32 end;
-    u32 tempadr = adr;
+    u32 tempadr = (u32)adr;
     u32 tempend;
     u32 currmask;
 

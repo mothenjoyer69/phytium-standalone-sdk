@@ -646,10 +646,10 @@ typedef enum
 enum
 {
     FUSB2_ID_VHUB_0 = 0,
+    FUSB2_ID_1,
+    FUSB2_ID_2,
     FUSB2_ID_VHUB_1,
     FUSB2_ID_VHUB_2,
-    FUSB2_ID0,
-    FUSB2_ID1,
 
     FUSB2_INSTANCE_NUM
 };
@@ -673,17 +673,17 @@ enum
 #define FUSB2_1_VHUB_WAKEUP_IRQ_NUM        68U
 #define FUSB2_2_VHUB_WAKEUP_IRQ_NUM        69U
 
-#define FUSB2_0_BASE_ADDR       0x32800000U
-#define FUSB2_1_BASE_ADDR       0x32840000U
-#define FUSB2_0_UIB_BASE_ADDR   0x32880000U
-#define FUSB2_1_UIB_BASE_ADDR   0x328C0000U
+#define FUSB2_1_BASE_ADDR       0x32800000U
+#define FUSB2_2_BASE_ADDR       0x32840000U
+#define FUSB2_1_UIB_BASE_ADDR   0x32880000U
+#define FUSB2_2_UIB_BASE_ADDR   0x328C0000U
 #define FUSB2_MMIO_SIZE         0x00200000U /* 2MB */
 
-#define FUSB2_0_IRQ_NUM         48U
-#define FUSB2_1_IRQ_NUM         49U
+#define FUSB2_1_IRQ_NUM         46U
+#define FUSB2_2_IRQ_NUM         47U
 
-#define FUSB2_0_WAKEUP_IRQ_NUM  50U
-#define FUSB2_1_WAKEUP_IRQ_NUM  51U
+#define FUSB2_1_WAKEUP_IRQ_NUM  50U
+#define FUSB2_2_WAKEUP_IRQ_NUM  51U
 
 
 /*****************************************************************************/

@@ -1020,7 +1020,7 @@ void MmuInit(void)
 	 * memory area the actual page tables are located in.
 	 */
 	if (pt_attrs & MT_SHAREABLE) {
-		reg_val |= FMMU_TTBR_SHAREABLE_BIT;
+		reg_val |= (u32)FMMU_TTBR_SHAREABLE_BIT;
 	}
 
 	if (pt_attrs & MT_CACHE_OUTER_WT_NWA) {
@@ -1038,14 +1038,14 @@ void MmuInit(void)
 
 
 	if (pt_attrs & MT_CACHE_INNER_WT_NWA) {
-		reg_val |= FMMU_TTBR_IRGN1_BIT_MP_EXT_ONLY;
+		reg_val |= (u32)FMMU_TTBR_IRGN1_BIT_MP_EXT_ONLY;
 	} else if (pt_attrs & MT_CACHE_INNER_WB_NWA) {
-		reg_val |= FMMU_TTBR_IRGN0_BIT_MP_EXT_ONLY;
-		reg_val |= FMMU_TTBR_IRGN1_BIT_MP_EXT_ONLY;
+		reg_val |= (u32)FMMU_TTBR_IRGN0_BIT_MP_EXT_ONLY;
+		reg_val |= (u32)FMMU_TTBR_IRGN1_BIT_MP_EXT_ONLY;
 	}
 	else
 	{
-		reg_val |= FMMU_TTBR_IRGN0_BIT_MP_EXT_ONLY;
+		reg_val |= (u32)FMMU_TTBR_IRGN0_BIT_MP_EXT_ONLY;
 	}
 
 	AARCH32_WRITE_SYSREG_32(TTBR0, reg_val);
@@ -1058,10 +1058,10 @@ void MmuInit(void)
 
 	/* Enable the MMU and Cache in SCTLR */
 	reg_val  = AARCH32_READ_SYSREG_32(SCTLR) ;
-	reg_val |= FMMU_SCTLR_AFE_BIT;
-	reg_val |= FMMU_SCTLR_ICACHE_ENABLE_BIT;
-	reg_val |= FMMU_SCTLR_DCACHE_ENABLE_BIT;
-	reg_val |= FMMU_SCTLR_MMU_ENABLE_BIT;
+	reg_val |= (u32)FMMU_SCTLR_AFE_BIT;
+	reg_val |= (u32)FMMU_SCTLR_ICACHE_ENABLE_BIT;
+	reg_val |= (u32)FMMU_SCTLR_DCACHE_ENABLE_BIT;
+	reg_val |= (u32)FMMU_SCTLR_MMU_ENABLE_BIT;
 	AARCH32_WRITE_SYSREG_32(SCTLR, reg_val);
 
 	FCacheDCacheInvalidate() ;
@@ -1838,8 +1838,8 @@ fsize_t FMmuGetMappingsByPA(uintptr pa,struct ArmMmuRegion *mmu_region , int max
 fsize_t FMmuGetMappingByVA(uintptr va, struct ArmMmuRegion *mmu_region) 
 {
 	struct FMmuTableRange range ;
-    u32 l1_index = va >> FMMU_PTE_L1_INDEX_PA_SHIFT;
-    u32 l2_index = (va >> FMMU_PTE_L2_INDEX_PA_SHIFT) & (FMMU_PT_L2_NUM_ENTRIES - 1);
+    u32 l1_index = (u32)(va >> FMMU_PTE_L1_INDEX_PA_SHIFT);
+    u32 l2_index = (u32)(va >> FMMU_PTE_L2_INDEX_PA_SHIFT) & (FMMU_PT_L2_NUM_ENTRIES - 1);
     union FMmuL1PageTableEntry *l1_entry = &l1_page_table.entries[l1_index];
     u32 l1_va_base = l1_index << FMMU_PTE_L1_INDEX_PA_SHIFT;
     if (l1_entry->undefined.id == FMMU_PTE_ID_SECTION) 

@@ -158,7 +158,7 @@ static int MpchipRail1Voltage(void)
     data_buf[1] = 0;
     FI2cMasterReadPoll(&pmbus_instance, READ_VOUT, 1, data_buf, sizeof(u16)); /* read voltage */
     register_p = GET_REG16_BITS((u16)(data_buf[0] + (data_buf[1] << 8)), 11, 0);
-    voltage = (float)register_p / 1000;
+    voltage = (float)register_p / 1000.0f;
     printf("Rail 1 initial reference voltage: %.2fV\r\n", voltage);
 
     data_buf[0] = 0x2;
@@ -198,7 +198,7 @@ static int MpchipRail1Voltage(void)
     data_buf[1] = 0;
     FI2cMasterReadPoll(&pmbus_instance, READ_VOUT, 1, data_buf, sizeof(u16)); /* read output voltage */
     register_p = GET_REG16_BITS((u16)(data_buf[0] + (data_buf[1] << 8)), 11, 0);
-    voltage = (float)register_p / 1000;
+    voltage = (float)register_p / 1000.0f;
     if (voltage + 0.1 >= TARGET_VOLTAGE_1 && voltage - 0.1 <= TARGET_VOLTAGE_1)
     {
         printf("Successfully set rail 1 reference voltage to %.2fV\r\n", voltage);
@@ -249,7 +249,7 @@ static int MpchipRail2Voltage(void)
     data_buf[1] = 0;
     FI2cMasterReadPoll(&pmbus_instance, READ_VOUT, 1, data_buf, sizeof(u16)); /* read voltage */
     register_p = GET_REG16_BITS((u16)(data_buf[0] + (data_buf[1] << 8)), 11, 0);
-    voltage = (float)register_p / 1000;
+    voltage = (float)register_p / 1000.0f;
     printf("Rail 2 initial reference voltage: %.2fV\r\n", voltage);
 
     data_buf[0] = 0x2;
@@ -291,7 +291,7 @@ static int MpchipRail2Voltage(void)
     data_buf[1] = 0;
     FI2cMasterReadPoll(&pmbus_instance, READ_VOUT, 1, data_buf, sizeof(u16)); /* read output voltage */
     register_p = GET_REG16_BITS((u16)(data_buf[0] + (data_buf[1] << 8)), 11, 0);
-    voltage = (float)register_p / 1000;
+    voltage = (float)register_p / 1000.0f;
     if (voltage + 0.1 >= TARGET_VOLTAGE_2 && voltage - 0.1 <= TARGET_VOLTAGE_2)
     {
         printf("Successfully set rail 2 reference voltage to %.2fV\r\n", voltage);

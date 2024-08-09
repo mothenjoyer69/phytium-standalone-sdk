@@ -135,16 +135,6 @@ ifdef CONFIG_ENABLE_FSATA
 	BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/sata/fsata
 endif
 
-#usb
-ifdef CONFIG_USE_USB
-
-BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/usb
-
-ifdef CONFIG_ENABLE_USB_FXHCI
-	BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/usb/fxhci
-endif
-endif
-
 #adc
 ifdef CONFIG_USE_FADC
 	BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/adc/fadc

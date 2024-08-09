@@ -28,7 +28,7 @@
 static int inacc;
 
 int merror;
-double mretval = 64;
+double mretval = 64.0;
 int traperror = 1;
 char *mname;
 
@@ -208,7 +208,7 @@ run_vector_1 (int vector,
 		k,k+4);
 
       }
-      for (k = -M_PI *2; k < M_PI *2; k+= M_PI/2) 
+      for (k = -((double)M_PI *2.0f); k < ((double)M_PI *2.0f); k+= ((double)M_PI/2.0f)) 
       {
 
 	fprintf(f,"{1,1, 1,1, 0,0,0x%08x,0x%08x, 0x%08x, 0x%08x},\n",
@@ -216,7 +216,7 @@ run_vector_1 (int vector,
 
       }
 
-      for (k = -30; k < 30; k+= 1.7) 
+      for (k = (double)-30; k < (double)30; k+= (double)1.7) 
       {
 
 	fprintf(f,"{2,2, 1,1, 0,0, 0x%08x,0x%08x, 0x%08x, 0x%08x},\n",

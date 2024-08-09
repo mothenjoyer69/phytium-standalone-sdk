@@ -256,7 +256,7 @@ static inline u32 FPmuGetRestIrqFlags(void)
 {
     u32 value ;
     /* Read bit check for overflowed */
-    value = AARCH64_READ_SYSREG(pmovsclr_el0) ;
+    value =(u32) AARCH64_READ_SYSREG(pmovsclr_el0) ;
 
     value &= 0xffffffff ;
     AARCH64_WRITE_SYSREG(pmovsclr_el0,value) ;

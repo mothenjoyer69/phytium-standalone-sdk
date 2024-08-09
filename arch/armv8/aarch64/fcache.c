@@ -53,7 +53,7 @@ void FCacheDCacheEnable(void)
 {
     u32 ctrl_reg;
 
-    ctrl_reg = AARCH64_READ_SYSREG(SCTLR_EL1);
+    ctrl_reg = (u32)AARCH64_READ_SYSREG(SCTLR_EL1);
 
     if ((ctrl_reg & FREG_CONTROL_DCACHE_BIT) == 0x00000000U)
     {
@@ -97,7 +97,7 @@ void FCacheDCacheDisable(void)
     AARCH64_WRITE_SYSREG(CSSELR_EL1, cache_level);
     ISB();
 
-    csid_reg = AARCH64_READ_SYSREG(CCSIDR_EL1);
+    csid_reg = (u32)AARCH64_READ_SYSREG(CCSIDR_EL1);
 
     /* Get the cacheline size, way size, index size from csidr */
     line_size = (csid_reg & 0x00000007U) + 0x00000004U;
@@ -137,7 +137,7 @@ void FCacheDCacheDisable(void)
     AARCH64_WRITE_SYSREG(CSSELR_EL1, cache_level);
     ISB();
 
-    csid_reg = AARCH64_READ_SYSREG(CCSIDR_EL1);
+    csid_reg = (u32)AARCH64_READ_SYSREG(CCSIDR_EL1);
 
     /* Get the cacheline size, way size, index size from csidr */
     line_size = (csid_reg & 0x00000007U) + 0x00000004U;
@@ -198,7 +198,7 @@ void FCacheDCacheInvalidate(void)
     AARCH64_WRITE_SYSREG(CSSELR_EL1, cache_level);
     ISB();
 
-    csid_reg = AARCH64_READ_SYSREG(CCSIDR_EL1);
+    csid_reg = (u32)AARCH64_READ_SYSREG(CCSIDR_EL1);
 
     /* Get the cacheline size, way size, index size from csidr */
     line_size = (csid_reg & 0x00000007U) + 0x00000004U;
@@ -237,7 +237,7 @@ void FCacheDCacheInvalidate(void)
     AARCH64_WRITE_SYSREG(CSSELR_EL1, cache_level);
     ISB();
 
-    csid_reg = AARCH64_READ_SYSREG(CCSIDR_EL1);
+    csid_reg = (u32)AARCH64_READ_SYSREG(CCSIDR_EL1);
 
     /* Get the cacheline size, way size, index size from csidr */
     line_size = (csid_reg & 0x00000007U) + 0x00000004U;
@@ -335,7 +335,7 @@ void FCacheDCacheFlush(void)
     AARCH64_WRITE_SYSREG(CSSELR_EL1, cache_level);
     ISB();
 
-    csid_reg = AARCH64_READ_SYSREG(CCSIDR_EL1);
+    csid_reg = (u32)AARCH64_READ_SYSREG(CCSIDR_EL1);
 
     /* Get the cacheline size, way size, index size from csidr */
     line_size = (csid_reg & 0x00000007U) + 0x00000004U;
@@ -374,7 +374,7 @@ void FCacheDCacheFlush(void)
     AARCH64_WRITE_SYSREG(CSSELR_EL1, cache_level);
     ISB();
 
-    csid_reg = AARCH64_READ_SYSREG(CCSIDR_EL1);
+    csid_reg = (u32)AARCH64_READ_SYSREG(CCSIDR_EL1);
 
     /* Get the cacheline size, way size, index size from csidr */
     line_size = (csid_reg & 0x00000007U) + 0x00000004U;
@@ -464,7 +464,7 @@ void FCacheICacheEnable(void)
 {
     u32 ctrl_reg;
 
-    ctrl_reg = AARCH64_READ_SYSREG(SCTLR_EL1);
+    ctrl_reg = (u32)AARCH64_READ_SYSREG(SCTLR_EL1);
 
     /* enable caches only if they are disabled */
     if ((ctrl_reg & FREG_CONTROL_ICACHE_BIT) == 0x00000000U)
@@ -488,7 +488,7 @@ void FCacheICacheDisable(void)
 {
     u32 ctrl_reg;
 
-    ctrl_reg = AARCH64_READ_SYSREG(SCTLR_EL1);
+    ctrl_reg = (u32)AARCH64_READ_SYSREG(SCTLR_EL1);
 
     /* invalidate the instruction cache */
     FCacheICacheInvalidate();

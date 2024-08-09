@@ -149,7 +149,7 @@ static int MpchipInfoGet(void)
     data_buf[1] = 0;
     FI2cMasterReadPoll(&pmbus_instance, READ_VOUT, 1, data_buf, sizeof(u16));
     register_p = GET_REG16_BITS((u16)(data_buf[0] + (data_buf[1] << 8)), 11, 0);
-    voltage = (float)register_p / 1000;
+    voltage = (float)register_p / 1000.0f;
     printf("rail 1 reference voltage: %.2fV\r\n", voltage);
 
     /* set to Page 1 */
@@ -180,7 +180,7 @@ static int MpchipInfoGet(void)
     data_buf[1] = 0;
     FI2cMasterReadPoll(&pmbus_instance, READ_VOUT, 1, data_buf, sizeof(u16));
     register_p = GET_REG16_BITS((u16)(data_buf[0] + (data_buf[1] << 8)), 11, 0);
-    voltage = (float)register_p / 1000;
+    voltage = (float)register_p / 1000.0f;
     printf("rail 2 reference voltage: %.2fV\r\n", voltage);
     
     return 0;

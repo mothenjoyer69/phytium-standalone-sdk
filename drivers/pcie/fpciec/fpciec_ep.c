@@ -38,7 +38,7 @@
 
 static int FPcieCFls64(uint64_t x)
 {
-    uint32_t h = x >> 32;
+    uint32_t h = (uint32_t)(x >> 32);
 
     if (h)
         return fls(h) + 32;

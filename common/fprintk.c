@@ -69,7 +69,7 @@ static inline int convert_value(uint_value_type num, unsigned int base,
     int i = 0;
     do
     {
-        unsigned int c = num % base;
+        unsigned int c = (unsigned int)(num % base);
         if (c >= 10)
         {
             c += alpha;
@@ -141,7 +141,7 @@ start:
                 goto start;
 
             case '-':
-                padding_mode = PAD_TAIL;
+                padding_mode = (char)PAD_TAIL;
                 continue;
 
             case '.':
@@ -152,7 +152,7 @@ start:
             case '0':
                 if (min_width < 0 && precision < 0 && !padding_mode)
                 {
-                    padding_mode = PAD_ZERO;
+                    padding_mode = (char)PAD_ZERO;
                     continue;
                 }
                 __fallthrough;
@@ -191,7 +191,7 @@ start:
                     if (min_width < 0)
                     {
                         min_width = -min_width;
-                        padding_mode = PAD_TAIL;
+                        padding_mode = (char)PAD_TAIL;
                     }
                 }
                 continue;

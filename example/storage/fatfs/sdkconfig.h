@@ -131,7 +131,6 @@
 
 #define CONFIG_ENABLE_FSATA
 /* end of FSATA Configuration */
-/* CONFIG_USE_USB is not set */
 /* CONFIG_USE_ADC is not set */
 /* CONFIG_USE_PWM is not set */
 /* CONFIG_USE_IPC is not set */
@@ -211,6 +210,7 @@
 /* end of FSL Sdmmc configuration */
 /* CONFIG_USE_MICROPYTHON is not set */
 /* CONFIG_USE_TINYMAIX is not set */
+/* CONFIG_USE_CHERRY_USB is not set */
 /* end of Third-party configuration */
 
 /* Build setup */

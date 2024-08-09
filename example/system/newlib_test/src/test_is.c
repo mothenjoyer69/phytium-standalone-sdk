@@ -1939,7 +1939,7 @@ test_is_set (int (*func)(),
   int i;
   newfunc(name);
   for (i = 0; i < 255; i++) {
-    int r = func(i) != 0;
+    int r = (func(i) != 0) ? 1 : 0;
     line(i);
     test_is_single(i);
     if (*p  != r) 

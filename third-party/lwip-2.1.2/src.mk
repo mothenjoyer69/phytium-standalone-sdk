@@ -27,6 +27,10 @@ LWIP_FILES += netif/bridgeif.c \
 		LWIP_FILES += $(wildcard apps/lwiperf/*.c)
 	endif #CONFIG_USE_LWIP_APP_LWIPERF
 
+	ifdef CONFIG_USE_LWIP_APP_SNTP # src code of sntp app
+	LWIP_FILES += $(wildcard apps/sntp/*.c)
+	endif #CONFIG_USE_LWIP_APP_SNTP
+
 ifdef CONFIG_USE_BAREMETAL
 
 	LWIP_FILES += $(filter-out ports/sockets_ext.c, $(wildcard ports/*.c))

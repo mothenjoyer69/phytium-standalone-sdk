@@ -92,7 +92,7 @@ static void parse_output(tm_mat_t *outs)
 {
     tm_mat_t out = outs[0];
     float *data  = out.dataf;
-    float maxp = 0;
+    float maxp = 0.0f;
     int maxi = -1;
     for (int i = 0; i < 10; i++)
     {
