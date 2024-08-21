@@ -18,7 +18,8 @@ DRIVERS_CSRCS += fpcie_ecam_caps.c \
             fpcie_ecam_g.c \
             fpcie_ecam_intx.c \
             fpcie_ecam.c \
-            fpcie_ecam_sinit.c
+            fpcie_ecam_sinit.c \
+            fpcie_ecam_msi.c 
 endif
 
 ifdef CONFIG_ENABLE_FPCIEC

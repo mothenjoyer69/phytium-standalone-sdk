@@ -13,7 +13,7 @@
  * 
  * FilePath: memory_attr.h
  * Created Date: 2024-05-06 19:20:51
- * Last Modified: 2024-06-19 10:55:08
+ * Last Modified: 2024-08-14 14:23:41
  * Description:  This file is for
  * 
  * Modify History:
@@ -43,8 +43,14 @@ extern "C" {
 #else
 #define MASTER_CORE              2 /* 与amp_config.json中的主核配置保持一致 */
 #endif
+
+
+#ifdef CONFIG_TARGET_D2000
 /* 主核发送消息时，需要指定接收的cpu的核号，用来确定软件中断的发送到哪个核上，以及主核指定启动镜像在那个核心上运行 */
+#define SLAVE_CORE_00            4
+#else
 #define SLAVE_CORE_00            0
+#endif
 
 #if defined __cplusplus
 }

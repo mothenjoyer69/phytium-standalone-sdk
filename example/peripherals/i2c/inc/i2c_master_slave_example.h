@@ -36,7 +36,7 @@ extern "C"
 
 #define VIRTUAL_EEPROM_MEM_BYTE_LEN 1 /*1->8bit ~ 4->32bit*/
 
-#define IO_BUF_LEN 256
+#define IO_BUF_LEN 256  /*virtual i2c io buffer length*/
 
 #if defined(CONFIG_FIREFLY_DEMO_BOARD) || defined(CONFIG_PD2308_DEMO_BOARD)
 FError FI2cMasterSlaveExample(void);

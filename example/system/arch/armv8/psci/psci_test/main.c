@@ -42,7 +42,7 @@ int main(void)
 #else
     int ret;
     FPsciFeatureTest() ;
-    fsleep_seconds(1) ;
+    fsleep_seconds(6) ;
     ret = FPsciHotplugTest() ;
     fsleep_millisec(10) ;/*等待从核启动打印完成*/
     if (ret < 0)

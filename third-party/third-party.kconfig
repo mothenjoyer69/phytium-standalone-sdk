@@ -72,12 +72,6 @@ config USE_FATFS_0_1_4
     endif
 
 
-config USE_TLSF
-    bool
-    default y
-    prompt "Use tlsf"
-    help
-        Include TLSF for memory pool
 
 config USE_SPIFFS
     bool

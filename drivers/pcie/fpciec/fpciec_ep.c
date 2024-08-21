@@ -30,7 +30,7 @@
 
 
 #define FPCIEC_EP_DEBUG_TAG "FPCIEC_EP"
-#define FPCIEC_EP_ERROR(format, ...) FT_DEBUG_PRINT_E(FPCIEC_EP_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FPCIEC_EP_DEBUG_D(format, ...) FT_DEBUG_PRINT_D(FPCIEC_EP_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FPCIEC_EP_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(FPCIEC_EP_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FPCIEC_EP_DEBUG_W(format, ...) FT_DEBUG_PRINT_W(FPCIEC_EP_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FPCIEC_EP_DEBUG_E(format, ...) FT_DEBUG_PRINT_E(FPCIEC_EP_DEBUG_TAG, format, ##__VA_ARGS__)

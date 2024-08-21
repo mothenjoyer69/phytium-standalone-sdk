@@ -37,11 +37,11 @@
 #include "fsata_hw.h"
 #include "fcpu_info.h"
 #include "ferror_code.h"
-
+#include "fpcie_ecam_msi.h"
 #include "sata_pcie_common.h"
 
 /************************** Constant Definitions *****************************/
-
+#define PCIE_MSI_DEVICE_MAX_NUM 32
 /**************************** Type Definitions *******************************/
 static u8 mem[50000] __attribute__((aligned(ADDR_ALIGNMENT))) = {0};
 /*max support 16 ahci controllers*/
@@ -49,6 +49,7 @@ static FSataCtrl sata_device[SATA_HOST_MAX_NUM];
 static FPcieEcam pcie_device; 
 static u32 port;
 static s32 sata_host_count = 0;
+FPcieMsiVector msi_vector[SATA_HOST_MAX_NUM][PCIE_MSI_DEVICE_MAX_NUM] = {0};
 /************************** Variable Definitions *****************************/
 
 /***************** Macros (Inline Functions) Definitions *********************/
@@ -56,14 +57,26 @@ static s32 sata_host_count = 0;
 /************************** Function Prototypes ******************************/
 
 /************************** Function *****************************************/
-static void FSataPcieIrqHandler(void *param)
+static void FSataPcieMsiIrqHandler(s32 vector, void *param)
 {
+    printf("Sata pcie interrupt handler.\n");
+    printf("vector is %d\n", vector) ;
     FSataIrqHandler(0, param);
 }
+
+static void FSataPcieIrqHandler(void *param)
+{
+    printf("Sata pcie interrupt.\n");
+    FSataIrqHandler(0, param);
+
+}
+
 
 static void PCieIntxInit(FPcieEcam *instance_p)
 {
     u32 cpu_id;
+    /* 关闭msi 中断 */
+
     GetCpuId(&cpu_id);
     FSATA_DEBUG("cpu_id is %d", cpu_id);
     InterruptSetTargetCpus(FPCIE_ECAM_INTA_IRQ_NUM, cpu_id);
@@ -72,7 +85,6 @@ static void PCieIntxInit(FPcieEcam *instance_p)
     /* register interrupt handler*/
     InterruptInstall(FPCIE_ECAM_INTA_IRQ_NUM, (IrqHandler)FPcieEcamIntxIrqHandler, instance_p, "pcieInta");
     InterruptUmask(FPCIE_ECAM_INTA_IRQ_NUM);
-
 }
 
 static FError FPcieInit(FPcieEcam *pcie_device)
@@ -89,7 +101,32 @@ static FError FPcieInit(FPcieEcam *pcie_device)
     return ret;
 }
 
-static FError SataPcieIrqInstall(FSataCtrl *sata_device, FPcieEcam *pcie_device, u8 bus, u8 device, u8 function)
+static FError SataPcieMsiIrqInstall(FSataCtrl *sata_device, FPcieEcam *pcie_device, u8 bus, u8 device, u8 function,FPcieMsiVector *msi_vector)
+{
+    FError ret = FSATA_SUCCESS;
+    u8 ret_msi = 0;
+
+    u32 cpu_id ;
+    GetCpuId(&cpu_id);
+    
+    ret_msi = FPcieEcamVectorsAllocate(pcie_device, bus, device, function, msi_vector) ;
+  
+    FPcieEcamMsiEnable(pcie_device, msi_vector) ;
+    for (int i = 0; i < ret_msi; i++)
+    {
+
+        /* 注册中断服务函数 */
+        InterruptSetPriority(msi_vector->msi[i].irq, 0);
+        /* register interrupt handler*/
+        InterruptSetTargetCpus(msi_vector->msi[i].irq, cpu_id);
+        InterruptInstall(msi_vector->msi[i].irq, (IrqHandler)FSataPcieMsiIrqHandler, sata_device, "pciemsi");
+        InterruptUmask(msi_vector->msi[i].irq);
+    }
+
+    return ret;
+}
+
+static FError SataPcieIntxIrqInstall(FSataCtrl *sata_device, FPcieEcam *pcie_device, u8 bus, u8 device, u8 function)
 {
     FError ret = FSATA_SUCCESS;
     /* 初始化sata 控制器对应的中断处理函数*/
@@ -110,6 +147,7 @@ static FError SataPcieIrqInstall(FSataCtrl *sata_device, FPcieEcam *pcie_device,
 
     return ret;
 }
+
 
 static void FSataDhrsIrq(void *args)
 {
@@ -152,6 +190,114 @@ void FSataPcieIrqDeInit(u32 ahci_host)
     u32 instance_id = ahci_host;
     FSataIrqDisable(&sata_device[instance_id], FSATA_PORT_IRQ_FREEZE);
 }
+
+FError FSataPcieMsiInit(u32 ahci_host)
+{
+    FError ret = FSATA_SUCCESS;
+    u32 instance_id = ahci_host;
+    s32 host;
+    u32 class;
+    const u32 class_code = PCI_CLASS_STORAGE_SATA_AHCI;
+    uintptr bar_addr = 0;
+    const FSataConfig *config_p = NULL;
+    u8 bus,device,function;
+    u32 config_data ;
+
+    ret = FPcieInit(&pcie_device);
+    if (FSATA_SUCCESS != ret)
+    {
+        FSATA_ERROR("FPcieInit failed.\n");
+        return FSATA_ERR_OPERATION;
+    }
+
+    memset(&sata_device[instance_id], 0, sizeof(sata_device[instance_id]));
+    config_p = FSataLookupConfig(ahci_host, FSATA_TYPE_PCIE);
+    ret = FSataCfgInitialize(&sata_device[instance_id], config_p);
+    if (FSATA_SUCCESS != ret)
+    {
+        FSATA_ERROR("Init sata failed. \n");
+        return FSATA_ERR_OPERATION;
+    }
+    /* find xhci host from pcie instance */
+    for (host = 0; host < pcie_device.scans_bdf_count; host++)
+    {
+
+        bus		= pcie_device.scans_bdf[host].bus;
+		device	= pcie_device.scans_bdf[host].device;
+		function= pcie_device.scans_bdf[host].function;
+
+        FPcieEcamReadConfigSpace(&pcie_device,bus,device,function,FPCIE_CCR_REV_CLASSID_REGS,&config_data) ;
+		class =  config_data >> 8;
+
+        if (class == class_code)
+        {
+            FPcieEcamReadConfigSpace(&pcie_device,bus,device,function,FPCIE_CCR_ID_REG,&config_data) ;
+
+            FSATA_DEBUG("AHCI-PCI HOST found !!!, b.d.f = %x.%x.%x\n", bus, device, function);
+
+            FPcieEcamReadConfigSpace(&pcie_device,bus,device,function,FPCIE_CCR_BAR_ADDR5_REGS,(u32 *)&bar_addr) ;
+            FSATA_DEBUG("FSataPcieIntrInstall BarAddress %p", bar_addr);
+
+
+            if (0x0 == bar_addr)
+            {
+                FSATA_ERROR("Bar address: 0x%lx", bar_addr);
+                return ERR_GENERAL;
+            }
+
+            SataPcieMsiIrqInstall(&sata_device[sata_host_count], &pcie_device, bus,device,function,(FPcieMsiVector *)&msi_vector[sata_host_count]);
+            sata_device[sata_host_count].config.base_addr = bar_addr;
+            sata_host_count++;
+            if (sata_host_count >= SATA_HOST_MAX_NUM)
+            {
+                break;
+            }
+        }
+    }
+
+    /*中断设置，注册中断响应函数,包括pcie与各个sata控制器*/
+    /* 对ahci控制器，及以下的port的初始化 */
+    ret = FSataAhciInit(&sata_device[instance_id]);
+    if (FSATA_SUCCESS != ret)
+    {
+        FSataCfgDeInitialize(&sata_device[instance_id]);
+        FSATA_ERROR("FSataAhciInit sata failed, ret: 0x%x", ret);
+        return FSATA_ERR_OPERATION;
+    }
+
+    for (port = 0; port < sata_device[instance_id].n_ports; port++)
+    {
+        if (!(sata_device[ahci_host].link_port_map & BIT(port)))
+        {
+            printf("ahci_host %d port %d is not link\n", ahci_host, port);
+            continue;
+        }
+        else
+        {
+            printf("ahci_host %d port %d is link\n", ahci_host, port);
+            break;
+        }
+    }
+        
+    /* command list address must be 1K-byte aligned */
+    ret = FSataAhciPortStart(&sata_device[instance_id], port, (uintptr)mem);
+    if (FSATA_SUCCESS != ret)
+    {
+        FSATA_ERROR("FSataAhciPortStart port %d failed, ret: 0x%x", port, ret);
+        return FSATA_ERR_OPERATION;
+    }
+
+    ret = FSataAhciReadInfo(&sata_device[instance_id], port);
+    if (FSATA_SUCCESS != ret)
+    {
+        FSataCfgDeInitialize(&sata_device[instance_id]);
+        FSATA_ERROR("FSataAhciReadInfo failed, ret: 0x%x", ret);
+        return FSATA_ERR_OPERATION;     
+    }
+
+    return ret;
+}
+
 
 FError FSataPcieInit(u32 ahci_host)
 {
@@ -207,7 +353,7 @@ FError FSataPcieInit(u32 ahci_host)
                 return -1;
             }
 
-            SataPcieIrqInstall(&sata_device[sata_host_count], &pcie_device, bus,device,function);
+            SataPcieIntxIrqInstall(&sata_device[sata_host_count], &pcie_device, bus,device,function);
             sata_device[sata_host_count].config.base_addr = bar_addr;
             sata_host_count++;
             if (sata_host_count >= SATA_HOST_MAX_NUM)
@@ -304,5 +450,18 @@ int FSataPcieDeinit(u32 ahci_host)
     FSataCfgDeInitialize(&sata_device[instance_id]);
     /*reset the sata_host_count*/
     sata_host_count = 0;
+    return 0;
+}
+
+int FSataPcieMsiDeinit(u32 ahci_host)
+{
+    u32 instance_id = ahci_host;
+    /*sata deinit*/
+    FSataCfgDeInitialize(&sata_device[instance_id]);
+    /*reset the sata_host_count*/
+    sata_host_count = 0;
+    /* msi deinit */
+    FPcieEcamVectorsFree(&pcie_device,(FPcieMsiVector *)&msi_vector[instance_id]) ;
+    FPcieEcamMsiDisable(&pcie_device,(FPcieMsiVector *)&msi_vector[instance_id]) ;
     return 0;
 }

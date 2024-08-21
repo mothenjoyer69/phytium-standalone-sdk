@@ -26,7 +26,7 @@
 
 ## 1.驱动概述
 
-GIC 是通用中断控制器，它为ARM CPU提供外设中断与软件中断的控制，GIC主要支持SPI\SGI\PPI等不同类型的中断，本版本支持的驱动版本为GICv3，并且支持了以下特性：
+GIC 是通用中断控制器，它为ARM CPU提供外设中断与软件中断的控制，GIC主要支持SPI\SGI\PPI\LPI等不同类型的中断，本版本支持的驱动版本为GICv3，并且支持了以下特性：
 1.SPI支持多核心路由配置、优先级配置、使能关闭功能
 2.SGI提供软件触发接口、优先级配置、支持多核触发、目标核心触发、使能关闭功能
 3.PPI 提供优先级配置、使能关闭功能
@@ -34,20 +34,16 @@ GIC 是通用中断控制器，它为ARM CPU提供外设中断与软件中断的
 5.支持组优先级分组配置
 6.当前仅支持双安全态下的Non-secure访问
 
+
 ## 2.驱动功能
 
 驱动组成由以下所示
 ```
 .
-├── fgic.c
-├── fgic.h
-├── fgic_cpu_interface.S
-├── fgic_cpu_interface.h
-├── fgic_distributor.h
-├── fgic_g.c
-├── fgic_hw.h
-├── fgic_redistributor.h
-└── fgic_sinit.c
+├── fgic_v3.c
+├── fgic_v3.h
+├── fgic_its.c
+└── fgic_its.h
 ```
 - 其中fgic.c/h 为开发者提供以下功能：
 1. 初始化GIC 中断实例
@@ -57,7 +53,7 @@ GIC 是通用中断控制器，它为ARM CPU提供外设中断与软件中断的
 5. 提供SGI中断触发功能
 6. 提供中断承认（Acknowledge）接口
 7. 提供中断优先级掩码配置与获取功能
-8. 提供Distrutior、Redistrubutior、CPU interface 的 初始化功能
+8. 提供Distrutior、Redistributor、CPU interface 的 初始化功能
 
 ## 3.数据结构
 
@@ -125,7 +121,7 @@ FError FGicCfgInitialize(FGic *instance_p, const FGicConfig *input_config_p , ui
 #### 参数
 - FGic *instance_p：指向FGic实例的指针
 - const FGicConfig *input_config_p：需要应用于示例中的配置项
-- redis_base：是当前内核的重分发地址  
+- redis_base：是当前核心的重分发地址  
 
 #### 返回
 - FError ：FGIC_SUCCESS 为初始成功
@@ -144,19 +140,19 @@ void FGicDistrubutiorInit(FGic *instance_p)
 - FGic *instance_p：指向FGic实例的指针
 
 #### 返回
-无
+- 无
 
-### 4. FGicRedistrubutiorInit
+### 4. FGicRedistributorInit
 
 ```
-FError FGicRedistrubutiorInit(FGic *instance_p)
+FError FGicRedistributorInit(uintptr redis_base)
 ```
 
 #### 介绍
-初始化Redistrubutior 模块
+初始化Redistributor 模块
 
 #### 参数
-- FGic *instance_p：指向FGic实例的指针
+- uintptr redis_base：当前核心的重分发地址
 
 #### 返回
 - {FError} FGIC_SUCCESS is success ,FGIC_ERR_IN_TIMEOUT is timeout
@@ -171,7 +167,7 @@ void FGicCpuInterfaceInit(void)
 初始化当前核心下的cpu interface模块
 
 #### 返回
-无
+- 无
 
 ### 6. FGicIntEnable
 
@@ -314,16 +310,15 @@ FError FGicGetAffinityRouting(FGic *instance_p,s32 int_id,SPI_ROUTING_MODE *rout
 
 ### 14. FGicGenerateSgi
 ```
-FError FGicGenerateSgi(FGic *instance_p,s32 int_id,u32 target_list,SGI_ROUTING_MODE routing_mode,u64 affinity)
+FError FGicGenerateSgi(s32 int_id,u32 target_list,SGI_ROUTING_MODE routing_mode,u64 affinity)
 ```
 
 #### 介绍
 基于中断id产生SGI中断的接口 
 
 #### 参数
-- FGic *instance_p：指向FGic实例的指针
 - s32 int_id：中断ID
-- u32 target_list：将为其生成SGI中断的pe集合  。每一位对应一个集群内的一个PE
+- u32 target_list：将为其生成SGI中断的pe集合，每一位对应一个集群内的一个PE
 SGI_ROUTING_MODE routing_mode：SGI 的路由模式，SGI_ROUTING_TO_SPECIFIC 为特定的PE,SGI_ROUTING_TO_ANY 为所有的PE 除开自己这个核心。
 - u64 affinity ：亲和度参数，它的格式为：
  * |--------[bit55-48]-------[bit39-32]-------------[bit23-16]
@@ -335,30 +330,29 @@ SGI_ROUTING_MODE routing_mode：SGI 的路由模式，SGI_ROUTING_TO_SPECIFIC �
 ### 15. FGicDeactionInterrupt
 
 ```
-void FGicDeactionInterrupt(FGic *instance_p,s32 int_id)
+void FGicDeactionInterrupt(s32 int_id)
 ```
 
 #### 介绍
 钝化正处于激活态的中断
 
 #### 参数
-- FGic *instance_p：指向FGic实例的指针
 - s32 int_id：中断ID
 
 #### 返回
-无
+- 无
 
 ### 16. FGicAcknowledgeInt
 
 ```
-s32 FGicAcknowledgeInt(FGic *instance_p)
+s32 FGicAcknowledgeInt()
 ```
 
 #### 介绍
 承认当前被挂起的中断
 
 #### 参数
-- FGic *instance_p：指向FGic实例的指针
+- 无
 
 #### 返回
 - s32 int_id：被承认的中断ID
@@ -367,33 +361,31 @@ s32 FGicAcknowledgeInt(FGic *instance_p)
 ### 17. FGicSetPriorityFilter
 
 ```
-void FGicSetPriorityFilter(FGic *instance_p,u32 priority_mask)
+void FGicSetPriorityFilter(u32 priority_mask)
 ```
 
 #### 介绍
 通过设置ICC_PMR参数，确定中断控制器可以响应的中断范围
  
 #### 参数
-- FGic *instance_p：指向FGic实例的指针
 - u32 priority_mask：如果一个中断的优先级低于该字段所指定的值，则接口向PE发送中断信号。 priority_mask的参考值如下所示  ：
  * |priority_mask---------------256-------254--------252------248-------240
  * |Implemented priority bits---[7:0]----[7:1]------[7:2]-----[7:3]-----[7:4]  
  * |priority the growing steps--any-----even value----4---------8--------16  
 
 #### 返回
-无
+- 无
 
 ### 18. FGicSetPriorityGroup
 
 ```
-void FGicSetPriorityGroup(FGic *instance_p,u32 binary_point)
+void FGicSetPriorityGroup(u32 binary_point)
 ```
 
 #### 介绍
 设置当前组优先级的值 
 
 #### 参数
-- FGic *instance_p：指向FGic实例的指针
 - u32 binary_point：该字段的值控制如何将8位中断优先级字段拆分为组优先级和子优先级， 
 - binary_point值与分组的关系如下所示  
  * |return value----------------0-------1--------2------3-------4------5------6-------7
@@ -401,20 +393,20 @@ void FGicSetPriorityGroup(FGic *instance_p,u32 binary_point)
  * |Subpriority field---------[---]-----[0]----[1:0]--[2:0]---[3:0]---[4:0]---[5:0]---[6:0] 
 
 #### 返回
-无
+- 无
 
 
 ### 19. FGicGetPriorityFilter
 
 ```
-u32 FGicGetPriorityFilter(FGic *instance_p)
+u32 FGicGetPriorityFilter()
 ```
 
 #### 介绍
 获取当前优先级过滤值
 
 #### 参数
-- FGic *instance_p：指向FGic实例的指针
+- 无
 
 #### 返回
 - u32 Priority Mask，CPU接口中的优先级掩码 ，如果一个中断的优先级低于该字段所指定的值，则接口向PE发送中断信号。  priority_mask的参考值如下所示 ：
@@ -425,14 +417,14 @@ u32 FGicGetPriorityFilter(FGic *instance_p)
 ### 20. FGicGetPriorityGroup
 
 ```
-u32 FGicGetPriorityGroup(FGic *instance_p)
+u32 FGicGetPriorityGroup(void)
 ```
 
 #### 介绍
 获取当前CPU interface 中的分组值
 
 #### 参数
-- FGic *instance_p：指向FGic实例的指针
+- 无
 
 #### 返回
 - u32 Priority group，该字段的值控制如何将8位中断优先级字段拆分为组优先级和子优先级， 
@@ -440,3 +432,163 @@ binary_point值与分组的关系如下所示
  * |return value----------------0-------1--------2------3-------4------5------6-------7
  * |Group priority field------[---]----[7:1]---[7:2]--[7:3]---[7:4]---[7:5]---[7:6]---[7]  
  * |Subpriority field---------[---]-----[0]----[1:0]--[2:0]---[3:0]---[4:0]---[5:0]---[6:0] 
+
+### 21 FGicItsInit
+
+FError FGicItsInit(FGic *instanse_p)
+
+#### 介绍
+Initialize the ITS.
+
+#### 参数
+- FGic *instanse_p：指向FGic实例的指针
+
+#### 返回
+- FError：Result of the operation.
+
+### 22. FGicLpisSetup
+
+void FGicLpisSetup(FGic *instanse_p)
+
+#### 介绍
+Setup LPIs.
+
+#### 参数
+- FGic *instanse_p：指向FGic实例的指针
+
+#### 返回
+- 无
+
+
+### 23.FGicItsDeviceIdInit
+
+FError FGicItsDeviceIdInit(const FGic *instanse_p, u32 device_id, u32 nites)
+
+#### 介绍
+Initialize a device ID.
+
+#### 参数
+- FGic *instanse_p：指向FGic实例的指针
+- u32 device_id：Device ID.
+- u32 nites：Number of ITT entries.
+
+#### 返回
+- FError：Result of the operation.
+
+
+### 24. FGicItsDeviceIdDeinit
+
+FError FGicItsDeviceIdDeinit(const FGic *instanse_p, u32 device_id)
+
+#### 介绍
+Deinitialize a device ID.
+
+#### 参数
+- FGic *instanse_p：指向FGic实例的指针
+- u32 device_id：Device ID.
+
+#### 返回
+- FError：Result of the operation.
+
+
+### 25. FGicItsMapIntId
+
+FError FGicItsMapIntId(const FGic *instanse_p, u32 device_id, u32 event_id, u32 intid)
+
+#### 介绍
+Map an interrupt ID.
+
+#### 参数
+- FGic *instanse_p：指向FGic实例的指针
+- u32 device_id：Device ID.
+- u32 event_id：Event ID.
+- u32 intid：Interrupt ID.
+
+#### 返回
+- FError：Result of the operation.
+
+
+### 26. FGicItsLpiSetup
+
+void FGicItsLpiSetup(const FGic *instanse_p, u32 intid, u8 enable)
+
+#### 介绍
+Setup the LPI configuration.
+
+#### 参数
+- FGic *instanse_p：指向FGic实例的指针
+- u32 intid：Interrupt ID.
+- u8 enable：Enable flag.
+
+#### 返回
+- 无
+
+### 27. FGicItsLpiSetPriority
+
+void FGicItsLpiSetPriority(const FGic *instanse_p, u32 intid, u32 prio)
+
+#### 介绍
+Set the priority of an LPI.
+
+#### 参数
+- FGic *instanse_p：指向FGic实例的指针
+- u32 intid：Interrupt ID.
+- u32 prio：Priority value.
+
+#### 返回
+- 无
+
+### 28. FGicItsSendIntCmd
+
+FError FGicItsSendIntCmd(FGicItsData *data, u32 device_id, u32 event_id)
+
+#### 介绍
+Send an INT command to the ITS.
+
+#### 参数
+- FGicItsData *data：指向ITS数据的指针
+- u32 device_id：Device ID.
+- u32 event_id：Event ID.
+
+#### 返回
+- FError：Result of the operation.
+
+### 29. FGicItsGetTransAddr
+
+u32 FGicItsGetTransAddr(const FGic *instanse_p)
+
+#### 介绍
+Get the translation address.
+
+#### 参数
+- FGic *instanse_p：指向FGic实例的指针
+
+#### 返回
+- u32：Translation address.
+
+### 30.FGicItsLpiIdAlloc
+
+u32 FGicItsLpiIdAlloc(FGic *instanse_p)
+
+#### 介绍
+Allocate an LPI (Locality-specific Peripheral Interrupt) ID.
+
+#### 参数
+- FGic *instanse_p：指向FGic实例的指针
+
+#### 返回
+- u32：Allocated LPI ID or 0 if no ID is available.
+
+### 31. FGicItsLpiIdFree
+
+void FGicItsLpiIdFree(FGic *instanse_p, u32 intid)
+
+#### 介绍
+Free a previously allocated LPI ID.
+
+#### 参数
+- FGic *instanse_p：指向FGic实例的指针
+- u32 intid：Interrupt ID to be freed.
+
+#### 返回
+- 无

@@ -360,6 +360,7 @@ void FExceptionInterruptHandler(void *temp)
     void *param;
     long ir;
     extern struct IrqDesc isr_table[];
+    extern struct IrqDesc lpi_isr_table[];
     ir = (long)temp;
 
     if (ir == 1023)
@@ -368,17 +369,28 @@ void FExceptionInterruptHandler(void *temp)
         return;
     }
 
-    /* get interrupt service routine */
-    if (isr_table[ir].handler)
+
+    if(ir >= 8192)
     {
         /* Interrupt for myself. */
-        param = isr_table[ir].param;
+        param = lpi_isr_table[ir - 8192].param;
         /* turn to interrupt service routine */
-        isr_table[ir].handler(ir, param);
+        lpi_isr_table[ir - 8192].handler(ir, param);
     }
     else
     {
-        f_printk("ir = %d, no handler is exist \r\n", ir);
+        /* get interrupt service routine */
+        if (isr_table[ir].handler)
+        {
+            /* Interrupt for myself. */
+            param = isr_table[ir].param;
+            /* turn to interrupt service routine */
+            isr_table[ir].handler(ir, param);
+        }
+        else
+        {
+            printf("Interrupt %ld is not registered.\r\n", ir);
+        }
     }
 
 }

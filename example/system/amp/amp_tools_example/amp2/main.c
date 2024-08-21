@@ -38,8 +38,10 @@
 #include "fmmu.h"
 
 #define PRINT_CNT 10
-#define FSPIN_LOCK_ADDR 0xC0000000 /* 自旋锁地址 */
-#define FSPIN_LOCK_SIZE 0x1000
+#define FMCS_LOCK_ADDR 0xC0000000 /* mcs锁地址 */
+#define FMCS_LOCK_SIZE 0x1000 /* mcs锁空间大小 */
+
+#define FMCS_LOCK_NODE_ADDR 0xC0000E00 /* 当前核心的mcs锁node地址 */
 
 #define FAMP_TEST_DEBUG_TAG "FAMP_TEST"
 #define FAMP_TEST_ERROR(format, ...)     FT_DEBUG_PRINT_E(FAMP_TEST_DEBUG_TAG, format, ##__VA_ARGS__)
@@ -47,8 +49,9 @@
 int main()
 {
     /*set spin lock address*/
-    FMmuMap(FSPIN_LOCK_ADDR,FSPIN_LOCK_ADDR,FSPIN_LOCK_SIZE,MT_NORMAL | MT_P_RW_U_RW | MT_NS) ;
-    LOG_SPIN_SET(FSPIN_LOCK_ADDR);
+    FMmuMap(FMCS_LOCK_ADDR,FMCS_LOCK_ADDR,FMCS_LOCK_SIZE,MT_NORMAL | MT_P_RW_U_RW | MT_NS) ;
+    FMcsLockInit((mcs_lock_t *)FMCS_LOCK_ADDR);
+    FDebugMcsLockNodeInit(FMCS_LOCK_NODE_ADDR);
     u32 cpu_id ;
     u32 cnt = 0 ; 
     GetCpuId(&cpu_id);
@@ -70,7 +73,7 @@ int main()
         cnt ++ ;
     }
 
-    fsleep_millisec(100) ;/* 等待100ms，确保其他核心自旋锁阶段打印完毕 */
+    fsleep_millisec(150) ;/* 等待其他核心自旋锁阶段打印完毕 */
     
     cnt = 0;
     while (cnt < PRINT_CNT)

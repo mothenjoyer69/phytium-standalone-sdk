@@ -57,6 +57,8 @@
 #define FSR_FS_ASYNC_EXTERNAL_ABORT (22)
 #define FSR_FS_ASYNC_PARITY_ERROR   (24)
 #define FSR_FS_SYNC_PARITY_ERROR    (25)
+#define LPI_INTERRUPT_NUM_START (8192)
+
 
 /**************************** Type Definitions *******************************/
 
@@ -186,6 +188,7 @@ void FExceptionInterruptHandler(void *temp)
     void *param;
     IrqHandler isr_func;
     extern struct IrqDesc isr_table[];
+    extern struct IrqDesc lpi_isr_table[];
     int ir;
     ir = (int)temp;
     if (ir == 1023)
@@ -193,14 +196,27 @@ void FExceptionInterruptHandler(void *temp)
         /* Spurious interrupt */
         return;
     }
-    isr_func = isr_table[ir].handler;
-    if (isr_func)
+
+    if(ir >= LPI_INTERRUPT_NUM_START)
     {
         /* Interrupt for myself. */
-        param = isr_table[ir].param;
+        param = lpi_isr_table[ir - LPI_INTERRUPT_NUM_START].param;
         /* turn to interrupt service routine */
-        isr_func(ir, param);
+        lpi_isr_table[ir - LPI_INTERRUPT_NUM_START].handler(ir, param);
     }
+    else
+    {
+        isr_func = isr_table[ir].handler;
+        if (isr_func)
+        {
+            /* Interrupt for myself. */
+            param = isr_table[ir].param;
+            /* turn to interrupt service routine */
+            isr_func(ir, param);
+        }
+    }
+
+
 
 }
 

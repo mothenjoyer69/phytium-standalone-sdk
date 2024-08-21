@@ -13,7 +13,7 @@
  * 
  * FilePath: fpsci.c
  * Created Date: 2023-06-21 10:36:53
- * Last Modified: 2023-06-30 13:32:06
+ * Last Modified: 2024-08-13 16:31:19
  * Description:  This file is for
  * 
  * Modify History:
@@ -44,7 +44,11 @@
 #define FPSCI_FEATURES                  (FPSCI_0_2_FN32_BASE + 0x00a)
 #define FPSCI_CPU_SUSPEND_AARCH32            (FPSCI_0_2_FN32_BASE + 0x001)
 #define FPSCI_CPU_SUSPEND_AARCH64            (FPSCI_0_2_FN64_BASE + 0x001)
+#ifndef __aarch64__
 #define FPSCI_CPU_OFF                        (FPSCI_0_2_FN32_BASE + 0x002)
+#else
+#define FPSCI_CPU_OFF                        (FPSCI_0_2_FN32_BASE + 0x002)
+#endif
 #define FPSCI_CPU_ON_AARCH32                 (FPSCI_0_2_FN32_BASE + 0x003)
 #define FPSCI_CPU_ON_AARCH64                 (FPSCI_0_2_FN64_BASE + 0x003)
 #define FPSCI_FAFFINITY_INFO_AARCH32          (FPSCI_0_2_FN32_BASE + 0x004)

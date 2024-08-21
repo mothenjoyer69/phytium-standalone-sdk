@@ -31,11 +31,11 @@
 #define FT_DEBUG_PRINT_I(TAG, format, ...)
 #endif
 
-#ifndef FT_DEBUG_PRINT_I
+#ifndef FT_DEBUG_PRINT_E
 #define FT_DEBUG_PRINT_E(TAG, format, ...)
 #endif
 
-#ifndef FT_DEBUG_PRINT_I
+#ifndef FT_DEBUG_PRINT_D
 #define FT_DEBUG_PRINT_D(TAG, format, ...)
 #endif
 

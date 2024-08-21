@@ -7,7 +7,8 @@ USER_CSRC := main.c
 USER_CSRC += src/cmd_gic.c \
 			src/ppi_example.c \
 			src/spi_example.c \
-			src/sgi_example.c
+			src/sgi_example.c \
+			src/lpi_example.c
 
 			
 USER_ASRC := 
@@ -23,4 +24,4 @@ include $(SDK_DIR)/tools/build/makeall.mk
 USR_BOOT_DIR		?= /mnt/d/tftpboot
 boot:
 	make all -j
-	cp ./$(IMAGE_OUT_NAME).elf $(USR_BOOT_DIR)/baremetal_rc.elf
+	cp ./$(IMAGE_OUT_NAME).elf $(USR_BOOT_DIR)/baremetal.elf

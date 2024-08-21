@@ -37,12 +37,15 @@
 #include "ppi_example.h"
 #include "sgi_example.h"
 #include "spi_example.h"
+#include "lpi_example.h"
 /* usage info function for gic example */
 static void FGicExampleUsage(void)
 {
     printf("Usage:\r\n");
     printf("gic ppi_example\r\n");
     printf("-- run ppi test example.\r\n");
+    printf("gic lpi_example\r\n");
+    printf("-- run lpi test example.\r\n");
 #ifdef CONFIG_SLAVE_CORE_ID
     printf("gic sgi_example\r\n");
     printf("-- run sgi test example.\r\n");
@@ -72,6 +75,10 @@ static int FGicExampleEntry(int argc, char *argv[])
     if (!strcmp(argv[1], "ppi_example"))
     {
         ret = FPpiExample();
+    }
+    else if(!strcmp(argv[1], "lpi_example"))
+    {
+        ret = FLpiExample();
     }
 #ifdef CONFIG_SLAVE_CORE_ID
     else if (!strcmp(argv[1], "sgi_example"))

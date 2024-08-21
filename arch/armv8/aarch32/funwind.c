@@ -174,7 +174,7 @@ static u32 FUnwindGetByte(struct FUnwindRegs *regs_p)
 
 
 /* Before poping a register check whether it is feasible or not */
-static int FUnwindPopRegister(struct FUnwindRegs *regs_p,
+static FError FUnwindPopRegister(struct FUnwindRegs *regs_p,
 				u32 **vsp, u32 reg)
 {
 	if (!regs_p->check_each_pop)
@@ -190,7 +190,7 @@ static int FUnwindPopRegister(struct FUnwindRegs *regs_p,
 	return FUNWIND_SUCCESS;
 }
 
-static int FUwindExecPopR4TorN(struct FUnwindRegs *regs_p,
+static FError FUwindExecPopR4TorN(struct FUnwindRegs *regs_p,
 					unsigned long insn)
 {
 	unsigned long *vsp = (unsigned long *)regs_p->arm_sp;

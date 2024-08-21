@@ -39,17 +39,27 @@ extern "C"
 #define FGIC_RSGI_AFF2_OFFSET 32
 #define FGIC_RSGI_AFF3_OFFSET 48
 
+#define FGIC_LPI_START_ID        8192
+#define FGIC_DEVICE_MAX_ID       256 /* 最大支持设备数 */
+#define FGIC_ITS_DEVICEID_MAX_EVENT 32
+#define LPI_INTR_MAX_NUM         0xffff
+
 #define FGIC_SUCCESS            FT_SUCCESS
 #define FGIC_CTLR_ERR_TYPE      FT_MAKE_ERRCODE(ErrModBsp, ErrGic, 1) /* 错误选择CTLR 寄存器 */
 #define FGIC_CTLR_ERR_NUM       FT_MAKE_ERRCODE(ErrModBsp, ErrGic, 2) /* 当前控制器不支持此中断id */
 #define FGIC_CTLR_ERR_IN_SET    FT_MAKE_ERRCODE(ErrModBsp, ErrGic, 3) /* 在设置过程中出现的异常 */
 #define FGIC_CTLR_ERR_IN_GET    FT_MAKE_ERRCODE(ErrModBsp, ErrGic, 4) /* 在获取过程中出现的异常 */
 #define FGIC_ERR_IN_TIMEOUT     FT_MAKE_ERRCODE(ErrModBsp, ErrGic, 5)  /* 超时退出 */
-
+#define FGIC_ITS_ERR_QUIETSCENT FT_MAKE_ERRCODE(ErrModBsp, ErrGic, 6) /* ITS 静默错误 */
+#define FGIC_ITS_CMD_GET_ERR    FT_MAKE_ERRCODE(ErrModBsp, ErrGic, 7) /* 获取 ITS 命令块获取失败 */
+#define FGIC_ITS_CMD_TIMEOUT    FT_MAKE_ERRCODE(ErrModBsp, ErrGic, 8) /* ITS 命令超时 */
+#define FGIC_ITS_DEVICEID_OVER_LV1_WIDTH FT_MAKE_ERRCODE(ErrModBsp, ErrGic, 9) /* ITS 设备ID超过LVL1表宽度 */
+#define FGIC_ITS_MEM_POLL_ALLOC_ERR FT_MAKE_ERRCODE(ErrModBsp, ErrGic, 10) /* ITS 内存分配失败 */
+#define FGIC_ITS_DEVICE_TABLE_IS_EXHAUST FT_MAKE_ERRCODE(ErrModBsp, ErrGic, 11) /* ITS 设备表已满 */
+#define FGIC_ITS_MEM_POLL_CREATE_ERR FT_MAKE_ERRCODE(ErrModBsp, ErrGic, 12) /* ITS 内存分配失败 */
+#define FGIC_ITS_INTID_NOT_FIT   FT_MAKE_ERRCODE(ErrModBsp, ErrGic, 13) /* ITS 中断ID不适合 */
+#define FGIC_ITS_DEVICE_NOT_EXIST FT_MAKE_ERRCODE(ErrModBsp, ErrGic, 14) /* ITS 设备不存在 */
 /**************************** Reg R/W Definitions *******************************/
-
-#define FGIC_READREG8(addr, reg_offset) FtIn8(addr + (u8)reg_offset)
-#define FGIC_WRITEREG8(addr, reg_offset, reg_value) FtOut8(addr + (u8)reg_offset, (u8)reg_value)
 
 #define FGIC_READREG32(addr, reg_offset) FtIn32(addr + (u32)reg_offset)
 #define FGIC_WRITEREG32(addr, reg_offset, reg_value) FtOut32(addr + (u32)reg_offset, (u32)reg_value)
@@ -112,12 +122,57 @@ typedef enum
     SPI_ROUTING_TO_ANY = (1U << 31) /* spi interrupts routed to any PE defined as a participating node. */
 } SPI_ROUTING_MODE;
 
+typedef enum
+{
+    GICD_CTLR_RWP_WAIT = 0, /* Use GICD_CTLR for test */
+    GICR_CTLR_RWP_WAIT,     /* Use GICR_CTLR for test */
+} WAIT_RWP_MODE;
+
+
 typedef struct
 {
     u32 instance_id; /* Id of device*/
     uintptr dis_base; /* Distributor base address      */
-
+    uintptr its_base; /* ITS base address            */
 } FGicConfig;
+
+
+struct FGicItsCmdBlock 
+{
+	u64 raw_cmd[4];
+};
+
+struct FGicItsDeviceIdTable 
+{
+    u8 valid_flg ; /* 1 is vaild */ 
+    uintptr_t itt_table_base;
+    uintptr_t lvl1_table_base;
+    u32 device_id;
+    u32 event_id_num;
+    u32 irq_num ;
+} ;
+
+typedef struct 
+{
+	/* data */
+	u32 bitmap[(LPI_INTR_MAX_NUM + 31) / 32];
+}FGicLpiIntrId;
+
+typedef struct  
+{
+	uintptr_t base;
+	struct FGicItsCmdBlock *cmd_base;
+	struct FGicItsCmdBlock *cmd_write;
+	u8 dev_table_is_indirect;
+	u64 *indirect_dev_lvl1_table;
+	size_t indirect_dev_lvl1_width;
+	size_t indirect_dev_lvl2_width;
+	size_t indirect_dev_page_size;
+    void * mem_poll_p ; /* mem poll strategy */
+    struct FGicItsDeviceIdTable  device_table[FGIC_DEVICE_MAX_ID];
+    FGicLpiIntrId lpi_id ;
+}FGicItsData ;
+
 
 typedef struct
 {
@@ -125,15 +180,19 @@ typedef struct
     u32 is_ready;       /* Device is ininitialized and ready*/
     uintptr redis_base; /* Redistributor base address for each core  */
     SECURITY_STATE security ;
-    s32 max_spi_num;    /* Max value of spi priority */
+    s32 max_spi_num;    /* Max value of spi id */
+    s32 max_lpi_num;    /* Max value of lpi id */
+    uintptr lpi_global_table_base; /* LPI global table base address for each core  */
+    uintptr lpi_global_pending_base; /* LPI global pending table base address for each core  */
+    FGicItsData its ;
 } FGic;
 
 /* Initialization */
 FGicConfig *FGicLookupConfig(u32 instance_id);
 FError FGicCfgInitialize(FGic *instance_p, const FGicConfig *input_config_p, uintptr redis_base);
-uintptr FGicRedistrubutiorIterate(void);
+uintptr FGicRedistributorIterate(void);
 void FGicDistrubutiorInit(FGic *instance_p);
-FError FGicRedistrubutiorInit(FGic *instance_p);
+FError FGicRedistributorInit(uintptr redis_base);
 void FGicCpuInterfaceInit(void);
 
 /* Operation interface */
@@ -145,14 +204,15 @@ FError FGicSetTriggerLevel(FGic *instance_p, s32 int_id, TRIGGER_LEVEL trigger_w
 u32 FGicGetTriggerLevel(FGic *instance_p, s32 int_id);
 FError FGicSetSpiAffinityRouting(FGic *instance_p, s32 int_id, SPI_ROUTING_MODE route_mode, u64 affinity);
 FError FGicGetAffinityRouting(FGic *instance_p, s32 int_id, SPI_ROUTING_MODE *route_mode_p, u64 *affinity_p);
-FError FGicGenerateSgi(FGic *instance_p, s32 int_id, u32 target_list, SGI_ROUTING_MODE routing_mode, u64 affinity);
-void FGicDeactionInterrupt(FGic *instance_p, s32 int_id);
-s32 FGicAcknowledgeInt(FGic *instance_p);
-void FGicSetPriorityFilter(FGic *instance_p, u32 priority_mask);
-void FGicSetPriorityGroup(FGic *instance_p, u32 binary_point);
-u32 FGicGetPriorityFilter(FGic *instance_p);
-u32 FGicGetPriorityGroup(FGic *instance_p);
+FError FGicGenerateSgi(s32 int_id, u32 target_list, SGI_ROUTING_MODE routing_mode, u64 affinity);
+void FGicDeactionInterrupt(s32 int_id);
+s32 FGicAcknowledgeInt(void);
+void FGicSetPriorityFilter(u32 priority_mask);
+void FGicSetPriorityGroup(u32 binary_point);
+u32 FGicGetPriorityFilter(void);
+u32 FGicGetPriorityGroup(void);
 
+FError FGicWaitRwp(uintptr ctrl_base, WAIT_RWP_MODE wait_mode) ;
 
 /***************************** cpu interface *********************************/
 
@@ -218,7 +278,7 @@ typedef enum
 
 #define AARCH64_READ_GIC_SYSREG(reg) (          \
 {                                       \
-    uint64_t val;                       \
+    u64 val;                       \
     __asm__ __volatile__("mrs %0," reg \
                          : "=r"(val));  \
     val;                                \
@@ -944,7 +1004,17 @@ static inline void FGicSetICC_ASGI1R(u32 intnum_bit, u32 target_list, GICC_SGIR_
 
 /* FGIC_GICD_TYPER_OFFSET --- Provides information about what features the GIC implementation supports. */
 #define FGIC_GICD_TYPER_ITLINESNUMBER_MASK 0x1f
-
+/*
+ * We allocate memory for PROPBASE to cover 2 ^ lpi_id_bits LPIs to
+ * deal with (one configuration byte per interrupt). PENDBASE has to
+ * be 64kB aligned (one bit per LPI, plus 8192 bits for SPI/PPI/SGI).
+ */
+#define ITS_MAX_LPI_NRBITS	16 /* 64K LPIs */
+#ifndef MIN
+#define MIN(a, b) (((a) < (b)) ? (a) : (b))
+#endif
+/* GICD_TYPER.IDbits */
+#define FGIC_GICD_TYPER_IDBITS(typer)	((((typer) >> 19) & 0x1f) + 1)
 
 /* FGIC_GICD_ICENABLER_OFFSET --- SPI close */
 #define FGIC_GICD_ICENABLER_DEFAULT_MASK  BIT_MASK(32)
@@ -1278,7 +1348,7 @@ static inline u32 FGicGetSpiSecurity(uintptr dist_base, u32 spi_id)
 
 /* FGIC_GICR_CTLR_OFFSET */
 
-#define FGIC_GICR_CTLR_RWP_MASK BIT(2)
+#define FGIC_GICR_CTLR_RWP_MASK BIT(3)
 
 /* FGIC_GICR_NSACR_OFFSET */
 

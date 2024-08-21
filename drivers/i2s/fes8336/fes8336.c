@@ -111,7 +111,6 @@ FError FEs8336Init(void)
     FMioCtrl *pctrl = &es8336;
     const FMioConfig *mioconfig_p ;
     FI2c *instance_p = &master_device;
-    const FI2cConfig *i2cconfig_p;
     FI2cConfig i2cconfig;
 
     mioconfig_p = FMioLookupConfig(ES8336_MIO);
@@ -128,17 +127,29 @@ FError FEs8336Init(void)
         return ret;
     }
     /* get standard config of i2c */
-    i2cconfig_p = FI2cLookupConfig(FI2C0_ID);
+    i2cconfig = *FI2cLookupConfig(FI2C0_ID);
     /* Modify configuration */
-    i2cconfig = *i2cconfig_p;
     i2cconfig.base_addr = FMioFuncGetAddress(pctrl, FMIO_FUNC_SET_I2C);
     i2cconfig.irq_num = FMioFuncGetIrqNum(pctrl, FMIO_FUNC_SET_I2C);
-    i2cconfig.slave_addr = ES8336_ADDR;
     FI2cDeInitialize(instance_p);
     /* Initialization */
     ret = FI2cCfgInitialize(instance_p, &i2cconfig);
     if (ret != FES8336_SUCCESS)
     {
+        return ret;
+    }
+    /*set the i2c parameters */
+    ret = FI2cSetAddress(instance_p, FI2C_MASTER, ES8336_ADDR);
+    if (FI2C_SUCCESS != ret)
+    {
+        printf("set mio slave parameters failed, ret: 0x%x\r\n", ret);
+        return ret;
+    }
+
+    ret = FI2cSetSpeed(instance_p, FI2C_SPEED_STANDARD_RATE, TRUE);
+    if (FI2C_SUCCESS != ret)
+    {
+        printf("set mio slave parameters failed, ret: 0x%x\r\n", ret);
         return ret;
     }
     /*  callback function for FI2C_MASTER_INTR_EVT interrupt  */

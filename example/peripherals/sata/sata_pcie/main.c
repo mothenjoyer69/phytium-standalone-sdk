@@ -35,6 +35,7 @@
 #include "sata_pcie_fpdma_example.h"
 #include "sata_pcie_pio_example.h"
 #include "sata_pcie_pio_intr_example.h"
+#include "sata_pcie_pio_msi_example.h"
 
 /************************** Constant Definitions *****************************/
 
@@ -60,6 +61,8 @@ int main()
     FSataPcieFpdmaExample();
 
     FSataPciePioIntrExample();
+    
+    FSataPciePioMsiExample();   
 #endif
     return 0;
 }

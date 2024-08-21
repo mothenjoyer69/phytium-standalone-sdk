@@ -50,7 +50,7 @@
 #   CPPFLAG
 #   AFLAGS
 #   
-
+include $(PROJECT_DIR)/sdkconfig
 
 # This compiler prefix is a standard prefix for bare-metal program or application development for the ARMv8-A architecture, and is commonly used in embedded systems development, operating system kernel development, and related fields.
 TOOL_CHAIN_PREFIX	?= $(AARCH64_CROSS_PATH)/bin/aarch64-none-elf-
@@ -122,7 +122,7 @@ ARCH_OPTIMIZATION += -DGUEST
 
 ifeq ($(CONFIG_USE_NEWLIB),y)
   ifneq ($(CONFIG_ENABLE_CXX),y)
-    ARCH_OPTIMIZATION += -nostdlib -nostdinc -fno-inline-atomics
+    ARCH_OPTIMIZATION += -nostdlib -nostdinc
   endif
 endif
 

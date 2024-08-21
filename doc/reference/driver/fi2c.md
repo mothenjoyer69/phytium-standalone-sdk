@@ -58,6 +58,7 @@ typedef struct
     u32         slave_addr;      /* Slave Address writing/reading to/from */
     boolean     use_7bit_addr;  /* Slave in-chip address offset in 7bit or 10bit */
     u32         speed_rate;  /* I2C speed rate */
+    boolean         auto_calc; /*I2C speed rate auto calculate or set the register with the default value*/
 } FI2cConfig; /* Device configure setting */
 ```
 
@@ -317,3 +318,40 @@ Input:
 Return:
 
     无
+
+```c
+FError  FI2cSetSpeed(FI2c *instance_p, u32 speed_rate, boolean auto_calc);
+```
+
+- 设置I2C控制器工作速率
+
+Note:
+    无
+
+Input:
+    - @param {FI2c} *instance_p I2C驱动实例数据
+    - @param {u32} speed_rate I2C工作速率，单位为Hz
+    - @param {boolean} auto_calc 直接设置寄存器或通过时序配置公式计算速率
+
+Return:
+
+    - @return {FError *} 返回错误码
+
+
+```c
+FError  FI2cSetAddress(FI2c *instance_p, u32 work_mode, u32 slave_addr);
+```
+
+- 设置I2C控制器工作从机地址
+
+Note:
+    无
+
+Input:
+    - @param {FI2c} *instance_p I2C驱动实例数据
+    - @param {u32} work_mode I2C工作模式
+    - @param {u32} slave_addr 从机地址
+
+Return:
+
+    - @return {FError *} 返回错误码

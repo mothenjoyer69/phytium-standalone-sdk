@@ -39,7 +39,7 @@
 #define FI2C_INFO(format, ...) FT_DEBUG_PRINT_I(FI2C_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FI2C_DEBUG(format, ...) FT_DEBUG_PRINT_D(FI2C_DEBUG_TAG, format, ##__VA_ARGS__)
 
-#define FI2C_TIMEOUT 500
+#define FI2C_MASTER_TIMEOUT 500
 
 /************************** Function Prototypes ******************************/
 
@@ -61,17 +61,14 @@ FError FI2cMasterStartTrans(FI2c *instance_p, u32 mem_addr, u8 mem_byte_len, u16
     uintptr base_addr = instance_p->config.base_addr;
     FError ret = FI2C_SUCCESS;
     u32 addr_len = mem_byte_len;
-
     ret = FI2cWaitBusBusy(base_addr);
+
     if (FI2C_SUCCESS != ret)
     {
         return ret;
     }
-    ret = FI2cSetTar(base_addr, instance_p->config.slave_addr); /* 设备地址 */
-    if (FI2C_SUCCESS != ret)
-    {
-        return ret;
-    }
+
+    ret = FI2cSetTar(instance_p, instance_p->config.slave_addr); /* 设备地址 */
     while (addr_len)
     {
         ret = FI2cWaitStatus(base_addr, FI2C_STATUS_TFNF);
@@ -126,7 +123,7 @@ static FError FI2cMasterStopTrans(FI2c *instance_p)
             (void)FI2C_READ_REG32(base_addr, FI2C_CLR_STOP_DET_OFFSET); /* read to clr intr status */
             break;
         }
-        else if (FI2C_TIMEOUT < ++timeout)
+        else if (FI2C_MASTER_TIMEOUT < ++timeout)
         {
             break; /* wait timeout, but no error code ret */
         }
@@ -223,7 +220,7 @@ FError FI2cMasterReadPoll(FI2c *instance_p, u32 mem_addr, u8 mem_byte_len, u8 *b
                 rx_tem--;
                 trans_timeout = 0;
             }
-            else if (FI2C_TIMEOUT < (++trans_timeout))
+            else if (FI2C_MASTER_TIMEOUT < (++trans_timeout))
             {
                 ret = FI2C_ERR_TIMEOUT;
                 FI2C_ERROR("timeout in i2c master read.");
@@ -305,7 +302,7 @@ FError FI2cMasterWritePoll(FI2c *instance_p, u32 mem_addr, u8 mem_byte_len, cons
                 buf_p++;
                 trans_timeout = 0;
             }
-            else if (FI2C_TIMEOUT < ++trans_timeout)
+            else if (FI2C_MASTER_TIMEOUT < ++trans_timeout)
             {
                 ret = FI2C_ERR_TIMEOUT;
                 FI2C_ERROR("Timeout in i2c master write.");
@@ -357,7 +354,7 @@ FError FI2cMasterReadIntr(FI2c *instance_p, u32 mem_addr, u8 mem_byte_len, u8 *b
     {
         /* code */
         FDriverMdelay(1);
-        if (FI2C_TIMEOUT < (++trans_timeout))
+        if (FI2C_MASTER_TIMEOUT < (++trans_timeout))
         {
             ret = FI2C_ERR_TIMEOUT;
             FI2C_ERROR("Timeout in i2c master read intr.");
@@ -422,7 +419,7 @@ FError FI2cMasterWriteIntr(FI2c *instance_p, u32 mem_addr, u8 mem_byte_len, cons
     {
         /* code */
         FDriverMdelay(1);
-        if (FI2C_TIMEOUT < (++trans_timeout))
+        if (FI2C_MASTER_TIMEOUT < (++trans_timeout))
         {
             ret = FI2C_ERR_TIMEOUT;
             FI2C_ERROR("Timeout in i2c master write intr.");

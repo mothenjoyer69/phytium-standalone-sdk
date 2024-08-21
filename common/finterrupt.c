@@ -32,15 +32,18 @@
 #include "fprintk.h"
 #include "fdebug.h"
 #include "fgic_v3.h"
+#include "fgic_its.h"
 #include "fgeneric_timer.h"
 #include "fsleep.h"
+#include "fcpu_info.h"
 
 #define MAX_HANDLERS 1024
 
-u8 need_translate = 0;
+static u8 need_translate = 0;
 
 /* exception and interrupt handler table */
 struct IrqDesc isr_table[MAX_HANDLERS];
+struct IrqDesc lpi_isr_table[FGIC_DEVICE_MAX_ID*FGIC_ITS_DEVICEID_MAX_EVENT];
 static InterruptDrvType *interrupt_handler_p = NULL;   /* pointer to  */
 static InterruptDrvType interrupt_instance;
 
@@ -67,20 +70,15 @@ void InterruptUmask(int int_id)
     FGicIntEnable(interrupt_handler_p, int_id);
 }
 
-
 int InterruptGetAck(void)
 {
-    FASSERT_MSG(interrupt_handler_p != NULL, "Please init interrupt component");
-    return  FGicAcknowledgeInt(interrupt_handler_p);
+    return FGicAcknowledgeInt();
 }
-
 
 void InterruptDeactivation(int int_id)
 {
-    FASSERT_MSG(interrupt_handler_p != NULL, "Please init interrupt component");
-    FGicDeactionInterrupt(interrupt_handler_p, int_id);
+    FGicDeactionInterrupt(int_id);
 }
-
 
 /**
  * @name: InterruptSetTargetCpus
@@ -235,10 +233,9 @@ unsigned int InterruptGetPriority(int int_id)
  */
 void InterruptSetPriorityMask(unsigned int priority)
 {
-    FASSERT_MSG(interrupt_handler_p != NULL, "Please init interrupt component");
     if(need_translate == 1)
         priority = PRIORITY_TRANSLATE_SET(priority);
-    FGicSetPriorityFilter(interrupt_handler_p, priority);
+    FGicSetPriorityFilter(priority);
 }
 
 /**
@@ -252,8 +249,7 @@ void InterruptSetPriorityMask(unsigned int priority)
  */
 unsigned int InterruptGetPriorityMask(void)
 {
-    FASSERT_MSG(interrupt_handler_p != NULL, "Please init interrupt component");
-    u32 priority = FGicGetPriorityFilter(interrupt_handler_p);
+    u32 priority = FGicGetPriorityFilter();
     if(need_translate == 1)
         priority = PRIORITY_TRANSLATE_GET(priority);
     return (unsigned int)priority;
@@ -281,8 +277,7 @@ u32 InterruptGetCurrentPriority(void)
  */
 void InterruptSetPriorityGroupBits(unsigned int bits)
 {
-    FASSERT_MSG(interrupt_handler_p != NULL, "Please init interrupt component");
-    FGicSetPriorityGroup(interrupt_handler_p, bits);
+    FGicSetPriorityGroup(bits);
 }
 
 /**
@@ -293,9 +288,7 @@ void InterruptSetPriorityGroupBits(unsigned int bits)
 unsigned int InterruptGetPriorityGroupBits(void)
 {
     unsigned int bp;
-    FASSERT_MSG(interrupt_handler_p != NULL, "Please init interrupt component");
-    bp = FGicGetPriorityGroup(interrupt_handler_p) & 0x07;
-
+    bp = FGicGetPriorityGroup() & 0x07;
     return bp;
 }
 
@@ -320,6 +313,12 @@ void InterruptInstall(int int_id, IrqHandler handler, void *param, const char *n
             isr_table[int_id].param = param;
         }
     }
+    else if(int_id >= FGIC_LPI_START_ID)
+    {
+        lpi_isr_table[int_id - FGIC_LPI_START_ID].handler = handler;
+        lpi_isr_table[int_id - FGIC_LPI_START_ID].param = param;
+    }
+    
 
 }
 
@@ -331,19 +330,17 @@ void InterruptInstall(int int_id, IrqHandler handler, void *param, const char *n
  */
 FError InterruptCoreInterSend(int int_id, u64 cpu_mask)
 {
-
     u32 cluster_id, target_list;
     FError ret = FINT_SUCCESS;
-    FASSERT_MSG(interrupt_handler_p != NULL, "Please init interrupt component");
     if (cpu_mask == INTERRUPT_CPU_ALL_SELECT)
     {
-        ret = FGicGenerateSgi(interrupt_handler_p, int_id, 0, SGI_ROUTING_TO_ANY, 0);
+        ret = FGicGenerateSgi(int_id, 0, SGI_ROUTING_TO_ANY, 0);
     }
     else
     {
         while (GetCpuMaskToAffval((u32 *)&cpu_mask, &cluster_id, &target_list))
         {
-            ret = FGicGenerateSgi(interrupt_handler_p, int_id, target_list, SGI_ROUTING_TO_SPECIFIC, ((((cluster_id >> 8) & 0xFFULL) << FGIC_RSGI_AFF1_OFFSET) | (((cluster_id >> 16) & 0xFFULL) << FGIC_RSGI_AFF2_OFFSET) | (((cluster_id >> 24) & 0xFFull) << FGIC_RSGI_AFF3_OFFSET)));
+            ret = FGicGenerateSgi(int_id, target_list, SGI_ROUTING_TO_SPECIFIC, ((((cluster_id >> 8) & 0xFFULL) << FGIC_RSGI_AFF1_OFFSET) | (((cluster_id >> 16) & 0xFFULL) << FGIC_RSGI_AFF2_OFFSET) | (((cluster_id >> 24) & 0xFFull) << FGIC_RSGI_AFF3_OFFSET)));
         }
     }
 
@@ -362,8 +359,10 @@ void InterruptEarlyInit(void)
 
 #if defined(CONFIG_INTERRUPT_ROLE_SLAVE)
     InterruptInit(&interrupt_instance, INTERRUPT_DRV_INTS_ID, INTERRUPT_ROLE_SLAVE);
-#else
+#elif defined(CONFIG_INTERRUPT_ROLE_MASTER)
     InterruptInit(&interrupt_instance, INTERRUPT_DRV_INTS_ID, INTERRUPT_ROLE_MASTER);
+#else
+    
 #endif
 
 #endif
@@ -391,12 +390,11 @@ static void InterruptStepHandler(s32 vector, void *param)
 
     interrupt_count ++;
     InterruptSetPriority(GENERIC_TIMER_NS_IRQ_NUM, TIMER_PRIORITY + 1);
-    GenericTimerSetTimerValue(GENERIC_TIMER_ID0, 1000);
-
+    GenericTimerSetTimerValue(GENERIC_TIMER_ID0, 1);
 	if(interrupt_count == 2)
 	{
 		GenericTimerStop(GENERIC_TIMER_ID0);
-        GenericTimerInterruptDisable(GENERIC_TIMER_ID0);
+        GenericTimerInterruptDisable(GENERIC_TIMER_ID0);        
 		InterruptMask(GENERIC_TIMER_NS_IRQ_NUM);
 	}
 }
@@ -421,8 +419,12 @@ static u32 InterruptStep(void)
 	GenericTimerInterruptEnable(GENERIC_TIMER_ID0);
 	GenericTimerStart(GENERIC_TIMER_ID0);
     INTERRUPT_ENABLE();
-    fsleep_millisec(5);
+    fsleep_microsec(100);
     INTERRUPT_DISABLE();
+    GenericTimerStop(GENERIC_TIMER_ID0);
+    GenericTimerInterruptDisable(GENERIC_TIMER_ID0);        
+    InterruptMask(GENERIC_TIMER_NS_IRQ_NUM);
+
     u32 step = rpr_array[1] - rpr_array[0];
     return step;
 
@@ -437,15 +439,17 @@ static u32 InterruptStep(void)
  */
 void InterruptInit(InterruptDrvType *int_driver_p, u32 instance_id, INTERRUPT_ROLE_SELECT role_select)
 {
-    FGicConfig *config_p = FGicLookupConfig(0);
     FASSERT(int_driver_p != NULL);
-    FASSERT(role_select <= INTERRUPT_ROLE_SLAVE);
+    FASSERT(role_select <= INTERRUPT_ROLE_NONE);
+    interrupt_handler_p = int_driver_p;
+    if (INTERRUPT_ROLE_NONE == role_select )
+    {
+        return;
+    }
 
-    interrupt_handler_p = (void *)int_driver_p;
-
-    /* get gic redistrubutior base address of current core */
-    uintptr redis_base = FGicRedistrubutiorIterate();
-    
+    FGicConfig *config_p = FGicLookupConfig(instance_id);
+    /* get gic redistributor base address of current core */
+    uintptr redis_base = FGicRedistributorIterate();   
     FGicCfgInitialize(interrupt_handler_p, config_p, redis_base);
 
     if (INTERRUPT_ROLE_MASTER == role_select)
@@ -456,7 +460,13 @@ void InterruptInit(InterruptDrvType *int_driver_p, u32 instance_id, INTERRUPT_RO
         FGicDistrubutiorInit(interrupt_handler_p);
     }
 
-    FASSERT(FGicRedistrubutiorInit(interrupt_handler_p) == FGIC_SUCCESS);
+    FASSERT(FGicRedistributorInit(redis_base) == FGIC_SUCCESS);
+
+    if (INTERRUPT_ROLE_MASTER == role_select)
+    {
+        FGicLpisSetup(interrupt_handler_p) ;
+    }
+
     FGicCpuInterfaceInit();
 
     /* ICC_BPR1_EL1 use gggg.ssss group field */
@@ -476,6 +486,13 @@ void InterruptInit(InterruptDrvType *int_driver_p, u32 instance_id, INTERRUPT_RO
     {
         printf("rpr step is invalid.\n");
     }
+    
+    if(role_select == INTERRUPT_ROLE_MASTER)
+    {
+        /* its、lpi init */
+        interrupt_handler_p->its.base = interrupt_handler_p->config.its_base ;
+        FGicItsInit(interrupt_handler_p) ;
+    }
 }
 
 /**
@@ -487,4 +504,10 @@ void InterruptInit(InterruptDrvType *int_driver_p, u32 instance_id, INTERRUPT_RO
 u8 InterruptGetPriorityConfig(void)
 {
     return need_translate;
+}
+
+
+void * InterruptGetInstance(void)
+{
+    return interrupt_handler_p;
 }

@@ -30,7 +30,7 @@
 /***************** Macros (Inline Functions) Definitions *********************/
 
 #define FPCIE_INTX_DEBUG_TAG "FPCIE_INTX"
-#define FPCIE_INTX_ERROR(format, ...) FT_DEBUG_PRINT_E(FPCIE_INTX_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FPCIE_INTX_DEBUG_D(format, ...) FT_DEBUG_PRINT_D(FPCIE_INTX_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FPCIE_INTX_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(FPCIE_INTX_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FPCIE_INTX_DEBUG_W(format, ...) FT_DEBUG_PRINT_W(FPCIE_INTX_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FPCIE_INTX_DEBUG_E(format, ...) FT_DEBUG_PRINT_E(FPCIE_INTX_DEBUG_TAG, format, ##__VA_ARGS__)
@@ -58,7 +58,7 @@ FError FPcieEcamIntxRegister(FPcieEcam *instance_p,u8 bus, u8 device, u8 functio
 
     if(FPcieEcamReadConfigSpace(instance_p,bus, device, function,FPCIE_CCR_CLS_LT_HT_REGS,&config_data) != FT_SUCCESS) 
     {
-        FPCIE_INTX_ERROR("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
+        FPCIE_INTX_DEBUG_E("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
         return FPCIE_READCONFIG_ERROR;
     }
     
@@ -85,7 +85,7 @@ FError FPcieEcamIntxRegister(FPcieEcam *instance_p,u8 bus, u8 device, u8 functio
         
         if(FPcieEcamReadConfigSpace(instance_p,bus, device, function,FPCIE_CCR_INTX_LAT_GNT_REGS,&config_data) != FT_SUCCESS) 
         {
-            FPCIE_INTX_ERROR("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
+            FPCIE_INTX_DEBUG_E("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
             return FPCIE_READCONFIG_ERROR;
         }
         
@@ -173,7 +173,7 @@ void FPcieEcamIntxIrqHandler(s32 vector, void *args)
 
             if(FPcieEcamReadConfigSpace(instance_p,bus, device, function,FPCIE_CCR_CMD_STATUS_REGS,&config_data) != FT_SUCCESS) 
             {
-                FPCIE_INTX_ERROR("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
+                FPCIE_INTX_DEBUG_E("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
                 return ;
             }
             

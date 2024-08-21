@@ -44,7 +44,6 @@ libsfud.json:
 BAREMETAL_IDE_JSON += $(BUILD_OUT_PATH)/libsfud.json
 endif #CONFIG_USE_SFUD
 
-ifdef CONFIG_USE_TLSF
 $(BUILD_OUT_PATH)/libtlsf.a: libtlsf.a
 libtlsf.a:
 	$(call invoke_make_in_directory,third-party/tlsf-3.1.0,makefile,all,)
@@ -57,7 +56,7 @@ $(BUILD_OUT_PATH)/libtlsf.json:libtlsf.json
 libtlsf.json:
 	$(call invoke_make_in_directory,third-party/tlsf-3.1.0,makefile,json,SDK_PYTHON_TOOLS_DIR="$(SDK_PYTHON_TOOLS_DIR)")
 BAREMETAL_IDE_JSON += $(BUILD_OUT_PATH)/libtlsf.json
-endif
+
 
 ifdef CONFIG_USE_SPIFFS
 $(BUILD_OUT_PATH)/libspiffs.a: libspiffs.a

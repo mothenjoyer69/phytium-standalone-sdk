@@ -12,41 +12,98 @@
  *
  *
  * FilePath: fspin.c
- * Date: 2022-02-10 14:53:42
- * LastEditTime: 2022-02-17 17:58:14
+ * Date: 2024-08-08 14:53:42
+ * LastEditTime: 2024-08-08 17:58:14
  * Description:  This files is for a way to provide spinlocks for multicore operations
  *
  * Modify History:
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
- * v1.1   carl      2022-12-30   add init function
- * v1.2   cark      2023-02-28   Use GCC built-in functions to implement spinlock 
+ * 1.1   carl      2022-12-30   add init function
+ * 1.2   carl      2023-02-28   Use GCC built-in functions to implement spinlock 
+ * 1.3   wangxiaodong 2024-08-08   Use mcs lock to implement spinlock
  */
-
+#include <stdint.h>
+#include <stdatomic.h>
 #include "fspin.h"
 #include "sdkconfig.h"
 #include "ftypes.h"
 #include "fatomic.h"
 
-void SpinLockInit(FSpinLock *lock)
+mcs_lock_t *mcs_lock_instance = NULL;
+
+/* init mcs lock */
+void FMcsLockInit(mcs_lock_t *lock)
 {
-    FATOMIC_UNLOCK(lock->lock);
+    if (mcs_lock_instance != NULL)
+    {
+        return;
+    }
+    mcs_lock_instance = lock;
+    if (atomic_load(&mcs_lock_instance->is_ready) == 1)
+    {
+        return;
+    }
+    atomic_store(&mcs_lock_instance->tail, NULL);
+    atomic_store(&mcs_lock_instance->is_ready, 1);
 }
 
-void SpinLock(FSpinLock *lock)
+/* mcs lock */
+void FMcsLock(mcs_lock_t *lock, mcs_node_t *node) 
 {
-    if(lock)
-        while(FATOMIC_LOCK(lock->lock,1));
+    if (lock == NULL)
+    {
+        return;
+    }
+
+    if(atomic_load(&lock->is_ready) == 0)
+    {
+        return;
+    }
+    
+    volatile mcs_node_t *prev;
+    node->next = NULL;/*初始化节点的next指针*/
+    atomic_store(&node->locked, 1);/*将节点的locked标志设置为1，表示锁定*/
+
+    prev = atomic_exchange(&lock->tail, node);/*将当前节点设置为新的尾部节点，并返回之前的尾部节点*/
+    if (prev != NULL) 
+    {
+        atomic_store(&prev->next, node);/*将之前的尾部节点的next指针指向当前节点*/
+        while(atomic_load(&node->locked)) /*自旋等待，直到当前节点的locked标志被前驱节点清除*/
+        {
+           /*busy wait*/
+        }
+    }
 }
 
-void SpinUnlock(FSpinLock *lock)
+/* mcs unlock */
+void FMcsUnlock(mcs_lock_t *lock, mcs_node_t *node) 
 {
-    if(lock)
-        FATOMIC_UNLOCK(lock->lock);
-}
+    if (lock == NULL)
+    {
+        return;
+    }
 
-int SpinTryLock(FSpinLock *lock)
-{
-    return __sync_lock_test_and_set(&(lock->lock), 1) == 0;
-}
+    if(atomic_load(&lock->is_ready) == 0)
+    {
+        return;
+    }
 
+    mcs_node_t *next = atomic_load(&node->next);
+    if (next == NULL) /*如果没有后继节点，尝试将tail设置为NULL*/ 
+    {
+        /*尝试将tail指针设置为NULL，表示锁已空闲*/
+        if (atomic_compare_exchange_strong(&lock->tail, &node, NULL)) 
+        {
+            return;
+        }
+        /*等待后继节点被设置*/
+        while ((next = atomic_load(&node->next)) == NULL) 
+        {
+            /*busy wait*/
+        }
+    }
+
+    /*清除下一个节点的locked标志，释放锁*/
+    atomic_store(&next->locked, 0);
+}

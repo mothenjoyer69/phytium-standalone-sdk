@@ -111,9 +111,8 @@ FError FDs1339RtcInit(void)
     FMioCtrl *pctrl = &rtc_ds1339;
     const FMioConfig *mioconfig_p ;
     FI2c *instance_p = &master_device;
-    const FI2cConfig *i2cconfig_p;
     FI2cConfig i2cconfig;
-
+    u32 speed_rate = FI2C_SPEED_STANDARD_RATE;
     /* init mio fuction */
     FIOMuxInit();
     FIOPadSetMioMux(DS_1339_MIO);
@@ -133,13 +132,10 @@ FError FDs1339RtcInit(void)
     }
 
     /* get standard config of i2c */
-    i2cconfig_p = FI2cLookupConfig(FI2C0_ID);
+    i2cconfig = *FI2cLookupConfig(FI2C0_ID);
     /* Modify configuration */
-    i2cconfig = *i2cconfig_p;
     i2cconfig.base_addr = FMioFuncGetAddress(pctrl, FMIO_FUNC_SET_I2C);
     i2cconfig.irq_num = FMioFuncGetIrqNum(pctrl, FMIO_FUNC_SET_I2C);
-    i2cconfig.slave_addr = DS_1339_ADDR;
-
     FI2cDeInitialize(instance_p);
     /* Initialization */
     ret = FI2cCfgInitialize(instance_p, &i2cconfig);
@@ -147,6 +143,20 @@ FError FDs1339RtcInit(void)
     {
         return ret;
     }
+    /*set the i2c parameters */
+    ret = FI2cSetAddress(instance_p, FI2C_MASTER, DS_1339_ADDR);
+    if (FI2C_SUCCESS != ret)
+    {
+        RTC_TEST_DEBUG_E("set mio slave parameters failed, ret: 0x%x\r\n", ret);
+        return ret;
+    }
+    ret = FI2cSetSpeed(instance_p, speed_rate, TRUE);
+    if (FI2C_SUCCESS != ret)
+    {
+        RTC_TEST_DEBUG_E("set mio slave parameters failed, ret: 0x%x\r\n", ret);
+        return ret;
+    }
+
     /*  callback function for FI2C_MASTER_INTR_EVT interrupt  */
     instance_p->master_evt_handlers[FI2C_EVT_MASTER_TRANS_ABORTED] = NULL;
     instance_p->master_evt_handlers[FI2C_EVT_MASTER_READ_DONE] = NULL;
@@ -207,7 +217,6 @@ FError FDs1339RtcSet(FRtcDateTimer *rtc_time)
     data_buf[5] = (BIN_TO_BCD(rtc_time->month) | century);
 
     data_buf[6] = BIN_TO_BCD(rtc_time->year % 100);
-
     /*FI2cMasterWritePoll*/
     ret = FI2cMasterWritePoll(instance_p, 0, 1, data_buf, sizeof(data_buf));
     if (ret != FDSRTC_SUCCESS)
@@ -215,7 +224,6 @@ FError FDs1339RtcSet(FRtcDateTimer *rtc_time)
         RTC_TEST_DEBUG_E("DS1339  FI2cMasterWritePoll error.\r\n");
         return ret;
     }
-
     return ret;
 }
 
@@ -248,7 +256,6 @@ FError FDs1339RtcGet(FRtcDateTimer *rtc_time)
         RTC_TEST_DEBUG_E("DS1339  FI2cMasterReadPoll error.\r\n");
         return ret;
     }
-
     rtc_time->second = BCD_TO_BIN(data_buf[DS1339_SEC_REG] & 0x7F);
 
     rtc_time->minute = BCD_TO_BIN(data_buf[DS1339_MIN_REG] & 0x7F);

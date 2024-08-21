@@ -155,7 +155,8 @@ extern "C"
 #define FPCIE_CAP_ADDRESS_GET(cap_value) (u16)((cap_value >> 2U) & 0xFFFFU)
 #define FPCIE_CAP_ID_GET(cap_value)     (u8)(cap_value&0xff)
 #define FPCIE_CAP_NEXT_POINTER_GET(cap_value) (u32)((cap_value >> 8U) & 0xFFU)
-
+#define FPCIE_CONF_CAP_NEXT(w)		(((w) >> 10) & 0x3FU)
+#define FPCIE_CONF_CAPPTR_FIRST(w)	(((w) >> 2) & 0x3FU)
 /* Capability lists */
 
 #define FPCI_CAP_LIST_ID        0   /* Capability ID */

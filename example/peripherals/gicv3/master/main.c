@@ -40,6 +40,7 @@
 #include "gic_common.h"
 #include "ppi_example.h"
 #include "sgi_example.h"
+#include "lpi_example.h"
 #include "spi_example.h"
 #include "fsleep.h"
 
@@ -54,6 +55,8 @@ int main()
     FGicV3TestInit() ;
     /* if shell command is not enabled, run example one by one */
     FPpiExample();
+    fsleep_millisec(50);
+    FLpiExample() ;
     fsleep_millisec(50);
 #ifdef SLAVE_CORE_ID
     FSgiExample();

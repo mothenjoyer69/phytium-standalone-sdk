@@ -12,6 +12,7 @@
 1. 基于通用时钟测试私有外设中断(PPI)
 2. 利用软件产生中断(SGI)与从核测试中断抢占与核间中断
 3. 利用串口中断测试共享外设中断（SPI）中的亲和路由的特性
+4. 利用INT Command 出发lpi 中断
 
 ### 1.1 PPI中断测试例程 (ppi_example.c)
 
@@ -39,6 +40,12 @@
   2. SPI 能支持边缘触发与电平触发的特性
   3. SPI 永远不能使用ITS 进行路由
   4. SPI 拥有激活（active）状态 ，所以需要deactivation
+
+### 1.4 LPI 中断测试（lpi_example.c）
+
+- E2000 支持LPI 中断，LPI的中断号（ID）为大于等于 8192
+- LPIs可以使用ITS将中断路由到特定的重新分配器（Redistributor）和连接的处理单元（PE）。
+- 使用ITS将设备的事件ID（EventID）转换为LPI中断ID（LPI INTID）。
 
 ## 2. 如何使用例程
 
@@ -74,15 +81,16 @@
 
 本例程提供独特的编译指令，具体如下：
 
-  1. make menuconfig_master   配置主核中的相关参数
-  2. make menuconfig_slave    配置从核中的相关参数
-  3. make backupconfig        将配置的主核与从核参数保存
-  4. make clean               清理./下的编译结果
-  5. make amp_make AMP_CONFIG=config[num] 将当前目录下的amp_config.json定义的配置项编译打包,config[num]为配置项的名称
-  6. 具体使用方法为：
-  - 为了方便快速配置测试，本项目配置文件列举了11个默认配置项目，会同时加载apu、rpu的默认配置，然后使用`make amp_make AMP_CONFIG=config[num]`命令进行对应soc的对应aarch编译
-  - 在当前 makefile 目录下
-  - make + 以上指令
+1. make menuconfig_master   配置主核中的相关参数
+2. make menuconfig_slave    配置从核中的相关参数
+3. make backupconfig        将配置的主核与从核参数保存
+4. make clean               清理./下的编译结果
+5. make amp_make AMP_CONFIG=config[num] 将当前目录下的amp_config.json定义的配置项编译打包,config[num]为配置项的名称
+6. 具体使用方法为：
+
+- 为了方便快速配置测试，本项目配置文件列举了11个默认配置项目，会同时加载apu、rpu的默认配置，然后使用 `make amp_make AMP_CONFIG=config[num]`命令进行对应soc的对应aarch编译
+- 在当前 makefile 目录下
+- make + 以上指令
 
 ### 2.3 构建和下载
 
@@ -143,6 +151,16 @@ gic spi_example
 ```
 
 ![ppi_example_result](./figs/spi_example_result.png)
+
+### 2.4.4 LPI中断测试例程
+
+- 使用INT 命令触发对应的LPI中断
+
+```
+gic lpi_example
+```
+
+![1723087387039](figs/README/1723087387039.png)
 
 ## 3 如何解决问题
 

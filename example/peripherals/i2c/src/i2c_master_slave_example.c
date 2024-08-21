@@ -162,7 +162,6 @@ void FI2cSlaveAbort(void *instance_p, void *para)
 FError FI2cMioSlaveInit(u32 address, u32 speed_rate)
 {
     FI2cConfig input_cfg;
-    const FI2cConfig *config_p = NULL;
     FI2cSlaveData *slave_p = &slave;
     FI2c *instance_p = &slave_p->device;
     FError status = FI2C_SUCCESS;
@@ -180,24 +179,13 @@ FError FI2cMioSlaveInit(u32 address, u32 speed_rate)
     memset(slave_p, 0, sizeof(*slave_p));
     slave_p->first_write = TRUE;
 
-    /* Lookup default configs by instance id */
-    config_p = FI2cLookupConfig(0);/* get a default reference for MIO config */
-    if (NULL == config_p)
-    {
-        FI2CMS_ERROR("Config of mio instance %d non found.\r\n", SLAVE_MIO);
-        return FI2C_ERR_INVAL_PARM;
-    }
-
-    /* Modify configuration */
-    input_cfg = *config_p;
+    /* set the mio slave configuration,set the mio function as i2c */
     input_cfg.instance_id = SLAVE_MIO;
     input_cfg.base_addr = FMioFuncGetAddress(&slave_mio_ctrl, FMIO_FUNC_SET_I2C);
     input_cfg.irq_num = FMioFuncGetIrqNum(&slave_mio_ctrl, FMIO_FUNC_SET_I2C);
+    input_cfg.use_7bit_addr = TRUE;
+    input_cfg.irq_prority = 0;
     input_cfg.ref_clk_hz = FMIO_CLK_FREQ_HZ;
-    input_cfg.work_mode = FI2C_SLAVE;
-    input_cfg.slave_addr = address; /* just assign one address as id */
-    input_cfg.speed_rate = speed_rate;
-
     /* Initialization */
     status = FI2cCfgInitialize(instance_p, &input_cfg);
     if (FI2C_SUCCESS != status)
@@ -205,6 +193,20 @@ FError FI2cMioSlaveInit(u32 address, u32 speed_rate)
         FI2CMS_ERROR("Init mio slave failed, ret: 0x%x\r\n", status);
         return status;
     }
+    /*set the i2c parameters */
+    status = FI2cSetAddress(instance_p, FI2C_SLAVE, address);
+    if (FI2C_SUCCESS != status)
+    {
+        FI2CMS_ERROR("set mio slave parameters failed, ret: 0x%x\r\n", status);
+        return status;
+    }
+    status = FI2cSetSpeed(instance_p, speed_rate, TRUE);
+    if (FI2C_SUCCESS != status)
+    {
+        FI2CMS_ERROR("set mio slave parameters failed, ret: 0x%x\r\n", status);
+        return status;
+    }
+    
 
     FI2cSlaveRegisterIntrHandler(instance_p, FI2C_EVT_SLAVE_WRITE_RECEIVED, FI2cSlaveWriteReceived);
     FI2cSlaveRegisterIntrHandler(instance_p, FI2C_EVT_SLAVE_READ_PROCESSED, FI2cSlaveReadProcessed);
@@ -237,7 +239,6 @@ FError FI2cMioSlaveInit(u32 address, u32 speed_rate)
 FError FI2cMioMasterInit(u32 address, u32 speed_rate)
 {
     FI2cConfig input_cfg;
-    const FI2cConfig *config_p = NULL;
     FI2c *instance_p = &master_i2c_instance;
     FError status = FI2C_SUCCESS;
 
@@ -253,26 +254,28 @@ FError FI2cMioMasterInit(u32 address, u32 speed_rate)
     FIOPadSetMioMux(MASTER_MIO);
 
     memset(instance_p, 0, sizeof(*instance_p));
-    /* Lookup default configs by instance id */
-    config_p = FI2cLookupConfig(0);/* get a default reference for MIO config */
-    if (NULL == config_p)
-    {
-        FI2CMS_ERROR("Config of mio instance %d non found.", MASTER_MIO);
-        return FI2C_ERR_INVAL_PARM;
-    }
-
-    /* Modify configuration */
-    input_cfg = *config_p;
-    input_cfg.instance_id = MASTER_MIO;
+    /* get standard config of i2c */
+    input_cfg = *FI2cLookupConfig(MASTER_MIO);
+    /* set the mio master configuration,set the mio function as i2c */
     input_cfg.base_addr = FMioFuncGetAddress(&master_mio_ctrl, FMIO_FUNC_SET_I2C);
     input_cfg.irq_num = FMioFuncGetIrqNum(&master_mio_ctrl, FMIO_FUNC_SET_I2C);
     input_cfg.ref_clk_hz = FMIO_CLK_FREQ_HZ;
-    input_cfg.slave_addr = address;
-    input_cfg.speed_rate = speed_rate;
-
     /* Initialization */
     status = FI2cCfgInitialize(instance_p, &input_cfg);
 
+    /*set the i2c parameters */
+    status = FI2cSetAddress(instance_p, FI2C_MASTER, address);
+    if (FI2C_SUCCESS != status)
+    {
+        FI2CMS_ERROR("set i2c master parameters  addr failed, ret: 0x%x\r\n", status);
+        return status;
+    }
+    status = FI2cSetSpeed(instance_p, speed_rate, TRUE);
+    if (FI2C_SUCCESS != status)
+    {
+        FI2CMS_ERROR("set i2c master parameters speed failed, ret: 0x%x\r\n", status);
+        return status;
+    }
     /*  callback function for FI2C_MASTER_INTR_EVT interrupt  */
     instance_p->master_evt_handlers[FI2C_EVT_MASTER_TRANS_ABORTED] = NULL;
     instance_p->master_evt_handlers[FI2C_EVT_MASTER_READ_DONE] = NULL;
@@ -284,7 +287,7 @@ FError FI2cMioMasterInit(u32 address, u32 speed_rate)
         return status;
     }
 
-    printf("Set target slave_addr: 0x%x with mio-%d\r\n", input_cfg.slave_addr, MASTER_MIO);
+    printf("Set target slave_addr: 0x%x with mio-%d\r\n", instance_p->config.slave_addr, MASTER_MIO);
     return status;
 }
 #endif
@@ -293,18 +296,12 @@ FError FI2cMioMasterInit(u32 address, u32 speed_rate)
 FError FI2cSlaveInit(u32 address, u32 speed_rate)
 {
     FI2cConfig input_cfg;
-    const FI2cConfig *config_p = NULL;
     FI2cSlaveData *slave_p = &slave;
     FI2c *instance_p = &slave_p->device;
     FError status = FI2C_SUCCESS;
 
     /* Lookup default configs by instance id */
-    config_p = FI2cLookupConfig(SLAVE_I2C_ID);
-    if (NULL == config_p)
-    {
-        FI2CMS_ERROR("Config of i2c instance %d non found.\r\n", SLAVE_I2C_ID);
-        return FI2C_ERR_INVAL_PARM;
-    }
+    input_cfg = *FI2cLookupConfig(SLAVE_I2C_ID);
 
     FIOPadSetI2CMux(SLAVE_I2C_ID);
 
@@ -312,16 +309,27 @@ FError FI2cSlaveInit(u32 address, u32 speed_rate)
     slave_p->first_write = TRUE;
 
     /* Modify configuration */
-    input_cfg = *config_p;
     input_cfg.work_mode = FI2C_SLAVE;
-    input_cfg.slave_addr = address; /* just assign one address as id */
-    input_cfg.speed_rate = speed_rate;
 
     /* Initialization */
     status = FI2cCfgInitialize(instance_p, &input_cfg);
     if (FI2C_SUCCESS != status)
     {
         FI2CMS_ERROR("Init slave I2c failed, ret: 0x%x\r\n", status);
+        return status;
+    }
+    /*set the i2c parameters */
+    status = FI2cSetAddress(instance_p, FI2C_SLAVE, address);
+    if (FI2C_SUCCESS != status)
+    {
+        FI2CMS_ERROR("set i2c slave parameters  addr failed, ret: 0x%x\r\n", status);
+        return status;
+    }
+
+    status = FI2cSetSpeed(instance_p, speed_rate, TRUE);
+    if (FI2C_SUCCESS != status)
+    {
+        FI2CMS_ERROR("set i2c slave parameters speed failed, ret: 0x%x\r\n", status);
         return status;
     }
 
@@ -356,27 +364,16 @@ FError FI2cSlaveInit(u32 address, u32 speed_rate)
 FError FI2cMasterInit(u32 address, u32 speed_rate)
 {
     FI2cConfig input_cfg;
-    const FI2cConfig *config_p = NULL;
     FI2c *instance_p = &master_i2c_instance;
     FError status = FI2C_SUCCESS;
 
     /* Lookup default configs by instance id */
-    config_p = FI2cLookupConfig(MASTER_I2C_ID);
-    if (NULL == config_p)
-    {
-        FI2CMS_ERROR("Config of I2c instance %d non found.", MASTER_I2C_ID);
-        return FI2C_ERR_INVAL_PARM;
-    }
+    input_cfg = *FI2cLookupConfig(MASTER_I2C_ID);
 
     /* Setup iomux */
     FIOPadSetI2CMux(MASTER_I2C_ID);
 
     memset(instance_p, 0, sizeof(*instance_p));
-
-    /* Modify configuration */
-    input_cfg = *config_p;
-    input_cfg.slave_addr = address;
-    input_cfg.speed_rate = speed_rate;
 
     /* Initialization */
     status = FI2cCfgInitialize(instance_p, &input_cfg);
@@ -391,8 +388,19 @@ FError FI2cMasterInit(u32 address, u32 speed_rate)
         FI2CMS_ERROR("Init master I2c failed, ret: 0x%x", status);
         return status;
     }
-
-    printf("Set target slave_addr: 0x%x with I2c-%d\r\n", input_cfg.slave_addr, MASTER_I2C_ID);
+    /*set the i2c parameters */
+    status = FI2cSetAddress(instance_p, FI2C_MASTER, address);
+    if (FI2C_SUCCESS != status)
+    {
+        FI2CMS_ERROR("set i2c master parameters  addr failed, ret: 0x%x\r\n", status);
+        return status;
+    }
+    status = FI2cSetSpeed(instance_p, speed_rate, TRUE);
+    if (FI2C_SUCCESS != status)
+    {
+        FI2CMS_ERROR("set i2c master parameters speed failed, ret: 0x%x\r\n", status);
+        return status;
+    }
     return status;
 }
 #endif
@@ -478,7 +486,7 @@ FError FI2cMasterDeinit(void)
     }
 #endif
     /* disable all i2c irq */
-   FI2cClearAbort(master_i2c_instance.config.base_addr);/* 清除错误状态 */
+    FI2cClearAbort(master_i2c_instance.config.base_addr);/* 清除错误状态 */
     FI2c *instance_p = &master_i2c_instance;
     FI2cDeInitialize(instance_p);
 
@@ -561,9 +569,9 @@ err:
     {
         FI2CMS_ERROR("FI2cMasterDeinit error!\n");
     }
-    
+
     ret = FI2cSlaveDeinit();
-        if (ret != FT_SUCCESS)
+    if (ret != FT_SUCCESS)
     {
         FI2CMS_ERROR("FI2cSlaveDeinit error!\n");
     }

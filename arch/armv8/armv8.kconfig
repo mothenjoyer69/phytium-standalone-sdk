@@ -195,6 +195,18 @@ config USE_L3CACHE
     help
         Include L3 Cache and enable 
 
+if USE_L3CACHE
+
+config DISABLE_L3CACHE
+    bool
+    prompt "Disable l3 cache"
+    depends on TARGET_FT2004 || TARGET_D2000
+    default n
+    help
+        Disable L3 Cache and disable
+
+endif         
+
 
 if TARGET_ARMV8_AARCH32
 

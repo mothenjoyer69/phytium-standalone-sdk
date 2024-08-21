@@ -30,7 +30,7 @@
 
 #include "fdrivers_port.h"
 #define FNAND_INTR_DEBUG_TAG "FNAND_INTR"
-#define FNAND_INTR_ERROR(format, ...) FT_DEBUG_PRINT_E(FNAND_INTR_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FNAND_INTR_DEBUG_D(format, ...) FT_DEBUG_PRINT_D(FNAND_INTR_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FNAND_INTR_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(FNAND_INTR_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FNAND_INTR_DEBUG_W(format, ...) FT_DEBUG_PRINT_W(FNAND_INTR_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FNAND_INTR_DEBUG_E(format, ...) FT_DEBUG_PRINT_E(FNAND_INTR_DEBUG_TAG, format, ##__VA_ARGS__)

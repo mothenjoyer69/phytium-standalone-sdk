@@ -44,6 +44,7 @@
 /* CONFIG_TARGET_FT2004 is not set */
 /* CONFIG_TARGET_D2000 is not set */
 /* CONFIG_TARGET_PD2308 is not set */
+/* CONFIG_TARGET_QEMU_VIRT is not set */
 #define CONFIG_SOC_NAME "phytiumpi"
 #define CONFIG_SOC_CORE_NUM 4
 #define CONFIG_F32BIT_MEMORY_ADDRESS 0x80000000
@@ -332,7 +333,34 @@
 /* CONFIG_USE_AMP is not set */
 /* CONFIG_USE_YMODEM is not set */
 /* CONFIG_USE_SFUD is not set */
-/* CONFIG_USE_FATFS_0_1_4 is not set */
+#define CONFIG_USE_FATFS_0_1_4
+
+/* FATFS Configuration (0.1.4) */
+
+#define CONFIG_FATFS_RAM_DISK
+
+/* RAM Disk Configuration */
+
+#define CONFIG_FATFS_RAM_DISK_BASE 0xa0000000
+#define CONFIG_FATFS_RAM_DISK_SIZE_MB 500
+#define CONFIG_FATFS_RAM_DISK_SECTOR_SIZE_BYTE 512
+/* end of RAM Disk Configuration */
+/* CONFIG_FATFS_SDMMC_FSDIF_TF is not set */
+/* CONFIG_FATFS_SDMMC_FSDIF_EMMC is not set */
+/* CONFIG_FATFS_SDMMC_FSDMMC_TF is not set */
+/* CONFIG_FATFS_SATA_DISK is not set */
+/* CONFIG_FATFS_USB is not set */
+#define CONFIG_FATFS_VOLUME_COUNT 6
+/* CONFIG_FATFS_LFN_NONE is not set */
+#define CONFIG_FATFS_LFN_HEAP
+/* CONFIG_FATFS_LFN_STACK is not set */
+#define CONFIG_FATFS_MAX_LFN 255
+#define CONFIG_FATFS_FS_LOCK 0
+#define CONFIG_FATFS_TIMEOUT_MS 10000
+#define CONFIG_FATFS_PER_FILE_CACHE
+#define CONFIG_FATFS_ALLOC_PREFER_MEMP
+#define CONFIG_FATFS_MEMP_SIZE 2
+/* end of FATFS Configuration (0.1.4) */
 #define CONFIG_USE_TLSF
 /* CONFIG_USE_SPIFFS is not set */
 /* CONFIG_USE_LITTLE_FS is not set */

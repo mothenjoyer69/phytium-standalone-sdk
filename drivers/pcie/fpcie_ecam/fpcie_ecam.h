@@ -13,7 +13,7 @@
  * 
  * FilePath: fpcie_ecam.h
  * Created Date: 2023-08-01 08:43:09
- * Last Modified: 2023-11-01 09:36:20
+ * Last Modified: 2024-07-30 17:59:45
  * Description:  This file is for
  * 
  * Modify History:
@@ -141,8 +141,6 @@ typedef struct
     u8 function;                        /* PCIe function number */
 } FPcieScanBdf;
 
-
-
 /* Main structure defining the PCIe ECAM properties */
 typedef struct
 {
@@ -179,6 +177,9 @@ FPcieEcamConfig *FPcieEcamLookupConfig(u32 instance_id) ;
 /* capability */
 u32 FPcieEcamHasExtendCapability(FPcieEcam *instance_p, u8 bus, u8 device, u8 function,u16 capid) ;
 u32 FPcieEcamHasCapability(FPcieEcam *instance_p, u8 bus, u8 device, u8 function,u8 capid) ;
+u32 FPcieEcamGetBaseCapability(FPcieEcam *instance_p, u8 bus, u8 device, u8 function) ;
+u32 FPcieEcamGetCapability(FPcieEcam *instance_p, u8 bus, u8 device, u8 function,u8 capid) ;
+
 
 /* intx */
 FError FPcieEcamIntxRegister(FPcieEcam *instance_p,u8 bus, u8 device, u8 function,FPcieIntxFun *func_p) ;

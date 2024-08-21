@@ -37,6 +37,7 @@
 #include "sata_pcie_pio_example.h"
 #include "sata_pcie_fpdma_example.h"
 #include "sata_pcie_pio_intr_example.h"
+#include "sata_pcie_pio_msi_example.h"
 
 /* usage info function for sata pcie example */
 static void FSataPcieExampleUsage(void)
@@ -48,6 +49,8 @@ static void FSataPcieExampleUsage(void)
     printf("-- run sata pcie fpdma example\r\n");
     printf("psata pio_intr \r\n");
     printf("-- run sata pcie pio intr example\r\n");
+    printf("psata pio_msi \r\n");
+    printf("-- run sata pcie pio msi example\r\n");
 }
 
 /* entry function for sata pcie example */
@@ -74,6 +77,10 @@ static int FSataPcieExampleEntry(int argc, char *argv[])
     else if (!strcmp(argv[1], "pio_intr"))
     {
     ret = FSataPciePioIntrExample();    
+    }
+    else if (!strcmp(argv[1], "pio_msi"))
+    {
+    ret = FSataPciePioMsiExample();    
     }
 
     return ret;

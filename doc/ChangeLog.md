@@ -1,3 +1,47 @@
+# Phytium Standalone SDK 2024-08-16 ChangeLog
+
+Change Log since 2024-08-12
+
+# arch
+
+Decouple the relationship between gic redistributor and cpu core
+
+# Phytium Standalone SDK 2024-08-15 ChangeLog
+
+Change Log since 2024-08-15
+
+# tools
+
+Optimize cppcheck misrac tools
+
+# Phytium Standalone SDK 2024-08-13 ChangeLog
+
+Change Log since 2024-08-12
+
+## example 
+
+- change i2c example 
+
+## driver 
+
+- modify the i2c driver 
+
+# Phytium Standalone SDK 2024-08-12 ChangeLog
+
+Change Log since 2024-08-08
+
+## common
+
+- Update FDebugSpinLock function by using mcs lock node
+
+## example
+
+- Update amp_tools_example by using mcs lock and mcs lock node
+
+## soc
+
+- Update SpinLock function by using mcs lock
+
 # Phytium Standalone SDK 2024-08-09 ChangeLog
 
 Change Log since 2024-08-09
@@ -17,6 +61,18 @@ Change Log since 2024-08-06
 ## driver
 
 - Modify some of the code to comply with misra_c_2012_rule_10_3
+
+# Phytium Standalone SDK 2024-08-09 ChangeLog
+Change Log since 2024-08-09
+
+## arch
+
+- gicv3 add lpi
+
+## example
+
+- add msi example for sata
+- add lpi test for gicv3
 
 # Phytium Standalone SDK 2024-08-09 ChangeLog
 
@@ -1176,7 +1232,7 @@ Change Log since 2024-01-30
 
 ## common
 
-- Change the obtaining mode of the gic redistrubutior base address
+- Change the obtaining mode of the gic redistributor base address
 
 # Phytium Standalone SDK 2024-01-29 ChangeLog
 
@@ -1184,7 +1240,7 @@ Change Log since 2024-01-29
 
 ## arch
 
-- update FGicRedistrubutiorInit function to accommodate jailhouse
+- update FGicRedistributorInit function to accommodate jailhouse
 
 # Phytium Standalone SDK 2024-01-26 ChangeLog
 

@@ -49,6 +49,7 @@ typedef enum
 {
     INTERRUPT_ROLE_MASTER = 0,  /* The current core exists as the main core and automatically initializes all interrupt driver components when initializing interrupts   */
     INTERRUPT_ROLE_SLAVE,       /* The current core exists as a subordinate core and automatically initializes the necessary interrupt driver components when initializing interrupts   */
+    INTERRUPT_ROLE_NONE,        /* The current core does not init interrupt controller */
 } INTERRUPT_ROLE_SELECT;
 
 /*
@@ -148,6 +149,9 @@ FError InterruptCoreInterSend(int int_id, u64 cpu_mask);
 void InterruptEarlyInit(void);
 
 u8 InterruptGetPriorityConfig(void);
+
+
+void * InterruptGetInstance(void) ;
 
 #ifdef __cplusplus
 }

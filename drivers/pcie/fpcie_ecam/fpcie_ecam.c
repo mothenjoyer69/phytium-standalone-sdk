@@ -36,7 +36,7 @@
 /***************** Macros (Inline Functions) Definitions *********************/
 
 #define FPCIE_DEBUG_TAG "FPCIE"
-#define FPCIE_ERROR(format, ...) FT_DEBUG_PRINT_E(FPCIE_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FPCIE_DEBUG_D(format, ...) FT_DEBUG_PRINT_D(FPCIE_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FPCIE_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(FPCIE_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FPCIE_DEBUG_W(format, ...) FT_DEBUG_PRINT_W(FPCIE_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FPCIE_DEBUG_E(format, ...) FT_DEBUG_PRINT_E(FPCIE_DEBUG_TAG, format, ##__VA_ARGS__)
@@ -290,7 +290,7 @@ static FError FPcieAllocBarSpace(FPcieEcam *instance_p,u8 header_type,u8 bus, u8
     /* FPCIE_CCR_CMD_STATUS_REGS: clean io and mem access  */    
     if(FPcieEcamReadConfigSpace(instance_p,bus, device, function,FPCIE_CCR_CMD_STATUS_REGS,&cmdstat) != FT_SUCCESS)
     {
-        FPCIE_ERROR("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
+        FPCIE_DEBUG_E("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
         return FPCIE_READCONFIG_ERROR;
     } 
       
@@ -312,7 +312,7 @@ static FError FPcieAllocBarSpace(FPcieEcam *instance_p,u8 header_type,u8 bus, u8
         /* FPCIE_CCR_CMD_STATUS_REGS: clean io and mem access  */    
         if(FPcieEcamReadConfigSpace(instance_p,bus, device, function,FPCIE_CCR_BAR_ADDR0_REGS + bar_num ,&bar_reg) != FT_SUCCESS)
         {
-            FPCIE_ERROR("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
+            FPCIE_DEBUG_E("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
             return FPCIE_READCONFIG_ERROR;
         } 
         
@@ -343,7 +343,7 @@ static FError FPcieAllocBarSpace(FPcieEcam *instance_p,u8 header_type,u8 bus, u8
                 /* FPCIE_CCR_CMD_STATUS_REGS: clean io and mem access  */    
                 if(FPcieEcamReadConfigSpace(instance_p,bus, device, function,bar_addr64,&bar_reg_upper32) != FT_SUCCESS)
                 {
-                    FPCIE_ERROR("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
+                    FPCIE_DEBUG_E("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
                     return FPCIE_READCONFIG_ERROR;
                 } 
 
@@ -386,33 +386,41 @@ static FError FPcieAllocBarSpace(FPcieEcam *instance_p,u8 header_type,u8 bus, u8
     }
     
     /* configure the expansion ROM address */
-    rom_addr = (header_type == FPCIE_CCR_HEAD_TYPE0)? FPCIE_CCR_TYPE0_EXPANSION_ROM_REGS:FPCIE_CCR_TYPE1_EXPANSION_ROM_REGS;
-    /* Write FPCIE_BAR_ADDR_MASK to bar address space */
-    FPcieEcamWriteConfigSpace(instance_p,bus, device, function,rom_addr ,0xfffffffe) ;
-    
-    if(FPcieEcamReadConfigSpace(instance_p,bus, device, function,rom_addr,&bar_reg) != FT_SUCCESS)
+
+    if(header_type != FPCIE_CCR_HEAD_TYPE2)
     {
-        FPCIE_ERROR("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
-        return FPCIE_READCONFIG_ERROR;
-    } 
-    
-    if(bar_reg)
-    {
-        // bar_size =  FPCIE_CCR_BAR_IO_SIZE(bar_reg);
-        bar_size =  -(bar_reg & ~1);
-        if(FPcieRegionAllocate(&instance_p->mem,bar_size,&bar_addr) == FT_SUCCESS)
-        {
-            FPcieEcamWriteConfigSpace(instance_p,bus, device, function, rom_addr,bar_addr) ;
-        }
+
+        rom_addr = (header_type == FPCIE_CCR_HEAD_TYPE0)? FPCIE_CCR_TYPE0_EXPANSION_ROM_REGS:FPCIE_CCR_TYPE1_EXPANSION_ROM_REGS;
+        /* Write FPCIE_BAR_ADDR_MASK to bar address space */
+        FPcieEcamWriteConfigSpace(instance_p,bus, device, function,rom_addr ,0xfffffffe) ;
         
-        cmdstat |= FPCIE_CCR_CMD_MEMORY_ACCESS_ENABLED ;
+        if(FPcieEcamReadConfigSpace(instance_p,bus, device, function,rom_addr,&bar_reg) != FT_SUCCESS)
+        {
+            FPCIE_DEBUG_E("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
+            return FPCIE_READCONFIG_ERROR;
+        } 
+        
+        if(bar_reg)
+        {
+            // bar_size =  FPCIE_CCR_BAR_IO_SIZE(bar_reg);
+            bar_size =  -(bar_reg & ~1);
+            if(FPcieRegionAllocate(&instance_p->mem,bar_size,&bar_addr) == FT_SUCCESS)
+            {
+                FPcieEcamWriteConfigSpace(instance_p,bus, device, function, rom_addr,bar_addr) ;
+            }
+            FPCIE_DEBUG_I("PCI Autoconfig: ROM, size=%#x, ",
+                    (unsigned int)bar_size);
+
+            cmdstat |= FPCIE_CCR_CMD_MEMORY_ACCESS_ENABLED ;
+        }
     }
-    cmdstat |= FPCIE_CCR_CMD_BUS_MASTER_ENABLED ;
+    
+
     /* FPCIE_CCR_CMD_STATUS_REGS: write io or mem access  */
     FPcieEcamWriteConfigSpace(instance_p,bus, device, function,FPCIE_CCR_CMD_STATUS_REGS,cmdstat) ;
     if(FPcieEcamReadConfigSpace(instance_p,bus, device, function,FPCIE_CCR_CLS_LT_HT_REGS,&cmdstat) != FT_SUCCESS) 
     {
-        FPCIE_ERROR("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
+        FPCIE_DEBUG_E("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
         return FPCIE_READCONFIG_ERROR;
     }
     cmdstat &=~(FPCIE_CCR_CACHELINE_MASK(0xf) |FPCIE_CCR_LATENCY_TIMER_MASK(0xf) ) ;
@@ -438,13 +446,13 @@ static void FPciePreScanSetupBridge(FPcieEcam *instance_p,u8 secondary_bus,u8 bu
 
     if(FPcieEcamReadConfigSpace(instance_p,bus, device, function,FPCIE_CCR_CMD_STATUS_REGS,&cmdstat) != FT_SUCCESS)
     {
-        FPCIE_ERROR("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
+        FPCIE_DEBUG_E("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
         return ;
     } 
 
     if(FPcieEcamReadConfigSpace(instance_p,bus, device, function,FPCIE_CCR_PMEMB_PMEML_REGS,&prefechable_64) != FT_SUCCESS)
     {
-        FPCIE_ERROR("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
+        FPCIE_DEBUG_E("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
         return ;
     } 
 
@@ -463,7 +471,7 @@ static void FPciePreScanSetupBridge(FPcieEcam *instance_p,u8 secondary_bus,u8 bu
         /* Config Memory base & limit */
         if(FPcieEcamReadConfigSpace(instance_p,bus, device, function,FPCIE_CCR_MEMB_MEML_REGS,&bar_reg) != FT_SUCCESS)
         {
-            FPCIE_ERROR("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
+            FPCIE_DEBUG_E("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
             return ;
         } 
         bar_reg &=~ FPCIE_CCR_MEM_BASE_MASK(0xffff);
@@ -482,7 +490,7 @@ static void FPciePreScanSetupBridge(FPcieEcam *instance_p,u8 secondary_bus,u8 bu
         /* Config Memory base & limit */
         if(FPcieEcamReadConfigSpace(instance_p,bus, device, function,FPCIE_CCR_PMEMB_PMEML_REGS,&bar_reg) != FT_SUCCESS)
         {
-            FPCIE_ERROR("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
+            FPCIE_DEBUG_E("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
             return ;
         } 
         bar_reg &=~FPCIE_CCR_PMEM_BASE_MASK(0xffff) ;
@@ -525,7 +533,7 @@ static void FPciePreScanSetupBridge(FPcieEcam *instance_p,u8 secondary_bus,u8 bu
         /* Config IO mem  base */
         if(FPcieEcamReadConfigSpace(instance_p,bus, device, function,FPCIE_CCR_IOB_IOL_SECS_REGS,&bar_reg) != FT_SUCCESS)
         {
-            FPCIE_ERROR("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
+            FPCIE_DEBUG_E("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
             return ;
         } 
 
@@ -537,7 +545,7 @@ static void FPciePreScanSetupBridge(FPcieEcam *instance_p,u8 secondary_bus,u8 bu
         /* Config IO mem base upper 16 bits */
         if(FPcieEcamReadConfigSpace(instance_p,bus, device, function,FPCIE_CCR_IOU16_IOL16_REGS,&bar_reg) != FT_SUCCESS)
         {
-            FPCIE_ERROR("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
+            FPCIE_DEBUG_E("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
             return ;
         } 
 
@@ -547,6 +555,11 @@ static void FPciePreScanSetupBridge(FPcieEcam *instance_p,u8 secondary_bus,u8 bu
         FPcieEcamWriteConfigSpace(instance_p,bus, device, function,FPCIE_CCR_IOU16_IOL16_REGS,bar_reg | FPCIE_CCR_IOB_UP16_MASK((instance_p->mem_io.bus_lower & 0xffff0000) >> 16) ) ;
         cmdstat |=  FPCIE_CCR_CMD_IO_ACCESS_ENABLED;
     }
+
+    /* Enable memory and I/O accesses, enable bus master */
+    FPcieEcamWriteConfigSpace(instance_p,bus, device, function,FPCIE_CCR_CMD_STATUS_REGS ,
+            cmdstat | FPCIE_CCR_CMD_BUS_MASTER_ENABLED ) ;
+
 }
 
 /**
@@ -567,7 +580,7 @@ static void FPciePostscanSetupBridge(FPcieEcam *instance_p,u8 sub_bus,u8 bus, u8
 
     if(FPcieEcamReadConfigSpace(instance_p,bus, device, function,FPCIE_CCR_PB_SEC_SUB_SECL_REGS,&bar_reg) != FT_SUCCESS)
     {
-        FPCIE_ERROR("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
+        FPCIE_DEBUG_E("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
         return ;
     } 
 
@@ -577,7 +590,7 @@ static void FPciePostscanSetupBridge(FPcieEcam *instance_p,u8 sub_bus,u8 bus, u8
 
     if(FPcieEcamReadConfigSpace(instance_p,bus, device, function,FPCIE_CCR_PMEMB_PMEML_REGS,&prefechable_64) != FT_SUCCESS)
     {
-        FPCIE_ERROR("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
+        FPCIE_DEBUG_E("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
         return ;
     } 
 
@@ -592,7 +605,7 @@ static void FPciePostscanSetupBridge(FPcieEcam *instance_p,u8 sub_bus,u8 bus, u8
         /* Config Memory base & limit */
         if(FPcieEcamReadConfigSpace(instance_p,bus, device, function,FPCIE_CCR_MEMB_MEML_REGS,&bar_reg) != FT_SUCCESS)
         {
-            FPCIE_ERROR("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
+            FPCIE_DEBUG_E("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
             return ;
         } 
         bar_reg &=~ FPCIE_CCR_MEM_LIMIT_MASK(0xffff);
@@ -607,7 +620,7 @@ static void FPciePostscanSetupBridge(FPcieEcam *instance_p,u8 sub_bus,u8 bus, u8
         /* Config Memory base & limit */
         if(FPcieEcamReadConfigSpace(instance_p,bus, device, function,FPCIE_CCR_PMEMB_PMEML_REGS,&bar_reg) != FT_SUCCESS)
         {
-            FPCIE_ERROR("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
+            FPCIE_DEBUG_E("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
             return ;
         } 
 
@@ -641,7 +654,7 @@ static void FPciePostscanSetupBridge(FPcieEcam *instance_p,u8 sub_bus,u8 bus, u8
         /* Config IO mem  base */
         if(FPcieEcamReadConfigSpace(instance_p,bus, device, function,FPCIE_CCR_IOB_IOL_SECS_REGS,&bar_reg) != FT_SUCCESS)
         {
-            FPCIE_ERROR("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
+            FPCIE_DEBUG_E("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
             return ;
         } 
 
@@ -653,7 +666,7 @@ static void FPciePostscanSetupBridge(FPcieEcam *instance_p,u8 sub_bus,u8 bus, u8
         /* Config IO mem base upper 16 bits */
         if(FPcieEcamReadConfigSpace(instance_p,bus, device, function,FPCIE_CCR_IOU16_IOL16_REGS,&bar_reg) != FT_SUCCESS)
         {
-            FPCIE_ERROR("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
+            FPCIE_DEBUG_E("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
             return ;
         } 
 
@@ -684,7 +697,7 @@ FError FPcieEcamSkipType0(FPcieEcam *instance_p,u8 bus,u8 device,u8 function)
     /* read header type */
     if(FPcieEcamReadConfigSpace(instance_p,bus,device,function,FPCIE_CCR_CLS_LT_HT_REGS,&config_data))
     {
-        FPCIE_ERROR("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
+        FPCIE_DEBUG_E("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
         return FPCIE_READCONFIG_ERROR;
     }
     head_type = FPCIE_CCR_HEAD_TYPE_MASK(config_data) ;
@@ -696,7 +709,7 @@ FError FPcieEcamSkipType0(FPcieEcam *instance_p,u8 bus,u8 device,u8 function)
     /* read vendor id */
     if(FPcieEcamReadConfigSpace(instance_p,bus,device,function,FPCIE_CCR_ID_REG,&config_data)) 
     {
-        FPCIE_ERROR("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
+        FPCIE_DEBUG_E("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
         return FPCIE_READCONFIG_ERROR;
     }
 
@@ -787,7 +800,7 @@ static FError FPcieEcamEnumerateBusRecursion(FPcieEcam *instance_p,u8 bus)
             /* read vendor id */
             if(FPcieEcamReadConfigSpace(instance_p,bus,pcie_dev_num,pcie_func_num,FPCIE_CCR_ID_REG,&config_data)) 
             {
-                FPCIE_ERROR("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
+                FPCIE_DEBUG_E("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
                 return FPCIE_READCONFIG_ERROR;
             }
 
@@ -805,7 +818,7 @@ static FError FPcieEcamEnumerateBusRecursion(FPcieEcam *instance_p,u8 bus)
             /* read header type */
             if(FPcieEcamReadConfigSpace(instance_p,bus,pcie_dev_num,pcie_func_num,FPCIE_CCR_CLS_LT_HT_REGS,&config_data))
             {
-                FPCIE_ERROR("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
+                FPCIE_DEBUG_E("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
                 return FPCIE_READCONFIG_ERROR;
             }
             head_type = FPCIE_CCR_HEAD_TYPE_MASK(config_data) ;

@@ -71,7 +71,8 @@ config USE_DEFAULT_INTERRUPT_CONFIG
         
         config INTERRUPT_ROLE_SLAVE
             bool "Use slave role"
-
+        config INTERRUPT_ROLE_NONE
+            bool "Don't use interrupt"
         endchoice # INTERRUPT_ROLE_SELECT
     endif
 

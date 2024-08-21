@@ -13,7 +13,7 @@
  * 
  * FilePath: fmmu_code_table.c
  * Created Date: 2024-02-21 08:55:44
- * Last Modified: 2024-05-22 16:46:21
+ * Last Modified: 2024-08-09 10:27:47
  * Description:  This file is for
  * 
  * Modify History:
@@ -53,8 +53,7 @@ const struct ArmMmuRegion  code_mmu_regions[] =
     MMU_REGION_FLAT_ENTRY("CODE_RAM",
                           (uintptr_t)_image_ram_start, (uintptr_t)_image_ram_size,
                           MT_NORMAL | MT_P_RW_U_NA | MT_NS),
-
-
+    
 };
 
 const uint32_t code_mmu_regions_size = ARRAY_SIZE(code_mmu_regions);

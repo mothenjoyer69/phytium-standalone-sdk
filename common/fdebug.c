@@ -26,29 +26,24 @@
 #include "fdebug.h"
 #include "fprintk.h"
 #include "stdio.h"
+#include "fspin.h"
 #include "sdkconfig.h"
 
-static FSpinLock *cpu_lock = NULL;
+static mcs_node_t *debug_mcs_node = NULL;
 
-void FDebugSpinLockInit(uintptr addr)
+void FDebugMcsLockNodeInit(uintptr addr)
 {
-    cpu_lock = (FSpinLock *)addr;
-    SpinLockInit(cpu_lock);
+    debug_mcs_node = (mcs_node_t *)addr;
 }
 
-void FDebugSpinLockSet(uintptr addr)
+void FDebugMcsLock(void)
 {
-    cpu_lock = (FSpinLock *)addr;
+    FMcsLock(mcs_lock_instance, debug_mcs_node);
 }
 
-void FDebugSpinLock()
+void FDebugMcsUnlock(void)
 {
-    SpinLock(cpu_lock);
-}
-
-void FDebugSpinUnlock()
-{
-    SpinUnlock(cpu_lock);
+    FMcsUnlock(mcs_lock_instance, debug_mcs_node);
 }
 
 static char log_buf[CONFIG_ELOG_LINE_BUF_SIZE] = { 0 };

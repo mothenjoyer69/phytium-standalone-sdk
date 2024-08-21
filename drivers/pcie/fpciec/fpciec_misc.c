@@ -31,7 +31,7 @@
 
 
 #define FPCIE_MISC_DEBUG_TAG "FPCIE_MISC"
-#define FPCIE_MISC_ERROR(format, ...) FT_DEBUG_PRINT_E(FPCIE_MISC_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FPCIE_MISC_DEBUG_D(format, ...) FT_DEBUG_PRINT_D(FPCIE_MISC_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FPCIE_MISC_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(FPCIE_MISC_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FPCIE_MISC_DEBUG_W(format, ...) FT_DEBUG_PRINT_W(FPCIE_MISC_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FPCIE_MISC_DEBUG_E(format, ...) FT_DEBUG_PRINT_E(FPCIE_MISC_DEBUG_TAG, format, ##__VA_ARGS__)

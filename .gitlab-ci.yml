@@ -5,10 +5,10 @@ workflow:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" 
 
 stages:
-  - pre_stage     # 准备阶段
-  - compile_stage # 编译阶段
-  - test_stage    # 测试阶段
-  - post_stage    # 收尾阶段
+  - pre_stage               # 准备阶段
+  - compile_stage           # 编译阶段
+  - e2000d_board_test_stage # 测试阶段
+  - post_stage              # 收尾阶段
 
 # 所有soc覆盖编译启动
 all_soc_compile:
@@ -83,18 +83,9 @@ system_compile:
     - compile
   needs: ["all_soc_compile"]
 
-# 板级测试启动
-e2000d_board_test:
-  stage: test_stage
-  script:
-    - echo "test on E2000d board is about to start..."
-  tags:
-    - test
-  when: manual
-
 # 各模块板级测试
 ai_test:
-  stage: test_stage
+  stage: e2000d_board_test_stage
   script:
     - cd /home/gitlab-runner/test_tool
     - python3 set_common_info.py /home/gitlab-runner/test_tool/phytium-test-tools/test_tool/config_info/common.json standalone
@@ -102,11 +93,11 @@ ai_test:
     - python3 gitlab_pipeline_board_test.py $CI_PROJECT_DIR $CI_PROJECT_DIR/example/ai
   tags:
     - test
-  allow_failure: true 
-  needs: ["e2000d_board_test"]
+  allow_failure: true
+  when: manual
 
 media_test:
-  stage: test_stage
+  stage: e2000d_board_test_stage
   script:
     - cd /home/gitlab-runner/test_tool
     - python3 set_common_info.py /home/gitlab-runner/test_tool/phytium-test-tools/test_tool/config_info/common.json standalone
@@ -114,11 +105,11 @@ media_test:
     - python3 gitlab_pipeline_board_test.py $CI_PROJECT_DIR $CI_PROJECT_DIR/example/media
   tags:
     - test
-  allow_failure: true 
-  needs: ["e2000d_board_test"]
+  allow_failure: true
+  when: manual
 
 network_test:
-  stage: test_stage
+  stage: e2000d_board_test_stage
   script:
     - cd /home/gitlab-runner/test_tool
     - python3 set_common_info.py /home/gitlab-runner/test_tool/phytium-test-tools/test_tool/config_info/common.json standalone
@@ -126,11 +117,11 @@ network_test:
     - python3 gitlab_pipeline_board_test.py $CI_PROJECT_DIR $CI_PROJECT_DIR/example/network
   tags:
     - test
-  allow_failure: true 
-  needs: ["e2000d_board_test"]
+  allow_failure: true
+  when: manual
 
 peripherals_test:
-  stage: test_stage
+  stage: e2000d_board_test_stage
   script:
     - cd /home/gitlab-runner/test_tool
     - python3 set_common_info.py /home/gitlab-runner/test_tool/phytium-test-tools/test_tool/config_info/common.json standalone
@@ -138,11 +129,11 @@ peripherals_test:
     - python3 gitlab_pipeline_board_test.py $CI_PROJECT_DIR $CI_PROJECT_DIR/example/peripherals
   tags:
     - test
-  allow_failure: true 
-  needs: ["e2000d_board_test"]
+  allow_failure: true
+  when: manual
 
 python_test:
-  stage: test_stage
+  stage: e2000d_board_test_stage
   script:
     - cd /home/gitlab-runner/test_tool
     - python3 set_common_info.py /home/gitlab-runner/test_tool/phytium-test-tools/test_tool/config_info/common.json standalone
@@ -150,11 +141,11 @@ python_test:
     - python3 gitlab_pipeline_board_test.py $CI_PROJECT_DIR $CI_PROJECT_DIR/example/python
   tags:
     - test
-  allow_failure: true 
-  needs: ["e2000d_board_test"]
+  allow_failure: true
+  when: manual
 
 storage_test:
-  stage: test_stage
+  stage: e2000d_board_test_stage
   script:
     - cd /home/gitlab-runner/test_tool
     - python3 set_common_info.py /home/gitlab-runner/test_tool/phytium-test-tools/test_tool/config_info/common.json standalone
@@ -162,11 +153,11 @@ storage_test:
     - python3 gitlab_pipeline_board_test.py $CI_PROJECT_DIR $CI_PROJECT_DIR/example/storage
   tags:
     - test
-  allow_failure: true 
-  needs: ["e2000d_board_test"]
+  allow_failure: true
+  when: manual
 
 system_test:
-  stage: test_stage
+  stage: e2000d_board_test_stage
   script:
     - cd /home/gitlab-runner/test_tool
     - python3 set_common_info.py /home/gitlab-runner/test_tool/phytium-test-tools/test_tool/config_info/common.json standalone
@@ -174,5 +165,5 @@ system_test:
     - python3 gitlab_pipeline_board_test.py $CI_PROJECT_DIR $CI_PROJECT_DIR/example/system
   tags:
     - test
-  allow_failure: true 
-  needs: ["e2000d_board_test"]
+  allow_failure: true
+  when: manual

@@ -42,3 +42,5 @@ ldconfig:
 refresh_config:
 	python3 $(SDK_OTHERS_TOOLS_DIR)/refresh_config.py
 
+misrac_check:
+	python3 $(SDK_OTHERS_TOOLS_DIR)/misrac_cppcheck/misrac_cppcheck.py --misra-rules $(MISRA_RULES) --files-path $(FILES_PATH)

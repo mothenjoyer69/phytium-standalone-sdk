@@ -194,6 +194,8 @@ extern "C"
 #define FT_GICV3_INSTANCES_NUM 1U
 #define GICV3_REG_LENGTH 0x00009000U
 
+
+
 /*
  * The maximum priority value that can be used in the GIC.
  */
@@ -211,6 +213,7 @@ extern "C"
 #define GIC_INT_MAX_NUM 1020U /* GIC max interrupts count */
 
 #define GICV3_BASE_ADDR 0x30800000U
+#define GICV3_ITS_BASE_ADDR (GICV3_BASE_ADDR+ 0x20000U)
 #define GICV3_DISTRIBUTOR_BASE_ADDR (GICV3_BASE_ADDR + 0)
 #define GICV3_RD_BASE_ADDR (GICV3_BASE_ADDR + 0x80000U)
 #define GICV3_RD_OFFSET (2U << 16)

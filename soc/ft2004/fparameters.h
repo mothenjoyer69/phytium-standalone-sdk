@@ -144,6 +144,7 @@ extern "C"
 #define PPI_START_INT_NUM 16 /* PPI start at ID16        */
 #define GIC_INT_MAX_NUM 1020 /* GIC max interrupts count */
 #define GICV3_BASE_ADDR 0x29900000U
+#define GICV3_ITS_BASE_ADDR (GICV3_BASE_ADDR + 0x20000U)
 #define GICV3_DISTRIBUTOR_BASE_ADDR (GICV3_BASE_ADDR + 0)
 #define GICV3_RD_BASE_ADDR (GICV3_BASE_ADDR + 0x80000U)
 #define GICV3_RD_OFFSET (2U << 16)

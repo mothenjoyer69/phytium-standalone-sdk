@@ -13,7 +13,7 @@
  * 
  * FilePath: fmmu.c
  * Created Date: 2022-02-10 14:53:41
- * Last Modified: 2024-06-06 11:03:35
+ * Last Modified: 2024-08-14 14:25:35
  * Description:  This file provides APIs for enabling/disabling MMU and setting the memory
  * attributes for sections, in the MMU translation table.
  *
@@ -821,7 +821,7 @@ void MmuInit(void)
 {
     u32 flags = 0U;
     u64 val = 0U;
- 
+
     /* 增加粒度判断 */
     val = AARCH64_READ_SYSREG(ID_AA64MMFR0_EL1);
 
@@ -840,7 +840,14 @@ void MmuInit(void)
     
     kernel_ptables.base_xlat_table = NewTable();
     SetupPageTables(&kernel_ptables);
-    FCacheL3CacheFlush();
+
+#ifdef CONFIG_DISABLE_L3CACHE
+    FCacheL3CacheDisable();
+#else
+    FCacheL3CacheFlush() ;
+#endif
+
+    /* Enable MMU */
     /* currently only EL1 is supported */
     EnableMmuEl1(&kernel_ptables, flags);
 }

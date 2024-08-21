@@ -29,7 +29,7 @@
 
 
 #define FPCIE_DMA_DEBUG_TAG "FPCIE_DMA"
-#define FPCIE_DMA_ERROR(format, ...) FT_DEBUG_PRINT_E(FPCIE_DMA_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FPCIE_DMA_DEBUG_D(format, ...) FT_DEBUG_PRINT_D(FPCIE_DMA_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FPCIE_DMA_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(FPCIE_DMA_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FPCIE_DMA_DEBUG_W(format, ...) FT_DEBUG_PRINT_W(FPCIE_DMA_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FPCIE_DMA_DEBUG_E(format, ...) FT_DEBUG_PRINT_E(FPCIE_DMA_DEBUG_TAG, format, ##__VA_ARGS__)

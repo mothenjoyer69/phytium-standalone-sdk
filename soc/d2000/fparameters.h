@@ -171,6 +171,8 @@ extern "C"
 #define GICV3_RD_OFFSET (2U << 16)
 #define GICV3_RD_SIZE   (16U << 16)
 
+#define GICV3_ITS_BASE_ADDR (GICV3_BASE_ADDR + 0x20000U)
+
 /*
  * The maximum priority value that can be used in the GIC.
  */

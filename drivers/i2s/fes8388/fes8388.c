@@ -77,34 +77,42 @@ static FError FEs8388ReadByte(u32 mem_addr, u8 *value)
  */
 FError FEs8388ConfigI2c(void)
 {
-    FI2cConfig input_cfg;
-    const FI2cConfig *config_p = NULL;
+    FI2cConfig config_p;
     FI2c *instance_p = &master_i2c_instance;
     FError ret = FES8388_SUCCESS;
 
     /* get standard config of i2c */
-    config_p = FI2cLookupConfig(FI2C0_ID);
+    config_p = *FI2cLookupConfig(FI2C0_ID);
     /* Setup iomux */
     FIOPadSetI2CMux(FI2C0_ID);
     memset(instance_p, 0, sizeof(*instance_p));
-    /* Modify configuration */
-    input_cfg = *config_p;
-    input_cfg.slave_addr = ES8388_ADDR;
-    input_cfg.speed_rate = FI2C_SPEED_STANDARD_RATE;
     FI2cDeInitialize(instance_p);
     /* Initialization */
-    ret = FI2cCfgInitialize(instance_p, &input_cfg);
-
-    /*  callback function for FI2C_MASTER_INTR_EVT interrupt  */
-    instance_p->master_evt_handlers[FI2C_EVT_MASTER_TRANS_ABORTED] = NULL;
-    instance_p->master_evt_handlers[FI2C_EVT_MASTER_READ_DONE] = NULL;
-    instance_p->master_evt_handlers[FI2C_EVT_MASTER_WRITE_DONE] = NULL;
+    ret = FI2cCfgInitialize(instance_p, &config_p);
     if (FI2C_SUCCESS != ret)
     {
         printf("Init master I2c failed, ret: 0x%x\r\n", ret);
         return ret;
     }
-    printf("Set target slave_addr: 0x%x with I2c-%d\r\n", input_cfg.slave_addr, FI2C0_ID);
+    /*set the i2c parameters */
+    ret = FI2cSetAddress(instance_p, FI2C_MASTER, ES8388_ADDR);
+    if (FI2C_SUCCESS != ret)
+    {
+        printf("set mio slave parameters failed, ret: 0x%x\r\n", ret);
+        return ret;
+    }
+    ret = FI2cSetSpeed(instance_p, FI2C_SPEED_STANDARD_RATE, TRUE);
+    if (FI2C_SUCCESS != ret)
+    {
+        printf("set mio slave parameters failed, ret: 0x%x\r\n", ret);
+        return ret;
+    }
+    /*  callback function for FI2C_MASTER_INTR_EVT interrupt  */
+    instance_p->master_evt_handlers[FI2C_EVT_MASTER_TRANS_ABORTED] = NULL;
+    instance_p->master_evt_handlers[FI2C_EVT_MASTER_READ_DONE] = NULL;
+    instance_p->master_evt_handlers[FI2C_EVT_MASTER_WRITE_DONE] = NULL;
+
+    printf("Set target slave_addr: 0x%x with I2c-%d\r\n", config_p.slave_addr, FI2C0_ID);
     return ret;
 }
 

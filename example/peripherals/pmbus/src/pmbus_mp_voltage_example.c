@@ -86,13 +86,26 @@ static int PmbusInit(void)
 
     config_p = FI2cLookupConfig(PMBUS_COMTROLLER_ID);
     pmbus_config = *config_p;
-    pmbus_config.slave_addr = PMBUS_SLAVE_ADDR;
 
     FI2cDeInitialize(&pmbus_instance);
     ret = FI2cCfgInitialize(&pmbus_instance, &pmbus_config);
     if (ret != FT_SUCCESS)
     {
         FPMBUS_ERROR("FI2cCfgInitialize() fail.");
+        return ret;
+    }
+    /*set the i2c parameters */
+    ret = FI2cSetAddress(&pmbus_instance, FI2C_MASTER, PMBUS_SLAVE_ADDR);
+    if (FI2C_SUCCESS != ret)
+    {
+        printf("set mio slave parameters failed, ret: 0x%x\r\n", ret);
+        return ret;
+    }
+
+    ret = FI2cSetSpeed(&pmbus_instance, FI2C_SPEED_STANDARD_RATE, TRUE);
+    if (FI2C_SUCCESS != ret)
+    {
+        printf("set mio slave parameters failed, ret: 0x%x\r\n", ret);
         return ret;
     }
 

@@ -50,7 +50,7 @@ void GenericTimerInterruptDisable(u32 id);
 /* Enable generic timer */
 void GenericTimerStart(u32 id);
 
-/* Get generic timer physical count value */
+/* Get generic timer count value */
 u64 GenericTimerRead(u32 id);
 
 /* Get generic timer frequency of the system counter */

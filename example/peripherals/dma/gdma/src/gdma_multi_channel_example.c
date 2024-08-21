@@ -47,7 +47,9 @@
 /************************** Constant Definitions *****************************/
 
 /***************** Macros (Inline Functions) Definitions *********************/
+#ifndef MIN
 #define MIN(a, b) (((a) > (b)) ? (b) : (a))
+#endif
 
 #define FGDMA_DEBUG_TAG "GDMA-EXAMPLE"
 #define FGDMA_ERROR(format, ...)   FT_DEBUG_PRINT_E(FGDMA_DEBUG_TAG, format, ##__VA_ARGS__)

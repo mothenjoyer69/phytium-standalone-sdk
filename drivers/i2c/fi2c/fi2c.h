@@ -105,6 +105,7 @@ typedef struct
     u32         slave_addr;  /*Master mode Slave Address writing/reading to/from ,Slave mode set local address*/
     boolean     use_7bit_addr;  /* Slave in-chip address offset in 7bit or 10bit */
     u32         speed_rate;  /* I2C speed rate */
+    boolean     auto_calc; /*I2C speed rate auto calculate or set the register with the default value*/
 } FI2cConfig; /* Device configure setting */
 
 typedef void (*FI2cEvtHandler)(void *instance_p, void *param);
@@ -197,6 +198,15 @@ void FI2cSlaveRegisterIntrHandler(FI2c *instance_p, u32 evt, FI2cEvtHandler hand
 /* 主机模式发送数据 */
 FError FI2cMasterStartTrans(FI2c *instance_p, u32 mem_addr, u8 mem_byte_len, u16 flag);
 
+/* 设置I2C 传输速率 */
+FError FI2cSetSpeed(FI2c *instance_p, u32 speed_rate, boolean auto_calc);
+
+FError FI2cSetTar(FI2c *instance_p, u32 tar_addr);
+
+FError FI2cSetSar(FI2c *instance_p, u32 sar_addr);
+
+/* 设置I2C 传输地址 */
+FError FI2cSetAddress(FI2c *instance_p, u32 work_mode , u32 slave_addr);
 #ifdef __cplusplus
 }
 #endif

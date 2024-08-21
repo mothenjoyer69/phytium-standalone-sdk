@@ -354,6 +354,7 @@ int FOpenampExample(void)
         {
             return -1;
         }
+        fsleep_millisec(1000);
         // Setup resource tables for the created remoteproc instances
         if (platform_setup_src_table(&remoteproc_slave_00, remoteproc_slave_00.rsc_table)) 
         {

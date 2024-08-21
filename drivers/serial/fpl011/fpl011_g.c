@@ -47,6 +47,7 @@ const FPl011Config FPl011ConfigTable[FUART_NUM] =
         .irq_num = FUART0_IRQ_NUM,
         .baudrate = 115200
     },
+#if defined(FUART1_ID)
     {
         .instance_id = FUART1_ID,
         .base_address = FUART1_BASE_ADDR,
@@ -54,7 +55,7 @@ const FPl011Config FPl011ConfigTable[FUART_NUM] =
         .irq_num = FUART1_IRQ_NUM,
         .baudrate = 115200
     },
-
+#endif
 #if defined(FUART2_ID)
     {
         .instance_id = FUART2_ID,

@@ -24,6 +24,9 @@ menu "Soc configuration"
 
         config TARGET_PD2308
             bool "PD2308"
+
+        config TARGET_QEMU_VIRT
+            bool "qemu_virt_64"
     endchoice
 
 
@@ -34,6 +37,7 @@ menu "Soc configuration"
         default "d2000"   if TARGET_D2000
         default "phytiumpi"   if TARGET_PHYTIUMPI
         default "pd2308"   if TARGET_PD2308
+        default "qemu_virt_64" if TARGET_QEMU_VIRT
 
     config TARGET_TYPE_NAME
         string
@@ -49,6 +53,7 @@ menu "Soc configuration"
         default 2 if TARGET_E2000D
         default 1 if TARGET_E2000S
         default 8 if TARGET_D2000 || TARGET_PD2308
+        default 4 if TARGET_QEMU_VIRT
         default 0
 
 

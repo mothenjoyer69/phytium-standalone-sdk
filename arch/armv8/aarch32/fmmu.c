@@ -13,7 +13,7 @@
  * 
  * FilePath: fmmu.c
  * Created Date: 2024-05-11 11:58:12
- * Last Modified: 2024-06-06 11:02:36
+ * Last Modified: 2024-08-14 14:55:13
  * Description:  This file is for mmu map and unmap function.
  * 
  * Modify History:
@@ -933,7 +933,12 @@ void MmuInit(void)
 	u32 reg_val = 0;
     struct FMmuPermsAttrs perms_attrs;
 	
+
+#ifdef CONFIG_DISABLE_L3CACHE
+	FCacheL3CacheDisable() ;
+#else
 	FCacheL3CacheFlush();
+#endif
     FCacheDCacheFlush();
     FCacheICacheFlush();
     FCacheDCacheDisable();
@@ -1065,6 +1070,7 @@ void MmuInit(void)
 	AARCH32_WRITE_SYSREG_32(SCTLR, reg_val);
 
 	FCacheDCacheInvalidate() ;
+
 }
 
 

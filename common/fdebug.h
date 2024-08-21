@@ -93,10 +93,9 @@ typedef enum
 #define DISPALY_CORE_NUM()
 #endif
 
-#define LOG_SPIN_INIT(addr) FDebugSpinLockInit(addr)
-#define LOG_SPIN_SET(addr) FDebugSpinLockSet(addr)
-#define LOG_SPIN_LOCK() FDebugSpinLock();
-#define LOG_SPIN_UNLOCK() FDebugSpinUnlock();
+#define LOG_SPIN_INIT(addr) FDebugMcsLockNodeInit(addr)
+#define LOG_SPIN_LOCK() FDebugMcsLock()
+#define LOG_SPIN_UNLOCK() FDebugMcsUnlock()
 
 #ifndef CONFIG_LOG_EXTRA_INFO
 #define EARLY_LOGE(tag, format, ...) FtDumpLogInfo(tag, FT_LOG_ERROR, LOG_COLOR_RED,format,##__VA_ARGS__)
@@ -129,11 +128,10 @@ typedef enum
 
 #define FT_RAW_PRINTF(format, ...) PORT_KPRINTF(format, ##__VA_ARGS__)
 
-void FDebugSpinLockInit(uintptr addr);
-void FDebugSpinLockSet(uintptr addr);
-void FDebugSpinLock();
-void FDebugSpinUnlock();
-_WEAK void FtDumpLogInfo(const char *tag,  u32 log_level, const char *log_tag_letter,const char *fmt, ...);
+void FDebugMcsLockNodeInit(uintptr addr);
+void FDebugMcsLock(void);
+void FDebugMcsUnlock(void);
+_WEAK void FtDumpLogInfo(const char *tag, u32 log_level, const char *log_tag_letter, const char *fmt, ...);
 _WEAK void FtDumpExtraLogInfo(const char *tag,  u32 log_level, const char *log_tag_letter,const char *FILENAME,u32 line,const char *fmt, ...);
 void FtDumpHexWord(const u32 *ptr, u32 buflen);
 void FtDumpHexByte(const u8 *ptr, u32 buflen);

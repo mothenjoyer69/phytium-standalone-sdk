@@ -246,6 +246,7 @@ extern "C"
 
 #define FI2C_IIC_FIFO_MAX_LV 8
 
+#define FI2C_TIMEOUT 50000
 /**************************** Type Definitions *******************************/
 
 /************************** Variable Definitions *****************************/
@@ -283,15 +284,19 @@ inline static u32 FI2cGetEnable(uintptr addr)
 }
 
 /************************** Function Prototypes ******************************/
-FError FI2cSetEnable(uintptr addr, boolean enable);
-FError FI2cSetSpeed(uintptr addr, u32 speed_rate);
-FError FI2cWaitStatus(uintptr addr, u32 stat_bit);
-FError FI2cWaitBusBusy(uintptr addr);
-FError FI2cSetTar(uintptr addr, u32 tar_addr);
-FError FI2cSetSar(uintptr addr, u32 sar_addr);
-FError FI2cFlushRxFifo(uintptr addr);
+
 u32 FI2cClearIntrBits(uintptr addr, u32 *last_err_p);
 void FI2cClearAbort(uintptr addr);
+
+FError FI2cWaitStatus(uintptr addr, u32 stat_bit);
+FError FI2cWaitBusBusy(uintptr addr);
+
+/*刷新i2c接收fifo*/
+FError FI2cFlushRxFifo(uintptr addr);
+
+u32 FI2cSetEnable(uintptr addr, boolean enable);
+
+void FI2cReset(uintptr addr);
 
 #ifdef __cplusplus
 }

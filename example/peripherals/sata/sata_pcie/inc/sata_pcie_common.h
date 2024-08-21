@@ -64,10 +64,12 @@ enum
 #define FSATA_PCIE_TEST_BLOCK_NUM 1
 /*pcie and sata init function*/
 FError FSataPcieInit(u32 ahci_host);
+FError FSataPcieMsiInit(u32 ahci_host);
 /*sata pcie read and write funtion*/
 FError FSataPcieReadWrite(u8 ahci_host, u32 blk, int blk_num, u8 *buffer, u32 trans_type);
 /*sata pcie deinit funtion*/
 int FSataPcieDeinit(u32 ahci_host);
+int FSataPcieMsiDeinit(u32 ahci_host);
 /*set the sata interrupt*/
 void FSataPcieIrqInit(u32 ahci_host);
 /*deinit the sata interrupt*/

@@ -20,9 +20,12 @@
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  * 1.0   wangxiaodong  2023/10/7   init commit
+ * 1.1   huanghe       2024/08/09  add lpi
+ * 1.2   wangxiaodong  2024/08/16  refine some function
  */
 #include "fparameters.h"
 #include "fgic_v3.h"
+#include "fgic_its.h"
 #include "ftypes.h"
 #include "fkernel.h"
 #include "fassert.h"
@@ -47,18 +50,12 @@
 #define FGIC_INT_DEFAULT_PRI_X4     0xa0a0a0a0 /* 考虑到当前一般程序工作于EL1，对于NS 或 S 安全状态 ，0x80 - 0xff 的优先级都有存在的可能性 */
 #define FGIC_CPU_INTERFACE_DEFAULT_FILTER 0xFF
 
-typedef enum
-{
-    GICD_CTLR_RWP_WAIT = 0, /* Use GICD_CTLR for test */
-    GICR_CTLR_RWP_WAIT,     /* Use GICR_CTLR for test */
-} WAIT_RWP_MODE;
-
-
 FGicConfig fgic_config[FGIC_NUM] =
 {
     {
         .instance_id = 0,                          /* Id of device */
         .dis_base = GICV3_DISTRIBUTOR_BASE_ADDR, /* Distributor base address      */
+        .its_base = GICV3_ITS_BASE_ADDR,         /* ITS base address            */
     }
 };
 
@@ -93,7 +90,7 @@ FGicConfig *FGicLookupConfig(u32 instance_id)
  * @param {WAIT_RWP_MODE} wait_mode
  * @return {*}
  */
-static FError FGicWaitRwp(uintptr ctrl_base, WAIT_RWP_MODE wait_mode)
+FError FGicWaitRwp(uintptr ctrl_base, WAIT_RWP_MODE wait_mode)
 {
     u32 rwp_mask;
     u32 timeout_cnt = 0;
@@ -124,7 +121,7 @@ static FError FGicWaitRwp(uintptr ctrl_base, WAIT_RWP_MODE wait_mode)
 }
 
 /**
- * @name: void FGicDistrubutiorInit(FGic *instance_p)
+ * @name: FGicDistrubutiorInit
  * @msg:  Initialize Distrubutior
  * @param {FGic} *instance_p is a pointer to the FGic instance.
  */
@@ -185,25 +182,20 @@ void FGicDistrubutiorInit(FGic *instance_p)
     {
         FGIC_GICD_CTLR_WRITE(dis_base, GICD_CTLR_BIT_ARE_NS | GICD_CTLR_ENABLE_GRP1_NS);
     }
-
-
-
 }
 
 /**
- * @name: FError FGicRedistrubutiorInit(FGic *instance_p)
- * @msg:  Initialize Redistrubutior
- * @param {FGic} *instance_p is a pointer to the FGic instance.
+ * @name: FGicRedistributorInit
+ * @msg:  Initialize Redistributor
+ * @param {uintptr} redis_base is the redistributor address of cpu core
  * @return {FError} FGIC_SUCCESS is success ,FGIC_ERR_IN_TIMEOUT is timeout
  */
-FError __attribute__((optimize("O0"))) FGicRedistrubutiorInit(FGic *instance_p)
+FError __attribute__((optimize("O0"))) FGicRedistributorInit(uintptr redis_base)
 {
-    FASSERT(instance_p);
-    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FASSERT(redis_base);
     s32 int_id ;
     u32 timeout = 0;
-    uintptr redis_base = instance_p->redis_base;
-    uintptr sgi_base = instance_p->redis_base + FGIC_GICR_SGI_BASE_OFFSET;
+    uintptr sgi_base = redis_base + FGIC_GICR_SGI_BASE_OFFSET;
 
     /* Clear processor sleep and wait till childasleep is cleard */
 
@@ -224,15 +216,7 @@ FError __attribute__((optimize("O0"))) FGicRedistrubutiorInit(FGic *instance_p)
     FGIC_GICR_ICPENDR0_WRITE(sgi_base, FGIC_GICR_ICPENDR0_DEFAULT_MASK);
 
     /* Set sgi ppi route to different security group */
-
-    if (instance_p->security == ONE_NS_SECURITY_STATE)
-    {
-        FGIC_GICR_IGROUPR0_WRITE(sgi_base, FGIC_GICR_IGROUPR0_DEFAULT_MASK);
-    }
-    else
-    {
-        FGIC_GICR_IGROUPR0_WRITE(sgi_base, FGIC_GICR_IGROUPR0_DEFAULT_MASK);
-    }
+    FGIC_GICR_IGROUPR0_WRITE(sgi_base, FGIC_GICR_IGROUPR0_DEFAULT_MASK);
     FGIC_GICR_IGRPMODR0_WRITE(sgi_base, FGIC_GICR_IGRPMODR0_DEFAULT_MASK);
 
     /* 默认所有优先级为0xa0 */
@@ -248,7 +232,7 @@ FError __attribute__((optimize("O0"))) FGicRedistrubutiorInit(FGic *instance_p)
 }
 
 /**
- * @name: void FGicCpuInterfaceInit(void)
+ * @name: FGicCpuInterfaceInit
  * @msg:  Initialize Cpu interface  of current core
  */
 void FGicCpuInterfaceInit(void)
@@ -272,12 +256,12 @@ void FGicCpuInterfaceInit(void)
 }
 
 /**
- * @name: uintptr FGicRedistrubutiorIterate(void)
- * @msg:  Get gic redistrubutior base address of current core
+ * @name: uintptr FGicRedistributorIterate(void)
+ * @msg:  Get gic redistributor base address of current core
  * @param {void}  
  * @return {uintptr} redistributor address
  */
-uintptr FGicRedistrubutiorIterate(void)
+uintptr FGicRedistributorIterate(void)
 {
     uintptr redis_base = 0;
     fsize_t mpidr_aff = (GetAffinity() & 0xfff);
@@ -301,18 +285,18 @@ uintptr FGicRedistrubutiorIterate(void)
  * @msg:  Initialize the GIC driver instance based on the incoming configuration
  * @param {FGic} *instance_p is a pointer to the FGic instance.
  * @param {FGicConfig} *input_config_p Configuration items that need to be applied in the instance
- * @param {uintptr} redis_base is the redistributor address of current core
+ * @param {uintptr} redis_base is the redistributor address of cpu core
  * @return {*}
  */
 FError FGicCfgInitialize(FGic *instance_p, const FGicConfig *input_config_p, uintptr redis_base)
 {
     u32 max_ints_mun;
     uintptr dis_base;
-
+    
     FASSERT(instance_p && input_config_p && redis_base);
     
     instance_p->config = *input_config_p;
-    instance_p->redis_base = redis_base ;
+    instance_p->redis_base = redis_base;
     instance_p->is_ready = FT_COMPONENT_IS_READY;
 
     dis_base = instance_p->config.dis_base;
@@ -337,21 +321,25 @@ FError FGicIntEnable(FGic *instance_p, s32 int_id)
     FASSERT(instance_p);
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
 
-    if (int_id > instance_p->max_spi_num)
-    {
-        FGIC_DEBUG_E("int_id is over max spi num for FGicIntEnable.");
-        return FGIC_CTLR_ERR_NUM;
-    }
-
+    
     if (int_id <= FGIC_PPI_END_ID)
     {
         uintptr redis_base = instance_p->redis_base;
         FGicEnablePrivateInt(redis_base, int_id);
     }
-    else
+    else if (int_id <= instance_p->max_spi_num)
     {
         uintptr dis_base = instance_p->config.dis_base;
         FGicEnableSPI(dis_base, int_id);
+    }
+    else if((int_id >= FGIC_LPI_START_ID) &&  (int_id < instance_p->max_lpi_num))
+    {
+        FGicItsLpiSetup(instance_p, int_id,1) ;
+    }
+    else
+    {
+        FGIC_DEBUG_E("int_id is over max spi num for FGicIntEnable.");
+        return FGIC_CTLR_ERR_NUM;
     }
 
     return FGIC_SUCCESS ;
@@ -369,22 +357,24 @@ FError FGicIntDisable(FGic *instance_p, s32 int_id)
     FASSERT(instance_p);
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
 
-
-    if (int_id > instance_p->max_spi_num)
-    {
-        FGIC_DEBUG_E("int_id is over max spi num for FGicIntDisable.");
-        return FGIC_CTLR_ERR_NUM;
-    }
-
     if (int_id <= FGIC_PPI_END_ID)
     {
         uintptr redis_base = instance_p->redis_base;
         FGicDisablePrivateInt(redis_base, int_id);
     }
-    else
+    else if (int_id <= instance_p->max_spi_num)
     {
         uintptr dis_base = instance_p->config.dis_base;
         FGicDisableSPI(dis_base, int_id);
+    }
+    else if((int_id >= FGIC_LPI_START_ID) &&  (int_id < instance_p->max_lpi_num) )
+    {
+        FGicItsLpiSetup(instance_p, int_id,0) ;
+    }
+    else 
+    {
+        FGIC_DEBUG_E("int_id is over max spi num for FGicIntDisable.");
+        return FGIC_CTLR_ERR_NUM;
     }
 
     return FGIC_SUCCESS ;
@@ -404,22 +394,24 @@ FError FGicSetPriority(FGic *instance_p, s32 int_id, u32 priority)
     FASSERT(instance_p);
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
 
-
-    if (int_id > instance_p->max_spi_num)
-    {
-        FGIC_DEBUG_E("int_id is over max spi num for FGicSetPriority.");
-        return FGIC_CTLR_ERR_IN_GET;
-    }
-
     if (int_id <= FGIC_PPI_END_ID)
     {
         uintptr redis_base = instance_p->redis_base;
         FGicSetPrivatePriority(redis_base, int_id, priority);
     }
-    else
+    else if (int_id <= instance_p->max_spi_num)
     {
         uintptr dis_base = instance_p->config.dis_base;
         FGicSetSpiPriority(dis_base, int_id, priority);
+    }
+    else if((int_id >= FGIC_LPI_START_ID) &&  (int_id < instance_p->max_lpi_num) )
+    {
+        FGicItsLpiSetPriority(instance_p,int_id,priority) ;
+    }
+    else 
+    {
+        FGIC_DEBUG_E("int_id is over max spi num for FGicSetPriority.");
+        return FGIC_CTLR_ERR_NUM;
     }
 
     return FGIC_SUCCESS ;
@@ -434,27 +426,29 @@ FError FGicSetPriority(FGic *instance_p, s32 int_id, u32 priority)
  */
 u32 FGicGetPriority(FGic *instance_p, s32 int_id)
 {
-    u32 priority;
+    u32 priority = 0;
     FASSERT(instance_p);
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
-
-
-    if (int_id > instance_p->max_spi_num)
-    {
-        FGIC_DEBUG_E("int_id is over max spi num for FGicGetPriority.");
-        return (u32)FGIC_CTLR_ERR_IN_GET;
-    }
 
     if (int_id <= FGIC_PPI_END_ID)
     {
         uintptr redis_base = instance_p->redis_base;
         priority = FGicGetPrivatePriority(redis_base, int_id);
     }
-    else
+    else if (int_id <= instance_p->max_spi_num)
     {
         uintptr dis_base = instance_p->config.dis_base;
         priority = FGicGetSpiPriority(dis_base, int_id);
     }
+    else if((int_id >= FGIC_LPI_START_ID) &&  (int_id < instance_p->max_lpi_num) )
+    {
+        priority = FGicItsLpiGetPriority(instance_p,int_id) ;
+    }
+    else 
+    {
+        FGIC_DEBUG_E("int_id is over max spi num for FGicGetPriority.");
+        return (u32)FGIC_CTLR_ERR_IN_GET;
+    }   
 
     return priority ;
 }
@@ -553,7 +547,7 @@ FError FGicSetSpiAffinityRouting(FGic *instance_p, s32 int_id, SPI_ROUTING_MODE 
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     uintptr dis_base = instance_p->config.dis_base;
 
-    if ((int_id > instance_p->max_spi_num)  || (int_id <= FGIC_PPI_END_ID))
+    if (int_id <= FGIC_PPI_END_ID)
     {
         FGIC_DEBUG_E("%s:int_id %d is out of range.", __func__,int_id);
         return FGIC_CTLR_ERR_IN_SET;
@@ -600,7 +594,6 @@ FError FGicGetAffinityRouting(FGic *instance_p, s32 int_id, SPI_ROUTING_MODE *ro
 /**
  * @name: FGicGenerateSgi
  * @msg:  This interface is used for software generated interrupts
- * @param {FGic} *instance_p is a pointer to the FGic instance.
  * @param {u32} int_id  is interrupt vector for spi
  * @param {u32} target_list is the set of PEs for which SGI interrupts will be generated. Each bit corresponds to the PE within a cluster with an Affinity 0 value equal to the bit number.
  * @param {SGI_ROUTING_MODE} routing_mode is Interrupt Routing Mode.
@@ -609,11 +602,8 @@ FError FGicGetAffinityRouting(FGic *instance_p, s32 int_id, SPI_ROUTING_MODE *ro
  * |--------Affinity level3-----Affinity level2-----Affinity level1
  * @return {*}
  */
-FError FGicGenerateSgi(FGic *instance_p, s32 int_id, u32 target_list, SGI_ROUTING_MODE routing_mode, u64 affinity)
+FError FGicGenerateSgi(s32 int_id, u32 target_list, SGI_ROUTING_MODE routing_mode, u64 affinity)
 {
-    FASSERT(instance_p);
-    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
-
     if (int_id > FGIC_SGI_END_ID)
     {
         FGIC_DEBUG_E("%s:int_id %d is out of range.",__func__,  int_id);
@@ -627,26 +617,20 @@ FError FGicGenerateSgi(FGic *instance_p, s32 int_id, u32 target_list, SGI_ROUTIN
 /**
  * @name: FGicDeactionInterrupt
  * @msg:  Deactive Interruption of the current active state
- * @param {FGic} *instance_p is a pointer to the FGic instance.
  * @param {s32} int_id is interrupt id
  */
-void FGicDeactionInterrupt(FGic *instance_p, s32 int_id)
+void FGicDeactionInterrupt(s32 int_id)
 {
-    FASSERT(instance_p);
-    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     FGicSetICC_EOIR1(int_id);
 }
 
 /**
  * @name: FGicAcknowledgeInt
  * @msg:  Acknowledge pending interrupt
- * @param {FGic} *instance_p is a pointer to the FGic instance.
  * @return {s32}  interrupt id
  */
-s32 FGicAcknowledgeInt(FGic *instance_p)
+s32 FGicAcknowledgeInt(void)
 {
-    FASSERT(instance_p);
-    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     return FGicGetICC_IAR1();
 }
 
@@ -654,18 +638,14 @@ s32 FGicAcknowledgeInt(FGic *instance_p)
 /**
  * @name: FGicSetPriorityFilter
  * @msg:  By setting the parameter of ICC_PMR, the interrupt range that the interrupt controller can respond to is determined
- * @param {FGic} *instance_p is a pointer to the FGic instance.
  * @param {u32} priority_mask . If the priority of an interrupt is lower than the value indicated by this field, the interface signals the interrupt to the PE.
  * The reference values  of priority_mask  are as follows
  * |priority_mask---------------256-------254--------252------248-------240
  * |Implemented priority bits---[7:0]----[7:1]------[7:2]-----[7:3]-----[7:4]
  * |priority the growing steps--any-----even value----4---------8--------16
  */
-void FGicSetPriorityFilter(FGic *instance_p, u32 priority_mask)
+void FGicSetPriorityFilter(u32 priority_mask)
 {
-    FASSERT(instance_p);
-    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
-
     FGicSetICC_PMR(priority_mask);
 }
 
@@ -673,7 +653,6 @@ void FGicSetPriorityFilter(FGic *instance_p, u32 priority_mask)
 /**
  * @name: FGicGetPriorityFilter
  * @msg:  Gets the current priority filtering value
- * @param {FGic} *instance_p is a pointer to the FGic instance.
  * @return {u32} Priority Mask for the CPU interface . If the priority of an interrupt is lower than the value
  * indicated by this field, the interface signals the interrupt to the PE.
  * The reference values  of priority_mask  are as follows
@@ -681,11 +660,8 @@ void FGicSetPriorityFilter(FGic *instance_p, u32 priority_mask)
  * |Implemented priority bits---[7:0]----[7:1]------[7:2]-----[7:3]-----[7:4]
  * |priority the growing steps--any-----even value----4---------8--------16
  */
-u32 FGicGetPriorityFilter(FGic *instance_p)
+u32 FGicGetPriorityFilter(void)
 {
-    FASSERT(instance_p);
-    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
-
     return FGicGetICC_PMR();
 }
 
@@ -693,35 +669,27 @@ u32 FGicGetPriorityFilter(FGic *instance_p)
 /**
  * @name: FGicGetPriorityGroup
  * @msg:  Get Binary point value
- * @param {FGic} *instance_p is a pointer to the FGic instance.
  * @return {u32} The relationship between Binary point value and grouping is as follows
  * |return value----------------0-------1--------2------3-------4------5------6-------7
  * |Group priority field------[---]----[7:1]---[7:2]--[7:3]---[7:4]---[7:5]---[7:6]---[7]
  * |Subpriority field---------[---]-----[0]----[1:0]--[2:0]---[3:0]---[4:0]---[5:0]---[6:0]
  */
-u32 FGicGetPriorityGroup(FGic *instance_p)
+u32 FGicGetPriorityGroup(void)
 {
-    FASSERT(instance_p);
-    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
-
     return FGicGetICC_BPR1();
 }
 
 /**
  * @name: FGicSetPriorityGroup
  * @msg:  Sets the value of the current group priority
- * @param {FGic} *instance_p is a pointer to the FGic instance.
  * @param {u32} binary_point : The value of this field controls how the 8-bit interrupt priority field is split into a group priority field
  *  The relationship between binary_point value and grouping is as follows
  * |binary_point----------------0-------1--------2------3-------4------5------6-------7
  * |Group priority field------[---]----[7:1]---[7:2]--[7:3]---[7:4]---[7:5]---[7:6]---[7]
  * |Subpriority field---------[---]-----[0]----[1:0]--[2:0]---[3:0]---[4:0]---[5:0]---[6:0]
  */
-void FGicSetPriorityGroup(FGic *instance_p, u32 binary_point)
+void FGicSetPriorityGroup(u32 binary_point)
 {
-    FASSERT(instance_p);
-    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
-
     FGicSetICC_BPR1(binary_point);
 }
 

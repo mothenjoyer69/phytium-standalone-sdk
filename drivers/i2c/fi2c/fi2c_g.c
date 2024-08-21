@@ -58,7 +58,8 @@ const FI2cConfig FI2C_CONFIG_TBL[FI2C_NUM] =
         .work_mode = FI2C_MASTER,
         .slave_addr = 0,
         .use_7bit_addr = TRUE,
-        .speed_rate = FI2C_SPEED_STANDARD_RATE
+        .speed_rate = FI2C_SPEED_STANDARD_RATE,
+        .auto_calc = TRUE
     },
 #if defined(FI2C1_ID)
     [FI2C1_ID] =
@@ -71,7 +72,8 @@ const FI2cConfig FI2C_CONFIG_TBL[FI2C_NUM] =
         .work_mode = FI2C_MASTER,
         .slave_addr = 0,
         .use_7bit_addr = TRUE,
-        .speed_rate = FI2C_SPEED_STANDARD_RATE
+        .speed_rate = FI2C_SPEED_STANDARD_RATE,
+        .auto_calc = TRUE
     },
 #endif
 
@@ -87,7 +89,8 @@ const FI2cConfig FI2C_CONFIG_TBL[FI2C_NUM] =
         .work_mode = FI2C_MASTER,
         .slave_addr = 0,
         .use_7bit_addr = TRUE,
-        .speed_rate = FI2C_SPEED_STANDARD_RATE
+        .speed_rate = FI2C_SPEED_STANDARD_RATE,
+        .auto_calc = TRUE
     },
 #endif     
 
@@ -102,7 +105,8 @@ const FI2cConfig FI2C_CONFIG_TBL[FI2C_NUM] =
         .work_mode = FI2C_MASTER,
         .slave_addr = 0,
         .use_7bit_addr = TRUE,
-        .speed_rate = FI2C_SPEED_STANDARD_RATE
+        .speed_rate = FI2C_SPEED_STANDARD_RATE,
+        .auto_calc = TRUE
     }
 #endif    
 };

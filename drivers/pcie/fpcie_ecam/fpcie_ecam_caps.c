@@ -13,7 +13,7 @@
  * 
  * FilePath: fpcie_caps.c
  * Created Date: 2023-07-12 17:32:19
- * Last Modified: 2023-08-02 19:33:45
+ * Last Modified: 2024-08-01 10:02:09
  * Description:  This file is for
  * 
  * Modify History:
@@ -29,14 +29,14 @@
 /***************** Macros (Inline Functions) Definitions *********************/
 
 #define FPCIE_CAP_DEBUG_TAG "FPCIE_CAP"
-#define FPCIE_CAP_ERROR(format, ...) FT_DEBUG_PRINT_E(FPCIE_CAP_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FPCIE_CAP_DEBUG_D(format, ...) FT_DEBUG_PRINT_D(FPCIE_CAP_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FPCIE_CAP_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(FPCIE_CAP_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FPCIE_CAP_DEBUG_W(format, ...) FT_DEBUG_PRINT_W(FPCIE_CAP_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FPCIE_CAP_DEBUG_E(format, ...) FT_DEBUG_PRINT_E(FPCIE_CAP_DEBUG_TAG, format, ##__VA_ARGS__)
 
 
 
-static u32 FPcieEcamGetBaseCapability(FPcieEcam *instance_p, u8 bus, u8 device, u8 function)
+u32 FPcieEcamGetBaseCapability(FPcieEcam *instance_p, u8 bus, u8 device, u8 function)
 {
     u32 cap_value ;
 
@@ -124,3 +124,27 @@ u32 FPcieEcamHasExtendCapability(FPcieEcam *instance_p, u8 bus, u8 device, u8 fu
     return CapaBilityVaild ;
 }
 
+
+u32 FPcieEcamGetCapability(FPcieEcam *instance_p, u8 bus, u8 device, u8 function,u8 capid)
+{
+    u32 base = FPcieEcamGetBaseCapability(instance_p,bus,device,function) ;
+    u32 data ;
+    
+    while (base != 0U)
+    {
+        if(FPcieEcamReadConfigSpace(instance_p,bus, device, function,FPCIE_CAP_ADDRESS_GET(base),&data) != FT_SUCCESS)
+        {
+            FPCIE_CAP_DEBUG_E("%s:%d,Failed to read config space", __FUNCTION__, __LINE__) ;
+            break;
+        }
+
+        if(FPCIE_CAP_ID_GET(data) == capid)
+        {
+            break;
+        }
+        
+        base = FPCIE_CAP_NEXT_POINTER_GET(data) ;
+    }
+    
+    return FPCIE_CAP_ADDRESS_GET(base) ;
+}

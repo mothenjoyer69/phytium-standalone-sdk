@@ -100,4 +100,4 @@ language.settings.xml
 /example_ide
 
 /tools/others/misrac_cppcheck/cppcheck
-/tools/others/misrac_cppcheck/output.txt
+**/misrac_check_output.txt

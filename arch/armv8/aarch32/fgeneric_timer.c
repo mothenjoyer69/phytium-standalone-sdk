@@ -163,7 +163,7 @@ void GenericTimerStart(u32 id)
  */
 void GenericTimerStop(u32 id)
 {
-    FASSERT_MSG((id == GENERIC_TIMER_ID0) || (id == GENERIC_TIMER_ID1), "Please use correct int id");
+    FASSERT_MSG((id == GENERIC_TIMER_ID0) || (id == GENERIC_TIMER_ID1), "Please use correct generic timer id");
     
     u32 ctrl = 0;
     if (id == GENERIC_TIMER_ID0)
@@ -194,13 +194,13 @@ u32 GenericTimerFrequecy(void)
 
 /**
  * @name: GenericTimerRead
- * @msg:  Get generic timer physical count value
+ * @msg:  Get generic timer count value
  * @param {u32} id, id of generic timer, non-secoure physical timer or virtual timer
- * @return {u64} physical count value
+ * @return {u64} count value
  */
 u64 GenericTimerRead(u32 id)
 {
-    FASSERT_MSG((id == GENERIC_TIMER_ID0) || (id == GENERIC_TIMER_ID1), "Please use correct int id");
+    FASSERT_MSG((id == GENERIC_TIMER_ID0) || (id == GENERIC_TIMER_ID1), "Please use correct generic timer id");
 
     if(id == GENERIC_TIMER_ID0)
     {
