@@ -23,6 +23,7 @@
  * 1.0   huanghe     2021/7/3     first release
  * 1.1   huanghe     2024/06/06   add support for 4K granule size
  * 1.2   huanghe     2024/7/24    add mmu init for secondary cpu
+ * 1.3   zhangyan   2024/08/15    fix misra_c_2012_rule_10_5/10_3
  */
 
 #include "faarch.h"
@@ -164,8 +165,8 @@ extern const struct ArmMmuConfig code_mmu_config ;
 #endif
 
 /* Upper and lower attributes mask for page/block descriptor */
-#define DESC_ATTRS_UPPER_MASK GENMASK(63, 51)
-#define DESC_ATTRS_LOWER_MASK GENMASK(11, 2)
+#define DESC_ATTRS_UPPER_MASK GENMASK_ULL(63, 51)
+#define DESC_ATTRS_LOWER_MASK GENMASK_ULL(11, 2)
 
 #define DESC_ATTRS_MASK (DESC_ATTRS_UPPER_MASK | DESC_ATTRS_LOWER_MASK)
 
@@ -300,10 +301,10 @@ static void FreeTable(u64 *table)
 }
 
 
-static inline int FMmuBlcokAligned(u64 desc, u32 level_size)
+static inline boolean FMmuBlcokAligned(u64 desc, u32 level_size)
 {
-	u64 mask = GENMASK(47, PAGE_SIZE_SHIFT);
-	int aligned = (int)(!((desc & mask) & (level_size - 1)));
+	u64 mask = GENMASK_ULL(47, PAGE_SIZE_SHIFT);
+	boolean aligned = (((desc & mask) & (level_size - 1)) == 0) ? TRUE : FALSE;
 
 	if (!aligned) {
 		MMU_DEBUG("misaligned desc 0x%016llx for block size 0x%x\n",
@@ -348,7 +349,7 @@ static inline int IsBlockDesc(u64 desc)
 
 static inline u64 *PteDescTable(u64 desc)
 {
-    u64 address = desc & GENMASK(47, PAGE_SIZE_SHIFT);
+    u64 address = desc & GENMASK_ULL(47, PAGE_SIZE_SHIFT);
 
     return (u64 *)address;
 }
@@ -356,7 +357,7 @@ static inline u64 *PteDescTable(u64 desc)
 static inline int IsDescSuperset(u64 desc1, u64 desc2,
                                  u32 level)
 {
-    u64 mask = DESC_ATTRS_MASK | GENMASK(47, LEVEL_TO_VA_SIZE_SHIFT(level));
+    u64 mask = DESC_ATTRS_MASK | GENMASK_ULL(47, LEVEL_TO_VA_SIZE_SHIFT(level));
 
     return (desc1 & mask) == (desc2 & mask);
 }
@@ -478,7 +479,7 @@ static u64 *ExpandToTable(u64 *pte, u32 level)
 
 static int SetMapping(struct ArmMmuPtables *ptables,
                       uintptr virt, fsize_t size,
-                      u64 desc, int may_overwrite)
+                      u64 desc, boolean may_overwrite)
 {
     u64 *pte, *ptes[XLAT_LAST_LEVEL + 1];
     u64 level_size;
@@ -659,7 +660,7 @@ static int AddMap(struct ArmMmuPtables *ptables, const char *name,
                   uintptr phys, uintptr virt, fsize_t size, u32 attrs)
 {
     u64 desc = GetRegionDesc(attrs);
-    int may_overwrite = (int)(!(attrs & MT_NO_OVERWRITE));
+    boolean may_overwrite = ((attrs & MT_NO_OVERWRITE) == 0) ? TRUE : FALSE;
 
     MMU_DEBUG("mmap [%s]: virt %p phys %p size %p attr %p\r\n",
               name, virt, phys, size, desc);
@@ -993,7 +994,7 @@ int ArchPagePhysGet(uintptr virt, uintptr *phys)
 
     if (phys)
     {
-        *phys = par & GENMASK(47, 12);
+        *phys = par & GENMASK_ULL(47, 12);
     }
     return 0;
 }
@@ -1042,15 +1043,15 @@ static void FMmuCollectMappingInfo(u64 *table, u32 level, uintptr_t va_start, st
         if (level == XLAT_LAST_LEVEL || (*pte & PTE_DESC_TYPE_MASK) == PTE_BLOCK_DESC) 
         {
             info[*count].start_virt = va;
-            info[*count].start_phys = *pte & GENMASK(47, 12);
+            info[*count].start_phys = *pte & GENMASK_ULL(47, 12);
             info[*count].size = 1ULL << LEVEL_TO_VA_SIZE_SHIFT(level);
-            info[*count].attrs = *pte & ~GENMASK(47, 12); // Simplified attributes extraction
+            info[*count].attrs = *pte & ~GENMASK_ULL(47, 12); // Simplified attributes extraction
             info[*count].end_virt = va + info[*count].size - 1;
             info[*count].end_phys = info[*count].start_phys + info[*count].size - 1;
             info[*count].count = 1;
             (*count)++;
         } else if ((*pte & PTE_DESC_TYPE_MASK) == PTE_TABLE_DESC) {
-            u64 *next_table = (u64 *)(*pte & GENMASK(47, 12));
+            u64 *next_table = (u64 *)(*pte & GENMASK_ULL(47, 12));
             FMmuCollectMappingInfo(next_table, level + 1, va, info, count);
         }
     }

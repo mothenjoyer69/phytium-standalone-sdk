@@ -1,3 +1,54 @@
+# Phytium Standalone SDK 2024-08-29 ChangeLog
+
+Change Log since 2024-08-29
+
+## example 
+
+- Add http server example
+
+# Phytium Standalone SDK 2024-08-29 ChangeLog
+
+Change Log since 2024-08-27
+
+# driver
+
+- modify the dcdp driver to support the x100
+- update the dcdp library 
+
+# example
+
+- add example of using the x100
+
+- change some examples to support the test automation
+
+# Phytium Standalone SDK 2024-08-27 ChangeLog
+
+Change Log since 2024-08-15
+
+# driver
+
+- Modify the i2c driver to support the i2c rtos
+
+# Phytium Standalone SDK 2024-08-27 ChangeLog
+
+Change Log since 2024-08-15
+
+# soc
+
+1. Added qemu4 core configuration
+
+# Phytium Standalone SDK 2024-08-15 ChangeLog
+
+Change Log since 2024-08-15
+
+# tools
+
+Optimize cppcheck misrac tools
+
+## arch
+
+- Modify code to comply with misra_c_2012_rule_10_X
+
 # Phytium Standalone SDK 2024-08-16 ChangeLog
 
 Change Log since 2024-08-12
@@ -18,13 +69,13 @@ Optimize cppcheck misrac tools
 
 Change Log since 2024-08-12
 
-## example 
+## example
 
-- change i2c example 
+- change i2c example
 
-## driver 
+## driver
 
-- modify the i2c driver 
+- modify the i2c driver
 
 # Phytium Standalone SDK 2024-08-12 ChangeLog
 
@@ -63,6 +114,7 @@ Change Log since 2024-08-06
 - Modify some of the code to comply with misra_c_2012_rule_10_3
 
 # Phytium Standalone SDK 2024-08-09 ChangeLog
+
 Change Log since 2024-08-09
 
 ## arch
@@ -157,7 +209,6 @@ Change Log since 2024-07-23
 
 - Add the example of sending and receiving mac frames in phy loopback mode
 
-
 # Phytium Standalone SDK 2024-07-23 ChangeLog
 
 Change Log since 2024-07-23
@@ -177,7 +228,6 @@ Change Log since 2024-07-17
 ## example
 
 - Eliminating Partial Compilation Warnings
-
 
 # Phytium Standalone SDK 2024-07-12 ChangeLog
 
@@ -240,6 +290,7 @@ Change Log since 2024-07-03
 ## drivrs
 
 - modify the I2C driver to support 1M speed
+
 ## example
 
 - modify the doc and readme for i2c example
@@ -394,7 +445,6 @@ Change Log since 2024-06-06
 ## thir-party
 
 - change sd retry time
-
 - change FSDIFHOST_PollingCardDetectStatus function to support no sd card detect
 
 # Phytium Standalone SDK 2024-06-06 ChangeLog
@@ -674,7 +724,6 @@ Change Log since 2024-04-18
 ## third-party
 
 - delete eth_poll in fxmac,the operations performed by eth_poll are merged into eth_input
-
 - adjust lwip_port.c which support gmac and xmac well in rtos
 
 # Phytium Standalone SDK 2024-04-22 ChangeLog
@@ -684,7 +733,6 @@ Change Log since 2024-04-22
 ## example
 
 - add pwm single channel example
-
 - modify pwm example README
 
 ## board

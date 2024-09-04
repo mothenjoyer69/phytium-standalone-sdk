@@ -26,6 +26,11 @@
 #include <string.h>
 #include <stdio.h>
 #include "strto.h"
+#include "sdkconfig.h"
+#ifndef SDK_CONFIG_H__
+    #warning "Please include sdkconfig.h"
+#endif
+#ifdef CONFIG_USE_LETTER_SHELL
 #include "ftypes.h"
 #include "fdebug.h"
 #include "shell.h"
@@ -65,3 +70,4 @@ static FError FMediaCmdEntry(int argc, char *argv[])
 
 
 SHELL_EXPORT_CMD(SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN), lvgl, FMediaCmdEntry, test Lvgl);
+#endif //CONFIG_USE_LETTER_SHELL

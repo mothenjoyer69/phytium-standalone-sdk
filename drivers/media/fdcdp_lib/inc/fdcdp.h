@@ -29,18 +29,14 @@
 #include "fdp.h"
 #include "ftypes.h"
 #include "fparameters.h"
-
+#ifndef FDCDP_INSTANCE_NUM
+#define FDCDP_INSTANCE_NUM 2
+#endif
 
 /************************** Constant Definitions *****************************/
 #define FMEDIA_DEFAULT_PARAM_ERR FT_MAKE_ERRCODE(ErrModBsp, ErrBspMEDIA, 1)
-#define FMEDIA_ERR_PARA FT_MAKE_ERRCODE(ErrModBsp, ErrBspMEDIA, 2)
-#define FMEDIA_ERR_PIXEL FT_MAKE_ERRCODE(ErrModBsp, ErrBspMEDIA, 3)
-#define FMEDIA_ERR_EDID FT_MAKE_ERRCODE(ErrModBsp, ErrBspMEDIA, 4)
 #define FMEDIA_ERR_HPD_DISCONNECTED  FT_MAKE_ERRCODE(ErrModBsp, ErrBspMEDIA, 5)
 #define FMEDIA_AUX_CONNECT_FAILED FT_MAKE_ERRCODE(ErrModBsp, ErrBspMEDIA, 7)
-#define FMEDIA_TRAIN_TIME_ERR FT_MAKE_ERRCODE(ErrModBsp, ErrBspMEDIA, 8)
-#define FMEDIA_REACH_MAX_VOLTAGE FT_MAKE_ERRCODE(ErrModBsp, ErrBspMEDIA, 9)
-
 /************************** Constant Definitions *****************************/
 #define FMEDIA_DCDP_SUCCESS FT_SUCCESS
 
@@ -65,8 +61,6 @@
 extern "C"
 {
 #endif
-
-
 
 /**************************** Type Definitions *******************************/
 
@@ -116,12 +110,12 @@ typedef struct
     FDpCtrl dp_instance_p[FDCDP_INSTANCE_NUM];
     /* u8 *fb_config[FDCDP_INSTANCE_NUM];*/
     FDcDpUserConfig  user_config[FDCDP_INSTANCE_NUM];
-   /*the intr config of dcdp*/
+    /*the intr config of dcdp*/
     FMediaIntrConfig intr_event[FDCDP_INTR_MAX_NUM];
     /*connect status ,1 :connected,0:disconnected*/
     u32 connect_flg[FDCDP_INSTANCE_NUM];
     /* Device is ininitialized and ready*/
-     u32 is_ready; 
+    u32 is_ready; 
 } FDcDp;
 
 /************************** Function Prototypes ******************************/

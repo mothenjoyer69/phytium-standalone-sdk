@@ -116,7 +116,7 @@ endif
 # sdk 自定义静态文件库
 SOURCE_DEFINED_LIBS ?= 
 include $(SDK_DIR)/drivers/media/include_libs.mk
-include $(SDK_DIR)/third-party/cherryusb/include_libs.mk
+-include $(SDK_DIR)/third-party/cherryusb/include_libs.mk
 BAREMETAL_LIBS += $(SOURCE_DEFINED_LIBS)
 
 ifdef CONFIG_USE_BAREMETAL

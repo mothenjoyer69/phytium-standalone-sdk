@@ -123,23 +123,19 @@ extern "C"
 #endif
 
 #ifndef BITS_PER_LONG
-#if defined(__aarch64__)
-    #define BITS_PER_LONG 64
-#else
-    #define BITS_PER_LONG 32
-#endif
+    #define BITS_PER_LONG 32U
 #endif
 
 #ifndef BITS_PER_LONG_LONG
-    #define BITS_PER_LONG_LONG 64
+    #define BITS_PER_LONG_LONG 64ULL
 #endif
 
 #ifndef BIT /* in case third-party project also defined marco BIT */
-#define BIT(nr) (1ULL << (nr))
+#define BIT(nr) (1U << (nr))
 #endif
 #define BIT_ULL(nr) (1ULL << (nr))
 #ifndef BIT_MASK
-#define BIT_MASK(nr) (BIT(nr) - 1UL)
+#define BIT_MASK(nr) (BIT_ULL(nr) - 1ULL)
 #endif
 #define BIT_WORD(nr) ((nr) / BITS_PER_LONG)
 #define BIT_ULL_MASK(nr) (1ULL << ((nr) % BITS_PER_LONG_LONG))
@@ -162,7 +158,7 @@ extern "C"
  * GENMASK_ULL(39, 21) gives us the 64bit vector 0x000000ffffe00000.
  */
 #define GENMASK(h, l) \
-    (((~0UL) - (1UL << (l)) + 1) & (~0UL >> (BITS_PER_LONG - 1 - (h))))
+    (((~0U) - (1U << (l)) + 1) & (~0U >> (BITS_PER_LONG - 1U - (h))))
 
 #define GENMASK_ULL(h, l)            \
     (((~0ULL) - (1ULL << (l)) + 1) & \

@@ -156,7 +156,6 @@
 /* CONFIG_USE_SFUD is not set */
 #define CONFIG_USE_BACKTRACE
 /* CONFIG_USE_FATFS_0_1_4 is not set */
-#define CONFIG_USE_TLSF
 /* CONFIG_USE_SPIFFS is not set */
 /* CONFIG_USE_LITTLE_FS is not set */
 /* CONFIG_USE_LVGL is not set */

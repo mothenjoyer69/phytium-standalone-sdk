@@ -29,7 +29,7 @@
 
 #include "ftypes.h"
 #include "ferror_code.h"
-#include "fdrivers_port.h"
+#include "fkernel.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -104,6 +104,30 @@ DC Ctrl Register*/
 #define FDC_GCREG_READ_OT 0xCC8
 #define FDC_GCREG_DPCONFIG0 0xCD0
 
+/*DC REQ REGISTER FOR X100*/
+#define FDC_REQ_LAYER0_ADDR_START 0x2000
+#define FDC_REQ_LAYER0_ADDR_END 0x2004
+#define FDC_REQ_LAYER1_ADDR_START 0x2008
+#define FDC_REQ_LAYER1_ADDR_END 0x200C
+#define FDC_REQ_LAYER0_CONFIG 0x2010
+#define FDC_REQ_LAYER1_CONFIG 0x2014
+#define FDC_REQ_LAYER0_CLEAR_COLOR_LOW 0x2018
+#define FDC_REQ_LAYER0_CLEAR_COLOR_HIHG 0x201C
+#define FDC_REQ_LAYER1_CLEAR_COLOR_LOW 0x2020
+#define FDC_REQ_LAYER1_CLEAR_COLOR_HIHG 0x2024
+#define FDC_REQ_LAYER0_CH0123_VALUE 0x2028
+#define FDC_REQ_LAYER1_CH0123_VALUE 0x202C
+#define FDC_REQ_LAYER0_YUV_VALUE 0x2030
+#define FDC_REQ_LAYER1_YUV_VALUE 0x2034
+#define FDC_REQ_DC_PIXEL_CLOCK 0x2038
+#define FDC_REQ_DC_CR_CORE_ID_BP 0x2040
+#define FDC_REQ_DC_CR_CORE_ID_NV 0x2044
+#define FDC_REQ_DC_CR_CORE_C 0x2048
+#define FDC_REQ_DC_ADDR_PREFIX 0x2050
+#define FDC_REQ_DC_FILTER 0x2058
+#define FDC_REQ_DC_REQ_ENABLE 0x205C
+#define FDC_REQ_DC_REQ_SOFT_RESET 0x2068
+
 
 /*FDC_AQ_HI_CLOCK_CONTROL*/
 
@@ -147,7 +171,7 @@ DC Ctrl Register*/
 /* FDC_GCREG_CURSOR_CONFIG */
 #define FDC_GCREG_CURSOR_CONFIG_HOT_SPOT_X_SET(x) SET_REG32_BITS((x), 20, 16) /* horizontal offset to the cursor hotspot */
 #define FDC_GCREG_CURSOR_CONFIG_HOT_SPOT_Y_SET(x) SET_REG32_BITS((x), 12, 8)  /* vertical offset to the cursor hotspot */
-#define FDC_GCREG_CURSOR_CONFIG_HOT_FORMAT_SET(x) SET_REG32_BITS((x), 1, 0)   /* format of the cursor,0: disabled, 1:masked, 2:ARGB888 */
+#define FDC_GCREG_CURSOR_CONFIG_HOT_FORMAT_SET(x) SET_REG32_BITS((x), 1, 0)   /* format of the cursor,0: disabled, 1:masked, 2:ARGB888   */
                                                                                                                                       
 /* FDC_GCREG_CURSOR_LOCATION */
 #define FDC_GCREG_CURSOR_LOCATION_Y_SET(x) SET_REG32_BITS((x), 31, 16)        /* Y location of cursor hotspot */

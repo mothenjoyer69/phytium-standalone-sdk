@@ -37,8 +37,8 @@ extern "C"
 
 #define CORE0_AFF 0x0
 #define CORE1_AFF 0x1
-#define CORE2_AFF 0x100
-#define CORE3_AFF 0x101
+#define CORE2_AFF 0x2
+#define CORE3_AFF 0x3
 #define FCORE_NUM 4
 
 /* cache */
@@ -52,7 +52,7 @@ extern "C"
 #define FUART_NUM 1
 
 
-#define FUART0_IRQ_NUM 38
+#define FUART0_IRQ_NUM 33
 #define FUART0_BASE_ADDR 0x09000000
 #define FUART0_CLK_FREQ_HZ 100000000
 

@@ -20,6 +20,7 @@
  *  Ver   Who        Date         Changes
  * ----- ------     --------    --------------------------------------
  * 1.0   huanghe    2022/03/15       first release
+ * 1.1   zhangyan   2024/08/15       fix misra_c_2012_rule_10_7
  */
 
 
@@ -47,7 +48,7 @@
     #define HNF_PSTATE_SFONLY 0x1
     #define HNF_PSTATE_HALF 0x2
     #define HNF_PSTATE_FULL 0x3
-    #define HNF_STRIDE 0x10000
+    #define HNF_STRIDE 0x10000UL
 #endif
 
 /************************** Function Prototypes ******************************/

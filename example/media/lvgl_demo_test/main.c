@@ -29,10 +29,10 @@
 
 #ifdef CONFIG_USE_LETTER_SHELL
 #include "shell_port.h"
+#include "media_timer.h"
 #endif
 
 #include "lvgl_example.h"
-extern void LvglTimerLoop(void);
 int main()
 {
 #ifdef CONFIG_USE_LETTER_SHELL

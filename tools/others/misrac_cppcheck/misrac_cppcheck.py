@@ -63,9 +63,9 @@ def clone_repo_at_commit(repo_url, branch, commit_hash, target_dir):
     finally:
         os.chdir(original_dir)  # Change back to the original directory
 
-def run_cppcheck(path, include_dirs, ignore_dirs, output_file):
+def run_cppcheck(path, include_dirs, ignore_dirs, output_file, sdk_path):
     """运行 cppcheck 命令"""
-    cmd = ['cppcheck', '--std=c99', '--dump', '--quiet', '--force']
+    cmd = ['cppcheck', '--std=c99', '--dump', '--quiet', '--force', '--enable=all', f'--include={sdk_path}/example/system/template/sdkconfig.h']
     for dir in ignore_dirs:
         cmd.extend(['-i', dir.rstrip('/') + '/'])
 
@@ -166,6 +166,20 @@ def parse_arguments():
     )
     return parser.parse_args()
 
+def remove_keywords(file_path, keywords):
+    try:
+        with open(file_path, 'r', encoding='utf-8') as file:
+            content = file.read()
+        for keyword in keywords:
+            content = content.replace(keyword, '')
+        with open(file_path, 'w', encoding='utf-8') as file:
+            file.write(content)
+
+    except FileNotFoundError:
+        print(f"文件 {file_path} 未找到。")
+    except Exception as e:
+        print(f"处理文件时发生错误: {e}")
+
 if __name__ == "__main__":
     REPO_URL = "https://gitee.com/mirrors/cppcheck.git"
     BRANCH = "main"
@@ -198,24 +212,37 @@ if __name__ == "__main__":
     FILES_PATH_TO_RUN_MISRAC_CHECK = [
         os.path.join(FILES_PATH_TO_RUN_CPP_CHECK, path) for path in args.files_path
     ]
-
     SUPPRESS_MISRAC_RULES = [rule for rule in ALL_MISRAC_RULE if rule not in MISRAC_RULE]
     # Clear the output.txt file
     clear_output_file(OUTPUT_FILE)
     # Clone the repository and check out the specified commit
     clone_repo_at_commit(REPO_URL, BRANCH, COMMIT_HASH, CPPCHECK_CLONE_DIR)
 
-    header_dirs = set()
-    header_dirs.update(find_header_directories(FILES_PATH_TO_RUN_CPP_CHECK, GET_HEADER_PATH_DIRECTORIES_TO_IGNORE))
     for path in FILES_PATH_TO_RUN_MISRAC_CHECK:
+        header_dirs = set()
+        header_dirs.update(find_header_directories(FILES_PATH_TO_RUN_CPP_CHECK, GET_HEADER_PATH_DIRECTORIES_TO_IGNORE))
         new_dirs = find_header_directories(path, [])
         update_header_dirs(header_dirs, new_dirs)
-    # Run cppcheck
-    for path in FILES_PATH_TO_RUN_MISRAC_CHECK:
-        run_cppcheck(path, header_dirs, DIRECTORIES_TO_IGNORE, OUTPUT_FILE)
-    # Run misra check
+        # Run cppcheck
+        run_cppcheck(path, header_dirs, DIRECTORIES_TO_IGNORE, OUTPUT_FILE, FILES_PATH_TO_RUN_CPP_CHECK)
+        # Run misra check
     for path in FILES_PATH_TO_RUN_MISRAC_CHECK:
         run_misra_check(start_path, path, OUTPUT_FILE, SUPPRESS_MISRAC_RULES)
     # Cleanup .ctu-info and .dump files
     cleanup_files(FILES_PATH_TO_RUN_CPP_CHECK, ['.ctu-info', '.dump'])
-    print("Check completed! Please review the misrac_check_output.txt file")
+
+    combined_keyword = ''.join(FILES_PATH_TO_RUN_CPP_CHECK) + '/'
+    remove_keywords(OUTPUT_FILE, [combined_keyword])
+    found_keywords = False
+    with open(OUTPUT_FILE, 'r', encoding='utf-8') as file:
+        for line in file:
+            if any(keyword in line for keyword in MISRAC_RULE):
+                print(line.strip())
+                found_keywords = True
+    
+    if found_keywords:
+        print('There is code in the detection results that does not comply with the specified misrac_2012 specification, please check.')
+        exit(1)
+    else:
+        print('The detection code complies with the specified misrac_2012 specification.')
+

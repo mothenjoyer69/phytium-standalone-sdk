@@ -462,7 +462,7 @@ static void  FGicItsAllocTables(FGicItsData *data)
 
 	for (i = 0; i < GITS_BASER_NR_REGS; ++i) {
 		u64 reg = FtIn64(data->base + GITS_BASER(i)); 
-		u32 type = GITS_BASER_TYPE_GET(reg);
+		u64 type = GITS_BASER_TYPE_GET(reg);
 		size_t page_size, entry_size, page_cnt, lvl2_width = 0;
 		u8 indirect = 0;
 		void * alloc_addr;
@@ -495,7 +495,7 @@ static void  FGicItsAllocTables(FGicItsData *data)
 				 * entry size.
 				 */
 				lvl2_width = fls(page_size / entry_size) - 1;
-				device_ids -= lvl2_width + 1;
+				device_ids -= (u32)lvl2_width + 1;
 
 				/* The level 1 entry size is a 64bit pointer */
 				entry_size = sizeof(u64);

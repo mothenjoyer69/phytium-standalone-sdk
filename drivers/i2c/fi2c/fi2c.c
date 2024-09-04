@@ -159,7 +159,6 @@ FError FI2cCfgInitialize(FI2c *instance_p, const FI2cConfig *input_config_p)
 void FI2cDeInitialize(FI2c *instance_p)
 {
     FASSERT(instance_p);
-    FI2cReset(instance_p->config.base_addr);
     instance_p->is_ready = 0;
 
     memset(instance_p, 0, sizeof(*instance_p));
@@ -329,8 +328,11 @@ FError FI2cSetSpeed(FI2c *instance_p, u32 speed_rate, boolean auto_calc)
     }
 
     /*  disenable setting for restore later */
-    FI2cSetEnable(addr, FALSE);
-
+    u32 enable_status = FI2cGetEnable(addr);
+    if (FI2C_IC_ENABLE == enable_status)
+    {
+        ret = FI2cSetEnable(addr, FALSE);
+    }
     if (auto_calc == TRUE)
     {
         FI2cCalcTiming(instance_p, spk_cnt, &speed_cfg);
@@ -346,7 +348,10 @@ FError FI2cSetSpeed(FI2c *instance_p, u32 speed_rate, boolean auto_calc)
     }
 
     /* enable i2c now speed set */
-    FI2cSetEnable(addr, TRUE);
+    if (FI2C_IC_ENABLE == enable_status)
+    {
+        ret = FI2cSetEnable(addr, TRUE);
+    }
     
     if (FI2C_SUCCESS != ret)
     {
@@ -452,20 +457,19 @@ FError FI2cSetAddress(FI2c *instance_p, u32 work_mode, u32 slave_addr)
     instance_p->config.slave_addr = slave_addr;
 
     FI2C_WRITE_REG32(base_addr, FI2C_CON_OFFSET, reg_val);
-
+     FI2C_WRITE_REG32(base_addr, FI2C_RX_TL_OFFSET, 0);
+     FI2C_WRITE_REG32(base_addr, FI2C_TX_TL_OFFSET, 0);
+     FI2C_SET_INTRRUPT_MASK(base_addr, 0); /* disable all intr */
+    if (FI2C_SUCCESS == ret)
+    {
+        ret = FI2cSetEnable(base_addr, TRUE);    /* enable i2c ctrl */
+    }
     /* if init successed, and i2c is in slave mode, set slave address */
     if ((FI2C_SLAVE == work_mode))
     {
         ret = FI2cSetSar(instance_p,slave_addr);
     }
-    else
-    {
-        ret = FI2cSetTar(instance_p, slave_addr); /* 设备地址 */
-    }
-    if (FI2C_SUCCESS == ret)
-    {
-        ret = FI2cSetEnable(base_addr, TRUE);    /* enable i2c ctrl */
-    }
+
     return ret;
 }
 

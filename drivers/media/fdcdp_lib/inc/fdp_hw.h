@@ -29,7 +29,7 @@
 
 #include "ftypes.h"
 #include "fio.h"
-#include "fdrivers_port.h"
+#include "fkernel.h"
 
 #ifdef __cplusplus
 extern "C"

@@ -146,7 +146,7 @@ start:
 
             case '.':
                 precision = 0;
-                padding_mode &= (char)~PAD_ZERO;
+                padding_mode &= ~(char)PAD_ZERO;
                 continue;
 
             case '0':

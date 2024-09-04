@@ -28,7 +28,6 @@
 #define CONFIG_GCC_CODE_MODEL_SMALL
 /* CONFIG_GCC_CODE_MODEL_LARGE is not set */
 /* end of Compiler configuration */
-/* CONFIG_USE_L3CACHE is not set */
 #define CONFIG_BOOT_WITH_FLUSH_CACHE
 /* CONFIG_MMU_DEBUG_PRINTS is not set */
 /* end of Arm architecture configuration */
@@ -38,19 +37,21 @@
 
 /* Soc configuration */
 
-/* CONFIG_TARGET_PHYTIUMPI is not set */
+#define CONFIG_TARGET_PHYTIUMPI
 /* CONFIG_TARGET_E2000Q is not set */
 /* CONFIG_TARGET_E2000D is not set */
 /* CONFIG_TARGET_E2000S is not set */
 /* CONFIG_TARGET_FT2004 is not set */
-#define CONFIG_TARGET_D2000
+/* CONFIG_TARGET_D2000 is not set */
 /* CONFIG_TARGET_PD2308 is not set */
-#define CONFIG_SOC_NAME "d2000"
-#define CONFIG_SOC_CORE_NUM 8
+/* CONFIG_TARGET_QEMU_VIRT is not set */
+#define CONFIG_SOC_NAME "phytiumpi"
+#define CONFIG_SOC_CORE_NUM 4
 #define CONFIG_F32BIT_MEMORY_ADDRESS 0x80000000
 #define CONFIG_F32BIT_MEMORY_LENGTH 0x80000000
 #define CONFIG_F64BIT_MEMORY_ADDRESS 0x2000000000
 #define CONFIG_F64BIT_MEMORY_LENGTH 0x800000000
+#define CONFIG_TARGET_E2000
 #define CONFIG_DEFAULT_DEBUG_PRINT_UART1
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART0 is not set */
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART2 is not set */
@@ -58,11 +59,21 @@
 
 /* Board Configuration */
 
-#define CONFIG_BOARD_NAME "test"
-#define CONFIG_D2000_TEST_BOARD
+#define CONFIG_BOARD_NAME "firefly"
+/* CONFIG_USE_SPI_IOPAD is not set */
+/* CONFIG_USE_GPIO_IOPAD is not set */
+/* CONFIG_USE_CAN_IOPAD is not set */
+/* CONFIG_USE_QSPI_IOPAD is not set */
+/* CONFIG_USE_PWM_IOPAD is not set */
+/* CONFIG_USE_MIO_IOPAD is not set */
+/* CONFIG_USE_TACHO_IOPAD is not set */
+/* CONFIG_USE_UART_IOPAD is not set */
+/* CONFIG_USE_THIRD_PARTY_IOPAD is not set */
+#define CONFIG_FIREFLY_DEMO_BOARD
 
 /* IO mux configuration when board start up */
 
+/* end of IO mux configuration when board start up */
 /* CONFIG_CUS_DEMO_BOARD is not set */
 
 /* Build project name */
@@ -86,13 +97,14 @@
 #define CONFIG_USE_DEFAULT_INTERRUPT_CONFIG
 #define CONFIG_INTERRUPT_ROLE_MASTER
 /* CONFIG_INTERRUPT_ROLE_SLAVE is not set */
+/* CONFIG_INTERRUPT_ROLE_NONE is not set */
 /* end of Sdk common configuration */
 
 /* Drivers configuration */
 
 #define CONFIG_USE_IOMUX
-#define CONFIG_ENABLE_IOCTRL
-/* CONFIG_ENABLE_IOPAD is not set */
+/* CONFIG_ENABLE_IOCTRL is not set */
+#define CONFIG_ENABLE_IOPAD
 /* CONFIG_USE_SPI is not set */
 /* CONFIG_USE_QSPI is not set */
 #define CONFIG_USE_SERIAL
@@ -108,15 +120,9 @@
 /* CONFIG_USE_TIMER is not set */
 /* CONFIG_USE_MIO is not set */
 #define CONFIG_USE_SDMMC
-#define CONFIG_ENABLE_FSDMMC
-/* CONFIG_ENABLE_FSDIF is not set */
-#define CONFIG_USE_PCIE
-
-/* Pcie Configuration */
-
-#define CONFIG_ENABLE_FPCIE_ECAM
-/* CONFIG_ENABLE_FPCIEC is not set */
-/* end of Pcie Configuration */
+/* CONFIG_ENABLE_FSDMMC is not set */
+#define CONFIG_ENABLE_FSDIF
+/* CONFIG_USE_PCIE is not set */
 /* CONFIG_USE_WDT is not set */
 /* CONFIG_USE_DMA is not set */
 /* CONFIG_USE_NAND is not set */
@@ -164,17 +170,11 @@
 #define CONFIG_FATFS_RAM_DISK_SECTOR_SIZE_BYTE 512
 /* end of RAM Disk Configuration */
 #define CONFIG_FATFS_SDMMC
-/* CONFIG_FATFS_SDMMC_FSDIF_TF is not set */
+#define CONFIG_FATFS_SDMMC_FSDIF_TF
 /* CONFIG_FATFS_SDMMC_FSDIF_EMMC is not set */
-#define CONFIG_FATFS_SDMMC_PARTITION 0
-#define CONFIG_FATFS_SDMMC_FSDMMC_TF
-#define CONFIG_FATFS_SATA_DISK
-
-/* SATA Disk Configuration */
-
-/* CONFIG_FATFS_FSATA is not set */
-#define CONFIG_FATFS_FSATA_PCIE
-/* end of SATA Disk Configuration */
+#define CONFIG_FATFS_SDMMC_PARTITION 1
+/* CONFIG_FATFS_SDMMC_FSDMMC_TF is not set */
+/* CONFIG_FATFS_SATA_DISK is not set */
 /* CONFIG_FATFS_USB is not set */
 #define CONFIG_FATFS_VOLUME_COUNT 10
 /* CONFIG_FATFS_LFN_NONE is not set */
@@ -187,7 +187,6 @@
 #define CONFIG_FATFS_ALLOC_PREFER_MEMP
 #define CONFIG_FATFS_MEMP_SIZE 2
 /* end of FATFS Configuration (0.1.4) */
-#define CONFIG_USE_TLSF
 /* CONFIG_USE_SPIFFS is not set */
 /* CONFIG_USE_LITTLE_FS is not set */
 /* CONFIG_USE_LVGL is not set */
@@ -198,14 +197,14 @@
 
 /* Host configuration */
 
-/* CONFIG_FSL_SDMMC_USE_FSDIF is not set */
-#define CONFIG_FSL_SDMMC_USE_FSDMMC
+#define CONFIG_FSL_SDMMC_USE_FSDIF
+/* CONFIG_FSL_SDMMC_USE_FSDMMC is not set */
 /* end of Host configuration */
 
 /* Protocol configuration */
 
 #define CONFIG_FSL_SDMMC_ENABLE_SD
-/* CONFIG_FSL_SDMMC_ENABLE_MMC is not set */
+#define CONFIG_FSL_SDMMC_ENABLE_MMC
 /* CONFIG_FSL_SDMMC_ENABLE_SDIO is not set */
 /* CONFIG_FSL_SDMMC_ENABLE_SD_SPI is not set */
 /* end of Protocol configuration */

@@ -7,7 +7,8 @@ workflow:
 stages:
   - pre_stage               # 准备阶段
   - compile_stage           # 编译阶段
-  - e2000d_board_test_stage # 测试阶段
+  - test_stage              # 测试阶段
+  - misrac_check_stage      # misrac静态检测阶段
   - post_stage              # 收尾阶段
 
 # 所有soc覆盖编译启动
@@ -23,8 +24,10 @@ all_soc_compile:
 ai_compile:
   stage: compile_stage
   script:
+    - cd /home/gitlab-runner/auto_compile_tool
+    - python3 set_common_info.py /home/gitlab-runner/auto_compile_tool/phytium-test-tools/test_tool/config_info/common.json standalone
     - cd /home/gitlab-runner/auto_compile_tool/phytium-test-tools/test_tool
-    - python3 gitlab_pipeline_compile.py $CI_MERGE_REQUEST_PROJECT_PATH $CI_PROJECT_DIR $CI_PROJECT_DIR/example/ai
+    - python3 gitlab_pipeline_compile.py $CI_PROJECT_DIR $CI_PROJECT_DIR/example/ai
   tags:
     - compile
   needs: ["all_soc_compile"]
@@ -32,8 +35,10 @@ ai_compile:
 media_compile:
   stage: compile_stage
   script:
+    - cd /home/gitlab-runner/auto_compile_tool
+    - python3 set_common_info.py /home/gitlab-runner/auto_compile_tool/phytium-test-tools/test_tool/config_info/common.json standalone
     - cd /home/gitlab-runner/auto_compile_tool/phytium-test-tools/test_tool
-    - python3 gitlab_pipeline_compile.py $CI_MERGE_REQUEST_PROJECT_PATH $CI_PROJECT_DIR $CI_PROJECT_DIR/example/media
+    - python3 gitlab_pipeline_compile.py $CI_PROJECT_DIR $CI_PROJECT_DIR/example/media
   tags:
     - compile
   needs: ["all_soc_compile"]
@@ -41,8 +46,10 @@ media_compile:
 network_compile:
   stage: compile_stage
   script:
+    - cd /home/gitlab-runner/auto_compile_tool
+    - python3 set_common_info.py /home/gitlab-runner/auto_compile_tool/phytium-test-tools/test_tool/config_info/common.json standalone
     - cd /home/gitlab-runner/auto_compile_tool/phytium-test-tools/test_tool
-    - python3 gitlab_pipeline_compile.py $CI_MERGE_REQUEST_PROJECT_PATH $CI_PROJECT_DIR $CI_PROJECT_DIR/example/network
+    - python3 gitlab_pipeline_compile.py $CI_PROJECT_DIR $CI_PROJECT_DIR/example/network
   tags:
     - compile
   needs: ["all_soc_compile"]
@@ -50,8 +57,10 @@ network_compile:
 peripherals_compile:
   stage: compile_stage
   script:
+    - cd /home/gitlab-runner/auto_compile_tool
+    - python3 set_common_info.py /home/gitlab-runner/auto_compile_tool/phytium-test-tools/test_tool/config_info/common.json standalone
     - cd /home/gitlab-runner/auto_compile_tool/phytium-test-tools/test_tool
-    - python3 gitlab_pipeline_compile.py $CI_MERGE_REQUEST_PROJECT_PATH $CI_PROJECT_DIR $CI_PROJECT_DIR/example/peripherals
+    - python3 gitlab_pipeline_compile.py $CI_PROJECT_DIR $CI_PROJECT_DIR/example/peripherals
   tags:
     - compile
   needs: ["all_soc_compile"]
@@ -59,8 +68,10 @@ peripherals_compile:
 python_compile:
   stage: compile_stage
   script:
+    - cd /home/gitlab-runner/auto_compile_tool
+    - python3 set_common_info.py /home/gitlab-runner/auto_compile_tool/phytium-test-tools/test_tool/config_info/common.json standalone
     - cd /home/gitlab-runner/auto_compile_tool/phytium-test-tools/test_tool
-    - python3 gitlab_pipeline_compile.py $CI_MERGE_REQUEST_PROJECT_PATH $CI_PROJECT_DIR $CI_PROJECT_DIR/example/python
+    - python3 gitlab_pipeline_compile.py $CI_PROJECT_DIR $CI_PROJECT_DIR/example/python
   tags:
     - compile
   needs: ["all_soc_compile"]
@@ -68,8 +79,10 @@ python_compile:
 storage_compile:
   stage: compile_stage
   script:
+    - cd /home/gitlab-runner/auto_compile_tool
+    - python3 set_common_info.py /home/gitlab-runner/auto_compile_tool/phytium-test-tools/test_tool/config_info/common.json standalone
     - cd /home/gitlab-runner/auto_compile_tool/phytium-test-tools/test_tool
-    - python3 gitlab_pipeline_compile.py $CI_MERGE_REQUEST_PROJECT_PATH $CI_PROJECT_DIR $CI_PROJECT_DIR/example/storage
+    - python3 gitlab_pipeline_compile.py $CI_PROJECT_DIR $CI_PROJECT_DIR/example/storage
   tags:
     - compile
   needs: ["all_soc_compile"]
@@ -77,15 +90,17 @@ storage_compile:
 system_compile:
   stage: compile_stage
   script:
+    - cd /home/gitlab-runner/auto_compile_tool
+    - python3 set_common_info.py /home/gitlab-runner/auto_compile_tool/phytium-test-tools/test_tool/config_info/common.json standalone
     - cd /home/gitlab-runner/auto_compile_tool/phytium-test-tools/test_tool
-    - python3 gitlab_pipeline_compile.py $CI_MERGE_REQUEST_PROJECT_PATH $CI_PROJECT_DIR $CI_PROJECT_DIR/example/system
+    - python3 gitlab_pipeline_compile.py $CI_PROJECT_DIR $CI_PROJECT_DIR/example/system
   tags:
     - compile
   needs: ["all_soc_compile"]
 
 # 各模块板级测试
 ai_test:
-  stage: e2000d_board_test_stage
+  stage: test_stage
   script:
     - cd /home/gitlab-runner/test_tool
     - python3 set_common_info.py /home/gitlab-runner/test_tool/phytium-test-tools/test_tool/config_info/common.json standalone
@@ -97,7 +112,7 @@ ai_test:
   when: manual
 
 media_test:
-  stage: e2000d_board_test_stage
+  stage: test_stage
   script:
     - cd /home/gitlab-runner/test_tool
     - python3 set_common_info.py /home/gitlab-runner/test_tool/phytium-test-tools/test_tool/config_info/common.json standalone
@@ -109,7 +124,7 @@ media_test:
   when: manual
 
 network_test:
-  stage: e2000d_board_test_stage
+  stage: test_stage
   script:
     - cd /home/gitlab-runner/test_tool
     - python3 set_common_info.py /home/gitlab-runner/test_tool/phytium-test-tools/test_tool/config_info/common.json standalone
@@ -121,7 +136,7 @@ network_test:
   when: manual
 
 peripherals_test:
-  stage: e2000d_board_test_stage
+  stage: test_stage
   script:
     - cd /home/gitlab-runner/test_tool
     - python3 set_common_info.py /home/gitlab-runner/test_tool/phytium-test-tools/test_tool/config_info/common.json standalone
@@ -133,7 +148,7 @@ peripherals_test:
   when: manual
 
 python_test:
-  stage: e2000d_board_test_stage
+  stage: test_stage
   script:
     - cd /home/gitlab-runner/test_tool
     - python3 set_common_info.py /home/gitlab-runner/test_tool/phytium-test-tools/test_tool/config_info/common.json standalone
@@ -145,7 +160,7 @@ python_test:
   when: manual
 
 storage_test:
-  stage: e2000d_board_test_stage
+  stage: test_stage
   script:
     - cd /home/gitlab-runner/test_tool
     - python3 set_common_info.py /home/gitlab-runner/test_tool/phytium-test-tools/test_tool/config_info/common.json standalone
@@ -157,7 +172,7 @@ storage_test:
   when: manual
 
 system_test:
-  stage: e2000d_board_test_stage
+  stage: test_stage
   script:
     - cd /home/gitlab-runner/test_tool
     - python3 set_common_info.py /home/gitlab-runner/test_tool/phytium-test-tools/test_tool/config_info/common.json standalone
@@ -165,5 +180,15 @@ system_test:
     - python3 gitlab_pipeline_board_test.py $CI_PROJECT_DIR $CI_PROJECT_DIR/example/system
   tags:
     - test
+  allow_failure: true
+  when: manual
+
+misrac_check:
+  stage: misrac_check_stage
+  script:
+    - cd $CI_PROJECT_DIR/tools/others/misrac_cppcheck
+    - python3 misrac_cppcheck.py --misra-rules 10.3 --files-path arch/ common/
+  tags:
+    - compile
   allow_failure: true
   when: manual

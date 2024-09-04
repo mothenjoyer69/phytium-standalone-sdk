@@ -119,7 +119,7 @@ static int printi(char **out, int i, int b, int sg, int width, int pad, int letb
         t = u % b;
         if (t >= 10)
         {
-            t += letbase - '0' - 10;
+            t += letbase - (int)'0' - 10;
         }
         *--s = t + '0';
         u /= b;

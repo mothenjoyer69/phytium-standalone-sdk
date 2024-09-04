@@ -79,7 +79,6 @@ menu "FATFS Configuration (0.1.4)"
     config FATFS_ALLOC_PREFER_MEMP
         bool "Perfer memory pool when allocating FATFS buffers"
         default y
-        depends on USE_TLSF
         help
             When the option is enabled, memory used by FATFS will be allocated
             from memory pool. 

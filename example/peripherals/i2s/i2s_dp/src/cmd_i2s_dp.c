@@ -24,18 +24,19 @@
  */
 
 #include <stdio.h>
-#include "shell.h"
+
 #include "strto.h"
 #include <string.h>
 
 #include "sdkconfig.h"
 #include "ferror_code.h"
-
+#include "sdkconfig.h"
 #ifndef SDK_CONFIG_H__
     #warning "Please include sdkconfig.h"
 #endif
 
 #ifdef CONFIG_USE_LETTER_SHELL
+#include "shell.h"
 #include "i2s_dp_rx_example.h"
 #include "i2s_dp_tx_example.h"
 #include "i2s_dp_init.h"

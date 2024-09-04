@@ -29,7 +29,11 @@
 
 #include "ftypes.h"
 #include "fgic_v3.h"
+#include "fkernel.h"
 
+#define MASK(__basename)		(__basename##_MASK << __basename##_SHIFT)
+#define MASK_SET(__val, __basename)	(((__val) & __basename##_MASK) << __basename##_SHIFT)
+#define MASK_GET(__reg, __basename)	(((__reg) >> __basename##_SHIFT) & __basename##_MASK)
 
 /* Cache and Share ability for ITS & Redistributor LPI state tables */
 #define GIC_BASER_CACHE_NGNRNE		0x0ULL /* Device-nGnRnE */
@@ -150,8 +154,8 @@
 #define GITS_TRANSLATER				0x10040  /* The interrupt translation space, which is located at ITS_base + 0x010000 */
 
 /* ITS CTLR register */
-#define GITS_CTLR_ENABLED_SHIFT			0
-#define GITS_CTLR_ENABLED_MASK			0x1UL
+#define GITS_CTLR_ENABLED_SHIFT			0U
+#define GITS_CTLR_ENABLED_MASK			0x1U
 #define GITS_CTLR_ITS_NUMBER_SHIFT		4
 #define GITS_CTLR_ITS_NUMBER_MASK		0xfUL
 #define GITS_CTLR_QUIESCENT_SHIFT		31
@@ -183,8 +187,8 @@
 #define GITS_TYPER_CIL_MASK			0x1UL
 
 #define GITS_TYPER_ITT_ENTRY_SIZE_GET(_val)	MASK_GET(_val, GITS_TYPER_ITT_ENTRY_SIZE)
-#define GITS_TYPER_PTA_GET(_val)		MASK_GET(_val, GITS_TYPER_PTA)
-#define GITS_TYPER_HCC_GET(_val)		MASK_GET(_val, GITS_TYPER_HCC)
+#define GITS_TYPER_PTA_GET(_val)			MASK_GET(_val, GITS_TYPER_PTA)
+#define GITS_TYPER_HCC_GET(_val)			MASK_GET(_val, GITS_TYPER_HCC)
 #define GITS_TYPER_DEVBITS_GET(_val)		MASK_GET(_val, GITS_TYPER_DEVBITS)
 
 /* ITS COMMON BASER / CBASER register */
@@ -232,7 +236,7 @@
 #define GITS_BASER_TYPE_DEVICE			1
 #define GITS_BASER_TYPE_COLLECTION		4
 
-#define GITS_BASER_TYPE_GET(_val)		MASK_GET(_val, GITS_BASER_TYPE)
+#define GITS_BASER_TYPE_GET(_val)			MASK_GET(_val, GITS_BASER_TYPE)
 #define GITS_BASER_PAGE_SIZE_GET(_val)		MASK_GET(_val, GITS_BASER_PAGE_SIZE)
 #define GITS_BASER_ENTRY_SIZE_GET(_val)		MASK_GET(_val, GITS_BASER_ENTRY_SIZE)
 #define GITS_BASER_INDIRECT_GET(_val)		MASK_GET(_val, GITS_BASER_INDIRECT)
@@ -292,11 +296,6 @@
 #define GITS_CMD_VALID_OFFSET			2
 #define GITS_CMD_VALID_SHIFT			63
 #define GITS_CMD_VALID_MASK			0x1UL
-
-#define MASK(__basename)		(__basename##_MASK << __basename##_SHIFT)
-#define MASK_SET(__val, __basename)	(((__val) & __basename##_MASK) << __basename##_SHIFT)
-#define MASK_GET(__reg, __basename)	(((__reg) >> __basename##_SHIFT) & __basename##_MASK)
-
 
 FError FGicItsInit(FGic *instanse_p) ;
 void FGicLpisSetup(FGic *instanse_p) ;

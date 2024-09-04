@@ -266,6 +266,6 @@ config USE_I3C
     if USE_I3C
         source "$SDK_DIR/drivers/i3c/Kconfig"
     endif
-    
+
 endmenu
 

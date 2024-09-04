@@ -38,6 +38,7 @@
 #include "fdc_hw.h"
 #include "fdc_common_hw.h"
 #include "media_test_example.h"
+#include "fparameters.h"
 
 /************************** Variable Definitions *****************************/
 static FDcDp dcdp_config;
@@ -352,7 +353,6 @@ FError FMediaExample(void)
     u32 index;
     u32 start_index;
     u32 end_index;
-
     /*设置用户参数*/
     u32 channel = 2;/* 0 or 1 or 2*/
     if (channel == FDCDP_INSTANCE_NUM)
@@ -387,7 +387,6 @@ FError FMediaExample(void)
         printf("FDcDpInitialize  error!\n");
         goto err;
     }
-
     FMediaDisplayDemo();
     FMediaInterruptInit();
 

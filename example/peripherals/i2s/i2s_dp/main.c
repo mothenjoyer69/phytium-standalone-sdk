@@ -55,6 +55,8 @@ int main()
     /* if shell command is enabled, register example entry as shell command */
     LSUserShellLoop();    
 #else
+
+    FMediaInit();
     FMediaInit();
 
     FI2sDdmaDpRxExample();

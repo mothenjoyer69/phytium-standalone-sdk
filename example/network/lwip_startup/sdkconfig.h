@@ -97,6 +97,7 @@
 #define CONFIG_USE_DEFAULT_INTERRUPT_CONFIG
 #define CONFIG_INTERRUPT_ROLE_MASTER
 /* CONFIG_INTERRUPT_ROLE_SLAVE is not set */
+/* CONFIG_INTERRUPT_ROLE_NONE is not set */
 /* end of Sdk common configuration */
 
 /* Drivers configuration */
@@ -333,35 +334,7 @@
 /* CONFIG_USE_AMP is not set */
 /* CONFIG_USE_YMODEM is not set */
 /* CONFIG_USE_SFUD is not set */
-#define CONFIG_USE_FATFS_0_1_4
-
-/* FATFS Configuration (0.1.4) */
-
-#define CONFIG_FATFS_RAM_DISK
-
-/* RAM Disk Configuration */
-
-#define CONFIG_FATFS_RAM_DISK_BASE 0xa0000000
-#define CONFIG_FATFS_RAM_DISK_SIZE_MB 500
-#define CONFIG_FATFS_RAM_DISK_SECTOR_SIZE_BYTE 512
-/* end of RAM Disk Configuration */
-/* CONFIG_FATFS_SDMMC_FSDIF_TF is not set */
-/* CONFIG_FATFS_SDMMC_FSDIF_EMMC is not set */
-/* CONFIG_FATFS_SDMMC_FSDMMC_TF is not set */
-/* CONFIG_FATFS_SATA_DISK is not set */
-/* CONFIG_FATFS_USB is not set */
-#define CONFIG_FATFS_VOLUME_COUNT 6
-/* CONFIG_FATFS_LFN_NONE is not set */
-#define CONFIG_FATFS_LFN_HEAP
-/* CONFIG_FATFS_LFN_STACK is not set */
-#define CONFIG_FATFS_MAX_LFN 255
-#define CONFIG_FATFS_FS_LOCK 0
-#define CONFIG_FATFS_TIMEOUT_MS 10000
-#define CONFIG_FATFS_PER_FILE_CACHE
-#define CONFIG_FATFS_ALLOC_PREFER_MEMP
-#define CONFIG_FATFS_MEMP_SIZE 2
-/* end of FATFS Configuration (0.1.4) */
-#define CONFIG_USE_TLSF
+/* CONFIG_USE_FATFS_0_1_4 is not set */
 /* CONFIG_USE_SPIFFS is not set */
 /* CONFIG_USE_LITTLE_FS is not set */
 /* CONFIG_USE_LVGL is not set */
@@ -415,7 +388,7 @@
 #define CONFIG_DEFAULT_LINKER_SCRIPT
 /* CONFIG_USER_DEFINED_LD is not set */
 #define CONFIG_IMAGE_LOAD_ADDRESS 0x80100000
-#define CONFIG_IMAGE_MAX_LENGTH 0x1000000
+#define CONFIG_IMAGE_MAX_LENGTH 0x1500000
 #define CONFIG_HEAP_SIZE 1
 #define CONFIG_STACK_SIZE 0x400
 /* end of Linker Options */

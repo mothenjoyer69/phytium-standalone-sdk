@@ -296,7 +296,7 @@ FError FI2cFlushRxFifo(uintptr addr);
 
 u32 FI2cSetEnable(uintptr addr, boolean enable);
 
-void FI2cReset(uintptr addr);
+void FI2cCtrlDisable(uintptr addr);
 
 #ifdef __cplusplus
 }

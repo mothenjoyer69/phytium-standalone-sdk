@@ -232,12 +232,12 @@ FError FI2cSetEnable(uintptr addr, boolean enable)
 }
 
 /**
- * @name: FI2cReset
- * @msg: 重置I2C控制器
+ * @name: FI2cCtrlDisable
+ * @msg:  关闭I2C控制器
  * @return {*}
  * @param {FI2c} *instance_p, I2C驱动实例数据
  */
-void FI2cReset(uintptr addr)
+void FI2cCtrlDisable(uintptr addr)
 {
     FI2C_WRITE_REG32(addr, FI2C_RX_TL_OFFSET, 0);
     FI2C_WRITE_REG32(addr, FI2C_TX_TL_OFFSET, 0);

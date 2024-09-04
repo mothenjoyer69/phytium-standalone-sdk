@@ -20,6 +20,7 @@
  *  Ver      Who        Date               Changes
  * -----  ----------  --------  ---------------------------------
  * 1.0      huanghe     2023-11-10      first release
+ * 1.1     zhangyan   2024/08/15       fix misra_c_2012_rule_10_7
  */
 #include <string.h>
 #include <string.h>
@@ -104,14 +105,14 @@ static EventInfo events[] = {
 static void FPmuPrintEventBitmap(const FBitPerWordType *event_id_bitmap) 
 {
     const u32 bit_length = sizeof(FBitPerWordType) * 8;
-    for (int i = 0; i < bit_length; i++) 
+    for (u32 i = 0; i < bit_length; i++) 
     {
 
-        if (event_id_bitmap[i / bit_length] & (1ULL << (i % bit_length)) && i < sizeof(events) / sizeof(EventInfo)) 
+        if (event_id_bitmap[i / bit_length] & (1U << (i % bit_length)) && i < sizeof(events) / sizeof(EventInfo)) 
         {
             FPMU_DEBUG_I("Event Number: 0x%04x, Event Mnemonic: %s, Description: %s\n", i, events[i].mnemonic, events[i].description);
         }
-        else if(event_id_bitmap[i / bit_length] & (1ULL << (i % bit_length)))
+        else if(event_id_bitmap[i / bit_length] & (1U << (i % bit_length)))
         {
             FPMU_DEBUG_I("Event Number: 0x%04zx, Event Mnemonic: Unknown, Description: Unknown\n", i);
         }

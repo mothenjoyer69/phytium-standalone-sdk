@@ -135,7 +135,6 @@
 /* CONFIG_USE_SFUD is not set */
 #define CONFIG_USE_BACKTRACE
 /* CONFIG_USE_FATFS_0_1_4 is not set */
-#define CONFIG_USE_TLSF
 /* CONFIG_USE_SPIFFS is not set */
 /* CONFIG_USE_LITTLE_FS is not set */
 /* CONFIG_USE_LVGL is not set */
@@ -185,15 +184,12 @@
 
 #define CONFIG_DEFAULT_LINKER_SCRIPT
 /* CONFIG_USER_DEFINED_LD is not set */
-#define CONFIG_IMAGE_LOAD_ADDRESS 0xb0120000
+#define CONFIG_IMAGE_LOAD_ADDRESS 0x80100000
 #define CONFIG_IMAGE_MAX_LENGTH 0x2000000
 #define CONFIG_HEAP_SIZE 1
 #define CONFIG_STACK_SIZE 0x400
 #define CONFIG_FPU_STACK_SIZE 0x1000
 /* end of Linker Options */
 /* end of Build setup */
-#define CONFIG_SOC_NAME "phytiumpi"
-#define CONFIG_SOC_CORE_NUM 4
-#define CONFIG_BOARD_NAME "firefly"
 
 #endif

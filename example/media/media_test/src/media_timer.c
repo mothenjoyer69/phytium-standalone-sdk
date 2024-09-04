@@ -23,13 +23,19 @@
  */
 
 /***************************** Include Files *********************************/
+#include "sdkconfig.h"
+#ifndef SDK_CONFIG_H__
+    #warning "Please include sdkconfig.h"
+#endif
 
 #include "fgeneric_timer.h"
+
 #include "finterrupt.h"
 #include "ftypes.h"
 #include "fparameters.h"
 #include "fdebug.h"
 #include "fassert.h"
+#ifdef CONFIG_USE_LETTER_SHELL
 #include "shell_port.h"
 #include"media_test_example.h"
 
@@ -99,3 +105,5 @@ void MediaTimerLoop(void)
     }
 }
 
+
+#endif

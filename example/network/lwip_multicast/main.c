@@ -57,7 +57,7 @@ int main()
     TimerStaticInit();
 
     LwipMulticastCreate();
-    TimerStaticLoop(10);
+    TimerStaticLoop(20);
     LwipMulticastDeinit();
 #endif
     return 0;

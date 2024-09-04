@@ -51,6 +51,16 @@ typedef enum
 
 typedef enum
 {
+    FDC_DIRECT_CONNE = 0,
+    FDC_USE_PCIE = 1,
+
+
+    FDC_VERSION_MODE
+} FDcVersionMode;/*the multimode of dc*/
+
+
+typedef enum
+{
     FDC_ROT_0 = 0,
     FDC_FLIP_X,
     FDC_FLIP_Y,
@@ -126,7 +136,7 @@ typedef struct
 typedef struct
 {
     u32 total_line;        /*  Total Number of  lines. */
-    u32 visble_line;       /*  Visible Number of  lines */     
+    u32 visble_line;       /*  Visible Number of  lines */
     u32 sync_start;        /* Start of  sync pulse. */
     u32 sync_end;          /* End of  sync pulse. */
     boolean sync_polarity; /* Polarity of the  sync pulse.1 - positive , 0 - negative.  */
@@ -298,6 +308,8 @@ typedef struct
 typedef struct
 {
     FDcCurrentConfig fdc_current_config;
+    /*the version use pcie or not */
+    FDcVersionMode version;
     FDcConfig config;
     u32 multi_mode; /* The display mode of the device , including clone, horizontal and vertical display*/
 } FDcCtrl;

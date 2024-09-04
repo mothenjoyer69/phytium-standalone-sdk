@@ -140,6 +140,9 @@ lwip multicast
     #define IGMP_MULTICAST_IP_ADDRESS "224.10.10.3"
 ```
 
+- Q: ping组播地址时，出现请求超时如何解决？   
+![request_timeout](./fig/request_timeout.png)
+- A: 请检查主机防火墙是否已经关闭
 ## 4. 修改历史记录
 
 ><font size="1">记录例程的重大修改记录，标明修改发生的版本号 </font><br />

@@ -33,9 +33,6 @@ extern "C"
 {
 #endif
 /************************** Constant Definitions *****************************/
-
-#define AUX_TIMEOUT 1
-#define AUX_CONNECT 0
 #define DTD_MAX 4
 
 /**************************** Type Definitions *******************************/

@@ -33,7 +33,6 @@
 #include "fassert.h"
 #include "fparameters.h"
 #include "fsleep.h"
-#include "shell_port.h"
 
 #include "lv_port_disp.h"
 #include "lvgl_disp_test.h"

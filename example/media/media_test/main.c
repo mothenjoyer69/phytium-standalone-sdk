@@ -30,9 +30,9 @@
 
 #ifdef CONFIG_USE_LETTER_SHELL
 #include "shell_port.h"
+#include "media_timer.h"
 #endif
 
-#include "shell_port.h"
 #include "media_test_example.h"
 
 /************************** Constant Definitions *****************************/
@@ -46,15 +46,14 @@
 /************************** Function Prototypes ******************************/
 
 /************************** Function *****************************************/
-extern void MediaTimerLoop(void);
 
 int main()
 {
 #ifdef CONFIG_USE_LETTER_SHELL
     /* if shell command is enabled, register example entry as shell command */
-   MediaTimerLoop();  
+    MediaTimerLoop();  
 #else
-     FMediaExample();
+    FMediaExample();
 #endif
     return 0;
 }

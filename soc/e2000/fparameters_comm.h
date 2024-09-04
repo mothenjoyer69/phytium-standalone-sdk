@@ -602,17 +602,12 @@ extern "C"
 #define FUSB3_1_IRQ_NUM 49U
 
 /* DcDp */
-#if !defined(__ASSEMBLER__)
 
-typedef enum
-{
-    FDCDP_ID0 = 0,
-    FDCDP_ID1,
 
-    FDCDP_INSTANCE_NUM
-} FDcDpNum;
+#define   FDCDP_ID0  0
+#define   FDCDP_ID1  1
 
-#endif
+#define   FDCDP_INSTANCE_NUM 2
 
 #define FDC_CTRL_BASE_OFFSET 0x32000000U
 

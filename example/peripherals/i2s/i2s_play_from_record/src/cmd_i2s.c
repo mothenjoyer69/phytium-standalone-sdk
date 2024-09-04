@@ -24,7 +24,7 @@
  */
 
 #include <stdio.h>
-#include "shell.h"
+
 #include "strto.h"
 #include <string.h>
 
@@ -35,6 +35,7 @@
 #endif
 
 #ifdef CONFIG_USE_LETTER_SHELL
+#include "shell.h"
 #include "i2s_example.h"
 
 /* usage info function for i2s example */
