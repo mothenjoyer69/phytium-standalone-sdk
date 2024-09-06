@@ -1,8 +1,25 @@
+# Phytium Standalone SDK 2024-09-05 ChangeLog
+
+Change Log since 2024-09-05
+
+## arch
+
+Solve the data section copy out of bounds problem
+
+
+# Phytium Standalone SDK 2024-09-05 ChangeLog
+
+Change Log since 2024-08-29
+
+## third-party
+
+- change tslf folder and .mk
+
 # Phytium Standalone SDK 2024-08-29 ChangeLog
 
 Change Log since 2024-08-29
 
-## example 
+## example
 
 - Add http server example
 
@@ -13,12 +30,11 @@ Change Log since 2024-08-27
 # driver
 
 - modify the dcdp driver to support the x100
-- update the dcdp library 
+- update the dcdp library
 
 # example
 
 - add example of using the x100
-
 - change some examples to support the test automation
 
 # Phytium Standalone SDK 2024-08-27 ChangeLog

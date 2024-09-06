@@ -164,6 +164,7 @@ SECTIONS
     /* data segment, contains data that can be modified by the program at run-time,
        global and static variables that have a non-zero initial value will normally go here */
     .data : {
+        . = ALIGN(4096); /* align to page size */
         __data_start__ = .; /* .data section will be redise at runtime */
         *(.data)
         . = ALIGN(4096); /* align to page size */

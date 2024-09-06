@@ -39,7 +39,7 @@ extern "C"
 #define CORE1_AFF 0x1
 #define CORE2_AFF 0x100
 #define CORE3_AFF 0x101
-#define FCORE_NUM 8
+#define FCORE_NUM 4
 
 /* cache */
 #define CACHE_LINE_ADDR_MASK 0x3FUL
