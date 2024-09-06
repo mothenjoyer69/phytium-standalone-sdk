@@ -99,9 +99,9 @@ ldr x2,.LsbssEnd
     ldr x2,.LdataEnd
 
 .LdataCopy:
-    cmp x1,x2
     ldp x10,x11,[x0],#16 /* copy from source address [x1] */
     stp x10,x11,[x1],#16 /* copy from source address [x1] */
+    cmp x1,x2
     blt .LdataCopy
 
 .LendataCopy:
