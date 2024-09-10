@@ -608,7 +608,7 @@ sfud_err FSpimProbe(sfud_flash *flash)
     input_cfg.cpha = FSPIM_CPHA_1_EDGE;
     input_cfg.cpol = FSPIM_CPOL_LOW;
     input_cfg.n_bytes = FSPIM_1_BYTE; /* sfud only support 1 bytes read/write */
-    input_cfg.freq_hz = 12500000;
+    input_cfg.sclk_hz = FSPI_DEFAULT_SCLK;
 
 
 #ifdef CONFIG_SFUD_TRANS_MODE_DDMA

@@ -29,10 +29,6 @@ extern "C"
 {
 #endif
 
-#if !defined(__ASSEMBLER__)
-#include "ftypes.h"
-#endif
-
 #define SOC_TARGET_D2000
 
 #define CORE0_AFF 0x0
@@ -269,7 +265,8 @@ extern "C"
 #define FSPI1_BASE_ADDR 0x28013000
 #define FSPI0_ID   0
 #define FSPI1_ID   1
-#define FSPI_CLK_FREQ_HZ 48000000
+#define FSPI_CLK_FREQ_HZ   48000000U
+#define FSPI_DEFAULT_SCLK  4800000U  
 #define FSPI_NUM 2
 #define FSPI0_IRQ_NUM 50
 #define FSPI1_IRQ_NUM 51

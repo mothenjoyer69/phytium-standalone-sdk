@@ -145,7 +145,7 @@ static FError FSpimSetupConfig(void)
     spim_config.cpha = FSPIM_CPHA_2_EDGE;
     spim_config.cpol = FSPIM_CPOL_LOW;
     spim_config.n_bytes = FSPIM_1_BYTE;
-    spim_config.freq_hz = 25000000;
+    spim_config.sclk_hz = FSPI_DEFAULT_SCLK;
     spim_config.trans_way = TRANS_WAY_POLL;
     ret = FSpimCfgInitialize(spim_p, &spim_config);
     if (FSPIM_SUCCESS != ret)

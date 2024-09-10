@@ -191,7 +191,7 @@ FError FSpimReset(FSpim *instance_p)
     FSpimSetRxDMALevel(base_addr, instance_p->config.rx_dma_level);
     FSpimSetTxDMALevel(base_addr, instance_p->config.tx_dma_level);
 
-    ret = FSpimSetSpeed(base_addr, instance_p->config.freq_hz);
+    ret = FSpimSetSpeed(base_addr, instance_p->config.sclk_hz);
     if (FSPIM_SUCCESS != ret)
     {
         return ret;
@@ -264,12 +264,12 @@ FError FSpimSetOption(FSpim *instance_p, FSpimOption option, u32 value)
             {
                 return ret;
             }
-            instance_p->config.freq_hz = value;
+            instance_p->config.sclk_hz = value;
             FSPIM_INFO("Set spim freqency to %d", value);
         }
         else
         {
-            FSPIM_ERROR("Input error, spim freqency value should be no more than 25M.");
+            FSPIM_ERROR("Input error, spim freqency value should be no more than %ld.", FSPI_CLK_FREQ_HZ / 2);
             return FSPIM_ERR_INVAL_PARAM;
         }
     }

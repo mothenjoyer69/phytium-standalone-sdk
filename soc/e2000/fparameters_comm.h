@@ -30,9 +30,6 @@ extern "C"
 #endif
 
 /***************************** Include Files *********************************/
-#if !defined(__ASSEMBLER__)
-#include "ftypes.h"
-#endif
 
 #define SOC_TARGET_E2000
 /************************** Constant Definitions *****************************/
@@ -279,7 +276,8 @@ extern "C"
 #define FSPI2_IRQ_NUM 193U
 #define FSPI3_IRQ_NUM 194U
 
-#define FSPI_CLK_FREQ_HZ 50000000U
+#define FSPI_CLK_FREQ_HZ   50000000U
+#define FSPI_DEFAULT_SCLK  5000000U
 #define FSPI_NUM 4U
 
 #define FSPI_DMA_CAPACITY       BIT(0)

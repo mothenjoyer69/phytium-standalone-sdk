@@ -29,10 +29,6 @@ extern "C"
 {
 #endif
 
-#if !defined(__ASSEMBLER__)
-#include "ftypes.h"
-#endif
-
 #define SOC_TARGET_PD2308
 
 #define CORE0_AFF 0x000
@@ -265,7 +261,8 @@ enum
 #define FSPI0_IRQ_NUM 110U
 #define FSPI1_IRQ_NUM 111U
 
-#define FSPI_CLK_FREQ_HZ 50000000U
+#define FSPI_CLK_FREQ_HZ   50000000U
+#define FSPI_DEFAULT_SCLK  5000000U
 
 #define PLAT_AHCI_HOST_MAX_COUNT 5
 #define AHCI_BASE_0     0

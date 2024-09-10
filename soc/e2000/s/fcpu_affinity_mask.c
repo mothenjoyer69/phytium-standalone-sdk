@@ -22,6 +22,7 @@
  * 1.0   zhangyan    2023/11/6       init commit
  */
 #include "fparameters.h"
+#include "ftypes.h"
 
 u32 GetCpuMaskToAffval(u32 *cpu_mask, u32 *cluster_id, u32 *target_list)
 {

@@ -1,3 +1,28 @@
+# Phytium Standalone SDK 2024-09-10 ChangeLog
+
+Change Log since 2024-09-09
+
+## example
+
+- repair error about spi sclk_hz on d2000
+
+## driver
+
+- rename freq_hz to sclk_hz
+- reset sclk_hz in fspim_g.c
+
+# Phytium Standalone SDK 2024-09-09 ChangeLog
+
+Change Log since 2024-09-05
+
+## soc
+
+- remove ftypes.h from fparameters.h
+
+## arch
+
+- fix fgic_its.c boundary issue
+
 # Phytium Standalone SDK 2024-09-05 ChangeLog
 
 Change Log since 2024-09-05

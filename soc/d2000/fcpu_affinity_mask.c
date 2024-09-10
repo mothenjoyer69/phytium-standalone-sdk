@@ -22,6 +22,7 @@
  * 1.0   zhangyan    2023/11/6       init commit
  */
 #include "fparameters.h"
+#include "ftypes.h"
 
 /**
  * @name: GetCpuMaskToAffval

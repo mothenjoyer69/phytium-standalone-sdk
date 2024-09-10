@@ -22,6 +22,7 @@
  * 1.0   zhangyan    2023/11/6       init commit
  */
 #include "fparameters.h"
+#include "ftypes.h"
 
 const int cluster_ids[FCORE_NUM] = {
     CORE0_AFF,

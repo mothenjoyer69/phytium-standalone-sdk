@@ -74,7 +74,7 @@ typedef struct
     u32                  irq_num;      /* Device interrupt id */
     u32                  irq_prority;  /* Device interrupt priority */    
     FSpimSlaveDevice     slave_dev_id; /* Slave device id */
-    u32                  freq_hz;      /* Clock frequency in Hz */
+    u32                  sclk_hz;      /*  Spi transfer clock frequency in Hz */
     FSpimTransByte       n_bytes;      /* Bytes in transfer */
     FSpimCpolType        cpol;         /* Polarity of the clock */
     FSpimCphaType        cpha;         /* Phase of the clock */

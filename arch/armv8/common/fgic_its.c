@@ -720,13 +720,22 @@ FError FGicItsDeviceIdInit(const FGic *instanse_p, u32 device_id,
 		}
 	}
 	
-	if((!data->device_table[i].valid_flg) || (i == FGIC_DEVICE_MAX_ID))
+	if (i == FGIC_DEVICE_MAX_ID)
 	{
 		if(alloc_addr)
 		{
-			tlsf_free((tlsf_t)data->mem_poll_p,(void *)alloc_addr) ;
+			tlsf_free((tlsf_t)data->mem_poll_p,(void *)alloc_addr);
 		}
-		tlsf_free((tlsf_t)data->mem_poll_p,(void *)itt) ;
+		tlsf_free((tlsf_t)data->mem_poll_p,(void *)itt);
+		return FGIC_ITS_DEVICE_TABLE_IS_EXHAUST;
+	}
+	else if (!data->device_table[i].valid_flg)
+	{
+		if(alloc_addr)
+		{
+			tlsf_free((tlsf_t)data->mem_poll_p,(void *)alloc_addr);
+		}
+		tlsf_free((tlsf_t)data->mem_poll_p,(void *)itt);
 		return FGIC_ITS_DEVICE_TABLE_IS_EXHAUST;
 	}
 

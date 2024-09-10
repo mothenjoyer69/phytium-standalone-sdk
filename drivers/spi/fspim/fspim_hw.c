@@ -125,7 +125,7 @@ FError FSpimSetSpeed(uintptr base_addr,  u32 clk_freq)
 
     if (clk_freq == 0)
     {
-        FSPIM_ERROR("Input spi clock frequency is %d => do not support, this parameter should not be 0.");
+        FSPIM_ERROR("Input spi clock frequency is %d => do not support, this parameter should not be 0.", clk_freq);
         return FSPIM_ERR_NOT_SUPPORT;
     }
     else
@@ -148,7 +148,7 @@ FError FSpimSetSpeed(uintptr base_addr,  u32 clk_freq)
     }
     else
     {  
-        FSPIM_ERROR("Input spi clock divider is %d => do not support, this parameter should be set as an even from 2 to 65534.", clk_div);
+        FSPIM_ERROR("Input spi clock frequency is %ld, this parameter be set wrong. spi clock divider = %d, this parameter should be an even from 2 to 65534.", clk_freq, clk_div);
         return FSPIM_ERR_NOT_SUPPORT;
     }
 }
