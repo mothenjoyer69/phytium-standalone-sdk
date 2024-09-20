@@ -162,7 +162,6 @@ SECTIONS
 
 
     .data :{
-        . = ALIGN(4096); /* align to page size */
         __data_start__ = .;
         *(.data)
         *(.data.*)

@@ -1,3 +1,11 @@
+# Phytium Standalone SDK 2024-09-14 ChangeLog
+
+Change Log since 2024-09-10
+
+## tools
+
+- fix bug: aarch64_ram.ld
+
 # Phytium Standalone SDK 2024-09-10 ChangeLog
 
 Change Log since 2024-09-09
