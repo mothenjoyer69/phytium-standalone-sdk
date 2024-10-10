@@ -105,7 +105,7 @@ static void SetIP(ip_addr_t* ipaddr,ip_addr_t* gw,ip_addr_t* netmask,u32 mac_id)
 }
 
 
-void UdpClient(void)
+void UdpClient(struct netif *netif)
 {
     struct udp_pcb *client_pcb;
     struct pbuf *q = NULL;
@@ -117,6 +117,7 @@ void UdpClient(void)
     /*bind the local port and local ip */
     ip_addr_t ipaddr;
     IP_ADDR4(&ipaddr, 192, 168, 4, 10);
+    udp_bind_netif(client_pcb, netif);
     udp_bind(client_pcb, &ipaddr, UDP_LOCAL_PORT);
     IP_ADDR4(&ipaddr, 192, 168, 4, 50);
     udp_connect(client_pcb, &ipaddr, UDP_REMOTE_PORT);
@@ -188,7 +189,7 @@ int UdpClientCreate(void)
     }
     printf("Network setup complete.\n");
 
-    UdpClient();
+    UdpClient(&board_mac_config[MAC_NUM0].netif);
 
 exit:
     if (ret == FT_SUCCESS)

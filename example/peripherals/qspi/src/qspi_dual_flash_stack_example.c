@@ -67,8 +67,15 @@ static FError FQspiFlashWriteThenRead(FQspiCtrl *pctrl, u8 channel, u32 chip_add
         return FQSPI_NOT_READY;
     }
 
+    /* write flash data config */
+    ret = FQspiFlashWriteDataConfig(&qspi_ctrl, FQSPI_FLASH_CMD_QPP);
+    if (FQSPI_SUCCESS != ret)
+    {
+        FQSPI_ERROR("Failed to config write, test result 0x%x.\r\n", ret);
+        return FQSPI_NOT_READY;
+    }
     /* write norflash data */
-    ret = FQspiFlashWriteData(pctrl, write_command, chip_addr, write_buf, len);
+    ret = FQspiFlashWriteData(pctrl, chip_addr, write_buf, len);
     if (FQSPI_SUCCESS != ret)
     {
         FQSPI_ERROR("Failed to write CSN%d mem, test result 0x%x.\r\n", channel, ret);

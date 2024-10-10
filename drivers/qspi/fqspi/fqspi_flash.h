@@ -128,8 +128,11 @@ FError FQspiFlashReadDataConfig(FQspiCtrl *pctrl, u8 command);
 /* read flash data */
 size_t FQspiFlashReadData(FQspiCtrl *pctrl, u32 chip_addr, u8 *buf, size_t len);
 
+/* write flash data config */
+FError FQspiFlashWriteDataConfig(FQspiCtrl *pctrl, u8 command);
+
 /* write flash data */
-FError FQspiFlashWriteData(FQspiCtrl *pctrl, u8 command, u32 chip_addr, const u8 *buf, size_t len);
+FError FQspiFlashWriteData(FQspiCtrl *pctrl, u32 chip_addr, const u8 *buf, size_t len);
 
 /* flash erase */
 FError FQspiFlashErase(FQspiCtrl *pctrl, u8 command, u32 offset);

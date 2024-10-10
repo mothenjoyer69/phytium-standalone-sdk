@@ -42,11 +42,16 @@ SECTIONS
         *(.note.gnu.build-id)
      } > MEMORY_SPACE /* .text should linked to MEMORY_SPACE */
 
+    .end_text  : {
     . = ALIGN(CONFIG_MMU_PAGE_SIZE);
     __text_region_end = .;
+    __rodata_region_start = .;
+    
+    } > MEMORY_SPACE
+
     __text_region_size = __text_region_end - __text_region_start ;  
 
-    __rodata_region_start = .;
+
 
     .rodata :{
         __rodata_start = .;
@@ -63,11 +68,14 @@ SECTIONS
         __rodata1_end = .;
     } > MEMORY_SPACE
 
-    . = ALIGN(CONFIG_MMU_PAGE_SIZE);
-    __rodata_region_end = .;
+    .end_rodata  : {
+        . = ALIGN(CONFIG_MMU_PAGE_SIZE);
+        __rodata_region_end = .;
+        _image_ram_start = .;
+    } > MEMORY_SPACE
     __rodata_region_size = __rodata_region_end - __rodata_region_start ;
 
-    _image_ram_start = .;
+
 
     .interp : {
         KEEP (*(.interp))
@@ -237,8 +245,12 @@ SECTIONS
 
     } > MEMORY_SPACE
 
-    . = ALIGN(CONFIG_MMU_PAGE_SIZE);
-    _image_ram_end = .;
+    .end_ram  : {
+        . = ALIGN(CONFIG_MMU_PAGE_SIZE);
+        _image_ram_end = .;
+    } > MEMORY_SPACE
+
+
     _image_ram_size = _image_ram_end - _image_ram_start ;
 
 #ifdef  CONFIG_USE_OPENAMP

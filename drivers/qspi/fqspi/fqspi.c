@@ -312,3 +312,26 @@ void FQspiCsTimingSet(FQspiCtrl *pctrl, FQspiCsTimingCfgDef *cs_timing_cfg)
 }
 
 
+/**
+ * @name: FQspiCycleSet
+ * @msg:  Implements finer-grained integer division from 2 to 256
+ * @param {FQspiCtrl} *pctrl, instance of FQSPI controller
+ * @param {u8} Frequency division coefficient
+ * @param {u8} enable enable or disable cycle set
+ * @return
+ */
+void FQspiCycleSet(FQspiCtrl *pctrl, u8 clk_div, u8 enable)
+{
+    FASSERT(pctrl);
+    uintptr base_addr = pctrl->config.base_addr;
+    u32 cycle_plus = clk_div - 1;
+
+    if (enable)
+    {
+        FQSPI_WRITE_REG32(base_addr, FQSPI_REG_CYCLE_OFFSET, FQSPI_CYCLE_SEL_ENABLE | FQSPI_CYCLE_PLUS(cycle_plus));
+    }
+    else
+    {
+        FQSPI_CLEARBIT(base_addr, FQSPI_REG_CYCLE_OFFSET, FQSPI_CYCLE_SEL_ENABLE);
+    }
+}

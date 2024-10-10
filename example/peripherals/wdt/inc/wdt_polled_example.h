@@ -42,7 +42,7 @@ extern "C"
 /***************** Macros (Inline Functions) Definitions *********************/
 /*wdt polled example test id*/
 #define WDT_POLLED_TEST_ID 0
-/*wdt polled example test id*/
+/*wdt polled example test timeout in seconds */
 #define WDT_POLLED_TEST_TIMEOUT 2
 
 /************************** Function Prototypes ******************************/

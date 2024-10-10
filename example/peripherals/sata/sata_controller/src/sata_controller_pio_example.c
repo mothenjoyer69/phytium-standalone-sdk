@@ -75,7 +75,7 @@ int FSataControllerPioExample()
     ret = FSataControllerReadWrite(ahci_host, start_blk, blk_num, write_buf, SATA_PIO_WRITE_MODE);
     if (ret != FT_SUCCESS)
     {
-        FSATA_ERROR("Sata conrtoller pio write failed !!! \r\n");
+        FSATA_ERROR("Sata controller pio write failed !!! \r\n");
         goto exit;
     }
 
@@ -84,7 +84,7 @@ int FSataControllerPioExample()
     ret = FSataControllerReadWrite(ahci_host, start_blk, blk_num, read_buf, SATA_PIO_READ_MODE);
     if (ret != FT_SUCCESS)
     {
-        FSATA_ERROR("Sata conrtoller pio read failed !!! \r\n");
+        FSATA_ERROR("Sata controller pio read failed !!! \r\n");
         goto exit;
     }
     for (u32 i = 0; i < FSATA_BLOCK_SIZE; i++)

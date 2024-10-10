@@ -232,6 +232,9 @@ void FQspiChannelSet(FQspiCtrl *pctrl, u32 channel);
 /* qspi cs timing set */
 void FQspiCsTimingSet(FQspiCtrl *pctrl, FQspiCsTimingCfgDef *cs_timing_cfg);
 
+/* qspi cycle set */
+void FQspiCycleSet(FQspiCtrl *pctrl, u8 clk_div, u8 enable);
+
 #ifdef __cplusplus
 }
 #endif

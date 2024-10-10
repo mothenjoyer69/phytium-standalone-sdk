@@ -42,7 +42,7 @@ extern "C"
 /***************** Macros (Inline Functions) Definitions *********************/
 /*wdt interrupt example test id*/
 #define WDT_INTR_TEST_ID 0
-/*wdt interrupt example test timeout*/
+/*wdt interrupt example test timeout in seconds */
 #define WDT_INTR_TEST_TIMEOUT 2
 /************************** Function Prototypes ******************************/
 /* entry function for wdt interrupt example */

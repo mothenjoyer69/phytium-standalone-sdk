@@ -183,7 +183,7 @@ FError FSataControllerReadWrite(u8 ahci_host, u32 blk, u32 blk_num, u8 *buffer, 
 
     if (FT_SUCCESS != ret)
     {
-        FSATA_ERROR("Sata conrtoller failed to read and write data.\r\n");
+        FSATA_ERROR("Sata controller failed to read and write data.\r\n");
         return FSATA_ERR_OPERATION;
     }
 

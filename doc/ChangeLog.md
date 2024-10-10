@@ -1,3 +1,59 @@
+# Phytium Standalone SDK 2024-10-08 v1.4.0 ChangeLog
+
+Change Log since 2024-09-27
+
+- .gitlab-ci.yml support auto-report
+
+## example
+
+- modify gpio example output info
+- modify TEST_SPI_CLK_HZ macro definition of spi pressure example
+
+## tools
+
+- modify aarch32_ram.ld and aarch32_ram.ld to resolve the issue of section misalignment caused by excessive compilation path depth
+
+# Phytium Standalone SDK 2024-09-30 ChangeLog
+
+Change Log since 2024-09-30
+
+## example
+
+- Refine nested interrupt generic timer example
+
+# Phytium Standalone SDK 2024-09-26 ChangeLog
+
+Change Log since 2024-09-25
+
+## board
+
+- change the phy interface type of ft2004 and d2000
+
+## example
+
+- added udp network interface binding
+
+# Phytium Standalone SDK 2024-09-25 ChangeLog
+
+Change Log since 2024-09-25
+
+## driver
+
+- modify qspi driver write data functions
+- add FQspiCycleSet function
+
+# Phytium Standalone SDK 2024-09-25 ChangeLog
+
+Change Log since 2024-09-24
+
+## driver
+
+- refine FWdtSetTimeout function, change the unit of timeout
+
+## example
+
+- set the timeout unit to tick, use GenericTimerFrequecy
+
 # Phytium Standalone SDK 2024-09-14 ChangeLog
 
 Change Log since 2024-09-10

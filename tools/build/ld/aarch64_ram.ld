@@ -35,11 +35,17 @@ SECTIONS
         *(.gnu.linkonce.armextab.*)
     } > MEMORY_SPACE
 
+    .end_text  : {
     . = ALIGN(CONFIG_MMU_PAGE_SIZE);
     __text_region_end = .;
+    __rodata_region_start = .;
+    
+    } > MEMORY_SPACE
+
+
     __text_region_size = __text_region_end - __text_region_start ;  
 
-    __rodata_region_start = .;
+    
     .rodata (ALIGN(64)): {
     __rodata_start = .;
     *(.rodata)
@@ -55,11 +61,15 @@ SECTIONS
     __rodata1_end = .;
     } > MEMORY_SPACE
 
-    . = ALIGN(CONFIG_MMU_PAGE_SIZE);
-    __rodata_region_end = .;
+    .end_rodata  : {
+        . = ALIGN(CONFIG_MMU_PAGE_SIZE);
+        __rodata_region_end = .;
+        _image_ram_start = .;
+    } > MEMORY_SPACE
+
+
     __rodata_region_size = __rodata_region_end - __rodata_region_start ;
 
-    _image_ram_start = .;
 
     .got : {
     *(.got)
@@ -207,11 +217,14 @@ SECTIONS
         __el1_stack_end = .;
         . += CONFIG_STACK_SIZE;
         __el1_stack = .;
-
+    } > MEMORY_SPACE
+    
+    .end_ram  : {
+        . = ALIGN(CONFIG_MMU_PAGE_SIZE);
+        _image_ram_end = .;
     } > MEMORY_SPACE
 
-    . = ALIGN(CONFIG_MMU_PAGE_SIZE);
-    _image_ram_end = .;
+
     _image_ram_size = _image_ram_end - _image_ram_start ;
 
 

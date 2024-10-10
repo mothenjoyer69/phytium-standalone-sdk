@@ -48,7 +48,7 @@
 /************************** Variable Definitions *****************************/
 static FQspiCtrl qspi_ctrl;
 /***************** Macros (Inline Functions) Definitions *********************/
-
+#define QSPI_POLLED_TEST_DIV 64
 /************************** Function Prototypes ******************************/
 
 /************************** Function *****************************************/
@@ -88,7 +88,7 @@ int FQspiFlashPolledExample()
     if (FQSPI_SUCCESS != ret)
     {
         FQSPI_ERROR("Qspi flash detect failed !\r\n");
-        goto exit;;
+        goto exit;
     }
     else
     {
@@ -97,6 +97,8 @@ int FQspiFlashPolledExample()
 
     /* set to channel CSN0 */
     FQspiChannelSet(&qspi_ctrl, FQSPI_CS_0);
+
+    FQspiCycleSet(&qspi_ctrl, QSPI_POLLED_TEST_DIV, TRUE);
 
     /*set the write buffer content*/
     char *write_content = "qspi flash polled example test";
@@ -112,9 +114,16 @@ int FQspiFlashPolledExample()
         FQSPI_ERROR("Failed to erase mem, test result 0x%x.\r\n", ret);
         goto exit;
     }
-
+        /* write flash data config */
+    ret = FQspiFlashWriteDataConfig(&qspi_ctrl, FQSPI_FLASH_CMD_QPP);
+    if (FQSPI_SUCCESS != ret)
+    {
+        FQSPI_ERROR("Failed to config write, test result 0x%x.\r\n", ret);
+        goto exit;
+    }
+    
     /* write norflash data */
-    ret = FQspiFlashWriteData(&qspi_ctrl, FQSPI_FLASH_CMD_QPP, rw_start_addr, write_buf, sizeof(write_buf));
+    ret = FQspiFlashWriteData(&qspi_ctrl, rw_start_addr, write_buf, sizeof(write_buf));
     if (FQSPI_SUCCESS != ret)
     {
         FQSPI_ERROR("Failed to write mem, test result 0x%x.\r\n", ret);

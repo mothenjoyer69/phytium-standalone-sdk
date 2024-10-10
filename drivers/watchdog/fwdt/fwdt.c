@@ -117,7 +117,7 @@ void FWdtDeInitialize(FWdtCtrl *pctrl)
  *  second signal which can be used to interrupt higher-privileged software
  *  or cause a PE reset.
  * @param {WdtCtrl} *pctrl, instance of FWDT controller.
- * @param {u32} timeout, represent in seconds, this parameter must be a number between 1 and 89.
+ * @param {u32} timeout, represent in generic timer tick.
  * @return {FError} err code information, FWDT_SUCCESS indicates success, others indicates failed.
  */
 FError FWdtSetTimeout(FWdtCtrl *pctrl, u32 timeout)
@@ -128,13 +128,9 @@ FError FWdtSetTimeout(FWdtCtrl *pctrl, u32 timeout)
         FWDT_ERROR("Device is not ready!!!");
         return FWDT_NOT_READY;
     }
-    if (timeout > FWDT_MAX_TIMEOUT)
-    {
-        FWDT_ERROR("Timeout value is invalid.");
-        return FWDT_ERR_INVAL_PARM;
-    }
+    
     uintptr base_addr = pctrl->config.control_base_addr;
-    FWDT_WRITE_REG32(base_addr, FWDT_GWDT_WOR, (u32)(GenericTimerFrequecy() * timeout));
+    FWDT_WRITE_REG32(base_addr, FWDT_GWDT_WOR, timeout);
 
     return FWDT_SUCCESS;
 }

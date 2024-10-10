@@ -9,6 +9,7 @@ stages:
   - compile_stage           # 编译阶段
   - test_stage              # 测试阶段
   - misrac_check_stage      # misrac静态检测阶段
+  - report_stage            # 测试报表生成阶段
   - post_stage              # 收尾阶段
 
 # 所有soc覆盖编译启动
@@ -192,3 +193,17 @@ misrac_check:
     - compile
   allow_failure: true
   when: manual
+
+# 测试报表生成
+update_report:
+  stage: report_stage
+  script:
+    - echo "CI_PROJECT_DIR = $CI_PROJECT_DIR"
+    - cd /home/gitlab-runner/test_tool/phytium-test-tools/test_tool
+    - python3 gitlab_pipeline_report_display.py standalone $CI_PROJECT_DIR
+  tags:
+    - test
+  when: manual
+  artifacts:
+    paths:
+      - report_for_gitlab_pipeline/

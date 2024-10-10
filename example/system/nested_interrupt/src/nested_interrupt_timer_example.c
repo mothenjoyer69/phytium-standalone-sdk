@@ -78,6 +78,8 @@ static void FGenericPhysicalTimerFunc(void)
 	{
 		GenericTimerStop(GENERIC_TIMER_ID0);
 		InterruptMask(GENERIC_TIMER_NS_IRQ_NUM);
+		GenericTimerInterruptDisable(GENERIC_TIMER_ID0);
+		return;
 	}
 	physical_intr_calling = FALSE;
 }
@@ -113,6 +115,8 @@ static void FGenericVirtualTimerHandlerFunc(void)
 	{
 		GenericTimerStop(GENERIC_TIMER_ID1);
 		InterruptMask(GENERIC_VTIMER_IRQ_NUM);
+		GenericTimerInterruptDisable(GENERIC_TIMER_ID1);
+		return;
 	}
 
 	GenericTimerStop(GENERIC_TIMER_ID1);	
@@ -145,6 +149,9 @@ void FNestedIntrTimerExample(void)
 	/* stop timer */
 	GenericTimerStop(GENERIC_TIMER_ID0);
 	GenericTimerStop(GENERIC_TIMER_ID1);
+
+	GenericTimerInterruptDisable(GENERIC_TIMER_ID0);
+	GenericTimerInterruptDisable(GENERIC_TIMER_ID1);
 
     /* setup and enable interrupt */
     InterruptSetPriority(GENERIC_TIMER_NS_IRQ_NUM, 0x6);

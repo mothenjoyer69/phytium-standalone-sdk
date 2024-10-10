@@ -15,6 +15,7 @@ QSPI Flash芯片检测例程 (qspi_flash_connection_check_example.c)
 
 QSPI Flash轮询模式读写测试例程 (qspi_flash_polled_example.c)
 - 初始化QSPI基本配置，并检测已安装Flash的基本信息
+- 配置分频系数为64
 - 使用0xD8指令(Sector Erase)擦除Flash芯片指定地址处内容
 - 使用0x32指令(Quad Page Program 1-1-4)在Flash芯片内指定地址处写入字符串
 - 写入成功后，依次使用0x03(normal read 1-1-1)，0x3B(Dual Output Fast Read 1-1-2)，0x6B(Quad Output Fast Read 1-1-4)指令在指定地址处读取字符串，对读写字符串的内容进行比较，验证读写操作成功

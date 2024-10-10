@@ -48,6 +48,10 @@ extern "C"
 #define FQSPI_REG_WIP_RD_OFFSET         (0x24) /* WIP reads the Settings register */
 #define FQSPI_REG_WP_OFFSET             (0x28) /* WP register */
 #define FQSPI_REG_MODE_OFFSET           (0x2C) /* Mode setting register */
+#define FQSPI_REG_CYCLE_OFFSET          (0x30) /* Frequency division coefficient setting register */
+#define FQSPI_REG_SAMPLE_OFFSET         (0x34) /* Delay sampling setting register */
+#define FQSPI_REG_CTRL_STATE_OFFSET     (0x38) /* Controller status register */
+#define FQSPI_REG_FLASH_TIMEOUT_OFFSET  (0x40) /* Timeout setting register */
 
 /* FQSPI_CAP */
 #define FQSPI_CAP_FLASH_NUM(data)   ((data) << 3) /* Flash number */
@@ -134,6 +138,16 @@ extern "C"
 #define FQSPI_QUAD_READ_MODE_DISABLE    0xF0BF /* disable FLASH XIP MODE */
 #define FQSPI_QUAD_READ_MODE_CMD        0xA0  /* FLASH XIP MODE CMD SIGN */
 
+/* FQSPI_CYCLE */
+#define FQSPI_CYCLE_SEL_ENABLE    BIT(8)
+#define FQSPI_CYCLE_PLUS(data)    ((data) << 0)
+
+/* FQSPI_SAMPLE */
+#define FQSPI_SAMPLE_DELAY(data)  ((data) << 0)
+
+/* FQSPI_FLASH_TIMEOUT */
+#define FQSPI_FLASH_TIMEOUT(data) ((data) << 0)
+
 typedef enum
 {
     FQSPI_CMD_READ = 0x01,
@@ -161,6 +175,12 @@ typedef enum
 
 /* FQSPI Data Operations */
 #define FQSPI_DAT_WRITE(addr, dat)              FtOut32((addr), (u32)(dat))
+
+/* FQSPI Data Operations */
+#define FQSPI_SETBIT(base_addr, reg_offset, data)      FtSetBit32((base_addr) + (u32)(reg_offset), (u32)(data))
+
+/* FQSPI Data Operations */
+#define FQSPI_CLEARBIT(base_addr, reg_offset, data)    FtClearBit32((base_addr) + (u32)(reg_offset), (u32)(data))
 
 /* read port data */
 void FQspiGetPortData(uintptr base_addr, u8 *buf, size_t len);

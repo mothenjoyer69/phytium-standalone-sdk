@@ -125,7 +125,7 @@ static void udp_recv_callback(void *arg, struct udp_pcb *upcb, struct pbuf *p, c
     pbuf_free(q);
 }
 
-void UdpServerInit(void)
+void UdpServerInit(struct netif *netif)
 {
     err_t ret = ERR_OK;
     struct udp_pcb *server_pcb;
@@ -139,6 +139,7 @@ void UdpServerInit(void)
     /* 绑定端口号 */
     ip_addr_t ipaddr;
     IP_ADDR4(&ipaddr, 192, 168, 4, 10);
+    udp_bind_netif(server_pcb, netif);
     ret = udp_bind(server_pcb, &ipaddr, UDP_ECHO_PORT);
     if (ret == ERR_USE)
     {
@@ -198,7 +199,7 @@ int UdpServerCreate(void)
     }
     printf("Network setup complete.\n");
 
-    UdpServerInit();
+    UdpServerInit(&board_mac_config[MAC_NUM0].netif);
 
 exit:
     if (ret == FT_SUCCESS)

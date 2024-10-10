@@ -80,14 +80,15 @@ int FWdtPolledExample()
     }
     else
     {
-        printf("The wdt version = %#x, continuation_code=%#x, identity_code=%#x\n ",
+        printf("The wdt version = %#x, continuation_code=%#x, identity_code=%#x\n",
                wdt_identify.version,
                wdt_identify.continuation_code,
                wdt_identify.identity_code);
     }
     
     /*set the timeout*/
-    ret = FWdtSetTimeout(&wdt_ctrl, WDT_POLLED_TEST_TIMEOUT);
+    u32 timeout = (u32)(GenericTimerFrequecy() * WDT_POLLED_TEST_TIMEOUT);
+    ret = FWdtSetTimeout(&wdt_ctrl, timeout);
     if (FWDT_SUCCESS != ret)
     {
         printf("set timeout failed\n");
@@ -99,7 +100,7 @@ int FWdtPolledExample()
 
     for (int i = 0; i < 5; i++)
     {
-        fsleep_seconds(2);
+        fsleep_seconds(WDT_POLLED_TEST_TIMEOUT);
         FWdtRefresh(&wdt_ctrl);
         u32 seconds = GenericTimerRead(GENERIC_TIMER_ID0) / GenericTimerFrequecy();
         printf("Wdt time seconds: %d\r\n", seconds);

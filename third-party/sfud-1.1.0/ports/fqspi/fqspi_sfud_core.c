@@ -167,7 +167,13 @@ static sfud_err FQspiFlashTransfer(const sfud_spi *spi, const u8 *write_buf,
                 {
                     addr = ((addr << 8)|(write_buf[i]));
                 }
-                ret = FQspiFlashWriteData(qspi_p, command, addr, &write_buf[len], write_size - len);
+                ret = FQspiFlashWriteDataConfig(qspi_p, command);
+                if (SFUD_SUCCESS != ret)
+                {
+                    SFUD_ERROR("FQspiFlashWriteDataConfig failed ret = %x", ret);
+                    return ret;
+                }
+                ret = FQspiFlashWriteData(qspi_p, addr, &write_buf[len], write_size - len);
                 break;
             default:
                 break;
@@ -247,5 +253,3 @@ sfud_err FQspiProbe(sfud_flash *flash)
 
     return result;
 }
-
-

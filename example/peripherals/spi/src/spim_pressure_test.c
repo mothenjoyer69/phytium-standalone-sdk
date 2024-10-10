@@ -40,8 +40,9 @@
 #include "fcache.h"
 #include "fgeneric_timer.h"
 
-#define RX_TX_LENGTH_MAX (1024 * 512) /*512KB*/
+#define RX_TX_LENGTH_MAX 1024 /* 1KB */
 #define SYS_TICKRATE_HZ 100
+#define TEST_SPI_CLK_HZ (FSPI_CLK_FREQ_HZ / 2) /* 测试使用频率 */
 
 #ifdef CONFIG_ENABLE_FDDMA
 #include "fparameters_comm.h"
@@ -478,7 +479,7 @@ static FError FSpimSetupConfig(FSpimTransWay trans_way)
     spim_config.cpha = FSPIM_CPHA_2_EDGE;
     spim_config.cpol = FSPIM_CPOL_LOW;
     spim_config.n_bytes = FSPIM_1_BYTE;
-    spim_config.sclk_hz = FSPI_DEFAULT_SCLK;
+    spim_config.sclk_hz = TEST_SPI_CLK_HZ;
     spim_config.trans_way = trans_way;
     ret = FSpimCfgInitialize(spim_p, &spim_config);
     if (FSPIM_SUCCESS != ret)

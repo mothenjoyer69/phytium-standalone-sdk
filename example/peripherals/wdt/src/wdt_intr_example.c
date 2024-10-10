@@ -100,7 +100,7 @@ int FWdtIntrExample()
     }
     else
     {
-        printf("The wdt version = %#x, continuation_code=%#x, identity_code=%#x\n ",
+        printf("The wdt version = %#x, continuation_code=%#x, identity_code=%#x\n",
                wdt_identify.version,
                wdt_identify.continuation_code,
                wdt_identify.identity_code);
@@ -110,7 +110,8 @@ int FWdtIntrExample()
     FWdtIntrEnable();
 
     /*set the timeout*/
-    ret = FWdtSetTimeout(&wdt_ctrl, WDT_INTR_TEST_TIMEOUT);
+    u32 timeout = (u32)(GenericTimerFrequecy() * WDT_INTR_TEST_TIMEOUT);
+    ret = FWdtSetTimeout(&wdt_ctrl, timeout);
     if (FWDT_SUCCESS != ret)
     {
         printf("set timeout failed\n");

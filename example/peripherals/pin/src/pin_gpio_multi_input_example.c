@@ -202,12 +202,12 @@ exit:
     /* print message on example run result */
     if (intr_count == GPIO_INPUT_PIN_NUM)
     {
-        printf("%s@%d: pin GPIO intr example [success].\r\n", __func__, __LINE__);
+        printf("%s@%d: pin GPIO multi input example [success].\r\n", __func__, __LINE__);
         return 0;
     }
     else
     {
-        printf("%s@%d: pin GPIO intr example [failure].\r\n", __func__, __LINE__);
+        printf("%s@%d: pin GPIO multi input example [failure].\r\n", __func__, __LINE__);
         return 1;
     }
 }

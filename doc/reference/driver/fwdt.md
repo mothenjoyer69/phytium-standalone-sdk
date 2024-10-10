@@ -102,13 +102,13 @@ u32 FWdtSetTimeout(FWdtCtrl *pCtrl, u32 timeout);
     Note:
 
     - 此函数会根据传入的超时时间初始化WDT寄存器;
-    - WDT两次超时后，才执行系统复位操作；例如希望WDT 6s后复位，则应设置timeout=3;
+    - WDT两次超时后，才执行系统复位操作；例如希望WDT 6s后复位，则应设置timeout = GenericTimerFrequecy() * 3;
 
     Input:
 
     - FWdtCtrl *pCtrl, WDT驱动实例数据 
     
-    - u32 timeout, 设置的WDT超时时间，最大不超过89
+    - u32 timeout, 设置的WDT超时时间，单位为系统时钟tick
 
     Return:
 
