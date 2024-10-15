@@ -168,6 +168,7 @@
 #define CONFIG_CHERRY_USB_DEVICE_MSC
 #define CONFIG_CHERRY_USB_DEVICE_CDC
 /* end of CherryUSB Configuration */
+/* CONFIG_USE_CMSIS is not set */
 /* end of Third-party configuration */
 
 /* Build setup */

@@ -229,3 +229,18 @@ lib_cherryusb.json:
 	$(call invoke_make_in_directory,third-party/cherryusb,makefile,json,SDK_PYTHON_TOOLS_DIR="$(SDK_PYTHON_TOOLS_DIR)")
 BAREMETAL_IDE_JSON += $(BUILD_OUT_PATH)/lib_cherryusb.json
 endif
+
+ifdef CONFIG_USE_CMSIS_DSP
+$(BUILD_OUT_PATH)/lib_cmsis_dsp.a: lib_cmsis_dsp.a
+lib_cmsis_dsp.a:
+	$(call invoke_make_in_directory,third-party/CMSIS/DSP,makefile,all,)
+lib_cmsis_dsp_debug:
+	$(call invoke_make_in_directory,third-party/CMSIS/DSP,makefile,debug,)
+lib_cmsis_dsp_info:
+	$(call invoke_make_in_directory,third-party/CMSIS/DSP,makefile,compiler_info,)
+BAREMETAL_LIBS+= $(BUILD_OUT_PATH)/lib_cmsis_dsp.a
+$(BUILD_OUT_PATH)/lib_cmsis_dsp.json:lib_cmsis_dsp.json
+lib_cmsis_dsp.json:
+	$(call invoke_make_in_directory,third-party/CMSIS,makefile,json,SDK_PYTHON_TOOLS_DIR="$(SDK_PYTHON_TOOLS_DIR)")
+BAREMETAL_IDE_JSON += $(BUILD_OUT_PATH)/lib_cmsis_dsp.json
+endif

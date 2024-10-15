@@ -168,6 +168,7 @@
 #define CONFIG_USE_MICROPYTHON
 /* CONFIG_USE_TINYMAIX is not set */
 /* CONFIG_USE_CHERRY_USB is not set */
+/* CONFIG_USE_CMSIS is not set */
 /* end of Third-party configuration */
 
 /* Build setup */

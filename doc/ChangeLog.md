@@ -1,3 +1,23 @@
+# Phytium Standalone SDK 2024-10-15
+
+Change Log since 2024-10-14
+
+## third-party
+
+- fix the problem in CleanDmaTxdescs
+
+# Phytium Standalone SDK 2024-10-14 
+
+Change Log since 2024-10-08
+
+## example
+
+- add cmsis dsp test example
+
+## third-party
+
+- add cmsis dsp
+
 # Phytium Standalone SDK 2024-10-08 v1.4.0 ChangeLog
 
 Change Log since 2024-09-27

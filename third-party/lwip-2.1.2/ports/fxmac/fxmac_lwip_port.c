@@ -508,7 +508,7 @@ void CleanDmaTxdescs(FXmacLwipPort *instance_p)
 
     FXmacBdRingCreate(txringptr, (uintptr)instance_p->buffer.tx_bdspace,
                       (uintptr)instance_p->buffer.tx_bdspace, BD_ALIGNMENT,
-                      sizeof(instance_p->buffer.tx_bdspace));
+                      FXMAX_TX_PBUFS_LENGTH);
 
     FXmacBdRingClone(txringptr, &bdtemplate, FXMAC_SEND);
 }

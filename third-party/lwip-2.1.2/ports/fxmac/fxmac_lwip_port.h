@@ -88,7 +88,7 @@ extern "C" {
 typedef struct
 {
     u8 rx_bdspace[FXMAX_RX_BDSPACE_LENGTH] __attribute__((aligned(256))); /* 接收bd 缓冲区 */
-    u8 tx_bdspace[FXMAX_RX_BDSPACE_LENGTH] __attribute__((aligned(256))); /* 发送bd 缓冲区 */
+    u8 tx_bdspace[FXMAX_TX_BDSPACE_LENGTH] __attribute__((aligned(256))); /* 发送bd 缓冲区 */
 
     uintptr rx_pbufs_storage[FXMAX_RX_PBUFS_LENGTH];
     uintptr tx_pbufs_storage[FXMAX_TX_PBUFS_LENGTH];

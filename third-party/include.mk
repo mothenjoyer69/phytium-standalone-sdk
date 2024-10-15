@@ -17,3 +17,4 @@ include $(SDK_DIR)/third-party/fsl_sdmmc/include.mk
 include $(SDK_DIR)/third-party/micropython/include.mk
 include $(SDK_DIR)/third-party/TinyMaix/include.mk
 include $(SDK_DIR)/third-party/cherryusb/include.mk
+include $(SDK_DIR)/third-party/CMSIS/DSP/include.mk
