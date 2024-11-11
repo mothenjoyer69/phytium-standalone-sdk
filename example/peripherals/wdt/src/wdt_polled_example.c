@@ -100,10 +100,10 @@ int FWdtPolledExample()
 
     for (int i = 0; i < 5; i++)
     {
-        fsleep_seconds(WDT_POLLED_TEST_TIMEOUT);
         FWdtRefresh(&wdt_ctrl);
         u32 seconds = GenericTimerRead(GENERIC_TIMER_ID0) / GenericTimerFrequecy();
         printf("Wdt time seconds: %d\r\n", seconds);
+        fsleep_seconds(WDT_POLLED_TEST_TIMEOUT);
     }
 
     /*watchdog stop timing*/

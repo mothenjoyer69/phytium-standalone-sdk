@@ -77,7 +77,7 @@ typedef enum
 #elif defined(CONFIG_LOG_DEBUG)
 #define LOG_LOCAL_LEVEL FT_LOG_DEBUG
 #else
-#define LOG_LOCAL_LEVEL FT_LOG_DEBUG
+#define LOG_LOCAL_LEVEL FT_LOG_NONE
 #endif
 
 #define LOG_FORMAT(letter, format) LOG_COLOR_##letter " %s: " format LOG_RESET_COLOR "\r\n"
@@ -111,20 +111,47 @@ typedef enum
 #define EARLY_LOGW(tag, format, ...) FtDumpExtraLogInfo(tag, FT_LOG_WARN, LOG_COLOR_BROWN,__FILENAME__, __LINE__,format, ##__VA_ARGS__)
 #define EARLY_LOGV(tag, format, ...) FtDumpExtraLogInfo(tag, FT_LOG_VERBOSE, LOG_COLOR_PURPLE,__FILENAME__,__LINE__, format,##__VA_ARGS__)
 #endif
-/* do not compile log if define CONFIG_LOG_NONE */
-#ifndef CONFIG_LOG_NONE
-#define FT_DEBUG_PRINT_I(TAG, format, ...) EARLY_LOGI(TAG, format, ##__VA_ARGS__)
-#define FT_DEBUG_PRINT_E(TAG, format, ...) EARLY_LOGE(TAG, format, ##__VA_ARGS__)
-#define FT_DEBUG_PRINT_D(TAG, format, ...) EARLY_LOGD(TAG, format, ##__VA_ARGS__)
-#define FT_DEBUG_PRINT_W(TAG, format, ...) EARLY_LOGW(TAG, format, ##__VA_ARGS__)
-#define FT_DEBUG_PRINT_V(TAG, format, ...) EARLY_LOGV(TAG, format, ##__VA_ARGS__)
-#else
-#define FT_DEBUG_PRINT_I(TAG, format, ...)
-#define FT_DEBUG_PRINT_E(TAG, format, ...)
-#define FT_DEBUG_PRINT_D(TAG, format, ...)
-#define FT_DEBUG_PRINT_W(TAG, format, ...)
-#define FT_DEBUG_PRINT_V(TAG, format, ...)
-#endif
+
+
+#define FT_DEBUG_PRINT_I(TAG, format, ...)      \
+    do {                                        \
+        if (LOG_LOCAL_LEVEL >= FT_LOG_INFO)     \
+        {                                       \
+            EARLY_LOGI(TAG, format, ##__VA_ARGS__); \
+        }                                       \
+    } while(0)
+
+#define FT_DEBUG_PRINT_E(TAG, format, ...)      \
+    do {                                        \
+        if (LOG_LOCAL_LEVEL >= FT_LOG_ERROR)    \
+        {                                       \
+            EARLY_LOGE(TAG, format, ##__VA_ARGS__); \
+        }                                       \
+    } while(0)
+
+#define FT_DEBUG_PRINT_D(TAG, format, ...)      \
+    do {                                        \
+        if (LOG_LOCAL_LEVEL >= FT_LOG_DEBUG)    \
+        {                                       \
+            EARLY_LOGD(TAG, format, ##__VA_ARGS__); \
+        }                                       \
+    } while(0)
+    
+#define FT_DEBUG_PRINT_W(TAG, format, ...)      \
+    do {                                        \
+        if (LOG_LOCAL_LEVEL >= FT_LOG_WARN)     \
+        {                                       \
+            EARLY_LOGW(TAG, format, ##__VA_ARGS__); \
+        }                                       \
+    } while(0)
+
+#define FT_DEBUG_PRINT_V(TAG, format, ...)      \
+    do {                                        \
+        if (LOG_LOCAL_LEVEL >= FT_LOG_VERBOSE)  \
+        {                                       \
+            EARLY_LOGV(TAG, format, ##__VA_ARGS__); \
+        }                                       \
+    } while(0)
 
 #define FT_RAW_PRINTF(format, ...) PORT_KPRINTF(format, ##__VA_ARGS__)
 

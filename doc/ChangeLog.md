@@ -1,4 +1,12 @@
-# Phytium Standalone SDK 2024-10-15
+# Phytium Standalone SDK 2024-10-30 ChangeLog
+
+Change Log since 2024-10-28
+
+## common
+
+- refine efficiency of printing information
+
+# Phytium Standalone SDK 2024-10-15 ChangeLog
 
 Change Log since 2024-10-14
 
@@ -6,7 +14,7 @@ Change Log since 2024-10-14
 
 - fix the problem in CleanDmaTxdescs
 
-# Phytium Standalone SDK 2024-10-14 
+# Phytium Standalone SDK 2024-10-14 ChangeLog
 
 Change Log since 2024-10-08
 
@@ -114,7 +122,6 @@ Change Log since 2024-09-05
 ## arch
 
 Solve the data section copy out of bounds problem
-
 
 # Phytium Standalone SDK 2024-09-05 ChangeLog
 

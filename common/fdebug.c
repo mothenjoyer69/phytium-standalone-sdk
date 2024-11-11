@@ -115,10 +115,6 @@ _WEAK void FtDumpExtraLogInfo(const char *tag,  u32 log_level, const char *log_t
     va_end(ap);
     do
     {
-        if (LOG_LOCAL_LEVEL < log_level)
-        {
-            goto exit;
-        }
         DISPALY_CORE_NUM();
         if (strcmp(log_tag_letter, "31") == 0)
         {
@@ -144,11 +140,12 @@ _WEAK void FtDumpExtraLogInfo(const char *tag,  u32 log_level, const char *log_t
   
     }
     while (0);
-exit:
+
     memset(log_buf, 0, sizeof(log_buf));
-      LOG_SPIN_UNLOCK();
+    LOG_SPIN_UNLOCK();
 
 }
+
 _WEAK void FtDumpLogInfo(const char *tag,  u32 log_level, const char *log_tag_letter, const char *fmt, ...)
 {
     LOG_SPIN_LOCK();
@@ -159,10 +156,6 @@ _WEAK void FtDumpLogInfo(const char *tag,  u32 log_level, const char *log_tag_le
 
     do
     {
-        if (LOG_LOCAL_LEVEL < log_level)
-        {
-            goto exit;
-        }
         DISPALY_CORE_NUM();
         if (strcmp(log_tag_letter, "31") == 0)
         {
@@ -187,9 +180,9 @@ _WEAK void FtDumpLogInfo(const char *tag,  u32 log_level, const char *log_tag_le
 
     }
     while (0);
-exit :
-        memset(log_buf, 0, sizeof(log_buf));
-        LOG_SPIN_UNLOCK();
+
+    memset(log_buf, 0, sizeof(log_buf));
+    LOG_SPIN_UNLOCK();
 
 }
 
