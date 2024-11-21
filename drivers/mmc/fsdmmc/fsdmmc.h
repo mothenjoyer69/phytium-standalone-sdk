@@ -74,6 +74,7 @@ enum
 typedef struct
 {
     u8 *buf;
+    uintptr buf_dma; /* physical address for DMA */
     u32 blksz;
     u32 blkcnt;
     u32 datalen;

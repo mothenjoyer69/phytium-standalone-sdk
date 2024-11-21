@@ -363,6 +363,11 @@ static void FSDMMCHOST_CovertCommandInfo(sdmmchost_t *host, sdmmchost_transfer_t
         out_cmd->flag |= FSDMMC_CMD_FLAG_NEED_INIT;
     }
 
+    if ((kSD_ApplicationSendScr == cmd_ind)  || (kSD_ApplicationStatus == cmd_ind))
+    {
+        out_cmd->flag |= FSDMMC_CMD_FLAG_ADTC;
+    }
+
     out_cmd->cmdidx = in_trans->command->index;
     out_cmd->cmdarg = in_trans->command->argument;
     if (NULL != in_trans->data)
@@ -374,11 +379,13 @@ static void FSDMMCHOST_CovertCommandInfo(sdmmchost_t *host, sdmmchost_transfer_t
         {
             out_cmd->flag |= FSDMMC_CMD_FLAG_READ_DATA;
             out_data->buf = (uint8_t *)in_trans->data->rxData;
+            out_data->buf_dma = (uintptr)in_trans->data->rxData;
         }
         else
         {
             out_cmd->flag |= FSDMMC_CMD_FLAG_WRITE_DATA;
             out_data->buf = (uint8_t *)in_trans->data->txData;
+            out_data->buf_dma = (uintptr)in_trans->data->txData;
         }
 
         out_data->blksz = in_trans->data->blockSize;

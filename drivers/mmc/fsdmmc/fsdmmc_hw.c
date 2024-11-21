@@ -89,9 +89,9 @@ FError FSdmmcSetCardClk(uintptr base_addr, u32 clk_freq_hz)
     return FSdmmcSoftwareReset(base_addr, FSDMMC_TIMEOUT);
 }
 
-static const char *FSdmmcGetRespTypeStr(u32 hw_cmd)
+_UNUSED static const char *FSdmmcGetRespTypeStr(u32 hw_cmd)
 {
-    const char *str;
+    const char *str = "INVALID";
 
     switch (FSDMMC_CMD_RESP_MASK & hw_cmd)
     {

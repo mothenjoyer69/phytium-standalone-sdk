@@ -285,9 +285,9 @@ FError FSdmmcSendData(uintptr base_addr, boolean read, FSdmmcCmd *cmd_p)
         return FSDMMC_ERR_INVALID_BUF;
     }
 
-    if (((uintptr)(dat_p->buf) % FSDMMC_DMA_ADDR_ALIGN) != 0)
+    if (((uintptr)(dat_p->buf_dma) % FSDMMC_DMA_ADDR_ALIGN) != 0)
     {
-        FSDMMC_ERROR("Buffer %p can not be used for DMA.", dat_p->buf);
+        FSDMMC_ERROR("Buffer %p can not be used for DMA.", dat_p->buf_dma);
         return FSDMMC_ERR_INVALID_BUF;
     }
 
@@ -303,12 +303,12 @@ FError FSdmmcSendData(uintptr base_addr, boolean read, FSdmmcCmd *cmd_p)
 
     if (read)
     {
-        if ((cmd_p->flag & FSDMMC_CMD_FLAG_ADTC) && (dat_p->blksz > dat_p->datalen))
+        if (cmd_p->flag & FSDMMC_CMD_FLAG_ADTC)
         {
             FSdmmcSendAdtcCmd(base_addr, cmd_p);
         }
         /* read data */
-        FSdmmcSetReadDMA(base_addr, (uintptr)card_addr, blk_cnt, dat_p->buf);
+        FSdmmcSetReadDMA(base_addr, (uintptr)card_addr, blk_cnt, dat_p->buf_dma);
     }
     else
     {
@@ -316,7 +316,7 @@ FError FSdmmcSendData(uintptr base_addr, boolean read, FSdmmcCmd *cmd_p)
         FSDMMC_DATA_BARRIER();
 
         /* write data */
-        FSdmmcSetWriteDMA(base_addr, (uintptr)card_addr, blk_cnt, dat_p->buf);
+        FSdmmcSetWriteDMA(base_addr, (uintptr)card_addr, blk_cnt, dat_p->buf_dma);
     }
 
     return ret;

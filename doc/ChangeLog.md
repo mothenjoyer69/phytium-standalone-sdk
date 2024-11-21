@@ -1,3 +1,15 @@
+# Phytium Standalone SDK 2024-11-19 ChangeLog
+
+Change Log since 2024-11-06
+
+## driver
+
+- add buf_dma to the FSdmmcData struct
+
+## third-party
+
+- fix the problem in FSDMMCHOST_CovertCommandInfo
+
 # Phytium Standalone SDK 2024-10-30 ChangeLog
 
 Change Log since 2024-10-28

@@ -54,9 +54,9 @@
  * @param {uintptr} base_addr FSDMMC 控制器基地址
  * @param {uintptr} card_addr 读卡地址
  * @param {u32} blk_cnt 读卡的block数
- * @param {void} *buf_p 读卡的目的地址
+ * @param {uintptr} buf_p 读卡的dma目的地址
  */
-void FSdmmcSetReadDMA(uintptr base_addr, uintptr card_addr, u32 blk_cnt, void *buf_p)
+void FSdmmcSetReadDMA(uintptr base_addr, uintptr card_addr, u32 blk_cnt, uintptr buf_p)
 {
     FASSERT(buf_p);
 
@@ -105,9 +105,9 @@ void FSdmmcSetReadDMA(uintptr base_addr, uintptr card_addr, u32 blk_cnt, void *b
  * @param {uintptr} base_addr FSDMMC 控制器基地址
  * @param {uintptr} card_addr 写卡地址
  * @param {u32} blk_cnt 写卡的block数
- * @param {void} *buf_p 写卡的源地址
+ * @param {uintptr} buf_p 写卡的dma源地址
  */
-void FSdmmcSetWriteDMA(uintptr base_addr, uintptr card_addr, u32 blk_cnt, const void *buf_p)
+void FSdmmcSetWriteDMA(uintptr base_addr, uintptr card_addr, u32 blk_cnt, uintptr buf_p)
 {
     FASSERT(buf_p);
     u32 srch = UPPER_32_BITS((uintptr)buf_p); /* DMA传输源地址--> sd read buf */

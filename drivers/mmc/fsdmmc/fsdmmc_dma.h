@@ -42,10 +42,10 @@ extern "C"
 
 /************************** Function Prototypes ******************************/
 /* 设置读数据DMA配置 */
-void FSdmmcSetReadDMA(uintptr base_addr, uintptr card_addr, u32 blk_cnt, void *buf_p);
+void FSdmmcSetReadDMA(uintptr base_addr, uintptr card_addr, u32 blk_cnt, uintptr buf_p);
 
 /* 设置写数据DMA配置 */
-void FSdmmcSetWriteDMA(uintptr base_addr, uintptr card_addr, u32 blk_cnt, const void *buf_p);
+void FSdmmcSetWriteDMA(uintptr base_addr, uintptr card_addr, u32 blk_cnt, uintptr buf_p);
 
 #ifdef __cplusplus
 }
