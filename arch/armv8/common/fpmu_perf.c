@@ -13,7 +13,7 @@
  * 
  * FilePath: fpmu_perf.c
  * Created Date: 2023-10-31 08:59:04
- * Last Modified: 2023-11-15 09:31:01
+ * Last Modified: 2024-11-22 15:28:12
  * Description:  This file is for pmu uses a specific implementation of the api
  * 
  * Modify History:
@@ -33,6 +33,7 @@
 #define FPMU_DEBUG_TAG "FPMU"
 #define FPMU_ERROR(format, ...) FT_DEBUG_PRINT_E(FPMU_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FPMU_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(FPMU_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FPMU_DEBUG_D(format, ...) FT_DEBUG_PRINT_D(FPMU_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FPMU_DEBUG_W(format, ...) FT_DEBUG_PRINT_W(FPMU_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FPMU_DEBUG_E(format, ...) FT_DEBUG_PRINT_E(FPMU_DEBUG_TAG, format, ##__VA_ARGS__)
 
@@ -110,11 +111,11 @@ static void FPmuPrintEventBitmap(const FBitPerWordType *event_id_bitmap)
 
         if (event_id_bitmap[i / bit_length] & (1U << (i % bit_length)) && i < sizeof(events) / sizeof(EventInfo)) 
         {
-            FPMU_DEBUG_I("Event Number: 0x%04x, Event Mnemonic: %s, Description: %s\n", i, events[i].mnemonic, events[i].description);
+            FPMU_DEBUG_D("Event Number: 0x%04x, Event Mnemonic: %s, Description: %s\n", i, events[i].mnemonic, events[i].description);
         }
         else if(event_id_bitmap[i / bit_length] & (1U << (i % bit_length)))
         {
-            FPMU_DEBUG_I("Event Number: 0x%04zx, Event Mnemonic: Unknown, Description: Unknown\n", i);
+            FPMU_DEBUG_D("Event Number: 0x%04zx, Event Mnemonic: Unknown, Description: Unknown\n", i);
         }
     }
 }
@@ -135,13 +136,13 @@ void FPmuFeatureProbeDebugPrint(const FPmu *instance_p)
     /* Print PMU version */ 
 
     /* Print number of counters */
-    FPMU_DEBUG_I("Number of Counters: %u\n", instance_p->counter_num);
+    FPMU_DEBUG_D("Number of Counters: %u\n", instance_p->counter_num);
 
     /* Print raw event ID bitmaps */
-    FPMU_DEBUG_I("Raw Event ID 0: 0x%lx\n", instance_p->event_id_bitmap);
+    FPMU_DEBUG_D("Raw Event ID 0: 0x%lx\n", instance_p->event_id_bitmap);
 
     /* Print extended event ID bitmaps */
-    FPMU_DEBUG_I("Extended Event ID 0: 0x%llx\n", instance_p->event_ext_id_bitmap);
+    FPMU_DEBUG_D("Extended Event ID 0: 0x%llx\n", instance_p->event_ext_id_bitmap);
 
     FPmuPrintEventBitmap(&instance_p->event_id_bitmap) ;
 }

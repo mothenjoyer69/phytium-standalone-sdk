@@ -27,19 +27,14 @@
 #include <string.h>
 #include <stdio.h>
 #include "strto.h"
-#include "sdkconfig.h"
-#ifndef SDK_CONFIG_H__
-    #warning "Please include sdkconfig.h"
-#endif
+#include <stdlib.h>
 
 #ifdef CONFIG_USE_LETTER_SHELL
 #include "ftypes.h"
 #include "fdebug.h"
-#include "../src/shell.h"
+#include "shell.h"
 #include "ferror_code.h"
 
-#include "fdc_common_hw.h"
-#include "fdcdp.h"
 #include "media_test_example.h"
 
 /************************** Variable Definitions *****************************/
@@ -49,12 +44,12 @@ static void FMediaCmdUsage(void)
     printf("Usage:\r\n");
     printf("    media run \r\n");
     printf("        -- probe media,light the screen\r\n");
-   
 }
 
 static FError FMediaCmdEntry(int argc, char *argv[])
 {
     FError ret ;
+    u32 id ;
     if (argc < 2)
     {
         FMediaCmdUsage();
@@ -64,10 +59,15 @@ static FError FMediaCmdEntry(int argc, char *argv[])
     {
         ret = FMediaExample();
     }
+    if(!strcmp(argv[1], "deinit"))
+    {
+        id = strtoul(argv[2], NULL, 0);
+        FMediaDeInit(id);
+    }
 
     return  ret;
 }
 
 
 SHELL_EXPORT_CMD(SHELL_CMD_TYPE(SHELL_TYPE_CMD_MAIN), media, FMediaCmdEntry, test media);
-#endif //CONFIG_USE_LETTER_SHELL
+#endif

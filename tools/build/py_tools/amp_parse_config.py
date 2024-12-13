@@ -8,11 +8,10 @@ import re
 import subprocess
 import shutil
 class ConfigManager:
-    def __init__(self, file_path, required_vars, combined_data, bootstrap):
+    def __init__(self, file_path, required_vars, combined_data):
         self.file_path = file_path
         self.required_vars = required_vars
         self.combined_data = combined_data
-        self.bootstrap = bootstrap
         self.overlap_code = None
         self.config_file_path = None
         
@@ -25,10 +24,6 @@ class ConfigManager:
             # 检查配置参数 "CONFIG_IMAGE_LOAD_ADDRESS" 和 "CONFIG_IMAGE_MAX_LENGTH" 是否存在重叠。
             # 此方法确保这些参数在不同配置中没有重叠的值，这可能导致冲突。
             overlap_code = config_manager.check_overlap()
-
-            # 检查引导地址是否在有效范围内。
-            # 此方法验证配置中指定的引导地址是否没有超出预期的内存范围。
-            config_manager.check_bootstrap_in_range()
             
             # 检索配置文件的路径。
             # 此方法提取并返回配置文件所在的路径。
@@ -155,7 +150,6 @@ class ConfigManager:
                 load_addr2, max_length2 = config_values[file_paths[j]].values()
                 if not (load_addr1 + max_length1 <= load_addr2 or load_addr2 + max_length2 <= load_addr1):
                     overlap_check = False
-                    
         print(config_manager.format_overlap_result(config_values, overlap_check))
     
         if not overlap_check :
@@ -182,57 +176,6 @@ class ConfigManager:
 
         return '\n'.join(formatted_output)
     
-    def check_bootstrap_in_range(self):
-        bootstrap_address = self.bootstrap
-        config_values = self.overlap_code
-        # 将bootstrap地址从十六进制字符串转换为整数
-        bootstrap_int = int(bootstrap_address, 16)
-        bootstrap_check = True
-        # 检查bootstrap地址是否在任何配置文件指定的范围内
-        for values in config_values.values():
-            load_address = values["CONFIG_IMAGE_LOAD_ADDRESS"]
-            max_length = values["CONFIG_IMAGE_MAX_LENGTH"]
-            if load_address <= bootstrap_int < (load_address + max_length):
-                bootstrap_check = False
-
-        print("Bootstrap地址是否在范围外:", bootstrap_check)
-
-        print(config_manager.format_bootstrap_check(bootstrap_address,config_values,bootstrap_check))
-        
-        if bootstrap_check!= True:
-            sys.exit("error: boot 加载地址非法")
-            
-        return True
-    
-    
-    def format_bootstrap_check(self,bootstrap_address, config_values, bootstrap_check):
-        formatted_output = ["Bootstrap 检查结果:"]
-        bootstrap_int = int(bootstrap_address, 16)
-
-        formatted_output.append(f"地址：{bootstrap_address} ({bootstrap_int})")
-
-        for file, values in config_values.items():
-            load_address = values["CONFIG_IMAGE_LOAD_ADDRESS"]
-            max_length = values["CONFIG_IMAGE_MAX_LENGTH"]
-            end_address = load_address + max_length
-            formatted_output.append(f"文件: {file}")
-            formatted_output.append(f"  范围: {hex(load_address)} - {hex(end_address)}")
-
-            if load_address <= bootstrap_int < end_address:
-                formatted_output.append("  结果: Bootstrap 地址位于此范围内")
-            else:
-                # formatted_output.append("  结果: Bootstrap 地址不在此范围内")
-                pass
-            
-        if bootstrap_check:
-            pass
-            # formatted_output.append("\n结论: Bootstrap 地址不与任何配置文件的范围重叠。")
-        else:
-            formatted_output.append("\n结论: Bootstrap 地址与至少一个配置文件的范围重叠。")
-
-        return '\n'.join(formatted_output)
-    
-    
     def configs_path_get(self):
         # 读取每个配置文件中的变量值
         for name, data in self.combined_data.items():
@@ -253,7 +196,6 @@ class ConfigManager:
                         key, value = line.strip().split('=', 1)
                         values[key] = value
                         break
-        values["CONFIG_IMAGE_LOAD_ADDRESS"] = self.bootstrap
         # 返回值为最终用于boot 自适应配置的值
         return values
 
@@ -322,7 +264,11 @@ def create_build_and_file(build_path, filename):
 def execute_make_commands(combined_group, additional_config):
     master_flag = 0 # master_flag = 1 表示该combined_group已经有host core
     out_elf_path = []
+    bootstrap_flag = 0 # bootstrap_flag = 1 表示该combined_group已经有bootstrap core
     for name, data in combined_group.items():
+        if name == "bootstrap":
+            bootstrap_flag = 1
+            continue
         path = data[0]
         core = data[1]
         master = data[2]
@@ -371,8 +317,12 @@ def execute_make_commands(combined_group, additional_config):
         if result != 0:
             print(f"Error: Command 'make all -j' failed with exit code {result}", file=sys.stderr)
             sys.exit(result)
+        for file in os.listdir(path):
+                if file.endswith('.elf'):
+                    elf_file_path = os.path.join(path, file)
+                    out_elf_path.append(elf_file_path)
     # 找到组的所有子镜像的elf文件
-    out_elf_path = find_elf_files(combined_group)        
+    # out_elf_path = find_elf_files(combined_group)        
     if master_flag == 1:#需要进行第一轮主从核的打包
         print("****************************************************************.")
         print(f"master_flag = {master_flag}, master core need to build now.")
@@ -401,13 +351,14 @@ def execute_make_commands(combined_group, additional_config):
         else:
             sys.exit(f"错误：路径 {full_path} 不存在。")
     else:#非主从核的打包组，每个镜像需要配置核心id
-        for name, data in combined_group.items():
-            core = data[1]
-            path = data[0]
-            if (core == 10000):
-                print(f"Error: {name}:{path}")
-                print(f"master = {master} ,master core need to select a core.")
-                sys.exit(result)
+        if bootstrap_flag == 0:
+            for name, data in combined_group.items():
+                core = data[1]
+                path = data[0]
+                if (core == 10000):
+                    print(f"Error: {name}:{path}")
+                    print(f"master = {master} ,master core need to select a core.")
+                    sys.exit(result)
     print(f"out_elf_path:{out_elf_path}")
     return out_elf_path
 
@@ -444,27 +395,6 @@ def replace_config_values(config_path, config_data):
     except IOError:
         print(f"无法写入文件 {config_path}")
 
-def select_and_replace_config(data, user_path,outpath):
-    # 确定要选择的配置文件
-    config_file_name = "default_aarch32.config" if data.get('CONFIG_ARCH_EXECUTION_STATE') == '"aarch32"' else "default_aarch64.config"
-
-    # 检查配置文件是否存在于用户指定的路径
-    config_file_path = os.path.join(user_path, config_file_name)
-    if not os.path.isfile(config_file_path):
-        print(f"错误：在路径 {user_path} 下未找到文件 {config_file_name}。")
-        return
-
-    # 复制配置文件为 current_config.config
-    current_config_path = os.path.join(outpath, "sdkconfig")
-    shutil.copy(config_file_path, current_config_path)
-    print(f"已将 {config_file_name} 复制为 current_config.config。")
-
-    
-    replace_config_values(current_config_path,data)
-
-    print("已更新 current_config.config 文件。")
-
-
 def make_clean_commands(config_data, configs_key):
     if configs_key in config_data:
         configs = config_data[configs_key]['configs']
@@ -486,6 +416,64 @@ def check_amp_config_in_json(second_person, amp_config_env):
         return second_person["configs"][amp_config_env]
     return None
 
+def check_duplicates_items(combined_data):
+    # 检查路径是否存在相同项目
+    path_items = []
+    for name, data in combined_data.items():
+        path_items.append(data[0])
+    print(f"path_items:{path_items}")
+    duplicates = [item for item in set(path_items) if path_items.count(item) > 1]
+    if duplicates:
+        sys.exit(f"Duplicate path_items found:{duplicates}")
+
+    # 检查core是否相同
+    core_items = []
+    for name, data in combined_data.items():
+        core_items.append(data[1])
+    print(f"core_items:{core_items}")
+    duplicates = [item for item in set(core_items) if core_items.count(item) > 1 and item != 10000]
+    if duplicates:
+        sys.exit(f"Duplicate core_items found:{duplicates}")
+
+def read_config(file_path):
+        # 用于存储配置项的字典
+        config = {}
+
+        # 打开并读取配置文件
+        with open(file_path, 'r') as file:
+            for line in file:
+                # 跳过注释行（以 '#' 开头的行）
+                if line.startswith('#') or line.strip() == "":
+                    continue
+
+                # 移除行末的换行符并解析配置项和值
+                line = line.strip()
+
+                # 只处理带有 '=' 的行
+                if '=' in line:
+                    key, value = line.split('=', 1)
+                    config[key.strip()] = value.strip()
+
+        return config
+
+def check_config_values(config,variables,core):
+    # 检查是否包含 CONFIG_USE_MSDF 和 CONFIG_MSDF_CORE_ID
+    use_msdf = config.get(variables[0])
+    msdf_core_id = config.get(variables[1])
+
+    # 判断 CONFIG_USE_MSDF 是否等于 y
+    if use_msdf == 'y':
+        print("CONFIG_USE_MSDF is enabled (y).")
+    else:
+        sys.exit("CONFIG_USE_MSDF is not enabled.")
+
+    
+    # 输出 CONFIG_MSDF_CORE_ID 的值
+    if int(msdf_core_id) != core:
+        sys.exit(f"CONFIG_MSDF_CORE_ID is set to {msdf_core_id},not match with core id {core}.")
+    else:
+        print("CONFIG_MSDF_CORE_ID set OK.")
+    
 if __name__ == "__main__":
     build_path = os.getcwd()
     file_path = os.path.join(build_path, 'amp_config.json')
@@ -519,34 +507,38 @@ if __name__ == "__main__":
         for config in second_person["configs"]:
             print(f"{config}:",second_person["configs"][config])
         sys.exit("error:  环境变量AMP_CONFIG不存在。请使用 make amp_make AMP_CONFIG=config<num> (Error: The AMP_CONFIG environment variable does not exist. Use make amp_make AMP_CONFIG=config<num>)")
-
-    
+        
     # 配置文件解析
     # 需要对比提取的规则
     required_vars = ["CONFIG_ARCH_NAME", "CONFIG_BOARD_NAME", "CONFIG_ARCH_EXECUTION_STATE", "CONFIG_SOC_NAME", "CONFIG_TARGET_TYPE_NAME","CONFIG_SOC_CORE_NUM"]
     num_members = len(second_person["configs"][amp_config_env])
 
-    bootstrap = second_person["configs"][amp_config_env][0]["bootstrap"]
-    if (bootstrap == None):
-        sys.exit("error:  boot 加载地址未配置。请配置。(error: Boot loading address is not configured. Please configure.)")
     combined_data = {}
-    for i in range(1,num_members):#合并配置项，用于统一检查
-        print(f"开始解析第{i}个配置项")
+    for i in range(0,num_members):#合并配置项，用于统一检查
+        print(f"开始解析第{i}个配置组")
         combined_data.update(second_person["configs"][amp_config_env][i])
     print(combined_data)
+    check_duplicates_items(combined_data)
+    
     # 实例化配置管理器
-    config_manager = ConfigManager(file_path, required_vars, combined_data, bootstrap)
+    config_manager = ConfigManager(file_path, required_vars, combined_data)
     overlap_code,config_file_path,config_values = config_manager.prase_and_check_configs()
     
 
     # 新建一个list，用于存储所有配置项的路径
     build_elf_paths = []
-    # 开始根据规则对配置进行逐个加载与编译进行
-    for i in range(1,num_members):
-        combined_group = second_person["configs"][amp_config_env][i]
-        build_elf_paths.extend(execute_make_commands(combined_group,config_values))
-        
-    print(f"编译完成，生成的elf文件路径：{build_elf_paths}")
+    if num_members > 1:
+        # 开始根据规则对配置进行逐个加载与编译进行,0作为bootstrap引导最后打包
+        for i in range(1,num_members):
+            combined_group = second_person["configs"][amp_config_env][i]
+            build_elf_paths.extend(execute_make_commands(combined_group,config_values))
+    
+    # 对主工程进行打包
+    main_prj_slave = second_person["configs"][amp_config_env][0]
+    if len(main_prj_slave) != 1:
+        build_elf_paths.extend(execute_make_commands(main_prj_slave,config_values))
+    
+    print(f"从工程编译完成，生成的elf文件路径：{build_elf_paths}")
     pack_elf_file_name = "packed.bin"
     if os.path.exists(pack_elf_file_name):
         os.remove(pack_elf_file_name)
@@ -556,22 +548,38 @@ if __name__ == "__main__":
     print(f"开始将{build_elf_paths}打包进{pack_elf_file_name}文件")
     pack_elf_files(build_elf_paths,pack_elf_file_name)
     
+    main_prj = second_person["configs"][amp_config_env][0]
+    bootstrap_error_flag = 0
+    print(f"main_prj:{main_prj}")
+    for name, data in main_prj.items():
+        if name == 'bootstrap':
+            path = data[0]
+            core = data[1]
+            master = data[2]
+            file = data[3]
+            full_path = os.path.join(path, 'configs/'+file)
+            config_name = file.replace('.config', '')
+            bootstrap_error_flag = 1
+    if bootstrap_error_flag == 0:
+        sys.exit(f"error name found:{name}")
+    # 读取配置文件
+    config_data = read_config(full_path)
+    # 检查配置项的值
+    check_config_values(config_data,["CONFIG_USE_MSDF", "CONFIG_MSDF_CORE_ID"],core)
+
     sdk_path = os.environ.get('SDK_DIR')
-    select_and_replace_config(config_values,sdk_path + f'/tools/build/boot_code/configs',sdk_path + f'/tools/build/boot_code')
-    
     # 创建特征文件 user_make.mk 会检查
     create_build_and_file(build_path,'amp_packed.c')
-    print(f"build_out_path:{build_path}")
     # 更新sdkconfig.h文件
-    cmd = [f"make -C {sdk_path}/tools/build/boot_code gen_kconfig"]
-    result = subprocess.call(cmd, shell=True, cwd=build_path)
+    command = [f"make load_kconfig LOAD_CONFIG_NAME={config_name}"]
+    print(f"执行命令：{command}")
+    result = subprocess.call(command, shell=True, cwd=path)
     if result != 0:
-        print(f"Error: Command 'make -C {sdk_path}/tools/build/boot_code gen_kconfig' failed with exit code {result}", file=sys.stderr)
+        print(f"Error: Command '{command}' failed with exit code {result}", file=sys.stderr)
         sys.exit(result)
-                
-    cmd = [f"make -C {sdk_path}/tools/build/boot_code all -j AMP_IMG_EXPORT_IMG={build_path}/packed.bin BUILD_OUT_PATH={build_path}/build/ IMAGE_OUTPUT={build_path}/ IMAGE_OUT_NAME=packed_image"]
+    cmd = [f"make all -j BUILD_IMAGE_CORE_NUM={core} BUILD_AMP_CORE=y  IMAGE_OUT_NAME=packed_image"]
     result = subprocess.call(cmd, shell=True, cwd=build_path)
     if result != 0:
         print(f"Error: Command 'make all -j' failed with exit code {result}", file=sys.stderr)
         sys.exit(result)
-    
+        

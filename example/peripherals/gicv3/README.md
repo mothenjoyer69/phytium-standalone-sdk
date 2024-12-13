@@ -96,7 +96,8 @@
 
 > `<font size="1">`描述构建、烧录下载镜像的过程，列出相关的命令 `</font><br />`
 
-- 以E2000Q为例：
+- 配置bootstrap引导程序, 具体配置方法请参考[多元异构系统部署](../../system/amp/README.md)
+- 也可以直接使用默认配置好的，以E2000Q为例：
 
 通过amp_config.json我们可以看到config0，config1分别代表目录下的aarch64、aarch32配置项，输入：
 

@@ -37,8 +37,7 @@
 
 #ifdef CONFIG_USE_LETTER_SHELL
 #include "shell.h"
-#include "i2s_dp_rx_example.h"
-#include "i2s_dp_tx_example.h"
+#include "i2s_rx_example.h"
 #include "i2s_dp_init.h"
 
 /* usage info function for i2s example */
@@ -47,10 +46,8 @@ static void FI2sExampleUsage(void)
     printf("Usage:\r\n");
     printf("i2s media\r\n");
     printf("-- run I2S DP media.\r\n");
-    printf("i2s rx_example\r\n");
+    printf("i2s example\r\n");
     printf("-- run I2S RX example.\r\n");
-    printf("i2s tx_example\r\n");
-    printf("-- run I2S TX example.\r\n");
     printf("i2s stop\r\n");
     printf("-- stop I2S RX and TX task.\r\n");
 }
@@ -77,20 +74,9 @@ static int FI2SCmdEntry(int argc, char *argv[])
         return ret;
     }
 
-    if (!strcmp(argv[1], "rx_example"))
+    if (!strcmp(argv[1], "example"))
     {
-        ret = FI2sDdmaDpRxExample();
-        if (ret != FT_SUCCESS)
-        {
-            printf("FI2s transmmit error: 0x%x\r\n", ret);
-            return ret;
-        }
-        return ret;
-    }
-
-    if (!strcmp(argv[1], "tx_example"))
-    {
-        ret = FI2sDdmaDpTxExample();
+        ret = FI2sDdmaDpExample();
         if (ret != FT_SUCCESS)
         {
             printf("FI2s transmmit error: 0x%x\r\n", ret);
@@ -101,8 +87,7 @@ static int FI2SCmdEntry(int argc, char *argv[])
 
     if (!strcmp(argv[1], "stop"))
     {
-        ret = FI2sDdmaDpRxStopWork();
-        ret = FI2sDdmaDpTxStopWork();
+        ret = FI2sDdmaDpStopWork();
         if (ret != FT_SUCCESS)
         {
             printf("FI2S stop error :0x%x\r\n", ret);

@@ -244,6 +244,39 @@ config MMU_DEBUG_PRINTS
 endmenu
 
 
+menu "multi-core system deployment framework"
+
+config USE_MSDF
+    bool
+    prompt "Use multi-core system deployment framework"
+    default n
+    help
+        Enable multi-core system deployment framework
+if USE_MSDF
+
+choice
+    prompt "MSDF selection"
+    default MSDF0
+
+config MSDF0
+    bool "Select the specified core to start"
+config MSDF1
+    bool "Multi-core designate a core to boot"
+# config MSDF2
+#     bool "Deploy using AMP method or other method"
+
+endchoice
+
+config MSDF_CORE_ID
+    int
+    prompt "MSDF core id"
+    default 0
+    depends on MSDF0 || MSDF1 
+
+endif
+
+endmenu
+
 config MMU_PAGE_SIZE
     hex
     default 0x1000

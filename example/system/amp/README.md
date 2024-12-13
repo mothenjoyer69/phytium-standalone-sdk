@@ -1,4 +1,9 @@
-# 多元异构系统部署
+# 多元异构系统部署 V1.1
+
+> 版本：V1.0 since 2024.03.14
+> V1.0 版的多元异构部署完成了多核裸机以及部分freertos的基本部署需求。
+> 版本：V1.1 since 2024.12.02
+> V1.1 版的多元异构部署由MSDF (multi-core system deployment framework)与镜像编译打包工具组合而成，不再需要单独构建引导工程，降低工程的复杂度，只需要主工程在编译过程中配置好多核启动以及修改配置脚本即可。
 
 ## 1. 例程介绍
 
@@ -31,6 +36,17 @@
 - `libmetal_configs.h`：包含了libmetal库的配置，如Device name、irq_info等。
 - `memory_layout.h`：包含了openamp多核在系统内存分配，如共享内存位置、内存属性、资源表位置、vrings传输通道等。
 - `openamp_configs.h`：包含了openamp库的配置，如rpmsg的name service、address等。
+
+## 3. 多核启动（MSDF）
+
+多核启动（MSDF）：多核启动（MSDF）是一种多核系统启动的机制，它允许多个核同时启动,也允许镜像在指定核心启动(启动阶段的核心切换aarch32架构下暂不支持)，并在启动过程中协同工作，以达到最佳的性能。在构建工程下，通过命令：`make menuconfig`
+
+![1733111385749](./amp_tools_example/figs/1733111385749.png)
+
+两种方式：
+
+1. MSDF1：Select the specified core to start,选择一个核心启动，其他核心处于待命状态（适合AMP主核启动，从核由AMP主核动态加载）。
+2. MSDF2：Multi-core designate a core to boot，多核指定一个核心启动引导，启动镜像组合上标记分配的核心。
 
 ### 2.1 依赖关系
 
@@ -71,7 +87,7 @@ $(SDK_DIR)/tools/build/
                 "_config[num]_":"镜像配置,每一个镜像配置由多个例程路径的配置组合构成,是需要保证芯片型号以及aarch架构一致性",
                 "config[num]":[
                     {
-                        "bootstrap":"boot_code文件启动引导的链接地址,由此代码启动多核镜像"
+                        "bootstrap":"boot模块的引导工程,由此镜像工程编译生成的镜像文件，启动引导多核镜像，是多核必须配置项,且位置在第一个组合中"
                     },
                     {
                         "_path[num]_":"AMP关联路径配置,每个路径指定一个核心的镜像工程所需指定的配置",
@@ -87,50 +103,48 @@ $(SDK_DIR)/tools/build/
         {
             "config0":[
                 {
-                    "bootstrap":"0xb0120000"
+                    "bootstrap":["./",0,0,"e2000q_aarch64_demo_template.config"]
                 },
                 {
-                    "path0":["./",0,0,"e2000q_aarch64_demo_template.config"],
                     "path1":["../amp1",1,0,"e2000q_aarch64_demo_template.config"],
-                    "path2":["../amp2",2,0,"e2000q_aarch64_demo_template.config"]
+                    "path2":["../amp2",2,0,"e2000q_aarch64_demo_template.config"],
+                    "path3":["../amp3",3,0,"e2000q_aarch64_demo_template.config"]
                 }
             ],
             "config1":[
                 {
-                    "bootstrap":"0xb0120000"
+                    "bootstrap":["./",2,0,"e2000q_aarch32_demo_template.config"]
                 },
                 {
-                    "path0":["./",0,0,"e2000q_aarch32_demo_template.config"],
                     "path1":["../amp1",1,0,"e2000q_aarch32_demo_template.config"],
-                    "path2":["../amp2",2,0,"e2000q_aarch32_demo_template.config"]
+                    "path2":["../amp2",0,0,"e2000q_aarch32_demo_template.config"],
+                    "path3":["../amp3",3,0,"e2000q_aarch32_demo_template.config"]
                 }
             ],
             "config2":[
                 {
-                    "bootstrap":"0xb0120000"
+                    "bootstrap":["./",0,0,"e2000d_aarch64_demo_template.config"]
                 },
                 {
-                    "path0":["./",0,0,"e2000d_aarch64_demo_template.config"],
                     "path1":["../amp1",1,0,"e2000d_aarch64_demo_template.config"]
                 }
             ],
             "config3":[
                 {
-                    "bootstrap":"0xb0120000"
+                    "bootstrap":["./",0,0,"e2000d_aarch32_demo_template.config"]
                 },
                 {
-                    "path0":["./",0,0,"e2000d_aarch32_demo_template.config"],
                     "path1":["../amp1",1,0,"e2000d_aarch32_demo_template.config"]
                 }
             ]
-        }    
+        }  
     }
 ]
 ```
 
 1. 在json文件中，因为无法添加注释，所以创建两个对象，第一个对象{...}是配置举例，第二个对象{...}才是配置实例。
 
-2. `bootstrap`启动引导程序的链接地址，也就是tools/build/boot_code(用来引导多核心启动镜像的代码)目录中代码的链接地址。（bootstrap名称不可更改）
+2. `bootstrap`启动引导工程的配置，多核启动必须配置项。（bootstrap名称不可更改）
 
 3. `configs`配置项集合，对象值可以只添加一个配置组合，也可以添加多个，如E2000D aarch32组成一种配置组合，E2000D aarch64组成另外一种配置组合。（configs名称不可更改）
 
@@ -193,7 +207,7 @@ make amp_make AMP_CONFIG=config0
 
 - 此编译编译启动框架利用Python脚本来进行自动化操作：
 
-```
+```makefile
 amp_make:
 # 基于当前目录下current_config.config 进行amp 操作
 	$(PYTHON) $(SDK_PYTHON_TOOLS_DIR)/amp_parse_config.py

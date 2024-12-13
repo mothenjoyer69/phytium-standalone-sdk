@@ -51,5 +51,19 @@ load_phytiumpi_aarch32:
 load_phytiumpi_aarch64:
 	$(MAKE) load_kconfig LOAD_CONFIG_NAME=phytiumpi_aarch64_firefly_apu
 
+backupconfig:
+	$(MAKE) -C ./ backup_kconfig
+	$(MAKE) -C ../rpu_running backup_kconfig
+
+menuconfig_apu:
+	$(MAKE) -C ./ menuconfig
+
+menuconfig_rpu:
+	$(MAKE) -C ../rpu_running menuconfig
+
+clean_all:
+	$(MAKE) -C ./ clean
+	$(MAKE) -C ../rpu_running clean
+
 boot:
 	cp ./$(IMAGE_OUT_NAME).elf $(USR_BOOT_DIR)/apu_libmetal_core0.elf

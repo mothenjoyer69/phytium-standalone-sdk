@@ -42,7 +42,6 @@
 
 /***************** Macros (Inline Functions) Definitions *********************/
 #define TEST_BUFFER_SIZE         120
-#define SPI_ROUTE_TRANS_LENGTH   5
 /**************************** Type Definitions *******************************/
 
 /************************** Variable Definitions *****************************/
@@ -252,10 +251,8 @@ static int FGicSpiRouteTest(FPl011 *uart_p)
             FGIC_ERROR("master recive time out");
             goto end_label;
         }
-
-        FCacheDCacheInvalidateLine((intptr)share_flg_pointor);
     }
-    FCacheDCacheInvalidateLine((intptr)share_recv_buffer);
+
     for (i = 0; i < SPI_ROUTE_TRANS_LENGTH; i++)
     {
         if (share_recv_buffer[i] != send_buffer[i])

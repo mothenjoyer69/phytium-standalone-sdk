@@ -102,14 +102,11 @@ i2s media
 ```
 ![cmd](fig/i2s_media.png)
 ```
-i2s rx_example
+i2s example
 ```
-![cmd ](fig/cmd_rx_example.png)
+![alt text](fig/cmd_example.png)
 
 ```
-i2s tx_example
-```
-![cmd](fig/cmd_tx_example.png)
 
 ## 3. 如何解决问题
 

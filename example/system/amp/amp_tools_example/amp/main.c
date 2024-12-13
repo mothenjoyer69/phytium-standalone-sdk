@@ -58,7 +58,7 @@ int main()
     u32 cnt = 0 ; 
     GetCpuId(&cpu_id);
 
-    fsleep_millisec(10) ;/* 等待10ms，确保其他核心启动完毕,避免打印收到干扰 */
+    fsleep_millisec(15) ;/* 等待15ms，确保其他核心启动完毕,避免打印收到干扰 */
 
     while (cnt < PRINT_CNT)
     {
@@ -68,6 +68,7 @@ int main()
         LOG_SPIN_UNLOCK();
     }
     
+    fsleep_millisec(150) ;/* 等待其他核心自旋锁阶段打印完毕 */
     cnt = 0;
     while (cnt < PRINT_CNT)
     {
@@ -75,7 +76,7 @@ int main()
         cnt ++ ;
     }
 
-    fsleep_millisec(150) ;/* 等待其他核心自旋锁阶段打印完毕 */
+    fsleep_millisec(550) ;/* 等待其他核心自旋锁阶段打印完毕 */
     
     cnt = 0;
     while (cnt < PRINT_CNT)

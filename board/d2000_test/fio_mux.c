@@ -64,6 +64,12 @@ void FIOPadSetGpioMux(u32 gpio_id, u32 port_id, u32 pin_id)
         {
             switch (pin_id)
             {
+            case 3: /* gpio 1-a-3 */
+                FIOCtrlSetFunc(&ioctrl, FIOCTRL_LPC_LAD0_PAD, FIOCTRL_FUNC1);
+                break;
+            case 4: /* gpio 1-a-4 */
+                FIOCtrlSetFunc(&ioctrl, FIOCTRL_LPC_LAD1_PAD, FIOCTRL_FUNC1);
+                break;
             case 5: /* gpio 1-a-5 */
                 FIOCtrlSetFunc(&ioctrl, FIOCTRL_SPI0_CSN0_PAD, FIOCTRL_FUNC1);
                 break;

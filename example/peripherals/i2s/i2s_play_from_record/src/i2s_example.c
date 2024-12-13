@@ -235,8 +235,8 @@ FError FI2sDdmaDeviceTx(u32 chan_id, u32 work_mode, uintptr src, fsize_t total_b
         bdl_desc_config[loop].current_desc_num = loop;
         bdl_desc_config[loop].src_addr = (uintptr)(src + per_buff_len * loop);
         bdl_desc_config[loop].trans_length = per_buff_len;
-        bdl_desc_config[loop].ioc = TRUE;
     }
+        bdl_desc_config[bdl_num -1].ioc = TRUE;
     /* set BDL descriptor list with descriptor configs */
     for (fsize_t loop = 0; loop <  bdl_num; loop++)
     {
@@ -297,9 +297,8 @@ FError FI2sDdmaDeviceRX(u32 chan_id, u32 work_mode, uintptr src, fsize_t total_b
         bdl_desc_config[loop].current_desc_num = loop;
         bdl_desc_config[loop].src_addr = (uintptr)(src + per_buff_len * loop);
         bdl_desc_config[loop].trans_length = per_buff_len;
-        bdl_desc_config[loop].ioc = TRUE;
     }
-
+        bdl_desc_config[bdl_num -1].ioc = TRUE;
     /* set BDL descriptor list with descriptor configs */
     for (fsize_t loop = 0; loop <  bdl_num; loop++)
     {
@@ -332,7 +331,7 @@ FError FI2sDdmaPlayExample(void)
     const u32 ddma_id = ddma_ctrl_id; /* I2S所绑定的DDMA */
     u32 total_byte =  TX_RX_BUF_LEN; /* 接收音频的最大长度，超过此长度将覆盖原有音频，此值为自定义 */
     u32 per_buffer_len = PER_BUFFER_SIZE; /* 每一个BDL描述符所负责的数据长度，请保持total_byte是per_buffer_len的倍数 */
-    u32 word_length = AUDIO_PCM_STREAM_WORD_LENGTH_24; /* 24-bits word length */
+    u32 word_length = AUDIO_PCM_STREAM_WORD_LENGTH_16; /* 16-bits word length */
 
 #if defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_E2000D_DEMO_BOARD)
     ret = FI2sEs8336Init(word_length);

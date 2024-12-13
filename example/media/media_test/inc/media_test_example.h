@@ -57,7 +57,7 @@ void FMediaInterruptInit(void);
 void FMediaInterruptDeinit(void);
 
 /*deinit the dc*/
-FError FMediaChannelDeinit(u32 id);
+void FMediaDeInit(u32 index);
 
 /*the demo for testing the media*/
 void FMediaDisplayDemo(void);

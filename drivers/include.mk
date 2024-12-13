@@ -155,21 +155,8 @@ ifdef CONFIG_ENABLE_SCMI_MHU
 	BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/scmi/fscmi_mhu
 endif
 
-ifdef CONFIG_USE_MEDIA
-
-	ifdef CONFIG_ENABLE_FDC_DP
-		BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/media/fdcdp/Dc \
-					$(DRV_CUR_DIR)/media/fdcdp/Dp \
-					$(DRV_CUR_DIR)/media/fdcdp
-	else
-	    ifdef CONFIG_TARGET_ARMV8_AARCH64
-			BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/media/fdcdp_lib/inc 
-		else
-			BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/media/fdcdp_lib/inc 
-		endif
-		
-	endif
-
+ifdef CONFIG_USE_FMEDIA
+		BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/media/fdcdp	
 endif
 
 #i2s

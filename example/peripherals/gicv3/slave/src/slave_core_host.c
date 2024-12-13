@@ -40,5 +40,4 @@ void SlaveInit(void)
 {
     SlaveCoreSpiEarlyInit();
     SlaveCoreSgiEarlyInit();
-    printf("SlaveInit ready.\r\n");
 }

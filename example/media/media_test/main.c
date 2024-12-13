@@ -30,7 +30,6 @@
 
 #ifdef CONFIG_USE_LETTER_SHELL
 #include "shell_port.h"
-#include "media_timer.h"
 #endif
 
 #include "media_test_example.h"
@@ -46,6 +45,7 @@
 /************************** Function Prototypes ******************************/
 
 /************************** Function *****************************************/
+extern void MediaTimerLoop(void);
 
 int main()
 {
@@ -56,4 +56,5 @@ int main()
     FMediaExample();
 #endif
     return 0;
+
 }

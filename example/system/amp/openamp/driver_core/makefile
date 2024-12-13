@@ -15,6 +15,20 @@ USR_BOOT_DIR		?= /mnt/d/tftpboot
 # 设置启动镜像名
 USER_BOOT_IMAGE    ?= baremetal
 
+backupconfig:
+	$(MAKE) -C ../device_core backup_kconfig
+	$(MAKE) -C ./ backup_kconfig
+
+menuconfig_dev:
+	$(MAKE) -C ../device_core menuconfig
+
+menuconfig_drv:
+	$(MAKE) -C ./ menuconfig
+
+clean_all:
+	$(MAKE) -C ./ clean
+	$(MAKE) -C ../device_core clean
+
 # 完成编译
 boot:
 	make all -j

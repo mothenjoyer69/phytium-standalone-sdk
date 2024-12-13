@@ -32,13 +32,14 @@
 #include "fsleep.h"
 #include "fassert.h"
 #include "fmmu.h"
-#include "fdcdp.h"
 #include "fdc.h"
+#include "fdp.h"
+#include "fdcdp.h"
 #include "fdp_hw.h"
 #include "fdc_hw.h"
-#include "fdc_common_hw.h"
+#include "fdcdp_crtc.h"
+#include "fdcdp_reg.h"
 #include "media_test_example.h"
-#include "fparameters.h"
 
 /************************** Variable Definitions *****************************/
 static FDcDp dcdp_config;
@@ -48,7 +49,32 @@ static void FMediaHpdBreakCallback(void *args, u32 index);
 static void FMediaHpdConnectCallback(void *args, u32 index);
 static void FMediaAuxTimeoutCallback(void *args, u32 index);
 static void FMediaAuxErrorCallback(void *args, u32 index);
-static void FMediaIrqSet(FDcDp *instance_p);
+static void FMediaIrqSet(FDcDp *instance);
+
+typedef struct
+{
+    u32 bit_depth;
+    u32 bpc;
+    u32 color_depth;
+    u32 clock_mode;
+    u32 color_rep;
+    u32 width;
+    u32 height;
+    u32 multi_mode;
+} FuserCfg;
+
+static const FuserCfg user_cfg = {
+    .bit_depth = 8,
+    .bpc = 8,
+    .color_depth = 32,
+    .clock_mode = 1,
+    .color_rep = 0,
+    .width = 640,
+    .height = 480,
+    .multi_mode = 0/*0:clone, 1 :horz, 2:vert*/
+};
+
+
 /************************** Function Prototypes ******************************/
 /**
  * @name: FMediaHpdDetect
@@ -57,74 +83,21 @@ static void FMediaIrqSet(FDcDp *instance_p);
  */
 void FMediaHpdDetect(void)
 {
-    FDcDp *instance_p = &dcdp_config;
+    FDcDp *instance = &dcdp_config;
     u32 ret;
-    u32 index;
-
+    u8 index;
+    instance->multi_mode = user_cfg.multi_mode;
     for (index = 0; index < FDCDP_INSTANCE_NUM; index++)
     {
-        if (instance_p->connect_flg[index] == 1)
+        if (instance->connect_flg[index] == 1)
         {
-            ret = FDcDpHotPlugConnect(instance_p, index);
-            if (ret != FMEDIA_DP_SUCCESS)
+            FDcDpCfgInitialize(instance, index);
+            ret = FDcDpInitial(instance, index, user_cfg.width, user_cfg.height);
+            if (ret != FDP_SUCCESS)
             {
                 printf("Hotplug failed\r\n");
             }
-
-            instance_p->connect_flg[index] = 0;
-        }
-    }
-}
-
-/**
- * @name: PhyFramebufferWrite
- * @msg:  write the rgb to the dc
- * @param {FDcCtrl} *instance_p is the struct of dc
- * @param {uintptr} offset is the addr
- * @param {u32} length is the length of the pixel
- * @param {void*} config is rgb value
- * @return Null
- */
-static void PhyFramebufferWrite(FDcCtrl *instance_p, uintptr offset, u32 length,  void *config)
-{
-    u32 Index;
-    for (Index = 0; Index < length; Index++)
-    {
-       FtOut32(dcdp_config.user_config->fb_virtual + offset + Index * 4, *((u32 *)(config + Index * 4))) ;
-    }
-
-    return;
-
-}
-
-
-
-
-/**
- * @name: BltVideoToFill
- * @msg:  fill the rgb into the dc
- * @param {FDcCtrl} *instance_p is the struct of dc
- * @param {GraphicsTest} config is the RGB value
- * @param {u32} width is the width of screen
- * @return Null
- */
-static void BltVideoToFill(FDcCtrl *instance_p, GraphicsTest *config, u32 width, u32 height)
-{
-    FASSERT(instance_p  != NULL);
-    FASSERT(config  != NULL);
-
-    u32  Stride;
-    u32  I;
-    u32  J;
-    u32  Blt;
-
-    Stride = FDcWidthToStride(width, 32, 1);
-    memcpy(&Blt, config, sizeof(GraphicsTest));
-    for (I = 0; I < (height); I++)
-    {
-        for (J = 0; J < (width * 2); J++)
-        {
-            PhyFramebufferWrite(instance_p, I * Stride + J * 4, 1, &Blt);
+            instance->connect_flg[index] = 0;
         }
     }
 }
@@ -139,13 +112,12 @@ static void BltVideoToFill(FDcCtrl *instance_p, GraphicsTest *config, u32 width,
 static void FMediaHpdConnectCallback(void *args, u32 index)
 {
     FASSERT(args != NULL);
-
-    FDcDp *instance_p = (FDcDp *)args;
-    FDpChannelRegRead(instance_p->dp_instance_p[index].config.dp_channe_base_addr, FDP_TX_INTERRUPT); /*clear interrupt*/
-
-    FDcDpHotPlug(instance_p, index, FDCDP_DISCONNCET_TO_CONNECT);
-
-    instance_p->connect_flg[index] = 1;
+    FDcDp *instance = (FDcDp *)args;
+    uintptr addr = instance->dp_instance_p[index].config.dp_channe_base_addr;
+    FDpChannelRegRead(addr, PHYTIUM_DP_INTERRUPT_STATUS); /*clear interrupt*/
+    FDcDpHotPlug(instance, index, FDCDP_DISCONNCET_TO_CONNECT);
+    instance->connect_flg[index] = 1;
+    printf("FMediaHpdConnectCallback\r\n", index);
 }
 
 /**
@@ -158,13 +130,12 @@ static void FMediaHpdConnectCallback(void *args, u32 index)
 static void FMediaHpdBreakCallback(void *args, u32 index)
 {
     FASSERT(args != NULL);
-
-    FDcDp *instance_p = (FDcDp *)args;
-    FDpChannelRegRead(instance_p->dp_instance_p[index].config.dp_channe_base_addr, FDP_TX_INTERRUPT); /*clear interrupt*/
-
-    FDcDpHotPlug(instance_p, index, FDCDP_CONNECT_TO_DISCONNCET);
-
-    instance_p->connect_flg[index] = 0;
+    FDcDp *instance = (FDcDp *)args;
+    uintptr addr = instance->dp_instance_p[index].config.dp_channe_base_addr;
+    FDpChannelRegRead(addr, PHYTIUM_DP_INTERRUPT_STATUS); /*clear interrupt*/
+    FDcDpHotPlug(instance, index, FDCDP_CONNECT_TO_DISCONNCET);
+    instance->connect_flg[index] = 0;
+    printf("FMediaHpdBreakCallback\r\n", index);
 }
 
 /**
@@ -177,12 +148,10 @@ static void FMediaHpdBreakCallback(void *args, u32 index)
 static void FMediaAuxTimeoutCallback(void *args, u32 index)
 {
     FASSERT(args != NULL);
-
-    FDcDp *instance_p = (FDcDp *)args;
-    FDpChannelRegRead(instance_p->dp_instance_p[index].config.dp_channe_base_addr, FDP_TX_INTERRUPT); /*clear interrupt*/
-
+    FDcDp *instance = (FDcDp *)args;
+    uintptr addr = instance->dp_instance_p[index].config.dp_channe_base_addr;
+    FDpChannelRegRead(addr, PHYTIUM_DP_INTERRUPT_STATUS); /*clear interrupt*/
     printf("Dp:%d aux connect timeout\r\n", index);
-
 }
 
 /**
@@ -195,48 +164,56 @@ static void FMediaAuxTimeoutCallback(void *args, u32 index)
 static void FMediaAuxErrorCallback(void *args, u32 index)
 {
     FASSERT(args != NULL);
-
-    FDcDp *instance_p = (FDcDp *)args;
-    FDpChannelRegRead(instance_p->dp_instance_p[index].config.dp_channe_base_addr, FDP_TX_INTERRUPT); /*clear interrupt*/
-
+    FDcDp *instance = (FDcDp *)args;
+    uintptr addr = instance->dp_instance_p[index].config.dp_channe_base_addr;
+    FDpChannelRegRead(addr, PHYTIUM_DP_INTERRUPT_STATUS); /*clear interrupt*/
     printf("Dp:%d aux connect error\r\n", index);
+}
 
+/**
+ * @name: FMediaAuxRecievedCallback
+ * @msg:  the aux replay intr
+ * @param  {void} *args is the instance of dcdp
+ * @param  {u32} index is the channel
+ * @return Null
+ */
+_UNUSED static void FMediaAuxRecievedCallback(void *args, u32 index)
+{
+    FASSERT(args != NULL);
+    FDcDp *instance = (FDcDp *)args;
+    uintptr addr = instance->dp_instance_p[index].config.dp_channe_base_addr;
+    FDpChannelRegRead(addr, PHYTIUM_DP_INTERRUPT_STATUS); /*clear interrupt*/
+    printf("Dp:%d aux reply recieved\r\n", index);
 }
 
 /**
  * @name: FMediaIrqSet
  * @msg:  set the irq event and instance
- * @param {FDcDp} *instance_p is the instance of dcdp
+ * @param {FDcDp} *instance is the instance of dcdp
  * @return Null
  */
-static void FMediaIrqSet(FDcDp *instance_p)
+static void FMediaIrqSet(FDcDp *instance)
 {
-    FASSERT(instance_p != NULL);
+    FASSERT(instance != NULL);
 
     u32 cpu_id;
-    FMediaIntrConfig intr_config;
+    FDcDpIntrConfig intr_config;
     memset(&intr_config, 0, sizeof(intr_config));
 
     GetCpuId(&cpu_id);
-    InterruptSetTargetCpus(instance_p->dp_instance_p[0].config.irq_num, cpu_id);/*the dc0 and dc1 have the same num of irq_num*/
+    InterruptSetTargetCpus(instance->dp_instance_p[0].config.irq_num, cpu_id);/*the dc0 and dc1 have the same num of irq_num*/
 
-    FDcDpRegisterHandler(instance_p, FDCDP_HPD_IRQ_CONNECTED, FMediaHpdConnectCallback, (void *)instance_p);
-    FDcDpRegisterHandler(instance_p, FDCDP_HPD_IRQ_DISCONNECTED, FMediaHpdBreakCallback, (void *)instance_p);
-    FDcDpRegisterHandler(instance_p, FDCDP_AUX_REPLY_TIMEOUT, FMediaAuxTimeoutCallback, (void *)instance_p);
-    FDcDpRegisterHandler(instance_p, FDCDP_AUX_REPLY_ERROR, FMediaAuxErrorCallback, (void *)instance_p);
+    FDcDpRegisterHandler(instance, FDCDP_HPD_IRQ_CONNECTED, FMediaHpdConnectCallback, (void *)instance);
+    FDcDpRegisterHandler(instance, FDCDP_HPD_IRQ_DISCONNECTED, FMediaHpdBreakCallback, (void *)instance);
+    FDcDpRegisterHandler(instance, FDCDP_AUX_REPLY_TIMEOUT, FMediaAuxTimeoutCallback, (void *)instance);
+    FDcDpRegisterHandler(instance, FDCDP_AUX_REPLY_ERROR, FMediaAuxErrorCallback, (void *)instance);
 
-    InterruptSetPriority(instance_p->dp_instance_p[0].config.irq_num, 0);/*the dp0 and dp1 have the same irq_num*/
-    InterruptInstall(instance_p->dp_instance_p[0].config.irq_num, FDcDpInterruptHandler, instance_p, "media");
-    InterruptUmask(instance_p->dp_instance_p[0].config.irq_num);
+    InterruptSetPriority(instance->dp_instance_p[0].config.irq_num, 0);/*the dp0 and dp1 have the same irq_num*/
+    InterruptInstall(instance->dp_instance_p[0].config.irq_num, FDcDpInterruptHandler, instance, "media");
+    InterruptUmask(instance->dp_instance_p[0].config.irq_num);
 }
 
-/**
- * @name: FDcDpIrqAllEnable
- * @msg:  enable the irq
- * @param  {FDcDp} *instance_p is the instance of dcdp
- * @return Null
- */
-static void FDcDpIrqAllEnable(FDcDp *instance_p)
+static void FMediaIrqAllEnable(FDcDp *instance)
 {
     int index = 0;
     FDcDpIntrEventType event_type = FDCDP_HPD_IRQ_CONNECTED;
@@ -244,33 +221,64 @@ static void FDcDpIrqAllEnable(FDcDp *instance_p)
     {
         for (event_type = 0; event_type < FDCDP_INTR_MAX_NUM; event_type++)
         {
-            FDcDpIrqEnable(instance_p, index, event_type);
+            FDcDpIrqEnable(instance, index, event_type);
         }
     }
 }
 
-/**
- * @name: FMediaInterruptInit
- * @msg:  test the irq
- * @param  {FDcDp} *instance_p is the instance of dcdp
- * @return Null
- */
 void FMediaInterruptInit(void)
 {
     /* set media irq handler */
     FMediaIrqSet(&dcdp_config);
-    FDcDpIrqAllEnable(&dcdp_config);
+    FMediaIrqAllEnable(&dcdp_config);
 }
 
 /**
- * @name: FMediaInterruptDeinit
- * @msg:  disable the irq
+ * @name: PhyFramebufferWrite
+ * @msg:  write the rgb to the dc
+ * @param {FDcCtrl} *instance is the struct of dc
+ * @param {uintptr} offset is the addr
+ * @param {u32} length is the length of the pixel
+ * @param {void*} config is rgb value
  * @return Null
  */
-void FMediaInterruptDeinit(void)
+static void PhyFramebufferWrite(FDcCtrl *instance, uintptr offset, u32 length,  void *config)
 {
-    /* interrupt deinit,dp0 and dp1 have the same irq_num */
-    InterruptMask(dcdp_config.dp_instance_p[0].config.irq_num);
+    u32 Index;
+    for (Index = 0; Index < length; Index++)
+    {
+        FtOut32(instance->fb_virtual + offset + Index * 4, *((u32 *)(config + Index * 4))) ;
+    }
+    return;
+}
+
+/**
+ * @name: BltVideoToFill
+ * @msg:  fill the rgb into the dc
+ * @param {FDcCtrl} *instance is the struct of dc
+ * @param {GraphicsTest} config is the RGB value
+ * @param {u32} width is the width of screen
+ * @return Null
+ */
+static void BltVideoToFill(FDcCtrl *instance, GraphicsTest *config, u32 width, u32 height)
+{
+    FASSERT(instance  != NULL);
+    FASSERT(config  != NULL);
+
+    u32  Stride;
+    u32  I;
+    u32  J;
+    u32  Blt;
+
+    Stride = FDcWidthToStride(width, 32, 1);
+    memcpy(&Blt, config, sizeof(GraphicsTest));
+    for (I = 0; I < (height); I++)
+    {
+        for (J = 0; J < (width * 2); J++)
+        {
+            PhyFramebufferWrite(instance, I * Stride + J * 4, 1, &Blt);
+        }
+    }
 }
 
 /**
@@ -280,12 +288,12 @@ void FMediaInterruptDeinit(void)
  */
 FError FMediaCtrlProbe(void)
 {
-    FError ret = FMEDIA_DCDP_SUCCESS;
+    FError ret = FDP_SUCCESS;
     u32 index;
-    FDcDpCfgInitialize(&dcdp_config);
 
     for (index = 0; index < FDCDP_INSTANCE_NUM; index ++)
     {
+        FDcDpCfgInitialize(&dcdp_config, index);
         dcdp_config.dc_instance_p[index].config = *FDcLookupConfig(index);
         dcdp_config.dp_instance_p[index].config = *FDpLookupConfig(index);
     }
@@ -301,58 +309,28 @@ void FMediaDisplayDemo(void)
 {
     for (u32 index = 0; index < FDCDP_INSTANCE_NUM; index ++)
     {
-        blt_buffer.Red = 0xff;
+        blt_buffer.Red = 0x0;
         blt_buffer.Green = 0xff;
-        blt_buffer.Blue = 0x0;
+        blt_buffer.Blue = 0xff;
         blt_buffer.reserve = 0;
         BltVideoToFill(&dcdp_config.dc_instance_p[index], &blt_buffer, 640, 480);
     }
     return ;
 }
 
-/**
- * @name: FMediaChannelDeinit
- * @msg:  deinit the dc
- * @param {u32} id is the channel_num of dc
- * @return Null
- */
-FError FMediaChannelDeinit(u32 id)
-{
-    FError ret;
-    ret = FDcDpDeInitialize(&dcdp_config, id);
-    return ret;
-}
-
-/**
- * @name: FMediaDebug
- * @msg:  debug the dc
- * @param {u32} id is the channel_num of dc
- * @return Null
- */
-void FMediaDebug(u32 id)
-{
-    u32 index;
-    if (id == FDCDP_INSTANCE_NUM)
-    {
-        for (index = 0; index < FDCDP_INSTANCE_NUM; index ++)
-        {
-            FDcDump(dcdp_config.dc_instance_p[index].config.dcch_baseaddr);
-            FDpDump(dcdp_config.dp_instance_p[index].config.dp_channe_base_addr);
-        }
-    }
-    else
-    {
-        FDcDump(dcdp_config.dc_instance_p[id].config.dcch_baseaddr);
-        FDpDump(dcdp_config.dp_instance_p[id].config.dp_channe_base_addr);
-    }
-}
-
 FError FMediaExample(void)
 {
-    FError ret = FMEDIA_DCDP_SUCCESS;
+    FError ret = FDP_SUCCESS;
     u32 index;
     u32 start_index;
     u32 end_index;
+
+    ret = FMediaCtrlProbe();
+    if (ret != FDP_SUCCESS)
+    {
+        printf("FMediaCtrlProbe probe error!\n");
+        goto err;
+    }
     /*设置用户参数*/
     u32 channel = 2;/* 0 or 1 or 2*/
     if (channel == FDCDP_INSTANCE_NUM)
@@ -365,34 +343,46 @@ FError FMediaExample(void)
         start_index = channel;
         end_index = channel + 1;
     }
+    dcdp_config.multi_mode = user_cfg.multi_mode;
     for (index = start_index; index < end_index; index ++)
     {
-        dcdp_config.user_config[index].color_depth = 32;
-        dcdp_config.user_config[index].width = 640;
-        dcdp_config.user_config[index].height = 480;
-        dcdp_config.user_config[index].refresh_rate = 60;
-        dcdp_config.user_config[index].multi_mode = 0;
-        dcdp_config.user_config[index].fb_phy = (uintptr)static_frame_buffer_address;
-        dcdp_config.user_config[index].fb_virtual = (uintptr)static_frame_buffer_address ;/*当前例程虚拟地址和物理地址一致，实际需要根据需要进行映射*/
+        dcdp_config.dp_instance_p[index].trans_config.bit_depth = user_cfg.bit_depth;
+
+        dcdp_config.dc_instance_p[index].crtc.bpc = user_cfg.bpc;
+
+        dcdp_config.dc_instance_p[index].color_depth = user_cfg.color_depth;
+
+        dcdp_config.dp_instance_p[index].trans_config.clock_mode = user_cfg.clock_mode;
+
+        dcdp_config.dp_instance_p[index].trans_config.color_rep_format = user_cfg.color_rep;
+
+        dcdp_config.dc_instance_p[index].channel = index;
+
+        dcdp_config.dc_instance_p[index].fb_addr = (uintptr)static_frame_buffer_address ;/*当前例程虚拟地址和物理地址一致，实际需要根据需要进行映射*/
+
+        dcdp_config.dc_instance_p[index].fb_virtual = (uintptr)static_frame_buffer_address ;/*当前例程虚拟地址和物理地址一致，实际需要根据需要进行映射*/
+
+        FDcDpGeneralCfgInitial(&dcdp_config, index);
     }
-    ret = FMediaCtrlProbe();
-    if (ret != FMEDIA_DCDP_SUCCESS)
+
+    for (index = start_index; index < end_index; index ++)
     {
-        printf("FMediaCtrlProbe probe error!\n");
-        goto err;
+        FDcDpInitial(&dcdp_config, index, 640, 480);
     }
-    ret = FDcDpInitialize(&dcdp_config, channel);
-    if (ret != FMEDIA_DCDP_SUCCESS)
+    if((dcdp_config.is_initialized[0]) | (dcdp_config.is_initialized[1]))
     {
-        printf("FDcDpInitialize  error!\n");
+        ret = FDP_SUCCESS;
+    }
+    else
+    {
+        ret = FDP_FAILED;
         goto err;
     }
     FMediaDisplayDemo();
     FMediaInterruptInit();
-
 err:
     /* print message on example run result */
-    if (FMEDIA_DCDP_SUCCESS == ret)
+    if (FDP_SUCCESS == ret)
     {
         printf("%s@%d: Serial poll example success !!! \r\n", __func__, __LINE__);
     }
@@ -401,4 +391,9 @@ err:
         printf("%s@%d: Serial poll example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
     }
     return ret;
+}
+
+void FMediaDeInit(u32 index)
+{
+    FDcDpDeInitialize(&dcdp_config, index);
 }

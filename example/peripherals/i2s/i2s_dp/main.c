@@ -36,8 +36,7 @@
 #include "fsleep.h"
 
 #include "i2s_dp_init.h"
-#include "i2s_dp_rx_example.h"
-#include "i2s_dp_tx_example.h"
+#include "i2s_rx_example.h"
 /************************** Constant Definitions *****************************/
 
 /**************************** Type Definitions *******************************/
@@ -59,14 +58,10 @@ int main()
     FMediaInit();
     FMediaInit();
 
-    FI2sDdmaDpRxExample();
+    FI2sDdmaDpExample();
     fsleep_seconds(5); /* 此处延时为了确保能够接收到有效的音频 */
 
-    FI2sDdmaDpTxExample();
-    fsleep_seconds(5); /* 此处延时为了确保能够输出完整的音频 */
-
-    FI2sDdmaDpRxStopWork();
-    FI2sDdmaDpTxStopWork();
+    FI2sDdmaDpStopWork();
 #endif
     return 0;
 }

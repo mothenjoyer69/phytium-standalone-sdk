@@ -27,11 +27,12 @@
 #include "sdkconfig.h"
 #include "fparameters.h"
 
-#define FIMAGE_BOOTCODE_CORE_SKIP 10000 /* 当amp_config.json设置启动核心的编号为10000时，表示不使用bootcode启动,只编译打包到组合镜像中 */
+#define FIMAGE_BOOTCODE_CORE_SKIP 10000 /* 当amp_config.json设置启动核心的编号为10000时，表示不使用bootstrap启动,只编译打包到组合镜像中 */
 
 #if (CONFIG_IMAGE_CORE > FCORE_NUM) && (CONFIG_IMAGE_CORE != FIMAGE_BOOTCODE_CORE_SKIP)
     #error "Check the configuration of IMAGE_CORE, which needs to be less than the maximum number of cores allowed by SOC"
 #endif
+
 
 FImageInfo fimage_info FCOMPILER_SECTION(".my_image_info") =
 {

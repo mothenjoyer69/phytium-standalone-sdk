@@ -62,7 +62,7 @@
 ![USE_AARCH64_L1_TO_AARCH32](./fig/OpenAMPConfig0.png)
 
 - 单工程中使用`make backupconfig`保存调试好的AARCH32配置到默认配置，别忘了在工程中关闭CONFIG_USE_AARCH64_L1_TO_AARCH32，否则会导致启动失败。
-- 注意：混合异构部署启动中，各个工程都不需要打开（可以看工程的configs目录下凡是aarch32的配置都没打开），否则会导致启动失败，因为bootcode启动阶段已经做了此转换操作。
+- 注意：多元异构系统部署启动中，各个子工程都不需要打开（可以看工程的configs目录下凡是aarch32的配置都没打开），否则会导致启动失败，因为bootstrap启动阶段已经做了此转换操作。
 
 #### 编译
 

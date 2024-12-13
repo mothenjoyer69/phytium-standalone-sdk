@@ -6,7 +6,7 @@
                 "_config[num]_":"镜像配置,每一个镜像配置由多个例程路径的配置组合构成,是需要保证芯片型号以及aarch架构一致性",
                 "config[num]":[
                     {
-                        "bootstrap":"boot_code文件启动引导的链接地址,由此代码启动多核镜像"
+                        "bootstrap":"boot模块的引导工程,由此镜像工程编译生成的镜像文件，启动引导多核镜像，是多核必须配置项,且位置在第一个组合中"
                     },
                     {
                         "_path[num]_":"AMP关联路径配置,每个路径指定一个核心的镜像工程所需指定的配置",
@@ -22,80 +22,78 @@
         {
             "config0":[
                 {
-                    "bootstrap":"0xb0120000"
+                    "bootstrap":["./",0,0,"e2000q_aarch64_demo_template.config"]
                 },
                 {
-                    "path0":["./",0,0,"e2000q_aarch64_demo_template.config"],
                     "path1":["../amp1",1,0,"e2000q_aarch64_demo_template.config"],
-                    "path2":["../amp2",2,0,"e2000q_aarch64_demo_template.config"]
+                    "path2":["../amp2",2,0,"e2000q_aarch64_demo_template.config"],
+                    "path3":["../amp3",3,0,"e2000q_aarch64_demo_template.config"]
                 }
             ],
             "config1":[
                 {
-                    "bootstrap":"0xb0120000"
+                    "bootstrap":["./",2,0,"e2000q_aarch32_demo_template.config"]
                 },
                 {
-                    "path0":["./",0,0,"e2000q_aarch32_demo_template.config"],
                     "path1":["../amp1",1,0,"e2000q_aarch32_demo_template.config"],
-                    "path2":["../amp2",2,0,"e2000q_aarch32_demo_template.config"]
+                    "path2":["../amp2",0,0,"e2000q_aarch32_demo_template.config"],
+                    "path3":["../amp3",3,0,"e2000q_aarch32_demo_template.config"]
                 }
             ],
             "config2":[
                 {
-                    "bootstrap":"0xb0120000"
+                    "bootstrap":["./",0,0,"e2000d_aarch64_demo_template.config"]
                 },
                 {
-                    "path0":["./",0,0,"e2000d_aarch64_demo_template.config"],
                     "path1":["../amp1",1,0,"e2000d_aarch64_demo_template.config"]
                 }
             ],
             "config3":[
                 {
-                    "bootstrap":"0xb0120000"
+                    "bootstrap":["./",0,0,"e2000d_aarch32_demo_template.config"]
                 },
                 {
-                    "path0":["./",0,0,"e2000d_aarch32_demo_template.config"],
                     "path1":["../amp1",1,0,"e2000d_aarch32_demo_template.config"]
                 }
             ],
             "config4":[
                 {
-                    "bootstrap":"0xb0120000"
+                    "bootstrap":["./",0,0,"phytiumpi_aarch64_firefly_template.config"]
                 },
                 {
-                    "path0":["./",0,0,"phytiumpi_aarch64_firefly_template.config"],
                     "path1":["../amp1",1,0,"phytiumpi_aarch64_firefly_template.config"],
-                    "path2":["../amp2",2,0,"phytiumpi_aarch64_firefly_template.config"]
+                    "path2":["../amp2",2,0,"phytiumpi_aarch64_firefly_template.config"],
+                    "path3":["../amp3",3,0,"phytiumpi_aarch64_firefly_template.config"]
                 }
             ],
             "config5":[
                 {
-                    "bootstrap":"0xb0120000"
+                    "bootstrap":["./",2,0,"phytiumpi_aarch32_firefly_template.config"]
                 },
                 {
-                    "path0":["./",0,0,"phytiumpi_aarch32_firefly_template.config"],
                     "path1":["../amp1",1,0,"phytiumpi_aarch32_firefly_template.config"],
-                    "path2":["../amp2",2,0,"phytiumpi_aarch32_firefly_template.config"]
+                    "path2":["../amp2",0,0,"phytiumpi_aarch32_firefly_template.config"],
+                    "path3":["../amp3",3,0,"phytiumpi_aarch32_firefly_template.config"]
                 }
             ],
             "config6":[
                 {
-                    "bootstrap":"0xb0120000"
+                    "bootstrap":["./",0,0,"d2000_aarch64_test_template.config"]
                 },
                 {
-                    "path0":["./",0,0,"d2000_aarch64_test_template.config"],
                     "path1":["../amp1",1,0,"d2000_aarch64_test_template.config"],
-                    "path2":["../amp2",2,0,"d2000_aarch64_test_template.config"]
+                    "path2":["../amp2",2,0,"d2000_aarch64_test_template.config"],
+                    "path3":["../amp3",3,0,"d2000_aarch64_test_template.config"]
                 }
             ],
             "config7":[
                 {
-                    "bootstrap":"0xb0120000"
+                    "bootstrap":["./",0,0,"d2000_aarch32_test_template.config"]
                 },
                 {
-                    "path0":["./",0,0,"d2000_aarch32_test_template.config"],
                     "path1":["../amp1",1,0,"d2000_aarch32_test_template.config"],
-                    "path2":["../amp2",2,0,"d2000_aarch32_test_template.config"]
+                    "path2":["../amp2",2,0,"d2000_aarch32_test_template.config"],
+                    "path3":["../amp3",3,0,"d2000_aarch32_test_template.config"]
                 }
             ]
         }    

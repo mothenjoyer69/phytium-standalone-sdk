@@ -13,7 +13,7 @@
  * 
  * FilePath: platform_info.c
  * Created Date: 2024-04-28 17:13:10
- * Last Modified: 2024-06-24 09:54:02
+ * Last Modified: 2024-08-26 19:26:34
  * Description:  This file is for
  * 
  * Modify History:
@@ -136,8 +136,11 @@ int platform_setup_share_mems(struct remoteproc *rproc_inst)
 	struct remoteproc_priv *priv = rproc_inst->priv;
 #ifdef CONFIG_USE_MASTER_VRING_DEFINE
 	struct remote_resource_table *table_ptr = rproc_inst->rsc_table;
-	priv->share_mem_pa = table_ptr->rpmsg_vdev.vring[0].da;/* 默认kernel vring[0].da 的首地址是整个sharebuffer 的起始位置 */
-	(void *)remoteproc_mmap(rproc_inst, &priv->share_mem_pa, NULL, priv->share_mem_size, priv->share_mem_attribute, NULL);
+	for (size_t i = 0; i < NUM_VRINGS; i++)
+	{
+		priv->share_mem_pa = table_ptr->rpmsg_vdev.vring[i].da;/* 默认kernel vring[0].da 的首地址是整个sharebuffer 的起始位置 */
+		(void *)remoteproc_mmap(rproc_inst, &priv->share_mem_pa, NULL, priv->share_mem_size/NUM_VRINGS, priv->share_mem_attribute, NULL);
+	}
 #else
 	(void *)remoteproc_mmap(rproc_inst, &priv->share_mem_pa, &priv->share_mem_va, priv->share_mem_size, priv->share_mem_attribute, NULL);
 #endif

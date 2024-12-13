@@ -74,13 +74,13 @@ rpmsg-design:
   2. make menuconfig_drv      配置./driver_core 目录下的配置变量
   3. make backup_kconfig      如果对上述的项目配置修改后需要分别重新保存到默认配置目录中，注意区分`make backupconfig`
   4. make clean_all           清理 ./下和 ./device_core 、./driver_core下的编译结果
-  5. make amp_make AMP_CONFIG=config[num] 将当前目录下的amp_config.json定义的配置项编译打包,config[num]为配置项的名称
+  5. make amp_make AMP_CONFIG=config[num] 将driver_core目录下的amp_config.json定义的配置项编译打包,config[num]为配置项的名称
 - 具体使用方法为：
   6. 为了方便快速配置测试，本项目配置文件列举了8个默认配置项目，会同时加载apu、rpu的默认配置，然后使用make amp_make AMP_CONFIG=config[num] 命令进行对应soc的对应aarch编译
 
 - 具体使用方法为：
 
-  - 在 /example/system/amp/openamp 下
+  - 在 /example/system/amp/openamp/driver_core 下
   - make + 以上指令
 
 ### 2.3 构建和下载
@@ -114,7 +114,7 @@ rpmsg-design:
 ![USE_AARCH64_L1_TO_AARCH32](./fig/OpenAMPConfig0.png)
 
 - 单工程中使用`make backupconfig`保存调试好的AARCH32配置到默认配置，别忘了在工程中关闭CONFIG_USE_AARCH64_L1_TO_AARCH32，否则会导致启动失败。
-- 注意：混合异构部署启动中，各个工程都不需要打开（可以看工程的configs目录下凡是aarch32的配置都没打开），否则会导致启动失败，因为bootcode启动阶段已经做了此转换操作。
+- 注意：多元异构系统部署启动中，各个子工程都不需要打开（可以看工程的configs目录下凡是aarch32的配置都没打开），否则会导致启动失败，因为bootstrap启动阶段已经做了此转换操作。
 
 #### 编译
 
@@ -130,7 +130,7 @@ rpmsg-design:
 
 以E2000Q为例
 
-1. 在编译环境下，切换至 phytium-standalone-sdk/example/system/amp/openamp 目录
+1. 在编译环境下，切换至 phytium-standalone-sdk/example/system/amp/openamp/driver_core 目录
 
 - 1.1 输入` make clean_all ` 清理 ./ 、 `./driver_core` 、 `./device_core` 下的编译结果
 - 1.2 输入` make amp_make AMP_CONFIG=config0 ` 编译config0配置项代码，并且生成对应的elf 文件
@@ -169,7 +169,7 @@ rpmsg-design:
 
 以E2000Q为例
 
-1. 在编译环境下，切换至 phytium-standalone-sdk/example/system/amp/openamp 目录
+1. 在编译环境下，切换至 phytium-standalone-sdk/example/system/amp/openamp/driver_core 目录
 
 - 1.1 输入` make clean_all ` 清理 ./ 、 `./driver_core` 、 `./device_core` 下的编译结果
 - 1.2 输入` make amp_make AMP_CONFIG=config1 ` 编译config1配置项代码，并且生成对应的elf 文件

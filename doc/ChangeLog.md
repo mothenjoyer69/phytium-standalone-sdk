@@ -1,3 +1,52 @@
+
+# Phytium Standalone SDK 2024-12-13 ChangeLog
+
+Change Log since 2024-12-12
+
+## example
+
+- change i2s example to solve ddma irq
+
+- delete i2s boarder test example
+
+# Phytium Standalone SDK 2024-12-12 ChangeLog
+
+Change Log since 2024-12-05
+
+## driver
+
+- Sata supports 64-bit addressing when using expand memory space
+
+# Phytium Standalone SDK 2024-12-09 ChangeLog
+
+Change Log since 2024-12-02
+
+## driver
+
+- add fdcdp driver
+
+## example
+
+- change example for adapting to the new dcdp driver
+
+# Phytium Standalone SDK 2024-12-02 ChangeLog
+
+Change Log since 2024-11-09
+
+## arch
+
+- add FBootCore function to support booting
+- adjust the debug print level
+- use MSDF (multi-core system deployment framework)
+
+## example
+
+- all multi-core examples support MSDF
+
+## tools
+
+- modify python tools to support MSDF
+
 # Phytium Standalone SDK 2024-11-19 ChangeLog
 
 Change Log since 2024-11-06

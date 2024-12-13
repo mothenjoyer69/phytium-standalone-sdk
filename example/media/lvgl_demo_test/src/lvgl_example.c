@@ -23,7 +23,6 @@
  */
 #include <stdbool.h>
 #include <stdio.h>
-#include "fdc_common_hw.h"
 #include "fdcdp.h"
 #include "fdp_hw.h"
 #include "ferror_code.h"
@@ -144,10 +143,10 @@ void widgets(void)
 /* function of media example */
 FError FMediaLvglExample(void)
 {
-    FError ret = FMEDIA_DCDP_SUCCESS;
+    FError ret = FDP_SUCCESS;
 
     ret = FMediaDispInit();
-    if (ret != FMEDIA_DCDP_SUCCESS)
+    if (ret != FDP_SUCCESS)
     {
         printf("FMediaDispInit running error!\n");
         goto err;

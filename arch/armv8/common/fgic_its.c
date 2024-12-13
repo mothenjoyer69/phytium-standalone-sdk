@@ -13,7 +13,7 @@
  * 
  * FilePath: fgic_its.h
  * Created Date: 2024-07-24 11:29:55
- * Last Modified: 2024-08-13 10:57:26
+ * Last Modified: 2024-11-22 15:24:11
  * Description:  This file is for
  * 
  * Modify History:
@@ -42,6 +42,7 @@
 #define FGIC_DEBUG_TAG "FGIC_V3_ITS"
 #define FGIC_ERROR(format, ...) FT_DEBUG_PRINT_E(FGIC_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FGIC_DEBUG_I(format, ...) FT_DEBUG_PRINT_I(FGIC_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FGIC_DEBUG_D(format, ...) FT_DEBUG_PRINT_D(FGIC_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FGIC_DEBUG_W(format, ...) FT_DEBUG_PRINT_W(FGIC_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FGIC_DEBUG_E(format, ...) FT_DEBUG_PRINT_E(FGIC_DEBUG_TAG, format, ##__VA_ARGS__)
 
@@ -173,8 +174,8 @@ static FError FGicItsPostCmd(FGicItsData *data, struct FGicItsCmdBlock *cmd)
 
 		count--;
 		if (!count) {
-			FGIC_DEBUG_E("data->base is %p \r\n",data->base) ;
-			FGIC_DEBUG_E("ITS queue timeout (rd %lld => %lld => wr %lld) \r\n",
+			FGIC_DEBUG_E("data->base is %p.",data->base) ;
+			FGIC_DEBUG_E("ITS queue timeout (rd %lld => %lld => wr %lld).",
 				rd_idx, idx, wr_idx);
 			return FGIC_ITS_CMD_TIMEOUT;
 		}
@@ -293,7 +294,7 @@ void FGicItsLpiSetup(const FGic *instanse_p,u32 int_id, u8 enable)
 	ret = FGicItsSendInvallCmd(data,cpu_id) ;
 	if (ret) 
 	{
-		FGIC_DEBUG_E("FGicItsSendInvallCmd failed\r\n");
+		FGIC_DEBUG_E("FGicItsSendInvallCmd failed.");
 	}
 
 	FGicItsSendSyncCmd(data,FGicItsGetRdbase((FGic *)instanse_p));
@@ -326,7 +327,7 @@ void FGicItsLpiSetPriority(const FGic *instanse_p,u32 int_id, u32 prio)
 	ret = FGicItsSendInvallCmd(data,cpu_id) ;
 	if (ret) 
 	{
-		FGIC_DEBUG_E("FGicItsSendInvallCmd failed\r\n");
+		FGIC_DEBUG_E("FGicItsSendInvallCmd failed.");
 	}
 	
 	FGicItsSendSyncCmd(data,FGicItsGetRdbase((FGic *)instanse_p));
@@ -513,7 +514,7 @@ static void  FGicItsAllocTables(FGicItsData *data)
 			continue;
 		}
 
-		FGIC_DEBUG_I("page_size = %ld,page_size*page_cnt = %ld\r\n", page_size, page_size*page_cnt) ;
+		FGIC_DEBUG_D("page_size = %ld,page_size*page_cnt = %ld.", page_size, page_size*page_cnt) ;
 
 		alloc_addr = tlsf_memalign(data->mem_poll_p,page_size, page_size * page_cnt);
 		
@@ -537,7 +538,7 @@ static void  FGicItsAllocTables(FGicItsData *data)
 		reg |= MASK_SET(GIC_BASER_CACHE_RAWAWB, GITS_BASER_INNER_CACHE);
 		reg |= MASK_SET(indirect ? (u64)1 : (u64)0, GITS_BASER_INDIRECT);
 		reg |= MASK_SET((u64)1, GITS_BASER_VALID);
-		FGIC_DEBUG_I("%s ,reg is %llx \r\n",__func__,reg) ;
+		FGIC_DEBUG_D("%s ,reg is %llx .",__func__,reg) ;
 		FtOut64(data->base + GITS_BASER(i),reg) ;
 
 		if (type == GITS_BASER_TYPE_DEVICE && indirect) {
@@ -676,7 +677,7 @@ FError FGicItsDeviceIdInit(const FGic *instanse_p, u32 device_id,
 		/* Check if a Level 2 table has already been allocated for the DeviceID */
 		if (!data->indirect_dev_lvl1_table[offset]) 
 		{
-			FGIC_DEBUG_I("Allocating Level 2 Device %ldK table",
+			FGIC_DEBUG_D("Allocating Level 2 Device %ldK table",
 				data->indirect_dev_page_size / 1024);
 
 			alloc_addr = (uintptr)tlsf_memalign((tlsf_t)data->mem_poll_p,data->indirect_dev_page_size, data->indirect_dev_page_size) ;
@@ -743,7 +744,7 @@ FError FGicItsDeviceIdInit(const FGic *instanse_p, u32 device_id,
 	ret = FGicItsSendMapdCmd(data, device_id, fls(nr_ites) - 2, (uintptr_t)itt, 1);
 	if (ret) 
 	{
-		FGIC_DEBUG_E("Failed to map device id %x ITT table \r\n", device_id);
+		FGIC_DEBUG_E("Failed to map device id %x ITT table.", device_id);
 		return ret;
 	}
 
@@ -836,7 +837,7 @@ FError FGicItsMapIntId(const FGic *instanse_p, u32 device_id, u32 event_id,
 	/* The CPU id directly maps as ICID for the current CPU redistributor */
 	ret = FGicItsSendMaptiCmd(data, device_id, event_id, int_id, cpu_id);
 	if (ret) {
-		FGIC_DEBUG_E("Failed to map eventid %d to int_id %d for deviceid %x \r\n",
+		FGIC_DEBUG_E("Failed to map eventid %d to int_id %d for deviceid %x .",
 			event_id, int_id, device_id);
 		return ret;
 	}
@@ -872,9 +873,9 @@ void FGicLpisSetup(FGic *instanse_p)
 		((uintptr_t)&lpi_prop_table & (GITR_PROPBASER_ADDR_MASK << GITR_PROPBASER_ADDR_SHIFT)) |
 		(GIC_BASER_CACHE_RAWAWB << GITR_PROPBASER_OUTER_CACHE_SHIFT) |
 		((lpi_id_bits - 1) & GITR_PROPBASER_ID_BITS_MASK);
-	FGIC_DEBUG_I("LPI Configuration table set reg = 0x%llx\n",reg) ;
+	FGIC_DEBUG_D("LPI Configuration table set reg = 0x%llx .",reg) ;
 	FtOut64(rdist + GICR_PROPBASER,	reg) ; /* 设置 LPI Configuration table */
-	FGIC_DEBUG_I("FtOut64(rdist + GICR_PROPBASER,reg) reg = 0x%llx\n",FtIn64(rdist + GICR_PROPBASER)) ;
+	FGIC_DEBUG_D("FtOut64(rdist + GICR_PROPBASER,reg) reg = 0x%llx .",FtIn64(rdist + GICR_PROPBASER)) ;
 	/* PENDBASE */
 	/* Lpi pending table set */
 	reg = (GIC_BASER_SHARE_INNER << GITR_PENDBASER_SHAREABILITY_SHIFT) |
@@ -882,9 +883,9 @@ void FGicLpisSetup(FGic *instanse_p)
 		((uintptr_t)&lpi_pend_table & (GITR_PENDBASER_ADDR_MASK << GITR_PENDBASER_ADDR_SHIFT)) |
 		(GIC_BASER_CACHE_RAWAWB << GITR_PENDBASER_OUTER_CACHE_SHIFT) |
 		GITR_PENDBASER_PTZ;
-	FGIC_DEBUG_I("LPI pending table set reg = 0x%llx\n",reg) ;
+	FGIC_DEBUG_D("LPI pending table set reg = 0x%llx .",reg) ;
 	FtOut64(rdist + GICR_PENDBASER,reg) ; /* 设置 LPI pending table */
-	FGIC_DEBUG_I("FtOut64(rdist + GICR_PENDBASER,reg) reg = 0x%llx\n",FtIn64(rdist + GICR_PENDBASER)) ;
+	FGIC_DEBUG_D("FtOut64(rdist + GICR_PENDBASER,reg) reg = 0x%llx .",FtIn64(rdist + GICR_PENDBASER)) ;
 
 
 	FASSERT(FGicWaitRwp(rdist, GICR_CTLR_RWP_WAIT) == FGIC_SUCCESS);

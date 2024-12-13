@@ -25,7 +25,7 @@
 
 - DC 是一个显示控制器，主要完成将 CPU/GPU/VPU 处理后的图像数据，按照 Display 协议处理后送给 DP PHY 接入显示器。E2000 下 DC 主要有以下特性
 
-1. 支持两路Display,两路Display相互独立
+1. 支持两路Display,两路Display相互独立(E2000D 只有一路)
 2. 支持的 size 有 640×480、800×600、1024×768、1152×864、1280×720、1280×960、1366×768、1440×900、1600×90、1920×1080，最大帧率为 2.7G/(size*32)
 3. 支持AHB配置寄存器
 4. 支持Hsync,Vsync配置
@@ -48,29 +48,26 @@
 .
 ├── fdc.c
 ├── fdc.h
-├── fdc_static.c
 ├── fdc_hw.c
 ├── fdc_hw.h
-├── fdc_g.c
-├── fdc_common_hw.c
-├── fdc_common_hw.h
-├── fdp.c
-├── fdp.h
-├── fdp_static.c
-├── fdp_phy.c
-├── fdp_phy.h
-├── fdp_hw.c
-├── fdp_hw.h
-├── fdp_g.c
-├── fdp_aux.c
-├── fdp_aux.h
-├── fdp_edid.c
-├── fdp_edia.h
-├── fdp_audio.c
-├── fdp_audio.h
+├── fdc_hw.h
+├── fdcdp_aux.c
+├── fdcdp_aux.h
+├── fdcdp_crtc.c
+├── fdcdp_crtc.h
+├── fdcdp_edid.c
+├── fdcdp_edid.h
+├── fdcdp_g.c
+├── fdcdp_intr.c
+├── fdcdp_reg.h
+├── fdcdp_sinit.h
 ├── fdcdp.c
 ├── fdcdp.h
-├── fdcdp_intr.c
+├── fdp.c
+├── fdp.h
+├── fdp_hw.c
+├── fdp_hw.h
+
 ```
 
 其中fdcdp.h 为用户开发者主要使用接口，提供了以下功能:
@@ -88,71 +85,54 @@ typedef struct
     FDcCtrl dc_instance_p[FDCDP_INSTANCE_NUM];
     /* fdp instace object */
     FDpCtrl dp_instance_p[FDCDP_INSTANCE_NUM];
-    /* user config;*/
-    FDcDpUserConfig  user_config[FDCDP_INSTANCE_NUM];
-   /*the intr config of dcdp*/
-    FMediaIntrConfig intr_event[FDCDP_INTR_MAX_NUM];
-    /*connect status ,1 :connected,0:disconnected*/
+    /*the intr config of dcdp*/
+    FDcDpIntrConfig intr_event[FDCDP_INTR_MAX_NUM];
+    u32 is_ready[FDCDP_INSTANCE_NUM];
     u32 connect_flg[FDCDP_INSTANCE_NUM];
-    /* Device is ininitialized and ready*/
-     u32 is_ready; 
+    u32 is_initialized[FDCDP_INSTANCE_NUM];
+    /*clone, horizontal and vertical display*/
+    u32 multi_mode; 
 } FDcDp;
-其中FdcPrivateParams结构体为dc模块相关变量，包含有时序，frambuffer，pannel,gamma,dither,cursor等等；FdpPrivateParams结构体为dp模块相关变量，包括有时序，传输参数，phy等等。
+
+其中FDcCtrl结构体为dc模块相关变量，包含有时序，frambuffer，pannel,gamma,dither,cursor等等；FDpCtrl结构体为dp模块相关变量，包括有时序，传输参数，phy等等。
 
 ```c
 dc 相关结构体定义
 typedef struct
 {
-    FDcDtdTable dtd_table; /*the table of dtd params*/
-    FDcSyncParameter sync_parameter[FDC_GOP_MAX_MODENUM];
-    FDcDisplayFramebuffer framebuffer;
-    FDcDisplayPanel panel;
-    FDcDisplayGamma gamma;
-    FDcDisplayDither dither;
-    FDcDisplayDpMode dp_mode;
-    FDcDisplayVideoMode video_mode; /*the params of video*/
-    FDcDisplayCursor cursor;
-    FDcDisplaySetting  display_setting[FDC_DISPLAY_ID_MAX_NUM];
-} FDcCurrentConfig;
+    FDcDisplayVideoMode display_mode;
+    FDcCrtc    crtc;
+    FDcTimming timming;
+    FDcConfig config;
+    u32 channel;
+	  uintptr fb_addr;
+    uintptr fb_virtual;
+    u32 multi_mode; /* The display mode of the device , including clone, horizontal and vertical display*/
+	u32 timing_id;
+	u32 pixel_clock;
+  u32 color_depth;
+} FDcCtrl;
 
 typedef struct
 {
   u32 instance_id;         /* dc id */
-  uintptr dcch_baseaddr;   /* DC channel register address*/
-  uintptr dcctrl_baseaddr; /* DC control register address */
+  uintptr dcch_base_addr;   /* DC channel register address*/
+  uintptr dcctrl_base_addr; /* DC control register address */
   u32 irq_num;             /* Device interrupt id */
 } FDcConfig;
-
-typedef struct
-{
-  FDcCurrentConfig fdc_currentconfig;
-  FDcConfig config;
-  u32 multi_mode; /* The display mode of the device , including clone, horizontal and vertical display*/
-
-} FDcCtrl;
 
 dp 相关结构体
 
 typedef struct
 {
-    /* set the parameters of sync */
-    FDpSyncParameter sync_parameter[DP_GOP_MAX_MODENUM];
-
-    /*the trans config*/
-    FDpTransmissionConfig transmission_config;
-
-    /*audio config*/
-    FDpAudioConfig audio_config;
-
-    /* 当前状态 */
-    FDpStatus status;
-
-    u8 down_spread_enable;
-#define DTD_MAX 4
-    /* edid 缓冲数据 */
-    FDpDtdTable dtd_table[DTD_MAX]; /* the max dtd num is 4 */
-
-} FDpCurrentConfig;
+    FDpAuxConfig    aux;
+    FDpConfig config;
+	  FDpTransConfig trans_config;
+	  FDpTimming timming;
+    u32 channel;
+    u32 multi_mode; /* The display mode of the device , including clone, horizontal and vertical display*/
+	  u32 port; /* The port of the device */
+} FDpCtrl;
 
 typedef struct
 {
@@ -162,51 +142,43 @@ typedef struct
   u32 irq_num;
 } FDpConfig;
 
-typedef struct
-{
-  FDpCurrentConfig fdp_current_config;
-  FDpConfig config;
-} FDpCtrl;
 
 中断 相关结构体
 
 typedef enum
 {
-    FDCDP_HPD_IRQ_CONNECTED = 0, /* hpd 中断 */
-    FDCDP_HPD_IRQ_DISCONNECTED,
-    FDCDP_AUX_REPLY_TIMEOUT,
-    FDCDP_AUX_REPLY_ERROR,
+    FDCDP_HPD_IRQ_CONNECTED = 0, /* dp disconnected */
+    FDCDP_HPD_IRQ_DISCONNECTED, /*the dp disconnected*/
+    FDCDP_AUX_REPLY_TIMEOUT, /*receive aux reply timeout*/
+    FDCDP_AUX_REPLY_ERROR, /*the aux reply is invalid*/
 
     FDCDP_INTR_MAX_NUM
 } FDcDpIntrEventType;
 
-typedef void (*FDcDpIntrHandler )(void *param, u32 index);
+typedef void (*FDCDPIntrHandler)(void *param, u32 index);
 
 typedef struct 
 {
   FDcDpIntrEventType;  /* data */
   FDcDpIntrHandler   handler;
   void *param;
-} FMediaIntrConfig;
+} FDcDpIntrConfig;
 ```
 
 ## 错误码定义
-``
-FMEDIA_DEFAULT_PARAM_ERR					/*获取默认参数失败 */
-FMEDIA_ERR_PIXEL							/* 时钟设置错误 */
-FMEDIA_ERR_EDID						/* EDID参数获取错误*/
-FMEDIA_AUX_CONNECT_FAILED						/* AUX连接失败 */
-FMEDIA_TRAIN_TIME_ERR						/* dp train次数超过5次还未能连接 */
-FMEDIA_REACH_MAX_VOLTAGE			/*已经达到最大电压设置 */
-FMEDIA_ERR_HPD_DISCONNECTED    /* HPD 连接错误 */
-``
+```
+FDP_PHY_INIT_ERR					/*获取默认参数失败 */
+FDC_CRTC_SCAL_ERR							/* 时钟设置错误 */
+FDC_PIXEL_ERR                 /* 像素格式设置错误 */
+
+```
 ## 关键配置参数介绍
 
 当您在使用显示驱动时，有必要将显示系统中的关键参数为您介绍：
 
 - resolution 分辨率
 
-显示器能够呈现的最基本的单元是像素，显示器的显示区域正是被像素点所填充，显示器的分辨率就代表了显示器所能呈现的最大像素点，通常使用较多的是1024*768，1920*1080几种，在本驱动中，已将板卡支持分辨率统一至dpSyncTable，dcSyncTable中
+显示器能够呈现的最基本的单元是像素，显示器的显示区域正是被像素点所填充，显示器的分辨率就代表了显示器所能呈现的最大像素点，通常使用较多的是1024*768，1920*1080几种。
 
 - color depth 色深
 
@@ -255,23 +227,25 @@ FDpConfig * :dp静态默认配置
 ### 2. FDcDpInitial
 
 ```
-FError FDcDpInitial(FDcDp *instance_p,u32 channel);
+FError FDcDpInitial(FDcDp *instance, u8 channel, u32 width, u32 height)
 ```
 #### 介绍
 - 初始化DC,DP，设置参数，包括dc,dp的初始化和连接
 
 #### 参数
 - FDcDp *instance_p  FDcDp 控制器实例的指针
-- u32 channel DP通道号
+- u8 channel DP通道号
+- u32 width 显示宽度
+- u32 height 显示高度
 
 #### 返回
-- FError :FMEDIA_DP_SUCCESS 为初始成功
+- FError :FDP_SUCCESS 为初始成功
 
 
 ### 3. FDcDpRegisterHandler
 
 ```
-void FDcDpRegisterHandler(FDcDp *instance_p, FDcDpIntrEventType type,FMediaIntrHandler  handler,void *param)
+void FDcDpRegisterHandler(FDcDp *instance_p, FDcDpIntrEventType type,FDCDPIntrHandler  handler,void *param)
 ```
 #### 介绍
 
@@ -280,7 +254,7 @@ void FDcDpRegisterHandler(FDcDp *instance_p, FDcDpIntrEventType type,FMediaIntrH
 #### 参数
 - FDcDp *instance_p  FDcDp 控制器实例的指针
 - FDcDpIntrEventType type 中断事件
-- FMediaIntrHandler  中断事件响应函数
+- FDCDPIntrHandler  中断事件响应函数
 - void *param        回调函数参数
 
 ### 4. FDcDpInterruptHandler
@@ -307,51 +281,14 @@ void FDcDpIrqEnable(FDcDp *instance_p,u32 index, FDcDpIntrEventType intr_event_p
 ```
 
 #### 介绍
--中断使能函数
+- 中断使能函数
 
 #### 参数
 ```
 FDcDp *instance_p dcdp驱动实例
 u32 index   通道序号
-FMediaIntrConfig intr_event_p 中断类型
+FDcDpIntrConfig intr_event_p 中断类型
 ```
 #### 返回
 - NULL
-
-### 6. FDcConfigInit
-
-```
-FError FDcConfigInit(FDcCtrl *instance_p);
-```
-
-#### 介绍
-- DC初始化函数接口
-
-#### 参数
-```
-FDcCtrl *instance_p dc驱动实例
-
-```
-#### 返回
-- FError :FMEDIA_DC_SUCCESS 为初始成功
-
-### 7. FDpInit
-
-```
-FError FDpInit(FDcCtrl *dc_config, FDpCtrl *dp_config, FDcDisplaySetting *gop_mode, u32 mode_id);
-
-```
-
-#### 介绍
-- DP初始化函数接口
-
-#### 参数
-```
-FDcCtrl *dc_config dc驱动实例
-FDpCtrl *dp_config dp驱动实例
-FDcDisplaySetting *gop_mode   显示时序参数
-u32 mode_id 显示参数模式号
-```
-#### 返回
-- FError :FMEDIA_DP_SUCCESS 为初始成功
 

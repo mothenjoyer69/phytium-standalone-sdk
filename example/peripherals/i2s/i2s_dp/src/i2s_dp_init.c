@@ -40,12 +40,34 @@
 #include "fdc.h"
 #include "fdp_hw.h"
 #include "fdc_hw.h"
-#include "fdc_common_hw.h"
 
 #include "i2s_dp_init.h"
 /***************** Macros (Inline Functions) Definitions *********************/
 static FDcDp dcdp_config;
 static u8 static_frame_buffer_address[1920 * 1080 * 4] __attribute__((aligned(128))) = {0};/*Framebuffer 大小 (字节) = 屏幕宽度 (像素) × 屏幕高度 (像素) × 每像素位数 (bpp) / 8*/
+
+typedef struct
+{
+    u32 bit_depth;
+    u32 bpc;
+    u32 color_depth;
+    u32 clock_mode;
+    u32 color_rep;
+    u32 width;
+    u32 height;
+    u32 multi_mode;
+} FuserCfg;
+
+static const FuserCfg user_cfg = {
+    .bit_depth = 8,
+    .bpc = 8,
+    .color_depth = 32,
+    .clock_mode = 1,
+    .color_rep = 0,
+    .width = 640,
+    .height = 480,
+    .multi_mode = 0/*0:clone, 1 :horz, 2:vert*/
+};
 /***************** functions*************************************************/
 /**
  * @name: FMediaCtrlProbe
@@ -54,16 +76,15 @@ static u8 static_frame_buffer_address[1920 * 1080 * 4] __attribute__((aligned(12
  */
 FError FMediaCtrlProbe(void)
 {
-    FError ret = FMEDIA_DCDP_SUCCESS;
+    FError ret = FDP_SUCCESS;
     u32 index;
 
-    FDcDpCfgInitialize(&dcdp_config);
     for (index = 0; index < FDCDP_INSTANCE_NUM; index ++)
     {
+        FDcDpCfgInitialize(&dcdp_config, index);
         dcdp_config.dc_instance_p[index].config = *FDcLookupConfig(index);
         dcdp_config.dp_instance_p[index].config = *FDpLookupConfig(index);
     }
-
     return ret;
 }
 
@@ -74,11 +95,16 @@ FError FMediaCtrlProbe(void)
  */
 FError FMediaInit(void)
 {
-    FError ret = FMEDIA_DCDP_SUCCESS;
+    FError ret = FDP_SUCCESS;
     u32 index;
     u32 start_index;
     u32 end_index;
 
+    ret = FMediaCtrlProbe();
+    if (ret != FDP_SUCCESS)
+    {
+        printf("FMediaCtrlProbe probe error.\r\n");
+    }
     /*设置用户参数*/
     u32 channel = 2;/* 0 or 1 or 2*/
     if (channel == FDCDP_INSTANCE_NUM)
@@ -91,27 +117,39 @@ FError FMediaInit(void)
         start_index = channel;
         end_index = channel + 1;
     }
+    dcdp_config.multi_mode = user_cfg.multi_mode;
     for (index = start_index; index < end_index; index ++)
     {
-        dcdp_config.user_config[index].color_depth = 32;
-        dcdp_config.user_config[index].width = 640;
-        dcdp_config.user_config[index].height = 480;
-        dcdp_config.user_config[index].refresh_rate = 60;
-        dcdp_config.user_config[index].multi_mode = 0;
-        dcdp_config.user_config[index].fb_phy = (uintptr)static_frame_buffer_address;
-        dcdp_config.user_config[index].fb_virtual = (uintptr)static_frame_buffer_address;
+        dcdp_config.dp_instance_p[index].trans_config.bit_depth = user_cfg.bit_depth;
+
+        dcdp_config.dc_instance_p[index].crtc.bpc = user_cfg.bpc;
+
+        dcdp_config.dc_instance_p[index].color_depth = user_cfg.color_depth;
+
+        dcdp_config.dp_instance_p[index].trans_config.clock_mode = user_cfg.clock_mode;
+
+        dcdp_config.dp_instance_p[index].trans_config.color_rep_format = user_cfg.color_rep;
+
+        dcdp_config.dc_instance_p[index].channel = index;
+
+        dcdp_config.dc_instance_p[index].fb_addr = (uintptr)static_frame_buffer_address ;/*当前例程虚拟地址和物理地址一致，实际需要根据需要进行映射*/
+
+        dcdp_config.dc_instance_p[index].fb_virtual = (uintptr)static_frame_buffer_address ;/*当前例程虚拟地址和物理地址一致，实际需要根据需要进行映射*/
+
+        FDcDpGeneralCfgInitial(&dcdp_config, index);
     }
 
-    ret = FMediaCtrlProbe();
-    if (ret != FMEDIA_DCDP_SUCCESS)
+    for (index = start_index; index < end_index; index ++)
     {
-        printf("FMediaCtrlProbe probe error.\r\n");
+        FDcDpInitial(&dcdp_config, index, 640, 480);
     }
-
-    ret = FDcDpInitialize(&dcdp_config, channel);
-    if (ret != FMEDIA_DCDP_SUCCESS)
+    if((dcdp_config.is_initialized[0]) | (dcdp_config.is_initialized[1]))
     {
-        printf("FDcDpInitialize probe error.\r\n");
+        ret = FDP_SUCCESS;
+    }
+    else
+    {
+        ret = FDP_FAILED;
     }
 
     return ret;

@@ -6,7 +6,7 @@
                 "_config[num]_":"镜像配置,每一个镜像配置由多个例程路径的配置组合构成,是需要保证芯片型号以及aarch架构一致性",
                 "config[num]":[
                     {
-                        "bootstrap":"boot_code文件启动引导的链接地址,由此代码启动多核镜像"
+                        "bootstrap":"boot模块的引导工程,由此镜像工程编译生成的镜像文件，启动引导多核镜像，是多核必须配置项,且位置在第一个组合中"
                     },
                     {
                         "_path[num]_":"AMP关联路径配置,每个路径指定一个核心的镜像工程所需指定的配置",
@@ -23,87 +23,63 @@
             "config0":
             [
                 {
-                    "bootstrap":"0x90120000"
-                },
-                {
                     "path0":["../slave_00",10000,0,"phytiumpi_aarch64_firefly_openamp_device_core.config"],
                     "path1":["../slave_01",10000,0,"phytiumpi_aarch64_firefly_openamp_device_core.config"],
-                    "path2":["./",2,1,"phytiumpi_aarch64_firefly_openamp_driver_core.config"]
+                    "bootstrap":["./",2,1,"phytiumpi_aarch64_firefly_openamp_driver_core.config"]
                 }
             ],
             "config1":
             [
                 {
-                    "bootstrap":"0x90120000"
-                },
-                {
                     "path0":["../slave_00",10000,0,"phytiumpi_aarch32_firefly_openamp_device_core.config"],
                     "path1":["../slave_01",10000,0,"phytiumpi_aarch32_firefly_openamp_device_core.config"],
-                    "path2":["./",2,1,"phytiumpi_aarch32_firefly_openamp_driver_core.config"]
+                    "bootstrap":["./",2,1,"phytiumpi_aarch32_firefly_openamp_driver_core.config"]
                 }
             ],
             "config2":
             [
                 {
-                    "bootstrap":"0x90120000"
-                },
-                {
                     "path0":["../slave_00",10000,0,"e2000q_aarch64_demo_openamp_device_core.config"],
                     "path1":["../slave_01",10000,0,"e2000q_aarch64_demo_openamp_device_core.config"],
-                    "path2":["./",2,1,"e2000q_aarch64_demo_openamp_driver_core.config"]
+                    "bootstrap":["./",2,1,"e2000q_aarch64_demo_openamp_driver_core.config"]
                 }
             ],
             "config3":
             [
                 {
-                    "bootstrap":"0x90120000"
-                },
-                {
                     "path0":["../slave_00",10000,0,"e2000q_aarch32_demo_openamp_device_core.config"],
                     "path1":["../slave_01",10000,0,"e2000q_aarch32_demo_openamp_device_core.config"],
-                    "path2":["./",2,1,"e2000q_aarch32_demo_openamp_driver_core.config"]
+                    "bootstrap":["./",2,1,"e2000q_aarch32_demo_openamp_driver_core.config"]
                 }
             ],
             "config4":
             [
                 {
-                    "bootstrap":"0x90120000"
-                },
-                {
                     "path0":["../slave_00",10000,0,"e2000d_aarch64_demo_openamp_device_core.config"],
-                    "path1":["./",1,1,"e2000d_aarch64_demo_openamp_driver_core.config"]
+                    "bootstrap":["./",0,1,"e2000d_aarch64_demo_openamp_driver_core.config"]
                 }
             ],
             "config5":
             [
                 {
-                    "bootstrap":"0x90120000"
-                },
-                {
                     "path0":["../slave_00",10000,0,"e2000d_aarch32_demo_openamp_device_core.config"],
-                    "path1":["./",1,1,"e2000d_aarch32_demo_openamp_driver_core.config"]
+                    "bootstrap":["./",0,1,"e2000d_aarch32_demo_openamp_driver_core.config"]
                 }
             ],
             "config6":
             [
                 {
-                    "bootstrap":"0x90120000"
-                },
-                {
                     "path0":["../slave_00",10000,0,"d2000_aarch64_test_openamp_device_core.config"],
                     "path1":["../slave_01",10000,0,"d2000_aarch64_test_openamp_device_core.config"],
-                    "path2":["./",2,1,"d2000_aarch64_test_openamp_driver_core.config"]
+                    "bootstrap":["./",0,1,"d2000_aarch64_test_openamp_driver_core.config"]
                 }
             ],
             "config7":
             [
                 {
-                    "bootstrap":"0x90120000"
-                },
-                {
                     "path0":["../slave_00",10000,0,"d2000_aarch32_test_openamp_device_core.config"],
                     "path1":["../slave_01",10000,0,"d2000_aarch32_test_openamp_device_core.config"],
-                    "path2":["./",2,1,"d2000_aarch32_test_openamp_driver_core.config"]
+                    "bootstrap":["./",0,1,"d2000_aarch32_test_openamp_driver_core.config"]
                 }
             ]
         }

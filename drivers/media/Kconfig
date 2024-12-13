@@ -1,8 +1,8 @@
-menu "Media Configuration"
-
-    config ENABLE_FDC_DP_USE_LIB
-      bool
-      prompt "USE FMEDIA LIB TO LINK"
-
-endmenu
+config USE_FMEDIA
+    bool
+    prompt "Use FMEDIA"
+    default n
+    help
+        Include FMEDIA driver component
+	
 

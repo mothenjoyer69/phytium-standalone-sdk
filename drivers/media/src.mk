@@ -1,4 +1,17 @@
-ifdef CONFIG_ENABLE_FDC_DP_USE_LIB
+ifdef CONFIG_USE_FMEDIA
+DRIVERS_CSRCS += fdcdp_crtc.c \
+				fdcdp.c \
+				fdcdp_aux.c \
+				fdcdp_edid.c \
+				fdcdp_sinit.c \
+				fdcdp_intr.c\
+				fdcdp_audio.c \
+				fdcdp_g.c \
+				fdc_hw.c \
+				fdp_hw.c \
+				fdp.c \
+				fdc.c 
 endif
+
 
 

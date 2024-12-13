@@ -1,0 +1,87 @@
+/*
+ * Copyright : (C) 2022 Phytium Information Technology, Inc.
+ * All Rights Reserved.
+ *
+ * This program is OPEN SOURCE software: you can redistribute it and/or modify it
+ * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
+ * either version 1.0 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
+ * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the Phytium Public License for more details.
+ *
+ *
+ * FilePath: main.c
+ * Date: 2023-09-25 14:53:41
+ * LastEditTime: 2023-09-27 17:36:39
+ * Description:  This file is for the template example functions
+ *
+ * Modify History:
+ *  Ver   Who        Date         Changes
+ * ----- ------     --------    --------------------------------------
+ * 1.0   Huanghe    2023/12/29  first release
+ */
+
+#include "sdkconfig.h"
+#ifndef SDK_CONFIG_H__
+    #warning "Please include sdkconfig.h"
+#endif
+
+
+#include <stdio.h>
+#include "fspin.h"
+#include "fcpu_info.h"
+#include "fsleep.h"
+#include "fcache.h"
+#include "fatomic.h"
+#include "fdebug.h"
+#include "fmmu.h"
+
+#define PRINT_CNT 10
+#define FMCS_LOCK_ADDR 0xC0000000 /* mcs锁地址 */
+#define FMCS_LOCK_SIZE 0x1000 /* mcs锁空间大小 */
+
+#define FMCS_LOCK_NODE_ADDR 0xC0000D00 /* 当前核心的mcs锁node地址 */
+
+#define FAMP_TEST_DEBUG_TAG "FAMP_TEST"
+#define FAMP_TEST_ERROR(format, ...)     FT_DEBUG_PRINT_E(FAMP_TEST_DEBUG_TAG, format, ##__VA_ARGS__)
+
+int main()
+{
+    /*set spin lock address*/
+    FMmuMap(FMCS_LOCK_ADDR,FMCS_LOCK_ADDR,FMCS_LOCK_SIZE,MT_NORMAL | MT_P_RW_U_RW | MT_NS) ;
+    FMcsLockInit((mcs_lock_t *)FMCS_LOCK_ADDR);
+    FDebugMcsLockNodeInit(FMCS_LOCK_NODE_ADDR);
+    u32 cpu_id ;
+    u32 cnt = 0 ; 
+    GetCpuId(&cpu_id);
+
+    fsleep_millisec(10) ;/* 等待10ms，确保其他核心启动完毕,避免打印收到干扰 */
+
+    while (cnt < PRINT_CNT)
+    {
+        LOG_SPIN_LOCK();/* 等待锁空闲，再进行上锁操作 */
+        printf("lock printf test core[%d] Hello %d, Phytium Standalone SDk!\r\n",cpu_id,cnt);
+        cnt ++ ;
+        LOG_SPIN_UNLOCK();
+    }
+    
+    fsleep_millisec(150) ;/* 等待其他核心自旋锁阶段打印完毕 */
+    cnt = 0;
+    while (cnt < PRINT_CNT)
+    {
+        FAMP_TEST_ERROR("lock FT_DEBUG_PRINT_I test core[%d] Hello %d, Phytium Standalone SDk!",cpu_id,cnt);
+        cnt ++ ;
+    }
+
+    fsleep_millisec(500) ;/* 等待其他核心自旋锁阶段打印完毕 */
+    
+    cnt = 0;
+    while (cnt < PRINT_CNT)
+    {
+        printf("not lock test core[%d] Hello %d, Phytium Standalone SDk!\r\n",cpu_id,cnt);
+        cnt ++ ;
+    }
+    printf("core[%d] test is over **********\n",cpu_id);
+    return 0;
+}

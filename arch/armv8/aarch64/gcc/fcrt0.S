@@ -122,7 +122,7 @@ ldr x2,.LsbssEnd
     bl FEarlyUartProbe        /* init early uart */
 	bl InterruptEarlyInit
     bl FPsciInit
-
+    bl FBootCore
     /* Enable SError Exception for asynchronous abort */
 	mrs x1,DAIF
     bic	x1,x1,#(0x1<<8) /* clear SError interrupt mask bit */

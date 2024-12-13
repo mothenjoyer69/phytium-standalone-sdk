@@ -16,7 +16,7 @@ DC 是一个显示控制器，主要完成将 CPU/GPU/VPU 处理后的图像数�
 
 本例程需要用到
 
-- Phytium开发板（E2000Q）
+- Phytium开发板/E2000Q/E2000D
 - 显示器及连接线
 - [Phytium Standalone SDK](https://gitee.com/phytium_embedded/phytium-standalone-sdk)
 
@@ -26,8 +26,11 @@ DC 是一个显示控制器，主要完成将 CPU/GPU/VPU 处理后的图像数�
 
 本例程支持的硬件平台包括
 
-- E2000Q AARCH32/AARCH64
+- E2000Q 
+- E2000D 
+- Phytium开发板
 
+以E2000D为例：
 本例程所需的硬件设备包括
 
 - 通过DP线将显示器与E2000板卡连接
@@ -36,8 +39,6 @@ DC 是一个显示控制器，主要完成将 CPU/GPU/VPU 处理后的图像数�
 对应的配置项是，
 
 - CONFIG_TARGET_E2000D
-或
-- CONFIG_TARGET_E2000Q
 
 ### 2.2 SDK配置方法
 

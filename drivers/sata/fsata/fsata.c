@@ -655,15 +655,15 @@ FError FSataAhciPortStart(FSataCtrl *instance_p, u8 port, uintptr mem)
 
     /* set ahci port registers */
     FSATA_WRITE_REG32(port_base_addr, FSATA_PORT_LST_ADDR,
-                      (uintptr)port_info->cmd_list & FSATA_PORT_CMD_LIST_ADDR_MASK);
-
-    FSATA_WRITE_REG32(port_base_addr, FSATA_PORT_LST_ADDR_HI, 0);
-
+                      (u32)((uintptr)port_info->cmd_list & FSATA_PORT_CMD_LIST_ADDR_MASK));
+#ifdef __aarch64__
+    FSATA_WRITE_REG32(port_base_addr, FSATA_PORT_LST_ADDR_HI, (u32)((uintptr)port_info->cmd_list >> 32));
+#endif
     FSATA_WRITE_REG32(port_base_addr, FSATA_PORT_FIS_ADDR,
-                      (uintptr)port_info->rx_fis & FSATA_PORT_CMD_FIS_ADDR_MASK);
-
-    FSATA_WRITE_REG32(port_base_addr, FSATA_PORT_FIS_ADDR_HI, 0);
-
+                      (u32)((uintptr)port_info->rx_fis & FSATA_PORT_CMD_FIS_ADDR_MASK));
+#ifdef __aarch64__
+    FSATA_WRITE_REG32(port_base_addr, FSATA_PORT_FIS_ADDR_HI, (u32)((uintptr)port_info->rx_fis >> 32));
+#endif
     FSATA_WRITE_REG32(port_base_addr, FSATA_PORT_CMD, FSATA_PORT_CMD_ICC_ACTIVE | FSATA_PORT_CMD_FIS_RX |
                       FSATA_PORT_CMD_POWER_ON | FSATA_PORT_CMD_SPIN_UP | FSATA_PORT_CMD_START);
 
@@ -673,7 +673,7 @@ FError FSataAhciPortStart(FSataCtrl *instance_p, u8 port, uintptr mem)
      */
     if (FSataWaitCmdCompleted(port_base_addr + FSATA_PORT_TFDATA, WAIT_MS_TFD, FSATA_BUSY))
     {
-        FSATA_DEBUG("Timeout exit!");
+        FSATA_ERROR("Ahci port start Timeout exit!");
         return FSATA_ERR_TIMEOUT;
     }
 
@@ -712,11 +712,15 @@ static int FSataAhciFillCmdTablePrdt(FSataCtrl *instance_p, u8 port,
         FSATA_ERROR("Too much command table prdt items %d!", item_count);
         return -1;
     }
+    
+    uintptr buf_addr = (uintptr)buf;
 
     for (i = 0; i < item_count; i++)
     {
-        command_table_prdt->addr_low = ((unsigned long) buf + i * MAX_DATA_BYTE_COUNT);
-        command_table_prdt->addr_high = 0;
+        command_table_prdt->addr_low = (u32)(buf_addr  + i * MAX_DATA_BYTE_COUNT);
+#ifdef __aarch64__
+        command_table_prdt->addr_high = (u32)(buf_addr >> 32);
+#endif
         command_table_prdt->data_byte = (0x3fffff &
                                          (buf_len < MAX_DATA_BYTE_COUNT
                                           ? (buf_len - 1)
@@ -741,9 +745,9 @@ static void FSataAhciFillCmdList(FSataAhciPorts *port_info, u32 description_info
 
     port_info->cmd_list->description_info = description_info;
     port_info->cmd_list->status = 0;
-    port_info->cmd_list->tbl_addr = ((u32)port_info->cmd_tbl_base_addr & FSATA_PORT_CMD_TABLE_ADDR_MASK);
+    port_info->cmd_list->tbl_addr = ((u32)(port_info->cmd_tbl_base_addr & FSATA_PORT_CMD_TABLE_ADDR_MASK));
 #ifdef __aarch64__
-    port_info->cmd_list->tbl_addr_hi = (u32)(((port_info->cmd_tbl_base_addr) >> 16) >> 16);
+    port_info->cmd_list->tbl_addr_hi = (u32)((port_info->cmd_tbl_base_addr) >> 32);
 #endif
 }
 
@@ -784,7 +788,7 @@ static FError FSataAhciDataIO(FSataCtrl *instance_p, u8 port, u8 *fis,
     }
 
     /* copy fis command to command table CFIS */
-    memcpy((unsigned char *)port_info->cmd_tbl_base_addr, fis, fis_len);
+    memcpy((void *)port_info->cmd_tbl_base_addr, fis, fis_len);
 
     /* copy data buffer address to command table prdt item */
     int prdt_length = FSataAhciFillCmdTablePrdt(instance_p, port, buf, buf_len);

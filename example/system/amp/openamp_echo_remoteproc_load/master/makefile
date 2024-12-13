@@ -19,3 +19,7 @@ USER_BOOT_IMAGE    ?= baremetal
 image:
 	make all -j
 	cp ./$(IMAGE_OUT_NAME).elf $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).elf
+all_clean:
+	$(MAKE) -C ./ clean
+	$(MAKE) -C ../slave_00 clean
+	$(MAKE) -C ../slave_01 clean

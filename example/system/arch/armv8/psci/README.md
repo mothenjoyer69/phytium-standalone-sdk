@@ -39,13 +39,15 @@
   4. make clean               清理./下的编译结果
   5. make amp_make AMP_CONFIG=config[num] 将当前目录下的amp_config.json定义的配置项编译打包,config[num]为配置项的名称
   6. 具体使用方法为：
-  - 为了方便快速配置测试，本项目配置文件列举了11个默认配置项目，会同时加载apu、rpu的默认配置，然后使用`make amp_make AMP_CONFIG=config[num]`命令进行对应soc的对应aarch编译
+  - 为了方便快速配置测试，本项目配置文件列举了9个默认配置项目，会同时加载apu、rpu的默认配置，然后使用`make amp_make AMP_CONFIG=config[num]`命令进行对应soc的对应aarch编译
   - 在当前 makefile 目录下
   - make + 以上指令
 
 ### 2.3 构建和下载
 
 > `<font size="1">`描述构建、烧录下载镜像的过程，列出相关的命令 `</font><br />`
+
+- 配置bootstrap引导程序, 具体配置详情请参考[多元异构系统部署](../../../amp/README.md)
 
 - 以E2000Q为例：
 
@@ -75,7 +77,7 @@ bootelf -p f0000000
 
 #### 操作步骤
 
-- bootcode会同时自动启动主核与从核，并等待5s从核关闭
+- bootstrap会同时自动启动主核与从核，并等待5s从核关闭
 
 1. 程序内交互命令：
 

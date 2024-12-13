@@ -113,6 +113,7 @@ ldr r2,.LsbssEnd
     
     bl InterruptEarlyInit
     bl FPsciInit
+    bl FBootCore
     cpsie   i                   /* enable irq */
 
 #ifdef CONFIG_ENABLE_CXX

@@ -41,7 +41,7 @@
 #define FMCS_LOCK_ADDR 0xC0000000 /* mcs锁地址 */
 #define FMCS_LOCK_SIZE 0x1000 /* mcs锁空间大小 */
 
-#define FMCS_LOCK_NODE_ADDR 0xC0000E00 /* 当前核心的mcs锁node地址 */
+#define FMCS_LOCK_NODE_ADDR 0xC0000C00 /* 当前核心的mcs锁node地址 */
 
 #define FAMP_TEST_DEBUG_TAG "FAMP_TEST"
 #define FAMP_TEST_ERROR(format, ...)     FT_DEBUG_PRINT_E(FAMP_TEST_DEBUG_TAG, format, ##__VA_ARGS__)
@@ -66,6 +66,7 @@ int main()
         LOG_SPIN_UNLOCK();
     }
     
+    fsleep_millisec(150) ;/* 等待其他核心自旋锁阶段打印完毕 */
     cnt = 0;
     while (cnt < PRINT_CNT)
     {
@@ -73,7 +74,7 @@ int main()
         cnt ++ ;
     }
 
-    fsleep_millisec(150) ;/* 等待其他核心自旋锁阶段打印完毕 */
+    fsleep_millisec(500) ;/* 等待其他核心自旋锁阶段打印完毕 */
     
     cnt = 0;
     while (cnt < PRINT_CNT)

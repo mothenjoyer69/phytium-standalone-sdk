@@ -13,7 +13,7 @@
  * 
  * FilePath: fpsci.c
  * Created Date: 2023-06-21 10:36:53
- * Last Modified: 2024-08-13 16:31:19
+ * Last Modified: 2024-11-22 15:30:25
  * Description:  This file is for
  * 
  * Modify History:
@@ -212,12 +212,12 @@ void FPsciSystemReset(u32 reset_type) {
  */
 _UNUSED static void FPsciCheckFeatures(void)
 {
-    FPSCI_INFO("Checking PSCI features...\r\n");
+    FPSCI_DEBUG("Checking PSCI features...\r\n");
     fpsci_support_bit_flg = 0 ;
     if (FPsciFeatures(FPSCI_CPU_SUSPEND_AARCH32)) 
     {
         fpsci_support_bit_flg |= FPSCI_CPU_SUSPEND_AARCH32_BIT;
-        FPSCI_INFO("CPU_SUSPEND_AARCH32 supported.\r\n");
+        FPSCI_DEBUG("CPU_SUSPEND_AARCH32 supported.\r\n");
     } 
     else 
     {
@@ -227,7 +227,7 @@ _UNUSED static void FPsciCheckFeatures(void)
     if (FPsciFeatures(FPSCI_CPU_OFF)) 
     {
         fpsci_support_bit_flg |= FPSCI_CPU_OFF_BIT;
-        FPSCI_INFO("CPU_OFF supported.\r\n");
+        FPSCI_DEBUG("CPU_OFF supported.\r\n");
     } 
     else 
     {
@@ -238,7 +238,7 @@ _UNUSED static void FPsciCheckFeatures(void)
     if (FPsciFeatures(FPSCI_CPU_ON_AARCH64)) 
     {
         fpsci_support_bit_flg |= FPSCI_CPU_ON_AARCH64_BIT;
-        FPSCI_INFO("CPU_ON_AARCH64 supported.\r\n");
+        FPSCI_DEBUG("CPU_ON_AARCH64 supported.\r\n");
     } 
     else 
     {
@@ -248,7 +248,7 @@ _UNUSED static void FPsciCheckFeatures(void)
     if (FPsciFeatures(FPSCI_CPU_ON_AARCH32)) 
     {
         fpsci_support_bit_flg |= FPSCI_CPU_ON_AARCH32_BIT;
-        FPSCI_INFO("CPU_ON_AARCH32 supported.\r\n");
+        FPSCI_DEBUG("CPU_ON_AARCH32 supported.\r\n");
     } 
     else 
     {
@@ -261,7 +261,7 @@ _UNUSED static void FPsciCheckFeatures(void)
     if (FPsciFeatures(FPSCI_FAFFINITY_INFO_AARCH64)) 
     {
         fpsci_support_bit_flg |= FPSCI_AFFINITY_INFO_AARCH64_BIT;
-        FPSCI_INFO("AFFINITY_INFO_AARCH64 supported.\r\n");
+        FPSCI_DEBUG("AFFINITY_INFO_AARCH64 supported.\r\n");
     } 
     else 
     {
@@ -272,7 +272,7 @@ _UNUSED static void FPsciCheckFeatures(void)
     if (FPsciFeatures(FPSCI_FAFFINITY_INFO_AARCH32)) 
     {
         fpsci_support_bit_flg |= FPSCI_AFFINITY_INFO_AARCH32_BIT;
-        FPSCI_INFO("FPSCI_AFFINITY_INFO_AARCH32 supported.\r\n");
+        FPSCI_DEBUG("FPSCI_AFFINITY_INFO_AARCH32 supported.\r\n");
     } 
     else 
     {
@@ -283,7 +283,7 @@ _UNUSED static void FPsciCheckFeatures(void)
     if (FPsciFeatures(FPSCI_SYSTEM_OFF)) 
     {
         fpsci_support_bit_flg |= FPSCI_SYSTEM_OFF_BIT;
-        FPSCI_INFO("SYSTEM_OFF supported.\r\n");
+        FPSCI_DEBUG("SYSTEM_OFF supported.\r\n");
     } 
     else 
     {
@@ -293,7 +293,7 @@ _UNUSED static void FPsciCheckFeatures(void)
     if (FPsciFeatures(FPSCI_SYSTEM_RESET)) 
     {
         fpsci_support_bit_flg |= FPSCI_SYSTEM_RESET_BIT;
-        FPSCI_INFO("SYSTEM_RESET supported.\r\n");
+        FPSCI_DEBUG("SYSTEM_RESET supported.\r\n");
     } 
     else 
     {

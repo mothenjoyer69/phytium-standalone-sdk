@@ -73,7 +73,7 @@ static void SlaveCoreSpiHandler(s32 vector, void *param)
     {
         for (size_t i = 0; i < recv_cnt; i++)
         {
-            printf("Slave get byte %c \r\n", share_recv_buffer[i]);
+            FGIC_INFO("Slave get byte %c.", share_recv_buffer[i]);
         }
 
         *share_flg_pointor   = SHARE_BUFFER_FLG_FROM_SLAVE;
@@ -85,9 +85,8 @@ static void SlaveCoreSpiHandler(s32 vector, void *param)
 
 void SlaveCoreSpiEarlyInit(void)
 {
+    FGicV3TestInit();
     share_flg_pointor = (u32 *)SHARE_BUFFER_BASE;
     share_recv_buffer = (u8 *)(SHARE_BUFFER_BASE + SHARE_BUFFER_DATA_OFFSET);
-    FMmuMap((uintptr)uart_p,(uintptr)uart_p, 0x1000, (MT_NORMAL | MT_P_RW_U_NA));
-    FMmuMap((uintptr)SHARE_BUFFER_BASE,(uintptr)SHARE_BUFFER_BASE, 0x1000, (MT_NORMAL | MT_P_RW_U_NA));
     InterruptInstall(FGIC_SPI_UART_IRQ_VECTOR, SlaveCoreSpiHandler, uart_p, "slave_uart");
 }

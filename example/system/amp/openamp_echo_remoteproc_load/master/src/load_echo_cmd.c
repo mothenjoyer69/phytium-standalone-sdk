@@ -13,7 +13,7 @@
  * 
  * FilePath: load_echo_cmd.c
  * Created Date: 2024-04-29 14:49:04
- * Last Modified: 2024-06-18 20:48:08
+ * Last Modified: 2024-11-29 14:07:29
  * Description:  This file is for load_echo command.
  * 
  * Modify History:
@@ -38,16 +38,16 @@ static void FRpmsgEchoUsage(void)
 {
     printf("Usage:\r\n");
     printf("openamp start0 \r\n");
-    printf("-- [1] This application loads the remoteproc service for core 0 and starts the echo application.\r\n");
+    printf("-- [1] This application loads the remoteproc service for core %d and starts the echo application.\r\n",SLAVE_CORE_00);
 #ifndef CONFIG_TARGET_E2000D
     printf("openamp start1 \r\n");
-    printf("-- [2] This application loads the remoteproc service for core 1 and starts the echo application.\r\n");
+    printf("-- [2] This application loads the remoteproc service for core %d and starts the echo application.\r\n",SLAVE_CORE_01);
 #endif
     printf("openamp exit0 \r\n");
-    printf("-- [3] This application exits the remoteproc service for core 0.\r\n");
+    printf("-- [3] This application exits the remoteproc service for core %d.\r\n",SLAVE_CORE_00);
 #ifndef CONFIG_TARGET_E2000D
     printf("openamp exit1 \r\n");
-    printf("-- [4] This application exits the remoteproc service for core 1.\r\n");
+    printf("-- [4] This application exits the remoteproc service for core %d.\r\n",SLAVE_CORE_01);
 #endif
 }
 
