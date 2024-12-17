@@ -1,3 +1,10 @@
+# Phytium Standalone SDK 2024-12-16 ChangeLog
+
+Change Log since 2024-12-13
+
+## driver
+
+- fix the 10-bit address bug of iic driver
 
 # Phytium Standalone SDK 2024-12-13 ChangeLog
 

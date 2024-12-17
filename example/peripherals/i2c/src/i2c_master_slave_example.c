@@ -260,6 +260,7 @@ FError FI2cMioMasterInit(u32 address, u32 speed_rate)
     input_cfg.base_addr = FMioFuncGetAddress(&master_mio_ctrl, FMIO_FUNC_SET_I2C);
     input_cfg.irq_num = FMioFuncGetIrqNum(&master_mio_ctrl, FMIO_FUNC_SET_I2C);
     input_cfg.ref_clk_hz = FMIO_CLK_FREQ_HZ;
+    input_cfg.use_7bit_addr = TRUE;
     /* Initialization */
     status = FI2cCfgInitialize(instance_p, &input_cfg);
 

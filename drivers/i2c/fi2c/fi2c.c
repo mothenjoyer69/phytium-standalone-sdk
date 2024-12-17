@@ -380,7 +380,14 @@ FError FI2cSetTar(FI2c *instance_p, u32 tar_addr)
 
     if (FI2C_SUCCESS == ret)
     {
-        FI2C_WRITE_REG32(addr, FI2C_TAR_OFFSET, (tar_addr & FI2C_IC_TAR_MASK));
+        if ((instance_p->config.use_7bit_addr) == FALSE)
+        {
+            FI2C_WRITE_REG32(addr, FI2C_TAR_OFFSET, (tar_addr & FI2C_IC_TAR_MASK)|FI2C_TAR_ADR_10BIT);
+        }
+        else
+        {
+            FI2C_WRITE_REG32(addr, FI2C_TAR_OFFSET, (tar_addr & FI2C_IC_TAR_MASK)|FI2C_TAR_ADR_7BIT);
+        }
     }
     if (FI2C_IC_ENABLE == enable_status)
     {
@@ -440,8 +447,8 @@ FError FI2cSetAddress(FI2c *instance_p, u32 work_mode, u32 slave_addr)
     u32 reg_val = 0;
     ret = FI2cSetEnable(base_addr, FALSE); /* disable i2c ctrl */
     if (FI2C_MASTER == work_mode)
-    {
-        reg_val |= (instance_p->config.use_7bit_addr) ? FI2C_CON_MASTER_ADR_7BIT : FI2C_CON_MASTER_ADR_10BIT ;
+    {   
+        /* FI2C_CON_MASTER_ADR_7BIT : FI2C_CON_MASTER_ADR_10BIT 主机配置7位或10位地址方式，需要在 FI2C_TAR_OFFSET 第12位设置，FI2cSetTar()函数会设置 */
         reg_val |= FI2C_CON_SLAVE_DISABLE;
         reg_val |= FI2C_CON_MASTER_MODE;
         reg_val |= FI2C_CON_RESTART_EN;
@@ -457,9 +464,9 @@ FError FI2cSetAddress(FI2c *instance_p, u32 work_mode, u32 slave_addr)
     instance_p->config.slave_addr = slave_addr;
 
     FI2C_WRITE_REG32(base_addr, FI2C_CON_OFFSET, reg_val);
-     FI2C_WRITE_REG32(base_addr, FI2C_RX_TL_OFFSET, 0);
-     FI2C_WRITE_REG32(base_addr, FI2C_TX_TL_OFFSET, 0);
-     FI2C_SET_INTRRUPT_MASK(base_addr, 0); /* disable all intr */
+    FI2C_WRITE_REG32(base_addr, FI2C_RX_TL_OFFSET, 0);
+    FI2C_WRITE_REG32(base_addr, FI2C_TX_TL_OFFSET, 0);
+    FI2C_SET_INTRRUPT_MASK(base_addr, 0); /* disable all intr */
     if (FI2C_SUCCESS == ret)
     {
         ret = FI2cSetEnable(base_addr, TRUE);    /* enable i2c ctrl */
