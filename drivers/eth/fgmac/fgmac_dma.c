@@ -54,15 +54,17 @@
  * @name: FGmacSetupTxDescRing
  * @msg: 配置FGMAC的接收DMA描述符和缓冲区
  * @param {FGmac *}instance_p 驱动控制数据
- *        {volatile FGmacDmaDesc *} rx_desc_tbl 接收DMA描述符表(数组)
- *        {u8} *rx_buf 接收DMA缓冲区(数组，每一个描述符对应一个缓冲区)
+ *        {volatile FGmacDmaDesc *} rx_desc_tbl 接收DMA描述符表虚拟地址(数组)
+ *        {uintptr} rx_desc_tbl_phys_addr 接收DMA描述符表物理地址(数组)
+ *        {u8} *rx_buf 接收DMA缓冲区虚拟地址(数组，每一个描述符对应一个缓冲区)
+ *        {uintptr} rx_buf_phys_addr 接收DMA缓冲区物理地址(数组，每一个描述符对应一个缓冲区)
  *        {const fsize_t} rx_pre_buf_len 单个DMA缓冲区的字节数
  *        {const fsize_t} rx_buf_num DMA描述符或者DMA缓存区的数目
  * @return  {FError} RX DMA初始化的错误码信息，FGMAC_SUCCESS 表示RX DMA初始化成功，其它返回值表示RX DMA初始化失败
  * @note 传入的rx_desc_tbl和rx_buf必须为32位空间地址
  */
-FError FGmacSetupRxDescRing(FGmac *instance_p, volatile FGmacDmaDesc *rx_desc_tbl,
-                            u8 *rx_buf, const fsize_t rx_pre_buf_len, const fsize_t rx_buf_num)
+FError FGmacSetupRxDescRing(FGmac *instance_p, volatile FGmacDmaDesc *rx_desc_tbl, uintptr rx_desc_tbl_phys_addr,
+                            u8 *rx_buf, uintptr rx_buf_phys_addr, const fsize_t rx_pre_buf_len, const fsize_t rx_buf_num)
 {
     FASSERT(instance_p && rx_desc_tbl && rx_buf);
     u32 i;
@@ -71,6 +73,8 @@ FError FGmacSetupRxDescRing(FGmac *instance_p, volatile FGmacDmaDesc *rx_desc_tb
     uintptr base_addr = instance_p->config.base_addr;
     void *desc_end = (void *)(rx_desc_tbl + rx_buf_num * sizeof(FGmacDmaDesc));
     void *buf_end = (void *)(rx_buf + rx_buf_num * rx_pre_buf_len);
+    FUNUSED(desc_end);
+    FUNUSED(buf_end);
     /* check if end address of descriptor or buffer is in 64 bit memory,
     if TRUE, return error because DMA register can only hold 32 bit memory address */
     if ((FGMAC_DMA_IS_64_BIT_MEMORY(desc_end)) || (FGMAC_DMA_IS_64_BIT_MEMORY(buf_end)))
@@ -97,8 +101,8 @@ FError FGmacSetupRxDescRing(FGmac *instance_p, volatile FGmacDmaDesc *rx_desc_tb
         cur_rx_desc->status = FGMAC_DMA_RDES0_OWN;
         cur_rx_desc->ctrl   = (FGMAC_DMA_RDES1_BUFFER1_SIZE_MASK & rx_pre_buf_len);
         FDriverDCacheRangeInvalidate((uintptr)&rx_buf[i * rx_pre_buf_len], rx_pre_buf_len);
-        cur_rx_desc->buf_addr = (u32)((uintptr)&rx_buf[i * rx_pre_buf_len]);
-
+        instance_p->rx_buf_addr_virtual[i] = (u32)((uintptr)&rx_buf[i * rx_pre_buf_len]);
+        cur_rx_desc->buf_addr = (u32)(rx_buf_phys_addr + i * rx_pre_buf_len);
         if ((rx_buf_num - 1) == i)
         {
             cur_rx_desc->ctrl |= FGMAC_DMA_RDES1_END_RING;
@@ -109,7 +113,7 @@ FError FGmacSetupRxDescRing(FGmac *instance_p, volatile FGmacDmaDesc *rx_desc_tb
     instance_p->rx_desc = rx_desc_tbl;
     FDriverDCacheRangeInvalidate((uintptr)instance_p->rx_desc, sizeof(FGmacDmaDesc) * rx_buf_num);
 
-    FGMAC_WRITE_REG32(base_addr, FGMAC_DMA_RX_LIST_BASE_OFFSET, (u32)(uintptr)rx_desc_tbl);
+    FGMAC_WRITE_REG32(base_addr, FGMAC_DMA_RX_LIST_BASE_OFFSET, (u32)rx_desc_tbl_phys_addr);
     return FGMAC_SUCCESS;
 }
 
@@ -117,15 +121,17 @@ FError FGmacSetupRxDescRing(FGmac *instance_p, volatile FGmacDmaDesc *rx_desc_tb
  * @name: FGmacSetupTxDescRing
  * @msg: 配置FGMAC的发送DMA描述符和缓冲区
  * @param {FGmac *}instance_p 驱动控制数据
- *        {volatile FGmacDmaDesc *} tx_desc_tbl 发送DMA描述符表(数组)
- *        {u8} *tx_buf 发送DMA缓冲区(数组，每一个描述符对应一个缓冲区)
+ *        {volatile FGmacDmaDesc *} tx_desc_tbl 发送DMA描述符表虚拟地址(数组)
+ *        {uintptr} tx_desc_tbl_phys_addr 发送DMA描述符表物理地址(数组)
+ *        {u8} *tx_buf 发送DMA缓冲区虚拟地址(数组，每一个描述符对应一个缓冲区)
+ *        {uintptr} tx_buf_phys_addr 发送DMA缓冲区物理地址(数组，每一个描述符对应一个缓冲区)
  *        {const fsize_t} tx_pre_buf_len 单个DMA缓冲区的字节数
  *        {const fsize_t} tx_buf_num DMA描述符或者DMA缓存区的数目
  * @return  {FError} TX DMA初始化的错误码信息，FGMAC_SUCCESS 表示TX DMA初始化成功，其它返回值表示TX DMA初始化失败
  * @note 传入的tx_desc_tbl和tx_buf必须为32位空间地址
  */
-FError FGmacSetupTxDescRing(FGmac *instance_p, volatile FGmacDmaDesc *tx_desc_tbl,
-                            u8 *tx_buf, const fsize_t tx_pre_buf_len, const fsize_t tx_buf_num)
+FError FGmacSetupTxDescRing(FGmac *instance_p, volatile FGmacDmaDesc *tx_desc_tbl, uintptr tx_desc_tbl_phys_addr,
+                            u8 *tx_buf, uintptr tx_buf_phys_addr, const fsize_t tx_pre_buf_len, const fsize_t tx_buf_num)
 {
     FASSERT(instance_p && tx_desc_tbl && tx_buf);
     u32 i;
@@ -134,6 +140,8 @@ FError FGmacSetupTxDescRing(FGmac *instance_p, volatile FGmacDmaDesc *tx_desc_tb
     uintptr base_addr = instance_p->config.base_addr;
     void *desc_end = (void *)(tx_desc_tbl + tx_buf_num * sizeof(FGmacDmaDesc));
     void *buf_end = (void *)(tx_buf + tx_buf_num * tx_pre_buf_len);
+    FUNUSED(desc_end);
+    FUNUSED(buf_end);
 
     /* check if end address of descriptor or buffer is in 64 bit memory,
         if TRUE, return error because DMA register can only hold 32 bit memory address */
@@ -158,7 +166,8 @@ FError FGmacSetupTxDescRing(FGmac *instance_p, volatile FGmacDmaDesc *tx_desc_tb
     {
         cur_tx_desc = tx_desc_tbl + i;
         FDriverDCacheRangeInvalidate((uintptr)&tx_buf[i * tx_pre_buf_len], tx_pre_buf_len);
-        cur_tx_desc->buf_addr = (u32)((uintptr)&tx_buf[i * tx_pre_buf_len]);
+        instance_p->tx_buf_addr_virtual[i] = (u32)((uintptr)&tx_buf[i * tx_pre_buf_len]);
+        cur_tx_desc->buf_addr = (u32)(tx_buf_phys_addr + i * tx_pre_buf_len);
         cur_tx_desc->status  = 0;
     }
 
@@ -166,7 +175,7 @@ FError FGmacSetupTxDescRing(FGmac *instance_p, volatile FGmacDmaDesc *tx_desc_tb
     instance_p->tx_desc = tx_desc_tbl;
     FDriverDCacheRangeInvalidate((uintptr)instance_p->tx_desc, tx_buf_num * sizeof(FGmacDmaDesc));
 
-    FGMAC_WRITE_REG32(base_addr, FGMAC_DMA_TX_LIST_BASE_OFFSET, (u32)(uintptr)tx_desc_tbl);
+    FGMAC_WRITE_REG32(base_addr, FGMAC_DMA_TX_LIST_BASE_OFFSET, (u32)tx_desc_tbl_phys_addr);
     return FGMAC_SUCCESS;
 }
 

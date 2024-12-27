@@ -103,6 +103,7 @@ system_compile:
 ai_test:
   stage: test_stage
   script:
+    - sleep 360
     - cd /home/gitlab-runner/test_tool
     - python3 set_common_info.py /home/gitlab-runner/test_tool/phytium-test-tools/test_tool/config_info/common.json standalone
     - cd /home/gitlab-runner/test_tool/phytium-test-tools/test_tool

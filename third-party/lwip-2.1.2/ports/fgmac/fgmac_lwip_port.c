@@ -317,9 +317,13 @@ FError FGmacLwipPortInit(FGmacLwipPort * instance_p)
 		FGMAC_LWIP_PORT_GMAC_DEBUG_W("FGmacPhyCfgInitialize: init phy failed \r\n");
 	}
 	
+    gmac_p->rx_buf_addr_virtual = (u32 *)(instance_p->rx_buf_virtual);
+    gmac_p->tx_buf_addr_virtual = (u32 *)(instance_p->tx_buf_virtual);
+
+
     /* step 5: initialize dma */
     /* Initialize Rx Description list : ring Mode */
-    status = FGmacSetupRxDescRing(gmac_p, (FGmacDmaDesc *)(instance_p->rx_desc), instance_p->rx_buf, FGMAC_MAX_PACKET_SIZE, GMAC_RX_DESCNUM);
+    status = FGmacSetupRxDescRing(gmac_p, (FGmacDmaDesc *)(instance_p->rx_desc), (uintptr)(instance_p->rx_desc), instance_p->rx_buf, (uintptr)(instance_p->rx_buf), FGMAC_MAX_PACKET_SIZE, GMAC_RX_DESCNUM);
     if (FT_SUCCESS != status)
     {
         FGMAC_LWIP_PORT_GMAC_DEBUG_E("gmac setup rx return err code %d\r\n", status);
@@ -327,7 +331,7 @@ FError FGmacLwipPortInit(FGmacLwipPort * instance_p)
     }
 
     /* Initialize Tx Description list : ring Mode */
-    status = FGmacSetupTxDescRing(gmac_p, (FGmacDmaDesc *)(instance_p->tx_desc), instance_p->tx_buf, FGMAC_MAX_PACKET_SIZE, GMAC_TX_DESCNUM);
+    status = FGmacSetupTxDescRing(gmac_p, (FGmacDmaDesc *)(instance_p->tx_desc), (uintptr)(instance_p->tx_desc), instance_p->tx_buf, (uintptr)(instance_p->tx_buf), FGMAC_MAX_PACKET_SIZE, GMAC_TX_DESCNUM);
     if (FT_SUCCESS != status)
     {
         FGMAC_LWIP_PORT_GMAC_DEBUG_E("gmac setup tx return err code %d\r\n", status);
@@ -392,7 +396,7 @@ void *FGmacLwipPortRx(FGmacLwipPort *instance_p)
 
     desc_buffer_last_index = gmac_p->rx_ring.desc_buf_idx;
     length = (gmac_p->rx_desc[desc_buffer_last_index].status & FGMAC_DMA_RDES0_FRAME_LEN_MASK) >> FGMAC_DMA_RDES0_FRAME_LEN_SHIFT;
-    buffer = (u8 *)(intptr)(gmac_p->rx_desc[gmac_p->rx_ring.desc_first_buf_idx].buf_addr);
+    buffer = (u8 *)(intptr)(gmac_p->rx_buf_addr_virtual[gmac_p->rx_ring.desc_first_buf_idx]);
   
 #if ETH_PAD_SIZE
   length += ETH_PAD_SIZE; /* allow room for Ethernet padding */
@@ -429,8 +433,7 @@ void *FGmacLwipPortRx(FGmacLwipPort *instance_p)
             /* Point to next descriptor */
             FGMAC_DMA_INC_DESC(desc_buffer_index, gmac_p->rx_ring.desc_max_num);
 
-            dma_rx_desc = &gmac_p->rx_desc[desc_buffer_index];
-            buffer = (u8 *)(intptr)(dma_rx_desc->buf_addr);
+            buffer = (u8 *)(intptr)(gmac_p->rx_buf_addr_virtual[desc_buffer_index]);
         }
         /* Copy remaining data to pbuf */
         memcpy((u8 *)((u8 *)p->payload + pay_load_offset),(u8 *)buffer, bytes_left_to_copy);
@@ -479,7 +482,7 @@ FError FGmacLwipPortTx(FGmacLwipPort *instance_p,void *tx_buf)
 
 	gmac_p = &instance_p->instance;
 	dma_tx_desc = &gmac_p->tx_desc[gmac_p->tx_ring.desc_buf_idx];
-	buffer = (u8 *)(intptr)(dma_tx_desc->buf_addr);
+    buffer = (u8 *)(intptr)(gmac_p->tx_buf_addr_virtual[gmac_p->tx_ring.desc_buf_idx]);
 
 	if (buffer == NULL)
 	{
@@ -522,7 +525,7 @@ FError FGmacLwipPortTx(FGmacLwipPort *instance_p,void *tx_buf)
 				goto error;
 			}
 
-			buffer = (u8 *)(intptr)(dma_tx_desc->buf_addr);
+            buffer = (u8 *)(intptr)(gmac_p->tx_buf_addr_virtual[gmac_p->tx_ring.desc_buf_idx]);
 			bytes_left_to_copy = bytes_left_to_copy - (FGMAC_MAX_PACKET_SIZE - buffer_offset);
 			pay_load_offset = pay_load_offset + (FGMAC_MAX_PACKET_SIZE - buffer_offset);
 			frame_length = frame_length + (FGMAC_MAX_PACKET_SIZE - buffer_offset);

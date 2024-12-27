@@ -36,7 +36,6 @@
 #include "fgmac_phy.h"
 #include "fgmac.h"
 #include "fdrivers_port.h"
-#include "sdkconfig.h"
 
 #ifdef  CONFIG_FGMAC_PHY_AR803X
     #include "fgmac_ar803x.h"

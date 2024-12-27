@@ -48,7 +48,13 @@
 /************************** Variable Definitions *****************************/
 static FQspiCtrl qspi_ctrl;
 /***************** Macros (Inline Functions) Definitions *********************/
-
+#if defined(CONFIG_D2000_TEST_BOARD)
+#define QSPI_FLASH_TEST_WR_CMD FQSPI_FLASH_CMD_PP
+#define QSPI_FLASH_TEST_RD_CMD FQSPI_FLASH_CMD_QIOR
+#else
+#define QSPI_FLASH_TEST_WR_CMD FQSPI_FLASH_CMD_QPP
+#define QSPI_FLASH_TEST_RD_CMD FQSPI_FLASH_CMD_READ
+#endif
 /************************** Function Prototypes ******************************/
 
 /************************** Function *****************************************/
@@ -68,7 +74,7 @@ static FError FQspiFlashWriteThenRead(FQspiCtrl *pctrl, u8 channel, u32 chip_add
     }
 
     /* write flash data config */
-    ret = FQspiFlashWriteDataConfig(&qspi_ctrl, FQSPI_FLASH_CMD_QPP);
+    ret = FQspiFlashWriteDataConfig(&qspi_ctrl, write_command);
     if (FQSPI_SUCCESS != ret)
     {
         FQSPI_ERROR("Failed to config write, test result 0x%x.\r\n", ret);
@@ -163,7 +169,7 @@ int FQspiDualFlashStackExample()
     u8 len = strlen(cs0_write_content) + 1;
     memcpy(&write_buf, cs0_write_content, len);
     /*Use CSN0 for reading and writing*/
-    ret = FQspiFlashWriteThenRead(&qspi_ctrl, FQSPI_CS_0, rw_start_addr,FQSPI_FLASH_CMD_QPP, FQSPI_FLASH_CMD_QIOR, write_buf, len);
+    ret = FQspiFlashWriteThenRead(&qspi_ctrl, FQSPI_CS_0, rw_start_addr,QSPI_FLASH_TEST_WR_CMD, QSPI_FLASH_TEST_RD_CMD, write_buf, len);
     if (FQSPI_SUCCESS != ret)
     {
         FQSPI_ERROR("Qspi flash write then read CSN%d failed !\r\n", FQSPI_CS_0);
@@ -174,7 +180,7 @@ int FQspiDualFlashStackExample()
     len = strlen(cs1_write_content) + 1;
     memcpy(&write_buf, cs1_write_content, len);
     /*Use CSN1 for reading and writing*/
-    ret = FQspiFlashWriteThenRead(&qspi_ctrl, FQSPI_CS_1, rw_start_addr,FQSPI_FLASH_CMD_QPP, FQSPI_FLASH_CMD_QIOR, write_buf, len);
+    ret = FQspiFlashWriteThenRead(&qspi_ctrl, FQSPI_CS_1, rw_start_addr,QSPI_FLASH_TEST_WR_CMD, QSPI_FLASH_TEST_RD_CMD, write_buf, len);
     if (FQSPI_SUCCESS != ret)
     {
         FQSPI_ERROR("Qspi flash write then read CSN%d failed !\r\n", FQSPI_CS_1);

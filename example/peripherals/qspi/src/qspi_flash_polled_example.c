@@ -49,6 +49,19 @@
 static FQspiCtrl qspi_ctrl;
 /***************** Macros (Inline Functions) Definitions *********************/
 #define QSPI_POLLED_TEST_DIV 64
+
+#if defined(CONFIG_D2000_TEST_BOARD)
+#define QSPI_FLASH_POLLED_WR_CMD FQSPI_FLASH_CMD_PP
+#define QSPI_FLASH_POLLED_NORMAL_RD_CMD FQSPI_FLASH_CMD_FAST_READ
+#define QSPI_FLASH_POLLED_DUAL_RD_CMD FQSPI_FLASH_CMD_DUAL_READ
+#define QSPI_FLASH_POLLED_QUAD_RD_CMD FQSPI_FLASH_CMD_QIOR
+#else
+#define QSPI_FLASH_POLLED_WR_CMD FQSPI_FLASH_CMD_QPP
+#define QSPI_FLASH_POLLED_NORMAL_RD_CMD FQSPI_FLASH_CMD_READ
+#define QSPI_FLASH_POLLED_DUAL_RD_CMD FQSPI_FLASH_CMD_DOR
+#define QSPI_FLASH_POLLED_QUAD_RD_CMD FQSPI_FLASH_CMD_QOR
+#endif
+
 /************************** Function Prototypes ******************************/
 
 /************************** Function *****************************************/
@@ -115,7 +128,7 @@ int FQspiFlashPolledExample()
         goto exit;
     }
         /* write flash data config */
-    ret = FQspiFlashWriteDataConfig(&qspi_ctrl, FQSPI_FLASH_CMD_QPP);
+    ret = FQspiFlashWriteDataConfig(&qspi_ctrl, QSPI_FLASH_POLLED_WR_CMD);
     if (FQSPI_SUCCESS != ret)
     {
         FQSPI_ERROR("Failed to config write, test result 0x%x.\r\n", ret);
@@ -135,7 +148,7 @@ int FQspiFlashPolledExample()
     }
 
     /*Read norflash through 1-1-1 normal reading data*/
-    ret = FQspiFlashReadDataConfig(&qspi_ctrl, FQSPI_FLASH_CMD_READ);
+    ret = FQspiFlashReadDataConfig(&qspi_ctrl, QSPI_FLASH_POLLED_NORMAL_RD_CMD);
     if (FQSPI_SUCCESS != ret)
     {
         FQSPI_ERROR("Failed to config read, test result 0x%x.\r\n", ret);
@@ -150,20 +163,20 @@ int FQspiFlashPolledExample()
     }
     else
     {
-        printf("Read norflash through 0x03 instructs (normal read) successfully!\r\n");
+        printf("Read norflash through %xh instructs (normal read) successfully!\r\n", QSPI_FLASH_POLLED_NORMAL_RD_CMD);
     }
     for (u8 i = 0; i < sizeof(read_buf); i++)
     {
         if (read_buf[i] != write_buf[i])
         {
-            FQSPI_ERROR("The 1-1-1 read and write data is inconsistent.\r\n");
+            FQSPI_ERROR("The normal read and write data is inconsistent.\r\n");
             ret = FQSPI_INVAL_PARAM;
             goto exit;
         }
     }
 
     /*Read norflash through 1-1-2 dual output fast read reading data*/
-    ret = FQspiFlashReadDataConfig(&qspi_ctrl, FQSPI_FLASH_CMD_DOR);
+    ret = FQspiFlashReadDataConfig(&qspi_ctrl, QSPI_FLASH_POLLED_DUAL_RD_CMD);
     if (FQSPI_SUCCESS != ret)
     {
         FQSPI_ERROR("Failed to config read, test result 0x%x.\r\n", ret);
@@ -177,20 +190,20 @@ int FQspiFlashPolledExample()
     }
     else
     {
-        printf("Read norflash through 0x3B instructs (dual output fast read) successfully!\r\n");
+        printf("Read norflash through %xh instructs (dual output fast read) successfully!\r\n", QSPI_FLASH_POLLED_DUAL_RD_CMD);
     }
     for (u8 i = 0; i < sizeof(read_buf); i++)
     {
         if (read_buf[i] != write_buf[i])
         {
-            FQSPI_ERROR("The 1-1-2 read and write data is inconsistent.\r\n");
+            FQSPI_ERROR("The dual read and write data is inconsistent.\r\n");
             ret = FQSPI_INVAL_PARAM;
             goto exit;
         }
     }
 
     /*Read norflash through 1-1-4 quad output fast read reading data*/
-    ret = FQspiFlashReadDataConfig(&qspi_ctrl, FQSPI_FLASH_CMD_QOR);
+    ret = FQspiFlashReadDataConfig(&qspi_ctrl, QSPI_FLASH_POLLED_QUAD_RD_CMD);
     if (FQSPI_SUCCESS != ret)
     {
         FQSPI_ERROR("Failed to config read, test result 0x%x.\r\n", ret);
@@ -204,13 +217,13 @@ int FQspiFlashPolledExample()
     }
     else
     {
-        printf("Read norflash through 0x6B instructs (quad output fast read) successfully!\r\n");
+        printf("Read norflash through %xh instructs (quad output fast read) successfully!\r\n", QSPI_FLASH_POLLED_QUAD_RD_CMD);
     }
     for (u8 i = 0; i < sizeof(read_buf); i++)
     {
         if (read_buf[i] != write_buf[i])
         {
-            FQSPI_ERROR("The 1-1-4 read and write data is inconsistent.\r\n");
+            FQSPI_ERROR("The quad read and write data is inconsistent.\r\n");
             ret = FQSPI_INVAL_PARAM;
             goto exit;
         }

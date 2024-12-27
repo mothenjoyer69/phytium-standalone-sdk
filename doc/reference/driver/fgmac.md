@@ -221,7 +221,8 @@ Return:
 - 配置FGMAC的发送DMA描述符和缓冲区
 
 ```c
-FError FGmacSetupTxDescRing(FGmac *instance_p, volatile FGmacDmaDesc *tx_desc_tbl, u8 *tx_buf, const fsize_t tx_pre_buf_len, const fsize_t tx_buf_num);
+FError FGmacSetupTxDescRing(FGmac *instance_p, volatile FGmacDmaDesc *tx_desc_tbl, uintptr tx_desc_tbl_phys_addr,
+                            u8 *tx_buf, uintptr tx_buf_phys_addr, const fsize_t tx_pre_buf_len, const fsize_t tx_buf_num);
 ```
 
 Note:
@@ -232,9 +233,13 @@ Input:
 
 - {FGmac *}instance_p 驱动控制数据
 
-- {volatile FGmacDmaDesc *} tx_desc_tbl 发送DMA描述符表(数组)
+- {volatile FGmacDmaDesc *} tx_desc_tbl 发送DMA描述符表虚拟地址(数组)
 
-- {u8} *tx_buf 发送DMA缓冲区(数组，每一个描述符对应一个缓冲区)
+- {uintptr} tx_desc_tbl_phys_addr 发送DMA描述符表物理地址(数组)
+
+- {u8} *tx_buf 发送DMA缓冲区虚拟地址(数组，每一个描述符对应一个缓冲区)
+
+- {uintptr} tx_buf_phys_addr 发送DMA缓冲区物理地址(数组，每一个描述符对应一个缓冲区)
 
 - {const fsize_t} tx_pre_buf_len 单个DMA缓冲区的字节数
 
@@ -249,7 +254,8 @@ Return:
 - 配置FGMAC的接收DMA描述符和缓冲区
 
 ```c
-FError FGmacSetupRxDescRing(FGmac *instance_p, volatile FGmacDmaDesc *rx_desc_tbl, u8 *rx_buf, const fsize_t rx_pre_buf_len, const fsize_t rx_buf_num);
+FError FGmacSetupRxDescRing(FGmac *instance_p, volatile FGmacDmaDesc *rx_desc_tbl, uintptr rx_desc_tbl_phys_addr,
+                            u8 *rx_buf, uintptr rx_buf_phys_addr, const fsize_t rx_pre_buf_len, const fsize_t rx_buf_num);
 ```
 
 Note:
@@ -259,8 +265,10 @@ Note:
 Input:
 
 - {FGmac *}instance_p 驱动控制数据
-- {volatile FGmacDmaDesc *} rx_desc_tbl 接收DMA描述符表(数组)
-- {u8} *rx_buf 接收DMA缓冲区(数组，每一个描述符对应一个缓冲区)
+- {volatile FGmacDmaDesc *} rx_desc_tbl 接收DMA描述符表虚拟地址(数组)
+- {uintptr} rx_desc_tbl_phys_addr 接收DMA描述符表物理地址(数组)
+- {u8} *rx_buf 接收DMA缓冲区虚拟地址(数组，每一个描述符对应一个缓冲区)
+- {uintptr} rx_buf_phys_addr 接收DMA缓冲区物理地址(数组，每一个描述符对应一个缓冲区)
 - {const fsize_t} rx_pre_buf_len 单个DMA缓冲区的字节数
 - {const fsize_t} rx_buf_num DMA描述符或者DMA缓存区的数目
 

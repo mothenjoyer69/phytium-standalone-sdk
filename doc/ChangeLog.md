@@ -1,3 +1,19 @@
+# Phytium Standalone SDK 2024-12-25 ChangeLog
+
+Change Log since 2024-12-24
+
+## example
+
+- modify d2000 qspi example 
+
+# Phytium Standalone SDK 2024-12-20 ChangeLog
+
+Change Log since 2024-12-14
+
+## driver
+
+- Optimize the address pointers of gmac transceiver descriptors and data buffers, divided into physical address and virtual address
+
 # Phytium Standalone SDK 2024-12-16 ChangeLog
 
 Change Log since 2024-12-13

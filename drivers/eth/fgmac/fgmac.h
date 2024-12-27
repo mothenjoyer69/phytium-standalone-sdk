@@ -177,7 +177,7 @@ typedef struct
 {
     volatile u32 status;
     u32 ctrl;
-    u32 buf_addr;
+    u32 buf_addr;   /* DMA data buffer physical address*/
     u32 next;
 } FGmacDmaDesc; /* FGMAC DMA描述符 */
 
@@ -199,8 +199,10 @@ typedef struct
     u32         phy_link_status;/* indicates link status ,FGMAC_LINKUP is link up ,FGMAC_LINKDOWN is link down*/
     FGmacRingDescData rx_ring;  /* RX DMA descriptor data (idx, length) */
     volatile FGmacDmaDesc *rx_desc;  /* RX DMA descriptor table in ring */
+    volatile u32 *rx_buf_addr_virtual;  /* RX DMA data buffer virtual address*/
     FGmacRingDescData tx_ring; /* TX DMA descriptor data (idx, length) */
     volatile FGmacDmaDesc *tx_desc; /* TX DMA descriptor table in ring */
+    volatile u32 *tx_buf_addr_virtual;  /* TX DMA data buffer virtual address*/
     FGmacEvtHandler evt_handler[FGMAC_INTR_EVT_NUM]; /* User registered interrupt handler */
     u32 phy_valid_mask;     /* phy valid addr sequence mask */
     u32 phy_addr;            /* phy max valid addr, or the unique value */
@@ -228,12 +230,12 @@ FError FGmacJumboEnable(FGmac *instance_p);
 FError FGmacDeInitialize(FGmac *instance_p);
 
 /* 配置FGMAC的发送DMA描述符和缓冲区 */
-FError FGmacSetupTxDescRing(FGmac *instance_p, volatile FGmacDmaDesc *tx_desc_tbl,
-                            u8 *tx_buf, const fsize_t tx_pre_buf_len, const fsize_t tx_buf_num);
+FError FGmacSetupTxDescRing(FGmac *instance_p, volatile FGmacDmaDesc *tx_desc_tbl, uintptr tx_desc_tbl_phys_addr,
+                            u8 *tx_buf, uintptr tx_buf_phys_addr, const fsize_t tx_pre_buf_len, const fsize_t tx_buf_num);
 
 /* 配置FGMAC的接收DMA描述符和缓冲区 */
-FError FGmacSetupRxDescRing(FGmac *instance_p, volatile FGmacDmaDesc *rx_desc_tbl,
-                            u8 *rx_buf, const fsize_t rx_pre_buf_len, const fsize_t rx_buf_num);
+FError FGmacSetupRxDescRing(FGmac *instance_p, volatile FGmacDmaDesc *rx_desc_tbl, uintptr rx_desc_tbl_phys_addr,
+                            u8 *rx_buf, uintptr rx_buf_phys_addr, const fsize_t rx_pre_buf_len, const fsize_t rx_buf_num);
 
 /* FGMAC中断处理函数 */
 void FGmacInterruptHandler(s32 vector, void *param);

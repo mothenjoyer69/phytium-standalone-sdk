@@ -17,27 +17,27 @@ QSPI Flash轮询模式读写测试例程 (qspi_flash_polled_example.c)
 - 初始化QSPI基本配置，并检测已安装Flash的基本信息
 - 配置分频系数为64
 - 使用0xD8指令(Sector Erase)擦除Flash芯片指定地址处内容
-- 使用0x32指令(Quad Page Program 1-1-4)在Flash芯片内指定地址处写入字符串
-- 写入成功后，依次使用0x03(normal read 1-1-1)，0x3B(Dual Output Fast Read 1-1-2)，0x6B(Quad Output Fast Read 1-1-4)指令在指定地址处读取字符串，对读写字符串的内容进行比较，验证读写操作成功
+- 使用Page Program指令在Flash芯片内指定地址处写入字符串
+- 写入成功后，依次使用normal read指令，Dual Output Fast Read指令，Quad Output Fast Read指令在指定地址处读取字符串，对读写字符串的内容进行比较，验证读写操作成功
 - 打印读出字符串内容，去初始化QSPI
 
 QSPI 多Flash芯片读写测试例程 (qspi_dual_flash_stack_example.c)
 - 该例程需要在CSN0，CSN1两个接口处安装两块型号和空间大小完全相同的Flash芯片
 - 初始化QSPI基本配置，并检测已安装Flash的基本信息
 - 使用0xD8指令(Sector Erase)擦除CSN0 Flash芯片指定地址处内容
-- 使用0x32指令(Quad Page Program 1-1-4)在CSN0 Flash芯片内指定地址处写入字符串
-- 写入成功后，使用0xEB指令(Quad Fast Read 1-4-4)指令在CSN0 Flash芯片指定地址处读取字符串，打印读出字符串内容
+- 使用Page Program指令在CSN0 Flash芯片内指定地址处写入字符串
+- 写入成功后，使用Quad Fast Read指令在CSN0 Flash芯片指定地址处读取字符串，打印读出字符串内容
 - 切换Flash选片至CSN1
 - 使用0xD8指令(Sector Erase)擦除CSN1 Flash芯片指定地址处内容
-- 使用0x32指令(Quad Page Program 1-1-4)在CSN1 Flash芯片内指定地址处写入字符串
-- 写入成功后，使用0xEB指令(Quad Fast Read 1-4-4)指令在CSN1 Flash芯片指定地址处读取字符串，打印读出字符串内容
+- 使用Page Program指令在CSN0 Flash芯片内指定地址处写入字符串
+- 写入成功后，使用Quad Fast Read指令在CSN1 Flash芯片指定地址处读取字符串，打印读出字符串内容
 - 去初始化QSPI
 
 QSPI Flash间接模式读写测试例程 (qspi_flash_indirect_example.c)
 - 初始化QSPI基本配置，并检测已安装Flash的基本信息
 - 使用0xD8指令(Sector Erase)擦除Flash芯片指定地址处内容
-- 使用0x02指令(Page Program)在Flash芯片内指定地址处按指定长度(1~8字节)写入字符串
-- 写入成功后，依次使用0x03(normal read 1-1-1)指令在指定地址处按指定长度(1~8字节)读取字符串，对读写字符串的内容进行比较，验证读写操作成功
+- 使用Page Program指令在Flash芯片内指定地址处按指定长度(1~8字节)写入字符串
+- 写入成功后，使用normal read指令在指定地址处按指定长度(1~8字节)读取字符串，对读写字符串的内容进行比较，验证读写操作成功
 - 打印读出字符串内容，去初始化QSPI
 
 ## 2. 如何使用例程
