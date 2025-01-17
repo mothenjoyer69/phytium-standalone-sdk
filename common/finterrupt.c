@@ -511,3 +511,45 @@ void * InterruptGetInstance(void)
 {
     return interrupt_handler_p;
 }
+
+/**
+ * @name: FGicSetSpiMessage
+ * @msg:  Send a message interrupt to a specified SPI interrupt(or stop a a message interrupt)
+ * @param {int} int id of the irq that message to 
+ * @param {boolean} stop intr message: 0, send intr message: 1
+ * @return {void} no return
+ */
+void FGicSetSpiMessage(int int_id, boolean send)
+{
+    FASSERT_MSG(interrupt_handler_p != NULL, "Please init interrupt component");
+    uintptr dis_base = interrupt_handler_p->config.dis_base;
+    if (send)
+    {
+        FGIC_WRITEREG32(dis_base, FGIC_GICD_SETSPI_NSR_OFFSET, FGIC_GICD_SETSPI_NSR_INTID(int_id));
+    }
+    else
+    {
+        FGIC_WRITEREG32(dis_base, FGIC_GICD_CLRSPI_NSR_OFFSET, FGIC_GICD_CLRSPI_NSR_INTID(int_id));
+    }
+}
+
+/**
+ * @name: FGicGetMbis
+ * @msg:  To tell if MBIS is enable or not
+ * @param {void} no param
+ * @return {int} 0 for MBIS disable, 1 for MBIS enable
+ */
+int FGicGetMbis(void)
+{
+    FASSERT_MSG(interrupt_handler_p != NULL, "Please init interrupt component");
+    uintptr dis_base = interrupt_handler_p->config.dis_base;
+    u32 reg = FGIC_READREG32(dis_base, FGIC_GICD_TYPER_OFFSET);
+    if ((reg & FGIC_GICD_TYPER_MBIS) == FGIC_GICD_TYPER_MBIS)
+    {
+        return 1;
+    }
+    else
+    {
+        return 0;
+    }
+}

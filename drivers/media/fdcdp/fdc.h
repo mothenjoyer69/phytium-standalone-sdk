@@ -27,7 +27,6 @@
 
 #include "ftypes.h"
 #include "ferror_code.h"
-#include "fkernel.h"
 
 #define FDC_CRTC_SCAL_ERR FT_MAKE_ERRCODE(ErrModBsp, ErrBspMEDIA, 2)
 #define FDC_PIXEL_ERR FT_MAKE_ERRCODE(ErrModBsp, ErrBspMEDIA, 3)

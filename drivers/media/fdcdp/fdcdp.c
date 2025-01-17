@@ -23,13 +23,11 @@
  */
 #include <string.h>
 #include "fio.h"
-#include "fdebug.h"
+#include "fdrivers_port.h"
 #include "fassert.h"
 #include "ftypes.h"
 #include "fdrivers_port.h"
 #include "fparameters_comm.h"
-#include "fcpu_info.h"
-#include "finterrupt.h"
 
 #include "fdcdp.h"
 #include "fdc.h"

@@ -29,6 +29,7 @@
 #include "ferror_code.h"
 #include "fio.h"
 #include "faarch.h"
+#include "fkernel.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -996,6 +997,12 @@ static inline void FGicSetICC_ASGI1R(u32 intnum_bit, u32 target_list, GICC_SGIR_
 #define FGIC_GICD_CTLR_WRITE(gicd_base, reg) FGIC_WRITEREG32(gicd_base , FGIC_GICD_CTLR_OFFSET, reg)
 #define FGIC_GICD_CTLR_READ(gicd_base) FGIC_READREG32(gicd_base , FGIC_GICD_CTLR_OFFSET)
 
+/* FGIC_GICD_SETSPI_NSR_OFFSET */
+#define FGIC_GICD_SETSPI_NSR_INTID(int_id)  SET_REG32_BITS((int_id), 12, 0)
+
+/* FGIC_GICD_CLRSPI_NSR_OFFSET */
+#define FGIC_GICD_CLRSPI_NSR_INTID(int_id)  SET_REG32_BITS((int_id), 12, 0)
+
 /* FGIC_GICD_ISENABLER_OFFSET --- SPI Open */
 #define FGIC_GICD_ISENABLER_VALUE_OFFSET(itnum) ((itnum % 32U))
 #define FGIC_GICD_ISENABLER_VALUE_MASK(itnum)   (0x1U << FGIC_GICD_ISENABLER_VALUE_OFFSET(itnum))
@@ -1004,6 +1011,8 @@ static inline void FGicSetICC_ASGI1R(u32 intnum_bit, u32 target_list, GICC_SGIR_
 
 /* FGIC_GICD_TYPER_OFFSET --- Provides information about what features the GIC implementation supports. */
 #define FGIC_GICD_TYPER_ITLINESNUMBER_MASK 0x1f
+#define FGIC_GICD_TYPER_MBIS               BIT(16)
+
 /*
  * We allocate memory for PROPBASE to cover 2 ^ lpi_id_bits LPIs to
  * deal with (one configuration byte per interrupt). PENDBASE has to

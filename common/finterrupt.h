@@ -153,6 +153,10 @@ u8 InterruptGetPriorityConfig(void);
 
 void * InterruptGetInstance(void) ;
 
+void FGicSetSpiMessage(int int_id, boolean send);
+
+int FGicGetMbis(void);
+
 #ifdef __cplusplus
 }
 #endif

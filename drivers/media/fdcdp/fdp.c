@@ -1091,8 +1091,8 @@ FError FDpLinkTrainingClockRecovery(FDpCtrl *instance,u8 *lane_count, u32 *link_
     /*config sink lane count and link rate*/
     FDpConfigSink(instance, *link_rate, *lane_count);
 
-    memset(vswing, 0, sizeof(vswing));
-    memset(pre_emphasis, 0, sizeof(pre_emphasis));
+    memset(vswing, 0, sizeof(*vswing));
+    memset(pre_emphasis, 0, sizeof(*pre_emphasis));
     /*config pattern*/
     FDpLinkTrainPattern(instance);
     /*

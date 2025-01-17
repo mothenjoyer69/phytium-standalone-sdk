@@ -27,7 +27,7 @@
 /***************************** Include Files *********************************/
 
 #include "ftypes.h"
-#include "fkernel.h"
+#include "fdrivers_port.h"
 #include "fio.h"
 #include "fdp_hw.h"
 
