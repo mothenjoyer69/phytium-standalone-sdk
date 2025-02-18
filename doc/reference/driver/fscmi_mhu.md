@@ -248,7 +248,7 @@ struct FScmiTransferInfo *FScmiGetInfo(FScmi *instance_p, u8 pro_id);
 - 进行传输
 
 ```c
-FError FScmiDoTransport(FScmi *instance_p, struct FScmiTransferInfo *info, u32 protocol_index);
+FError FScmiDoTransport(FScmi *instance_p, struct FScmiTransferInfo *info, u32 protocol_index,boolean secu_flag);
 ```
 
 - 传感器初始化

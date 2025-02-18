@@ -199,7 +199,7 @@ FError FScmiProtocolTxPrepare(FScmi *instance_p, u8 pro_id);
 FError FScmiProtocolPollDone(FScmi *instance_p, u8 pro_id);
 FError FScmiFetchResponse(FScmi *instance_p, u8 pro_id);
 struct FScmiTransferInfo *FScmiGetInfo(FScmi *instance_p, u8 pro_id);
-FError FScmiDoTransport(FScmi *instance_p, struct FScmiTransferInfo *info, u32 protocol_index);
+FError FScmiDoTransport(FScmi *instance_p, struct FScmiTransferInfo *info, u32 protocol_index,boolean secu_flag);
 /* Sensor protocol function */
 FError FScmiSensorGetTemp(FScmi *instance_p, u32 sensor_id,s64 *temp);
 /* Performance domain function */

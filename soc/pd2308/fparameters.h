@@ -731,6 +731,21 @@ enum
 
 #define FI2S_CLK_FREQ_HZ 1200000000 /* 1200MHz */
 
+/* SCMI and MHU */
+#define FSCMI_MHU_BASE_ADDR 0x36d00000
+#define FSCMI_MHU_IRQ_NUM   (16U + 32U)
+#define FSCMI_SHR_MEM_ADDR  0x36d05400 
+#define FSCMI_MEM_TX_OFSET  0x1400
+#define FSCMI_MEM_RX_OFSET  0x1000
+#define FSCMI_SHR_MEM_SIZE  0x400
+
+#define FSCMI_MSG_SIZE			128	
+#define FSCMI_MAX_STR_SIZE		16
+#define FSCMI_MAX_NUM_SENSOR	16
+#define FSCMI_MAX_PROTOCOLS_IMP	16
+#define FSCMI_MAX_PERF_DOMAINS  8
+#define FSCMI_MAX_OPPS		    9
+
 #ifdef __cplusplus
 }
 #endif

@@ -59,7 +59,7 @@ static FError FScmiPerfGetVersion(FScmi *instance_p,u32  *rev_info)
         return ret;
     }
 
-    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_PERF);
+    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_PERF, FALSE);
     if(ret != FT_SUCCESS)
     {
         FSCMI_PERF_ERROR("Transport package error,protocol id is %d",SCMI_PROTOCOL_PERF);
@@ -94,7 +94,7 @@ static FError FScmiPerfAttributesGet(FScmi *instance_p,struct FScmiPerfInfo *pin
 
     attr = (struct FScmiMsgRespPerfAttributes *)info->rx.buf;
 
-    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_PERF);
+    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_PERF, FALSE);
     if(ret != FT_SUCCESS)
     {
         FSCMI_PERF_ERROR("Transport package error,protocol id is %d",SCMI_PROTOCOL_PERF);
@@ -134,7 +134,7 @@ static FError FScmiPerfDomainAttributesGet(FScmi *instance_p, u32 domain, struct
     *(u32 *)info->tx.buf = domain;
     attr = (struct FScmiMsgRespPerfDomainAttributes *)info->rx.buf;
 
-    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_PERF);
+    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_PERF, FALSE);
     if(ret != FT_SUCCESS)
     {
         FSCMI_PERF_ERROR("Transport package error,protocol id is %d",SCMI_PROTOCOL_PERF);
@@ -204,7 +204,7 @@ static FError FScmiPerfDescribeLevelsGet(FScmi *instance_p, u32 domain, struct F
 		/* Set the number of OPPs to be skipped/already read */
 		dom_info->level_index = tot_opp_cnt;
 
-		ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_PERF);
+		ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_PERF, FALSE);
         if(ret != FT_SUCCESS)
         {
             FSCMI_PERF_ERROR("Transport package error,protocol id is %d",SCMI_PROTOCOL_PERF);
@@ -271,7 +271,7 @@ _UNUSED static FError FScmiPerfLimitsSet(FScmi *instance_p, u32 domain, u32 max_
     limits->max_level = max_perf;
     limits->min_level = min_perf;
 
-    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_PERF);
+    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_PERF, FALSE);
     if(ret != FT_SUCCESS)
     {
         FSCMI_PERF_ERROR("Transport package error,protocol id is %d",SCMI_PROTOCOL_PERF);
@@ -311,7 +311,7 @@ _UNUSED static FError FScmiPerfLimitsGet(FScmi *instance_p, u32 domain, u32 *max
 
     *(u32 *)info->tx.buf = domain;
     
-    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_PERF);
+    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_PERF, FALSE);
     if(ret != FT_SUCCESS)
     {
         FSCMI_PERF_ERROR("Transport package error,protocol id is %d",SCMI_PROTOCOL_PERF);
@@ -354,7 +354,7 @@ static FError FScmiPerfLevelSet(FScmi *instance_p, u32 domain, u32 level, boolea
     lvl = (struct FScmiPerfSetLevel *)info->tx.buf;
     lvl->domain = domain;
     lvl->level = level;
-    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_PERF);
+    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_PERF, FALSE);
     if(ret != FT_SUCCESS)
     {
         FSCMI_PERF_ERROR("Transport package error,protocol id is %d",SCMI_PROTOCOL_PERF);
@@ -392,7 +392,7 @@ static FError FScmiPerfLevelGet(FScmi *instance_p, u32 domain, u32 *level, boole
     info->poll_completion = poll;
     *(u32 *)info->tx.buf = domain;
     
-    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_PERF);
+    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_PERF, FALSE);
     if(ret != FT_SUCCESS)
     {
         FSCMI_PERF_ERROR("Transport package error,protocol id is %d",SCMI_PROTOCOL_PERF);

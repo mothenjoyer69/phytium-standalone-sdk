@@ -42,12 +42,21 @@
 #define MSG_PROTOCOL_ID_MASK	GENMASK(17, 10)
 #define MSG_TOKEN_ID_MASK	GENMASK(27, 18)
 
-
-FError FScmiDoTransport(FScmi *instance_p,struct FScmiTransferInfo *info, u32 protocol_index)
+/**
+ * @name: FScmiDoTransport
+ * @msg: 
+ * @return {FError}
+ * @param {FScmi} *instance_p
+ * @param {struct FScmiTransferInfo} *info
+ * @param {u32} *protocol_index
+ * @param {boolean} secu_flag 是否强制要求安全传输
+ */
+FError FScmiDoTransport(FScmi *instance_p,struct FScmiTransferInfo *info, u32 protocol_index, boolean secu_flag)
 {
     FError ret;
     u32 tx_done = 0;
     u32 delay_out = 0;
+    u32 ap_os_set = AP_OS_SET;
     FMhuConfig *mhu_config = &instance_p->scmi_mhu.mhu.config;
 
     /* write data to share buffer */
@@ -60,12 +69,12 @@ FError FScmiDoTransport(FScmi *instance_p,struct FScmiTransferInfo *info, u32 pr
 
     if(instance_p->scmi_mhu.send_data)
     {
-        instance_p->scmi_mhu.send_data(mhu_config->base_addr,mhu_config->mhu_chan_id);
+        instance_p->scmi_mhu.send_data(mhu_config->base_addr,&ap_os_set);
     }
     /* 等待发送完成 */
     while (tx_done == 0)
     {   
-        tx_done = instance_p->scmi_mhu.last_tx_done(mhu_config->base_addr);
+        tx_done = instance_p->scmi_mhu.last_tx_done(mhu_config->base_addr,secu_flag);
         if (tx_done == 1)
         {
             break;

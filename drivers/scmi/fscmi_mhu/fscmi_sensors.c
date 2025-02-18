@@ -59,7 +59,7 @@ static FError FScmiSensorGetVersion(FScmi *instance_p,u32  *rev_info)
         return ret;
     }
 
-    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_SENSOR);
+    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_SENSOR, FALSE);
     if(ret != FT_SUCCESS)
     {
         FSCMI_SENSOR_ERROR("Transport package error,protocol id is %d",SCMI_PROTOCOL_SENSOR);
@@ -92,7 +92,7 @@ static FError FScmiSensorAttributesGet(FScmi *instance_p,struct FScmiSensorsInfo
         return ret;
     }
 
-    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_SENSOR);
+    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_SENSOR, FALSE);
     if(ret != FT_SUCCESS)
     {
         FSCMI_SENSOR_ERROR("Transport package error,protocol id is %d",SCMI_PROTOCOL_SENSOR);
@@ -139,7 +139,7 @@ static FError FScmiSensorDescriptionGet(FScmi *instance_p,struct FScmiSensorsInf
 		/* Set the number of sensors to be skipped/already read */
 		*(u32 *)info->tx.buf = desc_index;
 
-        ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_SENSOR);
+        ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_SENSOR, FALSE);
         if(ret != FT_SUCCESS)
         {
             FSCMI_SENSOR_ERROR("Transport package error,protocol id is %d",SCMI_PROTOCOL_SENSOR);
@@ -203,7 +203,7 @@ _UNUSED static int FScmiSensorsTripPointSet(FScmi *instance_p,u32 sensor_id, u8 
     trip->value_low = trip_value & 0xffffffff;
     trip->value_high = trip_value >> 32;
 
-    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_SENSOR);
+    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_SENSOR, FALSE);
     if(ret != FT_SUCCESS)
     {
         FSCMI_SENSOR_ERROR("Transport package error,protocol id is %d",SCMI_PROTOCOL_SENSOR);
@@ -238,7 +238,7 @@ _UNUSED static FError FScmiSensorsConfigurationSet(FScmi *instance_p,u32 sensor_
 	cfg->id = sensor_id;
 	cfg->event_control = evt_cntl;
 
-    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_SENSOR);
+    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_SENSOR, FALSE);
     if(ret != FT_SUCCESS)
     {
         FSCMI_SENSOR_ERROR("Transport package error,protocol id is %d",SCMI_PROTOCOL_SENSOR);
@@ -273,7 +273,7 @@ static FError FScmiSensorsReadingGet(FScmi *instance_p,u32 sensor_id, boolean as
     sensor->id = sensor_id;
     sensor->flags = async ? SENSOR_READ_ASYNC:0;
 
-    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_SENSOR);
+    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_SENSOR, FALSE);
     if(ret != FT_SUCCESS)
     {
         FSCMI_SENSOR_ERROR("Transport package error,protocol id is %d",SCMI_PROTOCOL_SENSOR);

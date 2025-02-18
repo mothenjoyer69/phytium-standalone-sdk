@@ -45,7 +45,7 @@
 
 #include "scmi_mhu_search_example.h"
 
-#define SCMI_MHU_FCHAN_ID   (1U << 0)
+#define SCMI_MHU_FCHAN_ID   0U
 #define SCMI_MHU_POLL_MODE  TRUE
 
 static FScmi scmi;
@@ -63,10 +63,7 @@ int FScmiMhuSearchExample(void)
     u64 freq = 0; /* Save CPU frequency to printf */
     struct FScmiPerfInfo *pinfo;
     pinfo = &scmi.perf;
-    u32 cpu_id = 0;
 
-    GetCpuId(&cpu_id);
-    printf("cpu_id:%d.\r\n",cpu_id);
     memset(&scmi, 0, sizeof(FScmi));
     scmi_config.mbox_type = FSCMI_MBOX_MHU_TYPE;
     scmi_config.share_mem = FSCMI_SHR_MEM_ADDR;
@@ -137,5 +134,6 @@ int FScmiMhuSearchExample(void)
             printf("\r\n");
         }
     }
+
     return ret;
 }

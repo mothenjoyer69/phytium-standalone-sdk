@@ -44,6 +44,7 @@
 #define CONFIG_USE_MSDF
 #define CONFIG_MSDF0
 /* CONFIG_MSDF1 is not set */
+#define CONFIG_SOC_CORE_MAX_ID 3
 #define CONFIG_MSDF_CORE_ID 2
 /* end of multi-core system deployment framework */
 #define CONFIG_MMU_PAGE_SIZE 0x1000

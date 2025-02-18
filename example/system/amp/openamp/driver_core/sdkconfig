@@ -51,6 +51,7 @@ CONFIG_BOOT_WITH_FLUSH_CACHE=y
 CONFIG_USE_MSDF=y
 CONFIG_MSDF0=y
 # CONFIG_MSDF1 is not set
+CONFIG_SOC_CORE_MAX_ID=3
 CONFIG_MSDF_CORE_ID=2
 # end of multi-core system deployment framework
 

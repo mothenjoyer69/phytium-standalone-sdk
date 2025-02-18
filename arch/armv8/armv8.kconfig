@@ -267,11 +267,24 @@ config MSDF1
 
 endchoice
 
+config SOC_CORE_MAX_ID
+        int
+        default 3 if TARGET_E2000Q || TARGET_FT2004 || TARGET_PHYTIUMPI
+        default 1 if TARGET_E2000D
+        default 0 if TARGET_E2000S
+        default 7 if TARGET_D2000 || TARGET_PD2308
+        default 3 if TARGET_QEMU_VIRT
+        default 15 if TARGET_PS2316
+        default 0
+        depends on MSDF0 || MSDF1
+
 config MSDF_CORE_ID
     int
     prompt "MSDF core id"
+    default 2 if TARGET_E2000Q || TARGET_PHYTIUMPI
     default 0
-    depends on MSDF0 || MSDF1 
+    range 0 SOC_CORE_MAX_ID
+    depends on MSDF0 || MSDF1 || SOC_CORE_MAX_ID > 0
 
 endif
 

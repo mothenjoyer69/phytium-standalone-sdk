@@ -70,15 +70,19 @@ typedef struct
     u32             msg_count, msg_free;
     void            *msg_data[FSCMI_MBOX_TX_QUEUE_LEN];
     void            *payload; /* share memory */
-    void            (*send_data)( uintptr addr , u32 chan);
+    void            (*send_data)( uintptr addr , void *data);
     void            (*startup)( uintptr addr );
     void            (*shutdown)( uintptr addr );
-    u32             (*last_tx_done)( uintptr addr );
+    u32             (*last_tx_done)( uintptr addr ,boolean secu_flag);
 } FScmiMhu;
 
 void FMhuGetDefConfig(FMhuConfig *config_p,u32 chan_id);
 void FMhuChanProbe(FScmiMhu *instance_p);
 void FMhuChanRemove(FScmiMhu *instance_p);
+
+void FMhuIntrHandler(FScmiMhu *instance_p);
+void FMhuSetChanIntrMask(FScmiMhu *instance_p, u32 status);
+u32 FMhuGetChanIntrMask(FScmiMhu *instance_p);
 
 #ifdef __cplusplus
 }

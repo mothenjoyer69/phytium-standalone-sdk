@@ -35,13 +35,18 @@ extern "C"
 {
 #endif
 
-#define AP_OS_STAT_OFFSET 	0x100
+#define SE_OS_STAT_OFFSET 	    0x0
+#define SE_OS_CLR_OFFSET	    0x10
+
+#define AP_OS_STAT_OFFSET 	    0x100
 #define AP_OS_SET_OFFSET	    0x108
 #define AP_OS_CLR_OFFSET	    0x110
 
 #define AP_OS_INT_OFFSET         0x508
 
-#define FMHU_DATA_MASK GENMASK(31, 0)
+#define AP_OS_SET                0x1
+
+#define FMHU_DATA_MASK GENMASK(30, 0)
 
 #define FMHU_READ_REG32(addr, reg_offset) FtIn32((addr) + (u32)(reg_offset))
 #define FMHU_WRITE_REG32(addr, reg_offset, reg_value) FtOut32((addr) + (u32)(reg_offset), (u32)(reg_value))
@@ -56,8 +61,13 @@ extern "C"
 
 #define FMHU_WRITE_CLR(addr, dat) FMHU_WRITE_REG32((addr), AP_OS_CLR_OFFSET, (dat))
 
-#define FMHU_WRITE_INT(addr, dat) FMHU_WRITE_REG32((addr), AP_OS_INT_OFFSET, (dat))
+#define FMHU_WRITE_INT_MASK(addr, dat) FMHU_WRITE_REG32((addr), AP_OS_INT_OFFSET, (dat))
 
+#define FMHU_READ_INT_MASK(addr) FMHU_READ_REG32((addr), AP_OS_INT_OFFSET)
+
+#define FMHU_READ_SE_STAT(addr) (u32)(FMHU_DATA_MASK & FMHU_READ_REG32(addr, SE_OS_STAT_OFFSET))
+
+#define FMHU_WRITE_SE_CLR(addr, dat) FMHU_WRITE_REG32(addr, SE_OS_CLR_OFFSET, (dat))
 /************************** Function Prototypes ******************************/
 
 /**
@@ -78,13 +88,15 @@ static inline u32 FMhuGetChanStatus(uintptr addr)
  * @msg: Mhu write the AP_OS_SET register to send share memory Data
  * @return {*}
  * @param {uintptr} addr
- * @param {u32} chan
+ * @param {void*} data
  */
-static inline void FMhuSendData(uintptr addr, u32 chan)
+static inline void FMhuSendData(uintptr addr,void *data)
 {
     FASSERT(addr);
+    FASSERT(data);
 
-    FMHU_WRITE_SET(addr, chan);
+    u32 *data_ptr = (u32 *)data;
+    FMHU_WRITE_SET(addr, *data_ptr);
 
     return;
 }
@@ -119,7 +131,7 @@ static inline void FMhuShutdown(uintptr addr)
 {
     FASSERT(addr);
 
-    FMHU_WRITE_INT(addr,1);
+    FMHU_WRITE_INT_MASK(addr,0);
 
     return;
 }
@@ -130,11 +142,11 @@ static inline void FMhuShutdown(uintptr addr)
  * @return {*}
  * @param {uintptr} addr
  */
-static inline u32 FMhuLastTxDone(uintptr addr)
+static inline u32 FMhuLastTxDone(uintptr addr, boolean secu_flag)
 {
     FASSERT(addr);
 
-    return (FMHU_READ_SECU(addr) == (u32)(1U << 31));
+    return secu_flag ? (FMHU_READ_SECU(addr) == (u32)(1U << 31)) : (FMHU_READ_STAT(addr) == 0);
 }
 
 #ifdef __cplusplus

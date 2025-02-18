@@ -63,7 +63,7 @@ static FError FScmiBaseGetVersion(FScmi *instance_p,u32  *rev_info)
         return ret;
     }
 
-    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_BASE);
+    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_BASE, FALSE);
     if(ret != FT_SUCCESS)
     {
         FSCMI_BASE_ERROR("Transport package error ,protocol id is %d",SCMI_PROTOCOL_BASE);
@@ -106,7 +106,7 @@ static FError FScmiBaseGetVendor(FScmi *instance_p,boolean sub_vendor)
         return ret;
     }
 
-    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_BASE);
+    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_BASE, FALSE);
     if(ret != FT_SUCCESS)
     {
         FSCMI_BASE_ERROR("Transport package error error ,protocol id is %d",SCMI_PROTOCOL_BASE);
@@ -141,7 +141,7 @@ static FError FScmiBaseGetAttributes(FScmi *instance_p, u8 *num_protocols, u8 *n
         return ret;
     }
 
-    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_BASE);
+    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_BASE, FALSE);
     if(ret != FT_SUCCESS)
     {
         FSCMI_BASE_ERROR("Transport package error ,protocol id is %d",SCMI_PROTOCOL_BASE);
@@ -177,7 +177,7 @@ static FError FScmiBaseGetImplementVersion(FScmi *instance_p, u32 *impl_ver)
         return ret;
     }
 
-    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_BASE);
+    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_BASE, FALSE);
     if(ret != FT_SUCCESS)
     {
         FSCMI_BASE_ERROR("Transport package error ,protocol id is %d",SCMI_PROTOCOL_BASE);
@@ -225,7 +225,7 @@ static FError FScmiBaseGetImplementList(FScmi *instance_p , u8 *protocols_imp)
 		/* Set the number of protocols to be skipped/already read */
 		*num_skip = tot_num_ret;
 
-		ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_BASE);
+		ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_BASE, FALSE);
         if(ret != FT_SUCCESS)
         {
             FSCMI_BASE_ERROR("Transport package error ,protocol id is %d",SCMI_PROTOCOL_BASE);
@@ -272,7 +272,7 @@ static FError FScmiBaseGetAgent(FScmi *instance_p,int id,char *name)
 
     *info->tx.buf = id;
     
-    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_BASE);
+    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_BASE, FALSE);
     if(ret != FT_SUCCESS)
     {
         FSCMI_BASE_ERROR("Transport package error ,protocol id is %d",SCMI_PROTOCOL_BASE);
