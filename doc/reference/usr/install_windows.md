@@ -30,8 +30,8 @@ python -m pip install windows-curses
 
 - （1）从百度网盘链接下载获取开发环境，下载完成后双击 phytium-rtos-dev-tools.exe 解压到指定目录
 
-- [Windows 10/11 x64 环境下载链接](https://pan.baidu.com/s/1J7dndPqMtQD1RNmfdVHblQ)
->提取码：phyt
+- [Windows 10/11 x64 环境下载链接](https://pan.baidu.com/s/111yjIEB9Sg79MF5jLtVnSA?pwd=u3kh)
+>提取码：u3kh 
 
 - （2）进入 phytium-rtos-dev-tools 目录，双击 terminal.cmd 打开控制台，后续的操作都在这个控制台中进行
 - （3）通过git拉取Phytium Standalone SDK的代码，如

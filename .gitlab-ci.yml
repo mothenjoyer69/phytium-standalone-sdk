@@ -12,6 +12,9 @@ stages:
   - report_stage            # 测试报表生成阶段
   - post_stage              # 收尾阶段
 
+variables:
+  TERM: xterm  # 设置终端类型
+  
 # 所有soc覆盖编译启动
 all_soc_compile:
   stage: compile_stage
@@ -103,7 +106,7 @@ system_compile:
 ai_test:
   stage: test_stage
   script:
-    - sleep 360
+    - sleep 1
     - cd /home/gitlab-runner/test_tool
     - python3 set_common_info.py /home/gitlab-runner/test_tool/phytium-test-tools/test_tool/config_info/common.json standalone
     - cd /home/gitlab-runner/test_tool/phytium-test-tools/test_tool
@@ -116,7 +119,7 @@ ai_test:
 media_test:
   stage: test_stage
   script:
-    - sleep 360
+    - sleep 1
     - cd /home/gitlab-runner/test_tool
     - python3 set_common_info.py /home/gitlab-runner/test_tool/phytium-test-tools/test_tool/config_info/common.json standalone
     - cd /home/gitlab-runner/test_tool/phytium-test-tools/test_tool
@@ -129,7 +132,7 @@ media_test:
 network_test:
   stage: test_stage
   script:
-    - sleep 360
+    - sleep 1
     - cd /home/gitlab-runner/test_tool
     - python3 set_common_info.py /home/gitlab-runner/test_tool/phytium-test-tools/test_tool/config_info/common.json standalone
     - cd /home/gitlab-runner/test_tool/phytium-test-tools/test_tool
@@ -142,7 +145,7 @@ network_test:
 peripherals_test:
   stage: test_stage
   script:
-    - sleep 360
+    - sleep 1
     - cd /home/gitlab-runner/test_tool
     - python3 set_common_info.py /home/gitlab-runner/test_tool/phytium-test-tools/test_tool/config_info/common.json standalone
     - cd /home/gitlab-runner/test_tool/phytium-test-tools/test_tool
@@ -155,7 +158,7 @@ peripherals_test:
 python_test:
   stage: test_stage
   script:
-    - sleep 360
+    - sleep 1
     - cd /home/gitlab-runner/test_tool
     - python3 set_common_info.py /home/gitlab-runner/test_tool/phytium-test-tools/test_tool/config_info/common.json standalone
     - cd /home/gitlab-runner/test_tool/phytium-test-tools/test_tool
@@ -168,7 +171,7 @@ python_test:
 storage_test:
   stage: test_stage
   script:
-    - sleep 360
+    - sleep 1
     - cd /home/gitlab-runner/test_tool
     - python3 set_common_info.py /home/gitlab-runner/test_tool/phytium-test-tools/test_tool/config_info/common.json standalone
     - cd /home/gitlab-runner/test_tool/phytium-test-tools/test_tool
@@ -181,7 +184,7 @@ storage_test:
 system_test:
   stage: test_stage
   script:
-    - sleep 360
+    - sleep 1
     - cd /home/gitlab-runner/test_tool
     - python3 set_common_info.py /home/gitlab-runner/test_tool/phytium-test-tools/test_tool/config_info/common.json standalone
     - cd /home/gitlab-runner/test_tool/phytium-test-tools/test_tool
