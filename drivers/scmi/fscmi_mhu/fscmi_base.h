@@ -49,7 +49,7 @@ extern "C"
 #define FSCMI_BASE_PROTOCOL_SET_PROTOCOL_PERMISSIONS           0xa
 #define FSCMI_BASE_PROTOCOL_RESET_AGENT_CONFIGURATION          0xb
 
-FError FScmiBaseInit(FScmi *instance_p);
+FError FScmiBaseInit(FScmi *instance_p,boolean poll_completion);
 
 #ifdef __cplusplus
 }

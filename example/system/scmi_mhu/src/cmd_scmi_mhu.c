@@ -60,6 +60,11 @@ static int FScmiMhuExampleEntry(int argc, char *argv[])
     {
         ret = FScmiMhuSearchExample();
     }
+    else
+    {
+        FScmiCmdUsage();
+        return -1;
+    }
 
     return ret;
 }

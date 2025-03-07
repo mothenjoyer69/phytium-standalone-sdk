@@ -38,15 +38,15 @@
 #define FSCMI_PERF_INFO(format, ...)    FT_DEBUG_PRINT_I(FSCMI_PERF_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FSCMI_PERF_DEBUG(format, ...)   FT_DEBUG_PRINT_D(FSCMI_PERF_DEBUG_TAG, format, ##__VA_ARGS__)
 
+static struct FScmiTransferInfo *info = NULL;
+
 static FError FScmiPerfGetVersion(FScmi *instance_p,u32  *rev_info)
 {
     FError ret;
-    struct FScmiTransferInfo *info;
 
-    info = FScmiGetInfo(instance_p, SCMI_PROTOCOL_PERF);
     if (info == NULL)
     {
-        FSCMI_PERF_ERROR("Info data structure not found ,protocol id is %d",SCMI_PROTOCOL_PERF);
+        FSCMI_PERF_ERROR("Info data structure not found,please check initialization, protocol id is %d",SCMI_PROTOCOL_PERF);
         return FSCMI_ERROR_NULL_POINTER;
     }
 
@@ -75,15 +75,14 @@ static FError FScmiPerfGetVersion(FScmi *instance_p,u32  *rev_info)
 static FError FScmiPerfAttributesGet(FScmi *instance_p,struct FScmiPerfInfo *pinfo)
 {
     FError ret;
-    struct FScmiTransferInfo *info;
     struct FScmiMsgRespPerfAttributes *attr;
 
-    info = FScmiGetInfo(instance_p, SCMI_PROTOCOL_PERF);
     if (info == NULL)
     {
-        FSCMI_PERF_ERROR("Info data structure not found ,protocol id is %d",SCMI_PROTOCOL_PERF);
+        FSCMI_PERF_ERROR("Info data structure not found,please check initialization, protocol id is %d",SCMI_PROTOCOL_PERF);
         return FSCMI_ERROR_NULL_POINTER;
     }
+
     /* Prepare hdr packaging */
     ret = FScmiMessageInit(instance_p, PERF_ATTRIBUTES_GET, SCMI_PROTOCOL_PERF, 0, sizeof(*attr),info->tx.buf);
     if(ret != FT_SUCCESS)
@@ -113,13 +112,11 @@ static FError FScmiPerfAttributesGet(FScmi *instance_p,struct FScmiPerfInfo *pin
 static FError FScmiPerfDomainAttributesGet(FScmi *instance_p, u32 domain, struct FPerfDomInfo *dom_info)
 {
     FError ret;
-    struct FScmiTransferInfo *info;
     struct FScmiMsgRespPerfDomainAttributes *attr;
 
-    info = FScmiGetInfo(instance_p, SCMI_PROTOCOL_PERF);
     if (info == NULL)
     {
-        FSCMI_PERF_ERROR("Info data structure not found ,protocol id is %d",SCMI_PROTOCOL_PERF);
+        FSCMI_PERF_ERROR("Info data structure not found,please check initialization, protocol id is %d",SCMI_PROTOCOL_PERF);
         return FSCMI_ERROR_NULL_POINTER;
     }
 
@@ -173,17 +170,15 @@ static FError FScmiPerfDescribeLevelsGet(FScmi *instance_p, u32 domain, struct F
 {
     FError ret;
     u32 cnt;
-    struct FScmiTransferInfo *info;
     u32 tot_opp_cnt = 0;
 	u16 num_returned, num_remaining;
 	struct FScmiOpp *opp;
 	struct FScmiMsgPerfDescribeLevels *dom_info;
 	struct FScmiMsgRespPerfDescribeLevels *level_info;
 
-    info = FScmiGetInfo(instance_p, SCMI_PROTOCOL_PERF);
     if (info == NULL)
     {
-        FSCMI_PERF_ERROR("Info data structure not found ,protocol id is %d",SCMI_PROTOCOL_PERF);
+        FSCMI_PERF_ERROR("Info data structure not found,please check initialization, protocol id is %d",SCMI_PROTOCOL_PERF);
         return FSCMI_ERROR_NULL_POINTER;
     }
 
@@ -225,7 +220,7 @@ static FError FScmiPerfDescribeLevelsGet(FScmi *instance_p, u32 domain, struct F
 			opp->power = level_info->opp[cnt].power;
 			opp->trans_latency_us = level_info->opp[cnt].transition_latency_us;
 
-			FSCMI_PERF_INFO("Level %d: %d KHz Power cost%d Latency %dus\n", cnt, opp->perf_val, opp->power, opp->trans_latency_us);
+			FSCMI_PERF_INFO("Level %d: %u KHz Power cost%d Latency %dus\n", cnt, opp->perf_val, opp->power, opp->trans_latency_us);
 		}
 
 		tot_opp_cnt += num_returned;
@@ -248,13 +243,11 @@ _UNUSED static FError FScmiPerfLimitsSet(FScmi *instance_p, u32 domain, u32 max_
     FASSERT(domain < instance_p->perf.num_domains);
 
     FError ret;
-    struct FScmiTransferInfo *info;
     struct FScmiPerfSetLimits *limits;
 
-    info = FScmiGetInfo(instance_p, SCMI_PROTOCOL_PERF);
     if (info == NULL)
     {
-        FSCMI_PERF_ERROR("Info data structure not found ,protocol id is %d",SCMI_PROTOCOL_PERF);
+        FSCMI_PERF_ERROR("Info data structure not found,please check initialization, protocol id is %d",SCMI_PROTOCOL_PERF);
         return FSCMI_ERROR_NULL_POINTER;
     }
 
@@ -291,13 +284,11 @@ _UNUSED static FError FScmiPerfLimitsGet(FScmi *instance_p, u32 domain, u32 *max
     FASSERT(domain < instance_p->perf.num_domains);
 
     FError ret;
-    struct FScmiTransferInfo *info;
     struct FScmiPerfGetLimits *limits;
 
-    info = FScmiGetInfo(instance_p, SCMI_PROTOCOL_PERF);
     if (info == NULL)
     {
-        FSCMI_PERF_ERROR("Info data structure not found ,protocol id is %d",SCMI_PROTOCOL_PERF);
+        FSCMI_PERF_ERROR("Info data structure not found,please check initialization, protocol id is %d",SCMI_PROTOCOL_PERF);
         return FSCMI_ERROR_NULL_POINTER;
     }
 
@@ -325,20 +316,18 @@ _UNUSED static FError FScmiPerfLimitsGet(FScmi *instance_p, u32 domain, u32 *max
     return FT_SUCCESS;
 }
 
-static FError FScmiPerfLevelSet(FScmi *instance_p, u32 domain, u32 level, boolean poll)
+static FError FScmiPerfLevelSet(FScmi *instance_p, u32 domain, u32 level)
 {
     FASSERT(instance_p != NULL);
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     FASSERT(domain < instance_p->perf.num_domains);
 
     FError ret;
-    struct FScmiTransferInfo *info;
     struct FScmiPerfSetLevel *lvl;
 
-    info = FScmiGetInfo(instance_p, SCMI_PROTOCOL_PERF);
     if (info == NULL)
     {
-        FSCMI_PERF_ERROR("Info data structure not found ,protocol id is %d",SCMI_PROTOCOL_PERF);
+        FSCMI_PERF_ERROR("Info data structure not found,please check initialization, protocol id is %d",SCMI_PROTOCOL_PERF);
         return FSCMI_ERROR_NULL_POINTER;
     }
 
@@ -350,7 +339,6 @@ static FError FScmiPerfLevelSet(FScmi *instance_p, u32 domain, u32 level, boolea
         return ret;
     }
 
-    info->poll_completion = poll;
     lvl = (struct FScmiPerfSetLevel *)info->tx.buf;
     lvl->domain = domain;
     lvl->level = level;
@@ -360,11 +348,11 @@ static FError FScmiPerfLevelSet(FScmi *instance_p, u32 domain, u32 level, boolea
         FSCMI_PERF_ERROR("Transport package error,protocol id is %d",SCMI_PROTOCOL_PERF);
         return ret;
     }
-    FSCMI_PERF_INFO("FScmiPerfLevelSet domain:%d level:%d KHz.",lvl->domain,lvl->level);
+    FSCMI_PERF_INFO("FScmiPerfLevelSet domain:%u level:%u KHz.",lvl->domain,lvl->level);
     return FT_SUCCESS;
 }
 
-static FError FScmiPerfLevelGet(FScmi *instance_p, u32 domain, u32 *level, boolean poll)
+static FError FScmiPerfLevelGet(FScmi *instance_p, u32 domain, u32 *level)
 {
     FASSERT(instance_p != NULL);
     FASSERT(level != NULL);
@@ -372,12 +360,10 @@ static FError FScmiPerfLevelGet(FScmi *instance_p, u32 domain, u32 *level, boole
     FASSERT(domain < instance_p->perf.num_domains);
 
     FError ret;
-    struct FScmiTransferInfo *info;
 
-    info = FScmiGetInfo(instance_p, SCMI_PROTOCOL_PERF);
     if (info == NULL)
     {
-        FSCMI_PERF_ERROR("Info data structure not found ,protocol id is %d",SCMI_PROTOCOL_PERF);
+        FSCMI_PERF_ERROR("Info data structure not found,please check initialization, protocol id is %d",SCMI_PROTOCOL_PERF);
         return FSCMI_ERROR_NULL_POINTER;
     }
 
@@ -389,7 +375,6 @@ static FError FScmiPerfLevelGet(FScmi *instance_p, u32 domain, u32 *level, boole
         return ret;
     }
 
-    info->poll_completion = poll;
     *(u32 *)info->tx.buf = domain;
     
     ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_PERF, FALSE);
@@ -400,7 +385,7 @@ static FError FScmiPerfLevelGet(FScmi *instance_p, u32 domain, u32 *level, boole
     }
 
     *level = *(u32 *)info->rx.buf;
-    FSCMI_PERF_INFO("FScmiPerfLevelGet domain:%d level:%d KHz.",domain,*level);
+    FSCMI_PERF_INFO("FScmiPerfLevelGet domain:%d level:%u KHz.",domain,*level);
     return FT_SUCCESS;
 }
 
@@ -411,9 +396,8 @@ static FError FScmiPerfLevelGet(FScmi *instance_p, u32 domain, u32 *level, boole
  * @param {FScmi} *instance_p   scmi协议实例
  * @param {u32} domain          性能域id
  * @param {u64} freq            频率值Hz,依据初始化获得的level对应的值写入，不支持任意调频
- * @param {boolean} poll        写入模式
  */
-FError FScmiDvfsFreqSet(FScmi *instance_p, u32 domain, u64 freq_Hz, boolean poll)
+FError FScmiDvfsFreqSet(FScmi *instance_p, u32 domain, u64 freq_Hz)
 {
     FASSERT(instance_p != NULL);
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
@@ -423,7 +407,7 @@ FError FScmiDvfsFreqSet(FScmi *instance_p, u32 domain, u64 freq_Hz, boolean poll
     struct FScmiPerfInfo *pi = &instance_p->perf;
 	struct FPerfDomInfo *dom = pi->dom_info + domain;
 
-    ret = FScmiPerfLevelSet(instance_p, domain, freq_Hz / dom->mult_factor, poll);
+    ret = FScmiPerfLevelSet(instance_p, domain, freq_Hz / dom->mult_factor);
     if(ret != FT_SUCCESS)
     {
         FSCMI_PERF_ERROR("FScmiPerfLevelSet error ,protocol id is %d",SCMI_PROTOCOL_PERF);
@@ -439,9 +423,8 @@ FError FScmiDvfsFreqSet(FScmi *instance_p, u32 domain, u64 freq_Hz, boolean poll
  * @param {FScmi} *instance_p   scmi协议实例
  * @param {u32} domain          性能域id
  * @param {u64} *freq           当前性能域的频率值
- * @param {boolean} poll        写入模式
  */
-FError FScmiDvfsFreqGet(FScmi *instance_p, u32 domain, u64 *freq, boolean poll)
+FError FScmiDvfsFreqGet(FScmi *instance_p, u32 domain, u64 *freq)
 {
     FASSERT(instance_p != NULL);
     FASSERT(freq != NULL);
@@ -453,7 +436,7 @@ FError FScmiDvfsFreqGet(FScmi *instance_p, u32 domain, u64 *freq, boolean poll)
 	struct FScmiPerfInfo *pi = &instance_p->perf;
 	struct FPerfDomInfo *dom = pi->dom_info + domain;
 
-    ret = FScmiPerfLevelGet(instance_p, domain, &level, poll);
+    ret = FScmiPerfLevelGet(instance_p, domain, &level);
     if(ret != FT_SUCCESS)
     {
         FSCMI_PERF_ERROR("FScmiPerfLevelGet error ,protocol id is %d",SCMI_PROTOCOL_PERF);
@@ -485,11 +468,20 @@ u64 FScmiPerfGetOppFreq(FScmi *instance_p,u32 domain,u32 opp_num)
  * @msg: Performance domain initialization
  * @return {FError} 返回值
  * @param {FScmi} *instance_p scmi协议实例
+ * @param {boolean} poll_completion 轮询完成标志
  */
-FError FScmiPerfInit(FScmi *instance_p)
+FError FScmiPerfInit(FScmi *instance_p, boolean poll_completion)
 {
     FError ret;
     struct FScmiPerfInfo *pinfo;
+
+    info = FScmiGetInfo(instance_p, SCMI_PROTOCOL_PERF);
+    if (info == NULL)
+    {
+        FSCMI_PERF_ERROR("Info data structure not found ,protocol id is %d",SCMI_PROTOCOL_PERF);
+        return FSCMI_ERROR_NULL_POINTER;
+    }
+    info->poll_completion = poll_completion;
     pinfo = &instance_p->perf;
 
     ret = FScmiPerfGetVersion(instance_p,&instance_p->perf.version);
@@ -530,7 +522,7 @@ FError FScmiPerfInit(FScmi *instance_p)
             FSCMI_PERF_ERROR("Can't get version,please check mem_address or chan_id.Error code:0x%x.",ret);
             return FSCMI_ERROR_REQUEST;
         }
-        FSCMI_PERF_INFO("SCMI Perf opp_count:%d,sustained_freq_khz:%d KHz,sustained_perf_level:%d KHz,mult_factor:%d Hz,name:%s.\n", dom->opp_count,
+        FSCMI_PERF_INFO("SCMI Perf opp_count:%d,sustained_freq_khz:%u KHz,sustained_perf_level:%u KHz,mult_factor:%d Hz,name:%s.\n", dom->opp_count,
                                                                                                                                 dom->sustained_freq_khz,
                                                                                                                                 dom->sustained_perf_level,
                                                                                                                                 dom->mult_factor,

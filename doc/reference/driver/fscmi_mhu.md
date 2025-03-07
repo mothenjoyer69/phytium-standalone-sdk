@@ -35,8 +35,14 @@ fscmi_mhu
     ├── fmhu.h
     ├── fscmi_base.c
     ├── fscmi_base.h
+	├── fscmi_clock.c
+    ├── fscmi_clock.h
 	├── fscmi_perf.c
     ├── fscmi_perf.h
+	├── fscmi_power.c
+    ├── fscmi_power.h
+	├── fscmi_reset.c
+    ├── fscmi_reset.h
     ├── fscmi_sensors.c
     ├── fscmi_sensors.h
     ├── fscmi.c
@@ -72,9 +78,12 @@ typedef struct
 {
     u32 is_ready; /* Device is ininitialized and ready*/
     struct FScmiConfig config;
-    struct FScmiRevisionInfo revision;
-	struct FScmiSensorsInfo sensors;
-	struct FScmiPerfInfo perf;
+    struct FScmiRevisionInfo revision; /* Base protocol */
+	struct FScmiSensorsInfo sensors; /* Sensor protocol */
+	struct FScmiPerfInfo perf;	/* Performance domain protocol */
+	struct FScmiPowerInfo power; /* Power domain protocol */
+	struct FScmiClockInfo clock; /* Clock domain protocol */
+	struct FScmiResetInfo reset; /* Reset domain protocol */
 	struct FScmiTransferInfo info[FSCMI_SUPPORT_PROTOCOL_NUM];
 	u8 protocols_imp[FSCMI_MAX_PROTOCOLS_IMP];/* List of protocols implemented, currently maximum of FSCMI_MAX_PROTOCOLS_IMP elements allocated by the base protocol */
 	FScmiMhu scmi_mhu;
@@ -170,6 +179,62 @@ struct FScmiPerfInfo {
 	u32 stats_size;
 	struct FPerfDomInfo dom_info[FSCMI_MAX_PERF_DOMAINS];
 };
+
+struct FPowerDomInfo {
+	boolean state_change_notify;/*Power state change notifications support.*/
+	boolean state_asyn; /*Power state asynchronous support.*/
+	boolean state_syn; /*Power state synchronous support.*/
+	boolean state_change_req_notify; /*Power state change requested notifications support.*/
+	char name[FSCMI_MAX_STR_SIZE];
+};
+
+struct FScmiPowerInfo {
+	u32 version; /* version of the SCMI power specification */
+    u16 major_ver; /* major version of the SCMI power specification */
+    u16 minor_ver; /* minor version of the SCMI power specification */
+	u32 num_domains; /* Number of domains for which statistics are collected */
+	u64 stats_addr; /* Address of the power domain statistics */
+	u32 stats_size; /* The length in bytes of the statistics shared memory region. */
+	struct FPowerDomInfo dom_info[FSCMI_MAX_POWER_DOMAINS];
+};
+
+struct FClockDomainInfo {
+	char name[FSCMI_MAX_STR_SIZE]; /* Clock domain name */
+	boolean rate_discrete; /* Discrete clock rate support */
+	union 
+	{
+		struct {
+			int num_rates; /* Number of discrete clock rates */
+			u64 rates[FSCMI_MAX_CLOCK_RATES]; /* clock rates */
+		} list;
+		struct {
+			u64 min_rate; /* Minimum clock rate */
+			u64 max_rate; /* Maximum clock rate */
+			u64 step_size; /* Clock rate step size */
+		} range;
+	};
+};
+
+struct FScmiClockInfo {
+	u32 version; /* version of the SCMI clock specification */
+    u32 num_clocks; /* number of clocks implemented */
+	struct FClockDomainInfo clock_info[FSCMI_MAX_CLOCK_DOMAINS];
+};
+
+/* Reset domain protocol */
+struct FResetDomainInfo {
+	boolean async_reset;
+	boolean reset_notify;
+	u32 latency_us;
+	char name[FSCMI_MAX_STR_SIZE];
+};
+
+struct FScmiResetInfo {
+	u32 version; /* version of the SCMI reset specification */
+	u32 num_domains; /* number of reset domains implemented */
+	struct FResetDomainInfo dom_info[FSCMI_MAX_RESET_DOMAINS];
+};
+
 ```
 
 - 基础协议信息结构
@@ -254,7 +319,7 @@ FError FScmiDoTransport(FScmi *instance_p, struct FScmiTransferInfo *info, u32 p
 - 传感器初始化
 
 ```c
-FError FScmiSensorInit(FScmi *instance_p);
+FError FScmiSensorInit(FScmi *instance_p, boolean poll_completion);
 ```
 
 - 传感器温度的获取，需要初始化成功
@@ -266,17 +331,83 @@ FError FScmiSensorGetTemp(FScmi *instance_p, u32 sensor_id,s64 *temp);
 - 性能域的初始化
 
 ```c
-FError FScmiPerfInit(FScmi *instance_p);
+FError FScmiPerfInit(FScmi *instance_p, boolean poll_completion);
 ```
 
 - 设置域性能
 
 ```c
-FError FScmiDvfsFreqSet(FScmi *instance_p, u32 domain, u64 freq, boolean poll);
+FError FScmiDvfsFreqSet(FScmi *instance_p, u32 domain, u64 freq);
 ```
 
 - 获取域性能
 
 ```c
-FError FScmiDvfsFreqGet(FScmi *instance_p, u32 domain, u64 *freq, boolean poll);
+FError FScmiDvfsFreqGet(FScmi *instance_p, u32 domain, u64 *freq);
+```
+
+- 设置域性能性能等级
+
+```c
+u64 FScmiPerfGetOppFreq(FScmi *instance_p, u32 domain, u32 opp_num);
+```
+
+- 电源域初始化
+
+```c
+FError FScmiPowerInit(FScmi *instance_p, boolean poll_completion);
+```
+
+- 设置域电源状态
+
+```c
+FError FScmiPowerStateSet(FScmi *instance_p,u32 asyn, u32 domain, u32 state);
+```
+
+- 获取域电源状态
+
+```c
+FError FScmiPowerStateGet(FScmi *instance_p,u32 asyn, u32 domain, u32 *state);
+```
+
+- 复位域初始化
+
+```c
+FError FScmiResetInit(FScmi *instance_p, boolean poll_completion);
+```
+
+- 复位域设置
+
+```c
+FError FScmiResetReset(FScmi *instance_p, u32 domain);
+```
+
+- 复位域复位
+
+```c
+FError FScmiResetAssert(FScmi *instance_p, u32 domain);
+```
+
+- 复位域复位状态解除
+
+```c
+FError FScmiResetDeassert(FScmi *instance_p, u32 domain);
+```
+
+- 时钟域初始化
+
+```c
+FError FScmiClockInit(FScmi *instance_p, boolean poll_completion);
+```
+
+- 时钟域时钟频率设置
+
+```c
+FError FScmiClockRateSet(FScmi *instance_p, u32 domain, u64 rate);
+```
+
+- 时钟域时钟频率获取
+
+```c
+FError FScmiClockRateGet(FScmi *instance_p, u32 domain, u64 *rate);
 ```

@@ -104,7 +104,7 @@ struct FcmiMsgSensorReadingGet {
 #define SENSOR_READ_ASYNC	BIT(0)
 };
 
-FError FScmiSensorInit(FScmi *instance_p);
+FError FScmiSensorInit(FScmi *instance_p, boolean poll_completion);
 
 #ifdef __cplusplus
 }

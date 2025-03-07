@@ -83,6 +83,12 @@
 
    ![e2000d_linux_reasult](./figs/e2000d_linux_reasult.png)
 
+5. 本例程采用 `scp` deploy 方式将elf 文件拷贝至linux 系统中，命令如下：
+
+```shell
+scp /mnt/d/tftpboot/openamp_core0.elf root@192.168.4.51:/lib/firmware/
+```
+
 #### E2000 aarch64 裸机程序测试 （仅适用于linux 5.10）
 
 以E2000为例
@@ -97,13 +103,20 @@
 
    ![e2000d_linux_reasult64](./figs/e2000d_linux_reasult64.png)
 
+5. 本例程采用 `scp` deploy 方式将elf 文件拷贝至linux 系统中，命令如下：
+
+```shell
+scp /mnt/d/tftpboot/openamp_core0.elf root@192.168.4.51:/lib/firmware/
+```
+
 ## 3. 如何解决问题 (Q&A)
 > 主要记录使用例程中可能会遇到的问题，给出相应的解决方案
 
 ## 4. 修改历史记录
 > 记录例程的重大修改记录，标明修改发生的版本号
 
-- 2021-03-21 ：v0.1.0 初始化项目
-- 2023-03-09 : v0.2.0 增加对e2000 的支持
-- 2023-11-14 ：v0.3.0 重新适配
-- 2024-06-19 ：v0.4.0 支持新的启动配置方式
+- 2021-03-21 ： 初始化项目
+- 2023-03-09 :  增加对e2000 的支持
+- 2023-11-14 ： 重新适配
+- 2024-06-19 ： 支持新的启动配置方式
+- 2025-03-04 :  增加对Linux启停的支持

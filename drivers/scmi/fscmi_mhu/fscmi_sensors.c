@@ -38,15 +38,15 @@
 #define FSCMI_SENSOR_INFO(format, ...)    FT_DEBUG_PRINT_I(FSCMI_SENSOR_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FSCMI_SENSOR_DEBUG(format, ...)   FT_DEBUG_PRINT_D(FSCMI_SENSOR_DEBUG_TAG, format, ##__VA_ARGS__)
 
+static struct FScmiTransferInfo *info;
+
 static FError FScmiSensorGetVersion(FScmi *instance_p,u32  *rev_info)
 {
     FError ret;
-    struct FScmiTransferInfo *info;
 
-    info = FScmiGetInfo(instance_p, SCMI_PROTOCOL_SENSOR);
     if (info == NULL)
     {
-        FSCMI_SENSOR_ERROR("Info data structure not found ,protocol id is %d",SCMI_PROTOCOL_SENSOR);
+        FSCMI_SENSOR_ERROR("Info data structure not found,please check initialization, protocol id is %d",SCMI_PROTOCOL_SENSOR);
         return FSCMI_ERROR_NULL_POINTER;
     }
 
@@ -75,13 +75,11 @@ static FError FScmiSensorGetVersion(FScmi *instance_p,u32  *rev_info)
 static FError FScmiSensorAttributesGet(FScmi *instance_p,struct FScmiSensorsInfo *si)
 {
 	FError ret;
-	struct FScmiTransferInfo *info;
 	struct FScmiMsgRespSensorAttributes *attr;
 
-    info = FScmiGetInfo(instance_p, SCMI_PROTOCOL_SENSOR);
     if (info == NULL)
     {
-        FSCMI_SENSOR_ERROR("Info data structure not found ,protocol id is %d",SCMI_PROTOCOL_SENSOR);
+        FSCMI_SENSOR_ERROR("Info data structure not found,please check initialization, protocol id is %d",SCMI_PROTOCOL_SENSOR);
         return FSCMI_ERROR_NULL_POINTER;
     }
     
@@ -115,13 +113,11 @@ static FError FScmiSensorDescriptionGet(FScmi *instance_p,struct FScmiSensorsInf
 	int ret, cnt;
 	u32 desc_index = 0;
 	u16 num_returned, num_remaining;
-	struct FScmiTransferInfo *info;
 	struct FScmiMsgRespSensorDescription *buf;
 
-    info = FScmiGetInfo(instance_p, SCMI_PROTOCOL_SENSOR);
     if (info == NULL)
     {
-        FSCMI_SENSOR_ERROR("Info data structure not found ,protocol id is %d",SCMI_PROTOCOL_SENSOR);
+        FSCMI_SENSOR_ERROR("Info data structure not found,please check initialization, protocol id is %d",SCMI_PROTOCOL_SENSOR);
         return FSCMI_ERROR_NULL_POINTER;
     }
 
@@ -179,13 +175,11 @@ _UNUSED static int FScmiSensorsTripPointSet(FScmi *instance_p,u32 sensor_id, u8 
 {
     FError ret;
     u32 evt_cntl = SENSOR_TP_BOTH;
-    struct FScmiTransferInfo *info;
     struct FScmiMsgSetSensorTripPoint *trip;
 
-    info = FScmiGetInfo(instance_p, SCMI_PROTOCOL_SENSOR);
     if (info == NULL)
     {
-        FSCMI_SENSOR_ERROR("Info data structure not found ,protocol id is %d",SCMI_PROTOCOL_SENSOR);
+        FSCMI_SENSOR_ERROR("Info data structure not found,please check initialization, protocol id is %d",SCMI_PROTOCOL_SENSOR);
         return FSCMI_ERROR_NULL_POINTER;
     }
 
@@ -216,13 +210,11 @@ _UNUSED static FError FScmiSensorsConfigurationSet(FScmi *instance_p,u32 sensor_
 {
     FError ret;
     u32 evt_cntl = BIT(0);
-    struct FScmiTransferInfo *info;
     struct FScmiMsgSetSensorConfig *cfg;
 
-    info = FScmiGetInfo(instance_p, SCMI_PROTOCOL_SENSOR);
     if (info == NULL)
     {
-        FSCMI_SENSOR_ERROR("Info data structure not found ,protocol id is %d",SCMI_PROTOCOL_SENSOR);
+        FSCMI_SENSOR_ERROR("Info data structure not found,please check initialization, protocol id is %d",SCMI_PROTOCOL_SENSOR);
         return FSCMI_ERROR_NULL_POINTER;
     }
 
@@ -251,15 +243,7 @@ _UNUSED static FError FScmiSensorsConfigurationSet(FScmi *instance_p,u32 sensor_
 static FError FScmiSensorsReadingGet(FScmi *instance_p,u32 sensor_id, boolean async, s64 *value)
 {
     FError ret;
-    struct FScmiTransferInfo *info;
     struct FcmiMsgSensorReadingGet *sensor;
-
-    info = FScmiGetInfo(instance_p, SCMI_PROTOCOL_SENSOR);
-    if (info == NULL)
-    {
-        FSCMI_SENSOR_ERROR("Info data structure not found ,protocol id is %d",SCMI_PROTOCOL_SENSOR);
-        return FSCMI_ERROR_NULL_POINTER;
-    }
 
     /* Prepare hdr packaging */
     ret = FScmiMessageInit(instance_p, SENSOR_READING_GET, SCMI_PROTOCOL_SENSOR, sizeof(*sensor), sizeof(u64),info->tx.buf);
@@ -321,13 +305,21 @@ FError FScmiSensorGetTemp(FScmi *instance_p, u32 sensor_id,s64 *temp)
  * @msg: Sensor initialization
  * @return {FError}             返回值
  * @param {FScmi} *instance_p   scmi协议实例
+ * @param {boolean} poll_completion  是否轮询完成
  */
-FError FScmiSensorInit(FScmi *instance_p)
+FError FScmiSensorInit(FScmi *instance_p, boolean poll_completion)
 {
     struct FScmiSensorsInfo *sinfo;
     sinfo = &instance_p->sensors;
-    
     FError ret;
+
+    info = FScmiGetInfo(instance_p, SCMI_PROTOCOL_SENSOR);
+    if (info == NULL)
+    {
+        FSCMI_SENSOR_ERROR("Info data structure not found ,protocol id is %d",SCMI_PROTOCOL_SENSOR);
+        return FSCMI_ERROR_NULL_POINTER;
+    }
+    info->poll_completion = poll_completion;
 
     ret = FScmiSensorGetVersion(instance_p,&instance_p->sensors.version);
     if(ret != FT_SUCCESS)

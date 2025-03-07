@@ -88,7 +88,7 @@ static inline u32 FMhuGetChanStatus(uintptr addr)
  * @msg: Mhu write the AP_OS_SET register to send share memory Data
  * @return {*}
  * @param {uintptr} addr
- * @param {void*} data
+ * @param {void *} data
  */
 static inline void FMhuSendData(uintptr addr,void *data)
 {

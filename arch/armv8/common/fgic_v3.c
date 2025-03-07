@@ -335,7 +335,12 @@ FError FGicIntEnable(FGic *instance_p, s32 int_id)
     }
     else if((int_id >= FGIC_LPI_START_ID) &&  (int_id < instance_p->max_lpi_num))
     {
-        FGicItsLpiSetup(instance_p, int_id,1) ;
+#ifdef CONFIG_ENABLE_GIC_ITS
+        FGicItsLpiSetup(instance_p, int_id,1);
+#else
+        FGIC_DEBUG_E("The GIC ITS module is not enabled.");
+        return (u32)FGIC_ITS_DEVICE_NOT_EXIST;
+#endif
     }
     else
     {
@@ -370,7 +375,12 @@ FError FGicIntDisable(FGic *instance_p, s32 int_id)
     }
     else if((int_id >= FGIC_LPI_START_ID) &&  (int_id < instance_p->max_lpi_num) )
     {
-        FGicItsLpiSetup(instance_p, int_id,0) ;
+#ifdef CONFIG_ENABLE_GIC_ITS
+        FGicItsLpiSetup(instance_p, int_id, 0);
+#else
+        FGIC_DEBUG_E("The GIC ITS module is not enabled.");
+        return (u32)FGIC_ITS_DEVICE_NOT_EXIST;
+#endif
     }
     else 
     {
@@ -407,7 +417,12 @@ FError FGicSetPriority(FGic *instance_p, s32 int_id, u32 priority)
     }
     else if((int_id >= FGIC_LPI_START_ID) &&  (int_id < instance_p->max_lpi_num) )
     {
+#ifdef CONFIG_ENABLE_GIC_ITS
         FGicItsLpiSetPriority(instance_p,int_id,priority) ;
+#else
+        FGIC_DEBUG_E("The GIC ITS module is not enabled.");
+        return (u32)FGIC_ITS_DEVICE_NOT_EXIST;
+#endif
     }
     else 
     {
@@ -443,7 +458,12 @@ u32 FGicGetPriority(FGic *instance_p, s32 int_id)
     }
     else if((int_id >= FGIC_LPI_START_ID) &&  (int_id < instance_p->max_lpi_num) )
     {
-        priority = FGicItsLpiGetPriority(instance_p,int_id) ;
+#ifdef CONFIG_ENABLE_GIC_ITS
+        priority = FGicItsLpiGetPriority(instance_p,int_id);
+#else
+        FGIC_DEBUG_E("The GIC ITS module is not enabled.");
+        return (u32)FGIC_ITS_DEVICE_NOT_EXIST;
+#endif
     }
     else 
     {

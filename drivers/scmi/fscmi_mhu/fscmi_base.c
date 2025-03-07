@@ -42,18 +42,17 @@ struct FScmiBaseAttributes {
 	u16 reserved;
 };
 
+static struct FScmiTransferInfo *info = NULL;
+
 static FError FScmiBaseGetVersion(FScmi *instance_p,u32  *rev_info)
 {
     FError ret;
-    struct FScmiTransferInfo *info;
 
-    info = FScmiGetInfo(instance_p, SCMI_PROTOCOL_BASE);
-    if (info == NULL)
+    if(info == NULL)
     {
-        FSCMI_BASE_ERROR("Info data structure not found ,protocol id is %d",SCMI_PROTOCOL_BASE);
+        FSCMI_BASE_ERROR("Info data structure not found,please init first,protocol id is %d",SCMI_PROTOCOL_BASE);
         return FSCMI_ERROR_NULL_POINTER;
     }
-
     /* Prepare hdr packaging */
     ret = FScmiMessageInit(instance_p, FSCMI_BASE_PROTOCOL_VERSION, SCMI_PROTOCOL_BASE, 0, sizeof(*rev_info),info->tx.buf);
 
@@ -79,14 +78,12 @@ static FError FScmiBaseGetVersion(FScmi *instance_p,u32  *rev_info)
 static FError FScmiBaseGetVendor(FScmi *instance_p,boolean sub_vendor)
 {
     FError ret;
-    struct FScmiTransferInfo *info;
     u8 cmd;
     char *vendor_id;
 
-    info = FScmiGetInfo(instance_p, SCMI_PROTOCOL_BASE);
-    if (info == NULL)
+    if(info == NULL)
     {
-        FSCMI_BASE_ERROR("Info data structure not found ,protocol id is %d",SCMI_PROTOCOL_BASE);
+        FSCMI_BASE_ERROR("Info data structure not found,please init first,protocol id is %d",SCMI_PROTOCOL_BASE);
         return FSCMI_ERROR_NULL_POINTER;
     }
 
@@ -122,13 +119,11 @@ static FError FScmiBaseGetVendor(FScmi *instance_p,boolean sub_vendor)
 static FError FScmiBaseGetAttributes(FScmi *instance_p, u8 *num_protocols, u8 *num_agents)
 {
     FError ret;
-    struct FScmiTransferInfo *info;
     struct FScmiBaseAttributes *attr_info;
 
-    info = FScmiGetInfo(instance_p, SCMI_PROTOCOL_BASE);
-    if (info == NULL)
+    if(info == NULL)
     {
-        FSCMI_BASE_ERROR("Info data structure not found ,protocol id is %d",SCMI_PROTOCOL_BASE);
+        FSCMI_BASE_ERROR("Info data structure not found,please init first,protocol id is %d",SCMI_PROTOCOL_BASE);
         return FSCMI_ERROR_NULL_POINTER;
     }
 
@@ -159,15 +154,12 @@ static FError FScmiBaseGetAttributes(FScmi *instance_p, u8 *num_protocols, u8 *n
 static FError FScmiBaseGetImplementVersion(FScmi *instance_p, u32 *impl_ver)
 {
     FError ret;
-    struct FScmiTransferInfo *info;
 
-    info = FScmiGetInfo(instance_p, SCMI_PROTOCOL_BASE);
-    if (info == NULL)
+    if(info == NULL)
     {
-        FSCMI_BASE_ERROR("Info data structure not found ,protocol id is %d",SCMI_PROTOCOL_BASE);
+        FSCMI_BASE_ERROR("Info data structure not found,please init first,protocol id is %d",SCMI_PROTOCOL_BASE);
         return FSCMI_ERROR_NULL_POINTER;
     }
-
     /* Prepare hdr packaging */
     ret = FScmiMessageInit(instance_p, FSCMI_BASE_PROTOCOL_DISCOVER_IMPLEMENTATION_VERSION, SCMI_PROTOCOL_BASE, 0, sizeof(*impl_ver),info->tx.buf);
 
@@ -193,17 +185,14 @@ static FError FScmiBaseGetImplementVersion(FScmi *instance_p, u32 *impl_ver)
 static FError FScmiBaseGetImplementList(FScmi *instance_p , u8 *protocols_imp)
 {
     FError ret;
-    struct FScmiTransferInfo *info;
-
     u32 *num_skip, *num_ret;
     u8 *list;
     u32 tot_num_ret = 0, loop_num_ret;
     u32 loop;
     
-    info = FScmiGetInfo(instance_p, SCMI_PROTOCOL_BASE);
-    if (info == NULL)
+    if(info == NULL)
     {
-        FSCMI_BASE_ERROR("Info data structure not found ,protocol id is %d",SCMI_PROTOCOL_BASE);
+        FSCMI_BASE_ERROR("Info data structure not found,please init first,protocol id is %d",SCMI_PROTOCOL_BASE);
         return FSCMI_ERROR_NULL_POINTER;
     }
 
@@ -252,12 +241,9 @@ static FError FScmiBaseGetImplementList(FScmi *instance_p , u8 *protocols_imp)
 static FError FScmiBaseGetAgent(FScmi *instance_p,int id,char *name)
 {
     FError ret;
-    struct FScmiTransferInfo *info;
-
-    info = FScmiGetInfo(instance_p, SCMI_PROTOCOL_BASE);
-    if (info == NULL)
+    if(info == NULL)
     {
-        FSCMI_BASE_ERROR("Info data structure not found ,protocol id is %d",SCMI_PROTOCOL_BASE);
+        FSCMI_BASE_ERROR("Info data structure not found,please init first,protocol id is %d",SCMI_PROTOCOL_BASE);
         return FSCMI_ERROR_NULL_POINTER;
     }
 
@@ -290,13 +276,21 @@ static FError FScmiBaseGetAgent(FScmi *instance_p,int id,char *name)
  * @msg: Base protocol get SCMI support information
  * @return {FError}             返回值
  * @param {FScmi} *instance_p   scmi协议实例
+ * @param {boolean} poll_completion 是否轮询完成
  */
-FError FScmiBaseInit(FScmi *instance_p)
+FError FScmiBaseInit(FScmi *instance_p,boolean poll_completion)
 {
     FError ret;
     char name[FSCMI_MAX_STR_SIZE];
     int id;
 
+    info = FScmiGetInfo(instance_p, SCMI_PROTOCOL_BASE);
+    if (info == NULL)
+    {
+        FSCMI_BASE_ERROR("Info data structure not found ,protocol id is %d",SCMI_PROTOCOL_BASE);
+        return FSCMI_ERROR_NULL_POINTER;
+    }
+    info->poll_completion = poll_completion;
     /* first get PROTOCOL_VERSION FSCMI_BASE_PROTOCOL_VERSION*/
     ret = FScmiBaseGetVersion(instance_p,&instance_p->revision.version);
     if(ret != FT_SUCCESS)

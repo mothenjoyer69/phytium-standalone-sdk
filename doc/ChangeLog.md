@@ -1,3 +1,38 @@
+# Phytium Standalone SDK 2025-3-7 ChangeLog
+
+Change Log since 2025-3-4
+
+## driver
+
+- update the driver of scmi-mhu
+- fix the bug of scmi-mhu driver
+
+## example
+
+- update the example of scmi-mhu
+
+## tools
+
+- add alldefconfig to the make defconfig command
+
+# Phytium Standalone SDK 2025-3-4 ChangeLog
+
+Change Log since 2024-3-3
+
+## example
+
+- update the example of openamp_for_linux to support the latest version of openamp
+
+## tools
+
+- update the tools of MSDF to support the latest version of configs
+
+# Phytium Standalone SDK 2025-3-3 ChangeLog
+
+## arch
+
+- add CONFIG_ENABLE_GIC_ITS
+
 # Phytium Standalone SDK 2025-3-3 ChangeLog
 
 ## doc

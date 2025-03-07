@@ -464,7 +464,9 @@ void InterruptInit(InterruptDrvType *int_driver_p, u32 instance_id, INTERRUPT_RO
 
     if (INTERRUPT_ROLE_MASTER == role_select)
     {
-        FGicLpisSetup(interrupt_handler_p) ;
+#ifdef CONFIG_ENABLE_GIC_ITS
+        FGicLpisSetup(interrupt_handler_p);
+#endif
     }
 
     FGicCpuInterfaceInit();
@@ -489,9 +491,11 @@ void InterruptInit(InterruptDrvType *int_driver_p, u32 instance_id, INTERRUPT_RO
     
     if(role_select == INTERRUPT_ROLE_MASTER)
     {
+#ifdef CONFIG_ENABLE_GIC_ITS
         /* its、lpi init */
         interrupt_handler_p->its.base = interrupt_handler_p->config.its_base ;
         FGicItsInit(interrupt_handler_p) ;
+#endif
     }
 }
 

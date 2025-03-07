@@ -13,7 +13,7 @@
  * 
  * FilePath: platform_info.c
  * Created Date: 2024-04-28 17:13:10
- * Last Modified: 2024-08-26 19:26:34
+ * Last Modified: 2025-02-28 09:57:15
  * Description:  This file is for
  * 
  * Modify History:
@@ -134,16 +134,13 @@ int platform_setup_share_mems(struct remoteproc *rproc_inst)
 {
 	int ret;
 	struct remoteproc_priv *priv = rproc_inst->priv;
-#ifdef CONFIG_USE_MASTER_VRING_DEFINE
+#ifdef CONFIG_USE_MASTER_VRING_DEFINE /*获取资源表中的共享内存地址*/
 	struct remote_resource_table *table_ptr = rproc_inst->rsc_table;
-	for (size_t i = 0; i < NUM_VRINGS; i++)
-	{
-		priv->share_mem_pa = table_ptr->rpmsg_vdev.vring[i].da;/* 默认kernel vring[0].da 的首地址是整个sharebuffer 的起始位置 */
-		(void *)remoteproc_mmap(rproc_inst, &priv->share_mem_pa, NULL, priv->share_mem_size/NUM_VRINGS, priv->share_mem_attribute, NULL);
-	}
-#else
-	(void *)remoteproc_mmap(rproc_inst, &priv->share_mem_pa, &priv->share_mem_va, priv->share_mem_size, priv->share_mem_attribute, NULL);
+	FT_PLAT_INFO_MAIN_DEBUG_I("da is %p ~ %p \r\n",table_ptr->rpmsg_vdev.vring[0].da,table_ptr->rpmsg_vdev.vring[0].da + priv->share_mem_size);
+	priv->share_mem_pa = table_ptr->rpmsg_vdev.vring[0].da;/* 默认kernel vring[0].da 的首地址是整个sharememory的起始位置*/
+	priv->share_mem_va = priv->share_mem_pa;
 #endif
+	(void *)remoteproc_mmap(rproc_inst, &priv->share_mem_pa, &priv->share_mem_va, priv->share_mem_size, priv->share_mem_attribute, NULL);
     return 0 ;
 }
 

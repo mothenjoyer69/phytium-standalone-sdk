@@ -306,4 +306,7 @@ config FMMU_NUM_L2_TABLES
     default 256
     depends on TARGET_ARMV8_AARCH32
 
-
+config ENABLE_GIC_ITS
+    bool
+    prompt "Enable gic its"
+    default n

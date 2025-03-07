@@ -8,8 +8,7 @@ import re
 import subprocess
 import shutil
 class ConfigManager:
-    def __init__(self, file_path, required_vars, combined_data):
-        self.file_path = file_path
+    def __init__(self, required_vars, combined_data):
         self.required_vars = required_vars
         self.combined_data = combined_data
         self.overlap_code = None
@@ -54,7 +53,7 @@ class ConfigManager:
         """
         比较指定路径下的配置文件。
 
-        对每一对配置文件，比较它们是否在所有必需的变量（required_vars）上具有相同的值。
+        对每一对配置文件,比较它们是否在所有必需的变量(required_vars)上具有相同的值。
         如果所有对比的文件在所有必需的变量上值都相同，则认为它们匹配。
 
         参数:
@@ -69,8 +68,7 @@ class ConfigManager:
         # 读取每个配置文件中的变量值
         for name, data in self.combined_data.items():
             path = data[0]
-            file = data[3]
-            full_path = os.path.join(path, 'configs/'+file)
+            full_path = os.path.join(path, 'sdkconfig')
             config_values[full_path] = self.read_config_values(full_path, self.required_vars, None)
 
         # 比较变量值
@@ -137,8 +135,7 @@ class ConfigManager:
         # 读取每个配置文件中的变量值
         for name, data in self.combined_data.items():
             path = data[0]
-            file = data[3]
-            full_path = os.path.join(path, 'configs/'+file)
+            full_path = os.path.join(path, 'sdkconfig')
             # 处理关心的["CONFIG_IMAGE_LOAD_ADDRESS", "CONFIG_IMAGE_MAX_LENGTH"]
             config_values[full_path] = self.read_config_values(full_path, ["CONFIG_IMAGE_LOAD_ADDRESS", "CONFIG_IMAGE_MAX_LENGTH"],16)
             
@@ -180,8 +177,7 @@ class ConfigManager:
         # 读取每个配置文件中的变量值
         for name, data in self.combined_data.items():
             path = data[0]
-            file = data[3]
-            full_path = os.path.join(path, 'configs/'+file)
+            full_path = os.path.join(path, 'sdkconfig')
             self.config_file_path = full_path
             return full_path
             
@@ -274,18 +270,6 @@ def execute_make_commands(combined_group, additional_config):
         master = data[2]
         file = data[3]
         config_name = file.replace('.config', '')
-
-        commands = [
-            "make clean",
-            f"make load_kconfig LOAD_CONFIG_NAME={config_name}"
-        ]
-
-        # 执行命令并检查结果
-        for command in commands:
-            result = subprocess.call(command, shell=True, cwd=path)
-            if result != 0:
-                print(f"Error: Command '{command}' failed with exit code {result}", file=sys.stderr)
-                sys.exit(result)
 
         # 特定处理逻辑
         if additional_config.get('CONFIG_ARCH_EXECUTION_STATE') == '"aarch32"':
@@ -416,7 +400,7 @@ def check_amp_config_in_json(second_person, amp_config_env):
         return second_person["configs"][amp_config_env]
     return None
 
-def check_duplicates_items(combined_data):
+def load_check_update_kconfig(combined_data):
     # 检查路径是否存在相同项目
     path_items = []
     for name, data in combined_data.items():
@@ -434,6 +418,32 @@ def check_duplicates_items(combined_data):
     duplicates = [item for item in set(core_items) if core_items.count(item) > 1 and item != 10000]
     if duplicates:
         sys.exit(f"Duplicate core_items found:{duplicates}")
+    # 检查配置项是否相同
+    config_items = []
+    for name, data in combined_data.items():
+        name = data[3].replace('.config', '')
+        config_items.append(name)
+    print(f"config_items:{config_items}")
+    # 比较path_items.count(item) 和 core_items.count(item) 以及 config_items.count(item) 数量相等
+    if len(path_items) != len(core_items) or len(path_items) != len(config_items):
+        sys.exit(f"path_items.count(item) != core_items.count(item) or path_items.count(item) != config_items.count(item)")
+    
+    # 根据配置项数量，创建配置组
+    for i in range(0,len(path_items)):
+        print(f"开始加载第{i}个配置组")
+        commands = [
+            "make clean",
+            f"make load_kconfig LOAD_CONFIG_NAME={config_items[i]}"
+        ]
+
+        # 执行命令并检查结果
+        for command in commands:
+            result = subprocess.call(command, shell=True, cwd=path_items[i])
+            if result != 0:
+                print(f"Error: Command '{command}' failed with exit code {result}", file=sys.stderr)
+                sys.exit(result)
+    #加载完默认配置到工程sdkconfig，返回配置项的路径，方便后续处理
+    return path_items    
 
 def read_config(file_path):
         # 用于存储配置项的字典
@@ -518,10 +528,10 @@ if __name__ == "__main__":
         print(f"开始解析第{i}个配置组")
         combined_data.update(second_person["configs"][amp_config_env][i])
     print(combined_data)
-    check_duplicates_items(combined_data)
+    project_path = load_check_update_kconfig(combined_data)
     
     # 实例化配置管理器
-    config_manager = ConfigManager(file_path, required_vars, combined_data)
+    config_manager = ConfigManager(required_vars, combined_data)
     overlap_code,config_file_path,config_values = config_manager.prase_and_check_configs()
     
 
@@ -556,9 +566,7 @@ if __name__ == "__main__":
             path = data[0]
             core = data[1]
             master = data[2]
-            file = data[3]
-            full_path = os.path.join(path, 'configs/'+file)
-            config_name = file.replace('.config', '')
+            full_path = os.path.join(path, 'sdkconfig')
             bootstrap_error_flag = 1
     if bootstrap_error_flag == 0:
         sys.exit(f"error name found:{name}")
@@ -570,13 +578,6 @@ if __name__ == "__main__":
     sdk_path = os.environ.get('SDK_DIR')
     # 创建特征文件 user_make.mk 会检查
     create_build_and_file(build_path,'amp_packed.c')
-    # 更新sdkconfig.h文件
-    command = [f"make load_kconfig LOAD_CONFIG_NAME={config_name}"]
-    print(f"执行命令：{command}")
-    result = subprocess.call(command, shell=True, cwd=path)
-    if result != 0:
-        print(f"Error: Command '{command}' failed with exit code {result}", file=sys.stderr)
-        sys.exit(result)
     cmd = [f"make all -j BUILD_IMAGE_CORE_NUM={core} BUILD_AMP_CORE=y  IMAGE_OUT_NAME=packed_image"]
     result = subprocess.call(cmd, shell=True, cwd=build_path)
     if result != 0:

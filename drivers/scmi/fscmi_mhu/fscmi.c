@@ -30,6 +30,9 @@
 #include "fscmi_base.h"
 #include "fscmi_sensors.h"
 #include "fscmi_perf.h"
+#include "fscmi_power.h"
+#include "fscmi_clock.h"
+#include "fscmi_reset.h"
 
 #define FSCMI_DEBUG_TAG "FSCMI"
 #define FSCMI_ERROR(format, ...)   FT_DEBUG_PRINT_E(FSCMI_DEBUG_TAG, format, ##__VA_ARGS__)
@@ -44,13 +47,13 @@
 
 /**
  * @name: FScmiDoTransport
- * @msg: 
- * @return {FError}
- * @param {FScmi} *instance_p
- * @param {struct FScmiTransferInfo} *info
- * @param {u32} *protocol_index
- * @param {boolean} secu_flag 是否强制要求安全传输
- */
+ * @msg: send data to scp and wait for response
+ * @param {FScmi *instance_p}
+ * @param {struct FScmiTransferInfo *info}
+ * @param {u32 protocol_index}
+ * @param {boolean secu_flag}
+ * @return {*}
+*/
 FError FScmiDoTransport(FScmi *instance_p,struct FScmiTransferInfo *info, u32 protocol_index, boolean secu_flag)
 {
     FError ret;
@@ -112,8 +115,8 @@ FError FScmiDoTransport(FScmi *instance_p,struct FScmiTransferInfo *info, u32 pr
     return FT_SUCCESS;
 }
 /**
- * @name: 
- * @msg: 
+ * @name: FScmiProtocolMapping
+ * @msg: mapping protocol id to protocol index
  * @return {*}
  * @param {u8} pro_id
  * @param {u32} *protocol_index
@@ -132,9 +135,24 @@ static FError FScmiProtocolMapping(const u8 pro_id,u32 *protocol_index)
             *protocol_index = PERF_DOMAIN_INDEX;
             return FT_SUCCESS;
         }
+        case SCMI_PROTOCOL_POWER:
+        {
+            *protocol_index = POWER_DOMAIN_INDEX;
+            return FT_SUCCESS;
+        }
         case SCMI_PROTOCOL_SENSOR:
         {
             *protocol_index = SENSOR_MANAGEMENT_INDEX;
+            return FT_SUCCESS;
+        }
+        case SCMI_PROTOCOL_CLOCK:
+        {
+            *protocol_index = CLOCK_DOMAIN_INDEX;
+            return FT_SUCCESS;
+        }
+        case SCMI_PROTOCOL_RESET:
+        {
+            *protocol_index = RESET_DOMAIN_INDEX;
             return FT_SUCCESS;
         }
         default:
@@ -306,7 +324,7 @@ FError FScmiMessageInit(FScmi *instance_p,u8 msg_id,u8 pro_id,u32 tx_size,u32 rx
 }
 
 
-FError FScmiCfgInitialize(FScmi *instance_p, const struct FScmiConfig *config)
+FError FScmiCfgInitialize(FScmi *instance_p, const struct FScmiConfig *config, boolean poll_completion)
 {
     /* first init  */
     instance_p->config = *config;
@@ -326,23 +344,42 @@ FError FScmiCfgInitialize(FScmi *instance_p, const struct FScmiConfig *config)
     instance_p->config.share_mem = config->share_mem;
 
     /* The third initializes the base protocol */
-    ret = FScmiBaseInit(instance_p);
-    if (instance_p->revision.version != FSCMI_VERSION)
+    ret = FScmiBaseInit(instance_p,poll_completion);
+    if (instance_p->revision.version != FSCMI_VERSION0 && instance_p->revision.version != FSCMI_VERSION1)
     {
+        FSCMI_ERROR("FScmiCfgInitialize,version error.Version:0x%x.",instance_p->revision.version);
         return FSCMI_ERROR_VERSION;
     }
     
-    ret = FScmiSensorInit(instance_p);
+    ret = FScmiSensorInit(instance_p, poll_completion);
     if(ret != FT_SUCCESS)
     {
         FSCMI_ERROR("FScmiSensorInit init error.Error code:0x%x.",ret);
         return FSCMI_ERROR_INIT;
     }
     
-    ret = FScmiPerfInit(instance_p);
+    ret = FScmiPerfInit(instance_p, poll_completion);
     if(ret != FT_SUCCESS)
     {
         FSCMI_ERROR("FScmiPerfInit init error.Error code:0x%x.",ret);
+        return FSCMI_ERROR_INIT;
+    }
+    ret = FScmiPowerInit(instance_p, poll_completion);
+    if(ret != FT_SUCCESS)
+    {
+        FSCMI_ERROR("FScmiPowerInit init error.Error code:0x%x.",ret);
+        return FSCMI_ERROR_INIT;
+    }
+    ret = FScmiClockInit(instance_p, poll_completion);
+    if(ret != FT_SUCCESS)
+    {
+        FSCMI_ERROR("FScmiClockInit init error.Error code:0x%x.",ret);
+        return FSCMI_ERROR_INIT;
+    }
+    ret = FScmiResetInit(instance_p, poll_completion);
+    if(ret != FT_SUCCESS)
+    {
+        FSCMI_ERROR("FScmiResetInit init error.Error code:0x%x.",ret);
         return FSCMI_ERROR_INIT;
     }
     /* Finally confirm the completion status */

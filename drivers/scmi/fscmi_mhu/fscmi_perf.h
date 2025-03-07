@@ -105,7 +105,7 @@ struct FScmiMsgRespPerfDescribeLevels {
 	} opp[0];
 };
 
-FError FScmiPerfInit(FScmi *instance_p);
+FError FScmiPerfInit(FScmi *instance_p, boolean poll_completion);
 
 #ifdef __cplusplus
 }
