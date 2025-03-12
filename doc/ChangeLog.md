@@ -1,3 +1,11 @@
+# Phytium Standalone SDK 2025-3-10 ChangeLog
+
+Change Log since 2025-3-7
+
+## soc
+
+- fix the bug of scmi-mhu driver
+
 # Phytium Standalone SDK 2025-3-7 ChangeLog
 
 Change Log since 2025-3-4

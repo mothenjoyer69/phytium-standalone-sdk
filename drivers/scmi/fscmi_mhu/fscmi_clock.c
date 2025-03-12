@@ -13,7 +13,7 @@
  * 
  * FilePath: fscmi_clock.c
  * Created Date: 2025-02-14 11:55:58
- * Last Modified: 2025-02-24 20:20:11
+ * Last Modified: 2025-03-10 20:52:16
  * Description:  This file is for
  * 
  * Modify History:
@@ -160,13 +160,13 @@ static FError FScmiClockDescribeRatesGet(FScmi *instance_p,u32 domain,struct FCl
         rates_flag = rlist->num_rates_flags;
         FSCMI_CLOK_INFO("rates_flag = 0x%x.", rates_flag);
         
-        num_returned = NUM_REMAINING(rates_flag);
-        num_remaining = RATE_DISCRETE(rates_flag);
-        rates_flag = NUM_RETURNED(rates_flag);
+        num_remaining = NUM_REMAINING(rates_flag);
+        rate_discrete = RATE_DISCRETE(rates_flag);
+        num_returned = NUM_RETURNED(rates_flag);
 
         if (tot_rate_cnt + num_returned > SCMI_MAX_NUM_RATES)
         {
-            FSCMI_CLOK_ERROR("[%s %d]: Too many rates, protocol id is %d\n", __func__, __LINE__, SCMI_PROTOCOL_CLOCK);
+            FSCMI_CLOK_INFO("[%s %d]:rates_flag:0x%x,Too many rates 0x%x, protocol id is %d\n", __func__, __LINE__, rates_flag,tot_rate_cnt + num_returned,SCMI_PROTOCOL_CLOCK);
             ret = FSCMI_ERROR_RANGE;
             break;
         }
