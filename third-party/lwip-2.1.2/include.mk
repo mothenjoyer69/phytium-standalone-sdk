@@ -37,6 +37,10 @@ ifdef CONFIG_USE_BAREMETAL
 	ifdef CONFIG_LWIP_FXMAC
 		BUILD_INC_PATH_DIR +=  $(SDK_DIR)/third-party/lwip-2.1.2/ports/fxmac 
 	endif
+
+	ifdef CONFIG_LWIP_E1000E
+		BUILD_INC_PATH_DIR +=  $(SDK_DIR)/third-party/lwip-2.1.2/ports/e1000e 
+	endif	
 else
 
 

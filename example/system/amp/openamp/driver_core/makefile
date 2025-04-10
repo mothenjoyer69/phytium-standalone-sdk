@@ -30,6 +30,6 @@ clean_all:
 	$(MAKE) -C ../device_core clean
 
 # 完成编译
-boot:
+image:
 	make all -j
 	cp ./$(IMAGE_OUT_NAME).elf $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).elf

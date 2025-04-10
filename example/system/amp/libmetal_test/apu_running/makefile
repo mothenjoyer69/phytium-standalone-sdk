@@ -65,5 +65,7 @@ clean_all:
 	$(MAKE) -C ./ clean
 	$(MAKE) -C ../rpu_running clean
 
-boot:
+image:
+	make clean
+	make all -j
 	cp ./$(IMAGE_OUT_NAME).elf $(USR_BOOT_DIR)/apu_libmetal_core0.elf

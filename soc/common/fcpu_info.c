@@ -30,7 +30,7 @@ FError GetCpuId(u32 *cpu_id_p)
     fsize_t affinity = GetAffinity();
     FError ret = ERR_SUCCESS ;
 
-    switch (affinity & 0xfff)
+    switch (affinity & 0xfffff)
     {
 #ifdef CORE0_AFF
         case CORE0_AFF:
@@ -70,6 +70,46 @@ FError GetCpuId(u32 *cpu_id_p)
 #ifdef CORE7_AFF
         case CORE7_AFF:
             *cpu_id_p = 7 ;
+            break;
+#endif
+#ifdef CORE8_AFF
+        case CORE8_AFF:
+            *cpu_id_p = 8 ;
+            break;
+#endif
+#ifdef CORE9_AFF
+        case CORE9_AFF:
+            *cpu_id_p = 9 ;
+            break;
+#endif
+#ifdef CORE10_AFF
+        case CORE10_AFF:
+            *cpu_id_p = 10 ;
+            break;
+#endif
+#ifdef CORE11_AFF
+        case CORE11_AFF:
+            *cpu_id_p = 11 ;
+            break;
+#endif
+#ifdef CORE12_AFF
+        case CORE12_AFF:
+            *cpu_id_p = 12 ;
+            break;
+#endif
+#ifdef CORE13_AFF
+        case CORE13_AFF:
+            *cpu_id_p = 13 ;
+            break;
+#endif
+#ifdef CORE14_AFF
+        case CORE14_AFF:
+            *cpu_id_p = 14 ;
+            break;
+#endif
+#ifdef CORE15_AFF
+        case CORE15_AFF:
+            *cpu_id_p = 15 ;
             break;
 #endif
         default:

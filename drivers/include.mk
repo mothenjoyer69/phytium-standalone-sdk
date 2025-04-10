@@ -55,6 +55,10 @@ ifdef CONFIG_ENABLE_FXMAC
 	endif
 endif
 
+ifdef CONFIG_ENABLE_E1000E
+	BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/eth/e1000e 
+endif
+
 # can
 ifdef CONFIG_USE_FCAN
 	BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/can/fcan

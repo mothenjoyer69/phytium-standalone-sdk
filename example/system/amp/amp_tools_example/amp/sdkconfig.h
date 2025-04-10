@@ -37,31 +37,31 @@
 #define CONFIG_USE_MSDF
 /* CONFIG_MSDF0 is not set */
 #define CONFIG_MSDF1
-#define CONFIG_SOC_CORE_MAX_ID 1
+#define CONFIG_SOC_CORE_MAX_ID 15
 #define CONFIG_MSDF_CORE_ID 0
 /* end of multi-core system deployment framework */
 #define CONFIG_MMU_PAGE_SIZE 0x1000
 #define CONFIG_MAX_XLAT_TABLES 256
+/* CONFIG_ENABLE_GIC_ITS is not set */
 /* end of Arch configuration */
 
 /* Soc configuration */
 
 /* CONFIG_TARGET_PHYTIUMPI is not set */
 /* CONFIG_TARGET_E2000Q is not set */
-#define CONFIG_TARGET_E2000D
+/* CONFIG_TARGET_E2000D is not set */
 /* CONFIG_TARGET_E2000S is not set */
 /* CONFIG_TARGET_FT2004 is not set */
 /* CONFIG_TARGET_D2000 is not set */
 /* CONFIG_TARGET_PD2308 is not set */
+#define CONFIG_TARGET_PS2316
 /* CONFIG_TARGET_QEMU_VIRT is not set */
-#define CONFIG_SOC_NAME "e2000"
-#define CONFIG_TARGET_TYPE_NAME "d"
-#define CONFIG_SOC_CORE_NUM 2
+#define CONFIG_SOC_NAME "ps2316"
+#define CONFIG_SOC_CORE_NUM 16
 #define CONFIG_F32BIT_MEMORY_ADDRESS 0x80000000
 #define CONFIG_F32BIT_MEMORY_LENGTH 0x80000000
 #define CONFIG_F64BIT_MEMORY_ADDRESS 0x2000000000
 #define CONFIG_F64BIT_MEMORY_LENGTH 0x800000000
-#define CONFIG_TARGET_E2000
 #define CONFIG_DEFAULT_DEBUG_PRINT_UART1
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART0 is not set */
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART2 is not set */
@@ -69,23 +69,8 @@
 
 /* Board Configuration */
 
-#define CONFIG_E2000D_DEMO_BOARD
-#define CONFIG_BOARD_NAME "demo"
-
-/* IO mux configuration when board start up */
-
-/* CONFIG_USE_SPI_IOPAD is not set */
-/* CONFIG_USE_GPIO_IOPAD is not set */
-/* CONFIG_USE_CAN_IOPAD is not set */
-/* CONFIG_USE_QSPI_IOPAD is not set */
-/* CONFIG_USE_PWM_IOPAD is not set */
-/* CONFIG_USE_ADC_IOPAD is not set */
-/* CONFIG_USE_MIO_IOPAD is not set */
-/* CONFIG_USE_TACHO_IOPAD is not set */
-/* CONFIG_USE_UART_IOPAD is not set */
-/* CONFIG_USE_THIRD_PARTY_IOPAD is not set */
-/* end of IO mux configuration when board start up */
-/* CONFIG_CUS_DEMO_BOARD is not set */
+#define CONFIG_BOARD_NAME "test16"
+#define CONFIG_CUS_DEMO_BOARD
 
 /* Build project name */
 
@@ -115,7 +100,7 @@
 
 #define CONFIG_USE_IOMUX
 /* CONFIG_ENABLE_IOCTRL is not set */
-#define CONFIG_ENABLE_IOPAD
+/* CONFIG_ENABLE_IOPAD is not set */
 /* CONFIG_USE_SPI is not set */
 /* CONFIG_USE_QSPI is not set */
 #define CONFIG_USE_SERIAL
@@ -149,7 +134,15 @@
 /* Third-party configuration */
 
 /* CONFIG_USE_LWIP is not set */
-/* CONFIG_USE_LETTER_SHELL is not set */
+#define CONFIG_USE_LETTER_SHELL
+
+/* Letter shell configuration */
+
+#define CONFIG_LS_PL011_UART
+#define CONFIG_DEFAULT_LETTER_SHELL_USE_UART1
+/* CONFIG_DEFAULT_LETTER_SHELL_USE_UART0 is not set */
+/* CONFIG_DEFAULT_LETTER_SHELL_USE_UART2 is not set */
+/* end of Letter shell configuration */
 /* CONFIG_USE_AMP is not set */
 /* CONFIG_USE_YMODEM is not set */
 /* CONFIG_USE_SFUD is not set */

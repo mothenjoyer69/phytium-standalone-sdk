@@ -107,6 +107,14 @@
                 {
                     "path1":["../rpu_running",1,0,"pd2308_aarch64_demo_rpu.config"]
                 }
+            ],
+            "config11":[
+                {
+                    "bootstrap":["./",0,0,"ps2316_aarch64_test16_apu.config"]
+                },
+                {
+                    "path1":["../rpu_running",1,0,"ps2316_aarch64_test16_rpu.config"]
+                }
             ]
         }    
     }

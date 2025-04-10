@@ -44,6 +44,10 @@ ifdef CONFIG_USE_BAREMETAL
 	ifdef CONFIG_LWIP_FXMAC
 		LWIP_FILES += $(wildcard ports/fxmac/*.c)
 	endif
+
+	ifdef CONFIG_LWIP_E1000E
+		LWIP_FILES += $(wildcard ports/e1000e/*.c)
+	endif
 else
 	LWIP_FILES += $(wildcard ports/*.c)
 endif

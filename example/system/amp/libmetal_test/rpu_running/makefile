@@ -52,5 +52,7 @@ load_phytiumpi_aarch32:
 load_phytiumpi_aarch64:
 	$(MAKE) load_kconfig LOAD_CONFIG_NAME=phytiumpi_aarch64_firefly_rpu
 
-boot:
+image:
+	make clean
+	make all -j
 	cp ./$(IMAGE_OUT_NAME).elf $(USR_BOOT_DIR)/rpu_libmetal_core0.elf

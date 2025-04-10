@@ -211,16 +211,17 @@ void FI2sDeInitialize(FI2s *instance)
 /**
  * @name: FI2sClkOutDiv
  * @msg:  this function calculates the SCLK Output divider value of the i2s
- * @param (FI2s *} instance :the instance_p of  i2s
+ * @param (FI2s *} instance :the instance_p of i2s
+ * @param (u32 *} samplerate :config the samplerate
  * @return Null
  */
-FError FI2sClkOutDiv(FI2s *instance)
+FError FI2sClkOutDiv(FI2s *instance, u32 samplerate)
 {
     FASSERT(instance != NULL);
     u64 fix, point;
     u32 reg, cfg;
 
-    instance->data_config.sample_rate = FI2S_SAMPLE_RATE_CD;
+    instance->data_config.sample_rate = samplerate;
 
     switch (instance->data_config.word_length)
     {

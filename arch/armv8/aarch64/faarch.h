@@ -208,7 +208,7 @@ extern "C"
                                    : "memory")
 
 /* Data Memory Barrier */
-#define DMB() __asm__ __volatile__("dmb" \
+#define DMB() __asm__ __volatile__("dmb sy" \
                                    :     \
                                    :     \
                                    : "memory")
@@ -222,6 +222,10 @@ extern "C"
                            :     \
                            :     \
                            : "memory")
+
+/* Compiler Barrier */
+#define BARRIER() __asm__ __volatile__("" : : : "memory");
+                         
 
 /* Count leading zeroes (clz) */
 #ifndef CLZ

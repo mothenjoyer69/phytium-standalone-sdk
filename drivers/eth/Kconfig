@@ -10,6 +10,11 @@ menu "Eth Configuration"
         prompt "Use FGMAC"
         default n   
 
+    config ENABLE_E1000E
+        bool
+        prompt "Use E1000E"
+        default n
+
     if  ENABLE_FGMAC
         source "$(STANDALONE_DIR)/drivers/eth/fgmac/Kconfig"
     endif

@@ -35,6 +35,7 @@ extern "C"
 #define SOC_TARGET_E2000S
 
 #define CORE0_AFF 0x200U
+#define CORE_AFF_MASK 0xFFF
 #define FCORE_NUM 1
 
 /* ADC */

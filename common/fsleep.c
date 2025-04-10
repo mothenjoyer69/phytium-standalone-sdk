@@ -39,11 +39,11 @@ static u32 fsleep_general(u32 delay_time, u32 resolution)
     volatile u64 need_tick;
 
     need_tick = ((u64)delay_time * GenericTimerFrequecy() / resolution);
-    old_tick = GenericTimerRead(GENERIC_TIMER_ID0);
+    old_tick = GenericTimerRead(GENERIC_TIMER_ID1);
 
     while (pass_tick < need_tick)
     {
-        cur_tick = GenericTimerRead(GENERIC_TIMER_ID0);
+        cur_tick = GenericTimerRead(GENERIC_TIMER_ID1);
 
         if (cur_tick == old_tick)
             continue;

@@ -2,6 +2,14 @@
 
 **v1.4.0** [ReleaseNote](./doc/ChangeLog.md)
 
+**如需Phytium全系CPU的软件适配支持，请联系 ``linan1284@phytium.com.cn``**
+
+[飞腾腾云S系列高性能服务器CPU](https://www.phytium.com.cn/homepage/production/list/0)
+
+[飞腾腾锐D系列高效能桌面CPU](https://www.phytium.com.cn/homepage/production/list/1)
+
+[飞腾腾珑E系列高端嵌入式CPU](https://www.phytium.com.cn/homepage/production/list/2)
+
 ## 1. 项目概要
 
 ### 1.1 仓库介绍
@@ -42,6 +50,7 @@ release 分支：发布分支，包含核心启动代码、芯片外设驱动、
 │   ├── d2000_test
 │   ├── ft2004_dsk
 │   ├── firefly
+│   ├── pd2308_demo
 │   └── user              --> 板级IO复用,初始化和用户定义相关
 ├── common          
 │   ├── fprintf.c
@@ -63,7 +72,9 @@ release 分支：发布分支，包含核心启动代码、芯片外设驱动、
 ├── scripts
 ├── soc            
 │   ├── d2000
-│   ├── e2000
+|   ├── e2000
+│   ├── pd2308
+│   ├── ps2316
 │   ├── phytiumpi
 │   └── ft2004            --> soc平台相关
 ├── third-party
@@ -184,62 +195,77 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 - 1路 HDMI 接口
 - 集成常用低速接口：WDT、QSPI、PWM、SD/SDIO/eMMC 、SPI_M、UART、I2C、I2S、MIO、CAN-FD、GPIO、LocalBus、Timer
 
+### 3.7 PD2308
+
+### 3.8 PS2316
+
 ## 4 例程支持情况
+
+|     ai    | Platform Supported                                    | Platform Developing | Component      |
+| --------- | ----------------------------------------------------- | ------------------- | -------------- |
+| TINYMAIX  | FT2000/4、E2000、D2000、PHYTIUMPI、PD2308、PS2316      |                     | tinymaix_demo  |
 
 | Peripherals                     | Platform Supported                                    | Platform Developing | Component            |
 | ------------------------------- | ----------------------------------------------------- | ------------------- | -------------------- |
-| Generic Interrupt Controller v3 | FT2000/4`<br>`E2000 `<br>`D2000 `<br>`PHYTIUMPI |                     | gicv3                |
-| Generic Timer                   | FT2000/4`<br>`E2000 `<br>`D2000 `<br>`PHYTIUMPI |                     | generic_timer        |
-| UART (PrimeCell PL011)          | FT2000/4`<br>`E2000 `<br>`D2000 `<br>`PHYTIUMPI |                     | serial               |
+| Generic Interrupt Controller v3 | FT2000/4、E2000、D2000、PHYTIUMPI、PD2308、PS2316      |                     | gicv3                |
+| Generic Timer                   | FT2000/4、E2000、D2000、PHYTIUMPI、PD2308、PS2316      |                     | generic_timer        |
+| UART (PrimeCell PL011)          | FT2000/4、E2000、D2000、PHYTIUMPI、PD2308、PS2316      |                     | serial               |
 | ADC                             | E2000                                                 |                     | adc                  |
-| CAN                             | FT2000/4`<br>`E2000 `<br>`D2000                   |                     | can/can              |
-| CANFD                           | E2000                                                 |                     | can/canfd            |
-| DDMA                            | E2000`<br>`PHYTIUMPI                                |                     | seria/ddma           |
-| GDMA                            | E2000`<br>`PHYTIUMPI                                |                     | dma/gdma             |
-| IOPAD                           | E2000`<br>`PHYTIUMPI                                |                     | iopad                |
-| IPC                             | E2000`<br>`PHYTIUMPI                                |                     | ipc/semaphore        |
-| I2C                             | E2000`<br>`PHYTIUMPI                                | FT2004/D2000        | i2c                  |
-| PIN                             | E2000`<br>`PHYTIUMPI                                | FT2004/D2000        | pin                  |
-| QSPI (Nor Flash)                | FT2000/4`<br>`E2000 `<br>`D2000                   |                     | qspi                 |
-| SPI                             | FT2000/4`<br>`E2000 `<br>`D2000                   |                     | spi                  |
-| TIMER & TACHO                   | E2000`<br>`PHYTIUMPI                                |                     | timer&tacho          |
-| MIO                             | E2000`<br>`PHYTIUMPI                                |                     | i2c & serial         |
-| SDMMC                           | FT2000/4`<br>`D2000                                 |                     | sd                   |
-| SDIO                            | E2000`<br>`PHYTIUMPI                                |                     | sd                   |
-| PCIE RC                         | E2000/FT2004/D2000                                    |                     | pcie rc              |
-| SATA                            | E2000                                                 |                     | sata/sata_controller |
-| SATA PCIE                       | FT2000/4`<br>`E2000 `<br>`D2000                   |                     | sata/sata_pcie       |
-| PWM                             | E2000`<br>`PHYTIUMPI                                |                     | pwm                  |
-| WDT                             | FT2000/4`<br>`D2000 `<br>`E2000 `<br>`PHYTIUMPI |                     | wdt                  |
-| FJTAG                           | E2000                                                 |                     | jtag_debugging       |
-| USB2(Device)                           | E2000                                                 |                     | usb/psub2_device       |
+| CAN                             | FT2000/4、E2000、D2000、PD2308                        |                     | can/can              |
+| DDMA                            | E2000、PHYTIUMPI                                      |                     | seria/ddma           |
+| GDMA                            | E2000、PHYTIUMPI、PD2308                              |                     | dma/gdma             |
+| IOPAD                           | E2000、PHYTIUMPI                                      |                     | iopad                |
+| IPC                             | E2000、PHYTIUMPI                                      |                     | ipc/semaphore        |
+| I2C                             | E2000、PHYTIUMPI、PD2308                              | FT2004/D2000        | i2c                  |
+| I2S                             | E2000、PHYTIUMPI、PD2308                              |                     | i2s                  |
+| PIN                             | E2000、PHYTIUMPI、、D2000、PD2308                     | FT2004/D2000        | pin                  |
+| QSPI (Nor Flash)                | FT2000/4、E2000 、D2000、PD2308                       |                     | qspi                 |
+| SPI                             | FT2000/4、E2000 、D2000、PD2308                       |                     | spi                  |
+| TIMER & TACHO                   | E2000、PHYTIUMPI、PD2308                              |                     | timer&tacho          |
+| MIO                             | E2000、PHYTIUMPI                                      |                     | i2c & serial         |
+| SDMMC                           | FT2000/4、D2000                                       |                     | sd                   |
+| SDIO                            | E2000、PHYTIUMPI、PD2308                              |                     | sd                   |
+| PCIE RC                         | E2000、FT2004、D2000、PD2308、PS2316                   |                     | pcie rc              |
+| SATA                            | E2000、PD2308                                         |                     | sata/sata_controller |
+| SATA PCIE                       | FT2000/4、E2000、D2000、PD2308                        |                     | sata/sata_pcie       |
+| PWM                             | E2000、PHYTIUMPI、PD2308                              |                     | pwm                  |
+| WDT                             | FT2000/4、D2000、E2000、PHYTIUMPI、PD2308、PS2316      |                     | wdt                  |
+| USB2(Device)                    | E2000                                                 |                     | usb/psub2_device       |
 
 | Media | Platform Supported     | Platform Developing | Component      |
 | ----- | ---------------------- | ------------------- | -------------- |
-| DP    | E2000`<br>`PHYTIUMPI |                     | media_test     |
-| LVGL  | E2000`<br>`PHYTIUMPI |                     | lvgl_demo_test |
+| DP    | E2000、PHYTIUMPI |                     | media_test     |
+| LVGL  | E2000、PHYTIUMPI |                     | lvgl_demo_test |
 
 | Network | Platform Supported                                    | Platform Developing | Component    |
 | ------- | ----------------------------------------------------- | ------------------- | ------------ |
-| LWIP    | FT2000/4`<br>`D2000 `<br>`E2000 `<br>`PHYTIUMPI |                     | lwip_startup |
-| RAW     | FT2000/4`<br>`E2000 `<br>`D2000 `<br>`PHYTIUMPI |                     | raw_api      |
+| LWIP    | FT2000/4、D2000、E2000、PHYTIUMPI |                     | lwip_startup |
+| RAW     | FT2000/4、E2000、D2000、PHYTIUMPI |                     | raw_api      |
 
 | Storage     | Platform Supported                                    | Platform Developing | Component        |
 | ----------- | ----------------------------------------------------- | ------------------- | ---------------- |
-| FATFS       | FT2000/4`<br>`E2000 `<br>`D2000 `<br>`PHYTIUMPI |                     | fatfs            |
-| MEMORY_POOL | FT2000/4`<br>`E2000 `<br>`D2000 `<br>`PHYTIUMPI |                     | memory_pool_test |
-| SFUD        | FT2000/4`<br>`E2000 `<br>`PHYTIUMPI               | D2000               | sfud             |
+| FATFS       | FT2000/4、E2000、D2000、PHYTIUMPI、PD2308         |                     | fatfs            |
+| MEMORY_POOL | FT2000/4、E2000、D2000、PHYTIUMPI、PD2308、PS2316 |                     | memory_pool_test |
+| SFUD        | FT2000/4、E2000、PHYTIUMPI、PD2308                | D2000               | sfud             |
+| SPIFFS      | FT2000/4、E2000、PHYTIUMPI、PD2308                | D2000               | spiffs           |
 
 | System           | Platform Supported                                    | Platform Developing | Component              |
 | ---------------- | ----------------------------------------------------- | ------------------- | ---------------------- |
-| LIBMETAL         | E2000`<br>`D2000 `<br>`PHYTIUMPI `<br>`FT2000/4 |                     | amp/libmetal_test      |
-| AMP              | E2000`<br>`PHYTIUMPI `<br>`FT2000/4 `<br>`D2000 |                     | amp/openamp            |
-| PSCI             | FT2000/4`<br>`E2000 `<br>`D2000 `<br>`PHYTIUMPI |                     | arch/armv8/psci        |
-| SCMI             | E2000                                                 |                     | scmi_mhu               |
-| ATOMIC           | FT2000/4`<br>`E2000 `<br>`D2000 `<br>`PHYTIUMPI |                     | atomic                 |
-| C++              | FT2000/4`<br>`E2000 `<br>`D2000 `<br>`PHYTIUMPI |                     | cxx/cryptopp&get-start |
-| SHELL            | FT2000/4`<br>`E2000 `<br>`D2000                   | PHYTIUMPI           | letter_shell_test      |
-| NESTED INTERRUPT | FT2000/4`<br>`E2000 `<br>`D2000 `<br>`PHYTIUMPI |                     | nested_interrupt       |
+| TEMPLATE         | FT2000/4、E2000、D2000、PHYTIUMPI、PD2308、PS2316 |                     | template_test         |
+| AMP_TOOLS        | E2000、PHYTIUMPI、PD2308、D2000、PS2316 |                     | amp/amp_tools_example            |
+| LIBMETAL         | E2000、D2000、PHYTIUMPI、FT2000/4、PD2308、PS2316 |           | amp/libmetal_test      |
+| AMP              | E2000、PHYTIUMPI、FT2000/4、D2000、PD2308、PS2316 |           | amp/openamp、amp/openamp_echo_remoteproc_load |
+| PSCI             | FT2000/4、E2000、D2000、PHYTIUMPI、PD2308、PS2316 |           | arch/armv8/psci、arch/armv8/mmu、arch/armv8/pmu |
+| SCMI             | E2000、PD2308                          |                     | scmi_mhu               |
+| ATOMIC           | FT2000/4、E2000、D2000、PHYTIUMPI、PD2308、PS2316 |           | atomic                 |
+| C++              | FT2000/4、E2000、D2000、PHYTIUMPI、PD2308、PS2316 |           | cxx/cryptopp&get-start |
+| SHELL            | FT2000/4、E2000、D2000、PD2308、PS2316            | PHYTIUMPI         | letter_shell_test      |
+| NESTED INTERRUPT | FT2000/4、E2000、D2000、PHYTIUMPI、PD2308、PS2316 |           | nested_interrupt       |
+| CMSIS            | FT2000/4、E2000、D2000、PHYTIUMPI、PD2308、PS2316 |           | cmsis                  |
+| DELAY            | E2000、PHYTIUMPI                                 |           | delay                  |
+| NEWLIB           | FT2000/4、E2000、D2000、PHYTIUMPI、PD2308、PS2316 |           | newlib                 |
+| UNWIND           | FT2000/4、E2000、D2000、PHYTIUMPI、PD2308、PS2316 |           | unwind                 |
+| FJTAG            | E2000                              |                     | jtag_debugging       |
 
 ---
 

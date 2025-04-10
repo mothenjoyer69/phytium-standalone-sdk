@@ -28,12 +28,19 @@
 #include "ftypes.h"
 #include "fgeneric_timer.h"
 #include "fsleep.h"
+#include "sdkconfig.h"
 
 /* timer beats per second */
 #define BEATS_PER_SEC	1
 
 /*timer interrupt compare type */
 #define SET_TIMER_VALUE 1
+
+#if defined(CONFIG_TARGET_PS2316)
+#define GENERIC_TIMER_DELTA		400U
+#else
+#define GENERIC_TIMER_DELTA		50U
+#endif
 
 static u64 ticks_per_beat;
 static volatile u64 expected_ticks;
@@ -81,7 +88,7 @@ static void FGenericPhysicalTimerHandler(s32 vector, void *param)
 	if(count == 1)
 		goto next;
 
-	if((delta - delta_old - GenericTimerFrequecy()) > 50)
+	if((delta - delta_old - GenericTimerFrequecy()) > GENERIC_TIMER_DELTA)
 	{
 		GenericTimerStop(GENERIC_TIMER_ID0);
 		InterruptMask(GENERIC_TIMER_NS_IRQ_NUM);

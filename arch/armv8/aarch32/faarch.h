@@ -181,6 +181,8 @@ static _ALWAYS_INLINE void AARCH32_WRITE_SYSREG_64(const int coproc, const int o
 
 #define WMB         DSB
 
+/* Compiler Barrier */
+#define BARRIER() __asm__ __volatile__("" : : : "memory");
 
 #define INTERRUPT_DISABLE()         \
     __asm volatile("CPSID i" ::     \

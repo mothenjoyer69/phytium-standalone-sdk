@@ -13,13 +13,14 @@
  * 
  * FilePath: lwip_ipv4_example.c
  * Created Date: 2023-09-20 11:29:05
- * Last Modified: 2024-03-19 11:01:50
+ * Last Modified: 2025-01-06 11:01:50
  * Description:  This file is for lwip ipv4 example function implementation.
  * 
  * Modify History:
  *  Ver      Who         Date               Changes
  * -----  ----------   --------  ---------------------------------
  *  1.0   liuzhihong   2023/10/8          first release
+ *  1.1   huangjin     2025/01/06           add e1000e
  */
 
 
@@ -43,36 +44,10 @@
 #include "lwip/netif.h"
 #include "lwip/tcpip.h"
 #include "lwip/inet.h"
+#include "net_pcie_common.h"
 
-
-#define ETH_NAME_PREFIX 'e'
-
-#define CONFIG_DEFAULT_INIT(config,driver_config,instance_id,interface_type)           \
-		.config.magic_code = LWIP_PORT_CONFIG_MAGIC_CODE,  \
-		.config.driver_type = driver_config,		  \
-		.config.mac_instance = instance_id,                          \
-		.config.mii_interface = interface_type, \
-		.config.autonegotiation = 1,                       \
-		.config.phy_speed = LWIP_PORT_SPEED_1000M,         \
-		.config.phy_duplex = LWIP_PORT_FULL_DUPLEX, \
-		.config.capability = LWIP_PORT_MODE_NAIVE, 
-
-
-
-typedef struct
+static BoardMacConfig board_mac_config[MAC_NUM] = 
 {
-    UserConfig lwip_mac_config;
-    u32 dhcp_en;
-    char*  ipaddr;
-    char*  netmask; 
-    char*  gw;
-    unsigned char mac_address[6];
-    struct netif netif;
-} BoardMacConfig;
-
-
- static BoardMacConfig board_mac_config[MAC_NUM] = 
- {
     #if defined(MAC_NUM0)
             {
                 CONFIG_DEFAULT_INIT(lwip_mac_config,MAC_NUM0_LWIP_PORT_TYPE,MAC_NUM0_CONTROLLER,MAC_NUM0_MII_INTERFACE)
@@ -95,44 +70,42 @@ typedef struct
     #endif
 };
 
-
-static void SetIP(ip_addr_t* ipaddr,ip_addr_t* gw,ip_addr_t* netmask,u32 mac_id)
-{
-    
-    if(inet_aton(board_mac_config[mac_id].ipaddr,ipaddr)==0)
-        printf("The addr of ipaddr is wrong\r\n");      
-    if(inet_aton(board_mac_config[mac_id].gw,gw)==0)
-        printf("The addr of gw is wrong\r\n");
-    if(inet_aton(board_mac_config[mac_id].netmask,netmask)==0)
-        printf("The addr of netmask is wrong\r\n");
-
-}
 int LwipIpv4TestCreate(void)
 {
     FError ret = FT_SUCCESS;
+
+    /*init pcie net*/
+    ret = FNetPcieInit();
+    if (ret != FT_SUCCESS)
+    {
+        FNET_ERROR("Net Pcie init failed, please check if the e1000e is successfully connected");
+    }
+
     /* mac init */
     for (int i = 0; i < MAC_NUM; i++)
     {
-       
         struct netif *netif_p = NULL;
-        ip_addr_t ipaddr,netmask, gw;
+        ip_addr_t ipaddr, netmask, gw;
+
         board_mac_config[i].lwip_mac_config.name[0] = ETH_NAME_PREFIX;
         itoa(board_mac_config[i].lwip_mac_config.mac_instance, &(board_mac_config[i].lwip_mac_config.name[1]), 10);
-
-         /* mac ip addr set: char* -> ip_addr_t */
-        SetIP(&ipaddr,&gw,&netmask,i);
-    /* ******************************************************************* */
-
-        netif_p= &board_mac_config[i].netif;
+        /* mac ip addr set: char* -> ip_addr_t */
+        SetIP(&ipaddr, &gw, &netmask, board_mac_config[i]);
+        /*********************************************************************/
+        netif_p = &board_mac_config[i].netif;
         /* Add network interface to the netif_list, and set it as default */
         if (!LwipPortAdd(netif_p, &ipaddr, &netmask, &gw, board_mac_config[i].mac_address, (UserConfig *)&board_mac_config[i]))
         {
-            printf("Error adding N/W interface %d.\n\r",board_mac_config[i].lwip_mac_config.mac_instance);
+            printf("Error adding N/W interface %d.\n\r", board_mac_config[i].lwip_mac_config.mac_instance);
             ret = ERR_GENERAL;
             goto exit;
         }
-        printf("LwipPortAdd mac_instance %d is over.\n\r",board_mac_config[i].lwip_mac_config.mac_instance);
-
+        else
+        {
+            printf("LwipPortAdd mac_instance %d is over.\n\r", board_mac_config[i].lwip_mac_config.mac_instance);
+            ret = FT_SUCCESS;
+        }
+            
         netif_set_default(netif_p);
 
         if (netif_is_link_up(netif_p))
@@ -149,10 +122,8 @@ int LwipIpv4TestCreate(void)
             /* 当netif链接关闭时，必须调用该函数 */
             netif_set_down(netif_p);
         }
-
-       
     }
-    
+
     printf("Network setup complete.\n");
     
 exit:
@@ -170,12 +141,11 @@ exit:
 
 void LwipIpv4TestDeinit(void)
 {
-     for (int i = 0; i < MAC_NUM; i++)
-     {
+    for (int i = 0; i < MAC_NUM; i++)
+    {
         struct netif *netif_p = NULL;
-        netif_p=&board_mac_config[i].netif;
-        LwipPortStop(netif_p,board_mac_config[i].dhcp_en); 
-     }
-
+        netif_p = &board_mac_config[i].netif;
+        LwipPortStop(netif_p, board_mac_config[i].dhcp_en);
+    }    
 }
 
