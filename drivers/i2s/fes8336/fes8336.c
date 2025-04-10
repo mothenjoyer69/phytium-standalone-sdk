@@ -65,8 +65,8 @@ _UNUSED static const struct  reg_default es8336_reg_defaults[] =
     {0x50, 0x00}, {0x51, 0x00}, {0x52, 0x00}, {0x53, 0x00},
 };
 
-static FI2c master_device;
-static FMioCtrl es8336;
+FI2c master_device;
+FMioCtrl es8336;
 
 /**
  * @name: FEs8336WriteByte

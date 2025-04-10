@@ -7,7 +7,7 @@
 本例程示范了MAC控制器在lwip各种模式下的初始化流程，初始化成功后的网卡数据收发正常，能够ping通网络。
 
 ### 1.1 网卡ipv4模式初始化测试例程 (lwip_ipv4_example.c)
-- ipv4模式下初始化开发板上所有网口以及对应网卡控制器
+- ipv4模式下初始化开发板上所有网口以及对应网卡控制器（包括pcie网卡）
 - 为每个网卡配置静态IPv4地址
 - 可以通过主机端对相应网口进行ping通
 
@@ -124,6 +124,15 @@ lwip ipv4
 
 ![ipv4_example_result](./fig/ipv4_example_result.png)
 ![ipv4_example_ping](./fig/ipv4_ping.png)
+
+测试pcie e1000e网卡需确保pcie网卡硬件正确连接，额外使能pcie、e1000e驱动，使能lwip e1000e驱动使能，如下图所示：
+![CONFIG_ENABLE_FPCIE_ECAM](./fig/CONFIG_ENABLE_FPCIE_ECAM.png)   
+![CONFIG_ENABLE_E1000E](./fig/CONFIG_ENABLE_E1000E.png)   
+![CONFIG_LWIP_E1000E](./fig/CONFIG_LWIP_E1000E.png)
+平台网卡与pcie网卡可同时运行测试结果如下：
+![ipv4_e1000e_example_result](./fig/ipv4_e1000e_example_result.png)   
+![ipv4_e1000e_example_ping](./fig/ipv4_e1000e_example_ping.png)
+
 
 #### 2.4.2 网卡ipv6模式初始化测试例程 (lwip_ipv6_example.c)
 

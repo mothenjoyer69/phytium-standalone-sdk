@@ -34,7 +34,6 @@
 #include "sdkconfig.h"
 #include "fexception.h"
 #include "funwind.h"
-
 /************************** Constant Definitions *****************************/
 
 /**************************** Type Definitions *******************************/
@@ -315,8 +314,9 @@ void SynchronousInterrupt(FExcFrame *exc)
 {
     u64 esr, far;
     u64 ec, iss;
-
-    f_printk("\r\n Synchronous exception:\r\n");
+    u32 cpuid;
+    GetCpuId(&cpuid);
+    f_printk("\r\n CPU:%d,Synchronous exception:\r\n",cpuid);
     esr = AARCH64_READ_SYSREG(esr_el1);
     far = AARCH64_READ_SYSREG(far_el1);
     ec = (esr >> 26) & 0x3f;

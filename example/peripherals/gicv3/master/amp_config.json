@@ -107,6 +107,14 @@
                 {
                     "path1":["../slave",1,0,"pd2308_aarch64_demo_gic_slave.config"]
                 }
+            ],
+            "config11":[
+                {
+                    "bootstrap":["./",0,0,"ps2316_aarch64_test16_gic_master.config"]
+                },
+                {
+                    "path1":["../slave",1,0,"ps2316_aarch64_test16_gic_slave.config"]
+                }
             ]
         }    
     }

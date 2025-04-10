@@ -265,7 +265,7 @@ void FGicCpuInterfaceInit(void)
 uintptr FGicRedistributorIterate(void)
 {
     uintptr redis_base = 0;
-    fsize_t mpidr_aff = (GetAffinity() & 0xfff);
+    fsize_t mpidr_aff = (GetAffinity() & CORE_AFF_MASK);
     u32 gicr_typer_aff = 0;
 
     for(redis_base = GICV3_RD_BASE_ADDR; redis_base < GICV3_RD_BASE_ADDR + GICV3_RD_SIZE; redis_base += GICV3_RD_OFFSET)

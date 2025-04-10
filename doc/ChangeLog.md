@@ -1,3 +1,39 @@
+# Phytium Standalone SDK 2025-04-10 ChangeLog
+
+Change Log since 2025-04-10
+
+## drivers
+
+modify i2s FI2sClkOutDiv func, and add samplerate param
+
+# Phytium Standalone SDK 2025-04-1 ChangeLog
+
+Change Log since 2025-04-1
+
+## third-party
+
+add <sys/_stdint.h> in cmd_md.h to avoid build error in xpack compiler chain.
+
+# Phytium Standalone SDK 2025-03-13 ChangeLog
+
+Change Log since 2025-03-10
+
+## example
+
+- added ipv4 e1000e test example
+
+## driver
+
+- add e1000e driver
+
+## third-party
+
+- added the adaptation of lwip to e1000e
+
+## board
+
+- Add a pcie NIC to the e2000q
+
 # Phytium Standalone SDK 2025-3-10 ChangeLog
 
 Change Log since 2025-3-7

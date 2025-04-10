@@ -113,13 +113,14 @@ Return:
 
 ```c
 
-void FI2sClkOutDiv(FI2s *instance_p)
+void FI2sClkOutDiv(FI2s *instance, u32 samplerate)
 ```
 - 使能I2S时钟输出
 
 
 Input:
     - FI2s* instance_p, 当前控制器的实例
+    - u32 samplerate, 配置采样率
 
 Return:
     - @return null

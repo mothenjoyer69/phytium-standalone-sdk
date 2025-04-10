@@ -28,7 +28,6 @@
 #define CONFIG_GCC_CODE_MODEL_SMALL
 /* CONFIG_GCC_CODE_MODEL_LARGE is not set */
 /* end of Compiler configuration */
-/* CONFIG_USE_L3CACHE is not set */
 #define CONFIG_BOOT_WITH_FLUSH_CACHE
 /* CONFIG_MMU_DEBUG_PRINTS is not set */
 /* end of Arm architecture configuration */
@@ -39,6 +38,7 @@
 /* end of multi-core system deployment framework */
 #define CONFIG_MMU_PAGE_SIZE 0x1000
 #define CONFIG_MAX_XLAT_TABLES 256
+/* CONFIG_ENABLE_GIC_ITS is not set */
 /* end of Arch configuration */
 
 /* Soc configuration */
@@ -47,12 +47,13 @@
 /* CONFIG_TARGET_E2000Q is not set */
 /* CONFIG_TARGET_E2000D is not set */
 /* CONFIG_TARGET_E2000S is not set */
-#define CONFIG_TARGET_FT2004
+/* CONFIG_TARGET_FT2004 is not set */
 /* CONFIG_TARGET_D2000 is not set */
 /* CONFIG_TARGET_PD2308 is not set */
+#define CONFIG_TARGET_PS2316
 /* CONFIG_TARGET_QEMU_VIRT is not set */
-#define CONFIG_SOC_NAME "ft2004"
-#define CONFIG_SOC_CORE_NUM 4
+#define CONFIG_SOC_NAME "ps2316"
+#define CONFIG_SOC_CORE_NUM 16
 #define CONFIG_F32BIT_MEMORY_ADDRESS 0x80000000
 #define CONFIG_F32BIT_MEMORY_LENGTH 0x80000000
 #define CONFIG_F64BIT_MEMORY_ADDRESS 0x2000000000
@@ -64,12 +65,8 @@
 
 /* Board Configuration */
 
-#define CONFIG_BOARD_NAME "dsk"
-#define CONFIG_FT2004_DSK_BOARD
-
-/* IO mux configuration when board start up */
-
-/* CONFIG_CUS_DEMO_BOARD is not set */
+#define CONFIG_BOARD_NAME "test16"
+#define CONFIG_CUS_DEMO_BOARD
 
 /* Build project name */
 
@@ -98,7 +95,7 @@
 /* Drivers configuration */
 
 #define CONFIG_USE_IOMUX
-#define CONFIG_ENABLE_IOCTRL
+/* CONFIG_ENABLE_IOCTRL is not set */
 /* CONFIG_ENABLE_IOPAD is not set */
 /* CONFIG_USE_SPI is not set */
 /* CONFIG_USE_QSPI is not set */
@@ -114,9 +111,7 @@
 /* CONFIG_USE_I2C is not set */
 /* CONFIG_USE_TIMER is not set */
 /* CONFIG_USE_MIO is not set */
-#define CONFIG_USE_SDMMC
-#define CONFIG_ENABLE_FSDMMC
-/* CONFIG_ENABLE_FSDIF is not set */
+/* CONFIG_USE_SDMMC is not set */
 /* CONFIG_USE_PCIE is not set */
 /* CONFIG_USE_WDT is not set */
 /* CONFIG_USE_DMA is not set */
@@ -159,7 +154,7 @@
 /* Host configuration */
 
 /* CONFIG_FSL_SDMMC_USE_FSDIF is not set */
-#define CONFIG_FSL_SDMMC_USE_FSDMMC
+/* CONFIG_FSL_SDMMC_USE_FSDMMC is not set */
 /* end of Host configuration */
 
 /* Protocol configuration */

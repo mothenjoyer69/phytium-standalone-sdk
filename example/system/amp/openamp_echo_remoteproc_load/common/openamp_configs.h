@@ -13,7 +13,7 @@
  * 
  * FilePath: memory_attr.h
  * Created Date: 2024-05-06 19:20:51
- * Last Modified: 2024-11-29 14:26:17
+ * Last Modified: 2025-01-14 09:39:01
  * Description:  This file is for
  * 
  * Modify History:
@@ -43,7 +43,7 @@ _UNUSED static u32 remoteproc_online_mask = 0 ;
 #define RPMSG_SERVICE_01_NAME          "rpmsg_service_name_01"
 
 /* 从核发送消息时，需要指定发送的cpu的核号，用来确定软件中断的发送到哪个核上 */
-#if defined(CONFIG_TARGET_E2000D) || defined(CONFIG_TARGET_D2000)
+#if defined(CONFIG_TARGET_E2000D) || defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_PS2316) || defined(CONFIG_TARGET_PD2308)
 #define MASTER_CORE              0 /* 与amp_config.json中的主核配置保持一致 */
 #else
 #define MASTER_CORE              2 /* 与amp_config.json中的主核配置保持一致 */
@@ -52,7 +52,7 @@ _UNUSED static u32 remoteproc_online_mask = 0 ;
 #if defined(CONFIG_TARGET_E2000D)
 #define SLAVE_CORE_00            1 /* 与amp_config.json中的从核配置保持一致 */
 #define SLAVE_CORE_01            1
-#elif defined(CONFIG_TARGET_D2000)
+#elif defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_PS2316) || defined(CONFIG_TARGET_PD2308)
 #define SLAVE_CORE_00            1
 #define SLAVE_CORE_01            2
 #else

@@ -44,8 +44,10 @@ static void FGicExampleUsage(void)
     printf("Usage:\r\n");
     printf("gic ppi_example\r\n");
     printf("-- run ppi test example.\r\n");
+#ifdef CONFIG_ENABLE_GIC_ITS
     printf("gic lpi_example\r\n");
     printf("-- run lpi test example.\r\n");
+#endif
 #ifdef CONFIG_SLAVE_CORE_ID
     printf("gic sgi_example\r\n");
     printf("-- run sgi test example.\r\n");
@@ -76,10 +78,12 @@ static int FGicExampleEntry(int argc, char *argv[])
     {
         ret = FPpiExample();
     }
+#ifdef CONFIG_ENABLE_GIC_ITS
     else if(!strcmp(argv[1], "lpi_example"))
     {
         ret = FLpiExample();
     }
+#endif
 #ifdef CONFIG_SLAVE_CORE_ID
     else if (!strcmp(argv[1], "sgi_example"))
     {

@@ -13,7 +13,7 @@
  * 
  * FilePath: memory_
  * Created Date: 2024-04-29 14:22:47
- * Last Modified: 2024-06-17 19:50:41
+ * Last Modified: 2025-01-13 15:20:13
  * Description:  This file is for
  * 
  * Modify History:
@@ -44,8 +44,8 @@ extern "C" {
 #define SLAVE00_TX_VRING_ADDR            0xc1000000
 #define SLAVE00_RX_VRING_ADDR            (SLAVE00_TX_VRING_ADDR + SLAVE00_VRING_SIZE/2)
 
-#define SLAVE00_SOURCE_TABLE_ATTRIBUTE   (MT_NORMAL|MT_P_RW_U_RW)
-#define SLAVE00_SHARE_BUFFER_ATTRIBUTE   (MT_NORMAL|MT_P_RW_U_RW)
+#define SLAVE00_SOURCE_TABLE_ATTRIBUTE   (MT_NORMAL|MT_P_RW_U_NA)
+#define SLAVE00_SHARE_BUFFER_ATTRIBUTE   (MT_NORMAL|MT_P_RW_U_NA)
 
 /*slave core1*/
 #define SLAVE01_IMAGE_NUM                1          /*镜像位置与amp_config.json中编译排序对应*/
@@ -61,8 +61,8 @@ extern "C" {
 #define SLAVE01_TX_VRING_ADDR            0xc9000000
 #define SLAVE01_RX_VRING_ADDR            (SLAVE01_TX_VRING_ADDR + SLAVE01_VRING_SIZE/2)
 
-#define SLAVE01_SOURCE_TABLE_ATTRIBUTE   (MT_NORMAL|MT_P_RW_U_RW)
-#define SLAVE01_SHARE_BUFFER_ATTRIBUTE   (MT_NORMAL|MT_P_RW_U_RW)
+#define SLAVE01_SOURCE_TABLE_ATTRIBUTE   (MT_NORMAL|MT_P_RW_U_NA)
+#define SLAVE01_SHARE_BUFFER_ATTRIBUTE   (MT_NORMAL|MT_P_RW_U_NA)
 
 #if defined __cplusplus
 }

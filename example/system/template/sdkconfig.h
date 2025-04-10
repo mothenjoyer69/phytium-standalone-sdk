@@ -28,7 +28,7 @@
 #define CONFIG_GCC_CODE_MODEL_SMALL
 /* CONFIG_GCC_CODE_MODEL_LARGE is not set */
 /* end of Compiler configuration */
-#define CONFIG_BOOT_WITH_FLUSH_CACHE
+/* CONFIG_BOOT_WITH_FLUSH_CACHE is not set */
 /* CONFIG_MMU_DEBUG_PRINTS is not set */
 /* end of Arm architecture configuration */
 
@@ -38,48 +38,35 @@
 /* end of multi-core system deployment framework */
 #define CONFIG_MMU_PAGE_SIZE 0x1000
 #define CONFIG_MAX_XLAT_TABLES 256
+/* CONFIG_ENABLE_GIC_ITS is not set */
 /* end of Arch configuration */
 
 /* Soc configuration */
 
-#define CONFIG_TARGET_PHYTIUMPI
+/* CONFIG_TARGET_PHYTIUMPI is not set */
 /* CONFIG_TARGET_E2000Q is not set */
 /* CONFIG_TARGET_E2000D is not set */
 /* CONFIG_TARGET_E2000S is not set */
 /* CONFIG_TARGET_FT2004 is not set */
 /* CONFIG_TARGET_D2000 is not set */
 /* CONFIG_TARGET_PD2308 is not set */
-/* CONFIG_TARGET_QEMU_VIRT is not set */
-#define CONFIG_SOC_NAME "phytiumpi"
+/* CONFIG_TARGET_PS2316 is not set */
+#define CONFIG_TARGET_QEMU_VIRT
+#define CONFIG_SOC_NAME "qemu_virt_64"
 #define CONFIG_SOC_CORE_NUM 4
 #define CONFIG_F32BIT_MEMORY_ADDRESS 0x80000000
 #define CONFIG_F32BIT_MEMORY_LENGTH 0x80000000
 #define CONFIG_F64BIT_MEMORY_ADDRESS 0x2000000000
 #define CONFIG_F64BIT_MEMORY_LENGTH 0x800000000
-#define CONFIG_TARGET_E2000
-#define CONFIG_DEFAULT_DEBUG_PRINT_UART1
-/* CONFIG_DEFAULT_DEBUG_PRINT_UART0 is not set */
+/* CONFIG_DEFAULT_DEBUG_PRINT_UART1 is not set */
+#define CONFIG_DEFAULT_DEBUG_PRINT_UART0
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART2 is not set */
 /* end of Soc configuration */
 
 /* Board Configuration */
 
-#define CONFIG_BOARD_NAME "firefly"
-/* CONFIG_USE_SPI_IOPAD is not set */
-/* CONFIG_USE_GPIO_IOPAD is not set */
-/* CONFIG_USE_CAN_IOPAD is not set */
-/* CONFIG_USE_QSPI_IOPAD is not set */
-/* CONFIG_USE_PWM_IOPAD is not set */
-/* CONFIG_USE_MIO_IOPAD is not set */
-/* CONFIG_USE_TACHO_IOPAD is not set */
-/* CONFIG_USE_UART_IOPAD is not set */
-/* CONFIG_USE_THIRD_PARTY_IOPAD is not set */
-#define CONFIG_FIREFLY_DEMO_BOARD
-
-/* IO mux configuration when board start up */
-
-/* end of IO mux configuration when board start up */
-/* CONFIG_CUS_DEMO_BOARD is not set */
+#define CONFIG_BOARD_NAME "demo"
+#define CONFIG_CUS_DEMO_BOARD
 
 /* Build project name */
 
@@ -100,8 +87,8 @@
 /* CONFIG_LOG_DISPALY_CORE_NUM is not set */
 /* CONFIG_BOOTUP_DEBUG_PRINTS is not set */
 #define CONFIG_USE_DEFAULT_INTERRUPT_CONFIG
-#define CONFIG_INTERRUPT_ROLE_MASTER
-/* CONFIG_INTERRUPT_ROLE_SLAVE is not set */
+/* CONFIG_INTERRUPT_ROLE_MASTER is not set */
+#define CONFIG_INTERRUPT_ROLE_SLAVE
 /* CONFIG_INTERRUPT_ROLE_NONE is not set */
 /* end of Sdk common configuration */
 
@@ -109,7 +96,7 @@
 
 #define CONFIG_USE_IOMUX
 /* CONFIG_ENABLE_IOCTRL is not set */
-#define CONFIG_ENABLE_IOPAD
+/* CONFIG_ENABLE_IOPAD is not set */
 /* CONFIG_USE_SPI is not set */
 /* CONFIG_USE_QSPI is not set */
 #define CONFIG_USE_SERIAL
@@ -148,8 +135,8 @@
 /* Letter shell configuration */
 
 #define CONFIG_LS_PL011_UART
-#define CONFIG_DEFAULT_LETTER_SHELL_USE_UART1
-/* CONFIG_DEFAULT_LETTER_SHELL_USE_UART0 is not set */
+/* CONFIG_DEFAULT_LETTER_SHELL_USE_UART1 is not set */
+#define CONFIG_DEFAULT_LETTER_SHELL_USE_UART0
 /* CONFIG_DEFAULT_LETTER_SHELL_USE_UART2 is not set */
 /* end of Letter shell configuration */
 /* CONFIG_USE_AMP is not set */
@@ -174,9 +161,9 @@
 
 /* Optimization options */
 
-/* CONFIG_DEBUG_NOOPT is not set */
+#define CONFIG_DEBUG_NOOPT
 /* CONFIG_DEBUG_CUSTOMOPT is not set */
-#define CONFIG_DEBUG_FULLOPT
+/* CONFIG_DEBUG_FULLOPT is not set */
 #define CONFIG_DEBUG_OPT_UNUSED_SECTIONS
 #define CONFIG_DEBUG_LINK_MAP
 /* CONFIG_CCACHE is not set */
@@ -189,9 +176,9 @@
 #define CONFIG_DEBUG_ENABLE_ALL_WARNING
 #define CONFIG_WALL_WARNING_ERROR
 /* CONFIG_STRICT_PROTOTYPES is not set */
-/* CONFIG_DEBUG_SYMBOLS is not set */
-/* CONFIG_FRAME_POINTER is not set */
-/* CONFIG_OUTPUT_ASM_DIS is not set */
+#define CONFIG_DEBUG_SYMBOLS
+#define CONFIG_FRAME_POINTER
+#define CONFIG_OUTPUT_ASM_DIS
 /* CONFIG_ENABLE_WSHADOW is not set */
 /* CONFIG_ENABLE_WUNDEF is not set */
 #define CONFIG_DOWNGRADE_DIAG_WARNING
@@ -209,7 +196,7 @@
 
 #define CONFIG_DEFAULT_LINKER_SCRIPT
 /* CONFIG_USER_DEFINED_LD is not set */
-#define CONFIG_IMAGE_LOAD_ADDRESS 0x80100000
+#define CONFIG_IMAGE_LOAD_ADDRESS 0xc8000000
 #define CONFIG_IMAGE_MAX_LENGTH 0x1000000
 #define CONFIG_HEAP_SIZE 1
 #define CONFIG_STACK_SIZE 0x400

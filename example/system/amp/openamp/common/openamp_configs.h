@@ -13,7 +13,7 @@
  * 
  * FilePath: memory_attr.h
  * Created Date: 2024-05-06 19:20:51
- * Last Modified: 2024-11-28 10:45:13
+ * Last Modified: 2025-01-10 14:08:18
  * Description:  This file is for
  * 
  * Modify History:
@@ -38,7 +38,7 @@ extern "C" {
 #define RPMSG_SERVICE_00_NAME          "rpmsg_service_name_00"
 
 /* 从核发送消息时，需要指定发送的cpu的核号，用来确定软件中断的发送到哪个核上 */
-#if defined(CONFIG_TARGET_E2000D) || defined(CONFIG_TARGET_D2000)
+#if defined(CONFIG_TARGET_E2000D) || defined(CONFIG_TARGET_D2000) || defined(CONFIG_TARGET_PS2316)
 #define MASTER_CORE              0 /* 与amp_config.json中的主核配置保持一致 */
 #else
 #define MASTER_CORE              2 /* 与amp_config.json中的主核配置保持一致 */
@@ -47,7 +47,7 @@ extern "C" {
 /* 主核发送消息时，需要指定接收的cpu的核号，用来确定软件中断的发送到哪个核上，以及主核指定启动镜像在那个核心上运行 */
 #if defined(CONFIG_TARGET_D2000)
 #define SLAVE_CORE_00            4
-#elif defined(CONFIG_TARGET_E2000D)
+#elif defined(CONFIG_TARGET_E2000D) || defined(CONFIG_TARGET_PS2316)
 #define SLAVE_CORE_00            1
 #else
 #define SLAVE_CORE_00            0

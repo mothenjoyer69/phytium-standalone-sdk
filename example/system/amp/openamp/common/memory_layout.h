@@ -13,7 +13,7 @@
  * 
  * FilePath: memory_
  * Created Date: 2024-04-29 14:22:47
- * Last Modified: 2024-08-14 11:08:31
+ * Last Modified: 2025-01-14 14:44:15
  * Description:  This file is for
  * 
  * Modify History:
@@ -44,8 +44,8 @@ extern "C" {
 #define SLAVE00_TX_VRING_ADDR            0xc1000000
 #define SLAVE00_RX_VRING_ADDR            (SLAVE00_TX_VRING_ADDR + SLAVE00_VRING_SIZE/2)
 
-#define SLAVE00_SOURCE_TABLE_ATTRIBUTE   (MT_NORMAL|MT_P_RW_U_RW)
-#define SLAVE00_SHARE_BUFFER_ATTRIBUTE   (MT_NORMAL|MT_P_RW_U_RW)
+#define SLAVE00_SOURCE_TABLE_ATTRIBUTE   (MT_NORMAL|MT_P_RW_U_NA)
+#define SLAVE00_SHARE_BUFFER_ATTRIBUTE   (MT_NORMAL|MT_P_RW_U_NA)
 
 #if defined __cplusplus
 }

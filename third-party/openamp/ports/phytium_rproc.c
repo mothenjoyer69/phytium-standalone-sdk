@@ -185,7 +185,7 @@ PhytiumProcMmap(struct remoteproc *rproc, metal_phys_addr_t *pa,
 		lda = lpa;
 
 	if (!attribute)
-		attribute = (MT_NORMAL|MT_P_RW_U_RW);
+		attribute = (MT_NORMAL|MT_P_RW_U_NA);/* default attribute */
 
 	mem = metal_allocate_memory(sizeof(*mem));
 	if (!mem)

@@ -32,3 +32,14 @@ endif
 
 endif
 
+ifdef CONFIG_ENABLE_E1000E
+DRIVERS_CSRCS += \
+    e1000e.c\
+    e1000e_g.c\
+    e1000e_sinit.c\
+    e1000e_dma.c\
+    e1000e_hw.c\
+    e1000e_debug.c\
+    e1000e_phy.c
+endif
+

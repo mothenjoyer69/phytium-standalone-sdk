@@ -25,28 +25,21 @@
  */
 
 #include "sdkconfig.h"
+#include "fboot.h"
 
 .global _boot
 
 .global _vector_table
 
 
+
+
 .set vector_base, _vector_table
 .set el1_stack, __el1_stack
-
-
 
 .section .boot,"ax"
 
 _boot:
-#ifdef CONFIG_BOOT_WITH_FLUSH_CACHE
-        mov     x0, #0                  /* clean and invaildate cache */
-        TLBI    VMALLE1
-        ic      IALLU                  	/* Invalidate I cache to PoU */
-        bl 		InvalidateFlushDcaches
-        dsb	 	sy
-        isb
-#endif
         bl  FTraceUartInit
         bl  FTraceBootup
         mrs	x0, CurrentEL
@@ -81,22 +74,30 @@ _boot:
         /*  el2 code.*/
         eret
     El2Entry:
-        mov x1, #0x0
-        msr sctlr_el1, x1
-        /*  initialize the sctlr_el1 register before entering el1.*/
-        msr sctlr_el1, xzr
-        mrs x0, hcr_el2
-        orr x0, x0, #(1<<31) 
-        bic x0, x0, #(1<<27) /* HCR_EL2.TGE = 0 */
-        bic x0, x0, #(1<<5)  /* HCR_EL2.AMO = 0 */
-        bic x0, x0, #(1<<4)  /* HCR_EL2.IMO = 0 */
-        bic x0, x0, #(1<<3)  /* HCR_EL2.FMO = 0 */
-        /*  rw=1 el1 execution state is aarch64.*/
-        msr hcr_el2, x0
-        mov x0, #0b00101 
-        /*  daif=0000 */
-        msr spsr_el2, x0 
-        /*  m[4:0]=00101 el1h must match hcr_el2.rw.*/
+        dcache  cisw /* flush dcache  */
+
+        /* Ensure I-cache, D-cache and mmu are disabled for EL2/Stage1 */
+        disable_mmu sctlr_el2, x9
+
+        ic      iallu
+        dsb     nsh
+        isb
+
+        /* Ensure I-cache, D-cache and mmu are disabled for EL1/Stage2 */
+        mov     x9, #(1 << 31)
+        msr     hcr_el2, x9
+
+        /* Ensure traps to EL2 are disabled */
+        mov     x9, #0x33ff
+        msr     cptr_el2, x9
+        msr     hstr_el2, xzr
+        msr     vttbr_el2, xzr
+
+        /* Ensure I-cache, D-cache and mmu are disabled for EL1/Stage1 */
+        disable_mmu sctlr_el1 , x9
+
+        mov     x9, #(FPSR_F_BIT | FPSR_I_BIT | FPSR_A_BIT | FPSR_D_BIT | FPSR_MODE_EL1h)
+        msr     spsr_el2, x9
 
         /* access generic timer registers */
         mov x0, 0x3

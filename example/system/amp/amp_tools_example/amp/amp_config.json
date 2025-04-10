@@ -95,7 +95,27 @@
                     "path2":["../amp2",2,0,"d2000_aarch32_test_template.config"],
                     "path3":["../amp3",3,0,"d2000_aarch32_test_template.config"]
                 }
-            ]
+            ],
+            "config8":[
+                {
+                    "bootstrap":["./",0,0,"ps2316_aarch64_test16_template.config"]
+                },
+                {
+                    "path1":["../amp1",1,0,"ps2316_aarch64_test16_template.config"],
+                    "path2":["../amp2",2,0,"ps2316_aarch64_test16_template.config"],
+                    "path3":["../amp3",3,0,"ps2316_aarch64_test16_template.config"]
+                }
+            ],
+            "config9":[
+                {
+                    "bootstrap":["./",0,0,"pd2308_aarch64_demo_template.config"]
+                },
+                {
+                    "path1":["../amp1",1,0,"pd2308_aarch64_demo_template.config"],
+                    "path2":["../amp2",2,0,"pd2308_aarch64_demo_template.config"],
+                    "path3":["../amp3",3,0,"pd2308_aarch64_demo_template.config"]
+                }
+            ]            
         }    
     }
 ]

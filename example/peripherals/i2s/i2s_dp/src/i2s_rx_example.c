@@ -202,7 +202,7 @@ FError FI2sRxInit(u32 word_length)
         return ret;
     }
 
-    FI2sClkOutDiv(instance); 
+    FI2sClkOutDiv(instance, FI2S_SAMPLE_RATE_CD); 
     FI2sIrqSet(instance);
     FI2sIrqAllEnable(instance);
     FI2sTxRxEnable(instance, TRUE); /* 模块使能 */

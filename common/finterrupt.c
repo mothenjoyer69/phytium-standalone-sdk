@@ -408,21 +408,21 @@ static void InterruptStepHandler(s32 vector, void *param)
 static u32 InterruptStep(void)
 {
 	/* stop timer */
-	GenericTimerStop(GENERIC_TIMER_ID0);
+	GenericTimerStop(GENERIC_TIMER_ID1);
     
     /* setup and enable interrupt */
     InterruptSetPriority(GENERIC_TIMER_NS_IRQ_NUM, TIMER_PRIORITY);
     InterruptInstall(GENERIC_TIMER_NS_IRQ_NUM, InterruptStepHandler, NULL, NULL);
     InterruptUmask(GENERIC_TIMER_NS_IRQ_NUM);
 
-	GenericTimerSetTimerValue(GENERIC_TIMER_ID0, 1000);
-	GenericTimerInterruptEnable(GENERIC_TIMER_ID0);
-	GenericTimerStart(GENERIC_TIMER_ID0);
+	GenericTimerSetTimerValue(GENERIC_TIMER_ID1, 1000);
+	GenericTimerInterruptEnable(GENERIC_TIMER_ID1);
+	GenericTimerStart(GENERIC_TIMER_ID1);
     INTERRUPT_ENABLE();
     fsleep_microsec(100);
     INTERRUPT_DISABLE();
-    GenericTimerStop(GENERIC_TIMER_ID0);
-    GenericTimerInterruptDisable(GENERIC_TIMER_ID0);        
+    GenericTimerStop(GENERIC_TIMER_ID1);
+    GenericTimerInterruptDisable(GENERIC_TIMER_ID1);        
     InterruptMask(GENERIC_TIMER_NS_IRQ_NUM);
 
     u32 step = rpr_array[1] - rpr_array[0];
@@ -442,6 +442,7 @@ void InterruptInit(InterruptDrvType *int_driver_p, u32 instance_id, INTERRUPT_RO
     FASSERT(int_driver_p != NULL);
     FASSERT(role_select <= INTERRUPT_ROLE_NONE);
     interrupt_handler_p = int_driver_p;
+
     if (INTERRUPT_ROLE_NONE == role_select )
     {
         return;
@@ -486,7 +487,7 @@ void InterruptInit(InterruptDrvType *int_driver_p, u32 instance_id, INTERRUPT_RO
     }
     else
     {
-        printf("rpr step is invalid.\n");
+        need_translate = 0;
     }
     
     if(role_select == INTERRUPT_ROLE_MASTER)

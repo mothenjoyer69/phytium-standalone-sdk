@@ -38,6 +38,7 @@
 /* end of multi-core system deployment framework */
 #define CONFIG_MMU_PAGE_SIZE 0x1000
 #define CONFIG_MAX_XLAT_TABLES 256
+/* CONFIG_ENABLE_GIC_ITS is not set */
 /* end of Arch configuration */
 
 /* Soc configuration */
@@ -49,6 +50,7 @@
 /* CONFIG_TARGET_FT2004 is not set */
 /* CONFIG_TARGET_D2000 is not set */
 /* CONFIG_TARGET_PD2308 is not set */
+/* CONFIG_TARGET_PS2316 is not set */
 /* CONFIG_TARGET_QEMU_VIRT is not set */
 #define CONFIG_SOC_NAME "phytiumpi"
 #define CONFIG_SOC_CORE_NUM 4
@@ -125,6 +127,7 @@
 
 #define CONFIG_ENABLE_FXMAC
 /* CONFIG_ENABLE_FGMAC is not set */
+/* CONFIG_ENABLE_E1000E is not set */
 #define CONFIG_FXMAC_PHY_COMMON
 /* CONFIG_FXMAC_PHY_YT is not set */
 /* end of Eth Configuration */
@@ -158,6 +161,7 @@
 
 #define CONFIG_LWIP_FXMAC
 /* CONFIG_LWIP_FGMAC is not set */
+/* CONFIG_LWIP_E1000E is not set */
 /* CONFIG_LWIP_FSDIF is not set */
 /* end of LWIP Port Configuration */
 #define CONFIG_LWIP_NO_SYS

@@ -40,6 +40,7 @@ extern "C"
 #define CORE6_AFF 0x10200
 #define CORE7_AFF 0x10300
 #define FCORE_NUM 8
+#define CORE_AFF_MASK 0xFFFFF
 
 
 /* cache */
@@ -749,6 +750,9 @@ enum
 #define FSCMI_MAX_RESET_DOMAINS 16
 #define FSCMI_MAX_OPPS		    9
 #define FSCMI_MAX_POWER_DOMAINS 40
+
+/* PMU */
+#define FPMU_IRQ_NUM    23
 
 #ifdef __cplusplus
 }

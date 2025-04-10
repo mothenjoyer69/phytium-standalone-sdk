@@ -16,6 +16,7 @@ USR_BOOT_DIR		?= /mnt/d/tftpboot
 USER_BOOT_IMAGE    ?= openamp_device_core
 
 # 完成编译
-boot:
+image:
+	make clean
 	make all -s -j
 	@cp ./$(IMAGE_OUT_NAME).elf $(USR_BOOT_DIR)/$(USER_BOOT_IMAGE).elf

@@ -38,6 +38,7 @@
 /* end of multi-core system deployment framework */
 #define CONFIG_MMU_PAGE_SIZE 0x1000
 #define CONFIG_MAX_XLAT_TABLES 256
+/* CONFIG_ENABLE_GIC_ITS is not set */
 /* end of Arch configuration */
 
 /* Soc configuration */
@@ -48,10 +49,11 @@
 /* CONFIG_TARGET_E2000S is not set */
 /* CONFIG_TARGET_FT2004 is not set */
 /* CONFIG_TARGET_D2000 is not set */
-#define CONFIG_TARGET_PD2308
+/* CONFIG_TARGET_PD2308 is not set */
+#define CONFIG_TARGET_PS2316
 /* CONFIG_TARGET_QEMU_VIRT is not set */
-#define CONFIG_SOC_NAME "pd2308"
-#define CONFIG_SOC_CORE_NUM 8
+#define CONFIG_SOC_NAME "ps2316"
+#define CONFIG_SOC_CORE_NUM 16
 #define CONFIG_F32BIT_MEMORY_ADDRESS 0x80000000
 #define CONFIG_F32BIT_MEMORY_LENGTH 0x80000000
 #define CONFIG_F64BIT_MEMORY_ADDRESS 0x2000000000
@@ -63,21 +65,8 @@
 
 /* Board Configuration */
 
-#define CONFIG_BOARD_NAME "demo"
-/* CONFIG_USE_SPI_IOPAD is not set */
-/* CONFIG_USE_GPIO_IOPAD is not set */
-/* CONFIG_USE_CAN_IOPAD is not set */
-/* CONFIG_USE_QSPI_IOPAD is not set */
-/* CONFIG_USE_PWM_IOPAD is not set */
-/* CONFIG_USE_TACHO_IOPAD is not set */
-/* CONFIG_USE_UART_IOPAD is not set */
-/* CONFIG_USE_THIRD_PARTY_IOPAD is not set */
-#define CONFIG_PD2308_DEMO_BOARD
-
-/* IO mux configuration when board start up */
-
-/* end of IO mux configuration when board start up */
-/* CONFIG_CUS_DEMO_BOARD is not set */
+#define CONFIG_BOARD_NAME "test16"
+#define CONFIG_CUS_DEMO_BOARD
 
 /* Build project name */
 
@@ -107,7 +96,7 @@
 
 #define CONFIG_USE_IOMUX
 /* CONFIG_ENABLE_IOCTRL is not set */
-#define CONFIG_ENABLE_IOPAD
+/* CONFIG_ENABLE_IOPAD is not set */
 /* CONFIG_USE_SPI is not set */
 /* CONFIG_USE_QSPI is not set */
 #define CONFIG_USE_SERIAL
@@ -128,7 +117,7 @@
 /* Pcie Configuration */
 
 #define CONFIG_ENABLE_FPCIE_ECAM
-#define CONFIG_ENABLE_FPCIEC
+/* CONFIG_ENABLE_FPCIEC is not set */
 /* end of Pcie Configuration */
 /* CONFIG_USE_WDT is not set */
 /* CONFIG_USE_DMA is not set */

@@ -13,7 +13,7 @@
  * 
  * FilePath: lwip_port.h
  * Date: 2022-10-25 02:18:02
- * LastEditTime: 2022-10-25 02:18:03
+ * LastEditTime: 2025-01-06 02:18:03
  * Description:  This file is part of lwip port. This file comtains the functions to Initialize,input,stop,dhcp lwip stack. 
  * 
  * Modify History: 
@@ -21,6 +21,7 @@
  * -----   ------       --------     --------------------------------------
  *  1.0    huanghe     2022/10/20            first release
  *  1.1   liuzhihong   2022/11/7     function and variable naming adjustment
+ *  1.2    huangjin    2025/01/06            add e1000e
  */
 
 #ifndef __LWIP_PORT_H_
@@ -58,6 +59,7 @@ enum lwip_port_link_status {
 /* driver type */
 #define LWIP_PORT_TYPE_XMAC 0
 #define LWIP_PORT_TYPE_GMAC 1
+#define LWIP_PORT_TYPE_E1000E 2
 
 /* Mii interface */
 #define LWIP_PORT_INTERFACE_RGMII 0

@@ -91,6 +91,14 @@
                 {
                     "path1":["./psci_slave",1,0,"pd2308_aarch64_demo_psci_slave.config"]
                 }
+            ],
+            "config9":[
+                {
+                    "bootstrap":["./",0,0,"ps2316_aarch64_test16_psci.config"]
+                },
+                {
+                    "path1":["./psci_slave",1,0,"ps2316_aarch64_test16_psci_slave.config"]
+                }
             ]
         }    
     }

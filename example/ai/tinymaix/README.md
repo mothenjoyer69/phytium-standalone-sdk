@@ -29,7 +29,7 @@ MbNet物品分类测试例程 (tinymaix_mbnet_example.c)
 
 本例程需要以下硬件，
 
-- E2000D/Q Demo 板，PhytiumPi开发板
+- E2000D/Q Demo 板，PhytiumPi开发板，D2000、FT2004、pd2308、ps2316等系列开发板均可
 - 串口线和串口上位机
 
 ### 2.1 硬件配置方法

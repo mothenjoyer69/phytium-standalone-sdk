@@ -39,6 +39,7 @@ extern "C"
 #define CORE1_AFF 0x100U
 #define CORE2_AFF 0x200U
 #define CORE3_AFF 0x201U
+#define CORE_AFF_MASK 0xFFF
 #define FCORE_NUM 4
 
 /* PWM */

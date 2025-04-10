@@ -128,7 +128,7 @@ void FI2sRxHwEnable(FI2s *instance);
 void FI2sTxHwEnable(FI2s *instance);
 
 /*  set the i2s clk and resolution*/
-FError FI2sClkOutDiv(FI2s *instance);
+FError FI2sClkOutDiv(FI2s *instance, u32 samplerate);
 
 /*enable i2s irq*/
 void FI2sEnableIrq(FI2s *instance, u32 event_type);

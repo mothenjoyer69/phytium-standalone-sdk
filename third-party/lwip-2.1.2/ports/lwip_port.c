@@ -13,7 +13,7 @@
  * 
  * FilePath: lwip_port.c
  * Date: 2022-10-25 02:18:08
- * LastEditTime: 2022-10-25 02:18:09
+ * LastEditTime: 2025-01-06 02:18:09
  * Description:  This file is part of lwip port. This file comtains the functions to Initialize,input,stop,dhcp lwip stack. 
  * 
  * Modify History: 
@@ -21,6 +21,7 @@
  * -----   ------       --------     --------------------------------------
  *  1.0    huanghe     2022/10/20            first release
  *  1.1   liuzhihong   2022/11/7     function and variable naming adjustment  
+ *  1.2   huangjin     2025/01/06            add e1000e
  */
 
 #include <string.h>
@@ -93,6 +94,10 @@ extern err_t ethernetif_xmac_init(struct netif *netif);
 #define SEMAPHORE_INITIALCOUNT 0
 #endif
 
+#if defined(CONFIG_LWIP_E1000E)
+extern err_t ethernetif_e1000e_init(struct netif *netif);
+#endif
+
 #ifndef SEMAPHORE_MAXCOUNT 
 #define SEMAPHORE_MAXCOUNT 1
 #endif
@@ -141,6 +146,15 @@ struct netif *LwipPortAdd(struct netif *netif,
 		fun = ethernetif_gmac_init;
 #else
 		LWIP_PORT_ERROR("LWIP_PORT_TYPE_GMAC is not activated ");
+		return NULL;
+#endif
+	}
+	else if(user_config->driver_type == LWIP_PORT_TYPE_E1000E)
+	{
+#if defined(CONFIG_LWIP_E1000E)
+		fun = ethernetif_e1000e_init;
+#else
+		LWIP_PORT_ERROR("LWIP_PORT_TYPE_E1000E is not activated ");
 		return NULL;
 #endif
 	}

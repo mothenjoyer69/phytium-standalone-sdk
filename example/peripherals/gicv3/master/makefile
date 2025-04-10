@@ -35,6 +35,12 @@ backupconfig:
 	$(MAKE) -C $(MASTER_PROJECT_DIR) backup_kconfig
 	$(MAKE) -C $(SLAVE_PROJECT_DIR) backup_kconfig
 	
-boot:
+image:
+	make clean
 	make all -j
 	cp ./$(IMAGE_OUT_NAME).elf $(USR_BOOT_DIR)/baremetal.elf
+
+
+
+scp_remote:
+	scp $(USR_BOOT_DIR)/baremetal.elf root@10.31.32.21:/home/zhugy/tftpboot/huanghe

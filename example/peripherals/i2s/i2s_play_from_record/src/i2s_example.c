@@ -58,6 +58,7 @@ static  u32 rx_channel = 1; /* 接收通道为DDMA通道1 */
 static  u32 tx_channel = 0; /* 接收通道为DDMA通道0 */
 #define PER_BUFFER_SIZE  16384/*录制时每个buffer的大小，单位字节*/
 #define TX_RX_BUF_LEN          16384/*录制时总buffer的大,单位字节*/
+
 static u32 rx_buf[2][TX_RX_BUF_LEN] __attribute__((aligned(FDDMA_DDR_ADDR_ALIGMENT))) = {0};
 
 volatile static uint8_t buff_using_num = 0;
@@ -176,7 +177,7 @@ FError FI2sRxInit(u32 word_length)
         return ret;
     }
 
-    FI2sClkOutDiv(instance); 
+    FI2sClkOutDiv(instance, FI2S_SAMPLE_RATE_CD); 
     FI2sTxRxEnable(instance, TRUE); /* 模块使能 */
     return ret;
 }

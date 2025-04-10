@@ -13,7 +13,7 @@
  * 
  * FilePath: lpi_example.c
  * Created Date: 2024-08-05 15:42:18
- * Last Modified: 2024-08-13 10:29:05
+ * Last Modified: 2025-03-19 16:52:17
  * Description:  This file is for
  * 
  * Modify History:
@@ -36,7 +36,7 @@
 
 
 /* Generate a DeviceID over the whole 16bits */
-#define ITS_TEST_DEV(id)       ((((id + 256) % 16) << 12) | (((id + 256) % 24) << 8) | (id & 0xff))
+#define ITS_TEST_DEV(id)     ((((id + 256) % 16) << 12) | (((id + 256) % 24) << 8) | (id & 0xff))
 
 /* Cover up to 8192 LPIs over 256 DevicesIDs and 32 EventIDs per DeviceID */
 #define ITS_TEST_NUM_DEVS       256
@@ -221,9 +221,9 @@ static int TestFgicItsInit(void)
     int ret = 0;
     FGic *gic_instance = NULL;
     gic_instance = (FGic *)InterruptGetInstance();
-
     int devn, event_id;
 
+    
     for (devn = 0; devn < ITS_TEST_NUM_DEVS; ++devn)
     {
         int device_id = ITS_TEST_DEV(devn);
