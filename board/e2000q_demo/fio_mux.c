@@ -166,6 +166,18 @@ void FIOPadSetGpioMux(u32 gpio_id, u32 pin_id)
                 break;
         }
     }
+    else if (FGPIO_CTRL_5 == gpio_id)
+    {
+        switch (pin_id)
+        {
+        case 9: /* gpio 5-9 */
+            FIOPadSetFunc(&iopad_ctrl, FIOPAD_N59_REG0_OFFSET, FIOPAD_FUNC6);
+            break;
+        
+        default:
+            break;
+        }
+    }
 }
 
 

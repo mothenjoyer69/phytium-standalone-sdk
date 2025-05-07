@@ -41,9 +41,9 @@ const struct ArmMmuRegion mmu_regions[] =
                           0x50000000, 0x30000000,
                           MT_DEVICE_NGNRNE | MT_P_RW_U_NA | MT_NS),
     /* # TODO mmu 需要升级特性 */
-    // MMU_REGION_FLAT_ENTRY("PCIE_MEM64_REGION",
-    //                     0x40000000000, 0x30000000,
-    //                       MT_DEVICE_NGNRNE | MT_P_RW_U_NA | MT_NS),
+    MMU_REGION_FLAT_ENTRY("PCIE_MEM64_REGION",
+                        0x40000000000, 0x30000000,
+                          MT_DEVICE_NGNRNE | MT_P_RW_U_NA | MT_NS),
 };
 
 const struct ArmMmuConfig mmu_config =

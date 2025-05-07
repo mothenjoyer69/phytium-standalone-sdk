@@ -31,6 +31,8 @@
 #include "fprintk.h"
 #include "ftypes.h"
 #include "sdkconfig.h"
+#include "fparameters.h"
+#include "fkernel.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -43,13 +45,10 @@ extern "C"
 /******************************
  *  mmu config define
  ******************************/
-#define CONFIG_ARM64_VA_BITS 42
-#define CONFIG_ARM64_PA_BITS 42
+#define CONFIG_ARM64_VA_BITS 48
 
 
 /* 对外提供接口 */
-
-
 
 /* More flags from user's perpective are supported using remaining bits
  * of "attrs" field, i.e. attrs[31:3], underlying code will take care
@@ -161,6 +160,253 @@ extern "C"
     ((long)((sizeof(array) / sizeof((array)[0]))))
 #endif
 
+
+/* mmu config define */
+
+#ifndef CONFIG_MMU_PAGE_SIZE
+#define CONFIG_MMU_PAGE_SIZE 0x4000
+#endif
+
+
+
+#define MT_TYPE_MASK 0x7U
+#define MT_TYPE(attr) (attr & MT_TYPE_MASK)
+
+/* memory attributes */
+#define MEMORY_ATTRIBUTES ((0x00 << (MT_DEVICE_NGNRNE * 8)) | \
+                           (0x04 << (MT_DEVICE_NGNRE * 8)) |  \
+                           (0x0c << (MT_DEVICE_GRE * 8)) |    \
+                           (0x44 << (MT_NORMAL_NC * 8)) |     \
+                           (0xffUL << (MT_NORMAL * 8)) |      \
+                           (0xbbUL << (MT_NORMAL_WT * 8)))
+
+/*
+ * PTE descriptor can be Block descriptor or Table descriptor
+ * or Page descriptor.
+ */
+#define PTE_DESC_TYPE_MASK 3U
+#define PTE_BLOCK_DESC 1U
+#define PTE_TABLE_DESC 3U
+#define PTE_PAGE_DESC 3U
+#define PTE_INVALID_DESC 0U
+
+
+/*
+ * Block and Page descriptor attributes fields
+ */
+#define PTE_BLOCK_DESC_MEMTYPE(x) (x << 2)
+#define PTE_BLOCK_DESC_NS (1ULL << 5)
+#define PTE_BLOCK_DESC_AP_ELx (1ULL << 6)
+#define PTE_BLOCK_DESC_AP_EL_HIGHER (0ULL << 6)
+#define PTE_BLOCK_DESC_AP_RO (1ULL << 7)
+#define PTE_BLOCK_DESC_AP_RW (0ULL << 7)
+#define PTE_BLOCK_DESC_NON_SHARE (0ULL << 8)
+#define PTE_BLOCK_DESC_OUTER_SHARE (2ULL << 8)
+#define PTE_BLOCK_DESC_INNER_SHARE (3ULL << 8)
+#define PTE_BLOCK_DESC_AF (1ULL << 10)
+#define PTE_BLOCK_DESC_NG (1ULL << 11)
+#define PTE_BLOCK_DESC_PXN (1ULL << 53)
+#define PTE_BLOCK_DESC_UXN (1ULL << 54)
+
+/* KB, MB, GB */
+#define KB(x) ((x) << 10)
+#define MB(x) (KB(x) << 10)
+#define GB(x) (MB(x) << 10)
+
+
+
+/*
+ * 48-bit address with 4KB granule size:
+ *
+ * +------------+------------+------------+------------+-----------+
+ * | VA [47:39] | VA [38:30] | VA [29:21] | VA [20:12] | VA [11:0] |
+ * +---------------------------------------------------------------+
+ * |     L0     |     L1     |     L2     |     L3     | block off |
+ * +------------+------------+------------+------------+-----------+
+ */
+
+
+/*
+ * 48-bit address with 16KB granule size:
+ *
+ * +------------+------------+------------+------------+-----------+
+ * | VA [47]    | VA [46:36] | VA [35:25] | VA [24:14] | VA [13:0] |
+ * +---------------------------------------------------------------+
+ * |     L0     |     L1     |     L2     |     L3     | block off |
+ * +------------+------------+------------+------------+-----------+
+ */
+ 
+
+/*
+ * 48-bit address with 64KB granule size:
+ *
+ * +------------+------------+------------+------------+-----------+
+ * |     -      | VA [51:42] | VA [41:29] | VA [28:16] | VA [15:0] |
+ * +---------------------------------------------------------------+
+ * |     L0     |     L1     |     L2     |     L3     | block off |
+ * +------------+------------+------------+------------+-----------+
+ */
+ 
+
+
+
+ #if (CONFIG_MMU_PAGE_SIZE == 0x1000)      /* 4KB Granule */
+ #define PAGE_SIZE_SHIFT      12U
+ #define XLAT_LAST_LEVEL      3U      /* 4级页表 L0-L3 */
+ #define TCR_TGx_GRANULE      TCR_TG0_4K
+#elif (CONFIG_MMU_PAGE_SIZE == 0x4000)    /* 16KB Granule */
+ #define PAGE_SIZE_SHIFT      14U
+ #define XLAT_LAST_LEVEL      3U      /* 3级页表 L0-L3 */
+ #define TCR_TGx_GRANULE      TCR_TG0_16K
+#elif (CONFIG_MMU_PAGE_SIZE == 0x10000)   /* 64KB Granule */
+ #define PAGE_SIZE_SHIFT      16U
+ #define XLAT_LAST_LEVEL      2U      /* 2级页表 L0-L2 */
+ #define TCR_TGx_GRANULE      TCR_TG0_64K
+#else
+ #error "Unsupported page size configuration"
+#endif
+
+/* Only 4K granule is supported */
+
+/* 48-bit VA address */
+#define VA_SIZE_SHIFT_MAX 48U
+
+
+
+/* Number of VA bits to assign to each table (9 bits) */
+#define LN_XLAT_VA_SIZE_SHIFT (PAGE_SIZE_SHIFT - 3)
+
+#define LEVEL_TO_VA_SIZE_SHIFT(level)           \
+    (PAGE_SIZE_SHIFT + (LN_XLAT_VA_SIZE_SHIFT * \
+                        (XLAT_LAST_LEVEL - (level)))) /* 12 + (9*(3-level)) */
+
+/* Number of entries for each table (512) */
+#define LN_XLAT_NUM_ENTRIES ((1U << PAGE_SIZE_SHIFT) / 8U)
+
+
+#define TCR_GRANULE_CONFIG \
+    (TCR_TGx_GRANULE | TCR_SHARED_INNER | TCR_ORGN_WBWA | TCR_IRGN_WBWA)
+
+/* Virtual Address Index within a given translation table level */
+#define XLAT_TABLE_VA_IDX(va_addr, level) \
+    ((va_addr >> LEVEL_TO_VA_SIZE_SHIFT(level)) & (LN_XLAT_NUM_ENTRIES - 1))
+
+/*
+ * Calculate the initial translation table level from CONFIG_ARM64_VA_BITS
+ * For a 4 KB page size:
+ *
+ * (va_bits <= 21)   - base level 3
+ * (22 <= va_bits <= 30) - base level 2
+ * (31 <= va_bits <= 39) - base level 1
+ * (40 <= va_bits <= 48) - base level 0
+ */
+
+
+#if CONFIG_MMU_PAGE_SIZE == 0x1000
+#define GET_BASE_XLAT_LEVEL(va_bits) ((va_bits > 39) ? 0U : (va_bits > 30) ? 1U : (va_bits > 21) ? 2U : 3U)
+
+#elif CONFIG_MMU_PAGE_SIZE == 0x4000
+#define GET_BASE_XLAT_LEVEL(va_bits) ((va_bits > 47) ? 0U : (va_bits >36) ? 1U : (va_bits > 25) ? 2U : 3U)
+
+#elif CONFIG_MMU_PAGE_SIZE == 0x10000
+#define GET_BASE_XLAT_LEVEL(va_bits) ((va_bits > 42) ? 0U : (va_bits >29) ? 1U : 2U)
+
+#endif
+
+/* Level for the base XLAT */
+#define BASE_XLAT_LEVEL GET_BASE_XLAT_LEVEL(CONFIG_ARM64_VA_BITS)
+
+#if (CONFIG_ARM64_PA_BITS == 48)
+    #define TCR_PS_BITS TCR_PS_BITS_256TB
+#elif (CONFIG_ARM64_PA_BITS == 44)
+    #define TCR_PS_BITS TCR_PS_BITS_16TB
+#elif (CONFIG_ARM64_PA_BITS == 42)
+    #define TCR_PS_BITS TCR_PS_BITS_4TB
+#elif (CONFIG_ARM64_PA_BITS == 40)
+    #define TCR_PS_BITS TCR_PS_BITS_1TB
+#elif (CONFIG_ARM64_PA_BITS == 36)
+    #define TCR_PS_BITS TCR_PS_BITS_64GB
+#else
+    #define TCR_PS_BITS TCR_PS_BITS_4GB
+#endif
+
+/* Upper and lower attributes mask for page/block descriptor */
+#define DESC_ATTRS_UPPER_MASK GENMASK_ULL(63, 51)
+#define DESC_ATTRS_LOWER_MASK GENMASK_ULL(11, 2)
+
+#define DESC_ATTRS_MASK (DESC_ATTRS_UPPER_MASK | DESC_ATTRS_LOWER_MASK)
+
+#define SCTLR_M_BIT BIT(0)
+#define SCTLR_A_BIT BIT(1)
+#define SCTLR_C_BIT BIT(2)
+#define SCTLR_SA_BIT BIT(3)
+#define SCTLR_I_BIT BIT(12)
+
+/*
+ * TCR definitions.
+ */
+#define TCR_EL1_IPS_SHIFT 32U
+#define TCR_EL2_PS_SHIFT 16U
+#define TCR_EL3_PS_SHIFT 16U
+
+#define TCR_T0SZ_SHIFT 0U
+#define TCR_T0SZ(x) ((64 - (x)) << TCR_T0SZ_SHIFT)
+
+#define TCR_IRGN_NC (0ULL << 8)
+#define TCR_IRGN_WBWA (1ULL << 8)
+#define TCR_IRGN_WT (2ULL << 8)
+#define TCR_IRGN_WBNWA (3ULL << 8)
+#define TCR_IRGN_MASK (3ULL << 8)
+#define TCR_ORGN_NC (0ULL << 10)
+#define TCR_ORGN_WBWA (1ULL << 10)
+#define TCR_ORGN_WT (2ULL << 10)
+#define TCR_ORGN_WBNWA (3ULL << 10)
+#define TCR_ORGN_MASK (3ULL << 10)
+#define TCR_SHARED_NON (0ULL << 12)
+#define TCR_SHARED_OUTER (2ULL << 12)
+#define TCR_SHARED_INNER (3ULL << 12)
+#define TCR_TG0_4K (0ULL << 14)
+#define TCR_TG0_64K (1ULL << 14)
+#define TCR_TG0_16K (2ULL << 14)
+#define TCR_EPD1_DISABLE (1ULL << 23)
+
+#define TCR_PS_BITS_4GB 0x0ULL
+#define TCR_PS_BITS_64GB 0x1ULL
+#define TCR_PS_BITS_1TB 0x2ULL
+#define TCR_PS_BITS_4TB 0x3ULL
+#define TCR_PS_BITS_16TB 0x4ULL
+#define TCR_PS_BITS_256TB 0x5ULL
+
+/*
+ * Caching mode definitions. These are mutually exclusive.
+ */
+
+/** No caching. Most drivers want this. */
+#define K_MEM_CACHE_NONE 2
+
+/** Write-through caching. Used by certain drivers. */
+#define K_MEM_CACHE_WT 1
+
+/** Full write-back caching. Any RAM mapped wants this. */
+#define K_MEM_CACHE_WB 0
+
+/** Reserved bits for cache modes in k_map() flags argument */
+#define K_MEM_CACHE_MASK (BIT(3) - 1)
+
+/*
+ * Region permission attributes. Default is read-only, no user, no exec
+ */
+
+/** Region will have read/write access (and not read-only) */
+#define K_MEM_PERM_RW BIT(3)
+
+/** Region will be executable (normally forbidden) */
+#define K_MEM_PERM_EXEC BIT(4)
+
+/** Region will be accessible to user mode (normally supervisor-only) */
+#define K_MEM_PERM_USER BIT(5)
+
+
 /**************************** Type Definitions *******************************/
 
 /* Region definition data structure */
@@ -187,9 +433,24 @@ struct ArmMmuConfig
     const struct ArmMmuRegion *mmu_regions;
 };
 
+typedef struct FMmuContext {
+    u64 xlat_tables[CONFIG_MAX_XLAT_TABLES * LN_XLAT_NUM_ENTRIES] __aligned(LN_XLAT_NUM_ENTRIES * sizeof(u64));
+    u16 xlat_use_count[CONFIG_MAX_XLAT_TABLES];
+} FMmuContext;
+
+typedef union
+{
+    u16 asid ;
+    u16 vmid ;
+} FMmuId;
+
+
 struct ArmMmuPtables
 {
-    uint64_t *base_xlat_table;
+    FMmuContext ctx ;
+    uint64_t *base_xlat_table; /* 页表虚拟地址，用于CPU访问 */
+    uint64_t *base_xlat_table_p ; /* 页表物理地址 */
+    FMmuId id ;
 };
 
 /* Reference to the MMU configuration.

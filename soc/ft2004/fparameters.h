@@ -38,6 +38,8 @@ extern "C"
 #define CORE_AFF_MASK 0xFFF
 #define FCORE_NUM 4
 
+#define CONFIG_ARM64_PA_BITS 44
+
 /* cache */
 #define CACHE_LINE_ADDR_MASK 0x3FUL
 #define CACHE_LINE 64U

@@ -36,6 +36,9 @@
 
 /* CONFIG_USE_MSDF is not set */
 /* end of multi-core system deployment framework */
+#define CONFIG_MMU_PAGE_SIZE_4K
+/* CONFIG_MMU_PAGE_SIZE_16K is not set */
+/* CONFIG_MMU_PAGE_SIZE_64K is not set */
 #define CONFIG_MMU_PAGE_SIZE 0x1000
 #define CONFIG_MAX_XLAT_TABLES 256
 /* CONFIG_ENABLE_GIC_ITS is not set */
@@ -146,15 +149,7 @@
 /* Third-party configuration */
 
 /* CONFIG_USE_LWIP is not set */
-#define CONFIG_USE_LETTER_SHELL
-
-/* Letter shell configuration */
-
-#define CONFIG_LS_PL011_UART
-#define CONFIG_DEFAULT_LETTER_SHELL_USE_UART1
-/* CONFIG_DEFAULT_LETTER_SHELL_USE_UART0 is not set */
-/* CONFIG_DEFAULT_LETTER_SHELL_USE_UART2 is not set */
-/* end of Letter shell configuration */
+/* CONFIG_USE_LETTER_SHELL is not set */
 /* CONFIG_USE_AMP is not set */
 /* CONFIG_USE_YMODEM is not set */
 /* CONFIG_USE_SFUD is not set */

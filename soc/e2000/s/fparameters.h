@@ -38,6 +38,8 @@ extern "C"
 #define CORE_AFF_MASK 0xFFF
 #define FCORE_NUM 1
 
+#define CONFIG_ARM64_PA_BITS 44
+
 /* ADC */
 #define  FADC0_ID    0
 #define  FADC_NUM    1

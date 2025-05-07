@@ -47,6 +47,9 @@
 #define CONFIG_SOC_CORE_MAX_ID 15
 #define CONFIG_MSDF_CORE_ID 0
 /* end of multi-core system deployment framework */
+#define CONFIG_MMU_PAGE_SIZE_4K
+/* CONFIG_MMU_PAGE_SIZE_16K is not set */
+/* CONFIG_MMU_PAGE_SIZE_64K is not set */
 #define CONFIG_MMU_PAGE_SIZE 0x1000
 #define CONFIG_MAX_XLAT_TABLES 256
 /* CONFIG_ENABLE_GIC_ITS is not set */

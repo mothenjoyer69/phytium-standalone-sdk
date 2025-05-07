@@ -54,3 +54,7 @@ amp_make:
 # 基于当前目录下current_config.config 进行amp 操作
 	$(PYTHON) $(SDK_PYTHON_TOOLS_DIR)/amp_parse_config.py
 	cp ./packed_image.elf $(USR_BOOT_DIR)/baremetal.elf
+
+amp_make_t:
+	$(PYTHON) $(SDK_PYTHON_TOOLS_DIR)/amp_parse_config.py test
+	cp ./packed_image.elf $(USR_BOOT_DIR)/baremetal.elf

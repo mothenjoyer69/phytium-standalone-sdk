@@ -1,3 +1,39 @@
+# Phytium Standalone SDK 2025-05-07 ChangeLog
+
+Change Log since 2025-05-06
+
+## example
+
+- modify mac frame readme
+
+# Phytium Standalone SDK 2025-05-06 ChangeLog
+
+Change Log since 2025-04-30
+
+## example
+
+- add e2000d config for can_spi example
+
+## board
+
+- add e2000d gpio5-9 iomux 
+
+# Phytium Standalone SDK 2025-04-30 ChangeLog
+
+Change Log since 2025-04-28
+
+## arch
+
+- add support for 16K/64K granule size
+
+# Phytium Standalone SDK 2025-04-28 ChangeLog
+
+Change Log since 2025-04-10
+
+## tools
+
+- add tools for auto_test
+
 # Phytium Standalone SDK 2025-04-10 ChangeLog
 
 Change Log since 2025-04-10
@@ -5,6 +41,14 @@ Change Log since 2025-04-10
 ## drivers
 
 modify i2s FI2sClkOutDiv func, and add samplerate param
+
+# Phytium Standalone SDK 2025-04-2 ChangeLog
+
+Change Log since 2025-04-2
+
+## doc
+
+- change gitlab-ci.yml add loop test stage
 
 # Phytium Standalone SDK 2025-04-1 ChangeLog
 
@@ -87,7 +131,7 @@ Change Log since 2024-3-3
 
 ## example
 
-- modify media driver 
+- modify media driver
 
 # Phytium Standalone SDK 2024-12-25 ChangeLog
 
@@ -95,7 +139,7 @@ Change Log since 2024-12-24
 
 ## example
 
-- modify d2000 qspi example 
+- modify d2000 qspi example
 
 # Phytium Standalone SDK 2024-12-20 ChangeLog
 
@@ -120,7 +164,6 @@ Change Log since 2024-12-12
 ## example
 
 - change i2s example to solve ddma irq
-
 - delete i2s boarder test example
 
 # Phytium Standalone SDK 2024-12-12 ChangeLog

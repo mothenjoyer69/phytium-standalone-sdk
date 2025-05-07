@@ -42,6 +42,8 @@ extern "C"
 #define CORE_AFF_MASK 0xFFF
 #define FCORE_NUM 4
 
+#define CONFIG_ARM64_PA_BITS 44
+
 /* PWM */
 #define FPWM0_ID    0
 #define FPWM1_ID    1

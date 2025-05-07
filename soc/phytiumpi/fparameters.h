@@ -42,6 +42,8 @@ extern "C"
 #define CORE_AFF_MASK 0xFFF
 #define FCORE_NUM 4
 
+#define CONFIG_ARM64_PA_BITS 44
+
 /*****************************************************************************/
 /* register offset of iopad function / pull / driver strength */
 #define FIOPAD_AN59_REG0_OFFSET       0x0000U          

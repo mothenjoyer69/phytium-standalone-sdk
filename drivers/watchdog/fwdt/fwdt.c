@@ -53,7 +53,6 @@
 #include "fdrivers_port.h"
 #include "fwdt.h"
 #include "fwdt_hw.h"
-#include "fgeneric_timer.h"
 
 #define FWDT_DEBUG_TAG "FWDT"
 #define FWDT_ERROR(format, ...)   FT_DEBUG_PRINT_E(FWDT_DEBUG_TAG, format, ##__VA_ARGS__)

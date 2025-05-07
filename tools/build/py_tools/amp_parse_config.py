@@ -485,6 +485,11 @@ def check_config_values(config,variables,core):
         print("CONFIG_MSDF_CORE_ID set OK.")
     
 if __name__ == "__main__":
+    # 从命令行参数中读取库文件路径、JSON脚本路径和JSON脚本名称
+    cmd_step = ""
+    if len(sys.argv) == 2:
+        cmd_step = sys.argv[1] #新增auto_test command
+    
     build_path = os.getcwd()
     file_path = os.path.join(build_path, 'amp_config.json')
     # 检查amp_config.json是否存在
@@ -578,7 +583,10 @@ if __name__ == "__main__":
     sdk_path = os.environ.get('SDK_DIR')
     # 创建特征文件 user_make.mk 会检查
     create_build_and_file(build_path,'amp_packed.c')
-    cmd = [f"make all -j BUILD_IMAGE_CORE_NUM={core} BUILD_AMP_CORE=y  IMAGE_OUT_NAME=packed_image"]
+    if cmd_step == "test":
+        cmd = [f"make all -j BUILD_IMAGE_CORE_NUM={core} BUILD_AMP_CORE=y  IMAGE_OUT_NAME=packed_image BUILD_AMP_CORE_TEST=y"]
+    else:
+        cmd = [f"make all -j BUILD_IMAGE_CORE_NUM={core} BUILD_AMP_CORE=y  IMAGE_OUT_NAME=packed_image "]
     result = subprocess.call(cmd, shell=True, cwd=build_path)
     if result != 0:
         print(f"Error: Command 'make all -j' failed with exit code {result}", file=sys.stderr)

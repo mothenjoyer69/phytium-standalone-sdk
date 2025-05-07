@@ -69,9 +69,11 @@ int main()
     FSdifSDHCCardDetectExample();
     FSdifSDHCCardReadWriteExample();
     FSdifSDHCCardBenchExample(0U);
+#if defined(CONFIG_FSL_SDMMC_ENABLE_MMC)
     FSdifEmmcDetectExample();
     FSdifEmmcReadWriteExample();
     FSdifEmmcBenchExample(0U);
+#endif
 #endif
 
 #if defined(CONFIG_FSL_SDMMC_USE_FSDMMC)

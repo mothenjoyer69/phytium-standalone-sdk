@@ -58,6 +58,8 @@ extern "C"
 /* AArch64 Memory Model Feature Register 0  */
 
 #define ID_AA64MMFR0_EL1_4K_NO_SURPOORT (0xFULL << 28)
+#define ID_AA64MMFR0_EL1_16K_SURPOORT (0x1ULL << 20)
+#define ID_AA64MMFR0_EL1_64K_NO_SURPOORT (0xFULL << 24)
 
 /*
  * AArch64 SPSR

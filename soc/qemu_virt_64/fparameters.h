@@ -41,7 +41,7 @@ extern "C"
 #define CORE3_AFF 0x3
 #define CORE_AFF_MASK 0xF
 #define FCORE_NUM 4
-
+#define CONFIG_ARM64_PA_BITS 44
 /* cache */
 #define CACHE_LINE_ADDR_MASK 0x3FUL
 #define CACHE_LINE 64U

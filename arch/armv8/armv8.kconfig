@@ -290,9 +290,46 @@ endif
 
 endmenu
 
+
+
+choice
+    prompt "MMU Page Granule Size"
+    default MMU_PAGE_SIZE_4K
+    help
+      Select the page granularity for the MMU translation tables.
+
+config MMU_PAGE_SIZE_4K
+    bool "4KB Page Granule"
+    help
+      4KB page size granule. Uses 4 levels of translation (L0-L3).
+      Suitable for systems requiring fine-grained memory management.
+
+config MMU_PAGE_SIZE_16K
+    bool "16KB Page Granule"
+    help
+      16KB page size granule. Uses 3 levels of translation (L0-L2).
+      Balances memory overhead and address space coverage.
+
+config MMU_PAGE_SIZE_64K
+    bool "64KB Page Granule"
+    help
+      64KB page size granule. Uses 2 levels of translation (L0-L1).
+      Minimizes translation table memory footprint.
+
+endchoice
+
 config MMU_PAGE_SIZE
     hex
-    default 0x1000
+    default 0x1000 if MMU_PAGE_SIZE_4K
+    default 0x4000 if MMU_PAGE_SIZE_16K
+    default 0x10000 if MMU_PAGE_SIZE_64K
+    help
+      The physical page size in bytes used by the MMU.
+
+
+# config MMU_PAGE_SIZE
+#     hex
+#     default 0x4000
     
 config MAX_XLAT_TABLES
     int

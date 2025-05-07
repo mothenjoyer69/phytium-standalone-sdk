@@ -51,6 +51,8 @@ extern "C"
 #define CORE14_AFF 0xe0000
 #define CORE15_AFF 0xf0000
 
+#define CONFIG_ARM64_PA_BITS 47
+
 #define FCORE_NUM 16
 #define CORE_AFF_MASK 0xFFFFF
 
