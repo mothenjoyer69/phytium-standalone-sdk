@@ -280,28 +280,6 @@ void FIOPadSetPwmMux(u32 pwm_id, u32 pwm_channel)
             }
             break;
 
-        case FPWM2_ID:
-            if (pwm_channel == 0)
-            {
-                FIOPadSetFunc(&iopad_ctrl, FIOPAD_BA55_REG0_OFFSET, FIOPAD_FUNC1); /* PWM4_OUT: func 1 */
-            }
-            if (pwm_channel == 1)
-            {
-                FIOPadSetFunc(&iopad_ctrl, FIOPAD_C39_REG0_OFFSET, FIOPAD_FUNC2); /* PWM5_OUT: func 2 */
-            }
-            break;
-
-        case FPWM3_ID:
-            if (pwm_channel == 0)
-            {
-                FIOPadSetFunc(&iopad_ctrl, FIOPAD_A37_REG0_OFFSET, FIOPAD_FUNC2); /* PWM6_OUT: func 2 */
-            }
-            if (pwm_channel == 1)
-            {
-                FIOPadSetFunc(&iopad_ctrl, FIOPAD_A43_REG0_OFFSET, FIOPAD_FUNC2); /* PWM7_OUT: func 2 */
-            }
-            break;
-
         default:
             FBOARD_IO_DEBUG("No preconfiguration for PWM-%d iopad mux info.\r\n", pwm_id);
             break;
@@ -440,42 +418,6 @@ void FIOPadSetTachoMux(u32 pwm_in_id)
             break;
         case FTACHO3_ID:
             FIOPadSetFunc(&iopad_ctrl, FIOPAD_AE59_REG0_OFFSET, FIOPAD_FUNC1);
-            break;
-        case FTACHO4_ID:
-            FIOPadSetFunc(&iopad_ctrl, FIOPAD_AC57_REG0_OFFSET, FIOPAD_FUNC1);
-            break;
-        case FTACHO5_ID:
-            FIOPadSetFunc(&iopad_ctrl, FIOPAD_BA53_REG0_OFFSET, FIOPAD_FUNC1);
-            break;
-        case FTACHO6_ID:
-            FIOPadSetFunc(&iopad_ctrl, FIOPAD_C37_REG0_OFFSET, FIOPAD_FUNC2);
-            break;
-        case FTACHO7_ID:
-            FIOPadSetFunc(&iopad_ctrl, FIOPAD_A41_REG0_OFFSET, FIOPAD_FUNC2);
-            break;
-        case FTACHO8_ID:
-            FIOPadSetFunc(&iopad_ctrl, FIOPAD_A45_REG0_OFFSET, FIOPAD_FUNC2);
-            break;
-        case FTACHO9_ID:
-            FIOPadSetFunc(&iopad_ctrl, FIOPAD_A47_REG0_OFFSET, FIOPAD_FUNC2);
-            break;
-        case FTACHO10_ID:
-            FIOPadSetFunc(&iopad_ctrl, FIOPAD_C49_REG0_OFFSET, FIOPAD_FUNC2);
-            break;
-        case FTACHO11_ID:
-            FIOPadSetFunc(&iopad_ctrl, FIOPAD_A33_REG0_OFFSET, FIOPAD_FUNC2);
-            break;
-        case FTACHO12_ID:
-            FIOPadSetFunc(&iopad_ctrl, FIOPAD_C31_REG0_OFFSET, FIOPAD_FUNC2);
-            break;
-        case FTACHO13_ID:
-            FIOPadSetFunc(&iopad_ctrl, FIOPAD_AA49_REG0_OFFSET, FIOPAD_FUNC2);
-            break;
-        case FTACHO14_ID:
-            FIOPadSetFunc(&iopad_ctrl, FIOPAD_AA51_REG0_OFFSET, FIOPAD_FUNC2);
-            break;
-        case FTACHO15_ID:
-            FIOPadSetFunc(&iopad_ctrl, FIOPAD_G59_REG0_OFFSET, FIOPAD_FUNC2);
             break;
         default:
             break;

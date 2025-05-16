@@ -55,8 +55,6 @@
 static FI2c master_device;
 static FMioCtrl rtc_ds1339;
 
-u8(*bcd_date)[7] = {0};
-
 static FError DsRtcDateTest(FRtcDateTimer *rtc_time)
 {
     FASSERT(rtc_time != NULL);
@@ -111,7 +109,7 @@ FError FDs1339RtcInit(void)
     FMioCtrl *pctrl = &rtc_ds1339;
     const FMioConfig *mioconfig_p ;
     FI2c *instance_p = &master_device;
-    FI2cConfig i2cconfig;
+    FI2cConfig i2c_config;
     u32 speed_rate = FI2C_SPEED_STANDARD_RATE;
     /* init mio fuction */
     FIOMuxInit();
@@ -131,14 +129,18 @@ FError FDs1339RtcInit(void)
         return ret;
     }
 
-    /* get standard config of i2c */
-    i2cconfig = *FI2cLookupConfig(FI2C0_ID);
-    /* Modify configuration */
-    i2cconfig.base_addr = FMioFuncGetAddress(pctrl, FMIO_FUNC_SET_I2C);
-    i2cconfig.irq_num = FMioFuncGetIrqNum(pctrl, FMIO_FUNC_SET_I2C);
-    FI2cDeInitialize(instance_p);
+    /* Modify i2c configuration */
+    memset(&i2c_config, 0, sizeof(i2c_config));
+    i2c_config.base_addr = FMioFuncGetAddress(pctrl, FMIO_FUNC_SET_I2C);
+    i2c_config.irq_num = FMioFuncGetIrqNum(pctrl, FMIO_FUNC_SET_I2C);
+    i2c_config.irq_prority = 0;
+    i2c_config.ref_clk_hz = FMIO_CLK_FREQ_HZ;
+    i2c_config.work_mode = FI2C_MASTER;
+    i2c_config.use_7bit_addr = TRUE;
+    i2c_config.speed_rate = FI2C_SPEED_STANDARD_RATE;
+    i2c_config.auto_calc = TRUE;
     /* Initialization */
-    ret = FI2cCfgInitialize(instance_p, &i2cconfig);
+    ret = FI2cCfgInitialize(instance_p, &i2c_config);
     if (ret != FDSRTC_SUCCESS)
     {
         return ret;

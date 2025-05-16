@@ -178,7 +178,7 @@ err_ret:
 
 #endif
 
-#ifdef CONFIG_SFUD_TRANS_MODE_INTRRUPT
+#ifdef CONFIG_SFUD_TRANS_MODE_INTERRUPT
 boolean sfud_spi_rx_done = FALSE;
 static void SfudSpiRxDoneHandler(void *instance_p, void *param)
 {
@@ -543,7 +543,7 @@ static sfud_err FspiWriteRead(const sfud_spi *spi, const uint8_t *write_buf, siz
     result = SfudSpiPortPollFifoTransfer(spim_p, write_buf, write_size, read_buf, read_size);
 #endif
 
-#ifdef CONFIG_SFUD_TRANS_MODE_INTRRUPT
+#ifdef CONFIG_SFUD_TRANS_MODE_INTERRUPT
     result = SfudSpiPortInterruptTransfer(spim_p, write_buf, write_size, read_buf, read_size);
 #endif
 
@@ -623,7 +623,7 @@ sfud_err FSpimProbe(sfud_flash *flash)
         return result;
     }
 
-#ifdef CONFIG_SFUD_TRANS_MODE_INTRRUPT
+#ifdef CONFIG_SFUD_TRANS_MODE_INTERRUPT
     if (FSPIM_SUCCESS != SfudSpiSetupInterrupt(spim_p))
     {
         SFUD_DEBUG("init spi interrupt failed");
@@ -631,7 +631,7 @@ sfud_err FSpimProbe(sfud_flash *flash)
         return result;               
     }
 
-    FSpimRegisterIntrruptHandler(spim_p, FSPIM_INTR_EVT_RX_DONE, SfudSpiRxDoneHandler, 
+    FSpimRegisterInterruptHandler(spim_p, FSPIM_INTR_EVT_RX_DONE, SfudSpiRxDoneHandler, 
                                     &sfud_spi_rx_done);
 #endif
 

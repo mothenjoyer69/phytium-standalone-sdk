@@ -359,7 +359,6 @@ extern "C"
 /* TIMER and TACHO */
 #define FTIMER_NUM 38U
 #define FTIMER_CLK_FREQ_HZ 50000000ULL /* 50MHz */
-#define FTIMER_TICK_PERIOD_NS 20U      /* 20ns */
 #define FTIMER_TACHO_IRQ_NUM(n) (226U + (n))
 #define FTIMER_TACHO_BASE_ADDR(n) (0x28054000U + 0x1000U * (n))
 
@@ -367,20 +366,7 @@ extern "C"
 #define FTACHO1_ID 1 
 #define FTACHO2_ID 2 
 #define FTACHO3_ID 3 
-#define FTACHO4_ID 4 
-#define FTACHO5_ID 5 
-#define FTACHO6_ID 6 
-#define FTACHO7_ID 7 
-#define FTACHO8_ID 8 
-#define FTACHO9_ID 9 
-#define FTACHO10_ID 10 
-#define FTACHO11_ID 11 
-#define FTACHO12_ID 12 
-#define FTACHO13_ID 13 
-#define FTACHO14_ID 14 
-#define FTACHO15_ID 15 
-#define FTACHO_NUM  16
-
+#define FTACHO_NUM 4
 
 /* GDMA */
 #define FGDMA0_ID           0U
@@ -445,25 +431,6 @@ extern "C"
 #define  FMIO14_ID 14 
 #define  FMIO15_ID 15 
 #define  FMIO_NUM 16
-
-/*I2C0 -> PMBUS0
-* I2C1 -> PMBUS1
-* I2C2 -> SMBUS0
-*/
-#define FI2C0_ID 0
-#define FI2C1_ID 1
-#define FI2C2_ID 2
-#define FI2C_NUM 3
-
-#define FI2C0_BASE_ADDR 0x28011000
-#define FI2C1_BASE_ADDR 0x28012000
-#define FI2C2_BASE_ADDR 0x28013000
-
-#define FI2C0_IRQ_NUM 121
-#define FI2C1_IRQ_NUM 122
-#define FI2C2_IRQ_NUM 123
-
-#define FI2C_CLK_FREQ_HZ 50000000 /* 50MHz */
 
 /* SDIF */
 #define FSDIF0_ID  0
@@ -600,9 +567,7 @@ typedef enum
 /* PWM */
 #define FPWM0_ID    0
 #define FPWM1_ID    1
-#define FPWM2_ID    2
-#define FPWM3_ID    3
-#define FPWM_NUM    4
+#define FPWM_NUM    2
 
 #define FPWM_CHANNEL_0  0
 #define FPWM_CHANNEL_1  1
@@ -616,10 +581,6 @@ typedef enum
 #define FPWM1_IRQ_NUM 206U
 #define FPWM2_IRQ_NUM 207U
 #define FPWM3_IRQ_NUM 208U
-#define FPWM4_IRQ_NUM 209U
-#define FPWM5_IRQ_NUM 210U
-#define FPWM6_IRQ_NUM 211U
-#define FPWM7_IRQ_NUM 212U
 
 #define FPWM_CYCLE_PROCESSING(reg_val) ((reg_val) - 0x1)
 
@@ -631,7 +592,6 @@ typedef enum
 /* LSD Config */
 #define FLSD_CONFIG_BASE            0x2807E000U
 #define FLSD_NAND_MMCSD_HADDR       0xC0U
-#define FLSD_CK_STOP_CONFIG0_HADDR  0x10U
 #define FLSD_PWM_HADDR              0x20    /* bit0-bit7 corresponds to pwm0-pwm7 */
 
 /* USB3 */

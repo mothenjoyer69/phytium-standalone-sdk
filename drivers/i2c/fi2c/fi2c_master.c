@@ -373,7 +373,7 @@ FError FI2cMasterReadIntr(FI2c *instance_p, u32 mem_addr, u8 mem_byte_len, u8 *b
     {
         return ret;
     }
-    mask = FI2C_GET_INTRRUPT_MASK(instance_p->config.base_addr);
+    mask = FI2C_GET_INTERRUPT_MASK(instance_p->config.base_addr);
     mask |= FI2C_INTR_MASTER_RD_MASK;
     ret = FI2cMasterSetupIntr(instance_p, mask);
     if (FI2C_SUCCESS != ret)
@@ -435,7 +435,7 @@ FError FI2cMasterWriteIntr(FI2c *instance_p, u32 mem_addr, u8 mem_byte_len, cons
         return ret;
     }
     instance_p->status = STATUS_WRITE_IN_PROGRESS;
-    mask = FI2C_GET_INTRRUPT_MASK(instance_p->config.base_addr);
+    mask = FI2C_GET_INTERRUPT_MASK(instance_p->config.base_addr);
     mask |= FI2C_INTR_MASTER_WR_MASK;
     ret = FI2cMasterSetupIntr(instance_p, mask);
     if (FI2C_SUCCESS != ret)

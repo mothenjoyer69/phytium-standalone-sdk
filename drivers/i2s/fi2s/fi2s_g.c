@@ -32,7 +32,7 @@ const FI2sConfig FI2S_CONFIG_TBL[FI2S_NUM] =
     {
         .instance_id = FI2S0_ID,                  /* i2s id */
         .base_addr = FI2S0_BASE_ADDR,              /* i2s address*/
-        .irq_num = FI2S0_IRQ_NUM,                 /* Device intrrupt id */
+        .irq_num = FI2S0_IRQ_NUM,                 /* Device interrupt id */
         .irq_prority = 0,
     },
 #endif
@@ -41,7 +41,7 @@ const FI2sConfig FI2S_CONFIG_TBL[FI2S_NUM] =
     {
         .instance_id = FI2S1_ID,                  /* i2s id */
         .base_addr = FI2S1_BASE_ADDR,              /* i2s address*/
-        .irq_num = FI2S1_IRQ_NUM,                 /* Device intrrupt id */
+        .irq_num = FI2S1_IRQ_NUM,                 /* Device interrupt id */
         .irq_prority = 0,
     },
 #endif
@@ -50,7 +50,7 @@ const FI2sConfig FI2S_CONFIG_TBL[FI2S_NUM] =
     {
         .instance_id = FI2S2_ID,                  /* i2s id */
         .base_addr = FI2S2_BASE_ADDR,              /* i2s address*/
-        .irq_num = FI2S2_IRQ_NUM,                 /* Device intrrupt id */
+        .irq_num = FI2S2_IRQ_NUM,                 /* Device interrupt id */
         .irq_prority = 0,
     },
 #endif
@@ -59,7 +59,7 @@ const FI2sConfig FI2S_CONFIG_TBL[FI2S_NUM] =
     {
         .instance_id = FI2S3_ID,                  /* i2s id */
         .base_addr = FI2S3_BASE_ADDR,              /* i2s address*/
-        .irq_num = FI2S3_IRQ_NUM,                 /* Device intrrupt id */
+        .irq_num = FI2S3_IRQ_NUM,                 /* Device interrupt id */
         .irq_prority = 0,
     }
 #endif

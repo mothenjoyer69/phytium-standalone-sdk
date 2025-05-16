@@ -47,9 +47,7 @@ extern "C"
 /* PWM */
 #define FPWM0_ID    0
 #define FPWM1_ID    1
-#define FPWM2_ID    2
-#define FPWM3_ID    3
-#define FPWM_NUM    4
+#define FPWM_NUM    2
 
 #define FPWM_CHANNEL_0  0
 #define FPWM_CHANNEL_1  1
@@ -63,10 +61,6 @@ extern "C"
 #define FPWM1_IRQ_NUM 206U
 #define FPWM2_IRQ_NUM 207U
 #define FPWM3_IRQ_NUM 208U
-#define FPWM4_IRQ_NUM 209U
-#define FPWM5_IRQ_NUM 210U
-#define FPWM6_IRQ_NUM 211U
-#define FPWM7_IRQ_NUM 212U
 
 #define FPWM_CYCLE_PROCESSING(reg_val) ((reg_val) - 0x1)
 
@@ -115,6 +109,45 @@ extern "C"
 /* can capacity */
 #define FCAN_FD_CAPACITY    BIT(0)   /* Whether canfd is supported */
 #define FCAN_CAPACITY       FCAN_FD_CAPACITY
+
+/* TACH */
+#define FTACHO0_ID 0 
+#define FTACHO1_ID 1 
+#define FTACHO2_ID 2 
+#define FTACHO3_ID 3 
+#define FTACHO_NUM 4
+
+/* MIO */
+#define  FMIO0_ID 0 
+#define  FMIO1_ID 1 
+#define  FMIO2_ID 2 
+#define  FMIO3_ID 3 
+#define  FMIO4_ID 4 
+#define  FMIO5_ID 5 
+#define  FMIO6_ID 6 
+#define  FMIO7_ID 7 
+#define  FMIO8_ID 8 
+#define  FMIO9_ID 9 
+#define  FMIO10_ID 10 
+#define  FMIO11_ID 11 
+#define  FMIO12_ID 12 
+#define  FMIO13_ID 13 
+#define  FMIO14_ID 14 
+#define  FMIO15_ID 15 
+#define  FMIO_NUM 16
+
+/* SDIF */
+#define FSDIF0_ID  0
+#define FSDIF1_ID  1
+#define FSDIF_NUM  2
+
+#define FSDIF0_BASE_ADDR 0x28000000U
+#define FSDIF1_BASE_ADDR 0x28001000U
+
+#define FSDIF0_IRQ_NUM 104U
+#define FSDIF1_IRQ_NUM 105U
+
+#define FSDIF_CLK_FREQ_HZ (1200000000UL) /* 1.2GHz */
 
 /*****************************************************************************/
 /* register offset of iopad function / pull / driver strength */

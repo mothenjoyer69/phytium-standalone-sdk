@@ -423,7 +423,6 @@ typedef enum
 /* TIMER and TACHO */
 #define FTIMER_NUM 4U
 #define FTIMER_CLK_FREQ_HZ 50000000ULL /* 50MHz */
-#define FTIMER_TICK_PERIOD_NS 20U      /* 20ns */
 #define FTIMER_TACHO_IRQ_NUM(n) (120U + (n))
 #define FTIMER_TACHO_BASE_ADDR(n) (0x2801C000U + 0x1000U * (n))
 

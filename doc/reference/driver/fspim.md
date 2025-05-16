@@ -333,12 +333,12 @@ Return:
 
 无
 
-#### FSpimRegisterIntrruptHandler
+#### FSpimRegisterInterruptHandler
 
 - SPIM中断事件注册函数
 
 ```c
-void FSpimRegisterIntrruptHandler(FSpim *instance_p, u32 evt, FSpimEvtHandler handler, void *param)
+void FSpimRegisterInterruptHandler(FSpim *instance_p, u32 evt, FSpimEvtHandler handler, void *param)
 ```
 
 Note:

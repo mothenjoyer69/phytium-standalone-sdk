@@ -8,11 +8,8 @@ USER_CSRC := main.c
 USER_CSRC += src/cmd_pwm.c
 
 USER_CSRC += src/pwm_single_channel_example.c
-
-ifdef CONFIG_FIREFLY_DEMO_BOARD
 USER_CSRC += src/pwm_dead_band_example.c
 USER_CSRC += src/pwm_dual_channel_example.c
-endif
 
 USER_INCLUDE := $(PROJECT_DIR)	\
 				$(PROJECT_DIR)/inc \

@@ -222,7 +222,7 @@ FError FSpimTransferByInterrupt(FSpim *instance_p, const void *tx_buf, void *rx_
 void FSpimInterruptHandler(s32 vector, void *param);
 
 /* 注册FSPIM中断事件处理函数 */
-void FSpimRegisterIntrruptHandler(FSpim *instance_p, FSpimIntrEvtType evt, FSpimEvtHandler handler, void *param);
+void FSpimRegisterInterruptHandler(FSpim *instance_p, FSpimIntrEvtType evt, FSpimEvtHandler handler, void *param);
 
 /* 打印SPIM控制寄存器信息 */
 void FSpimDumpRegister(uintptr base_addr);

@@ -348,6 +348,7 @@ liushengming1118@phytium.com.cn
 - FT-2000／4 软件编程手册-V1.4
 - D2000 软件编程手册-V1.0
 - 飞腾腾珑E2000系列处理器软件编程手册V0.8.1
+- 飞腾腾珑E2000数据手册V1.0版本
 - 飞腾派软件开发手册-V1.0
 - Bare-metal programming for ARM —— A hands-on guide
 - Using the GNU Compiler Collection

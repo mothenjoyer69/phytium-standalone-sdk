@@ -33,7 +33,7 @@
 #if defined(CONFIG_TARGET_PHYTIUMPI) || defined(CONFIG_TARGET_PD2308)
 #define TIMER_TACHO_ID FTACHO1_ID
 #else
-#define TIMER_TACHO_ID FTACHO12_ID
+#error "Please select target platform"
 #endif
 
 #ifdef __cplusplus

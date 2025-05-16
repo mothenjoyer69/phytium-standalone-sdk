@@ -215,8 +215,8 @@ typedef struct
 {
     u32 instance_id;     /* Device instance id */
     uintptr base_addr;   /* Device base address */
-    u32 irq_num;         /* Device intrrupt id */
-    u32 irq_prority;     /* Device intrrupt priority */
+    u32 irq_num;         /* Device interrupt id */
+    u32 irq_prority;     /* Device interrupt priority */
     u32 thd_del;
     u32 i3c_sclrate;     /* I2C speed rate Hz*/
     u32 i2c_sclrate;     /* I3C speed rate Hz*/

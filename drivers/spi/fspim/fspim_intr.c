@@ -115,14 +115,14 @@ void FSpimInterruptHandler(s32 vector, void *param)
 }
 
 /**
- * @name: FSpimRegisterIntrruptHandler
+ * @name: FSpimRegisterInterruptHandler
  * @msg: 注册FSPIM中断事件处理函数
  * @return {*}
  * @param {FI2c} *instance_p
  * @param {u32} evt
  * @param {FI2cEvtHandler} handler
  */
-void FSpimRegisterIntrruptHandler(FSpim *instance_p, FSpimIntrEvtType evt, FSpimEvtHandler handler, void *param)
+void FSpimRegisterInterruptHandler(FSpim *instance_p, FSpimIntrEvtType evt, FSpimEvtHandler handler, void *param)
 {
     FASSERT(instance_p && evt < FSPIM_INTR_EVT_NUM);
     instance_p->evt_handler[evt] = handler;

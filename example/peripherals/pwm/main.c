@@ -56,12 +56,6 @@ int main()
 #else
     /* if shell command is not enabled, run example one by one */
     FPwmSingleChannelExample();
-    
-#ifdef CONFIG_FIREFLY_DEMO_BOARD
-    FPwmDeadBandExample();
-
-    FPwmDualChannelExample();
-#endif
 
 #endif
     return 0;

@@ -39,6 +39,23 @@
 
 #define MAX_HANDLERS 1024
 
+#ifdef CONFIG_USE_VIRTUAL_GTIMER
+
+#define  RPR_TEST_TIMER_ID        GENERIC_TIMER_ID1
+#define  RPR_TEST_TIMER_IRQ_NUM   GENERIC_VTIMER_IRQ_NUM
+
+#else
+
+#define  RPR_TEST_TIMER_ID        GENERIC_TIMER_ID0
+#define  RPR_TEST_TIMER_IRQ_NUM   GENERIC_TIMER_NS_IRQ_NUM
+
+#endif
+
+#define TIMER_PRIORITY 8
+
+u32 rpr_array[2] = {0};
+
+
 static u8 need_translate = 0;
 
 /* exception and interrupt handler table */
@@ -369,9 +386,7 @@ void InterruptEarlyInit(void)
 
 }
 
-#define TIMER_PRIORITY 8
 
-u32 rpr_array[2] = {0};
 
 /**
  * @name: InterruptStepHandler
@@ -383,19 +398,19 @@ u32 rpr_array[2] = {0};
 static void InterruptStepHandler(s32 vector, void *param)
 {
     static u16 interrupt_count = 0;
-    if (vector != GENERIC_TIMER_NS_IRQ_NUM)
+    if (vector != RPR_TEST_TIMER_IRQ_NUM)
 		return;
-    
     rpr_array[interrupt_count] = FGicGetICC_RPR();
 
     interrupt_count ++;
-    InterruptSetPriority(GENERIC_TIMER_NS_IRQ_NUM, TIMER_PRIORITY + 1);
-    GenericTimerSetTimerValue(GENERIC_TIMER_ID0, 1);
+    InterruptSetPriority(RPR_TEST_TIMER_IRQ_NUM, TIMER_PRIORITY + 1);
+    GenericTimerSetTimerValue(RPR_TEST_TIMER_ID, 1);
+
 	if(interrupt_count == 2)
 	{
-		GenericTimerStop(GENERIC_TIMER_ID0);
-        GenericTimerInterruptDisable(GENERIC_TIMER_ID0);        
-		InterruptMask(GENERIC_TIMER_NS_IRQ_NUM);
+		GenericTimerStop(RPR_TEST_TIMER_ID);
+        GenericTimerInterruptDisable(RPR_TEST_TIMER_ID);        
+		InterruptMask(RPR_TEST_TIMER_IRQ_NUM);
 	}
 }
 
@@ -408,22 +423,22 @@ static void InterruptStepHandler(s32 vector, void *param)
 static u32 InterruptStep(void)
 {
 	/* stop timer */
-	GenericTimerStop(GENERIC_TIMER_ID1);
+	GenericTimerStop(RPR_TEST_TIMER_ID);
     
     /* setup and enable interrupt */
-    InterruptSetPriority(GENERIC_TIMER_NS_IRQ_NUM, TIMER_PRIORITY);
-    InterruptInstall(GENERIC_TIMER_NS_IRQ_NUM, InterruptStepHandler, NULL, NULL);
-    InterruptUmask(GENERIC_TIMER_NS_IRQ_NUM);
+    InterruptSetPriority(RPR_TEST_TIMER_IRQ_NUM, TIMER_PRIORITY);
+    InterruptInstall(RPR_TEST_TIMER_IRQ_NUM, InterruptStepHandler, NULL, NULL);
+    InterruptUmask(RPR_TEST_TIMER_IRQ_NUM);
 
-	GenericTimerSetTimerValue(GENERIC_TIMER_ID1, 1000);
-	GenericTimerInterruptEnable(GENERIC_TIMER_ID1);
-	GenericTimerStart(GENERIC_TIMER_ID1);
+	GenericTimerSetTimerValue(RPR_TEST_TIMER_ID, 1000);
+	GenericTimerInterruptEnable(RPR_TEST_TIMER_ID);
+	GenericTimerStart(RPR_TEST_TIMER_ID);
     INTERRUPT_ENABLE();
     fsleep_microsec(100);
     INTERRUPT_DISABLE();
-    GenericTimerStop(GENERIC_TIMER_ID1);
-    GenericTimerInterruptDisable(GENERIC_TIMER_ID1);        
-    InterruptMask(GENERIC_TIMER_NS_IRQ_NUM);
+    GenericTimerStop(RPR_TEST_TIMER_ID);
+    GenericTimerInterruptDisable(RPR_TEST_TIMER_ID);        
+    InterruptMask(RPR_TEST_TIMER_IRQ_NUM);
 
     u32 step = rpr_array[1] - rpr_array[0];
     return step;

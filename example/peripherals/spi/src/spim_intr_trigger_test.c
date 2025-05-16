@@ -208,9 +208,9 @@ static FError FSpimSetupInterrupt(FSpim *instance_p)
 
     InterruptSetTargetCpus(config_p->irq_num, cpu_id);
 
-    FSpimRegisterIntrruptHandler(instance_p, FSPIM_INTR_EVT_TX_OVERFLOW, FSpimTxFifoOverflowCallback, NULL);
-    FSpimRegisterIntrruptHandler(instance_p, FSPIM_INTR_EVT_RX_UNDERFLOW, FSpimRxFifoUnderflowCallback, NULL);
-    FSpimRegisterIntrruptHandler(instance_p, FSPIM_INTR_EVT_RX_OVERFLOW, FSpimRxFifoOverflowCallback, NULL);
+    FSpimRegisterInterruptHandler(instance_p, FSPIM_INTR_EVT_TX_OVERFLOW, FSpimTxFifoOverflowCallback, NULL);
+    FSpimRegisterInterruptHandler(instance_p, FSPIM_INTR_EVT_RX_UNDERFLOW, FSpimRxFifoUnderflowCallback, NULL);
+    FSpimRegisterInterruptHandler(instance_p, FSPIM_INTR_EVT_RX_OVERFLOW, FSpimRxFifoOverflowCallback, NULL);
 
     InterruptSetPriority(config_p->irq_num, config_p->irq_prority);
     /* register intr callback */

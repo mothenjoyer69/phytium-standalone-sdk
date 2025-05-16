@@ -177,7 +177,7 @@ static FError FI2cCalcTiming(FI2c *instance_p, u32 spk_cnt, FI2cSpeedCfg *speed_
     FASSERT(speed_cfg_p);
     FASSERT(instance_p);
     u32 speed_mode = speed_cfg_p->speed_mode;
-    u32 bus_clk_hz = FI2C_CLK_FREQ_HZ;
+    u32 bus_clk_hz = instance_p->config.ref_clk_hz;
     FError ret = FI2C_SUCCESS;
     const FI2cSpeedModeInfo *info_p = &i2c_speed_cfg[speed_mode];
     int fall_cnt, rise_cnt, min_t_low_cnt, min_t_high_cnt;
@@ -466,7 +466,7 @@ FError FI2cSetAddress(FI2c *instance_p, u32 work_mode, u32 slave_addr)
     FI2C_WRITE_REG32(base_addr, FI2C_CON_OFFSET, reg_val);
     FI2C_WRITE_REG32(base_addr, FI2C_RX_TL_OFFSET, 0);
     FI2C_WRITE_REG32(base_addr, FI2C_TX_TL_OFFSET, 0);
-    FI2C_SET_INTRRUPT_MASK(base_addr, 0); /* disable all intr */
+    FI2C_SET_INTERRUPT_MASK(base_addr, 0); /* disable all intr */
     if (FI2C_SUCCESS == ret)
     {
         ret = FI2cSetEnable(base_addr, TRUE);    /* enable i2c ctrl */

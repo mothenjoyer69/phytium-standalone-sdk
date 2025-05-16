@@ -376,28 +376,8 @@ extern "C"
 /* TIMER and TACHO */
 #define FTIMER_NUM 38U
 #define FTIMER_CLK_FREQ_HZ 50000000ULL /* 50MHz */
-#define FTIMER_TICK_PERIOD_NS 20U      /* 20ns */
 #define FTIMER_TACHO_IRQ_NUM(n) (226U + (n))
 #define FTIMER_TACHO_BASE_ADDR(n) (0x28054000U + 0x1000U * (n))
-
-
-#define FTACHO0_ID 0 
-#define FTACHO1_ID 1 
-#define FTACHO2_ID 2 
-#define FTACHO3_ID 3 
-#define FTACHO4_ID 4 
-#define FTACHO5_ID 5 
-#define FTACHO6_ID 6 
-#define FTACHO7_ID 7 
-#define FTACHO8_ID 8 
-#define FTACHO9_ID 9 
-#define FTACHO10_ID 10 
-#define FTACHO11_ID 11 
-#define FTACHO12_ID 12 
-#define FTACHO13_ID 13 
-#define FTACHO14_ID 14 
-#define FTACHO15_ID 15 
-#define FTACHO_NUM  16
 
 /* GDMA */
 #define FGDMA0_ID           0U
@@ -428,60 +408,6 @@ extern "C"
 #define FMIO_CONF_ADDR(n) FMIO_BASE_ADDR(n)+0x1000
 #define FMIO_IRQ_NUM(n) (124+n)
 #define FMIO_CLK_FREQ_HZ 50000000 /* 50MHz */
-
-
-#define  FMIO0_ID 0 
-#define  FMIO1_ID 1 
-#define  FMIO2_ID 2 
-#define  FMIO3_ID 3 
-#define  FMIO4_ID 4 
-#define  FMIO5_ID 5 
-#define  FMIO6_ID 6 
-#define  FMIO7_ID 7 
-#define  FMIO8_ID 8 
-#define  FMIO9_ID 9 
-#define  FMIO10_ID 10 
-#define  FMIO11_ID 11 
-#define  FMIO12_ID 12 
-#define  FMIO13_ID 13 
-#define  FMIO14_ID 14 
-#define  FMIO15_ID 15 
-#define  FMIO_NUM 16
-
-/*I2C0 -> PMBUS0
-* I2C1 -> PMBUS1
-* I2C2 -> SMBUS0
-*/
-
-
-#define FI2C0_ID 0
-#define FI2C1_ID 1
-#define FI2C2_ID 2
-#define FI2C_NUM 3
-
-#define FI2C0_BASE_ADDR 0x28011000
-#define FI2C1_BASE_ADDR 0x28012000
-#define FI2C2_BASE_ADDR 0x28013000
-
-#define FI2C0_IRQ_NUM 121
-#define FI2C1_IRQ_NUM 122
-#define FI2C2_IRQ_NUM 123
-
-#define FI2C_CLK_FREQ_HZ 50000000 /* 50MHz */
-
-/* SDIF */
-#define FSDIF0_ID  0
-#define FSDIF1_ID  1
-#define FSDIF_NUM  2
-
-
-#define FSDIF0_BASE_ADDR 0x28000000U
-#define FSDIF1_BASE_ADDR 0x28001000U
-
-#define FSDIF0_IRQ_NUM 104U
-#define FSDIF1_IRQ_NUM 105U
-
-#define FSDIF_CLK_FREQ_HZ (1200000000UL) /* 1.2GHz */
 
 /* NAND */
 #define FNAND_NUM 1U
@@ -590,8 +516,7 @@ extern "C"
 /* LSD Config */
 #define FLSD_CONFIG_BASE            0x2807E000U
 #define FLSD_NAND_MMCSD_HADDR       0xC0U
-#define FLSD_CK_STOP_CONFIG0_HADDR  0x10U
-#define FLSD_PWM_HADDR              0x20    /* bit0-bit7 corresponds to pwm0-pwm7 */
+#define FLSD_PWM_HADDR              0x20U
 
 /* USB3 */
 #define FUSB3_ID_0 0U

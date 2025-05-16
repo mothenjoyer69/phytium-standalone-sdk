@@ -1,3 +1,23 @@
+# Phytium Standalone SDK 2025-05-16 ChangeLog
+
+Change Log since 2025-05-13
+
+## driver
+
+- modify pwm, tacho, i2c and mio drivers and parameters
+
+## example
+
+- modify pwm, tacho, i2c examples
+
+# Phytium Standalone SDK 2025-05-12 ChangeLog
+
+Change Log since 2025-05-07
+
+## common
+
+- Use macro definitions to provide timer selection for rpr step.
+
 # Phytium Standalone SDK 2025-05-07 ChangeLog
 
 Change Log since 2025-05-06
@@ -16,7 +36,7 @@ Change Log since 2025-04-30
 
 ## board
 
-- add e2000d gpio5-9 iomux 
+- add e2000d gpio5-9 iomux
 
 # Phytium Standalone SDK 2025-04-30 ChangeLog
 

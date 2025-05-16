@@ -33,14 +33,14 @@ const FDcConfig fdc_config[FDCDP_INSTANCE_NUM] =
         .instance_id = FDCDP_ID0,                  /* dc id */
         .dcch_base_addr = FDC0_CHANNEL_BASE_OFFSET, /* DC channel register address*/
         .dcctrl_base_addr = FDC_CTRL_BASE_OFFSET,   /* DC control register address */
-        .irq_num = FDCDP_IRQ_NUM,                   /* Device intrrupt id */
+        .irq_num = FDCDP_IRQ_NUM,                   /* Device interrupt id */
     },
     [FDCDP_ID1] =
     {
         .instance_id = FDCDP_ID1,                  /* dc id */
         .dcch_base_addr = FDC1_CHANNEL_BASE_OFFSET, /* DC channel register address*/
         .dcctrl_base_addr = FDC_CTRL_BASE_OFFSET,   /* DC control register address */
-        .irq_num = FDCDP_IRQ_NUM,            /* Device intrrupt id */
+        .irq_num = FDCDP_IRQ_NUM,            /* Device interrupt id */
     }
 };
 
@@ -51,7 +51,7 @@ const FDpConfig fdp_config[FDCDP_INSTANCE_NUM] =
         .instance_id = FDCDP_ID0,                 /* dp id */
         .dp_channe_base_addr = FDP0_CHANNEL_BASE_OFFSET, /* DP channel register address*/
         .dp_phy_base_addr = FDP0_PHY_BASE_OFFSET,    /* DP phy register address */
-        .irq_num = FDCDP_IRQ_NUM,           /* Device intrrupt id */
+        .irq_num = FDCDP_IRQ_NUM,           /* Device interrupt id */
     },
 
     [FDCDP_ID1] =
@@ -59,7 +59,7 @@ const FDpConfig fdp_config[FDCDP_INSTANCE_NUM] =
         .instance_id = FDCDP_ID1,                 /* dp id */
         .dp_channe_base_addr = FDP1_CHANNEL_BASE_OFFSET, /* DP channel register address*/
         .dp_phy_base_addr = FDP1_PHY_BASE_OFFSET,    /* DP phy register address */
-        .irq_num = FDCDP_IRQ_NUM,           /* Device intrrupt id */
+        .irq_num = FDCDP_IRQ_NUM,           /* Device interrupt id */
     }
 
 };

@@ -241,7 +241,7 @@ void FI2cCtrlDisable(uintptr addr)
 {
     FI2C_WRITE_REG32(addr, FI2C_RX_TL_OFFSET, 0);
     FI2C_WRITE_REG32(addr, FI2C_TX_TL_OFFSET, 0);
-    FI2C_SET_INTRRUPT_MASK(addr, 0); /* disable all intr */
+    FI2C_SET_INTERRUPT_MASK(addr, 0); /* disable all intr */
 
     FI2cSetEnable(addr, FALSE); /* disable i2c ctrl */
 

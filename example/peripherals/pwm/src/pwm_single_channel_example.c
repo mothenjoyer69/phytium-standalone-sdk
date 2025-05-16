@@ -56,32 +56,6 @@ static FPwmConfig pwm_config;
 /************************** Function Prototypes ******************************/
 
 /************************** Function *****************************************/
-
-static void FPwmCounterIrqCallback(void *args)
-{
-    FPwmCtrl *instance_p = (FPwmCtrl *)args;
-    FPWM_INFO("Pwm%d irq counter callback.", instance_p->config.instance_id);
-}
-
-static void FPwmFifoEmptyIrqCallback(void *args)
-{
-    FPwmCtrl *instance_p = (FPwmCtrl *)args;
-    FPWM_INFO("Pwm%d irq fifo empty callback", instance_p->config.instance_id);
-}
-
-static void FPwmIrqSet(FPwmCtrl *instance_p, u32 channel)
-{
-    u32 cpu_id;
-    GetCpuId(&cpu_id);
-    InterruptSetTargetCpus(instance_p->config.irq_num[channel], cpu_id);
-    FPwmRegisterInterruptHandler(instance_p, FPWM_INTR_EVENT_COUNTER,FPwmCounterIrqCallback, (void *)instance_p);
-    FPwmRegisterInterruptHandler(instance_p, FPWM_INTR_EVENT_FIFO_EMPTY,FPwmFifoEmptyIrqCallback, (void *)instance_p);
-
-    InterruptSetPriority(instance_p->config.irq_num[channel], instance_p->config.irq_prority[channel]);
-    InterruptInstall(instance_p->config.irq_num[channel], FPwmIntrHandler, (void *)instance_p, "pwm");
-    InterruptUmask(instance_p->config.irq_num[channel]);
-}
-
 int FPwmSingleChannelExample()
 {
     u32 ret = FPWM_SUCCESS;
@@ -120,8 +94,6 @@ int FPwmSingleChannelExample()
         goto exit;
     }
 
-    /*enable channel_0 interrupt*/
-    FPwmIrqSet(&pwm_ctrl, PWM_TEST_CHANNEL);
     /*enable pwm channel_0*/
     FPwmEnable(&pwm_ctrl, PWM_TEST_CHANNEL);
     for (int i = 0; i < PWM_PULSE_CHANGE_TIME; i++)
@@ -132,9 +104,6 @@ int FPwmSingleChannelExample()
         printf("count= %d, pwm_pulse = %d\n", i, pwm_cfg.pwm_pulse);
         fsleep_seconds(1);
     }
-
-    /* interrupt deinit */
-    InterruptMask(pwm_ctrl.config.irq_num[PWM_TEST_CHANNEL]);  
 
     /*disable pwm*/
     FPwmDisable(&pwm_ctrl, PWM_TEST_CHANNEL);

@@ -52,6 +52,17 @@ config BOOTUP_DEBUG_PRINTS
         Enable Bootup debug printing
 
 
+choice
+    prompt "Rpr test use timer"
+    default USE_NS_GTIMER
+
+config USE_NS_GTIMER
+    bool "Use NS physical generic timer"
+
+config USE_VIRTUAL_GTIMER
+    bool "Use virtual generic timer"
+
+endchoice
 
 config USE_DEFAULT_INTERRUPT_CONFIG
     bool

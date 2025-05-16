@@ -158,7 +158,7 @@ static void FPwmTimCtrlModeSet(FPwmCtrl *pctrl, u32 channel, FPwmTimCtrlMode mod
  * @param {u32} channel, pwm module's channel, 0/1
  * @return
  */
-static void FPwmTimInterruptEnable(FPwmCtrl *pctrl, u32 channel)
+_UNUSED static void FPwmTimInterruptEnable(FPwmCtrl *pctrl, u32 channel)
 {
     FASSERT(pctrl != NULL);
     u32 reg_val = 0;
@@ -666,9 +666,6 @@ FError FPwmVariableSet(FPwmCtrl *pctrl, u32 channel, FPwmVariableConfig *pwm_cfg
     /* bit[2]:set tim_ctrl Mode */
     FPwmTimCtrlModeSet(pctrl, channel, pwm_cfg_p->tim_ctrl_mode);
 
-    /* bit[4,5]:set tim_ctrl interrput */
-    FPwmTimInterruptEnable(pctrl, channel);
-
     /*bit[16~27]: set tim_ctrl DIV 0~4095 */
     FPwmDivSet(pctrl, channel, pwm_cfg_p->tim_ctrl_div);
 
@@ -677,10 +674,6 @@ FError FPwmVariableSet(FPwmCtrl *pctrl, u32 channel, FPwmVariableConfig *pwm_cfg
 
     /*bit[2]:pwm control mode, input capture or output compare  */
     FPwmCtrlModeSet(pctrl, channel);
-
-    /*bit[3]:pwm control mode irq */
-    FPwmInterruptEnable(pctrl, channel, FPWM_INTR_EVENT_COUNTER);
-    FPwmInterruptEnable(pctrl, channel, FPWM_INTR_EVENT_FIFO_EMPTY);
 
     /*bit[4~6]:pwm ctrl polarity config CMP:0b100*/
     FPwmPolaritySet(pctrl, channel, pwm_cfg_p->pwm_polarity);

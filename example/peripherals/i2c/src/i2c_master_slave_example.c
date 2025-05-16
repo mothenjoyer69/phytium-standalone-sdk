@@ -180,12 +180,16 @@ FError FI2cMioSlaveInit(u32 address, u32 speed_rate)
     slave_p->first_write = TRUE;
 
     /* set the mio slave configuration,set the mio function as i2c */
-    input_cfg.instance_id = SLAVE_MIO;
+    memset(&input_cfg, 0, sizeof(input_cfg));
     input_cfg.base_addr = FMioFuncGetAddress(&slave_mio_ctrl, FMIO_FUNC_SET_I2C);
     input_cfg.irq_num = FMioFuncGetIrqNum(&slave_mio_ctrl, FMIO_FUNC_SET_I2C);
-    input_cfg.use_7bit_addr = TRUE;
     input_cfg.irq_prority = 0;
     input_cfg.ref_clk_hz = FMIO_CLK_FREQ_HZ;
+    input_cfg.work_mode = FI2C_MASTER;
+    input_cfg.use_7bit_addr = TRUE;
+    input_cfg.speed_rate = FI2C_SPEED_STANDARD_RATE;
+    input_cfg.auto_calc = TRUE;
+
     /* Initialization */
     status = FI2cCfgInitialize(instance_p, &input_cfg);
     if (FI2C_SUCCESS != status)
@@ -207,7 +211,6 @@ FError FI2cMioSlaveInit(u32 address, u32 speed_rate)
         return status;
     }
     
-
     FI2cSlaveRegisterIntrHandler(instance_p, FI2C_EVT_SLAVE_WRITE_RECEIVED, FI2cSlaveWriteReceived);
     FI2cSlaveRegisterIntrHandler(instance_p, FI2C_EVT_SLAVE_READ_PROCESSED, FI2cSlaveReadProcessed);
     FI2cSlaveRegisterIntrHandler(instance_p, FI2C_EVT_SLAVE_READ_REQUESTED, FI2cSlaveReadRequest);
@@ -253,14 +256,17 @@ FError FI2cMioMasterInit(u32 address, u32 speed_rate)
 
     FIOPadSetMioMux(MASTER_MIO);
 
-    memset(instance_p, 0, sizeof(*instance_p));
     /* get standard config of i2c */
-    input_cfg = *FI2cLookupConfig(MASTER_MIO);
+    memset(&input_cfg, 0, sizeof(input_cfg));
     /* set the mio master configuration,set the mio function as i2c */
     input_cfg.base_addr = FMioFuncGetAddress(&master_mio_ctrl, FMIO_FUNC_SET_I2C);
     input_cfg.irq_num = FMioFuncGetIrqNum(&master_mio_ctrl, FMIO_FUNC_SET_I2C);
+    input_cfg.irq_prority = 0;
     input_cfg.ref_clk_hz = FMIO_CLK_FREQ_HZ;
+    input_cfg.work_mode = FI2C_MASTER;
     input_cfg.use_7bit_addr = TRUE;
+    input_cfg.speed_rate = FI2C_SPEED_STANDARD_RATE;
+    input_cfg.auto_calc = TRUE;
     /* Initialization */
     status = FI2cCfgInitialize(instance_p, &input_cfg);
 
@@ -355,7 +361,7 @@ FError FI2cSlaveInit(u32 address, u32 speed_rate)
 
     if (FI2C_SUCCESS != status)
     {
-        FI2CMS_ERROR("Setup slave I2c intrrupt failed, ret: 0x%x\r\n", status);
+        FI2CMS_ERROR("Setup slave I2c interrupt failed, ret: 0x%x\r\n", status);
         return status;
     }
 

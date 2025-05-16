@@ -34,7 +34,7 @@
 /***************** Macros (Inline Functions) Definitions *********************/
 
 /************************** Variable Definitions *****************************/
-
+#if defined(FI2C_NUM)
 extern const FI2cConfig FI2C_CONFIG_TBL[FI2C_NUM];
 /************************** Function Prototypes ******************************/
 /**
@@ -59,3 +59,4 @@ const FI2cConfig *FI2cLookupConfig(u32 instance_id)
 
     return (const FI2cConfig *)ptr;
 }
+#endif

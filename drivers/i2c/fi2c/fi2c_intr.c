@@ -152,9 +152,9 @@ static void FI2cMasterIntrTxEmptyHandler(FI2c *instance_p)
         {
             instance_p->status = STATUS_IDLE;
         }
-        intr_mask = FI2C_GET_INTRRUPT_MASK(instance_p->config.base_addr);
+        intr_mask = FI2C_GET_INTERRUPT_MASK(instance_p->config.base_addr);
         intr_mask &= ~(FI2C_INTR_TX_EMPTY);
-        FI2C_SET_INTRRUPT_MASK(instance_p->config.base_addr, intr_mask);
+        FI2C_SET_INTERRUPT_MASK(instance_p->config.base_addr, intr_mask);
     }
 }
 
@@ -180,9 +180,9 @@ static void FI2cMasterIntrRxFullHandler(FI2c *instance_p)
     {
         instance_p->rxframe.rx_cnt = 0;
         instance_p->status = STATUS_IDLE;
-        intr_mask = FI2C_GET_INTRRUPT_MASK(base_addr);
+        intr_mask = FI2C_GET_INTERRUPT_MASK(base_addr);
         intr_mask &= ~(FI2C_INTR_RX_FULL);
-        FI2C_SET_INTRRUPT_MASK(base_addr, intr_mask);
+        FI2C_SET_INTERRUPT_MASK(base_addr, intr_mask);
         FI2cFlushRxFifo(base_addr);
     }
 }
@@ -215,7 +215,7 @@ void FI2cMasterIntrHandler(s32 vector, void *param)
         FI2C_ERROR("last error: 0x%x", last_err);
         FI2C_ERROR("abort source: 0x%x,please see the FI2C_TX_ABRT_SOURCE_OFFSET register", FI2C_READ_REG32(base_addr, FI2C_TX_ABRT_SOURCE_OFFSET));
         instance_p->status = STATUS_ERROR;
-        FI2C_SET_INTRRUPT_MASK(base_addr, 0); /* disable all intr */
+        FI2C_SET_INTERRUPT_MASK(base_addr, 0); /* disable all intr */
         FI2C_READ_REG32(base_addr, FI2C_CLR_TX_ABRT_OFFSET);
         FI2C_WRITE_REG32(base_addr, FI2C_ENABLE_OFFSET, 1);
         FI2cMasterCallEvtHandler(instance_p, FI2C_EVT_MASTER_TRANS_ABORTED, &val);
@@ -269,7 +269,7 @@ u32 FI2cGetIntr(FI2c *instance_p)
         return FI2C_ERR_NOT_READY;
     }
 
-    return FI2C_GET_INTRRUPT_MASK(base_addr);
+    return FI2C_GET_INTERRUPT_MASK(base_addr);
 }
 /**
  * @name: FI2cMasterSetupIntr
@@ -308,7 +308,7 @@ FError FI2cMasterSetupIntr(FI2c *instance_p, u32 mask)
             FI2C_INFO("evt :%d.is default.\r\n", evt);
         }
     }
-    FI2C_SET_INTRRUPT_MASK(base_addr, mask);
+    FI2C_SET_INTERRUPT_MASK(base_addr, mask);
 
     return FI2C_SUCCESS;
 }
@@ -442,9 +442,9 @@ FError FI2cSlaveSetupIntr(FI2c *instance_p)
     }
     FI2C_SET_RX_TL(instance_p->config.base_addr, 0);/* 0 表示接收缓冲区大于等于 1 时触发中断 */
     FI2C_SET_TX_TL(instance_p->config.base_addr, 0);/* 0 表示发送缓冲区大于等于 1 时触发中断 */
-    mask = FI2C_GET_INTRRUPT_MASK(base_addr);
+    mask = FI2C_GET_INTERRUPT_MASK(base_addr);
     mask |= (FI2C_INTR_SLAVE_DEF_MASK);
-    FI2C_SET_INTRRUPT_MASK(base_addr, mask);
+    FI2C_SET_INTERRUPT_MASK(base_addr, mask);
 
     return FI2C_SUCCESS;
 }

@@ -18,7 +18,7 @@ menu "Sfud configuration"
         config SFUD_TRANS_MODE_POLL_FIFO
             bool "Poll"
 
-        config SFUD_TRANS_MODE_INTRRUPT
+        config SFUD_TRANS_MODE_INTERRUPT
             bool "Interrupt"
 			
 		config SFUD_TRANS_MODE_DDMA

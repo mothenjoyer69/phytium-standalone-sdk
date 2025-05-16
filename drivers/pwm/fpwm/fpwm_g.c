@@ -56,6 +56,7 @@ const FPwmConfig FPwmConfigTbl[FPWM_NUM] =
         .irq_prority[FPWM_CHANNEL_1] = 0,
         .instance_name = "PWM_CTRL1",
     },
+#if defined(SOC_TARGET_E2000S)
     [FPWM2_ID] =
     {
         .instance_id = FPWM2_ID,
@@ -82,7 +83,6 @@ const FPwmConfig FPwmConfigTbl[FPWM_NUM] =
         .irq_prority[FPWM_CHANNEL_1] = 0,
         .instance_name = "PWM_CTRL3",
     },
-#if defined(SOC_TARGET_E2000S)
     [FPWM4_ID] =
     {
         .instance_id = FPWM4_ID,

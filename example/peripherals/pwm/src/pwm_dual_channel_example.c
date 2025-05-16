@@ -41,10 +41,6 @@
     #warning "Please include sdkconfig.h"
 #endif
 
-#if !defined(CONFIG_FIREFLY_DEMO_BOARD)
-    #error "This example support only PhytiumPi !!!"
-#endif
-
 #include "pwm_common.h"
 #include "pwm_dual_channel_example.h"
 /************************** Constant Definitions *****************************/
@@ -60,32 +56,6 @@ static FPwmConfig pwm_config;
 /************************** Function Prototypes ******************************/
 
 /************************** Function *****************************************/
-
-static void FPwmCounterIrqCallback(void *args)
-{
-    FPwmCtrl *instance_p = (FPwmCtrl *)args;
-    FPWM_INFO("Pwm%d irq counter callback.", instance_p->config.instance_id);
-}
-
-static void FPwmFifoEmptyIrqCallback(void *args)
-{
-    FPwmCtrl *instance_p = (FPwmCtrl *)args;
-    FPWM_INFO("Pwm%d irq fifo empty callback", instance_p->config.instance_id);
-}
-
-static void FPwmIrqSet(FPwmCtrl *instance_p, u32 channel)
-{
-    u32 cpu_id;
-    GetCpuId(&cpu_id);
-    InterruptSetTargetCpus(instance_p->config.irq_num[channel], cpu_id);
-    FPwmRegisterInterruptHandler(instance_p, FPWM_INTR_EVENT_COUNTER,FPwmCounterIrqCallback, (void *)instance_p);
-    FPwmRegisterInterruptHandler(instance_p, FPWM_INTR_EVENT_FIFO_EMPTY,FPwmFifoEmptyIrqCallback, (void *)instance_p);
-
-    InterruptSetPriority(instance_p->config.irq_num[channel], instance_p->config.irq_prority[channel]);
-    InterruptInstall(instance_p->config.irq_num[channel], FPwmIntrHandler, (void *)instance_p, "pwm");
-    InterruptUmask(instance_p->config.irq_num[channel]);
-}
-
 int FPwmDualChannelExample()
 {
     u32 ret = FPWM_SUCCESS;
@@ -141,11 +111,6 @@ int FPwmDualChannelExample()
         goto exit;
     }
 
-    /*enable channel_0 interrupt*/
-    FPwmIrqSet(&pwm_ctrl, FPWM_CHANNEL_0);
-    /*enable channel_1 interrupt*/
-    FPwmIrqSet(&pwm_ctrl, FPWM_CHANNEL_1);
-
     /*enable pwm channel_0*/
     FPwmEnable(&pwm_ctrl, FPWM_CHANNEL_0);
     /*enable pwm channel_1*/
@@ -159,11 +124,7 @@ int FPwmDualChannelExample()
         FPwmPulseSet(&pwm_ctrl, FPWM_CHANNEL_1, pwm_cfg.pwm_pulse);
         printf("count= %d, pwm_pulse = %d\n", i, pwm_cfg.pwm_pulse);
         fsleep_seconds(1);
-    }
-
-    /* interrupt deinit */
-    InterruptMask(pwm_ctrl.config.irq_num[FPWM_CHANNEL_0]);
-    InterruptMask(pwm_ctrl.config.irq_num[FPWM_CHANNEL_1]);    
+    } 
 
     /*disable pwm*/
     FPwmDisable(&pwm_ctrl, FPWM_CHANNEL_0);

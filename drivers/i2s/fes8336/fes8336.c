@@ -111,7 +111,7 @@ FError FEs8336Init(void)
     FMioCtrl *pctrl = &es8336;
     const FMioConfig *mioconfig_p ;
     FI2c *instance_p = &master_device;
-    FI2cConfig i2cconfig;
+    FI2cConfig i2c_config;
 
     mioconfig_p = FMioLookupConfig(ES8336_MIO);
     if (NULL == mioconfig_p)
@@ -126,14 +126,19 @@ FError FEs8336Init(void)
         printf("ES8336_MIO MioInit error.\r\n");
         return ret;
     }
-    /* get standard config of i2c */
-    i2cconfig = *FI2cLookupConfig(FI2C0_ID);
+
     /* Modify configuration */
-    i2cconfig.base_addr = FMioFuncGetAddress(pctrl, FMIO_FUNC_SET_I2C);
-    i2cconfig.irq_num = FMioFuncGetIrqNum(pctrl, FMIO_FUNC_SET_I2C);
-    FI2cDeInitialize(instance_p);
+    memset(&i2c_config, 0, sizeof(i2c_config));
+    i2c_config.base_addr = FMioFuncGetAddress(pctrl, FMIO_FUNC_SET_I2C);
+    i2c_config.irq_num = FMioFuncGetIrqNum(pctrl, FMIO_FUNC_SET_I2C);
+    i2c_config.irq_prority = 0;
+    i2c_config.ref_clk_hz = FMIO_CLK_FREQ_HZ;
+    i2c_config.work_mode = FI2C_MASTER;
+    i2c_config.use_7bit_addr = TRUE;
+    i2c_config.speed_rate = FI2C_SPEED_STANDARD_RATE;
+    i2c_config.auto_calc = TRUE;
     /* Initialization */
-    ret = FI2cCfgInitialize(instance_p, &i2cconfig);
+    ret = FI2cCfgInitialize(instance_p, &i2c_config);
     if (ret != FES8336_SUCCESS)
     {
         return ret;

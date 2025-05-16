@@ -46,6 +46,7 @@
  * @name: FI2C_CONFIG_TBL
  * @msg: I2C驱动的默认配置参数
  */
+#if defined(FI2C_NUM)
 const FI2cConfig FI2C_CONFIG_TBL[FI2C_NUM] =
 {
     [FI2C0_ID] =
@@ -110,3 +111,4 @@ const FI2cConfig FI2C_CONFIG_TBL[FI2C_NUM] =
     }
 #endif    
 };
+#endif
