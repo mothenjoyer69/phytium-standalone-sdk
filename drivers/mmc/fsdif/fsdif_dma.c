@@ -1,14 +1,17 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc.
- * All Rights Reserved.
+ * Copyright (C) 2022, Phytium Technology Co., Ltd.   All Rights Reserved.
  *
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
  *
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details.
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
  *
  * FilePath: fsdif_dma.c
@@ -23,13 +26,7 @@
  * 2.0   zhugengyu  2023/9/16    rename as sdif, support SD 3.0 and rework clock timing
  */
 /***************************** Include Files *********************************/
-#include <string.h>
-
-#include "fio.h"
 #include "fdrivers_port.h"
-#include "fassert.h"
-#include "ftypes.h"
-
 #include "fsdif_hw.h"
 #include "fsdif.h"
 
@@ -45,8 +42,7 @@
 #define FSDIF_DEBUG(format, ...)   FT_DEBUG_PRINT_D(FSDIF_DEBUG_TAG, format, ##__VA_ARGS__)
 
 /************************** Function Prototypes ******************************/
-extern FError FSdifTransferCmd(FSdif *const instance_p, FSdifCmdData *const cmd_data_p);
-extern FError FSdifPollWaitBusyCard(FSdif *const instance_p);
+FError FSdifTransferCmd(FSdif *const instance_p, FSdifCmdData *const cmd_data_p);
 
 /*****************************************************************************/
 /**
@@ -59,7 +55,7 @@ extern FError FSdifPollWaitBusyCard(FSdif *const instance_p);
 static void FSdifDumpDMADescriptor(FSdif *const instance_p, u32 desc_in_use)
 {
     u32 loop;
-    volatile FSdifIDmaDesc *cur_desc = NULL;
+    FSdifIDmaDesc *cur_desc = NULL;
     FUNUSED(cur_desc);
     if (instance_p->desc_list.first_desc)
     {
@@ -79,6 +75,7 @@ static void FSdifDumpDMADescriptor(FSdif *const instance_p, u32 desc_in_use)
     }
 }
 
+#ifndef FIO_SCATTERED_DMA
 /**
  * @name: FSdifSetupDMADescriptor
  * @msg: setup DMA descriptor list before do transcation
@@ -86,12 +83,12 @@ static void FSdifDumpDMADescriptor(FSdif *const instance_p, u32 desc_in_use)
  * @param {FSdif} *instance_p, instance of controller
  * @param {FSdifData} *data_p, data in transcation
  */
-static FError FSdifSetupDMADescriptor(FSdif *const instance_p, FSdifData *data_p)
+FError FSdifSetupDMADescriptor(FSdif *const instance_p, FSdifData *data_p)
 {
     FASSERT(data_p && data_p->buf);
     FASSERT(instance_p->desc_list.first_desc);
     FSdifIDmaDescList *desc_list = &instance_p->desc_list;
-    volatile FSdifIDmaDesc *cur_desc = NULL;
+    FSdifIDmaDesc *cur_desc = NULL;
     u32 desc_num = 1U;
     /* num of blocks can be transferred by one descriptor */
     u32 desc_blocks = instance_p->desc_list.desc_trans_sz / data_p->blksz;
@@ -142,7 +139,7 @@ static FError FSdifSetupDMADescriptor(FSdif *const instance_p, FSdifData *data_p
         cur_desc->len = (u32)(trans_blocks * data_p->blksz);
 
         /* set data buffer for transfer */
-        if (buff_addr % data_p->blksz) /* make sure buffer aligned and not cross page boundary */
+        if (buff_addr % FSDIF_DMA_BUF_ALIGMENT) /* make sure buffer aligned and not cross page boundary */
         {
             FSDIF_ERROR("Data buffer 0x%x do not align to %d.", buff_addr, data_p->blksz);
             return FSDIF_ERR_DMA_BUF_UNALIGN;
@@ -182,6 +179,7 @@ static FError FSdifSetupDMADescriptor(FSdif *const instance_p, FSdifData *data_p
     FSdifDumpDMADescriptor(instance_p, desc_num);
     return FSDIF_SUCCESS;                
 }
+#endif
 
 /**
  * @name: FSdifDMATransferData
@@ -193,6 +191,7 @@ static FError FSdifSetupDMADescriptor(FSdif *const instance_p, FSdifData *data_p
 static FError FSdifDMATransferData(FSdif *const instance_p, FSdifData *data_p)
 {
     FASSERT(data_p);
+    FASSERT(data_p->buf);
     FError ret = FSDIF_SUCCESS;
     uintptr base_addr = instance_p->config.base_addr;
 
@@ -200,11 +199,11 @@ static FError FSdifDMATransferData(FSdif *const instance_p, FSdifData *data_p)
     FSdifSetInterruptMask(instance_p, FSDIF_GENERAL_INTR, FSDIF_INTS_DATA_MASK, TRUE);
     FSdifSetInterruptMask(instance_p, FSDIF_IDMA_INTR, FSDIF_DMAC_INTS_MASK, TRUE);
 
-    /* fill transfer buffer to DMA descriptor */
-    ret = FSdifSetupDMADescriptor(instance_p, data_p);
-    if (FSDIF_SUCCESS != ret)
+    if ((instance_p->desc_list.first_desc_dma == 0) || 
+        (instance_p->desc_list.first_desc_dma % FSDIF_DMA_DESC_ALIGMENT))
     {
-        return ret;
+        FSDIF_ERROR("Invalid descriptor@%p", instance_p->desc_list.first_desc_dma);
+        return FSDIF_ERR_DMA_BUF_UNALIGN;
     }
 
     FSDIF_INFO("Descriptor@%p, trans bytes: %d, block size: %d",
@@ -234,7 +233,6 @@ FError FSdifDMATransfer(FSdif *const instance_p, FSdifCmdData *const cmd_data_p)
     FError ret = FSDIF_SUCCESS;
     uintptr base_addr = instance_p->config.base_addr;
 
-    cmd_data_p->success = FALSE; /* reset cmd transfer status */
     instance_p->cur_cmd = cmd_data_p;
 
     if (FT_COMPONENT_IS_READY != instance_p->is_ready)
@@ -257,113 +255,35 @@ FError FSdifDMATransfer(FSdif *const instance_p, FSdifCmdData *const cmd_data_p)
         return FSDIF_ERR_NO_CARD;
     }
 
-    /* wait previous command finished and card not busy */
-    ret = FSdifPollWaitBusyCard(instance_p);
-    if (FSDIF_SUCCESS != ret)
+    /* check if previous command finished and card not busy */
+    if (FSdifCheckCardBusy(instance_p))
     {
-        return ret;
+        return FSDIF_ERR_BUSY;
     }
 
     FSDIF_WRITE_REG(base_addr, FSDIF_RAW_INTS_OFFSET, 0xffffe);
 
-    /* reset fifo and DMA before transfer */
-
-    ret = FSdifResetCtrl(base_addr, FSDIF_CNTRL_FIFO_RESET | FSDIF_CNTRL_DMA_RESET);
-    if (FSDIF_SUCCESS != ret)
-    {
-        return ret;
-    }
-
-    /* enable use of DMA */
-    FSDIF_SET_BIT(base_addr, FSDIF_CNTRL_OFFSET, FSDIF_CNTRL_USE_INTERNAL_DMAC);
-    FSDIF_SET_BIT(base_addr, FSDIF_BUS_MODE_OFFSET, FSDIF_BUS_MODE_DE);
-
     if (NULL != cmd_data_p->data_p) /* transfer data */
     {
-        ret = FSdifDMATransferData(instance_p,
-                                   cmd_data_p->data_p);
-    }
-
-    if (FSDIF_SUCCESS == ret) /* transfer command */
-    {
-        ret = FSdifTransferCmd(instance_p, cmd_data_p);
-    }
-
-    return ret;
-}
-
-/**
- * @name: FSdifPollWaitDMAEnd
- * @msg: Wait DMA transfer finished by poll
- * @return {FError} FSDIF_SUCCESS if wait success, otherwise wait failed
- * @param {FSdif} *instance_p, SDIF controller instance
- * @param {FSdifCmdData} *cmd_data_p, contents of transfer command and data
- * @param {FSdifRelaxHandler} relax, handler of relax when wait busy
- */
-FError FSdifPollWaitDMAEnd(FSdif *const instance_p, FSdifCmdData *const cmd_data_p)
-{
-    FASSERT(instance_p);
-    FASSERT(cmd_data_p);
-    FError ret = FSDIF_SUCCESS;
-    u32 reg_val;
-    int delay;
-    const boolean read = cmd_data_p->flag & FSDIF_CMD_FLAG_READ_DATA;
-    uintptr base_addr = instance_p->config.base_addr;
-    const u32 wait_bits = (NULL == cmd_data_p->data_p) ? FSDIF_INT_CMD_BIT : (FSDIF_INT_CMD_BIT | FSDIF_INT_DTO_BIT);
-
-    if (FT_COMPONENT_IS_READY != instance_p->is_ready)
-    {
-        FSDIF_ERROR("Device is not yet initialized!!!");
-        return FSDIF_ERR_NOT_INIT;
-    }
-
-    if (FSDIF_IDMA_TRANS_MODE != instance_p->config.trans_mode)
-    {
-        FSDIF_ERROR("Device is not configure in DMA transfer mode.");
-        return FSDIF_ERR_INVALID_STATE;
-    }
-
-    /* wait command done or data timeout */
-    delay = FSDIF_TIMEOUT;
-    do
-    {
-        reg_val = FSdifGetRawStatus(base_addr);
-
-        if (delay % 1000 == 0)
+        /* reset fifo and DMA before transfer */
+        ret = FSdifResetCtrl(base_addr, FSDIF_CNTRL_FIFO_RESET | FSDIF_CNTRL_DMA_RESET);
+        if (FSDIF_SUCCESS != ret)
         {
-            FSDIF_DEBUG("reg_val = 0x%x", reg_val);
+            return ret;
         }
 
-        if (instance_p->relax_handler)
+        /* enable use of DMA */
+        FSDIF_SET_BIT(base_addr, FSDIF_CNTRL_OFFSET, FSDIF_CNTRL_USE_INTERNAL_DMAC);
+        FSDIF_SET_BIT(base_addr, FSDIF_BUS_MODE_OFFSET, FSDIF_BUS_MODE_DE);
+
+        ret = FSdifDMATransferData(instance_p, cmd_data_p->data_p);
+        if (FSDIF_SUCCESS != ret)
         {
-            instance_p->relax_handler();
-        }
-    }
-    while (((wait_bits & reg_val) != wait_bits) && (--delay > 0));
-
-    /* clear status to ack data done */
-    FSdifClearRawStatus(base_addr);
-
-    if (((wait_bits & reg_val) != wait_bits) && (delay <= 0))
-    {
-        FSDIF_ERROR("Wait cmd done timeout, raw ints: 0x%x.", reg_val);
-        return FSDIF_ERR_CMD_TIMEOUT;
-    }
-
-    if (NULL != cmd_data_p->data_p) /* wait data transfer done or timeout */
-    {
-        /* invalidate cache of transfer buffer */
-        if (read)
-        {
-            FSDIF_DATA_BARRIER();
+            return ret;
         }
     }
 
-    if (FSDIF_SUCCESS == ret)
-    {
-        ret = FSdifGetCmdResponse(instance_p, cmd_data_p);
-    }
-
+    ret = FSdifTransferCmd(instance_p, cmd_data_p); /* transfer command */
     return ret;
 }
 
@@ -372,10 +292,10 @@ FError FSdifPollWaitDMAEnd(FSdif *const instance_p, FSdifCmdData *const cmd_data
  * @msg: Setup DMA descriptor for SDIF controller instance
  * @return {FError} FSDIF_SUCCESS if setup done, otherwise failed
  * @param {FSdif} *instance_p, SDIF controller instance
- * @param {volatile FSdifIDmaDesc} *desc, first item in DMA descriptor lists
+ * @param {FSdifIDmaDesc} *desc, first item in DMA descriptor lists
  * @param {u32} desc_num, number of items in DMA descriptor lists
  */
-FError FSdifSetIDMAList(FSdif *const instance_p, volatile FSdifIDmaDesc *desc, uintptr desc_dma, u32 desc_num)
+FError FSdifSetIDMAList(FSdif *const instance_p, FSdifIDmaDesc *desc, uintptr desc_dma, u32 desc_num)
 {
     FASSERT(instance_p);
     FError ret = FSDIF_SUCCESS;

@@ -252,6 +252,7 @@ typedef struct _sdmmchost_config_
     uint32_t hostType;
 #define kSDMMCHOST_TYPE_FSDMMC       1
 #define kSDMMCHOST_TYPE_FSDIF        2
+#define kSDMMCHOST_TYPE_FSDIF_V2     3
     uint32_t cardType;
 #define kSDMMCHOST_CARD_TYPE_STANDARD_SD   1
 #define kSDMMCHOST_CARD_TYPE_MICRO_SD      2
@@ -259,12 +260,12 @@ typedef struct _sdmmchost_config_
 #define kSDMMCHOST_CARD_TYPE_SDIO          4  
     bool     enableIrq;
     bool     enableDMA;
+    bool     prefixedTiming;
     uint32_t endianMode;
     size_t   maxTransSize;
     size_t   defBlockSize;
     uint32_t cardClock;
     bool     isUHSCard;
-    void     *timeTuner;
     /* for SDIO card, to support card customized interrupt handling */
     void    (*sdioCardInt)(void *userData);
     void     *sdioCardIntArg;

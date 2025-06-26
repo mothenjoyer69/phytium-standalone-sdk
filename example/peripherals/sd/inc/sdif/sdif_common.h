@@ -1,14 +1,17 @@
 /*
- * Copyright : (C) 2023 Phytium Information Technology, Inc.
- * All Rights Reserved.
+ * Copyright (C) 2023, Phytium Technology Co., Ltd.   All Rights Reserved.
  *
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
  *
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details.
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
  *
  * FilePath: sdio_tf_detect_example.h
@@ -20,6 +23,7 @@
  *  Ver      Who        Date         Changes
  * -----    ------     --------    --------------------------------------
  *  1.0   liqiaozhong  2023/4/7    first commit with init and RW examples
+ *  1.1   zhugengyu    2025/4/10   update for pd2408
  */
 
 #ifndef  SDIF_TF_DETECT_EXAMPLE_H
@@ -32,6 +36,12 @@
 #include "fparameters.h"
 #include "fgeneric_timer.h"
 
+#if defined(CONFIG_ENABLE_FSDIF)
+#include "fsdif.h"
+#elif defined(CONFIG_ENABLE_FSDIF_V2)
+#include "fsdif_msg.h"
+#endif
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -41,7 +51,7 @@ extern "C"
 #define SYS_TICKRATE_HZ        100
 #define SD_WORK_IRQ            TRUE /* 0 for POLL mode, 1 for IRQ mode */
 #define SD_WORK_DMA            TRUE /* 0 for PIO mode, 1 for DMA mode */
-#ifdef CONFIG_TARGET_PHYTIUMPI
+#ifdef CONFIG_PHYTIUMPI_FIREFLY_BOARD
 #define SD_CONTROLLER_ID       FSDIO0_ID
 #else
 #define SD_CONTROLLER_ID       FSDIO1_ID
@@ -66,7 +76,6 @@ extern "C"
 
 /************************** Variable Definitions *****************************/
 /* share buffer in different examples because they are space-consuming */
-extern uint8_t s_dma_buffer[SZ_1M * 4];
 extern u8 rw_buf[SD_MAX_RW_BLK * SD_BLOCK_SIZE];
 /***************** Macros (Inline Functions) Definitions *********************/
 static inline u32 FSdifGetTick(void)

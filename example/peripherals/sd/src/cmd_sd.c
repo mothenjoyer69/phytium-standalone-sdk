@@ -1,14 +1,17 @@
 /*
- * Copyright : (C) 2023 Phytium Information Technology, Inc.
- * All Rights Reserved.
+ * Copyright (C) 2023, Phytium Technology Co., Ltd.   All Rights Reserved.
  *
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
  *
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details.
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
  *
  * FilePath: cmd_sd.c
@@ -23,6 +26,7 @@
  *  2.0   zhugengyu    2023/10/10  replace sdmmc component as fsl_sdmmc
  *  2.1   zhugengyu    2023/10/23  add sdio card detect examples 
  *  2.2   huangjin     2023/12/22  update according to pd2308
+ *  2.3   zhugengyu   2025/4/10    update for pd2408
  */
 
 /***************************** Include Files *********************************/
@@ -44,15 +48,17 @@
 #include "sdmmc_tf_read_write_example.h"
 #endif
 
-#if defined(CONFIG_FSL_SDMMC_USE_FSDIF)
+#if defined(CONFIG_FSL_SDMMC_USE_FSDIF) || defined(CONFIG_FSL_SDMMC_USE_FSDIF_V2)
 #include "sdif_tf_detect_example.h"
 #include "sdif_tf_read_write_example.h"
 #include "sdif_tf_bench_example.h"
 #include "sdif_tf_partition_example.h"
+#include "sdif_tf_cyclic_bench_example.h"
 
 #include "sdif_emmc_detect_example.h"
 #include "sdif_emmc_read_write_example.h"
 #include "sdif_emmc_bench_example.h"
+#include "sdif_emmc_cyclic_bench_example.h"
 
 #include "sdif_sdio_detect_example.h"
 #endif
@@ -69,27 +75,33 @@ enum
 static void FSdExampleUsage(void)
 {
     printf("Usage:\r\n");
-#if defined(CONFIG_FSL_SDMMC_ENABLE_SD) && defined(CONFIG_FSL_SDMMC_USE_FSDIF)
+#if defined(CONFIG_FSL_SDMMC_USE_FSDIF) || defined(CONFIG_FSL_SDMMC_USE_FSDIF_V2)
+#if defined(CONFIG_FSL_SDMMC_ENABLE_SD)
     printf("sd sdif_tf_detect_example [uhs]\r\n");
     printf("-- run sdif TF card detect example.\r\n");
     printf("sd sdif_tf_read_write_example [uhs]\r\n");
     printf("-- run sdif TF card read and write example.\r\n");
     printf("sd sdif_tf_partition_example [uhs]\r\n");
     printf("-- run sdif TF card partition detect example.\r\n");
-    printf("sd sdif_tf_bench_example [uhs]\r\n");
+    printf("sd sdif_tf_bench_example [uhs] [start_mb]\r\n");
     printf("-- speed bench of sdif TF card read and write example.\r\n");
+    printf("sd sdif_tf_cyclic_bench_example [uhs] [start_mb]\r\n");
+    printf("-- continuse bench of sdif TF card read and write example.\r\n");   
 #endif
-#if defined(CONFIG_FSL_SDMMC_ENABLE_MMC) && defined(CONFIG_FSL_SDMMC_USE_FSDIF)
+#if defined(CONFIG_FSL_SDMMC_ENABLE_MMC)
     printf("sd sdif_emmc_detect_example\r\n");
     printf("-- run sdif eMMC card detect example.\r\n");
     printf("sd sdif_emmc_read_write_example\r\n");
     printf("-- run sdif eMMC card read and write example.\r\n");
     printf("sd sdif_emmc_bench_example\r\n");
     printf("-- speed bench of sdif eMMC card read and write example.\r\n");
+    printf("sd sdif_emmc_cyclic_bench_example [start_mb]\r\n");
+    printf("-- continuse bench of sdif eMMC read and write example.\r\n");
 #endif
-#if defined(CONFIG_FSL_SDMMC_ENABLE_SDIO) && defined(CONFIG_FSL_SDMMC_USE_FSDIF)
+#if defined(CONFIG_FSL_SDMMC_ENABLE_SDIO)
     printf("sd sdif_sdio_detect_example\r\n");
     printf("-- run sdif SDIO card detect example.\r\n");
+#endif
 #endif
 #if defined(CONFIG_FSL_SDMMC_USE_FSDMMC)
     printf("sd sdmmc_tf_detect_example\r\n");
@@ -112,7 +124,8 @@ static int FSdExampleEntry(int argc, char *argv[])
         return FSD_EXAMPLE_INVALID_PARAM;
     }
 
-#if defined(CONFIG_FSL_SDMMC_ENABLE_SD) && defined(CONFIG_FSL_SDMMC_USE_FSDIF)
+#if defined(CONFIG_FSL_SDMMC_USE_FSDIF) || defined(CONFIG_FSL_SDMMC_USE_FSDIF_V2)
+#if defined(CONFIG_FSL_SDMMC_ENABLE_SD)
     /* parser example input args and run example */
     if (!strcmp(argv[1], "sdif_tf_detect_example"))
     {
@@ -147,8 +160,20 @@ static int FSdExampleEntry(int argc, char *argv[])
         else
             ret = FSdifSDHCCardDetectPartitionExample();
     }
+    else if (!strcmp(argv[1], "sdif_tf_cyclic_bench_example"))
+    {
+        if ((argc >= 4))
+            start_mb = (u64)strtoul(argv[3], NULL, 0);
+        else
+            start_mb = 0;
+
+        if ((argc >= 3) && (!strcmp(argv[2], "uhs")))
+            ret = FSdifUHSITfCyclicBenchExample(start_mb);
+        else
+            ret = FSdifSDHCTfCyclicBenchExample(start_mb);
+    }
 #endif
-#if defined(CONFIG_FSL_SDMMC_ENABLE_MMC) && defined(CONFIG_FSL_SDMMC_USE_FSDIF)
+#if defined(CONFIG_FSL_SDMMC_ENABLE_MMC)
     else if (!strcmp(argv[1], "sdif_emmc_detect_example"))
     {
         ret = FSdifEmmcDetectExample();
@@ -166,14 +191,23 @@ static int FSdExampleEntry(int argc, char *argv[])
 
         ret = FSdifEmmcBenchExample(start_mb);
     }
+    else if (!strcmp(argv[1], "sdif_emmc_cyclic_bench_example"))
+    {
+        if ((argc >= 3))
+            start_mb = (u64)strtoul(argv[2], NULL, 0);
+        else
+            start_mb = 0;
+
+        ret = FSdifEmmcCyclicBenchExample(start_mb);
+    }
 #endif
-#if defined(CONFIG_FSL_SDMMC_ENABLE_SDIO) && defined(CONFIG_FSL_SDMMC_USE_FSDIF)
+#if defined(CONFIG_FSL_SDMMC_ENABLE_SDIO)
     else if (!strcmp(argv[1], "sdif_sdio_detect_example"))
     {
         ret = FSdifSdioCardDetectExample();
     }
 #endif
-
+#endif
 #if defined(CONFIG_FSL_SDMMC_USE_FSDMMC)
     if (!strcmp(argv[1], "sdmmc_tf_detect_example"))
     {

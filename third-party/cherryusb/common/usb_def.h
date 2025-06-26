@@ -253,6 +253,9 @@
 #define USB_GET_MAXPACKETSIZE(x)                       ((x & USB_MAXPACKETSIZE_MASK) >> USB_MAXPACKETSIZE_SHIFT)
 #define USB_GET_MULT(x)                                ((x & USB_MAXPACKETSIZE_ADDITIONAL_TRANSCATION_MASK) >> USB_MAXPACKETSIZE_ADDITIONAL_TRANSCATION_SHIFT)
 
+/* Bit 7 of bmAttributes if a SSP isoc endpoint companion descriptor exists */
+#define USB_SS_SSP_ISOC_COMP(x)		                   ((x) & (1 << 7))
+
 /* bDevCapabilityType in Device Capability Descriptor */
 #define USB_DEVICE_CAPABILITY_WIRELESS_USB                1
 #define USB_DEVICE_CAPABILITY_USB_2_0_EXTENSION           2
@@ -410,6 +413,18 @@ struct usb_string_descriptor {
     uint8_t bLength;
     uint8_t bDescriptorType;
     uint16_t bString;
+} __PACKED;
+
+#define USB_DT_SS_EP_COMP_SIZE		6
+
+/* USB_DT_SS_ENDPOINT_COMP: SuperSpeed Endpoint Companion descriptor */
+struct usb_ss_ep_comp_descriptor {
+	uint8_t  bLength;
+	uint8_t  bDescriptorType;
+
+	uint8_t  bMaxBurst;
+	uint8_t  bmAttributes;
+	uint16_t wBytesPerInterval;
 } __PACKED;
 
 #define USB_SIZEOF_STRING_LANGID_DESC 4
@@ -614,7 +629,7 @@ struct usb_webusb_url_descriptor {
     char URL[];
 } __PACKED;
 
-struct usb_webusb_url_ex_descriptor {
+struct usb_webusb_descriptor {
     uint8_t vendor_code;
     const uint8_t *string;
     uint32_t string_len;

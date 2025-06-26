@@ -1,14 +1,17 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
- * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
+ * Copyright (C) 2021, Phytium Technology Co., Ltd.   All Rights Reserved.
+ *
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
+ *
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *  
  * 
  * FilePath: fmemory_pool.c
@@ -388,13 +391,13 @@ FError FMempInit(FMemp *memp, void *begin_addr, void *end_addr)
 }
 
 /**
- * @name: FMempRemove
+ * @name: FMempDeinit
  * @msg: 释放所有分配的内存，删除内存池
  * @return {*}
  * @param {FMemp} *memp 内存池控制数据
  * @note 需要初始化后才能调用，调用此函数后，内存池分配的空间不再能使用
  */
-void FMempRemove(FMemp *memp)
+void FMempDeinit(FMemp *memp)
 {
     FASSERT(memp != NULL);
 

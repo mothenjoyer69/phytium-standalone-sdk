@@ -1,14 +1,17 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
- * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
+ * Copyright (C) 2022, Phytium Technology Co., Ltd.   All Rights Reserved.
+ *
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
+ *
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *  
  * 
  * FilePath: portserial.c
@@ -50,7 +53,7 @@ static FPl011Format format;
 static CHAR data_buff[256];
 volatile CHAR rx_data;
 static FPl011Format format_default = {
-    .baudrate = FPL011_BAUDRATE,
+    .baudrate = UART_DEFAULT_BAUD_RATE,
     .data_bits = FPL011_FORMAT_WORDLENGTH_8BIT,
     .parity = FPL011_FORMAT_NO_PARITY,
     .stopbits = FPL011_FORMAT_1_STOP_BIT};
@@ -93,7 +96,7 @@ BOOL xMBPortSerialInit( UCHAR ucPORT, ULONG ulBaudRate, UCHAR ucDataBits, eMBPar
     memcpy(&config_value,config_p,sizeof(FPl011Config)) ;
 
     FIOPadCfgInitialize(&iopad_ctrl, FIOPadLookupConfig(FIOPAD0_ID));
-#if defined(CONFIG_TARGET_E2000D)
+#if defined(CONFIG_E2000D_DEMO_BOARD)
     switch (ucPORT)
     {
         case FUART0_ID:
@@ -115,7 +118,7 @@ BOOL xMBPortSerialInit( UCHAR ucPORT, ULONG ulBaudRate, UCHAR ucDataBits, eMBPar
         default:
             break;
     }
-#elif defined(CONFIG_TARGET_E2000Q)
+#elif defined(CONFIG_E2000Q_DEMO_BOARD)
     switch (ucPORT)
     {
         case FUART0_ID:

@@ -34,11 +34,24 @@ static void usb_hc_xhci_interrupt_handler(s32 vector, void *param)
     USBH_IRQHandler((uint8_t)(uintptr_t)param);
 }
 
+static uint32_t usb_hc_get_xhci_irq_num(u32 id)
+{
+#if defined(CONFIG_TARGET_PE2204) || defined(CONFIG_TARGET_PE2202)
+    uint32_t irq_num[FUSB3_NUM] = {
+        FUSB3_0_IRQ_NUM,
+        FUSB3_1_IRQ_NUM
+    };
+    FASSERT(id < FUSB3_NUM);  
+#endif
+
+    return irq_num[id];
+}
+
 void usb_hc_setup_xhci_interrupt(u32 id)
 {
     u32 cpu_id;
-    u32 irq_num = (id == FUSB3_ID_0) ? FUSB3_0_IRQ_NUM : FUSB3_1_IRQ_NUM;
     u32 irq_priority = 13U;
+    u32 irq_num = usb_hc_get_xhci_irq_num(id);
 
     GetCpuId(&cpu_id);
     InterruptSetTargetCpus(irq_num, cpu_id);
@@ -50,15 +63,31 @@ void usb_hc_setup_xhci_interrupt(u32 id)
                      usb_hc_xhci_interrupt_handler,
                      (void *)(uintptr_t)id,
                      NULL);
+}
 
-    /* enable irq */
+void usb_hc_disable_interrupt(u32 id)
+{
+    u32 irq_num = usb_hc_get_xhci_irq_num(id);
+
+    InterruptMask(irq_num);
+}
+
+void usb_hc_enable_interrupt(u32 id)
+{
+    u32 irq_num = usb_hc_get_xhci_irq_num(id);
+    
     InterruptUmask(irq_num);
 }
 
 unsigned long usb_hc_get_register_base(uint32_t id)
 {
-    if (FUSB3_ID_0 == id)
-        return FUSB3_0_BASE_ADDR + FUSB3_XHCI_OFFSET;
-    else
-        return FUSB3_1_BASE_ADDR + FUSB3_XHCI_OFFSET;
+#if defined(CONFIG_TARGET_PE2204) || defined(CONFIG_TARGET_PE2202)
+    unsigned long base_reg[FUSB3_NUM] = {
+        FUSB3_0_BASE_ADDR + FUSB3_XHCI_OFFSET,
+        FUSB3_1_BASE_ADDR + FUSB3_XHCI_OFFSET
+    };
+    FASSERT(id < FUSB3_NUM);
+#endif
+
+    return base_reg[id];
 }

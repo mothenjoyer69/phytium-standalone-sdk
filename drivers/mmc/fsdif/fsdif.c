@@ -1,14 +1,17 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc.
- * All Rights Reserved.
+ * Copyright (C) 2022, Phytium Technology Co., Ltd.   All Rights Reserved.
  *
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
  *
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details.
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
  *
  * FilePath: fsdif.c
@@ -26,13 +29,7 @@
 
 /***************************** Include Files *********************************/
 
-#include "fio.h"
 #include "fdrivers_port.h"
-#include "fassert.h"
-#include "ftypes.h"
-
-
-
 #include "fsdif_hw.h"
 #include "fsdif.h"
 
@@ -97,36 +94,43 @@ void FSdifDeInitialize(FSdif *const instance_p)
     FASSERT(instance_p);
     uintptr base_addr = instance_p->config.base_addr;
 
+    FSdifSetPower(base_addr, FALSE); /* 关闭电源 */
+    FSdifSetClock(base_addr, FALSE); /* 关闭卡时钟 */
+    FSdifSetClockSrc(base_addr, FALSE);  /* 关闭外部时钟 */
+    FSdifSetVoltage1_8V(base_addr, FALSE); /* 恢复为3.3v默认电压 */
+
     FSdifSetInterruptMask(instance_p, FSDIF_GENERAL_INTR, FSDIF_INT_ALL_BITS, FALSE); /* 关闭控制器中断位 */
     FSdifSetInterruptMask(instance_p, FSDIF_IDMA_INTR, FSDIF_DMAC_INT_ENA_ALL, FALSE); /* 关闭DMA中断位 */
 
     FSdifClearRawStatus(base_addr); /* 清除中断状态 */
     FSdifClearDMAStatus(base_addr);
 
-    FSdifSetPower(base_addr, FALSE); /* 关闭电源 */
-    FSdifSetClock(base_addr, FALSE); /* 关闭卡时钟 */
-    FSDIF_CLR_BIT(base_addr, FSDIF_CLK_SRC_OFFSET, FSDIF_UHS_EXT_CLK_ENA); /* 关闭外部时钟 */
-    FSDIF_CLR_BIT(base_addr, FSDIF_UHS_REG_OFFSET, FSDIF_UHS_REG_VOLT_180); /* 恢复为3.3v默认电压 */
+    /* enable card detect interrupt */
+    if (FALSE == instance_p->config.non_removable)
+    {
+        FSDIF_SET_BIT(base_addr, FSDIF_INT_MASK_OFFSET, FSDIF_INT_CD_BIT);
+    }
 
     instance_p->is_ready = 0;
 }
 
 /**
- * @name: FSdifSetClkFreq
- * @msg: Set the Card clock freqency
- * @return {None}
+ * @name: FSdifSetClkFreqByDict
+ * @msg: Set the Card clock freq with fixed timing
+ * @return {FError} FSDIF_SUCCESS if set clock success, otherwise failed
  * @param {FSdif} *instance_p, SDIF controller instance
+ * @param {boolean} is_ddr, TRUE if DDR mode, FALSE if SDR mode
+ * @param {FSdifTiming} *target_timing, Timing parameters for card clock
  * @param {u32} input_clk_hz, Card clock freqency in Hz
  */
-FError FSdifSetClkFreq(FSdif *const instance_p, u32 input_clk_hz)
+FError FSdifSetClkFreqByDict(FSdif *const instance_p, boolean is_ddr, const FSdifTiming *target_timing, u32 input_clk_hz)
 {
     FASSERT(instance_p);
     uintptr base_addr = instance_p->config.base_addr;
     u32 mci_cmd_bits = FSDIF_CMD_UPD_CLK;
     FError ret = FSDIF_SUCCESS;
-    const FSdifTiming *target_timing;
-	u32 cmd_reg;
-	u32 cur_cmd_index;
+    u32 cmd_reg;
+    u32 cur_cmd_index;
 
     cmd_reg = FSDIF_READ_REG(base_addr, FSDIF_CMD_OFFSET);
     cur_cmd_index = FSDIF_CMD_INDX_GET(cmd_reg);
@@ -137,17 +141,8 @@ FError FSdifSetClkFreq(FSdif *const instance_p, u32 input_clk_hz)
         mci_cmd_bits |= FSDIF_CMD_VOLT_SWITCH;
     }
 
-    if ((input_clk_hz > 0) && (instance_p->config.get_tuning))
+    if (input_clk_hz > 0)
     {
-        /* select board-related time-tuning configurations */
-        target_timing = instance_p->config.get_tuning(input_clk_hz, 
-                                                      instance_p->config.non_removable);
-        if (NULL == target_timing)
-        {
-            FSDIF_ERROR("No available timeing !!!");
-            return FSDIF_ERR_INVALID_TIMING;
-        }
-
         /* update pad delay */
         if (target_timing->pad_delay)
         {
@@ -190,6 +185,19 @@ FError FSdifSetClkFreq(FSdif *const instance_p, u32 input_clk_hz)
                 FSDIF_READ_REG(base_addr, FSDIF_CLKDIV_OFFSET),
                 FSDIF_READ_REG(base_addr, FSDIF_ENABLE_SHIFT_OFFSET));
 
+        if (is_ddr)
+        {
+            FSDIF_SET_BIT(base_addr, FSDIF_CNTRL_OFFSET, FSDIF_CNTRL_CRC_SERIAL_DATA);
+            FSDIF_SET_BIT(base_addr, FSDIF_CNTRL_OFFSET, FSDIF_CNTRL_DRV_SHIFT_EN);
+        }
+        else
+        {
+            FSDIF_CLR_BIT(base_addr, FSDIF_CNTRL_OFFSET, FSDIF_CNTRL_CRC_SERIAL_DATA);
+            FSDIF_CLR_BIT(base_addr, FSDIF_CNTRL_OFFSET, FSDIF_CNTRL_DRV_SHIFT_EN);            
+        }
+
+        FSDIF_WRITE_REG(base_addr, FSDIF_FULL_CLK_DIV_OFFSET, target_timing->clk_divider);
+
         FSdifSetClock(base_addr, TRUE);      
 
         /* update clock for clock divider */
@@ -201,8 +209,6 @@ FError FSdifSetClkFreq(FSdif *const instance_p, u32 input_clk_hz)
         {
             ret = FSdifSendPrivateCmd(base_addr, mci_cmd_bits, 0);
         }
-
-        instance_p->curr_timing = target_timing;
     }
     else
     {
@@ -218,13 +224,163 @@ FError FSdifSetClkFreq(FSdif *const instance_p, u32 input_clk_hz)
             ret = FSdifSendPrivateCmd(base_addr, mci_cmd_bits, 0);
         }
 
-        FSDIF_CLR_BIT(base_addr, FSDIF_CLK_SRC_OFFSET, FSDIF_UHS_EXT_CLK_ENA);  
-    
-        instance_p->curr_timing = NULL;
+        if (FSDIF_SUCCESS != ret)
+        {
+            FSDIF_ERROR("update ext clock failed !!!");
+            return ret;
+        }
+
+        FSdifSetClock(base_addr, TRUE);  
     }
 
     FSDIF_INFO("Update clock freq done.");
     return ret;   
+}
+
+/**
+ * @name: FSdifSetClkFreqByCalc
+ * @msg: Set the Card clock freq with caclcuated timing
+ * @return {FError} FSDIF_SUCCESS if set clock success, otherwise failed
+ * @param {FSdif} *instance_p, SDIF controller instance
+ * @param {boolean} is_ddr, TRUE if DDR mode, FALSE if SDR mode
+ * @param {u32} input_clk_hz, Card clock freqency in Hz
+ */
+FError FSdifSetClkFreqByCalc(FSdif *const instance_p, boolean is_ddr, u32 input_clk_hz)
+{
+    FASSERT(instance_p);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    uintptr base_addr = instance_p->config.base_addr;
+    u32 div = 0xff, drv = 0, sample = 0;
+    unsigned long clk_rate;
+    u32 mci_cmd_bits = FSDIF_CMD_UPD_CLK;
+    u32 cmd_reg;
+    u32 cur_cmd_index;
+    u32 first_uhs_div, tmp_ext_reg;
+    FError ret = FSDIF_SUCCESS;
+
+    cmd_reg = FSDIF_READ_REG(base_addr, FSDIF_CMD_OFFSET);
+    cur_cmd_index = FSDIF_CMD_INDX_GET(cmd_reg);
+
+    if (cur_cmd_index == FSDIF_SWITCH_VOLTAGE)
+    {
+        mci_cmd_bits |= FSDIF_CMD_VOLT_SWITCH;
+    }
+
+    if (input_clk_hz)
+    {
+        if (input_clk_hz == instance_p->cur_clock)
+            return ret;
+
+        FSDIF_INFO("will change clock, src_clk_rate: %d, input_clk_rate: %d",
+                   instance_p->config.src_clk_rate,
+                   input_clk_hz);
+
+        if (input_clk_hz >= FSDIF_CLK_SPEED_25_MHZ)
+            tmp_ext_reg = 0x102;
+        else if (input_clk_hz == FSDIF_CLK_SPEED_400KHZ)
+            tmp_ext_reg = 0x502;
+        else
+            tmp_ext_reg = 0x302;
+
+        ret = FSdifUpdateExternalClk(base_addr, tmp_ext_reg);
+        if (FSDIF_SUCCESS != ret)
+        {
+            FSDIF_ERROR("update external clock failed");
+            return ret;
+        }
+
+        FSdifSetClock(base_addr, FALSE);
+
+        if (cur_cmd_index == FSDIF_SWITCH_VOLTAGE)
+            ret = FSdifSendPrivateCmd11(base_addr, mci_cmd_bits | cmd_reg);
+        else
+            ret = FSdifSendPrivateCmd(base_addr, mci_cmd_bits, 0);
+
+        if (FSDIF_SUCCESS != ret) 
+        {
+            FSDIF_ERROR("update clock failed\n");
+            return ret;
+        }
+
+        clk_rate = instance_p->config.src_clk_rate;
+        first_uhs_div = 1 + ((tmp_ext_reg >> 8) & 0xFF);
+        div = clk_rate / (2 * first_uhs_div * input_clk_hz);
+
+        if (div > 2) 
+        {
+            sample = div / 2 + 1;
+            drv = sample - 1;
+            FSDIF_WRITE_REG(base_addr, FSDIF_CLKDIV_OFFSET,
+                            (sample << 16) | (drv << 8) | (div & 0xff));
+        } 
+        else if (div == 2) 
+        {
+            drv = 0;
+            sample = 1;
+            FSDIF_WRITE_REG(base_addr, FSDIF_CLKDIV_OFFSET,
+                            (drv << 8) | (sample << 16) | (div & 0xff));
+        }
+
+        if (!(FSDIF_READ_REG(base_addr, FSDIF_CLKDIV_OFFSET) & 0xff00) && (is_ddr)) 
+        {
+            FSDIF_SET_BIT(base_addr, FSDIF_CNTRL_OFFSET, FSDIF_CNTRL_CRC_SERIAL_DATA);    
+            FSDIF_SET_BIT(base_addr, FSDIF_CNTRL_OFFSET, FSDIF_CNTRL_DRV_SHIFT_EN);
+        } 
+        else 
+        {
+            FSDIF_CLR_BIT(base_addr, FSDIF_CNTRL_OFFSET, FSDIF_CNTRL_CRC_SERIAL_DATA);    
+            FSDIF_CLR_BIT(base_addr, FSDIF_CNTRL_OFFSET, FSDIF_CNTRL_DRV_SHIFT_EN);
+        }
+
+        if (div >= 2)
+            FSDIF_WRITE_REG(base_addr, FSDIF_FULL_CLK_DIV_OFFSET, ((2 * (div & 0xff)) & 0xffff));
+
+        FSDIF_INFO("UHS_REG_EXT ext: %x, CLKDIV: %x MCI_CLK_DIVIDER %x %x",
+            FSDIF_READ_REG(base_addr, FSDIF_CLK_SRC_OFFSET),
+            FSDIF_READ_REG(base_addr, FSDIF_CLKDIV_OFFSET),
+            FSDIF_READ_REG(base_addr, FSDIF_FULL_CLK_DIV_OFFSET),
+            ((2 * (div & 0xff)) & 0xffff));
+
+        if (cur_cmd_index == FSDIF_SWITCH_VOLTAGE)
+        {
+            FDriverMdelay(40); /* sleep 40ms for voltage switch */
+        }
+
+        FSdifSetClock(base_addr, TRUE);
+
+        if (cur_cmd_index == FSDIF_SWITCH_VOLTAGE)
+            ret = FSdifSendPrivateCmd11(base_addr, mci_cmd_bits | cmd_reg);
+        else
+            ret = FSdifSendPrivateCmd(base_addr, mci_cmd_bits, 0);
+
+        if (FSDIF_SUCCESS != ret) 
+        {
+            FSDIF_ERROR("update clock failed\n");
+            return ret;
+        }
+
+        instance_p->cur_clock = input_clk_hz;
+    }
+    else
+    {
+        instance_p->cur_clock = 0U;
+        FSdifSetClock(base_addr, FALSE);
+
+        if (cur_cmd_index == FSDIF_SWITCH_VOLTAGE)
+            ret = FSdifSendPrivateCmd11(base_addr, mci_cmd_bits | cmd_reg);
+        else
+            ret = FSdifSendPrivateCmd(base_addr, mci_cmd_bits, 0);
+
+        if (FSDIF_SUCCESS != ret) 
+        {
+            FSDIF_ERROR("update clock failed\n");
+            return ret;
+        }
+
+        FSdifSetClockSrc(base_addr, FALSE);
+    }
+
+    return ret;
 }
 
 /**
@@ -330,56 +486,9 @@ FError FSdifResetBusyCard(uintptr base_addr)
         {
             break;
         }
-    }
-    while (reg_val & FSDIF_STATUS_DATA_BUSY);
+    } while (reg_val & FSDIF_STATUS_DATA_BUSY);
 
     return (retries <= 0) ? FSDIF_ERR_BUSY : FSDIF_SUCCESS;
-}
-
-/**
- * @name: FSdifPollWaitBusyCard
- * @msg: poll wait until card not busy
- * @return {FError} FSDIF_SUCCESS if exit with card not busy
- * @param {FSdif *const} instance_p, instance of controller
- */
-FError FSdifPollWaitBusyCard(FSdif *const instance_p)
-{
-    FASSERT(instance_p);
-    FASSERT(instance_p->relax_handler);
-    uintptr base_addr = instance_p->config.base_addr;
-    u32 reg_val;
-    FError err = FSDIF_SUCCESS;
-    int retries = FSDIF_TIMEOUT;
-    const u32 busy_bits = FSDIF_STATUS_DATA_BUSY | FSDIF_STATUS_DATA_STATE_MC_BUSY;
-
-    reg_val = FSDIF_READ_REG(base_addr, FSDIF_STATUS_OFFSET);
-    if (reg_val & busy_bits)
-    {
-        FSDIF_WARN("Card is busy, waiting ...");
-    }
-
-    do
-    {
-        reg_val = FSDIF_READ_REG(base_addr, FSDIF_STATUS_OFFSET);
-        if (--retries <= 0)
-        {
-            break;
-        }
-
-        if (instance_p->relax_handler)
-        {
-            instance_p->relax_handler();    /* wait card busy could be time-consuming */
-        }
-    }
-    while (reg_val & busy_bits);   /* wait busy bits empty */
-
-    if (--retries <= 0)
-    {
-        FSDIF_ERROR("Wait card busy timeout !!!");
-        err = FSDIF_ERR_TIMEOUT;
-    }
-
-    return err;
 }
 
 /**
@@ -456,7 +565,7 @@ static FError FSdifReset(FSdif *const instance_p)
     /* disable clock and update ext clk */
     FSdifSetClock(base_addr, FALSE);
 
-    /* set 1st clock */
+    /* update ext clk */
     reg_val = FSDIF_UHS_REG(0U, 0U, 0x5U) | FSDIF_UHS_EXT_CLK_ENA;
     FASSERT_MSG(0x502 == reg_val, "invalid uhs config");
     ret = FSdifUpdateExternalClk(base_addr, reg_val);
@@ -477,27 +586,15 @@ static FError FSdifReset(FSdif *const instance_p)
     /* set bus width as 1 */
     FSdifSetBusWidth(base_addr, 1);
 
-    /* reset controller and card */
-    if (FSDIF_IDMA_TRANS_MODE == instance_p->config.trans_mode)
-    {
-        ret = FSdifResetCtrl(base_addr, FSDIF_CNTRL_FIFO_RESET | FSDIF_CNTRL_DMA_RESET);
-    }
-    else
-    {
-        ret = FSdifResetCtrl(base_addr, FSDIF_CNTRL_FIFO_RESET);
-    }
+    /* off DDR mode */
+    FSdifSetDDRMode(base_addr, FALSE);
+    FSdifSeteMMCDDR(base_addr, FALSE);
 
+    /* reset controller and card */
+    ret = FSdifResetCtrl(base_addr, FSDIF_CNTRL_FIFO_RESET | FSDIF_CNTRL_DMA_RESET);
     if (FSDIF_SUCCESS != ret)
     {
         FSDIF_ERROR("Reset controller failed !!!");
-        return ret;
-    }
-
-    /* send private command to update clock */
-    ret = FSdifSendPrivateCmd(base_addr, FSDIF_CMD_UPD_CLK, 0U);
-    if (FSDIF_SUCCESS != ret)
-    {
-        FSDIF_ERROR("Update clock failed !!!");
         return ret;
     }
 
@@ -555,6 +652,7 @@ FError FSdifRestart(FSdif *const instance_p)
     FASSERT(instance_p);
     uintptr base_addr = instance_p->config.base_addr;
     FError ret = FSDIF_SUCCESS;
+    uint32_t reg_val;
 
     if (FT_COMPONENT_IS_READY != instance_p->is_ready)
     {
@@ -562,32 +660,79 @@ FError FSdifRestart(FSdif *const instance_p)
         return FSDIF_ERR_NOT_INIT;
     }
 
+    /* set fifo */
+    reg_val = FSDIF_FIFOTH(FSDIF_FIFOTH_DMA_TRANS_8, FSDIF_RX_WMARK, FSDIF_TX_WMARK);
+    FSDIF_WRITE_REG(base_addr, FSDIF_FIFOTH_OFFSET, reg_val);
+
+    /* set card threshold */
+    reg_val = FSDIF_CARD_THRCTL_THRESHOLD(FSDIF_FIFO_DEPTH_8) | FSDIF_CARD_THRCTL_CARDRD;
+    FSDIF_WRITE_REG(base_addr, FSDIF_CARD_THRCTL_OFFSET, reg_val);
+
+    /* disable clock and update ext clk */
+    FSdifSetClock(base_addr, FALSE);
+
+    /* update ext clk */
+    reg_val = FSDIF_UHS_REG(0U, 0U, 0x5U) | FSDIF_UHS_EXT_CLK_ENA;
+    FASSERT_MSG(0x502 == reg_val, "invalid uhs config");
+    ret = FSdifUpdateExternalClk(base_addr, reg_val);
+    if (FSDIF_SUCCESS != ret)
+    {
+        FSDIF_ERROR("Update extern clock failed !!!");
+        return ret;
+    }
+
+    /* power on */
+    FSdifSetPower(base_addr, TRUE);
+    FSdifSetClock(base_addr, TRUE);
+    FSdifSetClockSrc(base_addr, TRUE);
+
     /* reset controller */
-    ret = FSdifResetCtrl(base_addr, FSDIF_CNTRL_FIFO_RESET);
+    ret = FSdifResetCtrl(base_addr, FSDIF_CNTRL_FIFO_RESET | FSDIF_CNTRL_DMA_RESET);
     if (FSDIF_SUCCESS != ret)
     {
         return ret;
     }
 
-    /* reset controller if in busy state */
-    ret = FSdifResetBusyCard(base_addr);
-    if (FSDIF_SUCCESS != ret)
+    /* reset card for no-removeable media, e.g. eMMC */
+    if (TRUE == instance_p->config.non_removable)
     {
-        return ret;
+        FSDIF_SET_BIT(base_addr, FSDIF_CARD_RESET_OFFSET, FSDIF_CARD_RESET_ENABLE);
+    }
+    else
+    {
+        FSDIF_CLR_BIT(base_addr, FSDIF_CARD_RESET_OFFSET, FSDIF_CARD_RESET_ENABLE);
     }
 
-    /* reset clock */
-    ret = FSdifRestartClk(base_addr);
-    if (FSDIF_SUCCESS != ret)
+    /* clear interrupt status */
+    FSDIF_WRITE_REG(base_addr, FSDIF_INT_MASK_OFFSET, 0U);
+    reg_val = FSDIF_READ_REG(base_addr, FSDIF_RAW_INTS_OFFSET);
+    FSDIF_WRITE_REG(base_addr, FSDIF_RAW_INTS_OFFSET, reg_val);
+
+    FSDIF_WRITE_REG(base_addr, FSDIF_DMAC_INT_EN_OFFSET, 0U);
+    reg_val = FSDIF_READ_REG(base_addr, FSDIF_DMAC_STATUS_OFFSET);
+    FSDIF_WRITE_REG(base_addr, FSDIF_DMAC_STATUS_OFFSET, reg_val);
+
+    /* enable card detect interrupt */
+    if (FALSE == instance_p->config.non_removable)
     {
-        return ret;
+        FSDIF_SET_BIT(base_addr, FSDIF_INT_MASK_OFFSET, FSDIF_INT_CD_BIT);
     }
 
-    /* reset internal DMA */
+    /* enable controller and internal DMA */
+    FSDIF_SET_BIT(base_addr, FSDIF_CNTRL_OFFSET, FSDIF_CNTRL_INT_ENABLE | FSDIF_CNTRL_USE_INTERNAL_DMAC);
+
+    /* set data and resp timeout */
+    FSDIF_WRITE_REG(base_addr, FSDIF_TMOUT_OFFSET,
+                    FSDIF_TIMEOUT_DATA(FSDIF_MAX_DATA_TIMEOUT, FSDIF_MAX_RESP_TIMEOUT));
+
+    /* reset descriptors and dma */
     if (FSDIF_IDMA_TRANS_MODE == instance_p->config.trans_mode)
     {
+        FSdifSetDescriptor(base_addr, (uintptr)NULL); /* set decriptor list as NULL */
         FSdifResetIDMA(base_addr);
     }
+
+    FSDIF_INFO("Restart hardware done !!!");
 
     return ret;
 }
@@ -596,4 +741,165 @@ void FSdifRegisterRelaxHandler(FSdif *const instance_p, FSdifRelaxHandler relax_
 {
     FASSERT(instance_p);
     instance_p->relax_handler = relax_handler;
+}
+
+/**
+ * @name: FSdifCheckCardExists
+ * @msg: Check if card is in present
+ * @return {boolean} TRUE if card present, FALSE if not present
+ * @param {FSdif} *instance_p, SDIF controller instance
+ */
+boolean FSdifCheckCardExists(FSdif *const instance_p)
+{
+    FASSERT(instance_p);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+
+    if (!instance_p->config.non_removable)
+    {
+        return FSdifCheckIfCardExists(instance_p->config.base_addr);
+    }
+
+    return TRUE;
+}
+
+/**
+ * @name: FSdifCheckCardBusy
+ * @msg: Check if card is busy transferring data
+ * @return {boolean} TRUE if card busy
+ * @param {FSdif} *instance_p, SDIF controller instance
+ */
+boolean FSdifCheckCardBusy(FSdif *const instance_p)
+{
+    FASSERT(instance_p);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    return FSdifCheckIfCardBusy(instance_p->config.base_addr);    
+}
+
+/**
+ * @name: FSdifSetCardPower
+ * @msg: Check card power on/off
+ * @return {NONE}
+ * @param {FSdif} *instance_p, SDIF controller instance
+ * @param {boolean} power_on, TRUE if power on, FALSE if power off
+ */
+void FSdifSetCardPower(FSdif *const instance_p, boolean power_on)
+{
+    FASSERT(instance_p);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FSdifSetPower(instance_p->config.base_addr, power_on);
+}
+
+/**
+ * @name: FSdifSetCardBusWidth
+ * @msg: Set card bus width
+ * @return {NONE}
+ * @param {FSdif} *instance_p, SDIF controller instance
+ * @param {uint32_t} bus_width, buswidth, e.g. 1, 4, 8
+ */
+void FSdifSetCardBusWidth(FSdif *const instance_p, uint32_t bus_width)
+{
+    FASSERT(instance_p);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FSdifSetBusWidth(instance_p->config.base_addr, bus_width);
+}
+
+/**
+ * @name: FSdifSetCardDDRMode
+ * @msg: Set card DDR/SDR mode
+ * @return {NONE}
+ * @param {FSdif} *instance_p, SDIF controller instance
+ * @param {boolean} enable, TRUE if DDR, FALSE if SDR
+ */
+void FSdifSetCardDDRMode(FSdif *const instance_p, boolean enable)
+{
+    FASSERT(instance_p);
+    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    FSdifSetDDRMode(instance_p->config.base_addr, enable);
+}
+
+
+/**
+ * @name: FSdifPollWaitTransferEnd
+ * @msg: Wait DMA/PIO transfer finished by poll
+ * @return {FError} FSDIF_SUCCESS if wait success, otherwise wait failed
+ * @param {FSdif} *instance_p, SDIF controller instance
+ * @param {FSdifCmdData} *cmd_data_p, contents of transfer command and data
+ */
+FError FSdifPollWaitTransferEnd(FSdif *const instance_p, FSdifCmdData *const cmd_data_p)
+{
+    FASSERT(instance_p);
+    FASSERT(cmd_data_p);
+    FError ret = FSDIF_SUCCESS;
+    u32 int_status;
+    u32 dmac_status;
+    int delay;
+    uintptr base_addr = instance_p->config.base_addr;
+    const boolean read = !(cmd_data_p->rawcmd & FSDIF_CMD_DAT_WRITE);
+    boolean wait_data = (cmd_data_p->data_p) ? TRUE : FALSE;
+
+    if (FT_COMPONENT_IS_READY != instance_p->is_ready)
+    {
+        FSDIF_ERROR("Device is not yet initialized!!!");
+        return FSDIF_ERR_NOT_INIT;
+    }
+
+    /* wait command done or data timeout */
+    delay = FSDIF_TIMEOUT;
+    do
+    {
+        int_status = FSdifGetRawStatus(base_addr);
+        dmac_status = FSdifGetDMAStatus(base_addr);
+
+        if (delay % 1000 == 0)
+        {
+            FSDIF_DEBUG("int_status = 0x%x", int_status);
+        }
+
+        if ((wait_data) && (int_status & FSDIF_INT_DTO_BIT) && (int_status & FSDIF_INT_CMD_BIT)) /* handle data done */
+        {
+            FSDIF_DEBUG("Cmd and data over !!!");
+            break;
+        }
+        else if ((!wait_data) && (int_status & FSDIF_INT_CMD_BIT)) /* handle cmd done */
+        {
+            FSDIF_DEBUG("Cmd done !!!");
+            break;
+        }
+        else if ((int_status & FSDIF_INTS_CMD_ERR_MASK) || (dmac_status & FSDIF_DMAC_ERR_MASK))
+        {
+            FSDIF_ERROR("Cmd finished with error !!!");
+            ret = FSDIF_ERR_INVALID_STATE;
+            break;
+        }
+
+        if (instance_p->relax_handler)
+        {
+            instance_p->relax_handler();
+        }
+    } while (--delay > 0);
+
+    /* clear status to ack data done */
+    FSdifClearRawStatus(base_addr);
+
+    if (delay <= 0)
+    {
+        FSDIF_ERROR("Wait %s done timeout, raw ints: 0x%x.", wait_data ? "data" : "cmd", int_status);
+        return FSDIF_ERR_CMD_TIMEOUT;
+    }
+
+    if (ret)
+    {
+        return ret;
+    }
+
+    if (NULL != cmd_data_p->data_p) /* wait data transfer done or timeout */
+    {
+        /* invalidate cache of transfer buffer */
+        if (read)
+        {
+            FSDIF_DATA_BARRIER();
+        }
+    }
+
+    return ret;
 }

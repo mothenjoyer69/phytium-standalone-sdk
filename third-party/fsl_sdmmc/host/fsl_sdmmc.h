@@ -10,7 +10,9 @@
 #define _FSL_SDMMC_CONFIG_H
 
 #include "fsl_sdmmc_host.h"
+#if defined(CONFIG_FSL_SDMMC_ENABLE_SD)
 #include "fsl_sd.h"
+#endif
 #if defined(CONFIG_FSL_SDMMC_ENABLE_MMC)
 #include "fsl_mmc.h"
 #endif
@@ -21,6 +23,7 @@
  * Definitions
  ******************************************************************************/
 
+#if defined(CONFIG_FSL_SDMMC_ENABLE_SD)
 /*!@brief sdmmc (SD) instance  */
 typedef struct _sdmmc_sd_
 {
@@ -29,6 +32,7 @@ typedef struct _sdmmc_sd_
     sd_detect_card_t cardDetect;
     sd_io_voltage_t ioVoltage;
 } sdmmc_sd_t;
+#endif
 
 #if defined(CONFIG_FSL_SDMMC_ENABLE_MMC)
 /*!@brief sdmmc (MMC) instance  */
@@ -58,6 +62,7 @@ typedef struct _sdmmc_sdio_
 extern "C" {
 #endif
 
+#if defined(CONFIG_FSL_SDMMC_ENABLE_SD)
 /*!
  * @brief Configure and initialize host controller for SD card
  *
@@ -67,6 +72,7 @@ extern "C" {
  * @param host host handler
  */
 status_t SD_CfgInitialize(sdmmc_sd_t *sdmmc, sdmmchost_config_t *config);
+#endif
 
 #if defined(CONFIG_FSL_SDMMC_ENABLE_MMC)
 /*!

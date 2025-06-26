@@ -190,7 +190,7 @@ endmenu
 config USE_L3CACHE
     bool
     prompt "Use external l3 cache"
-    depends on TARGET_FT2004 || TARGET_D2000
+    depends on TARGET_PD1904 || TARGET_PD2008
     default n
     help
         Include L3 Cache and enable 
@@ -200,7 +200,7 @@ if USE_L3CACHE
 config DISABLE_L3CACHE
     bool
     prompt "Disable l3 cache"
-    depends on TARGET_FT2004 || TARGET_D2000
+    depends on TARGET_PD1904 || TARGET_PD2008
     default n
     help
         Disable L3 Cache and disable
@@ -269,10 +269,10 @@ endchoice
 
 config SOC_CORE_MAX_ID
         int
-        default 3 if TARGET_E2000Q || TARGET_FT2004 || TARGET_PHYTIUMPI
-        default 1 if TARGET_E2000D
-        default 0 if TARGET_E2000S
-        default 7 if TARGET_D2000 || TARGET_PD2308
+        default 3 if TARGET_PE2204 || TARGET_PD1904 
+        default 1 if TARGET_PE2202
+        default 0 if TARGET_PE2201
+        default 7 if TARGET_PD2008 || TARGET_PD2308 || TARGET_PD2408
         default 3 if TARGET_QEMU_VIRT
         default 15 if TARGET_PS2316
         default 0
@@ -281,7 +281,7 @@ config SOC_CORE_MAX_ID
 config MSDF_CORE_ID
     int
     prompt "MSDF core id"
-    default 2 if TARGET_E2000Q || TARGET_PHYTIUMPI
+    default 2 if TARGET_PE2204
     default 0
     range 0 SOC_CORE_MAX_ID
     depends on MSDF0 || MSDF1 || SOC_CORE_MAX_ID > 0

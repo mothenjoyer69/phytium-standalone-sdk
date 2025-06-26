@@ -26,7 +26,7 @@ Nested Interrupt ，中断嵌套，是指高优先级的事件可以打断低优
 
 本例程需要以下硬件，
 
-- E2000D/Q Demo 板，FT2000/4开发板，PhytiumPi
+- 准备D2000 TEST，FT2000/4 DSK，E2000D/Q DEMO，PD2308 DEMO，PD2408 TEST_A/TEST_B，PhytiumPi，PS2316其中一块开发板
 - 串口线和串口上位机
 
 ### 2.1 硬件配置方法
@@ -49,10 +49,10 @@ Nested Interrupt ，中断嵌套，是指高优先级的事件可以打断低优
   1. make 将目录下的工程进行编译
   2. make clean 将目录下的工程进行清理
   3. make image 将目录下的工程进行编译，并将生成的elf 复制到目标地址
-  4. make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch64_E2000d_demo_nest 将预设64bit e2000d demo 下的配置加载至工程中
-  5. make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch32_E2000d_demo_nest 将预设32bit e2000d demo 下的配置加载至工程中
-  6. make load_kconfig LOAD_CONFIG_NAME=e2000q_aarch64_E2000q_demo_nest 将预设64bit e2000q demo 下的配置加载至工程中
-  7. make load_kconfig LOAD_CONFIG_NAME=e2000q_aarch32_E2000q_demo_nest 将预设32bit e2000q demo 下的配置加载至工程中
+  4. make load_kconfig LOAD_CONFIG_NAME=pe2202_aarch64_demo_baremetal 将预设64bit e2000d-demo板 下的配置加载至工程中
+  5. make load_kconfig LOAD_CONFIG_NAME=pe2202_aarch32_demo_baremetal 将预设32bit e2000d-demo板 下的配置加载至工程中
+  6. make load_kconfig LOAD_CONFIG_NAME=pe2204_aarch64_demo_baremetal 将预设64bit e2000q-demo板 下的配置加载至工程中
+  7. make load_kconfig LOAD_CONFIG_NAME=pe2204_aarch32_demo_baremetal 将预设32bit e2000q-demo板 下的配置加载至工程中
   8. make menuconfig 配置目录下的参数变量
   9. make backup_kconfig 将目录下的sdkconfig 备份到./configs下
 - 具体使用方法为：

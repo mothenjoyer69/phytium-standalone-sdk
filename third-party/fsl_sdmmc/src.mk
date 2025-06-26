@@ -10,6 +10,10 @@ ifdef CONFIG_FSL_SDMMC_USE_FSDIF
 CSRCS_RELATIVE_FILES += $(wildcard host/fsdif/*.c)
 endif
 
+ifdef CONFIG_FSL_SDMMC_USE_FSDIF_V2
+CSRCS_RELATIVE_FILES += $(wildcard host/fsdif_v2_0/*.c)
+endif
+
 ifdef CONFIG_FSL_SDMMC_USE_FSDMMC
 CSRCS_RELATIVE_FILES += $(wildcard host/fsdmmc/*.c)
 endif

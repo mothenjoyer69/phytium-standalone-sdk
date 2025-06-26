@@ -22,82 +22,82 @@
         {
             "config0":[
                 {
-                    "bootstrap":["./",0,0,"e2000q_aarch64_demo_apu.config"]
+                    "bootstrap":["./",0,0,"pe2204_aarch64_demo_apu.config"]
                 },
                 {
-                    "path1":["../rpu_running",1,0,"e2000q_aarch64_demo_rpu.config"]
+                    "path1":["../rpu_running",1,0,"pe2204_aarch64_demo_rpu.config"]
                 }
             ],
             "config1":[
                 {
-                    "bootstrap":["./",2,0,"e2000q_aarch32_demo_apu.config"]
+                    "bootstrap":["./",2,0,"pe2204_aarch32_demo_apu.config"]
                 },
                 {
-                    "path1":["../rpu_running",1,0,"e2000q_aarch32_demo_rpu.config"]
+                    "path1":["../rpu_running",1,0,"pe2204_aarch32_demo_rpu.config"]
                 }
             ],
             "config2":[
                 {
-                    "bootstrap":["./",0,0,"e2000d_aarch64_demo_apu.config"]
+                    "bootstrap":["./",0,0,"pe2202_aarch64_demo_apu.config"]
                 },
                 {
-                    "path1":["../rpu_running",1,0,"e2000d_aarch64_demo_rpu.config"]
+                    "path1":["../rpu_running",1,0,"pe2202_aarch64_demo_rpu.config"]
                 }
             ],
             "config3":[
                 {
-                    "bootstrap":["./",0,0,"e2000d_aarch32_demo_apu.config"]
+                    "bootstrap":["./",0,0,"pe2202_aarch32_demo_apu.config"]
                 },
                 {
-                    "path1":["../rpu_running",1,0,"e2000d_aarch32_demo_rpu.config"]
+                    "path1":["../rpu_running",1,0,"pe2202_aarch32_demo_rpu.config"]
                 }
             ],
             "config4":[
                 {
-                    "bootstrap":["./",0,0,"phytiumpi_aarch64_firefly_apu.config"]
+                    "bootstrap":["./",0,0,"pe2204_aarch64_phytiumpi_apu.config"]
                 },
                 {
-                    "path1":["../rpu_running",1,0,"phytiumpi_aarch64_firefly_rpu.config"]
+                    "path1":["../rpu_running",1,0,"pe2204_aarch64_phytiumpi_rpu.config"]
                 }
             ],
             "config5":[
                 {
-                    "bootstrap":["./",2,0,"phytiumpi_aarch32_firefly_apu.config"]
+                    "bootstrap":["./",2,0,"pe2204_aarch32_phytiumpi_apu.config"]
                 },
                 {
-                    "path1":["../rpu_running",1,0,"phytiumpi_aarch32_firefly_rpu.config"]
+                    "path1":["../rpu_running",1,0,"pe2204_aarch32_phytiumpi_rpu.config"]
                 }
             ],
             "config6":[
                 {
-                    "bootstrap":["./",0,0,"d2000_aarch64_test_apu.config"]
+                    "bootstrap":["./",0,0,"pd2008_aarch64_test_apu.config"]
                 },
                 {
-                    "path1":["../rpu_running",1,0,"d2000_aarch64_test_rpu.config"]
+                    "path1":["../rpu_running",1,0,"pd2008_aarch64_test_rpu.config"]
                 }
             ],
             "config7":[
                 {
-                    "bootstrap":["./",0,0,"d2000_aarch32_test_apu.config"]
+                    "bootstrap":["./",0,0,"pd2008_aarch32_test_apu.config"]
                 },
                 {
-                    "path1":["../rpu_running",1,0,"d2000_aarch32_test_rpu.config"]
+                    "path1":["../rpu_running",1,0,"pd2008_aarch32_test_rpu.config"]
                 }
             ],
             "config8":[
                 {
-                    "bootstrap":["./",0,0,"ft2004_aarch64_dsk_apu.config"]
+                    "bootstrap":["./",0,0,"pd1904_aarch64_dsk_apu.config"]
                 },
                 {
-                    "path1":["../rpu_running",1,0,"ft2004_aarch64_dsk_rpu.config"]
+                    "path1":["../rpu_running",1,0,"pd1904_aarch64_dsk_rpu.config"]
                 }
             ],
             "config9":[
                 {
-                    "bootstrap":["./",0,0,"ft2004_aarch32_dsk_apu.config"]
+                    "bootstrap":["./",0,0,"pd1904_aarch32_dsk_apu.config"]
                 },
                 {
-                    "path1":["../rpu_running",1,0,"ft2004_aarch32_dsk_rpu.config"]
+                    "path1":["../rpu_running",1,0,"pd1904_aarch32_dsk_rpu.config"]
                 }
             ],
             "config10":[
@@ -114,6 +114,14 @@
                 },
                 {
                     "path1":["../rpu_running",1,0,"ps2316_aarch64_test16_rpu.config"]
+                }
+            ],
+            "config12":[
+                {
+                    "bootstrap":["./",0,0,"pd2408_aarch64_test_a_apu.config"]
+                },
+                {
+                    "path1":["../rpu_running",1,0,"pd2408_aarch64_test_a_rpu.config"]
                 }
             ]
         }    

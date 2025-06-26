@@ -1282,6 +1282,13 @@ static status_t MMC_TestDataBusWidth(mmc_card_t *card, mmc_data_bus_width_t widt
     SDMMCHOST_ConvertDataToLittleEndian(card->host, &xorMask, 1U, kSDMMC_DataPacketFormatLSBFirst);
     SDMMCHOST_ConvertDataToLittleEndian(card->host, &xorResult, 1U, kSDMMC_DataPacketFormatLSBFirst);
 
+#ifdef CONFIG_FSL_SDMMC_USE_FSDIF_V2
+    if (card->host->config.hostType == kSDMMCHOST_TYPE_FSDIF_V2)
+    {
+        return kStatus_Success; /* SDIF V2 do not support CMD19 */
+    }
+#endif
+
     (void)MMC_SendTestPattern(card, blockSize, tempPattern);
     /* restore the send pattern */
     tempsendPattern = tempPattern[0U];
@@ -1500,6 +1507,7 @@ static status_t MMC_SwitchToHighSpeed(mmc_card_t *card)
     else
     {
         /* Intentional empty */
+        assert(0);
     }
 
     card->busClock_Hz = SDMMCHOST_SetCardClock(card->host, freq);
@@ -1658,7 +1666,11 @@ static status_t MMC_SwitchToHS400(mmc_card_t *card)
         return kStatus_SDMMC_SwitchBusTimingFailed;
     }
     /* config to target freq */
+#if defined(CONFIG_FSL_SDMMC_USE_FSDIF) || defined(CONFIG_FSL_SDMMC_USE_FSDIF_V2)
+    card->busClock_Hz = SDMMCHOST_SetCardClock(card->host, hs400Freq);
+#else
     card->busClock_Hz = SDMMCHOST_SetCardClock(card->host, hs400Freq / 2U);
+#endif
     /* config io speed and strength */
     if (card->usrParam.ioStrength != NULL)
     {
@@ -2315,7 +2327,7 @@ static status_t MMC_CardInitProc(mmc_card_t *card)
     }
 
     /* trying to enable the cache */
-    (void)MMC_EnableCacheControl(card, /*true*/false);
+    (void)MMC_EnableCacheControl(card, true);
 
     /* Set card default to access non-boot partition */
     card->currentPartition = kMMC_AccessPartitionUserAera;

@@ -1,14 +1,17 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc.
- * All Rights Reserved.
+ * Copyright (C) 2022, Phytium Technology Co., Ltd.   All Rights Reserved.
  *
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
  *
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details.
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
  *
  * FilePath: fsdif_selftest.c
@@ -24,11 +27,7 @@
  */
 /***************************** Include Files *********************************/
 
-#include "fio.h"
 #include "fdrivers_port.h"
-#include "fassert.h"
-#include "ftypes.h"
-
 #include "fsdif_hw.h"
 #include "fsdif.h"
 
@@ -120,13 +119,15 @@ void FSdifDumpCmdInfo(FSdifCmdData *const cmd_data)
                 cmd_data->response[1],
                 cmd_data->response[2],
                 cmd_data->response[3]);
-    FSDIF_DEBUG("   flag: 0x%x", cmd_data->flag);
+    FSDIF_DEBUG("   rawcmd: 0x%x", cmd_data->rawcmd);
     FSDIF_DEBUG("   data @%p", cmd_data->data_p);
 
     if (cmd_data->data_p)
     {
+#ifndef FIO_SCATTERED_DMA
         FSDIF_DEBUG("   buf: %p, len: %d", cmd_data->data_p->buf_dma,
                     cmd_data->data_p->datalen);
+#endif
         FSDIF_DEBUG("   blk sz: %d", cmd_data->data_p->blksz);
         FSDIF_DEBUG("   blk cnt: %d", cmd_data->data_p->blkcnt);
     }

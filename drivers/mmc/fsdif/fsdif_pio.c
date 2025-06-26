@@ -1,14 +1,17 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc.
- * All Rights Reserved.
+ * Copyright (C) 2022, Phytium Technology Co., Ltd.   All Rights Reserved.
  *
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
  *
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details.
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
  *
  * FilePath: fsdif_pio.c
@@ -24,11 +27,7 @@
  */
 /***************************** Include Files *********************************/
 
-#include "fio.h"
 #include "fdrivers_port.h"
-#include "fassert.h"
-#include "ftypes.h"
-
 #include "fsdif_hw.h"
 #include "fsdif.h"
 
@@ -61,6 +60,7 @@ static FError FSdifPIOWriteData(FSdif *const instance_p, FSdifData *data_p)
     FError ret = FSDIF_SUCCESS;
     u32 loop;
     uintptr base_addr = instance_p->config.base_addr;
+    FASSERT((data_p->datalen) % sizeof(u32) == 0);
     const u32 wr_times = data_p->datalen / sizeof(u32); /* u8 --> u32 */
     u32 *wr_buf = (u32 *)data_p->buf;
 
@@ -118,10 +118,10 @@ FError FSdifPIOTransfer(FSdif *const instance_p, FSdifCmdData *const cmd_data_p)
     FASSERT(instance_p);
     FASSERT(cmd_data_p);
     FError ret = FSDIF_SUCCESS;
-    const boolean read = cmd_data_p->flag & FSDIF_CMD_FLAG_READ_DATA;
+    const boolean read = !(cmd_data_p->rawcmd & FSDIF_CMD_DAT_WRITE);
     uintptr base_addr = instance_p->config.base_addr;
 
-    cmd_data_p->success = FALSE; /* reset cmd transfer status */
+    instance_p->cur_cmd = cmd_data_p;
 
     if (FT_COMPONENT_IS_READY != instance_p->is_ready)
     {
@@ -143,23 +143,15 @@ FError FSdifPIOTransfer(FSdif *const instance_p, FSdifCmdData *const cmd_data_p)
         return FSDIF_ERR_NO_CARD;
     }
 
-    /* wait previous command finished and card not busy */
-    ret = FSdifPollWaitBusyCard(instance_p);
-    if (FSDIF_SUCCESS != ret)
+    /* check if previous command finished and card not busy */
+    if (FSdifCheckCardBusy(instance_p))
     {
-        return ret;
+        return FSDIF_ERR_BUSY;
     }
 
-    /* reset fifo and not use DMA */
-    FSDIF_CLR_BIT(base_addr, FSDIF_CNTRL_OFFSET, FSDIF_CNTRL_USE_INTERNAL_DMAC);
-    ret = FSdifResetCtrl(base_addr, FSDIF_CNTRL_FIFO_RESET);
-    if (FSDIF_SUCCESS != ret)
-    {
-        return ret;
-    }
-    FSDIF_CLR_BIT(base_addr, FSDIF_BUS_MODE_OFFSET, FSDIF_BUS_MODE_DE);
+    FSDIF_WRITE_REG(base_addr, FSDIF_RAW_INTS_OFFSET, 0xffffe);
 
-    if (NULL != cmd_data_p->data_p)
+    if ((NULL != cmd_data_p->data_p) && (cmd_data_p->data_p->buf))
     {
         /* while in PIO mode, max data transferred is 0x800 */
         if (cmd_data_p->data_p->datalen > FSDIF_MAX_FIFO_CNT)
@@ -167,6 +159,16 @@ FError FSdifPIOTransfer(FSdif *const instance_p, FSdifCmdData *const cmd_data_p)
             FSDIF_ERROR("Fifo do not support writing more than 0x%x.", FSDIF_MAX_FIFO_CNT);
             return FSDIF_ERR_NOT_SUPPORT;
         }
+
+        /* reset fifo and not use DMA */
+        ret = FSdifResetCtrl(base_addr, FSDIF_CNTRL_FIFO_RESET | FSDIF_CNTRL_DMA_RESET);
+        if (FSDIF_SUCCESS != ret)
+        {
+            return ret;
+        }
+
+        FSDIF_CLR_BIT(base_addr, FSDIF_CNTRL_OFFSET, FSDIF_CNTRL_USE_INTERNAL_DMAC);
+        FSDIF_CLR_BIT(base_addr, FSDIF_BUS_MODE_OFFSET, FSDIF_BUS_MODE_DE);
 
         /* set transfer data length and block size */
         FSdifSetTransBytes(base_addr, cmd_data_p->data_p->datalen);
@@ -180,98 +182,13 @@ FError FSdifPIOTransfer(FSdif *const instance_p, FSdifCmdData *const cmd_data_p)
 
             ret = FSdifPIOWriteData(instance_p, cmd_data_p->data_p);
         }
+
+        FSdifSetInterruptMask(instance_p, FSDIF_GENERAL_INTR, FSDIF_INTS_DATA_MASK, TRUE);
     }
 
     if (FSDIF_SUCCESS == ret) /* send command */
     {
         ret = FSdifTransferCmd(instance_p, cmd_data_p);
-    }
-
-    return ret;
-}
-
-/**
- * @name: FSdifPollWaitPIOEnd
- * @msg: Wait PIO transfer finished by poll
- * @return {FError} FSDIF_SUCCESS if wait success, otherwise wait failed
- * @param {FSdif} *instance_p, SDIF controller instance
- * @param {FSdifCmdData} *cmd_data_p, contents of transfer command and data
- * @param {FSdifRelaxHandler} relax, handler of relax when wait busy
- */
-FError FSdifPollWaitPIOEnd(FSdif *const instance_p, FSdifCmdData *const cmd_data_p)
-{
-    FASSERT(instance_p);
-    FASSERT(cmd_data_p);
-    FError ret = FSDIF_SUCCESS;
-    u32 reg_val;
-    int delay;
-    const boolean read = cmd_data_p->flag & FSDIF_CMD_FLAG_READ_DATA;
-    uintptr base_addr = instance_p->config.base_addr;
-
-    if (FT_COMPONENT_IS_READY != instance_p->is_ready)
-    {
-        FSDIF_ERROR("device is not yet initialized!!!");
-        return FSDIF_ERR_NOT_INIT;
-    }
-
-    if (FSDIF_PIO_TRANS_MODE != instance_p->config.trans_mode)
-    {
-        FSDIF_ERROR("device is not configure in PIO transfer mode.");
-        return FSDIF_ERR_INVALID_STATE;
-    }
-
-    FSDIF_INFO("wait for PIO cmd to finish ...");
-    delay = FSDIF_TIMEOUT;
-    do
-    {
-        reg_val = FSdifGetRawStatus(base_addr);
-        if (instance_p->relax_handler)
-        {
-            instance_p->relax_handler();
-        }
-    }
-    while (!(FSDIF_INT_CMD_BIT & reg_val) && (--delay > 0));
-
-    if (!(FSDIF_INT_CMD_BIT & reg_val) && (delay <= 0))
-    {
-        FSDIF_ERROR("wait cmd done timeout, raw ints: 0x%x", reg_val);
-        return FSDIF_ERR_CMD_TIMEOUT;
-    }
-
-    /* if need to read data, read fifo after send command */
-    if ((NULL != cmd_data_p->data_p) && (read))
-    {
-        FSDIF_INFO("wait for PIO data to read ...");
-        delay = FSDIF_TIMEOUT;
-        do
-        {
-            reg_val = FSdifGetRawStatus(base_addr);
-            if (instance_p->relax_handler)
-            {
-                instance_p->relax_handler();
-            }
-        }
-        while (!(FSDIF_INT_DTO_BIT & reg_val) && (--delay > 0));
-
-        /* clear status to ack */
-        FSdifClearRawStatus(base_addr);
-        FSDIF_INFO("card cnt: 0x%x, fifo cnt: 0x%x",
-                   FSDIF_READ_REG(base_addr, FSDIF_TRAN_CARD_CNT_OFFSET),
-                   FSDIF_READ_REG(base_addr, FSDIF_TRAN_FIFO_CNT_OFFSET));
-
-        if (!(FSDIF_INT_DTO_BIT & reg_val) && (delay <= 0))
-        {
-            FSDIF_ERROR("wait PIO transfer timeout, raw ints: 0x%x.", reg_val);
-            return FSDIF_ERR_TRANS_TIMEOUT;
-        }
-    }
-
-    /* clear status to ack cmd done */
-    FSdifClearRawStatus(base_addr);
-
-    if (FSDIF_SUCCESS == ret)
-    {
-        ret = FSdifGetCmdResponse(instance_p, cmd_data_p);
     }
 
     return ret;

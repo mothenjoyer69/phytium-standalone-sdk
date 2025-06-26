@@ -22,66 +22,66 @@
         {
             "config0":[
                 {
-                    "bootstrap":["./",0,0,"e2000q_aarch64_demo_psci.config"]
+                    "bootstrap":["./",0,0,"pe2204_aarch64_demo_psci.config"]
                 },
                 {
-                    "path1":["./psci_slave",1,0,"e2000q_aarch64_demo_psci_slave.config"]
+                    "path1":["./psci_slave",1,0,"pe2204_aarch64_demo_psci_slave.config"]
                 }
             ],
             "config1":[
                 {
-                    "bootstrap":["./",2,0,"e2000q_aarch32_demo_psci.config"]
+                    "bootstrap":["./",2,0,"pe2204_aarch32_demo_psci.config"]
                 },
                 {
-                    "path1":["./psci_slave",1,0,"e2000q_aarch32_demo_psci_slave.config"]
+                    "path1":["./psci_slave",1,0,"pe2204_aarch32_demo_psci_slave.config"]
                 }
             ],
             "config2":[
                 {
-                    "bootstrap":["./",0,0,"e2000d_aarch64_demo_psci.config"]
+                    "bootstrap":["./",0,0,"pe2202_aarch64_demo_psci.config"]
                 },
                 {
-                    "path1":["./psci_slave",1,0,"e2000d_aarch64_demo_psci_slave.config"]
+                    "path1":["./psci_slave",1,0,"pe2202_aarch64_demo_psci_slave.config"]
                 }
             ],
             "config3":[
                 {
-                    "bootstrap":["./",0,0,"e2000d_aarch32_demo_psci.config"]
+                    "bootstrap":["./",0,0,"pe2202_aarch32_demo_psci.config"]
                 },
                 {
-                    "path1":["./psci_slave",1,0,"e2000d_aarch32_demo_psci_slave.config"]
+                    "path1":["./psci_slave",1,0,"pe2202_aarch32_demo_psci_slave.config"]
                 }
             ],
             "config4":[
                 {
-                    "bootstrap":["./",0,0,"phytiumpi_aarch64_firefly_psci.config"]
+                    "bootstrap":["./",0,0,"pe2204_aarch64_phytiumpi_psci.config"]
                 },
                 {
-                    "path1":["./psci_slave",1,0,"phytiumpi_aarch64_firefly_psci_slave.config"]
+                    "path1":["./psci_slave",1,0,"pe2204_aarch64_phytiumpi_psci_slave.config"]
                 }
             ],
             "config5":[
                 {
-                    "bootstrap":["./",2,0,"phytiumpi_aarch32_firefly_psci.config"]
+                    "bootstrap":["./",2,0,"pe2204_aarch32_phytiumpi_psci.config"]
                 },
                 {
-                    "path1":["./psci_slave",1,0,"phytiumpi_aarch32_firefly_psci_slave.config"]
+                    "path1":["./psci_slave",1,0,"pe2204_aarch32_phytiumpi_psci_slave.config"]
                 }
             ],
             "config6":[
                 {
-                    "bootstrap":["./",0,0,"d2000_aarch64_test_psci.config"]
+                    "bootstrap":["./",0,0,"pd2008_aarch64_test_psci.config"]
                 },
                 {
-                    "path1":["./psci_slave",1,0,"d2000_aarch64_test_psci_slave.config"]
+                    "path1":["./psci_slave",1,0,"pd2008_aarch64_test_psci_slave.config"]
                 }
             ],
             "config7":[
                 {
-                    "bootstrap":["./",0,0,"d2000_aarch32_test_psci.config"]
+                    "bootstrap":["./",0,0,"pd2008_aarch32_test_psci.config"]
                 },
                 {
-                    "path1":["./psci_slave",1,0,"d2000_aarch32_test_psci_slave.config"]
+                    "path1":["./psci_slave",1,0,"pd2008_aarch32_test_psci_slave.config"]
                 }
             ],
             "config8":[
@@ -98,6 +98,14 @@
                 },
                 {
                     "path1":["./psci_slave",1,0,"ps2316_aarch64_test16_psci_slave.config"]
+                }
+            ],
+            "config10":[
+                {
+                    "bootstrap":["./",0,0,"pd2408_aarch64_test_a_psci.config"]
+                },
+                {
+                    "path1":["./psci_slave",1,0,"pd2408_aarch64_test_a_psci_slave.config"]
                 }
             ]
         }    

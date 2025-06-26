@@ -49,8 +49,10 @@ release 分支：发布分支，包含核心启动代码、芯片外设驱动、
 │   ├── e2000q_demo
 │   ├── d2000_test
 │   ├── ft2004_dsk
-│   ├── firefly
+│   ├── phytiumpi_firefly
 │   ├── pd2308_demo
+│   ├── pd2408_test_a
+│   ├── pd2408_test_b
 │   └── user              --> 板级IO复用,初始化和用户定义相关
 ├── common          
 │   ├── fprintf.c
@@ -71,12 +73,12 @@ release 分支：发布分支，包含核心启动代码、芯片外设驱动、
 │   └── libc              --> 依赖库
 ├── scripts
 ├── soc            
-│   ├── d2000
-|   ├── e2000
+│   ├── pd1904
+|   ├── pe220x
 │   ├── pd2308
+│   ├── pd2408
 │   ├── ps2316
-│   ├── phytiumpi
-│   └── ft2004            --> soc平台相关
+│   └── pd2008            --> soc平台相关
 ├── third-party
 │   └── letter-shell-3.1  --> 第三方库      
 ├── tools
@@ -106,9 +108,9 @@ release 分支：发布分支，包含核心启动代码、芯片外设驱动、
 
 ## 3. 硬件参考
 
-### 3.1 FT2000-4
+### 3.1 PD1904
 
-FT-2000/4 是一款面向桌面应用的高性能通用 4 核处理器。每 2 个核构成 1 个处理器核簇（Cluster），并共享 L2 Cache。主要技术特征如下：
+PD1904 是一款面向桌面应用的高性能通用 4 核处理器。每 2 个核构成 1 个处理器核簇（Cluster），并共享 L2 Cache。主要技术特征如下：
 
 - 兼容 ARM v8 64 位指令系统，兼容 32 位指令
 - 支持单精度、双精度浮点运算指令
@@ -121,9 +123,9 @@ FT-2000/4 是一款面向桌面应用的高性能通用 4 核处理器。每 2 �
 - 集成 4 个 UART，32 个 GPIO，4 个 I2C，1 个 QSPI，2 个通 用 SPI，2 个 WDT，16 个外部中断（和 GPIO 共用 IO）
 - 集成温度传感器
 
-### 3.2 D2000
+### 3.2 PD2008
 
-D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个核构成 1 个处理器核簇（Cluster），并共享 L2 Cache。存储系统包含 Cache 子系统和 DDR，I/O 系统包含 PCIe、高速 IO 子系统、千兆位以太网 GMAC 和低速 IO 子系统，主要技术特征如下，
+PD2008 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个核构成 1 个处理器核簇（Cluster），并共享 L2 Cache。存储系统包含 Cache 子系统和 DDR，I/O 系统包含 PCIe、高速 IO 子系统、千兆位以太网 GMAC 和低速 IO 子系统，主要技术特征如下，
 
 - 兼容 ARM v8 64 位指令系统，兼容 32 位指令
 - 支持单精度、双精度浮点运算指令
@@ -137,9 +139,9 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 - 集成 4 个 UART，32 个 GPIO，4 个 I2C，1 个 QSPI，2 个通用 SPI，2 个 WDT，16 个外部中断（和 GPIO 共用 IO）
 - 集成 2 个温度传感器
 
-### 3.3 E2000Q
+### 3.3 PE2204
 
-- E2000Q 集成2个FTC664核和2个FTC310核。主要技术特征如下：
+- PE2204 集成2个FTC664核和2个FTC310核。主要技术特征如下：
 - 兼容ARM v8 64 位指令系统，兼容32 位指令
 - 集成 1 路 16 通道 General DMA 和 1 路 8 通道 Device DMA
 - 支持单精度、双精度浮点运算指令
@@ -152,9 +154,9 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 - 2路 DisplayPort1.4 接口
 - 集成常用低速接口：WDT、QSPI、PWM、Nand、SD/SDIO/eMMC 、SPI_M、UART、I2C、I2S、MIO、CAN-FD、GPIO、LocalBus、Timer
 
-### 3.4 E2000D
+### 3.4 PE2202
 
-- E2000D 集成 2 个 FTC310 核。主要技术特征如下：
+- PE2202 集成 2 个 FTC310 核。主要技术特征如下：
 - 兼容ARM v8 64 位指令系统，兼容32 位指令
 - 集成 1 路 16 通道 General DMA 和 1 路 8 通道 Device DMA
 - 支持单精度、双精度浮点运算指令
@@ -167,9 +169,9 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 - 2路 DisplayPort1.4 接口
 - 集成常用低速接口：WDT，QSPI，PWM，Nand，SD/SDIO/eMMC ，SPI_M，UART，I2C，MIO，CAN-FD，GPIO，LocalBus，Timer
 
-### 3.5 E2000S
+### 3.5 PE2201
 
-- E2000S 集成 1 个 FTC310 核，单核结构。主要技术特征如下：
+- PE2201 集成 1 个 FTC310 核，单核结构。主要技术特征如下：
 - 兼容ARM v8 64 位指令系统，兼容32 位指令
 - 集成 1 路 16 通道 General DMA 和 1 路 8 通道 Device DMA
 - 支持单精度、双精度浮点运算指令
@@ -181,91 +183,95 @@ D2000 是一款面向桌面应用的高性能通用 8 核处理器。每 2 个�
 - 2路 DisplayPort1.4 接口
 - 集成常用低速接口：WDT、DMAC、PWM、QSPI、SD/SDIO/eMMC、SPI Master、UART、I2C、MIO、I3C、PMBUS、GPIO、SGPIO、One-Wire、Timer、One-Wire
 
-### 3.6 PHYTIUMPI
-
-- PHYTIUMPI 集成2个FTC664核和2个FTC310核。主要技术特征如下：
-- FTC664 核主频可达 1.8GHz，FTC310 核主频可达 1.5GHz
-- 兼容ARM v8 64 位指令系统，兼容32 位指令
-- 集成 1 路 16 通道 General DMA 和 1 路 8 通道 Device DMA
-- 支持单精度、双精度浮点运算指令
-- 集成1个DDR4 通道
-- 集成1路 Mini-PCIe，支持 AI、5G\4G 等模组
-- 集成2个1000M以太网控制器，支持2路SGMII接口和2路SGMII/RGMII接口
-- 集成3路USB2.0(OTG)和2路USB3.0(兼容 2.0)
-- 1路 HDMI 接口
-- 集成常用低速接口：WDT、QSPI、PWM、SD/SDIO/eMMC 、SPI_M、UART、I2C、I2S、MIO、CAN-FD、GPIO、LocalBus、Timer
-
 ### 3.7 PD2308
 
 ### 3.8 PS2316
+
+### 3.9 PD2408
+
+PD2408 是一款国产自主的处理器芯片，主要适用于笔记本电脑，也可用于独显，低成本台式机。存储系统包含 Cache 子系统和 DDR，I/O 系统包含 PCIe、高速 IO 子系统、千兆位以太网 GMAC 和低速 IO 子系统，主要技术特征如下，
+
+- 兼容 ARM v8 64 位指令系统，兼容 32 位指令
+- 支持半精度、单精度、双精度浮点运算指令
+- 支持 NEON处理指令
+- 支持 DDR4 和 LPDDR4，支持 DDR5 和 LPDDR5
+- 集成 12 Lane PCIE3.0 接口
+- 集成 1 路 以太网口
+- 集成 NPU
+- 集成 1 个 SD 卡控制器，兼容 SD 3.0 / EMMC 5.1规范
+- 集成 3 路USB3.2 gen2， 集成 2 路USB 3.2 gen1， 集成 2 路USB2.0
+- 集成 1 个 HDAudio，支持音频输出，可同时支持最多 4 个 Codec
+- 集成 SM2、SM3、SM4 模块
+- 集成 3 个 UART，32 个 GPIO，6 个 I2C，1 个 QSPI，2 个通用 SPI，2 个 WDT，2 个PWM，2 个 sata3.0
+- 集成 2 个温度传感器
 
 ## 4 例程支持情况
 
 |     ai    | Platform Supported                                    | Platform Developing | Component      |
 | --------- | ----------------------------------------------------- | ------------------- | -------------- |
-| TINYMAIX  | FT2000/4、E2000、D2000、PHYTIUMPI、PD2308、PS2316      |                     | tinymaix_demo  |
+| TINYMAIX  | PD1904、PE220X、PD2008、PD2308、PS2316      |                     | tinymaix_demo  |
 
 | Peripherals                     | Platform Supported                                    | Platform Developing | Component            |
 | ------------------------------- | ----------------------------------------------------- | ------------------- | -------------------- |
-| Generic Interrupt Controller v3 | FT2000/4、E2000、D2000、PHYTIUMPI、PD2308、PS2316      |                     | gicv3                |
-| Generic Timer                   | FT2000/4、E2000、D2000、PHYTIUMPI、PD2308、PS2316      |                     | generic_timer        |
-| UART (PrimeCell PL011)          | FT2000/4、E2000、D2000、PHYTIUMPI、PD2308、PS2316      |                     | serial               |
-| ADC                             | E2000                                                 |                     | adc                  |
-| CAN                             | FT2000/4、E2000、D2000、PD2308                        |                     | can/can              |
-| DDMA                            | E2000、PHYTIUMPI                                      |                     | seria/ddma           |
-| GDMA                            | E2000、PHYTIUMPI、PD2308                              |                     | dma/gdma             |
-| IOPAD                           | E2000、PHYTIUMPI                                      |                     | iopad                |
-| IPC                             | E2000、PHYTIUMPI                                      |                     | ipc/semaphore        |
-| I2C                             | E2000、PHYTIUMPI、PD2308                              | FT2004/D2000        | i2c                  |
-| I2S                             | E2000、PHYTIUMPI、PD2308                              |                     | i2s                  |
-| PIN                             | E2000、PHYTIUMPI、、D2000、PD2308                     | FT2004/D2000        | pin                  |
-| QSPI (Nor Flash)                | FT2000/4、E2000 、D2000、PD2308                       |                     | qspi                 |
-| SPI                             | FT2000/4、E2000 、D2000、PD2308                       |                     | spi                  |
-| TIMER & TACHO                   | E2000、PHYTIUMPI、PD2308                              |                     | timer&tacho          |
-| MIO                             | E2000、PHYTIUMPI                                      |                     | i2c & serial         |
-| SDMMC                           | FT2000/4、D2000                                       |                     | sd                   |
-| SDIO                            | E2000、PHYTIUMPI、PD2308                              |                     | sd                   |
-| PCIE RC                         | E2000、FT2004、D2000、PD2308、PS2316                   |                     | pcie rc              |
-| SATA                            | E2000、PD2308                                         |                     | sata/sata_controller |
-| SATA PCIE                       | FT2000/4、E2000、D2000、PD2308                        |                     | sata/sata_pcie       |
-| PWM                             | E2000、PHYTIUMPI、PD2308                              |                     | pwm                  |
-| WDT                             | FT2000/4、D2000、E2000、PHYTIUMPI、PD2308、PS2316      |                     | wdt                  |
-| USB2(Device)                    | E2000                                                 |                     | usb/psub2_device       |
+| Generic Interrupt Controller v3 | PD1904、PE220X、PD2008、PD2308、PS2316、PD2408                 |                     | gicv3                |
+| Generic Timer                   | PD1904、PE220X、PD2008、PD2308、PS2316、PD2408                 |                     | generic_timer        |
+| UART (PrimeCell PL011)          | PD1904、PE220X、PD2008、PD2308、PS2316                 |                     | serial               |
+| ADC                             | PE220X                                                  |                     | adc                  |
+| CAN                             | PD1904、PE220X、PD2008、PD2308                         |                     | can/can              |
+| DDMA                            | PE220X、                                               |                     | seria/ddma           |
+| GDMA                            | PE220X、PD2308、PD2408                                         |                     | dma/gdma             |
+| IOPAD                           | PE220X、、PD2408                                      |                     | iopad                |
+| IPC                             | PE220X、                                     |                     | ipc/semaphore        |
+| I2C                             | PE220X、PD2308、PD2408                              | PD1904/PD2008        | i2c                  |
+| I2S                             | PE220X、PD2308、PD2408                              |                     | i2s                  |
+| PIN                             | PE220X、PD2008、PD2308                     | PD1904/PD2008        | pin                  |
+| QSPI (Nor Flash)                | PD1904、PE220X 、PD2008、PD2308、PD2408                       |                     | qspi                 |
+| SPI                             | PD1904、PE220X 、PD2008、PD2308、PD2408                       |                     | spi                  |
+| TIMER & TACHO                   | PE220X、PD2308、PD2408                              |                     | timer&tacho          |
+| MIO                             | PE220X、                                     |                     | i2c & serial         |
+| SDMMC                           | PD1904、PD2008                                       |                     | sd                   |
+| SDIO                            | PE220X、PD2308、PD2408                              |                     | sd                   |
+| PCIE RC                         | PE220X、PD1904、PD2008、PD2308、PS2316                   |                     | pcie rc              |
+| SATA                            | PE220X、PD2308、PD2408                                         |                     | sata/sata_controller |
+| SATA PCIE                       | PD1904、PE220X、PD2008、PD2308、PD2408                        |                     | sata/sata_pcie       |
+| PWM                             | PE220X、PD2308、PD2408                              |                     | pwm                  |
+| WDT                             | PD1904、PD2008、PE220X、PD2308、PS2316、PD2408      |                     | wdt                  |
+| USB(Device)                    | PE220X、PD2408                                                 |                     | usb/usb_device       |
 
 | Media | Platform Supported     | Platform Developing | Component      |
 | ----- | ---------------------- | ------------------- | -------------- |
-| DP    | E2000、PHYTIUMPI |                     | media_test     |
-| LVGL  | E2000、PHYTIUMPI |                     | lvgl_demo_test |
+| DP    | PE220X |                     | media_test     |
+| LVGL  | PE220X|                     | lvgl_demo_test |
 
 | Network | Platform Supported                                    | Platform Developing | Component    |
 | ------- | ----------------------------------------------------- | ------------------- | ------------ |
-| LWIP    | FT2000/4、D2000、E2000、PHYTIUMPI |                     | lwip_startup |
-| RAW     | FT2000/4、E2000、D2000、PHYTIUMPI |                     | raw_api      |
+| LWIP    | PD1904、PD2008、PE220X|                     | lwip_startup |
+| RAW     | PD1904、PE220X、PD2008 |                     | raw_api      |
 
 | Storage     | Platform Supported                                    | Platform Developing | Component        |
 | ----------- | ----------------------------------------------------- | ------------------- | ---------------- |
-| FATFS       | FT2000/4、E2000、D2000、PHYTIUMPI、PD2308         |                     | fatfs            |
-| MEMORY_POOL | FT2000/4、E2000、D2000、PHYTIUMPI、PD2308、PS2316 |                     | memory_pool_test |
-| SFUD        | FT2000/4、E2000、PHYTIUMPI、PD2308                | D2000               | sfud             |
-| SPIFFS      | FT2000/4、E2000、PHYTIUMPI、PD2308                | D2000               | spiffs           |
+| FATFS       | PD1904、PE220X、PD2008、PD2308、PD2408         |                     | fatfs            |
+| MEMORY_POOL | PD1904、PE220X、PD2008、PD2308、PS2316、PD2408 |                     | memory_pool_test |
+| SFUD        | PD1904、PE220X、PD2308、PD2408                | PD2008               | sfud             |
+| SPIFFS      | PD1904、PE220X、PD2308 、PD2408               | PD2008               | spiffs           |
 
 | System           | Platform Supported                                    | Platform Developing | Component              |
 | ---------------- | ----------------------------------------------------- | ------------------- | ---------------------- |
-| TEMPLATE         | FT2000/4、E2000、D2000、PHYTIUMPI、PD2308、PS2316 |                     | template_test         |
-| AMP_TOOLS        | E2000、PHYTIUMPI、PD2308、D2000、PS2316 |                     | amp/amp_tools_example            |
-| LIBMETAL         | E2000、D2000、PHYTIUMPI、FT2000/4、PD2308、PS2316 |           | amp/libmetal_test      |
-| AMP              | E2000、PHYTIUMPI、FT2000/4、D2000、PD2308、PS2316 |           | amp/openamp、amp/openamp_echo_remoteproc_load |
-| PSCI             | FT2000/4、E2000、D2000、PHYTIUMPI、PD2308、PS2316 |           | arch/armv8/psci、arch/armv8/mmu、arch/armv8/pmu |
-| SCMI             | E2000、PD2308                          |                     | scmi_mhu               |
-| ATOMIC           | FT2000/4、E2000、D2000、PHYTIUMPI、PD2308、PS2316 |           | atomic                 |
-| C++              | FT2000/4、E2000、D2000、PHYTIUMPI、PD2308、PS2316 |           | cxx/cryptopp&get-start |
-| SHELL            | FT2000/4、E2000、D2000、PD2308、PS2316            | PHYTIUMPI         | letter_shell_test      |
-| NESTED INTERRUPT | FT2000/4、E2000、D2000、PHYTIUMPI、PD2308、PS2316 |           | nested_interrupt       |
-| CMSIS            | FT2000/4、E2000、D2000、PHYTIUMPI、PD2308、PS2316 |           | cmsis                  |
-| DELAY            | E2000、PHYTIUMPI                                 |           | delay                  |
-| NEWLIB           | FT2000/4、E2000、D2000、PHYTIUMPI、PD2308、PS2316 |           | newlib                 |
-| UNWIND           | FT2000/4、E2000、D2000、PHYTIUMPI、PD2308、PS2316 |           | unwind                 |
-| FJTAG            | E2000                              |                     | jtag_debugging       |
+| TEMPLATE         | PD1904、PE220X、PD2008、PD2308、PS2316、PD2408 |                     | template_test         |
+| AMP_TOOLS        | PE220X、PD2308、PD2008、PS2316、PD2408 |                     | amp/amp_tools_example            |
+| LIBMETAL         | PE220X、PD2008、PD1904、PD2308、PS2316、PD2408 |           | amp/libmetal_test      |
+| AMP              | PE220X、PD1904、PD2008、PD2308、PS2316、PD2408 |           | amp/openamp、amp/openamp_echo_remoteproc_load |
+| PSCI             | PD1904、PE220X、PD2008、PD2308、PS2316、PD2408 |           | arch/armv8/psci、arch/armv8/mmu、arch/armv8/pmu |
+| SCMI             | PE220X、PD2308、PD2408                          |                     | scmi_mhu               |
+| ATOMIC           | PD1904、PE220X、PD2008、PD2308、PS2316、PD2408 |           | atomic                 |
+| C++              | PD1904、PE220X、PD2008、PD2308、PS2316 |           | cxx/cryptopp&get-start |
+| SHELL            | PD1904、PE220X、PD2008、PD2308、PS2316、PD2408            |          | letter_shell_test      |
+| NESTED INTERRUPT | PD1904、PE220X、PD2008、PD2308、PS2316 |           | nested_interrupt       |
+| CMSIS            | PD1904、PE220X、PD2008、PD2308、PS2316 |           | cmsis                  |
+| DELAY            | PE220X、                                 |           | delay                  |
+| NEWLIB           | PD1904、PE220X、PD2008、PD2308、PS2316 |           | newlib                 |
+| UNWIND           | PD1904、PE220X、PD2008、PD2308、PS2316 |           | unwind                 |
+| FJTAG            | PE220X                              |                     | jtag_debugging       |
 
 ---
 
@@ -346,9 +352,9 @@ liushengming1118@phytium.com.cn
 - Programmer Guide for ARMv8-A
 - ARM System Developers Guide Designing and Optimizing System Software
 - FT-2000／4 软件编程手册-V1.4
-- D2000 软件编程手册-V1.0
-- 飞腾腾珑E2000系列处理器软件编程手册V0.8.1
-- 飞腾腾珑E2000数据手册V1.0版本
+- PD2008 软件编程手册-V1.0
+- 飞腾腾珑PE220X系列处理器软件编程手册V0.8.1
+- 飞腾腾珑PE220X数据手册V1.0版本
 - 飞腾派软件开发手册-V1.0
 - Bare-metal programming for ARM —— A hands-on guide
 - Using the GNU Compiler Collection

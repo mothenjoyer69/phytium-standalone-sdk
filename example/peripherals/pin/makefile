@@ -17,3 +17,6 @@ image:
 	make clean
 	make all -j
 	cp ./$(IMAGE_OUT_NAME).elf $(USR_BOOT_DIR)/baremetal.elf
+ifdef CONFIG_OUTPUT_BINARY
+	cp ./$(IMAGE_OUT_NAME).bin $(USR_BOOT_DIR)/baremetal.bin
+endif

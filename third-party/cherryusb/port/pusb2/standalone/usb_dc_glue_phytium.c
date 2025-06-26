@@ -19,6 +19,7 @@
 #include "fdebug.h"
 #include "fcache.h"
 #include "fmemory_pool.h"
+#include "fsleep.h"
 
 #include "usbd_core.h"
 
@@ -44,7 +45,7 @@ static void usb_sys_mem_deinit(void)
 {
     if (FT_COMPONENT_IS_READY == memp.is_ready)
     {
-        FMempRemove(&memp);
+        FMempDeinit(&memp);
     }
 }
 
@@ -141,4 +142,9 @@ size_t usb_osal_enter_critical_section(void)
 void usb_osal_leave_critical_section(size_t flag) 
 {
     
+}
+
+void usb_osal_msleep(uint32_t delay)
+{
+    fsleep_millisec(delay);
 }

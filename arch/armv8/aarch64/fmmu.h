@@ -1,14 +1,17 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc.
- * All Rights Reserved.
+ * Copyright (C) 2022, Phytium Technology Co., Ltd.   All Rights Reserved.
  *
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
  *
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details.
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
  *
  * FilePath: fmmu.h
@@ -45,7 +48,7 @@ extern "C"
 /******************************
  *  mmu config define
  ******************************/
-#define CONFIG_ARM64_VA_BITS 48
+#define FCPU_CONFIG_ARM64_VA_BITS 48
 
 
 /* 对外提供接口 */
@@ -292,7 +295,7 @@ extern "C"
     ((va_addr >> LEVEL_TO_VA_SIZE_SHIFT(level)) & (LN_XLAT_NUM_ENTRIES - 1))
 
 /*
- * Calculate the initial translation table level from CONFIG_ARM64_VA_BITS
+ * Calculate the initial translation table level from FCPU_CONFIG_ARM64_VA_BITS
  * For a 4 KB page size:
  *
  * (va_bits <= 21)   - base level 3
@@ -314,17 +317,17 @@ extern "C"
 #endif
 
 /* Level for the base XLAT */
-#define BASE_XLAT_LEVEL GET_BASE_XLAT_LEVEL(CONFIG_ARM64_VA_BITS)
+#define BASE_XLAT_LEVEL GET_BASE_XLAT_LEVEL(FCPU_CONFIG_ARM64_VA_BITS)
 
-#if (CONFIG_ARM64_PA_BITS == 48)
+#if (FCPU_CONFIG_ARM64_PA_BITS == 48)
     #define TCR_PS_BITS TCR_PS_BITS_256TB
-#elif (CONFIG_ARM64_PA_BITS == 44)
+#elif (FCPU_CONFIG_ARM64_PA_BITS == 44)
     #define TCR_PS_BITS TCR_PS_BITS_16TB
-#elif (CONFIG_ARM64_PA_BITS == 42)
+#elif (FCPU_CONFIG_ARM64_PA_BITS == 42)
     #define TCR_PS_BITS TCR_PS_BITS_4TB
-#elif (CONFIG_ARM64_PA_BITS == 40)
+#elif (FCPU_CONFIG_ARM64_PA_BITS == 40)
     #define TCR_PS_BITS TCR_PS_BITS_1TB
-#elif (CONFIG_ARM64_PA_BITS == 36)
+#elif (FCPU_CONFIG_ARM64_PA_BITS == 36)
     #define TCR_PS_BITS TCR_PS_BITS_64GB
 #else
     #define TCR_PS_BITS TCR_PS_BITS_4GB

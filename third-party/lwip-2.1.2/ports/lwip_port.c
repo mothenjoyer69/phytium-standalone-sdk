@@ -1,14 +1,17 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc. 
- * All Rights Reserved.
- *  
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it  
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,  
- * either version 1.0 of the License, or (at your option) any later version. 
- *  
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;  
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details. 
+ * Copyright (C) 2025, Phytium Technology Co., Ltd.   All Rights Reserved.
+ *
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
+ *
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *  
  * 
  * FilePath: lwip_port.c
@@ -94,6 +97,11 @@ extern err_t ethernetif_xmac_init(struct netif *netif);
 #define SEMAPHORE_INITIALCOUNT 0
 #endif
 
+
+#if defined(CONFIG_LWIP_FXMAC_V2)
+extern err_t ethernetif_xmac_msg_init(struct netif *netif);
+#endif
+
 #if defined(CONFIG_LWIP_E1000E)
 extern err_t ethernetif_e1000e_init(struct netif *netif);
 #endif
@@ -140,12 +148,22 @@ struct netif *LwipPortAdd(struct netif *netif,
 		return NULL;
 #endif
 
-	}else if(user_config->driver_type == LWIP_PORT_TYPE_GMAC)
+	}
+	else if(user_config->driver_type == LWIP_PORT_TYPE_GMAC)
 	{
 #if defined(CONFIG_LWIP_FGMAC)
 		fun = ethernetif_gmac_init;
 #else
 		LWIP_PORT_ERROR("LWIP_PORT_TYPE_GMAC is not activated ");
+		return NULL;
+#endif
+	}
+	else if(user_config->driver_type == LWIP_PORT_TYPE_XMAC_V2)
+	{
+#if defined(CONFIG_LWIP_FXMAC_V2)
+		fun = ethernetif_xmac_msg_init;
+#else
+		LWIP_PORT_ERROR("LWIP_PORT_TYPE_XMAC_V2 is not activated ");
 		return NULL;
 #endif
 	}
@@ -164,7 +182,7 @@ struct netif *LwipPortAdd(struct netif *netif,
 		return NULL;
 	}
 
-	memset(netif,0,sizeof(struct netif));
+	memset(netif, 0, sizeof(struct netif));
 	/* set mac address */
 	netif->hwaddr_len = 6;
 	for (i = 0; i < 6; i++)
@@ -242,7 +260,7 @@ struct netif *LwipPortAdd(struct netif *netif,
 	}
 #endif
 
-	return netif_p ;
+	return netif_p;
 }
 
 #if !NO_SYS
@@ -377,7 +395,7 @@ void LinkDetectLoop(struct netif *netif)
 #endif
 
 
-void LwipPortStop(struct netif *netif,u32 dhcp_en)
+void LwipPortStop(struct netif *netif, u32 dhcp_en)
 {
 	struct LwipPort *emac;
 	FASSERT(netif != NULL);

@@ -15,7 +15,7 @@ GCC 4.1.2版本之后，提供了许多原子函数（Atomic Built-in Functions�
 
 本例程需要以下硬件，
 
-- E2000 demo，FT2000/4，D2000
+- 准备D2000 TEST，FT2000/4 DSK，E2000D/Q DEMO，PD2308 DEMO，PD2408 TEST_A/TEST_B，PhytiumPi，PS2316其中一块开发板
 - 串口线和串口上位机
 
 ### 2.1 硬件配置方法
@@ -57,7 +57,7 @@ GCC 4.1.2版本之后，提供了许多原子函数（Atomic Built-in Functions�
 
 >配置成E2000D，对于其它平台，使用对应的默认配置，如E2000d 32位:
 ```
-$ make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch32_demo_atomic
+$ make load_kconfig LOAD_CONFIG_NAME=pe2202_aarch32_demo_atomic
 ```
 
 - 在host侧完成构建

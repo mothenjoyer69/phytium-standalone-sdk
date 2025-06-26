@@ -1,14 +1,17 @@
 /*
- * Copyright : (C) 2024 Phytium Information Technology, Inc.
- * All Rights Reserved.
- * 
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
- * 
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details.
+ * Copyright (C) 2024, Phytium Technology Co., Ltd.   All Rights Reserved.
+ *
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
+ *
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  * 
  * 
  * FilePath: udp_client_example.c
@@ -53,10 +56,6 @@
 		.config.phy_speed = LWIP_PORT_SPEED_1000M,         \
 		.config.phy_duplex = LWIP_PORT_FULL_DUPLEX, \
 		.config.capability = LWIP_PORT_MODE_MULTICAST_ADDRESS_FILITER, 
-
-#define UDP_LOCAL_PORT 5001
-#define UDP_REMOTE_PORT 5002
-
 typedef struct
 {
     UserConfig lwip_mac_config;
@@ -74,20 +73,20 @@ static BoardMacConfig board_mac_config[MAC_NUM] =
             {
                 CONFIG_DEFAULT_INIT(lwip_mac_config,MAC_NUM0_LWIP_PORT_TYPE,MAC_NUM0_CONTROLLER,MAC_NUM0_MII_INTERFACE)
                 .dhcp_en=0,
-                .ipaddr="192.168.4.10",
+                .ipaddr=MAC_NUM0_IP,
                 .gw="192.168.4.1",
                 .netmask="255.255.255.0",
-                .mac_address={0x98, 0x0e, 0x24, 0x00, 0x11, 0x0},
+                .mac_address=MAC_NUM0_ADDR,
             },
     #endif
     #if defined(MAC_NUM1) 
             {
                 CONFIG_DEFAULT_INIT(lwip_mac_config,MAC_NUM1_LWIP_PORT_TYPE,MAC_NUM1_CONTROLLER,MAC_NUM1_MII_INTERFACE)
                 .dhcp_en=0,
-                .ipaddr="192.168.4.11",
+                .ipaddr=MAC_NUM1_IP,
                 .gw="192.168.4.1",
                 .netmask="255.255.255.0",
-                .mac_address={0x98, 0x0e, 0x24, 0x00, 0x11, 0x1},
+                .mac_address=MAC_NUM1_ADDR,
             },
     #endif
 };
@@ -116,7 +115,7 @@ void UdpClient(struct netif *netif)
     
     /*bind the local port and local ip */
     ip_addr_t ipaddr;
-    IP_ADDR4(&ipaddr, 192, 168, 4, 10);
+    IP_ADDR4(&ipaddr, MAC_NUM0_IP_ADDR0, MAC_NUM0_IP_ADDR1, MAC_NUM0_IP_ADDR2, MAC_NUM0_IP_ADDR3);
     udp_bind_netif(client_pcb, netif);
     udp_bind(client_pcb, &ipaddr, UDP_LOCAL_PORT);
     IP_ADDR4(&ipaddr, 192, 168, 4, 50);

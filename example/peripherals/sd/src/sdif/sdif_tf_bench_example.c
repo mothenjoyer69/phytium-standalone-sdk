@@ -1,17 +1,19 @@
 /*
- * Copyright : (C) 2023 Phytium Information Technology, Inc.
- * All Rights Reserved.
+ * Copyright (C) 2023, Phytium Technology Co., Ltd.   All Rights Reserved.
  *
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
  *
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details.
+ *     https://opensource.org/licenses/BSD-3-Clause
  *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
- * FilePath: sdio_tf_bench_example.c
+ * FilePath: sdif_tf_bench_example.c
  * Date: 2023-04-05 15:22:56
  * LastEditTime: 2023-04-07 13:49:25
  * Description:  This file is for sdio TF card bench example function implmentation.
@@ -21,6 +23,7 @@
  * -----    ------     --------    --------------------------------------
  *  1.0   zhugengyu   2023/10/10    first commit
  *  1.1   huangjin    2023/12/22    update according to pd2308
+ *  1.2   zhugengyu   2025/4/10     update for pd2408
  */
 
 /***************************** Include Files *********************************/
@@ -86,16 +89,19 @@ int FSdifTfCardBenchExample(boolean is_uhs_card, uint32_t card_clock, uint64_t s
     memset(&s_inst_config, 0, sizeof(s_inst_config));
     memset(&s_inst, 0, sizeof(s_inst));
 
-#ifdef CONFIG_PD2308_DEMO_BOARD
-    s_inst_config.hostId = FSDIF0_ID;
-#else
+#if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD)
     s_inst_config.hostId = FSDIF1_ID;
+#else
+    s_inst_config.hostId = FSDIF0_ID;
 #endif
+#if defined(CONFIG_FSL_SDMMC_USE_FSDIF)
     s_inst_config.hostType = kSDMMCHOST_TYPE_FSDIF;
+#elif defined(CONFIG_FSL_SDMMC_USE_FSDIF_V2)
+    s_inst_config.hostType = kSDMMCHOST_TYPE_FSDIF_V2;
+#endif
     s_inst_config.cardType = kSDMMCHOST_CARD_TYPE_MICRO_SD;
     s_inst_config.enableDMA = SD_WORK_DMA;
     s_inst_config.enableIrq = SD_WORK_IRQ;
-    s_inst_config.timeTuner = FSdifGetTimingSetting;
     s_inst_config.endianMode = kSDMMCHOST_EndianModeLittle;
     s_inst_config.maxTransSize = SD_MAX_RW_BLK * SD_BLOCK_SIZE;
     s_inst_config.defBlockSize = SD_BLOCK_SIZE;
@@ -126,8 +132,9 @@ int FSdifTfCardBenchExample(boolean is_uhs_card, uint32_t card_clock, uint64_t s
                 memset(rw_buf + i * SD_BLOCK_SIZE, ((start_blk + i) & 0xff), SD_BLOCK_SIZE);
             }
 
-            printf("Writing the %s %"PRId64" MB data (Blocks: %"PRId64" ~ %"PRId64"), waiting...\r\n", 
-                    s_inst.card.cid.productName, 
+            printf("Writing the %c%c%c%c %"PRId64" MB data (Blocks: %"PRId64" ~ %"PRId64"), waiting...\r\n", 
+                    s_inst.card.cid.productName[0], s_inst.card.cid.productName[1],
+                    s_inst.card.cid.productName[2], s_inst.card.cid.productName[3],
                     SD_BENCH_SIZE / SZ_1M, 
                     start_blk,
                     start_blk + SD_TOTAL_BLOCKS);
@@ -166,8 +173,9 @@ int FSdifTfCardBenchExample(boolean is_uhs_card, uint32_t card_clock, uint64_t s
 #if SDIF_BENCH_READ
         /* do read bench */
         {
-            printf("Reading the %s %"PRId64" MB data (Blocks: %"PRId64" ~ %"PRId64"), waiting...\r\n", 
-                    s_inst.card.cid.productName, 
+            printf("Reading the %c%c%c%c %"PRId64" MB data (Blocks: %"PRId64" ~ %"PRId64"), waiting...\r\n", 
+                    s_inst.card.cid.productName[0], s_inst.card.cid.productName[1],
+                    s_inst.card.cid.productName[2], s_inst.card.cid.productName[3],
                     SD_BENCH_SIZE / SZ_1M,
                     start_blk,
                     start_blk + SD_TOTAL_BLOCKS);
@@ -233,7 +241,7 @@ int FSdifSDHCCardBenchExample(uint64_t start_mb)
 
 int FSdifUHSICardBenchExample(uint64_t start_mb)
 {
-#if defined(CONFIG_PD2308_DEMO_BOARD)
+#if defined(CONFIG_PD2308_DEMO_BOARD) || defined(CONFIG_PD2408_TEST_A_BOARD)
     return FSdifTfCardBenchExample(TRUE, SD_CLOCK_100MHZ, start_mb);
 #else
     return -1; /* uhs mode is not supported in E2000/D2000/FT2004 demo board */

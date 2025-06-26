@@ -19,7 +19,7 @@ letter-shell是一个功能强大的嵌入式shell，本例程示范了baremetal
 ><font size="1">描述开发平台准备，使用例程配置，构建和下载镜像的过程</font><br />
 
 本例程需要用到
-- Phytium开发板（FT2000-4/D2000/E2000Q/D）
+- 准备D2000 TEST，FT2000/4 DSK，E2000D/Q DEMO，PD2308 DEMO，PD2408 TEST_A/TEST_B，PhytiumPi，PS2316其中一块开发板
 - [Phytium Standalone SDK](https://gitee.com/phytium_embedded/phytium-standalone-sdk)
 
 ### 2.1 硬件配置方法
@@ -34,10 +34,10 @@ letter-shell是一个功能强大的嵌入式shell，本例程示范了baremetal
 - PhytiumPi AARCH32/AARCH64
 对应的配置项是，
 
-- CONFIG_TARGET_FT2004
-- CONFIG_TARGET_D2000
-- CONFIG_TARGET_E2000Q
-- CONFIG_TARGET_E2000D
+- CONFIG_TARGET_PD1904
+- CONFIG_TARGET_PD2008
+- CONFIG_TARGET_PE2204
+- CONFIG_TARGET_PE2202
 
 ### 2.2 SDK配置方法
 
@@ -74,7 +74,7 @@ letter-shell是一个功能强大的嵌入式shell，本例程示范了baremetal
 
 >配置成E2000D，对于其它平台，使用对应的默认配置，如E2000d 32位:
 ```
-$ make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch32_demo_shell
+$ make load_kconfig LOAD_CONFIG_NAME=pe2202_aarch32_demo_shell
 ```
 
 - 在host侧完成构建

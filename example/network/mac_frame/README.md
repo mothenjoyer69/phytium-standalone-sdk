@@ -65,7 +65,7 @@
 - 选择目标平台
 
 ```
-make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch32_demo_mac_frame
+make load_kconfig LOAD_CONFIG_NAME=pe2202_aarch32_demo_mac_frame
 ```
 
 - 选择例程需要的配置

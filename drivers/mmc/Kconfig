@@ -13,3 +13,11 @@ config ENABLE_FSDIF
     depends on USE_SDMMC
     help
         Select FSdif driver component
+
+config ENABLE_FSDIF_V2
+    bool
+    prompt "Use FSdif(v2)"
+    default n
+    depends on USE_SDMMC
+    help
+        Select FSdif driver v2 component

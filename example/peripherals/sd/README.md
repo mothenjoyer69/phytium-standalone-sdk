@@ -9,23 +9,23 @@
 - 此例程已在 E2000 Demo 板上完成测试
 - 此例程已在 PD2308 Demo 板上完成测试
 - 此例程已在 FT2000/4 与 D2000 板上完成测试
+- 此例程已在 PD2408 TEST-A 板上完成测试
 
 - TF卡兼容性表格：
 
-    | 厂商 | 图片 | 最大容量 | 容量等级 | 总线标准 | Class |初始化测试 | 块读写测试
-    | :----:| :----: | :----: | :----:| :----: | :----: | :----: | :----: | :----:
-    | SAMSUNG | <img src="./figs/tf_card_samsung_16g.jpg" width = "40" height = "40"/> | 16GB | SDHC | USH-1 | | 通过 | 通过
-    | SAMSUNG | <img src="./figs/tf_card_samsung_128g.jpg" width = "40" height = "40"/> | 128GB | SDXC | | | 通过 | 通过
-    | Netac | <img src="./figs/tf_card_netac_32g.jpg" width = "40" height = "40"/> | 32GB | SDHC | | | 通过 | 通过
-    | Netac | <img src="./figs/tf_card_netac_64g.jpg" width = "40" height = "40"/> | 64GB | SDXC | USH-1 | | 不通过 | 不通过
-    | Netac | <img src="./figs/tf_card_netac_128g.jpg" width = "40" height = "40"/> | 128GB | SDXC | USH-1 | 10 | 通过 | 通过
-    | SONY | <img src="./figs/tf_card_sony_16g.jpg" width = "40" height = "40"/> | 16GB | SDHC | USH-1 | 10 | 通过 | 通过
-    | aigo | <img src="./figs/tf_card_aigo_32g.jpg" width = "40" height = "40"/> | 32GB | SDHC | USH-1 | | 通过 | 通过
-    | SanDisk | <img src="./figs/tf_card_sandisk_128g.jpg" width = "40" height = "40"/> | 128GB | SDXC | USH-1 | | 通过 | 通过
-    | Kingston | <img src="./figs/tf_card_kingston_32g.jpg" width = "40" height = "40"/> | 32GB | SDHC | USH-1 | | 通过 | 通过
-    | Kingston | <img src="./figs/tf_card_kingston_256g.jpg" width = "40" height = "40"/> | 256GB | SDXC | USH-1 | | 通过 | 通过
-    | 1.0某品牌 | <img src="./figs/tf_card_1_0_128m.jpg" width = "40" height = "40"/> | 128MB | SDSC | | | 通过 | 不通过
-
+| 厂商       | 图片 | 最大容量 | 容量等级 | 总线标准 | Class | 初始化测试 | 块读写测试 |
+|------------|------|----------|----------|----------|-------|------------|------------|
+| SAMSUNG    | <img src="./figs/tf_card_samsung_16g.jpg" width="40" height="40"/> | 16GB   | SDHC  | USH-1 |       | 通过       | 通过       |
+| SAMSUNG    | <img src="./figs/tf_card_samsung_128g.jpg" width="40" height="40"/> | 128GB  | SDXC  |       |       | 通过       | 通过       |
+| Netac      | <img src="./figs/tf_card_netac_32g.jpg" width="40" height="40"/> | 32GB   | SDHC  |       |       | 通过       | 通过       |
+| Netac      | <img src="./figs/tf_card_netac_64g.jpg" width="40" height="40"/> | 64GB   | SDXC  | USH-1 |       | 不通过     | 不通过     |
+| Netac      | <img src="./figs/tf_card_netac_128g.jpg" width="40" height="40"/> | 128GB  | SDXC  | USH-1 | 10    | 通过       | 通过       |
+| SONY       | <img src="./figs/tf_card_sony_16g.jpg" width="40" height="40"/> | 16GB   | SDHC  | USH-1 | 10    | 通过       | 通过       |
+| aigo       | <img src="./figs/tf_card_aigo_32g.jpg" width="40" height="40"/> | 32GB   | SDHC  | USH-1 |       | 通过       | 通过       |
+| SanDisk    | <img src="./figs/tf_card_sandisk_128g.jpg" width="40" height="40"/> | 128GB  | SDXC  | USH-1 |       | 通过       | 通过       |
+| Kingston   | <img src="./figs/tf_card_kingston_32g.jpg" width="40" height="40"/> | 32GB   | SDHC  | USH-1 |       | 通过       | 通过       |
+| Kingston   | <img src="./figs/tf_card_kingston_256g.jpg" width="40" height="40"/> | 256GB  | SDXC  | USH-1 |       | 通过       | 通过       |
+| 1.0某品牌  | <img src="./figs/tf_card_1_0_128m.jpg" width="40" height="40"/> | 128MB  | SDSC  |       |       | 通过       | 不通过     |
 
 - SDIO 卡支持：
 
@@ -43,10 +43,12 @@
 - E2000D/Q Demo 板
 - PD2308 Demo板
 - FT2000/4板或D2000板
+- PD2408 TEST-A
 - 串口线和串口上位机
 - 在 E2000 平台，测试需要一张 SDHC/SDXC 存储卡，也可以用板载的 eMMC 颗粒完成，在 E2000 Q Demo 板上，SD-0 控制器连接 eMMC 颗粒，SD-1 控制器连接 MicroSD 卡槽
 - 在 PD2308 平台，测试需要一张 SDHC/SDXC 存储卡，SD-0 控制器连接 MicroSD 卡槽
 - 在 FT2000/4或D2000 平台，测试需要一张 SDHC/SDXC 存储卡，SD-0 控制器连接 MicroSD 卡槽
+- 在 PD2408 平台，SD-0 连接 eMMC 或者 MicroSD 卡
 
 ### 2.1 硬件配置方法
 
@@ -78,7 +80,7 @@ TF卡相关例程需要插入一张 SDHC/SDXC 存储卡
 
 >配置成E2000D，对于其它平台，使用对应的默认配置，如E2000d 32位:
 ```
-$ make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch32_demo_sd
+$ make load_kconfig LOAD_CONFIG_NAME=pe2202_aarch32_demo_sd
 ```
 
 - 在host侧完成构建
@@ -197,6 +199,45 @@ sd sdmmc_tf_read_write_example
 
 ![sdmmc_tf_read_write_example_result](./figs/sdmmc_tf_read_write.png)
 
+#### 2.4.3 PD2308
+
+#### 2.4.4 PD2408
+
+- SD-0控制器eMMC识别
+> 初始化eMMC模块，打印速度、容量等信息
+
+```
+sd sdif_emmc_detect_example
+```
+
+![sdif_v2_emmc_detect](./figs/sdif_v2_emmc_detect.png)
+
+- SD-0控制器eMMC读写
+> 对eMMC进行多块写入然后读取，验证读写是否正确
+
+```
+sd sdif_emmc_read_write_example
+```
+
+![sdif_v2_emmc_read_write](./figs/sdif_v2_emmc_read_write.png)
+
+- SD-0控制器eMMC读写测速
+> 连续多次读写200MB数据，计算读写速度
+
+```
+sd sdif_emmc_bench_example
+```
+
+![sdif_v2_bench_speed](./figs/sdif_v2_bench_speed.png)
+
+- SD-0控制器eMMC写入抖动测试
+> 以60ms为周期，每个周期写入64KB数据，计算完成写入的最大延时
+
+```
+sd sdif_emmc_cyclic_bench_example
+```
+
+![sdif_v2_cyclic_bench](./figs/sdif_v2_cyclic_bench.png)
 
 ## 3. 如何解决问题
 
@@ -219,4 +260,4 @@ sd sdmmc_tf_read_write_example
 ><font size="1">记录例程的重大修改记录，标明修改发生的版本号 </font><br />
 
 - v1.2.0 支持 SDIO 卡识别
-
+- v2.0.0 支持 SDIF v2 控制器

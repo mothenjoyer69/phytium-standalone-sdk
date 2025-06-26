@@ -1,14 +1,17 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc.
- * All Rights Reserved.
+ * Copyright (C) 2021, Phytium Technology Co., Ltd.   All Rights Reserved.
  *
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
  *
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details.
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
  *
  * FilePath: fpl011.c
@@ -93,56 +96,6 @@ FError FPl011CfgInitialize(FPl011 *uart_p, FPl011Config *config)
         /* Disable all interrupts, polled mode is the default */
         reg_value = 0;
         FUART_WRITEREG32(uart_p->config.base_address, FPL011IMSC_OFFSET, reg_value);
-    }
-
-    return FT_SUCCESS;
-}
-
-FError FPl011CfgGeneralInitialize(FPl011 *uart_p, FPl011Config *config)
-{
-    u32 reg_value = 0;
-    FError ret ;
-    FASSERT(uart_p != NULL);
-    FASSERT(config != NULL);
-
-    uart_p->config.instance_id = config->instance_id;
-    uart_p->config.base_address = config->base_address;
-    uart_p->config.ref_clock_hz = config->ref_clock_hz;
-    uart_p->config.irq_num = config->irq_num;
-    uart_p->config.baudrate = config->baudrate;
-
-    uart_p->handler = FPl011StubHandler;
-
-    uart_p->send_buffer.byte_p = NULL;
-    uart_p->send_buffer.requested_bytes = 0;
-    uart_p->send_buffer.remaining_bytes = 0;
-
-    uart_p->receive_buffer.byte_p = NULL;
-    uart_p->receive_buffer.requested_bytes = 0;
-    uart_p->receive_buffer.remaining_bytes = 0;
-    uart_p->rxbs_error = 0;
-
-    uart_p->is_ready = FT_COMPONENT_IS_READY;
-    ret = FPl011SetBaudRate(uart_p, uart_p->config.baudrate);
-    if (ret != FT_SUCCESS)
-    {
-        uart_p->is_ready = 0U;
-    }
-    else
-    {
-        /*
-        * Set up the default data format: 8 bit data, 1 stop bit, no
-        * parity
-        */
-        reg_value = ((FPL011_FORMAT_WORDLENGTH_8BIT << 5) & FPL011LCR_H_WLEN); //<! 8bit word length
-        reg_value |= (0 << 3) & FPL011LCR_H_STP2;                             //<! 1 stopbit
-        reg_value |= (0 << 1) & FPL011LCR_H_PEN;                              //<! no parity
-        reg_value |= (1 << 4) & FPL011LCR_H_FEN;                              //<! fifo en
-        FUART_WRITEREG32(uart_p->config.base_address, FPL011LCR_H_OFFSET, reg_value);
-
-        /* Set the RX FIFO trigger at 8 data bytes.Tx FIFO trigger is 8 data bytes*/
-        reg_value = (1 << 3) | (1 << 0);
-        FUART_WRITEREG32(uart_p->config.base_address, FPL011IFLS_OFFSET, reg_value);
     }
 
     return FT_SUCCESS;

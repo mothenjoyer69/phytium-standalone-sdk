@@ -1,14 +1,17 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc.
- * All Rights Reserved.
+ * Copyright (C) 2022, Phytium Technology Co., Ltd.   All Rights Reserved.
  *
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
  *
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details.
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
  *
  * FilePath: fqspi.c
@@ -93,6 +96,7 @@ void FQspiDeInitialize(FQspiCtrl *pctrl)
  * @param {FQspiCtrl} *pctrl, instance of FQSPI controller
  * @return void
  */
+
 void FQspiSetCapacityAndNum(FQspiCtrl *pctrl)
 {
     FASSERT(pctrl);
@@ -100,41 +104,43 @@ void FQspiSetCapacityAndNum(FQspiCtrl *pctrl)
     FQspiConfig *config_p = &pctrl->config;
     uintptr base_addr = pctrl->config.base_addr;
 
-    switch (config_p->capacity)
+    for (u32 index = 0; index < FQSPI_CS_NUM; index++)
     {
-        case FQSPI_FLASH_CAP_4MB:
-            pctrl->flash_size = SZ_4M;
-            break;
-        case FQSPI_FLASH_CAP_8MB:
-            pctrl->flash_size = SZ_8M;
-            break;
-        case FQSPI_FLASH_CAP_16MB:
-            pctrl->flash_size = SZ_16M;
-            break;
-        case FQSPI_FLASH_CAP_32MB:
-            pctrl->flash_size = SZ_32M;
-            break;
-        case FQSPI_FLASH_CAP_64MB:
-            pctrl->flash_size = SZ_64M;
-            break;
-        case FQSPI_FLASH_CAP_128MB:
-            pctrl->flash_size = SZ_128M;
-            break;
-        case FQSPI_FLASH_CAP_256MB:
-            pctrl->flash_size = SZ_256M;
-            break;
-        default:
-            pctrl->flash_size = SZ_4M;
-            break;
+        switch (config_p->capacity[index])
+        {
+            case FQSPI_FLASH_CAP_4MB:
+                pctrl->flash_size[index] = SZ_4M;
+                break;
+            case FQSPI_FLASH_CAP_8MB:
+                pctrl->flash_size[index] = SZ_8M;
+                break;
+            case FQSPI_FLASH_CAP_16MB:
+                pctrl->flash_size[index] = SZ_16M;
+                break;
+            case FQSPI_FLASH_CAP_32MB:
+                pctrl->flash_size[index] = SZ_32M;
+                break;
+            case FQSPI_FLASH_CAP_64MB:
+                pctrl->flash_size[index] = SZ_64M;
+                break;
+            case FQSPI_FLASH_CAP_128MB:
+                pctrl->flash_size[index] = SZ_128M;
+                break;
+            case FQSPI_FLASH_CAP_256MB:
+                pctrl->flash_size[index] = SZ_256M;
+                break;
+            default:
+                pctrl->flash_size[index] = SZ_4M;
+                break;
+        }
+
+        reg_val |= config_p->capacity[index] << (index * FQSPI_CAP_FLASH_CAP_SHIFT);
     }
-
     /* Write flash capacity and numbers information to qspi Capacity register */
-    reg_val = (FQSPI_CAP_FLASH_NUM_MASK & FQSPI_CAP_FLASH_NUM(config_p->dev_num)) |
-              (FQSPI_CAP_FLASH_CAP_MASK & FQSPI_CAP_FLASH_CAP(config_p->capacity));
-
+    reg_val &= ~FQSPI_CAP_FLASH_NUM_MASK;
+    reg_val |= (FQSPI_CAP_FLASH_NUM_MASK & FQSPI_CAP_FLASH_NUM(config_p->dev_num));
     /*write value to flash capacity register 0x00 */
     FQSPI_WRITE_REG32(base_addr, FQSPI_REG_CAP_OFFSET, reg_val);
-    FQSPI_INFO("The flash chip size is %ld bytes.\n",  pctrl->flash_size);
 }
 
 

@@ -17,6 +17,9 @@ menu "CherryUSB Configuration"
         config CHERRY_USB_PORT_PUSB2
             bool "PUSB2"
 
+        config CHERRY_USB_PORT_PUSB3
+            bool "PUSB3"
+
     endchoice # CHERRY_USB_PORT_TYPE
 
     config CHERRY_USB_PORT_XHCI
@@ -58,7 +61,27 @@ if CHERRYUSB_DEVICE
         bool "MSC(Device)"
 
     config CHERRY_USB_DEVICE_CDC
-        bool "Cdc(Device)"
+        bool "CDC(Device)"
+
+    config CHERRY_USB_DEVICE_HID
+        bool "HID(Device)"
+
+    config CHERRY_USB_DEVICE_VEDIO
+        bool "Vedio(Device)"
 endif #CHERRYUSB_DEVICE
+
+choice CHERRY_USB_PORT_IMPLEMENT
+    prompt "Select CherryUSB implement type"
+    help
+        Select implement type for CherryUSB
+    default CHERRY_USB_PORT_STATIC_LIB
+
+    config CHERRY_USB_PORT_SOURCE_CODE
+        bool "Souce code"
+
+    config CHERRY_USB_PORT_STATIC_LIB
+        bool "Static libraries"
+
+endchoice
 
 endmenu

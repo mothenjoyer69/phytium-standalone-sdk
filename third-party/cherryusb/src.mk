@@ -37,6 +37,13 @@ ifdef CONFIG_CHERRYUSB_HOST
 		endif #CONFIG_USE_FREERTOS
 	endif #CONFIG_CHERRY_USB_PORT_PUSB2
 
+	ifdef CONFIG_CHERRY_USB_PORT_PUSB3
+		ifdef CONFIG_USE_FREERTOS
+			CSRCS_RELATIVE_FILES += port/pusb3/freertos/usb_glue_phytium.c \
+									port/pusb3/freertos/usb_glue_hc_phytium.c
+		endif
+	endif #CONFIG_CHERRY_USB_PORT_PUSB3
+
 endif #CONFIG_CHERRYUSB_HOST
 
 ifdef CONFIG_CHERRYUSB_DEVICE
@@ -48,8 +55,16 @@ ifdef CONFIG_CHERRYUSB_DEVICE
 
 	ifdef CONFIG_CHERRY_USB_DEVICE_CDC
 		CSRCS_RELATIVE_FILES += class/cdc/usbd_cdc_ecm.c \
-								class/cdc/usbd_cdc.c
+								class/cdc/usbd_cdc_acm.c
 	endif #CONFIG_CHERRY_USB_DEVICE_CDC
+
+	ifdef CONFIG_CHERRY_USB_DEVICE_HID
+		CSRCS_RELATIVE_FILES += class/hid/usbd_hid.c
+	endif #CONFIG_CHERRY_USB_DEVICE_HID
+
+	ifdef CONFIG_CHERRY_USB_DEVICE_VEDIO
+		CSRCS_RELATIVE_FILES += class/video/usbd_video.c
+	endif #CONFIG_CHERRY_USB_DEVICE_VEDIO
 
 	ifdef CONFIG_CHERRY_USB_PORT_PUSB2
 		ifdef CONFIG_USE_BAREMETAL
@@ -61,4 +76,17 @@ ifdef CONFIG_CHERRYUSB_DEVICE
 
 	endif #CONFIG_CHERRY_USB_PORT_PUSB2
 
+	ifdef CONFIG_CHERRY_USB_PORT_PUSB3
+		ifdef CONFIG_USE_BAREMETAL
+			CSRCS_RELATIVE_FILES += port/pusb3/standalone/usb_glue_phytium.c
+		endif #CONFIG_USE_BAREMETAL
+		ifdef CONFIG_USE_FREERTOS
+			CSRCS_RELATIVE_FILES += port/pusb3/freertos/usb_glue_phytium.c \
+									port/pusb3/freertos/usb_glue_dc_phytium.c
+		endif #CONFIG_USE_FREERTOS
+	endif #CONFIG_CHERRY_USB_PORT_PUSB3
 endif #CONFIG_CHERRYUSB_DEVICE
+
+ifdef CONFIG_CHERRY_USB_PORT_SOURCE_CODE
+include $(SDK_DIR)/third-party/cherryusb/src_port.mk
+endif

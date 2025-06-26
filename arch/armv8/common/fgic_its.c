@@ -1,25 +1,29 @@
 /*
- * Copyright : (C) 2024 Phytium Information Technology, Inc.
- * All Rights Reserved.
- * 
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
- * 
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details.
+ * Copyright (C) 2024, Phytium Technology Co., Ltd.   All Rights Reserved.
+ *
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
+ *
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  * 
  * 
  * FilePath: fgic_its.h
  * Created Date: 2024-07-24 11:29:55
- * Last Modified: 2024-11-22 15:24:11
+ * Last Modified: 2025-06-12 10:06:24
  * Description:  This file is for
  * 
  * Modify History:
  *  Ver      Who        Date               Changes
  * -----  ----------  --------  ---------------------------------
  * 1.0     huanghe	  2024/08/09   		first version
+ * 1.1     huanghe    2025/06/04        fix cmd_queue size bug
  */
 #include "fgic_its.h"
 #include "ftypes.h"
@@ -32,7 +36,6 @@
 #include "tlsf.h"
 #include "fkernel.h"
 #include "string.h"
-#include "stdio.h"
 #include "fassert.h"
 #include "faarch.h"
 #include "fdebug.h"
@@ -160,11 +163,9 @@ static FError FGicItsPostCmd(FGicItsData *data, struct FGicItsCmdBlock *cmd)
 
 	wr_idx = (data->cmd_write - data->cmd_base) * sizeof(*cmd);
 	rd_idx = FtIn32(data->base + GITS_CREADR) ;
-	
-	DSB();
 
 	FtOut32(data->base + GITS_CWRITER,wr_idx) ;
-
+	DSB();
 	while (1) {
 		idx = FtIn32(data->base + GITS_CREADR) ;
 		
@@ -407,15 +408,14 @@ static void FGicItsSetupCmdQueue(FGicItsData *data)
 	struct FGicItsCmdBlock *cmd_queue = NULL;
 	cmd_queue = (struct FGicItsCmdBlock *)tlsf_memalign(data->mem_poll_p,ITS_CMD_QUEUE_SIZE,ITS_CMD_QUEUE_NR_ENTRIES* sizeof(struct FGicItsCmdBlock));
 	/* Zero out cmd table */
-	memset(cmd_queue, 0, sizeof(cmd_queue));
-	reg |= MASK_SET(sizeof(cmd_queue)/ SIZE_4K - 1, GITS_CBASER_SIZE);
+	memset(cmd_queue, 0, ITS_CMD_QUEUE_NR_ENTRIES* sizeof(struct FGicItsCmdBlock));
+	reg |= MASK_SET((ITS_CMD_QUEUE_NR_ENTRIES* sizeof(struct FGicItsCmdBlock))/ SIZE_4K - 1, GITS_CBASER_SIZE);
 	reg |= MASK_SET(GIC_BASER_SHARE_INNER, GITS_CBASER_SHAREABILITY);
 	reg |= MASK_SET((uintptr_t)cmd_queue >> GITS_CBASER_ADDR_SHIFT, GITS_CBASER_ADDR);
 	reg |= MASK_SET(GIC_BASER_CACHE_RAWAWB, GITS_CBASER_OUTER_CACHE);
 	reg |= MASK_SET(GIC_BASER_CACHE_RAWAWB, GITS_CBASER_INNER_CACHE);
 	reg |= MASK_SET(1ULL, GITS_CBASER_VALID);
 	FtOut64(data->base + GITS_CBASER,reg) ;
-
 
 	data->cmd_base = (struct FGicItsCmdBlock *)cmd_queue;
 	data->cmd_write = data->cmd_base;
@@ -457,7 +457,7 @@ static FError FGicItsForceQuiescent(FGicItsData *data)
 
 static void  FGicItsAllocTables(FGicItsData *data)
 {
-	/* 获取device id 的总数 */
+	/* 获取device id 的最大位宽 */
 	u32 device_ids = GITS_TYPER_DEVBITS_GET(FtIn64(data->base + GITS_TYPER)) + 1;
 	int i;
 
@@ -467,7 +467,6 @@ static void  FGicItsAllocTables(FGicItsData *data)
 		size_t page_size, entry_size, page_cnt, lvl2_width = 0;
 		u8 indirect = 0;
 		void * alloc_addr;
-
 		entry_size = GITS_BASER_ENTRY_SIZE_GET(reg) + 1;
 		switch (GITS_BASER_PAGE_SIZE_GET(reg)) {
 		case GITS_BASER_PAGE_SIZE_4K:
@@ -482,7 +481,8 @@ static void  FGicItsAllocTables(FGicItsData *data)
 		default:
 			page_size = SIZE_4K;
 		}
-
+		FGIC_DEBUG_D("page_size is %ld, entry_size is %ld, type is %ld \r\n", page_size, entry_size, type) ;
+		
 		switch (type) {
 		case GITS_BASER_TYPE_DEVICE:  /* 设备 */
 			if (device_ids > 16) {
@@ -515,10 +515,8 @@ static void  FGicItsAllocTables(FGicItsData *data)
 		}
 
 		FGIC_DEBUG_D("page_size = %ld,page_size*page_cnt = %ld.", page_size, page_size*page_cnt) ;
-
 		alloc_addr = tlsf_memalign(data->mem_poll_p,page_size, page_size * page_cnt);
 		
-
 		switch (page_size) {
 		case SIZE_4K:
 			reg = MASK_SET(GITS_BASER_PAGE_SIZE_4K, GITS_BASER_PAGE_SIZE);
@@ -530,7 +528,7 @@ static void  FGicItsAllocTables(FGicItsData *data)
 			reg = MASK_SET(GITS_BASER_PAGE_SIZE_64K, GITS_BASER_PAGE_SIZE);
 			break;
 		}
-		
+
 		reg |= MASK_SET(page_cnt - 1, GITS_BASER_SIZE);
 		reg |= MASK_SET(GIC_BASER_SHARE_INNER, GITS_BASER_SHAREABILITY);
 		reg |= MASK_SET(((uintptr)alloc_addr) >> GITS_BASER_ADDR_SHIFT, GITS_BASER_ADDR);
@@ -538,7 +536,6 @@ static void  FGicItsAllocTables(FGicItsData *data)
 		reg |= MASK_SET(GIC_BASER_CACHE_RAWAWB, GITS_BASER_INNER_CACHE);
 		reg |= MASK_SET(indirect ? (u64)1 : (u64)0, GITS_BASER_INDIRECT);
 		reg |= MASK_SET((u64)1, GITS_BASER_VALID);
-		FGIC_DEBUG_D("%s ,reg is %llx .",__func__,reg) ;
 		FtOut64(data->base + GITS_BASER(i),reg) ;
 
 		if (type == GITS_BASER_TYPE_DEVICE && indirect) {
@@ -546,10 +543,9 @@ static void  FGicItsAllocTables(FGicItsData *data)
 			data->indirect_dev_lvl1_table = (u64 *)alloc_addr;
 			data->indirect_dev_lvl1_width = device_ids;
 			data->indirect_dev_lvl2_width = lvl2_width;
-			data->indirect_dev_page_size = page_size;
+			data->indirect_dev_page_size = page_size;			
 		}
 	}
-
 }
 
 
@@ -587,7 +583,7 @@ static FError FGicItsSendMapdCmd(FGicItsData *data, u32 device_id,
 	cmd->raw_cmd[0] = MASK_SET(GITS_CMD_ID_MAPD, GITS_CMD_ID) |
 			  MASK_SET((u64)device_id, GITS_CMD_DEVICEID);
 	cmd->raw_cmd[1] = MASK_SET(size, GITS_CMD_SIZE);
-	cmd->raw_cmd[2] = MASK_SET((u64)itt_addr >> GITS_CMD_ITTADDR_ALIGN, GITS_CMD_ITTADDR) |
+	cmd->raw_cmd[2] = MASK_SET((u64)itt_addr, GITS_CMD_ITTADDR) |
 			  MASK_SET(valid ? (u64)1 : (u64)0, GITS_CMD_VALID);
 
 	return FGicItsPostCmd(data, cmd);
@@ -614,7 +610,7 @@ u32 FGicItsGetTransAddr(const FGic *instanse_p)
 {
 	FASSERT(instanse_p);
 	FGicItsData *data = (FGicItsData *)&instanse_p->its;
-	return (data->base + 0x010000);
+	return (data->base + GITS_TRANSLATER);
 }
 
 
@@ -695,9 +691,9 @@ FError FGicItsDeviceIdInit(const FGic *instanse_p, u32 device_id,
 
 	/* ITT must be of power of 2 */
 	nr_ites = MAX(2, nites);
-	alloc_size = ROUND_UP(nr_ites * entry_size, 256);
+	alloc_size = ROUND_UP(nr_ites*entry_size, 256);
 
-	itt = (uintptr)tlsf_memalign(data->mem_poll_p,256, alloc_size) ;
+	itt = (uintptr)tlsf_memalign(data->mem_poll_p,256,alloc_size) ;
 	if (!itt) 
 	{
 		if(alloc_addr)
@@ -767,6 +763,7 @@ FError FGicItsDeviceIdDeinit(const FGic *instanse_p, u32 device_id)
 	int i ,event_id_cnt ;
 	FError ret ;
 	/* 先找到device_id 对应的数据结果 */
+
 	for (i = 0; i < FGIC_DEVICE_MAX_ID; i++) 
 	{
 		if(data->device_table[i].valid_flg)
@@ -786,7 +783,7 @@ FError FGicItsDeviceIdDeinit(const FGic *instanse_p, u32 device_id)
 
 	/* 先发discard  */
 	for (event_id_cnt = 0; event_id_cnt < data->device_table[i].event_id_num; event_id_cnt++)
-	{
+	{	
 		ret = FGicItsSendDiscardCmd(data,data->device_table[i].device_id,event_id_cnt) ;
 		if(ret)
 		{
@@ -838,7 +835,7 @@ FError FGicItsMapIntId(const FGic *instanse_p, u32 device_id, u32 event_id,
 	ret = FGicItsSendMaptiCmd(data, device_id, event_id, int_id, cpu_id);
 	if (ret) {
 		FGIC_DEBUG_E("Failed to map eventid %d to int_id %d for deviceid %x .",
-			event_id, int_id, device_id);
+			event_id, int_id - FGIC_LPI_START_ID, device_id);
 		return ret;
 	}
 
@@ -847,7 +844,7 @@ FError FGicItsMapIntId(const FGic *instanse_p, u32 device_id, u32 event_id,
 
 /**
  * @name: FGicLpisSetup
- * @msg: Setup LPIs.
+ * @msg: Setup LPIs.Set GICR_PENDBASER and GICR_PROPBASER registers.
  * @return {*}
  * @note: 
  * @param {FGic} *instanse_p - Pointer to the FGic instance.

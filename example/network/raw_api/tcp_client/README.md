@@ -70,7 +70,7 @@ E2000Q DEMO开发板图片示例
 - 选择目标平台
 
 ```
-make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch64_demo_tcpclient
+make load_kconfig LOAD_CONFIG_NAME=pe2202_aarch64_demo_tcpclient
 ```
 
 - 选择例程需要的配置

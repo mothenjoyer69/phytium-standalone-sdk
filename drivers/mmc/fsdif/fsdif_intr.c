@@ -1,14 +1,17 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc.
- * All Rights Reserved.
+ * Copyright (C) 2022, Phytium Technology Co., Ltd.   All Rights Reserved.
  *
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
  *
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details.
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
  *
  * FilePath: fsdif_intr.c
@@ -25,11 +28,7 @@
  */
 /***************************** Include Files *********************************/
 
-#include "fio.h"
 #include "fdrivers_port.h"
-#include "fassert.h"
-#include "ftypes.h"
-
 #include "fsdif_hw.h"
 #include "fsdif.h"
 
@@ -50,12 +49,6 @@
         instance_p->evt_handlers[evt](instance_p, instance_p->evt_args[evt], status, dmac_status); \
     }
 
-static const u32 cmd_err_ints_mask = FSDIF_INT_RTO_BIT | FSDIF_INT_RCRC_BIT | FSDIF_INT_RE_BIT |
-                                     FSDIF_INT_DCRC_BIT | FSDIF_INT_DRTO_BIT |
-                                     FSDIF_INT_SBE_BCI_BIT;
-
-static const u32 dmac_err_ints_mask = FSDIF_DMAC_INT_ENA_FBE | FSDIF_DMAC_INT_ENA_DU |
-                                      FSDIF_DMAC_INT_ENA_NIS | FSDIF_DMAC_INT_ENA_AIS;
 /************************** Function Prototypes ******************************/
 
 /*****************************************************************************/
@@ -147,13 +140,15 @@ void FSdifInterruptHandler(s32 vector, void *param)
     FASSERT(param);
     FSdif *const instance_p = (FSdif * const)param;
     uintptr base_addr = instance_p->config.base_addr;
-    u32 events, event_mask, dmac_events, dmac_evt_mask;
+    u32 events, event_mask, dmac_events, dmac_evt_mask, status;
 
     events = FSDIF_READ_REG(base_addr, FSDIF_RAW_INTS_OFFSET);
     dmac_events = FSDIF_READ_REG(base_addr, FSDIF_DMAC_STATUS_OFFSET);
     event_mask = FSDIF_READ_REG(base_addr, FSDIF_INT_MASK_OFFSET);
     dmac_evt_mask = FSDIF_READ_REG(base_addr, FSDIF_DMAC_INT_EN_OFFSET);
+    status = FSDIF_READ_REG(base_addr, FSDIF_STATUS_OFFSET);
     FUNUSED(dmac_evt_mask);
+    FUNUSED(status);
     
     if (!(events & FSDIF_INT_ALL_BITS) &&
         !(dmac_events & FSDIF_DMAC_STATUS_ALL_BITS))
@@ -190,13 +185,29 @@ void FSdifInterruptHandler(s32 vector, void *param)
     }
 
     /* handle error state */
-    if ((dmac_events & dmac_err_ints_mask) || (events & cmd_err_ints_mask))
+    if ((dmac_events & FSDIF_DMAC_ERR_MASK) || (events & FSDIF_INTS_CMD_ERR_MASK))
     {
         FSDIF_ERROR("Cmd@0x%x, index:%d, arg: 0x%x", instance_p->cur_cmd,
                     instance_p->cur_cmd ? instance_p->cur_cmd->cmdidx : -1,
                     instance_p->cur_cmd ? instance_p->cur_cmd->cmdarg : 0);
         FSDIF_ERROR("ERR:events:0x%x,mask:0x%x,dmac_evts:0x%x,dmac_mask:0x%x",
                     events, event_mask, dmac_events, dmac_evt_mask);
+
+        if (events & FSDIF_INT_RE_BIT)
+            FSDIF_ERROR("Response err. 0x%x", FSDIF_INT_RE_BIT);
+    
+        if (events & FSDIF_INT_RTO_BIT)
+            FSDIF_ERROR("Response timeout. 0x%x", FSDIF_INT_RTO_BIT);
+    
+        if (dmac_events & FSDIF_DMAC_STATUS_DU)
+            FSDIF_ERROR("Descriptor un-readable. 0x%x", FSDIF_DMAC_STATUS_DU);
+    
+        if (events & FSDIF_INT_RCRC_BIT)
+            FSDIF_ERROR("Response CRC. 0x%x", FSDIF_INT_RCRC_BIT);
+    
+        if (events & FSDIF_INT_DCRC_BIT)
+            FSDIF_ERROR("Data CRC error. 0x%x", FSDIF_INT_DCRC_BIT);
+            
         FSDIF_CALL_EVT_HANDLER(instance_p, FSDIF_EVT_ERR_OCCURE, events, dmac_events);
     }
 

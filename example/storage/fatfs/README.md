@@ -19,7 +19,7 @@ FatFs是用于小型嵌入式系统的通用FAT/exFAT文件系统模块，本例
 
 本例程需要以下硬件，
 
-- E2000D/Q Demo板，FT2000/4，D2000，PhytiumPi开发板
+- E2000D/Q Demo板，FT2000/4，D2000，PhytiumPi，PD2408开发板
 - 串口线和串口上位机
 - TF卡，EMMC，电源，SATA硬盘，SATA硬盘数据线，PCIE转接SATA扩展卡等
 
@@ -99,6 +99,12 @@ $ fatfs emmc
 
 ![fatfs_emmc_bench](./fig/fatfs_emmc_bench.png)
 
+- 在 PD2408 上进行读写测试
+
+![sdif_v2_fatfs_emmc_test](./fig/sdif_v2_fatfs_emmc_test.png)
+
+![sdif_v2_fatfs_emmc_bench](./fig/sdif_v2_fatfs_emmc_bench.png)
+
 ## 3. 如何解决问题
 
 ><font size="1">主要记录使用例程中可能会遇到的问题，给出相应的解决方案</font><br />
@@ -114,3 +120,4 @@ A:  eMMC 的读写速度在不同 eMMC 物料间存在较大的差异，同时�
 ><font size="1">记录例程的重大修改记录，标明修改发生的版本号 </font><br />
 
 - v1.2.0 支持飞腾派使用 TF 卡分区
+- v2.0.0 支持 SDIF v2 控制器

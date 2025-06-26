@@ -1,14 +1,17 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc.
- * All Rights Reserved.
+ * Copyright (C) 2022, Phytium Technology Co., Ltd.   All Rights Reserved.
  *
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
  *
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details.
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
  *
  * FilePath: diskio_sdmmc.c
@@ -314,16 +317,19 @@ void ff_diskio_register_fsdif_tf(BYTE pdrv)
     memset(config, 0, sizeof(*config));
     memset(tf, 0, sizeof(*tf));
 
-#if defined(CONFIG_FIREFLY_DEMO_BOARD) || defined(CONFIG_PD2308_DEMO_BOARD)
-    config->hostId = FSDIF0_ID;
-#else
+#if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD)
     config->hostId = FSDIF1_ID;
+#else
+    config->hostId = FSDIF0_ID;
 #endif
+#if defined(CONFIG_FSL_SDMMC_USE_FSDIF)
     config->hostType = kSDMMCHOST_TYPE_FSDIF;
+#elif defined(CONFIG_FSL_SDMMC_USE_FSDIF_V2)
+    config->hostType = kSDMMCHOST_TYPE_FSDIF_V2;
+#endif
     config->cardType = kSDMMCHOST_CARD_TYPE_MICRO_SD;
     config->enableDMA = TRUE;
     config->enableIrq = TRUE;
-    config->timeTuner = FSdifGetTimingSetting;
     config->endianMode = kSDMMCHOST_EndianModeLittle;
     config->maxTransSize = 1024 * 512;
     config->defBlockSize = 512;
@@ -369,10 +375,10 @@ void ff_diskio_register_fsdif_tf(BYTE pdrv)
         disk->sector_sz = tf->card.blockSize;  
     }
   
-#if defined(CONFIG_TARGET_PHYTIUMPI) || defined(CONFIG_TARGET_PD2308)
-    disk->id = FSDIF0_ID;
-#else
+#if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD)
     disk->id = FSDIF1_ID;
+#else
+    disk->id = FSDIF0_ID;
 #endif
     disk->pdrv = pdrv; /* assign volume for disk */
     disk->init_ok = TRUE;
@@ -401,15 +407,18 @@ void ff_diskio_register_fsdif_emmc(BYTE pdrv)
     memset(emmc, 0, sizeof(*emmc));
 
     config->hostId = FSDIF0_ID;
+#if defined(CONFIG_FSL_SDMMC_USE_FSDIF)
     config->hostType = kSDMMCHOST_TYPE_FSDIF;
+#elif defined(CONFIG_FSL_SDMMC_USE_FSDIF_V2)
+    config->hostType = kSDMMCHOST_TYPE_FSDIF_V2;
+#endif
     config->cardType = kSDMMCHOST_CARD_TYPE_EMMC;
     config->enableDMA = TRUE;
     config->enableIrq = TRUE;
-    config->timeTuner = FSdifGetTimingSetting;
     config->endianMode = kSDMMCHOST_EndianModeLittle;
     config->maxTransSize = 1024 * 512;
     config->defBlockSize = 512;
-    config->cardClock = FSDIF_CLK_SPEED_100_MHZ;
+    config->cardClock = SD_CLOCK_100MHZ;
 
     if (kStatus_Success != MMC_CfgInitialize(emmc, config))
     {
@@ -453,7 +462,6 @@ void ff_diskio_register_fsdmmc_tf(BYTE pdrv)
     tf_config->cardType = kSDMMCHOST_CARD_TYPE_MICRO_SD;
     tf_config->enableDMA = TRUE;
     tf_config->enableIrq = TRUE;
-    tf_config->timeTuner = NULL;
     tf_config->endianMode = kSDMMCHOST_EndianModeLittle;
     tf_config->maxTransSize = 1 * 512;
     tf_config->defBlockSize = 512;

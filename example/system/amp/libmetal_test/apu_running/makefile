@@ -18,38 +18,38 @@ include $(SDK_DIR)/tools/build/makeall.mk
 
 USR_BOOT_DIR		?= /mnt/d/tftpboot
 
-load_d2000_aarch32:
-	$(MAKE) load_kconfig LOAD_CONFIG_NAME=d2000_aarch32_test_apu
+load_pd2008_aarch32:
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=pd2008_aarch32_test_apu
 
-load_d2000_aarch64:
-	$(MAKE) load_kconfig LOAD_CONFIG_NAME=d2000_aarch64_test_apu
+load_pd2008_aarch64:
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=pd2008_aarch64_test_apu
 
 load_pd2308_aarch64:
 	$(MAKE) load_kconfig LOAD_CONFIG_NAME=pd2308_aarch64_demo_apu
 
-load_ft2004_aarch32:
-	$(MAKE) load_kconfig LOAD_CONFIG_NAME=ft2004_aarch32_dsk_apu
+load_pd1904_aarch32:
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=pd1904_aarch32_dsk_apu
 
-load_ft2004_aarch64:
-	$(MAKE) load_kconfig LOAD_CONFIG_NAME=ft2004_aarch64_dsk_apu
+load_pd1904_aarch64:
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=pd1904_aarch64_dsk_apu
 
-load_e2000d_aarch32:
-	$(MAKE) load_kconfig LOAD_CONFIG_NAME=e2000d_aarch32_demo_apu
+load_pe2202_aarch32:
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=pe2202_aarch32_demo_apu
 
-load_e2000d_aarch64:
-	$(MAKE) load_kconfig LOAD_CONFIG_NAME=e2000d_aarch64_demo_apu
+load_pe2202_aarch64:
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=pe2202_aarch64_demo_apu
 
-load_e2000q_aarch32:
-	$(MAKE) load_kconfig LOAD_CONFIG_NAME=e2000q_aarch32_demo_apu
+load_pe2204_demo_aarch32:
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=pe2204_aarch32_demo_apu
 
-load_e2000q_aarch64:
-	$(MAKE) load_kconfig LOAD_CONFIG_NAME=e2000q_aarch64_demo_apu
+load_pe2204_demo_aarch64:
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=pe2204_aarch64_demo_apu
 
-load_phytiumpi_aarch32:
-	$(MAKE) load_kconfig LOAD_CONFIG_NAME=phytiumpi_aarch32_firefly_apu
+load_pe2204_phytiumpi_aarch32:
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=pe2204_aarch32_phytiumpi_apu
 
-load_phytiumpi_aarch64:
-	$(MAKE) load_kconfig LOAD_CONFIG_NAME=phytiumpi_aarch64_firefly_apu
+load_pe2204_phytiumpi_aarch64:
+	$(MAKE) load_kconfig LOAD_CONFIG_NAME=pe2204_aarch64_phytiumpi_apu
 
 backupconfig:
 	$(MAKE) -C ./ backup_kconfig

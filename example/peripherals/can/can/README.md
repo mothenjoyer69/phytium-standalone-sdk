@@ -107,7 +107,7 @@ CAN DMA功能测试例程 (can_dma_example.c)
 > 配置成E2000D，对于其它平台，使用对应的默认配置，如E2000d 32位:
 
 ```
-$ make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch32_demo_can
+$ make load_kconfig LOAD_CONFIG_NAME=pe2202_aarch32_demo_can
 ```
 
 - 在host侧完成构建

@@ -267,5 +267,33 @@ config USE_I3C
         source "$SDK_DIR/drivers/i3c/Kconfig"
     endif
 
+config USE_MSG
+    bool
+    prompt "Use msg"
+    default n
+    help
+        Include msg drivers
+    
+config USE_I3C
+    bool
+    prompt "Use I3C"
+    default n
+    help
+        Include I3C drivers
+    
+    if USE_I3C
+        source "$SDK_DIR/drivers/i3c/Kconfig"
+    endif
+
+config USE_DEVICE
+    bool
+    prompt "Use Device dirver"
+    default n
+    help
+        Include Device drivers
+    
+    if USE_DEVICE
+        source "$SDK_DIR/drivers/device/Kconfig"
+    endif
 endmenu
 

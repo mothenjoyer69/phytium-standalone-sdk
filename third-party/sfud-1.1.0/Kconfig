@@ -18,7 +18,7 @@ menu "Sfud configuration"
         config SFUD_TRANS_MODE_POLL_FIFO
             bool "Poll"
 
-        config SFUD_TRANS_MODE_INTERRUPT
+        config SFUD_TRANS_MODE_INTRRUPT
             bool "Interrupt"
 			
 		config SFUD_TRANS_MODE_DDMA
@@ -28,6 +28,16 @@ menu "Sfud configuration"
 
     endchoice #SFUD_TRANS_MODE
     endif
+
+
+
+    config SFUD_CTRL_FSPIM_V2
+    bool
+    prompt "Use fspim_v2"        
+    select USE_SPI
+    select USE_FSPIM_V2
+    default n
+
 
     config SFUD_CTRL_FQSPI
             bool

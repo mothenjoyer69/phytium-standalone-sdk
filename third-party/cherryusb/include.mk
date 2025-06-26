@@ -26,10 +26,19 @@ ifdef CONFIG_CHERRYUSB_DEVICE
 	ifdef CONFIG_CHERRY_USB_DEVICE_CDC
 		BUILD_INC_PATH_DIR += $(SDK_DIR)/third-party/cherryusb/class/cdc
 	endif
+
+	ifdef CONFIG_CHERRY_USB_DEVICE_CDC
+		BUILD_INC_PATH_DIR += $(SDK_DIR)/third-party/cherryusb/class/hid
+	endif
+
+	ifdef CONFIG_CHERRY_USB_DEVICE_VEDIO
+		BUILD_INC_PATH_DIR += $(SDK_DIR)/third-party/cherryusb/class/video
+	endif
 endif #CONFIG_CHERRYUSB_DEVICE
 
 ifdef CONFIG_CHERRY_USB_PORT_PUSB2
-	BUILD_INC_PATH_DIR += $(SDK_DIR)/third-party/cherryusb/port/pusb2
+	BUILD_INC_PATH_DIR += $(SDK_DIR)/third-party/cherryusb/port/pusb2 \
+						  $(SDK_DIR)/third-party/cherryusb/port/pusb2/fpusb2/inc
 
 	ifdef CONFIG_USE_BAREMETAL
 		BUILD_INC_PATH_DIR += $(SDK_DIR)/third-party/cherryusb/port/pusb2/standalone
@@ -39,6 +48,19 @@ ifdef CONFIG_CHERRY_USB_PORT_PUSB2
 		BUILD_INC_PATH_DIR += $(SDK_DIR)/third-party/cherryusb/port/pusb2/freertos
 	endif #CONFIG_USE_FREERTOS
 
+endif #CONFIG_CHERRY_USB_PORT_PUSB2
+
+ifdef CONFIG_CHERRY_USB_PORT_PUSB3
+	BUILD_INC_PATH_DIR += $(SDK_DIR)/third-party/cherryusb/port/pusb3/fpusb3
+	BUILD_INC_PATH_DIR += $(SDK_DIR)/third-party/cherryusb/port/xhci/phytium/fxhci
+
+	ifdef CONFIG_USE_BAREMETAL
+		BUILD_INC_PATH_DIR += $(SDK_DIR)/third-party/cherryusb/port/pusb3/standalone
+	endif
+
+	ifdef CONFIG_USE_FREERTOS
+		BUILD_INC_PATH_DIR += $(SDK_DIR)/third-party/cherryusb/port/pusb3/freertos
+	endif
 endif #CONFIG_CHERRY_USB_PORT_PUSB2
 
 ifdef CONFIG_CHERRY_USB_PORT_XHCI

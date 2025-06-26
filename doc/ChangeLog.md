@@ -1,3 +1,272 @@
+# Phytium Standalone SDK 2025-06-23 ChangeLog
+
+Change Log since 2025-06-23
+
+## example 
+
+- modify qspi example
+
+## drivers 
+
+- modify qspi example driver
+
+# Phytium Standalone SDK 2025-06-24 ChangeLog
+
+Change Log since 2025-06-20
+
+## drivers 
+
+- Update xmac v2 drivers
+
+# Phytium Standalone SDK 2025-06-20 ChangeLog
+
+Change Log since 2025-06-20
+
+## example 
+
+- Refine example
+
+# Phytium Standalone SDK 2025-06-20 ChangeLog
+
+Change Log since 2025-06-20
+
+## example 
+
+- Modify pwm Readme
+
+# Phytium Standalone SDK 2025-06-19 ChangeLog
+
+Change Log since 2025-06-19
+
+## example 
+
+- test example and add some pd2408_test_a config
+
+# Phytium Standalone SDK 2025-06-18 ChangeLog
+
+Change Log since 2025-06-18
+
+## example 
+
+- test example and add some config
+
+# Phytium Standalone SDK 2025-06-17 ChangeLog
+
+Change Log since 2025-06-16
+
+## arch
+
+- rename CONFIG_ARM64_PA_BITS
+
+## board
+
+- add gpio iopad config
+
+# Phytium Standalone SDK 2025-06-17 ChangeLog
+
+Change Log since 2025-06-17
+
+## arch
+
+- repair msi interrupt bug in fgic_its.c
+
+# Phytium Standalone SDK 2025-06-17 ChangeLog
+
+Change Log since 2025-06-17
+
+## example
+
+- refresh kconfig
+
+# Phytium Standalone SDK 2025-06-16 ChangeLog
+
+Change Log since 2025-06-13
+
+## drivers
+
+- remove the FPl011CfgGeneralInitialize function
+
+## example
+
+- add gicv3、amp、psci、scmi config for pd2408
+
+# Phytium Standalone SDK 2025-06-13 ChangeLog
+
+Change Log since 2025-06-13
+
+## drivers
+
+- add fxmac_v2 driver
+
+## example
+
+- add xmac_msg examle
+
+## third-party
+
+- add fxmac_v2 port
+
+# Phytium Standalone SDK 2025-06-13 ChangeLog
+
+Change Log since 2025-06-10
+
+## board
+
+- reworks sdif timing
+
+## drivers
+
+- update fsdif
+- add fsdif v2
+- update fdrivers_port.h
+
+## example
+
+- update sd example
+- update fatfs example
+
+## third-party
+
+- update fatfs
+- update fsl_sdmmc
+
+# Phytium Standalone SDK 2025-06-10 ChangeLog
+
+Change Log since 2025-06-10
+
+## drivers
+
+- modify pwm, qspi, sata, wdt driver to adapt to pd2408
+
+## example
+
+- add pd2408 config, modify readme
+
+## soc
+
+- modify fparameters.h to adapt to pd2408
+
+# Phytium Standalone SDK 2025-06-10 ChangeLog
+
+Change Log since 2025-06-10
+
+## driver 
+
+- add i2c_msg and i2s_msg and codec_msg driver
+
+## example 
+
+- add example for pd2408
+
+# Phytium Standalone SDK 2025-06-06 ChangeLog
+
+Change Log since 2025-06-06
+
+## arch
+
+- update the gicv3 driver
+
+## drivers
+
+- add uart msg driver
+
+## example
+
+- add uart msg example
+
+## third-party
+
+- add fuart_v2_port
+
+# Phytium Standalone SDK 2025-06-06 ChangeLog
+
+Change Log since 2025-06-05
+
+## drivers
+
+- add fspim_v2 driver
+
+## example
+
+- add spi_msg and sfud_msg examle
+
+## third-party
+
+- add fspim_v2 port
+
+
+# Phytium Standalone SDK 2025-06-05 ChangeLog
+
+Change Log since 2025-06-05
+
+## board 
+
+- add PD2408 config and board infomation
+
+## soc 
+
+- add PD2408 soc config and board infomation
+
+## doc 
+
+- add some introduce for PD2408
+
+## drivers
+
+- change usb driver with PD2408
+
+## third-party 
+
+- change cherry-usb
+
+# Phytium Standalone SDK 2025-05-21 ChangeLog
+
+Change Log since 2025-05-21
+
+## example
+
+- Modify i2s example
+
+## drivers
+
+- Add device driver, es8336 driver, es8388 driver
+
+# Phytium Standalone SDK 2025-05-21 ChangeLog
+
+Change Log since 2025-05-21
+
+## example
+
+- Replaced with new BSD 3-Clause copyright notice
+
+## third-party
+
+- Replaced with new BSD 3-Clause copyright notice
+
+## tools
+
+- Replaced with new BSD 3-Clause copyright notice
+
+# Phytium Standalone SDK 2025-05-19 ChangeLog
+
+Change Log since 2025-05-19
+
+## arch
+
+- Replaced with new BSD 3-Clause copyright notice
+
+## board
+
+- Replaced with new BSD 3-Clause copyright notice
+
+## common
+
+- Replaced with new BSD 3-Clause copyright notice
+
+## drivers
+
+- Replaced with new BSD 3-Clause copyright notice
+
 # Phytium Standalone SDK 2025-05-16 ChangeLog
 
 Change Log since 2025-05-13

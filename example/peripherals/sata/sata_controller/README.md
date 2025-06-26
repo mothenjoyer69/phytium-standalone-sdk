@@ -31,7 +31,7 @@ SATA CONTROLLER PIO中断模式测试例程 (sata_controller_pio_intr_example.c)
 
 本例程需要以下硬件，
 
-- E2000D/Q Demo 板
+- 准备E2000D/Q DEMO，PD2308 DEMO，PD2408 TEST_A/TEST_B其中一块开发板
 - 电源，SATA硬盘，SATA硬盘数据线
 - 串口线和串口上位机
 
@@ -74,7 +74,7 @@ SATA CONTROLLER PIO中断模式测试例程 (sata_controller_pio_intr_example.c)
 
 >配置成E2000D，对于其它平台，使用对应的默认配置，如E2000d 32位:
 ```
-$ make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch32_demo_sata_co
+$ make load_kconfig LOAD_CONFIG_NAME=pe2202_aarch32_demo_sata_controller
 ```
 
 - 在host侧完成构建

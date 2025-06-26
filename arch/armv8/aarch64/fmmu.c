@@ -1,14 +1,17 @@
 /*
- * Copyright : (C) 2024 Phytium Information Technology, Inc.
- * All Rights Reserved.
- * 
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
- * 
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details.
+ * Copyright (C) 2022, Phytium Technology Co., Ltd.   All Rights Reserved.
+ *
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
+ *
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  * 
  * 
  * FilePath: fmmu.c
@@ -508,9 +511,9 @@ static void SetupPageTables(struct ArmMmuPtables *pt)
         max_pa = max(max_pa, region->base_pa + region->size);
     }
 
-    FASSERT_MSG(max_va <= (1ULL << CONFIG_ARM64_VA_BITS),
+    FASSERT_MSG(max_va <= (1ULL << FCPU_CONFIG_ARM64_VA_BITS),
                 "Maximum VA not supported\r\n");
-    FASSERT_MSG(max_pa <= (1ULL << CONFIG_ARM64_PA_BITS),
+    FASSERT_MSG(max_pa <= (1ULL << FCPU_CONFIG_ARM64_PA_BITS),
                 "Maximum PA not supported\r\n");
 
     /* setup translation table for execution regions */
@@ -534,7 +537,7 @@ static void SetupPageTables(struct ArmMmuPtables *pt)
 u64 GetTcr(int el)
 {
     u64 tcr;
-    u64 va_bits = CONFIG_ARM64_VA_BITS;
+    u64 va_bits = FCPU_CONFIG_ARM64_VA_BITS;
     u64 tcr_ps_bits;
 
     tcr_ps_bits = TCR_PS_BITS;
@@ -734,8 +737,8 @@ int FMmuMap(uintptr virt ,uintptr phys, fsize_t size, u32 flags)
     FASSERT((phys & (CONFIG_MMU_PAGE_SIZE - 1)) == 0) ;
     FASSERT((size & (CONFIG_MMU_PAGE_SIZE - 1)) == 0) ;
     FASSERT(size > 0) ;
-    FASSERT(virt < (1ULL << CONFIG_ARM64_VA_BITS)) ;
-    FASSERT(phys < (1ULL << CONFIG_ARM64_PA_BITS)) ;
+    FASSERT(virt < (1ULL << FCPU_CONFIG_ARM64_VA_BITS)) ;
+    FASSERT(phys < (1ULL << FCPU_CONFIG_ARM64_PA_BITS)) ;
     
     return ArchMemMap(virt, phys, size, flags) ;
 }
@@ -748,7 +751,7 @@ int FMmuUnMap(uintptr virt , fsize_t size)
     FASSERT((virt & (CONFIG_MMU_PAGE_SIZE - 1)) == 0) ;
     FASSERT((size & (CONFIG_MMU_PAGE_SIZE - 1)) == 0) ;
     FASSERT(size > 0) ;
-    FASSERT(virt < (1ULL << CONFIG_ARM64_VA_BITS)) ;
+    FASSERT(virt < (1ULL << FCPU_CONFIG_ARM64_VA_BITS)) ;
 
     ret = RemoveMap(&kernel_ptables, "dynamic", (uintptr)virt, size);
 

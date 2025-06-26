@@ -1,19 +1,22 @@
 /*
- * Copyright : (C) 2024 Phytium Information Technology, Inc.
- * All Rights Reserved.
- * 
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
- * 
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details.
+ * Copyright (C) 2024, Phytium Technology Co., Ltd.   All Rights Reserved.
+ *
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
+ *
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  * 
  * 
  * FilePath: fpcie_ecam_msi.c
  * Created Date: 2024-07-30 17:17:57
- * Last Modified: 2024-08-09 10:26:12
+ * Last Modified: 2025-06-12 14:06:10
  * Description:  This file is for
  * 
  * Modify History:
@@ -105,7 +108,7 @@ static int FPcieEcamMsiDeviceSetup(FPcieMsiVector * vectors, u8 count)
             FASSERT_MSG(0, "Failed to allocate interrupt id for device id %08x\n", device_id)
             return 0 ;
         }
-        vectors->msi[i].address = FGicItsGetTransAddr(gic_instance) + (device_id<<2) ; /* Get message address register */
+        vectors->msi[i].address = FGicItsGetTransAddr(gic_instance) ; /* Get message address register */
         vectors->msi[i].eventid = i ;
         FPCIE_DEBUG_I("vectors->msi[%d].irq = %d, vectors->msi[%d].address = %08x, vectors->msi[%d].eventid = %d\n", i, vectors->msi[i].irq, i, vectors->msi[i].address, i, vectors->msi[i].eventid) ;
         ret = FGicItsMapIntId(gic_instance, device_id, i, vectors->msi[i].irq);

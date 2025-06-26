@@ -47,7 +47,7 @@ python -m pip install windows-curses
    ```
    cd phytium-standalone-sdk\example\system\letter_shell_test
    make list_kconfig
-   make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch64_demo_shell
+   make load_kconfig LOAD_CONFIG_NAME=pe2202_aarch64_demo_shell
    ```
 
 ![Alt text](../../fig/windows_load_defconfig.png)

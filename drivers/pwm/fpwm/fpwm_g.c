@@ -1,14 +1,17 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc.
- * All Rights Reserved.
+ * Copyright (C) 2022, Phytium Technology Co., Ltd.   All Rights Reserved.
  *
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
  *
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details.
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
  *
  * FilePath: fpwm_g.c
@@ -26,7 +29,7 @@
 #include "fpwm.h"
 #include "fpwm_hw.h"
 
-#if defined(SOC_TARGET_E2000) || defined(SOC_TARGET_PHYTIUMPI)
+#if defined(SOC_TARGET_PE220X)
 /* default configs of pwm ctrl */
 const FPwmConfig FPwmConfigTbl[FPWM_NUM] =
 {
@@ -56,7 +59,7 @@ const FPwmConfig FPwmConfigTbl[FPWM_NUM] =
         .irq_prority[FPWM_CHANNEL_1] = 0,
         .instance_name = "PWM_CTRL1",
     },
-#if defined(SOC_TARGET_E2000S)
+#if defined(SOC_TARGET_PE2201)
     [FPWM2_ID] =
     {
         .instance_id = FPWM2_ID,
@@ -151,6 +154,24 @@ const FPwmConfig FPwmConfigTbl[FPWM_NUM] =
         .base_clk = FPWM_CLK_FREQ_HZ,
         .irq_num[FPWM_CHANNEL_0] = FPWM0_IRQ_NUM,
         .irq_num[FPWM_CHANNEL_1] = FPWM1_IRQ_NUM,
+        .irq_prority[FPWM_CHANNEL_0] = 0,
+        .irq_prority[FPWM_CHANNEL_1] = 0,
+        .instance_name = "PWM_CTRL0",
+    },
+};
+#elif defined(SOC_TARGET_PD2408) 
+/* default configs of pwm ctrl */
+const FPwmConfig FPwmConfigTbl[FPWM_NUM] =
+{
+    [FPWM0_ID] = 
+    {
+        .instance_id = FPWM0_ID,
+        .db_base_addr = FPWM0_BASE_ADR,
+        .pwm_base_addr = FPWM0_BASE_ADR + FPWM_OFFSET,
+        .base_clk = FPWM_CLK_FREQ_HZ,
+        .lsd_config_addr = FLSD_CONFIG_BASE,
+        .irq_num[FPWM_CHANNEL_0] = FPWM0_IRQ_NUM,
+        .irq_num[FPWM_CHANNEL_1] = FPWM0_IRQ_NUM,
         .irq_prority[FPWM_CHANNEL_0] = 0,
         .irq_prority[FPWM_CHANNEL_1] = 0,
         .instance_name = "PWM_CTRL0",

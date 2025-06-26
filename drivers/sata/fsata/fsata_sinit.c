@@ -1,14 +1,17 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc.
- * All Rights Reserved.
+ * Copyright (C) 2022, Phytium Technology Co., Ltd.   All Rights Reserved.
  *
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
  *
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details.
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
  *
  * FilePath: fsata_sinit.c
@@ -41,7 +44,7 @@
 
 extern const FSataConfig FSataPcieConfigTbl[PLAT_AHCI_HOST_MAX_COUNT];
 
-#if defined(SOC_TARGET_E2000Q) || defined(SOC_TARGET_E2000D) || defined (SOC_TARGET_PD2308)
+#if defined(SOC_TARGET_PE2204) || defined(SOC_TARGET_PE2202) || defined (SOC_TARGET_PD2308) || defined (SOC_TARGET_PD2408)
     extern const FSataConfig FSataControllerConfigTbl[FSATA_NUM];
 #endif
 
@@ -58,7 +61,7 @@ const FSataConfig *FSataLookupConfig(u32 instance_id, u8 type)
 
     if (type == FSATA_TYPE_CONTROLLER)
     {
-#if defined(SOC_TARGET_E2000Q) || defined(SOC_TARGET_E2000D) || defined (SOC_TARGET_PD2308)
+#if defined(SOC_TARGET_PE2204) || defined(SOC_TARGET_PE2202) || defined (SOC_TARGET_PD2308) || defined (SOC_TARGET_PD2408)
         FASSERT(instance_id < FSATA_NUM);
         pconfig = &FSataControllerConfigTbl[instance_id];
 #else

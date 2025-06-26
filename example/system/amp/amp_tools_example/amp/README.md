@@ -34,7 +34,7 @@ MCS锁（Mellor-Crummey and Scott Lock）介绍：
 
 本例程需要以下硬件，
 
-- E2000D/Q Demo，D2000，FT2000/4，PhytiumPi，pd2308，ps2316
+- 准备D2000 TEST，FT2000/4 DSK，E2000D/Q DEMO，PD2308 DEMO，PD2408 TEST_A/TEST_B，PhytiumPi其中一块开发板
 - 串口连接电脑，USB转串口模块
 
 ### 2.1 硬件配置方法

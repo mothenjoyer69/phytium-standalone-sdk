@@ -54,7 +54,7 @@
   ================ Baremetal Letter Shell================
   Build:       Sep  5 2023 13:29:04
   Version:     3.0.5
-  Platform:    PhytiumPI  Armv8-aarch64   
+  Platform:    PE2204  Armv8-aarch64   
   =======================================================
 
   phytium:/$ 

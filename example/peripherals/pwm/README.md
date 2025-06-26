@@ -4,7 +4,7 @@
 
 > `<font size="1">`介绍例程的用途，使用场景，相关基本概念，描述用户可以使用例程完成哪些工作 `</font><br />`
 
-注:飞腾派有2个PWM控制器，每个PWM控制器对应两路CHANNEL。
+注:飞腾派有2个PWM控制器，PD2408 有1个PWM控制器，每个PWM控制器对应两路CHANNEL。
 
 PWM单通道测试例程 (pwm_single_channel_example.c)
 
@@ -39,7 +39,7 @@ PWM双通道测试例程 (pwm_dual_channel_example.c)
 
 本例程需要以下硬件，
 
-- 飞腾派
+- 准备PD2408 TEST_A/TEST_B，PD2308 demo，PhytiumPi其中一块开发板
 - 串口线和串口上位机
 - 逻辑分析仪/示波器
 - 杜邦线
@@ -53,10 +53,19 @@ PhytiumPI: 飞腾派有以下引脚可供PWM使用
 | **引脚** | **控制器与通道** |
 | :------------: | :--------------------- |
 |   J1 PIN_32   | PWM1 channel0          |
+|   J1 PIN_39   | GND                    |
 
-GND为J1 PIN_39
+PD2408 test_b: 有以下引脚可供PWM使用
+| **引脚** | **控制器与通道** |
+| :------------: | :--------------------- |
+|   J121 PIN_3   | PWM0 channel0          |
+|   J121 PIN_1   | GND                    |
+
+引脚如下图所示
+![pd2408_test](./fig/pd2408_test.png)
 
 使用逻辑分析仪/示波器连接channel引脚和GND，开始测试。
+
 
 ### 2.2 SDK配置方法
 
@@ -167,7 +176,7 @@ pwm双通道测试对应波形
 - 如默认用例无法使用或无波形输出，请根据不同的开发板，修改 `pwm_common.h`文件中 `PWM_TEST_ID`和 `PWM_TEST_CHANNEL`两个宏定义，确保 `FIOPadSetPwmMux`引脚复用设置正确
 - PWM双通道测试例程，默认使用两个通道观测。
 - PWM死区测试例程中，`PWM_TEST_CHANNEL`是死区输入PWM源。
-- 飞腾派只支持单通道测试。
+- 飞腾派，PD2408 TEST只支持单通道测试。
 
 ## 4. 修改历史记录
 

@@ -1,14 +1,17 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc.
- * All Rights Reserved.
+ * Copyright (C) 2022, Phytium Technology Co., Ltd.   All Rights Reserved.
  *
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
  *
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details.
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
  *
  * FilePath: fcan_hw.h
@@ -185,7 +188,7 @@ extern "C"
 #define FCAN_WNORF_STS_RS_GET(x)       GET_REG32_BITS((x), 4, 0)    /* The number of words of the currently received frame */
 
 /* Can timming */
-#if defined(SOC_TARGET_FT2004) || defined(SOC_TARGET_D2000)
+#if defined(SOC_TARGET_PD1904) || defined(SOC_TARGET_PD2008)
 
     #define FCAN_ARB_TSEG1_MIN  1
     #define FCAN_ARB_TSEG1_MAX  16
@@ -205,7 +208,7 @@ extern "C"
     #define FCAN_DATA_BRP_MAX   512
     #define FCAN_DATA_BRP_INC   1
 
-#elif defined(SOC_TARGET_E2000Q) || defined(SOC_TARGET_E2000D) || defined(SOC_TARGET_PHYTIUMPI) || defined(SOC_TARGET_PD2308)
+#elif defined(SOC_TARGET_PE2204) || defined(SOC_TARGET_PE2202) || defined(SOC_TARGET_PD2308)
 
     #define FCAN_ARB_TSEG1_MIN  1
     #define FCAN_ARB_TSEG1_MAX  16

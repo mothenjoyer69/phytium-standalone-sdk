@@ -35,6 +35,8 @@
 !third-party/cherryusb/port/pusb2/libpusb2_hc_a64*.a
 !third-party/cherryusb/port/xhci/phytium/libxhci_a32*.a
 !third-party/cherryusb/port/xhci/phytium/libxhci_a64*.a
+!third-party/cherryusb/port/pusb3/libpusb3_hc_a64*.a
+!third-party/cherryusb/port/pusb3/libpusb3_dc_a64*.a
 *.la
 *.lo
 

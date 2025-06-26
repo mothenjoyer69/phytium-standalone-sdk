@@ -103,7 +103,7 @@ CAN中断模式回环测试例程 (can_spi_intr_loopback_mode_example.c)
 > 配置成E2000Q，对于其它平台，使用对应的默认配置，如E2000q 32位:
 
 ```
-$ make load_kconfig LOAD_CONFIG_NAME=e2000q_aarch64_demo_can_spi
+$ make load_kconfig LOAD_CONFIG_NAME=pe2204_aarch32_demo_can_spi
 ```
 
 - 在host侧完成构建

@@ -1,14 +1,17 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc.
- * All Rights Reserved.
+ * Copyright (C) 2022, Phytium Technology Co., Ltd.   All Rights Reserved.
  *
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
  *
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details.
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
  *
  * FilePath: fparameters.h
@@ -42,7 +45,7 @@ extern "C"
 #define FCORE_NUM 8
 #define CORE_AFF_MASK 0xFFFFF
 
-#define CONFIG_ARM64_PA_BITS 44
+#define FCPU_CONFIG_ARM64_PA_BITS 44
 
 /* cache */
 #define CACHE_LINE_ADDR_MASK 0x3FUL
@@ -247,6 +250,8 @@ enum
 
 #define FQSPI_MEM_START_ADDR 0x0U
 #define FQSPI_MEM_END_ADDR 0x0FFFFFFFU /* 256MB */
+#define FQSPI_CAP_FLASH_NUM_MASK   GENMASK(4, 3)
+#define FQSPI_CAP_FLASH_NUM(data)  ((data) << 3) /* Flash number */
 
 /* SPI */
 #define FSPI0_BASE_ADDR 0x28012000U

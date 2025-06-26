@@ -24,11 +24,11 @@
 
 E2000D对应的配置项是：
 
-- CONFIG_TARGET_E2000D
+- CONFIG_TARGET_PE2202
 
 E2000Q对应的配置项是：
 
-- CONFIG_TARGET_E2000Q
+- CONFIG_TARGET_PE2204
 
 ### 2.2 SDK配置方法
 
@@ -69,7 +69,7 @@ E2000Q对应的配置项是：
 - 在host侧完成配置
 >配置成E2000D，对于其它平台，使用对应的默认配置，如E2000d 32位:
 ```
-$ make load_kconfig=e2000d_aarch32_demo_i2s
+$ make load_kconfig=pe2202_aarch32_demo_i2s
 ```
 
 - 在host侧完成构建

@@ -1,14 +1,17 @@
-
 /*
- * Copyright : (C) 2023 Phytium Information Technology, Inc.
- * All Rights Reserved.
+ * Copyright (C) 2025, Phytium Technology Co., Ltd.   All Rights Reserved.
  *
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
  *
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  * See the Phytium Public License for more details.
  *
  *
@@ -108,13 +111,12 @@ static FError SataPcieMsiIrqInstall(FSataCtrl *sata_device, FPcieEcam *pcie_devi
 
     u32 cpu_id ;
     GetCpuId(&cpu_id);
-    
+    printf("bus %d device %d function %d\n", bus, device, function) ;
     ret_msi = FPcieEcamVectorsAllocate(pcie_device, bus, device, function, msi_vector) ;
-  
+    printf("start FPcieEcamVectorsAllocate is here \r\n") ;
     FPcieEcamMsiEnable(pcie_device, msi_vector) ;
     for (int i = 0; i < ret_msi; i++)
     {
-
         /* 注册中断服务函数 */
         InterruptSetPriority(msi_vector->msi[i].irq, 0);
         /* register interrupt handler*/
@@ -202,6 +204,7 @@ FError FSataPcieMsiInit(u32 ahci_host)
     const FSataConfig *config_p = NULL;
     u8 bus,device,function;
     u32 config_data ;
+    u32 test_data = 0; 
 
     ret = FPcieInit(&pcie_device);
     if (FSATA_SUCCESS != ret)
@@ -237,14 +240,15 @@ FError FSataPcieMsiInit(u32 ahci_host)
 
             FPcieEcamReadConfigSpace(&pcie_device,bus,device,function,FPCIE_CCR_BAR_ADDR5_REGS,(u32 *)&bar_addr) ;
             FSATA_DEBUG("FSataPcieIntrInstall BarAddress %p", bar_addr);
-
+        
 
             if (0x0 == bar_addr)
             {
                 FSATA_ERROR("Bar address: 0x%lx", bar_addr);
                 return ERR_GENERAL;
             }
-
+            FPcieEcamReadConfigSpace(&pcie_device,bus,device,function,FPCIE_CCR_CMD_STATUS_REGS,(u32 *)&test_data) ;
+            printf("test_data is %x \r\n ",test_data) ;
             SataPcieMsiIrqInstall(&sata_device[sata_host_count], &pcie_device, bus,device,function,(FPcieMsiVector *)&msi_vector[sata_host_count]);
             sata_device[sata_host_count].config.base_addr = bar_addr;
             sata_host_count++;
@@ -252,6 +256,7 @@ FError FSataPcieMsiInit(u32 ahci_host)
             {
                 break;
             }
+
         }
     }
 
@@ -297,7 +302,36 @@ FError FSataPcieMsiInit(u32 ahci_host)
 
     return ret;
 }
+#include "fgic_its.h"
+#define FPCI_DEVID(bus, dev, fn)	((((bus) & 0xff) << 8) | (((dev) & 0x1f) << 3) | ((fn) & 0x07))
+void FSataCheckStatus(u32 ahci_host)
+{   
+    u32 instance_id = ahci_host;
+    FSataCtrl *instance_p = (FSataCtrl *)&sata_device[instance_id];
+    u32 port = instance_p->private_data;
+    u32 i ;
+    uintptr port_base_addr = 0;
 
+    for (i = 0; i < sata_device[instance_id].n_ports; i++)
+    {
+        if (!(port & BIT(i)))
+        {
+            continue;
+        }
+        
+        port_base_addr = instance_p->port[i].port_base_addr;
+        printf("intr status is 0x%x , enable status is 0x%x \r\n",FSATA_READ_REG32(port_base_addr, FSATA_PORT_IRQ_STAT) , FSATA_READ_REG32(port_base_addr, FSATA_PORT_IRQ_MASK)) ;
+
+    }
+    u32 device_id ;
+    device_id = FPCI_DEVID(msi_vector[sata_host_count]->bus, msi_vector[sata_host_count]->device, msi_vector[sata_host_count]->function) ;
+    FGic *gic_instance  ;
+    gic_instance = (FGic *)InterruptGetInstance() ;    
+    printf("device_id is %x \r\n",device_id) ;
+    device_id= 0x700 ;
+    FGicItsSendIntCmd(&gic_instance->its,device_id,0) ;
+    
+}
 
 FError FSataPcieInit(u32 ahci_host)
 {

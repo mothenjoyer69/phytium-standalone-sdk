@@ -26,7 +26,7 @@
 
 > `<font size="1">`哪些硬件平台是支持的，需要哪些外设，例程与开发板哪些IO口相关等（建议附录开发板照片，展示哪些IO口被引出）`</font><br />`
 
-1. 准备一块E2000Q/D、飞腾派开发板
+1. 准备D2000 TEST，FT2000/4 DSK，E2000D/Q DEMO，PD2308 DEMO，PD2408 TEST_A/TEST_B，PhytiumPi其中一块开发板
 2. 将串口连接好电脑，波特率设为 115200-8-1-N
 
 ### 2.2 SDK配置方法
@@ -66,7 +66,7 @@ make amp_make AMP_CONFIG=config2
 #### APU 构建配置
 
 - 在SDK\example\system\amp\libmetal_test目录下，注意 Destination CPU communication id 与 RPU的镜像启动core id 也就是amp_config.json中配置匹配
-- 如"path1":["./rpu_running",1,0,"e2000d_aarch64_demo_rpu.config"] RPU目录编译出的镜像被配置放在 core1 启动，Destination CPU communication id设置为1
+- 如"path1":["./rpu_running",1,0,"pe2202_aarch64_demo_rpu.config"] RPU目录编译出的镜像被配置放在 core1 启动，Destination CPU communication id设置为1
 
 ```
 make menuconfig_apu
@@ -82,7 +82,7 @@ make menuconfig_apu
 #### RPU 构建配置
 
 - 在SDK\example\system\amp\libmetal_test目录下，注意 Destination CPU communication id 与 APU的镜像启动core id 也就是amp_config.json中配置匹配
-- 如"path0":["./apu_running",0,0,"e2000d_aarch64_demo_apu.config"] APU目录编译出的镜像被配置放在 core0 启动，Destination CPU communication id设置为0
+- 如"path0":["./apu_running",0,0,"pe2202_aarch64_demo_apu.config"] APU目录编译出的镜像被配置放在 core0 启动，Destination CPU communication id设置为0
 
 ```
 make menuconfig_rpu

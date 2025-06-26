@@ -20,7 +20,7 @@
 
 本例程需要以下硬件，
 
-- E2000D/Q Demo，D2000，FT2000/4，PhytiumPi
+- 准备D2000 TEST，E2000D/Q DEMO，PD2308 DEMO，PD2408 TEST_A/TEST_B，PhytiumPi，PS2316其中一块开发板
 
 ### 2.1 硬件配置方法
 
@@ -57,7 +57,7 @@
 > 配置成E2000D，对于其它平台，使用对应的默认配置，如E2000D 64位:
 
 ```
-$ make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch64_demo_unwind
+$ make load_kconfig LOAD_CONFIG_NAME=pe2202_aarch64_demo_unwind
 ```
 
 - 在host侧完成构建
@@ -102,7 +102,7 @@ Physical Timer count: 1, interval ticks: 1367639372
 
 ```
 
-在编译目录下，将 `<project name> 替换为当前目录下elf 文件的名称 如"e2000q_aarch64_demo_unwind",可以看见以下现象`
+在编译目录下，将 `<project name> 替换为当前目录下elf 文件的名称 如"pe2204_aarch64_demo_unwind",可以看见以下现象`
 
 ![1701824994678](figs/README/1701824994678.png)
 
@@ -120,7 +120,7 @@ unwind loop
 addr2line -e <project name>.elf -a -f 80103cd0 80100e00 80100de4 80100dcc 80100b84 80109678 8010a060 8010a51c 8010a878 8010b4e4 8010b334 80100a90 8010099c
 ```
 
-在编译目录下，将 `<project name> 替换为当前目录下elf 文件的名称 如"e2000q_aarch64_demo_unwind"`
+在编译目录下，将 `<project name> 替换为当前目录下elf 文件的名称 如"pe2204_aarch64_demo_unwind"`
 
 #### 2.4.3 当出现指令未定义时使用unwind 功能
 
@@ -139,7 +139,7 @@ unwind undef
 addr2line -e <project name>.elf -a -f 80103cd0 80102468 80100478 80100bb0 80109678 8010a060 8010a51c 8010a878 8010b4e4 8010b334 80100a90 8010099c 
 ```
 
-在编译目录下，将 `<project name> 替换为当前目录下elf 文件的名称 如"e2000q_aarch64_demo_unwind"`
+在编译目录下，将 `<project name> 替换为当前目录下elf 文件的名称 如"pe2204_aarch64_demo_unwind"`
 
 ## 3. 如何解决问题
 

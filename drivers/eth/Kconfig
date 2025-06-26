@@ -8,7 +8,13 @@ menu "Eth Configuration"
     config ENABLE_FGMAC
         bool
         prompt "Use FGMAC"
-        default n   
+        default n
+
+    config ENABLE_FXMAC_V2
+        bool
+        prompt "Use FXMAC_V2"
+        depends on USE_MSG
+        default n 
 
     config ENABLE_E1000E
         bool

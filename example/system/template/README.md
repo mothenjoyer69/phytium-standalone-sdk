@@ -12,7 +12,7 @@
 
 本例程需要以下硬件，
 
-- E2000D/Q Demo，D2000，FT2000/4，PhytiumPi
+- 准备D2000 TEST，FT2000/4 DSK，E2000D/Q DEMO，PD2308 DEMO，PD2408 TEST_A/TEST_B，PhytiumPi，PS2316其中一块开发板
 
 ### 2.1 硬件配置方法
 
@@ -47,7 +47,7 @@
 > 配置成E2000D，对于其它平台，使用对应的默认配置，如E2000d 32位:
 
 ```
-$ make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch32_demo_template
+$ make load_kconfig LOAD_CONFIG_NAME=pe2202_aarch32_demo_template
 ```
 
 - 在host侧完成构建

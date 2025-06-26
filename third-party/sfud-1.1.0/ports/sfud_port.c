@@ -40,9 +40,14 @@
 #ifdef CONFIG_SFUD_CTRL_FSPIM
 #include "fspim_sfud_core.h"
 #endif
+
 #ifdef CONFIG_SFUD_CTRL_FQSPI
 #include "fqspi_sfud_core.h"
 #endif 
+
+#ifdef CONFIG_SFUD_CTRL_FSPIM_V2
+#include "fspim_msg_sfud.h"
+#endif
 
 static char log_buf[256];
 
@@ -119,7 +124,25 @@ sfud_err sfud_spi_port_init(sfud_flash *flash)
             goto ret;
         }
     }
+
 #endif
+
+#ifdef CONFIG_SFUD_CTRL_FSPIM_V2
+    {
+        result = FSpiMsgProbe(flash);
+        if (result != SFUD_SUCCESS)
+        {
+            SFUD_ERROR("FSpiMsgProbe failed.\n");
+            return result;
+        }
+        else if(result == SFUD_SUCCESS)
+        {
+            SFUD_INFO("FSpiMsgProbe success flash.index=%d.", flash->index);
+            goto ret;
+        }
+    }
+#endif
+
     return SFUD_ERR_NOT_FOUND;
 
 ret:

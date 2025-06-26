@@ -1,14 +1,17 @@
 /*
- * Copyright : (C) 2024 Phytium Information Technology, Inc.
- * All Rights Reserved.
- * 
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
- * 
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details.
+ * Copyright (C) 2024, Phytium Technology Co., Ltd.   All Rights Reserved.
+ *
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
+ *
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  * 
  * 
  * FilePath: load_echo_cmd.c
@@ -39,13 +42,13 @@ static void FRpmsgEchoUsage(void)
     printf("Usage:\r\n");
     printf("openamp start0 \r\n");
     printf("-- [1] This application loads the remoteproc service for core %d and starts the echo application.\r\n",SLAVE_CORE_00);
-#ifndef CONFIG_TARGET_E2000D
+#ifndef CONFIG_TARGET_PE2202
     printf("openamp start1 \r\n");
     printf("-- [2] This application loads the remoteproc service for core %d and starts the echo application.\r\n",SLAVE_CORE_01);
 #endif
     printf("openamp exit0 \r\n");
     printf("-- [3] This application exits the remoteproc service for core %d.\r\n",SLAVE_CORE_00);
-#ifndef CONFIG_TARGET_E2000D
+#ifndef CONFIG_TARGET_PE2202
     printf("openamp exit1 \r\n");
     printf("-- [4] This application exits the remoteproc service for core %d.\r\n",SLAVE_CORE_01);
 #endif
@@ -69,7 +72,7 @@ static int FRpmsgEchoExampleEntry(int argc, char *argv[])
             master_00_ept_create();
         }
     }
-#ifndef CONFIG_TARGET_E2000D
+#ifndef CONFIG_TARGET_PE2202
     else if(!strcmp(argv[1], "start1"))
     {
         if(!master_01_init())
@@ -82,7 +85,7 @@ static int FRpmsgEchoExampleEntry(int argc, char *argv[])
     {
         master_00_destroy_remoteproc(RPMSG_SERVICE_00_NAME) ;
     }
-#ifndef CONFIG_TARGET_E2000D
+#ifndef CONFIG_TARGET_PE2202
     else if (!strcmp(argv[1], "exit1"))
     {
         master_01_destroy_remoteproc(RPMSG_SERVICE_01_NAME) ;

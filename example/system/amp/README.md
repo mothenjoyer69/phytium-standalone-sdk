@@ -103,38 +103,38 @@ $(SDK_DIR)/tools/build/
         {
             "config0":[
                 {
-                    "bootstrap":["./",0,0,"e2000q_aarch64_demo_template.config"]
+                    "bootstrap":["./",0,0,"pe2204_aarch64_demo_template.config"]
                 },
                 {
-                    "path1":["../amp1",1,0,"e2000q_aarch64_demo_template.config"],
-                    "path2":["../amp2",2,0,"e2000q_aarch64_demo_template.config"],
-                    "path3":["../amp3",3,0,"e2000q_aarch64_demo_template.config"]
+                    "path1":["../amp1",1,0,"pe2204_aarch64_demo_template.config"],
+                    "path2":["../amp2",2,0,"pe2204_aarch64_demo_template.config"],
+                    "path3":["../amp3",3,0,"pe2204_aarch64_demo_template.config"]
                 }
             ],
             "config1":[
                 {
-                    "bootstrap":["./",2,0,"e2000q_aarch32_demo_template.config"]
+                    "bootstrap":["./",2,0,"pe2204_aarch32_demo_template.config"]
                 },
                 {
-                    "path1":["../amp1",1,0,"e2000q_aarch32_demo_template.config"],
-                    "path2":["../amp2",0,0,"e2000q_aarch32_demo_template.config"],
-                    "path3":["../amp3",3,0,"e2000q_aarch32_demo_template.config"]
+                    "path1":["../amp1",1,0,"pe2204_aarch32_demo_template.config"],
+                    "path2":["../amp2",0,0,"pe2204_aarch32_demo_template.config"],
+                    "path3":["../amp3",3,0,"pe2204_aarch32_demo_template.config"]
                 }
             ],
             "config2":[
                 {
-                    "bootstrap":["./",0,0,"e2000d_aarch64_demo_template.config"]
+                    "bootstrap":["./",0,0,"pe2202_aarch64_demo_template.config"]
                 },
                 {
-                    "path1":["../amp1",1,0,"e2000d_aarch64_demo_template.config"]
+                    "path1":["../amp1",1,0,"pe2202_aarch64_demo_template.config"]
                 }
             ],
             "config3":[
                 {
-                    "bootstrap":["./",0,0,"e2000d_aarch32_demo_template.config"]
+                    "bootstrap":["./",0,0,"pe2202_aarch32_demo_template.config"]
                 },
                 {
-                    "path1":["../amp1",1,0,"e2000d_aarch32_demo_template.config"]
+                    "path1":["../amp1",1,0,"pe2202_aarch32_demo_template.config"]
                 }
             ]
         }  
@@ -152,7 +152,7 @@ $(SDK_DIR)/tools/build/
 
 ![json_pic](./amp_tools_example/figs/json_pic.png)
 
-> 1.注意区分配置文件的名字，本例程作为测试保持了一致，具体名字查阅`路径`例程中configs目录下的名称，以运行e2000q AArch64到核心1为例，`"path1":["../amp1",1,0,"e2000q_aarch64_demo_template.config"]`，则是使用`e2000q_aarch64_demo_template.config`，因为在`../amp1`。你可以在`../amp1/configs`目录下找到e2000q_aarch64_demo_template.config文件，我们会以此配置编译此目录的代码。
+> 1.注意区分配置文件的名字，本例程作为测试保持了一致，具体名字查阅`路径`例程中configs目录下的名称，以运行pe2204 AArch64到核心1为例，`"path1":["../amp1",1,0,"pe2204_aarch64_demo_template.config"]`，则是使用`pe2204_aarch64_demo_template.config`，因为在`../amp1`。你可以在`../amp1/configs`目录下找到pe2204_aarch64_demo_template.config文件，我们会以此配置编译此目录的代码。
 > 2.当master字段设置为1时，表示该例程镜像为openamp主核镜像，即不进行普通方式编译，需要插入`--add-section .my_amp_img=`从机镜像文件，并设置从机镜像字段。并且需要设置core_id字段，指定启动引导主机镜像在那个core上，不能为10000。同一配置项组合(配置项单个`{}`内)不能出现两个master为1的配置项，否则会导致编译失败。
 > 3.当master字段设置为0时,同一配置项组合(配置项单个`{}`内)不能全为10000，否则会导致编译失败。
 > 4.当master字段设置为0时,core_id表示该例程镜像运行在指定core上。

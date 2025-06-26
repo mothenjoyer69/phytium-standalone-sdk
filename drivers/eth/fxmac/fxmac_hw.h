@@ -1,14 +1,17 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc.
- * All Rights Reserved.
+ * Copyright (C) 2025, Phytium Technology Co., Ltd.   All Rights Reserved.
  *
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
  *
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details.
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
  *
  * FilePath: fxmac_hw.h
@@ -173,6 +176,8 @@ extern "C"
 
 #define FXMAC_DESIGNCFG_DEBUG2_OFFSET 0x00000284U /* Design Configuration Register 2 */
 
+#define FXMAC_DESIGNCFG_DEBUG6_OFFSET 0x00000294U /* Design Configuration Register 6 */
+
 #define FXMAC_INTQ1_STS_OFFSET 0x00000400U /* Interrupt Q1 Status reg */
 
 #define FXMAC_TXQ1BASE_OFFSET 0x00000440U /* TX Q1 Base address reg */
@@ -313,6 +318,7 @@ extern "C"
 #define FXMAC_NWCFG_BUS_WIDTH_32_MASK (0U << 21)
 #define FXMAC_NWCFG_BUS_WIDTH_64_MASK (1U << 21)
 #define FXMAC_NWCFG_BUS_WIDTH_128_MASK (2U << 21)
+#define FXMAC_NWCFG_BUS_WIDTH_INVALID_MASK (3U << 21)
 
 #define FXMAC_NWCFG_CLOCK_DIV224_MASK (7U << 18)
 #define FXMAC_NWCFG_CLOCK_DIV128_MASK (6U << 18)
@@ -329,6 +335,7 @@ extern "C"
 #define FXMAC_NWCFG_FCS_REMOVE_MASK BIT(17)      /* FCS remove - setting this bit will cause received frames to be written to memory without their frame check sequence (last 4 bytes). */
 #define FXMAC_NWCFG_LENGTH_FIELD_ERROR_FRAME_DISCARD_MASK BIT(16)    /* RX length error discard */
 #define FXMAC_NWCFG_RXOFFS_MASK GENMASK(15)  /* RX buffer offset */
+#define FXMAC_NWCFG_RX_BUF_OFFSET (2U << 14)  /* Receive buffer offset */
 #define FXMAC_NWCFG_PAUSE_ENABLE_MASK BIT(13)    /* Pause enable - when set, transmission will pause if a non-zero 802.3 classic pause frame is received and PFC has not been negotiated. */
 #define FXMAC_NWCFG_RETRYTESTEN_MASK BIT(12) /* Retry test */
 #define FXMAC_NWCFG_PCSSEL_MASK BIT(11)     /* PCS Select */
@@ -365,6 +372,8 @@ extern "C"
 matched */
 #define FXMAC_RXBUF_IDFOUND_MASK BIT(24)          /* Type ID matched */
 #define FXMAC_RXBUF_IDMATCH_MASK GENMASK(23, 22)  /* ID matched mask */
+#define FXMAC_RXBUF_ID3MATCH_MASK BIT(23)          /* Type ID register 3 match */
+#define FXMAC_RXBUF_ID2MATCH_MASK BIT(22)          /* Type ID register 2 match */
 #define FXMAC_RXBUF_VLAN_MASK BIT(21)             /* VLAN tagged */
 #define FXMAC_RXBUF_PRI_MASK BIT(20)              /* Priority tagged */
 #define FXMAC_RXBUF_VPRI_MASK GENMASK(19, 17)     /* Vlan priority */

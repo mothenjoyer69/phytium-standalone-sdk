@@ -1,14 +1,17 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc.
- * All Rights Reserved.
+ * Copyright (C) 2022, Phytium Technology Co., Ltd.   All Rights Reserved.
  *
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
  *
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details.
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
  *
  * FilePath: fsdif.h
@@ -25,6 +28,7 @@
  * 1.3   zhugengyu  2022/11/23   fix multi-block rw issues
  * 2.0   zhugengyu  2023/9/16    rename as sdif, support SD 3.0 and rework clock timing
  * 2.1   zhugengyu  2023/10/23   add sdio interrupt handler
+ * 3.0   zhugengyu  2024/12/17   adopt to bsd drivers
  */
 
 #ifndef  FSDIF_H
@@ -109,6 +113,7 @@ typedef struct
 #define FSDIF_IDMAC_DES0_OWN    BIT(31)/* 描述符关联DMA，完成传输后该位置置0 */
     u32 non1; /* des1 --> unused */
     u32 len;  /* des2 buffer size*/
+#define FSDIF_IDMAC_BUF_SIZE_MAX        0x1fffU
     u32 non2; /* des3 --> unused */
     u32 addr_lo; /* des4 Lower 32-bits of Buffer Address Pointer 1 --> buffer 1 */
     u32 addr_hi; /* des5 Upper 32-bits of Buffer Address Pointer 1 */
@@ -120,8 +125,9 @@ typedef struct
 
 typedef struct
 {
-    volatile FSdifIDmaDesc *first_desc; /* virtual address of first descriptor */
-    volatile uintptr first_desc_dma; /* physical address of first descriptor */
+    FSdifIDmaDesc *first_desc; /* virtual address of first descriptor */
+    uintptr first_desc_dma; /* physical address of first descriptor */
+#define FSDIF_DMA_DESC_ALIGMENT  (4U)
     u32 desc_num; /* num of descriptors in the list */
     u32 desc_trans_sz; /* num of bytes transfer by one descriptor */
 } FSdifIDmaDescList; /* SDIF DMA descriptors list */
@@ -130,8 +136,12 @@ typedef struct
 {
     /* buffer address shall aligned with transfer block size */
     void *buf; /* virtual address of buffer for memory access */
+#define FSDIF_DMA_BUF_ALIGMENT   (4U)
+#ifndef FIO_SCATTERED_DMA
     uintptr buf_dma; /* physical address for DMA */
+#endif
     u32 blksz; /* card block size */
+#define FSDIF_BLOCK_SIZE  512U
     u32 blkcnt; /* num of block in trans */
     u32 datalen; /* bytes in trans */
 } FSdifData; /* SDIF trans data */
@@ -140,33 +150,21 @@ typedef struct
 {
     u32 cmdidx; /* command index */
 #define FSDIF_SWITCH_VOLTAGE             11U
+#define FSDIF_EXT_APP_CMD                55U
     u32 cmdarg; /* command argument */
+    u32 rawcmd; /* rawcommand writes to register */
     u32 response[4]; /* command response buffer */
-    u32 flag; /* command flags */
-#define FSDIF_CMD_FLAG_NEED_INIT         BIT(1) /* need initialization */
-#define FSDIF_CMD_FLAG_EXP_RESP          BIT(2) /* need reply */
-#define FSDIF_CMD_FLAG_EXP_LONG_RESP     BIT(3) /* need 136 bits long reply */
-#define FSDIF_CMD_FLAG_NEED_RESP_CRC     BIT(4) /* need CRC */
-#define FSDIF_CMD_FLAG_EXP_DATA          BIT(5) /* need trans data */
-#define FSDIF_CMD_FLAG_WRITE_DATA        BIT(6) /* need trans data to write card */
-#define FSDIF_CMD_FLAG_READ_DATA         BIT(7) /* need trans data to read card */
-#define FSDIF_CMD_FLAG_NEED_AUTO_STOP    BIT(8) /* need auto stop after command */
-#define FSDIF_CMD_FLAG_ADTC              BIT(9) /* need ADTC */
-#define FSDIF_CMD_FLAG_SWITCH_VOLTAGE    BIT(10) /* need switch voltage */
-#define FSDIF_CMD_FLAG_ABORT             BIT(11) 
-#define FSDIF_CMD_FLAG_AUTO_CMD12        BIT(12)
     FSdifData *data_p; /* SDIF trans data */
-    volatile boolean success; /* TRUE: comand and data transfer success */
 } FSdifCmdData; /* SDIF trans command and data */
-
-typedef const FSdifTiming *(*FSdifGetTuning)(FSdifClkSpeed clock_freq, boolean non_removable);
 
 typedef struct _FSdifTiming
 {
+    boolean   is_valid;
     boolean   use_hold; /* 1: CMD[29] = 1, equal to add one sampling time delay */
     u32       clk_div;  /* for reg 0x8 */
     u32       clk_src;  /* for reg 0x108 */
     u32       shift;    /* for reg 0x110 */
+    u32       clk_divider; /* for reg 0x114 */
     void      (*pad_delay)(u32 id); /* method to adjust pad delay */
 } FSdifTiming; /* SDIF timing configuration */
 
@@ -177,7 +175,7 @@ typedef struct
     u32            irq_num;     /* Interrupt num */
     FSdifTransMode trans_mode;  /* Trans mode, PIO/DMA */
     boolean        non_removable; /* No removeable media, e.g eMMC */
-    FSdifGetTuning get_tuning; /* Get time-tuning related parameters and method */
+    u32            src_clk_rate; /* rate of source clock */
 } FSdifConfig; /* SDIF intance configuration */
 
 typedef struct _FSdif
@@ -188,9 +186,10 @@ typedef struct _FSdif
     FSdifEvtHandler     evt_handlers[FSDIF_NUM_OF_EVT]; /* call-backs for interrupt event */
     void                *evt_args[FSDIF_NUM_OF_EVT]; /* arguments for event call-backs */
     FSdifRelaxHandler   relax_handler;
+    boolean             card_need_init;
+    u32                 cur_clock;
     u32                 prev_cmd; /* record previous command code */
     FSdifCmdData        *cur_cmd;
-    const FSdifTiming   *curr_timing;
 } FSdif; /* SDIF intance */
 /************************** Variable Definitions *****************************/
 
@@ -208,25 +207,42 @@ FError FSdifCfgInitialize(FSdif *const instance_p, const FSdifConfig *cofig_p);
 void FSdifDeInitialize(FSdif *const instance_p);
 
 /* Setup DMA descriptor for SDIF controller instance */
-FError FSdifSetIDMAList(FSdif *const instance_p, volatile FSdifIDmaDesc *desc, uintptr desc_dma,  u32 desc_num);
+FError FSdifSetIDMAList(FSdif *const instance_p, FSdifIDmaDesc *desc, uintptr desc_dma,  u32 desc_num);
 
-/* Set the Card clock freqency */
-FError FSdifSetClkFreq(FSdif *const instance_p, u32 input_clk_hz);
+/* Set the Card clock freq with fixed timing */
+FError FSdifSetClkFreqByDict(FSdif *const instance_p, boolean is_ddr, const FSdifTiming *target_timing, u32 input_clk_hz);
+
+/* Set the Card clock freq with caclcuated timing */
+FError FSdifSetClkFreqByCalc(FSdif *const instance_p, boolean is_ddr, u32 input_clk_hz);
+
+/* Check if card is in present */
+boolean FSdifCheckCardExists(FSdif *const instance_p);
+
+/* Check if card is in busy */
+boolean FSdifCheckCardBusy(FSdif *const instance_p);
+
+/* Power on/off card */
+void FSdifSetCardPower(FSdif *const instance_p, boolean power_on);
+
+/* Set card bus width */
+void FSdifSetCardBusWidth(FSdif *const instance_p, uint32_t bus_width);
+
+/* Set card DDR/SDR mode */
+void FSdifSetCardDDRMode(FSdif *const instance_p, boolean enable);
+
+#ifndef FIO_SCATTERED_DMA
+/* Fill transfer descriptors with transfer buffer */
+FError FSdifSetupDMADescriptor(FSdif *const instance_p, FSdifData *data_p);
+#endif
 
 /* Start command and data transfer in DMA mode */
 FError FSdifDMATransfer(FSdif *const instance_p, FSdifCmdData *const cmd_data_p);
 
-/* Wait DMA transfer finished by poll */
-FError FSdifPollWaitDMAEnd(FSdif *const instance_p, FSdifCmdData *const cmd_data_p);
+/* Wait transfer finished by poll */
+FError FSdifPollWaitTransferEnd(FSdif *const instance_p, FSdifCmdData *const cmd_data_p);
 
 /* Start command and data transfer in PIO mode */
 FError FSdifPIOTransfer(FSdif *const instance_p, FSdifCmdData *const cmd_data_p);
-
-/* Wait PIO transfer finished by poll */
-FError FSdifPollWaitPIOEnd(FSdif *const instance_p, FSdifCmdData *const cmd_data_p);
-
-/* Read PIO data, it works in IRQ mode */
-FError FSdifPIOReadData(FSdif *const instance_p, FSdifData *data_p);
 
 /* Get cmd response and received data after wait poll status or interrupt signal */
 FError FSdifGetCmdResponse(FSdif *const instance_p, FSdifCmdData *const cmd_data_p);

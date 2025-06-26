@@ -38,7 +38,7 @@ DC 是一个显示控制器，主要完成将 CPU/GPU/VPU 处理后的图像数�
 
 对应的配置项是，
 
-- CONFIG_TARGET_E2000D
+- CONFIG_TARGET_PE2202
 
 ### 2.2 SDK配置方法
 
@@ -65,7 +65,7 @@ DC 是一个显示控制器，主要完成将 CPU/GPU/VPU 处理后的图像数�
 
 >配置成E2000D，对于其它平台，使用对应的默认配置，如E2000d 32位:
 ```
-$ make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch32_demo_media
+$ make load_kconfig LOAD_CONFIG_NAME=pe2202_aarch32_demo_media
 ```
 
 - 在host侧完成构建

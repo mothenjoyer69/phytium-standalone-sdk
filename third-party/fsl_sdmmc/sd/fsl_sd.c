@@ -2038,6 +2038,7 @@ static status_t SD_ProbeBusVoltage(sd_card_t *card)
 static void SD_DumpCard(sd_card_t *card)
 {
     char cardName[SD_PRODUCT_NAME_BYTES + 1] = {'\0'};
+    uint64_t capcity;
 
     memcpy((void *)cardName, (const void *)card->cid.productName, SD_PRODUCT_NAME_BYTES);
     cardName[SD_PRODUCT_NAME_BYTES] = '\0';
@@ -2069,8 +2070,19 @@ static void SD_DumpCard(sd_card_t *card)
 
     SDMMC_LOG("\r\n");
 
-	SDMMC_LOG("  Size: %d GB\r\n", 
-			  (uint32_t)(((uint64_t)card->blockSize * (uint64_t)card->blockCount) / (uint64_t)SZ_1G));
+    capcity = (uint64_t)card->blockSize * (uint64_t)card->blockCount;
+    if (capcity > (uint64_t)SZ_2G) {
+        SDMMC_LOG("  Size: %d GB\r\n",
+                (uint32_t)(((uint64_t)card->blockSize * (uint64_t)card->blockCount) / (uint64_t)SZ_1G));
+    } else if (capcity > (uint64_t)SZ_2M) {
+        SDMMC_LOG("  Size: %d MB\r\n",
+                (uint32_t)(((uint64_t)card->blockSize * (uint64_t)card->blockCount) / (uint64_t)SZ_1M));
+    } else if (capcity > (uint64_t)SZ_2K) {
+        SDMMC_LOG("  Size: %d KB\r\n",
+                (uint32_t)(((uint64_t)card->blockSize * (uint64_t)card->blockCount) / (uint64_t)SZ_1K));
+    } else {
+        SDMMC_LOG("  Size: %d Bytes\r\n", capcity);
+    }
 
 	if (card->busClock_Hz > (1000 * 1000)) {
 		SDMMC_LOG("  Bus-Speed: %d MHz\r\n", card->busClock_Hz / (1000 * 1000));

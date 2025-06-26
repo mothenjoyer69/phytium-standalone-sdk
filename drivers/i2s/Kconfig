@@ -3,7 +3,7 @@ menu "I2S Configuration"
     config USE_ES8336
         bool
         prompt "USE ES8336"
-        depends on  TARGET_E2000D || TARGET_E2000Q 
+        depends on  TARGET_PE2202 || TARGET_PE2204 
         default n
     
     config USE_ES8388
@@ -15,6 +15,16 @@ menu "I2S Configuration"
     config USE_FI2S
         bool
         prompt "USE FI2S"
+        default n
+
+        config USE_FI2S_V2
+        bool
+        prompt "USE FI2S V2"
+        default n
+
+    config USE_CODEC_V2
+        bool
+        prompt "USE CODEC V2"
         default n
 endmenu
 

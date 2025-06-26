@@ -6,7 +6,7 @@
 
 本例程示范了example中的PIN功能使用:
 
-- 此例程已在E2000D Demo板,PhytiumPi上完成测试
+- 此例程已在configs目录有默认配置的板卡上完成测试
 
 ### 1.1 GPIO中断触发测试例程 (pin_gpio_intr_example.c)
 
@@ -42,7 +42,7 @@
 
 本例程需要以下硬件，
 
-- E2000D Demo 板,PhytiumPi,D2000 Test 板
+- 准备D2000 TEST，E2000D/Q DEMO，PD2308 DEMO，PD2408 TESTB，PhytiumPi其中一块开发板 
 - 串口线和串口上位机
 - 逻辑分析仪
 
@@ -76,6 +76,11 @@
 
 ![nanodla_pwm](./figs/nanodla_pwm.jpg)
 
+#### 2.1.3 PD2408 测试板
+
+> 如果是 PD2408 测试板，可以用 J120 2号引脚（GPIO 1-7）和3号引脚（GPIO 1-8）复用成 GPIO 进行测试
+![d3000m_intr](./figs/d3000m_intr.png)
+
 ### 2.2 SDK配置方法
 
 > `<font size="1">`依赖哪些驱动、库和第三方组件，如何完成配置（列出需要使能的关键配置项）`</font><br />`
@@ -103,7 +108,7 @@
 > 配置成E2000D，对于其它平台，使用对应的默认配置，如E2000d 32位:
 
 ```
-$ make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch32_demo_pin
+$ make load_kconfig LOAD_CONFIG_NAME=pe2202_aarch32_demo_pin
 ```
 
 - 在host侧完成构建
@@ -160,6 +165,10 @@ pin gpio_intr_example
 
 ![d2000_two_gpio](./figs/d2000_two_gpio.png)
 
+- 如果是 PD2408 测试板, 可以用 J119 2号引脚（GPIO 1-0）和3号引脚（GPIO 1-1）复用成 GPIO 进行测试
+
+![d3000m_multi](./figs/d3000m_multi.png)
+
 - 连线完成后输入下面的命令
 
 ```
@@ -177,6 +186,10 @@ pin gpio_multi_input_example
 - 对于 D2000 测试板
 
 ![d2000_two_gpio_intr_result](./figs/d2000_two_gpio_intr_result.png)
+
+- 对于 PD2408 测试板
+
+![pd2408_two_gpio_intr_result](./figs/pd2408_two_gpio_intr_result.png)
 
 #### 2.4.3 GPIO寄存器操作测试
 

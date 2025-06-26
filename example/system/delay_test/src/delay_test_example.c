@@ -1,14 +1,17 @@
 /*
- * Copyright : (C) 2023 Phytium Information Technology, Inc.
- * All Rights Reserved.
+ * Copyright (C) 2024, Phytium Technology Co., Ltd.   All Rights Reserved.
  *
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
  *
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details.
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
  *
  * FilePath: delay_test_example.c
@@ -49,7 +52,7 @@
 /************************** Variable Definitions *****************************/
 
 /***************** Macros (Inline Functions) Definitions *********************/
-#if defined(CONFIG_FIREFLY_DEMO_BOARD)
+#if defined(CONFIG_PHYTIUMPI_FIREFLY_BOARD)
 static uintptr output_base = FGPIO4_BASE_ADDR;
 static const u32 output_ctrl = FGPIO_CTRL_4;
 static u32 output_pin = (u32)FGPIO_PIN_13;
@@ -57,6 +60,14 @@ static u32 output_pin = (u32)FGPIO_PIN_13;
 static uintptr output_base = FGPIO4_BASE_ADDR;
 static const u32 output_ctrl = FGPIO_CTRL_4;
 static u32 output_pin = (u32)FGPIO_PIN_12;
+#elif defined(CONFIG_PD2408_TEST_A_BOARD)
+static uintptr output_base = FGPIO0_BASE_ADDR;
+static const u32 output_ctrl = FGPIO_CTRL_0;
+static u32 output_pin = (u32)FGPIO_PIN_4;
+#elif defined(CONFIG_PD2408_TEST_B_BOARD)
+static uintptr output_base = FGPIO1_BASE_ADDR;
+static const u32 output_ctrl = FGPIO_CTRL_1;
+static u32 output_pin = (u32)FGPIO_PIN_7;
 #endif
 
 void TestSeconds(u32 reg_low_level, u32 reg_high_level)

@@ -25,7 +25,7 @@
 
 本例程需要以下硬件，
 
-- E2000D/Q Demo板，FT2000/4开发板，D2000开发板，PhytiumPi
+- E2000D/Q Demo板，FT2000/4开发板，D2000开发板，PhytiumPi，PD2408 a/b test板
 - 串口线和串口上位机
 
 ### 2.1 硬件配置方法
@@ -71,7 +71,7 @@
 - 选择目标平台
 
 ```
-make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch64_demo_lwip_iperf
+make load_kconfig LOAD_CONFIG_NAME=pe2202_aarch64_demo_lwip_iperf
 ```
 
 - 选择例程需要的配置

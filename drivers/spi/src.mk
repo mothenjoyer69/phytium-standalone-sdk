@@ -8,3 +8,13 @@ DRIVERS_CSRCS += \
     fspim_sinit.c
 endif
 
+
+ifdef CONFIG_USE_FSPIM_V2
+DRIVERS_CSRCS += \
+    fspim_msg_g.c\
+    fspim_msg_hw.c\
+    fspim_msg_intr.c\
+    fspim_msg_sinit.c\
+    fspim_msg.c
+endif
+

@@ -29,6 +29,16 @@ extern status_t FSDIFHOST_SDIOConfig(sdmmc_sdio_t *sdmmc, sdmmchost_config_t *co
 extern status_t FSDIFHOST_Init(sdmmchost_t *host);
 #endif
 
+#ifdef CONFIG_FSL_SDMMC_USE_FSDIF_V2
+#if defined(CONFIG_FSL_SDMMC_ENABLE_MMC)
+extern status_t FSDIFV2_HOST_MMCConfig(sdmmc_mmc_t *sdmmc, sdmmchost_config_t *config);
+#endif
+#if defined(CONFIG_FSL_SDMMC_ENABLE_SD)
+extern status_t FSDIFV2_HOST_SDConfig(sdmmc_sd_t *sdmmc, sdmmchost_config_t *config);
+#endif
+extern status_t FSDIFV2_HOST_Init(sdmmchost_t *host);
+#endif
+
 #ifdef CONFIG_FSL_SDMMC_USE_FSDMMC
 extern status_t FSDMMCHOST_SDConfig(sdmmc_sd_t *sdmmc, sdmmchost_config_t *config);
 extern status_t FSDMMCHOST_Init(sdmmchost_t *host);
@@ -37,6 +47,7 @@ extern status_t FSDMMCHOST_Init(sdmmchost_t *host);
 /*******************************************************************************
  * Code
  ******************************************************************************/
+#if defined(CONFIG_FSL_SDMMC_ENABLE_SD)
 status_t SD_CfgInitialize(sdmmc_sd_t *sdmmc, sdmmchost_config_t *config)
 {
     assert(sdmmc);
@@ -55,7 +66,7 @@ status_t SD_CfgInitialize(sdmmc_sd_t *sdmmc, sdmmchost_config_t *config)
 
     /* allocate aligned memory from innerl buffer */
     card->internalBuffer = SDMMC_OSAMemoryAlignedAllocate(host->config.maxTransSize, 
-                                                          host->config.defBlockSize);
+                                                          SDMMC_DATA_BUFFER_ALIGN_CACHE);
     if (NULL == card->internalBuffer)
     {
         return kStatus_OutOfRange;
@@ -84,6 +95,13 @@ status_t SD_CfgInitialize(sdmmc_sd_t *sdmmc, sdmmchost_config_t *config)
     }
 #endif
 
+#if defined(CONFIG_FSL_SDMMC_USE_FSDIF_V2)
+    if (kSDMMCHOST_TYPE_FSDIF_V2 == host->config.hostType)
+    {
+        status = FSDIFV2_HOST_SDConfig(sdmmc, config);
+    }
+#endif
+
     if (kStatus_Success == status)
     {
         status = SD_Init(card);
@@ -91,6 +109,7 @@ status_t SD_CfgInitialize(sdmmc_sd_t *sdmmc, sdmmchost_config_t *config)
 
     return status;
 }
+#endif
 
 #if defined(CONFIG_FSL_SDMMC_ENABLE_MMC)
 status_t MMC_CfgInitialize(sdmmc_mmc_t *sdmmc, sdmmchost_config_t *config)
@@ -123,6 +142,13 @@ status_t MMC_CfgInitialize(sdmmc_mmc_t *sdmmc, sdmmchost_config_t *config)
     if (kSDMMCHOST_TYPE_FSDIF == host->config.hostType)
     {
         status = FSDIFHOST_MMCConfig(sdmmc, config);
+    }
+#endif
+
+#if defined(CONFIG_FSL_SDMMC_USE_FSDIF_V2)
+    if (kSDMMCHOST_TYPE_FSDIF_V2 == host->config.hostType)
+    {
+        status = FSDIFV2_HOST_MMCConfig(sdmmc, config);
     }
 #endif
 
@@ -197,6 +223,13 @@ status_t SDMMCHOST_Init(sdmmchost_t *host)
     if (kSDMMCHOST_TYPE_FSDMMC == host->config.hostType)
     {
         status = FSDMMCHOST_Init(host);
+    }
+#endif
+
+#if defined(CONFIG_FSL_SDMMC_USE_FSDIF_V2)
+    if (kSDMMCHOST_TYPE_FSDIF_V2 == host->config.hostType)
+    {
+        status = FSDIFV2_HOST_Init(host);
     }
 #endif
 

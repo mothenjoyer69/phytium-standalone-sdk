@@ -1,14 +1,17 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc.
- * All Rights Reserved.
+ * Copyright (C) 2021, Phytium Technology Co., Ltd.   All Rights Reserved.
  *
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
  *
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details.
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
  *
  * FilePath: fpl011_options.c
@@ -29,9 +32,14 @@
 #include "fpl011.h"
 #include "fpl011_hw.h"
 #include "ftypes.h"
-
+#include "fdebug.h"
 /************************** Variable Definitions ****************************/
 /************************** Constant Definitions *****************************/
+#define FUART_DEBUG_TAG "UART-TEST"
+#define FUART_ERROR(format, ...)   FT_DEBUG_PRINT_E(FUART_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FUART_WARN(format, ...)   FT_DEBUG_PRINT_W(FUART_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FUART_INFO(format, ...)    FT_DEBUG_PRINT_I(FUART_DEBUG_TAG, format, ##__VA_ARGS__)
+#define FUART_DEBUG(format, ...)   FT_DEBUG_PRINT_D(FUART_DEBUG_TAG, format, ##__VA_ARGS__)
 /**************************** Type Definitions *******************************/
 /*
  * The following data type is a map from an option to the offset in the
@@ -61,6 +69,10 @@ static Mapping option_table[] =
 /***************** Macros (Inline Functions) Definitions *********************/
 
 #define FUART_NUM_OPITIONS (sizeof(option_table) / sizeof(Mapping))
+
+#define FUART_DUMPER(base_addr, reg_off, reg_name) \
+    FUART_INFO("\t\t[%s]@0x%x\t=\t0x%x", reg_name, (reg_off), FUART_READREG32((base_addr), (reg_off)))
+
 /************************** Function Prototypes ******************************/
 /*****************************************************************************/
 /**
@@ -485,4 +497,25 @@ void FPl011SetOperMode(FPl011 *uart_p, u8 operation_mode)
 
     /* Setup the Control Register with the passed argument.*/
     FPl011ProgramCtlReg(uart_p, ctrl_reg);
+}
+
+void FPl011DumpRegisters(FPl011 *uart_p)
+{
+    FUART_INFO("UART @0x%x", uart_p->config.base_address);
+    FUART_DUMPER(uart_p->config.base_address, FPL011DR_OFFSET, "dr");
+    FUART_DUMPER(uart_p->config.base_address, FPL011RSR_OFFSET, "rsr");
+    FUART_DUMPER(uart_p->config.base_address, FPL011ECR_OFFSET, "ecr");
+    FUART_DUMPER(uart_p->config.base_address, FPL011FTR_OFFSET, "ftr");
+    FUART_DUMPER(uart_p->config.base_address, FPL011ILPR_OFFSET, "ilpr");
+    FUART_DUMPER(uart_p->config.base_address, FPL011IBRD_OFFSET, "ibrd");
+    FUART_DUMPER(uart_p->config.base_address, FPL011FBRD_OFFSET, "fbrd");
+    FUART_DUMPER(uart_p->config.base_address, FPL011LCR_H_OFFSET, "lcr_h");
+    FUART_DUMPER(uart_p->config.base_address, FPL011CR_OFFSET, "cr");
+    FUART_DUMPER(uart_p->config.base_address, FPL011IFLS_OFFSET, "ifls");
+    FUART_DUMPER(uart_p->config.base_address, FPL011IMSC_OFFSET, "imsc");
+    FUART_DUMPER(uart_p->config.base_address, FPL011RIS_OFFSET, "ris");
+    FUART_DUMPER(uart_p->config.base_address, FPL011MIS_OFFSET, "mis");
+    FUART_DUMPER(uart_p->config.base_address, FPL011ICR_OFFSET, "icr");
+    FUART_DUMPER(uart_p->config.base_address, FPL011DMACR_OFFSET, "dmacr");
+    return;
 }

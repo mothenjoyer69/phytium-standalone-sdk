@@ -104,7 +104,7 @@ adaptor    | TDO  -- (6)        (5)GND         (6)TDO
 > 配置成E2000D，对于其它平台，使用对应的默认配置，如E2000D 64位:
 
 ```
-$ make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch64_demo_jtag
+$ make load_kconfig LOAD_CONFIG_NAME=pe2202_aarch64_demo_jtag
 ```
 
 - 在host侧完成构建

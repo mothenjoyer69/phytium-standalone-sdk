@@ -48,7 +48,7 @@ if FATFS_SDMMC
     config FATFS_SDMMC_PARTITION
         int "Partition"
         default 0
-        default 2 if CONFIG_TARGET_PHYTIUMPI
+        default 2 if CONFIG_PHYTIUMPI_FIREFLY_BOARD
         help
             Select the partition used of SDMMC storage used in filesystem
 endif

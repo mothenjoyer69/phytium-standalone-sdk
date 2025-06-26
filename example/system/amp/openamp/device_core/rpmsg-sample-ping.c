@@ -1,14 +1,18 @@
 /*
- * SPDX-License-Identifier: BSD-3-Clause
+ * Copyright (C) 2025, Phytium Technology Co., Ltd.   All Rights Reserved.
+ *
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
+ *
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
-
-/*
- * This is a sample demonstration application that showcases usage of rpmsg
- * This application is meant to run on the remote CPU running baremetal code.
- * This application simulate sample rpmsg driver. For this it echo 100
- * time message sent by the rpmsg sample client available in distribution.
- */
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

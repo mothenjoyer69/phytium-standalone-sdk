@@ -6,7 +6,9 @@
  */
 
 
+#if defined(CONFIG_FSL_SDMMC_ENABLE_SD)
 #include "fsl_sd.h"
+#endif
 #if defined(CONFIG_FSL_SDMMC_ENABLE_MMC)
 #include "fsl_mmc.h"
 #endif
@@ -34,7 +36,9 @@ static status_t SDMMC_ReadBlocks(sdmmchost_t *host, uint8_t *buffer, uint32_t st
     if ((kSDMMCHOST_CARD_TYPE_STANDARD_SD == host->config.cardType) ||
         (kSDMMCHOST_CARD_TYPE_MICRO_SD == host->config.cardType))
     {
+#if defined(CONFIG_FSL_SDMMC_ENABLE_SD)
         return SD_ReadBlocks(host->card, buffer, startBlock, blockCount);
+#endif
     }
     else if (kSDMMCHOST_CARD_TYPE_EMMC ==  host->config.cardType)
     {

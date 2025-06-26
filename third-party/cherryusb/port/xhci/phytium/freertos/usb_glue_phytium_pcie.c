@@ -57,9 +57,6 @@ static void usb_hc_pcie_intx_init(FPcieEcam *instance_p)
                      FPcieEcamIntxIrqHandler,
                      &pcie_device,
                      NULL);
-
-    /* enable irq */
-    InterruptUmask(irq_num);
 }
 
 static FError usb_hc_pcie_init(FPcieEcam *pcie_device)
@@ -104,6 +101,25 @@ static FError usb_hc_pcie_install_irq(FPcieEcam *pcie_device, struct usbh_bus *u
     }
 
     return ret;
+}
+
+void usb_hc_disable_interrupt(u32 id)
+{
+    u32 irq_num = FPCIE_ECAM_INTA_IRQ_NUM;
+
+    InterruptMask(irq_num);
+}
+
+void usb_hc_enable_interrupt(u32 id)
+{
+    u32 irq_num = FPCIE_ECAM_INTA_IRQ_NUM;
+    
+    InterruptUmask(irq_num);
+}
+
+unsigned long usb_hc_get_register_base(uint32_t id)
+{
+    return 0U;
 }
 
 unsigned long usb_hc_setup_xhci_pcie(struct usbh_bus *usb)

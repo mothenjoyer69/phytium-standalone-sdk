@@ -1,14 +1,17 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc.
- * All Rights Reserved.
+ * Copyright (C) 2022, Phytium Technology Co., Ltd.   All Rights Reserved.
  *
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
  *
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details.
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
  *
  * FilePath: fqspi_flash.c
@@ -57,6 +60,7 @@ static const FQspiFlashInfo flash_info_table[] = FQSPI_FLASH_INFO_TABLE;
  * @param {FQspiCtrl} *pctrl, instance of FQSPI controller
  * @return {FError} err code information, FQSPI_SUCCESS indicates success，others indicates failed
  */
+
 FError FQspiFlashDetect(FQspiCtrl *pctrl)
 {
     FASSERT(pctrl);
@@ -93,7 +97,7 @@ FError FQspiFlashDetect(FQspiCtrl *pctrl)
                 && (flash_info_table[i].capacity_id == flash_id[2]))
             {
                 pctrl->mf_id = flash_info_table[i].mf_id;
-                pctrl->config.capacity = flash_info_table[i].capacity;
+                pctrl->config.capacity[index] = flash_info_table[i].capacity;
                 cs_number++;
                 /*get the min detected flash channel*/
                 min_detected_cs = (min_detected_cs > index)?index:min_detected_cs ; 
@@ -326,7 +330,11 @@ size_t FQspiFlashReadData(FQspiCtrl *pctrl, u32 chip_addr, u8 *buf, size_t len)
     const size_t remain = len % FQSPI_ALIGNED_BYTE; /* remain number of 1-byte not aligned */
     u8 align_buf[FQSPI_ALIGNED_BYTE];
     size_t copy_len = 0;
-    uintptr addr = pctrl->config.mem_start + pctrl->config.channel * pctrl->flash_size + chip_addr;
+    uintptr addr = chip_addr;
+    for (u32 index = 0; index < pctrl->config.channel; index++)
+    {
+        addr = addr + pctrl->flash_size[index];
+    }
     intptr src_addr = (intptr)addr; /* conver to 32/64 bit addr */
     intptr dst_addr = (intptr)buf;
 
@@ -589,7 +597,11 @@ FError FQspiFlashWriteData(FQspiCtrl *pctrl, u32 chip_addr, const u8 *buf, size_
     u32 val = 0;
     u32 aligned_bit = 0;
     u8 tmp[FQSPI_ALIGNED_BYTE] = {0xff, 0xff, 0xff, 0xff};
-    uintptr addr = pctrl->config.mem_start + pctrl->config.channel * pctrl->flash_size + chip_addr;
+    uintptr addr = chip_addr;
+    for (u32 index = 0; index < pctrl->config.channel; index++)
+    {
+        addr = addr + pctrl->flash_size[index];
+    }
     uintptr base_addr = pctrl->config.base_addr;
 
     if (FT_COMPONENT_IS_READY != pctrl->is_ready)
@@ -734,7 +746,12 @@ FError FQspiFlashPortReadData(FQspiCtrl *pctrl, u8 cmd, u32 chip_addr, u8 *buf, 
     }
 
     FError ret = FQSPI_SUCCESS;
-    uintptr addr = chip_addr + pctrl->config.channel * pctrl->flash_size;
+    uintptr addr = chip_addr;
+    for (u32 index = 0; index < pctrl->config.channel; index++)
+    {
+        addr = addr + pctrl->flash_size[index];
+    }
+
     uintptr base_addr = pctrl->config.base_addr;
 
     FQspiXIPModeSet(base_addr, FQSPI_XIP_EXIT);
@@ -797,7 +814,11 @@ FError FQspiFlashPortWriteData(FQspiCtrl *pctrl, u8 cmd, u32 chip_addr, u8 *buf,
     }
 
     FError ret = FQSPI_SUCCESS;
-    uintptr addr = chip_addr + pctrl->config.channel * pctrl->flash_size;
+    uintptr addr = chip_addr;
+    for (u32 index = 0; index < pctrl->config.channel; index++)
+    {
+        addr = addr + pctrl->flash_size[index];
+    }
     uintptr base_addr = pctrl->config.base_addr;
 
     /* Flash write enable */

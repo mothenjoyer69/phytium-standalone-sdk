@@ -2,8 +2,6 @@ menu "Hardware Timer Configuration"
     config ENABLE_TIMER_TACHO
         bool
         prompt "Use Timer Tacho"
-        depends on TARGET_E2000S || TARGET_E2000D || TARGET_E2000Q || TARGET_PHYTIUMPI || TARGET_PD2308
 
         default n
 endmenu
-

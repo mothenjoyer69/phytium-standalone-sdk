@@ -7,6 +7,11 @@ ifdef CONFIG_USE_SFUD
 
 	ifdef CONFIG_SFUD_CTRL_FSPIM
 		BUILD_INC_PATH_DIR += $(SDK_DIR)/third-party/sfud-1.1.0/ports/fspim
+		
+	endif
+
+	ifdef CONFIG_SFUD_CTRL_FSPIM_V2
+		BUILD_INC_PATH_DIR += $(SDK_DIR)/third-party/sfud-1.1.0/ports/fspim_v2_0
 	endif
 
 	ifdef CONFIG_SFUD_CTRL_FQSPI

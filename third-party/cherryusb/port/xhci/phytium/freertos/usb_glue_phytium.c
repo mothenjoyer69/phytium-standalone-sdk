@@ -12,9 +12,8 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "sdkconfig.h"
-
 #include "fassert.h"
+#include "fparameters.h"
 #include "finterrupt.h"
 #include "fcpu_info.h"
 #include "fdebug.h"
@@ -24,7 +23,7 @@
 #include "usbh_core.h"
 
 /************************** Constant Definitions *****************************/
-#define FUSB_MEMP_TOTAL_SIZE     SZ_1M
+#define USB_MEMP_TOTAL_SIZE     SZ_1M
 
 /**************************** Type Definitions *******************************/
 #if defined(CONFIG_CHERRY_USB_PORT_XHCI_PLATFROM)
@@ -35,18 +34,18 @@ unsigned long usb_hc_setup_xhci_pcie(struct usbh_bus *bus);
 #endif
 /************************** Variable Definitions *****************************/
 static FMemp memp;
-static u8 memp_buf[FUSB_MEMP_TOTAL_SIZE] __attribute__((aligned(8))) = {0};
+static u8 memp_buf[USB_MEMP_TOTAL_SIZE] __attribute__((aligned(8))) = {0};
 static u32 memp_ref_cnt = 0;
 
-static void xhci_mem_init(void)
+void usb_sys_mem_init(void)
 {
     if (FT_COMPONENT_IS_READY != memp.is_ready)
     {
-        USB_ASSERT(FT_SUCCESS == FMempInit(&memp, &memp_buf[0], &memp_buf[0] + FUSB_MEMP_TOTAL_SIZE));
+        FASSERT(FT_SUCCESS == FMempInit(&memp, &memp_buf[0], &memp_buf[0] + USB_MEMP_TOTAL_SIZE));
     }
 }
 
-static void xhci_mem_deinit(void)
+void usb_sys_mem_deinit(void)
 {
     if (FT_COMPONENT_IS_READY == memp.is_ready)
     {
@@ -54,7 +53,7 @@ static void xhci_mem_deinit(void)
     }
 }
 
-void *xhci_mem_malloc(size_t align, size_t size)
+void *usb_sys_malloc_align(size_t align, size_t size)
 {
     void *result = FMempMallocAlign(&memp, size, align);
 
@@ -66,7 +65,12 @@ void *xhci_mem_malloc(size_t align, size_t size)
     return result;
 }
 
-void xhci_mem_free(void *ptr)
+void *usb_sys_mem_malloc(size_t size)
+{
+    return usb_sys_malloc_align(sizeof(void *), size);
+}
+
+void usb_sys_mem_free(void *ptr)
 {
     if (NULL != ptr)
     {
@@ -74,22 +78,11 @@ void xhci_mem_free(void *ptr)
     }
 }
 
-void xhci_dcache_sync(void *ptr, size_t len, uint32_t flags)
-{
-    if (flags & XHCI_DCACHE_FLUSH)
-    {
-        FCacheDCacheFlushRange((uintptr_t)ptr, len);
-    }
-    else if (flags & XHCI_DCACHE_INVALIDATE)
-    {
-        FCacheDCacheInvalidateRange((uintptr_t)ptr, len);
-    }
-}
-
 void usb_assert(const char *filename, int linenum)
 {
     FAssert(filename, linenum, 0xff);
 }
+
 
 extern int vApplicationInIrq(void);
 int xPortIsInsideInterrupt(void)
@@ -100,7 +93,7 @@ int xPortIsInsideInterrupt(void)
 void usb_hc_low_level_init(struct usbh_bus *bus)
 {
     if (memp_ref_cnt == 0) {
-        xhci_mem_init(); /* create memory pool before first bus init */
+        usb_sys_mem_init(); /* create memory pool before first bus init */
     }
 
     memp_ref_cnt++; /* one more bus is using the memory pool */
@@ -130,6 +123,6 @@ void usb_hc_low_level_deinit(struct usbh_bus *bus)
     memp_ref_cnt--; /* one more bus is leaving */
 
     if (memp_ref_cnt == 0) {
-        xhci_mem_deinit(); /* release memory pool after the last bus left */
+        usb_sys_mem_deinit(); /* release memory pool after the last bus left */
     }
 }

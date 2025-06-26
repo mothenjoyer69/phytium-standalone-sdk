@@ -23,6 +23,10 @@ ifdef CONFIG_ENABLE_Pl011_UART
 	BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/serial/fpl011
 endif #CONFIG_ENABLE_Pl011_UART
 
+ifdef CONFIG_USE_SERIAL_V2
+	BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/serial/fserial_v2_0
+endif
+
 # gpio
 ifdef CONFIG_USE_GPIO
 	ifdef CONFIG_ENABLE_FGPIO
@@ -35,7 +39,12 @@ ifdef CONFIG_USE_FSPIM
 	BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/spi/fspim
 endif
 
+# spi v2
+ifdef CONFIG_USE_FSPIM_V2
+	BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/spi/fspim_v2_0
+endif
 
+# eth
 ifdef CONFIG_ENABLE_FGMAC
 	BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/eth/fgmac \
 				$(DRV_CUR_DIR)/eth/fgmac/phy
@@ -53,6 +62,10 @@ ifdef CONFIG_ENABLE_FXMAC
 	ifdef CONFIG_FXMAC_PHY_YT
 		BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/eth/fxmac/phy/yt
 	endif
+endif
+
+ifdef CONFIG_ENABLE_FXMAC_V2
+	BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/eth/fxmac_v2_0
 endif
 
 ifdef CONFIG_ENABLE_E1000E
@@ -84,6 +97,10 @@ ifdef CONFIG_USE_FI2C
 	BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/i2c/fi2c
 endif
 
+ifdef CONFIG_USE_FI2C_V2
+	BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/i2c/fi2c_v2_0
+endif
+
 # i3c
 ifdef CONFIG_USE_FI3C
 	BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/i3c/fi3c
@@ -97,6 +114,11 @@ endif
 # fsdif
 ifdef CONFIG_ENABLE_FSDIF
 	BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/mmc/fsdif
+endif
+
+# fsdif v2
+ifdef CONFIG_ENABLE_FSDIF_V2
+	BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/mmc/fsdif_v2_0
 endif
 
 #wdt
@@ -168,12 +190,36 @@ ifdef CONFIG_USE_FI2S
 
 BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/i2s/fi2s
 
+endif
+
+#device
+ifdef CONFIG_USE_FDEVICE
+
+BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/device/fdevice
+
 ifdef CONFIG_USE_ES8336
-    BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/i2s/fes8336	
+    BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/device/fes8336	
 endif
 
 ifdef CONFIG_USE_ES8388
-    BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/i2s/fes8388	
+    BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/device/fes8388	
 endif
 
 endif
+
+ifdef CONFIG_USE_FI2S_V2
+
+BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/i2s/fi2s_v2
+
+endif
+
+ifdef CONFIG_USE_CODEC_V2
+
+BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/i2s/fcodec_v2
+
+endif
+
+ifdef CONFIG_USE_MSG
+BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/msg
+endif
+

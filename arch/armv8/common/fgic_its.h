@@ -1,19 +1,22 @@
 /*
- * Copyright : (C) 2024 Phytium Information Technology, Inc.
- * All Rights Reserved.
- * 
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
- * 
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details.
+ * Copyright (C) 2024, Phytium Technology Co., Ltd.   All Rights Reserved.
+ *
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
+ *
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  * 
  * 
  * FilePath: fgic_its.c
  * Created Date: 2024-07-24 11:29:49
- * Last Modified: 2024-08-27 17:06:06
+ * Last Modified: 2025-06-05 17:04:32
  * Description:  This file is for
  * 
  * Modify History:
@@ -151,7 +154,7 @@
 #define GITS_CREADR				0x0090
 #define GITS_BASER(n)				(0x0100 + ((n) * 8))
 
-#define GITS_TRANSLATER				0x10040  /* The interrupt translation space, which is located at ITS_base + 0x010000 */
+#define GITS_TRANSLATER				0x10040  /* The interrupt translation space, which is located at ITS translation register (ITS_base + 0x010000) */
 
 /* ITS CTLR register */
 #define GITS_CTLR_ENABLED_SHIFT			0U
@@ -190,6 +193,7 @@
 #define GITS_TYPER_PTA_GET(_val)			MASK_GET(_val, GITS_TYPER_PTA)
 #define GITS_TYPER_HCC_GET(_val)			MASK_GET(_val, GITS_TYPER_HCC)
 #define GITS_TYPER_DEVBITS_GET(_val)		MASK_GET(_val, GITS_TYPER_DEVBITS)
+#define GITS_TYPER_IDBITS_GET(_val)		MASK_GET(_val, GITS_TYPER_IDBITS)
 
 /* ITS COMMON BASER / CBASER register */
 

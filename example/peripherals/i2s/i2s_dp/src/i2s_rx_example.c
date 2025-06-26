@@ -1,14 +1,17 @@
 /*
- * Copyright : (C) 2023 Phytium Information Technology, Inc.
- * All Rights Reserved.
+ * Copyright (C) 2023, Phytium Technology Co., Ltd.   All Rights Reserved.
  *
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
  *
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details.
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
  *
  * FilePath: i2s_dp_example.c
@@ -64,7 +67,12 @@ static  u32 rx_channel = 1; /* 接收通道为DDMA通道1 */
 static  u32 tx_channel = 0; /* 接收通道为DDMA通道0 */
 #define PER_BUFFER_SIZE      16384/*录制时每个buffer的大小，单位字节*/
 #define TX_RX_BUF_LEN         100* 16384/*录制时总buffer的大小，一共10个buff,单位字节*/
-
+static FEs8336Controller fes8336 =
+{
+    .fes8336_device.name = "es8336",
+    .dev_type = DEV_TYPE_MIO,
+    .controller_id = FMIO14_ID,
+};
 static volatile boolean rx_dma_done = FALSE;
 static volatile boolean tx_dma_done = FALSE;
 static FDdmaChanConfig rx_config = {0};
@@ -163,25 +171,44 @@ FError FI2sRxEs8336Init(u32 word_length)
 
     FIOMuxInit();
     FIOPadSetI2sMux();
+    u32 volumel = 0x1;
 
-    ret =  FEs8336Init();/* es8336初始化，I2C slave设置*/
-    if (FES8336_SUCCESS != ret)
+    ret = FEs8336DevRegister(&fes8336.fes8336_device); 
+    if (FT_SUCCESS != ret)
     {
-        printf("Es8336 init failed\r\n");
+        printf("ES8336 dev register failed.\r\n");
         return ret;
     }
 
-    FEs8336RegsProbe(); /* 寄存器默认值 */
-    FEs8336Startup();
-
-    ret = FEs8336SetFormat(word_length); /* 设置ES8336工作模式 */
-    if (FES8336_SUCCESS != ret)
+    ret = FDeviceInit(&fes8336.fes8336_device);
+    if (FT_SUCCESS != ret)
     {
-        printf("Set the es8336 word length failed.\r\n");
-
+        printf("ES8336 dev init failed.\r\n");
+        return ret;
     }
 
-    return ret ;
+    ret = FDeviceOpen(&fes8336.fes8336_device, FDEVICE_FLAG_RDWR);
+    if (FT_SUCCESS != ret)
+    {
+        printf("ES8336 dev open failed.\r\n");
+        return ret;
+    }
+
+    ret = FDeviceControl(&fes8336.fes8336_device, FES8336_SET_FORMAT, &word_length); /* 设置ES8336工作模式 */
+    if (FT_SUCCESS != ret)
+    {
+        printf("Set the ES8336 word length failed.\r\n");
+        return ret;
+    }
+
+    ret = FDeviceControl(&fes8336.fes8336_device, FES8336_SET_VOLUMEL, &volumel); /* 设置ES8336工作模式 */
+    if (FT_SUCCESS != ret)
+    {
+        printf("Set the ES8336 volumel failed.\r\n");
+        return ret;
+    }
+    
+    return ret;
 }
 
 FError FI2sRxInit(u32 word_length)
@@ -356,7 +383,7 @@ FError FI2sDdmaDpTest(void)
     FError ret = FES8336_SUCCESS;
     u32 timeout = 10000;
     const u32 ddma_id = ddma_ctrl_id; /* I2S所绑定的DDMA默认是DDMA-2 */
-    u32 word_length = AUDIO_PCM_STREAM_WORD_LENGTH_24; /* 24-bits word length */
+    u32 word_length = AUDIO_PCM_STREAM_WORD_LENGTH_16; /* 16-bits word length */
 
     ret = FI2sRxEs8336Init(word_length);
     if (FES8336_SUCCESS != ret)
@@ -450,8 +477,8 @@ FError FI2sDdmaDpStopWork(void)
     FDdmaDeInitialize(&ddmac);
 
     FI2sStopWork(&i2s_ctrl);
-    FEs8336Reset();
-
+    FDeviceClose(&fes8336.fes8336_device);
+    
     FMempFree(&memp, bdl_desc_list_g);
 
     printf("DDMA and I2S RX stop.\r\n");

@@ -35,13 +35,6 @@ menu "IO mux configuration when board start up"
         help
             Include pwm iopad running functions
 
-    config USE_ADC_IOPAD
-        bool
-        prompt "Use Adc"
-        default n
-        help
-            Include adc iopad running functions
-    
     config USE_MIO_IOPAD
         bool
         prompt "Use Mio"

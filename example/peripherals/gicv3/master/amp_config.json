@@ -22,82 +22,82 @@
         {
             "config0":[
                 {
-                    "bootstrap":["./",0,0,"e2000q_aarch64_demo_gic_master.config"]
+                    "bootstrap":["./",0,0,"pe2204_aarch64_demo_gic_master.config"]
                 },
                 {
-                    "path1":["../slave",1,0,"e2000q_aarch64_demo_gic_slave.config"]
+                    "path1":["../slave",1,0,"pe2204_aarch64_demo_gic_slave.config"]
                 }
             ],
             "config1":[
                 {
-                    "bootstrap":["./",2,0,"e2000q_aarch32_demo_gic_master.config"]
+                    "bootstrap":["./",2,0,"pe2204_aarch32_demo_gic_master.config"]
                 },
                 {
-                    "path1":["../slave",1,0,"e2000q_aarch32_demo_gic_slave.config"]
+                    "path1":["../slave",1,0,"pe2204_aarch32_demo_gic_slave.config"]
                 }
             ],
             "config2":[
                 {
-                    "bootstrap":["./",0,0,"e2000d_aarch64_demo_gic_master.config"]
+                    "bootstrap":["./",0,0,"pe2202_aarch64_demo_gic_master.config"]
                 },
                 {
-                    "path1":["../slave",1,0,"e2000d_aarch64_demo_gic_slave.config"]
+                    "path1":["../slave",1,0,"pe2202_aarch64_demo_gic_slave.config"]
                 }
             ],
             "config3":[
                 {
-                    "bootstrap":["./",0,0,"e2000d_aarch32_demo_gic_master.config"]
+                    "bootstrap":["./",0,0,"pe2202_aarch32_demo_gic_master.config"]
                 },
                 {
-                    "path1":["../slave",1,0,"e2000d_aarch32_demo_gic_slave.config"]
+                    "path1":["../slave",1,0,"pe2202_aarch32_demo_gic_slave.config"]
                 }
             ],
             "config4":[
                 {
-                    "bootstrap":["./",0,0,"phytiumpi_aarch64_firefly_gic_master.config"]
+                    "bootstrap":["./",0,0,"pe2204_aarch64_phytiumpi_gic_master.config"]
                 },
                 {
-                    "path1":["../slave",1,0,"phytiumpi_aarch64_firefly_gic_slave.config"]
+                    "path1":["../slave",1,0,"pe2204_aarch64_phytiumpi_gic_slave.config"]
                 }
             ],
             "config5":[
                 {
-                    "bootstrap":["./",2,0,"phytiumpi_aarch32_firefly_gic_master.config"]
+                    "bootstrap":["./",2,0,"pe2204_aarch32_phytiumpi_gic_master.config"]
                 },
                 {
-                    "path1":["../slave",1,0,"phytiumpi_aarch32_firefly_gic_slave.config"]
+                    "path1":["../slave",1,0,"pe2204_aarch32_phytiumpi_gic_slave.config"]
                 }
             ],
             "config6":[
                 {
-                    "bootstrap":["./",0,0,"d2000_aarch64_test_gic_master.config"]
+                    "bootstrap":["./",0,0,"pd2008_aarch64_test_gic_master.config"]
                 },
                 {
-                    "path1":["../slave",1,0,"d2000_aarch64_test_gic_slave.config"]
+                    "path1":["../slave",1,0,"pd2008_aarch64_test_gic_slave.config"]
                 }
             ],
             "config7":[
                 {
-                    "bootstrap":["./",0,0,"d2000_aarch32_test_gic_master.config"]
+                    "bootstrap":["./",0,0,"pd2008_aarch32_test_gic_master.config"]
                 },
                 {
-                    "path1":["../slave",1,0,"d2000_aarch32_test_gic_slave.config"]
+                    "path1":["../slave",1,0,"pd2008_aarch32_test_gic_slave.config"]
                 }
             ],
             "config8":[
                 {
-                    "bootstrap":["./",0,0,"ft2004_aarch64_dsk_gic_master.config"]
+                    "bootstrap":["./",0,0,"pd1904_aarch64_dsk_gic_master.config"]
                 },
                 {
-                    "path1":["../slave",1,0,"ft2004_aarch64_dsk_gic_slave.config"]
+                    "path1":["../slave",1,0,"pd1904_aarch64_dsk_gic_slave.config"]
                 }
             ],
             "config9":[
                 {
-                    "bootstrap":["./",0,0,"ft2004_aarch32_dsk_gic_master.config"]
+                    "bootstrap":["./",0,0,"pd1904_aarch32_dsk_gic_master.config"]
                 },
                 {
-                    "path1":["../slave",1,0,"ft2004_aarch32_dsk_gic_slave.config"]
+                    "path1":["../slave",1,0,"pd1904_aarch32_dsk_gic_slave.config"]
                 }
             ],
             "config10":[
@@ -115,7 +115,23 @@
                 {
                     "path1":["../slave",1,0,"ps2316_aarch64_test16_gic_slave.config"]
                 }
-            ]
+            ],
+            "config12":[
+                {
+                    "bootstrap":["./",0,0,"pd2408_aarch64_test_a_gic_master.config"]
+                },
+                {
+                    "path1":["../slave",1,0,"pd2408_aarch64_test_a_gic_slave.config"]
+                }
+            ],     
+            "config13":[
+                {
+                    "bootstrap":["./",0,0,"pd2408_aarch64_test_b_gic_master.config"]
+                },
+                {
+                    "path1":["../slave",1,0,"pd2408_aarch64_test_b_gic_slave.config"]
+                }
+            ]        
         }    
     }
 ]

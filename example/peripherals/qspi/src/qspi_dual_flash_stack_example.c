@@ -1,14 +1,17 @@
 /*
- * Copyright : (C) 2023 Phytium Information Technology, Inc.
- * All Rights Reserved.
+ * Copyright (C) 2022, Phytium Technology Co., Ltd.   All Rights Reserved.
  *
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
  *
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details.
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
  *
  * FilePath: qspi_dual_flash_stack_example.c
@@ -52,7 +55,7 @@ static FQspiCtrl qspi_ctrl;
 #define QSPI_FLASH_TEST_WR_CMD FQSPI_FLASH_CMD_PP
 #define QSPI_FLASH_TEST_RD_CMD FQSPI_FLASH_CMD_QIOR
 #else
-#define QSPI_FLASH_TEST_WR_CMD FQSPI_FLASH_CMD_QPP
+#define QSPI_FLASH_TEST_WR_CMD FQSPI_FLASH_CMD_PP
 #define QSPI_FLASH_TEST_RD_CMD FQSPI_FLASH_CMD_READ
 #endif
 /************************** Function Prototypes ******************************/
@@ -127,7 +130,7 @@ int FQspiDualFlashStackExample()
     u32 rw_start_addr;
     u8 write_buf[DAT_LENGTH] = {0};
 
-#if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_PD2308_DEMO_BOARD)
+#if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_PD2308_DEMO_BOARD) || defined(CONFIG_PD2408_TEST_A_BOARD) || defined(CONFIG_PD2408_TEST_B_BOARD)
     /*init iomux*/
     FIOMuxInit();
     FIOPadSetQspiMux(FQSPI0_ID, FQSPI_CS_0);
@@ -163,7 +166,7 @@ int FQspiDualFlashStackExample()
     char *cs1_write_content= "CSN1 write content successfully";
    
     /*set the flash rw addr*/
-    rw_start_addr = qspi_ctrl.flash_size - FLASH_WR_OFFSET;
+    rw_start_addr = qspi_ctrl.flash_size[FQSPI_CS_0] - FLASH_WR_OFFSET;
 
     /*set the CSN0 write buffer content*/
     u8 len = strlen(cs0_write_content) + 1;
@@ -176,6 +179,7 @@ int FQspiDualFlashStackExample()
         goto exit;
     }
     
+    rw_start_addr = qspi_ctrl.flash_size[FQSPI_CS_1] - FLASH_WR_OFFSET;
     /*set the CSN1 write buffer content*/
     len = strlen(cs1_write_content) + 1;
     memcpy(&write_buf, cs1_write_content, len);
@@ -190,8 +194,8 @@ int FQspiDualFlashStackExample()
 exit:
     /*qspi deinit */
     FQspiDeInitialize(&qspi_ctrl);
-#if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_PD2308_DEMO_BOARD)
-    FIOMuxDeInit(); /*init iomux */
+#if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_PD2308_DEMO_BOARD) || defined(CONFIG_PD2408_TEST_A_BOARD) || defined(CONFIG_PD2408_TEST_B_BOARD)
+    FIOMuxDeInit(); /*deinit iomux */
 #endif
     /* print message on example run result */
     if (ret == FT_SUCCESS)

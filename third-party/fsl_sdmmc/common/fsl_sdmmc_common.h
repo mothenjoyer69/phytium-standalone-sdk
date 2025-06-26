@@ -36,7 +36,7 @@
 #define FSL_SDMMC_DEFAULT_BLOCK_SIZE (512U)
 
 /*! @brief make sure the internal buffer address is cache align */
-#define SDMMC_DATA_BUFFER_ALIGN_CACHE FSL_SDMMC_DEFAULT_BLOCK_SIZE
+#define SDMMC_DATA_BUFFER_ALIGN_CACHE (4U)
 
 /*! @brief sdmmc card internal buffer size */
 #define FSL_SDMMC_CARD_INTERNAL_BUFFER_SIZE (FSL_SDMMC_DEFAULT_BLOCK_SIZE + SDMMC_DATA_BUFFER_ALIGN_CACHE)

@@ -9,6 +9,13 @@ menu "Letter shell configuration"
             select USE_SERIAL
             select ENABLE_Pl011_UART
             bool "Pl011"
+
+        config LS_SERIAL_V2
+            select USE_SERIAL
+            select ENABLE_Pl011_UART
+            select USE_SERIAL_V2
+            depends on TARGET_PD2408
+            bool "Serial V2"
         
         if LS_PL011_UART
             choice LETTER_SHELL_USE_UART_INSTANCE
@@ -23,8 +30,8 @@ menu "Letter shell configuration"
             config DEFAULT_LETTER_SHELL_USE_UART2
                 bool "Use uart2"
             endchoice # SHELL_USE_UART
-
         endif
+
 
     endchoice # LETTER_SHELL_USART_TYPE
 endmenu

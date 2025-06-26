@@ -1,0 +1,47 @@
+/*
+ * Copyright (C) 2023, Phytium Technology Co., Ltd.   All Rights Reserved.
+ *
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
+ *
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ *
+ * FilePath: sfud_spi_msg_wr_example.h
+ * Date: 2025-03-31 11:23:42
+ * LastEditTime: 2025-03-31 18:47:54
+ * Description:  This file is for sfud spi msg read write example function definition.
+ *
+ * Modify History:
+ *  Ver       Who         Date           Changes
+ * -----     ------     --------     --------------------------------------
+ *  1.0      liyilun    2025/4/2     add sfud spi msg read write example
+ */
+
+#ifndef  SFUD_SPI_MSG_WR_EXAMPLE_H
+#define  SFUD_SPI_MSG_WR_EXAMPLE_H
+/***************************** Include Files *********************************/
+#ifdef __cplusplus
+extern "C" 
+{
+#endif
+/**************************** Type Definitions *******************************/
+
+/************************** Variable Definitions *****************************/
+
+/************************** Function Prototypes ******************************/
+/* entry function */
+int FSfudSpiMsgWRExample(void);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

@@ -15,7 +15,7 @@ menu "MODBUS Configuration"
 
     if (USE_MODBUS_RTU || USE_MODBUS_ASCII)
     config USE_PER_TIMER
-        depends on TARGET_E2000
+        depends on TARGET_PE220X
         bool
         default n
         prompt "Use peripheral timer"

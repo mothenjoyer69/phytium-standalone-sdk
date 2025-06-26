@@ -1,14 +1,17 @@
 /*
- * Copyright : (C) 2023 Phytium Information Technology, Inc.
- * All Rights Reserved.
+ * Copyright (C) 2023, Phytium Technology Co., Ltd.   All Rights Reserved.
  *
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
  *
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details.
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
  *
  * FilePath: i2s_rx_example.c
@@ -36,6 +39,7 @@
 #include "fio_mux.h"
 #include"fsleep.h"
 
+#include "fdevice.h"
 #include "fddma.h"
 #include "fddma_hw.h"
 #include "fddma_bdl.h"
@@ -44,6 +48,7 @@
 
 #include "i2s_example.h"
 /***************** Macros (Inline Functions) Definitions *********************/
+
 static FI2s i2s_ctrl;
 static FI2sConfig i2s_config;
 static FDdma ddmac;
@@ -65,10 +70,22 @@ volatile static uint8_t buff_using_num = 0;
 
 #if defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_E2000D_DEMO_BOARD)
     #include "fes8336.h"
+    static FEs8336Controller fes8336 =
+    {
+        .fes8336_device.name = "es8336",
+        .dev_type = DEV_TYPE_MIO,
+        .controller_id = FMIO14_ID,
+    };
     static const u32 ddma_ctrl_id = FDDMA2_I2S_ID;
     static const u32 i2s_ctrl_id = FI2S0_ID;
 #elif defined(CONFIG_PD2308_DEMO_BOARD)
     #include "fes8388.h"
+    static FEs8388Controller fes8388 =
+    {
+        .fes8388_device.name = "es8388",
+        .dev_type = DEV_TYPE_I2C,
+        .controller_id = FI2C0_ID,
+    };
     static const u32 ddma_ctrl_id = FDDMA5_I2S_ID;
     static const u32 i2s_ctrl_id = FI2S3_ID;
 
@@ -116,14 +133,33 @@ static FError FI2sEs8388Init(u32 word_length)
     FIOMuxInit();
     FIOPadSetI2sMux();
 
-    ret = FEs8388ConfigI2c(); /* es8388初始化，I2C slave设置 */
+    ret = FEs8388DevRegister(&fes8388.fes8388_device); 
     if (FT_SUCCESS != ret)
     {
-        printf("Es8388 init failed.\r\n");
+        printf("ES8388 dev register failed.\r\n");
         return ret;
     }
-    FEs8388Init();
-    FEs8388SetWordlength(word_length);
+
+    ret = FDeviceInit(&fes8388.fes8388_device);
+    if (FT_SUCCESS != ret)
+    {
+        printf("ES8388 dev init failed.\r\n");
+        return ret;
+    }
+
+    ret = FDeviceOpen(&fes8388.fes8388_device, FDEVICE_FLAG_RDWR);
+    if (FT_SUCCESS != ret)
+    {
+        printf("ES8388 dev open failed.\r\n");
+        return ret;
+    }
+
+    ret = FDeviceControl(&fes8388.fes8388_device, FES8388_SET_FORMAT, &word_length); /* 设置ES8336工作模式 */
+    if (FT_SUCCESS != ret)
+    {
+        printf("Set the ES8388 word length failed.\r\n");
+        return ret;
+    }
     return ret;
 }
 #endif
@@ -132,28 +168,45 @@ static FError FI2sEs8388Init(u32 word_length)
 FError FI2sEs8336Init(u32 word_length)
 {
     FError ret = FT_SUCCESS;
+    u32 volumel = 0x1;
 
     FIOMuxInit();
     FIOPadSetI2sMux();
 
-    ret = FEs8336Init(); /* es8336初始化，I2C slave设置 */
+    ret = FEs8336DevRegister(&fes8336.fes8336_device); 
     if (FT_SUCCESS != ret)
     {
-        printf("Es8336 init failed.\r\n");
+        printf("ES8336 dev register failed.\r\n");
         return ret;
     }
 
-    FEs8336RegsProbe(); /* 寄存器默认值 */
-
-    FEs8336Startup();
-
-    ret = FEs8336SetFormat(word_length); /* 设置ES8336工作模式 */
+    ret = FDeviceInit(&fes8336.fes8336_device);
     if (FT_SUCCESS != ret)
     {
-        printf("Set the es8336 word length failed.\r\n");
+        printf("ES8336 dev init failed.\r\n");
         return ret;
     }
-    FEs8336SetVolumel(0x1);
+
+    ret = FDeviceOpen(&fes8336.fes8336_device, FDEVICE_FLAG_RDWR);
+    if (FT_SUCCESS != ret)
+    {
+        printf("ES8336 dev open failed.\r\n");
+        return ret;
+    }
+
+    ret = FDeviceControl(&fes8336.fes8336_device, FES8336_SET_FORMAT, &word_length); /* 设置ES8336工作模式 */
+    if (FT_SUCCESS != ret)
+    {
+        printf("Set the ES8336 word length failed.\r\n");
+        return ret;
+    }
+    
+    ret = FDeviceControl(&fes8336.fes8336_device, FES8336_SET_VOLUMEL, &volumel); /* 设置ES8336工作模式 */
+    if (FT_SUCCESS != ret)
+    {
+        printf("Set the ES8336 volumel failed.\r\n");
+        return ret;
+    }
 
     return ret;
 }
@@ -383,9 +436,9 @@ FError FI2sDdmaPlayStopWork(void)
     FI2sStopWork(&i2s_ctrl);
 
 #if defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_E2000D_DEMO_BOARD)
-    FEs8336Reset();
+    FDeviceClose(&fes8336.fes8336_device);
 #elif defined(CONFIG_PD2308_DEMO_BOARD)
-    FEs8388DeInit();
+    FDeviceClose(&fes8388.fes8388_device);
 #endif
     printf("DDMA and I2S RX stop.\r\n");
     return ret;

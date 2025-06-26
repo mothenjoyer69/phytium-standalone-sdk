@@ -42,7 +42,7 @@ void SDMMC_OSAInit(void)
 void SDMMC_OSADeInit(void)
 {
     assert(FT_COMPONENT_IS_READY == sdmmc_mem_pool.is_ready);
-    FMempRemove(&sdmmc_mem_pool);
+    FMempDeinit(&sdmmc_mem_pool);
 }
 
 /*FUNCTION**********************************************************************

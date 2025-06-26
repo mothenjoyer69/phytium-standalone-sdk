@@ -139,7 +139,7 @@
 - 根据需求，配置在不同芯片下32位或64位的编译模式，这里以`飞腾腾珑E2000D`的32位为例，输入以下指令
 
     ```
-    make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch32_demo_serial
+    make load_kconfig LOAD_CONFIG_NAME=pe2202_aarch32_demo_serial
     ```
 
 - 编译测试用例，输入以下指令

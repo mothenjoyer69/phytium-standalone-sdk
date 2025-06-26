@@ -1,14 +1,17 @@
 /*
- * Copyright : (C) 2023 Phytium Information Technology, Inc.
- * All Rights Reserved.
+ * Copyright (C) 2023, Phytium Technology Co., Ltd.   All Rights Reserved.
  *
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
  *
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details.
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
  *
  * FilePath: fsdif_timing.c
@@ -143,13 +146,15 @@ static FSdifTiming mmc_100mhz =
     .pad_delay = FSdifSetSDIFDelay,
 }; 
 
-const FSdifTiming *FSdifGetTimingSetting(FSdifClkSpeed clock_freq, boolean non_removable)
+FError FSdifGetTimingSetting(FSdifClkSpeed clock_freq, boolean non_removable, FSdifTiming *tuning)
 {
-    const FSdifTiming * tuning = NULL;
+    FASSERT(tuning);
+    FError err = FSDIF_SUCCESS;
 
     if (clock_freq == FSDIF_CLK_SPEED_400KHZ)
     {
-        return &mmc_sd_400khz;
+        *tuning = mmc_sd_400khz;
+        return err;
     }
 
     if (non_removable)
@@ -158,19 +163,20 @@ const FSdifTiming *FSdifGetTimingSetting(FSdifClkSpeed clock_freq, boolean non_r
         switch (clock_freq)
         {
             case FSDIF_CLK_SPEED_26_MHZ:
-                tuning = &mmc_26mhz;
+                *tuning = mmc_26mhz;
                 break;
             case FSDIF_CLK_SPEED_52_MHZ:
-                tuning = &mmc_52mhz;
+                *tuning = mmc_52mhz;
                 break;
             case FSDIF_CLK_SPEED_66_MHZ:
-                tuning = &mmc_66mhz;
+                *tuning = mmc_66mhz;
                 break;
             case FSDIF_CLK_SPEED_100_MHZ:
-                tuning = &mmc_100mhz;
+                *tuning = mmc_100mhz;
                 break; 
             /* TODO: more clock freq for tuning */
             default:
+                err = FSDIF_ERR_NOT_SUPPORT;
                 break;
         }
     }
@@ -180,21 +186,22 @@ const FSdifTiming *FSdifGetTimingSetting(FSdifClkSpeed clock_freq, boolean non_r
         switch (clock_freq)
         {
             case FSDIF_CLK_SPEED_25_MHZ:
-                tuning = &sd_25mhz;
+                *tuning = sd_25mhz;
                 break;
             case FSDIF_CLK_SPEED_50_MHZ:
-                tuning = &sd_50mhz;
+                *tuning = sd_50mhz;
                 break;
             case FSDIF_CLK_SPEED_100_MHZ:
-                tuning = &sd_100mhz;
+                *tuning = sd_100mhz;
                 break;
             /* TODO: more clock freq for tuning */
             default:
+                err = FSDIF_ERR_NOT_SUPPORT;
                 break;
         }
     }
 
-    return tuning;
+    return err;
 }
 
 void FSdifTimingInit(void)

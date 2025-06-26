@@ -1,14 +1,17 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc.
- * All Rights Reserved.
+ * Copyright (C) 2022, Phytium Technology Co., Ltd.   All Rights Reserved.
  *
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
  *
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details.
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
  *
  * FilePath: fqspi.h
@@ -134,7 +137,7 @@ typedef struct
     u32 instance_id;  /* Id of device */
     uintptr base_addr; /* Base address of qspi */
     uintptr mem_start; /* Start address of qspi memory */
-    u32 capacity;    /* Id of flash capacity */
+    u32 capacity[FQSPI_CS_NUM];    /* Id of flash capacity */
     u32 dev_num;      /* Qspi device number */
     u32 channel;     /* channel number, cs number */
 } FQspiConfig;
@@ -201,7 +204,7 @@ typedef struct
     FQspiCommandPortDef cmd_def;
     FQspiCsTimingCfgDef cs_timing_cfg;
     u32 is_ready;    /**< Device is initialized and ready */
-    u32 flash_size;  /* size of QSPI flash */
+    u32 flash_size[FQSPI_CS_NUM];  /* size of QSPI flash */
     u8 mf_id;   /* manufacturer information */
 } FQspiCtrl;
 

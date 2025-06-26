@@ -32,6 +32,18 @@ endif
 
 endif
 
+ifdef CONFIG_ENABLE_FXMAC_V2
+DRIVERS_CSRCS += \
+    fxmac_msg_bdring.c\
+    fxmac_msg_common.c\
+    fxmac_msg_debug.c\
+    fxmac_msg_g.c\
+    fxmac_msg_intr.c\
+    fxmac_msg_phy.c\
+    fxmac_msg_sinit.c\
+    fxmac_msg.c
+endif
+
 ifdef CONFIG_ENABLE_E1000E
 DRIVERS_CSRCS += \
     e1000e.c\
@@ -42,4 +54,3 @@ DRIVERS_CSRCS += \
     e1000e_debug.c\
     e1000e_phy.c
 endif
-

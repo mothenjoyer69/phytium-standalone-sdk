@@ -1,14 +1,17 @@
 /*
- * Copyright : (C) 2022 Phytium Information Technology, Inc.
- * All Rights Reserved.
+ * Copyright (C) 2022, Phytium Technology Co., Ltd.   All Rights Reserved.
  *
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
  *
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details.
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
  *
  * FilePath: fsdif_hw.h
@@ -29,10 +32,6 @@
 
 /***************************** Include Files *********************************/
 
-#include "fparameters.h"
-#include "fio.h"
-#include "ftypes.h"
-#include "fassert.h"
 #include "fdrivers_port.h"
 
 #ifdef __cplusplus
@@ -90,25 +89,25 @@ extern "C"
 #define FSDIF_CLK_SRC_OFFSET        0x108U         /* the UHS register extension */
 #define FSDIF_EMMC_DDR_REG_OFFSET   0x10CU         /* the EMMC DDR reg */
 #define FSDIF_ENABLE_SHIFT_OFFSET   0x110U         /* the enable phase shift reg */
+#define FSDIF_FULL_CLK_DIV_OFFSET   0x114U         /* the cycle counter div reg */
 #define FSDIF_DATA_OFFSET           0x200U         /* the data FIFO access */
 
 /** @name FSDIF_CNTRL_OFFSET x0 Register
  */
-#define FSDIF_CNTRL_CONTROLLER_RESET BIT(0)             /* RW 复位控制器，除 DMA，FIFO */
-#define FSDIF_CNTRL_FIFO_RESET BIT(1)                   /* RW 复位 FIFO, 1 有效 */
-#define FSDIF_CNTRL_DMA_RESET BIT(2)                    /* RW 复位内部 DMA, 1 有效 */
-#define FSDIF_CNTRL_INT_ENABLE BIT(4)                   /* RW 全局中断使能配置, 1 使能 */
-#define FSDIF_CNTRL_DMA_ENABLE BIT(5)                   /* RW 外部 DMA 模式使能  */
-#define FSDIF_CNTRL_READ_WAIT BIT(6)                    /* RW SDIF 读等待 1 有效 */
-#define FSDIF_CNTRL_SEND_IRQ_RESPONSE BIT(7)            /* RW MMC 中断自动响应配置 1 有效 */
-#define FSDIF_CNTRL_ABORT_READ_DATA BIT(8)              /* RW 读暂停异常清除 */
-#define FSDIF_CNTRL_SEND_CCSD BIT(9)                    /* RW 发送CCD (NOT USED) */
-#define FSDIF_CNTRL_SEND_AUTO_STOP_CCSD BIT(10)         /* RW 发送CCD，自动STOP (NOT USED) */
-#define FSDIF_CNTRL_ENDIAN BIT(11)                      /* RW 0：小端，1：大端 */
-#define FSDIF_CNTRL_CARD_VOLTAGE_A_MASK GENMASK(19, 16) /* RW A电压选择 */
-#define FSDIF_CNTRL_CARD_VOLTAGE_B_MASK GENMASK(23, 20) /* RW B电压选择 */
-#define FSDIF_CNTRL_ENABLE_OD_PULLUP BIT(24)            /* RW 外部开漏输出 */
-#define FSDIF_CNTRL_USE_INTERNAL_DMAC BIT(25)           /* RW 使用内部DMA */
+#define FSDIF_CNTRL_CONTROLLER_RESET  BIT(0)             /* RW 复位控制器，除 DMA，FIFO */
+#define FSDIF_CNTRL_FIFO_RESET        BIT(1)             /* RW 复位 FIFO, 1 有效 */
+#define FSDIF_CNTRL_DMA_RESET         BIT(2)             /* RW 复位内部 DMA, 1 有效 */
+#define FSDIF_CNTRL_DRV_SHIFT_EN      BIT(3)
+#define FSDIF_CNTRL_INT_ENABLE        BIT(4)             /* RW 全局中断使能配置, 1 使能 */
+#define FSDIF_CNTRL_DMA_ENABLE        BIT(5)             /* RW 外部 DMA 模式使能  */
+#define FSDIF_CNTRL_READ_WAIT         BIT(6)             /* RW SDIF 读等待 1 有效 */
+#define FSDIF_CNTRL_SEND_IRQ_RESPONSE BIT(7)             /* RW MMC 中断自动响应配置 1 有效 */
+#define FSDIF_CNTRL_ABORT_READ_DATA   BIT(8)             /* RW 读暂停异常清除 */
+#define FSDIF_CNTRL_START_BIT_MODE    BIT(9)               
+#define FSDIF_CNTRL_CRC_SERIAL_DATA   BIT(10)             
+#define FSDIF_CNTRL_ENDIAN            BIT(11)            /* RW 0：小端，1：大端 */
+#define FSDIF_CNTRL_ENABLE_OD_PULLUP  BIT(24)            /* RW 外部开漏输出 */
+#define FSDIF_CNTRL_USE_INTERNAL_DMAC BIT(25)            /* RW 使用内部DMA */
 
 /** @name FSDIF_PWREN_OFFSET 0x4 Register
  */
@@ -117,9 +116,9 @@ extern "C"
 /** @name FSDIF_CLKDIV_OFFSET 0x8 Register
  */
 /* CLK_SAMPLE 和 CLK_SAMPLE 必须小于 CLK_DIVIDER */
-#define FSDIF_CLK_SAMPLE_SET(x)  SET_REG32_BITS((x), 23, 16)
-#define FSDIF_CLK_DRV_SET(x)     SET_REG32_BITS((x), 15, 8)
-#define FSDIF_CLK_DIVIDER_SET(x) SET_REG32_BITS((x), 7, 0) /* 分频系数 =  2 * bit[7:0] */
+#define FSDIF_CLK_SAMPLE_SET(x)  SET_REG32_BITS((x), 23, 16) /* 采样相位区间 */
+#define FSDIF_CLK_DRV_SET(x)     SET_REG32_BITS((x), 15, 8) /* 输出相位区间 */
+#define FSDIF_CLK_DIVIDER_SET(x) SET_REG32_BITS((x), 7, 0) /* 时钟分频系数 =  2 * bit[7:0] */
 #define FSDIF_CLK_DIV(samp, drv, div) FSDIF_CLK_SAMPLE_SET(samp) | \
     FSDIF_CLK_DRV_SET(drv) | \
     FSDIF_CLK_DIVIDER_SET(div)
@@ -170,48 +169,45 @@ extern "C"
 #define FSDIF_INT_ALL_BITS GENMASK(16, 0)
 #define FSDIF_INTS_CMD_MASK (FSDIF_INT_RE_BIT | FSDIF_INT_CMD_BIT | FSDIF_INT_RCRC_BIT | \
                              FSDIF_INT_RTO_BIT | FSDIF_INT_HTO_BIT | FSDIF_INT_HLE_BIT)
+#define FSDIF_INTS_CMD_ERR_MASK (FSDIF_INT_RTO_BIT | FSDIF_INT_RCRC_BIT | FSDIF_INT_RE_BIT | \
+                                 FSDIF_INT_DCRC_BIT | FSDIF_INT_DRTO_BIT | \
+                                 FSDIF_INT_SBE_BCI_BIT)
 
 #define FSDIF_INTS_DATA_MASK (FSDIF_INT_DTO_BIT | FSDIF_INT_DCRC_BIT | FSDIF_INT_DRTO_BIT | \
                               FSDIF_INT_SBE_BCI_BIT)
 
 /** @name FSDIF_CMD_OFFSET Register
  */
-#define FSDIF_CMD_START BIT(31)           /* 启动命令 */
-#define FSDIF_CMD_USE_HOLD_REG BIT(29)    /* 0: 旁路HOLD寄存器，1: 使能HOLD寄存器 */
-#define FSDIF_CMD_VOLT_SWITCH BIT(28)     /* 0: 无电压转换，1: 有电压转换 */
-#define FSDIF_CMD_BOOT_MODE BIT(27)       /* 0: Mandatory boot, 1: Alternate boot */
-#define FSDIF_CMD_DISABLE_BOOT BIT(26)    /* 中止boot进程 */
-#define FSDIF_CMD_EXPECT_BOOT_ACK BIT(25) /* 1: Expect book ack */
-#define FSDIF_CMD_ENABLE_BOOT BIT(24)     /* 1: 使能 boot for mandatory */
-#define FSDIF_CMD_UPD_CLK BIT(21)         /* 1：不发送指令，仅更新时钟寄存器的值到卡时钟域内 */
-#define FSDIF_CMD_CARD_NUM_SET(num)      SET_REG32_BITS((num), 20, 16)
-#define FSDIF_CMD_INIT BIT(15)           /* 0：在发送指令前不发送初始化序列（80 个周期） 1: 发送 */
-#define FSDIF_CMD_STOP_ABORT BIT(14)     /* 1：停止或中止命令，用于停止当前的数据传输 */
-#define FSDIF_CMD_WAIT_PRVDATA_COMPLETE BIT(13)   /* 1：等待前面的数据传输完成后再发送指令 0: 立即发送命令 */
-#define FSDIF_CMD_SEND_AUTO_STOP BIT(12) /* 1：在数据传送结束时发送停止命令 */
-#define FSDIF_CMD_TRANSF_MODE_SET(mode) SET_REG32_BITS((mode), 12, 11)      /* 1: 流数据传输指令 */
-#define FSDIF_CMD_DAT_WRITE BIT(10)         /* 0：读卡 1：写卡 */
-#define FSDIF_CMD_DAT_EXP BIT(9)         /* 0：不等待数据传输, 1：等待数据传输 */
-#define FSDIF_CMD_RESP_CRC BIT(8)        /* 1：检查响应 CRC */
-#define FSDIF_CMD_RESP_LONG BIT(7)       /* 0：等待卡的短响应 1：等待卡的长响应 */
-#define FSDIF_CMD_RESP_EXP BIT(6)        /* 1：等待卡的响应，0：命令不需要卡响应 */
-#define FSDIF_CMD_INDX_SET(ind)        SET_REG32_BITS((ind), 5, 0) /* 命令索引号 */
-#define FSDIF_CMD_INDX_GET(reg)        (GENMASK(5, 0) & reg)
+#define FSDIF_CMD_START               BIT(31)     /* 启动命令 */
+#define FSDIF_CMD_USE_HOLD_REG        BIT(29)     /* 0: 旁路HOLD寄存器，1: 使能HOLD寄存器 */
+#define FSDIF_CMD_VOLT_SWITCH         BIT(28)     /* 0: 无电压转换，1: 有电压转换 */
+#define FSDIF_CMD_CCS_EXP             BIT(23)
+#define FSDIF_CMD_CEATA_RD            BIT(22)
+#define FSDIF_CMD_UPD_CLK             BIT(21)     /* 1：不发送指令，仅更新时钟寄存器的值到卡时钟域内 */
+#define FSDIF_CMD_INIT                BIT(15)     /* 0：在发送指令前不发送初始化序列（80 个周期） 1: 发送 */
+#define FSDIF_CMD_STOP_ABORT          BIT(14)     /* 1：停止或中止命令，用于停止当前的数据传输 */
+#define FSDIF_CMD_PRV_DATA_WAIT       BIT(13)     /* 1：等待前面的数据传输完成后再发送指令 0: 立即发送命令 */
+#define FSDIF_CMD_SEND_STOP           BIT(12)     /* 1：在数据传送结束时发送停止命令 */
+#define FSDIF_CMD_STRM_MODE           BIT(11)
+#define FSDIF_CMD_DAT_WRITE           BIT(10)     /* 0：读卡 1：写卡 */
+#define FSDIF_CMD_DAT_EXP             BIT(9)      /* 0：不等待数据传输, 1：等待数据传输 */
+#define FSDIF_CMD_RESP_CRC            BIT(8)      /* 1：检查响应 CRC */
+#define FSDIF_CMD_RESP_LONG           BIT(7)      /* 0：等待卡的短响应 1：等待卡的长响应 */
+#define FSDIF_CMD_RESP_EXP            BIT(6)      /* 1：等待卡的响应，0：命令不需要卡响应 */
+#define FSDIF_CMD_INDX_SET(ind)       SET_REG32_BITS((ind), 5, 0) /* 命令索引号 */
+#define FSDIF_CMD_INDX_GET(reg)       (GENMASK(5, 0) & reg)
 
 /** @name FSDIF_STATUS_OFFSET Register
  */
-#define FSDIF_STATUS_FIFO_RX BIT(0)     /* RO, 达到 FIFO_RX 标记 */
-#define FSDIF_STATUS_FIFO_TX BIT(1)     /* RO, 达到 FIFO_TX 标记 */
-#define FSDIF_STATUS_FIFO_EMPTY BIT(2)  /* RO, FIFO empty */
-#define FSDIF_STATUS_FIFO_FULL BIT(3)   /* RO, FIFO full */
-#define FSDIF_STATUS_CMD_FSM_GET(reg_val)  GET_REG32_BITS((reg_val), 7, 4)
-#define FSDIF_STATUS_DATA3_STATUS BIT(8) /* RO DATA[3] 卡在位检测，1：在位 */
-#define FSDIF_STATUS_DATA_BUSY BIT(9)   /* RO 1: 卡 busy */
+#define FSDIF_STATUS_FIFO_RX          BIT(0)     /* RO, 达到 FIFO_RX 标记 */
+#define FSDIF_STATUS_FIFO_TX          BIT(1)     /* RO, 达到 FIFO_TX 标记 */
+#define FSDIF_STATUS_FIFO_EMPTY       BIT(2)  /* RO, FIFO empty */
+#define FSDIF_STATUS_FIFO_FULL        BIT(3)   /* RO, FIFO full */
+#define FSDIF_STATUS_CARD_STATUS      BIT(8) /* RO DATA[3] 卡在位检测，1：在位 */
+#define FSDIF_STATUS_DATA_BUSY        BIT(9)   /* RO 1: 卡 busy */
 #define FSDIF_STATUS_DATA_STATE_MC_BUSY BIT(10)  /* RO DATA TX|RX FSM busy  */
-#define FSDIF_STATUS_RESP_INDEX_GET(reg_val) GET_REG32_BITS((reg_val), 16, 11)
-#define FSDIF_STATUS_FIFO_CNT_GET(reg_val)  GET_REG32_BITS((reg_val), 29, 17)  /* RO: FIFO 填充计数器 */
-#define FSDIF_STATUS_DMA_ACK BIT(30)    /* RO DMA 确认 */
-#define FSDIF_STATUS_DMA_REQ BIT(31)    /* RO DMA 请求 */
+#define FSDIF_STATUS_DMA_ACK          BIT(30)    /* RO DMA 确认 */
+#define FSDIF_STATUS_DMA_REQ          BIT(31)    /* RO DMA 请求 */
 
 /** @name FSDIF_FIFOTH_OFFSET Register
  */
@@ -292,6 +288,9 @@ enum
 #define FSDIF_DMAC_STATUS_EB_TX    0b001
 #define FSDIF_DMAC_STATUS_EB_RX    0b010
 
+#define FSDIF_DMAC_ERR_MASK         (FSDIF_DMAC_INT_ENA_FBE | FSDIF_DMAC_INT_ENA_DU | \
+                                      FSDIF_DMAC_INT_ENA_NIS | FSDIF_DMAC_INT_ENA_AIS)
+
 /** @name FSDIF_DMAC_INT_EN_OFFSET Register
  */
 #define FSDIF_DMAC_INT_ENA_TI BIT(0)            /* RW 发送完成中断使能 */
@@ -350,9 +349,17 @@ enum
 #define FSDIF_UHS_CLK_SAMP_SET(x)       SET_REG32_BITS((x), 22, 16)
 #define FSDIF_UHS_CLK_DRV_SET(x)        SET_REG32_BITS((x), 30, 24)
 
-/** @name FSDIF_REG_EMMC_DDR_REG_OFFSET Register
+/** @name FSDIF_EMMC_DDR_REG_OFFSET Register
  */
 #define FSDIF_EMMC_DDR_CYCLE BIT(0) /* RW 1: start bit小于一个周期，0：start bit 为一个周期 */
+
+/** @name FSDIF_ENABLE_SHIFT_OFFSET Register
+ */
+#define FSDIF_ENABLE_SHIFT_SET(x)   SET_REG32_BITS((x), 1, 0) /* 00: 默认相位，01: 移位使能到下一个上升沿，10：移位使能到下一个下降沿 */
+
+/** @name FSDIF_FULL_CLK_DIV_OFFSET Register
+ */
+#define FSDIF_FULL_CLK_DIV_SET(x)   SET_REG32_BITS((x), 15, 0)
 
 #define FSDIF_TIMEOUT (50000) /* timeout for retries */
 #define FSDIF_DELAY_US (5)
@@ -611,21 +618,29 @@ static inline void FSdifResetIDMA(uintptr base_addr)
 static inline void FSdifSetDDRMode(uintptr base_addr, boolean enable)
 {
     u32 uhs_val = FSDIF_READ_REG(base_addr, FSDIF_UHS_REG_OFFSET);
-    u32 emmc_val = FSDIF_READ_REG(base_addr, FSDIF_EMMC_DDR_REG_OFFSET);
     if (enable)
     {
         uhs_val |= FSDIF_UHS_REG_DDR;
-        emmc_val |= FSDIF_EMMC_DDR_CYCLE;
     }
     else
     {
         uhs_val &= ~FSDIF_UHS_REG_DDR;
-        emmc_val &= ~FSDIF_EMMC_DDR_CYCLE;
     }
     FSDIF_WRITE_REG(base_addr, FSDIF_UHS_REG_OFFSET, uhs_val);
-    FSDIF_WRITE_REG(base_addr, FSDIF_EMMC_DDR_REG_OFFSET, emmc_val);
+}
 
-    return;
+static inline void FSdifSeteMMCDDR(uintptr base_addr, boolean enable)
+{
+    u32 emmc_val = FSDIF_READ_REG(base_addr, FSDIF_EMMC_DDR_REG_OFFSET);
+    if (enable)
+    {
+        emmc_val |= FSDIF_EMMC_DDR_CYCLE;
+    }
+    else
+    {
+        emmc_val &= ~FSDIF_EMMC_DDR_CYCLE;
+    }
+    FSDIF_WRITE_REG(base_addr, FSDIF_EMMC_DDR_REG_OFFSET, emmc_val);
 }
 
 /**

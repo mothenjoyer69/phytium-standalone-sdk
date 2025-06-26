@@ -1,14 +1,17 @@
 /*
- * Copyright : (C) 2023 Phytium Information Technology, Inc.
- * All Rights Reserved.
+ * Copyright (C) 2022, Phytium Technology Co., Ltd.   All Rights Reserved.
  *
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
  *
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details.
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  *
  *
  * FilePath: qspi_flash_polled_example.c
@@ -50,13 +53,14 @@ static FQspiCtrl qspi_ctrl;
 /***************** Macros (Inline Functions) Definitions *********************/
 #define QSPI_POLLED_TEST_DIV 64
 
+
 #if defined(CONFIG_D2000_TEST_BOARD)
 #define QSPI_FLASH_POLLED_WR_CMD FQSPI_FLASH_CMD_PP
 #define QSPI_FLASH_POLLED_NORMAL_RD_CMD FQSPI_FLASH_CMD_FAST_READ
 #define QSPI_FLASH_POLLED_DUAL_RD_CMD FQSPI_FLASH_CMD_DUAL_READ
 #define QSPI_FLASH_POLLED_QUAD_RD_CMD FQSPI_FLASH_CMD_QIOR
 #else
-#define QSPI_FLASH_POLLED_WR_CMD FQSPI_FLASH_CMD_QPP
+#define QSPI_FLASH_POLLED_WR_CMD FQSPI_FLASH_CMD_PP
 #define QSPI_FLASH_POLLED_NORMAL_RD_CMD FQSPI_FLASH_CMD_READ
 #define QSPI_FLASH_POLLED_DUAL_RD_CMD FQSPI_FLASH_CMD_DOR
 #define QSPI_FLASH_POLLED_QUAD_RD_CMD FQSPI_FLASH_CMD_QOR
@@ -75,13 +79,12 @@ int FQspiFlashPolledExample()
     u8 write_buf[DAT_LENGTH] = {0};
     size_t read_len;
 
-#if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_PD2308_DEMO_BOARD)
+#if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_PD2308_DEMO_BOARD) || defined(CONFIG_PD2408_TEST_A_BOARD) || defined(CONFIG_PD2408_TEST_B_BOARD)
     /*init iomux*/
     FIOMuxInit();
     FIOPadSetQspiMux(FQSPI0_ID, FQSPI_CS_0);
     FIOPadSetQspiMux(FQSPI0_ID, FQSPI_CS_1);
 #endif
-
 
     FQspiConfig pconfig = *FQspiLookupConfig(qspi_id);
     /* norflash init, include reset and read flash_size */
@@ -119,7 +122,7 @@ int FQspiFlashPolledExample()
     memcpy(&write_buf, write_content, len);
 
     /*set the flash rw addr*/
-    rw_start_addr = qspi_ctrl.flash_size - FLASH_WR_OFFSET;
+    rw_start_addr = qspi_ctrl.flash_size[FQSPI_CS_0] - FLASH_WR_OFFSET;
     /* erase norflash */
     ret = FQspiFlashErase(&qspi_ctrl, FQSPI_FLASH_CMD_SE, rw_start_addr);
     if (FQSPI_SUCCESS != ret)
@@ -127,14 +130,14 @@ int FQspiFlashPolledExample()
         FQSPI_ERROR("Failed to erase mem, test result 0x%x.\r\n", ret);
         goto exit;
     }
-        /* write flash data config */
+    /* write flash data config */
     ret = FQspiFlashWriteDataConfig(&qspi_ctrl, QSPI_FLASH_POLLED_WR_CMD);
+
     if (FQSPI_SUCCESS != ret)
     {
         FQSPI_ERROR("Failed to config write, test result 0x%x.\r\n", ret);
         goto exit;
     }
-    
     /* write norflash data */
     ret = FQspiFlashWriteData(&qspi_ctrl, rw_start_addr, write_buf, sizeof(write_buf));
     if (FQSPI_SUCCESS != ret)
@@ -154,7 +157,7 @@ int FQspiFlashPolledExample()
         FQSPI_ERROR("Failed to config read, test result 0x%x.\r\n", ret);
         goto exit;
     }
-    read_len = FQspiFlashReadData(&qspi_ctrl,rw_start_addr, read_buf, DAT_LENGTH);
+    read_len = FQspiFlashReadData(&qspi_ctrl, rw_start_addr, read_buf, DAT_LENGTH);
     if (read_len != sizeof(read_buf))
     {
         FQSPI_ERROR("Failed to read mem, read len = %d.\r\n", read_len);
@@ -234,8 +237,8 @@ exit:
     FtDumpHexByte(read_buf, DAT_LENGTH);
     /*qspi deinit */
     FQspiDeInitialize(&qspi_ctrl);
-#if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_PD2308_DEMO_BOARD)
-    FIOMuxDeInit(); /*init iomux */
+#if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_PD2308_DEMO_BOARD) || defined(CONFIG_PD2408_TEST_A_BOARD) || defined(CONFIG_PD2408_TEST_B_BOARD)
+    FIOMuxDeInit(); /*deinit iomux */
 #endif
     /* print message on example run result */
     if (ret == FT_SUCCESS)

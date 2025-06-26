@@ -107,12 +107,12 @@ Return:
 
 - {FError} FMEMP_SUCCESS表示初始化成功，返回其它值表示初始化失败
 
-#### FMempRemove
+#### FMempDeinit
 
 - 释放所有分配的内存，删除内存池
 
 ```c
-void FMempRemove(FMemp *memp);
+void FMempDeinit(FMemp *memp);
 ```
 
 Note:

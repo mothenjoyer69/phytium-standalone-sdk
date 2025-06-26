@@ -1,14 +1,17 @@
 /*
- * Copyright : (C) 2024 Phytium Information Technology, Inc.
- * All Rights Reserved.
- * 
- * This program is OPEN SOURCE software: you can redistribute it and/or modify it
- * under the terms of the Phytium Public License as published by the Phytium Technology Co.,Ltd,
- * either version 1.0 of the License, or (at your option) any later version.
- * 
- * This program is distributed in the hope that it will be useful,but WITHOUT ANY WARRANTY;
- * without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the Phytium Public License for more details.
+ * Copyright (C) 2024, Phytium Technology Co., Ltd.   All Rights Reserved.
+ *
+ * Licensed under the BSD 3-Clause License (the "License"); you may not use
+ * this file except in compliance with the License. You may obtain a copy of
+ * the License at
+ *
+ *     https://opensource.org/licenses/BSD-3-Clause
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  * 
  * 
  * FilePath: tcp_server_example.c
@@ -54,7 +57,7 @@
 		.config.phy_duplex = LWIP_PORT_FULL_DUPLEX, \
 		.config.capability = LWIP_PORT_MODE_MULTICAST_ADDRESS_FILITER, 
 
-#define TCP_SERVER_PORT 5001
+#define TCP_BOARD_SERVER_PORT 5001
 
 typedef struct
 {
@@ -73,20 +76,20 @@ static BoardMacConfig board_mac_config[MAC_NUM] =
             {
                 CONFIG_DEFAULT_INIT(lwip_mac_config,MAC_NUM0_LWIP_PORT_TYPE,MAC_NUM0_CONTROLLER,MAC_NUM0_MII_INTERFACE)
                 .dhcp_en=0,
-                .ipaddr="192.168.4.10",
+                .ipaddr=MAC_NUM0_IP,
                 .gw="192.168.4.1",
                 .netmask="255.255.255.0",
-                .mac_address={0x98, 0x0e, 0x24, 0x00, 0x11, 0x0},
+                .mac_address=MAC_NUM0_ADDR,
             },
     #endif
     #if defined(MAC_NUM1) 
             {
                 CONFIG_DEFAULT_INIT(lwip_mac_config,MAC_NUM1_LWIP_PORT_TYPE,MAC_NUM1_CONTROLLER,MAC_NUM1_MII_INTERFACE)
                 .dhcp_en=0,
-                .ipaddr="192.168.4.11",
+                .ipaddr=MAC_NUM1_IP,
                 .gw="192.168.4.1",
                 .netmask="255.255.255.0",
-                .mac_address={0x98, 0x0e, 0x24, 0x00, 0x11, 0x1},
+                .mac_address=MAC_NUM1_ADDR,
             },
     #endif
 };
@@ -144,8 +147,8 @@ void TcpServerInit(void)
         return ;
     }
     /* bind the local ip and local port */
-    IP_ADDR4(&local_ip, 192, 168, 4, 10);
-    ret = tcp_bind(temp_pcb, &local_ip, TCP_SERVER_PORT);
+    IP_ADDR4(&local_ip, MAC_NUM0_IP_ADDR0, MAC_NUM0_IP_ADDR1, MAC_NUM0_IP_ADDR2, MAC_NUM0_IP_ADDR3);
+    ret = tcp_bind(temp_pcb, &local_ip, TCP_BOARD_SERVER_PORT);
     if (ret == ERR_USE)
     {
         printf("The port and ip are already binded!\n");
