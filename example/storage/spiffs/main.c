@@ -49,7 +49,7 @@ int main()
     LSUserShellLoop();    
 #else
     /* if shell command is not enabled, run example one by one */
-#if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_PHYTIUMPI_FIREFLY_BOARD)
+#if defined(CONFIG_E2000D_DEMO_BOARD) || defined(CONFIG_E2000Q_DEMO_BOARD) || defined(CONFIG_PHYTIUMPI_FIREFLY_BOARD) || defined(CONFIG_PD2408_TEST_A_BOARD) || defined(CONFIG_PD2408_TEST_B_BOARD)
     FSpiffsSpiMountExample();
     FSpiffsSpiBasicExample();
 #endif

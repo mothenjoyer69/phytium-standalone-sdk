@@ -43,41 +43,18 @@
 #define           FOUR_BYTE_ADDR_MODE                       4
 #define           THREE_BYTE_ADDR_MODE                      3
 
-static u8 flash_cmd[10] = {FSPI_FLASH_CMD_WRITE_ENABLE,
-                           FSPI_FLASH_CMD_ERASE_4K, 
-                           FSPI_FLASH_CMD_ERASE_CHIP, 
-                           FSPI_FLASH_CMD_READ_DATA,
-                           FSPI_FLASH_CMD_READ_FAST,
-                           FSPI_FLASH_CMD_READ_4B, 
-                           FSPI_FLASH_CMD_FAST_READ_4B,
-                           FSPI_FLASH_CMD_PAGE_PROGRAM,
-                           FSPI_FLASH_CMD_PAGE_PROGRAM_4B,
-                           FSPI_FLASH_CMD_READ_STATUS_REG
-                           };
 
 
 static u32 device_select_mask; /* 每一位用于指示那个设备被选择，如0x3 ,则 fspim0 ，fspim1 被选择 */
 
 static FSpiMsgCtrl fspim[FSPI_MSG_NUM] = {0};
 
-bool IsFlashCmd(u8 cmd)
-{
-    for (int idx = 0; idx < sizeof(flash_cmd); idx++)
-    {
-        if (cmd == flash_cmd[idx])
-        {
-            return true;
-        }
-    }
-    return false;
-}
 
 static sfud_err FSpiMsgWriteRead(const sfud_spi *spi, const uint8_t *write_buf, size_t write_size, uint8_t *read_buf,
                                  size_t read_size)
 {
     sfud_err result = SFUD_SUCCESS;
     FSpiMsgCtrl *spi_msg_ctrl = (FSpiMsgCtrl *)spi->user_data;
-    u8 first_data;
     if (write_size)
     {
         SFUD_ASSERT(write_buf);
@@ -87,80 +64,50 @@ static sfud_err FSpiMsgWriteRead(const sfud_spi *spi, const uint8_t *write_buf, 
         SFUD_ASSERT(read_buf);
     }
 
-    /**
-     * add your spi write and read code
-     */
     FSpiMsgSetChipSelection(spi_msg_ctrl, TRUE);
 
     SFUD_DEBUG("\r\nspim@%p beg+++++++++++++++++++++++++++++++++++++++++++++++++++", spi_msg_ctrl);
-    SFUD_DEBUG("++++  Write %d Bytes @%p: 0x%x, 0x%x, 0x%x",
+    SFUD_DEBUG("++++  Write %d Bytes @%p: 0x%x, 0x%x, 0x%x, 0x%x",
                write_size, write_buf,
                ((NULL != write_buf) && (write_size > 0)) ? write_buf[0] : 0xff,
                ((NULL != write_buf) && (write_size > 1)) ? write_buf[1] : 0xff,
-               ((NULL != write_buf) && (write_size > 2)) ? write_buf[2] : 0xff);
+               ((NULL != write_buf) && (write_size > 2)) ? write_buf[2] : 0xff,
+               ((NULL != write_buf) && (write_size > 3)) ? write_buf[3] : 0xff);
 
     if (write_size)
     {
-        first_data = write_buf[0];
-        if (IsFlashCmd(first_data))
+        result = FSpiMsgTransfer(spi_msg_ctrl, (void *)write_buf, NULL, write_size);
+        if(result != SFUD_SUCCESS)
         {
-            result = FSpiMsgTransfer(spi_msg_ctrl, (void *)write_buf, NULL, 1);
-            if (result != SFUD_SUCCESS)
-            {
-                SFUD_ERROR("Cmd transfer failed");
-                goto exit;
-            }
-            write_buf++;
-            write_size--;
-            if (write_size && spi_msg_ctrl->addr_bytes)
-            {
-                result = FSpiMsgTransfer(spi_msg_ctrl, (void *)write_buf, NULL, spi_msg_ctrl->addr_bytes);
-                if (result != SFUD_SUCCESS)
-                {
-                    SFUD_ERROR("Addr bytes transfer failed");
-                    goto exit;
-                }
-                write_buf += spi_msg_ctrl->addr_bytes;
-                write_size -= spi_msg_ctrl->addr_bytes;
-            }
-        }
-        if (write_size)
-        {
-            result = FSpiMsgTransfer(spi_msg_ctrl, (void *)write_buf, NULL, write_size);
-            if (result != SFUD_SUCCESS)
-            {
-                SFUD_ERROR("Addr bytes or rw data transfer failed");
-                goto exit;
-            }
-        }
-        if (read_size)
-        {
-            FSpiMsgTransfer(spi_msg_ctrl, NULL, (void *)read_buf, read_size);
-            if (result != SFUD_SUCCESS)
-            {
-                SFUD_ERROR("Read data failed");
-                goto exit;
-            }
+            SFUD_ERROR("Write data failed");
+            goto exit;
         }
     }
-    else if (read_size)
+    
+
+    
+    if(read_size)
     {
         result = FSpiMsgTransfer(spi_msg_ctrl, NULL, (void *)read_buf, read_size);
-        if (result != SFUD_SUCCESS)
+     
+        if(result != SFUD_SUCCESS)
         {
-            SFUD_ERROR("Read data only failed");
+            SFUD_ERROR("Read data failed");
+            goto exit;
         }
     }
 
-    SFUD_DEBUG("++++  Read %d Bytes @%p: 0x%x, 0x%x, 0x%x",
+    SFUD_DEBUG("++++  Read %d Bytes @%p: 0x%x, 0x%x",
                read_size, read_buf,
                ((NULL != read_buf) && (read_size > 0)) ? read_buf[0] : 0xff,
-               ((NULL != read_buf) && (read_size > 1)) ? read_buf[1] : 0xff,
-               ((NULL != read_buf) && (read_size > 2)) ? read_buf[2] : 0xff);
-    SFUD_DEBUG("spim@%p end+++++++++++++++++++++++++++++++++++++++++++++++++++\r\n", spi_msg_ctrl);
+               ((NULL != read_buf) && (read_size > 0)) ? read_buf[1] : 0xff,
+               ((NULL != read_buf) && (read_size > 0)) ? read_buf[2] : 0xff,
+               ((NULL != read_buf) && (read_size > 1)) ? read_buf[3] : 0xff);
+
 exit:
     FSpiMsgSetChipSelection(spi_msg_ctrl, FALSE);
     return result;
+
 }
 
 static void FSpiMsgIntrInit(FSpiMsgCtrl *ctrl, const FSpiMsgConfig *config)

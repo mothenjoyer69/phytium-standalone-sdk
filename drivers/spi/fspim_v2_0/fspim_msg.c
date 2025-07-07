@@ -139,9 +139,9 @@ int FSpiMsgCfgInitialize(FSpiMsgCtrl *spi_msg_ctrl, const FSpiMsgConfig *spi_msg
     spi_msg_ctrl->tx_shmem_addr = (void *)spi_msg_config->spi_msg.shmem;
     spi_msg_ctrl->msg = (FSpiMsgInfo *)spi_msg_ctrl->tx_shmem_addr;
 
-    FSpiMsgDisableDebug(spi_msg_ctrl);
+    FSpiMsgSetDebug(spi_msg_ctrl, FALSE);
 
-    FSpiMsgDisableAlive(spi_msg_ctrl);
+    FSpiMsgSetAlive(spi_msg_ctrl, FALSE);
 
     ret = FspiMsgSetDefault(spi_msg_ctrl);
     if(ret != ERR_SUCCESS)
@@ -178,100 +178,75 @@ int FSpiMsgDeInitialize(FSpiMsgCtrl *spi_msg_ctrl)
     return ret;
 }
 
-void FSpiMsgWritePre(FSpiMsgCtrl *spi_msg_ctrl, u8 flags, u8 spi_write_flag)
+
+
+
+/**
+ * @name: FSpiMsgRead
+ * @msg: 通过MSG结构接收数据
+ * @return {int} 0表示成功返回，其它返回值表示操作失败
+ * @param {FSpiMsgCtrl} *spi_msg_ctrl FSpiMsg驱动控制数据
+ */
+
+int FSpiMsgRead(FSpiMsgCtrl *spi_msg_ctrl)
 {
-    u32 len;
-    u64 smem_tx;
+    u64 smem_rx;
+    int ret = 0;
+    u32 recv_len;
     u8 first = 1;
-    FSpiMsgInfo *msg;
-    len = min((u32)(spi_msg_ctrl->tx_end - spi_msg_ctrl->tx), (u32)SPI_TRANS_DATA_SIZE);
-    msg = (FSpiMsgInfo *)((u64)spi_msg_ctrl->msg + (sizeof(FSpiMsgInfo) + FLASH_PAGE_SIZE) * spi_write_flag);
-    memset(msg, 0, sizeof(FSpiMsgInfo));
 
-    msg->cmd_type = FMSG_CMD_DATA;
-
-    if (spi_write_flag)
+    do
     {
-        if (len > 16 && spi_msg_ctrl->spi_msg_config.en_dma)
+        recv_len = min((u32)(spi_msg_ctrl->rx_end - spi_msg_ctrl->rx), (u32)128);
+
+        spi_msg_ctrl->msg->cmd_type = FMSG_CMD_DATA;
+        spi_msg_ctrl->msg->cmd_subid = FSPI_MSG_SUBCMD_DATA_RX;
+
+        smem_rx = (u64)spi_msg_ctrl->msg + sizeof(FSpiMsgInfo);
+
+        *(u64 *)&spi_msg_ctrl->msg->para[0] = sizeof(FSpiMsgInfo);
+        *(u32 *)&spi_msg_ctrl->msg->para[8] = recv_len;
+        spi_msg_ctrl->msg->para[12] = spi_msg_ctrl->spi_msg_config.slave_dev_id;
+        spi_msg_ctrl->msg->para[13] = spi_msg_ctrl->spi_msg_config.n_bytes << 3;
+        spi_msg_ctrl->msg->para[14] = spi_msg_ctrl->spi_msg_config.mode;
+        spi_msg_ctrl->msg->para[15] = spi_msg_ctrl->spi_msg_config.tmod;
+        if(first == 1)
         {
-            msg->cmd_subid = FSPI_MSG_SUBCMD_DATA_FLASH_DMA_TX;
+            /*如果是第一次发送，则使能片选*/
+            spi_msg_ctrl->msg->para[16] = 1;
         }
         else
         {
-            msg->cmd_subid = FSPI_MSG_SUBCMD_DATA_FLASH_TX;
+            /*如果不是第一次发送，则不操作片选*/
+            spi_msg_ctrl->msg->para[16] = 0;
         }
-    }
-    else
-    {
-        if (len > 16 && spi_msg_ctrl->spi_msg_config.en_dma)
-        {
-            msg->cmd_subid = FSPI_MSG_SUBCMD_DATA_DMA_TX;
-        }
-        else
-        {
-            msg->cmd_subid = FSPI_MSG_SUBCMD_DATA_TX;
-        }
-    }
+        spi_msg_ctrl->msg->para[17] = first;
 
-    if (len > 16 && spi_msg_ctrl->spi_msg_config.en_dma)
-    {
-        *(u64 *)&msg->para[0] = (u64)spi_msg_ctrl->tx;
-    }
-    else
-    {
-        smem_tx = (u64)msg + sizeof(FSpiMsgInfo);
-        MemcpyByte((void *)smem_tx, spi_msg_ctrl->tx, len);
-        *(u64 *)&msg->para[0] = sizeof(FSpiMsgInfo);
-    }
+        ret = FSpiMsgSet(spi_msg_ctrl);
 
-    *(u32 *)&msg->para[8] = len;
-    spi_msg_ctrl->tx += len;
-    msg->para[12] = spi_msg_ctrl->spi_msg_config.slave_dev_id;
-    msg->para[13] = spi_msg_ctrl->spi_msg_config.n_bytes << 3;
-    msg->para[14] = spi_msg_ctrl->spi_msg_config.mode;
-    msg->para[15] = spi_msg_ctrl->spi_msg_config.tmod;
-    msg->para[16] = flags;
-    msg->para[17] = first;
-    first = 0;
+        if (ret)
+        {
+            FSPIM_MSG_ERROR("rx failed!");
+            return ret;
+        }
+        MemcpyByte((void *)spi_msg_ctrl->rx, (void *)smem_rx, recv_len);
+        spi_msg_ctrl->rx += recv_len;
+        first = 0;
+    } while (spi_msg_ctrl->rx_end > spi_msg_ctrl->rx);
+    
+    return ret;            
 }
 
-int FSpiMsgFlashErase(FSpiMsgCtrl *spi_msg_ctrl, u8 flags, u8 cmd)
+void FSpiMsgPackGeneralFlashCmd(FSpiMsgCtrl *spi_msg_ctrl)
 {
-    u32 len;
     u64 smem_tx;
-    u8 first = 1;
-    u8 cmd_addr[8];
-    int ret;
-
-    len = (u32)(spi_msg_ctrl->tx_end - spi_msg_ctrl->tx);
-
-    memset(spi_msg_ctrl->msg, 0, sizeof(FSpiMsgInfo));
-
-    spi_msg_ctrl->msg->cmd_type = FMSG_CMD_DATA;
-
-    if (cmd == FSPI_FLASH_CMD_ERASE_4K || cmd == FSPI_FLASH_CMD_ERASE_CHIP)
-    {
-        spi_msg_ctrl->msg->cmd_subid = FSPI_MSG_SUBCMD_DATA_FLASH_ERASE;
-    }
-    else if (cmd == FSPI_FLASH_CMD_READ_DATA || cmd == FSPI_FLASH_CMD_READ_FAST || cmd == FSPI_FLASH_CMD_READ_4B || cmd == FSPI_FLASH_CMD_FAST_READ_4B)
-    {
-        spi_msg_ctrl->msg->cmd_subid = FSPI_MSG_SUBCMD_DATA_TX;
-    }
-
+  
+    int len = spi_msg_ctrl->trans_len;
     smem_tx = (u64)spi_msg_ctrl->msg + sizeof(FSpiMsgInfo);
 
-    cmd_addr[0] = cmd;
-    if (cmd == FSPI_FLASH_CMD_ERASE_4K || cmd == FSPI_FLASH_CMD_READ_DATA || cmd == FSPI_FLASH_CMD_READ_FAST || cmd == FSPI_FLASH_CMD_READ_4B || cmd == FSPI_FLASH_CMD_FAST_READ_4B)
-    {
-        MemcpyByte((void *)&cmd_addr[1], spi_msg_ctrl->tx, len);
-        MemcpyByte((void *)smem_tx, (void *)&cmd_addr[0], len + 1);
-        *(u32 *)&spi_msg_ctrl->msg->para[8] = len + 1;
-    }
-    else if (cmd == FSPI_FLASH_CMD_ERASE_CHIP)
-    {
-        MemcpyByte((void *)smem_tx, (void *)&cmd_addr[0], 1);
-        *(u32 *)&spi_msg_ctrl->msg->para[8] = len;
-    }
+    MemcpyByte((void *)smem_tx, spi_msg_ctrl->tx, len);
+
+    *(u32 *)&spi_msg_ctrl->msg->para[8] = len;
  
     *(u32 *)&spi_msg_ctrl->msg->para[0] = sizeof(FSpiMsgInfo);
     spi_msg_ctrl->tx += len;
@@ -279,22 +254,59 @@ int FSpiMsgFlashErase(FSpiMsgCtrl *spi_msg_ctrl, u8 flags, u8 cmd)
     spi_msg_ctrl->msg->para[13] = spi_msg_ctrl->spi_msg_config.n_bytes << 3;
     spi_msg_ctrl->msg->para[14] = spi_msg_ctrl->spi_msg_config.mode;
     spi_msg_ctrl->msg->para[15] = spi_msg_ctrl->spi_msg_config.tmod;
-    spi_msg_ctrl->msg->para[16] = flags;
-    spi_msg_ctrl->msg->para[17] = first;
+    spi_msg_ctrl->msg->para[16] =  1;
+    spi_msg_ctrl->msg->para[17] =  1;
 
+}
+
+int FSpiMsgFlashErase(FSpiMsgCtrl *spi_msg_ctrl)
+{
+    int ret = 0;
+    memset(spi_msg_ctrl->msg, 0, sizeof(FSpiMsgInfo));
+
+    spi_msg_ctrl->msg->cmd_type = FMSG_CMD_DATA;
+
+    spi_msg_ctrl->msg->cmd_subid = FSPI_MSG_SUBCMD_DATA_FLASH_ERASE;
+
+    FSpiMsgPackGeneralFlashCmd(spi_msg_ctrl);
+    
     ret = FSpiMsgSet(spi_msg_ctrl);
+        
 
     return ret;
 }
 
-int FSpiMsgFlashWrite(FSpiMsgCtrl *spi_msg_ctrl, u8 cmd)
+int FSpiMsgWriteFlashCmd(FSpiMsgCtrl *spi_msg_ctrl)
 {
+    int ret = 0;
+    memset(spi_msg_ctrl->msg, 0, sizeof(FSpiMsgInfo));
+
+    spi_msg_ctrl->msg->cmd_type = FMSG_CMD_DATA;
+
+    spi_msg_ctrl->msg->cmd_subid = FSPI_MSG_SUBCMD_DATA_TX;
+
+    FSpiMsgPackGeneralFlashCmd(spi_msg_ctrl);
+
+    ret = FSpiMsgSet(spi_msg_ctrl);
+        
+    return ret;
+}
+
+int FSpiMsgWriteFlashData(FSpiMsgCtrl *spi_msg_ctrl)
+{
+    u32 trans_data_len;
+    int ret = 0;
+    u64 smem_tx;
     u8 cmd_addr[8];
 
-    cmd_addr[0] = spi_msg_ctrl->trans_len + 1;
-    cmd_addr[1] = cmd;
-    MemcpyByte((void *)&cmd_addr[2], spi_msg_ctrl->tx, spi_msg_ctrl->trans_len);
+    /* first设置为1，表示是第一次发送该命令, 0：非第一次*/
+    u8 first = 1;
 
+    cmd_addr[0] = 1 + spi_msg_ctrl->addr_bytes; //命令和地址长度
+    cmd_addr[1] = spi_msg_ctrl->flash_cmd; //命令
+    MemcpyByte((void *)&cmd_addr[2], spi_msg_ctrl->tx + 1, spi_msg_ctrl->addr_bytes); //地址
+
+    /* 封装命令和地址*/
     spi_msg_ctrl->msg->para[18] = cmd_addr[0];
     spi_msg_ctrl->msg->para[19] = cmd_addr[1];
     spi_msg_ctrl->msg->para[20] = cmd_addr[2];
@@ -302,171 +314,44 @@ int FSpiMsgFlashWrite(FSpiMsgCtrl *spi_msg_ctrl, u8 cmd)
     spi_msg_ctrl->msg->para[22] = cmd_addr[4];
     spi_msg_ctrl->msg->para[23] = cmd_addr[5];
 
-    return 0;
-}
+    /* 封装数据 */
+    spi_msg_ctrl->tx += spi_msg_ctrl->addr_bytes + 1;   //从数据所在地址开始
 
-/**
- * @name: FSpiMsgWrite
- * @msg: 通过MSG发送数据
- * @return {int} 0表示成功返回，其它返回值表示操作失败
- * @param {FSpiMsgCtrl} *spi_msg_ctrl FSpiMsg驱动控制数据
- * @param {u8} flags标志位，是否设置片选（0：不操作片选， 1：使能片选， 2：关闭片选， 3：先使能后关闭）
- * @param {u8} spi_write_flag标志位，表示flash写使能状态 （0:flash写禁止，1:flash写使能，2:flash写使能）
- */
-
-int FSpiMsgWrite(FSpiMsgCtrl *spi_msg_ctrl, u8 flags, u8 spi_write_flag)
-{
-    u32 len;
-    int ret = 0;
-    u64 smem_tx;
-    u8 first = 1;
-    if (spi_write_flag == 1)
-    {
-        ret = FSpiMsgSet(spi_msg_ctrl);
-        if (ret)
-            return ret;
-    }
     do
     {
-        len = min((u32)(spi_msg_ctrl->tx_end - spi_msg_ctrl->tx), (u32)SPI_TRANS_DATA_SIZE);
+        trans_data_len = min((u32)(spi_msg_ctrl->tx_end - spi_msg_ctrl->tx), (u32)SPI_TRANS_DATA_SIZE);
 
         spi_msg_ctrl->msg->cmd_type = FMSG_CMD_DATA;
 
-        if (spi_write_flag == 2)
-        {
-            if (len > 16 && spi_msg_ctrl->spi_msg_config.en_dma)
-            {
-                spi_msg_ctrl->msg->cmd_subid = FSPI_MSG_SUBCMD_DATA_FLASH_DMA_TX;
-            }
-            else
-            {
-                spi_msg_ctrl->msg->cmd_subid = FSPI_MSG_SUBCMD_DATA_FLASH_TX;
-            }
-        }
-        else
-        {
-            if (len > 16 && spi_msg_ctrl->spi_msg_config.en_dma)
-            {
-                spi_msg_ctrl->msg->cmd_subid = FSPI_MSG_SUBCMD_DATA_DMA_TX;
-            }
-            else
-            {
-                spi_msg_ctrl->msg->cmd_subid = FSPI_MSG_SUBCMD_DATA_TX;
-            }
-        }
+        spi_msg_ctrl->msg->cmd_subid = FSPI_MSG_SUBCMD_DATA_FLASH_TX;
 
-        if (len > 16 && spi_msg_ctrl->spi_msg_config.en_dma)
-        {
-            *(u64 *)&spi_msg_ctrl->msg->para[0] = (u64)spi_msg_ctrl->tx;
-        }
-        else
-        {
+        smem_tx = (u64)spi_msg_ctrl->msg + sizeof(FSpiMsgInfo);
 
-            smem_tx = (u64)spi_msg_ctrl->msg + sizeof(FSpiMsgInfo);
+        MemcpyByte((void *)smem_tx, (void *)spi_msg_ctrl->tx, trans_data_len);
 
-            MemcpyByte((void *)smem_tx, (void *)spi_msg_ctrl->tx, len);
+        *(u64 *)&spi_msg_ctrl->msg->para[0] = sizeof(FSpiMsgInfo);
 
-            *(u64 *)&spi_msg_ctrl->msg->para[0] = sizeof(FSpiMsgInfo);
-        }
-
-        *(u32 *)&spi_msg_ctrl->msg->para[8] = len;
-
-        spi_msg_ctrl->tx += len;
+        *(u32 *)&spi_msg_ctrl->msg->para[8] = trans_data_len;
 
         spi_msg_ctrl->msg->para[12] = spi_msg_ctrl->spi_msg_config.slave_dev_id;
         spi_msg_ctrl->msg->para[13] = spi_msg_ctrl->spi_msg_config.n_bytes << 3;
         spi_msg_ctrl->msg->para[14] = spi_msg_ctrl->spi_msg_config.mode;
         spi_msg_ctrl->msg->para[15] = spi_msg_ctrl->spi_msg_config.tmod;
-        spi_msg_ctrl->msg->para[16] = flags;
+        spi_msg_ctrl->msg->para[16] = 1;
         spi_msg_ctrl->msg->para[17] = first;
+
         ret = FSpiMsgSet(spi_msg_ctrl);
+
         if (ret)
         {
             return ret;
         }
+
         first = 0;
+        spi_msg_ctrl->tx += trans_data_len;
+
     } while (spi_msg_ctrl->tx_end > spi_msg_ctrl->tx);
-    return ret;
-}
-
-/**
- * @name: FSpiMsgRead
- * @msg: 通过MSG结构接收数据
- * @return {int} 0表示成功返回，其它返回值表示操作失败
- * @param {FSpiMsgCtrl} *spi_msg_ctrl FSpiMsg驱动控制数据
- * @param {u8} flags标志位，是否设置片选（0：不操作片选， 1：使能片选， 2：关闭片选， 3：先使能后关闭）
- */
-
-int FSpiMsgRead(FSpiMsgCtrl *spi_msg_ctrl, u8 flags)
-{
-    int ret = 0;
-    u32 len;
-    u64 smem_rx;
-    u8 first = 1;
-    FSpiMsgSetEnable(spi_msg_ctrl, FALSE);
-
-    do
-    {
-        if (spi_msg_ctrl->spi_msg_config.en_dma)
-        {
-            len = min((u32)(spi_msg_ctrl->rx_end - spi_msg_ctrl->rx), (u32)(spi_msg_ctrl->rx_end - spi_msg_ctrl->rx));
-        }
-        else
-        {
-            len = min((u32)(spi_msg_ctrl->rx_end - spi_msg_ctrl->rx), (u32)128);
-        }
-
-        spi_msg_ctrl->msg->cmd_type = FMSG_CMD_DATA;
-
-        smem_rx = (u64)spi_msg_ctrl->msg + sizeof(FSpiMsgInfo);
-
-
-        if (len > 16 && spi_msg_ctrl->spi_msg_config.en_dma)
-        {
-            spi_msg_ctrl->msg->cmd_subid = FSPI_MSG_SUBCMD_DATA_DMA_RX;
-            *(u64 *)&spi_msg_ctrl->msg->para[0] = (u64)spi_msg_ctrl->rx;
-        }
-        else
-        {
-            spi_msg_ctrl->msg->cmd_subid = FSPI_MSG_SUBCMD_DATA_RX;
-            *(u64 *)&spi_msg_ctrl->msg->para[0] = sizeof(FSpiMsgInfo);
-        }
-
-        *(u32 *)&spi_msg_ctrl->msg->para[8] = len;
-        spi_msg_ctrl->msg->para[12] = spi_msg_ctrl->spi_msg_config.slave_dev_id;
-        spi_msg_ctrl->msg->para[13] = spi_msg_ctrl->spi_msg_config.n_bytes << 3;
-        spi_msg_ctrl->msg->para[14] = spi_msg_ctrl->spi_msg_config.mode;
-        spi_msg_ctrl->msg->para[15] = spi_msg_ctrl->spi_msg_config.tmod;
-
-        if (spi_msg_ctrl->rx_end <= spi_msg_ctrl->rx + len)
-        {
-            spi_msg_ctrl->msg->para[16] = flags;
-        }
-        else if (first == 1)
-        {
-            spi_msg_ctrl->msg->para[16] = 1;
-        }
-        else
-        {
-            spi_msg_ctrl->msg->para[16] = 0;
-        }
-        spi_msg_ctrl->msg->para[17] = first;
-
-        ret = FSpiMsgSet(spi_msg_ctrl);
-        if (ret)
-        {
-            FSPIM_MSG_ERROR("rx cmd failed!");
-            return ret;
-        }
-
-        if (len <= 16 || !spi_msg_ctrl->spi_msg_config.en_dma)
-        {
-            MemcpyByte(spi_msg_ctrl->rx, (void *)smem_rx, len);
-        }
-
-        spi_msg_ctrl->rx += len;
-        first = 0;
-    } while (spi_msg_ctrl->rx_end > spi_msg_ctrl->rx);
+    
     return ret;
 }
 
@@ -485,157 +370,60 @@ int FSpiMsgRead(FSpiMsgCtrl *spi_msg_ctrl, u8 flags)
 int FSpiMsgTransfer(FSpiMsgCtrl *spi_msg_ctrl, const void *tx_buf, void *rx_buf, uint32_t len)
 {
     int ret = 0;
+
+    FASSERT(len > 0);
+
     spi_msg_ctrl->trans_len = len;
     spi_msg_ctrl->tx = (void *)tx_buf;
     spi_msg_ctrl->tx_end = spi_msg_ctrl->tx + len;
     spi_msg_ctrl->rx = (void *)rx_buf;
     spi_msg_ctrl->rx_end = spi_msg_ctrl->rx + len;
 
-    if (spi_msg_ctrl->tx)
+    u8 flash_cmd = 0x00;
+    if(tx_buf)
     {
-
-        if ((*(u8 *)spi_msg_ctrl->tx == FSPI_FLASH_CMD_WRITE_ENABLE) && spi_msg_ctrl->spi_write_flag == 0)
+        FSPIM_MSG_DEBUG("flash_cmd: %02x\n", *(u8 *)tx_buf);
+        flash_cmd = *(u8 *)tx_buf;
+        spi_msg_ctrl->flash_cmd = flash_cmd;
+        /* 不同命令有不同打包方式，具体分为以下三种方式*/
+        /* flash命令为擦除 */
+        if(flash_cmd == FSPI_FLASH_CMD_ERASE_4K || flash_cmd == FSPI_FLASH_CMD_ERASE_CHIP)
         {
-            FSpiMsgWritePre(spi_msg_ctrl, 3, spi_msg_ctrl->spi_write_flag);
-            spi_msg_ctrl->spi_write_flag++;
-            spi_msg_ctrl->write_enabled = 1;
-            return 0;
-        }
-
-        if ((*(u8 *)spi_msg_ctrl->tx == FSPI_FLASH_CMD_ERASE_4K) && (spi_msg_ctrl->spi_write_flag == 1) &&
-            spi_msg_ctrl->flash_read == 0 && spi_msg_ctrl->flash_erase == 0)
-        {
-            spi_msg_ctrl->spi_write_flag++;
-            spi_msg_ctrl->flash_erase = 1;
-            return 0;
-        }
-
-        if ((*(u8 *)spi_msg_ctrl->tx == FSPI_FLASH_CMD_ERASE_CHIP) && (spi_msg_ctrl->spi_write_flag == 1) && spi_msg_ctrl->flash_read == 0 && spi_msg_ctrl->flash_erase == 0)
-        {
-            ret = FSpiMsgFlashErase(spi_msg_ctrl, 3, FSPI_FLASH_CMD_ERASE_CHIP);
-            spi_msg_ctrl->spi_write_flag = 0;
-            spi_msg_ctrl->flash_erase = 2;
-        }
-
-        if ((*(u8 *)spi_msg_ctrl->tx == FSPI_FLASH_CMD_READ_DATA  || *(u8 *)spi_msg_ctrl->tx == FSPI_FLASH_CMD_READ_FAST ||
-             *(u8 *)spi_msg_ctrl->tx == FSPI_FLASH_CMD_READ_4B || *(u8 *)spi_msg_ctrl->tx == FSPI_FLASH_CMD_FAST_READ_4B) &&
-            spi_msg_ctrl->spi_write_flag == 0 && spi_msg_ctrl->flash_read == 0 && spi_msg_ctrl->flash_erase == 0)
-        {
-            spi_msg_ctrl->flash_cmd = *(u8 *)spi_msg_ctrl->tx;
-            spi_msg_ctrl->spi_write_flag++;
-            spi_msg_ctrl->flash_read = 1;
-            return 0;
-        }
-
-        if ((spi_msg_ctrl->spi_write_flag == 1 && spi_msg_ctrl->flash_read == 0 &&
-             spi_msg_ctrl->flash_write == 0 && ((*(u8 *)spi_msg_ctrl->tx == FSPI_FLASH_CMD_PAGE_PROGRAM))) ||
-            (*(u8 *)spi_msg_ctrl->tx == FSPI_FLASH_CMD_PAGE_PROGRAM_4B))
-        {
-            spi_msg_ctrl->flash_cmd = *(u8 *)spi_msg_ctrl->tx;
-            spi_msg_ctrl->spi_write_flag++;
-            spi_msg_ctrl->flash_write = 1;
-            return 0;
-        }
-
-        if ((*(u8 *)spi_msg_ctrl->tx == FSPI_FLASH_CMD_READ_STATUS_REG) && spi_msg_ctrl->flash_write == 3)
-        {
-            spi_msg_ctrl->read_sr = 1;
-            spi_msg_ctrl->flash_write = 0;
-            return 0;
-        }
-
-        if ((*(u8 *)spi_msg_ctrl->tx == FSPI_FLASH_CMD_READ_STATUS_REG) && spi_msg_ctrl->flash_erase == 2)
-        {
-            spi_msg_ctrl->read_sr = 1;
-            return 0;
-        }
-
-        if (*(u8 *)spi_msg_ctrl->tx == FSPI_FLASH_CMD_READ_STATUS_REG && spi_msg_ctrl->write_enabled == 1)
-        {
-            return 0;
-        }
-    }
-
-    if (spi_msg_ctrl->read_sr)
-    {
-        *(u8 *)(spi_msg_ctrl->rx) = 0;
-        spi_msg_ctrl->read_sr = 0;
-        return 0;
-    }
-
-    if (spi_msg_ctrl->tx)
-    {
-        if (spi_msg_ctrl->flash_erase == 1)
-        {
-            ret = FSpiMsgFlashErase(spi_msg_ctrl, 3, FSPI_FLASH_CMD_ERASE_4K);
-            if (ret)
+            ret = FSpiMsgFlashErase(spi_msg_ctrl);
+            if(ret != ERR_SPI_SUCEESS)
             {
-                FSPIM_MSG_ERROR("Flash erase cmd set failed, flash_erase = %d", spi_msg_ctrl->flash_erase);
-                return ret;
-            }           
-            spi_msg_ctrl->spi_write_flag = 0;
-            spi_msg_ctrl->flash_erase++;
-        }
-        else if (spi_msg_ctrl->flash_read)
-        {
-            ret = FSpiMsgFlashErase(spi_msg_ctrl, 1, spi_msg_ctrl->flash_cmd);
-            if (ret)
-            {
-                FSPIM_MSG_ERROR("Flash erase cmd setfailed, flash_read = %d", spi_msg_ctrl->flash_read);
-                return ret;
-            }
-            spi_msg_ctrl->spi_write_flag = 0;
-            spi_msg_ctrl->flash_read = 0;
-        }
-        else if (spi_msg_ctrl->flash_write == 1)
-        {
-            spi_msg_ctrl->flash_write++;
-            ret = FSpiMsgFlashWrite(spi_msg_ctrl, spi_msg_ctrl->flash_cmd);
-            if(ret)
-            {
-                FSPIM_MSG_ERROR("Flash write cmd set failed, flash_write = %d", spi_msg_ctrl->flash_write);
-                return ret;
+                FSPIM_MSG_ERROR("flash erase cmd failed!");
             }
         }
-        else if (spi_msg_ctrl->flash_erase == 2 && (*(u8 *)spi_msg_ctrl->tx == FSPI_FLASH_CMD_WRITE_DISABLE))
+        /* flash命令为写数据*/
+        else if(flash_cmd == FSPI_FLASH_CMD_PAGE_PROGRAM || flash_cmd == FSPI_FLASH_CMD_PAGE_PROGRAM_4B)
         {
-            ret = FSpiMsgWrite(spi_msg_ctrl, 3, spi_msg_ctrl->spi_write_flag);
-            if (ret)
+            ret = FSpiMsgWriteFlashData(spi_msg_ctrl);
+            if(ret != ERR_SPI_SUCEESS)
             {
-                FSPIM_MSG_ERROR("Spi Msg write cmd set failed, flags = 3.");
-                return ret;
+                FSPIM_MSG_ERROR("flash write cmd failed!");
             }
-            spi_msg_ctrl->flash_erase = 0;
         }
         else
         {
-            ret = FSpiMsgWrite(spi_msg_ctrl, 1, spi_msg_ctrl->spi_write_flag);
-            if (ret)
+            /*flash命令为其他命令*/
+            ret = FSpiMsgWriteFlashCmd(spi_msg_ctrl); 
+            if(ret != ERR_SPI_SUCEESS)
             {
-                FSPIM_MSG_ERROR("Spi Msg write cmd set failed, flags = 1.");
-                return ret;
+                FSPIM_MSG_ERROR("general flash cmd failed!");
             }
-            if (spi_msg_ctrl->flash_write == 2)
-            {
-                spi_msg_ctrl->flash_write++;
-            }
-            spi_msg_ctrl->spi_write_flag = 0;
         }
+        
     }
-
-    if (spi_msg_ctrl->rx)
+    if(rx_buf)
     {
-        if(spi_msg_ctrl->write_enabled)
+     
+        ret = FSpiMsgRead(spi_msg_ctrl);
+        if(ret != ERR_SPI_SUCEESS)
         {
-            *(u8 *)(spi_msg_ctrl->rx) = FSPI_FLASH_STATUS_REG_WEL_VALUE;
-            spi_msg_ctrl->write_enabled = 0;
-            return 0;
+            FSPIM_MSG_ERROR("flash read cmd failed!");
         }
-        ret = FSpiMsgRead(spi_msg_ctrl, 2);
-        if(ret)
-        {
-            FSPIM_MSG_ERROR("Spi Msg read cmd set failed.");
-        }
+
     }
     return ret;
 }

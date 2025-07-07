@@ -739,17 +739,17 @@ static void FreeTxRxPbufs(FXmacMsgLwipPort *instance_p)
 
 
 /* Reset Tx and Rx DMA pointers after FXmacStop */
-// void ResetDma(FXmacMsgLwipPort *instance_p)
-// {
-//     FXmacMsgBdRing *txringptr = &FXMAC_GET_TXRING(instance_p->instance);
-//     FXmacMsgBdRing *rxringptr = &FXMAC_GET_RXRING(instance_p->instance);
+void FXmacMsgResetDma(FXmacMsgLwipPort *instance_p)
+{
+    FXmacMsgBdRing *txringptr = &FXMAC_MSG_GET_TXRING(instance_p->instance);
+    FXmacMsgBdRing *rxringptr = &FXMAC_MSG_GET_RXRING(instance_p->instance);
 
-//     FXmacMsgBdringPtrReset(txringptr, instance_p->buffer.tx_bdspace);
-//     FXmacMsgBdringPtrReset(rxringptr, instance_p->buffer.rx_bdspace);
+    FXmacMsgBdringPtrReset(txringptr, instance_p->buffer.tx_bdspace);
+    FXmacMsgBdringPtrReset(rxringptr, instance_p->buffer.rx_bdspace);
 
-//     FXmacMsgSetQueuePtr(&(instance_p->instance), instance_p->instance.tx_bd_queue.bdring.phys_base_addr, 0, (u16)FXMAC_SEND);
-//     FXmacMsgSetQueuePtr(&(instance_p->instance), instance_p->instance.rx_bd_queue.bdring.phys_base_addr, 0, (u16)FXMAC_RECV);
-// }
+    FXmacMsgSetQueuePtr(&(instance_p->instance), instance_p->instance.tx_bd_queue.bdring.phys_base_addr, 0, (u16)FXMAC_MSG_SEND);
+    FXmacMsgSetQueuePtr(&(instance_p->instance), instance_p->instance.rx_bd_queue.bdring.phys_base_addr, 0, (u16)FXMAC_MSG_RECV);
+}
 
 /* interrupt */
 // static void FXmacHandleDmaTxError(FXmacMsgLwipPort *instance_p)
@@ -1179,8 +1179,8 @@ void FXmacMsgFeatureSetOptions(u32 feature, FXmacMsgCtrl* xmac_p)
     /* 巨帧 */
     if (feature & FXMAC_MSG_LWIP_PORT_CONFIG_JUMBO)
     {
-		cmd_subid = FXMAC_MSG_CMD_SET_ENABLE_JUMBO;
-	    FXmacMsgSendMessage(xmac_p, cmd_id, cmd_subid, NULL, 0, 0);
+        xmac_p->config.network_default_config |= FXMAC_MSG_JUMBO_ENABLE_OPTION;
+        xmac_p->rx_buffer_len = FXMAC_MSG_MAX_FRAME_SIZE_JUMBO;
         FXMAC_MSG_LWIP_PORT_XMAC_PRINT_I("FXMAC_MSG_JUMBO_ENABLE_OPTION is ok");
     }
     

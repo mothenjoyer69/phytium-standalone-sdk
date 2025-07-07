@@ -44,7 +44,7 @@ extern "C"
 #define FSPI_MSG_CTRL_TMOD_TO		0x1  /*xmit only*/
 #define FSPI_MSG_CTRL_TMOD_RO		0x2  /*recv only*/
 
-#define FSPI_MSG_DEFAULT_CLK_DIV         0xfU   /* 默认分频系数 */
+#define FSPI_MSG_DEFAULT_CLK_DIV         0x10U   /* 默认分频系数 */
 
 
 #define FSPI_MSG_NUM_OF_CS                     4U
@@ -98,9 +98,8 @@ int FspiMsgSetDefault(FSpiMsgCtrl *spi_msg_ctrl);
 /* 控制片选信号*/
 int FSpiMsgSetChipSelection(FSpiMsgCtrl *spi_msg_ctrl, boolean enable);
 
-void FSpiMsgEnableDebug(FSpiMsgCtrl *spi_msg_ctrl);
-void FSpiMsgDisableDebug(FSpiMsgCtrl *spi_msg_ctrl);
-void FSpiMsgDisableAlive(FSpiMsgCtrl *spi_msg_ctrl);
+void FSpiMsgSetDebug(FSpiMsgCtrl *spi_msg_ctrl, boolean enable);
+void FSpiMsgSetAlive(FSpiMsgCtrl *spi_msg_ctrl, boolean enable);
 
 /* 发送spi msg命令 */
 int FSpiMsgSet(FSpiMsgCtrl *spi_msg_ctrl);

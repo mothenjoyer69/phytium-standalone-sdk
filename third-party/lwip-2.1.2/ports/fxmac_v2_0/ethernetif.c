@@ -387,17 +387,17 @@ static err_t low_level_init(struct netif *netif)
         netif->mtu = FXMAC_MSG_MTU;
     }
 
-    // if(instance_p->feature & FXMAC_MSG_LWIP_PORT_CONFIG_UNICAST_ADDRESS_FILITER) 
-    // {
-    //     LWIP_DEBUGF(NETIF_DEBUG, ("Set unicast hash table!!\n"));
-    //     ret = FXmac_SetHash(&instance_p->instance, netif->hwaddr);
-    //     if (ret != FT_SUCCESS)
-    //     {
-    //         FXMAC_MSG_LWIP_NET_PRINT_E("Set unicast hash table is error\r\n");
-    //         mem_free(lwip_port);
-    //         return ERR_ARG;
-    //     }
-    // }
+    if(instance_p->feature & FXMAC_MSG_LWIP_PORT_CONFIG_UNICAST_ADDRESS_FILITER) 
+    {
+        LWIP_DEBUGF(NETIF_DEBUG, ("Set unicast hash table!!\n"));
+        ret = FXmacMsgSetHash(&instance_p->instance, netif->hwaddr);
+        if (ret != FT_SUCCESS)
+        {
+            FXMAC_MSG_LWIP_NET_PRINT_E("Set unicast hash table is error\r\n");
+            mem_free(lwip_port);
+            return ERR_ARG;
+        }
+    }
 
     netif->flags = NETIF_FLAG_BROADCAST | NETIF_FLAG_ETHARP | NETIF_FLAG_LINK_UP;
 
@@ -488,8 +488,8 @@ static void xmac_hash_update (struct netif *netif, u8_t *ip_addr, u8_t action)
 
 	lwip_port = (struct LwipPort *) (netif->state);
     instance_p = (FXmacMsgLwipPort *)lwip_port->state;
-	FXmacBdRing *txring;
-	txring = &(FXMAC_GET_TXRING(instance_p->instance));
+	FXmacMsgBdRing *txring;
+	txring = &(FXMAC_MSG_GET_TXRING(instance_p->instance));
 
 	multicast_mac_addr[0] = 0x01;
 	multicast_mac_addr[1] = 0x00;
@@ -506,25 +506,25 @@ static void xmac_hash_update (struct netif *netif, u8_t *ip_addr, u8_t action)
 	SYS_ARCH_PROTECT(lev);
 
 	/* Stop Ethernet */
-	FXmacStop(&instance_p->instance);
+	FXmacMsgStop(&instance_p->instance);
 
 	if (action == IGMP_ADD_MAC_FILTER) 
     {
 		/* Set Mulitcast mac address in hash table */
-		FXmac_SetHash(&instance_p->instance, multicast_mac_addr);
+		FXmacMsgSetHash(&instance_p->instance, multicast_mac_addr);
 
 	} 
     else if (action == IGMP_DEL_MAC_FILTER) 
     {
 		/* Remove Mulitcast mac address in hash table */
-		FXmac_DeleteHash(&instance_p->instance, multicast_mac_addr);
+		FXmacMsgDeleteHash(&instance_p->instance, multicast_mac_addr);
 	}
 
 	/* Reset DMA */
-    ResetDma(instance_p);
+    FXmacMsgResetDma(instance_p);
 
 	/* Start Ethernet */
-	FXmacStart(&instance_p->instance);
+	FXmacMsgStart(&instance_p->instance);
 
 	SYS_ARCH_UNPROTECT(lev);
 }
@@ -546,7 +546,7 @@ static err_t xmac_filter_update(struct netif *netif, const ip4_addr_t *group, en
 	}
 	if (action == IGMP_ADD_MAC_FILTER) 
     {
-		for (i = 0; i < FXMAC_MAX_MAC_ADDR; i++) 
+		for (i = 0; i < FXMAC_MSG_MAX_MAC_ADDR; i++) 
         {
 			temp_mask = (0x01) << i;
 			if ((xmac_multicast_entry_mask & temp_mask) == temp_mask) 
@@ -562,7 +562,7 @@ static err_t xmac_filter_update(struct netif *netif, const ip4_addr_t *group, en
 
 			return ERR_OK;
 		}
-		if (i == FXMAC_MAX_MAC_ADDR) 
+		if (i == FXMAC_MSG_MAX_MAC_ADDR) 
         {
 			LWIP_DEBUGF(NETIF_DEBUG, ("%s: No multicast address registers left.\r\n", __func__));
 			LWIP_DEBUGF(NETIF_DEBUG, ("Multicast MAC address add operation failure !!\r\n"));
@@ -571,7 +571,7 @@ static err_t xmac_filter_update(struct netif *netif, const ip4_addr_t *group, en
 	} 
     else if (action == IGMP_DEL_MAC_FILTER) 
     {
-		for (i = 0; i < FXMAC_MAX_MAC_ADDR; i++) 
+		for (i = 0; i < FXMAC_MSG_MAX_MAC_ADDR; i++) 
         {
 			temp_mask = (0x01) << i;
 			if ((xmac_multicast_entry_mask & temp_mask) != temp_mask) 
@@ -587,7 +587,7 @@ static err_t xmac_filter_update(struct netif *netif, const ip4_addr_t *group, en
 
 			return ERR_OK;
 		}
-		if (i == FXMAC_MAX_MAC_ADDR) 
+		if (i == FXMAC_MSG_MAX_MAC_ADDR) 
         {
 			LWIP_DEBUGF(NETIF_DEBUG, ("%s: No multicast address registers present with\r\n", __func__));
 			LWIP_DEBUGF(NETIF_DEBUG, ("the requested Multicast MAC address.\r\n"));

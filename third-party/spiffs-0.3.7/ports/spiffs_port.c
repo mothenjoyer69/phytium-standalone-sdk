@@ -35,6 +35,9 @@
 #ifdef CONFIG_SPIFFS_ON_FSPIM_SFUD
 #include "fspim_spiffs_port.h"
 #endif
+#ifdef CONFIG_SPIFFS_ON_FSPIM_V2_SFUD
+#include "fspim_spiffs_port.h"
+#endif
 #ifdef CONFIG_SPIFFS_ON_FQSPI_SFUD
 #include "fqspi_spiffs_port.h"
 #endif

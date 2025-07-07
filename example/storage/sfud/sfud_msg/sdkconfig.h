@@ -118,7 +118,12 @@
 #define CONFIG_USE_SPI
 /* CONFIG_USE_FSPIM is not set */
 #define CONFIG_USE_FSPIM_V2
-/* CONFIG_USE_QSPI is not set */
+#define CONFIG_USE_QSPI
+
+/* Qspi Configuration */
+
+#define CONFIG_USE_FQSPI
+/* end of Qspi Configuration */
 #define CONFIG_USE_SERIAL
 
 /* Usart Configuration */
@@ -171,7 +176,10 @@
 
 /* CONFIG_SFUD_CTRL_FSPIM is not set */
 #define CONFIG_SFUD_CTRL_FSPIM_V2
-/* CONFIG_SFUD_CTRL_FQSPI is not set */
+#define CONFIG_SFUD_CTRL_FQSPI
+/* CONFIG_SFUD_QSPI_READ_MODE_READ is not set */
+/* CONFIG_SFUD_QSPI_READ_MODE_DUAL_READ is not set */
+#define CONFIG_SFUD_QSPI_READ_MODE_QUAD_READ
 /* end of Sfud configuration */
 /* CONFIG_USE_FATFS_0_1_4 is not set */
 /* CONFIG_USE_SPIFFS is not set */

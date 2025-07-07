@@ -49,6 +49,26 @@ extern "C"
 
 #define MAC_NUM0_MII_INTERFACE      LWIP_PORT_INTERFACE_SGMII
 
+#define MAC_NUM0_IP "192.168.4.90"
+#define MAC_NUM0_ADDR {0x98, 0x0e, 0x24, 0x00, 0x11, 0x70}
+#define MAC_NUM0_IP_ADDR0  192  // IP 地址第一段
+#define MAC_NUM0_IP_ADDR1  168  // IP 地址第二段
+#define MAC_NUM0_IP_ADDR2  4    // IP 地址第三段
+#define MAC_NUM0_IP_ADDR3  90   // IP 地址第四段
+
+#define MAC_NUM1_IP "192.168.4.91"
+#define MAC_NUM1_ADDR {0x98, 0x0e, 0x24, 0x00, 0x11, 0x71}
+#define MAC_NUM1_IP_ADDR0  192  // IP 地址第一段
+#define MAC_NUM1_IP_ADDR1  168  // IP 地址第二段
+#define MAC_NUM1_IP_ADDR2  4    // IP 地址第三段
+#define MAC_NUM1_IP_ADDR3  91   // IP 地址第四段
+
+#define UDP_LOCAL_PORT 5015
+#define UDP_REMOTE_PORT 5016
+
+#define TCP_CLIENT_PORT 5008
+#define TCP_SERVER_PORT 5008
+
 #ifdef __cplusplus
 }
 #endif

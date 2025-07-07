@@ -283,7 +283,7 @@ int FXmacMsgEnableMulticast(FXmacMsgCtrl *pdata, int enable)
 }
 
 /* hash */
-int FXmacMsgSetMcHash(FXmacMsgCtrl *pdata, unsigned long *mc_filter)
+int FXmacMsgSetMcHash(FXmacMsgCtrl *pdata, unsigned int *mc_filter)
 {
 	u16 cmd_id, cmd_subid;
 	FXmacMsgMcInfo para;
@@ -479,8 +479,8 @@ int FXmacMsgInitHw(FXmacMsgCtrl *instance_p, u8 *mac_address_ptr)
 
 	/* 设置分频系数 */
 	cmd_subid = FXMAC_MSG_CMD_SET_MDC;
-	mdc = FXMAC_MSG_CLK_DIV128;
-	FXmacMsgSendMessage(instance_p, cmd_id, cmd_subid, (void *)(&mdc), sizeof(mdc), 1);
+	mdc = FXMAC_MSG_CLK_DIV96;
+	FXmacMsgSendMessage(instance_p, cmd_id, cmd_subid, (void *)(&mdc), sizeof(mdc), 0);
 
 	/* 配置eth类型 */
 	memset(&eth, 0, sizeof(eth));
@@ -735,4 +735,107 @@ void FXmacMsgSetQueuePtr(FXmacMsgCtrl *instance_p, uintptr queue_p, u8 queue_num
 			FXmacMsgSendMessage(instance_p, cmd_id, cmd_subid, (void *)(&rxring), sizeof(rxring), 0);	
 		}
 	}
+}
+
+FError FXmacMsgSetHash(FXmacMsgCtrl *intance_p, void *mac_address)
+{
+	u8 *Aptr = (u8 *)(void *)mac_address;
+	u8 Temp1, Temp2, Temp3, Temp4, Temp5, Temp6, Temp7, Temp8;
+	u32 Result;
+	FError Status;
+	u32 hashes[2] = { 0, 0 };
+
+	FASSERT(intance_p != NULL);
+	FASSERT(mac_address != NULL);
+	FASSERT(intance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
+
+	/* Be sure device has been stopped */
+	if (intance_p->is_started == (u32)FT_COMPONENT_IS_STARTED)
+	{
+		Status = (FError)(FXMAC_MSG_ERR_MAC_IS_PROCESSING);
+	}
+	else
+	{
+		Temp1 = (*(Aptr+0)) & 0x3FU;
+		Temp2 = ((*(Aptr+0) >> 6U) & 0x03U) | ((*(Aptr+1) & 0x0FU) << 2U);
+		Temp3 = ((*(Aptr+1) >> 4U) & 0x0FU) | ((*(Aptr+2) & 0x3U) << 4U);
+		Temp4 = ((*(Aptr+2) >> 2U) & 0x3FU);
+		Temp5 = (*(Aptr+3)) & 0x3FU;
+		Temp6 = ((*(Aptr+3) >> 6U) & 0x03U) | ((*(Aptr+4) & 0x0FU) << 2U);
+		Temp7 = ((*(Aptr+4) >> 4U) & 0x0FU) | ((*(Aptr+5) & 0x03U) << 4U);
+		Temp8 = ((*(Aptr+5) >> 2U) & 0x3FU);
+
+		Result = (u32)((u32)Temp1 ^ (u32)Temp2 ^ (u32)Temp3 ^ (u32)Temp4 ^ (u32)Temp5 ^ (u32)Temp6 ^ (u32)Temp7 ^ (u32)Temp8);
+
+		if (Result >= (u32)FXMAC_MSG_MAX_HASH_BITS)
+		{
+			Status = (FError)(FXMAC_MSG_ERR_INVALID_PARAM);
+		}
+		else
+		{
+			if (Result < (u32)32)
+			{
+				hashes[0] |= (u32)(0x00000001U << Result);
+			}
+			else
+			{
+				hashes[1] |= (u32)(0x00000001U << (u32)(Result - (u32)32));
+			}
+			FXmacMsgSetMcHash(intance_p, hashes);
+			Status = FT_SUCCESS;
+		}
+	}
+	
+	return Status;
+}
+
+FError FXmacMsgDeleteHash(FXmacMsgCtrl *intance_p, void *mac_address)
+{
+	u8 *Aptr = (u8 *)(void *)mac_address;
+	u8 Temp1, Temp2, Temp3, Temp4, Temp5, Temp6, Temp7, Temp8;
+	u32 Result;
+	FError Status;
+	u32 hashes[2] = { 0, 0 };
+
+	FASSERT(intance_p != NULL);
+	FASSERT(mac_address != NULL);
+	FASSERT(intance_p->is_ready == (u32)FT_COMPONENT_IS_READY);
+
+	/* Be sure device has been stopped */
+	if (intance_p->is_started == (u32)FT_COMPONENT_IS_STARTED)
+	{
+		Status = (FError)(FXMAC_MSG_ERR_MAC_IS_PROCESSING);
+	}
+	else
+	{
+		Temp1 = (*(Aptr+0)) & 0x3FU;
+		Temp2 = ((*(Aptr+0) >> 6U) & 0x03U) | ((*(Aptr+1) & 0x0FU) << 2U);
+		Temp3 = ((*(Aptr+1) >> 4U) & 0x0FU) | ((*(Aptr+2) & 0x03U) << 4U);
+		Temp4 = ((*(Aptr+2) >> 2U) & 0x3FU);
+		Temp5 = (*(Aptr+3)) & 0x3FU;
+		Temp6 = ((*(Aptr+3) >> 6U) & 0x03U) | ((*(Aptr+4) & 0x0FU) << 2U);
+		Temp7 = ((*(Aptr+4) >> 4U) & 0x0FU) | ((*(Aptr+5) & 0x03U) << 4U);
+		Temp8 = ((*(Aptr+5) >> 2U) & 0x3FU);
+
+		Result = (u32)((u32)Temp1 ^ (u32)Temp2 ^ (u32)Temp3 ^ (u32)Temp4 ^ (u32)Temp5 ^ (u32)Temp6 ^ (u32)Temp7 ^ (u32)Temp8);
+
+		if (Result >= (u32)FXMAC_MSG_MAX_HASH_BITS)
+		{
+			Status = (FError)(FXMAC_MSG_ERR_INVALID_PARAM);
+		}
+		else
+		{
+			if (Result < (u32)32)
+			{
+				hashes[0] &= (u32)(~(0x00000001U << Result));
+			}
+			else
+			{
+				hashes[1] &= (u32)(~(0x00000001U << (u32)(Result - (u32)32)));
+			}
+			FXmacMsgSetMcHash(intance_p, hashes);
+			Status = FT_SUCCESS;
+		}
+	}
+	return Status;
 }

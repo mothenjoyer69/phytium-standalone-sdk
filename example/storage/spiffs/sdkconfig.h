@@ -46,23 +46,21 @@
 
 /* Soc configuration */
 
-#define CONFIG_TARGET_PE2204
+/* CONFIG_TARGET_PE2204 is not set */
 /* CONFIG_TARGET_PE2202 is not set */
 /* CONFIG_TARGET_PE2201 is not set */
 /* CONFIG_TARGET_PD1904 is not set */
 /* CONFIG_TARGET_PD2008 is not set */
 /* CONFIG_TARGET_PD2308 is not set */
 /* CONFIG_TARGET_PS2316 is not set */
-/* CONFIG_TARGET_PD2408 is not set */
+#define CONFIG_TARGET_PD2408
 /* CONFIG_TARGET_QEMU_VIRT is not set */
-#define CONFIG_SOC_NAME "pe220x"
-#define CONFIG_TARGET_TYPE_NAME "pe2204"
-#define CONFIG_SOC_CORE_NUM 4
+#define CONFIG_SOC_NAME "pd2408"
+#define CONFIG_SOC_CORE_NUM 8
 #define CONFIG_F32BIT_MEMORY_ADDRESS 0x80000000
 #define CONFIG_F32BIT_MEMORY_LENGTH 0x80000000
 #define CONFIG_F64BIT_MEMORY_ADDRESS 0x2000000000
 #define CONFIG_F64BIT_MEMORY_LENGTH 0x800000000
-#define CONFIG_TARGET_PE220X
 #define CONFIG_DEFAULT_DEBUG_PRINT_UART1
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART0 is not set */
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART2 is not set */
@@ -70,22 +68,20 @@
 
 /* Board Configuration */
 
-#define CONFIG_BOARD_NAME "phytiumpi"
+#define CONFIG_BOARD_NAME "test_a"
 #define CONFIG_USE_SPI_IOPAD
 /* CONFIG_USE_GPIO_IOPAD is not set */
-/* CONFIG_USE_CAN_IOPAD is not set */
 /* CONFIG_USE_QSPI_IOPAD is not set */
 /* CONFIG_USE_PWM_IOPAD is not set */
-/* CONFIG_USE_MIO_IOPAD is not set */
 /* CONFIG_USE_TACHO_IOPAD is not set */
 /* CONFIG_USE_UART_IOPAD is not set */
 /* CONFIG_USE_THIRD_PARTY_IOPAD is not set */
-/* CONFIG_E2000Q_DEMO_BOARD is not set */
-#define CONFIG_PHYTIUMPI_FIREFLY_BOARD
+#define CONFIG_PD2408_TEST_A_BOARD
 
 /* IO mux configuration when board start up */
 
 /* end of IO mux configuration when board start up */
+/* CONFIG_PD2408_TEST_B_BOARD is not set */
 /* CONFIG_CUS_DEMO_BOARD is not set */
 
 /* Build project name */
@@ -120,8 +116,8 @@
 /* CONFIG_ENABLE_IOCTRL is not set */
 #define CONFIG_ENABLE_IOPAD
 #define CONFIG_USE_SPI
-#define CONFIG_USE_FSPIM
-/* CONFIG_USE_FSPIM_V2 is not set */
+/* CONFIG_USE_FSPIM is not set */
+#define CONFIG_USE_FSPIM_V2
 #define CONFIG_USE_QSPI
 
 /* Qspi Configuration */
@@ -133,6 +129,7 @@
 /* Usart Configuration */
 
 #define CONFIG_ENABLE_Pl011_UART
+/* CONFIG_USE_SERIAL_V2 is not set */
 /* end of Usart Configuration */
 /* CONFIG_USE_GPIO is not set */
 /* CONFIG_USE_ETH is not set */
@@ -154,7 +151,7 @@
 /* CONFIG_USE_SCMI_MHU is not set */
 /* CONFIG_USE_I2S is not set */
 /* CONFIG_USE_I3C is not set */
-/* CONFIG_USE_MSG is not set */
+#define CONFIG_USE_MSG
 /* CONFIG_USE_DEVICE is not set */
 /* end of Drivers configuration */
 
@@ -166,6 +163,7 @@
 /* Letter shell configuration */
 
 #define CONFIG_LS_PL011_UART
+/* CONFIG_LS_SERIAL_V2 is not set */
 #define CONFIG_DEFAULT_LETTER_SHELL_USE_UART1
 /* CONFIG_DEFAULT_LETTER_SHELL_USE_UART0 is not set */
 /* CONFIG_DEFAULT_LETTER_SHELL_USE_UART2 is not set */
@@ -176,11 +174,8 @@
 
 /* Sfud configuration */
 
-#define CONFIG_SFUD_CTRL_FSPIM
-#define CONFIG_SFUD_TRANS_MODE_POLL_FIFO
-/* CONFIG_SFUD_TRANS_MODE_INTRRUPT is not set */
-/* CONFIG_SFUD_TRANS_MODE_DDMA is not set */
-/* CONFIG_SFUD_CTRL_FSPIM_V2 is not set */
+/* CONFIG_SFUD_CTRL_FSPIM is not set */
+#define CONFIG_SFUD_CTRL_FSPIM_V2
 #define CONFIG_SFUD_CTRL_FQSPI
 /* CONFIG_SFUD_QSPI_READ_MODE_READ is not set */
 /* CONFIG_SFUD_QSPI_READ_MODE_DUAL_READ is not set */
@@ -191,7 +186,8 @@
 
 /* Spiffs configuration */
 
-#define CONFIG_SPIFFS_ON_FSPIM_SFUD
+/* CONFIG_SPIFFS_ON_FSPIM_SFUD is not set */
+#define CONFIG_SPIFFS_ON_FSPIM_V2_SFUD
 #define CONFIG_SPIFFS_ON_FQSPI_SFUD
 /* end of Spiffs configuration */
 /* CONFIG_USE_LITTLE_FS is not set */

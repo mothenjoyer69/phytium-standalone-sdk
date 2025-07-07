@@ -67,47 +67,56 @@ u32 FSpiMsgReadRegfile(FSpiMsgCtrl *spi_msg_ctrl, u32 reg_off)
 }
 
 /**
- * @name: FSpiMsgEnableDebug
- * @msg: 启用spi msg debug模式
+ * @name: FSpiMsgSetDebug
+ * @msg: 启用或禁用spi msg debug模式
  * @return {none}
- * @param {FSpiMsgCtrl *}，spi控制器结构体指针
+ * @param {FSpiMsgCtrl *}，spi控制器结构体指针， enable为true时启用debug模式，为false时禁用debug模式
  */
 
-void FSpiMsgEnableDebug(FSpiMsgCtrl *spi_msg_ctrl)
+void FSpiMsgSetDebug(FSpiMsgCtrl *spi_msg_ctrl, boolean enable)
 {
     u32 reg;
     reg = FSpiMsgReadRegfile(spi_msg_ctrl, FSPI_MSG_REGFILE_DEBUG);
 
-    FSpiMsgWriteRegfile(spi_msg_ctrl, FSPI_MSG_REGFILE_DEBUG, reg | FSPI_MSG_REGFILE_DEBUG_VAL);
-}
+    if(enable)
+    {
+        reg |= FSPI_MSG_REGFILE_DEBUG_VAL;
+    }
+    else
+    {
+        reg &= ~FSPI_MSG_REGFILE_DEBUG_VAL;
+    }
 
-
-/**
- * @name: FSpiMsgEnableDebug
- * @msg: 禁用spi msg debug模式
- * @return {none}
- * @param {FSpiMsgCtrl *}，spi控制器结构体指针
- */
-
-void FSpiMsgDisableDebug(FSpiMsgCtrl *spi_msg_ctrl)
-{
-    u32 reg;
-    reg = FSpiMsgReadRegfile(spi_msg_ctrl, FSPI_MSG_REGFILE_DEBUG);
-    reg &= ~FSPI_MSG_REGFILE_DEBUG_VAL;
     FSpiMsgWriteRegfile(spi_msg_ctrl, FSPI_MSG_REGFILE_DEBUG, reg);
 }
 
-void FSpiMsgDisableAlive(FSpiMsgCtrl *spi_msg_ctrl)
+/**
+ * @name: FSpiMsgSetAlive
+ * @msg: 启用或禁用spi msg Alive模式
+ * @return {none}
+ * @param {FSpiMsgCtrl *}，spi控制器结构体指针， enable为true时启用Alive模式，为false时禁用Alive模式
+ */
+
+void FSpiMsgSetAlive(FSpiMsgCtrl *spi_msg_ctrl, boolean enable)
 {
     u32 reg;
     reg = FSpiMsgReadRegfile(spi_msg_ctrl, FSPI_MSG_REGFILE_DEBUG);
-    reg &= ~FSPI_MSG_REGFILE_ALIVE_VAL;
+
+    if(enable)
+    {
+        reg |= FSPI_MSG_REGFILE_ALIVE_VAL;
+    }
+    else
+    {
+        reg &= ~FSPI_MSG_REGFILE_ALIVE_VAL;
+    }
+
     FSpiMsgWriteRegfile(spi_msg_ctrl, FSPI_MSG_REGFILE_DEBUG, reg);
 }
 
 /**
  * @name: FSpiMsgPrintStatus
- * @msg: 打印主从核消息交互状态
+ * @msg: 打印Message消息传输返回的状态
  * @return {int}，成功返回0，失败返回错误码
  * @param {FSpiMsgCtrl *}，spi控制器结构体指针
  * @param {u8} status0, 协议命令状态
@@ -204,10 +213,10 @@ int FspiMsgSetDefault(FSpiMsgCtrl *spi_msg_ctrl)
 
     spi_msg_ctrl->msg->cmd_type = FMSG_MSG_CMD_DEFAULT;
 
-    /* ap send interrupt to inform rv data comming */
+    /* send interrupt to inform data comming */
 
     FSpiMsgWriteRegfile(spi_msg_ctrl, FMSG_M2S_INT_STATE, 0x10);
-    /* wait rv to return status */
+    /* wait to return status */
     ret = FSpiMsgCheckResult(spi_msg_ctrl);
     if (ret != 0)
     {
@@ -216,9 +225,10 @@ int FspiMsgSetDefault(FSpiMsgCtrl *spi_msg_ctrl)
     return ret;
 }
 
+
 /**
  * @name: FSpiMsgSet
- * @msg: 向Slave核传输当前消息
+ * @msg: 传输Message消息
  * @return {int}，返回命令执行状态
  * @param {FSpiMsgCtrl *}，spi控制器结构体指针
  */
@@ -227,8 +237,10 @@ int FSpiMsgSet(FSpiMsgCtrl *spi_msg_ctrl)
 {
     int ret = 0;
 
+    FSpiMsgShowMsg(spi_msg_ctrl->msg);
+
     FSpiMsgWriteRegfile(spi_msg_ctrl, FMSG_M2S_INT_STATE, 0x10);
-    /* wait rv to return status */
+    /* wait to return status */
     ret = FSpiMsgCheckResult(spi_msg_ctrl);
 
     if (ret != 0)
@@ -240,7 +252,7 @@ int FSpiMsgSet(FSpiMsgCtrl *spi_msg_ctrl)
 
 /**
  * @name: FSpiMsgSetCmd8
- * @msg: 填充8位命令消息并下发到Slave核
+ * @msg: 填充8位命令消息并发送
  * @return {int}，返回命令执行状态
  * @param {FSpiMsgCtrl *}，spi控制器结构体指针
  * @param {u16}，sub_cmd, 子命令id
@@ -253,16 +265,16 @@ int FSpiMsgSetCmd8(FSpiMsgCtrl *spi_msg_ctrl, u16 sub_cmd, u8 cmd_data)
     memset(spi_msg_ctrl->msg, 0, sizeof(FSpiMsgInfo));
     FSpiSetSubCmd(spi_msg_ctrl, FMSG_CMD_SET, sub_cmd);
     spi_msg_ctrl->msg->para[0] = cmd_data;
-    /* ap send interrupt to inform rv data comming */
+    /* send interrupt to inform data comming */
     FSpiMsgWriteRegfile(spi_msg_ctrl, FMSG_M2S_INT_STATE, 0x10);
-    /* wait rv to return status */
+    /* wait to return status */
     ret = FSpiMsgCheckResult(spi_msg_ctrl);
     return ret;
 }
 
 /**
  * @name: FSpiMsgSetCmd16
- * @msg: 填充8位命令消息并下发到Slave核
+ * @msg: 填充8位命令消息并发送
  * @return {int}，返回命令执行状态
  * @param {FSpiMsgCtrl *}，spi控制器结构体指针
  * @param {u16}，sub_cmd, 子命令id
@@ -281,16 +293,16 @@ int FSpiMsgSetCmd16(FSpiMsgCtrl *spi_msg_ctrl, u16 sub_cmd, u16 cmd_data)
 
     *cp_data = cmd_data;
 
-    /* ap send interrupt to inform rv data comming */
+    /* send interrupt to inform data comming */
     FSpiMsgWriteRegfile(spi_msg_ctrl, FMSG_M2S_INT_STATE, 0x10);
-    /* wait rv to return status */
+    /* wait to return status */
     ret = FSpiMsgCheckResult(spi_msg_ctrl);
     return ret;
 }
 
 /**
  * @name: FSpiMsgSetCmd32
- * @msg: 填充8位命令消息并下发到Slave核
+ * @msg: 填充8位命令消息并发送
  * @return {int}，返回命令执行状态
  * @param {FSpiMsgCtrl *}，spi控制器结构体指针
  * @param {u16}，sub_cmd, 子命令id
@@ -308,9 +320,9 @@ int FSpiMsgSetCmd32(FSpiMsgCtrl *spi_msg_ctrl, u16 sub_cmd, u32 cmd_data)
 
     *cp_data = cmd_data;
 
-    /* ap send interrupt to inform rv data comming */
+    /* send interrupt to inform data comming */
     FSpiMsgWriteRegfile(spi_msg_ctrl, FMSG_M2S_INT_STATE, 0x10);
-    /* wait rv to return status */
+    /* wait to return status */
     ret = FSpiMsgCheckResult(spi_msg_ctrl);
 
     return ret;
@@ -485,17 +497,6 @@ int FSpiMsgSetChipSelection(FSpiMsgCtrl *spi_msg_ctrl, boolean enable)
 
     int ret = 0;
 
-    if(spi_msg_ctrl->tx || spi_msg_ctrl->rx)
-    {
-        return ret;
-    }
-
-    if(spi_msg_ctrl->msg->cmd_type == FMSG_CMD_DATA && \
-       spi_msg_ctrl->msg->cmd_subid == FSPI_MSG_SUBCMD_DATA_TX)
-    {
-        return ret;
-    }
-
     if (!enable)
     {
         origin = FSPI_MSG_CHIP_CS_EN(cs_n) | FSPI_MSG_CHIP_SEL(cs_n);
@@ -506,7 +507,6 @@ int FSpiMsgSetChipSelection(FSpiMsgCtrl *spi_msg_ctrl, boolean enable)
     {
         origin = FSPI_MSG_CHIP_CS_EN(cs_n) & !FSPI_MSG_CHIP_SEL(cs_n);
         cs_n = (0x1 << 8) | origin;
-        cs_n = 0x1f1f;
         ret = FSpiMsgSetCmd16(spi_msg_ctrl, FSPI_MSG_SUBCMD_SET_CS, cs_n);
     }
     return ret;

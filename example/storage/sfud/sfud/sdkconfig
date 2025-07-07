@@ -75,7 +75,7 @@ CONFIG_DEFAULT_DEBUG_PRINT_UART1=y
 #
 # Board Configuration
 #
-CONFIG_BOARD_NAME="phytiumpi"
+CONFIG_BOARD_NAME="demo"
 CONFIG_USE_SPI_IOPAD=y
 # CONFIG_USE_GPIO_IOPAD is not set
 # CONFIG_USE_CAN_IOPAD is not set
@@ -85,14 +85,14 @@ CONFIG_USE_SPI_IOPAD=y
 # CONFIG_USE_TACHO_IOPAD is not set
 # CONFIG_USE_UART_IOPAD is not set
 # CONFIG_USE_THIRD_PARTY_IOPAD is not set
-# CONFIG_E2000Q_DEMO_BOARD is not set
-CONFIG_PHYTIUMPI_FIREFLY_BOARD=y
+CONFIG_E2000Q_DEMO_BOARD=y
 
 #
 # IO mux configuration when board start up
 #
 # end of IO mux configuration when board start up
 
+# CONFIG_PHYTIUMPI_FIREFLY_BOARD is not set
 # CONFIG_CUS_DEMO_BOARD is not set
 
 #

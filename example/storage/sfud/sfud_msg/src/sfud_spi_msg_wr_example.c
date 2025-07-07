@@ -146,7 +146,7 @@ exit:
     }
     else
     {
-        printf("%s@%d: Sfud spi msgread write example [failure].\r\n", __func__, __LINE__);
+        printf("%s@%d: Sfud spi msg read write example [failure].\r\n", __func__, __LINE__);
     }
 
     return ret;

@@ -134,7 +134,7 @@ void *FXmacMsgLwipPortRx(FXmacMsgLwipPort *instance_p);
 FError FXmacMsgLwipPortTx(FXmacMsgLwipPort *instance_p,void *tx_buf);
 void FXmacMsgLwipPortStop(FXmacMsgLwipPort *instance_p);
 void FXmacMsgLwipPortStart(FXmacMsgLwipPort *instance_p);
-// void ResetDma(FXmacMsgLwipPort *instance_p);
+void FXmacMsgResetDma(FXmacMsgLwipPort *instance_p);
 enum lwip_port_link_status FXmacMsgPhyReconnect(struct LwipPort *xmac_netif_p);
 void FXmacMsgRecvHandler(void *arg);
 #ifdef __cplusplus

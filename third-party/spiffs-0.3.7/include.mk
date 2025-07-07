@@ -9,6 +9,10 @@ ifdef CONFIG_SPIFFS_ON_FSPIM_SFUD
 	BUILD_INC_PATH_DIR += $(SDK_DIR)/third-party/spiffs-0.3.7/ports/fspim
 endif #CONFIG_SPIFFS_ON_FSPIM_SFUD
 
+ifdef CONFIG_SPIFFS_ON_FSPIM_V2_SFUD
+	BUILD_INC_PATH_DIR += $(SDK_DIR)/third-party/spiffs-0.3.7/ports/fspim
+endif #CONFIG_SPIFFS_ON_FSPIM_V2_SFUD
+
 ifdef CONFIG_SPIFFS_ON_FQSPI_SFUD
 	BUILD_INC_PATH_DIR += $(SDK_DIR)/third-party/spiffs-0.3.7/ports/fqspi
 endif #CONFIG_SPIFFS_ON_FSPIM_SFUD

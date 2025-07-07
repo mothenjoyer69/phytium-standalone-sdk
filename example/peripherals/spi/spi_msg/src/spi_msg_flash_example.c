@@ -127,5 +127,16 @@ int FSpiMsgFlashExample(void)
     printf("receieve data: 0x%x, 0x%x, 0x%x\n", recv_data[0], recv_data[1], recv_data[2]);
 
     FSpiMsgClear(&spi_msg_ctrl);
+
+    if(recv_data[0] == 0xff || recv_data[1] == 0xff || recv_data[2] == 0xff
+        || recv_data[0] == 0x00 || recv_data[1] == 0x00 || recv_data[2] == 0x00)
+    {
+        printf("%s@%d: Spim msg flash example [failure].\r\n", __func__, __LINE__);
+    }
+    else
+    {
+        printf("%s@%d: Spim msg flash example [success].\r\n", __func__, __LINE__);
+    }
+    
     return ret;
 }

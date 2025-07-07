@@ -60,11 +60,11 @@ extern "C"
 
 #define     FSPI_FLASH_STATUS_REG_WEL_VALUE             0x02
 
-#define     CMD_MSG_NOT_COMPLETION                  0
-#define     CMD_MSG_COMPLETION                      1 
+#define     CMD_MSG_NOT_COMPLETION                      0
+#define     CMD_MSG_COMPLETION                          1 
 
-#define     FLASH_PAGE_SIZE                        256
-#define     SPI_TRANS_DATA_SIZE                     1024
+#define     FLASH_PAGE_SIZE                             256
+#define     SPI_TRANS_DATA_SIZE                         1024
 
 /* status0 */
 /* 暂未响应或命令超时 */
@@ -186,14 +186,7 @@ typedef struct
     FSpiMsgEvtHandler   evt_handler[FSPI_MSG_INTR_EVT_NUM];   /* event handler for interrupt */
     void                *evt_param[FSPI_MSG_INTR_EVT_NUM];     /* parameters ptr of event handler */
 
-    u8               spi_write_flag;           /* report write enable status: 0: not enabled, not 0: enabled */
-    u8               flash_erase;
-    u8               flash_read;
-    u8               flash_write;
-    u8               read_sr;
     u8               flash_cmd;
-
-    u8               write_enabled;
 
     u8               addr_bytes;
 }FSpiMsgCtrl;

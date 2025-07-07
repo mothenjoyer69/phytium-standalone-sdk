@@ -32,7 +32,7 @@ spiffs qspi文件系统基本功能测试例程 (spiffs_qspi_basic_example.c)
 
 本例程需要以下硬件，
 
-- E2000D/Q Demo 板,PhytiumPi开发板，FT2000/4开发板，D2000开发板
+- E2000D/Q Demo 板,PhytiumPi开发板，FT2000/4开发板，D2000开发板、PD2408 TEST A/B板
 - 已适配的flash芯片
 - 串口线和串口上位机
 
@@ -43,14 +43,22 @@ spiffs qspi文件系统基本功能测试例程 (spiffs_qspi_basic_example.c)
 E2000 demo spi2外接flash示例，VCC接P1V8或P3V3，建议从P1V8开始尝试，使用用例测试后，flash没有反应再连接P3V3，J30引脚组内侧第3号到第6号引脚分别为：SPI2_RXD、SPI2_CSN0、SPI2_TXD、SPI2_SCLK
 ![e2000demo_flash](./fig/e2000demo_flash.jpg)
 
+PD2408 TEST A板外接flash示例：
+
+- test A板J83对应SPI0控制器， J84对应SPI1控制器，如图连接spi和flash。
+
+![alt text](./fig/pd2408_to_flash.png)
+
+- 对于SPI1控制器，测试时，需要手动开启cs拨码开关。假如使用cs0，则需将cs0拨码开关拨至on。test A板对应SW11底座。
+
 ### 2.2 SDK配置方法
 
 ><font size="1">依赖哪些驱动、库和第三方组件，如何完成配置（列出需要使能的关键配置项）</font><br />
 - Letter Shell组件，依赖 USE_LETTER_SHELL
-- SFUD组件，CONFIG_USE_SFUD, CONFIG_SFUD_CTRL_FSPIM, CONFIG_SFUD_CTRL_FQSPI
-- SPIFFS组件，CONFIG_SPIFFS_ON_FSPIM_SFUD 与 CONFIG_SPIFFS_ON_FQSPI_SFUD
+- SFUD组件，CONFIG_USE_SFUD, CONFIG_SFUD_CTRL_FSPIM or CONFIG_SFUD_CTRL_FSPIM_V2, CONFIG_SFUD_CTRL_FQSPI
+- SPIFFS组件，CONFIG_SPIFFS_ON_FSPIM_SFUD 或 CONFIG_SPIFFS_ON_FSPIM_V2_SFUD 与 CONFIG_SPIFFS_ON_FQSPI_SFUD
 - FQSPI组件
-- FSPI组件
+- FSPI组件 or FSPI_V2组件
 
 - 本例子已经提供好具体的编译指令，以下进行介绍：
     1. make 将目录下的工程进行编译

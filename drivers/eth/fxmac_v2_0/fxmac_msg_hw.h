@@ -38,6 +38,9 @@ extern "C"
 {
 #endif
 
+#define FXMAC_MSG_MAX_MAC_ADDR 4U
+#define FXMAC_MSG_MAX_HASH_BITS 64U /* Maximum value for hash bits. 2**6 */
+
 #define FXMAC_MSG_SRAM_SIZE	        4096
 #define MSG_HDR_LEN		                8
 #define READ_REG_NUM_MAX                16

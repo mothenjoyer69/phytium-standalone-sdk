@@ -1,3 +1,39 @@
+# Phytium Standalone SDK 2025-07-02 ChangeLog
+
+Change Log since 2025-07-01
+
+## board
+
+- update pd2408 test a&b board config
+
+## drivers
+
+- add hash driver
+
+## example
+
+- add network example config
+
+## third-party
+
+- add hash
+
+# Phytium Standalone SDK 2025-07-01 ChangeLog
+
+Change Log since 2025-06-25
+
+## thiry-party
+
+- add spiffs on fsim_v2_sfud configs
+
+# Phytium Standalone SDK 2025-06-25 ChangeLog
+
+Change Log since 2025-06-24
+
+## drivers
+
+- refactor spi_v2 drivers
+
 # Phytium Standalone SDK 2025-06-23 ChangeLog
 
 Change Log since 2025-06-23

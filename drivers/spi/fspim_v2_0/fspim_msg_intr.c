@@ -45,7 +45,6 @@ void FSpiMsgInterruptHandler(s32 vector, void *param)
     FSpiMsgCtrl *spi_msg_ctrl = (FSpiMsgCtrl *)param;
     spi_msg_ctrl->cmd_completion = CMD_MSG_COMPLETION;
     
-    FSPI_MSG_INFO("Intr trigger");
 
     FSpiMsgWriteRegfile(spi_msg_ctrl, FMSG_S2M_INT_STATE, 0);
     FSpiMsgWriteRegfile(spi_msg_ctrl, FSPI_MSG_REGFILE_S2M_INT_CLEAN, 0x10);

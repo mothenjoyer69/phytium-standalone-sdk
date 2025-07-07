@@ -671,7 +671,7 @@ int FXmacMsgMdioDataReadC45(FXmacMsgCtrl *pdata, int mii_id, int devad, int regn
 int FXmacMsgMdioDataWriteC45(FXmacMsgCtrl *pdata, int mii_id, int devad, int regnum, u16 data);
 int FXmacMsgEnablePromise(FXmacMsgCtrl *pdata, int enable);
 int FXmacMsgEnableMulticast(FXmacMsgCtrl *pdata, int enable);
-int FXmacMsgSetMcHash(FXmacMsgCtrl *pdata, unsigned long *mc_filter);
+int FXmacMsgSetMcHash(FXmacMsgCtrl *pdata, unsigned int *mc_filter);
 int FXmacMsgEnableRxcsum(FXmacMsgCtrl *pdata, int enable);
 int FXmacMsgEnableTxcsum(FXmacMsgCtrl *pdata, int enable);
 int FXmacMsgEnableMdio(FXmacMsgCtrl *pdata, int enable);
@@ -693,6 +693,10 @@ void FXmacMsgClearIrq(FXmacMsgCtrl *pdata, int queue_index, u32 mask);
 unsigned int FXmacMsgGetIrq(FXmacMsgCtrl *pdata, int queue_index);
 void FXmacMsgIntrHandler(s32 vector, void *args);
 FError FXmacMsgSetHandler(FXmacMsgCtrl *instance_p, u32 handler_type, void *func_pointer, void *call_back_ref);
+
+/* hash table set */
+FError FXmacMsgSetHash(FXmacMsgCtrl *intance_p, void *mac_address);
+FError FXmacMsgDeleteHash(FXmacMsgCtrl *intance_p, void *mac_address);
 
 #ifdef __cplusplus
 }
