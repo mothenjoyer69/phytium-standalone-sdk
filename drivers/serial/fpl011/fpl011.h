@@ -48,7 +48,6 @@ extern "C"
 #define FPL011_ERROR_PARAM FT_CODE_ERR(ErrModBsp, ErrBspUart, 0x1u)
 
 #define UART_DEFAULT_BAUD_RATE 115200U
-
 /* Config options */
 #define FPL011_OPTION_UARTEN 0x1U
 #define FPL011_OPTION_RXEN 0x2U
@@ -121,6 +120,8 @@ typedef struct
     u32 ref_clock_hz;
     u32 irq_num;
     u32 baudrate;
+#define FPL011_INIT_NEED_NOT_CLEAN_ISR_MASK 0x1U /* bit 0 is 1: not need clean isr mask. */
+    u32 init_flg ; /* 用来应对复杂初始化的情况 */
 } FPl011Config;
 
 typedef struct
@@ -153,6 +154,7 @@ typedef struct
 const FPl011Config *FPl011LookupConfig(u32 instance_id);
 /* FPl011_uart.c */
 FError FPl011CfgInitialize(FPl011 *uart_p, FPl011Config *config);
+FError FPl011CfgGeneralInitialize(FPl011 *uart_p, FPl011Config *config);
 void FPl011BlockSend(FPl011 *uart_p, u8 *byte_p, u32 length);
 u32 FPl011Send(FPl011 *uart_p, u8 *byte_p, u32 length);
 u32 FPl011Receive(FPl011 *uart_p, u8 *byte_p, u32 length);

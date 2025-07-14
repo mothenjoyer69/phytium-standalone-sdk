@@ -1,3 +1,39 @@
+# Phytium Standalone SDK 2025-07-09 ChangeLog
+
+Change Log since 2025-07-09
+
+## drivers
+
+- add init_flg to config uart driver
+
+## soc
+
+- select the uart init function according to the application
+
+# Phytium Standalone SDK 2025-07-09 ChangeLog
+
+Change Log since 2025-07-02
+
+## drivers
+
+- support scmi protocol v2.1
+
+## example
+
+- modify scmi example
+
+# Phytium Standalone SDK 2025-07-09 ChangeLog
+
+Change Log since 2025-07-02
+
+## drivers
+
+- add dcdp driver for pd2408
+
+## example
+
+- change some example config for pd2408
+
 # Phytium Standalone SDK 2025-07-02 ChangeLog
 
 Change Log since 2025-07-01

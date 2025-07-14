@@ -63,7 +63,7 @@ extern "C"
 #define FMSG_CUSTOM_REG_2                0x54             /*自定义寄存器2*/
 #define FMSG_CUSTOM_REG_3                0x58             /*自定义寄存器3*/
 #define FMSG_AHB_ERROR_REG               0x5C             /*ahb错误寄存器*/
-#define FMSG_S2M_INT_CLEAN             0x74             /*清除slave 2 master 中断*/
+#define FMSG_S2M_INT_CLEAN             0x74             /*清除中断*/
 /*only for slave core*/
 #define FMSG_SLAVE_HARDWARE_PASS_THROUGH_0           0x300             /*SLAVE硬件通道0*/
 #define FMSG_SLAVE_HARDWARE_PASS_THROUGH_1           0x304             /*SLAVE硬件通道1*/

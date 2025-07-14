@@ -91,7 +91,7 @@ void FDcDpInterruptHandler(s32 vector, void *args)
     u32 hpd_mask;
     u32 index ;
 
-    for (index = 0; index < FDCDP_INSTANCE_NUM; index++)
+    for (index = 0; index < FDP_INSTANCE_NUM; index++)
     {
         uintptr addr = instance->dp_instance_p[index].config.dp_channe_base_addr;
         hpd_mask = FDpChannelRegRead(addr, PHYTIUM_DP_INTERRUPT_MASK);

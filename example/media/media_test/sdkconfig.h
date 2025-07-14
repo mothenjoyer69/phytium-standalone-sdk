@@ -70,7 +70,7 @@
 
 /* Board Configuration */
 
-#define CONFIG_BOARD_NAME "phytiumpi"
+#define CONFIG_BOARD_NAME "demo"
 /* CONFIG_USE_SPI_IOPAD is not set */
 /* CONFIG_USE_GPIO_IOPAD is not set */
 /* CONFIG_USE_CAN_IOPAD is not set */
@@ -80,12 +80,12 @@
 /* CONFIG_USE_TACHO_IOPAD is not set */
 /* CONFIG_USE_UART_IOPAD is not set */
 /* CONFIG_USE_THIRD_PARTY_IOPAD is not set */
-/* CONFIG_E2000Q_DEMO_BOARD is not set */
-#define CONFIG_PHYTIUMPI_FIREFLY_BOARD
+#define CONFIG_E2000Q_DEMO_BOARD
 
 /* IO mux configuration when board start up */
 
 /* end of IO mux configuration when board start up */
+/* CONFIG_PHYTIUMPI_FIREFLY_BOARD is not set */
 /* CONFIG_CUS_DEMO_BOARD is not set */
 
 /* Build project name */
@@ -144,7 +144,8 @@
 /* CONFIG_USE_PWM is not set */
 /* CONFIG_USE_IPC is not set */
 #define CONFIG_USE_MEDIA
-#define CONFIG_USE_FMEDIA
+#define CONFIG_USE_FMEDIA_V1
+/* CONFIG_USE_FMEDIA_V2 is not set */
 /* CONFIG_USE_SCMI_MHU is not set */
 /* CONFIG_USE_I2S is not set */
 /* CONFIG_USE_I3C is not set */

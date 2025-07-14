@@ -85,14 +85,14 @@
 typedef struct
 {
     /* fdc instace object */
-    FDcCtrl dc_instance_p[FDCDP_INSTANCE_NUM];
+    FDcCtrl dc_instance_p[FDC_INSTANCE_NUM];
     /* fdp instace object */
-    FDpCtrl dp_instance_p[FDCDP_INSTANCE_NUM];
+    FDpCtrl dp_instance_p[FDP_INSTANCE_NUM];
     /*the intr config of dcdp*/
     FDcDpIntrConfig intr_event[FDCDP_INTR_MAX_NUM];
-    u32 is_ready[FDCDP_INSTANCE_NUM];
-    u32 connect_flg[FDCDP_INSTANCE_NUM];
-    u32 is_initialized[FDCDP_INSTANCE_NUM];
+    u32 is_ready[FDP_INSTANCE_NUM];
+    u32 connect_flg[FDP_INSTANCE_NUM];
+    u32 is_initialized[FDP_INSTANCE_NUM];
     /*clone, horizontal and vertical display*/
     u32 multi_mode; 
 } FDcDp;

@@ -39,6 +39,8 @@ extern "C" {
 /* set the dcdp can use*/
 FError FMediaCtrlProbe(void);
 
+u8 FMediaChannelIsSelected(u32 channel_index);
+
 /* init the media*/
 FError FMediaInit(void);
 

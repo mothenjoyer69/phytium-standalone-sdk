@@ -28,15 +28,15 @@
 #include "fdc.h"
 #include "fdp.h"
 
-extern const  FDpConfig fdp_config[FDCDP_INSTANCE_NUM];
-extern const  FDcConfig fdc_config[FDCDP_INSTANCE_NUM];
+extern const  FDpConfig fdp_config[FDP_INSTANCE_NUM];
+extern const  FDcConfig fdc_config[FDC_INSTANCE_NUM];
 
 const FDcConfig *FDcLookupConfig(u32 instance_id)
 {
     const FDcConfig *cfg_ptr = NULL;
     u32 index;
 
-    for (index = 0; index < (u32)FDCDP_INSTANCE_NUM; index++)
+    for (index = 0; index < (u32)FDC_INSTANCE_NUM; index++)
     {
         if (fdc_config[index].instance_id == instance_id)
         {
@@ -52,7 +52,7 @@ const FDpConfig *FDpLookupConfig(u32 instance_id)
 {
     const FDpConfig *cfg_ptr = NULL;
     u32 index;
-    for (index = 0; index < (u32)FDCDP_INSTANCE_NUM; index++)
+    for (index = 0; index < (u32)FDP_INSTANCE_NUM; index++)
     {
         if (fdp_config[index].instance_id == instance_id)
         {

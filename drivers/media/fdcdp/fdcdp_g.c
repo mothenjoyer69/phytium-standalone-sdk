@@ -29,29 +29,29 @@
 #include "fdp.h"
 #include "fparameters.h"
 
-const FDcConfig fdc_config[FDCDP_INSTANCE_NUM] =
+const FDcConfig fdc_config[FDC_INSTANCE_NUM] =
 {
     [FDCDP_ID0] =
     {
-        .instance_id = FDCDP_ID0,                  /* dc id */
+        .instance_id = FDCDP_ID0,                  /* DC id */
         .dcch_base_addr = FDC0_CHANNEL_BASE_OFFSET, /* DC channel register address*/
         .dcctrl_base_addr = FDC_CTRL_BASE_OFFSET,   /* DC control register address */
         .irq_num = FDCDP_IRQ_NUM,                   /* Device interrupt id */
     },
     [FDCDP_ID1] =
     {
-        .instance_id = FDCDP_ID1,                  /* dc id */
+        .instance_id = FDCDP_ID1,                  /* DC id */
         .dcch_base_addr = FDC1_CHANNEL_BASE_OFFSET, /* DC channel register address*/
         .dcctrl_base_addr = FDC_CTRL_BASE_OFFSET,   /* DC control register address */
         .irq_num = FDCDP_IRQ_NUM,            /* Device interrupt id */
     }
 };
 
-const FDpConfig fdp_config[FDCDP_INSTANCE_NUM] =
+const FDpConfig fdp_config[FDP_INSTANCE_NUM] =
 {
     [FDCDP_ID0] =
     {
-        .instance_id = FDCDP_ID0,                 /* dp id */
+        .instance_id = FDCDP_ID0,                 /* DP id */
         .dp_channe_base_addr = FDP0_CHANNEL_BASE_OFFSET, /* DP channel register address*/
         .dp_phy_base_addr = FDP0_PHY_BASE_OFFSET,    /* DP phy register address */
         .irq_num = FDCDP_IRQ_NUM,           /* Device interrupt id */
@@ -59,7 +59,7 @@ const FDpConfig fdp_config[FDCDP_INSTANCE_NUM] =
 
     [FDCDP_ID1] =
     {
-        .instance_id = FDCDP_ID1,                 /* dp id */
+        .instance_id = FDCDP_ID1,                 /* DP id */
         .dp_channe_base_addr = FDP1_CHANNEL_BASE_OFFSET, /* DP channel register address*/
         .dp_phy_base_addr = FDP1_PHY_BASE_OFFSET,    /* DP phy register address */
         .irq_num = FDCDP_IRQ_NUM,           /* Device interrupt id */

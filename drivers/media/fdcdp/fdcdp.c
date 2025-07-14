@@ -213,6 +213,7 @@ FError FDcDpInitial(FDcDp *instance, u8 channel, u32 width, u32 height)
     FDpAudioSetPara(&instance->dp_instance_p[channel]);
     FDpAudioEnable(&instance->dp_instance_p[channel]);
     instance->is_initialized[channel] = FDCDP_IS_INITIALIZED;
+    instance->has_train_dp[channel] = FDCDP_IS_INITIALIZED;
     FDCDP_DEBUG("FDcDpInitial success,channel:%d", channel);
     return ret;
 }

@@ -3,12 +3,22 @@ PROJECT_DIR = $(CURDIR)
 SDK_DIR ?= $(CURDIR)/../../..
 
 
+include $(PROJECT_DIR)/sdkconfig
+
 USER_CSRC := main.c
-USER_CSRC += $(wildcard  src/*.c)
+USER_CSRC += src/cmd_lvgl.c
+USER_CSRC += src/lvgl_timer.c
+USER_CSRC += src/lvgl_example.c
 
 USER_INCLUDE := $(PROJECT_DIR)	\
-				$(PROJECT_DIR)/inc \
+				$(PROJECT_DIR)/inc
 
+ifdef CONFIG_USE_FMEDIA_V2
+USER_CSRC += src/lvgl_disp_test_v2.c
+endif
+ifdef CONFIG_USE_FMEDIA_V1
+USER_CSRC += src/lvgl_disp_test.c
+endif
 
 include $(SDK_DIR)/tools/build/makeall.mk
 

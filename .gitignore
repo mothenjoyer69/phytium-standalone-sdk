@@ -24,6 +24,7 @@
 *.a
 !libfdcdp_standalone_hard_a32.a
 !libfdcdp_standalone_soft_a32.a
+!fdcdp_v2_standalone_a64.a
 !libfdcdp_standalone_a64.a
 !aarch32_newlibc_standalone.a
 !aarch32_newlibm_standalone.a

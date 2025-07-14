@@ -39,6 +39,10 @@
 #define MAX_LANE_COUNT 0x00002
 #define DP_MAX_SUPPORTED_RATES 4
 #define DP_LINK_STATUS_SIZE	   6
+/* phy register start */
+#define FDP_PHY_MODE_DPX4 0x01
+#define FDP_PHY_MODE_DP_LANE23 0x02 // pciex2+dpx2
+#define FDP_PHY_MODE_DP_LANE01 0x03 // dpx2+satax2
 
 typedef enum
 {
@@ -128,7 +132,7 @@ typedef struct
     u32 bit_depth;
     u8 color_rep_format; /* Color representation format. 0 - RGB , 1 - YCbCr 4:2:2 , 2 - YCbCr 4:4:4 , other - Reserved. */
     u8 clock_mode;       /* clock_mode   Clocking mode for the user data. 0 - asynchronous clock , 1 - synchronous clock. */
-
+    u8 phy_mode;         /* phy_mode     PHY mode for the user data */
 } FDpTransConfig;
 
 typedef struct

@@ -54,11 +54,11 @@
 
 >配置成E2000D，对于其它平台，使用对应的默认配置，如E2000d 32位:
 ```
-$ make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch32_demo_scmi
+$ make load_kconfig LOAD_CONFIG_NAME=pe2202_aarch32_demo_scmi
 ```
 >配置成E2000D，对于其它平台，使用对应的默认配置，如E2000d 64位:
 ```
-$ make load_kconfig LOAD_CONFIG_NAME=e2000d_aarch64_demo_scmi
+$ make load_kconfig LOAD_CONFIG_NAME=pe2202_aarch64_demo_scmi
 ```
 
 - 在host侧完成构建

@@ -3,12 +3,21 @@
 PROJECT_DIR = $(CURDIR)
 SDK_DIR ?= $(CURDIR)/../../..
 
+include $(PROJECT_DIR)/sdkconfig
 
 USER_CSRC := main.c
-USER_CSRC += $(wildcard  src/*.c)
+USER_CSRC += src/cmd_media.c
+USER_CSRC += src/media_timer.c
 
 USER_INCLUDE := $(PROJECT_DIR)	\
 				$(PROJECT_DIR)/inc
+
+ifdef CONFIG_USE_FMEDIA_V2
+USER_CSRC += src/media_test_example_v2.c
+endif
+ifdef CONFIG_USE_FMEDIA_V1
+USER_CSRC += src/media_test_example.c
+endif
 
 
 include $(SDK_DIR)/tools/build/makeall.mk

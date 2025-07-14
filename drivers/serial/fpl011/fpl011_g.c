@@ -49,7 +49,8 @@ const FPl011Config FPl011ConfigTable[FUART_NUM] =
         .base_address = FUART0_BASE_ADDR,
         .ref_clock_hz = FUART0_CLK_FREQ_HZ,
         .irq_num = FUART0_IRQ_NUM,
-        .baudrate = UART_DEFAULT_BAUD_RATE
+        .baudrate = UART_DEFAULT_BAUD_RATE,
+        .init_flg = 0
     },
 #endif
 #if defined(FUART1_ID)
@@ -58,7 +59,8 @@ const FPl011Config FPl011ConfigTable[FUART_NUM] =
         .base_address = FUART1_BASE_ADDR,
         .ref_clock_hz = FUART1_CLK_FREQ_HZ,
         .irq_num = FUART1_IRQ_NUM,
-        .baudrate = UART_DEFAULT_BAUD_RATE
+        .baudrate = UART_DEFAULT_BAUD_RATE,
+        .init_flg = 0
     },
 #endif
 #if defined(FUART2_ID)
@@ -67,7 +69,8 @@ const FPl011Config FPl011ConfigTable[FUART_NUM] =
         .base_address = FUART2_BASE_ADDR,
         .ref_clock_hz = FUART2_CLK_FREQ_HZ,
         .irq_num = FUART2_IRQ_NUM,
-        .baudrate = UART_DEFAULT_BAUD_RATE
+        .baudrate = UART_DEFAULT_BAUD_RATE,
+        .init_flg = 0
     },
 #endif
 
@@ -77,7 +80,8 @@ const FPl011Config FPl011ConfigTable[FUART_NUM] =
         .base_address = FUART3_BASE_ADDR,
         .ref_clock_hz = FUART3_CLK_FREQ_HZ,
         .irq_num = FUART3_IRQ_NUM,
-        .baudrate = UART_DEFAULT_BAUD_RATE
+        .baudrate = UART_DEFAULT_BAUD_RATE,
+        .init_flg = 0
     }
 #endif 
 

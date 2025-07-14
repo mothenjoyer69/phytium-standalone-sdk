@@ -118,6 +118,11 @@ SOURCE_DEFINED_LIBS ?=
 ifdef CONFIG_CHERRY_USB_PORT_STATIC_LIB
 include $(SDK_DIR)/third-party/cherryusb/include_libs.mk
 endif
+
+ifdef CONFIG_USE_FMEDIA_V2
+include $(SDK_DIR)/drivers/include.mk
+endif
+
 BAREMETAL_LIBS += $(SOURCE_DEFINED_LIBS)
 
 ifdef CONFIG_USE_BAREMETAL

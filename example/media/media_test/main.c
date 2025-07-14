@@ -33,10 +33,10 @@
 
 #ifdef CONFIG_USE_LETTER_SHELL
 #include "shell_port.h"
+#include "media_timer.h"
 #endif
 
 #include "media_test_example.h"
-
 /************************** Constant Definitions *****************************/
 
 /**************************** Type Definitions *******************************/

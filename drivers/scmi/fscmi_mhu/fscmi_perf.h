@@ -65,10 +65,11 @@ struct FScmiMsgRespPerfDomainAttributes {
 #define SUPPORTS_SET_PERF_LVL(x)	((x) & BIT(30))
 #define SUPPORTS_PERF_LIMIT_NOTIFY(x)	((x) & BIT(29))
 #define SUPPORTS_PERF_LEVEL_NOTIFY(x)	((x) & BIT(28))
-	u32 rate_limit_us;
-	u32 sustained_freq_khz;
-	u32 sustained_perf_level;
-	u8 name[FSCMI_MAX_STR_SIZE];
+#define SUPPORTS_FAST_CHANNEL(x)	((x) & BIT(27))
+	u32 rate_limit_us; /* 连续请求的最小时间间隔 当前为1000us */
+	u32 sustained_freq; /* 持续频率 */
+	u32 sustained_perf_level;/* 持续性能等级 */
+	u8 name[FSCMI_MAX_STR_SIZE]; /* Domain name */
 };
 
 struct FScmiMsgPerfDescribeLevels {

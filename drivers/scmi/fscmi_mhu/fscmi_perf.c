@@ -41,6 +41,9 @@
 #define FSCMI_PERF_INFO(format, ...)    FT_DEBUG_PRINT_I(FSCMI_PERF_DEBUG_TAG, format, ##__VA_ARGS__)
 #define FSCMI_PERF_DEBUG(format, ...)   FT_DEBUG_PRINT_D(FSCMI_PERF_DEBUG_TAG, format, ##__VA_ARGS__)
 
+#define KHZ_TO_HZ   1000
+#define MHZ_TO_HZ   1000000
+
 static struct FScmiTransferInfo *info = NULL;
 
 static FError FScmiPerfGetVersion(FScmi *instance_p,u32  *rev_info)
@@ -147,16 +150,15 @@ static FError FScmiPerfDomainAttributesGet(FScmi *instance_p, u32 domain, struct
     dom_info->set_perf = SUPPORTS_SET_PERF_LVL(flags);
     dom_info->perf_limit_notify = SUPPORTS_PERF_LIMIT_NOTIFY(flags);
     dom_info->perf_level_notify = SUPPORTS_PERF_LEVEL_NOTIFY(flags);
-    dom_info->sustained_freq_khz = attr->sustained_freq_khz;
+    dom_info->fast_channel = SUPPORTS_FAST_CHANNEL(flags);
+    dom_info->sustained_freq = attr->sustained_freq;
     dom_info->sustained_perf_level = attr->sustained_perf_level;
-    if (!dom_info->sustained_freq_khz ||
-        !dom_info->sustained_perf_level)
-        /* CPUFreq converts to kHz, hence default 1000 */
-        dom_info->mult_factor =	1000;
+    if (instance_p->revision.major_ver == 2 && instance_p->revision.minor_ver == 1)
+        dom_info->mult_factor =	1;
     else
-        dom_info->mult_factor =
-                (dom_info->sustained_freq_khz * 1000) /
-                dom_info->sustained_perf_level;
+        /* CPUFreq converts to kHz, hence default 1000 */
+        dom_info->mult_factor =(dom_info->sustained_freq / dom_info->sustained_perf_level) * KHZ_TO_HZ;
+    FSCMI_PERF_INFO("mult_factor %u",dom_info->mult_factor);
     strlcpy(dom_info->name, (char *)attr->name, FSCMI_MAX_STR_SIZE);
     
     return FT_SUCCESS;
@@ -222,8 +224,10 @@ static FError FScmiPerfDescribeLevelsGet(FScmi *instance_p, u32 domain, struct F
 			opp->perf_val = level_info->opp[cnt].perf_val;
 			opp->power = level_info->opp[cnt].power;
 			opp->trans_latency_us = level_info->opp[cnt].transition_latency_us;
-
-			FSCMI_PERF_INFO("Level %d: %u KHz Power cost%d Latency %dus\n", cnt, opp->perf_val, opp->power, opp->trans_latency_us);
+            if (perf_dom->mult_factor == KHZ_TO_HZ)
+			    FSCMI_PERF_INFO("Level %d: %u KHz Power cost %d Latency %uus\n", cnt, opp->perf_val, opp->power, opp->trans_latency_us);
+            else
+			    FSCMI_PERF_INFO("Level %d: %u Hz Power cost %d Latency %uus\n", cnt, opp->perf_val, opp->power, opp->trans_latency_us);
 		}
 
 		tot_opp_cnt += num_returned;
@@ -239,86 +243,6 @@ static FError FScmiPerfDescribeLevelsGet(FScmi *instance_p, u32 domain, struct F
     return FT_SUCCESS;
 }
 
-_UNUSED static FError FScmiPerfLimitsSet(FScmi *instance_p, u32 domain, u32 max_perf, u32 min_perf)
-{
-    FASSERT(instance_p != NULL);
-    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
-    FASSERT(domain < instance_p->perf.num_domains);
-
-    FError ret;
-    struct FScmiPerfSetLimits *limits;
-
-    if (info == NULL)
-    {
-        FSCMI_PERF_ERROR("Info data structure not found,please check initialization, protocol id is %d",SCMI_PROTOCOL_PERF);
-        return FSCMI_ERROR_NULL_POINTER;
-    }
-
-    /* Prepare hdr packaging */
-    ret = FScmiMessageInit(instance_p, PERF_LIMITS_SET, SCMI_PROTOCOL_PERF, sizeof(*limits), 0,info->tx.buf);
-    if(ret != FT_SUCCESS)
-    {
-        FSCMI_PERF_ERROR("Prepare hdr packaging is error ,protocol id is %d",SCMI_PROTOCOL_PERF);
-        return ret;
-    }
-
-    limits = (struct FScmiPerfSetLimits *)info->tx.buf;
-    limits->domain = domain;
-    limits->max_level = max_perf;
-    limits->min_level = min_perf;
-
-    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_PERF, FALSE);
-    if(ret != FT_SUCCESS)
-    {
-        FSCMI_PERF_ERROR("Transport package error,protocol id is %d",SCMI_PROTOCOL_PERF);
-        return ret;
-    }
-
-    FSCMI_PERF_INFO("FScmiPerfLimitsSet domain:%d max_level:%d KHz, min_level:%d KHz.",limits->domain,limits->max_level,limits->min_level);
-    //FSCMI_PERF_INFO("FScmiPerfLimitsSet status:%d.",(int)instance_p->info->hdr.status);
-    return FT_SUCCESS;
-}
-
-_UNUSED static FError FScmiPerfLimitsGet(FScmi *instance_p, u32 domain, u32 *max_perf, u32 *min_perf)
-{
-    FASSERT(instance_p != NULL);
-    FASSERT(max_perf != NULL);
-    FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
-    FASSERT(domain < instance_p->perf.num_domains);
-
-    FError ret;
-    struct FScmiPerfGetLimits *limits;
-
-    if (info == NULL)
-    {
-        FSCMI_PERF_ERROR("Info data structure not found,please check initialization, protocol id is %d",SCMI_PROTOCOL_PERF);
-        return FSCMI_ERROR_NULL_POINTER;
-    }
-
-    /* Prepare hdr packaging */
-    ret = FScmiMessageInit(instance_p, PERF_LIMITS_GET, SCMI_PROTOCOL_PERF, sizeof(u32), 0,info->tx.buf);
-    if(ret != FT_SUCCESS)
-    {
-        FSCMI_PERF_ERROR("Prepare hdr packaging is error ,protocol id is %d",SCMI_PROTOCOL_PERF);
-        return ret;
-    }
-
-    *(u32 *)info->tx.buf = domain;
-    
-    ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_PERF, FALSE);
-    if(ret != FT_SUCCESS)
-    {
-        FSCMI_PERF_ERROR("Transport package error,protocol id is %d",SCMI_PROTOCOL_PERF);
-        return ret;
-    }
-    limits = (struct FScmiPerfGetLimits *)info->rx.buf;
-
-    *max_perf = limits->max_level;
-    *min_perf = limits->min_level;
-    FSCMI_PERF_INFO("FScmiPerfLimitsGet domain:%d, max_level:%d KHz, min_level:%d KHz.",domain,*max_perf,*min_perf);
-    return FT_SUCCESS;
-}
-
 static FError FScmiPerfLevelSet(FScmi *instance_p, u32 domain, u32 level)
 {
     FASSERT(instance_p != NULL);
@@ -327,6 +251,8 @@ static FError FScmiPerfLevelSet(FScmi *instance_p, u32 domain, u32 level)
 
     FError ret;
     struct FScmiPerfSetLevel *lvl;
+    struct FScmiPerfInfo *pi = &instance_p->perf;
+	struct FPerfDomInfo *dom = pi->dom_info + domain;
 
     if (info == NULL)
     {
@@ -351,7 +277,10 @@ static FError FScmiPerfLevelSet(FScmi *instance_p, u32 domain, u32 level)
         FSCMI_PERF_ERROR("Transport package error,protocol id is %d",SCMI_PROTOCOL_PERF);
         return ret;
     }
-    FSCMI_PERF_INFO("FScmiPerfLevelSet domain:%u level:%u KHz.",lvl->domain,lvl->level);
+    if(dom->mult_factor == KHZ_TO_HZ)
+        FSCMI_PERF_INFO("FScmiPerfLevelSet domain:%u level:%u KHz.",lvl->domain,lvl->level);
+    else
+        FSCMI_PERF_INFO("FScmiPerfLevelSet domain:%u level:%u Hz.",lvl->domain,lvl->level);
     return FT_SUCCESS;
 }
 
@@ -361,6 +290,8 @@ static FError FScmiPerfLevelGet(FScmi *instance_p, u32 domain, u32 *level)
     FASSERT(level != NULL);
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
     FASSERT(domain < instance_p->perf.num_domains);
+    struct FScmiPerfInfo *pi = &instance_p->perf;
+	struct FPerfDomInfo *dom = pi->dom_info + domain;
 
     FError ret;
 
@@ -388,7 +319,10 @@ static FError FScmiPerfLevelGet(FScmi *instance_p, u32 domain, u32 *level)
     }
 
     *level = *(u32 *)info->rx.buf;
-    FSCMI_PERF_INFO("FScmiPerfLevelGet domain:%d level:%u KHz.",domain,*level);
+    if(dom->mult_factor == KHZ_TO_HZ)
+        FSCMI_PERF_INFO("FScmiPerfLevelGet domain:%d level:%u KHz.",domain,*level);
+    else
+        FSCMI_PERF_INFO("FScmiPerfLevelGet domain:%d level:%u Hz.",domain,*level);
     return FT_SUCCESS;
 }
 
@@ -525,11 +459,18 @@ FError FScmiPerfInit(FScmi *instance_p, boolean poll_completion)
             FSCMI_PERF_ERROR("Can't get version,please check mem_address or chan_id.Error code:0x%x.",ret);
             return FSCMI_ERROR_REQUEST;
         }
-        FSCMI_PERF_INFO("SCMI Perf opp_count:%d,sustained_freq_khz:%u KHz,sustained_perf_level:%u KHz,mult_factor:%d Hz,name:%s.\n", dom->opp_count,
-                                                                                                                                dom->sustained_freq_khz,
+        if (dom->mult_factor == KHZ_TO_HZ)
+            FSCMI_PERF_INFO("SCMI Perf opp_count:%d,sustained_freq:%u KHz,sustained_perf_level:%u KHz,mult_factor:%d Hz,name:%s.\n", dom->opp_count,
+                                                                                                                                dom->sustained_freq,
                                                                                                                                 dom->sustained_perf_level,
                                                                                                                                 dom->mult_factor,
                                                                                                                                 dom->name);
+        else
+            FSCMI_PERF_INFO("SCMI Perf opp_count:%d,sustained_freq:%u Hz,sustained_perf_level:%u Hz,mult_factor:%d Hz,name:%s.\n", dom->opp_count,
+                                                                                                                              dom->sustained_freq,
+                                                                                                                              dom->sustained_perf_level,
+                                                                                                                              dom->mult_factor,
+                                                                                                                              dom->name);
     }
     
     return FT_SUCCESS;

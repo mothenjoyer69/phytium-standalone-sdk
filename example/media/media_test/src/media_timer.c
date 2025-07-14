@@ -33,6 +33,12 @@
 #include "fparameters.h"
 #include "fdebug.h"
 #include "fassert.h"
+
+#include "sdkconfig.h"
+#ifndef SDK_CONFIG_H__
+    #warning "Please include sdkconfig.h"
+#endif
+
 #ifdef CONFIG_USE_LETTER_SHELL
 #include "shell_port.h"
 

@@ -100,5 +100,10 @@ menu "Soc configuration"
         bool "Use uart2"
     endchoice # DEBUG_PRINT_UART
 
+    config UART_INIT_NOT_CLR_INTR
+        bool "uart init not clear intr flag(openamp for linux)"
+        default n
+        help
+            Enable uart init function for print,but not clear intr flag.
 
 endmenu

@@ -116,6 +116,10 @@ enum
 #define SHELL_BOARD         "D2000-TEST-BOARD  "
 #elif defined(CONFIG_PD2308_DEMO_BOARD)
 #define SHELL_BOARD         "PD2308-DEMO-BOARD  "
+#elif defined(CONFIG_PD2408_TEST_A_BOARD)
+#define SHELL_BOARD         "PD2408-TEST-A-BOARD  "
+#elif defined(CONFIG_PD2408_TEST_B_BOARD)
+#define SHELL_BOARD         "PD2408-TEST-B-BOARD  "
 #else
 #define SHELL_BOARD         "Customization-BOARD  "
 #endif

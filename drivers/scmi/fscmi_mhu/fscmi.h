@@ -141,8 +141,9 @@ struct FPerfDomInfo {
 	boolean set_perf;
 	boolean perf_limit_notify;
 	boolean perf_level_notify;
+	boolean fast_channel;
 	u32 opp_count;
-	u32 sustained_freq_khz;
+	u32 sustained_freq;
 	u32 sustained_perf_level;
 	u32 mult_factor;
 	char name[FSCMI_MAX_STR_SIZE];

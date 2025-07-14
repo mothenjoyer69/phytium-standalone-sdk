@@ -50,6 +50,8 @@ typedef struct
 /*detect the hpd status*/
 void FMediaHpdDetect(void);
 
+u8 FMediaChannelIsSelected(u32 channel_index);
+
 /*init the media control*/
 FError FMediaCtrlProbe(void);
 
@@ -63,7 +65,7 @@ void FMediaInterruptDeinit(void);
 void FMediaDeInit(u32 index);
 
 /*the demo for testing the media*/
-void FMediaDisplayDemo(void);
+void FMediaDisplayDemo(u32 index);
 
 /*dump the register*/
 void FMediaDebug(u32 id);

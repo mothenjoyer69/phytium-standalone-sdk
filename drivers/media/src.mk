@@ -1,4 +1,4 @@
-ifdef CONFIG_USE_FMEDIA
+ifdef CONFIG_USE_FMEDIA_V1
 DRIVERS_CSRCS += fdcdp_crtc.c \
 				fdcdp.c \
 				fdcdp_aux.c \
@@ -13,5 +13,8 @@ DRIVERS_CSRCS += fdcdp_crtc.c \
 				fdc.c 
 endif
 
+ifdef CONFIG_USE_FMEDIA_V2
+
+endif
 
 

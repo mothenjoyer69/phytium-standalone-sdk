@@ -46,7 +46,6 @@ static void FPl011StubHandler(void *Args, u32 Event,
                               u32 ByteCount);
 /*****************************************************************************/
 
-
 FError FPl011CfgInitialize(FPl011 *uart_p, FPl011Config *config)
 {
     u32 reg_value = 0;
@@ -94,8 +93,12 @@ FError FPl011CfgInitialize(FPl011 *uart_p, FPl011Config *config)
         FUART_WRITEREG32(uart_p->config.base_address, FPL011IFLS_OFFSET, reg_value);
 
         /* Disable all interrupts, polled mode is the default */
-        reg_value = 0;
-        FUART_WRITEREG32(uart_p->config.base_address, FPL011IMSC_OFFSET, reg_value);
+
+        if(!(config->init_flg & FPL011_INIT_NEED_NOT_CLEAN_ISR_MASK) )
+        {
+            reg_value = 0;
+            FUART_WRITEREG32(uart_p->config.base_address, FPL011IMSC_OFFSET, reg_value);
+        }
     }
 
     return FT_SUCCESS;

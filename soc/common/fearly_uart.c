@@ -31,7 +31,7 @@
 #include "fio.h"
 #include "fparameters.h"
 #include "fearly_uart.h"
-
+#include "sdkconfig.h"
 
 #if defined(CONFIG_USE_SERIAL_V2) && defined(CONFIG_DEFAULT_DEBUG_PRINT_UART2)
 
@@ -99,15 +99,13 @@ void FEarlyUartProbe(void)
     FPl011Config config;
     FInitializePrintf(&OutByte);
     config = *FPl011LookupConfig(EARLY_UART_CTRL_ID);
+
+#ifdef CONFIG_UART_INIT_NOT_CLR_INTR
+    config.init_flg = FPL011_INIT_NEED_NOT_CLEAN_ISR_MASK;/* bit 0 is 1: not need clean isr mask. */
+#endif
     FPl011CfgInitialize(&early_uart, &config);
     FPl011SetOptions(&early_uart, FPL011_OPTION_UARTEN | FPL011_OPTION_RXEN | FPL011_OPTION_TXEN | FPL011_OPTION_FIFOEN);
     return;
 }
-/************************** Constant Definitions *****************************/
 
-/************************** Variable Definitions *****************************/
-
-/***************** Macros (Inline Functions) Definitions *********************/
-
-/*****************************************************************************/
 #endif

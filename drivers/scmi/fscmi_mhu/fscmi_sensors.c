@@ -197,7 +197,7 @@ _UNUSED static int FScmiSensorsTripPointSet(FScmi *instance_p,u32 sensor_id, u8 
     trip = (struct FScmiMsgSetSensorTripPoint *)info->tx.buf;
 	trip->id = sensor_id;
 	trip->event_control = evt_cntl;
-    trip->value_low = trip_value & 0xffffffff;
+    trip->value_low = trip_value & BIT_MASK(32);
     trip->value_high = trip_value >> 32;
 
     ret = FScmiDoTransport(instance_p, info, SCMI_PROTOCOL_SENSOR, FALSE);
@@ -270,7 +270,7 @@ static FError FScmiSensorsReadingGet(FScmi *instance_p,u32 sensor_id, boolean as
     /* Fill in the obtained parameters */
     u32 *pval = (u32 *)info->rx.buf;
     *value = *pval;
-    *value |= (s64)(*(pval +1)) << 32;
+    *value |= (s64)(*(pval +1)) << 32;/* 负数位 */
     return FT_SUCCESS;
 }
 
@@ -287,13 +287,29 @@ FError FScmiSensorGetTemp(FScmi *instance_p, u32 sensor_id,s64 *temp)
     FASSERT(instance_p != NULL);
     FASSERT(temp != NULL);
     FASSERT(instance_p->is_ready == FT_COMPONENT_IS_READY);
+    u32 zero_mark = 0;
 
     if(instance_p->sensors.num_sensors > 0 && instance_p->sensors.num_sensors > sensor_id)
     {
         if (instance_p->sensors.sensor_info[sensor_id].type == DEGRESS_C)
         {
             FScmiSensorsReadingGet(instance_p, sensor_id, FALSE, temp);
-            FSCMI_SENSOR_INFO("FScmiSensorsReadingGet type DEGRESS_C value: %d `C.",*temp);
+            zero_mark = (*temp >> 32) & 0x1;
+            if (instance_p->revision.major_ver == 2 && instance_p->revision.minor_ver < 1)
+            {
+                if(!zero_mark)
+                    FSCMI_SENSOR_INFO("FScmiSensorsReadingGet type DEGRESS_C value: %d °C.",*temp & BIT_MASK(32));
+                else
+                    FSCMI_SENSOR_INFO("FScmiSensorsReadingGet type DEGRESS_C value: - %d °C.",*temp & BIT_MASK(32));
+            }
+            else
+            {
+                /* 单位0.001摄氏度，需要除以1000转换为摄氏度 */
+                if(!zero_mark)
+                    FSCMI_SENSOR_INFO("FScmiSensorsReadingGet type DEGRESS_C value: %d °C.",(*temp & BIT_MASK(32)) / 1000);
+                else
+                    FSCMI_SENSOR_INFO("FScmiSensorsReadingGet type DEGRESS_C value: - %d °C.",(*temp & BIT_MASK(32)) / 1000);
+            }
         }
     }
     else

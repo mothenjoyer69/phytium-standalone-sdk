@@ -35,6 +35,7 @@
 #include "fsleep.h"
 #include "fdebug.h"
 #include "fmmu.h"
+#include "fkernel.h"
 #include "fprintk.h"
 #include "fgeneric_timer.h"
 
@@ -52,6 +53,8 @@
 #include "fdebug.h"
 
 #define SCMI_MHU_FCHAN_ID   0U
+#define KHZ_TO_HZ   1000
+#define MHZ_TO_HZ   1000000
 
 static FScmi scmi;
 static struct FScmiConfig scmi_config;
@@ -102,7 +105,23 @@ int FScmiMhuSearchExample(void)
     {
         printf("FScmiSensorGet:id:%d,type:%d,name:%s.\r\n", scmi.sensors.sensor_info[i].id, scmi.sensors.sensor_info[i].type, scmi.sensors.sensor_info[i].name);
         ret = FScmiSensorGetTemp(&scmi, i, &temp);
-        f_printk("Get temperature value:%lld `C.\r\n",temp);
+        u32 zero_mark = 0;
+        zero_mark = (temp >> 32) & 0x1;
+        if (pinfo->major_ver == 2 && pinfo->minor_ver < 1)
+        {
+            if(!zero_mark)
+                printf("Get temperature value:: %d °C.",temp & BIT_MASK(32));
+            else
+                printf("Get temperature value:: - %d °C.",temp & BIT_MASK(32));
+        }
+        else
+        {
+            /* 单位0.001摄氏度，需要除以1000转换为摄氏度 */
+            if(!zero_mark)
+                printf("Get temperature value:: %d °C.",(temp & BIT_MASK(32)) / 1000);
+            else
+                printf("Get temperature value:: - %d °C.",(temp & BIT_MASK(32)) / 1000);
+        }
         if (ret != FT_SUCCESS)
         {
             return -2;
@@ -114,15 +133,22 @@ int FScmiMhuSearchExample(void)
     for (i = 0; i < scmi.perf.num_domains; i++)
     {
         struct FPerfDomInfo *dom = pinfo->dom_info + i;
-        printf("SCMI Perf opp_count:%d,sustained_freq_khz:%u KHz,sustained_perf_level:%u KHz,mult_factor:%d Hz,name:%s.\n", dom->opp_count,
-                                                                                                                            dom->sustained_freq_khz,
+        if (dom->mult_factor == KHZ_TO_HZ)
+            printf("SCMI Perf opp_count:%d,sustained_freq:%u KHz,sustained_perf_level:%u KHz,mult_factor:%d Hz,name:%s.\n", dom->opp_count,
+                                                                                                                            dom->sustained_freq,
+                                                                                                                            dom->sustained_perf_level,
+                                                                                                                            dom->mult_factor,
+                                                                                                                            dom->name);
+        else
+            printf("SCMI Perf opp_count:%d,sustained_freq:%u Hz,sustained_perf_level:%u Hz,mult_factor:%d Hz,name:%s.\n", dom->opp_count,
+                                                                                                                            dom->sustained_freq,
                                                                                                                             dom->sustained_perf_level,
                                                                                                                             dom->mult_factor,
                                                                                                                             dom->name);
         for (opp_num = 0; opp_num < dom->opp_count ; opp_num++)
         {
             FScmiDvfsFreqGet(&scmi, i, &freq);
-            printf("FreqNow domains_id:%d,frep:%dMHz.\r\n",i,freq/1000000);
+            printf("FreqNow domains_id:%u,frep:%llu MHz.\r\n",i,freq/MHZ_TO_HZ);
             FScmiDvfsFreqSet(&scmi, i, FScmiPerfGetOppFreq(&scmi,i,opp_num));
             if (ret != FT_SUCCESS)
             {
@@ -131,7 +157,7 @@ int FScmiMhuSearchExample(void)
             else
             {
                 fsleep_millisec(2);/*等待频率设置生效,延时量参考opp[opp_num].trans_latency_us*/
-                printf("FreqSet domains_id:%d,frep:%dMHz.\r\n",i,FScmiPerfGetOppFreq(&scmi,i,opp_num)/1000000);
+                printf("FreqSet domains_id:%u,frep:%llu MHz.\r\n",i,FScmiPerfGetOppFreq(&scmi,i,opp_num)/MHZ_TO_HZ);
                 FScmiDvfsFreqGet(&scmi, i, &freq);
                 if (ret != FT_SUCCESS)
                 {
@@ -143,7 +169,7 @@ int FScmiMhuSearchExample(void)
                     {
                         /*code*/
                     }
-                    printf("FreqGet domains_id:%d,frep:%uMHz.\r\n", i , freq/1000000);
+                    printf("FreqGet domains_id:%d,frep:%llu MHz.\r\n", i , freq/MHZ_TO_HZ);
                 }
             }
             printf("\r\n");

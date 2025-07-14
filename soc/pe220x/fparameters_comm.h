@@ -539,7 +539,8 @@ extern "C"
 #define   FDCDP_ID0  0
 #define   FDCDP_ID1  1
 
-#define   FDCDP_INSTANCE_NUM 2
+#define   FDP_INSTANCE_NUM 2
+#define   FDC_INSTANCE_NUM 2
 
 #define FDC_CTRL_BASE_OFFSET 0x32000000U
 

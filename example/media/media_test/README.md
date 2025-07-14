@@ -6,8 +6,8 @@
 
 DC 是一个显示控制器，主要完成将 CPU/GPU/VPU 处理后的图像数据，按照 Display 协议处理后送给 DP PHY 接入显示器。
 
-本司E2000系列型号芯片采用DisplayPort1.4协议，兼容 DisplayPort1.4/Embedded DisplayPort1.3 协议。
-本例程主要展示本司E2000系列芯片DC显示驱动功能。
+本司E2000/PD2408系列型号芯片采用DisplayPort1.4协议，兼容 DisplayPort1.4/Embedded DisplayPort1.3 协议。
+本例程主要展示本司E2000/PD2408系列芯片DC显示驱动功能。
 
 ## 2. 如何使用例程
 
@@ -15,7 +15,7 @@ DC 是一个显示控制器，主要完成将 CPU/GPU/VPU 处理后的图像数�
 
 本例程需要用到
 
-- Phytium开发板/E2000Q/E2000D
+- Phytium开发板/E2000Q/E2000D/PD2408 TEST-A/PD2408 TEST-B开发板
 - 显示器及连接线
 - [Phytium Standalone SDK](https://gitee.com/phytium_embedded/phytium-standalone-sdk)
 
@@ -28,6 +28,7 @@ DC 是一个显示控制器，主要完成将 CPU/GPU/VPU 处理后的图像数�
 - E2000Q 
 - E2000D 
 - Phytium开发板
+- PD2408 TEST-A/B
 
 以E20000D为例：
 本例程所需的硬件设备包括
@@ -67,7 +68,7 @@ DC 是一个显示控制器，主要完成将 CPU/GPU/VPU 处理后的图像数�
 
 >配置成E2000，对于其它平台，使用对应的默认配置
 ```
-$ make load_kconfig LOAD_CONFIG_NAME=pe2202_aarch32_demo_media
+$ make load_kconfig LOAD_CONFIG_NAME=pe2202_aarch64_demo_media
 ```
 - 在host侧完成构建
 

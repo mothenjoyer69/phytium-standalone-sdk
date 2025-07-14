@@ -44,7 +44,13 @@ extern "C" {
 #else
 #include "lvgl-8.3/lvgl.h"
 #endif
+#ifdef CONFIG_USE_FMEDIA_V1
 #include "fdcdp.h"
+#endif
+
+#ifdef CONFIG_USE_FMEDIA_V2
+#include "fdcdp_v2.h"
+#endif
 
 
 /* Initialize low level display driver */

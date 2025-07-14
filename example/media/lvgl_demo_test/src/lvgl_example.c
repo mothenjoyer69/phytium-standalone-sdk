@@ -26,8 +26,6 @@
  */
 #include <stdbool.h>
 #include <stdio.h>
-#include "fdcdp.h"
-#include "fdp_hw.h"
 #include "ferror_code.h"
 #include "fgeneric_timer.h"
 #include "finterrupt.h"
@@ -146,10 +144,10 @@ void widgets(void)
 /* function of media example */
 FError FMediaLvglExample(void)
 {
-    FError ret = FDP_SUCCESS;
+    FError ret = FT_SUCCESS;
 
     ret = FMediaDispInit();
-    if (ret != FDP_SUCCESS)
+    if (ret != FT_SUCCESS)
     {
         printf("FMediaDispInit running error!\n");
         goto err;
@@ -172,11 +170,11 @@ err:
     /* print message on example run result */
     if (0 == ret)
     {
-        printf("%s@%d: Serial poll example success !!! \r\n", __func__, __LINE__);
+        printf("%s@%d: Media poll example success !!! \r\n", __func__, __LINE__);
     }
     else
     {
-        printf("%s@%d: Serial poll example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
+        printf("%s@%d: Media poll example failed !!!, ret = %d \r\n", __func__, __LINE__, ret);
     }
 
     return ret;

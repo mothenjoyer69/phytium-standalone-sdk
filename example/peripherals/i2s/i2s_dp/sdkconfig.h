@@ -153,7 +153,8 @@
 /* CONFIG_USE_PWM is not set */
 /* CONFIG_USE_IPC is not set */
 #define CONFIG_USE_MEDIA
-#define CONFIG_USE_FMEDIA
+#define CONFIG_USE_FMEDIA_V1
+/* CONFIG_USE_FMEDIA_V2 is not set */
 /* CONFIG_USE_SCMI_MHU is not set */
 #define CONFIG_USE_I2S
 

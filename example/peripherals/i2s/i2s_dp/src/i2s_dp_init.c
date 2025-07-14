@@ -16,7 +16,7 @@
  *
  * FilePath: i2s_dp_init.c
  * Created Date: 2023-10-07 16:48:37
- * Last Modified: 2023-12-21 16:21:06
+ * Last Modified: 2025-07-08 15:38:05
  * Description:  This file is for the I2S DP init example function implmentation.
  *
  * Modify History:
@@ -40,9 +40,9 @@
 #include "fcpu_info.h"
 
 #include "fdcdp.h"
-#include "fdc.h"
 #include "fdp_hw.h"
-#include "fdc_hw.h"
+#include "fdcdp_crtc.h"
+#include "fdcdp_reg.h"
 
 #include "i2s_dp_init.h"
 /***************** Macros (Inline Functions) Definitions *********************/
@@ -71,7 +71,31 @@ static const FuserCfg user_cfg = {
     .height = 480,
     .multi_mode = 0/*0:clone, 1 :horz, 2:vert*/
 };
+
+// 通道组合
+#define CHANNEL_NONE     0x0  /*不选择*/
+#define CHANNEL_DP_0        0x1  /*通道0*/
+#define CHANNEL_DP_1        0x2  /*通道1*/
+#define CHANNEL_DP_2        0x4  /*通道2*/
+#define CHANNEL_DP_0_1      (CHANNEL_DP_0 | CHANNEL_DP_1)    /*通道0 1*/
+#define CHANNEL_DP_0_2      (CHANNEL_DP_0 | CHANNEL_DP_2)    /*通道0 2*/
+#define CHANNEL_DP_1_2      (CHANNEL_DP_1 | CHANNEL_DP_2)    /*通道1 2*/
+#define CHANNEL_DP_ALL      (CHANNEL_DP_0 | CHANNEL_DP_1 | CHANNEL_DP_2)  /*通道0 1 2*/
+
+static u32 channel_mask = CHANNEL_DP_0_1;  /* 默认选择双通道*/
 /***************** functions*************************************************/
+/**
+ * @name: FMediaChannelIsSelected
+ * @msg:  the channel for testing the media
+ * @return Null
+ */
+u8 FMediaChannelIsSelected(u32 channel_index) {
+    if (channel_index < FDP_INSTANCE_NUM) {
+        return (channel_mask >> channel_index) & 0x1;
+    }
+    return 0;
+}
+
 /**
  * @name: FMediaCtrlProbe
  * @msg:  init the media control
@@ -82,10 +106,13 @@ FError FMediaCtrlProbe(void)
     FError ret = FDP_SUCCESS;
     u32 index;
 
-    for (index = 0; index < FDCDP_INSTANCE_NUM; index ++)
+   for (index = 0; index < FDC_INSTANCE_NUM; index ++)
     {
         FDcDpCfgInitialize(&dcdp_config, index);
         dcdp_config.dc_instance_p[index].config = *FDcLookupConfig(index);
+    }
+    for (index = 0; index < FDP_INSTANCE_NUM; index ++)
+    {
         dcdp_config.dp_instance_p[index].config = *FDpLookupConfig(index);
     }
     return ret;
@@ -100,8 +127,6 @@ FError FMediaInit(void)
 {
     FError ret = FDP_SUCCESS;
     u32 index;
-    u32 start_index;
-    u32 end_index;
 
     ret = FMediaCtrlProbe();
     if (ret != FDP_SUCCESS)
@@ -109,50 +134,38 @@ FError FMediaInit(void)
         printf("FMediaCtrlProbe probe error.\r\n");
     }
     /*设置用户参数*/
-    u32 channel = 2;/* 0 or 1 or 2*/
-    if (channel == FDCDP_INSTANCE_NUM)
+  for (index = 0; index < FDP_INSTANCE_NUM; index ++)
     {
-        start_index = 0;
-        end_index = FDCDP_INSTANCE_NUM;
-    }
-    else
-    {
-        start_index = channel;
-        end_index = channel + 1;
-    }
-    dcdp_config.multi_mode = user_cfg.multi_mode;
-    for (index = start_index; index < end_index; index ++)
-    {
-        dcdp_config.dp_instance_p[index].trans_config.bit_depth = user_cfg.bit_depth;
+        if (FMediaChannelIsSelected(index))
+        {
+            dcdp_config.dp_instance_p[index].trans_config.bit_depth = user_cfg.bit_depth;
 
-        dcdp_config.dc_instance_p[index].crtc.bpc = user_cfg.bpc;
+            dcdp_config.dc_instance_p[index].crtc.bpc = user_cfg.bpc;
 
-        dcdp_config.dc_instance_p[index].color_depth = user_cfg.color_depth;
+            dcdp_config.dc_instance_p[index].color_depth = user_cfg.color_depth;
 
-        dcdp_config.dp_instance_p[index].trans_config.clock_mode = user_cfg.clock_mode;
+            dcdp_config.dp_instance_p[index].trans_config.clock_mode = user_cfg.clock_mode;
 
-        dcdp_config.dp_instance_p[index].trans_config.color_rep_format = user_cfg.color_rep;
+            dcdp_config.dp_instance_p[index].trans_config.color_rep_format = user_cfg.color_rep;
 
-        dcdp_config.dc_instance_p[index].channel = index;
+            dcdp_config.dc_instance_p[index].channel = index;
 
-        dcdp_config.dc_instance_p[index].fb_addr = (uintptr)static_frame_buffer_address ;/*当前例程虚拟地址和物理地址一致，实际需要根据需要进行映射*/
+            dcdp_config.dp_instance_p[index].port = index;
 
-        dcdp_config.dc_instance_p[index].fb_virtual = (uintptr)static_frame_buffer_address ;/*当前例程虚拟地址和物理地址一致，实际需要根据需要进行映射*/
+            dcdp_config.dc_instance_p[index].fb_addr = (uintptr)static_frame_buffer_address ;/*当前例程虚拟地址和物理地址一致，实际需要根据需要进行映射*/
 
-        FDcDpGeneralCfgInitial(&dcdp_config, index);
+            dcdp_config.dc_instance_p[index].fb_virtual = (uintptr)static_frame_buffer_address ;/*当前例程虚拟地址和物理地址一致，实际需要根据需要进行映射*/
+
+            FDcDpGeneralCfgInitial(&dcdp_config, index);
+        }
     }
 
-    for (index = start_index; index < end_index; index ++)
+    for (index = 0; index < FDP_INSTANCE_NUM; index ++)
     {
-        FDcDpInitial(&dcdp_config, index, 640, 480);
-    }
-    if((dcdp_config.is_initialized[0]) | (dcdp_config.is_initialized[1]))
-    {
-        ret = FDP_SUCCESS;
-    }
-    else
-    {
-        ret = FDP_FAILED;
+        if (FMediaChannelIsSelected(index))
+        {
+            FDcDpInitial(&dcdp_config, index, 640, 480);
+        }
     }
 
     return ret;

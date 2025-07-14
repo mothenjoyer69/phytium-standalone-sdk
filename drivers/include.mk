@@ -181,9 +181,16 @@ ifdef CONFIG_ENABLE_SCMI_MHU
 	BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/scmi/fscmi_mhu
 endif
 
-ifdef CONFIG_USE_FMEDIA
+ifdef CONFIG_USE_MEDIA
+	ifdef CONFIG_USE_FMEDIA_V1
 		BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/media/fdcdp	
+	endif	
+	ifdef CONFIG_USE_FMEDIA_V2
+		SOURCE_DEFINED_LIBS += $(DRV_CUR_DIR)/media/fdcdp_v2_0/fdcdp_v2_standalone_a64.a
+		BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/media/fdcdp_v2_0
+	endif	
 endif
+
 
 #i2s
 ifdef CONFIG_USE_FI2S

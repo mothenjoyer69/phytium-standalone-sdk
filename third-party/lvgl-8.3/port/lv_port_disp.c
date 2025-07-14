@@ -46,12 +46,18 @@
 #include "lv_conf.h"
 #include "../lvgl.h"
 
+#ifdef CONFIG_USE_FMEDIA
 #include "fdcdp.h"
+#endif
+
+#ifdef CONFIG_USE_FMEDIA_V2
+#include "fdcdp_v2.h"
+#endif
 
 /*********************
  *      DEFINES
  *********************/
-static lv_color_int_t *rtt_fbp[FDCDP_INSTANCE_NUM] ;
+static lv_color_int_t *rtt_fbp[FDP_INSTANCE_NUM] ;
 static u32 multi_mode;
 
 #define LV_HOR_RES_MAX (640) /* default value 320 */
