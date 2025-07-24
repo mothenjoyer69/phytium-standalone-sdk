@@ -160,7 +160,7 @@ typedef struct
     FSpiMsgSlaveDevice   slave_dev_id;  /* Slave device id */
     u32                  clk_div;      /* set clk div */
     u8                   n_bytes;      /* data width */
-    u16                  mode;         /* bit[0:7]: cpol, bit[8:15]: cpha */
+    u8                   mode;         /* bit[1]: cpol, bit[0]: cpha */
     u8                   tmod;         /* tx and rx, rx only, tx_only */
     FDevMsg             spi_msg;
     boolean              en_dma;       /* enable dma */

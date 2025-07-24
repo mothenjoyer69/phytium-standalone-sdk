@@ -583,7 +583,7 @@ static FError FGicItsSendMapdCmd(FGicItsData *data, u32 device_id,
 	cmd->raw_cmd[0] = MASK_SET(GITS_CMD_ID_MAPD, GITS_CMD_ID) |
 			  MASK_SET((u64)device_id, GITS_CMD_DEVICEID);
 	cmd->raw_cmd[1] = MASK_SET(size, GITS_CMD_SIZE);
-	cmd->raw_cmd[2] = MASK_SET((u64)itt_addr, GITS_CMD_ITTADDR) |
+	cmd->raw_cmd[2] = MASK_SET((u64)itt_addr >> GITS_CMD_ITTADDR_ALIGN, GITS_CMD_ITTADDR) |
 			  MASK_SET(valid ? (u64)1 : (u64)0, GITS_CMD_VALID);
 
 	return FGicItsPostCmd(data, cmd);

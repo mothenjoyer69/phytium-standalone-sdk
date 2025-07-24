@@ -1,3 +1,19 @@
+# Phytium Standalone SDK 2025-07-17 ChangeLog
+
+Change Log since 2025-07-15
+
+## drivers
+
+- repair an bug about mode set
+
+# Phytium Standalone SDK 2025-07-15 ChangeLog
+
+Change Log since 2025-07-09
+
+## arch
+
+- repair sata_pcie msi bug
+
 # Phytium Standalone SDK 2025-07-09 ChangeLog
 
 Change Log since 2025-07-09

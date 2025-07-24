@@ -67,10 +67,10 @@ typedef enum
 
 typedef enum 
 {
-    FSPI_MSG_MODE_0 = 0x0000,  /* cpol=0, cpha=0 */
-    FSPI_MSG_MODE_1 = 0x0001,  /* cpol=1, cpha=0 */
-    FSPI_MSG_MODE_2 = 0x0100,  /* cpol=0, cpha=1 */
-    FSPI_MSG_MODE_3 = 0x0101,  /* cpol=1, cpha=1 */
+    FSPI_MSG_MODE_0 = 0b00,  /* cpol=0, cpha=0 */
+    FSPI_MSG_MODE_1 = 0b01,  /* cpol=0, cpha=1 */
+    FSPI_MSG_MODE_2 = 0b10,  /* cpol=1, cpha=0 */
+    FSPI_MSG_MODE_3 = 0b11,  /* cpol=1, cpha=1 */
 } FSpimCphaCpolMode;
 
 /*写 spi regfile*/
@@ -84,7 +84,7 @@ int FSpiMsgSetSpeed(FSpiMsgCtrl *spi_msg_ctrl, u32 clk_freq);
 /* 设置spi传输数据宽度*/
 int FSpiMsgSetDataWidth(FSpiMsgCtrl *spi_msg_ctrl, u8 n_bytes);
 /* 设置spi模式(时钟相位和时钟极性)*/
-int FSpiMsgSetMode(FSpiMsgCtrl *spi_msg_ctrl, u32 mode);
+int FSpiMsgSetMode(FSpiMsgCtrl *spi_msg_ctrl, FSpimCphaCpolMode mode);
 /*设置spi传输模式*/
 int FSpiMsgSetTransMode(FSpiMsgCtrl *spi_msg_ctrl, u8 tmod);
 /* 使能或关闭中断*/

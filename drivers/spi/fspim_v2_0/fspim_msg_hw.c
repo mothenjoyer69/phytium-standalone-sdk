@@ -417,13 +417,19 @@ int FSpiMsgSetDataWidth(FSpiMsgCtrl *spi_msg_ctrl, u8 n_bytes)
  * @msg: 设置spi控制器的模式
  * @return {int}，返回命令执行状态
  * @param {FSpiMsgCtrl *}，spi控制器结构体指针
- * @param {FSpimCphaCpolMode}，bit[0:7]: cpol, bit[8:15]: cpha 
+ * @param {FSpimCphaCpolMode}，bit[0]: cpha , bit[1]: cpol
  */
 
 int FSpiMsgSetMode(FSpiMsgCtrl *spi_msg_ctrl, FSpimCphaCpolMode mode)
 {
     int ret = 0;
-    ret = FSpiMsgSetCmd16(spi_msg_ctrl, FSPI_MSG_SUBCMD_SET_MODE, (u16)mode);
+    u8 cpha, cpol;
+    u16 mode_val;
+    cpha = mode & 0x1;
+    cpol = mode >> 1;
+    mode_val = (cpha << 8) | cpol;
+    /* mode_val: bit[0:7]: cpol, bit[8:15]: cpha*/
+    ret = FSpiMsgSetCmd16(spi_msg_ctrl, FSPI_MSG_SUBCMD_SET_MODE, (u16)mode_val);
     if(ret != 0)
     {
         FSPIM_MSG_ERROR("SetMode failed.");
