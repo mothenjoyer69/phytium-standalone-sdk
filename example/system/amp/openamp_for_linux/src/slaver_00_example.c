@@ -253,7 +253,7 @@ static void rpmsg_service_unbind(struct rpmsg_endpoint *ept)
 static int FRpmsgEchoApp(struct rpmsg_device *rdev, void *priv)
 {
     int ret = 0;
-    struct rpmsg_endpoint lept;
+    struct rpmsg_endpoint lept = {0};
     shutdown_req = 0;
     /* Initialize RPMSG framework */
     SLAVE_DEBUG_I("Try to create rpmsg endpoint.\r\n");
@@ -277,9 +277,8 @@ static int FRpmsgEchoApp(struct rpmsg_device *rdev, void *priv)
             break;
         }
     }
-
     rpmsg_destroy_ept(&lept);
-
+    SLAVE_DEBUG_I("Exiting rpmsg echo app.\r\n");
     return ret;
 }
 
@@ -314,7 +313,7 @@ int slave_init(void)
 
     SLAVE_DEBUG_I("Setup shared memory regions for both remoteproc instances is over \r\n");
 
-    rpdev_slave_00 = platform_create_rpmsg_vdev(&remoteproc_slave_00, 0, VIRTIO_DEV_SLAVE, NULL, NULL);
+    rpdev_slave_00 = platform_create_rpmsg_vdev(&remoteproc_slave_00, 0, VIRTIO_DEV_DEVICE, NULL, NULL);
     if (!rpdev_slave_00) 
     {
         SLAVE_DEBUG_E("Failed to create rpmsg vdev for slave 00\r\n");
@@ -330,11 +329,12 @@ int slave00_rpmsg_echo_process(void)
     SLAVE_DEBUG_I("Starting application...");
     if(!slave_init())
     {
-        FRpmsgEchoApp(rpdev_slave_00,&remoteproc_slave_00) ;
+        ret = FRpmsgEchoApp(rpdev_slave_00,&remoteproc_slave_00) ;
         if (ret)
         {
             SLAVE_DEBUG_E("Failed to running echoapp");
-            return platform_cleanup(&remoteproc_slave_00);
+            platform_cleanup(&remoteproc_slave_00);
+            return -1;
         }
         platform_release_rpmsg_vdev(rpdev_slave_00, &remoteproc_slave_00);
         SLAVE_DEBUG_I("Stopping application...");

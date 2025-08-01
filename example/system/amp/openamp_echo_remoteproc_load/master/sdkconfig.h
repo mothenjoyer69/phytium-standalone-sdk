@@ -44,8 +44,8 @@
 #define CONFIG_USE_MSDF
 #define CONFIG_MSDF0
 /* CONFIG_MSDF1 is not set */
-#define CONFIG_SOC_CORE_MAX_ID 15
-#define CONFIG_MSDF_CORE_ID 0
+#define CONFIG_SOC_CORE_MAX_ID 3
+#define CONFIG_MSDF_CORE_ID 2
 /* end of multi-core system deployment framework */
 #define CONFIG_MMU_PAGE_SIZE_4K
 /* CONFIG_MMU_PAGE_SIZE_16K is not set */
@@ -57,30 +57,48 @@
 
 /* Soc configuration */
 
-/* CONFIG_TARGET_PE2204 is not set */
+#define CONFIG_TARGET_PE2204
 /* CONFIG_TARGET_PE2202 is not set */
 /* CONFIG_TARGET_PE2201 is not set */
 /* CONFIG_TARGET_PD1904 is not set */
 /* CONFIG_TARGET_PD2008 is not set */
 /* CONFIG_TARGET_PD2308 is not set */
-#define CONFIG_TARGET_PS2316
+/* CONFIG_TARGET_PS2316 is not set */
 /* CONFIG_TARGET_PD2408 is not set */
 /* CONFIG_TARGET_QEMU_VIRT is not set */
-#define CONFIG_SOC_NAME "ps2316"
-#define CONFIG_SOC_CORE_NUM 16
+#define CONFIG_SOC_NAME "pe220x"
+#define CONFIG_TARGET_TYPE_NAME "pe2204"
+#define CONFIG_SOC_CORE_NUM 4
 #define CONFIG_F32BIT_MEMORY_ADDRESS 0x80000000
 #define CONFIG_F32BIT_MEMORY_LENGTH 0x80000000
 #define CONFIG_F64BIT_MEMORY_ADDRESS 0x2000000000
 #define CONFIG_F64BIT_MEMORY_LENGTH 0x800000000
+#define CONFIG_TARGET_PE220X
 #define CONFIG_DEFAULT_DEBUG_PRINT_UART1
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART0 is not set */
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART2 is not set */
+/* CONFIG_UART_INIT_NOT_CLR_INTR is not set */
 /* end of Soc configuration */
 
 /* Board Configuration */
 
-#define CONFIG_BOARD_NAME "test16"
-#define CONFIG_CUS_DEMO_BOARD
+#define CONFIG_BOARD_NAME "phytiumpi"
+/* CONFIG_USE_SPI_IOPAD is not set */
+/* CONFIG_USE_GPIO_IOPAD is not set */
+/* CONFIG_USE_CAN_IOPAD is not set */
+/* CONFIG_USE_QSPI_IOPAD is not set */
+/* CONFIG_USE_PWM_IOPAD is not set */
+/* CONFIG_USE_MIO_IOPAD is not set */
+/* CONFIG_USE_TACHO_IOPAD is not set */
+/* CONFIG_USE_UART_IOPAD is not set */
+/* CONFIG_USE_THIRD_PARTY_IOPAD is not set */
+/* CONFIG_E2000Q_DEMO_BOARD is not set */
+#define CONFIG_PHYTIUMPI_FIREFLY_BOARD
+
+/* IO mux configuration when board start up */
+
+/* end of IO mux configuration when board start up */
+/* CONFIG_CUS_DEMO_BOARD is not set */
 
 /* Build project name */
 
@@ -111,7 +129,7 @@
 
 #define CONFIG_USE_IOMUX
 /* CONFIG_ENABLE_IOCTRL is not set */
-/* CONFIG_ENABLE_IOPAD is not set */
+#define CONFIG_ENABLE_IOPAD
 /* CONFIG_USE_SPI is not set */
 /* CONFIG_USE_QSPI is not set */
 #define CONFIG_USE_SERIAL
@@ -205,7 +223,7 @@
 /* CONFIG_STRICT_PROTOTYPES is not set */
 #define CONFIG_DEBUG_SYMBOLS
 #define CONFIG_FRAME_POINTER
-#define CONFIG_OUTPUT_ASM_DIS
+/* CONFIG_OUTPUT_ASM_DIS is not set */
 /* CONFIG_ENABLE_WSHADOW is not set */
 /* CONFIG_ENABLE_WUNDEF is not set */
 #define CONFIG_DOWNGRADE_DIAG_WARNING

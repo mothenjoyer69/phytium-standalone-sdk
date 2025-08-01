@@ -210,7 +210,7 @@ int slave_init(void)
 
     SLAVER_01_DEBUG_I("Setup shared memory regions for both remoteproc instances is over \r\n");
 
-    rpdev_slave_01 = platform_create_rpmsg_vdev(&remoteproc_slave_01, 0, VIRTIO_DEV_SLAVE, NULL, NULL);
+    rpdev_slave_01 = platform_create_rpmsg_vdev(&remoteproc_slave_01, 0, VIRTIO_DEV_DEVICE, NULL, NULL);
     if (!rpdev_slave_01) 
     {
         SLAVER_01_DEBUG_E("Failed to create rpmsg vdev for slave 01\r\n");

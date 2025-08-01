@@ -161,8 +161,11 @@ IRQInterruptHandler:
 	/* Restore the ICCIAR value. */
 	LDP		X0, X1, [SP], #0x10
 
+	/* Use barrier instructions to ensure ordering of memory operations. */
+	dsb	 	sy
 	/* End IRQ processing by writing ICCIAR to the EOI register. */
 	MSR   S3_0_C12_C12_1, x0
+	isb
 
 	/* Restore the status of SPSR, ELR and CPTR from stack */
 	ldr	x2,[sp],0x10

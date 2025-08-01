@@ -1,3 +1,28 @@
+# Phytium Standalone SDK 2025-07-28 ChangeLog
+
+Change Log since 2025-07-28
+
+## arch 
+
+- add barrier to solve the gicv3 issue
+
+# Phytium Standalone SDK 2025-07-21 ChangeLog
+
+Change Log since 2025-07-17
+
+## arch
+
+- modify KB, MB, GB definition
+
+## example
+
+- update example defination
+
+## third-party
+
+- libmetal update to v1.8.0
+- openamp update to v1.8.0
+
 # Phytium Standalone SDK 2025-07-17 ChangeLog
 
 Change Log since 2025-07-15

@@ -282,7 +282,7 @@ def execute_make_commands(combined_group, additional_config):
 
         if (master == 1):
             master_flag = master_flag + 1
-            if core == 10000:
+            if core == -1:
                 print(f"Error: {name}:{path}")
                 print(f"master = {master} ,master core need to select a core.")
                 sys.exit(result)
@@ -339,7 +339,7 @@ def execute_make_commands(combined_group, additional_config):
             for name, data in combined_group.items():
                 core = data[1]
                 path = data[0]
-                if (core == 10000):
+                if (core == -1):
                     print(f"Error: {name}:{path}")
                     print(f"master = {master} ,master core need to select a core.")
                     sys.exit(result)
@@ -415,7 +415,7 @@ def load_check_update_kconfig(combined_data):
     for name, data in combined_data.items():
         core_items.append(data[1])
     print(f"core_items:{core_items}")
-    duplicates = [item for item in set(core_items) if core_items.count(item) > 1 and item != 10000]
+    duplicates = [item for item in set(core_items) if core_items.count(item) > 1 and item != -1]
     if duplicates:
         sys.exit(f"Duplicate core_items found:{duplicates}")
     # 检查配置项是否相同

@@ -10,7 +10,7 @@
  */
 
 #ifndef __METAL_GENERIC_SYS__H__
-#error "Include metal/sys.h instead of metal/generic/ft_platform/sys.h"
+#error "Include metal/sys.h instead of metal/generic/@PROJECT_MACHINE@/sys.h"
 #endif
 
 #ifndef __METAL_GENERIC_TEMPLATE_SYS__H__
@@ -20,7 +20,7 @@
 extern "C" {
 #endif
 
-#if 1
+#ifdef METAL_INTERNAL
 
 void sys_irq_enable(unsigned int vector);
 

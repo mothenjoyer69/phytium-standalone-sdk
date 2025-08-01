@@ -211,13 +211,6 @@ extern "C"
 #define PTE_BLOCK_DESC_PXN (1ULL << 53)
 #define PTE_BLOCK_DESC_UXN (1ULL << 54)
 
-/* KB, MB, GB */
-#define KB(x) ((x) << 10)
-#define MB(x) (KB(x) << 10)
-#define GB(x) (MB(x) << 10)
-
-
-
 /*
  * 48-bit address with 4KB granule size:
  *

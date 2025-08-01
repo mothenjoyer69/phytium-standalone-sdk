@@ -1,0 +1,17 @@
+mainmenu "Phytium Baremetal Configuration"
+
+	menu "Project Configuration"
+
+		menu " Baremetal Configuration"
+		config TARGET_NAME
+			string "Build Target Name"
+			default "rnd"
+			help
+				Build Target name for the demo
+
+	endmenu
+
+endmenu
+
+
+source "$(SDK_DIR)/standalone.kconfig"

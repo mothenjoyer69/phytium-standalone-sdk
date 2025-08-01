@@ -53,30 +53,48 @@
 
 /* Soc configuration */
 
-/* CONFIG_TARGET_PE2204 is not set */
+#define CONFIG_TARGET_PE2204
 /* CONFIG_TARGET_PE2202 is not set */
 /* CONFIG_TARGET_PE2201 is not set */
 /* CONFIG_TARGET_PD1904 is not set */
 /* CONFIG_TARGET_PD2008 is not set */
 /* CONFIG_TARGET_PD2308 is not set */
-#define CONFIG_TARGET_PS2316
+/* CONFIG_TARGET_PS2316 is not set */
 /* CONFIG_TARGET_PD2408 is not set */
 /* CONFIG_TARGET_QEMU_VIRT is not set */
-#define CONFIG_SOC_NAME "ps2316"
-#define CONFIG_SOC_CORE_NUM 16
+#define CONFIG_SOC_NAME "pe220x"
+#define CONFIG_TARGET_TYPE_NAME "pe2204"
+#define CONFIG_SOC_CORE_NUM 4
 #define CONFIG_F32BIT_MEMORY_ADDRESS 0x80000000
 #define CONFIG_F32BIT_MEMORY_LENGTH 0x80000000
 #define CONFIG_F64BIT_MEMORY_ADDRESS 0x2000000000
 #define CONFIG_F64BIT_MEMORY_LENGTH 0x800000000
+#define CONFIG_TARGET_PE220X
 #define CONFIG_DEFAULT_DEBUG_PRINT_UART1
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART0 is not set */
 /* CONFIG_DEFAULT_DEBUG_PRINT_UART2 is not set */
+/* CONFIG_UART_INIT_NOT_CLR_INTR is not set */
 /* end of Soc configuration */
 
 /* Board Configuration */
 
-#define CONFIG_BOARD_NAME "test16"
-#define CONFIG_CUS_DEMO_BOARD
+#define CONFIG_BOARD_NAME "phytiumpi"
+/* CONFIG_USE_SPI_IOPAD is not set */
+/* CONFIG_USE_GPIO_IOPAD is not set */
+/* CONFIG_USE_CAN_IOPAD is not set */
+/* CONFIG_USE_QSPI_IOPAD is not set */
+/* CONFIG_USE_PWM_IOPAD is not set */
+/* CONFIG_USE_MIO_IOPAD is not set */
+/* CONFIG_USE_TACHO_IOPAD is not set */
+/* CONFIG_USE_UART_IOPAD is not set */
+/* CONFIG_USE_THIRD_PARTY_IOPAD is not set */
+/* CONFIG_E2000Q_DEMO_BOARD is not set */
+#define CONFIG_PHYTIUMPI_FIREFLY_BOARD
+
+/* IO mux configuration when board start up */
+
+/* end of IO mux configuration when board start up */
+/* CONFIG_CUS_DEMO_BOARD is not set */
 
 /* Build project name */
 
@@ -98,8 +116,8 @@
 #define CONFIG_USE_NS_GTIMER
 /* CONFIG_USE_VIRTUAL_GTIMER is not set */
 #define CONFIG_USE_DEFAULT_INTERRUPT_CONFIG
-/* CONFIG_INTERRUPT_ROLE_MASTER is not set */
-#define CONFIG_INTERRUPT_ROLE_SLAVE
+#define CONFIG_INTERRUPT_ROLE_MASTER
+/* CONFIG_INTERRUPT_ROLE_SLAVE is not set */
 /* CONFIG_INTERRUPT_ROLE_NONE is not set */
 /* end of Sdk common configuration */
 
@@ -107,7 +125,7 @@
 
 #define CONFIG_USE_IOMUX
 /* CONFIG_ENABLE_IOCTRL is not set */
-/* CONFIG_ENABLE_IOPAD is not set */
+#define CONFIG_ENABLE_IOPAD
 /* CONFIG_USE_SPI is not set */
 /* CONFIG_USE_QSPI is not set */
 #define CONFIG_USE_SERIAL

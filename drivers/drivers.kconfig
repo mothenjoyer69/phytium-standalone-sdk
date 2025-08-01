@@ -233,6 +233,17 @@ config USE_MEDIA
     if USE_MEDIA
         source "$SDK_DIR/drivers/media/Kconfig"
     endif
+    
+config USE_SEC
+    bool
+    prompt "Use SEC"
+    default n
+    help
+        Include SEC drivers
+    
+    if USE_SEC
+        source "$SDK_DIR/drivers/sec/Kconfig"
+    endif    
 
 config USE_SCMI_MHU
     bool

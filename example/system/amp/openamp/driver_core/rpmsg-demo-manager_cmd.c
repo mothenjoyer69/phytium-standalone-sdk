@@ -301,11 +301,7 @@ static int FOpenampClose(void *platform)
         DEMO_MANG_MASTER_DEBUG_E("Can't shutdown remoteproc,error code:0x%x.",ret);
     }
 
-    ret = platform_cleanup(platform);
-    if (ret != 0)
-    {
-        DEMO_MANG_MASTER_DEBUG_E("Can't remove platform,error code:0x%x.",ret);
-    }
+    platform_cleanup(platform);
     
     return ret;
 }
@@ -373,7 +369,7 @@ int FOpenampExample(void)
         }
         DEMO_MANG_MASTER_DEBUG_I("Setup shared memory regions for both remoteproc instances is over \r\n");
         // Create rpmsg virtual devices for communication
-        rpdev_slave_00 = platform_create_rpmsg_vdev(&remoteproc_slave_00, 0, VIRTIO_DEV_MASTER, NULL, rpmsg_name_service_bind_cb);
+        rpdev_slave_00 = platform_create_rpmsg_vdev(&remoteproc_slave_00, 0, VIRTIO_DEV_DRIVER, NULL, rpmsg_name_service_bind_cb);
         if (!rpdev_slave_00) 
         {
             DEMO_MANG_MASTER_DEBUG_E("Failed to create rpmsg vdev for slave 00\r\n");

@@ -20,7 +20,7 @@ extern "C" {
 #define METAL_VER_MAJOR		1
 
 /** Library minor version number. */
-#define METAL_VER_MINOR		0
+#define METAL_VER_MINOR		8
 
 /** Library patch level. */
 #define METAL_VER_PATCH		0
@@ -38,10 +38,6 @@ extern "C" {
 
 /** Machine type (zynq, zynqmp, ...). */
 #define METAL_MACHINE		"ft_platform"
-
-
- 
- 
 
 #ifdef __cplusplus
 }

@@ -209,6 +209,16 @@ extern "C"
 #define NANO_TO_MICRO 1000
 #define NANO_TO_KILO 1000000
 
+/* KB, MB, GB */
+#ifndef KB
+#define KB(x) ((x) << 10)
+#endif
+#ifndef MB
+#define MB(x) (KB(x) << 10)
+#endif
+#ifndef GB
+#define GB(x) (MB(x) << 10)
+#endif
 /**
  * UPPER_32_BITS - return bits 32-63 of a number
  * @n: the number we're accessing

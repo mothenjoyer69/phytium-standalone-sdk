@@ -75,7 +75,7 @@ CONFIG_DEFAULT_DEBUG_PRINT_UART1=y
 #
 # Board Configuration
 #
-CONFIG_BOARD_NAME="phytiumpi"
+CONFIG_BOARD_NAME="demo"
 # CONFIG_USE_SPI_IOPAD is not set
 # CONFIG_USE_GPIO_IOPAD is not set
 # CONFIG_USE_CAN_IOPAD is not set
@@ -85,14 +85,14 @@ CONFIG_BOARD_NAME="phytiumpi"
 # CONFIG_USE_TACHO_IOPAD is not set
 # CONFIG_USE_UART_IOPAD is not set
 # CONFIG_USE_THIRD_PARTY_IOPAD is not set
-# CONFIG_E2000Q_DEMO_BOARD is not set
-CONFIG_PHYTIUMPI_FIREFLY_BOARD=y
+CONFIG_E2000Q_DEMO_BOARD=y
 
 #
 # IO mux configuration when board start up
 #
 # end of IO mux configuration when board start up
 
+# CONFIG_PHYTIUMPI_FIREFLY_BOARD is not set
 # CONFIG_CUS_DEMO_BOARD is not set
 
 #
@@ -108,9 +108,9 @@ CONFIG_TARGET_NAME="gdma"
 CONFIG_ELOG_LINE_BUF_SIZE=0x100
 # CONFIG_LOG_VERBOS is not set
 # CONFIG_LOG_DEBUG is not set
-# CONFIG_LOG_INFO is not set
+CONFIG_LOG_INFO=y
 # CONFIG_LOG_WARN is not set
-CONFIG_LOG_ERROR=y
+# CONFIG_LOG_ERROR is not set
 # CONFIG_LOG_NONE is not set
 # CONFIG_LOG_EXTRA_INFO is not set
 # CONFIG_LOG_DISPALY_CORE_NUM is not set
@@ -158,6 +158,7 @@ CONFIG_ENABLE_FGDMA=y
 # CONFIG_USE_PWM is not set
 # CONFIG_USE_IPC is not set
 # CONFIG_USE_MEDIA is not set
+# CONFIG_USE_SEC is not set
 # CONFIG_USE_SCMI_MHU is not set
 # CONFIG_USE_I2S is not set
 # CONFIG_USE_I3C is not set

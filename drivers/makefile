@@ -25,6 +25,7 @@ include timer/src.mk
 include watchdog/src.mk
 include i2s/src.mk
 include device/src.mk
+include sec/src.mk
 
 CSRCS_RELATIVE_FILES := $(foreach file, $(DRIVERS_CSRCS), $(wildcard */**/$(file) */$(file)))
 ASRCS_RELATIVE_FILES := $(foreach file, $(DRIVERS_ASRCS), $(wildcard */**/$(file)))

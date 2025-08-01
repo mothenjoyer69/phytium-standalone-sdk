@@ -191,7 +191,18 @@ ifdef CONFIG_USE_MEDIA
 	endif	
 endif
 
+#sec
+ifdef CONFIG_USE_SEC
 
+ifdef CONFIG_USE_FRAND
+		BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/sec/rnd	
+endif
+
+ifdef CONFIG_USE_FSHA
+		BUILD_INC_PATH_DIR += $(DRV_CUR_DIR)/sec/sha	
+endif
+
+endif
 #i2s
 ifdef CONFIG_USE_FI2S
 

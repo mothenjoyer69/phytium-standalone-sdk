@@ -39,12 +39,6 @@
 #define CONFIG_MMU_PAGE_SIZE 4096
 #endif // !CONFIG_MMU_PAGE_SIZE
 
-/* KB, MB, GB */
-#define KB(x) ((x) << 10)
-#define MB(x) (KB(x) << 10)
-#define GB(x) (MB(x) << 10)
-
-
 /*
  * Comp.:
  * ARM Architecture Reference Manual, ARMv7-A and ARMv7-R edition

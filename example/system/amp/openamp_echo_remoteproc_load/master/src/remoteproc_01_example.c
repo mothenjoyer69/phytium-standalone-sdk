@@ -182,7 +182,7 @@ int master_01_init(void)
     }
     OPENAMP_MASTER_DEBUG_I("Setup shared memory regions for both remoteproc instances is over \r\n");
     // Create rpmsg virtual devices for communication
-    rpdev_slave_01 = platform_create_rpmsg_vdev(&remoteproc_slave_01, 0, VIRTIO_DEV_MASTER, NULL, rpmsg_name_service_bind_cb);
+    rpdev_slave_01 = platform_create_rpmsg_vdev(&remoteproc_slave_01, 0, VIRTIO_DEV_DRIVER, NULL, rpmsg_name_service_bind_cb);
     if (!rpdev_slave_01) 
     {
         OPENAMP_MASTER_DEBUG_E("Failed to create rpmsg vdev for slave 01\r\n");

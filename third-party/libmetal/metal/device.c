@@ -102,8 +102,8 @@ int metal_generic_dev_open(struct metal_bus *bus, const char *dev_name,
 	struct metal_device *dev;
 
 	(void)bus;
-	metal_list_for_each(&_metal.common.generic_device_list, node)
-	{
+
+	metal_list_for_each(&_metal.common.generic_device_list, node) {
 		dev = metal_container_of(node, struct metal_device, node);
 		if (strcmp(dev->name, dev_name) == 0) {
 			*device = dev;

@@ -144,19 +144,33 @@ $(SDK_DIR)/tools/build/
 
 1. 在json文件中，因为无法添加注释，所以创建两个对象，第一个对象{...}是配置举例，第二个对象{...}才是配置实例。
 
-2. `bootstrap`启动引导工程的配置，多核启动必须配置项。（bootstrap名称不可更改）
+2. `configs`配置项集合，对象值可以只添加一个配置组合(`{}`中的内容表示一个配置组合，配置项组合内将会被打包成一个镜像组合，方便配置项组合中的openamp查找并主核动态加载从核镜像文件)，也可以添加多个，如E2000D aarch32组成一种配置组合，E2000D aarch64组成另外一种配置组合。（configs名称不可更改）
 
-3. `configs`配置项集合，对象值可以只添加一个配置组合，也可以添加多个，如E2000D aarch32组成一种配置组合，E2000D aarch64组成另外一种配置组合。（configs名称不可更改）
+3. `bootstrap`启动引导工程的配置，多核启动必须配置项，一个配置项集合仅有一个bootstrap配置项，在所有其他镜像编译和打包完成后追加编译到此工程的镜像文件中，此工程`*.config` CONFIG_USE_MSDF必须配置。（bootstrap名称不可更改）
 
 - 具体配置说明如下所示：
+
+amp_tools_example、libmetal_test例程中采用此结构(没有使用openamp库所带的关闭重启device核心功能)：
 
 ![json_pic](./amp_tools_example/figs/json_pic.png)
 
 > 1.注意区分配置文件的名字，本例程作为测试保持了一致，具体名字查阅`路径`例程中configs目录下的名称，以运行pe2204 AArch64到核心1为例，`"path1":["../amp1",1,0,"pe2204_aarch64_demo_template.config"]`，则是使用`pe2204_aarch64_demo_template.config`，因为在`../amp1`。你可以在`../amp1/configs`目录下找到pe2204_aarch64_demo_template.config文件，我们会以此配置编译此目录的代码。
-> 2.当master字段设置为1时，表示该例程镜像为openamp主核镜像，即不进行普通方式编译，需要插入`--add-section .my_amp_img=`从机镜像文件，并设置从机镜像字段。并且需要设置core_id字段，指定启动引导主机镜像在那个core上，不能为10000。同一配置项组合(配置项单个`{}`内)不能出现两个master为1的配置项，否则会导致编译失败。
-> 3.当master字段设置为0时,同一配置项组合(配置项单个`{}`内)不能全为10000，否则会导致编译失败。
+> 2.当master字段设置为1时，表示该例程镜像为openamp主核镜像，即不进行普通方式编译，需要插入`--add-section .my_amp_img=`从机镜像文件，并设置从机镜像字段。并且需要设置core_id字段，指定启动引导主机镜像在那个core上，不能为-1。同一配置项组合(配置项单个`{}`内)不能出现两个master为1的配置项，否则会导致编译失败。
+> 3.当master字段设置为0时,同一配置项组合(配置项单个`{}`内)不能全为-1，否则会导致编译失败。
 > 4.当master字段设置为0时,core_id表示该例程镜像运行在指定core上。
-> 5.当配置项组合存在core_id字段设置为10000时，则配置项组合中必须存在一个master为1的配置项，否则编译失败。
+> 5.当配置项组合存在core_id字段设置为-1时，则配置项组合中必须存在一个master为1的配置项，否则编译失败。
+
+- 根据amp_tools_example例程中的配置举例，我们编译启动框架如下图所示：
+
+![amp_make_boot_pic](./amp_tools_example/figs/amp_make_boot_pic.png)
+
+openamp、openamp_echo_remoteproc_load(使用openamp库的动态加载功能)例程中采用另外的结构：
+
+以下以openamp_echo_remoteproc_load例程为例，说明如何配置json文件：
+
+![openamp_echo_remoteproc_build](./openamp_echo_remoteproc_load/master/fig/openamp_echo_remoteproc_build.png)
+
+![openamp_echo_remoteproc_load](./openamp_echo_remoteproc_load/master/fig/openamp_echo_remoteproc_load.png)
 
 ### 4.2 如果不采用amp1或者amp2例程配置您的多核镜像，请 分别 在例程中进行以下操作
 
