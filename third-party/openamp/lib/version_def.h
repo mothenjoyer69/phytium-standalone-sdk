@@ -25,8 +25,8 @@
  * 1.0     LiuSM      2025-06-26 14:13:17  first version
  */
 
-#ifndef __OPENAMP_VERSION_DEF__H__
-#define __OPENAMP_VERSION_DEF__H__
+#ifndef OPENAMP_VERSION_DEF_H
+#define OPENAMP_VERSION_DEF_H
 
 /* @templates@ values come from cmake/option.cmake */
 

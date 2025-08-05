@@ -16,18 +16,20 @@
  *
  * FilePath: psci_test.c
  * Created Date: 2023-06-25 09:27:28
- * Last Modified: 2024-06-28 17:20:24
+ * Last Modified: 2025-08-05 10:44:59
  * Description:  This file is for
  *
  * Modify History:
  *  Ver      Who        Date               Changes
  * -----  ----------  --------  ---------------------------------
  * 1.0     huanghe   2023-06-27         first release
+ * 1.1   kangkaiping 2025-08-05       add get cpuinfo
  */
 
 
-#include "fcpu_info.h"
+
 #include "fpsci.h"
+#include "psci_test.h"
 #include "stdio.h"
 #include "fcpu_info.h"
 #include "../psci_slave/sdkconfig.h"//此处采用从核的sdkconfig.h文件中获取配置信息
@@ -60,3 +62,20 @@ int FPsciHotplugTest(void)
     return FPsciCpuMaskOn(1 << CONFIG_IMAGE_CORE, CONFIG_IMAGE_LOAD_ADDRESS) ;
 }
 
+#if defined(FAARCH64_USE)
+int FPsciGetCpuInfo(void)
+{
+    struct FSmcccRes res;
+    if(FPsciCpuVersion(&res,0) == 0)
+    {
+        printf("not support psci cpu version \r\n") ;
+        return -1 ;
+    }
+    else
+    {
+        printf("psci cpu type is 0x%x \r\n", res.a1) ;
+        printf("psci cpu id is  high_id: 0x%llx low_id: 0x%llx \r\n", res.a3,res.a2) ;
+        return 0 ;
+    }
+}
+#endif

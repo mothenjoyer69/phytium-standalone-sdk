@@ -38,7 +38,7 @@
 #include "fdebug.h"
 #include "helper.h"
 
-#define     FT_PLAT_INFO_MAIN_DEBUG_TAG "    FT_PLAT_INFO_MAIN"
+#define     FT_PLAT_INFO_MAIN_DEBUG_TAG "FT_PLAT_INFO_MAIN"
 #define     FT_PLAT_INFO_MAIN_DEBUG_I(format, ...) FT_DEBUG_PRINT_I( FT_PLAT_INFO_MAIN_DEBUG_TAG, format, ##__VA_ARGS__)
 #define     FT_PLAT_INFO_MAIN_DEBUG_W(format, ...) FT_DEBUG_PRINT_W( FT_PLAT_INFO_MAIN_DEBUG_TAG, format, ##__VA_ARGS__)
 #define     FT_PLAT_INFO_MAIN_DEBUG_E(format, ...) FT_DEBUG_PRINT_E( FT_PLAT_INFO_MAIN_DEBUG_TAG, format, ##__VA_ARGS__)
@@ -87,7 +87,6 @@ void rproc_clear_stop_flag(void)
 {
     stop_flag &= ~REMOTE_PROC_STOP;
 }
-
 
 struct remoteproc *platform_create_proc(struct remoteproc * rproc_inst,struct remoteproc_priv *priv ,struct metal_device *kick_dev)
 {
@@ -146,7 +145,6 @@ int platform_setup_share_mems(struct remoteproc *rproc_inst)
 	(void *)remoteproc_mmap(rproc_inst, &priv->share_mem_pa, &priv->share_mem_va, priv->share_mem_size, priv->share_mem_attribute, NULL);
     return 0 ;
 }
-
 
 struct rpmsg_device *platform_create_rpmsg_vdev(void *platform, unsigned int vdev_index, unsigned int role,
 												void (*rst_cb)(struct virtio_device *vdev), rpmsg_ns_bind_cb ns_bind_cb)

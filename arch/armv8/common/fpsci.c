@@ -16,13 +16,14 @@
  * 
  * FilePath: fpsci.c
  * Created Date: 2023-06-21 10:36:53
- * Last Modified: 2024-11-22 15:30:25
+ * Last Modified: 2025-08-05 10:49:55
  * Description:  This file is for
  * 
  * Modify History:
  *  Ver      Who        Date               Changes
  * -----  ----------  --------  ---------------------------------
  * 1.0      huanghe   2023-06-21    first release
+ * 1.1   kangkaiping  2025-08-04    add get cpuinfo
  */
 
 
@@ -30,7 +31,6 @@
 #include "fsmcc.h" /* 根据你的平台和编译环境来确定这个路径 */
 #include "fpsci.h"
 #include "fassert.h"
-#include "fcompiler.h"
 #include "fdebug.h"
 #include "fcpu_info.h"
 
@@ -43,6 +43,9 @@
 /* 定义PSCI 函数值 */
 #define FPSCI_0_2_FN32_BASE             0x84000000
 #define FPSCI_0_2_FN64_BASE             0xC4000000
+#define FPSCI_SIP_FN64_BASE               0xC2000000
+#define FPSCI_CPU_VERSION               (FPSCI_SIP_FN64_BASE + 0x002)
+
 #define FPSCI_VERSION                   (FPSCI_0_2_FN32_BASE + 0x000)
 #define FPSCI_FEATURES                  (FPSCI_0_2_FN32_BASE + 0x00a)
 #define FPSCI_CPU_SUSPEND_AARCH32            (FPSCI_0_2_FN32_BASE + 0x001)
@@ -59,6 +62,7 @@
 #define FPSCI_SYSTEM_OFF                     (FPSCI_0_2_FN32_BASE + 0x008)
 #define FPSCI_SYSTEM_RESET                   (FPSCI_0_2_FN32_BASE + 0x009)
 #define FPSCI_SYSTEM_SUSPEND                   (FPSCI_0_2_FN32_BASE + 0x00E)
+
 
 /* 定义每个PSCI函数ID的位标记 */
 #define FPSCI_PSCI_VERSION_BIT               (1 << 0)
@@ -117,6 +121,17 @@ int FPsciFeatures(u32 psci_fid) {
     (*f_psci_invoke)(FPSCI_FEATURES, psci_fid, 0, 0, 0, 0, 0, 0, &res);
     return res.a0 == FPSCI_SUCCESS ? 1 : 0;
 }
+
+
+#if defined(FAARCH64_USE)
+int FPsciCpuVersion(struct FSmcccRes *res,u32 cpu_index)
+{
+
+    FASSERT((*f_psci_invoke));
+    (*f_psci_invoke)(FPSCI_CPU_VERSION, cpu_index, 0, 0, 0, 0, 0, 0, res);
+    return res->a0 == FPSCI_SUCCESS ? 1 : 0;
+}
+#endif
 
 /**
  * @name: FPsciCpuSuspend

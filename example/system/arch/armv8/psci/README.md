@@ -7,7 +7,7 @@
 
 `<font size="1">`介绍例程的用途，使用场景，相关基本概念，描述用户可以使用例程完成哪些工作 `</font><br />`
 
-本例程主要演示了PSCI 初始化特性以及CPU hotplug 的功能
+本例程主要演示了PSCI 初始化特性以及CPU hotplug, 获取CPU相关信息(只支持AARCH64)的功能
 
 本例程一共包含了两个工程目录，分别如下所示：
 
@@ -97,6 +97,13 @@ bootelf -p f0000000
 
 ![master_slave_test](figs/master_slave_test.png)
 
+```c
+  psci cpu_version
+```
+
+- 此命令用于获取cpu的类型号及ID值
+
+![psci_feature](figs/get_cpu_type_and_id.png)
 
 ## 3. 如何解决问题 (Q&A)
 
@@ -108,3 +115,4 @@ bootelf -p f0000000
 
 - 2023-06-27 ：v1.0.0 初始化项目
 - 2024-06-27 ：v1.1.0 整改多核启动方式，优化代码结构
+- 2025-08-05 ：       添加读CPU信息,只支持aarch64

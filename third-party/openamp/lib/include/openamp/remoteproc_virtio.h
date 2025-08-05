@@ -22,8 +22,7 @@
 extern "C" {
 #endif
 
-#if defined(CONFIG_VIRTIO_CACHED_RSC_TABLE)
-#define VIRTIO_CACHED_RSC_TABLE
+#if defined(CONFIG_VIRTIO_USE_DCACHE)
 #define VIRTIO_USE_DCACHE
 #endif
 

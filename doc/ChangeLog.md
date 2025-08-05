@@ -1,3 +1,12 @@
+# Phytium Standalone SDK 2025-07-31 ChangeLog
+
+Change Log since 2025-07-28
+
+## third-party
+
+- move version.h to third-party/openamp/lib
+- VIRTIO_CACHED_RSC_TABLE is deprecated, delete it
+
 # Phytium Standalone SDK 2025-07-28 ChangeLog
 
 Change Log since 2025-07-28
@@ -5,6 +14,17 @@ Change Log since 2025-07-28
 ## arch 
 
 - add barrier to solve the gicv3 issue
+# Phytium Standalone SDK 2025-07-25 ChangeLog
+
+Change Log since 2025-07-25
+
+## driver
+
+- modify add psci get cpuid ability
+
+## example
+
+- modify add psci_test.c cmd for psci cpu_version
 
 # Phytium Standalone SDK 2025-07-21 ChangeLog
 

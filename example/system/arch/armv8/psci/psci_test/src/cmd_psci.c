@@ -16,13 +16,14 @@
  * 
  * FilePath: cmd_psci.c
  * Created Date: 2023-06-16 13:35:21
- * Last Modified: 2024-03-08 15:32:00
+ * Last Modified: 2025-08-05 10:43:51
  * Description:  This file is for
  * 
  * Modify History:
  *  Ver      Who        Date               Changes
  * -----  ----------  --------  ---------------------------------
  * 1.0    huanghe     2023-06-28        first version
+ * 1.1    kangkaiping 2025-08-05    add get cpuinfo
  */
 #include "sdkconfig.h"
 #ifndef SDK_CONFIG_H__
@@ -43,6 +44,10 @@ static void FPsciCmdUsage(void)
     printf("-- display psci some features\r\n") ;
     printf("psci amp\r\n") ;
     printf("-- The cpu hotplug function was tested using psci protocol \r\n") ;
+#if defined(FAARCH64_USE)
+    printf("psci cpu_version\r\n") ;
+    printf("--  get cpu version \r\n") ;
+#endif
 }
 
 static int FPsciExampleEntry(int argc, char *argv[])
@@ -65,7 +70,12 @@ static int FPsciExampleEntry(int argc, char *argv[])
     {
         FPsciHotplugTest() ;
     }
-
+#if defined(FAARCH64_USE)
+    if(!strcmp(argv[1], "cpu_version"))
+    {
+        FPsciGetCpuInfo() ;
+    }
+#endif
     return ret ;
 }
 

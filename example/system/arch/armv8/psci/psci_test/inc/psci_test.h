@@ -16,13 +16,14 @@
  * 
  * FilePath: psci_test.h
  * Created Date: 2023-06-16 15:42:14
- * Last Modified: 2024-06-28 17:14:23
+ * Last Modified: 2025-08-05 10:43:46
  * Description:  This file is for example header.
  * 
  * Modify History:
  *  Ver      Who        Date               Changes
  * -----  ----------  --------  ---------------------------------
  * 1.0    huanghe     2023-06-30        first version
+ * 1.1    kangkaiping 2025-08-05   add get cpuinfo
  */
 #ifndef  PSCI_EXAMPLE_H
 #define  PSCI_EXAMPLE_H
@@ -31,10 +32,12 @@
 extern "C"
 {
 #endif
-
+#include "fcompiler.h"
 int FPsciFeatureTest(void) ;
 int FPsciHotplugTest(void) ;
-
+#if defined(FAARCH64_USE)
+int FPsciGetCpuInfo(void) ;
+#endif
 #ifdef __cplusplus
 }
 #endif

@@ -16,7 +16,7 @@
  * 
  * FilePath: fpsci.h
  * Created Date: 2023-06-21 16:13:14
- * Last Modified: 2023-06-27 15:33:23
+ * Last Modified: 2025-08-05 10:49:01
  * Description:  This file is for
  * 
  * Modify History:
@@ -33,7 +33,8 @@ extern "C"
 {
 #endif
 #include "ftypes.h"
-
+#include "fsmcc.h"
+#include "fcompiler.h"
 /* 版本掩码 */
 
 #define FPSCI_VERSION_MASK 0x0000FFFF
@@ -84,6 +85,9 @@ void FPsciSystemReset(u32 reset_type) ;
 int FPsciFeatures(u32 psci_fid) ;
 int FPsciCpuOff(void) ;
 int FPsciCpuMaskOn(s32 cpu_id_mask, uintptr bootaddr) ;
+#if defined(FAARCH64_USE)
+int FPsciCpuVersion(struct FSmcccRes *res,u32 cpu_index) ;
+#endif
 #ifdef __cplusplus
 }
 #endif
