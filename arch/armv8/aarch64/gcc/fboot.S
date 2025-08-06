@@ -40,9 +40,21 @@
 .set vector_base, _vector_table
 .set el1_stack, __el1_stack
 
+#if defined(CONFIG_USE_FREEBSD_ACPI)
+.global rsdp_addr
+
+.section .rodata
+rsdp_addr:
+    .quad 0
+#endif
+
 .section .boot,"ax"
 
 _boot:
+#if defined(CONFIG_USE_FREEBSD_ACPI)
+        adr x8, rsdp_addr
+        str x0, [x8]
+#endif
         bl  FTraceUartInit
         bl  FTraceBootup
         mrs	x0, CurrentEL

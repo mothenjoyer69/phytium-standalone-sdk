@@ -212,9 +212,9 @@ ifeq ($(CONFIG_SELECT_CXX_14),y)
   ARCH_CXX_STD := -std=c++14
 endif
 
-CFLAGS   := $(ARCHCFLAGS) $(ARCH_OPTIMIZATION) $(ARCH_DEBUG) $(ARCH_CPU_FPU) -std=gnu99  $(ARCH_CPU_MARCH) -lnosys -funwind-tables
-CXXFLAGS	:= $(ARCHCXXFLAGS) $(ARCH_OPTIMIZATION) $(ARCH_DEBUG) $(ARCH_CXX_DEBUG) $(ARCH_CPU_FPU) $(ARCH_CXX_STD) -lnosys
-AFLAGS	:= $(CFLAGS)
+CFLAGS   += $(ARCHCFLAGS) $(ARCH_OPTIMIZATION) $(ARCH_DEBUG) $(ARCH_CPU_FPU) -std=gnu99  $(ARCH_CPU_MARCH) -lnosys -funwind-tables
+CXXFLAGS	+= $(ARCHCXXFLAGS) $(ARCH_OPTIMIZATION) $(ARCH_DEBUG) $(ARCH_CXX_DEBUG) $(ARCH_CPU_FPU) $(ARCH_CXX_STD) -lnosys
+AFLAGS	+= $(CFLAGS)
 
 # speficy explicitly the language for input files
 ifeq ($(CONFIG_ENABLE_CXX),y)

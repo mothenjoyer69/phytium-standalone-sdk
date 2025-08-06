@@ -244,3 +244,18 @@ lib_cmsis_dsp.json:
 	$(call invoke_make_in_directory,third-party/CMSIS,makefile,json,SDK_PYTHON_TOOLS_DIR="$(SDK_PYTHON_TOOLS_DIR)")
 BAREMETAL_IDE_JSON += $(BUILD_OUT_PATH)/lib_cmsis_dsp.json
 endif
+
+ifdef CONFIG_USE_LIBBSD
+$(BUILD_OUT_PATH)/libbsd.a: libbsd.a
+libbsd.a:
+	$(call invoke_make_in_directory,third-party/libbsd,makefile,all,)
+libfreebsd_debug:
+	$(call invoke_make_in_directory,third-party/libbsd,makefile,debug,)
+libfreebsd_info:
+	$(call invoke_make_in_directory,third-party/libbsd,makefile,compiler_info,)
+BAREMETAL_LIBS+= $(BUILD_OUT_PATH)/libbsd.a
+$(BUILD_OUT_PATH)/libbsd.json:libbsd.json
+libbsd.json:
+	$(call invoke_make_in_directory,third-party/libbsd,makefile,json,SDK_PYTHON_TOOLS_DIR="$(SDK_PYTHON_TOOLS_DIR)")
+BAREMETAL_IDE_JSON += $(BUILD_OUT_PATH)/libbsd.json
+endif

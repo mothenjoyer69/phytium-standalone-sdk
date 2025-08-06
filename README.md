@@ -272,7 +272,8 @@ PD2408 是一款国产自主的处理器芯片，主要适用于笔记本电脑�
 | NEWLIB           | PD1904、PE220X、PD2008、PD2308、PS2316 |           | newlib                 |
 | UNWIND           | PD1904、PE220X、PD2008、PD2308、PS2316 |           | unwind                 |
 | FJTAG            | PE220X                              |                     | jtag_debugging       |
-
+| ACPI            | PD2308                              |                     | acpi_devices/acpi_utilities       |
+| FDT            | PD2308                              |                     | fdt_devices       |
 ---
 
 ## 5. API指南
@@ -365,4 +366,4 @@ liushengming1118@phytium.com.cn
 
 ## 8. 许可协议
 
-Phytium Public License 1.0 (PPL-1.0)
+[Phytium Public License](./LICENSE)

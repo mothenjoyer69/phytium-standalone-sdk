@@ -1,0 +1,32 @@
+menu "LibBSD configuration"
+
+    config USE_FREEBSD_ACPI
+        bool
+        prompt "Enable FreeBSD(ACPI)"
+        default y
+        help
+            Include FreeBSD ACPI
+
+    config USE_FREEBSD_FDT
+        bool
+        prompt "Enable FreeBSD(FDT)"
+        default y
+        help
+            Include FreeBSD FDT
+
+    choice
+        prompt "Driver model"
+        default LIBBSD_AUTOCONF_DRIVER
+
+        config LIBBSD_AUTOCONF_DRIVER
+            bool "Autoconf"
+            help
+                LibBSD subsystem would automaticly config (probe and attach) device drivers
+
+        config LIBBSD_STANDALONE_DRIVER
+            bool "Standalone"
+            help
+                LibBSD subsystem would not touch device drivers without app calls
+    endchoice
+
+endmenu

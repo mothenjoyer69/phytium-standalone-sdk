@@ -174,4 +174,15 @@ config USE_CMSIS
         source "$SDK_DIR/third-party/CMSIS/cmsis.kconfig"
     endif
 
+config USE_LIBBSD
+    bool
+    default n
+    prompt "Use LibBSD"
+    help
+        Include LibBSD framework
+
+    if USE_LIBBSD
+        source "$SDK_DIR/third-party/libbsd/libbsd.kconfig"
+    endif
+
 endmenu

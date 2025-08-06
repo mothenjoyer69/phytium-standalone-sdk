@@ -61,6 +61,17 @@ SECTIONS
     __rodata1_end = .;
     } > MEMORY_SPACE
 
+#ifdef CONFIG_USE_LIBBSD
+    .libbsd : {
+        _bsd__start_set_modmetadata_set = .;
+		KEEP(*(.phytiumroset*))
+        _bsd__stop_set_modmetadata_set = .;
+        _bsd__start_set_sysinit_set = .;
+        KEEP(*(.phytiumrwset*))
+        _bsd__stop_set_sysinit_set = .;
+    } > MEMORY_SPACE
+#endif
+
     .end_rodata  : {
         . = ALIGN(CONFIG_MMU_PAGE_SIZE);
         __rodata_region_end = .;

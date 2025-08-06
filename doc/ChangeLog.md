@@ -1,3 +1,21 @@
+# Phytium Standalone SDK 2025-08-04 ChangeLog
+
+Change Log since 2025-07-31
+
+## arch
+
+- support uefi loader to pass rdsp address
+
+## example
+
+- add libbsd acpi device example, show how to use libbsd driver model with acpi
+- add libbsd fdt device example, show how to use libbsd driver model with fdt
+- add libbsd acpi utilites example. show how to use acpi cpu scale
+
+## third-party
+
+- port freebsd/netbsd driver model as part of libbsd
+
 # Phytium Standalone SDK 2025-07-31 ChangeLog
 
 Change Log since 2025-07-28

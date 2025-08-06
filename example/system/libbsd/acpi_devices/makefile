@@ -1,0 +1,19 @@
+PROJECT_DIR = $(CURDIR)
+SDK_DIR ?= $(CURDIR)/../../../..
+
+USER_CSRC := main.c \
+			 src/cmd_acpi.c \
+			 src/acpi_wdt_driver_example.c \
+			 src/acpi_table_display_example.c
+
+USER_INCLUDE := $(PROJECT_DIR) \
+				$(PROJECT_DIR)/inc
+
+include $(SDK_DIR)/tools/build/makeall.mk
+
+USR_BOOT_DIR		?= /mnt/d/tftpboot
+
+image:
+	make all -j
+	cp ./$(IMAGE_OUT_NAME).elf $(USR_BOOT_DIR)/baremetal.elf
+	cp ./$(IMAGE_OUT_NAME).bin $(USR_BOOT_DIR)/baremetal.bin
